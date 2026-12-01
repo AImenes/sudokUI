@@ -980,7 +980,7 @@ running on to 31 January.
   November 2026, in a week it had any) those on the calendar's page by
   word, `poster` among them, and shares by kind. A button copies it as a row of that table, with "Read for" left
   empty for the owner to write; the page's only script, and without it
-  the row is under "The row" to copy by hand.
+  the row is under "The reading as text" to copy by hand.
 
 ### Landings per day by word, 28 days
 
@@ -1062,3 +1062,38 @@ counted, sent, stored or asked, and no query was added.
   page never scrolls sideways on a phone. Still no font, script or
   picture from another host; the copy button is the only script, and the
   page reads in full without it.
+
+After a review the same day, still only the showing:
+
+- **One number for yesterday's games.** Today's Completed counts the
+  games sent live, as the week's "Completed yesterday" and the Every day
+  table do, so the three agree; a game kept offline and sent later is
+  its small print. Completion stays every completed game over the games
+  begun, as the week's rate is.
+- **The answers first.** Under "Toward 100 a day", and again under the
+  time in Today so far, one line says whether the week is on track: the
+  7-day average against the owner's line, and its change on the week
+  before against the rise needed ("enough" or "not enough"). Beside
+  today's tiles, "Begun by 07:00 UTC": today's games begun by the last
+  whole hour against yesterday's by the same hour, the share of a day's
+  games usually begun by then and the busiest hour, from the rows of
+  "When games begin" the page already reads (practice included there).
+  The door games are small print under the games begun and completed,
+  "11 of them door games", as they are among them. The lead says Oslo's
+  time first.
+- **The phone's first screen**: a shorter header, the contents in one
+  row that scrolls sideways, closer sections; the launch log's reading
+  keeps its button in view and folds the line and the row under "The
+  reading as text".
+- **Wide tables**: on a phone their header cells wrap and the label
+  column is narrower, so the 5-column tables fit at 390 px; a table still
+  wider than the screen has "More columns to the right" above it, shown
+  only where it is (by its columns: from 5 on a small phone, 6 on a
+  phone, 8 on a narrow window, 13 everywhere). The long day tables run
+  newest first, and on a phone scroll with the page.
+- **Every door** shows the doors open so far and the All row; the doors
+  still to come, all zeros, fold under "Doors 2–24, not open yet".
+- A table whose read failed stays in the open with its warning, not in a
+  closed box. Each folded note's summary says what it is about. Dates
+  never break at their hyphens, and the charts' labels are drawn larger
+  on a phone. A touch screen's summaries are a finger's height.

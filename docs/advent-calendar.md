@@ -461,7 +461,10 @@ calendar is counted".
   that reached the database and their median, the landings on its
   address and the shares of it (its line, and a link or a picture of the
   door game), and a row for all; and a number for every door's shares,
-  with how many were a door's line.
+  with how many were a door's line. The doors open so far (their day has
+  come, UTC, or they have a number) and the All row are in view; the
+  doors still to come fold under "Doors 2–24, not open yet" (since 1
+  December 2026).
 - **Where the calendar's landings came from**, by the referrer's word
   (or, with no referrer or only an Android app's name, the link's own
   tag: Paper for a poster's QR code), as the main table of landings has it: on the calendar's page and
