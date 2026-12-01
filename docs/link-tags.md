@@ -1,0 +1,90 @@
+# Link tags: the link to post on each channel
+
+A link you post can carry a tag, `?utm_source=<word>`, so its visits show
+on `/admin` under that channel's word. The tag is read only when the
+visitor's browser reports no site, or only the name of the Android app
+that opened the link, as most apps do. When the browser reports a site's
+address, the address decides, tag or not. Any value not in the table
+below is ignored, and nothing of the address is kept. The privacy page
+says the same, with the same list of words.
+
+The list is closed and lives in one place: `LINK_TAGS` in
+worker/telemetry.ts. Every word that names a channel is a tag of the same
+name. `none`, `other`, `search` and `ai` are not tags: the first two name
+no channel, nobody posts a link on a search engine, and `ai` has a rule
+of its own (the tag an AI assistant puts on its links, such as
+`utm_source=chatgpt.com`). A word added to the list goes on the privacy
+page and in the dashboard's note in the same commit.
+
+The whole list is new on 1 December 2026 and counts from the deploy that
+carries it. Before that, only `poster`, `chat` and `reddit` were tags,
+and a link with any other word counted as if it had none.
+
+## The links
+
+Pick the page, then add the channel's word. All three kinds of page count
+a visit from outside the site:
+
+- **The home page**: `https://sudokui.app/?utm_source=<word>`. In
+  Norwegian `https://sudokui.app/nb/?utm_source=<word>`, in Spanish
+  `https://sudokui.app/es/?utm_source=<word>`. A home page counts only a
+  visitor whose browser does not hold the app yet.
+- **The advent calendar's page**:
+  `https://sudokui.app/advent/?utm_source=<word>`, in Norwegian
+  `https://sudokui.app/nb/julekalender/?utm_source=<word>`, in Spanish
+  `https://sudokui.app/es/calendario-de-adviento/?utm_source=<word>`.
+  This page counts everyone, even a player who has the app.
+- **A door of the calendar**: `https://sudokui.app/advent/2026/8?utm_source=<word>`
+  for door 8 (put the day's door), in Norwegian
+  `https://sudokui.app/nb/advent/2026/8?utm_source=<word>`, in Spanish
+  `https://sudokui.app/es/advent/2026/8?utm_source=<word>`. Like the home
+  page, a door counts only a visitor whose browser does not hold the app.
+
+A puzzle's or a daily's share link takes the tag too: add
+`&utm_source=<word>` if the link already has a `?`, or
+`?utm_source=<word>` if it has none.
+
+| Where you post | Word | Home page | Calendar page | Door 8 | Row on /admin |
+|---|---|---|---|---|---|
+| Facebook: your wall, a group, a page | `facebook` | `https://sudokui.app/?utm_source=facebook` | `https://sudokui.app/advent/?utm_source=facebook` | `https://sudokui.app/advent/2026/8?utm_source=facebook` | Facebook |
+| Instagram, Threads, X, LinkedIn, YouTube, Bluesky, TikTok, Pinterest | `social` | `https://sudokui.app/?utm_source=social` | `https://sudokui.app/advent/?utm_source=social` | `https://sudokui.app/advent/2026/8?utm_source=social` | Another social site or app |
+| A newsletter or an e-mail | `mail` | `https://sudokui.app/?utm_source=mail` | `https://sudokui.app/advent/?utm_source=mail` | `https://sudokui.app/advent/2026/8?utm_source=mail` | A mail app or webmail |
+| A chat: Messenger, WhatsApp, Signal, Telegram, Slack, Teams, text messages | `chat` | `https://sudokui.app/?utm_source=chat` | `https://sudokui.app/advent/?utm_source=chat` | `https://sudokui.app/advent/2026/8?utm_source=chat` | A chat app or site |
+| A Discord server | `discord` | `https://sudokui.app/?utm_source=discord` | `https://sudokui.app/advent/?utm_source=discord` | `https://sudokui.app/advent/2026/8?utm_source=discord` | Discord |
+| Mastodon or Lemmy | `fediverse` | `https://sudokui.app/?utm_source=fediverse` | `https://sudokui.app/advent/?utm_source=fediverse` | `https://sudokui.app/advent/2026/8?utm_source=fediverse` | Lemmy or Mastodon |
+| Hacker News | `hackernews` | `https://sudokui.app/?utm_source=hackernews` | `https://sudokui.app/advent/?utm_source=hackernews` | `https://sudokui.app/advent/2026/8?utm_source=hackernews` | Hacker News |
+| Reddit: an ad, or a post where the rules allow it | `reddit` | `https://sudokui.app/?utm_source=reddit` | `https://sudokui.app/advent/?utm_source=reddit` | `https://sudokui.app/advent/2026/8?utm_source=reddit` | Reddit |
+| An app directory: AlternativeTo, SaaSHub, Product Hunt, vetted.host, myslop.shop | `directory` | `https://sudokui.app/?utm_source=directory` | `https://sudokui.app/advent/?utm_source=directory` | `https://sudokui.app/advent/2026/8?utm_source=directory` | An app directory |
+| A news site, or a pitch to the press | `press` | `https://sudokui.app/?utm_source=press` | `https://sudokui.app/advent/?utm_source=press` | `https://sudokui.app/advent/2026/8?utm_source=press` | A news site |
+| A sudoku site or forum (Enjoy Sudoku has its own word, below) | `sudoku` | `https://sudokui.app/?utm_source=sudoku` | `https://sudokui.app/advent/?utm_source=sudoku` | `https://sudokui.app/advent/2026/8?utm_source=sudoku` | Another sudoku site |
+| The Enjoy Sudoku forum | `enjoysudoku` | `https://sudokui.app/?utm_source=enjoysudoku` | `https://sudokui.app/advent/?utm_source=enjoysudoku` | `https://sudokui.app/advent/2026/8?utm_source=enjoysudoku` | Enjoy Sudoku forum |
+| GitHub: the README, a release | `github` | `https://sudokui.app/?utm_source=github` | `https://sudokui.app/advent/?utm_source=github` | `https://sudokui.app/advent/2026/8?utm_source=github` | GitHub |
+| A poster or a flyer: the QR code (promo/print/) | `poster` | `https://sudokui.app/?utm_source=poster` | `https://sudokui.app/advent/?utm_source=poster` | `https://sudokui.app/advent/2026/8?utm_source=poster` | Paper |
+
+The rows show in "Where landings came from" (the last 7 days), in
+"Landings per day by word" (28 days, a column per word) and, for the
+calendar's page and its doors, in the Christmas section's "Where the
+calendar's landings came from".
+
+## What to know
+
+- **Use the word exactly.** Upper case and spaces around it are fine.
+  Anything else is ignored and reads as `none`: `email`, `newsletter`,
+  `instagram`, `x`, `fb`, `facebook.com`, `mastodon`, `hn`. One word per
+  kind of place, never per person or group: the list has no room for one.
+- **A site's address wins.** When the browser reports the site the link
+  was clicked on, that site's word is the one counted, and for the places
+  above it is mostly the same word as the tag. A site the list does not
+  know reads `other`, tag or not. To count a new site under its channel,
+  add its host to `FROM_HOSTS` in worker/telemetry.ts, as vetted.host and
+  myslop.shop were added to `directory`.
+- **An Android app's name loses to the tag.** On Android a link can
+  arrive naming only the app that opened it. The tag then decides, so a
+  newsletter link tagged `mail` and opened in WhatsApp still reads `mail`.
+- **A link keeps its tag when it is passed on.** A Facebook link that
+  someone copies into a chat still reads `facebook` when it is opened
+  there with nothing reported. That is still your post's doing.
+- **Other parameters are ignored.** `utm_medium`, `utm_campaign` and the
+  like are not read, so there is no point adding them.
+- **The app's own share links carry no tag.** Only the links you post
+  yourself do.

@@ -55,9 +55,11 @@
  * app that opened the link, one parameter of the address, utm_source, is
  * read and never written: for the tag an AI assistant puts on its links
  * (`ai`), and for our own closed list of tags (LINK_TAGS, from 26
- * November 2026): `poster` on the QR code of a poster or a flyer, `chat`
- * on a link posted in a chat, and (from 1 December 2026) `reddit` on
- * sudokUI's own ads on Reddit. Any other value is ignored.
+ * November 2026; every word that names a channel from 1 December 2026):
+ * `poster` on the QR code of a poster or a flyer, `chat` on a link posted
+ * in a chat, `reddit` on sudokUI's own ads on Reddit, `facebook`,
+ * `social`, `mail` and the rest on a link the owner posts there, each
+ * giving the word of the same name. Any other value is ignored.
  *
  * The dataset is an interface, so the tests and the dev and preview
  * servers run the whole thing over memory (memoryEvents).
@@ -367,7 +369,8 @@ export function isLanding(request: Request): boolean {
  * site's address; on Android it can be the app the link was opened from
  * (FROM_APPS), so `chat` and `mail` cover apps as well as sites. `poster`
  * is no referrer's: only our own tag on a poster's QR code gives it
- * (LINK_TAGS, linkTag), and that tag outranks an app's name
+ * (LINK_TAGS, linkTag); every other word that names a channel can come
+ * from a tag of the same name too, and a tag outranks an app's name
  * (landingWord). The word is all that is written, never the address.
  */
 export const LANDING_FROM = [
@@ -393,25 +396,52 @@ export const LANDING_FROM = [
 export type LandingFrom = (typeof LANDING_FROM)[number];
 
 /**
- * Our own tags, for the links we hand out where the channel sends no
- * referrer, or only the name of the app that opened the link
- * (docs/launch-posts-2026-12.md): `poster` on the QR code of a poster or
- * a flyer, which an iPhone's camera opens with no referrer and an
- * Android phone with none or with the scanning app's name (the Google
- * app for Google Lens: android-app://com.google.android.googlequicksearchbox,
- * which alone reads as `search`); `chat` on a link posted in a chat, which
- * a phone's chat app or a desktop one (Messenger on an iPhone, WhatsApp,
- * Teams, Slack) mostly opens with none either; `reddit` on sudokUI's own
- * ads on Reddit (the owner's test of 1 December 2026), which the Reddit
- * app often opens with no referrer. Each is the word the landing then
- * gets (landingWord), so `chat` adds to the referrer's `chat` and
- * `reddit` to the referrer's `reddit`, and `poster` is a word only a tag
- * gives. A tag names a channel,
+ * Our own tags, for the links the owner posts (docs/link-tags.md has a
+ * link for each): every word of LANDING_FROM that names a channel, each
+ * the word the landing then gets (landingWord). A tag is read only where
+ * the browser reports no referrer, or only the name of the app that
+ * opened the link: `poster` on the QR code of a poster or a flyer, which an iPhone's
+ * camera opens with no referrer and an Android phone with none or with
+ * the scanning app's name (the Google app for Google Lens:
+ * android-app://com.google.android.googlequicksearchbox, which alone reads
+ * as `search`); `chat` on a link posted in a chat, which a phone's chat
+ * app or a desktop one (Messenger on an iPhone, WhatsApp, Teams, Slack)
+ * mostly opens with none; `reddit` on sudokUI's own ads on Reddit, which
+ * the Reddit app often opens with none; `mail` on a newsletter or an
+ * e-mail, which most mail apps open with none; and the same for a post
+ * on Facebook, Instagram, Discord or the rest, opened in an app that
+ * sends none. Where the channel's site sends its address, the address decides, and it
+ * mostly gives the same word, so a tag there costs nothing. `poster` is a
+ * word only a tag gives; each of the others adds to the referrer's word
+ * of the same name. `poster` and `chat` from 26 November 2026, `reddit`
+ * and the rest from 1 December 2026.
+ *
+ * Not tags: `none` and `other`, which name no channel; `search`, where no
+ * one posts a link; and `ai`, which has its own rule (an assistant's
+ * address in utm_source, assistantTagged). A tag names a kind of place,
  * never a person or a group. It rides in utm_source, the parameter the
- * assistants' tag already uses (assistantTagged), so the Worker still
- * reads that one parameter of an address and nothing else.
+ * assistants' tag already uses, so the Worker still reads that one
+ * parameter of an address and nothing else. The privacy page names this
+ * list, each value with the word it gives (src/content/privacy.ts), and
+ * the dashboard's note names it too (worker/admin.ts): a tag added here
+ * goes there in the same commit.
  */
-export const LINK_TAGS = ['poster', 'chat', 'reddit'] as const satisfies readonly LandingFrom[];
+export const LINK_TAGS = [
+  'reddit',
+  'enjoysudoku',
+  'hackernews',
+  'facebook',
+  'discord',
+  'social',
+  'chat',
+  'mail',
+  'github',
+  'sudoku',
+  'directory',
+  'fediverse',
+  'press',
+  'poster'
+] as const satisfies readonly LandingFrom[];
 export type LinkTag = (typeof LINK_TAGS)[number];
 
 /** the AI assistants, by their hosts: as a referrer, and as the utm_source tag on a link they give (assistantTagged) */
@@ -631,8 +661,9 @@ function appReferrer(referer: string): boolean {
  * send none, so a landing with no referrer whose link an assistant tagged
  * (assistantTagged) is `ai`; one with no referrer whose link carries one
  * of our own tags (linkTag: `poster` on a QR code, `chat` on a link
- * posted in a chat, `reddit` on our ads on Reddit) is that tag's word; any other keeps the referrer's
- * word. The same goes when the referrer names only an Android app: that
+ * posted in a chat, `reddit` on our ads on Reddit, `facebook` on a post
+ * on Facebook, and so on) is that tag's word; any other keeps the
+ * referrer's word. The same goes when the referrer names only an Android app: that
  * is the app that opened the link, not the place it was shared, and an
  * Android phone that scans a poster's code with Google Lens or its own
  * camera can name the scanning app. A web referrer (a site's address)

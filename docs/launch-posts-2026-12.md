@@ -31,7 +31,9 @@ opened from (worker/telemetry.ts, `landingWord`). Where a place says
 nothing, or names only the Android app that opened the link (Google Lens,
 a phone's camera), our own tag on the link gives the word:
 `?utm_source=chat` for a chat, `?utm_source=poster` on the printed QR
-code. A tag names a kind of place, never a person. Where the browser
+code (every channel has its own tag since 1 December 2026:
+[link-tags.md](link-tags.md)). A tag names a kind of place, never a
+person. Where the browser
 names a site, such as facebook.com, the site decides, tag or not.
 
 | Post | Link | Word on /admin |
@@ -51,9 +53,14 @@ or webmail, No referrer), and in "Landings per day by word, last 28 days"
 (a column per word, a row per day).
 
 Why no tag on the Facebook and e-mail links: Facebook sends its own
-address with the click, which decides anyway. A chat tag there would only
-mislabel the few clicks that come with nothing. And no tag fits e-mail:
-the chat tag would count a newsletter as a chat.
+address with the click, which decides anyway, and when these posts were
+written there was no tag for Facebook or for e-mail (the chat tag would
+have counted a newsletter as a chat). From the deploy of 1 December 2026
+each has one ([link-tags.md](link-tags.md)): `?utm_source=facebook` turns
+the few Facebook clicks that come with nothing from `none` into
+`facebook`, and `?utm_source=mail` does the same for a newsletter's
+`none`. Use them on posts still to go out; a post already up can stay as
+it is.
 
 Why the group gets a door's link: a Facebook group and your wall both
 read `facebook`, and a post keeps bringing clicks for a day or two. The

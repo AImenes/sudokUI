@@ -629,7 +629,10 @@ before the launch:
   is read, nothing else in the address, and nothing of it is written.
   Since 26 November 2026 the same parameter also carries **our own tags**,
   a closed list (`LINK_TAGS`, `linkTag`; two at first, three from 1
-  December 2026, when `reddit` was added for the owner's ads on Reddit), for the links we hand
+  December 2026, when `reddit` was added for the owner's ads on Reddit,
+  and later that day every word that names a channel, so the owner can
+  tag a link wherever he posts it: all but `none`, `search`, `ai` and
+  `other`; [link-tags.md](link-tags.md) has the links), for the links we hand
   out where the channel sends no referrer: `utm_source=poster` on the QR
   code of the advent calendar's posters and flyers (promo/print/), which
   an iPhone's camera opens with no referrer, so a poster's visits would
