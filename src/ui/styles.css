@@ -1290,6 +1290,12 @@ html .assist-zone.folded .zone-note {
   margin-left: 0;
 }
 
+/* on a solved board the note says nothing true: gone (Controls.tsx). Side
+   by side it keeps its room, unseen (further down) */
+html .assist-zone .zone-note.gone {
+  display: none;
+}
+
 /* menu buttons: icon stacked above a short label, consistently. The label
    is centred, so side padding shows only when a label needs the whole
    button: there it gives the label its room */
@@ -3992,6 +3998,14 @@ kbd {
     align-self: stretch;
     width: 100%;
     max-height: calc((300px - 2 * 8px) / 3);
+  }
+
+  /* the win takes the note from the box's head, but not its room: where
+     the note had a line of its own (Norwegian, Spanish, a wider font) the
+     keys would take that line and grow at the win */
+  html .assist-zone:not(.folded) .zone-note.gone {
+    display: block;
+    visibility: hidden;
   }
 }
 

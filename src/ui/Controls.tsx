@@ -477,13 +477,21 @@ export function Controls({
           <span className="zone-title">
             {t('Assist')}{' '}
             {/* not on a solved board: Check, Steps and Scan study it for
-                free there, and the rest is greyed out */}
-            {won ? null : folded ? (
-              <span className="zone-note">
-                <span className="zone-dot" aria-hidden="true">·</span> {t('counts as help||after the name of the Assist box, folded into one row')}
-              </span>
+                free there, and the rest is greyed out. Open, the note
+                stays in the page, unseen and unread, where the box lines
+                up with the board (styles.css, .zone-note.gone): a note
+                that took a line of its own would otherwise give that
+                line to the keys at the win */}
+            {folded ? (
+              !won && (
+                <span className="zone-note">
+                  <span className="zone-dot" aria-hidden="true">·</span> {t('counts as help||after the name of the Assist box, folded into one row')}
+                </span>
+              )
             ) : (
-              <span className="zone-note">{t('everything in this box counts as help')}</span>
+              <span className={`zone-note${won ? ' gone' : ''}`} aria-hidden={won || undefined}>
+                {t('everything in this box counts as help')}
+              </span>
             )}
           </span>
           {/* folded, the box keeps the assist used most */}

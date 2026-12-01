@@ -192,8 +192,10 @@ test.describe('a solved game', () => {
     const result = await dialog.locator('p').first().innerText();
     await dialog.getByRole('button', { name: 'Admire the grid' }).click();
     // to look at the solved board is no help with its solve: nothing asks,
-    // and the Assist box does not say it is
-    await expect(page.locator('.zone-title .zone-note')).toHaveCount(0);
+    // and the Assist box does not say it is (beside the board the note
+    // keeps its room, unseen and unread, so the keys do not grow at the win)
+    await expect(page.locator('.zone-title .zone-note')).toBeHidden();
+    await expect(page.locator('.zone-title .zone-note:not([aria-hidden="true"])')).toHaveCount(0);
     await page.getByRole('button', { name: 'Check', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Use Check' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Scan', exact: true }).click();
