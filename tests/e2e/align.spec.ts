@@ -154,3 +154,59 @@ test.describe('an iPad on its side, 1180 x 820', () => {
     expect(misaligned(await edges(page), '1180 x 820')).toEqual([]);
   });
 });
+
+/** the footer's dots that start or end a line: each must sit on one line with the links either side of it */
+const strayDots = (page: Page) =>
+  page.evaluate(() => {
+    const stray: string[] = [];
+    const mid = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return (r.top + r.bottom) / 2;
+    };
+    for (const dot of document.querySelectorAll<HTMLElement>('.app-footer [aria-hidden="true"]')) {
+      if (!dot.getClientRects().length || dot.textContent!.trim() !== '·') continue;
+      const [before, after] = [dot.previousElementSibling, dot.nextElementSibling];
+      const line = mid(dot);
+      for (const side of [before, after]) {
+        if (!side) continue;
+        const r = side.getBoundingClientRect();
+        if (line < r.top || line > r.bottom) stray.push(`a dot ${side === before ? 'starts' : 'ends'} a line, beside “${(side as HTMLElement).innerText.trim()}”`);
+      }
+    }
+    return stray;
+  });
+
+for (const [name, use] of [
+  ['the desktop’s column', { viewport: { width: 1866, height: 873 } }],
+  ['a 320 px phone', { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true }],
+  ['a 390 px phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
+  ['a 430 px phone', { viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true }],
+  ['a tablet', { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true }]
+] as const) {
+  test.describe(`the footer on ${name}`, () => {
+    test.use(use);
+
+    test('no line of its links starts or ends with a dot, in English, Norwegian and Spanish', async ({ page }) => {
+      await page.addInitScript(welcomed);
+      for (const path of ['/', '/nb/', '/es/']) {
+        await page.goto(`${path}#p=${EASY}`);
+        await expect(page.locator('svg.board')).toBeVisible();
+        expect(await strayDots(page), path).toEqual([]);
+      }
+    });
+  });
+}
+
+test.describe('a tablet held upright, 768 x 1024', () => {
+  test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true });
+
+  test('the controls under the board are no wider than the board', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/#p=${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    const board = (await page.locator('svg.board').boundingBox())!;
+    const pad = (await page.locator('.numpad').boundingBox())!;
+    expect(pad.x).toBeGreaterThanOrEqual(board.x - 0.5);
+    expect(pad.x + pad.width).toBeLessThanOrEqual(board.x + board.width + 0.5);
+  });
+});
