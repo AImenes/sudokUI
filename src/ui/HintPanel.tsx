@@ -375,13 +375,14 @@ export function HintPanel({
     });
   };
 
-  // stacked layouts (phone, tablet) and short desktop windows: the panel
-  // moves to the top of the column (styles.css), so bring the page back to
-  // the top where the board and the panel can be seen together
+  // stacked layouts (phone, tablet) and desktop windows up to 1200 px
+  // tall: the panel moves to the top of the column (styles.css), so bring
+  // the page back to the top where the board and the panel can be seen
+  // together
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!hint || stage === 'hidden') return;
-    if (!window.matchMedia('(max-width: 860px), (max-height: 900px)').matches) return;
+    if (!window.matchMedia('(max-width: 860px), (max-height: 1200px)').matches) return;
     // at once where the player asked for reduced motion
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     panel.current?.closest('.layout')?.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
@@ -453,7 +454,7 @@ export function HintPanel({
           {needed && <p className="hint-freq">{needed}</p>}
           <div className="hint-actions">
             <button onClick={revealHint}>{t('Show me')}</button>
-            <button className="ghost" onClick={dismissHint}>{t('Close')}</button>
+            <button className="ghost hint-close" onClick={dismissHint}>{t('Close')}</button>
           </div>
         </div>
       ) : (
@@ -642,7 +643,7 @@ export function HintPanel({
                 {t('Looks wrong?')}
               </button>
             )}
-            <button className="ghost" onClick={dismissHint}>{t('Close')}</button>
+            <button className="ghost hint-close" onClick={dismissHint}>{t('Close')}</button>
           </div>
         </div>
       )}

@@ -17,6 +17,7 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
+import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
 import { RatingGauge, useRatingFit } from './RatingGauge';
 import { useShownRating } from '../state/playerRating';
@@ -854,6 +855,10 @@ export default function App() {
 
   /** where a pointer landed on the empty space around the board, until it lifts */
   const layoutTap = useRef<{ x: number; y: number } | null>(null);
+  // beside the board, the keys give a little height where that lines the
+  // Assist box up with the board's foot (keysGive.ts)
+  const sideMain = useRef<HTMLDivElement>(null);
+  useKeysGive(sideMain);
   const emptySpace = (el: EventTarget | null) =>
     el instanceof HTMLElement && (el.classList.contains('layout') || el.classList.contains('board-col'));
 
@@ -1211,42 +1216,47 @@ export default function App() {
           <aside className={`side${resting ? ' paused' : ''}`}>
             <SetAsideNote />
             <PastDailyNote onToday={() => void startDaily()} />
-            <div className="menu-row">
-              <button onClick={() => setDialog('new')}>
-                <span className="menu-icon">▦</span>{t('New')}
-              </button>
-              <button
-                className={info?.practiceTech ? 'active' : ''}
-                onClick={() => {
-                  setPracticeBack(undefined);
-                  setDialog('practice');
-                }}
-                title={t('Practice and the theory of every technique')}
-              >
-                <span className="menu-icon">🎓</span>{t('Learn')}
-              </button>
-              <button onClick={() => setDialog('io')}>
-                <span className="menu-icon">⇅</span>{t('Import')}
-              </button>
-              {/* a puzzle being typed in has no link yet: the tap says so */}
-              <button
-                aria-disabled={custom || undefined}
-                onClick={() =>
-                  custom
-                    ? useGame.setState({ notice: t('A puzzle being typed in has no link yet. Press {button} first', { button: t('Check & play') }) })
-                    : setDialog('share')
-                }
-              >
-                <span className="menu-icon">🔗</span>{t('Share')}
-              </button>
-              <button onClick={() => setDialog('restart')} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
-                <span className="menu-icon">↺</span>{t('Restart')}
-              </button>
+            {/* the menu row and the controls: beside the board, a block
+                that reaches down to the board's foot (styles.css,
+                .side-main); in one column no box at all */}
+            <div className="side-main" ref={sideMain}>
+              <div className="menu-row">
+                <button onClick={() => setDialog('new')}>
+                  <span className="menu-icon">▦</span>{t('New')}
+                </button>
+                <button
+                  className={info?.practiceTech ? 'active' : ''}
+                  onClick={() => {
+                    setPracticeBack(undefined);
+                    setDialog('practice');
+                  }}
+                  title={t('Practice and the theory of every technique')}
+                >
+                  <span className="menu-icon">🎓</span>{t('Learn')}
+                </button>
+                <button onClick={() => setDialog('io')}>
+                  <span className="menu-icon">⇅</span>{t('Import')}
+                </button>
+                {/* a puzzle being typed in has no link yet: the tap says so */}
+                <button
+                  aria-disabled={custom || undefined}
+                  onClick={() =>
+                    custom
+                      ? useGame.setState({ notice: t('A puzzle being typed in has no link yet. Press {button} first', { button: t('Check & play') }) })
+                      : setDialog('share')
+                  }
+                >
+                  <span className="menu-icon">🔗</span>{t('Share')}
+                </button>
+                <button onClick={() => setDialog('restart')} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
+                  <span className="menu-icon">↺</span>{t('Restart')}
+                </button>
+              </div>
+              <Controls
+                onShowSteps={info && !custom ? () => setDialog('steps') : undefined}
+                onScan={info && !custom ? () => setDialog('scan') : undefined}
+              />
             </div>
-            <Controls
-              onShowSteps={info && !custom ? () => setDialog('steps') : undefined}
-              onScan={info && !custom ? () => setDialog('scan') : undefined}
-            />
             {info?.practiceTech && !custom && (
               <div className="practice-bar" inert={resting ? '' : undefined}>
                 <span className="practice-label">
@@ -1367,45 +1377,56 @@ export default function App() {
             )}
             <footer className="app-footer" inert={resting ? '' : undefined}>
               {/* the static pages exist in every language: /learn/, /nb/learn/, /es/learn/ */}
+              {/* the links go in pairs: a line too narrow for all of them
+                  takes a pair a line, with no dot left at a line's end
+                  (styles.css, .footer-pair) */}
               <nav className="footer-learn" aria-label={t('Learn sudoku')}>
-                <span>{t('Learn:')} </span>
-                <a href={`${langRoot(t.lang)}learn/`} onClick={learnLink({ tab: 'techniques' })}>
-                  {t('Techniques')}
-                </a>
-                <span aria-hidden="true"> · </span>
-                <a href={`${langRoot(t.lang)}learn/intuition/`} onClick={learnLink({ tab: 'intuition' })}>
-                  {t('Intuition')}
-                </a>
-                <span aria-hidden="true"> · </span>
-                <a href={`${langRoot(t.lang)}learn/glossary/`} onClick={learnLink({ tab: 'glossary' })}>
-                  {t('Glossary')}
-                </a>
-                <span aria-hidden="true"> · </span>
-                <a href={`${langRoot(t.lang)}${RATING_URL.slice(1)}`} onClick={learnLink({ tab: 'rating' })}>
-                  {t('HoDoKu rating')}
-                </a>
+                <span className="footer-pair">
+                  <span>{t('Learn:')} </span>
+                  <a href={`${langRoot(t.lang)}learn/`} onClick={learnLink({ tab: 'techniques' })}>
+                    {t('Techniques')}
+                  </a>
+                  <span aria-hidden="true"> · </span>
+                  <a href={`${langRoot(t.lang)}learn/intuition/`} onClick={learnLink({ tab: 'intuition' })}>
+                    {t('Intuition')}
+                  </a>
+                </span>
+                <span className="footer-sep" aria-hidden="true"> · </span>
+                <span className="footer-pair">
+                  <a href={`${langRoot(t.lang)}learn/glossary/`} onClick={learnLink({ tab: 'glossary' })}>
+                    {t('Glossary')}
+                  </a>
+                  <span aria-hidden="true"> · </span>
+                  <a href={`${langRoot(t.lang)}${RATING_URL.slice(1)}`} onClick={learnLink({ tab: 'rating' })}>
+                    {t('HoDoKu rating')}
+                  </a>
+                </span>
               </nav>
-              <a href="https://github.com/AImenes/sudokUI" target="_blank" rel="noreferrer">
-                {t('Open source on GitHub')}
-              </a>
-              <span aria-hidden="true"> · </span>
-              <button className="link-button" onClick={() => setReport({ kind: 'problem' })}>
-                {t('Send feedback')}
-              </button>
-              <span aria-hidden="true"> · </span>
-              {/* what the app sends, exactly: a static page in the app's language */}
-              <a href={`${langRoot(t.lang)}${PRIVACY_URL.slice(1)}`}>{t('Privacy')}</a>
-              <span aria-hidden="true"> · </span>
-              {/* what sudokUI is for: a static page for search engines, the same words as a dialog here */}
-              <a
-                href={`${langRoot(t.lang)}${WHY_URL.slice(1)}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setDialog('why');
-                }}
-              >
-                {WHY[t.lang].name}
-              </a>
+              <span className="footer-pair">
+                <a href="https://github.com/AImenes/sudokUI" target="_blank" rel="noreferrer">
+                  {t('Open source on GitHub')}
+                </a>
+                <span aria-hidden="true"> · </span>
+                <button className="link-button" onClick={() => setReport({ kind: 'problem' })}>
+                  {t('Send feedback')}
+                </button>
+              </span>
+              <span className="footer-sep" aria-hidden="true"> · </span>
+              <span className="footer-pair">
+                {/* what the app sends, exactly: a static page in the app's language */}
+                <a href={`${langRoot(t.lang)}${PRIVACY_URL.slice(1)}`}>{t('Privacy')}</a>
+                <span aria-hidden="true"> · </span>
+                {/* what sudokUI is for: a static page for search engines, the same words as a dialog here */}
+                <a
+                  href={`${langRoot(t.lang)}${WHY_URL.slice(1)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setDialog('why');
+                  }}
+                >
+                  {WHY[t.lang].name}
+                </a>
+              </span>
               <span className="dedication">{t('for thth ♥')}</span>
             </footer>
           </aside>
