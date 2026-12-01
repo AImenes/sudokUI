@@ -599,6 +599,9 @@ button {
 
 /* ---------- layout ---------- */
 .layout {
+  /* the board's size beside the controls (.board-col; .side-main reaches
+     down to its foot): 78% of the window's height, and 640 px at most */
+  --board: min(78vh, 640px);
   flex: 1;
   display: flex;
   gap: 24px;
@@ -1059,6 +1062,14 @@ button {
   gap: 14px;
   width: 300px;
   flex-shrink: 0;
+}
+
+/* the menu row and the controls (App.tsx): in one column no box at all,
+   so the menu row can go last there (max-width: 860px below); beside the
+   board a column of their own that reaches down to the board's foot (the
+   side-by-side layout, further down) */
+.side-main {
+  display: contents;
 }
 
 /* ---------- controls ---------- */
@@ -1559,7 +1570,8 @@ html .assist-zone.folded .zone-note {
 }
 
 /* while the board is hidden behind the pause card, the controls rest too */
-.side.paused > *:not(.menu-row):not(.past-daily) {
+.side.paused > *:not(.side-main):not(.past-daily),
+.side.paused > .side-main > *:not(.menu-row) {
   pointer-events: none;
   opacity: 0.45;
 }
@@ -2478,8 +2490,8 @@ textarea {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  flex: 0 1 min(78vh, 640px);
-  max-width: min(78vh, 640px);
+  flex: 0 1 var(--board);
+  max-width: var(--board);
   width: 100%;
 }
 
@@ -3876,6 +3888,52 @@ kbd {
   }
 }
 
+/* side by side (wider than 860 px, other than a phone on its side): the
+   menu row and the controls reach down to the board's foot, so the Assist
+   box ends where the board does (the owner, 1 December 2026: "Shouldn't
+   the Assist box be flush with the border of the board?"). The board is
+   as tall as it is wide: --board, or less where the window leaves less
+   beside the column (the layout's 18 px of padding each side, its 24 px
+   gap and the column's 300 px). The number keys take what the board has
+   over the controls' own height, up to square keys, and then the gaps
+   between their rows, up to 12 px more each; anything over that is left
+   free below the box rather than stretch it further (a puzzle being typed
+   in, which has no Assist box, would need it). Where the board is the
+   shorter (a short window) the controls keep their own size. The height is the
+   board's alone: a note above the menu row, a hint panel leading the
+   column (above), the pause, change nothing in it */
+@media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) {
+  .side-main {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+  }
+
+  .side-main:has(.assist-zone) {
+    min-height: min(var(--board), 100vw - 2 * 18px - 24px - 300px);
+  }
+
+  .side-main > .controls {
+    flex: 1 0 auto;
+  }
+
+  /* the pad no taller than the column is wide (square keys), and 12 px
+     more for each of the two gaps between the keys' rows */
+  .numpad {
+    flex: 1 0 auto;
+    max-height: calc(300px + 2 * 12px);
+  }
+
+  /* the row's height, up to a square key, and the column's width: a
+     stretched key would otherwise take its width from its height, by its
+     ratio. A row taller than a square key leaves the rest below it */
+  .num-btn {
+    align-self: stretch;
+    width: 100%;
+    max-height: calc((300px - 2 * 8px) / 3);
+  }
+}
+
 @media (max-width: 860px) {
   .layout {
     flex-direction: column;
@@ -3893,7 +3951,7 @@ kbd {
      go last: the digits then sit within the thumb's reach, and the Assist
      box, pressed many times a game, starts above the fold of a phone
      instead of 67 px below it (docs/review.md) */
-  .side > .menu-row {
+  .side-main > .menu-row {
     order: 1;
   }
   /* and the footer's links stay the last thing on the page */

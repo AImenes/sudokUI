@@ -1203,39 +1203,44 @@ export default function App() {
           <aside className={`side${resting ? ' paused' : ''}`}>
             <SetAsideNote />
             <PastDailyNote onToday={() => void startDaily()} />
-            <div className="menu-row">
-              <button onClick={() => setDialog('new')}>
-                <span className="menu-icon">▦</span>{t('New')}
-              </button>
-              <button
-                className={info?.practiceTech ? 'active' : ''}
-                onClick={() => setDialog('progress')}
-                title={t('Your path, practice and the theory of every technique')}
-              >
-                <span className="menu-icon">🎓</span>{t('Learn')}
-              </button>
-              <button onClick={() => setDialog('io')}>
-                <span className="menu-icon">⇅</span>{t('Import')}
-              </button>
-              {/* a puzzle being typed in has no link yet: the tap says so */}
-              <button
-                aria-disabled={custom || undefined}
-                onClick={() =>
-                  custom
-                    ? useGame.setState({ notice: t('A puzzle being typed in has no link yet. Press {button} first', { button: t('Check & play') }) })
-                    : setDialog('share')
-                }
-              >
-                <span className="menu-icon">🔗</span>{t('Share')}
-              </button>
-              <button onClick={() => setDialog('restart')} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
-                <span className="menu-icon">↺</span>{t('Restart')}
-              </button>
+            {/* the menu row and the controls: beside the board, a block
+                that reaches down to the board's foot (styles.css,
+                .side-main); in one column no box at all */}
+            <div className="side-main">
+              <div className="menu-row">
+                <button onClick={() => setDialog('new')}>
+                  <span className="menu-icon">▦</span>{t('New')}
+                </button>
+                <button
+                  className={info?.practiceTech ? 'active' : ''}
+                  onClick={() => setDialog('progress')}
+                  title={t('Your path, practice and the theory of every technique')}
+                >
+                  <span className="menu-icon">🎓</span>{t('Learn')}
+                </button>
+                <button onClick={() => setDialog('io')}>
+                  <span className="menu-icon">⇅</span>{t('Import')}
+                </button>
+                {/* a puzzle being typed in has no link yet: the tap says so */}
+                <button
+                  aria-disabled={custom || undefined}
+                  onClick={() =>
+                    custom
+                      ? useGame.setState({ notice: t('A puzzle being typed in has no link yet. Press {button} first', { button: t('Check & play') }) })
+                      : setDialog('share')
+                  }
+                >
+                  <span className="menu-icon">🔗</span>{t('Share')}
+                </button>
+                <button onClick={() => setDialog('restart')} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
+                  <span className="menu-icon">↺</span>{t('Restart')}
+                </button>
+              </div>
+              <Controls
+                onShowSteps={info && !custom ? () => setDialog('steps') : undefined}
+                onScan={info && !custom ? () => setDialog('scan') : undefined}
+              />
             </div>
-            <Controls
-              onShowSteps={info && !custom ? () => setDialog('steps') : undefined}
-              onScan={info && !custom ? () => setDialog('scan') : undefined}
-            />
             {info?.practiceTech && !custom && (
               <div className="practice-bar" inert={resting ? '' : undefined}>
                 <span className="practice-label">
