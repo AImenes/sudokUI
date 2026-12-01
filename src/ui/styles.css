@@ -3993,6 +3993,7 @@ kbd {
     padding: 10px;
     /* room for the home bar under the last control */
     padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    --board: min(96vw, 70vh);
   }
 
   /* in one column the rare actions (New, Learn, Import, Share, Restart)
@@ -4010,7 +4011,7 @@ kbd {
   .board-col {
     flex: none;
     width: 100%;
-    max-width: min(96vw, 70vh);
+    max-width: var(--board);
     position: relative;
   }
 
@@ -4052,10 +4053,14 @@ kbd {
     gap: 3px;
   }
 
+  /* the column's width, never the ratio's: a key narrower than 44 px
+     over its ratio would take that width from its minimum height and run
+     into the next (a tablet's 520 px column, 1.5 below; see 560px) */
   .num-btn {
     aspect-ratio: 0.9;
     min-height: 44px;
     font-size: 20px;
+    width: 100%;
   }
 
   .mode-btn {
@@ -4075,12 +4080,16 @@ kbd {
 /* tablet portrait (e.g. iPad, 768px): the stacked layout gets room to
    breathe — a larger board and a wider control panel with shallower keys */
 @media (min-width: 700px) and (max-width: 860px) {
-  .board-col {
-    max-width: min(88vw, 62vh);
+  .layout {
+    --board: min(88vw, 62vh);
   }
 
+  /* no wider than the board where the board is the narrower (768 x
+     1024: 635 px, not 660 and past both its edges), and never narrower
+     than a 600 px phone's column, whose menu fits in every language: a
+     window short for its width (800 x 600) keeps the column that wide */
   .side {
-    max-width: 660px;
+    max-width: min(660px, max(var(--board), 520px));
   }
 
   .num-btn {
