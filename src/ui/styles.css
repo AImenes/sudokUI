@@ -2148,6 +2148,13 @@ html .assist-zone .zone-note.gone {
   flex-wrap: wrap;
 }
 
+/* Close, the panel's way out, keeps to the right of its line: alone on a
+   second line (a tablet's row of five) it reads as meant, not as a stray.
+   Where the buttons grow to fill their lines, it has nowhere to go */
+.hint-actions .hint-close {
+  margin-left: auto;
+}
+
 /* the victory card is fully centred — its buttons should be too */
 .victory .hint-actions {
   justify-content: center;

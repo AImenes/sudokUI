@@ -454,7 +454,7 @@ export function HintPanel({
           {needed && <p className="hint-freq">{needed}</p>}
           <div className="hint-actions">
             <button onClick={revealHint}>{t('Show me')}</button>
-            <button className="ghost" onClick={dismissHint}>{t('Close')}</button>
+            <button className="ghost hint-close" onClick={dismissHint}>{t('Close')}</button>
           </div>
         </div>
       ) : (
@@ -643,7 +643,7 @@ export function HintPanel({
                 {t('Looks wrong?')}
               </button>
             )}
-            <button className="ghost" onClick={dismissHint}>{t('Close')}</button>
+            <button className="ghost hint-close" onClick={dismissHint}>{t('Close')}</button>
           </div>
         </div>
       )}
