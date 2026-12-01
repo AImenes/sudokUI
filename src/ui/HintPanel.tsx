@@ -4,7 +4,7 @@
 // highlights themselves are rendered by Grid from the Step's
 // primary/secondary/fin/elimination data.
 import React, { useEffect, useRef, useState } from 'react';
-import { useGame, useResting, contractGrid } from '../state/gameStore';
+import { useGame, useResting, contractGrid, decodePosition } from '../state/gameStore';
 import { TECHS, Tech } from '../engine/ratings';
 import type { Step } from '../engine/steps';
 import { TECH_DOCS } from '../content/techniqueDocs';
@@ -28,6 +28,7 @@ import { copyText } from './send';
 import { reliedOn, removalsOf, removalsText, fold } from '../content/earlier';
 import type { RemovalWords } from '../content/earlier';
 import type { CellDigit } from '../engine/steps';
+import { bit } from '../engine/board';
 import { useT, rich, Translator } from '../content/i18n';
 import { useLearnLocale } from './useLearnLocale';
 
@@ -135,6 +136,24 @@ function neededIn(t: Translator, tech: Tech): string | null {
   if (p.kind === 'every') return t('Needed in every puzzle that sudokUI generates.');
   if (p.kind === 'share') return t('Needed in {p}% of puzzles that sudokUI generates.', { p: p.percent });
   return t('Needed in 1 in {n} puzzles that sudokUI generates.', { n: t.num(p.n) });
+}
+
+/**
+ * Of the candidates a step relies on, those the board already lacked when
+ * the game opened (GameInfo.opening: a position link, a Learn example
+ * opened on the board, a practice puzzle opened part-way): removals someone
+ * else made before the player got there. A game the player built up
+ * themselves has no opening, so their own strikes and applied steps never
+ * bring the line (the owner's call of 1 December 2026: on a hard puzzle
+ * nearly every step relies on earlier removals, and a player who made them
+ * knows why).
+ */
+function fromOpening(cds: CellDigit[], opening: string | undefined, contract: Parameters<typeof contractGrid>[2]): CellDigit[] {
+  if (!cds.length || !opening) return [];
+  const decoded = decodePosition(opening);
+  if (!decoded) return [];
+  const then = contractGrid(decoded.cells, decoded.autoCandidates, contract).cands;
+  return cds.filter(({ cell, digit }) => !(then[cell] & bit(digit)));
 }
 
 /**
@@ -323,6 +342,7 @@ export function HintPanel({
   const cells = useGame((s) => s.cells);
   const autoCandidates = useGame((s) => s.autoCandidates);
   const markContract = useGame((s) => s.markContract);
+  const opening = useGame((s) => s.info?.opening);
   const hintWith = useGame((s) => s.hintWith);
   const resting = useResting();
   const t = useT();
@@ -387,7 +407,7 @@ export function HintPanel({
   // (hintWith), so a strike of the player's older than the proof is not
   // taken for one it needs
   const position = contractGrid(cells, autoCandidates, markContract);
-  const relies = reliesLine(t, reliedOn(hint, position.values, hintWith?.cands ?? position.cands));
+  const relies = reliesLine(t, fromOpening(reliedOn(hint, position.values, hintWith?.cands ?? position.cands), opening, markContract));
   // a colouring names its shades, its lines and its proven colours
   // (docs/hint-drawing-colouring.md), in the words the Learn legend uses
   const parity = isParity(hint) ? parityLegend(hint, marks) : null;

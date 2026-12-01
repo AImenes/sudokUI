@@ -36,7 +36,7 @@ const storage = new Map<string, string>();
   setItem: (k: string, v: string) => void storage.set(k, v),
   removeItem: (k: string) => void storage.delete(k)
 };
-const { useGame } = await import('../src/state/gameStore');
+const { useGame, encodePosition } = await import('../src/state/gameStore');
 const { useSettings } = await import('../src/state/settings');
 const { useLocales } = await import('../src/content/i18n');
 const { HintPanel } = await import('../src/ui/HintPanel');
@@ -198,7 +198,7 @@ describe('a hint says when it relies on candidates already removed from the boar
   afterEach(() => useSettings.getState().set({ lang: 'en' }));
 
   /** the hint panel showing a step in full on a board, in a language: the line under the hint, or null */
-  function lineOf(cells: ReturnType<typeof cellsOf>, hint: Step, lang: 'en' | 'nb' | 'es', puzzle = PUZZLE): string | null {
+  function lineOf(cells: ReturnType<typeof cellsOf>, hint: Step, lang: 'en' | 'nb' | 'es', puzzle = PUZZLE, openedWith: ReturnType<typeof cellsOf> | null = cells): string | null {
     useGame.setState({
       cells,
       autoCandidates: true,
@@ -210,7 +210,9 @@ describe('a hint says when it relies on candidates already removed from the boar
       paused: false,
       won: false,
       chain: null,
-      info: { puzzle, score: 1000, level: 'hard' } as any
+      // opened as a position link or a Learn example is (GameInfo.opening),
+      // with these strikes unless a test says otherwise; null: the player's own game
+      info: { puzzle, score: 1000, level: 'hard', ...(openedWith ? { opening: encodePosition(openedWith, true) } : {}) } as any
     });
     return panelLine(lang);
   }
@@ -240,6 +242,18 @@ describe('a hint says when it relies on candidates already removed from the boar
     // still only the pivot's 8, the one cell of its pattern that lacks one
     const example = cellsOf((i) => 0x1ff & ~EXAMPLES.XY_WING!.cands[i]);
     expect(lineOf(example, EXAMPLES.XY_WING!.step, 'en')).toBe('This step relies on candidates already removed from your board: 8 from r7c7.');
+  });
+
+  it("never in the player's own game: only removals the game opened with are named", () => {
+    const g = gridFromValues(Array.from(VALUES, Number));
+    g.cands[60] &= ~bit(8);
+    const wing = findStep('XY_WING', g)!;
+    // the same board, struck by the player in a game with no opening: nothing
+    expect(lineOf(struck, wing, 'en', PUZZLE, null)).toBeNull();
+    // opened with every candidate, the 8 struck after: the player's own, nothing
+    expect(lineOf(struck, wing, 'en', PUZZLE, full)).toBeNull();
+    // opened with the 8 already struck (a shared position, a Learn example): named
+    expect(lineOf(struck, wing, 'en', PUZZLE, struck)).toBe('This step relies on candidates already removed from your board: 8 from r7c7.');
   });
 
   it('none on a board with every candidate its digits allow', () => {
@@ -393,6 +407,8 @@ describe('a hint says when it relies on candidates already removed from the boar
     // the W-Wing played first removed the 8: the step relies on that
     const after = show([wWing, EXAMPLES.XY_WING!.step]);
     expect(after[60]).toBe(bit(7) | bit(9));
-    expect(panelLine('en')).toBe('This step relies on candidates already removed from your board: 8 from r7c7.');
+    // the proof's own W-Wing removed it, in the player's own game: the proof
+    // shows that step, and the line names only what the game opened without
+    expect(panelLine('en')).toBeNull();
   });
 });
