@@ -118,6 +118,11 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   win screen, Why not?, and Learn's practice list (the owner's decision
   of 1 December 2026: one list of every technique that can be practised,
   no course, the record at the bottom).
+- [frequency.md](frequency.md): how often each technique is needed (the
+  "1 in N puzzles" figures and the practice list's "rare"): what is
+  counted, the two scripts, and the fresh measure of 1 December 2026
+  after the AIC re-pricing, with its precision near the 1-in-100 line
+  and the techniques that crossed it.
 - [concepts_description.md](concepts_description.md) and
   [glossary_input.md](glossary_input.md): the techniques' families and names,
   and the glossary in three languages.

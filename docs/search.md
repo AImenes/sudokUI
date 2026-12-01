@@ -117,6 +117,15 @@ npx vite-node scripts/measure-frequency.ts 120     # 120 minutes on all cores
 npx vite-node scripts/measure-frequency.ts 120 8   # eight workers
 ```
 
+Adding is right only while the solve order and the prices stay the same.
+After a change to them (the AIC filed with the Nice Loops, 26 November
+2026), the stored counts describe a filing that is gone, and
+`scripts/refresh-frequency.ts` measures afresh on every core and replaces
+them, printing the old and new figures, a 95% interval for each, and the
+techniques that crossed the practice list's 1-in-100 line. What is
+counted, how precise a sample is, and the run of 1 December 2026:
+[frequency.md](frequency.md).
+
 It also prints puzzles that need a still-unexampled technique, ready to
 paste into the hunt's seed list, and saves practice puzzles for the rarest
 techniques to `practicePuzzles.json`: puzzles that need the technique with

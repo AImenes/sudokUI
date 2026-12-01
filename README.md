@@ -298,8 +298,9 @@ worker/              the Cloudflare Worker: renders /p/<puzzle> and
                      D1 (daily.ts), hands everything else to the static files
 migrations/          the D1 schema (applied by hand, docs/deployment.md)
 scripts/             build-learn (static pages), hunt-examples (worked
-                     examples), measure-frequency (how often each
-                     technique is needed), build-seeds (the seed library),
+                     examples), measure-frequency and refresh-frequency
+                     (how often each technique is needed), build-seeds
+                     (the seed library),
                      bench-generator, og-card and og-share-cards (social
                      cards), promo screenshots
 tests/               vitest suites incl. the soundness harness & hunts
