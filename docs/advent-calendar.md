@@ -440,10 +440,13 @@ and the sitemap, and the dev server serves them.
 
 ## The admin panel's Christmas section
 
-At the end of `/admin` (worker/admin.ts, `adventSection`), below the
-daily's times sent, for the calendar in season: its November, December
-and the January after; outside that, the next one published (October
-shows the coming one), else the last.
+On `/admin` (worker/admin.ts, `adventSection`), right after the week's
+numbers while its counts are read (1 November to 31 January), and after
+"What they play" outside that (since 1 December 2026; before, at the
+end), for the calendar in season: its November, December and the
+January after; outside that, the next one published (October shows the
+coming one), else the last. How it is counted is folded under "How the
+calendar is counted".
 
 - **Where it stands**, by the UTC day: before 1 December it says the
   calendar opens on 1 December, by each player's own date, and the doors'

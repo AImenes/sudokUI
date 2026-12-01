@@ -536,7 +536,7 @@ In a chat: `https://sudokui.app/advent/2026/15?utm_source=chat`.
 On Tuesday 8 December the dashboard's "last 7 days" are 1 to 7 December,
 the calendar's first week. Read, in this order:
 
-1. **Toward 100 a day**, at the top: the games begun a day over the
+1. **Toward 100 a day**, at the top, under "Today so far": the games begun a day over the
    week, against the 35 a day of late November and against the owner's
    line, which wants about 47 a day for the week to 7 December (and
    about 53 for the week to 14 December). Copy the reading with its
@@ -549,14 +549,16 @@ the calendar's first week. Read, in this order:
    leave. Then "Where the calendar's landings came from": Facebook, A
    chat app or site, Paper, A mail app or webmail, No referrer. That is
    the posts against each other.
-3. **Landings per day by word, last 28 days**: the 1 December row (your
+3. **Landings per day by word, last 28 days** (under "All the tables"
+   at the end: click it to open): the 1 December row (your
    wall's `facebook`), the 2 December row (work's `chat`, and the wall's
    tail in `facebook`), the 3 December row (the family chat's `chat`,
    the group's `facebook`), and the `poster` column from the days the
    posters went up. The group alone is door 3's row in the Christmas
    section, and "A door's address" beside "Calendar page" in its
    Facebook row.
-4. **Games begun per day, by kind and language**: the Advent calendar
+4. **Games begun per day, by kind and language** (also under "All the
+   tables"): the Advent calendar
    column beside New and Daily. Are the calendar's games new games, or did the players
    who were already here move from New to the doors?
 

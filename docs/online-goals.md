@@ -908,8 +908,10 @@ that is no door). Not which help, not how much, and not on a start or a
 share. The privacy page says so in English, Norwegian and Spanish. Which
 help, how many hints and which techniques were offered and left out.
 
-The tables (`worker/adminMore.ts`), each from a small query of its own,
-between "Daily times sent" and the Christmas section:
+The tables (`worker/adminMore.ts`), each from a small query of its own
+(since 1 December 2026 each stands with its subject: the countries under
+"Where people come from", help and levels under "What they play", the
+versions and hours among the closed tables at the end):
 
 - **Help used in solved games**, by kind of game (practice among them),
   over the 7 and the 30 whole UTC days before today. Only solves from
@@ -939,7 +941,7 @@ average, by 31 January 2027**. The dashboard of 25 November showed about
 about 35 games begun: most first visitors never make a move. Three
 things were added to `/admin` for it, and nothing new is sent by the app.
 
-### Toward 100 a day, at the top of /admin
+### Toward 100 a day, near the top of /admin
 
 `worker/adminGoal.ts`, read from the main query's rows the page already
 has: the games begun a day over the 7 whole UTC days before today, the 7
@@ -1021,3 +1023,42 @@ every row should say Accepted, with "Read by the page" equal to "Rows".
 A Refused row's error says what to fix (a column name, a type) before
 the calendar opens. Nothing is written by it; it is only a read, as
 `/admin` is.
+
+## Easier to read (1 December 2026)
+
+The owner, on 1 December 2026: "Improve the readability of the admin
+panel. Get today's numbers also up on the top. Remove so much of the
+about text into dropdown or something." He reads it on a phone and on a
+Mac. Only how the page shows what it has changed: nothing new is
+counted, sent, stored or asked, and no query was added.
+
+- **Today so far**, at the very top (`worker/adminToday.ts`): games
+  begun and completed (practice apart, as on the rest of the page), the
+  completion, the landings on the home pages, the share pages and the
+  calendar's page, each with its three most common words, the shares,
+  and in the calendar's season the door games begun and completed; each
+  beside yesterday's whole UTC day, and the time it was read in UTC and
+  in Oslo. All from the main query's rows the page already had: its
+  today's row is the day so far.
+- **The order**: today; toward 100 a day; the week (the plan's numbers
+  as tiles, the month's line, what was shared); the Christmas section
+  while its counts are read (1 November to 31 January), else after what
+  they play; where people come from (the landings by word, the
+  countries); what they play (kind and language, help, levels,
+  practice); and last, each closed until a click, the long tables (every
+  day, games begun per day, landings per day by word, daily times sent,
+  versions, hours). A contents line at the top links to each section.
+- **The notes**: every long "how this is counted" paragraph is in a
+  closed `<details>` under a one-line summary; a short line stays in view
+  where a table needs it. No note was dropped: the general notes at the
+  foot of the page went with the week, those on landing words with the
+  landings. `tests/adminPage.test.ts` checks every sentence, tile and
+  table row of the page before the change (`tests/fixtures/adminBefore.json`,
+  from the made-up month in `tests/adminSample.ts`) is still there.
+- **The look** (`worker/adminHtml.ts`): the system font, light and dark
+  by the device's setting, numbers right-aligned with thousands
+  separators, a light row stripe, a header row and first column that stay
+  in view, and each wide table scrolling sideways in its own box, so the
+  page never scrolls sideways on a phone. Still no font, script or
+  picture from another host; the copy button is the only script, and the
+  page reads in full without it.
