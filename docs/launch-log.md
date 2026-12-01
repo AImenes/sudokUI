@@ -44,8 +44,10 @@ reads as `ai`; nothing else in the link is read, and nothing of it kept
 (`landingWord`, and the privacy page). Since 26 November 2026 our own
 links can carry a tag in the same place, for channels that send no
 referrer: `utm_source=poster` on the QR code of a poster or a flyer reads
-as `poster`, and `utm_source=chat` on a link posted in a chat reads as
-`chat`. The tag also wins over a referrer that names only the Android
+as `poster`, `utm_source=chat` on a link posted in a chat reads as
+`chat`, and (from 1 December 2026) `utm_source=reddit` on our own ads on
+Reddit reads as `reddit`, the same word Reddit's address gives. The ad's
+destination is `https://sudokui.app/?utm_source=reddit`. The tag also wins over a referrer that names only the Android
 app that opened the link (Google Lens, a phone's camera). A site's
 address as the referrer still decides. The advent
 calendar's launch posts say which link each one uses and the word it
@@ -59,7 +61,7 @@ shows as ([launch-posts-2026-12.md](launch-posts-2026-12.md)).
 | menneske.no, sudokuwiki.org, SudokuPad, sudoku.coach and a few more sudoku sites | `sudoku` |
 | kode24, Teknisk Ukeblad (tu.no), Aftenposten | `press` |
 | Lemmy (lemmy.world, lemmy.ml), Mastodon (mastodon.social, snabelen.no and a few more large servers) | `fediverse` |
-| Reddit | `reddit` |
+| Reddit, as the site or the Android app, or, with none, a link with `?utm_source=reddit` (our ads) | `reddit` |
 | Hacker News | `hackernews` |
 | YouTube, X, Bluesky, LinkedIn, Instagram and a few more social sites | `social` |
 | GitHub | `github` |

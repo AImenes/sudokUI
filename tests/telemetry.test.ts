@@ -704,7 +704,7 @@ describe('the landing count', () => {
   });
 
   it('counts a landing with no referrer, or only an Android app’s name, by our own tag, poster or chat, read from utm_source alone; a web referrer still decides, and anything else is ignored', () => {
-    expect(LINK_TAGS).toEqual(['poster', 'chat']);
+    expect(LINK_TAGS).toEqual(['poster', 'chat', 'reddit']);
     // each tag is a word of the closed list, and poster is one only a tag gives
     for (const tag of LINK_TAGS) expect(LANDING_FROM as readonly string[]).toContain(tag);
     // the tag with no referrer: its word
@@ -712,6 +712,14 @@ describe('the landing count', () => {
     expect(landingWord(landing('/nb/julekalender/?utm_source=poster'))).toBe('poster');
     expect(landingWord(landing('/?utm_source=chat'))).toBe('chat');
     expect(landingWord(landing('/?utm_source=chat', { referer: '' }))).toBe('chat');
+    // our ads on Reddit: the Reddit app often sends no referrer, or only its own name on Android
+    expect(landingWord(landing('/?utm_source=reddit'))).toBe('reddit');
+    expect(landingWord(landing('/?utm_source=Reddit&utm_campaign=x&rdt_cid=123'))).toBe('reddit');
+    expect(landingWord(landing('/?utm_source=reddit', { referer: 'android-app://com.reddit.frontpage/' }))).toBe('reddit');
+    // a web referrer still decides, and Reddit's own is reddit anyway
+    expect(landingWord(landing('/?utm_source=reddit', { referer: 'https://www.reddit.com/' }))).toBe('reddit');
+    expect(landingWord(landing('/?utm_source=reddit', { referer: 'https://l.facebook.com/' }))).toBe('facebook');
+    expect(linkTag(`${SITE}/?utm_source=reddits`)).toBeNull();
     // a referrer that names only the Android app that opened the link: the tag decides. Google Lens
     // opens a scan in the Google app's Custom Tab, which alone reads as search; Lens's own app and a
     // phone maker's camera are apps the list does not know, which alone read as other
@@ -1423,9 +1431,9 @@ describe('the privacy page', () => {
     }
     // the one tag read from a link with no referrer, what it is read for, and that nothing else is read or kept
     const TAG = {
-      en: ['When the browser reports nothing, or names only the Android app that opened the link, the server reads one tag in the link itself, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini or Copilot, the word is “an AI assistant”', 'Nothing else in the link is read for this word, and the tag is not kept', 'from a closed list of two: utm_source=poster on the QR code of its posters and flyers, which a phone opens with nothing reported or with only the name of the app that scanned it', 'utm_source=chat on a link posted in a chat', 'the word is then “a poster or flyer” or “a chat app or site”', 'Such a tag says what kind of place the link was shared in, never who shared it; any other value is ignored'],
-      nb: ['Når nettleseren ikke oppgir noe, eller bare oppgir navnet på Android-appen som åpnet lenken, leser tjeneren én merkelapp i selve lenken, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini eller Copilot, blir ordet «en KI-assistent»', 'Ingenting annet i lenken leses for dette ordet, og merkelappen beholdes ikke', 'og det finnes bare to slike: utm_source=poster på QR-koden på plakatene og løpesedlene, som en mobil åpner uten å oppgi noe eller bare med navnet på appen som skannet den', 'utm_source=chat på en lenke som deles i en chat', 'da blir ordet «en plakat eller løpeseddel» eller «en chatapp eller et chatnettsted»', 'aldri hvem som delte den; alle andre verdier ignoreres'],
-      es: ['Si el navegador no indica nada, o solo indica la app de Android que abrió el enlace, el servidor lee una sola etiqueta del propio enlace, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini o Copilot, la palabra es «un asistente de IA»', 'No se lee nada más del enlace para esta palabra, y la etiqueta no se guarda', 'de una lista cerrada de dos: utm_source=poster en el código QR de sus carteles y folletos, que un móvil abre sin indicar nada o indicando solo la app que lo escaneó', 'utm_source=chat en un enlace compartido en un chat', 'la palabra es entonces «un cartel o folleto» o «una app o web de chat»', 'nunca quién lo compartió; cualquier otro valor se ignora']
+      en: ['When the browser reports nothing, or names only the Android app that opened the link, the server reads one tag in the link itself, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini or Copilot, the word is “an AI assistant”', 'Nothing else in the link is read for this word, and the tag is not kept', 'from a closed list of three: utm_source=poster on the QR code of its posters and flyers, which a phone opens with nothing reported or with only the name of the app that scanned it', 'utm_source=chat on a link posted in a chat', 'and utm_source=reddit on its own ads on Reddit, which the Reddit app often opens with nothing reported', 'the word is then “a poster or flyer”, “a chat app or site” or “Reddit”', 'Such a tag says what kind of place the link was shared in, never who shared it; any other value is ignored'],
+      nb: ['Når nettleseren ikke oppgir noe, eller bare oppgir navnet på Android-appen som åpnet lenken, leser tjeneren én merkelapp i selve lenken, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini eller Copilot, blir ordet «en KI-assistent»', 'Ingenting annet i lenken leses for dette ordet, og merkelappen beholdes ikke', 'og det finnes bare tre slike: utm_source=poster på QR-koden på plakatene og løpesedlene, som en mobil åpner uten å oppgi noe eller bare med navnet på appen som skannet den', 'utm_source=chat på en lenke som deles i en chat', 'og utm_source=reddit på sudokUIs egne annonser på Reddit, som Reddit-appen ofte åpner uten å oppgi noe', 'da blir ordet «en plakat eller løpeseddel», «en chatapp eller et chatnettsted» eller «Reddit»', 'aldri hvem som delte den; alle andre verdier ignoreres'],
+      es: ['Si el navegador no indica nada, o solo indica la app de Android que abrió el enlace, el servidor lee una sola etiqueta del propio enlace, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini o Copilot, la palabra es «un asistente de IA»', 'No se lee nada más del enlace para esta palabra, y la etiqueta no se guarda', 'de una lista cerrada de tres: utm_source=poster en el código QR de sus carteles y folletos, que un móvil abre sin indicar nada o indicando solo la app que lo escaneó', 'utm_source=chat en un enlace compartido en un chat', 'y utm_source=reddit en sus propios anuncios en Reddit, que la app de Reddit a menudo abre sin indicar nada', 'la palabra es entonces «un cartel o folleto», «una app o web de chat» o «Reddit»', 'nunca quién lo compartió; cualquier otro valor se ignora']
     };
     for (const lang of HOME_LANGS) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');

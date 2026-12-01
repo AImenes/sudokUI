@@ -56,7 +56,8 @@
  * read and never written: for the tag an AI assistant puts on its links
  * (`ai`), and for our own closed list of tags (LINK_TAGS, from 26
  * November 2026): `poster` on the QR code of a poster or a flyer, `chat`
- * on a link posted in a chat. Any other value is ignored.
+ * on a link posted in a chat, and (from 1 December 2026) `reddit` on
+ * sudokUI's own ads on Reddit. Any other value is ignored.
  *
  * The dataset is an interface, so the tests and the dev and preview
  * servers run the whole thing over memory (memoryEvents).
@@ -400,14 +401,17 @@ export type LandingFrom = (typeof LANDING_FROM)[number];
  * app for Google Lens: android-app://com.google.android.googlequicksearchbox,
  * which alone reads as `search`); `chat` on a link posted in a chat, which
  * a phone's chat app or a desktop one (Messenger on an iPhone, WhatsApp,
- * Teams, Slack) mostly opens with none either. Each is the word the
- * landing then gets (landingWord), so `chat` adds to the referrer's
- * `chat`, and `poster` is a word only a tag gives. A tag names a channel,
+ * Teams, Slack) mostly opens with none either; `reddit` on sudokUI's own
+ * ads on Reddit (the owner's test of 1 December 2026), which the Reddit
+ * app often opens with no referrer. Each is the word the landing then
+ * gets (landingWord), so `chat` adds to the referrer's `chat` and
+ * `reddit` to the referrer's `reddit`, and `poster` is a word only a tag
+ * gives. A tag names a channel,
  * never a person or a group. It rides in utm_source, the parameter the
  * assistants' tag already uses (assistantTagged), so the Worker still
  * reads that one parameter of an address and nothing else.
  */
-export const LINK_TAGS = ['poster', 'chat'] as const satisfies readonly LandingFrom[];
+export const LINK_TAGS = ['poster', 'chat', 'reddit'] as const satisfies readonly LandingFrom[];
 export type LinkTag = (typeof LINK_TAGS)[number];
 
 /** the AI assistants, by their hosts: as a referrer, and as the utm_source tag on a link they give (assistantTagged) */
@@ -626,7 +630,7 @@ function appReferrer(referer: string): boolean {
  * send none, so a landing with no referrer whose link an assistant tagged
  * (assistantTagged) is `ai`; one with no referrer whose link carries one
  * of our own tags (linkTag: `poster` on a QR code, `chat` on a link
- * posted in a chat) is that tag's word; any other keeps the referrer's
+ * posted in a chat, `reddit` on our ads on Reddit) is that tag's word; any other keeps the referrer's
  * word. The same goes when the referrer names only an Android app: that
  * is the app that opened the link, not the place it was shared, and an
  * Android phone that scans a poster's code with Google Lens or its own
