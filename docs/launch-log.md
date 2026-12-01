@@ -104,11 +104,12 @@ numbers above can be read against them.
 
 Read as 7-day averages per day: the baseline when it ends, then on each
 action's day 14. Since 25 November 2026 the top of `/admin` ("Toward 100
-a day") shows the whole reading as one line, daily participants
+a day", under "Today so far" since 1 December) shows the whole reading as one line, daily participants
 included (the daily times that reached D1), and its button copies it as
 a row of this table: paste it below and write what it is read for. The
 landings per word for each of the last 28 days, the first 7 days after
-an action among them, are in `/admin`'s "Landings per day by word". To
+an action among them, are in `/admin`'s "Landings per day by word"
+(under "All the tables" at the end, closed until a click). To
 count daily participants by the daily's number instead of the day a time
 arrived, ask D1:
 

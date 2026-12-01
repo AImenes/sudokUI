@@ -1,9 +1,10 @@
 /**
- * The top of the dashboard (admin.ts), added on 25 November 2026: "Toward
- * 100 a day", the owner's goal of 100 games begun a day by 31 January
- * 2027 (docs/online-goals.md, "Toward 100 a day"), and the reading the
- * launch log's Readings table wants, as a line and as a Markdown row to
- * copy (docs/launch-log.md).
+ * Near the top of the dashboard (admin.ts), added on 25 November 2026 and
+ * after "Today so far" since 1 December: "Toward 100 a day", the owner's
+ * goal of 100 games begun a day by 31 January 2027 (docs/online-goals.md,
+ * "Toward 100 a day"), with its answer in one line (verdictOf: is the
+ * week on track?), and the reading the launch log's Readings table
+ * wants, as a line and as a Markdown row to copy (docs/launch-log.md).
  *
  * Everything here is read from what the page has already fetched: the
  * main query's days (metricsOf) and the daily times sent (dailySent).
@@ -17,6 +18,7 @@
  */
 import type { DayRow } from './adminModel';
 import { PLAY_KINDS, PLAY_LANGS, SHARE_KINDS } from './telemetry';
+import { about, esc, keepDates, tile, tiles } from './adminHtml';
 
 /** the owner's goal: GOAL_PER_DAY games begun a day, as a 7-day average, by GOAL_BY */
 export const GOAL_PER_DAY = 100;
@@ -182,7 +184,6 @@ export const readingRow = (r: Reading) =>
 
 // ---- the section ---------------------------------------------------------------------
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const one = (n: number) => n.toFixed(1);
 const signed = (n: number) => (n > 0 ? `+${one(n)}` : n < 0 ? `−${one(-n)}` : '±0.0');
 const pctSigned = (r: number | null) => (r === null ? '' : ` (${r >= 0 ? '+' : '−'}${Math.round(Math.abs(r) * 100)}%)`);
@@ -190,17 +191,18 @@ const pctSigned = (r: number | null) => (r === null ? '' : ` (${r >= 0 ? '+' : '
 /**
  * The 7-day average so far against the owner's line, as a small chart
  * that runs on to GOAL_BY: the line from 0 to the goal, so the distance
- * left reads at a glance
+ * left reads at a glance. Its margins leave room for the labels a phone
+ * draws larger (adminHtml.ts)
  */
 export function trendChart(t: Toward): string {
   const points = t.trend;
   if (points.length < 2) return '';
   const w = 600;
-  const h = 130;
-  const left = 30;
-  const right = 40;
+  const h = 140;
+  const left = 44;
+  const right = 60;
   const top = 10;
-  const bottom = 18;
+  const bottom = 26;
   const first = points[0].day;
   const last = GOAL_BY > points.at(-1)!.day ? GOAL_BY : points.at(-1)!.day;
   const span = Math.max(1, daysFrom(first, last));
@@ -212,22 +214,55 @@ export function trendChart(t: Toward): string {
   const averageAt = points.map((p) => `${x(p.day)},${y(p.average)}`).join(' ');
   const end = points.at(-1)!;
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="games begun a day, 7-day average, against the owner's line to ${GOAL_PER_DAY} by ${GOAL_BY}">
-  <line x1="${left}" x2="${w - right}" y1="${y(0)}" y2="${y(0)}" stroke="#2a2e3f" />
-  <line x1="${left}" x2="${w - right}" y1="${y(GOAL_PER_DAY)}" y2="${y(GOAL_PER_DAY)}" stroke="#2a2e3f" />
-  <text x="${left - 4}" y="${y(0)}" text-anchor="end" dominant-baseline="middle" fill="#9aa0b3" font-size="11">0</text>
-  <text x="${left - 4}" y="${y(GOAL_PER_DAY)}" text-anchor="end" dominant-baseline="middle" fill="#9aa0b3" font-size="11">${GOAL_PER_DAY}</text>
-  <polyline fill="none" stroke="#9aa0b3" stroke-width="1.5" stroke-dasharray="5 4" points="${lineAt}" />
-  <polyline fill="none" stroke="#8ab6f7" stroke-width="2.5" points="${averageAt}" />
-  <text x="${Number(x(end.day)) + 6}" y="${y(end.average)}" dominant-baseline="middle" fill="#8ab6f7" font-size="12">${one(end.average)}</text>
-  <text x="${left}" y="${h - 3}" fill="#9aa0b3" font-size="11">${first}</text>
-  <text x="${w - right}" y="${h - 3}" text-anchor="end" fill="#9aa0b3" font-size="11">${last}</text>
+  <line class="grid" x1="${left}" x2="${w - right}" y1="${y(0)}" y2="${y(0)}" stroke="#2a2e3f" />
+  <line class="grid" x1="${left}" x2="${w - right}" y1="${y(GOAL_PER_DAY)}" y2="${y(GOAL_PER_DAY)}" stroke="#2a2e3f" />
+  <text class="label" x="${left - 5}" y="${y(0)}" text-anchor="end" dominant-baseline="middle" fill="#9aa0b3" font-size="14">0</text>
+  <text class="label" x="${left - 5}" y="${y(GOAL_PER_DAY)}" text-anchor="end" dominant-baseline="middle" fill="#9aa0b3" font-size="14">${GOAL_PER_DAY}</text>
+  <polyline class="goal" fill="none" stroke="#9aa0b3" stroke-width="1.5" stroke-dasharray="5 4" points="${lineAt}" />
+  <polyline class="line" fill="none" stroke="#8ab6f7" stroke-width="3" points="${averageAt}" />
+  <text class="end" x="${Number(x(end.day)) + 6}" y="${y(end.average)}" dominant-baseline="middle" fill="#8ab6f7" font-size="15" font-weight="600">${one(end.average)}</text>
+  <text class="label" x="${left}" y="${h - 4}" fill="#9aa0b3" font-size="14">${first}</text>
+  <text class="label" x="${w - right}" y="${h - 4}" text-anchor="end" fill="#9aa0b3" font-size="14">${last}</text>
 </svg>`;
 }
 
-/** the section at the top of the page: the goal, the week against the one before, the line, and the reading to copy */
+/**
+ * The answer to "is the week on track?" in one line, from the goal's
+ * numbers: the 7-day average against the owner's line, and its change on
+ * the 7 days before against the rise needed each week. Shown under the
+ * heading of Toward 100 a day, and again in Today so far (adminToday.ts)
+ */
+export function verdictOf(t: Toward): { ok: boolean; head: string; rest: string } {
+  const week = `${one(t.week)} a day over the last 7 days`;
+  if (t.perWeek === null) {
+    return t.daysLeft === 0 && t.week < GOAL_PER_DAY
+      ? { ok: false, head: `${GOAL_BY} has come`, rest: `${week}; the goal was ${GOAL_PER_DAY}.` }
+      : { ok: true, head: 'Goal met', rest: `${week}; the goal is ${GOAL_PER_DAY}.` };
+  }
+  const ok = t.againstLine >= 0;
+  // enough or not as the two numbers read, to one decimal
+  const needed = `${one(t.perWeek)} a week is needed`;
+  const rise =
+    t.change > 0
+      ? `Up ${one(t.change)} on the 7 days before: ${Number(one(t.change)) >= Number(one(t.perWeek)) ? 'enough' : 'not enough'}, ${needed}.`
+      : t.change < 0
+        ? `Down ${one(-t.change)} on the 7 days before; ${needed}.`
+        : `The same as the 7 days before; ${needed}.`;
+  return { ok, head: ok ? 'On track' : 'Behind', rest: `${week}, ${one(Math.abs(t.againstLine))} ${ok ? 'above' : 'below'} the owner's line. ${rise}` };
+}
+
+/** the verdict as a line of the page; at the top of the page it names the section it comes from, with a link to it */
+export function verdictLine(t: Toward, atTop = false): string {
+  const v = verdictOf(t);
+  const said = atTop
+    ? `<a href="#goal">Toward ${GOAL_PER_DAY} a day</a>: <strong>${esc(v.head)}</strong>, ${keepDates(esc(v.rest))}`
+    : `<strong>${esc(v.head)}</strong>: ${keepDates(esc(v.rest))}`;
+  return `    <p class="verdict${v.ok ? '' : ' behind'}">${said}</p>`;
+}
+
+/** the section near the top of the page, after Today so far: the verdict, the goal, the week against the one before, the line, and the reading to copy */
 export function towardSection(t: Toward, r: Reading): string {
-  const number = (label: string, value: string, note = '') =>
-    `      <div><dt>${esc(label)}</dt><dd>${value}</dd>${note ? `<small>${esc(note)}</small>` : ''}</div>`;
+  const number = tile;
   const ahead = t.againstLine >= 0 ? `${one(t.againstLine)} ahead of it` : `${one(-t.againstLine)} behind it`;
   const need =
     t.perWeek === null
@@ -240,18 +275,29 @@ export function towardSection(t: Toward, r: Reading): string {
     number('The 7 days before', one(t.previous), `change ${signed(t.change)}${pctSigned(t.changeShare)}`),
     number("The owner's line", one(t.line), `on ${t.lastDay}: the week is ${ahead}`),
     number('Rise needed', t.perWeek === null ? '—' : one(t.perWeek), `${t.daysLeft} days to ${GOAL_BY}: ${need}`)
-  ].join('\n');
+  ];
   const row = readingRow(r);
   return `    <h2>Toward ${GOAL_PER_DAY} a day</h2>
-    <dl class="numbers">
-${numbers}
-    </dl>
+${verdictLine(t)}
+${tiles(numbers)}
     ${trendChart(t)}
-    <p class="meta">Games begun: every game begun, counted at the first move, sent live or kept by an opted-in device and sent later: the daily, New, a puzzle from a share link and the advent calendar's doors. Practice is left out: a practice puzzle is a short drill begun part-way through, and one learner begins many in a sitting, so it counts how hard the players already here practise, not how many come to play (it has its own column below). The chart: solid, the 7-day average on each day; dashed, the owner's line. Whole UTC days only, today left out. The line runs straight from ${LINE_FROM_PER_DAY} a day on ${LINE_FROM} to ${GOAL_PER_DAY} a day on ${GOAL_BY}.</p>
-    <p class="reading" id="reading-line">${esc(readingLine(r))}</p>
+    <p class="meta">${keepDates(
+      `The chart: solid, the 7-day average on each day; dashed, the owner's line. Whole UTC days only, today left out. The line runs straight from ${LINE_FROM_PER_DAY} a day on ${LINE_FROM} to ${GOAL_PER_DAY} a day on ${GOAL_BY}.`
+    )}</p>
+${about(
+  "Games begun: every game begun, counted at the first move, sent live or kept by an opted-in device and sent later: the daily, New, a puzzle from a share link and the advent calendar's doors. Practice is left out: a practice puzzle is a short drill begun part-way through, and one learner begins many in a sitting, so it counts how hard the players already here practise, not how many come to play (it has its own column below).",
+  'Which games count'
+)}
+    <h3>The launch log's reading</h3>
     <p><button type="button" id="copy-reading" data-row="${esc(row)}">Copy as a row of the launch log's Readings</button> <span id="copy-said" class="meta" role="status"></span></p>
-    <details><summary class="meta">The row</summary><pre id="reading-row">${esc(row)}</pre></details>
-    <p class="meta">The launch log's Readings (docs/launch-log.md), 7-day averages a day over the 7 whole days before today: Completed leaves practice out, as the numbers below do; daily participants are the daily times sent that reached the database; landings on a home page apart from those on the share pages, by word, and then, in a week it had any, the calendar's page by word (poster is the QR code on the posters and flyers), which the Christmas section shows in full. Read for is left empty for you to write: the baseline, or the action it judges.</p>
+    <details><summary>The reading as text: the line to read, the row to copy by hand</summary>
+    <p class="reading" id="reading-line">${esc(readingLine(r))}</p>
+    <pre id="reading-row">${esc(row)}</pre>
+    </details>
+${about(
+  "The launch log's Readings (docs/launch-log.md), 7-day averages a day over the 7 whole days before today: Completed leaves practice out, as the numbers below do; daily participants are the daily times sent that reached the database; landings on a home page apart from those on the share pages, by word, and then, in a week it had any, the calendar's page by word (poster is the QR code on the posters and flyers), which the Christmas section shows in full. Read for is left empty for you to write: the baseline, or the action it judges.",
+  'About the reading'
+)}
     <script>
       document.getElementById('copy-reading').addEventListener('click', function () {
         var row = this.getAttribute('data-row');
@@ -264,7 +310,7 @@ ${numbers}
           var ok = false;
           try { ok = document.execCommand('copy'); } catch (e) {}
           area.remove();
-          said.textContent = ok ? 'Copied.' : 'Could not copy: open The row and copy it by hand.';
+          said.textContent = ok ? 'Copied.' : 'Could not copy: open The reading as text and copy the row by hand.';
         }
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(row).then(function () { said.textContent = 'Copied.'; }, fallback);
         else fallback();

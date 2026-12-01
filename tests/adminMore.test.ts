@@ -21,7 +21,7 @@ import {
   landingDaysSection,
   landingDaysFor
 } from '../worker/adminMore';
-import { GOAL_BY, GOAL_PER_DAY, LINE_FROM, LINE_FROM_PER_DAY, lineOn, readingLine, readingOf, readingRow, towardOf, towardSection } from '../worker/adminGoal';
+import { GOAL_BY, GOAL_PER_DAY, LINE_FROM, LINE_FROM_PER_DAY, lineOn, readingLine, readingOf, readingRow, towardOf, towardSection, verdictOf } from '../worker/adminGoal';
 import { redact, renderCheck, runChecks, runDatabaseChecks, type QueryCheck } from '../worker/adminCheck';
 import { metricsOf, type Row } from '../worker/admin';
 import { DATASET } from '../worker/adminModel';
@@ -189,7 +189,7 @@ describe("the dashboard's further tables", () => {
     const html = moreSection(m);
     expect(html.match(/could not be read for this table/g)).toHaveLength(3);
     expect(html).not.toContain('secret-token');
-    expect(html).toContain('<h2>Help used in solved games</h2>');
+    expect(html).toContain('<h3>Help used in solved games</h3>');
     expect(html).toContain('<tr><td>All</td><td>0</td><td>0</td><td>—</td><td>0</td><td>0</td><td>—</td></tr>');
   });
 });
@@ -262,8 +262,13 @@ describe('toward 100 a day (worker/adminGoal.ts)', () => {
     expect(html).toContain('<h2>Toward 100 a day</h2>');
     expect(html).toContain('<dt>Games begun a day, last 7 days</dt><dd>40.0</dd>');
     expect(html).toContain('<dt>The 7 days before</dt><dd>30.0</dd><small>change +10.0 (+33%)</small>');
-    expect(html).toContain('<small>on 2026-11-24: the week is 5.0 ahead of it</small>');
-    expect(html).toContain('<dt>Rise needed</dt><dd>6.3</dd><small>67 days to 2027-01-31: +6.3 a week straight, or 10% a week compounded</small>');
+    expect(html).toContain('<small>on <span class="nw">2026-11-24</span>: the week is 5.0 ahead of it</small>');
+    expect(html).toContain('<dt>Rise needed</dt><dd>6.3</dd><small>67 days to <span class="nw">2027-01-31</span>: +6.3 a week straight, or 10% a week compounded</small>');
+    // the answer first, in one line under the heading
+    expect(verdictOf(t)).toEqual({ ok: true, head: 'On track', rest: "40.0 a day over the last 7 days, 5.0 above the owner's line. Up 10.0 on the 7 days before: enough, 6.3 a week is needed." });
+    expect(html).toContain(
+      "<h2>Toward 100 a day</h2>\n    <p class=\"verdict\"><strong>On track</strong>: 40.0 a day over the last 7 days, 5.0 above the owner's line. Up 10.0 on the 7 days before: enough, 6.3 a week is needed.</p>"
+    );
     expect(html).toContain('Practice is left out');
     expect(html).toContain('<svg');
   });
@@ -278,6 +283,12 @@ describe('toward 100 a day (worker/adminGoal.ts)', () => {
     const fall = towardOf(days.map((d) => ({ ...d, starts: d.day >= '2026-11-18' ? 20 : 40 })), '2026-11-25');
     expect(towardSection(fall, readingOf(days, '2026-11-25', null))).toContain('change −20.0 (−50%)');
     expect(towardSection(fall, readingOf(days, '2026-11-25', null))).toContain('the week is 15.0 behind it');
+    expect(verdictOf(fall)).toEqual({ ok: false, head: 'Behind', rest: "20.0 a day over the last 7 days, 15.0 below the owner's line. Down 20.0 on the 7 days before; 8.4 a week is needed." });
+    expect(towardSection(fall, readingOf(days, '2026-11-25', null))).toContain('<p class="verdict behind"><strong>Behind</strong>: 20.0 a day');
+    const slow = towardOf(days.map((d) => ({ ...d, starts: d.day >= '2026-11-18' ? 36 : 35 })), '2026-11-25');
+    expect(verdictOf(slow).rest).toContain('Up 1.0 on the 7 days before: not enough, 6.7 a week is needed.');
+    expect(verdictOf(met)).toEqual({ ok: true, head: 'Goal met', rest: '120.0 a day over the last 7 days; the goal is 100.' });
+    expect(verdictOf(towardOf(days.slice(0, -1), '2027-02-10'))).toEqual({ ok: false, head: '2027-01-31 has come', rest: '40.0 a day over the last 7 days; the goal was 100.' });
     // nothing at all: zeros, no division by nothing
     const none = towardOf(metricsOf([], TODAY).days, '2026-11-25');
     expect([none.week, none.previous, none.changeShare, none.perWeekShare]).toEqual([0, 0, null, null]);
@@ -317,6 +328,8 @@ describe('toward 100 a day (worker/adminGoal.ts)', () => {
     expect(html).toContain(`data-row="${readingRow(r)}"`);
     expect(html).toContain('<button type="button" id="copy-reading"');
     expect(html).toContain('navigator.clipboard');
+    // the button in view; the line and the row folded under one summary that says what they are
+    expect(html).toContain(`<details><summary>The reading as text: the line to read, the row to copy by hand</summary>\n    <p class="reading" id="reading-line">${readingLine(r)}</p>\n    <pre id="reading-row">${readingRow(r)}</pre>`);
   });
 });
 
@@ -351,7 +364,9 @@ describe('landings per day by word, 28 days (worker/adminMore.ts)', () => {
     expect(l.words).toEqual(['none', 'reddit', 'facebook', '', 'search']);
     expect(l.week).toEqual({ none: 5, search: 2, facebook: 4, reddit: 6 });
     const html = landingDaysSection(l);
-    expect(html).toContain('<h2>Landings per day by word, last 28 days</h2>');
+    expect(html).toContain('<h3>Landings per day by word, last 28 days</h3>');
+    // its long note folded away under a one-line summary
+    expect(html).toContain('<details class="about"><summary>How landing words are counted</summary>');
     expect(html).toContain('<th>Day</th><th>none</th><th>reddit</th><th>facebook</th><th>unrecorded</th><th>search</th><th>On a home page</th><th>On a share page</th><th>Advent</th><th>All</th>');
     expect(html).toContain('<tr class="today"><td>2026-11-25</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>3</td><td>0</td><td>0</td><td>3</td></tr>');
     expect(html).toContain('<tr><td>2026-11-24</td><td>5</td><td>0</td><td>4</td><td>0</td><td>2</td><td>5</td><td>2</td><td>4</td><td>11</td></tr>');

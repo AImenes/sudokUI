@@ -175,7 +175,7 @@ ${database.map((d) => `      <tr><td>${esc(d.name)}</td><td>${d.ok ? 'Read' : 'F
     <meta name="robots" content="noindex, nofollow" />
     <title>sudokUI admin: query check</title>
     <style>${style}
-pre{white-space:pre-wrap;word-break:break-word;background:#1a1d29;border:1px solid #2a2e3f;border-radius:8px;padding:8px 10px;font-size:12px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--panel,#1a1d29);border:1px solid var(--line,#2a2e3f);border-radius:8px;padding:8px 10px;font-size:12px}
 code{word-break:break-word}h3{font-size:15px;margin:22px 0 6px}</style>
   </head>
   <body>

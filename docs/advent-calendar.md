@@ -440,10 +440,13 @@ and the sitemap, and the dev server serves them.
 
 ## The admin panel's Christmas section
 
-At the end of `/admin` (worker/admin.ts, `adventSection`), below the
-daily's times sent, for the calendar in season: its November, December
-and the January after; outside that, the next one published (October
-shows the coming one), else the last.
+On `/admin` (worker/admin.ts, `adventSection`), right after the week's
+numbers while its counts are read (1 November to 31 January), and after
+"What they play" outside that (since 1 December 2026; before, at the
+end), for the calendar in season: its November, December and the
+January after; outside that, the next one published (October shows the
+coming one), else the last. How it is counted is folded under "How the
+calendar is counted".
 
 - **Where it stands**, by the UTC day: before 1 December it says the
   calendar opens on 1 December, by each player's own date, and the doors'
@@ -458,7 +461,10 @@ shows the coming one), else the last.
   that reached the database and their median, the landings on its
   address and the shares of it (its line, and a link or a picture of the
   door game), and a row for all; and a number for every door's shares,
-  with how many were a door's line.
+  with how many were a door's line. The doors open so far (their day has
+  come, UTC, or they have a number) and the All row are in view; the
+  doors still to come fold under "Doors 2–24, not open yet" (since 1
+  December 2026).
 - **Where the calendar's landings came from**, by the referrer's word
   (or, with no referrer or only an Android app's name, the link's own
   tag: Paper for a poster's QR code), as the main table of landings has it: on the calendar's page and

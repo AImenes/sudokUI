@@ -908,8 +908,10 @@ that is no door). Not which help, not how much, and not on a start or a
 share. The privacy page says so in English, Norwegian and Spanish. Which
 help, how many hints and which techniques were offered and left out.
 
-The tables (`worker/adminMore.ts`), each from a small query of its own,
-between "Daily times sent" and the Christmas section:
+The tables (`worker/adminMore.ts`), each from a small query of its own
+(since 1 December 2026 each stands with its subject: the countries under
+"Where people come from", help and levels under "What they play", the
+versions and hours among the closed tables at the end):
 
 - **Help used in solved games**, by kind of game (practice among them),
   over the 7 and the 30 whole UTC days before today. Only solves from
@@ -939,7 +941,7 @@ average, by 31 January 2027**. The dashboard of 25 November showed about
 about 35 games begun: most first visitors never make a move. Three
 things were added to `/admin` for it, and nothing new is sent by the app.
 
-### Toward 100 a day, at the top of /admin
+### Toward 100 a day, near the top of /admin
 
 `worker/adminGoal.ts`, read from the main query's rows the page already
 has: the games begun a day over the 7 whole UTC days before today, the 7
@@ -978,7 +980,7 @@ running on to 31 January.
   November 2026, in a week it had any) those on the calendar's page by
   word, `poster` among them, and shares by kind. A button copies it as a row of that table, with "Read for" left
   empty for the owner to write; the page's only script, and without it
-  the row is under "The row" to copy by hand.
+  the row is under "The reading as text" to copy by hand.
 
 ### Landings per day by word, 28 days
 
@@ -1021,3 +1023,77 @@ every row should say Accepted, with "Read by the page" equal to "Rows".
 A Refused row's error says what to fix (a column name, a type) before
 the calendar opens. Nothing is written by it; it is only a read, as
 `/admin` is.
+
+## Easier to read (1 December 2026)
+
+The owner, on 1 December 2026: "Improve the readability of the admin
+panel. Get today's numbers also up on the top. Remove so much of the
+about text into dropdown or something." He reads it on a phone and on a
+Mac. Only how the page shows what it has changed: nothing new is
+counted, sent, stored or asked, and no query was added.
+
+- **Today so far**, at the very top (`worker/adminToday.ts`): games
+  begun and completed (practice apart, as on the rest of the page), the
+  completion, the landings on the home pages, the share pages and the
+  calendar's page, each with its three most common words, the shares,
+  and in the calendar's season the door games begun and completed; each
+  beside yesterday's whole UTC day, and the time it was read in UTC and
+  in Oslo. All from the main query's rows the page already had: its
+  today's row is the day so far.
+- **The order**: today; toward 100 a day; the week (the plan's numbers
+  as tiles, the month's line, what was shared); the Christmas section
+  while its counts are read (1 November to 31 January), else after what
+  they play; where people come from (the landings by word, the
+  countries); what they play (kind and language, help, levels,
+  practice); and last, each closed until a click, the long tables (every
+  day, games begun per day, landings per day by word, daily times sent,
+  versions, hours). A contents line at the top links to each section.
+- **The notes**: every long "how this is counted" paragraph is in a
+  closed `<details>` under a one-line summary; a short line stays in view
+  where a table needs it. No note was dropped: the general notes at the
+  foot of the page went with the week, those on landing words with the
+  landings. `tests/adminPage.test.ts` checks every sentence, tile and
+  table row of the page before the change (`tests/fixtures/adminBefore.json`,
+  from the made-up month in `tests/adminSample.ts`) is still there.
+- **The look** (`worker/adminHtml.ts`): the system font, light and dark
+  by the device's setting, numbers right-aligned with thousands
+  separators, a light row stripe, a header row and first column that stay
+  in view, and each wide table scrolling sideways in its own box, so the
+  page never scrolls sideways on a phone. Still no font, script or
+  picture from another host; the copy button is the only script, and the
+  page reads in full without it.
+
+After a review the same day, still only the showing:
+
+- **One number for yesterday's games.** Today's Completed counts the
+  games sent live, as the week's "Completed yesterday" and the Every day
+  table do, so the three agree; a game kept offline and sent later is
+  its small print. Completion stays every completed game over the games
+  begun, as the week's rate is.
+- **The answers first.** Under "Toward 100 a day", and again under the
+  time in Today so far, one line says whether the week is on track: the
+  7-day average against the owner's line, and its change on the week
+  before against the rise needed ("enough" or "not enough"). Beside
+  today's tiles, "Begun by 07:00 UTC": today's games begun by the last
+  whole hour against yesterday's by the same hour, the share of a day's
+  games usually begun by then and the busiest hour, from the rows of
+  "When games begin" the page already reads (practice included there).
+  The door games are small print under the games begun and completed,
+  "11 of them door games", as they are among them. The lead says Oslo's
+  time first.
+- **The phone's first screen**: a shorter header, the contents in one
+  row that scrolls sideways, closer sections; the launch log's reading
+  keeps its button in view and folds the line and the row under "The
+  reading as text".
+- **Wide tables**: on a phone their header cells wrap and the label
+  column is narrower, so the 5-column tables fit at 390 px; a table still
+  wider than the screen has "More columns to the right" above it, shown
+  only where it is (by its columns: from 5 on a small phone, 6 on a
+  phone, 8 on a narrow window, 13 everywhere). The long day tables run
+  newest first, and on a phone scroll with the page.
+- **Every door** shows the doors open so far and the All row; the doors
+  still to come, all zeros, fold under "Doors 2–24, not open yet".
+- A table whose read failed stays in the open with its warning, not in a
+  closed box. Each folded note's summary says what it is about. Dates
+  never break at their hyphens, and the charts' labels are drawn larger
+  on a phone. A touch screen's summaries are a finger's height.
