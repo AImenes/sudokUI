@@ -1675,6 +1675,12 @@ html .assist-zone.folded .zone-note {
   margin-top: -4px;
 }
 
+/* the candidates a step relies on that the board no longer shows (src/content/earlier.ts) */
+.hint-body p.hint-relies {
+  font-size: 13px;
+  margin-top: -4px;
+}
+
 /* which highlight colour means what, for the colours in this step */
 /* the walk: one idea at a time, with its own navigation */
 .hint-walk-text {

@@ -5,20 +5,39 @@
  * W-Wing one step earlier in the solve path removed the 8, and nothing on
  * the example said so. tests/examples.test.ts holds
  * each example's `earlier` to its solve path; this holds what the Learn
- * pages and the diagrams make of it.
+ * pages and the diagrams make of it, and the line under a hint in the game
+ * whose pattern relies on candidates the player's board no longer shows.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { EXAMPLES } from '../src/content/examples';
-import { earlierLine, piecesText, fold, earlierGroups, countOf, removalsOf, FEW } from '../src/content/earlier';
+import { earlierLine, piecesText, fold, earlierGroups, countOf, removalsOf, reliedOn, FEW } from '../src/content/earlier';
 import type { Removal } from '../src/content/earlier';
 import { learnText } from '../src/content/learnLocale';
 import { buildLearnPages } from '../src/content/learnPages';
 import { boardSvg } from '../src/content/boardSvg';
 import type { Tech } from '../src/engine/ratings';
+import type { Step } from '../src/engine/steps';
+import { bit, gridFromValues } from '../src/engine/board';
+import { findStep, findNextStep } from '../src/engine/humanSolver';
 import nb from '../src/content/locales/nb';
 import es from '../src/content/locales/es';
 
 const LT = { en: learnText('en'), nb: learnText('nb', nb), es: learnText('es', es) };
+
+// the game's stores, which the hint panel reads, want a storage
+const storage = new Map<string, string>();
+(globalThis as any).localStorage = {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k)
+};
+const { useGame } = await import('../src/state/gameStore');
+const { useSettings } = await import('../src/state/settings');
+const { useLocales } = await import('../src/content/i18n');
+const { HintPanel } = await import('../src/ui/HintPanel');
+useLocales.setState({ loaded: { nb: (await import('../src/content/locales/app.nb')).default, es: (await import('../src/content/locales/app.es')).default } });
 const techs = Object.keys(EXAMPLES) as Tech[];
 const removedCount = (tech: Tech) => (EXAMPLES[tech]!.earlier ?? []).reduce((n, e) => n + e.removed.length, 0);
 
@@ -143,5 +162,83 @@ describe("a worked example names the candidates earlier steps removed", () => {
     // a picture of a player's board never draws one: it has no earlier steps
     const { earlier: _, ...plain } = EXAMPLES.XY_WING!;
     expect(boardSvg(plain, 'XY_WING')).not.toContain('class="gh"');
+  });
+});
+
+describe('a hint says when it relies on candidates already removed from the board', () => {
+  // the XY-Wing example's digits, with only the 8 of r7c7 struck
+  const VALUES = '561789432237415000984263517792531648345678291816942375150300004403800150600154003';
+  const PUZZLE = EXAMPLES.XY_WING!.puzzle;
+  const cellsOf = (excluded: (cell: number) => number) =>
+    Array.from({ length: 81 }, (_, i) => {
+      const value = Number(VALUES[i]);
+      return { given: PUZZLE[i] >= '1' && PUZZLE[i] <= '9', value, corner: 0, center: 0, excluded: value ? 0 : excluded(i), colors: [] };
+    });
+  const struck = cellsOf((i) => (i === 60 ? bit(8) : 0));
+  const full = cellsOf(() => 0);
+  afterEach(() => useSettings.getState().set({ lang: 'en' }));
+
+  /** the hint panel showing a step in full on a board, in a language: the line under the hint, or null */
+  function lineOf(cells: ReturnType<typeof cellsOf>, hint: Step, lang: 'en' | 'nb' | 'es'): string | null {
+    useSettings.getState().set({ lang });
+    useGame.setState({
+      cells,
+      autoCandidates: true,
+      hint,
+      hintStage: 'full',
+      walkIndex: 0,
+      paused: false,
+      won: false,
+      chain: null,
+      info: { puzzle: PUZZLE, score: 1000, level: 'hard' } as any
+    });
+    // a server render reads the stores' initial state: give them the one set here
+    for (const store of [useGame, useSettings, useLocales] as { getInitialState(): unknown; getState(): unknown }[]) {
+      Object.assign(store.getInitialState() as Record<string, unknown>, store.getState());
+    }
+    const html = renderToStaticMarkup(React.createElement(HintPanel, { onLearn: () => {} }));
+    expect(html, lang).toContain('class="hint-panel"');
+    return /<p class="hint-relies">([^<]*)<\/p>/.exec(html)?.[1] ?? null;
+  }
+
+  it('the XY-Wing on pivot r7c7 relies on the 8 struck there, in English, Norwegian and Spanish', () => {
+    const g = gridFromValues(Array.from(VALUES, Number));
+    g.cands[60] &= ~bit(8);
+    const wing = findStep('XY_WING', g)!;
+    expect(wing.description).toBe(EXAMPLES.XY_WING!.step.description);
+    expect(reliedOn(wing, g.values, g.cands)).toEqual([{ cell: 60, digit: 8 }]);
+    expect(lineOf(struck, wing, 'en')).toBe('This step relies on candidates already removed from your board: 8 from r7c7.');
+    expect(lineOf(struck, wing, 'nb')).toBe('Dette steget bygger på kandidater som allerede er fjernet fra brettet ditt: 8 fra r7c7.');
+    expect(lineOf(struck, wing, 'es')).toBe('Este paso se apoya en candidatos ya eliminados de tu tablero: el 8 de r7c7.');
+    // the Learn example opened on the board (every earlier step's strikes):
+    // still only the pivot's 8, the one cell of its pattern that lacks one
+    const example = cellsOf((i) => 0x1ff & ~EXAMPLES.XY_WING!.cands[i]);
+    expect(lineOf(example, EXAMPLES.XY_WING!.step, 'en')).toBe('This step relies on candidates already removed from your board: 8 from r7c7.');
+  });
+
+  it('none on a board with every candidate its digits allow', () => {
+    const g = gridFromValues(Array.from(VALUES, Number));
+    const next = findNextStep(g)!;
+    expect(next).not.toBeNull();
+    expect(reliedOn(next, g.values, g.cands)).toEqual([]);
+    expect(lineOf(full, next, 'en')).toBeNull();
+    // nor for the wing itself: the board shows the 8 it would rely on
+    expect(lineOf(full, EXAMPLES.XY_WING!.step, 'en')).toBeNull();
+  });
+
+  it("names the pattern's cells only, a few candidates, and counts the rest", () => {
+    const wing = EXAMPLES.XY_WING!.step;
+    // struck outside the pattern (r7c8, where the wing removes a 6): nothing to say
+    expect(lineOf(cellsOf((i) => (i === 61 ? bit(2) : 0)), wing, 'en')).toBeNull();
+    // the pivot r7c7 and the pincers r7c6 and r8c9 struck (whatever the
+    // board then means): three named, the two of r8c9 together, and the
+    // fourth counted
+    const four = cellsOf((i) => (i === 60 ? bit(8) : i === 59 ? bit(7) : i === 71 ? bit(6) | bit(9) : 0));
+    expect(lineOf(four, wing, 'en')).toBe('This step relies on candidates already removed from your board: 6 and 9 from r8c9, 7 from r7c6, and 1 more.');
+    expect(lineOf(four, wing, 'nb')).toBe('Dette steget bygger på kandidater som allerede er fjernet fra brettet ditt: 6 og 9 fra r8c9, 7 fra r7c6, og 1 til.');
+    expect(lineOf(four, wing, 'es')).toBe('Este paso se apoya en candidatos ya eliminados de tu tablero: los candidatos 6 y 9 de r8c9, el 7 de r7c6, y 1 más.');
+    // a digit gone from several cells is named once
+    const two = cellsOf((i) => (i === 60 || i === 71 ? bit(9) : 0));
+    expect(lineOf(two, wing, 'en')).toBe('This step relies on candidates already removed from your board: 9 from r7c7 and r8c9.');
   });
 });

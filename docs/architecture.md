@@ -811,7 +811,15 @@ none of the player's work.
   fill/convert.
 - [HintPanel.tsx](../src/ui/HintPanel.tsx): progressive hint disclosure —
   technique name → full explanation (board highlights come from the `Step`) →
-  apply.
+  apply. Under the explanation, when the step's pattern (its primary,
+  secondary and fin cells) uses a cell the board shows without a
+  candidate the placed digits still allow, removed by the player or by a
+  step applied before, one line says so: "This step relies on candidates
+  already removed from your board: 8 from r7c7." (three candidates named,
+  the rest counted; `src/content/earlier.ts`). A player checking the cell
+  against its row, column and box alone would otherwise think the step
+  wrong. It is worked out from the board in
+  the panel; nothing is sent or stored.
 - [Dialogs.tsx](../src/ui/Dialogs.tsx): new game, practice (full technique
   catalogue with ✗ for unimplemented), import/export, generation progress,
   victory; plus the `useNewGame` hook that ties pools + worker + store
