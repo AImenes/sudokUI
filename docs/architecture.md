@@ -811,7 +811,32 @@ none of the player's work.
   fill/convert.
 - [HintPanel.tsx](../src/ui/HintPanel.tsx): progressive hint disclosure —
   technique name → full explanation (board highlights come from the `Step`) →
-  apply.
+  apply. Under the explanation, when the step needs a cell to hold only
+  the digits it names there, and the board shows the cell without a
+  candidate the placed digits still allow, and that candidate was already
+  gone when the game opened (`GameInfo.opening`: a position link, a Learn
+  example opened on the board, a practice puzzle opened part-way, so
+  someone else removed it), one line says so: "This step relies on candidates
+  already removed from your board: 8 from r7c7." (three candidates named,
+  the rest counted; `src/content/earlier.ts`, `reliedOn`). Such a cell is
+  one whose every shown candidate the step names: a naked single's cell,
+  a subset's or a wing's cells, a unique rectangle's corners, a chain's
+  cell with a strong link inside it, an almost locked set's cells. A
+  digit the step names anywhere is left out (a naked triple's cell may
+  lack a digit its partners hold, and the step stands with it back), and
+  so is every cell of a step that uses a cell for one digit only (a
+  single, a fish, Pointing, a kite) or for where its digits go (a hidden
+  subset, Fireworks): what those need gone lies in other cells of their
+  houses, and the line does not name it. A player checking such a cell
+  against its row, column and box alone would otherwise think the step
+  wrong. In a game the player built up themselves (no opening) the line
+  never shows: on a hard puzzle nearly every step relies on earlier
+  removals, and a player who made them knows why (the owner's call of 1
+  December 2026). For Check's proof the line reads the candidates the
+  proof was found among (`hintWith.cands`: the digits alone, less what the
+  steps played to it removed), so an older strike of the player's is not
+  taken for one it needs. It is worked out in the panel from the game in
+  memory; nothing is sent or stored.
 - [Dialogs.tsx](../src/ui/Dialogs.tsx): new game, practice (full technique
   catalogue with ✗ for unimplemented), import/export, generation progress,
   victory; plus the `useNewGame` hook that ties pools + worker + store

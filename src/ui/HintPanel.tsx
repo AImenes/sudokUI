@@ -4,7 +4,7 @@
 // highlights themselves are rendered by Grid from the Step's
 // primary/secondary/fin/elimination data.
 import React, { useEffect, useRef, useState } from 'react';
-import { useGame, useResting } from '../state/gameStore';
+import { useGame, useResting, contractGrid, decodePosition } from '../state/gameStore';
 import { TECHS, Tech } from '../engine/ratings';
 import type { Step } from '../engine/steps';
 import { TECH_DOCS } from '../content/techniqueDocs';
@@ -25,6 +25,10 @@ interface TruthWords {
   refuted: string;
 }
 import { copyText } from './send';
+import { reliedOn, removalsOf, removalsText, fold } from '../content/earlier';
+import type { RemovalWords } from '../content/earlier';
+import type { CellDigit } from '../engine/steps';
+import { bit } from '../engine/board';
 import { useT, rich, Translator } from '../content/i18n';
 import { useLearnLocale } from './useLearnLocale';
 
@@ -132,6 +136,47 @@ function neededIn(t: Translator, tech: Tech): string | null {
   if (p.kind === 'every') return t('Needed in every puzzle that sudokUI generates.');
   if (p.kind === 'share') return t('Needed in {p}% of puzzles that sudokUI generates.', { p: p.percent });
   return t('Needed in 1 in {n} puzzles that sudokUI generates.', { n: t.num(p.n) });
+}
+
+/**
+ * Of the candidates a step relies on, those the board already lacked when
+ * the game opened (GameInfo.opening: a position link, a Learn example
+ * opened on the board, a practice puzzle opened part-way): removals someone
+ * else made before the player got there. A game the player built up
+ * themselves has no opening, so their own strikes and applied steps never
+ * bring the line (the owner's call of 1 December 2026: on a hard puzzle
+ * nearly every step relies on earlier removals, and a player who made them
+ * knows why).
+ */
+function fromOpening(cds: CellDigit[], opening: string | undefined, contract: Parameters<typeof contractGrid>[2]): CellDigit[] {
+  if (!cds.length || !opening) return [];
+  const decoded = decodePosition(opening);
+  if (!decoded) return [];
+  const then = contractGrid(decoded.cells, decoded.autoCandidates, contract).cands;
+  return cds.filter(({ cell, digit }) => !(then[cell] & bit(digit)));
+}
+
+/**
+ * "This step relies on candidates already removed from your board: 8 from
+ * r7c7.", or null: candidates gone from cells the step needs to hold only
+ * the digits it names there, though the placed digits allow them
+ * (src/content/earlier.ts, reliedOn), the player's doing or a step applied
+ * before. A few are named, the rest counted. A player who checks such a
+ * cell against its row, column and box alone would otherwise find the
+ * step wrong
+ */
+function reliesLine(t: Translator, cds: readonly CellDigit[]): string | null {
+  if (!cds.length) return null;
+  const w: RemovalWords = {
+    one: (d, cells) => t('{d} from {cells}', { d, cells }),
+    many: (digits, cells) => t('{digits} from {cells}', { digits, cells }),
+    and: (list, last) => t('{list} and {last}', { list, last })
+  };
+  const { shown, more } = fold([{ removals: removalsOf(cds) }]);
+  const list = removalsText(shown.flatMap((g) => g.removals), w);
+  return more
+    ? t('This step relies on candidates already removed from your board: {list}, and {n} more.', { list, n: more })
+    : t('This step relies on candidates already removed from your board: {list}.', { list });
 }
 
 /** the chain trainer's panel: what each tap did, what the chain proves */
@@ -295,6 +340,10 @@ export function HintPanel({
   const applyHint = useGame((s) => s.applyHint);
   const dismissHint = useGame((s) => s.dismissHint);
   const cells = useGame((s) => s.cells);
+  const autoCandidates = useGame((s) => s.autoCandidates);
+  const markContract = useGame((s) => s.markContract);
+  const opening = useGame((s) => s.info?.opening);
+  const hintWith = useGame((s) => s.hintWith);
   const resting = useResting();
   const t = useT();
   const techWhat = useTechWhat();
@@ -351,6 +400,14 @@ export function HintPanel({
   // placement lends its words to that entry
   const marks = frameMarks(hint, frame, (c) => cells[c].value > 0);
   const legend = legendKinds(hint, marks);
+  // the candidates the step relies on that the position it was found on
+  // lacks though the digits allow them: the board (requestHint), the
+  // player's marks where they are the candidates, else the auto candidates
+  // less the strikes; for Check's proof, the candidates it was found among
+  // (hintWith), so a strike of the player's older than the proof is not
+  // taken for one it needs
+  const position = contractGrid(cells, autoCandidates, markContract);
+  const relies = reliesLine(t, fromOpening(reliedOn(hint, position.values, hintWith?.cands ?? position.cands), opening, markContract));
   // a colouring names its shades, its lines and its proven colours
   // (docs/hint-drawing-colouring.md), in the words the Learn legend uses
   const parity = isParity(hint) ? parityLegend(hint, marks) : null;
@@ -434,6 +491,7 @@ export function HintPanel({
           {!frame && showKey && /r\dc\d/.test(hint.description) && (
             <p className="hint-key">{t('r2c3 means row 2, column 3, counted from the top left.')}</p>
           )}
+          {relies && <p className="hint-relies">{relies}</p>}
           {parity ? (
             <ul className="hint-legend">
               {parity.map((e) => (

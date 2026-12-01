@@ -1675,6 +1675,12 @@ html .assist-zone.folded .zone-note {
   margin-top: -4px;
 }
 
+/* the candidates a step relies on that the board no longer shows (src/content/earlier.ts) */
+.hint-body p.hint-relies {
+  font-size: 13px;
+  margin-top: -4px;
+}
+
 /* which highlight colour means what, for the colours in this step */
 /* the walk: one idea at a time, with its own navigation */
 .hint-walk-text {
@@ -3460,6 +3466,50 @@ kbd {
 .learn-example .learn-link {
   margin-top: 6px;
   font-size: 13px;
+}
+
+/* the candidates earlier steps removed (src/content/earlier.ts): a line, the rest folded */
+.learn-earlier p {
+  margin: 0 0 4px;
+}
+
+/* a technique's name wraps as the words round it do: kept whole, a long
+   name ran past the caption at 320 px ("Candidatos bloqueados
+   (reclamante)"). An opening bracket stays with the word after it */
+.learn-earlier .learn-link {
+  margin-top: 0;
+  font-size: inherit;
+}
+
+.learn-earlier details {
+  margin: 0 0 6px;
+}
+
+/* not a technique's own summary (.learn-tech summary): a plain line with a small arrow of its own */
+.learn-example .learn-earlier summary {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--accent-text);
+}
+
+.learn-example .learn-earlier summary::-webkit-details-marker {
+  display: none;
+}
+
+.learn-example .learn-earlier summary::before {
+  content: '▸ ';
+}
+
+.learn-example .learn-earlier details[open] > summary::before {
+  content: '▾ ';
+}
+
+.learn-earlier ul {
+  margin: 2px 0 0;
+  padding-left: 20px;
 }
 
 .learn-permalink {

@@ -39,6 +39,12 @@ export const LEARN_STRINGS = [
   '{name} example on a sudoku board',
   'Puzzle: {credit}.',
   'In this puzzle the position comes after harder steps.',
+  // a worked example's candidates that earlier steps of its solve path removed (src/content/earlier.ts)
+  'Earlier steps already removed {list}.',
+  '{d} from {cells}',
+  '{digits} from {cells}',
+  '{list} and {last}',
+  'and {n} more',
   'Open this position on the board',
   'The solver uses this on the hardest puzzles. It has no pattern to spot, so it is not offered in practice.',
   'The solver uses this on the hardest puzzles. So few puzzles need it that it is not offered in practice.',

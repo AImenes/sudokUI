@@ -17,6 +17,7 @@ import type { HintPalette } from './hintPalette';
 import { frameMarks, markedCandidates, legendKinds, placedKeys, squareKeys, premiseOf, isParity, isShade, parityLegend, stemAlone, petalsPart, sharedTile, clashWords } from './hintMarks';
 import type { BarStyle, HintMarks, Premise, Role, Tint } from './hintMarks';
 import { PALETTE, PALETTE_OPACITY } from './playerColours';
+import type { EarlierStep } from './earlier';
 import type { Frame } from '../engine/hintFrames';
 import { drawnLinks, labelsAt } from '../engine/hintFrames';
 import { pencilLayout, digitShown, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y } from './pencilLayout';
@@ -39,6 +40,12 @@ export interface Example {
   values: string;
   /** candidate bitmask of every cell in that position */
   cands: number[];
+  /**
+   * the candidates the digits allow that the position lacks, by the
+   * earlier step of the solve path that removed each (src/content/earlier.ts);
+   * absent when there are none
+   */
+  earlier?: EarlierStep[];
   step: Step;
   /** where the puzzle comes from, when it is a published one */
   credit?: string;
@@ -138,6 +145,8 @@ const LAYOUT: Layout = {
 };
 
 const P = LIGHT;
+/** a candidate earlier steps removed: its digit faint, a level line through it (src/content/earlier.ts) */
+const GHOST = { digit: '#aab0bd', line: '#8a92a3', half: 5 };
 const f = (n: number) => n.toFixed(1);
 /**
  * The diagrams are small (a cell is about 38 CSS px on a phone, 60 on a
@@ -374,6 +383,14 @@ export function boardSvg(example: BoardPicture, title: string, opts: BoardOption
   // step names, a shape as well as a colour
   const texts: string[] = [];
   const bars: string[] = [];
+  // a worked example's candidates its digits allow that earlier steps of
+  // its solve path removed (src/content/earlier.ts): each faint and
+  // struck through in its own spot, under the grid lines, the arrows and
+  // the digits, and never a hint's mark: a removal is a ring with a
+  // diagonal bar (G3), this a level line and no shape. A picture of a
+  // player's board has none
+  const gone = new Map<number, number>();
+  for (const e of example.earlier ?? []) for (const { cell, digit } of e.removed) gone.set(cell, (gone.get(cell) ?? 0) | (1 << (digit - 1)));
   for (let cell = 0; cell < 81; cell++) {
     const value = Number(example.values[cell]);
     if (value) {
@@ -396,6 +413,13 @@ export function boardSvg(example: BoardPicture, title: string, opts: BoardOption
       continue;
     }
     for (let digit = 1; digit <= 9; digit++) {
+      if (!pencil && (gone.get(cell) ?? 0) & ~example.cands[cell] & (1 << (digit - 1))) {
+        const cd = { cell, digit };
+        parts.push(
+          `<text x="${f(candX(cd))}" y="${f(candY(cd) + 4.4)}" class="gh" font-size="13" fill="${GHOST.digit}">${digit}</text>`,
+          `<rect class="gs" x="${f(candX(cd) - GHOST.half)}" y="${f(candY(cd) - 1)}" width="${f(2 * GHOST.half)}" height="1.3" fill="${GHOST.line}"/>`
+        );
+      }
       if (!(example.cands[cell] & (1 << (digit - 1)))) continue;
       const cd = { cell, digit };
       const kind = drawn.cands.get(cell)?.get(digit);

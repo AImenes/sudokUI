@@ -87,6 +87,20 @@ with nothing harder before it, keeps the clearest position found so far (a
 small pattern on a well-filled board). It only ever improves on what is
 stored.
 
+An example is a position in the middle of a solve path, so earlier steps
+have already removed some candidates its digits allow; from the digits
+alone a reader expects them there (the XY-Wing's pivot r7c7 allows 7/8/9;
+a W-Wing removed the 8 one step before). Each example stores
+those steps as `earlier`: the step's index in the path, its technique and
+the candidates it removed that the position lacks. The hunt and `refresh`
+find them by replaying the path, and `tests/examples.test.ts` replays it
+again: every candidate the digits allow that the position lacks must be
+named with the step that removed it, and nothing else. The Learn pages say
+so above the explanation ("Earlier steps already removed 8 from r7c7
+(W-Wing)."), grouped by technique, the rest folded away when there are
+more than three, and draw those candidates faintly struck through
+(`src/content/earlier.ts`, `boardSvg.ts`).
+
 Random generation almost never produces the rarest patterns, so the hunt
 starts from a list of published puzzles known to need them (`SEEDS` in the
 script). A seed is only a candidate: the example is still what the sudokUI

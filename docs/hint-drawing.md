@@ -538,7 +538,16 @@ Every rule is numbered so a commit, a test or a review can cite it.
   from five, corner marks round the edge beside a centre line, and a
   cell the hint marks on the grid with the hint's digits; its heads and
   start dots keep off whatever a cell draws, as on the board. The Learn
-  diagrams are never given marks, so their drawing is unchanged.
+  diagrams are never given marks, so their drawing is unchanged. A
+  worked example's diagram draws one thing more: the candidates its
+  digits allow that earlier steps of its solve path removed
+  (`src/content/earlier.ts`), each faint with a level line through it in
+  its own spot, under the grid lines, the arrows and the digits. It is
+  not a hint's mark (a removal is a ring with a diagonal bar, G3), adds
+  no shape, and the arrows take no notice of it; the line above the
+  example's explanation names those candidates and the steps that
+  removed them. The app's board and a picture of a player's board never
+  draw it.
 
 ## Truth: where it comes from
 

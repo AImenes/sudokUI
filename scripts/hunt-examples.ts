@@ -25,11 +25,12 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { generatePuzzle, cleanTechniques } from '../src/engine/generator';
-import { Grid, cloneGrid, gridToString, parseGrid } from '../src/engine/board';
+import { Grid, bit, cloneGrid, gridToString, parseGrid } from '../src/engine/board';
 import { countSolutions } from '../src/engine/bruteForce';
 import { ratePuzzle, applyStep } from '../src/engine/humanSolver';
 import { SOLVE_ORDER, TECHS, Tech } from '../src/engine/ratings';
 import { Example } from '../src/content/boardSvg';
+import { lacking, EarlierStep } from '../src/content/earlier';
 import practice from '../src/content/practicePuzzles.json';
 import type { StoredPractice } from '../src/content/practicePuzzles';
 
@@ -108,12 +109,33 @@ function exampleFrom(puzzle: string, tech: Tech, credit?: string, rating = rateP
   const stepIndex = rating.steps.findIndex((s) => s.tech === tech);
   if (stepIndex < 0) return null;
   const g = parseGrid(puzzle) as Grid;
-  for (let i = 0; i < stepIndex; i++) applyStep(g, rating.steps[i]);
+  // which earlier step removed each candidate: the first to remove it
+  const remover = new Map<string, number>();
+  for (let i = 0; i < stepIndex; i++) {
+    for (const { cell, digit } of rating.steps[i].eliminations) {
+      if (!g.values[cell] && g.cands[cell] & bit(digit) && !remover.has(`${cell}:${digit}`)) remover.set(`${cell}:${digit}`, i);
+    }
+    applyStep(g, rating.steps[i]);
+  }
+  const cands = Array.from(g.cands).map((c, i) => (g.values[i] ? 0 : c));
+  // the candidates the digits allow that the position lacks: an earlier
+  // step removed every one of them (a placement removes only what its
+  // digit's peers can no longer hold)
+  const earlier: EarlierStep[] = [];
+  for (const cd of lacking(g.values, cands)) {
+    const step = remover.get(`${cd.cell}:${cd.digit}`);
+    if (step === undefined) throw new Error(`${tech}: no earlier step removed ${cd.digit} from cell ${cd.cell}`);
+    let e = earlier.find((x) => x.step === step);
+    if (!e) earlier.push((e = { step, tech: rating.steps[step].tech, removed: [] }));
+    e.removed.push(cd);
+  }
+  earlier.sort((a, b) => a.step - b.step);
   return {
     puzzle,
     stepIndex,
     values: Array.from(g.values).join(''),
-    cands: Array.from(g.cands).map((c, i) => (g.values[i] ? 0 : c)),
+    cands,
+    ...(earlier.length ? { earlier } : {}),
     step: rating.steps[stepIndex],
     ...(credit ? { credit } : {}),
     ...(isSingle(tech) || cleanTechniques(rating).includes(tech) ? {} : { afterHarder: true })
