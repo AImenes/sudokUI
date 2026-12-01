@@ -40,6 +40,11 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   it shows as on /admin; when to post, which picture goes with which
   post, and what to read after a week. The posters and flyers are in
   [promo/print/](../promo/print/README.md).
+- [link-tags.md](link-tags.md): the link to post on each channel
+  (Facebook, the social sites, a newsletter, a chat, Discord, Mastodon,
+  Hacker News, a directory, the press and the rest), with its tag,
+  `?utm_source=<word>`, and the row it shows on /admin; for the home
+  page, the calendar's page and a door.
 - [play-store-plan.md](play-store-plan.md): sudokUI on Google Play as a
   Trusted Web Activity (November 2026): Google's rules, the asset links
   file, the Data safety answers, the listing in three languages, the

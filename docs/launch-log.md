@@ -47,7 +47,11 @@ referrer: `utm_source=poster` on the QR code of a poster or a flyer reads
 as `poster`, `utm_source=chat` on a link posted in a chat reads as
 `chat`, and (from 1 December 2026) `utm_source=reddit` on our own ads on
 Reddit reads as `reddit`, the same word Reddit's address gives. The ad's
-destination is `https://sudokui.app/?utm_source=reddit`. The tag also wins over a referrer that names only the Android
+destination is `https://sudokui.app/?utm_source=reddit`. From the same
+day every word below that names a channel is a tag of the same name (all
+but `none`, `search`, `ai` and `other`): `utm_source=facebook`,
+`utm_source=social`, `utm_source=mail` and the rest;
+[link-tags.md](link-tags.md) has the link to post on each. The tag also wins over a referrer that names only the Android
 app that opened the link (Google Lens, a phone's camera). A site's
 address as the referrer still decides. The advent
 calendar's launch posts say which link each one uses and the word it
@@ -57,7 +61,7 @@ shows as ([launch-posts-2026-12.md](launch-posts-2026-12.md)).
 |---|---|
 | Google, Bing, DuckDuckGo and the other big search engines | `search` |
 | The Enjoy Sudoku forum | `enjoysudoku` |
-| AlternativeTo, SaaSHub, Product Hunt, pwa.directory, PWA Store, store.app | `directory` |
+| AlternativeTo, SaaSHub, Product Hunt, pwa.directory, PWA Store, store.app, vetted.host, myslop.shop | `directory` |
 | menneske.no, sudokuwiki.org, SudokuPad, sudoku.coach and a few more sudoku sites | `sudoku` |
 | kode24, Teknisk Ukeblad (tu.no), Aftenposten | `press` |
 | Lemmy (lemmy.world, lemmy.ml), Mastodon (mastodon.social, snabelen.no and a few more large servers) | `fediverse` |

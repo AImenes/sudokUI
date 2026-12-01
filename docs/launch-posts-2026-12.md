@@ -31,29 +31,38 @@ opened from (worker/telemetry.ts, `landingWord`). Where a place says
 nothing, or names only the Android app that opened the link (Google Lens,
 a phone's camera), our own tag on the link gives the word:
 `?utm_source=chat` for a chat, `?utm_source=poster` on the printed QR
-code. A tag names a kind of place, never a person. Where the browser
-names a site, such as facebook.com, the site decides, tag or not.
+code (every channel has its own tag from the deploy that carries the
+full list: [link-tags.md](link-tags.md)). A tag names a kind of place,
+never a person. Where the browser names a site, such as facebook.com,
+the site decides, tag or not.
 
 | Post | Link | Word on /admin |
 |---|---|---|
-| 1. Facebook, your own wall | `https://sudokui.app/nb/julekalender/` (English: `https://sudokui.app/advent/`) | `facebook` (a few may be `none`) |
-| 2. Facebook, a local or hobby group | the day's door: `https://sudokui.app/nb/advent/2026/3` on 3 December (English: `https://sudokui.app/advent/2026/3`) | `facebook`, on the door's row |
+| 1. Facebook, your own wall | `https://sudokui.app/nb/julekalender/?utm_source=facebook` (English: `https://sudokui.app/advent/?utm_source=facebook`) | `facebook` (a few may be `none` if the post went up without the tag) |
+| 2. Facebook, a local or hobby group | the day's door: `https://sudokui.app/nb/advent/2026/3?utm_source=facebook` on 3 December (English: `https://sudokui.app/advent/2026/3?utm_source=facebook`) | `facebook`, on the door's row |
 | 3. Messenger or a family chat | `https://sudokui.app/nb/julekalender/?utm_source=chat` (English: `https://sudokui.app/advent/?utm_source=chat`) | `chat` (from Messenger, some may read `facebook` or `none`: see below) |
 | 4. Church newsletter, on paper | the QR code (the flyer, or the code alone: `promo/print/advent-qr.nb.svg` or `.png`), or the address written out: `sudokui.app/nb/julekalender` | `poster` for the code, `none` when typed |
-| 4. Church newsletter, by e-mail | `https://sudokui.app/nb/julekalender/` | `mail` from webmail and the Gmail and Outlook apps on Android, `none` from most mail apps; sometimes `search` or `other` (see below) |
+| 4. Church newsletter, by e-mail | `https://sudokui.app/nb/julekalender/?utm_source=mail` | `mail`; sometimes `search` or `other` (see below) |
 | 5. Workplace social channel | the chat link, `...?utm_source=chat` | `chat` |
 | 6. Noticeboard: poster and flyer | the printed QR code (`?utm_source=poster`, promo/print/) | `poster` |
-| 7. Reminders, door 8 and door 15 | a door's own address: `https://sudokui.app/nb/advent/2026/8` on Facebook, with `?utm_source=chat` in a chat | `facebook` or `chat`, on the door's row |
+| 7. Reminders, door 8 and door 15 | a door's own address: `https://sudokui.app/nb/advent/2026/8?utm_source=facebook` on Facebook, with `?utm_source=chat` in place of `facebook` in a chat | `facebook` or `chat`, on the door's row |
 
 On `/admin` these show in the Christmas section, "Where the calendar's
 landings came from" (rows Facebook, A chat app or site, Paper, A mail app
 or webmail, No referrer), and in "Landings per day by word, last 28 days"
 (a column per word, a row per day).
 
-Why no tag on the Facebook and e-mail links: Facebook sends its own
-address with the click, which decides anyway. A chat tag there would only
-mislabel the few clicks that come with nothing. And no tag fits e-mail:
-the chat tag would count a newsletter as a chat.
+The Facebook and e-mail links carry a tag too. Facebook sends its own
+address with most clicks, which decides anyway, and when these posts
+were first written there was no tag for Facebook or for e-mail (the chat
+tag would have counted a newsletter as a chat). From the deploy that
+carries the full list of tags ([link-tags.md](link-tags.md)) each has
+one: `?utm_source=facebook` turns the few Facebook clicks that come with
+nothing from `none` into `facebook`, and `?utm_source=mail` does the same
+for a newsletter opened in a mail app. Before that deploy the tag is
+ignored and such a click reads `none`, as it would without it, so a
+tagged link costs nothing if it goes out first. A post already up
+without the tag can stay as it is.
 
 Why the group gets a door's link: a Facebook group and your wall both
 read `facebook`, and a post keeps bringing clicks for a day or two. The
@@ -88,18 +97,22 @@ do not know mostly has no app installed, so nearly all of them count.
 - **One poster and another.** Every poster and flyer, at the library or
   the café, is `poster`. Write in the launch log the day each one goes up.
 - **`none` is a mix**: a typed address (from a poster, a printed
-  newsletter or a friend's mouth), a bookmark, a mail app, and a few
+  newsletter or a friend's mouth), a bookmark, and, from a link without
+  its tag (or before the deploy that reads it), a mail app and a few
   Facebook clicks on an iPhone. It cannot be split.
 - **E-mail can hide.** Gmail on the web may pass a link through Google's
   own redirect, which reads as `search`, and a work mailbox's link
   checker may read as `other`. Count a newsletter as `mail` plus some
-  `none`, and do not expect it to be exact.
+  `search` and `other` (and `none` before the deploy that reads its
+  tag), and do not expect it to be exact.
 - **Shared on.** A link that someone forwards counts where it was opened
-  the second time: your Facebook post sent on in a chat shows as `chat`.
-  A tagged link keeps its tag when it is copied, so a chat link pasted
-  into an e-mail still reads `chat` when it is opened in a mail app (on
-  an iPhone, or the Gmail and Outlook apps on Android); opened in
-  webmail in a browser, it reads `mail`. That is still your post's
+  the second time when that place reports a site: opened on facebook.com
+  it reads `facebook`, in webmail in a browser `mail`, whatever its tag.
+  Where nothing is reported, or only an Android app's name, a tagged
+  link keeps its tag when it is copied: your Facebook link pasted into a
+  chat still reads `facebook`, and a chat link pasted into an e-mail
+  still reads `chat` when it is opened in a mail app (on an iPhone, or
+  the Gmail and Outlook apps on Android). That is still your post's
   doing.
 - **A poster scanned on Android.** An Android phone may name the app
   that scanned the code (Google Lens, a Samsung camera). The poster tag
@@ -184,15 +197,16 @@ hints), are for January, not for these posts.
 
 ### 1. Facebook, your own wall
 
-Link: `https://sudokui.app/nb/julekalender/` (English
-`https://sudokui.app/advent/`). Word: `facebook`.
+Link: `https://sudokui.app/nb/julekalender/?utm_source=facebook`
+(English `https://sudokui.app/advent/?utm_source=facebook`). Word:
+`facebook`.
 
 Norsk, kort:
 
 ```text
 Nå har jeg laget en sudoku-julekalender! Fra 1. til 24. desember åpnes det en ny luke hver dag, med en sudoku bak. Gratis, uten reklame og uten konto.
 
-https://sudokui.app/nb/julekalender/
+https://sudokui.app/nb/julekalender/?utm_source=facebook
 ```
 
 Norsk, lengre:
@@ -208,7 +222,7 @@ Står du fast, viser et hint neste steg på ditt eget brett og forklarer hvorfor
 
 Den er gratis, uten reklame og uten konto, og virker på mobil, nettbrett og PC. Har du gått glipp av en dag, står lukene åpne til 31. desember.
 
-Luke 1 er åpen nå: https://sudokui.app/nb/julekalender/
+Luke 1 er åpen nå: https://sudokui.app/nb/julekalender/?utm_source=facebook
 
 Del gjerne med noen som liker sudoku!
 ```
@@ -218,7 +232,7 @@ English, short:
 ```text
 I've made a sudoku advent calendar! From 1 to 24 December a new door opens every day, with a sudoku behind it. Free, no ads, no account.
 
-https://sudokui.app/advent/
+https://sudokui.app/advent/?utm_source=facebook
 ```
 
 English, longer:
@@ -234,15 +248,16 @@ Stuck? A hint shows you the next step on your own board, and why it works.
 
 It's free, with no ads and no account, and works on a phone, tablet or computer. Missed a day? The doors stay open until 31 December.
 
-Door 1 is open now: https://sudokui.app/advent/
+Door 1 is open now: https://sudokui.app/advent/?utm_source=facebook
 
 Feel free to share it with someone who likes sudoku!
 ```
 
 ### 2. Facebook, a local or hobby group
 
-Link: the day's door, `https://sudokui.app/nb/advent/2026/3` on Thursday
-3 December (English `https://sudokui.app/advent/2026/3`); on another day,
+Link: the day's door, `https://sudokui.app/nb/advent/2026/3?utm_source=facebook`
+on Thursday 3 December (English
+`https://sudokui.app/advent/2026/3?utm_source=facebook`); on another day,
 change the 3 to that day's door. Word: `facebook`, on door 3's row in the
 Christmas section, apart from your wall's. The link's card shows the
 door's own picture. Ask the admins between 27 and 30 November, so the
@@ -269,7 +284,7 @@ Norsk, kort:
 ```text
 Liker du sudoku? Jeg har laget en gratis sudoku-julekalender på nett: én ny luke hver dag fra 1. til 24. desember. Luke 1 er veldig lett, og så blir de litt vanskeligere for hver dag. Ingen reklame og ingen konto. (Lagt ut etter avtale med admin.)
 
-Dagens luke: https://sudokui.app/nb/advent/2026/3
+Dagens luke: https://sudokui.app/nb/advent/2026/3?utm_source=facebook
 ```
 
 Norsk, lengre (for en gruppe om sudoku, kryssord eller hjernetrim):
@@ -285,7 +300,7 @@ Står du fast, viser et hint neste steg på ditt eget brett og forklarer hvorfor
 
 Gratis, ingen reklame, ingen konto, og den virker uten nett. Lukene står åpne til 31. desember, så du kan begynne på luke 1.
 
-Dagens luke: https://sudokui.app/nb/advent/2026/3
+Dagens luke: https://sudokui.app/nb/advent/2026/3?utm_source=facebook
 ```
 
 English, short:
@@ -293,7 +308,7 @@ English, short:
 ```text
 Like sudoku? I've made a free sudoku advent calendar: a new door every day from 1 to 24 December. Door 1 is very easy, and each one gets a little harder. No ads, no account. (Posted with the admins' OK.)
 
-Today's door: https://sudokui.app/advent/2026/3
+Today's door: https://sudokui.app/advent/2026/3?utm_source=facebook
 ```
 
 English, longer (for a sudoku, crossword or puzzle group):
@@ -309,7 +324,7 @@ Stuck? A hint shows the next step on your own board and explains why it works. S
 
 Free, no ads, no account, and it works offline. The doors stay open until 31 December, so you can start at door 1.
 
-Today's door: https://sudokui.app/advent/2026/3
+Today's door: https://sudokui.app/advent/2026/3?utm_source=facebook
 ```
 
 ### 3. Messenger or a family chat
@@ -358,10 +373,10 @@ Ask the parish office or the editor; offer the text and the flyer, and
 let them choose. On paper, the QR code is what counts: from the flyer, or
 from the code alone in their own layout, it reads as `poster` (the same
 word as the posters). The address written out
-reads as `none` when someone types it. By e-mail, use the plain link
-(`https://sudokui.app/nb/julekalender/`): it reads as `mail` or `none`,
-and sometimes `search` or `other` (above). Do not use the chat link in a
-newsletter.
+reads as `none` when someone types it. By e-mail, use the mail link
+(`https://sudokui.app/nb/julekalender/?utm_source=mail`): it reads as
+`mail`, and sometimes `search` or `other` (above). Do not use the chat
+link in a newsletter.
 
 Norsk, kort (til kunngjøringer eller en liten rute):
 
@@ -490,16 +505,17 @@ Kind regards,
 ### 7. Reminders: door 8 and door 15
 
 A door's link opens that door's puzzle straight away, and its preview
-shows the door's own picture. On Facebook use the plain door link (word
-`facebook`); in a chat add the tag (word `chat`). These show on the
-door's own row in the Christmas section, and under "A door's address".
-They count only people whose browser does not hold the app yet (above).
+shows the door's own picture. On Facebook use the door link with the
+Facebook tag (word `facebook`); in a chat use the chat tag (word `chat`).
+These show on the door's own row in the Christmas section, and under "A
+door's address". They count only people whose browser does not hold the
+app yet (above).
 
 Door 8, Tuesday 8 December. Norsk:
 
 ```text
 Luke 8 i sudoku-julekalenderen er åpen! Gikk du glipp av noen? Alle lukene står åpne til 31. desember.
-https://sudokui.app/nb/advent/2026/8
+https://sudokui.app/nb/advent/2026/8?utm_source=facebook
 ```
 
 In a chat: `https://sudokui.app/nb/advent/2026/8?utm_source=chat`.
@@ -508,7 +524,7 @@ Door 8, English:
 
 ```text
 Door 8 of the sudoku advent calendar is open! Missed a few? Every door stays open until 31 December.
-https://sudokui.app/advent/2026/8
+https://sudokui.app/advent/2026/8?utm_source=facebook
 ```
 
 In a chat: `https://sudokui.app/advent/2026/8?utm_source=chat`.
@@ -517,7 +533,7 @@ Door 15, Tuesday 15 December. Norsk:
 
 ```text
 Halvveis i desember: luke 15 i sudoku-julekalenderen er åpen. Snart blir det litt mer å bryne seg på: fra luke 19 er oppgavene på nivået Middels.
-https://sudokui.app/nb/advent/2026/15
+https://sudokui.app/nb/advent/2026/15?utm_source=facebook
 ```
 
 In a chat: `https://sudokui.app/nb/advent/2026/15?utm_source=chat`.
@@ -526,7 +542,7 @@ Door 15, English:
 
 ```text
 Halfway through December: door 15 of the sudoku advent calendar is open. It gets a little more challenging soon: from door 19 the puzzles are Medium.
-https://sudokui.app/advent/2026/15
+https://sudokui.app/advent/2026/15?utm_source=facebook
 ```
 
 In a chat: `https://sudokui.app/advent/2026/15?utm_source=chat`.
@@ -575,10 +591,10 @@ with the link you really used:
 |---|---|---|---|
 | [date] | Test scans of one poster: iPhone camera, Google Lens on Android, a Samsung camera; and a Messenger tap test: [what /admin showed] | the poster's QR; the chat link | `poster`; `chat` |
 | 2026-11-30 | Posters and flyers up: [where] | QR on promo/print/ (`/nb/julekalender/?utm_source=poster`) | `poster` |
-| 2026-12-01 | Facebook, own wall: the calendar | `https://sudokui.app/nb/julekalender/` | `facebook` |
+| 2026-12-01 | Facebook, own wall: the calendar | `https://sudokui.app/nb/julekalender/?utm_source=facebook` | `facebook` |
 | 2026-12-02 | Workplace social channel | `https://sudokui.app/nb/julekalender/?utm_source=chat` | `chat` |
-| 2026-12-03 | Facebook group [kind of group], with the admin's yes | `https://sudokui.app/nb/advent/2026/3` | `facebook` (door 3's row) |
+| 2026-12-03 | Facebook group [kind of group], with the admin's yes | `https://sudokui.app/nb/advent/2026/3?utm_source=facebook` | `facebook` (door 3's row) |
 | 2026-12-03 | Family chat: the calendar | `https://sudokui.app/nb/julekalender/?utm_source=chat` | `chat` (some `facebook` or `none` from Messenger) |
-| [date] | Church newsletter | flyer's QR, or the written address | `poster`, `none` (`mail` by e-mail) |
-| 2026-12-08 | Reminder, door 8 | `https://sudokui.app/nb/advent/2026/8` | `facebook` (door 8's row) |
-| 2026-12-15 | Reminder, door 15 | `https://sudokui.app/nb/advent/2026/15` | `facebook` (door 15's row) |
+| [date] | Church newsletter | flyer's QR, or the written address; by e-mail `https://sudokui.app/nb/julekalender/?utm_source=mail` | `poster`, `none` (`mail` by e-mail) |
+| 2026-12-08 | Reminder, door 8 | `https://sudokui.app/nb/advent/2026/8?utm_source=facebook` | `facebook` (door 8's row) |
+| 2026-12-15 | Reminder, door 15 | `https://sudokui.app/nb/advent/2026/15?utm_source=facebook` | `facebook` (door 15's row) |

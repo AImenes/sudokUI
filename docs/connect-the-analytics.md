@@ -321,9 +321,10 @@ country; `blob5` for a share what was shared (`puzzle`, `position`,
 `facebook`, `discord`, `social`, `chat`, `mail`, `github`, `sudoku`,
 `directory`, `fediverse`, `press`, `poster`,
 `other`; empty for landings counted before the word was kept; with no
-referrer, or one that names only an Android app, `ai`, `poster` and
-`chat` can come from the link's `utm_source` tag, worker/telemetry.ts
-`landingWord`), for a
+referrer, or one that names only an Android app, every word but `none`,
+`search` and `other` can come from the link's `utm_source` tag: `ai`
+from an AI assistant's tag, the rest from our own (`LINK_TAGS`,
+docs/link-tags.md), worker/telemetry.ts `landingWord`), for a
 play line the kind of game (`daily`, `new`, `practice`, `shared`,
 `advent`; empty from builds before November 2026); `blob6` for a share
 the way it went (`sheet`, `copy`, `save`), for a play line the app's

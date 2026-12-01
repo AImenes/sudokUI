@@ -384,6 +384,7 @@ describe('landings per day by word, 28 days (worker/adminMore.ts)', () => {
     expect(html).toContain('<tr><td>2026-11-24</td><td>3</td><td>0</td><td>1</td><td>1</td><td>0</td><td>3</td><td>4</td></tr>');
     expect(html).toContain('<tr><td>Last 7 days</td><td>3</td><td>2</td><td>1</td><td>1</td><td>0</td><td>5</td><td>6</td></tr>');
     expect(html).toContain('poster for the QR code on a poster or a flyer');
+    expect(html).toContain('facebook, social, mail and every other word that names a channel for a link posted there; docs/link-tags.md');
   });
 
   it('runs its query with the token and says so when it fails', async () => {

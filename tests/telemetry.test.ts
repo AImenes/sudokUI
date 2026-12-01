@@ -64,6 +64,8 @@ import {
   type AdventRow
 } from '../worker/admin';
 import { adventNo } from '../src/content/advent';
+import { readAppLink } from '../src/content/share';
+import { encodePosition, readPosition, type CellState } from '../src/state/gameStore';
 import { handleRequest, Env, SHARE_TEMPLATE, HOME_PATHS, CALENDAR_PATHS } from '../worker/index';
 import { ACCESS_HEADER, type AccessKeys } from '../worker/access';
 import { ACCESS_SECRETS, certsEndpoint, claimsAt, keysOver, signer, type Signer } from './accessToken';
@@ -589,6 +591,22 @@ describe('the landing count', () => {
       ['https://pwa.directory/', 'directory'],
       ['https://pwastore.io/', 'directory'],
       ['https://store.app/', 'directory'],
+      // the two directories that approached the owner (1 December 2026), a subdomain included
+      ['https://vetted.host/', 'directory'],
+      ['https://www.vetted.host/apps/sudokui', 'directory'],
+      ['https://myslop.shop/', 'directory'],
+      ['https://www.myslop.shop/p/sudokui?ref=x', 'directory'],
+      ['https://notvetted.host/', 'other'],
+      ['https://myslop.shop.evil.example/', 'other'],
+      ['https://vetted.hosting/', 'other'],
+      // the social sites a post goes to: Instagram, Threads, X, LinkedIn, YouTube, Bluesky
+      ['https://l.instagram.com/', 'social'],
+      ['https://www.threads.net/', 'social'],
+      ['https://www.threads.com/', 'social'],
+      ['https://t.co/abc', 'social'],
+      ['https://www.linkedin.com/feed/', 'social'],
+      ['https://www.youtube.com/', 'social'],
+      ['https://bsky.app/profile/x', 'social'],
       ['https://lemmy.world/c/sudoku', 'fediverse'],
       ['https://lemmy.ml/', 'fediverse'],
       ['https://mastodon.social/', 'fediverse'],
@@ -718,24 +736,51 @@ describe('the landing count', () => {
     expect(events.points).toHaveLength(2);
   });
 
-  it('counts a landing with no referrer, or only an Android app’s name, by our own tag, poster or chat, read from utm_source alone; a web referrer still decides, and anything else is ignored', () => {
-    expect(LINK_TAGS).toEqual(['poster', 'chat', 'reddit']);
-    // each tag is a word of the closed list, and poster is one only a tag gives
-    for (const tag of LINK_TAGS) expect(LANDING_FROM as readonly string[]).toContain(tag);
-    // the tag with no referrer: its word
-    expect(landingWord(landing('/advent/?utm_source=poster'))).toBe('poster');
-    expect(landingWord(landing('/nb/julekalender/?utm_source=poster'))).toBe('poster');
-    expect(landingWord(landing('/?utm_source=chat'))).toBe('chat');
-    expect(landingWord(landing('/?utm_source=chat', { referer: '' }))).toBe('chat');
-    // our ads on Reddit: the Reddit app often sends no referrer, or only its own name on Android
-    expect(landingWord(landing('/?utm_source=reddit'))).toBe('reddit');
-    expect(landingWord(landing('/?utm_source=Reddit&utm_campaign=x&rdt_cid=123'))).toBe('reddit');
-    expect(landingWord(landing('/?utm_source=reddit', { referer: 'android-app://com.reddit.frontpage/' }))).toBe('reddit');
-    // a web referrer still decides, and Reddit's own is reddit anyway
-    expect(landingWord(landing('/?utm_source=reddit', { referer: 'https://www.reddit.com/' }))).toBe('reddit');
-    expect(landingWord(landing('/?utm_source=reddit', { referer: 'https://l.facebook.com/' }))).toBe('facebook');
-    expect(linkTag(`${SITE}/?utm_source=reddits`)).toBeNull();
-    // a referrer that names only the Android app that opened the link: the tag decides. Google Lens
+  it('counts a landing with no referrer, or only an Android app’s name, by our own tag, read from utm_source alone; a web referrer still decides, and anything else is ignored', () => {
+    // the closed list: every word that names a channel, in the list's order; not none, search, ai or other
+    expect(LINK_TAGS).toEqual(['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'fediverse', 'press', 'poster']);
+    expect(LANDING_FROM.filter((w) => !(LINK_TAGS as readonly string[]).includes(w))).toEqual(['none', 'search', 'ai', 'other']);
+    for (const tag of LINK_TAGS) {
+      // each tag is a word of the closed list, and gives that word
+      expect(LANDING_FROM as readonly string[]).toContain(tag);
+      expect(linkTag(`${SITE}/?utm_source=${tag}`), tag).toBe(tag);
+      // with no referrer, on the home page, the calendar's page in each language, a door's address and a share address
+      for (const path of ['/', '/nb/', '/es/', '/advent/', '/nb/julekalender/', '/es/calendario-de-adviento/', '/advent/2026/8', '/nb/advent/2026/8', `/p/${EASY}`])
+        expect(landingWord(landing(`${path}${path.includes('?') ? '&' : '?'}utm_source=${tag}`)), `${tag} ${path}`).toBe(tag);
+      expect(landingWord(landing(`/?utm_source=${tag}`, { referer: '' })), tag).toBe(tag);
+      // with the other parameters a link tool adds, still the tag
+      expect(landingWord(landing(`/?utm_source=${tag}&utm_medium=post&utm_campaign=december`)), tag).toBe(tag);
+      // with a referrer that names only the Android app that opened the link, known or not: the tag
+      for (const app of ['com.google.android.gm', 'com.google.android.googlequicksearchbox', 'com.whatsapp', 'com.reddit.frontpage', 'com.example.qrscanner'])
+        expect(landingWord(landing(`/?utm_source=${tag}`, { referer: `android-app://${app}/` })), `${tag} ${app}`).toBe(tag);
+      // with a site's address as the referrer: the site's word, whatever the tag says
+      for (const [referer, word] of [
+        ['https://www.google.no/', 'search'],
+        ['https://unknown.example/', 'other'],
+        ['https://chatgpt.com/', 'ai'],
+        ['https://l.facebook.com/', 'facebook'],
+        ['https://mail.google.com/', 'mail'],
+        ['https://www.reddit.com/r/x/', 'reddit'],
+        ['https://vetted.host/', 'directory']
+      ])
+        expect(landingWord(landing(`/?utm_source=${tag}`, { referer })), `${tag} ${referer}`).toBe(word);
+      // a referrer the server cannot read decides as none, tag or not
+      expect(landingWord(landing(`/?utm_source=${tag}`, { referer: 'not an address' })), tag).toBe('none');
+      // in odd case or with spaces around it, still the tag
+      for (const odd of [tag.toUpperCase(), tag[0].toUpperCase() + tag.slice(1), ` ${tag}`, `${tag} `, `%20%20${tag.toUpperCase()}%20`, `+${tag}+`, `%09${tag}%0A`])
+        expect(linkTag(`${SITE}/?utm_source=${odd}`), `${tag} [${odd}]`).toBe(tag);
+      expect(landingWord(landing(`/?utm_source=%20${tag.toUpperCase()}%20`)), tag).toBe(tag);
+      // a near miss: ignored, and the word stays none
+      for (const miss of [`${tag}s`, `${tag}.`, `${tag}.com`, `x${tag}`, `${tag}-ads`, `${tag.slice(0, 2)}%20${tag.slice(2)}`, `${tag}%2Fx`]) {
+        expect(linkTag(`${SITE}/?utm_source=${miss}`), `${tag} [${miss}]`).toBeNull();
+        expect(landingWord(landing(`/?utm_source=${miss}`)), `${tag} [${miss}]`).toBe('none');
+      }
+      // neither another parameter nor the fragment carries it, and no tag is an assistant
+      for (const address of [`${SITE}/?via=${tag}`, `${SITE}/?utm_medium=${tag}`, `${SITE}/?utm_campaign=${tag}`, `${SITE}/#utm_source=${tag}`]) expect(linkTag(address), address).toBeNull();
+      expect(landingWord(landing(`/#utm_source=${tag}`)), tag).toBe('none');
+      expect(assistantTagged(`${SITE}/?utm_source=${tag}`), tag).toBe(false);
+    }
+    // the poster's QR code, which an Android phone may open naming the app that scanned it: Google Lens
     // opens a scan in the Google app's Custom Tab, which alone reads as search; Lens's own app and a
     // phone maker's camera are apps the list does not know, which alone read as other
     for (const app of ['com.google.android.googlequicksearchbox', 'com.google.ar.lens', 'com.sec.android.app.camera', 'com.example.qrscanner']) {
@@ -744,54 +789,116 @@ describe('the landing count', () => {
     }
     expect(landingWord(landing('/advent/', { referer: 'android-app://com.google.android.googlequicksearchbox/' }))).toBe('search');
     expect(landingWord(landing('/advent/', { referer: 'android-app://com.sec.android.app.camera/' }))).toBe('other');
-    // an app's name with our chat tag, or an assistant's: the tag; with no tag, or another value, the app's word
+    // our ads on Reddit: the Reddit app often sends no referrer, or only its own name on Android
+    expect(landingWord(landing('/?utm_source=Reddit&utm_campaign=x&rdt_cid=123'))).toBe('reddit');
+    expect(landingWord(landing('/?utm_source=reddit', { referer: 'android-app://com.reddit.frontpage/' }))).toBe('reddit');
+    // a newsletter's link opened in the Gmail app on Android reads mail with or without the tag; with
+    // another channel's tag, the tag
+    expect(landingWord(landing('/?utm_source=mail', { referer: 'android-app://com.google.android.gm/' }))).toBe('mail');
+    expect(landingWord(landing('/', { referer: 'android-app://com.google.android.gm/' }))).toBe('mail');
     expect(landingWord(landing('/?utm_source=chat', { referer: 'android-app://com.google.android.gm/' }))).toBe('chat');
+    // an assistant's tag is still ai, with no referrer or an app's name
+    expect(landingWord(landing('/?utm_source=chatgpt.com'))).toBe('ai');
     expect(landingWord(landing('/?utm_source=chatgpt.com', { referer: 'android-app://com.openai.chatgpt/' }))).toBe('ai');
-    expect(landingWord(landing('/?utm_source=newsletter', { referer: 'android-app://com.google.android.gm/' }))).toBe('mail');
-    expect(landingWord(landing('/?utm_source=chat', { referer: 'android-app://com.facebook.orca/' }))).toBe('chat');
-    // a referrer the server cannot read decides as none, tag or not: the tag is read only when the
-    // browser reports nothing or an app's name, as the privacy page says
-    expect(landingWord(landing('/advent/?utm_source=poster', { referer: 'not an address' }))).toBe('none');
     expect(landingWord(landing('/?utm_source=chatgpt.com', { referer: 'not an address' }))).toBe('none');
-    // the tag with a web referrer: the referrer's word, whatever the tag says
-    expect(landingWord(landing('/advent/?utm_source=poster', { referer: 'https://l.facebook.com/' }))).toBe('facebook');
-    expect(landingWord(landing('/advent/?utm_source=poster', { referer: 'https://www.facebook.com/' }))).toBe('facebook');
-    expect(landingWord(landing('/nb/julekalender/?utm_source=chat', { referer: 'https://l.facebook.com/' }))).toBe('facebook');
-    expect(landingWord(landing('/advent/?utm_source=poster', { referer: 'https://mail.google.com/' }))).toBe('mail');
-    expect(landingWord(landing('/?utm_source=chat', { referer: 'https://www.google.no/' }))).toBe('search');
-    expect(landingWord(landing('/?utm_source=chat', { referer: 'https://unknown.example/' }))).toBe('other');
-    // in odd case or with spaces around it, still the tag
-    for (const tag of ['POSTER', 'Poster', ' poster', 'poster ', '  PoStEr  ', '+poster+', '%20poster%09'])
-      expect(linkTag(`${SITE}/advent/?utm_source=${tag}`), tag).toBe('poster');
-    expect(linkTag(`${SITE}/?utm_source=%20Chat%20`)).toBe('chat');
-    expect(landingWord(landing('/advent/?utm_source=%20POSTER%20'))).toBe('poster');
-    // an unknown tag, a near miss, another parameter, the fragment: ignored, and the word stays none
-    for (const address of [
-      `${SITE}/advent/`,
-      `${SITE}/advent/?utm_source=`,
-      `${SITE}/advent/?utm_source=posters`,
-      `${SITE}/advent/?utm_source=post%20er`,
-      `${SITE}/advent/?utm_source=poster.`,
-      `${SITE}/advent/?utm_source=flyer`,
-      `${SITE}/advent/?utm_source=newsletter`,
-      `${SITE}/advent/?utm_source=facebook`,
-      `${SITE}/advent/?utm_source=none`,
-      `${SITE}/advent/?utm_source=Anders`,
-      `${SITE}/advent/?via=poster`,
-      `${SITE}/advent/?utm_medium=poster`,
-      `${SITE}/advent/?utm_campaign=poster`,
-      `${SITE}/advent/#utm_source=poster`,
-      'not an address'
+    // anything that is not a tag is ignored, and the word stays none, or the app's: the words that
+    // are not tags, the names of sites and apps, the usual values of a link tool, a person's name
+    for (const value of [
+      '',
+      'none',
+      'other',
+      'search',
+      'ai',
+      'google',
+      'email',
+      'e-mail',
+      'newsletter',
+      'fb',
+      'facebook.com',
+      'reddit.com',
+      'twitter',
+      'x',
+      'instagram',
+      'threads',
+      'linkedin',
+      'youtube',
+      'bluesky',
+      'mastodon',
+      'lemmy',
+      'hn',
+      'producthunt',
+      'alternativeto',
+      'vetted.host',
+      'myslop.shop',
+      'kode24',
+      'flyer',
+      'qr',
+      'Anders'
     ]) {
-      expect(linkTag(address), address).toBeNull();
-      if (address.startsWith(SITE)) expect(landingWord(landing(address.slice(SITE.length))), address).toBe('none');
+      expect(linkTag(`${SITE}/advent/?utm_source=${value}`), value).toBeNull();
+      expect(landingWord(landing(`/advent/?utm_source=${value}`)), value).toBe('none');
+      expect(landingWord(landing(`/advent/?utm_source=${value}`, { referer: 'android-app://com.google.android.gm/' })), value).toBe('mail');
     }
+    expect(linkTag(`${SITE}/advent/`)).toBeNull();
+    expect(linkTag('not an address')).toBeNull();
     // the first utm_source is the one read, as the assistants' tag is
     expect(linkTag(`${SITE}/advent/?utm_source=poster&utm_source=chat`)).toBe('poster');
-    // an assistant's tag is still ai, and neither tag is an assistant
-    expect(landingWord(landing('/?utm_source=chatgpt.com'))).toBe('ai');
-    expect(assistantTagged(`${SITE}/?utm_source=poster`)).toBe(false);
-    expect(assistantTagged(`${SITE}/?utm_source=chat`)).toBe(false);
+    expect(linkTag(`${SITE}/advent/?utm_source=newsletter&utm_source=mail`)).toBeNull();
+  });
+
+  it('reads a position link’s tag only before its #s= (docs/link-tags.md), where the position still loads; after it, the tag is in the fragment, which the browser never sends', () => {
+    const cells: CellState[] = [...EASY].map((c) => (c === '.' ? { given: false, value: 0, corner: 0, center: 0b101, excluded: 0, colors: [] } : { given: true, value: Number(c), corner: 0, center: 0, excluded: 0, colors: [] }));
+    const position = encodePosition(cells, false);
+    /** whether the app opens the link's position, entries and marks */
+    const loads = (address: string) => {
+      const link = readAppLink(new URL(address));
+      return !!link?.position && !('refused' in readPosition(link.position));
+    };
+    /** the word the server gives the landing: the browser sends the address without its fragment */
+    const word = (address: string) => landingWord(landing(address.slice(SITE.length).split('#')[0]));
+    expect(loads(`${SITE}/p/${EASY}#s=${position}`)).toBe(true);
+    for (const tag of LINK_TAGS) {
+      // the tag before the #, the doc's way: the tag's word, and the position as shared
+      for (const address of [`${SITE}/p/${EASY}?utm_source=${tag}#s=${position}`, `${SITE}/p/${EASY}?b=easy&utm_source=${tag}#s=${position}`]) {
+        expect(loads(address), address).toBe(true);
+        expect(linkTag(address), address).toBe(tag);
+        expect(word(address), address).toBe(tag);
+      }
+      // stuck on the end: the tag goes into the position, which cannot be read, and the server never sees it
+      const end = `${SITE}/p/${EASY}#s=${position}?utm_source=${tag}`;
+      expect(loads(end), end).toBe(false);
+      expect(linkTag(end), end).toBeNull();
+      expect(word(end), end).toBe('none');
+      // after an & in the fragment: the position loads, but the tag is still not sent
+      const fragment = `${SITE}/p/${EASY}?b=easy#s=${position}&utm_source=${tag}`;
+      expect(loads(fragment), fragment).toBe(true);
+      expect(linkTag(fragment), fragment).toBeNull();
+      expect(word(fragment), fragment).toBe('none');
+    }
+  });
+
+  it('writes only the tag’s word for a tagged landing, and nothing of the address', async () => {
+    const events = memoryEvents();
+    const env = withHomes({ EVENTS: events });
+    await handleRequest(landing('/?utm_source=Mail&utm_medium=email&utm_campaign=december-newsletter&q=private'), env);
+    await handleRequest(landing('/es/?utm_source=social', { referer: 'android-app://com.instagram.android/' }), env);
+    await handleRequest(landing('/nb/?utm_source=directory', { referer: 'https://www.vetted.host/apps/sudokui' }), env);
+    await handleRequest(landing('/?utm_source=facebook', { referer: 'https://www.google.com/' }), env);
+    expect(events.points.map((p) => p.blobs)).toEqual([
+      ['', 'home', version, '', 'mail'],
+      ['', 'home', version, '', 'social'],
+      ['', 'home', version, '', 'directory'],
+      ['', 'home', version, '', 'search']
+    ]);
+    const shares = memoryEvents();
+    await handleRequest(landing(`/p/${EASY}?utm_source=discord`), assets({ EVENTS: shares }));
+    await handleRequest(landing(`/daily/${DAILY.date}?utm_source=HackerNews`), assets({ EVENTS: shares }));
+    expect(shares.points.map((p) => [p.blobs[1], p.blobs[4]])).toEqual([
+      ['p', 'discord'],
+      ['daily', 'hackernews']
+    ]);
+    const written = JSON.stringify([...events.points, ...shares.points]);
+    for (const part of ['utm', 'Mail', 'email', 'december', 'newsletter', 'private', 'instagram', 'vetted', 'sudokui', 'google', 'HackerNews']) expect(written).not.toContain(part);
   });
 
   it('counts no home landing from the site itself, from a robot or a preview, for a fetch that is no visit, or on another page', async () => {
@@ -1106,7 +1213,7 @@ describe('the dashboard', () => {
     expect(html).toContain('<tr><td>2026-10-12</td><td>3</td><td>2</td><td>0</td><td>1</td><td>0</td><td>2</td><td>3</td><td>1</td><td>0</td></tr>');
     // where landings came from: on a home page, on a share page, both
     expect(html).toContain("<tr><td>A search engine (and links Google's own redirect passed on)</td><td>4</td><td>0</td><td>4</td><td>50%</td></tr>");
-    expect(html).toContain('<tr><td>An app directory (AlternativeTo, SaaSHub, Product Hunt and the like)</td><td>1</td><td>2</td><td>3</td><td>38%</td></tr>');
+    expect(html).toContain('<tr><td>An app directory (AlternativeTo, SaaSHub, Product Hunt, vetted.host, myslop.shop and the like)</td><td>1</td><td>2</td><td>3</td><td>38%</td></tr>');
     expect(html).toContain('<tr><td>Lemmy or Mastodon</td><td>0</td><td>1</td><td>1</td><td>13%</td></tr>');
     // the every-day table's home column
     expect(html).toContain('<th>Landings</th><th>On a home page</th>');
@@ -1450,13 +1557,26 @@ describe('the privacy page', () => {
     }
     // the one tag read from a link with no referrer, what it is read for, and that nothing else is read or kept
     const TAG = {
-      en: ['When the browser reports nothing, or names only the Android app that opened the link, the server reads one tag in the link itself, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini or Copilot, the word is “an AI assistant”', 'Nothing else in the link is read for this word, and the tag is not kept', 'from a closed list of three: utm_source=poster on the QR code of its posters and flyers, which a phone opens with nothing reported or with only the name of the app that scanned it', 'utm_source=chat on a link posted in a chat', 'and utm_source=reddit on its own ads on Reddit, which the Reddit app often opens with nothing reported', 'the word is then “a poster or flyer”, “a chat app or site” or “Reddit”', 'Such a tag says what kind of place the link was shared in, never who shared it; any other value is ignored'],
-      nb: ['Når nettleseren ikke oppgir noe, eller bare oppgir navnet på Android-appen som åpnet lenken, leser tjeneren én merkelapp i selve lenken, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini eller Copilot, blir ordet «en KI-assistent»', 'Ingenting annet i lenken leses for dette ordet, og merkelappen beholdes ikke', 'og det finnes bare tre slike: utm_source=poster på QR-koden på plakatene og løpesedlene, som en mobil åpner uten å oppgi noe eller bare med navnet på appen som skannet den', 'utm_source=chat på en lenke som deles i en chat', 'og utm_source=reddit på sudokUIs egne annonser på Reddit, som Reddit-appen ofte åpner uten å oppgi noe', 'da blir ordet «en plakat eller løpeseddel», «en chatapp eller et chatnettsted» eller «Reddit»', 'aldri hvem som delte den; alle andre verdier ignoreres'],
-      es: ['Si el navegador no indica nada, o solo indica la app de Android que abrió el enlace, el servidor lee una sola etiqueta del propio enlace, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini o Copilot, la palabra es «un asistente de IA»', 'No se lee nada más del enlace para esta palabra, y la etiqueta no se guarda', 'de una lista cerrada de tres: utm_source=poster en el código QR de sus carteles y folletos, que un móvil abre sin indicar nada o indicando solo la app que lo escaneó', 'utm_source=chat en un enlace compartido en un chat', 'y utm_source=reddit en sus propios anuncios en Reddit, que la app de Reddit a menudo abre sin indicar nada', 'la palabra es entonces «un cartel o folleto», «una app o web de chat» o «Reddit»', 'nunca quién lo compartió; cualquier otro valor se ignora']
+      en: ['When the browser reports nothing, or names only the Android app that opened the link, the server reads one tag in the link itself, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini or Copilot, the word is “an AI assistant”', 'Nothing else in the link is read for this word, and the tag is not kept', 'sudokUI puts the same tag on links of its own, from a closed list in which each value gives the word in brackets: utm_source=reddit (Reddit), ', ' or poster (a poster or flyer: the tag on the QR code of its posters and flyers).', 'Such a tag says what kind of place the link was shared in, never who shared it; any other value is ignored'],
+      nb: ['Når nettleseren ikke oppgir noe, eller bare oppgir navnet på Android-appen som åpnet lenken, leser tjeneren én merkelapp i selve lenken, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini eller Copilot, blir ordet «en KI-assistent»', 'Ingenting annet i lenken leses for dette ordet, og merkelappen beholdes ikke', 'sudokUI setter den samme merkelappen på egne lenker, fra en lukket liste der hver verdi gir ordet i parentes: utm_source=reddit (Reddit), ', ' eller poster (en plakat eller løpeseddel: merkelappen på QR-koden på plakatene og løpesedlene).', 'aldri hvem som delte den; alle andre verdier ignoreres'],
+      es: ['Si el navegador no indica nada, o solo indica la app de Android que abrió el enlace, el servidor lee una sola etiqueta del propio enlace, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini o Copilot, la palabra es «un asistente de IA»', 'No se lee nada más del enlace para esta palabra, y la etiqueta no se guarda', 'sudokUI pone la misma etiqueta en enlaces propios, de una lista cerrada en la que cada valor da la palabra entre paréntesis: utm_source=reddit (Reddit), ', ' o poster (un cartel o folleto: la etiqueta del código QR de sus carteles y folletos).', 'nunca quién lo compartió; cualquier otro valor se ignora']
     };
     for (const lang of HOME_LANGS) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
       for (const words of TAG[lang]) expect(text, lang).toContain(words);
+      // the closed list of our own tags (LINK_TAGS), each value with the word it gives, as the page says the word
+      for (const tag of LINK_TAGS) expect(text, `${lang} ${tag}`).toContain(`${tag} (${WORDS[lang][tag]}`);
+      // in the order of the page's own list of words, which puts Lemmy and Mastodon after Discord
+      const order: (typeof LINK_TAGS)[number][] = ['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'fediverse', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'press', 'poster'];
+      expect([...order].sort()).toEqual([...LINK_TAGS].sort());
+      const at = order.map((tag) => text.indexOf(`${tag} (${WORDS[lang][tag]}`));
+      expect(at, lang).toEqual([...at].sort((a, b) => a - b));
+      // and no tag the code does not take, nor the old list of three
+      for (const word of ['none', 'other', 'search', 'ai']) {
+        expect(text, `${lang} ${word}`).not.toContain(`utm_source=${word}`);
+        expect(text, `${lang} ${word}`).not.toContain(`, ${word} (`);
+      }
+      for (const old of ['closed list of three', 'bare tre slike', 'lista cerrada de tres', 'utm_source=poster', 'utm_source=chat ']) expect(text, `${lang} ${old}`).not.toContain(old);
     }
     // a practice puzzle is counted now, at the player's own first move
     expect(PRIVACY.en.sections[0].paragraphs[2]).toContain('A practice puzzle may open part-way through');
@@ -1892,7 +2012,7 @@ describe("the admin page's Christmas section", () => {
     // where they came from, the calendar's page and the doors' side by side, of the 16 in all
     expect(html).toContain("<h3>Where the calendar's landings came from</h3>");
     expect(html).toContain("<dt>Landings on the calendar's page</dt><dd>7</dd>");
-    expect(html).toContain('<tr><td>A chat app or site (its address or app as the referrer, or with none the chat tag on the link)</td><td>0</td><td>2</td><td>2</td><td>13%</td></tr>');
+    expect(html).toContain('<tr><td>A chat app or site (WhatsApp, Messenger, Slack, Teams and the like)</td><td>0</td><td>2</td><td>2</td><td>13%</td></tr>');
     expect(html).toContain('<tr><td>Facebook</td><td>5</td><td>0</td><td>5</td><td>31%</td></tr>');
     expect(html).toContain("<tr><td>A search engine (and links Google's own redirect passed on)</td><td>2</td><td>7</td><td>9</td><td>56%</td></tr>");
     expect(html.indexOf('A search engine')).toBeLessThan(html.indexOf('Facebook'));
@@ -1917,7 +2037,7 @@ describe("the admin page's Christmas section", () => {
       )
     );
     expect(html).toContain("<tr><td>Paper: a poster's or a flyer's QR code (the poster tag on the link)</td><td>3</td><td>1</td><td>4</td><td>80%</td></tr>");
-    expect(html).toContain('<tr><td>A chat app or site (its address or app as the referrer, or with none the chat tag on the link)</td><td>1</td><td>0</td><td>1</td><td>20%</td></tr>');
+    expect(html).toContain('<tr><td>A chat app or site (WhatsApp, Messenger, Slack, Teams and the like)</td><td>1</td><td>0</td><td>1</td><td>20%</td></tr>');
     expect(html).toContain('opens the calendar\'s page with the poster tag, so their landings show here as Paper');
     // a home page's landing with the tag, on the 7-day table, by the same label
     const main = renderAdmin(
@@ -1931,6 +2051,25 @@ describe("the admin page's Christmas section", () => {
     );
     expect(main).toContain("<tr><td>Paper: a poster's or a flyer's QR code (the poster tag on the link)</td><td>2</td><td>0</td><td>2</td><td>100%</td></tr>");
     expect(main).toContain('utm_source=poster, on the QR code of a poster or a flyer, as Paper');
+  });
+
+  it('names every one of our own tags in the note on where landings came from, and the places a tag is for on their rows', () => {
+    const main = renderAdmin(
+      metricsOf(
+        (['social', 'mail', 'directory', 'chat'] as const).map((kind) => ({ day: '2026-10-12 00:00:00', event: 'landing', source: 'home', kind, via: '', n: 1, standalone: 0, offline: 0, optin: 0, optin_offline: 0, optin_returning: 0 })),
+        new Date('2026-10-13T09:30:00Z')
+      )
+    );
+    const note = /a link with one of our own tags counts by it: ([^<]*)/.exec(main)?.[1] ?? '';
+    expect(note).toContain('utm_source=poster, on the QR code of a poster or a flyer, as Paper');
+    const rest = /another channel's word \(([^)]*)\) on that word's row/.exec(note)?.[1];
+    expect(rest?.split(', ')).toEqual(LINK_TAGS.filter((t) => t !== 'poster'));
+    expect(note).toContain('any other value is ignored');
+    expect(note).toContain('docs/link-tags.md');
+    expect(main).toContain('<tr><td>Another social site or app (X, Instagram, Threads, LinkedIn, YouTube, Bluesky and the like)</td><td>1</td><td>0</td><td>1</td><td>25%</td></tr>');
+    expect(main).toContain('<tr><td>A mail app or webmail (a newsletter or an e-mail)</td><td>1</td><td>0</td><td>1</td><td>25%</td></tr>');
+    expect(main).toContain('<tr><td>An app directory (AlternativeTo, SaaSHub, Product Hunt, vetted.host, myslop.shop and the like)</td><td>1</td><td>0</td><td>1</td><td>25%</td></tr>');
+    expect(main).toContain('<tr><td>A chat app or site (WhatsApp, Messenger, Slack, Teams and the like)</td><td>1</td><td>0</td><td>1</td><td>25%</td></tr>');
   });
 
   it('knows outside the window that nothing is to be read, and asks the database anyway', async () => {
