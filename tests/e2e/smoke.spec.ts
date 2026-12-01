@@ -618,6 +618,12 @@ test.describe('desktop, 1280 x 800', () => {
 
   test('the hint panel and its buttons are on screen, and H walks the hint', async ({ page }) => {
     await open(page);
+    // the link's game on the board first: it opens just after the board is
+    // drawn, and the H is meant for it (under load, an H pressed sooner
+    // once found no "Use Hint" to answer)
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.puzzle ?? null))
+      .toBe(EASY);
     await page.keyboard.press('KeyH');
     // the first assist asks; answer with the button
     await page.getByRole('button', { name: 'Use Hint' }).click();
