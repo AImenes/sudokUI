@@ -1274,6 +1274,21 @@ html .assist-zone.folded .zone-note {
   margin-left: 6px;
 }
 
+/* open, the box's name and its note share a line where the note fits
+   there whole; where it does not (the desktop's 300 px column, a 320 px
+   phone) the note takes the next line whole, rather than leave its last
+   word alone on it ("help") */
+.assist-zone:not(.folded) .zone-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+}
+
+.assist-zone:not(.folded) .zone-note {
+  margin-left: 0;
+}
+
 /* menu buttons: icon stacked above a short label, consistently. The label
    is centred, so side padding shows only when a label needs the whole
    button: there it gives the label its room */
@@ -4294,6 +4309,10 @@ html:not([lang='en']) .mode-btn {
 html:not([lang='en']) .zone-note {
   display: block;
   margin-left: 0;
+}
+
+html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
+  flex-basis: 100%;
 }
 
 /* a narrow phone, and a 320px phone on its side, where the controls'
