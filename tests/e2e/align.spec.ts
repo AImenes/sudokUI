@@ -4,10 +4,13 @@
  * on one line, and where the board is taller than the controls are of
  * themselves, the number keys take the difference, so the Assist box ends
  * on the board's foot, to the pixel (the owner, 1 December 2026: "Shouldn't
- * the Assist box be flush with the border of the board?"). In a short
- * window, whose board is the shorter, the controls keep their own size.
- * The keys' height follows the board alone: a hint panel opening, the
- * pause, another day's daily's note, the win change nothing in them.
+ * the Assist box be flush with the border of the board?"). Where the board
+ * is a little the shorter (768 px tall), the keys give up to 35 px of their
+ * height to end there all the same (src/ui/keysGive.ts); where it is much
+ * the shorter (720 px tall), the controls keep their own size and run on
+ * below the board by more than that, never a near miss. The keys' height
+ * follows the board alone: a hint panel opening, the pause, another day's
+ * daily's note, the win change nothing in them.
  */
 import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -37,25 +40,35 @@ const SIZES = [
 
 const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
 
+/** the keys' own ratio, and the flattest they may give to (styles.css, .num-btn and .side-main[data-give]) */
+const OWN = 1.3;
+const FLAT = 1.55;
+
 /**
  * the board's and the controls' edges, and the controls' own height: the
  * menu row and the controls as they stand without their reach to the
- * board's foot (measured with it lifted for a moment). Without the block
- * that reaches (.side-main), from the menu row's top to the controls' foot,
- * so a layout that drops it fails on the alignment, not on a missing element
+ * board's foot and with keys of their own size (measured with both lifted
+ * for a moment). Without the block that reaches (.side-main), from the
+ * menu row's top to the controls' foot, so a layout that drops it fails on
+ * the alignment, not on a missing element. Measured two frames after the
+ * last change, once the keys have been weighed against the board again
  */
-const edges = (page: Page) =>
-  page.evaluate(() => {
+const edges = async (page: Page) => {
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  return page.evaluate(() => {
     const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
     const [board, menu, controls, assist, key] = ['svg.board', '.menu-row', '.controls', '.assist-zone', '.num-btn'].map(box);
     const main = document.querySelector<HTMLElement>('.side-main');
     let own = controls.bottom - menu.top;
     let height = own;
     if (main) {
+      const give = main.getAttribute('data-give');
+      main.removeAttribute('data-give');
       const reach = main.style.minHeight;
       main.style.minHeight = '0px';
       own = main.getBoundingClientRect().height;
       main.style.minHeight = reach;
+      if (give !== null) main.setAttribute('data-give', give);
       height = main.getBoundingClientRect().height;
     }
     return {
@@ -70,17 +83,33 @@ const edges = (page: Page) =>
       key: { width: key.width, height: key.height }
     };
   });
+};
 
 type Edges = Awaited<ReturnType<typeof edges>>;
 
-/** what is out of line at one size: empty when the tops meet, and the feet meet wherever the board is the taller */
+/** what the keys can give, in all: their three rows, from their own ratio to the flattest */
+const most = (e: Edges) => 3 * e.key.width * (1 / OWN - 1 / FLAT);
+
+/** whether the Assist box should end on the board's foot: the board is the taller, or the keys can give the difference */
+const reaches = (e: Edges) => e.own - e.board <= most(e) + 0.5;
+
+/**
+ * what is out of line at one size: empty when the tops meet, and the feet
+ * meet wherever the board is the taller or the keys can give the
+ * difference; elsewhere the controls keep their own size, and run on below
+ * the board by more than the keys could have given
+ */
 function misaligned(e: Edges, size: string) {
   const wrong: string[] = [];
   if (Math.abs(e.top - e.boardTop) > 1) wrong.push(`${size}: the controls start at ${e.top}, the board at ${e.boardTop}`);
-  if (e.board > e.own + 1) {
+  if (reaches(e)) {
     if (Math.abs(e.assistBottom - e.boardBottom) > 1) wrong.push(`${size}: the Assist box ends at ${e.assistBottom}, the board at ${e.boardBottom}`);
-  } else if (Math.abs(e.height - e.own) > 0.5) wrong.push(`${size}: the controls, ${e.own} px of themselves, are ${e.height} px beside a ${e.board} px board`);
+  } else {
+    if (Math.abs(e.height - e.own) > 0.5) wrong.push(`${size}: the controls, ${e.own} px of themselves, are ${e.height} px beside a ${e.board} px board`);
+    if (e.assistBottom - e.boardBottom < most(e) - 1) wrong.push(`${size}: the Assist box ends ${e.assistBottom - e.boardBottom} px below the board, a near miss`);
+  }
   if (e.key.height > e.key.width + 0.5) wrong.push(`${size}: a key is taller (${e.key.height}) than wide (${e.key.width})`);
+  if (e.key.height < e.key.width / FLAT - 0.5) wrong.push(`${size}: a key is flatter (${e.key.width} x ${e.key.height}) than 1.55 to 1`);
   return wrong;
 }
 
@@ -111,9 +140,9 @@ test.describe('the controls beside the board', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
 
   // in English, and in Norwegian, whose controls are 15 px taller (627.8 px
-  // against 612.8 in Inter): from 800 px tall the board meets them too
+  // against 612.8 in Inter): at 768 px tall the keys give for both
   for (const path of ['/', '/nb/']) {
-    test(`start with the board and, wherever the board is taller than the controls, end with it (${path})`, async ({ page }) => {
+    test(`start with the board and, wherever the board is taller than the controls or nearly, end with it (${path})`, async ({ page }) => {
       test.setTimeout(60_000);
       await page.addInitScript(welcomed);
       await page.goto(`${path}#p=${EASY}`);
@@ -123,17 +152,38 @@ test.describe('the controls beside the board', () => {
       for (const [width, height] of SIZES) {
         await page.setViewportSize({ width, height });
         const e = await edges(page);
-        if (e.board > e.own + 1) flush++;
+        if (reaches(e)) flush++;
         wrong.push(...misaligned(e, `${width} x ${height}`));
-        // and the board ends above the toast's line: a toast of two lines, or the update bar, stands
-        // 26 px up from the window's foot and about 60 px tall, and must not cover its last row
-        if (e.boardBottom > height - 26 - 60 - 8 + 0.5) wrong.push(`${width} x ${height}: the board ends at ${e.boardBottom}, under the toast's line`);
+        // and the board ends above the toast's line: a toast of two lines, or the update bar, about
+        // 60 px tall, stands 26 px up from the window's foot (14 px up to 820 px tall), and must not
+        // cover its last row
+        const foot = height <= 820 ? 14 : 26;
+        if (e.boardBottom > height - foot - 60 - 4 + 0.5) wrong.push(`${width} x ${height}: the board ends at ${e.boardBottom}, under the toast's line`);
       }
       expect(wrong).toEqual([]);
-      // the reach is put to the test: at a laptop's and a desk's sizes the board is the taller
-      expect(flush).toBeGreaterThanOrEqual(8);
+      // the reach is put to the test: at every size but 1280 x 720 the box ends on the board's foot
+      expect(flush).toBeGreaterThanOrEqual(10);
     });
   }
+
+  test('a window that grows from 720 to 768 px tall lines the box up, and shrinking back lets it run on', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 1366, height: 720 });
+    await page.addInitScript(welcomed);
+    await page.goto(`/#p=${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    const short = await edges(page);
+    expect(reaches(short), JSON.stringify(short)).toBe(false);
+    expect(misaligned(short, '1366 x 720')).toEqual([]);
+    for (const height of [740, 768, 730, 720, 768]) {
+      await page.setViewportSize({ width: 1366, height });
+      expect(misaligned(await edges(page), `1366 x ${height}`)).toEqual([]);
+    }
+    const tall = await edges(page);
+    expect(reaches(tall)).toBe(true);
+    expect(errors).toEqual([]);
+  });
 
   for (const [width, height] of [
     [1280, 800],
@@ -205,8 +255,9 @@ test.describe('an iPad on its side, 1180 x 820', () => {
   test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true });
 
   // at 1180 x 820 the board is the taller in Inter (633 px of controls), the controls in DejaVu Sans, CI's
-  // font (642); at 1024 x 768 the controls, whose board stops above the toast's line (601)
-  test('its taller touch controls line up with the board, or keep their own size, and on a 1024 x 768 iPad too', async ({ page }) => {
+  // font (642), and the keys give 2 px; at 1024 x 768 the board stops above the toast's line (611) and the
+  // keys give 22 px (31 in DejaVu Sans)
+  test('its taller touch controls line up with the board, and on a 1024 x 768 iPad too', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
     await expect(page.locator('svg.board')).toBeVisible();
@@ -215,7 +266,9 @@ test.describe('an iPad on its side, 1180 x 820', () => {
       [1024, 768]
     ] as const) {
       await page.setViewportSize({ width, height });
-      expect(misaligned(await edges(page), `${width} x ${height}`)).toEqual([]);
+      const e = await edges(page);
+      expect(reaches(e), `${width} x ${height}: ${JSON.stringify(e)}`).toBe(true);
+      expect(misaligned(e, `${width} x ${height}`)).toEqual([]);
     }
   });
 });
