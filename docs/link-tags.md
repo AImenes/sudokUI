@@ -40,9 +40,20 @@ a visit from outside the site:
   `https://sudokui.app/es/advent/2026/8?utm_source=<word>`. Like the home
   page, a door counts only a visitor whose browser does not hold the app.
 
-A puzzle's or a daily's share link takes the tag too: add
-`&utm_source=<word>` if the link already has a `?`, or
-`?utm_source=<word>` if it has none.
+A puzzle's or a daily's share link takes the tag too, but the tag goes
+before any `#`. The browser never sends what follows a `#` to the
+server, so a tag there is not read; and a position link, which ends in
+`#s=` and the position, cannot be opened at all with a tag stuck on its
+end, since the tag becomes part of the position. Put the tag right before
+the `#`: `?utm_source=<word>` if the link has no `?`, or
+`&utm_source=<word>` if it has one. With no `#`, it goes at the end.
+
+- `https://sudokui.app/p/<puzzle>#s=<position>` becomes
+  `https://sudokui.app/p/<puzzle>?utm_source=facebook#s=<position>`.
+- `https://sudokui.app/p/<puzzle>?b=hard#s=<position>` becomes
+  `https://sudokui.app/p/<puzzle>?b=hard&utm_source=facebook#s=<position>`.
+- `https://sudokui.app/p/<puzzle>?b=hard` becomes
+  `https://sudokui.app/p/<puzzle>?b=hard&utm_source=facebook`.
 
 | Where you post | Word | Home page | Calendar page | Door 8 | Row on /admin |
 |---|---|---|---|---|---|
@@ -69,9 +80,13 @@ calendar's landings came from".
 ## What to know
 
 - **Use the word exactly.** Upper case and spaces around it are fine.
-  Anything else is ignored and reads as `none`: `email`, `newsletter`,
-  `instagram`, `x`, `fb`, `facebook.com`, `mastodon`, `hn`. One word per
-  kind of place, never per person or group: the list has no room for one.
+  Anything else is ignored, and the visit keeps the word it would have
+  had without it: `none` with no referrer, or the app's word when an
+  Android app is named (the Gmail app's is `mail`; an app the list does
+  not know reads `other`). Ignored, for
+  example: `email`, `newsletter`, `instagram`, `x`, `fb`, `facebook.com`,
+  `mastodon`, `hn`. One word per kind of place, never per person or
+  group: the list has no room for one.
 - **A site's address wins.** When the browser reports the site the link
   was clicked on, that site's word is the one counted, and for the places
   above it is mostly the same word as the tag. A site the list does not

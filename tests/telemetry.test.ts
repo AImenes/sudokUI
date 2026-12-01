@@ -64,6 +64,8 @@ import {
   type AdventRow
 } from '../worker/admin';
 import { adventNo } from '../src/content/advent';
+import { readAppLink } from '../src/content/share';
+import { encodePosition, readPosition, type CellState } from '../src/state/gameStore';
 import { handleRequest, Env, SHARE_TEMPLATE, HOME_PATHS, CALENDAR_PATHS } from '../worker/index';
 import { ACCESS_HEADER, type AccessKeys } from '../worker/access';
 import { ACCESS_SECRETS, certsEndpoint, claimsAt, keysOver, signer, type Signer } from './accessToken';
@@ -827,6 +829,37 @@ describe('the landing count', () => {
     // the first utm_source is the one read, as the assistants' tag is
     expect(linkTag(`${SITE}/advent/?utm_source=poster&utm_source=chat`)).toBe('poster');
     expect(linkTag(`${SITE}/advent/?utm_source=newsletter&utm_source=mail`)).toBeNull();
+  });
+
+  it('reads a position link’s tag only before its #s= (docs/link-tags.md), where the position still loads; after it, the tag is in the fragment, which the browser never sends', () => {
+    const cells: CellState[] = [...EASY].map((c) => (c === '.' ? { given: false, value: 0, corner: 0, center: 0b101, excluded: 0, colors: [] } : { given: true, value: Number(c), corner: 0, center: 0, excluded: 0, colors: [] }));
+    const position = encodePosition(cells, false);
+    /** whether the app opens the link's position, entries and marks */
+    const loads = (address: string) => {
+      const link = readAppLink(new URL(address));
+      return !!link?.position && !('refused' in readPosition(link.position));
+    };
+    /** the word the server gives the landing: the browser sends the address without its fragment */
+    const word = (address: string) => landingWord(landing(address.slice(SITE.length).split('#')[0]));
+    expect(loads(`${SITE}/p/${EASY}#s=${position}`)).toBe(true);
+    for (const tag of LINK_TAGS) {
+      // the tag before the #, the doc's way: the tag's word, and the position as shared
+      for (const address of [`${SITE}/p/${EASY}?utm_source=${tag}#s=${position}`, `${SITE}/p/${EASY}?b=easy&utm_source=${tag}#s=${position}`]) {
+        expect(loads(address), address).toBe(true);
+        expect(linkTag(address), address).toBe(tag);
+        expect(word(address), address).toBe(tag);
+      }
+      // stuck on the end: the tag goes into the position, which cannot be read, and the server never sees it
+      const end = `${SITE}/p/${EASY}#s=${position}?utm_source=${tag}`;
+      expect(loads(end), end).toBe(false);
+      expect(linkTag(end), end).toBeNull();
+      expect(word(end), end).toBe('none');
+      // after an & in the fragment: the position loads, but the tag is still not sent
+      const fragment = `${SITE}/p/${EASY}?b=easy#s=${position}&utm_source=${tag}`;
+      expect(loads(fragment), fragment).toBe(true);
+      expect(linkTag(fragment), fragment).toBeNull();
+      expect(word(fragment), fragment).toBe('none');
+    }
   });
 
   it('writes only the tag’s word for a tagged landing, and nothing of the address', async () => {
