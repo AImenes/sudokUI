@@ -1549,6 +1549,30 @@
    0,
    10
   ],
+  "earlier": [
+   {
+    "step": 35,
+    "tech": "NAKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 62,
+      "digit": 2
+     },
+     {
+      "cell": 62,
+      "digit": 4
+     },
+     {
+      "cell": 71,
+      "digit": 2
+     },
+     {
+      "cell": 71,
+      "digit": 4
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "HIDDEN_TRIPLE",
    "placements": [],
@@ -1705,6 +1729,30 @@
    144,
    0,
    0
+  ],
+  "earlier": [
+   {
+    "step": 23,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 36,
+      "digit": 5
+     },
+     {
+      "cell": 37,
+      "digit": 5
+     },
+     {
+      "cell": 38,
+      "digit": 5
+     },
+     {
+      "cell": 47,
+      "digit": 5
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "NAKED_QUADRUPLE",
@@ -3538,6 +3586,34 @@
    0,
    0
   ],
+  "earlier": [
+   {
+    "step": 36,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 66,
+      "digit": 2
+     },
+     {
+      "cell": 68,
+      "digit": 2
+     },
+     {
+      "cell": 75,
+      "digit": 2
+     },
+     {
+      "cell": 77,
+      "digit": 2
+     },
+     {
+      "cell": 77,
+      "digit": 6
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "TURBOT_FISH",
    "truth": "derived",
@@ -4074,6 +4150,18 @@
    448,
    130,
    0
+  ],
+  "earlier": [
+   {
+    "step": 39,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 60,
+      "digit": 8
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "XY_WING",
@@ -4803,6 +4891,18 @@
    0,
    0
   ],
+  "earlier": [
+   {
+    "step": 31,
+    "tech": "NAKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 36,
+      "digit": 6
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "UNIQUENESS_2",
    "placements": [],
@@ -4966,6 +5066,70 @@
    0,
    0,
    34
+  ],
+  "earlier": [
+   {
+    "step": 11,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 21,
+      "digit": 3
+     },
+     {
+      "cell": 22,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 22,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 30,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 66,
+      "digit": 1
+     },
+     {
+      "cell": 67,
+      "digit": 1
+     },
+     {
+      "cell": 68,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 31,
+    "tech": "WXYZ_WING",
+    "removed": [
+     {
+      "cell": 58,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 35,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 67,
+      "digit": 3
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "UNIQUENESS_3",
@@ -5145,6 +5309,28 @@
    0,
    0
   ],
+  "earlier": [
+   {
+    "step": 41,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 68,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 42,
+    "tech": "XYZ_WING",
+    "removed": [
+     {
+      "cell": 58,
+      "digit": 5
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "UNIQUENESS_4",
    "placements": [],
@@ -5319,6 +5505,28 @@
    0,
    24
   ],
+  "earlier": [
+   {
+    "step": 25,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 36,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 26,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 43,
+      "digit": 5
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "UNIQUENESS_5",
    "placements": [],
@@ -5486,6 +5694,22 @@
    272,
    0,
    0
+  ],
+  "earlier": [
+   {
+    "step": 33,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 67,
+      "digit": 1
+     },
+     {
+      "cell": 76,
+      "digit": 1
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "UNIQUENESS_6",
@@ -6315,6 +6539,38 @@
    0,
    0
   ],
+  "earlier": [
+   {
+    "step": 29,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 65,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 30,
+    "tech": "XY_WING",
+    "removed": [
+     {
+      "cell": 47,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 33,
+    "tech": "WXYZ_WING",
+    "removed": [
+     {
+      "cell": 29,
+      "digit": 3
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "FINNED_X_WING",
    "placements": [],
@@ -6495,6 +6751,92 @@
    81,
    20
   ],
+  "earlier": [
+   {
+    "step": 28,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 79,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 29,
+    "tech": "REMOTE_PAIR",
+    "removed": [
+     {
+      "cell": 7,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 30,
+    "tech": "CHUTE_REMOTE_PAIR",
+    "removed": [
+     {
+      "cell": 12,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 31,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 68,
+      "digit": 7
+     },
+     {
+      "cell": 77,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 32,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 42,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 33,
+    "tech": "EMPTY_RECTANGLE",
+    "removed": [
+     {
+      "cell": 77,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 34,
+    "tech": "EXTENDED_RECTANGLE",
+    "removed": [
+     {
+      "cell": 68,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 35,
+    "tech": "XY_WING",
+    "removed": [
+     {
+      "cell": 69,
+      "digit": 5
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "SASHIMI_X_WING",
    "placements": [],
@@ -6674,6 +7016,28 @@
    262,
    192,
    6
+  ],
+  "earlier": [
+   {
+    "step": 32,
+    "tech": "CHUTE_REMOTE_PAIR",
+    "removed": [
+     {
+      "cell": 20,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 33,
+    "tech": "WXYZ_WING",
+    "removed": [
+     {
+      "cell": 69,
+      "digit": 3
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "FINNED_SWORDFISH",
@@ -6871,6 +7235,18 @@
    385,
    0
   ],
+  "earlier": [
+   {
+    "step": 37,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 55,
+      "digit": 1
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "SASHIMI_SWORDFISH",
    "placements": [],
@@ -7062,6 +7438,86 @@
    9,
    0,
    0
+  ],
+  "earlier": [
+   {
+    "step": 12,
+    "tech": "LOCKED_PAIR",
+    "removed": [
+     {
+      "cell": 2,
+      "digit": 1
+     },
+     {
+      "cell": 29,
+      "digit": 1
+     },
+     {
+      "cell": 72,
+      "digit": 1
+     },
+     {
+      "cell": 73,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 18,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 0,
+      "digit": 2
+     },
+     {
+      "cell": 27,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 19,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 22,
+      "digit": 1
+     },
+     {
+      "cell": 31,
+      "digit": 1
+     },
+     {
+      "cell": 31,
+      "digit": 4
+     },
+     {
+      "cell": 40,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 24,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 32,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 29,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 14,
+      "digit": 2
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "FINNED_JELLYFISH",
@@ -7275,6 +7731,94 @@
    0,
    129
   ],
+  "earlier": [
+   {
+    "step": 24,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 18,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 25,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 15,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 26,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 28,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 55,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 28,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 60,
+      "digit": 1
+     },
+     {
+      "cell": 61,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 29,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 60,
+      "digit": 6
+     },
+     {
+      "cell": 61,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 30,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 37,
+      "digit": 1
+     },
+     {
+      "cell": 37,
+      "digit": 6
+     },
+     {
+      "cell": 73,
+      "digit": 1
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "SASHIMI_JELLYFISH",
    "placements": [],
@@ -7483,6 +8027,38 @@
    130,
    42
   ],
+  "earlier": [
+   {
+    "step": 32,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 72,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 33,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 11,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 34,
+    "tech": "XY_WING",
+    "removed": [
+     {
+      "cell": 54,
+      "digit": 7
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "SUE_DE_COQ",
    "placements": [],
@@ -7677,6 +8253,58 @@
    9,
    0,
    0
+  ],
+  "earlier": [
+   {
+    "step": 16,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 38,
+      "digit": 7
+     },
+     {
+      "cell": 47,
+      "digit": 7
+     },
+     {
+      "cell": 56,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 20,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 34,
+      "digit": 7
+     },
+     {
+      "cell": 52,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 21,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 36,
+      "digit": 7
+     },
+     {
+      "cell": 45,
+      "digit": 7
+     },
+     {
+      "cell": 46,
+      "digit": 7
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "SIMPLE_COLORS",
@@ -7929,6 +8557,168 @@
    0,
    34,
    39
+  ],
+  "earlier": [
+   {
+    "step": 8,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 9,
+      "digit": 2
+     },
+     {
+      "cell": 9,
+      "digit": 6
+     },
+     {
+      "cell": 10,
+      "digit": 6
+     },
+     {
+      "cell": 11,
+      "digit": 2
+     },
+     {
+      "cell": 11,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 9,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 64,
+      "digit": 6
+     },
+     {
+      "cell": 65,
+      "digit": 6
+     },
+     {
+      "cell": 66,
+      "digit": 1
+     },
+     {
+      "cell": 66,
+      "digit": 6
+     },
+     {
+      "cell": 70,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 11,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 61,
+      "digit": 2
+     },
+     {
+      "cell": 61,
+      "digit": 6
+     },
+     {
+      "cell": 70,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 15,
+    "tech": "REMOTE_PAIR",
+    "removed": [
+     {
+      "cell": 75,
+      "digit": 2
+     },
+     {
+      "cell": 75,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 16,
+    "tech": "REMOTE_PAIR",
+    "removed": [
+     {
+      "cell": 32,
+      "digit": 1
+     },
+     {
+      "cell": 32,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 17,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 62,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 18,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 72,
+      "digit": 2
+     },
+     {
+      "cell": 74,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 19,
+    "tech": "X_WING",
+    "removed": [
+     {
+      "cell": 21,
+      "digit": 2
+     },
+     {
+      "cell": 56,
+      "digit": 2
+     },
+     {
+      "cell": 57,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 21,
+    "tech": "EMPTY_RECTANGLE",
+    "removed": [
+     {
+      "cell": 48,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 24,
+    "tech": "HIDDEN_RECTANGLE",
+    "removed": [
+     {
+      "cell": 38,
+      "digit": 4
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "MULTI_COLORS",
@@ -8254,6 +9044,18 @@
    0,
    0
   ],
+  "earlier": [
+   {
+    "step": 29,
+    "tech": "HIDDEN_RECTANGLE",
+    "removed": [
+     {
+      "cell": 16,
+      "digit": 6
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "MEDUSA_3D",
    "placements": [],
@@ -8506,6 +9308,28 @@
    33,
    0
   ],
+  "earlier": [
+   {
+    "step": 32,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 77,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 33,
+    "tech": "XYZ_WING",
+    "removed": [
+     {
+      "cell": 32,
+      "digit": 8
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "X_CHAIN",
    "truth": "derived",
@@ -8716,6 +9540,28 @@
    0,
    0,
    0
+  ],
+  "earlier": [
+   {
+    "step": 30,
+    "tech": "EMPTY_RECTANGLE",
+    "removed": [
+     {
+      "cell": 14,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 31,
+    "tech": "HIDDEN_RECTANGLE",
+    "removed": [
+     {
+      "cell": 23,
+      "digit": 5
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "GROUPED_X_CYCLES",
@@ -8989,6 +9835,62 @@
    20,
    20
   ],
+  "earlier": [
+   {
+    "step": 25,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 5,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 24,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 28,
+    "tech": "XYZ_WING",
+    "removed": [
+     {
+      "cell": 8,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 29,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 33,
+      "digit": 3
+     },
+     {
+      "cell": 42,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 30,
+    "tech": "NAKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 6,
+      "digit": 4
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "XY_CHAIN",
    "truth": "derived",
@@ -9211,6 +10113,38 @@
    0,
    0,
    9
+  ],
+  "earlier": [
+   {
+    "step": 26,
+    "tech": "HIDDEN_RECTANGLE",
+    "removed": [
+     {
+      "cell": 21,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "FINNED_X_WING",
+    "removed": [
+     {
+      "cell": 57,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 28,
+    "tech": "MEDUSA_3D",
+    "removed": [
+     {
+      "cell": 39,
+      "digit": 3
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "NICE_LOOP",
@@ -9453,6 +10387,38 @@
    0,
    0
   ],
+  "earlier": [
+   {
+    "step": 19,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 4,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 22,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 29,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 23,
+    "tech": "EMPTY_RECTANGLE",
+    "removed": [
+     {
+      "cell": 29,
+      "digit": 8
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "AIC",
    "truth": "derived",
@@ -9661,6 +10627,136 @@
    273,
    0,
    10
+  ],
+  "earlier": [
+   {
+    "step": 7,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 16,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 8,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 80,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 9,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 45,
+      "digit": 9
+     },
+     {
+      "cell": 47,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 10,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 27,
+      "digit": 8
+     },
+     {
+      "cell": 38,
+      "digit": 8
+     },
+     {
+      "cell": 45,
+      "digit": 8
+     },
+     {
+      "cell": 47,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 11,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 61,
+      "digit": 1
+     },
+     {
+      "cell": 70,
+      "digit": 1
+     },
+     {
+      "cell": 80,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 12,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 61,
+      "digit": 5
+     },
+     {
+      "cell": 80,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 13,
+    "tech": "XYZ_WING",
+    "removed": [
+     {
+      "cell": 20,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 15,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 20,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 16,
+    "tech": "FINNED_X_WING",
+    "removed": [
+     {
+      "cell": 13,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 17,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 18,
+      "digit": 9
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "GROUPED_NICE_LOOP",
@@ -9988,6 +11084,42 @@
    0,
    65
   ],
+  "earlier": [
+   {
+    "step": 11,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 51,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 12,
+    "tech": "NAKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 15,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 13,
+    "tech": "NAKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 46,
+      "digit": 2
+     },
+     {
+      "cell": 55,
+      "digit": 4
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "AIC_GROUPED",
    "truth": "derived",
@@ -10266,6 +11398,82 @@
    0,
    161
   ],
+  "earlier": [
+   {
+    "step": 25,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 75,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 26,
+    "tech": "WXYZ_WING",
+    "removed": [
+     {
+      "cell": 9,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "WXYZ_WING",
+    "removed": [
+     {
+      "cell": 21,
+      "digit": 7
+     },
+     {
+      "cell": 22,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 28,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 12,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 29,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 12,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 30,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 12,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 31,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 64,
+      "digit": 6
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "ALS_XZ",
    "placements": [],
@@ -10493,6 +11701,102 @@
    66,
    0,
    0
+  ],
+  "earlier": [
+   {
+    "step": 10,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 50,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 11,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 41,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 14,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 17,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 15,
+    "tech": "SKYSCRAPER",
+    "removed": [
+     {
+      "cell": 61,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 16,
+    "tech": "FINNED_SWORDFISH",
+    "removed": [
+     {
+      "cell": 10,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 18,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 55,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 22,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 27,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 23,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 9,
+      "digit": 1
+     },
+     {
+      "cell": 9,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 29,
+      "digit": 1
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "ALS_XY_WING",
@@ -10778,6 +12082,22 @@
    0,
    0,
    0
+  ],
+  "earlier": [
+   {
+    "step": 26,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 44,
+      "digit": 3
+     },
+     {
+      "cell": 60,
+      "digit": 3
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "ALS_XY_CHAIN",
@@ -11259,6 +12579,152 @@
    0,
    324
   ],
+  "earlier": [
+   {
+    "step": 9,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 28,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 10,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 17,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 11,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 61,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 12,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 16,
+      "digit": 4
+     },
+     {
+      "cell": 25,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 13,
+    "tech": "EMPTY_RECTANGLE",
+    "removed": [
+     {
+      "cell": 67,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 14,
+    "tech": "AIC_GROUPED",
+    "removed": [
+     {
+      "cell": 72,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 15,
+    "tech": "ALS_XZ",
+    "removed": [
+     {
+      "cell": 22,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 16,
+    "tech": "ALS_XY_WING",
+    "removed": [
+     {
+      "cell": 58,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 17,
+    "tech": "ALS_XY_WING",
+    "removed": [
+     {
+      "cell": 17,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 18,
+    "tech": "ALS_XY_CHAIN",
+    "removed": [
+     {
+      "cell": 30,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 19,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 58,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 20,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 22,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 21,
+    "tech": "ALS_XY_CHAIN",
+    "removed": [
+     {
+      "cell": 13,
+      "digit": 3
+     }
+    ]
+   },
+   {
+    "step": 22,
+    "tech": "HIDDEN_PAIR",
+    "removed": [
+     {
+      "cell": 58,
+      "digit": 6
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "AIC_ALS",
    "truth": "derived",
@@ -11535,6 +13001,148 @@
    10,
    0,
    0
+  ],
+  "earlier": [
+   {
+    "step": 12,
+    "tech": "LOCKED_PAIR",
+    "removed": [
+     {
+      "cell": 6,
+      "digit": 7
+     },
+     {
+      "cell": 43,
+      "digit": 7
+     },
+     {
+      "cell": 44,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 14,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 41,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 15,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 41,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 16,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 16,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 17,
+    "tech": "NAKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 10,
+      "digit": 4
+     },
+     {
+      "cell": 10,
+      "digit": 7
+     },
+     {
+      "cell": 11,
+      "digit": 4
+     },
+     {
+      "cell": 11,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 18,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 67,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 19,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 19,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 21,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 32,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 22,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 32,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 23,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 64,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 24,
+    "tech": "ALS_XY_WING",
+    "removed": [
+     {
+      "cell": 65,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 25,
+    "tech": "ALS_XY_CHAIN",
+    "removed": [
+     {
+      "cell": 55,
+      "digit": 2
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "DEATH_BLOSSOM",
@@ -11865,6 +13473,82 @@
    0,
    384
   ],
+  "earlier": [
+   {
+    "step": 19,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 65,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 20,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 65,
+      "digit": 5
+     },
+     {
+      "cell": 73,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 21,
+    "tech": "HIDDEN_RECTANGLE",
+    "removed": [
+     {
+      "cell": 59,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 22,
+    "tech": "ALS_XZ",
+    "removed": [
+     {
+      "cell": 68,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 23,
+    "tech": "ALS_XZ",
+    "removed": [
+     {
+      "cell": 68,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 24,
+    "tech": "ALS_XY_WING",
+    "removed": [
+     {
+      "cell": 76,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 25,
+    "tech": "ALS_XY_WING",
+    "removed": [
+     {
+      "cell": 14,
+      "digit": 3
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "FIREWORKS",
    "placements": [],
@@ -12049,6 +13733,216 @@
    154,
    152
   ],
+  "earlier": [
+   {
+    "step": 4,
+    "tech": "LOCKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 10,
+      "digit": 3
+     },
+     {
+      "cell": 10,
+      "digit": 7
+     },
+     {
+      "cell": 21,
+      "digit": 3
+     },
+     {
+      "cell": 23,
+      "digit": 3
+     },
+     {
+      "cell": 23,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 9,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 18,
+      "digit": 6
+     },
+     {
+      "cell": 19,
+      "digit": 6
+     },
+     {
+      "cell": 20,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 10,
+    "tech": "LOCKED_PAIR",
+    "removed": [
+     {
+      "cell": 10,
+      "digit": 8
+     },
+     {
+      "cell": 19,
+      "digit": 7
+     },
+     {
+      "cell": 19,
+      "digit": 8
+     },
+     {
+      "cell": 25,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 12,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 66,
+      "digit": 2
+     },
+     {
+      "cell": 67,
+      "digit": 2
+     },
+     {
+      "cell": 68,
+      "digit": 2
+     },
+     {
+      "cell": 69,
+      "digit": 2
+     },
+     {
+      "cell": 70,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 13,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 63,
+      "digit": 4
+     },
+     {
+      "cell": 64,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 14,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 63,
+      "digit": 6
+     },
+     {
+      "cell": 64,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 15,
+    "tech": "NAKED_PAIR",
+    "removed": [
+     {
+      "cell": 67,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 17,
+    "tech": "NAKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 27,
+      "digit": 2
+     },
+     {
+      "cell": 27,
+      "digit": 8
+     },
+     {
+      "cell": 28,
+      "digit": 2
+     },
+     {
+      "cell": 28,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 21,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 52,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 22,
+    "tech": "X_WING",
+    "removed": [
+     {
+      "cell": 34,
+      "digit": 2
+     },
+     {
+      "cell": 57,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 23,
+    "tech": "CHUTE_REMOTE_PAIR",
+    "removed": [
+     {
+      "cell": 48,
+      "digit": 8
+     },
+     {
+      "cell": 68,
+      "digit": 8
+     },
+     {
+      "cell": 77,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 24,
+    "tech": "UNIQUENESS_1",
+    "removed": [
+     {
+      "cell": 68,
+      "digit": 3
+     },
+     {
+      "cell": 68,
+      "digit": 7
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "ALIGNED_PAIR_EXCLUSION",
    "placements": [],
@@ -12215,6 +14109,66 @@
    0,
    50,
    50
+  ],
+  "earlier": [
+   {
+    "step": 25,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 22,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 26,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 42,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 8,
+      "digit": 2
+     },
+     {
+      "cell": 25,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 28,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 3,
+      "digit": 8
+     },
+     {
+      "cell": 22,
+      "digit": 8
+     }
+    ]
+   },
+   {
+    "step": 29,
+    "tech": "X_WING",
+    "removed": [
+     {
+      "cell": 60,
+      "digit": 2
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "EXOCET",
@@ -12428,6 +14382,72 @@
    304,
    289
   ],
+  "earlier": [
+   {
+    "step": 24,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 28,
+      "digit": 5
+     },
+     {
+      "cell": 45,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 25,
+    "tech": "X_WING",
+    "removed": [
+     {
+      "cell": 72,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 26,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 45,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 30,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 17,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 31,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 49,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 32,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 54,
+      "digit": 5
+     }
+    ]
+   }
+  ],
   "step": {
    "tech": "PATTERN_OVERLAY",
    "placements": [],
@@ -12535,6 +14555,42 @@
    0,
    0,
    44
+  ],
+  "earlier": [
+   {
+    "step": 23,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 80,
+      "digit": 1
+     }
+    ]
+   },
+   {
+    "step": 25,
+    "tech": "HIDDEN_RECTANGLE",
+    "removed": [
+     {
+      "cell": 71,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 17,
+      "digit": 3
+     },
+     {
+      "cell": 26,
+      "digit": 3
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "DIGIT_FORCING_CHAIN",
@@ -12793,6 +14849,150 @@
    0,
    192,
    0
+  ],
+  "earlier": [
+   {
+    "step": 8,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 66,
+      "digit": 4
+     },
+     {
+      "cell": 67,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 10,
+    "tech": "AIC_GROUPED",
+    "removed": [
+     {
+      "cell": 77,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 11,
+    "tech": "ALS_XY_WING",
+    "removed": [
+     {
+      "cell": 32,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 18,
+    "tech": "AIC_GROUPED",
+    "removed": [
+     {
+      "cell": 6,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 19,
+    "tech": "ALS_XY_WING",
+    "removed": [
+     {
+      "cell": 5,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 22,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 7,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 26,
+    "tech": "UNIQUENESS_3",
+    "removed": [
+     {
+      "cell": 34,
+      "digit": 4
+     },
+     {
+      "cell": 34,
+      "digit": 9
+     },
+     {
+      "cell": 43,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 27,
+    "tech": "WXYZ_WING",
+    "removed": [
+     {
+      "cell": 52,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 28,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 25,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 29,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 58,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 30,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 58,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 31,
+    "tech": "ALS_XY_CHAIN",
+    "removed": [
+     {
+      "cell": 5,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 32,
+    "tech": "DIGIT_FORCING_CHAIN",
+    "removed": [
+     {
+      "cell": 43,
+      "digit": 2
+     }
+    ]
+   }
   ],
   "step": {
    "tech": "NISHIO_FORCING_CHAIN",

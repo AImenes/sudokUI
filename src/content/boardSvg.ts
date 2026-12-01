@@ -17,6 +17,7 @@ import type { HintPalette } from './hintPalette';
 import { frameMarks, markedCandidates, legendKinds, placedKeys, squareKeys, premiseOf, isParity, isShade, parityLegend, stemAlone, petalsPart, sharedTile, clashWords } from './hintMarks';
 import type { BarStyle, HintMarks, Premise, Role, Tint } from './hintMarks';
 import { PALETTE, PALETTE_OPACITY } from './playerColours';
+import type { EarlierStep } from './earlier';
 import type { Frame } from '../engine/hintFrames';
 import { drawnLinks, labelsAt } from '../engine/hintFrames';
 import { pencilLayout, digitShown, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y } from './pencilLayout';
@@ -39,6 +40,12 @@ export interface Example {
   values: string;
   /** candidate bitmask of every cell in that position */
   cands: number[];
+  /**
+   * the candidates the digits allow that the position lacks, by the
+   * earlier step of the solve path that removed each (src/content/earlier.ts);
+   * absent when there are none
+   */
+  earlier?: EarlierStep[];
   step: Step;
   /** where the puzzle comes from, when it is a published one */
   credit?: string;

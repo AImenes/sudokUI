@@ -12,7 +12,7 @@
  * step, only in other words.
  */
 import { describe, it, expect } from 'vitest';
-import { Grid, parseGrid, bit, cellNames } from '../src/engine/board';
+import { Grid, parseGrid, gridFromValues, bit, cellNames } from '../src/engine/board';
 import { solve } from '../src/engine/bruteForce';
 import { ratePuzzle, applyStep, findStep } from '../src/engine/humanSolver';
 import { TECHS, Tech } from '../src/engine/ratings';
@@ -68,10 +68,42 @@ describe('worked examples', () => {
       }
 
       // the stored position is the solver's position just before that step
+      // (and the step that first removed each candidate, on the way)
       const g = parseGrid(ex.puzzle) as Grid;
-      for (let i = 0; i < ex.stepIndex; i++) applyStep(g, rating.steps[i]);
+      const remover = new Map<string, number>();
+      for (let i = 0; i < ex.stepIndex; i++) {
+        for (const { cell, digit } of rating.steps[i].eliminations) {
+          if (!g.values[cell] && g.cands[cell] & bit(digit) && !remover.has(`${cell}:${digit}`)) remover.set(`${cell}:${digit}`, i);
+        }
+        applyStep(g, rating.steps[i]);
+      }
       expect(Array.from(g.values).join('')).toBe(ex.values);
       expect(Array.from(g.cands).map((c, i) => (g.values[i] ? 0 : c))).toEqual(ex.cands);
+
+      // every candidate the digits allow that the position lacks is named
+      // with the earlier step that removed it, and nothing else is
+      // (src/content/earlier.ts; the Learn pages name them above the
+      // explanation and strike them through on the board)
+      const free = gridFromValues(Array.from(ex.values, Number));
+      const lacks: string[] = [];
+      for (let cell = 0; cell < 81; cell++) {
+        if (ex.values[cell] !== '0') continue;
+        for (let digit = 1; digit <= 9; digit++) {
+          if (!(free.cands[cell] & bit(digit)) || ex.cands[cell] & bit(digit)) continue;
+          const step = remover.get(`${cell}:${digit}`);
+          expect(step, `${tech}: a step removed ${digit} from ${cellNames([cell])}`).toBeDefined();
+          lacks.push(`${step} ${rating.steps[step!].tech} ${cell}:${digit}`);
+        }
+      }
+      const earlier = ex.earlier ?? [];
+      if (!lacks.length) expect(ex.earlier, `${tech}: no earlier steps when nothing is lacking`).toBeUndefined();
+      expect(earlier.map((e) => e.step), `${tech}: one entry per step, in path order`).toEqual([...new Set(earlier.map((e) => e.step))].sort((a, b) => a - b));
+      for (const e of earlier) {
+        expect(e.step).toBeLessThan(ex.stepIndex);
+        expect(e.tech).toBe(rating.steps[e.step].tech);
+        expect(e.removed.length).toBeGreaterThan(0);
+      }
+      expect(earlier.flatMap((e) => e.removed.map((cd) => `${e.step} ${e.tech} ${cd.cell}:${cd.digit}`)).sort(), tech).toEqual(lacks.sort());
 
       // and the step is sound against the true solution
       const solution = solve(parseGrid(ex.puzzle) as Grid)!;
