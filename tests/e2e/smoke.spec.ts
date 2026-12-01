@@ -1111,18 +1111,18 @@ test.describe('the position scan', () => {
   });
 });
 
-test.describe('your path', () => {
+test.describe("Learn's practice list", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test('opens from the top bar, names the next technique, and starts its practice', async ({ page }) => {
+  // the whole list is tests/e2e/practiceList.spec.ts
+  test('opens from the top bar at Practice, with no course in it, and a row starts its practice', async ({ page }) => {
     await open(page);
     await page.locator('.menu-row button', { hasText: 'Learn' }).click();
-    await page.getByRole('tab', { name: /Your path/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Learn' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator('.path-summary')).toContainText(/0 of \d+ learned · next: Naked Single/);
-    await expect(dialog.locator('.path-row.path-next')).toContainText('Naked Single');
-    await dialog.locator('.path-summary .path-go').click();
+    await expect(dialog.getByRole('tab', { name: /Practice/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(dialog).not.toContainText('learned');
+    const row = dialog.locator('.practice-row', { hasText: 'Naked Single' });
+    await row.getByRole('button', { name: 'Practice', exact: true }).click();
     await expect(page.locator('.practice-bar')).toContainText('Naked Single', { timeout: 15_000 });
   });
 });
@@ -1534,7 +1534,7 @@ test.describe('phone, 390 x 844', () => {
     expect(mode.height).toBeGreaterThanOrEqual(40);
   });
 
-  test('the header fits, and Learn holds the path, practice and theory', async ({ page }) => {
+  test('the header fits, and Learn holds practice and theory', async ({ page }) => {
     await open(page);
     await expect(page.locator('.score-btn')).toBeVisible();
     const fits = await page.locator('.topbar').evaluate((el) => el.scrollWidth <= el.clientWidth);
@@ -1545,23 +1545,21 @@ test.describe('phone, 390 x 844', () => {
     await page.locator('.menu-row button', { hasText: 'Learn' }).click();
     const dialog = page.getByRole('dialog', { name: 'Learn' });
     const selected = (name: RegExp) => expect(dialog.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
-    // it lands on the path: what to learn next
-    await selected(/Your path/);
-    await expect(dialog).toContainText('worth learning');
-    await dialog.getByRole('tab', { name: /Practice/ }).click();
+    // it lands on Practice: every technique, a row each
+    await expect(dialog.getByRole('tab')).toHaveCount(2);
     await selected(/Practice/);
-    await expect(dialog).toContainText('Pick a technique');
+    await expect(dialog).toContainText('Pick any technique to practise');
     await dialog.getByRole('tab', { name: /Theory/ }).click();
     await selected(/Theory/);
     await expect(dialog.getByRole('tab', { name: 'Glossary' })).toBeVisible();
-    await dialog.getByRole('tab', { name: /Your path/ }).click();
-    await selected(/Your path/);
-    // the ladder's rows on a phone: the status sits inside its row, and
+    await dialog.getByRole('tab', { name: /Practice/ }).click();
+    await selected(/Practice/);
+    // the list's rows on a phone: the record sits inside its row, and
     // the rows do not overlap
-    const rows = dialog.locator('.path-section .path-row');
+    const rows = dialog.locator('.practice-section .practice-row');
     for (let i = 0; i < 4; i++) {
       const row = (await rows.nth(i).boundingBox())!;
-      const play = (await rows.nth(i).locator('.path-play').boundingBox())!;
+      const play = (await rows.nth(i).locator('.practice-play').boundingBox())!;
       expect(play.y + play.height).toBeLessThanOrEqual(row.y + row.height + 1);
       if (i) {
         const prev = (await rows.nth(i - 1).boundingBox())!;

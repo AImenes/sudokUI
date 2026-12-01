@@ -5,7 +5,7 @@
  *   http://localhost:5199/#demo=<scene>&theme=<dark|light|rose>&poodle=1
  *
  * Scenes: chain (X-Chain arrows), niceloop (loop arrows), xychain,
- * steps (solution path dialog), practice (technique catalogue),
+ * steps (solution path dialog), practice (Learn's practice list),
  * newgame (difficulty bands), victory (clean solve + confetti), board.
  */
 import { useGame } from '../state/gameStore';
@@ -62,7 +62,8 @@ function stage() {
         break;
       case 'practice':
         load('board');
-        setTimeout(() => click('Practice'), 400);
+        // Learn opens at Practice, the list of techniques
+        setTimeout(() => click('Learn'), 400);
         break;
       case 'newgame':
         load('board');

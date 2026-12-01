@@ -206,12 +206,12 @@ describe('the Christmas look, a winter night', () => {
     expect(luminance(v['--bar-bg'])).toBeGreaterThan(luminance(v['--bg']));
   });
 
-  it('keeps its two dimmed words words: the stopped clock on the bar and "not yet" on the panel at 4.5:1', () => {
+  it('keeps its two dimmed words words: the stopped clock on the bar and the practice list’s "not yet" on the panel at 4.5:1', () => {
     const bar = block(":root[data-theme='christmas'] .topbar {");
     const opacityOf = (selector: string) => Number(css.slice(css.indexOf(`\n${selector} {`)).match(/opacity:\s*([\d.]+)/)![1]);
     const clock = over(bar['--muted'], opacityOf(":root[data-theme='christmas'] .timer.paused"), v['--bar-bg']);
     expect(contrast(clock, v['--bar-bg'])).toBeGreaterThanOrEqual(4.5);
-    const notYet = over(v['--muted'], opacityOf(":root[data-theme='christmas'] .path-ahead .path-play"), v['--panel']);
+    const notYet = over(v['--muted'], opacityOf(":root[data-theme='christmas'] .practice-row.untouched .practice-play"), v['--panel']);
     expect(contrast(notYet, v['--panel'])).toBeGreaterThanOrEqual(4.5);
     // and both stay dimmer than their neighbours
     expect(contrast(clock, v['--bar-bg'])).toBeLessThan(contrast(bar['--muted'], v['--bar-bg']) - 2);

@@ -100,12 +100,33 @@ Nothing leaves the device.
   by cost) divided by one plus the unaided uses, so a technique the
   player has shown they can do moves down the list.
 
-- **The path** (📈 in the top bar, `src/content/path.ts`): the
-  practisable techniques needed in at least one generated puzzle in a
-  hundred, in solver order, grouped by class. A technique is learned
-  after three unaided uses; the first unlearned one is next, with its
-  practice a click away. Below it, the record: solves, unassisted solves,
-  best and average time per band, and the daily streak.
+- **The practice list** (Learn → Practice; the Learn button in the menu
+  row opens it, `src/ui/Practice.tsx`, `src/content/practiceList.ts`):
+  every technique that can be practised (the 61 of `PRACTICE_TECHS`), by
+  level with the level's badge and lead, each level's techniques in the
+  order the solver needs them. A row is the technique's name (a link to
+  its Theory page), how often puzzles need it, the player's own record of
+  it ("2 unaided · 1 hinted", or "not yet") and Practice; a green dot on
+  Practice says a puzzle is ready and starts at once. A technique fewer
+  than 1 puzzle in 100 needs carries a small "rare" label (`RARE_BELOW`):
+  said, never hidden. A quiet ✓ marks one used unaided three times
+  (`LEARNED_AT`): information, not a grade. The 19 the catalogue has but
+  practice cannot serve sit in one closed fold at the end, "Not
+  practisable, and why", one line each with its reason. Below it, the
+  record: solves, unassisted solves, best and average time per level, and
+  the daily streak, the part that brings a player back; the win screen's
+  "Your record" opens the list there.
+
+  It is not a course (the owner, 1 December 2026: "We are making the
+  world's best app where people play at their own pace and practise what
+  they want. We are not a structured course"). It replaced two tabs that
+  said much the same: Your path, the 33 techniques at least 1 puzzle in
+  100 needs, with a "n of 33 learned" counter, a "next" prompt and marks
+  for learned, started, next and ahead; and Practice, a grid of buttons
+  for all 80 catalogue techniques by family, with cost numbers and 19
+  disabled buttons. The owner: "I don't understand why only 30-something
+  techniques are in your path when we have more techniques in the app
+  under practice." The costs live on Theory and the rating page.
 
 ## The practice ceiling
 

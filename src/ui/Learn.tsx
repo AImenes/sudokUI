@@ -733,8 +733,8 @@ export function LearnDialog({
   target: LearnTarget;
   onClose: () => void;
   onPractice: (tech: Tech) => void;
-  /** the other parts of Learn, the practice list and your path */
-  hub?: { onPractice: () => void; onPath: () => void };
+  /** the other part of Learn, the practice list */
+  hub?: { onPractice: () => void };
   /** put a technique's worked example on the board */
   onExample: (tech: Tech) => void;
   /** scan the running game for a technique; absent when no game is on */
@@ -794,7 +794,7 @@ export function LearnDialog({
   return (
     <Modal title={t('Learn')} onClose={onClose} wide>
       <div ref={body} lang={lt.lang}>
-        {hub && <HubTabs active="theory" onPractice={hub.onPractice} onPath={hub.onPath} />}
+        {hub && <HubTabs active="theory" onPractice={hub.onPractice} />}
         <div className="segmented learn-tabs" role="tablist">
           {tabs.map((value) => (
             <button
