@@ -1,6 +1,6 @@
 // The same idea under another name, or the same logic in another family:
-// the short line under a technique's name in the guide, the practice list
-// and the static pages. "Also called" lists every alias; this line keeps
+// the short line under a technique's name in the guide (Theory) and the
+// static pages. "Also called" lists every alias; this line keeps
 // the one or two that teach something, such as Bent Quad for WXYZ-Wing,
 // and the cross-family views from docs/concepts_description.md: a Hidden
 // Single is a 1-fish, an X-Wing a naked pair seen sideways.

@@ -113,8 +113,16 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   calendar pages (/advent/, /nb/julekalender/,
   /es/calendario-de-adviento/), the dashboard's Christmas section, and
   how to make next year's doors or redraw a door's picture.
-- [technique-stats.md](technique-stats.md): the learning path from the
-  player's own play.
+- [technique-stats.md](technique-stats.md): what the player has done,
+  technique by technique, from their own play, and where it shows: the
+  win screen, Why not?, and Learn's practice list (the owner's decision
+  of 1 December 2026: one list of every technique that can be practised,
+  no course, the record at the bottom).
+- [frequency.md](frequency.md): how often each technique is needed (the
+  "1 in N puzzles" figures and the practice list's "rare"): what is
+  counted, the two scripts, and the fresh measure of 1 December 2026
+  after the AIC re-pricing, with its precision near the 1-in-100 line
+  and the techniques that crossed it.
 - [concepts_description.md](concepts_description.md) and
   [glossary_input.md](glossary_input.md): the techniques' families and names,
   and the glossary in three languages.

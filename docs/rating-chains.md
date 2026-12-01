@@ -157,7 +157,8 @@ same reasoning the same.
   minutes of search).
 - **The frequencies** (src/content/frequency.json, "Needed in 1 in N
   puzzles" on the Learn pages) were measured over 5.5 million puzzles
-  under the old filing. See "Not done" below.
+  under the old filing. See "Not done" below: measured again on 1
+  December.
 - **The test fixtures** that hold every solve path step by step
   (tests/fixtures/pathDigest.json, colouringRemovals.json,
   drawingSnapshot.json's and setDrawings.json's examples) were written
@@ -179,7 +180,9 @@ same reasoning the same.
   are the old filing's until the next long run of
   `scripts/hunt-examples.ts`; on the 200 puzzles above the AIC is now
   needed about five times as often and the ALS-XZ and ALS-XY-Wing about a
-  third as often.
+  third as often. (Done on 1 December 2026: a fresh sample of 271,567
+  puzzles replaced the counts, `scripts/refresh-frequency.ts`; the AIC
+  is now 1 in 31, the ALS-XZ 1 in 138. See [frequency.md](frequency.md).)
 - Two drawings the moved paths now meet break a rule the drawing tests
   hold everywhere else, and are named as accepted in their tests so that
   any other is still caught: a 3D Medusa (rule 3) whose walk number

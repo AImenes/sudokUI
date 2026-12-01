@@ -1,6 +1,9 @@
-// How often each technique is needed: measured by scripts/hunt-examples.ts,
-// which rates generated puzzles by the tens of thousands and counts the
-// puzzles whose solve path uses the technique at least once.
+// How often each technique is needed: the share of generated puzzles whose
+// solve path uses the technique at least once (docs/frequency.md).
+// scripts/refresh-frequency.ts measures it afresh on every core and
+// replaces the figures (last on 1 December 2026, after the AIC was filed
+// with the Nice Loops); scripts/measure-frequency.ts and hunt-examples.ts
+// add their own counts to the stored ones.
 //
 // The numbers describe the puzzles sudokUI generates, not sudoku at large:
 // a collection of hand-picked hard puzzles would look very different.

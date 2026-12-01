@@ -1,4 +1,4 @@
-// Game dialogs: new game, practice (full technique catalogue), import/export,
+// Game dialogs: new game, import/export,
 // generation progress and victory — plus useNewGame, the hook that ties the
 // puzzle pools, the generation worker and the game store together.
 import React, { useState, useEffect, useRef } from 'react';
@@ -18,7 +18,7 @@ import {
 } from '../state/gameStore';
 import { findAllSteps } from '../engine/humanSolver';
 import { Step } from '../engine/steps';
-import { Level, LevelPick, PICKS, Tech, TECHS, PRACTICE_TECHS, ALL_TECHS, Category, SOLVE_ORDER, NOT_PRACTISABLE, hintOrder } from '../engine/ratings';
+import { Level, LevelPick, PICKS, Tech, TECHS, SOLVE_ORDER, hintOrder } from '../engine/ratings';
 import { requestPuzzle, takePoolEntry, levelPoolKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
 import type { PoolEntry } from '../engine/worker';
 import { useStats, gameSummary, dailyStreak } from '../state/stats';
@@ -48,13 +48,9 @@ import { useTelemetry } from '../state/telemetry';
 import type { ShareKind } from '../state/telemetry';
 import { PRIVACY_URL } from '../content/staticRoutes';
 import { WHY } from '../content/why';
-import { HubTabs } from './HubTabs';
-import { TOO_RARE_TO_PRACTISE, techniquesByFamily } from '../content/categories';
 import { useLearnLocale } from './useLearnLocale';
 import type { LearnLocale } from '../content/learnLocale';
 import { BAND_LEADS, BAND_NOTES, rangeOf } from '../content/rating';
-import { TECH_DOCS } from '../content/techniqueDocs';
-import { KIN } from '../content/kin';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
 import { ratingNote } from './ratingNote';
@@ -181,9 +177,9 @@ export function useNewGame() {
   return { start, genState, cancel };
 }
 
-// The Learn section's words for a band, a technique and its kin, in the
-// chosen language (useLearnLocale.ts) or, until that arrives, in English
-// from the content modules: the guide itself stays in its own chunk.
+// The Learn section's words for a band, in the chosen language
+// (useLearnLocale.ts) or, until that arrives, in English from the content
+// modules: the guide itself stays in its own chunk.
 
 /** what a level asks of you, in plain words, then the techniques behind it */
 const levelDescription = (loc: LearnLocale | undefined, level: LevelPick, t: Translator, useUniqueness: boolean) =>
@@ -191,22 +187,8 @@ const levelDescription = (loc: LearnLocale | undefined, level: LevelPick, t: Tra
     // a player without uniqueness is handed Hard puzzles that are Hard without it (docs/architecture.md)
     !useUniqueness && level === 'Hard' ? t('fish, wings and kites||what a Hard puzzle leans on, for a player who does not use uniqueness') : (loc?.bandNotes ?? BAND_NOTES)[level]
   }`;
-/** what a technique is, in one line */
-const techWhat = (loc: LearnLocale | undefined, tech: Tech) => loc?.techDocs[tech]?.what ?? TECH_DOCS[tech].what;
-/** another name for it, or the same logic in another family */
-const kinLine = (loc: LearnLocale | undefined, tech: Tech) => (loc?.kin[tech] ?? KIN[tech] ?? []).join(' · ');
 
-// engine/ratings.ts imports no translation, so the reasons of its
-// NOT_PRACTISABLE are marked here, word for word; a reason changed there
-// shows in English until it is marked again
-const NOT_PRACTISABLE_REASONS = new Set([
-  msg('never needed in practice: X-Chains, which run first, find the same loops'),
-  msg('never needed in practice: basic and finned fish, which run first, find what it finds'),
-  msg('only ever needed in specially constructed puzzles; none can be generated')
-]);
-const notPractisableReason = (t: Translator, reason: string) => (NOT_PRACTISABLE_REASONS.has(reason) ? t(reason) : reason);
-
-// and the ways of solving of solveTimes.ts's MODE_LABEL, in the Learn
+// the ways of solving of solveTimes.ts's MODE_LABEL, in the Learn
 // section's words, so the verdict after a solve is one language at once
 const MODE_LABELS = new Set([msg('with automatic candidates'), msg('with your own marks'), msg('on paper')]);
 const modeLabel = (t: Translator, mode: SolveMode) => (MODE_LABELS.has(MODE_LABEL[mode]) ? t(MODE_LABEL[mode]) : MODE_LABEL[mode]);
@@ -295,135 +277,6 @@ export function NewGameDialog({
       </div>
       <h4 className="setting-group">{t('Or scan a photo of one')}</h4>
       <ScanControls onDone={onClose} />
-    </Modal>
-  );
-}
-
-export function PracticeDialog({
-  onClose,
-  onStart,
-  onLearn,
-  onPath
-}: {
-  onClose: () => void;
-  onStart: (tech: Tech) => void;
-  /** open the technique guide (every technique explained) */
-  onLearn: () => void;
-  /** open your path, the third part of Learn */
-  onPath: () => void;
-}) {
-  const t = useT();
-  const loc = useLearnLocale();
-  const byCategory = techniquesByFamily();
-  const shown = byCategory.flatMap(([, techs]) => techs);
-  const playable = shown.filter((x) => PRACTICE_TECHS.includes(x));
-  return (
-    <Modal title={t('Learn')} onClose={onClose} wide>
-      <HubTabs active="practice" onTheory={onLearn} onPath={onPath} />
-      <p className="dialog-note">
-        {t('Pick a technique. sudokUI builds a puzzle that needs it, with nothing harder before it, and takes you to the move where it applies.')}
-      </p>
-      <p className="dialog-note">
-        {t("The number on each button is the technique's cost. A puzzle's HoDoKu rating is the sum of the costs of every step needed to solve it.")}
-      </p>
-      <p className="tech-count">
-        {rich(t('{n} of {total} techniques playable', { total: shown.length }), { n: <strong>{playable.length}</strong> })}
-      </p>
-      <ul className="tech-legend">
-        <li>
-          <span className="pool-dot" /> {t('a puzzle is ready and starts instantly')}
-        </li>
-        <li>
-          <span className="tech-gear">⚙</span> {t('solver only: no pattern to spot, or too rare to practise')}
-        </li>
-        <li>
-          <span className="tech-tilde">≈</span> {t('never needed: an easier technique always gets there first')}
-        </li>
-        <li>
-          <span className="tech-x">✗</span> {t('not implemented: the chain techniques already cover it')}
-        </li>
-      </ul>
-      <div className="practice-list">
-        {byCategory.map(([cat, techs]) => (
-          <div key={cat} className="practice-group">
-            <h4>{t.family(cat)}</h4>
-            <div className="practice-btns">
-              {techs.map((tech) => {
-                const info = TECHS[tech];
-                const name = t.tech(tech);
-                const ok = PRACTICE_TECHS.includes(tech);
-                // three honest reasons a technique can't be practised:
-                // ⚙ last resorts — the solver uses them, but there is no
-                //   pattern to SPOT (they try candidates and propagate), or,
-                //   for Exocet, a pattern too rare to generate on demand;
-                // ≈ provably redundant — never appears in any solve path;
-                // ✗ deliberately not implemented.
-                const lastResort =
-                  !ok && info.category === 'Last Resort' && info.implemented && info.enabled;
-                const redundant = !ok && !lastResort && info.implemented;
-                return (
-                  <button
-                    key={tech}
-                    disabled={!ok}
-                    className={
-                      ok ? '' : lastResort ? 'tech-lastresort' : redundant ? 'tech-redundant' : 'tech-missing'
-                    }
-                    onClick={() => ok && onStart(tech)}
-                    title={
-                      ok
-                        ? t('{what} ({level}, score {score})', {
-                            what: techWhat(loc, tech),
-                            level: t.level(info.level),
-                            score: info.score
-                          })
-                        : lastResort
-                          ? TOO_RARE_TO_PRACTISE.includes(tech)
-                            ? t(
-                                '{name} is implemented and the solver uses it on the hardest puzzles, but so few puzzles need it that it cannot be practised',
-                                { name }
-                              )
-                            : t(
-                                '{name} is implemented and the solver uses it on the hardest puzzles. But there is nothing to spot: it assumes candidates and propagates, so practising it would just be trial and error',
-                                { name }
-                              )
-                          : redundant
-                            ? NOT_PRACTISABLE[tech]
-                              ? t('{name} is implemented and the solver uses it, but it cannot be practised: {reason}', {
-                                  name,
-                                  reason: notPractisableReason(t, NOT_PRACTISABLE[tech]!)
-                                })
-                              : t(
-                                  '{name} is implemented, but provably redundant: its conclusions are always found by earlier techniques, so it never appears in a solve path',
-                                  { name }
-                                )
-                            : t(
-                                '{name} is deliberately not implemented. Everything it can find, the AIC/ALS chain engines already find. It stays in the catalogue (score {score}, {level}) so the map of sudoku techniques is complete.',
-                                { name, score: info.score, level: t.level(info.level) }
-                              )
-                    }
-                  >
-                    {ok ? (
-                      ''
-                    ) : lastResort ? (
-                      <span className="tech-gear">⚙ </span>
-                    ) : redundant ? (
-                      <span className="tech-tilde">≈ </span>
-                    ) : (
-                      <span className="tech-x">✗ </span>
-                    )}
-                    {name}
-                    <span className="tech-score">{info.score}</span>
-                    {ok && poolSize(techKey(tech)) > 0 && (
-                      <span className="pool-dot" title={t('cached puzzle ready')} />
-                    )}
-                    {kinLine(loc, tech) && <span className="tech-kin">{kinLine(loc, tech)}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
     </Modal>
   );
 }
@@ -1440,7 +1293,7 @@ export function VictoryDialog({
   onDaily,
   onClose,
   onAnother,
-  onProgress,
+  onRecord,
   onSettings,
   onWhy
 }: {
@@ -1452,8 +1305,8 @@ export function VictoryDialog({
   onWhy?: () => void;
   /** start a fresh practice puzzle for the same technique */
   onAnother?: () => void;
-  /** open the path and the record */
-  onProgress?: () => void;
+  /** open Learn's practice list at the player's record */
+  onRecord?: () => void;
   /** open Settings, where the plays-counting switch is */
   onSettings?: () => void;
 }) {
@@ -1835,9 +1688,9 @@ export function VictoryDialog({
           )}
           <button onClick={onNewGame}>{t('New game')}</button>
           <button onClick={shareResult}>{copied ? `✓ ${t('Copied')}` : `🔗 ${t('Challenge a friend')}`}</button>
-          {onProgress && (
-            <button className="ghost" onClick={onProgress}>
-              📈 {t('Your path')}
+          {onRecord && (
+            <button className="ghost" onClick={onRecord}>
+              📈 {t('Your record')}
             </button>
           )}
           <button className="ghost" onClick={onClose}>{t('Admire the grid')}</button>

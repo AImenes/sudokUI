@@ -206,16 +206,16 @@ describe('the Christmas look, a winter night', () => {
     expect(luminance(v['--bar-bg'])).toBeGreaterThan(luminance(v['--bg']));
   });
 
-  it('keeps its two dimmed words words: the stopped clock on the bar and "not yet" on the panel at 4.5:1', () => {
+  it('keeps its dimmed word a word: the stopped clock on the bar at 4.5:1, and dims nothing in the practice list', () => {
     const bar = block(":root[data-theme='christmas'] .topbar {");
     const opacityOf = (selector: string) => Number(css.slice(css.indexOf(`\n${selector} {`)).match(/opacity:\s*([\d.]+)/)![1]);
     const clock = over(bar['--muted'], opacityOf(":root[data-theme='christmas'] .timer.paused"), v['--bar-bg']);
     expect(contrast(clock, v['--bar-bg'])).toBeGreaterThanOrEqual(4.5);
-    const notYet = over(v['--muted'], opacityOf(":root[data-theme='christmas'] .path-ahead .path-play"), v['--panel']);
-    expect(contrast(notYet, v['--panel'])).toBeGreaterThanOrEqual(4.5);
-    // and both stay dimmer than their neighbours
+    // and it stays dimmer than its neighbours
     expect(contrast(clock, v['--bar-bg'])).toBeLessThan(contrast(bar['--muted'], v['--bar-bg']) - 2);
-    expect(contrast(notYet, v['--panel'])).toBeLessThan(contrast(v['--muted'], v['--panel']) - 1);
+    // a technique's "not yet" is the muted ink as it is, in every look (an
+    // opacity of 0.7 took it to about 3:1)
+    expect(css).not.toMatch(/\.practice-[\w.\s-]*\{[^}]*opacity/);
   });
 
   it('dims its decorations for the night: the snowflakes barely there, the lights no brighter than the bar’s words', () => {

@@ -83,10 +83,10 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
   easiest technique that justifies it, a finished game is summed up
   ("45 moves of your own: 31 × Naked Single, 12 × Hidden Single,
   1 × X-Wing. From hints: 1 × XY-Wing."), the guide shows what you have used unaided and
-  sorts by **learn next**, the path (Learn → Your path) shows the techniques worth
-  learning in the order puzzles need them with the next one a click from
-  its practice, and the win dialog keeps your level records and the daily
-  streak. **The daily, with everyone's times**: one published puzzle a day,
+  sorts by **learn next**, Learn → Practice lists every technique you can
+  practise in the order puzzles need them, with your own record of each
+  and your level records and the daily streak below, and the win dialog
+  keeps your level records and the daily streak. **The daily, with everyone's times**: one published puzzle a day,
   the same for the whole world; finish it without help and, if you choose,
   send your time in to see how many solved it unassisted, the median, and
   the share you were faster than (no account, a random token per day). **Why not?**: when Check finds a wrong digit it says
@@ -298,8 +298,9 @@ worker/              the Cloudflare Worker: renders /p/<puzzle> and
                      D1 (daily.ts), hands everything else to the static files
 migrations/          the D1 schema (applied by hand, docs/deployment.md)
 scripts/             build-learn (static pages), hunt-examples (worked
-                     examples), measure-frequency (how often each
-                     technique is needed), build-seeds (the seed library),
+                     examples), measure-frequency and refresh-frequency
+                     (how often each technique is needed), build-seeds
+                     (the seed library),
                      bench-generator, og-card and og-share-cards (social
                      cards), promo screenshots
 tests/               vitest suites incl. the soundness harness & hunts

@@ -25,7 +25,6 @@ import {
   useNewGame,
   warmSeededPools,
   NewGameDialog,
-  PracticeDialog,
   ImportDialog,
   ShareDialog,
   GeneratingDialog,
@@ -40,7 +39,7 @@ import { ReportDialog } from './ReportDialog';
 import type { ReportKind } from './report';
 import type { Step } from '../engine/steps';
 import { buildable } from '../engine/chainTrainer';
-import { ProgressDialog } from './Progress';
+import { PracticeDialog } from './Practice';
 import { Modal } from './Dialogs';
 import type { LearnTarget } from './Learn';
 import { partOrStandIn } from './lazyPart';
@@ -497,9 +496,18 @@ export default function App() {
   }, [playing]);
 
   const [dialog, setDialog] = useState<
-    'none' | 'new' | 'advent' | 'practice' | 'io' | 'share' | 'shareHint' | 'settings' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn' | 'progress'
+    // Learn's two parts: the practice list ('practice', or 'record' to open
+    // it at the record) and the guide ('learn')
+    'none' | 'new' | 'advent' | 'practice' | 'record' | 'io' | 'share' | 'shareHint' | 'settings' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
   >('none');
   const [learnTarget, setLearnTarget] = useState<LearnTarget>({ tab: 'techniques' });
+  // how far the practice list was scrolled when the player left it for
+  // Theory (a technique's name, or the Theory tab), kept for the visit:
+  // Theory's Practice tab opens the list there again, so someone reading
+  // up on the harder techniques does not scroll back past fifty rows. The
+  // menu's Learn opens it at the top, as always
+  const practiceScroll = useRef(0);
+  const [practiceBack, setPracticeBack] = useState<number | undefined>(undefined);
   // a technique the guide asked Scan to look for on the board
   const [scanFor, setScanFor] = useState<Tech | null>(null);
   const openLearn = (target: LearnTarget = { tab: 'techniques' }) => {
@@ -1209,8 +1217,11 @@ export default function App() {
               </button>
               <button
                 className={info?.practiceTech ? 'active' : ''}
-                onClick={() => setDialog('progress')}
-                title={t('Your path, practice and the theory of every technique')}
+                onClick={() => {
+                  setPracticeBack(undefined);
+                  setDialog('practice');
+                }}
+                title={t('Practice and the theory of every technique')}
               >
                 <span className="menu-icon">🎓</span>{t('Learn')}
               </button>
@@ -1439,15 +1450,18 @@ export default function App() {
             }}
           />
         )}
-        {dialog === 'practice' && (
+        {(dialog === 'practice' || dialog === 'record') && (
           <PracticeDialog
+            at={dialog === 'record' ? 'record' : practiceBack}
             onClose={() => setDialog('none')}
-            onStart={(tech) => {
+            onLearn={(target, scrollTop) => {
+              practiceScroll.current = scrollTop;
+              openLearn(target);
+            }}
+            onPractice={(tech) => {
               setDialog('none');
               start({ kind: 'tech', tech });
             }}
-            onLearn={() => openLearn()}
-            onPath={() => setDialog('progress')}
           />
         )}
         {dialog === 'learn' && (
@@ -1459,7 +1473,12 @@ export default function App() {
                 setDialog('none');
                 start({ kind: 'tech', tech });
               }}
-              hub={{ onPractice: () => setDialog('practice'), onPath: () => setDialog('progress') }}
+              hub={{
+                onPractice: () => {
+                  setPracticeBack(practiceScroll.current);
+                  setDialog('practice');
+                }
+              }}
               onScan={
                 info && !custom
                   ? (tech) => {
@@ -1514,17 +1533,6 @@ export default function App() {
           />
         )}
         {report && <ReportDialog kind={report.kind} hint={report.hint} onClose={() => setReport(null)} />}
-        {dialog === 'progress' && (
-          <ProgressDialog
-            onClose={() => setDialog('none')}
-            onLearn={openLearn}
-            onPracticeList={() => setDialog('practice')}
-            onPractice={(tech) => {
-              setDialog('none');
-              start({ kind: 'tech', tech });
-            }}
-          />
-        )}
         {dialog === 'restart' && (
           <Modal title={custom ? t('Clear the board?') : t('Restart puzzle?')} onClose={() => setDialog('none')}>
             <p className="dialog-note">
@@ -1577,9 +1585,9 @@ export default function App() {
               setVictoryDismissed(true);
               setDialog('settings');
             }}
-            onProgress={() => {
+            onRecord={() => {
               setVictoryDismissed(true);
-              setDialog('progress');
+              setDialog('record');
             }}
             onWhy={() => {
               setVictoryDismissed(true);
