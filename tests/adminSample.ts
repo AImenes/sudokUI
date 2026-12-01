@@ -321,6 +321,8 @@ export async function samplePage(now: Date, seed = 7): Promise<string> {
 /** a fragment's text: tags out, the page's entities read, white space as single spaces */
 export function textOf(html: string): string {
   return html
+    // a date kept whole (adminHtml.ts, keepDates) is part of its sentence, not a word apart
+    .replace(/<span class="nw">([^<]*)<\/span>/g, '$1')
     .replace(/<script[\s\S]*?<\/script>/g, ' ')
     .replace(/<style[\s\S]*?<\/style>/g, ' ')
     .replace(/<[^>]+>/g, ' ')

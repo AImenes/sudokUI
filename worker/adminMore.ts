@@ -17,7 +17,7 @@ import { LEVELS, type Level } from '../src/engine/ratings';
 import { BUCKET_MAX, BUCKET_SECONDS } from '../src/content/dailies';
 import { DATASET } from './adminModel';
 import { ALONE, HELPED, PLAY_KINDS, type PlayKind } from './telemetry';
-import { block, type Block } from './adminHtml';
+import { block, cue, type Block } from './adminHtml';
 
 /** the long window of these tables, in whole UTC days before today; the short one is 7 */
 export const MORE_DAYS = 30;
@@ -117,6 +117,8 @@ export interface MoreMetrics {
   /** games begun per UTC hour of the day (24) and per weekday, Monday first (7) */
   hours: number[] | null;
   weekdays: number[] | null;
+  /** the same rows by UTC day and hour: each day read (2026-11-30) to its 24 hours, for Today so far's games begun by this hour (adminToday.ts, soFarOf) */
+  byDayHour: Record<string, number[]> | null;
 }
 
 /** the UTC day `back` days before `now`'s */
@@ -223,18 +225,21 @@ export function moreOf(
 
   let hours: number[] | null = null;
   let weekdays: number[] | null = null;
+  let byDayHour: Record<string, number[]> | null = null;
   if (hourRows) {
     hours = Array.from({ length: 24 }, () => 0);
     weekdays = Array.from({ length: 7 }, () => 0);
+    byDayHour = {};
     for (const r of hourRows) {
       // "2026-11-16 13:00:00", UTC
       const at = new Date(r.hour.slice(0, 10) + 'T' + r.hour.slice(11, 13) + ':00:00Z');
       if (Number.isNaN(at.getTime())) continue;
       hours[at.getUTCHours()] += r.n;
       weekdays[(at.getUTCDay() + 6) % 7] += r.n;
+      (byDayHour[at.toISOString().slice(0, 10)] ??= Array.from({ length: 24 }, () => 0))[at.getUTCHours()] += r.n;
     }
   }
-  return { kinds, levels, practice, countries, countryCount, versions, hours, weekdays };
+  return { kinds, levels, practice, countries, countryCount, versions, hours, weekdays, byDayHour };
 }
 
 // ---- the tables ---------------------------------------------------------------------
@@ -260,8 +265,9 @@ const KIND_LABELS: Record<PlayKind | '', string> = {
 };
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const failed = '<p class="meta">The analytics API could not be read for this table.</p>';
-const table = (head: string[], rows: string[]) =>
-  `<div class="wide"><table>\n      <thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>\n      <tbody>\n${rows.join('\n')}\n      </tbody>\n    </table></div>`;
+/** a table in its own sideways box, with a cue above it when it is wider than a phone; `cueAs` counts a table of narrow columns as fewer, `inBox` is a table among the long ones, in a closed box */
+const table = (head: string[], rows: string[], cueAs = head.length, inBox = false) =>
+  `${cue(cueAs, inBox).trimStart()}<div class="wide"><table>\n      <thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>\n      <tbody>\n${rows.join('\n')}\n      </tbody>\n    </table></div>`;
 const tr = (cells: (string | number)[]) => `      <tr>${cells.map((c) => `<td>${typeof c === 'number' ? num(c) : esc(c)}</td>`).join('')}</tr>`;
 const helpCells = (p: Plays) => [p.said, p.helped, share(p.helped, p.said)];
 
@@ -277,7 +283,7 @@ export interface MoreBlocks {
 
 /** the tables as blocks: a heading, the table, a short line kept in view, a long note folded away; a table whose query failed says so */
 export function moreBlocks(m: MoreMetrics): MoreBlocks {
-  const down = (title: string): Block => ({ title, body: failed });
+  const down = (title: string): Block => ({ title, body: failed, failed: true });
 
   let help = down('Help used in solved games');
   if (m.kinds) {
@@ -294,7 +300,8 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
       title: help.title,
       body: table(['Kind of game', 'Solved, 7 days', 'With help', 'Share', `Solved, ${MORE_DAYS} days`, 'With help', 'Share'], rows),
       about:
-        'Whole UTC days before today. Solved counts the solves that say whether help was used: the builds from 17 November 2026 on, so the first days hold fewer than the tables above. Help is anything in the Assist box (a hint, Check, Steps, Scan, Chain, Auto or Fill candidates) or a solution path looked at; a solve says only yes or no.'
+        'Whole UTC days before today. Solved counts the solves that say whether help was used: the builds from 17 November 2026 on, so the first days hold fewer than the tables above. Help is anything in the Assist box (a hint, Check, Steps, Scan, Chain, Auto or Fill candidates) or a solution path looked at; a solve says only yes or no.',
+      aboutTitle: 'How help is counted'
     };
   }
 
@@ -306,7 +313,8 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
           m.levels.map((l) => tr([l.level, l.begun, l.solved, share(l.solved, l.begun), share(l.helped, l.said), clock(l.median), clock(l.medianAlone)]))
         ),
         about:
-          'Every kind of game together. With help is of the solves that say. A time is the middle solve&rsquo;s, in 15-second steps, today&rsquo;s solves included; the clock stops while the app is hidden or paused.'
+          'Every kind of game together. With help is of the solves that say. A time is the middle solve&rsquo;s, in 15-second steps, today&rsquo;s solves included; the clock stops while the app is hidden or paused.',
+        aboutTitle: 'How levels and times are counted'
       }
     : down(`By level, last ${MORE_DAYS} days`);
 
@@ -339,7 +347,9 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
       title: versions.title,
       body: table(
         ['Version', 'Installed app', 'Browser tab', 'All', 'Of these'],
-        m.versions.length ? m.versions.map((v) => tr([v.version, v.pwa, v.tab, v.pwa + v.tab, share(v.pwa + v.tab, all)])) : [tr(['None yet', 0, 0, 0, '—'])]
+        m.versions.length ? m.versions.map((v) => tr([v.version, v.pwa, v.tab, v.pwa + v.tab, share(v.pwa + v.tab, all)])) : [tr(['None yet', 0, 0, 0, '—'])],
+        5,
+        true
       ),
       note: 'Starts and solves by the build that sent them: how fast an update reaches the devices that play.'
     };
@@ -349,7 +359,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
     m.hours && m.weekdays
       ? {
           title: `When games begin, last ${HOUR_DAYS} days`,
-          body: [table(Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')), [tr(m.hours)]), table(WEEKDAYS, [tr(m.weekdays)])].join('\n'),
+          body: [table(Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')), [tr(m.hours)]), table(WEEKDAYS, [tr(m.weekdays)], 5)].join('\n'),
           note: 'Games begun by hour of the day and by weekday, both in UTC: Oslo is one hour ahead in winter and two in summer.'
         }
       : down(`When games begin, last ${HOUR_DAYS} days`);
@@ -475,7 +485,7 @@ export function landingDaysOf(now: Date, rows: MoreRow[] | null): LandingDays | 
 /** the table as a block; a query that failed says so */
 export function landingDaysBlock(l: LandingDays | null): Block {
   const title = `Landings per day by word, last ${LANDING_DAYS} days`;
-  if (!l) return { title, body: failed };
+  if (!l) return { title, body: failed, failed: true };
   const label = (w: string) => w || 'unrecorded';
   const sumOf = (counts: Record<string, number>) => Object.values(counts).reduce((a, b) => a + b, 0);
   const total = (days: LandingDay[], f: (d: LandingDay) => number) => days.reduce((a, d) => a + f(d), 0);
@@ -489,7 +499,8 @@ export function landingDaysBlock(l: LandingDays | null): Block {
     title,
     body: table(['Day', ...l.words.map(label), 'On a home page', 'On a share page', 'Advent', 'All'], rows),
     about:
-      `Every landing, by the word its referrer gave, or with no referrer (or only an Android app's name) its link's tag (poster for the QR code on a poster or a flyer, chat for a link posted in a chat; the words of the launch log, docs/launch-log.md), and by where it landed: a home page, a share page (a /p/ link or a daily's address), or the advent calendar (its page or a door's address). The 7-day table above leaves only the calendar's page to the Christmas section; it counts a door's address with the share pages. Newest first; today's row is the day so far, and the two totals leave it out. A launch's word is still here at day 14 with the two weeks before it. Unrecorded is a landing counted before the word was kept.`
+      `Every landing, by the word its referrer gave, or with no referrer (or only an Android app's name) its link's tag (poster for the QR code on a poster or a flyer, chat for a link posted in a chat; the words of the launch log, docs/launch-log.md), and by where it landed: a home page, a share page (a /p/ link or a daily's address), or the advent calendar (its page or a door's address). The 7-day table above leaves only the calendar's page to the Christmas section; it counts a door's address with the share pages. Newest first; today's row is the day so far, and the two totals leave it out. A launch's word is still here at day 14 with the two weeks before it. Unrecorded is a landing counted before the word was kept.`,
+    aboutTitle: 'How landing words are counted'
   };
 }
 

@@ -18,7 +18,8 @@
  * tests run them over rows of their own; only handleAdmin talks to the
  * API, through a fetch it is given.
  *
- * Below the daily's times sent, a Christmas section (adventSection): the
+ * After the week while its counts are read (1 November to 31 January),
+ * else after what they play, a Christmas section (adventSection): the
  * advent calendar in season (docs/advent-calendar.md), each door's games
  * begun and completed (the play lines' door, a second query, run only
  * from 1 November to 31 January and kept to the calendar's own lines;
@@ -30,21 +31,24 @@
  * it opens can be read. Before 1 December it says when the calendar
  * opens, and the doors' games show zeros.
  *
- * Near the top, "Toward 100 a day" (adminGoal.ts): the games begun a day
- * against the owner's goal, and the launch log's reading to copy, from
- * the rows the page already has. Among the long tables, the landings by
- * word over 28 days, from a small query of its own (adminMore.ts). And
- * /admin?check (adminCheck.ts, dashboardChecks) runs every query the page
- * uses against the real SQL API and shows what each answered
- * (docs/online-goals.md, "Toward 100 a day").
+ * After "Today so far", "Toward 100 a day" (adminGoal.ts): whether the
+ * week is on track, the games begun a day against the owner's goal, and
+ * the launch log's reading to copy, from the rows the page already has.
+ * Among the long tables, the landings by word over 28 days, from a small
+ * query of its own (adminMore.ts). And /admin?check (adminCheck.ts,
+ * dashboardChecks) runs every query the page uses against the real SQL
+ * API and shows what each answered (docs/online-goals.md, "Toward 100 a
+ * day").
  *
  * Laid out since 1 December 2026 for reading on a phone and a Mac
  * (docs/online-goals.md, "Easier to read"): "Today so far" at the very
- * top (adminToday.ts, from the same rows: today's row is the day so far),
- * a contents line, the sections in reading order, the key numbers as
- * tiles, every long note folded into a closed <details>, and the long
- * tables each closed until a click (adminHtml.ts). Only the showing
- * changed: the same queries, the same numbers, the same notes.
+ * top (adminToday.ts, from the same rows: today's row is the day so far;
+ * its games begun by this hour from the hours table's rows), a contents
+ * line, the sections in reading order, the key numbers as tiles, every
+ * long note folded into a closed <details>, and the long tables each
+ * closed until a click (adminHtml.ts); a table whose read failed stays in
+ * the open, its warning in view. Only the showing changed: the same queries,
+ * the same numbers, the same notes.
  */
 import {
   DAYS_SHOWN,
@@ -81,12 +85,13 @@ import {
   landingDaysFor,
   landingDaysBlock,
   moreRowsOf,
+  HOUR_DAYS,
   LANDING_DAY_COLUMNS,
   type MoreBlocks
 } from './adminMore';
-import { STYLE, about, block, contents, refBlock, section, tile, tiles, type Block } from './adminHtml';
-import { todayOf, todaySection } from './adminToday';
-import { readingOf, towardOf, towardSection } from './adminGoal';
+import { STYLE, about, block, columnsOf, contents, cue, keepDates, refBlock, section, tile, tiles, type Block } from './adminHtml';
+import { soFarOf, todayOf, todaySection, type SoFar } from './adminToday';
+import { readingOf, towardOf, towardSection, verdictLine } from './adminGoal';
 import { renderCheck, runChecks, runDatabaseChecks, type DatabaseCheck, type QueryCheck } from './adminCheck';
 
 export const ADMIN_PATH = '/admin';
@@ -434,21 +439,26 @@ const PLAY_HEADS = [...PLAY_KINDS.map((k) => KIND_LABELS[k]), ...PLAY_LANGS.map(
 
 /**
  * The sections made elsewhere that the page puts in their places: "Toward
- * 100 a day" after today (adminGoal.ts); the Christmas section after the
- * week while the calendar's season is on (its counts read from 1 November
- * to 31 January), else after what they play; the further tables
- * (adminMore.ts) where their subject is; and the daily's times sent
+ * 100 a day" after today (adminGoal.ts), and its verdict in today's lead;
+ * today's games begun by this hour (adminToday.ts, from the hours table's rows);
+ * the Christmas section after the week while the calendar's season is on
+ * (its counts read from 1 November to 31 January), else after what they
+ * play; the further tables (adminMore.ts) where their subject is; and the
+ * daily's times sent
  */
 export interface AdminExtras {
   goal?: string;
+  /** the week's verdict toward 100 a day, as a line for the top of the page (adminGoal.ts, verdictLine) */
+  verdict?: string;
+  soFar?: SoFar | null;
   christmas?: { html: string; inSeason: boolean };
   more?: MoreBlocks;
   landingDays?: Block;
   dailySent?: Block | null;
 }
 
-/** a table with its head and its rows */
-const tableOf = (head: string, rows: string, kind = '') => `    <div class="wide"><table${kind ? ` class="${kind}"` : ''}>
+/** a table with its head and its rows, in its own sideways box, with a cue above it when it is wider than a phone */
+const tableOf = (head: string, rows: string, kind = '') => `${cue(columnsOf(head))}    <div class="wide"><table${kind ? ` class="${kind}"` : ''}>
       <thead><tr>${head}</tr></thead>
       <tbody>
 ${rows}
@@ -461,7 +471,7 @@ ${rows}
  * the week; the ones on where a landing came from go with the landings
  */
 const WEEK_NOTES =
-  `Today's row is the day so far. Starts are games begun, counted at the first move. Before 21 October 2026 every game opened was counted, the app's own first game included, and builds a device has not yet updated still do so for a few days after; their lines carry the version 1.0.0, the new builds' 1.0.0+ and a commit. In installed app is the completed games played from the app installed on a home screen or desktop, through the browser's Add to Home Screen or Install; it is not a count of installs. Offline is the count opted-in devices kept and sent later; New and Returning count opted-in starts only. Devices switched to "Leave this device out of the counts" send no starts or solves; a share or daily link opened in a browser or chat app where the switch is not on, even on the same phone, can still be a landing, since the server cannot see the switch. A share is a link to a puzzle, a position, a challenge, the daily's line or an advent door's line, or a picture of the board, that the share sheet took, that was copied or, a picture, saved, sent live from a device not left out; copying the puzzle as text is not one. Landings per share is not the reach of one link: a landing may come from a link shared days before, or found somewhere other than the app. The sixth metric of the plan, search clicks, is in Search Console.`;
+  `Starts are games begun, counted at the first move. Before 21 October 2026 every game opened was counted, the app's own first game included, and builds a device has not yet updated still do so for a few days after; their lines carry the version 1.0.0, the new builds' 1.0.0+ and a commit. In installed app is the completed games played from the app installed on a home screen or desktop, through the browser's Add to Home Screen or Install; it is not a count of installs. Offline is the count opted-in devices kept and sent later; New and Returning count opted-in starts only. Devices switched to "Leave this device out of the counts" send no starts or solves; a share or daily link opened in a browser or chat app where the switch is not on, even on the same phone, can still be a landing, since the server cannot see the switch. A share is a link to a puzzle, a position, a challenge, the daily's line or an advent door's line, or a picture of the board, that the share sheet took, that was copied or, a picture, saved, sent live from a device not left out; copying the puzzle as text is not one. Landings per share is not the reach of one link: a landing may come from a link shared days before, or found somewhere other than the app. The sixth metric of the plan, search clicks, is in Search Console.`;
 const LANDING_NOTES = [
   `A home landing is a visit to /, /nb/ or /es/ from outside the site that the browser did not answer from the app it already holds: mostly a first visit. Landings per share counts the share pages' landings only; a landing on a door's address counts with the share pages. The landings on the advent calendar's public page are in the Christmas section, not here.`,
   `Where a landing came from is the one word the referrer gave; most apps send none (on Android some name themselves), so No referrer is mostly links opened from apps. With no referrer, or one that names only the Android app that opened the link (Google Lens or a phone's camera, scanning a poster), a link an AI assistant tagged (utm_source=chatgpt.com and the like) counts as An AI assistant, and a link with one of our own tags counts by it: utm_source=poster, on the QR code of a poster or a flyer, as Paper; utm_source=chat, on a link posted in a chat, as A chat app or site; utm_source=reddit, on sudokUI's own ads on Reddit, as Reddit. A site's address as the referrer always decides.`
@@ -507,15 +517,17 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     tile('New players', pct(w.newShare), `${num(w.startsNew)} of ${num(w.startsOptin)} opted-in starts, 7 days`),
     tile('Returning players', pct(w.newShare === null ? null : 1 - w.newShare), `${num(w.startsReturning)} of ${num(w.startsOptin)} opted-in starts on a later day than the device's first`)
   ];
-  const rows = m.days
+  // the long day tables run newest first, today at the top
+  const newest = [...m.days].reverse();
+  const rows = newest
     .map(
       (day, i) =>
-        `      <tr${i === m.days.length - 1 ? ' class="today"' : ''}><td>${esc(day.day)}</td><td>${num(day.starts)}</td><td>${num(day.completed - day.completedOffline)}</td><td>${num(day.completedOffline)}</td><td>${num(day.completedStandalone)}</td><td>${num(day.shares)}</td><td>${num(day.landings)}</td><td>${num(day.landingsHome)}</td><td>${num(day.startsOptin - day.startsReturning)}</td><td>${num(day.startsReturning)}</td></tr>`
+        `      <tr${i === 0 ? ' class="today"' : ''}><td>${esc(day.day)}</td><td>${num(day.starts)}</td><td>${num(day.completed - day.completedOffline)}</td><td>${num(day.completedOffline)}</td><td>${num(day.completedStandalone)}</td><td>${num(day.shares)}</td><td>${num(day.landings)}</td><td>${num(day.landingsHome)}</td><td>${num(day.startsOptin - day.startsReturning)}</td><td>${num(day.startsReturning)}</td></tr>`
     )
     .join('\n');
   // the games begun each day, by kind and by language, practice included
-  const playRows = m.days
-    .map((day, i) => `      <tr${i === m.days.length - 1 ? ' class="today"' : ''}><td>${esc(day.day)}</td>${playCells(day.startsBy, day.startsByLang)}</tr>`)
+  const playRows = newest
+    .map((day, i) => `      <tr${i === 0 ? ' class="today"' : ''}><td>${esc(day.day)}</td>${playCells(day.startsBy, day.startsByLang)}</tr>`)
     .join('\n');
   // what was shared, in the list's order, then anything else the data holds
   const kinds = [...SHARE_KINDS, ...Object.keys(w.sharesBy).filter((k) => !(SHARE_KINDS as readonly string[]).includes(k))];
@@ -538,7 +550,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
   const month = m.month;
   const more = extras.more;
 
-  const today = section('today', todaySection(todayOf(m.days, m.readAt)));
+  const today = section('today', todaySection(todayOf(m.days, m.readAt), { soFar: extras.soFar, verdict: extras.verdict }));
   const goal = extras.goal ? section('goal', extras.goal) : '';
   const week = section(
     'week',
@@ -607,11 +619,11 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
       '    <p class="meta">The long tables, for looking things up: each is closed until you click it.</p>',
       refBlock(
         { title: `Every day, last ${DAYS_SHOWN} days`, body: tableOf('<th>Day</th><th>Starts</th><th>Completed</th><th>Offline</th><th>In installed app</th><th>Shares</th><th>Landings</th><th>On a home page</th><th>New</th><th>Returning</th>', rows) },
-        'A row a day, today last: starts, completed, offline, in the installed app, shares, landings, new and returning players.'
+        "A row a day, newest first. Today's row is the day so far. Starts, completed (sent live), offline, in the installed app, shares, landings, new and returning players."
       ),
       refBlock(
         { title: 'Games begun per day, by kind and language', body: tableOf(`<th>Day</th>${PLAY_HEADS}`, playRows) },
-        'A row a day, today last: each kind of game, practice included, and each language.'
+        "A row a day, newest first. Today's row is the day so far. Each kind of game, practice included, and each language."
       ),
       extras.landingDays ? refBlock(extras.landingDays, 'A row a day, today first: a column per word, then where they landed; the week and the 28 days summed.') : '',
       extras.dailySent ? refBlock(extras.dailySent, "A row a day, newest first: the daily's solves, the times sent for it, and the share sent.") : '',
@@ -706,7 +718,7 @@ export async function dailySent(db: D1Like | undefined, now: Date): Promise<Sent
 export function dailySentBlock(rows: Row[], sent: SentDay[] | null | undefined): Block | null {
   if (sent === undefined) return null;
   const title = 'Daily times sent';
-  if (!sent) return { title, body: '    <p class="note">The database could not be read.</p>' };
+  if (!sent) return { title, body: '    <p class="note">The database could not be read.</p>', failed: true };
   const solves = new Map<string, number>();
   for (const r of rows) if (r.event === 'completed' && r.kind === 'daily') solves.set(r.day, (solves.get(r.day) ?? 0) + r.n);
   const times = new Map(sent.map((s) => [new Date(s.day * 1000).toISOString().slice(0, 10), s]));
@@ -723,11 +735,12 @@ export function dailySentBlock(rows: Row[], sent: SentDay[] | null | undefined):
   return {
     title,
     note: "Each day's daily solves beside the times sent for it, newest first.",
-    body: `    <div class="wide"><table><thead><tr><th>Day (UTC)</th><th>Daily solves</th><th>Times sent</th><th>Of them unassisted</th><th>Sent</th></tr></thead><tbody>
+    body: `${cue(5, true)}    <div class="wide"><table><thead><tr><th>Day (UTC)</th><th>Daily solves</th><th>Times sent</th><th>Of them unassisted</th><th>Sent</th></tr></thead><tbody>
 ${body || '      <tr><td colspan="5">None yet</td></tr>'}
     </tbody></table></div>`,
     about:
-      'Daily solves the play lines counted, against the times that reached the database (by the button, or by the switch that sends them). A guide, not a census: an older app, an offline solve or a device left out of the counts sends no play line.'
+      'Daily solves the play lines counted, against the times that reached the database (by the button, or by the switch that sends them). A guide, not a census: an older app, an offline solve or a device left out of the counts sends no play line.',
+    aboutTitle: 'How daily times are counted'
   };
 }
 
@@ -954,6 +967,7 @@ export function adventOf(
   return {
     year,
     phase: adventPhase(year, now),
+    day: utcDay(now),
     counted,
     ...(times === undefined ? {} : { database: times !== null }),
     doors,
@@ -1013,12 +1027,29 @@ export function adventSection(m: AdventMetrics): string {
     number('Shares of a door game', num(m.shares), `${num(m.sharesLine)} of them a door's line; from the app of 25 November 2026 on`),
     number("Landings on the calendar's page", num(m.calendarLandings), '/advent/, /nb/julekalender/, /es/calendario-de-adviento/, from outside the site')
   ].join('\n');
-  const rows = m.doors
-    .map(
-      (d) =>
-        `      <tr><td>${d.door}</td><td>${esc(shortDay(d.date))}</td><td>${d.level ? `${esc(d.level)} ${d.score}` : '—'}</td><td>${num(d.started)}</td><td>${num(d.completed)}</td><td>${pct(d.completionRate)}</td><td>${num(d.times)}</td><td>${clock(d.median)}</td><td>${num(d.landings)}</td><td>${num(d.shares)}</td></tr>`
-    )
-    .join('\n');
+  const doorRow = (d: AdventDoorRow) =>
+    `      <tr><td>${d.door}</td><td>${esc(shortDay(d.date))}</td><td>${d.level ? `${esc(d.level)} ${d.score}` : '—'}</td><td>${num(d.started)}</td><td>${num(d.completed)}</td><td>${pct(d.completionRate)}</td><td>${num(d.times)}</td><td>${clock(d.median)}</td><td>${num(d.landings)}</td><td>${num(d.shares)}</td></tr>`;
+  // the doors open so far stay in view, with the All row; the doors still
+  // to come, all zeros, fold away under a line that says which they are.
+  // A door is open once its day has come (UTC), or once it has a number:
+  // a player a day ahead of UTC opens it the day before
+  const opened = (d: AdventDoorRow) =>
+    m.phase === 'over' || (m.day !== undefined && d.date <= m.day) || d.started + d.completed + (d.times ?? 0) + d.landings + d.shares > 0;
+  const open = m.doors.filter(opened);
+  const toCome = m.doors.filter((d) => !opened(d));
+  const doorHead = '<th>Door</th><th>Day</th><th>Rating</th><th>Begun</th><th>Completed</th><th>Completion</th><th>Times sent</th><th>Median time</th><th>Landings</th><th>Shares</th>';
+  const doorTable = (rows: string) => `${cue(columnsOf(doorHead))}    <div class="wide"><table>
+      <thead><tr>${doorHead}</tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>`;
+  const doorsNamed = (doors: AdventDoorRow[]) => {
+    const first = doors[0].door;
+    const last = doors.at(-1)!.door;
+    return doors.length === 1 ? `Door ${first}` : last - first + 1 === doors.length ? `Doors ${first}–${last}` : `${doors.length} doors`;
+  };
+  const allRow = `      <tr><td>All</td><td></td><td></td><td>${num(m.started)}</td><td>${num(m.completed)}</td><td>${pct(m.completionRate)}</td><td>${num(m.times)}</td><td></td><td>${num(sumOf(m.doors, (d) => d.landings))}</td><td>${num(m.shares)}</td></tr>`;
   // where the calendar's landings came from, the most first: on its page
   // and on a door's address, side by side
   const all = m.landings + m.calendarLandings;
@@ -1037,21 +1068,22 @@ export function adventSection(m: AdventMetrics): string {
   const inView = m.counted === 'failed' || m.counted === 'past';
   return [
     `    <h2>Christmas: the advent calendar ${m.year}</h2>`,
-    `    <p class="meta">${esc(stand)}${inView ? ` ${esc(counts)}` : ''}${esc(database)}</p>`,
+    `    <p class="meta">${keepDates(`${esc(stand)}${inView ? ` ${esc(counts)}` : ''}${esc(database)}`)}</p>`,
     `    <dl class="tiles">\n${numbers}\n    </dl>`,
     block({
       title: 'Every door',
-      body: `    <div class="wide"><table>
-      <thead><tr><th>Door</th><th>Day</th><th>Rating</th><th>Begun</th><th>Completed</th><th>Completion</th><th>Times sent</th><th>Median time</th><th>Landings</th><th>Shares</th></tr></thead>
-      <tbody>
-${rows}
-      <tr><td>All</td><td></td><td></td><td>${num(m.started)}</td><td>${num(m.completed)}</td><td>${pct(m.completionRate)}</td><td>${num(m.times)}</td><td></td><td>${num(sumOf(m.doors, (d) => d.landings))}</td><td>${num(m.shares)}</td></tr>
-      </tbody>
-    </table></div>`
+      body: [
+        doorTable([...open.map(doorRow), allRow].join('\n')),
+        toCome.length
+          ? `    <details class="rest"><summary>${doorsNamed(toCome)}, not open yet: ${toCome.length === 1 ? 'its day and rating' : 'their days and ratings'}</summary>\n${doorTable(toCome.map(doorRow).join('\n'))}\n    </details>`
+          : ''
+      ]
+        .filter(Boolean)
+        .join('\n')
     }),
     block({
       title: "Where the calendar's landings came from",
-      body: `    <div class="wide"><table class="labels">
+      body: `${cue(5)}    <div class="wide"><table class="labels">
       <thead><tr><th>From</th><th>Calendar page</th><th>A door's address</th><th>All</th><th>Of all</th></tr></thead>
       <tbody>
 ${fromRows || '      <tr><td>No landings</td><td>0</td><td>0</td><td>0</td><td>—</td></tr>'}
@@ -1132,17 +1164,27 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
   const rows = rowsOf(answer);
   const advent = await adventFor(env, now, doFetch);
   // help used, levels, practice, countries, versions and hours (adminMore.ts): five small queries of their own
-  const more = moreBlocks(await moreFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)));
+  const moreMetrics = await moreFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID));
+  const more = moreBlocks(moreMetrics);
   // landings per day by word, 28 days (adminMore.ts): one more
   const landingDays = landingDaysBlock(await landingDaysFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)));
   const sent = await dailySent(env.DB, now);
   const metrics = metricsOf(rows, now);
-  // today so far (adminToday.ts, in renderAdmin), toward 100 a day and the launch log's reading (adminGoal.ts): from the rows above, nothing more asked
+  // today so far (adminToday.ts, in renderAdmin; its games begun by this hour from the hours table's rows), toward 100 a day, its verdict and the launch log's reading (adminGoal.ts): from the rows above, nothing more asked
   const today = utcDay(now);
-  const goal = towardSection(towardOf(metrics.days, today), readingOf(metrics.days, today, sent));
+  const toward = towardOf(metrics.days, today);
+  const goal = towardSection(toward, readingOf(metrics.days, today, sent));
   // the calendar's section follows the week while its counts are read, 1 November to 31 January (adventQuery)
   const christmas = { html: adventSection(advent), inSeason: advent.counted === 'read' || advent.counted === 'failed' };
-  const html = renderAdmin(metrics, { goal, christmas, more, landingDays, dailySent: dailySentBlock(rows, sent) });
+  const html = renderAdmin(metrics, {
+    goal,
+    verdict: verdictLine(toward, true),
+    soFar: soFarOf(moreMetrics.byDayHour, metrics.readAt, HOUR_DAYS),
+    christmas,
+    more,
+    landingDays,
+    dailySent: dailySentBlock(rows, sent)
+  });
   return request.method === 'HEAD' ? page('', 200) : page(html);
 }
 
