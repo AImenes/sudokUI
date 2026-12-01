@@ -492,7 +492,7 @@ const ui: Dictionary = {
   "{i} of {n}": "{i} de {n}",
   "r2c3 means row 2, column 3, counted from the top left.": "r2c3 significa fila 2, columna 3, contando desde la esquina superior izquierda.",
   "This step relies on candidates already removed from your board: {list}.": "Este paso se apoya en candidatos ya eliminados de tu tablero: {list}.",
-  "This step relies on candidates already removed from your board: {list}, and {n} more.": "Este paso se apoya en candidatos ya eliminados de tu tablero: {list}, y {n} más.",
+  "This step relies on candidates already removed from your board: {list}, and {n} more.": "Este paso se apoya en candidatos ya eliminados de tu tablero: {list} y {n} más.",
   "{d} from {cells}": "el {d} de {cells}",
   "{digits} from {cells}": "los candidatos {digits} de {cells}",
   "{list} and {last}": "{list} y {last}",

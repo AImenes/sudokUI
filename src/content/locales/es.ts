@@ -2061,7 +2061,7 @@ const es: LearnLocale = {
     "{name} example on a sudoku board": "Ejemplo de {name} en un tablero de sudoku",
     "Puzzle: {credit}.": "Sudoku: {credit}.",
     "In this puzzle the position comes after harder steps.": "En este sudoku, la posición llega después de pasos más difíciles.",
-    "Earlier steps already removed {list}.": "Pasos anteriores ya eliminaron {list}.",
+    "Earlier steps already removed {list}.": "Los pasos anteriores ya eliminaron {list}.",
     "{d} from {cells}": "el {d} de {cells}",
     "{digits} from {cells}": "los candidatos {digits} de {cells}",
     "{list} and {last}": "{list} y {last}",

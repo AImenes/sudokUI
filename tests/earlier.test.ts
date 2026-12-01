@@ -56,7 +56,7 @@ describe("a worked example names the candidates earlier steps removed", () => {
     };
     expect(text('en')).toBe('Earlier steps already removed 8 from r7c7 (W-Wing).');
     expect(text('nb')).toBe('Tidligere steg har allerede fjernet 8 fra r7c7 (W-Wing).');
-    expect(text('es')).toBe('Pasos anteriores ya eliminaron el 8 de r7c7 (W-Wing).');
+    expect(text('es')).toBe('Los pasos anteriores ya eliminaron el 8 de r7c7 (W-Wing).');
     // the technique is a piece of its own, which the pages link to its page
     expect(earlierLine(ex.earlier, LT.en)!.line).toEqual(['Earlier steps already removed 8 from r7c7 (', { tech: 'W_WING' }, ').']);
   });
@@ -105,7 +105,7 @@ describe("a worked example names the candidates earlier steps removed", () => {
       'Earlier steps already removed 2 and 4 from r7c9 and r8c9 (Naked Triple).'
     );
     expect(piecesText(earlierLine(EXAMPLES.HIDDEN_TRIPLE!.earlier, LT.es)!.line, LT.es.techName)).toBe(
-      'Pasos anteriores ya eliminaron los candidatos 2 y 4 de r7c9 y r8c9 (Trío desnudo).'
+      'Los pasos anteriores ya eliminaron los candidatos 2 y 4 de r7c9 y r8c9 (Trío desnudo).'
     );
   });
 
@@ -137,7 +137,7 @@ describe("a worked example names the candidates earlier steps removed", () => {
       '<p class="earlier">Tidligere steg har allerede fjernet 8 fra r7c7 (<a href="/nb/learn/w-wing/">W-Wing</a>).</p>'
     );
     expect(pages.get('es/learn/xy-wing/index.html')).toContain(
-      '<p class="earlier">Pasos anteriores ya eliminaron el 8 de r7c7 (<a href="/es/learn/w-wing/">W-Wing</a>).</p>'
+      '<p class="earlier">Los pasos anteriores ya eliminaron el 8 de r7c7 (<a href="/es/learn/w-wing/">W-Wing</a>).</p>'
     );
     // none where nothing is lacking
     for (const lang of ['', 'nb/', 'es/']) expect(pages.get(`${lang}learn/x-wing/index.html`), lang).not.toContain('class="earlier"');
@@ -354,7 +354,7 @@ describe('a hint says when it relies on candidates already removed from the boar
     const board = boardOf(puzzle, g.values, g.cands);
     expect(lineOf(board, step, 'en', puzzle)).toBe('This step relies on candidates already removed from your board: 3 from r8c2, and 3 more.');
     expect(lineOf(board, step, 'nb', puzzle)).toBe('Dette steget bygger på kandidater som allerede er fjernet fra brettet ditt: 3 fra r8c2, og 3 til.');
-    expect(lineOf(board, step, 'es', puzzle)).toBe('Este paso se apoya en candidatos ya eliminados de tu tablero: el 3 de r8c2, y 3 más.');
+    expect(lineOf(board, step, 'es', puzzle)).toBe('Este paso se apoya en candidatos ya eliminados de tu tablero: el 3 de r8c2 y 3 más.');
     // with r8c2 showing a 3 (no longer the step's whole), the 5 gone from
     // the other two corners is named once
     const back = boardOf(puzzle, g.values, Array.from(g.cands, (c, i) => (i === 64 ? c | bit(3) : c)));
