@@ -145,6 +145,8 @@ const LAYOUT: Layout = {
 };
 
 const P = LIGHT;
+/** a candidate earlier steps removed: its digit faint, a level line through it (src/content/earlier.ts) */
+const GHOST = { digit: '#aab0bd', line: '#8a92a3', half: 5 };
 const f = (n: number) => n.toFixed(1);
 /**
  * The diagrams are small (a cell is about 38 CSS px on a phone, 60 on a
@@ -381,6 +383,14 @@ export function boardSvg(example: BoardPicture, title: string, opts: BoardOption
   // step names, a shape as well as a colour
   const texts: string[] = [];
   const bars: string[] = [];
+  // a worked example's candidates its digits allow that earlier steps of
+  // its solve path removed (src/content/earlier.ts): each faint and
+  // struck through in its own spot, under the grid lines, the arrows and
+  // the digits, and never a hint's mark: a removal is a ring with a
+  // diagonal bar (G3), this a level line and no shape. A picture of a
+  // player's board has none
+  const gone = new Map<number, number>();
+  for (const e of example.earlier ?? []) for (const { cell, digit } of e.removed) gone.set(cell, (gone.get(cell) ?? 0) | (1 << (digit - 1)));
   for (let cell = 0; cell < 81; cell++) {
     const value = Number(example.values[cell]);
     if (value) {
@@ -403,6 +413,13 @@ export function boardSvg(example: BoardPicture, title: string, opts: BoardOption
       continue;
     }
     for (let digit = 1; digit <= 9; digit++) {
+      if (!pencil && (gone.get(cell) ?? 0) & ~example.cands[cell] & (1 << (digit - 1))) {
+        const cd = { cell, digit };
+        parts.push(
+          `<text x="${f(candX(cd))}" y="${f(candY(cd) + 4.4)}" class="gh" font-size="13" fill="${GHOST.digit}">${digit}</text>`,
+          `<rect class="gs" x="${f(candX(cd) - GHOST.half)}" y="${f(candY(cd) - 1)}" width="${f(2 * GHOST.half)}" height="1.3" fill="${GHOST.line}"/>`
+        );
+      }
       if (!(example.cands[cell] & (1 << (digit - 1)))) continue;
       const cd = { cell, digit };
       const kind = drawn.cands.get(cell)?.get(digit);

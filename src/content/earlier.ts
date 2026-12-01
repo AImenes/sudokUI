@@ -10,9 +10,10 @@
 // faintly struck through (src/content/boardSvg.ts). In a game, a hint whose
 // pattern uses a cell the player's board shows without such a candidate
 // says so under the hint (src/ui/HintPanel.tsx).
-import { PEERS, bit } from '../engine/board';
+import { PEERS, bit, cellName } from '../engine/board';
 import type { CellDigit, Step } from '../engine/steps';
 import type { Tech } from '../engine/ratings';
+import type { LearnText } from './learnLocale';
 
 /** one earlier step of the solve path, and the candidates it removed that the example's board would otherwise show */
 export interface EarlierStep {
@@ -47,20 +48,31 @@ export function lacking(values: ArrayLike<number>, cands: ArrayLike<number>, cel
   return out;
 }
 
-/** one digit and the cells it is gone from */
+/** digits and the cells they are all gone from */
 export interface Removal {
-  digit: number;
+  digits: number[];
   cells: number[];
 }
 
-/** candidates by digit, digits ascending, each digit's cells ascending */
-export function byDigit(cds: readonly CellDigit[]): Removal[] {
+/**
+ * Candidates as removals: each digit's cells, and digits gone from the
+ * same cells together ("2 and 4 from r7c9 and r8c9"), in the order of
+ * their first digit; digits and cells ascending
+ */
+export function removalsOf(cds: readonly CellDigit[]): Removal[] {
   const cells = new Map<number, Set<number>>();
   for (const { cell, digit } of cds) {
     if (!cells.has(digit)) cells.set(digit, new Set());
     cells.get(digit)!.add(cell);
   }
-  return [...cells.keys()].sort((a, b) => a - b).map((digit) => ({ digit, cells: [...cells.get(digit)!].sort((a, b) => a - b) }));
+  const out: Removal[] = [];
+  for (const digit of [...cells.keys()].sort((a, b) => a - b)) {
+    const these = [...cells.get(digit)!].sort((a, b) => a - b);
+    const same = out.find((r) => r.cells.join() === these.join());
+    if (same) same.digits.push(digit);
+    else out.push({ digits: [digit], cells: these });
+  }
+  return out;
 }
 
 /** the removals of one technique's earlier steps */
@@ -80,11 +92,11 @@ export function earlierGroups(earlier: readonly EarlierStep[]): EarlierGroup[] {
     }
     of.get(e.tech)!.push(...e.removed);
   }
-  return order.map((tech) => ({ tech, removals: byDigit(of.get(tech)!) }));
+  return order.map((tech) => ({ tech, removals: removalsOf(of.get(tech)!) }));
 }
 
 /** how many candidates a list of removals names */
-export const countOf = (removals: readonly Removal[]) => removals.reduce((n, r) => n + r.cells.length, 0);
+export const countOf = (removals: readonly Removal[]) => removals.reduce((n, r) => n + r.digits.length * r.cells.length, 0);
 
 /** how many candidates a line names before it folds the rest away */
 export const FEW = 3;
@@ -92,8 +104,8 @@ export const FEW = 3;
 /**
  * The removals a line names, in order, and the rest: a removal is named
  * while the line names at most `few` candidates (the first always is,
- * however many cells it has), and once one is left out, so is every one
- * after it
+ * however many it has), and once one is left out, so is every one after
+ * it
  */
 export function fold<T extends { removals: Removal[] }>(groups: readonly T[], few = FEW): { shown: T[]; rest: T[]; more: number } {
   const shown: T[] = [];
@@ -104,9 +116,10 @@ export function fold<T extends { removals: Removal[] }>(groups: readonly T[], fe
     const keep: Removal[] = [];
     const drop: Removal[] = [];
     for (const r of g.removals) {
-      if (!full && (named === 0 || named + r.cells.length <= few)) {
+      const n = countOf([r]);
+      if (!full && (named === 0 || named + n <= few)) {
         keep.push(r);
-        named += r.cells.length;
+        named += n;
       } else {
         full = true;
         drop.push(r);
@@ -120,20 +133,27 @@ export function fold<T extends { removals: Removal[] }>(groups: readonly T[], fe
 
 /** the words a list of removals is written with, in the reader's language */
 export interface RemovalWords {
-  /** "8 from r7c7", "8 fra r7c7", "el 8 de r7c7" */
-  from: (digit: number, cells: string) => string;
+  /** "8 from r7c7": one digit */
+  one: (d: number, cells: string) => string;
+  /** "2 and 4 from r7c9": several */
+  many: (digits: string, cells: string) => string;
   /** "r7c7 and r9c7": the last item joined on */
   and: (list: string, last: string) => string;
 }
 
 /** "a", "a and b", "a, b and c" */
-export function listWith(items: readonly string[], w: RemovalWords): string {
-  return items.length < 2 ? items.join('') : w.and(items.slice(0, -1).join(', '), items[items.length - 1]);
+export function listWith(items: readonly (string | number)[], w: RemovalWords): string {
+  return items.length < 2 ? items.join('') : w.and(items.slice(0, -1).join(', '), String(items[items.length - 1]));
 }
 
-/** "8 from r7c7 and r9c7, 6 from r2c3" */
-export function removalsText(removals: readonly Removal[], w: RemovalWords, name: (cell: number) => string): string {
-  return removals.map((r) => w.from(r.digit, listWith(r.cells.map(name), w))).join(', ');
+/** "8 from r7c7 and r9c7, 2 and 4 from r2c3" */
+export function removalsText(removals: readonly Removal[], w: RemovalWords, name: (cell: number) => string = cellName): string {
+  return removals
+    .map((r) => {
+      const cells = listWith(r.cells.map(name), w);
+      return r.digits.length === 1 ? w.one(r.digits[0], cells) : w.many(listWith(r.digits, w), cells);
+    })
+    .join(', ');
 }
 
 /** the cells a step's pattern uses: its pattern, the cells it acts through, and its fins */
@@ -149,3 +169,57 @@ export function patternCells(step: Step): number[] {
 export function reliedOn(step: Step, values: ArrayLike<number>, cands: ArrayLike<number>): CellDigit[] {
   return lacking(values, cands, patternCells(step).filter((cell) => !values[cell]));
 }
+
+/** a piece of a line: text, or a technique's name, which the page links to its own */
+export type Piece = string | { tech: Tech };
+
+/** the line a worked example shows above its explanation, and what it folds away */
+export interface EarlierLine {
+  /** "Earlier steps already removed 8 from r7c7 (W-Wing).", the technique a link */
+  line: Piece[];
+  /** the rest, one entry per technique: "6 from r2c3 and r2c5 (Naked Pair)" */
+  rest: Piece[][];
+  /** how many candidates the rest names */
+  more: number;
+}
+
+/** "8 from r7c7 (W-Wing)" */
+const groupPieces = (g: EarlierGroup, w: RemovalWords): Piece[] => [`${removalsText(g.removals, w)} (`, { tech: g.tech }, ')'];
+
+/** neighbouring text pieces as one */
+function joined(pieces: Piece[]): Piece[] {
+  const out: Piece[] = [];
+  for (const p of pieces) {
+    if (p === '') continue;
+    if (typeof p === 'string' && typeof out[out.length - 1] === 'string') out[out.length - 1] += p;
+    else out.push(p);
+  }
+  return out;
+}
+
+/** where a sentence's list goes, while the sentence is filled in around it */
+const HOLE = '\u0001';
+
+/**
+ * The line a worked example shows above its explanation, in the Learn
+ * section's language (src/content/learnLocale.ts), or null when no earlier
+ * step removed anything the position lacks: the first few removals, by
+ * technique in the order the solve path first used it, and the rest folded
+ * away, one entry per technique
+ */
+export function earlierLine(earlier: readonly EarlierStep[] | undefined, lt: LearnText): EarlierLine | null {
+  if (!earlier?.length) return null;
+  const w: RemovalWords = {
+    one: (d, cells) => lt.s('{d} from {cells}', { d, cells }),
+    many: (digits, cells) => lt.s('{digits} from {cells}', { digits, cells }),
+    and: (list, last) => lt.s('{list} and {last}', { list, last })
+  };
+  const { shown, rest, more } = fold(earlierGroups(earlier));
+  const [before, after] = lt.s('Earlier steps already removed {list}.', { list: HOLE }).split(HOLE);
+  const list = shown.flatMap((g, i) => [...(i ? ['; '] : []), ...groupPieces(g, w)]);
+  return { line: joined([before, ...list, after]), rest: rest.map((g) => joined(groupPieces(g, w))), more };
+}
+
+/** a line as plain text, each technique by its name */
+export const piecesText = (pieces: readonly Piece[], name: (tech: Tech) => string) =>
+  pieces.map((p) => (typeof p === 'string' ? p : name(p.tech))).join('');

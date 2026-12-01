@@ -30,6 +30,8 @@ import { PRIVACY, PRIVACY_URL } from './privacy';
 import { WHY, WHY_URL } from './why';
 import { EXAMPLES } from './examples';
 import { boardSvg, legendOf, swatchCss, BOARD_SIZE } from './boardSvg';
+import { earlierLine } from './earlier';
+import type { Piece } from './earlier';
 import { FREQUENCY, byWorth } from './frequency';
 import { solveTimeTables } from './solveTimes';
 import { ogCard } from './home';
@@ -237,6 +239,10 @@ figure img{display:block;width:100%;max-width:520px;height:auto;border-radius:8p
 figcaption{color:var(--muted);font-size:15px;margin-top:8px}
 .key{display:inline-block;max-width:100%;margin-right:14px;vertical-align:top}
 .key i{display:inline-block;box-sizing:border-box;width:11px;height:11px;border-radius:50%;margin:0 6px 0 2px;vertical-align:-1px}
+.earlier{font-size:15px}
+details.earlier{margin:-8px 0 14px}
+details.earlier summary{cursor:pointer;color:var(--accent)}
+details.earlier ul{margin:4px 0 0;padding-left:22px}
 h3{font-size:18px;line-height:1.35;margin:26px 0 6px}
 .kin{color:var(--muted);font-size:15px;margin:-4px 0 6px}
 .techs .kin{font-size:14px;margin:0}
@@ -418,12 +424,25 @@ function workedExample(lt: LearnText, tech: Tech): string {
   const legend = keys
     .map((l) => `<span class="key">${l.kind === 'note' ? '' : `<i style="${swatchCss(l)}"></i>`}${esc(l.label)}</span>`)
     .join(' ');
+  // the candidates its digits allow that earlier steps removed, each
+  // technique linked to its page, and the rest folded away (src/content/earlier.ts)
+  const earlier = earlierLine(example.earlier, lt);
+  const piece = (p: Piece) => (typeof p === 'string' ? esc(p) : `<a href="${techUrl(p.tech, lt.lang)}">${esc(lt.techName(p.tech))}</a>`);
+  const before = earlier
+    ? `      <p class="earlier">${earlier.line.map(piece).join('')}</p>
+${
+  earlier.more
+    ? `      <details class="earlier"><summary>${esc(lt.s('and {n} more', { n: earlier.more }))}</summary><ul>${earlier.rest.map((r) => `<li>${r.map(piece).join('')}</li>`).join('')}</ul></details>
+`
+    : ''
+}`
+    : '';
   return `      <h2>${esc(lt.s('Worked example'))}</h2>
       <figure>
         <img src="${diagramUrl(tech)}" width="${BOARD_SIZE}" height="${BOARD_SIZE}" alt="${esc(`${diagramTitle(tech, lt)}. ${text}`)}" />
         <figcaption>${legend}</figcaption>
       </figure>
-      <p>${esc(text)}</p>
+${before}      <p>${esc(text)}</p>
       <p class="meta">${esc(lt.s("Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.", { n: example.stepIndex + 1 }))}${
         example.credit ? ` ${esc(lt.s('Puzzle: {credit}.', { credit: example.credit }))}` : ''
       }${

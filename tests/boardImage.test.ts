@@ -175,7 +175,12 @@ describe('a picture of the board', () => {
     for (const [tech, ex] of examples) {
       const title = `${TECHS[tech].name} example`;
       const picture = positionSvg({ cells: struckOf(ex), autoCandidates: true, step: ex.step, title });
-      expect(unmasked(picture), tech).toBe(unmasked(boardSvg(ex, title)));
+      // but for the candidates earlier steps of the example's solve path
+      // removed, which only a worked example's diagram strikes through
+      // (src/content/earlier.ts): a player's board has no such steps
+      const { earlier, ...diagram } = ex;
+      expect(unmasked(picture), tech).toBe(unmasked(boardSvg(diagram, title)));
+      if (earlier) expect(unmasked(picture), tech).not.toBe(unmasked(boardSvg(ex, title)));
     }
   });
 

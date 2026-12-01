@@ -17,6 +17,8 @@ import { GLOSSARY, GLOSSARY_GROUPS } from '../content/glossary';
 import { techSlug, slugify } from '../content/slugs';
 import { linkGlossary } from '../content/glossaryLinks';
 import { boardSvg, legendOf, swatchStyle, Example } from '../content/boardSvg';
+import { earlierLine } from '../content/earlier';
+import type { Piece } from '../content/earlier';
 import { share, worth } from '../content/frequency';
 import { useStats, learnNextScore } from '../state/stats';
 import { solveTimeTables } from '../content/solveTimes';
@@ -61,11 +63,14 @@ function WorkedExample({
   tech,
   example,
   onOpen,
+  onTech,
   lt
 }: {
   tech: Tech;
   example: Example;
   onOpen: (tech: Tech) => void;
+  /** open another technique in the list */
+  onTech: (tech: Tech) => void;
   lt: LearnText;
 }) {
   const title = lt.s('{name} example on a sudoku board', { name: lt.techName(tech) });
@@ -75,6 +80,17 @@ function WorkedExample({
   );
   const step = localStep(tech, example);
   const text = describe(step);
+  // the candidates its digits allow that earlier steps removed, which the
+  // board draws faintly struck through (src/content/earlier.ts)
+  const earlier = useMemo(() => earlierLine(example.earlier, lt), [example, lt]);
+  const piece = (p: Piece, i: number) =>
+    typeof p === 'string' ? (
+      <React.Fragment key={i}>{p}</React.Fragment>
+    ) : (
+      <button key={i} className="learn-link term" onClick={() => onTech(p.tech)}>
+        {lt.techName(p.tech)}
+      </button>
+    );
   return (
     <figure className="learn-example">
       <span className="learn-label">{lt.s('Worked example')}</span>
@@ -88,6 +104,21 @@ function WorkedExample({
             </span>
           ))}
         </span>
+        {earlier && (
+          <div className="learn-earlier">
+            <p>{earlier.line.map(piece)}</p>
+            {earlier.more > 0 && (
+              <details>
+                <summary>{lt.s('and {n} more', { n: earlier.more })}</summary>
+                <ul>
+                  {earlier.rest.map((r, i) => (
+                    <li key={i}>{r.map(piece)}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+        )}
         <span>{text}</span>
         {example.credit && <span className="learn-see"> {lt.s('Puzzle: {credit}.', { credit: example.credit })}</span>}
         {example.afterHarder && (
@@ -280,6 +311,7 @@ function TechniqueList({
   onExample,
   onScan,
   onTerm,
+  onTech,
   lt
 }: {
   focus?: Tech;
@@ -296,6 +328,8 @@ function TechniqueList({
   /** look for the technique in the running game; absent when no game is on */
   onScan?: (tech: Tech) => void;
   onTerm: (id: string) => void;
+  /** open a technique in the list, unfolded */
+  onTech: (tech: Tech) => void;
   lt: LearnText;
 }) {
   const [examples, setExamples] = useState<Examples>(() => loadedExamples ?? {});
@@ -460,7 +494,7 @@ function TechniqueList({
                     <Linked text={doc.spot} onTerm={onTerm} lt={lt} />
                   </p>
                   {examples[tech] && (open.has(tech) || (!!query && matches <= 3)) && (
-                    <WorkedExample tech={tech} example={examples[tech]!} onOpen={onExample} lt={lt} />
+                    <WorkedExample tech={tech} example={examples[tech]!} onOpen={onExample} onTech={onTech} lt={lt} />
                   )}
                   {needed && <p className="learn-aka">{lt.s('Needed in {freq} that sudokUI generates.', { freq: needed })}</p>}
                   {aka.length > 0 && <p className="learn-aka">{lt.s('Also called {list}.', { list: aka.join(', ') })}</p>}
@@ -783,6 +817,7 @@ export function LearnDialog({
             onExample={onExample}
             onScan={onScan}
             onTerm={openTerm}
+            onTech={openTech}
             lt={lt}
           />
         )}
