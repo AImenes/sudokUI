@@ -494,8 +494,9 @@ const FROM_HOSTS: [LandingFrom, string[]][] = [
       'menneske.no'
     ]
   ],
-  // directories that list apps (docs/reach-plan-2026-11.md)
-  ['directory', ['alternativeto.net', 'saashub.com', 'producthunt.com', 'pwa.directory', 'pwastore.io', 'store.app']],
+  // directories that list apps (docs/reach-plan-2026-11.md), and the two
+  // that approached the owner, vetted.host and myslop.shop (1 December 2026)
+  ['directory', ['alternativeto.net', 'saashub.com', 'producthunt.com', 'pwa.directory', 'pwastore.io', 'store.app', 'vetted.host', 'myslop.shop']],
   // the Norwegian news sites a pitch would go to (the same plan)
   ['press', ['kode24.no', 'tu.no', 'aftenposten.no']],
   ['search', ['bing.com', 'duckduckgo.com', 'ecosia.org', 'startpage.com', 'search.brave.com', 'qwant.com', 'search.yahoo.com', 'm.baidu.com', 'kagi.com', 'ya.ru', 'search.naver.com', 'search.seznam.cz']]

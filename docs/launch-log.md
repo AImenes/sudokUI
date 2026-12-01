@@ -57,7 +57,7 @@ shows as ([launch-posts-2026-12.md](launch-posts-2026-12.md)).
 |---|---|
 | Google, Bing, DuckDuckGo and the other big search engines | `search` |
 | The Enjoy Sudoku forum | `enjoysudoku` |
-| AlternativeTo, SaaSHub, Product Hunt, pwa.directory, PWA Store, store.app | `directory` |
+| AlternativeTo, SaaSHub, Product Hunt, pwa.directory, PWA Store, store.app, vetted.host, myslop.shop | `directory` |
 | menneske.no, sudokuwiki.org, SudokuPad, sudoku.coach and a few more sudoku sites | `sudoku` |
 | kode24, Teknisk Ukeblad (tu.no), Aftenposten | `press` |
 | Lemmy (lemmy.world, lemmy.ml), Mastodon (mastodon.social, snabelen.no and a few more large servers) | `fediverse` |

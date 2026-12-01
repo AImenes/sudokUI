@@ -388,7 +388,7 @@ const FROM_LABELS: Record<LandingFrom | '', string> & Record<string, string | un
   mail: 'A mail app or webmail',
   github: 'GitHub',
   sudoku: 'Another sudoku site (menneske.no among them)',
-  directory: 'An app directory (AlternativeTo, SaaSHub, Product Hunt and the like)',
+  directory: 'An app directory (AlternativeTo, SaaSHub, Product Hunt, vetted.host, myslop.shop and the like)',
   fediverse: 'Lemmy or Mastodon',
   press: 'A news site (kode24, Teknisk Ukeblad, Aftenposten)',
   poster: "Paper: a poster's or a flyer's QR code (the poster tag on the link)",

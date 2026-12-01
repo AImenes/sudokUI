@@ -574,6 +574,22 @@ describe('the landing count', () => {
       ['https://pwa.directory/', 'directory'],
       ['https://pwastore.io/', 'directory'],
       ['https://store.app/', 'directory'],
+      // the two directories that approached the owner (1 December 2026), a subdomain included
+      ['https://vetted.host/', 'directory'],
+      ['https://www.vetted.host/apps/sudokui', 'directory'],
+      ['https://myslop.shop/', 'directory'],
+      ['https://www.myslop.shop/p/sudokui?ref=x', 'directory'],
+      ['https://notvetted.host/', 'other'],
+      ['https://myslop.shop.evil.example/', 'other'],
+      ['https://vetted.hosting/', 'other'],
+      // the social sites a post goes to: Instagram, Threads, X, LinkedIn, YouTube, Bluesky
+      ['https://l.instagram.com/', 'social'],
+      ['https://www.threads.net/', 'social'],
+      ['https://www.threads.com/', 'social'],
+      ['https://t.co/abc', 'social'],
+      ['https://www.linkedin.com/feed/', 'social'],
+      ['https://www.youtube.com/', 'social'],
+      ['https://bsky.app/profile/x', 'social'],
       ['https://lemmy.world/c/sudoku', 'fediverse'],
       ['https://lemmy.ml/', 'fediverse'],
       ['https://mastodon.social/', 'fediverse'],
@@ -1090,7 +1106,7 @@ describe('the dashboard', () => {
     expect(html).toContain('<tr><td>2026-10-12</td><td>3</td><td>2</td><td>0</td><td>1</td><td>0</td><td>2</td><td>3</td><td>1</td><td>0</td></tr>');
     // where landings came from: on a home page, on a share page, both
     expect(html).toContain("<tr><td>A search engine (and links Google's own redirect passed on)</td><td>4</td><td>0</td><td>4</td><td>50%</td></tr>");
-    expect(html).toContain('<tr><td>An app directory (AlternativeTo, SaaSHub, Product Hunt and the like)</td><td>1</td><td>2</td><td>3</td><td>38%</td></tr>');
+    expect(html).toContain('<tr><td>An app directory (AlternativeTo, SaaSHub, Product Hunt, vetted.host, myslop.shop and the like)</td><td>1</td><td>2</td><td>3</td><td>38%</td></tr>');
     expect(html).toContain('<tr><td>Lemmy or Mastodon</td><td>0</td><td>1</td><td>1</td><td>13%</td></tr>');
     // the every-day table's home column
     expect(html).toContain('<th>Landings</th><th>On a home page</th>');
