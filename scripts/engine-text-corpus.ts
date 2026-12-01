@@ -141,7 +141,7 @@ if (args[0] === 'puzzles') {
   const shards = join(process.cwd(), '.corpus-shards');
   rmSync(shards, { recursive: true, force: true });
   mkdirSync(shards, { recursive: true });
-  const viteNode = join(process.cwd(), 'node_modules/vite-node/vite-node.mjs');
+  const viteNode = join(process.cwd(), 'node_modules/vite-node/dist/cli.mjs');
   const started = Date.now();
   await Promise.all(
     Array.from({ length: workers }, (_, i) => {
@@ -150,7 +150,7 @@ if (args[0] === 'puzzles') {
         [viteNode, fileURLToPath(import.meta.url), '--worker', listFile, join(shards, `${i}.json`), lang, String(i), String(workers)],
         { stdio: 'inherit' }
       );
-      return new Promise<void>((resolve) => child.on('exit', () => resolve()));
+      return new Promise<void>((resolve, reject) => child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`a worker stopped with exit code ${code}`)))));
     })
   );
   const all: Record<number, string[]> = {};

@@ -70,13 +70,13 @@ if (workerAt >= 0) {
   rmSync(SHARDS, { recursive: true, force: true });
   mkdirSync(SHARDS, { recursive: true });
   console.log(`${workers} workers × ${minutes} minutes, for ${SEEDED_LEVELS.join(', ')}`);
-  const viteNode = join(process.cwd(), 'node_modules/vite-node/vite-node.mjs');
+  const viteNode = join(process.cwd(), 'node_modules/vite-node/dist/cli.mjs');
   const children = Array.from({ length: workers }, (_, i) => {
     const file = join(SHARDS, `${i}.json`);
     const child = spawn(process.execPath, [viteNode, fileURLToPath(import.meta.url), '--worker', String(minutes), file], {
       stdio: 'inherit'
     });
-    return new Promise<void>((resolve) => child.on('exit', () => resolve()));
+    return new Promise<void>((resolve, reject) => child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`a worker stopped with exit code ${code}`)))));
   });
   const progress = setInterval(() => {
     const counts = SEEDED_LEVELS.map((l) => {

@@ -242,21 +242,60 @@ export async function checkResult(body: unknown, no: number, daily: Published, n
 /** submissions allowed per address per window, in this isolate's memory */
 export const RATE_LIMIT = { count: 20, windowMs: 10 * 60 * 1000 };
 
+/** the most addresses one limiter keeps; past it the expired go first, then the oldest */
+export const RATE_LIMIT_KEYS = 10_000;
+
+/**
+ * What an address is counted under: an IPv4 address as it is, an IPv6
+ * address by its first 64 bits. One household or one server holds a whole
+ * /64 and can send from any of its 2^64 addresses, so counting each alone
+ * would let one sender pass any limit; lower case, '::' written out.
+ */
+export function rateKeyOf(address: string): string {
+  const a = address.trim().toLowerCase();
+  if (!a.includes(':')) return a;
+  // an IPv4 address in IPv6 dress, ::ffff:203.0.113.7, is that IPv4 address
+  const mapped = /^(?:0{0,4}:){0,4}:?(?:0{0,4}:)?ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(a);
+  if (mapped) return mapped[1];
+  const [head, tail = ''] = a.split('%')[0].split('::');
+  const left = head ? head.split(':') : [];
+  const right = a.includes('::') && tail ? tail.split(':') : [];
+  // an IPv4 address written into the last 32 bits counts as two groups
+  const groups = (xs: string[]) => xs.reduce((n, x) => n + (x.includes('.') ? 2 : 1), 0);
+  const fill = a.includes('::') ? Math.max(0, 8 - groups(left) - groups(right)) : 0;
+  const all = [...left, ...Array.from({ length: fill }, () => '0'), ...right];
+  return all.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
 /**
  * A limiter for one route: true when an address has sent more than the
  * allowance within its window. The counts live in this isolate's memory
- * only, keyed by the address for the length of the window and cleared
- * wholesale when they grow past ten thousand; nothing is written anywhere.
- * The telemetry route (telemetry.ts) keeps one of its own.
+ * only, keyed by rateKeyOf for the length of the window; nothing is
+ * written anywhere. Past RATE_LIMIT_KEYS addresses the expired are let go,
+ * then the oldest, over its limit or not, one at a time: a flood of new
+ * addresses pushes out only as many as it brings, never the whole table.
+ * The limit that holds across isolates is Cloudflare's to give (a rate
+ * limiting rule or binding); this one only slows one sender down.
+ * The telemetry route (telemetry.ts) and the reports' (feedback.ts) keep
+ * one each.
  */
 export function makeRateLimiter(limit: { count: number; windowMs: number }): (address: string | null, now: number) => boolean {
   const seen = new Map<string, { count: number; until: number }>();
   return (address, now) => {
     if (!address) return false;
-    if (seen.size > 10_000) seen.clear();
-    const entry = seen.get(address);
+    const key = rateKeyOf(address);
+    const entry = seen.get(key);
     if (!entry || entry.until <= now) {
-      seen.set(address, { count: 1, until: now + limit.windowMs });
+      if (entry) seen.delete(key);
+      if (seen.size >= RATE_LIMIT_KEYS) {
+        for (const [k, e] of seen) if (e.until <= now) seen.delete(k);
+        // a Map keeps the order its keys came in: the first is the oldest
+        for (const k of seen.keys()) {
+          if (seen.size < RATE_LIMIT_KEYS) break;
+          seen.delete(k);
+        }
+      }
+      seen.set(key, { count: 1, until: now + limit.windowMs });
       return false;
     }
     entry.count++;
@@ -264,7 +303,6 @@ export function makeRateLimiter(limit: { count: number; windowMs: number }): (ad
   };
 }
 
-/** true when this address has sent too many results lately; nothing is stored beyond the window */
 export const rateLimited = makeRateLimiter(RATE_LIMIT);
 
 // ---- the routes -----------------------------------------------------------------

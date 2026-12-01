@@ -273,6 +273,21 @@ describe('the telemetry route', () => {
     expect(checkBatch(good())).toBeNull();
   });
 
+  it('takes and writes nothing from a post another site made, or one that is not JSON', async () => {
+    const events = memoryEvents();
+    for (const headers of <Record<string, string>[]>[{ 'sec-fetch-site': 'cross-site' }, { 'sec-fetch-site': 'same-site' }, { 'content-type': 'text/plain;charset=UTF-8' }, { 'content-type': '' }]) {
+      expect((await handleTelemetry(post([good()], headers), events))!.status, JSON.stringify(headers)).toBe(204);
+    }
+    expect(events.points).toHaveLength(0);
+    // the app's own: same-origin, or a browser that does not say
+    expect((await handleTelemetry(post([good()], { 'sec-fetch-site': 'same-origin' }), events))!.status).toBe(204);
+    expect((await handleTelemetry(post([good()]), events))!.status).toBe(204);
+    expect(events.points).toHaveLength(2);
+    // no more events in one request than the app sends
+    expect((await handleTelemetry(post(Array.from({ length: BATCH_MAX + 1 }, () => good())), events))!.status).toBe(400);
+    expect(BATCH_MAX).toBe(POINTS_MAX);
+  });
+
   it('folds identical events first, and writes at most the points one invocation may', async () => {
     const events = memoryEvents();
     const same = Array.from({ length: BATCH_MAX }, () => good());

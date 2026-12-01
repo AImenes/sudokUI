@@ -30,9 +30,11 @@
  *
  * Nothing here identifies a player. No IP is written: the rate limit per
  * address lives in this isolate's memory, as the daily's does. No token,
- * no cookie, no header beyond the country and the user agent is read, and
- * the user agent only to tell a person's browser from a crawler, a
- * headless browser or an audit tool, whose lines are not written.
+ * no cookie, no header beyond the country, the user agent, Sec-Fetch-Site
+ * and the content type is read: the user agent only to tell a person's
+ * browser from a crawler, a headless browser or an audit tool, the other
+ * two only to tell the app's own post from one another site's page made,
+ * and none of those lines are written.
  *
  * The share route counts a `landing` point of its own (countLanding) when
  * a browser arrives at /p/<puzzle> or /daily/<date> from outside the site:
@@ -121,11 +123,17 @@ export const ALONE = 'alone';
 export const PLAY_LANGS = ['en', 'nb', 'es'] as const;
 export type PlayLang = (typeof PLAY_LANGS)[number];
 
-/** the most events one request may carry */
-export const BATCH_MAX = 250;
+/**
+ * the most events one request may carry: what the app sends at most
+ * (src/state/telemetry.ts, BATCH_MAX), and no more than the points one
+ * invocation may write. Identical events fold into one point with their
+ * count (fold), so a larger batch would let one request count as hundreds
+ * of starts or solves on the dashboard
+ */
+export const BATCH_MAX = 25;
 /** the most points one invocation may write: WAE's limit on writeDataPoint */
 export const POINTS_MAX = 25;
-/** the most a batch may weigh on the wire: 250 events of about a hundred bytes */
+/** the most a batch may weigh on the wire: well over 25 events of about a hundred bytes */
 export const BODY_MAX = 32 * 1024;
 /** a version as package.json writes it, 1.0.0, or a build tag; never long, never free text */
 export const VERSION = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$/;
@@ -710,6 +718,14 @@ export async function handleTelemetry(request: Request, dataset: AnalyticsEngine
   if (request.method !== 'POST') return json({ error: 'method' }, 405, { allow: 'POST' });
   const now = options.now ? options.now() : new Date();
   if (rateLimited(request.headers.get('cf-connecting-ip'), now.getTime())) return json({ error: 'too many' }, 429, { 'retry-after': '600' });
+  // a post another site's page made a visitor's browser send is answered
+  // as one taken, and nothing is written: the app's own is same-origin and
+  // JSON (a browser that does not send Sec-Fetch-Site is let through). A
+  // page elsewhere cannot send JSON without asking first, which it is
+  // refused, so it is left with text/plain, refused here
+  const site = request.headers.get('sec-fetch-site');
+  const type = request.headers.get('content-type') ?? '';
+  if ((site !== null && site !== 'same-origin') || !/^application\/json\b/i.test(type)) return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
   const declared = Number(request.headers.get('content-length') ?? 0);
   if (declared > BODY_MAX) return json({ error: 'too large' }, 413);
   let body: unknown;
