@@ -20,3 +20,10 @@ playwright-report/
 # translation work in progress (scripts/i18n.ts) and the corpus tool's shards
 .i18n-work/
 .corpus-shards/
+
+# local secrets: wrangler dev reads .dev.vars (ADMIN_TOKEN and the rest); never committed
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example

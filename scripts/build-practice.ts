@@ -75,14 +75,14 @@ if (workerAt >= 0) {
   mkdirSync(SHARDS, { recursive: true });
   const workers = Math.min(slow.length, Math.max(1, cpus().length - 1));
   console.log(`${workers} workers for ${slow.join(', ')}`);
-  const viteNode = join(process.cwd(), 'node_modules/vite-node/vite-node.mjs');
+  const viteNode = join(process.cwd(), 'node_modules/vite-node/dist/cli.mjs');
   const children = Array.from({ length: workers }, (_, i) => {
     const mine = slow.filter((_, k) => k % workers === i);
     const file = join(SHARDS, `${i}.json`);
     const child = spawn(process.execPath, [viteNode, fileURLToPath(import.meta.url), '--worker', file, ...mine], {
       stdio: 'inherit'
     });
-    return new Promise<void>((resolve) => child.on('exit', () => resolve()));
+    return new Promise<void>((resolve, reject) => child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`a worker stopped with exit code ${code}`)))));
   });
   await Promise.all(children);
   const out: StoredPractice = { ...stored };

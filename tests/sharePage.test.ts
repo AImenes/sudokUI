@@ -30,7 +30,7 @@ import {
   ShareParams,
   ShareCopy
 } from '../src/content/share';
-import { handleRequest, SHARE_TEMPLATE, Env } from '../worker/index';
+import worker, { handleRequest, SHARE_TEMPLATE, Env, SECURITY_HEADERS, Context } from '../worker/index';
 import { APP_NAVIGATION, HOME_LANGS, SITE, homePath, ogCard, renderHome } from '../src/content/home';
 import { LANGS, langOfPath, langRoot } from '../src/content/i18n';
 import { STATIC_ROUTES } from '../src/content/staticRoutes';
@@ -487,6 +487,24 @@ describe('the Worker', () => {
     return { env, calls };
   }
   const request = (path: string, method = 'GET') => new Request(SITE + path, { method });
+
+  it('sends the security headers on every answer, its own pages and the files it passes on, and keeps what a file already says', async () => {
+    const { env } = assets();
+    const ctx: Context = { waitUntil: () => {} };
+    const page = await worker.fetch(request(sharePath({ lang: 'en', puzzle: EASY, level: 'Hard' })), env, ctx);
+    const missing = await worker.fetch(request('/no-such-file'), env, ctx);
+    for (const res of [page, missing]) for (const [name, value] of Object.entries(SECURITY_HEADERS)) expect(res.headers.get(name), name).toBe(value);
+    expect(page.status).toBe(200);
+    expect(page.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get('x-answered-by')).toBe('assets');
+    expect(SECURITY_HEADERS['content-security-policy']).toContain("frame-ancestors 'none'");
+    // the same, word for word, on the files the asset hosting serves alone
+    const file = new TextDecoder().decode(readFileSync('public/_headers'));
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) expect(file.toLowerCase()).toContain(`${name}: ${value}`.toLowerCase());
+    const framed = { ...env, ASSETS: { fetch: async () => new Response('x', { headers: { 'x-frame-options': 'SAMEORIGIN' } }) } };
+    expect((await worker.fetch(request('/robots.txt'), framed, ctx)).headers.get('x-frame-options')).toBe('SAMEORIGIN');
+  });
 
   it('renders a share address from the template, once per request, and says what it is', async () => {
     const { env, calls } = assets();

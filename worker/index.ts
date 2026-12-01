@@ -167,6 +167,31 @@ export async function handleRequest(request: Request, env: Env, ctx?: Context, a
   });
 }
 
+/**
+ * The headers every answer carries, the Worker's own and the files it
+ * passes on alike; public/_headers names the same for the files the
+ * asset hosting serves without the Worker. No other site may frame a
+ * page, no browser guesses a type, and the page may use the camera (the
+ * scanner, src/ui/Dialogs.tsx) and nothing else of the device. The policy
+ * names no script or style source: the pages' own inline scripts stay as
+ * they are
+ */
+export const SECURITY_HEADERS: Record<string, string> = {
+  'content-security-policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+  'x-frame-options': 'DENY',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()'
+};
+
+/** an answer with SECURITY_HEADERS set; a header it already has is kept */
+export function withSecurityHeaders(response: Response): Response {
+  // the assets' answers have headers that cannot be changed: a copy can
+  const out = new Response(response.body, response);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) if (!out.headers.has(name)) out.headers.set(name, value);
+  return out;
+}
+
 export default {
-  fetch: (request: Request, env: Env, ctx: Context) => handleRequest(request, env, ctx)
+  fetch: async (request: Request, env: Env, ctx: Context) => withSecurityHeaders(await handleRequest(request, env, ctx))
 };

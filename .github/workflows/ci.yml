@@ -1,5 +1,11 @@
 name: CI
 
+# the token this workflow's jobs hold reads the repository and nothing
+# more: npm ci, the tests and the build run third-party code, and a merge
+# to main deploys (indexnow.yml and live-check.yml say the same)
+permissions:
+  contents: read
+
 on:
   push:
     # a session's branch (claude/...) is tested when pushed, before it is

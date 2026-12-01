@@ -211,6 +211,13 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(BUILD_VERSION)
   },
+  // the browsers Vite 5 built for, by default. Vite 7 moved its default to
+  // the newer "baseline widely available" set (Safari 16, Chrome 107),
+  // which would have shut out the older iPhones and iPads a sudoku app
+  // still meets; this keeps them in
+  build: {
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14']
+  },
   plugins: [
     react(),
     staticPagesDev(),
@@ -262,6 +269,11 @@ export default defineConfig({
     // .vite/ is git-ignored scratch (a local Playwright config and its
     // specs, scripts/hint-gallery.ts's page)
     exclude: ['**/node_modules/**', 'tests/e2e/**', '.claude/**', '.vite/**'],
+    // the solver sweeps (truth, the walks, colouring, soundness) are
+    // synchronous and run for 5 to 20 seconds. Vitest 2 only timed out a
+    // test that awaited; since Vitest 4 a synchronous test over the limit
+    // fails too, so the limit is the one the suite's long tests name
+    testTimeout: 300_000,
     // the Workers runtime's own module, which only wrangler's bundle has
     alias: { 'cloudflare:email': resolve(__dirname, 'tests/stubs/cloudflare-email.ts') }
   }

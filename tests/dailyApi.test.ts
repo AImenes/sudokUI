@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import dailies from '../src/content/dailies.json';
 import { Daily, dailyNumber, dailyDate, minSeconds, bucketOf, dailyClosed } from '../src/content/dailies';
-import { handleDailyApi, memoryStore, checkResult, sha256Hex, d1Store, RATE_LIMIT, LATE_DAYS, EARLY_DAYS, BEHIND_DAYS, BODY_MAX, D1Like, D1StatementLike } from '../worker/daily';
+import { handleDailyApi, memoryStore, checkResult, sha256Hex, d1Store, RATE_LIMIT, RATE_LIMIT_KEYS, rateKeyOf, makeRateLimiter, LATE_DAYS, EARLY_DAYS, BEHIND_DAYS, BODY_MAX, D1Like, D1StatementLike } from '../worker/daily';
 import { handleRequest, Env } from '../worker/index';
 import template from '../index.html?raw';
 import { parseGrid, gridToString } from '../src/engine/board';
@@ -208,6 +208,44 @@ describe('the daily API', () => {
     // another address is unaffected
     const other = (await handleDailyApi(post(NO, good({ token: 'another-address-token-xxxxx' }), { 'cf-connecting-ip': '203.0.113.8' }), store, { now: NOW }))!;
     expect(other.status).toBe(200);
+  });
+
+  it('counts an IPv6 address by its /64, so one sender cannot step past the limit address by address', async () => {
+    for (const [a, k] of [
+      ['203.0.113.7', '203.0.113.7'],
+      ['2001:db8:abcd:12::1', '2001:db8:abcd:12::/64'],
+      ['2001:DB8:ABCD:0012:ffff:1:2:3', '2001:db8:abcd:12::/64'],
+      ['2001:db8::1', '2001:db8:0:0::/64'],
+      ['::1', '0:0:0:0::/64'],
+      ['::ffff:203.0.113.7', '203.0.113.7'],
+      ['0:0:0:0:0:ffff:198.51.100.2', '198.51.100.2'],
+      ['fe80::1%eth0', 'fe80:0:0:0::/64'],
+      ['2001:db8:1:2:3:4:5::', '2001:db8:1:2::/64']
+    ]) expect(rateKeyOf(a), a).toBe(k);
+    const limited = makeRateLimiter({ count: 2, windowMs: 1000 });
+    expect(limited('2001:db8:abcd:12::1', 0)).toBe(false);
+    expect(limited('2001:db8:abcd:12::2', 0)).toBe(false);
+    expect(limited('2001:db8:abcd:12:ffff::3', 0)).toBe(true);
+    // the next /64 is someone else
+    expect(limited('2001:db8:abcd:13::1', 0)).toBe(false);
+  });
+
+  it('lets the oldest addresses go when full, one for each new one, never the whole table', () => {
+    const limited = makeRateLimiter({ count: 1, windowMs: 60_000 });
+    const flood = (i: number) => `10.${i >> 16}.${(i >> 8) & 255}.${i & 255}`;
+    expect(limited('198.51.100.1', 0)).toBe(false);
+    expect(limited('198.51.100.1', 1)).toBe(true);
+    // new addresses until the table is full, a little later
+    for (let i = 0; i < RATE_LIMIT_KEYS - 1; i++) expect(limited(flood(i), 2)).toBe(false);
+    // full of live entries, the first still counted
+    expect(limited('198.51.100.1', 3)).toBe(true);
+    // one more pushes out the oldest, which is the first, and only it
+    expect(limited('192.0.2.1', 4)).toBe(false);
+    expect(limited(flood(1), 5)).toBe(true);
+    expect(limited(flood(RATE_LIMIT_KEYS - 2), 5)).toBe(true);
+    expect(limited('198.51.100.1', 6)).toBe(false);
+    // once its window is over, an address still in the table starts afresh
+    expect(limited('192.0.2.1', 4 + 60_000)).toBe(false);
   });
 
   it('uses the edge cache for the statistics when the runtime has one', async () => {
