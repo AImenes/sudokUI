@@ -4540,10 +4540,6 @@ html:not([lang='en']) .zone-note {
   white-space: nowrap;
 }
 
-.practice-row.untouched .practice-play {
-  opacity: 0.7;
-}
-
 .practice-go {
   display: inline-flex;
   align-items: center;
@@ -4594,8 +4590,31 @@ html:not([lang='en']) .zone-note {
   font-weight: 600;
 }
 
+/* the way down to the record, under the intro */
+.practice-jump {
+  margin: -2px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.practice-jump .learn-link {
+  font-size: inherit;
+}
+
+/* the record is a part of its own, not one more level: a rule above it and
+   a heading in the text's own colour, where the levels' leads are small
+   grey capitals */
 .practice-record-head {
-  scroll-margin-top: 8px;
+  margin: 26px 0 6px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(128, 128, 160, 0.3);
+  font-size: 15px;
+  color: var(--text);
+  scroll-margin-top: 0;
+}
+
+.practice-record-head:focus {
+  outline: none;
 }
 
 .practice-record {
@@ -4853,15 +4872,11 @@ html:not([lang='en']) .zone-note {
   background: #2f9e6a;
 }
 
-/* the two words every look dims by their own opacity stay words here: the
-   stopped clock beside the pause button (0.4 elsewhere, 2.6:1 on the pine)
-   and a technique's "not yet" in Learn's practice list (0.7 elsewhere,
-   4.2:1) are dimmer than their neighbours and still 4.5:1 */
+/* the stopped clock beside the pause button, which every look dims by
+   its own opacity (0.4 elsewhere, 2.6:1 on the pine), stays a word here:
+   dimmer than its neighbours and still 4.5:1 */
 :root[data-theme='christmas'] .timer.paused {
   opacity: 0.7;
-}
-:root[data-theme='christmas'] .practice-row.untouched .practice-play {
-  opacity: 0.8;
 }
 
 /* a field's hint, in the muted ink (the browser's own grey is 3.8:1 here) */

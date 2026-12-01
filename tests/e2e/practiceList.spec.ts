@@ -4,9 +4,10 @@
  * are not a structured course"). Every technique that can be practised, by
  * level and in solve order, a "rare" label below 1 puzzle in 100, no
  * counter and no "next", the ones that cannot be practised in one closed
- * fold with their reasons, and the player's record at the bottom; every
- * old way in opens it; in English, Norwegian and Spanish, at 320, 390 and
- * 1280 px. Run with `npm run test:e2e` after `npm run build`.
+ * fold with their reasons, and the player's record at the bottom with a
+ * way down to it from the top; every old way in opens it, and back from
+ * Theory it opens where it was left; in English, Norwegian and Spanish, at
+ * 320, 390 and 1280 px. Run with `npm run test:e2e` after `npm run build`.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -18,8 +19,18 @@ import { techNames as esNames } from '../../src/content/locales/names.es';
 
 /** read as a file: Playwright's loader takes no JSON import without an attribute */
 const frequency = JSON.parse(new TextDecoder().decode(readFileSync('src/content/frequency.json'))) as { sample: number; counts: Partial<Record<Tech, number>> };
-/** the list's line (src/content/practiceList.ts, RARE_BELOW) */
-const rare = (t: Tech) => (frequency.counts[t] ?? 0) / frequency.sample < 0.01;
+/**
+ * the list's line (src/content/practiceList.ts, isRare): fewer than 1
+ * puzzle in 100 as the row shows it, two significant digits, so a share
+ * that rounds to "1 in 100" is not rare
+ */
+const rare = (t: Tech) => {
+  const share = (frequency.counts[t] ?? 0) / frequency.sample;
+  if (share === 0) return true;
+  if (share >= 0.1) return false;
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(1 / share)) - 1);
+  return Math.round(1 / share / step) * step > 100;
+};
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 
@@ -30,6 +41,7 @@ const LANGS = [
     learn: 'Learn',
     tabs: ['Practice', 'Theory'],
     practice: 'Practice',
+    practiceTech: (name: string) => `Practice ${name}`,
     rare: 'rare',
     fold: 'Not practisable, and why',
     record: 'Your record',
@@ -43,8 +55,9 @@ const LANGS = [
     learn: 'Lær',
     tabs: ['Øving', 'Teori'],
     practice: 'Øv',
+    practiceTech: (name: string) => `Øv på ${name}`,
     rare: 'sjelden',
-    fold: 'Kan ikke øves, og hvorfor',
+    fold: 'Teknikker du ikke kan øve på, og hvorfor',
     record: 'Dine resultater',
     notYet: 'ikke ennå',
     gone: [/\d+ av \d+ lært/, /neste: /, /Din vei/]
@@ -55,8 +68,9 @@ const LANGS = [
     learn: 'Aprender',
     tabs: ['Práctica', 'Teoría'],
     practice: 'Practicar',
-    rare: 'rara',
-    fold: 'No se pueden practicar, y por qué',
+    practiceTech: (name: string) => `Practicar ${name}`,
+    rare: 'poco frecuente',
+    fold: 'Técnicas que no se pueden practicar, y por qué',
     record: 'Tu historial',
     notYet: 'aún no',
     gone: [/\d+ de \d+ aprendidas/, /siguiente: /, /Tu camino/]
@@ -110,10 +124,27 @@ for (const lang of LANGS) {
       expect(labelled).toEqual(expected.map(rare));
       expect(labelled.filter(Boolean).length).toBeGreaterThan(0);
       await expect(dialog.locator('.practice-rare').first()).toHaveText(lang.rare);
+      if (lang.path === '/') {
+        // the label agrees with the figure beside it: rare exactly where the
+        // row says fewer than 1 in 100 ("1 in 100 puzzles" is not rare)
+        const figures = await rows.locator('.practice-freq').evaluateAll((all) =>
+          all.map((f) => [...f.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(''))
+        );
+        const says = figures.map((f) => /^fewer than/.test(f) || Number((/^1 in ([\d,]+) puzzles$/.exec(f)?.[1] ?? '0').replace(/,/g, '')) > 100);
+        expect(says).toEqual(labelled);
+      }
       // each row: how often, the player's own record, and a Practice button
+      // whose name says which technique, for a screen reader
       await expect(rows.locator('.practice-freq')).toHaveCount(61);
       await expect(rows.locator('.practice-play')).toHaveText(Array(61).fill(lang.notYet));
-      await expect(rows.getByRole('button', { name: lang.practice, exact: true })).toHaveCount(61);
+      const go = rows.locator('.practice-go');
+      await expect(go).toHaveText(Array(61).fill(lang.practice));
+      expect(await go.evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')))).toEqual(
+        expected.map((t) => lang.practiceTech(nameOf(lang.names, t)))
+      );
+      await expect(go.first()).toHaveAccessibleName(lang.practiceTech(nameOf(lang.names, expected[0])));
+      // a new player has no record yet, so no way down to it
+      await expect(dialog.locator('.practice-jump')).toHaveCount(0);
       // no course: no counter, no next prompt, no ▶ ○ ◐, no ✓ for a new player, no cost numbers
       const text = await dialog.innerText();
       for (const gone of lang.gone) expect(text).not.toMatch(gone);
@@ -137,8 +168,15 @@ for (const lang of LANGS) {
       // a plain line each, its technique named first, and a reason after it
       const said = await lines.allInnerTexts();
       unlisted.forEach((t, i) => {
-        expect(said[i].startsWith(`${nameOf(lang.names, t)}:`), said[i]).toBe(true);
-        expect(said[i].length).toBeGreaterThan(nameOf(lang.names, t).length + 30);
+        const name = nameOf(lang.names, t);
+        expect(said[i].startsWith(`${name}:`), said[i]).toBe(true);
+        expect(said[i].length).toBeGreaterThan(name.length + 30);
+        // the reason does not explain a technique by its own name (Brute
+        // Force is "Prøving og feiling" in Norwegian), nor call Pattern
+        // Overlay patternless
+        const reason = said[i].slice(name.length + 1).toLowerCase();
+        expect(reason, said[i]).not.toContain(name.toLowerCase());
+        expect(reason, said[i]).not.toMatch(/pattern|mønster|patrón/);
       });
       // in the page's language: none of the English reasons where another is chosen
       if (lang.path !== '/') for (const line of said) expect(line).not.toMatch(/the solver|never needed|on purpose|made by hand/);
@@ -179,9 +217,32 @@ for (const lang of LANGS) {
       await expect(dialog.locator('.practice-row')).toHaveCount(61);
       // a row's Practice starts that technique
       const row = dialog.locator('.practice-row', { has: page.locator('.learn-link', { hasText: new RegExp(`^${nameOf(lang.names, 'X_WING')}$`) }) });
-      await row.getByRole('button', { name: lang.practice, exact: true }).click();
+      await row.getByRole('button', { name: lang.practiceTech(nameOf(lang.names, 'X_WING')), exact: true }).click();
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(page.locator('.practice-bar')).toContainText(nameOf(lang.names, 'X_WING'), { timeout: 15_000 });
+    });
+
+    test('back from a technique\'s Theory page, the list opens where it was left; from the menu, at the top', async ({ page }) => {
+      await open(page, lang.path);
+      const dialog = await openList(page, lang);
+      // down to an Unfair technique, and its name to its Theory page
+      const link = dialog.locator('.practice-row .learn-link', { hasText: new RegExp(`^${nameOf(lang.names, 'FINNED_SWORDFISH')}$`) });
+      await link.scrollIntoViewIfNeeded();
+      const left = await dialog.evaluate((d) => d.scrollTop);
+      expect(left).toBeGreaterThan(1000);
+      await link.click();
+      await selected(dialog, lang.tabs[1]);
+      await expect(dialog.locator('.practice-row')).toHaveCount(0);
+      // Theory's Practice tab: the list as it was left
+      await dialog.getByRole('tab', { name: lang.tabs[0] }).click();
+      await expect(dialog.locator('.practice-row')).toHaveCount(61);
+      expect(Math.abs((await dialog.evaluate((d) => d.scrollTop)) - left)).toBeLessThanOrEqual(2);
+      await expect(link).toBeInViewport();
+      // closed, and opened again from the menu: at the top
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      const again = await openList(page, lang);
+      expect(await again.evaluate((d) => d.scrollTop)).toBe(0);
     });
 
     test('the win screen opens the list at the record', async ({ page }) => {
@@ -204,6 +265,15 @@ for (const lang of LANGS) {
       // scrolled to the record, which holds the solve just made
       await expect(dialog.locator('.practice-record-head')).toBeInViewport();
       await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(1);
+      // and at the top, under the intro, the way down to it (no streak
+      // yet: the solve was not a daily)
+      await dialog.evaluate((d) => (d.scrollTop = 0));
+      const jump = dialog.locator('.practice-jump');
+      await expect(jump).toHaveText(`${lang.record} ↓`);
+      await expect(dialog.locator('.practice-record-head')).not.toBeInViewport();
+      await jump.getByRole('button', { name: lang.record }).click();
+      await expect(dialog.locator('.practice-record-head')).toBeInViewport();
+      await expect(dialog.locator('.practice-record-head')).toBeFocused();
     });
   });
 }
@@ -215,6 +285,12 @@ test.describe('the practice list with a record', () => {
     await page.addInitScript(() => {
       if (localStorage.getItem('sudokui-stats-v1')) return;
       const stat = (unaided: number, hinted: number) => ({ unaided, hinted, lastUsed: '2026-11-30' });
+      // the daily solved yesterday and the day before: a streak of 2
+      const day = (back: number) => {
+        const d = new Date();
+        d.setDate(d.getDate() - back);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
       localStorage.setItem(
         'sudokui-stats-v1',
         JSON.stringify({
@@ -222,7 +298,7 @@ test.describe('the practice list with a record', () => {
             techs: { NAKED_SINGLE: stat(40, 0), HIDDEN_SINGLE: stat(3, 1), X_WING: stat(2, 1), XY_WING: stat(0, 2) },
             game: { unaided: {}, hinted: {}, errors: 0, beyond: 0 },
             bands: { Easy: { solves: 3, unassisted: 2, bestMs: 201_000, totalMs: 700_000 }, Hard: { solves: 1, unassisted: 0, bestMs: 905_000, totalMs: 905_000 } },
-            dailyDays: ['2026-11-29', '2026-11-30']
+            dailyDays: [day(2), day(1)]
           },
           version: 0
         })
@@ -242,8 +318,22 @@ test.describe('the practice list with a record', () => {
     // the record: a row per level played, and the daily line
     await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(2);
     await expect(dialog.locator('.practice-record tbody tr').first()).toContainText('3:21');
-    await expect(dialog).toContainText(/Daily streak: \d+ days? · 2 daily puzzles solved/);
-    await expect(dialog).toContainText('Your record stays on this device.');
+    await expect(dialog).toContainText('Daily streak: 2 days · 2 daily puzzles solved');
+    await expect(dialog).toContainText('This record is kept only on this device.');
+    // a table to a screen reader at any width: its roles spelled out
+    await expect(dialog.getByRole('table')).toHaveCount(1);
+    await expect(dialog.getByRole('columnheader')).toHaveCount(5);
+    await expect(dialog.locator('.practice-record tbody tr[role="row"] td[role="cell"]')).toHaveCount(10);
+    // the way down from the top, with the streak, and a rule above the record
+    const jump = dialog.locator('.practice-jump');
+    await expect(jump).toHaveText('🔥 Daily streak: 2 days · Your record ↓');
+    await expect(jump).toBeInViewport();
+    await expect(dialog.locator('.practice-record-head')).not.toBeInViewport();
+    await jump.getByRole('button', { name: 'Your record' }).click();
+    await expect(dialog.locator('.practice-record-head')).toBeInViewport();
+    expect(await dialog.locator('.practice-record-head').evaluate((h) => getComputedStyle(h).borderTopStyle)).toBe('solid');
+    // nothing in the list is dimmed below its muted ink
+    expect(await dialog.locator('.practice-row.untouched .practice-play').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   });
 });
 
@@ -272,7 +362,7 @@ const misfits = (dialog: Locator) =>
         });
       });
     }
-    for (const el of modal.querySelectorAll<HTMLElement>('.practice-unlisted li, .practice-record, .hub-tabs, .practice-section h4, .dialog-note')) {
+    for (const el of modal.querySelectorAll<HTMLElement>('.practice-unlisted li, .practice-record, .hub-tabs, .practice-section h4, .dialog-note, .practice-jump, .practice-record-head')) {
       const r = el.getBoundingClientRect();
       if (r.right > right + 0.5) out.push(`${el.className || el.tagName} sticks out by ${Math.round(r.right - right)} px`);
     }

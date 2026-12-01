@@ -1122,7 +1122,8 @@ test.describe("Learn's practice list", () => {
     await expect(dialog.getByRole('tab', { name: /Practice/ })).toHaveAttribute('aria-selected', 'true');
     await expect(dialog).not.toContainText('learned');
     const row = dialog.locator('.practice-row', { hasText: 'Naked Single' });
-    await row.getByRole('button', { name: 'Practice', exact: true }).click();
+    // the button reads Practice, and a screen reader hears which technique
+    await row.getByRole('button', { name: 'Practice Naked Single', exact: true }).click();
     await expect(page.locator('.practice-bar')).toContainText('Naked Single', { timeout: 15_000 });
   });
 });

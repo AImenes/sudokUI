@@ -4,8 +4,9 @@
 order, how many of a sample of generated puzzles need it. It is what the
 Learn pages say as "Needed in 1 in 120 puzzles that sudokUI generates",
 what the practice list (Learn → Practice) shows beside each technique and
-uses for its "rare" label (fewer than 1 puzzle in 100:
-`src/content/practiceList.ts`, `RARE_BELOW`), and what the guide's "Learn
+uses for its "rare" label (fewer than 1 puzzle in 100 as the row shows
+it, so "1 in 110" is rare and "1 in 100" is not: `src/content/practiceList.ts`,
+`isRare`), and what the guide's "Learn
 next" order and the index's "worth learning" weigh by cost
 (`src/content/frequency.ts`, `worth`).
 
@@ -70,7 +71,10 @@ share.
 
 **What moved.** The techniques before the chains are where they were
 (within their noise). The chains and the ALS techniques moved as the
-200-puzzle check of 26 November said they would:
+200-puzzle check of 26 November said they would, and so did the last
+resorts the solver tries after them, Pattern Overlay and the Digit
+Forcing Chain: with the AIC looked for earlier, fewer puzzles get that
+far.
 
 | Technique | Before (old filing) | Now | 95% interval |
 | --- | --- | --- | --- |
@@ -82,6 +86,12 @@ share.
 | ALS-XY-Chain | 1 in 98 | 1 in 234 | 1 in 221 to 1 in 248 |
 | AIC with ALSs | 1 in 588 | 1 in 783 | 1 in 705 to 1 in 869 |
 | Death Blossom | 1 in 2,432 | 1 in 3,121 | 1 in 2,531 to 1 in 3,850 |
+| Digit Forcing Chain | 1 in 179 | 1 in 199 | 1 in 189 to 1 in 210 |
+| Pattern Overlay | 1 in 740 | 1 in 946 | 1 in 843 to 1 in 1,062 |
+
+(Death Blossom's move is barely outside the noise; the two last resorts'
+are well outside it, about 4 and 4.6 standard errors. Neither can be
+practised, so nothing in the practice list changes with them.)
 
 The AIC is now needed about six times as often. Where an ALS step and an
 AIC both apply, the solver takes whichever it tries first: the ALS step
@@ -93,9 +103,12 @@ before, the AIC now.
   to 1 in 31) and the **AIC with Groups** (1 in 1,125 to 1 in 93).
 - Down below it, now rare: the **ALS-XZ** (1 in 37 to 1 in 138), the
   **ALS-XY-Wing** (1 in 50 to 1 in 147) and the **ALS-XY-Chain** (1 in 98
-  to 1 in 234), all well clear of the line; and **Unique Rectangle Type
-  4** (1 in 99 to 1 in 101), which sits on the line: its interval, 1 in
-  97 to 1 in 105, spans it, and so did the old figure's. Either label
-  would be honest.
+  to 1 in 234), all well clear of the line.
+- On the line: **Unique Rectangle Type 4**, 1 in 99 before and 1 in 101
+  now. Its interval, 1 in 97 to 1 in 105, spans the line, and so did the
+  old figure's, so either label would be honest. Two significant digits
+  show it as "1 in 100 puzzles", and the list gives the label by the
+  figure it shows, so its row has none, as before: a row never says "1 in
+  100 puzzles" and "rare" at once.
 
 No other technique's interval reaches the line.

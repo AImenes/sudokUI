@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { practiceSections, unpractisable, isRare, LEARNED_AT, RARE_BELOW } from '../src/content/practiceList';
 import { PRACTICE_TECHS, SOLVE_ORDER, ALL_TECHS, TECHS, LEVELS, NOT_PRACTISABLE } from '../src/engine/ratings';
-import { share } from '../src/content/frequency';
+import { share, frequencyParts } from '../src/content/frequency';
 
 describe('the practice list', () => {
   it('holds every practisable technique, the 61 of them, by level and in solve order within each', () => {
@@ -30,7 +30,13 @@ describe('the practice list', () => {
 
   it('marks a technique rare when fewer than 1 puzzle in 100 needs it, and keeps it in the list', () => {
     const rows = practiceSections().flatMap((s) => s.rows);
-    for (const r of rows) expect(r.rare).toBe(share(r.tech) < RARE_BELOW);
+    // rare by the figure the row shows: "1 in N" with N over 100, or none met
+    for (const r of rows) {
+      const p = frequencyParts(r.tech)!;
+      expect(r.rare, r.tech).toBe(p.kind === 'fewer' || (p.kind === 'oneIn' && p.n > 100));
+      // and that is the share's own line, but for a share that rounds to 1 in 100
+      if (!(p.kind === 'oneIn' && p.n === 100)) expect(r.rare, r.tech).toBe(share(r.tech) < RARE_BELOW);
+    }
     expect(RARE_BELOW).toBe(0.01);
     // some of each, so the label is tested both ways
     expect(rows.filter((r) => r.rare).length).toBeGreaterThan(10);
@@ -38,6 +44,21 @@ describe('the practice list', () => {
     expect(isRare('NAKED_SINGLE')).toBe(false);
     expect(isRare('HIDDEN_QUADRUPLE')).toBe(true);
     expect(rows.map((r) => r.tech)).toContain('HIDDEN_QUADRUPLE');
+  });
+
+  it('never says "1 in 100 puzzles" and "rare" at once: a share just under 1% that rounds to 1 in 100 is not rare', () => {
+    const f = (count: number) => ({ sample: 100_000, counts: { UNIQUENESS_4: count } });
+    const at = (count: number) => [frequencyParts('UNIQUENESS_4', f(count)), isRare('UNIQUENESS_4', f(count))];
+    // 1 in 100, 1 in 101 and 1 in 104.9 all show as 1 in 100, none rare
+    expect(at(1000)).toEqual([{ kind: 'oneIn', n: 100 }, false]);
+    expect(at(988)).toEqual([{ kind: 'oneIn', n: 100 }, false]);
+    expect(at(954)).toEqual([{ kind: 'oneIn', n: 100 }, false]);
+    // 1 in 105.3 shows as 1 in 110: rare
+    expect(at(950)).toEqual([{ kind: 'oneIn', n: 110 }, true]);
+    // 1 in 99 and 1 in 10 are not; none in the sample is
+    expect(at(1010)).toEqual([{ kind: 'oneIn', n: 99 }, false]);
+    expect(at(10_000)).toEqual([{ kind: 'share', percent: 10 }, false]);
+    expect(at(0)).toEqual([{ kind: 'fewer', n: 100_000 }, true]);
   });
 
   it('a fresh player: nothing marked, nothing touched, and nothing is next', () => {

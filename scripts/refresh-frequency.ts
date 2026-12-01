@@ -12,8 +12,9 @@
 // path. Every core generates and rates puzzles for the given minutes; the
 // main process sums what they counted, writes frequency.json, and prints
 // the old and new figures side by side with a 95% interval, the level mix,
-// and the techniques that crossed the 1-in-100 line (the line the practice
-// list marks as rare: src/content/practiceList.ts, RARE_BELOW).
+// and the techniques that crossed the 1-in-100 line by their counts (the
+// line the practice list marks as rare: src/content/practiceList.ts,
+// isRare, which goes by the figure as a row shows it, two digits).
 //
 //   npx vite-node scripts/refresh-frequency.ts              all cores, 25 minutes
 //   npx vite-node scripts/refresh-frequency.ts 10           all cores, 10 minutes

@@ -107,15 +107,23 @@ Nothing leaves the device.
   order the solver needs them. A row is the technique's name (a link to
   its Theory page), how often puzzles need it, the player's own record of
   it ("2 unaided · 1 hinted", or "not yet") and Practice; a green dot on
-  Practice says a puzzle is ready and starts at once. A technique fewer
+  Practice says a puzzle is ready and starts at once; a screen reader
+  hears "Practice X-Wing", not 61 times "Practice". A technique fewer
   than 1 puzzle in 100 needs carries a small "rare" label (`RARE_BELOW`):
-  said, never hidden. A quiet ✓ marks one used unaided three times
-  (`LEARNED_AT`): information, not a grade. The 19 the catalogue has but
-  practice cannot serve sit in one closed fold at the end, "Not
-  practisable, and why", one line each with its reason. Below it, the
-  record: solves, unassisted solves, best and average time per level, and
-  the daily streak, the part that brings a player back; the win screen's
-  "Your record" opens the list there.
+  said, never hidden. The label goes by the figure the row shows, so
+  "1 in 100 puzzles" (Unique Rectangle Type 4, 1 in 101 rounded to two
+  digits) has none and "1 in 110" has it. A quiet ✓ marks one used
+  unaided three times (`LEARNED_AT`): information, not a grade. The 19
+  the catalogue has but practice cannot serve sit in one closed fold at
+  the end, "Not practisable, and why", one line each with its reason.
+  Below it, the record: solves, unassisted solves, best and average time
+  per level, and the daily streak, the part that brings a player back,
+  under a rule of its own. It is 61 rows down, so a line under the intro
+  leads to it ("🔥 Daily streak: 5 days · Your record ↓", or just "Your
+  record ↓"; shown once there is a record), and the win screen's "Your
+  record" opens the list there. Back from a technique's Theory page by
+  the Practice tab, the list opens where it was left; from the menu, at
+  the top.
 
   It is not a course (the owner, 1 December 2026: "We are making the
   world's best app where people play at their own pace and practise what

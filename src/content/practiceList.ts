@@ -7,17 +7,28 @@
 // The catalogue's other techniques are listed apart, each with the reason
 // it cannot be practised.
 import { Tech, TECHS, LEVELS, PRACTICE_TECHS, ALL_TECHS, NOT_PRACTISABLE, Level } from '../engine/ratings';
-import { share } from './frequency';
+import { frequencyParts, Frequency, FREQUENCY } from './frequency';
 import { TOO_RARE_TO_PRACTISE } from './categories';
 import type { TechStat } from '../state/stats';
 
-/** below this share of generated puzzles a technique is marked rare */
+/** below this share of generated puzzles, as the row shows it, a technique is marked rare */
 export const RARE_BELOW = 0.01;
 /** unaided uses that earn the quiet ✓ */
 export const LEARNED_AT = 3;
 
-/** needed in fewer than one generated puzzle in a hundred (frequency.json) */
-export const isRare = (tech: Tech): boolean => share(tech) < RARE_BELOW;
+/**
+ * Needed in fewer than one generated puzzle in a hundred (frequency.json),
+ * as the figure beside it says it: "1 in 110 puzzles" is rare, "1 in 100"
+ * is not, even when the count behind it is a hair under 1% (Unique
+ * Rectangle Type 4, 1 in 101, which two significant digits show as 1 in
+ * 100), so a row never reads "1 in 100 puzzles · rare". A share that near
+ * the line is within the sample's noise either way (docs/frequency.md).
+ */
+export function isRare(tech: Tech, f: Frequency = FREQUENCY): boolean {
+  const p = frequencyParts(tech, f);
+  if (!p || p.kind === 'fewer') return true;
+  return p.kind === 'oneIn' && p.n > 1 / RARE_BELOW;
+}
 
 export interface PracticeRow {
   tech: Tech;

@@ -3,7 +3,7 @@
 // player's own record of it and a Practice button; then the techniques
 // that cannot be practised, and why; then the player's record by level and
 // the daily streak (src/content/practiceList.ts, src/state/stats.ts). No
-// course: nothing is "next", nothing is held back. Everything here is on
+// course: nothing is "next", nothing is held back. The record is kept on
 // the device only.
 import React, { useLayoutEffect, useRef } from 'react';
 import { Modal } from './Dialogs';
@@ -55,7 +55,9 @@ const NOT_PRACTISABLE_LINES: Record<string, string> = {
 function unpractisableLine(t: Translator, u: Unpractisable): string {
   switch (u.kind) {
     case 'no-pattern':
-      return t('{name}: the solver uses it on the hardest puzzles, but it has no pattern to spot, only trial and error.');
+      // not "pattern" (Pattern Overlay is one of these) nor "trial and
+      // error" (Brute Force's other name in Norwegian)
+      return t('{name}: the solver uses it on the hardest puzzles, but there is nothing on the board to spot: it tries digits and sees where they lead.');
     case 'too-rare':
       return t('{name}: the solver uses it on the hardest puzzles, but so few puzzles need it that none can be made to practise on.');
     case 'redundant':
@@ -74,12 +76,18 @@ export function PracticeDialog({
   at
 }: {
   onClose: () => void;
-  /** a technique's page in Theory, or Theory itself */
-  onLearn: (target: LearnTarget) => void;
+  /**
+   * a technique's page in Theory, or Theory itself, with how far the list
+   * was scrolled, so Theory's Practice tab can bring the player back there
+   */
+  onLearn: (target: LearnTarget, scrollTop: number) => void;
   /** start a practice puzzle of the technique */
   onPractice: (tech: Tech) => void;
-  /** open at the record (the win screen's Your record), not at the top */
-  at?: 'record';
+  /**
+   * where to open: at the record (the win screen's Your record), scrolled
+   * as far as it was (back from Theory), or at the top (undefined)
+   */
+  at?: 'record' | number;
 }) {
   const techs = useStats((s) => s.techs);
   const bands = useStats((s) => s.bands);
@@ -92,24 +100,49 @@ export function PracticeDialog({
   const streak = dailyStreak(dailyDays);
   const played = LEVELS.filter((l) => bands[l]);
   const record = useRef<HTMLHeadingElement>(null);
+  /** the dialog, which is what scrolls */
+  const scroller = () => record.current?.closest<HTMLElement>('.modal') ?? null;
+  const toRecord = () => record.current?.scrollIntoView({ block: 'start' });
   useLayoutEffect(() => {
-    if (at === 'record') record.current?.scrollIntoView({ block: 'start' });
+    if (at === 'record') toRecord();
+    else if (typeof at === 'number') {
+      const el = scroller();
+      if (el) el.scrollTop = at;
+    }
   }, [at]);
+  const learn = (target: LearnTarget) => onLearn(target, scroller()?.scrollTop ?? 0);
   const theory = (tech: Tech) => (
-    <button className="learn-link" onClick={() => onLearn({ tab: 'techniques', tech })}>
+    <button className="learn-link" onClick={() => learn({ tab: 'techniques', tech })}>
       {t.tech(tech)}
     </button>
   );
 
   return (
     <Modal title={t('Learn')} onClose={onClose} wide>
-      <HubTabs active="practice" onTheory={() => onLearn({ tab: 'techniques' })} />
+      <HubTabs active="practice" onTheory={() => learn({ tab: 'techniques' })} />
       <p className="dialog-note">
         {t(
           'Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. They are in the order puzzles need them; ✓ marks the ones you have used on your own at least {n} times.',
           { n: LEARNED_AT }
         )}
       </p>
+      {/* the record is what brings a player back, and it is 61 rows down:
+          one quiet way to it from the top, with the streak once it is two
+          days or more (as the win screen says it) */}
+      {(played.length > 0 || streak > 0) && (
+        <p className="practice-jump">
+          {streak > 1 && <>🔥 {t('Daily streak: {n} days', { n: streak })} · </>}
+          <button
+            className="learn-link"
+            onClick={() => {
+              toRecord();
+              record.current?.focus({ preventScroll: true });
+            }}
+          >
+            {t('Your record')} <span aria-hidden="true">↓</span>
+          </button>
+        </p>
+      )}
       {sections.map(({ level, rows }) => (
         <section key={level} className="practice-section">
           <h4 className="setting-group">
@@ -136,6 +169,8 @@ export function PracticeDialog({
                   <button
                     className="ghost practice-go"
                     onClick={() => onPractice(r.tech)}
+                    // 61 buttons a screen reader would otherwise all call "Practice"
+                    aria-label={t('Practice {tech}||the practice list button, read out', { tech: t.tech(r.tech) })}
                     title={ready ? t('a puzzle is ready and starts instantly') : undefined}
                   >
                     {t('Practice')}
@@ -155,36 +190,38 @@ export function PracticeDialog({
           ))}
         </ul>
       </details>
-      <h4 className="setting-group practice-record-head" ref={record}>
+      <h4 className="practice-record-head" ref={record} tabIndex={-1}>
         {t('Your record')}
       </h4>
       {played.length === 0 && !streak ? (
         <p className="dialog-note">{t('No finished games yet. Your solves by level, best times and the daily streak will show here.')}</p>
       ) : (
         <>
-          <table className="practice-record">
-            <thead>
-              <tr>
-                <th>{t('Level')}</th>
-                <th>{t('Solves')}</th>
-                <th>{t('Unassisted')}</th>
-                <th>{t('Best')}</th>
-                <th>{t('Average')}</th>
+          {/* the roles spelled out: on a phone the table is laid out as blocks
+              (styles.css), and some browsers then drop a table's own roles */}
+          <table className="practice-record" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader">{t('Level')}</th>
+                <th role="columnheader">{t('Solves')}</th>
+                <th role="columnheader">{t('Unassisted')}</th>
+                <th role="columnheader">{t('Best')}</th>
+                <th role="columnheader">{t('Average')}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {played.map((l) => {
                 const b = bands[l]!;
                 return (
-                  <tr key={l}>
-                    <td>
+                  <tr key={l} role="row">
+                    <td role="cell">
                       <span className={`level-badge level-${l.toLowerCase()}`}>{t.level(l)}</span>
                     </td>
                     {/* each figure carries its column's name, which a phone shows beside it */}
-                    <td data-label={t('Solves')}>{b.solves}</td>
-                    <td data-label={t('Unassisted')}>{b.unassisted}</td>
-                    <td data-label={t('Best')}>{clock(b.bestMs)}</td>
-                    <td data-label={t('Average')}>{clock(b.totalMs / b.solves)}</td>
+                    <td role="cell" data-label={t('Solves')}>{b.solves}</td>
+                    <td role="cell" data-label={t('Unassisted')}>{b.unassisted}</td>
+                    <td role="cell" data-label={t('Best')}>{clock(b.bestMs)}</td>
+                    <td role="cell" data-label={t('Average')}>{clock(b.totalMs / b.solves)}</td>
                   </tr>
                 );
               })}
@@ -206,7 +243,7 @@ export function PracticeDialog({
           </p>
         </>
       )}
-      <p className="dialog-note">{t('Your record stays on this device.')}</p>
+      <p className="dialog-note">{t('This record is kept only on this device.')}</p>
     </Modal>
   );
 }
