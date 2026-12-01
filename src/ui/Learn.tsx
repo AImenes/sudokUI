@@ -87,9 +87,19 @@ function WorkedExample({
     typeof p === 'string' ? (
       <React.Fragment key={i}>{p}</React.Fragment>
     ) : (
-      <button key={i} className="learn-link term" onClick={() => onTech(p.tech)}>
+      // a link, not a button, so the line wraps as text does and never
+      // between the name and its opening bracket
+      <a
+        key={i}
+        className="learn-link term"
+        href={`#learn=${p.tech}`}
+        onClick={(e) => {
+          e.preventDefault();
+          onTech(p.tech);
+        }}
+      >
         {lt.techName(p.tech)}
-      </button>
+      </a>
     );
   return (
     <figure className="learn-example">

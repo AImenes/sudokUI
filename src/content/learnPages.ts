@@ -240,6 +240,7 @@ figcaption{color:var(--muted);font-size:15px;margin-top:8px}
 .key{display:inline-block;max-width:100%;margin-right:14px;vertical-align:top}
 .key i{display:inline-block;box-sizing:border-box;width:11px;height:11px;border-radius:50%;margin:0 6px 0 2px;vertical-align:-1px}
 .earlier{font-size:15px}
+.earlier a{white-space:nowrap}
 details.earlier{margin:-8px 0 14px}
 details.earlier summary{cursor:pointer;color:var(--accent)}
 details.earlier ul{margin:4px 0 0;padding-left:22px}

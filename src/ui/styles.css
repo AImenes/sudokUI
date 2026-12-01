@@ -3476,15 +3476,33 @@ kbd {
 .learn-earlier .learn-link {
   margin-top: 0;
   font-size: inherit;
+  white-space: nowrap;
 }
 
 .learn-earlier details {
   margin: 0 0 6px;
 }
 
-.learn-earlier summary {
+/* not a technique's own summary (.learn-tech summary): a plain line with a small arrow of its own */
+.learn-example .learn-earlier summary {
+  display: block;
+  min-height: 0;
+  padding: 0;
   cursor: pointer;
+  list-style: none;
   color: var(--accent-text);
+}
+
+.learn-example .learn-earlier summary::-webkit-details-marker {
+  display: none;
+}
+
+.learn-example .learn-earlier summary::before {
+  content: '▸ ';
+}
+
+.learn-example .learn-earlier details[open] > summary::before {
+  content: '▾ ';
 }
 
 .learn-earlier ul {
