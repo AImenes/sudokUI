@@ -628,13 +628,16 @@ before the launch:
   tags its links `utm_source=chatgpt.com`) is `ai`. That one parameter
   is read, nothing else in the address, and nothing of it is written.
   Since 26 November 2026 the same parameter also carries **our own tags**,
-  a closed list of two (`LINK_TAGS`, `linkTag`), for the links we hand
+  a closed list (`LINK_TAGS`, `linkTag`; two at first, three from 1
+  December 2026, when `reddit` was added for the owner's ads on Reddit), for the links we hand
   out where the channel sends no referrer: `utm_source=poster` on the QR
   code of the advent calendar's posters and flyers (promo/print/), which
   an iPhone's camera opens with no referrer, so a poster's visits would
   otherwise be `none`; and `utm_source=chat` on a link posted in a chat
   (a family chat, a workplace channel), which Messenger on an iPhone,
-  WhatsApp, Teams or Slack mostly open with none. With no referrer, the
+  WhatsApp, Teams or Slack mostly open with none; and `utm_source=reddit`
+  on sudokUI's own ads on Reddit, which the Reddit app often opens with
+  none, so an ad's clicks read `reddit` rather than `none`. With no referrer, the
   tag is the word: `poster` is a new word, which only the tag gives, and
   `chat` adds to the referrer's `chat`. The same when the referrer names
   only the Android app that opened the link (`android-app://<package>`):
