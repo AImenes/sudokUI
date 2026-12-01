@@ -17,6 +17,7 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
+import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
 import { RatingGauge, useRatingFit } from './RatingGauge';
 import { useShownRating } from '../state/playerRating';
@@ -846,6 +847,10 @@ export default function App() {
 
   /** where a pointer landed on the empty space around the board, until it lifts */
   const layoutTap = useRef<{ x: number; y: number } | null>(null);
+  // beside the board, the keys give a little height where that lines the
+  // Assist box up with the board's foot (keysGive.ts)
+  const sideMain = useRef<HTMLDivElement>(null);
+  useKeysGive(sideMain);
   const emptySpace = (el: EventTarget | null) =>
     el instanceof HTMLElement && (el.classList.contains('layout') || el.classList.contains('board-col'));
 
@@ -1206,7 +1211,7 @@ export default function App() {
             {/* the menu row and the controls: beside the board, a block
                 that reaches down to the board's foot (styles.css,
                 .side-main); in one column no box at all */}
-            <div className="side-main">
+            <div className="side-main" ref={sideMain}>
               <div className="menu-row">
                 <button onClick={() => setDialog('new')}>
                   <span className="menu-icon">▦</span>{t('New')}
