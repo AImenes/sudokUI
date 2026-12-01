@@ -7,10 +7,12 @@
  * the Assist box be flush with the border of the board?"). In a short
  * window, whose board is the shorter, the controls keep their own size.
  * The keys' height follows the board alone: a hint panel opening, the
- * pause, another day's daily's note change nothing in them.
+ * pause, another day's daily's note, the win change nothing in them.
  */
 import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { parseGrid, gridToString } from '../../src/engine/board';
+import { solve } from '../../src/engine/bruteForce';
 import type { Daily } from '../../src/content/dailies';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -38,17 +40,24 @@ const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
 /**
  * the board's and the controls' edges, and the controls' own height: the
  * menu row and the controls as they stand without their reach to the
- * board's foot (measured with it lifted for a moment)
+ * board's foot (measured with it lifted for a moment). Without the block
+ * that reaches (.side-main), from the menu row's top to the controls' foot,
+ * so a layout that drops it fails on the alignment, not on a missing element
  */
 const edges = (page: Page) =>
   page.evaluate(() => {
     const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
-    const main = document.querySelector<HTMLElement>('.side-main')!;
-    const reach = main.style.minHeight;
-    main.style.minHeight = '0px';
-    const own = main.getBoundingClientRect().height;
-    main.style.minHeight = reach;
     const [board, menu, controls, assist, key] = ['svg.board', '.menu-row', '.controls', '.assist-zone', '.num-btn'].map(box);
+    const main = document.querySelector<HTMLElement>('.side-main');
+    let own = controls.bottom - menu.top;
+    let height = own;
+    if (main) {
+      const reach = main.style.minHeight;
+      main.style.minHeight = '0px';
+      own = main.getBoundingClientRect().height;
+      main.style.minHeight = reach;
+      height = main.getBoundingClientRect().height;
+    }
     return {
       boardTop: board.top,
       boardBottom: board.bottom,
@@ -56,7 +65,7 @@ const edges = (page: Page) =>
       menuTop: menu.top,
       top: Math.min(menu.top, controls.top),
       assistBottom: assist.bottom,
-      height: main.getBoundingClientRect().height,
+      height,
       own,
       key: { width: key.width, height: key.height }
     };
@@ -77,36 +86,59 @@ function misaligned(e: Edges, size: string) {
 
 const sameKey = (a: Edges['key'], b: Edges['key']) => Math.abs(a.width - b.width) <= 0.5 && Math.abs(a.height - b.height) <= 0.5;
 
+/** the Assist box's Hint button, then Use Hint: a click, not a key pressed the moment the board shows */
 async function openHint(page: Page) {
-  await page.keyboard.press('KeyH');
+  await page.locator('.assist-zone').getByRole('button', { name: 'Hint', exact: true }).click();
   await page.getByRole('dialog', { name: 'Use Hint?' }).getByRole('button', { name: 'Use Hint' }).click();
   await expect(page.locator('.side > .hint-panel')).toBeVisible();
+}
+
+const solutionOf = (puzzle: string) => gridToString(solve(parseGrid(puzzle)!)!);
+
+/** every empty cell filled, a click on it and then the key */
+async function solveBoard(page: Page, puzzle: string) {
+  const solution = solutionOf(puzzle);
+  for (let cell = 0; cell < 81; cell++) {
+    if (puzzle[cell] !== '.') continue;
+    const box = (await page.locator('svg.board').boundingBox())!;
+    const size = box.width / 9;
+    await page.mouse.click(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
+    await page.keyboard.press(`Digit${solution[cell]}`);
+  }
 }
 
 test.describe('the controls beside the board', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
 
-  test('start with the board and, wherever the board is taller than the controls, end with it', async ({ page }) => {
-    test.setTimeout(60_000);
-    await page.addInitScript(welcomed);
-    await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
-    const wrong: string[] = [];
-    let flush = 0;
-    for (const [width, height] of SIZES) {
-      await page.setViewportSize({ width, height });
-      const e = await edges(page);
-      if (e.board > e.own + 1) flush++;
-      wrong.push(...misaligned(e, `${width} x ${height}`));
-    }
-    expect(wrong).toEqual([]);
-    // the reach is put to the test: at a desk's sizes the board is the taller
-    expect(flush).toBeGreaterThanOrEqual(5);
-  });
+  // in English, and in Norwegian, whose controls are 15 px taller (627.8 px
+  // against 612.8 in Inter): from 800 px tall the board meets them too
+  for (const path of ['/', '/nb/']) {
+    test(`start with the board and, wherever the board is taller than the controls, end with it (${path})`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.addInitScript(welcomed);
+      await page.goto(`${path}#p=${EASY}`);
+      await expect(page.locator('svg.board')).toBeVisible();
+      const wrong: string[] = [];
+      let flush = 0;
+      for (const [width, height] of SIZES) {
+        await page.setViewportSize({ width, height });
+        const e = await edges(page);
+        if (e.board > e.own + 1) flush++;
+        wrong.push(...misaligned(e, `${width} x ${height}`));
+        // and the board ends above the toast's line: a toast of two lines, or the update bar, stands
+        // 26 px up from the window's foot and about 60 px tall, and must not cover its last row
+        if (e.boardBottom > height - 26 - 60 - 8 + 0.5) wrong.push(`${width} x ${height}: the board ends at ${e.boardBottom}, under the toast's line`);
+      }
+      expect(wrong).toEqual([]);
+      // the reach is put to the test: at a laptop's and a desk's sizes the board is the taller
+      expect(flush).toBeGreaterThanOrEqual(8);
+    });
+  }
 
   for (const [width, height] of [
     [1280, 800],
-    [1920, 1080]
+    [1920, 1080],
+    [2560, 1440]
   ] as const) {
     test(`at ${width} x ${height} the keys keep their size as a hint opens, and while paused`, async ({ page }) => {
       await page.setViewportSize({ width, height });
@@ -117,8 +149,11 @@ test.describe('the controls beside the board', () => {
       await openHint(page);
       const hinted = await edges(page);
       expect(sameKey(hinted.key, before.key), `${JSON.stringify(before.key)} then ${JSON.stringify(hinted.key)}`).toBe(true);
-      // below the controls (a tall window) the panel moves nothing: the box still ends on the board's foot
-      if (height > 900) expect(misaligned(hinted, 'with a hint')).toEqual([]);
+      // up to 1200 px tall the panel leads the column, beside the board's top; taller, it opens
+      // below the controls and moves nothing: the box still ends on the board's foot
+      const panel = (await page.locator('.side > .hint-panel').boundingBox())!;
+      if (height > 1200) expect(misaligned(hinted, 'with a hint')).toEqual([]);
+      else expect(Math.abs(panel.y - hinted.boardTop)).toBeLessThanOrEqual(1);
       await page.locator('.hint-panel').getByRole('button', { name: 'Close' }).click();
       await page.getByRole('button', { name: 'Pause game' }).click();
       await expect(page.locator('.pause-card')).toBeVisible();
@@ -144,14 +179,44 @@ test.describe('the controls beside the board', () => {
   });
 });
 
+test.describe('the win, beside the board', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('the keys keep their size when the Assist box’s note goes, in Norwegian, where it has a line of its own', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(welcomed);
+    await page.goto(`/nb/#p=${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    const before = await edges(page);
+    expect(misaligned(before, 'before the win')).toEqual([]);
+    await solveBoard(page, EASY);
+    const won = page.getByRole('dialog', { name: 'Oppgaven er løst' });
+    await expect(won).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(won).toHaveCount(0);
+    await expect(page.locator('.zone-title .zone-note')).toBeHidden();
+    const after = await edges(page);
+    expect(sameKey(after.key, before.key), `${JSON.stringify(before.key)} then ${JSON.stringify(after.key)}`).toBe(true);
+    expect(misaligned(after, 'after the win')).toEqual([]);
+  });
+});
+
 test.describe('an iPad on its side, 1180 x 820', () => {
   test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true });
 
-  test('its taller touch controls line up with the board, or keep their own size', async ({ page }) => {
+  // at 1180 x 820 the board is the taller in Inter (633 px of controls), the controls in DejaVu Sans, CI's
+  // font (642); at 1024 x 768 the controls, whose board stops above the toast's line (601)
+  test('its taller touch controls line up with the board, or keep their own size, and on a 1024 x 768 iPad too', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
     await expect(page.locator('svg.board')).toBeVisible();
-    expect(misaligned(await edges(page), '1180 x 820')).toEqual([]);
+    for (const [width, height] of [
+      [1180, 820],
+      [1024, 768]
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      expect(misaligned(await edges(page), `${width} x ${height}`)).toEqual([]);
+    }
   });
 });
 
