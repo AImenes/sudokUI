@@ -139,11 +139,12 @@ function neededIn(t: Translator, tech: Tech): string | null {
 
 /**
  * "This step relies on candidates already removed from your board: 8 from
- * r7c7.", or null: the candidates a hint's pattern uses cells without,
- * though the placed digits allow them (src/content/earlier.ts), the
- * player's doing or a step applied before. A few are named, the rest
- * counted. A player who checks a cell against its row, column and box
- * alone would otherwise find the step wrong
+ * r7c7.", or null: candidates gone from cells the step needs to hold only
+ * the digits it names there, though the placed digits allow them
+ * (src/content/earlier.ts, reliedOn), the player's doing or a step applied
+ * before. A few are named, the rest counted. A player who checks such a
+ * cell against its row, column and box alone would otherwise find the
+ * step wrong
  */
 function reliesLine(t: Translator, cds: readonly CellDigit[]): string | null {
   if (!cds.length) return null;
@@ -322,6 +323,7 @@ export function HintPanel({
   const cells = useGame((s) => s.cells);
   const autoCandidates = useGame((s) => s.autoCandidates);
   const markContract = useGame((s) => s.markContract);
+  const hintWith = useGame((s) => s.hintWith);
   const resting = useResting();
   const t = useT();
   const techWhat = useTechWhat();
@@ -378,12 +380,14 @@ export function HintPanel({
   // placement lends its words to that entry
   const marks = frameMarks(hint, frame, (c) => cells[c].value > 0);
   const legend = legendKinds(hint, marks);
-  // the candidates the step's pattern relies on that the board it reasons
-  // from lacks though the digits allow them: the position the hint was
-  // found on (requestHint), the player's marks where they are the
-  // candidates, else the auto candidates less the strikes
+  // the candidates the step relies on that the position it was found on
+  // lacks though the digits allow them: the board (requestHint), the
+  // player's marks where they are the candidates, else the auto candidates
+  // less the strikes; for Check's proof, the candidates it was found among
+  // (hintWith), so a strike of the player's older than the proof is not
+  // taken for one it needs
   const position = contractGrid(cells, autoCandidates, markContract);
-  const relies = reliesLine(t, reliedOn(hint, position.values, position.cands));
+  const relies = reliesLine(t, reliedOn(hint, position.values, hintWith?.cands ?? position.cands));
   // a colouring names its shades, its lines and its proven colours
   // (docs/hint-drawing-colouring.md), in the words the Learn legend uses
   const parity = isParity(hint) ? parityLegend(hint, marks) : null;

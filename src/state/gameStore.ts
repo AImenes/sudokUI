@@ -41,6 +41,7 @@ import { play } from './play';
 import { translator, msg } from '../content/i18n';
 import type { TextPosition } from '../content/textGrid';
 import { formatPencilGrid } from '../content/textGrid';
+import { allowedBy } from '../content/earlier';
 
 export type EntryMode = 'digit' | 'corner' | 'center' | 'color';
 
@@ -600,6 +601,19 @@ export function proveWrong(cells: CellState[], solution: string, wrongCells: num
   return proofs;
 }
 
+/**
+ * The candidates a proof's last step was found among (proveWrong): each
+ * cell's as the board's digits allow them, the wrong digits taken off and
+ * the steps played to it placed, less what those steps removed. A board
+ * with the steps played shows the player's own older strikes too, which
+ * the step was found without
+ */
+export function provenFrom(cells: readonly CellState[], path: readonly Step[]): number[] {
+  const cands = allowedBy(cells.map((c) => c.value));
+  for (const step of path) for (const { cell, digit } of step.eliminations) cands[cell] &= ~bit(digit);
+  return cands;
+}
+
 /** Does the player's move do what the practice target does? A placement
  *  the target makes, a candidate it removes, or a digit placed where the
  *  target's removals leave only it. */
@@ -748,8 +762,12 @@ interface GameStore {
   hint: Step | null;
   /** the settings the hint on screen was found under, taken when it
    *  appeared (below the store): what a report of it says, even if a
-   *  setting changes while it is shown (src/ui/report.ts) */
-  hintWith: { useUniqueness: boolean; markContract: MarkContract } | null;
+   *  setting changes while it is shown (src/ui/report.ts). `cands`, only
+   *  for Check's proof: each cell's candidates where it was found, the
+   *  digits alone less what the steps played to it removed, which the
+   *  line under the hint reads in place of the board's (HintPanel.tsx);
+   *  in memory only, never sent or kept */
+  hintWith: { useUniqueness: boolean; markContract: MarkContract; cands?: number[] } | null;
   /** tech: the name only; full: the drawing and the explanation; walk: the
    *  drawing revealed one frame at a time (src/engine/hintFrames.ts) */
   hintStage: 'hidden' | 'tech' | 'full' | 'walk';
@@ -2722,8 +2740,9 @@ export const useGame = create<GameStore>()(
           revertIndex: null,
           proofs: [],
           hint: last,
-          // found when Check ran, from the digits alone, under the setting of that moment
-          hintWith: { useUniqueness: proof.useUniqueness, markContract: s.markContract },
+          // found when Check ran, from the digits alone (less what the
+          // steps played to it removed), under the setting of that moment
+          hintWith: { useUniqueness: proof.useUniqueness, markContract: s.markContract, cands: provenFrom(cells, path) },
           hintStage: 'full',
           walkIndex: 0,
           assisted: true,

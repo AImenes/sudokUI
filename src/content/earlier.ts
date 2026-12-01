@@ -7,11 +7,12 @@
 // (src/content/examples.json, `earlier`, found by scripts/hunt-examples.ts
 // replaying the solve path, and held to it by tests/examples.test.ts), and
 // the Learn pages name them above the explanation and draw the candidates
-// faintly struck through (src/content/boardSvg.ts). In a game, a hint whose
-// pattern uses a cell the player's board shows without such a candidate
-// says so under the hint (src/ui/HintPanel.tsx).
+// faintly struck through (src/content/boardSvg.ts). In a game, a hint that
+// needs a cell to hold only the digits it names there, where the player's
+// board shows the cell without such a candidate, says so under the hint
+// (src/ui/HintPanel.tsx).
 import { PEERS, bit, cellName } from '../engine/board';
-import type { CellDigit, Step } from '../engine/steps';
+import type { CellDigit, ChainLink, Step } from '../engine/steps';
 import type { Tech } from '../engine/ratings';
 import type { LearnText } from './learnLocale';
 
@@ -156,18 +157,80 @@ export function removalsText(removals: readonly Removal[], w: RemovalWords, name
     .join(', ');
 }
 
-/** the cells a step's pattern uses: its pattern, the cells it acts through, and its fins */
-export function patternCells(step: Step): number[] {
-  return [...new Set([...(step.primary ?? []), ...(step.secondary ?? []), ...(step.fins ?? [])].map((cd) => cd.cell))].sort((a, b) => a - b);
+/**
+ * The roles in which a technique names cells for where a digit can go in
+ * a house, never for what else the cells hold: a hidden subset's cells,
+ * Fireworks' cells, the box cells a Chute Remote Pair names. Such a cell
+ * that shows only the named digits does so by chance; the step would hold
+ * as well if it showed more
+ */
+const PLACES: Partial<Record<Tech, readonly ('primary' | 'secondary' | 'fins')[]>> = {
+  HIDDEN_SINGLE: ['primary', 'secondary', 'fins'],
+  HIDDEN_PAIR: ['primary', 'secondary', 'fins'],
+  HIDDEN_TRIPLE: ['primary', 'secondary', 'fins'],
+  HIDDEN_QUADRUPLE: ['primary', 'secondary', 'fins'],
+  FIREWORKS: ['primary', 'secondary', 'fins'],
+  CHUTE_REMOTE_PAIR: ['secondary']
+};
+
+/** a strong link inside one cell: the cell holds those two digits and no other */
+const bivalueLink = (l: ChainLink) => l.strong && l.from.length === 1 && l.to.length === 1 && l.from[0].cell === l.to[0].cell;
+
+/**
+ * The cells a step uses whole: empty cells it needs to hold the digits it
+ * names there and nothing else, where the board it was found on shows
+ * nothing else. Those are a pattern's cells (its primary, secondary and
+ * fin candidates) where the step names every candidate the cell shows (a
+ * naked single's cell, a subset's cells, a wing's pivot and pincers, a
+ * unique rectangle's corners), a chain's or a colouring's cells with a
+ * strong link inside them (a bivalue cell), and an almost locked set's
+ * cells. A chain's candidates in a cell do not make it one (a weak link
+ * inside a cell holds whatever else the cell shows), nor does a pattern
+ * cell the step names only some candidates of (a hidden single's cell, a
+ * fish's corners, the box's cells in Pointing), nor a cell named for
+ * where a digit goes (PLACES)
+ */
+export function wholeCells(step: Step, values: ArrayLike<number>, cands: ArrayLike<number>): number[] {
+  const named = new Map<number, number>();
+  const name = ({ cell, digit }: CellDigit) => named.set(cell, (named.get(cell) ?? 0) | bit(digit));
+  const places = PLACES[step.tech] ?? [];
+  // an AIC-form chain's primary candidates are its nodes
+  if (step.truth !== 'derived') for (const role of ['primary', 'secondary', 'fins'] as const) if (!places.includes(role)) step[role]?.forEach(name);
+  for (const l of step.links ?? []) if (bivalueLink(l)) [l.from[0], l.to[0]].forEach(name);
+  for (const set of step.sets ?? []) if (set.kind === 'als') set.members.forEach(name);
+  return [...named].filter(([cell, digits]) => !values[cell] && cands[cell] && !(cands[cell] & ~digits)).map(([cell]) => cell);
+}
+
+/** every digit a step names anywhere: its pattern, its links, its sets and its colours */
+function stepDigits(step: Step): number {
+  let all = 0;
+  const cds = [
+    ...(step.primary ?? []),
+    ...(step.secondary ?? []),
+    ...(step.fins ?? []),
+    ...(step.links ?? []).flatMap((l) => [...l.from, ...l.to]),
+    ...(step.sets ?? []).flatMap((s) => s.members),
+    ...(step.colouring?.clusters ?? []).flatMap((c) => [...c.dark, ...c.light])
+  ];
+  for (const { digit } of cds) all |= bit(digit);
+  return all;
 }
 
 /**
  * The candidates a hint relies on that the board it was found on lacks,
- * though the placed digits allow them: in the empty cells its pattern
- * uses, whatever removed them (the player, or a step applied before)
+ * though the placed digits allow them: in the cells it uses whole
+ * (wholeCells), digits the step names nowhere, whatever removed them (the
+ * player, or a step applied before). With one back, such a cell would
+ * hold a digit its pattern has no room for. A digit the step names
+ * elsewhere is left out: a naked triple's cell may lack a digit its
+ * partners hold, and an almost locked set's cell one its other cells
+ * hold, and the step stands with it back. What a single-digit step needs
+ * gone (its digit, from the other cells of its houses) lies in cells it
+ * does not use, and is not named either
  */
 export function reliedOn(step: Step, values: ArrayLike<number>, cands: ArrayLike<number>): CellDigit[] {
-  return lacking(values, cands, patternCells(step).filter((cell) => !values[cell]));
+  const named = stepDigits(step);
+  return lacking(values, cands, wholeCells(step, values, cands)).filter(({ digit }) => !(named & bit(digit)));
 }
 
 /** a piece of a line: text, or a technique's name, which the page links to its own */

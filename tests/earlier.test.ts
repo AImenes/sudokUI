@@ -6,21 +6,24 @@
  * the example said so. tests/examples.test.ts holds
  * each example's `earlier` to its solve path; this holds what the Learn
  * pages and the diagrams make of it, and the line under a hint in the game
- * whose pattern relies on candidates the player's board no longer shows.
+ * that needs a cell to hold only the digits it names there, where the
+ * player's board shows the cell without a candidate its digits allow.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { EXAMPLES } from '../src/content/examples';
-import { earlierLine, piecesText, fold, earlierGroups, countOf, removalsOf, reliedOn, FEW } from '../src/content/earlier';
+import { earlierLine, piecesText, fold, earlierGroups, countOf, removalsOf, reliedOn, lacking, allowedBy, FEW } from '../src/content/earlier';
 import type { Removal } from '../src/content/earlier';
 import { learnText } from '../src/content/learnLocale';
 import { buildLearnPages } from '../src/content/learnPages';
 import { boardSvg } from '../src/content/boardSvg';
 import type { Tech } from '../src/engine/ratings';
 import type { Step } from '../src/engine/steps';
-import { bit, gridFromValues } from '../src/engine/board';
-import { findStep, findNextStep } from '../src/engine/humanSolver';
+import { bit, gridFromValues, parseGrid, cellName } from '../src/engine/board';
+import type { Grid } from '../src/engine/board';
+import { findStep, findNextStep, ratePuzzle, applyStep } from '../src/engine/humanSolver';
+import { solve } from '../src/engine/bruteForce';
 import nb from '../src/content/locales/nb';
 import es from '../src/content/locales/es';
 
@@ -169,29 +172,52 @@ describe('a hint says when it relies on candidates already removed from the boar
   // the XY-Wing example's digits, with only the 8 of r7c7 struck
   const VALUES = '561789432237415000984263517792531648345678291816942375150300004403800150600154003';
   const PUZZLE = EXAMPLES.XY_WING!.puzzle;
-  const cellsOf = (excluded: (cell: number) => number) =>
+  const cellsOf = (excluded: (cell: number) => number, values: string = VALUES, puzzle = PUZZLE) =>
     Array.from({ length: 81 }, (_, i) => {
-      const value = Number(VALUES[i]);
-      return { given: PUZZLE[i] >= '1' && PUZZLE[i] <= '9', value, corner: 0, center: 0, excluded: value ? 0 : excluded(i), colors: [] };
+      const value = Number(values[i]);
+      return { given: puzzle[i] >= '1' && puzzle[i] <= '9', value, corner: 0, center: 0, excluded: value ? 0 : excluded(i), colors: [] };
     });
   const struck = cellsOf((i) => (i === 60 ? bit(8) : 0));
   const full = cellsOf(() => 0);
+  /** a position on the board as the game holds it: its digits, and each empty cell's other candidates struck */
+  const boardOf = (puzzle: string, values: ArrayLike<number>, cands: ArrayLike<number>) =>
+    cellsOf((i) => 0x1ff & ~cands[i], Array.from(values).join(''), puzzle);
+  /** a puzzle's solve path played to a step, each step before it struck or placed as Apply does: the position and the step */
+  const ratings = new Map<string, ReturnType<typeof ratePuzzle>>();
+  function replay(puzzle: string, at: number): { g: Grid; step: Step } {
+    if (!ratings.has(puzzle)) ratings.set(puzzle, ratePuzzle(puzzle));
+    const steps = ratings.get(puzzle)!.steps;
+    const g = parseGrid(puzzle)!;
+    for (let i = 0; i < at; i++) applyStep(g, steps[i]);
+    return { g, step: steps[at] };
+  }
+  /** the empty cells a step names in its pattern, the cells it acts through and its fins */
+  const patternCells = (step: Step, values: ArrayLike<number>) =>
+    [...new Set([...(step.primary ?? []), ...(step.secondary ?? []), ...(step.fins ?? [])].map((cd) => cd.cell))].filter((c) => !values[c]);
+  const named = (cds: { cell: number; digit: number }[]) => cds.map((cd) => `${cd.digit} from ${cellName(cd.cell)}`);
   afterEach(() => useSettings.getState().set({ lang: 'en' }));
 
   /** the hint panel showing a step in full on a board, in a language: the line under the hint, or null */
-  function lineOf(cells: ReturnType<typeof cellsOf>, hint: Step, lang: 'en' | 'nb' | 'es'): string | null {
-    useSettings.getState().set({ lang });
+  function lineOf(cells: ReturnType<typeof cellsOf>, hint: Step, lang: 'en' | 'nb' | 'es', puzzle = PUZZLE): string | null {
     useGame.setState({
       cells,
       autoCandidates: true,
       hint,
+      // found on this board (requestHint)
+      hintWith: null,
       hintStage: 'full',
       walkIndex: 0,
       paused: false,
       won: false,
       chain: null,
-      info: { puzzle: PUZZLE, score: 1000, level: 'hard' } as any
+      info: { puzzle, score: 1000, level: 'hard' } as any
     });
+    return panelLine(lang);
+  }
+
+  /** the line under the hint the game shows, in a language, or null */
+  function panelLine(lang: 'en' | 'nb' | 'es'): string | null {
+    useSettings.getState().set({ lang });
     // a server render reads the stores' initial state: give them the one set here
     for (const store of [useGame, useSettings, useLocales] as { getInitialState(): unknown; getState(): unknown }[]) {
       Object.assign(store.getInitialState() as Record<string, unknown>, store.getState());
@@ -226,19 +252,147 @@ describe('a hint says when it relies on candidates already removed from the boar
     expect(lineOf(full, EXAMPLES.XY_WING!.step, 'en')).toBeNull();
   });
 
-  it("names the pattern's cells only, a few candidates, and counts the rest", () => {
+  it('none for a step that uses one digit of a cell: a fish, a Pattern Overlay, a Hidden Single, Pointing, a 2-String Kite', () => {
+    // the Learn examples opened on the board: their corners lack
+    // candidates their digits allow, which the fish on 8, the overlay on 9
+    // and the jellyfish on 6 have no use for
+    const examples: [Tech, string[]][] = [
+      ['FINNED_X_WING', ['3 from r4c3', '1 from r8c3']],
+      ['PATTERN_OVERLAY', ['1 from r9c1']],
+      ['SASHIMI_JELLYFISH', ['1 from r3c1', '5 from r4c2', '5 from r7c2']]
+    ];
+    for (const [tech, lacks] of examples) {
+      const ex = EXAMPLES[tech]!;
+      const values = Array.from(ex.values, Number);
+      expect(named(lacking(values, ex.cands, patternCells(ex.step, values))), tech).toEqual(lacks);
+      expect(reliedOn(ex.step, values, ex.cands), tech).toEqual([]);
+      expect(lineOf(boardOf(ex.puzzle, values, ex.cands), ex.step, 'en', ex.puzzle), tech).toBeNull();
+    }
+    // in play, every step before applied as Apply does
+    const played: [Tech, number, string, string[]][] = [
+      ['UNIQUENESS_3', 34, 'Hidden Single: 2 fits only in r2c6 within column 6.', ['3 from r2c6']],
+      ['SIMPLE_COLORS', 19, 'Locked Candidates (Pointing): in box 7, every 9 lies in row 7', ['7 from r7c3']],
+      ['SIMPLE_COLORS', 27, '2-String Kite on 4: r4c2 and r4c8', ['7 from r4c8']]
+    ];
+    for (const [tech, at, says, lacks] of played) {
+      const puzzle = EXAMPLES[tech]!.puzzle;
+      const { g, step } = replay(puzzle, at);
+      expect(step.description.startsWith(says), step.description).toBe(true);
+      expect(named(lacking(g.values, g.cands, patternCells(step, g.values))), says).toEqual(lacks);
+      expect(reliedOn(step, g.values, g.cands), says).toEqual([]);
+      expect(lineOf(boardOf(puzzle, g.values, g.cands), step, 'en', puzzle), says).toBeNull();
+    }
+  });
+
+  it('none for a step that uses a cell for where its digits go: a hidden triple, Fireworks', () => {
+    // r8c9 shows only 5 and 9 of the triple's digits; with 2 or 4 back the
+    // triple would hold, and remove them
+    for (const [tech, lacks] of [
+      ['HIDDEN_TRIPLE', ['2 from r8c9', '4 from r8c9']],
+      ['FIREWORKS', ['3 from r2c6', '5 from r8c3', '6 from r8c3', '5 from r8c6', '6 from r8c6']]
+    ] as [Tech, string[]][]) {
+      const ex = EXAMPLES[tech]!;
+      const values = Array.from(ex.values, Number);
+      expect(named(lacking(values, ex.cands, patternCells(ex.step, values))), tech).toEqual(lacks);
+      expect(reliedOn(ex.step, values, ex.cands), tech).toEqual([]);
+    }
+  });
+
+  it('names what the cells a step needs whole lack, and no digit the step holds elsewhere', () => {
+    // every Learn example opened on the board that has a line: a wing's
+    // pivot, a unique rectangle's floor, a chain's bivalue cell (r1c6: 4
+    // or 3), an almost locked set's cell
+    const lines: Partial<Record<Tech, string[]>> = {};
+    for (const tech of techs) {
+      const ex = EXAMPLES[tech]!;
+      const cds = reliedOn(ex.step, Array.from(ex.values, Number), ex.cands);
+      if (cds.length) lines[tech] = named(cds);
+    }
+    expect(lines).toEqual({
+      XY_WING: ['8 from r7c7'],
+      UNIQUENESS_3: ['3 from r3c4', '3 from r3c5'],
+      XY_CHAIN: ['7 from r1c6'],
+      ALS_XZ: ['7 from r2c4'],
+      AIC_ALS: ['3 from r7c8']
+    });
+    // set A of the ALS-XZ, r2c3 and r2c4, holds 3, 6 and 9: r2c4 lacks
+    // the 3 too, but with it back A would still be 2 cells with 3 digits
+    const als = EXAMPLES.ALS_XZ!;
+    expect(named(lacking(Array.from(als.values, Number), als.cands, [12]))).toContain('3 from r2c4');
+    expect(als.step.sets![0]).toMatchObject({ cells: [11, 12], digits: [3, 6, 9] });
+  });
+
+  it('a strong link inside a cell needs the cell to hold its two digits only; a weak one does not', () => {
+    // r7c7 shows 7 and 9 with its 8 struck: a chain that leaves 7 for 9
+    // inside it needs no more than that the two cannot both be true
+    const g = gridFromValues(Array.from(VALUES, Number));
+    g.cands[60] &= ~bit(8);
+    const chain = (strong: boolean): Step => ({
+      tech: 'AIC',
+      truth: 'derived',
+      placements: [],
+      eliminations: [],
+      primary: [{ cell: 60, digit: 7 }, { cell: 60, digit: 9 }],
+      links: [{ from: [{ cell: 60, digit: 7 }], to: [{ cell: 60, digit: 9 }], strong }],
+      description: ''
+    });
+    expect(reliedOn(chain(false), g.values, g.cands)).toEqual([]);
+    expect(reliedOn(chain(true), g.values, g.cands)).toEqual([{ cell: 60, digit: 8 }]);
+  });
+
+  it("names a step's cells only, a few candidates, and counts the rest", () => {
     const wing = EXAMPLES.XY_WING!.step;
     // struck outside the pattern (r7c8, where the wing removes a 6): nothing to say
     expect(lineOf(cellsOf((i) => (i === 61 ? bit(2) : 0)), wing, 'en')).toBeNull();
-    // the pivot r7c7 and the pincers r7c6 and r8c9 struck (whatever the
-    // board then means): three named, the two of r8c9 together, and the
-    // fourth counted
-    const four = cellsOf((i) => (i === 60 ? bit(8) : i === 59 ? bit(7) : i === 71 ? bit(6) | bit(9) : 0));
-    expect(lineOf(four, wing, 'en')).toBe('This step relies on candidates already removed from your board: 6 and 9 from r8c9, 7 from r7c6, and 1 more.');
-    expect(lineOf(four, wing, 'nb')).toBe('Dette steget bygger på kandidater som allerede er fjernet fra brettet ditt: 6 og 9 fra r8c9, 7 fra r7c6, og 1 til.');
-    expect(lineOf(four, wing, 'es')).toBe('Este paso se apoya en candidatos ya eliminados de tu tablero: los candidatos 6 y 9 de r8c9, el 7 de r7c6, y 1 más.');
-    // a digit gone from several cells is named once
-    const two = cellsOf((i) => (i === 60 || i === 71 ? bit(9) : 0));
-    expect(lineOf(two, wing, 'en')).toBe('This step relies on candidates already removed from your board: 9 from r7c7 and r8c9.');
+    // a Unique Rectangle Type 1 in play, three of its corners holding only
+    // 1 and 4: the 3 gone from r8c2 named, the 5 gone from all three
+    // counted
+    const puzzle = EXAMPLES.AVOIDABLE_RECTANGLE_2!.puzzle;
+    const { g, step } = replay(puzzle, 37);
+    expect(step.description.startsWith('Unique Rectangle Type 1: r8c2, r8c9, r9c2, r9c9')).toBe(true);
+    expect(named(reliedOn(step, g.values, g.cands))).toEqual(['3 from r8c2', '5 from r8c2', '5 from r8c9', '5 from r9c9']);
+    const board = boardOf(puzzle, g.values, g.cands);
+    expect(lineOf(board, step, 'en', puzzle)).toBe('This step relies on candidates already removed from your board: 3 from r8c2, and 3 more.');
+    expect(lineOf(board, step, 'nb', puzzle)).toBe('Dette steget bygger på kandidater som allerede er fjernet fra brettet ditt: 3 fra r8c2, og 3 til.');
+    expect(lineOf(board, step, 'es', puzzle)).toBe('Este paso se apoya en candidatos ya eliminados de tu tablero: el 3 de r8c2, y 3 más.');
+    // with r8c2 showing a 3 (no longer the step's whole), the 5 gone from
+    // the other two corners is named once
+    const back = boardOf(puzzle, g.values, Array.from(g.cands, (c, i) => (i === 64 ? c | bit(3) : c)));
+    expect(lineOf(back, step, 'en', puzzle)).toBe('This step relies on candidates already removed from your board: 5 from r8c9 and r9c9.');
+  });
+
+  it("Check's proof: read on the candidates it was found among, not the player's older strikes", () => {
+    // the XY-Wing as the last step of a proof (gameStore.ts, showProof),
+    // found from the digits alone and the steps played to it; the player
+    // had struck r7c7's 8 before Check ran
+    const solution = solve(parseGrid(PUZZLE)!)!.values.join('');
+    const wWing = replay(PUZZLE, 39).step;
+    expect(wWing.tech).toBe('W_WING');
+    expect(wWing.eliminations).toContainEqual({ cell: 60, digit: 8 });
+    const show = (steps: Step[]) => {
+      useGame.setState({
+        cells: struck,
+        autoCandidates: true,
+        hint: null,
+        hintWith: null,
+        paused: false,
+        won: false,
+        chain: null,
+        info: { puzzle: PUZZLE, solution, score: 1000, level: 'hard' } as any,
+        proofs: [{ cell: 0, wrong: 0, right: 0, conflict: null, tech: 'XY_WING', steps, places: false, trail: false, useUniqueness: true }]
+      });
+      useGame.getState().showProof(0);
+      expect(useGame.getState().hint).toBe(steps[steps.length - 1]);
+      return useGame.getState().hintWith!.cands!;
+    };
+    // found with r7c7's 8 there: the step names 7 and 9 of 7, 8 and 9, so
+    // it does not need the cell whole, and the player's strike is not its
+    const alone = show([EXAMPLES.XY_WING!.step]);
+    expect(alone).toEqual(allowedBy(Array.from(VALUES, Number)));
+    expect(panelLine('en')).toBeNull();
+    // the W-Wing played first removed the 8: the step relies on that
+    const after = show([wWing, EXAMPLES.XY_WING!.step]);
+    expect(after[60]).toBe(bit(7) | bit(9));
+    expect(panelLine('en')).toBe('This step relies on candidates already removed from your board: 8 from r7c7.');
   });
 });
