@@ -189,7 +189,7 @@ describe("the dashboard's further tables", () => {
     const html = moreSection(m);
     expect(html.match(/could not be read for this table/g)).toHaveLength(3);
     expect(html).not.toContain('secret-token');
-    expect(html).toContain('<h2>Help used in solved games</h2>');
+    expect(html).toContain('<h3>Help used in solved games</h3>');
     expect(html).toContain('<tr><td>All</td><td>0</td><td>0</td><td>—</td><td>0</td><td>0</td><td>—</td></tr>');
   });
 });
@@ -351,7 +351,9 @@ describe('landings per day by word, 28 days (worker/adminMore.ts)', () => {
     expect(l.words).toEqual(['none', 'reddit', 'facebook', '', 'search']);
     expect(l.week).toEqual({ none: 5, search: 2, facebook: 4, reddit: 6 });
     const html = landingDaysSection(l);
-    expect(html).toContain('<h2>Landings per day by word, last 28 days</h2>');
+    expect(html).toContain('<h3>Landings per day by word, last 28 days</h3>');
+    // its long note folded away under a one-line summary
+    expect(html).toContain('<details class="about"><summary>How this is counted</summary>');
     expect(html).toContain('<th>Day</th><th>none</th><th>reddit</th><th>facebook</th><th>unrecorded</th><th>search</th><th>On a home page</th><th>On a share page</th><th>Advent</th><th>All</th>');
     expect(html).toContain('<tr class="today"><td>2026-11-25</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>3</td><td>0</td><td>0</td><td>3</td></tr>');
     expect(html).toContain('<tr><td>2026-11-24</td><td>5</td><td>0</td><td>4</td><td>0</td><td>2</td><td>5</td><td>2</td><td>4</td><td>11</td></tr>');

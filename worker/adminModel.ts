@@ -112,6 +112,8 @@ export interface Metrics {
   month: Totals;
   /** 2026-10-13 09:30 UTC */
   generatedAt: string;
+  /** the same moment as an ISO time, 2026-10-13T09:30:00.000Z: "Today so far" says it in UTC and in Oslo (adminToday.ts) */
+  readAt: string;
 }
 
 // ---- Christmas: the advent calendar (docs/advent-calendar.md) ----------------

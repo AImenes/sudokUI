@@ -1000,7 +1000,7 @@ describe('the dashboard', () => {
     const html = renderAdmin(metricsOf(ROWS, NOW()));
     expect(html).not.toContain('<script');
     expect(html).toContain('<meta name="robots" content="noindex, nofollow" />');
-    expect(html).toContain('<svg viewBox="0 0 600 80"');
+    expect(html).toContain('<svg viewBox="0 0 600 100"');
     expect(html).toContain('peak 6 on 2026-10-12');
     expect(html).toContain('<dt>Completed, last 7 days</dt><dd>5</dd>');
     expect(html).toContain('<dt>Offline, estimated</dt><dd>4</dd>');
@@ -1015,7 +1015,8 @@ describe('the dashboard', () => {
     expect(html).toContain('<dt>Returning players</dt><dd>25%</dd>');
     expect(html).toContain('<dt>Shares, last 7 days</dt><dd>4</dd><small>2 through the share sheet, 2 copied</small>');
     expect(html).toContain('<dt>Landings per share</dt><dd>1.25</dd>');
-    expect(html.match(/<dt>/g)).toHaveLength(14);
+    // the plan's fourteen numbers, and today's six beside yesterday's: no door games or calendar page in October
+    expect(html.match(/<dt>/g)).toHaveLength(14 + 6);
     // today's row in the every-day table and in the games begun per day
     expect(html.match(/<tr class="today">/g)).toHaveLength(2);
     expect(html).toContain('<th>Shares</th><th>Landings</th>');
@@ -1183,10 +1184,11 @@ describe('the dashboard', () => {
     // the reading: 6 completed on the 12th, over 7 days
     expect(html).toContain('id="copy-reading" data-row="| 2026-10-13 |  | 0.9 |');
     expect(html).toContain('href="/admin?check"');
-    // the landings by word stand after the week's, before every day
-    const words = html.indexOf('<h2>Landings per day by word, last 28 days</h2>');
-    expect(words).toBeGreaterThan(html.indexOf('<h2>Where landings came from, last 7 days</h2>'));
-    expect(words).toBeLessThan(html.indexOf('<h2>Every day</h2>'));
+    // the landings by word stand after the week's, among the long tables, closed, before every day's games by kind
+    const words = html.indexOf('<h3>Landings per day by word, last 28 days</h3>');
+    expect(words).toBeGreaterThan(html.indexOf('<h3>Where landings came from, last 7 days</h3>'));
+    expect(words).toBeGreaterThan(html.indexOf('<h3>Every day, last 30 days</h3>'));
+    expect(html).toContain('<details class="ref"><summary><h3>Landings per day by word, last 28 days</h3>');
     expect(html).not.toContain(secrets.ADMIN_TOKEN);
   });
 
@@ -1257,13 +1259,15 @@ describe('the dashboard', () => {
     const html = await (await handleAdmin(new Request(`${SITE}${ADMIN_PATH}`, { headers: access }), secrets, { fetch, now: NOW, accessKeys }))!.text();
     expect(calls.map((c) => c.init?.body)).toEqual([adminQuery(), ...MORE_QUERIES()]);
     expect(html).toContain('<h2>Christmas: the advent calendar 2026</h2>');
-    // the further tables stand between the daily times and the calendar
-    expect(html.indexOf('<h2>Help used in solved games</h2>')).toBeGreaterThan(html.indexOf('<h2>Daily times sent</h2>'));
-    expect(html.indexOf('<h2>When games begin')).toBeLessThan(html.indexOf('<h2>Christmas'));
+    // out of its season the calendar comes after what they play, before the long tables
+    expect(html.indexOf('<h3>Help used in solved games</h3>')).toBeLessThan(html.indexOf('<h2>Christmas'));
+    expect(html.indexOf('<h2>Christmas')).toBeLessThan(html.indexOf('<h2>All the tables</h2>'));
+    expect(html.indexOf('<h3>When games begin')).toBeGreaterThan(html.indexOf('<h2>All the tables</h2>'));
     expect(html).toContain('The 2026 calendar opens on 1 December');
     expect(html).toContain('<tr><td>24</td><td>24 Dec</td><td>Medium 998</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>');
-    expect(html.indexOf('<h2>Christmas')).toBeGreaterThan(html.indexOf('<h2>Every day</h2>'));
+    expect(html.indexOf('<h2>Christmas')).toBeGreaterThan(html.indexOf('<h2>The week'));
     expect(html.indexOf('<h2>Christmas')).toBeLessThan(html.indexOf('</body>'));
+    expect(html).toContain('<a href="#christmas">Christmas</a><a href="#tables">All the tables</a>');
   });
 
   it('reads the doors’ counts in December with a second query, and keeps the page when that one fails', async () => {
@@ -1871,7 +1875,7 @@ describe("the admin page's Christmas section", () => {
     expect(html).toContain('<dt>Door games begun</dt><dd>13</dd>');
     expect(html).toContain('<dt>Unassisted times sent</dt><dd>5</dd>');
     // where they came from, the calendar's page and the doors' side by side, of the 16 in all
-    expect(html).toContain("<h2>Where the calendar's landings came from</h2>");
+    expect(html).toContain("<h3>Where the calendar's landings came from</h3>");
     expect(html).toContain("<dt>Landings on the calendar's page</dt><dd>7</dd>");
     expect(html).toContain('<tr><td>A chat app or site (its address or app as the referrer, or with none the chat tag on the link)</td><td>0</td><td>2</td><td>2</td><td>13%</td></tr>');
     expect(html).toContain('<tr><td>Facebook</td><td>5</td><td>0</td><td>5</td><td>31%</td></tr>');
