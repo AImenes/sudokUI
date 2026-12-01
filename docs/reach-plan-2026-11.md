@@ -423,6 +423,8 @@ Owner actions:
 - Norway: the nb share of started games rises, and 'sudoku' or 'press' landings appear.
 - r/WebGames or Show HN: judged like any other channel; the spike itself does not count.
 
+NOT COUNTED YET. Which looks and fonts players choose (asked 1 December 2026): theme and font counts, decide again at a few hundred games a day. Below that the counts say little, and every added field has to earn its place on the privacy page.
+
 REALISTIC EXPECTATION for a side project with about 10 players a day: a good two months takes daily participants from 1 or 2 to 5 to 10, and completions from 5 to 10 or 15 a day. That is enough for Matt to see others on the daily's times. Judge the whole plan 8 weeks after the baseline ends (principle 5 asks for four to eight weeks of data). Keep the moves that showed a held rise, and drop the rest.
 
 ## The first 30 days
