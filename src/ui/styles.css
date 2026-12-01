@@ -3945,11 +3945,11 @@ kbd {
    gap and the column's 300 px). The number keys take what the board has
    over the controls' own height, up to square keys, and then the gaps
    between their rows, up to 12 px more each; anything over that is left
-   free below the box rather than stretch it further (a puzzle being typed
-   in, which has no Assist box, would need it). Where the board is the
-   shorter (a short window) the controls keep their own size. The height is the
-   board's alone: a note above the menu row, a hint panel leading the
-   column (above), the pause, change nothing in it */
+   free below the box rather than stretch it further. Where the board is
+   the shorter (a short window) the controls keep their own size, and so
+   does a puzzle being typed in, which has no Assist box to line up. The
+   height is the board's alone: a note above the menu row, a hint panel
+   leading the column (above), the pause, change nothing in it */
 @media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) {
   .side-main {
     display: flex;
