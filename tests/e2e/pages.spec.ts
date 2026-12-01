@@ -7,7 +7,7 @@
  * page never does), and the brand link and the language line carry the
  * names a screen reader announces.
  */
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page, Locator } from '@playwright/test';
 
 const WIDTHS = [320, 360, 390];
 
@@ -72,6 +72,43 @@ test('a worked example’s legend wraps inside its column, each swatch beside it
       return wrong;
     });
     expect(misfits, url).toEqual([]);
+  }
+});
+
+/**
+ * What of a worked example's earlier-steps line (src/content/earlier.ts),
+ * its fold opened, leaves its column: a technique's name that runs past
+ * the right edge of its line, or an opening bracket left at the end of a
+ * line with the name on the next
+ */
+const earlierMisfits = (root: Locator) =>
+  root.evaluate((root) => {
+    const wrong: string[] = [];
+    for (const d of root.querySelectorAll<HTMLDetailsElement>('details')) d.open = true;
+    const lines = [...root.querySelectorAll<HTMLElement>('p.earlier, details.earlier li, .learn-earlier p, .learn-earlier li')];
+    if (!lines.length) wrong.push('no earlier-steps line');
+    for (const line of lines) {
+      const right = line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
+      for (const a of line.querySelectorAll('a')) {
+        const rects = [...a.getClientRects()];
+        if (rects.some((r) => r.right > right + 0.5)) wrong.push(`"${a.textContent}" runs past its line`);
+        const before = a.previousSibling;
+        if (before?.nodeType === Node.TEXT_NODE && before.textContent!.endsWith('(')) {
+          const range = document.createRange();
+          range.setStart(before, before.textContent!.length - 1);
+          range.setEnd(before, before.textContent!.length);
+          if (Math.abs(range.getBoundingClientRect().top - rects[0].top) > 2) wrong.push(`"(" and "${a.textContent}" on different lines`);
+        }
+      }
+    }
+    return wrong;
+  });
+
+test('a worked example’s earlier-steps line wraps inside its column, each bracket beside its name', async ({ page }) => {
+  // the longest names, in Spanish: kept on one line, "Candidatos bloqueados (reclamante)" ran past the column
+  for (const url of ['/es/learn/aligned-pair-exclusion/', '/es/learn/simple-colors/', '/es/learn/naked-quadruple/', '/learn/multi-colors/']) {
+    await page.goto(url);
+    expect(await earlierMisfits(page.locator('main')), url).toEqual([]);
   }
 });
 

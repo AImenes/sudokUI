@@ -3473,10 +3473,12 @@ kbd {
   margin: 0 0 4px;
 }
 
+/* a technique's name wraps as the words round it do: kept whole, a long
+   name ran past the caption at 320 px ("Candidatos bloqueados
+   (reclamante)"). An opening bracket stays with the word after it */
 .learn-earlier .learn-link {
   margin-top: 0;
   font-size: inherit;
-  white-space: nowrap;
 }
 
 .learn-earlier details {

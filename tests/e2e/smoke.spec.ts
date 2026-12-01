@@ -856,6 +856,35 @@ test.describe('reachable by keyboard and screen reader', () => {
   });
 });
 
+/**
+ * What of a worked example's earlier-steps line (src/content/earlier.ts),
+ * its fold opened, leaves its column: a technique's name that runs past
+ * the right edge of its line, or an opening bracket left at the end of a
+ * line with the name on the next
+ */
+const earlierMisfits = (root: Locator) =>
+  root.evaluate((root) => {
+    const wrong: string[] = [];
+    for (const d of root.querySelectorAll<HTMLDetailsElement>('details')) d.open = true;
+    const lines = [...root.querySelectorAll<HTMLElement>('p.earlier, details.earlier li, .learn-earlier p, .learn-earlier li')];
+    if (!lines.length) wrong.push('no earlier-steps line');
+    for (const line of lines) {
+      const right = line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
+      for (const a of line.querySelectorAll('a')) {
+        const rects = [...a.getClientRects()];
+        if (rects.some((r) => r.right > right + 0.5)) wrong.push(`"${a.textContent}" runs past its line`);
+        const before = a.previousSibling;
+        if (before?.nodeType === Node.TEXT_NODE && before.textContent!.endsWith('(')) {
+          const range = document.createRange();
+          range.setStart(before, before.textContent!.length - 1);
+          range.setEnd(before, before.textContent!.length);
+          if (Math.abs(range.getBoundingClientRect().top - rects[0].top) > 2) wrong.push(`"(" and "${a.textContent}" on different lines`);
+        }
+      }
+    }
+    return wrong;
+  });
+
 test.describe('the guide', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -866,6 +895,19 @@ test.describe('the guide', () => {
     await expect(dialog.locator('#learn-X_WING')).toBeVisible();
     await expect(dialog.locator('#learn-X_WING')).toHaveAttribute('open', '');
   });
+
+  // the longest names, Locked Candidates (Pointing) and (Claiming), in the
+  // line and in its fold: kept on one line, they ran past the caption
+  for (const tech of ['NAKED_QUADRUPLE', 'SIMPLE_COLORS']) {
+    test(`at 320 px in Spanish, ${tech}'s earlier-steps line wraps inside the caption, each bracket beside its name`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 740 });
+      await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+      await page.goto(`/es/#learn=${tech}`);
+      const line = page.locator(`#learn-${tech} .learn-earlier`);
+      await expect(line).toBeVisible({ timeout: 10_000 });
+      expect(await earlierMisfits(line)).toEqual([]);
+    });
+  }
 });
 
 test.describe('the chain trainer', () => {
