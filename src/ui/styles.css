@@ -3100,6 +3100,39 @@ kbd {
   padding: 4px 0 8px;
   /* if a line ever has to wrap, split it evenly: no lone last word */
   text-wrap: balance;
+  /* the pairs below go by the footer's own width */
+  container-type: inline-size;
+}
+
+/* the links go in pairs, and a pair wraps as one: where the four of a
+   line do not all fit (the desktop's 300 px column, a phone), each pair
+   takes a line of its own and the dot between the pairs goes, so no line
+   starts or ends with a dot. Every pair fits 300 px, the narrowest the
+   column gets, in each language, in DejaVu Sans too (291 px at most, in
+   Norwegian); a whole line fits from 400 px in English (392 px at most)
+   and from 520 px in Norwegian and Spanish (484 px) */
+.footer-pair {
+  display: inline-block;
+}
+
+@container (max-width: 519.98px) {
+  html:not([lang='en']) .footer-pair {
+    display: block;
+  }
+
+  html:not([lang='en']) .footer-sep {
+    display: none;
+  }
+}
+
+@container (max-width: 399.98px) {
+  .footer-pair {
+    display: block;
+  }
+
+  .footer-sep {
+    display: none;
+  }
 }
 
 .app-footer a {
