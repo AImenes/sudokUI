@@ -1601,7 +1601,9 @@ html .assist-zone .zone-note.gone {
 /* another day's daily on the board (App.tsx, PastDailyNote): a quiet line
    at the head of the control column, beside the board on a wide screen and
    just under it on a phone, never over it. Its link opens today's daily as
-   the Daily button does, so it works while paused, as New does */
+   the Daily button does, so it works while paused, as New does. Beside
+   the board it goes under the Assist box instead (further down), so the
+   block that lines up with the board is never pushed down by it */
 .side > .past-daily {
   order: -2;
 }
@@ -3844,7 +3846,7 @@ kbd {
    same line) */
 @media (min-width: 861px) and (max-height: 1200px) {
   .side > .hint-panel {
-    order: -1;
+    order: -4;
   }
 
   .layout {
@@ -3865,8 +3867,12 @@ kbd {
    a little the shorter, the keys give a little (further down); where it
    is much the shorter (a short window) the controls keep their own size,
    and so does a puzzle being typed in, which has no Assist box to line
-   up. The height is the board's alone: a note above the menu row, a hint
-   panel leading the column (above), the pause, change nothing in it */
+   up. The height is the board's alone: a hint panel leading the column
+   (above) and the pause change nothing in it, and a note (another day's
+   daily, a game kept aside) goes under the block, with the practice bar,
+   rather than push it down out of line with the board (the owner's
+   screenshot in Edge, 2 December 2026: the column 50 px below the
+   board's foot with the kept game's note at its head) */
 @media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) {
   /* the board takes the window's height down to 4 px above a toast of
      two lines, or the update bar, at the foot of the window (about 60 px
@@ -3889,6 +3895,12 @@ kbd {
     gap: inherit;
   }
 
+  /* the block first, the notes under it; a hint panel that leads the
+     column (above) stays first of all */
+  .side > .side-main {
+    order: -3;
+  }
+
   .side-main:has(.assist-zone) {
     min-height: min(var(--board), 100vw - 18px - 26px - 24px - 300px);
   }
@@ -3898,10 +3910,15 @@ kbd {
   }
 
   /* the pad no taller than the column is wide (square keys), and 12 px
-     more for each of the two gaps between the keys' rows */
+     more for each of the two gaps between the keys' rows. Three equal
+     thirds of the column, minmax(0, ...): a plain 1fr lets a key's
+     stretched height pass back through its ratio into the column's width,
+     which Safari does (the keys ran 18 px past the column's right edge,
+     2 December 2026) and Chromium does not */
   .numpad {
     flex: 1 0 auto;
     max-height: calc(300px + 2 * 12px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   /* the row's height, up to a square key, and the column's width: a
@@ -3910,6 +3927,7 @@ kbd {
   .num-btn {
     align-self: stretch;
     width: 100%;
+    min-width: 0;
     max-height: calc((300px - 2 * 8px) / 3);
   }
 

@@ -58,6 +58,7 @@ const edges = async (page: Page) => {
   return page.evaluate(() => {
     const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
     const [board, menu, controls, assist, key] = ['svg.board', '.menu-row', '.controls', '.assist-zone', '.num-btn'].map(box);
+
     const main = document.querySelector<HTMLElement>('.side-main');
     let own = controls.bottom - menu.top;
     let height = own;
@@ -213,19 +214,42 @@ test.describe('the controls beside the board', () => {
     });
   }
 
-  test('another day’s daily: its note leads the column, and the keys keep the size they have without it', async ({ page }) => {
+  test('another day’s daily: its note goes under the Assist box, and the column lines up with the board with it and without it', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.goto(`/daily/${OLD.date}`);
     const note = page.locator('.side > .past-daily');
     await expect(note).toBeVisible();
     const noted = await edges(page);
-    expect(Math.abs((await note.boundingBox())!.y - noted.boardTop)).toBeLessThanOrEqual(1);
+    expect(misaligned(noted, 'with the note')).toEqual([]);
+    const at = (await note.boundingBox())!;
+    expect(at.y).toBeGreaterThan(noted.assistBottom);
+    expect(at.y - noted.assistBottom).toBeLessThan(30);
     await note.getByRole('button', { name: 'Hide this note' }).click();
     await expect(note).toHaveCount(0);
     const plain = await edges(page);
     expect(plain.board).toBeGreaterThan(plain.own + 1);
     expect(misaligned(plain, 'without the note')).toEqual([]);
     expect(sameKey(noted.key, plain.key), `${JSON.stringify(noted.key)} then ${JSON.stringify(plain.key)}`).toBe(true);
+  });
+
+  test('a game kept aside: its note goes under the Assist box too, and leaves the column in line with the board', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto('/');
+    await expect(page.locator('svg.board')).toBeVisible();
+    // three right digits make the game one worth keeping; another day's daily then sets it aside
+    const info = await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info as { puzzle: string; solution: string });
+    const board = (await page.locator('svg.board').boundingBox())!;
+    const empty = [...info.puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
+    for (const cell of empty.slice(0, 3)) {
+      await page.mouse.click(board.x + ((cell % 9) + 0.5) * (board.width / 9), board.y + (Math.floor(cell / 9) + 0.5) * (board.height / 9));
+      await page.keyboard.press(`Digit${info.solution[cell]}`);
+    }
+    await page.goto(`/daily/${OLD.date}`);
+    const kept = page.locator('.side > .set-aside');
+    await expect(kept).toBeVisible();
+    const e = await edges(page);
+    expect(misaligned(e, 'with the kept game’s note')).toEqual([]);
+    expect((await kept.boundingBox())!.y).toBeGreaterThan(e.assistBottom);
   });
 });
 
