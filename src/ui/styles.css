@@ -3948,16 +3948,19 @@ kbd {
 }
 
 /* side by side, where the controls are a little taller than the board (a
-   laptop 768 px tall, an iPad on its side; Norwegian, Spanish, a wider
-   font): the number keys give some of their height, so the Assist box
-   still ends on the board's foot. Down to 1.55 times as wide as tall (61
-   px, against 72.8 of their own at 1.3): 35 px in all. Where the controls
-   would need more, they keep their own size (above), and the column runs
-   on below the board by 35 px or more, plainly the longer rather than a
-   near miss. keysGive.ts weighs one against the other (data-give) */
+   laptop 768 px tall, a 1080p screen at 125% (1536 x 730), an iPad on its
+   side; Norwegian, Spanish, a wider font): the number keys give some of
+   their height, so the Assist box still ends on the board's foot. Down to
+   1.8 times as wide as tall (52.6 px, against 72.8 of their own at 1.3):
+   60 px in all: a 1536 x 730 window needs up to 59 in Norwegian in a
+   font like Windows' Segoe UI (at 1.55, 35 px, the column ran 40 to 59
+   px past the board there, 2 December 2026). Where the controls would
+   need more, they keep their own size (above), and the column runs on
+   below the board by 60 px or more, plainly the longer rather than a near
+   miss. keysGive.ts weighs one against the other (data-give) */
 @media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) {
   .side-main[data-give]:has(.assist-zone) .numpad {
-    flex: 1 0 calc((300px - 2 * 8px) / 1.55 + 2 * 8px);
+    flex: 1 0 calc((300px - 2 * 8px) / 1.8 + 2 * 8px);
     min-height: 0;
     /* rows that share the pad's height, and columns that keep the
        column's width: a key's ratio would otherwise widen its column to
