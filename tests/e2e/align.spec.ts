@@ -240,8 +240,11 @@ test.describe('the controls beside the board', () => {
     await page.addInitScript(welcomed);
     await page.goto('/');
     await expect(page.locator('svg.board')).toBeVisible();
-    // three right digits make the game one worth keeping; another day's daily then sets it aside
-    const info = await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info as { puzzle: string; solution: string });
+    // three right digits make the game one worth keeping; another day's daily then sets it aside.
+    // The game is saved a moment after the board shows: read once it is there
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info as { puzzle: string; solution: string } | undefined);
+    await expect.poll(saved).toBeTruthy();
+    const info = (await saved())!;
     const board = (await page.locator('svg.board').boundingBox())!;
     const empty = [...info.puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
     for (const cell of empty.slice(0, 3)) {
