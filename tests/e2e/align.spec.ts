@@ -5,12 +5,13 @@
  * themselves, the number keys take the difference, so the Assist box ends
  * on the board's foot, to the pixel (the owner, 1 December 2026: "Shouldn't
  * the Assist box be flush with the border of the board?"). Where the board
- * is a little the shorter (768 px tall), the keys give up to 35 px of their
- * height to end there all the same (src/ui/keysGive.ts); where it is much
- * the shorter (720 px tall), the controls keep their own size and run on
- * below the board by more than that, never a near miss. The keys' height
- * follows the board alone: a hint panel opening, the pause, another day's
- * daily's note, the win change nothing in them.
+ * is a little the shorter (768 px tall, or 730 on a 1080p screen at 125%),
+ * the keys give up to 60 px of their height to end there all the same
+ * (src/ui/keysGive.ts); where it is much the shorter (690 px tall), the
+ * controls keep their own size and run on below the board by more than
+ * that, never a near miss. The keys' height follows the board alone: a
+ * hint panel opening, the pause, another day's daily's note, the win
+ * change nothing in them.
  */
 import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -22,7 +23,7 @@ const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..
 const dailies: Daily[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/dailies.json')));
 const OLD = dailies.find((d) => d.date === '2026-10-30')!;
 
-/** side by side: laptops and desktops, one window as narrow as leaves the board less than its 640 px, and the widest */
+/** side by side: laptops and desktops (1536 x 730 and 750: a 1080p screen at 125%, the commonest on Windows), one window as narrow as leaves the board less than its 640 px, and the widest */
 const SIZES = [
   [995, 1000],
   [1024, 768],
@@ -31,6 +32,8 @@ const SIZES = [
   [1280, 800],
   [1366, 768],
   [1440, 900],
+  [1536, 730],
+  [1536, 750],
   [1536, 864],
   [1728, 1117],
   [1866, 873],
@@ -42,7 +45,7 @@ const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
 
 /** the keys' own ratio, and the flattest they may give to (styles.css, .num-btn and .side-main[data-give]) */
 const OWN = 1.3;
-const FLAT = 1.55;
+const FLAT = 1.8;
 
 /**
  * the board's and the controls' edges, and the controls' own height: the
@@ -58,6 +61,7 @@ const edges = async (page: Page) => {
   return page.evaluate(() => {
     const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
     const [board, menu, controls, assist, key] = ['svg.board', '.menu-row', '.controls', '.assist-zone', '.num-btn'].map(box);
+
     const main = document.querySelector<HTMLElement>('.side-main');
     let own = controls.bottom - menu.top;
     let height = own;
@@ -109,7 +113,7 @@ function misaligned(e: Edges, size: string) {
     if (e.assistBottom - e.boardBottom < most(e) - 1) wrong.push(`${size}: the Assist box ends ${e.assistBottom - e.boardBottom} px below the board, a near miss`);
   }
   if (e.key.height > e.key.width + 0.5) wrong.push(`${size}: a key is taller (${e.key.height}) than wide (${e.key.width})`);
-  if (e.key.height < e.key.width / FLAT - 0.5) wrong.push(`${size}: a key is flatter (${e.key.width} x ${e.key.height}) than 1.55 to 1`);
+  if (e.key.height < e.key.width / FLAT - 0.5) wrong.push(`${size}: a key is flatter (${e.key.width} x ${e.key.height}) than ${FLAT} to 1`);
   return wrong;
 }
 
@@ -140,7 +144,7 @@ test.describe('the controls beside the board', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
 
   // in English, and in Norwegian, whose controls are 15 px taller (627.8 px
-  // against 612.8 in Inter): at 768 px tall the keys give for both
+  // against 612.8 in Inter): at 768 and 730 px tall the keys give for both
   for (const path of ['/', '/nb/']) {
     test(`start with the board and, wherever the board is taller than the controls or nearly, end with it (${path})`, async ({ page }) => {
       test.setTimeout(60_000);
@@ -161,22 +165,23 @@ test.describe('the controls beside the board', () => {
         if (e.boardBottom > height - foot - 60 - 4 + 0.5) wrong.push(`${width} x ${height}: the board ends at ${e.boardBottom}, under the toast's line`);
       }
       expect(wrong).toEqual([]);
-      // the reach is put to the test: at every size but 1280 x 720 the box ends on the board's foot
-      expect(flush).toBeGreaterThanOrEqual(10);
+      // the reach is put to the test: at every size but (in Norwegian, or in DejaVu Sans) 1280 x 720
+      // the box ends on the board's foot
+      expect(flush).toBeGreaterThanOrEqual(SIZES.length - 1);
     });
   }
 
-  test('a window that grows from 720 to 768 px tall lines the box up, and shrinking back lets it run on', async ({ page }) => {
+  test('a window that grows from 690 to 768 px tall lines the box up, and shrinking back lets it run on', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.setViewportSize({ width: 1366, height: 720 });
+    await page.setViewportSize({ width: 1366, height: 690 });
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
     await expect(page.locator('svg.board')).toBeVisible();
     const short = await edges(page);
     expect(reaches(short), JSON.stringify(short)).toBe(false);
-    expect(misaligned(short, '1366 x 720')).toEqual([]);
-    for (const height of [740, 768, 730, 720, 768]) {
+    expect(misaligned(short, '1366 x 690')).toEqual([]);
+    for (const height of [720, 740, 768, 730, 700, 690, 768]) {
       await page.setViewportSize({ width: 1366, height });
       expect(misaligned(await edges(page), `1366 x ${height}`)).toEqual([]);
     }
@@ -213,19 +218,45 @@ test.describe('the controls beside the board', () => {
     });
   }
 
-  test('another day’s daily: its note leads the column, and the keys keep the size they have without it', async ({ page }) => {
+  test('another day’s daily: its note goes under the Assist box, and the column lines up with the board with it and without it', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.goto(`/daily/${OLD.date}`);
     const note = page.locator('.side > .past-daily');
     await expect(note).toBeVisible();
     const noted = await edges(page);
-    expect(Math.abs((await note.boundingBox())!.y - noted.boardTop)).toBeLessThanOrEqual(1);
+    expect(misaligned(noted, 'with the note')).toEqual([]);
+    const at = (await note.boundingBox())!;
+    expect(at.y).toBeGreaterThan(noted.assistBottom);
+    expect(at.y - noted.assistBottom).toBeLessThan(30);
     await note.getByRole('button', { name: 'Hide this note' }).click();
     await expect(note).toHaveCount(0);
     const plain = await edges(page);
     expect(plain.board).toBeGreaterThan(plain.own + 1);
     expect(misaligned(plain, 'without the note')).toEqual([]);
     expect(sameKey(noted.key, plain.key), `${JSON.stringify(noted.key)} then ${JSON.stringify(plain.key)}`).toBe(true);
+  });
+
+  test('a game kept aside: its note goes under the Assist box too, and leaves the column in line with the board', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto('/');
+    await expect(page.locator('svg.board')).toBeVisible();
+    // three right digits make the game one worth keeping; another day's daily then sets it aside.
+    // The game is saved a moment after the board shows: read once it is there
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info as { puzzle: string; solution: string } | undefined);
+    await expect.poll(saved).toBeTruthy();
+    const info = (await saved())!;
+    const board = (await page.locator('svg.board').boundingBox())!;
+    const empty = [...info.puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
+    for (const cell of empty.slice(0, 3)) {
+      await page.mouse.click(board.x + ((cell % 9) + 0.5) * (board.width / 9), board.y + (Math.floor(cell / 9) + 0.5) * (board.height / 9));
+      await page.keyboard.press(`Digit${info.solution[cell]}`);
+    }
+    await page.goto(`/daily/${OLD.date}`);
+    const kept = page.locator('.side > .set-aside');
+    await expect(kept).toBeVisible();
+    const e = await edges(page);
+    expect(misaligned(e, 'with the kept game’s note')).toEqual([]);
+    expect((await kept.boundingBox())!.y).toBeGreaterThan(e.assistBottom);
   });
 });
 

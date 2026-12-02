@@ -1601,7 +1601,9 @@ html .assist-zone .zone-note.gone {
 /* another day's daily on the board (App.tsx, PastDailyNote): a quiet line
    at the head of the control column, beside the board on a wide screen and
    just under it on a phone, never over it. Its link opens today's daily as
-   the Daily button does, so it works while paused, as New does */
+   the Daily button does, so it works while paused, as New does. Beside
+   the board it goes under the Assist box instead (further down), so the
+   block that lines up with the board is never pushed down by it */
 .side > .past-daily {
   order: -2;
 }
@@ -3844,7 +3846,7 @@ kbd {
    same line) */
 @media (min-width: 861px) and (max-height: 1200px) {
   .side > .hint-panel {
-    order: -1;
+    order: -4;
   }
 
   .layout {
@@ -3858,15 +3860,20 @@ kbd {
    the Assist box be flush with the border of the board?"). The board is
    as tall as it is wide: --board, or less where the window leaves less
    beside the column (the layout's padding, 18 px on the left and 26 on
-   the right, its 24 px gap and the column's 300 px). The number keys take what the board has
-   over the controls' own height, up to square keys, and then the gaps
-   between their rows, up to 12 px more each; anything over that is left
-   free below the box rather than stretch it further. Where the board is
-   a little the shorter, the keys give a little (further down); where it
-   is much the shorter (a short window) the controls keep their own size,
-   and so does a puzzle being typed in, which has no Assist box to line
-   up. The height is the board's alone: a note above the menu row, a hint
-   panel leading the column (above), the pause, change nothing in it */
+   the right, a scrollbar's room, its 24 px gap and the column's 300 px).
+   The number keys take what the board has over the controls' own height,
+   up to square keys, and then the gaps between their rows, up to 12 px
+   more each; anything over that is left free below the box rather than
+   stretch it further. Where the board is a little the shorter, the keys
+   give a little (further down); where it is much the shorter (a short
+   window) the controls keep their own size, and so does a puzzle being
+   typed in, which has no Assist box to line up. The height is the
+   board's alone: a hint panel leading the column (above) and the pause
+   change nothing in it, and a note (another day's daily, a game kept
+   aside) goes under the block, with the practice bar, rather than push
+   it down out of line with the board (the owner's screenshot in Edge, 2
+   December 2026: the column 50 px below the board's foot with the kept
+   game's note at its head) */
 @media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) {
   /* the board takes the window's height down to 4 px above a toast of
      two lines, or the update bar, at the foot of the window (about 60 px
@@ -3881,6 +3888,27 @@ kbd {
        not the keys', is as far from the window's right as the board is
        from its left */
     padding-right: 26px;
+    /* a scrollbar that takes room (Windows; a Mac set to always show
+       them) keeps it whether the layout scrolls or not: the board, where
+       the window's width sets it, does not narrow by 15 px under a column
+       that still reaches 15 px lower (a near miss at 980 x 800 in Chrome
+       on Windows, 2 December 2026), nor jump 7.5 px sideways as a hint or
+       a note makes the layout scroll. keysGive.ts measures that room as
+       --gutter, for the column's reach (below) to leave out */
+    scrollbar-gutter: stable;
+  }
+
+  /* where the browser's toolbar can hide (Safari on an iPad, in a tab
+     with the compact tab bar; Chrome on an Android tablet), vh is the
+     window with the toolbar hidden; but the page never scrolls (.layout
+     does), so the toolbar never hides, and the board must fit the window
+     with it shown: svh. The same on a desktop. Guarded: a custom property
+     takes any value, so where svh is unknown --board would hold it and
+     make every var(--board) invalid, instead of falling back to vh */
+  @supports (height: 100svh) {
+    .layout {
+      --board: min(640px, max(78svh, 100svh - 157px));
+    }
   }
 
   .side-main {
@@ -3889,8 +3917,14 @@ kbd {
     gap: inherit;
   }
 
+  /* the block first, the notes under it; a hint panel that leads the
+     column (above) stays first of all */
+  .side > .side-main {
+    order: -3;
+  }
+
   .side-main:has(.assist-zone) {
-    min-height: min(var(--board), 100vw - 18px - 26px - 24px - 300px);
+    min-height: min(var(--board), 100vw - 18px - 26px - 24px - 300px - var(--gutter, 0px));
   }
 
   .side-main > .controls {
@@ -3898,18 +3932,31 @@ kbd {
   }
 
   /* the pad no taller than the column is wide (square keys), and 12 px
-     more for each of the two gaps between the keys' rows */
+     more for each of the two gaps between the keys' rows. Three equal
+     thirds of the column, minmax(0, ...): a plain 1fr lets a key's
+     stretched height pass back through its ratio into the column's width,
+     which Safari does (the keys ran 18 px past the column's right edge,
+     2 December 2026) and Chromium does not */
   .numpad {
     flex: 1 0 auto;
     max-height: calc(300px + 2 * 12px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   /* the row's height, up to a square key, and the column's width: a
      stretched key would otherwise take its width from its height, by its
-     ratio. A row taller than a square key leaves the rest below it */
+     ratio. A row taller than a square key leaves the rest below it. And
+     never less than its own height at 1.3: WebKit (Safari) sizes the row
+     of a stretched key from its digit's line (43 px), not from its ratio
+     (72.8 px), as Chromium does, so keysGive.ts read the controls 90 px
+     short and the keys flattened with the board, down to 2.2 times as
+     wide as tall in a short window, under the edit row's height (WebKit,
+     2 December 2026). The keys give below this only with data-give */
   .num-btn {
     align-self: stretch;
     width: 100%;
+    min-width: 0;
+    min-height: calc((300px - 2 * 8px) / 3 / 1.3);
     max-height: calc((300px - 2 * 8px) / 3);
   }
 
@@ -3923,16 +3970,19 @@ kbd {
 }
 
 /* side by side, where the controls are a little taller than the board (a
-   laptop 768 px tall, an iPad on its side; Norwegian, Spanish, a wider
-   font): the number keys give some of their height, so the Assist box
-   still ends on the board's foot. Down to 1.55 times as wide as tall (61
-   px, against 72.8 of their own at 1.3): 35 px in all. Where the controls
-   would need more, they keep their own size (above), and the column runs
-   on below the board by 35 px or more, plainly the longer rather than a
-   near miss. keysGive.ts weighs one against the other (data-give) */
+   laptop 768 px tall, a 1080p screen at 125% (1536 x 730), an iPad on its
+   side; Norwegian, Spanish, a wider font): the number keys give some of
+   their height, so the Assist box still ends on the board's foot. Down to
+   1.8 times as wide as tall (52.6 px, against 72.8 of their own at 1.3):
+   60 px in all: a 1536 x 730 window needs up to 59 in Norwegian in a
+   font like Windows' Segoe UI (at 1.55, 35 px, the column ran 40 to 59
+   px past the board there, 2 December 2026). Where the controls would
+   need more, they keep their own size (above), and the column runs on
+   below the board by 60 px or more, plainly the longer rather than a near
+   miss. keysGive.ts weighs one against the other (data-give) */
 @media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) {
   .side-main[data-give]:has(.assist-zone) .numpad {
-    flex: 1 0 calc((300px - 2 * 8px) / 1.55 + 2 * 8px);
+    flex: 1 0 calc((300px - 2 * 8px) / 1.8 + 2 * 8px);
     min-height: 0;
     /* rows that share the pad's height, and columns that keep the
        column's width: a key's ratio would otherwise widen its column to
@@ -3941,8 +3991,19 @@ kbd {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* and no ratio while they give. The rows share the pad's height only
+     where an engine counts the pad's flexed height as definite, which by
+     the letter of the flexbox spec it is not here (.side-main has a
+     min-height, not a height). Chromium and WebKit fill the rows anyway.
+     An engine that sized the rows from the keys instead would make each
+     row 72.8 px tall from the key's ratio, and the 7 8 9 row would run up
+     to 60 px into the edit row; with no ratio a row is a digit's line
+     tall there, short of the pad's foot rather than over the next row.
+     Chromium and WebKit measure the same with it or without; Firefox is
+     not yet checked (2 December 2026) */
   .side-main[data-give]:has(.assist-zone) .num-btn {
     min-height: 0;
+    aspect-ratio: auto;
   }
 }
 
