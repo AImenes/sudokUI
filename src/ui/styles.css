@@ -3923,11 +3923,18 @@ kbd {
 
   /* the row's height, up to a square key, and the column's width: a
      stretched key would otherwise take its width from its height, by its
-     ratio. A row taller than a square key leaves the rest below it */
+     ratio. A row taller than a square key leaves the rest below it. And
+     never less than its own height at 1.3: WebKit (Safari) sizes the row
+     of a stretched key from its digit's line (43 px), not from its ratio
+     (72.8 px), as Chromium does, so keysGive.ts read the controls 90 px
+     short and the keys flattened with the board, down to 2.2 times as
+     wide as tall in a short window, under the edit row's height (WebKit,
+     2 December 2026). The keys give below this only with data-give */
   .num-btn {
     align-self: stretch;
     width: 100%;
     min-width: 0;
+    min-height: calc((300px - 2 * 8px) / 3 / 1.3);
     max-height: calc((300px - 2 * 8px) / 3);
   }
 
