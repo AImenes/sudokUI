@@ -3898,6 +3898,19 @@ kbd {
     scrollbar-gutter: stable;
   }
 
+  /* where the browser's toolbar can hide (Safari on an iPad, in a tab
+     with the compact tab bar; Chrome on an Android tablet), vh is the
+     window with the toolbar hidden; but the page never scrolls (.layout
+     does), so the toolbar never hides, and the board must fit the window
+     with it shown: svh. The same on a desktop. Guarded: a custom property
+     takes any value, so where svh is unknown --board would hold it and
+     make every var(--board) invalid, instead of falling back to vh */
+  @supports (height: 100svh) {
+    .layout {
+      --board: min(640px, max(78svh, 100svh - 157px));
+    }
+  }
+
   .side-main {
     display: flex;
     flex-direction: column;
