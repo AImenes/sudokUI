@@ -3978,8 +3978,19 @@ kbd {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* and no ratio while they give. The rows share the pad's height only
+     where an engine counts the pad's flexed height as definite, which by
+     the letter of the flexbox spec it is not here (.side-main has a
+     min-height, not a height). Chromium and WebKit fill the rows anyway.
+     An engine that sized the rows from the keys instead would make each
+     row 72.8 px tall from the key's ratio, and the 7 8 9 row would run up
+     to 60 px into the edit row; with no ratio a row is a digit's line
+     tall there, short of the pad's foot rather than over the next row.
+     Chromium and WebKit measure the same with it or without; Firefox is
+     not yet checked (2 December 2026) */
   .side-main[data-give]:has(.assist-zone) .num-btn {
     min-height: 0;
+    aspect-ratio: auto;
   }
 }
 
