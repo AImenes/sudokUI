@@ -3860,19 +3860,20 @@ kbd {
    the Assist box be flush with the border of the board?"). The board is
    as tall as it is wide: --board, or less where the window leaves less
    beside the column (the layout's padding, 18 px on the left and 26 on
-   the right, its 24 px gap and the column's 300 px). The number keys take what the board has
-   over the controls' own height, up to square keys, and then the gaps
-   between their rows, up to 12 px more each; anything over that is left
-   free below the box rather than stretch it further. Where the board is
-   a little the shorter, the keys give a little (further down); where it
-   is much the shorter (a short window) the controls keep their own size,
-   and so does a puzzle being typed in, which has no Assist box to line
-   up. The height is the board's alone: a hint panel leading the column
-   (above) and the pause change nothing in it, and a note (another day's
-   daily, a game kept aside) goes under the block, with the practice bar,
-   rather than push it down out of line with the board (the owner's
-   screenshot in Edge, 2 December 2026: the column 50 px below the
-   board's foot with the kept game's note at its head) */
+   the right, a scrollbar's room, its 24 px gap and the column's 300 px).
+   The number keys take what the board has over the controls' own height,
+   up to square keys, and then the gaps between their rows, up to 12 px
+   more each; anything over that is left free below the box rather than
+   stretch it further. Where the board is a little the shorter, the keys
+   give a little (further down); where it is much the shorter (a short
+   window) the controls keep their own size, and so does a puzzle being
+   typed in, which has no Assist box to line up. The height is the
+   board's alone: a hint panel leading the column (above) and the pause
+   change nothing in it, and a note (another day's daily, a game kept
+   aside) goes under the block, with the practice bar, rather than push
+   it down out of line with the board (the owner's screenshot in Edge, 2
+   December 2026: the column 50 px below the board's foot with the kept
+   game's note at its head) */
 @media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) {
   /* the board takes the window's height down to 4 px above a toast of
      two lines, or the update bar, at the foot of the window (about 60 px
@@ -3887,6 +3888,14 @@ kbd {
        not the keys', is as far from the window's right as the board is
        from its left */
     padding-right: 26px;
+    /* a scrollbar that takes room (Windows; a Mac set to always show
+       them) keeps it whether the layout scrolls or not: the board, where
+       the window's width sets it, does not narrow by 15 px under a column
+       that still reaches 15 px lower (a near miss at 980 x 800 in Chrome
+       on Windows, 2 December 2026), nor jump 7.5 px sideways as a hint or
+       a note makes the layout scroll. keysGive.ts measures that room as
+       --gutter, for the column's reach (below) to leave out */
+    scrollbar-gutter: stable;
   }
 
   .side-main {
@@ -3902,7 +3911,7 @@ kbd {
   }
 
   .side-main:has(.assist-zone) {
-    min-height: min(var(--board), 100vw - 18px - 26px - 24px - 300px);
+    min-height: min(var(--board), 100vw - 18px - 26px - 24px - 300px - var(--gutter, 0px));
   }
 
   .side-main > .controls {

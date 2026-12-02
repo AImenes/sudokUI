@@ -17,10 +17,20 @@ import { useLayoutEffect, type RefObject } from 'react';
 const OWN = 1.3;
 const FLAT = 1.8;
 
+/**
+ * whether a scrollbar keeps its room whether the layout scrolls or not
+ * (styles.css, scrollbar-gutter on .layout): only then is that room the
+ * same each time it is measured. Where it comes and goes with the
+ * scrolling (an older Safari), measured and left out of the reach it
+ * could take the scrolling away and bring it back, frame after frame
+ */
+const stableGutter = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('scrollbar-gutter', 'stable');
+
 export function useKeysGive(main: RefObject<HTMLElement>) {
   useLayoutEffect(() => {
     const el = main.current;
     if (!el) return;
+    const layout = el.closest<HTMLElement>('.layout');
     const decide = () => {
       const key = el.querySelector('.num-btn');
       // in one column the block is no box (display: contents), and a
@@ -28,6 +38,13 @@ export function useKeysGive(main: RefObject<HTMLElement>) {
       if (getComputedStyle(el).display !== 'flex' || !key || !el.querySelector('.assist-zone')) {
         el.removeAttribute('data-give');
         return;
+      }
+      // a scrollbar's room beside the column (none where scrollbars lie
+      // over the page, as on phones and by default on a Mac), which the
+      // board does not have and the column's reach leaves out (--gutter)
+      if (layout && stableGutter) {
+        const gutter = `${layout.offsetWidth - layout.clientWidth}px`;
+        if (layout.style.getPropertyValue('--gutter') !== gutter) layout.style.setProperty('--gutter', gutter);
       }
       // the controls' own height: without the reach to the board's foot
       // and with keys of their own size, for as long as it takes to read it
@@ -53,7 +70,6 @@ export function useKeysGive(main: RefObject<HTMLElement>) {
     seen.observe(el);
     const pad = el.querySelector('.numpad');
     if (pad) seen.observe(pad);
-    const layout = el.closest('.layout');
     if (layout) seen.observe(layout);
     return () => {
       cancelAnimationFrame(frame);

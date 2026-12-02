@@ -1,8 +1,10 @@
 // The Node modules the tests use: node:fs to read files (and, on request,
 // to write the fixtures of tests/drawingSnapshot.test.ts and
 // tests/pathDigest.test.ts), node:process for the variables that make
-// that request, and node:module for node:sqlite, which runs the D1
-// schema (tests/telemetry.test.ts); and, for the one test that runs a
+// that request (and the Chromium of your own that a browser test with
+// launch options of its own names again, tests/e2e/scrollbar.spec.ts),
+// and node:module for node:sqlite, which runs the D1 schema
+// (tests/telemetry.test.ts); and, for the one test that runs a
 // script as the command line does, in a folder of its own
 // (tests/adventBuild.test.ts): the folder's making and removal, its
 // path, and the process's arguments and working folder. The app's tsconfig has no Node types
