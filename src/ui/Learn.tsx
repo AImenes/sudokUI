@@ -144,19 +144,37 @@ function WorkedExample({
 
 export type LearnTab = 'techniques' | 'intuition' | 'method' | 'glossary' | 'rating';
 
-/** glossary entries by id, looked up once per hover tooltip */
+/** glossary entries by id */
 const GLOSSARY_BY_ID = new Map(GLOSSARY.map((e) => [e.id, e]));
 
-/** a term's hover tooltip: its name, then the whole definition and its see-also list */
+/** the entries a glossary entry points on to, the ones that exist */
+const seeAlso = (id: string) => (GLOSSARY_BY_ID.get(id)?.see ?? []).filter((s) => GLOSSARY_BY_ID.has(s));
+
+/** a term's plain hover tooltip, for a term inside a term's popover: its name, then the whole definition */
 function termTooltip(id: string, lt: LearnText): string {
   const g = lt.glossary(id);
-  const see = (GLOSSARY_BY_ID.get(id)?.see ?? []).filter((s) => GLOSSARY_BY_ID.has(s)).map((s) => lt.glossary(s).term);
+  const see = seeAlso(id).map((s) => lt.glossary(s).term);
   return [
     lt.s('Glossary: {term}', { term: g.term }),
     g.definition,
     ...(see.length > 0 ? [`${lt.s('See')} ${see.join(', ')}.`] : [])
   ].join('\n\n');
 }
+
+/** the term popover's controls, given to every glossary link under the Learn dialog */
+interface TermPeekApi {
+  /** the mouse (or keyboard focus) reached a term */
+  show(id: string, anchor: HTMLElement): void;
+  /** it left a term or the popover: close soon, unless it comes back */
+  hide(): void;
+  /** it came back: stay open */
+  keep(): void;
+}
+const TermPeekContext = React.createContext<TermPeekApi | null>(null);
+
+/** how long the mouse rests on a term before its popover opens, and lingers off it before it closes */
+const PEEK_OPEN_MS = 250;
+const PEEK_CLOSE_MS = 180;
 
 /** running text whose glossary terms open their definition */
 function Linked({
@@ -171,6 +189,8 @@ function Linked({
   exclude?: string;
   lt: LearnText;
 }) {
+  // absent inside a popover: a term there is a plain link, not a second popover
+  const peek = React.useContext(TermPeekContext);
   return (
     <>
       {linkGlossary(text, exclude, lt.lang, lt.loc.glossary).map((seg, i) =>
@@ -178,7 +198,11 @@ function Linked({
           <button
             key={i}
             className="learn-link term"
-            title={termTooltip(seg.term, lt)}
+            title={peek ? undefined : termTooltip(seg.term, lt)}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && peek?.show(seg.term!, e.currentTarget)}
+            onPointerLeave={(e) => e.pointerType === 'mouse' && peek?.hide()}
+            onFocus={(e) => e.currentTarget.matches(':focus-visible') && peek?.show(seg.term!, e.currentTarget)}
+            onBlur={() => peek?.hide()}
             onClick={(e) => {
               // inside a <summary>, the click must not also fold the technique
               e.preventDefault();
@@ -193,6 +217,83 @@ function Linked({
         )
       )}
     </>
+  );
+}
+
+/** " See bilocation, strong link." after a definition, each a link to its entry */
+function SeeAlsoList({ id, onTerm, lt }: { id: string; onTerm: (id: string) => void; lt: LearnText }) {
+  const see = seeAlso(id);
+  if (see.length === 0) return null;
+  return (
+    <span className="learn-see">
+      {' '}
+      {lt.s('See')}{' '}
+      {see.map((s, i) => (
+        <React.Fragment key={s}>
+          {i > 0 && ', '}
+          <button className="learn-link" onClick={() => onTerm(s)}>
+            {lt.glossary(s).term}
+          </button>
+        </React.Fragment>
+      ))}
+      .
+    </span>
+  );
+}
+
+/** a glossary term's definition, floating by the term the mouse rests on */
+function TermPeek({
+  id,
+  anchor,
+  api,
+  onTerm,
+  lt
+}: {
+  id: string;
+  anchor: HTMLElement;
+  api: TermPeekApi;
+  onTerm: (id: string) => void;
+  lt: LearnText;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const g = lt.glossary(id);
+
+  // below the term, or above it when the dialog's bottom is nearer; never past the screen's sides
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const a = anchor.getBoundingClientRect();
+    const gap = 6;
+    const margin = 8;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const below = a.bottom + gap + h <= window.innerHeight - margin || a.top - gap - h < margin;
+    setPos({
+      left: Math.max(margin, Math.min(a.left, window.innerWidth - w - margin)),
+      top: below ? a.bottom + gap : a.top - gap - h
+    });
+  }, [id, anchor]);
+
+  return (
+    <div
+      ref={ref}
+      className="term-peek"
+      role="tooltip"
+      style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden', left: 0, top: 0 }}
+      onPointerEnter={api.keep}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && api.hide()}
+      onFocus={api.keep}
+      onBlur={api.hide}
+    >
+      <button className="learn-link term-peek-head" onClick={() => onTerm(id)}>
+        {lt.s('Glossary: {term}', { term: g.term })}
+      </button>
+      <p>
+        <Linked text={g.definition} onTerm={onTerm} exclude={id} lt={lt} />
+        <SeeAlsoList id={id} onTerm={onTerm} lt={lt} />
+      </p>
+    </div>
   );
 }
 
@@ -557,8 +658,6 @@ function GlossaryList({
   onTerm: (id: string) => void;
   lt: LearnText;
 }) {
-  const known = useMemo(() => new Set(GLOSSARY.map((e) => e.id)), []);
-
   useEffect(() => {
     if (focus && !restored) {
       document.getElementById(`term-${focus}`)?.scrollIntoView({ block: 'center' });
@@ -574,7 +673,6 @@ function GlossaryList({
           <dl className="learn-glossary">
             {GLOSSARY.filter((e) => e.group === group).map((e) => {
               const g = lt.glossary(e.id);
-              const see = e.see.filter((s) => known.has(s));
               // in another language, the English word too: it is what most
               // sources and the hints use
               const aka = [...g.aka, ...(lt.lang !== 'en' && e.term.toLowerCase() !== g.term.toLowerCase() ? [lt.s('In English: {term}', { term: e.term })] : [])];
@@ -586,21 +684,7 @@ function GlossaryList({
                   </dt>
                   <dd>
                     <Linked text={g.definition} onTerm={onTerm} exclude={e.id} lt={lt} />
-                    {see.length > 0 && (
-                      <span className="learn-see">
-                        {' '}
-                        {lt.s('See')}{' '}
-                        {see.map((s, i) => (
-                          <React.Fragment key={s}>
-                            {i > 0 && ', '}
-                            <button className="learn-link" onClick={() => onTerm(s)}>
-                              {lt.glossary(s).term}
-                            </button>
-                          </React.Fragment>
-                        ))}
-                        .
-                      </span>
-                    )}
+                    <SeeAlsoList id={e.id} onTerm={onTerm} lt={lt} />
                   </dd>
                 </div>
               );
@@ -797,6 +881,7 @@ export function LearnDialog({
     if (tab !== 'glossary') setFrom(tab);
     setTerm(id);
     setTab('glossary');
+    closePeek();
   };
   useLayoutEffect(() => {
     const saved = scrolls.current[tab];
@@ -804,10 +889,58 @@ export function LearnDialog({
     if (saved !== undefined && el) el.scrollTop = saved;
   }, [tab]);
 
+  // the term popover: one for the whole dialog, opened by whichever term the mouse rests on
+  const [peek, setPeek] = useState<{ id: string; anchor: HTMLElement } | null>(null);
+  const peekOpen = useRef(false);
+  peekOpen.current = peek !== null;
+  const peekTimer = useRef<number>();
+  const closePeek = () => {
+    window.clearTimeout(peekTimer.current);
+    setPeek(null);
+  };
+  const peekApi = useMemo<TermPeekApi>(
+    () => ({
+      show(id, anchor) {
+        window.clearTimeout(peekTimer.current);
+        // once one is open, moving to the next term swaps it at once
+        peekTimer.current = window.setTimeout(() => setPeek({ id, anchor }), peekOpen.current ? 0 : PEEK_OPEN_MS);
+      },
+      hide() {
+        window.clearTimeout(peekTimer.current);
+        peekTimer.current = window.setTimeout(() => setPeek(null), PEEK_CLOSE_MS);
+      },
+      keep() {
+        window.clearTimeout(peekTimer.current);
+      }
+    }),
+    []
+  );
+  useEffect(() => () => window.clearTimeout(peekTimer.current), []);
+  // it is placed against the screen: scrolling the dialog leaves it behind, so it goes
+  useEffect(() => {
+    if (!peek) return;
+    const el = scroller();
+    const close = () => setPeek(null);
+    el?.addEventListener('scroll', close, { passive: true });
+    window.addEventListener('resize', close);
+    return () => {
+      el?.removeEventListener('scroll', close);
+      window.removeEventListener('resize', close);
+    };
+  }, [peek]);
+  useEffect(closePeek, [tab]);
+
   const tabs = Object.keys(TAB_LABELS) as LearnTab[];
   return (
     <Modal title={t('Learn')} onClose={onClose} wide>
+      <TermPeekContext.Provider value={peekApi}>
       <div ref={body} lang={lt.lang}>
+        {peek && (
+          // its own terms are plain links: no popover over a popover
+          <TermPeekContext.Provider value={null}>
+            <TermPeek id={peek.id} anchor={peek.anchor} api={peekApi} onTerm={openTerm} lt={lt} />
+          </TermPeekContext.Provider>
+        )}
         {hub && <HubTabs active="theory" onPractice={hub.onPractice} />}
         <div className="segmented learn-tabs" role="tablist">
           {tabs.map((value) => (
@@ -852,6 +985,7 @@ export function LearnDialog({
         {tab === 'method' && <MethodGuide onTerm={openTerm} lt={lt} />}
         {tab === 'rating' && <RatingExplainer />}
       </div>
+      </TermPeekContext.Provider>
     </Modal>
   );
 }
