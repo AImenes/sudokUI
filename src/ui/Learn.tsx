@@ -144,6 +144,20 @@ function WorkedExample({
 
 export type LearnTab = 'techniques' | 'intuition' | 'method' | 'glossary' | 'rating';
 
+/** glossary entries by id, looked up once per hover tooltip */
+const GLOSSARY_BY_ID = new Map(GLOSSARY.map((e) => [e.id, e]));
+
+/** a term's hover tooltip: its name, then the whole definition and its see-also list */
+function termTooltip(id: string, lt: LearnText): string {
+  const g = lt.glossary(id);
+  const see = (GLOSSARY_BY_ID.get(id)?.see ?? []).filter((s) => GLOSSARY_BY_ID.has(s)).map((s) => lt.glossary(s).term);
+  return [
+    lt.s('Glossary: {term}', { term: g.term }),
+    g.definition,
+    ...(see.length > 0 ? [`${lt.s('See')} ${see.join(', ')}.`] : [])
+  ].join('\n\n');
+}
+
 /** running text whose glossary terms open their definition */
 function Linked({
   text,
@@ -164,7 +178,7 @@ function Linked({
           <button
             key={i}
             className="learn-link term"
-            title={lt.s('Glossary: {term}', { term: lt.glossary(seg.term).term })}
+            title={termTooltip(seg.term, lt)}
             onClick={(e) => {
               // inside a <summary>, the click must not also fold the technique
               e.preventDefault();

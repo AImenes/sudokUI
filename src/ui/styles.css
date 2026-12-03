@@ -3209,6 +3209,10 @@ kbd {
   text-decoration-color: var(--accent);
 }
 
+.learn-link.term:hover {
+  text-decoration-style: solid;
+}
+
 .learn-tabs {
   width: 100%;
   margin-bottom: 12px;
