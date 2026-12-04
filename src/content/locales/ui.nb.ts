@@ -319,6 +319,7 @@ const ui: Dictionary = {
   "{d} is armed: tap a cell to enter it. Tap {d} again to put it down, whatever is selected": "{d} er aktivt: trykk på en rute for å skrive det inn. Trykk på {d} igjen for å slå det av, uansett hva som er valgt",
   "Arm {d} instead of {a}: a tap on a cell then enters {d}": "Aktiver {d} i stedet for {a}: et trykk på en rute skriver da inn {d}",
   "{d}. In Digit mode, hold it to enter a corner mark. With nothing selected, arms {d}: every {d} lights up and a tap on a cell enters it": "{d}. I siffermodus: hold den inne for å skrive et hjørnenotat. Når ingenting er valgt, aktiveres {d}: alle {d}-erne lyser opp, og et trykk på en rute skriver det inn",
+  "{d}, all nine placed": "{d}, alle ni er plassert",
   "Hint (H): names the technique first, reveals it only if you ask": "Hint (H): nevner teknikken først, viser den bare hvis du ber om det",
   "Check values and candidate lists against the solution": "Sjekk tallene og kandidatlistene mot løsningen",
   "Show every step of one complete solution and jump to any point. Counts as assistance": "Vis alle stegene i én fullstendig løsning, og hopp til et hvilket som helst punkt. Teller som hjelp",

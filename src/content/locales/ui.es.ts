@@ -319,6 +319,7 @@ const ui: Dictionary = {
   "{d} is armed: tap a cell to enter it. Tap {d} again to put it down, whatever is selected": "El {d} está activo: toca una casilla para introducirlo. Toca el {d} otra vez para desactivarlo, haya lo que haya seleccionado",
   "Arm {d} instead of {a}: a tap on a cell then enters {d}": "Activa el {d} en lugar del {a}: al tocar una casilla se introduce el {d}",
   "{d}. In Digit mode, hold it to enter a corner mark. With nothing selected, arms {d}: every {d} lights up and a tap on a cell enters it": "{d}. En el modo Cifra, mantenlo pulsado para escribir una nota de esquina. Si no hay nada seleccionado, pulsarlo activa el {d}: se iluminan todos los {d} y al tocar una casilla se introduce en ella",
+  "{d}, all nine placed": "{d}, los nueve colocados",
   "Hint (H): names the technique first, reveals it only if you ask": "Pista (H): primero nombra la técnica y solo la muestra si lo pides",
   "Check values and candidate lists against the solution": "Comparar los números y las listas de candidatos con la solución",
   "Show every step of one complete solution and jump to any point. Counts as assistance": "Mostrar todos los pasos de una solución completa y saltar a cualquier punto. Cuenta como ayuda",

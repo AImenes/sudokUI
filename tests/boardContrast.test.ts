@@ -63,6 +63,19 @@ describe('the board’s own digits and marks', () => {
   }
 });
 
+describe('a number key with all nine of its digit on the board', () => {
+  // the digit in the muted ink and a tick in the accent's text colour, on
+  // the key's own ground (styles.css, .num-btn.all-placed): the digit is
+  // still a word to read, the tick a mark to see, at 3:1
+  for (const [theme, v] of Object.entries(THEMES)) {
+    it(`${theme}: its digit reads at 4.5:1 and its tick at 3:1 on the key`, () => {
+      const key = v['--panel'];
+      expect(contrast(v['--muted'], key), `${theme} --muted ${v['--muted']} on ${key}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(v['--accent-text'], key), `${theme} --accent-text ${v['--accent-text']} on ${key}`).toBeGreaterThanOrEqual(3);
+    });
+  }
+});
+
 describe('a repeated digit stands apart from the theme’s own digits', () => {
   // Rosé's digits are red, and daylight's crimson beside its raspberry
   // givens read as a thin given (the check of November 2026): the

@@ -1591,6 +1591,41 @@ html .assist-zone .zone-note.gone {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
 
+/* all nine of the key's digit are on the board (Controls.tsx, digitsDone):
+   the digit steps back to the muted ink and a small tick stands in the
+   key's top right corner, inside the Christmas stitch and clear of the
+   held key's digit in the other corner. The key keeps its ground, edge
+   and shadow, as a key that still works does (a disabled button fades
+   whole), and the tick says it without colour. The muted ink is 5.8:1 or
+   better on the key in every theme, the tick 4.6:1
+   (tests/boardContrast.test.ts); on an armed or held key both keep that
+   key's own lettering */
+.num-btn {
+  position: relative;
+}
+
+.num-btn.all-placed:not(.armed):not(.held-corner) {
+  color: var(--muted);
+}
+
+.num-btn.all-placed::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  right: 13%;
+  width: 0.17em;
+  height: 0.34em;
+  border: solid var(--accent-text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.num-btn.all-placed.armed::after,
+.num-btn.all-placed.held-corner::after {
+  border-color: currentColor;
+}
+
 /* while the board is hidden behind the pause card, the controls rest too */
 .side.paused > *:not(.side-main):not(.past-daily),
 .side.paused > .side-main > *:not(.menu-row) {

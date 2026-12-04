@@ -3,7 +3,8 @@
 // candidate tools (hint, check, auto candidates, fill, convert).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
-import { useGame, EntryMode, useResting } from '../state/gameStore';
+import { useGame, EntryMode, useResting, digitsDone } from '../state/gameStore';
+import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
 import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
@@ -200,6 +201,14 @@ export function Controls({
   const pending = useGame((s) => s.pendingAssist);
   const askAssist = useGame((s) => s.askAssist);
   const armedDigit = useGame((s) => s.armedDigit);
+  // the digits on the board nine times (digitsDone), as one number, so the
+  // pad draws again only when a digit comes to nine or leaves it. Such a
+  // key says so, by a tick and in its name, and works as ever: a tenth is
+  // the player's to make, and in Corner or Centre mode it tells them the
+  // digit needs no pencil mark. A Colour key is a colour, not a digit, and
+  // says nothing of it
+  const done = useGame((s) => digitsDone(s.cells));
+  const allPlaced = (d: number) => effectiveMode !== 'color' && (done & bit(d)) !== 0;
   const multiSelect = useGame((s) => s.multiSelect);
   const setMultiSelect = useGame((s) => s.setMultiSelect);
   const [help, setHelp] = useState(false);
@@ -373,10 +382,10 @@ export function Controls({
         {Array.from({ length: 9 }, (_, k) => k + 1).map((d) => (
           <button
             key={d}
-            className={`num-btn ${effectiveMode === 'color' ? 'color-btn' : ''}${armedDigit === d ? ' armed' : ''}${heldKey === d ? ' held-corner' : ''}`}
+            className={`num-btn ${effectiveMode === 'color' ? 'color-btn' : ''}${armedDigit === d ? ' armed' : ''}${heldKey === d ? ' held-corner' : ''}${allPlaced(d) ? ' all-placed' : ''}`}
             aria-pressed={armedDigit === d}
             // a Colour key shows no digit: its name is its colour's
-            aria-label={effectiveMode === 'color' ? colourName(t, d - 1) : undefined}
+            aria-label={effectiveMode === 'color' ? colourName(t, d - 1) : allPlaced(d) ? t('{d}, all nine placed', { d }) : undefined}
             title={t(
               armedDigit === d
                 ? '{d} is armed: tap a cell to enter it. Tap {d} again to put it down, whatever is selected'
