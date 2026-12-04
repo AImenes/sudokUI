@@ -302,6 +302,8 @@ const ui: Dictionary = {
   "Undo (Ctrl+Z)": "Angre (Ctrl+Z)",
   "Redo (Ctrl+Y)": "Gjør om (Ctrl+Y)",
   "Chain": "Kjede",
+  "Number keys": "Talltaster",
+  "A dot under a key’s digit: all nine of that digit are on the board. It counts them, and does not check that they are right.": "En prikk under tallet på en tast: alle ni av det tallet står på brettet. Den teller dem, men sjekker ikke at de er riktige.",
   "Takes back your last action.": "Angrer det siste du gjorde.",
   "Brings back what Undo took away.": "Henter tilbake det «Angre» tok bort.",
   "Names the technique for the next step. It shows the step itself only if you ask.": "Nevner teknikken for neste steg. Selve steget vises bare hvis du ber om det.",

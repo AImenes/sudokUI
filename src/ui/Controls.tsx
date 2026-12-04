@@ -34,6 +34,10 @@ function eraseTitle(t: Translator, mode: EntryMode, auto: boolean): string {
  * it is shown.
  */
 const BUTTONS: { name: string; icon: string; text: string; assist?: true }[] = [
+  // what the dot under a number key's digit means (styles.css,
+  // .num-btn.all-placed): a phone has no hover to tell it, and a mark that
+  // only counts could otherwise be taken for Check's verdict
+  { name: msg('Number keys'), icon: '•', text: msg('A dot under a key’s digit: all nine of that digit are on the board. It counts them, and does not check that they are right.') },
   { name: msg('Undo'), icon: '↩', text: msg('Takes back your last action.') },
   { name: msg('Redo'), icon: '↪', text: msg('Brings back what Undo took away.') },
   { name: msg('Erase'), icon: '⌫', text: msg('Clears the selected cells: the digit first, then pencil marks (with auto candidates on, the struck candidates come back instead), then colours.') },
@@ -203,10 +207,10 @@ export function Controls({
   const armedDigit = useGame((s) => s.armedDigit);
   // the digits on the board nine times (digitsDone), as one number, so the
   // pad draws again only when a digit comes to nine or leaves it. Such a
-  // key says so, by a tick and in its name, and works as ever: a tenth is
-  // the player's to make, and in Corner or Centre mode it tells them the
-  // digit needs no pencil mark. A Colour key is a colour, not a digit, and
-  // says nothing of it
+  // key says so, by a dot under its digit and in its name, and works as
+  // ever: a tenth is the player's to make, and in Corner or Centre mode it
+  // tells them the digit needs no pencil mark. A Colour key is a colour,
+  // not a digit, and says nothing of it
   const done = useGame((s) => digitsDone(s.cells));
   const allPlaced = (d: number) => effectiveMode !== 'color' && (done & bit(d)) !== 0;
   const multiSelect = useGame((s) => s.multiSelect);

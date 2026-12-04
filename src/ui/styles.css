@@ -1592,14 +1592,14 @@ html .assist-zone .zone-note.gone {
 }
 
 /* all nine of the key's digit are on the board (Controls.tsx, digitsDone):
-   the digit steps back to the muted ink and a small tick stands in the
-   key's top right corner, inside the Christmas stitch and clear of the
-   held key's digit in the other corner. The key keeps its ground, edge
+   the digit steps back to the muted ink and a small dot sits under it.
+   A dot, not a tick: a tick is Check's sign, which compares the board with
+   the solution, and this compares nothing; and not a line, which under a
+   digit is the board's sign of a repeat. The key keeps its ground, edge
    and shadow, as a key that still works does (a disabled button fades
-   whole), and the tick says it without colour. The muted ink is 5.8:1 or
-   better on the key in every theme, the tick 4.6:1
-   (tests/boardContrast.test.ts); on an armed or held key both keep that
-   key's own lettering */
+   whole), and the dot says it without colour. The muted ink is 5.8:1 or
+   better on the key in every theme, the dot 4.6:1
+   (tests/boardContrast.test.ts) */
 .num-btn {
   position: relative;
 }
@@ -1608,22 +1608,36 @@ html .assist-zone .zone-note.gone {
   color: var(--muted);
 }
 
+/* the dot's centre halfway between the digit's foot (about 0.36em below
+   the key's middle) and the inner edge of the Christmas stitch (7% up
+   from the key's foot, less half its 1.3 px), so it clears both by more
+   than 2 px on a 320 px phone's 31 x 44 key, in a short window's 40 px
+   one and beside the board where the keys give (tests/e2e/
+   allPlaced.spec.ts); a phone's key has no room for it in a corner.
+   Drawn as a ring with no hole: a forced-colours screen keeps a border's
+   colour and blanks a background */
 .num-btn.all-placed::after {
   content: '';
   position: absolute;
-  top: 12%;
-  right: 13%;
-  width: 0.17em;
-  height: 0.34em;
-  border: solid var(--accent-text);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  left: 50%;
+  top: calc(71.5% + 0.18em - 0.33px);
+  width: 0;
+  height: 0;
+  border: max(2px, 0.1em) solid var(--accent-text);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
-.num-btn.all-placed.armed::after,
-.num-btn.all-placed.held-corner::after {
+/* an armed key keeps its own lettering, and the dot takes it; a held key
+   shows its digit in the corner, as the mark it is about to enter, and
+   no dot until it is let go */
+.num-btn.all-placed.armed::after {
   border-color: currentColor;
+}
+
+.num-btn.all-placed.held-corner::after {
+  content: none;
 }
 
 /* while the board is hidden behind the pause card, the controls rest too */
