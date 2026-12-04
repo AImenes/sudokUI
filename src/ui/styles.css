@@ -1591,6 +1591,55 @@ html .assist-zone .zone-note.gone {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
 
+/* all nine of the key's digit are on the board (Controls.tsx, digitsDone):
+   the digit steps back to the muted ink and a small dot sits under it.
+   A dot, not a tick: a tick is Check's sign, which compares the board with
+   the solution, and this compares nothing; and not a line, which under a
+   digit is the board's sign of a repeat. The key keeps its ground, edge
+   and shadow, as a key that still works does (a disabled button fades
+   whole), and the dot says it without colour. The muted ink is 5.8:1 or
+   better on the key in every theme, the dot 4.6:1
+   (tests/boardContrast.test.ts) */
+.num-btn {
+  position: relative;
+}
+
+.num-btn.all-placed:not(.armed):not(.held-corner) {
+  color: var(--muted);
+}
+
+/* the dot's centre halfway between the digit's foot (about 0.36em below
+   the key's middle) and the inner edge of the Christmas stitch (7% up
+   from the key's foot, less half its 1.3 px), so it clears both by more
+   than 2 px on a 320 px phone's 31 x 44 key, in a short window's 40 px
+   one and beside the board where the keys give (tests/e2e/
+   allPlaced.spec.ts); a phone's key has no room for it in a corner.
+   Drawn as a ring with no hole: a forced-colours screen keeps a border's
+   colour and blanks a background */
+.num-btn.all-placed::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(71.5% + 0.18em - 0.33px);
+  width: 0;
+  height: 0;
+  border: max(2px, 0.1em) solid var(--accent-text);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* an armed key keeps its own lettering, and the dot takes it; a held key
+   shows its digit in the corner, as the mark it is about to enter, and
+   no dot until it is let go */
+.num-btn.all-placed.armed::after {
+  border-color: currentColor;
+}
+
+.num-btn.all-placed.held-corner::after {
+  content: none;
+}
+
 /* while the board is hidden behind the pause card, the controls rest too */
 .side.paused > *:not(.side-main):not(.past-daily),
 .side.paused > .side-main > *:not(.menu-row) {

@@ -373,6 +373,24 @@ export function hasManualMarks(cells: CellState[]): boolean {
   return cells.some((c) => !c.value && (c.corner | c.center) !== 0);
 }
 
+/**
+ * The digits on the board exactly nine times, givens and the player's own
+ * alike, as a mask (bit(d)): their number keys say so, and the player need
+ * not scan the board for a last copy (Controls.tsx). The board's digits
+ * alone count, never a pencil mark and never the solution, so it gives
+ * nothing away and is no help: nine copies with a repeat among them count
+ * as nine. Ten or more is a repeat for certain, which the board already
+ * shows in red when conflicts are shown; that key stays plain, and says
+ * nothing the player chose not to see.
+ */
+export function digitsDone(cells: readonly CellState[]): number {
+  const count = new Array<number>(10).fill(0);
+  for (const c of cells) count[c.value]++;
+  let done = 0;
+  for (let d = 1; d <= 9; d++) if (count[d] === 9) done |= bit(d);
+  return done;
+}
+
 /** an empty cell whose corner marks hold a digit its centre marks do not:
  *  the only cells where Check's reading depends on the mark question
  *  (corner and centre together once complete, the centre alone otherwise) */
