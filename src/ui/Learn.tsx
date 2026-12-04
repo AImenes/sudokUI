@@ -176,6 +176,42 @@ const TermPeekContext = React.createContext<TermPeekApi | null>(null);
 const PEEK_OPEN_MS = 250;
 const PEEK_CLOSE_MS = 180;
 
+/** Shared hover, keyboard and navigation behavior for inline and See-also terms. */
+function TermLink({
+  id,
+  onTerm,
+  lt,
+  className = 'learn-link',
+  children
+}: {
+  id: string;
+  onTerm: (id: string) => void;
+  lt: LearnText;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  // absent inside a popover: a term there is a plain link, not a second popover
+  const peek = React.useContext(TermPeekContext);
+  return (
+    <button
+      className={className}
+      title={peek ? undefined : termTooltip(id, lt)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && peek?.show(id, e.currentTarget)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && peek?.hide()}
+      onFocus={(e) => e.currentTarget.matches(':focus-visible') && peek?.show(id, e.currentTarget)}
+      onBlur={() => peek?.hide()}
+      onClick={(e) => {
+        // inside a <summary>, the click must not also fold the technique
+        e.preventDefault();
+        e.stopPropagation();
+        onTerm(id);
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
 /** running text whose glossary terms open their definition */
 function Linked({
   text,
@@ -189,29 +225,13 @@ function Linked({
   exclude?: string;
   lt: LearnText;
 }) {
-  // absent inside a popover: a term there is a plain link, not a second popover
-  const peek = React.useContext(TermPeekContext);
   return (
     <>
       {linkGlossary(text, exclude, lt.lang, lt.loc.glossary).map((seg, i) =>
         seg.term ? (
-          <button
-            key={i}
-            className="learn-link term"
-            title={peek ? undefined : termTooltip(seg.term, lt)}
-            onPointerEnter={(e) => e.pointerType === 'mouse' && peek?.show(seg.term!, e.currentTarget)}
-            onPointerLeave={(e) => e.pointerType === 'mouse' && peek?.hide()}
-            onFocus={(e) => e.currentTarget.matches(':focus-visible') && peek?.show(seg.term!, e.currentTarget)}
-            onBlur={() => peek?.hide()}
-            onClick={(e) => {
-              // inside a <summary>, the click must not also fold the technique
-              e.preventDefault();
-              e.stopPropagation();
-              onTerm(seg.term!);
-            }}
-          >
+          <TermLink key={i} id={seg.term} className="learn-link term" onTerm={onTerm} lt={lt}>
             {seg.text}
-          </button>
+          </TermLink>
         ) : (
           <React.Fragment key={i}>{seg.text}</React.Fragment>
         )
@@ -231,9 +251,9 @@ function SeeAlsoList({ id, onTerm, lt }: { id: string; onTerm: (id: string) => v
       {see.map((s, i) => (
         <React.Fragment key={s}>
           {i > 0 && ', '}
-          <button className="learn-link" onClick={() => onTerm(s)}>
+          <TermLink id={s} onTerm={onTerm} lt={lt}>
             {lt.glossary(s).term}
-          </button>
+          </TermLink>
         </React.Fragment>
       ))}
       .
