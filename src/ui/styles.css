@@ -3251,6 +3251,17 @@ kbd {
   text-decoration-color: currentColor;
 }
 
+.practice-bar .practice-tech {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  white-space: normal;
+  /* a name in a sentence, not one of the bar's buttons: the 40 px touch
+     minimum for .practice-bar button (pointer: coarse) is not for it */
+  min-height: 0;
+}
+
 /* glossary terms inside running text: quieter than a navigation link */
 .learn-link.term {
   color: inherit;

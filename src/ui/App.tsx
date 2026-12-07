@@ -1260,7 +1260,18 @@ export default function App() {
             {info?.practiceTech && !custom && (
               <div className="practice-bar" inert={resting ? '' : undefined}>
                 <span className="practice-label">
-                  {rich(t('Practicing {tech}'), { tech: <strong>{t.tech(info.practiceTech)}</strong> })}
+                  {rich(t('Practicing {tech}'), {
+                    tech: (
+                      <button
+                        className="learn-link practice-tech"
+                        onClick={() => openLearn({ tab: 'techniques', tech: info.practiceTech! })}
+                        title={t('What is {name}? Open the technique guide', { name: t.tech(info.practiceTech) })}
+                        aria-haspopup="dialog"
+                      >
+                        <strong>{t.tech(info.practiceTech)}</strong>
+                      </button>
+                    )
+                  })}
                   {practiceFound && <span className="practice-found"> · {t('found||the technique being practised')} 🎯</span>}
                 </span>
                 <div className="practice-actions">
