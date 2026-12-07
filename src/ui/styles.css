@@ -3251,6 +3251,14 @@ kbd {
   text-decoration-color: currentColor;
 }
 
+.practice-bar .practice-tech {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  white-space: normal;
+}
+
 /* glossary terms inside running text: quieter than a navigation link */
 .learn-link.term {
   color: inherit;
