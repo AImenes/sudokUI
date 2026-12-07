@@ -242,6 +242,15 @@ number reads "—" until some player has turned the opt-in on and finished
 a game online, because the estimate is the ratio of that cohort's offline
 to online solves applied to everyone else.
 
+At the top, **Copy the whole page as text** copies all of the page, the
+closed tables too, as compact Markdown to paste into a conversation; if
+the phone will not copy, open **The whole page as text** below it and
+select the text by hand. Under **Today so far**, **All time** adds up
+every day's games the database keeps (from the first load after the
+deploy, and once a day at 01:17 UTC by the Worker itself), so it keeps
+counting after Analytics Engine's three months; it needs nothing set by
+hand beyond the steps above.
+
 Once after each change to the dashboard's queries, open
 <https://sudokui.app/admin?check>: it runs every query the page uses on
 the real data and says, for each, whether the API accepted it and how

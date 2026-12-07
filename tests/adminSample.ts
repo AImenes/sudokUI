@@ -2,7 +2,9 @@
  * A made-up but realistic month for the private dashboard (worker/admin.ts):
  * an answer for every query the page asks the Analytics Engine SQL API, and
  * a database with the daily's times and the doors' histogram, all from one
- * seeded set of days, so the tables agree with one another. Not a test
+ * seeded set of days, so the tables agree with one another; and, for every
+ * day's games kept (worker/gameDays.ts), the days before the month back to
+ * SAMPLE_FIRST_DAY, and a real SQLite for the table game_days (sqliteD1.ts). Not a test
  * file itself: tests/adminPage.test.ts reads the page it makes, and a
  * screenshot script can write it to a file to look at.
  *
@@ -11,6 +13,8 @@
  */
 import { handleAdmin, adminQuery, adventQuery, adventYearOn, type AdminEnv } from '../worker/admin';
 import { levelsQuery, timesQuery, countriesQuery, versionsQuery, hoursQuery, landingDaysQuery } from '../worker/adminMore';
+import { gameDaysQuery } from '../worker/gameDays';
+import { sqliteD1, type SqliteD1 } from './sqliteD1';
 import { ALONE, HELPED } from '../worker/telemetry';
 import { adventNo } from '../src/content/advent';
 import { ACCESS_HEADER } from '../worker/access';
@@ -30,6 +34,8 @@ function mulberry32(seed: number) {
 
 const DAY_MS = 86_400_000;
 const dayKey = (t: number) => new Date(t).toISOString().slice(0, 10);
+/** the first day the made-up counting found a game on, as the real one began in October 2026 */
+export const SAMPLE_FIRST_DAY = '2026-10-14';
 const apiDay = (day: string) => `${day} 00:00:00`;
 
 /** one main-query row before it is written as the API writes it */
@@ -56,6 +62,8 @@ export interface Sample {
   versions: Record<string, string | number>[];
   hours: Record<string, string | number>[];
   landingDays: Record<string, string | number>[];
+  /** every day's games begun and completed by kind, and of them kept offline, as the query for the days to keep reads them: the month above, and the days before it back to SAMPLE_FIRST_DAY or Analytics Engine's three months */
+  gameDays: Record<string, string | number>[];
   /** the daily's times sent per UTC day (daily_result), and the doors' histogram (daily_hist) */
   sent: { day: number; n: number; unassisted: number }[];
   hist: { puzzle_no: number; bucket: number; n: number; n_unassisted: number }[];
@@ -67,7 +75,7 @@ export function sampleData(now: Date, seed = 7): Sample {
   const around = (mean: number) => Math.max(0, Math.round(mean * (0.75 + rnd() * 0.5)));
   const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const gone = (now.getTime() - todayMs) / DAY_MS;
-  const out: Sample = { main: [], advent: [], levels: [], times: [], countries: [], versions: [], hours: [], landingDays: [], sent: [], hist: [] };
+  const out: Sample = { main: [], advent: [], levels: [], times: [], countries: [], versions: [], hours: [], landingDays: [], gameDays: [], sent: [], hist: [] };
   const main = (day: string, event: string, source: string, kind: string, via: string, n: number, flags: Partial<MainRow> = {}) => {
     if (n > 0) out.main.push({ day, event, source, kind, via, n, standalone: 0, offline: 0, optin: 0, optin_offline: 0, optin_returning: 0, ...flags });
   };
@@ -212,6 +220,35 @@ export function sampleData(now: Date, seed = 7): Sample {
     else for (const f of ['n', 'standalone', 'offline', 'optin', 'optin_offline', 'optin_returning'] as const) s[f] += r[f];
   }
   out.main = [...summed.values()].map((r) => ({ ...r, day: apiDay(r.day) }));
+  // every day's games, as the query for the days to keep sums them: the month's from its rows above, so the two agree;
+  // the days before it from a generator of their own, so the month's numbers stay as they were, back to the first
+  // day counted, or to the oldest Analytics Engine still holds (three months)
+  const games = new Map<string, { day: string; event: string; kind: string; n: number; offline: number }>();
+  const game = (day: string, event: string, kind: string, n: number, offline = 0) => {
+    const key = [day, event, kind].join('|');
+    const g = games.get(key) ?? { day: apiDay(day), event, kind, n: 0, offline: 0 };
+    g.n += n;
+    g.offline += offline;
+    games.set(key, g);
+  };
+  const before = mulberry32(seed + 101);
+  const firstDay = Math.max(Date.parse(`${SAMPLE_FIRST_DAY}T00:00:00Z`), todayMs - 90 * DAY_MS);
+  for (let t = firstDay; t < todayMs - 31 * DAY_MS; t += DAY_MS) {
+    const day = dayKey(t);
+    for (const [kind, mean, rate] of [
+      ['new', 18, 0.56],
+      ['daily', 4, 0.8],
+      ['shared', 1.5, 0.5],
+      ['practice', day >= '2026-11-01' ? 9 : 0, 0.85]
+    ] as [string, number, number][]) {
+      const begun = Math.round(mean * (0.75 + before() * 0.5));
+      const done = Math.round(begun * rate);
+      if (begun) game(day, 'started', kind, begun);
+      if (done) game(day, 'completed', kind, done, Math.round(done * 0.04));
+    }
+  }
+  for (const r of out.main) if (r.event === 'started' || r.event === 'completed') game(r.day.slice(0, 10), r.event, r.kind, r.n, r.offline);
+  out.gameDays = [...games.values()].sort((a, b) => a.day.localeCompare(b.day));
   // the solve times, by level and help, in 15-second steps
   ['Easy', 'Medium', 'Hard', 'Unfair', 'Extreme'].forEach((band, i) => {
     const middle = [22, 40, 66, 110, 190][i];
@@ -279,41 +316,66 @@ export function sampleAnswers(now: Date, s = sampleData(now)): Map<string, unkno
     [countriesQuery(), { data: s.countries }],
     [versionsQuery(), { data: s.versions }],
     [hoursQuery(), { data: s.hours }],
-    [landingDaysQuery(), { data: s.landingDays }]
+    [landingDaysQuery(), { data: s.landingDays }],
+    [gameDaysQuery(), { data: s.gameDays }]
   ]);
   const advent = adventQuery(now, year);
   if (advent) answers.set(advent, { data: s.advent });
   return answers;
 }
 
-/** a database that answers the page's two reads: the daily's times sent, and the doors' histogram */
-export function sampleDatabase(s: Sample) {
+/** a database that answers the page's reads: the daily's times sent, and the doors' histogram; and every day's games kept, in a real SQLite (tests/sqliteD1.ts), empty unless given, as on the first load after the table came */
+export function sampleDatabase(s: Sample, kept: SqliteD1 = sqliteD1()) {
   return {
     prepare: (sql: string) => {
+      if (sql.includes('game_days')) return kept.prepare(sql);
       const st = {
         bind: () => st,
         all: async () => ({ results: sql.includes('daily_hist') ? s.hist : s.sent })
       };
       return st;
     },
-    batch: async () => []
+    batch: kept.batch
   };
 }
 
-/** the dashboard as the owner gets it at `now`, from the made-up month, through the real handleAdmin */
-export async function samplePage(now: Date, seed = 7): Promise<string> {
-  const s = sampleData(now, seed);
+export interface SampleOptions {
+  seed?: number;
+  /** the days the database keeps: an empty table by default, as on the first load after it came */
+  kept?: SqliteD1;
+  /** no database bound at all */
+  noDatabase?: boolean;
+  /** the queries the API refuses, answering 500 */
+  refuse?: (sql: string) => boolean;
+}
+
+/** a load of the dashboard at `now`, from the made-up month, through the real handleAdmin: its status, its page, and the queries it asked */
+export async function sampleRun(now: Date, options: SampleOptions = {}): Promise<{ status: number; html: string; asked: string[] }> {
+  const s = sampleData(now, options.seed ?? 7);
   const answers = sampleAnswers(now, s);
+  const asked: string[] = [];
   const doFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
-    const answer = answers.get(String(init?.body));
-    return new Response(JSON.stringify(answer ?? { data: [] }));
+    const sql = String(init?.body);
+    asked.push(sql);
+    if (options.refuse?.(sql)) return new Response('refused', { status: 500 });
+    return new Response(JSON.stringify(answers.get(sql) ?? { data: [] }));
   }) as typeof fetch;
   const team = await signer('sample-key');
-  const env: AdminEnv = { ADMIN_ACCOUNT_ID: 'sample-account', ADMIN_TOKEN: 'sample-token', ...ACCESS_SECRETS, DB: sampleDatabase(s) as never };
+  const env: AdminEnv = {
+    ADMIN_ACCOUNT_ID: 'sample-account',
+    ADMIN_TOKEN: 'sample-token',
+    ...ACCESS_SECRETS,
+    ...(options.noDatabase ? {} : { DB: sampleDatabase(s, options.kept ?? sqliteD1()) as never })
+  };
   const request = new Request('https://sudokui.app/admin', { headers: { [ACCESS_HEADER]: await team.sign(claimsAt(now)) } });
   const res = await handleAdmin(request, env, { fetch: doFetch, now: () => now, accessKeys: keysOver(certsEndpoint(() => [team])) });
   if (!res) throw new Error('the sample page was refused');
-  return res.text();
+  return { status: res.status, html: await res.text(), asked };
+}
+
+/** the dashboard as the owner gets it at `now`, from the made-up month, through the real handleAdmin; `kept`, the days the database keeps, empty by default */
+export async function samplePage(now: Date, seed = 7, kept: SqliteD1 = sqliteD1()): Promise<string> {
+  return (await sampleRun(now, { seed, kept })).html;
 }
 
 // ---- reading a page back: what it says, for comparing two versions of it -------------

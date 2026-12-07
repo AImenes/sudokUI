@@ -302,10 +302,11 @@ describe('the page keeps everything it had', () => {
     expect([...march.matchAll(/<section id="([a-z]+)">/g)].map((m) => m[1])).toEqual(['today', 'goal', 'week', 'sources', 'play', 'christmas', 'tables']);
   });
 
-  it('asks nothing of another host, and keeps the copy button its only script', async () => {
+  it('asks nothing of another host, and keeps the two copy buttons its only scripts', async () => {
     const html = await samplePage(new Date('2026-12-01T10:00:00Z'));
-    expect(html.match(/<script/g)).toHaveLength(1);
+    expect(html.match(/<script/g)).toHaveLength(2);
     expect(html).toContain("document.getElementById('copy-reading')");
+    expect(html).toContain("document.getElementById('copy-page')");
     expect(html).not.toMatch(/\son[a-z]+="/);
     expect(html).not.toMatch(/(src|href)="(https?:)?\/\//);
     expect(html).not.toMatch(/@import|url\(/);

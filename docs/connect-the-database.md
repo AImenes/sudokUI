@@ -19,7 +19,12 @@ as before.
   (the day's times counted in 15-second buckets). Their definition is the
   file `migrations/0001_daily.sql`; a second file,
   `migrations/0002_daily_steps.sql`, rounds any times stored before
-  21 October 2026 to the 15-second steps the privacy page promises.
+  21 October 2026 to the 15-second steps the privacy page promises. A
+  third, `migrations/0003_game_days.sql` (December 2026), makes the table
+  `game_days`, where the dashboard keeps each closed day's games begun
+  and completed, everyone's together, past Analytics Engine's three
+  months (`worker/gameDays.ts`); the Worker makes that one itself too, so
+  it works before the migration is applied.
   Running them is called "applying the migrations", and a deploy never
   does it on its own: you do it by hand, with the command below.
 - **What players get once the tables exist.** When someone finishes the
@@ -68,9 +73,10 @@ npx wrangler d1 migrations apply sudokui-db --remote
 ```
 
 `--remote` means the real database on Cloudflare, not a local copy.
-Wrangler lists the migrations it is about to apply (`0001_daily.sql` and
-`0002_daily_steps.sql`) and asks you to confirm. Answer **y**. The output
-ends with a table saying each was applied, something like:
+Wrangler lists the migrations it is about to apply (`0001_daily.sql`,
+`0002_daily_steps.sql` and `0003_game_days.sql`) and asks you to
+confirm. Answer **y**. The output ends with a table saying each was
+applied, something like:
 
 ```
 ┌──────────────────────┬────────┐
@@ -78,8 +84,14 @@ ends with a table saying each was applied, something like:
 ├──────────────────────┼────────┤
 │ 0001_daily.sql       │ ✅     │
 │ 0002_daily_steps.sql │ ✅     │
+│ 0003_game_days.sql   │ ✅     │
 └──────────────────────┴────────┘
 ```
+
+If you applied the first two before December 2026, the same command now
+lists only `0003_game_days.sql`. Answer **y**. It changes nothing if the
+Worker has already made the table: it is `CREATE TABLE IF NOT EXISTS`,
+the same statement the Worker runs.
 
 If you already did this step before 21 October 2026, run the same
 command once more, after the change of that date is live (the Info
@@ -140,6 +152,12 @@ How many times have come in, per day:
 
 ```bash
 npx wrangler d1 execute sudokui-db --remote --command "SELECT puzzle_no, SUM(n) AS results, SUM(n_unassisted) AS unassisted, COUNT(*) AS buckets FROM daily_hist GROUP BY puzzle_no"
+```
+
+Every day's games kept for the dashboard, oldest first:
+
+```bash
+npx wrangler d1 execute sudokui-db --remote --command "SELECT * FROM game_days ORDER BY day"
 ```
 
 The Cloudflare dashboard (Storage & Databases → D1 → `sudokui-db`) shows

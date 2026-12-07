@@ -49,6 +49,15 @@
  * closed until a click (adminHtml.ts); a table whose read failed stays in
  * the open, its warning in view. Only the showing changed: the same queries,
  * the same numbers, the same notes.
+ *
+ * Since 7 December 2026, two things more. At the very top, the whole page
+ * as text, to copy and paste into a conversation (adminText.ts): made from
+ * the page's own HTML once it is built, so every section and every closed
+ * table is in it. And last in Today so far, all time (gameDays.ts): every
+ * closed day's games kept in the database, past Analytics Engine's three
+ * months, one more query (gameDaysQuery) and the table game_days, which
+ * each load fills with the closed days it lacks (allTimeFor), as the
+ * Worker's daily Cron Trigger does (keepGameDays).
  */
 import {
   DAYS_SHOWN,
@@ -90,9 +99,12 @@ import {
   type MoreBlocks
 } from './adminMore';
 import { STYLE, about, block, columnsOf, contents, cue, keepDates, refBlock, section, tile, tiles, type Block } from './adminHtml';
-import { soFarOf, todayOf, todaySection, type SoFar } from './adminToday';
+import { readTime, soFarOf, todayOf, todaySection, type SoFar } from './adminToday';
 import { readingOf, towardOf, towardSection, verdictLine } from './adminGoal';
 import { renderCheck, runChecks, runDatabaseChecks, type DatabaseCheck, type QueryCheck } from './adminCheck';
+import { allTimeBlock, allTimeOf, daysToKeep, gameDaysQuery, readGameDays, writeGameDays, type AllTimeState, type GameDay } from './gameDays';
+import { pageText, pageTextBlock } from './adminText';
+import { version as BUILD } from '../package.json';
 
 export const ADMIN_PATH = '/admin';
 
@@ -201,6 +213,64 @@ const add = (counts: Record<string, number>, key: string, n: number) => {
   counts[key] = (counts[key] ?? 0) + n;
 };
 
+/**
+ * One row of an answer counted into its day: the one place a start, a
+ * solve, a landing and a share are counted, for the page's days (daysOf)
+ * and for the days kept in the database (gameDaysOf), so the two never
+ * count a game differently
+ */
+function countRow(d: DayRow, r: Row): void {
+  // every start and solve by kind and language; the play counts leave
+  // practice out, as they did before it was counted, so a week reads
+  // against the weeks before it, and practice has its own column
+  if (r.event === 'started') {
+    add(d.startsBy, r.kind, r.n);
+    add(d.startsByLang, r.via, r.n);
+  } else if (r.event === 'completed') {
+    add(d.completedBy, r.kind, r.n);
+    add(d.completedByLang, r.via, r.n);
+  }
+  const practice = r.kind === 'practice';
+  if (r.event === 'started' && !practice) {
+    d.starts += r.n;
+    d.startsOptin += r.optin;
+    d.startsReturning += r.optin_returning;
+  } else if (r.event === 'completed' && !practice) {
+    d.completed += r.n;
+    d.completedOffline += r.offline;
+    d.completedOptin += r.optin;
+    d.completedOptinOffline += r.optin_offline;
+    d.completedStandalone += r.standalone;
+  } else if (r.event === 'landing') {
+    // a landing on the advent calendar's public page is the Christmas
+    // section's (adventOf): the landings here are the home pages' and
+    // the share pages', which the per-share ratio reads; the page's are
+    // kept apart for the launch log's reading (adminGoal.ts)
+    if (r.source === 'calendar') {
+      d.landingsCalendar += r.n;
+      add(d.landingsFromCalendar, r.kind, r.n);
+      return;
+    }
+    d.landings += r.n;
+    if (r.source === 'daily') d.landingsDaily += r.n;
+    add(d.landingsFrom, r.kind, r.n);
+    if (r.source === 'home') {
+      d.landingsHome += r.n;
+      add(d.landingsFromHome, r.kind, r.n);
+    }
+  } else if (r.event === 'shared') {
+    d.shares += r.n;
+    const by = (d.sharesBy[r.kind] ??= { sheet: 0, copy: 0, save: 0 });
+    if (r.via === 'sheet') {
+      d.sharesSheet += r.n;
+      by.sheet += r.n;
+    } else if (r.via === 'save') {
+      d.sharesSaved += r.n;
+      by.save += r.n;
+    } else by.copy += r.n;
+  }
+}
+
 /** the rows summed into the days: today and the DAYS_SHOWN before it, oldest first, empty days included */
 export function daysOf(rows: Row[], now: Date): DayRow[] {
   const keys = Array.from({ length: DAYS_SHOWN + 1 }, (_, i) => daysBefore(now, DAYS_SHOWN - i));
@@ -208,58 +278,36 @@ export function daysOf(rows: Row[], now: Date): DayRow[] {
   for (const r of rows) {
     // the API writes a day as 2026-10-12 00:00:00
     const d = days.get(r.day.slice(0, 10));
-    if (!d) continue;
-    // every start and solve by kind and language; the play counts leave
-    // practice out, as they did before it was counted, so a week reads
-    // against the weeks before it, and practice has its own column
-    if (r.event === 'started') {
-      add(d.startsBy, r.kind, r.n);
-      add(d.startsByLang, r.via, r.n);
-    } else if (r.event === 'completed') {
-      add(d.completedBy, r.kind, r.n);
-      add(d.completedByLang, r.via, r.n);
-    }
-    const practice = r.kind === 'practice';
-    if (r.event === 'started' && !practice) {
-      d.starts += r.n;
-      d.startsOptin += r.optin;
-      d.startsReturning += r.optin_returning;
-    } else if (r.event === 'completed' && !practice) {
-      d.completed += r.n;
-      d.completedOffline += r.offline;
-      d.completedOptin += r.optin;
-      d.completedOptinOffline += r.optin_offline;
-      d.completedStandalone += r.standalone;
-    } else if (r.event === 'landing') {
-      // a landing on the advent calendar's public page is the Christmas
-      // section's (adventOf): the landings here are the home pages' and
-      // the share pages', which the per-share ratio reads; the page's are
-      // kept apart for the launch log's reading (adminGoal.ts)
-      if (r.source === 'calendar') {
-        d.landingsCalendar += r.n;
-        add(d.landingsFromCalendar, r.kind, r.n);
-        continue;
-      }
-      d.landings += r.n;
-      if (r.source === 'daily') d.landingsDaily += r.n;
-      add(d.landingsFrom, r.kind, r.n);
-      if (r.source === 'home') {
-        d.landingsHome += r.n;
-        add(d.landingsFromHome, r.kind, r.n);
-      }
-    } else if (r.event === 'shared') {
-      d.shares += r.n;
-      const by = (d.sharesBy[r.kind] ??= { sheet: 0, copy: 0, save: 0 });
-      if (r.via === 'sheet') {
-        d.sharesSheet += r.n;
-        by.sheet += r.n;
-      } else if (r.via === 'save') {
-        d.sharesSaved += r.n;
-        by.save += r.n;
-      } else by.copy += r.n;
-    }
+    if (d) countRow(d, r);
   }
   return keys.map((k) => days.get(k)!);
+}
+
+/**
+ * A day's games as the database keeps them (gameDays.ts), from its row as
+ * the page counts it: Starts and Completed exactly as the plan's tiles
+ * and the Every day table count them (practice apart; Completed the games
+ * sent live), the solves kept offline apart, and practice's own two
+ */
+export const gameDayOf = (d: DayRow): GameDay => ({
+  day: d.day,
+  begun: d.starts,
+  completed: d.completed - d.completedOffline,
+  completedOffline: d.completedOffline,
+  practiceBegun: d.startsBy.practice ?? 0,
+  practiceCompleted: d.completedBy.practice ?? 0
+});
+
+/** every day an answer has rows for, counted as the page counts a day, oldest first */
+export function gameDaysOf(rows: Row[]): GameDay[] {
+  const days = new Map<string, DayRow>();
+  for (const r of rows) {
+    const key = r.day.slice(0, 10);
+    const d = days.get(key) ?? emptyDay(key);
+    days.set(key, d);
+    countRow(d, r);
+  }
+  return [...days.keys()].sort().map((k) => gameDayOf(days.get(k)!));
 }
 
 const ratio = (a: number, b: number) => (b > 0 ? a / b : null);
@@ -455,6 +503,8 @@ export interface AdminExtras {
   more?: MoreBlocks;
   landingDays?: Block;
   dailySent?: Block | null;
+  /** the all-time numbers, from the days kept in the database, under Today so far (gameDays.ts, allTimeBlock), as HTML */
+  allTime?: string;
 }
 
 /** a table with its head and its rows, in its own sideways box, with a cue above it when it is wider than a phone */
@@ -550,7 +600,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
   const month = m.month;
   const more = extras.more;
 
-  const today = section('today', todaySection(todayOf(m.days, m.readAt), { soFar: extras.soFar, verdict: extras.verdict }));
+  const today = section('today', todaySection(todayOf(m.days, m.readAt), { soFar: extras.soFar, verdict: extras.verdict, allTime: extras.allTime }));
   const goal = extras.goal ? section('goal', extras.goal) : '';
   const week = section(
     'week',
@@ -644,6 +694,14 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     ['tables', 'All the tables', reference]
   ];
   const shown = order.filter(([, , html]) => html);
+  const body = `  <header>
+    <h1>sudokUI: plays, shares, landings, players</h1>
+    <p class="meta">Workers Analytics Engine, ${esc(DATASET)}, UTC days. Generated ${esc(m.generatedAt)}. Nothing here names a player. <a href="/admin?check">Check every query against the real data</a>.</p>
+${PAGE_TEXT}${contents(shown.map(([id, label]) => [id, label]))}
+  </header>
+${shown.map(([, , html]) => html).join('\n')}`;
+  // the whole page as text, read from the page itself once it is built, every section and every closed table (adminText.ts)
+  const text = pageText(body, { generatedAt: m.generatedAt, oslo: readTime(m.readAt).oslo, build: BUILD });
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -654,16 +712,14 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     <style>${STYLE}</style>
   </head>
   <body>
-  <header>
-    <h1>sudokUI: plays, shares, landings, players</h1>
-    <p class="meta">Workers Analytics Engine, ${esc(DATASET)}, UTC days. Generated ${esc(m.generatedAt)}. Nothing here names a player. <a href="/admin?check">Check every query against the real data</a>.</p>
-${contents(shown.map(([id, label]) => [id, label]))}
-  </header>
-${shown.map(([, , html]) => html).join('\n')}
+${body.replace(PAGE_TEXT, () => pageTextBlock(text))}
   </body>
 </html>
 `;
 }
+
+/** where the whole page as text goes, at the top: a comment, which the text itself does not read */
+const PAGE_TEXT = '    <!-- the whole page as text -->\n';
 
 const page = (html: string, status = 200) =>
   new Response(html, {
@@ -1170,6 +1226,8 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
   const landingDays = landingDaysBlock(await landingDaysFor(env, now, doFetch, sqlApi(env.ADMIN_ACCOUNT_ID)));
   const sent = await dailySent(env.DB, now);
   const metrics = metricsOf(rows, now);
+  // the games of every day kept in the database, the closed days still missing kept now, and all time (gameDays.ts): one query more, and the database
+  const allTime = allTimeBlock(await allTimeFor(env, now, doFetch, gameDayOf(metrics.today)));
   // today so far (adminToday.ts, in renderAdmin; its games begun by this hour from the hours table's rows), toward 100 a day, its verdict and the launch log's reading (adminGoal.ts): from the rows above, nothing more asked
   const today = utcDay(now);
   const toward = towardOf(metrics.days, today);
@@ -1183,9 +1241,62 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
     christmas,
     more,
     landingDays,
-    dailySent: dailySentBlock(rows, sent)
+    dailySent: dailySentBlock(rows, sent),
+    allTime
   });
   return request.method === 'HEAD' ? page('', 200) : page(html);
+}
+
+// ---- every day's games, kept (gameDays.ts) ------------------------------------------------
+
+/** the closed days' games Analytics Engine holds, counted as the page counts a day; null when the API fails */
+export async function gameDaysFor(env: AdminEnv, doFetch: typeof fetch): Promise<GameDay[] | null> {
+  try {
+    const res = await doFetch(sqlApi(env.ADMIN_ACCOUNT_ID!), {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.ADMIN_TOKEN}`, 'content-type': 'text/plain; charset=utf-8' },
+      body: gameDaysQuery()
+    });
+    if (!res.ok) return null;
+    return gameDaysOf(rowsOf(JSON.parse(await res.text())));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * On a load of the page: the days kept read, the closed days Analytics
+ * Engine holds that are missing or short written, and the all-time numbers
+ * with today so far (the page's own today, so the two agree); or why not:
+ * no database, or a read that failed
+ */
+export async function allTimeFor(env: AdminEnv, now: Date, doFetch: typeof fetch, today: GameDay): Promise<AllTimeState> {
+  if (!env.DB) return { ok: false, reason: 'No database is bound: no day is kept.' };
+  const [kept, wae] = await Promise.all([readGameDays(env.DB), gameDaysFor(env, doFetch)]);
+  if (!kept) return { ok: false, reason: 'The database could not be read.' };
+  if (!wae) return { ok: false, reason: 'The analytics API could not be read for it.', kept };
+  const days = daysToKeep(wae, kept, now);
+  const wrote = await writeGameDays(env.DB, days);
+  if (wrote) for (const d of days) kept.set(d.day, d);
+  return { ok: true, all: allTimeOf(kept, wae, today, now, !wrote) };
+}
+
+/**
+ * The daily Cron Trigger's work (wrangler.jsonc, triggers; index.ts,
+ * scheduled): the closed days Analytics Engine holds whole that the
+ * database lacks, or holds less for, written, as a page load does. Nothing
+ * without the database or the API's secrets; throws when a read or the
+ * write fails, so the run shows as failed among the Worker's cron events.
+ * Returns the days written.
+ */
+export async function keepGameDays(env: AdminEnv, now: Date, doFetch: typeof fetch = fetch): Promise<string[] | null> {
+  if (!env.DB || !env.ADMIN_ACCOUNT_ID || !env.ADMIN_TOKEN) return null;
+  const [kept, wae] = await Promise.all([readGameDays(env.DB), gameDaysFor(env, doFetch)]);
+  if (!kept) throw new Error('game_days: the database could not be read');
+  if (!wae) throw new Error('game_days: the analytics API could not be read');
+  const days = daysToKeep(wae, kept, now);
+  if (!(await writeGameDays(env.DB, days))) throw new Error('game_days: the database could not be written');
+  return days.map((d) => d.day);
 }
 
 /**
@@ -1214,11 +1325,17 @@ export function dashboardChecks(now: Date): QueryCheck[] {
     more('Countries', countriesQuery(), ['country', 'event']),
     more('App versions', versionsQuery(), ['version', 'source']),
     more('When games begin', hoursQuery(), ['hour']),
-    more('Landings per day by word', landingDaysQuery(), LANDING_DAY_COLUMNS)
+    more('Landings per day by word', landingDaysQuery(), LANDING_DAY_COLUMNS),
+    {
+      name: "Every day's games, to keep in the database",
+      sql: gameDaysQuery(),
+      kept: (a) => rowsOf(a).length,
+      note: 'Over all Analytics Engine holds; the page keeps each closed day of it that the database lacks.'
+    }
   ];
 }
 
-/** /admin?check: every query run against the real dataset, and the database's two reads, with what each answered */
+/** /admin?check: every query run against the real dataset, and the database's three reads, with what each answered */
 async function handleCheck(request: Request, env: AdminEnv, now: Date, doFetch: typeof fetch): Promise<Response> {
   if (request.method === 'HEAD') return page('', 200);
   const secrets = [env.ADMIN_TOKEN, env.ADMIN_ACCOUNT_ID, env.ACCESS_AUD];
@@ -1239,6 +1356,13 @@ async function handleCheck(request: Request, env: AdminEnv, now: Date, doFetch: 
           run: async () => {
             const times = await adventTimes(db, year);
             return times ? { ok: true, rows: times.size } : { ok: false, error: 'The read failed.' };
+          }
+        },
+        {
+          name: "Every day's games, kept",
+          run: async () => {
+            const kept = await readGameDays(db);
+            return kept ? { ok: true, rows: kept.size } : { ok: false, error: 'The read failed.' };
           }
         }
       ]

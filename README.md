@@ -296,7 +296,8 @@ src/
 worker/              the Cloudflare Worker: renders /p/<puzzle> and
                      /daily/<date> share pages, serves the daily's API over
                      D1 (daily.ts), hands everything else to the static files
-migrations/          the D1 schema (applied by hand, docs/deployment.md)
+migrations/          the D1 schema (applied by hand, docs/deployment.md):
+                     the daily's times, and each day's games kept for /admin
 scripts/             build-learn (static pages), hunt-examples (worked
                      examples), measure-frequency and refresh-frequency
                      (how often each technique is needed), build-seeds

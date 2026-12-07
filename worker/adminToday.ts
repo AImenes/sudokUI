@@ -229,6 +229,8 @@ export function soFarTile(f: SoFar): string {
 export interface TodayMore {
   soFar?: SoFar | null;
   verdict?: string;
+  /** the all-time numbers, from the days kept in the database (gameDays.ts, allTimeBlock), as HTML: last in the section */
+  allTime?: string;
 }
 
 /** "Today so far": when it was read, the week's verdict, then today's tiles, each with yesterday's figure under it, and the games begun by this hour */
@@ -268,7 +270,8 @@ export function todaySection(t: Today, more: TodayMore = {}): string {
         `The line toward 100 a day is the one at the top of Toward 100 a day: the last 7 whole days' average of games begun against the owner's line, and its change on the 7 days before against the rise needed each week.`
       ],
       'How today is counted'
-    )
+    ),
+    more.allTime ?? ''
   ]
     .filter(Boolean)
     .join('\n');
