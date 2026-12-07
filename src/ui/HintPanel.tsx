@@ -202,7 +202,7 @@ export function ChainPanel() {
   // yourself) when it closes from inside the panel, which takes the
   // focused button with it. Build it yourself (the one way in with a
   // goal) is gone by now, hidden as the trainer opens, so the practice
-  // bar's first button stands in for it: it again, or Next puzzle once
+  // bar's first action button stands in for it: it again, or Next puzzle once
   // the technique is found
   const open = !!chain;
   const box = useRef<HTMLDivElement>(null);
@@ -215,7 +215,7 @@ export function ChainPanel() {
     return () => {
       const now = document.activeElement;
       if (now && now !== document.body) return;
-      const to = back?.isConnected ? back : fromPractice ? document.querySelector<HTMLElement>('.practice-bar button') : null;
+      const to = back?.isConnected ? back : fromPractice ? document.querySelector<HTMLElement>('.practice-actions button') : null;
       to?.focus({ preventScroll: true });
     };
   }, [open]);

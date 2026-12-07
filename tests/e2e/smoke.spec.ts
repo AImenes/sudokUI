@@ -48,11 +48,11 @@ const PRACTICE_LANGS = [
 }));
 
 /** a practice puzzle of X-Chain: its links are single cells, so the bar
- *  carries both buttons, Build it yourself and Next puzzle */
+ *  carries both action buttons, Build it yourself and Next puzzle */
 async function openPractice(page: Page, path = '/') {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`${path}#practice=X_CHAIN`);
-  await expect(page.locator('.practice-bar button')).toHaveCount(2, { timeout: 15_000 });
+  await expect(page.locator('.practice-actions button')).toHaveCount(2, { timeout: 15_000 });
 }
 
 /** what of the practice bar does not fit (empty when all of it does): the
@@ -68,7 +68,7 @@ const practiceBarMisfits = (page: Page) =>
     const misfits: string[] = [];
     if (box.left < column.left - 0.5 || box.right > column.right + 0.5) misfits.push('the bar leaves its column');
     if (document.documentElement.scrollWidth > window.innerWidth) misfits.push('the page scrolls sideways');
-    const parts = [...bar.querySelectorAll<HTMLElement>('.practice-label, button')];
+    const parts = [...bar.querySelectorAll<HTMLElement>('.practice-label, .practice-actions button')];
     const rects = parts.map((el) => el.getBoundingClientRect());
     const name = (i: number) => parts[i].innerText.replace(/\s+/g, ' ');
     rects.forEach((r, i) => {
@@ -901,6 +901,34 @@ test.describe('the guide', () => {
     await expect(dialog.locator('#learn-X_WING')).toBeVisible();
     await expect(dialog.locator('#learn-X_WING')).toHaveAttribute('open', '');
   });
+
+  for (const width of [1280, 320]) {
+    test(`at ${width} px, the practice technique opens its guide by click and keyboard, and takes focus back on close`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openPractice(page);
+      const technique = page.locator('.practice-label').getByRole('button', { name: 'X-Chain', exact: true });
+      await expect(technique).toBeVisible();
+      await expect(technique).toHaveAttribute('aria-haspopup', 'dialog');
+      const dialog = page.getByRole('dialog', { name: 'Learn', exact: true });
+      for (const activation of ['click', 'Enter', 'Space']) {
+        if (activation === 'click') await technique.click();
+        else {
+          // Space activates a button reached with Tab; after a mouse
+          // click it remains the board's mode shortcut.
+          await page.keyboard.press('Tab');
+          await page.keyboard.press('Shift+Tab');
+          await expect(technique).toBeFocused();
+          await page.keyboard.press(activation);
+        }
+        await expect(dialog).toBeVisible();
+        await expect(dialog.locator('#learn-X_CHAIN')).toBeVisible();
+        await expect(dialog.locator('#learn-X_CHAIN')).toHaveAttribute('open', '');
+        await page.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
+        await expect(technique).toBeFocused();
+      }
+    });
+  }
 
   // the longest names, Locked Candidates (Pointing) and (Claiming), in the
   // line and in its fold: kept on one line, they ran past the caption
