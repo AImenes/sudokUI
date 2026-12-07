@@ -229,6 +229,8 @@ export function soFarTile(f: SoFar): string {
 export interface TodayMore {
   soFar?: SoFar | null;
   verdict?: string;
+  /** the all-time numbers, from the days kept in the database (gameDays.ts, allTimeBlock), as HTML: under today's games */
+  allTime?: string;
 }
 
 /** "Today so far": when it was read, the week's verdict, then today's tiles, each with yesterday's figure under it, and the games begun by this hour */
@@ -256,6 +258,8 @@ export function todaySection(t: Today, more: TodayMore = {}): string {
     more.verdict ?? '',
     '    <h3>Games</h3>',
     tiles(games, 'now'),
+    // all time right under today's games, in the first screens, before today's landings
+    more.allTime ?? '',
     '    <h3>Landings and shares</h3>',
     tiles(visits, 'now'),
     about(

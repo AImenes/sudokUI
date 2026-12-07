@@ -52,6 +52,7 @@
   // tables, created by `npx wrangler d1 migrations apply sudokui-db
   // --remote` from migrations/. Until they exist the daily's API answers
   // 503 and the app says the global times are unavailable; play goes on.
+  // A third, game_days, keeps each closed day's games for /admin (below).
   "d1_databases": [
     { "binding": "DB", "database_name": "sudokui-db", "database_id": "1957ccc7-7b13-45e3-92d4-f193a51d5e9a", "migrations_dir": "migrations" }
   ],
@@ -66,6 +67,17 @@
   "analytics_engine_datasets": [
     { "binding": "EVENTS", "dataset": "sudokui_events" }
   ],
+  // Analytics Engine keeps its points three months. Once a day, at 01:17
+  // UTC (an hour past midnight, so the day before has all its lines, and
+  // off the hour), the Worker keeps each closed day's games begun and
+  // completed, everyone's together, as one row of the database's table
+  // game_days (worker/gameDays.ts, index.ts handleScheduled); every load
+  // of /admin does the same, so a missed run loses nothing while Analytics
+  // Engine still holds the day. The table is migrations/0003_game_days.sql,
+  // which the Worker also makes itself before it reads or writes.
+  "triggers": {
+    "crons": ["17 1 * * *"]
+  },
   // Reports from players (worker/feedback.ts): e-mailed through Cloudflare
   // Email Routing from feedback@sudokui.app to the address in the
   // FEEDBACK_TO secret, a verified destination set by hand

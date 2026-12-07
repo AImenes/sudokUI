@@ -141,7 +141,7 @@ describe('today so far, at the top of the dashboard', () => {
     );
     // the verdict links to its section, and sits between the time and the tiles
     // (the 999 games of 29 November make a week past the goal)
-    expect(verdict).toBe('    <p class="verdict"><a href="#goal">Toward 100 a day</a>: <strong>Goal met</strong>, 150.0 a day over the last 7 days; the goal is 100.</p>');
+    expect(verdict).toBe('    <p class="verdict no-text"><a href="#goal">Toward 100 a day</a>: <strong>Goal met</strong>, 150.0 a day over the last 7 days; the goal is 100.</p>');
     expect(html.indexOf('<p class="lead">')).toBeLessThan(html.indexOf(verdict));
     expect(html.indexOf(verdict)).toBeLessThan(html.indexOf('<dt>Games begun</dt>'));
   });
@@ -201,10 +201,19 @@ describe('the page keeps everything it had', () => {
       const text = textOf(html);
       expect(old.explanations.length).toBeGreaterThan(30);
       for (const note of old.explanations) for (const s of sentences(note)) expect(text, note.slice(0, 80)).toContain(s);
-      // every note is still one paragraph but three, split between a line in view and a folded note, or between two sections:
-      // the goal's (its chart's legend in view), the foot of the page's (the landings' words went to the landings), the calendar's (where it stands in view)
+      // every note is still one paragraph but these, split between a line in view and a folded note, or between two sections,
+      // or moved: the goal's (its chart's legend in view), the foot of the page's (the landings' words went to the landings),
+      // practice's (the days it covers before it), the versions' and the hours' (now the line of their closed box, said once),
+      // the calendar's (where it stands in view)
       const split = old.explanations.filter((n) => !now.explanations.includes(n)).map((n) => n.split(/[:.]/)[0]);
-      expect(split).toEqual(['Games begun', "Today's row is the day so far", `The 2026 calendar ${at < '2026-12' ? 'opens on 1 December, by each player\'s own date' : 'is open'}`]);
+      expect(split).toEqual([
+        'Games begun',
+        "Today's row is the day so far",
+        'A practice puzzle is one chosen to practise a technique; which technique is not sent, only the puzzle’s level',
+        'Starts and solves by the build that sent them',
+        'Games begun by hour of the day and by weekday, both in UTC',
+        `The 2026 calendar ${at < '2026-12' ? 'opens on 1 December, by each player\'s own date' : 'is open'}`
+      ]);
       const tiles = new Set(now.tiles.map(([label, value]) => `${label}: ${value}`));
       for (const [label, value] of old.tiles) expect(tiles, label).toContain(`${label}: ${value}`);
       const rows = new Set(now.rows);
@@ -302,10 +311,11 @@ describe('the page keeps everything it had', () => {
     expect([...march.matchAll(/<section id="([a-z]+)">/g)].map((m) => m[1])).toEqual(['today', 'goal', 'week', 'sources', 'play', 'christmas', 'tables']);
   });
 
-  it('asks nothing of another host, and keeps the copy button its only script', async () => {
+  it('asks nothing of another host, and keeps the two copy buttons its only scripts', async () => {
     const html = await samplePage(new Date('2026-12-01T10:00:00Z'));
-    expect(html.match(/<script/g)).toHaveLength(1);
+    expect(html.match(/<script/g)).toHaveLength(2);
     expect(html).toContain("document.getElementById('copy-reading')");
+    expect(html).toContain("document.getElementById('copy-page')");
     expect(html).not.toMatch(/\son[a-z]+="/);
     expect(html).not.toMatch(/(src|href)="(https?:)?\/\//);
     expect(html).not.toMatch(/@import|url\(/);

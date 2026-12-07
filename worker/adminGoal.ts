@@ -213,7 +213,7 @@ export function trendChart(t: Toward): string {
   const lineAt = lineDays.map((d) => `${x(d)},${y(lineOn(d))}`).join(' ');
   const averageAt = points.map((p) => `${x(p.day)},${y(p.average)}`).join(' ');
   const end = points.at(-1)!;
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="games begun a day, 7-day average, against the owner's line to ${GOAL_PER_DAY} by ${GOAL_BY}">
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="games begun a day, 7-day average, ${first} to ${end.day}, the last ${one(end.average)}; against the owner's line to ${GOAL_PER_DAY} by ${GOAL_BY}">
   <line class="grid" x1="${left}" x2="${w - right}" y1="${y(0)}" y2="${y(0)}" stroke="#2a2e3f" />
   <line class="grid" x1="${left}" x2="${w - right}" y1="${y(GOAL_PER_DAY)}" y2="${y(GOAL_PER_DAY)}" stroke="#2a2e3f" />
   <text class="label" x="${left - 5}" y="${y(0)}" text-anchor="end" dominant-baseline="middle" fill="#9aa0b3" font-size="14">0</text>
@@ -257,7 +257,8 @@ export function verdictLine(t: Toward, atTop = false): string {
   const said = atTop
     ? `<a href="#goal">Toward ${GOAL_PER_DAY} a day</a>: <strong>${esc(v.head)}</strong>, ${keepDates(esc(v.rest))}`
     : `<strong>${esc(v.head)}</strong>: ${keepDates(esc(v.rest))}`;
-  return `    <p class="verdict${v.ok ? '' : ' behind'}">${said}</p>`;
+  // at the top, a repeat of the line under Toward 100 a day's heading: the page as text says it there only (adminText.ts, no-text)
+  return `    <p class="verdict${v.ok ? '' : ' behind'}${atTop ? ' no-text' : ''}">${said}</p>`;
 }
 
 /** the section near the top of the page, after Today so far: the verdict, the goal, the week against the one before, the line, and the reading to copy */
@@ -290,9 +291,9 @@ ${about(
 )}
     <h3>The launch log's reading</h3>
     <p><button type="button" id="copy-reading" data-row="${esc(row)}">Copy as a row of the launch log's Readings</button> <span id="copy-said" class="meta" role="status"></span></p>
-    <details><summary>The reading as text: the line to read, the row to copy by hand</summary>
+    <details><summary class="no-text">The reading as text: the line to read, the row to copy by hand</summary>
     <p class="reading" id="reading-line">${esc(readingLine(r))}</p>
-    <pre id="reading-row">${esc(row)}</pre>
+    <pre id="reading-row" class="no-text">${esc(row)}</pre>
     </details>
 ${about(
   "The launch log's Readings (docs/launch-log.md), 7-day averages a day over the 7 whole days before today: Completed leaves practice out, as the numbers below do; daily participants are the daily times sent that reached the database; landings on a home page apart from those on the share pages, by word, and then, in a week it had any, the calendar's page by word (poster is the QR code on the posters and flyers), which the Christmas section shows in full. Read for is left empty for you to write: the baseline, or the action it judges.",

@@ -1014,8 +1014,10 @@ rows came back, how many of them the page's own reader keeps (fewer
 means a column it reads is missing or of another type, and that table
 would show less than the data holds), the answer's columns and types,
 its first row, the time taken, the error's text if any, and the SQL.
-It also runs the database's two reads (the daily times sent and the
-doors' times) and says whether each answered. The account id, the token
+It also runs the database's reads (the daily times sent, the doors'
+times and, since 7 December 2026, every day's games kept) and says
+whether each answered; the last query is the one that reads every day's
+games to keep (below). The account id, the token
 and the Access AUD tag are taken out of any text the API sends back, and
 the rows are the dashboard's own sums, which name no player.
 
@@ -1024,8 +1026,9 @@ December**, after the deploy that carries it. The Christmas query and
 the five newer ones have only ever run against the tests' stand-in;
 every row should say Accepted, with "Read by the page" equal to "Rows".
 A Refused row's error says what to fix (a column name, a type) before
-the calendar opens. Nothing is written by it; it is only a read, as
-`/admin` is.
+the calendar opens. Nothing is written by it, but for the table
+`game_days` made when it is missing (since 7 December 2026, the same
+statement `/admin` runs before it keeps every day's games, below).
 
 ## Easier to read (1 December 2026)
 
@@ -1100,3 +1103,94 @@ After a review the same day, still only the showing:
   closed box. Each folded note's summary says what it is about. Dates
   never break at their hyphens, and the charts' labels are drawn larger
   on a phone. A touch screen's summaries are a finger's height.
+
+## Every day's games kept, and the whole page as text (7 December 2026)
+
+The owner, on 7 December 2026: "Store the total amount of completed
+games in the admin dashboard", and a field on the dashboard with all of
+it as text, easy to copy and paste into a conversation with an assistant
+that reads the numbers with him.
+
+**Every day's games, kept** (`worker/gameDays.ts`). Analytics Engine
+lets its lines go after three months, so the database keeps one row per
+closed UTC day in the table `game_days`, everyone's games together and
+nothing else: games begun and completed, counted by the same code as the
+page's Starts and Completed (practice apart; Completed the games sent
+live), the games an opted-in device kept offline and sent later, and
+practice begun and completed. No player, device, country, version or
+level. The privacy page says so in its three languages.
+
+- **Filled two ways**, both safe to run again: a Cron Trigger once a day
+  at 01:17 UTC (`wrangler.jsonc`, `worker/index.ts` handleScheduled), and
+  every load of `/admin`, so the first load after the deploy keeps all
+  Analytics Engine still holds and a missed run loses no day while it
+  holds it. One small query of its own reads all it holds, per UTC day,
+  event and kind (it is on `/admin?check` too).
+- **Which days**: never today; never a day closed less than an hour ago
+  (a line can take that long to show in the SQL API, and 01:17 is past
+  it); never a day that began more than 84 days ago, since Analytics
+  Engine lets the oldest go as it goes and a day at that edge may be cut
+  short; never a day before 22 October 2026, the first whole UTC day
+  after counting was cleaned up on the evening of 21 October (above:
+  before it a start was every game opened, robots were not left out and
+  a solve redone counted twice), so all time never carries the old
+  count; from the first day it holds a game on, a quiet day after it
+  kept as a zero. A day kept is written again only when Analytics Engine
+  holds more for it, and the write keeps the larger of each count (SQL
+  `MAX`), so it is never lowered. A day not kept within 84 days of its
+  start is counted nowhere: the deploy that brings this, whose first
+  cron run or `/admin` load keeps all Analytics Engine holds, must come
+  before 14 January 2027 to keep every day from 22 October.
+- **A failed run says why**: the cron run fails with the database's own
+  error, or the SQL API's status, in its message and as its cause, so
+  the Worker's cron events show what went wrong.
+- **The table** is `migrations/0003_game_days.sql`, applied by hand like
+  the others; the Worker runs the same `CREATE TABLE IF NOT EXISTS`
+  before it reads or writes, so it works from the deploy, before the
+  hand step.
+- **On the page**, in Today so far right under today's games, in the
+  first screen: "All time", completed (sent live, with the games kept
+  offline beside it), begun, the completion rate (every completed game,
+  live and kept offline, over the games begun, as the week's rate) and
+  practice, each the days kept plus the closed days Analytics Engine
+  holds that are not kept yet plus today so far, "since" the first day
+  counted, 22 October 2026, saying the days before counted every game
+  opened. Should the first day counted be later, the line under the
+  tiles says how many days from 22 October are not counted, words that
+  stay true after Analytics Engine has let those days go. The line also
+  says how many days are kept and which are counted from Analytics Engine
+  until kept. Without the database, or when it or the query cannot be
+  read, a dash and the reason; the rest of the page is as before.
+
+**The whole page as text** (`worker/adminText.ts`). At the top of
+`/admin`, "Copy the whole page as text" and a closed box, "The whole
+page as text", with the text in a read-only field to select by hand
+where the clipboard fails, as on a phone. The script follows the launch
+log's reading's copy button; when both ways of copying fail it opens the
+box and selects the text.
+
+- **Made on the server, from the page's own HTML**, once the page is
+  built: it walks everything the page holds, the tables in closed boxes
+  too, so a section added later is in it with nothing to remember, and an
+  element it does not know is read as its text. Chosen over a script that
+  walks the page in the browser because the text is then in the page as
+  sent, readable with no script, and the tests read exactly what the
+  owner pastes (`tests/adminText.test.ts` checks that every piece of text
+  the page shows, but for what is left out, is in it). It costs the
+  Worker about 2 ms of CPU a load of `/admin`, warm; should `/admin` ever
+  answer Cloudflare's error 1102 (CPU time exceeded on the free plan),
+  the same walk can move to the browser.
+- **Compact Markdown for a language model**: a first line with what,
+  when (UTC and Oslo) and the build; "## " for a section, "### " for a
+  table's title; a tile as "- Label: value (the lines under it)"; a table
+  as a Markdown table with its header row, unpadded, a long table's
+  column that is 0 or — on every row named once instead of shown (the
+  doors still to come); a chart as its own label, which names its days
+  and the numbers drawn on it. Left out: the buttons, the contents line,
+  the "More columns to the right" cues, what the page marks `no-text` (a
+  repeat of what the text says elsewhere: the header's time, the week's
+  verdict at the top, the launch log's row under its reading line) and
+  the long "How … is counted" notes, which the last line says once; a
+  table or tile whose period was only in its note now says it in a short
+  line of its own (help, levels, practice, the calendar). About 15.8 KB
+  for the made-up month, against 27 KB of text on the page.

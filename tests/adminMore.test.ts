@@ -329,7 +329,7 @@ describe('toward 100 a day (worker/adminGoal.ts)', () => {
     expect(html).toContain('<button type="button" id="copy-reading"');
     expect(html).toContain('navigator.clipboard');
     // the button in view; the line and the row folded under one summary that says what they are
-    expect(html).toContain(`<details><summary>The reading as text: the line to read, the row to copy by hand</summary>\n    <p class="reading" id="reading-line">${readingLine(r)}</p>\n    <pre id="reading-row">${readingRow(r)}</pre>`);
+    expect(html).toContain(`<details><summary class="no-text">The reading as text: the line to read, the row to copy by hand</summary>\n    <p class="reading" id="reading-line">${readingLine(r)}</p>\n    <pre id="reading-row" class="no-text">${readingRow(r)}</pre>`);
   });
 });
 

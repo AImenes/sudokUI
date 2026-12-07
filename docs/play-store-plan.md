@@ -72,7 +72,7 @@ Play's own definitions decide the boxes (developer.android.com, "Data safety sec
 - **Not collected:** name, user IDs, device or other IDs, contacts, photos (a scanned photo is read on the device and never sent), files, precise location, crash logs, web browsing, purchases, health, messages, audio, calendar. Games, marks, statistics and the streak stay on the device, which Play does not count as collected.
 - **The IP address** is read in memory to refuse floods and never written. The form has no type for it, so it is not declared; the privacy page already says it.
 - **Encrypted in transit:** Yes, HTTPS only.
-- **Deletion:** recommend Yes. What a player sends in a report is deleted on request at feedback@sudokui.app (the privacy page says so). The counts carry nothing that could be matched to a person, and expire after three months. The rule that apps must offer account deletion applies only to apps with accounts.
+- **Deletion:** recommend Yes. What a player sends in a report is deleted on request at feedback@sudokui.app (the privacy page says so). The counts carry nothing that could be matched to a person, and expire after three months, all but each day's totals of games begun and solved, everyone's together, which the database keeps. The rule that apps must offer account deletion applies only to apps with accounts.
 - **No ads; no advertising ID.** Check that the built bundle's manifest has no `AD_ID` permission.
 - **Optional, with one condition.** A landing (the page, the level, the country and one word for where it came from) is counted from the request, which no switch can stop. That is why the code part stops counting the app's own opens as landings (below). Until that ships, mark location and app interactions as not optional.
 

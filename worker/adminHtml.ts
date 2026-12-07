@@ -164,6 +164,11 @@ details.ref[open]>summary{margin-bottom:6px}
 button{font:inherit;font-size:15px;color:var(--ink);background:var(--head);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer}
 button:hover{border-color:var(--accent)}
 pre{white-space:pre-wrap;word-break:break-word;font-size:12px}
-@media (pointer:coarse){summary{padding:8px 0}}
+textarea{display:block;width:100%;margin:8px 0;padding:8px 10px;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;resize:vertical}
+.copy{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:10px 0 0}
+.copy details{margin:0}
+.copy details[open]{flex-basis:100%}
+.copy .meta:empty{display:none}
+@media (pointer:coarse){summary{padding:8px 0}textarea{font-size:16px}}
 @media (max-width:520px){html{font-size:15px}h1{font-size:19px;margin:0 0 4px}h2{font-size:19.5px;padding-top:10px}h3{margin:20px 0 8px}header .meta{font-size:12.5px;margin:4px 0}.lead{font-size:14.5px}.tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.tiles dd{font-size:26px}.toc{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}.toc::-webkit-scrollbar{display:none}.toc a{flex:none;padding:4px 10px;font-size:13.5px}section{margin-top:18px}td,th{padding:6px 6px}th{white-space:normal;min-width:3em}details.ref{padding:10px 8px}table.labels td:first-child{min-width:8em}.ref .wide{max-height:none}svg .label{font-size:21px}svg .end{font-size:23px}}
 `.trim();

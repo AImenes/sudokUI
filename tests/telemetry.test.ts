@@ -39,6 +39,7 @@ import {
   TelemetryEvent
 } from '../worker/telemetry';
 import { levelsQuery, timesQuery, countriesQuery, versionsQuery, hoursQuery, landingDaysQuery } from '../worker/adminMore';
+import { CREATE_GAME_DAYS, gameDaysQuery } from '../worker/gameDays';
 import {
   handleAdmin,
   dashboardChecks,
@@ -1118,9 +1119,10 @@ describe('the dashboard', () => {
     expect(html).toContain('<small>5 share-page landings over 4 shares of a link, 7 days</small>');
   });
 
-  it('renders the numbers and a sparkline, in plain HTML without a script', () => {
+  it('renders the numbers and a sparkline, in plain HTML, its one script the copy button of the whole page as text', () => {
     const html = renderAdmin(metricsOf(ROWS, NOW()));
-    expect(html).not.toContain('<script');
+    expect(html.match(/<script/g)).toHaveLength(1);
+    expect(html).toContain("document.getElementById('copy-page')");
     expect(html).toContain('<meta name="robots" content="noindex, nofollow" />');
     expect(html).toContain('<svg viewBox="0 0 600 100"');
     expect(html).toContain('peak 6 on 2026-10-12');
@@ -1332,14 +1334,15 @@ describe('the dashboard', () => {
     const res = (await handleAdmin(req(access), secrets, { fetch: routed, now: NOW, accessKeys }))!;
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('private, no-store');
-    // eight queries: the calendar's over the last 30 days, its window not yet open in October
+    // nine queries: the calendar's over the last 30 days, its window not yet open in October; the last, every day's games to keep
     expect(calls.map((c) => c.init?.body)).toEqual(dashboardChecks(NOW()).map((c) => c.sql));
-    expect(calls).toHaveLength(8);
+    expect(calls).toHaveLength(9);
+    expect(calls[8].init?.body).toBe(gameDaysQuery());
     expect(calls[1].init?.body).toBe(adventSql(30));
     for (const c of calls) expect(c.url).toBe(sqlApi(secrets.ADMIN_ACCOUNT_ID));
     const html = await res.text();
     expect(html).toContain('<h1>sudokUI admin: query check</h1>');
-    expect(html).toContain('<p>6 of 8 accepted.</p>');
+    expect(html).toContain('<p>7 of 9 accepted.</p>');
     expect(html).toContain('<tr><td>The main query: plays, shares, landings</td><td>Accepted</td><td>200</td><td>1</td><td>1</td>');
     expect(html).toContain('<tr><td>Help used and levels</td><td>Refused</td><td>422</td>');
     expect(html).toContain('unknown column blob8 (account [secret])');
@@ -1655,6 +1658,20 @@ describe('the privacy page', () => {
     expect(ES['Photo or file']).toBe('Foto o archivo');
     expect(ES['Use the camera']).toBe('Usar la cámara');
     expect(ES.Snap).toBe('Hacer foto');
+  });
+
+  it('says that only each day’s totals are kept past the three months, in the database, everyone’s together, in every language', () => {
+    const KEPT = {
+      en: ['keeps the counts for three months in Cloudflare’s Workers Analytics Engine. Only each day’s totals are kept longer, with no end date, in sudokui.app’s database: how many games were begun and how many solved that day, everyone’s together, practice puzzles and solves sent late counted apart, and nothing else.'],
+      nb: ['beholder tallene i tre måneder i Cloudflares Workers Analytics Engine. Bare hver dags summer beholdes lenger, uten sluttdato, i databasen til sudokui.app: hvor mange spill som ble påbegynt og hvor mange som ble løst den dagen, alles spill sammen, med øvingsoppgaver og løste spill sendt sent talt for seg, og ingenting annet.'],
+      es: ['conserva los recuentos durante tres meses en Workers Analytics Engine de Cloudflare. Solo los totales de cada día se conservan más tiempo, sin fecha de fin, en la base de datos de sudokui.app: cuántas partidas se empezaron y cuántas se resolvieron ese día, las de todos juntas, con los sudokus de práctica y las partidas resueltas enviadas tarde contados aparte, y nada más.']
+    };
+    for (const lang of HOME_LANGS) {
+      const first = PRIVACY[lang].sections[0].paragraphs[0];
+      for (const words of KEPT[lang]) expect(first, lang).toContain(words);
+    }
+    // what the sentence names is what the table holds: the day, games begun and completed, practice's and the late solves apart
+    expect(CREATE_GAME_DAYS).toContain('(day TEXT NOT NULL PRIMARY KEY, begun INTEGER NOT NULL DEFAULT 0, completed INTEGER NOT NULL DEFAULT 0, completed_offline INTEGER NOT NULL DEFAULT 0, practice_begun INTEGER NOT NULL DEFAULT 0, practice_completed INTEGER NOT NULL DEFAULT 0)');
   });
 
   it('leaves no English in the Norwegian and Spanish copy', () => {

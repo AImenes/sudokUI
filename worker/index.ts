@@ -27,6 +27,8 @@
  * - the private dashboard, /admin (worker/admin.ts), behind Cloudflare
  *   Access, reading those counts back; a 404 until its secrets are set,
  *   and for any request without a valid Access token (worker/access.ts);
+ *   it keeps each closed day's games in the database as it goes, and so
+ *   does the daily Cron Trigger (handleScheduled, worker/gameDays.ts);
  * - the home pages, /, /nb/ and /es/ (HOME_PATHS), which wrangler.jsonc
  *   sends here first: a person arriving from outside the site counts a
  *   landing, as on a share address, and the page is the assets' own,
@@ -47,8 +49,9 @@
  * request for a home page that reaches the Worker; one invocation and one bounded D1 read
  * per statistics request (edge-cached a minute), two writes and one read
  * per submitted result; one invocation and at most 25 data points per
- * telemetry batch. No identifier, no cookie, nothing stored that names a
- * player.
+ * telemetry batch; one scheduled run a day (handleScheduled): one query of
+ * the analytics, one D1 read and, for the days missing, one batch. No
+ * identifier, no cookie, nothing stored that names a player.
  */
 import { shareParamsOf, renderSharePage } from '../src/content/share';
 import dailies from '../src/content/dailies.json';
@@ -58,7 +61,7 @@ import advent from '../src/content/advent.json';
 import type { AdventDoor } from '../src/content/advent';
 import { handleDailyApi, d1Store, D1Like } from './daily';
 import { handleTelemetry, countLanding, AnalyticsEngineLike } from './telemetry';
-import { handleAdmin, ADMIN_PATH, AdminOptions } from './admin';
+import { handleAdmin, keepGameDays, ADMIN_PATH, AdminOptions } from './admin';
 import { handleFeedback, SendEmailLike } from './feedback';
 import { ADVENT_URLS } from '../src/content/staticRoutes';
 import { EmailMessage } from 'cloudflare:email';
@@ -87,6 +90,12 @@ export interface Env {
 /** what the runtime hands a fetch handler besides the request and the bindings */
 export interface Context {
   waitUntil(promise: Promise<unknown>): void;
+}
+
+/** what the runtime hands the scheduled handler: when the Cron Trigger was due, and which one */
+export interface ScheduledLike {
+  scheduledTime: number;
+  cron?: string;
 }
 
 /** the built app shell with its placeholders intact (vite.config.ts, homePages) */
@@ -192,6 +201,20 @@ export function withSecurityHeaders(response: Response): Response {
   return out;
 }
 
+/**
+ * The daily Cron Trigger (wrangler.jsonc, triggers, at 01:17 UTC): the
+ * closed days' games kept in the database (worker/gameDays.ts), the days
+ * Analytics Engine still holds that the table lacks, as every load of
+ * /admin does too. Without the database or the dashboard's secrets it does
+ * nothing; a read or a write that fails fails the run, with the
+ * database's or the API's own error in its message, which Cloudflare lists
+ * among the Worker's cron events
+ */
+export async function handleScheduled(event: ScheduledLike, env: Env, doFetch: typeof fetch = fetch): Promise<void> {
+  await keepGameDays(env, new Date(event.scheduledTime), doFetch);
+}
+
 export default {
-  fetch: async (request: Request, env: Env, ctx: Context) => withSecurityHeaders(await handleRequest(request, env, ctx))
+  fetch: async (request: Request, env: Env, ctx: Context) => withSecurityHeaders(await handleRequest(request, env, ctx)),
+  scheduled: async (event: ScheduledLike, env: Env) => handleScheduled(event, env)
 };

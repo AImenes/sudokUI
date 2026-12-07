@@ -197,7 +197,12 @@ two JSON routes in the same Worker script (`worker/daily.ts`), as
 move, and there are no accounts, ever.
 
 The binding ships with the code; the tables do not. They are created once,
-by hand, from [`migrations/0001_daily.sql`](../migrations/0001_daily.sql):
+by hand, from [`migrations/0001_daily.sql`](../migrations/0001_daily.sql),
+with [`0002_daily_steps.sql`](../migrations/0002_daily_steps.sql) (the
+times rounded to their 15-second steps) and
+[`0003_game_days.sql`](../migrations/0003_game_days.sql) (each closed
+day's games kept for `/admin`, past Analytics Engine's three months; the
+Worker makes this one itself too, `worker/gameDays.ts`):
 
 ```bash
 npx wrangler login
@@ -234,7 +239,11 @@ creating. The dashboard, `/admin` (`worker/admin.ts`), reads it through
 the SQL API with two secrets set by hand, and sits behind Cloudflare
 Access, also set by hand, whose signed token the Worker verifies
 (`worker/access.ts`) against two more secrets, the Access team domain
-and the application's AUD tag:
+and the application's AUD tag. With the same two SQL API secrets the
+Worker's daily Cron Trigger, at 01:17 UTC (`wrangler.jsonc`,
+`triggers`), keeps each closed day's games begun and completed,
+everyone's together, in the database's `game_days`, as every load of
+`/admin` does; it needs nothing more set by hand:
 
 ```bash
 npx wrangler secret put ADMIN_ACCOUNT_ID
@@ -253,3 +262,11 @@ numbers, are in [connect-the-analytics.md](connect-the-analytics.md).
 among the bindings. The dev and preview servers answer `/api/t` over a
 dataset in memory (`vite.config.ts`), so the browser smoke test's beacons
 are answered and nothing is logged.
+
+The daily Cron Trigger and `/admin` keep in `game_days` only days that
+began within the last 84 days, clear of the edge of Analytics Engine's
+three months, and none before 22 October 2026, the first whole day
+counted as now. So the first deploy with them (December 2026) must come
+before 14 January 2027 for every day from 22 October to be kept; a later
+one keeps from 84 days back, and the dashboard says how many days it
+does not count.
