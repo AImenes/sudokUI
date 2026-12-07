@@ -15,14 +15,14 @@ test('See links preview definitions, stay usable in the preview and navigate on 
   await expect(preview).toContainText('Glossary: given');
   await expect(preview).toContainText(GLOSSARY.find((entry) => entry.id === 'given')!.definition);
 
-  const related = preview.locator('.learn-see button').first();
+  const related = preview.locator('.learn-see').getByRole('button', { name: 'unique solution', exact: true });
   await related.hover();
   await expect(related).toHaveAttribute('title', /Glossary: /);
   await expect(preview).toHaveCount(1);
   await expect(preview).toContainText('Glossary: given');
   await related.click();
   await expect(preview).toHaveCount(0);
-  await expect(page.locator('.learn-glossary .focus')).toBeVisible();
+  await expect(page.locator('#term-unique-solution')).toHaveClass('focus');
 
   await link.click();
   await expect(page.locator('#term-given')).toHaveClass('focus');
@@ -107,6 +107,26 @@ test('unsupported :focus-visible does not throw or prevent navigation', async ({
   await page.keyboard.press('Enter');
   await expect(page.locator('#term-given')).toHaveClass('focus');
   expect(errors).toEqual([]);
+});
+
+test.describe('touch', () => {
+  test.use({ hasTouch: true });
+
+  test('a tap navigates directly without showing a preview', async ({ page }) => {
+    await page.evaluate(() => {
+      (window as any).peekWasShown = false;
+      new MutationObserver((records) => {
+        if (records.some((record) => [...record.addedNodes].some((node) =>
+          node instanceof Element && (node.matches('.term-peek') || node.querySelector('.term-peek'))
+        ))) (window as any).peekWasShown = true;
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await page.locator('#term-cell .learn-see').getByRole('button', { name: 'given', exact: true }).tap();
+    await expect(page.locator('#term-given')).toHaveClass('focus');
+    await page.waitForTimeout(400);
+    await expect(page.locator('.term-peek')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).peekWasShown)).toBe(false);
+  });
 });
 
 test('long previews remain inside a short window and can scroll', async ({ page }) => {
