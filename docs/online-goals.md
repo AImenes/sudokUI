@@ -1130,23 +1130,37 @@ level. The privacy page says so in its three languages.
   (a line can take that long to show in the SQL API, and 01:17 is past
   it); never a day that began more than 84 days ago, since Analytics
   Engine lets the oldest go as it goes and a day at that edge may be cut
-  short; from the first day it holds a game on, a quiet day after it
+  short; never a day before 22 October 2026, the first whole UTC day
+  after counting was cleaned up on the evening of 21 October (above:
+  before it a start was every game opened, robots were not left out and
+  a solve redone counted twice), so all time never carries the old
+  count; from the first day it holds a game on, a quiet day after it
   kept as a zero. A day kept is written again only when Analytics Engine
   holds more for it, and the write keeps the larger of each count (SQL
-  `MAX`), so it is never lowered.
+  `MAX`), so it is never lowered. A day not kept within 84 days of its
+  start is counted nowhere: the deploy that brings this, whose first
+  cron run or `/admin` load keeps all Analytics Engine holds, must come
+  before 14 January 2027 to keep every day from 22 October.
+- **A failed run says why**: the cron run fails with the database's own
+  error, or the SQL API's status, in its message and as its cause, so
+  the Worker's cron events show what went wrong.
 - **The table** is `migrations/0003_game_days.sql`, applied by hand like
   the others; the Worker runs the same `CREATE TABLE IF NOT EXISTS`
   before it reads or writes, so it works from the deploy, before the
   hand step.
-- **On the page**, last in Today so far: "All time", completed (sent
-  live), begun, the completion rate (every completed game over the games
-  begun, as the week's rate) and practice, each the days kept plus the
-  closed days Analytics Engine holds that are not kept yet plus today so
-  far, "since" the first day counted, with whether Analytics Engine holds
-  anything earlier; a line says how many days are kept and which are
-  counted from Analytics Engine until kept. Without the database, or when
-  it or the query cannot be read, a dash and the reason; the rest of the
-  page is as before.
+- **On the page**, in Today so far right under today's games, in the
+  first screen: "All time", completed (sent live, with the games kept
+  offline beside it), begun, the completion rate (every completed game,
+  live and kept offline, over the games begun, as the week's rate) and
+  practice, each the days kept plus the closed days Analytics Engine
+  holds that are not kept yet plus today so far, "since" the first day
+  counted, 22 October 2026, saying the days before counted every game
+  opened. Should the first day counted be later, the line under the
+  tiles says how many days from 22 October are not counted, words that
+  stay true after Analytics Engine has let those days go. The line also
+  says how many days are kept and which are counted from Analytics Engine
+  until kept. Without the database, or when it or the query cannot be
+  read, a dash and the reason; the rest of the page is as before.
 
 **The whole page as text** (`worker/adminText.ts`). At the top of
 `/admin`, "Copy the whole page as text" and a closed box, "The whole
@@ -1162,12 +1176,21 @@ box and selects the text.
   walks the page in the browser because the text is then in the page as
   sent, readable with no script, and the tests read exactly what the
   owner pastes (`tests/adminText.test.ts` checks that every piece of text
-  the page shows, but for what is left out, is in it).
+  the page shows, but for what is left out, is in it). It costs the
+  Worker about 2 ms of CPU a load of `/admin`, warm; should `/admin` ever
+  answer Cloudflare's error 1102 (CPU time exceeded on the free plan),
+  the same walk can move to the browser.
 - **Compact Markdown for a language model**: a first line with what,
   when (UTC and Oslo) and the build; "## " for a section, "### " for a
   table's title; a tile as "- Label: value (the lines under it)"; a table
-  as a Markdown table with its header row, unpadded; a chart as its own
-  description and labels. Left out: the buttons, the contents line, the
-  "More columns to the right" cues and the long "How … is counted"
-  notes, which the last line says once. About 16 KB for the made-up
-  month, against 27 KB of text on the page.
+  as a Markdown table with its header row, unpadded, a long table's
+  column that is 0 or — on every row named once instead of shown (the
+  doors still to come); a chart as its own label, which names its days
+  and the numbers drawn on it. Left out: the buttons, the contents line,
+  the "More columns to the right" cues, what the page marks `no-text` (a
+  repeat of what the text says elsewhere: the header's time, the week's
+  verdict at the top, the launch log's row under its reading line) and
+  the long "How … is counted" notes, which the last line says once; a
+  table or tile whose period was only in its note now says it in a short
+  line of its own (help, levels, practice, the calendar). About 15.8 KB
+  for the made-up month, against 27 KB of text on the page.

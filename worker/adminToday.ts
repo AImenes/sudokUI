@@ -229,7 +229,7 @@ export function soFarTile(f: SoFar): string {
 export interface TodayMore {
   soFar?: SoFar | null;
   verdict?: string;
-  /** the all-time numbers, from the days kept in the database (gameDays.ts, allTimeBlock), as HTML: last in the section */
+  /** the all-time numbers, from the days kept in the database (gameDays.ts, allTimeBlock), as HTML: under today's games */
   allTime?: string;
 }
 
@@ -258,6 +258,8 @@ export function todaySection(t: Today, more: TodayMore = {}): string {
     more.verdict ?? '',
     '    <h3>Games</h3>',
     tiles(games, 'now'),
+    // all time right under today's games, in the first screens, before today's landings
+    more.allTime ?? '',
     '    <h3>Landings and shares</h3>',
     tiles(visits, 'now'),
     about(
@@ -270,8 +272,7 @@ export function todaySection(t: Today, more: TodayMore = {}): string {
         `The line toward 100 a day is the one at the top of Toward 100 a day: the last 7 whole days' average of games begun against the owner's line, and its change on the 7 days before against the rise needed each week.`
       ],
       'How today is counted'
-    ),
-    more.allTime ?? ''
+    )
   ]
     .filter(Boolean)
     .join('\n');

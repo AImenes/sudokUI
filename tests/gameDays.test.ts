@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { gameDayOf, gameDaysOf, keepGameDays, metricsOf, renderAdmin, rowsOf, sqlApi, type AdminEnv, type Row } from '../worker/admin';
 import {
+  COUNTED_FROM,
   CREATE_GAME_DAYS,
   KEEP_WITHIN_DAYS,
   SETTLE_MS,
@@ -113,11 +114,14 @@ describe("every day's games, counted as the page counts them", () => {
     const { html, asked } = await sampleRun(now, { kept });
     expect(asked.filter((q) => q === gameDaysQuery())).toHaveLength(1);
     const rows = kept.rows('game_days') as Record<string, number | string>[];
-    // from the first day counting found a game on to yesterday: never today
-    expect(rows[0].day).toBe(SAMPLE_FIRST_DAY);
+    // Analytics Engine holds games from SAMPLE_FIRST_DAY, as the real one does from 13 October; kept from 22 October,
+    // the first whole day counted as now, to yesterday: never today
+    expect(SAMPLE_FIRST_DAY < COUNTED_FROM).toBe(true);
+    expect(waeAnswer(now).some((r) => String(r.day) < COUNTED_FROM)).toBe(true);
+    expect(rows[0].day).toBe(COUNTED_FROM);
     expect(rows.at(-1)!.day).toBe('2026-11-30');
-    expect(rows).toHaveLength(48);
-    expect(rows.map((r) => r.day)).toEqual(Array.from({ length: 48 }, (_, i) => dayAfter(SAMPLE_FIRST_DAY, i)));
+    expect(rows).toHaveLength(40);
+    expect(rows.map((r) => r.day)).toEqual(Array.from({ length: 40 }, (_, i) => dayAfter(COUNTED_FROM, i)));
     // nothing but the day and its five counts
     expect(Object.keys(rows[0])).toEqual(['day', 'begun', 'completed', 'completed_offline', 'practice_begun', 'practice_completed']);
     // each kept day the Every day table's Starts, Completed (sent live) and Offline
@@ -134,8 +138,18 @@ describe("every day's games, counted as the page counts them", () => {
     expect(compared).toBe(30);
     // and the page says so, at the top
     expect(html).toContain('<h3>All time</h3>');
-    expect(html).toContain('<p class="meta">Kept in the database: 48 closed UTC days, <span class="nw">2026-10-14</span> to <span class="nw">2026-11-30</span>.</p>');
-    expect(html).toMatch(/<dt>Completed, all time<\/dt><dd>[\d,]+<\/dd><small>since <span class="nw">2026-10-14<\/span>; Analytics Engine holds nothing earlier<\/small><small>sent live, practice apart; today's \d+ so far included<\/small>/);
+    expect(html).toContain('<p class="meta">Kept in the database: 40 closed UTC days, <span class="nw">2026-10-22</span> to <span class="nw">2026-11-30</span>.</p>');
+    expect(html).toMatch(
+      /<dt>Completed, all time<\/dt><dd>[\d,]+<\/dd><small>since <span class="nw">2026-10-22<\/span>; the days before counted every game opened and are left out<\/small><small>sent live, practice apart; \+\d+ kept offline; today's \d+ so far included<\/small>/
+    );
+    // the all-time sums are the kept days' and today's, and nothing of the days before 22 October
+    const value = (label: string) => Number(partsOf(html).tiles.find(([l]) => l === label)![1].replace(/,/g, ''));
+    const sum = (column: string) => rows.reduce((a, r) => a + Number(r[column]), 0);
+    const today = gameDaysOf(rowsOf({ data: waeAnswer(now).filter((r) => String(r.day).startsWith('2026-12-01')) }))[0];
+    expect(value('Completed, all time')).toBe(sum('completed') + today.completed);
+    expect(value('Begun, all time')).toBe(sum('begun') + today.begun);
+    expect(value('Practice completed, all time')).toBe(sum('practice_completed') + today.practiceCompleted);
+    expect(html).toContain(`<small>sent live, practice apart; +${sum('completed_offline') + today.completedOffline} kept offline; today's ${today.completed} so far included</small>`);
   });
 
   it('adds the days kept, the closed days not kept yet and today so far, and a load or a run again writes nothing', async () => {
@@ -182,14 +196,34 @@ describe('which days are kept', () => {
     // 84 days before 10:00 on 7 December is 10:00 on 14 September: that day may be cut short, the 15th is whole
     expect(firstWhole(NOW)).toBe('2026-09-15');
     expect(firstWhole(new Date('2026-12-07T00:00:00Z'))).toBe('2026-09-14');
-    const wae = ['2026-09-12', '2026-09-13', '2026-09-14', '2026-09-15', '2026-09-16'].map((d) => game(d, 9, 9));
-    const kept = daysToKeep(wae, new Map(), NOW);
-    expect(kept[0].day).toBe('2026-09-15');
-    expect(kept.some((d) => d.day < '2026-09-15')).toBe(false);
+    // a first run as late as March 2027: 84 days before 10:00 on 1 March is 10:00 on 7 December
+    const march = new Date('2027-03-01T10:00:00Z');
+    expect(firstWhole(march)).toBe('2026-12-08');
+    const wae = ['2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09'].map((d) => game(d, 9, 9));
+    const kept = daysToKeep(wae, new Map(), march);
+    expect(kept[0].day).toBe('2026-12-08');
+    expect(kept.some((d) => d.day < '2026-12-08')).toBe(false);
     // and from there to yesterday, the days with no line as zeros
-    expect(kept.at(-1)!.day).toBe('2026-12-06');
+    expect(kept.at(-1)!.day).toBe('2027-02-28');
     expect(kept).toHaveLength(83);
-    expect(kept.find((d) => d.day === '2026-10-01')).toEqual(game('2026-10-01', 0, 0));
+    expect(kept.find((d) => d.day === '2027-01-01')).toEqual(game('2027-01-01', 0, 0));
+    // the last first run that keeps every day from 22 October: 84 days after it began, 14 January 2027 at 00:00 UTC
+    expect(firstWhole(new Date('2027-01-14T00:00:00Z'))).toBe(COUNTED_FROM);
+    expect(firstWhole(new Date('2027-01-14T00:00:01Z'))).toBe('2026-10-23');
+  });
+
+  it('never a day before 22 October 2026, when a start became a game begun: the days before counted every game opened', () => {
+    expect(COUNTED_FROM).toBe('2026-10-22');
+    const wae = ['2026-10-13', '2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23'].map((d) => game(d, 30, 20));
+    const kept = daysToKeep(wae, new Map(), new Date('2026-10-24T10:00:00Z'));
+    expect(kept.map((d) => d.day)).toEqual(['2026-10-22', '2026-10-23']);
+    expect(heldDays(wae, new Date('2026-12-07T10:00:00Z')).keys().next().value).toBe(COUNTED_FROM);
+    // nor counted in all time, should the table hold one
+    const before = new Map([game('2026-10-21', 100, 100), game('2026-10-22', 30, 20)].map((d) => [d.day, d]));
+    const a = allTimeOf(before, [], game('2026-10-24', 0, 0), new Date('2026-10-24T10:00:00Z'));
+    expect(a.sum.completed).toBe(20);
+    expect(a.first).toBe(COUNTED_FROM);
+    expect(a.notCounted).toBe(0);
   });
 
   it('from the first day with a game: no zeros for the days before counting began, zeros for a quiet day after', () => {
@@ -334,16 +368,23 @@ describe('the daily run', () => {
     expect(await keepGameDays({ DB: db as never }, at('2026-12-07T01:17:00Z'), fetch)).toBeNull();
   });
 
-  it('fails the run when the API or the database fails, so the cron events show it, and writes nothing then', async () => {
+  it('fails the run when the API or the database fails, so the cron events show it, says why, and writes nothing then', async () => {
     const db = sqliteD1();
     const refused = api(() => new Response('no', { status: 500 }));
-    await expect(keepGameDays(cronEnv(db), at('2026-12-07T01:17:00Z'), refused.fetch)).rejects.toThrow('the analytics API could not be read');
+    // the API's status, or the database's own error, in the run's message, and the error itself as its cause
+    await expect(keepGameDays(cronEnv(db), at('2026-12-07T01:17:00Z'), refused.fetch)).rejects.toThrow('game_days: the analytics API could not be read: the SQL API answered 500');
     expect(refused.asked).toHaveLength(1);
     db.failing = /SELECT/;
-    await expect(keepGameDays(cronEnv(db), at('2026-12-07T01:17:00Z'), api(WAE).fetch)).rejects.toThrow('the database could not be read');
+    const unread = await keepGameDays(cronEnv(db), at('2026-12-07T01:17:00Z'), api(WAE).fetch).catch((e: Error) => e);
+    expect(unread).toBeInstanceOf(Error);
+    expect((unread as Error).message).toMatch(/^game_days: the database could not be read: D1_ERROR: refused: SELECT/);
+    expect(((unread as Error).cause as Error).message).toMatch(/^D1_ERROR: refused: SELECT/);
     db.failing = /INSERT/;
-    await expect(keepGameDays(cronEnv(db), at('2026-12-07T01:17:00Z'), api(WAE).fetch)).rejects.toThrow('the database could not be written');
+    await expect(keepGameDays(cronEnv(db), at('2026-12-07T01:17:00Z'), api(WAE).fetch)).rejects.toThrow(/^game_days: the database could not be written: D1_ERROR: refused: INSERT/);
+    // a binding whose batch answers nothing sensible is no write either
+    const odd = { prepare: (sql: string) => db.prepare(sql), batch: async () => [] };
     db.failing = null;
+    await expect(keepGameDays(cronEnv(odd), at('2026-12-07T01:17:00Z'), api(WAE).fetch)).rejects.toThrow('game_days: the database could not be written: the batch of 2 statements answered 0');
     expect(db.rows('game_days')).toEqual([]);
     // the API is asked with the token, at the account's address
     const seen: RequestInit[] = [];
@@ -361,43 +402,58 @@ describe('all time, at the top of the page', () => {
   const NOW = new Date('2026-12-07T00:30:00Z');
   const today = game('2026-12-07', 4, 2, 0, 1, 1);
 
-  it('adds the days kept, the closed days not kept yet, and today so far, since the first day counted', () => {
+  it('adds the days kept, the closed days not kept yet, and today so far, since 22 October', () => {
+    const now = new Date('2026-10-25T00:30:00Z');
     const kept = new Map([
-      ['2026-12-03', game('2026-12-03', 10, 6, 1, 2, 2)],
-      ['2026-12-04', game('2026-12-04', 10, 6)],
-      ['2026-12-05', game('2026-12-05', 10, 6)]
+      ['2026-10-22', game('2026-10-22', 10, 6, 1, 2, 2)],
+      ['2026-10-23', game('2026-10-23', 10, 6)]
     ]);
-    const wae = [game('2026-12-03', 10, 6, 1, 2, 2), game('2026-12-04', 10, 6), game('2026-12-05', 10, 5), game('2026-12-06', 7, 4)];
-    const a = allTimeOf(kept, wae, today, NOW);
-    // 5 December: the larger of the two, the 6 kept; 6 December from the API; today's 4 and 2
-    expect(a.sum).toEqual({ begun: 41, completed: 24, completedOffline: 1, practiceBegun: 3, practiceCompleted: 3 });
-    expect(a).toMatchObject({ first: '2026-12-03', earlier: 0, missing: 0, kept: 3, keptFrom: '2026-12-03', keptTo: '2026-12-05', pending: ['2026-12-06'], writeFailed: false });
+    const wae = [game('2026-10-21', 50, 40), game('2026-10-22', 10, 6, 1, 2, 2), game('2026-10-23', 10, 5), game('2026-10-24', 7, 4)];
+    const a = allTimeOf(kept, wae, game('2026-10-25', 4, 2, 0, 1, 1), now);
+    // 23 October: the larger of the two, the 6 kept; 24 October from the API; today's 4 and 2; 21 October not at all
+    expect(a.sum).toEqual({ begun: 31, completed: 18, completedOffline: 1, practiceBegun: 3, practiceCompleted: 3 });
+    expect(a).toMatchObject({ first: '2026-10-22', notCounted: 0, missing: 0, kept: 2, keptFrom: '2026-10-22', keptTo: '2026-10-23', pending: ['2026-10-24'], writeFailed: false });
     const html = allTimeBlock({ ok: true, all: a });
-    expect(html).toContain('<div><dt>Completed, all time</dt><dd>24</dd><small>since <span class="nw">2026-12-03</span>; Analytics Engine holds nothing earlier</small><small>sent live, practice apart; today&#39;s 2 so far included</small></div>'.replace('&#39;', "'"));
-    expect(html).toContain('<div><dt>Begun, all time</dt><dd>41</dd>');
+    expect(html).toContain(
+      "<div><dt>Completed, all time</dt><dd>18</dd><small>since <span class=\"nw\">2026-10-22</span>; the days before counted every game opened and are left out</small><small>sent live, practice apart; +1 kept offline; today's 2 so far included</small></div>"
+    );
+    expect(html).toContain("<div><dt>Begun, all time</dt><dd>31</dd><small>practice apart; today's 4 so far included</small></div>");
     // every completed game, live and kept offline, over the games begun, as the week's rate is
-    expect(html).toContain('<div><dt>Completion rate, all time</dt><dd>61%</dd><small>25 completed, 1 of them kept offline, of 41 begun</small></div>');
-    expect(html).toContain('<div><dt>Practice completed, all time</dt><dd>3</dd><small>of 3 practice puzzles begun; apart from the numbers before</small></div>');
-    expect(html).toContain('Counted from Analytics Engine until kept: <span class="nw">2026-12-06</span>.');
+    expect(html).toContain('<div><dt>Completion rate, all time</dt><dd>61%</dd><small>19 completed in all, live and kept offline, of 31 begun</small></div>');
+    expect(html).toContain('<div><dt>Practice completed, all time</dt><dd>3</dd><small>of 3 practice puzzles begun; not in Completed or Begun</small></div>');
+    expect(html).toContain('<p class="meta">Kept in the database: 2 closed UTC days, <span class="nw">2026-10-22</span> to <span class="nw">2026-10-23</span>. Counted from Analytics Engine until kept: <span class="nw">2026-10-24</span>.</p>');
     expect(html).toContain('<details class="about"><summary>How all time is counted</summary>');
+    expect(html).toContain('from 2026-10-22: the first whole UTC day after counting changed on the evening of 21 October 2026.');
   });
 
-  it("says when Analytics Engine still holds days at its edge that are not kept, and when a day was missed", () => {
+  it('says how many days from 22 October it does not count, in words that stay true once Analytics Engine has let them go', () => {
     // the first load in March: the API holds 1 to 10 December, the edge is 8 December
     const march = new Date('2027-03-01T12:00:00Z');
     expect(firstWhole(march)).toBe('2026-12-08');
     const wae = Array.from({ length: 10 }, (_, i) => game(dayAfter('2026-12-01', i), 2, 1));
     const a = allTimeOf(new Map(), wae, game('2027-03-01', 0, 0), march);
     expect(a.first).toBe('2026-12-08');
-    expect(a.earlier).toBe(7);
-    expect(allTimeBlock({ ok: true, all: a })).toContain('since <span class="nw">2026-12-08</span>; Analytics Engine still holds 7 earlier days, at the edge of its three months, left out');
-    // kept from October, a gap in January never kept, and the API holding February
-    const kept = new Map([game('2026-10-14', 1, 1), game('2026-12-31', 1, 1)].map((d) => [d.day, d]));
-    const b = allTimeOf(kept, [game('2027-02-27', 1, 1)], game('2027-03-01', 0, 0), march);
-    expect(b.first).toBe('2026-10-14');
-    expect(b.earlier).toBe(0);
-    expect(b.missing).toBeGreaterThan(100);
-    expect(allTimeBlock({ ok: true, all: b })).toContain('days after the first are counted nowhere: not kept while Analytics Engine held them whole.');
+    expect(a.notCounted).toBe(47);
+    const said = (all: typeof a) => allTimeBlock({ ok: true, all });
+    const since = 'since <span class="nw">2026-12-08</span>; earlier days are left out (below)';
+    const notCounted =
+      'Not counted: the 47 days from <span class="nw">2026-10-22</span> to <span class="nw">2026-12-07</span>, not kept while Analytics Engine held them whole, and the days before <span class="nw">2026-10-22</span>, which counted every game opened.';
+    expect(said(a)).toContain(since);
+    expect(said(a)).toContain(notCounted);
+    // in May those December days are gone from Analytics Engine, and the days kept since say the same
+    const may = new Date('2027-05-01T12:00:00Z');
+    const keptSince = new Map(Array.from({ length: 145 }, (_, i) => game(dayAfter('2026-12-08', i), 2, 1)).map((d) => [d.day, d]));
+    const b = allTimeOf(keptSince, [game('2027-04-30', 2, 1)], game('2027-05-01', 0, 0), may);
+    expect(b).toMatchObject({ first: '2026-12-08', notCounted: 47, missing: 0 });
+    expect(said(b)).toContain(since);
+    expect(said(b)).toContain(notCounted);
+    // kept from 22 October, a gap in January never kept, and the API holding February
+    const kept = new Map([game('2026-10-22', 1, 1), game('2026-12-31', 1, 1)].map((d) => [d.day, d]));
+    const c = allTimeOf(kept, [game('2027-02-27', 1, 1)], game('2027-03-01', 0, 0), march);
+    expect(c.first).toBe(COUNTED_FROM);
+    expect(c.notCounted).toBe(0);
+    expect(c.missing).toBeGreaterThan(100);
+    expect(said(c)).toContain('days after the first are counted nowhere: not kept while Analytics Engine held them whole.');
   });
 
   it('shows a dash and the reason when there is no database, it cannot be read, or the API cannot', () => {
@@ -431,12 +487,12 @@ describe('all time, at the top of the page', () => {
     const w = await sampleRun(now, { kept: unwritten });
     expect(w.status).toBe(200);
     expect(tile(w.html)![0]).toMatch(/^[\d,]+$/);
-    expect(w.html).toContain('Nothing is kept in the database yet. Counted from Analytics Engine until kept: 48 days, <span class="nw">2026-10-14</span> to <span class="nw">2026-11-30</span>. The database could not be written: those days are counted from Analytics Engine only.');
+    expect(w.html).toContain('Nothing is kept in the database yet. Counted from Analytics Engine until kept: 40 days, <span class="nw">2026-10-22</span> to <span class="nw">2026-11-30</span>. The database could not be written: those days are counted from Analytics Engine only.');
     // and once it can be written, the same number, kept
     unwritten.failing = null;
     const ok = await sampleRun(now, { kept: unwritten });
     expect(tile(ok.html)![0]).toBe(tile(w.html)![0]);
-    expect(unwritten.rows('game_days')).toHaveLength(48);
+    expect(unwritten.rows('game_days')).toHaveLength(40);
   });
 
   it('leaves the tiles out of a page rendered without them', () => {

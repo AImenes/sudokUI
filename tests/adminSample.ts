@@ -34,7 +34,7 @@ function mulberry32(seed: number) {
 
 const DAY_MS = 86_400_000;
 const dayKey = (t: number) => new Date(t).toISOString().slice(0, 10);
-/** the first day the made-up counting found a game on, as the real one began in October 2026 */
+/** the first day the made-up counting found a game on, as the real one began on 13 October 2026: before 22 October, the first day all time counts (gameDays.ts, COUNTED_FROM) */
 export const SAMPLE_FIRST_DAY = '2026-10-14';
 const apiDay = (day: string) => `${day} 00:00:00`;
 

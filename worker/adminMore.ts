@@ -299,6 +299,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
     help = {
       title: help.title,
       body: table(['Kind of game', 'Solved, 7 days', 'With help', 'Share', `Solved, ${MORE_DAYS} days`, 'With help', 'Share'], rows),
+      note: 'Whole UTC days before today: the solves that say whether help was used, from the builds of 17 November 2026 on.',
       about:
         'Whole UTC days before today. Solved counts the solves that say whether help was used: the builds from 17 November 2026 on, so the first days hold fewer than the tables above. Help is anything in the Assist box (a hint, Check, Steps, Scan, Chain, Auto or Fill candidates) or a solution path looked at; a solve says only yes or no.',
       aboutTitle: 'How help is counted'
@@ -312,6 +313,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
           ['Level', 'Begun', 'Solved', 'Completion', 'With help', 'Median time', 'Median time, no help'],
           m.levels.map((l) => tr([l.level, l.begun, l.solved, share(l.solved, l.begun), share(l.helped, l.said), clock(l.median), clock(l.medianAlone)]))
         ),
+        note: 'Every kind of game together, whole UTC days before today; the median times take in today&rsquo;s solves too.',
         about:
           'Every kind of game together. With help is of the solves that say. A time is the middle solve&rsquo;s, in 15-second steps, today&rsquo;s solves included; the clock stops while the app is hidden or paused.',
         aboutTitle: 'How levels and times are counted'
@@ -325,7 +327,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
           ['Level', 'Begun', 'Solved', 'Completion', 'Solves that say', 'With help', 'Share'],
           m.practice.map((l) => tr([l.level, l.begun, l.solved, share(l.solved, l.begun), ...helpCells(l)]))
         ),
-        note: 'A practice puzzle is one chosen to practise a technique; which technique is not sent, only the puzzle&rsquo;s level.'
+        note: 'Whole UTC days before today. A practice puzzle is one chosen to practise a technique; which technique is not sent, only the puzzle&rsquo;s level.'
       }
     : down(`Practice by level, last ${MORE_DAYS} days`);
 
@@ -350,8 +352,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
         m.versions.length ? m.versions.map((v) => tr([v.version, v.pwa, v.tab, v.pwa + v.tab, share(v.pwa + v.tab, all)])) : [tr(['None yet', 0, 0, 0, '—'])],
         5,
         true
-      ),
-      note: 'Starts and solves by the build that sent them: how fast an update reaches the devices that play.'
+      )
     };
   }
 
@@ -359,8 +360,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
     m.hours && m.weekdays
       ? {
           title: `When games begin, last ${HOUR_DAYS} days`,
-          body: [table(Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')), [tr(m.hours)]), table(WEEKDAYS, [tr(m.weekdays)], 5)].join('\n'),
-          note: 'Games begun by hour of the day and by weekday, both in UTC: Oslo is one hour ahead in winter and two in summer.'
+          body: [table(Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')), [tr(m.hours)]), table(WEEKDAYS, [tr(m.weekdays)], 5)].join('\n')
         }
       : down(`When games begin, last ${HOUR_DAYS} days`);
 

@@ -37,6 +37,13 @@
  *   Engine keeps three months and lets the oldest lines go as it goes, so
  *   a day at that edge may be cut short; twelve weeks leaves five days
  *   and more to spare;
+ * - never a day before COUNTED_FROM, 22 October 2026: the first whole UTC
+ *   day counted as the page counts now. Until the evening of 21 October a
+ *   start was every game opened, the app's own first game included,
+ *   robots were not left out, and a solve undone and redone counted twice
+ *   (docs/online-goals.md, "Cleaned up on 21 October 2026"); the page's 7
+ *   and 30 days have long moved past that seam, and all time starts after
+ *   it, so it never carries the old count;
  * - from the first day Analytics Engine holds a game on: the days before
  *   it come before counting began, and are not kept as zeros; after it, a
  *   day without a game is kept as a zero;
@@ -49,6 +56,12 @@
  * like the others (docs/deployment.md), and from the Worker itself, which
  * runs the same CREATE TABLE IF NOT EXISTS before it reads or writes, so
  * it works from the first deploy, before the hand step.
+ *
+ * A day not kept within KEEP_WITHIN_DAYS of its start is never counted:
+ * the first run after the deploy keeps every day from COUNTED_FROM if it
+ * comes before 14 January 2027 (docs/deployment.md). All time says how
+ * many days from COUNTED_FROM it does not count, which stays true after
+ * Analytics Engine has let them go (allTimeOf, notCounted).
  */
 import { DATASET } from './adminModel';
 import type { D1Like } from './daily';
@@ -81,6 +94,8 @@ export const WAE_DAYS = 100;
 export const KEEP_WITHIN_DAYS = 84;
 /** a day is kept only once it has been closed this long */
 export const SETTLE_MS = 3_600_000;
+/** the first day kept and counted: the first whole UTC day after counting changed, on the evening of 21 October 2026 */
+export const COUNTED_FROM = '2026-10-22';
 
 /** the games begun and completed per UTC day, kind of game and whether kept offline, over all Analytics Engine holds */
 export const gameDaysQuery = () =>
@@ -114,11 +129,14 @@ export const settled = (day: string, now: Date) => dayMs(day) + DAY_MS + SETTLE_
 /** the first UTC day that began within the last KEEP_WITHIN_DAYS days: the oldest Analytics Engine holds whole */
 export const firstWhole = (now: Date) => keyOf(Math.ceil((now.getTime() - KEEP_WITHIN_DAYS * DAY_MS) / DAY_MS) * DAY_MS);
 
+/** the later of two days */
+const later = (a: string, b: string) => (a > b ? a : b);
+
 /**
  * The closed days Analytics Engine holds whole, from its answer: from the
- * first day it holds a game on, or the first day clear of its edge if
- * that is later, to yesterday, a day without a row a zero; in whole
- * counts, oldest first. Empty when it holds no game.
+ * first day it holds a game on, or the first day clear of its edge, or
+ * COUNTED_FROM, whichever is latest, to yesterday, a day without a row a
+ * zero; in whole counts, oldest first. Empty when it holds no game.
  */
 export function heldDays(wae: GameDay[], now: Date): Map<string, GameDay> {
   const days = gameDaysIn(wae);
@@ -127,7 +145,7 @@ export function heldDays(wae: GameDay[], now: Date): Map<string, GameDay> {
   if (!first) return held;
   const today = keyOf(now.getTime());
   const by = new Map(days.map((d) => [d.day, d]));
-  const from = first > firstWhole(now) ? first : firstWhole(now);
+  const from = later(first, later(firstWhole(now), COUNTED_FROM));
   for (let t = dayMs(from); keyOf(t) < today; t += DAY_MS) {
     const day = keyOf(t);
     held.set(day, whole(by.get(day) ?? zero(day)));
@@ -164,17 +182,22 @@ function rowOf(r: unknown): GameDay | null {
   return { day: x.day, begun, completed, completedOffline, practiceBegun, practiceCompleted };
 }
 
-/** the days kept, by day; null when the database could not be read. The table is made first if it is not there */
+/** the days kept, by day; throws what the database threw. The table is made first if it is not there */
+export async function loadGameDays(db: D1Like): Promise<Map<string, GameDay>> {
+  await db.prepare(CREATE_GAME_DAYS).all();
+  const out = await db.prepare(`SELECT ${COLUMNS.join(', ')} FROM game_days ORDER BY day`).all();
+  const days = new Map<string, GameDay>();
+  for (const r of out.results ?? []) {
+    const d = rowOf(r);
+    if (d) days.set(d.day, d);
+  }
+  return days;
+}
+
+/** the days kept, by day; null when the database could not be read */
 export async function readGameDays(db: D1Like): Promise<Map<string, GameDay> | null> {
   try {
-    await db.prepare(CREATE_GAME_DAYS).all();
-    const out = await db.prepare(`SELECT ${COLUMNS.join(', ')} FROM game_days ORDER BY day`).all();
-    const days = new Map<string, GameDay>();
-    for (const r of out.results ?? []) {
-      const d = rowOf(r);
-      if (d) days.set(d.day, d);
-    }
-    return days;
+    return await loadGameDays(db);
   } catch {
     return null;
   }
@@ -189,17 +212,23 @@ export const writeSql = (days: number) =>
     .map((c) => `${c} = MAX(${c}, excluded.${c})`)
     .join(', ')}`;
 
-/** writes the days, in one batch after the table's CREATE; whether it went through */
+/** writes the days, in one batch after the table's CREATE; throws what the database threw, or when its answer is not the batch's */
+export async function storeGameDays(db: D1Like, days: GameDay[]): Promise<void> {
+  if (!days.length) return;
+  const statements = [db.prepare(CREATE_GAME_DAYS)];
+  for (let i = 0; i < days.length; i += DAYS_PER_STATEMENT) {
+    const chunk = days.slice(i, i + DAYS_PER_STATEMENT).map(whole);
+    statements.push(db.prepare(writeSql(chunk.length)).bind(...chunk.flatMap((d) => [d.day, ...COUNTS.map((c) => d[c])])));
+  }
+  const out = await db.batch(statements);
+  if (!Array.isArray(out) || out.length !== statements.length) throw new Error(`the batch of ${statements.length} statements answered ${Array.isArray(out) ? out.length : 'no list'}`);
+}
+
+/** writes the days; whether it went through */
 export async function writeGameDays(db: D1Like, days: GameDay[]): Promise<boolean> {
-  if (!days.length) return true;
   try {
-    const statements = [db.prepare(CREATE_GAME_DAYS)];
-    for (let i = 0; i < days.length; i += DAYS_PER_STATEMENT) {
-      const chunk = days.slice(i, i + DAYS_PER_STATEMENT).map(whole);
-      statements.push(db.prepare(writeSql(chunk.length)).bind(...chunk.flatMap((d) => [d.day, ...COUNTS.map((c) => d[c])])));
-    }
-    const out = await db.batch(statements);
-    return Array.isArray(out) && out.length === statements.length;
+    await storeGameDays(db, days);
+    return true;
   } catch {
     return false;
   }
@@ -211,8 +240,8 @@ export async function writeGameDays(db: D1Like, days: GameDay[]): Promise<boolea
 export interface AllTime {
   /** the first day counted: the first kept, or held whole by Analytics Engine; today when there is none */
   first: string;
-  /** days Analytics Engine still holds a game on before `first`: at the edge of its three months, not kept */
-  earlier: number;
+  /** the days from COUNTED_FROM to the day before `first`, counted nowhere: not kept while Analytics Engine held them whole */
+  notCounted: number;
   /** days between `first` and today counted nowhere: not kept while Analytics Engine held them whole */
   missing: number;
   /** the days in the database, and its first and last */
@@ -230,7 +259,7 @@ export interface AllTime {
 /** the all-time numbers from the days kept (after this load's write), Analytics Engine's answer, and today so far */
 export function allTimeOf(kept: Map<string, GameDay>, wae: GameDay[], today: GameDay, now: Date, writeFailed = false): AllTime {
   const todayKey = keyOf(now.getTime());
-  const inTable = [...kept.values()].filter((d) => d.day < todayKey).sort((a, b) => a.day.localeCompare(b.day));
+  const inTable = [...kept.values()].filter((d) => d.day >= COUNTED_FROM && d.day < todayKey).sort((a, b) => a.day.localeCompare(b.day));
   const counted = new Map(inTable.map((d) => [d.day, d]));
   const pending: string[] = [];
   for (const d of heldDays(wae, now).values()) {
@@ -245,7 +274,7 @@ export function allTimeOf(kept: Map<string, GameDay>, wae: GameDay[], today: Gam
   const sum = Object.fromEntries(COUNTS.map((c) => [c, [...counted.values()].reduce((a, d) => a + d[c], 0) + Math.max(0, Math.round(today[c]))])) as Counts;
   return {
     first,
-    earlier: gameDaysIn(wae).filter((d) => d.day < first && anyGame(d)).length,
+    notCounted: first > COUNTED_FROM ? Math.round((dayMs(first) - dayMs(COUNTED_FROM)) / DAY_MS) : 0,
     missing,
     kept: inTable.length,
     keptFrom: inTable[0]?.day ?? null,
@@ -268,8 +297,8 @@ const daysNamed = (days: string[]) => (days.length <= 3 ? days.join(', ') : `${d
 
 const ABOUT = [
   "Kept in the database (D1, the table game_days): one row per closed UTC day with that day's games, everyone's together, and nothing else. Begun and Completed are counted as Starts and Completed are everywhere on this page: practice apart, and Completed the games sent live; the row also keeps the games an opted-in device kept offline and sent later, and practice begun and completed. Analytics Engine lets its lines go after three months; these rows stay.",
-  "A day is written by the Worker once a day at 01:17 UTC and by every load of this page: each closed day Analytics Engine still holds whole that the table lacks, or holds less for. Never today, nor a day closed less than an hour ago (a line can take that long to show), nor a day that began more than 84 days ago, at the edge of Analytics Engine's three months, where a day may be cut short. A day written is never lowered.",
-  "All time adds the days kept, the closed days Analytics Engine holds that are not kept yet, and today so far. Since is the first day counted: the first day counting found a game on, or, if Analytics Engine had already let older days go when this was first kept, the oldest it still held whole. The completion rate is every completed game, live and kept offline, over the games begun, as the week's rate is."
+  `A day is written by the Worker once a day at 01:17 UTC and by every load of this page: each closed day Analytics Engine still holds whole that the table lacks, or holds less for. Never today, nor a day closed less than an hour ago (a line can take that long to show), nor a day that began more than ${KEEP_WITHIN_DAYS} days ago, at the edge of Analytics Engine's three months, where a day may be cut short. A day written is never lowered.`,
+  `All time adds the days kept, the closed days Analytics Engine holds that are not kept yet, and today so far, from ${COUNTED_FROM}: the first whole UTC day after counting changed on the evening of 21 October 2026. Before it a start was every game opened, the app's own first game included, robots were not left out, and a solve undone and redone counted twice, so those days are left out; builds a device had not yet updated still counted the old way for a few days after. A day not kept within ${KEEP_WITHIN_DAYS} days of its start is counted nowhere, and the line under the tiles says how many. The completion rate is every completed game, live and kept offline, over the games begun, as the week's rate is.`
 ];
 
 /** the block under Today so far: the all-time tiles, where the days come from, and how they are counted; dashes and the reason when they cannot be read */
@@ -285,18 +314,21 @@ export function allTimeBlock(s: AllTimeState): string {
   }
   const a = s.all;
   const t = a.sum;
-  const since = `since ${a.first}; ${a.earlier ? `Analytics Engine still holds ${plural(a.earlier, 'earlier day')}, at the edge of its three months, left out` : 'Analytics Engine holds nothing earlier'}`;
+  const since = a.notCounted ? `since ${a.first}; earlier days are left out (below)` : `since ${a.first}; the days before counted every game opened and are left out`;
   const done = t.completed + t.completedOffline;
   const numbers = [
-    tile('Completed, all time', num(t.completed), since, `sent live, practice apart; today's ${num(a.today.completed)} so far included`),
+    tile('Completed, all time', num(t.completed), since, `sent live, practice apart; +${num(t.completedOffline)} kept offline; today's ${num(a.today.completed)} so far included`),
     tile('Begun, all time', num(t.begun), `practice apart; today's ${num(a.today.begun)} so far included`),
-    tile('Completion rate, all time', pct(done, t.begun), `${num(done)} completed, ${num(t.completedOffline)} of them kept offline, of ${num(t.begun)} begun`),
-    tile('Practice completed, all time', num(t.practiceCompleted), `of ${num(t.practiceBegun)} practice puzzles begun; apart from the numbers before`)
+    tile('Completion rate, all time', pct(done, t.begun), `${num(done)} completed in all, live and kept offline, of ${num(t.begun)} begun`),
+    tile('Practice completed, all time', num(t.practiceCompleted), `of ${num(t.practiceBegun)} practice puzzles begun; not in Completed or Begun`)
   ];
   const status = [
     a.kept ? `Kept in the database: ${plural(a.kept, 'closed UTC day')}, ${a.keptFrom} to ${a.keptTo}.` : 'Nothing is kept in the database yet.',
     a.pending.length ? `Counted from Analytics Engine until kept: ${daysNamed(a.pending)}.` : '',
     a.writeFailed ? 'The database could not be written: those days are counted from Analytics Engine only.' : '',
+    a.notCounted
+      ? `Not counted: the ${plural(a.notCounted, 'day')} from ${COUNTED_FROM} to ${keyOf(dayMs(a.first) - DAY_MS)}, not kept while Analytics Engine held them whole, and the days before ${COUNTED_FROM}, which counted every game opened.`
+      : '',
     a.missing ? `${plural(a.missing, 'day')} after the first ${a.missing === 1 ? 'is' : 'are'} counted nowhere: not kept while Analytics Engine held them whole.` : ''
   ]
     .filter(Boolean)

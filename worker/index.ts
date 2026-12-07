@@ -206,8 +206,9 @@ export function withSecurityHeaders(response: Response): Response {
  * closed days' games kept in the database (worker/gameDays.ts), the days
  * Analytics Engine still holds that the table lacks, as every load of
  * /admin does too. Without the database or the dashboard's secrets it does
- * nothing; a read or a write that fails fails the run, which Cloudflare
- * lists among the Worker's cron events
+ * nothing; a read or a write that fails fails the run, with the
+ * database's or the API's own error in its message, which Cloudflare lists
+ * among the Worker's cron events
  */
 export async function handleScheduled(event: ScheduledLike, env: Env, doFetch: typeof fetch = fetch): Promise<void> {
   await keepGameDays(env, new Date(event.scheduledTime), doFetch);

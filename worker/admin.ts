@@ -53,11 +53,11 @@
  * Since 7 December 2026, two things more. At the very top, the whole page
  * as text, to copy and paste into a conversation (adminText.ts): made from
  * the page's own HTML once it is built, so every section and every closed
- * table is in it. And last in Today so far, all time (gameDays.ts): every
- * closed day's games kept in the database, past Analytics Engine's three
- * months, one more query (gameDaysQuery) and the table game_days, which
- * each load fills with the closed days it lacks (allTimeFor), as the
- * Worker's daily Cron Trigger does (keepGameDays).
+ * table is in it. And in Today so far, under today's games, all time
+ * (gameDays.ts): every closed day's games kept in the database, past
+ * Analytics Engine's three months, one more query (gameDaysQuery) and the
+ * table game_days, which each load fills with the closed days it lacks
+ * (allTimeFor), as the Worker's daily Cron Trigger does (keepGameDays).
  */
 import {
   DAYS_SHOWN,
@@ -102,7 +102,7 @@ import { STYLE, about, block, columnsOf, contents, cue, keepDates, refBlock, sec
 import { readTime, soFarOf, todayOf, todaySection, type SoFar } from './adminToday';
 import { readingOf, towardOf, towardSection, verdictLine } from './adminGoal';
 import { renderCheck, runChecks, runDatabaseChecks, type DatabaseCheck, type QueryCheck } from './adminCheck';
-import { allTimeBlock, allTimeOf, daysToKeep, gameDaysQuery, readGameDays, writeGameDays, type AllTimeState, type GameDay } from './gameDays';
+import { allTimeBlock, allTimeOf, daysToKeep, gameDaysQuery, loadGameDays, readGameDays, storeGameDays, writeGameDays, type AllTimeState, type GameDay } from './gameDays';
 import { pageText, pageTextBlock } from './adminText';
 import { version as BUILD } from '../package.json';
 
@@ -461,7 +461,7 @@ const FROM_LABELS: Record<LandingFrom | '', string> & Record<string, string | un
   '': 'Not recorded: counted before the word was kept'
 };
 
-/** completed games per day as a line, the last DAYS_SHOWN full days, with the peak named */
+/** completed games per day as a line, live and kept offline, the last DAYS_SHOWN full days, with the peak named, drawn and in its label */
 export function sparkline(days: DayRow[]): string {
   const w = 600;
   const h = 100;
@@ -473,7 +473,8 @@ export function sparkline(days: DayRow[]): string {
   const step = values.length > 1 ? (w - 2 * pad) / (values.length - 1) : 0;
   const points = values.map((v, i) => `${(pad + i * step).toFixed(1)},${(h - pad - ((h - top - pad) * v) / max).toFixed(1)}`).join(' ');
   const peak = days[values.indexOf(max)];
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="completed games per day, ${days.length} days">
+  const span = days.length ? `, ${days[0].day} to ${days.at(-1)!.day}` : '';
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="completed games per day, live and kept offline, ${days.length} days${esc(span)}; peak ${num(max)}${peak ? ` on ${esc(peak.day)}` : ''}">
   <line class="grid" x1="${pad}" x2="${w - pad}" y1="${h - pad}" y2="${h - pad}" stroke="#2a2e3f" />
   <polyline class="line" fill="none" stroke="#8ab6f7" stroke-width="2.5" points="${points}" />
   <text class="label" x="${w - pad}" y="15" text-anchor="end" fill="#9aa0b3" font-size="15">peak ${num(max)}${peak ? ` on ${esc(peak.day)}` : ''}</text>
@@ -676,9 +677,10 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         "A row a day, newest first. Today's row is the day so far. Each kind of game, practice included, and each language."
       ),
       extras.landingDays ? refBlock(extras.landingDays, 'A row a day, today first: a column per word, then where they landed; the week and the 28 days summed.') : '',
-      extras.dailySent ? refBlock(extras.dailySent, "A row a day, newest first: the daily's solves, the times sent for it, and the share sent.") : '',
-      more ? refBlock(more.versions, 'Starts and solves by the build that sent them, installed app or browser tab.') : '',
-      more ? refBlock(more.hours, 'Games begun by hour of the day and by weekday, UTC.') : ''
+      // each box's line says what is inside, once: the block itself has no line of its own to say it again when open
+      extras.dailySent ? refBlock(extras.dailySent, "Each day's daily solves beside the times sent for it, and the share sent, newest first.") : '',
+      more ? refBlock(more.versions, 'Starts and solves by the build that sent them: how fast an update reaches the devices that play.') : '',
+      more ? refBlock(more.hours, 'Games begun by hour of the day and by weekday, both in UTC: Oslo is one hour ahead in winter and two in summer.') : ''
     ]
       .filter(Boolean)
       .join('\n')
@@ -696,7 +698,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
   const shown = order.filter(([, , html]) => html);
   const body = `  <header>
     <h1>sudokUI: plays, shares, landings, players</h1>
-    <p class="meta">Workers Analytics Engine, ${esc(DATASET)}, UTC days. Generated ${esc(m.generatedAt)}. Nothing here names a player. <a href="/admin?check">Check every query against the real data</a>.</p>
+    <p class="meta">Workers Analytics Engine, ${esc(DATASET)}, UTC days. <span class="no-text">Generated ${esc(m.generatedAt)}. </span>Nothing here names a player.<span class="no-text"> <a href="/admin?check">Check every query against the real data</a>.</span></p>
 ${PAGE_TEXT}${contents(shown.map(([id, label]) => [id, label]))}
   </header>
 ${shown.map(([, , html]) => html).join('\n')}`;
@@ -790,7 +792,6 @@ export function dailySentBlock(rows: Row[], sent: SentDay[] | null | undefined):
     .join('\n');
   return {
     title,
-    note: "Each day's daily solves beside the times sent for it, newest first.",
     body: `${cue(5, true)}    <div class="wide"><table><thead><tr><th>Day (UTC)</th><th>Daily solves</th><th>Times sent</th><th>Of them unassisted</th><th>Sent</th></tr></thead><tbody>
 ${body || '      <tr><td colspan="5">None yet</td></tr>'}
     </tbody></table></div>`,
@@ -1120,11 +1121,14 @@ ${rows}
     )
     .join('\n');
   // where the calendar stands stays in view, and so does a count or a read
-  // that failed; how the counts are read folds away with the long note
+  // that failed; how the counts are read folds away with the long note,
+  // all but the days they are read over, in short
   const inView = m.counted === 'failed' || m.counted === 'past';
+  const period = m.counted === 'read' ? `Counted from ${adventLandingsFrom(m.year)} (landings) and ${adventCountFrom(m.year)} (door games and shares), UTC days, so far.` : '';
   return [
     `    <h2>Christmas: the advent calendar ${m.year}</h2>`,
     `    <p class="meta">${keepDates(`${esc(stand)}${inView ? ` ${esc(counts)}` : ''}${esc(database)}`)}</p>`,
+    ...(period ? [`    <p class="meta">${keepDates(esc(period))}</p>`] : []),
     `    <dl class="tiles">\n${numbers}\n    </dl>`,
     block({
       title: 'Every door',
@@ -1249,16 +1253,21 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
 
 // ---- every day's games, kept (gameDays.ts) ------------------------------------------------
 
-/** the closed days' games Analytics Engine holds, counted as the page counts a day; null when the API fails */
+/** the closed days' games Analytics Engine holds, counted as the page counts a day; throws when the API fails, with its status */
+export async function askGameDays(env: AdminEnv, doFetch: typeof fetch): Promise<GameDay[]> {
+  const res = await doFetch(sqlApi(env.ADMIN_ACCOUNT_ID!), {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.ADMIN_TOKEN}`, 'content-type': 'text/plain; charset=utf-8' },
+    body: gameDaysQuery()
+  });
+  if (!res.ok) throw new Error(`the SQL API answered ${res.status}`);
+  return gameDaysOf(rowsOf(JSON.parse(await res.text())));
+}
+
+/** the same; null when the API fails */
 export async function gameDaysFor(env: AdminEnv, doFetch: typeof fetch): Promise<GameDay[] | null> {
   try {
-    const res = await doFetch(sqlApi(env.ADMIN_ACCOUNT_ID!), {
-      method: 'POST',
-      headers: { authorization: `Bearer ${env.ADMIN_TOKEN}`, 'content-type': 'text/plain; charset=utf-8' },
-      body: gameDaysQuery()
-    });
-    if (!res.ok) return null;
-    return gameDaysOf(rowsOf(JSON.parse(await res.text())));
+    return await askGameDays(env, doFetch);
   } catch {
     return null;
   }
@@ -1281,21 +1290,26 @@ export async function allTimeFor(env: AdminEnv, now: Date, doFetch: typeof fetch
   return { ok: true, all: allTimeOf(kept, wae, today, now, !wrote) };
 }
 
+/** a failure of the daily run, with what failed under it: its message in the run's own, and the error itself as the cause */
+const failed = (what: string) => (cause: unknown) => {
+  throw new Error(`game_days: ${what}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+};
+
 /**
  * The daily Cron Trigger's work (wrangler.jsonc, triggers; index.ts,
  * scheduled): the closed days Analytics Engine holds whole that the
  * database lacks, or holds less for, written, as a page load does. Nothing
  * without the database or the API's secrets; throws when a read or the
- * write fails, so the run shows as failed among the Worker's cron events.
- * Returns the days written.
+ * write fails, with the database's or the API's own error in its message
+ * and as its cause, so the run shows as failed among the Worker's cron
+ * events and says why. Returns the days written.
  */
 export async function keepGameDays(env: AdminEnv, now: Date, doFetch: typeof fetch = fetch): Promise<string[] | null> {
-  if (!env.DB || !env.ADMIN_ACCOUNT_ID || !env.ADMIN_TOKEN) return null;
-  const [kept, wae] = await Promise.all([readGameDays(env.DB), gameDaysFor(env, doFetch)]);
-  if (!kept) throw new Error('game_days: the database could not be read');
-  if (!wae) throw new Error('game_days: the analytics API could not be read');
+  const db = env.DB;
+  if (!db || !env.ADMIN_ACCOUNT_ID || !env.ADMIN_TOKEN) return null;
+  const [kept, wae] = await Promise.all([loadGameDays(db).catch(failed('the database could not be read')), askGameDays(env, doFetch).catch(failed('the analytics API could not be read'))]);
   const days = daysToKeep(wae, kept, now);
-  if (!(await writeGameDays(env.DB, days))) throw new Error('game_days: the database could not be written');
+  await storeGameDays(db, days).catch(failed('the database could not be written'));
   return days.map((d) => d.day);
 }
 

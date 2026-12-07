@@ -1663,7 +1663,7 @@ describe('the privacy page', () => {
   it('says that only each day’s totals are kept past the three months, in the database, everyone’s together, in every language', () => {
     const KEPT = {
       en: ['keeps the counts for three months in Cloudflare’s Workers Analytics Engine. Only each day’s totals are kept longer, with no end date, in sudokui.app’s database: how many games were begun and how many solved that day, everyone’s together, practice puzzles and solves sent late counted apart, and nothing else.'],
-      nb: ['beholder tallene i tre måneder i Cloudflares Workers Analytics Engine. Bare hver dags summer beholdes lenger, uten sluttdato, i databasen til sudokui.app: hvor mange spill som ble påbegynt og hvor mange som ble løst den dagen, alles spill sammen, med øvingsoppgaver og løsninger sendt sent talt for seg, og ingenting annet.'],
+      nb: ['beholder tallene i tre måneder i Cloudflares Workers Analytics Engine. Bare hver dags summer beholdes lenger, uten sluttdato, i databasen til sudokui.app: hvor mange spill som ble påbegynt og hvor mange som ble løst den dagen, alles spill sammen, med øvingsoppgaver og løste spill sendt sent talt for seg, og ingenting annet.'],
       es: ['conserva los recuentos durante tres meses en Workers Analytics Engine de Cloudflare. Solo los totales de cada día se conservan más tiempo, sin fecha de fin, en la base de datos de sudokui.app: cuántas partidas se empezaron y cuántas se resolvieron ese día, las de todos juntas, con los sudokus de práctica y las partidas resueltas enviadas tarde contados aparte, y nada más.']
     };
     for (const lang of HOME_LANGS) {

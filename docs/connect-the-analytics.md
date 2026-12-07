@@ -246,10 +246,11 @@ At the top, **Copy the whole page as text** copies all of the page, the
 closed tables too, as compact Markdown to paste into a conversation; if
 the phone will not copy, open **The whole page as text** below it and
 select the text by hand. Under **Today so far**, **All time** adds up
-every day's games the database keeps (from the first load after the
-deploy, and once a day at 01:17 UTC by the Worker itself), so it keeps
-counting after Analytics Engine's three months; it needs nothing set by
-hand beyond the steps above.
+every day's games the database keeps from 22 October 2026, the first
+whole day counted as now (from the first load after the deploy, and once
+a day at 01:17 UTC by the Worker itself), so it keeps counting after
+Analytics Engine's three months; it needs nothing set by hand beyond the
+steps above.
 
 Once after each change to the dashboard's queries, open
 <https://sudokui.app/admin?check>: it runs every query the page uses on

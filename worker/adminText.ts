@@ -17,10 +17,18 @@
  * Compact Markdown, for a reader that is a language model: the first line
  * says what and when; a section is "## Heading", a table's title "###"; a
  * tile is "- Label: value (the line under it)"; a table is a Markdown
- * table with its header row, unpadded; a chart is its own description and
- * labels, never drawn (its numbers are in the tables). Left out: the
- * buttons, the contents line, the "More columns to the right" cues, and
+ * table with its header row, unpadded, a column that is 0 or — on every
+ * row of a long one named instead of shown; a chart is its own
+ * description, never drawn (its numbers are in the tables). Left out: the
+ * buttons, the contents line, the "More columns to the right" cues, what
+ * the page marks no-text (a repeat of what the text says elsewhere), and
  * the long "How … is counted" notes, which the last line says once.
+ *
+ * It costs the Worker about 2 ms of CPU a load, warm, over the page's
+ * 60 KB (a regular expression's pass and one walk of the tree); /admin
+ * alone pays it. Should /admin ever answer Cloudflare's error 1102 (CPU
+ * time exceeded), the same walk can run in the browser over the page's
+ * DOM instead.
  */
 import { esc } from './adminHtml';
 
@@ -77,12 +85,20 @@ function attr(el: El, name: keyof typeof ATTRS): string {
   return m ? decode(m[1] ?? m[2] ?? m[3] ?? '') : '';
 }
 
-/** what the text leaves out: the tags above, the "more columns" cues and the long notes */
+/** the class that keeps an element out of the text: for a repeat of what the text says elsewhere */
+export const NO_TEXT = 'no-text';
+
+/**
+ * What the text leaves out: the tags above, the "more columns" cues, the
+ * long notes, and what the page marks no-text, a repeat of what the text
+ * says elsewhere (the header's time, which the first line says; the
+ * launch log's row, the reading line above it again as a table row)
+ */
 function leftOut(el: El): boolean {
   if (LEFT_OUT_TAGS.has(el.tag)) return true;
   if (!el.raw) return false;
   const classes = attr(el, 'class').split(/\s+/);
-  return classes.includes('swipe') || (el.tag === 'details' && classes.includes('about'));
+  return classes.includes('swipe') || classes.includes(NO_TEXT) || (el.tag === 'details' && classes.includes('about'));
 }
 
 /** the HTML as a tree: tolerant of what the page never writes (an end tag with no start is let be, an element left open is closed by its parent's end) */
@@ -151,17 +167,32 @@ function find(el: El, test: (e: El) => boolean): El[] {
   return out;
 }
 
-/** a chart: what it says it shows, and the words and numbers drawn on it */
+/**
+ * A chart: what it says it shows, its aria-label, which on this page names
+ * the numbers drawn on it with what each is (the axis ticks drawn alone say
+ * nothing of their role); a chart with none, the words drawn on it
+ */
 function chart(svg: El): string {
+  const what = tidy(attr(svg, 'aria-label'));
+  if (what) return `Chart: ${what}`;
   const labels = find(svg, (e) => e.tag === 'text' || e.tag === 'title' || e.tag === 'desc')
     .map(line)
     .filter(Boolean);
-  const what = attr(svg, 'aria-label');
-  return `Chart: ${[what, labels.length ? `(${labels.join('; ')})` : ''].filter(Boolean).join(' ')}`.trim();
+  return labels.length ? `Chart: ${labels.join('; ')}` : 'Chart';
 }
 
-/** a table as Markdown: its header row, a rule, its rows; a cell over several columns takes them, the rest empty */
-function table(el: El): string[] {
+/** a cell that says nothing happened */
+const NOTHING = new Set(['0', '—']);
+/** a table of this many rows or more leaves out a column that says nothing on every row */
+const QUIET_FROM = 10;
+
+/**
+ * A table as Markdown: its header row, a rule, its rows; a cell over
+ * several columns takes them, the rest empty. A column that is 0 or — on
+ * every row of a long table (the advent doors still to come) is left out,
+ * and named in `quiet`, so nothing is lost
+ */
+function table(el: El): { lines: string[]; quiet: string[] } {
   const rows: string[][] = [];
   for (const tr of find(el, (e) => e.tag === 'tr')) {
     const cells: string[] = [];
@@ -174,10 +205,18 @@ function table(el: El): string[] {
     }
     rows.push(cells);
   }
-  if (!rows.length) return [];
+  if (!rows.length) return { lines: [], quiet: [] };
   const width = Math.max(...rows.map((r) => r.length));
-  const row = (cells: string[]) => `|${[...cells, ...Array.from({ length: width - cells.length }, () => '')].join('|')}|`;
-  return [row(rows[0]), `|${Array.from({ length: width }, () => '-').join('|')}|`, ...rows.slice(1).map(row)];
+  const full = rows.map((cells) => [...cells, ...Array.from({ length: width - cells.length }, () => '')]);
+  const [head, ...body] = full;
+  const quiet = new Set(
+    body.length < QUIET_FROM ? [] : head.flatMap((name, i) => (i > 0 && name && body.every((r) => NOTHING.has(r[i])) ? [i] : []))
+  );
+  const row = (cells: string[]) => `|${cells.filter((_, i) => !quiet.has(i)).join('|')}|`;
+  return {
+    lines: [row(head), `|${Array.from({ length: width - quiet.size }, () => '-').join('|')}|`, ...body.map(row)],
+    quiet: [...quiet].map((i) => head[i])
+  };
 }
 
 /** a tile: "- Label: value (the lines under it)" */
@@ -225,7 +264,9 @@ function blocks(el: El, out: Block[]): void {
       const text = line(c);
       if (text) push('heading', [`${'#'.repeat(Number(level[1]))} ${text}`]);
     } else if (c.tag === 'table') {
-      push('table', table(c));
+      const t = table(c);
+      push('table', t.lines);
+      if (t.quiet.length) push('line', [`Left out, 0 or — on every row: ${t.quiet.join(', ')}.`]);
     } else if (c.tag === 'dl') {
       // tiles, each a <div> of its label, its number and the lines under it
       const items = c.children.filter(isEl).filter((k) => k.tag === 'div');
@@ -266,17 +307,18 @@ export function pageText(html: string, head: TextHead): string {
 }
 
 /**
- * The text at the top of the page: the button that copies it, and the
- * closed box with the text field to select it by hand. The script follows
+ * The text at the top of the page, on one line: the button that copies
+ * it, and the closed box with the text field to select it by hand, which
+ * takes a line of its own when open. The script follows
  * the launch log's reading's (adminGoal.ts): the clipboard, else a text
  * field and the browser's copy command; and if that fails too, it opens
  * the box and selects the text for a copy by hand
  */
 export function pageTextBlock(text: string): string {
-  return `    <p><button type="button" id="copy-page">Copy the whole page as text</button> <span id="copy-page-said" class="meta" role="status"></span></p>
-    <details id="page-text-box" class="text"><summary>The whole page as text: Markdown, ${Math.round(text.length / 100) / 10} KB, the closed tables included</summary>
+  return `    <div class="copy"><button type="button" id="copy-page">Copy the whole page as text</button><span id="copy-page-said" class="meta" role="status"></span>
+    <details id="page-text-box"><summary>The whole page as text, to select by hand (${Math.round(text.length / 100) / 10} KB)</summary>
     <textarea id="page-text" readonly rows="14" spellcheck="false" aria-label="The whole page as text">${esc(text)}</textarea>
-    </details>
+    </details></div>
     <script>
       document.getElementById('copy-page').addEventListener('click', function () {
         var area = document.getElementById('page-text');
@@ -287,6 +329,7 @@ export function pageTextBlock(text: string): string {
           document.getElementById('page-text-box').open = true;
           area.focus();
           area.select();
+          area.setSelectionRange(0, text.length);
           said.textContent = 'Could not copy: the text is open below and selected, to copy by hand.';
         }
         function fallback() {

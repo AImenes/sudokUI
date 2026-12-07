@@ -262,3 +262,11 @@ numbers, are in [connect-the-analytics.md](connect-the-analytics.md).
 among the bindings. The dev and preview servers answer `/api/t` over a
 dataset in memory (`vite.config.ts`), so the browser smoke test's beacons
 are answered and nothing is logged.
+
+The daily Cron Trigger and `/admin` keep in `game_days` only days that
+began within the last 84 days, clear of the edge of Analytics Engine's
+three months, and none before 22 October 2026, the first whole day
+counted as now. So the first deploy with them (December 2026) must come
+before 14 January 2027 for every day from 22 October to be kept; a later
+one keeps from 84 days back, and the dashboard says how many days it
+does not count.
