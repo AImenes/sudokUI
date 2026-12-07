@@ -58,7 +58,10 @@ test('Escape closes the card first and preserves the Learn search and unfolded t
   const search = page.getByRole('searchbox', { name: 'Search techniques' });
   await search.fill('single');
   const technique = page.locator('.learn-tech').first();
-  if (await technique.getAttribute('open') === null) await technique.locator('summary').click();
+  // click the name, which holds no glossary term: with CI's fonts the summary
+  // wraps and its centre lands on the term "cells", which opens the Glossary
+  if (await technique.getAttribute('open') === null) await technique.locator('.learn-name').click();
+  await expect(technique).toHaveAttribute('open', '');
   await technique.locator('.term').first().hover();
   await expect(page.locator('.term-peek')).toBeVisible();
   await page.keyboard.press('Escape');
