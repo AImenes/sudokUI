@@ -36,6 +36,12 @@ test('See links preview definitions on keyboard focus', async ({ page }) => {
   await expect(page.locator('.term-peek')).toContainText('Glossary: cell name');
 });
 
+test('running text in Intuition previews a term', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Intuition', exact: true }).click();
+  await page.locator('.learn-prose .term').first().hover();
+  await expect(page.locator('.term-peek')).toBeVisible();
+});
+
 test('Escape closes the card first and preserves the Learn search and unfolded techniques', async ({ page }) => {
   await page.getByRole('tab', { name: 'Techniques', exact: true }).click();
   const search = page.getByRole('searchbox', { name: 'Search techniques' });
@@ -51,4 +57,26 @@ test('Escape closes the card first and preserves the Learn search and unfolded t
   await expect(technique).toHaveAttribute('open', '');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Learn', exact: true })).toHaveCount(0);
+});
+
+test('switching terms waits and entering the card cancels the switch', async ({ page }) => {
+  const now = new Date('2026-12-07T00:00:00Z');
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now);
+  const given = page.locator('#term-cell .learn-see').getByRole('button', { name: 'given', exact: true });
+  const cellName = page.locator('#term-cell .learn-see').getByRole('button', { name: 'cell name', exact: true });
+  const preview = page.locator('.term-peek');
+  await given.hover();
+  await page.clock.runFor(160);
+  await expect(preview).toContainText('Glossary: given');
+  await cellName.hover();
+  await page.clock.runFor(100);
+  await expect(preview).toContainText('Glossary: given');
+  await preview.locator('.term-peek-head').hover();
+  await page.clock.runFor(250);
+  await expect(preview).toContainText('Glossary: given');
+  await cellName.hover();
+  await page.clock.runFor(160);
+  await expect(preview).toContainText('Glossary: cell name');
+  await expect(preview).toHaveCount(1);
 });

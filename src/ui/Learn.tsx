@@ -173,7 +173,7 @@ interface TermPeekApi {
 const TermPeekContext = React.createContext<TermPeekApi | null>(null);
 
 /** how long the mouse rests on a term before its popover opens, and lingers off it before it closes */
-const PEEK_OPEN_MS = 250;
+const PEEK_OPEN_MS = 150;
 const PEEK_CLOSE_MS = 180;
 
 /** Shared hover, keyboard and navigation behavior for inline and See-also terms. */
@@ -911,8 +911,6 @@ export function LearnDialog({
 
   // the term popover: one for the whole dialog, opened by whichever term the mouse rests on
   const [peek, setPeek] = useState<{ id: string; anchor: HTMLElement } | null>(null);
-  const peekOpen = useRef(false);
-  peekOpen.current = peek !== null;
   const peekTimer = useRef<number>();
   const closePeek = () => {
     window.clearTimeout(peekTimer.current);
@@ -922,8 +920,8 @@ export function LearnDialog({
     () => ({
       show(id, anchor) {
         window.clearTimeout(peekTimer.current);
-        // once one is open, moving to the next term swaps it at once
-        peekTimer.current = window.setTimeout(() => setPeek({ id, anchor }), peekOpen.current ? 0 : PEEK_OPEN_MS);
+        // Give the pointer time to cross another term on its way into the card.
+        peekTimer.current = window.setTimeout(() => setPeek({ id, anchor }), PEEK_OPEN_MS);
       },
       hide() {
         window.clearTimeout(peekTimer.current);
