@@ -3269,6 +3269,66 @@ kbd {
   text-decoration-color: var(--accent);
 }
 
+.learn-link.term:hover {
+  text-decoration-style: solid;
+}
+
+/* a glossary term's definition, floating by the term the mouse rests on
+   (placed against the screen by TermPeek in Learn.tsx) */
+.term-peek {
+  position: fixed;
+  z-index: 50;
+  width: min(380px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
+  background: var(--bg-soft);
+  color: var(--text);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  font-size: 13.5px;
+  line-height: 1.55;
+  text-align: left;
+  -webkit-user-select: text;
+  user-select: text;
+  animation: term-peek-in 0.12s ease-out;
+}
+
+.term-peek p {
+  margin: 4px 0 0;
+}
+
+/* in the popover, the see-also list on a line of its own */
+.term-peek .learn-see {
+  display: block;
+  margin-top: 6px;
+}
+
+.term-peek-head {
+  color: var(--text);
+  font-weight: 650;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.term-peek-head:hover {
+  text-decoration: underline;
+}
+
+@keyframes term-peek-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-peek {
+    animation: none;
+  }
+}
+
 .learn-tabs {
   width: 100%;
   margin-bottom: 12px;

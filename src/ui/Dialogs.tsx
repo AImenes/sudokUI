@@ -1724,7 +1724,7 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]
  * first, so nothing behind it can be reached or opened. Returns the
  * dialog's ref and its keydown handler.
  */
-function useDialog(onClose: () => void) {
+function useDialog(onClose: () => void, onEscape?: () => boolean) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1733,12 +1733,12 @@ function useDialog(onClose: () => void) {
         e.stopPropagation();
         const open = document.querySelectorAll('.modal[role="dialog"]');
         if (open[open.length - 1] !== ref.current) return;
-        onClose();
+        if (!onEscape?.()) onClose();
       }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose]);
+  }, [onClose, onEscape]);
 
   React.useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -1774,16 +1774,19 @@ export function Modal({
   title,
   children,
   onClose,
+  onEscape,
   wide = false
 }: {
   title: string;
   children: React.ReactNode;
   onClose: () => void;
+  /** return true when Escape was handled inside the dialog */
+  onEscape?: () => boolean;
   /** reading-width dialog for long-form content (the Learn dialog) */
   wide?: boolean;
 }) {
   const t = useT();
-  const { ref, onTab } = useDialog(onClose);
+  const { ref, onTab } = useDialog(onClose, onEscape);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
