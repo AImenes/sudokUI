@@ -36,10 +36,21 @@ test('See links preview definitions on keyboard focus', async ({ page }) => {
   await expect(page.locator('.term-peek')).toContainText('Glossary: cell name');
 });
 
-test('running text in Intuition previews a term', async ({ page }) => {
+test('running text in Intuition previews a term and describes only its anchor', async ({ page }) => {
   await page.getByRole('tab', { name: 'Intuition', exact: true }).click();
-  await page.locator('.learn-prose .term').first().hover();
-  await expect(page.locator('.term-peek')).toBeVisible();
+  const link = page.locator('.learn-prose .term').first();
+  const title = await link.getAttribute('title');
+  expect(title).toMatch(/^Glossary: /);
+  await link.hover();
+  const preview = page.locator('.term-peek');
+  await expect(preview).toContainText(title!);
+  await expect(link).toHaveAttribute('aria-describedby', await preview.getAttribute('id') as string);
+  await expect(link).not.toHaveAttribute('title');
+  await expect(preview).not.toHaveAttribute('role', 'tooltip');
+  await expect(page.locator('.learn-prose .term').nth(1)).toHaveAttribute('title', /^Glossary: /);
+  await page.keyboard.press('Escape');
+  await expect(link).not.toHaveAttribute('aria-describedby');
+  await expect(link).toHaveAttribute('title', title!);
 });
 
 test('Escape closes the card first and preserves the Learn search and unfolded techniques', async ({ page }) => {
@@ -79,4 +90,40 @@ test('switching terms waits and entering the card cancels the switch', async ({ 
   await page.clock.runFor(160);
   await expect(preview).toContainText('Glossary: cell name');
   await expect(preview).toHaveCount(1);
+});
+
+test('unsupported :focus-visible does not throw or prevent navigation', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.evaluate(() => {
+    const matches = Element.prototype.matches;
+    Element.prototype.matches = function (selector) {
+      if (selector === ':focus-visible') throw new DOMException('Unsupported selector', 'SyntaxError');
+      return matches.call(this, selector);
+    };
+  });
+  const link = page.locator('#term-cell .learn-see').getByRole('button', { name: 'given', exact: true });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#term-given')).toHaveClass('focus');
+  expect(errors).toEqual([]);
+});
+
+test('long previews remain inside a short window and can scroll', async ({ page }) => {
+  const long = GLOSSARY.reduce((a, b) => a.definition.length > b.definition.length ? a : b);
+  const source = GLOSSARY.find((entry) => entry.see.includes(long.id))!;
+  await page.setViewportSize({ width: 390, height: 220 });
+  await page.goto(`/#learn=term:${source.id}`);
+  await page.locator(`#term-${source.id} .learn-see`).getByRole('button', { name: long.term, exact: true }).hover();
+  const preview = page.locator('.term-peek');
+  await expect(preview).toBeVisible();
+  await expect.poll(async () => {
+    const box = await preview.boundingBox();
+    return box!.y + box!.height;
+  }).toBeLessThanOrEqual(212);
+  expect((await preview.boundingBox())!.y).toBeGreaterThanOrEqual(8);
+  expect(await preview.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+    return el.scrollTop;
+  })).toBeGreaterThan(0);
 });

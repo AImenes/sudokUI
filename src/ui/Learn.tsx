@@ -163,6 +163,8 @@ function termTooltip(id: string, lt: LearnText): string {
 
 /** the term popover's controls, given to every glossary link under the Learn dialog */
 interface TermPeekApi {
+  activeAnchor?: HTMLElement;
+  cardId?: string;
   /** the mouse (or keyboard focus) reached a term */
   show(id: string, anchor: HTMLElement): void;
   /** it left a term or the popover: close soon, unless it comes back */
@@ -192,13 +194,24 @@ function TermLink({
 }) {
   // absent inside a popover: a term there is a plain link, not a second popover
   const peek = React.useContext(TermPeekContext);
+  const ref = useRef<HTMLButtonElement>(null);
+  const describedBy = peek?.activeAnchor === ref.current ? peek?.cardId : undefined;
   return (
     <button
+      ref={ref}
       className={className}
-      title={peek ? undefined : termTooltip(id, lt)}
+      aria-describedby={describedBy}
+      title={describedBy ? undefined : peek ? lt.s('Glossary: {term}', { term: lt.glossary(id).term }) : termTooltip(id, lt)}
       onPointerEnter={(e) => e.pointerType === 'mouse' && peek?.show(id, e.currentTarget)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && peek?.hide()}
-      onFocus={(e) => e.currentTarget.matches(':focus-visible') && peek?.show(id, e.currentTarget)}
+      onFocus={(e) => {
+        if (!peek) return;
+        try {
+          if (e.currentTarget.matches(':focus-visible')) peek.show(id, e.currentTarget);
+        } catch {
+          // Older browsers lack :focus-visible; the term still navigates on click.
+        }
+      }}
       onBlur={() => peek?.hide()}
       onClick={(e) => {
         // inside a <summary>, the click must not also fold the technique
@@ -291,7 +304,7 @@ function TermPeek({
     const below = a.bottom + gap + h <= window.innerHeight - margin || a.top - gap - h < margin;
     setPos({
       left: Math.max(margin, Math.min(a.left, window.innerWidth - w - margin)),
-      top: below ? a.bottom + gap : a.top - gap - h
+      top: Math.max(margin, Math.min(below ? a.bottom + gap : a.top - gap - h, window.innerHeight - h - margin))
     });
   }, [id, anchor]);
 
@@ -299,7 +312,7 @@ function TermPeek({
     <div
       ref={ref}
       className="term-peek"
-      role="tooltip"
+      id={api.cardId}
       style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden', left: 0, top: 0 }}
       onPointerEnter={api.keep}
       onPointerLeave={(e) => e.pointerType === 'mouse' && api.hide()}
@@ -911,6 +924,7 @@ export function LearnDialog({
 
   // the term popover: one for the whole dialog, opened by whichever term the mouse rests on
   const [peek, setPeek] = useState<{ id: string; anchor: HTMLElement } | null>(null);
+  const peekCardId = React.useId();
   const peekTimer = useRef<number>();
   const closePeek = () => {
     window.clearTimeout(peekTimer.current);
@@ -960,12 +974,12 @@ export function LearnDialog({
       }}
       wide
     >
-      <TermPeekContext.Provider value={peekApi}>
+      <TermPeekContext.Provider value={{ ...peekApi, activeAnchor: peek?.anchor, cardId: peekCardId }}>
       <div ref={body} lang={lt.lang}>
         {peek && (
           // its own terms are plain links: no popover over a popover
           <TermPeekContext.Provider value={null}>
-            <TermPeek id={peek.id} anchor={peek.anchor} api={peekApi} onTerm={openTerm} lt={lt} />
+            <TermPeek id={peek.id} anchor={peek.anchor} api={{ ...peekApi, cardId: peekCardId }} onTerm={openTerm} lt={lt} />
           </TermPeekContext.Provider>
         )}
         {hub && <HubTabs active="theory" onPractice={hub.onPractice} />}
