@@ -35,3 +35,20 @@ test('See links preview definitions on keyboard focus', async ({ page }) => {
   await expect(links.nth(1)).toBeFocused();
   await expect(page.locator('.term-peek')).toContainText('Glossary: cell name');
 });
+
+test('Escape closes the card first and preserves the Learn search and unfolded techniques', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Techniques', exact: true }).click();
+  const search = page.getByRole('searchbox', { name: 'Search techniques' });
+  await search.fill('single');
+  const technique = page.locator('.learn-tech').first();
+  if (await technique.getAttribute('open') === null) await technique.locator('summary').click();
+  await technique.locator('.term').first().hover();
+  await expect(page.locator('.term-peek')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.term-peek')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Learn', exact: true })).toBeVisible();
+  await expect(search).toHaveValue('single');
+  await expect(technique).toHaveAttribute('open', '');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Learn', exact: true })).toHaveCount(0);
+});

@@ -952,7 +952,16 @@ export function LearnDialog({
 
   const tabs = Object.keys(TAB_LABELS) as LearnTab[];
   return (
-    <Modal title={t('Learn')} onClose={onClose} wide>
+    <Modal
+      title={t('Learn')}
+      onClose={onClose}
+      onEscape={() => {
+        if (!peek) return false;
+        closePeek();
+        return true;
+      }}
+      wide
+    >
       <TermPeekContext.Provider value={peekApi}>
       <div ref={body} lang={lt.lang}>
         {peek && (
