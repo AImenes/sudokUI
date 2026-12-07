@@ -2034,6 +2034,9 @@ test.describe('phone, 390 x 844', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openPractice(page, path);
       await expectPracticeBarFits(page, path, longest, [390, 375, 360, 320]);
+      // the technique's name is a line of the sentence, not a 40 px touch button
+      const nameMin = await page.locator('.practice-tech').evaluate((e) => getComputedStyle(e).minHeight);
+      expect(nameMin, `${path}: the technique's name keeps its line height`).toBe('0px');
     }
   });
 
