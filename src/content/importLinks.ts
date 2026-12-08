@@ -201,7 +201,7 @@ const ZIP_KEYS: Record<string, string> = {
 function unzip(zipped: string): string {
   let text = zipped.includes('"') ? zipped : zipped.replace(/\\'/g, '’').replace(/'/g, '"').replace(/’/g, "'");
   const strings: string[] = [];
-  text = text.replace(/"(?:[^"]|\\"])*"/g, (s) => `"__{S${strings.push(s) - 1}}__"`);
+  text = text.replace(/"(?:[^"\\]|\\.)*"/g, (s) => `"__{S${strings.push(s) - 1}}__"`);
   text = text
     .replace(/([,{[])([a-zA-Z0-9]+):/g, '$1"$2":')
     .replace(/([,{[])(?=[,}\]])/g, '$1_')
@@ -374,12 +374,13 @@ function classicFromScl(p: unknown): LinkResult {
  */
 function classicFromScf(payload: string): LinkResult {
   const source = 'sudokupad';
-  const m = /^([^*]*)\*?([\s\S]*)$/.exec(percentDecoded(payload))!;
+  const decoded = percentDecoded(payload);
+  const m = /^([^*]*)\*?([\s\S]*)$/.exec(decoded)!;
   const data = m[1];
   let constraints = m[2];
   if (!/^[0-9A-Za-z]*$/.test(data)) return refuse({ reason: 'unreadable', source });
   let givens = dedoku(data);
-  if (!payload.includes('*')) {
+  if (!decoded.includes('*')) {
     givens = givens.slice(0, 81);
     const head = codoku(givens);
     constraints = data.startsWith(head) ? data.slice(head.length) : data;
