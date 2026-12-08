@@ -163,6 +163,8 @@ describe('SudokuPad links', () => {
   it("open SudokuPad's own JSON, shortened or not, under scl and ctc, and the id pasted alone", () => {
     expect(puzzleFromLink(`https://sudokupad.app/${SCL_PLAIN}`)).toEqual(ok(EASY, 'sudokupad'));
     expect(puzzleFromLink(`https://sudokupad.app/${SCL_ZIPPED}`)).toEqual(ok(EASY, 'sudokupad'));
+    const quotedZipped = `scl${compressToBase64(SUDOKUPAD_ZIPPED.replace(/'/g, '"').replace('title: Easy one', 'title: \\"a,b:1\\"'))}`;
+    expect(puzzleFromLink(`https://sudokupad.app/${quotedZipped}`)).toEqual(ok(EASY, 'sudokupad'));
     expect(puzzleFromLink(`https://sudokupad.app/${SCL_ZIPPED.replace(/^scl/, 'ctc')}`)).toEqual(ok(EASY, 'sudokupad'));
     expect(puzzleFromLink(SCL_ZIPPED)).toEqual(ok(EASY, 'sudokupad'));
     expect(puzzleFromLink(`fpuz${FPUZZLES_EASY}`)).toEqual(ok(EASY, 'sudokupad'));
@@ -184,6 +186,7 @@ describe('SudokuPad links', () => {
     expect(puzzleFromLink(`https://sudokupad.app/${SCF}*tEasy one*asudokUI`)).toEqual(ok(EASY, 'sudokupad'));
     expect(puzzleFromLink(`https://sudokupad.app/${SCF}*tA%20**%20b%20x*aMe`)).toEqual(ok(EASY, 'sudokupad'));
     expect(found(puzzleFromLink(`https://sudokupad.app/${SCF}*x`))).toEqual(['diagonals']);
+    expect(found(puzzleFromLink(`https://sudokupad.app/${SCF}%2Ax`))).toEqual(['diagonals']);
     expect(found(puzzleFromLink(`https://sudokupad.app/${SCF}*wxtTitle`))).toEqual(['windoku', 'diagonals']);
     expect(found(puzzleFromLink(`https://sudokupad.app/${SCF}x`))).toEqual(['diagonals']);
     // a blank grid as SudokuPad's codec writes it; the id its author's notes call blank (scfoooooooooooook) reads, by that codec, with a 6 in r9c7
