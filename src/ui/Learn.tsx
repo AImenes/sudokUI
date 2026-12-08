@@ -225,7 +225,16 @@ function TermLink({
   );
 }
 
-/** running text whose glossary terms open their definition */
+/** punctuation that belongs to the word before it */
+const CLINGS = /^[.,;:!?)\]»”’…]+/;
+
+/**
+ * Running text whose glossary terms open their definition. A term is a
+ * button, which a line may end after even when a full stop or a comma
+ * follows it, so that punctuation would start the next line on its own;
+ * it goes with the term instead, in a span that does not break inside
+ * (.term-run), while the term's own words still wrap.
+ */
 function Linked({
   text,
   onTerm,
@@ -238,17 +247,34 @@ function Linked({
   exclude?: string;
   lt: LearnText;
 }) {
+  const segs = linkGlossary(text, exclude, lt.lang, lt.loc.glossary);
+  /** the punctuation right after the term at i, if any */
+  const clingsTo = (i: number) => {
+    const next = segs[i + 1];
+    return next && !next.term ? (CLINGS.exec(next.text)?.[0] ?? '') : '';
+  };
   return (
     <>
-      {linkGlossary(text, exclude, lt.lang, lt.loc.glossary).map((seg, i) =>
-        seg.term ? (
-          <TermLink key={i} id={seg.term} className="learn-link term" onTerm={onTerm} lt={lt}>
+      {segs.map((seg, i) => {
+        if (!seg.term) {
+          const rest = i > 0 && segs[i - 1].term ? seg.text.slice(clingsTo(i - 1).length) : seg.text;
+          return <React.Fragment key={i}>{rest}</React.Fragment>;
+        }
+        const link = (
+          <TermLink id={seg.term} className="learn-link term" onTerm={onTerm} lt={lt}>
             {seg.text}
           </TermLink>
+        );
+        const cling = clingsTo(i);
+        return cling ? (
+          <span key={i} className="term-run">
+            {link}
+            {cling}
+          </span>
         ) : (
-          <React.Fragment key={i}>{seg.text}</React.Fragment>
-        )
-      )}
+          <React.Fragment key={i}>{link}</React.Fragment>
+        );
+      })}
     </>
   );
 }

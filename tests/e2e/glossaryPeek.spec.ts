@@ -150,3 +150,36 @@ test('long previews remain inside a short window and can scroll', async ({ page 
     return el.scrollTop;
   })).toBeGreaterThan(0);
 });
+
+test.describe('on a phone', () => {
+  test('a glossary term keeps the full stop or comma after it on its line, in every language', async ({ page }) => {
+    // a term is a button, which a line may end after even before a full stop: Linked in src/ui/Learn.tsx keeps the two together
+    for (const root of ['/', '/nb/', '/es/']) {
+      await page.setViewportSize({ width: 432, height: 760 });
+      await page.goto(`${root}#learn=X_WING`);
+      await expect(page.locator('.modal .learn-link.term').first()).toBeVisible();
+      for (const width of [432, 393, 360]) {
+        await page.setViewportSize({ width, height: 760 });
+        await page.waitForTimeout(100);
+        const { split, checked } = await page.evaluate(() => {
+          const split: string[] = [];
+          let checked = 0;
+          for (const term of document.querySelectorAll<HTMLElement>('.modal .learn-link.term')) {
+            const after = term.nextSibling ?? (term.parentElement!.classList.contains('term-run') ? term.parentElement!.nextSibling : null);
+            if (!after || after.nodeType !== Node.TEXT_NODE || !/^[.,;:!?)]/.test(after.textContent ?? '')) continue;
+            checked++;
+            const mark = document.createRange();
+            mark.setStart(after, 0);
+            mark.setEnd(after, 1);
+            const lines = term.getClientRects();
+            const last = lines[lines.length - 1];
+            if (mark.getBoundingClientRect().top > last.top + last.height / 2) split.push(`${term.textContent}${after.textContent![0]}`);
+          }
+          return { split, checked };
+        });
+        expect(checked, `${root} at ${width}`).toBeGreaterThan(50);
+        expect(split, `${root} at ${width}`).toEqual([]);
+      }
+    }
+  });
+});
