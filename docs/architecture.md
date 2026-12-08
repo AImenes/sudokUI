@@ -877,7 +877,8 @@ none of the player's work.
 
 [src/content/manifest.ts](../src/content/manifest.ts) is what a browser reads to install sudokUI. vite.config.ts hands it to vite-plugin-pwa, which writes `dist/manifest.webmanifest`. Since 25 November 2026 it carries:
 
-- **`id`, `start_url` and `scope`, all `/`.** The app is the whole site, and an installed copy keeps its identity if the start address ever changes.
+- **`id`, `start_url` and `scope`, all `/`.** The app is the whole site, and an installed copy keeps its identity if the start address ever changes. The app from Google Play ([android/](../android/README.md)) opens the same site at `/?from=play`, inside that scope; the browser's install keeps starting at `/`.
+- **Three icons:** `icon-192.png` and `icon-512.png`, the rounded square with see-through corners, and `icon-maskable-512.png`, full bleed, with the mark shrunk into the middle 80% circle that every launcher's mask keeps (Android's launchers; Bubblewrap makes the Play app's launcher icon from it). scripts/make-icons.mjs draws all three, and the Play listing's full-square icon, `promo/play/icon-512.png`.
 - **Two shortcuts,** offered by a long press on the installed icon (or a right click in a desktop dock):
   - "Today's daily", `/#daily`, which the app opens as today's daily, whatever the day (src/content/share.ts, `readAppLink`);
   - "Learn", `/#learn=techniques`, the technique guide.
@@ -893,7 +894,7 @@ none of the player's work.
 
 **One language.** A manifest has one `lang`, and the browser shows the shortcuts' names and the screenshots' labels as written, whatever the page's language. So they are in English, for players of nb and es too. A manifest per language would need a different `<link rel="manifest">` on /nb/ and /es/, and an installed app keeps the manifest it was installed from.
 
-tests/manifest.test.ts holds the source: the fields, that each shortcut's address opens what it names, that the pictures are files of their sizes, and that they stay out of the precache. tests/e2e/manifest.spec.ts holds the build: the served manifest, the pictures served at their sizes and missing from sw.js, and both shortcuts opened in the browser.
+tests/manifest.test.ts holds the source: the fields, the icons (the maskable one opaque, its mark inside the safe zone), that each shortcut's address opens what it names, that the pictures are files of their sizes, and that they stay out of the precache. tests/e2e/manifest.spec.ts holds the build: the served manifest, the pictures served at their sizes and missing from sw.js, and both shortcuts opened in the browser.
 
 ## Tests (`tests/`)
 
