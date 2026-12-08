@@ -52,6 +52,9 @@ describe('solve time benchmarks', () => {
     expect(percentileText(0.9995)).toBe('faster than 99.9% of solvers');
     expect(formatSeconds(270)).toBe('4:30');
     expect(formatSeconds(4320)).toBe('1h 12m');
+    expect(formatSeconds(7170)).toBe('2h');
+    expect(formatSeconds(7199, 'nb')).toBe('2 t');
+    expect(formatSeconds(10770, 'es')).toBe('3 h');
     expect(VERDICTS[VERDICTS.length - 1].atLeast).toBe(0);
     expect(SOLVE_TIME_ROWS).toHaveLength(PICKS.length);
     for (const row of SOLVE_TIME_ROWS) expect(row.worldClass < row.typical || row.level).toBeTruthy();

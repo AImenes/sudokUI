@@ -149,7 +149,10 @@ const HOURS: Record<Lang, (h: number, m: number) => string> = {
 /** 4:30 for 270 seconds; past the hour, hours and minutes the language's way */
 export function formatSeconds(seconds: number, lang: Lang = 'en'): string {
   const s = Math.round(seconds);
-  if (s >= 3600) return HOURS[lang](Math.floor(s / 3600), Math.round((s % 3600) / 60));
+  if (s >= 3600) {
+    const mins = Math.round(s / 60);
+    return HOURS[lang](Math.floor(mins / 60), mins % 60);
+  }
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
