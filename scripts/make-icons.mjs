@@ -1,8 +1,21 @@
-// Generates icon-192.png and icon-512.png without any native image deps:
-// draws the sudokUI mark (gradient rounded square + 3x3 grid) pixel by pixel
-// and encodes a minimal PNG using zlib.
+// Generates sudokUI's icons without any native image deps: draws the mark
+// (a gradient square, a 3x3 grid and "UI") pixel by pixel and encodes a
+// minimal PNG using zlib. Run it with `node scripts/make-icons.mjs`; it
+// writes:
+//
+// - public/icon-192.png and public/icon-512.png: the web app's icons
+//   (src/content/manifest.ts, index.html), a rounded square with
+//   see-through corners;
+// - public/icon-maskable-512.png: the manifest's maskable icon, full bleed,
+//   with the mark shrunk into the middle 80% circle that every mask keeps
+//   (the W3C's safe zone). An Android launcher cuts it to its own shape,
+//   and Bubblewrap makes the Play app's launcher icon from it
+//   (android/twa-manifest.json, maskableIconUrl);
+// - promo/play/icon-512.png: the Play Store listing's icon, a full square
+//   with no transparency, as Play asks (it rounds the corners itself).
+//   Uploaded by hand in Play Console (android/README.md); not served.
 import { deflateSync } from 'node:zlib';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -51,8 +64,18 @@ function encodePng(size, pixels) {
   ]);
 }
 
-function drawIcon(size) {
+/** how far the maskable icon shrinks the mark: its grid's corners then sit
+ * at 0.33 of the size from the middle, inside the safe zone's 0.4 */
+const MASKABLE_MARK_SCALE = 0.8;
+
+/**
+ * One icon, size x size. `fullBleed` paints the whole square (no rounded,
+ * see-through corners); `markScale` shrinks the grid and the "UI" about
+ * the middle, leaving the gradient where it was.
+ */
+function drawIcon(size, { fullBleed = false, markScale = 1 } = {}) {
   const px = Buffer.alloc(size * size * 4);
+  const mid = size / 2;
   const radius = size * 0.215;
   const gridMin = size * 0.207;
   const gridMax = size * 0.793;
@@ -66,7 +89,7 @@ function drawIcon(size) {
       // rounded-rect mask
       const cx = Math.max(radius - x, x - (size - 1 - radius), 0);
       const cy = Math.max(radius - y, y - (size - 1 - radius), 0);
-      if (cx * cx + cy * cy > radius * radius) {
+      if (!fullBleed && cx * cx + cy * cy > radius * radius) {
         px[i + 3] = 0;
         continue;
       }
@@ -76,15 +99,19 @@ function drawIcon(size) {
       let g = Math.round(0x8f + (0x74 - 0x8f) * t);
       let b = Math.round(0xe0 + (0xd8 - 0xe0) * t);
 
-      const inGrid = x >= gridMin && x <= gridMax && y >= gridMin && y <= gridMax;
+      // where this pixel falls on the mark at full size (exactly x and y
+      // when markScale is 1, so the web icons come out as they always have)
+      const mx = mid + (x - mid) / markScale;
+      const my = mid + (y - mid) / markScale;
+      const inGrid = mx >= gridMin && mx <= gridMax && my >= gridMin && my <= gridMax;
       if (inGrid) {
         const onBorder =
-          x - gridMin < borderW ||
-          gridMax - x < borderW ||
-          y - gridMin < borderW ||
-          gridMax - y < borderW;
-        const gx = (x - gridMin) % cell;
-        const gy = (y - gridMin) % cell;
+          mx - gridMin < borderW ||
+          gridMax - mx < borderW ||
+          my - gridMin < borderW ||
+          gridMax - my < borderW;
+        const gx = (mx - gridMin) % cell;
+        const gy = (my - gridMin) % cell;
         const onLine =
           (gx < gridW / 2 || cell - gx < gridW / 2 || gy < gridW / 2 || cell - gy < gridW / 2) &&
           !onBorder;
@@ -101,9 +128,9 @@ function drawIcon(size) {
       const by = size * 0.355;
       const bw = size * 0.40;
       const bh = size * 0.29;
-      if (x >= bx && x <= bx + bw && y >= by && y <= by + bh) {
-        const u = (x - bx) / bw; // 0..1 across the glyph box
-        const v = (y - by) / bh;
+      if (mx >= bx && mx <= bx + bw && my >= by && my <= by + bh) {
+        const u = (mx - bx) / bw; // 0..1 across the glyph box
+        const v = (my - by) / bh;
         const inU =
           (u <= 0.16 && v <= 1) || // U left bar
           (u >= 0.44 && u <= 0.6) || // U right bar
@@ -124,5 +151,10 @@ function drawIcon(size) {
 
 for (const size of [192, 512]) {
   writeFileSync(join(here, '../public', `icon-${size}.png`), drawIcon(size));
-  console.log(`wrote icon-${size}.png`);
+  console.log(`wrote public/icon-${size}.png`);
 }
+writeFileSync(join(here, '../public/icon-maskable-512.png'), drawIcon(512, { fullBleed: true, markScale: MASKABLE_MARK_SCALE }));
+console.log('wrote public/icon-maskable-512.png');
+mkdirSync(join(here, '../promo/play'), { recursive: true });
+writeFileSync(join(here, '../promo/play/icon-512.png'), drawIcon(512, { fullBleed: true }));
+console.log('wrote promo/play/icon-512.png');

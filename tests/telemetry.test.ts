@@ -36,8 +36,11 @@ import {
   POINTS_MAX,
   BODY_MAX,
   RATE_LIMIT,
+  SOURCES,
+  openedByPlayApp,
   TelemetryEvent
 } from '../worker/telemetry';
+import { PLAY_PACKAGE, PLAY_START } from '../src/content/googlePlay';
 import { levelsQuery, timesQuery, countriesQuery, versionsQuery, hoursQuery, landingDaysQuery } from '../worker/adminMore';
 import { CREATE_GAME_DAYS, gameDaysQuery } from '../worker/gameDays';
 import {
@@ -184,6 +187,27 @@ describe('the telemetry route', () => {
       { indexes: ['completed'], blobs: ['Hard', 'tab', '1.0.0', ''], doubles: [36, 1, 0, 0, 0, 0] }
     ]);
     expect(JSON.stringify(events.points)).not.toContain('203.0.113.9');
+  });
+
+  it('takes a line from sudokUI’s app from Google Play, its source play, and no source off the list', async () => {
+    expect(SOURCES).toEqual(['pwa', 'tab', 'play']);
+    const events = memoryEvents();
+    const lines = [good({ source: 'play' }), shared({ source: 'play' }), good({ event: 'started', bucket: 0, source: 'play', kind: 'new', lang: 'nb' })];
+    const res = (await handleTelemetry(post(lines), events, { country: 'NO' }))!;
+    expect(res.status).toBe(204);
+    // the source in its slot, as the installed app's and a tab's are; the standalone flag as sent
+    expect(events.points.map((p) => [p.indexes[0], p.blobs[1], p.doubles[2]])).toEqual([
+      ['completed', 'play', 0],
+      ['shared', 'play', 0],
+      ['started', 'play', 0]
+    ]);
+    // the list stays closed: nothing near it is taken
+    for (const source of ['Play', 'PLAY', 'play ', 'googleplay', 'twa', 'android', PLAY_PACKAGE, '', 1, null, true]) {
+      expect(checkEvent(good({ source })), String(source)).toBeNull();
+      expect(checkEvent(shared({ source })), String(source)).toBeNull();
+    }
+    expect((await handleTelemetry(post([good({ source: 'play' }), good({ source: 'twa' })]), events))!.status).toBe(400);
+    expect(events.points).toHaveLength(3);
   });
 
   it("takes the eight band names an app from before HoDoKu's five sends, and writes each as its level", async () => {
@@ -480,6 +504,56 @@ describe('the landing count', () => {
       ''
     ])
       expect(isLanding(landing(`/p/${EASY}`, { 'user-agent': agent })), agent).toBe(false);
+  });
+
+  it('counts no landing when sudokUI’s app from Google Play opens the site, by its marker or by its own name as the referrer; any other Android app keeps its word', async () => {
+    const android = 'Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+    const app = `android-app://${PLAY_PACKAGE}`;
+    const opened = (path: string, headers: Record<string, string> = {}) => landing(path, { 'user-agent': android, ...headers });
+    // the start address, the app's own name as the referrer, or both; on any page, and with other parameters
+    for (const request of [
+      opened(PLAY_START),
+      opened(PLAY_START, { referer: `${app}/` }),
+      opened('/', { referer: app }),
+      opened('/', { referer: `${app}/` }),
+      opened('/nb/', { referer: 'android-app://APP.SUDOKUI/' }),
+      opened(`/p/${EASY}?b=easy&from=play`),
+      opened('/?utm_source=reddit&from=play')
+    ]) {
+      expect(openedByPlayApp(request), request.url).toBe(true);
+      expect(isLanding(request), request.url).toBe(false);
+    }
+    // so a home page, a share page and the calendar's page write nothing for it
+    const events = memoryEvents();
+    const homes = { ASSETS: { fetch: async (request: Request) => new Response(`home ${new URL(request.url).pathname}`, { status: 200 }) }, EVENTS: events };
+    await handleRequest(opened(PLAY_START, { referer: `${app}/` }), homes);
+    await handleRequest(opened('/', { referer: `${app}/` }), homes);
+    await handleRequest(opened('/es/?from=play'), homes);
+    await handleRequest(opened(`/p/${EASY}?from=play`), assets({ EVENTS: events }));
+    await handleRequest(opened('/advent/?from=play'), assets({ EVENTS: events }));
+    expect(events.points).toHaveLength(0);
+    // not the marker, nor the app: another value, another parameter, the marker after the #, a site or another package that looks like it
+    for (const request of [
+      opened('/?from=playstore'),
+      opened('/?from=Play'),
+      opened('/?source=play'),
+      opened('/#from=play'),
+      opened('/', { referer: 'https://app.sudokui/' }),
+      opened('/', { referer: 'android-app://app.sudokui.beta/' }),
+      opened('/', { referer: 'android-app://com.example.app.sudokui/' })
+    ]) {
+      expect(openedByPlayApp(request), request.url).toBe(false);
+      expect(isLanding(request), request.url).toBe(true);
+    }
+    // any other Android app keeps its word, and its landing is counted
+    expect(landingWord(opened('/', { referer: 'android-app://com.whatsapp/' }))).toBe('chat');
+    expect(landingWord(opened('/', { referer: 'android-app://com.example.unknown/' }))).toBe('other');
+    await handleRequest(opened('/', { referer: 'android-app://com.whatsapp/' }), homes);
+    await handleRequest(opened('/?from=playground', { referer: 'android-app://com.google.android.gm/' }), homes);
+    expect(events.points.map((p) => [p.blobs[1], p.blobs[4]])).toEqual([
+      ['home', 'chat'],
+      ['home', 'mail']
+    ]);
   });
 
   it('writes a landing point from the share route, with the band and which address it was', async () => {
@@ -1139,12 +1213,12 @@ describe('the dashboard', () => {
     expect(html).toContain('<dt>Returning players</dt><dd>25%</dd>');
     expect(html).toContain('<dt>Shares, last 7 days</dt><dd>4</dd><small>2 through the share sheet, 2 copied</small>');
     expect(html).toContain('<dt>Landings per share</dt><dd>1.25</dd>');
-    // the plan's fourteen numbers, and today's six beside yesterday's: no door games or calendar page in October
-    expect(html.match(/<dt>/g)).toHaveLength(14 + 6);
+    // the plan's fifteen numbers, and today's six beside yesterday's: no door games or calendar page in October
+    expect(html.match(/<dt>/g)).toHaveLength(15 + 6);
     // today's row in the every-day table and in the games begun per day
     expect(html.match(/<tr class="today">/g)).toHaveLength(2);
     expect(html).toContain('<th>Shares</th><th>Landings</th>');
-    expect(html).toContain('<td>2026-10-12</td><td>10</td><td>5</td><td>1</td><td>3</td><td>1</td><td>5</td><td>0</td><td>3</td><td>1</td>');
+    expect(html).toContain('<td>2026-10-12</td><td>10</td><td>5</td><td>1</td><td>3</td><td>0</td><td>1</td><td>5</td><td>0</td><td>3</td><td>1</td>');
     // what was shared, every kind in the list's order, and where landings came from, the most first
     expect(html).toContain('<tr><td>Puzzle link (Share)</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>');
     expect(html).toContain('<tr><td>Challenge (win screen)</td><td>2</td><td>1</td><td>0</td><td>3</td></tr>');
@@ -1219,7 +1293,40 @@ describe('the dashboard', () => {
     expect(html).toContain('<tr><td>Lemmy or Mastodon</td><td>0</td><td>1</td><td>1</td><td>13%</td></tr>');
     // the every-day table's home column
     expect(html).toContain('<th>Landings</th><th>On a home page</th>');
-    expect(html).toContain('<td>2026-10-12</td><td>6</td><td>2</td><td>0</td><td>2</td><td>2</td><td>7</td><td>5</td><td>1</td><td>0</td>');
+    expect(html).toContain('<td>2026-10-12</td><td>6</td><td>2</td><td>0</td><td>2</td><td>0</td><td>2</td><td>7</td><td>5</td><td>1</td><td>0</td>');
+  });
+
+  it('counts the solves in sudokUI’s app from Google Play in a column of their own, beside the installed app’s', () => {
+    const rows = [
+      ...ROWS,
+      row('2026-10-12', 'started', 'play', { n: 3, kind: 'new', via: 'en' }),
+      row('2026-10-12', 'completed', 'play', { n: 2, kind: 'new', via: 'en' }),
+      // practice stays out of the plan's numbers, in the Play app as anywhere
+      row('2026-10-12', 'completed', 'play', { n: 5, kind: 'practice', via: 'en' })
+    ];
+    const m = metricsOf(rows, NOW());
+    const day = m.days.find((d) => d.day === '2026-10-12')!;
+    expect([day.completed, day.completedStandalone, day.completedPlay]).toEqual([8, 3, 2]);
+    expect([m.week.completed, m.week.standalone, m.week.play]).toEqual([8, 3, 2]);
+    expect(m.week.playShare).toBeCloseTo(0.25);
+    expect(m.week.installedShare).toBeCloseTo(3 / 8);
+    expect([m.month.completed, m.month.play]).toEqual([12, 2]);
+    const html = renderAdmin(m);
+    expect(html).toContain('<dt>Solved in installed app</dt><dd>38%</dd><small>3 of 8, played from a home-screen or desktop icon added through the browser; not a count of installs</small>');
+    expect(html).toContain("<dt>Solved in the Play app</dt><dd>25%</dd><small>2 of 8, played in sudokUI's app from Google Play; not a count of installs</small>");
+    expect(html).toContain('solved in the installed app 58% and in the Play app 17%.</p>');
+    // the every-day table: its own column after the installed app's
+    expect(html).toContain('<th>In installed app</th><th>In Play app</th><th>Shares</th>');
+    expect(html).toContain('<td>2026-10-12</td><td>13</td><td>7</td><td>1</td><td>3</td><td>2</td><td>1</td><td>5</td><td>0</td><td>3</td><td>1</td>');
+    // and the notes say what it is, that a link opened in it says play too and a reload it makes itself keeps it, and that its opening is no landing, nor a link it opens
+    expect(html).toContain("In Play app is the completed games played in sudokUI's app from Google Play");
+    expect(html).toContain('any sudokui.app link tapped in another app that the phone opens in it, with a marker, from=play');
+    expect(html).toContain("puts back when it reloads itself, as for an update's Reload");
+    expect(html).toContain("sudokUI's app from Google Play opening the site is none");
+    expect(html).toContain('and so is a share or daily link tapped in another app on a phone with the Play app');
+    expect(html).toContain('In installed app, In Play app, New and Returning');
+    // with no Play app line, a zero, as before the app
+    expect(renderAdmin(metricsOf(ROWS, NOW()))).toContain("<dt>Solved in the Play app</dt><dd>0%</dd><small>0 of 6, played in sudokUI's app from Google Play; not a count of installs</small>");
   });
 
   it('is an unknown path without its four secrets, or without a valid Access token, wherever it is reached', async () => {
@@ -1672,6 +1779,84 @@ describe('the privacy page', () => {
     }
     // what the sentence names is what the table holds: the day, games begun and completed, practice's and the late solves apart
     expect(CREATE_GAME_DAYS).toContain('(day TEXT NOT NULL PRIMARY KEY, begun INTEGER NOT NULL DEFAULT 0, completed INTEGER NOT NULL DEFAULT 0, completed_offline INTEGER NOT NULL DEFAULT 0, practice_begun INTEGER NOT NULL DEFAULT 0, practice_completed INTEGER NOT NULL DEFAULT 0)');
+  });
+
+  it('names sudokUI’s app from Google Play: on the play and share lines, among the openings that count no landing, and in a section of its own after them, in every language', () => {
+    const PLAY = {
+      en: {
+        field: 'whether the app runs installed, as the app from Google Play, or in a browser tab',
+        old: 'whether the app runs installed or in a browser tab',
+        landing: 'or when sudokUI’s app from Google Play opens it (below);',
+        heading: 'The app from Google Play',
+        words: [
+          'is this website, opened by your phone’s browser in a window of its own',
+          'it asks for no Android permissions',
+          'with one marker in the address, from=play, the same on every phone',
+          'and puts the same marker on a sudokui.app link you tap in another app when your phone opens that link in the app',
+          'The marker is kept in memory while the page is open and taken out of the address at once; when the page reloads itself, to take a new version for instance, it puts the marker back in the address for that reload',
+          'Nothing is stored for it on your device, except that a line kept while you are offline, with “Help count plays, including offline ones” on, says the app from Google Play',
+          'Opening the app, or a link in it, is not counted as a landing: the server knows the opening by the same marker, or by the app’s name, android-app://app.sudokui',
+          'and writes down neither',
+          'the same in the app and in the browser',
+          'under Google’s own privacy policy'
+        ]
+      },
+      nb: {
+        field: 'om appen kjører installert, som appen fra Google Play eller i en nettleserfane',
+        old: 'om appen kjører installert eller i en nettleserfane',
+        landing: 'eller når sudokUI-appen fra Google Play åpner den (se under);',
+        heading: 'Appen fra Google Play',
+        words: [
+          'er dette nettstedet, åpnet av nettleseren på telefonen din i et eget vindu',
+          'den ber ikke om noen Android-tillatelser',
+          'med én markør i adressen, from=play, den samme på alle telefoner',
+          'og setter den samme markøren på en sudokui.app-lenke du trykker på i en annen app, når telefonen din åpner lenken i appen',
+          'Markøren holdes i minnet mens siden er åpen, og tas ut av adressen med en gang; når siden laster seg inn på nytt av seg selv, for eksempel for å ta i bruk en ny versjon, setter den markøren tilbake i adressen for den omlastingen',
+          'Ingenting lagres for den på enheten din, bortsett fra at en linje som tas vare på mens du er uten nett, med «Hjelp til å telle spill, også uten nett» på, sier appen fra Google Play',
+          'Å åpne appen, eller en lenke i den, telles ikke som en landing: tjeneren kjenner igjen åpningen på den samme markøren, eller på navnet til appen, android-app://app.sudokui',
+          'og skriver ned ingen av delene',
+          'de samme i appen og i nettleseren',
+          'etter Googles egne personvernregler'
+        ]
+      },
+      es: {
+        field: 'si la app funciona instalada, como la app de Google Play o en una pestaña del navegador',
+        old: 'si la app funciona instalada o en una pestaña del navegador',
+        landing: 'ni cuando la abre la app de sudokUI de Google Play (más abajo);',
+        heading: 'La app de Google Play',
+        words: [
+          'es este sitio web, abierto por el navegador de tu móvil en una ventana propia',
+          'no pide ningún permiso de Android',
+          'con una marca en la dirección, from=play, la misma en todos los móviles',
+          'y pone la misma marca en un enlace de sudokui.app que toques en otra app, cuando tu móvil abre ese enlace en la app',
+          'La marca se mantiene en memoria mientras la página está abierta y se quita de la dirección al instante; cuando la página se recarga por sí misma, por ejemplo para usar una versión nueva, vuelve a poner la marca en la dirección para esa recarga',
+          'No se guarda nada por ella en tu dispositivo, salvo que una línea guardada mientras estás sin conexión, con «Ayudar a contar partidas, también sin conexión» activado, dice la app de Google Play',
+          'Abrir la app, o un enlace en ella, no cuenta como una llegada: el servidor reconoce esa apertura por la misma marca, o por el nombre de la app, android-app://app.sudokui',
+          'y no anota ninguno de los dos',
+          'los mismos en la app y en el navegador',
+          'según la política de privacidad de Google'
+        ]
+      }
+    };
+    for (const lang of HOME_LANGS) {
+      const c = PRIVACY[lang];
+      const p = PLAY[lang];
+      const text = c.sections.flatMap((s) => s.paragraphs).join(' ');
+      // the play line and the share line, each once, and the old words nowhere
+      expect(c.sections[0].paragraphs[0], lang).toContain(p.field);
+      expect(text.split(p.field), lang).toHaveLength(3);
+      expect(text, lang).not.toContain(p.old);
+      // among the openings that count no landing, pointing at the section, which comes next
+      const landings = c.sections.findIndex((s) => s.paragraphs.some((x) => x.includes(p.landing)));
+      expect(landings, lang).toBeGreaterThan(0);
+      const section = c.sections[landings + 1];
+      expect(section.heading, lang).toBe(p.heading);
+      for (const words of p.words) expect(section.paragraphs.join(' '), `${lang} ${words}`).toContain(words);
+    }
+    // what it names is what the code reads
+    expect(PLAY_PACKAGE).toBe('app.sudokui');
+    expect(PLAY_START).toBe('/?from=play');
+    expect(SOURCES).toContain('play');
   });
 
   it('leaves no English in the Norwegian and Spanish copy', () => {

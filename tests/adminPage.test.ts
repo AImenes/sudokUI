@@ -191,21 +191,39 @@ describe('today so far, at the top of the dashboard', () => {
 /** a note's sentences: a note may now be split between a line in view and a folded one, but every sentence must be there */
 const sentences = (text: string) => text.split(/(?<=[.!?;:])\s+(?=[A-Z"(/])/).filter((s) => s.trim());
 
+/**
+ * What sudokUI's app from Google Play changed on purpose (8 December
+ * 2026): a column of its own beside the installed app's, in the Every day
+ * table and the versions', which the page's rows are read without; and
+ * the words that name it beside the installed app, each an old note or
+ * sentence as the page says it now
+ */
+const PLAY_COLUMNS = ['In Play app', 'Play app'];
+const asNow = (text: string) =>
+  text
+    .replace(/(solved in the installed app \d+%)\.$/, '$1 and in the Play app 0%.')
+    .replace('In installed app, New and Returning', 'In installed app, In Play app, New and Returning')
+    .replace('played from a home-screen or desktop icon;', 'played from a home-screen or desktop icon added through the browser;')
+    .replace(
+      'mostly a first visit. ',
+      "mostly a first visit. sudokUI's app from Google Play opening the site is none, as a click inside the site is none, and so is a share or daily link tapped in another app on a phone with the Play app, which the phone opens in it: its address carries from=play, and the browser may name the app, android-app://app.sudokui, as the referrer; either is enough. Such a link's word (chat, mail) is lost; the app's browser mostly holds sudokUI already, which counts none either. "
+    );
+
 describe('the page keeps everything it had', () => {
   const pages = (before as unknown as { pages: Record<string, PageParts> }).pages;
 
   for (const [at, old] of Object.entries(pages)) {
     it(`still holds every note, tile and table row the page had, ${at}`, async () => {
       const html = await samplePage(new Date(at));
-      const now = partsOf(html);
+      const now = partsOf(html, PLAY_COLUMNS);
       const text = textOf(html);
       expect(old.explanations.length).toBeGreaterThan(30);
-      for (const note of old.explanations) for (const s of sentences(note)) expect(text, note.slice(0, 80)).toContain(s);
+      for (const note of old.explanations) for (const s of sentences(note)) expect(text, note.slice(0, 80)).toContain(asNow(s));
       // every note is still one paragraph but these, split between a line in view and a folded note, or between two sections,
       // or moved: the goal's (its chart's legend in view), the foot of the page's (the landings' words went to the landings),
       // practice's (the days it covers before it), the versions' and the hours' (now the line of their closed box, said once),
       // the calendar's (where it stands in view)
-      const split = old.explanations.filter((n) => !now.explanations.includes(n)).map((n) => n.split(/[:.]/)[0]);
+      const split = old.explanations.filter((n) => !now.explanations.includes(asNow(n))).map((n) => n.split(/[:.]/)[0]);
       expect(split).toEqual([
         'Games begun',
         "Today's row is the day so far",
@@ -269,15 +287,29 @@ describe('the page keeps everything it had', () => {
     expect(cueBefore('Door')).toBe('c8');
     expect(cueBefore('Kind of game')).toBe('c6');
     expect(cueBefore('Shared')).toBe('c5');
-    expect(cueBefore('Version')).toBe('c5 box');
+    expect(cueBefore('Version')).toBe('c6 box');
     expect(cueBefore('00')).toBe('c13');
     for (const rule of ['.swipe{display:none', '.swipe.c13{display:block}', '@media (max-width:700px){.swipe.c6{display:block}}', '@media (max-width:940px){.swipe.c8{display:block}}']) expect(html).toContain(rule);
     // an ISO date in small print or a note never breaks at its hyphens
     expect(html).toContain('7-day average to <span class="nw">2026-11-30</span>; the goal is 100 by <span class="nw">2027-01-31</span>');
     expect(html).toContain('.nw{white-space:nowrap}');
     // every day and the games begun per day: today first, then yesterday
-    const days = [...html.matchAll(/<tr( class="today")?><td>(2026-1[12]-\d\d)<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><\/tr>/g)].map((m) => `${m[2]}${m[1] ? ' today' : ''}`);
+    const days = [...html.matchAll(/<tr( class="today")?><td>(2026-1[12]-\d\d)<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><td>[\d,]+<\/td><\/tr>/g)].map((m) => `${m[2]}${m[1] ? ' today' : ''}`);
     expect(days.slice(0, 2)).toEqual(['2026-12-01 today', '2026-11-30']);
+  });
+
+  it("shows the Play app's games beside the installed app's: the tile, the month's line and the Every day column", async () => {
+    // the made-up month has them from 2 December (adminSample.ts, PLAY_FROM), a quarter of what a tab played
+    const html = await samplePage(new Date('2026-12-07T10:00:00Z'));
+    expect(html).toMatch(/<dt>Solved in the Play app<\/dt>\s*<dd>14%<\/dd>\s*<small>49 of 348, played in sudokUI's app from Google Play; not a count of installs<\/small>/);
+    expect(html).toMatch(/solved in the installed app \d+% and in the Play app [1-9]\d?%\.<\/p>/);
+    expect(html).toContain('<th>In installed app</th><th>In Play app</th><th>Shares</th>');
+    const row = (day: string) => html.match(new RegExp(`<tr(?: class="today")?><td>${day}</td>((?:<td>[\\d,]+</td>){10})</tr>`))![1].match(/[\d,]+/g)!.map((n) => Number(n.replace(/,/g, '')));
+    // Day | Starts, Completed, Offline, In installed app, In Play app, ...: some on the 6th, none on the 1st
+    expect(row('2026-12-06')[4]).toBeGreaterThan(0);
+    expect(row('2026-12-01')[4]).toBe(0);
+    // the installed app's count is the standalone one, apart from the Play app's
+    expect(row('2026-12-06')[3]).toBeGreaterThan(0);
   });
 
   it('folds every long note into a closed <details> with a one-line summary, and keeps only short lines in view', async () => {

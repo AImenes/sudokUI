@@ -8,6 +8,7 @@ import React from 'react';
 import { translator, makeTranslator, rich } from '../content/i18n';
 import type { Translator } from '../content/i18n';
 import { play, setClearing } from '../state/play';
+import { putPlayMarkerBack } from '../state/dailyStats';
 
 const GAME_KEY = 'sudokui-game-v1';
 const ISSUES = 'github.com/AImenes/sudokUI/issues';
@@ -86,6 +87,11 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
+    // a page the app from Google Play opened comes up as one again
+    const reload = () => {
+      putPlayMarkerBack();
+      window.location.reload();
+    };
     const reset = async () => {
       // only the page that holds the play writes the save (src/state/play.ts):
       // a view takes the play first, as Play here does, and then clears; it
@@ -104,7 +110,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       } catch {
         /* storage unavailable: a reload is all that is left */
       }
-      window.location.reload();
+      reload();
     };
     const t = panelTranslator();
     return (
@@ -117,7 +123,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
         </p>
         <p className="crash-detail">{String(error.message || error)}</p>
         <div className="hint-actions">
-          <button onClick={() => window.location.reload()}>{t('Reload')}</button>
+          <button onClick={reload}>{t('Reload')}</button>
           <button className="ghost" onClick={() => void reset()} title={t('Clears the saved game only; settings and your record stay')}>
             {t('Clear the board and reload')}
           </button>

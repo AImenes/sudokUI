@@ -1,0 +1,35 @@
+# The app from Google Play (android/README.md). Only what Bubblewrap
+# generated from twa-manifest.json is kept; nothing a build makes, and never
+# a key.
+
+# signing keys: the upload key lives outside the repository
+# (twa-manifest.json, signingKey: ../../sudokui-upload.keystore), and none
+# may ever land here by mistake
+*.keystore
+*.jks
+*.p12
+*.pem
+
+# what `bubblewrap build` writes: the bundle for Play, the phone's APK, the
+# signature sidecar apksigner leaves beside it
+*.aab
+*.apk
+*.idsig
+
+# Gradle's and Android Studio's own folders, and the machine's SDK path
+build/
+.gradle/
+.idea/
+.cxx/
+.kotlin/
+captures/
+*.iml
+local.properties
+
+# Bubblewrap's store icon, made from the rounded web icon with see-through
+# corners: Play's listing takes promo/play/icon-512.png instead
+store_icon.png
+
+# what `bubblewrap fingerprint` writes here; the file the site serves is
+# public/.well-known/assetlinks.json
+assetlinks.json

@@ -7,6 +7,14 @@
 //
 // - `id`, `start_url` and `scope`: the app is the whole site, and an
 //   installed copy is known by its id however its start address changes.
+//   The app from Google Play (android/twa-manifest.json) opens the same
+//   site at its own start address, /?from=play, which is inside this scope;
+//   the browser's install keeps starting at /.
+// - `icons`: the rounded square for a browser's own use (public/icon-*.png,
+//   with see-through corners), and a full-bleed maskable one whose mark
+//   sits in the middle 80% that every launcher's mask keeps, for Android's
+//   launchers and the Play app's icon (scripts/make-icons.mjs draws all
+//   three).
 // - `shortcuts`: what a long press on the installed icon offers. Today's
 //   daily (#daily, which the app opens as today's: src/content/share.ts,
 //   readAppLink) and Learn (#learn=techniques, the technique guide:
@@ -17,6 +25,9 @@
 //   one for phones and a wide one for laptops. The service worker never
 //   precaches them (SCREENSHOTS_GLOB in vite.config.ts's globIgnores):
 //   only the install sheet shows them.
+
+/** the maskable icon, under public/ and dist/: full bleed, the mark inside the safe zone */
+export const MASKABLE_ICON = 'icon-maskable-512.png';
 
 /** the folder of the install sheet's pictures, under public/ and dist/ */
 export const SCREENSHOTS_DIR = 'screenshots';
@@ -56,7 +67,7 @@ export const WEB_MANIFEST = {
   icons: [
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    { src: MASKABLE_ICON, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
   ],
   shortcuts: [
     {

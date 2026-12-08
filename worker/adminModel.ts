@@ -32,7 +32,10 @@ export interface DayRow {
   completedOffline: number;
   completedOptin: number;
   completedOptinOffline: number;
+  /** of them, played in the app installed from the browser (display-mode: standalone) */
   completedStandalone: number;
+  /** of them, played in sudokUI's app from Google Play (the source play, from December 2026) */
+  completedPlay: number;
   /** landings on every page counted: the share pages and the home pages */
   landings: number;
   landingsDaily: number;
@@ -76,9 +79,12 @@ export interface Totals {
   /** completed plus the estimate */
   total: number;
   completionRate: number | null;
-  /** completions played from the installed app (display-mode: standalone): a home-screen or desktop icon, not a store */
+  /** completions played from the app installed from the browser (display-mode: standalone): a home-screen or desktop icon, not a store */
   standalone: number;
   installedShare: number | null;
+  /** completions played in sudokUI's app from Google Play, and their share; apart from the installed app's above */
+  play: number;
+  playShare: number | null;
   optinOnline: number;
   optinOffline: number;
   landings: number;

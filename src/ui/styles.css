@@ -3273,6 +3273,16 @@ kbd {
   text-decoration-style: solid;
 }
 
+/* a term and the full stop or comma right after it, never split across
+   two lines (Linked in Learn.tsx); the term's own words still wrap */
+.term-run {
+  white-space: nowrap;
+}
+
+.term-run > .learn-link {
+  white-space: normal;
+}
+
 /* a glossary term's definition, floating by the term the mouse rests on
    (placed against the screen by TermPeek in Learn.tsx) */
 .term-peek {

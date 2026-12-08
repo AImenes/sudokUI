@@ -59,6 +59,7 @@ const empty = (day: string): DayRow => ({
   completedOptin: 0,
   completedOptinOffline: 0,
   completedStandalone: 0,
+  completedPlay: 0,
   landings: 0,
   landingsDaily: 0,
   landingsHome: 0,

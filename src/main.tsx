@@ -13,13 +13,18 @@ import './ui/styles.css';
 import { useGame, asRead } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
-import { useDailyStats } from './state/dailyStats';
+import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
 import { followPlainRatings } from './state/playerRating';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
 import { useSettings, applySeason } from './state/settings';
 import { startLocales, langOfPath, langRoot } from './content/i18n';
 import { reloadMark, cameBack, entryState } from './ui/links';
+
+// sudokUI's app from Google Play opens /?from=play: the marker is read
+// first, kept in memory for this page's lines, and taken out of the
+// address before anything else reads it (src/state/dailyStats.ts)
+takePlayMarker();
 
 // /nb/ and /es/ are the app in Norwegian and Spanish, the addresses search
 // engines show for those languages: arriving there chooses the language.
@@ -80,6 +85,8 @@ const updateSW = registerSW({
 // every set, even one that changes nothing and so wakes no listener)
 useAppStatus.getState().setReload(() => {
   update.pressed = true;
+  // a page the app from Google Play opened comes up as one again
+  putPlayMarkerBack();
   void reloadIntoLatest(
     () => updateSW(true),
     () => useGame.setState((s) => s)
@@ -103,6 +110,7 @@ if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
     } catch {
       /* an origin that allows no history state: it starts as any page does */
     }
+    putPlayMarkerBack();
   });
 }
 
@@ -240,6 +248,7 @@ play.hooks = {
     } catch {
       /* an origin that allows no path of its own: the reload reads the hash */
     }
+    putPlayMarkerBack();
     window.location.reload();
   },
   lost: (away) => {

@@ -6,8 +6,10 @@
 // when a shared position or a pasted grid opens with entries on it (a
 // game opened and never touched is not counted; gameStore.ts) and a
 // `completed` line when it is solved, each with the band, the time in
-// 15-second buckets, whether display-mode: standalone matched, the app's
-// version, where it ran (the installed app or a tab), what kind of game
+// 15-second buckets, whether it ran as the app installed from the browser
+// (display-mode: standalone matched), the app's version, where it ran
+// (the installed app, sudokUI's app from Google Play, or a tab:
+// dailyStats.ts, playedFrom), what kind of game
 // it was (the daily, a new puzzle, practice, or one opened from a shared
 // link, or a door of the advent calendar; gameStore.ts, kindOf) and the
 // app's language, and for a door of the calendar its number, 1 to 24.
@@ -53,7 +55,7 @@ import { create } from 'zustand';
 import type { Level } from '../engine/ratings';
 import { useSettings, type Lang } from './settings';
 import { bucketOf, localDateKey } from '../content/dailies';
-import { playedFrom } from './dailyStats';
+import { playedFrom, type PlayedFrom } from './dailyStats';
 import { play } from './play';
 
 export const TELEMETRY_API = '/api/t';
@@ -78,10 +80,11 @@ export interface PlayEvent {
   band: Level;
   /** the time in 15-second buckets, capped like the daily's; 0 for a start and a share */
   bucket: number;
-  /** display-mode: standalone matched */
+  /** the app installed from the browser: display-mode: standalone matched, outside the app from Google Play, whose lines say play and false here whatever its window matches */
   standalone: boolean;
   version: string;
-  source: 'pwa' | 'tab';
+  /** the app from Google Play, the app installed from the browser, or a tab (worker/telemetry.ts, SOURCES) */
+  source: PlayedFrom;
   /** kept while offline and sent later: opt-in only */
   offline?: boolean;
   /** the switch is on */
