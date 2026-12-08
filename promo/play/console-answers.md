@@ -119,7 +119,7 @@ The app from Google Play starts at `/?from=play` (`PLAY_START` in `src/content/g
 
 ### The call for testers
 
-Until 1 March 2027 the privacy page has a second paragraph under "The app from Google Play": in a browser tab on an Android phone or tablet, the top of the app's footer asks for testers and links the testers' group on Google Groups (`src/ui/testersNote.tsx`). **Nothing new to declare.** The line is never shown in the app from Google Play (its marker, or its window as an installed app); whether to show it is worked out on the phone from the browser's user agent and the date, and nothing is sent or kept for it. The link is a plain one with no referrer, and a tap on it sends nothing to sudokui.app. Joining the group happens on Google's site, under Google's own policy, and is the test's, not the app's.
+Until 1 March 2027 the privacy page has a second paragraph under "The app from Google Play": in a browser tab on an Android phone or tablet, the top of the app's footer asks for testers and links the testers' group on Google Groups (`src/ui/testersNote.tsx`). **Nothing new to declare.** The line is never shown in the app from Google Play (its marker, or its window as an installed app); whether to show it is worked out on the phone from the browser's user agent, whether sudokUI runs as an app, and the date, and nothing is sent or kept for it. The link is a plain one with no referrer, and a tap on it sends nothing to sudokui.app. Joining the group happens on Google's site, under Google's own policy, and is the test's, not the app's.
 
 **The rule from now on** (the plan's): whenever `src/content/privacy.ts` changes, re-check this form in the same week. A wrong Data safety answer is a breach of Play's policy, not just a stale page.
 

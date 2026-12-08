@@ -3237,6 +3237,13 @@ kbd {
   max-width: 36em;
 }
 
+/* its link sits inside a sentence, so it is underlined, not told apart by
+   colour alone (as .dialog-note .link-button) */
+.app-footer .testers-note a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ---------- learn: techniques, glossary, rating ---------- */
 /* long-form reading: a wider dialog, body-colour text and a roomier line */
 .modal.wide {

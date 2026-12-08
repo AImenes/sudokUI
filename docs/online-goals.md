@@ -1285,8 +1285,12 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   plays as after a reload the browser makes itself, so leaving it out
   keeps the line out of the Play app every time; still not
   `document.referrer`, as above), and not on an iPhone, an iPad or a
-  computer. All of it is read on the device and none of it is sent or
-  kept (principle 3); the link is a plain `<a target="_blank"
+  computer. Nor on an Android tablet whose browser asks for the desktop
+  site, as Chrome does by default from about 10 inches: its user agent
+  and platform then say Linux, word for word a Linux computer's, and a
+  guess from the touch screen would take in touch computers too, so the
+  gap is accepted. All of it is read on the device and none of it is
+  sent or kept (principle 3); the link is a plain `<a target="_blank"
   rel="noopener noreferrer">`, so Google Groups is not told which page
   sent the visitor and sudokui.app gets no line. It sits in the footer's
   small print, below the board and the keys, never over them, so it has

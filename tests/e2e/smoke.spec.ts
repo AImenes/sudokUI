@@ -1956,6 +1956,29 @@ test.describe('phone, 390 x 844', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(scrolled).toBeGreaterThan(20);
     await expect(page.locator('#board-status')).toHaveText('No cell selected.');
+    // the fling runs on after the finger lifts, as far as the page goes: the
+    // cell is measured once the page has come to rest. A longer page (an
+    // Android phone's, with the footer's line for testers) can carry the
+    // fifth row under the top bar, where no finger reaches it; the page is
+    // then scrolled back just enough to show that row, as a player would
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const now = await scrolled();
+        const still = now === last;
+        last = now;
+        return still;
+      }, { intervals: [100] })
+      .toBe(true);
+    await page.locator('svg.board').evaluate((board) => {
+      const box = board.getBoundingClientRect();
+      const row = box.top + (4 * box.height) / 9;
+      const bar = document.querySelector('header.topbar')!.getBoundingClientRect().bottom;
+      if (row >= bar) return;
+      for (let el = board.parentElement; el; el = el.parentElement)
+        if (el.scrollTop > 0) return el.scrollBy({ top: row - bar, behavior: 'instant' });
+      window.scrollBy({ top: row - bar, behavior: 'instant' });
+    });
     // a tap is still a tap
     const tap = await cellBox(page, 40);
     await page.touchscreen.tap(tap.x, tap.y);
