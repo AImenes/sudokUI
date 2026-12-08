@@ -134,10 +134,16 @@ describe('the whole page as text', () => {
     expect(quietTables).toBeGreaterThanOrEqual(1);
     expect(text).toContain('|Door|Day|Rating|\n|-|-|-|\n|8|8 Dec|Easy 370|');
     expect(text).toContain('|24|24 Dec|Medium 998|\n\nLeft out, 0 or — on every row: Begun, Completed, Completion, Times sent, Median time, Landings, Shares.');
-    // the Play app's column is 0 on every row of the made-up month, from before the app: left out, and named once
-    expect(lines).toContain('|Day|Starts|Completed|Offline|In installed app|Shares|Landings|On a home page|New|Returning|');
-    expect(lines[lines.indexOf('|Day|Starts|Completed|Offline|In installed app|Shares|Landings|On a home page|New|Returning|') + 1]).toBe('|-|-|-|-|-|-|-|-|-|-|');
-    expect(text).toContain('\n\nLeft out, 0 or — on every row: In Play app.');
+    // the made-up month has games from the Play app since 2 December (adminSample.ts, PLAY_FROM): its column, among the others
+    expect(lines).toContain('|Day|Starts|Completed|Offline|In installed app|In Play app|Shares|Landings|On a home page|New|Returning|');
+    expect(lines[lines.indexOf('|Day|Starts|Completed|Offline|In installed app|In Play app|Shares|Landings|On a home page|New|Returning|') + 1]).toBe('|-|-|-|-|-|-|-|-|-|-|-|');
+    expect(text).toContain("- Solved in the Play app: 14% (49 of 348, played in sudokUI's app from Google Play; not a count of installs)");
+    expect(text).not.toContain('Left out, 0 or — on every row: In Play app.');
+    // and on a page from before the Play app's first game the column is 0 on every row: left out, and named once
+    const before = textIn(await samplePage(new Date('2026-12-01T10:00:00Z')));
+    expect(before).toContain('|Day|Starts|Completed|Offline|In installed app|Shares|Landings|On a home page|New|Returning|\n|-|-|-|-|-|-|-|-|-|-|');
+    expect(before).toContain('\n\nLeft out, 0 or — on every row: In Play app.');
+    expect(before).toContain("- Solved in the Play app: 0% (0 of ");
     // no cell padded or aligned
     const tableLines = lines.flatMap((l, i) => {
       if (!/^\|(-\|)+$/.test(l)) return [];

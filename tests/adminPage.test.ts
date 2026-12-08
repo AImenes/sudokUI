@@ -298,6 +298,20 @@ describe('the page keeps everything it had', () => {
     expect(days.slice(0, 2)).toEqual(['2026-12-01 today', '2026-11-30']);
   });
 
+  it("shows the Play app's games beside the installed app's: the tile, the month's line and the Every day column", async () => {
+    // the made-up month has them from 2 December (adminSample.ts, PLAY_FROM), a quarter of what a tab played
+    const html = await samplePage(new Date('2026-12-07T10:00:00Z'));
+    expect(html).toMatch(/<dt>Solved in the Play app<\/dt>\s*<dd>14%<\/dd>\s*<small>49 of 348, played in sudokUI's app from Google Play; not a count of installs<\/small>/);
+    expect(html).toMatch(/solved in the installed app \d+% and in the Play app [1-9]\d?%\.<\/p>/);
+    expect(html).toContain('<th>In installed app</th><th>In Play app</th><th>Shares</th>');
+    const row = (day: string) => html.match(new RegExp(`<tr(?: class="today")?><td>${day}</td>((?:<td>[\\d,]+</td>){10})</tr>`))![1].match(/[\d,]+/g)!.map((n) => Number(n.replace(/,/g, '')));
+    // Day | Starts, Completed, Offline, In installed app, In Play app, ...: some on the 6th, none on the 1st
+    expect(row('2026-12-06')[4]).toBeGreaterThan(0);
+    expect(row('2026-12-01')[4]).toBe(0);
+    // the installed app's count is the standalone one, apart from the Play app's
+    expect(row('2026-12-06')[3]).toBeGreaterThan(0);
+  });
+
   it('folds every long note into a closed <details> with a one-line summary, and keeps only short lines in view', async () => {
     const html = await samplePage(new Date('2026-12-01T10:00:00Z'));
     // every details is closed: the page opens short, and reads in full without script (a <details> opens by itself)

@@ -37,6 +37,8 @@ const dayKey = (t: number) => new Date(t).toISOString().slice(0, 10);
 /** the first day the made-up counting found a game on, as the real one began on 13 October 2026: before 22 October, the first day all time counts (gameDays.ts, COUNTED_FROM) */
 export const SAMPLE_FIRST_DAY = '2026-10-14';
 const apiDay = (day: string) => `${day} 00:00:00`;
+/** the first day the made-up month has games from sudokUI's app from Google Play, the source play: after the pages tests/adminPage.test.ts holds the page to (adminBefore), so those read as they did */
+export const PLAY_FROM = '2026-12-02';
 
 /** one main-query row before it is written as the API writes it */
 interface MainRow {
@@ -106,10 +108,15 @@ export function sampleData(now: Date, seed = 7): Sample {
         const b = Math.round(begun * part);
         const c = Math.round(done * part);
         const pwa = Math.round(b * 0.3);
-        main(day, 'started', 'tab', kind, lang, b - pwa, { optin: Math.round((b - pwa) * 0.1), optin_returning: Math.round((b - pwa) * 0.05) });
+        // from PLAY_FROM, a quarter of what a tab played comes from sudokUI's app from Google Play instead: the same games, said play
+        const bp = day >= PLAY_FROM ? Math.round((b - pwa) * 0.25) : 0;
+        main(day, 'started', 'tab', kind, lang, b - pwa - bp, { optin: Math.round((b - pwa - bp) * 0.1), optin_returning: Math.round((b - pwa - bp) * 0.05) });
+        main(day, 'started', 'play', kind, lang, bp, { optin: Math.round(bp * 0.1), optin_returning: Math.round(bp * 0.05) });
         main(day, 'started', 'pwa', kind, lang, pwa, { optin: Math.round(pwa * 0.3), optin_returning: Math.round(pwa * 0.2) });
         const cp = Math.round(c * 0.3);
-        main(day, 'completed', 'tab', kind, lang, c - cp, { optin: Math.round((c - cp) * 0.1) });
+        const cpl = day >= PLAY_FROM ? Math.round((c - cp) * 0.25) : 0;
+        main(day, 'completed', 'tab', kind, lang, c - cp - cpl, { optin: Math.round((c - cp - cpl) * 0.1) });
+        main(day, 'completed', 'play', kind, lang, cpl, { optin: Math.round(cpl * 0.1) });
         main(day, 'completed', 'pwa', kind, lang, cp, { standalone: cp, offline: Math.round(cp * 0.15), optin: Math.round(cp * 0.4), optin_offline: Math.round(cp * 0.15) });
         for (const event of ['started', 'completed']) {
           const n = event === 'started' ? b : c;
