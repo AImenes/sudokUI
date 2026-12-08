@@ -4,6 +4,8 @@ Google lets a new personal developer account publish an app only after a closed 
 
 How it goes on your side: the testers are a Google Group, made on 8 December 2026: **sudokui-testers**, its page https://groups.google.com/g/sudokui-testers and its address `sudokui-testers@googlegroups.com`. Anyone can join it, only you can post in it, and only you can see who has joined. Each tester joins it themselves, with the Google account they use in Play Store on their Android phone, so no e-mail addresses pass through you. In Play Console the group is the closed test's tester list (Test and release > Testing > Closed testing > Testers > Google Groups: the group's address), and the track's Countries / regions must include every country a tester lives in (android/README.md, "Upload"). Once the first build has passed review and the app opens without an address bar (android/README.md, "The two fingerprints"), post the opt-in link Play Console shows on the Testers tab to the group: it reaches every member by e-mail, and each opens it on the phone, signed in with the account they joined with. The group's Members page shows you who has joined; the opt-ins themselves only Play Console counts. The 14 days start when the twelfth tester has opted in, and Google asks about the test when you apply for production: write down what testers tell you.
 
+sudokui.app asks as well: until 1 March 2027, in a browser tab on an Android phone or tablet, the top of the app's footer links the group (src/ui/testersNote.tsx). It never shows in the app from Google Play, sends nothing, and ends by itself.
+
 Only Android phones can take part. Someone with an iPhone can still play at sudokui.app, but cannot count as a tester.
 
 ## Norsk

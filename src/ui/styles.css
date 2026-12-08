@@ -3227,6 +3227,16 @@ kbd {
   margin-bottom: 6px;
 }
 
+/* the call for testers of the app from Google Play, until 1 March 2027
+   (src/ui/testersNote.tsx): the footer's small print, first, with a
+   hairline under it to keep it apart from the links that are always there */
+.testers-note {
+  margin: 0 auto 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--edge, rgba(128, 128, 160, 0.25));
+  max-width: 36em;
+}
+
 /* ---------- learn: techniques, glossary, rating ---------- */
 /* long-form reading: a wider dialog, body-colour text and a roomier line */
 .modal.wide {

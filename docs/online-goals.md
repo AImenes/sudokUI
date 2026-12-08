@@ -1271,6 +1271,30 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   in the versions table; the notes on how the games and the landings are
   counted say what it is. The whole page as text picks it up by itself,
   leaving the column out while it is 0 on every day.
+- **The call for testers** (8 December 2026, until 1 March 2027). With
+  the testers' Google Group made ([play-store-plan.md](play-store-plan.md),
+  Status), the site asks too: one line at the top of the footer, "Have an
+  Android phone? Help test sudokUI's app on Google Play.", a link to the
+  group's page, "Join the testers' group", and in brackets that it is on
+  Google Groups, with a Google account (`TestersNote`,
+  src/ui/testersNote.tsx). Shown only in a browser tab on an Android phone
+  or tablet: the user agent says Android (or Chromium's
+  `userAgentData.platform` does), `playedFrom` is `tab`, and the local
+  date is before `TESTERS_END`. So not in the app from Google Play (its
+  marker), not in the app installed from the browser (which the Play app
+  plays as after a reload the browser makes itself, so leaving it out
+  keeps the line out of the Play app every time; still not
+  `document.referrer`, as above), and not on an iPhone, an iPad or a
+  computer. All of it is read on the device and none of it is sent or
+  kept (principle 3); the link is a plain `<a target="_blank"
+  rel="noopener noreferrer">`, so Google Groups is not told which page
+  sent the visitor and sudokui.app gets no line. It sits in the footer's
+  small print, below the board and the keys, never over them, so it has
+  no button to put it away and nothing is stored for one. From 1 March
+  2027 it never shows; the file says what to remove once the app is in
+  production. The privacy page says so in a paragraph of its own under
+  "The app from Google Play", and the marker's sentence there now says
+  it keeps the app from suggesting this as well as installing.
 - **The privacy page**, in its three languages, in the same commit: the
   play line and the share line say "whether the app runs installed, as
   the app from Google Play, or in a browser tab"; no landing is counted
