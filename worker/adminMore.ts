@@ -113,7 +113,8 @@ export interface MoreMetrics {
   countries: { country: string; landings: number; begun: number; solved: number }[] | null;
   /** how many countries had a landing or a game in all */
   countryCount: number;
-  versions: { version: string; pwa: number; tab: number }[] | null;
+  /** starts and solves per build, by where it ran: the app installed from the browser, sudokUI's app from Google Play, or a tab */
+  versions: { version: string; pwa: number; play: number; tab: number }[] | null;
   /** games begun per UTC hour of the day (24) and per weekday, Monday first (7) */
   hours: number[] | null;
   weekdays: number[] | null;
@@ -213,14 +214,16 @@ export function moreOf(
 
   let versions: MoreMetrics['versions'] = null;
   if (versionRows) {
-    const by = new Map<string, { version: string; pwa: number; tab: number }>();
+    const by = new Map<string, { version: string; pwa: number; play: number; tab: number }>();
     for (const r of versionRows) {
-      const v = by.get(r.version) ?? { version: r.version, pwa: 0, tab: 0 };
+      const v = by.get(r.version) ?? { version: r.version, pwa: 0, play: 0, tab: 0 };
       if (r.source === 'pwa') v.pwa += r.n;
+      else if (r.source === 'play') v.play += r.n;
       else v.tab += r.n;
       by.set(r.version, v);
     }
-    versions = [...by.values()].sort((a, b) => b.pwa + b.tab - (a.pwa + a.tab) || a.version.localeCompare(b.version)).slice(0, TOP_VERSIONS);
+    const all = (v: { pwa: number; play: number; tab: number }) => v.pwa + v.play + v.tab;
+    versions = [...by.values()].sort((a, b) => all(b) - all(a) || a.version.localeCompare(b.version)).slice(0, TOP_VERSIONS);
   }
 
   let hours: number[] | null = null;
@@ -344,13 +347,14 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
 
   let versions = down('App versions, last 7 days');
   if (m.versions) {
-    const all = m.versions.reduce((a, v) => a + v.pwa + v.tab, 0);
+    const each = (v: { pwa: number; play: number; tab: number }) => v.pwa + v.play + v.tab;
+    const all = m.versions.reduce((a, v) => a + each(v), 0);
     versions = {
       title: versions.title,
       body: table(
-        ['Version', 'Installed app', 'Browser tab', 'All', 'Of these'],
-        m.versions.length ? m.versions.map((v) => tr([v.version, v.pwa, v.tab, v.pwa + v.tab, share(v.pwa + v.tab, all)])) : [tr(['None yet', 0, 0, 0, '—'])],
-        5,
+        ['Version', 'Installed app', 'Play app', 'Browser tab', 'All', 'Of these'],
+        m.versions.length ? m.versions.map((v) => tr([v.version, v.pwa, v.play, v.tab, each(v), share(each(v), all)])) : [tr(['None yet', 0, 0, 0, 0, '—'])],
+        6,
         true
       )
     };

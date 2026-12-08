@@ -125,13 +125,13 @@ describe("every day's games, counted as the page counts them", () => {
     // nothing but the day and its five counts
     expect(Object.keys(rows[0])).toEqual(['day', 'begun', 'completed', 'completed_offline', 'practice_begun', 'practice_completed']);
     // each kept day the Every day table's Starts, Completed (sent live) and Offline
-    // the Every day table's rows: the first table with a row per day, ten columns
+    // the Every day table's rows: the first table with a row per day, eleven columns (the Play app's among them)
     const table = new Map<string, string[]>();
     for (const r of partsOf(html).rows.filter((r) => /^20\d\d-\d\d-\d\d \| /.test(r))) if (!table.has(r.split(' | ')[0])) table.set(r.split(' | ')[0], r.split(' | '));
     let compared = 0;
     for (const r of rows) {
       const cells = table.get(String(r.day));
-      if (!cells || cells.length !== 10) continue;
+      if (!cells || cells.length !== 11) continue;
       expect([r.begun, r.completed, r.completed_offline].map(String), String(r.day)).toEqual([cells[1], cells[2], cells[3]].map((c) => c.replace(/,/g, '')));
       compared++;
     }

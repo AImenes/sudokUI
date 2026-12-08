@@ -77,6 +77,14 @@ shows as ([launch-posts-2026-12.md](launch-posts-2026-12.md)).
 | A link typed or bookmarked, or opened from an app that says nothing (most mail apps, most chat apps on an iPhone) | `none` |
 | Any site not named | `other` |
 
+Not a landing at all, from 8 December 2026: sudokUI's own app from
+Google Play opening the site. Its start address carries `from=play`, and
+its own name, `android-app://app.sudokui`, may come as the referrer;
+either leaves the opening out, so Play installs never show as `none` or
+`other`. Games played in it say `play` and are counted on `/admin` as
+"In Play app"; installs are Play Console's
+([online-goals.md](online-goals.md), "The app from Google Play").
+
 ## Actions
 
 | Date | Action | Link used | Landing word expected |

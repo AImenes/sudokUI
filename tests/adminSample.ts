@@ -407,14 +407,24 @@ export interface PageParts {
   rows: string[];
 }
 
-/** the notes, the tiles and the table rows of a page */
-export function partsOf(html: string): PageParts {
+/**
+ * The notes, the tiles and the table rows of a page; without the columns
+ * named in `drop`, in every table whose header row has them, so a page
+ * that gained a column can be read against one from before it
+ */
+export function partsOf(html: string, drop: string[] = []): PageParts {
   const all = (re: RegExp) => [...html.matchAll(re)].map((m) => m);
   const explanations = [
     ...all(/<p class="(?:meta|note|reading)"[^>]*>([\s\S]*?)<\/p>/g).map((m) => textOf(m[1])),
     ...all(/<small>([\s\S]*?)<\/small>/g).map((m) => textOf(m[1]))
   ].filter(Boolean);
   const tiles = all(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g).map((m): [string, string] => [textOf(m[1]), textOf(m[2])]);
-  const rows = all(/<tr[^>]*>([\s\S]*?)<\/tr>/g).map((m) => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((c) => textOf(c[1])).join(' | '));
+  const cellsOf = (row: string) => [...row.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((c) => textOf(c[1]));
+  const rows = all(/<table[^>]*>([\s\S]*?)<\/table>/g).flatMap((t) => {
+    const table = all(/<tr[^>]*>([\s\S]*?)<\/tr>/g).filter((m) => m.index! > t.index! && m.index! < t.index! + t[0].length);
+    const head = table.length ? cellsOf(table[0][1]) : [];
+    const gone = head.map((h, i) => (drop.includes(h) ? i : -1)).filter((i) => i >= 0);
+    return table.map((m) => cellsOf(m[1]).filter((_, i) => !gone.includes(i)).join(' | '));
+  });
   return { explanations, tiles, rows };
 }

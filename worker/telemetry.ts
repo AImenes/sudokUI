@@ -39,8 +39,11 @@
  * The share route counts a `landing` point of its own (countLanding) when
  * a browser arrives at /p/<puzzle> or /daily/<date> from outside the site:
  * no referrer from the site itself, a navigation (the Sec-Fetch headers,
- * where the browser sends them), and not a crawler or a chat app's preview
- * fetcher. That is the research's "share-link landings" number. The home
+ * where the browser sends them), not sudokUI's app from Google Play
+ * opening it (its start address's marker, from=play, or its own package
+ * as the referrer: openedByPlayApp, from December 2026), and not a crawler
+ * or a chat app's preview fetcher. That is the research's "share-link
+ * landings" number. The home
  * pages, /, /nb/ and /es/, count one the same way (worker/index.ts), with
  * `home` where a share page says `p` or `daily` (LANDING_SLOTS), and so
  * does a door's address, /advent/<year>/<door>, with `advent` (and, from
@@ -61,7 +64,10 @@
  * `poster` on the QR code of a poster or a flyer, `chat` on a link posted
  * in a chat, `reddit` on sudokUI's own ads on Reddit, `facebook`,
  * `social`, `mail` and the rest on a link the owner posts there, each
- * giving the word of the same name. Any other value is ignored.
+ * giving the word of the same name. Any other value is ignored. The one
+ * other thing the landing count reads from the address is the marker of
+ * sudokUI's app from Google Play, from=play, and only to leave that app's
+ * own opening out.
  *
  * The dataset is an interface, so the tests and the dev and preview
  * servers run the whole thing over memory (memoryEvents).
@@ -69,6 +75,7 @@
 import { Level, asLevel } from '../src/engine/ratings';
 import { BUCKET_MAX } from '../src/content/dailies';
 import { makeRateLimiter } from './daily';
+import { PLAY_PACKAGE, hasPlayMarker } from '../src/content/googlePlay';
 import { version as WORKER_VERSION } from '../package.json';
 
 export const API_PATH = '/api/t';
@@ -81,8 +88,13 @@ export type EventName = (typeof EVENT_NAMES)[number];
 export const APP_EVENTS = ['started', 'completed', 'shared'] as const;
 export type AppEvent = (typeof APP_EVENTS)[number];
 
-/** where an event came from: the installed app or a browser tab (dailyStats.ts, playedFrom) */
-export const SOURCES = ['pwa', 'tab'] as const;
+/**
+ * where an event came from: the app installed from the browser, a browser
+ * tab, or, from December 2026, sudokUI's app from Google Play, which
+ * opens the site with a marker the app reads (src/content/googlePlay.ts;
+ * src/state/dailyStats.ts, playedFrom)
+ */
+export const SOURCES = ['pwa', 'tab', 'play'] as const;
 export type Source = (typeof SOURCES)[number];
 
 /**
@@ -149,7 +161,7 @@ export interface TelemetryEvent {
   band: Level;
   /** the time in 15-second buckets, capped as the daily's are (dailies.ts); 0 for a start and a share */
   bucket: number;
-  /** display-mode: standalone matched */
+  /** the app installed from the browser: display-mode: standalone matched; false on a line from the app from Google Play, whose source says play */
   standalone: boolean;
   version: string;
   source: Source;
@@ -341,9 +353,36 @@ export function countryOf(request: Request): string {
 }
 
 /**
+ * True when a request is sudokUI's app from Google Play opening the site
+ * itself (docs/play-store-plan.md): its start address's marker, from=play
+ * (src/content/googlePlay.ts), or the app's own package as the referrer,
+ * android-app://app.sudokui, which Chrome is reported to send for the app
+ * that opened the page (to be confirmed on the first test build): either
+ * is enough. Opening an installed app is no one arriving from a link, so it
+ * is no landing, as a click inside the site is none. Any other Android
+ * app keeps its word (landingFrom).
+ */
+export function openedByPlayApp(request: Request): boolean {
+  try {
+    if (hasPlayMarker(new URL(request.url).search)) return true;
+  } catch {
+    // an address that cannot be read carries no marker
+  }
+  const referer = request.headers.get('referer');
+  if (!referer) return false;
+  try {
+    const url = new URL(referer);
+    return url.protocol === 'android-app:' && url.hostname.toLowerCase().replace(/\.$/, '') === PLAY_PACKAGE;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * True when a request for a share page is a person arriving from outside
  * the site: a browser's own navigation (GET, Sec-Fetch-Mode navigate
- * where the browser says), no referrer from this origin, and a user agent
+ * where the browser says), no referrer from this origin, not sudokUI's
+ * app from Google Play opening it (openedByPlayApp), and a user agent
  * that is a browser and not a known crawler or preview fetcher
  */
 export function isLanding(request: Request): boolean {
@@ -366,6 +405,9 @@ export function isLanding(request: Request): boolean {
       // an unreadable referrer is no referrer
     }
   }
+  // the app from Google Play opening its own start page is the site
+  // opening itself, as above
+  if (openedByPlayApp(request)) return false;
   return true;
 }
 
@@ -429,7 +471,9 @@ export type LandingFrom = (typeof LANDING_FROM)[number];
  * address in utm_source, assistantTagged). A tag names a kind of place,
  * never a person or a group. It rides in utm_source, the parameter the
  * assistants' tag already uses, so the Worker still reads that one
- * parameter of an address and nothing else. The privacy page names this
+ * parameter of an address for the word and nothing else (the marker of
+ * the app from Google Play is read only to count no landing at all:
+ * openedByPlayApp). The privacy page names this
  * list, each value with the word it gives (src/content/privacy.ts), and
  * the dashboard's note names it too (worker/admin.ts): a tag added here
  * goes there in the same commit.
@@ -553,7 +597,9 @@ const SEARCH_ROOTS = /^(?:www\.)?(?:google\.(?:com?\.)?[a-z]{2,3}|yandex\.(?:ru|
 /**
  * Android's apps name themselves as android-app://<package>: the apps of
  * the services named above, and the phone's own messages apps, which a
- * share menu hands a link to as often as a chat app
+ * share menu hands a link to as often as a chat app. sudokUI's own app
+ * from Google Play, android-app://app.sudokui, has no word: its opening
+ * is no landing at all (openedByPlayApp)
  */
 const FROM_APPS: [LandingFrom, string[]][] = [
   ['search', ['com.google.android.googlequicksearchbox']],
@@ -631,8 +677,8 @@ function sourceTag(address: string): string {
  * True when the address a landing asked for carries the tag an AI
  * assistant puts on the links it gives, utm_source naming one of the
  * assistants of `ai` by its host (ChatGPT's is utm_source=chatgpt.com).
- * That one parameter is the only thing read from the address, and
- * nothing of it is kept.
+ * That one parameter is the only thing read from the address for the
+ * word, and nothing of it is kept.
  */
 export function assistantTagged(address: string): boolean {
   const tag = sourceTag(address);
@@ -643,7 +689,8 @@ export function assistantTagged(address: string): boolean {
  * Which of our own tags (LINK_TAGS) the address a landing asked for
  * carries in utm_source, in any case and with any spaces around it; null
  * for none, and for any other value, which is ignored. That one parameter
- * is the only thing read from the address, and nothing of it is kept.
+ * is the only thing read from the address for the word, and nothing of
+ * it is kept.
  */
 export function linkTag(address: string): LinkTag | null {
   const tag = sourceTag(address);

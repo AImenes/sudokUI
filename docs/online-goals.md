@@ -448,9 +448,11 @@ Built, October 2026, with these decisions:
   November 2026, see "Measured per channel") and `completed` when it is solved,
   each with the band, the time in the daily's 15-second buckets (0 for a
   start), whether `display-mode: standalone` matched, the app's version
-  and `pwa` or `tab`. The Worker adds the country from `request.cf` and
-  nothing else: no address, no header, no token. Offline with the switch
-  off, a line is dropped and nothing is kept.
+  and `pwa` or `tab` (or, from 8 December 2026, `play` for sudokUI's app
+  from Google Play: "The app from Google Play" below). The Worker adds
+  the country from `request.cf` and nothing else: no address, no header,
+  no token. Offline with the switch off, a line is dropped and nothing is
+  kept.
 - **The opt-in adds three flags and stores two things.** With "Help
   count plays, including offline ones" on, a line carries `optin`, an
   offline line is kept and sent later with `offline`, and `returning`
@@ -618,9 +620,11 @@ before the launch:
   Android app's package) is used, and nothing of it is written. Most apps
   send nothing, so `none` is mostly them; on Android an app can name itself
   (`android-app://<package>`), so `chat`, `mail` and `social` cover apps
-  as well as sites. A post in the Enjoy Sudoku forum shows as
-  `enjoysudoku`; the same link in a WhatsApp group as `none`, or as
-  `chat` where Android names the app. A search engine is matched on its
+  as well as sites (sudokUI's own app from Google Play,
+  `android-app://app.sudokui`, is no landing at all, from 8 December
+  2026). A post in the Enjoy Sudoku forum shows as `enjoysudoku`; the
+  same link in a WhatsApp group as `none`, or as `chat` where Android
+  names the app. A search engine is matched on its
   search host, not its whole domain, so Google Docs or Sites are `other`;
   a link Gmail passes through Google's redirect still reads as `search`.
   Since 4 November 2026 the word is `landingWord`'s: with no referrer, a
@@ -1194,3 +1198,58 @@ box and selects the text.
   table or tile whose period was only in its note now says it in a short
   line of its own (help, levels, practice, the calendar). About 15.8 KB
   for the made-up month, against 27 KB of text on the page.
+
+## The app from Google Play (8 December 2026)
+
+The owner, on 8 December 2026, with the Play Console account made: yes to
+the `play` marker of [play-store-plan.md](play-store-plan.md) ("Should a
+TWA launch count as its own landing kind?"), package `app.sudokui`.
+
+- **The marker.** The app from Google Play (a Trusted Web Activity) opens
+  `/?from=play` (`PLAY_START`, src/content/googlePlay.ts), the same
+  address on every phone. The page reads it once, as it starts, before
+  anything else reads the address (`takePlayMarker` in
+  src/state/dailyStats.ts, called first in src/main.tsx), keeps it in a
+  variable for as long as the page is open, and takes it out of the
+  address at once with `history.replaceState`: only the `from=play` pair
+  goes, the path, every other parameter as written, the hash and the
+  history entry's state stay, and no hash change or popstate is heard. So
+  `#p=`, `/daily/<date>`, `/advent/<year>/<door>` and a reload's mark
+  read as before, and a link copied or bookmarked never carries it. The
+  service worker's `APP_NAVIGATION` already takes any query on the app's
+  addresses, and the Worker matches the home pages by path. Nothing is
+  stored on the device for it (principle 3).
+- **A third value for where it ran.** `playedFrom` is `play` before
+  `pwa` or `tab`, so every play line and share line from that page says
+  `play`, with `standalone` false (the flag is the app installed from
+  the browser); the tips about installing from the browser stay away
+  (src/ui/tips.ts). The Worker takes `play` in `SOURCES` and still
+  refuses any other value. A page the Play app reloads (an update's
+  Reload, a crash's) starts without the marker and says `pwa` or `tab`
+  until the app is opened again: kept in memory only, as decided, and the
+  dashboard's note says so.
+- **Its opening is no landing** (`openedByPlayApp` in worker/telemetry.ts,
+  read by `isLanding`): the marker in the address, or the app's own name
+  as the referrer, `android-app://app.sudokui` (which Chrome is reported
+  to send for the app that opened the page; unconfirmed until the first
+  test build), either is enough, since neither alone is sure. Only the
+  first open on a phone reaches the Worker; later ones are the service
+  worker's. Every other Android app keeps its word. Besides
+  `utm_source`, the marker is the one thing the landing count reads in an
+  address, and only for this.
+- **The dashboard**: "Solved in the Play app" beside "Solved in installed
+  app" (which now says "added through the browser"), the month's line,
+  an "In Play app" column in the Every day table and a "Play app" column
+  in the versions table; the notes on how the games and the landings are
+  counted say what it is. The whole page as text picks it up by itself,
+  leaving the column out while it is 0 on every day.
+- **The privacy page**, in its three languages, in the same commit: the
+  play line and the share line say "whether the app runs installed, as
+  the app from Google Play, or in a browser tab"; no landing is counted
+  when the app from Google Play opens the page; and a section of its own,
+  "The app from Google Play", after the landings: what the app is, the
+  marker and what the app and the server read it for, that it is kept in
+  memory only, and that Google's own Play data is Google's. The Data
+  safety form on Play is answered from that page
+  ([play-store-plan.md](play-store-plan.md)); re-check it when the page
+  changes.

@@ -145,7 +145,7 @@ describe("the dashboard's further tables", () => {
       row({ country: '', event: 'started' }, 1),
       ...Array.from({ length: 20 }, (_, i) => row({ country: `A${String.fromCharCode(65 + i)}`, event: 'landing' }, 2))
     ];
-    const versions = [row({ version: '1.4.0', source: 'pwa' }, 6), row({ version: '1.4.0', source: 'tab' }, 2), row({ version: '1.3.9', source: 'tab' }, 2)];
+    const versions = [row({ version: '1.4.0', source: 'pwa' }, 6), row({ version: '1.4.0', source: 'tab' }, 2), row({ version: '1.4.0', source: 'play' }, 3), row({ version: '1.3.9', source: 'tab' }, 2)];
     // Monday 16 November 2026 at 13:00 and 14:00 UTC, Sunday 15 November at 13:00
     const hours = [row({ hour: '2026-11-16 13:00:00' }, 4), row({ hour: '2026-11-16 14:00:00' }, 1), row({ hour: '2026-11-15 13:00:00' }, 2), row({ hour: 'when' }, 9)];
     const m = moreOf(NOW, null, null, countries, versions, hours);
@@ -155,9 +155,10 @@ describe("the dashboard's further tables", () => {
       { country: 'US', landings: 40, begun: 0, solved: 0 },
       { country: 'NO', landings: 5, begun: 20, solved: 10 }
     ]);
+    // the app from Google Play in a column of its own, never a tab's
     expect(m.versions).toEqual([
-      { version: '1.4.0', pwa: 6, tab: 2 },
-      { version: '1.3.9', pwa: 0, tab: 2 }
+      { version: '1.4.0', pwa: 6, play: 3, tab: 2 },
+      { version: '1.3.9', pwa: 0, play: 0, tab: 2 }
     ]);
     expect(m.hours![13]).toBe(6);
     expect(m.hours![14]).toBe(1);
@@ -166,7 +167,9 @@ describe("the dashboard's further tables", () => {
     const html = moreSection(m);
     expect(html).toContain('<tr><td>NO</td><td>5</td><td>20</td><td>10</td><td>50%</td></tr>');
     expect(html).toContain('of 23 in all');
-    expect(html).toContain('<tr><td>1.4.0</td><td>6</td><td>2</td><td>8</td><td>80%</td></tr>');
+    expect(html).toContain('<th>Version</th><th>Installed app</th><th>Play app</th><th>Browser tab</th><th>All</th><th>Of these</th>');
+    expect(html).toContain('<tr><td>1.4.0</td><td>6</td><td>3</td><td>2</td><td>11</td><td>85%</td></tr>');
+    expect(html).toContain('<tr><td>1.3.9</td><td>0</td><td>0</td><td>2</td><td>2</td><td>15%</td></tr>');
     expect(html).toContain('<th>Mon</th><th>Tue</th>');
     expect(html).toContain('<tr><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td></tr>');
     // the levels were not read: three tables say so

@@ -13,13 +13,18 @@ import './ui/styles.css';
 import { useGame, asRead } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
-import { useDailyStats } from './state/dailyStats';
+import { useDailyStats, takePlayMarker } from './state/dailyStats';
 import { followPlainRatings } from './state/playerRating';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
 import { useSettings, applySeason } from './state/settings';
 import { startLocales, langOfPath, langRoot } from './content/i18n';
 import { reloadMark, cameBack, entryState } from './ui/links';
+
+// sudokUI's app from Google Play opens /?from=play: the marker is read
+// first, kept in memory for this page's lines, and taken out of the
+// address before anything else reads it (src/state/dailyStats.ts)
+takePlayMarker();
 
 // /nb/ and /es/ are the app in Norwegian and Spanish, the addresses search
 // engines show for those languages: arriving there chooses the language.

@@ -24,6 +24,7 @@ import { useSettings } from './settings';
 import { ADVENT_BASE, adventOfNo } from '../content/advent';
 import { doorCounts, doorDate } from '../content/season';
 import { localDateKey, dailyDate, dayToCome } from '../content/dailies';
+import { withoutPlayMarker } from '../content/googlePlay';
 
 /** one player's result for a daily, as the server takes it */
 export interface DailyResult {
@@ -90,9 +91,43 @@ function makeToken(): string {
 
 const api = (no: number, route: 'stats' | 'result') => `/api/daily/${no}/${route}`;
 
-/** installed app or a tab: the one thing the result says about where it was played */
-export const playedFrom = (): 'pwa' | 'tab' =>
-  typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches ? 'pwa' : 'tab';
+/** where a page plays: sudokUI's app from Google Play, the app installed from the browser, or a browser tab */
+export type PlayedFrom = 'play' | 'pwa' | 'tab';
+
+/**
+ * This page was opened by sudokUI's app from Google Play: its address
+ * carried the app's marker (src/content/googlePlay.ts) as the page
+ * started (takePlayMarker). Kept here, in memory, while the page is open,
+ * and never stored: a page opened another way, or reloaded, starts
+ * without it, and plays as the installed app or a tab.
+ */
+let fromPlay = false;
+
+/**
+ * Reads the marker of the app from Google Play as the page starts
+ * (src/main.tsx, before anything else reads the address), and takes it out
+ * of the address at once, so a link copied, bookmarked or shared from the
+ * page never carries it. The path, every other parameter, the hash and
+ * the entry's history state stay as they were (src/ui/links.ts and the
+ * start-up read them), and nothing else changes: the address is replaced,
+ * so no history entry is added, and neither a hash change nor a popstate
+ * is heard.
+ */
+export function takePlayMarker(): void {
+  if (typeof window === 'undefined') return;
+  const search = withoutPlayMarker(window.location.search);
+  if (search === null) return;
+  fromPlay = true;
+  try {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
+  } catch {
+    /* an origin that allows no address of its own: the marker stays in it, and is still read only once */
+  }
+}
+
+/** where this page plays, which every play line and share line says (src/state/telemetry.ts); the app from Google Play first, whatever its window matches */
+export const playedFrom = (): PlayedFrom =>
+  fromPlay ? 'play' : typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches ? 'pwa' : 'tab';
 
 /** the server's count only grows: an answer from a cache a minute old never wins over a newer one */
 const fuller = (prev: DailyStats | undefined, next: DailyStats) => (prev && prev.count > next.count ? prev : next);

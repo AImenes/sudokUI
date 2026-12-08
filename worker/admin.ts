@@ -188,6 +188,7 @@ const emptyDay = (day: string): DayRow => ({
   completedOptin: 0,
   completedOptinOffline: 0,
   completedStandalone: 0,
+  completedPlay: 0,
   landings: 0,
   landingsDaily: 0,
   landingsHome: 0,
@@ -241,6 +242,7 @@ function countRow(d: DayRow, r: Row): void {
     d.completedOptin += r.optin;
     d.completedOptinOffline += r.optin_offline;
     d.completedStandalone += r.standalone;
+    if (r.source === 'play') d.completedPlay += r.n;
   } else if (r.event === 'landing') {
     // a landing on the advent calendar's public page is the Christmas
     // section's (adventOf): the landings here are the home pages' and
@@ -332,6 +334,7 @@ export function totalsOf(days: DayRow[]): Totals {
   const startsOptin = sum((d) => d.startsOptin);
   const startsReturning = sum((d) => d.startsReturning);
   const standalone = sum((d) => d.completedStandalone);
+  const play = sum((d) => d.completedPlay);
   const landings = sum((d) => d.landings);
   const landingsHome = sum((d) => d.landingsHome);
   const shares = sum((d) => d.shares);
@@ -366,6 +369,8 @@ export function totalsOf(days: DayRow[]): Totals {
     completionRate: ratio(completed, starts),
     standalone,
     installedShare: ratio(standalone, completed),
+    play,
+    playShare: ratio(play, completed),
     optinOnline,
     optinOffline,
     landings,
@@ -522,13 +527,13 @@ ${rows}
  * the week; the ones on where a landing came from go with the landings
  */
 const WEEK_NOTES =
-  `Starts are games begun, counted at the first move. Before 21 October 2026 every game opened was counted, the app's own first game included, and builds a device has not yet updated still do so for a few days after; their lines carry the bare version 1.0.0, the newer builds' a version, a + and a commit (1.0.0+…, 1.0.1+…). In installed app is the completed games played from the app installed on a home screen or desktop, through the browser's Add to Home Screen or Install; it is not a count of installs. Offline is the count opted-in devices kept and sent later; New and Returning count opted-in starts only. Devices switched to "Leave this device out of the counts" send no starts or solves; a share or daily link opened in a browser or chat app where the switch is not on, even on the same phone, can still be a landing, since the server cannot see the switch. A share is a link to a puzzle, a position, a challenge, the daily's line or an advent door's line, or a picture of the board, that the share sheet took, that was copied or, a picture, saved, sent live from a device not left out; copying the puzzle as text is not one. Landings per share is not the reach of one link: a landing may come from a link shared days before, or found somewhere other than the app. The sixth metric of the plan, search clicks, is in Search Console.`;
+  `Starts are games begun, counted at the first move. Before 21 October 2026 every game opened was counted, the app's own first game included, and builds a device has not yet updated still do so for a few days after; their lines carry the bare version 1.0.0, the newer builds' a version, a + and a commit (1.0.0+…, 1.0.1+…). In installed app is the completed games played from the app installed on a home screen or desktop, through the browser's Add to Home Screen or Install; it is not a count of installs. In Play app is the completed games played in sudokUI's app from Google Play (from December 2026), which opens the site with a marker, from=play, that the page keeps in memory only: a page the Play app reloads, as after an update's Reload, counts as the installed app or a tab until the app is opened again; Play Console has the installs. Offline is the count opted-in devices kept and sent later; New and Returning count opted-in starts only. Devices switched to "Leave this device out of the counts" send no starts or solves; a share or daily link opened in a browser or chat app where the switch is not on, even on the same phone, can still be a landing, since the server cannot see the switch. A share is a link to a puzzle, a position, a challenge, the daily's line or an advent door's line, or a picture of the board, that the share sheet took, that was copied or, a picture, saved, sent live from a device not left out; copying the puzzle as text is not one. Landings per share is not the reach of one link: a landing may come from a link shared days before, or found somewhere other than the app. The sixth metric of the plan, search clicks, is in Search Console.`;
 const LANDING_NOTES = [
-  `A home landing is a visit to /, /nb/ or /es/ from outside the site that the browser did not answer from the app it already holds: mostly a first visit. Landings per share counts the share pages' landings only; a landing on a door's address counts with the share pages. The landings on the advent calendar's public page are in the Christmas section, not here.`,
+  `A home landing is a visit to /, /nb/ or /es/ from outside the site that the browser did not answer from the app it already holds: mostly a first visit. sudokUI's app from Google Play opening its start page is none, as a click inside the site is none: its address carries from=play, and the browser may name the app, android-app://app.sudokui, as the referrer; either is enough. Landings per share counts the share pages' landings only; a landing on a door's address counts with the share pages. The landings on the advent calendar's public page are in the Christmas section, not here.`,
   `Where a landing came from is the one word the referrer gave; most apps send none (on Android some name themselves), so No referrer is mostly links opened from apps. With no referrer, or one that names only the Android app that opened the link (Google Lens or a phone's camera, scanning a poster), a link an AI assistant tagged (utm_source=chatgpt.com and the like) counts as An AI assistant, and a link with one of our own tags counts by it: utm_source=poster, on the QR code of a poster or a flyer, as Paper, and utm_source set to another channel's word (reddit, enjoysudoku, hackernews, facebook, discord, social, chat, mail, github, sudoku, directory, fediverse, press) on that word's row, where the place's own address would put it; any other value is ignored. docs/link-tags.md has the link to post for each. A site's address as the referrer always decides.`
 ];
 const KIND_NOTES =
-  `Kind and language are what a start or a solve says about itself, from the builds of November 2026 on: Daily is the daily puzzle, From a share link a puzzle or position opened from a link someone shared, Practice a practice puzzle, and New any other (a new one by band, an import, a grid typed, pasted or scanned, a Learn page's example); the language is the one the app was set to. Lines from older builds say neither and are Not recorded. Practice puzzles are counted from November 2026, at the player's own first move since they open part-way through, and are left out of Starts, Completed, Offline, In installed app, New and Returning and the numbers above, so those read as they did before.`;
+  `Kind and language are what a start or a solve says about itself, from the builds of November 2026 on: Daily is the daily puzzle, From a share link a puzzle or position opened from a link someone shared, Practice a practice puzzle, and New any other (a new one by band, an import, a grid typed, pasted or scanned, a Learn page's example); the language is the one the app was set to. Lines from older builds say neither and are Not recorded. Practice puzzles are counted from November 2026, at the player's own first move since they open part-way through, and are left out of Starts, Completed, Offline, In installed app, In Play app, New and Returning and the numbers above, so those read as they did before.`;
 
 /**
  * The page, in the order it is read: today so far; toward 100 a day; the
@@ -548,7 +553,8 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     tile('Completed, total estimate', num(w.total), 'live + reported + estimated, 7 days'),
     tile('Starts, last 7 days', num(w.starts), 'games begun, counted at the first move; practice apart'),
     tile('Completion rate', pct(w.completionRate), `${num(w.completed)} completed of ${num(w.starts)} begun, 7 days`),
-    tile('Solved in installed app', pct(w.installedShare), `${num(w.standalone)} of ${num(w.completed)}, played from a home-screen or desktop icon; not a count of installs`)
+    tile('Solved in installed app', pct(w.installedShare), `${num(w.standalone)} of ${num(w.completed)}, played from a home-screen or desktop icon added through the browser; not a count of installs`),
+    tile('Solved in the Play app', pct(w.playShare), `${num(w.play)} of ${num(w.completed)}, played in sudokUI's app from Google Play; not a count of installs`)
   ];
   const reach = [
     tile('Landings yesterday', num(d.landings), `${num(d.landingsHome)} on a home page, ${num(d.landingsDaily)} on a daily's address`),
@@ -573,7 +579,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
   const rows = newest
     .map(
       (day, i) =>
-        `      <tr${i === 0 ? ' class="today"' : ''}><td>${esc(day.day)}</td><td>${num(day.starts)}</td><td>${num(day.completed - day.completedOffline)}</td><td>${num(day.completedOffline)}</td><td>${num(day.completedStandalone)}</td><td>${num(day.shares)}</td><td>${num(day.landings)}</td><td>${num(day.landingsHome)}</td><td>${num(day.startsOptin - day.startsReturning)}</td><td>${num(day.startsReturning)}</td></tr>`
+        `      <tr${i === 0 ? ' class="today"' : ''}><td>${esc(day.day)}</td><td>${num(day.starts)}</td><td>${num(day.completed - day.completedOffline)}</td><td>${num(day.completedOffline)}</td><td>${num(day.completedStandalone)}</td><td>${num(day.completedPlay)}</td><td>${num(day.shares)}</td><td>${num(day.landings)}</td><td>${num(day.landingsHome)}</td><td>${num(day.startsOptin - day.startsReturning)}</td><td>${num(day.startsReturning)}</td></tr>`
     )
     .join('\n');
   // the games begun each day, by kind and by language, practice included
@@ -616,7 +622,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
       block({
         title: `Completed per day, last ${DAYS_SHOWN} days`,
         body: `    ${sparkline(m.days.slice(0, -1))}
-    <p class="meta">${DAYS_SHOWN} days: ${num(month.starts)} starts, ${num(month.completed)} completed (${num(month.offlineReported)} reported offline, ${num(month.offlineEstimate)} estimated), ${num(month.shares)} shares, ${num(month.landings)} landings, completion ${pct(month.completionRate)}, solved in the installed app ${pct(month.installedShare)}.</p>`
+    <p class="meta">${DAYS_SHOWN} days: ${num(month.starts)} starts, ${num(month.completed)} completed (${num(month.offlineReported)} reported offline, ${num(month.offlineEstimate)} estimated), ${num(month.shares)} shares, ${num(month.landings)} landings, completion ${pct(month.completionRate)}, solved in the installed app ${pct(month.installedShare)} and in the Play app ${pct(month.playShare)}.</p>`
       }),
       block({
         title: 'What was shared, last 7 days',
@@ -669,8 +675,8 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
       '    <h2>All the tables</h2>',
       '    <p class="meta">The long tables, for looking things up: each is closed until you click it.</p>',
       refBlock(
-        { title: `Every day, last ${DAYS_SHOWN} days`, body: tableOf('<th>Day</th><th>Starts</th><th>Completed</th><th>Offline</th><th>In installed app</th><th>Shares</th><th>Landings</th><th>On a home page</th><th>New</th><th>Returning</th>', rows) },
-        "A row a day, newest first. Today's row is the day so far. Starts, completed (sent live), offline, in the installed app, shares, landings, new and returning players."
+        { title: `Every day, last ${DAYS_SHOWN} days`, body: tableOf('<th>Day</th><th>Starts</th><th>Completed</th><th>Offline</th><th>In installed app</th><th>In Play app</th><th>Shares</th><th>Landings</th><th>On a home page</th><th>New</th><th>Returning</th>', rows) },
+        "A row a day, newest first. Today's row is the day so far. Starts, completed (sent live), offline, in the installed app, in the Play app, shares, landings, new and returning players."
       ),
       refBlock(
         { title: 'Games begun per day, by kind and language', body: tableOf(`<th>Day</th>${PLAY_HEADS}`, playRows) },
@@ -859,7 +865,7 @@ export const adventLandingsFrom = (year: number) => `${year}-11-01`;
  * from the window's first day (1 November, adventLandingsFrom) to now;
  * null outside the window, when nothing is read. Bounded: at most 92
  * days, and the rows of the calendar's lines only: a day's are at most
- * two events, two sources and the share kinds by 24 doors, and two slots
+ * two events, three sources and the share kinds by 24 doors, and two slots
  * of the landing words by 24 doors. Before 30 November only the landings
  * are kept (adventOf).
  */
@@ -886,7 +892,7 @@ export function adventSql(days: number): string {
 export interface AdventRow {
   day: string;
   event: string;
-  /** a landing's page: `advent` for a door's address, `calendar` for the public page; a play line's source (pwa, tab), which is not read */
+  /** a landing's page: `advent` for a door's address, `calendar` for the public page; a play line's source (pwa, tab, play), which is not read */
   slot?: string;
   /** a play line's kind (advent), a landing's referrer word */
   kind: string;
