@@ -14,7 +14,8 @@
 // the app (src/state/dailyStats.ts, takePlayMarker) and by the Worker
 // (worker/telemetry.ts, openedByPlayApp; src/content/googlePlay.ts).
 // When one of those changes, change this page, and the Data safety form
-// on Google Play the same week (docs/play-store-plan.md).
+// on Google Play the same week (promo/play/console-answers.md, following
+// docs/play-store-plan.md).
 //
 // src/content/learnPages.ts builds the page from this copy, like the
 // landing pages, with the site's header and footer; the app's footer and

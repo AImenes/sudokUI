@@ -5,8 +5,11 @@
 // app can say "the app from Google Play" on its lines (src/state/
 // dailyStats.ts, playedFrom) and the Worker can leave the app's own
 // opening out of the landings (worker/telemetry.ts, isLanding). What both
-// read of it is here, once. The privacy page (src/content/privacy.ts)
-// names the marker and what each side reads it for.
+// read of it is here, once. The Android shell opens PLAY_START and is
+// PLAY_PACKAGE (android/twa-manifest.json, its startUrl and packageId;
+// tests/android.test.ts holds the two together). The privacy page
+// (src/content/privacy.ts) names the marker and what each side reads it
+// for.
 
 /** the app's package name on Google Play, which never changes; Chrome names the app that opened a page as android-app://<package> in its referrer */
 export const PLAY_PACKAGE = 'app.sudokui';

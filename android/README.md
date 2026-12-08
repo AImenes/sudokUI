@@ -14,13 +14,15 @@ file the app still opens the site, but with an address bar.
 
 This folder is the Android project that Google's
 [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) generated from
-`twa-manifest.json`. The plan, the store texts and the Data safety answers
-are in [docs/play-store-plan.md](../docs/play-store-plan.md).
+`twa-manifest.json`. The plan is
+[docs/play-store-plan.md](../docs/play-store-plan.md); the store listing's
+pictures and words, the Play Console answers (Data safety among them) and
+the testers' invitation are in [promo/play/](../promo/play/README.md).
 
 | Setting (twa-manifest.json) | Value |
 |---|---|
 | `packageId` | `app.sudokui`. Permanent: Play never lets it change |
-| `host`, `startUrl` | `sudokui.app`, `/?from=play`: the fixed marker the app reads at start-up to tell a Play game from a browser's (kept in memory only) |
+| `host`, `startUrl` | `sudokui.app`, `/?from=play`: the fixed marker the app reads at start-up to tell a Play game from a browser's (kept in memory only); it is `PLAY_START` in src/content/googlePlay.ts, and the two must stay the same |
 | `name`, `launcherName` | `sudokUI` |
 | colours | `#1A1D29` everywhere, the web manifest's `theme_color` and `background_color` |
 | `iconUrl`, `maskableIconUrl` | https://sudokui.app/icon-512.png and https://sudokui.app/icon-maskable-512.png (scripts/make-icons.mjs) |
@@ -158,8 +160,9 @@ Once the app exists in Play Console (the plan's owner's step 4):
    days). Create a release.
 2. Keep Play App Signing with the key Google generates (the default for a
    new app).
-3. Upload `app-release-bundle.aab`. Release name `1.0.0`; notes, for
-   example "First release".
+3. Upload `app-release-bundle.aab`. Release name `1.0.0`; the release
+   notes are in promo/play/listing.md ("Release notes for the first test
+   release").
 4. Save it, then send the changes for review (Publishing overview).
 
 ## The two fingerprints, and assetlinks.json

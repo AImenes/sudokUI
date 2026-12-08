@@ -1251,5 +1251,6 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   marker and what the app and the server read it for, that it is kept in
   memory only, and that Google's own Play data is Google's. The Data
   safety form on Play is answered from that page
-  ([play-store-plan.md](play-store-plan.md)); re-check it when the page
-  changes.
+  ([promo/play/console-answers.md](../promo/play/console-answers.md),
+  following [play-store-plan.md](play-store-plan.md)); re-check it when
+  the page changes.

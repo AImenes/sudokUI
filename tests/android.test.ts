@@ -1,7 +1,8 @@
 // The app from Google Play (android/, docs/play-store-plan.md): a Trusted
 // Web Activity that Bubblewrap builds from android/twa-manifest.json, and
 // the Android project Bubblewrap generated from it. The shell opens
-// https://sudokui.app at /?from=play and holds nothing else of the app, so
+// https://sudokui.app at /?from=play, the marker the app and the Worker
+// read (src/content/googlePlay.ts), and holds nothing else of the app, so
 // what it says must agree with the web manifest (src/content/manifest.ts):
 // a change to the name, the colours, the icons or the start address there
 // needs a new upload to Play (android/README.md). It asks for no Android
@@ -13,6 +14,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { WEB_MANIFEST, MASKABLE_ICON } from '../src/content/manifest';
 import { APP_NAVIGATION } from '../src/content/home';
+import { PLAY_PACKAGE, PLAY_START, hasPlayMarker, withoutPlayMarker } from '../src/content/googlePlay';
+import { isLanding, openedByPlayApp } from '../worker/telemetry';
 
 const SITE = 'https://sudokui.app';
 const text = (path: string) => readFileSync(path, 'utf8');
@@ -43,6 +46,25 @@ describe('android/twa-manifest.json', () => {
     });
     // the marker that tells a game in the Play app from one in a browser is the same for everyone: one fixed word, nothing per device
     expect(new URL(twa.startUrl, SITE).searchParams.toString()).toBe('from=play');
+  });
+
+  it('opens the address the app reads as the Play marker, under the package the Worker knows (src/content/googlePlay.ts)', () => {
+    expect(twa.startUrl).toBe(PLAY_START);
+    expect(twa.packageId).toBe(PLAY_PACKAGE);
+    const start = new URL(twa.startUrl, SITE);
+    expect(hasPlayMarker(start.search)).toBe(true);
+    // the page takes the marker out and is left at the bare home page
+    expect(withoutPlayMarker(start.search)).toBe('');
+    // the app's first open reaches the Worker as a browser's navigation: it is no landing, by the marker or by the app's own referrer
+    const browser = 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36';
+    const open = (url: string, referer?: string) =>
+      new Request(url, { headers: { 'user-agent': browser, 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', ...(referer ? { referer } : {}) } });
+    for (const request of [open(start.href), open(start.href, `android-app://${twa.packageId}`), open(`${SITE}/`, `android-app://${twa.packageId}/`)]) {
+      expect(openedByPlayApp(request)).toBe(true);
+      expect(isLanding(request)).toBe(false);
+    }
+    // while the same browser opening the bare home page from outside is one
+    expect(isLanding(open(`${SITE}/`))).toBe(true);
   });
 
   it('starts inside the web app’s scope, at an address its service worker answers offline', () => {
