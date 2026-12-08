@@ -16,7 +16,7 @@ Each language folder holds the same seven files. The screenshots are the real ap
 
 | File | Size | What it shows |
 |---|---|---|
-| `phone-1-hint.png` | 1080 × 1920, about 250 KB | **The core.** An Unfair puzzle (rated 1748, the chain scene of the app's own demo) played to the move where an X-Chain is next; the hint draws the chain on the 7s, link by link, with its explanation under it: one end must be 7, so 7 goes from r6c9. Dark theme |
+| `phone-1-hint.png` | 1080 × 1920, about 250 KB | **The core.** An Unfair puzzle (rated 1748, the chain scene of the app's own demo) played to the move where an X-Chain is next; the hint draws the chain on the 7s, link by link, with its explanation under it: one end must be 7, so 7 goes from r6c9. As a player past their first eight hints sees it, without the line that explains r2c3. Dark theme |
 | `phone-2-walk.png` | 1080 × 1920, about 215 KB | **A hint walked through.** The Hard daily of 11 October 2026 (622) at its Skyscraper on the 6s, step 3 of 4 of "Walk through it": the numbered links drawn so far and the step's sentence. Daylight theme |
 | `phone-3-practice.png` | 1080 × 1920, about 225 KB | **Practice.** Learn as its button opens it: the Practice tab, the sentence that says what it does (pick a technique, get a puzzle that needs it, taken to the move), and the first techniques with how often puzzles need them. Dark theme |
 | `phone-4-marks.png` | 1080 × 1920, about 175 KB | **A game under way.** The Hard daily of 17 October 2026 (730) with 44 of 81 digits placed, the pairs written in the middle of their cells, a digit with two places left in its box in the corners, and a naked pair (4 and 6) coloured blue; the keys 8 and 9 wear the dot that says all nine are placed. The timer at 9:41. Daylight theme |
@@ -26,12 +26,14 @@ Each language folder holds the same seven files. The screenshots are the real ap
 
 All are PNG with no transparency (24-bit RGB), checked as they are written. Play's rules for these, as the plan read them: phone screenshots 2 to 8, PNG or JPEG, each side 320 to 3,840 pixels, 16:9 or 9:16; the feature graphic exactly 1024 × 500, JPEG or 24-bit PNG.
 
-**Upload** in Play Console, Grow users > Store presence > Main store listing > Graphics, for each language: the feature graphic, then the six phone screenshots in their numbered order, which is the order Play shows them in. The icon once, for all languages. Tablet screenshots and a video are optional; the plan skips them at first.
+**Upload** in Play Console, Grow users > Store presence > Main store listing > Graphics, for each language: the feature graphic, then the phone screenshots **1, 2, 3, 4 and 6** in that order, which is the order Play shows them in. Leave `phone-5-daily.png` out (below). The icon once, for all languages. Tablet screenshots and a video are optional; the plan skips them at first.
 
-**Two things to know about what they show:**
+**Why `phone-5-daily.png` is not uploaded** (it is still made, to use if you choose):
 
-- The win screen in `phone-5-daily.png` says nobody has sent in a time for that daily yet, because the local server the pictures are taken from keeps no times. On sudokui.app the same line gives the day's count and median. No times were made up to fill it.
-- `phone-5-daily.png` shows the app's own "HoDoKu rating" line, the credit the app gives the rating's source. The listing's words name no other app (the plan's rule); if you want no other name on the pictures either, leave that screenshot out (five are plenty).
+- Its win screen shows the app's own "HoDoKu rating" line, the credit the app gives the rating's source, and the plan's rule is that the listing names no other app, HoDoKu included.
+- It says nobody has sent in a time for that daily yet, because the local server the pictures are taken from keeps no times; on the one picture meant to sell the daily, that makes the app look unused. On sudokui.app the same line gives the day's count and median. No times were made up to fill it.
+
+Five screenshots are plenty (Play takes 2 to 8).
 
 ## Making them again
 
@@ -41,6 +43,8 @@ npx vite-node scripts/play-store-shots.ts --no-build  # uses the dist/ there is
 ```
 
 It needs Playwright's Chromium, the one the browser tests use (`PW_CHROMIUM=/path/to/chromium` points at your own). It builds the app, serves `dist/` with `vite preview --bypass-lock` on the first free port from 5880 (`SHOT_PORT` to change it), stops that server when done, and writes every file above but the icon. `LANGS=en` or `SCENES=1-hint,5-daily` shoot only some of them (the feature graphic needs `1-hint`).
+
+No picture's edge cuts a word: before each picture the script checks every line of text in view, scrolls the page or the dialog down a few pixels where one would be cut (and in a dialog keeps the last line clear of its rounded edge), and stops with the words it would cut if no such place is near. A button's outline may run off the bottom of the screen, its label never.
 
 The pictures come out the same on every run: the device's date is pinned to 15 October 2026, outside the Christmas season, so the app shows its everyday look; the boards are fixed puzzles, not a random practice draw; and each screen chooses its theme in Settings, as a player would. The script also fetches `/privacy/`, `/nb/privacy/` and `/es/privacy/` from the built site and stops if one does not answer, since Play Console is given that address.
 

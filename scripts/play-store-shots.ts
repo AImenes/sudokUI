@@ -22,7 +22,8 @@
  *   phone-4-marks.png     a game under way, with centre and corner pencil
  *                         marks and a pair coloured (daylight)
  *   phone-5-daily.png     the daily puzzle solved without help, its win
- *                         screen before any time is sent (dark)
+ *                         screen before any time is sent (dark); made, but
+ *                         not among those to upload (promo/play/README.md)
  *   phone-6-learn.png     Learn's guide at the X-Wing: what it is, why it
  *                         works, how to spot it, a worked example (daylight)
  *
@@ -47,15 +48,19 @@
  *   been played for a while;
  * - settings a player can set: this device left out of the counts (the
  *   pictures send nothing), no confirmation before the first hint, and no
- *   fireworks on the win screen (a still picture);
+ *   fireworks on the win screen (a still picture); and a player past
+ *   their first eight hints, which explain r2c3 under them;
  * - service workers blocked, so no "ready to play offline" line.
  * The local server keeps no daily times, so the win screen says nobody has
  * sent one yet; the live site gives the day's count and median there.
  * No words are added to the screenshots: Play forbids ranking, price and
  * promotional text in them, and the app's own words are the only ones.
  *
- * Every file is checked as it is written: its size, and that it is an
- * opaque PNG (Play takes no transparency). The 512 x 512 icon for the
+ * Before each picture, no line of text may be cut by its edges
+ * (cleanEdges): the page or the dialog is scrolled down a few pixels where
+ * one would be, and the run stops where no such place is near. Every file
+ * is checked as it is written: its size, and that it is an opaque PNG
+ * (Play takes no transparency). The 512 x 512 icon for the
  * listing is not made here: scripts/make-icons.mjs draws it, as
  * promo/play/icon-512.png; this script says whether it is there.
  *
@@ -178,7 +183,8 @@ async function shoot(page: Page, lang: Lang, name: string) {
 /**
  * A new phone with nothing stored but what a player could have set: the
  * welcome seen, a theme chosen, this device out of the counts, no "are
- * you sure?" before the first hint, no fireworks. Math.random is seeded,
+ * you sure?" before the first hint, no fireworks, and past the first
+ * hints, which explain r2c3 under them. Math.random is seeded,
  * so what the page draws at random is drawn the same each run.
  */
 async function phone(browser: Browser, lang: Lang, theme: Theme) {
@@ -195,6 +201,8 @@ async function phone(browser: Browser, lang: Lang, theme: Theme) {
   await context.addInitScript((stored: string) => {
     localStorage.setItem('sudokui-welcomed', '1');
     if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', stored);
+    // a player past their first eight hints, whose hint no longer explains r2c3 under it (src/ui/HintPanel.tsx, KEY_VIEWS)
+    localStorage.setItem('sudokui-cellkey-seen', '8');
     // mulberry32, from a fixed seed
     let s = 0x5d0c01;
     Math.random = () => {
@@ -223,10 +231,63 @@ async function noToast(page: Page) {
   await page.waitForTimeout(300);
 }
 
-/** the top of the page, where a phone opens it */
+/**
+ * The top of the page, where a phone opens it, once any scroll the app
+ * began (a hint brought into view) has ended. Under the top bar the page
+ * scrolls in .layout, its own scroller (src/ui/styles.css).
+ */
 async function top(page: Page) {
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(300);
+  for (let i = 0; i < 20; i++) {
+    await page.evaluate(() => document.querySelector('.layout')?.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    if ((await page.evaluate(() => document.querySelector('.layout')?.scrollTop ?? 0)) === 0) break;
+  }
+}
+
+/**
+ * The picture's edges cut no word: scrolls what scrolls under the top bar
+ * (`within`: the page's .layout, or a dialog), down by the least it takes,
+ * at most `most` CSS pixels, so that no line of text is cut by the top or
+ * the bottom of what is in view; in a dialog, whose rounded edge is drawn,
+ * the last line also keeps 10 pixels from its bottom. The frame then ends
+ * between two rows, as a player would leave it. A button's outline may
+ * run off the page's edge, its label never. Stops the run when no such
+ * place is near, rather than write a picture with half a word in it.
+ */
+async function cleanEdges(page: Page, name: string, within = '.layout', most = 60) {
+  const gap = within === '.layout' ? 0 : 10;
+  const { by: shift, cut } = await page.evaluate(
+    ([sel, most, gap]) => {
+      const box = document.querySelector<HTMLElement>(sel)!;
+      const top = box.getBoundingClientRect().top + box.clientTop;
+      const bottom = top + box.clientHeight;
+      const room = box.scrollHeight - box.clientHeight - box.scrollTop;
+      // each line of text in view, as its top and bottom
+      const lines: [number, number, string][] = [];
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.textContent?.trim()) continue;
+        // text an SVG mask or definition holds is never drawn, and one hidden is not seen
+        const holder = n.parentElement;
+        if (!holder || holder.closest('mask, defs, clipPath, symbol, pattern, marker') || getComputedStyle(holder).visibility === 'hidden') continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        const where = n.parentElement?.closest('[class]')?.getAttribute('class') ?? '';
+        for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) lines.push([r.top, r.bottom, `${n.textContent.trim().slice(0, 24)} in .${where}`]);
+      }
+      // a line's box starts a few pixels above its capitals (the font's ascent), and a cut there shows nothing of a letter
+      const cuts = (by: number) => lines.filter(([t, b]) => (t + 3 - by < top && b - by > top) || (t + 3 - by < bottom && b - by > bottom - gap));
+      for (let by = 0; by <= Math.min(most, room); by++) if (!cuts(by).length) return { by, cut: [] as string[] };
+      return { by: -1, cut: cuts(0).map(([t, b, words]) => `"${words}" (${Math.round(t)} to ${Math.round(b)} of ${Math.round(top)} to ${Math.round(bottom)})`) };
+    },
+    [within, most, gap] as const
+  );
+  if (shift < 0) throw new Error(`${name}: no place within ${most} px where the picture's edges cut no word; cut as it is: ${cut.join(', ')}`);
+  if (shift > 0) {
+    await page.evaluate(([sel, by]) => document.querySelector(sel)!.scrollBy({ top: by, behavior: 'instant' }), [within, shift] as const);
+    await page.waitForTimeout(300);
+  }
+  return shift;
 }
 
 /** the timer as if the game had been played for `seconds` (the clock is pinned; the timer reads it) */
@@ -336,7 +397,8 @@ function gameUnderWay(): string {
 
 // ---------------------------------------------------------------- the screens
 
-type Scene = { name: string; theme: Theme; run: (page: Page, base: string, lang: Lang) => Promise<void> };
+/** a screen to photograph; `within`, the dialog that scrolls on its own, whose bottom edge is the picture's (else the page's .layout) */
+type Scene = { name: string; theme: Theme; within?: string; run: (page: Page, base: string, lang: Lang) => Promise<void> };
 
 const SCENES: Scene[] = [
   {
@@ -364,6 +426,7 @@ const SCENES: Scene[] = [
     // Learn as the button opens it: the practice list, what it does, and its first techniques
     name: 'phone-3-practice',
     theme: 'dark',
+    within: '.modal',
     run: async (page, base, lang) => {
       await open(page, base, lang, `#p=${DAILY.puzzle}`);
       await noToast(page);
@@ -388,6 +451,7 @@ const SCENES: Scene[] = [
     // the daily, solved without help: its win screen, before any time is sent
     name: 'phone-5-daily',
     theme: 'dark',
+    within: '.modal',
     run: async (page, base, lang) => {
       await open(page, base, lang, '#daily');
       await noToast(page);
@@ -406,6 +470,7 @@ const SCENES: Scene[] = [
     // Learn's guide, at the X-Wing (#learn=, src/ui/App.tsx)
     name: 'phone-6-learn',
     theme: 'light',
+    within: '.modal',
     run: async (page, base, lang) => {
       await open(page, base, lang, '#learn=X_WING');
       await noToast(page);
@@ -504,6 +569,8 @@ try {
       for (const scene of scenes) {
         const { context, page } = await phone(browser, lang, scene.theme);
         await scene.run(page, base, lang);
+        const by = await cleanEdges(page, `${lang}/${scene.name}`, scene.within);
+        if (by) console.log(`${lang}/${scene.name}: scrolled ${by} px, so the edges cut no word`);
         await shoot(page, lang, scene.name);
         // the board of the first screen, as the app drew it, for the feature graphic (the same puzzle in every language)
         if (scene.name === 'phone-1-hint' && !board) board = await page.locator('svg.board').screenshot();
