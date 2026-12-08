@@ -191,10 +191,15 @@ Once the app exists in Play Console (the plan's owner's step 4):
    lives in: a tester in a country not on the list cannot install the
    app. The production release asks again later: all countries, unless
    you want fewer.
-3. **Testers** tab: create an e-mail list (for example "sudokUI testers")
-   with each tester's Gmail address, the one they use in Play Store
-   ([promo/play/testers.md](../promo/play/testers.md)). If it asks for a
-   feedback address, `feedback@sudokui.app`.
+3. **Testers** tab: choose **Google Groups** and give the testers'
+   group's address, `sudokui-testers@googlegroups.com` (its page is
+   https://groups.google.com/g/sudokui-testers: anyone can join, only you
+   can post or see the members). Testers join the group themselves, with
+   the Google account they use in Play Store
+   ([promo/play/testers.md](../promo/play/testers.md)), so no e-mail
+   addresses go into Play Console, and one who joins later is on the test
+   with nothing to change here. If it asks for a feedback address,
+   `feedback@sudokui.app`.
 4. Create a release. Keep Play App Signing with the key Google generates
    (the default for a new app).
 5. Upload `app-release-bundle.aab`. Release name `1.0.0`; the release
@@ -203,7 +208,9 @@ Once the app exists in Play Console (the plan's owner's step 4):
 6. Save it, then send the changes for review (Publishing overview).
 7. Send the testers the opt-in link from the Testers tab only once the
    review has passed **and** the `assetlinks.json` checks in the next
-   section pass; before that, the app shows an address bar.
+   section pass; before that, the app shows an address bar. Post it to
+   the group, which mails it to every member: each opens it on the phone,
+   signed in with the Google account they joined the group with.
 
 ## The two fingerprints, and assetlinks.json
 

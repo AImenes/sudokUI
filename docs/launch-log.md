@@ -113,6 +113,15 @@ numbers above can be read against them.
   the ban: no posts or comments there, no second account, and nothing
   through Matt or any other player (the plan's "Reddit" and "Do not").
 
+- **8 December 2026: asking for testers of the app from Google Play.**
+  The owner's invitation ([promo/play/testers.md](../promo/play/testers.md))
+  goes by message to people he knows, and from the deploy that brings it
+  the footer of sudokui.app, in a browser tab on Android, links the
+  testers' group on Google Groups (until 1 March 2027). Both send people to Google Groups,
+  not to sudokui.app, and nothing counts the footer's link, so neither is
+  a channel to judge here. A friend who tries the site after the message
+  lands as `none` or `chat`.
+
 ## Readings
 
 Read as 7-day averages per day: the baseline when it ends, then on each

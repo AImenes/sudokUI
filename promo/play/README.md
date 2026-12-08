@@ -6,7 +6,7 @@ Everything to upload and paste for sudokUI's store listing on Google Play (packa
 |---|---|
 | [listing.md](listing.md) | The app name, short description and full description in each language, with their character counts, and the release notes for the first test release |
 | [console-answers.md](console-answers.md) | What to answer in Play Console: store settings, privacy policy, app access, ads, content rating, target audience, Data safety and the other declarations |
-| [testers.md](testers.md) | The message asking friends to be testers, in Norwegian and English |
+| [testers.md](testers.md) | The message asking friends to be testers, in Norwegian and English: they join the testers' group on Google Groups, and the opt-in link follows there once the first build has passed review |
 | `en/`, `nb/`, `es/` | The screenshots and the feature graphic, one folder per language (below) |
 | `icon-512.png` | The listing's icon: 512 × 512, a full square with nothing see-through, as Play asks. Drawn by `scripts/make-icons.mjs` (`node scripts/make-icons.mjs`), not by the script below, which only says whether it is here |
 

@@ -44,6 +44,7 @@ import { PracticeDialog } from './Practice';
 import { Modal } from './Dialogs';
 import type { LearnTarget } from './Learn';
 import { partOrStandIn } from './lazyPart';
+import { TestersNote } from './testersNote';
 
 type GuideProps = React.ComponentProps<typeof import('./Learn').LearnDialog>;
 
@@ -1387,6 +1388,8 @@ export default function App() {
               </div>
             )}
             <footer className="app-footer" inert={resting ? '' : undefined}>
+              {/* until 1 March 2027, in a browser tab on Android only (src/ui/testersNote.tsx) */}
+              <TestersNote />
               {/* the static pages exist in every language: /learn/, /nb/learn/, /es/learn/ */}
               {/* the links go in pairs: a line too narrow for all of them
                   takes a pair a line, with no dot left at a line's end
