@@ -1318,9 +1318,12 @@ describe('the dashboard', () => {
     // the every-day table: its own column after the installed app's
     expect(html).toContain('<th>In installed app</th><th>In Play app</th><th>Shares</th>');
     expect(html).toContain('<td>2026-10-12</td><td>13</td><td>7</td><td>1</td><td>3</td><td>2</td><td>1</td><td>5</td><td>0</td><td>3</td><td>1</td>');
-    // and the notes say what it is, and that its opening is no landing
+    // and the notes say what it is, that a link opened in it says play too and a reload it makes itself keeps it, and that its opening is no landing, nor a link it opens
     expect(html).toContain("In Play app is the completed games played in sudokUI's app from Google Play");
-    expect(html).toContain("sudokUI's app from Google Play opening its start page is none");
+    expect(html).toContain('any sudokui.app link tapped in another app that the phone opens in it, with a marker, from=play');
+    expect(html).toContain("puts back when it reloads itself, as for an update's Reload");
+    expect(html).toContain("sudokUI's app from Google Play opening the site is none");
+    expect(html).toContain('and so is a share or daily link tapped in another app on a phone with the Play app');
     expect(html).toContain('In installed app, In Play app, New and Returning');
     // with no Play app line, a zero, as before the app
     expect(renderAdmin(metricsOf(ROWS, NOW()))).toContain("<dt>Solved in the Play app</dt><dd>0%</dd><small>0 of 6, played in sudokUI's app from Google Play; not a count of installs</small>");
@@ -1789,8 +1792,10 @@ describe('the privacy page', () => {
           'is this website, opened by your phone’s browser in a window of its own',
           'it asks for no Android permissions',
           'with one marker in the address, from=play, the same on every phone',
-          'The marker is kept in memory while the page is open, nothing is stored for it on your device, and it is taken out of the address at once',
-          'Opening the app is not counted as a landing: the server knows the opening by the same marker, or by the app’s name, android-app://app.sudokui',
+          'and puts the same marker on a sudokui.app link you tap in another app when your phone opens that link in the app',
+          'The marker is kept in memory while the page is open and taken out of the address at once; when the page reloads itself, to take a new version for instance, it puts the marker back in the address for that reload',
+          'Nothing is stored for it on your device, except that a line kept while you are offline, with “Help count plays, including offline ones” on, says the app from Google Play',
+          'Opening the app, or a link in it, is not counted as a landing: the server knows the opening by the same marker, or by the app’s name, android-app://app.sudokui',
           'and writes down neither',
           'the same in the app and in the browser',
           'under Google’s own privacy policy'
@@ -1805,8 +1810,10 @@ describe('the privacy page', () => {
           'er dette nettstedet, åpnet av nettleseren på telefonen din i et eget vindu',
           'den ber ikke om noen Android-tillatelser',
           'med én markør i adressen, from=play, den samme på alle telefoner',
-          'Markøren holdes i minnet mens siden er åpen, ingenting lagres for den på enheten din, og den tas ut av adressen med en gang',
-          'Å åpne appen telles ikke som en landing: tjeneren kjenner igjen åpningen på den samme markøren, eller på navnet til appen, android-app://app.sudokui',
+          'og setter den samme markøren på en sudokui.app-lenke du trykker på i en annen app, når telefonen din åpner lenken i appen',
+          'Markøren holdes i minnet mens siden er åpen, og tas ut av adressen med en gang; når siden laster seg inn på nytt av seg selv, for eksempel for å ta i bruk en ny versjon, setter den markøren tilbake i adressen for den omlastingen',
+          'Ingenting lagres for den på enheten din, bortsett fra at en linje som tas vare på mens du er uten nett, med «Hjelp til å telle spill, også uten nett» på, sier appen fra Google Play',
+          'Å åpne appen, eller en lenke i den, telles ikke som en landing: tjeneren kjenner igjen åpningen på den samme markøren, eller på navnet til appen, android-app://app.sudokui',
           'og skriver ned ingen av delene',
           'de samme i appen og i nettleseren',
           'etter Googles egne personvernregler'
@@ -1821,8 +1828,10 @@ describe('the privacy page', () => {
           'es este sitio web, abierto por el navegador de tu móvil en una ventana propia',
           'no pide ningún permiso de Android',
           'con una marca en la dirección, from=play, la misma en todos los móviles',
-          'La marca se mantiene en memoria mientras la página está abierta, no se guarda nada por ella en tu dispositivo y se quita de la dirección al instante',
-          'Abrir la app no cuenta como una llegada: el servidor reconoce esa apertura por la misma marca, o por el nombre de la app, android-app://app.sudokui',
+          'y pone la misma marca en un enlace de sudokui.app que toques en otra app, cuando tu móvil abre ese enlace en la app',
+          'La marca se mantiene en memoria mientras la página está abierta y se quita de la dirección al instante; cuando la página se recarga por sí misma, por ejemplo para usar una versión nueva, vuelve a poner la marca en la dirección para esa recarga',
+          'No se guarda nada por ella en tu dispositivo, salvo que una línea guardada mientras estás sin conexión, con «Ayudar a contar partidas, también sin conexión» activado, dice la app de Google Play',
+          'Abrir la app, o un enlace en ella, no cuenta como una llegada: el servidor reconoce esa apertura por la misma marca, o por el nombre de la app, android-app://app.sudokui',
           'y no anota ninguno de los dos',
           'los mismos en la app y en el navegador',
           'según la política de privacidad de Google'

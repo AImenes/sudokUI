@@ -22,7 +22,7 @@ the testers' invitation are in [promo/play/](../promo/play/README.md).
 | Setting (twa-manifest.json) | Value |
 |---|---|
 | `packageId` | `app.sudokui`. Permanent: Play never lets it change |
-| `host`, `startUrl` | `sudokui.app`, `/?from=play`: the fixed marker the app reads at start-up to tell a Play game from a browser's (kept in memory only); it is `PLAY_START` in src/content/googlePlay.ts, and the two must stay the same |
+| `host`, `startUrl` | `sudokui.app`, `/?from=play`: the fixed marker the app reads at start-up to tell a Play game from a browser's (kept in memory only); it is `PLAY_START` in src/content/googlePlay.ts, and the two must stay the same. The app puts the same marker on a sudokui.app link it opens from another app ("The one hand edit", below) |
 | `name`, `launcherName` | `sudokUI` |
 | colours | `#1A1D29` everywhere, the web manifest's `theme_color` and `background_color` |
 | `iconUrl`, `maskableIconUrl` | https://sudokui.app/icon-512.png and https://sudokui.app/icon-maskable-512.png (scripts/make-icons.mjs) |
@@ -33,10 +33,11 @@ the testers' invitation are in [promo/play/](../promo/play/README.md).
 | `signingKey` | `../../sudokui-upload.keystore`, alias `upload`: outside the repository (below) |
 
 What else is here: the generated Gradle project (`app/`, `build.gradle`,
-`gradle/`, `gradlew`), and `manifest-checksum.txt`, Bubblewrap's checksum of
-`twa-manifest.json`. While the two agree, `bubblewrap build` builds the
-project as it is. Never here: the upload key, and anything a build writes
-(`.gitignore` keeps them out).
+`gradle/`, `gradlew`), with one edit by hand in its Java (below), and
+`manifest-checksum.txt`, Bubblewrap's checksum of `twa-manifest.json`.
+While the two agree, `bubblewrap build` builds the project as it is. Never
+here: the upload key, and anything a build writes (`.gitignore` keeps them
+out).
 
 The Play listing's icon is `promo/play/icon-512.png`, a full square with no
 transparency, as Play asks. Bubblewrap also writes a `store_icon.png` here
@@ -136,6 +137,8 @@ npx @bubblewrap/cli@1.28.1 build
 - If it says "There are changes in twa-manifest.json. Would you like to
   apply them to the project before building?", someone changed
   `twa-manifest.json` without regenerating: see "When to build again".
+  Yes regenerates the project, which drops the hand edit: put it back
+  before the build ("The one hand edit").
 
 Check that the app asks for no permission and knows no advertising ID:
 
@@ -229,11 +232,13 @@ fixing it, clear the app's storage or reinstall it.
   updates must target each August. Rebuild with the newest Bubblewrap,
   whose template targets it.
 
-Both take the same two commands:
+Both take the same two commands, with the hand edit put back between
+them:
 
 ```sh
 cd sudokUI/android
 npx @bubblewrap/cli@latest update --appVersionName=1.1.0
+# put the hand edit back: "The one hand edit", below
 npx @bubblewrap/cli@latest build
 ```
 
@@ -245,6 +250,38 @@ upload a new version name, `1.1.0`, then `1.2.0` and so on. Upload the new
 and change the version named in this README to the one you used. The
 fingerprints do not change: the keys stay the same.
 
+## The one hand edit
+
+Android hands this app every https://sudokui.app link tapped in another
+app on a phone that has it, not only its start address: the
+`autoVerify` intent filter in `app/src/main/AndroidManifest.xml`, which
+`assetlinks.json` verifies, makes it the phone's handler for the site. So
+that every page it opens says it plays in the app from Google Play,
+`app/src/main/java/app/sudokui/LauncherActivity.java` has a few lines
+added by hand, each marked `sudokUI`: `getLaunchingUrl()` hands the
+address through `withPlayMarker`, which adds `from=play` at the end of its
+query unless it is there already (the page takes it out again as it
+starts). `tests/android.test.ts` fails while they are missing.
+
+`bubblewrap update` (and Yes to "apply them to the project" in `build`)
+writes that file afresh from Bubblewrap's template, so it drops them.
+After it, before `build`, look at what changed in the file:
+
+```sh
+git diff app/src/main/java/app/sudokui/LauncherActivity.java
+```
+
+If every line it shows is a removed sudokUI line (red, starting with `-`),
+with nothing added, put the file back as it was and check:
+
+```sh
+git checkout -- app/src/main/java/app/sudokui/LauncherActivity.java
+grep -c withPlayMarker app/src/main/java/app/sudokui/LauncherActivity.java   # prints 2
+```
+
+If it shows other changes too (a newer template), keep the new file and
+ask a code session to add the sudokUI lines to it before you build.
+
 ## Do not
 
 - **Do not run `bubblewrap init` here.** It rebuilds `twa-manifest.json`
@@ -255,15 +292,24 @@ fingerprints do not change: the keys stay the same.
   wants to regenerate and raise the version. They belong in
   `public/.well-known/assetlinks.json` only.
 - **Do not change `packageId`.** On Play it is the app, for good.
+- **Do not build after an `update` without the hand edit back.** The app
+  would still work, but the games of links opened in it would count as
+  the browser's on /admin, not the Play app's ("The one hand edit").
 
 ## What was checked, 8 December 2026
 
 - This folder was generated with Bubblewrap 1.27.0 and 1.28.1 (core
   1.28.1), byte for byte the same, from the files the site's build makes
   (the two icons and `manifest.webmanifest`), with `update
-  --skipVersionUpgrade`, so version code 1 stays. The one hand edit:
-  `app/src/main/res/xml/shortcuts.xml` is committed as the build rewrites
-  it, so a build leaves git clean.
+  --skipVersionUpgrade`, so version code 1 stays. Two things differ
+  from what `update` writes: `app/src/main/res/xml/shortcuts.xml` is
+  committed as the build rewrites it, so a build leaves git clean; and
+  the sudokUI lines in `LauncherActivity.java` ("The one hand edit"),
+  which were compiled with javac against Android's API (the `android.jar`
+  stubs on Maven Central, with a stand-in for android-browser-helper's
+  `LauncherActivity`), and whose query rule was run on ten addresses.
+- Bubblewrap 1.28.1's own code, read in its npm package: `update`
+  deletes `app/` and writes `LauncherActivity.java` from its template.
 - The `keytool` commands were tried with a throwaway key.
 - It was **not built** there: that machine could reach neither
   dl.google.com (the Android SDK and Google's Maven, where the Android

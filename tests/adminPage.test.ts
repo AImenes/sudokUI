@@ -206,7 +206,7 @@ const asNow = (text: string) =>
     .replace('played from a home-screen or desktop icon;', 'played from a home-screen or desktop icon added through the browser;')
     .replace(
       'mostly a first visit. ',
-      "mostly a first visit. sudokUI's app from Google Play opening its start page is none, as a click inside the site is none: its address carries from=play, and the browser may name the app, android-app://app.sudokui, as the referrer; either is enough. "
+      "mostly a first visit. sudokUI's app from Google Play opening the site is none, as a click inside the site is none, and so is a share or daily link tapped in another app on a phone with the Play app, which the phone opens in it: its address carries from=play, and the browser may name the app, android-app://app.sudokui, as the referrer; either is enough. Such a link's word (chat, mail) is lost; the app's browser mostly holds sudokUI already, which counts none either. "
     );
 
 describe('the page keeps everything it had', () => {

@@ -1218,25 +1218,53 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   read as before, and a link copied or bookmarked never carries it. The
   service worker's `APP_NAVIGATION` already takes any query on the app's
   addresses, and the Worker matches the home pages by path. Nothing is
-  stored on the device for it (principle 3).
+  stored on the device for it (principle 3), beyond the word `play` on a
+  line that "Help count plays" keeps while offline, which says what the
+  line would have said online (the opt-in's queue, above).
+- **Links opened in the Play app** (added after review, 8 December 2026).
+  The shell is also the phone's handler for every `https://sudokui.app`
+  link (the generated manifest's `autoVerify` intent filter, which
+  `assetlinks.json` verifies), so a share, daily or door link tapped in
+  WhatsApp or Gmail on a phone with the app opens in it, and Android hands
+  the shell that link, not the start address. Of the three ways the review
+  offered, the choice is **(a)**: the shell puts `from=play` at the end of
+  every sudokui.app address it opens (`withPlayMarker` in
+  `android/app/src/main/java/app/sudokui/LauncherActivity.java`), so
+  every page of a Play-app session says `play`, whichever way it was
+  opened. It is the project's one edit by hand to generated Java:
+  `bubblewrap update` writes that file afresh, so android/README.md says
+  how to put it back, and `tests/android.test.ts` fails while it is
+  missing. Not (b), reading `document.referrer` in the page: what Chrome
+  puts there for a Trusted Web Activity is unconfirmed until the first
+  test build, and the privacy page would gain a read. Such a link counts
+  no landing (the marker, or the app's referrer), and its word, `chat` or
+  `mail`, is lost: Chrome names the app that launched the window, which
+  is the shell. Mostly the app's browser holds sudokUI already, and then
+  the service worker answers and nothing reaches the Worker either.
+- **Reloads.** A reload the app makes itself puts the marker back at the
+  end of the address first (`putPlayMarkerBack`, src/state/dailyStats.ts):
+  the update bar's Reload, the reload into another page's saves, a
+  page reloaded as another window took the update, and the error
+  screen's two buttons. The page that comes up takes it out again as it
+  starts. A reload the player or the browser makes (pulling the page
+  down, or Chrome bringing the page back after Android closed it in the
+  background) starts without it and says `pwa` or `tab` until the app is
+  opened again: kept in memory only, as decided.
 - **A third value for where it ran.** `playedFrom` is `play` before
   `pwa` or `tab`, so every play line and share line from that page says
   `play`, with `standalone` false (the flag is the app installed from
   the browser); the tips about installing from the browser stay away
   (src/ui/tips.ts). The Worker takes `play` in `SOURCES` and still
-  refuses any other value. A page the Play app reloads (an update's
-  Reload, a crash's) starts without the marker and says `pwa` or `tab`
-  until the app is opened again: kept in memory only, as decided, and the
-  dashboard's note says so.
+  refuses any other value.
 - **Its opening is no landing** (`openedByPlayApp` in worker/telemetry.ts,
-  read by `isLanding`): the marker in the address, or the app's own name
-  as the referrer, `android-app://app.sudokui` (which Chrome is reported
-  to send for the app that opened the page; unconfirmed until the first
-  test build), either is enough, since neither alone is sure. Only the
-  first open on a phone reaches the Worker; later ones are the service
-  worker's. Every other Android app keeps its word. Besides
-  `utm_source`, the marker is the one thing the landing count reads in an
-  address, and only for this.
+  read by `isLanding`), nor a link it opens: the marker in the address,
+  or the app's own name as the referrer, `android-app://app.sudokui`
+  (which Chrome is reported to send for the app that opened the page;
+  unconfirmed until the first test build), either is enough, since
+  neither alone is sure. Only the first open on a phone reaches the
+  Worker; later ones are the service worker's. Every other Android app
+  keeps its word. Besides `utm_source`, the marker is the one thing the
+  landing count reads in an address, and only for this.
 - **The dashboard**: "Solved in the Play app" beside "Solved in installed
   app" (which now says "added through the browser"), the month's line,
   an "In Play app" column in the Every day table and a "Play app" column
@@ -1248,8 +1276,10 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   the app from Google Play, or in a browser tab"; no landing is counted
   when the app from Google Play opens the page; and a section of its own,
   "The app from Google Play", after the landings: what the app is, the
-  marker and what the app and the server read it for, that it is kept in
-  memory only, and that Google's own Play data is Google's. The Data
+  marker (on links opened in the app too) and what the app and the server
+  read it for, that it is kept in memory only and put back for a reload
+  the page makes itself, that an offline line "Help count plays" keeps
+  says play, and that Google's own Play data is Google's. The Data
   safety form on Play is answered from that page
   ([promo/play/console-answers.md](../promo/play/console-answers.md),
   following [play-store-plan.md](play-store-plan.md)); re-check it when

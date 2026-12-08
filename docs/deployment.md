@@ -211,8 +211,12 @@ icons and the manifest from the live site. The owner builds and uploads on
 his own computer, with the upload key that never enters the repository:
 the commands, the key, the two fingerprints and the yearly rebuild are in
 [android/README.md](../android/README.md). `tests/android.test.ts` fails
-when `twa-manifest.json` and the web manifest disagree, or the generated
-project no longer matches `twa-manifest.json`.
+when `twa-manifest.json` and the web manifest disagree, the generated
+project no longer matches `twa-manifest.json`, or the one hand edit in
+its Java is gone: `LauncherActivity.java` puts `from=play` on every
+sudokui.app address the shell opens, links tapped in other apps among
+them, and `bubblewrap update` writes that file afresh (the README says
+how to put the edit back).
 
 **Digital Asset Links.** The app opens without an address bar only while
 `https://sudokui.app/.well-known/assetlinks.json` names `app.sudokui` and

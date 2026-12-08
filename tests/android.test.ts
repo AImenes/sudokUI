@@ -5,16 +5,19 @@
 // read (src/content/googlePlay.ts), and holds nothing else of the app, so
 // what it says must agree with the web manifest (src/content/manifest.ts):
 // a change to the name, the colours, the icons or the start address there
-// needs a new upload to Play (android/README.md). It asks for no Android
-// permission, carries no feature beyond the default, and its upload key
-// lives outside the repository.
+// needs a new upload to Play (android/README.md). Android also hands it
+// every https://sudokui.app link tapped in another app, and it puts the
+// marker on those too: the one edit by hand in its Java, which `bubblewrap
+// update` takes out (android/README.md, "The one hand edit"). It asks for
+// no Android permission, carries no feature beyond the default, and its
+// upload key lives outside the repository.
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { WEB_MANIFEST, MASKABLE_ICON } from '../src/content/manifest';
 import { APP_NAVIGATION } from '../src/content/home';
-import { PLAY_PACKAGE, PLAY_START, hasPlayMarker, withoutPlayMarker } from '../src/content/googlePlay';
+import { PLAY_MARKER, PLAY_PACKAGE, PLAY_START, hasPlayMarker, withoutPlayMarker, withPlayMarker } from '../src/content/googlePlay';
 import { isLanding, openedByPlayApp } from '../worker/telemetry';
 
 const SITE = 'https://sudokui.app';
@@ -150,6 +153,30 @@ describe('the Android project Bubblewrap generated', () => {
     // the one library a TWA needs, and nothing else
     const libraries = [...gradle.matchAll(/^\s*implementation '([^']+)'/gm)].map((m) => m[1].split(':').slice(0, 2).join(':'));
     expect(libraries).toEqual(['com.google.androidbrowserhelper:androidbrowserhelper']);
+  });
+
+  it('puts the marker on every sudokui.app address it opens, a link tapped in another app included: the one hand edit, which `bubblewrap update` takes out', () => {
+    // Android hands the app every https link to the site (App Links, verified by assetlinks.json), on any path
+    const links = /<intent-filter android:autoVerify="true">([\s\S]*?)<\/intent-filter>/.exec(manifest)?.[1] ?? '';
+    expect(links).toContain('android.intent.action.VIEW');
+    expect(links).toContain('android.intent.category.BROWSABLE');
+    expect(links).toMatch(/android:scheme="https"\s+android:host="@string\/hostName"/);
+    expect(links).not.toMatch(/android:path/);
+    // and the launcher hands each address it opens, the start address and a tapped link alike, through withPlayMarker
+    const launcher = text('android/app/src/main/java/app/sudokui/LauncherActivity.java');
+    const launching = /protected Uri getLaunchingUrl\(\) \{([\s\S]*?)\n    \}/.exec(launcher)?.[1] ?? '';
+    expect(launching).toMatch(/Uri uri = super\.getLaunchingUrl\(\);[\s\S]*\n\s*uri = withPlayMarker\(uri\);[\s\S]*return uri;/);
+    expect(launcher).toMatch(/static Uri withPlayMarker\(Uri uri\) \{/);
+    expect(launcher).toMatch(/static String queryWithPlayMarker\(String query\) \{/);
+    // the marker and the site it writes are the ones the page and the Worker read
+    expect(launcher).toContain(`static final String PLAY_MARKER = "${PLAY_MARKER}";`);
+    expect(launcher).toContain(`static final String PLAY_HOST = "${twa.host}";`);
+    // it adds the marker at the end of the query, as withPlayMarker does, and the page takes it out again
+    const tapped = new URL(`${SITE}/daily/2026-12-08?utm_source=chat#x`);
+    const opened = new URL(`${tapped.origin}${tapped.pathname}${withPlayMarker(tapped.search)}${tapped.hash}`);
+    expect(opened.href).toBe(`${SITE}/daily/2026-12-08?utm_source=chat&from=play#x`);
+    expect(APP_NAVIGATION.test(opened.pathname + opened.search)).toBe(true);
+    expect(withoutPlayMarker(opened.search)).toBe(tapped.search);
   });
 
   it('asks for no Android permission, and nothing in it knows an advertising ID', () => {

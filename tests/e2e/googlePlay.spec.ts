@@ -5,8 +5,10 @@
  * history entry as they were, so a hash link, a share address and a
  * daily's address open as they do without it; every line the page sends
  * says play; nothing is stored for it, so a page opened again without the
- * marker plays as before; and the service worker answers the start address
- * offline. Run with `npm run test:e2e` after `npm run build`.
+ * marker plays as before, but a reload the app makes itself puts it back
+ * first; the one thing on the device that says play is a line "Help count
+ * plays" keeps while offline; and the service worker answers the start
+ * address offline. Run with `npm run test:e2e` after `npm run build`.
  */
 import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -108,6 +110,59 @@ test.describe('the app from Google Play', () => {
     expect((await page.evaluate(() => (window as any).__atStart)).address).toBe(`/nb/daily/${day.date}`);
     await expect(page).toHaveURL(new RegExp(`/nb/daily/${day.date}$`));
     await expect(page.locator('html')).toHaveAttribute('lang', 'nb');
+  });
+
+  test('a reload the app makes itself, the update bar’s Reload, comes back saying play, the marker taken out again', async ({ page }) => {
+    const sent = await lines(page);
+    await atStart(page);
+    await page.goto(`/?from=play#p=${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    expect(page.url()).not.toContain('from=play');
+    // a file this version needs could not load (a deploy moved on): the update bar offers the reload (src/main.tsx)
+    await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
+    const reload = page.locator('.update-bar').getByRole('button', { name: 'Reload' });
+    await expect(reload).toBeVisible();
+    const addresses: string[] = [];
+    page.on('framenavigated', (frame) => {
+      if (frame === page.mainFrame()) addresses.push(frame.url());
+    });
+    await page.evaluate(() => ((window as any).__sameDocument = true));
+    await Promise.all([page.waitForEvent('load'), reload.click()]);
+    await expect(page.locator('svg.board')).toBeVisible();
+    expect(await page.evaluate(() => (window as any).__sameDocument ?? false)).toBe(false);
+    // the reload asked for the game's address with the marker, and the new page took it out as it started
+    expect(addresses[0]).toMatch(new RegExp(`/p/${EASY.replace(/\./g, '\\.')}\\?b=easy&s=\\d+&from=play$`));
+    expect((await page.evaluate(() => (window as any).__atStart)).address).toMatch(/\?b=easy&s=\d+$/);
+    expect(page.url()).not.toContain('from=play');
+    if (await page.locator('.pause-card').isVisible()) await page.getByRole('button', { name: 'Resume game' }).click();
+    await firstMove(page, EASY);
+    await expect.poll(() => sent.filter((e) => e.event === 'started').length).toBe(1);
+    expect(sent.find((e) => e.event === 'started')).toMatchObject({ source: 'play', standalone: false });
+  });
+
+  test('with “Help count plays” on and the phone offline, the line kept to send later says play, the one place on the device that does', async ({ page, context }) => {
+    const sent = await lines(page);
+    await page.addInitScript(() => {
+      localStorage.setItem('sudokui-welcomed', '1');
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { countPlays: true, countPlaysAsked: true }, version: 0 }));
+    });
+    await page.goto(`/?from=play#p=${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    await context.setOffline(true);
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+    await firstMove(page, EASY);
+    const queue = () => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-telemetry-v1') ?? 'null')?.queue ?? []);
+    await expect.poll(async () => (await queue()).length).toBe(1);
+    expect((await queue())[0]).toMatchObject({ event: 'started', source: 'play', standalone: false, optin: true, offline: true });
+    // the kept line is the only thing that says play, and nothing holds the marker
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /"source":"play"/.test(localStorage.getItem(k) ?? '')))).toEqual(['sudokui-telemetry-v1']);
+    const kept = await page.evaluate(() => [...Object.values(localStorage), ...Object.values(sessionStorage), JSON.stringify(history.state)].join('\n'));
+    expect(kept).not.toContain('from=play');
+    // sent as it was when the connection returns, and then gone from the device
+    await context.setOffline(false);
+    await expect.poll(() => sent.filter((e) => e.event === 'started').length).toBe(1);
+    expect(sent.find((e) => e.event === 'started')).toMatchObject({ source: 'play', offline: true });
+    await expect.poll(async () => (await queue()).length).toBe(0);
   });
 
   test('the service worker answers the start address offline, and the game plays on', async ({ page, context }) => {

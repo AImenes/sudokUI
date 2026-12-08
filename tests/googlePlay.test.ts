@@ -4,11 +4,15 @@
  * of the address, the rest of it as it was (src/state/dailyStats.ts,
  * takePlayMarker); kept in memory only, so a page opened again without it
  * plays as before; and said on every line the page sends, play and share
- * alike (src/state/telemetry.ts). The addresses the service worker answers
- * with the app take it, whatever else they carry.
+ * alike (src/state/telemetry.ts). A reload the app makes itself puts it
+ * back first (putPlayMarkerBack), so the page that comes up says play too;
+ * the only place it is ever kept on the device is a line that "Help count
+ * plays" keeps while offline, which says play as the line sent live would.
+ * The addresses the service worker answers with the app take it, whatever
+ * else they carry.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { PLAY_MARKER, PLAY_PACKAGE, PLAY_START, hasPlayMarker, withoutPlayMarker } from '../src/content/googlePlay';
+import { PLAY_MARKER, PLAY_PACKAGE, PLAY_START, hasPlayMarker, withoutPlayMarker, withPlayMarker } from '../src/content/googlePlay';
 import { APP_NAVIGATION } from '../src/content/home';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -46,6 +50,30 @@ describe('the marker of the app from Google Play', () => {
       expect(withoutPlayMarker(search), search).toBe(rest);
       expect(hasPlayMarker(search), search).toBe(rest !== null);
     }
+  });
+
+  it('goes back on at the end of a query, every other parameter exactly as written, as the shell puts it on every address it opens', () => {
+    // the same cases as LauncherActivity.queryWithPlayMarker, in android/ (a query there is without its ?)
+    const cases: [string, string][] = [
+      ['', '?from=play'],
+      ['?', '?from=play'],
+      ['?b=easy', '?b=easy&from=play'],
+      ['?b=easy&vs=300', '?b=easy&vs=300&from=play'],
+      ['?b=easy&', '?b=easy&from=play'],
+      ['?q=a%20b+c&utm_source=chat', '?q=a%20b+c&utm_source=chat&from=play'],
+      ['?from=Play', '?from=Play&from=play'],
+      // one that has it is given back as it is
+      ['?from=play', '?from=play'],
+      ['from=play', '?from=play'],
+      ['?b=easy&from=play&vs=300', '?b=easy&from=play&vs=300']
+    ];
+    for (const [search, back] of cases) {
+      expect(withPlayMarker(search), search).toBe(back);
+      expect(hasPlayMarker(back), search).toBe(true);
+    }
+    // and comes out again as it went in
+    expect(withoutPlayMarker(withPlayMarker('?b=easy&s=1420'))).toBe('?b=easy&s=1420');
+    expect(withoutPlayMarker(withPlayMarker(''))).toBe('');
   });
 
   it('rides on any address the service worker answers with the app, offline too', () => {
@@ -181,5 +209,86 @@ describe('a page the app from Google Play opens', () => {
     // and the Worker takes each of them as it is (worker/telemetry.ts, SOURCES)
     const { checkBatch } = await import('../worker/telemetry');
     expect(checkBatch(bodies)?.map((e) => e.source)).toEqual(['play', 'play', 'play']);
+  });
+});
+
+describe('a reload the app from Google Play makes itself', () => {
+  it('puts the marker back at the end of the address first, the path, the rest of the query, the hash and the state as they are, and the page that comes up says play', async () => {
+    const page = openPage('https://sudokui.app/?from=play');
+    const { takePlayMarker, putPlayMarkerBack, playedFrom } = await fresh();
+    takePlayMarker();
+    // the app has moved on to a game's own address since it started
+    page.history.replaceState({ sudokuiReload: { again: true } }, '', `/p/${EASY}?b=easy&s=1420#x`);
+    const state = page.history.state;
+    putPlayMarkerBack();
+    expect(page.location).toEqual({ pathname: `/p/${EASY}`, search: '?b=easy&s=1420&from=play', hash: '#x' });
+    expect(page.history.state).toBe(state);
+    // twice is once: the marker is there already
+    const writes = page.replaced.length;
+    putPlayMarkerBack();
+    expect(page.replaced).toHaveLength(writes);
+    expect(playedFrom()).toBe('play');
+
+    // the reload: a new page, the same address, nothing kept from the old one
+    const again = openPage(`https://sudokui.app/p/${EASY}?b=easy&s=1420&from=play#x`);
+    const next = await fresh();
+    expect(next.playedFrom()).toBe('tab');
+    next.takePlayMarker();
+    expect(next.playedFrom()).toBe('play');
+    expect(again.location).toEqual({ pathname: `/p/${EASY}`, search: '?b=easy&s=1420', hash: '#x' });
+    expect([...storage.values()].join('\n')).not.toMatch(/play/);
+  });
+
+  it('leaves the address of a page opened another way alone', async () => {
+    for (const [href, standalone] of [
+      ['https://sudokui.app/', true],
+      [`https://sudokui.app/p/${EASY}?b=easy`, false]
+    ] as const) {
+      const page = openPage(href, standalone);
+      const { takePlayMarker, putPlayMarkerBack } = await fresh();
+      takePlayMarker();
+      putPlayMarkerBack();
+      expect(page.replaced, href).toEqual([]);
+    }
+  });
+});
+
+describe('a page the app from Google Play opens, offline', () => {
+  /** the switches as Settings sets them, in the modules this page has */
+  const switches = async (countPlays: boolean) => {
+    const { useSettings } = await import('../src/state/settings');
+    useSettings.setState({ countPlays, dontCount: false });
+  };
+
+  it('keeps nothing for it with "Help count plays" off: the line is dropped', async () => {
+    openPage('https://sudokui.app/?from=play');
+    Object.defineProperty(globalThis, 'navigator', { value: { language: 'en-GB', onLine: false }, configurable: true });
+    const { takePlayMarker } = await fresh();
+    takePlayMarker();
+    await switches(false);
+    const { useTelemetry } = await import('../src/state/telemetry');
+    useTelemetry.getState().track('started', 'Hard', 0, 'new');
+    expect([...storage.values()].filter((v) => /"source":"play"|from=play/.test(v))).toEqual([]);
+  });
+
+  it('with "Help count plays" on, the line it keeps to send later says play, as the line sent live would, and nothing else on the device does', async () => {
+    openPage('https://sudokui.app/?from=play');
+    Object.defineProperty(globalThis, 'navigator', { value: { language: 'en-GB', onLine: false }, configurable: true });
+    const { takePlayMarker } = await fresh();
+    takePlayMarker();
+    await switches(true);
+    const { useTelemetry, STORAGE_KEY } = await import('../src/state/telemetry');
+    useTelemetry.getState().track('started', 'Hard', 0, 'new');
+    const kept = JSON.parse(storage.get(STORAGE_KEY) ?? 'null');
+    expect(kept.queue).toEqual([
+      { event: 'started', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'play', kind: 'new', lang: 'en', optin: true, returning: false, offline: true }
+    ]);
+    // the kept line is the one place: no other key holds play, and no key holds the marker
+    expect([...storage.entries()].filter(([, v]) => /"source":"play"/.test(v)).map(([k]) => k)).toEqual([STORAGE_KEY]);
+    expect([...storage.values()].filter((v) => v.includes('from=play'))).toEqual([]);
+    // and the switch turned off takes it with it
+    const { useSettings } = await import('../src/state/settings');
+    useSettings.getState().set({ countPlays: false });
+    expect([...storage.values()].filter((v) => /"source":"play"/.test(v))).toEqual([]);
   });
 });

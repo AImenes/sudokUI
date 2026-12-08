@@ -47,8 +47,38 @@ public class LauncherActivity
         // Get the original launch Url.
         Uri uri = super.getLaunchingUrl();
 
-        
+        // sudokUI, by hand (android/README.md, "The one hand edit"): every
+        // sudokui.app address this app opens carries the marker, a link
+        // tapped in another app included, so that page too says it plays
+        // in the app from Google Play.
+        uri = withPlayMarker(uri);
 
         return uri;
+    }
+
+    /** sudokUI: the marker the page reads (src/content/googlePlay.ts, PLAY_MARKER), and the site it rides on */
+    static final String PLAY_MARKER = "from=play";
+    static final String PLAY_HOST = "sudokui.app";
+
+    /** sudokUI: a sudokui.app address with the marker at the end of its query; any other address, and one that has it, as it is */
+    static Uri withPlayMarker(Uri uri) {
+        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme()) || !PLAY_HOST.equalsIgnoreCase(uri.getHost())) {
+            return uri;
+        }
+        String query = queryWithPlayMarker(uri.getEncodedQuery());
+        return query == null ? uri : uri.buildUpon().encodedQuery(query).build();
+    }
+
+    /** sudokUI: an encoded query (null for none) with the marker at its end, every other parameter as written; null when it has the marker already */
+    static String queryWithPlayMarker(String query) {
+        if (query == null || query.isEmpty()) {
+            return PLAY_MARKER;
+        }
+        for (String param : query.split("&")) {
+            if (PLAY_MARKER.equals(param)) {
+                return null;
+            }
+        }
+        return query.endsWith("&") ? query + PLAY_MARKER : query + "&" + PLAY_MARKER;
     }
 }
