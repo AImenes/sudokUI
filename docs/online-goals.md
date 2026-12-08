@@ -1246,9 +1246,9 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   the update bar's Reload, the reload into another page's saves, a
   page reloaded as another window took the update, and the error
   screen's two buttons. The page that comes up takes it out again as it
-  starts. A reload the player or the browser makes (pulling the page
-  down, or Chrome bringing the page back after Android closed it in the
-  background) starts without it and says `pwa` or `tab` until the app is
+  starts. A reload the browser makes itself (Chrome bringing the page
+  back after Android closed it in the background, for instance) starts
+  without it and says `pwa` or `tab` until the app is
   opened again: kept in memory only, as decided.
 - **A third value for where it ran.** `playedFrom` is `play` before
   `pwa` or `tab`, so every play line and share line from that page says
