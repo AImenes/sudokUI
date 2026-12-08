@@ -73,19 +73,6 @@ What to expect, not a promise (IARC decides): the lowest rating in every system,
 - **Could the listing unintentionally appeal to children?** No. The listing shows sudoku boards, chains of logic and a guide to techniques; no cartoon characters, no childish art or words.
 - **Ads, Families:** not applicable.
 
-## The other declarations
-
-| Declaration | Answer |
-|---|---|
-| News app | No, it is not a news app |
-| COVID-19 contact tracing or status | No |
-| Government app | No, it is not developed by or for a government |
-| Financial features | None: "My app doesn't provide any financial features" |
-| Health | None: "My app does not have any health features" |
-| Advertising ID | **No**, the app does not use the advertising ID. Check the built bundle's merged manifest has no `com.google.android.gms.permission.AD_ID` (android/README.md) |
-| Permissions declarations (photos and videos, location, SMS, call log, accessibility, foreground service, full-screen intent, exact alarms, VPN) | Not asked: the shell asks for no Android permission. Scan's camera is the browser's own permission prompt inside the page, and the picture never leaves the phone |
-| Account deletion | Not applicable: the app has no accounts |
-
 ## Data safety
 
 Play's definitions decide each box (developer.android.com, "Data safety section guidance"; the plan's section "The Data safety form"): data is **collected** when it leaves the phone for the developer's server; location derived from an IP address counts as location, and an area of 3 km² or more is **approximate**; data handled for the developer by a **service provider** (Cloudflare, which serves the site, keeps the counts and carries the mail, and the mail provider of the inbox) is not **shared**. What stays on the phone (games, marks, statistics, the streak, settings, the scanned picture) is not collected.
@@ -108,6 +95,7 @@ Everything below is **collected, not shared, not processed ephemerally** (it is 
 |---|---|---|---|
 | **Location: Approximate location** | The country the connection came from, as Cloudflare reports it, which the server adds to each count line and each landing. Never the IP address itself | **Required** (see below) | Analytics |
 | **App activity: App interactions** | The two lines per game, at the first move and at the solve: what kind of game, its level, the app's language, the time in a 15-second step, whether help was used (yes or no), whether the app runs installed, as the app from Google Play, or in a browser tab, the app's version, and for a door of the advent calendar which door; with Settings' "Help count plays, including offline ones", also "sent late", "counting on" and "played before". The line per share: what kind, how (share menu, copy, saved), the level, the door, installed, the app from Google Play or a tab, the version. A landing: which page was opened from outside the site, the level, the door, and one word for where it came from | **Required** (see below) | Analytics |
+| **Device or other IDs** | The random token the app makes for one day's daily, or one door of the advent calendar, kept on the phone for that day and sent with the time, so that a time sent again (a retry) counts once; the server keeps it with the time. Nothing links one day's token to another day's. Only when the player taps "Send my time and compare" or has switched on sending daily times automatically | Optional | App functionality (to count a time once) |
 | **App activity: Other actions** | The daily's (and an advent door's) time, the finished grid, that it was solved without help, and a random token for that day, only when the player taps "Send my time and compare" or has switched on sending daily times automatically | Optional | App functionality (where your time stands among the day's), Analytics (/admin counts the times sent each day) |
 | **Personal info: Email address** | Only if the player types one into a report, for an answer; or writes to `feedback@sudokui.app` | Optional | App functionality (answering the report). **Uncertain:** some developers also tick Developer communications; the address is used only to answer what the person sent |
 | **App activity: Other user-generated content** | A report's text, and the board as a position link while "Include the board" is ticked | Optional | App functionality |
@@ -117,7 +105,7 @@ Everything below is **collected, not shared, not processed ephemerally** (it is 
 
 **Not collected,** and why:
 
-- **Device or other IDs:** none. No device ID, advertising ID, cookie or account. The daily's token is random, made for one day's puzzle so the same time is not counted twice, and nothing links one day's token to another's. **Uncertain**, a judgment: it identifies a submission, not a device or a person, so it is not declared as an ID.
+- **No device ID, advertising ID, cookie or account.** The one thing declared under Device or other IDs above is the daily's token: random, made for one day's puzzle on one phone, and nothing links one day's token to another's. **Why declare it:** Play defines that type as identifiers that relate to an individual device, browser or app, and a token kept on one phone and sent from it, more than once for a retry, fits a strict reading. Declaring a type Play would not have asked for carries no policy risk; leaving out one it would have is a breach. So the cautious answer is collected, not shared, optional, for App functionality. (Before 8 December's review this file said "not collected", a judgment that the token identifies a submission and not a device; the review recommended the cautious answer, and this is it.)
 - **The IP address:** read in memory to refuse floods and never written (privacy page). Play has no IP data type; the country derived from it is declared above.
 - **The user agent:** read to leave robots out of the counts and never written, except in a report where the player ticks it (Diagnostics, above).
 - **Photos and videos:** Scan reads a picture or a camera frame on the phone and never sends it.
@@ -130,3 +118,16 @@ Everything below is **collected, not shared, not processed ephemerally** (it is 
 The app from Google Play starts at `/?from=play` (`PLAY_START` in `src/content/googlePlay.ts`, the `startUrl` of `android/twa-manifest.json`), puts the same marker on a sudokui.app link it opens from another app (`android/app/src/main/java/app/sudokui/LauncherActivity.java`), and its lines say `play` where a browser's say installed or tab (the owner's decision of 8 December 2026). That is one more value in a field already declared under App interactions: nothing new to declare. The marker is the same on every phone, so it is no ID. The page keeps it in memory only and puts it back in the address for a reload it makes itself; nothing is stored for it on the phone beyond the word `play` on a line that "Help count plays, including offline ones" keeps while offline, which is that same declared line waiting to be sent. The server reads it only to leave the app's openings out of the landings and writes it down nowhere (the privacy page's section "The app from Google Play"). The same goes for the app's name, `android-app://app.sudokui`, when the browser sends it as the referrer: read for that only, and never written down.
 
 **The rule from now on** (the plan's): whenever `src/content/privacy.ts` changes, re-check this form in the same week. A wrong Data safety answer is a breach of Play's policy, not just a stale page.
+
+## The other declarations
+
+| Declaration | Answer |
+|---|---|
+| News app | No, it is not a news app |
+| COVID-19 contact tracing or status | No |
+| Government app | No, it is not developed by or for a government |
+| Financial features | None: "My app doesn't provide any financial features" |
+| Health | None: "My app does not have any health features" |
+| Advertising ID | **No**, the app does not use the advertising ID. Check the built bundle's merged manifest has no `com.google.android.gms.permission.AD_ID` (android/README.md) |
+| Permissions declarations (photos and videos, location, SMS, call log, accessibility, foreground service, full-screen intent, exact alarms, VPN) | Not asked: the shell asks for no Android permission. Scan's camera is the browser's own permission prompt inside the page, and the picture never leaves the phone |
+| Account deletion | Not applicable: the app has no accounts |

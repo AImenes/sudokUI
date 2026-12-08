@@ -52,6 +52,22 @@ uploaded.
   disk (`~/...`), not under `/mnt/c/`, and install Node.js inside WSL.
 - **macOS, Linux, WSL2:** Node.js 18 or newer (`node --version`) and git.
 
+On Windows, once: in PowerShell, `wsl --install`, restart Windows, then
+open **Ubuntu** from the Start menu and choose a user name and password.
+In that Ubuntu window (Ubuntu's own Node.js is too old, so it comes from
+nvm):
+
+```sh
+sudo apt update && sudo apt install -y git curl
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+# close the Ubuntu window and open it again, then:
+nvm install 22
+mkdir -p ~/code && cd ~/code && git clone https://github.com/AImenes/sudokUI.git
+```
+
+The commands below start from `~/code`, the folder that holds the checkout,
+and name it `sudokUI`; if yours has another name, write that instead.
+
 Install Bubblewrap's Java and Android SDK:
 
 ```sh
@@ -103,8 +119,12 @@ cd sudokUI/android
   -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Gnist Tools"
 ```
 
-It asks for a password twice: at least 6 characters, and keep it in your
-password manager. The key is valid for 10,000 days, about 27 years;
+It asks for a password twice. **Use letters and digits only**, 20 or more
+(a few words run together, with no spaces, work well), and keep it in your
+password manager. Bubblewrap hands the password to the signing tools
+through a shell, inside double quotes, so a `$`, `` ` ``, `"` or `\` in it
+would be changed on the way and every build would fail with a wrong
+password, although `keytool` took it. The key is valid for 10,000 days, about 27 years;
 Android's guide asks for at least 25. The file is a PKCS12 key store,
 which has one password for the store and the key: when Bubblewrap asks for
 both, give the same password twice.
@@ -133,7 +153,12 @@ npx @bubblewrap/cli@1.28.1 build
   - `app-release-bundle.aab`, the bundle you **upload to Play**;
   - `app-release-signed.apk`, the same app for a phone, installed by hand.
 
-  Both are git-ignored.
+  Both are git-ignored. To try the APK, copy it to the phone (in WSL,
+  `explorer.exe .` opens this folder in Windows) and open it there,
+  allowing the install when Android asks; or skip it and use Internal
+  testing (below), which installs from Play. A copy installed by hand is
+  signed with your upload key, the one from Play with Google's: remove
+  one before installing the other.
 - If it says "There are changes in twa-manifest.json. Would you like to
   apply them to the project before building?", someone changed
   `twa-manifest.json` without regenerating: see "When to build again".
@@ -160,13 +185,25 @@ Once the app exists in Play Console (the plan's owner's step 4):
 1. Play Console > sudokUI > Test and release > Testing > **Closed testing**
    (the 14-day test with 12 testers; Internal testing is the quicker way
    to get it on your own phone first, and does not count toward the 14
-   days). Create a release.
-2. Keep Play App Signing with the key Google generates (the default for a
-   new app).
-3. Upload `app-release-bundle.aab`. Release name `1.0.0`; the release
+   days). Open the closed track Play made, or create one.
+2. **Countries / regions** tab: add the countries the test is open in.
+   Choose all of them, or at least Norway and every country a tester
+   lives in: a tester in a country not on the list cannot install the
+   app. The production release asks again later: all countries, unless
+   you want fewer.
+3. **Testers** tab: create an e-mail list (for example "sudokUI testers")
+   with each tester's Gmail address, the one they use in Play Store
+   ([promo/play/testers.md](../promo/play/testers.md)). If it asks for a
+   feedback address, `feedback@sudokui.app`.
+4. Create a release. Keep Play App Signing with the key Google generates
+   (the default for a new app).
+5. Upload `app-release-bundle.aab`. Release name `1.0.0`; the release
    notes are in promo/play/listing.md ("Release notes for the first test
    release").
-4. Save it, then send the changes for review (Publishing overview).
+6. Save it, then send the changes for review (Publishing overview).
+7. Send the testers the opt-in link from the Testers tab only once the
+   review has passed **and** the `assetlinks.json` checks in the next
+   section pass; before that, the app shows an address bar.
 
 ## The two fingerprints, and assetlinks.json
 
@@ -295,6 +332,8 @@ ask a code session to add the sudokUI lines to it before you build.
 - **Do not build after an `update` without the hand edit back.** The app
   would still work, but the games of links opened in it would count as
   the browser's on /admin, not the Play app's ("The one hand edit").
+- **Do not give the upload key a password with `$`, `` ` ``, `"` or `\`**
+  (above): Bubblewrap's signing would fail.
 
 ## What was checked, 8 December 2026
 
@@ -309,7 +348,9 @@ ask a code session to add the sudokUI lines to it before you build.
   stubs on Maven Central, with a stand-in for android-browser-helper's
   `LauncherActivity`), and whose query rule was run on ten addresses.
 - Bubblewrap 1.28.1's own code, read in its npm package: `update`
-  deletes `app/` and writes `LauncherActivity.java` from its template.
+  deletes `app/` and writes `LauncherActivity.java` from its template;
+  `build` passes the key passwords to `apksigner` and `jarsigner` through
+  a shell, inside double quotes and unescaped.
 - The `keytool` commands were tried with a throwaway key.
 - It was **not built** there: that machine could reach neither
   dl.google.com (the Android SDK and Google's Maven, where the Android
