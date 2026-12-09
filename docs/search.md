@@ -241,7 +241,7 @@ snapshot in `tests/content.test.ts`, and so are the addresses of the other
 pages, in every language.
 
 - Adding a technique or a page: run the tests, add the new line the snapshot
-  asks for.
+  asks for, and run `npm run lastmod` to date it in the sitemap.
 - Renaming a technique: keep the old address with an entry in
   `SLUG_OVERRIDES`, or add a redirect line to `public/_redirects`
   (`/learn/old/ /learn/new/ 301`).

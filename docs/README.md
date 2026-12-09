@@ -12,8 +12,9 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   (src/content/learnPages.ts), in all three languages, with a title of 60
   characters or fewer and a description of 160 or fewer that leads with the
   teaching, language alternates, a sitemap entry and a link from every
-  footer. Never a page per generated puzzle (online-goals.md, "Do not
-  build").
+  footer. A change to any page's content goes with `npm run lastmod`, so
+  the sitemap dates it (search.md, "The sitemap's dates"). Never a page per
+  generated puzzle (online-goals.md, "Do not build").
 - **Light first.** No dialog on a first visit; nothing over the board that
   the player did not ask for. No accounts, no database for reach.
 
