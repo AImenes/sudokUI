@@ -15,6 +15,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { readSource } from '../scripts/i18n-source';
 import { PAGE_KEYS, pageWords, translatorOf } from '../src/ratePage/words';
+import { onThisSite } from '../src/ratePage/ratePage';
 import type { PageWords } from '../src/ratePage/words';
 import { readForPage, readImportText, targetOf } from '../src/content/importRead';
 import { refusalText, unreadText, faultReason } from '../src/content/importWords';
@@ -149,6 +150,21 @@ describe('a pasted text, read as Import reads it', () => {
   });
 });
 
+describe('a day’s address sent to the app', () => {
+  it('stays on this site, whatever host or slashes the pasted address had', () => {
+    const here = 'https://sudokui.app';
+    const at = (text: string) => onThisSite(new URL(text), here);
+    expect(at('https://sudokui.app/nb/daily/2026-12-08')).toBe('/nb/daily/2026-12-08');
+    expect(at('https://sudokui.app/advent/2026/3?x=1#s=abc')).toBe('/advent/2026/3?x=1#s=abc');
+    // a path that starts with "//" (or "/\\", which a browser reads the same) would name another site
+    for (const crafted of ['https://sudokui.app//example.org/#daily', 'https://sudokui.app/\\\\example.org/#daily', 'https://sudokui.app///example.org/x#daily']) {
+      const to = at(crafted);
+      expect(new URL(to, here).origin, crafted).toBe(here);
+      expect(to.startsWith('//'), crafted).toBe(false);
+    }
+  });
+});
+
 describe('the engine’s answer for the page', () => {
   it('is the rating Load gives the puzzle, HoDoKu’s with uniqueness on, and its crux: the single most expensive step', () => {
     /** the crux as the glossary defines it, worked out here rather than by the engine's own helper: the first step whose technique scores highest; none for a path of singles alone */
@@ -215,9 +231,25 @@ describe('the page', () => {
     expect(buildLearnPages().find((p) => p.url === '/sudoku-difficulty-rating/')!.html).toContain(`import(${JSON.stringify(DEV_RATE_SCRIPT)})`);
   });
 
+  it('names no other puzzle site in what it shows: the box says what it takes without them (the owner: no competitor named on the pages)', () => {
+    const labels = {
+      '/sudoku-difficulty-rating/': "a puzzle's link from the other sites sudokUI can import from",
+      '/nb/sudoku-difficulty-rating/': 'en oppgavelenke fra de andre sidene sudokUI kan importere fra',
+      '/es/sudoku-difficulty-rating/': 'el enlace de un sudoku de las otras webs desde las que sudokUI puede importar'
+    };
+    for (const [url, label] of Object.entries(labels)) {
+      const html = page(url);
+      // what a reader and a search engine read: the page without its scripts
+      const shown = html.replace(/<script[\s\S]*?<\/script>/g, '');
+      const text = /<label for="puzzle">([\s\S]*?)<\/label>/.exec(shown)![1].replace(/<[^>]+>/g, '');
+      expect(text, url).toContain(label);
+      for (const site of ['SudokuPad', 'f-puzzles', 'Sudoku Exchange', 'sudoku.coach', 'sudokuwiki']) expect(shown, `${url} ${site}`).not.toContain(site);
+    }
+  });
+
   it('says the puzzle is rated on the device and never sent, and what is counted, linking the privacy page', () => {
     expect(page('/sudoku-difficulty-rating/')).toContain(
-      'The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved, goes to sudokUI, as the <a href="/privacy/">privacy page</a> explains.'
+      'The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the <a href="/privacy/">privacy page</a> explains.'
     );
     expect(page('/nb/sudoku-difficulty-rating/')).toContain('slik <a href="/nb/privacy/">personvernsiden</a> forklarer');
     expect(page('/es/sudoku-difficulty-rating/')).toContain('como explica la <a href="/es/privacy/">página de privacidad</a>');

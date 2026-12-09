@@ -26,6 +26,7 @@ import type { Tech } from '../../src/engine/ratings';
 import { techSlug } from '../../src/content/slugs';
 import { dialAngle } from '../../src/ui/dial';
 import { gaugeSvg, GAUGE_SCALE } from '../../src/ui/gaugeImage';
+import { SETTLE_MS } from '../../src/ui/send';
 import { svgSize } from '../../src/content/svgSize';
 import { parseGrid } from '../../src/engine/board';
 import { countSolutions } from '../../src/engine/bruteForce';
@@ -256,6 +257,8 @@ test('the gauge and the line are the ones the app’s Import shows for the same 
   await modal.locator('textarea').fill(WAPO);
   await modal.getByRole('button', { name: 'Reveal rating' }).click();
   await expect(modal.locator('.import-save-row:not(.waiting) .import-save')).toBeVisible({ timeout: 15_000 });
+  // a press of its own, not the second half of a double click on Reveal
+  await page.waitForTimeout(SETTLE_MS);
   const imported = (await modal.locator('.import-figure').textContent())!;
   const [fromImport] = await Promise.all([page.waitForEvent('download'), modal.getByRole('button', { name: 'Save rating as PNG' }).click()]);
   const a = await pixels(fromImport);
@@ -329,7 +332,8 @@ test('the crux is the single most expensive step, the one the Steps panel marks,
   expect(cruxOf(UR3)).toBe('WXYZ_WING');
   await revealCrux(page).click();
   await expect(crux(page)).toHaveText('The crux: WXYZ-Wing (Hard, 200), the single most expensive step of the solving path.');
-  // the app's Steps panel marks the same step
+  // the app's Steps panel marks the same step (Play, once a double click on Reveal could no longer reach it)
+  await page.waitForTimeout(SETTLE_MS);
   await playLink(page).click();
   await expect(page.locator('svg.board')).toBeVisible();
   await page.getByRole('button', { name: /Steps/ }).first().click();
@@ -345,6 +349,65 @@ test('the crux is the single most expensive step, the one the Steps panel marks,
   await expect(revealCrux(page)).toHaveCount(0);
   await expect(playLink(page)).toBeVisible();
 });
+
+/** two presses at a control's centre, 150 ms apart, as a double click or a double tap gives them */
+async function pressTwice(page: Page, at: { x: number; y: number; width: number; height: number }, how: 'click' | 'tap') {
+  const x = at.x + at.width / 2;
+  const y = at.y + at.height / 2;
+  for (const n of [1, 2]) {
+    if (how === 'tap') await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    if (n === 1) await page.waitForTimeout(150);
+  }
+}
+
+for (const { name, use, how } of [
+  { name: 'a desktop, a double click', use: { viewport: { width: 1280, height: 900 } }, how: 'click' as const },
+  { name: 'a 412 px phone, a double tap', use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }, how: 'tap' as const },
+  { name: 'a 320 px phone, a double tap', use: { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true }, how: 'tap' as const }
+]) {
+  test.describe(name, () => {
+    test.use(use);
+
+    test('on Reveal the crux shows the crux and stays on the page; Play still opens the app a moment later', async ({ page }) => {
+      await watchApi(page);
+      await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+      for (const lang of ['en', 'nb', 'es'] as const) {
+        await open(page, lang);
+        await rate(page, WAPO, lang);
+        const button = revealCrux(page, lang);
+        await button.scrollIntoViewIfNeeded();
+        await pressTwice(page, (await button.boundingBox())!, how);
+        await page.waitForTimeout(800);
+        expect(new URL(page.url()).pathname, lang).toBe(L[lang].path);
+        await expect(crux(page)).toBeVisible();
+        await expect(figure(page)).toHaveText(line(lang, 'Unfair', 1322));
+      }
+      // and Play, pressed when meant, opens the app
+      await playLink(page, 'es').click();
+      await expect(page.locator('svg.board')).toBeVisible();
+    });
+
+    test('on the picture’s link saves one picture, counted once', async ({ page }) => {
+      const { lines } = await watchApi(page);
+      const downloads: string[] = [];
+      page.on('download', (d) => downloads.push(d.suggestedFilename()));
+      await open(page);
+      await rate(page, HARD);
+      await expect(ready(page)).toBeVisible();
+      await saveLink(page).scrollIntoViewIfNeeded();
+      await pressTwice(page, (await saveLink(page).boundingBox())!, how);
+      await expect(result(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
+      await page.waitForTimeout(1000);
+      expect(downloads).toEqual(['sudokui-rating-hard-1348.png']);
+      expect(lines.filter((l) => l.event === 'shared')).toHaveLength(1);
+      // once "✓ Saved" has gone, the link saves again
+      await expect(saveLink(page)).toBeVisible({ timeout: 4_000 });
+      await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+      await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(2);
+    });
+  });
+}
 
 test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board picture’s footer tick both ways and makes it again at once; ✓ Saved keeps its room; a save is one share of kind gauge', async ({ page }) => {
   const { lines } = await watchApi(page);
@@ -521,6 +584,14 @@ test('a day’s address goes to the app, where its rating shows; nothing is coun
   );
   await expect(playLink(page, 'nb')).toHaveAttribute('href', '/nb/daily/2026-12-08');
   await expect(said(page)).toHaveText(say('nb', 'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.'));
+  // an address of the app's whose path starts with "//" still leads to this site, never to the one it names
+  for (const pasted of ['https://sudokui.app//example.org/#daily', 'https://sudokui.app/\\\\example.org/#daily', 'sudokui.app///example.org/#daily']) {
+    await box(page).fill(pasted);
+    await rateButton(page, 'nb').click();
+    await expect(result(page).locator('.rated-day')).toBeVisible({ timeout: 15_000 });
+    const to = new URL(await playLink(page, 'nb').evaluate((a) => (a as HTMLAnchorElement).href));
+    expect(to.origin, pasted).toBe(new URL(page.url()).origin);
+  }
   await page.waitForTimeout(1200);
   expect(lines).toEqual([]);
 });
@@ -601,12 +672,19 @@ const fitOf = (page: Page) =>
       .filter((e) => !e.closest('.rated-crux'))
       .filter((e) => e.getBoundingClientRect().height < 24)
       .map((e) => e.textContent);
-    // the box's label: a site's name on one line ("f-puzzles" would break at its hyphen on a narrow phone)
-    const names = [...document.querySelectorAll<HTMLElement>('.rate label .name')].map((e) => ({
-      name: e.textContent,
-      lines: new Set([...e.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size
-    }));
-    return { outside, broken, small, names, sideways: document.documentElement.scrollWidth > window.innerWidth };
+    // the box's label: its words whole too
+    const label = document.querySelector<HTMLElement>('.rate label')!;
+    let labelBroken = 0;
+    const words = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+    for (let node = words.nextNode(); node; node = words.nextNode()) {
+      for (const w of (node.textContent ?? '').matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(node, w.index!);
+        range.setEnd(node, w.index! + w[0].length);
+        if (new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) labelBroken++;
+      }
+    }
+    return { outside, broken, small, labelBroken, sideways: document.documentElement.scrollWidth > window.innerWidth };
   });
 
 for (const lang of ['en', 'nb', 'es'] as const) {
@@ -624,7 +702,7 @@ for (const lang of ['en', 'nb', 'es'] as const) {
       expect(fit.broken, 'words whole').toBe(0);
       expect(fit.small, 'targets of 24 px or more').toEqual([]);
       expect(fit.sideways, 'nothing sideways').toBe(false);
-      expect(fit.names, "the label's site names whole").toEqual([{ name: 'f-puzzles', lines: 1 }]);
+      expect(fit.labelBroken, "the label's words whole").toBe(0);
       // the gauge as wide as the column allows, up to its own size, and the line under it
       const gauge = (await result(page).locator('.rated-gauge svg').boundingBox())!;
       expect(gauge.width).toBeLessThanOrEqual(300.5);

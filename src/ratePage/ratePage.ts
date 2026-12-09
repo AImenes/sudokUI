@@ -44,7 +44,7 @@ import type { Level, Tech } from '../engine/ratings';
 import { techSlug } from '../content/slugs';
 import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from '../ui/gaugeImage';
 import { svgToPng } from '../ui/boardPng';
-import { sendFile, saveFile } from '../ui/send';
+import { sendFile, saveFile, SETTLE_MS } from '../ui/send';
 import type { Sent } from '../ui/send';
 import { readChoice, keepFooter, canSharePicture } from '../ui/imageChoice';
 import { deliver } from '../state/beacon';
@@ -173,6 +173,8 @@ const placesOf = (form: HTMLFormElement): Places => ({
 
 /** the number of the latest Rate pressed: an answer for any earlier one is dropped */
 let latest = 0;
+/** until when a click in the result is the second half of a double press on Reveal the crux (SETTLE_MS) */
+let settling = 0;
 /** the puzzle whose result shows, or is being worked out; '' for none */
 let shown = '';
 let watching = false;
@@ -205,11 +207,26 @@ function refusedWords(why: ReadRefusal, t: PageTranslator): string {
   return positionRefusalText(why.position, t);
 }
 
-/** a day's address: no rating here, and the way to it in the app */
+/**
+ * A pasted address of the app's own as an address on this site: its path,
+ * query and hash, whatever host it named. A path that starts with "//"
+ * would be read as another site's address, so its slashes are made one;
+ * '' where it would still lead elsewhere.
+ */
+export function onThisSite(url: { pathname: string; search: string; hash: string }, origin: string): string {
+  try {
+    const here = new URL(`/${url.pathname.replace(/^[/\\]+/, '')}${url.search}${url.hash}`, origin);
+    return here.origin === origin ? here.pathname + here.search + here.hash : '';
+  } catch {
+    return '';
+  }
+}
+
+/** a day's address: no rating here, and the way to it in the app, on this site */
 function showDay(p: Places, t: PageTranslator, words: PageWords): void {
   const url = findUrl(p.box.value.trim());
   const play = el('a', 'rated-play', t('Play this puzzle in sudokUI'));
-  play.href = url ? url.pathname + url.search + url.hash : words.app;
+  play.href = (url && onThisSite(url, location.origin)) || words.app;
   const note = el('p', 'rated-day', t('This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.'));
   const more = el('p', 'rated-more');
   more.append(play);
@@ -238,6 +255,21 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
         clear(p);
       }
     });
+    // Reveal the crux gives way, and Play this puzzle slides into its
+    // place (the crux's sentence, with its link, opens under it): the
+    // second click of a double click, or the second tap of a double tap,
+    // lands there a moment later and does nothing, rather than leave the
+    // page before the crux is read. The picture's link and tick above do
+    // not move, and stay as they are
+    p.result.addEventListener(
+      'click',
+      (e) => {
+        if (performance.now() >= settling || !(e.target instanceof Element) || !e.target.closest('.rated-more, .rated-crux')) return;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true
+    );
   }
   const n = ++latest;
   p.error.textContent = '';
@@ -312,6 +344,9 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
 
   let made: { site: boolean; file: File } | null = null;
   let making = 0;
+  // while the sheet is open, or "✓ Saved" stands in the link's place, a
+  // press does nothing: a double click saves one picture, counted once
+  let held = false;
   const make = () => {
     const on = tick.checked;
     const k = ++making;
@@ -326,30 +361,40 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
       // a browser that cannot make the picture: no link and no tick, as in the Import dialog
       .catch(() => k === making && actions.remove());
   };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  /** the link says what it does again, for the picture made anew */
+  const ready = () => {
+    clearTimeout(timer);
+    held = false;
+    save.textContent = label;
+    save.style.minWidth = save.style.minHeight = '';
+  };
   make();
   tick.addEventListener('change', () => {
     keepFooter(tick.checked);
+    if (save.textContent !== label) ready();
     make();
   });
-  let timer: ReturnType<typeof setTimeout> | undefined;
   const after = (outcome: Sent) => {
     countShare(outcome, level);
     if (outcome !== 'saved') return;
+    held = true;
     // "✓ Saved" in the room the words had, so nothing beside it moves
     const room = save.getBoundingClientRect();
     save.style.minWidth = `${room.width}px`;
     save.style.minHeight = `${room.height}px`;
     save.textContent = `✓ ${t('Saved')}`;
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      save.textContent = label;
-      save.style.minWidth = save.style.minHeight = '';
-    }, SAVED_FOR);
+    timer = setTimeout(ready, SAVED_FOR);
   };
   save.addEventListener('click', () => {
-    if (!made || made.site !== tick.checked) return;
-    if (sheet) void sendFile(made.file).then(after);
-    else after(saveFile(made.file));
+    if (held || !made || made.site !== tick.checked) return;
+    if (!sheet) return after(saveFile(made.file));
+    held = true;
+    void sendFile(made.file).then((outcome) => {
+      held = false;
+      after(outcome);
+    });
   });
 
   const more = el('p', 'rated-more');
@@ -370,6 +415,7 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
       }).split('{tech}');
       crux.replaceChildren(before, link, after);
       crux.hidden = false;
+      settling = performance.now() + SETTLE_MS;
       reveal.remove();
       crux.focus();
     });

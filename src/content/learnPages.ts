@@ -216,7 +216,7 @@ const ratingForm = (lt: LearnText, script: string) => {
   const words = pageWords(lt.lang, APP_TABLES[lt.lang]);
   const json = JSON.stringify(words).replace(/</g, '\\u003c');
   return `      <form class="rate" id="rate">
-        <label for="puzzle">${keepNames(esc(lt.s('Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach')))}</label>
+        <label for="puzzle">${keepWhole(esc(lt.s("Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a puzzle's link from the other sites sudokUI can import from")))}</label>
         <textarea id="puzzle" rows="3" autocomplete="off" spellcheck="false"></textarea>
         <button type="submit" class="cta">${esc(lt.s('Rate this puzzle'))}</button>
         <p id="rate-error" role="alert"></p>
@@ -266,8 +266,8 @@ ${noscript(lt)}
       </script>`;
 };
 
-/** a site's name in the box's label kept on one line: on a narrow phone "f-puzzles" would break at its hyphen */
-const keepNames = (html: string) => html.replace(/f-puzzles/g, '<span class="name">f-puzzles</span>');
+/** a hyphenated word in the box's label kept on one line: on a narrow phone "pencil-mark" or "sudokUI-lenke" would break at its hyphen */
+const keepWhole = (html: string) => html.replace(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu, '<span class="whole">$&</span>');
 
 /** the rating page's own rules: the result under the box, in the page's light and dark */
 const RATED_STYLE = `
@@ -290,7 +290,7 @@ const RATED_STYLE = `
 .rated-crux:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
 .rated-day{margin:0 0 6px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.rate label .name{white-space:nowrap}
+.rate label .whole{white-space:nowrap}
 `.trim();
 
 const techUrl = (tech: Tech, lang: Lang = 'en') => at(lang, `/learn/${techSlug(tech)}/`);
@@ -879,7 +879,7 @@ ${techs
 ${ratingForm(lt, rateScript)}
       <p>${withLinks(
         lt.s(
-          'The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.'
+          'The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.'
         ),
         {
           privacy: `<a href="${at(lang, PRIVACY_URL)}">${esc(lt.s('privacy page'))}</a>`,
