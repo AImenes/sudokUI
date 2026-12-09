@@ -122,6 +122,23 @@ numbers above can be read against them.
   a channel to judge here. A friend who tries the site after the message
   lands as `none` or `chat`.
 
+
+- **9 December 2026: the first video by a stranger, and a use without
+  playing.** A German-speaking creator posted a YouTube video
+  (https://youtu.be/3DzpLcaqE9o) in which sudokUI is not where the solving
+  happens. The creator solves in another app, copies the puzzle with that
+  app's "Copy to Clipboard", pastes it into sudokUI's Import, presses
+  "Load puzzle" only to read the level and HoDoKu score at the top ("Easy
+  238"), and explains the levels from the footer's "HoDoKu rating" page.
+  The creator finds the other app's difficulty folders inconsistent and
+  plans to give this rating in future solutions and video thumbnails.
+  From the deploy of 9 December 2026 the Import dialog shows the level and
+  score before loading, with no technique named, and the gauge can be
+  saved as a transparent picture for thumbnails. `/admin` counts the
+  first as rating checks (not starts) and the second as shares of kind
+  `gauge`. One person so far, so not a channel to judge here; the rating
+  checks show whether others use sudokUI this way.
+
 ## Readings
 
 Read as 7-day averages per day: the baseline when it ends, then on each
