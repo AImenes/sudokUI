@@ -52,7 +52,10 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
   HoDoKu rating before it is loaded (the figure alone, never the
   techniques it needs), with a small link to save (on a phone, share) the
   rating gauge as a PNG for a video's thumbnail and a tick for its
-  sudokui.app line
+  sudokui.app line; the website's
+  [rating page](https://sudokui.app/sudoku-difficulty-rating/) rates a
+  pasted puzzle on the page itself, with the same engine, the gauge and
+  its picture, and the crux only when asked for
 - **Shareable links**: `sudokui.app/p/<81 chars>` opens the exact puzzle, and
   pasted into a chat it previews with the level, the HoDoKu rating and, if you choose,
   the techniques it needs; a win can be shared as a challenge with the time

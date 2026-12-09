@@ -271,6 +271,9 @@ const RATED_STYLE = `
 .rated{margin:2px 0 20px}
 .rated-wait{color:var(--muted);margin:0}
 .rated-gauge svg{display:block;width:min(100%,300px);height:auto}
+/* the needle and the hub in the page's text colour, as the app's top bar draws them, over the picture's outline */
+.rated-gauge .needle{stroke:var(--text)}
+.rated-gauge .hub{fill:var(--text)}
 .rated-line{font-size:22px;line-height:1.3;font-weight:700;margin:6px 0 6px}
 .rated-actions,.rated-more{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 6px;font-size:15px}
 .rated-save{background:none;border:none;padding:6px 0;margin:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}

@@ -685,9 +685,17 @@ before the launch:
   a share line. The Worker refuses any other field on it, and writes the
   level again in the fifth blob, the slot the dashboard's main query
   reads as a line's kind, so `/admin` shows the checks by level from the
-  query it already runs ("Rating checks in Import", under What they
+  query it already runs ("Rating checks", under What they
   play). It is no start and no game: nothing that counts games, the
-  plan's numbers, the 100 a day or `game_days` reads it.
+  plan's numbers, the 100 a day or `game_days` reads it. From 9 December
+  2026 the rating page (`/sudoku-difficulty-rating/`) rates a pasted
+  puzzle on the page itself, and a rating it shows sends the same line
+  with one more word in its source, `page`, which the Worker takes on a
+  `rated` line alone: the smallest change to the closed list, no new
+  field. `/admin` shows the page's checks in columns of their own beside
+  Import's. The page reads the app's "Leave this device out of the
+  counts" in the same browser and sends nothing when it is on; its
+  "Reveal the crux" sends nothing.
 - **A landing can no longer be posted.** `/api/t` takes `started`,
   `completed`, `shared` and (December 2026) `rated`; before, a forged
   `landing` line was written like the share route's own.

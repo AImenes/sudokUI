@@ -571,6 +571,37 @@ without them. Now what that player sees is true for them:
   What Load refuses (its reason shows under the box), a daily's or a
   door's own address, and a game whose difficulty is hidden show nothing,
   and no Reveal rating.
+- **The rating page rates on the page** (9 December 2026). The footer's
+  "HoDoKu rating" page, `/sudoku-difficulty-rating/` (and `/nb/`, `/es/`),
+  is static HTML (src/content/learnPages.ts, `ratingForm`), and its Rate
+  this puzzle used to open the app with `#p=`. Now the page rates the
+  puzzle itself. It carries no engine: on the first press its small
+  inline script imports the build's second entry,
+  src/ratePage/ratePage.ts (vite.config.ts, `rolldownOptions.input`;
+  scripts/build-learn.ts finds its hashed name), which starts the app's
+  own worker (src/engine/worker.ts, the same file the app precaches) and
+  asks it `explain`: why Load would refuse the puzzle
+  (src/engine/validity.ts), or its rating HoDoKu's way, uniqueness on,
+  and its crux (generator.ts, `cruxIndex`, the step the Steps panel
+  marks). The text is read as Import reads it (src/content/importRead.ts,
+  shared with importRating.ts) and refused in Import's words
+  (src/content/importWords.ts, shared with Dialogs.tsx and the store), the
+  words coming from the app's own tables, carried in the page by their
+  place in `PAGE_KEYS` (src/ratePage/words.ts); a daily's or a door's
+  address, whose lock depends on the games the app holds, is sent to the
+  app. The result shows the dial as the gauge's picture draws it
+  (src/ui/gaugeImage.ts, `dialSvg`), the figure, the picture's link and
+  its sudokui.app tick (src/ui/imageChoice.ts, the same setting), Reveal
+  the crux (nothing of it on the page before it is pressed) and Play this
+  puzzle in sudokUI. A rating shown sends one `rated` line whose source
+  is `page`, once per puzzle while the page is open, live only, never from
+  a device the app leaves out (read from the app's settings in the same
+  browser, src/state/settings.ts); the Worker takes `page` on that line
+  alone (worker/telemetry.ts, `RATED_SOURCES`). The modules the page
+  uses are kept free of React and the store so its chunk stays small
+  (src/ui/dial.ts, imageChoice.ts, src/state/positionCode.ts, beacon.ts,
+  src/content/svgSize.ts); the page's script is left out of the app's
+  precache.
 - **The daily and the doors stay as published.** They are the same
   puzzle for everyone, and their rating in dailies.json and advent.json,
   on the public pages and in the share lines stays as published. A

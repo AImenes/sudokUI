@@ -325,9 +325,9 @@ curl.exe -s -H "Authorization: Bearer $env:ADMIN_TOKEN" "https://api.cloudflare.
 ```
 
 What each column holds: `index1` the event (`started`, `completed`,
-`shared`, `rated` for a rating shown in the Import dialog after "Reveal rating", `landing`);
+`shared`, `rated` for a rating shown in the Import dialog after "Reveal rating" or on the rating page after "Rate this puzzle", `landing`);
 `blob1` the band (for a rating checked, the level shown); `blob2` where it came from (`pwa`,
-`tab`, or for a landing its page, `p`, `daily`, `home`, `advent` for a
+`tab`, `play`, `page` for a rating checked on the rating page, from 9 December 2026, or for a landing its page, `p`, `daily`, `home`, `advent` for a
 door of the advent calendar's address or `calendar` for the calendar's
 public page); `blob3` the
 version; `blob4` the

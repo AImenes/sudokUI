@@ -1,0 +1,642 @@
+/**
+ * The rating page (/sudoku-difficulty-rating/, /nb/ and /es/; src/ratePage/
+ * ratePage.ts, src/content/learnPages.ts ratingForm), in a real browser.
+ * The owner: "when I click rate this puzzle it actually imports it instead
+ * of showing the rating". Now Rate this puzzle rates it on the page: what
+ * Import takes, refused in Import's words where Import refuses it; under
+ * the button the gauge, its needle at the puzzle's place, "Hard · HoDoKu
+ * 1348" as Import shows it, the picture Import saves, its sudokui.app tick
+ * (the board picture's footer tick), Reveal the crux, and Play this puzzle
+ * in sudokUI, which opens the app with the puzzle as the button once did.
+ * Nothing of the crux before it is asked for, and a new puzzle hides it.
+ * Nothing of the engine loads before the first press. A rating shown sends
+ * one `rated` line, source `page`, once per puzzle; none from a device left
+ * out of the counts, none offline, nothing kept; a save is one share of
+ * kind `gauge`. The result is announced once; the keyboard reaches all of
+ * it; at 320, 360, 412 and 1280 px nothing scrolls sideways and every word
+ * stays whole, in English, Norwegian and Spanish, light and dark. Without
+ * JavaScript the box still points to the app.
+ */
+import { test, expect, Page, Download } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
+import { explainRating } from '../../src/engine/worker';
+import { TECHS } from '../../src/engine/ratings';
+import type { Tech } from '../../src/engine/ratings';
+import { techSlug } from '../../src/content/slugs';
+import { dialAngle } from '../../src/ui/dial';
+import { gaugeSvg, GAUGE_SCALE } from '../../src/ui/gaugeImage';
+import { svgSize } from '../../src/content/svgSize';
+import { parseGrid } from '../../src/engine/board';
+import { countSolutions } from '../../src/engine/bruteForce';
+import { compressToBase64 } from '../../src/content/lzString';
+import { encodePosition } from '../../src/state/positionCode';
+import { formatPencilGrid } from '../../src/content/textGrid';
+import { unreadText, faultReason, positionRefusalText } from '../../src/content/importWords';
+import uiNb from '../../src/content/locales/ui.nb';
+import uiEs from '../../src/content/locales/ui.es';
+import nbLearn from '../../src/content/locales/nb';
+import esLearn from '../../src/content/locales/es';
+import * as namesNb from '../../src/content/locales/names.nb';
+import * as namesEs from '../../src/content/locales/names.es';
+
+test.use({ serviceWorkers: 'block' });
+
+const SHOTS = process.env.RATE_SHOTS;
+const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+/** a Hard puzzle: 1348 */
+const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
+/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness on, as the page rates */
+const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
+/** AI Escargot: the engine takes about a second over it */
+const ESCARGOT = '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..';
+/** givens taken away from EASY until a second solution appears */
+const SEVERAL = (() => {
+  let p = EASY;
+  for (let i = 0; countSolutions(parseGrid(p)!, 2) < 2; i++) if (p[i] !== '.') p = p.slice(0, i) + '.' + p.slice(i + 1);
+  return p;
+})();
+
+type Lang = 'en' | 'nb' | 'es';
+const UI: Record<Lang, Record<string, string>> = { en: {}, nb: uiNb, es: uiEs };
+/** a word of the app's in a language: the page says the app's own (src/ratePage/words.ts) */
+const say = (lang: Lang, key: string, vars: Record<string, string | number> = {}) =>
+  (UI[lang][key] ?? key).replace(/\{(\w+)\}/g, (w, k: string) => (k in vars ? String(vars[k]) : w));
+const sayer = (lang: Lang) => (key: string, vars?: Record<string, string | number>) => say(lang, key, vars);
+const levelName = (lang: Lang, level: string) => (lang === 'nb' ? namesNb.levels : lang === 'es' ? namesEs.levels : null)?.[level as 'Hard'] ?? level;
+const techName = (lang: Lang, tech: Tech) => (lang === 'nb' ? namesNb.techNames : lang === 'es' ? namesEs.techNames : {})[tech] ?? TECHS[tech].name;
+const line = (lang: Lang, level: string, score: number) => say(lang, '{level} · HoDoKu {score}', { level: levelName(lang, level), score });
+
+const L = {
+  en: { path: '/sudoku-difficulty-rating/', app: '/', learn: '/learn/', rate: 'Rate this puzzle' },
+  nb: { path: '/nb/sudoku-difficulty-rating/', app: '/nb/', learn: '/nb/learn/', rate: nbLearn.strings['Rate this puzzle'] },
+  es: { path: '/es/sudoku-difficulty-rating/', app: '/es/', learn: '/es/learn/', rate: esLearn.strings['Rate this puzzle'] }
+} as const;
+
+const box = (page: Page) => page.locator('#puzzle');
+const rateButton = (page: Page, lang: Lang = 'en') => page.getByRole('button', { name: L[lang].rate, exact: true });
+const result = (page: Page) => page.locator('#rate-result');
+const figure = (page: Page) => page.locator('.rated-line');
+const error = (page: Page) => page.locator('#rate-error');
+const said = (page: Page) => page.locator('#rate-said');
+const saveLink = (page: Page, lang: Lang = 'en') => result(page).getByRole('button', { name: say(lang, 'Save rating as PNG') });
+const tick = (page: Page, lang: Lang = 'en') => result(page).getByRole('checkbox', { name: say(lang, 'Put sudokui.app on the picture') });
+const revealCrux = (page: Page, lang: Lang = 'en') => result(page).getByRole('button', { name: say(lang, 'Reveal the crux') });
+const playLink = (page: Page, lang: Lang = 'en') => result(page).getByRole('link', { name: say(lang, 'Play this puzzle in sudokUI') });
+const crux = (page: Page) => page.locator('.rated-crux');
+/** the link once its picture is made */
+const ready = (page: Page) => page.locator('.rated-save:not([aria-disabled])');
+
+/** every request to the API answered here, nothing reaching a server, the counted lines kept */
+async function watchApi(page: Page) {
+  const calls: string[] = [];
+  const lines: Record<string, unknown>[] = [];
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    calls.push(url.pathname);
+    if (url.pathname === '/api/t') lines.push(...JSON.parse(route.request().postData() ?? '[]'));
+    await route.fulfill({ status: 204 });
+  });
+  return { calls, lines };
+}
+
+/** every script the page fetched from the build's assets */
+function watchAssets(page: Page) {
+  const seen: string[] = [];
+  page.on('request', (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith('/assets/')) seen.push(path);
+  });
+  return seen;
+}
+
+/** the page's line for a rating shown: the level, and that it was this page; nothing else */
+const pageLine = (band: string) => ({ event: 'rated', band, bucket: 0, standalone: false, version: expect.any(String), source: 'page' });
+
+async function open(page: Page, lang: Lang = 'en', settings?: Record<string, unknown>) {
+  if (settings) await page.addInitScript((s) => localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: s, version: 2 })), settings);
+  await page.goto(L[lang].path);
+  await expect(rateButton(page, lang)).toBeVisible();
+}
+
+/** paste, press Rate, wait for the figure */
+async function rate(page: Page, text: string, lang: Lang = 'en') {
+  await box(page).fill(text);
+  await rateButton(page, lang).click();
+  await expect(figure(page)).toBeVisible({ timeout: 15_000 });
+}
+
+/** the needle's angle as the page drew it */
+const needleAngle = (page: Page) =>
+  page.locator('.rated-gauge line.needle').evaluate((l) => Number(/rotate\(([\d.]+)/.exec(l.getAttribute('transform') ?? '')![1]));
+
+/** the PNG a download holds, decoded */
+async function pixels(download: Download) {
+  const png = PNG.sync.read(readFileSync((await download.path())!));
+  return { width: png.width, height: png.height, data: png.data };
+}
+const sizeOf = (level: 'Hard' | 'Unfair', score: number, text: string, site: boolean) => {
+  const { width, height } = svgSize(gaugeSvg({ level, score, line: text, site }));
+  return { width: Math.round(width * GAUGE_SCALE), height: Math.round(height * GAUGE_SCALE) };
+};
+
+/** the crux the page should reveal for a puzzle, as the engine names it */
+const cruxOf = (puzzle: string) => (explainRating(puzzle) as { crux: Tech }).crux;
+
+for (const lang of ['en', 'nb', 'es'] as const) {
+  test(`${lang}: Rate this puzzle rates it on the page: the gauge, the level and the rating, the actions; nothing of the engine before the first press`, async ({ page }) => {
+    const { lines } = await watchApi(page);
+    const assets = watchAssets(page);
+    await open(page, lang);
+    await page.waitForLoadState('networkidle');
+    // the page alone: no script of the rating, no worker, nothing of the engine
+    expect(assets.filter((a) => /ratePage|worker|gaugeImage/.test(a)), 'before Rate').toEqual([]);
+    await expect(result(page)).toBeHidden();
+    await rate(page, HARD, lang);
+    // still the page, not the app
+    expect(new URL(page.url()).pathname).toBe(L[lang].path);
+    await expect(figure(page)).toHaveText(line(lang, 'Hard', 1348));
+    expect(await needleAngle(page)).toBeCloseTo(dialAngle('Hard', 1348), 2);
+    await expect(result(page).locator('.rated-gauge svg')).toHaveAttribute('aria-hidden', 'true');
+    await expect(ready(page)).toBeVisible();
+    await expect(saveLink(page, lang)).toBeVisible();
+    await expect(tick(page, lang)).toBeChecked();
+    await expect(result(page).locator('.rated-site')).toHaveText('sudokui.app');
+    await expect(revealCrux(page, lang)).toBeVisible();
+    await expect(revealCrux(page, lang)).toHaveClass(/ghost/);
+    await expect(playLink(page, lang)).toHaveAttribute('href', `${L[lang].app}#p=${HARD}`);
+    await expect(said(page)).toHaveText(line(lang, 'Hard', 1348));
+    // fetched on the press: the page's script and the app's own worker
+    expect(assets.some((a) => /\/assets\/ratePage-[\w-]+\.js$/.test(a))).toBe(true);
+    expect(assets.some((a) => /\/assets\/worker-[\w-]+\.js$/.test(a))).toBe(true);
+    await expect.poll(() => lines).toEqual([pageLine('Hard')]);
+    if (SHOTS) await result(page).screenshot({ path: `${SHOTS}/result-${lang}.png` });
+  });
+}
+
+test('reads every form Import takes: the 81 characters with dots or zeros, nine lines, spaces, a pencil-mark grid, sudokUI links, a position link, another site’s link', async ({ page }) => {
+  await watchApi(page);
+  await open(page);
+  const lines9 = Array.from({ length: 9 }, (_, r) => HARD.slice(r * 9, r * 9 + 9)).join('\n');
+  const grid = parseGrid(HARD)!;
+  const cells = [...HARD].map((ch, i) => ({ given: ch !== '.', value: ch === '.' ? 0 : Number(ch), corner: 0, center: ch === '.' ? grid.cands[i] : 0, excluded: 0, colors: [] as number[] }));
+  const fpuzzles = `https://www.f-puzzles.com/?load=${compressToBase64(
+    JSON.stringify({ size: 9, grid: Array.from({ length: 9 }, (_, r) => Array.from({ length: 9 }, (_, c) => (HARD[r * 9 + c] === '.' ? {} : { value: Number(HARD[r * 9 + c]), given: true }))) })
+  )}`;
+  const texts = [
+    HARD.replace(/\./g, '0'),
+    lines9,
+    HARD.replace(/(.{9})/g, '$1 '),
+    formatPencilGrid(cells, false, 'exhaustive'),
+    `https://sudokui.app/p/${HARD}`,
+    // in a sentence: zeros for its empty cells, as a link in a sentence drops the full stops it ends with (importLinks.ts, findUrl)
+    `Try this one, https://sudokui.app/nb/#p=${HARD.replace(/\./g, '0')} (a hard one)`,
+    `https://sudokui.app/#s=${encodePosition(cells, false)}`,
+    fpuzzles
+  ];
+  for (const text of texts) {
+    await rate(page, text);
+    await expect(figure(page), text).toHaveText('Hard · HoDoKu 1348');
+    await expect(error(page)).toBeEmpty();
+    await expect(playLink(page)).toHaveAttribute('href', `/#p=${HARD}`);
+  }
+});
+
+test('refuses what Import refuses, in Import’s words, in every language; an edit clears the refusal', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  for (const lang of ['en', 'nb', 'es'] as const) {
+    const t = sayer(lang);
+    await open(page, lang);
+    const grid = Array.from({ length: 9 }, () => '1 2 3').join('\n');
+    const position = encodePosition(
+      [...EASY].map((ch) => ({ given: ch !== '.', value: ch === '.' ? 0 : Number(ch), corner: 0, center: 0, excluded: 0, colors: [] })),
+      false
+    );
+    const cases: [string, string][] = [
+      ['the hardest one I could find', unreadText('the hardest one I could find', t)],
+      [HARD.slice(1), unreadText(HARD.slice(1), t)],
+      [grid, unreadText(grid, t)],
+      [SEVERAL, faultReason(t, { fault: 'several' })],
+      ['11' + EASY.slice(2), faultReason(t, { fault: 'clash', digit: '1' })],
+      [EASY.replace(/[1-9]/g, '.').replace(/^\./, '5'), faultReason(t, { fault: 'few', givens: 1 })],
+      [`https://sudokui.app/#s=${position.slice(0, 30)}`, positionRefusalText('cut', t)]
+    ];
+    for (const [text, words] of cases) {
+      await box(page).fill(text);
+      await rateButton(page, lang).click();
+      await expect(error(page), `${lang}: ${text}`).toHaveText(words, { timeout: 15_000 });
+      await expect(result(page)).toBeHidden();
+    }
+    // an edit clears it, as in Import
+    await box(page).fill(EASY);
+    await expect(error(page)).toBeEmpty();
+  }
+  await page.waitForTimeout(1200);
+  expect(lines).toEqual([]);
+});
+
+test('the gauge and the line are the ones the app’s Import shows for the same puzzle, and so is the picture, pixel for pixel', async ({ page }) => {
+  await watchApi(page);
+  // the app: Import, Reveal rating, the figure and its picture
+  await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  await page.locator('.menu-row button', { hasText: 'Import' }).click();
+  const modal = page.getByRole('dialog', { name: 'Import a puzzle' });
+  await modal.locator('textarea').fill(WAPO);
+  await modal.getByRole('button', { name: 'Reveal rating' }).click();
+  await expect(modal.locator('.import-save-row:not(.waiting) .import-save')).toBeVisible({ timeout: 15_000 });
+  const imported = (await modal.locator('.import-figure').textContent())!;
+  const [fromImport] = await Promise.all([page.waitForEvent('download'), modal.getByRole('button', { name: 'Save rating as PNG' }).click()]);
+  const a = await pixels(fromImport);
+  // the page
+  await open(page);
+  await rate(page, WAPO);
+  await expect(figure(page)).toHaveText(imported);
+  expect(imported).toBe('Unfair · HoDoKu 1322');
+  expect(await needleAngle(page)).toBeCloseTo(dialAngle('Unfair', 1322), 2);
+  await expect(ready(page)).toBeVisible();
+  const [fromPage] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+  expect(fromPage.suggestedFilename()).toBe(fromImport.suggestedFilename());
+  const b = await pixels(fromPage);
+  expect({ width: b.width, height: b.height }).toEqual({ width: a.width, height: a.height });
+  expect(Buffer.compare(a.data, b.data)).toBe(0);
+});
+
+for (const lang of ['en', 'nb'] as const) {
+  test(`${lang}: the crux: nothing of it before Reveal the crux, then its technique, level and score, linked to its Learn page; a new puzzle hides it`, async ({ page, request }) => {
+    const { lines } = await watchApi(page);
+    await open(page, lang);
+    await rate(page, HARD, lang);
+    const tech = cruxOf(HARD);
+    const name = techName(lang, tech);
+    // nothing of the techniques on the page's result, not even hidden
+    await expect(crux(page)).toBeHidden();
+    expect(await result(page).innerHTML()).not.toContain(name);
+    expect(await result(page).innerHTML()).not.toContain(techSlug(tech));
+    expect(await said(page).textContent()).not.toContain(name);
+    await expect.poll(() => lines.length).toBe(1);
+    await revealCrux(page, lang).click();
+    const sentence = say(lang, 'The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.', {
+      tech: name,
+      level: levelName(lang, TECHS[tech].level),
+      score: TECHS[tech].score
+    });
+    await expect(crux(page)).toHaveText(sentence);
+    await expect(crux(page)).toBeFocused();
+    await expect(revealCrux(page, lang)).toHaveCount(0);
+    const link = crux(page).getByRole('link', { name });
+    await expect(link).toHaveAttribute('href', `${L[lang].learn}${techSlug(tech)}/`);
+    expect((await request.get(`${L[lang].learn}${techSlug(tech)}/`)).status()).toBe(200);
+    // the crux revealed is not counted
+    await page.waitForTimeout(1200);
+    expect(lines).toHaveLength(1);
+    // a new puzzle hides it again
+    await rate(page, WAPO, lang);
+    await expect(figure(page)).toHaveText(line(lang, 'Unfair', 1322));
+    await expect(crux(page)).toBeHidden();
+    await expect(revealCrux(page, lang)).toBeVisible();
+    expect(await result(page).innerHTML()).not.toContain(techSlug(cruxOf(WAPO)));
+    // and so does pressing Rate again, for the same puzzle
+    await revealCrux(page, lang).click();
+    await expect(crux(page)).toBeVisible();
+    await rateButton(page, lang).click();
+    await expect(revealCrux(page, lang)).toBeVisible({ timeout: 15_000 });
+    await expect(crux(page)).toBeHidden();
+    if (SHOTS) {
+      await revealCrux(page, lang).click();
+      await result(page).screenshot({ path: `${SHOTS}/crux-${lang}.png` });
+    }
+  });
+}
+
+test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board picture’s footer tick both ways and makes it again at once; ✓ Saved keeps its room; a save is one share of kind gauge', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  // the board picture's other ticks, as the Share dialog left them
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('sudokui-image-v1', JSON.stringify({ candidates: false, colours: true, footer: true }));
+    }
+  });
+  await open(page);
+  await rate(page, HARD);
+  await expect(ready(page)).toBeVisible();
+  const room = (await saveLink(page).boundingBox())!;
+  const [first] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+  expect(first.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
+  const withSite = await pixels(first);
+  expect({ width: withSite.width, height: withSite.height }).toEqual(sizeOf('Hard', 1348, 'Hard · HoDoKu 1348', true));
+  const done = result(page).getByRole('button', { name: '✓ Saved' });
+  await expect(done).toBeVisible();
+  const kept = (await done.boundingBox())!;
+  expect(kept.width).toBeGreaterThanOrEqual(room.width - 0.5);
+  expect(kept.height).toBeGreaterThanOrEqual(room.height - 0.5);
+  await expect(saveLink(page)).toBeVisible({ timeout: 4_000 });
+  // untick: the same setting as the board picture's footer, the other ticks kept, and the picture made again without the line
+  await tick(page).uncheck();
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('sudokui-image-v1')))!)).toEqual({ candidates: false, colours: true, footer: false });
+  await expect(ready(page)).toBeVisible();
+  const [second] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+  const without = await pixels(second);
+  expect({ width: without.width, height: without.height }).toEqual(sizeOf('Hard', 1348, 'Hard · HoDoKu 1348', false));
+  expect(without.height).toBeLessThan(withSite.height);
+  // two saves, two shares of kind gauge, with the level and nothing else
+  await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(2);
+  expect(lines.filter((l) => l.event === 'shared')).toEqual([
+    { event: 'shared', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'tab', what: 'gauge', via: 'save' },
+    { event: 'shared', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'tab', what: 'gauge', via: 'save' }
+  ]);
+  for (const what of [HARD, '1348', 'png', 'crux']) expect(JSON.stringify(lines)).not.toContain(what);
+  // the next visit, and the Share dialog's footer, read it back: unticked
+  await page.reload();
+  await rate(page, EASY);
+  await expect(tick(page)).not.toBeChecked();
+  await page.evaluate(() => localStorage.setItem('sudokui-image-v1', JSON.stringify({ candidates: false, colours: true, footer: true })));
+  await rate(page, WAPO);
+  await expect(tick(page)).toBeChecked();
+});
+
+for (const lang of ['en', 'nb'] as const) {
+  test(`${lang}: Play this puzzle in sudokUI opens the app with the puzzle, at the rating the page showed`, async ({ page }) => {
+    await watchApi(page);
+    await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await open(page, lang);
+    await rate(page, HARD, lang);
+    await playLink(page, lang).click();
+    await expect(page.locator('svg.board')).toBeVisible();
+    expect(new URL(page.url()).pathname.startsWith(L[lang].app)).toBe(true);
+    await expect(page.locator('.game-meta .level-badge')).toHaveText(levelName(lang, 'Hard'));
+    await expect(page.locator('.game-meta .score-btn strong')).toHaveText('1348');
+  });
+}
+
+test('a rating shown sends one line from the page, once per puzzle; the crux and a refusal send none', async ({ page }) => {
+  const { lines, calls } = await watchApi(page);
+  await open(page);
+  await rate(page, HARD);
+  await expect.poll(() => lines).toEqual([pageLine('Hard')]);
+  // the same puzzle again, pressed again or written another way: nothing more
+  await rateButton(page).click();
+  await expect(figure(page)).toBeVisible({ timeout: 15_000 });
+  await rate(page, HARD.replace(/\./g, '0'));
+  await revealCrux(page).click();
+  await box(page).fill(SEVERAL);
+  await rateButton(page).click();
+  await expect(error(page)).not.toBeEmpty({ timeout: 15_000 });
+  await page.waitForTimeout(1200);
+  expect(lines).toEqual([pageLine('Hard')]);
+  // another puzzle: one more
+  await rate(page, WAPO);
+  await expect.poll(() => lines).toEqual([pageLine('Hard'), pageLine('Unfair')]);
+  expect(calls.every((c) => c === '/api/t')).toBe(true);
+  // a reload counts afresh, nothing being kept
+  await page.reload();
+  await rate(page, HARD);
+  await expect.poll(() => lines.length).toBe(3);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('sudokui-telemetry')))).toEqual([]);
+});
+
+test('a device the app leaves out of the counts sends nothing from the page', async ({ page }) => {
+  const { calls } = await watchApi(page);
+  await open(page, 'en', { dontCount: true });
+  await rate(page, HARD);
+  await expect(ready(page)).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+  expect(download.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
+  await rate(page, WAPO);
+  await page.waitForTimeout(1500);
+  expect(calls).toEqual([]);
+});
+
+test('offline: a rating shows and the picture saves, and nothing is sent or kept; before the first press, the page says it could not rate', async ({ page, context }) => {
+  const { calls, lines } = await watchApi(page);
+  await open(page);
+  // offline before the engine came: the page says so, and rates once back online
+  await context.setOffline(true);
+  await box(page).fill(HARD);
+  await rateButton(page).click();
+  await expect(error(page)).toHaveText('The rating could not be worked out here. Check your connection and try again.', { timeout: 15_000 });
+  await expect(result(page)).toBeHidden();
+  await context.setOffline(false);
+  await rate(page, HARD);
+  await expect.poll(() => lines).toEqual([pageLine('Hard')]);
+  // offline with the engine here: the rating and the picture, and no line
+  await context.setOffline(true);
+  await rate(page, WAPO);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(ready(page)).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+  expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+  await page.waitForTimeout(1500);
+  await context.setOffline(false);
+  await page.waitForTimeout(1500);
+  expect(lines).toEqual([pageLine('Hard')]);
+  expect(calls).toEqual(['/api/t']);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('sudokui-telemetry')))).toEqual([]);
+});
+
+test('a later press always ends on its own puzzle; an edit to another puzzle empties the result, and what was being rated is dropped, uncounted', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await open(page);
+  // the first press loads the engine; then the slow one, then at once another
+  await rate(page, EASY);
+  await expect.poll(() => lines.length).toBe(1);
+  await page.evaluate(() => {
+    const seen: string[] = ((window as any).__seen = []);
+    new MutationObserver(() => seen.push(document.querySelector('.rated-line')?.textContent ?? '')).observe(document.getElementById('rate-result')!, { subtree: true, childList: true, characterData: true });
+  });
+  await box(page).fill(ESCARGOT);
+  await rateButton(page).click();
+  await box(page).fill(HARD);
+  await rateButton(page).click();
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348', { timeout: 15_000 });
+  await page.waitForTimeout(2500);
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  const seen = (await page.evaluate(() => (window as any).__seen as string[])).filter(Boolean);
+  expect(new Set(seen)).toEqual(new Set(['Hard · HoDoKu 1348']));
+  // the slow one alone: "Rating…" while it is worked out; then an edit to another puzzle empties the place, and its rating never comes
+  await box(page).fill(ESCARGOT);
+  await rateButton(page).click();
+  await expect(result(page).locator('.rated-wait')).toHaveText('Rating…');
+  await expect(result(page)).toHaveAttribute('aria-busy', 'true');
+  await box(page).fill(WAPO);
+  await expect(result(page)).toBeHidden();
+  await page.waitForTimeout(2500);
+  await expect(result(page)).toBeHidden();
+  // an edit that keeps the puzzle keeps the result
+  await rate(page, HARD);
+  await box(page).fill(HARD.replace(/\./g, '0'));
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await box(page).fill('');
+  await expect(result(page)).toBeHidden();
+  await page.waitForTimeout(1200);
+  expect(lines.map((l) => l.band)).toEqual(['Easy', 'Hard']);
+});
+
+test('a day’s address goes to the app, where its rating shows; nothing is counted', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await open(page, 'nb');
+  await box(page).fill('https://sudokui.app/nb/daily/2026-12-08');
+  await rateButton(page, 'nb').click();
+  await expect(result(page).locator('.rated-day')).toHaveText(
+    say('nb', 'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.'),
+    { timeout: 15_000 }
+  );
+  await expect(playLink(page, 'nb')).toHaveAttribute('href', '/nb/daily/2026-12-08');
+  await page.waitForTimeout(1200);
+  expect(lines).toEqual([]);
+});
+
+test('the keyboard reaches all of it in order, and the result is announced once', async ({ page }) => {
+  await watchApi(page);
+  await open(page);
+  await page.evaluate(() => {
+    const heard: string[] = ((window as any).__heard = []);
+    const region = document.getElementById('rate-said')!;
+    new MutationObserver(() => region.textContent && heard.push(region.textContent)).observe(region, { childList: true, characterData: true, subtree: true });
+  });
+  await box(page).focus();
+  await page.keyboard.insertText(HARD);
+  await page.keyboard.press('Tab');
+  await expect(rateButton(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(figure(page)).toBeVisible({ timeout: 15_000 });
+  await expect(ready(page)).toBeVisible();
+  // the focus stays on Rate, never on the page
+  await expect(rateButton(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(saveLink(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(tick(page)).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(tick(page)).not.toBeChecked();
+  await page.keyboard.press('Space');
+  await expect(tick(page)).toBeChecked();
+  await page.keyboard.press('Tab');
+  await expect(revealCrux(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(playLink(page)).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(revealCrux(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(crux(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(crux(page).getByRole('link')).toBeFocused();
+  // a save from the keyboard, once the picture is made again for the tick
+  await expect(ready(page)).toBeVisible();
+  await saveLink(page).focus();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+  expect(download.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
+  // said once, from the page's quiet region, which stays in place
+  expect(await page.evaluate(() => (window as any).__heard)).toEqual(['Hard · HoDoKu 1348']);
+  await expect(said(page)).toHaveAttribute('aria-live', 'polite');
+  await expect(error(page)).toHaveAttribute('role', 'alert');
+});
+
+/** what makes the result, or the page, misfit: anything past the page's column, a word broken across lines, a target smaller than 24 px, the page scrolling sideways */
+const fitOf = (page: Page) =>
+  page.evaluate(() => {
+    const main = document.querySelector('main')!;
+    const cs = getComputedStyle(main);
+    const m = main.getBoundingClientRect();
+    const left = m.left + parseFloat(cs.paddingLeft);
+    const right = m.right - parseFloat(cs.paddingRight);
+    const area = document.getElementById('rate-result')!;
+    const outside = [...area.querySelectorAll<HTMLElement | SVGElement>('*')]
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && (r.left < left - 0.5 || r.right > right + 0.5);
+      })
+      .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''}`);
+    let broken = 0;
+    const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (const w of (node.textContent ?? '').matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(node, w.index!);
+        range.setEnd(node, w.index! + w[0].length);
+        if (new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) broken++;
+      }
+    }
+    // the targets: every control but a link inside the crux's sentence, which a sentence may carry
+    const small = [...area.querySelectorAll<HTMLElement>('button, a, label')]
+      .filter((e) => !e.closest('.rated-crux'))
+      .filter((e) => e.getBoundingClientRect().height < 24)
+      .map((e) => e.textContent);
+    return { outside, broken, small, sideways: document.documentElement.scrollWidth > window.innerWidth };
+  });
+
+for (const lang of ['en', 'nb', 'es'] as const) {
+  for (const width of [320, 360, 412, 1280]) {
+    test(`${lang} at ${width} px: the result fits the page's column, words whole, targets big enough, nothing sideways`, async ({ page }) => {
+      await watchApi(page);
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, lang);
+      await rate(page, WAPO, lang);
+      await expect(ready(page)).toBeVisible();
+      await revealCrux(page, lang).click();
+      await expect(crux(page)).toBeVisible();
+      const fit = await fitOf(page);
+      expect(fit.outside, 'inside the column').toEqual([]);
+      expect(fit.broken, 'words whole').toBe(0);
+      expect(fit.small, 'targets of 24 px or more').toEqual([]);
+      expect(fit.sideways, 'nothing sideways').toBe(false);
+      // the gauge as wide as the column allows, up to its own size, and the line under it
+      const gauge = (await result(page).locator('.rated-gauge svg').boundingBox())!;
+      expect(gauge.width).toBeLessThanOrEqual(300.5);
+      expect(gauge.width).toBeGreaterThan(Math.min(300, width - 40) - 1);
+      const lineBox = (await figure(page).boundingBox())!;
+      expect(lineBox.y).toBeGreaterThanOrEqual(gauge.y + gauge.height - 0.5);
+      // "✓ Saved" moves nothing beside it
+      const tickAt = await tick(page, lang).boundingBox();
+      const revealAt = await crux(page).boundingBox();
+      await Promise.all([page.waitForEvent('download'), saveLink(page, lang).click()]);
+      await expect(result(page).getByRole('button', { name: `✓ ${say(lang, 'Saved')}` })).toBeVisible();
+      expect(await tick(page, lang).boundingBox()).toEqual(tickAt);
+      expect(await crux(page).boundingBox()).toEqual(revealAt);
+      if (SHOTS && (width === 320 || width === 1280)) await page.locator('#rate-your-puzzle').evaluate((h) => h.scrollIntoView());
+      if (SHOTS && (width === 320 || width === 1280)) await page.screenshot({ path: `${SHOTS}/page-${lang}-${width}.png` });
+    });
+  }
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`in ${colorScheme}, the page's own colours: the result reads on its ground`, async ({ page }) => {
+    await watchApi(page);
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 412, height: 900 });
+    await open(page);
+    await rate(page, HARD);
+    await revealCrux(page).click();
+    const colours = await page.evaluate(() => {
+      const bg = getComputedStyle(document.body).backgroundColor;
+      const of = (sel: string) => getComputedStyle(document.querySelector(sel)!).color;
+      return { bg, line: of('.rated-line'), save: of('.rated-save'), site: of('.rated-site'), reveal: of('.rated-crux') };
+    });
+    const lum = (c: string) => {
+      const [r, g, b] = c.match(/[\d.]+/g)!.slice(0, 3).map((v) => Number(v) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+      return (x + 0.05) / (y + 0.05);
+    };
+    for (const k of ['line', 'save', 'site', 'reveal'] as const) expect(contrast(colours[k], colours.bg), `${colorScheme} ${k}`).toBeGreaterThanOrEqual(4.5);
+    expect(lum(colours.bg) > 0.5).toBe(colorScheme === 'light');
+    if (SHOTS) await page.locator('#rate-your-puzzle').evaluate((h) => h.scrollIntoView());
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/page-en-412-${colorScheme}.png` });
+  });
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('the box still points to the app', async ({ page }) => {
+    for (const lang of ['en', 'nb', 'es'] as const) {
+      await page.goto(L[lang].path);
+      const note = page.locator('form#rate noscript, form#rate p').filter({ hasText: lang === 'en' ? 'This box needs JavaScript' : lang === 'nb' ? 'krever JavaScript' : 'necesita JavaScript' });
+      await expect(note.first()).toBeVisible();
+      await expect(note.first().getByRole('link')).toHaveAttribute('href', L[lang].app);
+    }
+  });
+});
