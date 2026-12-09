@@ -86,7 +86,13 @@ const tick = (page: Page, lang: Lang = 'en') => result(page).getByRole('checkbox
 const revealCrux = (page: Page, lang: Lang = 'en') => result(page).getByRole('button', { name: say(lang, 'Reveal the crux') });
 const playLink = (page: Page, lang: Lang = 'en') => result(page).getByRole('link', { name: say(lang, 'Play this puzzle in sudokUI') });
 const crux = (page: Page) => page.locator('.rated-crux');
-/** the link once its picture is made */
+/**
+ * the link once its picture is made. Waited for up to 15 s, as the Import
+ * dialog's tests wait for theirs: Chromium encodes a canvas's PNG
+ * (toBlob) in the page's idle time, and on a machine too busy to leave
+ * any, finishes it only at its own deadline, some 6 to 7 s after the
+ * picture was asked for (seen with four test workers on four cores)
+ */
 const ready = (page: Page) => page.locator('.rated-save:not([aria-disabled])');
 
 /** every request to the API answered here, nothing reaching a server, the counted lines kept */
@@ -170,7 +176,7 @@ for (const lang of ['en', 'nb', 'es'] as const) {
     await expect(figure(page)).toHaveText(line(lang, 'Hard', 1348));
     expect(await needleAngle(page)).toBeCloseTo(dialAngle('Hard', 1348), 2);
     await expect(result(page).locator('.rated-gauge svg')).toHaveAttribute('aria-hidden', 'true');
-    await expect(ready(page)).toBeVisible();
+    await expect(ready(page)).toBeVisible({ timeout: 15_000 });
     await expect(saveLink(page, lang)).toBeVisible();
     await expect(tick(page, lang)).toBeChecked();
     await expect(result(page).locator('.rated-site')).toHaveText('sudokui.app');
@@ -269,7 +275,7 @@ test('the gauge and the line are the ones the app’s Import shows for the same 
   await expect(figure(page)).toHaveText(imported);
   expect(imported).toBe('Unfair · HoDoKu 1322');
   expect(await needleAngle(page)).toBeCloseTo(dialAngle('Unfair', 1322), 2);
-  await expect(ready(page)).toBeVisible();
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const [fromPage] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
   expect(fromPage.suggestedFilename()).toBe(fromImport.suggestedFilename());
   const b = await pixels(fromPage);
@@ -395,7 +401,7 @@ for (const { name, use, how } of [
       page.on('download', (d) => downloads.push(d.suggestedFilename()));
       await open(page);
       await rate(page, HARD);
-      await expect(ready(page)).toBeVisible();
+      await expect(ready(page)).toBeVisible({ timeout: 15_000 });
       await saveLink(page).scrollIntoViewIfNeeded();
       await pressTwice(page, (await saveLink(page).boundingBox())!, how);
       await expect(result(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
@@ -583,7 +589,7 @@ test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board
   });
   await open(page);
   await rate(page, HARD);
-  await expect(ready(page)).toBeVisible();
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const room = (await saveLink(page).boundingBox())!;
   const [first] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
   expect(first.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
@@ -598,7 +604,7 @@ test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board
   // untick: the same setting as the board picture's footer, the other ticks kept, and the picture made again without the line
   await tick(page).uncheck();
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('sudokui-image-v1')))!)).toEqual({ candidates: false, colours: true, footer: false });
-  await expect(ready(page)).toBeVisible();
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const [second] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
   const without = await pixels(second);
   expect({ width: without.width, height: without.height }).toEqual(sizeOf('Hard', 1348, 'Hard · HoDoKu 1348', false));
@@ -663,7 +669,7 @@ test('a device the app leaves out of the counts sends nothing from the page', as
   const { calls } = await watchApi(page);
   await open(page, 'en', { dontCount: true });
   await rate(page, HARD);
-  await expect(ready(page)).toBeVisible();
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
   expect(download.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
   await rate(page, WAPO);
@@ -687,7 +693,7 @@ test('offline: a rating shows and the picture saves, and nothing is sent or kept
   await context.setOffline(true);
   await rate(page, WAPO);
   await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
-  await expect(ready(page)).toBeVisible();
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
   expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
   await page.waitForTimeout(1500);
@@ -906,7 +912,7 @@ test('the keyboard reaches all of it in order, and the result is announced once'
   await expect(rateButton(page)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(figure(page)).toBeVisible({ timeout: 15_000 });
-  await expect(ready(page)).toBeVisible();
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   // the focus stays on Rate, never on the page
   await expect(rateButton(page)).toBeFocused();
   await page.keyboard.press('Tab');
@@ -928,7 +934,7 @@ test('the keyboard reaches all of it in order, and the result is announced once'
   await page.keyboard.press('Tab');
   await expect(crux(page).getByRole('link')).toBeFocused();
   // a save from the keyboard, once the picture is made again for the tick
-  await expect(ready(page)).toBeVisible();
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   await saveLink(page).focus();
   const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
   expect(download.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
@@ -990,7 +996,7 @@ for (const lang of ['en', 'nb', 'es'] as const) {
       await page.setViewportSize({ width, height: 900 });
       await open(page, lang);
       await rate(page, WAPO, lang);
-      await expect(ready(page)).toBeVisible();
+      await expect(ready(page)).toBeVisible({ timeout: 15_000 });
       await revealCrux(page, lang).click();
       await expect(crux(page)).toBeVisible();
       const fit = await fitOf(page);
