@@ -20,8 +20,8 @@
 import { test, expect, Page, Download } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { explainRating } from '../../src/engine/worker';
-import { TECHS } from '../../src/engine/ratings';
+import { ratePuzzle } from '../../src/engine/humanSolver';
+import { TECHS, SOLVE_ORDER } from '../../src/engine/ratings';
 import type { Tech } from '../../src/engine/ratings';
 import { techSlug } from '../../src/content/slugs';
 import { dialAngle } from '../../src/ui/dial';
@@ -140,8 +140,18 @@ const sizeOf = (level: 'Hard' | 'Unfair', score: number, text: string, site: boo
   return { width: Math.round(width * GAUGE_SCALE), height: Math.round(height * GAUGE_SCALE) };
 };
 
-/** the crux the page should reveal for a puzzle, as the engine names it */
-const cruxOf = (puzzle: string) => (explainRating(puzzle) as { crux: Tech }).crux;
+/**
+ * the crux the page should reveal for a puzzle, as the glossary defines it
+ * and worked out here, not by the engine's helper: the first step of the
+ * path whose technique scores highest (src/content/glossary.ts, crux)
+ */
+const cruxOf = (puzzle: string): Tech => {
+  const steps = ratePuzzle(puzzle, SOLVE_ORDER)!.steps;
+  const top = Math.max(...steps.map((s) => TECHS[s.tech].score));
+  return steps.find((s) => TECHS[s.tech].score === top)!.tech;
+};
+/** Unfair 1606: its WXYZ-Wing (200) costs the most, but Unique Rectangle Type 3 and BUG+1 (100 each) come later in HoDoKu's order */
+const UR3 = '.8.5.6........817..3.9...8..71...2....9...5....3...84..6...5.1..926........3.4.9.';
 
 for (const lang of ['en', 'nb', 'es'] as const) {
   test(`${lang}: Rate this puzzle rates it on the page: the gauge, the level and the rating, the actions; nothing of the engine before the first press`, async ({ page }) => {
@@ -309,6 +319,32 @@ for (const lang of ['en', 'nb'] as const) {
     }
   });
 }
+
+test('the crux is the single most expensive step, the one the Steps panel marks, not the technique HoDoKu tries last; a path of singles alone has none', async ({ page }) => {
+  await watchApi(page);
+  await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+  await open(page);
+  await rate(page, UR3);
+  await expect(figure(page)).toHaveText(line('en', 'Unfair', 1606));
+  expect(cruxOf(UR3)).toBe('WXYZ_WING');
+  await revealCrux(page).click();
+  await expect(crux(page)).toHaveText('The crux: WXYZ-Wing (Hard, 200), the single most expensive step of the solving path.');
+  // the app's Steps panel marks the same step
+  await playLink(page).click();
+  await expect(page.locator('svg.board')).toBeVisible();
+  await page.getByRole('button', { name: /Steps/ }).first().click();
+  await page.getByRole('button', { name: 'Use Steps' }).click();
+  const marked = page.getByRole('dialog', { name: 'Solution path' }).locator('.path-row.path-crux');
+  await expect(marked).toHaveCount(1, { timeout: 20_000 });
+  await expect(marked).toContainText('WXYZ-Wing');
+  await expect(marked.locator('.path-score')).toHaveText('+200');
+  // a puzzle solved by singles alone: nothing to reveal
+  await open(page);
+  await rate(page, EASY);
+  await expect(figure(page)).toHaveText(line('en', 'Easy', 196));
+  await expect(revealCrux(page)).toHaveCount(0);
+  await expect(playLink(page)).toBeVisible();
+});
 
 test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board picture’s footer tick both ways and makes it again at once; ✓ Saved keeps its room; a save is one share of kind gauge', async ({ page }) => {
   const { lines } = await watchApi(page);

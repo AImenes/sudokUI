@@ -15,7 +15,8 @@
 //
 // "Never spoil the hardest technique unasked": the worker names the
 // crux, the single most expensive step of the solving path (as the Steps
-// panel marks it, generator.ts cruxIndex), but nothing of it is on the
+// panel marks it, generator.ts cruxIndex: the technique that scores
+// highest, none for a path of singles alone), but nothing of it is on the
 // page until Reveal the crux is pressed, and a new puzzle hides it again.
 //
 // The page loads none of this until the visitor first presses Rate: its

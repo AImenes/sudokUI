@@ -45,7 +45,7 @@ resort mark the puzzle "not human-solvable").
 **Generator** ([generator.ts](../src/engine/generator.ts)). Random full grid
 → dig holes (optionally symmetrically) while the solution stays unique, so
 the result is minimal (as pairs, with symmetry) → rate. `generateFor` retries until a puzzle hits a
-`Target`: a band (in the band, and the crux on a live board) or a technique
+`Target`: a band (in the band, and its hardest technique on a live board) or a technique
 (needed before anything harder). The rating is capped at the target, so a
 puzzle past it costs nothing more. [transform.ts](../src/engine/transform.ts)
 holds the grid isomorphisms that serve the seed library. The design and
@@ -582,8 +582,8 @@ without them. Now what that player sees is true for them:
   own worker (src/engine/worker.ts, the same file the app precaches) and
   asks it `explain`: why Load would refuse the puzzle
   (src/engine/validity.ts), or its rating HoDoKu's way, uniqueness on,
-  and its crux (generator.ts, `cruxIndex`, the step the Steps panel
-  marks). The text is read as Import reads it (src/content/importRead.ts,
+  and its crux (generator.ts, `cruxIndex`: the single most expensive
+  step, the one the Steps panel marks). The text is read as Import reads it (src/content/importRead.ts,
   shared with importRating.ts) and refused in Import's words
   (src/content/importWords.ts, shared with Dialogs.tsx and the store), the
   words coming from the app's own tables, carried in the page by their

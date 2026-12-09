@@ -295,7 +295,8 @@ type PathRow = { kind: 'single'; index: number; step: Step } | { kind: 'group'; 
 
 /**
  * The solution path: every solver step from the puzzle's start, with runs of
- * singles collapsed and the hardest technique's first step marked as the crux. Clicking
+ * singles collapsed and the crux marked: the single most expensive step (generator.ts,
+ * cruxIndex; none on a path of singles alone). Clicking
  * a row sets the board to the position just before that step (and flags the
  * game as assisted — opening this dialog already does, but not on a solved
  * board, whose solve is recorded as it was played, so its note says nothing
@@ -341,9 +342,9 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
       }
     }
   }
-  // the crux badge means something only when the path needed more than singles
-  const cruxAt = steps ? cruxIndex(steps) : -1;
-  const crux = cruxAt >= 0 && TECHS[steps![cruxAt].tech].category !== 'Singles' ? cruxAt : -1;
+  // the crux: the step whose technique scores highest, as the note says;
+  // none where the path needed nothing but singles
+  const crux = steps ? cruxIndex(steps) : -1;
 
   const jump = (k: number) => {
     jumpToStep(k);

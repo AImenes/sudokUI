@@ -12,13 +12,14 @@ import {
   isMinimal,
   hasSymmetry,
   cruxIndex,
-  cruxEmpties,
+  hardestIndex,
+  hardestEmpties,
   clueCount,
   fitForLevel,
   cleanTechniques,
   generateFor,
   hits,
-  CRUX_MIN_EMPTIES, practiceCeiling, limitFor } from '../src/engine/generator';
+  HARDEST_MIN_EMPTIES, practiceCeiling, limitFor } from '../src/engine/generator';
 import { ratePuzzle } from '../src/engine/humanSolver';
 import { LEVELS, TECHS, Tech, pickLevel, inPick } from '../src/engine/ratings';
 import { applyIsomorphism, randomIsomorphism, transformPuzzle, IDENTITY } from '../src/engine/transform';
@@ -138,31 +139,57 @@ describe('filters and targets', () => {
     expect(limitFor({ kind: 'tech', tech: 'X_WING' })).toEqual({ cleanTech: 'X_WING', maxLevel: practiceCeiling('X_WING') });
   });
 
-  it('the crux is the first step of the hardest technique, and cruxEmpties counts the empties there', () => {
+  it('the filters’ hardest technique is the first step of the latest technique by solver order, and hardestEmpties counts the empties there', () => {
     const g = generatePuzzle('none');
     const puzzle = gridToString(g);
     const r = ratePuzzle(puzzle)!;
     const hardest = Math.max(...r.steps.map((s) => TECHS[s.tech].index));
-    const at = cruxIndex(r.steps);
+    const at = hardestIndex(r.steps);
     expect(TECHS[r.steps[at].tech].index).toBe(hardest);
     expect(r.steps.findIndex((s) => TECHS[s.tech].index === hardest)).toBe(at);
-    expect(cruxIndex([])).toBe(-1);
-    // replay to the crux and count by hand
+    expect(hardestIndex([])).toBe(-1);
+    // replay to it and count by hand
     let empties = 81 - clueCount(puzzle);
     for (let i = 0; i < at; i++) empties -= r.steps[i].placements.length;
-    expect(cruxEmpties(r, clueCount(puzzle))).toBe(empties);
+    expect(hardestEmpties(r, clueCount(puzzle))).toBe(empties);
     expect(empties).toBeGreaterThan(0);
     expect(empties).toBeLessThanOrEqual(81 - clueCount(puzzle));
   });
 
-  it('a band puzzle whose crux is BUG+1 does not fit, whatever the empties', () => {
+  it('the crux is the single most expensive step, as the glossary says: the technique that scores highest, not the one latest in solver order', () => {
+    // its path takes a WXYZ-Wing (200) before Unique Rectangle Type 3 and
+    // BUG+1 (100 each), which come later in HoDoKu's order
+    const puzzle = '.8.5.6........817..3.9...8..71...2....9...5....3...84..6...5.1..926........3.4.9.';
+    const r = ratePuzzle(puzzle)!;
+    expect(r.steps[hardestIndex(r.steps)].tech).not.toBe('WXYZ_WING');
+    const at = cruxIndex(r.steps);
+    expect(r.steps[at].tech).toBe('WXYZ_WING');
+    // the first of the priciest: no step before it costs as much, none after it more
+    const top = TECHS[r.steps[at].tech].score;
+    expect(r.steps.slice(0, at).every((s) => TECHS[s.tech].score < top)).toBe(true);
+    expect(r.steps.every((s) => TECHS[s.tech].score <= top)).toBe(true);
+    // a path of singles alone has none, as the Steps panel marks none
+    const singles = ratePuzzle('..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..')!;
+    expect(singles.steps.every((s) => TECHS[s.tech].category === 'Singles')).toBe(true);
+    expect(cruxIndex(singles.steps)).toBe(-1);
+    expect(cruxIndex([])).toBe(-1);
+    // on any generated puzzle, the same rule
+    for (let i = 0; i < 6; i++) {
+      const steps = ratePuzzle(gridToString(generatePuzzle('none')))!.steps;
+      const max = Math.max(...steps.map((s) => TECHS[s.tech].score));
+      const first = steps.findIndex((s) => TECHS[s.tech].score === max);
+      expect(cruxIndex(steps)).toBe(TECHS[steps[first].tech].category === 'Singles' ? -1 : first);
+    }
+  });
+
+  it('a band puzzle whose hardest technique is BUG+1 does not fit, whatever the empties', () => {
     // a singles-only path with its first step relabelled: BUG+1 is then the
     // hardest technique, met with the whole board still open
     const res = generateFor({ kind: 'level', level: 'Beginner' }, 100)!;
     const r = res.rating;
     const bug = { ...r, steps: r.steps.map((s, i) => (i === 0 ? { ...s, tech: 'BUG_PLUS_1' as const } : s)) };
-    expect(cruxIndex(bug.steps)).toBe(0);
-    expect(cruxEmpties(bug, clueCount(res.puzzle))).toBeGreaterThanOrEqual(CRUX_MIN_EMPTIES);
+    expect(hardestIndex(bug.steps)).toBe(0);
+    expect(hardestEmpties(bug, clueCount(res.puzzle))).toBeGreaterThanOrEqual(HARDEST_MIN_EMPTIES);
     expect(fitForLevel(res.puzzle, r)).toBe(true);
     expect(fitForLevel(res.puzzle, bug)).toBe(false);
   });
@@ -174,7 +201,7 @@ describe('filters and targets', () => {
       expect(res!.rating.level).toBe(pickLevel(level));
       expect(inPick(level, res!.rating.level, res!.rating.score)).toBe(true);
       expect(fitForLevel(res!.puzzle, res!.rating)).toBe(true);
-      expect(cruxEmpties(res!.rating, clueCount(res!.puzzle))).toBeGreaterThanOrEqual(CRUX_MIN_EMPTIES);
+      expect(hardestEmpties(res!.rating, clueCount(res!.puzzle))).toBeGreaterThanOrEqual(HARDEST_MIN_EMPTIES);
       // and the rating reproduces from the string, uncapped
       const again = ratePuzzle(res!.puzzle)!;
       expect(again.score).toBe(res!.rating.score);

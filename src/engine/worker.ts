@@ -125,10 +125,11 @@ export function previewRating(puzzle: string, noUniqueness: boolean): Previewed 
  * one solution found but no rating), or its published rating, HoDoKu's
  * figure with the uniqueness techniques on, as Load rates it
  * (gameStore.ts, validatePuzzle) and as HoDoKu rates, and the technique of
- * its crux: the single most expensive step of the solving path, as the
- * Steps panel marks it (generator.ts, cruxIndex). The page keeps the crux
- * to itself until the visitor asks for it. Nothing else of the path, and
- * nothing of the solution.
+ * its crux: the single most expensive step of the solving path, the one
+ * whose technique scores highest, as the Steps panel marks it
+ * (generator.ts, cruxIndex); null for a path of singles alone, which has
+ * no crux. The page keeps the crux to itself until the visitor asks for
+ * it. Nothing else of the path, and nothing of the solution.
  */
 export type Explained =
   | { fault: PuzzleFault }
