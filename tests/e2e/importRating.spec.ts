@@ -31,7 +31,8 @@
  * refusal included; nothing scrolls sideways and everything stays inside
  * the dialog. Checked at 320, 360 and 412 px
  * phones and a 1280 px computer, in English, Norwegian and Spanish, with
- * the Save and the Share labels, and on phones zoomed to 180 and 240 px.
+ * the Save and the Share labels, and on phones zoomed to 160, 180 and
+ * 240 px, there with "Rating…" for a puzzle slow to rate inside too.
  * The suite runs with the default fonts and with the wider ones of the CI
  * runner (tests/e2e/ci-fonts.conf).
  */
@@ -1735,6 +1736,44 @@ for (const lang of ['en', 'nb', 'es'] as const) {
   });
 }
 
+/**
+ * "Rating…" in the stack, for a puzzle pasted once the rating shows and
+ * slow to rate (AI Escargot), as the page draws it each time it changes:
+ * its words inside the box's edges, which are the dialog's content edges,
+ * with nothing to break them but their spaces, hyphens and soft hyphens
+ * (so no word is cut inside itself to fit: src/content/softHyphens.ts;
+ * "Regner ut vanskelighetsgraden…" is wider than a 160 px dialog's room)
+ */
+async function ratingInside(page: Page, lang: Lang) {
+  await dialog(page, lang).evaluate((m) => {
+    const seen: { text: string; out: string[] }[] = ((window as unknown as { __rating: unknown[] }).__rating = []);
+    const row = m.querySelector('.import-actions')!;
+    new MutationObserver(() => {
+      const f = row.querySelector<HTMLElement>('.import-figure');
+      if (!f || !(f.textContent ?? '').includes('…')) return;
+      const area = m.querySelector('textarea')!.getBoundingClientRect();
+      const was = [f.style.overflowWrap, f.style.wordBreak];
+      f.style.overflowWrap = f.style.wordBreak = 'normal';
+      const out: string[] = [];
+      const walker = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects())
+          if (r.width > 0 && (r.left < area.left - 0.5 || r.right > area.right + 0.5)) out.push(`${Math.round(r.left)}..${Math.round(r.right)} of ${Math.round(area.left)}..${Math.round(area.right)}`);
+      }
+      [f.style.overflowWrap, f.style.wordBreak] = was;
+      seen.push({ text: f.textContent ?? '', out });
+    }).observe(row, { subtree: true, childList: true, characterData: true });
+  });
+  await box(page, lang).fill(ESCARGOT);
+  await expect(figure(page, lang)).toHaveText(L[lang].rating, { timeout: 5_000 });
+  await expect(figure(page, lang)).not.toHaveText(L[lang].rating, { timeout: 15_000 });
+  const seen = await page.evaluate(() => (window as unknown as { __rating: { text: string; out: string[] }[] }).__rating);
+  expect(seen.length, `${lang}: "Rating…" drawn`).toBeGreaterThan(0);
+  for (const s of seen) expect(s.out, `${lang}: "${s.text}" inside the dialog, no word cut inside itself`).toEqual([]);
+}
+
 // a phone zoomed to 200% and to 150% (Chrome's and Safari's page zoom lay
 // the page out this narrow; a 320 px phone at 200% is 160 px): the button
 // beside Load or under it by the same rule, its words inside its edge, the
@@ -1759,6 +1798,7 @@ for (const width of [160, 180, 240]) {
         expect(edge.sideways).toBe(false);
         await walk(page, lang, { mark: true, zoomed: true });
         await expect.poll(() => lines.map((x) => x.event)).toEqual(['rated', 'shared']);
+        await ratingInside(page, lang);
       });
     });
   }

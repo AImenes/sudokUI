@@ -1208,7 +1208,8 @@ function RatingStack({
             {figure.note && <sup className="rating-own">*</sup>}
           </>
         ) : busy ? (
-          t('Rating…')
+          // its long word may break at a syllable on a zoomed phone (softHyphens.ts); for the eye alone, as the figure is
+          softHyphens(t('Rating…'))
         ) : (
           ' '
         )}

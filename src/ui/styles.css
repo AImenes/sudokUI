@@ -2508,7 +2508,9 @@ html .assist-zone .zone-note.gone {
 /* narrower than a 320 px phone (a phone zoomed in), the dialog has too
    little room beside Load for the stack, and its longest lines may not
    fit at all: the stack always takes its own place under Load there, its
-   lines wrapping between words */
+   lines wrapping between words, and Norwegian's "Rating…" ("Regner ut
+   vanskelighetsgraden…", wider than a 160 px dialog's room) at a
+   syllable too (Dialogs.tsx, RatingStack; src/content/softHyphens.ts) */
 @media (max-width: 319.98px) {
   .import-stack {
     flex-basis: 100%;
