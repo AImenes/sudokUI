@@ -37,7 +37,7 @@ import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLin
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
-import { sendText, copyText, sendFile, saveFile } from './send';
+import { sendText, copyText, sendFile, saveFile, SETTLE_MS } from './send';
 import { ShareImage, readChoice, keepFooter, canSharePicture } from './ShareImage';
 import { svgToPng } from './boardPng';
 import { gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
@@ -805,8 +805,10 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   // "Reveal rating" pressed: the rating shows, for this puzzle and for each
   // one pasted after it, until the dialog closes
   const [revealed, setRevealed] = useState(false);
-  // where focus goes once Reveal is pressed and the button gives way (RatingStack)
+  // where focus goes once Reveal is pressed and the button gives way, and
+  // whether a key pressed it (RatingStack)
   const focusWish = useRef<FocusWish>('none');
+  const revealedByKey = useRef(false);
   // the line naming sudokui.app on the gauge's picture: the board picture's
   // footer tick, one remembered switch for both pictures (ShareImage.tsx)
   const [site, setSite] = useState(() => readChoice().footer);
@@ -874,8 +876,10 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         className="ghost import-reveal"
-        onClick={() => {
+        onClick={(e) => {
           focusWish.current = 'wanted';
+          // a key's press makes a click of no clicks (Enter, Space)
+          revealedByKey.current = e.detail === 0;
           setRevealed(true);
         }}
       >
@@ -892,6 +896,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         keepFooter(on);
       }}
       focusWish={focusWish}
+      byKey={revealedByKey}
     />
   );
 
@@ -964,13 +969,22 @@ const OVERHANG = 12;
  * is worked out ("Rating…" once that is slow), so nothing jumps, and fills
  * in place. The figure is spoken from the dialog's region that stays put
  * (ImportDialog, spoken), so the words here are for the eye.
+ *
+ * The stack comes where the button was, the link often right under the
+ * finger or the pointer, and focus goes to the link: so for a moment
+ * after Reveal (SETTLE_MS) the second half of a double click or a double
+ * tap, or a second Enter, does nothing there, and a held key never sends
+ * the picture; nor does a press while "✓ Saved" shows or the sheet is
+ * open. Focus goes there without scrolling the dialog, so Load stays put
+ * under the finger, and is brought into view only for a key's press.
  */
 function RatingStack({
   busy,
   figure,
   site,
   onSite,
-  focusWish
+  focusWish,
+  byKey
 }: {
   /** the rating is being worked out, slowly enough to say so */
   busy: boolean;
@@ -979,10 +993,23 @@ function RatingStack({
   site: boolean;
   onSite: (on: boolean) => void;
   focusWish: React.MutableRefObject<FocusWish>;
+  /** Reveal was pressed by a key: the focus it moves is brought into view */
+  byKey: React.MutableRefObject<boolean>;
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const link = useRef<HTMLButtonElement>(null);
+  const row = useRef<HTMLSpanElement>(null);
+  // the stack comes as Reveal is pressed: until this moment has passed, a
+  // press on the link or the tick is the second half of a double press on
+  // Reveal (SETTLE_MS)
+  const [settled] = useState(() => performance.now() + SETTLE_MS);
+  // the link has the focus Reveal gave it, and the player has not moved it since
+  const placed = useRef(false);
+  // the share sheet is open: another press waits for it
+  const sending = useRef(false);
+  // the tick's click was the second half of a double press on Reveal
+  const unturned = useRef(false);
   const level = figure?.level;
   const score = figure?.score;
   const line = figure?.line;
@@ -1008,15 +1035,26 @@ function RatingStack({
       live = false;
     };
   }, [figureKey, level, score, line, mark, site]);
-  // another figure: the link says what it does again
+  // another figure, or the tick turned: another picture, and the link says what it does again
   useEffect(() => {
     clearTimeout(timer.current);
     setDone(null);
-  }, [figureKey]);
+  }, [figureKey, site]);
   // named for the way it will go before the picture is made, so the room it keeps is its own
   const sheet = useMemo(canSharePicture, []);
   const fileOf = made && made.key === figureKey ? made : null;
   const failed = !!figureKey && broken === figureKey && !fileOf;
+  // the link and the tick show once a picture has been made, and stay for
+  // another figure while its picture is made (in another language, say),
+  // the link doing nothing until then; while a rating is worked out they
+  // keep their room, unseen
+  const rowShown = !!made && !!figure;
+  // focus moved without scrolling the dialog: a finger's Reveal leaves
+  // Load where it was; a key's brings the focus into view
+  const put = (el: HTMLElement) => {
+    el.focus({ preventScroll: true });
+    if (byKey.current) el.scrollIntoView({ block: 'nearest' });
+  };
   // focus, once Reveal is pressed, goes where the button was: to the link
   // once it is made, to the stack until then, and never to the page; and
   // never taken back from wherever the player has gone since
@@ -1028,13 +1066,25 @@ function RatingStack({
       focusWish.current = 'none';
       return;
     }
-    if (fileOf && link.current) {
-      link.current.focus();
+    if (fileOf && rowShown && link.current) {
+      put(link.current);
+      placed.current = true;
       focusWish.current = 'none';
     } else if (wish === 'wanted') {
-      box.current.focus();
+      put(box.current);
       focusWish.current = failed ? 'none' : 'onStack';
     }
+  });
+  // the link or the tick about to be hidden while it has the focus (the
+  // figure worked out again, for a setting changed in another window):
+  // the focus waits on the stack, not on the page, and comes back to the
+  // link once it shows again
+  useLayoutEffect(() => {
+    const here = document.activeElement;
+    if (rowShown || !box.current || !row.current || !(here instanceof Node) || !row.current.contains(here)) return;
+    box.current.focus({ preventScroll: true });
+    placed.current = false;
+    focusWish.current = 'onStack';
   });
   // beside Load, a stack taller than Load (the tick under the link) is
   // centred on it all the same, reaching as far above it as below: above,
@@ -1069,11 +1119,23 @@ function RatingStack({
   // straight from the tap: the file is made, so nothing is awaited before
   // the sheet opens or the download starts; in the moment the picture is
   // made again for the tick, a tap waits for it
-  const send = () => {
-    if (!fileOf || fileOf.site !== site) return;
-    if (sheet) void sendFile(fileOf.file).then(after);
-    else after(saveFile(fileOf.file));
+  const send = (e: React.MouseEvent) => {
+    // the second half of a double press on Reveal: a pointer's at once, a
+    // key's while the focus is still where Reveal put it
+    if (performance.now() < settled && (e.detail > 0 || placed.current)) return;
+    if (done || sending.current || !fileOf || fileOf.site !== site) return;
+    if (!sheet) return after(saveFile(fileOf.file));
+    sending.current = true;
+    void sendFile(fileOf.file).then((outcome) => {
+      sending.current = false;
+      after(outcome);
+    });
   };
+  // a held Enter or Space repeats: the picture goes once, for a press
+  const once = (e: React.KeyboardEvent) => {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+  };
+  const ready = !!fileOf && fileOf.site === site;
   const words = done ? `✓ ${t('Saved')}` : sheet ? t('Share rating as PNG') : t('Save rating as PNG');
   return (
     <div className="import-stack" ref={box} tabIndex={-1}>
@@ -1091,21 +1153,38 @@ function RatingStack({
         )}
       </span>
       {!failed && (
-        // until the picture is made, the link and the tick keep their room, unseen
-        <span className={fileOf ? 'import-save-row' : 'import-save-row waiting'} aria-hidden={fileOf ? undefined : true}>
+        // until a picture is made, the link and the tick keep their room, unseen
+        <span ref={row} className={rowShown ? 'import-save-row' : 'import-save-row waiting'} aria-hidden={rowShown ? undefined : true}>
           <button
             ref={link}
             type="button"
             className="import-save"
             onClick={send}
-            tabIndex={fileOf ? undefined : -1}
-            aria-disabled={(fileOf && fileOf.site !== site) || undefined}
+            onKeyDown={once}
+            onBlur={() => (placed.current = false)}
+            tabIndex={rowShown ? undefined : -1}
+            aria-disabled={(rowShown && !ready) || undefined}
             style={done ? { minWidth: done.width, minHeight: done.height } : undefined}
           >
             {words}
           </button>
           <label className="import-site">
-            <input type="checkbox" checked={site} onChange={(e) => onSite(e.target.checked)} aria-label={t('Put sudokui.app on the picture')} tabIndex={fileOf ? undefined : -1} />
+            <input
+              type="checkbox"
+              checked={site}
+              onClick={(e) => {
+                // the second half of a double press on Reveal turns nothing
+                // (React's change comes from this same click: it is told)
+                unturned.current = e.detail > 0 && performance.now() < settled;
+                if (unturned.current) e.preventDefault();
+              }}
+              onChange={(e) => {
+                if (unturned.current) unturned.current = false;
+                else onSite(e.target.checked);
+              }}
+              aria-label={t('Put sudokui.app on the picture')}
+              tabIndex={rowShown ? undefined : -1}
+            />
             <span>{SITE}</span>
           </label>
         </span>

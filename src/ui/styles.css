@@ -2457,6 +2457,18 @@ html .assist-zone .zone-note.gone {
   }
 }
 
+/* narrower still (a 320 px phone at 200%, 160 px), "vanskelighetsgrad"
+   alone is wider than the quiet button's room at its own size: there the
+   button takes the stack's small size and less padding, still lighter
+   than Load, so the word stays whole and inside its edge */
+@media (max-width: 179.98px) {
+  .hint-actions button.import-reveal {
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 12px;
+  }
+}
+
 /* narrower than a 320 px phone (a phone zoomed in), the dialog has too
    little room beside Load for the stack, and its longest lines may not
    fit at all: the stack always takes its own place under Load there, its

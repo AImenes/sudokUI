@@ -42,6 +42,7 @@ import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve, countSolutions } from '../../src/engine/bruteForce';
 import { compressToBase64 } from '../../src/content/lzString';
 import { TECHS } from '../../src/engine/ratings';
+import { SETTLE_MS } from '../../src/ui/send';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a Hard puzzle (rated 1348 when written) */
@@ -134,8 +135,8 @@ const spoken = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.i
 const refusal = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.import-refusal');
 const badge = (page: Page) => page.locator('.game-meta .level-badge');
 const score = (page: Page) => page.locator('.game-meta .score-btn strong');
-/** the link once its picture is made: the row it stands in is no longer kept unseen */
-const ready = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.import-save-row:not(.waiting) .import-save');
+/** the link once its picture is made: the row it stands in is no longer kept unseen, and the link is no longer waiting for the figure's own picture */
+const ready = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.import-save-row:not(.waiting) .import-save:not([aria-disabled])');
 
 const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
 
@@ -208,12 +209,13 @@ async function start(page: Page, { lang = 'en', settings }: { lang?: Lang; setti
   await expect(page.locator('svg.board')).toBeVisible();
 }
 
-/** paste, wait for Reveal rating, press it, and wait for the figure and the link */
+/** paste, wait for Reveal rating, press it, and wait for the figure and the link, and for a press there to count as one of its own (SETTLE_MS) */
 async function reveal(page: Page, text: string, lang: Lang = 'en') {
   await box(page, lang).fill(text);
   await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
   await revealButton(page, lang).click();
   await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(SETTLE_MS);
 }
 
 /** every text the right of Load's row shows from now on, as the page draws it, with what the box held at that moment */
@@ -549,6 +551,223 @@ test('keyboard: the box, Load, then Reveal rating; Enter or Space reveals, focus
   }
 });
 
+/** two presses at a control's centre, 150 ms apart, as a double click or a double tap gives them */
+async function pressTwice(page: Page, target: Locator, how: 'click' | 'tap') {
+  const at = (await target.boundingBox())!;
+  const x = at.x + at.width / 2;
+  const y = at.y + at.height / 2;
+  for (const n of [1, 2]) {
+    if (how === 'tap') await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    if (n === 1) await page.waitForTimeout(150);
+  }
+}
+
+/** the picture's file, as the page hands it on, counted from now on */
+function watchDownloads(page: Page) {
+  const names: string[] = [];
+  page.on('download', (d) => names.push(d.suggestedFilename()));
+  return names;
+}
+
+for (const { name, use, how } of [
+  { name: 'a double click on a computer', use: { viewport: { width: 1280, height: 800 } }, how: 'click' as const },
+  { name: 'a double tap on a 412 px phone', use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }, how: 'tap' as const },
+  { name: 'a double tap on a 360 px phone', use: { viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true }, how: 'tap' as const },
+  { name: 'a double tap on a 320 px phone', use: { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true }, how: 'tap' as const }
+]) {
+  test.describe(name, () => {
+    test.use(use);
+
+    test('on Reveal rating shows the rating and nothing more: no picture saved, no share counted, the tick as it was', async ({ page }) => {
+      const { lines } = await watchApi(page);
+      const downloads = watchDownloads(page);
+      for (const lang of ['en', 'nb', 'es'] as const) {
+        await start(page, { lang });
+        await openImport(page, lang);
+        await box(page, lang).fill(WAPO);
+        await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+        await pressTwice(page, revealButton(page, lang), how);
+        await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
+        await page.waitForTimeout(1200);
+        await expect(figure(page, lang)).toHaveText(L[lang].unfair);
+        await expect(dialog(page, lang).getByRole('button', { name: L[lang].saved })).toHaveCount(0);
+        await expect(tick(page, lang)).toBeChecked();
+        expect(downloads, lang).toEqual([]);
+        expect(lines.filter((l) => l.event === 'shared'), lang).toEqual([]);
+      }
+      // the rating, once per puzzle while the page is open (each language a page of its own)
+      expect(ratedOnly(lines)).toHaveLength(3);
+      // and the link, pressed when meant, saves
+      await Promise.all([page.waitForEvent('download'), how === 'tap' ? saveLink(page, 'es').tap() : saveLink(page, 'es').click()]);
+      await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
+    });
+
+    test('on the link saves one picture, counted once', async ({ page }) => {
+      const { lines } = await watchApi(page);
+      const downloads = watchDownloads(page);
+      await start(page);
+      await openImport(page);
+      await reveal(page, WAPO);
+      await pressTwice(page, saveLink(page), how);
+      await expect(dialog(page).getByRole('button', { name: L.en.saved })).toBeVisible();
+      await page.waitForTimeout(1000);
+      expect(downloads).toEqual(['sudokui-rating-unfair-1322.png']);
+      expect(lines.filter((l) => l.event === 'shared')).toHaveLength(1);
+      // once "✓ Saved" has gone, the link saves again
+      await expect(saveLink(page)).toBeVisible({ timeout: 4_000 });
+      await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+      await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(2);
+    });
+  });
+}
+
+test('a double click as the browser gives it (one click, then a click counted as the second) on Reveal rating saves nothing', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  const downloads = watchDownloads(page);
+  await start(page, { lang: 'nb' });
+  await openImport(page, 'nb');
+  await box(page, 'nb').fill(WAPO);
+  await expect(revealButton(page, 'nb')).toBeVisible({ timeout: 15_000 });
+  await revealButton(page, 'nb').dblclick();
+  await expect(ready(page, 'nb')).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(1200);
+  expect(downloads).toEqual([]);
+  expect(lines.map((l) => l.event)).toEqual(['rated']);
+  await expect(tick(page, 'nb')).toBeChecked();
+});
+
+test('keyboard: Enter pressed twice on Reveal rating, or held, reveals and saves nothing; moved to the link and back, Enter saves', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  const downloads = watchDownloads(page);
+  await start(page);
+  for (const gap of [60, 150, 300]) {
+    await openImport(page);
+    await box(page).fill(WAPO);
+    await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+    await revealButton(page).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(gap);
+    await page.keyboard.press('Enter');
+    await expect(saveLink(page)).toBeFocused({ timeout: 5_000 });
+    await page.waitForTimeout(1000);
+    expect(downloads, `Enter twice, ${gap} ms apart`).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+  }
+  // held: the key repeats, on Reveal and then on the link it moved to
+  await openImport(page);
+  await box(page).fill(WAPO);
+  await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+  await revealButton(page).focus();
+  await page.keyboard.down('Enter');
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(40);
+    await page.keyboard.down('Enter');
+  }
+  await page.keyboard.up('Enter');
+  await expect(saveLink(page)).toBeFocused({ timeout: 5_000 });
+  await page.waitForTimeout(1000);
+  expect(downloads, 'Enter held').toEqual([]);
+  expect(lines.filter((l) => l.event === 'shared')).toEqual([]);
+  // a press of its own: Tab away and back, then Enter
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(saveLink(page)).toBeFocused();
+  await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+  expect(downloads).toEqual(['sudokui-rating-unfair-1322.png']);
+  await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
+});
+
+for (const { lang, width, height } of [
+  { lang: 'en' as const, width: 320, height: 454 },
+  { lang: 'es' as const, width: 320, height: 454 },
+  { lang: 'nb' as const, width: 320, height: 454 },
+  { lang: 'nb' as const, width: 740, height: 360 },
+  { lang: 'nb' as const, width: 568, height: 320 }
+]) {
+  test.describe(`a short screen, ${width}x${height}, in ${lang}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test('a tap on Reveal rating moves neither Load nor the box; a key\'s Reveal brings the focused link into view', async ({ page }) => {
+      await watchApi(page);
+      await start(page, { lang });
+      await openImport(page, lang);
+      await box(page, lang).fill(WAPO);
+      await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+      await revealButton(page, lang).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      const where = () =>
+        dialog(page, lang).evaluate((m) => {
+          const l = m.querySelector('.import-actions > button')!.getBoundingClientRect();
+          const a = m.querySelector('textarea')!.getBoundingClientRect();
+          return { load: [l.x, l.y, l.width, l.height], box: [a.x, a.y], scrollTop: m.scrollTop };
+        });
+      const before = await where();
+      // tapped where it stands, the test scrolling nothing
+      const r = (await revealButton(page, lang).boundingBox())!;
+      await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+      await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
+      await page.waitForTimeout(400);
+      expect(await where()).toEqual(before);
+      await expect(saveLink(page, lang)).toBeFocused();
+      // reopened and revealed from the keyboard: the focused link is in view
+      await page.keyboard.press('Escape');
+      await openImport(page, lang);
+      await box(page, lang).fill(WAPO);
+      await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+      await revealButton(page, lang).focus();
+      await page.keyboard.press('Enter');
+      await expect(saveLink(page, lang)).toBeFocused({ timeout: 15_000 });
+      await page.waitForTimeout(300);
+      const seen = await dialog(page, lang).evaluate((m) => {
+        const d = m.getBoundingClientRect();
+        const k = m.querySelector('.import-save')!.getBoundingClientRect();
+        return k.top >= Math.max(d.top, 0) - 0.5 && k.bottom <= Math.min(d.bottom, window.innerHeight) + 0.5;
+      });
+      expect(seen).toBe(true);
+    });
+  });
+}
+
+for (const change of ['lang', 'useUniqueness'] as const) {
+  test(`focus on the link, the ${change === 'lang' ? 'language' : 'uniqueness setting'} changed in another window: focus stays in the dialog, never on the page, and is on the link again`, async ({ page }) => {
+    await watchApi(page);
+    await start(page);
+    await openImport(page);
+    await box(page).fill(WAPO);
+    await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+    await revealButton(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(saveLink(page)).toBeFocused({ timeout: 5_000 });
+    await page.waitForTimeout(300);
+    // where focus is, every frame, from just before the change
+    await page.evaluate(() => {
+      const seen: string[] = ((window as any).__focus = []);
+      const t0 = performance.now();
+      const look = () => {
+        const a = document.activeElement;
+        seen.push(!a || a === document.body ? 'page' : a.closest('[role=dialog]') ? 'dialog' : 'outside');
+        if (performance.now() - t0 < 2000) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.evaluate((change) => {
+      const kept = JSON.parse(localStorage.getItem('sudokui-settings-v1') ?? '{"state":{},"version":2}');
+      if (change === 'lang') kept.state.lang = 'nb';
+      else kept.state.useUniqueness = false;
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify(kept));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'sudokui-settings-v1' }));
+    }, change);
+    const lang: Lang = change === 'lang' ? 'nb' : 'en';
+    await expect(figure(page, lang)).toHaveText(change === 'lang' ? L.nb.unfair : `${L.en.extreme}*`, { timeout: 15_000 });
+    await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(2100);
+    expect([...new Set(await page.evaluate(() => (window as any).__focus as string[]))]).toEqual(['dialog']);
+    await expect(saveLink(page, lang)).toBeFocused();
+  });
+}
+
 test('the picture: a PNG made on the device, its sudokui.app bigger and whole, counted as one share of its own kind and nothing more; the game is untouched', async ({ page }) => {
   const { calls, lines } = await watchApi(page);
   await start(page);
@@ -829,6 +1048,7 @@ test.describe('on a phone whose share sheet takes files', () => {
     const share = dialog(page).getByRole('button', { name: L.en.share });
     await expect(share).toBeVisible({ timeout: 15_000 });
     await expect(saveLink(page)).toHaveCount(0);
+    await page.waitForTimeout(SETTLE_MS);
     const downloads: Download[] = [];
     page.on('download', (d) => downloads.push(d));
     await share.tap();
@@ -988,7 +1208,20 @@ const placeOf = (modal: Locator, which: 'button' | 'stack') =>
       }
     }
     const lefts = [e.left, ...parts.map((p) => p.getBoundingClientRect().left)];
+    // the button's words past its own edge (its border and padding): px over, 0 for none
+    let spills = 0;
+    if (which === 'button') {
+      const cs = getComputedStyle(el);
+      const inLeft = e.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+      const inRight = e.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      for (const r of [...range.getClientRects()].filter((r) => r.width > 0)) spills = Math.max(spills, inLeft - r.left, r.right - inRight);
+      if (el.scrollWidth > el.clientWidth) spills = Math.max(spills, el.scrollWidth - el.clientWidth);
+      spills = Math.round(Math.max(0, spills) * 10) / 10;
+    }
     return {
+      spills,
       load: at(l),
       el: at(e),
       beside: e.left >= l.right - 0.5 && e.top < l.bottom,
@@ -1017,6 +1250,7 @@ function holdsTheRule(p: Place, what: string, { mustBeUnder = false } = {}) {
   expect(p.fromRight, `${what}: right-aligned`).toBeLessThanOrEqual(1);
   expect(p.fromRight).toBeGreaterThanOrEqual(-0.5);
   expect(p.broken, `${what}: words whole`).toBe(0);
+  expect(p.spills, `${what}: words inside the button's edge`).toBeLessThanOrEqual(0.5);
   expect(p.inside, `${what}: inside the dialog`).toBe(true);
   expect(p.sideways, `${what}: nothing sideways`).toBe(false);
 }
@@ -1055,6 +1289,9 @@ async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoome
   holdsTheRule(button, `${lang} button`);
   expect(button.load).toEqual(load0);
   if (button.beside) expect(Math.abs(button.scan.y - scan0)).toBeLessThanOrEqual(0.5);
+  // the player sees the button before pressing it (a zoomed phone's dialog may first scroll to it); from there, nothing moves Load
+  await revealButton(page, lang).scrollIntoViewIfNeeded();
+  const atPress = await loadButton(page, lang).boundingBox();
   if (page.viewportSize()!.width < 1000) await revealButton(page, lang).tap();
   else await revealButton(page, lang).click();
   const label = sheet ? L[lang].share : L[lang].save;
@@ -1062,13 +1299,19 @@ async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoome
   await expect(link).toBeVisible({ timeout: 15_000 });
   await expect(figure(page, lang)).toHaveText(mark ? `${L[lang].extreme}*` : L[lang].unfair);
   await expect(link).toBeFocused();
+  // a press there now is one of its own, not the second half of a double press on Reveal
+  await page.waitForTimeout(SETTLE_MS);
   const revealed = await placeOf(modal, 'stack');
   holdsTheRule(revealed, `${lang} stack`, { mustBeUnder: zoomed });
   expect(revealed.load).toEqual(load0);
-  // and on the screen: the dialog grows downwards, never moving Load up (a zoomed phone's dialog may scroll the link into view)
-  if (!zoomed) expect(await loadButton(page, lang).boundingBox()).toEqual(onScreen);
+  // and on the screen: the dialog grows downwards, never moving Load up, and the focus moved to the link scrolls nothing, on a zoomed phone too
+  expect(await loadButton(page, lang).boundingBox()).toEqual(atPress);
+  if (!zoomed) expect(atPress).toEqual(onScreen);
   // beside Load, the stack moves nothing after it, even with the tick under the link
   if (revealed.beside) expect(Math.abs(revealed.scan.y - scan0)).toBeLessThanOrEqual(0.5);
+  // where the dialog is taller than the screen (a zoomed phone), the player scrolls to the link and the tick before pressing them
+  await tick(page, lang).scrollIntoViewIfNeeded();
+  await link.scrollIntoViewIfNeeded();
   const tickAt = await tick(page, lang).boundingBox();
   const linkAt = (await link.boundingBox())!;
   if (!sheet) {
@@ -1131,10 +1374,11 @@ for (const lang of ['en', 'nb', 'es'] as const) {
 }
 
 // a phone zoomed to 200% and to 150% (Chrome's and Safari's page zoom lay
-// the page out this narrow): the button beside Load or under it by the same
-// rule, the stack always under it, its lines wrapping only between words,
-// the longest figure a level shows (without uniqueness, marked) included
-for (const width of [180, 240]) {
+// the page out this narrow; a 320 px phone at 200% is 160 px): the button
+// beside Load or under it by the same rule, its words inside its edge, the
+// stack always under it, its lines wrapping only between words, the
+// longest figure a level shows (without uniqueness, marked) included
+for (const width of [160, 180, 240]) {
   for (const lang of ['en', 'nb', 'es'] as const) {
     test.describe(`a phone zoomed to ${width} px, in ${lang}`, () => {
       test.use({ viewport: { width, height: Math.round(width * 2.05) }, hasTouch: true, isMobile: true });
