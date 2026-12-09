@@ -8,12 +8,26 @@
  * names no technique; an earlier paste's rating never shows under a later
  * one; "Rating…" shows while a slow one is worked out; an edit that leaves
  * the same puzzle keeps the line; Load's refusal takes the line's place;
- * closed without loading, the game on the board is as it was and nothing
- * is sent, no start counted; the line keeps its room, so the Load button
- * never moves under the pointer, on a 320 px phone in the light and the
- * dark theme; and with the difficulty hidden there is no line at all.
+ * closed without loading, the game on the board is as it was, no start
+ * counted, and the one thing sent is a line per puzzle rated, the level
+ * shown and nothing of the puzzle, once while the page is open; the line
+ * keeps its room, so the Load button never moves under the pointer, on a
+ * 320 px phone in the light and the dark theme; and with the difficulty
+ * hidden there is no line at all.
+ *
+ * Once a figure shows, and only then, a quiet link at the far end of
+ * Load's row saves the rating gauge as a picture for a video's thumbnail
+ * (src/ui/gaugeImage.ts): a PNG made on the device, of the size the app
+ * makes it, transparent, the level and the figure the line shows; one
+ * share line of its own kind and nothing more; offline it still saves and
+ * nothing is sent; the Share dialog's footer tick takes sudokui.app off
+ * it too; and nothing in the dialog moves as it appears.
  */
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page, Download } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
+import { gaugeSvg, GAUGE_SCALE, type GaugePicture } from '../../src/ui/gaugeImage';
+import { svgSize } from '../../src/content/boardImage';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve, countSolutions } from '../../src/engine/bruteForce';
 import { compressToBase64 } from '../../src/content/lzString';
@@ -57,6 +71,45 @@ const badge = (page: Page) => page.locator('.game-meta .level-badge');
 const score = (page: Page) => page.locator('.game-meta .score-btn strong');
 
 const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
+
+/** the quiet link that saves the gauge as a picture */
+const save = (page: Page) => dialog(page).getByRole('button', { name: 'Save the rating as a picture' });
+const SAVE_CONTROL = '.import-save';
+
+/** every request to the app's API from now on, answered here so nothing reaches a server, and the lines sent to the counting route */
+async function watchApi(page: Page) {
+  const calls: string[] = [];
+  const lines: Record<string, unknown>[] = [];
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    calls.push(url.pathname);
+    if (url.pathname === '/api/t') lines.push(...JSON.parse(route.request().postData() ?? '[]'));
+    await route.fulfill({ status: 204 });
+  });
+  return { calls, lines };
+}
+
+/** a rating shown, as the counting route gets it: the level and where the app ran, nothing else */
+const ratedLine = (band: string) => ({ event: 'rated', band, bucket: 0, standalone: false, version: expect.any(String), source: 'tab' });
+
+/** the PNG a download holds: its size, and the alpha of its four corners */
+async function pngOf(download: Download) {
+  const bytes = readFileSync((await download.path())!);
+  expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const png = PNG.sync.read(bytes);
+  const alpha = (x: number, y: number) => png.data[(y * png.width + x) * 4 + 3];
+  const w = png.width - 1;
+  const h = png.height - 1;
+  let drawn = 0;
+  for (let i = 3; i < png.data.length; i += 4) if (png.data[i] > 0) drawn++;
+  return { width: png.width, height: png.height, corners: [alpha(0, 0), alpha(w, 0), alpha(0, h), alpha(w, h)], drawn: drawn / (png.width * png.height) };
+}
+
+/** the picture's size in pixels, as the app makes it for a line */
+function sizeOf(p: GaugePicture) {
+  const { width, height } = svgSize(gaugeSvg(p));
+  return { width: Math.round(width * GAUGE_SCALE), height: Math.round(height * GAUGE_SCALE) };
+}
 
 async function openImport(page: Page) {
   await page.locator('.menu-row button', { hasText: 'Import' }).click();
@@ -131,16 +184,9 @@ test('for a player without uniqueness, the figure without it, as the board shows
   await expect(line(page)).not.toHaveAttribute('title');
 });
 
-test('closed without loading, the game is as it was: nothing sent, no start counted, no technique named, no earlier paste shown', async ({ page }) => {
+test('closed without loading, the game is as it was: no start counted, a line per puzzle rated and nothing else sent, no technique named, no earlier paste shown', async ({ page }) => {
   // every request to the app's API, answered here so nothing reaches a server
-  const calls: string[] = [];
-  const lines: { event: string }[] = [];
-  await page.route('**/api/**', async (route) => {
-    const url = new URL(route.request().url());
-    calls.push(url.pathname);
-    if (url.pathname === '/api/t') lines.push(...JSON.parse(route.request().postData() ?? '[]'));
-    await route.fulfill({ status: 204 });
-  });
+  const { calls, lines } = await watchApi(page);
   await page.addInitScript(welcomed);
   await page.goto(`/#p=${EASY}`);
   await expect(page.locator('svg.board')).toBeVisible();
@@ -156,6 +202,7 @@ test('closed without loading, the game is as it was: nothing sent, no start coun
   const before = await savedGame(page);
   const [chipLevel, chipScore] = [await badge(page).textContent(), await score(page).textContent()];
   const sent = calls.length;
+  const linesBefore = lines.length;
 
   await openImport(page);
   const shown = await watchLine(page);
@@ -185,18 +232,24 @@ test('closed without loading, the game is as it was: nothing sent, no start coun
   await expect(line(page)).toHaveText(wapo);
   const ratingOf: Record<string, string> = { [link]: hard, [WAPO]: wapo };
   for (const s of (await shown()).filter((s) => RATED.test(s.line))) expect(s.line, `under ${s.box.slice(0, 40)}…`).toBe(ratingOf[s.box]);
-  // a puzzle the worker takes a second over says it is rating meanwhile
+  // a puzzle the worker takes a second over says it is rating meanwhile, with no control to save a picture and nothing counted yet
   await box2.fill(ESCARGOT);
   await expect(line(page)).toHaveText('Rating…', { timeout: 5_000 });
   await expect(line(page)).toHaveAttribute('aria-busy', 'true');
+  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
   await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
   await expect(line(page)).not.toHaveAttribute('aria-busy');
+  const escargot = (await line(page).textContent())!.split(' · ')[0];
 
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   // a moment for anything that would go: a start line waits a second for company
   await page.waitForTimeout(1500);
-  expect(calls.slice(sent)).toEqual([]);
+  // the one thing sent: a line for each puzzle rated, once each however often it was pasted, with the level shown and
+  // nothing of the puzzle
+  expect(calls.slice(sent).every((c) => c === '/api/t')).toBe(true);
+  expect(lines.slice(linesBefore)).toEqual([ratedLine(hard.split(' · ')[0]), ratedLine('Unfair'), ratedLine(escargot)]);
+  for (const what of [EASY, HARD, WAPO, ESCARGOT, 'HoDoKu', 'score', 'f-puzzles', 'puzzle']) expect(JSON.stringify(lines.slice(linesBefore))).not.toContain(what);
   expect(lines.filter((l) => l.event === 'started')).toHaveLength(1);
   expect(await savedGame(page)).toBe(before);
   await expect(badge(page)).toHaveText(chipLevel!);
@@ -218,13 +271,52 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await openImport(page);
       const load = dialog(page).getByRole('button', { name: 'Load puzzle' });
+      const scan = dialog(page).getByRole('heading', { name: 'Scan a photo' });
       const at = await load.boundingBox();
+      const scanAt = await scan.boundingBox();
       const empty = (await line(page).boundingBox())!;
+      await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
       await dialog(page).locator('textarea').fill(WAPO);
       await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+      await expect(save(page)).toBeVisible();
+      // the line, Load and what follows Load stay where they were as the line fills and the control comes
       expect(await load.boundingBox()).toEqual(at);
+      expect(await scan.boundingBox()).toEqual(scanAt);
       const full = (await line(page).boundingBox())!;
-      expect(full.height).toBe(empty.height);
+      expect(full).toEqual(empty);
+      // the control: on Load's row, after it, inside the dialog, no taller than Load, smaller words, no fill, muted
+      // ink that reads at 4.5:1 or better, so the note, the box and Load come first to the eye
+      const quiet = await save(page).evaluate((el) => {
+        const loadEl = el.parentElement!.querySelector('button')!;
+        const modal = el.closest('.modal')!;
+        const r = el.getBoundingClientRect();
+        const l = loadEl.getBoundingClientRect();
+        const m = modal.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const ls = getComputedStyle(loadEl);
+        const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+        const lum = (c: string) => {
+          const [r, g, b] = rgb(c).map((v) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const a = lum(cs.color);
+        const b = lum(getComputedStyle(modal).backgroundColor);
+        return {
+          afterLoad: loadEl.compareDocumentPosition(el) === Node.DOCUMENT_POSITION_FOLLOWING,
+          besideLoad: r.left >= l.right && r.top >= l.top - 1 && r.bottom <= l.bottom + 1,
+          inside: r.left >= m.left && r.right <= m.right,
+          smaller: parseFloat(cs.fontSize) < parseFloat(ls.fontSize),
+          fill: cs.backgroundColor,
+          underlined: cs.textDecorationLine.includes('underline'),
+          contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+          sideways: modal.scrollWidth > modal.clientWidth || document.documentElement.scrollWidth > window.innerWidth
+        };
+      });
+      expect(quiet).toMatchObject({ afterLoad: true, besideLoad: true, inside: true, smaller: true, fill: 'rgba(0, 0, 0, 0)', underlined: true, sideways: false });
+      expect(quiet.contrast).toBeGreaterThanOrEqual(4.5);
       // one line, inside the dialog, nothing scrolling sideways
       const fit = await line(page).evaluate((el) => {
         const modal = el.closest('.modal')!;
@@ -277,9 +369,11 @@ test("an edit that leaves the same puzzle keeps the line, and Load's refusal tak
   await box.fill(SEVERAL);
   await page.waitForTimeout(800);
   await expect(line(page)).toBeEmpty();
+  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
   await load.click();
   await expect(line(page)).toHaveText('The puzzle has more than one solution.');
   await expect(line(page)).toHaveClass(/dialog-error/);
+  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
   await expect(dialog(page).locator('.dialog-error')).toHaveCount(1);
   expect(await load.boundingBox()).toEqual(at);
   // the box changed: the reason goes, and the line comes back for the puzzle
@@ -289,7 +383,8 @@ test("an edit that leaves the same puzzle keeps the line, and Load's refusal tak
   expect(await load.boundingBox()).toEqual(at);
 });
 
-test('with the difficulty hidden while playing, there is no line and the note does not promise one', async ({ page }) => {
+test('with the difficulty hidden while playing, there is no line, no picture to save and nothing counted, and the note does not promise one', async ({ page }) => {
+  const { lines } = await watchApi(page);
   await page.addInitScript(() => {
     localStorage.setItem('sudokui-welcomed', '1');
     localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { hideRating: true }, version: 2 }));
@@ -302,4 +397,193 @@ test('with the difficulty hidden while playing, there is no line and the note do
   await page.waitForTimeout(1500);
   await expect(line(page)).toHaveCount(0);
   await expect(dialog(page)).not.toContainText('HoDoKu 1322');
+  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
+  expect(lines.filter((l) => l.event === 'rated')).toEqual([]);
+});
+
+test('saves the rating gauge as a PNG made on the device, counted as one share of its own kind and nothing more; the game is untouched', async ({ page }) => {
+  const { calls, lines } = await watchApi(page);
+  await page.addInitScript(welcomed);
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  const before = await savedGame(page);
+  const [chipLevel, chipScore] = [await badge(page).textContent(), await score(page).textContent()];
+  await openImport(page);
+  const load = dialog(page).getByRole('button', { name: 'Load puzzle' });
+  // nothing new before a puzzle is pasted
+  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
+  const at = { load: await load.boundingBox(), line: await line(page).boundingBox() };
+  await dialog(page).locator('textarea').fill(WAPO);
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await expect(save(page)).toBeVisible();
+  // the line and Load did not move as the line filled and the control came
+  expect(await load.boundingBox()).toEqual(at.load);
+  expect(await line(page).boundingBox()).toEqual(at.line);
+  // the rating shown is counted: one line, the level and where the app ran
+  await expect.poll(() => lines.length).toBe(1);
+  expect(lines).toEqual([ratedLine('Unfair')]);
+  const [download] = await Promise.all([page.waitForEvent('download'), save(page).click()]);
+  expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+  const png = await pngOf(download);
+  // the size the app makes it, at least 1200 pixels wide; transparent round the gauge
+  const size = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
+  expect({ width: png.width, height: png.height }).toEqual(size);
+  expect(png.width).toBeGreaterThanOrEqual(1200);
+  expect(png.corners).toEqual([0, 0, 0, 0]);
+  expect(png.drawn).toBeGreaterThan(0.1);
+  expect(png.drawn).toBeLessThan(0.6);
+  await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
+  // the control is back to its words a moment later, where it was
+  await expect(save(page)).toBeVisible({ timeout: 4_000 });
+  // one share line, of its own kind, saved, with the level: nothing else, then nothing more
+  await expect.poll(() => lines.length).toBe(2);
+  await page.waitForTimeout(1500);
+  expect(lines).toEqual([ratedLine('Unfair'), { ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'save' }]);
+  for (const what of [WAPO, '1322', 'png', 'svg', 'HoDoKu']) expect(JSON.stringify(lines)).not.toContain(what);
+  expect(calls.every((c) => c === '/api/t')).toBe(true);
+  // the game on the board as it was: nothing loaded, no start counted
+  expect(await load.boundingBox()).toEqual(at.load);
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await page.waitForTimeout(1500);
+  expect(await savedGame(page)).toBe(before);
+  await expect(badge(page)).toHaveText(chipLevel!);
+  await expect(score(page)).toHaveText(chipScore!);
+  expect(lines.filter((l) => l.event === 'started')).toEqual([]);
+  expect(lines).toHaveLength(2);
+});
+
+test('for a player without uniqueness, the picture carries the figure the line shows, marked, and its name says the figure', async ({ page }) => {
+  await watchApi(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('sudokui-welcomed', '1');
+    localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { useUniqueness: false }, version: 2 }));
+  });
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  await openImport(page);
+  await dialog(page).locator('textarea').fill(WAPO);
+  await expect(line(page)).toHaveText(`Extreme · HoDoKu 2226* ${PLAIN_NOTE}`, { timeout: 15_000 });
+  const [download] = await Promise.all([page.waitForEvent('download'), save(page).click()]);
+  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-2226.png');
+  const png = await pngOf(download);
+  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 2226, line: 'Extreme · HoDoKu 2226', mark: true, site: true }));
+});
+
+test('counts a rating shown once per puzzle while the page is open: an edit, the same puzzle again or the dialog opened again count nothing more', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await page.addInitScript(welcomed);
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  await openImport(page);
+  const box = dialog(page).locator('textarea');
+  await box.fill(WAPO);
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await expect.poll(() => lines.length).toBe(1);
+  // a space after the paste; the same puzzle with zeros for its empty cells; the same as an f-puzzles link
+  await box.press('End');
+  await box.pressSequentially(' ');
+  await box.fill(WAPO.replace(/\./g, '0'));
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await box.fill(fpuzzlesLink(WAPO));
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  // the dialog closed and opened again, the same puzzle pasted
+  await page.keyboard.press('Escape');
+  await openImport(page);
+  await dialog(page).locator('textarea').fill(WAPO);
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  // a puzzle Load refuses shows no rating and counts nothing
+  await dialog(page).locator('textarea').fill(SEVERAL);
+  await page.waitForTimeout(1500);
+  await expect(line(page)).toBeEmpty();
+  expect(lines).toEqual([ratedLine('Unfair')]);
+  // another puzzle counts once
+  await dialog(page).locator('textarea').fill(HARD);
+  await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
+  await expect.poll(() => lines.length).toBe(2);
+  expect(lines[1]).toEqual(ratedLine((await line(page).textContent())!.split(' · ')[0]));
+  // the puzzles counted live in the page's memory only: a reload counts afresh
+  await page.reload();
+  await expect(page.locator('svg.board')).toBeVisible();
+  await openImport(page);
+  await dialog(page).locator('textarea').fill(WAPO);
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await expect.poll(() => lines.length).toBe(3);
+  expect(lines[2]).toEqual(ratedLine('Unfair'));
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(WAPO);
+});
+
+test.describe('offline', () => {
+  test('the rating shows and the picture saves, and nothing is sent', async ({ page, context }) => {
+    // what the page itself asks of the network, by beacon or by fetch: a service worker in between could hide it from a route
+    await context.addInitScript(() => {
+      const asked: string[] = ((window as any).__asked = []);
+      const beacon = navigator.sendBeacon?.bind(navigator);
+      if (beacon) navigator.sendBeacon = (url, data) => (asked.push(String(url)), beacon(url, data));
+      const f = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if (url.includes('/api/')) asked.push(url);
+        return f(input, init);
+      };
+    });
+    const { calls } = await watchApi(page);
+    await page.addInitScript(welcomed);
+    await page.goto(`/#p=${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    // the app's files held for offline, as for an installed app
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    await context.setOffline(true);
+    await openImport(page);
+    await dialog(page).locator('textarea').fill(WAPO);
+    await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+    const [download] = await Promise.all([page.waitForEvent('download'), save(page).click()]);
+    const png = await pngOf(download);
+    expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true }));
+    await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => (window as any).__asked)).toEqual([]);
+    expect(calls).toEqual([]);
+    // nothing kept for later either
+    expect(await page.evaluate(() => localStorage.getItem('sudokui-telemetry-v1'))).toBeNull();
+    await context.setOffline(false);
+  });
+});
+
+test("the Share dialog's footer tick, one remembered switch for both pictures, takes sudokui.app off the gauge's picture", async ({ page }) => {
+  await watchApi(page);
+  await page.addInitScript(welcomed);
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  const withSite = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
+  const without = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: false });
+  expect(without.width).toBe(withSite.width);
+  expect(without.height).toBeLessThan(withSite.height);
+  const share = page.getByRole('dialog', { name: 'Share this puzzle' });
+  const tick = async (on: boolean) => {
+    await page.locator('.menu-row button', { hasText: 'Share' }).click();
+    const footer = share.getByRole('checkbox', { name: 'Footer' });
+    if (on) await footer.check();
+    else await footer.uncheck();
+    await page.keyboard.press('Escape');
+    await expect(share).toBeHidden();
+  };
+  const saved = async () => {
+    await openImport(page);
+    await dialog(page).locator('textarea').fill(WAPO);
+    await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+    const [download] = await Promise.all([page.waitForEvent('download'), save(page).click()]);
+    const png = await pngOf(download);
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    return { width: png.width, height: png.height };
+  };
+  // on by default
+  expect(await saved()).toEqual(withSite);
+  await tick(false);
+  expect(await saved()).toEqual(without);
+  // and it stays off on this device, the next time too, until ticked again
+  expect(await saved()).toEqual(without);
+  await tick(true);
+  expect(await saved()).toEqual(withSite);
 });

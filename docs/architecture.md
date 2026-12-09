@@ -533,8 +533,18 @@ without them. Now what that player sees is true for them:
   Load does (src/engine/validity.ts, shared with `validatePuzzle`), rates
   it HoDoKu's way and, for a player without uniqueness, again without
   them where its path takes a uniqueness step. It answers with the two
-  figures alone, no technique and no step, and nothing is loaded, kept or
-  sent. Counting a sparse grid's solutions can take seconds, so the whole
+  figures alone, no technique and no step, and nothing is loaded or kept,
+  and the puzzle is not sent. A figure shown counts as a rating checked:
+  one `rated` line with the level shown, the run mode and the version,
+  once per puzzle while the page is open (`countRatingCheck`, in memory
+  only), live or not at all (src/state/telemetry.ts, `rated`); it is no
+  start and no game. Once a figure shows, a small link at the far end of
+  Load's row saves the rating gauge as a PNG for a video's thumbnail
+  (src/ui/gaugeImage.ts: the top bar's dial with its needle standing at
+  the puzzle's place, the line's words under it, and a very small
+  sudokui.app that the Share dialog's picture tick removes; transparent,
+  outlined to read on any ground, made on the device by
+  src/ui/boardPng.ts), counted as a share of kind `gauge`. Counting a sparse grid's solutions can take seconds, so the whole
   check runs in the worker, a moment after the box is still, and the line
   says "Rating…" only when the answer is slow to come. The line belongs
   to the puzzle the text opens (`importTarget`), not to the text: an edit

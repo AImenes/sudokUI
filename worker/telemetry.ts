@@ -23,7 +23,15 @@
  * door in the same seventh place: a door's line is kind `door` and always
  * names it, and a puzzle link, a position link or a picture of a door
  * game names it too; an older app's door line is a `challenge` with no
- * door, and is still taken. Identical events fold into one point with a count,
+ * door, and is still taken. A `rated` line (December 2026), sent when the
+ * Import dialog shows a pasted puzzle's rating, once per puzzle while the
+ * page is open, carries only the level shown, the source and the version,
+ * and adds one blob: the level again, in the fifth place, where the
+ * dashboard's main query reads each line's kind (admin.ts, adminQuery),
+ * so the rating checks by level come with the plays and the shares. It is
+ * no start and no game, and nothing that counts games reads it. A share of
+ * the Import dialog's picture of the rating gauge is a `shared` line of
+ * kind `gauge`. Identical events fold into one point with a count,
  * because WAE takes at most POINTS_MAX writes per invocation: the app
  * never sends more than that many events at once (src/state/telemetry.ts),
  * and a batch from anywhere else is kept to its first POINTS_MAX points.
@@ -81,11 +89,11 @@ import { version as WORKER_VERSION } from '../package.json';
 export const API_PATH = '/api/t';
 
 /** the events a point can stand for; `landing` is the Worker's own */
-export const EVENT_NAMES = ['started', 'completed', 'shared', 'landing'] as const;
+export const EVENT_NAMES = ['started', 'completed', 'shared', 'rated', 'landing'] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
-/** the events the route takes: a `landing` is written only by the share route, so none can be posted */
-export const APP_EVENTS = ['started', 'completed', 'shared'] as const;
+/** the events the route takes: a `landing` is written only by the share route, so none can be posted; `rated` is a rating checked in the Import dialog (December 2026) */
+export const APP_EVENTS = ['started', 'completed', 'shared', 'rated'] as const;
 export type AppEvent = (typeof APP_EVENTS)[number];
 
 /**
@@ -101,11 +109,12 @@ export type Source = (typeof SOURCES)[number];
  * What a `shared` line says was shared: the Share dialog's link to the
  * puzzle (a daily's own address for a daily) or to the position, the win
  * screen's challenge, the daily's line, a picture of the board, with a
- * hint drawn or without, or a door of the advent calendar's line, from
- * its win screen or the Share dialog (src/ui/Dialogs.tsx); never the
- * picture itself
+ * hint drawn or without, a door of the advent calendar's line, from its
+ * win screen or the Share dialog (src/ui/Dialogs.tsx), or the Import
+ * dialog's picture of the rating gauge, saved for a video's thumbnail
+ * (December 2026; src/ui/gaugeImage.ts); never the picture itself
  */
-export const SHARE_KINDS = ['puzzle', 'position', 'challenge', 'daily', 'image', 'door'] as const;
+export const SHARE_KINDS = ['puzzle', 'position', 'challenge', 'daily', 'image', 'door', 'gauge'] as const;
 
 /** the shares that may say which door they came from, when the game shared was a door; a door's line always does */
 export const DOOR_SHARES: readonly ShareKind[] = ['puzzle', 'position', 'image', 'door'];
@@ -157,9 +166,9 @@ export const RATE_LIMIT = { count: 60, windowMs: 10 * 60 * 1000 };
 /** one event, as the app sends it and as it is checked */
 export interface TelemetryEvent {
   event: AppEvent;
-  /** for a share, the band of the puzzle shared */
+  /** for a share, the band of the puzzle shared; for a rating checked, the level shown */
   band: Level;
-  /** the time in 15-second buckets, capped as the daily's are (dailies.ts); 0 for a start and a share */
+  /** the time in 15-second buckets, capped as the daily's are (dailies.ts); 0 for a start, a share and a rating checked */
   bucket: number;
   /** the app installed from the browser: display-mode: standalone matched; false on a line from the app from Google Play, whose source says play */
   standalone: boolean;
@@ -183,7 +192,7 @@ export interface TelemetryEvent {
   assisted?: boolean;
 }
 
-/** what goes to WAE: one index, four blobs (six for a share or a play line with its kind and language, seven for a door's play line or share, eight for a solve that says whether help was used, five for a landing, seven for a door's landing), six doubles (see the header) */
+/** what goes to WAE: one index, four blobs (five for a rating checked, six for a share or a play line with its kind and language, seven for a door's play line or share, eight for a solve that says whether help was used, five for a landing, seven for a door's landing), six doubles (see the header) */
 export interface DataPoint {
   indexes: string[];
   blobs: string[];
@@ -196,6 +205,9 @@ export interface AnalyticsEngineLike {
 }
 
 // ---- the checks ---------------------------------------------------------------
+
+/** every field a rating checked carries (src/state/telemetry.ts, rated) */
+const RATED_FIELDS = ['event', 'band', 'bucket', 'standalone', 'version', 'source'];
 
 /** the event a value is, or null when anything about it is off the closed list */
 export function checkEvent(x: unknown): TelemetryEvent | null {
@@ -214,6 +226,14 @@ export function checkEvent(x: unknown): TelemetryEvent | null {
     if (e[flag] !== undefined && typeof e[flag] !== 'boolean') return null;
   }
   const shared = e.event === 'shared';
+  // a rating checked in the Import dialog: the level shown, where the app
+  // ran and the version, and nothing else at all: no time, none of the
+  // opt-in's flags (it is never kept), no kind, no language, no door
+  if (e.event === 'rated') {
+    if (e.bucket !== 0) return null;
+    for (const key of Object.keys(e)) if (!RATED_FIELDS.includes(key)) return null;
+    return { event: 'rated', band, bucket: 0, standalone: e.standalone, version: e.version, source: e.source as Source, offline: false, optin: false, returning: false };
+  }
   // a play line from an app of November 2026 on says what kind of game
   // and which language, both from their lists; one from before says
   // neither, and is still taken
@@ -284,6 +304,8 @@ export function pointOf(e: TelemetryEvent, country: string, count = 1): DataPoin
   // a share's kind and way; a play line's kind of game and language, in
   // the same two slots; an older app's play line keeps its four blobs
   if (e.event === 'shared') blobs.push(e.what ?? '', e.via ?? '');
+  // a rating checked: the level shown again, where the main query reads a line's kind
+  else if (e.event === 'rated') blobs.push(e.band);
   else if (e.kind) blobs.push(e.kind, e.lang ?? '');
   // a door's number after them, so every older line keeps its places
   if (e.door) blobs.push(String(e.door));

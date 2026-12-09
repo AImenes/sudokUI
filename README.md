@@ -49,7 +49,8 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
   is fine) and check the result on the board before playing (see
   [docs/scan.md](docs/scan.md)) — every import is rated, and Import shows
   a pasted puzzle's level and HoDoKu rating before it is loaded (the
-  figure alone, never the techniques it needs)
+  figure alone, never the techniques it needs), with a quiet link to save
+  the rating gauge as a picture for a video's thumbnail
 - **Shareable links**: `sudokui.app/p/<81 chars>` opens the exact puzzle, and
   pasted into a chat it previews with the level, the HoDoKu rating and, if you choose,
   the techniques it needs; a win can be shared as a challenge with the time

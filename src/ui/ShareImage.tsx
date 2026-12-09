@@ -20,7 +20,7 @@ import { sendFile, saveFile, copyImage, canShareFile, canCopyImage } from './sen
 import type { Sent } from './send';
 import { useT } from '../content/i18n';
 
-/** where the ticks are remembered, on this device only */
+/** where the ticks are remembered, on this device only; the footer's tick also governs the sudokui.app line on the Import dialog's picture of the rating gauge (Dialogs.tsx, GaugeSave): one switch for both pictures */
 export const IMAGE_KEY = 'sudokui-image-v1';
 
 /** what the picture shows: each on until the player turns it off */

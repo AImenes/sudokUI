@@ -10,8 +10,8 @@
 // ("let's not spoil the hardest needed technique", the owner). The worker
 // sends back the figures alone (worker.ts, previewRating).
 //
-// Nothing is loaded, kept or sent: the game on the board stays as it is,
-// and the rating is worked out on the device, by the background worker,
+// Nothing is loaded or kept: the game on the board stays as it is, and
+// the rating is worked out on the device, by the background worker,
 // once the box has been still for a moment, so typing and pasting never
 // wait for it. The line belongs to the puzzle the text would open, not to
 // the text: an edit that leaves the same puzzle (a space, a line break)
@@ -22,6 +22,13 @@
 // which may have to be fetched, and a day still to come shows nothing).
 // With the difficulty hidden while playing (Settings), the board shows no
 // rating after Load, so the line shows none either.
+//
+// A rating shown is counted, as the owner decided once the line was built:
+// one line that a rating was checked, with the level shown, sent while
+// online (src/state/telemetry.ts, rated), once per puzzle while the page
+// is open (countRatingCheck), never the puzzle or its score. The dialog
+// counts it once the figure shows (Dialogs.tsx, ImportDialog); "Rating…"
+// counts nothing, and nor does a puzzle Load refuses, which shows none.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, keptGame, shownRating, readPosition } from '../state/gameStore';
 import type { GameInfo, PlainRating, ShownRating } from '../state/gameStore';
@@ -35,6 +42,8 @@ import type { LinkResult } from '../content/importLinks';
 import { readAppLink, isAppAddress } from '../content/share';
 import type { AppLink } from '../content/share';
 import { linkLock } from './links';
+import { useTelemetry } from '../state/telemetry';
+import type { Level } from '../engine/ratings';
 
 /**
  * What the text in the Import box is, read in the order Load puzzle reads
@@ -273,18 +282,38 @@ export function ratingPreview({
   };
 }
 
+/** the puzzles whose rating this page has counted: in memory only, so a reload counts afresh, and nothing is kept on the device */
+const counted = new Set<string>();
+
+/**
+ * A rating shown for a puzzle, counted: one `rated` line with the level
+ * shown, the first time this page shows a rating for the puzzle (its
+ * givens, as Load would open it), and only once one was sent: offline, or
+ * from a device left out of the counts, nothing goes and nothing is kept,
+ * so the same puzzle checked again online may count then. Whether a line
+ * went.
+ */
+export function countRatingCheck(puzzle: string, level: Level): boolean {
+  if (!puzzle || counted.has(puzzle)) return false;
+  if (!useTelemetry.getState().rated(level)) return false;
+  counted.add(puzzle);
+  return true;
+}
+
 /**
  * The line for the text in the box, as the dialog renders it: the line
  * read for the puzzle the text opens, for the player's setting, never one
- * left from an earlier puzzle, and none while the difficulty is hidden.
+ * left from an earlier puzzle, and none while the difficulty is hidden;
+ * with the puzzle the text opens ('' for none), which the count of a
+ * rating shown goes by (countRatingCheck).
  */
-export function useImportRating(text: string): RatingLine {
+export function useImportRating(text: string): RatingLine & { puzzle: string } {
   const hidden = useSettings((s) => s.hideRating);
   const useUniqueness = useSettings((s) => s.useUniqueness);
   // reading the text is cheap (no rating, no solving): done as it changes
-  const key = useMemo(() => {
+  const { key, puzzle } = useMemo(() => {
     const target = hidden ? null : importTarget(text, window.location.host);
-    return target ? JSON.stringify(target) : '';
+    return target ? { key: JSON.stringify(target), puzzle: target.puzzle } : { key: '', puzzle: '' };
   }, [text, hidden]);
   const [line, setLine] = useState<{ key: string; uses: boolean; line: RatingLine }>({ key: '', uses: useUniqueness, line: NONE });
   const preview = useRef<RatingPreview | null>(null);
@@ -304,5 +333,5 @@ export function useImportRating(text: string): RatingLine {
   useEffect(() => {
     preview.current?.read(key);
   }, [key, hidden, useUniqueness]);
-  return !hidden && line.key === key && line.uses === useUniqueness ? line.line : NONE;
+  return { ...(!hidden && line.key === key && line.uses === useUniqueness ? line.line : NONE), puzzle };
 }

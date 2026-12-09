@@ -852,6 +852,7 @@ const ui: Dictionary = {
   "The puzzle's level and HoDoKu rating show under the box before you load it.": "El nivel y la puntuación HoDoKu del sudoku aparecen debajo del campo de texto antes de cargarlo.",
   "Rating…": "Calculando la puntuación…",
   "{level} · HoDoKu {score}": "{level} · HoDoKu {score}",
+  "Save the rating as a picture": "Guardar puntuación como imagen",
   "A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.": "Un sudoku necesita exactamente 81 caracteres (números y puntos), un enlace de sudokUI o un enlace de SudokuPad, f-puzzles, Sudoku Exchange o sudoku.coach.",
   "Imported from {site}, HoDoKu rating {score} ({level})": "Importado de {site}, puntuación HoDoKu {score} ({level})",
   "a sudokUI link": "un enlace de sudokUI",

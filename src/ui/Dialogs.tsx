@@ -29,7 +29,7 @@ import { timeVerdict, timeBand, percentileText, MODE_LABEL, SolveMode } from '..
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
 import { looksLikeGrid } from '../content/textGrid';
-import { readImportText, useImportRating } from './importRating';
+import { readImportText, useImportRating, countRatingCheck } from './importRating';
 import { openAppLink, lockedLine } from './links';
 import { useToday } from './useToday';
 import type { LinkRefusal, LinkSource, VariantMark } from '../content/importLinks';
@@ -38,8 +38,10 @@ import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLin
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
-import { sendText, copyText } from './send';
-import { ShareImage } from './ShareImage';
+import { sendText, copyText, saveFile } from './send';
+import { ShareImage, readChoice } from './ShareImage';
+import { svgToPng } from './boardPng';
+import { gaugeSvg, gaugeFileName, GAUGE_SCALE } from './gaugeImage';
 import type { PictureCell } from '../content/boardImage';
 import { walkFrames } from '../engine/hintFrames';
 import type { Sent } from './send';
@@ -869,6 +871,16 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   const rating = useImportRating(text);
   const ratingHidden = useSettings((s) => s.hideRating);
   const ratedNote = rating.state === 'rated' ? ratingNote(t, rating.figure.shown, rating.figure.base) : null;
+  // the figure the line shows: none while it says "Rating…", and none in
+  // the place of Load's refusal
+  const figure = !error && rating.state === 'rated' ? rating.figure.shown : null;
+  const ratedLine = figure && t('{level} · HoDoKu {score}', { level: t.level(figure.level), score: figure.score });
+  // a rating shown is counted, once per puzzle while the page is open, with
+  // the level shown and nothing of the puzzle (importRating.ts)
+  const shownLevel = figure?.level;
+  useEffect(() => {
+    if (shownLevel) countRatingCheck(rating.puzzle, shownLevel);
+  }, [rating.puzzle, shownLevel]);
 
   const doImport = async () => {
     const read = readImportText(text, window.location.host);
@@ -944,9 +956,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           {error ||
             (rating.state === 'rating' ? (
               t('Rating…')
-            ) : rating.state === 'rated' ? (
+            ) : ratedLine ? (
               <>
-                {t('{level} · HoDoKu {score}', { level: t.level(rating.figure.shown.level), score: rating.figure.shown.score })}
+                {ratedLine}
                 {/* a figure of the player's own, not HoDoKu's: marked as the top bar marks it, the note for a screen reader and in the title (ratingNote) */}
                 {ratedNote && (
                   <>
@@ -960,10 +972,64 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       )}
       <div className="hint-actions">
         <button onClick={() => void doImport()}>{t('Load puzzle')}</button>
+        {/* a quiet extra for the few who want it, at the far end of Load's row, once a figure shows */}
+        {figure && ratedLine && <GaugeSave level={figure.level} score={figure.score} line={ratedLine} mark={!!ratedNote} />}
       </div>
       <h4 className="setting-group">{t('Scan a photo')}</h4>
       <ScanControls onDone={onClose} />
     </Modal>
+  );
+}
+
+/**
+ * The Import dialog's quiet extra, once a rating shows: the rating gauge
+ * saved as a picture, for a video's thumbnail (a player made a video with
+ * sudokUI only to read each puzzle's rating; src/ui/gaugeImage.ts). The
+ * picture shows exactly the level and the figure the line shows, with the
+ * line's mark where it has one, and, very small, the line naming
+ * sudokui.app, unless the Share dialog's picture tick for that line is
+ * off: one remembered switch for both pictures (ShareImage.tsx,
+ * readChoice). Made on the device when tapped and saved as a file, offline
+ * too, and counted as a share of kind gauge, saved, with the level only
+ * (countShare). A file and nothing else: one small control that phones
+ * and computers both take, and a file is what a thumbnail editor opens;
+ * the share sheet and the clipboard would each want a control of their
+ * own, which this extra for a few is not worth.
+ */
+function GaugeSave({ level, score, line, mark }: { level: Level; score: number; line: string; mark: boolean }) {
+  const t = useT();
+  const [done, setDone] = useState<'' | 'saved' | 'failed'>('');
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // another figure: the control says what it does again
+  useEffect(() => {
+    clearTimeout(timer.current);
+    setDone('');
+  }, [level, score, mark]);
+  const save = async () => {
+    let outcome: Sent = 'failed';
+    try {
+      const png = await svgToPng(gaugeSvg({ level, score, line, mark, site: readChoice().footer }), GAUGE_SCALE);
+      outcome = saveFile(new File([png], gaugeFileName(level, score), { type: 'image/png' }));
+    } catch {
+      // the browser could not make it: said in the control's place
+    }
+    countShare(outcome, 'gauge', level);
+    setDone(outcome === 'saved' ? 'saved' : 'failed');
+    clearTimeout(timer.current);
+    if (outcome === 'saved') timer.current = setTimeout(() => setDone(''), 2000);
+  };
+  if (done === 'failed') {
+    return (
+      <span className="import-save import-save-failed" role="status">
+        {t('This browser could not make the picture.')}
+      </span>
+    );
+  }
+  return (
+    <button type="button" className="import-save" onClick={() => void save()}>
+      {done === 'saved' ? `✓ ${t('Saved')}` : t('Save the rating as a picture')}
+    </button>
   );
 }
 

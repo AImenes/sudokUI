@@ -58,6 +58,14 @@
  * Analytics Engine's three months, one more query (gameDaysQuery) and the
  * table game_days, which each load fills with the closed days it lacks
  * (allTimeFor), as the Worker's daily Cron Trigger does (keepGameDays).
+ *
+ * Since 9 December 2026, under What they play, the ratings checked in the
+ * Import dialog (telemetry.ts, the `rated` line): today so far and the last
+ * 7 days, by the level shown (ratingChecksBlock), from the main query's
+ * rows, which carry a rating check's level where they carry a line's kind.
+ * A rating check is no game: countRow keeps it apart from every count of
+ * games, landings and shares. The Import dialog's picture of the rating
+ * gauge is a share of its own kind, `gauge`, in What was shared.
  */
 import {
   DAYS_SHOWN,
@@ -78,6 +86,7 @@ import advent from '../src/content/advent.json';
 import { ADVENT_BASE, ADVENT_DOORS, adventNo, calendarYears, daysBetween, findDoor, type AdventDoor } from '../src/content/advent';
 import { doorDate, calendarEnd, seasonYear } from '../src/content/season';
 import { statsFromHistogram, type HistogramRow } from '../src/content/dailies';
+import { LEVELS } from '../src/engine/ratings';
 
 export { DAYS_SHOWN, DATASET };
 export type { AdventMetrics, DayRow, Metrics, Totals };
@@ -200,6 +209,8 @@ const emptyDay = (day: string): DayRow => ({
   sharesSheet: 0,
   sharesSaved: 0,
   sharesBy: {},
+  ratingChecks: 0,
+  ratingChecksBy: {},
   startsBy: {},
   completedBy: {},
   startsByLang: {},
@@ -208,6 +219,8 @@ const emptyDay = (day: string): DayRow => ({
 
 /** every share of one kind, whichever way it went */
 const waysOf = (by: ShareWays | undefined) => (by ? by.sheet + by.copy + by.save : 0);
+/** the pictures shared, which carry no link: of the board, and of the rating gauge */
+const pictures = (by: Record<string, ShareWays>) => waysOf(by.image) + waysOf(by.gauge);
 
 /** adds n to a count kept by name */
 const add = (counts: Record<string, number>, key: string, n: number) => {
@@ -216,7 +229,7 @@ const add = (counts: Record<string, number>, key: string, n: number) => {
 
 /**
  * One row of an answer counted into its day: the one place a start, a
- * solve, a landing and a share are counted, for the page's days (daysOf)
+ * solve, a landing, a share and a rating checked are counted, for the page's days (daysOf)
  * and for the days kept in the database (gameDaysOf), so the two never
  * count a game differently
  */
@@ -270,6 +283,11 @@ function countRow(d: DayRow, r: Row): void {
       d.sharesSaved += r.n;
       by.save += r.n;
     } else by.copy += r.n;
+  } else if (r.event === 'rated') {
+    // a rating checked in the Import dialog, by the level shown (its kind,
+    // telemetry.ts, pointOf): no game, so in none of the counts above
+    d.ratingChecks += r.n;
+    add(d.ratingChecksBy, r.kind, r.n);
   }
 }
 
@@ -345,7 +363,9 @@ export function totalsOf(days: DayRow[]): Totals {
   const startsByLang: Record<string, number> = {};
   const completedByLang: Record<string, number> = {};
   const sharesBy: Record<string, ShareWays> = {};
+  const ratingChecksBy: Record<string, number> = {};
   for (const d of days) {
+    for (const [level, n] of Object.entries(d.ratingChecksBy)) add(ratingChecksBy, level, n);
     for (const [from, n] of Object.entries(d.landingsFrom)) add(landingsFrom, from, n);
     for (const [from, n] of Object.entries(d.landingsFromHome)) add(landingsFromHome, from, n);
     for (const [kind, n] of Object.entries(d.startsBy)) add(startsBy, kind, n);
@@ -382,8 +402,10 @@ export function totalsOf(days: DayRow[]): Totals {
     sharesSheet: sum((d) => d.sharesSheet),
     sharesSaved: sum((d) => d.sharesSaved),
     sharesBy,
-    // a picture carries no link to land on
-    landingsPerShare: ratio(landings - landingsHome, shares - waysOf(sharesBy.image)),
+    // a picture carries no link to land on: the board's, nor the rating gauge's
+    landingsPerShare: ratio(landings - landingsHome, shares - pictures(sharesBy)),
+    ratingChecks: sum((d) => d.ratingChecks),
+    ratingChecksBy,
     startsBy,
     completedBy,
     startsByLang,
@@ -424,7 +446,8 @@ const SHARE_LABELS: Record<ShareKind, string> & Record<string, string | undefine
   challenge: 'Challenge (win screen)',
   daily: 'Daily line (win screen)',
   image: 'Picture of the board (Share, or a hint)',
-  door: "Advent door's line (win screen, Share)"
+  door: "Advent door's line (win screen, Share)",
+  gauge: 'Picture of the rating gauge (Import)'
 };
 
 /** what kind of game, as a column of the page */
@@ -527,13 +550,30 @@ ${rows}
  * the week; the ones on where a landing came from go with the landings
  */
 const WEEK_NOTES =
-  `Starts are games begun, counted at the first move. Before 21 October 2026 every game opened was counted, the app's own first game included, and builds a device has not yet updated still do so for a few days after; their lines carry the bare version 1.0.0, the newer builds' a version, a + and a commit (1.0.0+…, 1.0.1+…). In installed app is the completed games played from the app installed on a home screen or desktop, through the browser's Add to Home Screen or Install; it is not a count of installs. In Play app is the completed games played in sudokUI's app from Google Play (from December 2026), which opens the site, and any sudokui.app link tapped in another app that the phone opens in it, with a marker, from=play, that the page keeps in memory only and puts back when it reloads itself, as for an update's Reload; after a reload the browser makes itself (as when Chrome brings the page back after Android closed the app in the background) its games count as the installed app or a tab until the app is opened again. Play Console has the installs. Offline is the count opted-in devices kept and sent later; New and Returning count opted-in starts only. Devices switched to "Leave this device out of the counts" send no starts or solves; a share or daily link opened in a browser or chat app where the switch is not on, even on the same phone, can still be a landing, since the server cannot see the switch. A share is a link to a puzzle, a position, a challenge, the daily's line or an advent door's line, or a picture of the board, that the share sheet took, that was copied or, a picture, saved, sent live from a device not left out; copying the puzzle as text is not one. Landings per share is not the reach of one link: a landing may come from a link shared days before, or found somewhere other than the app. The sixth metric of the plan, search clicks, is in Search Console.`;
+  `Starts are games begun, counted at the first move. Before 21 October 2026 every game opened was counted, the app's own first game included, and builds a device has not yet updated still do so for a few days after; their lines carry the bare version 1.0.0, the newer builds' a version, a + and a commit (1.0.0+…, 1.0.1+…). In installed app is the completed games played from the app installed on a home screen or desktop, through the browser's Add to Home Screen or Install; it is not a count of installs. In Play app is the completed games played in sudokUI's app from Google Play (from December 2026), which opens the site, and any sudokui.app link tapped in another app that the phone opens in it, with a marker, from=play, that the page keeps in memory only and puts back when it reloads itself, as for an update's Reload; after a reload the browser makes itself (as when Chrome brings the page back after Android closed the app in the background) its games count as the installed app or a tab until the app is opened again. Play Console has the installs. Offline is the count opted-in devices kept and sent later; New and Returning count opted-in starts only. Devices switched to "Leave this device out of the counts" send no starts or solves; a share or daily link opened in a browser or chat app where the switch is not on, even on the same phone, can still be a landing, since the server cannot see the switch. A share is a link to a puzzle, a position, a challenge, the daily's line or an advent door's line, or a picture of the board, that the share sheet took, that was copied or, a picture, saved, sent live from a device not left out; copying the puzzle as text is not one. A picture of the rating gauge saved from the Import dialog (from December 2026) is a share of its own kind, and, like the board's picture, carries no link to land on. Landings per share is not the reach of one link: a landing may come from a link shared days before, or found somewhere other than the app. The sixth metric of the plan, search clicks, is in Search Console.`;
 const LANDING_NOTES = [
   `A home landing is a visit to /, /nb/ or /es/ from outside the site that the browser did not answer from the app it already holds: mostly a first visit. sudokUI's app from Google Play opening the site is none, as a click inside the site is none, and so is a share or daily link tapped in another app on a phone with the Play app, which the phone opens in it: its address carries from=play, and the browser may name the app, android-app://app.sudokui, as the referrer; either is enough. Such a link's word (chat, mail) is lost; the app's browser mostly holds sudokUI already, which counts none either. Landings per share counts the share pages' landings only; a landing on a door's address counts with the share pages. The landings on the advent calendar's public page are in the Christmas section, not here.`,
   `Where a landing came from is the one word the referrer gave; most apps send none (on Android some name themselves), so No referrer is mostly links opened from apps. With no referrer, or one that names only the Android app that opened the link (Google Lens or a phone's camera, scanning a poster), a link an AI assistant tagged (utm_source=chatgpt.com and the like) counts as An AI assistant, and a link with one of our own tags counts by it: utm_source=poster, on the QR code of a poster or a flyer, as Paper, and utm_source set to another channel's word (reddit, enjoysudoku, hackernews, facebook, discord, social, chat, mail, github, sudoku, directory, fediverse, press) on that word's row, where the place's own address would put it; any other value is ignored. docs/link-tags.md has the link to post for each. A site's address as the referrer always decides.`
 ];
 const KIND_NOTES =
   `Kind and language are what a start or a solve says about itself, from the builds of November 2026 on: Daily is the daily puzzle, From a share link a puzzle or position opened from a link someone shared, Practice a practice puzzle, and New any other (a new one by band, an import, a grid typed, pasted or scanned, a Learn page's example); the language is the one the app was set to. Lines from older builds say neither and are Not recorded. Practice puzzles are counted from November 2026, at the player's own first move since they open part-way through, and are left out of Starts, Completed, Offline, In installed app, In Play app, New and Returning and the numbers above, so those read as they did before.`;
+
+const RATING_NOTES =
+  "A rating check is a pasted puzzle's level and HoDoKu rating shown in the Import dialog before the puzzle is loaded (from the builds of December 2026): one line once the figure shows, not while the dialog says Rating…, with the level shown, where the app ran and its version; never the puzzle, its score or the site it came from. Each puzzle counts once while the page is open, so an edit of the box, the same puzzle pasted again or the dialog opened again counts nothing more, and a reload counts it afresh; a puzzle Load refuses shows no rating and counts nothing, nor does a player who hides the difficulty while playing, who sees none. Sent live from a device not left out of the counts; offline nothing is sent and nothing kept. A rating check is no start and no game: it is in none of the games' numbers (Starts, Completed, the 100 a day, the days kept), and no landing.";
+
+/** ratings checked in the Import dialog: today so far and the last 7 days, by the level shown, then anything else the data holds */
+export function ratingChecksBlock(today: DayRow, week: Totals): Block {
+  const levels = [...LEVELS, ...[...new Set([...Object.keys(today.ratingChecksBy), ...Object.keys(week.ratingChecksBy)])].filter((k) => !(LEVELS as string[]).includes(k)).sort()];
+  const row = (label: string, now: number, past: number) => `      <tr><td>${esc(label)}</td><td>${num(now)}</td><td>${num(past)}</td></tr>`;
+  const rows = [...levels.map((l) => row(l || 'Not recorded', today.ratingChecksBy[l] ?? 0, week.ratingChecksBy[l] ?? 0)), row('All', today.ratingChecks, week.ratingChecks)].join('\n');
+  return {
+    title: 'Rating checks in Import',
+    body: tableOf('<th>Level shown</th><th>Today so far</th><th>Last 7 days</th>', rows, 'labels'),
+    note: "A pasted puzzle's level and rating shown in the Import dialog before it is loaded, once per puzzle while the page is open; no game, in none of the games' numbers.",
+    about: RATING_NOTES,
+    aboutTitle: 'How rating checks are counted'
+  };
+}
 
 /**
  * The page, in the order it is read: today so far; toward 100 a day; the
@@ -567,7 +607,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     tile(
       'Landings per share',
       w.landingsPerShare === null ? '—' : w.landingsPerShare.toFixed(2),
-      `${num(w.landings - w.landingsHome)} share-page landings over ${num(w.shares - waysOf(w.sharesBy.image))} shares of a link, 7 days`
+      `${num(w.landings - w.landingsHome)} share-page landings over ${num(w.shares - pictures(w.sharesBy))} shares of a link, 7 days`
     )
   ];
   const players = [
@@ -664,6 +704,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         about: KIND_NOTES,
         aboutTitle: 'What a kind and a language are'
       }),
+      block(ratingChecksBlock(m.today, w)),
       ...(more ? [block(more.help), block(more.levels), block(more.practice)] : [])
     ]
       .filter(Boolean)

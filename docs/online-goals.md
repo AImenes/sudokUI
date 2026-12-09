@@ -603,7 +603,11 @@ before the launch:
   the way `save`; the picture is made on the device and never sent. A
   door of the advent calendar's line is the kind `door` (25 November
   2026; before, it was a `challenge`), and a share of a door game says
-  which door, `1` to `24`, in the seventh blob. Never
+  which door, `1` to `24`, in the seventh blob. The Import dialog's
+  picture of the rating gauge, saved for a video's thumbnail (December
+  2026; src/ui/gaugeImage.ts), is the kind `gauge`, saved, with no door;
+  like the board's picture it carries no link, so landings per share
+  leave it out. Never
   the link, the text, the picture or where it went; a closed sheet, a failed copy, and
   copying the puzzle string or the pencil-mark grid count nothing. Live
   only: never kept on the device, not even with the opt-in, so it
@@ -665,9 +669,24 @@ before the launch:
   every page that counts a landing: the share addresses, the daily's, a
   door's, the home pages and the calendar's page, which is where the
   poster's code goes.
+- **A rating checked is a line** (December 2026, the owner's decision
+  once the Import dialog showed a pasted puzzle's rating before loading
+  it, after a player's video that used sudokUI only to read ratings).
+  When the dialog shows a figure (not "Rating…", not a refusal, never
+  with the difficulty hidden), the app sends a `rated` line: the level
+  shown, where it ran and the version, nothing else; never the puzzle,
+  the score or the site it came from. Each puzzle counts once while the
+  page is open (`countRatingCheck` in src/ui/importRating.ts, a set in
+  memory only); live only, never kept, none from a device left out, as
+  a share line. The Worker refuses any other field on it, and writes the
+  level again in the fifth blob, the slot the dashboard's main query
+  reads as a line's kind, so `/admin` shows the checks by level from the
+  query it already runs ("Rating checks in Import", under What they
+  play). It is no start and no game: nothing that counts games, the
+  plan's numbers, the 100 a day or `game_days` reads it.
 - **A landing can no longer be posted.** `/api/t` takes `started`,
-  `completed` and `shared`; before, a forged `landing` line was written
-  like the share route's own.
+  `completed`, `shared` and (December 2026) `rated`; before, a forged
+  `landing` line was written like the share route's own.
 - **The dashboard** adds the week's shares (sheet and copy), landings per
   share, what was shared, and where landings came from; landings counted
   before the word was kept show as not recorded.

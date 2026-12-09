@@ -63,6 +63,9 @@ export interface DayRow {
   sharesSaved: number;
   /** shares by what was shared (telemetry.ts, SHARE_KINDS), each split by the way it went */
   sharesBy: Record<string, ShareWays>;
+  /** a pasted puzzle's rating shown in the Import dialog (telemetry.ts, the `rated` line): no game, in none of the counts above; and by the level shown */
+  ratingChecks: number;
+  ratingChecksBy: Record<string, number>;
 }
 
 /** the plan's numbers over some days */
@@ -98,6 +101,9 @@ export interface Totals {
   sharesBy: Record<string, ShareWays>;
   /** the share pages' landings (the home pages' aside) over the links shared, pictures aside: how far a shared link travels; null without one */
   landingsPerShare: number | null;
+  /** ratings checked in the Import dialog, and by the level shown */
+  ratingChecks: number;
+  ratingChecksBy: Record<string, number>;
   /** starts and solves by kind of game and by language, practice included */
   startsBy: Record<string, number>;
   completedBy: Record<string, number>;

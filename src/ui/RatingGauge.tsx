@@ -44,12 +44,23 @@ export function arcRange(i: number): [number, number] {
   return [i * SEG + GAP / 2 + TREMOR, (i + 1) * SEG - GAP / 2 - TREMOR];
 }
 
-// the dial's geometry, in the SVG's own units
-const CX = 50;
-const CY = 50;
-const R = 40;
-/** the needle's length: the arcs' band starts at R - 5, the needle's round tip ends short of it */
-const NEEDLE = 32;
+/**
+ * The dial's geometry, in the SVG's own units (its viewBox is 100 by 56):
+ * the centre, the arcs' radius and the width of their band, the needle's
+ * length and width, and the hub's radius. The picture of the gauge for a
+ * video's thumbnail (gaugeImage.ts) draws the same dial, scaled.
+ */
+export const DIAL = {
+  cx: 50,
+  cy: 50,
+  r: 40,
+  band: 10,
+  /** the needle's length: the arcs' band starts at r - 5, the needle's round tip ends short of it */
+  needle: 32,
+  needleWidth: 4,
+  hub: 5
+} as const;
+const { cx: CX, cy: CY, r: R, needle: NEEDLE } = DIAL;
 const point = (deg: number, r = R) => {
   const t = Math.PI - (deg * Math.PI) / 180;
   return `${(CX + r * Math.cos(t)).toFixed(2)} ${(CY - r * Math.sin(t)).toFixed(2)}`;
@@ -222,7 +233,7 @@ export function RatingGauge({ level, score, puzzle }: { level: Level; score: num
         y2={CY}
         style={{ transform: `rotate(${angle}deg)`, transition: `transform ${ms}ms ${ease}` }}
       />
-      <circle className="gauge-hub" cx={CX} cy={CY} r={5} />
+      <circle className="gauge-hub" cx={CX} cy={CY} r={DIAL.hub} />
     </svg>
   );
 }

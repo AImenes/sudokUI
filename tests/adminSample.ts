@@ -39,6 +39,8 @@ export const SAMPLE_FIRST_DAY = '2026-10-14';
 const apiDay = (day: string) => `${day} 00:00:00`;
 /** the first day the made-up month has games from sudokUI's app from Google Play, the source play: after the pages tests/adminPage.test.ts holds the page to (adminBefore), so those read as they did */
 export const PLAY_FROM = '2026-12-02';
+/** the first day the made-up month has rating checks in Import and pictures of the rating gauge saved: after the pages tests/adminPage.test.ts holds the page to (adminBefore) */
+export const RATED_FROM = '2026-12-03';
 
 /** one main-query row before it is written as the API writes it */
 interface MainRow {
@@ -204,6 +206,16 @@ export function sampleData(now: Date, seed = 7): Sample {
       if (!n) continue;
       main(day, 'shared', 'tab', what, via, n);
       if (what === 'door') out.advent.push({ day: apiDay(day), event: 'shared', slot: 'tab', kind: 'door', door: String(Math.max(1, Number(day.slice(8, 10)))), n });
+    }
+    // from RATED_FROM, the Import dialog's rating checks by level and its picture of the rating gauge saved, a few a day:
+    // fixed numbers, not drawn, so every number drawn above and below is the same as before them
+    if (day >= RATED_FROM) {
+      const d = Number(day.slice(8, 10));
+      for (const [level, n] of [['Easy', 2], ['Medium', 3], ['Hard', 5 + (d % 3)], ['Unfair', 2], ['Extreme', 4]] as const) {
+        main(day, 'rated', 'tab', level, '', Math.round(n * scale));
+        main(day, 'rated', 'pwa', level, '', Math.round((d % 2) * scale));
+      }
+      main(day, 'shared', 'tab', 'gauge', 'save', Math.round((d % 3 === 0 ? 2 : 1) * scale));
     }
     // the daily's times sent: about half of the daily's solves
     const dailySolves = out.main.filter((r) => r.day === day && r.event === 'completed' && r.kind === 'daily').reduce((a, r) => a + r.n, 0);

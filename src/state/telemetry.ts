@@ -35,10 +35,11 @@
 // any of this runs, when the request reaches it, so it cannot reach that.)
 //
 // A link shared from the app (src/ui/Dialogs.tsx: the Share dialog's two
-// links, the win screen's challenge and daily line), or a picture of the
-// board (the Share dialog's image, also opened from a hint), sends a
-// `shared` line once the share sheet took it, it was copied or the picture
-// was saved: what was shared, which way, and the puzzle's band, with the
+// links, the win screen's challenge and daily line), a picture of the
+// board (the Share dialog's image, also opened from a hint), or a picture
+// of the rating gauge (the Import dialog's, for a video's thumbnail),
+// sends a `shared` line once the share sheet took it, it was copied or the
+// picture was saved: what was shared, which way, and the puzzle's band, with the
 // version and where the app ran; from a door of the advent calendar, which
 // door (a door's line is a kind of its own). Never the link, the text, the
 // picture or where it went. It goes live or not at all,
@@ -46,6 +47,17 @@
 // or without the opt-in, so it carries none of the opt-in's flags; a
 // device left out sends none. (The Worker writes it like the play lines,
 // with the country, and keeps the count three months.)
+//
+// The Import dialog's rating of a pasted puzzle (src/ui/importRating.ts),
+// once it shows a figure, sends a `rated` line: that a rating was checked,
+// the level shown, with the version and where the app ran, and nothing
+// else: not the puzzle, not the score, not where it came from. Each puzzle
+// counts once while the page is open (importRating.ts, countRatingCheck,
+// which keeps the puzzles counted in memory only); a puzzle Load refuses
+// shows no rating and counts nothing. Like a share line it goes live or
+// not at all, is never kept, carries none of the opt-in's flags, and none
+// goes from a device left out. It is no start and no game: nothing that
+// counts games reads it (worker/admin.ts counts it apart).
 //
 // Transport: navigator.sendBeacon, which survives a closing tab, with
 // fetch keepalive as the other path. Live events wait a second for
@@ -66,8 +78,8 @@ export const STORAGE_KEY = 'sudokui-telemetry-v1';
 /** how long a live event waits for company before it goes, in ms */
 export const BATCH_DELAY = 1000;
 
-/** what a share was: the Share dialog's puzzle or position link or picture of the board, the win screen's challenge or daily line, or a door of the advent calendar's line, from its win screen or the Share dialog (worker/telemetry.ts, SHARE_KINDS) */
-export type ShareKind = 'puzzle' | 'position' | 'challenge' | 'daily' | 'image' | 'door';
+/** what a share was: the Share dialog's puzzle or position link or picture of the board, the win screen's challenge or daily line, a door of the advent calendar's line, from its win screen or the Share dialog, or the Import dialog's picture of the rating gauge (worker/telemetry.ts, SHARE_KINDS) */
+export type ShareKind = 'puzzle' | 'position' | 'challenge' | 'daily' | 'image' | 'door' | 'gauge';
 /** the share sheet took it, it was copied, or the picture was saved as a file (SHARE_VIAS) */
 export type ShareVia = 'sheet' | 'copy' | 'save';
 /** what kind of game a start or a solve is about (worker/telemetry.ts, PLAY_KINDS; gameStore.ts, kindOf) */
@@ -75,8 +87,8 @@ export type PlayKind = 'daily' | 'new' | 'practice' | 'shared' | 'advent';
 
 /** one line, as the Worker checks it (worker/telemetry.ts, checkEvent) */
 export interface PlayEvent {
-  event: 'started' | 'completed' | 'shared';
-  /** for a share, the band of the puzzle shared */
+  event: 'started' | 'completed' | 'shared' | 'rated';
+  /** for a share, the band of the puzzle shared; for a rating checked, the level shown */
   band: Level;
   /** the time in 15-second buckets, capped like the daily's; 0 for a start and a share */
   bucket: number;
@@ -117,6 +129,8 @@ interface TelemetryState extends Kept {
   track(event: 'started' | 'completed', band: Level, seconds: number, kind: PlayKind, door?: number, assisted?: boolean): void;
   /** a link or a picture went to someone, through the share sheet, a copy or a saved file (from a door game, with its door): sent now while online, else dropped; never kept on the device */
   shared(what: ShareKind, via: ShareVia, band: Level, door?: number): void;
+  /** a pasted puzzle's rating was shown in the Import dialog, at this level: sent now while online, else dropped; never kept on the device. Whether it went */
+  rated(band: Level): boolean;
   /** sends what waits: the live batch at once, then the kept queue while online and opted in */
   flush(): Promise<void>;
   /** drops the queue and the date, here and from the device */
@@ -265,6 +279,15 @@ export const useTelemetry = create<TelemetryState>()((set, get) => ({
     if (what === 'door' && !withDoor) return;
     const source = playedFrom();
     sendLive({ event: 'shared', band, bucket: 0, standalone: source === 'pwa', version: APP_VERSION, source, what, via, ...(withDoor ? { door } : {}) });
+  },
+
+  rated: (band) => {
+    // live or not at all, and never from a device left out, nor from a view;
+    // the level and where the app ran, nothing of the puzzle
+    if (leftOut() || !online() || !play.acts()) return false;
+    const source = playedFrom();
+    sendLive({ event: 'rated', band, bucket: 0, standalone: source === 'pwa', version: APP_VERSION, source });
+    return true;
   },
 
   flush: async () => {
