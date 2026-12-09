@@ -17,7 +17,7 @@
  * stays whole, in English, Norwegian and Spanish, light and dark. Without
  * JavaScript the box still points to the app.
  */
-import { test, expect, Page, Download } from '@playwright/test';
+import { test, expect, Page, Download, Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { ratePuzzle } from '../../src/engine/humanSolver';
@@ -409,10 +409,8 @@ for (const { name, use, how } of [
   });
 }
 
-test('a double click on Reveal the crux stays on the page: on a busy computer, judged by when each click was made; when the system counts a slow one as a double click; and where the page scrolled one of its links under the pointer', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await watchApi(page);
-  // every click the page takes: where, when it was made (its timeStamp) and when the page got to it
+/** every click the page takes: where (Reveal, Play's row or the crux, a link of the page's own, or elsewhere), when it was made (its timeStamp) and when the page got to it */
+async function watchCruxClicks(page: Page) {
   await page.addInitScript(() => {
     const seen: { on: string; made: number; taken: number }[] = ((window as any).__clicks = []);
     addEventListener(
@@ -425,50 +423,114 @@ test('a double click on Reveal the crux stays on the page: on a busy computer, j
       true
     );
   });
+}
+
+/** Reveal the crux at the foot of the screen, its crux below it: pressed, the page scrolls itself to show the crux */
+const toFoot = (button: Locator) => button.evaluate((b) => window.scrollBy(0, b.getBoundingClientRect().bottom - innerHeight + 4));
+
+/**
+ * Once the page has scrolled itself to show the crux: what is now at
+ * (x, y), where it is a link of the page's own outside the result, as the
+ * scroll puts one there in many a layout ('the page’s own'); else a link
+ * put there for the test, over whatever is there, so that a press there
+ * would leave the page ('put there'). Marked data-under either way.
+ */
+const linkUnder = (page: Page, x: number, y: number) =>
+  page.evaluate(
+    ([x, y]) => {
+      const result = document.getElementById('rate-result')!;
+      const a = document.elementFromPoint(x, y)?.closest('a[href]');
+      if (a && !result.contains(a)) {
+        a.setAttribute('data-under', '');
+        return 'the page’s own';
+      }
+      const put = document.createElement('a');
+      put.href = document.querySelector<HTMLAnchorElement>('a[href*="/learn/"]')?.href ?? '/learn/';
+      put.textContent = 'Learn';
+      put.setAttribute('data-under', '');
+      Object.assign(put.style, { position: 'absolute', display: 'block', left: `${x + scrollX - 40}px`, top: `${y + scrollY - 14}px`, width: '80px', height: '28px', zIndex: '50' });
+      document.body.append(put);
+      return 'put there';
+    },
+    [x, y] as const
+  );
+
+test.describe('a 320 px phone, where the page scrolls as the crux shows', () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+  test('Enter on Reveal the crux then a tap where it was, and a double tap whose second tap lands 18 px off the first, stay on the page', async ({ page }) => {
+    await watchApi(page);
+    await watchCruxClicks(page);
+    const cdp = await page.context().newCDPSession(page);
+    for (const lang of ['en', 'nb', 'es'] as const) {
+      for (const how of ['Enter, then a tap', 'a tap 18 px off'] as const) {
+        await open(page, lang);
+        await rate(page, WAPO, lang);
+        const button = revealCrux(page, lang);
+        await toFoot(button);
+        const r = (await button.boundingBox())!;
+        // the first tap in Reveal's middle; the second where Reveal was, or 18 px across from the first
+        const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+        const x2 = how === 'a tap 18 px off' ? x + 18 : x;
+        await page.evaluate(() => (window as any).__clicks.splice(0));
+        const from = await page.evaluate(() => scrollY);
+        if (how === 'a tap 18 px off') await page.touchscreen.tap(x, y);
+        else {
+          await button.focus();
+          await page.keyboard.press('Enter');
+        }
+        await crux(page).waitFor();
+        expect(await page.evaluate(() => scrollY), `${lang}, ${how}: the page scrolled itself to show the crux`).toBeGreaterThan(from);
+        await linkUnder(page, x2, y);
+        // the second tap, made 150 ms after the first, carrying that time however late the page gets to it
+        const made = await page.evaluate(() => performance.timeOrigin + (window as any).__clicks[0].made + 150);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x2, y }], timestamp: (made - 10) / 1000 });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: made / 1000 });
+        await page.waitForTimeout(800);
+        expect(new URL(page.url()).pathname, `${lang}, ${how}`).toBe(L[lang].path);
+        await expect(crux(page), `${lang}, ${how}`).toBeVisible();
+        // the case took hold: Reveal pressed, then the link tapped, within SETTLE_MS of it
+        const [reveal, second] = await page.evaluate(() => (window as any).__clicks as { on: string; made: number }[]);
+        expect([reveal.on, second.on], `${lang}, ${how}`).toEqual(['reveal', 'link']);
+        expect(second.made - reveal.made).toBeLessThan(SETTLE_MS);
+      }
+    }
+    // and the link, tapped when meant, leaves for its page
+    const link = page.locator('[data-under]');
+    const to = new URL((await link.getAttribute('href'))!, page.url()).pathname;
+    await link.tap();
+    await expect.poll(() => new URL(page.url()).pathname).toBe(to);
+  });
+});
+
+test('a double click on Reveal the crux stays on the page: on a busy computer, judged by when each click was made; when the system counts a slow one as a double click; and where the page scrolled one of its links under the pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await watchApi(page);
+  await watchCruxClicks(page);
   const cdp = await page.context().newCDPSession(page);
   const centre = (r: { x: number; y: number; width: number; height: number }) => [r.x + r.width / 2, r.y + r.height / 2] as const;
-  for (const how of ['busy', 'slow', 'scrolled'] as const) {
+  for (const how of ['scrolled', 'busy', 'slow'] as const) {
     await open(page);
     await rate(page, WAPO);
     const button = revealCrux(page);
-    await button.scrollIntoViewIfNeeded();
+    // for the scrolled case, at the foot of the screen, so that the page
+    // scrolls itself to show the crux once Reveal is pressed
+    if (how === 'scrolled') await toFoot(button);
+    else await button.scrollIntoViewIfNeeded();
     const r = (await button.boundingBox())!;
-    // for the scrolled case, pressed where it overlaps a link of the page's
-    // own further down, outside the result, which a scroll can bring under
-    // the pointer
-    const link = await page.evaluate(([left, right, y]) => {
-      const result = document.getElementById('rate-result')!;
-      const room = document.documentElement.scrollHeight - innerHeight;
-      const still = (el: Element) => {
-        for (let e: Element | null = el; e; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return false;
-        return true;
-      };
-      const a = [...document.querySelectorAll('a[href]')].find((el) => {
-        const q = el.getBoundingClientRect();
-        const to = q.top + scrollY + q.height / 2 - y;
-        // on one line, so its box is all link
-        const one = el.getClientRects().length === 1;
-        return result.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && one && q.width > 0 && q.left < right - 4 && q.right > left + 4 && to > scrollY && to <= room && still(el);
-      });
-      if (!a) return null;
-      a.setAttribute('data-under', '');
-      const q = a.getBoundingClientRect();
-      return { x: (Math.max(q.left, left + 4) + Math.min(q.right, right - 4)) / 2 };
-    }, [r.x, r.x + r.width, r.y + r.height / 2] as const);
-    expect(link, 'a link of the page that a scroll can bring under the button').not.toBeNull();
-    const [x, y] = how === 'scrolled' ? [link!.x, r.y + r.height / 2] : centre(r);
+    const [x, y] = centre(r);
     await page.evaluate(() => (window as any).__clicks.splice(0));
+    const from = await page.evaluate(() => scrollY);
     await page.mouse.click(x, y);
     await crux(page).waitFor();
     // where the second click lands: on Play, which took Reveal's place; or,
-    // where the page scrolls as the crux shows (as it does where the crux
-    // is below the screen), at the same spot, now on a link of the page's
-    // own outside the result: the page scrolled here so that one is there
-    if (how === 'scrolled')
-      await page.evaluate((y) => {
-        const q = document.querySelector('[data-under]')!.getBoundingClientRect();
-        window.scrollTo(0, q.top + scrollY + q.height / 2 - y);
-      }, y);
+    // where the page scrolled itself as the crux showed, at the same spot,
+    // on what the scroll slid under the pointer: a link of the page's own
+    // there, or put there (linkUnder)
+    if (how === 'scrolled') {
+      expect(await page.evaluate(() => scrollY), 'the page scrolled itself to show the crux').toBeGreaterThan(from);
+      await linkUnder(page, x, y);
+    }
     const [px, py] = how === 'scrolled' ? [x, y] : centre((await playLink(page).boundingBox())!);
     if (how !== 'slow') {
       // the second click, made 150 ms after the first, carries that time,
