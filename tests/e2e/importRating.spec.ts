@@ -1509,7 +1509,9 @@ const loadAt = (modal: Locator) =>
  * view, and Load moves up on the screen by that much and no more; where it
  * comes in view, nothing scrolls and Load does not move on the screen
  * either, as on every phone held upright and computer screen this walks
- * (`still`).
+ * (`still`). Load pressed again with the same refusal, after the dialog
+ * has been scrolled back up, is answered the same way: the refusal brought
+ * into view again where it is out of sight, and said again.
  */
 async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}) {
   const modal = dialog(page, lang);
@@ -1535,7 +1537,7 @@ async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}
   expect(now.x, `${lang}: Load where it was across the screen`).toBe(onScreen.x);
   expect(now.y - onScreen.y, `${lang}: Load up the screen by the dialog's scroll, and no more`).toBeCloseTo(-scrolled, 1);
   if (still) expect(scrolled, `${lang}: nothing scrolls, and Load stays where it was on the screen`).toBe(0);
-  const shown = await modal.evaluate((m) => {
+  const seen = () => modal.evaluate((m) => {
     const area = m.querySelector('textarea')!.getBoundingClientRect();
     const row = m.querySelector('.import-actions')!.getBoundingClientRect();
     const load = m.querySelector('.import-actions > button')!.getBoundingClientRect();
@@ -1547,7 +1549,7 @@ async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}
     const bottom = Math.min(d.top + m.clientTop + m.clientHeight, window.innerHeight);
     // a word broken across lines (a break after a hyphen is a line's own)
     let broken = 0;
-    const text = el.firstChild!;
+    const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!;
     for (const w of (text.textContent ?? '').matchAll(/[^\s-]+-?/g)) {
       const range = document.createRange();
       range.setStart(text, w.index!);
@@ -1570,6 +1572,7 @@ async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}
       tall: row.top - r.bottom + (bottom - top) < 0
     };
   });
+  const shown = await seen();
   expect(shown.under, `${lang}: the refusal under Load's row`).toBeGreaterThanOrEqual(0);
   expect(shown.under).toBeLessThanOrEqual(8);
   expect(Math.abs(shown.left), `${lang}: at Load's left`).toBeLessThanOrEqual(0.5);
@@ -1583,6 +1586,33 @@ async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}
   else expect(shown.below, `${lang}: the refusal seen whole (${shown.below} px below what the dialog shows)`).toBeLessThanOrEqual(0.5);
   // and the dialog scrolled only where the refusal would have come out of sight
   expect(scrolled > 0, `${lang}: scrolled ${scrolled} px, only to bring the refusal into view`).toBe(shown.below + scrolled > 0.5);
+  // Load pressed again, the box as it was, so the refusal is the same:
+  // where the dialog scrolled to it, the player has scrolled back up first
+  // (to read the box again), Load still in view. Answered in sight once
+  // more, and said once more: a fresh line in the live region
+  if (scrolled > 0) {
+    await modal.evaluate((m) => (m.scrollTop = 0));
+    await loadButton(page, lang).scrollIntoViewIfNeeded();
+  }
+  const top1 = await scrollTop();
+  const words = await refusal(page, lang).textContent();
+  await refusal(page, lang).evaluate((el) => {
+    const w = window as unknown as { __said: string[] };
+    w.__said = [];
+    new MutationObserver((records) => {
+      for (const r of records) for (const n of r.addedNodes) if (n.textContent) w.__said.push(n.textContent);
+    }).observe(el, { childList: true, subtree: true });
+  });
+  if (page.viewportSize()!.width < 1000) await loadButton(page, lang).tap();
+  else await loadButton(page, lang).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __said: string[] }).__said), { message: `${lang}: said again` }).toEqual([words]);
+  await expect(refusal(page, lang)).toHaveText(words!);
+  const again = await seen();
+  expect(again.rowFromTop, `${lang}: pressed again, Load's row in view`).toBeGreaterThanOrEqual(-0.5);
+  if (again.tall) expect(again.rowFromTop, `${lang}: pressed again, Load's row at the top`).toBeLessThanOrEqual(0.5);
+  else expect(again.below, `${lang}: pressed again, the refusal seen whole (${again.below} px below what the dialog shows)`).toBeLessThanOrEqual(0.5);
+  if (still) expect((await scrollTop()) - top1, `${lang}: pressed again, nothing scrolls`).toBe(0);
+  expect(await loadAt(modal)).toEqual(load0);
   // an edit clears it: Load stays, and the refusal's place takes no room
   // (where the dialog scrolled, the box is brought back into view to edit it)
   await box(page, lang).fill('');

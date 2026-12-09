@@ -797,6 +797,14 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   const importText = useGame((s) => s.importText);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
+  // Load's presses it refused, counted: pressed again with the same
+  // refusal, the refusal is brought into view and said again (below)
+  const [refusals, setRefusals] = useState(0);
+  /** Load's press refused, for this reason ('' where another dialog says why) */
+  const refuse = (reason: string) => {
+    setError(reason);
+    if (reason) setRefusals((n) => n + 1);
+  };
   const t = useT();
   // the level and rating the puzzle in the box would show once loaded,
   // worked out as soon as it is pasted, so Reveal shows it at once, and
@@ -819,7 +827,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   // phone held sideways, a zoomed one) is brought into view, so pressing
   // Load is never answered out of sight: the dialog scrolls just enough to
   // show it, keeping Load's row in view; where it shows already, which is
-  // everywhere else, nothing moves
+  // everywhere else, nothing moves. So is the same refusal again, for each
+  // press, though its words have not changed: the player may have
+  // scrolled the dialog back up to read the box since
   useLayoutEffect(() => {
     const el = refusal.current;
     const modal = el?.closest<HTMLElement>('.modal');
@@ -832,7 +842,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     if (r.bottom <= bottom + 0.5) return;
     const by = Math.min(r.bottom + REFUSAL_CLEAR - bottom, row.getBoundingClientRect().top - Math.max(top, 0));
     if (by > 0) modal.scrollTop += by;
-  }, [error]);
+  }, [error, refusals]);
   // the line naming sudokui.app on the gauge's picture: the board picture's
   // footer tick, one remembered switch for both pictures (ShareImage.tsx)
   const [site, setSite] = useState(() => readChoice().footer);
@@ -861,7 +871,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     // candidates; its candidates come along as centre marks
     if (read.kind === 'grid') {
       const reason = importText(read.position);
-      if (reason) setError(reason);
+      if (reason) refuse(reason);
       else onClose();
       return;
     }
@@ -872,22 +882,22 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     if (read.kind === 'app') {
       const { opened, refused } = await openAppLink(read.link, 'import');
       if (opened) onClose();
-      else setError(refused ?? '');
+      else refuse(refused ?? '');
       return;
     }
     // a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach, or
     // the bare 81 characters (src/content/importLinks.ts)
     const link = read.link;
     if (!link) {
-      setError(unreadText(text, t));
+      refuse(unreadText(text, t));
       return;
     }
     if (!link.ok) {
-      setError(refusalText(link, t));
+      refuse(refusalText(link, t));
       return;
     }
     const reason = importPuzzle(link.puzzle, link.source && t(SOURCE_NAMES[link.source]));
-    if (reason) setError(reason);
+    if (reason) refuse(reason);
     else onClose();
   };
 
@@ -955,9 +965,10 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           it says why, never moves for it, and the box needs no room kept
           over the row; the refusal and the rating's stack never show
           together. On a screen too short to show it there, the dialog
-          scrolls to it (above) */}
+          scrolls to it (above). Its words come afresh for each press
+          refused, so the same refusal again is said again */}
       <p ref={refusal} className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
-        {error}
+        {error && <span key={refusals}>{error}</span>}
       </p>
       <h4 className="setting-group">{t('Scan a photo')}</h4>
       <ScanControls onDone={onClose} />
