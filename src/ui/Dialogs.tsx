@@ -1006,14 +1006,18 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
 function GaugeSave({ level, score, line, mark }: { level: Level; score: number; line: string; mark: boolean }) {
   const t = useT();
   const [file, setFile] = useState<File | null>(null);
-  const [done, setDone] = useState(false);
+  // "✓ Saved", in the room the words had: on a phone zoomed so far that
+  // they took a line of their own under Load, the shorter words would
+  // otherwise hop up beside Load and back under the pointer
+  const [done, setDone] = useState<{ width: number } | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
   // another figure: another picture, made now, and the control says what it does again
   useEffect(() => {
     let live = true;
     clearTimeout(timer.current);
-    setDone(false);
+    setDone(null);
     setFile(null);
     svgToPng(gaugeSvg({ level, score, line, mark, site: readChoice().footer }), GAUGE_SCALE)
       .then((png) => live && setFile(new File([png], gaugeFileName(level, score), { type: 'image/png' })))
@@ -1029,14 +1033,21 @@ function GaugeSave({ level, score, line, mark }: { level: Level; score: number; 
   const after = (outcome: Sent) => {
     countShare(outcome, 'gauge', level);
     if (outcome !== 'saved') return;
-    setDone(true);
+    setDone({ width: button.current?.getBoundingClientRect().width ?? 0 });
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setDone(false), 2000);
+    timer.current = setTimeout(() => setDone(null), 2000);
   };
   // straight from the tap: the file is made, so nothing is awaited before the sheet opens or the download starts
   const send = () => (sheet ? void sendFile(file).then(after) : after(saveFile(file)));
   return (
-    <button type="button" className="import-save" onClick={send} title={t('A picture of the rating gauge, with the level and the score')}>
+    <button
+      ref={button}
+      type="button"
+      className="import-save"
+      onClick={send}
+      title={t('A picture of the rating gauge, with the level and the score')}
+      style={done ? { minWidth: done.width } : undefined}
+    >
       {done ? `✓ ${t('Saved')}` : sheet ? t('Share as a picture') : t('Save as a picture')}
     </button>
   );

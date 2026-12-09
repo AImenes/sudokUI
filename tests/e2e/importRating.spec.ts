@@ -24,11 +24,14 @@
  * it too; and nothing in the dialog moves as it appears. The link is as
  * wide as its words, on one line beside Load in each language at 320 px,
  * so a tap that just misses Load saves nothing and counts nothing. On a
+ * phone zoomed to 150% or 200%, where its words no longer fit beside Load,
+ * it takes a line of its own under Load, its words whole, and Load and the
+ * line still stay where they were. On a
  * phone whose share sheet takes files it hands the picture to the sheet,
  * straight from the tap, as the board's picture goes; and where the
  * browser cannot make the picture there is no link at all.
  */
-import { test, expect, Page, Download } from '@playwright/test';
+import { test, expect, Page, Download, Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { gaugeSvg, GAUGE_SCALE, type GaugePicture } from '../../src/ui/gaugeImage';
@@ -404,6 +407,94 @@ for (const { lang, root, menu, title, label } of [
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
   });
+}
+
+/**
+ * Where Load's row, the line and the link are, from the box's top and the
+ * dialog's left edge, so a dialog that scrolls as the box is filled reads
+ * the same; and whether anything runs past the box's right edge, which is
+ * the dialog's content edge
+ */
+const rowOf = (modal: Locator) =>
+  modal.evaluate((m) => {
+    const box = m.querySelector('textarea')!.getBoundingClientRect();
+    const at = (el: Element | null) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: Math.round((r.left - box.left) * 10) / 10, y: Math.round((r.top - box.top) * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, right: r.right };
+    };
+    const link = m.querySelector('.import-save');
+    let lines = 0;
+    if (link) {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      lines = new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size;
+    }
+    const [load, line] = [at(m.querySelector('.import-actions > button')), at(m.querySelector('.import-rating'))];
+    return { load, line, link: at(link), lines, edge: box.right, sideways: document.documentElement.scrollWidth > window.innerWidth };
+  });
+
+// a phone zoomed to 200% and to 150% (Chrome's and Safari's page zoom lay
+// the page out this narrow): the line takes two lines' room, the link a
+// line of its own under Load, never a word broken, and nothing Load's
+// pointer is on moves as they come or as the link says it saved
+for (const width of [180, 240]) {
+  for (const { lang, root, menu, title, label, saved } of [
+    { lang: 'English', root: '/', menu: 'Import', title: 'Import a puzzle', label: 'Save as a picture', saved: '✓ Saved' },
+    { lang: 'Norwegian', root: '/nb/', menu: 'Importer', title: 'Importer en oppgave', label: 'Lagre bilde', saved: '✓ Lagret' },
+    { lang: 'Spanish', root: '/es/', menu: 'Importar', title: 'Importar un sudoku', label: 'Guardar imagen', saved: '✓ Guardada' }
+  ]) {
+    test.describe(`on a phone zoomed to ${width} px, in ${lang}`, () => {
+      test.use({ viewport: { width, height: Math.round(width * 2.05) }, hasTouch: true, isMobile: true });
+
+      test('Load and the line stay where they were as the rating and the link come, the link whole and inside the dialog', async ({ page }) => {
+        const { lines } = await watchApi(page);
+        await page.addInitScript(() => {
+          localStorage.setItem('sudokui-welcomed', '1');
+          // the longest figure a level shows: without uniqueness, marked
+          localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { useUniqueness: false }, version: 2 }));
+        });
+        await page.goto(`${root}#p=${EASY}`);
+        await expect(page.locator('svg.board')).toBeVisible();
+        await page.locator('.menu-row button', { hasText: menu }).click();
+        const modal = page.getByRole('dialog', { name: title });
+        await expect(modal).toBeVisible();
+        const before = await rowOf(modal);
+        // Load inside the dialog, even where its words take two lines
+        expect(before.load!.right).toBeLessThanOrEqual(before.edge + 0.5);
+        expect(before.sideways).toBe(false);
+        await modal.locator('textarea').fill(WAPO);
+        await expect(modal.locator('.import-rating')).toHaveText(/ · HoDoKu 2226\*/, { timeout: 15_000 });
+        const control = modal.getByRole('button', { name: label });
+        await expect(control).toBeVisible();
+        const after = await rowOf(modal);
+        expect(after.load).toEqual(before.load);
+        expect(after.line).toEqual(before.line);
+        // the link: its words whole, on one line, as wide as they are, after
+        // Load (beside it, or on a line of its own under it), inside the dialog
+        expect(after.lines).toBe(1);
+        const hug = await hugOf(page);
+        expect(hug.wordsLeft - hug.left).toBeLessThanOrEqual(1);
+        expect(hug.right - hug.wordsRight).toBeLessThanOrEqual(1);
+        const link = after.link!;
+        const l = after.load!;
+        expect(link.x >= l.x + l.w || link.y >= l.y + l.h).toBe(true);
+        expect(link.right).toBeLessThanOrEqual(after.edge + 0.5);
+        expect(after.sideways).toBe(false);
+        // saved: the link says so in the room its words had, and nothing moves
+        const [download] = await Promise.all([page.waitForEvent('download'), control.click()]);
+        expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-2226.png');
+        await expect(modal.getByRole('button', { name: saved })).toBeVisible();
+        const done = await rowOf(modal);
+        expect(done.load).toEqual(before.load);
+        expect(done.line).toEqual(before.line);
+        expect(done.link).toEqual(link);
+        await expect(control).toBeVisible({ timeout: 4_000 });
+        expect((await rowOf(modal)).link).toEqual(link);
+        await expect.poll(() => lines.map((x) => x.event)).toEqual(['rated', 'shared']);
+      });
+    });
+  }
 }
 
 for (const { name, use } of [

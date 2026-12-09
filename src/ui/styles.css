@@ -2334,27 +2334,35 @@ html .assist-zone .zone-note.gone {
   color: var(--danger-text);
 }
 
+/* a dialog narrower than its widest line ("Urettferdig · HoDoKu 1800*",
+   about 180 px with the wider fonts, in a dialog 72 px narrower than the
+   window): a phone zoomed to 150% or more. The line keeps two lines'
+   room there, so Load still never moves as it fills */
+@media (max-width: 279.98px) {
+  .import-rating {
+    min-height: 3em;
+  }
+}
+
 /* the Import dialog's quiet extra, once a rating shows: the rating gauge
    as a picture (Dialogs.tsx, GaugeSave). Small muted words, underlined as
    a link, never a button's fill, at the far end of Load's row, after Load
-   in the tab order. Load's row keeps to one line and Load keeps its size;
-   the control is as wide as its words and no wider, so a tap that just
-   misses Load lands on nothing, and it is centred on Load, never taller
-   than it, so nothing in the dialog moves as it appears. Its words fit on
-   one line beside Load at 320 px in each language, with the wider fonts
-   too; were they ever to need two, they wrap inside it */
+   in the tab order. The control is as wide as its words and no wider, so
+   a tap that just misses Load lands on nothing. Its words fit on one line
+   beside Load at 320 px in each language, with the wider fonts too, and
+   there it is centred on Load, no taller than it, so nothing in the
+   dialog moves as it appears. Where they do not fit (a phone zoomed to
+   150% or more), the row wraps and the control takes a line of its own
+   under Load, never breaking a word: Load's row is aligned to its top, so
+   Load stays where it was whatever comes after it, and Load itself may
+   wrap its words rather than run past the dialog's edge */
 .hint-actions.import-actions {
-  flex-wrap: nowrap;
-  align-items: center;
-}
-
-.hint-actions.import-actions > button:first-child {
-  flex: none;
+  align-items: flex-start;
 }
 
 .hint-actions .import-save {
   flex: 0 1 auto;
-  min-width: 0;
+  align-self: center;
   margin: 0 0 0 auto;
   min-height: 24px;
   padding: 0;
@@ -2368,7 +2376,6 @@ html .assist-zone .zone-note.gone {
   text-align: right;
   text-decoration: underline;
   text-underline-offset: 2px;
-  overflow-wrap: anywhere;
 }
 
 .hint-actions button.import-save:hover {
