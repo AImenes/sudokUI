@@ -54,6 +54,7 @@ import * as namesNb from './locales/names.nb';
 import * as namesEs from './locales/names.es';
 import { pageWords } from '../ratePage/words';
 import type { PageTables } from '../ratePage/words';
+import { msg } from './i18n';
 
 export const SITE = 'https://sudokui.app';
 
@@ -273,7 +274,7 @@ ${noscript(lt)}
                 result.hidden = true;
                 error.textContent =
                   failed > 1 && navigator.onLine !== false
-                    ? ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Reload the page and try again.'))}
+                    ? ${JSON.stringify(appWord(lt.lang, msg('The rating could not be worked out here. Reload the page and try again.')))}
                     : ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Check your connection and try again.'))};
               }
             );
