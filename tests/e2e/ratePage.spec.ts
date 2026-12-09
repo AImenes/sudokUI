@@ -565,7 +565,12 @@ const fitOf = (page: Page) =>
       .filter((e) => !e.closest('.rated-crux'))
       .filter((e) => e.getBoundingClientRect().height < 24)
       .map((e) => e.textContent);
-    return { outside, broken, small, sideways: document.documentElement.scrollWidth > window.innerWidth };
+    // the box's label: a site's name on one line ("f-puzzles" would break at its hyphen on a narrow phone)
+    const names = [...document.querySelectorAll<HTMLElement>('.rate label .name')].map((e) => ({
+      name: e.textContent,
+      lines: new Set([...e.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size
+    }));
+    return { outside, broken, small, names, sideways: document.documentElement.scrollWidth > window.innerWidth };
   });
 
 for (const lang of ['en', 'nb', 'es'] as const) {
@@ -583,6 +588,7 @@ for (const lang of ['en', 'nb', 'es'] as const) {
       expect(fit.broken, 'words whole').toBe(0);
       expect(fit.small, 'targets of 24 px or more').toEqual([]);
       expect(fit.sideways, 'nothing sideways').toBe(false);
+      expect(fit.names, "the label's site names whole").toEqual([{ name: 'f-puzzles', lines: 1 }]);
       // the gauge as wide as the column allows, up to its own size, and the line under it
       const gauge = (await result(page).locator('.rated-gauge svg').boundingBox())!;
       expect(gauge.width).toBeLessThanOrEqual(300.5);
