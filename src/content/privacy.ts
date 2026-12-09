@@ -253,7 +253,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
     name: 'Privacidad',
     title: 'Privacidad: qué envía sudokUI',
     description:
-      'Qué envía sudokUI en línea: dos líneas anónimas por partida, una por algo compartido o dificultad consultada; nunca tu IP, ni cuenta ni cookies. Y qué activas.',
+      'Qué envía sudokUI: dos líneas anónimas por partida, una por algo compartido o dificultad consultada; nunca tu IP, ni cuenta ni cookies. Y qué activas.',
     h1: 'Qué envía sudokUI y qué conserva',
     lead:
       'sudokUI funciona en tu dispositivo. No tiene cuenta, ni aviso de cookies, ni publicidad, y por defecto no envía nada sobre ti. Esta página enumera todo lo que sale del dispositivo, exactamente.',

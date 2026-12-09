@@ -714,7 +714,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "Hvorfor tallet kan avvike fra HoDoKus",
-        "text": "Vanskelighetsgraden er summen av stegene i den ene løsningsstien løseren går. Der flere steg er verdt like mange poeng, kan løseren ta et som gjør mer, for eksempel en sløyfe som plasserer et tall i stedet for en som bare fjerner kandidater, og et steg som gjør mer, kan gjøre stien kortere. Samme oppgave kan derfor få lavere vanskelighetsgrad her enn i HoDoKu selv. Vanskelighetsgraden som vises, følger også innstillingen din for entydighet: med entydighetsteknikker slått av vurderes oppgaven uten dem, slik du spiller den."
+        "text": "Vanskelighetsgraden er summen av poengene for stegene i den ene løsningsstien løseren går. Der flere steg er verdt like mange poeng, kan løseren ta et som gjør mer, for eksempel en sløyfe som plasserer et tall i stedet for en som bare fjerner kandidater, og et steg som gjør mer, kan gjøre stien kortere. Samme oppgave kan derfor få lavere vanskelighetsgrad her enn i HoDoKu selv. Vanskelighetsgraden som vises, følger også innstillingen din for entydighet: med entydighetsteknikker slått av vurderes oppgaven uten dem, slik du spiller den."
       },
       {
         "title": "HoDoKus fem nivåer",
@@ -1947,14 +1947,14 @@ const nb: LearnLocale = {
           },
           {
             "when": "Siden da",
-            "what": "Samlende ideer tar over: nesten låste mengder viser at de bøyde wingene er én regel, mengdelogikk viser at fisk, delmengder og kjeder er én telleidé, og poengskalaen i Sudoku Explainer blir den felles målestokken for vanskelighet."
+            "what": "Samlende ideer tar over: nesten låste mengder viser at de bøyde wingene er én regel, mengdelogikk viser at fisk, delmengder og kjeder er én telleidé, og ett programs vurderingsskala blir den felles målestokken for vanskelighet."
           }
         ]
       },
       "see": {
         "heading": "Vanskelig å se er ikke vanskelig å forstå",
         "paragraphs": [
-          "Sudoku Explainer setter naket par til 3,0, X-Wing til 3,2 og skjult par til 3,4, selv om alle tre, i en rad eller kolonne, er ett og samme mønster sett fra ulike sider. Der får Turbot Fish 6,6, men andre guider, blant dem HoDoKu, lærer den bort tidlig. Slike vurderinger måler hvor vanskelig et mønster er å få øye på, ikke hvor dypt det er. Når du kjenner ideen, slutter et nytt mønster å være noe du må pugge, og blir noe kjent på et nytt sted.",
+          "En mye brukt vurderingsskala setter naket par til 3,0, X-Wing til 3,2 og skjult par til 3,4, selv om alle tre, i en rad eller kolonne, er ett og samme mønster sett fra ulike sider. Der får Turbot Fish 6,6, men andre guider, blant dem HoDoKu, lærer den bort tidlig. Slike vurderinger måler hvor vanskelig et mønster er å få øye på, ikke hvor dypt det er. Når du kjenner ideen, slutter et nytt mønster å være noe du må pugge, og blir noe kjent på et nytt sted.",
           "Let derfor etter ideer, ikke navn. Tell først: singler. Se så etter låste mengder: par og tripler i en enhet, et tall som er begrenset til skjæringen mellom en boks og en linje, ett tall som havner i de samme kolonnene i flere rader. Se deretter etter nesten låste mengder: en toverdirute er den minste nesten låste mengden og starten på hver wing og hver XY-Chain. Følg til slutt lenkene: et tall med to plasser i en enhet er en sterk lenke som venter på å bli en del av en kjede.",
           "Fanen Slik løser du viser hvordan de beste løserne ordner dette i praksis, og øvingsmodusen gir deg de fleste teknikkene, én om gangen, som det aller neste trekket."
         ],
@@ -2096,10 +2096,10 @@ const nb: LearnLocale = {
     "Open in the app": "Åpne i appen",
     "All techniques": "Alle teknikker",
     "Sudoku difficulty rating checker: how hard is your puzzle?": "Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og vanskelighetsgraden etter HoDoKu, og lagre måleren som bilde.",
+    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, og lagre måleren som bilde.",
     "Sudoku difficulty rating": "Vanskelighetsgrad i sudoku",
     "Sudoku difficulty checker": "Sjekk vanskelighetsgraden til en sudoku",
-    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Lim inn en sudoku og se hvor vanskelig den er: nivået, fra Lett til Ekstrem, og vanskelighetsgraden etter HoDoKu, på en måler du kan lagre som bilde. Det er gratis, og ingenting må installeres.",
+    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Lim inn en sudoku og se hvor vanskelig den er: nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, på en måler du kan lagre som bilde. Det er gratis, og ingenting må installeres.",
     "Rate your own sudoku": "Vurder din egen sudoku",
     "Rate this puzzle": "Vurder denne oppgaven",
     "Paste a puzzle: 81 characters, with 0 or . for empty cells": "Lim inn en oppgave: 81 tegn, med 0 eller . for tomme ruter",
@@ -2113,7 +2113,7 @@ const nb: LearnLocale = {
     "how this compares with HoDoKu": "sammenligningen med HoDoKu",
     "The five levels and two picks": "De fem nivåene og to smalere valg",
     "Level": "Nivå",
-    "Total score": "Vanskelighetsgrad",
+    "Total score": "HoDoKu-vanskelighetsgrad",
     "Typical techniques": "Typiske teknikker",
     "Score of every technique": "Poeng for hver teknikk",
     "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Poengene som legges til en oppgaves HoDoKu-vanskelighetsgrad hver gang løseren trenger teknikken, og hvor mange av oppgavene sudokUI lager som trenger den minst én gang (målt på {sample} oppgaver).",

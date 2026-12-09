@@ -766,7 +766,7 @@ const es: LearnLocale = {
       },
       {
         "title": "Por qué el número puede diferir del de HoDoKu",
-        "text": "La dificultad es la suma de los pasos de la única ruta que sigue el resolvedor. Donde varios pasos valen los mismos puntos, el resolvedor puede tomar uno que hace más, como un bucle que coloca un número en lugar de uno que solo elimina candidatos, y un paso que hace más puede acortar la ruta. Así, el mismo sudoku puede tener aquí una dificultad más baja que en el propio HoDoKu. La dificultad que se muestra también sigue tu ajuste de unicidad: con las técnicas de unicidad desactivadas, se calcula sin ellas, como lo juegas tú."
+        "text": "La dificultad es la suma de los puntos de los pasos de la única ruta que sigue el resolvedor. Donde varios pasos valen los mismos puntos, el resolvedor puede tomar uno que hace más, como un bucle que coloca un número en lugar de uno que solo elimina candidatos, y un paso que hace más puede acortar la ruta. Así, el mismo sudoku puede tener aquí una dificultad más baja que en el propio HoDoKu. La dificultad que se muestra también sigue tu ajuste de unicidad: con las técnicas de unicidad desactivadas, se calcula sin ellas, tal como juegas tú."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -777,7 +777,7 @@ const es: LearnLocale = {
         "text": "Nueva partida también ofrece dos opciones más acotadas: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. Deciden qué sudokus te tocan, pero el nivel que muestra un sudoku sigue siendo uno de los cinco."
       },
       {
-        "title": "Calcula la dificultad de cualquier sudoku",
+        "title": "Evalúa cualquier sudoku",
         "text": "Importa un sudoku de 81 caracteres o escríbelo a mano. sudokUI comprueba primero que tiene exactamente una solución y después calcula su dificultad, antes de que empieces a jugar."
       }
     ],
@@ -922,7 +922,7 @@ const es: LearnLocale = {
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "Sudoku: dificultad como en HoDoKu, en tu navegador | sudokUI",
-      "description": "sudokUI mide y explica la dificultad del sudoku con los puntos y el orden de HoDoKu en cualquier navegador: móvil, tableta, Mac o PC, incluso sin conexión.",
+      "description": "sudokUI mide la dificultad de cada sudoku y lo explica con los puntos y el orden de HoDoKu, en cualquier navegador: móvil, tableta, Mac o PC, sin conexión.",
       "h1": "Dificultad compatible con HoDoKu, en tu navegador",
       "lead": "sudokUI mide la dificultad de los sudokus y los explica como lo hace HoDoKu, sin instalar nada. Funciona en cualquier navegador, en el móvil, la tableta o el ordenador, y sigue funcionando sin conexión.",
       "sections": [
@@ -2010,14 +2010,14 @@ const es: LearnLocale = {
           },
           {
             "when": "Desde entonces",
-            "what": "Se imponen las ideas que unifican: los conjuntos casi bloqueados muestran que los wings doblados son una sola regla, la lógica de conjuntos muestra que los peces, los subconjuntos y las cadenas son una sola idea de recuento, y la escala de Sudoku Explainer se convierte en la vara de medir común de la dificultad."
+            "what": "Se imponen las ideas que unifican: los conjuntos casi bloqueados muestran que los wings doblados son una sola regla, la lógica de conjuntos muestra que los peces, los subconjuntos y las cadenas son una sola idea de recuento, y la escala de un programa se convierte en la vara de medir común de la dificultad."
           }
         ]
       },
       "see": {
         "heading": "Difícil de ver no es difícil de entender",
         "paragraphs": [
-          "Sudoku Explainer puntúa el Par desnudo con 3,0, el X-Wing con 3,2 y el Par oculto con 3,4, aunque en una fila o columna los tres son un mismo patrón visto desde lados distintos. Al Turbot Fish le da 6,6, y aun así otras guías, HoDoKu entre ellas, lo enseñan pronto. Las puntuaciones miden lo difícil que es ver un patrón, no lo profundo que es. Cuando conoces la idea, un patrón nuevo deja de ser algo que memorizar y se convierte en algo conocido en un sitio nuevo.",
+          "Una escala de valoración muy extendida da 3,0 al Par desnudo, 3,2 al X-Wing y 3,4 al Par oculto, aunque en una fila o columna los tres son un mismo patrón visto desde lados distintos. Al Turbot Fish le da 6,6, y aun así otras guías, HoDoKu entre ellas, lo enseñan pronto. Las puntuaciones miden lo difícil que es ver un patrón, no lo profundo que es. Cuando conoces la idea, un patrón nuevo deja de ser algo que memorizar y se convierte en algo conocido en un sitio nuevo.",
           "Así que recorre la cuadrícula por ideas, no por nombres. Primero cuenta: únicos. Luego busca bloqueos: pares y tríos en una unidad, un número encerrado en la intersección de una caja y una línea, un número que se alinea en las mismas columnas a lo largo de varias filas. Luego busca casi bloqueos: las casillas bivalor son el conjunto casi bloqueado más pequeño y el punto de partida de todo wing y de toda XY-Chain. Luego sigue los enlaces: un número con dos sitios en una unidad es un enlace fuerte esperando a que lo encadenen.",
           "La pestaña Cómo resolver muestra el orden que siguen en realidad los mejores jugadores, y el modo de práctica te pone delante la mayoría de las técnicas, de una en una, justo como tu siguiente jugada."
         ],
@@ -2176,7 +2176,7 @@ const es: LearnLocale = {
     "how this compares with HoDoKu": "cómo se compara con HoDoKu",
     "The five levels and two picks": "Los cinco niveles y dos opciones más acotadas",
     "Level": "Nivel",
-    "Total score": "Dificultad",
+    "Total score": "Dificultad HoDoKu",
     "Typical techniques": "Técnicas típicas",
     "Score of every technique": "Puntuación de cada técnica",
     "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Lo que suma cada técnica a la dificultad HoDoKu de un sudoku cada vez que el resolvedor la necesita, y cuántos de los sudokus que genera sudokUI la necesitan al menos una vez (medido en {sample} sudokus).",

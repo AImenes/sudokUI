@@ -40,13 +40,14 @@ import * as namesEs from '../src/content/locales/names.es';
 const HOST = 'localhost:4173';
 
 /**
- * The other puzzle sites Import reads links from, and the guide a worked
- * example was taken from, however they are written: the app and the pages
- * name none of them (the owner, 9 December 2026: "remove the competitors
- * names, and just say other sudoku services"). Import still reads their
- * links; only their names are gone from what people read.
+ * The other puzzle sites Import reads links from, the guide a worked
+ * example was taken from, and the program whose rating scale the Intuition
+ * guide quotes, however they are written: the app and the pages name none
+ * of them (the owner, 9 December 2026: "remove the competitors names, and
+ * just say other sudoku services"; only HoDoKu is credited). Import still
+ * reads their links; only their names are gone from what people read.
  */
-const OTHER_SITES = /sudoku ?pad|f-?puzzles|sudoku ?exchange|sudoku\.coach|sudoku ?wiki/gi;
+const OTHER_SITES = /sudoku ?pad|f-?puzzles|sudoku ?exchange|sudoku\.coach|sudoku ?wiki|sudoku ?explainer/gi;
 const namedSites = (text: string) => [...text.matchAll(OTHER_SITES)].map((m) => m[0]);
 /** a file of the repository as text */
 const text = (file: string) => new TextDecoder().decode(readFileSync(file));
@@ -357,7 +358,7 @@ describe('the page in a search result', () => {
       lang: 'nb',
       url: '/nb/sudoku-difficulty-rating/',
       title: 'Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er',
-      description: 'Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og vanskelighetsgraden etter HoDoKu, og lagre måleren som bilde.',
+      description: 'Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, og lagre måleren som bilde.',
       h1: 'Sjekk vanskelighetsgraden til en sudoku',
       nav: 'Vanskelighetsgrad',
       home: 'Sjekk vanskelighetsgraden til en sudoku'
