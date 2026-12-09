@@ -275,7 +275,7 @@ export function previewOff(puzzle: string, noUniqueness: boolean): Promise<Previ
 }
 
 /** a rating asked of the background worker: its answer, or undefined where none came */
-function askWorker<T extends 'rated' | 'previewed'>(req: Omit<RateRequest, 'id'>, type: T): Promise<Extract<WorkerResponse, { type: T }> | undefined> {
+function askWorker<T extends 'rated' | 'previewed'>(req: Omit<Extract<RateRequest, { kind: 'rate' | 'preview' }>, 'id'>, type: T): Promise<Extract<WorkerResponse, { type: T }> | undefined> {
   let w: Worker;
   try {
     w = getWorker(false);

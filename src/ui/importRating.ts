@@ -37,61 +37,19 @@
 // ImportDialog): a rating worked out but not revealed counts nothing, nor
 // does "Rating…", nor a puzzle Load refuses, which has none.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useGame, keptGame, shownRating, readPosition } from '../state/gameStore';
+import { useGame, keptGame, shownRating } from '../state/gameStore';
 import type { GameInfo, PlainRating, ShownRating } from '../state/gameStore';
 import { useSettings } from '../state/settings';
 import { previewOff } from '../state/pools';
 import type { Previewed } from '../engine/worker';
-import { parsePencilGrid, givensOf } from '../content/textGrid';
-import type { TextPosition } from '../content/textGrid';
-import { puzzleFromLink, findUrl } from '../content/importLinks';
-import type { LinkResult } from '../content/importLinks';
-import { readAppLink, isAppAddress } from '../content/share';
-import type { AppLink } from '../content/share';
+import { readImportText, targetOf } from '../content/importRead';
+import type { ImportTarget } from '../content/importRead';
 import { linkLock } from './links';
 import { useTelemetry } from '../state/telemetry';
 import type { Level } from '../engine/ratings';
 
-/**
- * What the text in the Import box is, read in the order Load puzzle reads
- * it (ImportDialog's doImport): a position drawn as text (a pencil-mark
- * grid, a HoDoKu library string, or the 81 characters with their
- * candidates); an address of the app's own (sudokui.app, or `host`, this
- * copy's); else whatever src/content/importLinks.ts makes of it, a link
- * from another site or the bare 81 characters, null when nothing.
- */
-export type ImportText =
-  | { kind: 'grid'; position: TextPosition }
-  | { kind: 'app'; link: AppLink }
-  | { kind: 'link'; link: LinkResult | null };
-
-export function readImportText(text: string, host: string): ImportText {
-  const position = parsePencilGrid(text);
-  if (position) return { kind: 'grid', position };
-  const url = findUrl(text.trim());
-  const own = url && isAppAddress(url, host) && readAppLink(url);
-  if (own) return { kind: 'app', link: own };
-  return { kind: 'link', link: puzzleFromLink(text) };
-}
-
-/**
- * The puzzle Load puzzle would open for a text, dots for its empty cells,
- * and whether Load may bring back a game of it the page holds instead of
- * opening it afresh (keptGame): a position drawn as text, or a position
- * link (#s=), always opens a new game (importText, loadPosition); a
- * puzzle's string or link brings back the game kept of it.
- */
-export interface ImportTarget {
-  puzzle: string;
-  resumes: boolean;
-  /**
-   * What Load opens instead where it refuses `puzzle`: the puzzle in a
-   * position link's address (/p/, #p=), when the position reads but its
-   * givens cannot be played (openAppLink, which then opens the puzzle
-   * under it from the start)
-   */
-  fallback?: ImportTarget;
-}
+export { readImportText } from '../content/importRead';
+export type { ImportText, ImportTarget } from '../content/importRead';
 
 /**
  * The puzzle Load would open for the text, or null when it would open
@@ -100,21 +58,13 @@ export interface ImportTarget {
  * address without a position, which names a day. A position shared on a
  * day's address (the Share dialog writes /daily/<date>#s=…) opens as a
  * game of its own givens, as on any other address; if those cannot be
- * played, Load opens the day's puzzle, which shows nothing here.
+ * played, Load opens the day's puzzle, which shows nothing here. Read as
+ * the rating page reads it (src/content/importRead.ts), the lock aside.
  */
 export function importTarget(text: string, host: string): ImportTarget | null {
   const read = readImportText(text, host);
-  if (read.kind === 'grid') return { puzzle: givensOf(read.position), resumes: false };
-  if (read.kind === 'link') return read.link?.ok ? { puzzle: read.link.puzzle, resumes: true } : null;
-  const link = read.link;
-  if (linkLock(link)) return null;
-  // a position link opens its own givens; one that cannot be read, or whose
-  // givens Load refuses, leaves the puzzle in its address (openAppLink)
-  const position = link.position ? readPosition(link.position) : null;
-  const givens = position && !('refused' in position) ? position.cells.map((c) => (c.given ? String(c.value) : '.')).join('') : null;
-  const under: ImportTarget | null = !link.daily && !link.advent && link.puzzle ? { puzzle: link.puzzle.cells, resumes: true } : null;
-  if (!givens) return under;
-  return under ? { puzzle: givens, resumes: false, fallback: under } : { puzzle: givens, resumes: false };
+  if (read.kind === 'app' && linkLock(read.link)) return null;
+  return targetOf(read);
 }
 
 /**

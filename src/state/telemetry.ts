@@ -71,7 +71,8 @@ import { bucketOf, localDateKey } from '../content/dailies';
 import { playedFrom, type PlayedFrom } from './dailyStats';
 import { play } from './play';
 
-export const TELEMETRY_API = '/api/t';
+export { TELEMETRY_API, deliver } from './beacon';
+import { deliver } from './beacon';
 /** the most events one request carries: what the Worker turns into points at most */
 export const BATCH_MAX = 25;
 /** where the opt-in's queue and date live, only while the switch is on */
@@ -192,30 +193,6 @@ function drop(): void {
 const optedIn = () => useSettings.getState().countPlays && !useSettings.getState().dontCount;
 const leftOut = () => useSettings.getState().dontCount;
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
-
-/**
- * Sends a batch: sendBeacon, which the browser delivers even as the tab
- * closes, else fetch with keepalive. True when the browser took the
- * beacon or the server answered 2xx; a beacon's fate past that is not
- * known, which an estimate can bear.
- */
-export async function deliver(events: PlayEvent[]): Promise<boolean> {
-  const body = JSON.stringify(events);
-  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
-  if (typeof nav?.sendBeacon === 'function') {
-    try {
-      if (nav.sendBeacon(TELEMETRY_API, new Blob([body], { type: 'application/json' }))) return true;
-    } catch {
-      // a browser that refuses the beacon still has fetch
-    }
-  }
-  try {
-    const res = await fetch(TELEMETRY_API, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 let flushing = false;

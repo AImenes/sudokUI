@@ -28,11 +28,10 @@ import { cruxIndex } from '../engine/generator';
 import { timeVerdict, timeBand, percentileText, MODE_LABEL, SolveMode } from '../content/solveTimes';
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
-import { looksLikeGrid } from '../content/textGrid';
+import { SOURCE_NAMES, refusalText, unreadText } from '../content/importWords';
 import { readImportText, useImportRating, countRatingCheck } from './importRating';
 import { openAppLink, lockedLine } from './links';
 import { useToday } from './useToday';
-import type { LinkRefusal, LinkSource, VariantMark } from '../content/importLinks';
 import { dailyNumber, localDateKey, dailyClosed, standingOf } from '../content/dailies';
 import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLine';
 import { adventNo } from '../content/advent';
@@ -791,76 +790,6 @@ export function ScanControls({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** the sites a link can come from, as the notice names them (src/content/importLinks.ts) */
-const SOURCE_NAMES: Record<LinkSource, string> = {
-  sudokupad: 'SudokuPad',
-  fpuzzles: 'f-puzzles',
-  sudokuexchange: 'Sudoku Exchange',
-  sudokucoach: 'sudoku.coach',
-  sudokui: msg('a sudokUI link')
-};
-
-/** what a variant puzzle carries, as the refusal lists it */
-const VARIANT_LABELS: Record<VariantMark, string> = {
-  diagonals: msg('diagonals'),
-  antiknight: msg('an anti-knight rule'),
-  antiking: msg('an anti-king rule'),
-  disjointgroups: msg('disjoint groups'),
-  nonconsecutive: msg('a non-consecutive rule'),
-  extraregions: msg('extra regions'),
-  irregularregions: msg('irregular regions'),
-  windoku: msg('windoku regions'),
-  parity: msg('odd and even cells'),
-  thermometers: msg('thermometers'),
-  palindromes: msg('palindromes'),
-  renban: msg('renban lines'),
-  whispers: msg('whisper lines'),
-  betweenlines: msg('between lines'),
-  regionsumlines: msg('region sum lines'),
-  entropiclines: msg('entropic lines'),
-  lines: msg('lines'),
-  killercages: msg('killer cages'),
-  cages: msg('cages'),
-  littlekillers: msg('little killer sums'),
-  sandwiches: msg('sandwich sums'),
-  xsums: msg('X-sums'),
-  skyscrapers: msg('skyscrapers'),
-  kropki: msg('kropki dots'),
-  xv: msg('XV pairs'),
-  clones: msg('clones'),
-  arrows: msg('arrows'),
-  quadruples: msg('quadruples'),
-  minmax: msg('minimum and maximum cells'),
-  cosmetics: msg('text and shapes'),
-  shapes: msg('shapes on the grid'),
-  negative: msg('negative constraints'),
-  fog: msg('fog of war'),
-  other: msg('other rules')
-};
-
-/** why a link gave no puzzle, in words */
-function refusalText(r: LinkRefusal, t: Translator): string {
-  const site = t(SOURCE_NAMES[r.source]);
-  switch (r.reason) {
-    case 'short-id':
-      return r.source === 'sudokupad'
-        ? t(
-            'This SudokuPad link is a short id that only SudokuPad can look up. Use a link that carries the puzzle itself, sudokupad.app/scl… or sudokupad.app/fpuzzles…, or paste the puzzle as a string.'
-          )
-        : t('This {site} link is a short id that only the site can look up. Use a link that carries the puzzle itself, or paste the puzzle as a string.', { site });
-    case 'variant':
-      return t('This is a variant puzzle ({list}); sudokUI plays classic sudoku only.', {
-        list: r.found.slice(0, 4).map((mark) => t(VARIANT_LABELS[mark])).join(', ')
-      });
-    case 'size':
-      return t('This puzzle is not 9×9; sudokUI plays classic 9×9 sudoku only.');
-    case 'unreadable':
-      return t('The puzzle in this {site} link could not be read.', { site });
-    case 'no-puzzle':
-      return t('This {site} link carries no puzzle.', { site });
-  }
-}
-
 export function ImportDialog({ onClose }: { onClose: () => void }) {
   const importPuzzle = useGame((s) => s.importPuzzle);
   const importText = useGame((s) => s.importText);
@@ -923,11 +852,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     // the bare 81 characters (src/content/importLinks.ts)
     const link = read.link;
     if (!link) {
-      setError(
-        looksLikeGrid(text)
-          ? t('The pencil-mark grid could not be read: it needs 9 rows of 9 cells, each a digit or its candidates.')
-          : t('A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.')
-      );
+      setError(unreadText(text, t));
       return;
     }
     if (!link.ok) {

@@ -13,6 +13,7 @@ import type { PositionRefusal, GameInfo } from '../state/gameStore';
 import { dailyPuzzle } from '../engine/daily';
 import { translator } from '../content/i18n';
 import { clockOf } from '../content/share';
+import { positionRefusalText } from '../content/importWords';
 import type { AppLink } from '../content/share';
 import { localDateKey, dateOfKey, loadDailies, findDaily, dailyNumber, dailyLocked, dayAfter, dayName } from '../content/dailies';
 import { loadAdvent, findDoor, calendarYears } from '../content/advent';
@@ -328,11 +329,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom): Promise<LinkOp
   }
   const position = link.position ? openPosition(link.position) : null;
   if (position === true) return { opened: true };
-  const refusal = position === 'cut'
-    ? t('This link looks cut off, so the entries and marks it shared could not be loaded')
-    : position
-      ? t('The entries and marks this link shared could not be read')
-      : null;
+  const refusal = position ? positionRefusalText(position, t) : null;
   const positionRefused = () => {
     if (refusal) useGame.setState({ notice: refusal });
   };

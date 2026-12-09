@@ -7,6 +7,7 @@
 import {
   attemptFor,
   cleanTechniques,
+  cruxIndex,
   fitForLevel,
   hits,
   limitFor,
@@ -19,6 +20,7 @@ import { parseGrid } from './board';
 import { justify, Move, Budget } from './justify';
 import { Level, LevelPick, Tech, TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER } from './ratings';
 import { puzzleFault } from './validity';
+import type { PuzzleFault } from './validity';
 
 export interface PoolEntry {
   puzzle: string;
@@ -48,6 +50,8 @@ export type WorkerRequest =
   | { id: number; kind: 'rate'; puzzle: string; noUniqueness: boolean }
   /** the rating the Import dialog shows before a puzzle is loaded: checked as Load checks it first (previewRating) */
   | { id: number; kind: 'preview'; puzzle: string; noUniqueness: boolean }
+  /** the rating page's rating of a pasted puzzle, with its crux, or why Load would refuse it (explainRating) */
+  | { id: number; kind: 'explain'; puzzle: string }
   | { id: number; kind: 'cancel' };
 
 export type WorkerResponse =
@@ -59,14 +63,19 @@ export type WorkerResponse =
   /** null when the puzzle could not be rated (not one solution) */
   | { id: number; type: 'rated'; rating: { score: number; level: Level } | null }
   /** null where Load would refuse the puzzle */
-  | { id: number; type: 'previewed'; preview: Previewed | null };
+  | { id: number; type: 'previewed'; preview: Previewed | null }
+  | { id: number; type: 'explained'; answer: Explained };
 
-export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'rate' | 'preview' }>;
+export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'rate' | 'preview' | 'explain' }>;
 export type JustifyRequest = Extract<WorkerRequest, { kind: 'justify' }>;
-export type RateRequest = Extract<WorkerRequest, { kind: 'rate' | 'preview' }>;
+export type RateRequest = Extract<WorkerRequest, { kind: 'rate' | 'preview' | 'explain' }>;
 
-/** Serve a rate request: the puzzle rated in full in the order asked for; a preview's as previewRating has it. */
+/** Serve a rate request: the puzzle rated in full in the order asked for; a preview's as previewRating has it, the rating page's as explainRating has it. */
 export function serveRate(req: RateRequest, post: (msg: WorkerResponse) => void): void {
+  if (req.kind === 'explain') {
+    post({ id: req.id, type: 'explained', answer: explainRating(req.puzzle) });
+    return;
+  }
   if (req.kind === 'preview') {
     post({ id: req.id, type: 'previewed', preview: previewRating(req.puzzle, req.noUniqueness) });
     return;
@@ -108,6 +117,31 @@ export function previewRating(puzzle: string, noUniqueness: boolean): Previewed 
   if (!hodoku) return null;
   const shown = noUniqueness && usesUniqueness(hodoku) ? ratePuzzle(puzzle, NO_UNIQUENESS_ORDER) : hodoku;
   return shown && { score: shown.score, level: shown.level, hodoku: { score: hodoku.score, level: hodoku.level } };
+}
+
+/**
+ * What the rating page (src/ratePage/ratePage.ts) gets back for a pasted
+ * puzzle: why Load would refuse it (src/engine/validity.ts; `unrated`, the
+ * one solution found but no rating), or its published rating, HoDoKu's
+ * figure with the uniqueness techniques on, as Load rates it
+ * (gameStore.ts, validatePuzzle) and as HoDoKu rates, and the technique of
+ * its crux: the single most expensive step of the solving path, as the
+ * Steps panel marks it (generator.ts, cruxIndex). The page keeps the crux
+ * to itself until the visitor asks for it. Nothing else of the path, and
+ * nothing of the solution.
+ */
+export type Explained =
+  | { fault: PuzzleFault }
+  | { unrated: true }
+  | { score: number; level: Level; crux: Tech | null };
+
+export function explainRating(puzzle: string): Explained {
+  const fault = puzzleFault(puzzle);
+  if (fault) return { fault };
+  const rating = ratePuzzle(puzzle, SOLVE_ORDER);
+  if (!rating) return { unrated: true };
+  const at = cruxIndex(rating.steps);
+  return { score: rating.score, level: rating.level, crux: at >= 0 ? rating.steps[at].tech : null };
 }
 
 /** Serve a justify request: the position rebuilt from the message, the verdict posted. */
@@ -232,7 +266,7 @@ if (typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined') {
       serveJustify(req, (msg) => postMessage(msg));
       return;
     }
-    if (req.kind === 'rate' || req.kind === 'preview') {
+    if (req.kind === 'rate' || req.kind === 'preview' || req.kind === 'explain') {
       serveRate(req, (msg) => postMessage(msg));
       return;
     }

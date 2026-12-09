@@ -3,8 +3,8 @@
 // (pasting it into Import, src/ui/importRating.ts), and the owner wants
 // creators to be able to put the speedometer in their thumbnails: "The
 // main thing here is the speedometer." So the picture is the app's gauge
-// (RatingGauge.tsx: its five arcs, in its geometry, the needle at the
-// puzzle's place, dialAngle, standing still), under it the level and the
+// (dial.ts, as RatingGauge.tsx draws it: its five arcs, in its geometry,
+// the needle at the puzzle's place, dialAngle, standing still), under it the level and the
 // score as the Import dialog's line says them, in large type (with the
 // line's mark, a small *, where the line has it), and, small, unless the
 // player turned that line off, sudokui.app. Nothing else: no technique, no
@@ -23,7 +23,7 @@
 // the board's picture goes, saved as a file or, on a phone, through the
 // share menu (Dialogs.tsx, RatingStack); it is never sent to sudokui.app.
 import { LEVELS, type Level } from '../engine/ratings';
-import { DIAL, GAP, SEG, dialAngle } from './RatingGauge';
+import { DIAL, GAP, SEG, dialAngle } from './dial';
 
 /** each level's arc: the light themes' mid tones of the app's gauge (styles.css, .gauge-arc) */
 export const ARC_COLOURS: Record<Level, string> = {
@@ -127,6 +127,19 @@ export function lineSize(line: string, mark = false): number {
   return Math.min(LINE_SIZE, Math.floor(room / em));
 }
 
+/** the dial's drawing: each arc, the needle at `angle` and the hub, over their dark outline */
+function dialShapes(angle: number): string {
+  const needle = `x1="${CX}" y1="${CY}" x2="${CX - NEEDLE}" y2="${CY}" transform="rotate(${Math.round(angle * 1000) / 1000} ${CX} ${CY})"`;
+  return `<g class="outline" opacity="${INK_OPACITY}" fill="${INK}" stroke="${INK}" stroke-width="${2 * OUTLINE}" stroke-linejoin="round" stroke-linecap="round">
+${LEVELS.map((_, i) => `<path d="${band(i)}"/>`).join('\n')}
+<line ${needle} stroke-width="${NEEDLE_WIDTH + 2 * OUTLINE}"/>
+<circle cx="${CX}" cy="${CY}" r="${HUB}"/>
+</g>
+${LEVELS.map((l, i) => `<path class="arc level-${l.toLowerCase()}" d="${band(i)}" fill="${ARC_COLOURS[l]}"/>`).join('\n')}
+<line class="needle" ${needle} stroke="${LIGHT}" stroke-width="${NEEDLE_WIDTH}" stroke-linecap="round"/>
+<circle class="hub" cx="${CX}" cy="${CY}" r="${HUB}" fill="${LIGHT}"/>`;
+}
+
 /** the picture as an SVG document: the gauge, the level and the score, and the site's name when asked for */
 export function gaugeSvg(p: GaugePicture): string {
   const angle = dialAngle(p.level, p.score);
@@ -135,7 +148,6 @@ export function gaugeSvg(p: GaugePicture): string {
   const baseline = CY + HUB + OUTLINE + 22 + 0.74 * size;
   const siteBaseline = baseline + 0.26 * size + 10 + SITE_SIZE;
   const height = Math.ceil((p.site ? siteBaseline + 0.3 * SITE_SIZE : baseline + 0.26 * size) + PAD);
-  const needle = `x1="${CX}" y1="${CY}" x2="${CX - NEEDLE}" y2="${CY}" transform="rotate(${Math.round(angle * 1000) / 1000} ${CX} ${CY})"`;
   const words = (attrs: string) =>
     `<text x="${CX}" y="${f(baseline)}" font-size="${size}" ${attrs}>${esc(p.line)}${p.mark ? `<tspan font-size="${f(size * 0.6)}" dy="${f(-size * 0.32)}">*</tspan>` : ''}</text>`;
   const site = (attrs: string) => `<text x="${CX}" y="${f(siteBaseline)}" font-size="${SITE_SIZE}" ${attrs}>${SITE}</text>`;
@@ -143,14 +155,7 @@ export function gaugeSvg(p: GaugePicture): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GAUGE_WIDTH} ${height}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
 <style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;text-anchor:middle}</style>
-<g class="outline" opacity="${INK_OPACITY}" fill="${INK}" stroke="${INK}" stroke-width="${2 * OUTLINE}" stroke-linejoin="round" stroke-linecap="round">
-${LEVELS.map((_, i) => `<path d="${band(i)}"/>`).join('\n')}
-<line ${needle} stroke-width="${NEEDLE_WIDTH + 2 * OUTLINE}"/>
-<circle cx="${CX}" cy="${CY}" r="${HUB}"/>
-</g>
-${LEVELS.map((l, i) => `<path class="arc level-${l.toLowerCase()}" d="${band(i)}" fill="${ARC_COLOURS[l]}"/>`).join('\n')}
-<line class="needle" ${needle} stroke="${LIGHT}" stroke-width="${NEEDLE_WIDTH}" stroke-linecap="round"/>
-<circle class="hub" cx="${CX}" cy="${CY}" r="${HUB}" fill="${LIGHT}"/>
+${dialShapes(angle)}
 <g class="words">
 ${words(`fill="${INK}" stroke="${INK}" stroke-width="${f(size * 0.16)}" stroke-linejoin="round" opacity="${WORD_INK_OPACITY}"`)}
 ${words(`fill="${LIGHT}"`)}
@@ -158,6 +163,20 @@ ${p.site ? `${site(`fill="${INK}" stroke="${INK}" stroke-width="${f(SITE_SIZE * 
 </g>
 </svg>
 `;
+}
+
+/**
+ * The dial alone, as the picture draws it, without its words: the rating
+ * page's gauge (src/ratePage/ratePage.ts), whose level and score stand
+ * under it as text. Decoration, hidden from assistive technology: the
+ * words say it all
+ */
+export function dialSvg(level: Level, score: number): string {
+  const height = Math.ceil(CY + HUB + OUTLINE + PAD);
+  const edge = R_OUT + OUTLINE + PAD;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CX - edge} 0 ${2 * edge} ${height}" aria-hidden="true" focusable="false">
+${dialShapes(dialAngle(level, score))}
+</svg>`;
 }
 
 /** the file's name: the level in English and the score, sudokui-rating-hard-773.png */
