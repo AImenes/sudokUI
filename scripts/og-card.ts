@@ -7,17 +7,24 @@
  * pencil mark and the eliminated candidates are shown in red — the same
  * visual language the app uses for hints.
  *
- * Usage: npx vite-node scripts/og-card.ts <out.svg> [en|nb|es]
+ * Usage: npx vite-node scripts/og-card.ts <out.svg> [en|nb|es] [position]
  * (public/og-card.png is English; og-card.nb.png and og-card.es.png carry
  * the same card in Norwegian and Spanish for /nb/ and /es/.)
  * Then rasterise to 1200x630 PNG (e.g. headless Chrome --screenshot).
+ *
+ * With a position (81 characters, the board's digits and dots as the card
+ * shows them), the card is drawn from it instead of a new puzzle, so a
+ * card's words can change while its board stays: the solver goes on from
+ * there to the X-Wing, and the run stops if the board it reaches is not
+ * the one given.
  */
 import { writeFileSync } from 'node:fs';
 import { parseGrid, gridToString } from '../src/engine/board';
 import { generateWhere, requiresTechnique } from '../src/engine/generator';
 import { findNextStep, applyStep } from '../src/engine/humanSolver';
 
-const res = generateWhere(requiresTechnique('X_WING'), 400);
+const given = process.argv[4];
+const res = given ? { puzzle: given } : generateWhere(requiresTechnique('X_WING'), 400);
 if (!res) throw new Error('no X-Wing puzzle found in budget');
 
 const g = parseGrid(res.puzzle);
@@ -27,6 +34,7 @@ while (step && step.tech !== 'X_WING') {
   step = findNextStep(g);
 }
 if (!step || !step.primary?.length) throw new Error('X-Wing step not reached');
+if (given && gridToString(g) !== gridToString(parseGrid(given))) throw new Error(`the solver placed digits before the X-Wing: ${gridToString(g)}`);
 
 const digit = step.primary[0].digit;
 const pattern = new Set(step.primary.map((p) => p.cell));
@@ -38,7 +46,7 @@ console.log(`X-Wing on ${digit}s, cells ${[...pattern]}, elims ${[...elims]}`);
 const WORDS: Record<string, { tagline: string; lines: string[] }> = {
   en: { tagline: 'Play · Practise · Rate', lines: ['77 solving techniques, explainable hints,', 'shareable puzzles. Free &amp; open source.'] },
   nb: { tagline: 'Spill · Øv · Vurder', lines: ['77 teknikker med hint som forklarer.', 'Gratis, uten reklame, åpen kildekode.'] },
-  es: { tagline: 'Juega · Practica · Puntúa', lines: ['77 técnicas con pistas que lo explican.', 'Gratis, sin anuncios, de código abierto.'] }
+  es: { tagline: 'Juega · Practica · Evalúa', lines: ['77 técnicas con pistas que lo explican.', 'Gratis, sin anuncios, de código abierto.'] }
 };
 const words = WORDS[process.argv[3] ?? 'en'];
 if (!words) throw new Error('language: en, nb or es');

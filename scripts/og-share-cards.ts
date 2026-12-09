@@ -65,11 +65,11 @@ const WORDS: Record<Lang, { rank: (n: number, of: number) => string; lines: [str
     lines: ['Free, with hints that explain every step.', 'Works offline. No ads, no account.']
   },
   nb: {
-    rank: (n, of) => `Vanskelighetsgrad ${n} av ${of}`,
+    rank: (n, of) => `Nivå ${n} av ${of}`,
     lines: ['Gratis, med hint som forklarer hvert steg.', 'Virker uten nett. Ingen reklame, ingen konto.']
   },
   es: {
-    rank: (n, of) => `Dificultad ${n} de ${of}`,
+    rank: (n, of) => `Nivel ${n} de ${of}`,
     lines: ['Gratis, con pistas que explican cada paso.', 'Funciona sin conexión, sin anuncios ni cuenta.']
   }
 };

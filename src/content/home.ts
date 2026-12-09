@@ -160,7 +160,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ogTitle: 'sudokUI: sudoku gratis, entrenador de técnicas y cálculo de dificultad',
     ogDescription:
       'Juega al sudoku, mide la dificultad HoDoKu de cualquier sudoku y practica 61 técnicas de resolución con pistas que explican cada paso. Gratis, sin anuncios y funciona sin conexión.',
-    ogImageAlt: 'sudokUI: juega, practica y puntúa sudokus. Un tablero con un patrón de X-Wing resaltado.',
+    ogImageAlt: 'sudokUI: juega, practica y evalúa sudokus. Un tablero con un patrón de X-Wing resaltado.',
     appDescription:
       'App de sudoku gratuita y de código abierto que mide la dificultad HoDoKu de cualquier sudoku y enseña 61 técnicas de resolución con nombre propio, con pistas que explican cada paso.',
     requirements: 'Requiere JavaScript',
