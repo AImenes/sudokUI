@@ -3,7 +3,7 @@
 import { Level, LevelPick, LEVELS, Tech, practiceCeiling, subPick } from '../engine/ratings';
 import type { Grid } from '../engine/board';
 import type { Move, Budget } from '../engine/justify';
-import type { PoolEntry, WorkerRequest, WorkerResponse } from '../engine/worker';
+import type { PoolEntry, RateRequest, WorkerRequest, WorkerResponse } from '../engine/worker';
 import { play } from './play';
 
 // v13: the AIC filed with the Nice Loops (docs/rating-chains.md), which
@@ -258,11 +258,28 @@ export function justifyMove(
  * rated.
  */
 export function ratePuzzleOff(puzzle: string, noUniqueness = true): Promise<{ score: number; level: Level } | null> {
+  return rateOnWorker({ kind: 'rate', puzzle, noUniqueness }).then((rating) => rating ?? null);
+}
+
+/**
+ * The rating Load puzzle would show for a puzzle pasted into Import, for
+ * a player who does or does not use uniqueness (worker.ts, previewRating),
+ * worked out by the background worker: checking and rating a puzzle can
+ * take seconds, and the dialog must not wait. Null where Load would refuse
+ * the puzzle; undefined where no worker answered (there is none, or it
+ * died; the next request has a fresh one), so the caller may ask again.
+ */
+export function previewOff(puzzle: string, noUniqueness: boolean): Promise<{ score: number; level: Level } | null | undefined> {
+  return rateOnWorker({ kind: 'preview', puzzle, noUniqueness });
+}
+
+/** a rating asked of the background worker: its answer, or undefined where none came */
+function rateOnWorker(req: Omit<RateRequest, 'id'>): Promise<{ score: number; level: Level } | null | undefined> {
   let w: Worker;
   try {
     w = getWorker(false);
   } catch {
-    return Promise.resolve(null);
+    return Promise.resolve(undefined);
   }
   const id = nextId++;
   return new Promise((resolve) => {
@@ -277,8 +294,8 @@ export function ratePuzzleOff(puzzle: string, noUniqueness = true): Promise<{ sc
     w.addEventListener('message', listener);
     forget = onDeath(w, () => {
       w.removeEventListener('message', listener);
-      resolve(null);
+      resolve(undefined);
     });
-    w.postMessage({ id, kind: 'rate', puzzle, noUniqueness } satisfies WorkerRequest);
+    w.postMessage({ id, ...req } satisfies WorkerRequest);
   });
 }

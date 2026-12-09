@@ -522,6 +522,21 @@ without them. Now what that player sees is true for them:
   The figure is kept out of the save on purpose: a save another page
   compares (main.tsx, `clockOnly`) never changes for it, and a reload
   works it out again, in milliseconds for most puzzles.
+- **Before a puzzle is loaded.** The Import dialog shows, under its box,
+  the level and the score the top bar would show once the puzzle in the
+  box is loaded, for the player's setting (src/ui/importRating.ts;
+  suggested by a player's video, who pasted puzzles only to read their
+  rating): a game the page holds, which Load brings back, by its own
+  figure (`keptGame`); any other puzzle by the background worker's
+  `preview` request (`previewOff`, `previewRating`), which checks it as
+  Load does (src/engine/validity.ts, shared with `validatePuzzle`), rates
+  it HoDoKu's way and, for a player without uniqueness, again without
+  them where its path takes a uniqueness step. It answers with the figure
+  alone, no technique and no step, and nothing is loaded, kept or sent.
+  Counting a sparse grid's solutions can take seconds, so the whole check
+  runs in the worker, a moment after the box is still; an answer for text
+  the box no longer holds is dropped. What Load refuses, a daily's or a
+  door's address, and a game whose difficulty is hidden show nothing.
 - **The daily and the doors stay as published.** They are the same
   puzzle for everyone, and their rating in dailies.json and advent.json,
   on the public pages and in the share lines stays as published. A

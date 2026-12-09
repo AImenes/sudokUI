@@ -18,6 +18,7 @@ import { transformPuzzle } from './transform';
 import { parseGrid } from './board';
 import { justify, Move, Budget } from './justify';
 import { Level, LevelPick, Tech, TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER } from './ratings';
+import { puzzleFault } from './validity';
 
 export interface PoolEntry {
   puzzle: string;
@@ -45,6 +46,8 @@ export type WorkerRequest =
   | { id: number; kind: 'justify'; values: string; cands: number[]; move: Move; budget?: Budget; noUniqueness?: boolean }
   /** a puzzle's rating, with or without the uniqueness techniques: off the main thread, since a hard one takes a second */
   | { id: number; kind: 'rate'; puzzle: string; noUniqueness: boolean }
+  /** the rating the Import dialog shows before a puzzle is loaded: checked as Load checks it first (previewRating) */
+  | { id: number; kind: 'preview'; puzzle: string; noUniqueness: boolean }
   | { id: number; kind: 'cancel' };
 
 export type WorkerResponse =
@@ -53,21 +56,43 @@ export type WorkerResponse =
   | { id: number; type: 'done'; entry: PoolEntry }
   | { id: number; type: 'failed'; attempts: number }
   | { id: number; type: 'justified'; tech: Tech | null; direct: boolean; steps: number }
-  /** null when the puzzle could not be rated (not one solution) */
+  /** null when the puzzle could not be rated (not one solution), or a preview's puzzle would be refused */
   | { id: number; type: 'rated'; rating: { score: number; level: Level } | null };
 
-export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'rate' }>;
+export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'rate' | 'preview' }>;
 export type JustifyRequest = Extract<WorkerRequest, { kind: 'justify' }>;
-export type RateRequest = Extract<WorkerRequest, { kind: 'rate' }>;
+export type RateRequest = Extract<WorkerRequest, { kind: 'rate' | 'preview' }>;
 
-/** Serve a rate request: the puzzle rated in full in the order asked for. */
+/** Serve a rate request: the puzzle rated in full in the order asked for; a preview's as previewRating has it. */
 export function serveRate(req: RateRequest, post: (msg: WorkerResponse) => void): void {
+  if (req.kind === 'preview') {
+    post({ id: req.id, type: 'rated', rating: previewRating(req.puzzle, req.noUniqueness) });
+    return;
+  }
   const r = ratePuzzle(req.puzzle, req.noUniqueness ? NO_UNIQUENESS_ORDER : SOLVE_ORDER);
   post({ id: req.id, type: 'rated', rating: r ? { score: r.score, level: r.level } : null });
 }
 
 /** does a solve path take a uniqueness step: only then can its rating without them differ */
 export const usesUniqueness = (r: Rating): boolean => r.steps.some((s) => TECHS[s.tech].category === 'Uniqueness');
+
+/**
+ * The rating a puzzle opened by Load puzzle would show (the Import
+ * dialog's preview, src/ui/importRating.ts), or null where Load would
+ * refuse it: checked as Load checks it (validity.ts) and rated HoDoKu's
+ * way, as Load rates it (gameStore.ts, validatePuzzle); for a player who
+ * does not use uniqueness (noUniqueness), whose board shows the rating
+ * without it (playerRating.ts), rated again without it where its path
+ * takes a uniqueness step (a path without one is the same path either
+ * way, as toEntry has it). The figure alone: nothing of the path leaves.
+ */
+export function previewRating(puzzle: string, noUniqueness: boolean): { score: number; level: Level } | null {
+  if (puzzleFault(puzzle)) return null;
+  const hodoku = ratePuzzle(puzzle, SOLVE_ORDER);
+  if (!hodoku) return null;
+  const shown = noUniqueness && usesUniqueness(hodoku) ? ratePuzzle(puzzle, NO_UNIQUENESS_ORDER) : hodoku;
+  return shown && { score: shown.score, level: shown.level };
+}
 
 /** Serve a justify request: the position rebuilt from the message, the verdict posted. */
 export function serveJustify(req: JustifyRequest, post: (msg: WorkerResponse) => void): void {
@@ -191,7 +216,7 @@ if (typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined') {
       serveJustify(req, (msg) => postMessage(msg));
       return;
     }
-    if (req.kind === 'rate') {
+    if (req.kind === 'rate' || req.kind === 'preview') {
       serveRate(req, (msg) => postMessage(msg));
       return;
     }

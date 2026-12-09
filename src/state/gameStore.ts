@@ -14,10 +14,11 @@ import {
   gridToString,
   bit,
   PEERS,
-  UNITS,
   cellName
 } from '../engine/board';
-import { solve, countSolutions } from '../engine/bruteForce';
+import { solve } from '../engine/bruteForce';
+import { puzzleFault } from '../engine/validity';
+import type { PuzzleFault } from '../engine/validity';
 import { findNextStep, applyStep, ratePuzzle } from '../engine/humanSolver';
 import { Step } from '../engine/steps';
 import { walkFrames } from '../engine/hintFrames';
@@ -39,8 +40,9 @@ import { doorDate, doorCounts, doorState } from '../content/season';
 import { justifyMove } from './pools';
 import { play } from './play';
 import { translator, msg } from '../content/i18n';
+import type { Translator } from '../content/i18n';
 import type { TextPosition } from '../content/textGrid';
-import { formatPencilGrid } from '../content/textGrid';
+import { formatPencilGrid, givensOf } from '../content/textGrid';
 import { allowedBy } from '../content/earlier';
 
 export type EntryMode = 'digit' | 'corner' | 'center' | 'color';
@@ -2799,7 +2801,7 @@ export const useGame = create<GameStore>()(
       },
 
       importText: (position) => {
-        const givens = position.values.map((v, i) => (v && position.given[i] ? String(v) : '.')).join('');
+        const givens = givensOf(position);
         const v = validatePuzzle(givens);
         if (!v.ok) return v.reason;
         // a game under way goes aside first (openOver), as for a link
@@ -3570,40 +3572,39 @@ export type PuzzleValidation =
  * Full pre-play validation of a puzzle string: well-formed, no conflicting
  * givens, exactly one solution (brute-force counted), then rated. Shared by
  * the import dialog, custom entry and URL seeding. Synchronous — rating a
- * hard puzzle can take a few hundred milliseconds.
+ * hard puzzle can take a few hundred milliseconds. The checks before the
+ * rating are src/engine/validity.ts's, which the Import dialog's preview
+ * runs in the worker.
  */
 export function validatePuzzle(puzzle: string): PuzzleValidation {
   // the reason is shown to the player, in their language
   const t = translator();
-  const clues = [...puzzle].filter((ch) => ch >= '1' && ch <= '9').length;
-  if (clues < 17) {
-    return {
-      ok: false,
-      reason: t(
-        clues === 1
-          ? 'Only {n} given. A puzzle needs at least 17 to have a unique solution.'
-          : 'Only {n} givens. A puzzle needs at least 17 to have a unique solution.',
-        { n: clues }
-      )
-    };
-  }
-  for (const unit of UNITS) {
-    const seen = new Set<string>();
-    for (const c of unit) {
-      const ch = puzzle[c];
-      if (ch < '1' || ch > '9') continue;
-      if (seen.has(ch)) return { ok: false, reason: t('Conflicting givens: two {digit}s share a row, column or box.', { digit: ch }) };
-      seen.add(ch);
-    }
-  }
-  const g = parseGrid(puzzle);
-  if (!g) return { ok: false, reason: t('That is not a valid puzzle.') };
-  const solutions = countSolutions(g, 2);
-  if (solutions === 0) return { ok: false, reason: t('The puzzle has no solution.') };
-  if (solutions > 1) return { ok: false, reason: t('The puzzle has more than one solution.') };
+  const fault = puzzleFault(puzzle);
+  if (fault) return { ok: false, reason: faultReason(t, fault) };
   const rating = ratePuzzle(parseGrid(puzzle)!);
   if (!rating) return { ok: false, reason: t('The puzzle could not be rated.') };
   return { ok: true, score: rating.score, level: rating.level };
+}
+
+/** why a puzzle cannot be played, in words (src/engine/validity.ts finds it) */
+function faultReason(t: Translator, f: PuzzleFault): string {
+  switch (f.fault) {
+    case 'few':
+      return t(
+        f.givens === 1
+          ? 'Only {n} given. A puzzle needs at least 17 to have a unique solution.'
+          : 'Only {n} givens. A puzzle needs at least 17 to have a unique solution.',
+        { n: f.givens }
+      );
+    case 'clash':
+      return t('Conflicting givens: two {digit}s share a row, column or box.', { digit: f.digit });
+    case 'unreadable':
+      return t('That is not a valid puzzle.');
+    case 'none':
+      return t('The puzzle has no solution.');
+    case 'several':
+      return t('The puzzle has more than one solution.');
+  }
 }
 
 /** Rate an imported puzzle; null unless it is a proper unique-solution
@@ -3611,4 +3612,34 @@ export function validatePuzzle(puzzle: string): PuzzleValidation {
 export function rateImport(puzzle: string): { score: number; level: Level } | null {
   const v = validatePuzzle(puzzle);
   return v.ok ? { score: v.score, level: v.level } : null;
+}
+
+/** a game the page holds, as far as keptGame looks at it */
+type Held = { info: GameInfo | null; won: boolean };
+
+/**
+ * The game that Load puzzle brings back where it was left when the
+ * puzzle is pasted into Import, its string or a link to it (importPuzzle;
+ * openAppLink in src/ui/links.ts), rather than opening the puzzle afresh:
+ * the one on the board, unsolved and no practice, unless a puzzle is
+ * being typed in over it; else, in resumeSetAside's order, the one behind
+ * a puzzle being typed in, the one set aside, and the one behind a puzzle
+ * being typed in that was set aside, on the same terms. Null when the
+ * puzzle would open as a new game. A game brought back shows its own
+ * rating, which an older build or a published daily may have given it,
+ * so the Import dialog's preview reads it from here (src/ui/importRating.ts).
+ */
+export function keptGame(
+  s: Held & { custom: boolean; customBackup: Held | null; setAside: (Held & { custom?: boolean; customBackup?: Held | null }) | null },
+  puzzle: string
+): GameInfo | null {
+  const p = puzzle.replace(/0/g, '.');
+  const same = (held: Held | null | undefined): GameInfo | null =>
+    held?.info && held.info.puzzle === p && !held.info.practiceTech && !held.won ? held.info : null;
+  if (!s.custom && same(s)) return s.info;
+  const behind = s.custom ? same(s.customBackup) : null;
+  if (behind) return behind;
+  const back = s.setAside;
+  if (back && !back.custom && same(back)) return back.info;
+  return back?.custom ? same(back.customBackup) : null;
 }

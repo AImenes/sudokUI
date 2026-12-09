@@ -28,9 +28,8 @@ import { cruxIndex } from '../engine/generator';
 import { timeVerdict, timeBand, percentileText, MODE_LABEL, SolveMode } from '../content/solveTimes';
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
-import { parsePencilGrid, looksLikeGrid } from '../content/textGrid';
-import { puzzleFromLink, findUrl } from '../content/importLinks';
-import { readAppLink, isAppAddress } from '../content/share';
+import { looksLikeGrid } from '../content/textGrid';
+import { readImportText, useImportRating } from './importRating';
 import { openAppLink, lockedLine } from './links';
 import { useToday } from './useToday';
 import type { LinkRefusal, LinkSource, VariantMark } from '../content/importLinks';
@@ -866,14 +865,17 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const t = useT();
+  // the level and rating the puzzle in the box would show once loaded, worked out before it is (importRating.ts)
+  const rating = useImportRating(text);
+  const ratingHidden = useSettings((s) => s.hideRating);
 
   const doImport = async () => {
+    const read = readImportText(text, window.location.host);
     // a position drawn as text (src/content/textGrid.ts): a pencil-mark
     // grid, a HoDoKu library string, or the 81 characters with their
     // candidates; its candidates come along as centre marks
-    const position = parsePencilGrid(text);
-    if (position) {
-      const reason = importText(position);
+    if (read.kind === 'grid') {
+      const reason = importText(read.position);
       if (reason) setError(reason);
       else onClose();
       return;
@@ -882,17 +884,15 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     // opens as it does when the link is opened (src/ui/links.ts): a
     // position with its entries and marks, a challenger's time, a day's
     // daily; its dialog says why one cannot be opened
-    const url = findUrl(text.trim());
-    const own = url && isAppAddress(url, window.location.host) && readAppLink(url);
-    if (own) {
-      const { opened, refused } = await openAppLink(own, 'import');
+    if (read.kind === 'app') {
+      const { opened, refused } = await openAppLink(read.link, 'import');
       if (opened) onClose();
       else setError(refused ?? '');
       return;
     }
     // a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach, or
     // the bare 81 characters (src/content/importLinks.ts)
-    const link = puzzleFromLink(text);
+    const link = read.link;
     if (!link) {
       setError(
         looksLikeGrid(text)
@@ -916,6 +916,8 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         {t(
           'Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.'
         )}
+        {/* (none while the difficulty is hidden: the line shows nothing then) */}
+        {!ratingHidden && ` ${t('Its level and HoDoKu rating show under the box before you load it.')}`}
       </p>
       <textarea
         rows={3}
@@ -926,6 +928,17 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         }}
         placeholder="..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3.."
       />
+      {/* one line, its room kept while it is empty, so nothing below it
+          moves when it fills: the Load button stays where the pointer is */}
+      {!ratingHidden && (
+        <p className="import-rating" aria-live="polite" aria-busy={rating.state === 'rating' || undefined}>
+          {rating.state === 'rating'
+            ? t('Rating…')
+            : rating.state === 'rated'
+              ? t('{level} · HoDoKu {score}', { level: t.level(rating.level), score: rating.score })
+              : null}
+        </p>
+      )}
       {error && <p className="dialog-error">{error}</p>}
       <div className="hint-actions">
         <button onClick={() => void doImport()}>{t('Load puzzle')}</button>
