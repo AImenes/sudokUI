@@ -66,6 +66,9 @@ export interface DayRow {
   /** a pasted puzzle's rating shown in the Import dialog (telemetry.ts, the `rated` line): no game, in none of the counts above; and by the level shown */
   ratingChecks: number;
   ratingChecksBy: Record<string, number>;
+  /** a pasted puzzle's rating shown on the rating page (the `rated` line whose source is `page`, from 9 December 2026), apart from Import's; and by the level shown */
+  pageChecks: number;
+  pageChecksBy: Record<string, number>;
 }
 
 /** the plan's numbers over some days */
@@ -104,6 +107,9 @@ export interface Totals {
   /** ratings checked in the Import dialog, and by the level shown */
   ratingChecks: number;
   ratingChecksBy: Record<string, number>;
+  /** ratings checked on the rating page, and by the level shown */
+  pageChecks: number;
+  pageChecksBy: Record<string, number>;
   /** starts and solves by kind of game and by language, practice included */
   startsBy: Record<string, number>;
   completedBy: Record<string, number>;

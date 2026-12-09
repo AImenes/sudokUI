@@ -38,6 +38,8 @@ import {
   RATE_LIMIT,
   EXTRA_RATE_LIMIT,
   SOURCES,
+  RATED_SOURCES,
+  EXTRA_EVENTS,
   APP_EVENTS,
   EVENT_NAMES,
   DOOR_SHARES,
@@ -86,6 +88,8 @@ import type { Daily } from '../src/content/dailies';
 import { PRIVACY, PRIVACY_URL } from '../src/content/privacy';
 import NB from '../src/content/locales/ui.nb';
 import ES from '../src/content/locales/ui.es';
+import nbLearn from '../src/content/locales/nb';
+import esLearn from '../src/content/locales/es';
 import { buildLearnPages, buildSitemap, SITE as PAGES_SITE } from '../src/content/learnPages';
 import { STATIC_ROUTES, ADVENT_URLS } from '../src/content/staticRoutes';
 import { HOME_LANGS } from '../src/content/home';
@@ -461,6 +465,41 @@ describe('the telemetry route', () => {
     // an event the route does not know is refused as before
     expect(checkEvent(rated({ event: 'rating' }))).toBeNull();
     expect(checkEvent(rated({ event: 'checked' }))).toBeNull();
+  });
+
+  it('takes a rating checked on the rating page by one more word for its source, page, on that line alone, and writes it in the source’s place', async () => {
+    // the rating page's line (src/ratePage/ratePage.ts, countRated): the same fields as Import's, its source page
+    const line = rated({ source: 'page' });
+    expect(RATED_SOURCES).toEqual([...SOURCES, 'page']);
+    expect(checkEvent(line)).toEqual({ ...line, offline: false, optin: false, returning: false });
+    // no start, solve or share says page, and the page's line takes nothing Import's does not
+    const none = memoryEvents();
+    for (const bad of [
+      good({ source: 'page' }),
+      good({ event: 'started', bucket: 0, source: 'page' }),
+      good({ event: 'started', bucket: 0, source: 'page', kind: 'new', lang: 'en' }),
+      shared({ source: 'page' }),
+      shared({ what: 'gauge', via: 'save', source: 'page' }),
+      rated({ source: 'page', puzzle: EASY }),
+      rated({ source: 'page', crux: 'X_WING' }),
+      rated({ source: 'page', score: 1348 }),
+      rated({ source: 'page', bucket: 1 }),
+      rated({ source: 'Page' }),
+      rated({ source: 'learn' })
+    ]) {
+      expect(checkEvent(bad), JSON.stringify(bad)).toBeNull();
+      expect((await handleTelemetry(post([bad]), none))!.status, JSON.stringify(bad)).toBe(400);
+    }
+    expect(none.points).toHaveLength(0);
+    // written as Import's are, the source in its own place, where the dashboard tells the two apart
+    const events = memoryEvents();
+    expect((await handleTelemetry(post([line, line, rated()]), events, { country: 'NO' }))!.status).toBe(204);
+    expect(events.points).toEqual([
+      { indexes: ['rated'], blobs: ['Hard', 'page', '1.0.0', 'NO', 'Hard'], doubles: [0, 2, 0, 0, 0, 0] },
+      { indexes: ['rated'], blobs: ['Hard', 'tab', '1.0.0', 'NO', 'Hard'], doubles: [0, 1, 0, 0, 0, 0] }
+    ]);
+    // and spends the budget of shares and ratings checked, never the games'
+    expect(EXTRA_EVENTS).toContain('rated');
   });
 
   it('writes a rating checked as a point of its own, the level again in the fifth blob, where the dashboard reads a line\u2019s kind', async () => {
@@ -1331,14 +1370,18 @@ describe('the dashboard', () => {
     expect(w.completed).toBe(6);
   });
 
-  it('counts the ratings checked in Import apart from every game: today so far and the last 7 days, by the level shown', () => {
+  it('counts the ratings checked in Import and on the rating page apart from every game, and from each other: today so far and the last 7 days, by the level shown', () => {
     const checks = [
       row('2026-10-13', 'rated', 'tab', { n: 4, kind: 'Hard' }),
       row('2026-10-13', 'rated', 'play', { n: 1, kind: 'Extreme' }),
       row('2026-10-12', 'rated', 'tab', { n: 3, kind: 'Hard' }),
       row('2026-10-11', 'rated', 'pwa', { n: 2, kind: 'Easy' }),
+      // the rating page's own, told apart by their source
+      row('2026-10-13', 'rated', 'page', { n: 6, kind: 'Hard' }),
+      row('2026-10-12', 'rated', 'page', { n: 2, kind: 'Unfair' }),
       // eight days back: out of the week
-      row('2026-10-05', 'rated', 'tab', { n: 9, kind: 'Medium' })
+      row('2026-10-05', 'rated', 'tab', { n: 9, kind: 'Medium' }),
+      row('2026-10-05', 'rated', 'page', { n: 7, kind: 'Medium' })
     ];
     const before = metricsOf(ROWS, NOW());
     const m = metricsOf([...ROWS, ...checks], NOW());
@@ -1347,32 +1390,43 @@ describe('the dashboard', () => {
     expect(m.week.ratingChecks).toBe(5);
     expect(m.week.ratingChecksBy).toEqual({ Hard: 3, Easy: 2 });
     expect(m.month.ratingChecks).toBe(14);
+    expect(m.today.pageChecks).toBe(6);
+    expect(m.today.pageChecksBy).toEqual({ Hard: 6 });
+    expect(m.week.pageChecks).toBe(2);
+    expect(m.week.pageChecksBy).toEqual({ Unfair: 2 });
+    expect(m.month.pageChecks).toBe(9);
     // no start, no solve, no landing, no share, and no day kept differs for them
+    const checksOf = new Set(['ratingChecks', 'ratingChecksBy', 'pageChecks', 'pageChecksBy']);
     for (const k of ['days', 'today', 'week', 'yesterday', 'month'] as const) {
-      const strip = (x: unknown) => JSON.parse(JSON.stringify(x, (key, v) => (key === 'ratingChecks' || key === 'ratingChecksBy' ? undefined : v)));
+      const strip = (x: unknown) => JSON.parse(JSON.stringify(x, (key, v) => (checksOf.has(key) ? undefined : v)));
       expect(strip(m[k]), k).toEqual(strip(before[k]));
     }
     // nor the days kept in the database (gameDays.ts): its query asks for starts and solves only, and a day's games read the same beside them
     expect(gameDaysQuery()).toContain("(index1 = 'started' OR index1 = 'completed')");
     expect(gameDaysOf([...ROWS, ...checks.filter((r) => ROWS.some((g) => g.day === r.day))])).toEqual(gameDaysOf(ROWS));
     const html = renderAdmin(m);
-    expect(html).toContain('<h3>Rating checks in Import</h3>');
-    expect(html).toContain('<thead><tr><th>Level shown</th><th>Today so far</th><th>Last 7 days</th></tr></thead>');
-    expect(html).toContain('<tr><td>Easy</td><td>0</td><td>2</td></tr>');
-    expect(html).toContain('<tr><td>Medium</td><td>0</td><td>0</td></tr>');
-    expect(html).toContain('<tr><td>Hard</td><td>4</td><td>3</td></tr>');
-    expect(html).toContain('<tr><td>Extreme</td><td>1</td><td>0</td></tr>');
-    expect(html).toContain('<tr><td>All</td><td>5</td><td>5</td></tr>');
+    expect(html).toContain('<h3>Rating checks</h3>');
+    expect(html).toContain(
+      '<thead><tr><th>Level shown</th><th>Import, today so far</th><th>Import, last 7 days</th><th>Rating page, today so far</th><th>Rating page, last 7 days</th></tr></thead>'
+    );
+    expect(html).toContain('<tr><td>Easy</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>Medium</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>Hard</td><td>4</td><td>3</td><td>6</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>Unfair</td><td>0</td><td>0</td><td>0</td><td>2</td></tr>');
+    expect(html).toContain('<tr><td>Extreme</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>All</td><td>5</td><td>5</td><td>6</td><td>2</td></tr>');
     // in What they play, after the games by kind and language; with how it is counted folded under it
-    expect(html.indexOf('<h3>Rating checks in Import</h3>')).toBeGreaterThan(html.indexOf('<h3>Games by kind and language, last 7 days</h3>'));
-    expect(html.indexOf('<h3>Rating checks in Import</h3>')).toBeGreaterThan(html.indexOf('<h2>What they play</h2>'));
+    expect(html.indexOf('<h3>Rating checks</h3>')).toBeGreaterThan(html.indexOf('<h3>Games by kind and language, last 7 days</h3>'));
+    expect(html.indexOf('<h3>Rating checks</h3>')).toBeGreaterThan(html.indexOf('<h2>What they play</h2>'));
     expect(html).toContain('<details class="about"><summary>How rating checks are counted</summary>');
     expect(html).toContain('A rating check is no start and no game');
+    expect(html).toContain("the page's line says it came from the page (its source, page), which is how the two columns are told apart");
+    expect(html).toContain("The rating page's Reveal the crux counts nothing.");
     // the plan's numbers and the every-day table are as they were without them
     expect(html).toContain('<dt>Completed, last 7 days</dt><dd>5</dd>');
     expect(html).toContain('<td>2026-10-12</td><td>10</td><td>5</td><td>1</td><td>3</td><td>0</td><td>1</td><td>5</td><td>0</td><td>3</td><td>1</td>');
     // a week with none shows zeros, never a gap
-    expect(renderAdmin(metricsOf([], NOW()))).toContain('<tr><td>All</td><td>0</td><td>0</td></tr>');
+    expect(renderAdmin(metricsOf([], NOW()))).toContain('<tr><td>All</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>');
   });
 
   it('renders the numbers and a sparkline, in plain HTML, its one script the copy button of the whole page as text', () => {
@@ -1901,9 +1955,9 @@ describe('the privacy page', () => {
   it('names the picture of the rating gauge among what is shared, made on the device and never sent, with one choice for the sudokui.app line of both pictures, in every language', () => {
     expect(SHARE_KINDS).toContain('gauge');
     const GAUGE = {
-      en: ['or a picture of the rating gauge, from Import)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures), is remembered on your device for the next picture'],
-      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, vanskelighetsgraden og poengsummen og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene), huskes på enheten din til neste bilde'],
-      es: ['o una imagen del indicador de dificultad, desde Importar)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes), se recuerda en tu dispositivo para la próxima imagen']
+      en: ['or a picture of the rating gauge, from Import or the rating page)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures, whether made in the Share dialog, in Import or on the rating page), is remembered on your device for the next picture'],
+      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer eller nettsiden «Vanskelighetsgrad i sudoku»)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, vanskelighetsgraden og poengsummen og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene, enten det gjøres i delingsvinduet, i Importer eller på nettsiden «Vanskelighetsgrad i sudoku»), huskes på enheten din til neste bilde'],
+      es: ['o una imagen del indicador de dificultad, desde Importar o la página de dificultad)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir, en Importar o en la página de dificultad), se recuerda en tu dispositivo para la próxima imagen']
     };
     for (const lang of HOME_LANGS) {
       const share = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes(GAUGE[lang][0])));
@@ -1912,38 +1966,44 @@ describe('the privacy page', () => {
     }
   });
 
-  it('says what a rating checked in Import sends, once per puzzle while the page is open, and what it never does, in a section of its own, in every language', () => {
+  it('says that a rating shows only once Reveal rating is pressed, what one shown sends, once per puzzle while the page is open, and what it never does, in a section of its own, in every language', () => {
     expect(APP_EVENTS).toContain('rated');
     const RATED = {
       en: [
         'Checking a puzzle’s rating in Import',
-        'the app sends one line while online: that a rating was checked, the level shown, whether the app runs installed, as the app from Google Play, or in a browser tab, and the app’s version',
+        'the app works out its level and HoDoKu rating on your device, and shows them before you load it only when you press “Reveal rating”; from then until the dialog closes, it shows the rating of each puzzle you paste',
+        'When it shows one, the app sends one line while online: that a rating was checked, the level shown, whether the app runs installed, as the app from Google Play, or in a browser tab, and the app’s version',
         'Not the puzzle, not its score, not where it came from',
-        'once per puzzle while the page is open: changing the box without changing the puzzle, pasting the same puzzle again or opening Import again sends nothing more',
+        'A puzzle pasted without pressing “Reveal rating” sends nothing',
+        'The line goes once per puzzle while the page is open: changing the box without changing the puzzle, pasting the same puzzle again or opening Import again sends nothing more',
         'which puzzles were counted is kept in memory only, so nothing is stored on your device',
-        'A puzzle the app cannot load shows no rating and sends nothing',
+        'A puzzle the app cannot load shows no rating and sends nothing, and with the difficulty hidden while playing, Import offers no rating and sends nothing',
         'the server adds the country and keeps the count for three months',
         'It counts no game',
         'Offline, or with this device left out of the counts, nothing is sent and nothing is kept'
       ],
       nb: [
-        'Sjekke en oppgaves poengsum i Importer',
-        'sender appen én linje mens du er på nett: at en poengsum ble sjekket, vanskelighetsgraden som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
+        'Sjekke en oppgaves vanskelighetsgrad i Importer',
+        'regner appen ut vanskelighetsgraden og HoDoKu-poengsummen på enheten din, og viser dem før du laster den inn bare når du trykker «Vis vanskelighetsgrad»; fra da av og til vinduet lukkes, viser den vanskelighetsgraden for hver oppgave du limer inn',
+        'Når den viser en, sender appen én linje mens du er på nett: at en vanskelighetsgrad ble sjekket, vanskelighetsgraden som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
         'Ikke oppgaven, ikke poengsummen, ikke hvor den kom fra',
-        'én gang per oppgave mens siden er åpen: å endre feltet uten å endre oppgaven, lime inn den samme oppgaven igjen eller åpne Importer på nytt sender ikke mer',
+        'En oppgave som limes inn uten at du trykker «Vis vanskelighetsgrad», sender ingenting',
+        'Linjen sendes én gang per oppgave mens siden er åpen: å endre feltet uten å endre oppgaven, lime inn den samme oppgaven igjen eller åpne Importer på nytt sender ikke mer',
         'hvilke oppgaver som er telt, huskes bare i minnet, så ingenting lagres på enheten din',
-        'En oppgave appen ikke kan laste inn, viser ingen poengsum og sender ingenting',
+        'En oppgave appen ikke kan laste inn, viser ingen vanskelighetsgrad og sender ingenting, og mens vanskelighetsgraden er skjult under spillet, tilbyr Importer ingen og sender ingenting',
         'legger tjeneren til landet og beholder tallet i tre måneder',
         'Den teller ikke som et spill',
         'Uten nett, eller når denne enheten holdes utenfor tellingen, sendes ingenting og ingenting beholdes'
       ],
       es: [
-        'Consultar la puntuación de un sudoku en Importar',
-        'la app envía una línea mientras estás en línea: que se consultó una puntuación, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
+        'Consultar la dificultad de un sudoku en Importar',
+        'la app calcula su nivel y su puntuación HoDoKu en tu dispositivo, y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues',
+        'Cuando muestra una, la app envía una línea mientras estás en línea: que se consultó una dificultad, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
         'Ni el sudoku, ni su puntuación, ni de dónde vino',
-        'una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más',
+        'Un sudoku pegado sin pulsar «Ver dificultad» no envía nada',
+        'La línea se envía una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más',
         'qué sudokus se han contado se recuerda solo en memoria, así que no se guarda nada en tu dispositivo',
-        'Un sudoku que la app no puede cargar no muestra puntuación y no envía nada',
+        'Un sudoku que la app no puede cargar no muestra dificultad y no envía nada, y con la dificultad oculta durante la partida, Importar no ofrece ninguna y no envía nada',
         'el servidor añade el país y conserva el recuento durante tres meses',
         'No cuenta como una partida',
         'Sin conexión, o con este dispositivo fuera del recuento, no se envía ni se guarda nada'
@@ -1951,9 +2011,9 @@ describe('the privacy page', () => {
     };
     /** the switch that leaves a device out names the rating check's line too */
     const LEFT_OUT = {
-      en: 'nor the line for a rating you check in Import or for a link or a picture you share (below)',
-      nb: 'heller ikke linjen for en poengsum du sjekker i Importer eller for en lenke eller et bilde du deler (se under)',
-      es: 'ni la de una puntuación que consultas en Importar ni la de un enlace o una imagen que compartes (más abajo)'
+      en: 'nor the line for a rating you check in Import or on the rating page, or for a link or a picture you share (below)',
+      nb: 'heller ikke linjen for en vanskelighetsgrad du sjekker i Importer eller på nettsiden «Vanskelighetsgrad i sudoku», eller for en lenke eller et bilde du deler (se under)',
+      es: 'ni la de una dificultad que consultas en Importar o en la página de dificultad, ni la de un enlace o una imagen que compartes (más abajo)'
     };
     for (const lang of HOME_LANGS) {
       const c = PRIVACY[lang];
@@ -1962,6 +2022,68 @@ describe('the privacy page', () => {
       expect(section!.paragraphs, lang).toHaveLength(1);
       for (const words of RATED[lang].slice(1)) expect(section!.paragraphs[0], `${lang} ${words}`).toContain(words);
       expect(c.sections.flatMap((s) => s.paragraphs).join(' '), lang).toContain(LEFT_OUT[lang]);
+    }
+    // the button it names is the dialog's own, in each language
+    const BUTTON = { en: '“Reveal rating”', nb: '«Vis vanskelighetsgrad»', es: '«Ver dificultad»' };
+    const label = { en: 'Reveal rating', nb: NB['Reveal rating'], es: ES['Reveal rating'] };
+    for (const lang of HOME_LANGS) {
+      const said = BUTTON[lang];
+      expect(said.slice(1, -1), lang).toBe(label[lang]);
+      expect(PRIVACY[lang].sections.find((s) => s.heading === RATED[lang][0])!.paragraphs[0], lang).toContain(said);
+    }
+  });
+
+  it('says what the rating page sends for a rating it shows, that it rates on the device and fetches the engine only on Rate, what it reads of the app, and what it never does, in a section of its own, in every language', () => {
+    expect(RATED_SOURCES).toContain('page');
+    const PAGE = {
+      en: [
+        'Checking a puzzle’s rating on the rating page',
+        'The rating page, /sudoku-difficulty-rating/ (/nb/sudoku-difficulty-rating/, /es/sudoku-difficulty-rating/), rates a puzzle you paste when you press “Rate this puzzle”, with the app’s own engine, on your device: the page fetches the engine only then, and the puzzle is never sent anywhere',
+        'When it shows a rating, the page sends one line while online, the same line as Import’s but saying it came from the rating page: that a rating was checked, the level shown, that it was the rating page, and the app’s version',
+        'Not the puzzle, not its score, not its crux, not where it came from',
+        'The line goes once per puzzle while the page is open; which puzzles were counted is kept in memory only, and a reload starts afresh',
+        '“Reveal the crux” sends nothing',
+        'Saving or sharing the page’s picture of the rating gauge sends the share line above',
+        'The page reads two things the app keeps in this browser for sudokui.app: “Leave this device out of the counts”, so that with it on the page sends nothing, and the choice of the line naming sudokui.app on the picture',
+        'It counts no game',
+        'Offline nothing is sent and nothing is kept'
+      ],
+      nb: [
+        'Sjekke en oppgaves vanskelighetsgrad på nettsiden «Vanskelighetsgrad i sudoku»',
+        'regner ut vanskelighetsgraden til en oppgave du limer inn når du trykker «Vurder denne oppgaven», med appens egen motor, på enheten din: siden henter motoren først da, og oppgaven sendes aldri noe sted',
+        'at en vanskelighetsgrad ble sjekket, vanskelighetsgraden som ble vist, at det var denne siden, og appens versjon',
+        'Ikke oppgaven, ikke poengsummen, ikke nøkkeltrinnet, ikke hvor den kom fra',
+        '«Vis nøkkeltrinnet» sender ingenting',
+        '«Hold denne enheten utenfor tellingen», så siden ikke sender noe når den er på',
+        'Uten nett sendes ingenting og ingenting beholdes'
+      ],
+      es: [
+        'Consultar la dificultad de un sudoku en la página de dificultad',
+        'calcula la dificultad de un sudoku que pegas cuando pulsas «Puntuar este sudoku», con el propio motor de la app, en tu dispositivo: la página descarga el motor solo entonces, y el sudoku nunca se envía a ningún sitio',
+        'que se consultó una dificultad, el nivel mostrado, que fue esta página, y la versión de la app',
+        'Ni el sudoku, ni su puntuación, ni su paso clave, ni de dónde vino',
+        '«Ver el paso clave» no envía nada',
+        '«Dejar este dispositivo fuera del recuento», para no enviar nada si está encendido',
+        'Sin conexión, no se envía ni se guarda nada'
+      ]
+    };
+    for (const lang of HOME_LANGS) {
+      const section = PRIVACY[lang].sections.find((s) => s.heading === PAGE[lang][0]);
+      expect(section, lang).toBeDefined();
+      expect(section!.paragraphs, lang).toHaveLength(1);
+      for (const words of PAGE[lang].slice(1)) expect(section!.paragraphs[0], `${lang} ${words}`).toContain(words);
+    }
+    // the buttons and the switch it names are the page's and the app's own, in each language
+    const BUTTONS = {
+      en: { rate: 'Rate this puzzle', crux: 'Reveal the crux' },
+      nb: { rate: nbLearn.strings['Rate this puzzle'], crux: NB['Reveal the crux'] },
+      es: { rate: esLearn.strings['Rate this puzzle'], crux: ES['Reveal the crux'] }
+    };
+    for (const lang of HOME_LANGS) {
+      const text = PRIVACY[lang].sections.find((s) => s.heading === PAGE[lang][0])!.paragraphs[0];
+      const [open, close] = lang === 'en' ? ['“', '”'] : ['«', '»'];
+      expect(text, lang).toContain(`${open}${BUTTONS[lang].rate}${close}`);
+      expect(text, lang).toContain(`${open}${BUTTONS[lang].crux}${close}`);
     }
   });
 

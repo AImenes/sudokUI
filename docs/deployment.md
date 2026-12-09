@@ -173,6 +173,17 @@ LIVE_CHECK_BASE=http://localhost:4173 npx vite-node scripts/live-check.ts
 2. Under the domain's **SSL/TLS → Overview**: set mode to **Full (strict)**.
 3. **SSL/TLS → Edge Certificates**: enable **Always Use HTTPS**.
    (`.app` is an HSTS-preloaded TLD, so HTTPS is mandatory anyway.)
+4. **Web Analytics → Manage sudokui.app → Real User Measurements (RUM)**:
+   keep it **Disable**. Cloudflare may switch it on by itself ("Enable,
+   excluding visitor data in the EU"), and it had on 9 December 2026, when
+   the owner turned it off. On, Cloudflare injects its own script into every
+   page for visitors outside Europe, which sends the page's address, the
+   referrer, load timings and browser details to Cloudflare. The privacy page
+   promises "no third-party script" and lists everything that leaves the
+   device, so turning RUM on needs the privacy page (en, nb, es) changed in
+   the same step; for visitors in Norway or the rest of the EEA it would also
+   need consent. Search Console, not RUM, is where to watch how pages do in
+   search.
 
 ## CI vs deployment
 

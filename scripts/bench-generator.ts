@@ -4,7 +4,7 @@
 //
 //   npx vite-node scripts/bench-generator.ts          # 20 puzzles per band
 //   npx vite-node scripts/bench-generator.ts 50       # 50 per band
-import { generatePuzzle, generateFor, attemptFor, hits, clueCount, cruxEmpties } from '../src/engine/generator';
+import { generatePuzzle, generateFor, attemptFor, hits, clueCount, hardestEmpties } from '../src/engine/generator';
 import { ratePuzzle } from '../src/engine/humanSolver';
 import { gridToString } from '../src/engine/board';
 import { PICKS, LevelPick, inPick, pickLevel } from '../src/engine/ratings';
@@ -41,9 +41,9 @@ const stats = (xs: number[]) => {
       shares[p] = (shares[p] ?? 0) + 1;
       (rateTime[p] ??= []).push(c - b);
     }
-    if (cruxEmpties(r, clueCount(gridToString(g))) < 20) rejected++;
+    if (hardestEmpties(r, clueCount(gridToString(g))) < 20) rejected++;
   }
-  console.log(`\nOne attempt (${N} puzzles): dig ${ms(dig / N)}, full rating ${ms(rate / N)}, crux filter rejects ${((100 * rejected) / N).toFixed(1)}%\n`);
+  console.log(`\nOne attempt (${N} puzzles): dig ${ms(dig / N)}, full rating ${ms(rate / N)}, live-board filter rejects ${((100 * rejected) / N).toFixed(1)}%\n`);
   console.log('| Band | Share | Full rating, mean | p90 |');
   console.log('| --- | --- | --- | --- |');
   for (const level of PICKS) {

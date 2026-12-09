@@ -47,10 +47,15 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
   Eureka or HoDoKu notation (see [Text formats](#text-formats)), or **scan
   a photo** of a printed puzzle (camera or file; turned, tilted or mirrored
   is fine) and check the result on the board before playing (see
-  [docs/scan.md](docs/scan.md)) — every import is rated, and Import shows
-  a pasted puzzle's level and HoDoKu rating before it is loaded (the
-  figure alone, never the techniques it needs), with a quiet link to save
-  (on a phone, share) the rating gauge as a picture for a video's thumbnail
+  [docs/scan.md](docs/scan.md)) — every import is rated, and Import's
+  quiet "Reveal rating" beside Load shows a pasted puzzle's level and
+  HoDoKu rating before it is loaded (the figure alone, never the
+  techniques it needs), with a small link to save (on a phone, share) the
+  rating gauge as a PNG for a video's thumbnail and a tick for its
+  sudokui.app line; the website's
+  [rating page](https://sudokui.app/sudoku-difficulty-rating/) rates a
+  pasted puzzle on the page itself, with the same engine, the gauge and
+  its picture, and the crux only when asked for
 - **Shareable links**: `sudokui.app/p/<81 chars>` opens the exact puzzle, and
   pasted into a chat it previews with the level, the HoDoKu rating and, if you choose,
   the techniques it needs; a win can be shared as a challenge with the time
@@ -198,7 +203,10 @@ npm run build      # production build + PWA service worker + static pages
 glossary, rating explainer and landing pages) and `sitemap.xml` into `dist/`,
 then `dist/indexnow.json` for IndexNow ([docs/deployment.md](docs/deployment.md),
 "IndexNow"), which fails the build if the key file is missing or a sitemap
-URL has no page.
+URL has no page. Each sitemap address carries the day its content last
+changed, from `src/content/lastmod.json`: after changing a page, run
+`npm run lastmod` and commit the table with the change
+([docs/search.md](docs/search.md), "The sitemap's dates").
 They are not served by `npm run dev`; to look at them, build and then run
 `npx wrangler dev`. How they are made, and what to do after adding or
 renaming a technique, is in [docs/search.md](docs/search.md).

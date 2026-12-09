@@ -18,11 +18,11 @@ into `dist/`:
 | `/learn/intuition/` | how the techniques fit together: the ideas behind the families, each also explained "like I'm 12", and where the names came from |
 | `/learn/img/intuition-<diagram>.svg` | the Intuition guide's schematic diagrams |
 | `/learn/glossary/` | the glossary |
-| `/sudoku-difficulty-rating/` | how the rating works, the bands, every score, and a paste-a-puzzle box |
+| `/sudoku-difficulty-rating/` | the difficulty checker: paste any puzzle and it is rated on the page, its level, its HoDoKu rating and the gauge to save as a picture; then how the rating works, the bands and every score |
 | `/sudoku-solver/`, `/daily-sudoku/`, `/hodoku/`, `/how-the-best-solve/` | landing pages |
 | `/nb/…`, `/es/…` | every page above (techniques, Intuition, glossary, rating, landing pages) in Norwegian and Spanish, at the English address under the language's prefix (`/nb/daily-sudoku/`, `/es/learn/x-wing/`) |
 | `/learn/img/intuition-<diagram>.<lang>.svg` | the Intuition diagrams with Norwegian and Spanish labels |
-| `/sitemap.xml` | the home pages `/`, `/nb/` and `/es/` plus all of the above, each with its language versions |
+| `/sitemap.xml` | the home pages `/`, `/nb/` and `/es/` plus all of the above, each with the day its content last changed and its language versions (below, "The sitemap's dates") |
 | `/llms.txt` | not generated: `public/llms.txt`, copied as it is. What sudokUI is and does, for AI assistants, in the format llmstxt.org describes, with links to the home pages, Why, the Learn pages and the privacy page (`tests/llms.test.ts`; [reach-plan-2026-11.md](reach-plan-2026-11.md), "AI assistants") |
 
 Every page names its three language versions with `hreflang` links
@@ -35,7 +35,91 @@ description, address, category, operating system, a price of 0 and its
 language; the browser test reads it back from the build.
 
 The pages are self-contained HTML with one inline stylesheet: no React, no
-service worker, and script only on the paste-a-puzzle box.
+service worker, and script only on the paste-a-puzzle boxes. The rating
+page's box fetches the engine only when Rate is first pressed
+(`src/ratePage/ratePage.ts`, a Vite entry of its own), so the page loads as
+light as the others and nothing of the engine weighs on its first paint.
+
+## The difficulty checker in search
+
+`/sudoku-difficulty-rating/` (and `/nb/`, `/es/`) is written to be found as
+what it is: a free checker for any puzzle, then the explanation.
+
+- Its title, description and heading say so in each language's own words
+  ("Sudoku difficulty rating checker: how hard is your puzzle?";
+  "Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er"; "Dificultad
+  del sudoku: comprueba qué nivel tiene el tuyo"), and every promise in
+  them is true of the page: any puzzle Import takes, its level and HoDoKu
+  rating, the gauge saved as a picture, rated on the visitor's device.
+- The box, its label and the paragraph on what is sent are in the HTML
+  itself, right under the heading, so a crawler that runs no script reads
+  them; the explanation follows under "How the HoDoKu rating works".
+- Structured data: the Article and the breadcrumb as on every page, and
+  the checker as a `WebApplication` (its heading as its name, the page's
+  address and language, free, any operating system, needing JavaScript).
+  No stars, reviews or user counts: the page shows none, and Google's
+  rules forbid markup for what a reader cannot see. Without a rating
+  Google shows no software rich result; the markup still says what the
+  page is.
+- Every page's navigation ("Difficulty rating") and footer ("Sudoku
+  difficulty checker") and the home pages' list ("Sudoku difficulty
+  checker: rate any puzzle") link to it in words that say what it is, in
+  each language. The links that point to the explanation itself keep
+  saying "How the HoDoKu rating works". The app's own footer keeps "HoDoKu
+  rating": a click there opens the in-app guide's rating tab, not the
+  checker.
+- `tests/ratePage.test.ts` ("the page in a search result") holds the
+  title, description, heading, Open Graph tags, structured data, reading
+  order and the links; `tests/e2e/ratePage.spec.ts` that nothing of the
+  engine is fetched before the first press.
+
+## The sitemap's dates
+
+Each address in the sitemap carries a `<lastmod>`: the day its content
+last changed. Google uses lastmod only while it proves accurate, and a date
+that moves on every deploy, as the build's own date would, teaches it to
+ignore the field on every page. So the day is never the build's.
+
+- `src/content/lastmod.json` keeps, for every address, a hash of the page's
+  content and the day that content was first committed. The build
+  (`scripts/build-learn.ts`) hashes each page it writes, looks the hash up
+  and writes that day. Two builds of the same content write the same
+  sitemap, on any day and from any clone, shallow ones included (CI and
+  Cloudflare clone one commit deep, so git history cannot be the source).
+- What counts as content (`src/content/lastmod.ts`): the page's HTML less
+  its style elements and less the fingerprints Vite puts in the names
+  under `/assets/` (as IndexNow's hash). The words, the links, the title,
+  the description and the structured data count, as Google counts them; a
+  new colour or margin, or a rebuilt script, does not. The home pages are
+  the app itself: their content is `index.html` filled in for the language
+  (`src/content/home.ts`), not the app's script, which changes on most
+  deploys.
+- **After changing a page:** `npm run lastmod` gives every address whose
+  content is new or changed today's day (UTC), keeps the others' days and
+  drops addresses no longer built; commit `lastmod.json` with the change.
+  `tests/lastmod.test.ts` fails until it is run. A build whose table is
+  behind still succeeds, but writes no lastmod for the pages that changed
+  (rather than a wrong one) and says which.
+- The days first written into the table, on 9 December 2026, were
+  measured, not chosen: every page was rebuilt at each of the 105 commits
+  on main's first-parent line back to 2 October 2026 (the history the
+  clone had), and each page got the day of the commit from which its
+  content has stayed the same. Every page had changed within that history,
+  so no day was guessed. The same day's work then changed every page's
+  navigation and footer (the link to the difficulty checker, in words
+  that say what it is), so from that commit on every page is dated 9
+  December 2026, truly, and the days part again as pages change.
+- `tests/lastmod.test.ts` also holds the sitemap's shape: a lastmod for
+  every address, between the address and its language versions as the
+  schema orders them; the same sitemap from two builds of the same content
+  on different days (the build step itself, run twice); every language
+  version named back by the others, English the x-default; every address
+  the page's own canonical address, with the same versions in its head and
+  no noindex; well-formed XML in its two namespaces, within the protocol's
+  50,000 addresses and 50 MB; and `robots.txt` pointing to it.
+  `tests/e2e/sitemap.spec.ts` reads the built sitemap back from the
+  server, page by page: each address answers 200 with no redirect, is
+  canonical and indexable, and carries the table's day.
 
 ## Where the content lives
 
@@ -157,7 +241,7 @@ snapshot in `tests/content.test.ts`, and so are the addresses of the other
 pages, in every language.
 
 - Adding a technique or a page: run the tests, add the new line the snapshot
-  asks for.
+  asks for, and run `npm run lastmod` to date it in the sitemap.
 - Renaming a technique: keep the old address with an entry in
   `SLUG_OVERRIDES`, or add a redirect line to `public/_redirects`
   (`/learn/old/ /learn/new/ 301`).

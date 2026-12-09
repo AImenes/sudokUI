@@ -62,7 +62,9 @@
  * Since 9 December 2026, under What they play, the ratings checked in the
  * Import dialog (telemetry.ts, the `rated` line): today so far and the last
  * 7 days, by the level shown (ratingChecksBlock), from the main query's
- * rows, which carry a rating check's level where they carry a line's kind.
+ * rows, which carry a rating check's level where they carry a line's kind;
+ * and beside them, the same day, those checked on the rating page, whose
+ * line's source says `page`.
  * A rating check is no game: countRow keeps it apart from every count of
  * games, landings and shares. The Import dialog's picture of the rating
  * gauge is a share of its own kind, `gauge`, in What was shared.
@@ -211,6 +213,8 @@ const emptyDay = (day: string): DayRow => ({
   sharesBy: {},
   ratingChecks: 0,
   ratingChecksBy: {},
+  pageChecks: 0,
+  pageChecksBy: {},
   startsBy: {},
   completedBy: {},
   startsByLang: {},
@@ -284,10 +288,16 @@ function countRow(d: DayRow, r: Row): void {
       by.save += r.n;
     } else by.copy += r.n;
   } else if (r.event === 'rated') {
-    // a rating checked in the Import dialog, by the level shown (its kind,
-    // telemetry.ts, pointOf): no game, so in none of the counts above
-    d.ratingChecks += r.n;
-    add(d.ratingChecksBy, r.kind, r.n);
+    // a rating checked, by the level shown (its kind, telemetry.ts,
+    // pointOf): no game, so in none of the counts above; on the rating
+    // page (its source, `page`) or in the Import dialog (any other)
+    if (r.source === 'page') {
+      d.pageChecks += r.n;
+      add(d.pageChecksBy, r.kind, r.n);
+    } else {
+      d.ratingChecks += r.n;
+      add(d.ratingChecksBy, r.kind, r.n);
+    }
   }
 }
 
@@ -364,8 +374,10 @@ export function totalsOf(days: DayRow[]): Totals {
   const completedByLang: Record<string, number> = {};
   const sharesBy: Record<string, ShareWays> = {};
   const ratingChecksBy: Record<string, number> = {};
+  const pageChecksBy: Record<string, number> = {};
   for (const d of days) {
     for (const [level, n] of Object.entries(d.ratingChecksBy)) add(ratingChecksBy, level, n);
+    for (const [level, n] of Object.entries(d.pageChecksBy)) add(pageChecksBy, level, n);
     for (const [from, n] of Object.entries(d.landingsFrom)) add(landingsFrom, from, n);
     for (const [from, n] of Object.entries(d.landingsFromHome)) add(landingsFromHome, from, n);
     for (const [kind, n] of Object.entries(d.startsBy)) add(startsBy, kind, n);
@@ -406,6 +418,8 @@ export function totalsOf(days: DayRow[]): Totals {
     landingsPerShare: ratio(landings - landingsHome, shares - pictures(sharesBy)),
     ratingChecks: sum((d) => d.ratingChecks),
     ratingChecksBy,
+    pageChecks: sum((d) => d.pageChecks),
+    pageChecksBy,
     startsBy,
     completedBy,
     startsByLang,
@@ -559,17 +573,21 @@ const KIND_NOTES =
   `Kind and language are what a start or a solve says about itself, from the builds of November 2026 on: Daily is the daily puzzle, From a share link a puzzle or position opened from a link someone shared, Practice a practice puzzle, and New any other (a new one by band, an import, a grid typed, pasted or scanned, a Learn page's example); the language is the one the app was set to. Lines from older builds say neither and are Not recorded. Practice puzzles are counted from November 2026, at the player's own first move since they open part-way through, and are left out of Starts, Completed, Offline, In installed app, In Play app, New and Returning and the numbers above, so those read as they did before.`;
 
 const RATING_NOTES =
-  "A rating check is a pasted puzzle's level and HoDoKu rating shown in the Import dialog before the puzzle is loaded (from the builds of December 2026): one line once the figure shows, not while the dialog says Rating…, with the level shown, where the app ran and its version; never the puzzle, its score or the site it came from. Each puzzle counts once while the page is open, so an edit of the box that leaves the same puzzle, the same puzzle pasted again or the dialog opened again counts nothing more (an edit that makes another puzzle counts that one), and a reload counts it afresh; a puzzle Load refuses shows no rating and counts nothing, nor does a player who hides the difficulty while playing, who sees none. Sent live from a device not left out of the counts; offline nothing is sent and nothing kept. A rating check is no start and no game: it is in none of the games' numbers (Starts, Completed, the 100 a day, the days kept), and no landing.";
+  "A rating check is a pasted puzzle's level and HoDoKu rating shown before the puzzle is played: in the Import dialog, once the player presses Reveal rating (from the builds of December 2026; the first of them showed it under the box as soon as a puzzle was pasted, and counted it then), or on the rating page, /sudoku-difficulty-rating/ in each language, once the visitor presses Rate this puzzle (from 9 December 2026; before, that button opened the puzzle in the app, which counted nothing). One line once the figure shows, not while it says Rating…, with the level shown, where it ran and the version; the page's line says it came from the page (its source, page), which is how the two columns are told apart; never the puzzle, its score, its crux or the site it came from. In Import, a puzzle pasted without Reveal counts nothing; after Reveal, each puzzle pasted until the dialog closes shows its rating and counts. Each puzzle counts once while the page is open, in Import and on the rating page alike, so an edit of the box that leaves the same puzzle, the same puzzle pasted again or the dialog opened again counts nothing more (an edit that makes another puzzle counts that one), and a reload counts it afresh; a puzzle Load refuses shows no rating and counts nothing, nor does a player who hides the difficulty while playing, who sees none in Import. The rating page's Reveal the crux counts nothing. Sent live from a device not left out of the counts (the page reads the app's own switch on the same device); offline nothing is sent and nothing kept. A rating check is no start and no game: it is in none of the games' numbers (Starts, Completed, the 100 a day, the days kept), and no landing.";
 
-/** ratings checked in the Import dialog: today so far and the last 7 days, by the level shown, then anything else the data holds */
+/** ratings checked: in the Import dialog and on the rating page, each today so far and the last 7 days, by the level shown, then anything else the data holds */
 export function ratingChecksBlock(today: DayRow, week: Totals): Block {
-  const levels = [...LEVELS, ...[...new Set([...Object.keys(today.ratingChecksBy), ...Object.keys(week.ratingChecksBy)])].filter((k) => !(LEVELS as string[]).includes(k)).sort()];
-  const row = (label: string, now: number, past: number) => `      <tr><td>${esc(label)}</td><td>${num(now)}</td><td>${num(past)}</td></tr>`;
-  const rows = [...levels.map((l) => row(l || 'Not recorded', today.ratingChecksBy[l] ?? 0, week.ratingChecksBy[l] ?? 0)), row('All', today.ratingChecks, week.ratingChecks)].join('\n');
+  const seen = [today.ratingChecksBy, week.ratingChecksBy, today.pageChecksBy, week.pageChecksBy].flatMap((by) => Object.keys(by));
+  const levels = [...LEVELS, ...[...new Set(seen)].filter((k) => !(LEVELS as string[]).includes(k)).sort()];
+  const row = (label: string, cells: number[]) => `      <tr><td>${esc(label)}</td>${cells.map((n) => `<td>${num(n)}</td>`).join('')}</tr>`;
+  const rows = [
+    ...levels.map((l) => row(l || 'Not recorded', [today.ratingChecksBy[l] ?? 0, week.ratingChecksBy[l] ?? 0, today.pageChecksBy[l] ?? 0, week.pageChecksBy[l] ?? 0])),
+    row('All', [today.ratingChecks, week.ratingChecks, today.pageChecks, week.pageChecks])
+  ].join('\n');
   return {
-    title: 'Rating checks in Import',
-    body: tableOf('<th>Level shown</th><th>Today so far</th><th>Last 7 days</th>', rows, 'labels'),
-    note: "A pasted puzzle's level and rating shown in the Import dialog before it is loaded, once per puzzle while the page is open; no game, in none of the games' numbers.",
+    title: 'Rating checks',
+    body: tableOf('<th>Level shown</th><th>Import, today so far</th><th>Import, last 7 days</th><th>Rating page, today so far</th><th>Rating page, last 7 days</th>', rows, 'labels'),
+    note: "A pasted puzzle's rating shown, once per puzzle while the page is open: in Import after Reveal rating, on the rating page after Rate this puzzle. No game, in none of the games' numbers.",
     about: RATING_NOTES,
     aboutTitle: 'How rating checks are counted'
   };

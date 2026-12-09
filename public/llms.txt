@@ -36,7 +36,7 @@ What it does not do:
 - [How sudoku techniques fit together](https://sudokui.app/learn/intuition/): locked sets, almost locked sets and chains, explained simply
 - [Sudoku glossary](https://sudokui.app/learn/glossary/): candidates, strong and weak links, fins, deadly patterns and more
 - [How the best sudoku solvers play](https://sudokui.app/how-the-best-solve/): the order champions solve in, and how to train it
-- [Sudoku difficulty rating](https://sudokui.app/sudoku-difficulty-rating/): how a puzzle's difficulty is scored, and the five levels
+- [Sudoku difficulty checker](https://sudokui.app/sudoku-difficulty-rating/): paste any puzzle to see its level and HoDoKu rating, worked out in your browser, with a gauge to save as a picture; then how the rating is scored, and the five levels
 - [Daily sudoku](https://sudokui.app/daily-sudoku/): one puzzle a day, identical for every player
 - [Sudoku advent calendar](https://sudokui.app/advent/): a sudoku behind each door in December, very easy at first and a little harder each day, up to Medium, the same for every player
 - [Sudoku solver that explains every step](https://sudokui.app/sudoku-solver/): enter any sudoku and see each step named and drawn

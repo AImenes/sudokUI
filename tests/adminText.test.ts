@@ -255,25 +255,29 @@ describe('the whole page as text', () => {
     );
   });
 
-  it("holds the rating checks in Import, today so far and the last 7 days by the level shown, and the rating gauge's pictures among what was shared", async () => {
-    // the made-up month has them from 3 December (adminSample.ts, RATED_FROM): fixed numbers a day, today's scaled by the hours gone
+  it("holds the rating checks, in Import and on the rating page, today so far and the last 7 days by the level shown, and the rating gauge's pictures among what was shared", async () => {
+    // the made-up month has them from 3 December, the rating page's from 9 December (adminSample.ts, RATED_FROM, PAGE_RATED_FROM): fixed numbers a day, today's scaled by the hours gone
     const text = textIn(await samplePage(new Date('2026-12-07T10:00:00Z')));
     expect(text).toContain(
       [
-        '### Rating checks in Import',
-        "A pasted puzzle's level and rating shown in the Import dialog before it is loaded, once per puzzle while the page is open; no game, in none of the games' numbers.",
+        '### Rating checks',
+        "A pasted puzzle's rating shown, once per puzzle while the page is open: in Import after Reveal rating, on the rating page after Rate this puzzle. No game, in none of the games' numbers.",
         '',
-        '|Level shown|Today so far|Last 7 days|',
-        '|-|-|-|',
-        '|Easy|1|10|',
-        '|Medium|1|14|',
-        '|Hard|3|25|',
-        '|Unfair|1|10|',
-        '|Extreme|2|18|',
-        '|All|8|77|'
+        '|Level shown|Import, today so far|Import, last 7 days|Rating page, today so far|Rating page, last 7 days|',
+        '|-|-|-|-|-|',
+        '|Easy|1|10|0|0|',
+        '|Medium|1|14|0|0|',
+        '|Hard|3|25|0|0|',
+        '|Unfair|1|10|0|0|',
+        '|Extreme|2|18|0|0|',
+        '|All|8|77|0|0|'
       ].join('\n')
     );
     expect(text).toContain('|Picture of the rating gauge (Import)|0|0|6|6|');
+    // the rating page's, from the day it began rating
+    const later = textIn(await samplePage(new Date('2026-12-10T10:00:00Z')));
+    expect(later).toMatch(/\|Hard\|\d+\|\d+\|1\|3\|/);
+    expect(later).toMatch(/\|All\|\d+\|\d+\|2\|8\|/);
     // how it is counted is on the page, folded, and left out of the text as every such note is
     expect(text).not.toContain('A rating check is no start and no game');
     // it counts each puzzle once: an edit that leaves the same puzzle counts nothing more, one that makes another counts that one
@@ -281,7 +285,7 @@ describe('the whole page as text', () => {
     expect(html).toContain('How rating checks are counted');
     expect(html).toContain('an edit of the box that leaves the same puzzle, the same puzzle pasted again or the dialog opened again counts nothing more (an edit that makes another puzzle counts that one)');
     // before them, the block is there with its zeros
-    expect(textIn(await samplePage(new Date('2026-12-01T10:00:00Z')))).toContain('|All|0|0|');
+    expect(textIn(await samplePage(new Date('2026-12-01T10:00:00Z')))).toContain('|All|0|0|0|0|');
   });
 
   it('is escaped in the field, so nothing in it is read as markup, and the page keeps its other script', async () => {

@@ -197,11 +197,13 @@ export const requiresTechniqueCleanly = (tech: Tech) => (r: Rating) =>
 // ---- path quality ----
 
 /**
- * The crux of a path: the first step of its hardest technique, by solver
- * order. The one definition the app uses, in the solution path dialog as
- * in the filters. -1 when there are no steps.
+ * The first step of a path's hardest technique, by solver order: the
+ * technique the filters below hold to a live board. Not the crux a player
+ * is shown (cruxIndex): solver order is not score order (the uniqueness
+ * techniques and BUG+1, at 100, come after the WXYZ-Wing's 200). -1 when
+ * there are no steps.
  */
-export function cruxIndex(steps: Step[]): number {
+export function hardestIndex(steps: Step[]): number {
   let best = -1;
   let hardest = -1;
   steps.forEach((s, i) => {
@@ -214,34 +216,56 @@ export function cruxIndex(steps: Step[]): number {
   return best;
 }
 
-/** Empty cells left when the crux fires. */
-export function cruxEmpties(rating: Rating, clues: number): number {
-  const at = cruxIndex(rating.steps);
+/**
+ * The crux of a path, as the glossary defines it (src/content/glossary.ts)
+ * and as the Steps panel and the rating page show it: the single most
+ * expensive step, the one whose technique scores highest, the first of
+ * them where several tie. -1 when there are no steps, and when the
+ * priciest step is a single: a path of singles alone has no crux (every
+ * other technique scores above the singles).
+ */
+export function cruxIndex(steps: Step[]): number {
+  let best = -1;
+  let top = -1;
+  steps.forEach((s, i) => {
+    const score = TECHS[s.tech].score;
+    if (score > top) {
+      top = score;
+      best = i;
+    }
+  });
+  return best >= 0 && TECHS[steps[best].tech].category !== 'Singles' ? best : -1;
+}
+
+/** Empty cells left when the hardest technique first fires (hardestIndex). */
+export function hardestEmpties(rating: Rating, clues: number): number {
+  const at = hardestIndex(rating.steps);
   let empties = 81 - clues;
   for (let i = 0; i < at; i++) empties -= rating.steps[i].placements.length;
   return empties;
 }
 
 /**
- * The crux on a live board: a puzzle served for its band must meet its
- * hardest technique with this many cells still empty, so the pattern is
- * found on a board with room in it rather than as an endgame formality.
- * Costs about one in six of the gentlest Hard puzzles (the band once
- * called Tricky: score up to 1150, at most one Hard-class step) and almost
- * nothing elsewhere.
+ * The hardest technique on a live board: a puzzle served for its band must
+ * meet it with this many cells still empty, so the pattern is found on a
+ * board with room in it rather than as an endgame formality. Costs about
+ * one in six of the gentlest Hard puzzles (the band once called Tricky:
+ * score up to 1150, at most one Hard-class step) and almost nothing
+ * elsewhere.
  */
-export const CRUX_MIN_EMPTIES = 20;
+export const HARDEST_MIN_EMPTIES = 20;
 
 /**
  * The filters a puzzle must pass to be served for its band: solved by the
- * catalogue, the crux on a live board, and the crux not BUG+1, which by
- * its nature fires only when every other cell is down to two candidates.
+ * catalogue, its hardest technique on a live board, and that technique
+ * not BUG+1, which by its nature fires only when every other cell is down
+ * to two candidates.
  */
 export function fitForLevel(puzzle: string, rating: Rating): boolean {
   if (!rating.solvable) return false;
-  const at = cruxIndex(rating.steps);
+  const at = hardestIndex(rating.steps);
   if (at >= 0 && rating.steps[at].tech === 'BUG_PLUS_1') return false;
-  return cruxEmpties(rating, clueCount(puzzle)) >= CRUX_MIN_EMPTIES;
+  return hardestEmpties(rating, clueCount(puzzle)) >= HARDEST_MIN_EMPTIES;
 }
 
 // ---- targeted generation ----

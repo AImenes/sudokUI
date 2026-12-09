@@ -1,10 +1,10 @@
-// A picture of the board as a PNG, made on the device: the SVG
-// (src/content/boardImage.ts) goes through a Blob, an <img> and a canvas.
+// A picture of the board (src/content/boardImage.ts), or of the rating
+// gauge (gaugeImage.ts), as a PNG, made on the device: the SVG goes through a Blob, an <img> and a canvas.
 // The SVG fetches nothing and holds no foreign object, so the canvas is
 // never tainted and this works offline. Its root is given a pixel size
 // before it is drawn: a browser that draws an SVG with no size of its own
 // draws nothing (Firefox), and one with a size draws it sharp at that size.
-import { svgSize } from '../content/boardImage';
+import { svgSize } from '../content/svgSize';
 
 /** the SVG as a PNG, `scale` pixels to its unit (a 570-unit board is 1140 px wide at 2) */
 export async function svgToPng(svg: string, scale = 2): Promise<Blob> {

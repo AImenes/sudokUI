@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite-node scripts/build-learn.ts && vite-node scripts/build-indexnow.ts",
+    "lastmod": "vite-node scripts/update-lastmod.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

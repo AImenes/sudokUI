@@ -1,16 +1,20 @@
 /**
  * The Import dialog's rating before a puzzle is loaded (src/ui/importRating.ts,
- * suggested by a player's video): for every format Import reads, the level
- * and the score it shows are the ones the board shows once the puzzle is
- * loaded, for a player who uses uniqueness and for one who does not, with
- * the top bar's mark where the figure is the player's own; a game the page
- * holds, which Load brings back, shows its own; a position shared on a
- * day's address is rated as Load opens it, and the puzzle under a position
- * Load refuses; what Load refuses shows nothing; the figures are all that
- * come back from the worker, no technique and no step; an answer for a
- * puzzle the box no longer holds is never shown; an edit that leaves the
- * same puzzle keeps the line; and "Rating…" shows only when the worker is
- * slow to answer.
+ * suggested by a player's video), worked out as soon as a puzzle is pasted
+ * and shown once "Reveal rating" is pressed (Dialogs.tsx): for every format
+ * Import reads, the level and the score are the ones the board shows once
+ * the puzzle is loaded, for a player who uses uniqueness and for one who
+ * does not, with the top bar's mark where the figure is the player's own;
+ * a game the page holds, which Load brings back, has its own; a position
+ * shared on a day's address is rated as Load opens it, and the puzzle
+ * under a position Load refuses; what Load refuses has none, so no Reveal;
+ * the figures are all that come back from the worker, no technique and no
+ * step; an answer for a puzzle the box no longer holds is never given; an
+ * edit that leaves the same puzzle keeps the rating; a puzzle pasted is
+ * "not yet" at once, never "none" in between, so a revealed stack keeps
+ * its place while the next one is rated; and "Rating…" shows only when the
+ * worker is slow to answer. The picture's sudokui.app tick is the board
+ * picture's footer tick, both ways, and leaves the other ticks as they were.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
@@ -519,13 +523,17 @@ describe('the timing', () => {
   }
 
   it('reads the box only once it has been still for a moment, and says "Rating…" only once the worker is slow to answer', async () => {
-    const { p, asked, answer, last } = rig();
+    const { p, asked, shown, answer, last } = rig();
     p.read('A');
     vi.advanceTimersByTime(PREVIEW_WAIT - 50);
     p.read('AB');
     vi.advanceTimersByTime(PREVIEW_WAIT - 1);
     expect(asked).toEqual([]);
-    expect(last()).toEqual(['AB', { state: 'none' }]);
+    // a puzzle in the box: not yet, from the moment it is there, and never "none" in between
+    expect(shown).toEqual([
+      ['A', { state: 'asked' }],
+      ['AB', { state: 'asked' }]
+    ]);
     vi.advanceTimersByTime(1);
     expect(asked).toEqual(['AB']);
     // asked, busy, but not saying so yet
@@ -544,7 +552,7 @@ describe('the timing', () => {
     vi.advanceTimersByTime(PREVIEW_WAIT + 30);
     await answer('Q', answerOf(64, 'Easy'));
     vi.advanceTimersByTime(RATING_SAY * 2);
-    expect(shown.map(([, line]) => line.state)).toEqual(['none', 'asked', 'rated']);
+    expect(shown.map(([, line]) => line.state)).toEqual(['asked', 'rated']);
     expect(last()).toEqual(['Q', ratedLine(64, 'Easy', 'Q')]);
   });
 
@@ -612,6 +620,9 @@ describe('the timing', () => {
     p.read('no puzzle');
     vi.advanceTimersByTime(PREVIEW_WAIT);
     expect(last()).toEqual(['no puzzle', { state: 'none' }]);
+    // an empty box: none at once, with nothing to wait for
+    p.read('');
+    expect(last()).toEqual(['', { state: 'none' }]);
     p.read('R');
     vi.advanceTimersByTime(PREVIEW_WAIT + RATING_SAY);
     // a worker that died is asked once more, and its fresh one answers
@@ -652,5 +663,43 @@ describe('the timing', () => {
     vi.advanceTimersByTime(PREVIEW_WAIT);
     await answer('P', answerOf(773, 'Hard'));
     expect(last()).toEqual(['P', ratedLine(773, 'Hard', 'P')]);
+  });
+});
+
+describe("the picture's sudokui.app tick", () => {
+  // the Import dialog's tick (Dialogs.tsx, RatingStack) is the board
+  // picture's footer tick (ShareImage.tsx): one remembered switch for both
+  // pictures, written without touching the board picture's other ticks
+  const IMAGE_KEY = 'sudokui-image-v1';
+
+  it('is on until turned off, and reads what the Share dialog left', async () => {
+    const { readChoice } = await import('../src/ui/ShareImage');
+    expect(readChoice().footer).toBe(true);
+    storage.set(IMAGE_KEY, JSON.stringify({ candidates: true, colours: false, footer: false }));
+    expect(readChoice().footer).toBe(false);
+  });
+
+  it('writes the footer alone, keeping the other ticks and anything else the key holds, both ways', async () => {
+    const { readChoice, keepFooter } = await import('../src/ui/ShareImage');
+    storage.set(IMAGE_KEY, JSON.stringify({ candidates: false, colours: false, footer: true, later: 'kept' }));
+    keepFooter(false);
+    expect(JSON.parse(storage.get(IMAGE_KEY)!)).toEqual({ candidates: false, colours: false, footer: false, later: 'kept' });
+    expect(readChoice()).toEqual({ candidates: false, colours: false, footer: false });
+    keepFooter(true);
+    expect(JSON.parse(storage.get(IMAGE_KEY)!)).toEqual({ candidates: false, colours: false, footer: true, later: 'kept' });
+    expect(readChoice()).toEqual({ candidates: false, colours: false, footer: true });
+  });
+
+  it('writes only the footer where nothing was kept, or what was kept cannot be read', async () => {
+    const { readChoice, keepFooter } = await import('../src/ui/ShareImage');
+    keepFooter(false);
+    expect(JSON.parse(storage.get(IMAGE_KEY)!)).toEqual({ footer: false });
+    expect(readChoice()).toEqual({ candidates: true, colours: true, footer: false });
+    storage.set(IMAGE_KEY, '{not json');
+    keepFooter(false);
+    expect(JSON.parse(storage.get(IMAGE_KEY)!)).toEqual({ footer: false });
+    storage.set(IMAGE_KEY, '[1,2]');
+    keepFooter(true);
+    expect(JSON.parse(storage.get(IMAGE_KEY)!)).toEqual({ footer: true });
   });
 });

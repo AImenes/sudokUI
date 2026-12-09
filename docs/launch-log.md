@@ -137,7 +137,14 @@ numbers above can be read against them.
   saved as a transparent picture for thumbnails. `/admin` counts the
   first as rating checks (not starts) and the second as shares of kind
   `gauge`. One person so far, so not a channel to judge here; the rating
-  checks show whether others use sudokUI this way.
+  checks show whether others use sudokUI this way. The same day the
+  footer's rating page, `/sudoku-difficulty-rating/` (and `/nb/`, `/es/`),
+  stopped sending a pasted puzzle to the app: Rate this puzzle now rates
+  it on the page, with the gauge, its picture and a "Reveal the crux",
+  and Play this puzzle in sudokUI opens it in the app. Its rating checks
+  are `rated` lines whose source says `page`; `/admin`'s "Rating checks"
+  shows them in columns of their own beside Import's, so the two ways of
+  reading a rating without playing can be told apart.
 
 ## Readings
 

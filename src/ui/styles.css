@@ -2316,55 +2316,87 @@ html .assist-zone .zone-note.gone {
   font-size: 13px;
 }
 
-/* the Import dialog's line under its box: the level and HoDoKu rating of
-   the puzzle pasted, before it is loaded (src/ui/importRating.ts). Its one
-   line is kept while it is empty, so the Load button under it never moves
-   as it fills; the textarea's margin above is its gap. Load's refusal
-   takes its place, in the error's colour */
-.import-rating {
+/* the Import dialog's line under its box, for Load's refusal: its one
+   line is kept while it is empty, so Load under it stays where the
+   pointer is when it says why; the textarea's margin above is its gap */
+.import-refusal {
   margin: -4px 0 6px;
   min-height: 1.5em;
-  color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 
-.import-rating.dialog-error {
-  color: var(--danger-text);
-}
-
-/* a dialog narrower than its widest line ("Urettferdig · HoDoKu 1800*",
-   about 180 px with the wider fonts, in a dialog 72 px narrower than the
-   window): a phone zoomed to 150% or more. The line keeps two lines'
-   room there, so Load still never moves as it fills */
-@media (max-width: 279.98px) {
-  .import-rating {
-    min-height: 3em;
-  }
-}
-
-/* the Import dialog's quiet extra, once a rating shows: the rating gauge
-   as a picture (Dialogs.tsx, GaugeSave). Small muted words, underlined as
-   a link, never a button's fill, at the far end of Load's row, after Load
-   in the tab order. The control is as wide as its words and no wider, so
-   a tap that just misses Load lands on nothing. Its words fit on one line
-   beside Load at 320 px in each language, with the wider fonts too, and
-   there it is centred on Load, no taller than it, so nothing in the
-   dialog moves as it appears. Where they do not fit (a phone zoomed to
-   150% or more), the row wraps and the control takes a line of its own
-   under Load, never breaking a word: Load's row is aligned to its top, so
-   Load stays where it was whatever comes after it, and Load itself may
-   wrap its words rather than run past the dialog's edge */
+/* Load's row (Dialogs.tsx, ImportDialog): Load leads, on the left, and
+   never moves; at the row's far end, once the box holds a puzzle Load
+   would take, a quiet "Reveal rating", then in its place the rating, the
+   link that saves the gauge as a picture and its sudokui.app tick
+   (RatingStack). Where they fit beside Load they sit there, right-aligned
+   and centred on Load; where they do not (Norwegian on a small phone, a
+   phone zoomed to 150% or more), the row wraps and they take a place of
+   their own under Load, right-aligned, words whole, wrapping only between
+   words. The row is aligned to its top, so whatever comes and goes after
+   Load can never move it, and Load itself may wrap its words rather than
+   run past the dialog's edge */
 .hint-actions.import-actions {
   align-items: flex-start;
 }
 
-.hint-actions .import-save {
+/* as tall as Load beside it, its thin edge inside Load's padding, so the
+   row does not grow by it */
+.hint-actions .import-reveal {
   flex: 0 1 auto;
   align-self: center;
-  margin: 0 0 0 auto;
-  min-height: 24px;
+  margin-left: auto;
+  max-width: 100%;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+/* small and muted, so Load comes first to the eye: the rating as the top
+   bar says it, then the link and the tick, beside each other where they
+   fit, the tick under the link where they do not. The rating's words and
+   the link's are each one line, so the stack stands beside Load wherever
+   the wider of them fits there, and then takes the rest of the row; a
+   stack taller than Load is centred on it all the same (RatingStack) */
+.import-stack {
+  flex: 1 1 0%;
+  align-self: center;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+  border-radius: 4px;
+}
+
+.import-figure,
+.hint-actions .import-save {
+  white-space: nowrap;
+}
+
+/* its left kept clear, so the link is never within a finger's reach of
+   Load: beside Load, a tap that just misses Load lands on nothing */
+.import-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  column-gap: 12px;
+  padding-left: 24px;
+}
+
+/* the picture still being made: the link and the tick keep their room, unseen */
+.import-save-row.waiting {
+  visibility: hidden;
+}
+
+/* the link: small muted words, underlined, never a button's fill, as wide
+   as its words and no wider, so a tap beside it lands on nothing */
+.hint-actions .import-save {
+  flex: 0 1 auto;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -2380,6 +2412,87 @@ html .assist-zone .zone-note.gone {
 
 .hint-actions button.import-save:hover {
   color: var(--text);
+}
+
+/* the tick for the picture's sudokui.app line, the board picture's footer tick */
+.import-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.import-site input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* a finger's reach: the link and the tick as tall as a target needs, the
+   two lines together no taller than Load beside them */
+@media (pointer: coarse) {
+  .hint-actions button.import-save,
+  .import-site {
+    min-height: 24px;
+  }
+}
+
+/* a phone zoomed to 150% or more lays the page out under 280 px, where
+   Norwegian's "vanskelighetsgrad", one word, is wider than the dialog's
+   room: the Import dialog takes more of the screen there, and its quiet
+   button less padding, so the words stay whole and inside it */
+@media (max-width: 279.98px) {
+  .modal.import-dialog {
+    width: calc(100vw - 16px);
+    padding: 16px 12px;
+  }
+
+  .hint-actions button.import-reveal {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* narrower still (a 320 px phone at 200%, 160 px), "vanskelighetsgrad"
+   alone is wider than the quiet button's room at its own size: there the
+   button takes the stack's small size and less padding, still lighter
+   than Load, so the word stays whole and inside its edge */
+@media (max-width: 179.98px) {
+  .hint-actions button.import-reveal {
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 12px;
+  }
+
+  /* and the dialog's title a size smaller, so its longest word
+     ("Importer", "Importar") and the close button's finger-sized target
+     fit side by side, the close button inside the dialog */
+  .modal.import-dialog .modal-head h3 {
+    font-size: 16px;
+  }
+}
+
+/* narrower than a 320 px phone (a phone zoomed in), the dialog has too
+   little room beside Load for the stack, and its longest lines may not
+   fit at all: the stack always takes its own place under Load there, its
+   lines wrapping between words */
+@media (max-width: 319.98px) {
+  .import-stack {
+    flex-basis: 100%;
+  }
+
+  .import-figure,
+  .hint-actions .import-save {
+    white-space: normal;
+  }
+
+  .import-save-row {
+    padding-left: 0;
+  }
 }
 
 /* a tick-box with its one-line hint (the Share dialog's "Say what it needs") */

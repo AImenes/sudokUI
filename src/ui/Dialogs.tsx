@@ -1,7 +1,7 @@
 // Game dialogs: new game, import/export,
 // generation progress and victory — plus useNewGame, the hook that ties the
 // puzzle pools, the generation worker and the game store together.
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
   useGame,
   solvePath,
@@ -28,20 +28,19 @@ import { cruxIndex } from '../engine/generator';
 import { timeVerdict, timeBand, percentileText, MODE_LABEL, SolveMode } from '../content/solveTimes';
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
-import { looksLikeGrid } from '../content/textGrid';
+import { SOURCE_NAMES, refusalText, unreadText } from '../content/importWords';
 import { readImportText, useImportRating, countRatingCheck } from './importRating';
 import { openAppLink, lockedLine } from './links';
 import { useToday } from './useToday';
-import type { LinkRefusal, LinkSource, VariantMark } from '../content/importLinks';
 import { dailyNumber, localDateKey, dailyClosed, standingOf } from '../content/dailies';
 import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLine';
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
-import { sendText, copyText, sendFile, saveFile, canShareFile } from './send';
-import { ShareImage, readChoice } from './ShareImage';
+import { sendText, copyText, sendFile, saveFile, SETTLE_MS } from './send';
+import { ShareImage, readChoice, keepFooter, canSharePicture } from './ShareImage';
 import { svgToPng } from './boardPng';
-import { gaugeSvg, gaugeFileName, GAUGE_SCALE } from './gaugeImage';
+import { gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
 import type { PictureCell } from '../content/boardImage';
 import { walkFrames } from '../engine/hintFrames';
 import type { Sent } from './send';
@@ -296,7 +295,8 @@ type PathRow = { kind: 'single'; index: number; step: Step } | { kind: 'group'; 
 
 /**
  * The solution path: every solver step from the puzzle's start, with runs of
- * singles collapsed and the hardest technique's first step marked as the crux. Clicking
+ * singles collapsed and the crux marked: the single most expensive step (generator.ts,
+ * cruxIndex; none on a path of singles alone). Clicking
  * a row sets the board to the position just before that step (and flags the
  * game as assisted — opening this dialog already does, but not on a solved
  * board, whose solve is recorded as it was played, so its note says nothing
@@ -342,9 +342,9 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
       }
     }
   }
-  // the crux badge means something only when the path needed more than singles
-  const cruxAt = steps ? cruxIndex(steps) : -1;
-  const crux = cruxAt >= 0 && TECHS[steps![cruxAt].tech].category !== 'Singles' ? cruxAt : -1;
+  // the crux: the step whose technique scores highest, as the note says;
+  // none where the path needed nothing but singles
+  const crux = steps ? cruxIndex(steps) : -1;
 
   const jump = (k: number) => {
     jumpToStep(k);
@@ -791,98 +791,44 @@ export function ScanControls({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** the sites a link can come from, as the notice names them (src/content/importLinks.ts) */
-const SOURCE_NAMES: Record<LinkSource, string> = {
-  sudokupad: 'SudokuPad',
-  fpuzzles: 'f-puzzles',
-  sudokuexchange: 'Sudoku Exchange',
-  sudokucoach: 'sudoku.coach',
-  sudokui: msg('a sudokUI link')
-};
-
-/** what a variant puzzle carries, as the refusal lists it */
-const VARIANT_LABELS: Record<VariantMark, string> = {
-  diagonals: msg('diagonals'),
-  antiknight: msg('an anti-knight rule'),
-  antiking: msg('an anti-king rule'),
-  disjointgroups: msg('disjoint groups'),
-  nonconsecutive: msg('a non-consecutive rule'),
-  extraregions: msg('extra regions'),
-  irregularregions: msg('irregular regions'),
-  windoku: msg('windoku regions'),
-  parity: msg('odd and even cells'),
-  thermometers: msg('thermometers'),
-  palindromes: msg('palindromes'),
-  renban: msg('renban lines'),
-  whispers: msg('whisper lines'),
-  betweenlines: msg('between lines'),
-  regionsumlines: msg('region sum lines'),
-  entropiclines: msg('entropic lines'),
-  lines: msg('lines'),
-  killercages: msg('killer cages'),
-  cages: msg('cages'),
-  littlekillers: msg('little killer sums'),
-  sandwiches: msg('sandwich sums'),
-  xsums: msg('X-sums'),
-  skyscrapers: msg('skyscrapers'),
-  kropki: msg('kropki dots'),
-  xv: msg('XV pairs'),
-  clones: msg('clones'),
-  arrows: msg('arrows'),
-  quadruples: msg('quadruples'),
-  minmax: msg('minimum and maximum cells'),
-  cosmetics: msg('text and shapes'),
-  shapes: msg('shapes on the grid'),
-  negative: msg('negative constraints'),
-  fog: msg('fog of war'),
-  other: msg('other rules')
-};
-
-/** why a link gave no puzzle, in words */
-function refusalText(r: LinkRefusal, t: Translator): string {
-  const site = t(SOURCE_NAMES[r.source]);
-  switch (r.reason) {
-    case 'short-id':
-      return r.source === 'sudokupad'
-        ? t(
-            'This SudokuPad link is a short id that only SudokuPad can look up. Use a link that carries the puzzle itself, sudokupad.app/scl… or sudokupad.app/fpuzzles…, or paste the puzzle as a string.'
-          )
-        : t('This {site} link is a short id that only the site can look up. Use a link that carries the puzzle itself, or paste the puzzle as a string.', { site });
-    case 'variant':
-      return t('This is a variant puzzle ({list}); sudokUI plays classic sudoku only.', {
-        list: r.found.slice(0, 4).map((mark) => t(VARIANT_LABELS[mark])).join(', ')
-      });
-    case 'size':
-      return t('This puzzle is not 9×9; sudokUI plays classic 9×9 sudoku only.');
-    case 'unreadable':
-      return t('The puzzle in this {site} link could not be read.', { site });
-    case 'no-puzzle':
-      return t('This {site} link carries no puzzle.', { site });
-  }
-}
-
 export function ImportDialog({ onClose }: { onClose: () => void }) {
   const importPuzzle = useGame((s) => s.importPuzzle);
   const importText = useGame((s) => s.importText);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const t = useT();
-  // the level and rating the puzzle in the box would show once loaded, worked out before it is (importRating.ts)
+  // the level and rating the puzzle in the box would show once loaded,
+  // worked out as soon as it is pasted, so Reveal shows it at once, and
+  // shown only once asked for (importRating.ts)
   const rating = useImportRating(text);
   const ratingHidden = useSettings((s) => s.hideRating);
-  const ratedNote = rating.state === 'rated' ? ratingNote(t, rating.figure.shown, rating.figure.base) : null;
-  // the figure the line shows: none while it says "Rating…", and none in
-  // the place of Load's refusal
-  const figure = !error && rating.state === 'rated' ? rating.figure.shown : null;
+  // "Reveal rating" pressed: the rating shows, for this puzzle and for each
+  // one pasted after it, until the dialog closes
+  const [revealed, setRevealed] = useState(false);
+  // where focus goes once Reveal is pressed and the button gives way, and
+  // whether a key pressed it (RatingStack)
+  const focusWish = useRef<FocusWish>('none');
+  const revealedByKey = useRef(false);
+  // the line naming sudokui.app on the gauge's picture: the board picture's
+  // footer tick, one remembered switch for both pictures (ShareImage.tsx)
+  const [site, setSite] = useState(() => readChoice().footer);
+  // the figure, for a puzzle Load would take: none in the place of Load's refusal
+  const ready = !error && !ratingHidden ? rating : null;
+  const figure = ready?.state === 'rated' ? ready.figure.shown : null;
+  const ratedNote = ready?.state === 'rated' ? ratingNote(t, ready.figure.shown, ready.figure.base) : null;
   const ratedLine = figure && t('{level} · HoDoKu {score}', { level: t.level(figure.level), score: figure.score });
   // a rating shown is counted, once per puzzle while the page is open, with
   // the level shown and nothing of the puzzle (importRating.ts): the puzzle
-  // the figure is of, which Load opens
-  const shownLevel = figure?.level;
-  const ratedPuzzle = rating.state === 'rated' ? rating.puzzle : '';
+  // the figure is of, which Load opens; a rating worked out and never
+  // revealed counts nothing
+  const shownLevel = revealed && figure ? figure.level : undefined;
+  const ratedPuzzle = ready?.state === 'rated' ? ready.puzzle : '';
   useEffect(() => {
     if (shownLevel) countRatingCheck(ratedPuzzle, shownLevel);
   }, [ratedPuzzle, shownLevel]);
+  // what a screen reader hears once the rating shows: the figure, once per
+  // puzzle, from a region that stays in place (the stack comes and goes)
+  const spoken = revealed && ratedLine ? (ratedNote ? `${ratedLine} ${ratedNote}` : ratedLine) : '';
 
   const doImport = async () => {
     const read = readImportText(text, window.location.host);
@@ -909,11 +855,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     // the bare 81 characters (src/content/importLinks.ts)
     const link = read.link;
     if (!link) {
-      setError(
-        looksLikeGrid(text)
-          ? t('The pencil-mark grid could not be read: it needs 9 rows of 9 cells, each a digit or its candidates.')
-          : t('A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.')
-      );
+      setError(unreadText(text, t));
       return;
     }
     if (!link.ok) {
@@ -925,14 +867,45 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     else onClose();
   };
 
+  // the right of Load's row: nothing until the box holds a puzzle Load
+  // would take; then a quiet Reveal rating; once pressed, the rating, the
+  // link that saves the gauge's picture and its sudokui.app tick, for each
+  // puzzle pasted until the dialog closes (RatingStack)
+  const side = !ready ? null : !revealed ? (
+    ready.state === 'rated' && (
+      <button
+        type="button"
+        className="ghost import-reveal"
+        onClick={(e) => {
+          focusWish.current = 'wanted';
+          // a key's press makes a click of no clicks (Enter, Space)
+          revealedByKey.current = e.detail === 0;
+          setRevealed(true);
+        }}
+      >
+        {t('Reveal rating')}
+      </button>
+    )
+  ) : ready.state === 'none' ? null : (
+    <RatingStack
+      busy={ready.state === 'rating'}
+      figure={figure && ratedLine ? { level: figure.level, score: figure.score, line: ratedLine, note: ratedNote } : null}
+      site={site}
+      onSite={(on) => {
+        setSite(on);
+        keepFooter(on);
+      }}
+      focusWish={focusWish}
+      byKey={revealedByKey}
+    />
+  );
+
   return (
-    <Modal title={t('Import a puzzle')} onClose={onClose}>
+    <Modal title={t('Import a puzzle')} onClose={onClose} className="import-dialog" keepTop>
       <p className="dialog-note">
         {t(
           'Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.'
         )}
-        {/* (none while the difficulty is hidden: the line shows nothing then) */}
-        {!ratingHidden && ` ${t("The puzzle's level and HoDoKu rating show under the box before you load it.")}`}
       </p>
       <textarea
         rows={3}
@@ -943,39 +916,19 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         }}
         placeholder="..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3.."
       />
-      {/* one line, its room kept while it is empty, so nothing below it
-          moves when it fills: the Load button stays where the pointer is.
-          Load's refusal takes its place, with no gap above it */}
-      {ratingHidden ? (
-        error && <p className="dialog-error">{error}</p>
-      ) : (
-        <p
-          className={`import-rating${error ? ' dialog-error' : ''}`}
-          aria-live="polite"
-          aria-busy={(!error && (rating.state === 'asked' || rating.state === 'rating')) || undefined}
-          title={(!error && ratedNote) || undefined}
-        >
-          {error ||
-            (rating.state === 'rating' ? (
-              t('Rating…')
-            ) : ratedLine ? (
-              <>
-                {ratedLine}
-                {/* a figure of the player's own, not HoDoKu's: marked as the top bar marks it, the note for a screen reader and in the title (ratingNote) */}
-                {ratedNote && (
-                  <>
-                    <sup className="rating-own" aria-hidden="true">*</sup>
-                    <span className="sr-only"> {ratedNote}</span>
-                  </>
-                )}
-              </>
-            ) : null)}
-        </p>
-      )}
+      {/* Load's refusal, in a line whose room is kept while it is empty, so
+          Load stays where the pointer is when it says why */}
+      <p className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
+        {error}
+      </p>
       <div className="hint-actions import-actions">
         <button onClick={() => void doImport()}>{t('Load puzzle')}</button>
-        {/* a quiet extra for the few who want it, at the far end of Load's row, once a figure shows */}
-        {figure && ratedLine && <GaugeSave level={figure.level} score={figure.score} line={ratedLine} mark={!!ratedNote} />}
+        {!ratingHidden && (
+          <span className="sr-only import-spoken" aria-live="polite" aria-busy={(revealed && ready?.state === 'rating') || undefined}>
+            {spoken}
+          </span>
+        )}
+        {side}
       </div>
       <h4 className="setting-group">{t('Scan a photo')}</h4>
       <ScanControls onDone={onClose} />
@@ -983,73 +936,260 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** where focus goes once Reveal rating is pressed: nowhere asked; to the link, or to the stack until the link is made; on the stack, waiting for it */
+type FocusWish = 'none' | 'wanted' | 'onStack';
+
+/** how far, in px, the rating's stack may reach above and below Load to be centred on it: within the line kept for Load's refusal over the row, and the gap under it (styles.css, .import-refusal, .setting-group) */
+const OVERHANG = 12;
+
 /**
- * The Import dialog's quiet extra, once a rating shows: the rating gauge
- * as a picture, for a video's thumbnail (a player made a video with
- * sudokUI only to read each puzzle's rating; src/ui/gaugeImage.ts). The
- * picture shows exactly the level and the figure the line shows, with the
- * line's mark where it has one, and, very small, the line naming
- * sudokui.app, unless the Share dialog's picture tick for that line is
- * off: one remembered switch for both pictures (ShareImage.tsx,
- * readChoice). It goes the way the board's picture goes (ShareImage.tsx):
+ * The Import dialog's rating, once "Reveal rating" is pressed, in the
+ * button's place at the far end of Load's row, small and muted so Load
+ * leads (the owner: it "must not outweigh the import"): the level and the
+ * figure the board would show once the puzzle is loaded, as the top bar
+ * says them, with its mark where the figure is the player's own; under
+ * it, a link that hands on the rating gauge as a picture, for a video's
+ * thumbnail (a player made a video with sudokUI only to read each
+ * puzzle's rating; src/ui/gaugeImage.ts), and beside the link, or under it
+ * where it does not fit, a tick for the picture's sudokui.app line: the
+ * board picture's footer tick, one remembered switch for both pictures
+ * (ShareImage.tsx, readChoice, keepFooter). The picture shows exactly the
+ * level and the figure shown, with the mark where it has one, and the
+ * site's line unless the tick is off; unticking it makes the picture
+ * again at once. It goes the way the board's picture goes (ShareImage.tsx):
  * the PNG is made on the device as soon as the figure shows, so a tap
  * hands it on before anything is awaited; on a phone or a tablet whose
  * share sheet takes files, the sheet (whose Save Image puts it in an
  * iPhone's Photos, where a thumbnail editor looks; a sheet that refuses
- * saves it as a file), elsewhere a file saved, offline too. One small
- * control either way, named for what it does; no copy, which would want a
- * control of its own. Counted as a share of kind gauge, by the way it
- * went and the level only (countShare). Where the
- * browser cannot make the picture there is no control at all: nothing to
- * tap, nothing moves, nothing to say in a dialog that is for importing.
+ * saves it as a file), elsewhere a file saved, offline too. Counted as a
+ * share of kind gauge, by the way it went and the level only (countShare).
+ * Where the browser cannot make the picture there is no link and no tick.
+ *
+ * For another puzzle pasted, the stack keeps its shape while its rating
+ * is worked out ("Rating…" once that is slow), so nothing jumps, and fills
+ * in place. The figure is spoken from the dialog's region that stays put
+ * (ImportDialog, spoken), so the words here are for the eye.
+ *
+ * The stack comes where the button was, the link often right under the
+ * finger or the pointer, and focus goes to the link: so for a moment
+ * after Reveal (SETTLE_MS) the second half of a double click or a double
+ * tap, or a second Enter, does nothing there, and a held key never sends
+ * the picture; nor does a press while "✓ Saved" shows or the sheet is
+ * open. Focus goes there without scrolling the dialog, so Load stays put
+ * under the finger, and is brought into view only for a key's press.
  */
-function GaugeSave({ level, score, line, mark }: { level: Level; score: number; line: string; mark: boolean }) {
+function RatingStack({
+  busy,
+  figure,
+  site,
+  onSite,
+  focusWish,
+  byKey
+}: {
+  /** the rating is being worked out, slowly enough to say so */
+  busy: boolean;
+  /** the figure shown, its words and the note behind its mark; null while it is worked out */
+  figure: { level: Level; score: number; line: string; note: string | null } | null;
+  site: boolean;
+  onSite: (on: boolean) => void;
+  focusWish: React.MutableRefObject<FocusWish>;
+  /** Reveal was pressed by a key: the focus it moves is brought into view */
+  byKey: React.MutableRefObject<boolean>;
+}) {
   const t = useT();
-  const [file, setFile] = useState<File | null>(null);
-  // "✓ Saved", in the room the words had: on a phone zoomed so far that
-  // they took a line of their own under Load, the shorter words would
-  // otherwise hop up beside Load and back under the pointer
-  const [done, setDone] = useState<{ width: number } | null>(null);
-  const button = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const link = useRef<HTMLButtonElement>(null);
+  const row = useRef<HTMLSpanElement>(null);
+  // the stack comes as Reveal is pressed: until this moment has passed, a
+  // press on the link or the tick is the second half of a double press on
+  // Reveal (SETTLE_MS)
+  const [settled] = useState(() => performance.now() + SETTLE_MS);
+  // the link has the focus Reveal gave it, and the player has not moved it since
+  const placed = useRef(false);
+  // the share sheet is open: another press waits for it
+  const sending = useRef(false);
+  // the tick's click was the second half of a double press on Reveal
+  const unturned = useRef(false);
+  const level = figure?.level;
+  const score = figure?.score;
+  const line = figure?.line;
+  const mark = !!figure?.note;
+  /** the figure the picture is of, written out: the picture made for another is not this one's */
+  const figureKey = figure ? `${level} ${score} ${line} ${mark}` : '';
+  const [made, setMade] = useState<{ key: string; site: boolean; file: File } | null>(null);
+  const [broken, setBroken] = useState('');
+  // "✓ Saved", in the room the words had, wide and tall: the shorter words
+  // would otherwise let the tick hop up beside them, or a line up, and
+  // back under the pointer
+  const [done, setDone] = useState<{ width: number; height: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
-  // another figure: another picture, made now, and the control says what it does again
+  // another figure, or the tick turned: another picture, made now
   useEffect(() => {
+    if (!figureKey || level === undefined || score === undefined || line === undefined) return;
     let live = true;
-    clearTimeout(timer.current);
-    setDone(null);
-    setFile(null);
-    svgToPng(gaugeSvg({ level, score, line, mark, site: readChoice().footer }), GAUGE_SCALE)
-      .then((png) => live && setFile(new File([png], gaugeFileName(level, score), { type: 'image/png' })))
-      .catch(() => {
-        // the browser could not make it: no control
-      });
+    svgToPng(gaugeSvg({ level, score, line, mark, site }), GAUGE_SCALE)
+      .then((png) => live && setMade({ key: figureKey, site, file: new File([png], gaugeFileName(level, score), { type: 'image/png' }) }))
+      .catch(() => live && setBroken(figureKey));
     return () => {
       live = false;
     };
-  }, [level, score, line, mark]);
-  const sheet = useMemo(() => !!file && canShareFile(file), [file]);
-  if (!file) return null;
+  }, [figureKey, level, score, line, mark, site]);
+  // another figure, or the tick turned: another picture, and the link says what it does again
+  useEffect(() => {
+    clearTimeout(timer.current);
+    setDone(null);
+  }, [figureKey, site]);
+  // named for the way it will go before the picture is made, so the room it keeps is its own
+  const sheet = useMemo(canSharePicture, []);
+  const fileOf = made && made.key === figureKey ? made : null;
+  const failed = !!figureKey && broken === figureKey && !fileOf;
+  // the link and the tick show once a picture has been made, and stay for
+  // another figure while its picture is made (in another language, say),
+  // the link doing nothing until then; while a rating is worked out they
+  // keep their room, unseen
+  const rowShown = !!made && !!figure;
+  // focus moved without scrolling the dialog: a finger's Reveal leaves
+  // Load where it was; a key's brings the focus into view
+  const put = (el: HTMLElement) => {
+    el.focus({ preventScroll: true });
+    if (byKey.current) el.scrollIntoView({ block: 'nearest' });
+  };
+  // focus, once Reveal is pressed, goes where the button was: to the link
+  // once it is made, to the stack until then, and never to the page; and
+  // never taken back from wherever the player has gone since
+  useEffect(() => {
+    const wish = focusWish.current;
+    if (wish === 'none' || !box.current) return;
+    const here = document.activeElement;
+    if (wish === 'onStack' && here !== box.current) {
+      focusWish.current = 'none';
+      return;
+    }
+    if (fileOf && rowShown && link.current) {
+      put(link.current);
+      placed.current = true;
+      focusWish.current = 'none';
+    } else if (wish === 'wanted') {
+      put(box.current);
+      focusWish.current = failed ? 'none' : 'onStack';
+    }
+  });
+  // the link or the tick about to be hidden while it has the focus (the
+  // figure worked out again, for a setting changed in another window):
+  // the focus waits on the stack, not on the page, and comes back to the
+  // link once it shows again
+  useLayoutEffect(() => {
+    const here = document.activeElement;
+    if (rowShown || !box.current || !row.current || !(here instanceof Node) || !row.current.contains(here)) return;
+    box.current.focus({ preventScroll: true });
+    placed.current = false;
+    focusWish.current = 'onStack';
+  });
+  // beside Load, a stack taller than Load (the tick under the link) is
+  // centred on it all the same, reaching as far above it as below: above,
+  // into the line kept for Load's refusal, empty while a rating shows;
+  // below, into the gap before what follows; so nothing moves as it comes
+  useLayoutEffect(() => {
+    const el = box.current;
+    const row = el?.parentElement;
+    const load = row?.firstElementChild;
+    if (!el || !row || !(load instanceof HTMLElement) || typeof ResizeObserver !== 'function') return;
+    const centre = () => {
+      const l = load.getBoundingClientRect();
+      const s = el.getBoundingClientRect();
+      const beside = s.left >= l.right - 0.5;
+      const reach = beside ? Math.max(-OVERHANG, Math.min(0, (l.height - s.height) / 2)) : 0;
+      el.style.marginTop = el.style.marginBottom = `${reach}px`;
+    };
+    centre();
+    const watch = new ResizeObserver(centre);
+    for (const x of [el, load, row]) watch.observe(x);
+    return () => watch.disconnect();
+  }, []);
   const after = (outcome: Sent) => {
-    countShare(outcome, 'gauge', level);
+    if (!figure) return;
+    countShare(outcome, 'gauge', figure.level);
     if (outcome !== 'saved') return;
-    setDone({ width: button.current?.getBoundingClientRect().width ?? 0 });
+    const room = link.current?.getBoundingClientRect();
+    setDone({ width: room?.width ?? 0, height: room?.height ?? 0 });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setDone(null), 2000);
   };
-  // straight from the tap: the file is made, so nothing is awaited before the sheet opens or the download starts
-  const send = () => (sheet ? void sendFile(file).then(after) : after(saveFile(file)));
+  // straight from the tap: the file is made, so nothing is awaited before
+  // the sheet opens or the download starts; in the moment the picture is
+  // made again for the tick, a tap waits for it
+  const send = (e: React.MouseEvent) => {
+    // the second half of a double press on Reveal: a pointer's at once, a
+    // key's while the focus is still where Reveal put it
+    if (performance.now() < settled && (e.detail > 0 || placed.current)) return;
+    if (done || sending.current || !fileOf || fileOf.site !== site) return;
+    if (!sheet) return after(saveFile(fileOf.file));
+    sending.current = true;
+    void sendFile(fileOf.file).then((outcome) => {
+      sending.current = false;
+      after(outcome);
+    });
+  };
+  // a held Enter or Space repeats: the picture goes once, for a press
+  const once = (e: React.KeyboardEvent) => {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+  };
+  const ready = !!fileOf && fileOf.site === site;
+  const words = done ? `✓ ${t('Saved')}` : sheet ? t('Share rating as PNG') : t('Save rating as PNG');
   return (
-    <button
-      ref={button}
-      type="button"
-      className="import-save"
-      onClick={send}
-      title={t('A picture of the rating gauge, with the level and the score')}
-      style={done ? { minWidth: done.width } : undefined}
-    >
-      {done ? `✓ ${t('Saved')}` : sheet ? t('Share as a picture') : t('Save as a picture')}
-    </button>
+    <div className="import-stack" ref={box} tabIndex={-1}>
+      {/* the figure, for the eye: the dialog's region speaks it (ImportDialog, spoken); the note behind the mark in the title */}
+      <span className="import-figure" aria-hidden="true" title={figure?.note ?? undefined}>
+        {figure ? (
+          <>
+            {figure.line}
+            {figure.note && <sup className="rating-own">*</sup>}
+          </>
+        ) : busy ? (
+          t('Rating…')
+        ) : (
+          ' '
+        )}
+      </span>
+      {!failed && (
+        // until a picture is made, the link and the tick keep their room, unseen
+        <span ref={row} className={rowShown ? 'import-save-row' : 'import-save-row waiting'} aria-hidden={rowShown ? undefined : true}>
+          <button
+            ref={link}
+            type="button"
+            className="import-save"
+            onClick={send}
+            onKeyDown={once}
+            onBlur={() => (placed.current = false)}
+            tabIndex={rowShown ? undefined : -1}
+            aria-disabled={(rowShown && !ready) || undefined}
+            style={done ? { minWidth: done.width, minHeight: done.height } : undefined}
+          >
+            {words}
+          </button>
+          <label className="import-site">
+            <input
+              type="checkbox"
+              checked={site}
+              onClick={(e) => {
+                // the second half of a double press on Reveal turns nothing
+                // (React's change comes from this same click: it is told)
+                unturned.current = e.detail > 0 && performance.now() < settled;
+                if (unturned.current) e.preventDefault();
+              }}
+              onChange={(e) => {
+                if (unturned.current) unturned.current = false;
+                else onSite(e.target.checked);
+              }}
+              aria-label={t('Put sudokui.app on the picture')}
+              tabIndex={rowShown ? undefined : -1}
+            />
+            <span>{SITE}</span>
+          </label>
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -1892,7 +2032,9 @@ export function Modal({
   children,
   onClose,
   onEscape,
-  wide = false
+  wide = false,
+  className,
+  keepTop = false
 }: {
   title: string;
   children: React.ReactNode;
@@ -1901,16 +2043,41 @@ export function Modal({
   onEscape?: () => boolean;
   /** reading-width dialog for long-form content (the Learn dialog) */
   wide?: boolean;
+  /** a class of the dialog's own, for rules that are its alone (the Import dialog on a zoomed phone) */
+  className?: string;
+  /**
+   * The dialog opens centred, as every dialog does, and then keeps its top
+   * where it opened, growing downwards: what it shows may grow while the
+   * player's pointer is on it (the Import dialog's rating, under Load), and
+   * a centred dialog would move all of it up by half that. A window that
+   * changes size centres it afresh.
+   */
+  keepTop?: boolean;
 }) {
   const t = useT();
   const { ref, onTab } = useDialog(onClose, onEscape);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!keepTop || !el) return;
+    const place = () => {
+      el.style.alignSelf = el.style.marginTop = el.style.maxHeight = '';
+      const top = el.getBoundingClientRect().top;
+      el.style.alignSelf = 'start';
+      el.style.marginTop = `${top}px`;
+      // room to grow down to 16 px from the window's edge (or as near it as its top is), and never more than a dialog's most
+      el.style.maxHeight = `min(80vh, calc(100% - ${top + Math.min(top, 16)}px))`;
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [keepTop, ref]);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
         ref={ref}
         tabIndex={-1}
-        className={wide ? 'modal wide' : 'modal'}
+        className={['modal', wide && 'wide', className].filter(Boolean).join(' ')}
         role="dialog"
         aria-modal="true"
         aria-label={title}

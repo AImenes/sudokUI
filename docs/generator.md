@@ -28,15 +28,21 @@ puzzle proper, minimal and worth solving. Road item 4 in [goals.md](goals.md).
    technique in solver order if the technique has not appeared yet, since
    the puzzle could no longer need it cleanly.
 4. **Filters.** Proper, minimal as above, solvable by the catalogue (no
-   brute force anywhere on the path), and, for a band, the crux on a live
-   board: the hardest technique first fires with at least 20 empty cells,
+   brute force anywhere on the path), and, for a band, the hardest
+   technique on a live board: it first fires with at least 20 empty cells,
    so the pattern is met on a board with room in it, not as an endgame
-   formality. The crux may not be BUG+1 either, which by its nature fires
-   only when every other cell is down to two candidates. Practice puzzles
-   skip the last two: practice fast-forwards to the move, so where it
-   falls does not matter. The crux is one definition for the whole app,
-   `cruxIndex` in `src/engine/generator.ts`: the first step of the hardest
-   technique by solver order, the step the solution path dialog marks.
+   formality. That technique may not be BUG+1 either, which by its
+   nature fires only when every other cell is down to two candidates.
+   Practice puzzles skip the last two: practice fast-forwards to the move,
+   so where it falls does not matter. The filters' hardest technique is
+   `hardestIndex` in `src/engine/generator.ts`: the first step of the
+   technique latest in solver order. It is not the crux a player is shown.
+   The crux, as the glossary defines it, is `cruxIndex`: the single most
+   expensive step, the first step whose technique scores highest, and none
+   on a path of singles alone. The Steps panel marks it and the rating
+   page reveals it. The two differ on about one puzzle in five, because
+   solver order is not score order: the uniqueness techniques and BUG+1
+   (100) come after the WXYZ-Wing (200).
 
 The brute force solver underneath propagates naked and hidden singles
 before every branch. That is what makes the dig fast: the search tree of

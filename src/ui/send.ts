@@ -10,6 +10,16 @@
 // picture that went as a share, by kind and way only
 // (src/state/telemetry.ts, shared).
 
+/**
+ * How long, in ms, after a button gives way to something else in its
+ * place (Reveal rating to the rating's link and tick, Reveal the crux to
+ * the link that slides into its row), a click there is taken for the
+ * second half of a double click or a double tap on the button, and does
+ * nothing: the double-click time most systems use. A picture saved or a
+ * page left because a finger tapped twice is one nobody asked for.
+ */
+export const SETTLE_MS = 500;
+
 /** what became of the text or the picture */
 export type Sent = 'shared' | 'copied' | 'saved' | 'cancelled' | 'failed';
 

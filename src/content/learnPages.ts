@@ -34,7 +34,7 @@ import { earlierLine } from './earlier';
 import type { Piece } from './earlier';
 import { FREQUENCY, byWorth } from './frequency';
 import { solveTimeTables } from './solveTimes';
-import { ogCard } from './home';
+import { ogCard, HOME } from './home';
 import { INTUITION, INTUITION_URL } from './intuition';
 import advent from './advent.json';
 import { ADVENT_DOORS, adventPath, calendarYears, doorDay, findDoor, doorDate, doorTarget } from './advent';
@@ -48,6 +48,12 @@ import nb from './locales/nb';
 import es from './locales/es';
 import engineNb from './locales/engine.nb';
 import engineEs from './locales/engine.es';
+import uiNb from './locales/ui.nb';
+import uiEs from './locales/ui.es';
+import * as namesNb from './locales/names.nb';
+import * as namesEs from './locales/names.es';
+import { pageWords } from '../ratePage/words';
+import type { PageTables } from '../ratePage/words';
 
 export const SITE = 'https://sudokui.app';
 
@@ -157,18 +163,15 @@ const fitDescription = (...candidates: string[]) =>
 
 /**
  * Paste a puzzle, land in the app with it loaded and rated, in the page's
- * language. The app reads the puzzle from the #p= fragment, so nothing is
- * sent to any server.
+ * language (the solver's landing page). The app reads the puzzle from the
+ * #p= fragment, so nothing is sent to any server.
  */
 const puzzleForm = (lt: LearnText, button: string) => `      <form class="rate" id="rate">
         <label for="puzzle">${esc(lt.s('Paste a puzzle: 81 characters, with 0 or . for empty cells'))}</label>
         <textarea id="puzzle" rows="3" autocomplete="off" spellcheck="false"></textarea>
         <button type="submit" class="cta">${esc(button)}</button>
         <p id="rate-error" role="alert"></p>
-        <noscript><p>${esc(lt.s('This box needs JavaScript. You can also {open} and choose Import.')).replace(
-          '{open}',
-          `<a href="${app(lt.lang)}">${esc(lt.s('open sudokUI'))}</a>`
-        )}</p></noscript>
+${noscript(lt)}
       </form>
       <script>
         document.getElementById('rate').addEventListener('submit', function (e) {
@@ -179,6 +182,116 @@ const puzzleForm = (lt: LearnText, button: string) => `      <form class="rate" 
             ${JSON.stringify(lt.s('A puzzle needs exactly 81 cells. This one has {n}.')).replace('{n}', '" + s.length + "')};
         });
       </script>`;
+
+/** without JavaScript, the box points to the app's Import */
+const noscript = (lt: LearnText) => `        <noscript><p>${esc(lt.s('This box needs JavaScript. You can also {open} and choose Import.')).replace(
+  '{open}',
+  `<a href="${app(lt.lang)}">${esc(lt.s('open sudokUI'))}</a>`
+)}</p></noscript>`;
+
+/** the app's own words in a language (src/content/locales/ui.<lang>.ts), for what the rating page's script says */
+const APP_TABLES: Record<Lang, PageTables | undefined> = {
+  en: undefined,
+  nb: { ui: uiNb, levels: namesNb.levels, techNames: namesNb.techNames },
+  es: { ui: uiEs, levels: namesEs.levels, techNames: namesEs.techNames }
+};
+/** one of those words, written into the page itself: English where the language has none */
+const appWord = (lang: Lang, key: string) => APP_TABLES[lang]?.ui[key] ?? key;
+
+/** where the rating page's script is served from: the source on the dev server; the build's file once built (scripts/build-learn.ts) */
+export const DEV_RATE_SCRIPT = '/src/ratePage/ratePage.ts';
+
+/**
+ * The rating page's box (the owner: "when I click rate this puzzle it
+ * actually imports it instead of showing the rating"): Rate this puzzle
+ * rates it here, on the page (src/ratePage/ratePage.ts), the result under
+ * the button, and Play this puzzle in sudokUI opens it in the app. The
+ * page loads none of the rating until the first press: its script is
+ * imported then, from `script`, and the words it says in the page's
+ * language are carried here (src/ratePage/words.ts). "Rating…" shows if
+ * the script is slow to come; one that cannot be had says so. Without
+ * JavaScript, the box points to the app's Import.
+ */
+const ratingForm = (lt: LearnText, script: string) => {
+  const words = pageWords(lt.lang, APP_TABLES[lt.lang]);
+  const json = JSON.stringify(words).replace(/</g, '\\u003c');
+  return `      <form class="rate" id="rate">
+        <label for="puzzle">${keepWhole(esc(lt.s("Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a puzzle's link from the other sites sudokUI can import from")))}</label>
+        <textarea id="puzzle" rows="3" autocomplete="off" spellcheck="false"></textarea>
+        <button type="submit" class="cta">${esc(lt.s('Rate this puzzle'))}</button>
+        <p id="rate-error" role="alert"></p>
+${noscript(lt)}
+      </form>
+      <div id="rate-result" class="rated" hidden></div>
+      <p id="rate-said" class="sr-only" aria-live="polite"></p>
+      <script type="application/json" id="rate-words">${json}</script>
+      <script>
+        (function () {
+          var form = document.getElementById('rate');
+          var error = document.getElementById('rate-error');
+          var result = document.getElementById('rate-result');
+          var words = JSON.parse(document.getElementById('rate-words').textContent);
+          var loading = null;
+          document.getElementById('puzzle').addEventListener('input', function () {
+            error.textContent = '';
+          });
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            error.textContent = '';
+            var slow = setTimeout(function () {
+              var wait = document.createElement('p');
+              wait.className = 'rated-wait';
+              wait.textContent = ${JSON.stringify(appWord(lt.lang, 'Rating…'))};
+              result.replaceChildren(wait);
+              result.hidden = false;
+            }, 200);
+            loading = loading || import(${JSON.stringify(script)}).catch(function (err) {
+              loading = null;
+              throw err;
+            });
+            loading.then(
+              function (m) {
+                clearTimeout(slow);
+                m.rate(form, words);
+              },
+              function () {
+                clearTimeout(slow);
+                result.replaceChildren();
+                result.hidden = true;
+                error.textContent = ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Check your connection and try again.'))};
+              }
+            );
+          });
+        })();
+      </script>`;
+};
+
+/** a hyphenated word in the box's label kept on one line: on a narrow phone "pencil-mark" or "sudokUI-lenke" would break at its hyphen */
+const keepWhole = (html: string) => html.replace(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu, '<span class="whole">$&</span>');
+
+/** the rating page's own rules: the result under the box, in the page's light and dark */
+const RATED_STYLE = `
+.rated{margin:2px 0 20px}
+.rated-wait{color:var(--muted);margin:0}
+.rated-gauge svg{display:block;width:min(100%,300px);height:auto}
+/* the needle and the hub in the page's text colour, as the app's top bar draws them, over the picture's outline */
+.rated-gauge .needle{stroke:var(--text)}
+.rated-gauge .hub{fill:var(--text)}
+.rated-line{font-size:22px;line-height:1.3;font-weight:700;margin:6px 0 6px}
+.rated-actions,.rated-more{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 6px;font-size:15px}
+.rated-save{background:none;border:none;padding:6px 0;margin:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.rated-save[aria-disabled]{opacity:.6;cursor:default}
+.rated-site{display:inline-flex;align-items:center;gap:6px;padding:6px 0;color:var(--muted);cursor:pointer}
+.rated-site input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+.rated-reveal{margin:0;padding:7px 14px;font:inherit;font-size:15px;cursor:pointer;border-radius:10px}
+.rated-play{padding:6px 0}
+.rated-crux{margin:8px 0 0;font-size:16px}
+.rated-crux:focus{outline:none}
+.rated-crux:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.rated-day{margin:0 0 6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.rate label .whole{white-space:nowrap}
+`.trim();
 
 const techUrl = (tech: Tech, lang: Lang = 'en') => at(lang, `/learn/${techSlug(tech)}/`);
 const categoryAnchor = (cat: Category, lang: Lang) => `${at(lang, '/learn/')}#${slugify(cat)}`;
@@ -354,7 +467,7 @@ function layout(opts: {
         <a href="${at(opts.lang, '/learn/')}">${esc(lt.s('Techniques'))}</a>
         <a href="${at(opts.lang, INTUITION_URL)}">${esc(lt.s('Intuition'))}</a>
         <a href="${glossaryUrl(opts.lang)}">${esc(lt.s('Glossary'))}</a>
-        <a href="${at(opts.lang, RATING_URL)}">${esc(lt.s('HoDoKu rating'))}</a>
+        <a href="${at(opts.lang, RATING_URL)}">${esc(lt.s('Difficulty rating'))}</a>
         <a href="${home}">${esc(lt.s('Play'))}</a>
       </nav>
     </header>
@@ -370,7 +483,7 @@ ${opts.body}
       <p>${[
         ...landing.map((p) => ({ label: lt.landing(p.url).name, href: at(opts.lang, p.url) })),
         { label: method.name, href: at(opts.lang, METHOD_URL) },
-        { label: lt.s('HoDoKu rating'), href: at(opts.lang, RATING_URL) },
+        { label: lt.s('Sudoku difficulty checker'), href: at(opts.lang, RATING_URL) },
         { label: lt.s('Techniques'), href: at(opts.lang, '/learn/') },
         { label: lt.s('Intuition'), href: at(opts.lang, INTUITION_URL) },
         { label: lt.s('Glossary'), href: glossaryUrl(opts.lang) },
@@ -405,6 +518,31 @@ function article(lang: Lang, url: string, headline: string, description: string)
       url: SITE + '/',
       logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' }
     }
+  };
+}
+
+/**
+ * The rating page's checker as schema.org describes a tool that runs in the
+ * browser: named as the page's heading names it, free, in the page's
+ * language. Only what the page itself shows: no rating of the tool, no
+ * review, no count of its users (there are none to give, and Google's
+ * rules forbid markup for what a reader cannot see).
+ */
+function checkerApp(lang: Lang, url: string, name: string, description: string): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name,
+    description,
+    url: SITE + url,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: HOME[lang].requirements,
+    isAccessibleForFree: true,
+    inLanguage: lang,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    isPartOf: website,
+    publisher: { '@type': 'Organization', name: 'sudokUI', url: SITE + '/' }
   };
 }
 
@@ -700,14 +838,18 @@ ${sections}
   };
 }
 
-function ratingPage(lang: Lang): Page {
+function ratingPage(lang: Lang, rateScript: string): Page {
   const lt = TEXT[lang];
   const { rating } = lt.loc;
   const url = at(lang, RATING_URL);
-  const title = fitTitle(lt.s('Sudoku difficulty rating: how hard is your puzzle?'));
+  // what the page is first: a free checker for any puzzle, then how the
+  // rating works. Every word holds: the box rates any puzzle Import takes,
+  // on the visitor's device, and the gauge saves as a picture
+  const title = fitTitle(lt.s('Sudoku difficulty rating checker: how hard is your puzzle?'));
   const description = lt.s(
-    'How sudoku difficulty is rated: the HoDoKu rating, HoDoKu’s five levels from Easy to Extreme and the full score table. Rate any puzzle free.'
+    'Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.'
   );
+  const h1 = lt.s('Sudoku difficulty checker');
   // HoDoKu's five levels, each narrower pick of New game set in under its level
   const bands = TABLE_ORDER.map(
     (pick) =>
@@ -731,19 +873,22 @@ ${techs
   // never the page (the table keeps its table semantics: no display:block);
   // the box is named by the table's heading, and focusable where nothing
   // inside it is, so a keyboard can scroll it too
-  const body = `      <h1>${esc(lt.s('Sudoku difficulty rating'))}</h1>
-      <p class="lead">${esc(rating.summary)}</p>
+  const body = `      <h1>${esc(h1)}</h1>
+      <p class="lead">${esc(lt.s('Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.'))}</p>
       <h2 id="rate-your-puzzle">${esc(lt.s('Rate your own sudoku'))}</h2>
-${puzzleForm(lt, lt.s('Rate this puzzle'))}
+${ratingForm(lt, rateScript)}
       <p>${withLinks(
         lt.s(
-          'The puzzle opens in sudokUI with its HoDoKu rating and level in the top bar. Nothing is uploaded: the rating is computed on your own device. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.'
+          'The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.'
         ),
         {
+          privacy: `<a href="${at(lang, PRIVACY_URL)}">${esc(lt.s('privacy page'))}</a>`,
           open: `<a href="${app(lang)}">${esc(lt.s('Open sudokUI'))}</a>`,
           hodoku: `<a href="${at(lang, '/hodoku/')}">${esc(lt.s('how this compares with HoDoKu'))}</a>`
         }
       )}</p>
+      <h2 id="how-it-works">${esc(lt.s('How the HoDoKu rating works'))}</h2>
+      <p>${esc(rating.summary)}</p>
 ${rating.points.map((p) => `      <h2>${esc(p.title)}</h2>\n      <p>${esc(p.text)}</p>`).join('\n')}
       <h2 id="bands">${esc(lt.s('The five levels and two picks'))}</h2>
       <div class="table-scroll" role="region" aria-labelledby="bands" tabindex="0">
@@ -793,8 +938,9 @@ ${scores}
         { name: 'sudokUI', url: app(lang) },
         { name: lt.s('Sudoku difficulty rating'), url }
       ],
-      jsonLd: [article(lang, url, lt.s('Sudoku difficulty rating'), description)],
-      body
+      jsonLd: [article(lang, url, h1, description), checkerApp(lang, url, h1, description)],
+      body,
+      style: RATED_STYLE
     })
   };
 }
@@ -1142,10 +1288,15 @@ ${c.how.map((p) => `      <p>${esc(fillAdvent(p, climb))}</p>`).join('\n')}
   };
 }
 
-export function buildLearnPages(): Page[] {
+/**
+ * Every static page in every language. `rateScript` is where the rating
+ * page's script is served from (ratingForm): the source on the dev server,
+ * the build's file once built (scripts/build-learn.ts)
+ */
+export function buildLearnPages({ rateScript = DEV_RATE_SCRIPT }: { rateScript?: string } = {}): Page[] {
   return LEARN_LANGS.flatMap((lang) => [
     ...LANDING_PAGES.map((p) => landingPage(p, lang)),
-    ratingPage(lang),
+    ratingPage(lang, rateScript),
     indexPage(lang),
     intuitionPage(lang),
     glossaryPage(lang),
@@ -1161,12 +1312,15 @@ export const HOME_URLS = LEARN_LANGS.map((lang) => app(lang));
 
 /**
  * Sitemap for the app itself, in its three languages, plus every static
- * page. Locations only, plus the language versions of each (English is
- * the x-default, as in the pages' own hreflang links): search engines
- * ignore priority and changefreq, and a lastmod stamped with the build
- * date on every deploy teaches them to ignore that too.
+ * page: each address, the day its content last changed, and its language
+ * versions (English is the x-default, as in the pages' own hreflang
+ * links). Search engines ignore priority and changefreq, so there are
+ * none. The days come from `lastmod`, by path (lastmod.ts: the day the
+ * content was first committed, never the build's); an address it has no
+ * day for is listed without one. lastmod comes before the links, as the
+ * sitemap schema orders a url's children.
  */
-export function buildSitemap(pages: Page[]): string {
+export function buildSitemap(pages: Page[], lastmod: Record<string, string> = {}): string {
   const alt = (versions: Record<Lang, string> | null) =>
     versions
       ? [
@@ -1174,11 +1328,12 @@ export function buildSitemap(pages: Page[]): string {
           `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${versions.en}"/>`
         ].join('')
       : '';
+  const day = (url: string) => (lastmod[url] ? `<lastmod>${lastmod[url]}</lastmod>` : '');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[
-  ...HOME_URLS.map((url) => `  <url><loc>${SITE}${url}</loc>${alt(versionsOf({ alternateOf: '/' }))}</url>`),
-  ...pages.map((p) => `  <url><loc>${SITE}${p.url}</loc>${alt(versionsOf(p))}</url>`)
+  ...HOME_URLS.map((url) => `  <url><loc>${SITE}${url}</loc>${day(url)}${alt(versionsOf({ alternateOf: '/' }))}</url>`),
+  ...pages.map((p) => `  <url><loc>${SITE}${p.url}</loc>${day(p.url)}${alt(versionsOf(p))}</url>`)
 ].join('\n')}
 </urlset>
 `;

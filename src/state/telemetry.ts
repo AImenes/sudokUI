@@ -49,7 +49,8 @@
 // with the country, and keeps the count three months.)
 //
 // The Import dialog's rating of a pasted puzzle (src/ui/importRating.ts),
-// once it shows a figure, sends a `rated` line: that a rating was checked,
+// once it shows a figure, which it does only after the player presses
+// Reveal rating, sends a `rated` line: that a rating was checked,
 // the level shown, with the version and where the app ran, and nothing
 // else: not the puzzle, not the score, not where it came from. Each puzzle
 // counts once while the page is open (importRating.ts, countRatingCheck,
@@ -70,7 +71,8 @@ import { bucketOf, localDateKey } from '../content/dailies';
 import { playedFrom, type PlayedFrom } from './dailyStats';
 import { play } from './play';
 
-export const TELEMETRY_API = '/api/t';
+export { TELEMETRY_API, deliver } from './beacon';
+import { deliver } from './beacon';
 /** the most events one request carries: what the Worker turns into points at most */
 export const BATCH_MAX = 25;
 /** where the opt-in's queue and date live, only while the switch is on */
@@ -95,8 +97,8 @@ export interface PlayEvent {
   /** the app installed from the browser: display-mode: standalone matched, outside the app from Google Play, whose lines say play and false here whatever its window matches */
   standalone: boolean;
   version: string;
-  /** the app from Google Play, the app installed from the browser, or a tab (worker/telemetry.ts, SOURCES) */
-  source: PlayedFrom;
+  /** the app from Google Play, the app installed from the browser, or a tab (worker/telemetry.ts, SOURCES); `page` on a rating checked on the rating page, not in the app (src/ratePage/ratePage.ts, RATED_SOURCES) */
+  source: PlayedFrom | 'page';
   /** kept while offline and sent later: opt-in only */
   offline?: boolean;
   /** the switch is on */
@@ -191,30 +193,6 @@ function drop(): void {
 const optedIn = () => useSettings.getState().countPlays && !useSettings.getState().dontCount;
 const leftOut = () => useSettings.getState().dontCount;
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
-
-/**
- * Sends a batch: sendBeacon, which the browser delivers even as the tab
- * closes, else fetch with keepalive. True when the browser took the
- * beacon or the server answered 2xx; a beacon's fate past that is not
- * known, which an estimate can bear.
- */
-export async function deliver(events: PlayEvent[]): Promise<boolean> {
-  const body = JSON.stringify(events);
-  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
-  if (typeof nav?.sendBeacon === 'function') {
-    try {
-      if (nav.sendBeacon(TELEMETRY_API, new Blob([body], { type: 'application/json' }))) return true;
-    } catch {
-      // a browser that refuses the beacon still has fetch
-    }
-  }
-  try {
-    const res = await fetch(TELEMETRY_API, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 let flushing = false;
