@@ -277,8 +277,14 @@ describe('the page', () => {
       ]
     ]) {
       const html = page(url);
-      expect(html, url).toContain(`? ${JSON.stringify(reload)}`);
-      expect(html, url).toContain(`: ${JSON.stringify(again)};`);
+      // as the script writes them: the long Norwegian word's soft hyphens, for
+      // the eye on a narrow phone, as escapes, so the script carries none itself
+      const shown = (words: string) => JSON.stringify(softHyphens(words)).replace(/\u00AD/g, '\\u00ad');
+      expect(html, url).toContain(`? ${shown(reload)}`);
+      expect(html, url).toContain(`: ${shown(again)};`);
+      if (url.startsWith('/nb/')) expect(shown(reload)).toMatch(/^"Vanske\\u00adlig\\u00adhets\\u00adgraden kunne/);
+      else expect(shown(reload)).toBe(JSON.stringify(reload));
+      for (const script of html.match(/<script\b[\s\S]*?<\/script>/g)!) expect(script, url).not.toContain('\u00AD');
       expect(html, url).toContain('failed.filter(came).length > 1 && navigator.onLine !== false');
       // the site answered: the browser's record of the script's fetch, a status or a body
       expect(html, url).toContain('performance.getEntriesByName(new URL(url, location.href).href)');

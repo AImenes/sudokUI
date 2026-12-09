@@ -6,10 +6,11 @@
  * narrower than 360 px (in a page's 32 px heading and Learn's tab row,
  * narrower than 480 px) and never on a tablet or a desktop. Here, in a
  * real browser: on the static pages, the win screen and the app's Learn
- * and Info dialogs at 160 px, and in a page's heading on a phone, the word
- * stays inside its box, broken only at a hyphen; on a tablet or a desktop
- * it is whole; and a link, a tab, a switch or the win screen's words for a
- * screen reader carry the plain word.
+ * and Info dialogs at 160 px, the rating page's words its script shows
+ * (why it could not rate, a day's note), and in a page's heading on a
+ * phone, the word stays inside its box, broken only at a hyphen; on a
+ * tablet or a desktop it is whole; and a link, a tab, a switch, the win
+ * screen's words or a day's note for a screen reader carry the plain word.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
@@ -108,6 +109,59 @@ test.describe('the static pages', () => {
       await page.goto(url);
       expect(await splitWords(page), url).toEqual([]);
     }
+  });
+});
+
+test.describe('the rating page’s words from its script, in Norwegian', () => {
+  test.use({ viewport: NARROW, isMobile: true, hasTouch: true });
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
+  });
+  const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
+  const rightOf = (el: Locator) => el.evaluate((e) => e.getBoundingClientRect().right);
+
+  test('at 160 px why it could not rate, check the connection or reload the page, breaks the word only at a hyphen', async ({ page }) => {
+    // a browser that keeps what failed to load failed, and the first piece
+    // the page's script asks for fails: the first press says to check the
+    // connection, the second to reload (learnPages.ts, ratingForm)
+    const failed = new Set<string>();
+    let entry = false;
+    let dropped = '';
+    page.on('requestfailed', (r) => {
+      if (new URL(r.url()).pathname.startsWith('/assets/')) failed.add(r.url());
+    });
+    await page.route('**/assets/**', (route) => {
+      const url = route.request().url();
+      if (failed.has(url)) return route.abort('failed');
+      if (/\/assets\/ratePage-/.test(url)) entry = true;
+      else if (entry && !dropped && !/\/assets\/worker-/.test(url)) {
+        dropped = url;
+        return route.abort('failed');
+      }
+      return route.fallback();
+    });
+    await page.goto('/nb/sudoku-difficulty-rating/');
+    const error = page.locator('#rate-error');
+    await page.locator('#puzzle').fill(HARD);
+    for (const words of [/^Vanske\u00ADlig\u00ADhets\u00ADgraden kunne ikke regnes ut her\. Sjekk tilkoblingen/, /^Vanske\u00ADlig\u00ADhets\u00ADgraden kunne ikke regnes ut her\. Last inn siden på nytt/]) {
+      await page.locator('#rate button[type=submit]').click();
+      await expect.poll(() => error.textContent(), { timeout: 15_000 }).toMatch(words);
+      expect(await cutMidWord(error), String(words)).toBe(false);
+      expect(await pastEdge(error, await rightOf(error)), String(words)).toEqual([]);
+    }
+    expect(dropped).not.toBe('');
+  });
+
+  test('at 160 px a day’s note breaks the word only at a hyphen, and is said with it whole', async ({ page }) => {
+    await page.goto('/nb/sudoku-difficulty-rating/');
+    await page.locator('#puzzle').fill('https://sudokui.app/nb/daily/2026-12-08');
+    await page.locator('#rate button[type=submit]').click();
+    const note = page.locator('#rate-result .rated-day');
+    await expect(note).toBeVisible({ timeout: 15_000 });
+    expect(await note.textContent()).toContain('vanske\u00ADlig\u00ADhets\u00ADgraden');
+    expect(await cutMidWord(note)).toBe(false);
+    expect(await pastEdge(note, await rightOf(note))).toEqual([]);
+    expect(await page.locator('#rate-said').textContent()).toMatch(/for å se vanskelighetsgraden\.$/);
   });
 });
 

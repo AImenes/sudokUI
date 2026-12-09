@@ -42,6 +42,7 @@ import type { Explained, WorkerRequest, WorkerResponse } from '../engine/worker'
 import { TECHS } from '../engine/ratings';
 import type { Level, Tech } from '../engine/ratings';
 import { techSlug } from '../content/slugs';
+import { softHyphens } from '../content/softHyphens';
 import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from '../ui/gaugeImage';
 import { svgToPng } from '../ui/boardPng';
 import { sendFile, saveFile, secondHalf } from '../ui/send';
@@ -236,13 +237,15 @@ function showDay(p: Places, t: PageTranslator, words: PageWords): void {
   const url = findUrl(p.box.value.trim());
   const play = el('a', 'rated-play', t('Play this puzzle in sudokUI'));
   play.href = (url && onThisSite(url, location.origin)) || words.app;
-  const note = el('p', 'rated-day', t('This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.'));
+  const why = t('This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.');
+  // for the eye, its long word may break at a syllable on a narrow phone (softHyphens.ts); said whole
+  const note = el('p', 'rated-day', softHyphens(why));
   const more = el('p', 'rated-more');
   more.append(play);
   p.result.replaceChildren(note, more);
   p.result.hidden = false;
   // said once, as a rating is
-  p.said.textContent = note.textContent;
+  p.said.textContent = why;
 }
 
 /**
@@ -321,7 +324,7 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
   // "Rating…", only once the engine is slow enough for it to be read
   const slow = setTimeout(() => {
     if (n !== latest) return;
-    p.result.replaceChildren(el('p', 'rated-wait', t('Rating…')));
+    p.result.replaceChildren(el('p', 'rated-wait', softHyphens(t('Rating…'))));
     p.result.setAttribute('aria-busy', 'true');
     p.result.hidden = false;
   }, RATING_SAY);
@@ -332,7 +335,7 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
       clearTimeout(slow);
       clear(p);
       if (!answer) {
-        p.error.textContent = t('The rating could not be worked out here. Check your connection and try again.');
+        p.error.textContent = softHyphens(t('The rating could not be worked out here. Check your connection and try again.'));
         shown = '';
         return;
       }

@@ -28,6 +28,7 @@ import { dialAngle } from '../../src/ui/dial';
 import { gaugeSvg, GAUGE_SCALE } from '../../src/ui/gaugeImage';
 import { SETTLE_MS } from '../../src/ui/send';
 import { svgSize } from '../../src/content/svgSize';
+import { softHyphens } from '../../src/content/softHyphens';
 import { parseGrid } from '../../src/engine/board';
 import { countSolutions } from '../../src/engine/bruteForce';
 import { compressToBase64 } from '../../src/content/lzString';
@@ -871,12 +872,14 @@ test('a day’s address goes to the app, where its rating shows; nothing is coun
   await open(page, 'nb');
   await box(page).fill('https://sudokui.app/nb/daily/2026-12-08');
   await rateButton(page, 'nb').click();
+  // for the eye, its long word with the soft hyphens a narrow phone breaks it at; said whole
   await expect(result(page).locator('.rated-day')).toHaveText(
-    say('nb', 'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.'),
+    softHyphens(say('nb', 'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.')),
     { timeout: 15_000 }
   );
   await expect(playLink(page, 'nb')).toHaveAttribute('href', '/nb/daily/2026-12-08');
   await expect(said(page)).toHaveText(say('nb', 'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.'));
+  expect(await said(page).textContent()).not.toContain('\u00AD');
   // an address of the app's whose path starts with "//" still leads to this site, never to the one it names
   for (const pasted of ['https://sudokui.app//example.org/#daily', 'https://sudokui.app/\\\\example.org/#daily', 'sudokui.app///example.org/#daily']) {
     await box(page).fill(pasted);

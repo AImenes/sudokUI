@@ -43,7 +43,7 @@ import { ADVENT_PAGE, ADVENT_URLS, ADVENT_LOCALE, DOORS_ID, STATUS_ID, adventCar
 import { seasonLine } from './adventLine';
 import { intuitionDiagram, intuitionDiagramUrl, DIAGRAM_IDS } from './intuitionDiagrams';
 import { learnText, LearnText, LandingText, langPrefix, exampleStep, METHOD_URL, creditLine } from './learnLocale';
-import { softHyphensInHtml } from './softHyphens';
+import { softHyphens, softHyphensInHtml } from './softHyphens';
 import type { LearnString } from './learnStrings';
 import nb from './locales/nb';
 import es from './locales/es';
@@ -200,6 +200,15 @@ const APP_TABLES: Record<Lang, PageTables | undefined> = {
 /** one of those words, written into the page itself: English where the language has none */
 const appWord = (lang: Lang, key: string) => APP_TABLES[lang]?.ui[key] ?? key;
 
+/**
+ * A word the rating page's script puts on the screen, for the eye alone
+ * ("Rating…", and why it could not rate), as the script's string: its long
+ * words' soft hyphens (softHyphens.ts) are written as escapes, so on a
+ * narrow phone "vanskelighetsgraden" breaks at a syllable, as in the
+ * page's own text, while the script itself carries no soft hyphen
+ */
+const shownWord = (text: string) => JSON.stringify(softHyphens(text)).replace(/\u00AD/g, '\\u00ad');
+
 /** where the rating page's script is served from: the source on the dev server; the build's file once built (scripts/build-learn.ts) */
 export const DEV_RATE_SCRIPT = '/src/ratePage/ratePage.ts';
 
@@ -282,7 +291,7 @@ ${noscript(lt)}
             var slow = setTimeout(function () {
               var wait = document.createElement('p');
               wait.className = 'rated-wait';
-              wait.textContent = ${JSON.stringify(appWord(lt.lang, 'Rating…'))};
+              wait.textContent = ${shownWord(appWord(lt.lang, 'Rating…'))};
               result.replaceChildren(wait);
               result.hidden = false;
             }, 200);
@@ -301,8 +310,8 @@ ${noscript(lt)}
                 // is older than the site
                 error.textContent =
                   failed.filter(came).length > 1 && navigator.onLine !== false
-                    ? ${JSON.stringify(appWord(lt.lang, msg('The rating could not be worked out here. Reload the page and try again.')))}
-                    : ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Check your connection and try again.'))};
+                    ? ${shownWord(appWord(lt.lang, msg('The rating could not be worked out here. Reload the page and try again.')))}
+                    : ${shownWord(appWord(lt.lang, 'The rating could not be worked out here. Check your connection and try again.'))};
               }
             );
           });
