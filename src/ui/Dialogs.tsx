@@ -868,6 +868,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   // the level and rating the puzzle in the box would show once loaded, worked out before it is (importRating.ts)
   const rating = useImportRating(text);
   const ratingHidden = useSettings((s) => s.hideRating);
+  const ratedNote = rating.state === 'rated' ? ratingNote(t, rating.figure.shown, rating.figure.base) : null;
 
   const doImport = async () => {
     const read = readImportText(text, window.location.host);
@@ -917,7 +918,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           'Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.'
         )}
         {/* (none while the difficulty is hidden: the line shows nothing then) */}
-        {!ratingHidden && ` ${t('Its level and HoDoKu rating show under the box before you load it.')}`}
+        {!ratingHidden && ` ${t("The puzzle's level and HoDoKu rating show under the box before you load it.")}`}
       </p>
       <textarea
         rows={3}
@@ -929,17 +930,34 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         placeholder="..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3.."
       />
       {/* one line, its room kept while it is empty, so nothing below it
-          moves when it fills: the Load button stays where the pointer is */}
-      {!ratingHidden && (
-        <p className="import-rating" aria-live="polite" aria-busy={rating.state === 'rating' || undefined}>
-          {rating.state === 'rating'
-            ? t('Rating…')
-            : rating.state === 'rated'
-              ? t('{level} · HoDoKu {score}', { level: t.level(rating.level), score: rating.score })
-              : null}
+          moves when it fills: the Load button stays where the pointer is.
+          Load's refusal takes its place, with no gap above it */}
+      {ratingHidden ? (
+        error && <p className="dialog-error">{error}</p>
+      ) : (
+        <p
+          className={`import-rating${error ? ' dialog-error' : ''}`}
+          aria-live="polite"
+          aria-busy={(!error && (rating.state === 'asked' || rating.state === 'rating')) || undefined}
+          title={(!error && ratedNote) || undefined}
+        >
+          {error ||
+            (rating.state === 'rating' ? (
+              t('Rating…')
+            ) : rating.state === 'rated' ? (
+              <>
+                {t('{level} · HoDoKu {score}', { level: t.level(rating.figure.shown.level), score: rating.figure.shown.score })}
+                {/* a figure of the player's own, not HoDoKu's: marked as the top bar marks it, the note for a screen reader and in the title (ratingNote) */}
+                {ratedNote && (
+                  <>
+                    <sup className="rating-own" aria-hidden="true">*</sup>
+                    <span className="sr-only"> {ratedNote}</span>
+                  </>
+                )}
+              </>
+            ) : null)}
         </p>
       )}
-      {error && <p className="dialog-error">{error}</p>}
       <div className="hint-actions">
         <button onClick={() => void doImport()}>{t('Load puzzle')}</button>
       </div>

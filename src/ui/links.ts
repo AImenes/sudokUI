@@ -188,6 +188,18 @@ export function doorLocked(year: number, door: number, today = localDateKey(), h
   return calendarOpen(today) ? t('That door is from another year’s advent calendar') : t('The advent calendar is closed until November');
 }
 
+/**
+ * Why an address of the app's own opens nothing, whatever else it names:
+ * a daily or a door whose day has not come (dayLock), or a door of a
+ * calendar that has closed which this page does not hold (doorLocked), or
+ * null. openAppLink asks it before anything else, a position shared on
+ * such a day's address too, and so does the Import dialog's rating
+ * (src/ui/importRating.ts), which shows nothing for it.
+ */
+export function linkLock(link: AppLink): string | null {
+  return dayLock(link) ?? (link.advent ? doorLocked(link.advent.year, link.advent.door) : null);
+}
+
 /** what startDoor did: as startDaily, `locked` for a door whose day has not come or whose calendar has closed */
 export type DoorOpened = 'resumed' | 'started' | 'locked' | 'unavailable' | 'dropped';
 
@@ -306,7 +318,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom): Promise<LinkOp
   // the board (an earlier build opened it, the device's clock went back)
   // stays as it is, quietly; the toast says when it opens, and Import says
   // it in its own dialog
-  const lock = dayLock(link) ?? (link.advent ? doorLocked(link.advent.year, link.advent.door) : null);
+  const lock = linkLock(link);
   if (lock) {
     const own = link.daily ? dailyOnBoard(link.daily.date) : !!link.advent && doorOnBoard(link.advent.year, link.advent.door);
     if (from !== 'import' && own) return { opened: true };

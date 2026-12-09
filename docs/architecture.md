@@ -524,19 +524,26 @@ without them. Now what that player sees is true for them:
   works it out again, in milliseconds for most puzzles.
 - **Before a puzzle is loaded.** The Import dialog shows, under its box,
   the level and the score the top bar would show once the puzzle in the
-  box is loaded, for the player's setting (src/ui/importRating.ts;
+  box is loaded, for the player's setting, with the top bar's mark where
+  the figure is the player's own rather than HoDoKu's (src/ui/importRating.ts;
   suggested by a player's video, who pasted puzzles only to read their
   rating): a game the page holds, which Load brings back, by its own
   figure (`keptGame`); any other puzzle by the background worker's
   `preview` request (`previewOff`, `previewRating`), which checks it as
   Load does (src/engine/validity.ts, shared with `validatePuzzle`), rates
   it HoDoKu's way and, for a player without uniqueness, again without
-  them where its path takes a uniqueness step. It answers with the figure
-  alone, no technique and no step, and nothing is loaded, kept or sent.
-  Counting a sparse grid's solutions can take seconds, so the whole check
-  runs in the worker, a moment after the box is still; an answer for text
-  the box no longer holds is dropped. What Load refuses, a daily's or a
-  door's address, and a game whose difficulty is hidden show nothing.
+  them where its path takes a uniqueness step. It answers with the two
+  figures alone, no technique and no step, and nothing is loaded, kept or
+  sent. Counting a sparse grid's solutions can take seconds, so the whole
+  check runs in the worker, a moment after the box is still, and the line
+  says "Rating…" only when the answer is slow to come. The line belongs
+  to the puzzle the text opens (`importTarget`), not to the text: an edit
+  that leaves the same puzzle keeps it, and an answer for any other is
+  dropped. A position shared on a day's address is rated as Load opens
+  it, by its givens, unless the day has not come (`linkLock`); a position
+  whose givens Load refuses, by the puzzle in its address. What Load
+  refuses (its reason takes the line's place), a daily's or a door's own
+  address, and a game whose difficulty is hidden show nothing.
 - **The daily and the doors stay as published.** They are the same
   puzzle for everyone, and their rating in dailies.json and advent.json,
   on the public pages and in the share lines stays as published. A

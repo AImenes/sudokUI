@@ -849,7 +849,7 @@ const ui: Dictionary = {
   "Saved": "Guardada",
   "This browser could not make the picture.": "Este navegador no pudo crear la imagen.",
   "Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.": "Pega un sudoku como cadena de 81 caracteres (puntos o ceros para las casillas vacías), una cuadrícula con sus candidatos, un enlace de sudokUI o un enlace de SudokuPad, f-puzzles, Sudoku Exchange o sudoku.coach.",
-  "Its level and HoDoKu rating show under the box before you load it.": "El nivel y la puntuación HoDoKu del sudoku aparecen debajo del campo de texto antes de cargarlo.",
+  "The puzzle's level and HoDoKu rating show under the box before you load it.": "El nivel y la puntuación HoDoKu del sudoku aparecen debajo del campo de texto antes de cargarlo.",
   "Rating…": "Calculando la puntuación…",
   "{level} · HoDoKu {score}": "{level} · HoDoKu {score}",
   "A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.": "Un sudoku necesita exactamente 81 caracteres (números y puntos), un enlace de sudokUI o un enlace de SudokuPad, f-puzzles, Sudoku Exchange o sudoku.coach.",

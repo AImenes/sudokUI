@@ -849,7 +849,7 @@ const ui: Dictionary = {
   "Saved": "Lagret",
   "This browser could not make the picture.": "Denne nettleseren klarte ikke å lage bildet.",
   "Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.": "Lim inn en oppgave som en tegnstreng på 81 tegn (punktum eller nuller for tomme ruter), et rutenett med kandidatene i, en sudokUI-lenke eller en lenke fra SudokuPad, f-puzzles, Sudoku Exchange eller sudoku.coach.",
-  "Its level and HoDoKu rating show under the box before you load it.": "Oppgavens vanskelighetsgrad og HoDoKu-poengsum vises under feltet før du laster den inn.",
+  "The puzzle's level and HoDoKu rating show under the box before you load it.": "Oppgavens vanskelighetsgrad og HoDoKu-poengsum vises under feltet før du laster den inn.",
   "Rating…": "Regner ut poengsummen…",
   "{level} · HoDoKu {score}": "{level} · HoDoKu {score}",
   "A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.": "En oppgave må ha nøyaktig 81 tegn (tall og punktum) eller være en lenke fra sudokUI, SudokuPad, f-puzzles, Sudoku Exchange eller sudoku.coach.",

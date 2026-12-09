@@ -2,11 +2,15 @@
  * The Import dialog's rating before a puzzle is loaded (src/ui/importRating.ts,
  * suggested by a player's video): for every format Import reads, the level
  * and the score it shows are the ones the board shows once the puzzle is
- * loaded, for a player who uses uniqueness and for one who does not; a
- * game the page holds, which Load brings back, shows its own; what Load
- * refuses shows nothing; the figure is all that comes back from the
- * worker, no technique and no step; and an answer for text the box no
- * longer holds is never shown.
+ * loaded, for a player who uses uniqueness and for one who does not, with
+ * the top bar's mark where the figure is the player's own; a game the page
+ * holds, which Load brings back, shows its own; a position shared on a
+ * day's address is rated as Load opens it, and the puzzle under a position
+ * Load refuses; what Load refuses shows nothing; the figures are all that
+ * come back from the worker, no technique and no step; an answer for a
+ * puzzle the box no longer holds is never shown; an edit that leaves the
+ * same puzzle keeps the line; and "Rating…" shows only when the worker is
+ * slow to answer.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
@@ -24,10 +28,15 @@ const { useTelemetry } = await import('../src/state/telemetry');
 const { useSettings } = await import('../src/state/settings');
 const { useStats } = await import('../src/state/stats');
 const { openAppLink } = await import('../src/ui/links');
-const { readImportText, importTarget, previewAsk, ratingPreview, PREVIEW_WAIT } = await import('../src/ui/importRating');
+const { readImportText, importTarget, previewAsk, ratingPreview, PREVIEW_WAIT, RATING_SAY } = await import('../src/ui/importRating');
 type RatingLine = import('../src/ui/importRating').RatingLine;
+type PreviewAsk = import('../src/ui/importRating').PreviewAsk;
+type PreviewFigure = import('../src/ui/importRating').PreviewFigure;
+const { ratingNote } = await import('../src/ui/ratingNote');
+const { translator } = await import('../src/content/i18n');
 const { serveRate, previewRating } = await import('../src/engine/worker');
 type WorkerResponse = import('../src/engine/worker').WorkerResponse;
+type Previewed = import('../src/engine/worker').Previewed;
 const { formatPencilGrid } = await import('../src/content/textGrid');
 const { compressToBase64 } = await import('../src/content/lzString');
 const { parseGrid, gridToString, PEERS } = await import('../src/engine/board');
@@ -65,21 +74,51 @@ beforeEach(() => {
 
 const g = () => useGame.getState();
 
-/** what the worker answers for a request, run here as the worker runs it */
-function worker(kind: 'rate' | 'preview', puzzle: string, noUniqueness: boolean) {
+/** what the worker posts for a request, run here as the worker runs it */
+function post(kind: 'rate' | 'preview', puzzle: string, noUniqueness: boolean): WorkerResponse {
   let out: WorkerResponse | null = null;
   serveRate({ id: 1, kind, puzzle, noUniqueness }, (msg) => (out = msg));
-  const msg = out as WorkerResponse | null;
-  if (msg?.type !== 'rated') throw new Error('no rating posted');
+  if (!out) throw new Error('nothing posted');
+  return out;
+}
+
+/** the rating the worker sends back for the board (playerRating.ts asks it) */
+function rated(puzzle: string, noUniqueness: boolean) {
+  const msg = post('rate', puzzle, noUniqueness);
+  if (msg.type !== 'rated') throw new Error('no rating posted');
   return msg.rating;
 }
 
-/** the line the dialog would come to show for the text, the store as it stands, the worker run here */
+/** what the worker sends back for the Import dialog's preview */
+function previewed(puzzle: string, noUniqueness: boolean): Previewed | null {
+  const msg = post('preview', puzzle, noUniqueness);
+  if (msg.type !== 'previewed') throw new Error('no preview posted');
+  return msg.preview;
+}
+
+/** the figure the dialog would come to show for the text, the store as it stands, the worker run here (ratingPreview's order: known, else the worker, else what Load opens instead) */
+function figure(text: string): PreviewFigure | null {
+  const target = importTarget(text, HOST);
+  let ask: PreviewAsk | null = target && previewAsk(target, g(), useSettings.getState().useUniqueness);
+  while (ask) {
+    if (ask.known) return ask.known;
+    const answer = previewed(ask.puzzle, ask.noUniqueness);
+    if (answer) return ask.settle(answer);
+    ask = ask.fallback;
+  }
+  return null;
+}
+
+/** the level and the score the line shows for the text */
 function preview(text: string) {
-  const uses = useSettings.getState().useUniqueness;
-  const ask = previewAsk(text, HOST, g(), uses);
-  if (!ask) return null;
-  return ask.known ?? worker('preview', ask.puzzle, ask.noUniqueness);
+  const f = figure(text);
+  return f && { score: f.shown.score, level: f.shown.level };
+}
+
+/** the note the line's mark stands for, as the top bar's does (ratingNote): null where it shows HoDoKu's figure */
+function mark(text: string) {
+  const f = figure(text)!;
+  return ratingNote(translator(), f.shown, f.base);
 }
 
 /** Load puzzle, as the dialog's doImport does it: the refusal it shows, or null once the game is on the board */
@@ -95,14 +134,22 @@ async function load(text: string): Promise<string | null> {
   return g().importPuzzle(read.link.puzzle, null);
 }
 
-/** the level and the score the top bar shows for the game on the board, once the worker has the rating without uniqueness where the setting asks for it (playerRating.ts) */
-function board() {
+/** the rating the top bar shows for the game on the board, once the worker has the rating without uniqueness where the setting asks for it (playerRating.ts) */
+function boardShown() {
   const info = g().info!;
   const uses = useSettings.getState().useUniqueness;
-  const plain = uses ? g().plainRatings : { ...g().plainRatings, [info.puzzle]: g().plainRatings[info.puzzle] ?? worker('rate', info.puzzle, true)! };
-  const shown = shownRating(info, uses, plain);
+  const plain = uses ? g().plainRatings : { ...g().plainRatings, [info.puzzle]: g().plainRatings[info.puzzle] ?? rated(info.puzzle, true)! };
+  return shownRating(info, uses, plain);
+}
+
+/** the level and the score the top bar shows */
+function board() {
+  const shown = boardShown();
   return { score: shown.score, level: shown.level };
 }
+
+/** the note behind the top bar's mark (App.tsx, ratingNote), null where it has none */
+const boardMark = () => ratingNote(translator(), boardShown(), g().info!);
 
 /** f-puzzles' JSON for a classic, as its export writes one */
 const fpuzzles = (puzzle: string, extra: Record<string, unknown> = {}) =>
@@ -148,6 +195,13 @@ const formats = (p: string): [string, string][] => [
   ['a link in a sentence', `Try this one, https://sudokuexchange.com/play/?s=${p.replace(/\./g, '0')}, it is lovely`]
 ];
 
+/** givens taken away from a puzzle until a second solution appears */
+const severalOf = (puzzle: string) => {
+  let p = puzzle;
+  for (let i = 0; countSolutions(parseGrid(p)!, 2) < 2; i++) if (p[i] !== '.') p = p.slice(0, i) + '.' + p.slice(i + 1);
+  return p;
+};
+
 describe('the rating before loading', () => {
   for (const uses of [true, false]) {
     for (const p of [EASY, WAPO]) {
@@ -155,6 +209,7 @@ describe('the rating before loading', () => {
         it(`is the level and score the board shows after Load, from ${name} (${p === EASY ? 'an Easy' : 'an Unfair'} puzzle, uniqueness ${uses ? 'on' : 'off'})`, async () => {
           useSettings.setState({ useUniqueness: uses });
           const before = preview(text);
+          const note = mark(text);
           expect(before).not.toBeNull();
           // nothing on the board changed for it
           expect(g().info).toBeNull();
@@ -162,6 +217,9 @@ describe('the rating before loading', () => {
           // the puzzle (a pencil-mark grid's single candidates are placed digits, as the forums read them)
           expect(g().info!.puzzle).toBe(importTarget(text, HOST)!.puzzle);
           expect(before).toEqual(board());
+          // marked as the top bar marks it: a figure of the player's own, without uniqueness, where it is not HoDoKu's
+          expect(note).toBe(boardMark());
+          expect(note !== null).toBe(!uses && p === WAPO);
         });
       }
     }
@@ -170,30 +228,51 @@ describe('the rating before loading', () => {
   it('is the figure the board shows for the setting: the Washington Post puzzle with and without uniqueness', () => {
     useSettings.setState({ useUniqueness: true });
     expect(preview(WAPO)).toEqual({ level: 'Unfair', score: 1322 });
+    expect(mark(WAPO)).toBeNull();
     useSettings.setState({ useUniqueness: false });
     expect(preview(WAPO)).toEqual({ level: 'Extreme', score: 2226 });
+    // not HoDoKu's figure (HoDoKu says 1322): marked, as the top bar marks it
+    expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play.');
+    // a puzzle whose path takes no uniqueness step has one figure either way, unmarked
+    expect(preview(EASY)).toEqual(previewRating(EASY, false) && { score: previewRating(EASY, false)!.score, level: previewRating(EASY, false)!.level });
+    expect(mark(EASY)).toBeNull();
+  });
+
+  it('for a player without uniqueness, the figure this page has already worked out for the puzzle, as the board would show it', () => {
+    useSettings.setState({ useUniqueness: false });
+    useGame.setState({ plainRatings: { [WAPO]: { score: 2000, level: 'Extreme' } } });
+    expect(preview(WAPO)).toEqual({ score: 2000, level: 'Extreme' });
+    expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play.');
   });
 
   it('rates without uniqueness exactly as the worker rates the board for such a player, path with uniqueness or not', () => {
     const puzzles = [WAPO, ...Object.values(seeds).flatMap((list) => list.slice(0, 3).map((e) => e.puzzle))];
     for (const p of puzzles) {
       const plain = ratePuzzle(p, NO_UNIQUENESS_ORDER)!;
-      expect(previewRating(p, true), p).toEqual({ score: plain.score, level: plain.level });
       const hodoku = validatePuzzle(p);
-      expect(hodoku.ok && previewRating(p, false), p).toEqual(hodoku.ok && { score: hodoku.score, level: hodoku.level });
+      if (!hodoku.ok) throw new Error(p);
+      const figure = { score: hodoku.score, level: hodoku.level };
+      expect(previewRating(p, true), p).toEqual({ score: plain.score, level: plain.level, hodoku: figure });
+      expect(previewRating(p, false), p).toEqual({ ...figure, hodoku: figure });
     }
   });
 
-  it('sends back the level and the score alone: no technique, no step, no candidate, nothing of the solution', () => {
-    let posted: unknown = null;
-    serveRate({ id: 7, kind: 'preview', puzzle: WAPO, noUniqueness: false }, (msg) => (posted = msg));
-    expect(posted).toEqual({ id: 7, type: 'rated', rating: { score: 1322, level: 'Unfair' } });
-    const text = JSON.stringify(posted);
-    const solution = gridToString(solve(parseGrid(WAPO)!)!);
-    expect(text).not.toContain(solution);
-    for (const [key, tech] of Object.entries(TECHS)) {
-      expect(text).not.toContain(key);
-      expect(text).not.toContain(tech.name);
+  it('sends back the figures alone: no technique, no step, no candidate, nothing of the solution', () => {
+    for (const noUniqueness of [false, true]) {
+      let posted: unknown = null;
+      serveRate({ id: 7, kind: 'preview', puzzle: WAPO, noUniqueness }, (msg) => (posted = msg));
+      expect(posted).toEqual({
+        id: 7,
+        type: 'previewed',
+        preview: noUniqueness ? { score: 2226, level: 'Extreme', hodoku: { score: 1322, level: 'Unfair' } } : { score: 1322, level: 'Unfair', hodoku: { score: 1322, level: 'Unfair' } }
+      });
+      const text = JSON.stringify(posted);
+      const solution = gridToString(solve(parseGrid(WAPO)!)!);
+      expect(text).not.toContain(solution);
+      for (const [key, tech] of Object.entries(TECHS)) {
+        expect(text).not.toContain(key);
+        expect(text).not.toContain(tech.name);
+      }
     }
   });
 });
@@ -216,10 +295,23 @@ describe('a game the page holds', () => {
   it('for a player without uniqueness, its figure without it, once worked out; until then the worker works it out', async () => {
     useSettings.setState({ useUniqueness: false });
     g().startGame(WAPO, 1322, 'Unfair');
-    expect(previewAsk(WAPO, HOST, g(), false)!.known).toBeNull();
+    const target = importTarget(WAPO, HOST)!;
+    expect(previewAsk(target, g(), false).known).toBeNull();
     expect(preview(WAPO)).toEqual({ score: 2226, level: 'Extreme' });
+    expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play.');
     g().setPlainRating(WAPO, { score: 2226, level: 'Extreme' });
-    expect(previewAsk(WAPO, HOST, g(), false)!.known).toEqual({ score: 2226, level: 'Extreme' });
+    expect(previewAsk(target, g(), false).known?.shown).toMatchObject({ score: 2226, level: 'Extreme' });
+    expect(mark(WAPO)).toBe(boardMark());
+  });
+
+  it("a daily kept with its published rating: the player's own figure, and the top bar's note that the published one differs", () => {
+    useSettings.setState({ useUniqueness: false });
+    g().startGame(WAPO, 1322, 'Unfair');
+    useGame.setState({ info: { ...g().info!, dailyKey: '2026-11-20', dailyNo: 300 } });
+    expect(preview(WAPO)).toEqual({ score: 2226, level: 'Extreme' });
+    expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play. The published rating is Unfair, 1322.');
+    g().setPlainRating(WAPO, { score: 2226, level: 'Extreme' });
+    expect(mark(WAPO)).toBe(boardMark());
   });
 
   it('set aside, or behind a puzzle being typed in, as Load brings it back', async () => {
@@ -254,7 +346,7 @@ describe('a game the page holds', () => {
     expect(preview(WAPO)).toEqual(fresh);
     useGame.setState({ info: { ...g().info!, practiceTech: null } });
     const position = `https://sudokui.app/p/${WAPO}/#s=${encodePosition(cellsOf(WAPO), false)}`;
-    expect(importTarget(position, HOST)).toEqual({ puzzle: WAPO, resumes: false });
+    expect(importTarget(position, HOST)).toEqual({ puzzle: WAPO, resumes: false, fallback: { puzzle: WAPO, resumes: true } });
     expect(preview(position)).toEqual(fresh);
     expect(await load(position)).toBeNull();
     expect(board()).toEqual(fresh);
@@ -274,12 +366,7 @@ describe('what Load refuses', () => {
     }
     throw new Error('no such digit');
   })();
-  // givens taken away until a second solution appears
-  const several = (() => {
-    let p = EASY;
-    for (let i = 0; countSolutions(parseGrid(p)!, 2) < 2; i++) if (p[i] !== '.') p = p.slice(0, i) + '.' + p.slice(i + 1);
-    return p;
-  })();
+  const several = severalOf(EASY);
   const firstGiven = EASY.search(/\d/);
   const refused: [string, string][] = [
     ['an empty box', ''],
@@ -305,10 +392,80 @@ describe('what Load refuses', () => {
   }
 
   it("shows nothing for a daily's or a door's address, which names a day, not a puzzle", () => {
-    for (const text of ['https://sudokui.app/daily/2026-11-01', 'https://sudokui.app/#daily', 'https://sudokui.app/advent/2026/3', `https://sudokui.app/daily/2026-11-01#s=${encodePosition(cellsOf(EASY), false)}`]) {
+    for (const text of ['https://sudokui.app/daily/2026-11-01', 'https://sudokui.app/#daily', 'https://sudokui.app/advent/2026/3']) {
       expect(importTarget(text, HOST), text).toBeNull();
       expect(preview(text), text).toBeNull();
     }
+  });
+});
+
+describe("a position shared on a day's address", () => {
+  // the Share dialog writes a position on a daily or a door as the day's
+  // address with #s= after it; Load opens it as a game of its givens, as
+  // on any other address, unless the day has not come (links.ts, linkLock)
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 9, 12));
+  });
+  afterEach(() => vi.useRealTimers());
+  const at = (address: string, p = EASY) => `https://sudokui.app/${address}#s=${encodePosition(cellsOf(p), false)}`;
+
+  // today is 9 December 2026 here: a past daily, today's, and a door whose day has come
+  for (const address of ['daily/2026-11-01', 'daily/2026-12-09', 'advent/2026/3']) {
+    it(`is rated as Load opens it: ${address}`, async () => {
+      const text = at(address);
+      expect(importTarget(text, HOST)).toEqual({ puzzle: EASY, resumes: false });
+      const before = preview(text);
+      expect(before).not.toBeNull();
+      expect(await load(text)).toBeNull();
+      expect(g().info!.puzzle).toBe(EASY);
+      expect(g().info!.fromPosition).toBe(true);
+      expect(before).toEqual(board());
+    });
+  }
+
+  // tomorrow's daily, a door to come, and a door of last year's calendar, which this page does not hold
+  for (const address of ['daily/2026-12-10', 'advent/2026/24', 'advent/2025/3']) {
+    it(`shows nothing where the day has not come or its calendar has closed: ${address}`, async () => {
+      const text = at(address);
+      expect(importTarget(text, HOST)).toBeNull();
+      expect(preview(text)).toBeNull();
+      expect(await load(text)).toBeTruthy();
+      expect(g().info).toBeNull();
+    });
+  }
+
+  it("shows nothing where its givens cannot be played: Load opens the day's puzzle then, from the day's list", () => {
+    const several = severalOf(EASY);
+    const text = at('daily/2026-11-01', several);
+    expect(importTarget(text, HOST)).toEqual({ puzzle: several, resumes: false });
+    expect(preview(text)).toBeNull();
+  });
+});
+
+describe('a position whose givens Load refuses', () => {
+  // only a damaged or hand-made link: Load opens the puzzle in its address
+  // from the start (openAppLink), or brings back the game kept of it
+  const several = severalOf(EASY);
+  const text = `https://sudokui.app/p/${EASY}/#s=${encodePosition(cellsOf(several), false)}`;
+
+  it('is rated as the puzzle in its address, which Load opens', async () => {
+    expect(importTarget(text, HOST)).toEqual({ puzzle: several, resumes: false, fallback: { puzzle: EASY, resumes: true } });
+    const before = preview(text);
+    expect(before).not.toBeNull();
+    expect(await load(text)).toBeNull();
+    expect(g().info!.puzzle).toBe(EASY);
+    expect(before).toEqual(board());
+  });
+
+  it('or as the game kept of it, which Load brings back', async () => {
+    g().startGame(EASY, 999, 'Hard');
+    expect(preview(text)).toEqual({ score: 999, level: 'Hard' });
+    expect(await load(text)).toBeNull();
+    // the game kept, back where it was (the notice says the marks could not be read)
+    expect(g().info!.puzzle).toBe(EASY);
+    expect(g().notice).toBe('The entries and marks this link shared could not be read');
+    expect(board()).toEqual({ score: 999, level: 'Hard' });
   });
 });
 
@@ -316,30 +473,51 @@ describe('the timing', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  /** a preview whose worker answers only when told to, and what it showed */
-  function rig(known: Record<string, { score: number; level: 'Easy' | 'Hard' }> = {}) {
+  type Level = 'Easy' | 'Hard';
+  /** a figure as the line holds it: HoDoKu's, unmarked */
+  const fig = (score: number, level: Level): PreviewFigure => ({ shown: { score, level, plain: false, pending: false, published: null }, base: { score, level } });
+  const answerOf = (score: number, level: Level): Previewed => ({ score, level, hodoku: { score, level } });
+  const ratedLine = (score: number, level: Level): RatingLine => ({ state: 'rated', figure: fig(score, level) });
+
+  /**
+   * A preview whose worker answers only when told to, and what it showed.
+   * A key stands for the puzzle the box opens: 'no …' for none, a key in
+   * `known` for a game the page holds, `fallbacks` for a position whose
+   * address holds another puzzle.
+   */
+  function rig({ known = {}, fallbacks = {} }: { known?: Record<string, [number, Level]>; fallbacks?: Record<string, string> } = {}) {
     const shown: [string, RatingLine][] = [];
     const asked: string[] = [];
-    const pending = new Map<string, ((r: { score: number; level: 'Easy' | 'Hard' } | null | undefined) => void)[]>();
-    const p = ratingPreview({
-      ask: (text) => {
-        asked.push(text);
-        return text.startsWith('no ') ? null : { puzzle: text, known: known[text] ?? null, noUniqueness: false };
-      },
-      rate: (puzzle) => new Promise((resolve) => pending.set(puzzle, [...(pending.get(puzzle) ?? []), resolve])),
-      show: (text, line) => shown.push([text, line])
+    const rates: string[] = [];
+    const pending = new Map<string, ((r: Previewed | null | undefined) => void)[]>();
+    const askOf = (puzzle: string): PreviewAsk => ({
+      puzzle,
+      noUniqueness: false,
+      known: known[puzzle] ? fig(...known[puzzle]) : null,
+      settle: (a) => fig(a.score, a.level as Level),
+      fallback: fallbacks[puzzle] ? askOf(fallbacks[puzzle]) : null
     });
-    const answer = async (puzzle: string, rating: { score: number; level: 'Easy' | 'Hard' } | null | undefined) => {
+    const p = ratingPreview({
+      ask: (key) => {
+        asked.push(key);
+        return key.startsWith('no ') ? null : askOf(key);
+      },
+      rate: (puzzle) => {
+        rates.push(puzzle);
+        return new Promise((resolve) => pending.set(puzzle, [...(pending.get(puzzle) ?? []), resolve]));
+      },
+      show: (key, line) => shown.push([key, line])
+    });
+    const answer = async (puzzle: string, rating: Previewed | null | undefined) => {
       const queue = pending.get(puzzle) ?? [];
       queue.shift()?.(rating);
-      await Promise.resolve();
-      await Promise.resolve();
+      for (let i = 0; i < 4; i++) await Promise.resolve();
     };
     const last = () => shown[shown.length - 1];
-    return { p, shown, asked, pending, answer, last };
+    return { p, shown, asked, rates, pending, answer, last };
   }
 
-  it('reads the box only once it has been still for a moment, and says it is rating meanwhile', async () => {
+  it('reads the box only once it has been still for a moment, and says "Rating…" only once the worker is slow to answer', async () => {
     const { p, asked, answer, last } = rig();
     p.read('A');
     vi.advanceTimersByTime(PREVIEW_WAIT - 50);
@@ -349,9 +527,47 @@ describe('the timing', () => {
     expect(last()).toEqual(['AB', { state: 'none' }]);
     vi.advanceTimersByTime(1);
     expect(asked).toEqual(['AB']);
+    // asked, busy, but not saying so yet
+    expect(last()).toEqual(['AB', { state: 'asked' }]);
+    vi.advanceTimersByTime(RATING_SAY - 1);
+    expect(last()).toEqual(['AB', { state: 'asked' }]);
+    vi.advanceTimersByTime(1);
     expect(last()).toEqual(['AB', { state: 'rating' }]);
-    await answer('AB', { score: 773, level: 'Hard' });
-    expect(last()).toEqual(['AB', { state: 'rated', score: 773, level: 'Hard' }]);
+    await answer('AB', answerOf(773, 'Hard'));
+    expect(last()).toEqual(['AB', ratedLine(773, 'Hard')]);
+  });
+
+  it('never flashes "Rating…" for an answer that comes quickly, as most do', async () => {
+    const { p, shown, answer, last } = rig();
+    p.read('Q');
+    vi.advanceTimersByTime(PREVIEW_WAIT + 30);
+    await answer('Q', answerOf(64, 'Easy'));
+    vi.advanceTimersByTime(RATING_SAY * 2);
+    expect(shown.map(([, line]) => line.state)).toEqual(['none', 'asked', 'rated']);
+    expect(last()).toEqual(['Q', ratedLine(64, 'Easy')]);
+  });
+
+  it('keeps the line through an edit that leaves the same puzzle: no blank, no second rating', async () => {
+    const { p, shown, rates, answer, last } = rig();
+    p.read('A');
+    vi.advanceTimersByTime(PREVIEW_WAIT);
+    await answer('A', answerOf(1322, 'Hard'));
+    const before = shown.length;
+    // a space or a line break after the paste: the box still opens A
+    p.read('A');
+    vi.advanceTimersByTime(PREVIEW_WAIT + RATING_SAY);
+    expect(shown.length).toBe(before);
+    expect(rates).toEqual(['A']);
+    expect(last()).toEqual(['A', ratedLine(1322, 'Hard')]);
+    // and while it is still being rated, the same: its answer still lands
+    p.read('B');
+    vi.advanceTimersByTime(PREVIEW_WAIT + RATING_SAY);
+    p.read('B');
+    vi.advanceTimersByTime(PREVIEW_WAIT + RATING_SAY);
+    expect(rates).toEqual(['A', 'B']);
+    expect(last()).toEqual(['B', { state: 'rating' }]);
+    await answer('B', answerOf(64, 'Easy'));
+    expect(last()).toEqual(['B', ratedLine(64, 'Easy')]);
   });
 
   it('drops an answer that comes after the box has changed: a later paste never shows an earlier puzzle', async () => {
@@ -360,44 +576,48 @@ describe('the timing', () => {
     vi.advanceTimersByTime(PREVIEW_WAIT);
     p.read('B');
     // A's answer arrives while B waits, then after B has asked
-    await answer('A', { score: 64, level: 'Easy' });
+    await answer('A', answerOf(64, 'Easy'));
     vi.advanceTimersByTime(PREVIEW_WAIT);
-    await answer('B', { score: 773, level: 'Hard' });
-    expect(shown.filter(([, line]) => line.state === 'rated')).toEqual([['B', { state: 'rated', score: 773, level: 'Hard' }]]);
-    expect(last()).toEqual(['B', { state: 'rated', score: 773, level: 'Hard' }]);
+    await answer('B', answerOf(773, 'Hard'));
+    expect(shown.filter(([, line]) => line.state === 'rated')).toEqual([['B', ratedLine(773, 'Hard')]]);
+    expect(last()).toEqual(['B', ratedLine(773, 'Hard')]);
+    // nor a "Rating…" left over from A
+    vi.advanceTimersByTime(RATING_SAY * 2);
+    expect(last()).toEqual(['B', ratedLine(773, 'Hard')]);
   });
 
-  it('drops one that comes after the box went back to the same text, and after the dialog closed', async () => {
+  it('drops one that comes after the box went back to the same puzzle, and after the dialog closed', async () => {
     const { p, shown, answer, last } = rig();
     p.read('A');
     vi.advanceTimersByTime(PREVIEW_WAIT);
     p.read('B');
     p.read('A');
-    await answer('A', { score: 64, level: 'Easy' });
+    await answer('A', answerOf(64, 'Easy'));
     expect(shown.some(([, line]) => line.state === 'rated')).toBe(false);
     vi.advanceTimersByTime(PREVIEW_WAIT);
     p.stop();
-    await answer('A', { score: 64, level: 'Easy' });
-    expect(shown.some(([, line]) => line.state === 'rated')).toBe(false);
-    expect(last()).toEqual(['A', { state: 'rating' }]);
+    vi.advanceTimersByTime(RATING_SAY);
+    await answer('A', answerOf(64, 'Easy'));
+    expect(shown.some(([, line]) => line.state === 'rated' || line.state === 'rating')).toBe(false);
+    expect(last()).toEqual(['A', { state: 'asked' }]);
   });
 
   it('shows a known rating at once, nothing for what is no puzzle, and nothing when the worker cannot answer twice', async () => {
-    const { p, pending, answer, last } = rig({ K: { score: 999, level: 'Hard' } });
+    const { p, pending, answer, last } = rig({ known: { K: [999, 'Hard'] } });
     p.read('K');
     vi.advanceTimersByTime(PREVIEW_WAIT);
-    expect(last()).toEqual(['K', { state: 'rated', score: 999, level: 'Hard' }]);
+    expect(last()).toEqual(['K', ratedLine(999, 'Hard')]);
     expect(pending.size).toBe(0);
     p.read('no puzzle');
     vi.advanceTimersByTime(PREVIEW_WAIT);
     expect(last()).toEqual(['no puzzle', { state: 'none' }]);
     p.read('R');
-    vi.advanceTimersByTime(PREVIEW_WAIT);
+    vi.advanceTimersByTime(PREVIEW_WAIT + RATING_SAY);
     // a worker that died is asked once more, and its fresh one answers
     await answer('R', undefined);
     expect(last()).toEqual(['R', { state: 'rating' }]);
-    await answer('R', { score: 64, level: 'Easy' });
-    expect(last()).toEqual(['R', { state: 'rated', score: 64, level: 'Easy' }]);
+    await answer('R', answerOf(64, 'Easy'));
+    expect(last()).toEqual(['R', ratedLine(64, 'Easy')]);
     p.read('S');
     vi.advanceTimersByTime(PREVIEW_WAIT);
     await answer('S', undefined);
@@ -408,5 +628,27 @@ describe('the timing', () => {
     vi.advanceTimersByTime(PREVIEW_WAIT);
     await answer('T', null);
     expect(last()).toEqual(['T', { state: 'none' }]);
+    vi.advanceTimersByTime(RATING_SAY * 2);
+    expect(last()).toEqual(['T', { state: 'none' }]);
+  });
+
+  it('rates what Load opens instead of a position it refuses, the figure of a game kept of it at once', async () => {
+    const { p, rates, answer, last } = rig({ fallbacks: { P: 'U', Q: 'K' }, known: { K: [999, 'Hard'] } });
+    p.read('P');
+    vi.advanceTimersByTime(PREVIEW_WAIT);
+    await answer('P', null);
+    expect(rates).toEqual(['P', 'U']);
+    await answer('U', answerOf(64, 'Easy'));
+    expect(last()).toEqual(['P', ratedLine(64, 'Easy')]);
+    p.read('Q');
+    vi.advanceTimersByTime(PREVIEW_WAIT);
+    await answer('Q', null);
+    expect(rates).toEqual(['P', 'U', 'Q']);
+    expect(last()).toEqual(['Q', ratedLine(999, 'Hard')]);
+    // a position Load opens is rated as itself
+    p.read('P');
+    vi.advanceTimersByTime(PREVIEW_WAIT);
+    await answer('P', answerOf(773, 'Hard'));
+    expect(last()).toEqual(['P', ratedLine(773, 'Hard')]);
   });
 });

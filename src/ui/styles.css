@@ -2319,7 +2319,8 @@ html .assist-zone .zone-note.gone {
 /* the Import dialog's line under its box: the level and HoDoKu rating of
    the puzzle pasted, before it is loaded (src/ui/importRating.ts). Its one
    line is kept while it is empty, so the Load button under it never moves
-   as it fills; the textarea's margin above is its gap */
+   as it fills; the textarea's margin above is its gap. Load's refusal
+   takes its place, in the error's colour */
 .import-rating {
   margin: -4px 0 6px;
   min-height: 1.5em;
@@ -2327,6 +2328,10 @@ html .assist-zone .zone-note.gone {
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.import-rating.dialog-error {
+  color: var(--danger-text);
 }
 
 /* a tick-box with its one-line hint (the Share dialog's "Say what it needs") */

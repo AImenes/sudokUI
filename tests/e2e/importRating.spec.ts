@@ -4,16 +4,18 @@
  * pasted puzzles only to read their rating), in a real browser: the line
  * under the box says what the top bar says once the puzzle is loaded, for
  * an f-puzzles link and for the 81 characters, and for a player without
- * uniqueness the figure without it; it names no technique; an earlier
- * paste's rating never shows under a later one; closed without loading,
- * the game on the board is as it was and nothing is sent, no start
- * counted; the line keeps its room, so the Load button never moves under
- * the pointer, on a 320 px phone in the light and the dark theme; and with
- * the difficulty hidden there is no line at all.
+ * uniqueness the figure without it, marked as the top bar marks it; it
+ * names no technique; an earlier paste's rating never shows under a later
+ * one; "Rating…" shows while a slow one is worked out; an edit that leaves
+ * the same puzzle keeps the line; Load's refusal takes the line's place;
+ * closed without loading, the game on the board is as it was and nothing
+ * is sent, no start counted; the line keeps its room, so the Load button
+ * never moves under the pointer, on a 320 px phone in the light and the
+ * dark theme; and with the difficulty hidden there is no line at all.
  */
 import { test, expect, Page } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
-import { solve } from '../../src/engine/bruteForce';
+import { solve, countSolutions } from '../../src/engine/bruteForce';
 import { compressToBase64 } from '../../src/content/lzString';
 import { TECHS } from '../../src/engine/ratings';
 
@@ -22,6 +24,15 @@ const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
 /** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness, Extreme 2226 without */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
+/** AI Escargot: the worker takes about a second over it */
+const ESCARGOT = '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..';
+/** givens taken away from EASY until a second solution appears: Load refuses it */
+const SEVERAL = (() => {
+  let p = EASY;
+  for (let i = 0; countSolutions(parseGrid(p)!, 2) < 2; i++) if (p[i] !== '.') p = p.slice(0, i) + '.' + p.slice(i + 1);
+  return p;
+})();
+const PLAIN_NOTE = 'Rated without uniqueness techniques, as you play.';
 
 /** an f-puzzles link to a classic, its payload as f-puzzles' export writes it */
 const fpuzzlesLink = (puzzle: string) =>
@@ -100,11 +111,24 @@ test('for a player without uniqueness, the figure without it, as the board shows
   await expect(page.locator('svg.board')).toBeVisible();
   await openImport(page);
   await dialog(page).locator('textarea').fill(WAPO);
-  await expect(line(page)).toHaveText('Extreme · HoDoKu 2226', { timeout: 15_000 });
+  // not HoDoKu's own figure (HoDoKu says 1322): marked as the top bar
+  // marks it, the note in the title and for a screen reader
+  await expect(line(page)).toHaveText(`Extreme · HoDoKu 2226* ${PLAIN_NOTE}`, { timeout: 15_000 });
+  await expect(line(page).locator('.rating-own')).toHaveText('*');
+  await expect(line(page).locator('.rating-own')).toHaveAttribute('aria-hidden', 'true');
+  await expect(line(page)).toHaveAttribute('title', PLAIN_NOTE);
   await dialog(page).getByRole('button', { name: 'Load puzzle' }).click();
   await expect(dialog(page)).toBeHidden();
   await expect(badge(page)).toHaveText('Extreme');
   await expect(score(page)).toHaveText('2226');
+  await expect(page.locator('.game-meta .score-btn .rating-own')).toHaveText('*');
+  await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', /^Rated without uniqueness techniques, as you play\. /);
+  // a puzzle whose path takes no uniqueness step: HoDoKu's figure, unmarked
+  await openImport(page);
+  await dialog(page).locator('textarea').fill(EASY);
+  await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
+  await expect(line(page).locator('.rating-own')).toHaveCount(0);
+  await expect(line(page)).not.toHaveAttribute('title');
 });
 
 test('closed without loading, the game is as it was: nothing sent, no start counted, no technique named, no earlier paste shown', async ({ page }) => {
@@ -160,9 +184,13 @@ test('closed without loading, the game is as it was: nothing sent, no start coun
   await page.waitForTimeout(1500);
   await expect(line(page)).toHaveText(wapo);
   const ratingOf: Record<string, string> = { [link]: hard, [WAPO]: wapo };
-  const seen = await shown();
-  expect(seen.map((s) => s.line)).toContain('Rating…');
-  for (const s of seen.filter((s) => RATED.test(s.line))) expect(s.line, `under ${s.box.slice(0, 40)}…`).toBe(ratingOf[s.box]);
+  for (const s of (await shown()).filter((s) => RATED.test(s.line))) expect(s.line, `under ${s.box.slice(0, 40)}…`).toBe(ratingOf[s.box]);
+  // a puzzle the worker takes a second over says it is rating meanwhile
+  await box2.fill(ESCARGOT);
+  await expect(line(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await expect(line(page)).toHaveAttribute('aria-busy', 'true');
+  await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
+  await expect(line(page)).not.toHaveAttribute('aria-busy');
 
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
@@ -224,6 +252,42 @@ for (const theme of ['light', 'dark'] as const) {
     });
   });
 }
+
+test("an edit that leaves the same puzzle keeps the line, and Load's refusal takes its place", async ({ page }) => {
+  await page.addInitScript(welcomed);
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  await openImport(page);
+  const box = dialog(page).locator('textarea');
+  const load = dialog(page).getByRole('button', { name: 'Load puzzle' });
+  const at = await load.boundingBox();
+  await box.fill(WAPO);
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  // a space and a line break after the paste: the same puzzle, so the line
+  // stays as it is, never blank, never "Rating…" again
+  const shown = await watchLine(page);
+  await box.press('End');
+  await box.pressSequentially(' ');
+  await box.press('Enter');
+  await page.waitForTimeout(800);
+  expect(await shown()).toEqual([]);
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322');
+  // a puzzle Load refuses: no line, and Load's reason in its place, no gap
+  // above it, the Load button where it was
+  await box.fill(SEVERAL);
+  await page.waitForTimeout(800);
+  await expect(line(page)).toBeEmpty();
+  await load.click();
+  await expect(line(page)).toHaveText('The puzzle has more than one solution.');
+  await expect(line(page)).toHaveClass(/dialog-error/);
+  await expect(dialog(page).locator('.dialog-error')).toHaveCount(1);
+  expect(await load.boundingBox()).toEqual(at);
+  // the box changed: the reason goes, and the line comes back for the puzzle
+  await box.fill(WAPO);
+  await expect(dialog(page).locator('.dialog-error')).toHaveCount(0);
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  expect(await load.boundingBox()).toEqual(at);
+});
 
 test('with the difficulty hidden while playing, there is no line and the note does not promise one', async ({ page }) => {
   await page.addInitScript(() => {
