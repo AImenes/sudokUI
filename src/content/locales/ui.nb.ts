@@ -1,6 +1,11 @@
 // Norwegian (bokmål) interface strings, keyed by their English text (src/content/i18n.ts).
 // The terminology follows the glossary (src/content/locales/nb.ts) and
 // docs/glossary_input.md; tests/i18n.test.ts holds this file to the source.
+// A few strings shown in a narrow column (Learn's tabs, the win screen,
+// Settings) write "vanskelig\u00ADhets\u00ADgrad" with soft hyphens: on a
+// narrow phone the word is wider than its room, and breaks at its
+// syllables, with a hyphen, rather than run past the edge; wider, it shows
+// whole.
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
@@ -53,7 +58,7 @@ const ui: Dictionary = {
   "Intuition": "Intuisjon",
   "How to solve": "Slik løser du",
   "Glossary": "Ordliste",
-  "HoDoKu rating": "HoDoKu-vanskelighetsgrad",
+  "HoDoKu rating": "HoDoKu-vanskelig\u00ADhets\u00ADgrad",
   "{cell} cannot be {wrong}: {other} already holds it.": "{cell} kan ikke være {wrong}: {other} har allerede {wrong}.",
   "{cell} should be {right}, not {wrong}. The proof is beyond a quick search.": "{cell} skal være {right}, ikke {wrong}. Et raskt søk finner ikke beviset.",
   "{cell} cannot be {wrong}: place it and the singles it forces break the board.": "{cell} kan ikke være {wrong}: plasser {wrong} der, og singlene det tvinger fram, ender i en motsigelse.",
@@ -392,7 +397,7 @@ const ui: Dictionary = {
   "One shared puzzle per day. Everyone in the world gets this exact board today, so compare times with your friends": "Én felles oppgave hver dag. Alle i hele verden får akkurat dette brettet i dag, så sammenlign tidene med vennene dine",
   "Surprise me": "Overrask meg",
   "Any difficulty. Enable \"{setting}\" in {settings} for the full mystery": "Hvilken som helst vanskelighetsgrad. Slå på «{setting}» i {settings} for full spenning",
-  "Hide difficulty while playing": "Skjul vanskelighetsgraden under spillet",
+  "Hide difficulty while playing": "Skjul vanskelig\u00ADhets\u00ADgraden under spillet",
   "Custom": "Egendefinert",
   "Type in a puzzle from a newspaper or book. sudokUI checks it has exactly one solution and rates it before you play": "Skriv inn en oppgave fra en avis eller bok. sudokUI sjekker at den har nøyaktig én løsning, og vurderer den før du spiller",
   "Or scan a photo of one": "Eller skann et bilde av en oppgave",
@@ -465,7 +470,7 @@ const ui: Dictionary = {
   "I solved a {level} sudoku (HoDoKu rating {score}) in {time} on sudokUI. Can you beat that? {link}": "Jeg løste en sudoku på nivået {level} (HoDoKu-vanskelighetsgrad {score}) i sudokUI på {time}. Klarer du å slå det? {link}",
   "I solved a {level} sudoku (HoDoKu rating {score}) in {time}, no assists, every mark my own on sudokUI. Can you beat that? {link}": "Jeg løste en sudoku på nivået {level} (HoDoKu-vanskelighetsgrad {score}) i sudokUI på {time}, uten hjelp og med bare egne notater. Klarer du å slå det? {link}",
   "Puzzle solved": "Oppgaven er løst",
-  "{level} · HoDoKu rating {score} · {time}": "{level} · HoDoKu-vanskelighetsgrad {score} · {time}",
+  "{level} · HoDoKu rating {score} · {time}": "{level} · HoDoKu-vanskelig\u00ADhets\u00ADgrad {score} · {time}",
   "Against typical times of online solvers of this band. See {learn}, {rating}": "Sammenlignet med vanlige tider blant løsere på nett på dette nivået. Se {learn}, {rating}",
   "{verdict}: {standing} of {level} puzzles {mode}": "{verdict}: {standing} på nivået {level} {mode}",
   "Every move of your own is credited with the easiest technique that justifies it": "Hvert trekk du gjør selv, godskrives den letteste teknikken som begrunner det",
@@ -647,12 +652,12 @@ const ui: Dictionary = {
   "Tint strength": "Fargestyrke",
   "From a hint of colour to a clearly coloured digit": "Fra et svakt fargeskjær til et tydelig farget tall",
   "{n} percent": "{n} prosent",
-  "No badge and no HoDoKu rating until you solve the puzzle. Pairs well with '{surprise}' in {newGame}": "Verken nivå eller HoDoKu-vanskelighetsgrad før du har løst oppgaven. Passer fint sammen med «{surprise}» i {newGame}",
+  "No badge and no HoDoKu rating until you solve the puzzle. Pairs well with '{surprise}' in {newGame}": "Verken nivå eller HoDoKu-vanskelig\u00ADhets\u00ADgrad før du har løst oppgaven. Passer fint sammen med «{surprise}» i {newGame}",
   "Nutella the poodle": "Puddelen Nutella",
   "A small companion below the board": "En liten følgesvenn under brettet",
   "Ask before the first assist": "Spør før første bruk av hjelp",
   "Use uniqueness in hints": "Bruk entydighet i hintene",
-  "Unique rectangles and their kin assume the puzzle has exactly one solution. Off, hints, Steps and Scan find another way, as many solvers prefer, and the rating shown is worked out without them": "Unike rektangler og deres slektninger forutsetter at oppgaven har nøyaktig én løsning. Av finner hint, Steg og Skann en annen vei, slik mange løsere foretrekker, og vanskelighetsgraden som vises, regnes ut uten dem",
+  "Unique rectangles and their kin assume the puzzle has exactly one solution. Off, hints, Steps and Scan find another way, as many solvers prefer, and the rating shown is worked out without them": "Unike rektangler og deres slektninger forutsetter at oppgaven har nøyaktig én løsning. Av finner hint, Steg og Skann en annen vei, slik mange løsere foretrekker, og vanskelig\u00ADhets\u00ADgraden som vises, regnes ut uten dem",
   "Only a uniqueness technique finds the next step here. Turn on “Use uniqueness in hints” in Settings to see it": "Bare en entydighetsteknikk finner neste steg her. Slå på «Bruk entydighet i hintene» i Innstillinger for å se det",
   "{name} is a uniqueness technique, and uniqueness is off in Settings.": "{name} er en entydighetsteknikk, og entydighet er slått av i Innstillinger.",
   "Says what the button does, and protects an unassisted solve from a stray tap": "Forteller hva knappen gjør, og beskytter en runde uten hjelp mot et feiltrykk",

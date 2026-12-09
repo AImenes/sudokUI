@@ -3294,6 +3294,16 @@ kbd {
   white-space: nowrap;
 }
 
+/* narrower than a pair (a 320 px phone at 200%, 160 px), a link wraps at
+   its spaces and hyphens rather than run past the footer's edge:
+   "HoDoKu-" over "vanskelighetsgrad", "Open source" over "on GitHub",
+   each word whole */
+@container (max-width: 199.98px) {
+  .app-footer a {
+    white-space: normal;
+  }
+}
+
 .app-footer a {
   color: var(--accent-text);
   text-decoration: none;
