@@ -214,8 +214,11 @@ describe('the page', () => {
       expect(html, url).toContain('<div id="rate-result" class="rated" hidden></div>');
       expect(html, url).toContain('<p id="rate-said" class="sr-only" aria-live="polite"></p>');
       expect(html, url).toContain('<p id="rate-error" role="alert"></p>');
-      // the script is imported on the first press, never loaded with the page
-      expect(html, url).toContain('import("/assets/ratePage-TEST.js")');
+      // the script is imported on the first press, never loaded with the page;
+      // after a failed load, by an address of its own (a browser may keep the
+      // one that failed failed until the page is reloaded)
+      expect(html, url).toContain('var script = "/assets/ratePage-TEST.js";');
+      expect(html, url).toContain("import(failed ? script + '?r=' + failed : script)");
       expect(html, url).not.toMatch(/<script[^>]+src=/);
       expect(html, url).not.toContain('modulepreload');
       // the old way, the app with the puzzle at once, is gone from the button
@@ -228,7 +231,32 @@ describe('the page', () => {
       expect(words.ui.length).toBe(words.lang === 'en' ? 0 : PAGE_KEYS.length);
     }
     // the dev server serves the source
-    expect(buildLearnPages().find((p) => p.url === '/sudoku-difficulty-rating/')!.html).toContain(`import(${JSON.stringify(DEV_RATE_SCRIPT)})`);
+    expect(buildLearnPages().find((p) => p.url === '/sudoku-difficulty-rating/')!.html).toContain(`var script = ${JSON.stringify(DEV_RATE_SCRIPT)};`);
+  });
+
+  it('says why it could not rate in the page\'s language: check the connection, or, failing again while online, reload the page', () => {
+    for (const [url, again, reload] of [
+      [
+        '/sudoku-difficulty-rating/',
+        'The rating could not be worked out here. Check your connection and try again.',
+        'The rating could not be worked out here. Reload the page and try again.'
+      ],
+      [
+        '/nb/sudoku-difficulty-rating/',
+        'Vanskelighetsgraden kunne ikke regnes ut her. Sjekk tilkoblingen og prøv igjen.',
+        'Vanskelighetsgraden kunne ikke regnes ut her. Last inn siden på nytt og prøv igjen.'
+      ],
+      [
+        '/es/sudoku-difficulty-rating/',
+        'No se pudo calcular la dificultad aquí. Comprueba la conexión y vuelve a intentarlo.',
+        'No se pudo calcular la dificultad aquí. Vuelve a cargar la página e inténtalo de nuevo.'
+      ]
+    ]) {
+      const html = page(url);
+      expect(html, url).toContain(`? ${JSON.stringify(reload)}`);
+      expect(html, url).toContain(`: ${JSON.stringify(again)};`);
+      expect(html, url).toContain('failed > 1 && navigator.onLine !== false');
+    }
   });
 
   it('names no other puzzle site in what it shows: the box says what it takes without them (the owner: no competitor named on the pages)', () => {

@@ -597,6 +597,89 @@ test('offline: a rating shows and the picture saves, and nothing is sent or kept
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('sudokui-telemetry')))).toEqual([]);
 });
 
+const AGAIN = 'The rating could not be worked out here. Check your connection and try again.';
+const RELOAD = 'The rating could not be worked out here. Reload the page and try again.';
+
+/**
+ * A browser that keeps a script that failed to load as failed for as long
+ * as the page is open, as Chromium 141 (the CI runner's) did and the HTML
+ * standard of its time said: an import of an address that failed once,
+ * or of a script whose own pieces did, fails again at once, without asking
+ * the network. Emulated here for the build's scripts: once a request for
+ * an address under /assets/ has failed, every later request for that same
+ * address fails too, until the page is reloaded (`forget`). `asked` holds
+ * every address under /assets/ the page asked for, in order.
+ */
+async function keepFailures(page: Page) {
+  const failed = new Set<string>();
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname.startsWith('/assets/')) asked.push(r.url());
+  });
+  page.on('requestfailed', (r) => {
+    if (new URL(r.url()).pathname.startsWith('/assets/')) failed.add(r.url());
+  });
+  await page.route('**/assets/**', (route) => (failed.has(route.request().url()) ? route.abort('failed') : route.fallback()));
+  return { asked, forget: () => failed.clear() };
+}
+
+const entryOf = (asked: string[]) => asked.filter((u) => /\/assets\/ratePage-[\w-]+\.js/.test(u));
+
+test('pressed offline, in a browser that keeps a failed script failed: back online, the next press asks for the script by an address of its own, and rates', async ({ page, context }) => {
+  const { lines } = await watchApi(page);
+  const { asked } = await keepFailures(page);
+  await open(page);
+  await context.setOffline(true);
+  await box(page).fill(HARD);
+  await rateButton(page).click();
+  await expect(error(page)).toHaveText(AGAIN, { timeout: 15_000 });
+  await expect(result(page)).toBeHidden();
+  // pressed again while still offline: the same words, not a reload
+  await rateButton(page).click();
+  await expect(error(page)).toHaveText(AGAIN, { timeout: 15_000 });
+  await context.setOffline(false);
+  await rate(page, HARD);
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect.poll(() => lines).toEqual([pageLine('Hard')]);
+  // each press its own address for the script, the same file: never the one that failed asked for again
+  const entries = entryOf(asked);
+  expect(entries).toHaveLength(3);
+  expect(new Set(entries).size).toBe(3);
+  expect(new Set(entries.map((u) => new URL(u).pathname)).size).toBe(1);
+  expect(entries.map((u) => new URL(u).search)).toEqual(['', '?r=1', '?r=2']);
+});
+
+test('where a piece the script shares with the app failed to load, and the browser keeps it failed, the next press says to reload the page; reloaded, it rates', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  const { asked, forget } = await keepFailures(page);
+  // the first of the script's own pieces asked for fails, as on a connection that drops just then
+  let dropped = '';
+  await page.route('**/assets/**', (route) => {
+    const url = route.request().url();
+    const piece = !dropped && entryOf(asked).length > 0 && !/\/assets\/(ratePage|worker)-/.test(url);
+    if (!piece) return route.fallback();
+    dropped = url;
+    return route.abort('failed');
+  });
+  await open(page);
+  await box(page).fill(HARD);
+  await rateButton(page).click();
+  await expect(error(page)).toHaveText(AGAIN, { timeout: 15_000 });
+  expect(dropped).toMatch(/\/assets\/[\w-]+\.js$/);
+  // the script by an address of its own, its piece by the one that failed: a reload is the way
+  await rateButton(page).click();
+  await expect(error(page)).toHaveText(RELOAD, { timeout: 15_000 });
+  await expect(result(page)).toBeHidden();
+  expect(entryOf(asked).map((u) => new URL(u).search)).toEqual(['', '?r=1']);
+  expect(lines).toEqual([]);
+  // reloaded: a page of its own, which remembers no failure
+  forget();
+  await page.reload();
+  await rate(page, HARD);
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect.poll(() => lines).toEqual([pageLine('Hard')]);
+});
+
 test('a later press always ends on its own puzzle; an edit to another puzzle empties the result, and what was being rated is dropped, uncounted', async ({ page }) => {
   const { lines } = await watchApi(page);
   await open(page);

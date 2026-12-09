@@ -860,6 +860,7 @@ const ui: Dictionary = {
   "The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.": "Nøkkeltrinnet: {tech} ({level}, {score}), det aller dyreste steget i løsningsstien.",
   "This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.": "Denne lenken går til en dags oppgave, ikke til selve oppgaven. Åpne den i sudokUI for å se vanskelighetsgraden.",
   "The rating could not be worked out here. Check your connection and try again.": "Vanskelighetsgraden kunne ikke regnes ut her. Sjekk tilkoblingen og prøv igjen.",
+  "The rating could not be worked out here. Reload the page and try again.": "Vanskelighetsgraden kunne ikke regnes ut her. Last inn siden på nytt og prøv igjen.",
   "A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.": "En oppgave må ha nøyaktig 81 tegn (tall og punktum) eller være en lenke fra sudokUI, SudokuPad, f-puzzles, Sudoku Exchange eller sudoku.coach.",
   "Imported from {site}, HoDoKu rating {score} ({level})": "Importert fra {site}, HoDoKu-poengsum {score} ({level})",
   "a sudokUI link": "en sudokUI-lenke",

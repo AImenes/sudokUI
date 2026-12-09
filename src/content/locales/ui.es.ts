@@ -860,6 +860,7 @@ const ui: Dictionary = {
   "The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.": "El paso clave: {tech} ({level}, {score}), el paso más costoso de toda la ruta de resolución.",
   "This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.": "Este enlace lleva al sudoku de un día, no a un sudoku en sí. Ábrelo en sudokUI para ver su dificultad.",
   "The rating could not be worked out here. Check your connection and try again.": "No se pudo calcular la dificultad aquí. Comprueba la conexión y vuelve a intentarlo.",
+  "The rating could not be worked out here. Reload the page and try again.": "No se pudo calcular la dificultad aquí. Vuelve a cargar la página e inténtalo de nuevo.",
   "A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.": "Un sudoku necesita exactamente 81 caracteres (números y puntos), un enlace de sudokUI o un enlace de SudokuPad, f-puzzles, Sudoku Exchange o sudoku.coach.",
   "Imported from {site}, HoDoKu rating {score} ({level})": "Importado de {site}, puntuación HoDoKu {score} ({level})",
   "a sudokUI link": "un enlace de sudokUI",

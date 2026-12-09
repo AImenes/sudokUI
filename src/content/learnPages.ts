@@ -209,8 +209,18 @@ export const DEV_RATE_SCRIPT = '/src/ratePage/ratePage.ts';
  * page loads none of the rating until the first press: its script is
  * imported then, from `script`, and the words it says in the page's
  * language are carried here (src/ratePage/words.ts). "Rating…" shows if
- * the script is slow to come; one that cannot be had says so. Without
- * JavaScript, the box points to the app's Import.
+ * the script is slow to come; one that cannot be had says so, and the next
+ * press asks for it again by an address of its own (?r=1, ?r=2…): a
+ * browser may keep a script that failed to load as failed for as long as
+ * the page is open, and refuse the same address again at once without
+ * asking the network (Chromium 141 did, as the HTML standard then said),
+ * so a visitor who pressed Rate offline could never rate until they
+ * reloaded. The script itself is asked for afresh that way, but not the
+ * pieces it shares with the app, which it names by their own addresses:
+ * where a press fails again while the device is online, one of those (or
+ * the script of a page older than the site's latest build) is what
+ * failed, and the page says to reload. Without JavaScript, the box points
+ * to the app's Import.
  */
 const ratingForm = (lt: LearnText, script: string) => {
   const words = pageWords(lt.lang, APP_TABLES[lt.lang]);
@@ -231,7 +241,9 @@ ${noscript(lt)}
           var error = document.getElementById('rate-error');
           var result = document.getElementById('rate-result');
           var words = JSON.parse(document.getElementById('rate-words').textContent);
+          var script = ${JSON.stringify(script)};
           var loading = null;
+          var failed = 0;
           document.getElementById('puzzle').addEventListener('input', function () {
             error.textContent = '';
           });
@@ -245,8 +257,9 @@ ${noscript(lt)}
               result.replaceChildren(wait);
               result.hidden = false;
             }, 200);
-            loading = loading || import(${JSON.stringify(script)}).catch(function (err) {
+            loading = loading || import(failed ? script + '?r=' + failed : script).catch(function (err) {
               loading = null;
+              failed++;
               throw err;
             });
             loading.then(
@@ -258,7 +271,10 @@ ${noscript(lt)}
                 clearTimeout(slow);
                 result.replaceChildren();
                 result.hidden = true;
-                error.textContent = ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Check your connection and try again.'))};
+                error.textContent =
+                  failed > 1 && navigator.onLine !== false
+                    ? ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Reload the page and try again.'))}
+                    : ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Check your connection and try again.'))};
               }
             );
           });
