@@ -546,8 +546,14 @@ without them. Now what that player sees is true for them:
   closes, each puzzle pasted shows its figure at once in the stack. The
   stack stands beside Load where the figure's words and the link's fit
   there, centred on Load even when the tick takes a third line (it reaches
-  into the line kept over Load for its refusal), else on a line of its own
-  under Load; Load's row is aligned to its top, so Load never moves. A
+  up into the 12 px between the box and Load's row, at most 8 px and
+  clear of the box, and the rest down), else on a line of its own under
+  Load; Load's row is aligned to its top, and Load's refusal shows under
+  the row, so Load never moves. A press on the stack in the moment after
+  Reveal, by the time the browser took it (Event.timeStamp, src/ui/send.ts
+  `secondHalf`), is the second half of a double press on Reveal and does
+  nothing, a click on the tick's words included, which the stack cancels
+  before the browser hands it on to the tick. A
   figure shown counts as a rating checked: one `rated` line with the level
   shown, the run mode and the version, once per puzzle while the page is
   open (`countRatingCheck`, in memory only), live or not at all
@@ -568,7 +574,7 @@ without them. Now what that player sees is true for them:
   any other is dropped. A position shared on a day's address is rated as
   Load opens it, by its givens, unless the day has not come (`linkLock`);
   a position whose givens Load refuses, by the puzzle in its address.
-  What Load refuses (its reason shows under the box), a daily's or a
+  What Load refuses (its reason shows under Load's row), a daily's or a
   door's own address, and a game whose difficulty is hidden show nothing,
   and no Reveal rating.
 - **The rating page rates on the page** (9 December 2026). The footer's
@@ -601,7 +607,12 @@ without them. Now what that player sees is true for them:
   uses are kept free of React and the store so its chunk stays small
   (src/ui/dial.ts, imageChoice.ts, src/state/positionCode.ts, beacon.ts,
   src/content/svgSize.ts); the page's script is left out of the app's
-  precache.
+  precache. A load of the script that fails (offline) is asked for again
+  on the next press by an address of its own (`?r=1`, `?r=2`…), since a
+  browser may keep a failed module's address failed while the page is
+  open (Chromium 141 did); the pieces it shares with the app keep their
+  own addresses, so where a press fails again while online the page says
+  to reload it.
 - **The daily and the doors stay as published.** They are the same
   puzzle for everyone, and their rating in dailies.json and advent.json,
   on the public pages and in the share lines stays as published. A
