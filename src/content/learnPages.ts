@@ -504,7 +504,9 @@ function article(lang: Lang, url: string, headline: string, description: string)
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline,
+    // a heading's soft hyphen, where a long compound may break on a narrow
+    // phone, is for the page's eyes, not for the data
+    headline: headline.replace(/\u00AD/g, ''),
     description,
     inLanguage: lang,
     url: SITE + url,
