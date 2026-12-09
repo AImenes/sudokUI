@@ -36,6 +36,7 @@ import { SHARE } from '../src/content/share';
 import { ADVENT_PAGE } from '../src/content/adventPage';
 import * as namesNb from '../src/content/locales/names.nb';
 import * as namesEs from '../src/content/locales/names.es';
+import { softHyphens, nameIfBroken } from '../src/content/softHyphens';
 
 const HOST = 'localhost:4173';
 
@@ -387,7 +388,7 @@ describe('the page in a search result', () => {
       expect(meta(html, 'description'), c.lang).toBe(attr(c.description));
       expect(c.description.length, c.lang).toBeLessThanOrEqual(160);
       expect(html.match(/<h1>/g), c.lang).toHaveLength(1);
-      expect(html, c.lang).toContain(`<h1>${c.h1}</h1>`);
+      expect(html, c.lang).toContain(`<h1>${softHyphens(c.h1)}</h1>`);
       // the same to a chat app or a social site, at the page's own address
       expect(meta(html, 'og:title'), c.lang).toBe(attr(c.title));
       expect(meta(html, 'og:description'), c.lang).toBe(attr(c.description));
@@ -441,9 +442,11 @@ describe('the page in a search result', () => {
     const { renderHome } = await import('../src/content/home');
     const template = new TextDecoder().decode(readFileSync('index.html'));
     for (const c of COPY) {
+      // (a link whose words get soft hyphens, for a narrow phone, is named by its plain words)
+      const link = (words: string) => `<a href="${c.url}"${nameIfBroken(words) ? ` aria-label="${words}"` : ''}>${softHyphens(words)}</a>`;
       for (const p of pages.filter((p) => p.lang === c.lang)) {
-        expect(p.html, p.url).toContain(`<a href="${c.url}">${c.nav}</a>`);
-        expect(p.html, p.url).toContain(`<a href="${c.url}">${c.h1}</a>`);
+        expect(p.html, p.url).toContain(link(c.nav));
+        expect(p.html, p.url).toContain(link(c.h1));
       }
       expect(renderHome(template, c.lang), c.lang).toContain(`<li><a href="${c.url}">${c.home}</a></li>`);
     }

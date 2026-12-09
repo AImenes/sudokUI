@@ -22,6 +22,7 @@ import { buildLearnPages, buildSitemap, pageCalendar, SITE, LEARN_LANGS } from '
 import { STATIC_ROUTES } from '../src/content/staticRoutes';
 import { APP_NAVIGATION, renderHome } from '../src/content/home';
 import type { Lang } from '../src/state/settings';
+import { withoutSoftHyphens } from '../src/content/softHyphens';
 
 const pages = buildLearnPages();
 const PAGE = Object.fromEntries(LEARN_LANGS.map((l) => [l, pages.find((p) => p.url === ADVENT_URLS[l])!])) as Record<Lang, (typeof pages)[number]>;
@@ -381,8 +382,9 @@ describe('the advent calendar’s pages', () => {
     };
     for (const lang of LEARN_LANGS) {
       const { html } = PAGE[lang];
-      // (the page without its scripts: the door script keeps {door} to fill by the date)
-      const text = unescapeHtml(html.replace(/<script[\s\S]*?<\/script>/g, ''));
+      // (the page without its scripts: the door script keeps {door} to fill by the date;
+      // its words as they read, without the soft hyphens a narrow phone may break them at)
+      const text = withoutSoftHyphens(unescapeHtml(html.replace(/<script[\s\S]*?<\/script>/g, '')));
       for (const re of climb[lang]) expect(text, `${lang} ${re}`).toMatch(re);
       // every placeholder is filled
       expect(text).not.toMatch(/\{\w+\}/);

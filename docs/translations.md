@@ -168,6 +168,15 @@ emoji and button symbols.
 | settings | innstillinger | ajustes |
 | tap / hold / drag / click / press | trykk på / hold inne / dra / klikk / trykk | toca / mantén pulsado / arrastra / haz clic / pulsa |
 
+**Long words** are written whole in the tables, never with a soft hyphen
+(U+00AD). "Vanskelighetsgrad" is wider than a 320 px phone's column at
+200%, so the screen gives it soft hyphens at its syllables where a reader
+sees it (`src/content/softHyphens.ts`: every static page's text, and the
+app's narrow places), and both stylesheets let them break the word only
+below 360 px. A title, a description, structured data, a tooltip or a
+screen reader's name for a control keeps the plain word.
+`tests/softHyphens.test.ts` holds the tables and the pages to this.
+
 Buttons are quoted as the app labels them, in that language: Hint, Sjekk,
 Steg, Skann, Hjelp, Autokandidater, Fyll kandidater; Pista, Revisar, Pasos,
 Explorar, Ayuda, Autocandidatos, Rellenar candidatos. (Spanish Explorar is

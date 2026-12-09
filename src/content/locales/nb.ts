@@ -871,7 +871,7 @@ const nb: LearnLocale = {
       "name": "HoDoKu",
       "title": "Sudoku vurdert som i HoDoKu, rett i nettleseren | sudokUI",
       "description": "sudokUI vurderer og forklarer sudoku med HoDoKus poeng og søkerekkefølge, i alle nettlesere: mobil, nettbrett, Mac og PC. Ingen installasjon, virker uten nett.",
-      "h1": "HoDoKu-kompatibel vanskelighets\u00ADgrad, i nettleseren",
+      "h1": "HoDoKu-kompatibel vanskelighetsgrad, i nettleseren",
       "lead": "sudokUI vurderer og forklarer sudoku slik HoDoKu gjør, uten at du må installere noe. Den kjører i alle nettlesere, på mobil, nettbrett eller datamaskin, og virker videre uten nett.",
       "sections": [
         {

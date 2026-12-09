@@ -237,6 +237,20 @@ body,
   overscroll-behavior-y: contain;
 }
 
+/* a long word's soft hyphens (src/content/softHyphens.ts) break it only on
+   a narrow screen: from 360 px wide it is never split */
+html {
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+
+@media (max-width: 359.98px) {
+  html {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+}
+
 /* typefaces for the board: only ones already on the device, so nothing is
    downloaded and the choice works offline. Each falls back gracefully.
    The choice changes the board alone: menus, hints and explanations always
@@ -3554,6 +3568,11 @@ kbd {
   flex: 1;
   padding: 8px 12px;
   font-size: 14px;
+  /* a tab breaks its long word at a syllable whenever the row is too
+     narrow for it, at any width: a label is never prose, so it is split
+     only where it could not fit whole */
+  -webkit-hyphens: manual;
+  hyphens: manual;
 }
 
 .learn-search {

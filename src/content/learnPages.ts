@@ -43,6 +43,7 @@ import { ADVENT_PAGE, ADVENT_URLS, ADVENT_LOCALE, DOORS_ID, STATUS_ID, adventCar
 import { seasonLine } from './adventLine';
 import { intuitionDiagram, intuitionDiagramUrl, DIAGRAM_IDS } from './intuitionDiagrams';
 import { learnText, LearnText, LandingText, langPrefix, exampleStep, METHOD_URL, creditLine } from './learnLocale';
+import { softHyphensInHtml } from './softHyphens';
 import type { LearnString } from './learnStrings';
 import nb from './locales/nb';
 import es from './locales/es';
@@ -307,6 +308,8 @@ const STYLE = `
 @media (prefers-color-scheme:light){:root{--bg:#f2f4f9;--soft:#e8ebf3;--panel:#fff;--text:#23293a;--muted:#555d70;--accent:#2a5aad}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+html{-webkit-hyphens:none;hyphens:none}
+@media (max-width:359.98px){html{-webkit-hyphens:manual;hyphens:manual}}
 a{color:var(--accent)}
 .site{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:12px 20px;background:var(--soft);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700;font-size:20px}
@@ -436,32 +439,9 @@ function layout(opts: {
   const landing = LANDING_PAGES.filter((p) => p.url !== METHOD_URL);
   const method = lt.loc.method;
   const home = app(opts.lang);
-  return `<!doctype html>
-<html lang="${opts.lang}">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${esc(opts.title)}</title>
-    <meta name="description" content="${esc(opts.description)}" />
-    <link rel="canonical" href="${canonical}" />
-    ${alternates}
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8ebf3" />
-    <meta name="theme-color" content="#1c1f2b" />
-    <meta property="og:site_name" content="sudokUI" />
-    <meta property="og:type" content="${opts.ogType ?? 'article'}" />
-    <meta property="og:locale" content="${OG_LOCALE[opts.lang]}" />
-    <meta property="og:title" content="${esc(opts.title)}" />
-    <meta property="og:description" content="${esc(opts.description)}" />
-    <meta property="og:url" content="${canonical}" />
-    ${image}
-    <meta name="twitter:card" content="summary_large_image" />
-    ${ld}
-    <style>${STYLE}${opts.style ? `\n${opts.style}` : ''}</style>
-  </head>
-  <body>
-    <header class="site">
+  // what a reader sees: its long words may break at their syllables on a
+  // narrow phone (softHyphens.ts); the head above keeps them whole
+  const body = softHyphensInHtml(`<header class="site">
       <a class="brand" href="${home}"><span class="mark" aria-hidden="true"></span>sudokUI</a>
       <nav aria-label="${esc(lt.s('Learn'))}">
         <a href="${at(opts.lang, '/learn/')}">${esc(lt.s('Techniques'))}</a>
@@ -492,7 +472,33 @@ ${opts.body}
       ]
         .map((l) => `<a href="${l.href}">${esc(l.label)}</a>`)
         .join(' · ')}</p>
-    </footer>
+    </footer>`);
+  return `<!doctype html>
+<html lang="${opts.lang}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${esc(opts.title)}</title>
+    <meta name="description" content="${esc(opts.description)}" />
+    <link rel="canonical" href="${canonical}" />
+    ${alternates}
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8ebf3" />
+    <meta name="theme-color" content="#1c1f2b" />
+    <meta property="og:site_name" content="sudokUI" />
+    <meta property="og:type" content="${opts.ogType ?? 'article'}" />
+    <meta property="og:locale" content="${OG_LOCALE[opts.lang]}" />
+    <meta property="og:title" content="${esc(opts.title)}" />
+    <meta property="og:description" content="${esc(opts.description)}" />
+    <meta property="og:url" content="${canonical}" />
+    ${image}
+    <meta name="twitter:card" content="summary_large_image" />
+    ${ld}
+    <style>${STYLE}${opts.style ? `\n${opts.style}` : ''}</style>
+  </head>
+  <body>
+    ${body}
   </body>
 </html>
 `;
@@ -504,9 +510,7 @@ function article(lang: Lang, url: string, headline: string, description: string)
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    // a heading's soft hyphen, where a long compound may break on a narrow
-    // phone, is for the page's eyes, not for the data
-    headline: headline.replace(/\u00AD/g, ''),
+    headline,
     description,
     inLanguage: lang,
     url: SITE + url,

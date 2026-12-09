@@ -54,6 +54,7 @@ import { BAND_LEADS, BAND_NOTES, rangeOf } from '../content/rating';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
 import { ratingNote } from './ratingNote';
+import { softHyphens } from '../content/softHyphens';
 import { Fireworks } from './Fireworks';
 import type { Lang } from '../state/settings';
 
@@ -1788,7 +1789,7 @@ export function VictoryDialog({
       >
         <h3>{t('Solved!')} 🎉</h3>
         <p id={summaryId}>
-          {t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` })}
+          {softHyphens(t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` }))}
           {ratingNote(t, shown, info) && <span className="rating-note"> {ratingNote(t, shown, info)}</span>}
         </p>
         {verdict && (
