@@ -336,6 +336,9 @@ describe('the page', () => {
 describe('what a player or a visitor reads names no other puzzle site', () => {
   it('in the app: every English string the source has translated, the hints’ sentences, and their Norwegian and Spanish', () => {
     const source = readSource();
+    // the words the rating page's own script says among them: why it could not rate, a reload included
+    for (const key of ['The rating could not be worked out here. Reload the page and try again.', 'The rating could not be worked out here. Check your connection and try again.'])
+      expect([...source.uiKeys.keys()]).toContain(key);
     expect([...source.uiKeys.keys(), ...source.engineKeys.keys()].filter((key) => namedSites(key).length)).toEqual([]);
     for (const [lang, tables] of [
       ['nb', [uiNb, engineNb, namesNb.techNames, namesNb.levels, namesNb.categoryLabels]],
@@ -348,6 +351,10 @@ describe('what a player or a visitor reads names no other puzzle site', () => {
     const pages = buildLearnPages({ rateScript: '/assets/ratePage-TEST.js' });
     expect(pages.length).toBeGreaterThan(200);
     for (const p of pages) expect(namedSites(p.html), p.url).toEqual([]);
+    // the rating page's script with its words, Load's refusals and why it could not rate, among what is read
+    const rating = pages.find((p) => p.url === '/nb/sudoku-difficulty-rating/')!.html;
+    expect(rating).toContain('kunne ikke regnes ut her. Last inn siden på nytt og prøv igjen.');
+    expect(rating).toContain(JSON.stringify(uiNb["A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a puzzle's link from another sudoku site that sudokUI can read."]));
     const template = text('index.html');
     for (const lang of ['en', 'nb', 'es'] as const) expect(namedSites(renderHome(template, lang)), lang).toEqual([]);
   });
