@@ -41,6 +41,8 @@ const apiDay = (day: string) => `${day} 00:00:00`;
 export const PLAY_FROM = '2026-12-02';
 /** the first day the made-up month has rating checks in Import and pictures of the rating gauge saved: after the pages tests/adminPage.test.ts holds the page to (adminBefore) */
 export const RATED_FROM = '2026-12-03';
+/** the first day the made-up month has rating checks on the rating page, the source page (the page began rating on 9 December 2026) */
+export const PAGE_RATED_FROM = '2026-12-09';
 
 /** one main-query row before it is written as the API writes it */
 interface MainRow {
@@ -216,6 +218,10 @@ export function sampleData(now: Date, seed = 7): Sample {
         main(day, 'rated', 'pwa', level, '', Math.round((d % 2) * scale));
       }
       main(day, 'shared', 'tab', 'gauge', 'save', Math.round((d % 3 === 0 ? 2 : 1) * scale));
+    }
+    // from PAGE_RATED_FROM, the rating page's own rating checks, fixed numbers too
+    if (day >= PAGE_RATED_FROM) {
+      for (const [level, n] of [['Easy', 1], ['Medium', 1], ['Hard', 3], ['Unfair', 1], ['Extreme', 2]] as const) main(day, 'rated', 'page', level, '', Math.round(n * scale));
     }
     // the daily's times sent: about half of the daily's solves
     const dailySolves = out.main.filter((r) => r.day === day && r.event === 'completed' && r.kind === 'daily').reduce((a, r) => a + r.n, 0);

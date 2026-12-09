@@ -216,7 +216,16 @@ export default defineConfig({
   // which would have shut out the older iPhones and iPads a sudoku app
   // still meets; this keeps them in
   build: {
-    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14']
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+    rolldownOptions: {
+      // the app, and the rating page's script (src/ratePage/ratePage.ts):
+      // the page imports it the first time a visitor presses Rate, by the
+      // name the build gives it (scripts/build-learn.ts, RATE_SCRIPT), and
+      // calls what it exports, so an entry keeps its exports. The two share
+      // the engine's worker and whatever else both use, as chunks of their own
+      input: { index: resolve(__dirname, 'index.html'), ratePage: resolve(__dirname, 'src/ratePage/ratePage.ts') },
+      preserveEntrySignatures: 'exports-only'
+    }
   },
   plugins: [
     react(),
@@ -249,7 +258,11 @@ export default defineConfig({
         // them to dist/og/, where the links point.
         // The install sheet's pictures (public/screenshots/) are the
         // browser's, shown before the app is installed: never precached.
-        globIgnores: ['learn/**', '**/404.html', 'og/**', SCREENSHOTS_GLOB],
+        // The rating page's own script is the page's, fetched by a visitor
+        // who presses Rate there: no player of the app needs it, so no
+        // install downloads it (what it shares with the app, the engine's
+        // worker above all, is the app's and is precached as before).
+        globIgnores: ['learn/**', '**/404.html', 'og/**', SCREENSHOTS_GLOB, 'assets/ratePage-*.js'],
         // all but the privacy page, which the footer opens in place: it
         // reads offline too (src/content/staticRoutes.ts, OFFLINE_PAGES).
         // scripts/build-learn.ts writes it after this step, so it is named

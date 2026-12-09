@@ -48,6 +48,12 @@ import nb from './locales/nb';
 import es from './locales/es';
 import engineNb from './locales/engine.nb';
 import engineEs from './locales/engine.es';
+import uiNb from './locales/ui.nb';
+import uiEs from './locales/ui.es';
+import * as namesNb from './locales/names.nb';
+import * as namesEs from './locales/names.es';
+import { pageWords } from '../ratePage/words';
+import type { PageTables } from '../ratePage/words';
 
 export const SITE = 'https://sudokui.app';
 
@@ -157,18 +163,15 @@ const fitDescription = (...candidates: string[]) =>
 
 /**
  * Paste a puzzle, land in the app with it loaded and rated, in the page's
- * language. The app reads the puzzle from the #p= fragment, so nothing is
- * sent to any server.
+ * language (the solver's landing page). The app reads the puzzle from the
+ * #p= fragment, so nothing is sent to any server.
  */
 const puzzleForm = (lt: LearnText, button: string) => `      <form class="rate" id="rate">
         <label for="puzzle">${esc(lt.s('Paste a puzzle: 81 characters, with 0 or . for empty cells'))}</label>
         <textarea id="puzzle" rows="3" autocomplete="off" spellcheck="false"></textarea>
         <button type="submit" class="cta">${esc(button)}</button>
         <p id="rate-error" role="alert"></p>
-        <noscript><p>${esc(lt.s('This box needs JavaScript. You can also {open} and choose Import.')).replace(
-          '{open}',
-          `<a href="${app(lt.lang)}">${esc(lt.s('open sudokUI'))}</a>`
-        )}</p></noscript>
+${noscript(lt)}
       </form>
       <script>
         document.getElementById('rate').addEventListener('submit', function (e) {
@@ -179,6 +182,109 @@ const puzzleForm = (lt: LearnText, button: string) => `      <form class="rate" 
             ${JSON.stringify(lt.s('A puzzle needs exactly 81 cells. This one has {n}.')).replace('{n}', '" + s.length + "')};
         });
       </script>`;
+
+/** without JavaScript, the box points to the app's Import */
+const noscript = (lt: LearnText) => `        <noscript><p>${esc(lt.s('This box needs JavaScript. You can also {open} and choose Import.')).replace(
+  '{open}',
+  `<a href="${app(lt.lang)}">${esc(lt.s('open sudokUI'))}</a>`
+)}</p></noscript>`;
+
+/** the app's own words in a language (src/content/locales/ui.<lang>.ts), for what the rating page's script says */
+const APP_TABLES: Record<Lang, PageTables | undefined> = {
+  en: undefined,
+  nb: { ui: uiNb, levels: namesNb.levels, techNames: namesNb.techNames },
+  es: { ui: uiEs, levels: namesEs.levels, techNames: namesEs.techNames }
+};
+/** one of those words, written into the page itself: English where the language has none */
+const appWord = (lang: Lang, key: string) => APP_TABLES[lang]?.ui[key] ?? key;
+
+/** where the rating page's script is served from: the source on the dev server; the build's file once built (scripts/build-learn.ts) */
+export const DEV_RATE_SCRIPT = '/src/ratePage/ratePage.ts';
+
+/**
+ * The rating page's box (the owner: "when I click rate this puzzle it
+ * actually imports it instead of showing the rating"): Rate this puzzle
+ * rates it here, on the page (src/ratePage/ratePage.ts), the result under
+ * the button, and Play this puzzle in sudokUI opens it in the app. The
+ * page loads none of the rating until the first press: its script is
+ * imported then, from `script`, and the words it says in the page's
+ * language are carried here (src/ratePage/words.ts). "Rating…" shows if
+ * the script is slow to come; one that cannot be had says so. Without
+ * JavaScript, the box points to the app's Import.
+ */
+const ratingForm = (lt: LearnText, script: string) => {
+  const words = pageWords(lt.lang, APP_TABLES[lt.lang]);
+  const json = JSON.stringify(words).replace(/</g, '\\u003c');
+  return `      <form class="rate" id="rate">
+        <label for="puzzle">${esc(lt.s('Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach'))}</label>
+        <textarea id="puzzle" rows="3" autocomplete="off" spellcheck="false"></textarea>
+        <button type="submit" class="cta">${esc(lt.s('Rate this puzzle'))}</button>
+        <p id="rate-error" role="alert"></p>
+${noscript(lt)}
+      </form>
+      <div id="rate-result" class="rated" hidden></div>
+      <p id="rate-said" class="sr-only" aria-live="polite"></p>
+      <script type="application/json" id="rate-words">${json}</script>
+      <script>
+        (function () {
+          var form = document.getElementById('rate');
+          var error = document.getElementById('rate-error');
+          var result = document.getElementById('rate-result');
+          var words = JSON.parse(document.getElementById('rate-words').textContent);
+          var loading = null;
+          document.getElementById('puzzle').addEventListener('input', function () {
+            error.textContent = '';
+          });
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            error.textContent = '';
+            var slow = setTimeout(function () {
+              var wait = document.createElement('p');
+              wait.className = 'rated-wait';
+              wait.textContent = ${JSON.stringify(appWord(lt.lang, 'Rating…'))};
+              result.replaceChildren(wait);
+              result.hidden = false;
+            }, 200);
+            loading = loading || import(${JSON.stringify(script)}).catch(function (err) {
+              loading = null;
+              throw err;
+            });
+            loading.then(
+              function (m) {
+                clearTimeout(slow);
+                m.rate(form, words);
+              },
+              function () {
+                clearTimeout(slow);
+                result.replaceChildren();
+                result.hidden = true;
+                error.textContent = ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Check your connection and try again.'))};
+              }
+            );
+          });
+        })();
+      </script>`;
+};
+
+/** the rating page's own rules: the result under the box, in the page's light and dark */
+const RATED_STYLE = `
+.rated{margin:2px 0 20px}
+.rated-wait{color:var(--muted);margin:0}
+.rated-gauge svg{display:block;width:min(100%,300px);height:auto}
+.rated-line{font-size:22px;line-height:1.3;font-weight:700;margin:6px 0 6px}
+.rated-actions,.rated-more{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 6px;font-size:15px}
+.rated-save{background:none;border:none;padding:6px 0;margin:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.rated-save[aria-disabled]{opacity:.6;cursor:default}
+.rated-site{display:inline-flex;align-items:center;gap:6px;padding:6px 0;color:var(--muted);cursor:pointer}
+.rated-site input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+.rated-reveal{margin:0;padding:7px 14px;font:inherit;font-size:15px;cursor:pointer;border-radius:10px}
+.rated-play{padding:6px 0}
+.rated-crux{margin:8px 0 0;font-size:16px}
+.rated-crux:focus{outline:none}
+.rated-crux:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.rated-day{margin:0 0 6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+`.trim();
 
 const techUrl = (tech: Tech, lang: Lang = 'en') => at(lang, `/learn/${techSlug(tech)}/`);
 const categoryAnchor = (cat: Category, lang: Lang) => `${at(lang, '/learn/')}#${slugify(cat)}`;
@@ -700,7 +806,7 @@ ${sections}
   };
 }
 
-function ratingPage(lang: Lang): Page {
+function ratingPage(lang: Lang, rateScript: string): Page {
   const lt = TEXT[lang];
   const { rating } = lt.loc;
   const url = at(lang, RATING_URL);
@@ -734,12 +840,13 @@ ${techs
   const body = `      <h1>${esc(lt.s('Sudoku difficulty rating'))}</h1>
       <p class="lead">${esc(rating.summary)}</p>
       <h2 id="rate-your-puzzle">${esc(lt.s('Rate your own sudoku'))}</h2>
-${puzzleForm(lt, lt.s('Rate this puzzle'))}
+${ratingForm(lt, rateScript)}
       <p>${withLinks(
         lt.s(
-          'The puzzle opens in sudokUI with its HoDoKu rating and level in the top bar. Nothing is uploaded: the rating is computed on your own device. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.'
+          'The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.'
         ),
         {
+          privacy: `<a href="${at(lang, PRIVACY_URL)}">${esc(lt.s('privacy page'))}</a>`,
           open: `<a href="${app(lang)}">${esc(lt.s('Open sudokUI'))}</a>`,
           hodoku: `<a href="${at(lang, '/hodoku/')}">${esc(lt.s('how this compares with HoDoKu'))}</a>`
         }
@@ -794,7 +901,8 @@ ${scores}
         { name: lt.s('Sudoku difficulty rating'), url }
       ],
       jsonLd: [article(lang, url, lt.s('Sudoku difficulty rating'), description)],
-      body
+      body,
+      style: RATED_STYLE
     })
   };
 }
@@ -1142,10 +1250,15 @@ ${c.how.map((p) => `      <p>${esc(fillAdvent(p, climb))}</p>`).join('\n')}
   };
 }
 
-export function buildLearnPages(): Page[] {
+/**
+ * Every static page in every language. `rateScript` is where the rating
+ * page's script is served from (ratingForm): the source on the dev server,
+ * the build's file once built (scripts/build-learn.ts)
+ */
+export function buildLearnPages({ rateScript = DEV_RATE_SCRIPT }: { rateScript?: string } = {}): Page[] {
   return LEARN_LANGS.flatMap((lang) => [
     ...LANDING_PAGES.map((p) => landingPage(p, lang)),
-    ratingPage(lang),
+    ratingPage(lang, rateScript),
     indexPage(lang),
     intuitionPage(lang),
     glossaryPage(lang),

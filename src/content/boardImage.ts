@@ -91,8 +91,4 @@ export function positionSvg(p: PositionPicture): string {
   });
 }
 
-/** the SVG's size in its own units, from its viewBox */
-export function svgSize(svg: string): { width: number; height: number } {
-  const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
-  return m ? { width: Number(m[1]), height: Number(m[2]) } : { width: 0, height: 0 };
-}
+export { svgSize } from './svgSize';

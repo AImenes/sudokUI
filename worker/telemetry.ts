@@ -25,7 +25,9 @@
  * game names it too; an older app's door line is a `challenge` with no
  * door, and is still taken. A `rated` line (December 2026), sent when the
  * Import dialog shows a pasted puzzle's rating, once per puzzle while the
- * page is open, carries only the level shown, the source and the version,
+ * page is open, carries only the level shown, the source and the version
+ * (and from the rating page, which rates a pasted puzzle on the page
+ * itself, the source `page`, which no other line carries: RATED_SOURCES),
  * and adds one blob: the level again, in the fifth place, where the
  * dashboard's main query reads each line's kind (admin.ts, adminQuery),
  * so the rating checks by level come with the plays and the shares. It is
@@ -103,7 +105,16 @@ export type AppEvent = (typeof APP_EVENTS)[number];
  * src/state/dailyStats.ts, playedFrom)
  */
 export const SOURCES = ['pwa', 'tab', 'play'] as const;
-export type Source = (typeof SOURCES)[number];
+/**
+ * where a `rated` line may come from: the app's three, or, from 9 December
+ * 2026, the rating page (/sudoku-difficulty-rating/ in each language,
+ * src/ratePage/ratePage.ts), which rates a pasted puzzle on the page
+ * itself: one more word in the same place, so the dashboard tells the
+ * page's rating checks from the Import dialog's (admin.ts) and no other
+ * line changes. No start, solve or share says `page`
+ */
+export const RATED_SOURCES = [...SOURCES, 'page'] as const;
+export type Source = (typeof RATED_SOURCES)[number];
 
 /**
  * What a `shared` line says was shared: the Share dialog's link to the
@@ -185,9 +196,10 @@ export interface TelemetryEvent {
   band: Level;
   /** the time in 15-second buckets, capped as the daily's are (dailies.ts); 0 for a start, a share and a rating checked */
   bucket: number;
-  /** the app installed from the browser: display-mode: standalone matched; false on a line from the app from Google Play, whose source says play */
+  /** the app installed from the browser: display-mode: standalone matched; false on a line from the app from Google Play, whose source says play, and on one from the rating page, whose source says page */
   standalone: boolean;
   version: string;
+  /** SOURCES; and `page` on a rating checked on the rating page (RATED_SOURCES) */
   source: Source;
   /** kept while offline and sent later; only an opted-in device does that */
   offline: boolean;
@@ -236,7 +248,9 @@ export function checkEvent(x: unknown): TelemetryEvent | null {
   if (typeof e.bucket !== 'number' || !Number.isInteger(e.bucket) || e.bucket < 0 || e.bucket > BUCKET_MAX) return null;
   if (typeof e.standalone !== 'boolean') return null;
   if (typeof e.version !== 'string' || !VERSION.test(e.version)) return null;
-  if (typeof e.source !== 'string' || !(SOURCES as readonly string[]).includes(e.source)) return null;
+  if (typeof e.source !== 'string' || !(RATED_SOURCES as readonly string[]).includes(e.source)) return null;
+  // the rating page sends a rating checked and nothing else
+  if (e.source === 'page' && e.event !== 'rated') return null;
   for (const flag of ['offline', 'optin', 'returning']) {
     if (e[flag] !== undefined && typeof e[flag] !== 'boolean') return null;
   }

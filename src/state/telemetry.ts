@@ -97,8 +97,8 @@ export interface PlayEvent {
   /** the app installed from the browser: display-mode: standalone matched, outside the app from Google Play, whose lines say play and false here whatever its window matches */
   standalone: boolean;
   version: string;
-  /** the app from Google Play, the app installed from the browser, or a tab (worker/telemetry.ts, SOURCES) */
-  source: PlayedFrom;
+  /** the app from Google Play, the app installed from the browser, or a tab (worker/telemetry.ts, SOURCES); `page` on a rating checked on the rating page, not in the app (src/ratePage/ratePage.ts, RATED_SOURCES) */
+  source: PlayedFrom | 'page';
   /** kept while offline and sent later: opt-in only */
   offline?: boolean;
   /** the switch is on */
