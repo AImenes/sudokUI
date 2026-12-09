@@ -484,6 +484,7 @@ test('a day’s address goes to the app, where its rating shows; nothing is coun
     { timeout: 15_000 }
   );
   await expect(playLink(page, 'nb')).toHaveAttribute('href', '/nb/daily/2026-12-08');
+  await expect(said(page)).toHaveText(say('nb', 'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.'));
   await page.waitForTimeout(1200);
   expect(lines).toEqual([]);
 });

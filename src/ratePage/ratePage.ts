@@ -214,6 +214,8 @@ function showDay(p: Places, t: PageTranslator, words: PageWords): void {
   more.append(play);
   p.result.replaceChildren(note, more);
   p.result.hidden = false;
+  // said once, as a rating is
+  p.said.textContent = note.textContent;
 }
 
 /**

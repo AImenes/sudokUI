@@ -262,7 +262,7 @@ export default defineConfig({
         // who presses Rate there: no player of the app needs it, so no
         // install downloads it (what it shares with the app, the engine's
         // worker above all, is the app's and is precached as before).
-        globIgnores: ['learn/**', '**/404.html', 'og/**', SCREENSHOTS_GLOB, 'assets/ratePage-*.js'],
+        globIgnores: ['learn/**', '**/404.html', 'og/**', 'assets/ratePage-*.js', SCREENSHOTS_GLOB],
         // all but the privacy page, which the footer opens in place: it
         // reads offline too (src/content/staticRoutes.ts, OFFLINE_PAGES).
         // scripts/build-learn.ts writes it after this step, so it is named

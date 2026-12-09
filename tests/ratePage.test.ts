@@ -12,6 +12,7 @@
  * reaches a search engine but the page's own copy.
  */
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { readSource } from '../scripts/i18n-source';
 import { PAGE_KEYS, pageWords, translatorOf } from '../src/ratePage/words';
 import type { PageWords } from '../src/ratePage/words';
@@ -212,6 +213,15 @@ describe('the page', () => {
     expect(page('/nb/sudoku-difficulty-rating/')).toContain('slik <a href="/nb/privacy/">personvernsiden</a> forklarer');
     expect(page('/es/sudoku-difficulty-rating/')).toContain('como explica la <a href="/es/privacy/">página de privacidad</a>');
     for (const html of pages.map((p) => p.html)) expect(html).not.toContain('The puzzle opens in sudokUI with its HoDoKu rating');
+  });
+
+  it('is built as an entry of its own, which keeps its exports, and stays out of the app’s precache', () => {
+    const config = readFileSync('vite.config.ts', 'utf8');
+    expect(config).toContain("ratePage: resolve(__dirname, 'src/ratePage/ratePage.ts')");
+    expect(config).toContain("preserveEntrySignatures: 'exports-only'");
+    expect(config).toMatch(/globIgnores: \[[^\]]*'assets\/ratePage-\*\.js'/);
+    // and the Learn build finds it by that name
+    expect(readFileSync('scripts/build-learn.ts', 'utf8')).toContain('/^ratePage-[\\w-]+\\.js$/');
   });
 
   it('keeps the solver page’s box as it was: the puzzle opens in the app', () => {
