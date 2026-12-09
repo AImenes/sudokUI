@@ -749,6 +749,54 @@ test('pressed offline, in a browser that keeps a failed script failed: back onli
   expect(entries.map((u) => new URL(u).search)).toEqual(['', '?r=1', '?r=2']);
 });
 
+test('where every request for the script fails while the device says it is online (a network with no way out), each press says to check the connection, never to reload; once the network answers, the next press rates', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  // in a browser that keeps a failed script failed, as the CI runner's did
+  const { asked } = await keepFailures(page);
+  await open(page);
+  let down = true;
+  await page.route('**/assets/**', (route) => (down ? route.abort('failed') : route.fallback()));
+  await box(page).fill(HARD);
+  for (let n = 1; n <= 3; n++) {
+    await rateButton(page).click();
+    await expect.poll(() => entryOf(asked).length).toBe(n);
+    await expect(error(page), `press ${n}`).toHaveText(AGAIN, { timeout: 15_000 });
+    await expect(result(page)).toBeHidden();
+  }
+  expect(await page.evaluate(() => navigator.onLine)).toBe(true);
+  expect(lines).toEqual([]);
+  // the network answers again: the next press, by an address of its own, rates
+  down = false;
+  await rate(page, HARD);
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect.poll(() => lines).toEqual([pageLine('Hard')]);
+  expect(entryOf(asked).map((u) => new URL(u).search)).toEqual(['', '?r=1', '?r=2', '?r=3']);
+});
+
+test('where a piece the script shares with the app failed to load once, in a browser that asks for it again, the next press rates, and the page never says to reload', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname.startsWith('/assets/')) asked.push(r.url());
+  });
+  let dropped = '';
+  await page.route('**/assets/**', (route) => {
+    const url = route.request().url();
+    if (dropped || !entryOf(asked).length || /\/assets\/(ratePage|worker)-/.test(url)) return route.fallback();
+    dropped = url;
+    return route.abort('failed');
+  });
+  await open(page);
+  await box(page).fill(HARD);
+  await rateButton(page).click();
+  await expect(error(page)).toHaveText(AGAIN, { timeout: 15_000 });
+  expect(dropped).toMatch(/\/assets\/[\w-]+\.js$/);
+  await rate(page, HARD);
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect(error(page)).toBeEmpty();
+  await expect.poll(() => lines).toEqual([pageLine('Hard')]);
+});
+
 test('where a piece the script shares with the app failed to load, and the browser keeps it failed, the next press says to reload the page; reloaded, it rates', async ({ page }) => {
   const { lines } = await watchApi(page);
   const { asked, forget } = await keepFailures(page);

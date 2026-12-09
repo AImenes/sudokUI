@@ -218,7 +218,8 @@ describe('the page', () => {
       // after a failed load, by an address of its own (a browser may keep the
       // one that failed failed until the page is reloaded)
       expect(html, url).toContain('var script = "/assets/ratePage-TEST.js";');
-      expect(html, url).toContain("import(failed ? script + '?r=' + failed : script)");
+      expect(html, url).toContain("var url = failed.length ? script + '?r=' + failed.length : script;");
+      expect(html, url).toContain('return import(url)');
       expect(html, url).not.toMatch(/<script[^>]+src=/);
       expect(html, url).not.toContain('modulepreload');
       // the old way, the app with the puzzle at once, is gone from the button
@@ -234,7 +235,7 @@ describe('the page', () => {
     expect(buildLearnPages().find((p) => p.url === '/sudoku-difficulty-rating/')!.html).toContain(`var script = ${JSON.stringify(DEV_RATE_SCRIPT)};`);
   });
 
-  it('says why it could not rate in the page\'s language: check the connection, or, failing again while online, reload the page', () => {
+  it('says why it could not rate in the page\'s language: check the connection, or, where the site answered for the script and the load failed all the same twice while online, reload the page', () => {
     for (const [url, again, reload] of [
       [
         '/sudoku-difficulty-rating/',
@@ -255,7 +256,10 @@ describe('the page', () => {
       const html = page(url);
       expect(html, url).toContain(`? ${JSON.stringify(reload)}`);
       expect(html, url).toContain(`: ${JSON.stringify(again)};`);
-      expect(html, url).toContain('failed > 1 && navigator.onLine !== false');
+      expect(html, url).toContain('failed.filter(came).length > 1 && navigator.onLine !== false');
+      // the site answered: the browser's record of the script's fetch, a status or a body
+      expect(html, url).toContain('performance.getEntriesByName(new URL(url, location.href).href)');
+      expect(html, url).toContain('return t.responseStatus > 0 || t.decodedBodySize > 0;');
     }
   });
 

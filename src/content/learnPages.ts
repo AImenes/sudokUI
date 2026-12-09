@@ -218,10 +218,15 @@ export const DEV_RATE_SCRIPT = '/src/ratePage/ratePage.ts';
  * so a visitor who pressed Rate offline could never rate until they
  * reloaded. The script itself is asked for afresh that way, but not the
  * pieces it shares with the app, which it names by their own addresses:
- * where a press fails again while the device is online, one of those (or
- * the script of a page older than the site's latest build) is what
- * failed, and the page says to reload. Without JavaScript, the box points
- * to the app's Import.
+ * where the site answered for the script itself and the load failed all
+ * the same, twice, while the device is online, one of those (or the script
+ * of a page older than the site's latest build) is what failed, and the
+ * page says to reload. A load that failed for want of a connection, even
+ * one the device takes for online (a network with no way out), always
+ * says to check the connection and try again, which then works; so does
+ * the first that failed for a piece, as a later press may well work in a
+ * browser that asks for a failed piece again. Without JavaScript, the box
+ * points to the app's Import.
  */
 const ratingForm = (lt: LearnText, script: string) => {
   const words = pageWords(lt.lang, APP_TABLES[lt.lang]);
@@ -244,7 +249,29 @@ ${noscript(lt)}
           var words = JSON.parse(document.getElementById('rate-words').textContent);
           var script = ${JSON.stringify(script)};
           var loading = null;
-          var failed = 0;
+          // the addresses of the loads of the script that failed: the next
+          // asks for it by an address of its own
+          var failed = [];
+          // the site answered for the script at this address: the browser's
+          // own record of the fetch (Resource Timing), its status where it
+          // gives one, else its body; none where the connection failed
+          var came = function (url) {
+            try {
+              return performance.getEntriesByName(new URL(url, location.href).href).some(function (t) {
+                return t.responseStatus > 0 || t.decodedBodySize > 0;
+              });
+            } catch (err) {
+              return false;
+            }
+          };
+          var load = function () {
+            var url = failed.length ? script + '?r=' + failed.length : script;
+            return import(url).catch(function (err) {
+              loading = null;
+              failed.push(url);
+              throw err;
+            });
+          };
           document.getElementById('puzzle').addEventListener('input', function () {
             error.textContent = '';
           });
@@ -258,11 +285,7 @@ ${noscript(lt)}
               result.replaceChildren(wait);
               result.hidden = false;
             }, 200);
-            loading = loading || import(failed ? script + '?r=' + failed : script).catch(function (err) {
-              loading = null;
-              failed++;
-              throw err;
-            });
+            loading = loading || load();
             loading.then(
               function (m) {
                 clearTimeout(slow);
@@ -272,8 +295,11 @@ ${noscript(lt)}
                 clearTimeout(slow);
                 result.replaceChildren();
                 result.hidden = true;
+                // the loads that failed although the site answered for the
+                // script: a piece it shares with the app failed, or the page
+                // is older than the site
                 error.textContent =
-                  failed > 1 && navigator.onLine !== false
+                  failed.filter(came).length > 1 && navigator.onLine !== false
                     ? ${JSON.stringify(appWord(lt.lang, msg('The rating could not be worked out here. Reload the page and try again.')))}
                     : ${JSON.stringify(appWord(lt.lang, 'The rating could not be worked out here. Check your connection and try again.'))};
               }

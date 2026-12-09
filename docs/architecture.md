@@ -614,8 +614,12 @@ without them. Now what that player sees is true for them:
   on the next press by an address of its own (`?r=1`, `?r=2`…), since a
   browser may keep a failed module's address failed while the page is
   open (Chromium 141 did); the pieces it shares with the app keep their
-  own addresses, so where a press fails again while online the page says
-  to reload it.
+  own addresses, so where the site answered for the script itself and
+  the load failed all the same, twice, while online (the browser's own
+  record of the fetch, Resource Timing, says whether it answered), the
+  page says to reload it. A load that failed for want of a connection,
+  even on a network the device takes for online, always says to check
+  the connection and try again.
 - **The daily and the doors stay as published.** They are the same
   puzzle for everyone, and their rating in dailies.json and advent.json,
   on the public pages and in the share lines stays as published. A
