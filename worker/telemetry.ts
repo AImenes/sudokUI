@@ -111,7 +111,7 @@ export type Source = (typeof SOURCES)[number];
  * screen's challenge, the daily's line, a picture of the board, with a
  * hint drawn or without, a door of the advent calendar's line, from its
  * win screen or the Share dialog (src/ui/Dialogs.tsx), or the Import
- * dialog's picture of the rating gauge, saved for a video's thumbnail
+ * dialog's picture of the rating gauge, for a video's thumbnail
  * (December 2026; src/ui/gaugeImage.ts); never the picture itself
  */
 export const SHARE_KINDS = ['puzzle', 'position', 'challenge', 'daily', 'image', 'door', 'gauge'] as const;
@@ -160,7 +160,14 @@ export const POINTS_MAX = 25;
 export const BODY_MAX = 32 * 1024;
 /** a version as package.json writes it, 1.0.0, or a build tag; never long, never free text */
 export const VERSION = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$/;
-/** requests allowed per address per window: a start and a solve per game, with room for a household */
+/**
+ * requests allowed per address per window: a start and a solve per game,
+ * with room for a household. A share and a rating checked in Import each
+ * mostly go in a request of their own and use this room too: a player who
+ * checks sixty puzzles' ratings in ten minutes is refused the rest of the
+ * window, their game lines with them, which at today's numbers is a
+ * window lost now and then, not worth a budget of its own
+ */
 export const RATE_LIMIT = { count: 60, windowMs: 10 * 60 * 1000 };
 
 /** one event, as the app sends it and as it is checked */

@@ -21,7 +21,12 @@
  * makes it, transparent, the level and the figure the line shows; one
  * share line of its own kind and nothing more; offline it still saves and
  * nothing is sent; the Share dialog's footer tick takes sudokui.app off
- * it too; and nothing in the dialog moves as it appears.
+ * it too; and nothing in the dialog moves as it appears. The link is as
+ * wide as its words, on one line beside Load in each language at 320 px,
+ * so a tap that just misses Load saves nothing and counts nothing. On a
+ * phone whose share sheet takes files it hands the picture to the sheet,
+ * straight from the tap, as the board's picture goes; and where the
+ * browser cannot make the picture there is no link at all.
  */
 import { test, expect, Page, Download } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -73,8 +78,19 @@ const score = (page: Page) => page.locator('.game-meta .score-btn strong');
 const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
 
 /** the quiet link that saves the gauge as a picture */
-const save = (page: Page) => dialog(page).getByRole('button', { name: 'Save the rating as a picture' });
+const save = (page: Page) => dialog(page).getByRole('button', { name: 'Save as a picture' });
 const SAVE_CONTROL = '.import-save';
+
+/** the control's box and its words' box, and how many lines its words take: a control as wide as its words, and no wider */
+const hugOf = (page: Page) =>
+  page.locator(SAVE_CONTROL).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const words = range.getBoundingClientRect();
+    const lines = new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size;
+    return { left: r.left, right: r.right, wordsLeft: words.left, wordsRight: words.right, lines };
+  });
 
 /** every request to the app's API from now on, answered here so nothing reaches a server, and the lines sent to the counting route */
 async function watchApi(page: Page) {
@@ -317,6 +333,11 @@ for (const theme of ['light', 'dark'] as const) {
       });
       expect(quiet).toMatchObject({ afterLoad: true, besideLoad: true, inside: true, smaller: true, fill: 'rgba(0, 0, 0, 0)', underlined: true, sideways: false });
       expect(quiet.contrast).toBeGreaterThanOrEqual(4.5);
+      // as wide as its words and no wider, on one line
+      const hug = await hugOf(page);
+      expect(hug.lines).toBe(1);
+      expect(hug.wordsLeft - hug.left).toBeLessThanOrEqual(1);
+      expect(hug.right - hug.wordsRight).toBeLessThanOrEqual(1);
       // one line, inside the dialog, nothing scrolling sideways
       const fit = await line(page).evaluate((el) => {
         const modal = el.closest('.modal')!;
@@ -344,6 +365,164 @@ for (const theme of ['light', 'dark'] as const) {
     });
   });
 }
+
+for (const { lang, root, menu, title, label } of [
+  { lang: 'Norwegian', root: '/nb/', menu: 'Importer', title: 'Importer en oppgave', label: 'Lagre bilde' },
+  { lang: 'Spanish', root: '/es/', menu: 'Importar', title: 'Importar un sudoku', label: 'Guardar imagen' }
+]) {
+  test.describe(`on a 320 px phone, in ${lang}`, () => {
+    test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+    test("the link's words fit on one line beside Load, the link as wide as they are, and nothing moves as it comes", async ({ page }) => {
+      await watchApi(page);
+      await page.addInitScript(welcomed);
+      await page.goto(`${root}#p=${EASY}`);
+      await expect(page.locator('svg.board')).toBeVisible();
+      await page.locator('.menu-row button', { hasText: menu }).click();
+      const modal = page.getByRole('dialog', { name: title });
+      await expect(modal).toBeVisible();
+      const load = modal.locator('.hint-actions button').first();
+      const scan = modal.locator('h4.setting-group');
+      const rating = modal.locator('.import-rating');
+      const at = { load: await load.boundingBox(), scan: await scan.boundingBox(), line: await rating.boundingBox() };
+      await modal.locator('textarea').fill(WAPO);
+      await expect(rating).toHaveText(/ · HoDoKu 1322$/, { timeout: 15_000 });
+      const control = modal.getByRole('button', { name: label });
+      await expect(control).toBeVisible();
+      expect(await load.boundingBox()).toEqual(at.load);
+      expect(await scan.boundingBox()).toEqual(at.scan);
+      expect(await rating.boundingBox()).toEqual(at.line);
+      const hug = await hugOf(page);
+      expect(hug.lines).toBe(1);
+      expect(hug.wordsLeft - hug.left).toBeLessThanOrEqual(1);
+      expect(hug.right - hug.wordsRight).toBeLessThanOrEqual(1);
+      // after Load, inside the dialog, nothing scrolling sideways
+      const l = (await load.boundingBox())!;
+      const m = (await modal.boundingBox())!;
+      expect(hug.left).toBeGreaterThan(l.x + l.width);
+      expect(hug.right).toBeLessThanOrEqual(m.x + m.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+  });
+}
+
+for (const { name, use } of [
+  { name: 'a click on a computer', use: { viewport: { width: 1280, height: 800 } } },
+  { name: 'a tap on a phone', use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true } }
+]) {
+  test.describe(name, () => {
+    test.use(use);
+
+    test('that just misses Load, between it and the link, saves nothing and counts nothing; the link itself still saves', async ({ page }) => {
+      const { lines } = await watchApi(page);
+      await page.addInitScript(welcomed);
+      await page.goto(`/#p=${EASY}`);
+      await expect(page.locator('svg.board')).toBeVisible();
+      await openImport(page);
+      await dialog(page).locator('textarea').fill(WAPO);
+      await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+      await expect(save(page)).toBeVisible();
+      await expect.poll(() => lines.length).toBe(1);
+      const downloads: Download[] = [];
+      page.on('download', (d) => downloads.push(d));
+      const l = (await dialog(page).getByRole('button', { name: 'Load puzzle' }).boundingBox())!;
+      const hug = await hugOf(page);
+      expect(hug.wordsLeft - hug.left).toBeLessThanOrEqual(1);
+      expect(hug.left - (l.x + l.width)).toBeGreaterThan(60);
+      const y = l.y + l.height / 2;
+      // a pointer just past Load's edge and just short of the link's words;
+      // a finger, which the browser steers onto a target within its reach,
+      // a little further from each
+      const reach = use.hasTouch ? 24 : 2;
+      for (const x of [l.x + l.width + reach, l.x + l.width + reach + 8, (l.x + l.width + hug.left) / 2, hug.left - reach - 1]) {
+        if (use.hasTouch) await page.touchscreen.tap(x, y);
+        else await page.mouse.click(x, y);
+      }
+      await page.waitForTimeout(1500);
+      expect(downloads).toEqual([]);
+      expect(lines).toEqual([ratedLine('Unfair')]);
+      await expect(dialog(page)).toBeVisible();
+      await expect(line(page)).toHaveText('Unfair · HoDoKu 1322');
+      // the link's own words save, once
+      const [download] = await Promise.all([page.waitForEvent('download'), use.hasTouch ? save(page).tap() : save(page).click()]);
+      expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+      await expect.poll(() => lines.length).toBe(2);
+      expect(lines[1]).toEqual({ ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'save' });
+    });
+  });
+}
+
+test.describe('on a phone whose share sheet takes files', () => {
+  test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+
+  test('the link hands the PNG to the sheet straight from the tap, as the board picture goes, counted as shared through the sheet; a closed sheet counts nothing', async ({ page }) => {
+    const { lines } = await watchApi(page);
+    await page.addInitScript(() => {
+      localStorage.setItem('sudokui-welcomed', '1');
+      const w = window as any;
+      w.__shared = [];
+      w.__closeSheet = false;
+      Object.defineProperty(navigator, 'canShare', { value: (d: ShareData) => !!d?.files?.length, configurable: true });
+      Object.defineProperty(navigator, 'share', {
+        value: (d: ShareData) => {
+          // a sheet opens only while the tap still counts: a picture made after it would be refused
+          if ((navigator as any).userActivation?.isActive === false) return Promise.reject(new DOMException('the tap no longer counts', 'NotAllowedError'));
+          if (w.__closeSheet) return Promise.reject(new DOMException('closed', 'AbortError'));
+          for (const f of d.files ?? []) void createImageBitmap(f).then((b) => w.__shared.push({ name: f.name, type: f.type, width: b.width, height: b.height }));
+          return Promise.resolve();
+        },
+        configurable: true
+      });
+    });
+    await page.goto(`/#p=${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+    await openImport(page);
+    await dialog(page).locator('textarea').fill(WAPO);
+    await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+    const share = dialog(page).getByRole('button', { name: 'Share as a picture' });
+    await expect(share).toBeVisible();
+    await expect(save(page)).toHaveCount(0);
+    const downloads: Download[] = [];
+    page.on('download', (d) => downloads.push(d));
+    await share.tap();
+    const size = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
+    await expect.poll(() => page.evaluate(() => (window as any).__shared)).toEqual([{ name: 'sudokui-rating-unfair-1322.png', type: 'image/png', ...size }]);
+    await expect.poll(() => lines.length).toBe(2);
+    expect(lines).toEqual([ratedLine('Unfair'), { ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'sheet' }]);
+    // the sheet closed without a choice: nothing saved behind the player's back, nothing counted
+    await page.evaluate(() => ((window as any).__closeSheet = true));
+    await share.tap();
+    await page.waitForTimeout(1500);
+    expect(lines).toHaveLength(2);
+    expect(downloads).toEqual([]);
+    await expect(share).toBeVisible();
+  });
+});
+
+test('where the browser cannot make the picture, there is no link at all: nothing moves and only the rating is counted', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('sudokui-welcomed', '1');
+    HTMLCanvasElement.prototype.toBlob = function (callback: BlobCallback) {
+      setTimeout(() => callback(null));
+    };
+  });
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  await openImport(page);
+  const load = dialog(page).getByRole('button', { name: 'Load puzzle' });
+  const scan = dialog(page).getByRole('heading', { name: 'Scan a photo' });
+  const at = { load: await load.boundingBox(), scan: await scan.boundingBox() };
+  await dialog(page).locator('textarea').fill(WAPO);
+  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await page.waitForTimeout(1500);
+  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
+  await expect(dialog(page).locator('.dialog-error')).toHaveCount(0);
+  expect(await load.boundingBox()).toEqual(at.load);
+  expect(await scan.boundingBox()).toEqual(at.scan);
+  expect(lines).toEqual([ratedLine('Unfair')]);
+});
 
 test("an edit that leaves the same puzzle keeps the line, and Load's refusal takes its place", async ({ page }) => {
   await page.addInitScript(welcomed);

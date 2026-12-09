@@ -539,12 +539,14 @@ without them. Now what that player sees is true for them:
   once per puzzle while the page is open (`countRatingCheck`, in memory
   only), live or not at all (src/state/telemetry.ts, `rated`); it is no
   start and no game. Once a figure shows, a small link at the far end of
-  Load's row saves the rating gauge as a PNG for a video's thumbnail
+  Load's row hands on the rating gauge as a PNG for a video's thumbnail
   (src/ui/gaugeImage.ts: the top bar's dial with its needle standing at
   the puzzle's place, the line's words under it, and a very small
   sudokui.app that the Share dialog's picture tick removes; transparent,
   outlined to read on any ground, made on the device by
-  src/ui/boardPng.ts), counted as a share of kind `gauge`. Counting a sparse grid's solutions can take seconds, so the whole
+  src/ui/boardPng.ts as soon as the figure shows, so a tap hands it on at
+  once), saved as a file or, on a phone, through the share menu, as the
+  board's picture goes, and counted as a share of kind `gauge`. Counting a sparse grid's solutions can take seconds, so the whole
   check runs in the worker, a moment after the box is still, and the line
   says "Rating…" only when the answer is slow to come. The line belongs
   to the puzzle the text opens (`importTarget`), not to the text: an edit

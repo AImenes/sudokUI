@@ -477,7 +477,8 @@ describe('the timing', () => {
   /** a figure as the line holds it: HoDoKu's, unmarked */
   const fig = (score: number, level: Level): PreviewFigure => ({ shown: { score, level, plain: false, pending: false, published: null }, base: { score, level } });
   const answerOf = (score: number, level: Level): Previewed => ({ score, level, hodoku: { score, level } });
-  const ratedLine = (score: number, level: Level): RatingLine => ({ state: 'rated', figure: fig(score, level) });
+  /** the line's figure, with the puzzle it is the figure of */
+  const ratedLine = (score: number, level: Level, puzzle: string): RatingLine => ({ state: 'rated', figure: fig(score, level), puzzle });
 
   /**
    * A preview whose worker answers only when told to, and what it showed.
@@ -534,7 +535,7 @@ describe('the timing', () => {
     vi.advanceTimersByTime(1);
     expect(last()).toEqual(['AB', { state: 'rating' }]);
     await answer('AB', answerOf(773, 'Hard'));
-    expect(last()).toEqual(['AB', ratedLine(773, 'Hard')]);
+    expect(last()).toEqual(['AB', ratedLine(773, 'Hard', 'AB')]);
   });
 
   it('never flashes "Rating…" for an answer that comes quickly, as most do', async () => {
@@ -544,7 +545,7 @@ describe('the timing', () => {
     await answer('Q', answerOf(64, 'Easy'));
     vi.advanceTimersByTime(RATING_SAY * 2);
     expect(shown.map(([, line]) => line.state)).toEqual(['none', 'asked', 'rated']);
-    expect(last()).toEqual(['Q', ratedLine(64, 'Easy')]);
+    expect(last()).toEqual(['Q', ratedLine(64, 'Easy', 'Q')]);
   });
 
   it('keeps the line through an edit that leaves the same puzzle: no blank, no second rating', async () => {
@@ -558,7 +559,7 @@ describe('the timing', () => {
     vi.advanceTimersByTime(PREVIEW_WAIT + RATING_SAY);
     expect(shown.length).toBe(before);
     expect(rates).toEqual(['A']);
-    expect(last()).toEqual(['A', ratedLine(1322, 'Hard')]);
+    expect(last()).toEqual(['A', ratedLine(1322, 'Hard', 'A')]);
     // and while it is still being rated, the same: its answer still lands
     p.read('B');
     vi.advanceTimersByTime(PREVIEW_WAIT + RATING_SAY);
@@ -567,7 +568,7 @@ describe('the timing', () => {
     expect(rates).toEqual(['A', 'B']);
     expect(last()).toEqual(['B', { state: 'rating' }]);
     await answer('B', answerOf(64, 'Easy'));
-    expect(last()).toEqual(['B', ratedLine(64, 'Easy')]);
+    expect(last()).toEqual(['B', ratedLine(64, 'Easy', 'B')]);
   });
 
   it('drops an answer that comes after the box has changed: a later paste never shows an earlier puzzle', async () => {
@@ -579,11 +580,11 @@ describe('the timing', () => {
     await answer('A', answerOf(64, 'Easy'));
     vi.advanceTimersByTime(PREVIEW_WAIT);
     await answer('B', answerOf(773, 'Hard'));
-    expect(shown.filter(([, line]) => line.state === 'rated')).toEqual([['B', ratedLine(773, 'Hard')]]);
-    expect(last()).toEqual(['B', ratedLine(773, 'Hard')]);
+    expect(shown.filter(([, line]) => line.state === 'rated')).toEqual([['B', ratedLine(773, 'Hard', 'B')]]);
+    expect(last()).toEqual(['B', ratedLine(773, 'Hard', 'B')]);
     // nor a "Rating…" left over from A
     vi.advanceTimersByTime(RATING_SAY * 2);
-    expect(last()).toEqual(['B', ratedLine(773, 'Hard')]);
+    expect(last()).toEqual(['B', ratedLine(773, 'Hard', 'B')]);
   });
 
   it('drops one that comes after the box went back to the same puzzle, and after the dialog closed', async () => {
@@ -606,7 +607,7 @@ describe('the timing', () => {
     const { p, pending, answer, last } = rig({ known: { K: [999, 'Hard'] } });
     p.read('K');
     vi.advanceTimersByTime(PREVIEW_WAIT);
-    expect(last()).toEqual(['K', ratedLine(999, 'Hard')]);
+    expect(last()).toEqual(['K', ratedLine(999, 'Hard', 'K')]);
     expect(pending.size).toBe(0);
     p.read('no puzzle');
     vi.advanceTimersByTime(PREVIEW_WAIT);
@@ -617,7 +618,7 @@ describe('the timing', () => {
     await answer('R', undefined);
     expect(last()).toEqual(['R', { state: 'rating' }]);
     await answer('R', answerOf(64, 'Easy'));
-    expect(last()).toEqual(['R', ratedLine(64, 'Easy')]);
+    expect(last()).toEqual(['R', ratedLine(64, 'Easy', 'R')]);
     p.read('S');
     vi.advanceTimersByTime(PREVIEW_WAIT);
     await answer('S', undefined);
@@ -639,16 +640,17 @@ describe('the timing', () => {
     await answer('P', null);
     expect(rates).toEqual(['P', 'U']);
     await answer('U', answerOf(64, 'Easy'));
-    expect(last()).toEqual(['P', ratedLine(64, 'Easy')]);
+    // the figure is U's, the puzzle Load opens, and the count of a rating shown goes by U (countRatingCheck)
+    expect(last()).toEqual(['P', ratedLine(64, 'Easy', 'U')]);
     p.read('Q');
     vi.advanceTimersByTime(PREVIEW_WAIT);
     await answer('Q', null);
     expect(rates).toEqual(['P', 'U', 'Q']);
-    expect(last()).toEqual(['Q', ratedLine(999, 'Hard')]);
+    expect(last()).toEqual(['Q', ratedLine(999, 'Hard', 'K')]);
     // a position Load opens is rated as itself
     p.read('P');
     vi.advanceTimersByTime(PREVIEW_WAIT);
     await answer('P', answerOf(773, 'Hard'));
-    expect(last()).toEqual(['P', ratedLine(773, 'Hard')]);
+    expect(last()).toEqual(['P', ratedLine(773, 'Hard', 'P')]);
   });
 });

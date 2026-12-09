@@ -1,7 +1,7 @@
 // Game dialogs: new game, import/export,
 // generation progress and victory — plus useNewGame, the hook that ties the
 // puzzle pools, the generation worker and the game store together.
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   useGame,
   solvePath,
@@ -38,7 +38,7 @@ import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLin
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
-import { sendText, copyText, saveFile } from './send';
+import { sendText, copyText, sendFile, saveFile, canShareFile } from './send';
 import { ShareImage, readChoice } from './ShareImage';
 import { svgToPng } from './boardPng';
 import { gaugeSvg, gaugeFileName, GAUGE_SCALE } from './gaugeImage';
@@ -876,11 +876,13 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   const figure = !error && rating.state === 'rated' ? rating.figure.shown : null;
   const ratedLine = figure && t('{level} · HoDoKu {score}', { level: t.level(figure.level), score: figure.score });
   // a rating shown is counted, once per puzzle while the page is open, with
-  // the level shown and nothing of the puzzle (importRating.ts)
+  // the level shown and nothing of the puzzle (importRating.ts): the puzzle
+  // the figure is of, which Load opens
   const shownLevel = figure?.level;
+  const ratedPuzzle = rating.state === 'rated' ? rating.puzzle : '';
   useEffect(() => {
-    if (shownLevel) countRatingCheck(rating.puzzle, shownLevel);
-  }, [rating.puzzle, shownLevel]);
+    if (shownLevel) countRatingCheck(ratedPuzzle, shownLevel);
+  }, [ratedPuzzle, shownLevel]);
 
   const doImport = async () => {
     const read = readImportText(text, window.location.host);
@@ -970,7 +972,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
             ) : null)}
         </p>
       )}
-      <div className="hint-actions">
+      <div className="hint-actions import-actions">
         <button onClick={() => void doImport()}>{t('Load puzzle')}</button>
         {/* a quiet extra for the few who want it, at the far end of Load's row, once a figure shows */}
         {figure && ratedLine && <GaugeSave level={figure.level} score={figure.score} line={ratedLine} mark={!!ratedNote} />}
@@ -983,52 +985,59 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
 
 /**
  * The Import dialog's quiet extra, once a rating shows: the rating gauge
- * saved as a picture, for a video's thumbnail (a player made a video with
+ * as a picture, for a video's thumbnail (a player made a video with
  * sudokUI only to read each puzzle's rating; src/ui/gaugeImage.ts). The
  * picture shows exactly the level and the figure the line shows, with the
  * line's mark where it has one, and, very small, the line naming
  * sudokui.app, unless the Share dialog's picture tick for that line is
  * off: one remembered switch for both pictures (ShareImage.tsx,
- * readChoice). Made on the device when tapped and saved as a file, offline
- * too, and counted as a share of kind gauge, saved, with the level only
- * (countShare). A file and nothing else: one small control that phones
- * and computers both take, and a file is what a thumbnail editor opens;
- * the share sheet and the clipboard would each want a control of their
- * own, which this extra for a few is not worth.
+ * readChoice). It goes the way the board's picture goes (ShareImage.tsx):
+ * the PNG is made on the device as soon as the figure shows, so a tap
+ * hands it on before anything is awaited; on a phone or a tablet whose
+ * share sheet takes files, the sheet (whose Save Image puts it in an
+ * iPhone's Photos, where a thumbnail editor looks; a sheet that refuses
+ * saves it as a file), elsewhere a file saved, offline too. One small
+ * control either way, named for what it does; no copy, which would want a
+ * control of its own. Counted as a share of kind gauge, by the way it
+ * went and the level only (countShare). Where the
+ * browser cannot make the picture there is no control at all: nothing to
+ * tap, nothing moves, nothing to say in a dialog that is for importing.
  */
 function GaugeSave({ level, score, line, mark }: { level: Level; score: number; line: string; mark: boolean }) {
   const t = useT();
-  const [done, setDone] = useState<'' | 'saved' | 'failed'>('');
+  const [file, setFile] = useState<File | null>(null);
+  const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
-  // another figure: the control says what it does again
+  // another figure: another picture, made now, and the control says what it does again
   useEffect(() => {
+    let live = true;
     clearTimeout(timer.current);
-    setDone('');
-  }, [level, score, mark]);
-  const save = async () => {
-    let outcome: Sent = 'failed';
-    try {
-      const png = await svgToPng(gaugeSvg({ level, score, line, mark, site: readChoice().footer }), GAUGE_SCALE);
-      outcome = saveFile(new File([png], gaugeFileName(level, score), { type: 'image/png' }));
-    } catch {
-      // the browser could not make it: said in the control's place
-    }
+    setDone(false);
+    setFile(null);
+    svgToPng(gaugeSvg({ level, score, line, mark, site: readChoice().footer }), GAUGE_SCALE)
+      .then((png) => live && setFile(new File([png], gaugeFileName(level, score), { type: 'image/png' })))
+      .catch(() => {
+        // the browser could not make it: no control
+      });
+    return () => {
+      live = false;
+    };
+  }, [level, score, line, mark]);
+  const sheet = useMemo(() => !!file && canShareFile(file), [file]);
+  if (!file) return null;
+  const after = (outcome: Sent) => {
     countShare(outcome, 'gauge', level);
-    setDone(outcome === 'saved' ? 'saved' : 'failed');
+    if (outcome !== 'saved') return;
+    setDone(true);
     clearTimeout(timer.current);
-    if (outcome === 'saved') timer.current = setTimeout(() => setDone(''), 2000);
+    timer.current = setTimeout(() => setDone(false), 2000);
   };
-  if (done === 'failed') {
-    return (
-      <span className="import-save import-save-failed" role="status">
-        {t('This browser could not make the picture.')}
-      </span>
-    );
-  }
+  // straight from the tap: the file is made, so nothing is awaited before the sheet opens or the download starts
+  const send = () => (sheet ? void sendFile(file).then(after) : after(saveFile(file)));
   return (
-    <button type="button" className="import-save" onClick={() => void save()}>
-      {done === 'saved' ? `✓ ${t('Saved')}` : t('Save the rating as a picture')}
+    <button type="button" className="import-save" onClick={send} title={t('A picture of the rating gauge, with the level and the score')}>
+      {done ? `✓ ${t('Saved')}` : sheet ? t('Share as a picture') : t('Save as a picture')}
     </button>
   );
 }

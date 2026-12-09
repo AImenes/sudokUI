@@ -604,8 +604,9 @@ before the launch:
   door of the advent calendar's line is the kind `door` (25 November
   2026; before, it was a `challenge`), and a share of a door game says
   which door, `1` to `24`, in the seventh blob. The Import dialog's
-  picture of the rating gauge, saved for a video's thumbnail (December
-  2026; src/ui/gaugeImage.ts), is the kind `gauge`, saved, with no door;
+  picture of the rating gauge, for a video's thumbnail (December 2026;
+  src/ui/gaugeImage.ts), is the kind `gauge`, with no door, saved as a
+  file or, on a phone, through the share menu, as the board's goes;
   like the board's picture it carries no link, so landings per share
   leave it out. Never
   the link, the text, the picture or where it went; a closed sheet, a failed copy, and

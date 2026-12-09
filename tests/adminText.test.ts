@@ -276,6 +276,10 @@ describe('the whole page as text', () => {
     expect(text).toContain('|Picture of the rating gauge (Import)|0|0|6|6|');
     // how it is counted is on the page, folded, and left out of the text as every such note is
     expect(text).not.toContain('A rating check is no start and no game');
+    // it counts each puzzle once: an edit that leaves the same puzzle counts nothing more, one that makes another counts that one
+    const html = await samplePage(new Date('2026-12-07T10:00:00Z'));
+    expect(html).toContain('How rating checks are counted');
+    expect(html).toContain('an edit of the box that leaves the same puzzle, the same puzzle pasted again or the dialog opened again counts nothing more (an edit that makes another puzzle counts that one)');
     // before them, the block is there with its zeros
     expect(textIn(await samplePage(new Date('2026-12-01T10:00:00Z')))).toContain('|All|0|0|');
   });

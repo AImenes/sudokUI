@@ -179,14 +179,17 @@ export function previewAsk(target: ImportTarget, game: GameView, useUniqueness: 
 /**
  * What the line under the box says: nothing; nothing yet, the worker
  * asked (`asked`: busy, but a word that would show for two frames is
- * noise); that the rating is being worked out; or the figure.
+ * noise); that the rating is being worked out; or the figure, with the
+ * puzzle it is the figure of: the one Load opens, which for a position
+ * whose givens Load refuses is the puzzle under it (PreviewAsk.fallback),
+ * and which the count of a rating shown goes by (countRatingCheck).
  */
-export type RatingLine = { state: 'none' } | { state: 'asked' } | { state: 'rating' } | { state: 'rated'; figure: PreviewFigure };
+export type RatingLine = { state: 'none' } | { state: 'asked' } | { state: 'rating' } | { state: 'rated'; figure: PreviewFigure; puzzle: string };
 
 const NONE: RatingLine = { state: 'none' };
 const ASKED: RatingLine = { state: 'asked' };
 const RATING: RatingLine = { state: 'rating' };
-const rated = (figure: PreviewFigure): RatingLine => ({ state: 'rated', figure });
+const rated = (figure: PreviewFigure, puzzle: string): RatingLine => ({ state: 'rated', figure, puzzle });
 
 /** how long the box must be still before its puzzle is rated, in ms */
 export const PREVIEW_WAIT = 300;
@@ -254,14 +257,14 @@ export function ratingPreview({
         };
         const settle = (what: PreviewAsk) => {
           if (what.known) {
-            done(rated(what.known));
+            done(rated(what.known, what.puzzle));
             return;
           }
           const answer = (again: boolean) => (a: Previewed | null | undefined) => {
             if (n !== latest) return;
             if (a === undefined && again) void rate(what.puzzle, what.noUniqueness).then(answer(false));
             else if (a === null && what.fallback) settle(what.fallback);
-            else done(a ? rated(what.settle(a)) : NONE);
+            else done(a ? rated(what.settle(a), what.puzzle) : NONE);
           };
           void rate(what.puzzle, what.noUniqueness).then(answer(true));
         };
@@ -288,7 +291,8 @@ const counted = new Set<string>();
 /**
  * A rating shown for a puzzle, counted: one `rated` line with the level
  * shown, the first time this page shows a rating for the puzzle (its
- * givens, as Load would open it), and only once one was sent: offline, or
+ * givens, as Load would open it: the puzzle the line is the figure of,
+ * RatingLine), and only once one was sent: offline, or
  * from a device left out of the counts, nothing goes and nothing is kept,
  * so the same puzzle checked again online may count then. Whether a line
  * went.
@@ -303,17 +307,15 @@ export function countRatingCheck(puzzle: string, level: Level): boolean {
 /**
  * The line for the text in the box, as the dialog renders it: the line
  * read for the puzzle the text opens, for the player's setting, never one
- * left from an earlier puzzle, and none while the difficulty is hidden;
- * with the puzzle the text opens ('' for none), which the count of a
- * rating shown goes by (countRatingCheck).
+ * left from an earlier puzzle, and none while the difficulty is hidden.
  */
-export function useImportRating(text: string): RatingLine & { puzzle: string } {
+export function useImportRating(text: string): RatingLine {
   const hidden = useSettings((s) => s.hideRating);
   const useUniqueness = useSettings((s) => s.useUniqueness);
   // reading the text is cheap (no rating, no solving): done as it changes
-  const { key, puzzle } = useMemo(() => {
+  const key = useMemo(() => {
     const target = hidden ? null : importTarget(text, window.location.host);
-    return target ? { key: JSON.stringify(target), puzzle: target.puzzle } : { key: '', puzzle: '' };
+    return target ? JSON.stringify(target) : '';
   }, [text, hidden]);
   const [line, setLine] = useState<{ key: string; uses: boolean; line: RatingLine }>({ key: '', uses: useUniqueness, line: NONE });
   const preview = useRef<RatingPreview | null>(null);
@@ -333,5 +335,5 @@ export function useImportRating(text: string): RatingLine & { puzzle: string } {
   useEffect(() => {
     preview.current?.read(key);
   }, [key, hidden, useUniqueness]);
-  return { ...(!hidden && line.key === key && line.uses === useUniqueness ? line.line : NONE), puzzle };
+  return !hidden && line.key === key && line.uses === useUniqueness ? line.line : NONE;
 }

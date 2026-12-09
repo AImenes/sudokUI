@@ -19,8 +19,9 @@
 // Pure string building with the system's fonts and nothing fetched: no
 // link, no image, no foreign object, so a canvas makes it a PNG on the
 // device, offline (src/ui/boardPng.ts, svgToPng), as the board's picture
-// is made (src/content/boardImage.ts). The Import dialog saves it
-// (Dialogs.tsx, ImportDialog); it is never sent anywhere.
+// is made (src/content/boardImage.ts). The Import dialog hands it on as
+// the board's picture goes, saved as a file or, on a phone, through the
+// share menu (Dialogs.tsx, GaugeSave); it is never sent to sudokui.app.
 import { LEVELS, type Level } from '../engine/ratings';
 import { DIAL, GAP, SEG, dialAngle } from './RatingGauge';
 

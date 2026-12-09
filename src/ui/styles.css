@@ -2335,17 +2335,28 @@ html .assist-zone .zone-note.gone {
 }
 
 /* the Import dialog's quiet extra, once a rating shows: the rating gauge
-   saved as a picture (Dialogs.tsx, GaugeSave). Small muted words,
-   underlined as a link, never a button's fill, at the far end of Load's
-   row, after Load in the tab order. It takes the row's room beside Load
-   and no more: on a narrow phone its words wrap inside it, no taller than
-   Load, so nothing in the dialog moves as it appears */
+   as a picture (Dialogs.tsx, GaugeSave). Small muted words, underlined as
+   a link, never a button's fill, at the far end of Load's row, after Load
+   in the tab order. Load's row keeps to one line and Load keeps its size;
+   the control is as wide as its words and no wider, so a tap that just
+   misses Load lands on nothing, and it is centred on Load, never taller
+   than it, so nothing in the dialog moves as it appears. Its words fit on
+   one line beside Load at 320 px in each language, with the wider fonts
+   too; were they ever to need two, they wrap inside it */
+.hint-actions.import-actions {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.hint-actions.import-actions > button:first-child {
+  flex: none;
+}
+
 .hint-actions .import-save {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
-  align-self: center;
+  margin: 0 0 0 auto;
   min-height: 24px;
-  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -2353,7 +2364,7 @@ html .assist-zone .zone-note.gone {
   color: var(--muted);
   font: inherit;
   font-size: 12px;
-  line-height: 1.3;
+  line-height: 1.25;
   text-align: right;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -2362,11 +2373,6 @@ html .assist-zone .zone-note.gone {
 
 .hint-actions button.import-save:hover {
   color: var(--text);
-}
-
-.hint-actions .import-save-failed {
-  color: var(--danger-text);
-  text-decoration: none;
 }
 
 /* a tick-box with its one-line hint (the Share dialog's "Say what it needs") */

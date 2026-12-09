@@ -1869,9 +1869,9 @@ describe('the privacy page', () => {
   it('names the picture of the rating gauge among what is shared, made on the device and never sent, with one choice for the sudokui.app line of both pictures, in every language', () => {
     expect(SHARE_KINDS).toContain('gauge');
     const GAUGE = {
-      en: ['or a picture of the rating gauge, saved from Import)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures), is remembered on your device for the next picture'],
-      nb: ['eller et bilde av vanskelighetsmåleren, lagret fra Importer)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, vanskelighetsgraden og poengsummen og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene), huskes på enheten din til neste bilde'],
-      es: ['o una imagen del indicador de dificultad, guardada desde Importar)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes), se recuerda en tu dispositivo para la próxima imagen']
+      en: ['or a picture of the rating gauge, from Import)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures), is remembered on your device for the next picture'],
+      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, vanskelighetsgraden og poengsummen og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene), huskes på enheten din til neste bilde'],
+      es: ['o una imagen del indicador de dificultad, desde Importar)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes), se recuerda en tu dispositivo para la próxima imagen']
     };
     for (const lang of HOME_LANGS) {
       const share = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes(GAUGE[lang][0])));
@@ -1887,7 +1887,7 @@ describe('the privacy page', () => {
         'Checking a puzzle’s rating in Import',
         'the app sends one line while online: that a rating was checked, the level shown, whether the app runs installed, as the app from Google Play, or in a browser tab, and the app’s version',
         'Not the puzzle, not its score, not where it came from',
-        'once per puzzle while the page is open',
+        'once per puzzle while the page is open: changing the box without changing the puzzle, pasting the same puzzle again or opening Import again sends nothing more',
         'which puzzles were counted is kept in memory only, so nothing is stored on your device',
         'A puzzle the app cannot load shows no rating and sends nothing',
         'the server adds the country and keeps the count for three months',
@@ -1898,7 +1898,7 @@ describe('the privacy page', () => {
         'Sjekke en oppgaves poengsum i Importer',
         'sender appen én linje mens du er på nett: at en poengsum ble sjekket, vanskelighetsgraden som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
         'Ikke oppgaven, ikke poengsummen, ikke hvor den kom fra',
-        'én gang per oppgave mens siden er åpen',
+        'én gang per oppgave mens siden er åpen: å endre feltet uten å endre oppgaven, lime inn den samme oppgaven igjen eller åpne Importer på nytt sender ikke mer',
         'hvilke oppgaver som er telt, huskes bare i minnet, så ingenting lagres på enheten din',
         'En oppgave appen ikke kan laste inn, viser ingen poengsum og sender ingenting',
         'legger tjeneren til landet og beholder tallet i tre måneder',
@@ -1909,7 +1909,7 @@ describe('the privacy page', () => {
         'Consultar la puntuación de un sudoku en Importar',
         'la app envía una línea mientras estás en línea: que se consultó una puntuación, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
         'Ni el sudoku, ni su puntuación, ni de dónde vino',
-        'una vez por sudoku mientras la página está abierta',
+        'una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más',
         'qué sudokus se han contado se recuerda solo en memoria, así que no se guarda nada en tu dispositivo',
         'Un sudoku que la app no puede cargar no muestra puntuación y no envía nada',
         'el servidor añade el país y conserva el recuento durante tres meses',
@@ -2631,5 +2631,31 @@ describe("the admin page's Christmas section", () => {
     // nothing of the address or the app is written
     const written = JSON.stringify([...events.points, ...pages.points, ...web.points]);
     for (const part of ['utm', 'android', 'lens', 'googlequicksearchbox', 'camera', 'julekalender']) expect(written).not.toContain(part);
+  });
+});
+
+describe('the owner’s papers that list what the app sends', () => {
+  const read = (file: string) => new TextDecoder().decode(readFileSync(file));
+
+  it('the store listing says, in each language, that a rating shown in Import sends a line too, and each full description is counted and within Play’s limit', () => {
+    const listing = read('promo/play/listing.md');
+    const blocks = [...listing.matchAll(/\*\*Full description\*\* \(([\d,]+) of 4,000\):\n\n```text\n([\s\S]*?)\n```/g)];
+    expect(blocks).toHaveLength(3);
+    for (const [, count, text] of blocks) {
+      expect([...text].length).toBe(Number(count.replace(',', '')));
+      expect([...text].length).toBeLessThanOrEqual(4000);
+    }
+    const [en, nb, es] = blocks.map((b) => b[2]);
+    expect(en).toContain("two short anonymous lines per game, one when you share and one when Import shows a pasted puzzle's rating");
+    expect(nb).toContain('to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser poengsummen til en oppgave du har limt inn');
+    expect(es).toContain('dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la puntuación de un sudoku que has pegado');
+  });
+
+  it('the analytics runbook names every event and every kind of share the Worker takes', () => {
+    const runbook = read('docs/connect-the-analytics.md');
+    const columns = runbook.slice(runbook.indexOf('What each column holds'));
+    for (const event of [...APP_EVENTS, 'landing']) expect(columns, event).toContain(`\`${event}\``);
+    for (const kind of SHARE_KINDS) expect(columns, kind).toContain(`\`${kind}\``);
+    expect(columns).toContain('for a rating\nchecked the level shown again');
   });
 });
