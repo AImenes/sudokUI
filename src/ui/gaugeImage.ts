@@ -61,12 +61,14 @@ const NEEDLE_WIDTH = DIAL.needleWidth * K;
 /** the level and the score: this size where they fit, smaller where a language's words are long */
 export const LINE_SIZE = 60;
 /**
- * The site's name, small: the owner first asked for it very small (12),
- * then, with a tick beside the link to leave it off, "a little bigger when
- * it is not excluded": a third bigger, still well under the level line,
- * whose smallest size, for the longest words, is over twice this
+ * The site's name, under the level line: the owner first asked for it very
+ * small (12), then, with a tick beside the link to leave it off, "a little
+ * bigger when it is not excluded" (16), then "increase the text size of
+ * sudokui.app in the png": 22, about three eighths of the level line's
+ * full size, and still smaller than the line at its smallest, for the
+ * longest words
  */
-export const SITE_SIZE = 16;
+export const SITE_SIZE = 22;
 /** the site's name, as the picture prints it and the Import dialog's tick names it */
 export const SITE = 'sudokui.app';
 

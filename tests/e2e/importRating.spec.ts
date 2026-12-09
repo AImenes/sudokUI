@@ -20,8 +20,8 @@
  * open, and only once revealed; closing or loading while one is worked out
  * counts nothing; an earlier paste's rating never shows under a later
  * one; offline the picture saves and nothing is sent or kept; a save is
- * one share of kind `gauge`. The picture's sudokui.app is a third bigger
- * than it was, whole.
+ * one share of kind `gauge`. The picture's sudokui.app is larger than it
+ * was (22 units, from 16), whole.
  *
  * Layout: the box 12 px over Load's row, and Load's refusal under the row.
  * Where the button or the stack fits beside Load it sits at the far end of
@@ -942,9 +942,9 @@ test('the picture: a PNG made on the device, its sudokui.app bigger and whole, c
   expect(png.clear).toBeGreaterThanOrEqual(12);
   expect(png.drawn).toBeGreaterThan(0.1);
   expect(png.drawn).toBeLessThan(0.6);
-  // sudokui.app, a third bigger than the 12 it was: its band of the picture, from the top of its d to the foot of its p with the outline, as tall as 16 units set it (12 would be about 23 px)
-  expect(png.band).toBeGreaterThanOrEqual(28);
-  expect(png.band).toBeLessThanOrEqual(40);
+  // sudokui.app, larger than the 16 it was: its band of the picture, from the top of its d to the foot of its p with the outline, as tall as 22 units set it (16 made about 40 px)
+  expect(png.band).toBeGreaterThanOrEqual(46);
+  expect(png.band).toBeLessThanOrEqual(60);
   // "✓ Saved", in the room the link's words had, and the tick where it was
   await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
   const done = (await dialog(page).getByRole('button', { name: '✓ Saved' }).boundingBox())!;

@@ -4,10 +4,11 @@
  * geometry and colours, the needle standing where the top bar's gauge
  * stands for the level and the score (dialAngle), under it the level and
  * the score as the Import dialog's line says them in each language, with
- * the line's mark where it has one, and, small, sudokui.app unless the
- * tick is off (a third bigger than its first very small size, the owner's
- * ask once the tick could leave it out, still well under the level line,
- * and nothing of it cut off, for every level, the mark and all three
+ * the line's mark where it has one, and, smaller, sudokui.app unless the
+ * tick is off (22: the owner asked for it very small, then a little
+ * bigger once the tick could leave it out, then bigger again; about three
+ * eighths of the level line, smaller than the line at its smallest, and
+ * nothing of it cut off, for every level, the mark and all three
  * languages); nothing else (no technique, no step, no puzzle); a
  * transparent ground, an outline that holds it on any ground, and a size
  * that stays sharp at half a 1280 by 720 thumbnail. Nothing a canvas would
@@ -114,8 +115,12 @@ describe('the picture of the rating gauge', () => {
         expect(size(svg), `${lang} ${line}`).toBeGreaterThanOrEqual(36);
         expect(size(svg)).toBe(lineSize(line, true));
       }
-    // the site's name: a third bigger than its first 12, and under half the line's size in every language and level, the mark too
-    expect(SITE_SIZE).toBe(16);
+    // the site's name: 22 (the owner: "increase the text size of sudokui.app
+    // in the png"; it was 16, and 12 before that), about three eighths of
+    // the line's full size, and under two thirds of the line's size in
+    // every language and level, the mark too
+    expect(SITE_SIZE).toBe(22);
+    expect(SITE_SIZE / LINE_SIZE).toBeCloseTo(0.37, 1);
     let smallest = LINE_SIZE;
     for (const [, t] of Object.entries(T))
       for (const level of LEVELS)
@@ -125,7 +130,7 @@ describe('the picture of the rating gauge', () => {
           expect(site).toEqual([SITE_SIZE, SITE_SIZE]);
           smallest = Math.min(smallest, size(svg));
         }
-    expect(SITE_SIZE).toBeLessThan(smallest / 2);
+    expect(SITE_SIZE).toBeLessThan((smallest * 2) / 3);
   });
 
   it('cuts nothing off: the line naming sudokui.app sits under the level line with room to spare, its descenders inside the picture, for every level, the mark and each language', () => {
