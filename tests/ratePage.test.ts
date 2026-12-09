@@ -18,7 +18,7 @@ import { PAGE_KEYS, pageWords, translatorOf } from '../src/ratePage/words';
 import { onThisSite } from '../src/ratePage/ratePage';
 import type { PageWords } from '../src/ratePage/words';
 import { readForPage, readImportText, targetOf } from '../src/content/importRead';
-import { refusalText, unreadText, faultReason } from '../src/content/importWords';
+import { refusalText, unreadText, faultReason, SOURCE_NAMES } from '../src/content/importWords';
 import { explainRating } from '../src/engine/worker';
 import { ratePuzzle } from '../src/engine/humanSolver';
 import { SOLVE_ORDER, TECHS } from '../src/engine/ratings';
@@ -29,10 +29,27 @@ import { compressToBase64 } from '../src/content/lzString';
 import { buildLearnPages, DEV_RATE_SCRIPT } from '../src/content/learnPages';
 import uiNb from '../src/content/locales/ui.nb';
 import uiEs from '../src/content/locales/ui.es';
+import engineNb from '../src/content/locales/engine.nb';
+import engineEs from '../src/content/locales/engine.es';
+import { renderHome } from '../src/content/home';
+import { SHARE } from '../src/content/share';
+import { ADVENT_PAGE } from '../src/content/adventPage';
 import * as namesNb from '../src/content/locales/names.nb';
 import * as namesEs from '../src/content/locales/names.es';
 
 const HOST = 'localhost:4173';
+
+/**
+ * The other puzzle sites Import reads links from, and the guide a worked
+ * example was taken from, however they are written: the app and the pages
+ * name none of them (the owner, 9 December 2026: "remove the competitors
+ * names, and just say other sudoku services"). Import still reads their
+ * links; only their names are gone from what people read.
+ */
+const OTHER_SITES = /sudoku ?pad|f-?puzzles|sudoku ?exchange|sudoku\.coach|sudoku ?wiki/gi;
+const namedSites = (text: string) => [...text.matchAll(OTHER_SITES)].map((m) => m[0]);
+/** a file of the repository as text */
+const text = (file: string) => new TextDecoder().decode(readFileSync(file));
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a Hard puzzle: 1348 */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
@@ -136,14 +153,18 @@ describe('a pasted text, read as Import reads it', () => {
     const short = readForPage(HARD.slice(1), HOST);
     expect(short).toEqual({ kind: 'refused', why: { unread: HARD.slice(1) } });
     expect(unreadText(HARD.slice(1), t)).toBe(
-      'A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.'
+      "A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a puzzle's link from another sudoku site that sudokUI can read."
     );
     const grid = Array.from({ length: 9 }, () => '1 2 3').join('\n');
     expect(readForPage(grid, HOST)).toEqual({ kind: 'refused', why: { unread: grid } });
     expect(unreadText(grid, t)).toContain('The pencil-mark grid could not be read');
     const variant = readForPage('https://sudokupad.app/abc123', HOST);
     expect(variant.kind).toBe('refused');
-    if (variant.kind === 'refused' && 'link' in variant.why) expect(refusalText(variant.why.link, t)).toContain('SudokuPad');
+    // a short id: where to find a link that carries the puzzle, without the site's name
+    if (variant.kind === 'refused' && 'link' in variant.why)
+      expect(refusalText(variant.why.link, t)).toBe(
+        "This short link only works on the site it came from. Copy a link that carries the puzzle itself from that site's share or export menu, or paste the puzzle as 81 characters."
+      );
     // in Norwegian, the app's own words
     const nb = translatorOf(pageWords('nb', { ui: uiNb, levels: namesNb.levels, techNames: namesNb.techNames }));
     expect(faultReason(nb, { fault: 'several' })).toBe(uiNb['The puzzle has more than one solution.']);
@@ -231,7 +252,7 @@ describe('the page', () => {
     expect(buildLearnPages().find((p) => p.url === '/sudoku-difficulty-rating/')!.html).toContain(`import(${JSON.stringify(DEV_RATE_SCRIPT)})`);
   });
 
-  it('names no other puzzle site in what it shows: the box says what it takes without them (the owner: no competitor named on the pages)', () => {
+  it('names no other puzzle site in what it shows, nor in the words its script says: the box says what it takes without them (the owner: no competitor named on the pages)', () => {
     const labels = {
       '/sudoku-difficulty-rating/': "a puzzle's link from the other sites sudokUI can import from",
       '/nb/sudoku-difficulty-rating/': 'en oppgavelenke fra de andre sidene sudokUI kan importere fra',
@@ -244,6 +265,8 @@ describe('the page', () => {
       const text = /<label for="puzzle">([\s\S]*?)<\/label>/.exec(shown)![1].replace(/<[^>]+>/g, '');
       expect(text, url).toContain(label);
       for (const site of ['SudokuPad', 'f-puzzles', 'Sudoku Exchange', 'sudoku.coach', 'sudokuwiki']) expect(shown, `${url} ${site}`).not.toContain(site);
+      // nor do Load's refusals, which the page carries for its script
+      expect(namedSites(html), url).toEqual([]);
     }
   });
 
@@ -273,6 +296,42 @@ describe('the page', () => {
       expect(html, url).not.toContain('rate-words');
       expect(html, url).not.toContain('ratePage');
     }
+  });
+});
+
+describe('what a player or a visitor reads names no other puzzle site', () => {
+  it('in the app: every English string the source has translated, the hints’ sentences, and their Norwegian and Spanish', () => {
+    const source = readSource();
+    expect([...source.uiKeys.keys(), ...source.engineKeys.keys()].filter((key) => namedSites(key).length)).toEqual([]);
+    for (const [lang, tables] of [
+      ['nb', [uiNb, engineNb, namesNb.techNames, namesNb.levels, namesNb.categoryLabels]],
+      ['es', [uiEs, engineEs, namesEs.techNames, namesEs.levels, namesEs.categoryLabels]]
+    ] as const)
+      for (const table of tables) expect(Object.values(table as Record<string, string>).filter((text) => namedSites(text).length), lang).toEqual([]);
+  });
+
+  it('in every page the build writes, in three languages: the Learn pages, the landing pages, the rating page, the privacy page, the calendar and the home pages', () => {
+    const pages = buildLearnPages({ rateScript: '/assets/ratePage-TEST.js' });
+    expect(pages.length).toBeGreaterThan(200);
+    for (const p of pages) expect(namedSites(p.html), p.url).toEqual([]);
+    const template = text('index.html');
+    for (const lang of ['en', 'nb', 'es'] as const) expect(namedSites(renderHome(template, lang)), lang).toEqual([]);
+  });
+
+  it('in the share and calendar pages the Worker writes, and the 404 pages', () => {
+    expect(namedSites(JSON.stringify([SHARE, ADVENT_PAGE]))).toEqual([]);
+    for (const file of ['public/404.html', 'public/nb/404.html', 'public/es/404.html']) expect(namedSites(text(file)), file).toEqual([]);
+  });
+
+  it('in the listing the owner pastes into Google Play, in three languages', () => {
+    expect(namedSites(text('promo/play/listing.md'))).toEqual([]);
+  });
+
+  it('while Import still reads their links, and its notice says where one came from without a name', () => {
+    expect(readImportText(`https://sudokuexchange.com/play/?s=${HARD.replace(/\./g, '0')}`, HOST)).toMatchObject({ kind: 'link', link: { ok: true, puzzle: HARD, source: 'sudokuexchange' } });
+    expect(SOURCE_NAMES.sudokupad).toBe('another sudoku site');
+    expect(uiNb['Imported from {site}, HoDoKu rating {score} ({level})'].replace('{site}', uiNb['another sudoku site'])).toMatch(/^Importert fra en annen sudokuside, /);
+    expect(uiEs['Imported from {site}, HoDoKu rating {score} ({level})'].replace('{site}', uiEs['another sudoku site'])).toMatch(/^Importado de otra web de sudokus, /);
   });
 });
 

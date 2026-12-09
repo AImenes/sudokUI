@@ -3104,7 +3104,7 @@ test.describe('counting plays', () => {
 test.describe('a link from another site', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test('a pasted Sudoku Exchange link opens its puzzle, and the notice names the site', async ({ page }) => {
+  test('a pasted Sudoku Exchange link opens its puzzle, and the notice says it came from another sudoku site, by no name', async ({ page }) => {
     // on one puzzle, the link of another, as Sudoku Exchange writes it: 81 digits, 0 for empty, and the band
     await open(page, `#p=${HARD}`);
     const link = `https://sudokuexchange.com/play/?s=${EASY.replace(/\./g, '0')}&d=1`;
@@ -3113,7 +3113,8 @@ test.describe('a link from another site', () => {
     await dialog.locator('textarea').fill(link);
     await dialog.getByRole('button', { name: 'Load puzzle' }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.locator('.toast, [role=status]').filter({ hasText: 'Imported from Sudoku Exchange' })).toBeVisible();
+    await expect(page.locator('.toast, [role=status]').filter({ hasText: /^Imported from another sudoku site, HoDoKu rating \d+ \(Easy\)$/ })).toBeVisible();
+    await expect(page.getByText('Sudoku Exchange')).toHaveCount(0);
     // the board is that puzzle: r1c3 holds its given 3, and the address names it
     const c = await cellBox(page, 2);
     await page.mouse.click(c.x, c.y);

@@ -904,7 +904,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     <Modal title={t('Import a puzzle')} onClose={onClose} className="import-dialog" keepTop>
       <p className="dialog-note">
         {t(
-          'Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.'
+          "Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a puzzle's link from another sudoku site."
         )}
       </p>
       <textarea

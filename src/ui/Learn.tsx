@@ -22,7 +22,7 @@ import type { Piece } from '../content/earlier';
 import { share, worth } from '../content/frequency';
 import { useStats, learnNextScore } from '../state/stats';
 import { solveTimeTables } from '../content/solveTimes';
-import { LearnText, langPrefix, exampleStep } from '../content/learnLocale';
+import { LearnText, langPrefix, exampleStep, creditLine } from '../content/learnLocale';
 import type { LearnString } from '../content/learnStrings';
 import { useT, msg } from '../content/i18n';
 import { HubTabs } from './HubTabs';
@@ -130,7 +130,7 @@ function WorkedExample({
           </div>
         )}
         <span>{text}</span>
-        {example.credit && <span className="learn-see"> {lt.s('Puzzle: {credit}.', { credit: example.credit })}</span>}
+        {example.credit && <span className="learn-see"> {creditLine(lt, example.credit)}</span>}
         {example.afterHarder && (
           <span className="learn-see"> {lt.s('In this puzzle the position comes after harder steps.')}</span>
         )}

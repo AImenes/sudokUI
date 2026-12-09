@@ -30,11 +30,15 @@ import { countSolutions } from '../src/engine/bruteForce';
 import { ratePuzzle, applyStep } from '../src/engine/humanSolver';
 import { SOLVE_ORDER, TECHS, Tech } from '../src/engine/ratings';
 import { Example } from '../src/content/boardSvg';
+import { PUBLISHED_CREDIT } from '../src/content/learnLocale';
 import { lacking, EarlierStep } from '../src/content/earlier';
 import practice from '../src/content/practicePuzzles.json';
 import type { StoredPractice } from '../src/content/practicePuzzles';
 
-const WIKI = 'sudokuwiki.org';
+// the seeds below marked WIKI come from sudokuwiki.org's technique pages;
+// an example found from one is credited as a published one, without the
+// site's name, since the pages name no other puzzle site
+const WIKI = PUBLISHED_CREDIT;
 const HODOKU = 'HoDoKu';
 const SEEDS: { puzzle: string; credit: string }[] = [
   // X-Cycles

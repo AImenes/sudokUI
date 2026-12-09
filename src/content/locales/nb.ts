@@ -1827,7 +1827,7 @@ const nb: LearnLocale = {
         "heading": "ALS-XZ: opphavet til alle de bøyde wingene",
         "paragraphs": [
           "Ta to nesten låste mengder uten noen felles rute, der begge har tallene X og Z. Hvis hver X i den første mengden ser hver X i den andre, kan høyst én av mengdene ha X, så minst én mengde må klare seg uten. En mengde uten X blir låst til de andre tallene sine, blant dem Z. Minst én av de to mengdene plasserer altså Z, og Z kan fjernes fra enhver rute som ser alle Z-ene i begge mengdene.",
-          "Hver bøyd wing i katalogen er denne regelen, der den ene mengden er en enkelt toverdirute: en XY-Wing er en toverdirute pluss en mengde på to ruter, en WXYZ-Wing en toverdirute pluss en mengde på tre ruter. Derfor kaller noen guider, blant dem sudoku.coach, nå de større wingene bare ALS-XZ, og derfor finner sudokUI en wing på fem ruter med den formen under ALS-XZ.",
+          "Hver bøyd wing i katalogen er denne regelen, der den ene mengden er en enkelt toverdirute: en XY-Wing er en toverdirute pluss en mengde på to ruter, en WXYZ-Wing en toverdirute pluss en mengde på tre ruter. Derfor kaller noen guider nå de større wingene bare ALS-XZ, og derfor finner sudokUI en wing på fem ruter med den formen under ALS-XZ.",
           "Ideen vokser videre derfra. ALS-XY-Wing er en XY-Wing der de tre rutene har vokst til mengder, Death Blossom gir hver kandidat i én rute en egen mengde, og Sue de Coq fordeler de tettpakkede rutene der en boks krysser en linje, mellom én mengde i resten av linjen og én i resten av boksen."
         ],
         "eli12": "Ingen får ha samme godbit som noen de kan se, og venner ved samme bord ser hverandre. To bord har hver sin liste med én godbit mer enn det sitter venner ved bordet, så et bord som mister en godbit, tar alle de andre. Begge listene har potetgull og sjokolade. Alle ved det ene bordet som kanskje spiser potetgull, kan se alle ved det andre bordet som kanskje gjør det, så høyst ett bord får potetgull. Et bord uten potetgull tar alt det andre, også sjokoladen. Derfor kan ingen som ser alle som kanskje spiser sjokolade, få sjokolade selv."
@@ -1997,6 +1997,7 @@ const nb: LearnLocale = {
     "Worked example": "Gjennomgått eksempel",
     "{name} example on a sudoku board": "Eksempel på {name} på et sudokubrett",
     "Puzzle: {credit}.": "Oppgave: {credit}.",
+    "a published example": "et publisert eksempel",
     "In this puzzle the position comes after harder steps.": "I denne oppgaven kommer stillingen etter vanskeligere steg.",
     "Earlier steps already removed {list}.": "Tidligere steg har allerede fjernet {list}.",
     "{d} from {cells}": "{d} fra {cells}",

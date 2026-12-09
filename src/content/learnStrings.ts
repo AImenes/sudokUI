@@ -38,6 +38,8 @@ export const LEARN_STRINGS = [
   'Worked example',
   '{name} example on a sudoku board',
   'Puzzle: {credit}.',
+  // the credit of a worked example from another sudoku site (learnLocale.ts, creditLine)
+  'a published example',
   'In this puzzle the position comes after harder steps.',
   // a worked example's candidates that earlier steps of its solve path removed (src/content/earlier.ts)
   'Earlier steps already removed {list}.',

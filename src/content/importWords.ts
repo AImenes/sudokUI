@@ -19,12 +19,17 @@ export type Words = (text: string, vars?: Record<string, string | number>) => st
 /** marks a key to be translated where it is shown (as src/content/i18n.ts, msg, which this module does without, to stay apart from React) */
 const msg = (text: string) => text;
 
-/** the sites a link can come from, as the notice names them (src/content/importLinks.ts) */
+/**
+ * Where a link came from, as the notice after a load says it
+ * (src/content/importLinks.ts): the other sites alike, by no name, since
+ * the app and the pages name no other puzzle site; the app's own link as
+ * itself
+ */
 export const SOURCE_NAMES: Record<LinkSource, string> = {
-  sudokupad: 'SudokuPad',
-  fpuzzles: 'f-puzzles',
-  sudokuexchange: 'Sudoku Exchange',
-  sudokucoach: 'sudoku.coach',
+  sudokupad: msg('another sudoku site'),
+  fpuzzles: msg('another sudoku site'),
+  sudokuexchange: msg('another sudoku site'),
+  sudokucoach: msg('another sudoku site'),
   sudokui: msg('a sudokUI link')
 };
 
@@ -66,16 +71,13 @@ export const VARIANT_LABELS: Record<VariantMark, string> = {
   other: msg('other rules')
 };
 
-/** why a link gave no puzzle, in words */
+/** why a link gave no puzzle, in words, naming no site */
 export function refusalText(r: LinkRefusal, t: Words): string {
-  const site = t(SOURCE_NAMES[r.source]);
   switch (r.reason) {
     case 'short-id':
-      return r.source === 'sudokupad'
-        ? t(
-            'This SudokuPad link is a short id that only SudokuPad can look up. Use a link that carries the puzzle itself, sudokupad.app/scl… or sudokupad.app/fpuzzles…, or paste the puzzle as a string.'
-          )
-        : t('This {site} link is a short id that only the site can look up. Use a link that carries the puzzle itself, or paste the puzzle as a string.', { site });
+      return t(
+        "This short link only works on the site it came from. Copy a link that carries the puzzle itself from that site's share or export menu, or paste the puzzle as 81 characters."
+      );
     case 'variant':
       return t('This is a variant puzzle ({list}); sudokUI plays classic sudoku only.', {
         list: r.found.slice(0, 4).map((mark) => t(VARIANT_LABELS[mark])).join(', ')
@@ -83,9 +85,9 @@ export function refusalText(r: LinkRefusal, t: Words): string {
     case 'size':
       return t('This puzzle is not 9×9; sudokUI plays classic 9×9 sudoku only.');
     case 'unreadable':
-      return t('The puzzle in this {site} link could not be read.', { site });
+      return t('The puzzle in this link could not be read.');
     case 'no-puzzle':
-      return t('This {site} link carries no puzzle.', { site });
+      return t('This link carries no puzzle.');
   }
 }
 
@@ -93,7 +95,7 @@ export function refusalText(r: LinkRefusal, t: Words): string {
 export function unreadText(text: string, t: Words): string {
   return looksLikeGrid(text)
     ? t('The pencil-mark grid could not be read: it needs 9 rows of 9 cells, each a digit or its candidates.')
-    : t('A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.');
+    : t("A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a puzzle's link from another sudoku site that sudokUI can read.");
 }
 
 /** why a position link's entries and marks could not be loaded (src/ui/links.ts, openAppLink) */

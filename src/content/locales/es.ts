@@ -1890,7 +1890,7 @@ const es: LearnLocale = {
         "heading": "ALS-XZ: el padre de todos los wings doblados",
         "paragraphs": [
           "Toma dos conjuntos casi bloqueados sin ninguna casilla en común, que contengan los dos los números X y Z. Si todos los X del primer conjunto ven todos los X del segundo, como mucho un conjunto puede tener X, así que al menos un conjunto se queda sin él. Un conjunto sin X queda bloqueado con sus otros números, Z entre ellos. Por tanto, al menos uno de los dos conjuntos coloca Z, y Z se puede eliminar de cualquier casilla que vea todos los Z de ambos conjuntos.",
-          "Cada wing doblado del catálogo es esta regla con uno de los conjuntos formado por una sola casilla bivalor: un XY-Wing es una casilla bivalor más un conjunto de dos casillas, y un WXYZ-Wing, una casilla bivalor más un conjunto de tres casillas. Por eso algunas guías, sudoku.coach entre ellas, llaman ahora a los wings más grandes simplemente ALS-XZ, y por eso sudokUI encuentra un wing de cinco casillas con esa forma como ALS-XZ.",
+          "Cada wing doblado del catálogo es esta regla con uno de los conjuntos formado por una sola casilla bivalor: un XY-Wing es una casilla bivalor más un conjunto de dos casillas, y un WXYZ-Wing, una casilla bivalor más un conjunto de tres casillas. Por eso algunas guías llaman ahora a los wings más grandes simplemente ALS-XZ, y por eso sudokUI encuentra un wing de cinco casillas con esa forma como ALS-XZ.",
           "A partir de ahí la idea crece. El ALS-XY-Wing es un XY-Wing cuyas tres casillas se han convertido en conjuntos, el Death Blossom le da a cada candidato de una casilla un conjunto propio, y el Sue de Coq reparte las casillas abarrotadas del cruce entre una caja y una línea: una parte va a un conjunto del resto de la línea y otra a un conjunto del resto de la caja."
         ],
         "eli12": "Nadie puede tener el mismo snack que alguien a quien ve, y los amigos de una misma mesa se ven entre sí. Hay dos mesas, y cada una tiene en su lista un snack más que amigos, así que una mesa que pierde un snack se queda con todos los demás. Las dos listas tienen patatas fritas y chocolate. Todos los que podrían comer patatas en una mesa pueden ver a todos los que podrían comerlas en la otra, así que como mucho una mesa recibe patatas. Una mesa sin patatas se queda con todo lo demás, chocolate incluido. Así que quien pueda ver a todos los que podrían comer chocolate, en las dos mesas, no puede tener chocolate."
@@ -2060,6 +2060,7 @@ const es: LearnLocale = {
     "Worked example": "Ejemplo resuelto",
     "{name} example on a sudoku board": "Ejemplo de {name} en un tablero de sudoku",
     "Puzzle: {credit}.": "Sudoku: {credit}.",
+    "a published example": "un ejemplo publicado",
     "In this puzzle the position comes after harder steps.": "En este sudoku, la posición llega después de pasos más difíciles.",
     "Earlier steps already removed {list}.": "Los pasos anteriores ya eliminaron {list}.",
     "{d} from {cells}": "el {d} de {cells}",

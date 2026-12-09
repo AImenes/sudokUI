@@ -42,7 +42,7 @@ import type { AdventDoor } from './advent';
 import { ADVENT_PAGE, ADVENT_URLS, ADVENT_LOCALE, DOORS_ID, STATUS_ID, adventCardPath, doorScript, doorWords, fillAdvent } from './adventPage';
 import { seasonLine } from './adventLine';
 import { intuitionDiagram, intuitionDiagramUrl, DIAGRAM_IDS } from './intuitionDiagrams';
-import { learnText, LearnText, LandingText, langPrefix, exampleStep, METHOD_URL } from './learnLocale';
+import { learnText, LearnText, LandingText, langPrefix, exampleStep, METHOD_URL, creditLine } from './learnLocale';
 import type { LearnString } from './learnStrings';
 import nb from './locales/nb';
 import es from './locales/es';
@@ -582,7 +582,7 @@ ${
       </figure>
 ${before}      <p>${esc(text)}</p>
       <p class="meta">${esc(lt.s("Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.", { n: example.stepIndex + 1 }))}${
-        example.credit ? ` ${esc(lt.s('Puzzle: {credit}.', { credit: example.credit }))}` : ''
+        example.credit ? ` ${esc(creditLine(lt, example.credit))}` : ''
       }${
         example.afterHarder ? ` ${esc(lt.s('In this puzzle the position comes after steps harder than the technique itself.'))}` : ''
       } <a href="${app(lt.lang, `#p=${example.puzzle}`)}">${esc(lt.s('Play this puzzle from the start'))}</a>.</p>

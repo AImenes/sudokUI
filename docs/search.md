@@ -188,7 +188,10 @@ more than three, and draw those candidates faintly struck through
 Random generation almost never produces the rarest patterns, so the hunt
 starts from a list of published puzzles known to need them (`SEEDS` in the
 script). A seed is only a candidate: the example is still what the sudokUI
-engine does with that puzzle, and it carries a credit line.
+engine does with that puzzle, and it carries a credit line. A seed from
+sudokuwiki.org is credited as "a published example", without the site's
+name: the pages name no other puzzle site (`PUBLISHED_CREDIT`,
+src/content/learnLocale.ts).
 
 The same run counts how often each technique is needed and writes
 `frequency.json`: the share of generated puzzles whose solve path uses the
