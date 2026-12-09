@@ -21,13 +21,15 @@ export const SHY = '\u00AD';
 
 /**
  * The long words, in any of their forms, and where they break: the HoDoKu
- * rating's name, vanskelig·hets·grad(en, ene, er), and the others of the
- * rating's explanation and the Intuition guide that a 160 px column cannot
- * hold, entydig·hets·teknikk(er), referanse·verktøy(et) and
- * vurderings·skala(en)
+ * rating's name at its syllables, vanske·lig·hets·grad(en, ene, er), never
+ * leaving "van-" alone on a line (a 21 px heading in a 160 px column has
+ * room for "vanske-" but not, in a wide typeface such as DejaVu Sans, for
+ * "vanskelig-"), and the others of the rating's explanation and the
+ * Intuition guide that a 160 px column cannot hold, entydig·hets·teknikk(er),
+ * referanse·verktøy(et) and vurderings·skala(en)
  */
 const LONG_WORDS: [RegExp, string][] = [
-  [/([Vv]anskelig)(hets)(grad)/g, `$1${SHY}$2${SHY}$3`],
+  [/([Vv]anske)(lig)(hets)(grad)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
   [/([Ee]ntydig)(hets)(teknikk)/g, `$1${SHY}$2${SHY}$3`],
   [/([Rr]eferanse)(verktøy)/g, `$1${SHY}$2`],
   [/([Vv]urderings)(skala)/g, `$1${SHY}$2`]
