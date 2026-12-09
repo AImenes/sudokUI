@@ -409,7 +409,7 @@ for (const { name, use, how } of [
   });
 }
 
-test('a double click on Reveal the crux stays on the page: on a busy computer, judged by when each click was made; when the system counts a slow one as a double click; and wherever the second click lands', async ({ page }) => {
+test('a double click on Reveal the crux stays on the page: on a busy computer, judged by when each click was made; when the system counts a slow one as a double click; and where the page scrolled one of its links under the pointer', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await watchApi(page);
   // every click the page takes: where, when it was made (its timeStamp) and when the page got to it
@@ -427,64 +427,82 @@ test('a double click on Reveal the crux stays on the page: on a busy computer, j
   });
   const cdp = await page.context().newCDPSession(page);
   const centre = (r: { x: number; y: number; width: number; height: number }) => [r.x + r.width / 2, r.y + r.height / 2] as const;
-  for (const how of ['busy', 'slow', 'elsewhere'] as const) {
+  for (const how of ['busy', 'slow', 'scrolled'] as const) {
     await open(page);
     await rate(page, WAPO);
     const button = revealCrux(page);
     await button.scrollIntoViewIfNeeded();
-    const [x, y] = centre((await button.boundingBox())!);
+    const r = (await button.boundingBox())!;
+    // for the scrolled case, pressed where it overlaps a link of the page's
+    // own further down, outside the result, which a scroll can bring under
+    // the pointer
+    const link = await page.evaluate(([left, right, y]) => {
+      const result = document.getElementById('rate-result')!;
+      const room = document.documentElement.scrollHeight - innerHeight;
+      const still = (el: Element) => {
+        for (let e: Element | null = el; e; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return false;
+        return true;
+      };
+      const a = [...document.querySelectorAll('a[href]')].find((el) => {
+        const q = el.getBoundingClientRect();
+        const to = q.top + scrollY + q.height / 2 - y;
+        // on one line, so its box is all link
+        const one = el.getClientRects().length === 1;
+        return result.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && one && q.width > 0 && q.left < right - 4 && q.right > left + 4 && to > scrollY && to <= room && still(el);
+      });
+      if (!a) return null;
+      a.setAttribute('data-under', '');
+      const q = a.getBoundingClientRect();
+      return { x: (Math.max(q.left, left + 4) + Math.min(q.right, right - 4)) / 2 };
+    }, [r.x, r.x + r.width, r.y + r.height / 2] as const);
+    expect(link, 'a link of the page that a scroll can bring under the button').not.toBeNull();
+    const [x, y] = how === 'scrolled' ? [link!.x, r.y + r.height / 2] : centre(r);
     await page.evaluate(() => (window as any).__clicks.splice(0));
     await page.mouse.click(x, y);
     await crux(page).waitFor();
-    // where the second click lands: on Play, which took Reveal's place (the
-    // page may have scrolled to show the crux), or on a link of the page's
-    // own that a scroll brought into view, outside the result
-    const [px, py] =
-      how === 'elsewhere'
-        ? await page.evaluate(() => {
-            const result = document.getElementById('rate-result')!;
-            const form = document.getElementById('rate')!;
-            const a = [...document.querySelectorAll('a[href]')].find((el) => {
-              const r = el.getBoundingClientRect();
-              return !result.contains(el) && !form.contains(el) && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;
-            })!;
-            const r = a.getBoundingClientRect();
-            return [r.x + r.width / 2, r.y + r.height / 2] as const;
-          })
-        : centre((await playLink(page).boundingBox())!);
-    if (how === 'busy') {
-      // the page's thread held up for 700 ms, as a slow phone's is; the
-      // second click, made 150 ms after the first, carries that time, as a
-      // person's does, and is taken after SETTLE_MS
+    // where the second click lands: on Play, which took Reveal's place; or,
+    // where the page scrolls as the crux shows (as it does where the crux
+    // is below the screen), at the same spot, now on a link of the page's
+    // own outside the result: the page scrolled here so that one is there
+    if (how === 'scrolled')
+      await page.evaluate((y) => {
+        const q = document.querySelector('[data-under]')!.getBoundingClientRect();
+        window.scrollTo(0, q.top + scrollY + q.height / 2 - y);
+      }, y);
+    const [px, py] = how === 'scrolled' ? [x, y] : centre((await playLink(page).boundingBox())!);
+    if (how !== 'slow') {
+      // the second click, made 150 ms after the first, carries that time,
+      // as a person's does, however late the page gets to it; for the busy
+      // case, the page's thread is held up for 700 ms, as a slow phone's
+      // is, and takes it after SETTLE_MS
       const made = await page.evaluate(() => performance.timeOrigin + (window as any).__clicks[0].made + 150);
-      const held = page.evaluate((ms) => {
-        const t = performance.now();
-        while (performance.now() - t < ms);
-      }, 700);
-      await page.waitForTimeout(100);
+      const held =
+        how === 'busy'
+          ? page.evaluate((ms) => {
+              const t = performance.now();
+              while (performance.now() - t < ms);
+            }, 700)
+          : Promise.resolve();
+      if (how === 'busy') await page.waitForTimeout(100);
       for (const type of ['mousePressed', 'mouseReleased'] as const)
         await Promise.race([cdp.send('Input.dispatchMouseEvent', { type, x: px, y: py, button: 'left', clickCount: 1, timestamp: made / 1000 }), page.waitForTimeout(50)]);
       await held;
-    } else if (how === 'slow') {
+    } else {
       // made well after SETTLE_MS, where the visitor's system still counts it as a double click's second (its detail 2)
       await page.waitForTimeout(SETTLE_MS + 200);
       await page.mouse.move(px, py);
       await page.mouse.down({ clickCount: 2 });
       await page.mouse.up({ clickCount: 2 });
-    } else {
-      // at a double click's pace, 150 ms after the first
-      await page.mouse.click(px, py);
     }
     await page.waitForTimeout(800);
     expect(new URL(page.url()).pathname, how).toBe(L.en.path);
     await expect(crux(page), how).toBeVisible();
-    // the case took hold: the second click where it was aimed, and for the busy page, made within SETTLE_MS of Reveal's and taken after it
+    // the case took hold: the second click where it was aimed, made within SETTLE_MS of Reveal's (for the slow one, after it), and for the busy page taken after it
     const [reveal, second] = await page.evaluate(() => (window as any).__clicks as { on: string; made: number; taken: number }[]);
-    expect([reveal.on, second.on], how).toEqual(['reveal', how === 'elsewhere' ? 'link' : 'more']);
-    if (how === 'busy') {
-      expect(second.made - reveal.made).toBeLessThan(SETTLE_MS);
-      expect(second.taken - reveal.made).toBeGreaterThan(SETTLE_MS);
-    }
+    expect([reveal.on, second.on], how).toEqual(['reveal', how === 'scrolled' ? 'link' : 'more']);
+    if (how === 'slow') expect(second.made - reveal.made).toBeGreaterThan(SETTLE_MS);
+    else expect(second.made - reveal.made).toBeLessThan(SETTLE_MS);
+    if (how === 'busy') expect(second.taken - reveal.made).toBeGreaterThan(SETTLE_MS);
   }
   // and Play, pressed when meant, opens the app
   await playLink(page).click();

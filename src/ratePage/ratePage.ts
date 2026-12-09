@@ -175,6 +175,10 @@ const placesOf = (form: HTMLFormElement): Places => ({
 let latest = 0;
 /** the press on Reveal the crux, as the browser took it: a click in its place is judged against it (secondHalf) */
 const cruxPress: Press = { at: -Infinity, count: 0 };
+/** where on the screen Reveal the crux was pressed */
+let cruxAt = { x: NaN, y: NaN };
+/** how near, in px, a pointer's press must be to where Reveal the crux was pressed to be its second half outside Play's row and the crux: a double click's second press lands within a few px of the first, and the nearest other control is over 26 px from the button's middle */
+const SAME_SPOT = 16;
 /** the puzzle whose result shows, or is being worked out; '' for none */
 let shown = '';
 let watching = false;
@@ -259,15 +263,20 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
     // place (the crux's sentence, with its link, opens under it, and where
     // that is below the screen the page scrolls to it, moving the page's
     // own links under the pointer): the second click of a double click,
-    // or the second tap of a double tap, lands somewhere a moment later
-    // and does nothing, wherever it lands, rather than leave the page
-    // before the crux is read; judged by when the browser took each
-    // press, so a busy phone that handles the second late is not fooled,
-    // and the rest of a double click the visitor's system counts as one
-    // does nothing too
+    // or the second tap of a double tap, does nothing a moment later,
+    // rather than leave the page before the crux is read: in Play's row
+    // and the crux, any press; elsewhere on the page, a pointer's press
+    // where Reveal was pressed, so the picture's link and the tick, a
+    // little away, answer a press meant for them at once. Judged by when
+    // the browser took each press, so a busy phone that handles the second
+    // late is not fooled, and the rest of a double click the visitor's
+    // system counts as one does nothing too
     document.addEventListener(
       'click',
       (e) => {
+        const inPlace = e.target instanceof Element && !!e.target.closest('.rated-more, .rated-crux');
+        const sameSpot = e.detail > 0 && Math.hypot(e.clientX - cruxAt.x, e.clientY - cruxAt.y) <= SAME_SPOT;
+        if (!inPlace && !sameSpot) return;
         if (!secondHalf(cruxPress, e)) return;
         e.preventDefault();
         e.stopPropagation();
@@ -412,6 +421,7 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
     reveal.addEventListener('click', (e) => {
       cruxPress.at = e.timeStamp;
       cruxPress.count = e.detail;
+      cruxAt = { x: e.clientX, y: e.clientY };
       const info = TECHS[tech];
       const link = el('a', undefined, words.techs[tech] ?? info.name);
       link.href = `${words.learn}${techSlug(tech)}/`;
