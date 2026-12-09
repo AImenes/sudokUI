@@ -20,8 +20,8 @@ const shy = (s: string) => s.replace(/\u00AD/g, '~');
 
 describe('softHyphens', () => {
   it('breaks "vanskelighetsgrad" and the rating explanation’s other long words at their syllables, in every form, and nothing else', () => {
-    expect(shy(softHyphens('HoDoKu-vanskelighetsgrad'))).toBe('HoDoKu-vanskelig~hets~grad');
-    expect(shy(softHyphens('Vanskelighetsgradene til lukene og vanskelighetsgraden'))).toBe('Vanskelig~hets~gradene til lukene og vanskelig~hets~graden');
+    expect(shy(softHyphens('HoDoKu-vanskelighetsgrad'))).toBe('HoDoKu-vanske~lig~hets~grad');
+    expect(shy(softHyphens('Vanskelighetsgradene til lukene og vanskelighetsgraden'))).toBe('Vanske~lig~hets~gradene til lukene og vanske~lig~hets~graden');
     expect(shy(softHyphens('med entydighetsteknikker slått av; Entydighetsteknikk'))).toBe('med entydig~hets~teknikker slått av; Entydig~hets~teknikk');
     expect(shy(softHyphens('En mye brukt vurderingsskala, vurderingsskalaen'))).toBe('En mye brukt vurderings~skala, vurderings~skalaen');
     expect(shy(softHyphens('HoDoKu er referanseverktøyet'))).toBe('HoDoKu er referanse~verktøyet');
@@ -42,10 +42,10 @@ describe('softHyphens', () => {
       '<p>Se <a class="cta" href="/nb/sudoku-difficulty-rating/">Slik regnes HoDoKu-<em>vanskelighetsgraden</em> ut</a>.</p>' +
       '<a href="/x" aria-label="Egen">vanskelighetsgrad</a><a href="/y">Nivå</a>';
     expect(shy(softHyphensInHtml(html))).toBe(
-      '<h2 title="vanskelighetsgrad">I en oppgaves HoDoKu-vanskelig~hets~grad</h2>' +
+      '<h2 title="vanskelighetsgrad">I en oppgaves HoDoKu-vanske~lig~hets~grad</h2>' +
         '<script type="application/ld+json">{"headline":"vanskelighetsgrad"}</script><style>.vanskelighetsgrad{}</style>' +
-        '<p>Se <a class="cta" href="/nb/sudoku-difficulty-rating/" aria-label="Slik regnes HoDoKu-vanskelighetsgraden ut">Slik regnes HoDoKu-<em>vanskelig~hets~graden</em> ut</a>.</p>' +
-        '<a href="/x" aria-label="Egen">vanskelig~hets~grad</a><a href="/y">Nivå</a>'
+        '<p>Se <a class="cta" href="/nb/sudoku-difficulty-rating/" aria-label="Slik regnes HoDoKu-vanskelighetsgraden ut">Slik regnes HoDoKu-<em>vanske~lig~hets~graden</em> ut</a>.</p>' +
+        '<a href="/x" aria-label="Egen">vanske~lig~hets~grad</a><a href="/y">Nivå</a>'
     );
   });
 });
@@ -68,7 +68,7 @@ describe('the words stay whole where no one reads them on a narrow screen', () =
       // and the word, wherever a reader sees it, may break
       const text = body.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, ' ');
       expect(text.match(/vanskelighetsgrad/gi), p.url).toBeNull();
-      broken += (text.match(/vanskelig\u00ADhets\u00ADgrad/gi) ?? []).length;
+      broken += (text.match(/vanske\u00ADlig\u00ADhets\u00ADgrad/gi) ?? []).length;
     }
     expect(broken).toBeGreaterThan(300);
   });
