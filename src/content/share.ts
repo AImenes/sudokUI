@@ -319,20 +319,20 @@ export const SHARE: Record<Lang, ShareCopy> = {
     noscript: 'sudokUI needs JavaScript to run. The app is free and open source:'
   },
   nb: {
-    title: 'Sudoku på nivået {level}, HoDoKu-poengsum {score} | sudokUI',
+    title: 'Sudoku på nivået {level}, HoDoKu-vanskelighetsgrad {score} | sudokUI',
     titleNoScore: 'Sudoku på nivået {level} | sudokUI',
     titleUnknown: 'En sudoku å løse | sudokUI',
     ogTitle: 'Klarer du denne sudokuen på nivået {level}?',
     ogTitleUnknown: 'Klarer du denne sudokuen?',
     ogTitleVs: 'Løst på {time}. Klarer du å slå det?',
-    description: '{a} sudoku på nivået {level} med HoDoKu-poengsum {score}{techs}. Spill den gratis i sudokUI, med hint som forklarer hvert steg.',
+    description: '{a} sudoku på nivået {level} med HoDoKu-vanskelighetsgrad {score}{techs}. Spill den gratis i sudokUI, med hint som forklarer hvert steg.',
     descriptionNoScore: '{a} sudoku på nivået {level}{techs}. Spill den gratis i sudokUI, med hint som forklarer hvert steg.',
     descriptionUnknown: 'En sudoku delt fra sudokUI. Spill den gratis, med hint som forklarer hvert steg.',
-    titleDaily: 'Dagens sudoku #{no}: nivået {level}, HoDoKu-poengsum {score} | sudokUI',
+    titleDaily: 'Dagens sudoku #{no}: nivået {level}, HoDoKu-vanskelighetsgrad {score} | sudokUI',
     ogTitleDaily: 'Dagens sudoku #{no}, {date}: klarer du den?',
     ogTitleDailyVs: 'Dagens sudoku #{no}: løst på {time}. Klarer du å slå det?',
     descriptionDaily:
-      'Dagens sudoku for {date}: {a} sudoku på nivået {level} med HoDoKu-poengsum {score}. Det samme brettet for alle, samme dag. Spill den gratis i sudokUI.',
+      'Dagens sudoku for {date}: {a} sudoku på nivået {level} med HoDoKu-vanskelighetsgrad {score}. Det samme brettet for alle, samme dag. Spill den gratis i sudokUI.',
     titleDailyLocked: 'Dagens sudoku #{no} åpner {date} | sudokUI',
     ogTitleDailyLocked: 'Dagens sudoku #{no} i sudokUI åpner {date}',
     descriptionDailyLocked: 'Dagens sudoku i sudokUI for {date} åpner på dagen sin, ved midnatt etter din egen klokke. Det samme brettet for alle, samme dag.',
@@ -340,7 +340,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogTitleAdvent: 'Luke {door} · julekalenderen i sudokUI',
     ogTitleAdventVs: 'Luke {door}: løst på {time}. Klarer du å slå det?',
     descriptionAdvent:
-      'Luke {door} i julekalenderen i sudokUI, {date}: {a} sudoku på nivået {level} med HoDoKu-poengsum {score}. Det samme brettet for alle. Spill den gratis.',
+      'Luke {door} i julekalenderen i sudokUI, {date}: {a} sudoku på nivået {level} med HoDoKu-vanskelighetsgrad {score}. Det samme brettet for alle. Spill den gratis.',
     titleAdventLocked: 'Luke {door} i julekalenderen åpner {date} | sudokUI',
     descriptionAdventLocked:
       'Luke {door} i julekalenderen i sudokUI åpner {date}. En sudoku hver dag fra 1. til 24. desember, hver litt vanskeligere enn den forrige.',

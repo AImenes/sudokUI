@@ -3937,7 +3937,7 @@ test.describe('the HoDoKu rating in the top bar', () => {
   const FIREWORKS = '....89....6.2.....8..7..4....7.5.......6...95...31..7.......21..1.8.....732.....6';
   const LANGS = [
     { path: '/', word: 'HoDoKu rating' },
-    { path: '/nb/', word: 'HoDoKu-poengsum' },
+    { path: '/nb/', word: 'HoDoKu-vanskelighetsgrad' },
     { path: '/es/', word: 'Puntuación HoDoKu' }
   ];
 

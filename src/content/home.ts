@@ -122,16 +122,16 @@ export const HOME: Record<Lang, HomeCopy> = {
   nb: {
     title: 'Spill sudoku gratis på nett og lær teknikkene | sudokUI',
     description:
-      'Spill sudoku gratis på nett, vurder vanskelighetsgraden til enhver oppgave med poeng som i HoDoKu, og øv på 61 teknikker med hint som forklarer hvert steg.',
+      'Spill sudoku gratis på nett, finn HoDoKu-vanskelighetsgraden til enhver oppgave, og øv på 61 teknikker med hint som forklarer hvert steg.',
     ogTitle: 'sudokUI: gratis sudoku, teknikktrening og vanskelighetsgrad',
     ogDescription:
-      'Spill sudoku, vurder vanskelighetsgraden til enhver oppgave med poeng som i HoDoKu, og øv på 61 løsningsteknikker med hint som forklarer hvert steg. Gratis, virker uten nett, ingen reklame.',
+      'Spill sudoku, finn HoDoKu-vanskelighetsgraden til enhver oppgave, og øv på 61 løsningsteknikker med hint som forklarer hvert steg. Gratis, virker uten nett, ingen reklame.',
     ogImageAlt: 'sudokUI: spill, øv på og vurder sudoku. Et brett der et X-Wing-mønster er uthevet.',
     appDescription:
-      'Gratis sudokuapp med åpen kildekode som vurderer vanskelighetsgraden til enhver oppgave med poeng som i HoDoKu, og som lærer deg 61 navngitte løsningsteknikker med hint som forklarer hvert steg.',
+      'Gratis sudokuapp med åpen kildekode som finner HoDoKu-vanskelighetsgraden til enhver oppgave, og som lærer deg 61 navngitte løsningsteknikker med hint som forklarer hvert steg.',
     requirements: 'Krever JavaScript',
     features: [
-      'HoDoKu-poengsum for enhver sudoku, med HoDoKus fem vanskelighetsnivåer',
+      'HoDoKu-vanskelighetsgrad for enhver sudoku, med HoDoKus fem nivåer',
       '77 maskinkontrollerte løsningsteknikker med hint steg for steg',
       'Øvingsmodus for 61 navngitte teknikker, fra X-Wing til Death Blossom',
       'En sudokuløser som går steg for steg og navngir og forklarer hvert steg',
@@ -141,13 +141,13 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'En gratis sudokuapp med åpen kildekode for å spille, øve og vurdere oppgaver. Den vurderer vanskelighetsgraden til enhver sudoku med poeng som i HoDoKu, kan 77 løsningsteknikker med hint som forklarer hvert steg, og har øvingsmodus for 61 av dem, fra X-Wing til Death Blossom. Dagens sudoku er den samme for alle. Ingen reklame, ingen konto, og appen virker uten nett.',
+      'En gratis sudokuapp med åpen kildekode for å spille, øve og vurdere oppgaver. Den finner HoDoKu-vanskelighetsgraden til enhver sudoku, kan 77 løsningsteknikker med hint som forklarer hvert steg, og har øvingsmodus for 61 av dem, fra X-Wing til Death Blossom. Dagens sudoku er den samme for alle. Ingen reklame, ingen konto, og appen virker uten nett.',
     links: [
       'Teknikker for å løse sudoku, forklart',
       'Sjekk vanskelighetsgraden til en sudoku',
       'En sudokuløser som forklarer hvert steg',
       'Dagens sudoku',
-      'HoDoKu-kompatibel poengsum i nettleseren din',
+      'HoDoKu-kompatibel vanskelighetsgrad i nettleseren din',
       'Ordliste for sudoku'
     ],
     loading: 'Laster inn brettet…',

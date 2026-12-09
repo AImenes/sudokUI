@@ -71,7 +71,7 @@ Alternative (28 of 30): `sudokUI: Lær sudokuteknikker`
 Står du fast? Se teknikken tegnet på ditt eget brett, og lær å finne den selv.
 ```
 
-**Full description** (2,187 of 4,000):
+**Full description** (2,193 of 4,000):
 
 ```text
 Når du står fast, viser sudokUI deg neste steg slik en sterk løser ser det. Appen navngir teknikken, tegner den på ditt eget brett, rute for rute og lenke for lenke, og forklarer med enkle ord hvorfor den virker. Vil du, går du gjennom den steg for steg. Neste gang ser du den selv.
@@ -79,7 +79,7 @@ Når du står fast, viser sudokUI deg neste steg slik en sterk løser ser det. A
 DETTE KAN DU GJØRE
 • Få hint som lærer deg noe: 77 løsningsteknikker, fra singler og par til X-Wing, kjeder, ALS og Exocet, hver av dem tegnet på brettet ditt. Et hint sier først hvilken teknikk det er, og tegner den bare når du ber om det.
 • Øv på 61 navngitte teknikker: velg én, og få en oppgave som trenger den, åpnet ved trekket.
-• Spill på sju nivåer, fra Nybegynner til Mareritt. Hver oppgave har en poengsum for vanskelighetsgrad, så du vet hva den krever.
+• Spill på sju nivåer, fra Nybegynner til Mareritt. Hver oppgave har en tallfestet vanskelighetsgrad, så du vet hva den krever.
 • Løs dagens sudoku, den samme oppgaven for alle, og sammenlign tiden din med dagens andre tider hvis du velger å sende den inn.
 • Bruk notater i hjørnet og i midten, farger, angre og, når du vil, automatiske kandidater. En prikk på en talltast viser at alle ni er plassert.
 • Vurder enhver sudoku du skriver inn, limer inn eller skanner fra et bilde, og løs den steg for steg, med hvert steg navngitt og forklart.
@@ -89,14 +89,14 @@ DETTE KAN DU GJØRE
 SLIK VIRKER DEN
 sudokUI kjører på telefonen din. Oppgavene lages, vurderes og løses på enheten, så etter første oppstart virker appen uten nett, på flyet eller på bussen. Den har ingen konto, ingen reklame og ingenting å kjøpe. Spillene og statistikken din blir på enheten.
 
-Når du er på nett, sender appen to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser poengsummen til en oppgave du har limt inn, uten noen form for ID, slik at den som har laget den, kan se hvor mye den brukes. Du kan slå det av i innstillingene. Personvernsiden lister opp nøyaktig hva som forlater enheten: https://sudokui.app/nb/privacy/
+Når du er på nett, sender appen to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser vanskelighetsgraden til en oppgave du har limt inn, uten noen form for ID, slik at den som har laget den, kan se hvor mye den brukes. Du kan slå det av i innstillingene. Personvernsiden lister opp nøyaktig hva som forlater enheten: https://sudokui.app/nb/privacy/
 
 Den samme appen kjører i alle nettlesere på sudokui.app, og kildekoden er åpen.
 
 Gratis, virker uten nett, ingen reklame, ingen innlogging.
 ```
 
-**December only, while the advent calendar runs.** In 2026, leave it out, as in English. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,250:
+**December only, while the advent calendar runs.** In 2026, leave it out, as in English. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,321:
 
 ```text
 • I desember: en julekalender med én luke hver dag fra 1. til 24. desember, litt vanskeligere for hver dag, den samme for alle.

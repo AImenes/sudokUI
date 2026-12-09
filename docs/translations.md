@@ -151,9 +151,9 @@ emoji and button symbols.
 | solve (verb) | løse | resolver |
 | solver (the engine) | løseren | el resolvedor |
 | technique | teknikk | técnica |
-| rating (a puzzle's score) | poengsum | puntuación |
-| score (a technique's) | poeng | puntos, puntuación |
-| difficulty band | vanskelighetsgrad (short: grad) | nivel de dificultad (short: nivel) |
+| rating (a puzzle's HoDoKu figure, such as 1348) | HoDoKu-vanskelighetsgrad, vanskelighetsgraden (never poengsum, which is a score: the owner, 9 December 2026) | dificultad HoDoKu, la dificultad (never puntuación or puntuar) |
+| score (a technique's or a step's) | poeng | puntos, puntuación |
+| difficulty band (the level) | nivå (vanskelighetsnivå where it stands alone); never vanskelighetsgrad beside the HoDoKu figure | nivel (nivel de dificultad where it stands alone); never dificultad beside the HoDoKu figure |
 | assisted / unassisted | med hjelp / uten hjelp | con ayuda / sin ayuda |
 | practice | øving (verb: øve) | práctica (verb: practicar) |
 | strong / weak link | sterk / svak lenke | enlace fuerte / débil |

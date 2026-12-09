@@ -110,13 +110,13 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
       over: 'Kalenderen for {year} er stengt. En luke du har begynt på, blir værende i appen, og du kan fullføre den.'
     },
     doorsHeading: 'De 24 lukene',
-    doorsNote: 'Hver luke viser dagen sin, nivået og HoDoKu-poengsummen. En åpen luke tar deg til oppgaven sin i sudokUI.',
+    doorsNote: 'Hver luke viser dagen sin, nivået og HoDoKu-vanskelighetsgraden. En åpen luke tar deg til oppgaven sin i sudokUI.',
     door: 'Luke',
     state: { locked: 'Låst', open: 'Åpen', today: 'I dag', closed: 'Stengt' },
     howHeading: 'Slik virker den',
     how: [
       'En luke åpner på dagen sin, ved midnatt etter din egen klokke, og står åpen til 31. desember, så en dag du gikk glipp av, kan tas igjen. En luke som ikke har fått dagen sin ennå, er låst: ingen lenke eller adresse åpner den før tiden.',
-      'Bak luke 1 er en oppgave med HoDoKu-poengsum rundt 100, bak luke 24 en med rundt {top}, og hver luke har høyere poengsum enn den forrige. Luke 1 til {easy} er Lett: bare singler. Luke {medium} til 24 er Middels: der trengs også låste kandidater, par eller tripler. Hver luke viser nivået og poengsummen sin, så du vet hva som kommer.',
+      'Bak luke 1 er en oppgave med HoDoKu-vanskelighetsgrad rundt 100, bak luke 24 en med rundt {top}, og hver luke har høyere vanskelighetsgrad enn den forrige. Luke 1 til {easy} er Lett: bare singler. Luke {medium} til 24 er Middels: der trengs også låste kandidater, par eller tripler. Hver luke viser nivået og vanskelighetsgraden sin, så du vet hva som kommer.',
       'Løser du en luke uten noe fra Hjelp-boksen, som hint, sjekk eller autokandidater, kan du sende inn tiden din fra seiersskjermen og se hvor den står blant alles, på lukens dag og opptil en uke etter.',
       'Fra 1. januar er kalenderen stengt. En luke du har begynt på, blir værende i appen, og du kan fullføre den.'
     ],
@@ -124,7 +124,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     daily: 'Spill dagens sudoku',
     inApp: 'Fra 1. november finner du kalenderen også i selve sudokUI, under Ny. Lukene åpner fra 1. desember.',
     imageAlt: 'Julekalenderen {year} i sudokUI: 24 luker, litt vanskeligere hver dag.',
-    item: 'Luke {door}, {date}: {level}, HoDoKu-poengsum {score}'
+    item: 'Luke {door}, {date}: {level}, HoDoKu-vanskelighetsgrad {score}'
   },
   es: {
     name: 'Calendario de adviento',
