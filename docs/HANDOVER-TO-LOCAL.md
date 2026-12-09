@@ -208,6 +208,18 @@ Before deleting this note, move these into the "Standing rules" in
      "all nine placed" dot when it appears (issue 60).
 4. **Dependabot PRs:** build `main` and the PR, and diff `dist/`. If the
    bump is harmless, merge it with the owner's OK. PR 64 is the example.
+5. **A "HoDoKu mode" for the rating, the owner's idea (9 December 2026),
+   not decided.** Rate with HoDoKu's own technique set only, by leaving
+   sudokUI's extra techniques out of the solving path the way the
+   uniqueness switch leaves uniqueness out, so the score matches HoDoKu's.
+   Caveats: Death Blossom is on here but off by default in HoDoKu;
+   HoDoKu's Finned Franken fish is missing here and would have to be
+   added; search order and HoDoKu's choice among several instances of a
+   technique can still make small differences. Measure against the real
+   HoDoKu first (the owner runs it; don't run the HoDoKu jar yourself),
+   and read [rating-chains.md](rating-chains.md): on 25 November the
+   owner chose not to over-emphasise matching HoDoKu. Ask before
+   building.
 
 ## Reading the numbers
 

@@ -195,6 +195,10 @@ export function parsePencilGrid(text: string): TextPosition | null {
   return position;
 }
 
+/** the puzzle under a position read from text: its givens, dots for every other cell (what Import loads and rates) */
+export const givensOf = (position: TextPosition): string =>
+  position.values.map((v, i) => (v && position.given[i] ? String(v) : '.')).join('');
+
 /**
  * The puzzle a text carries as 81 characters of digits and dots, or null:
  * the frame lines of a drawn grid are dropped first, so their dots do not

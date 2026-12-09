@@ -19,7 +19,11 @@ as before. It is the companion of
   privacy page (`/privacy/`) says the same to players. A link or a
   picture of the board shared from the app (through the share menu,
   copied, or for a picture saved as a file) sends one more line, what was
-  shared and which way, never the link or the picture. Since November 2026 a
+  shared and which way, never the link or the picture; so does the
+  picture of the rating gauge saved or shared from the Import dialog.
+  Since December 2026 a rating shown in the Import dialog for a pasted
+  puzzle sends one line too, once per puzzle while the page is open: the
+  level shown, never the puzzle or its score. Since November 2026 a
   start or a solve also says what kind of game it was (the daily, a new
   puzzle, practice, or one from a share link) and the app's language.
   The share pages and the three home pages (`/`, `/nb/`, `/es/`) count a
@@ -320,13 +324,17 @@ curl.exe -s -H "Authorization: Bearer $env:ADMIN_TOKEN" "https://api.cloudflare.
 ```
 
 What each column holds: `index1` the event (`started`, `completed`,
-`shared`, `landing`); `blob1` the band; `blob2` where it came from (`pwa`,
+`shared`, `rated` for a rating shown in the Import dialog, `landing`);
+`blob1` the band (for a rating checked, the level shown); `blob2` where it came from (`pwa`,
 `tab`, or for a landing its page, `p`, `daily`, `home`, `advent` for a
 door of the advent calendar's address or `calendar` for the calendar's
 public page); `blob3` the
 version; `blob4` the
 country; `blob5` for a share what was shared (`puzzle`, `position`,
-`challenge`, `daily`, `image`, `door` for an advent door's line), for a landing where it came from as one word
+`challenge`, `daily`, `image`, `door` for an advent door's line, `gauge`
+for the Import dialog's picture of the rating gauge), for a rating
+checked the level shown again (the slot the dashboard reads a line's
+kind from), for a landing where it came from as one word
 (`none`, `search`, `ai`, `reddit`, `enjoysudoku`, `hackernews`,
 `facebook`, `discord`, `social`, `chat`, `mail`, `github`, `sudoku`,
 `directory`, `fediverse`, `press`, `poster`,
@@ -338,17 +346,19 @@ docs/link-tags.md), worker/telemetry.ts `landingWord`), for a
 play line the kind of game (`daily`, `new`, `practice`, `shared`,
 `advent`; empty from builds before November 2026); `blob6` for a share
 the way it went (`sheet`, `copy`, `save`), for a play line the app's
-language (`en`, `nb`, `es`; empty from those builds); `blob7` the door of
+language (`en`, `nb`, `es`; empty from those builds), none on a rating
+checked; `blob7` the door of
 the advent calendar, `1` to `24`, on a door's play line, on a share of a
 door game (always on a door's line; on a link or a picture of a door game
 from the app of 25 November 2026 on) and on a landing on a door's address
 (from 25 November 2026), empty on every other line; `blob8` for a solve
 whether help was used (`helped`, `alone`);
-`double1` the 15-second time bucket (0 for a start and a share);
+`double1` the 15-second time bucket (0 for a start, a share and a rating
+checked);
 `double2` how many events the row stands for; `double3` installed;
 `double4` kept offline; `double5` the sender has the opt-in on;
 `double6` the sender had played on an earlier day (the last three are
-always 0 on a share, which is never kept). Always multiply a count by
+always 0 on a share and a rating checked, which are never kept). Always multiply a count by
 `_sample_interval`: at volume WAE samples.
 
 ## What this does not do

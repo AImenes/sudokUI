@@ -1,7 +1,7 @@
 // Game dialogs: new game, import/export,
 // generation progress and victory — plus useNewGame, the hook that ties the
 // puzzle pools, the generation worker and the game store together.
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   useGame,
   solvePath,
@@ -28,9 +28,8 @@ import { cruxIndex } from '../engine/generator';
 import { timeVerdict, timeBand, percentileText, MODE_LABEL, SolveMode } from '../content/solveTimes';
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
-import { parsePencilGrid, looksLikeGrid } from '../content/textGrid';
-import { puzzleFromLink, findUrl } from '../content/importLinks';
-import { readAppLink, isAppAddress } from '../content/share';
+import { looksLikeGrid } from '../content/textGrid';
+import { readImportText, useImportRating, countRatingCheck } from './importRating';
 import { openAppLink, lockedLine } from './links';
 import { useToday } from './useToday';
 import type { LinkRefusal, LinkSource, VariantMark } from '../content/importLinks';
@@ -39,8 +38,10 @@ import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLin
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
-import { sendText, copyText } from './send';
-import { ShareImage } from './ShareImage';
+import { sendText, copyText, sendFile, saveFile, canShareFile } from './send';
+import { ShareImage, readChoice } from './ShareImage';
+import { svgToPng } from './boardPng';
+import { gaugeSvg, gaugeFileName, GAUGE_SCALE } from './gaugeImage';
 import type { PictureCell } from '../content/boardImage';
 import { walkFrames } from '../engine/hintFrames';
 import type { Sent } from './send';
@@ -866,14 +867,30 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const t = useT();
+  // the level and rating the puzzle in the box would show once loaded, worked out before it is (importRating.ts)
+  const rating = useImportRating(text);
+  const ratingHidden = useSettings((s) => s.hideRating);
+  const ratedNote = rating.state === 'rated' ? ratingNote(t, rating.figure.shown, rating.figure.base) : null;
+  // the figure the line shows: none while it says "Rating…", and none in
+  // the place of Load's refusal
+  const figure = !error && rating.state === 'rated' ? rating.figure.shown : null;
+  const ratedLine = figure && t('{level} · HoDoKu {score}', { level: t.level(figure.level), score: figure.score });
+  // a rating shown is counted, once per puzzle while the page is open, with
+  // the level shown and nothing of the puzzle (importRating.ts): the puzzle
+  // the figure is of, which Load opens
+  const shownLevel = figure?.level;
+  const ratedPuzzle = rating.state === 'rated' ? rating.puzzle : '';
+  useEffect(() => {
+    if (shownLevel) countRatingCheck(ratedPuzzle, shownLevel);
+  }, [ratedPuzzle, shownLevel]);
 
   const doImport = async () => {
+    const read = readImportText(text, window.location.host);
     // a position drawn as text (src/content/textGrid.ts): a pencil-mark
     // grid, a HoDoKu library string, or the 81 characters with their
     // candidates; its candidates come along as centre marks
-    const position = parsePencilGrid(text);
-    if (position) {
-      const reason = importText(position);
+    if (read.kind === 'grid') {
+      const reason = importText(read.position);
       if (reason) setError(reason);
       else onClose();
       return;
@@ -882,17 +899,15 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     // opens as it does when the link is opened (src/ui/links.ts): a
     // position with its entries and marks, a challenger's time, a day's
     // daily; its dialog says why one cannot be opened
-    const url = findUrl(text.trim());
-    const own = url && isAppAddress(url, window.location.host) && readAppLink(url);
-    if (own) {
-      const { opened, refused } = await openAppLink(own, 'import');
+    if (read.kind === 'app') {
+      const { opened, refused } = await openAppLink(read.link, 'import');
       if (opened) onClose();
       else setError(refused ?? '');
       return;
     }
     // a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach, or
     // the bare 81 characters (src/content/importLinks.ts)
-    const link = puzzleFromLink(text);
+    const link = read.link;
     if (!link) {
       setError(
         looksLikeGrid(text)
@@ -916,6 +931,8 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         {t(
           'Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.'
         )}
+        {/* (none while the difficulty is hidden: the line shows nothing then) */}
+        {!ratingHidden && ` ${t("The puzzle's level and HoDoKu rating show under the box before you load it.")}`}
       </p>
       <textarea
         rows={3}
@@ -926,13 +943,113 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         }}
         placeholder="..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3.."
       />
-      {error && <p className="dialog-error">{error}</p>}
-      <div className="hint-actions">
+      {/* one line, its room kept while it is empty, so nothing below it
+          moves when it fills: the Load button stays where the pointer is.
+          Load's refusal takes its place, with no gap above it */}
+      {ratingHidden ? (
+        error && <p className="dialog-error">{error}</p>
+      ) : (
+        <p
+          className={`import-rating${error ? ' dialog-error' : ''}`}
+          aria-live="polite"
+          aria-busy={(!error && (rating.state === 'asked' || rating.state === 'rating')) || undefined}
+          title={(!error && ratedNote) || undefined}
+        >
+          {error ||
+            (rating.state === 'rating' ? (
+              t('Rating…')
+            ) : ratedLine ? (
+              <>
+                {ratedLine}
+                {/* a figure of the player's own, not HoDoKu's: marked as the top bar marks it, the note for a screen reader and in the title (ratingNote) */}
+                {ratedNote && (
+                  <>
+                    <sup className="rating-own" aria-hidden="true">*</sup>
+                    <span className="sr-only"> {ratedNote}</span>
+                  </>
+                )}
+              </>
+            ) : null)}
+        </p>
+      )}
+      <div className="hint-actions import-actions">
         <button onClick={() => void doImport()}>{t('Load puzzle')}</button>
+        {/* a quiet extra for the few who want it, at the far end of Load's row, once a figure shows */}
+        {figure && ratedLine && <GaugeSave level={figure.level} score={figure.score} line={ratedLine} mark={!!ratedNote} />}
       </div>
       <h4 className="setting-group">{t('Scan a photo')}</h4>
       <ScanControls onDone={onClose} />
     </Modal>
+  );
+}
+
+/**
+ * The Import dialog's quiet extra, once a rating shows: the rating gauge
+ * as a picture, for a video's thumbnail (a player made a video with
+ * sudokUI only to read each puzzle's rating; src/ui/gaugeImage.ts). The
+ * picture shows exactly the level and the figure the line shows, with the
+ * line's mark where it has one, and, very small, the line naming
+ * sudokui.app, unless the Share dialog's picture tick for that line is
+ * off: one remembered switch for both pictures (ShareImage.tsx,
+ * readChoice). It goes the way the board's picture goes (ShareImage.tsx):
+ * the PNG is made on the device as soon as the figure shows, so a tap
+ * hands it on before anything is awaited; on a phone or a tablet whose
+ * share sheet takes files, the sheet (whose Save Image puts it in an
+ * iPhone's Photos, where a thumbnail editor looks; a sheet that refuses
+ * saves it as a file), elsewhere a file saved, offline too. One small
+ * control either way, named for what it does; no copy, which would want a
+ * control of its own. Counted as a share of kind gauge, by the way it
+ * went and the level only (countShare). Where the
+ * browser cannot make the picture there is no control at all: nothing to
+ * tap, nothing moves, nothing to say in a dialog that is for importing.
+ */
+function GaugeSave({ level, score, line, mark }: { level: Level; score: number; line: string; mark: boolean }) {
+  const t = useT();
+  const [file, setFile] = useState<File | null>(null);
+  // "✓ Saved", in the room the words had: on a phone zoomed so far that
+  // they took a line of their own under Load, the shorter words would
+  // otherwise hop up beside Load and back under the pointer
+  const [done, setDone] = useState<{ width: number } | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // another figure: another picture, made now, and the control says what it does again
+  useEffect(() => {
+    let live = true;
+    clearTimeout(timer.current);
+    setDone(null);
+    setFile(null);
+    svgToPng(gaugeSvg({ level, score, line, mark, site: readChoice().footer }), GAUGE_SCALE)
+      .then((png) => live && setFile(new File([png], gaugeFileName(level, score), { type: 'image/png' })))
+      .catch(() => {
+        // the browser could not make it: no control
+      });
+    return () => {
+      live = false;
+    };
+  }, [level, score, line, mark]);
+  const sheet = useMemo(() => !!file && canShareFile(file), [file]);
+  if (!file) return null;
+  const after = (outcome: Sent) => {
+    countShare(outcome, 'gauge', level);
+    if (outcome !== 'saved') return;
+    setDone({ width: button.current?.getBoundingClientRect().width ?? 0 });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setDone(null), 2000);
+  };
+  // straight from the tap: the file is made, so nothing is awaited before the sheet opens or the download starts
+  const send = () => (sheet ? void sendFile(file).then(after) : after(saveFile(file)));
+  return (
+    <button
+      ref={button}
+      type="button"
+      className="import-save"
+      onClick={send}
+      title={t('A picture of the rating gauge, with the level and the score')}
+      style={done ? { minWidth: done.width } : undefined}
+    >
+      {done ? `✓ ${t('Saved')}` : sheet ? t('Share as a picture') : t('Save as a picture')}
+    </button>
   );
 }
 

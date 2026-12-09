@@ -17,6 +17,9 @@ const storage = new Map<string, string>();
 const { useTelemetry, STORAGE_KEY, BATCH_MAX, BATCH_DELAY, TELEMETRY_API, deliver } = await import('../src/state/telemetry');
 const { useSettings } = await import('../src/state/settings');
 const { localDateKey } = await import('../src/content/dailies');
+const { countRatingCheck } = await import('../src/ui/importRating');
+const { checkEvent } = await import('../worker/telemetry');
+const { playedFrom } = await import('../src/state/dailyStats');
 
 /** the next answers fetch gives, in order; a function throws as a network error */
 let answers: (Response | (() => never))[] = [];
@@ -416,6 +419,79 @@ describe('a link shared', () => {
       ['daily', undefined]
     ]);
     for (const line of lines) expect(checkEvent(line), JSON.stringify(line)).not.toBeNull();
+  });
+});
+
+describe('a rating checked in Import', () => {
+  /** a puzzle of its own for each test: the page's memory of the puzzles counted lasts as long as the module */
+  const puzzle = (n: number) => `${n}`.padStart(81, '.');
+
+  it('sends one live line with the level shown, where the app ran and the version, and nothing else, kept nowhere', async () => {
+    expect(useTelemetry.getState().rated('Hard')).toBe(true);
+    answers = [ok()];
+    await useTelemetry.getState().flush();
+    expect(sent(0)).toEqual([{ event: 'rated', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'tab' }]);
+    expect(checkEvent(sent(0)[0])).not.toBeNull();
+    expect(useTelemetry.getState().queue).toEqual([]);
+    expect(storage.has(STORAGE_KEY)).toBe(false);
+  });
+
+  it('counts a puzzle once while the page is open, whatever the level shown, and each other puzzle once', async () => {
+    expect(countRatingCheck(puzzle(1), 'Hard')).toBe(true);
+    // the box edited, the same puzzle pasted again, the dialog opened again, the uniqueness setting changed
+    expect(countRatingCheck(puzzle(1), 'Hard')).toBe(false);
+    expect(countRatingCheck(puzzle(1), 'Extreme')).toBe(false);
+    expect(countRatingCheck(puzzle(2), 'Easy')).toBe(true);
+    // no puzzle, no count
+    expect(countRatingCheck('', 'Easy')).toBe(false);
+    answers = [ok()];
+    await useTelemetry.getState().flush();
+    expect(calls).toHaveLength(1);
+    expect(sent(0).map((l: { event: string; band: string }) => [l.event, l.band])).toEqual([
+      ['rated', 'Hard'],
+      ['rated', 'Easy']
+    ]);
+  });
+
+  it('sends nothing offline, even with the switch on, and keeps nothing: the puzzle counts once it is checked online', async () => {
+    useSettings.getState().set({ countPlays: true });
+    setNavigator({ onLine: false });
+    expect(countRatingCheck(puzzle(3), 'Medium')).toBe(false);
+    expect(useTelemetry.getState().pending).toEqual([]);
+    expect(useTelemetry.getState().queue).toEqual([]);
+    expect(storage.has(STORAGE_KEY)).toBe(false);
+    await useTelemetry.getState().flush();
+    expect(calls).toHaveLength(0);
+    // online again: plain, live, none of the switch's flags
+    setNavigator({ onLine: true });
+    expect(countRatingCheck(puzzle(3), 'Medium')).toBe(true);
+    expect(countRatingCheck(puzzle(3), 'Medium')).toBe(false);
+    answers = [ok()];
+    await useTelemetry.getState().flush();
+    expect(sent(0)).toEqual([{ event: 'rated', band: 'Medium', bucket: 0, standalone: false, version: expect.any(String), source: 'tab' }]);
+  });
+
+  it('sends nothing from a device left out, and the switch takes a waiting line with it', async () => {
+    expect(countRatingCheck(puzzle(4), 'Unfair')).toBe(true);
+    expect(useTelemetry.getState().pending).toHaveLength(1);
+    useSettings.getState().set({ dontCount: true, countPlays: false });
+    expect(useTelemetry.getState().pending).toEqual([]);
+    expect(countRatingCheck(puzzle(5), 'Unfair')).toBe(false);
+    expect(useTelemetry.getState().rated('Unfair')).toBe(false);
+    await useTelemetry.getState().flush();
+    expect(calls).toHaveLength(0);
+  });
+
+  it('carries the run mode as the other lines do: the installed app, the app from Google Play, or a tab', async () => {
+    setNavigator({ onLine: true });
+    expect(playedFrom()).toBe('tab');
+    useTelemetry.getState().rated('Extreme');
+    answers = [ok()];
+    await useTelemetry.getState().flush();
+    const [line] = sent(0);
+    expect(line.source).toBe('tab');
+    expect(line.standalone).toBe(false);
+    expect(Object.keys(line).sort()).toEqual(['band', 'bucket', 'event', 'source', 'standalone', 'version']);
   });
 });
 

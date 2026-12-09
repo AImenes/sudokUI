@@ -36,7 +36,11 @@ import {
   POINTS_MAX,
   BODY_MAX,
   RATE_LIMIT,
+  EXTRA_RATE_LIMIT,
   SOURCES,
+  APP_EVENTS,
+  EVENT_NAMES,
+  DOOR_SHARES,
   openedByPlayApp,
   TelemetryEvent
 } from '../worker/telemetry';
@@ -65,6 +69,7 @@ import {
   adventTimes,
   adventSection,
   adventFor,
+  gameDaysOf,
   type AdventRow
 } from '../worker/admin';
 import { adventNo } from '../src/content/advent';
@@ -110,6 +115,16 @@ const shared = (over: Record<string, unknown> = {}) => ({
   source: 'tab',
   what: 'challenge',
   via: 'copy',
+  ...over
+});
+/** a rating checked in the Import dialog, as the app sends one (src/state/telemetry.ts, rated) */
+const rated = (over: Record<string, unknown> = {}) => ({
+  event: 'rated',
+  band: 'Hard',
+  bucket: 0,
+  standalone: false,
+  version: '1.0.0',
+  source: 'tab',
   ...over
 });
 /** a person's browser: the route writes only what one sends (isPersonAgent) */
@@ -343,7 +358,7 @@ describe('the telemetry route', () => {
   });
 
   it('takes a door’s share with its door, a link or a picture of a door game with its door, and writes the door in the seventh place', async () => {
-    expect(SHARE_KINDS).toEqual(['puzzle', 'position', 'challenge', 'daily', 'image', 'door']);
+    expect(SHARE_KINDS).toEqual(['puzzle', 'position', 'challenge', 'daily', 'image', 'door', 'gauge']);
     const events = memoryEvents();
     const batch = [
       shared({ what: 'door', via: 'sheet', band: 'Easy', door: 5 }),
@@ -384,6 +399,80 @@ describe('the telemetry route', () => {
       expect((await handleTelemetry(post([body]), refusedEvents))!.status, JSON.stringify(body)).toBe(400);
     }
     expect(refusedEvents.points).toHaveLength(0);
+  });
+
+  it('takes a picture of the rating gauge as a share of its own kind, saved, with no door, and still refuses a kind off the list', async () => {
+    expect(SHARE_KINDS).toContain('gauge');
+    // a gauge says no door: it is no game's, and the Import dialog's puzzle is not on the board
+    expect(DOOR_SHARES).not.toContain('gauge');
+    expect(checkEvent(shared({ what: 'gauge', via: 'save', band: 'Extreme' }))).toEqual({ ...shared({ what: 'gauge', via: 'save', band: 'Extreme' }), offline: false, optin: false, returning: false });
+    const events = memoryEvents();
+    expect((await handleTelemetry(post([shared({ what: 'gauge', via: 'save' }), shared({ what: 'gauge', via: 'save' })]), events, { country: 'NO' }))!.status).toBe(204);
+    expect(events.points).toEqual([{ indexes: ['shared'], blobs: ['Hard', 'tab', '1.0.0', 'NO', 'gauge', 'save'], doubles: [0, 2, 0, 0, 0, 0] }]);
+    const none = memoryEvents();
+    for (const body of [
+      shared({ what: 'speedometer', via: 'save' }),
+      shared({ what: 'Gauge', via: 'save' }),
+      shared({ what: 'gauge', via: 'save', door: 5 }),
+      shared({ what: 'gauge', via: 'save', score: 773 }),
+      shared({ what: 'gauge', via: 'save', puzzle: EASY }),
+      shared({ what: 'gauge', via: 'download' })
+    ]) {
+      expect(checkEvent(body), JSON.stringify(body)).toBeNull();
+      expect((await handleTelemetry(post([body]), none))!.status, JSON.stringify(body)).toBe(400);
+    }
+    expect(none.points).toHaveLength(0);
+  });
+
+  it('takes a rating checked in Import with the level shown, where the app ran and the version, and nothing else', async () => {
+    expect(APP_EVENTS).toContain('rated');
+    expect(EVENT_NAMES).toContain('rated');
+    for (const band of LEVELS)
+      for (const source of SOURCES) {
+        const line = rated({ band, source, standalone: source === 'pwa' });
+        expect(checkEvent(line), JSON.stringify(line)).toEqual({ ...line, offline: false, optin: false, returning: false });
+      }
+    // nothing else rides along: not the puzzle, not the score, not the site it came from, none of the other lines' fields
+    const none = memoryEvents();
+    for (const extra of [
+      { puzzle: EASY },
+      { score: 773 },
+      { site: 'fpuzzles' },
+      { kind: 'new', lang: 'en' },
+      { lang: 'en' },
+      { what: 'gauge', via: 'save' },
+      { door: 5 },
+      { assisted: false },
+      { offline: false },
+      { optin: false },
+      { returning: false },
+      { optin: true },
+      { bucket: 4 },
+      { band: 'x' },
+      { band: 773 },
+      { source: 'app' },
+      { version: 'a version with spaces' },
+      { standalone: 'yes' }
+    ]) {
+      expect(checkEvent(rated(extra)), JSON.stringify(extra)).toBeNull();
+      expect((await handleTelemetry(post([rated(extra)]), none))!.status, JSON.stringify(extra)).toBe(400);
+    }
+    expect(none.points).toHaveLength(0);
+    // an event the route does not know is refused as before
+    expect(checkEvent(rated({ event: 'rating' }))).toBeNull();
+    expect(checkEvent(rated({ event: 'checked' }))).toBeNull();
+  });
+
+  it('writes a rating checked as a point of its own, the level again in the fifth blob, where the dashboard reads a line\u2019s kind', async () => {
+    const events = memoryEvents();
+    const batch = [rated(), rated(), rated({ band: 'Easy', source: 'play' }), rated({ band: 'Extreme', source: 'pwa', standalone: true }), good()];
+    expect((await handleTelemetry(post(batch), events, { country: 'NO' }))!.status).toBe(204);
+    expect(events.points).toEqual([
+      { indexes: ['rated'], blobs: ['Hard', 'tab', '1.0.0', 'NO', 'Hard'], doubles: [0, 2, 0, 0, 0, 0] },
+      { indexes: ['rated'], blobs: ['Easy', 'play', '1.0.0', 'NO', 'Easy'], doubles: [0, 1, 0, 0, 0, 0] },
+      { indexes: ['rated'], blobs: ['Extreme', 'pwa', '1.0.0', 'NO', 'Extreme'], doubles: [0, 1, 1, 0, 0, 0] },
+      { indexes: ['completed'], blobs: ['Hard', 'tab', '1.0.0', 'NO'], doubles: [36, 1, 0, 0, 0, 0] }
+    ]);
   });
 
   it('takes a start or a solve with its kind of game and language, from the lists, and writes both', async () => {
@@ -456,6 +545,37 @@ describe('the telemetry route', () => {
     expect(last).toBe(429);
     expect(events.points).toHaveLength(RATE_LIMIT.count);
     expect((await handleTelemetry(post([good()], { 'cf-connecting-ip': '203.0.113.8' }), events))!.status).toBe(204);
+  });
+
+  it("gives shares and ratings checked a budget of their own: a burst of them never shuts out a game's line from the same connection", async () => {
+    const events = memoryEvents();
+    const ip = { 'cf-connecting-ip': '198.51.100.7' };
+    const t0 = new Date('2026-12-09T12:00:00Z').getTime();
+    const at = (s: number) => ({ country: 'NO', now: () => new Date(t0 + s * 1000) });
+    // a creator checks puzzles' ratings and saves gauges, one request each, through their whole budget
+    const statuses: number[] = [];
+    for (let i = 0; i < EXTRA_RATE_LIMIT.count; i++) statuses.push((await handleTelemetry(post([i % 3 ? rated() : shared({ what: 'gauge', via: 'save' })], ip), events, at(i * 9)))!.status);
+    expect(new Set(statuses)).toEqual(new Set([204]));
+    // one more is refused, and written nowhere
+    expect((await handleTelemetry(post([rated()], ip), events, at(550)))!.status).toBe(429);
+    expect((await handleTelemetry(post([shared()], ip), events, at(551)))!.status).toBe(429);
+    expect(events.points.filter((p) => p.indexes[0] !== 'completed')).toHaveLength(EXTRA_RATE_LIMIT.count);
+    // someone on the same connection solves a game, and it is counted
+    expect((await handleTelemetry(post([good()], ip), events, at(570)))!.status).toBe(204);
+    expect(events.points.filter((p) => p.indexes[0] === 'completed')).toHaveLength(1);
+    // a request with a game's line among them spends the games' budget, which is still there
+    expect((await handleTelemetry(post([rated(), good({ event: 'started', bucket: 0 })], ip), events, at(575)))!.status).toBe(204);
+    expect(events.points.filter((p) => p.indexes[0] === 'started')).toHaveLength(1);
+    // the other way round: the games' budget spent, a share and a rating checked still go
+    const other = { 'cf-connecting-ip': '198.51.100.8' };
+    for (let i = 0; i < RATE_LIMIT.count; i++) await handleTelemetry(post([good()], other), events, at(i));
+    expect((await handleTelemetry(post([good()], other), events, at(70)))!.status).toBe(429);
+    // a body that is not the app's lines spends the games' budget, as every request once did
+    expect((await handleTelemetry(post('not json', other), events, at(71)))!.status).toBe(429);
+    expect((await handleTelemetry(post([rated()], other), events, at(72)))!.status).toBe(204);
+    expect((await handleTelemetry(post([shared()], other), events, at(73)))!.status).toBe(204);
+    // and a window later, each budget is whole again
+    expect((await handleTelemetry(post([rated()], ip), events, at(601 + 9 * EXTRA_RATE_LIMIT.count)))!.status).toBe(204);
   });
 });
 
@@ -1193,6 +1313,68 @@ describe('the dashboard', () => {
     expect(html).toContain('<small>5 share-page landings over 4 shares of a link, 7 days</small>');
   });
 
+  it('counts a picture of the rating gauge as a share of its own kind, with no link to land on', () => {
+    const m = metricsOf([...ROWS, row('2026-10-12', 'shared', 'tab', { n: 2, kind: 'gauge', via: 'save' }), row('2026-10-12', 'shared', 'tab', { n: 1, kind: 'image', via: 'save' })], NOW());
+    const w = m.week;
+    expect(w.shares).toBe(7);
+    expect(w.sharesSaved).toBe(3);
+    expect(w.sharesBy.gauge).toEqual({ sheet: 0, copy: 0, save: 2 });
+    // neither picture carries a link: the five landings are over the four links shared, as before
+    expect(w.landingsPerShare).toBeCloseTo(1.25);
+    const html = renderAdmin(m);
+    expect(html).toContain('<tr><td>Picture of the rating gauge (Import)</td><td>0</td><td>0</td><td>2</td><td>2</td></tr>');
+    // after the board's picture and the doors' line, in the list's order
+    expect(html.indexOf('Picture of the rating gauge (Import)')).toBeGreaterThan(html.indexOf("Advent door's line (win screen, Share)"));
+    expect(html).toContain('<small>5 share-page landings over 4 shares of a link, 7 days</small>');
+    // a share of no game: the games' numbers are as they were
+    expect(w.starts).toBe(10);
+    expect(w.completed).toBe(6);
+  });
+
+  it('counts the ratings checked in Import apart from every game: today so far and the last 7 days, by the level shown', () => {
+    const checks = [
+      row('2026-10-13', 'rated', 'tab', { n: 4, kind: 'Hard' }),
+      row('2026-10-13', 'rated', 'play', { n: 1, kind: 'Extreme' }),
+      row('2026-10-12', 'rated', 'tab', { n: 3, kind: 'Hard' }),
+      row('2026-10-11', 'rated', 'pwa', { n: 2, kind: 'Easy' }),
+      // eight days back: out of the week
+      row('2026-10-05', 'rated', 'tab', { n: 9, kind: 'Medium' })
+    ];
+    const before = metricsOf(ROWS, NOW());
+    const m = metricsOf([...ROWS, ...checks], NOW());
+    expect(m.today.ratingChecks).toBe(5);
+    expect(m.today.ratingChecksBy).toEqual({ Hard: 4, Extreme: 1 });
+    expect(m.week.ratingChecks).toBe(5);
+    expect(m.week.ratingChecksBy).toEqual({ Hard: 3, Easy: 2 });
+    expect(m.month.ratingChecks).toBe(14);
+    // no start, no solve, no landing, no share, and no day kept differs for them
+    for (const k of ['days', 'today', 'week', 'yesterday', 'month'] as const) {
+      const strip = (x: unknown) => JSON.parse(JSON.stringify(x, (key, v) => (key === 'ratingChecks' || key === 'ratingChecksBy' ? undefined : v)));
+      expect(strip(m[k]), k).toEqual(strip(before[k]));
+    }
+    // nor the days kept in the database (gameDays.ts): its query asks for starts and solves only, and a day's games read the same beside them
+    expect(gameDaysQuery()).toContain("(index1 = 'started' OR index1 = 'completed')");
+    expect(gameDaysOf([...ROWS, ...checks.filter((r) => ROWS.some((g) => g.day === r.day))])).toEqual(gameDaysOf(ROWS));
+    const html = renderAdmin(m);
+    expect(html).toContain('<h3>Rating checks in Import</h3>');
+    expect(html).toContain('<thead><tr><th>Level shown</th><th>Today so far</th><th>Last 7 days</th></tr></thead>');
+    expect(html).toContain('<tr><td>Easy</td><td>0</td><td>2</td></tr>');
+    expect(html).toContain('<tr><td>Medium</td><td>0</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>Hard</td><td>4</td><td>3</td></tr>');
+    expect(html).toContain('<tr><td>Extreme</td><td>1</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>All</td><td>5</td><td>5</td></tr>');
+    // in What they play, after the games by kind and language; with how it is counted folded under it
+    expect(html.indexOf('<h3>Rating checks in Import</h3>')).toBeGreaterThan(html.indexOf('<h3>Games by kind and language, last 7 days</h3>'));
+    expect(html.indexOf('<h3>Rating checks in Import</h3>')).toBeGreaterThan(html.indexOf('<h2>What they play</h2>'));
+    expect(html).toContain('<details class="about"><summary>How rating checks are counted</summary>');
+    expect(html).toContain('A rating check is no start and no game');
+    // the plan's numbers and the every-day table are as they were without them
+    expect(html).toContain('<dt>Completed, last 7 days</dt><dd>5</dd>');
+    expect(html).toContain('<td>2026-10-12</td><td>10</td><td>5</td><td>1</td><td>3</td><td>0</td><td>1</td><td>5</td><td>0</td><td>3</td><td>1</td>');
+    // a week with none shows zeros, never a gap
+    expect(renderAdmin(metricsOf([], NOW()))).toContain('<tr><td>All</td><td>0</td><td>0</td></tr>');
+  });
+
   it('renders the numbers and a sparkline, in plain HTML, its one script the copy button of the whole page as text', () => {
     const html = renderAdmin(metricsOf(ROWS, NOW()));
     expect(html.match(/<script/g)).toHaveLength(1);
@@ -1698,9 +1880,9 @@ describe('the privacy page', () => {
     expect(SHARE_KINDS).toContain('image');
     expect(SHARE_VIAS).toContain('save');
     const WORDS = {
-      en: ['one per share, while online', 'a link or a picture you share (below)', 'or a picture of the board: one kind, whether or not a hint is drawn on it, and the line does not say which', 'was copied or was saved', 'not the picture', 'The picture is made on your device and is never sent to sudokui.app', 'is remembered on your device for the next picture'],
-      nb: ['én per deling, bare på nett', 'en lenke eller et bilde du deler (se under)', 'eller et bilde av brettet: én type, enten det er tegnet inn et hint eller ikke, og linjen sier ikke hvilken av delene', 'ble kopiert eller ble lagret', 'ikke bildet', 'Bildet lages på enheten din og sendes aldri til sudokui.app', 'huskes på enheten din til neste bilde'],
-      es: ['una por enlace o imagen compartidos', 'un enlace o una imagen que compartes (más abajo)', 'o una imagen del tablero: un solo tipo, tenga o no una pista dibujada, y la línea no dice si la tiene', 'se copió o se guardó', 'ni la imagen', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app', 'se recuerda en tu dispositivo para la próxima imagen']
+      en: ['one per share or rating check', 'a link or a picture you share (below)', 'or a picture of the board: one kind, whether or not a hint is drawn on it, and the line does not say which', 'was copied or was saved', 'not the picture', 'The picture is made on your device and is never sent to sudokui.app', 'is remembered on your device for the next picture'],
+      nb: ['én per deling eller poengsjekk', 'en lenke eller et bilde du deler (se under)', 'eller et bilde av brettet: én type, enten det er tegnet inn et hint eller ikke, og linjen sier ikke hvilken av delene', 'ble kopiert eller ble lagret', 'ikke bildet', 'Bildet lages på enheten din og sendes aldri til sudokui.app', 'huskes på enheten din til neste bilde'],
+      es: ['una por algo compartido', 'un enlace o una imagen que compartes (más abajo)', 'o una imagen del tablero: un solo tipo, tenga o no una pista dibujada, y la línea no dice si la tiene', 'se copió o se guardó', 'ni la imagen', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app', 'se recuerda en tu dispositivo para la próxima imagen']
     };
     // the section that says so names pictures in its heading
     const HEADINGS = {
@@ -1713,6 +1895,73 @@ describe('the privacy page', () => {
       const text = [c.description, ...c.sections.flatMap((s) => s.paragraphs)].join(' ');
       for (const words of WORDS[lang]) expect(text, lang).toContain(words);
       expect(c.sections.map((s) => s.heading), lang).toContain(HEADINGS[lang]);
+    }
+  });
+
+  it('names the picture of the rating gauge among what is shared, made on the device and never sent, with one choice for the sudokui.app line of both pictures, in every language', () => {
+    expect(SHARE_KINDS).toContain('gauge');
+    const GAUGE = {
+      en: ['or a picture of the rating gauge, from Import)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures), is remembered on your device for the next picture'],
+      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, vanskelighetsgraden og poengsummen og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene), huskes på enheten din til neste bilde'],
+      es: ['o una imagen del indicador de dificultad, desde Importar)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes), se recuerda en tu dispositivo para la próxima imagen']
+    };
+    for (const lang of HOME_LANGS) {
+      const share = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes(GAUGE[lang][0])));
+      expect(share, lang).toBeDefined();
+      for (const words of GAUGE[lang]) expect(share!.paragraphs.join(' '), `${lang} ${words}`).toContain(words);
+    }
+  });
+
+  it('says what a rating checked in Import sends, once per puzzle while the page is open, and what it never does, in a section of its own, in every language', () => {
+    expect(APP_EVENTS).toContain('rated');
+    const RATED = {
+      en: [
+        'Checking a puzzle’s rating in Import',
+        'the app sends one line while online: that a rating was checked, the level shown, whether the app runs installed, as the app from Google Play, or in a browser tab, and the app’s version',
+        'Not the puzzle, not its score, not where it came from',
+        'once per puzzle while the page is open: changing the box without changing the puzzle, pasting the same puzzle again or opening Import again sends nothing more',
+        'which puzzles were counted is kept in memory only, so nothing is stored on your device',
+        'A puzzle the app cannot load shows no rating and sends nothing',
+        'the server adds the country and keeps the count for three months',
+        'It counts no game',
+        'Offline, or with this device left out of the counts, nothing is sent and nothing is kept'
+      ],
+      nb: [
+        'Sjekke en oppgaves poengsum i Importer',
+        'sender appen én linje mens du er på nett: at en poengsum ble sjekket, vanskelighetsgraden som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
+        'Ikke oppgaven, ikke poengsummen, ikke hvor den kom fra',
+        'én gang per oppgave mens siden er åpen: å endre feltet uten å endre oppgaven, lime inn den samme oppgaven igjen eller åpne Importer på nytt sender ikke mer',
+        'hvilke oppgaver som er telt, huskes bare i minnet, så ingenting lagres på enheten din',
+        'En oppgave appen ikke kan laste inn, viser ingen poengsum og sender ingenting',
+        'legger tjeneren til landet og beholder tallet i tre måneder',
+        'Den teller ikke som et spill',
+        'Uten nett, eller når denne enheten holdes utenfor tellingen, sendes ingenting og ingenting beholdes'
+      ],
+      es: [
+        'Consultar la puntuación de un sudoku en Importar',
+        'la app envía una línea mientras estás en línea: que se consultó una puntuación, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
+        'Ni el sudoku, ni su puntuación, ni de dónde vino',
+        'una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más',
+        'qué sudokus se han contado se recuerda solo en memoria, así que no se guarda nada en tu dispositivo',
+        'Un sudoku que la app no puede cargar no muestra puntuación y no envía nada',
+        'el servidor añade el país y conserva el recuento durante tres meses',
+        'No cuenta como una partida',
+        'Sin conexión, o con este dispositivo fuera del recuento, no se envía ni se guarda nada'
+      ]
+    };
+    /** the switch that leaves a device out names the rating check's line too */
+    const LEFT_OUT = {
+      en: 'nor the line for a rating you check in Import or for a link or a picture you share (below)',
+      nb: 'heller ikke linjen for en poengsum du sjekker i Importer eller for en lenke eller et bilde du deler (se under)',
+      es: 'ni la de una puntuación que consultas en Importar ni la de un enlace o una imagen que compartes (más abajo)'
+    };
+    for (const lang of HOME_LANGS) {
+      const c = PRIVACY[lang];
+      const section = c.sections.find((s) => s.heading === RATED[lang][0]);
+      expect(section, lang).toBeDefined();
+      expect(section!.paragraphs, lang).toHaveLength(1);
+      for (const words of RATED[lang].slice(1)) expect(section!.paragraphs[0], `${lang} ${words}`).toContain(words);
+      expect(c.sections.flatMap((s) => s.paragraphs).join(' '), lang).toContain(LEFT_OUT[lang]);
     }
   });
 
@@ -1842,9 +2091,9 @@ describe('the privacy page', () => {
       const c = PRIVACY[lang];
       const p = PLAY[lang];
       const text = c.sections.flatMap((s) => s.paragraphs).join(' ');
-      // the play line and the share line, each once, and the old words nowhere
+      // the play line, the share line and the rating check's line, each once, and the old words nowhere
       expect(c.sections[0].paragraphs[0], lang).toContain(p.field);
-      expect(text.split(p.field), lang).toHaveLength(3);
+      expect(text.split(p.field), lang).toHaveLength(4);
       expect(text, lang).not.toContain(p.old);
       // among the openings that count no landing, pointing at the section, which comes next
       const landings = c.sections.findIndex((s) => s.paragraphs.some((x) => x.includes(p.landing)));
@@ -2414,5 +2663,31 @@ describe("the admin page's Christmas section", () => {
     // nothing of the address or the app is written
     const written = JSON.stringify([...events.points, ...pages.points, ...web.points]);
     for (const part of ['utm', 'android', 'lens', 'googlequicksearchbox', 'camera', 'julekalender']) expect(written).not.toContain(part);
+  });
+});
+
+describe('the owner’s papers that list what the app sends', () => {
+  const read = (file: string) => new TextDecoder().decode(readFileSync(file));
+
+  it('the store listing says, in each language, that a rating shown in Import sends a line too, and each full description is counted and within Play’s limit', () => {
+    const listing = read('promo/play/listing.md');
+    const blocks = [...listing.matchAll(/\*\*Full description\*\* \(([\d,]+) of 4,000\):\n\n```text\n([\s\S]*?)\n```/g)];
+    expect(blocks).toHaveLength(3);
+    for (const [, count, text] of blocks) {
+      expect([...text].length).toBe(Number(count.replace(',', '')));
+      expect([...text].length).toBeLessThanOrEqual(4000);
+    }
+    const [en, nb, es] = blocks.map((b) => b[2]);
+    expect(en).toContain("two short anonymous lines per game, one when you share and one when Import shows a pasted puzzle's rating");
+    expect(nb).toContain('to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser poengsummen til en oppgave du har limt inn');
+    expect(es).toContain('dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la puntuación de un sudoku que has pegado');
+  });
+
+  it('the analytics runbook names every event and every kind of share the Worker takes', () => {
+    const runbook = read('docs/connect-the-analytics.md');
+    const columns = runbook.slice(runbook.indexOf('What each column holds'));
+    for (const event of [...APP_EVENTS, 'landing']) expect(columns, event).toContain(`\`${event}\``);
+    for (const kind of SHARE_KINDS) expect(columns, kind).toContain(`\`${kind}\``);
+    expect(columns).toContain('for a rating\nchecked the level shown again');
   });
 });

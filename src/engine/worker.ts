@@ -18,6 +18,7 @@ import { transformPuzzle } from './transform';
 import { parseGrid } from './board';
 import { justify, Move, Budget } from './justify';
 import { Level, LevelPick, Tech, TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER } from './ratings';
+import { puzzleFault } from './validity';
 
 export interface PoolEntry {
   puzzle: string;
@@ -45,6 +46,8 @@ export type WorkerRequest =
   | { id: number; kind: 'justify'; values: string; cands: number[]; move: Move; budget?: Budget; noUniqueness?: boolean }
   /** a puzzle's rating, with or without the uniqueness techniques: off the main thread, since a hard one takes a second */
   | { id: number; kind: 'rate'; puzzle: string; noUniqueness: boolean }
+  /** the rating the Import dialog shows before a puzzle is loaded: checked as Load checks it first (previewRating) */
+  | { id: number; kind: 'preview'; puzzle: string; noUniqueness: boolean }
   | { id: number; kind: 'cancel' };
 
 export type WorkerResponse =
@@ -54,20 +57,58 @@ export type WorkerResponse =
   | { id: number; type: 'failed'; attempts: number }
   | { id: number; type: 'justified'; tech: Tech | null; direct: boolean; steps: number }
   /** null when the puzzle could not be rated (not one solution) */
-  | { id: number; type: 'rated'; rating: { score: number; level: Level } | null };
+  | { id: number; type: 'rated'; rating: { score: number; level: Level } | null }
+  /** null where Load would refuse the puzzle */
+  | { id: number; type: 'previewed'; preview: Previewed | null };
 
-export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'rate' }>;
+export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'rate' | 'preview' }>;
 export type JustifyRequest = Extract<WorkerRequest, { kind: 'justify' }>;
-export type RateRequest = Extract<WorkerRequest, { kind: 'rate' }>;
+export type RateRequest = Extract<WorkerRequest, { kind: 'rate' | 'preview' }>;
 
-/** Serve a rate request: the puzzle rated in full in the order asked for. */
+/** Serve a rate request: the puzzle rated in full in the order asked for; a preview's as previewRating has it. */
 export function serveRate(req: RateRequest, post: (msg: WorkerResponse) => void): void {
+  if (req.kind === 'preview') {
+    post({ id: req.id, type: 'previewed', preview: previewRating(req.puzzle, req.noUniqueness) });
+    return;
+  }
   const r = ratePuzzle(req.puzzle, req.noUniqueness ? NO_UNIQUENESS_ORDER : SOLVE_ORDER);
   post({ id: req.id, type: 'rated', rating: r ? { score: r.score, level: r.level } : null });
 }
 
 /** does a solve path take a uniqueness step: only then can its rating without them differ */
 export const usesUniqueness = (r: Rating): boolean => r.steps.some((s) => TECHS[s.tech].category === 'Uniqueness');
+
+/**
+ * What the Import dialog's preview (src/ui/importRating.ts) gets back for
+ * a puzzle: the level and score for the player's setting, and HoDoKu's,
+ * the figure the game holds once loaded, which a figure of the player's
+ * own is marked against on the top bar (ratingNote). The figures alone:
+ * no technique, no step, nothing of the path or the solution.
+ */
+export interface Previewed {
+  score: number;
+  level: Level;
+  hodoku: { score: number; level: Level };
+}
+
+/**
+ * The rating a puzzle opened by Load puzzle would show, or null where
+ * Load would refuse it: checked as Load checks it (validity.ts) and rated
+ * HoDoKu's way, as Load rates it (gameStore.ts, validatePuzzle); for a
+ * player who does not use uniqueness (noUniqueness), whose board shows
+ * the rating without it (playerRating.ts), rated again without it where
+ * its path takes a uniqueness step (a path without one is the same path
+ * either way, as toEntry has it). Both figures are needed: the second is
+ * the one shown, and the first says whether it is marked as the player's
+ * own.
+ */
+export function previewRating(puzzle: string, noUniqueness: boolean): Previewed | null {
+  if (puzzleFault(puzzle)) return null;
+  const hodoku = ratePuzzle(puzzle, SOLVE_ORDER);
+  if (!hodoku) return null;
+  const shown = noUniqueness && usesUniqueness(hodoku) ? ratePuzzle(puzzle, NO_UNIQUENESS_ORDER) : hodoku;
+  return shown && { score: shown.score, level: shown.level, hodoku: { score: hodoku.score, level: hodoku.level } };
+}
 
 /** Serve a justify request: the position rebuilt from the message, the verdict posted. */
 export function serveJustify(req: JustifyRequest, post: (msg: WorkerResponse) => void): void {
@@ -191,7 +232,7 @@ if (typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined') {
       serveJustify(req, (msg) => postMessage(msg));
       return;
     }
-    if (req.kind === 'rate') {
+    if (req.kind === 'rate' || req.kind === 'preview') {
       serveRate(req, (msg) => postMessage(msg));
       return;
     }

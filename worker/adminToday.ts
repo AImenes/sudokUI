@@ -71,6 +71,8 @@ const empty = (day: string): DayRow => ({
   sharesSheet: 0,
   sharesSaved: 0,
   sharesBy: {},
+  ratingChecks: 0,
+  ratingChecksBy: {},
   startsBy: {},
   completedBy: {},
   startsByLang: {},

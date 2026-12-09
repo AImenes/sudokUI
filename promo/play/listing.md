@@ -24,7 +24,7 @@ Alternative (30 of 30): `sudokUI: Sudoku Solver & Hints`
 Stuck? See the technique drawn on your own grid and learn to spot it next time.
 ```
 
-**Full description** (2,008 of 4,000):
+**Full description** (2,055 of 4,000):
 
 ```text
 When you are stuck, sudokUI shows you the next step the way a strong solver sees it. It names the technique, draws it on your own grid, cell by cell and link by link, and explains in plain words why it works. Walk through it one step at a time if you like. Next time, you spot it yourself.
@@ -42,7 +42,7 @@ WHAT YOU CAN DO
 HOW IT WORKS
 sudokUI runs on your phone. Puzzles are made, rated and solved on the device, so after its first start it plays offline, on a plane or on the bus. There is no account, no advertising and nothing to buy. Your games and statistics stay on the device.
 
-While online, the app sends two short anonymous lines per game, and one when you share, with no ID of any kind, so its author can see how much it is played. You can switch that off in Settings. The privacy page lists exactly what leaves the device: https://sudokui.app/privacy/
+While online, the app sends two short anonymous lines per game, one when you share and one when Import shows a pasted puzzle's rating, with no ID of any kind, so its author can see how much it is played. You can switch that off in Settings. The privacy page lists exactly what leaves the device: https://sudokui.app/privacy/
 
 The same app runs in any browser at sudokui.app, and its source code is public.
 
@@ -71,7 +71,7 @@ Alternative (28 of 30): `sudokUI: Lær sudokuteknikker`
 Står du fast? Se teknikken tegnet på ditt eget brett, og lær å finne den selv.
 ```
 
-**Full description** (2,122 of 4,000):
+**Full description** (2,187 of 4,000):
 
 ```text
 Når du står fast, viser sudokUI deg neste steg slik en sterk løser ser det. Appen navngir teknikken, tegner den på ditt eget brett, rute for rute og lenke for lenke, og forklarer med enkle ord hvorfor den virker. Vil du, går du gjennom den steg for steg. Neste gang ser du den selv.
@@ -89,7 +89,7 @@ DETTE KAN DU GJØRE
 SLIK VIRKER DEN
 sudokUI kjører på telefonen din. Oppgavene lages, vurderes og løses på enheten, så etter første oppstart virker appen uten nett, på flyet eller på bussen. Den har ingen konto, ingen reklame og ingenting å kjøpe. Spillene og statistikken din blir på enheten.
 
-Når du er på nett, sender appen to korte, anonyme linjer per spill, og én når du deler noe, uten noen form for ID, slik at den som har laget den, kan se hvor mye den brukes. Du kan slå det av i innstillingene. Personvernsiden lister opp nøyaktig hva som forlater enheten: https://sudokui.app/nb/privacy/
+Når du er på nett, sender appen to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser poengsummen til en oppgave du har limt inn, uten noen form for ID, slik at den som har laget den, kan se hvor mye den brukes. Du kan slå det av i innstillingene. Personvernsiden lister opp nøyaktig hva som forlater enheten: https://sudokui.app/nb/privacy/
 
 Den samme appen kjører i alle nettlesere på sudokui.app, og kildekoden er åpen.
 
@@ -118,7 +118,7 @@ Alternative (23 of 30): `sudokUI: Aprende sudoku`
 ¿Te atascas? Ve la técnica dibujada en tu tablero y aprende a encontrarla.
 ```
 
-**Full description** (2,248 of 4,000):
+**Full description** (2,319 of 4,000):
 
 ```text
 Cuando te atascas, sudokUI te muestra el siguiente paso tal como lo ve un buen resolvedor. Nombra la técnica, la dibuja en tu propio tablero, casilla a casilla y enlace a enlace, y explica con palabras sencillas por qué funciona. Si quieres, la recorres paso a paso. La próxima vez, la ves tú.
@@ -136,7 +136,7 @@ QUÉ PUEDES HACER
 CÓMO FUNCIONA
 sudokUI funciona en tu teléfono. Los sudokus se crean, se puntúan y se resuelven en el dispositivo, así que, después del primer inicio, funciona sin conexión, en el avión o en el autobús. No tiene cuenta, ni publicidad, ni nada que comprar. Tus partidas y tus estadísticas se quedan en el dispositivo.
 
-Mientras estás en línea, la app envía dos líneas cortas y anónimas por partida, y una cuando compartes algo, sin ningún tipo de identificador, para que su autor pueda ver cuánto se juega. Puedes desactivarlo en Ajustes. La página de privacidad enumera exactamente lo que sale del dispositivo: https://sudokui.app/es/privacy/
+Mientras estás en línea, la app envía dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la puntuación de un sudoku que has pegado, sin ningún tipo de identificador, para que su autor pueda ver cuánto se juega. Puedes desactivarlo en Ajustes. La página de privacidad enumera exactamente lo que sale del dispositivo: https://sudokui.app/es/privacy/
 
 La misma app funciona en cualquier navegador en sudokui.app, y su código fuente es público.
 
@@ -172,7 +172,7 @@ Counts: en-US 342, no-NO 333, es-ES 341 of 500. Add `es-419` and `es-US` with th
 Checked line by line against the app on 8 December 2026 (commit 5c87174):
 
 - **Kept, still true:** 77 techniques in the hints (src/content/home.ts and public/llms.txt say 77), practice for 61 (`PRACTICE_TECHS`, src/engine/ratings.ts), seven levels from Beginner to Nightmare (`PICKS`), typing in, pasting and scanning a puzzle, the solver's named steps, the daily's times, corner and center marks, colors, auto candidates, three languages, the privacy lines.
-- **Added:** that a hint can be walked through a step at a time ("Walk through it"), and that it names the technique before it draws it ("Show me"); that practice opens the puzzle at the move (Settings' fast-forward, on by default); the dot on a number key once all nine of that digit are placed; the picture of the board with the hint drawn on it ("Share this hint"); Learn as a guide to 80 techniques (`TECHS`; worked examples for 65 of them, so "worked examples", not "one for each") with a glossary; the share line among what is sent.
+- **Added:** that a hint can be walked through a step at a time ("Walk through it"), and that it names the technique before it draws it ("Show me"); that practice opens the puzzle at the move (Settings' fast-forward, on by default); the dot on a number key once all nine of that digit are placed; the picture of the board with the hint drawn on it ("Share this hint"); Learn as a guide to 80 techniques (`TECHS`; worked examples for 65 of them, so "worked examples", not "one for each") with a glossary; the share line among what is sent; and, on 9 December 2026, the line a rating shown in Import sends ("one when Import shows a pasted puzzle's rating"), so the list of what is sent stays whole.
 - **Changed:** "it plays offline" became "after its first start it plays offline": the app from Play is the website opened by the phone's browser, and its very first open needs the network (the plan's Risks).
 - **Left out on purpose:** the advent calendar, except the December-only line above (the owner: "do not lead with it"); the glossary's previews in Learn, which a phone does not show (they are on a computer's screen); HoDoKu, by the no-competitor rule (the app itself credits it; phone-5-daily.png shows the app's own "HoDoKu rating" line, so it is not among the screenshots to upload, README.md).
 - **Not claimed:** that the app from Play and Chrome share games and settings. The privacy page says so (its section "The app from Google Play"), since a Trusted Web Activity keeps its storage in the browser, and the plan asks for it to be seen on the first test build; once it has been, a line can say so here too.
