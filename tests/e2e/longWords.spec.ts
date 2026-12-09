@@ -3,12 +3,17 @@
  * (since 9 December 2026), is wider than a 160 px column: a 320 px phone
  * at 200%. Where a reader sees it, it carries soft hyphens at its
  * syllables (src/content/softHyphens.ts), which break it there on a screen
- * narrower than 360 px and never on a wider one. Here, in a real browser:
- * on the static pages and in the app's Learn and Info dialogs at 160 px
- * the word stays inside its box, broken only at a hyphen; on a desktop it
- * is whole; and a link, a tab or a switch is named by the plain word.
+ * narrower than 360 px (in a page's 32 px heading and Learn's tab row,
+ * narrower than 480 px) and never on a tablet or a desktop. Here, in a
+ * real browser: on the static pages, the win screen and the app's Learn
+ * and Info dialogs at 160 px, and in a page's heading on a phone, the word
+ * stays inside its box, broken only at a hyphen; on a tablet or a desktop
+ * it is whole; and a link, a tab, a switch or the win screen's words for a
+ * screen reader carry the plain word.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
+import { parseGrid, gridToString } from '../../src/engine/board';
+import { solve } from '../../src/engine/bruteForce';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -88,6 +93,15 @@ test.describe('the static pages', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 
+  test('on a phone of 360 to 412 px a page’s 32 px heading breaks the word at a syllable, never anywhere', async ({ page }) => {
+    for (const width of [360, 390, 412])
+      for (const url of ['/nb/sudoku-difficulty-rating/', '/nb/hodoku/']) {
+        await page.setViewportSize({ width, height: 740 });
+        await page.goto(url);
+        expect(await cutMidWord(page.locator('h1')), `${url} at ${width} px`).toBe(false);
+      }
+  });
+
   test('on a desktop the word is never split, its soft hyphens off', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     for (const url of ['/nb/sudoku-difficulty-rating/', '/nb/hodoku/', '/nb/learn/glossary/', '/nb/privacy/']) {
@@ -129,6 +143,42 @@ test.describe('the app, in Norwegian', () => {
     const box = (await link.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(inner.left - 0.5);
     expect(box.x + box.width).toBeLessThanOrEqual(inner.right + 0.5);
+  });
+
+  test('on a tablet or a desktop, Learn’s tab shows the word whole, and every tab fits in the row', async ({ page }) => {
+    for (const width of [1280, 768, 600]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/nb/#learn=rating');
+      const dialog = page.getByRole('dialog', { name: 'Lær' });
+      await expect(dialog.locator('.learn-lead')).toBeVisible();
+      expect(await splitWords(page), `${width} px`).toEqual([]);
+      const row = dialog.locator('.learn-tabs');
+      expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth), `${width} px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('at 160 px the win screen’s line keeps inside the dialog, and a screen reader hears it with the word whole', async ({ page }) => {
+    const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+    const solution = gridToString(solve(parseGrid(EASY)!)!);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/nb/#p=${EASY}`);
+    const box = (await page.locator('svg.board').boundingBox())!;
+    const size = box.width / 9;
+    for (let cell = 0; cell < 81; cell++) {
+      if (EASY[cell] !== '.') continue;
+      await page.mouse.click(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
+      await page.keyboard.press(`Digit${solution[cell]}`);
+    }
+    const won = page.getByRole('dialog', { name: 'Oppgaven er løst' });
+    await expect(won).toBeVisible();
+    // (Playwright's own reading drops soft hyphens, the browser's does not:
+    // the words the dialog is described by are read from the page itself)
+    const described = page.locator(`[id="${await won.getAttribute('aria-describedby')}"]`);
+    expect(await described.evaluate((e) => e.textContent)).toMatch(/^Lett · HoDoKu-vanskelighetsgrad \d+ · \d+:\d\d$/);
+    await page.setViewportSize(NARROW);
+    const line = won.locator('p', { hasText: 'HoDoKu-' }).first();
+    expect(await pastEdge(line, await won.evaluate((e) => e.getBoundingClientRect().right))).toEqual([]);
+    expect(await cutMidWord(line)).toBe(false);
   });
 
   test('a switch whose words may break is named by its plain words', async ({ page }) => {

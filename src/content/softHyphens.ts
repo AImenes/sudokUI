@@ -14,7 +14,9 @@
 // (`hyphens: none`, src/ui/styles.css and the pages' STYLE in
 // learnPages.ts), so a phone of that width or more, a tablet or a desktop
 // never splits the word; below, it breaks at a syllable where the line
-// runs out.
+// runs out. One row is narrower than its screen: Learn's five tabs share
+// it, so there the word may break while the row is under 480 px wide, on
+// a phone of any size, and never on a tablet or a desktop.
 
 /** the soft hyphen, U+00AD */
 export const SHY = '\u00AD';

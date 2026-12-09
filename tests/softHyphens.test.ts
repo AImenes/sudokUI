@@ -73,9 +73,13 @@ describe('the words stay whole where no one reads them on a narrow screen', () =
     expect(broken).toBeGreaterThan(300);
   });
 
-  it('on a screen 360 px or wider, where both stylesheets turn the soft hyphens off', () => {
+  it('on a screen 360 px or wider, where both stylesheets turn the soft hyphens off (a page’s heading: 480 px)', () => {
     const page = buildLearnPages({ rateScript: '/assets/ratePage-TEST.js' }).find((p) => p.url === '/nb/hodoku/')!;
-    expect(page.html).toContain('html{-webkit-hyphens:none;hyphens:none}\n@media (max-width:359.98px){html{-webkit-hyphens:manual;hyphens:manual}}');
+    expect(page.html).toContain(
+      'html{-webkit-hyphens:none;hyphens:none}\n@media (max-width:359.98px){html{-webkit-hyphens:manual;hyphens:manual}}\n' +
+        // but a 32 px heading, where the word can be wider than a phone's line, may break it below 480 px
+        '@media (max-width:479.98px){h1{-webkit-hyphens:manual;hyphens:manual}}'
+    );
     const css = readFileSync('src/ui/styles.css', 'utf8');
     expect(css).toMatch(/html \{\s*-webkit-hyphens: none;\s*hyphens: none;\s*\}\s*@media \(max-width: 359\.98px\) \{\s*html \{\s*-webkit-hyphens: manual;\s*hyphens: manual;\s*\}\s*\}/);
   });

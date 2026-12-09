@@ -1641,6 +1641,8 @@ export function VictoryDialog({
   const secs = Math.floor(elapsedMs() / 1000);
   const mm = Math.floor(secs / 60);
   const ss = String(secs % 60).padStart(2, '0');
+  const summaryLine = t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` });
+  const summaryNote = ratingNote(t, shown, info);
   // a practice game, or one opened from a position link, starts part-way
   // through, so its time compares with nothing
   const partWay = !!info.practiceTech || !!info.fromPosition;
@@ -1788,10 +1790,15 @@ export function VictoryDialog({
         onKeyDown={onTab}
       >
         <h3>{t('Solved!')} 🎉</h3>
-        <p id={summaryId}>
-          {softHyphens(t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` }))}
-          {ratingNote(t, shown, info) && <span className="rating-note"> {ratingNote(t, shown, info)}</span>}
+        <p>
+          {softHyphens(summaryLine)}
+          {summaryNote && <span className="rating-note"> {summaryNote}</span>}
         </p>
+        {/* what a screen reader says as the dialog opens: the same line,
+            with the word whole rather than with its soft hyphens */}
+        <span id={summaryId} hidden>
+          {summaryNote ? `${summaryLine} ${summaryNote}` : summaryLine}
+        </span>
         {verdict && (
           <p
             className="solve-verdict"

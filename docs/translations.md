@@ -173,8 +173,10 @@ emoji and button symbols.
 200%, so the screen gives it soft hyphens at its syllables where a reader
 sees it (`src/content/softHyphens.ts`: every static page's text, and the
 app's narrow places), and both stylesheets let them break the word only
-below 360 px. A title, a description, structured data, a tooltip or a
-screen reader's name for a control keeps the plain word.
+below 360 px (a page's 32 px heading, and Learn's tab row of five tabs
+side by side: below 480 px). A title, a description, structured data, a tooltip, a screen
+reader's name for a control or the words a dialog is described by keep
+the plain word.
 `tests/softHyphens.test.ts` holds the tables and the pages to this.
 
 Buttons are quoted as the app labels them, in that language: Hint, Sjekk,

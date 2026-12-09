@@ -3562,17 +3562,25 @@ kbd {
 .learn-tabs {
   width: 100%;
   margin-bottom: 12px;
+  container: learn-tabs / inline-size;
 }
 
 .learn-tabs button {
   flex: 1;
   padding: 8px 12px;
   font-size: 14px;
-  /* a tab breaks its long word at a syllable whenever the row is too
-     narrow for it, at any width: a label is never prose, so it is split
-     only where it could not fit whole */
-  -webkit-hyphens: manual;
-  hyphens: manual;
+}
+
+/* a tab's long word ("HoDoKu-vanskelighetsgrad") takes the room it needs
+   from the others while the row has it, so a tablet or a desktop shows it
+   whole; in a row narrower than that (it needs about 465 px in the 14 px
+   labels, 350 px in the 12.5 px ones of a phone), it may break at a
+   syllable rather than push the last tab out of sight */
+@container learn-tabs (max-width: 479.98px) {
+  .learn-tabs button {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
 }
 
 .learn-search {
