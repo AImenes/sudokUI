@@ -34,7 +34,7 @@ import { earlierLine } from './earlier';
 import type { Piece } from './earlier';
 import { FREQUENCY, byWorth } from './frequency';
 import { solveTimeTables } from './solveTimes';
-import { ogCard } from './home';
+import { ogCard, HOME } from './home';
 import { INTUITION, INTUITION_URL } from './intuition';
 import advent from './advent.json';
 import { ADVENT_DOORS, adventPath, calendarYears, doorDay, findDoor, doorDate, doorTarget } from './advent';
@@ -467,7 +467,7 @@ function layout(opts: {
         <a href="${at(opts.lang, '/learn/')}">${esc(lt.s('Techniques'))}</a>
         <a href="${at(opts.lang, INTUITION_URL)}">${esc(lt.s('Intuition'))}</a>
         <a href="${glossaryUrl(opts.lang)}">${esc(lt.s('Glossary'))}</a>
-        <a href="${at(opts.lang, RATING_URL)}">${esc(lt.s('HoDoKu rating'))}</a>
+        <a href="${at(opts.lang, RATING_URL)}">${esc(lt.s('Difficulty rating'))}</a>
         <a href="${home}">${esc(lt.s('Play'))}</a>
       </nav>
     </header>
@@ -483,7 +483,7 @@ ${opts.body}
       <p>${[
         ...landing.map((p) => ({ label: lt.landing(p.url).name, href: at(opts.lang, p.url) })),
         { label: method.name, href: at(opts.lang, METHOD_URL) },
-        { label: lt.s('HoDoKu rating'), href: at(opts.lang, RATING_URL) },
+        { label: lt.s('Sudoku difficulty checker'), href: at(opts.lang, RATING_URL) },
         { label: lt.s('Techniques'), href: at(opts.lang, '/learn/') },
         { label: lt.s('Intuition'), href: at(opts.lang, INTUITION_URL) },
         { label: lt.s('Glossary'), href: glossaryUrl(opts.lang) },
@@ -518,6 +518,31 @@ function article(lang: Lang, url: string, headline: string, description: string)
       url: SITE + '/',
       logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' }
     }
+  };
+}
+
+/**
+ * The rating page's checker as schema.org describes a tool that runs in the
+ * browser: named as the page's heading names it, free, in the page's
+ * language. Only what the page itself shows: no rating of the tool, no
+ * review, no count of its users (there are none to give, and Google's
+ * rules forbid markup for what a reader cannot see).
+ */
+function checkerApp(lang: Lang, url: string, name: string, description: string): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name,
+    description,
+    url: SITE + url,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: HOME[lang].requirements,
+    isAccessibleForFree: true,
+    inLanguage: lang,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    isPartOf: website,
+    publisher: { '@type': 'Organization', name: 'sudokUI', url: SITE + '/' }
   };
 }
 
@@ -817,10 +842,14 @@ function ratingPage(lang: Lang, rateScript: string): Page {
   const lt = TEXT[lang];
   const { rating } = lt.loc;
   const url = at(lang, RATING_URL);
-  const title = fitTitle(lt.s('Sudoku difficulty rating: how hard is your puzzle?'));
+  // what the page is first: a free checker for any puzzle, then how the
+  // rating works. Every word holds: the box rates any puzzle Import takes,
+  // on the visitor's device, and the gauge saves as a picture
+  const title = fitTitle(lt.s('Sudoku difficulty rating checker: how hard is your puzzle?'));
   const description = lt.s(
-    'How sudoku difficulty is rated: the HoDoKu rating, HoDoKu’s five levels from Easy to Extreme and the full score table. Rate any puzzle free.'
+    'Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.'
   );
+  const h1 = lt.s('Sudoku difficulty checker');
   // HoDoKu's five levels, each narrower pick of New game set in under its level
   const bands = TABLE_ORDER.map(
     (pick) =>
@@ -844,8 +873,8 @@ ${techs
   // never the page (the table keeps its table semantics: no display:block);
   // the box is named by the table's heading, and focusable where nothing
   // inside it is, so a keyboard can scroll it too
-  const body = `      <h1>${esc(lt.s('Sudoku difficulty rating'))}</h1>
-      <p class="lead">${esc(rating.summary)}</p>
+  const body = `      <h1>${esc(h1)}</h1>
+      <p class="lead">${esc(lt.s('Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.'))}</p>
       <h2 id="rate-your-puzzle">${esc(lt.s('Rate your own sudoku'))}</h2>
 ${ratingForm(lt, rateScript)}
       <p>${withLinks(
@@ -858,6 +887,8 @@ ${ratingForm(lt, rateScript)}
           hodoku: `<a href="${at(lang, '/hodoku/')}">${esc(lt.s('how this compares with HoDoKu'))}</a>`
         }
       )}</p>
+      <h2 id="how-it-works">${esc(lt.s('How the HoDoKu rating works'))}</h2>
+      <p>${esc(rating.summary)}</p>
 ${rating.points.map((p) => `      <h2>${esc(p.title)}</h2>\n      <p>${esc(p.text)}</p>`).join('\n')}
       <h2 id="bands">${esc(lt.s('The five levels and two picks'))}</h2>
       <div class="table-scroll" role="region" aria-labelledby="bands" tabindex="0">
@@ -907,7 +938,7 @@ ${scores}
         { name: 'sudokUI', url: app(lang) },
         { name: lt.s('Sudoku difficulty rating'), url }
       ],
-      jsonLd: [article(lang, url, lt.s('Sudoku difficulty rating'), description)],
+      jsonLd: [article(lang, url, h1, description), checkerApp(lang, url, h1, description)],
       body,
       style: RATED_STYLE
     })

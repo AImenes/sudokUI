@@ -234,3 +234,117 @@ describe('the page', () => {
     }
   });
 });
+
+// what a search engine reads of the page (docs/search.md): a free checker
+// for any puzzle, said in its title, description and heading in each
+// language, every promise of them true of the page; the checker described
+// as a free web application, with nothing the page does not show; the
+// box and its explanation in the HTML itself; and links to it, from every
+// page and the home pages, in words that say what it is
+describe('the page in a search result', () => {
+  const pages = buildLearnPages({ rateScript: '/assets/ratePage-TEST.js' });
+  const COPY = [
+    {
+      lang: 'en',
+      url: '/sudoku-difficulty-rating/',
+      title: 'Sudoku difficulty rating checker: how hard is your puzzle?',
+      description: 'Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.',
+      h1: 'Sudoku difficulty checker',
+      nav: 'Difficulty rating',
+      home: 'Sudoku difficulty checker: rate any puzzle'
+    },
+    {
+      lang: 'nb',
+      url: '/nb/sudoku-difficulty-rating/',
+      title: 'Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er',
+      description: 'Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og vanskelighetsgraden etter HoDoKu, og lagre måleren som bilde.',
+      h1: 'Sjekk vanskelighetsgraden til en sudoku',
+      nav: 'Vanskelighetsgrad',
+      home: 'Sjekk vanskelighetsgraden til en sudoku'
+    },
+    {
+      lang: 'es',
+      url: '/es/sudoku-difficulty-rating/',
+      title: 'Dificultad del sudoku: comprueba qué nivel tiene el tuyo',
+      description: 'Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su puntuación HoDoKu, y guarda el indicador como imagen.',
+      h1: 'Calcula la dificultad de un sudoku',
+      nav: 'Dificultad',
+      home: 'Calcula la dificultad de un sudoku'
+    }
+  ] as const;
+  const page = (url: string) => pages.find((p) => p.url === url)!.html;
+  const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  const meta = (html: string, key: string) => new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)" />`).exec(html)?.[1];
+  const ld = (html: string) =>
+    [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as Record<string, any>);
+
+  it('says it is a free difficulty checker for any puzzle, in its title, description and heading, in every language', () => {
+    for (const c of COPY) {
+      const html = page(c.url);
+      expect(html, c.lang).toContain(`<title>${c.title}</title>`);
+      expect(c.title.length, c.lang).toBeLessThanOrEqual(60);
+      expect(meta(html, 'description'), c.lang).toBe(attr(c.description));
+      expect(c.description.length, c.lang).toBeLessThanOrEqual(160);
+      expect(html.match(/<h1>/g), c.lang).toHaveLength(1);
+      expect(html, c.lang).toContain(`<h1>${c.h1}</h1>`);
+      // the same to a chat app or a social site, at the page's own address
+      expect(meta(html, 'og:title'), c.lang).toBe(attr(c.title));
+      expect(meta(html, 'og:description'), c.lang).toBe(attr(c.description));
+      expect(meta(html, 'og:url'), c.lang).toBe(`https://sudokui.app${c.url}`);
+      expect(meta(html, 'og:image'), c.lang).toMatch(/^https:\/\/sudokui\.app\/og-card(\.nb|\.es)?\.png$/);
+      expect(meta(html, 'twitter:card'), c.lang).toBe('summary_large_image');
+      expect(html, c.lang).toContain(`<link rel="canonical" href="https://sudokui.app${c.url}" />`);
+    }
+    // every promise of the description is on the page: a box for any
+    // puzzle, the level and the rating, and the picture of the gauge
+    const en = page('/sudoku-difficulty-rating/');
+    expect(en).toContain('<p class="lead">Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.</p>');
+  });
+
+  it('describes the checker as a free web application, and nothing the page does not show', () => {
+    for (const c of COPY) {
+      const html = page(c.url);
+      const blocks = ld(html);
+      expect(blocks.map((b) => b['@type']), c.lang).toEqual(['Article', 'WebApplication', 'BreadcrumbList']);
+      const app = blocks[1];
+      expect(app, c.lang).toMatchObject({
+        '@context': 'https://schema.org',
+        name: c.h1,
+        description: c.description,
+        url: `https://sudokui.app${c.url}`,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Any',
+        isAccessibleForFree: true,
+        inLanguage: c.lang,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+      });
+      expect(blocks[0].headline, c.lang).toBe(c.h1);
+      // no stars, reviews or counts of users: the page shows none
+      expect(JSON.stringify(blocks), c.lang).not.toMatch(/aggregateRating|"review|ratingValue|ratingCount|interactionStatistic|userInteractionCount/);
+    }
+  });
+
+  it('has the box and the explanation in the HTML itself, in reading order, before any script runs', () => {
+    for (const c of COPY) {
+      const html = page(c.url);
+      // the page as a crawler that runs no script reads it
+      const text = html.replace(/<script[\s\S]*?<\/script>/g, '');
+      const order = ['<h1>', '<p class="lead">', '<h2 id="rate-your-puzzle">', '<form class="rate" id="rate">', '<label for="puzzle">', '<textarea id="puzzle"', '<button type="submit" class="cta">', '/privacy/">', '<h2 id="how-it-works">', '<h2 id="bands">', '<h2 id="scores">'];
+      const at = order.map((s) => text.indexOf(s));
+      for (const [i, s] of order.entries()) expect(at[i], `${c.lang}: ${s}`).toBeGreaterThan(-1);
+      expect([...at].sort((a, b) => a - b), c.lang).toEqual(at);
+    }
+  });
+
+  it('is linked from every page’s heading and footer, and from the home pages, in words that say what it is', async () => {
+    const { renderHome } = await import('../src/content/home');
+    const template = new TextDecoder().decode(readFileSync('index.html'));
+    for (const c of COPY) {
+      for (const p of pages.filter((p) => p.lang === c.lang)) {
+        expect(p.html, p.url).toContain(`<a href="${c.url}">${c.nav}</a>`);
+        expect(p.html, p.url).toContain(`<a href="${c.url}">${c.h1}</a>`);
+      }
+      expect(renderHome(template, c.lang), c.lang).toContain(`<li><a href="${c.url}">${c.home}</a></li>`);
+    }
+  });
+});
