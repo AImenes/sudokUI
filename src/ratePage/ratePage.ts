@@ -256,18 +256,18 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
       }
     });
     // Reveal the crux gives way, and Play this puzzle slides into its
-    // place (the crux's sentence, with its link, opens under it): the
-    // second click of a double click, or the second tap of a double tap,
-    // lands there a moment later and does nothing, rather than leave the
-    // page before the crux is read; judged by when the browser took each
+    // place (the crux's sentence, with its link, opens under it, and where
+    // that is below the screen the page scrolls to it, moving the page's
+    // own links under the pointer): the second click of a double click,
+    // or the second tap of a double tap, lands somewhere a moment later
+    // and does nothing, wherever it lands, rather than leave the page
+    // before the crux is read; judged by when the browser took each
     // press, so a busy phone that handles the second late is not fooled,
     // and the rest of a double click the visitor's system counts as one
-    // does nothing too. The picture's link and tick above do not move, and
-    // stay as they are
-    p.result.addEventListener(
+    // does nothing too
+    document.addEventListener(
       'click',
       (e) => {
-        if (!(e.target instanceof Element) || !e.target.closest('.rated-more, .rated-crux')) return;
         if (!secondHalf(cruxPress, e)) return;
         e.preventDefault();
         e.stopPropagation();
