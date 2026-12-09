@@ -35,7 +35,7 @@
  * The suite runs with the default fonts and with the wider ones of the CI
  * runner (tests/e2e/ci-fonts.conf).
  */
-import { test, expect, Page, Download, Locator } from '@playwright/test';
+import { test, expect, Page, Download, Locator, CDPSession } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { gaugeSvg, GAUGE_SCALE, type GaugePicture } from '../../src/ui/gaugeImage';
@@ -602,21 +602,35 @@ async function handOnUncounted(page: Page) {
   });
 }
 
-/** every click the page takes from now on: where it landed, when it was made (its timeStamp) and when the page got to it */
+type Click = { on: string; words: boolean; made: number; taken: number };
+
+/** every click the page takes from now on: where it landed (and whether on the tick's words), when it was made (its timeStamp) and when the page got to it */
 async function watchClicks(page: Page) {
   await page.addInitScript(() => {
-    const seen: { on: string; made: number; taken: number }[] = ((window as any).__clicks = []);
+    const seen: Click[] = ((window as any).__clicks = []);
     addEventListener(
       'click',
       (e) => {
         const t = e.target instanceof Element ? e.target : null;
         const on = t?.closest('.import-reveal') ? 'reveal' : t?.closest('.import-save-row') ? 'stack' : 'other';
-        seen.push({ on, made: e.timeStamp, taken: performance.now() });
+        seen.push({ on, words: !!t?.closest('.import-site span'), made: e.timeStamp, taken: performance.now() });
       },
       true
     );
   });
-  return () => page.evaluate(() => (window as any).__clicks.splice(0) as { on: string; made: number; taken: number }[]);
+  return () => page.evaluate(() => (window as any).__clicks.splice(0) as Click[]);
+}
+
+/** a press at a point, made at a time of the test's choosing (ms since the epoch), as a person's carries the time it was made however late the page gets to it */
+async function pressAt(cdp: CDPSession, how: 'click' | 'tap', x: number, y: number, made: number) {
+  if (how === 'tap') {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }], timestamp: (made - 10) / 1000 });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: made / 1000 });
+  } else {
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, timestamp: (made - 20) / 1000 });
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1, timestamp: (made - 10) / 1000 });
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1, timestamp: made / 1000 });
+  }
 }
 
 const DOUBLES = [
@@ -658,16 +672,41 @@ for (const { name, use, how } of DOUBLES) {
       await handOnUncounted(page);
       const { lines } = await watchApi(page);
       const downloads = watchDownloads(page);
+      const clicks = await watchClicks(page);
+      const cdp = await page.context().newCDPSession(page);
       for (const lang of ['en', 'nb', 'es'] as const) {
-        await start(page, { lang });
-        await openImport(page, lang);
-        await box(page, lang).fill(WAPO);
-        await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
-        await pressTwice(page, revealButton(page, lang), how);
-        await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
-        await page.waitForTimeout(1200);
-        await expect(tick(page, lang), lang).toBeChecked();
-        expect(downloads, lang).toEqual([]);
+        // the second press where the first was (at 1280 px in English and
+        // Spanish, the tick's words come there, as on the CI runner); and
+        // one that lands on the tick's words wherever the stack puts them,
+        // as a second tap a little off the first does on a phone, made
+        // 150 ms after the first however late the page gets to it
+        for (const aim of ['same spot', 'words'] as const) {
+          await start(page, { lang });
+          await openImport(page, lang);
+          await box(page, lang).fill(WAPO);
+          await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+          if (aim === 'same spot') await pressTwice(page, revealButton(page, lang), how);
+          else {
+            const r = (await revealButton(page, lang).boundingBox())!;
+            await clicks();
+            if (how === 'tap') await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+            else await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+            await ready(page, lang).waitFor({ timeout: 15_000 });
+            const made = await page.evaluate(() => performance.timeOrigin + (window as any).__clicks[0].made + 150);
+            const w = (await dialog(page, lang).locator('.import-site span').boundingBox())!;
+            await pressAt(cdp, how, w.x + w.width / 2, w.y + w.height / 2, made);
+          }
+          await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
+          await page.waitForTimeout(1200);
+          await expect(tick(page, lang), `${lang}, ${aim}`).toBeChecked();
+          expect(downloads, `${lang}, ${aim}`).toEqual([]);
+          if (aim === 'words') {
+            // the case took hold: the second press on the tick's words, made within SETTLE_MS of Reveal's
+            const [reveal, second] = await clicks();
+            expect([reveal.on, second.on, second.words], lang).toEqual(['reveal', 'stack', true]);
+            expect(second.made - reveal.made, lang).toBeLessThan(SETTLE_MS);
+          }
+        }
       }
       // a press of its own on the words, handed on uncounted, turns the tick, and back
       const words = dialog(page, 'es').locator('.import-site span');
@@ -1412,7 +1451,11 @@ const placeOf = (modal: Locator, which: 'button' | 'stack') =>
       /** how far under the box it starts: a stack centred on Load reaches up into the gap over Load's row, never onto the box */
       underBox: Math.round((e.top - area.bottom) * 10) / 10,
       /** how far above Load's top it reaches */
-      above: Math.round((l.top - e.top) * 10) / 10
+      above: Math.round((l.top - e.top) * 10) / 10,
+      /** and how far below Load's foot */
+      below: Math.round((e.bottom - l.bottom) * 10) / 10,
+      /** how much taller than Load it is */
+      taller: Math.round((e.height - l.height) * 10) / 10
     };
   }, which);
 
@@ -1424,10 +1467,16 @@ function holdsTheRule(p: Place, what: string, { mustBeUnder = false } = {}) {
   if (mustBeUnder) expect(p.under, `${what}: under Load on a zoomed phone`).toBe(true);
   // (within a pixel of fitting, the browser's rounding of the words decides)
   else if (Math.abs(p.slack) >= 1) expect(p.beside, `${what}: beside Load exactly when it fits there (${p.slack} px to spare)`).toBe(p.slack > 0);
-  // centred on Load, or, for a stack taller than the gap over Load's row
-  // allows (the tick under the link, on a phone), reaching as high as it
-  // may, 8 px above Load, and the rest below
-  if (p.beside && p.middle > 1) expect(p.above, `${what}: centred on Load, or as high as it may reach (${p.middle} px off centre)`).toBeCloseTo(8, 0);
+  // centred on Load: reaching as far above it as below, by half of how
+  // much taller than Load it is; but never more than 8 px above it (the
+  // gap over Load's row allows that much, clear of the box), the rest
+  // below (the tick under the link, on a phone). So a stack off centre is
+  // off by no more than the rule makes it
+  if (p.beside) {
+    const up = p.taller > 0 ? Math.min(8, p.taller / 2) : p.taller / 2;
+    expect(Math.abs(p.above - up), `${what}: ${p.above} px above Load, ${up} by the rule (${p.middle} px off centre)`).toBeLessThanOrEqual(1);
+    expect(Math.abs(p.below - (p.taller - up)), `${what}: ${p.below} px below Load, ${p.taller - up} by the rule`).toBeLessThanOrEqual(1);
+  }
   expect(p.fromRight, `${what}: right-aligned`).toBeLessThanOrEqual(1);
   expect(p.fromRight).toBeGreaterThanOrEqual(-0.5);
   expect(p.broken, `${what}: words whole`).toBe(0);
