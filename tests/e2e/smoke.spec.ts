@@ -3938,7 +3938,7 @@ test.describe('the HoDoKu rating in the top bar', () => {
   const LANGS = [
     { path: '/', word: 'HoDoKu rating' },
     { path: '/nb/', word: 'HoDoKu-vanskelighetsgrad' },
-    { path: '/es/', word: 'Puntuación HoDoKu' }
+    { path: '/es/', word: 'Dificultad HoDoKu' }
   ];
 
   /** the page's uncaught errors, a ResizeObserver loop among them */

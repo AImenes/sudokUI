@@ -1957,7 +1957,7 @@ describe('the privacy page', () => {
     const GAUGE = {
       en: ['or a picture of the rating gauge, from Import or the rating page)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures, whether made in the Share dialog, in Import or on the rating page), is remembered on your device for the next picture'],
       nb: ['eller et bilde av vanskelighetsmåleren, fra Importer eller nettsiden «Vanskelighetsgrad i sudoku»)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, nivået og HoDoKu-vanskelighetsgraden og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene, enten det gjøres i delingsvinduet, i Importer eller på nettsiden «Vanskelighetsgrad i sudoku»), huskes på enheten din til neste bilde'],
-      es: ['o una imagen del indicador de dificultad, desde Importar o la página de dificultad)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir, en Importar o en la página de dificultad), se recuerda en tu dispositivo para la próxima imagen']
+      es: ['o una imagen del indicador de dificultad, desde Importar o la página de dificultad)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la dificultad HoDoKu y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir, en Importar o en la página de dificultad), se recuerda en tu dispositivo para la próxima imagen']
     };
     for (const lang of HOME_LANGS) {
       const share = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes(GAUGE[lang][0])));
@@ -1997,9 +1997,9 @@ describe('the privacy page', () => {
       ],
       es: [
         'Consultar la dificultad de un sudoku en Importar',
-        'la app calcula su nivel y su puntuación HoDoKu en tu dispositivo, y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues',
+        'la app calcula su nivel y su dificultad HoDoKu en tu dispositivo, y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues',
         'Cuando muestra una, la app envía una línea mientras estás en línea: que se consultó una dificultad, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
-        'Ni el sudoku, ni su puntuación, ni de dónde vino',
+        'Ni el sudoku, ni su dificultad HoDoKu, ni de dónde vino',
         'Un sudoku pegado sin pulsar «Ver dificultad» no envía nada',
         'La línea se envía una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más',
         'qué sudokus se han contado se recuerda solo en memoria, así que no se guarda nada en tu dispositivo',
@@ -2059,9 +2059,9 @@ describe('the privacy page', () => {
       ],
       es: [
         'Consultar la dificultad de un sudoku en la página de dificultad',
-        'calcula la dificultad de un sudoku que pegas cuando pulsas «Puntuar este sudoku», con el propio motor de la app, en tu dispositivo: la página descarga el motor solo entonces, y el sudoku nunca se envía a ningún sitio',
+        'calcula la dificultad de un sudoku que pegas cuando pulsas «Calcular la dificultad», con el propio motor de la app, en tu dispositivo: la página descarga el motor solo entonces, y el sudoku nunca se envía a ningún sitio',
         'que se consultó una dificultad, el nivel mostrado, que fue esta página, y la versión de la app',
-        'Ni el sudoku, ni su puntuación, ni su paso clave, ni de dónde vino',
+        'Ni el sudoku, ni su dificultad HoDoKu, ni su paso clave, ni de dónde vino',
         '«Ver el paso clave» no envía nada',
         '«Dejar este dispositivo fuera del recuento», para no enviar nada si está encendido',
         'Sin conexión, no se envía ni se guarda nada'
@@ -2802,7 +2802,7 @@ describe('the owner’s papers that list what the app sends', () => {
     const [en, nb, es] = blocks.map((b) => b[2]);
     expect(en).toContain("two short anonymous lines per game, one when you share and one when Import shows a pasted puzzle's rating");
     expect(nb).toContain('to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser vanskelighetsgraden til en oppgave du har limt inn');
-    expect(es).toContain('dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la puntuación de un sudoku que has pegado');
+    expect(es).toContain('dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la dificultad de un sudoku que has pegado');
   });
 
   it('the analytics runbook names every event and every kind of share the Worker takes', () => {

@@ -142,13 +142,13 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
       over: 'El calendario de {year} se ha cerrado. Una casilla que hayas empezado se queda en la app, y puedes terminarla.'
     },
     doorsHeading: 'Las 24 casillas',
-    doorsNote: 'Cada casilla muestra su día, su nivel y su puntuación HoDoKu. Una casilla abierta te lleva a su sudoku en sudokUI.',
+    doorsNote: 'Cada casilla muestra su día, su nivel y su dificultad HoDoKu. Una casilla abierta te lleva a su sudoku en sudokUI.',
     door: 'Casilla',
     state: { locked: 'Bloqueada', open: 'Abierta', today: 'Hoy', closed: 'Cerrada' },
     howHeading: 'Cómo funciona',
     how: [
       'Una casilla se abre en su día, a medianoche según tu propio reloj, y sigue abierta hasta el 31 de diciembre, así que puedes recuperar un día que te hayas saltado. Una casilla cuyo día no ha llegado está bloqueada: ningún enlace ni dirección la abre antes de tiempo.',
-      'En la casilla 1 hay un sudoku con una puntuación HoDoKu de unos 100, y en la casilla 24 uno de unos {top}; cada casilla tiene una puntuación más alta que la anterior. Las casillas 1 a {easy} son de nivel Fácil: solo únicos. Las casillas {medium} a 24 son de nivel Medio: piden además candidatos bloqueados, parejas o ternas. Cada casilla muestra su nivel y su puntuación, así que sabes lo que viene.',
+      'En la casilla 1 hay un sudoku con una dificultad HoDoKu de unos 100, y en la casilla 24 uno de unos {top}; cada casilla tiene una dificultad más alta que la anterior. Las casillas 1 a {easy} son de nivel Fácil: solo únicos. Las casillas {medium} a 24 son de nivel Medio: piden además candidatos bloqueados, parejas o ternas. Cada casilla muestra su nivel y su dificultad, así que sabes lo que viene.',
       'Si resuelves una casilla sin usar nada del cuadro Ayuda, como las pistas, las revisiones o los candidatos automáticos, puedes enviar tu tiempo desde la pantalla de victoria y ver qué lugar ocupa entre los de todos, el día de su casilla y hasta una semana después.',
       'A partir del 1 de enero el calendario está cerrado. Una casilla que hayas empezado se queda en la app, y puedes terminarla.'
     ],
@@ -156,7 +156,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     daily: 'Juega al sudoku del día',
     inApp: 'A partir del 1 de noviembre, el calendario también está en sudokUI, en Nuevo. Sus casillas se abren a partir del 1 de diciembre.',
     imageAlt: 'El calendario de adviento {year} de sudokUI: 24 casillas, algo más difícil cada día.',
-    item: 'Casilla {door}, {date}: {level}, puntuación HoDoKu {score}'
+    item: 'Casilla {door}, {date}: {level}, dificultad HoDoKu {score}'
   }
 };
 

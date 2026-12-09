@@ -754,19 +754,19 @@ const es: LearnLocale = {
     "Nightmare": "redes forzadas y Exocets"
   },
   "rating": {
-    "summary": "sudokUI puntúa un sudoku resolviéndolo como lo haría una persona. En cada paso usa la técnica más fácil que permite avanzar y suma la puntuación de esa técnica. El total es la puntuación HoDoKu del sudoku.",
+    "summary": "sudokUI calcula la dificultad de un sudoku resolviéndolo como lo haría una persona. En cada paso usa la técnica más fácil que permite avanzar y suma los puntos de esa técnica. El total es la dificultad HoDoKu del sudoku.",
     "points": [
       {
         "title": "La técnica más fácil, primero",
-        "text": "Las técnicas se prueban en un orden fijo, desde los únicos hasta las redes forzadas, y se aplica la primera que funciona. Por eso la puntuación mide una ruta hecha con los pasos más fáciles disponibles, no la ruta más ingeniosa."
+        "text": "Las técnicas se prueban en un orden fijo, desde los únicos hasta las redes forzadas, y se aplica la primera que funciona. Por eso la dificultad mide una ruta hecha con los pasos más fáciles disponibles, no la ruta más ingeniosa."
       },
       {
-        "title": "Puntuaciones compatibles con HoDoKu",
-        "text": "Las puntuaciones y el orden de búsqueda son los predeterminados de HoDoKu para todas las técnicas que ambos comparten; HoDoKu es el analizador de sudokus de referencia. Un Único desnudo cuesta 4; un X-Wing, 140; una Forcing Net, 700. El resolvedor de sudokUI también conoce técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa, con puntuaciones cercanas a las de sus parientes más próximos. Usa Death Blossom, que HoDoKu tiene desactivada por defecto, y le faltan los peces Franken con aleta de HoDoKu. Así, la puntuación HoDoKu sigue la escala y las reglas de HoDoKu, pero en muchos sudokus no es el número que da el propio HoDoKu, y a veces tampoco el nivel."
+        "title": "Puntos compatibles con HoDoKu",
+        "text": "Los puntos y el orden de búsqueda son los predeterminados de HoDoKu para todas las técnicas que ambos comparten; HoDoKu es el analizador de sudokus de referencia. Un Único desnudo cuesta 4; un X-Wing, 140; una Forcing Net, 700. El resolvedor de sudokUI también conoce técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa, con puntos cercanos a los de sus parientes más próximos. Usa Death Blossom, que HoDoKu tiene desactivada por defecto, y le faltan los peces Franken con aleta de HoDoKu. Así, la dificultad HoDoKu sigue la escala y las reglas de HoDoKu, pero en muchos sudokus no es el número que da el propio HoDoKu, y a veces tampoco el nivel."
       },
       {
         "title": "Por qué el número puede diferir del de HoDoKu",
-        "text": "La puntuación suma los pasos de la única ruta que sigue el resolvedor. Donde varios pasos valen los mismos puntos, el resolvedor puede tomar uno que hace más, como un bucle que coloca un número en lugar de uno que solo elimina candidatos, y un paso que hace más puede acortar la ruta. Así, el mismo sudoku puede puntuar más bajo aquí que en el propio HoDoKu. La puntuación que se muestra también sigue tu ajuste de unicidad: con las técnicas de unicidad desactivadas, el sudoku se puntúa sin ellas, como lo juegas tú."
+        "text": "La dificultad es la suma de los pasos de la única ruta que sigue el resolvedor. Donde varios pasos valen los mismos puntos, el resolvedor puede tomar uno que hace más, como un bucle que coloca un número en lugar de uno que solo elimina candidatos, y un paso que hace más puede acortar la ruta. Así, el mismo sudoku puede tener aquí una dificultad más baja que en el propio HoDoKu. La dificultad que se muestra también sigue tu ajuste de unicidad: con las técnicas de unicidad desactivadas, se calcula sin ellas, como lo juegas tú."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -774,11 +774,11 @@ const es: LearnLocale = {
       },
       {
         "title": "Principiante y Pesadilla",
-        "text": "Nueva partida también ofrece dos opciones más acotadas: Principiante, los sudokus de nivel Fácil con 400 puntos o menos, y Pesadilla, los de nivel Extremo con más de 3000 puntos. Deciden qué sudokus te tocan, pero el nivel que muestra un sudoku sigue siendo uno de los cinco."
+        "text": "Nueva partida también ofrece dos opciones más acotadas: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. Deciden qué sudokus te tocan, pero el nivel que muestra un sudoku sigue siendo uno de los cinco."
       },
       {
-        "title": "Puntúa cualquier sudoku",
-        "text": "Importa un sudoku de 81 caracteres o escríbelo a mano. sudokUI comprueba primero que tiene exactamente una solución y después lo puntúa, antes de que empieces a jugar."
+        "title": "Calcula la dificultad de cualquier sudoku",
+        "text": "Importa un sudoku de 81 caracteres o escríbelo a mano. sudokUI comprueba primero que tiene exactamente una solución y después calcula su dificultad, antes de que empieces a jugar."
       }
     ],
     "solveTimeNote": "Referencias aproximadas a partir de los tiempos típicos que comunican los jugadores en línea, repartidas como se reparten los tiempos de resolución: la mayoría cerca del centro y una larga cola detrás. La marca de Clase mundial la fijan los jugadores de campeonato. Escribir tus propias anotaciones lleva más tiempo que usar candidatos automáticos, y el papel, más todavía, así que cada forma de resolver tiene su propia tabla. Los sudokus de Principiante y de Pesadilla tienen filas propias, así que las filas de Fácil y de Extremo son para el resto de esos niveles. Un sudoku en lo más alto de su nivel lleva más tiempo que uno en lo más bajo.",
@@ -814,7 +814,7 @@ const es: LearnLocale = {
         "heading": "El orden que pide el sudoku",
         "paragraphs": [
           "Primero los únicos, hasta que no quede ninguno. Después los pares de caja, punteros y reclamantes, que no cuestan nada una vez puestas las notas de esquina. Luego los pares y tríos desnudos y ocultos en las líneas. Solo cuando todo eso se ha agotado rellenan los mejores jugadores los candidatos que faltan, y los rellenan en toda la cuadrícula a la vez, nunca casilla por casilla.",
-          "Con los candidatos puestos, la búsqueda se amplía: X-Wings, Skyscrapers y kites sobre un solo número; después, XY-Wings y W-Wings sobre casillas bivalor; después, cadenas. Es el mismo orden que sigue el resolvedor de sudokUI cuando puntúa un sudoku, y por eso la guía de técnicas está ordenada así y una pista nombra la técnica más fácil que funciona, nunca una más difícil.",
+          "Con los candidatos puestos, la búsqueda se amplía: X-Wings, Skyscrapers y kites sobre un solo número; después, XY-Wings y W-Wings sobre casillas bivalor; después, cadenas. Es el mismo orden que sigue el resolvedor de sudokUI cuando calcula la dificultad de un sudoku, y por eso la guía de técnicas está ordenada así y una pista nombra la técnica más fácil que funciona, nunca una más difícil.",
           "El orden es una escalera que se sube desde abajo cada vez, no una secuencia que se recorre una sola vez. Tras cualquier éxito en un peldaño más alto, sea un par puntero, un par oculto o un X-Wing, vuelve directamente a los únicos: una eliminación suele liberar un único, y ese único libera tres más. Nadie sigue buscando X-Wings mientras hay un único disponible. El resolvedor trabaja igual: después de cada paso vuelve a empezar por la técnica más fácil."
         ]
       },
@@ -857,7 +857,7 @@ const es: LearnLocale = {
         {
           "heading": "¿Qué dificultad tiene?",
           "paragraphs": [
-            "El sudoku del día suele ser Medio o Difícil. Su nivel de dificultad y su puntuación HoDoKu se muestran en la barra superior, como en cualquier otro sudoku."
+            "El sudoku del día suele ser Medio o Difícil. Su nivel y su dificultad HoDoKu se muestran en la barra superior, como en cualquier otro sudoku."
           ]
         },
         {
@@ -870,7 +870,7 @@ const es: LearnLocale = {
       ],
       "cta": "Juega al sudoku del día",
       "related": [
-        "Cómo funciona la puntuación HoDoKu",
+        "Cómo se calcula la dificultad HoDoKu",
         "Todas las técnicas explicadas"
       ]
     },
@@ -916,47 +916,47 @@ const es: LearnLocale = {
       "puzzleBox": "Resolver este sudoku",
       "related": [
         "Todas las técnicas explicadas",
-        "Cómo funciona la puntuación HoDoKu"
+        "Cómo se calcula la dificultad HoDoKu"
       ]
     },
     "/hodoku/": {
       "name": "HoDoKu",
-      "title": "Sudoku puntuado como en HoDoKu, en tu navegador | sudokUI",
-      "description": "sudokUI puntúa y explica sudokus con los puntos y el orden de HoDoKu en cualquier navegador: móvil, tableta, Mac o PC. Sin instalar; funciona sin conexión.",
-      "h1": "Puntuaciones compatibles con HoDoKu, en tu navegador",
-      "lead": "sudokUI puntúa y explica los sudokus como lo hace HoDoKu, sin instalar nada. Funciona en cualquier navegador, en el móvil, la tableta o el ordenador, y sigue funcionando sin conexión.",
+      "title": "Sudoku: dificultad como en HoDoKu, en tu navegador | sudokUI",
+      "description": "sudokUI mide y explica la dificultad del sudoku con los puntos y el orden de HoDoKu en cualquier navegador: móvil, tableta, Mac o PC, incluso sin conexión.",
+      "h1": "Dificultad compatible con HoDoKu, en tu navegador",
+      "lead": "sudokUI mide la dificultad de los sudokus y los explica como lo hace HoDoKu, sin instalar nada. Funciona en cualquier navegador, en el móvil, la tableta o el ordenador, y sigue funcionando sin conexión.",
       "sections": [
         {
           "heading": "Qué es HoDoKu",
           "paragraphs": [
-            "HoDoKu es un programa gratuito de Bernhard Hobiger para generar, resolver, practicar y analizar sudokus, escrito en Java y publicado bajo la GPLv3. Su catálogo de técnicas y sus puntuaciones se convirtieron en una referencia habitual para puntuar la dificultad de un sudoku. La última versión, la 2.2, es de 2012."
+            "HoDoKu es un programa gratuito de Bernhard Hobiger para generar, resolver, practicar y analizar sudokus, escrito en Java y publicado bajo la GPLv3. Su catálogo de técnicas y sus puntuaciones se convirtieron en una referencia habitual para medir la dificultad de un sudoku. La última versión, la 2.2, es de 2012."
           ]
         },
         {
           "heading": "Qué comparte sudokUI con HoDoKu",
           "paragraphs": [
-            "sudokUI usa la puntuación y el orden de búsqueda predeterminados de HoDoKu para todas las técnicas que ambos comparten, y puntúa un sudoku de la misma manera: lo resuelve con la primera técnica que funciona en cada paso y suma las puntuaciones. El total es la puntuación HoDoKu.",
-            "Los cinco niveles de dificultad también son los de HoDoKu, con sus mismos límites: Fácil (800), Medio (1000), Difícil (1600), Injusto (1800) y Extremo sin límite. El nivel de un sudoku es el más alto entre los de las técnicas de su ruta de resolución, subido mientras su puntuación supere el límite, como en HoDoKu."
+            "sudokUI usa los puntos y el orden de búsqueda predeterminados de HoDoKu para todas las técnicas que ambos comparten, y calcula la dificultad de un sudoku de la misma manera: lo resuelve con la primera técnica que funciona en cada paso y suma los puntos. El total es la dificultad HoDoKu.",
+            "Los cinco niveles también son los de HoDoKu, con sus mismos límites: Fácil (800), Medio (1000), Difícil (1600), Injusto (1800) y Extremo sin límite. El nivel de un sudoku es el más alto entre los de las técnicas de su ruta de resolución, subido mientras su dificultad HoDoKu supere el límite, como en HoDoKu."
           ]
         },
         {
           "heading": "En qué se diferencian",
           "paragraphs": [
             "sudokUI es un proyecto independiente y no tiene relación con HoDoKu.",
-            "Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, con puntuaciones cercanas a las de sus parientes más próximos, y deja fuera algunas de HoDoKu, como los peces Franken con aleta, los peces mutantes y los peces Kraken, y usa Death Blossom, que HoDoKu tiene desactivada por defecto. En muchos sudokus entra en juego algo de esto, y entonces la ruta, la puntuación y a veces el nivel pueden ser distintos de los de HoDoKu.",
-            "Nueva partida también ofrece dos opciones más acotadas que HoDoKu no tiene: Principiante, los sudokus de nivel Fácil con 400 puntos o menos, y Pesadilla, los de nivel Extremo con más de 3000 puntos. El nivel de un sudoku siempre es uno de los cinco de HoDoKu."
+            "Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, con puntos cercanos a los de sus parientes más próximos, y deja fuera algunas de HoDoKu, como los peces Franken con aleta, los peces mutantes y los peces Kraken, y usa Death Blossom, que HoDoKu tiene desactivada por defecto. En muchos sudokus entra en juego algo de esto, y entonces la ruta, la dificultad y a veces el nivel pueden ser distintos de los de HoDoKu.",
+            "Nueva partida también ofrece dos opciones más acotadas que HoDoKu no tiene: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. El nivel de un sudoku siempre es uno de los cinco de HoDoKu."
           ]
         },
         {
           "heading": "El mismo sudoku en los dos",
           "paragraphs": [
-            "Un sudoku escrito como 81 caracteres funciona en los dos programas. Pégalo en la ventana Importar de sudokUI para ver su puntuación, su ruta de resolución completa y todas las técnicas disponibles en cualquier posición."
+            "Un sudoku escrito como 81 caracteres funciona en los dos programas. Pégalo en la ventana Importar de sudokUI para ver su dificultad, su ruta de resolución completa y todas las técnicas disponibles en cualquier posición."
           ]
         }
       ],
       "cta": "Abre sudokUI",
       "related": [
-        "Cómo funciona la puntuación HoDoKu",
+        "Cómo se calcula la dificultad HoDoKu",
         "Puntuación de cada técnica",
         "La web de HoDoKu"
       ]
@@ -970,7 +970,7 @@ const es: LearnLocale = {
     "Fish": "Peces",
     "Wings and other patterns": "Wings y otros patrones",
     "Uniqueness": "Unicidad",
-    "Solving and rating": "Resolución y puntuación"
+    "Solving and rating": "Resolución y dificultad"
   },
   "glossary": {
     "cell": {
@@ -1710,7 +1710,7 @@ const es: LearnLocale = {
       "aka": [
         "estrategia"
       ],
-      "definition": "Un patrón lógico con nombre que justifica una colocación o una eliminación, como un único oculto o un X-Wing. Cada técnica tiene una puntuación que cuenta para la puntuación del sudoku."
+      "definition": "Un patrón lógico con nombre que justifica una colocación o una eliminación, como un único oculto o un X-Wing. Cada técnica tiene una puntuación que cuenta para la dificultad del sudoku."
     },
     "technique-score": {
       "term": "puntuación de técnica",
@@ -1734,21 +1734,19 @@ const es: LearnLocale = {
       "definition": "El paso más costoso de la ruta de resolución: aquel cuya técnica tiene la puntuación más alta o, si hay empate, el primero de ellos. sudokUI lo marca en la lista de Pasos."
     },
     "rating": {
-      "term": "puntuación",
+      "term": "dificultad HoDoKu",
       "aka": [
-        "puntuación HoDoKu",
-        "puntuación de dificultad",
-        "puntuación del sudoku"
+        "dificultad",
+        "dificultad del sudoku"
       ],
-      "definition": "La dificultad de un sudoku expresada como número, llamada puntuación HoDoKu: la suma de las puntuaciones de técnica de cada paso de la ruta de resolución. Las puntuaciones y el orden de resolución siguen a HoDoKu, pero el resolvedor de sudokUI conoce algunas técnicas que HoDoKu no tiene, así que en muchos sudokus el número es distinto del que da el propio HoDoKu."
+      "definition": "La dificultad de un sudoku expresada como número, llamada dificultad HoDoKu: la suma de las puntuaciones de técnica de cada paso de la ruta de resolución. Las puntuaciones y el orden de resolución siguen a HoDoKu, pero el resolvedor de sudokUI conoce algunas técnicas que HoDoKu no tiene, así que en muchos sudokus el número es distinto del que da el propio HoDoKu."
     },
     "difficulty-band": {
       "term": "nivel de dificultad",
       "aka": [
-        "nivel",
-        "grado de dificultad"
+        "nivel"
       ],
-      "definition": "Uno de los cinco niveles de dificultad de HoDoKu: Fácil, Medio, Difícil, Injusto y Extremo. El nivel de un sudoku es el más alto entre los de las técnicas de su ruta de resolución, subido un nivel cada vez mientras su puntuación total supere el límite del nivel: 800, 1000, 1600 y 1800, como en HoDoKu. Nueva partida también ofrece Principiante, los sudokus de nivel Fácil con 400 puntos o menos, y Pesadilla, los de nivel Extremo con más de 3000 puntos."
+      "definition": "Uno de los cinco niveles de dificultad de HoDoKu: Fácil, Medio, Difícil, Injusto y Extremo. El nivel de un sudoku es el más alto entre los de las técnicas de su ruta de resolución, subido un nivel cada vez mientras su dificultad HoDoKu supere el límite del nivel: 800, 1000, 1600 y 1800, como en HoDoKu. Nueva partida también ofrece Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con más de 3000."
     },
     "brute-force": {
       "term": "fuerza bruta",
@@ -1762,7 +1760,7 @@ const es: LearnLocale = {
     "hodoku": {
       "term": "HoDoKu",
       "aka": [],
-      "definition": "Un programa de sudoku gratuito y de código abierto (GPLv3) escrito en Java por Bernhard Hobiger, conocido por su resolvedor, su guía de técnicas y sus puntuaciones de dificultad. sudokUI toma de HoDoKu las puntuaciones de las técnicas, el orden de resolución y los cinco niveles de dificultad. Su resolvedor también conoce técnicas que HoDoKu no tiene, así que su puntuación HoDoKu sigue la escala de HoDoKu, pero no siempre es el número de HoDoKu."
+      "definition": "Un programa de sudoku gratuito y de código abierto (GPLv3) escrito en Java por Bernhard Hobiger, conocido por su resolvedor, su guía de técnicas y su forma de medir la dificultad. sudokUI toma de HoDoKu las puntuaciones de las técnicas, el orden de resolución y los cinco niveles de dificultad. Su resolvedor también conoce técnicas que HoDoKu no tiene, así que su dificultad HoDoKu sigue la escala de HoDoKu, pero no siempre es el número de HoDoKu."
     }
   },
   "intuition": {
@@ -2012,7 +2010,7 @@ const es: LearnLocale = {
           },
           {
             "when": "Desde entonces",
-            "what": "Se imponen las ideas que unifican: los conjuntos casi bloqueados muestran que los wings doblados son una sola regla, la lógica de conjuntos muestra que los peces, los subconjuntos y las cadenas son una sola idea de recuento, y la puntuación de Sudoku Explainer se convierte en la vara de medir común de la dificultad."
+            "what": "Se imponen las ideas que unifican: los conjuntos casi bloqueados muestran que los wings doblados son una sola regla, la lógica de conjuntos muestra que los peces, los subconjuntos y las cadenas son una sola idea de recuento, y la escala de Sudoku Explainer se convierte en la vara de medir común de la dificultad."
           }
         ]
       },
@@ -2041,12 +2039,12 @@ const es: LearnLocale = {
     "Most worth learning first": "Primero las que más vale aprender",
     "In the order the solver tries them: a technique is only needed once everything above it has run dry.": "En el orden en que las prueba el resolvedor: una técnica solo hace falta cuando todas las anteriores ya no dan más de sí.",
     "The techniques that turn up in the most puzzles sudokUI generates, whatever their difficulty.": "Las técnicas que aparecen con más frecuencia en los sudokus que genera sudokUI, sea cual sea su dificultad.",
-    "How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.": "Con qué frecuencia se necesita una técnica, ponderada por lo que suma a la puntuación. Dificultad y frecuencia son cosas distintas: una técnica difícil que aparece a menudo compensa el esfuerzo de aprenderla, y esas van primero.",
+    "How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.": "Con qué frecuencia se necesita una técnica, ponderada por lo que suma a la dificultad. Dificultad y frecuencia son cosas distintas: una técnica difícil que aparece a menudo compensa el esfuerzo de aprenderla, y esas van primero.",
     "Learn next": "Aprender a continuación",
     "Learn next first": "Primero lo que toca aprender",
     "The techniques most worth learning that you have used least on your own. Every move you make is credited with the easiest technique that justifies it, and a technique you have played unaided moves down the list. Your play stays on this device.": "Las técnicas que más vale aprender y que menos has usado por tu cuenta. Cada movimiento que haces se atribuye a la técnica más fácil que lo justifica, y una técnica que has jugado sin ayuda baja en la lista. Tu juego se queda en este dispositivo.",
     "Your play: {n} unaided, {h} from hints": "Tu juego: {n} por tu cuenta, {h} con pistas",
-    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Se suma a la puntuación HoDoKu de un sudoku cada vez que el resolvedor necesita esta técnica",
+    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Se suma a la dificultad HoDoKu de un sudoku cada vez que el resolvedor necesita esta técnica",
     "Needed in {freq}": "Se necesita en {freq}",
     "Never needed": "Nunca se necesita",
     "Why it works": "Por qué funciona",
@@ -2120,7 +2118,7 @@ const es: LearnLocale = {
     "Sudoku techniques": "Técnicas de sudoku",
     "{name}: sudoku technique explained": "{name}: técnica de sudoku explicada",
     "{what} Why it works, how to spot it, and a puzzle to practise on.": "{what} Por qué funciona, cómo detectarla y un sudoku para practicarla.",
-    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "Cómo funciona {name} en el sudoku: el patrón, por qué es válido y cómo detectarlo. Técnica de nivel {level}, puntuación {score}.",
+    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "Cómo funciona {name} en el sudoku: el patrón, por qué es válido y cómo detectarlo. Técnica de nivel {level}, {score} puntos.",
     "{name} in sudoku": "{name} en el sudoku",
     "rating cost {score}": "suma {score} puntos",
     "also called {list}": "otros nombres: {list}",
@@ -2133,10 +2131,10 @@ const es: LearnLocale = {
     "sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.": "sudokUI genera un sudoku que necesita {name} y te lleva directamente a la posición donde se aplica. Las pistas dibujan el patrón en el tablero y explican el paso.",
     "Practice {name}": "Practica {name}",
     "Open in the app's guide": "Ábrela en la guía de la app",
-    "In a puzzle's HoDoKu rating": "En la puntuación HoDoKu de un sudoku",
-    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Cada vez que el resolvedor necesita {name}, la puntuación HoDoKu del sudoku aumenta en {score}. Es una técnica de nivel {level}.",
+    "In a puzzle's HoDoKu rating": "En la dificultad HoDoKu de un sudoku",
+    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Cada vez que el resolvedor necesita {name}, la dificultad HoDoKu del sudoku aumenta en {score}. Es una técnica de nivel {level}.",
     "It is needed in {freq} that sudokUI generates.": "Se necesita en {freq} que genera sudokUI.",
-    "How the HoDoKu rating works": "Cómo funciona la puntuación HoDoKu",
+    "How the HoDoKu rating works": "Cómo se calcula la dificultad HoDoKu",
     "More {family}": "Otras técnicas de la familia: {family}",
     "Sudoku solving techniques: all {n} explained": "Técnicas de sudoku: las {n} explicadas una a una",
     "All {n} sudoku solving techniques explained in plain words, from Naked Single to Exocet, grouped by family. Practise {p} of them free in the app.": "Las {n} técnicas para resolver sudokus explicadas con sencillez, del Único desnudo al Exocet y agrupadas por familias. Practica {p} de ellas gratis en la app.",
@@ -2145,7 +2143,7 @@ const es: LearnLocale = {
     "Play sudokUI": "Juega en sudokUI",
     "How they fit together": "Cómo encajan entre sí",
     "Worth learning first": "Qué aprender primero",
-    "How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.": "Con qué frecuencia se necesita cada técnica, ponderada por lo que suma a la puntuación, en los {sample} sudokus que sudokUI ha generado y puntuado. Dificultad y frecuencia son cosas distintas: una técnica difícil que aparece a menudo compensa el esfuerzo de aprenderla.",
+    "How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.": "Con qué frecuencia se necesita cada técnica, ponderada por lo que suma a la dificultad, en los {sample} sudokus que sudokUI ha generado y evaluado. Dificultad y frecuencia son cosas distintas: una técnica difícil que aparece a menudo compensa el esfuerzo de aprenderla.",
     "{level}, needed in {freq}": "{level}, se necesita en {freq}",
     "Sudoku glossary: every solving term explained": "Glosario de sudoku: todos los términos explicados",
     "Plain-English definitions of sudoku solving terms: candidates, strong and weak links, conjugate pairs, almost locked sets, fins, deadly patterns and more.": "Definiciones sencillas de los términos del sudoku: candidatos, enlaces fuertes y débiles, pares conjugados, conjuntos casi bloqueados, aletas y más.",
@@ -2161,12 +2159,12 @@ const es: LearnLocale = {
     "Open in the app": "Abrir en la app",
     "All techniques": "Todas las técnicas",
     "Sudoku difficulty rating checker: how hard is your puzzle?": "Dificultad del sudoku: comprueba qué nivel tiene el tuyo",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su puntuación HoDoKu, y guarda el indicador como imagen.",
-    "Sudoku difficulty rating": "Puntuación de dificultad del sudoku",
+    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su dificultad HoDoKu, y guarda el indicador como imagen.",
+    "Sudoku difficulty rating": "Dificultad del sudoku",
     "Sudoku difficulty checker": "Calcula la dificultad de un sudoku",
-    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Pega cualquier sudoku y mira lo difícil que es: su nivel, de Fácil a Extremo, y su puntuación HoDoKu, en un indicador que puedes guardar como imagen. Es gratis y no hay que instalar nada.",
-    "Rate your own sudoku": "Puntúa tu propio sudoku",
-    "Rate this puzzle": "Puntuar este sudoku",
+    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Pega cualquier sudoku y mira lo difícil que es: su nivel, de Fácil a Extremo, y su dificultad HoDoKu, en un indicador que puedes guardar como imagen. Es gratis y no hay que instalar nada.",
+    "Rate your own sudoku": "Calcula la dificultad de tu sudoku",
+    "Rate this puzzle": "Calcular la dificultad",
     "Paste a puzzle: 81 characters, with 0 or . for empty cells": "Pega un sudoku: 81 caracteres, con 0 o . para las casillas vacías",
     "Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a puzzle's link from the other sites sudokUI can import from": "Pega un sudoku: 81 caracteres (0 o . para las casillas vacías) en una línea o en nueve, una cuadrícula con sus candidatos, un enlace de sudokUI o el enlace de un sudoku de las otras webs desde las que sudokUI puede importar",
     "This box needs JavaScript. You can also {open} and choose Import.": "Este cuadro necesita JavaScript. También puedes {open} y elegir Importar.",
@@ -2178,10 +2176,10 @@ const es: LearnLocale = {
     "how this compares with HoDoKu": "cómo se compara con HoDoKu",
     "The five levels and two picks": "Los cinco niveles y dos opciones más acotadas",
     "Level": "Nivel",
-    "Total score": "Puntuación total",
+    "Total score": "Dificultad",
     "Typical techniques": "Técnicas típicas",
     "Score of every technique": "Puntuación de cada técnica",
-    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Lo que suma cada técnica a la puntuación HoDoKu de un sudoku cada vez que el resolvedor la necesita, y cuántos de los sudokus que genera sudokUI la necesitan al menos una vez (medido en {sample} sudokus).",
+    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Lo que suma cada técnica a la dificultad HoDoKu de un sudoku cada vez que el resolvedor la necesita, y cuántos de los sudokus que genera sudokUI la necesitan al menos una vez (medido en {sample} sudokus).",
     "Technique": "Técnica",
     "Class": "Nivel",
     "Score": "Puntuación",

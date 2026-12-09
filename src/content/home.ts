@@ -156,16 +156,16 @@ export const HOME: Record<Lang, HomeCopy> = {
   es: {
     title: 'Juega al sudoku gratis online y aprende técnicas | sudokUI',
     description:
-      'Juega al sudoku gratis, mide la dificultad de cualquier sudoku (puntuaciones compatibles con HoDoKu) y practica 61 técnicas con pistas que explican cada paso.',
-    ogTitle: 'sudokUI: sudoku gratis, entrenador de técnicas y puntuación de dificultad',
+      'Juega al sudoku gratis, mide la dificultad HoDoKu de cualquier sudoku y practica 61 técnicas con pistas que explican cada paso.',
+    ogTitle: 'sudokUI: sudoku gratis, entrenador de técnicas y cálculo de dificultad',
     ogDescription:
-      'Juega al sudoku, mide la dificultad de cualquier sudoku con puntuaciones compatibles con HoDoKu y practica 61 técnicas de resolución con pistas que explican cada paso. Gratis, sin anuncios y funciona sin conexión.',
+      'Juega al sudoku, mide la dificultad HoDoKu de cualquier sudoku y practica 61 técnicas de resolución con pistas que explican cada paso. Gratis, sin anuncios y funciona sin conexión.',
     ogImageAlt: 'sudokUI: juega, practica y puntúa sudokus. Un tablero con un patrón de X-Wing resaltado.',
     appDescription:
-      'App de sudoku gratuita y de código abierto que mide la dificultad de cualquier sudoku con puntuaciones compatibles con HoDoKu y enseña 61 técnicas de resolución con nombre propio, con pistas que explican cada paso.',
+      'App de sudoku gratuita y de código abierto que mide la dificultad HoDoKu de cualquier sudoku y enseña 61 técnicas de resolución con nombre propio, con pistas que explican cada paso.',
     requirements: 'Requiere JavaScript',
     features: [
-      'Puntuación HoDoKu de cualquier sudoku, con los cinco niveles de dificultad de HoDoKu',
+      'Dificultad HoDoKu de cualquier sudoku, con los cinco niveles de HoDoKu',
       '77 técnicas de resolución verificadas automáticamente, con pistas paso a paso',
       'Modo de práctica para 61 técnicas con nombre propio, del X-Wing al Death Blossom',
       'Un resolvedor paso a paso que nombra y explica cada paso',
@@ -175,13 +175,13 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'Una app de sudoku gratuita y de código abierto para jugar, practicar y puntuar sudokus. Mide la dificultad de cualquier sudoku con puntuaciones compatibles con HoDoKu, conoce 77 técnicas de resolución con pistas que explican cada paso y tiene un modo de práctica para 61 de ellas, del X-Wing al Death Blossom. Un único sudoku del día, igual para todos. Sin anuncios, sin cuenta y funciona sin conexión.',
+      'Una app de sudoku gratuita y de código abierto para jugar, practicar y evaluar sudokus. Mide la dificultad HoDoKu de cualquier sudoku, conoce 77 técnicas de resolución con pistas que explican cada paso y tiene un modo de práctica para 61 de ellas, del X-Wing al Death Blossom. Un único sudoku del día, igual para todos. Sin anuncios, sin cuenta y funciona sin conexión.',
     links: [
       'Técnicas para resolver sudokus, explicadas',
       'Calcula la dificultad de un sudoku',
       'Un resolvedor de sudokus que explica cada paso',
       'Sudoku diario',
-      'Puntuaciones compatibles con HoDoKu en tu navegador',
+      'Dificultad compatible con HoDoKu en tu navegador',
       'Glosario de sudoku'
     ],
     loading: 'Cargando el tablero…',

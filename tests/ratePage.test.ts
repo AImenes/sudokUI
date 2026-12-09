@@ -227,7 +227,7 @@ describe('the page', () => {
     for (const [url, rate, label] of [
       ['/sudoku-difficulty-rating/', 'Rate this puzzle', 'Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine'],
       ['/nb/sudoku-difficulty-rating/', 'Vurder denne oppgaven', 'Lim inn en oppgave: 81 tegn'],
-      ['/es/sudoku-difficulty-rating/', 'Puntuar este sudoku', 'Pega un sudoku: 81 caracteres']
+      ['/es/sudoku-difficulty-rating/', 'Calcular la dificultad', 'Pega un sudoku: 81 caracteres']
     ]) {
       const html = page(url);
       expect(html, url).toContain(`<button type="submit" class="cta">${rate}</button>`);
@@ -366,7 +366,7 @@ describe('the page in a search result', () => {
       lang: 'es',
       url: '/es/sudoku-difficulty-rating/',
       title: 'Dificultad del sudoku: comprueba qué nivel tiene el tuyo',
-      description: 'Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su puntuación HoDoKu, y guarda el indicador como imagen.',
+      description: 'Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su dificultad HoDoKu, y guarda el indicador como imagen.',
       h1: 'Calcula la dificultad de un sudoku',
       nav: 'Dificultad',
       home: 'Calcula la dificultad de un sudoku'
