@@ -2467,6 +2467,13 @@ html .assist-zone .zone-note.gone {
     padding-right: 4px;
     font-size: 12px;
   }
+
+  /* and the dialog's title a size smaller, so its longest word
+     ("Importer", "Importar") and the close button's finger-sized target
+     fit side by side, the close button inside the dialog */
+  .modal.import-dialog .modal-head h3 {
+    font-size: 16px;
+  }
 }
 
 /* narrower than a 320 px phone (a phone zoomed in), the dialog has too
