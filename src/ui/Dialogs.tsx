@@ -812,6 +812,26 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   // the press on Reveal, as the browser took it: a click on the stack that
   // comes in its place is judged against it (RatingStack, secondHalf)
   const revealPress = useRef<Press>({ at: -Infinity, count: 0 });
+  // Load's refusal, under Load's row
+  const refusal = useRef<HTMLParagraphElement>(null);
+  // a refusal that comes below what the dialog shows (a short screen: a
+  // phone held sideways, a zoomed one) is brought into view, so pressing
+  // Load is never answered out of sight: the dialog scrolls just enough to
+  // show it, keeping Load's row in view; where it shows already, which is
+  // everywhere else, nothing moves
+  useLayoutEffect(() => {
+    const el = refusal.current;
+    const modal = el?.closest<HTMLElement>('.modal');
+    const row = el?.previousElementSibling;
+    if (!error || !el || !modal || !row) return;
+    const m = modal.getBoundingClientRect();
+    const top = m.top + modal.clientTop;
+    const bottom = Math.min(top + modal.clientHeight, window.innerHeight);
+    const r = el.getBoundingClientRect();
+    if (r.bottom <= bottom + 0.5) return;
+    const by = Math.min(r.bottom + REFUSAL_CLEAR - bottom, row.getBoundingClientRect().top - Math.max(top, 0));
+    if (by > 0) modal.scrollTop += by;
+  }, [error]);
   // the line naming sudokui.app on the gauge's picture: the board picture's
   // footer tick, one remembered switch for both pictures (ShareImage.tsx)
   const [site, setSite] = useState(() => readChoice().footer);
@@ -932,8 +952,10 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       </div>
       {/* Load's refusal, under Load's row: Load, where the pointer is when
           it says why, never moves for it, and the box needs no room kept
-          over the row; the refusal and the rating's stack never show together */}
-      <p className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
+          over the row; the refusal and the rating's stack never show
+          together. On a screen too short to show it there, the dialog
+          scrolls to it (above) */}
+      <p ref={refusal} className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
         {error}
       </p>
       <h4 className="setting-group">{t('Scan a photo')}</h4>
@@ -949,6 +971,8 @@ type FocusWish = 'none' | 'wanted' | 'onStack';
 const REACH_UP = 8;
 /** and below Load: into the gap before what follows, clear of it (styles.css, .setting-group) */
 const REACH_DOWN = 16;
+/** how much of the dialog, in px, is left under a refusal it scrolls into view (ImportDialog) */
+const REFUSAL_CLEAR = 12;
 
 /**
  * The Import dialog's rating, once "Reveal rating" is pressed, in the

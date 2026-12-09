@@ -880,6 +880,30 @@ for (const { lang, width, height } of [
   });
 }
 
+// a phone held sideways, where Load's row is at the foot of what the
+// dialog shows: Load's refusal, under the row, would come out of sight, so
+// pressing Load would seem to do nothing; the dialog scrolls to show it,
+// no further, Load's row still in view (refusalComesAndGoes)
+for (const { width, height } of [
+  { width: 568, height: 320 },
+  { width: 640, height: 360 },
+  { width: 740, height: 360 },
+  { width: 844, height: 390 }
+]) {
+  test.describe(`a phone held sideways, ${width}x${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test('Load\'s refusal is brought into view, Load\'s row with it, the dialog scrolled no further than that', async ({ page }) => {
+      await watchApi(page);
+      for (const lang of ['en', 'nb', 'es'] as const) {
+        await start(page, { lang });
+        await openImport(page, lang);
+        await refusalComesAndGoes(page, lang, { still: false });
+      }
+    });
+  });
+}
+
 for (const change of ['lang', 'useUniqueness'] as const) {
   test(`focus on the link, the ${change === 'lang' ? 'language' : 'uniqueness setting'} changed in another window: focus stays in the dialog, never on the page, and is on the link again`, async ({ page }) => {
     await watchApi(page);
@@ -1425,13 +1449,20 @@ const loadAt = (modal: Locator) =>
  * Load's refusal, under Load's row, and the box close over the row (the
  * owner: "It can be closer from a UX point of view"): the box 12 px over
  * Load's row, about the gap the rating page has over Rate, with no empty
- * line kept between them; a refusal of several lines comes and Load moves
- * neither in the dialog nor on the screen; the refusal starts under Load,
- * at its left, wraps between words inside the dialog and is spoken; an
- * edit clears it, and then it takes no room and what follows is back where
- * it was.
+ * line kept between them; a refusal of several lines comes and Load does
+ * not move in the dialog; the refusal starts under Load, at its left,
+ * wraps between words inside the dialog and is spoken; an edit clears it,
+ * and then it takes no room and what follows is back where it was.
+ *
+ * And it is seen: the refusal lies inside what the dialog shows. Where it
+ * would come below that (a short screen: a phone held sideways, a zoomed
+ * one), the dialog scrolls just enough to show it, Load's row still in
+ * view, and Load moves up on the screen by that much and no more; where it
+ * comes in view, nothing scrolls and Load does not move on the screen
+ * either, as on every phone held upright and computer screen this walks
+ * (`still`).
  */
-async function refusalComesAndGoes(page: Page, lang: Lang) {
+async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}) {
   const modal = dialog(page, lang);
   const gap = await modal.evaluate((m) => m.querySelector('.import-actions')!.getBoundingClientRect().top - m.querySelector('textarea')!.getBoundingClientRect().bottom);
   expect(gap, `${lang}: the box close over Load's row`).toBeGreaterThanOrEqual(11.5);
@@ -1441,20 +1472,30 @@ async function refusalComesAndGoes(page: Page, lang: Lang) {
   const scan0 = await scanAt();
   await box(page, lang).fill('the hardest one I could find');
   await loadButton(page, lang).scrollIntoViewIfNeeded();
-  const onScreen = await loadButton(page, lang).boundingBox();
+  const onScreen = (await loadButton(page, lang).boundingBox())!;
+  const scrollTop = () => modal.evaluate((m) => m.scrollTop);
+  const top0 = await scrollTop();
   if (page.viewportSize()!.width < 1000) await loadButton(page, lang).tap();
   else await loadButton(page, lang).click();
   await expect(refusal(page, lang)).toHaveClass(/dialog-error/);
   await expect(refusal(page, lang)).not.toBeEmpty();
   await expect(refusal(page, lang)).toHaveAttribute('aria-live', 'polite');
   expect(await loadAt(modal), `${lang}: Load where it was, in the dialog`).toEqual(load0);
-  expect(await loadButton(page, lang).boundingBox(), `${lang}: and on the screen`).toEqual(onScreen);
+  const scrolled = (await scrollTop()) - top0;
+  const now = (await loadButton(page, lang).boundingBox())!;
+  expect(now.x, `${lang}: Load where it was across the screen`).toBe(onScreen.x);
+  expect(now.y - onScreen.y, `${lang}: Load up the screen by the dialog's scroll, and no more`).toBeCloseTo(-scrolled, 1);
+  if (still) expect(scrolled, `${lang}: nothing scrolls, and Load stays where it was on the screen`).toBe(0);
   const shown = await modal.evaluate((m) => {
     const area = m.querySelector('textarea')!.getBoundingClientRect();
     const row = m.querySelector('.import-actions')!.getBoundingClientRect();
     const load = m.querySelector('.import-actions > button')!.getBoundingClientRect();
     const el = m.querySelector('.import-refusal')!;
     const r = el.getBoundingClientRect();
+    // what the dialog shows, on the screen
+    const d = m.getBoundingClientRect();
+    const top = Math.max(d.top + m.clientTop, 0);
+    const bottom = Math.min(d.top + m.clientTop + m.clientHeight, window.innerHeight);
     // a word broken across lines (a break after a hyphen is a line's own)
     let broken = 0;
     const text = el.firstChild!;
@@ -1471,7 +1512,13 @@ async function refusalComesAndGoes(page: Page, lang: Lang) {
       inside: r.left >= area.left - 0.5 && r.right <= area.right + 0.5,
       lines,
       broken,
-      sideways: document.documentElement.scrollWidth > window.innerWidth || m.scrollWidth > m.clientWidth
+      sideways: document.documentElement.scrollWidth > window.innerWidth || m.scrollWidth > m.clientWidth,
+      /** how far its foot is below what the dialog shows: 0 or less, seen whole */
+      below: Math.round((r.bottom - bottom) * 10) / 10,
+      /** Load's row from the top of what the dialog shows: 0 or more, in view */
+      rowFromTop: Math.round((row.top - top) * 10) / 10,
+      /** taller than the room under Load's row */
+      tall: row.top - r.bottom + (bottom - top) < 0
     };
   });
   expect(shown.under, `${lang}: the refusal under Load's row`).toBeGreaterThanOrEqual(0);
@@ -1481,11 +1528,18 @@ async function refusalComesAndGoes(page: Page, lang: Lang) {
   expect(shown.broken, `${lang}: wrapped between words`).toBe(0);
   expect(shown.inside, `${lang}: inside the dialog`).toBe(true);
   expect(shown.sideways, `${lang}: nothing sideways`).toBe(false);
+  // seen: whole, or, taller than the room under Load's row, from its start, Load's row at the dialog's top
+  expect(shown.rowFromTop, `${lang}: Load's row in view`).toBeGreaterThanOrEqual(-0.5);
+  if (shown.tall) expect(shown.rowFromTop, `${lang}: Load's row at the top, the refusal from its start`).toBeLessThanOrEqual(0.5);
+  else expect(shown.below, `${lang}: the refusal seen whole (${shown.below} px below what the dialog shows)`).toBeLessThanOrEqual(0.5);
+  // and the dialog scrolled only where the refusal would have come out of sight
+  expect(scrolled > 0, `${lang}: scrolled ${scrolled} px, only to bring the refusal into view`).toBe(shown.below + scrolled > 0.5);
   // an edit clears it: Load stays, and the refusal's place takes no room
+  // (where the dialog scrolled, the box is brought back into view to edit it)
   await box(page, lang).fill('');
   await expect(refusal(page, lang)).toBeEmpty();
   expect(await loadAt(modal)).toEqual(load0);
-  expect(await loadButton(page, lang).boundingBox()).toEqual(onScreen);
+  if (still) expect(await loadButton(page, lang).boundingBox()).toEqual(onScreen);
   expect(await refusal(page, lang).evaluate((el) => el.getBoundingClientRect().height)).toBe(0);
   expect(Math.abs((await scanAt()) - scan0)).toBeLessThanOrEqual(0.5);
 }
@@ -1499,7 +1553,7 @@ async function refusalComesAndGoes(page: Page, lang: Lang) {
  */
 async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoomed = false } = {}) {
   const modal = dialog(page, lang);
-  await refusalComesAndGoes(page, lang);
+  await refusalComesAndGoes(page, lang, { still: !zoomed });
   const load0 = await loadAt(modal);
   const empty = await modal.evaluate((m) => {
     const row = m.querySelector('.import-actions')!;

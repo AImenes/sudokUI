@@ -2325,9 +2325,10 @@ html .assist-zone .zone-note.gone {
 
 /* Load's refusal, under Load's row (Dialogs.tsx, ImportDialog): Load,
    where the pointer is when it says why, never moves as the refusal comes
-   and goes, and no room is kept for it; empty, it takes none. It wraps
-   between words, and breaks a word only where one is wider than the
-   dialog (a link on a zoomed phone) */
+   and goes, and no room is kept for it; empty, it takes none. On a screen
+   too short to show it there (a phone held sideways), the dialog scrolls
+   just enough to bring it into view. It wraps between words, and breaks a
+   word only where one is wider than the dialog (a link on a zoomed phone) */
 .import-refusal {
   margin: 6px 0 0;
   font-size: 13px;

@@ -549,7 +549,10 @@ without them. Now what that player sees is true for them:
   up into the 12 px between the box and Load's row, at most 8 px and
   clear of the box, and the rest down), else on a line of its own under
   Load; Load's row is aligned to its top, and Load's refusal shows under
-  the row, so Load never moves. A press on the stack in the moment after
+  the row, so Load never moves; only where the screen is too short to
+  show the refusal there (a phone held sideways, a zoomed one) does the
+  dialog scroll, just enough to bring it into view with Load's row. A
+  press on the stack in the moment after
   Reveal, by the time the browser took it (Event.timeStamp, src/ui/send.ts
   `secondHalf`), is the second half of a double press on Reveal and does
   nothing, a click on the tick's words included, which the stack cancels
