@@ -8,7 +8,8 @@
  * moment as the tap; else a download; or the clipboard, as a PNG.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { sendText, copyText, sendFile, copyImage, canShareFile } from '../src/ui/send';
+import { sendText, copyText, sendFile, copyImage, canShareFile, secondHalf, SETTLE_MS } from '../src/ui/send';
+import type { Press } from '../src/ui/send';
 
 const originalNavigator = globalThis.navigator;
 let shared: ShareData[] = [];
@@ -191,5 +192,36 @@ describe('sending a picture of the board', () => {
     // a browser with no ClipboardItem
     delete (globalThis as any).ClipboardItem;
     expect(await copyImage(PNG)).toBe('failed');
+  });
+});
+
+describe('the second half of a double press on a button that gave way (secondHalf)', () => {
+  /** Reveal pressed at 1000 ms by a click of the count given */
+  const reveal = (count = 1): Press => ({ at: 1000, count });
+
+  it('is judged by when each click was made, whenever its handler runs', () => {
+    expect(secondHalf(reveal(), { timeStamp: 1150, detail: 1 })).toBe(true);
+    expect(secondHalf(reveal(), { timeStamp: 1000 + SETTLE_MS - 1, detail: 1 })).toBe(true);
+    expect(secondHalf(reveal(), { timeStamp: 1000 + SETTLE_MS, detail: 1 })).toBe(false);
+  });
+
+  it('takes a click with no count (a key, or a click handed on uncounted) as a pointer\'s unless the caller says it is a key\'s', () => {
+    expect(secondHalf(reveal(), { timeStamp: 1150, detail: 0 })).toBe(true);
+    expect(secondHalf(reveal(), { timeStamp: 1150, detail: 0 }, true)).toBe(false);
+  });
+
+  it('follows a run of clicks begun on the button however slow, and a click of its own ends the run', () => {
+    const press = reveal();
+    // a slow double click's second, and a triple click's third
+    expect(secondHalf(press, { timeStamp: 1900, detail: 2 })).toBe(true);
+    expect(secondHalf(press, { timeStamp: 2500, detail: 3 })).toBe(true);
+    // a click of its own, then a double click of its own: neither is
+    expect(secondHalf(press, { timeStamp: 4000, detail: 1 })).toBe(false);
+    expect(secondHalf(press, { timeStamp: 4200, detail: 2 })).toBe(false);
+  });
+
+  it('starts no run from a key\'s press, and none before the button is pressed', () => {
+    expect(secondHalf(reveal(0), { timeStamp: 2000, detail: 2 })).toBe(false);
+    expect(secondHalf({ at: -Infinity, count: 0 }, { timeStamp: 5, detail: 1 })).toBe(false);
   });
 });

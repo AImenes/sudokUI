@@ -570,12 +570,61 @@ function watchDownloads(page: Page) {
   return names;
 }
 
-for (const { name, use, how } of [
+/**
+ * A click on the tick's words (its <label>) is handed on by the browser to
+ * the tick as a click of its own. Chrome now gives that click the count of
+ * the press; Chromium 141, the CI runner's, gave it none (detail 0), as a
+ * key's click has, and so did Chrome until a change to how a label hands
+ * on its click: there a double click on Reveal whose second click landed
+ * on "sudokui.app" turned the tick off. Emulated here on the page: the
+ * click a label hands on loses its count. Each one is counted in
+ * window.__uncounted, so a test can tell the emulation took hold.
+ */
+async function handOnUncounted(page: Page) {
+  await page.addInitScript(() => {
+    (window as any).__uncounted = 0;
+    let fromLabel = -1;
+    addEventListener(
+      'click',
+      (e) => {
+        const t = e.target;
+        if (t instanceof HTMLInputElement) {
+          // handed on: the same time as the label's click it came from
+          if (e.timeStamp !== fromLabel) return;
+          Object.defineProperty(e, 'detail', { value: 0 });
+          (window as any).__uncounted++;
+        } else if (t instanceof Element && t.closest('label')) fromLabel = e.timeStamp;
+      },
+      true
+    );
+  });
+}
+
+/** every click the page takes from now on: where it landed, when it was made (its timeStamp) and when the page got to it */
+async function watchClicks(page: Page) {
+  await page.addInitScript(() => {
+    const seen: { on: string; made: number; taken: number }[] = ((window as any).__clicks = []);
+    addEventListener(
+      'click',
+      (e) => {
+        const t = e.target instanceof Element ? e.target : null;
+        const on = t?.closest('.import-reveal') ? 'reveal' : t?.closest('.import-save-row') ? 'stack' : 'other';
+        seen.push({ on, made: e.timeStamp, taken: performance.now() });
+      },
+      true
+    );
+  });
+  return () => page.evaluate(() => (window as any).__clicks.splice(0) as { on: string; made: number; taken: number }[]);
+}
+
+const DOUBLES = [
   { name: 'a double click on a computer', use: { viewport: { width: 1280, height: 800 } }, how: 'click' as const },
   { name: 'a double tap on a 412 px phone', use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }, how: 'tap' as const },
   { name: 'a double tap on a 360 px phone', use: { viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true }, how: 'tap' as const },
   { name: 'a double tap on a 320 px phone', use: { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true }, how: 'tap' as const }
-]) {
+];
+
+for (const { name, use, how } of DOUBLES) {
   test.describe(name, () => {
     test.use(use);
 
@@ -603,6 +652,32 @@ for (const { name, use, how } of [
       await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
     });
 
+    test('on Reveal rating, in a browser that hands a click on the tick’s words on uncounted, turns nothing and saves nothing; the words pressed when meant turn the tick', async ({ page }) => {
+      await handOnUncounted(page);
+      const { lines } = await watchApi(page);
+      const downloads = watchDownloads(page);
+      for (const lang of ['en', 'nb', 'es'] as const) {
+        await start(page, { lang });
+        await openImport(page, lang);
+        await box(page, lang).fill(WAPO);
+        await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+        await pressTwice(page, revealButton(page, lang), how);
+        await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
+        await page.waitForTimeout(1200);
+        await expect(tick(page, lang), lang).toBeChecked();
+        expect(downloads, lang).toEqual([]);
+      }
+      // a press of its own on the words, handed on uncounted, turns the tick, and back
+      const words = dialog(page, 'es').locator('.import-site span');
+      for (const on of [false, true]) {
+        if (how === 'tap') await words.tap();
+        else await words.click();
+        await expect(tick(page, 'es')).toBeChecked({ checked: on });
+      }
+      expect(await page.evaluate(() => (window as any).__uncounted)).toBeGreaterThanOrEqual(2);
+      expect(lines.filter((l) => l.event === 'shared')).toEqual([]);
+    });
+
     test('on the link saves one picture, counted once', async ({ page }) => {
       const { lines } = await watchApi(page);
       const downloads = watchDownloads(page);
@@ -621,6 +696,79 @@ for (const { name, use, how } of [
     });
   });
 }
+
+test('a double click on Reveal rating on a busy computer saves nothing and turns nothing: judged by when each click was made, not by when the page gets to it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { lines } = await watchApi(page);
+  const downloads = watchDownloads(page);
+  const cdp = await page.context().newCDPSession(page);
+  const clicks = await watchClicks(page);
+  for (const lang of ['en', 'nb', 'es'] as const) {
+    await start(page, { lang });
+    // busy: once the stack shows, the page's thread is held up for 700 ms
+    // (as a slow phone's is by whatever it does next), and the second
+    // click, made 150 ms after the first, waits for it: the page takes it
+    // after SETTLE_MS. Its press and release carry the time they were
+    // made, as a person's do, whenever the page gets to them
+    await openImport(page, lang);
+    await box(page, lang).fill(WAPO);
+    await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+    const r = (await revealButton(page, lang).boundingBox())!;
+    const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+    await clicks();
+    await page.mouse.click(x, y);
+    // waited for in the page, at once (expect's polling backs off to half a second)
+    await ready(page, lang).waitFor({ timeout: 15_000 });
+    const made = await page.evaluate(() => performance.timeOrigin + (window as any).__clicks[0].made + 150);
+    const held = page.evaluate((ms) => {
+      const t = performance.now();
+      while (performance.now() - t < ms);
+    }, 700);
+    await page.waitForTimeout(100);
+    for (const type of ['mousePressed', 'mouseReleased'] as const)
+      await Promise.race([cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, timestamp: made / 1000 }), page.waitForTimeout(50)]);
+    await held;
+    await page.waitForTimeout(1200);
+    // the case took hold: the second click, on the stack, made within SETTLE_MS of Reveal's and taken after it
+    const [reveal, second] = await clicks();
+    expect([reveal.on, second.on], lang).toEqual(['reveal', 'stack']);
+    expect(second.made - reveal.made, lang).toBeLessThan(SETTLE_MS);
+    expect(second.taken - reveal.made, lang).toBeGreaterThan(SETTLE_MS);
+    await expect(tick(page, lang), `${lang}, busy`).toBeChecked();
+    expect(downloads, `${lang}, busy`).toEqual([]);
+  }
+  expect(lines.filter((l) => l.event === 'shared')).toEqual([]);
+  // and a click of its own then saves
+  await Promise.all([page.waitForEvent('download'), saveLink(page, 'es').click()]);
+  await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
+});
+
+test('a slow double click on Reveal rating, one the player\'s system still counts as one, saves nothing and turns nothing', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { lines } = await watchApi(page);
+  const downloads = watchDownloads(page);
+  for (const lang of ['en', 'nb', 'es'] as const) {
+    await start(page, { lang });
+    // the second click made well after SETTLE_MS, where the player's system
+    // still counts it as a double click's second (its detail 2)
+    await openImport(page, lang);
+    await box(page, lang).fill(WAPO);
+    await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+    const at = (await revealButton(page, lang).boundingBox())!;
+    await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+    await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(SETTLE_MS + 200);
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.up({ clickCount: 2 });
+    await page.waitForTimeout(1200);
+    await expect(tick(page, lang), `${lang}, slow`).toBeChecked();
+    expect(downloads, `${lang}, slow`).toEqual([]);
+  }
+  expect(lines.filter((l) => l.event === 'shared')).toEqual([]);
+  // and a click of its own then saves
+  await Promise.all([page.waitForEvent('download'), saveLink(page, 'es').click()]);
+  await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
+});
 
 test('a double click as the browser gives it (one click, then a click counted as the second) on Reveal rating saves nothing', async ({ page }) => {
   const { lines } = await watchApi(page);

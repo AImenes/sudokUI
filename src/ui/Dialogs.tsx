@@ -37,13 +37,13 @@ import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLin
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
-import { sendText, copyText, sendFile, saveFile, SETTLE_MS } from './send';
+import { sendText, copyText, sendFile, saveFile, secondHalf } from './send';
 import { ShareImage, readChoice, keepFooter, canSharePicture } from './ShareImage';
 import { svgToPng } from './boardPng';
 import { gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
 import type { PictureCell } from '../content/boardImage';
 import { walkFrames } from '../engine/hintFrames';
-import type { Sent } from './send';
+import type { Sent, Press } from './send';
 import { useTelemetry } from '../state/telemetry';
 import type { ShareKind } from '../state/telemetry';
 import { PRIVACY_URL } from '../content/staticRoutes';
@@ -809,6 +809,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   // whether a key pressed it (RatingStack)
   const focusWish = useRef<FocusWish>('none');
   const revealedByKey = useRef(false);
+  // the press on Reveal, as the browser took it: a click on the stack that
+  // comes in its place is judged against it (RatingStack, secondHalf)
+  const revealPress = useRef<Press>({ at: -Infinity, count: 0 });
   // the line naming sudokui.app on the gauge's picture: the board picture's
   // footer tick, one remembered switch for both pictures (ShareImage.tsx)
   const [site, setSite] = useState(() => readChoice().footer);
@@ -878,6 +881,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         className="ghost import-reveal"
         onClick={(e) => {
           focusWish.current = 'wanted';
+          revealPress.current = { at: e.nativeEvent.timeStamp, count: e.detail };
           // a key's press makes a click of no clicks (Enter, Space)
           revealedByKey.current = e.detail === 0;
           setRevealed(true);
@@ -897,6 +901,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       }}
       focusWish={focusWish}
       byKey={revealedByKey}
+      revealPress={revealPress}
     />
   );
 
@@ -970,13 +975,15 @@ const OVERHANG = 12;
  * in place. The figure is spoken from the dialog's region that stays put
  * (ImportDialog, spoken), so the words here are for the eye.
  *
- * The stack comes where the button was, the link often right under the
- * finger or the pointer, and focus goes to the link: so for a moment
- * after Reveal (SETTLE_MS) the second half of a double click or a double
- * tap, or a second Enter, does nothing there, and a held key never sends
- * the picture; nor does a press while "✓ Saved" shows or the sheet is
- * open. Focus goes there without scrolling the dialog, so Load stays put
- * under the finger, and is brought into view only for a key's press.
+ * The stack comes where the button was, the link or the tick's words
+ * often right under the finger or the pointer, and focus goes to the
+ * link: so for a moment after Reveal (SETTLE_MS, by the time the browser
+ * took each press) the second half of a double click or a double tap, or
+ * a second Enter, does nothing there, nor does the rest of a double click
+ * the player's system counts as one; a held key never sends the picture;
+ * nor does a press while "✓ Saved" shows or the sheet is open. Focus goes
+ * there without scrolling the dialog, so Load stays put under the finger,
+ * and is brought into view only for a key's press.
  */
 function RatingStack({
   busy,
@@ -984,7 +991,8 @@ function RatingStack({
   site,
   onSite,
   focusWish,
-  byKey
+  byKey,
+  revealPress
 }: {
   /** the rating is being worked out, slowly enough to say so */
   busy: boolean;
@@ -995,21 +1003,18 @@ function RatingStack({
   focusWish: React.MutableRefObject<FocusWish>;
   /** Reveal was pressed by a key: the focus it moves is brought into view */
   byKey: React.MutableRefObject<boolean>;
+  /** the press on Reveal, as the browser took it */
+  revealPress: React.MutableRefObject<Press>;
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const link = useRef<HTMLButtonElement>(null);
   const row = useRef<HTMLSpanElement>(null);
-  // the stack comes as Reveal is pressed: until this moment has passed, a
-  // press on the link or the tick is the second half of a double press on
-  // Reveal (SETTLE_MS)
-  const [settled] = useState(() => performance.now() + SETTLE_MS);
+  const tick = useRef<HTMLInputElement>(null);
   // the link has the focus Reveal gave it, and the player has not moved it since
   const placed = useRef(false);
   // the share sheet is open: another press waits for it
   const sending = useRef(false);
-  // the tick's click was the second half of a double press on Reveal
-  const unturned = useRef(false);
   const level = figure?.level;
   const score = figure?.score;
   const line = figure?.line;
@@ -1116,13 +1121,26 @@ function RatingStack({
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setDone(null), 2000);
   };
+  // every click on the stack, before the link or the tick has it: the
+  // second half of a double press on Reveal does nothing (secondHalf). A
+  // pointer's press counts wherever it lands: on the link, on the tick, or
+  // on the tick's words, whose click the browser hands on to the tick as
+  // one of its own, counted as the press was or, in some browsers (an
+  // older Chrome among them), uncounted, as a key's click is; cancelled
+  // here, it is never handed on. A key's click on the link counts while the focus is
+  // still where Reveal put it (a second Enter); on the tick, which only a
+  // Tab of the player's own reaches, it is a press meant
+  const judge = (e: React.MouseEvent) => {
+    const control = e.target === link.current || e.target === tick.current;
+    const key = e.detail === 0 && control && !(e.target === link.current && placed.current);
+    if (secondHalf(revealPress.current, { timeStamp: e.nativeEvent.timeStamp, detail: e.detail }, key)) e.preventDefault();
+  };
   // straight from the tap: the file is made, so nothing is awaited before
   // the sheet opens or the download starts; in the moment the picture is
   // made again for the tick, a tap waits for it
   const send = (e: React.MouseEvent) => {
-    // the second half of a double press on Reveal: a pointer's at once, a
-    // key's while the focus is still where Reveal put it
-    if (performance.now() < settled && (e.detail > 0 || placed.current)) return;
+    // the second half of a double press on Reveal (judge)
+    if (e.nativeEvent.defaultPrevented) return;
     if (done || sending.current || !fileOf || fileOf.site !== site) return;
     if (!sheet) return after(saveFile(fileOf.file));
     sending.current = true;
@@ -1138,7 +1156,7 @@ function RatingStack({
   const ready = !!fileOf && fileOf.site === site;
   const words = done ? `✓ ${t('Saved')}` : sheet ? t('Share rating as PNG') : t('Save rating as PNG');
   return (
-    <div className="import-stack" ref={box} tabIndex={-1}>
+    <div className="import-stack" ref={box} tabIndex={-1} onClickCapture={judge}>
       {/* the figure, for the eye: the dialog's region speaks it (ImportDialog, spoken); the note behind the mark in the title */}
       <span className="import-figure" aria-hidden="true" title={figure?.note ?? undefined}>
         {figure ? (
@@ -1170,17 +1188,13 @@ function RatingStack({
           </button>
           <label className="import-site">
             <input
+              ref={tick}
               type="checkbox"
               checked={site}
-              onClick={(e) => {
-                // the second half of a double press on Reveal turns nothing
-                // (React's change comes from this same click: it is told)
-                unturned.current = e.detail > 0 && performance.now() < settled;
-                if (unturned.current) e.preventDefault();
-              }}
               onChange={(e) => {
-                if (unturned.current) unturned.current = false;
-                else onSite(e.target.checked);
+                // the second half of a double press on Reveal turns nothing
+                // (judge): React's change comes from that cancelled click
+                if (!e.nativeEvent.defaultPrevented) onSite(e.target.checked);
               }}
               aria-label={t('Put sudokui.app on the picture')}
               tabIndex={rowShown ? undefined : -1}

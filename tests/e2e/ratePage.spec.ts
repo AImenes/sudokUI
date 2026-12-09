@@ -409,6 +409,68 @@ for (const { name, use, how } of [
   });
 }
 
+test('a double click on Reveal the crux stays on the page on a busy computer, judged by when each click was made, and when the system counts a slow one as a double click', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await watchApi(page);
+  // every click the page takes: where, when it was made (its timeStamp) and when the page got to it
+  await page.addInitScript(() => {
+    const seen: { on: string; made: number; taken: number }[] = ((window as any).__clicks = []);
+    addEventListener(
+      'click',
+      (e) => {
+        const t = e.target instanceof Element ? e.target : null;
+        const on = t?.closest('.rated-reveal') ? 'reveal' : t?.closest('.rated-more, .rated-crux') ? 'more' : 'other';
+        seen.push({ on, made: e.timeStamp, taken: performance.now() });
+      },
+      true
+    );
+  });
+  const cdp = await page.context().newCDPSession(page);
+  for (const how of ['busy', 'slow'] as const) {
+    await open(page);
+    await rate(page, WAPO);
+    const button = revealCrux(page);
+    await button.scrollIntoViewIfNeeded();
+    const r = (await button.boundingBox())!;
+    const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+    await page.evaluate(() => (window as any).__clicks.splice(0));
+    await page.mouse.click(x, y);
+    await crux(page).waitFor();
+    if (how === 'busy') {
+      // the page's thread held up for 700 ms, as a slow phone's is; the
+      // second click, made 150 ms after the first, carries that time, as a
+      // person's does, and is taken after SETTLE_MS
+      const made = await page.evaluate(() => performance.timeOrigin + (window as any).__clicks[0].made + 150);
+      const held = page.evaluate((ms) => {
+        const t = performance.now();
+        while (performance.now() - t < ms);
+      }, 700);
+      await page.waitForTimeout(100);
+      for (const type of ['mousePressed', 'mouseReleased'] as const)
+        await Promise.race([cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, timestamp: made / 1000 }), page.waitForTimeout(50)]);
+      await held;
+    } else {
+      // made well after SETTLE_MS, where the visitor's system still counts it as a double click's second (its detail 2)
+      await page.waitForTimeout(SETTLE_MS + 200);
+      await page.mouse.down({ clickCount: 2 });
+      await page.mouse.up({ clickCount: 2 });
+    }
+    await page.waitForTimeout(800);
+    expect(new URL(page.url()).pathname, how).toBe(L.en.path);
+    await expect(crux(page), how).toBeVisible();
+    if (how === 'busy') {
+      // the case took hold: the second click, on Play's row, made within SETTLE_MS of Reveal's and taken after it
+      const [reveal, second] = await page.evaluate(() => (window as any).__clicks as { on: string; made: number; taken: number }[]);
+      expect([reveal.on, second.on]).toEqual(['reveal', 'more']);
+      expect(second.made - reveal.made).toBeLessThan(SETTLE_MS);
+      expect(second.taken - reveal.made).toBeGreaterThan(SETTLE_MS);
+    }
+  }
+  // and Play, pressed when meant, opens the app
+  await playLink(page).click();
+  await expect(page.locator('svg.board')).toBeVisible();
+});
+
 test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board picture’s footer tick both ways and makes it again at once; ✓ Saved keeps its room; a save is one share of kind gauge', async ({ page }) => {
   const { lines } = await watchApi(page);
   // the board picture's other ticks, as the Share dialog left them

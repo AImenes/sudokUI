@@ -20,6 +20,35 @@
  */
 export const SETTLE_MS = 500;
 
+/**
+ * The press on a button that gave way to something in its place: when the
+ * browser took it (its Event.timeStamp, on the clock every event's time is
+ * on) and the count of its click (detail: 1 for a click, 2 for a double
+ * click's second, 0 for a key's). None yet: { at: -Infinity, count: 0 }.
+ */
+export interface Press {
+  at: number;
+  count: number;
+}
+
+/**
+ * Whether a click where the button was is the second half of a double
+ * press on it (SETTLE_MS), and so should do nothing. Judged by when the
+ * browser took each press, never by when the handler runs: on a busy or
+ * slow device the second click of a double click is handled long after
+ * it was made, and would pass a clock read in the handler. A click the
+ * browser counts one more than the last of a run begun on the button (a
+ * double click's second, a triple's third) is one too, however slowly the
+ * player's system lets a double click be made. `key`: the click came
+ * from a key on the control itself (Enter, Space), which the caller
+ * judges; it ends any run. Each click passed here moves the run on.
+ */
+export function secondHalf(press: Press, click: { timeStamp: number; detail: number }, key = false): boolean {
+  const inRun = press.count > 0 && click.detail === press.count + 1;
+  press.count = inRun ? click.detail : 0;
+  return inRun || (!key && click.timeStamp - press.at < SETTLE_MS);
+}
+
 /** what became of the text or the picture */
 export type Sent = 'shared' | 'copied' | 'saved' | 'cancelled' | 'failed';
 

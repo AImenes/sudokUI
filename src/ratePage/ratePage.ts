@@ -44,8 +44,8 @@ import type { Level, Tech } from '../engine/ratings';
 import { techSlug } from '../content/slugs';
 import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from '../ui/gaugeImage';
 import { svgToPng } from '../ui/boardPng';
-import { sendFile, saveFile, SETTLE_MS } from '../ui/send';
-import type { Sent } from '../ui/send';
+import { sendFile, saveFile, secondHalf } from '../ui/send';
+import type { Sent, Press } from '../ui/send';
 import { readChoice, keepFooter, canSharePicture } from '../ui/imageChoice';
 import { deliver } from '../state/beacon';
 import type { PlayEvent } from '../state/telemetry';
@@ -173,8 +173,8 @@ const placesOf = (form: HTMLFormElement): Places => ({
 
 /** the number of the latest Rate pressed: an answer for any earlier one is dropped */
 let latest = 0;
-/** until when a click in the result is the second half of a double press on Reveal the crux (SETTLE_MS) */
-let settling = 0;
+/** the press on Reveal the crux, as the browser took it: a click in its place is judged against it (secondHalf) */
+const cruxPress: Press = { at: -Infinity, count: 0 };
 /** the puzzle whose result shows, or is being worked out; '' for none */
 let shown = '';
 let watching = false;
@@ -259,12 +259,16 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
     // place (the crux's sentence, with its link, opens under it): the
     // second click of a double click, or the second tap of a double tap,
     // lands there a moment later and does nothing, rather than leave the
-    // page before the crux is read. The picture's link and tick above do
-    // not move, and stay as they are
+    // page before the crux is read; judged by when the browser took each
+    // press, so a busy phone that handles the second late is not fooled,
+    // and the rest of a double click the visitor's system counts as one
+    // does nothing too. The picture's link and tick above do not move, and
+    // stay as they are
     p.result.addEventListener(
       'click',
       (e) => {
-        if (performance.now() >= settling || !(e.target instanceof Element) || !e.target.closest('.rated-more, .rated-crux')) return;
+        if (!(e.target instanceof Element) || !e.target.closest('.rated-more, .rated-crux')) return;
+        if (!secondHalf(cruxPress, e)) return;
         e.preventDefault();
         e.stopPropagation();
       },
@@ -405,7 +409,9 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
     const tech = r.crux;
     const reveal = el('button', 'cta ghost rated-reveal', t('Reveal the crux'));
     reveal.type = 'button';
-    reveal.addEventListener('click', () => {
+    reveal.addEventListener('click', (e) => {
+      cruxPress.at = e.timeStamp;
+      cruxPress.count = e.detail;
       const info = TECHS[tech];
       const link = el('a', undefined, words.techs[tech] ?? info.name);
       link.href = `${words.learn}${techSlug(tech)}/`;
@@ -415,7 +421,6 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
       }).split('{tech}');
       crux.replaceChildren(before, link, after);
       crux.hidden = false;
-      settling = performance.now() + SETTLE_MS;
       reveal.remove();
       crux.focus();
     });
