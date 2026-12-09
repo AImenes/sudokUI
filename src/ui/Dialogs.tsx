@@ -921,11 +921,6 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         }}
         placeholder="..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3.."
       />
-      {/* Load's refusal, in a line whose room is kept while it is empty, so
-          Load stays where the pointer is when it says why */}
-      <p className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
-        {error}
-      </p>
       <div className="hint-actions import-actions">
         <button onClick={() => void doImport()}>{t('Load puzzle')}</button>
         {!ratingHidden && (
@@ -935,6 +930,12 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         )}
         {side}
       </div>
+      {/* Load's refusal, under Load's row: Load, where the pointer is when
+          it says why, never moves for it, and the box needs no room kept
+          over the row; the refusal and the rating's stack never show together */}
+      <p className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
+        {error}
+      </p>
       <h4 className="setting-group">{t('Scan a photo')}</h4>
       <ScanControls onDone={onClose} />
     </Modal>
@@ -944,8 +945,10 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
 /** where focus goes once Reveal rating is pressed: nowhere asked; to the link, or to the stack until the link is made; on the stack, waiting for it */
 type FocusWish = 'none' | 'wanted' | 'onStack';
 
-/** how far, in px, the rating's stack may reach above and below Load to be centred on it: within the line kept for Load's refusal over the row, and the gap under it (styles.css, .import-refusal, .setting-group) */
-const OVERHANG = 12;
+/** how far, in px, the rating's stack may reach above Load: into the gap between the box and Load's row, clear of the box (styles.css, .import-dialog textarea) */
+const REACH_UP = 8;
+/** and below Load: into the gap before what follows, clear of it (styles.css, .setting-group) */
+const REACH_DOWN = 16;
 
 /**
  * The Import dialog's rating, once "Reveal rating" is pressed, in the
@@ -1092,9 +1095,10 @@ function RatingStack({
     focusWish.current = 'onStack';
   });
   // beside Load, a stack taller than Load (the tick under the link) is
-  // centred on it all the same, reaching as far above it as below: above,
-  // into the line kept for Load's refusal, empty while a rating shows;
-  // below, into the gap before what follows; so nothing moves as it comes
+  // centred on it all the same, reaching as far above it as below, as far
+  // as the gap between the box and Load's row lets it, never onto the box;
+  // what is left reaches further below, into the gap before what follows;
+  // so nothing moves as it comes
   useLayoutEffect(() => {
     const el = box.current;
     const row = el?.parentElement;
@@ -1104,8 +1108,11 @@ function RatingStack({
       const l = load.getBoundingClientRect();
       const s = el.getBoundingClientRect();
       const beside = s.left >= l.right - 0.5;
-      const reach = beside ? Math.max(-OVERHANG, Math.min(0, (l.height - s.height) / 2)) : 0;
-      el.style.marginTop = el.style.marginBottom = `${reach}px`;
+      const taller = beside ? Math.max(0, s.height - l.height) : 0;
+      const up = Math.min(REACH_UP, taller / 2);
+      const down = Math.min(REACH_DOWN, taller - up);
+      el.style.marginTop = `${-up}px`;
+      el.style.marginBottom = `${-down}px`;
     };
     centre();
     const watch = new ResizeObserver(centre);

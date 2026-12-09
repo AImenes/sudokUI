@@ -2316,14 +2316,27 @@ html .assist-zone .zone-note.gone {
   font-size: 13px;
 }
 
-/* the Import dialog's line under its box, for Load's refusal: its one
-   line is kept while it is empty, so Load under it stays where the
-   pointer is when it says why; the textarea's margin above is its gap */
+/* the Import dialog's box, close over Load's row: the gap between them
+   about the one the rating page has between its box and Rate */
+.import-dialog textarea {
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* Load's refusal, under Load's row (Dialogs.tsx, ImportDialog): Load,
+   where the pointer is when it says why, never moves as the refusal comes
+   and goes, and no room is kept for it; empty, it takes none. It wraps
+   between words, and breaks a word only where one is wider than the
+   dialog (a link on a zoomed phone) */
 .import-refusal {
-  margin: -4px 0 6px;
-  min-height: 1.5em;
+  margin: 6px 0 0;
   font-size: 13px;
   line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.import-refusal:empty {
+  margin: 0;
 }
 
 /* Load's row (Dialogs.tsx, ImportDialog): Load leads, on the left, and
@@ -2357,7 +2370,8 @@ html .assist-zone .zone-note.gone {
    fit, the tick under the link where they do not. The rating's words and
    the link's are each one line, so the stack stands beside Load wherever
    the wider of them fits there, and then takes the rest of the row; a
-   stack taller than Load is centred on it all the same (RatingStack) */
+   stack taller than Load is centred on it as far as the gap over Load's
+   row allows, clear of the box (RatingStack) */
 .import-stack {
   flex: 1 1 0%;
   align-self: center;
