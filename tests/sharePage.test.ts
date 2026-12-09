@@ -280,8 +280,8 @@ describe('the words of a share page', () => {
         }
       }
     }
-    expect(shareCopy({ lang: 'nb', puzzle: EASY, level: 'Easy', score: 600 }).description.startsWith('En sudoku på nivået Lett med HoDoKu-poengsum 600.')).toBe(true);
-    expect(shareCopy({ lang: 'es', puzzle: EASY, level: 'Easy', score: 600 }).description.startsWith('Un sudoku de nivel Fácil con puntuación HoDoKu 600.')).toBe(true);
+    expect(shareCopy({ lang: 'nb', puzzle: EASY, level: 'Easy', score: 600 }).description.startsWith('En sudoku på nivået Lett med HoDoKu-vanskelighetsgrad 600.')).toBe(true);
+    expect(shareCopy({ lang: 'es', puzzle: EASY, level: 'Easy', score: 600 }).description.startsWith('Un sudoku de nivel Fácil con dificultad HoDoKu 600.')).toBe(true);
   });
 
   it('put the challenge first when a time is set', () => {
@@ -312,10 +312,10 @@ describe('the words of a share page', () => {
       expect(techName(tech, 'es')).toBe(namesEs.techNames[tech] ?? TECHS[tech].name);
     }
     const nb = shareCopy({ ...full, lang: 'nb' });
-    expect(nb.title).toBe('Sudoku på nivået Vanskelig, HoDoKu-poengsum 1420 | sudokUI');
+    expect(nb.title).toBe('Sudoku på nivået Vanskelig, HoDoKu-vanskelighetsgrad 1420 | sudokUI');
     expect(nb.description).toContain(' som krever X-Wing og Skyscraper.');
     const es = shareCopy({ ...full, lang: 'es', techs: ['HIDDEN_PAIR', 'X_WING', 'SKYSCRAPER'] });
-    expect(es.title).toBe('Sudoku de nivel Difícil, puntuación HoDoKu 1420 | sudokUI');
+    expect(es.title).toBe('Sudoku de nivel Difícil, dificultad HoDoKu 1420 | sudokUI');
     expect(es.description).toContain(` que requiere ${techName('HIDDEN_PAIR', 'es')}, X-Wing y Skyscraper.`);
     expect(joinNames([], 'and')).toBe('');
     expect(joinNames(['A'], 'and')).toBe('A');

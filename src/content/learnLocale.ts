@@ -219,6 +219,17 @@ export function learnText(lang: Lang, loc: LearnLocale = EN): LearnText {
   return text;
 }
 
+/**
+ * The credit a worked example carries for a puzzle taken from another
+ * sudoku site (scripts/hunt-examples.ts, SEEDS): the pages name no other
+ * puzzle site, so it says only that the puzzle is a published one
+ */
+export const PUBLISHED_CREDIT = 'a published example';
+
+/** a worked example's credit line, in the reader's language: "Puzzle: HoDoKu.", "Puzzle: a published example." */
+export const creditLine = (lt: LearnText, credit: string): string =>
+  lt.s('Puzzle: {credit}.', { credit: credit === PUBLISHED_CREDIT ? lt.s('a published example') : credit });
+
 /** URL prefix of a language's static pages: '' for English, '/nb' and '/es' */
 export const langPrefix = (lang: Lang) => (lang === 'en' ? '' : `/${lang}`);
 

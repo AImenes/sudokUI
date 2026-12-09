@@ -22,7 +22,8 @@ import type { Piece } from '../content/earlier';
 import { share, worth } from '../content/frequency';
 import { useStats, learnNextScore } from '../state/stats';
 import { solveTimeTables } from '../content/solveTimes';
-import { LearnText, langPrefix, exampleStep } from '../content/learnLocale';
+import { LearnText, langPrefix, exampleStep, creditLine } from '../content/learnLocale';
+import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import type { LearnString } from '../content/learnStrings';
 import { useT, msg } from '../content/i18n';
 import { HubTabs } from './HubTabs';
@@ -130,7 +131,7 @@ function WorkedExample({
           </div>
         )}
         <span>{text}</span>
-        {example.credit && <span className="learn-see"> {lt.s('Puzzle: {credit}.', { credit: example.credit })}</span>}
+        {example.credit && <span className="learn-see"> {creditLine(lt, example.credit)}</span>}
         {example.afterHarder && (
           <span className="learn-see"> {lt.s('In this puzzle the position comes after harder steps.')}</span>
         )}
@@ -376,12 +377,12 @@ export function RatingExplainer() {
   const { rating } = lt.loc;
   return (
     <>
-      <p className="learn-lead">{rating.summary}</p>
+      <p className="learn-lead">{softHyphens(rating.summary)}</p>
       <dl className="learn-points">
         {rating.points.map((p) => (
           <React.Fragment key={p.title}>
-            <dt>{p.title}</dt>
-            <dd>{p.text}</dd>
+            <dt>{softHyphens(p.title)}</dt>
+            <dd>{softHyphens(p.text)}</dd>
           </React.Fragment>
         ))}
       </dl>
@@ -394,7 +395,7 @@ export function RatingExplainer() {
       />
       <section className="learn-group">
         <h4>{lt.s('How fast is fast?')}</h4>
-        <p className="learn-prose">{rating.solveTimeNote}</p>
+        <p className="learn-prose">{softHyphens(rating.solveTimeNote)}</p>
         <table className="shortcut-table band-table time-table">
           <thead>
             <tr>
@@ -1015,16 +1016,17 @@ export function LearnDialog({
               key={value}
               role="tab"
               aria-selected={tab === value}
+              aria-label={nameIfBroken(t(TAB_LABELS[value]))}
               className={tab === value ? 'active' : ''}
               onClick={() => switchTab(value)}
             >
-              {t(TAB_LABELS[value])}
+              {softHyphens(t(TAB_LABELS[value]))}
             </button>
           ))}
         </div>
         {from && from !== tab && (
-          <button className="learn-link learn-back" onClick={() => switchTab(from)}>
-            ← {t(TAB_LABELS[from])}
+          <button className="learn-link learn-back" aria-label={nameIfBroken(t(TAB_LABELS[from]))} onClick={() => switchTab(from)}>
+            ← {softHyphens(t(TAB_LABELS[from]))}
           </button>
         )}
         {tab === 'techniques' && (

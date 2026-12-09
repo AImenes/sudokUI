@@ -117,6 +117,8 @@ Use `https://sudokui.app/privacy/`. It is already what Play asks for: a public w
 
 ## The store listing
 
+**The text to paste is [promo/play/listing.md](../promo/play/listing.md)**, kept in step with the app, with its counts; the drafts below are this plan's of 4 November. Their words for a puzzle's rating follow the owner's of 9 December 2026 ("vanskelighetsgrad", never "poengsum"; "dificultad", never "puntuación"), as listing.md's do.
+
 **Basics:** a Game, category Puzzle; Free; contact `feedback@sudokui.app` (shown in public), website `https://sudokui.app`, no phone. Default language English (en-US). Add Norwegian (`no-NO`) and the same Spanish text for `es-ES`, `es-419` and `es-US`, so Latin America does not fall back to English.
 
 **Rules that shape the words** (Play's metadata policy, via search summaries): title at most 30 characters, short description 80, full description 4000; no "free", "no ads", "best", "#1", prices, emoji or capitals-only in the title, the icon or the developer name; no ranking or deal text on any graphic; no keyword lists. Following the owner's rule and the reach plan, no competitor is named anywhere, HoDoKu included, although the website says "HoDoKu-compatible". Lead with the teaching; end with "free, offline, no ads, no sign-up".
@@ -162,7 +164,7 @@ Når du står fast, viser sudokUI deg neste steg slik en sterk løser ser det. A
 DETTE KAN DU GJØRE
 • Få hint som lærer deg noe: 77 løsningsteknikker, fra singler og par til X-Wing, kjeder, ALS og Exocet, hver av dem tegnet på brettet ditt.
 • Øv på 61 navngitte teknikker, med oppgaver som krever akkurat den du vil lære.
-• Spill på sju nivåer, fra Nybegynner til Mareritt. Hver oppgave har en poengsum for vanskelighetsgrad, så du vet hva den krever.
+• Spill på sju nivåer, fra Nybegynner til Mareritt. Hver oppgave har en tallfestet vanskelighetsgrad, så du vet hva den krever.
 • Vurder enhver sudoku du skriver inn, limer inn eller skanner fra et bilde, og løs den steg for steg, med hvert steg navngitt og forklart.
 • Løs dagens sudoku, den samme oppgaven for alle, og sammenlign tiden din med dagens andre tider hvis du velger å sende den inn.
 • Bruk notater i hjørnet og i midten, farger, angre og, når du vil, automatiske kandidater.
@@ -190,15 +192,15 @@ Cuando te atascas, sudokUI te muestra el siguiente paso tal como lo ve un buen r
 QUÉ PUEDES HACER
 • Pistas que enseñan: 77 técnicas de resolución, de los únicos y los pares al X-Wing, las cadenas, los ALS y el Exocet, cada una dibujada en tu tablero.
 • Practica 61 técnicas con nombre propio, con sudokus que necesitan justo la que quieres aprender.
-• Juega en siete niveles, de Principiante a Pesadilla. Cada sudoku tiene una puntuación de dificultad, para que sepas lo que te va a pedir.
-• Puntúa cualquier sudoku que escribas, pegues o escanees de una foto, y resuélvelo paso a paso, con cada paso nombrado y explicado.
+• Juega en siete niveles, de Principiante a Pesadilla. Cada sudoku muestra su dificultad en cifras, para que sepas lo que te va a pedir.
+• Calcula la dificultad de cualquier sudoku que escribas, pegues o escanees de una foto, y resuélvelo paso a paso, con cada paso nombrado y explicado.
 • Resuelve el sudoku del día, el mismo para todos, y compara tu tiempo con los demás tiempos del día si decides enviarlo.
 • Usa anotaciones en la esquina y en el centro, colores, deshacer y, cuando quieras, candidatos automáticos.
 • Comparte un sudoku, una posición o una imagen del tablero como un enlace que lo abre.
 • Lee una guía breve de cada técnica, en español, inglés o noruego.
 
 CÓMO FUNCIONA
-sudokUI funciona en tu teléfono. Los sudokus se crean, se puntúan y se resuelven en el dispositivo, así que funciona sin conexión, en el avión o en el autobús. No tiene cuenta, ni publicidad, ni nada que comprar. Tus partidas y tus estadísticas se quedan en el dispositivo.
+sudokUI funciona en tu teléfono. Los sudokus se crean, se evalúan y se resuelven en el dispositivo, así que funciona sin conexión, en el avión o en el autobús. No tiene cuenta, ni publicidad, ni nada que comprar. Tus partidas y tus estadísticas se quedan en el dispositivo.
 
 Mientras estás en línea, la app envía dos líneas cortas y anónimas por partida, sin ningún tipo de identificador, para que su autor pueda ver cuánto se juega. Puedes desactivarlo en Ajustes. La página de privacidad enumera exactamente lo que sale del dispositivo: https://sudokui.app/es/privacy/
 

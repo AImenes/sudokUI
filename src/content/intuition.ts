@@ -180,7 +180,7 @@ export const INTUITION: IntuitionPart[] = [
         heading: 'ALS-XZ: the parent of every bent wing',
         paragraphs: [
           'Take two almost locked sets with no cell in common, both holding the digits X and Z. If every X in the first set sees every X in the second, at most one set can have X, so at least one set goes without it. A set without X locks onto its other digits, Z among them. So at least one of the two sets places Z, and Z can go from any cell that sees all the Zs in both sets.',
-          'Each bent wing in the catalogue is this rule with one set made of a single bivalue cell: an XY-Wing is a bivalue cell plus a two-cell set, a WXYZ-Wing a bivalue cell plus a three-cell set. That is why some guides, sudoku.coach among them, now call the bigger wings simply ALS-XZ, and why sudokUI finds a five-cell wing of that shape under ALS-XZ.',
+          'Each bent wing in the catalogue is this rule with one set made of a single bivalue cell: an XY-Wing is a bivalue cell plus a two-cell set, a WXYZ-Wing a bivalue cell plus a three-cell set. That is why some guides now call the bigger wings simply ALS-XZ, and why sudokUI finds a five-cell wing of that shape under ALS-XZ.',
           'The idea grows from there. ALS-XY-Wing is an XY-Wing whose three cells have grown into sets, Death Blossom gives each candidate of one cell a set of its own, and Sue de Coq shares out the crowded cells where a box crosses a line between one set in the rest of the line and one in the rest of the box.'
         ],
         eli12:
@@ -357,7 +357,7 @@ export const INTUITION: IntuitionPart[] = [
           { when: 'December 2005', what: "The Skyscraper and the 2-String Kite get their names. 3D Medusa, Bob Hanson's colouring across all digits, is already one of the names in use." },
           { when: 'January 2006', what: 'A forum regular sums up what players have been noticing: the XY-Wing is just a short forcing chain, and the X-Wing and the Turbot Fish are X-Cycles.' },
           { when: 'Around 2006 and 2007', what: 'A forum guide to fish covers boxes (Franken and Mutant fish) and Kraken fish, and the Empty Rectangle is in use.' },
-          { when: 'Since then', what: 'Unifying ideas take over: almost locked sets show that the bent wings are one rule, set logic shows that fish, subsets and chains are one counting idea, and the Sudoku Explainer rating becomes the common yardstick of difficulty.' }
+          { when: 'Since then', what: "Unifying ideas take over: almost locked sets show that the bent wings are one rule, set logic shows that fish, subsets and chains are one counting idea, and one program's rating scale becomes the common yardstick of difficulty." }
         ]
       }
     ]
@@ -372,7 +372,7 @@ export const INTUITION: IntuitionPart[] = [
         id: 'see',
         heading: 'Hard to see is not hard to understand',
         paragraphs: [
-          'Sudoku Explainer rates the Naked Pair 3.0, the X-Wing 3.2 and the Hidden Pair 3.4, though in a row or column all three are one pattern seen from different sides. It rates the Turbot Fish 6.6, yet other guides, HoDoKu among them, teach it early. Ratings measure how hard a pattern is to spot, not how deep it is. Once you know the idea, a new pattern stops being a thing to memorise and becomes a familiar thing in a new place.',
+          'One widely used rating scale puts the Naked Pair at 3.0, the X-Wing at 3.2 and the Hidden Pair at 3.4, though in a row or column all three are one pattern seen from different sides. It puts the Turbot Fish at 6.6, yet other guides, HoDoKu among them, teach it early. Ratings measure how hard a pattern is to spot, not how deep it is. Once you know the idea, a new pattern stops being a thing to memorise and becomes a familiar thing in a new place.',
           'So scan by idea, not by name. Count first: singles. Then look for locks: pairs and triples in a unit, a digit confined to a box and line overlap, one digit lining up in the same columns across several rows. Then look for almost locks: bivalue cells are the smallest almost locked set and the start of every wing and XY-Chain. Then follow links: a digit with two spots in a unit is a strong link waiting to be chained.',
           'The How to solve tab shows how the best solvers order this in practice, and practice mode puts most techniques, one at a time, in front of you as the very next move.'
         ],

@@ -702,19 +702,19 @@ const nb: LearnLocale = {
     "Nightmare": "forcing nets og Exocet"
   },
   "rating": {
-    "summary": "sudokUI vurderer en oppgave ved å løse den slik et menneske ville gjort. I hvert steg tar sudokUI i bruk den letteste teknikken som gir framgang, og legger til teknikkens poeng. Summen er oppgavens HoDoKu-poengsum.",
+    "summary": "sudokUI vurderer en oppgave ved å løse den slik et menneske ville gjort. I hvert steg tar sudokUI i bruk den letteste teknikken som gir framgang, og legger til teknikkens poeng. Summen er oppgavens HoDoKu-vanskelighetsgrad.",
     "points": [
       {
         "title": "Letteste teknikk først",
-        "text": "Teknikkene prøves i fast rekkefølge, fra singler opp til forcing nets, og den første som virker, blir brukt. Poengsummen måler derfor en løsningssti bygd av de letteste stegene som finnes, ikke den smarteste stien."
+        "text": "Teknikkene prøves i fast rekkefølge, fra singler opp til forcing nets, og den første som virker, blir brukt. Vanskelighetsgraden måler derfor en løsningssti bygd av de letteste stegene som finnes, ikke den smarteste stien."
       },
       {
         "title": "Poeng som stemmer med HoDoKu",
-        "text": "Poengene og søkerekkefølgen er HoDoKus standardverdier for alle teknikkene de to har felles; HoDoKu er referanseverktøyet for sudokuanalyse. En naken singel koster 4, en X-Wing 140 og en Forcing Net 700. Løseren i sudokUI kjenner også teknikker HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa, plassert på poengskalaen like ved sine nærmeste slektninger. Den bruker Death Blossom, som HoDoKu har slått av som standard, og mangler HoDoKus Finned Franken-fisk. HoDoKu-poengsummen følger derfor HoDoKus skala og regler, men for mange oppgaver er den ikke tallet HoDoKu selv gir, og noen ganger ikke nivået."
+        "text": "Poengene og søkerekkefølgen er HoDoKus standardverdier for alle teknikkene de to har felles; HoDoKu er referanseverktøyet for sudokuanalyse. En naken singel koster 4, en X-Wing 140 og en Forcing Net 700. Løseren i sudokUI kjenner også teknikker HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa, plassert på poengskalaen like ved sine nærmeste slektninger. Den bruker Death Blossom, som HoDoKu har slått av som standard, og mangler HoDoKus Finned Franken-fisk. HoDoKu-vanskelighetsgraden følger derfor HoDoKus skala og regler, men for mange oppgaver er den ikke tallet HoDoKu selv gir, og noen ganger ikke nivået."
       },
       {
         "title": "Hvorfor tallet kan avvike fra HoDoKus",
-        "text": "Poengsummen legger sammen stegene i den ene løsningsstien løseren går. Der flere steg er verdt like mange poeng, kan løseren ta et som gjør mer, for eksempel en sløyfe som plasserer et tall i stedet for en som bare fjerner kandidater, og et steg som gjør mer, kan gjøre stien kortere. Samme oppgave kan derfor få lavere poengsum her enn i HoDoKu selv. Poengsummen som vises, følger også innstillingen din for entydighet: med entydighetsteknikker slått av vurderes oppgaven uten dem, slik du spiller den."
+        "text": "Vanskelighetsgraden er summen av poengene for stegene i den ene løsningsstien løseren går. Der flere steg er verdt like mange poeng, kan løseren ta et som gjør mer, for eksempel en sløyfe som plasserer et tall i stedet for en som bare fjerner kandidater, og et steg som gjør mer, kan gjøre stien kortere. Samme oppgave kan derfor få lavere vanskelighetsgrad her enn i HoDoKu selv. Vanskelighetsgraden som vises, følger også innstillingen din for entydighet: med entydighetsteknikker slått av vurderes oppgaven uten dem, slik du spiller den."
       },
       {
         "title": "HoDoKus fem nivåer",
@@ -722,7 +722,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "Nybegynner og Mareritt",
-        "text": "Nytt spill har også to smalere valg: Nybegynner, oppgavene på Lett med 400 poeng eller mindre, og Mareritt, oppgavene på Ekstrem med over 3000 poeng. De bestemmer hvilke oppgaver du får, men nivået en oppgave viser, er fortsatt ett av de fem."
+        "text": "Nytt spill har også to smalere valg: Nybegynner, oppgavene på Lett med vanskelighetsgrad 400 eller lavere, og Mareritt, oppgavene på Ekstrem med vanskelighetsgrad over 3000. De bestemmer hvilke oppgaver du får, men nivået en oppgave viser, er fortsatt ett av de fem."
       },
       {
         "title": "Vurder hvilken som helst oppgave",
@@ -805,7 +805,7 @@ const nb: LearnLocale = {
         {
           "heading": "Hvor vanskelig er den?",
           "paragraphs": [
-            "Dagens oppgave er vanligvis Middels eller Vanskelig. Vanskelighetsnivået og HoDoKu-poengsummen vises i topplinjen, som for alle andre oppgaver."
+            "Dagens oppgave er vanligvis Middels eller Vanskelig. Nivået og HoDoKu-vanskelighetsgraden vises i topplinjen, som for alle andre oppgaver."
           ]
         },
         {
@@ -818,7 +818,7 @@ const nb: LearnLocale = {
       ],
       "cta": "Spill dagens sudoku",
       "related": [
-        "Slik regnes HoDoKu-poengsummen ut",
+        "Slik regnes HoDoKu-vanskelighetsgraden ut",
         "Alle teknikkene forklart"
       ]
     },
@@ -864,14 +864,14 @@ const nb: LearnLocale = {
       "puzzleBox": "Løs denne oppgaven",
       "related": [
         "Alle teknikkene forklart",
-        "Slik regnes HoDoKu-poengsummen ut"
+        "Slik regnes HoDoKu-vanskelighetsgraden ut"
       ]
     },
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "Sudoku vurdert som i HoDoKu, rett i nettleseren | sudokUI",
       "description": "sudokUI vurderer og forklarer sudoku med HoDoKus poeng og søkerekkefølge, i alle nettlesere: mobil, nettbrett, Mac og PC. Ingen installasjon, virker uten nett.",
-      "h1": "HoDoKu-kompatibel poengsum, i nettleseren",
+      "h1": "HoDoKu-kompatibel vanskelighetsgrad, i nettleseren",
       "lead": "sudokUI vurderer og forklarer sudoku slik HoDoKu gjør, uten at du må installere noe. Den kjører i alle nettlesere, på mobil, nettbrett eller datamaskin, og virker videre uten nett.",
       "sections": [
         {
@@ -883,28 +883,28 @@ const nb: LearnLocale = {
         {
           "heading": "Hva sudokUI har felles med HoDoKu",
           "paragraphs": [
-            "sudokUI bruker HoDoKus standardpoeng og standard søkerekkefølge for alle teknikkene de to har felles, og vurderer en oppgave på samme måte: løs den med den første teknikken som virker i hvert steg, og legg sammen poengene. Summen er HoDoKu-poengsummen.",
-            "De fem vanskelighetsnivåene er også HoDoKus, med HoDoKus grenser: Lett (800), Middels (1000), Vanskelig (1600), Urettferdig (1800) og Ekstrem uten grense. En oppgaves nivå er det høyeste nivået blant teknikkene i løsningsstien, hevet så lenge poengsummen er over grensen, som i HoDoKu."
+            "sudokUI bruker HoDoKus standardpoeng og standard søkerekkefølge for alle teknikkene de to har felles, og vurderer en oppgave på samme måte: løs den med den første teknikken som virker i hvert steg, og legg sammen poengene. Summen er HoDoKu-vanskelighetsgraden.",
+            "De fem nivåene er også HoDoKus, med HoDoKus grenser: Lett (800), Middels (1000), Vanskelig (1600), Urettferdig (1800) og Ekstrem uten grense. En oppgaves nivå er det høyeste nivået blant teknikkene i løsningsstien, hevet så lenge HoDoKu-vanskelighetsgraden er over grensen, som i HoDoKu."
           ]
         },
         {
           "heading": "Hvor de skiller seg",
           "paragraphs": [
             "sudokUI er et uavhengig prosjekt og har ingen tilknytning til HoDoKu.",
-            "Det legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, plassert på poengskalaen like ved sine nærmeste slektninger, og det utelater noen av HoDoKus, som Finned Franken-fisk, mutantfisk og Kraken-fisk, og det bruker Death Blossom, som HoDoKu har slått av som standard. I mange oppgaver spiller noe av dette inn, og da kan løsningsstien, poengsummen og noen ganger nivået bli et annet enn i HoDoKu.",
-            "Nytt spill har også to smalere valg som HoDoKu ikke har: Nybegynner, oppgavene på Lett med 400 poeng eller mindre, og Mareritt, oppgavene på Ekstrem med over 3000 poeng. En oppgaves nivå er alltid ett av HoDoKus fem."
+            "Det legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, plassert på poengskalaen like ved sine nærmeste slektninger, og det utelater noen av HoDoKus, som Finned Franken-fisk, mutantfisk og Kraken-fisk, og det bruker Death Blossom, som HoDoKu har slått av som standard. I mange oppgaver spiller noe av dette inn, og da kan løsningsstien, vanskelighetsgraden og noen ganger nivået bli et annet enn i HoDoKu.",
+            "Nytt spill har også to smalere valg som HoDoKu ikke har: Nybegynner, oppgavene på Lett med vanskelighetsgrad 400 eller lavere, og Mareritt, oppgavene på Ekstrem med vanskelighetsgrad over 3000. En oppgaves nivå er alltid ett av HoDoKus fem."
           ]
         },
         {
           "heading": "Samme oppgave i begge",
           "paragraphs": [
-            "En oppgave skrevet som 81 tegn virker i begge programmene. Lim den inn i Importer-dialogen i sudokUI for å se poengsummen, hele løsningsstien og alle teknikker som kan brukes i en hvilken som helst stilling."
+            "En oppgave skrevet som 81 tegn virker i begge programmene. Lim den inn i Importer-dialogen i sudokUI for å se vanskelighetsgraden, hele løsningsstien og alle teknikker som kan brukes i en hvilken som helst stilling."
           ]
         }
       ],
       "cta": "Åpne sudokUI",
       "related": [
-        "Slik regnes HoDoKu-poengsummen ut",
+        "Slik regnes HoDoKu-vanskelighetsgraden ut",
         "Poeng for hver teknikk",
         "HoDoKus egen nettside"
       ]
@@ -1647,7 +1647,7 @@ const nb: LearnLocale = {
       "aka": [
         "strategi"
       ],
-      "definition": "Et navngitt logisk mønster som begrunner en plassering eller en eliminering, for eksempel en skjult singel eller en X-Wing. Hver teknikk har teknikkpoeng som teller med i poengsummen."
+      "definition": "Et navngitt logisk mønster som begrunner en plassering eller en eliminering, for eksempel en skjult singel eller en X-Wing. Hver teknikk har teknikkpoeng som teller med i vanskelighetsgraden."
     },
     "technique-score": {
       "term": "teknikkpoeng",
@@ -1671,21 +1671,19 @@ const nb: LearnLocale = {
       "definition": "Det dyreste steget i løsningsstien: steget der teknikken har flest poeng, eller det første av dem hvis flere står likt. sudokUI markerer det i Steg-listen."
     },
     "rating": {
-      "term": "poengsum",
+      "term": "HoDoKu-vanskelighetsgrad",
       "aka": [
-        "HoDoKu-poengsum",
-        "vurdering",
-        "vanskelighetspoeng"
+        "vanskelighetsgrad",
+        "vurdering"
       ],
-      "definition": "En oppgaves vanskelighet som et tall, kalt HoDoKu-poengsummen: summen av teknikkpoengene for hvert steg i løsningsstien. Poengene og løsningsrekkefølgen følger HoDoKu, men løseren i sudokUI kjenner noen teknikker HoDoKu ikke har, så for mange oppgaver blir tallet et annet enn det HoDoKu selv gir."
+      "definition": "En oppgaves vanskelighet som et tall, kalt HoDoKu-vanskelighetsgraden: summen av teknikkpoengene for hvert steg i løsningsstien. Poengene og løsningsrekkefølgen følger HoDoKu, men løseren i sudokUI kjenner noen teknikker HoDoKu ikke har, så for mange oppgaver blir tallet et annet enn det HoDoKu selv gir."
     },
     "difficulty-band": {
       "term": "vanskelighetsnivå",
       "aka": [
-        "vanskelighetsgrad",
         "nivå"
       ],
-      "definition": "Ett av HoDoKus fem vanskelighetsnivåer: Lett, Middels, Vanskelig, Urettferdig og Ekstrem. En oppgaves nivå er det høyeste nivået blant teknikkene i løsningsstien, hevet ett nivå om gangen så lenge den samlede poengsummen er over nivåets grense: 800, 1000, 1600 og 1800, som i HoDoKu. Nytt spill har også Nybegynner, oppgavene på Lett med 400 poeng eller mindre, og Mareritt, oppgavene på Ekstrem med over 3000 poeng."
+      "definition": "Ett av HoDoKus fem vanskelighetsnivåer: Lett, Middels, Vanskelig, Urettferdig og Ekstrem. En oppgaves nivå er det høyeste nivået blant teknikkene i løsningsstien, hevet ett nivå om gangen så lenge HoDoKu-vanskelighetsgraden er over nivåets grense: 800, 1000, 1600 og 1800, som i HoDoKu. Nytt spill har også Nybegynner, oppgavene på Lett med vanskelighetsgrad 400 eller lavere, og Mareritt, oppgavene på Ekstrem med vanskelighetsgrad over 3000."
     },
     "brute-force": {
       "term": "prøving og feiling",
@@ -1699,7 +1697,7 @@ const nb: LearnLocale = {
     "hodoku": {
       "term": "HoDoKu",
       "aka": [],
-      "definition": "Et gratis sudokuprogram med åpen kildekode (GPLv3), skrevet i Java av Bernhard Hobiger, kjent for løseren, teknikkguiden og vanskelighetspoengene. sudokUI henter teknikkpoeng, løsningsrekkefølge og de fem vanskelighetsnivåene fra HoDoKu. Løseren kjenner også teknikker HoDoKu ikke har, så HoDoKu-poengsummen i sudokUI følger HoDoKus skala, men er ikke alltid HoDoKus tall."
+      "definition": "Et gratis sudokuprogram med åpen kildekode (GPLv3), skrevet i Java av Bernhard Hobiger, kjent for løseren, teknikkguiden og vanskelighetsgradene. sudokUI henter teknikkpoeng, løsningsrekkefølge og de fem vanskelighetsnivåene fra HoDoKu. Løseren kjenner også teknikker HoDoKu ikke har, så HoDoKu-vanskelighetsgraden i sudokUI følger HoDoKus skala, men er ikke alltid HoDoKus tall."
     }
   },
   "intuition": {
@@ -1827,7 +1825,7 @@ const nb: LearnLocale = {
         "heading": "ALS-XZ: opphavet til alle de bøyde wingene",
         "paragraphs": [
           "Ta to nesten låste mengder uten noen felles rute, der begge har tallene X og Z. Hvis hver X i den første mengden ser hver X i den andre, kan høyst én av mengdene ha X, så minst én mengde må klare seg uten. En mengde uten X blir låst til de andre tallene sine, blant dem Z. Minst én av de to mengdene plasserer altså Z, og Z kan fjernes fra enhver rute som ser alle Z-ene i begge mengdene.",
-          "Hver bøyd wing i katalogen er denne regelen, der den ene mengden er en enkelt toverdirute: en XY-Wing er en toverdirute pluss en mengde på to ruter, en WXYZ-Wing en toverdirute pluss en mengde på tre ruter. Derfor kaller noen guider, blant dem sudoku.coach, nå de større wingene bare ALS-XZ, og derfor finner sudokUI en wing på fem ruter med den formen under ALS-XZ.",
+          "Hver bøyd wing i katalogen er denne regelen, der den ene mengden er en enkelt toverdirute: en XY-Wing er en toverdirute pluss en mengde på to ruter, en WXYZ-Wing en toverdirute pluss en mengde på tre ruter. Derfor kaller noen guider nå de større wingene bare ALS-XZ, og derfor finner sudokUI en wing på fem ruter med den formen under ALS-XZ.",
           "Ideen vokser videre derfra. ALS-XY-Wing er en XY-Wing der de tre rutene har vokst til mengder, Death Blossom gir hver kandidat i én rute en egen mengde, og Sue de Coq fordeler de tettpakkede rutene der en boks krysser en linje, mellom én mengde i resten av linjen og én i resten av boksen."
         ],
         "eli12": "Ingen får ha samme godbit som noen de kan se, og venner ved samme bord ser hverandre. To bord har hver sin liste med én godbit mer enn det sitter venner ved bordet, så et bord som mister en godbit, tar alle de andre. Begge listene har potetgull og sjokolade. Alle ved det ene bordet som kanskje spiser potetgull, kan se alle ved det andre bordet som kanskje gjør det, så høyst ett bord får potetgull. Et bord uten potetgull tar alt det andre, også sjokoladen. Derfor kan ingen som ser alle som kanskje spiser sjokolade, få sjokolade selv."
@@ -1949,14 +1947,14 @@ const nb: LearnLocale = {
           },
           {
             "when": "Siden da",
-            "what": "Samlende ideer tar over: nesten låste mengder viser at de bøyde wingene er én regel, mengdelogikk viser at fisk, delmengder og kjeder er én telleidé, og poengskalaen i Sudoku Explainer blir den felles målestokken for vanskelighet."
+            "what": "Samlende ideer tar over: nesten låste mengder viser at de bøyde wingene er én regel, mengdelogikk viser at fisk, delmengder og kjeder er én telleidé, og ett programs vurderingsskala blir den felles målestokken for vanskelighet."
           }
         ]
       },
       "see": {
         "heading": "Vanskelig å se er ikke vanskelig å forstå",
         "paragraphs": [
-          "Sudoku Explainer setter naket par til 3,0, X-Wing til 3,2 og skjult par til 3,4, selv om alle tre, i en rad eller kolonne, er ett og samme mønster sett fra ulike sider. Der får Turbot Fish 6,6, men andre guider, blant dem HoDoKu, lærer den bort tidlig. Slike poengsummer måler hvor vanskelig et mønster er å få øye på, ikke hvor dypt det er. Når du kjenner ideen, slutter et nytt mønster å være noe du må pugge, og blir noe kjent på et nytt sted.",
+          "En mye brukt vurderingsskala setter naket par til 3,0, X-Wing til 3,2 og skjult par til 3,4, selv om alle tre, i en rad eller kolonne, er ett og samme mønster sett fra ulike sider. Der får Turbot Fish 6,6, men andre guider, blant dem HoDoKu, lærer den bort tidlig. Slike vurderinger måler hvor vanskelig et mønster er å få øye på, ikke hvor dypt det er. Når du kjenner ideen, slutter et nytt mønster å være noe du må pugge, og blir noe kjent på et nytt sted.",
           "Let derfor etter ideer, ikke navn. Tell først: singler. Se så etter låste mengder: par og tripler i en enhet, et tall som er begrenset til skjæringen mellom en boks og en linje, ett tall som havner i de samme kolonnene i flere rader. Se deretter etter nesten låste mengder: en toverdirute er den minste nesten låste mengden og starten på hver wing og hver XY-Chain. Følg til slutt lenkene: et tall med to plasser i en enhet er en sterk lenke som venter på å bli en del av en kjede.",
           "Fanen Slik løser du viser hvordan de beste løserne ordner dette i praksis, og øvingsmodusen gir deg de fleste teknikkene, én om gangen, som det aller neste trekket."
         ],
@@ -1983,7 +1981,7 @@ const nb: LearnLocale = {
     "Learn next first": "Det du bør lære neste, først",
     "The techniques most worth learning that you have used least on your own. Every move you make is credited with the easiest technique that justifies it, and a technique you have played unaided moves down the list. Your play stays on this device.": "Teknikkene som er mest verdt å lære, og som du har brukt minst på egen hånd. Hvert trekk du gjør, godskrives den letteste teknikken som begrunner det, og en teknikk du har spilt uten hjelp, rykker ned på listen. Spillingen din blir på denne enheten.",
     "Your play: {n} unaided, {h} from hints": "Din spilling: {n} på egen hånd, {h} fra hint",
-    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Legges til en oppgaves HoDoKu-poengsum hver gang løseren trenger denne teknikken",
+    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Legges til en oppgaves HoDoKu-vanskelighetsgrad hver gang løseren trenger denne teknikken",
     "Needed in {freq}": "Trengs i {freq}",
     "Never needed": "Trengs aldri",
     "Why it works": "Hvorfor den virker",
@@ -1997,6 +1995,7 @@ const nb: LearnLocale = {
     "Worked example": "Gjennomgått eksempel",
     "{name} example on a sudoku board": "Eksempel på {name} på et sudokubrett",
     "Puzzle: {credit}.": "Oppgave: {credit}.",
+    "a published example": "et publisert eksempel",
     "In this puzzle the position comes after harder steps.": "I denne oppgaven kommer stillingen etter vanskeligere steg.",
     "Earlier steps already removed {list}.": "Tidligere steg har allerede fjernet {list}.",
     "{d} from {cells}": "{d} fra {cells}",
@@ -2069,10 +2068,10 @@ const nb: LearnLocale = {
     "sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.": "sudokUI lager en oppgave som trenger {name}, og tar deg rett til stillingen der teknikken kan brukes. Hint tegner mønsteret på brettet og forklarer steget.",
     "Practice {name}": "Øv på {name}",
     "Open in the app's guide": "Åpne i appens guide",
-    "In a puzzle's HoDoKu rating": "I en oppgaves HoDoKu-poengsum",
-    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Hver gang løseren trenger {name}, øker oppgavens HoDoKu-poengsum med {score}. Det er en teknikk i klassen {level}.",
+    "In a puzzle's HoDoKu rating": "I en oppgaves HoDoKu-vanskelighetsgrad",
+    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Hver gang løseren trenger {name}, øker oppgavens HoDoKu-vanskelighetsgrad med {score}. Det er en teknikk i klassen {level}.",
     "It is needed in {freq} that sudokUI generates.": "Den trengs i {freq} som sudokUI lager.",
-    "How the HoDoKu rating works": "Slik regnes HoDoKu-poengsummen ut",
+    "How the HoDoKu rating works": "Slik regnes HoDoKu-vanskelighetsgraden ut",
     "More {family}": "Flere teknikker: {family}",
     "Sudoku solving techniques: all {n} explained": "Teknikker for å løse sudoku: alle {n} forklart",
     "All {n} sudoku solving techniques explained in plain words, from Naked Single to Exocet, grouped by family. Practise {p} of them free in the app.": "Alle {n} teknikker for å løse sudoku, forklart med enkle ord, fra Naken singel til Exocet, ordnet i familier. Øv gratis på {p} av dem i appen.",
@@ -2097,10 +2096,10 @@ const nb: LearnLocale = {
     "Open in the app": "Åpne i appen",
     "All techniques": "Alle teknikker",
     "Sudoku difficulty rating checker: how hard is your puzzle?": "Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og vanskelighetsgraden etter HoDoKu, og lagre måleren som bilde.",
+    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, og lagre måleren som bilde.",
     "Sudoku difficulty rating": "Vanskelighetsgrad i sudoku",
     "Sudoku difficulty checker": "Sjekk vanskelighetsgraden til en sudoku",
-    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Lim inn en sudoku og se hvor vanskelig den er: nivået, fra Lett til Ekstrem, og vanskelighetsgraden etter HoDoKu, på en måler du kan lagre som bilde. Det er gratis, og ingenting må installeres.",
+    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Lim inn en sudoku og se hvor vanskelig den er: nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, på en måler du kan lagre som bilde. Det er gratis, og ingenting må installeres.",
     "Rate your own sudoku": "Vurder din egen sudoku",
     "Rate this puzzle": "Vurder denne oppgaven",
     "Paste a puzzle: 81 characters, with 0 or . for empty cells": "Lim inn en oppgave: 81 tegn, med 0 eller . for tomme ruter",
@@ -2114,10 +2113,10 @@ const nb: LearnLocale = {
     "how this compares with HoDoKu": "sammenligningen med HoDoKu",
     "The five levels and two picks": "De fem nivåene og to smalere valg",
     "Level": "Nivå",
-    "Total score": "Samlet poengsum",
+    "Total score": "HoDoKu-vanskelighetsgrad",
     "Typical techniques": "Typiske teknikker",
     "Score of every technique": "Poeng for hver teknikk",
-    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Poengene som legges til en oppgaves HoDoKu-poengsum hver gang løseren trenger teknikken, og hvor mange av oppgavene sudokUI lager som trenger den minst én gang (målt på {sample} oppgaver).",
+    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Poengene som legges til en oppgaves HoDoKu-vanskelighetsgrad hver gang løseren trenger teknikken, og hvor mange av oppgavene sudokUI lager som trenger den minst én gang (målt på {sample} oppgaver).",
     "Technique": "Teknikk",
     "Class": "Klasse",
     "Score": "Poeng",

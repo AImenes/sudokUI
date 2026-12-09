@@ -151,9 +151,9 @@ emoji and button symbols.
 | solve (verb) | løse | resolver |
 | solver (the engine) | løseren | el resolvedor |
 | technique | teknikk | técnica |
-| rating (a puzzle's score) | poengsum | puntuación |
-| score (a technique's) | poeng | puntos, puntuación |
-| difficulty band | vanskelighetsgrad (short: grad) | nivel de dificultad (short: nivel) |
+| rating (a puzzle's HoDoKu figure, such as 1348) | HoDoKu-vanskelighetsgrad, vanskelighetsgraden (never poengsum, which is a score: the owner, 9 December 2026) | dificultad HoDoKu, la dificultad (never puntuación or puntuar) |
+| score (a technique's or a step's) | poeng | puntos, puntuación |
+| difficulty band (the level) | nivå (vanskelighetsnivå where it stands alone); never vanskelighetsgrad beside the HoDoKu figure | nivel (nivel de dificultad where it stands alone); never dificultad beside the HoDoKu figure |
 | assisted / unassisted | med hjelp / uten hjelp | con ayuda / sin ayuda |
 | practice | øving (verb: øve) | práctica (verb: practicar) |
 | strong / weak link | sterk / svak lenke | enlace fuerte / débil |
@@ -167,6 +167,17 @@ emoji and button symbols.
 | streak | dager på rad | racha |
 | settings | innstillinger | ajustes |
 | tap / hold / drag / click / press | trykk på / hold inne / dra / klikk / trykk | toca / mantén pulsado / arrastra / haz clic / pulsa |
+
+**Long words** are written whole in the tables, never with a soft hyphen
+(U+00AD). "Vanskelighetsgrad" is wider than a 320 px phone's column at
+200%, so the screen gives it soft hyphens at its syllables where a reader
+sees it (`src/content/softHyphens.ts`: every static page's text, and the
+app's narrow places), and both stylesheets let them break the word only
+below 360 px (a page's 32 px heading, and Learn's tab row of five tabs
+side by side: below 480 px). A title, a description, structured data, a tooltip, a screen
+reader's name for a control or the words a dialog is described by keep
+the plain word.
+`tests/softHyphens.test.ts` holds the tables and the pages to this.
 
 Buttons are quoted as the app labels them, in that language: Hint, Sjekk,
 Steg, Skann, Hjelp, Autokandidater, Fyll kandidater; Pista, Revisar, Pasos,

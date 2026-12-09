@@ -14,6 +14,7 @@ import { WHY } from '../content/why';
 import { PALETTE, colourName } from './Grid';
 import { useToday } from './useToday';
 import { lookAvailable } from '../content/season';
+import { softHyphens, nameIfBroken } from '../content/softHyphens';
 
 // The rating summary in the chosen language. English is at hand; a
 // translation comes from the guide's own locale file (useLearnLocale.ts),
@@ -37,14 +38,18 @@ function Toggle({
   onChange: (v: boolean) => void;
   disabled?: boolean;
 }) {
+  // a long word may break at its syllables on a narrow phone; the switch is
+  // still named by the plain words, as the label around it would name it
+  const broken = !!nameIfBroken(label) || (!!hint && !!nameIfBroken(hint));
   return (
     <label className={`setting-row ${disabled ? 'disabled' : ''}`}>
       <div className="setting-text">
-        <span>{label}</span>
-        {hint && <small>{hint}</small>}
+        <span>{softHyphens(label)}</span>
+        {hint && <small>{softHyphens(hint)}</small>}
       </div>
       <button
         role="switch"
+        aria-label={broken ? [label, hint].filter(Boolean).join(' ') : undefined}
         aria-checked={value}
         disabled={disabled}
         className={`switch ${value ? 'on' : ''}`}
@@ -560,11 +565,11 @@ export function InfoDialog({
         )}
       </p>
 
-      <h4 className="setting-group">{t('HoDoKu rating')}</h4>
+      <h4 className="setting-group">{softHyphens(t('HoDoKu rating'))}</h4>
       <p className="dialog-note">
-        {ratingSummary}{' '}
-        <button className="learn-link" onClick={() => onLearn({ tab: 'rating' })}>
-          {t('How the HoDoKu rating works, in full')}
+        {softHyphens(ratingSummary)}{' '}
+        <button className="learn-link" aria-label={nameIfBroken(t('How the HoDoKu rating works, in full'))} onClick={() => onLearn({ tab: 'rating' })}>
+          {softHyphens(t('How the HoDoKu rating works, in full'))}
         </button>
       </p>
       <BandTable />

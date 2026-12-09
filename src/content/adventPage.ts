@@ -110,13 +110,13 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
       over: 'Kalenderen for {year} er stengt. En luke du har begynt på, blir værende i appen, og du kan fullføre den.'
     },
     doorsHeading: 'De 24 lukene',
-    doorsNote: 'Hver luke viser dagen sin, nivået og HoDoKu-poengsummen. En åpen luke tar deg til oppgaven sin i sudokUI.',
+    doorsNote: 'Hver luke viser dagen sin, nivået og HoDoKu-vanskelighetsgraden. En åpen luke tar deg til oppgaven sin i sudokUI.',
     door: 'Luke',
     state: { locked: 'Låst', open: 'Åpen', today: 'I dag', closed: 'Stengt' },
     howHeading: 'Slik virker den',
     how: [
       'En luke åpner på dagen sin, ved midnatt etter din egen klokke, og står åpen til 31. desember, så en dag du gikk glipp av, kan tas igjen. En luke som ikke har fått dagen sin ennå, er låst: ingen lenke eller adresse åpner den før tiden.',
-      'Bak luke 1 er en oppgave med HoDoKu-poengsum rundt 100, bak luke 24 en med rundt {top}, og hver luke har høyere poengsum enn den forrige. Luke 1 til {easy} er Lett: bare singler. Luke {medium} til 24 er Middels: der trengs også låste kandidater, par eller tripler. Hver luke viser nivået og poengsummen sin, så du vet hva som kommer.',
+      'Bak luke 1 er en oppgave med HoDoKu-vanskelighetsgrad rundt 100, bak luke 24 en med rundt {top}, og hver luke har høyere vanskelighetsgrad enn den forrige. Luke 1 til {easy} er Lett: bare singler. Luke {medium} til 24 er Middels: der trengs også låste kandidater, par eller tripler. Hver luke viser nivået og vanskelighetsgraden sin, så du vet hva som kommer.',
       'Løser du en luke uten noe fra Hjelp-boksen, som hint, sjekk eller autokandidater, kan du sende inn tiden din fra seiersskjermen og se hvor den står blant alles, på lukens dag og opptil en uke etter.',
       'Fra 1. januar er kalenderen stengt. En luke du har begynt på, blir værende i appen, og du kan fullføre den.'
     ],
@@ -124,7 +124,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     daily: 'Spill dagens sudoku',
     inApp: 'Fra 1. november finner du kalenderen også i selve sudokUI, under Ny. Lukene åpner fra 1. desember.',
     imageAlt: 'Julekalenderen {year} i sudokUI: 24 luker, litt vanskeligere hver dag.',
-    item: 'Luke {door}, {date}: {level}, HoDoKu-poengsum {score}'
+    item: 'Luke {door}, {date}: {level}, HoDoKu-vanskelighetsgrad {score}'
   },
   es: {
     name: 'Calendario de adviento',
@@ -142,13 +142,13 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
       over: 'El calendario de {year} se ha cerrado. Una casilla que hayas empezado se queda en la app, y puedes terminarla.'
     },
     doorsHeading: 'Las 24 casillas',
-    doorsNote: 'Cada casilla muestra su día, su nivel y su puntuación HoDoKu. Una casilla abierta te lleva a su sudoku en sudokUI.',
+    doorsNote: 'Cada casilla muestra su día, su nivel y su dificultad HoDoKu. Una casilla abierta te lleva a su sudoku en sudokUI.',
     door: 'Casilla',
     state: { locked: 'Bloqueada', open: 'Abierta', today: 'Hoy', closed: 'Cerrada' },
     howHeading: 'Cómo funciona',
     how: [
       'Una casilla se abre en su día, a medianoche según tu propio reloj, y sigue abierta hasta el 31 de diciembre, así que puedes recuperar un día que te hayas saltado. Una casilla cuyo día no ha llegado está bloqueada: ningún enlace ni dirección la abre antes de tiempo.',
-      'En la casilla 1 hay un sudoku con una puntuación HoDoKu de unos 100, y en la casilla 24 uno de unos {top}; cada casilla tiene una puntuación más alta que la anterior. Las casillas 1 a {easy} son de nivel Fácil: solo únicos. Las casillas {medium} a 24 son de nivel Medio: piden además candidatos bloqueados, parejas o ternas. Cada casilla muestra su nivel y su puntuación, así que sabes lo que viene.',
+      'En la casilla 1 hay un sudoku con una dificultad HoDoKu de unos 100, y en la casilla 24 uno de unos {top}; cada casilla tiene una dificultad más alta que la anterior. Las casillas 1 a {easy} son de nivel Fácil: solo únicos. Las casillas {medium} a 24 son de nivel Medio: piden además candidatos bloqueados, parejas o ternas. Cada casilla muestra su nivel y su dificultad, así que sabes lo que viene.',
       'Si resuelves una casilla sin usar nada del cuadro Ayuda, como las pistas, las revisiones o los candidatos automáticos, puedes enviar tu tiempo desde la pantalla de victoria y ver qué lugar ocupa entre los de todos, el día de su casilla y hasta una semana después.',
       'A partir del 1 de enero el calendario está cerrado. Una casilla que hayas empezado se queda en la app, y puedes terminarla.'
     ],
@@ -156,7 +156,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     daily: 'Juega al sudoku del día',
     inApp: 'A partir del 1 de noviembre, el calendario también está en sudokUI, en Nuevo. Sus casillas se abren a partir del 1 de diciembre.',
     imageAlt: 'El calendario de adviento {year} de sudokUI: 24 casillas, algo más difícil cada día.',
-    item: 'Casilla {door}, {date}: {level}, puntuación HoDoKu {score}'
+    item: 'Casilla {door}, {date}: {level}, dificultad HoDoKu {score}'
   }
 };
 

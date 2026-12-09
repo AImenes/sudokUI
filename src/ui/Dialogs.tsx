@@ -54,6 +54,7 @@ import { BAND_LEADS, BAND_NOTES, rangeOf } from '../content/rating';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
 import { ratingNote } from './ratingNote';
+import { softHyphens } from '../content/softHyphens';
 import { Fireworks } from './Fireworks';
 import type { Lang } from '../state/settings';
 
@@ -929,7 +930,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     <Modal title={t('Import a puzzle')} onClose={onClose} className="import-dialog" keepTop>
       <p className="dialog-note">
         {t(
-          'Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach.'
+          "Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a puzzle's link from another sudoku site."
         )}
       </p>
       <textarea
@@ -1685,6 +1686,8 @@ export function VictoryDialog({
   const secs = Math.floor(elapsedMs() / 1000);
   const mm = Math.floor(secs / 60);
   const ss = String(secs % 60).padStart(2, '0');
+  const summaryLine = t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` });
+  const summaryNote = ratingNote(t, shown, info);
   // a practice game, or one opened from a position link, starts part-way
   // through, so its time compares with nothing
   const partWay = !!info.practiceTech || !!info.fromPosition;
@@ -1832,10 +1835,15 @@ export function VictoryDialog({
         onKeyDown={onTab}
       >
         <h3>{t('Solved!')} 🎉</h3>
-        <p id={summaryId}>
-          {t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` })}
-          {ratingNote(t, shown, info) && <span className="rating-note"> {ratingNote(t, shown, info)}</span>}
+        <p>
+          {softHyphens(summaryLine)}
+          {summaryNote && <span className="rating-note"> {summaryNote}</span>}
         </p>
+        {/* what a screen reader says as the dialog opens: the same line,
+            with the word whole rather than with its soft hyphens */}
+        <span id={summaryId} hidden>
+          {summaryNote ? `${summaryLine} ${summaryNote}` : summaryLine}
+        </span>
         {verdict && (
           <p
             className="solve-verdict"

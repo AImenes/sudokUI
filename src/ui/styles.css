@@ -237,6 +237,20 @@ body,
   overscroll-behavior-y: contain;
 }
 
+/* a long word's soft hyphens (src/content/softHyphens.ts) break it only on
+   a narrow screen: from 360 px wide it is never split */
+html {
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+
+@media (max-width: 359.98px) {
+  html {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+}
+
 /* typefaces for the board: only ones already on the device, so nothing is
    downloaded and the choice works offline. Each falls back gracefully.
    The choice changes the board alone: menus, hints and explanations always
@@ -3309,6 +3323,16 @@ kbd {
   white-space: nowrap;
 }
 
+/* narrower than a pair (a 320 px phone at 200%, 160 px), a link wraps at
+   its spaces and hyphens rather than run past the footer's edge:
+   "HoDoKu-" over "vanskelighetsgrad", "Open source" over "on GitHub",
+   each word whole */
+@container (max-width: 199.98px) {
+  .app-footer a {
+    white-space: normal;
+  }
+}
+
 .app-footer a {
   color: var(--accent-text);
   text-decoration: none;
@@ -3553,12 +3577,25 @@ kbd {
 .learn-tabs {
   width: 100%;
   margin-bottom: 12px;
+  container: learn-tabs / inline-size;
 }
 
 .learn-tabs button {
   flex: 1;
   padding: 8px 12px;
   font-size: 14px;
+}
+
+/* a tab's long word ("HoDoKu-vanskelighetsgrad") takes the room it needs
+   from the others while the row has it, so a tablet or a desktop shows it
+   whole; in a row narrower than that (it needs about 465 px in the 14 px
+   labels, 350 px in the 12.5 px ones of a phone), it may break at a
+   syllable rather than push the last tab out of sight */
+@container learn-tabs (max-width: 479.98px) {
+  .learn-tabs button {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
 }
 
 .learn-search {

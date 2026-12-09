@@ -49,7 +49,7 @@ The same app runs in any browser at sudokui.app, and its source code is public.
 Free, offline, no ads, no sign-up.
 ```
 
-**December only, while the advent calendar runs.** In 2026, leave it out: production cannot come before the 14-day test ends, and the calendar's last door opens on 24 December. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,124:
+**December only, while the advent calendar runs.** In 2026, leave it out: production cannot come before the 14-day test ends, and the calendar's last door opens on 24 December. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,171:
 
 ```text
 • In December, an advent calendar: a door a day from 1 to 24 December, each a little harder, the same for everyone.
@@ -71,7 +71,7 @@ Alternative (28 of 30): `sudokUI: Lær sudokuteknikker`
 Står du fast? Se teknikken tegnet på ditt eget brett, og lær å finne den selv.
 ```
 
-**Full description** (2,187 of 4,000):
+**Full description** (2,193 of 4,000):
 
 ```text
 Når du står fast, viser sudokUI deg neste steg slik en sterk løser ser det. Appen navngir teknikken, tegner den på ditt eget brett, rute for rute og lenke for lenke, og forklarer med enkle ord hvorfor den virker. Vil du, går du gjennom den steg for steg. Neste gang ser du den selv.
@@ -79,7 +79,7 @@ Når du står fast, viser sudokUI deg neste steg slik en sterk løser ser det. A
 DETTE KAN DU GJØRE
 • Få hint som lærer deg noe: 77 løsningsteknikker, fra singler og par til X-Wing, kjeder, ALS og Exocet, hver av dem tegnet på brettet ditt. Et hint sier først hvilken teknikk det er, og tegner den bare når du ber om det.
 • Øv på 61 navngitte teknikker: velg én, og få en oppgave som trenger den, åpnet ved trekket.
-• Spill på sju nivåer, fra Nybegynner til Mareritt. Hver oppgave har en poengsum for vanskelighetsgrad, så du vet hva den krever.
+• Spill på sju nivåer, fra Nybegynner til Mareritt. Hver oppgave har en tallfestet vanskelighetsgrad, så du vet hva den krever.
 • Løs dagens sudoku, den samme oppgaven for alle, og sammenlign tiden din med dagens andre tider hvis du velger å sende den inn.
 • Bruk notater i hjørnet og i midten, farger, angre og, når du vil, automatiske kandidater. En prikk på en talltast viser at alle ni er plassert.
 • Vurder enhver sudoku du skriver inn, limer inn eller skanner fra et bilde, og løs den steg for steg, med hvert steg navngitt og forklart.
@@ -89,14 +89,14 @@ DETTE KAN DU GJØRE
 SLIK VIRKER DEN
 sudokUI kjører på telefonen din. Oppgavene lages, vurderes og løses på enheten, så etter første oppstart virker appen uten nett, på flyet eller på bussen. Den har ingen konto, ingen reklame og ingenting å kjøpe. Spillene og statistikken din blir på enheten.
 
-Når du er på nett, sender appen to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser poengsummen til en oppgave du har limt inn, uten noen form for ID, slik at den som har laget den, kan se hvor mye den brukes. Du kan slå det av i innstillingene. Personvernsiden lister opp nøyaktig hva som forlater enheten: https://sudokui.app/nb/privacy/
+Når du er på nett, sender appen to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser vanskelighetsgraden til en oppgave du har limt inn, uten noen form for ID, slik at den som har laget den, kan se hvor mye den brukes. Du kan slå det av i innstillingene. Personvernsiden lister opp nøyaktig hva som forlater enheten: https://sudokui.app/nb/privacy/
 
 Den samme appen kjører i alle nettlesere på sudokui.app, og kildekoden er åpen.
 
 Gratis, virker uten nett, ingen reklame, ingen innlogging.
 ```
 
-**December only, while the advent calendar runs.** In 2026, leave it out, as in English. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,250:
+**December only, while the advent calendar runs.** In 2026, leave it out, as in English. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,321:
 
 ```text
 • I desember: en julekalender med én luke hver dag fra 1. til 24. desember, litt vanskeligere for hver dag, den samme for alle.
@@ -118,7 +118,7 @@ Alternative (23 of 30): `sudokUI: Aprende sudoku`
 ¿Te atascas? Ve la técnica dibujada en tu tablero y aprende a encontrarla.
 ```
 
-**Full description** (2,319 of 4,000):
+**Full description** (2,334 of 4,000):
 
 ```text
 Cuando te atascas, sudokUI te muestra el siguiente paso tal como lo ve un buen resolvedor. Nombra la técnica, la dibuja en tu propio tablero, casilla a casilla y enlace a enlace, y explica con palabras sencillas por qué funciona. Si quieres, la recorres paso a paso. La próxima vez, la ves tú.
@@ -126,24 +126,24 @@ Cuando te atascas, sudokUI te muestra el siguiente paso tal como lo ve un buen r
 QUÉ PUEDES HACER
 • Pistas que enseñan: 77 técnicas de resolución, de los únicos y los pares al X-Wing, las cadenas, los ALS y el Exocet, cada una dibujada en tu tablero. Una pista dice primero qué técnica es y solo la dibuja cuando lo pides.
 • Practica 61 técnicas con nombre propio: elige una y recibe un sudoku que la necesita, abierto en la jugada.
-• Juega en siete niveles, de Principiante a Pesadilla. Cada sudoku tiene una puntuación de dificultad, para que sepas lo que te va a pedir.
+• Juega en siete niveles, de Principiante a Pesadilla. Cada sudoku muestra su dificultad en cifras, para que sepas lo que te va a pedir.
 • Resuelve el sudoku del día, el mismo para todos, y compara tu tiempo con los demás tiempos del día si decides enviarlo.
 • Usa anotaciones en la esquina y en el centro, colores, deshacer y, cuando quieras, candidatos automáticos. Un punto en una tecla numérica te avisa de que ya están colocados los nueve.
-• Puntúa cualquier sudoku que escribas, pegues o escanees de una foto, y resuélvelo paso a paso, con cada paso nombrado y explicado.
+• Calcula la dificultad de cualquier sudoku que escribas, pegues o escanees de una foto, y resuélvelo paso a paso, con cada paso nombrado y explicado.
 • Comparte un sudoku o una posición como un enlace que lo abre, o una imagen del tablero con la pista dibujada.
 • Lee una guía con palabras sencillas de 80 técnicas, con ejemplos resueltos y un glosario, en español, inglés o noruego.
 
 CÓMO FUNCIONA
-sudokUI funciona en tu teléfono. Los sudokus se crean, se puntúan y se resuelven en el dispositivo, así que, después del primer inicio, funciona sin conexión, en el avión o en el autobús. No tiene cuenta, ni publicidad, ni nada que comprar. Tus partidas y tus estadísticas se quedan en el dispositivo.
+sudokUI funciona en tu teléfono. Los sudokus se crean, se evalúan y se resuelven en el dispositivo, así que, después del primer inicio, funciona sin conexión, en el avión o en el autobús. No tiene cuenta, ni publicidad, ni nada que comprar. Tus partidas y tus estadísticas se quedan en el dispositivo.
 
-Mientras estás en línea, la app envía dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la puntuación de un sudoku que has pegado, sin ningún tipo de identificador, para que su autor pueda ver cuánto se juega. Puedes desactivarlo en Ajustes. La página de privacidad enumera exactamente lo que sale del dispositivo: https://sudokui.app/es/privacy/
+Mientras estás en línea, la app envía dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la dificultad de un sudoku que has pegado, sin ningún tipo de identificador, para que su autor pueda ver cuánto se juega. Puedes desactivarlo en Ajustes. La página de privacidad enumera exactamente lo que sale del dispositivo: https://sudokui.app/es/privacy/
 
 La misma app funciona en cualquier navegador en sudokui.app, y su código fuente es público.
 
 Gratis, sin conexión, sin anuncios, sin registro.
 ```
 
-**December only, while the advent calendar runs.** In 2026, leave it out, as in English. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,389:
+**December only, while the advent calendar runs.** In 2026, leave it out, as in English. From 1 December 2027, put it after the daily's line and take it out in January; the description is then 2,475:
 
 ```text
 • En diciembre, un calendario de adviento: una casilla cada día del 1 al 24 de diciembre, cada una un poco más difícil, la misma para todos.

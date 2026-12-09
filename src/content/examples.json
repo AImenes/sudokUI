@@ -14293,7 +14293,7 @@
    },
    "description": "r9c8 and r9c9 hold two different digits of 2, 5 and 6, and the board leaves no way to place either of them in the base without one in r7c3 or r8c5. So these targets hold the base's two digits and nothing else."
   },
-  "credit": "sudokuwiki.org"
+  "credit": "a published example"
  },
  "PATTERN_OVERLAY": {
   "puzzle": "...3...2..81...7..7..8.15..2....6.3.8...4...5.4.7....2..26.8..4..6...87..3...4...",

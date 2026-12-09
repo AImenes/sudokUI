@@ -75,6 +75,7 @@ import {
   type AdventRow
 } from '../worker/admin';
 import { adventNo } from '../src/content/advent';
+import { softHyphens } from '../src/content/softHyphens';
 import { readAppLink } from '../src/content/share';
 import { encodePosition, readPosition, type CellState } from '../src/state/gameStore';
 import { handleRequest, Env, SHARE_TEMPLATE, HOME_PATHS, CALENDAR_PATHS } from '../worker/index';
@@ -1810,8 +1811,9 @@ describe('the privacy page', () => {
       expect(page.lang).toBe(lang);
       expect(page.alternateOf).toBe(PRIVACY_URL);
       const c = PRIVACY[lang];
-      expect(page.html).toContain(`<h1>${c.h1}</h1>`);
-      for (const s of c.sections) expect(page.html).toContain(`<h2>${s.heading}</h2>`);
+      // (each heading's long words with the soft hyphens a narrow phone may break them at)
+      expect(page.html).toContain(`<h1>${softHyphens(c.h1)}</h1>`);
+      for (const s of c.sections) expect(page.html).toContain(`<h2>${softHyphens(s.heading)}</h2>`);
       expect(page.html).toContain('<a href="https://github.com/AImenes/sudokUI" rel="noopener">github.com/AImenes/sudokUI</a>');
       expect(page.html).not.toContain('{source}');
       expect(c.sections.map((s) => s.paragraphs.length)).toEqual(PRIVACY.en.sections.map((s) => s.paragraphs.length));
@@ -1935,7 +1937,7 @@ describe('the privacy page', () => {
     expect(SHARE_VIAS).toContain('save');
     const WORDS = {
       en: ['one per share or rating check', 'a link or a picture you share (below)', 'or a picture of the board: one kind, whether or not a hint is drawn on it, and the line does not say which', 'was copied or was saved', 'not the picture', 'The picture is made on your device and is never sent to sudokui.app', 'is remembered on your device for the next picture'],
-      nb: ['én per deling eller poengsjekk', 'en lenke eller et bilde du deler (se under)', 'eller et bilde av brettet: én type, enten det er tegnet inn et hint eller ikke, og linjen sier ikke hvilken av delene', 'ble kopiert eller ble lagret', 'ikke bildet', 'Bildet lages på enheten din og sendes aldri til sudokui.app', 'huskes på enheten din til neste bilde'],
+      nb: ['én per deling eller vanskelighetssjekk', 'en lenke eller et bilde du deler (se under)', 'eller et bilde av brettet: én type, enten det er tegnet inn et hint eller ikke, og linjen sier ikke hvilken av delene', 'ble kopiert eller ble lagret', 'ikke bildet', 'Bildet lages på enheten din og sendes aldri til sudokui.app', 'huskes på enheten din til neste bilde'],
       es: ['una por algo compartido', 'un enlace o una imagen que compartes (más abajo)', 'o una imagen del tablero: un solo tipo, tenga o no una pista dibujada, y la línea no dice si la tiene', 'se copió o se guardó', 'ni la imagen', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app', 'se recuerda en tu dispositivo para la próxima imagen']
     };
     // the section that says so names pictures in its heading
@@ -1956,8 +1958,8 @@ describe('the privacy page', () => {
     expect(SHARE_KINDS).toContain('gauge');
     const GAUGE = {
       en: ['or a picture of the rating gauge, from Import or the rating page)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures, whether made in the Share dialog, in Import or on the rating page), is remembered on your device for the next picture'],
-      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer eller nettsiden «Vanskelighetsgrad i sudoku»)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, vanskelighetsgraden og poengsummen og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene, enten det gjøres i delingsvinduet, i Importer eller på nettsiden «Vanskelighetsgrad i sudoku»), huskes på enheten din til neste bilde'],
-      es: ['o una imagen del indicador de dificultad, desde Importar o la página de dificultad)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir, en Importar o en la página de dificultad), se recuerda en tu dispositivo para la próxima imagen']
+      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer eller nettsiden «Vanskelighetsgrad i sudoku»)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, nivået og HoDoKu-vanskelighetsgraden og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene, enten det gjøres i delingsvinduet, i Importer eller på nettsiden «Vanskelighetsgrad i sudoku»), huskes på enheten din til neste bilde'],
+      es: ['o una imagen del indicador de dificultad, desde Importar o la página de dificultad)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la dificultad HoDoKu y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir, en Importar o en la página de dificultad), se recuerda en tu dispositivo para la próxima imagen']
     };
     for (const lang of HOME_LANGS) {
       const share = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes(GAUGE[lang][0])));
@@ -1984,9 +1986,9 @@ describe('the privacy page', () => {
       ],
       nb: [
         'Sjekke en oppgaves vanskelighetsgrad i Importer',
-        'regner appen ut vanskelighetsgraden og HoDoKu-poengsummen på enheten din, og viser dem før du laster den inn bare når du trykker «Vis vanskelighetsgrad»; fra da av og til vinduet lukkes, viser den vanskelighetsgraden for hver oppgave du limer inn',
-        'Når den viser en, sender appen én linje mens du er på nett: at en vanskelighetsgrad ble sjekket, vanskelighetsgraden som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
-        'Ikke oppgaven, ikke poengsummen, ikke hvor den kom fra',
+        'regner appen ut nivået og HoDoKu-vanskelighetsgraden på enheten din, og viser dem før du laster den inn bare når du trykker «Vis vanskelighetsgrad»; fra da av og til vinduet lukkes, viser den vanskelighetsgraden for hver oppgave du limer inn',
+        'Når den viser en, sender appen én linje mens du er på nett: at en vanskelighetsgrad ble sjekket, nivået som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
+        'Ikke oppgaven, ikke HoDoKu-vanskelighetsgraden, ikke hvor den kom fra',
         'En oppgave som limes inn uten at du trykker «Vis vanskelighetsgrad», sender ingenting',
         'Linjen sendes én gang per oppgave mens siden er åpen: å endre feltet uten å endre oppgaven, lime inn den samme oppgaven igjen eller åpne Importer på nytt sender ikke mer',
         'hvilke oppgaver som er telt, huskes bare i minnet, så ingenting lagres på enheten din',
@@ -1997,9 +1999,9 @@ describe('the privacy page', () => {
       ],
       es: [
         'Consultar la dificultad de un sudoku en Importar',
-        'la app calcula su nivel y su puntuación HoDoKu en tu dispositivo, y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues',
+        'la app calcula su nivel y su dificultad HoDoKu en tu dispositivo, y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues',
         'Cuando muestra una, la app envía una línea mientras estás en línea: que se consultó una dificultad, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
-        'Ni el sudoku, ni su puntuación, ni de dónde vino',
+        'Ni el sudoku, ni su dificultad HoDoKu, ni de dónde vino',
         'Un sudoku pegado sin pulsar «Ver dificultad» no envía nada',
         'La línea se envía una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más',
         'qué sudokus se han contado se recuerda solo en memoria, así que no se guarda nada en tu dispositivo',
@@ -2051,17 +2053,17 @@ describe('the privacy page', () => {
       nb: [
         'Sjekke en oppgaves vanskelighetsgrad på nettsiden «Vanskelighetsgrad i sudoku»',
         'regner ut vanskelighetsgraden til en oppgave du limer inn når du trykker «Vurder denne oppgaven», med appens egen motor, på enheten din: siden henter motoren først da, og oppgaven sendes aldri noe sted',
-        'at en vanskelighetsgrad ble sjekket, vanskelighetsgraden som ble vist, at det var denne siden, og appens versjon',
-        'Ikke oppgaven, ikke poengsummen, ikke nøkkeltrinnet, ikke hvor den kom fra',
+        'at en vanskelighetsgrad ble sjekket, nivået som ble vist, at det var denne siden, og appens versjon',
+        'Ikke oppgaven, ikke HoDoKu-vanskelighetsgraden, ikke nøkkeltrinnet, ikke hvor den kom fra',
         '«Vis nøkkeltrinnet» sender ingenting',
         '«Hold denne enheten utenfor tellingen», så siden ikke sender noe når den er på',
         'Uten nett sendes ingenting og ingenting beholdes'
       ],
       es: [
         'Consultar la dificultad de un sudoku en la página de dificultad',
-        'calcula la dificultad de un sudoku que pegas cuando pulsas «Puntuar este sudoku», con el propio motor de la app, en tu dispositivo: la página descarga el motor solo entonces, y el sudoku nunca se envía a ningún sitio',
+        'calcula la dificultad de un sudoku que pegas cuando pulsas «Calcular la dificultad», con el propio motor de la app, en tu dispositivo: la página descarga el motor solo entonces, y el sudoku nunca se envía a ningún sitio',
         'que se consultó una dificultad, el nivel mostrado, que fue esta página, y la versión de la app',
-        'Ni el sudoku, ni su puntuación, ni su paso clave, ni de dónde vino',
+        'Ni el sudoku, ni su dificultad HoDoKu, ni su paso clave, ni de dónde vino',
         '«Ver el paso clave» no envía nada',
         '«Dejar este dispositivo fuera del recuento», para no enviar nada si está encendido',
         'Sin conexión, no se envía ni se guarda nada'
@@ -2105,7 +2107,7 @@ describe('the privacy page', () => {
     expect(SHARE_KINDS).toContain('door');
     const DOOR = {
       en: ['the daily puzzle’s line, a door of the advent calendar’s line, or a picture of the board', 'for something shared from a door of the advent calendar which door it is, 1 to 24', 'with which door it is and the door’s level once it is open', 'counts as a door’s line, with which door; a puzzle link, a position link or a picture shared from a door says which door too', 'for a door of the advent calendar which door'],
-      nb: ['linjen til dagens sudoku, linjen til en luke i julekalenderen eller et bilde av brettet', 'for noe som deles fra en luke i julekalenderen hvilken luke det er, 1 til 24', 'med hvilken luke det er og lukens vanskelighetsgrad når den er åpen', 'teller som linjen til en luke, med hvilken luke; en oppgavelenke, en stillingslenke eller et bilde som deles fra en luke, sier også hvilken luke', 'for en luke i julekalenderen hvilken luke'],
+      nb: ['linjen til dagens sudoku, linjen til en luke i julekalenderen eller et bilde av brettet', 'for noe som deles fra en luke i julekalenderen hvilken luke det er, 1 til 24', 'med hvilken luke det er og lukens nivå når den er åpen', 'teller som linjen til en luke, med hvilken luke; en oppgavelenke, en stillingslenke eller et bilde som deles fra en luke, sier også hvilken luke', 'for en luke i julekalenderen hvilken luke'],
       es: ['la línea del sudoku del día, la línea de una casilla del calendario de adviento o una imagen del tablero', 'para algo compartido desde una casilla del calendario de adviento qué casilla es, del 1 al 24', 'con qué casilla es y el nivel de la casilla una vez abierta', 'cuenta como la línea de una casilla, con cuál; un enlace al sudoku, un enlace a la posición o una imagen compartidos desde una casilla también dicen cuál', 'para una casilla del calendario de adviento cuál']
     };
     for (const lang of HOME_LANGS) {
@@ -2801,8 +2803,8 @@ describe('the owner’s papers that list what the app sends', () => {
     }
     const [en, nb, es] = blocks.map((b) => b[2]);
     expect(en).toContain("two short anonymous lines per game, one when you share and one when Import shows a pasted puzzle's rating");
-    expect(nb).toContain('to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser poengsummen til en oppgave du har limt inn');
-    expect(es).toContain('dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la puntuación de un sudoku que has pegado');
+    expect(nb).toContain('to korte, anonyme linjer per spill, én når du deler noe og én når Importer viser vanskelighetsgraden til en oppgave du har limt inn');
+    expect(es).toContain('dos líneas cortas y anónimas por partida, una cuando compartes algo y otra cuando Importar muestra la dificultad de un sudoku que has pegado');
   });
 
   it('the analytics runbook names every event and every kind of share the Worker takes', () => {

@@ -122,16 +122,16 @@ export const HOME: Record<Lang, HomeCopy> = {
   nb: {
     title: 'Spill sudoku gratis på nett og lær teknikkene | sudokUI',
     description:
-      'Spill sudoku gratis på nett, vurder vanskelighetsgraden til enhver oppgave med poeng som i HoDoKu, og øv på 61 teknikker med hint som forklarer hvert steg.',
+      'Spill sudoku gratis på nett, finn HoDoKu-vanskelighetsgraden til enhver oppgave, og øv på 61 teknikker med hint som forklarer hvert steg.',
     ogTitle: 'sudokUI: gratis sudoku, teknikktrening og vanskelighetsgrad',
     ogDescription:
-      'Spill sudoku, vurder vanskelighetsgraden til enhver oppgave med poeng som i HoDoKu, og øv på 61 løsningsteknikker med hint som forklarer hvert steg. Gratis, virker uten nett, ingen reklame.',
+      'Spill sudoku, finn HoDoKu-vanskelighetsgraden til enhver oppgave, og øv på 61 løsningsteknikker med hint som forklarer hvert steg. Gratis, virker uten nett, ingen reklame.',
     ogImageAlt: 'sudokUI: spill, øv på og vurder sudoku. Et brett der et X-Wing-mønster er uthevet.',
     appDescription:
-      'Gratis sudokuapp med åpen kildekode som vurderer vanskelighetsgraden til enhver oppgave med poeng som i HoDoKu, og som lærer deg 61 navngitte løsningsteknikker med hint som forklarer hvert steg.',
+      'Gratis sudokuapp med åpen kildekode som finner HoDoKu-vanskelighetsgraden til enhver oppgave, og som lærer deg 61 navngitte løsningsteknikker med hint som forklarer hvert steg.',
     requirements: 'Krever JavaScript',
     features: [
-      'HoDoKu-poengsum for enhver sudoku, med HoDoKus fem vanskelighetsnivåer',
+      'HoDoKu-vanskelighetsgrad for enhver sudoku, med HoDoKus fem nivåer',
       '77 maskinkontrollerte løsningsteknikker med hint steg for steg',
       'Øvingsmodus for 61 navngitte teknikker, fra X-Wing til Death Blossom',
       'En sudokuløser som går steg for steg og navngir og forklarer hvert steg',
@@ -141,13 +141,13 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'En gratis sudokuapp med åpen kildekode for å spille, øve og vurdere oppgaver. Den vurderer vanskelighetsgraden til enhver sudoku med poeng som i HoDoKu, kan 77 løsningsteknikker med hint som forklarer hvert steg, og har øvingsmodus for 61 av dem, fra X-Wing til Death Blossom. Dagens sudoku er den samme for alle. Ingen reklame, ingen konto, og appen virker uten nett.',
+      'En gratis sudokuapp med åpen kildekode for å spille, øve og vurdere oppgaver. Den finner HoDoKu-vanskelighetsgraden til enhver sudoku, kan 77 løsningsteknikker med hint som forklarer hvert steg, og har øvingsmodus for 61 av dem, fra X-Wing til Death Blossom. Dagens sudoku er den samme for alle. Ingen reklame, ingen konto, og appen virker uten nett.',
     links: [
       'Teknikker for å løse sudoku, forklart',
       'Sjekk vanskelighetsgraden til en sudoku',
       'En sudokuløser som forklarer hvert steg',
       'Dagens sudoku',
-      'HoDoKu-kompatibel poengsum i nettleseren din',
+      'HoDoKu-kompatibel vanskelighetsgrad i nettleseren din',
       'Ordliste for sudoku'
     ],
     loading: 'Laster inn brettet…',
@@ -156,16 +156,16 @@ export const HOME: Record<Lang, HomeCopy> = {
   es: {
     title: 'Juega al sudoku gratis online y aprende técnicas | sudokUI',
     description:
-      'Juega al sudoku gratis, mide la dificultad de cualquier sudoku (puntuaciones compatibles con HoDoKu) y practica 61 técnicas con pistas que explican cada paso.',
-    ogTitle: 'sudokUI: sudoku gratis, entrenador de técnicas y puntuación de dificultad',
+      'Juega al sudoku gratis, mide la dificultad HoDoKu de cualquier sudoku y practica 61 técnicas con pistas que explican cada paso.',
+    ogTitle: 'sudokUI: sudoku gratis, entrenador de técnicas y cálculo de dificultad',
     ogDescription:
-      'Juega al sudoku, mide la dificultad de cualquier sudoku con puntuaciones compatibles con HoDoKu y practica 61 técnicas de resolución con pistas que explican cada paso. Gratis, sin anuncios y funciona sin conexión.',
-    ogImageAlt: 'sudokUI: juega, practica y puntúa sudokus. Un tablero con un patrón de X-Wing resaltado.',
+      'Juega al sudoku, mide la dificultad HoDoKu de cualquier sudoku y practica 61 técnicas de resolución con pistas que explican cada paso. Gratis, sin anuncios y funciona sin conexión.',
+    ogImageAlt: 'sudokUI: juega, practica y evalúa sudokus. Un tablero con un patrón de X-Wing resaltado.',
     appDescription:
-      'App de sudoku gratuita y de código abierto que mide la dificultad de cualquier sudoku con puntuaciones compatibles con HoDoKu y enseña 61 técnicas de resolución con nombre propio, con pistas que explican cada paso.',
+      'App de sudoku gratuita y de código abierto que mide la dificultad HoDoKu de cualquier sudoku y enseña 61 técnicas de resolución con nombre propio, con pistas que explican cada paso.',
     requirements: 'Requiere JavaScript',
     features: [
-      'Puntuación HoDoKu de cualquier sudoku, con los cinco niveles de dificultad de HoDoKu',
+      'Dificultad HoDoKu de cualquier sudoku, con los cinco niveles de HoDoKu',
       '77 técnicas de resolución verificadas automáticamente, con pistas paso a paso',
       'Modo de práctica para 61 técnicas con nombre propio, del X-Wing al Death Blossom',
       'Un resolvedor paso a paso que nombra y explica cada paso',
@@ -175,13 +175,13 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'Una app de sudoku gratuita y de código abierto para jugar, practicar y puntuar sudokus. Mide la dificultad de cualquier sudoku con puntuaciones compatibles con HoDoKu, conoce 77 técnicas de resolución con pistas que explican cada paso y tiene un modo de práctica para 61 de ellas, del X-Wing al Death Blossom. Un único sudoku del día, igual para todos. Sin anuncios, sin cuenta y funciona sin conexión.',
+      'Una app de sudoku gratuita y de código abierto para jugar, practicar y evaluar sudokus. Mide la dificultad HoDoKu de cualquier sudoku, conoce 77 técnicas de resolución con pistas que explican cada paso y tiene un modo de práctica para 61 de ellas, del X-Wing al Death Blossom. Un único sudoku del día, igual para todos. Sin anuncios, sin cuenta y funciona sin conexión.',
     links: [
       'Técnicas para resolver sudokus, explicadas',
       'Calcula la dificultad de un sudoku',
       'Un resolvedor de sudokus que explica cada paso',
       'Sudoku diario',
-      'Puntuaciones compatibles con HoDoKu en tu navegador',
+      'Dificultad compatible con HoDoKu en tu navegador',
       'Glosario de sudoku'
     ],
     loading: 'Cargando el tablero…',
