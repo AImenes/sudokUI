@@ -1901,9 +1901,9 @@ describe('the privacy page', () => {
   it('names the picture of the rating gauge among what is shared, made on the device and never sent, with one choice for the sudokui.app line of both pictures, in every language', () => {
     expect(SHARE_KINDS).toContain('gauge');
     const GAUGE = {
-      en: ['or a picture of the rating gauge, from Import)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures), is remembered on your device for the next picture'],
-      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, vanskelighetsgraden og poengsummen og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene), huskes på enheten din til neste bilde'],
-      es: ['o una imagen del indicador de dificultad, desde Importar)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes), se recuerda en tu dispositivo para la próxima imagen']
+      en: ['or a picture of the rating gauge, from Import)', 'The picture is made on your device and is never sent to sudokui.app, and so is the rating gauge’s, which shows the gauge, the level and the score and nothing of the puzzle', 'whether a picture carries the line naming sudokui.app (one choice for both pictures, whether made in the Share dialog or in Import), is remembered on your device for the next picture'],
+      nb: ['eller et bilde av vanskelighetsmåleren, fra Importer)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, vanskelighetsgraden og poengsummen og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene, enten det gjøres i delingsvinduet eller i Importer), huskes på enheten din til neste bilde'],
+      es: ['o una imagen del indicador de dificultad, desde Importar)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la puntuación y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir o en Importar), se recuerda en tu dispositivo para la próxima imagen']
     };
     for (const lang of HOME_LANGS) {
       const share = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes(GAUGE[lang][0])));
@@ -1912,38 +1912,44 @@ describe('the privacy page', () => {
     }
   });
 
-  it('says what a rating checked in Import sends, once per puzzle while the page is open, and what it never does, in a section of its own, in every language', () => {
+  it('says that a rating shows only once Reveal rating is pressed, what one shown sends, once per puzzle while the page is open, and what it never does, in a section of its own, in every language', () => {
     expect(APP_EVENTS).toContain('rated');
     const RATED = {
       en: [
         'Checking a puzzle’s rating in Import',
-        'the app sends one line while online: that a rating was checked, the level shown, whether the app runs installed, as the app from Google Play, or in a browser tab, and the app’s version',
+        'the app works out its level and HoDoKu rating on your device, and shows them before you load it only when you press “Reveal rating”; from then until the dialog closes, it shows the rating of each puzzle you paste',
+        'When it shows one, the app sends one line while online: that a rating was checked, the level shown, whether the app runs installed, as the app from Google Play, or in a browser tab, and the app’s version',
         'Not the puzzle, not its score, not where it came from',
-        'once per puzzle while the page is open: changing the box without changing the puzzle, pasting the same puzzle again or opening Import again sends nothing more',
+        'A puzzle pasted without pressing “Reveal rating” sends nothing',
+        'The line goes once per puzzle while the page is open: changing the box without changing the puzzle, pasting the same puzzle again or opening Import again sends nothing more',
         'which puzzles were counted is kept in memory only, so nothing is stored on your device',
-        'A puzzle the app cannot load shows no rating and sends nothing',
+        'A puzzle the app cannot load shows no rating and sends nothing, and with the difficulty hidden while playing, Import offers no rating and sends nothing',
         'the server adds the country and keeps the count for three months',
         'It counts no game',
         'Offline, or with this device left out of the counts, nothing is sent and nothing is kept'
       ],
       nb: [
-        'Sjekke en oppgaves poengsum i Importer',
-        'sender appen én linje mens du er på nett: at en poengsum ble sjekket, vanskelighetsgraden som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
+        'Sjekke en oppgaves vanskelighetsgrad i Importer',
+        'regner appen ut vanskelighetsgraden og HoDoKu-poengsummen på enheten din, og viser dem før du laster den inn bare når du trykker «Vis vanskelighetsgrad»; fra da av og til vinduet lukkes, viser den vanskelighetsgraden for hver oppgave du limer inn',
+        'Når den viser en, sender appen én linje mens du er på nett: at en vanskelighetsgrad ble sjekket, vanskelighetsgraden som ble vist, om appen kjører installert, som appen fra Google Play eller i en nettleserfane, og appens versjon',
         'Ikke oppgaven, ikke poengsummen, ikke hvor den kom fra',
-        'én gang per oppgave mens siden er åpen: å endre feltet uten å endre oppgaven, lime inn den samme oppgaven igjen eller åpne Importer på nytt sender ikke mer',
+        'En oppgave som limes inn uten at du trykker «Vis vanskelighetsgrad», sender ingenting',
+        'Linjen sendes én gang per oppgave mens siden er åpen: å endre feltet uten å endre oppgaven, lime inn den samme oppgaven igjen eller åpne Importer på nytt sender ikke mer',
         'hvilke oppgaver som er telt, huskes bare i minnet, så ingenting lagres på enheten din',
-        'En oppgave appen ikke kan laste inn, viser ingen poengsum og sender ingenting',
+        'En oppgave appen ikke kan laste inn, viser ingen vanskelighetsgrad og sender ingenting, og mens vanskelighetsgraden er skjult under spillet, tilbyr Importer ingen og sender ingenting',
         'legger tjeneren til landet og beholder tallet i tre måneder',
         'Den teller ikke som et spill',
         'Uten nett, eller når denne enheten holdes utenfor tellingen, sendes ingenting og ingenting beholdes'
       ],
       es: [
-        'Consultar la puntuación de un sudoku en Importar',
-        'la app envía una línea mientras estás en línea: que se consultó una puntuación, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
+        'Consultar la dificultad de un sudoku en Importar',
+        'la app calcula su nivel y su puntuación HoDoKu en tu dispositivo, y solo los muestra antes de cargarlo cuando pulsas «Ver dificultad»; desde entonces y hasta que se cierra el cuadro, muestra la dificultad de cada sudoku que pegues',
+        'Cuando muestra una, la app envía una línea mientras estás en línea: que se consultó una dificultad, el nivel mostrado, si la app funciona instalada, como la app de Google Play o en una pestaña del navegador, y la versión de la app',
         'Ni el sudoku, ni su puntuación, ni de dónde vino',
-        'una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más',
+        'Un sudoku pegado sin pulsar «Ver dificultad» no envía nada',
+        'La línea se envía una vez por sudoku mientras la página está abierta: cambiar el texto sin cambiar el sudoku, volver a pegar el mismo sudoku o abrir Importar de nuevo no envía nada más',
         'qué sudokus se han contado se recuerda solo en memoria, así que no se guarda nada en tu dispositivo',
-        'Un sudoku que la app no puede cargar no muestra puntuación y no envía nada',
+        'Un sudoku que la app no puede cargar no muestra dificultad y no envía nada, y con la dificultad oculta durante la partida, Importar no ofrece ninguna y no envía nada',
         'el servidor añade el país y conserva el recuento durante tres meses',
         'No cuenta como una partida',
         'Sin conexión, o con este dispositivo fuera del recuento, no se envía ni se guarda nada'
@@ -1952,8 +1958,8 @@ describe('the privacy page', () => {
     /** the switch that leaves a device out names the rating check's line too */
     const LEFT_OUT = {
       en: 'nor the line for a rating you check in Import or for a link or a picture you share (below)',
-      nb: 'heller ikke linjen for en poengsum du sjekker i Importer eller for en lenke eller et bilde du deler (se under)',
-      es: 'ni la de una puntuación que consultas en Importar ni la de un enlace o una imagen que compartes (más abajo)'
+      nb: 'heller ikke linjen for en vanskelighetsgrad du sjekker i Importer eller for en lenke eller et bilde du deler (se under)',
+      es: 'ni la de una dificultad que consultas en Importar ni la de un enlace o una imagen que compartes (más abajo)'
     };
     for (const lang of HOME_LANGS) {
       const c = PRIVACY[lang];
@@ -1962,6 +1968,14 @@ describe('the privacy page', () => {
       expect(section!.paragraphs, lang).toHaveLength(1);
       for (const words of RATED[lang].slice(1)) expect(section!.paragraphs[0], `${lang} ${words}`).toContain(words);
       expect(c.sections.flatMap((s) => s.paragraphs).join(' '), lang).toContain(LEFT_OUT[lang]);
+    }
+    // the button it names is the dialog's own, in each language
+    const BUTTON = { en: '“Reveal rating”', nb: '«Vis vanskelighetsgrad»', es: '«Ver dificultad»' };
+    const label = { en: 'Reveal rating', nb: NB['Reveal rating'], es: ES['Reveal rating'] };
+    for (const lang of HOME_LANGS) {
+      const said = BUTTON[lang];
+      expect(said.slice(1, -1), lang).toBe(label[lang]);
+      expect(PRIVACY[lang].sections.find((s) => s.heading === RATED[lang][0])!.paragraphs[0], lang).toContain(said);
     }
   });
 

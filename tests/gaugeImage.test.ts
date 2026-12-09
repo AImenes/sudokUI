@@ -4,8 +4,11 @@
  * geometry and colours, the needle standing where the top bar's gauge
  * stands for the level and the score (dialAngle), under it the level and
  * the score as the Import dialog's line says them in each language, with
- * the line's mark where it has one, and, very small, sudokui.app unless
- * the switch is off; nothing else (no technique, no step, no puzzle); a
+ * the line's mark where it has one, and, small, sudokui.app unless the
+ * tick is off (a third bigger than its first very small size, the owner's
+ * ask once the tick could leave it out, still well under the level line,
+ * and nothing of it cut off, for every level, the mark and all three
+ * languages); nothing else (no technique, no step, no puzzle); a
  * transparent ground, an outline that holds it on any ground, and a size
  * that stays sharp at half a 1280 by 720 thumbnail. Nothing a canvas would
  * refuse to export: no link, no image, no foreign object, nothing fetched.
@@ -97,7 +100,7 @@ describe('the picture of the rating gauge', () => {
     expect(gaugeSvg(picture())).not.toContain('*');
   });
 
-  it('puts the line in large type, smaller only where a language’s words would not fit, and sudokui.app very small', () => {
+  it('puts the line in large type, smaller only where a language’s words would not fit, and sudokui.app small', () => {
     const size = (svg: string) => Number(/<text x="[\d.]+" y="[\d.]+" font-size="([\d.]+)"/.exec(svg)![1]);
     // the English line of a Hard puzzle: near the full size
     expect(size(gaugeSvg(picture()))).toBe(lineSize('Hard · HoDoKu 773'));
@@ -111,12 +114,36 @@ describe('the picture of the rating gauge', () => {
         expect(size(svg), `${lang} ${line}`).toBeGreaterThanOrEqual(36);
         expect(size(svg)).toBe(lineSize(line, true));
       }
-    // the site's name is a fifth of the line's size at most
-    for (const svg of [gaugeSvg(picture())]) {
-      const site = [...svg.matchAll(/font-size="([\d.]+)"[^>]*>sudokui\.app</g)].map((m) => Number(m[1]));
-      expect(site).toEqual([SITE_SIZE, SITE_SIZE]);
-      expect(SITE_SIZE).toBeLessThanOrEqual(LINE_SIZE / 5);
-    }
+    // the site's name: a third bigger than its first 12, and under half the line's size in every language and level, the mark too
+    expect(SITE_SIZE).toBe(16);
+    let smallest = LINE_SIZE;
+    for (const [, t] of Object.entries(T))
+      for (const level of LEVELS)
+        for (const mark of [false, true]) {
+          const svg = gaugeSvg(picture({ level, score: 1800, line: lineOf(t, level, 1800), mark }));
+          const site = [...svg.matchAll(/font-size="([\d.]+)"[^>]*>sudokui\.app</g)].map((m) => Number(m[1]));
+          expect(site).toEqual([SITE_SIZE, SITE_SIZE]);
+          smallest = Math.min(smallest, size(svg));
+        }
+    expect(SITE_SIZE).toBeLessThan(smallest / 2);
+  });
+
+  it('cuts nothing off: the line naming sudokui.app sits under the level line with room to spare, its descenders inside the picture, for every level, the mark and each language', () => {
+    for (const [lang, t] of Object.entries(T))
+      for (const level of LEVELS)
+        for (const mark of [false, true]) {
+          const line = lineOf(t, level, level === 'Extreme' ? 4000 : 1800);
+          const svg = gaugeSvg(picture({ level, line, mark }));
+          const { width, height } = svgSize(svg);
+          const texts = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), size: Number(m[3]) }));
+          const [words, , site] = texts;
+          // the site's line clear of the level line's descenders, its own (the p) and its outline inside the picture
+          expect(site.y - site.size * 0.8, `${lang} ${level} ${mark}`).toBeGreaterThan(words.y + words.size * 0.26);
+          expect(site.y + site.size * 0.3 + site.size * 0.12).toBeLessThanOrEqual(height);
+          // centred, and as wide as a wide face sets it, well inside the picture's width
+          expect(site.x).toBe(width / 2);
+          expect(site.size * 0.75 * 'sudokui.app'.length).toBeLessThan(width - 40);
+        }
   });
 
   it('leaves sudokui.app out when the switch is off, and is the shorter for it', () => {

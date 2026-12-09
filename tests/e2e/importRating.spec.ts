@@ -1,35 +1,37 @@
 /**
- * The Import dialog shows a pasted puzzle's level and HoDoKu rating before
- * it is loaded (src/ui/importRating.ts; suggested by a player's video, who
- * pasted puzzles only to read their rating), in a real browser: the line
- * under the box says what the top bar says once the puzzle is loaded, for
- * an f-puzzles link and for the 81 characters, and for a player without
- * uniqueness the figure without it, marked as the top bar marks it; it
- * names no technique; an earlier paste's rating never shows under a later
- * one; "Rating…" shows while a slow one is worked out; an edit that leaves
- * the same puzzle keeps the line; Load's refusal takes the line's place;
- * closed without loading, the game on the board is as it was, no start
- * counted, and the one thing sent is a line per puzzle rated, the level
- * shown and nothing of the puzzle, once while the page is open; the line
- * keeps its room, so the Load button never moves under the pointer, on a
- * 320 px phone in the light and the dark theme; and with the difficulty
- * hidden there is no line at all.
+ * The Import dialog's rating of a pasted puzzle, in a real browser
+ * (src/ui/importRating.ts, Dialogs.tsx ImportDialog and RatingStack;
+ * suggested by a player's video, who pasted puzzles only to read their
+ * rating). A paste shows nothing and sends nothing: the rating is worked
+ * out on the device, and once the box holds a puzzle Load would take, a
+ * quiet "Reveal rating" (a ghost button, lighter than Load) stands at the
+ * far end of Load's row; never for a puzzle Load refuses, never with the
+ * difficulty hidden. Pressed, it gives way to a small right-aligned stack:
+ * the level and rating the top bar shows once the puzzle is loaded (for a
+ * player without uniqueness, the figure without it, marked as the top bar
+ * marks it), a link that saves (on a phone whose share sheet takes files,
+ * shares) the rating gauge as a PNG, and a sudokui.app tick that is the
+ * board picture's footer tick, both ways, and makes the picture again at
+ * once. Focus goes to the link, the figure is spoken once, and the tab
+ * order is the box, Load, Reveal rating. From then until the dialog
+ * closes each puzzle pasted shows its rating straight away; a refused one
+ * or an empty box empties the right side; reopened, the dialog asks again.
+ * A rating shown sends one `rated` line, once per puzzle while the page is
+ * open, and only once revealed; closing or loading while one is worked out
+ * counts nothing; an earlier paste's rating never shows under a later
+ * one; offline the picture saves and nothing is sent or kept; a save is
+ * one share of kind `gauge`. The picture's sudokui.app is a third bigger
+ * than it was, whole.
  *
- * Once a figure shows, and only then, a quiet link at the far end of
- * Load's row saves the rating gauge as a picture for a video's thumbnail
- * (src/ui/gaugeImage.ts): a PNG made on the device, of the size the app
- * makes it, transparent, the level and the figure the line shows; one
- * share line of its own kind and nothing more; offline it still saves and
- * nothing is sent; the Share dialog's footer tick takes sudokui.app off
- * it too; and nothing in the dialog moves as it appears. The link is as
- * wide as its words, on one line beside Load in each language at 320 px,
- * so a tap that just misses Load saves nothing and counts nothing. On a
- * phone zoomed to 150% or 200%, where its words no longer fit beside Load,
- * it takes a line of its own under Load, its words whole, and Load and the
- * line still stay where they were. On a
- * phone whose share sheet takes files it hands the picture to the sheet,
- * straight from the tap, as the board's picture goes; and where the
- * browser cannot make the picture there is no link at all.
+ * Layout: where the button or the stack fits beside Load it sits at the far
+ * end of Load's row, right-aligned, centred on Load; where it does not, it
+ * takes its own right-aligned place under Load, its words whole; Load
+ * never moves as anything comes and goes; nothing scrolls sideways and
+ * everything stays inside the dialog. Checked at 320, 360 and 412 px
+ * phones and a 1280 px computer, in English, Norwegian and Spanish, with
+ * the Save and the Share labels, and on phones zoomed to 180 and 240 px.
+ * The suite runs with the default fonts and with the wider ones of the CI
+ * runner (tests/e2e/ci-fonts.conf).
  */
 import { test, expect, Page, Download, Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -73,27 +75,69 @@ const fpuzzlesLink = (puzzle: string) =>
 
 const RATED = /^(Easy|Medium|Hard|Unfair|Extreme) · HoDoKu \d+$/;
 
-const dialog = (page: Page) => page.getByRole('dialog', { name: 'Import a puzzle' });
-const line = (page: Page) => dialog(page).locator('.import-rating');
+/** the dialog's words in each language */
+const L = {
+  en: {
+    root: '/',
+    menu: 'Import',
+    title: 'Import a puzzle',
+    load: 'Load puzzle',
+    reveal: 'Reveal rating',
+    save: 'Save rating as PNG',
+    share: 'Share rating as PNG',
+    saved: '✓ Saved',
+    tick: 'Put sudokui.app on the picture',
+    rating: 'Rating…',
+    unfair: 'Unfair · HoDoKu 1322',
+    extreme: 'Extreme · HoDoKu 2226'
+  },
+  nb: {
+    root: '/nb/',
+    menu: 'Importer',
+    title: 'Importer en oppgave',
+    load: 'Last inn oppgave',
+    reveal: 'Vis vanskelighetsgrad',
+    save: 'Lagre vanskelighetsgrad som PNG',
+    share: 'Del vanskelighetsgrad som PNG',
+    saved: '✓ Lagret',
+    tick: 'Ta med sudokui.app på bildet',
+    rating: 'Regner ut vanskelighetsgraden…',
+    unfair: 'Urettferdig · HoDoKu 1322',
+    extreme: 'Ekstrem · HoDoKu 2226'
+  },
+  es: {
+    root: '/es/',
+    menu: 'Importar',
+    title: 'Importar un sudoku',
+    load: 'Cargar sudoku',
+    reveal: 'Ver dificultad',
+    save: 'Guardar dificultad como PNG',
+    share: 'Compartir dificultad como PNG',
+    saved: '✓ Guardada',
+    tick: 'Poner sudokui.app en la imagen',
+    rating: 'Calculando la dificultad…',
+    unfair: 'Injusto · HoDoKu 1322',
+    extreme: 'Extremo · HoDoKu 2226'
+  }
+} as const;
+type Lang = keyof typeof L;
+
+const dialog = (page: Page, lang: Lang = 'en') => page.getByRole('dialog', { name: L[lang].title });
+const box = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('textarea');
+const loadButton = (page: Page, lang: Lang = 'en') => dialog(page, lang).getByRole('button', { name: L[lang].load, exact: true });
+const revealButton = (page: Page, lang: Lang = 'en') => dialog(page, lang).getByRole('button', { name: L[lang].reveal });
+const stack = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.import-stack');
+const figure = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.import-figure');
+const saveLink = (page: Page, lang: Lang = 'en') => dialog(page, lang).getByRole('button', { name: L[lang].save });
+const tick = (page: Page, lang: Lang = 'en') => dialog(page, lang).getByRole('checkbox', { name: L[lang].tick });
+const spoken = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.import-spoken');
+const refusal = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.import-refusal');
 const badge = (page: Page) => page.locator('.game-meta .level-badge');
 const score = (page: Page) => page.locator('.game-meta .score-btn strong');
+/** the link once its picture is made: the row it stands in is no longer kept unseen */
+const ready = (page: Page, lang: Lang = 'en') => dialog(page, lang).locator('.import-save-row:not(.waiting) .import-save');
 
 const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
-
-/** the quiet link that saves the gauge as a picture */
-const save = (page: Page) => dialog(page).getByRole('button', { name: 'Save as a picture' });
-const SAVE_CONTROL = '.import-save';
-
-/** the control's box and its words' box, and how many lines its words take: a control as wide as its words, and no wider */
-const hugOf = (page: Page) =>
-  page.locator(SAVE_CONTROL).evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const words = range.getBoundingClientRect();
-    const lines = new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size;
-    return { left: r.left, right: r.right, wordsLeft: words.left, wordsRight: words.right, lines };
-  });
 
 /** every request to the app's API from now on, answered here so nothing reaches a server, and the lines sent to the counting route */
 async function watchApi(page: Page) {
@@ -110,8 +154,9 @@ async function watchApi(page: Page) {
 
 /** a rating shown, as the counting route gets it: the level and where the app ran, nothing else */
 const ratedLine = (band: string) => ({ event: 'rated', band, bucket: 0, standalone: false, version: expect.any(String), source: 'tab' });
+const ratedOnly = (lines: Record<string, unknown>[]) => lines.filter((l) => l.event === 'rated');
 
-/** the PNG a download holds: its size, and the alpha of its four corners */
+/** the PNG a download holds: its size, the alpha of its corners, how much is drawn, and whether its bottom rows are clear (nothing cut off) */
 async function pngOf(download: Download) {
   const bytes = readFileSync((await download.path())!);
   expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -121,7 +166,25 @@ async function pngOf(download: Download) {
   const h = png.height - 1;
   let drawn = 0;
   for (let i = 3; i < png.data.length; i += 4) if (png.data[i] > 0) drawn++;
-  return { width: png.width, height: png.height, corners: [alpha(0, 0), alpha(w, 0), alpha(0, h), alpha(w, h)], drawn: drawn / (png.width * png.height) };
+  /** the rows from the bottom up to the last one with anything drawn */
+  let clear = 0;
+  for (let y = h; y >= 0; y--) {
+    let any = false;
+    for (let x = 0; x <= w && !any; x++) any = alpha(x, y) > 0;
+    if (any) break;
+    clear++;
+  }
+  let edge = 0;
+  for (let y = 0; y <= h; y++) edge += alpha(0, y) + alpha(w, y);
+  /** the lowest band of rows with anything drawn: the line naming sudokui.app where there is one */
+  let band = 0;
+  for (let y = h - clear; y >= 0; y--) {
+    let any = false;
+    for (let x = 0; x <= w && !any; x++) any = alpha(x, y) > 0;
+    if (!any) break;
+    band++;
+  }
+  return { width: png.width, height: png.height, corners: [alpha(0, 0), alpha(w, 0), alpha(0, h), alpha(w, h)], drawn: drawn / (png.width * png.height), clear, edge, band };
 }
 
 /** the picture's size in pixels, as the app makes it for a line */
@@ -130,19 +193,40 @@ function sizeOf(p: GaugePicture) {
   return { width: Math.round(width * GAUGE_SCALE), height: Math.round(height * GAUGE_SCALE) };
 }
 
-async function openImport(page: Page) {
-  await page.locator('.menu-row button', { hasText: 'Import' }).click();
-  await expect(dialog(page)).toBeVisible();
+async function openImport(page: Page, lang: Lang = 'en') {
+  await page.locator('.menu-row button', { hasText: L[lang].menu }).click();
+  await expect(dialog(page, lang)).toBeVisible();
 }
 
-/** every text the rating line shows from now on, as the page draws it, with what the box held at that moment */
-async function watchLine(page: Page) {
-  await line(page).evaluate((el) => {
-    const seen: { box: string; line: string }[] = ((window as any).__lineTexts = []);
-    const box = el.closest('.modal')!.querySelector('textarea')!;
-    new MutationObserver(() => seen.push({ box: box.value, line: el.textContent ?? '' })).observe(el, { subtree: true, childList: true, characterData: true });
+/** the page, opened on an Easy game with the welcome seen, and settings of the test's choosing */
+async function start(page: Page, { lang = 'en', settings }: { lang?: Lang; settings?: Record<string, unknown> } = {}) {
+  await page.addInitScript((settings) => {
+    localStorage.setItem('sudokui-welcomed', '1');
+    if (settings && !localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: settings, version: 2 }));
+  }, settings ?? null);
+  await page.goto(`${L[lang].root}#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+}
+
+/** paste, wait for Reveal rating, press it, and wait for the figure and the link */
+async function reveal(page: Page, text: string, lang: Lang = 'en') {
+  await box(page, lang).fill(text);
+  await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+  await revealButton(page, lang).click();
+  await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
+}
+
+/** every text the right of Load's row shows from now on, as the page draws it, with what the box held at that moment */
+async function watchSide(page: Page) {
+  await dialog(page).evaluate((modal) => {
+    const seen: { box: string; side: string; button: boolean }[] = ((window as any).__side = []);
+    const area = modal.querySelector('textarea')!;
+    const row = modal.querySelector('.import-actions')!;
+    new MutationObserver(() =>
+      seen.push({ box: area.value, side: row.querySelector('.import-figure')?.textContent ?? '', button: !!row.querySelector('.import-reveal') })
+    ).observe(row, { subtree: true, childList: true, characterData: true });
   });
-  return () => page.evaluate(() => (window as any).__lineTexts as { box: string; line: string }[]);
+  return () => page.evaluate(() => (window as any).__side as { box: string; side: string; button: boolean }[]);
 }
 
 /** the game as it is saved: what it is and its board */
@@ -152,21 +236,43 @@ const savedGame = (page: Page) =>
     return JSON.stringify({ info: state.info, cells: state.cells, setAside: state.setAside, custom: state.custom });
   });
 
-test('the line shows the level and rating the top bar shows once loaded, from an f-puzzles link and from the 81 characters', async ({ page }) => {
-  await page.addInitScript(welcomed);
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+test('a paste shows and sends nothing; Reveal rating shows the level and rating the top bar shows once loaded, from an f-puzzles link and from the 81 characters', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await start(page);
   for (const text of [fpuzzlesLink(HARD), WAPO]) {
     await openImport(page);
-    await expect(line(page)).toHaveAttribute('aria-live', 'polite');
-    await expect(line(page)).toBeEmpty();
-    await dialog(page).locator('textarea').fill(text);
-    await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
-    const [level, figure] = (await line(page).textContent())!.split(' · HoDoKu ');
-    await dialog(page).getByRole('button', { name: 'Load puzzle' }).click();
+    // no promise of a rating in the note, and nothing on the right of Load's row
+    await expect(dialog(page)).not.toContainText('before you load it');
+    await expect(revealButton(page)).toHaveCount(0);
+    await box(page).fill(text);
+    await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+    // a moment for anything that would show or go: nothing does
+    await page.waitForTimeout(1200);
+    await expect(dialog(page)).not.toContainText('HoDoKu');
+    await expect(stack(page)).toHaveCount(0);
+    await expect(spoken(page)).toBeEmpty();
+    await expect(refusal(page)).toBeEmpty();
+    const before = ratedOnly(lines).length;
+    // the quiet button, lighter than Load: no fill, a thin edge
+    const looks = await revealButton(page).evaluate((el) => {
+      const load = el.parentElement!.querySelector('button')!;
+      return { mine: getComputedStyle(el).backgroundColor, load: getComputedStyle(load).backgroundColor, ghost: el.classList.contains('ghost') };
+    });
+    expect(looks.ghost).toBe(true);
+    expect(looks.mine).toBe('rgba(0, 0, 0, 0)');
+    expect(looks.load).not.toBe('rgba(0, 0, 0, 0)');
+    await revealButton(page).click();
+    await expect(figure(page)).toHaveText(RATED);
+    await expect(revealButton(page)).toHaveCount(0);
+    await expect(ready(page)).toBeVisible({ timeout: 15_000 });
+    await expect(saveLink(page)).toBeVisible();
+    await expect(tick(page)).toBeChecked();
+    const [level, value] = (await figure(page).textContent())!.split(' · HoDoKu ');
+    await expect.poll(() => ratedOnly(lines).length).toBe(before + 1);
+    await loadButton(page).click();
     await expect(dialog(page)).toBeHidden();
     await expect(badge(page)).toHaveText(level);
-    await expect(score(page)).toHaveText(figure);
+    await expect(score(page)).toHaveText(value);
     await expect(page.locator('.game-meta .rating-pending')).toHaveCount(0);
   }
   // the Washington Post's, as the board has it with uniqueness
@@ -174,47 +280,132 @@ test('the line shows the level and rating the top bar shows once loaded, from an
   await expect(score(page)).toHaveText('1322');
 });
 
-test('for a player without uniqueness, the figure without it, as the board shows it', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('sudokui-welcomed', '1');
-    if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { useUniqueness: false }, version: 2 }));
-  });
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+test('for a player without uniqueness, the figure without it, marked as the top bar marks it, spoken with its note, and the picture says the same', async ({ page }) => {
+  await watchApi(page);
+  await start(page, { settings: { useUniqueness: false } });
   await openImport(page);
-  await dialog(page).locator('textarea').fill(WAPO);
-  // not HoDoKu's own figure (HoDoKu says 1322): marked as the top bar
-  // marks it, the note in the title and for a screen reader
-  await expect(line(page)).toHaveText(`Extreme · HoDoKu 2226* ${PLAIN_NOTE}`, { timeout: 15_000 });
-  await expect(line(page).locator('.rating-own')).toHaveText('*');
-  await expect(line(page).locator('.rating-own')).toHaveAttribute('aria-hidden', 'true');
-  await expect(line(page)).toHaveAttribute('title', PLAIN_NOTE);
-  await dialog(page).getByRole('button', { name: 'Load puzzle' }).click();
+  await reveal(page, WAPO);
+  // not HoDoKu's own figure (HoDoKu says 1322): marked as the top bar marks it, the note in the title and spoken
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 2226*');
+  await expect(figure(page).locator('.rating-own')).toHaveText('*');
+  await expect(figure(page)).toHaveAttribute('title', PLAIN_NOTE);
+  await expect(spoken(page)).toHaveText(`Extreme · HoDoKu 2226 ${PLAIN_NOTE}`);
+  const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-2226.png');
+  const png = await pngOf(download);
+  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 2226, line: 'Extreme · HoDoKu 2226', mark: true, site: true }));
+  await loadButton(page).click();
   await expect(dialog(page)).toBeHidden();
   await expect(badge(page)).toHaveText('Extreme');
   await expect(score(page)).toHaveText('2226');
   await expect(page.locator('.game-meta .score-btn .rating-own')).toHaveText('*');
-  await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', /^Rated without uniqueness techniques, as you play\. /);
   // a puzzle whose path takes no uniqueness step: HoDoKu's figure, unmarked
   await openImport(page);
-  await dialog(page).locator('textarea').fill(EASY);
-  await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
-  await expect(line(page).locator('.rating-own')).toHaveCount(0);
-  await expect(line(page)).not.toHaveAttribute('title');
+  await reveal(page, EASY);
+  await expect(figure(page)).toHaveText(RATED);
+  await expect(figure(page).locator('.rating-own')).toHaveCount(0);
+  await expect(figure(page)).not.toHaveAttribute('title');
 });
 
-test('closed without loading, the game is as it was: no start counted, a line per puzzle rated and nothing else sent, no technique named, no earlier paste shown', async ({ page }) => {
-  // every request to the app's API, answered here so nothing reaches a server
+test('Reveal rating comes only for a puzzle Load would take, once it is known to be one', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await start(page);
+  await openImport(page);
+  const load = loadButton(page);
+  const at = await load.boundingBox();
+  // nothing in the box, words, 80 characters, a puzzle with several solutions: no button
+  for (const text of ['', 'the hardest one I could find', WAPO.slice(1), SEVERAL]) {
+    await box(page).fill(text);
+    await page.waitForTimeout(900);
+    await expect(revealButton(page), text).toHaveCount(0);
+    await expect(stack(page)).toHaveCount(0);
+  }
+  // Load's refusal shows under the box, in the line kept for it: Load stays where it was
+  await load.click();
+  await expect(refusal(page)).toHaveText('The puzzle has more than one solution.');
+  await expect(refusal(page)).toHaveClass(/dialog-error/);
+  await expect(revealButton(page)).toHaveCount(0);
+  expect(await load.boundingBox()).toEqual(at);
+  // a puzzle the worker takes a second over: no button until it is known that Load takes it
+  const seen = await watchSide(page);
+  await box(page).fill(ESCARGOT);
+  await expect(refusal(page)).toBeEmpty();
+  await page.waitForTimeout(500);
+  await expect(revealButton(page)).toHaveCount(0);
+  await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+  // it came once the rating was known, and nothing of the rating showed before it was asked for
+  expect((await seen()).every((s) => s.side === '')).toBe(true);
+  expect(await load.boundingBox()).toEqual(at);
+  expect(ratedOnly(lines)).toEqual([]);
+});
+
+test('with the difficulty hidden while playing, there is no Reveal rating, no rating, no picture and nothing counted', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await start(page, { settings: { hideRating: true } });
+  await openImport(page);
+  await expect(dialog(page)).not.toContainText('before you load it');
+  await box(page).fill(WAPO);
+  await page.waitForTimeout(1500);
+  await expect(revealButton(page)).toHaveCount(0);
+  await expect(stack(page)).toHaveCount(0);
+  await expect(dialog(page).locator('.import-spoken')).toHaveCount(0);
+  await expect(dialog(page)).not.toContainText('HoDoKu');
+  expect(ratedOnly(lines)).toEqual([]);
+  // Load still loads, and its refusal still shows
+  await box(page).fill(SEVERAL);
+  await loadButton(page).click();
+  await expect(refusal(page)).toHaveText('The puzzle has more than one solution.');
+  await box(page).fill(WAPO);
+  await loadButton(page).click();
+  await expect(dialog(page)).toBeHidden();
+});
+
+test('once revealed, each puzzle pasted shows its rating at once until the dialog closes; a refused one or an empty box empties the right side; reopened, it asks again', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await start(page);
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  const seen = await watchSide(page);
+  // another puzzle: its rating in the stack, with no button in between
+  await box(page).fill(HARD);
+  await expect(figure(page)).toHaveText(RATED, { timeout: 15_000 });
+  await expect(figure(page)).not.toHaveText('Unfair · HoDoKu 1322');
+  await expect(ready(page)).toBeVisible();
+  const hard = (await figure(page).textContent())!;
+  // a refused one, then an empty box: the right side empties, and no button comes
+  await box(page).fill(SEVERAL);
+  await expect(stack(page)).toHaveCount(0, { timeout: 5_000 });
+  await box(page).fill('');
+  await expect(stack(page)).toHaveCount(0);
+  await expect(spoken(page)).toBeEmpty();
+  // and a puzzle again: its rating, still without asking
+  await box(page).fill(WAPO);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  expect((await seen()).some((s) => s.button)).toBe(false);
+  // each puzzle shown counted once
+  await expect.poll(() => ratedOnly(lines).length).toBe(2);
+  expect(ratedOnly(lines)).toEqual([ratedLine('Unfair'), ratedLine(hard.split(' · ')[0])]);
+  // closed and opened again: the button again, and nothing shown until it is pressed
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await openImport(page);
+  await box(page).fill(WAPO);
+  await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(600);
+  await expect(stack(page)).toHaveCount(0);
+  await expect(dialog(page)).not.toContainText('HoDoKu');
+});
+
+test('A then B: whenever the stack shows a rating it is the one of what the box holds; closed without loading, the game is as it was, and the one thing sent is a line per puzzle shown', async ({ page }) => {
   const { calls, lines } = await watchApi(page);
-  await page.addInitScript(welcomed);
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await start(page);
   // a game under way: its first move, whose start line goes after a second
   const cell = EASY.indexOf('.');
   const solution = gridToString(solve(parseGrid(EASY)!)!);
-  const box = (await page.locator('svg.board').boundingBox())!;
-  const size = box.width / 9;
-  await page.mouse.click(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
+  const board = (await page.locator('svg.board').boundingBox())!;
+  const size = board.width / 9;
+  await page.mouse.click(board.x + ((cell % 9) + 0.5) * size, board.y + (Math.floor(cell / 9) + 0.5) * size);
   await page.keyboard.press(`Digit${solution[cell]}`);
   await expect.poll(() => lines.filter((l) => l.event === 'started').length).toBe(1);
   await expect.poll(() => savedGame(page)).toContain(`"value":${solution[cell]}`);
@@ -224,48 +415,42 @@ test('closed without loading, the game is as it was: no start counted, a line pe
   const linesBefore = lines.length;
 
   await openImport(page);
-  const shown = await watchLine(page);
-  const box2 = dialog(page).locator('textarea');
   const link = fpuzzlesLink(HARD);
-  await box2.fill(link);
-  await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
-  const hard = (await line(page).textContent())!;
+  await reveal(page, link);
+  const hard = (await figure(page).textContent())!;
   const wapo = 'Unfair · HoDoKu 1322';
   expect(hard).not.toBe(wapo);
   // nothing in the dialog names a technique, or says more than the level and the figure
   const words = await dialog(page).innerText();
   for (const tech of Object.values(TECHS)) expect(words, tech.name).not.toContain(tech.name);
-  // pastes over pastes, some while the one before is still being rated:
-  // whenever the line shows a rating, it is the rating of what the box holds
-  // at that moment, never an earlier paste's
-  await box2.fill(WAPO);
+  const shown = await watchSide(page);
+  // pastes over pastes, some while the one before is still being rated
+  await box(page).fill(WAPO);
   await page.waitForTimeout(350);
-  await box2.fill(link);
+  await box(page).fill(link);
   await page.waitForTimeout(350);
-  await box2.fill(WAPO);
+  await box(page).fill(WAPO);
   await page.waitForTimeout(50);
-  await box2.fill(link);
-  await box2.fill(WAPO);
-  await expect(line(page)).toHaveText(wapo, { timeout: 15_000 });
+  await box(page).fill(link);
+  await box(page).fill(WAPO);
+  await expect(figure(page)).toHaveText(wapo, { timeout: 15_000 });
   await page.waitForTimeout(1500);
-  await expect(line(page)).toHaveText(wapo);
+  await expect(figure(page)).toHaveText(wapo);
   const ratingOf: Record<string, string> = { [link]: hard, [WAPO]: wapo };
-  for (const s of (await shown()).filter((s) => RATED.test(s.line))) expect(s.line, `under ${s.box.slice(0, 40)}…`).toBe(ratingOf[s.box]);
-  // a puzzle the worker takes a second over says it is rating meanwhile, with no control to save a picture and nothing counted yet
-  await box2.fill(ESCARGOT);
-  await expect(line(page)).toHaveText('Rating…', { timeout: 5_000 });
-  await expect(line(page)).toHaveAttribute('aria-busy', 'true');
-  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
-  await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
-  await expect(line(page)).not.toHaveAttribute('aria-busy');
-  const escargot = (await line(page).textContent())!.split(' · ')[0];
+  for (const s of (await shown()).filter((s) => RATED.test(s.side))) expect(s.side, `under ${s.box.slice(0, 40)}…`).toBe(ratingOf[s.box]);
+  // a puzzle the worker takes a second over says it is rating meanwhile, busy, with no link to tap yet and nothing counted for it
+  await box(page).fill(ESCARGOT);
+  await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await expect(spoken(page)).toHaveAttribute('aria-busy', 'true');
+  await expect(ready(page)).toHaveCount(0);
+  await expect(figure(page)).toHaveText(RATED, { timeout: 15_000 });
+  await expect(spoken(page)).not.toHaveAttribute('aria-busy');
+  const escargot = (await figure(page).textContent())!.split(' · ')[0];
 
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   // a moment for anything that would go: a start line waits a second for company
   await page.waitForTimeout(1500);
-  // the one thing sent: a line for each puzzle rated, once each however often it was pasted, with the level shown and
-  // nothing of the puzzle
   expect(calls.slice(sent).every((c) => c === '/api/t')).toBe(true);
   expect(lines.slice(linesBefore)).toEqual([ratedLine(hard.split(' · ')[0]), ratedLine('Unfair'), ratedLine(escargot)]);
   for (const what of [EASY, HARD, WAPO, ESCARGOT, 'HoDoKu', 'score', 'f-puzzles', 'puzzle']) expect(JSON.stringify(lines.slice(linesBefore))).not.toContain(what);
@@ -276,277 +461,346 @@ test('closed without loading, the game is as it was: no start counted, a line pe
   await expect(page.locator('.set-aside')).toHaveCount(0);
 });
 
-for (const theme of ['light', 'dark'] as const) {
-  test.describe(`on a 320 px phone, in the ${theme} theme`, () => {
-    test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+test('closing the dialog, or loading the puzzle, while its rating is worked out counts nothing for it', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await start(page);
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect.poll(() => ratedOnly(lines).length).toBe(1);
+  await box(page).fill(ESCARGOT);
+  await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await page.waitForTimeout(2500);
+  expect(ratedOnly(lines)).toEqual([ratedLine('Unfair')]);
+  // again, Load pressed while it is worked out: the puzzle loads, and nothing is counted for its rating
+  await openImport(page);
+  await reveal(page, WAPO);
+  await box(page).fill(ESCARGOT);
+  await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  await loadButton(page).click();
+  await expect(dialog(page)).toBeHidden();
+  await page.waitForTimeout(2500);
+  expect(ratedOnly(lines)).toEqual([ratedLine('Unfair')]);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.puzzle)).toBe(ESCARGOT);
+});
 
-    test('the line fits on its one line, reads clearly, and the Load button stays where it was as it fills', async ({ page }) => {
-      await page.addInitScript((theme) => {
-        localStorage.setItem('sudokui-welcomed', '1');
-        localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme, themePicked: true }, version: 2 }));
-      }, theme);
-      await page.goto(`/#p=${EASY}`);
-      await expect(page.locator('svg.board')).toBeVisible();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await openImport(page);
-      const load = dialog(page).getByRole('button', { name: 'Load puzzle' });
-      const scan = dialog(page).getByRole('heading', { name: 'Scan a photo' });
-      const at = await load.boundingBox();
-      const scanAt = await scan.boundingBox();
-      const empty = (await line(page).boundingBox())!;
-      await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
-      await dialog(page).locator('textarea').fill(WAPO);
-      await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-      await expect(save(page)).toBeVisible();
-      // the line, Load and what follows Load stay where they were as the line fills and the control comes
-      expect(await load.boundingBox()).toEqual(at);
-      expect(await scan.boundingBox()).toEqual(scanAt);
-      const full = (await line(page).boundingBox())!;
-      expect(full).toEqual(empty);
-      // the control: on Load's row, after it, inside the dialog, no taller than Load, smaller words, no fill, muted
-      // ink that reads at 4.5:1 or better, so the note, the box and Load come first to the eye
-      const quiet = await save(page).evaluate((el) => {
-        const loadEl = el.parentElement!.querySelector('button')!;
-        const modal = el.closest('.modal')!;
-        const r = el.getBoundingClientRect();
-        const l = loadEl.getBoundingClientRect();
-        const m = modal.getBoundingClientRect();
-        const cs = getComputedStyle(el);
-        const ls = getComputedStyle(loadEl);
-        const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-        const lum = (c: string) => {
-          const [r, g, b] = rgb(c).map((v) => {
-            const s = v / 255;
-            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-          });
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        };
-        const a = lum(cs.color);
-        const b = lum(getComputedStyle(modal).backgroundColor);
-        return {
-          afterLoad: loadEl.compareDocumentPosition(el) === Node.DOCUMENT_POSITION_FOLLOWING,
-          besideLoad: r.left >= l.right && r.top >= l.top - 1 && r.bottom <= l.bottom + 1,
-          inside: r.left >= m.left && r.right <= m.right,
-          smaller: parseFloat(cs.fontSize) < parseFloat(ls.fontSize),
-          fill: cs.backgroundColor,
-          underlined: cs.textDecorationLine.includes('underline'),
-          contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
-          sideways: modal.scrollWidth > modal.clientWidth || document.documentElement.scrollWidth > window.innerWidth
-        };
-      });
-      expect(quiet).toMatchObject({ afterLoad: true, besideLoad: true, inside: true, smaller: true, fill: 'rgba(0, 0, 0, 0)', underlined: true, sideways: false });
-      expect(quiet.contrast).toBeGreaterThanOrEqual(4.5);
-      // as wide as its words and no wider, on one line
-      const hug = await hugOf(page);
-      expect(hug.lines).toBe(1);
-      expect(hug.wordsLeft - hug.left).toBeLessThanOrEqual(1);
-      expect(hug.right - hug.wordsRight).toBeLessThanOrEqual(1);
-      // one line, inside the dialog, nothing scrolling sideways
-      const fit = await line(page).evaluate((el) => {
-        const modal = el.closest('.modal')!;
-        const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
-        const r = el.getBoundingClientRect();
-        const m = modal.getBoundingClientRect();
-        return { lines: Math.round(r.height / lineHeight), inside: r.left >= m.left && r.right <= m.right, sideways: modal.scrollWidth > modal.clientWidth || document.documentElement.scrollWidth > window.innerWidth };
-      });
-      expect(fit).toEqual({ lines: 1, inside: true, sideways: false });
-      // its muted ink against the dialog's panel reads at 4.5:1 or better
-      const contrast = await line(page).evaluate((el) => {
-        const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-        const lum = (c: string) => {
-          const [r, g, b] = rgb(c).map((v) => {
-            const s = v / 255;
-            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-          });
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        };
-        const a = lum(getComputedStyle(el).color);
-        const b = lum(getComputedStyle(el.closest('.modal')!).backgroundColor);
-        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      });
-      expect(contrast).toBeGreaterThanOrEqual(4.5);
-    });
+test('a language switched while a rating is worked out: the stack says it in the new language', async ({ page }) => {
+  await watchApi(page);
+  await start(page);
+  await openImport(page);
+  await reveal(page, WAPO);
+  await box(page).fill(ESCARGOT);
+  await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
+  // the language changed in another window of the app: this one follows (src/state/settings.ts)
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('sudokui-settings-v1') ?? '{"state":{},"version":2}');
+    kept.state.lang = 'nb';
+    localStorage.setItem('sudokui-settings-v1', JSON.stringify(kept));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sudokui-settings-v1' }));
   });
-}
-
-for (const { lang, root, menu, title, label } of [
-  { lang: 'Norwegian', root: '/nb/', menu: 'Importer', title: 'Importer en oppgave', label: 'Lagre bilde' },
-  { lang: 'Spanish', root: '/es/', menu: 'Importar', title: 'Importar un sudoku', label: 'Guardar imagen' }
-]) {
-  test.describe(`on a 320 px phone, in ${lang}`, () => {
-    test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
-
-    test("the link's words fit on one line beside Load, the link as wide as they are, and nothing moves as it comes", async ({ page }) => {
-      await watchApi(page);
-      await page.addInitScript(welcomed);
-      await page.goto(`${root}#p=${EASY}`);
-      await expect(page.locator('svg.board')).toBeVisible();
-      await page.locator('.menu-row button', { hasText: menu }).click();
-      const modal = page.getByRole('dialog', { name: title });
-      await expect(modal).toBeVisible();
-      const load = modal.locator('.hint-actions button').first();
-      const scan = modal.locator('h4.setting-group');
-      const rating = modal.locator('.import-rating');
-      const at = { load: await load.boundingBox(), scan: await scan.boundingBox(), line: await rating.boundingBox() };
-      await modal.locator('textarea').fill(WAPO);
-      await expect(rating).toHaveText(/ · HoDoKu 1322$/, { timeout: 15_000 });
-      const control = modal.getByRole('button', { name: label });
-      await expect(control).toBeVisible();
-      expect(await load.boundingBox()).toEqual(at.load);
-      expect(await scan.boundingBox()).toEqual(at.scan);
-      expect(await rating.boundingBox()).toEqual(at.line);
-      const hug = await hugOf(page);
-      expect(hug.lines).toBe(1);
-      expect(hug.wordsLeft - hug.left).toBeLessThanOrEqual(1);
-      expect(hug.right - hug.wordsRight).toBeLessThanOrEqual(1);
-      // after Load, inside the dialog, nothing scrolling sideways
-      const l = (await load.boundingBox())!;
-      const m = (await modal.boundingBox())!;
-      expect(hug.left).toBeGreaterThan(l.x + l.width);
-      expect(hug.right).toBeLessThanOrEqual(m.x + m.width);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    });
+  await expect(dialog(page, 'nb')).toBeVisible();
+  await expect(figure(page, 'nb')).toHaveText(/^(Lett|Middels|Vanskelig|Urettferdig|Ekstrem) · HoDoKu \d+$/, { timeout: 15_000 });
+  await expect(ready(page, 'nb')).toHaveText(L.nb.save);
+  await expect(tick(page, 'nb')).toBeVisible();
+  // and back, the figure as it was, in English
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('sudokui-settings-v1')!);
+    kept.state.lang = 'en';
+    localStorage.setItem('sudokui-settings-v1', JSON.stringify(kept));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sudokui-settings-v1' }));
   });
-}
+  await expect(figure(page)).toHaveText(RATED);
+  await expect(ready(page)).toHaveText(L.en.save, { timeout: 5_000 });
+});
 
-/**
- * Where Load's row, the line and the link are, from the box's top and the
- * dialog's left edge, so a dialog that scrolls as the box is filled reads
- * the same; and whether anything runs past the box's right edge, which is
- * the dialog's content edge
- */
-const rowOf = (modal: Locator) =>
-  modal.evaluate((m) => {
-    const box = m.querySelector('textarea')!.getBoundingClientRect();
-    const at = (el: Element | null) => {
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      return { x: Math.round((r.left - box.left) * 10) / 10, y: Math.round((r.top - box.top) * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, right: r.right };
-    };
-    const link = m.querySelector('.import-save');
-    let lines = 0;
-    if (link) {
-      const range = document.createRange();
-      range.selectNodeContents(link);
-      lines = new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size;
-    }
-    const [load, line] = [at(m.querySelector('.import-actions > button')), at(m.querySelector('.import-rating'))];
-    return { load, line, link: at(link), lines, edge: box.right, sideways: document.documentElement.scrollWidth > window.innerWidth };
-  });
-
-// a phone zoomed to 200% and to 150% (Chrome's and Safari's page zoom lay
-// the page out this narrow): the line takes two lines' room, the link a
-// line of its own under Load, never a word broken, and nothing Load's
-// pointer is on moves as they come or as the link says it saved
-for (const width of [180, 240]) {
-  for (const { lang, root, menu, title, label, saved } of [
-    { lang: 'English', root: '/', menu: 'Import', title: 'Import a puzzle', label: 'Save as a picture', saved: '✓ Saved' },
-    { lang: 'Norwegian', root: '/nb/', menu: 'Importer', title: 'Importer en oppgave', label: 'Lagre bilde', saved: '✓ Lagret' },
-    { lang: 'Spanish', root: '/es/', menu: 'Importar', title: 'Importar un sudoku', label: 'Guardar imagen', saved: '✓ Guardada' }
-  ]) {
-    test.describe(`on a phone zoomed to ${width} px, in ${lang}`, () => {
-      test.use({ viewport: { width, height: Math.round(width * 2.05) }, hasTouch: true, isMobile: true });
-
-      test('Load and the line stay where they were as the rating and the link come, the link whole and inside the dialog', async ({ page }) => {
-        const { lines } = await watchApi(page);
-        await page.addInitScript(() => {
-          localStorage.setItem('sudokui-welcomed', '1');
-          // the longest figure a level shows: without uniqueness, marked
-          localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { useUniqueness: false }, version: 2 }));
-        });
-        await page.goto(`${root}#p=${EASY}`);
-        await expect(page.locator('svg.board')).toBeVisible();
-        await page.locator('.menu-row button', { hasText: menu }).click();
-        const modal = page.getByRole('dialog', { name: title });
-        await expect(modal).toBeVisible();
-        const before = await rowOf(modal);
-        // Load inside the dialog, even where its words take two lines
-        expect(before.load!.right).toBeLessThanOrEqual(before.edge + 0.5);
-        expect(before.sideways).toBe(false);
-        await modal.locator('textarea').fill(WAPO);
-        await expect(modal.locator('.import-rating')).toHaveText(/ · HoDoKu 2226\*/, { timeout: 15_000 });
-        const control = modal.getByRole('button', { name: label });
-        await expect(control).toBeVisible();
-        const after = await rowOf(modal);
-        expect(after.load).toEqual(before.load);
-        expect(after.line).toEqual(before.line);
-        // the link: its words whole, on one line, as wide as they are, after
-        // Load (beside it, or on a line of its own under it), inside the dialog
-        expect(after.lines).toBe(1);
-        const hug = await hugOf(page);
-        expect(hug.wordsLeft - hug.left).toBeLessThanOrEqual(1);
-        expect(hug.right - hug.wordsRight).toBeLessThanOrEqual(1);
-        const link = after.link!;
-        const l = after.load!;
-        expect(link.x >= l.x + l.w || link.y >= l.y + l.h).toBe(true);
-        expect(link.right).toBeLessThanOrEqual(after.edge + 0.5);
-        expect(after.sideways).toBe(false);
-        // saved: the link says so in the room its words had, and nothing moves
-        const [download] = await Promise.all([page.waitForEvent('download'), control.click()]);
-        expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-2226.png');
-        await expect(modal.getByRole('button', { name: saved })).toBeVisible();
-        const done = await rowOf(modal);
-        expect(done.load).toEqual(before.load);
-        expect(done.line).toEqual(before.line);
-        expect(done.link).toEqual(link);
-        await expect(control).toBeVisible({ timeout: 4_000 });
-        expect((await rowOf(modal)).link).toEqual(link);
-        await expect.poll(() => lines.map((x) => x.event)).toEqual(['rated', 'shared']);
-      });
-    });
+test('keyboard: the box, Load, then Reveal rating; Enter or Space reveals, focus goes to the link and never to the page, the figure is spoken once, and Escape closes', async ({ page }) => {
+  await watchApi(page);
+  await start(page);
+  for (const key of ['Enter', 'Space']) {
+    await openImport(page);
+    await box(page).fill(WAPO);
+    await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+    await box(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(loadButton(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(revealButton(page)).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(saveLink(page)).toBeFocused({ timeout: 5_000 });
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+    // spoken once: one live region holds the figure, and the figure the eye reads is not read again
+    await expect(spoken(page)).toHaveText('Unfair · HoDoKu 1322');
+    await expect(spoken(page)).toHaveAttribute('aria-live', 'polite');
+    const regions = await dialog(page).evaluate((m) => [...m.querySelectorAll('[aria-live]')].filter((el) => el.textContent?.includes('HoDoKu')).length);
+    expect(regions).toBe(1);
+    await expect(figure(page)).toHaveAttribute('aria-hidden', 'true');
+    // the tick next, and back
+    await page.keyboard.press('Tab');
+    await expect(tick(page)).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(saveLink(page)).toBeFocused();
+    // the link works from the keyboard too
+    const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press(key)]);
+    expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
   }
-}
+});
 
-for (const { name, use } of [
-  { name: 'a click on a computer', use: { viewport: { width: 1280, height: 800 } } },
-  { name: 'a tap on a phone', use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true } }
-]) {
-  test.describe(name, () => {
-    test.use(use);
+test('the picture: a PNG made on the device, its sudokui.app bigger and whole, counted as one share of its own kind and nothing more; the game is untouched', async ({ page }) => {
+  const { calls, lines } = await watchApi(page);
+  await start(page);
+  const before = await savedGame(page);
+  const [chipLevel, chipScore] = [await badge(page).textContent(), await score(page).textContent()];
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect.poll(() => lines.length).toBe(1);
+  expect(lines).toEqual([ratedLine('Unfair')]);
+  const room = (await saveLink(page).boundingBox())!;
+  const tickAt = await tick(page).boundingBox();
+  const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+  expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+  const png = await pngOf(download);
+  // the size the app makes it, at least 1200 pixels wide; transparent round the gauge, nothing cut at any edge
+  const withSite = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
+  expect({ width: png.width, height: png.height }).toEqual(withSite);
+  expect(png.width).toBeGreaterThanOrEqual(1200);
+  expect(png.corners).toEqual([0, 0, 0, 0]);
+  expect(png.edge).toBe(0);
+  expect(png.clear).toBeGreaterThanOrEqual(12);
+  expect(png.drawn).toBeGreaterThan(0.1);
+  expect(png.drawn).toBeLessThan(0.6);
+  // sudokui.app, a third bigger than the 12 it was: its band of the picture, from the top of its d to the foot of its p with the outline, as tall as 16 units set it (12 would be about 23 px)
+  expect(png.band).toBeGreaterThanOrEqual(28);
+  expect(png.band).toBeLessThanOrEqual(40);
+  // "✓ Saved", in the room the link's words had, and the tick where it was
+  await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
+  const done = (await dialog(page).getByRole('button', { name: '✓ Saved' }).boundingBox())!;
+  expect(done.width).toBeGreaterThanOrEqual(room.width - 0.5);
+  expect(await tick(page).boundingBox()).toEqual(tickAt);
+  await expect(saveLink(page)).toBeVisible({ timeout: 4_000 });
+  // one share line, of its own kind, saved, with the level: nothing else, then nothing more
+  await expect.poll(() => lines.length).toBe(2);
+  await page.waitForTimeout(1500);
+  expect(lines).toEqual([ratedLine('Unfair'), { ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'save' }]);
+  for (const what of [WAPO, '1322', 'png', 'svg', 'HoDoKu']) expect(JSON.stringify(lines)).not.toContain(what);
+  expect(calls.every((c) => c === '/api/t')).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await page.waitForTimeout(1500);
+  expect(await savedGame(page)).toBe(before);
+  await expect(badge(page)).toHaveText(chipLevel!);
+  await expect(score(page)).toHaveText(chipScore!);
+  expect(lines.filter((l) => l.event === 'started')).toEqual([]);
+  expect(lines).toHaveLength(2);
+});
 
-    test('that just misses Load, between it and the link, saves nothing and counts nothing; the link itself still saves', async ({ page }) => {
-      const { lines } = await watchApi(page);
-      await page.addInitScript(welcomed);
-      await page.goto(`/#p=${EASY}`);
-      await expect(page.locator('svg.board')).toBeVisible();
-      await openImport(page);
-      await dialog(page).locator('textarea').fill(WAPO);
-      await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-      await expect(save(page)).toBeVisible();
-      await expect.poll(() => lines.length).toBe(1);
-      const downloads: Download[] = [];
-      page.on('download', (d) => downloads.push(d));
-      const l = (await dialog(page).getByRole('button', { name: 'Load puzzle' }).boundingBox())!;
-      const hug = await hugOf(page);
-      expect(hug.wordsLeft - hug.left).toBeLessThanOrEqual(1);
-      expect(hug.left - (l.x + l.width)).toBeGreaterThan(60);
-      const y = l.y + l.height / 2;
-      // a pointer just past Load's edge and just short of the link's words;
-      // a finger, which the browser steers onto a target within its reach,
-      // a little further from each
-      const reach = use.hasTouch ? 24 : 2;
-      for (const x of [l.x + l.width + reach, l.x + l.width + reach + 8, (l.x + l.width + hug.left) / 2, hug.left - reach - 1]) {
-        if (use.hasTouch) await page.touchscreen.tap(x, y);
-        else await page.mouse.click(x, y);
-      }
-      await page.waitForTimeout(1500);
-      expect(downloads).toEqual([]);
-      expect(lines).toEqual([ratedLine('Unfair')]);
-      await expect(dialog(page)).toBeVisible();
-      await expect(line(page)).toHaveText('Unfair · HoDoKu 1322');
-      // the link's own words save, once
-      const [download] = await Promise.all([page.waitForEvent('download'), use.hasTouch ? save(page).tap() : save(page).click()]);
-      expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
-      await expect.poll(() => lines.length).toBe(2);
-      expect(lines[1]).toEqual({ ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'save' });
-    });
+test("the sudokui.app tick is the board picture's footer tick, both ways: unticked, the picture is made again at once without the line, and the other ticks are kept", async ({ page }) => {
+  await watchApi(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('sudokui-welcomed', '1');
+    if (!localStorage.getItem('sudokui-image-v1')) localStorage.setItem('sudokui-image-v1', JSON.stringify({ candidates: false, colours: true, footer: true }));
   });
-}
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  const withSite = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
+  const without = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: false });
+  expect(without.width).toBe(withSite.width);
+  expect(without.height).toBeLessThan(withSite.height);
+  const saved = async () => {
+    // the link stands back for the moment its picture is made again
+    await expect(ready(page)).not.toHaveAttribute('aria-disabled', 'true');
+    const [download] = await Promise.all([page.waitForEvent('download'), ready(page).click()]);
+    const png = await pngOf(download);
+    return { width: png.width, height: png.height };
+  };
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-image-v1') ?? 'null'));
+  await openImport(page);
+  await reveal(page, WAPO);
+  // on by default, its visible label the site's name alone
+  await expect(tick(page)).toBeChecked();
+  await expect(dialog(page).locator('.import-site')).toHaveText('sudokui.app');
+  expect(await saved()).toEqual(withSite);
+  // unticked: the picture without the line, at once, and only the footer written
+  await tick(page).uncheck();
+  expect(await saved()).toEqual(without);
+  expect(await kept()).toEqual({ candidates: false, colours: true, footer: false });
+  // the next puzzle's picture too
+  await box(page).fill(HARD);
+  await expect(figure(page)).toHaveText(RATED, { timeout: 15_000 });
+  await expect(tick(page)).not.toBeChecked();
+  const hardLevel = (await figure(page).textContent())!;
+  const [l, s] = hardLevel.split(' · HoDoKu ');
+  expect(await saved()).toEqual(sizeOf({ level: l as GaugePicture['level'], score: Number(s), line: hardLevel, site: false }));
+  await page.keyboard.press('Escape');
+  // the Share dialog's Footer tick says the same; ticked there, it is ticked here
+  const share = page.getByRole('dialog', { name: 'Share this puzzle' });
+  await page.locator('.menu-row button', { hasText: 'Share' }).click();
+  const footer = share.getByRole('checkbox', { name: 'Footer' });
+  await expect(footer).not.toBeChecked();
+  await footer.check();
+  await page.keyboard.press('Escape');
+  await expect(share).toBeHidden();
+  expect(await kept()).toEqual({ candidates: false, colours: true, footer: true });
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect(tick(page)).toBeChecked();
+  expect(await saved()).toEqual(withSite);
+  // unticked there again, unticked here after a reload too: remembered on this device
+  await page.keyboard.press('Escape');
+  await page.locator('.menu-row button', { hasText: 'Share' }).click();
+  await share.getByRole('checkbox', { name: 'Footer' }).uncheck();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.locator('svg.board')).toBeVisible();
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect(tick(page)).not.toBeChecked();
+  expect(await saved()).toEqual(without);
+});
+
+test('counts a rating shown once per puzzle while the page is open, and only once revealed: an edit, the same puzzle again or the dialog opened again count nothing more', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await start(page);
+  await openImport(page);
+  // pasted, not revealed: nothing
+  await box(page).fill(HARD);
+  await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(1200);
+  expect(ratedOnly(lines)).toEqual([]);
+  await reveal(page, WAPO);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect.poll(() => lines.length).toBe(1);
+  // a space after the paste; the same puzzle with zeros for its empty cells; the same as an f-puzzles link
+  await box(page).press('End');
+  await box(page).pressSequentially(' ');
+  await box(page).fill(WAPO.replace(/\./g, '0'));
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await box(page).fill(fpuzzlesLink(WAPO));
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  // the dialog closed and opened again, the same puzzle revealed again
+  await page.keyboard.press('Escape');
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  // a puzzle Load refuses shows no rating and counts nothing
+  await box(page).fill(SEVERAL);
+  await page.waitForTimeout(1500);
+  await expect(stack(page)).toHaveCount(0);
+  expect(lines).toEqual([ratedLine('Unfair')]);
+  // another puzzle, shown, counts once
+  await box(page).fill(HARD);
+  await expect(figure(page)).toHaveText(RATED, { timeout: 15_000 });
+  await expect.poll(() => lines.length).toBe(2);
+  expect(lines[1]).toEqual(ratedLine((await figure(page).textContent())!.split(' · ')[0]));
+  // the puzzles counted live in the page's memory only: a reload counts afresh
+  await page.reload();
+  await expect(page.locator('svg.board')).toBeVisible();
+  await openImport(page);
+  await reveal(page, WAPO);
+  await expect.poll(() => lines.length).toBe(3);
+  expect(lines[2]).toEqual(ratedLine('Unfair'));
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(WAPO);
+});
+
+test("an edit that leaves the same puzzle keeps the stack as it is, and Load's refusal empties the right side", async ({ page }) => {
+  await watchApi(page);
+  await start(page);
+  await openImport(page);
+  const load = loadButton(page);
+  const at = await load.boundingBox();
+  await reveal(page, WAPO);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  // a space and a line break after the paste: the same puzzle, so the stack stays as it is, never blank, never "Rating…"
+  const shown = await watchSide(page);
+  await box(page).press('End');
+  await box(page).pressSequentially(' ');
+  await box(page).press('Enter');
+  await page.waitForTimeout(800);
+  expect(await shown()).toEqual([]);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  // Load's reason for a puzzle it refuses, under the box; nothing on the right
+  await box(page).fill(SEVERAL);
+  await load.click();
+  await expect(refusal(page)).toHaveText('The puzzle has more than one solution.');
+  await expect(stack(page)).toHaveCount(0);
+  await expect(dialog(page).locator('.dialog-error')).toHaveText('The puzzle has more than one solution.');
+  expect(await load.boundingBox()).toEqual(at);
+  // the box changed: the reason goes, and the rating comes back for the puzzle, still revealed
+  await box(page).fill(WAPO);
+  await expect(refusal(page)).toBeEmpty();
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  expect(await load.boundingBox()).toEqual(at);
+});
+
+test.describe('offline', () => {
+  test('the rating shows and the picture saves, and nothing is sent or kept', async ({ page, context }) => {
+    // what the page itself asks of the network, by beacon or by fetch: a service worker in between could hide it from a route
+    await context.addInitScript(() => {
+      const asked: string[] = ((window as any).__asked = []);
+      const beacon = navigator.sendBeacon?.bind(navigator);
+      if (beacon) navigator.sendBeacon = (url, data) => (asked.push(String(url)), beacon(url, data));
+      const f = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if (url.includes('/api/')) asked.push(url);
+        return f(input, init);
+      };
+    });
+    const { calls } = await watchApi(page);
+    await start(page);
+    // the app's files held for offline, as for an installed app
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    await context.setOffline(true);
+    await openImport(page);
+    await reveal(page, WAPO);
+    await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+    const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+    const png = await pngOf(download);
+    expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true }));
+    await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => (window as any).__asked)).toEqual([]);
+    expect(calls).toEqual([]);
+    // nothing kept for later either
+    expect(await page.evaluate(() => localStorage.getItem('sudokui-telemetry-v1'))).toBeNull();
+    await context.setOffline(false);
+  });
+});
+
+test('where the browser cannot make the picture, there is no link and no tick: the rating still shows, focus stays in the dialog, and only the rating is counted', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('sudokui-welcomed', '1');
+    HTMLCanvasElement.prototype.toBlob = function (callback: BlobCallback) {
+      setTimeout(() => callback(null));
+    };
+  });
+  await page.goto(`/#p=${EASY}`);
+  await expect(page.locator('svg.board')).toBeVisible();
+  await openImport(page);
+  const load = loadButton(page);
+  const at = await load.boundingBox();
+  await box(page).fill(WAPO);
+  await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+  await revealButton(page).click();
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await page.waitForTimeout(1500);
+  await expect(dialog(page).locator('.import-save')).toHaveCount(0);
+  await expect(dialog(page).locator('.import-site')).toHaveCount(0);
+  await expect(dialog(page).locator('.dialog-error')).toHaveCount(0);
+  await expect(stack(page)).toBeFocused();
+  expect(await load.boundingBox()).toEqual(at);
+  expect(lines).toEqual([ratedLine('Unfair')]);
+});
 
 test.describe('on a phone whose share sheet takes files', () => {
   test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
 
-  test('the link hands the PNG to the sheet straight from the tap, as the board picture goes, counted as shared through the sheet; a closed sheet counts nothing', async ({ page }) => {
+  test('the link says Share and hands the PNG to the sheet straight from the tap, counted as shared through the sheet; a closed sheet counts nothing', async ({ page }) => {
     const { lines } = await watchApi(page);
     await page.addInitScript(() => {
       localStorage.setItem('sudokui-welcomed', '1');
@@ -569,11 +823,12 @@ test.describe('on a phone whose share sheet takes files', () => {
     await expect(page.locator('svg.board')).toBeVisible();
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
     await openImport(page);
-    await dialog(page).locator('textarea').fill(WAPO);
-    await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-    const share = dialog(page).getByRole('button', { name: 'Share as a picture' });
-    await expect(share).toBeVisible();
-    await expect(save(page)).toHaveCount(0);
+    await box(page).fill(WAPO);
+    await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+    await revealButton(page).tap();
+    const share = dialog(page).getByRole('button', { name: L.en.share });
+    await expect(share).toBeVisible({ timeout: 15_000 });
+    await expect(saveLink(page)).toHaveCount(0);
     const downloads: Download[] = [];
     page.on('download', (d) => downloads.push(d));
     await share.tap();
@@ -591,269 +846,314 @@ test.describe('on a phone whose share sheet takes files', () => {
   });
 });
 
-test('where the browser cannot make the picture, there is no link at all: nothing moves and only the rating is counted', async ({ page }) => {
-  const { lines } = await watchApi(page);
-  await page.addInitScript(() => {
-    localStorage.setItem('sudokui-welcomed', '1');
-    HTMLCanvasElement.prototype.toBlob = function (callback: BlobCallback) {
-      setTimeout(() => callback(null));
-    };
-  });
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
-  await openImport(page);
-  const load = dialog(page).getByRole('button', { name: 'Load puzzle' });
-  const scan = dialog(page).getByRole('heading', { name: 'Scan a photo' });
-  const at = { load: await load.boundingBox(), scan: await scan.boundingBox() };
-  await dialog(page).locator('textarea').fill(WAPO);
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  await page.waitForTimeout(1500);
-  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
-  await expect(dialog(page).locator('.dialog-error')).toHaveCount(0);
-  expect(await load.boundingBox()).toEqual(at.load);
-  expect(await scan.boundingBox()).toEqual(at.scan);
-  expect(lines).toEqual([ratedLine('Unfair')]);
-});
+for (const { name, use } of [
+  { name: 'a click on a computer', use: { viewport: { width: 1280, height: 800 } } },
+  { name: 'a tap on a phone', use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true } }
+]) {
+  test.describe(name, () => {
+    test.use(use);
 
-test("an edit that leaves the same puzzle keeps the line, and Load's refusal takes its place", async ({ page }) => {
-  await page.addInitScript(welcomed);
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
-  await openImport(page);
-  const box = dialog(page).locator('textarea');
-  const load = dialog(page).getByRole('button', { name: 'Load puzzle' });
-  const at = await load.boundingBox();
-  await box.fill(WAPO);
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  // a space and a line break after the paste: the same puzzle, so the line
-  // stays as it is, never blank, never "Rating…" again
-  const shown = await watchLine(page);
-  await box.press('End');
-  await box.pressSequentially(' ');
-  await box.press('Enter');
-  await page.waitForTimeout(800);
-  expect(await shown()).toEqual([]);
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322');
-  // a puzzle Load refuses: no line, and Load's reason in its place, no gap
-  // above it, the Load button where it was
-  await box.fill(SEVERAL);
-  await page.waitForTimeout(800);
-  await expect(line(page)).toBeEmpty();
-  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
-  await load.click();
-  await expect(line(page)).toHaveText('The puzzle has more than one solution.');
-  await expect(line(page)).toHaveClass(/dialog-error/);
-  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
-  await expect(dialog(page).locator('.dialog-error')).toHaveCount(1);
-  expect(await load.boundingBox()).toEqual(at);
-  // the box changed: the reason goes, and the line comes back for the puzzle
-  await box.fill(WAPO);
-  await expect(dialog(page).locator('.dialog-error')).toHaveCount(0);
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  expect(await load.boundingBox()).toEqual(at);
-});
-
-test('with the difficulty hidden while playing, there is no line, no picture to save and nothing counted, and the note does not promise one', async ({ page }) => {
-  const { lines } = await watchApi(page);
-  await page.addInitScript(() => {
-    localStorage.setItem('sudokui-welcomed', '1');
-    localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { hideRating: true }, version: 2 }));
-  });
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
-  await openImport(page);
-  await expect(dialog(page)).not.toContainText('before you load it');
-  await dialog(page).locator('textarea').fill(WAPO);
-  await page.waitForTimeout(1500);
-  await expect(line(page)).toHaveCount(0);
-  await expect(dialog(page)).not.toContainText('HoDoKu 1322');
-  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
-  expect(lines.filter((l) => l.event === 'rated')).toEqual([]);
-});
-
-test('saves the rating gauge as a PNG made on the device, counted as one share of its own kind and nothing more; the game is untouched', async ({ page }) => {
-  const { calls, lines } = await watchApi(page);
-  await page.addInitScript(welcomed);
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
-  const before = await savedGame(page);
-  const [chipLevel, chipScore] = [await badge(page).textContent(), await score(page).textContent()];
-  await openImport(page);
-  const load = dialog(page).getByRole('button', { name: 'Load puzzle' });
-  // nothing new before a puzzle is pasted
-  await expect(dialog(page).locator(SAVE_CONTROL)).toHaveCount(0);
-  const at = { load: await load.boundingBox(), line: await line(page).boundingBox() };
-  await dialog(page).locator('textarea').fill(WAPO);
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  await expect(save(page)).toBeVisible();
-  // the line and Load did not move as the line filled and the control came
-  expect(await load.boundingBox()).toEqual(at.load);
-  expect(await line(page).boundingBox()).toEqual(at.line);
-  // the rating shown is counted: one line, the level and where the app ran
-  await expect.poll(() => lines.length).toBe(1);
-  expect(lines).toEqual([ratedLine('Unfair')]);
-  const [download] = await Promise.all([page.waitForEvent('download'), save(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
-  const png = await pngOf(download);
-  // the size the app makes it, at least 1200 pixels wide; transparent round the gauge
-  const size = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
-  expect({ width: png.width, height: png.height }).toEqual(size);
-  expect(png.width).toBeGreaterThanOrEqual(1200);
-  expect(png.corners).toEqual([0, 0, 0, 0]);
-  expect(png.drawn).toBeGreaterThan(0.1);
-  expect(png.drawn).toBeLessThan(0.6);
-  await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
-  // the control is back to its words a moment later, where it was
-  await expect(save(page)).toBeVisible({ timeout: 4_000 });
-  // one share line, of its own kind, saved, with the level: nothing else, then nothing more
-  await expect.poll(() => lines.length).toBe(2);
-  await page.waitForTimeout(1500);
-  expect(lines).toEqual([ratedLine('Unfair'), { ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'save' }]);
-  for (const what of [WAPO, '1322', 'png', 'svg', 'HoDoKu']) expect(JSON.stringify(lines)).not.toContain(what);
-  expect(calls.every((c) => c === '/api/t')).toBe(true);
-  // the game on the board as it was: nothing loaded, no start counted
-  expect(await load.boundingBox()).toEqual(at.load);
-  await page.keyboard.press('Escape');
-  await expect(dialog(page)).toBeHidden();
-  await page.waitForTimeout(1500);
-  expect(await savedGame(page)).toBe(before);
-  await expect(badge(page)).toHaveText(chipLevel!);
-  await expect(score(page)).toHaveText(chipScore!);
-  expect(lines.filter((l) => l.event === 'started')).toEqual([]);
-  expect(lines).toHaveLength(2);
-});
-
-test('for a player without uniqueness, the picture carries the figure the line shows, marked, and its name says the figure', async ({ page }) => {
-  await watchApi(page);
-  await page.addInitScript(() => {
-    localStorage.setItem('sudokui-welcomed', '1');
-    localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { useUniqueness: false }, version: 2 }));
-  });
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
-  await openImport(page);
-  await dialog(page).locator('textarea').fill(WAPO);
-  await expect(line(page)).toHaveText(`Extreme · HoDoKu 2226* ${PLAIN_NOTE}`, { timeout: 15_000 });
-  const [download] = await Promise.all([page.waitForEvent('download'), save(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-2226.png');
-  const png = await pngOf(download);
-  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 2226, line: 'Extreme · HoDoKu 2226', mark: true, site: true }));
-});
-
-test('counts a rating shown once per puzzle while the page is open: an edit, the same puzzle again or the dialog opened again count nothing more', async ({ page }) => {
-  const { lines } = await watchApi(page);
-  await page.addInitScript(welcomed);
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
-  await openImport(page);
-  const box = dialog(page).locator('textarea');
-  await box.fill(WAPO);
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  await expect.poll(() => lines.length).toBe(1);
-  // a space after the paste; the same puzzle with zeros for its empty cells; the same as an f-puzzles link
-  await box.press('End');
-  await box.pressSequentially(' ');
-  await box.fill(WAPO.replace(/\./g, '0'));
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  await box.fill(fpuzzlesLink(WAPO));
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  // the dialog closed and opened again, the same puzzle pasted
-  await page.keyboard.press('Escape');
-  await openImport(page);
-  await dialog(page).locator('textarea').fill(WAPO);
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  // a puzzle Load refuses shows no rating and counts nothing
-  await dialog(page).locator('textarea').fill(SEVERAL);
-  await page.waitForTimeout(1500);
-  await expect(line(page)).toBeEmpty();
-  expect(lines).toEqual([ratedLine('Unfair')]);
-  // another puzzle counts once
-  await dialog(page).locator('textarea').fill(HARD);
-  await expect(line(page)).toHaveText(RATED, { timeout: 15_000 });
-  await expect.poll(() => lines.length).toBe(2);
-  expect(lines[1]).toEqual(ratedLine((await line(page).textContent())!.split(' · ')[0]));
-  // the puzzles counted live in the page's memory only: a reload counts afresh
-  await page.reload();
-  await expect(page.locator('svg.board')).toBeVisible();
-  await openImport(page);
-  await dialog(page).locator('textarea').fill(WAPO);
-  await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-  await expect.poll(() => lines.length).toBe(3);
-  expect(lines[2]).toEqual(ratedLine('Unfair'));
-  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(WAPO);
-});
-
-test.describe('offline', () => {
-  test('the rating shows and the picture saves, and nothing is sent', async ({ page, context }) => {
-    // what the page itself asks of the network, by beacon or by fetch: a service worker in between could hide it from a route
-    await context.addInitScript(() => {
-      const asked: string[] = ((window as any).__asked = []);
-      const beacon = navigator.sendBeacon?.bind(navigator);
-      if (beacon) navigator.sendBeacon = (url, data) => (asked.push(String(url)), beacon(url, data));
-      const f = window.fetch.bind(window);
-      window.fetch = (input, init) => {
-        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-        if (url.includes('/api/')) asked.push(url);
-        return f(input, init);
-      };
+    test('that just misses Load, between it and the link, saves nothing and counts nothing; the link itself still saves', async ({ page }) => {
+      const { lines } = await watchApi(page);
+      await start(page);
+      await openImport(page);
+      await reveal(page, WAPO);
+      await expect.poll(() => lines.length).toBe(1);
+      const downloads: Download[] = [];
+      page.on('download', (d) => downloads.push(d));
+      const l = (await loadButton(page).boundingBox())!;
+      const link = (await saveLink(page).boundingBox())!;
+      // the link kept a finger's reach and more from Load
+      expect(link.x - (l.x + l.width)).toBeGreaterThanOrEqual(32);
+      const y = l.y + l.height / 2;
+      // a pointer just past Load's edge and just short of the link's words; a finger a little further from each
+      const reach = use.hasTouch ? 10 : 2;
+      for (const x of [l.x + l.width + reach, (l.x + l.width + link.x) / 2, link.x - reach - 1]) {
+        if (use.hasTouch) await page.touchscreen.tap(x, y);
+        else await page.mouse.click(x, y);
+      }
+      await page.waitForTimeout(1500);
+      expect(downloads).toEqual([]);
+      expect(lines).toEqual([ratedLine('Unfair')]);
+      await expect(dialog(page)).toBeVisible();
+      await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+      // the link's own words save, once
+      const [download] = await Promise.all([page.waitForEvent('download'), use.hasTouch ? saveLink(page).tap() : saveLink(page).click()]);
+      expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+      await expect.poll(() => lines.length).toBe(2);
+      expect(lines[1]).toEqual({ ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'save' });
     });
-    const { calls } = await watchApi(page);
-    await page.addInitScript(welcomed);
-    await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
-    // the app's files held for offline, as for an installed app
-    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-    await context.setOffline(true);
-    await openImport(page);
-    await dialog(page).locator('textarea').fill(WAPO);
-    await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-    const [download] = await Promise.all([page.waitForEvent('download'), save(page).click()]);
-    const png = await pngOf(download);
-    expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true }));
-    await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
-    await page.waitForTimeout(1500);
-    expect(await page.evaluate(() => (window as any).__asked)).toEqual([]);
-    expect(calls).toEqual([]);
-    // nothing kept for later either
-    expect(await page.evaluate(() => localStorage.getItem('sudokui-telemetry-v1'))).toBeNull();
-    await context.setOffline(false);
   });
-});
+}
 
-test("the Share dialog's footer tick, one remembered switch for both pictures, takes sudokui.app off the gauge's picture", async ({ page }) => {
-  await watchApi(page);
-  await page.addInitScript(welcomed);
-  await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
-  const withSite = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
-  const without = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: false });
-  expect(without.width).toBe(withSite.width);
-  expect(without.height).toBeLessThan(withSite.height);
-  const share = page.getByRole('dialog', { name: 'Share this puzzle' });
-  const tick = async (on: boolean) => {
-    await page.locator('.menu-row button', { hasText: 'Share' }).click();
-    const footer = share.getByRole('checkbox', { name: 'Footer' });
-    if (on) await footer.check();
-    else await footer.uncheck();
-    await page.keyboard.press('Escape');
-    await expect(share).toBeHidden();
-  };
-  const saved = async () => {
-    await openImport(page);
-    await dialog(page).locator('textarea').fill(WAPO);
-    await expect(line(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
-    const [download] = await Promise.all([page.waitForEvent('download'), save(page).click()]);
-    const png = await pngOf(download);
-    await page.keyboard.press('Escape');
-    await expect(dialog(page)).toBeHidden();
-    return { width: png.width, height: png.height };
-  };
-  // on by default
-  expect(await saved()).toEqual(withSite);
-  await tick(false);
-  expect(await saved()).toEqual(without);
-  // and it stays off on this device, the next time too, until ticked again
-  expect(await saved()).toEqual(without);
-  await tick(true);
-  expect(await saved()).toEqual(withSite);
-});
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`on a 320 px phone, in the ${theme} theme`, () => {
+    test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+    test('Reveal rating is lighter than Load, the stack small and muted, and all of it reads clearly', async ({ page }) => {
+      await watchApi(page);
+      await start(page, { settings: { theme, themePicked: true } });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await openImport(page);
+      await box(page).fill(WAPO);
+      await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
+      /** the ink of an element against the dialog's panel, by WCAG's formula, and its size and fill */
+      const inkOf = (target: Locator) =>
+        target.evaluate((el) => {
+          const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+          const lum = (c: string) => {
+            const [r, g, b] = rgb(c).map((v) => {
+              const s = v / 255;
+              return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const cs = getComputedStyle(el);
+          const a = lum(cs.color);
+          const b = lum(getComputedStyle(el.closest('.modal')!).backgroundColor);
+          return { contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), size: parseFloat(cs.fontSize), fill: cs.backgroundColor, underlined: cs.textDecorationLine.includes('underline') };
+        });
+      const load = await inkOf(loadButton(page));
+      const button = await inkOf(revealButton(page));
+      expect(button.fill).toBe('rgba(0, 0, 0, 0)');
+      expect(load.fill).not.toBe('rgba(0, 0, 0, 0)');
+      expect(button.contrast).toBeGreaterThanOrEqual(4.5);
+      await revealButton(page).tap();
+      await expect(ready(page)).toBeVisible({ timeout: 15_000 });
+      for (const part of [figure(page), saveLink(page), dialog(page).locator('.import-site')]) {
+        const ink = await inkOf(part);
+        expect(ink.contrast).toBeGreaterThanOrEqual(4.5);
+        expect(ink.size).toBeLessThan(load.size);
+        expect(ink.fill).toBe('rgba(0, 0, 0, 0)');
+      }
+      expect((await inkOf(saveLink(page))).underlined).toBe(true);
+    });
+  });
+}
+
+/**
+ * Where the right of Load's row sits, from the box's top-left so a dialog
+ * that scrolls reads the same: Load, the element (the button or the
+ * stack), whether it is beside Load (and then how far its middle is from
+ * Load's) or under it, how far its words end from the row's right end,
+ * whether it would have fitted beside Load (its widest line as wide as
+ * it is set, Load and the row's gap beside it), words broken across lines,
+ * and whether anything runs past the box's right edge, which is the
+ * dialog's content edge, or scrolls sideways.
+ */
+const placeOf = (modal: Locator, which: 'button' | 'stack') =>
+  modal.evaluate((m, which) => {
+    const area = m.querySelector('textarea')!.getBoundingClientRect();
+    const row = m.querySelector('.import-actions')!;
+    const rowBox = row.getBoundingClientRect();
+    const loadEl = row.querySelector(':scope > button')!;
+    const el = (which === 'button' ? row.querySelector('.import-reveal') : row.querySelector('.import-stack')) as HTMLElement;
+    const at = (r: DOMRect) => ({ x: Math.round((r.left - area.left) * 10) / 10, y: Math.round((r.top - area.top) * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 });
+    const l = loadEl.getBoundingClientRect();
+    const e = el.getBoundingClientRect();
+    // the words: the button's own, or the stack's lines (the figure, the link, the tick)
+    const parts = which === 'button' ? [el] : ([...el.querySelectorAll('.import-figure, .import-save, .import-site')] as HTMLElement[]);
+    const ends = parts.map((p) => {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      return range.getBoundingClientRect().right;
+    });
+    const right = which === 'button' ? e.right : Math.max(...ends);
+    // the widest line as it is set: the button's words, or the figure's and the link's
+    let needed: number;
+    if (which === 'button') {
+      const probe = el.cloneNode(true) as HTMLElement;
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:max-content;white-space:nowrap';
+      row.appendChild(probe);
+      needed = probe.getBoundingClientRect().width;
+      probe.remove();
+    } else {
+      // the figure's line, and the link's and the tick's, each after the room kept clear of Load
+      const clear = parseFloat(getComputedStyle(el.querySelector('.import-save-row')!).paddingLeft) || 0;
+      const w = (sel: string) => el.querySelector(sel)!.getBoundingClientRect().width;
+      needed = Math.max(w('.import-figure'), clear + w('.import-save'), clear + w('.import-site'));
+    }
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    // a word broken across lines: its letters on more than one line
+    let broken = 0;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? '';
+      for (const m2 of text.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(node, m2.index!);
+        range.setEnd(node, m2.index! + m2[0].length);
+        const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+        if (tops.size > 1) broken++;
+      }
+    }
+    const lefts = [e.left, ...parts.map((p) => p.getBoundingClientRect().left)];
+    return {
+      load: at(l),
+      el: at(e),
+      beside: e.left >= l.right - 0.5 && e.top < l.bottom,
+      under: e.top >= l.bottom - 0.5,
+      middle: Math.abs((e.top + e.bottom) / 2 - (l.top + l.bottom) / 2),
+      fromRight: Math.round((rowBox.right - right) * 10) / 10,
+      slack: rowBox.width - (l.width + gap + needed),
+      broken,
+      inside: Math.min(...lefts) >= area.left - 0.5 && Math.max(e.right, right) <= area.right + 0.5,
+      sideways: document.documentElement.scrollWidth > window.innerWidth || m.scrollWidth > m.clientWidth,
+      scan: at(m.querySelector('h4.setting-group')!.getBoundingClientRect()),
+      rowHeight: Math.round(rowBox.height * 10) / 10,
+      loadHeight: Math.round(l.height * 10) / 10
+    };
+  }, which);
+
+type Place = Awaited<ReturnType<typeof placeOf>>;
+
+/** the layout rule: beside Load where it fits, right-aligned and centred on it; under it where it does not, right-aligned; words whole, inside, nothing sideways */
+function holdsTheRule(p: Place, what: string, { mustBeUnder = false } = {}) {
+  expect(p.beside || p.under, `${what}: beside or under Load`).toBe(true);
+  if (mustBeUnder) expect(p.under, `${what}: under Load on a zoomed phone`).toBe(true);
+  // (within a pixel of fitting, the browser's rounding of the words decides)
+  else if (Math.abs(p.slack) >= 1) expect(p.beside, `${what}: beside Load exactly when it fits there (${p.slack} px to spare)`).toBe(p.slack > 0);
+  if (p.beside) expect(p.middle, `${what}: centred on Load`).toBeLessThanOrEqual(1);
+  expect(p.fromRight, `${what}: right-aligned`).toBeLessThanOrEqual(1);
+  expect(p.fromRight).toBeGreaterThanOrEqual(-0.5);
+  expect(p.broken, `${what}: words whole`).toBe(0);
+  expect(p.inside, `${what}: inside the dialog`).toBe(true);
+  expect(p.sideways, `${what}: nothing sideways`).toBe(false);
+}
+
+/** Load's place, from the box's top-left */
+const loadAt = (modal: Locator) =>
+  modal.evaluate((m) => {
+    const area = m.querySelector('textarea')!.getBoundingClientRect();
+    const l = m.querySelector('.import-actions > button')!.getBoundingClientRect();
+    return { x: Math.round((l.left - area.left) * 10) / 10, y: Math.round((l.top - area.top) * 10) / 10, w: Math.round(l.width * 10) / 10, h: Math.round(l.height * 10) / 10 };
+  });
+
+/**
+ * The whole way through, Load never moving: the empty dialog (nothing
+ * reserved after Load), the button, the stack, a save and its "✓", the
+ * tick turned; what follows Load's row moves only when the button or the
+ * stack takes its own place under Load. Returns where each sat.
+ */
+async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoomed = false } = {}) {
+  const modal = dialog(page, lang);
+  const load0 = await loadAt(modal);
+  const empty = await modal.evaluate((m) => {
+    const row = m.querySelector('.import-actions')!;
+    return { children: [...row.children].filter((c) => getComputedStyle(c).position !== 'absolute').length, height: row.getBoundingClientRect().height, load: row.querySelector('button')!.getBoundingClientRect().height };
+  });
+  // before anything is pasted, Load alone in its row: no room kept for what may come
+  expect(empty.children).toBe(1);
+  expect(Math.abs(empty.height - empty.load)).toBeLessThanOrEqual(0.5);
+  const scan0 = await modal.evaluate((m) => m.querySelector('h4.setting-group')!.getBoundingClientRect().top - m.querySelector('textarea')!.getBoundingClientRect().top);
+  await box(page, lang).fill(WAPO);
+  // where Load is on the screen, once the box is filled (a dialog that scrolls may have brought the box into view)
+  const onScreen = await loadButton(page, lang).boundingBox();
+  await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
+  expect(await loadButton(page, lang).boundingBox()).toEqual(onScreen);
+  const button = await placeOf(modal, 'button');
+  holdsTheRule(button, `${lang} button`);
+  expect(button.load).toEqual(load0);
+  if (button.beside) expect(Math.abs(button.scan.y - scan0)).toBeLessThanOrEqual(0.5);
+  if (page.viewportSize()!.width < 1000) await revealButton(page, lang).tap();
+  else await revealButton(page, lang).click();
+  const label = sheet ? L[lang].share : L[lang].save;
+  const link = modal.getByRole('button', { name: label });
+  await expect(link).toBeVisible({ timeout: 15_000 });
+  await expect(figure(page, lang)).toHaveText(mark ? `${L[lang].extreme}*` : L[lang].unfair);
+  await expect(link).toBeFocused();
+  const revealed = await placeOf(modal, 'stack');
+  holdsTheRule(revealed, `${lang} stack`, { mustBeUnder: zoomed });
+  expect(revealed.load).toEqual(load0);
+  // and on the screen: the dialog grows downwards, never moving Load up (a zoomed phone's dialog may scroll the link into view)
+  if (!zoomed) expect(await loadButton(page, lang).boundingBox()).toEqual(onScreen);
+  // beside Load, the stack moves nothing after it, even with the tick under the link
+  if (revealed.beside) expect(Math.abs(revealed.scan.y - scan0)).toBeLessThanOrEqual(0.5);
+  const tickAt = await tick(page, lang).boundingBox();
+  const linkAt = (await link.boundingBox())!;
+  if (!sheet) {
+    const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+    expect(download.suggestedFilename()).toBe(mark ? 'sudokui-rating-extreme-2226.png' : 'sudokui-rating-unfair-1322.png');
+    const done = modal.getByRole('button', { name: L[lang].saved });
+    await expect(done).toBeVisible();
+    expect(await loadAt(modal)).toEqual(load0);
+    if (!zoomed) expect(await loadButton(page, lang).boundingBox()).toEqual(onScreen);
+    expect(await tick(page, lang).boundingBox()).toEqual(tickAt);
+    const doneAt = (await done.boundingBox())!;
+    expect(doneAt.y).toBeCloseTo(linkAt.y, 0);
+    expect(doneAt.x + doneAt.width).toBeCloseTo(linkAt.x + linkAt.width, 0);
+    await expect(link).toBeVisible({ timeout: 4_000 });
+  }
+  await tick(page, lang).uncheck();
+  expect(await loadAt(modal)).toEqual(load0);
+  expect(await tick(page, lang).boundingBox()).toEqual(tickAt);
+  await tick(page, lang).check();
+  return { button, revealed };
+}
+
+for (const { width, use } of [
+  { width: 320, use: { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true } },
+  { width: 360, use: { viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true } },
+  { width: 412, use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true } },
+  { width: 1280, use: { viewport: { width: 1280, height: 800 } } }
+]) {
+  for (const lang of ['en', 'nb', 'es'] as const) {
+    test.describe(`${width} px, in ${lang}`, () => {
+      test.use(use);
+
+      test('beside Load where it fits, centred and right-aligned, else its own place under Load; Load never moves; words whole, inside, nothing sideways', async ({ page }) => {
+        const { lines } = await watchApi(page);
+        await start(page, { lang });
+        await openImport(page, lang);
+        await walk(page, lang);
+        await expect.poll(() => lines.map((x) => x.event)).toEqual(['rated', 'shared']);
+      });
+    });
+  }
+}
+
+for (const lang of ['en', 'nb', 'es'] as const) {
+  test.describe(`a 412 px phone whose share sheet takes files, in ${lang}`, () => {
+    test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+
+    test('the Share label holds the layout rule too', async ({ page }) => {
+      await watchApi(page);
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'canShare', { value: (d: ShareData) => !!d?.files?.length, configurable: true });
+        Object.defineProperty(navigator, 'share', { value: () => Promise.resolve(), configurable: true });
+      });
+      await start(page, { lang });
+      await openImport(page, lang);
+      await walk(page, lang, { sheet: true });
+      await expect(dialog(page, lang).getByRole('button', { name: L[lang].save })).toHaveCount(0);
+    });
+  });
+}
+
+// a phone zoomed to 200% and to 150% (Chrome's and Safari's page zoom lay
+// the page out this narrow): the button beside Load or under it by the same
+// rule, the stack always under it, its lines wrapping only between words,
+// the longest figure a level shows (without uniqueness, marked) included
+for (const width of [180, 240]) {
+  for (const lang of ['en', 'nb', 'es'] as const) {
+    test.describe(`a phone zoomed to ${width} px, in ${lang}`, () => {
+      test.use({ viewport: { width, height: Math.round(width * 2.05) }, hasTouch: true, isMobile: true });
+
+      test('Load stays where it was, the stack takes its own place under it, words whole and inside the dialog', async ({ page }) => {
+        const { lines } = await watchApi(page);
+        await start(page, { lang, settings: { useUniqueness: false } });
+        await openImport(page, lang);
+        // Load inside the dialog, even where its words take two lines
+        const edge = await dialog(page, lang).evaluate((m) => {
+          const area = m.querySelector('textarea')!.getBoundingClientRect();
+          const l = m.querySelector('.import-actions > button')!.getBoundingClientRect();
+          return { right: l.right - area.right, sideways: document.documentElement.scrollWidth > window.innerWidth };
+        });
+        expect(edge.right).toBeLessThanOrEqual(0.5);
+        expect(edge.sideways).toBe(false);
+        await walk(page, lang, { mark: true, zoomed: true });
+        await expect.poll(() => lines.map((x) => x.event)).toEqual(['rated', 'shared']);
+      });
+    });
+  }
+}

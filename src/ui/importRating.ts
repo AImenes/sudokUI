@@ -1,34 +1,41 @@
-// The rating under the Import dialog's box (Dialogs.tsx, ImportDialog). A
-// player made a video solving in another app, pasting each puzzle into
-// Import only to read its rating, which until then meant loading it over
-// the game on the board. Now, as soon as the text in the box is a puzzle,
-// read the way Load puzzle reads it, one quiet line says the level and the
-// HoDoKu rating the game would show once loaded (the top bar's level and
-// figure, for the player's uniqueness setting, with the top bar's mark
-// where that figure is the player's own rather than HoDoKu's), and nothing
-// else: no technique, no step, no candidate, nothing of the solution
-// ("let's not spoil the hardest needed technique", the owner). The worker
-// sends back the figures alone (worker.ts, previewRating).
+// The rating of a puzzle pasted into the Import dialog (Dialogs.tsx,
+// ImportDialog). A player made a video solving in another app, pasting
+// each puzzle into Import only to read its rating, which until then meant
+// loading it over the game on the board. Now, as soon as the text in the
+// box is a puzzle, read the way Load puzzle reads it, the level and the
+// HoDoKu rating the game would show once loaded are worked out (the top
+// bar's level and figure, for the player's uniqueness setting, with the
+// top bar's mark where that figure is the player's own rather than
+// HoDoKu's), and nothing else: no technique, no step, no candidate,
+// nothing of the solution ("let's not spoil the hardest needed technique",
+// the owner). The worker sends back the figures alone (worker.ts,
+// previewRating). Nothing of it shows until the player asks: a quiet
+// "Reveal rating" beside Load, once the puzzle is one Load would take, and
+// from then until the dialog closes the rating of each puzzle pasted shows
+// at once, on the right of Load's row (the owner: "the main thing is for
+// the user to get the rating", and it must never outweigh the import).
 //
 // Nothing is loaded or kept: the game on the board stays as it is, and
 // the rating is worked out on the device, by the background worker,
 // once the box has been still for a moment, so typing and pasting never
-// wait for it. The line belongs to the puzzle the text would open, not to
-// the text: an edit that leaves the same puzzle (a space, a line break)
-// keeps it, and an answer for any other puzzle is dropped. What Load would
-// refuse shows nothing here, and Load still says why, in the line's place;
-// so does a daily's or a door's own address, which names a day rather than
-// a puzzle (its puzzle and its published rating come with the day's list,
-// which may have to be fetched, and a day still to come shows nothing).
-// With the difficulty hidden while playing (Settings), the board shows no
-// rating after Load, so the line shows none either.
+// wait for it, and a press of Reveal shows it at once. The rating belongs
+// to the puzzle the text would open, not to the text: an edit that leaves
+// the same puzzle (a space, a line break) keeps it, and an answer for any
+// other puzzle is dropped. What Load would refuse has none, and Load still
+// says why, under the box; so does a daily's or a door's own address,
+// which names a day rather than a puzzle (its puzzle and its published
+// rating come with the day's list, which may have to be fetched, and a
+// day still to come shows nothing). With the difficulty hidden while
+// playing (Settings), the board shows no rating after Load, so Import
+// offers none either.
 //
 // A rating shown is counted, as the owner decided once the line was built:
 // one line that a rating was checked, with the level shown, sent while
 // online (src/state/telemetry.ts, rated), once per puzzle while the page
 // is open (countRatingCheck), never the puzzle or its score. The dialog
-// counts it once the figure shows (Dialogs.tsx, ImportDialog); "Rating…"
-// counts nothing, and nor does a puzzle Load refuses, which shows none.
+// counts it once the figure shows after Reveal (Dialogs.tsx,
+// ImportDialog): a rating worked out but not revealed counts nothing, nor
+// does "Rating…", nor a puzzle Load refuses, which has none.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, keptGame, shownRating, readPosition } from '../state/gameStore';
 import type { GameInfo, PlainRating, ShownRating } from '../state/gameStore';
@@ -177,12 +184,14 @@ export function previewAsk(target: ImportTarget, game: GameView, useUniqueness: 
 }
 
 /**
- * What the line under the box says: nothing; nothing yet, the worker
- * asked (`asked`: busy, but a word that would show for two frames is
- * noise); that the rating is being worked out; or the figure, with the
- * puzzle it is the figure of: the one Load opens, which for a position
- * whose givens Load refuses is the puzzle under it (PreviewAsk.fallback),
- * and which the count of a rating shown goes by (countRatingCheck).
+ * Where the rating of the text in the box stands: none (no puzzle, one
+ * Load refuses, or a worker that could not answer); not yet, the box
+ * still settling or the worker asked (`asked`: busy, but a word that would
+ * show for two frames is noise); being worked out, slowly enough to say
+ * so; or the figure, with the puzzle it is the figure of: the one Load
+ * opens, which for a position whose givens Load refuses is the puzzle
+ * under it (PreviewAsk.fallback), and which the count of a rating shown
+ * goes by (countRatingCheck).
  */
 export type RatingLine = { state: 'none' } | { state: 'asked' } | { state: 'rating' } | { state: 'rated'; figure: PreviewFigure; puzzle: string };
 
@@ -206,16 +215,16 @@ export interface RatingPreview {
 /**
  * The preview's timing, apart from React and the worker so it can be
  * tested. Each key read (the puzzle the box would open, written out; ''
- * when none) waits until the box has been still for `wait` ms, then asks
- * what is known of it (`ask`, on the main thread, cheap) and, where its
- * figure is not known, the worker (`rate`), saying it is rating only once
- * `say` ms have gone without an answer. The same key read again (an edit
- * that leaves the same puzzle) changes nothing. Every line shown names the
- * key it belongs to, and an answer that comes back after another key was
- * read, or after `stop`, is dropped. A puzzle the worker refuses leaves
- * the line empty, or rates what Load opens instead (PreviewAsk.fallback).
- * A worker that could not answer (none, or it died) is asked once more,
- * as playerRating.ts asks; after that the line stays empty.
+ * when none) is `asked` at once, then waits until the box has been still
+ * for `wait` ms, then asks what is known of it (`ask`, on the main thread,
+ * cheap) and, where its figure is not known, the worker (`rate`), saying
+ * it is rating only once `say` ms have gone without an answer. The same
+ * key read again (an edit that leaves the same puzzle) changes nothing.
+ * Every line shown names the key it belongs to, and an answer that comes
+ * back after another key was read, or after `stop`, is dropped. A puzzle
+ * the worker refuses has none, or is rated as what Load opens instead
+ * (PreviewAsk.fallback). A worker that could not answer (none, or it died)
+ * is asked once more, as playerRating.ts asks; after that there is none.
  */
 export function ratingPreview({
   ask,
@@ -245,11 +254,14 @@ export function ratingPreview({
       last = key;
       const n = ++latest;
       quiet();
-      show(key, NONE);
+      show(key, key ? ASKED : NONE);
       if (!key) return;
       timer = setTimeout(() => {
         const first = ask(key);
-        if (!first) return;
+        if (!first) {
+          show(key, NONE);
+          return;
+        }
         const done = (line: RatingLine) => {
           if (n !== latest) return;
           clearTimeout(saying);
@@ -269,7 +281,6 @@ export function ratingPreview({
           void rate(what.puzzle, what.noUniqueness).then(answer(true));
         };
         if (!first.known) {
-          show(key, ASKED);
           saying = setTimeout(() => {
             if (n === latest) show(key, RATING);
           }, say);
@@ -305,7 +316,7 @@ export function countRatingCheck(puzzle: string, level: Level): boolean {
 }
 
 /**
- * The line for the text in the box, as the dialog renders it: the line
+ * The rating of the text in the box, as the dialog renders it: the one
  * read for the puzzle the text opens, for the player's setting, never one
  * left from an earlier puzzle, and none while the difficulty is hidden.
  */
@@ -335,5 +346,8 @@ export function useImportRating(text: string): RatingLine {
   useEffect(() => {
     preview.current?.read(key);
   }, [key, hidden, useUniqueness]);
-  return !hidden && line.key === key && line.uses === useUniqueness ? line.line : NONE;
+  if (hidden) return NONE;
+  if (line.key === key && line.uses === useUniqueness) return line.line;
+  // a puzzle the preview has yet to read: not yet, never an earlier one's, and never a blank frame before it is read
+  return key ? ASKED : NONE;
 }

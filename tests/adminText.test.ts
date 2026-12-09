@@ -261,7 +261,7 @@ describe('the whole page as text', () => {
     expect(text).toContain(
       [
         '### Rating checks in Import',
-        "A pasted puzzle's level and rating shown in the Import dialog before it is loaded, once per puzzle while the page is open; no game, in none of the games' numbers.",
+        "A pasted puzzle's level and rating shown in the Import dialog before it is loaded, after Reveal rating, once per puzzle while the page is open; no game, in none of the games' numbers.",
         '',
         '|Level shown|Today so far|Last 7 days|',
         '|-|-|-|',

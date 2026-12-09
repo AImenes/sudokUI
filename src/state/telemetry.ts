@@ -49,7 +49,8 @@
 // with the country, and keeps the count three months.)
 //
 // The Import dialog's rating of a pasted puzzle (src/ui/importRating.ts),
-// once it shows a figure, sends a `rated` line: that a rating was checked,
+// once it shows a figure, which it does only after the player presses
+// Reveal rating, sends a `rated` line: that a rating was checked,
 // the level shown, with the version and where the app ran, and nothing
 // else: not the puzzle, not the score, not where it came from. Each puzzle
 // counts once while the page is open (importRating.ts, countRatingCheck,

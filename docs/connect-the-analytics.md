@@ -22,8 +22,9 @@ as before. It is the companion of
   shared and which way, never the link or the picture; so does the
   picture of the rating gauge saved or shared from the Import dialog.
   Since December 2026 a rating shown in the Import dialog for a pasted
-  puzzle sends one line too, once per puzzle while the page is open: the
-  level shown, never the puzzle or its score. Since November 2026 a
+  puzzle (once the player presses "Reveal rating") sends one line too,
+  once per puzzle while the page is open: the level shown, never the
+  puzzle or its score. Since November 2026 a
   start or a solve also says what kind of game it was (the daily, a new
   puzzle, practice, or one from a share link) and the app's language.
   The share pages and the three home pages (`/`, `/nb/`, `/es/`) count a
@@ -324,7 +325,7 @@ curl.exe -s -H "Authorization: Bearer $env:ADMIN_TOKEN" "https://api.cloudflare.
 ```
 
 What each column holds: `index1` the event (`started`, `completed`,
-`shared`, `rated` for a rating shown in the Import dialog, `landing`);
+`shared`, `rated` for a rating shown in the Import dialog after "Reveal rating", `landing`);
 `blob1` the band (for a rating checked, the level shown); `blob2` where it came from (`pwa`,
 `tab`, or for a landing its page, `p`, `daily`, `home`, `advent` for a
 door of the advent calendar's address or `calendar` for the calendar's

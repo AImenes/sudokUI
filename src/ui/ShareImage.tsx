@@ -20,7 +20,7 @@ import { sendFile, saveFile, copyImage, canShareFile, canCopyImage } from './sen
 import type { Sent } from './send';
 import { useT } from '../content/i18n';
 
-/** where the ticks are remembered, on this device only; the footer's tick also governs the sudokui.app line on the Import dialog's picture of the rating gauge (Dialogs.tsx, GaugeSave): one switch for both pictures */
+/** where the ticks are remembered, on this device only; the footer's tick also governs the sudokui.app line on the Import dialog's picture of the rating gauge, which has a tick of its own for it (Dialogs.tsx, RatingStack, keepFooter): one switch for both pictures */
 export const IMAGE_KEY = 'sudokui-image-v1';
 
 /** what the picture shows: each on until the player turns it off */
@@ -49,8 +49,31 @@ function keepChoice(choice: ImageChoice): void {
   }
 }
 
+/**
+ * The footer's tick alone, as the Import dialog's picture of the rating
+ * gauge sets it (Dialogs.tsx, RatingStack): the board picture's other
+ * ticks stay as they were left, and whatever else the key holds
+ */
+export function keepFooter(footer: boolean): void {
+  let kept: Record<string, unknown> = {};
+  try {
+    const read = JSON.parse(localStorage.getItem(IMAGE_KEY) ?? '{}') as unknown;
+    if (read && typeof read === 'object' && !Array.isArray(read)) kept = read as Record<string, unknown>;
+  } catch {
+    // unreadable: the tick is written over it
+  }
+  try {
+    localStorage.setItem(IMAGE_KEY, JSON.stringify({ ...kept, footer }));
+  } catch {
+    // private browsing or full storage: the choice holds for this dialog only
+  }
+}
+
 /** a PNG of nothing, to ask the device whether its share sheet takes pictures before the real one is made */
 const PROBE = typeof File === 'function' ? new File([new Uint8Array(0)], 'sudokui.png', { type: 'image/png' }) : null;
+
+/** the device's share sheet takes pictures: the Import dialog names its link for the way it will go before the picture is made */
+export const canSharePicture = (): boolean => !!PROBE && canShareFile(PROBE);
 
 export function ShareImage({
   cells,
@@ -110,7 +133,7 @@ export function ShareImage({
     };
   }, [svg, name]);
   const [done, setDone] = useState<'' | 'copied' | 'saved'>('');
-  const sheet = useMemo(() => !!PROBE && canShareFile(PROBE), []);
+  const sheet = useMemo(canSharePicture, []);
   const copyable = useMemo(() => canCopyImage(), []);
 
   const tick = (key: keyof ImageChoice) => (e: React.ChangeEvent<HTMLInputElement>) => {

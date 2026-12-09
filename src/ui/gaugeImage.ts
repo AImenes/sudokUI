@@ -6,9 +6,9 @@
 // (RatingGauge.tsx: its five arcs, in its geometry, the needle at the
 // puzzle's place, dialAngle, standing still), under it the level and the
 // score as the Import dialog's line says them, in large type (with the
-// line's mark, a small *, where the line has it), and, very small, unless
-// the player turned that line off, sudokui.app. Nothing else: no
-// technique, no step, no puzzle, no solution.
+// line's mark, a small *, where the line has it), and, small, unless the
+// player turned that line off, sudokui.app. Nothing else: no technique, no
+// step, no puzzle, no solution.
 //
 // Its ground is transparent, so it drops onto any thumbnail. Each arc, the
 // needle, the hub and the words wear a thin dark outline, and the needle
@@ -21,7 +21,7 @@
 // device, offline (src/ui/boardPng.ts, svgToPng), as the board's picture
 // is made (src/content/boardImage.ts). The Import dialog hands it on as
 // the board's picture goes, saved as a file or, on a phone, through the
-// share menu (Dialogs.tsx, GaugeSave); it is never sent to sudokui.app.
+// share menu (Dialogs.tsx, RatingStack); it is never sent to sudokui.app.
 import { LEVELS, type Level } from '../engine/ratings';
 import { DIAL, GAP, SEG, dialAngle } from './RatingGauge';
 
@@ -60,9 +60,15 @@ const NEEDLE = DIAL.needle * K;
 const NEEDLE_WIDTH = DIAL.needleWidth * K;
 /** the level and the score: this size where they fit, smaller where a language's words are long */
 export const LINE_SIZE = 60;
-/** the site's name, very small (the owner: "Make sure the sudokui.app text is very small") */
-export const SITE_SIZE = 12;
-const SITE = 'sudokui.app';
+/**
+ * The site's name, small: the owner first asked for it very small (12),
+ * then, with a tick beside the link to leave it off, "a little bigger when
+ * it is not excluded": a third bigger, still well under the level line,
+ * whose smallest size, for the longest words, is over twice this
+ */
+export const SITE_SIZE = 16;
+/** the site's name, as the picture prints it and the Import dialog's tick names it */
+export const SITE = 'sudokui.app';
 
 /** what the picture shows */
 export interface GaugePicture {
@@ -72,7 +78,7 @@ export interface GaugePicture {
   line: string;
   /** the line carries the top bar's mark, a figure of the player's own: a small * after the score */
   mark?: boolean;
-  /** the line naming sudokui.app, on unless the player turned it off (ShareImage.tsx, readChoice) */
+  /** the line naming sudokui.app, on unless the player turned it off, in the Import dialog or the Share dialog (ShareImage.tsx, readChoice) */
   site: boolean;
 }
 

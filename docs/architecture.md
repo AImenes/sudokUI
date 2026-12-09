@@ -522,40 +522,55 @@ without them. Now what that player sees is true for them:
   The figure is kept out of the save on purpose: a save another page
   compares (main.tsx, `clockOnly`) never changes for it, and a reload
   works it out again, in milliseconds for most puzzles.
-- **Before a puzzle is loaded.** The Import dialog shows, under its box,
-  the level and the score the top bar would show once the puzzle in the
-  box is loaded, for the player's setting, with the top bar's mark where
-  the figure is the player's own rather than HoDoKu's (src/ui/importRating.ts;
-  suggested by a player's video, who pasted puzzles only to read their
-  rating): a game the page holds, which Load brings back, by its own
-  figure (`keptGame`); any other puzzle by the background worker's
-  `preview` request (`previewOff`, `previewRating`), which checks it as
-  Load does (src/engine/validity.ts, shared with `validatePuzzle`), rates
-  it HoDoKu's way and, for a player without uniqueness, again without
-  them where its path takes a uniqueness step. It answers with the two
-  figures alone, no technique and no step, and nothing is loaded or kept,
-  and the puzzle is not sent. A figure shown counts as a rating checked:
-  one `rated` line with the level shown, the run mode and the version,
-  once per puzzle while the page is open (`countRatingCheck`, in memory
-  only), live or not at all (src/state/telemetry.ts, `rated`); it is no
-  start and no game. Once a figure shows, a small link at the far end of
-  Load's row hands on the rating gauge as a PNG for a video's thumbnail
+- **Before a puzzle is loaded.** The Import dialog works out, as soon as
+  a puzzle is pasted, the level and the score the top bar would show once
+  the puzzle in the box is loaded, for the player's setting, with the top
+  bar's mark where the figure is the player's own rather than HoDoKu's
+  (src/ui/importRating.ts; suggested by a player's video, who pasted
+  puzzles only to read their rating): a game the page holds, which Load
+  brings back, by its own figure (`keptGame`); any other puzzle by the
+  background worker's `preview` request (`previewOff`, `previewRating`),
+  which checks it as Load does (src/engine/validity.ts, shared with
+  `validatePuzzle`), rates it HoDoKu's way and, for a player without
+  uniqueness, again without them where its path takes a uniqueness step.
+  It answers with the two figures alone, no technique and no step, and
+  nothing is loaded or kept, and the puzzle is not sent. Nothing of it
+  shows until the player asks: once the box holds a puzzle Load would
+  take, a quiet "Reveal rating" (a ghost button) stands at the far end of
+  Load's row, and pressing it puts in its place a small right-aligned
+  stack (Dialogs.tsx, `RatingStack`): the figure as the top bar says it,
+  under it a link that hands on the rating gauge as a PNG for a video's
+  thumbnail, and beside the link, or under it where it does not fit, a
+  tick for the picture's sudokui.app line, the board picture's footer
+  tick (`readChoice().footer`, `keepFooter`). From then until the dialog
+  closes, each puzzle pasted shows its figure at once in the stack. The
+  stack stands beside Load where the figure's words and the link's fit
+  there, centred on Load even when the tick takes a third line (it reaches
+  into the line kept over Load for its refusal), else on a line of its own
+  under Load; Load's row is aligned to its top, so Load never moves. A
+  figure shown counts as a rating checked: one `rated` line with the level
+  shown, the run mode and the version, once per puzzle while the page is
+  open (`countRatingCheck`, in memory only), live or not at all
+  (src/state/telemetry.ts, `rated`); a figure worked out and never
+  revealed counts nothing; it is no start and no game. The picture
   (src/ui/gaugeImage.ts: the top bar's dial with its needle standing at
-  the puzzle's place, the line's words under it, and a very small
-  sudokui.app that the Share dialog's picture tick removes; transparent,
-  outlined to read on any ground, made on the device by
-  src/ui/boardPng.ts as soon as the figure shows, so a tap hands it on at
-  once), saved as a file or, on a phone, through the share menu, as the
-  board's picture goes, and counted as a share of kind `gauge`. Counting a sparse grid's solutions can take seconds, so the whole
-  check runs in the worker, a moment after the box is still, and the line
-  says "Rating…" only when the answer is slow to come. The line belongs
-  to the puzzle the text opens (`importTarget`), not to the text: an edit
-  that leaves the same puzzle keeps it, and an answer for any other is
-  dropped. A position shared on a day's address is rated as Load opens
-  it, by its givens, unless the day has not come (`linkLock`); a position
-  whose givens Load refuses, by the puzzle in its address. What Load
-  refuses (its reason takes the line's place), a daily's or a door's own
-  address, and a game whose difficulty is hidden show nothing.
+  the puzzle's place, the figure's words under it, and a small
+  sudokui.app unless the tick is off; transparent, outlined to read on
+  any ground, made on the device by src/ui/boardPng.ts as soon as the
+  figure shows, and again at once when the tick turns, so a tap hands it
+  on at once) is saved as a file or, on a phone, goes through the share
+  menu, as the board's picture goes, and is counted as a share of kind
+  `gauge`. Counting a sparse grid's solutions can take seconds, so the
+  whole check runs in the worker, a moment after the box is still, and
+  the stack says "Rating…" only when the answer is slow to come. The
+  rating belongs to the puzzle the text opens (`importTarget`), not to the
+  text: an edit that leaves the same puzzle keeps it, and an answer for
+  any other is dropped. A position shared on a day's address is rated as
+  Load opens it, by its givens, unless the day has not come (`linkLock`);
+  a position whose givens Load refuses, by the puzzle in its address.
+  What Load refuses (its reason shows under the box), a daily's or a
+  door's own address, and a game whose difficulty is hidden show nothing,
+  and no Reveal rating.
 - **The daily and the doors stay as published.** They are the same
   puzzle for everyone, and their rating in dailies.json and advent.json,
   on the public pages and in the share lines stays as published. A

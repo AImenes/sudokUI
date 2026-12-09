@@ -47,10 +47,12 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
   Eureka or HoDoKu notation (see [Text formats](#text-formats)), or **scan
   a photo** of a printed puzzle (camera or file; turned, tilted or mirrored
   is fine) and check the result on the board before playing (see
-  [docs/scan.md](docs/scan.md)) — every import is rated, and Import shows
-  a pasted puzzle's level and HoDoKu rating before it is loaded (the
-  figure alone, never the techniques it needs), with a quiet link to save
-  (on a phone, share) the rating gauge as a picture for a video's thumbnail
+  [docs/scan.md](docs/scan.md)) — every import is rated, and Import's
+  quiet "Reveal rating" beside Load shows a pasted puzzle's level and
+  HoDoKu rating before it is loaded (the figure alone, never the
+  techniques it needs), with a small link to save (on a phone, share) the
+  rating gauge as a PNG for a video's thumbnail and a tick for its
+  sudokui.app line
 - **Shareable links**: `sudokui.app/p/<81 chars>` opens the exact puzzle, and
   pasted into a chat it previews with the level, the HoDoKu rating and, if you choose,
   the techniques it needs; a win can be shared as a challenge with the time

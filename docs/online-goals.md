@@ -676,7 +676,10 @@ before the launch:
   When the dialog shows a figure (not "Rating…", not a refusal, never
   with the difficulty hidden), the app sends a `rated` line: the level
   shown, where it ran and the version, nothing else; never the puzzle,
-  the score or the site it came from. Each puzzle counts once while the
+  the score or the site it came from. Since the owner's redesign the same
+  day, a figure shows only once the player presses "Reveal rating" beside
+  Load, and then for each puzzle pasted until the dialog closes; a puzzle
+  pasted without it is rated on the device and counts nothing. Each puzzle counts once while the
   page is open (`countRatingCheck` in src/ui/importRating.ts, a set in
   memory only); live only, never kept, none from a device left out, as
   a share line. The Worker refuses any other field on it, and writes the
