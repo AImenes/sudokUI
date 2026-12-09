@@ -1281,12 +1281,15 @@ export const HOME_URLS = LEARN_LANGS.map((lang) => app(lang));
 
 /**
  * Sitemap for the app itself, in its three languages, plus every static
- * page. Locations only, plus the language versions of each (English is
- * the x-default, as in the pages' own hreflang links): search engines
- * ignore priority and changefreq, and a lastmod stamped with the build
- * date on every deploy teaches them to ignore that too.
+ * page: each address, the day its content last changed, and its language
+ * versions (English is the x-default, as in the pages' own hreflang
+ * links). Search engines ignore priority and changefreq, so there are
+ * none. The days come from `lastmod`, by path (lastmod.ts: the day the
+ * content was first committed, never the build's); an address it has no
+ * day for is listed without one. lastmod comes before the links, as the
+ * sitemap schema orders a url's children.
  */
-export function buildSitemap(pages: Page[]): string {
+export function buildSitemap(pages: Page[], lastmod: Record<string, string> = {}): string {
   const alt = (versions: Record<Lang, string> | null) =>
     versions
       ? [
@@ -1294,11 +1297,12 @@ export function buildSitemap(pages: Page[]): string {
           `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${versions.en}"/>`
         ].join('')
       : '';
+  const day = (url: string) => (lastmod[url] ? `<lastmod>${lastmod[url]}</lastmod>` : '');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[
-  ...HOME_URLS.map((url) => `  <url><loc>${SITE}${url}</loc>${alt(versionsOf({ alternateOf: '/' }))}</url>`),
-  ...pages.map((p) => `  <url><loc>${SITE}${p.url}</loc>${alt(versionsOf(p))}</url>`)
+  ...HOME_URLS.map((url) => `  <url><loc>${SITE}${url}</loc>${day(url)}${alt(versionsOf({ alternateOf: '/' }))}</url>`),
+  ...pages.map((p) => `  <url><loc>${SITE}${p.url}</loc>${day(p.url)}${alt(versionsOf(p))}</url>`)
 ].join('\n')}
 </urlset>
 `;

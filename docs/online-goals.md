@@ -118,7 +118,8 @@ Facts a prompt can rely on, with the files that hold them:
   A new Worker-rendered route that is a document (`/daily/<date>`) must be
   added to the deny list, or an installed app will answer it with the game.
 - **Static pages are built post-build.** `scripts/build-learn.ts` writes the
-  learn pages and `sitemap.xml` into `dist/`. The home page's social card
+  learn pages and `sitemap.xml` into `dist/`, each address with the day its
+  content last changed (`src/content/lastmod.json`, `npm run lastmod`). The home page's social card
   is `og-card.png` (and `.nb`, `.es`) made by `scripts/og-card.ts`; the
   share pages' cards are twenty-four static PNGs in `public/og/`, one per
   band and language, made by `scripts/og-share-cards.ts`.

@@ -473,6 +473,7 @@ describe('static pages', () => {
   });
 
   it('lists the app in every language and every page in the sitemap, each with its language versions', () => {
+    // without the days of the table (tests/lastmod.test.ts has them): addresses and versions only
     const xml = buildSitemap(pages);
     expect(xml).not.toMatch(/<priority>|<changefreq>|<lastmod>/);
     expect(xml.match(/<url>/g)).toHaveLength(pages.length + HOME_URLS.length);
