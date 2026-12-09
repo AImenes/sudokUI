@@ -36,6 +36,7 @@ import {
   POINTS_MAX,
   BODY_MAX,
   RATE_LIMIT,
+  EXTRA_RATE_LIMIT,
   SOURCES,
   APP_EVENTS,
   EVENT_NAMES,
@@ -544,6 +545,37 @@ describe('the telemetry route', () => {
     expect(last).toBe(429);
     expect(events.points).toHaveLength(RATE_LIMIT.count);
     expect((await handleTelemetry(post([good()], { 'cf-connecting-ip': '203.0.113.8' }), events))!.status).toBe(204);
+  });
+
+  it("gives shares and ratings checked a budget of their own: a burst of them never shuts out a game's line from the same connection", async () => {
+    const events = memoryEvents();
+    const ip = { 'cf-connecting-ip': '198.51.100.7' };
+    const t0 = new Date('2026-12-09T12:00:00Z').getTime();
+    const at = (s: number) => ({ country: 'NO', now: () => new Date(t0 + s * 1000) });
+    // a creator checks puzzles' ratings and saves gauges, one request each, through their whole budget
+    const statuses: number[] = [];
+    for (let i = 0; i < EXTRA_RATE_LIMIT.count; i++) statuses.push((await handleTelemetry(post([i % 3 ? rated() : shared({ what: 'gauge', via: 'save' })], ip), events, at(i * 9)))!.status);
+    expect(new Set(statuses)).toEqual(new Set([204]));
+    // one more is refused, and written nowhere
+    expect((await handleTelemetry(post([rated()], ip), events, at(550)))!.status).toBe(429);
+    expect((await handleTelemetry(post([shared()], ip), events, at(551)))!.status).toBe(429);
+    expect(events.points.filter((p) => p.indexes[0] !== 'completed')).toHaveLength(EXTRA_RATE_LIMIT.count);
+    // someone on the same connection solves a game, and it is counted
+    expect((await handleTelemetry(post([good()], ip), events, at(570)))!.status).toBe(204);
+    expect(events.points.filter((p) => p.indexes[0] === 'completed')).toHaveLength(1);
+    // a request with a game's line among them spends the games' budget, which is still there
+    expect((await handleTelemetry(post([rated(), good({ event: 'started', bucket: 0 })], ip), events, at(575)))!.status).toBe(204);
+    expect(events.points.filter((p) => p.indexes[0] === 'started')).toHaveLength(1);
+    // the other way round: the games' budget spent, a share and a rating checked still go
+    const other = { 'cf-connecting-ip': '198.51.100.8' };
+    for (let i = 0; i < RATE_LIMIT.count; i++) await handleTelemetry(post([good()], other), events, at(i));
+    expect((await handleTelemetry(post([good()], other), events, at(70)))!.status).toBe(429);
+    // a body that is not the app's lines spends the games' budget, as every request once did
+    expect((await handleTelemetry(post('not json', other), events, at(71)))!.status).toBe(429);
+    expect((await handleTelemetry(post([rated()], other), events, at(72)))!.status).toBe(204);
+    expect((await handleTelemetry(post([shared()], other), events, at(73)))!.status).toBe(204);
+    // and a window later, each budget is whole again
+    expect((await handleTelemetry(post([rated()], ip), events, at(601 + 9 * EXTRA_RATE_LIMIT.count)))!.status).toBe(204);
   });
 });
 

@@ -161,14 +161,22 @@ export const BODY_MAX = 32 * 1024;
 /** a version as package.json writes it, 1.0.0, or a build tag; never long, never free text */
 export const VERSION = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$/;
 /**
- * requests allowed per address per window: a start and a solve per game,
- * with room for a household. A share and a rating checked in Import each
- * mostly go in a request of their own and use this room too: a player who
- * checks sixty puzzles' ratings in ten minutes is refused the rest of the
- * window, their game lines with them, which at today's numbers is a
- * window lost now and then, not worth a budget of its own
+ * requests allowed per address per window that carry a game's line (a
+ * start or a solve), or that are not the app's lines at all: a start and
+ * a solve per game, with room for a household
  */
 export const RATE_LIMIT = { count: 60, windowMs: 10 * 60 * 1000 };
+/**
+ * requests allowed per address per window that carry only shares and
+ * ratings checked in Import (EXTRA_EVENTS), each mostly a request of its
+ * own: a budget of their own, so a player who checks sixty puzzles'
+ * ratings in ten minutes is refused the rest of those, and never a game's
+ * line, theirs or anyone's on the same connection. A request with both
+ * spends the games' budget
+ */
+export const EXTRA_RATE_LIMIT = { count: 60, windowMs: 10 * 60 * 1000 };
+/** the lines that are no game's: a share, and a rating checked in Import */
+export const EXTRA_EVENTS: readonly AppEvent[] = ['shared', 'rated'];
 
 /** one event, as the app sends it and as it is checked */
 export interface TelemetryEvent {
@@ -800,6 +808,7 @@ export function countLanding(dataset: AnalyticsEngineLike | null | undefined, re
 // ---- the route --------------------------------------------------------------------
 
 const rateLimited = makeRateLimiter(RATE_LIMIT);
+const extrasLimited = makeRateLimiter(EXTRA_RATE_LIMIT);
 
 const json = (body: unknown, status: number, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
@@ -825,7 +834,13 @@ export async function handleTelemetry(request: Request, dataset: AnalyticsEngine
   if (url.pathname !== API_PATH) return null;
   if (request.method !== 'POST') return json({ error: 'method' }, 405, { allow: 'POST' });
   const now = options.now ? options.now() : new Date();
-  if (rateLimited(request.headers.get('cf-connecting-ip'), now.getTime())) return json({ error: 'too many' }, 429, { 'retry-after': '600' });
+  // every request spends one of an address's two budgets, and past it is
+  // answered 429 before anything else: a request with only shares and
+  // ratings checked spends its own (EXTRA_RATE_LIMIT), any other the
+  // games' (RATE_LIMIT), so the one never shuts out the other
+  const address = request.headers.get('cf-connecting-ip');
+  const tooMany = () => json({ error: 'too many' }, 429, { 'retry-after': '600' });
+  const games = (answer: Response) => (rateLimited(address, now.getTime()) ? tooMany() : answer);
   // a post another site's page made a visitor's browser send is answered
   // as one taken, and nothing is written: the app's own is same-origin and
   // JSON (a browser that does not send Sec-Fetch-Site is let through). A
@@ -833,19 +848,21 @@ export async function handleTelemetry(request: Request, dataset: AnalyticsEngine
   // refused, so it is left with text/plain, refused here
   const site = request.headers.get('sec-fetch-site');
   const type = request.headers.get('content-type') ?? '';
-  if ((site !== null && site !== 'same-origin') || !/^application\/json\b/i.test(type)) return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+  if ((site !== null && site !== 'same-origin') || !/^application\/json\b/i.test(type)) return games(new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } }));
   const declared = Number(request.headers.get('content-length') ?? 0);
-  if (declared > BODY_MAX) return json({ error: 'too large' }, 413);
+  if (declared > BODY_MAX) return games(json({ error: 'too large' }, 413));
   let body: unknown;
   try {
     const text = await request.text();
-    if (text.length > BODY_MAX) return json({ error: 'too large' }, 413);
+    if (text.length > BODY_MAX) return games(json({ error: 'too large' }, 413));
     body = JSON.parse(text);
   } catch {
-    return json({ error: 'a JSON list of events is expected' }, 400);
+    return games(json({ error: 'a JSON list of events is expected' }, 400));
   }
   const events = checkBatch(body);
-  if (!events) return json({ error: 'a JSON list of events is expected' }, 400);
+  if (!events) return games(json({ error: 'a JSON list of events is expected' }, 400));
+  const extrasOnly = events.every((e) => EXTRA_EVENTS.includes(e.event));
+  if ((extrasOnly ? extrasLimited : rateLimited)(address, now.getTime())) return tooMany();
   // a crawler that runs the app's script, a headless browser or an audit
   // tool plays no game: its lines are taken and not written, so it learns
   // nothing from the answer
