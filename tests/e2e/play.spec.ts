@@ -160,7 +160,10 @@ test.describe('one page plays at a time', () => {
     await shown(a, true);
     await expect.poll(() => same(a)).toBe(false);
     await expect(a.locator('svg.board')).toBeVisible();
-    expect(a.url()).toContain(HARD);
+    // the reload starts at the home address, and the address follows the
+    // board once the page has the play again (src/main.tsx, src/ui/App.tsx),
+    // some 15 to 50 ms after the board first shows
+    await expect.poll(() => a.url()).toContain(HARD);
     expect(await saved(a)).toMatchObject({ puzzle: HARD, entries: 2, aside: { dailyKey: today, entries: 3 } });
     // the link's game behind the pause card it was left with, and the daily one tap away
     await expect(a.locator('.pause-card')).toBeVisible();
