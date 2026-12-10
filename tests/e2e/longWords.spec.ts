@@ -153,6 +153,18 @@ test.describe('the rating page’s words from its script, in Norwegian', () => {
     expect(dropped).not.toBe('');
   });
 
+  test('at 160 px a short link’s refusal breaks its long words only at a hyphen', async ({ page }) => {
+    await page.goto('/nb/sudoku-difficulty-rating/');
+    await page.locator('#puzzle').fill('https://sudokupad.app/abc123xyz');
+    await page.locator('#rate button[type=submit]').click();
+    const error = page.locator('#rate-error');
+    await expect(error).toHaveText(/^Denne korte lenken/, { timeout: 15_000 });
+    expect(await cutMidWord(error), 'a word cut inside itself').toBe(false);
+    expect(await pastEdge(error, await rightOf(error))).toEqual([]);
+    // "eksportmenyen" breaks at its syllable
+    expect(await error.textContent()).toContain('eksport\u00ADmenyen');
+  });
+
   test('at 160 px the rating keeps inside the page’s column: the picture’s link breaks the word only at a hyphen and is named by its plain words, the level and Reveal the crux whole', async ({ page }) => {
     // the Washington Post puzzle of November 2026: Urettferdig, the longest level
     await page.goto('/nb/sudoku-difficulty-rating/');

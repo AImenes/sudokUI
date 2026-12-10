@@ -19,12 +19,13 @@ import es from '../src/content/locales/es';
 const shy = (s: string) => s.replace(/\u00AD/g, '~');
 
 describe('softHyphens', () => {
-  it('breaks "vanskelighetsgrad" and the rating explanation’s other long words at their syllables, in every form, and nothing else', () => {
+  it('breaks "vanskelighetsgrad" and the rating explanation’s and Load’s other long words at their syllables, in every form, and nothing else', () => {
     expect(shy(softHyphens('HoDoKu-vanskelighetsgrad'))).toBe('HoDoKu-vanske~lig~hets~grad');
     expect(shy(softHyphens('Vanskelighetsgradene til lukene og vanskelighetsgraden'))).toBe('Vanske~lig~hets~gradene til lukene og vanske~lig~hets~graden');
     expect(shy(softHyphens('med entydighetsteknikker slått av; Entydighetsteknikk'))).toBe('med entydig~hets~teknikker slått av; Entydig~hets~teknikk');
     expect(shy(softHyphens('En mye brukt vurderingsskala, vurderingsskalaen'))).toBe('En mye brukt vurderings~skala, vurderings~skalaen');
     expect(shy(softHyphens('HoDoKu er referanseverktøyet'))).toBe('HoDoKu er referanse~verktøyet');
+    expect(shy(softHyphens('fra delings- eller eksportmenyen; Eksportmeny'))).toBe('fra delings- eller eksport~menyen; Eksport~meny');
     expect(softHyphens('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, løsningsrekkefølgen')).toBe('Dificultad HoDoKu 1420, HoDoKu rating, vanskelighet, løsningsrekkefølgen');
     expect(withoutSoftHyphens(softHyphens('Slik regnes HoDoKu-vanskelighetsgraden ut'))).toBe('Slik regnes HoDoKu-vanskelighetsgraden ut');
     expect(SHY).toBe('\u00AD');

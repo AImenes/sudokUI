@@ -311,7 +311,8 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
   // "Rating…" said already while this script came (learnPages.ts, ratingForm) stays as it is
   if (read.kind !== 'puzzle' || !p.result.querySelector('.rated-wait')) clear(p);
   if (read.kind === 'refused') {
-    p.error.textContent = refusedWords(read.why, t);
+    // its long words may break at a syllable on a narrow phone, as the page's other reasons do (softHyphens.ts)
+    p.error.textContent = softHyphens(refusedWords(read.why, t));
     return;
   }
   if (read.kind === 'day') {
@@ -345,7 +346,7 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
       }
       shown = '';
       if (read.day) return showDay(p, t, words);
-      p.error.textContent = read.position ? positionRefusalText('unreadable', t) : 'fault' in answer ? faultReason(t, answer.fault) : unratedText(t);
+      p.error.textContent = softHyphens(read.position ? positionRefusalText('unreadable', t) : 'fault' in answer ? faultReason(t, answer.fault) : unratedText(t));
     });
   };
   settle(read.target);

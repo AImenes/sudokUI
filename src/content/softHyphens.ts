@@ -28,13 +28,15 @@ export const SHY = '\u00AD';
  * room for "vanske-" but not, in a wide typeface such as DejaVu Sans, for
  * "vanskelig-"), and the others of the rating's explanation and the
  * Intuition guide that a 160 px column cannot hold, entydig·hets·teknikk(er),
- * referanse·verktøy(et) and vurderings·skala(en)
+ * referanse·verktøy(et) and vurderings·skala(en), and Load's refusal of a
+ * shortened link, eksport·menyen (at the rating page's 17 px)
  */
 const LONG_WORDS: [RegExp, string][] = [
   [/([Vv]anske)(lig)(hets)(grad)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
   [/([Ee]ntydig)(hets)(teknikk)/g, `$1${SHY}$2${SHY}$3`],
   [/([Rr]eferanse)(verktøy)/g, `$1${SHY}$2`],
-  [/([Vv]urderings)(skala)/g, `$1${SHY}$2`]
+  [/([Vv]urderings)(skala)/g, `$1${SHY}$2`],
+  [/([Ee]ksport)(meny)/g, `$1${SHY}$2`]
 ];
 
 /** the text with soft hyphens in its long words, for the eyes only */
