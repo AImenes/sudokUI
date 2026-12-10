@@ -1182,7 +1182,11 @@ ${c.sections.map((s) => `      <h2>${esc(s.heading)}</h2>\n${s.paragraphs.map(pa
  * page. The app's Why dialog has the same two, as Learn has its tabs
  * (src/ui/SettingsInfo.tsx WhyDialog). The words wrap inside each tab, and
  * on a screen too narrow for two side by side (a 320 px phone at 200%)
- * the tabs stack.
+ * the tabs stack, each as tall as its words and its padding (a label on
+ * two lines grows its tab rather than fill the 44 px). The tab shown is
+ * marked by its colour, in the others' weight: a bold label would wrap
+ * where the regular one fits, and the row, with the page under it, would
+ * move when the reader changes tab.
  */
 const WHY_TABS_STYLE = `
 .tabs{display:flex;margin:16px 0 6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px;line-height:1.35}
@@ -1190,8 +1194,8 @@ const WHY_TABS_STYLE = `
 .tabs a+a{border-left:1px solid var(--line)}
 .tabs a:hover{background:var(--soft)}
 .tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-.tabs a[aria-current]{background:#2f68bd;color:#fff;font-weight:600}
-@media (max-width:299.98px){.tabs{flex-direction:column}.tabs a+a{border-left:0;border-top:1px solid var(--line)}}
+.tabs a[aria-current]{background:#2f68bd;color:#fff}
+@media (max-width:299.98px){.tabs{flex-direction:column}.tabs a{flex:0 0 auto}.tabs a+a{border-left:0;border-top:1px solid var(--line)}}
 `.trim();
 
 function whyTabs(lang: Lang, current: 'why' | 'youtubers'): string {

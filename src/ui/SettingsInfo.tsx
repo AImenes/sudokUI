@@ -501,7 +501,11 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
     { key: 'youtubers', label: y.name }
   ];
   return (
-    <Modal title={c.name} onClose={onClose} className="why-dialog">
+    // keepTop: the YouTubers tab is far shorter than the first, and a dialog
+    // centred afresh at each change would move the tabs from under the
+    // pointer, a second click where the first tab was landing on the
+    // backdrop and closing it
+    <Modal title={c.name} onClose={onClose} className="why-dialog" keepTop>
       <div ref={body} className="why-body">
         <div className="segmented learn-tabs why-tabs" role="tablist" aria-label={c.name}>
           {tabs.map(({ key, label }) => (

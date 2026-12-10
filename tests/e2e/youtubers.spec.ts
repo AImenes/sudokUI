@@ -7,6 +7,9 @@
  * invitation mails feedback@sudokui.app. Neither the pages nor the dialog
  * scroll sideways or leave a word past an edge on a 320 px phone or one
  * zoomed to 200% (160 px), and neither loads anything from another site.
+ * A stacked tab grows with its words, the row is as tall on one page as
+ * on the other, and the dialog keeps its tabs where they were when the
+ * tab changes.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 
@@ -70,6 +73,26 @@ const misfits = (root: Locator, inner = '*') =>
     return out;
   }, inner);
 
+/**
+ * The room between a tab's words and its top and bottom edges, the least
+ * of each tab's (a label held in a tab shorter than its lines leaves its
+ * padding, and its focus ring runs into the letters)
+ */
+const tabRoom = (tabs: Locator) =>
+  tabs.evaluateAll((els) =>
+    Math.min(
+      ...els.map((el) => {
+        const tab = el.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const lines = [...range.getClientRects()].filter((r) => r.width > 0);
+        const top = Math.min(...lines.map((r) => r.top));
+        const bottom = Math.max(...lines.map((r) => r.bottom));
+        return Math.min(top - tab.top, tab.bottom - bottom);
+      })
+    )
+  );
+
 test.describe('the static pages', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -121,6 +144,35 @@ test.describe('the static pages', () => {
           if (width === 160) expect(b.y, `${at}: stacked`).toBeGreaterThanOrEqual(a.y + a.height - 1);
           else expect(b.y, `${at}: side by side`).toBe(a.y);
         }
+  });
+
+  test('a tab on two lines grows to hold them, stacked or side by side, its words clear of its edges', async ({ page }) => {
+    for (const l of LANGS)
+      for (const width of [160, 180, 200, 240, 300, 320]) {
+        await page.setViewportSize({ width, height: 740 });
+        await page.goto(`${l.root}why/youtubers/`);
+        // the padding is 8 px; a one-line tab, centred in its 44 px, has more
+        expect(await tabRoom(page.locator('nav.tabs a')), `${l.lang} at ${width} px`).toBeGreaterThanOrEqual(6);
+      }
+  });
+
+  test('the tab row is as tall on one page as on the other at every phone width, so changing tab moves nothing under it', async ({ page }) => {
+    for (const l of LANGS) {
+      const heights: Record<string, number[]> = {};
+      for (const path of ['why/', 'why/youtubers/']) {
+        await page.setViewportSize({ width: 300, height: 740 });
+        await page.goto(`${l.root}${path}`);
+        // the tab shown is marked by its colour, in the other's weight
+        const weights = await page.locator('nav.tabs a').evaluateAll((els) => els.map((el) => getComputedStyle(el).fontWeight));
+        expect(new Set(weights).size, `${l.root}${path}: ${weights}`).toBe(1);
+        heights[path] = [];
+        for (let width = 300; width <= 480; width += 4) {
+          await page.setViewportSize({ width, height: 740 });
+          heights[path].push(await page.locator('nav.tabs').evaluate((n) => n.getBoundingClientRect().height));
+        }
+      }
+      expect(heights['why/youtubers/'], l.lang).toEqual(heights['why/']);
+    }
   });
 
   test('the YouTubers page loads nothing from another site, in any language, on a phone', async ({ page, baseURL }) => {
@@ -178,6 +230,7 @@ test.describe('the app’s Why dialog', () => {
         const [a, b] = await Promise.all([why.boundingBox(), youtubers.boundingBox()]);
         if (width === 160) expect(b!.y, `${l.lang} at 160 px: stacked`).toBeGreaterThanOrEqual(a!.y + a!.height - 1);
         else expect(b!.y, `${l.lang} at ${width} px: side by side`).toBe(a!.y);
+        expect(await tabRoom(tabs.getByRole('tab')), `${l.lang} at ${width} px: the tabs' words clear of their edges`).toBeGreaterThanOrEqual(6);
       }
 
       // and back to the first tab, at its top
@@ -190,3 +243,52 @@ test.describe('the app’s Why dialog', () => {
     });
   }
 });
+
+/**
+ * The YouTubers tab is far shorter than the first: the dialog keeps its
+ * top where it opened, so the tabs stay under the pointer, and a second
+ * click where the first tab was selects it again rather than land on the
+ * backdrop and close the dialog
+ */
+for (const [name, use] of [
+  ['a desktop, 1280x800', { viewport: { width: 1280, height: 800 } }],
+  ['a phone, 412x915', { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true }]
+] as const)
+  test.describe(`the app’s Why dialog on ${name}`, () => {
+    test.use(use);
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+      await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
+    });
+
+    for (const l of LANGS)
+      test(`${l.lang}: changing tab leaves the tabs where they were, and a second click on the first tab selects it`, async ({ page }) => {
+        await page.goto(l.root);
+        await expect(page.locator('svg.board')).toBeVisible();
+        await page.locator('footer.app-footer a', { hasText: l.why }).click();
+        const dialog = page.getByRole('dialog', { name: l.why });
+        await expect(dialog).toBeVisible();
+        const tabs = dialog.getByRole('tablist', { name: l.why });
+        const why = tabs.getByRole('tab', { name: l.why, exact: true });
+        const youtubers = tabs.getByRole('tab', { name: l.youtubers, exact: true });
+        const press = async (box: { x: number; y: number; width: number; height: number }) => {
+          const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+          if (use.viewport.width < 600) await page.touchscreen.tap(x, y);
+          else await page.mouse.click(x, y);
+        };
+        const row = (await tabs.boundingBox())!;
+        const first = (await why.boundingBox())!;
+
+        await press((await youtubers.boundingBox())!);
+        await expect(youtubers).toHaveAttribute('aria-selected', 'true');
+        await expect(dialog.locator('.creators')).toBeVisible();
+        expect((await tabs.boundingBox())!.y, `${l.lang}: the tabs after the change`).toBeCloseTo(row.y, 0);
+
+        // where the first tab was a moment ago
+        await press(first);
+        await expect(dialog).toBeVisible();
+        await expect(why).toHaveAttribute('aria-selected', 'true');
+        await expect(dialog.locator('.creators')).toHaveCount(0);
+        expect((await tabs.boundingBox())!.y, `${l.lang}: the tabs back on the first`).toBeCloseTo(row.y, 0);
+      });
+  });
