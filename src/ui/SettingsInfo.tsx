@@ -11,6 +11,7 @@ import { RATING_SUMMARY } from '../content/rating';
 import { useLearnLocale } from './useLearnLocale';
 import { PRIVACY_URL } from '../content/staticRoutes';
 import { WHY } from '../content/why';
+import { YOUTUBERS, CREATORS, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
 import { PALETTE, colourName } from './Grid';
 import { useToday } from './useToday';
 import { lookAvailable } from '../content/season';
@@ -461,14 +462,26 @@ const SHORTCUTS: [string, string][] = [
 
 const REPO = 'github.com/AImenes/sudokUI';
 
+type WhyTab = 'why' | 'youtubers';
+
 /**
  * Why sudokUI? (src/content/why.ts): what the app is for and promises, the
  * same copy the static page /why/ shows. Opened from the footer and the win
- * screen, never on its own
+ * screen, never on its own. Its second tab, YouTubers
+ * (src/content/youtubers.ts), is the page /why/youtubers/: the tabs are
+ * Learn's, the static pages have the same two
  */
 export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeedback?: () => void }) {
   const t = useT();
   const c = WHY[t.lang];
+  const y = YOUTUBERS[t.lang];
+  const [tab, setTab] = React.useState<WhyTab>('why');
+  // a tab opens at its top (the dialog is the scroller)
+  const body = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const scroller = body.current?.closest('.modal');
+    if (scroller) scroller.scrollTop = 0;
+  }, [tab]);
   const nodes = {
     privacy: (
       <a href={`${t.lang === 'en' ? '' : `/${t.lang}`}${PRIVACY_URL}`} target="_blank" rel="noreferrer">
@@ -483,19 +496,71 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
       c.feedbackLink
     )
   };
+  const tabs: { key: WhyTab; label: string }[] = [
+    { key: 'why', label: c.name },
+    { key: 'youtubers', label: y.name }
+  ];
   return (
-    <Modal title={c.name} onClose={onClose}>
-      <p className="dialog-note">{c.lead}</p>
-      {c.sections.map((sec) => (
-        <React.Fragment key={sec.heading}>
-          <h4 className="setting-group">{sec.heading}</h4>
-          {sec.paragraphs.map((para) => (
-            <p key={para} className="dialog-note">
-              {rich(para, nodes)}
-            </p>
+    <Modal title={c.name} onClose={onClose} className="why-dialog">
+      <div ref={body} className="why-body">
+        <div className="segmented learn-tabs why-tabs" role="tablist" aria-label={c.name}>
+          {tabs.map(({ key, label }) => (
+            <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>
+              {label}
+            </button>
           ))}
-        </React.Fragment>
-      ))}
+        </div>
+        {tab === 'why' ? (
+          <>
+            <p className="dialog-note">{c.lead}</p>
+            {c.sections.map((sec) => (
+              <React.Fragment key={sec.heading}>
+                <h4 className="setting-group">{sec.heading}</h4>
+                {sec.paragraphs.map((para) => (
+                  <p key={para} className="dialog-note">
+                    {rich(para, nodes)}
+                  </p>
+                ))}
+              </React.Fragment>
+            ))}
+          </>
+        ) : (
+          <>
+            <h4 className="setting-group">{y.heading}</h4>
+            <p className="dialog-note">{y.lead}</p>
+            <ul className="creators">
+              {CREATORS.map((creator) => (
+                <li key={creator.channel}>
+                  {/* the channel itself, a plain link: nothing of YouTube's is loaded here */}
+                  <a className="creator-name" href={creator.channel} target="_blank" rel="noreferrer">
+                    {nameParts(creator.name).map((part, i) => (
+                      <React.Fragment key={i}>
+                        {i > 0 && <wbr />}
+                        {part}
+                      </React.Fragment>
+                    ))}
+                  </a>
+                  {creator.first && <span className="creator-first">{y.first}</span>}
+                  <span className="creator-about">{creator.about[t.lang]}</span>
+                  <span className="creator-line">{creatorLine(creator, t.lang)}</span>
+                </li>
+              ))}
+            </ul>
+            <h4 className="setting-group">{y.inviteHeading}</h4>
+            <p className="dialog-note">
+              {rich(y.invite, {
+                mail: (
+                  <a href={mailto(t.lang)}>
+                    {CONTACT.split('@')[0]}@<wbr />
+                    {CONTACT.split('@')[1]}
+                  </a>
+                )
+              })}
+            </p>
+            <p className="dialog-note">{y.leave}</p>
+          </>
+        )}
+      </div>
     </Modal>
   );
 }

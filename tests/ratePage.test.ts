@@ -34,6 +34,8 @@ import engineEs from '../src/content/locales/engine.es';
 import { renderHome } from '../src/content/home';
 import { SHARE } from '../src/content/share';
 import { ADVENT_PAGE } from '../src/content/adventPage';
+import { WHY } from '../src/content/why';
+import { YOUTUBERS, CREATORS } from '../src/content/youtubers';
 import * as namesNb from '../src/content/locales/names.nb';
 import * as namesEs from '../src/content/locales/names.es';
 import { softHyphens, nameIfBroken } from '../src/content/softHyphens';
@@ -363,6 +365,11 @@ describe('what a player or a visitor reads names no other puzzle site', () => {
     expect(rating).toContain(JSON.stringify(uiNb["A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a puzzle's link from another sudoku site that sudokUI can read."]));
     const template = text('index.html');
     for (const lang of ['en', 'nb', 'es'] as const) expect(namedSites(renderHome(template, lang)), lang).toEqual([]);
+  });
+
+  it('in the Why dialog and its YouTubers tab, which the app shows from the same copy as the pages, in three languages', () => {
+    expect(JSON.stringify([WHY, YOUTUBERS, CREATORS])).toContain('Sudoku_Dude_YT');
+    expect(namedSites(JSON.stringify([WHY, YOUTUBERS, CREATORS]))).toEqual([]);
   });
 
   it('in the share and calendar pages the Worker writes, and the 404 pages', () => {

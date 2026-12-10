@@ -5409,6 +5409,81 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   white-space: nowrap;
 }
 
+/* Why sudokUI?'s two tabs, Learn's row (SettingsInfo.tsx WhyDialog): on a
+   screen too narrow for them side by side (a 320 px phone at 200%) they
+   stack, each its words whole */
+@media (max-width: 299.98px) {
+  .why-tabs {
+    flex-direction: column;
+  }
+  .why-tabs button + button {
+    border-top: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
+  }
+}
+
+/* a phone zoomed to 150% or more (under 280 px), as the Import dialog
+   does: the dialog takes more of the screen and less padding, and under
+   180 px its title a size smaller, so the title's longest word
+   ("sudokUI?") and the close button's finger-sized target fit side by
+   side, the close button inside the dialog */
+@media (max-width: 279.98px) {
+  .modal.why-dialog {
+    width: calc(100vw - 16px);
+    padding: 16px 12px;
+  }
+}
+
+@media (max-width: 179.98px) {
+  .modal.why-dialog .modal-head h3 {
+    font-size: 16px;
+  }
+}
+
+/* a word wider than the dialog (an address on a zoomed phone) breaks rather than leave it */
+.why-body {
+  overflow-wrap: break-word;
+}
+
+/* the YouTubers: each with the accent at its edge, the channel's name first */
+.creators {
+  list-style: none;
+  margin: 8px 0 4px;
+  padding: 0;
+}
+
+.creators li {
+  margin: 0 0 10px;
+  padding: 2px 0 2px 10px;
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.creator-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.creator-first {
+  display: block;
+  margin: 1px 0 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.creator-about {
+  display: block;
+  color: var(--muted);
+}
+
+.creator-line {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 /* the win screen's quiet link to Why sudokUI?: under the buttons, small */
 .why-link {
   margin: 10px 0 0;

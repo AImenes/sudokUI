@@ -28,6 +28,7 @@ import { linkGlossary } from './glossaryLinks';
 import { LANDING_PAGES, LandingPage, RATING_URL } from './landing';
 import { PRIVACY, PRIVACY_URL } from './privacy';
 import { WHY, WHY_URL } from './why';
+import { YOUTUBERS, YOUTUBERS_URL, CREATORS, CONTACT, creatorLine, mailto, nameParts } from './youtubers';
 import { EXAMPLES } from './examples';
 import { boardSvg, legendOf, swatchCss, BOARD_SIZE } from './boardSvg';
 import { earlierLine } from './earlier';
@@ -1176,6 +1177,34 @@ ${c.sections.map((s) => `      <h2>${esc(s.heading)}</h2>\n${s.paragraphs.map(pa
 }
 
 /**
+ * Why sudokUI?'s tabs, at the top of both its pages: Why sudokUI? itself
+ * and YouTubers, each its own page, the one shown marked as the current
+ * page. The app's Why dialog has the same two, as Learn has its tabs
+ * (src/ui/SettingsInfo.tsx WhyDialog). The words wrap inside each tab, and
+ * on a screen too narrow for two side by side (a 320 px phone at 200%)
+ * the tabs stack.
+ */
+const WHY_TABS_STYLE = `
+.tabs{display:flex;margin:16px 0 6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px;line-height:1.35}
+.tabs a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;text-align:center;text-decoration:none;color:var(--text)}
+.tabs a+a{border-left:1px solid var(--line)}
+.tabs a:hover{background:var(--soft)}
+.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.tabs a[aria-current]{background:#2f68bd;color:#fff;font-weight:600}
+@media (max-width:299.98px){.tabs{flex-direction:column}.tabs a+a{border-left:0;border-top:1px solid var(--line)}}
+`.trim();
+
+function whyTabs(lang: Lang, current: 'why' | 'youtubers'): string {
+  const tabs = [
+    { key: 'why', label: WHY[lang].name, href: at(lang, WHY_URL) },
+    { key: 'youtubers', label: YOUTUBERS[lang].name, href: at(lang, YOUTUBERS_URL) }
+  ];
+  return `      <nav class="tabs" aria-label="${esc(WHY[lang].name)}">${tabs
+    .map((t) => `<a href="${t.href}"${t.key === current ? ' aria-current="page"' : ''}>${esc(t.label)}</a>`)
+    .join('')}</nav>`;
+}
+
+/**
  * Why sudokUI? in a language (src/content/why.ts): what the app is for and
  * what it promises, the page search engines read; the app opens the same
  * copy as a dialog
@@ -1186,7 +1215,8 @@ function whyPage(lang: Lang): Page {
   const privacy = `<a href="${at(lang, PRIVACY_URL)}">${esc(c.privacyLink)}</a>`;
   const feedback = `<a href="${app(lang)}">${esc(c.feedbackLink)}</a>`;
   const para = (p: string) => `      <p>${esc(p).replace('{privacy}', privacy).replace('{feedback}', feedback)}</p>`;
-  const body = `      <h1>${esc(c.name)}</h1>
+  const body = `${whyTabs(lang, 'why')}
+      <h1>${esc(c.name)}</h1>
       <p class="lead">${esc(c.lead)}</p>
 ${c.sections.map((s) => `      <h2>${esc(s.heading)}</h2>\n${s.paragraphs.map(para).join('\n')}`).join('\n')}`;
   return {
@@ -1206,7 +1236,70 @@ ${c.sections.map((s) => `      <h2>${esc(s.heading)}</h2>\n${s.paragraphs.map(pa
         { name: c.name, url }
       ],
       jsonLd: [article(lang, url, c.name, c.description)],
-      body
+      body,
+      style: WHY_TABS_STYLE
+    })
+  };
+}
+
+/** the YouTubers' list: each a card with the accent at its edge, as an "explain it like I'm 12" aside is drawn */
+const YOUTUBERS_STYLE = `
+.creators{list-style:none;padding:0;margin:20px 0 8px}
+.creators li{border-left:3px solid var(--accent);background:var(--panel);border-radius:0 10px 10px 0;padding:12px 16px;margin:0 0 12px}
+.creators .name{font-weight:700;font-size:19px}
+.creators .first{display:block;margin:2px 0 6px;font-size:14px;font-weight:700;color:var(--muted)}
+.creators .about{display:block}
+.creators .meta{display:block;margin-top:4px}
+`.trim();
+
+/**
+ * Why sudokUI?'s YouTubers in a language (src/content/youtubers.ts): the
+ * players who make sudoku videos with sudokUI, each linking the channel
+ * itself (a plain link: nothing of YouTube's is loaded), and how another
+ * asks to be listed, or taken off; the app shows the same in its Why
+ * dialog's second tab
+ */
+function youtubersPage(lang: Lang): Page {
+  const c = YOUTUBERS[lang];
+  const url = at(lang, YOUTUBERS_URL);
+  // the address may break after its @, and a channel's name after its underscores, on a narrow phone
+  const mail = `<a href="${esc(mailto(lang))}">${esc(CONTACT).replace('@', '@<wbr>')}</a>`;
+  const creators = CREATORS.map(
+    (creator) => `        <li><a class="name" href="${esc(creator.channel)}" rel="noopener">${nameParts(creator.name).map(esc).join('<wbr>')}</a>${
+      creator.first ? `\n          <span class="first">${esc(c.first)}</span>` : ''
+    }
+          <span class="about">${esc(creator.about[lang])}</span>
+          <span class="meta">${esc(creatorLine(creator, lang))}</span></li>`
+  ).join('\n');
+  const body = `${whyTabs(lang, 'youtubers')}
+      <h1>${esc(c.heading)}</h1>
+      <p class="lead">${esc(c.lead)}</p>
+      <ul class="creators">
+${creators}
+      </ul>
+      <h2>${esc(c.inviteHeading)}</h2>
+      <p>${esc(c.invite).replace('{mail}', mail)}</p>
+      <p>${esc(c.leave)}</p>`;
+  return {
+    path: `${url.slice(1)}index.html`,
+    url,
+    lang,
+    alternateOf: YOUTUBERS_URL,
+    html: layout({
+      lang,
+      url,
+      // (it names the brand already: no "| sudokUI" after it)
+      title: c.title,
+      description: c.description,
+      alternateOf: YOUTUBERS_URL,
+      crumbs: [
+        { name: 'sudokUI', url: app(lang) },
+        { name: WHY[lang].name, url: at(lang, WHY_URL) },
+        { name: c.name, url }
+      ],
+      jsonLd: [article(lang, url, c.heading, c.description)],
+      body,
+      style: `${WHY_TABS_STYLE}\n${YOUTUBERS_STYLE}`
     })
   };
 }
@@ -1371,6 +1464,7 @@ export function buildLearnPages({ rateScript = DEV_RATE_SCRIPT }: { rateScript?:
     glossaryPage(lang),
     privacyPage(lang),
     whyPage(lang),
+    youtubersPage(lang),
     adventCalendarPage(lang),
     ...ALL_TECHS.map((tech, i) => techniquePage(lang, tech, ALL_TECHS[i - 1], ALL_TECHS[i + 1]))
   ]);

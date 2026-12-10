@@ -1,0 +1,192 @@
+/**
+ * Why sudokUI?'s two tabs, Why sudokUI? and YouTubers (src/content/
+ * youtubers.ts), in a real browser, in English, Norwegian and Spanish: on
+ * the static pages /why/ and /why/youtubers/, a row of two links, each
+ * its own page, the one shown marked as the current page; in the app's
+ * Why dialog, Learn's row of tabs. The list links the channel and the
+ * invitation mails feedback@sudokui.app. Neither the pages nor the dialog
+ * scroll sideways or leave a word past an edge on a 320 px phone or one
+ * zoomed to 200% (160 px), and neither loads anything from another site.
+ */
+import { test, expect, Page, Locator } from '@playwright/test';
+
+test.use({ serviceWorkers: 'block' });
+
+const LANGS = [
+  { lang: 'en', root: '/', why: 'Why sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers who play sudokUI', invite: 'Are you a YouTuber?' },
+  { lang: 'nb', root: '/nb/', why: 'Hvorfor sudokUI?', youtubers: 'YouTubere', heading: 'YouTubere som løser sudoku i sudokUI', invite: 'Er du YouTuber?' },
+  { lang: 'es', root: '/es/', why: '¿Por qué sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers que resuelven sudokus en sudokUI', invite: '¿Eres YouTuber?' }
+] as const;
+
+const CHANNEL = 'https://www.youtube.com/@Sudoku_Dude_YT';
+const MAIL = /^mailto:feedback@sudokui\.app\?subject=[^&]+$/;
+/** a 320 px phone, and the same zoomed to 200% */
+const WIDTHS = [320, 160];
+
+/** every request the page makes that leaves the site it is served from (a data: or blob: address stays) */
+function farRequests(page: Page, baseURL: string | undefined): string[] {
+  const home = new URL(baseURL!).origin;
+  const far: string[] = [];
+  page.on('request', (req) => {
+    const url = new URL(req.url());
+    if (url.protocol === 'data:' || url.protocol === 'blob:') return;
+    if (url.origin !== home) far.push(req.url());
+  });
+  return far;
+}
+
+/**
+ * What of an element sticks out sideways: the element itself scrolling
+ * sideways, a child past its box, or a word of its text past the edge of
+ * the box it is drawn in (a tab, or the whole), each named
+ */
+const misfits = (root: Locator, inner = '*') =>
+  root.evaluate((box, inner) => {
+    const out: string[] = [];
+    const edge = box.getBoundingClientRect();
+    if (box.scrollWidth > box.clientWidth + 1) out.push(`scrolls sideways: ${box.scrollWidth} > ${box.clientWidth}`);
+    // the words keep inside the box's padding, or the button or link they are in
+    const style = getComputedStyle(box);
+    const content = { left: edge.left + parseFloat(style.paddingLeft), right: edge.right - parseFloat(style.paddingRight) };
+    for (const el of box.querySelectorAll<HTMLElement>(inner)) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0) continue;
+      if (r.left < edge.left - 0.5 || r.right > edge.right + 0.5) out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? '').slice(0, 30)}" leaves the box`);
+      if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible')
+        out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? '').slice(0, 30)}" cuts its own words`);
+    }
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const holder = n.parentElement!.closest('button, a') as HTMLElement | null;
+      const limit = holder && box.contains(holder) ? holder.getBoundingClientRect() : content;
+      for (const m of (n.textContent ?? '').matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(n, m.index!);
+        range.setEnd(n, m.index! + m[0].length);
+        for (const b of range.getClientRects())
+          if (b.width > 0 && (b.right > limit.right + 0.5 || b.left < limit.left - 0.5)) out.push(`"${m[0]}" ends at ${Math.round(b.right)}, past ${Math.round(limit.right)}`);
+      }
+    }
+    return out;
+  }, inner);
+
+test.describe('the static pages', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  for (const l of LANGS) {
+    test(`${l.lang}: Why sudokUI? and YouTubers are a row of two tabs, each its own page, the list linking the channel and the invitation a mail`, async ({ page, baseURL }) => {
+      const far = farRequests(page, baseURL);
+      await page.goto(`${l.root}why/`);
+      const tabs = page.getByRole('navigation', { name: l.why });
+      await expect(tabs.getByRole('link')).toHaveText([l.why, l.youtubers]);
+      await expect(tabs.getByRole('link', { name: l.why })).toHaveAttribute('aria-current', 'page');
+      await expect(tabs.getByRole('link', { name: l.youtubers })).not.toHaveAttribute('aria-current');
+
+      await tabs.getByRole('link', { name: l.youtubers }).click();
+      await expect(page).toHaveURL(new RegExp(`${l.root}why/youtubers/$`));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(l.heading);
+      const now = page.getByRole('navigation', { name: l.why });
+      await expect(now.getByRole('link', { name: l.youtubers })).toHaveAttribute('aria-current', 'page');
+      await expect(now.getByRole('link', { name: l.why })).not.toHaveAttribute('aria-current');
+
+      // the entry: the channel by its name, as a plain link
+      const channel = page.locator('.creators').getByRole('link', { name: 'Sudoku_Dude_YT', exact: true });
+      await expect(channel).toHaveAttribute('href', CHANNEL);
+      await expect(page.locator('.creators li')).toHaveCount(1);
+      // the invitation, after the list: a mail to the site's one address
+      await expect(page.getByRole('heading', { level: 2, name: l.invite })).toBeVisible();
+      const mail = page.getByRole('link', { name: 'feedback@sudokui.app', exact: true });
+      await expect(mail).toHaveAttribute('href', MAIL);
+
+      // and back
+      await now.getByRole('link', { name: l.why }).click();
+      await expect(page).toHaveURL(new RegExp(`${l.root}why/$`));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(l.why);
+      expect(far).toEqual([]);
+    });
+  }
+
+  test('on a 320 px phone and zoomed to 200% (160 px), neither page scrolls sideways, every word inside its tab and the screen; at 160 px the tabs stack', async ({ page }) => {
+    for (const l of LANGS)
+      for (const path of ['why/', 'why/youtubers/'])
+        for (const width of WIDTHS) {
+          await page.setViewportSize({ width, height: 740 });
+          await page.goto(`${l.root}${path}`);
+          const at = `${l.root}${path} at ${width} px`;
+          expect(await page.evaluate(() => document.documentElement.scrollWidth), at).toBeLessThanOrEqual(width);
+          expect(await misfits(page.locator('main')), at).toEqual([]);
+          const [first, second] = await page.locator('nav.tabs a').all();
+          const a = (await first.boundingBox())!;
+          const b = (await second.boundingBox())!;
+          if (width === 160) expect(b.y, `${at}: stacked`).toBeGreaterThanOrEqual(a.y + a.height - 1);
+          else expect(b.y, `${at}: side by side`).toBe(a.y);
+        }
+  });
+
+  test('the YouTubers page loads nothing from another site, in any language, on a phone', async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    const far = farRequests(page, baseURL);
+    const seen: string[] = [];
+    page.on('request', (req) => seen.push(req.url()));
+    for (const l of LANGS) {
+      await page.goto(`${l.root}why/youtubers/`, { waitUntil: 'networkidle' });
+      await expect(page.locator('.creators li')).toHaveCount(1);
+    }
+    expect(seen.length).toBeGreaterThan(0);
+    expect(far).toEqual([]);
+  });
+});
+
+test.describe('the app’s Why dialog', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
+  });
+
+  for (const l of LANGS) {
+    test(`${l.lang}: the footer opens it on Why sudokUI?, and its YouTubers tab shows the list and the invitation, nothing loaded from another site, every word inside at 320 and 160 px`, async ({ page, baseURL }) => {
+      const far = farRequests(page, baseURL);
+      await page.goto(l.root);
+      await expect(page.locator('svg.board')).toBeVisible();
+      await page.locator('footer.app-footer a', { hasText: l.why }).click();
+      const dialog = page.getByRole('dialog', { name: l.why });
+      await expect(dialog).toBeVisible();
+      const tabs = dialog.getByRole('tablist', { name: l.why });
+      await expect(tabs.getByRole('tab')).toHaveText([l.why, l.youtubers]);
+      const why = tabs.getByRole('tab', { name: l.why, exact: true });
+      const youtubers = tabs.getByRole('tab', { name: l.youtubers, exact: true });
+      await expect(why).toHaveAttribute('aria-selected', 'true');
+      await expect(youtubers).toHaveAttribute('aria-selected', 'false');
+      await expect(dialog.locator('.creators')).toHaveCount(0);
+
+      await youtubers.click();
+      await expect(youtubers).toHaveAttribute('aria-selected', 'true');
+      await expect(why).toHaveAttribute('aria-selected', 'false');
+      await expect(dialog.getByRole('heading', { name: l.heading })).toBeVisible();
+      const channel = dialog.getByRole('link', { name: 'Sudoku_Dude_YT', exact: true });
+      await expect(channel).toHaveAttribute('href', CHANNEL);
+      await expect(channel).toHaveAttribute('target', '_blank');
+      await expect(dialog.getByRole('heading', { name: l.invite })).toBeVisible();
+      await expect(dialog.getByRole('link', { name: 'feedback@sudokui.app', exact: true })).toHaveAttribute('href', MAIL);
+
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 2 * width + 40 });
+        await expect(dialog.locator('.creators')).toBeVisible();
+        expect(await misfits(dialog), `${l.lang} at ${width} px`).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${l.lang} at ${width} px`).toBeLessThanOrEqual(width);
+        const [a, b] = await Promise.all([why.boundingBox(), youtubers.boundingBox()]);
+        if (width === 160) expect(b!.y, `${l.lang} at 160 px: stacked`).toBeGreaterThanOrEqual(a!.y + a!.height - 1);
+        else expect(b!.y, `${l.lang} at ${width} px: side by side`).toBe(a!.y);
+      }
+
+      // and back to the first tab, at its top
+      await why.click();
+      await expect(why).toHaveAttribute('aria-selected', 'true');
+      await expect(dialog.locator('.creators')).toHaveCount(0);
+      expect(await dialog.evaluate((d) => d.scrollTop)).toBe(0);
+      expect(await misfits(dialog), `${l.lang}: Why sudokUI? at 160 px`).toEqual([]);
+      expect(far).toEqual([]);
+    });
+  }
+});

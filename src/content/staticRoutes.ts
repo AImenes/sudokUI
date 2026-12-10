@@ -27,5 +27,8 @@ export const OFFLINE_PAGES = [PRIVACY_URL, `/nb${PRIVACY_URL}`, `/es${PRIVACY_UR
 /** what sudokUI is for and promises, in the three languages (src/content/why.ts) */
 export const WHY_URL = '/why/';
 
+/** Why sudokUI?'s second tab: the YouTubers who make videos with sudokUI (src/content/youtubers.ts) */
+export const YOUTUBERS_URL = '/why/youtubers/';
+
 /** the advent calendar's page in each language (src/content/adventPage.ts): each has its own name */
 export const ADVENT_URLS = { en: '/advent/', nb: '/nb/julekalender/', es: '/es/calendario-de-adviento/' } as const;
