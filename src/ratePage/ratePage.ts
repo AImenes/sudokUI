@@ -42,7 +42,7 @@ import type { Explained, WorkerRequest, WorkerResponse } from '../engine/worker'
 import { TECHS } from '../engine/ratings';
 import type { Level, Tech } from '../engine/ratings';
 import { techSlug } from '../content/slugs';
-import { softHyphens } from '../content/softHyphens';
+import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from '../ui/gaugeImage';
 import { svgToPng } from '../ui/boardPng';
 import { sendFile, saveFile, secondHalf } from '../ui/send';
@@ -363,8 +363,21 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
   // the picture: made at once, so a tap hands it on before anything is awaited (as the Import dialog's)
   const sheet = canSharePicture();
   const label = sheet ? t('Share rating as PNG') : t('Save rating as PNG');
-  const save = el('button', 'rated-save', label);
+  const save = el('button', 'rated-save');
   save.type = 'button';
+  /**
+   * the link's words: for the eye, their long word may break at a
+   * syllable (Norwegian's "vanskelighetsgrad" is wider than the column of
+   * a 320 px phone at 200%: softHyphens.ts), and the link is then named by
+   * the plain words
+   */
+  const say = (words: string) => {
+    save.textContent = softHyphens(words);
+    const name = nameIfBroken(words);
+    if (name) save.setAttribute('aria-label', name);
+    else save.removeAttribute('aria-label');
+  };
+  say(label);
   save.setAttribute('aria-disabled', 'true');
   const tick = el('input');
   tick.type = 'checkbox';
@@ -399,13 +412,13 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
   const ready = () => {
     clearTimeout(timer);
     held = false;
-    save.textContent = label;
+    say(label);
     save.style.minWidth = save.style.minHeight = '';
   };
   make();
   tick.addEventListener('change', () => {
     keepFooter(tick.checked);
-    if (save.textContent !== label) ready();
+    if (save.textContent !== softHyphens(label)) ready();
     make();
   });
   const after = (outcome: Sent) => {
@@ -416,7 +429,7 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
     const room = save.getBoundingClientRect();
     save.style.minWidth = `${room.width}px`;
     save.style.minHeight = `${room.height}px`;
-    save.textContent = `✓ ${t('Saved')}`;
+    say(`✓ ${t('Saved')}`);
     clearTimeout(timer);
     timer = setTimeout(ready, SAVED_FOR);
   };

@@ -944,7 +944,7 @@ test('the keyboard reaches all of it in order, and the result is announced once'
   await expect(error(page)).toHaveAttribute('role', 'alert');
 });
 
-/** what makes the result, or the page, misfit: anything past the page's column, a word broken across lines, a target smaller than 24 px, the page scrolling sideways */
+/** what makes the result, or the page, misfit: anything past the page's column, a word broken across lines other than at one of its soft hyphens (src/content/softHyphens.ts), a target smaller than 24 px, the page scrolling sideways; and in the box's label, a word broken or past the column */
 const fitOf = (page: Page) =>
   page.evaluate(() => {
     const main = document.querySelector('main')!;
@@ -963,48 +963,77 @@ const fitOf = (page: Page) =>
     const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       for (const w of (node.textContent ?? '').matchAll(/\S+/g)) {
+        // a word with soft hyphens: below
+        if (w[0].includes('\u00AD')) continue;
         const range = document.createRange();
         range.setStart(node, w.index!);
         range.setEnd(node, w.index! + w[0].length);
         if (new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) broken++;
       }
     }
+    // a word with soft hyphens may break at one of them, and nowhere else:
+    // left only its spaces, hyphens and soft hyphens to break at, its words
+    // stay inside their box and the column
+    const was = area.style.overflowWrap;
+    area.style.overflowWrap = 'normal';
+    const shy = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+    for (let node = shy.nextNode(); node; node = shy.nextNode()) {
+      if (!(node.textContent ?? '').includes('\u00AD')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some((r) => r.width > 0 && (r.left < left - 0.5 || r.right > right + 0.5))) broken++;
+      const box = node.parentElement!;
+      if (box.scrollWidth > box.clientWidth + 0.5) broken++;
+    }
+    area.style.overflowWrap = was;
     // the targets: every control but a link inside the crux's sentence, which a sentence may carry
     const small = [...area.querySelectorAll<HTMLElement>('button, a, label')]
       .filter((e) => !e.closest('.rated-crux'))
       .filter((e) => e.getBoundingClientRect().height < 24)
       .map((e) => e.textContent);
-    // the box's label: its words whole too
+    // the box's label: its words whole too, and inside the column; on a
+    // phone zoomed under 200 px a hyphenated word may break at its hyphen
+    // (learnPages.ts, RATED_STYLE), and nowhere else
     const label = document.querySelector<HTMLElement>('.rate label')!;
+    const atHyphen = window.innerWidth < 200;
     let labelBroken = 0;
     const words = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
     for (let node = words.nextNode(); node; node = words.nextNode()) {
-      for (const w of (node.textContent ?? '').matchAll(/\S+/g)) {
+      for (const w of (node.textContent ?? '').matchAll(atHyphen ? /[^\s-]+-?/g : /\S+/g)) {
         const range = document.createRange();
         range.setStart(node, w.index!);
         range.setEnd(node, w.index! + w[0].length);
-        if (new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) labelBroken++;
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+        if (new Set(rects.map((r) => Math.round(r.top))).size > 1) labelBroken++;
+        if (rects.some((r) => r.left < left - 0.5 || r.right > right + 0.5)) labelBroken++;
       }
     }
     return { outside, broken, small, labelBroken, sideways: document.documentElement.scrollWidth > window.innerWidth };
   });
 
+// (160 px: a 320 px phone at 200%, where Norwegian's "vanskelighetsgrad"
+// is wider than the column and breaks at a syllable)
 for (const lang of ['en', 'nb', 'es'] as const) {
-  for (const width of [320, 360, 412, 1280]) {
+  for (const width of [160, 320, 360, 412, 1280]) {
     test(`${lang} at ${width} px: the result fits the page's column, words whole, targets big enough, nothing sideways`, async ({ page }) => {
       await watchApi(page);
       await page.setViewportSize({ width, height: 900 });
       await open(page, lang);
       await rate(page, WAPO, lang);
       await expect(ready(page)).toBeVisible({ timeout: 15_000 });
-      await revealCrux(page, lang).click();
-      await expect(crux(page)).toBeVisible();
-      const fit = await fitOf(page);
-      expect(fit.outside, 'inside the column').toEqual([]);
-      expect(fit.broken, 'words whole').toBe(0);
-      expect(fit.small, 'targets of 24 px or more').toEqual([]);
-      expect(fit.sideways, 'nothing sideways').toBe(false);
-      expect(fit.labelBroken, "the label's words whole").toBe(0);
+      // with Reveal the crux, and with the crux in its place
+      for (const when of ['before the crux', 'with the crux']) {
+        if (when === 'with the crux') {
+          await revealCrux(page, lang).click();
+          await expect(crux(page)).toBeVisible();
+        }
+        const fit = await fitOf(page);
+        expect(fit.outside, `${when}: inside the column`).toEqual([]);
+        expect(fit.broken, `${when}: words whole`).toBe(0);
+        expect(fit.small, `${when}: targets of 24 px or more`).toEqual([]);
+        expect(fit.sideways, `${when}: nothing sideways`).toBe(false);
+        expect(fit.labelBroken, `${when}: the label's words whole`).toBe(0);
+      }
       // the gauge as wide as the column allows, up to its own size, and the line under it
       const gauge = (await result(page).locator('.rated-gauge svg').boundingBox())!;
       expect(gauge.width).toBeLessThanOrEqual(300.5);

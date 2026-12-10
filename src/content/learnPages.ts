@@ -319,7 +319,7 @@ ${noscript(lt)}
       </script>`;
 };
 
-/** a hyphenated word in the box's label kept on one line: on a narrow phone "pencil-mark" or "sudokUI-lenke" would break at its hyphen */
+/** a hyphenated word in the box's label kept on one line: on a narrow phone "pencil-mark" or "sudokUI-lenke" would break at its hyphen (but for a phone zoomed under 200 px, where it may be wider than the column: RATED_STYLE) */
 const keepWhole = (html: string) => html.replace(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu, '<span class="whole">$&</span>');
 
 /** the rating page's own rules: the result under the box, in the page's light and dark */
@@ -344,6 +344,8 @@ const RATED_STYLE = `
 .rated-day{margin:0 0 6px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .rate label .whole{white-space:nowrap}
+/* a 320 px phone at 200% (under 200 px wide), in a wide typeface: in Norwegian the level "Urettferdig" is wider than the column in the line's 22 px bold, "Vis nøkkeltrinnet" in Reveal the crux's padding, and in the box's label "oppgavelenke", and "sudokUI-lenke" kept whole; a smaller line and label, a slimmer padding, and the hyphenated word free to break at its hyphen keep them all inside (the picture's link breaks its long word at a syllable, ratePage.ts) */
+@media (max-width:199.98px){.rated-line{font-size:18px}.rated-reveal{padding-left:8px;padding-right:8px}.rate label{font-size:15px}.rate label .whole{white-space:normal}}
 `.trim();
 
 const techUrl = (tech: Tech, lang: Lang = 'en') => at(lang, `/learn/${techSlug(tech)}/`);

@@ -7,7 +7,8 @@
  * narrower than 480 px) and never on a tablet or a desktop. Here, in a
  * real browser: on the static pages, the win screen and the app's Learn
  * and Info dialogs at 160 px, the rating page's words its script shows
- * (why it could not rate, a day's note), and in a page's heading on a
+ * (why it could not rate, a day's note, the rating's link to its picture,
+ * beside the level and Reveal the crux), and in a page's heading on a
  * phone, the word stays inside its box, broken only at a hyphen; on a
  * tablet or a desktop it is whole; and a link, a tab, a switch, the win
  * screen's words or a day's note for a screen reader carry the plain word.
@@ -150,6 +151,42 @@ test.describe('the rating page’s words from its script, in Norwegian', () => {
       expect(await pastEdge(error, await rightOf(error)), String(words)).toEqual([]);
     }
     expect(dropped).not.toBe('');
+  });
+
+  test('at 160 px the rating keeps inside the page’s column: the picture’s link breaks the word only at a hyphen and is named by its plain words, the level and Reveal the crux whole', async ({ page }) => {
+    // the Washington Post puzzle of November 2026: Urettferdig, the longest level
+    await page.goto('/nb/sudoku-difficulty-rating/');
+    await page.locator('#puzzle').fill('.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7');
+    await page.locator('#rate button[type=submit]').click();
+    const save = page.locator('#rate-result .rated-save:not([aria-disabled])');
+    await expect(save).toBeVisible({ timeout: 15_000 });
+    const column = await page.evaluate(() => {
+      const main = document.querySelector('main')!;
+      const cs = getComputedStyle(main);
+      return main.getBoundingClientRect().right - parseFloat(cs.paddingRight);
+    });
+    const line = page.locator('#rate-result .rated-line');
+    await expect(line).toHaveText('Urettferdig · HoDoKu 1322');
+    for (const [what, el] of [
+      ['the link', save],
+      ['the level', line],
+      ['Reveal the crux', page.locator('#rate-result .rated-reveal')]
+    ] as const) {
+      const box = (await el.boundingBox())!;
+      expect(box.x + box.width, `${what} inside the column`).toBeLessThanOrEqual(column + 0.5);
+      expect(await pastEdge(el, column), what).toEqual([]);
+      expect(await cutMidWord(el), what).toBe(false);
+    }
+    // its words with soft hyphens at the syllables, named by them plain
+    expect(await save.textContent()).toBe('Lagre vanske\u00ADlig\u00ADhets\u00ADgrad som PNG');
+    await expect(save).toHaveAttribute('aria-label', 'Lagre vanskelighetsgrad som PNG');
+    // saved, the link says so, and is named as it reads; then as it was
+    await Promise.all([page.waitForEvent('download'), save.click()]);
+    const link = page.locator('#rate-result .rated-save');
+    await expect(link).toHaveText('✓ Lagret');
+    expect(await link.getAttribute('aria-label')).toBeNull();
+    await expect(link).toHaveAttribute('aria-label', 'Lagre vanskelighetsgrad som PNG', { timeout: 5_000 });
+    expect(await link.textContent()).toBe('Lagre vanske\u00ADlig\u00ADhets\u00ADgrad som PNG');
   });
 
   test('at 160 px a day’s note breaks the word only at a hyphen, and is said with it whole', async ({ page }) => {
