@@ -35,7 +35,8 @@ describe('Why sudokUI?', () => {
     for (const lang of LANGS) {
       const c = WHY[lang];
       expect(c.title.length, lang).toBeLessThanOrEqual(60);
-      expect(c.description.length, lang).toBeLessThanOrEqual(160);
+      // the house's limit for a search result's line (tests/content.test.ts allows every page 160)
+      expect(c.description.length, `${lang}: ${c.description}`).toBeLessThanOrEqual(155);
       expect(byLang[lang].html).toContain(`<title>${c.title}</title>`);
       expect(byLang[lang].html).toContain(c.description);
       if (lang !== 'en') {
@@ -45,6 +46,14 @@ describe('Why sudokUI?', () => {
     }
     // the hint that teaches comes before what the app leaves out (docs/reach-plan-2026-11.md)
     expect(WHY.en.description.indexOf('technique')).toBeLessThan(WHY.en.description.indexOf('no ads'));
+  });
+
+  it('names the HoDoKu figure as the rest of the site does: HoDoKu-vanskelighetsgrad in Norwegian, dificultad HoDoKu in Spanish', () => {
+    expect(WHY.nb.description).toContain('HoDoKu-vanskelighetsgrad');
+    expect(WHY.es.description).toMatch(/dificultad HoDoKu/i);
+    const OLD = /HoDoKu-vurdering|valoraci[oó]n HoDoKu/i;
+    expect(JSON.stringify(WHY)).not.toMatch(OLD);
+    for (const page of pages) expect(page.html, page.url).not.toMatch(OLD);
   });
 
   it('is a static page the service worker leaves alone, in the sitemap, and in every footer', () => {

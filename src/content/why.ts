@@ -17,7 +17,7 @@ export interface WhyCopy {
   name: string;
   /** the tab and a search result's headline */
   title: string;
-  /** a search result's line: the teaching first */
+  /** a search result's line: the teaching first, in 155 characters or fewer */
   description: string;
   lead: string;
   sections: { heading: string; paragraphs: string[] }[];
@@ -31,7 +31,7 @@ export const WHY: Record<Lang, WhyCopy> = {
     name: 'Why sudokUI?',
     title: 'Why sudokUI? A free sudoku app that teaches',
     description:
-      'A free sudoku app whose hints draw each technique on your own grid and explain it. HoDoKu ratings, a learning path, and it works offline: no ads, no account.',
+      'A free sudoku app whose hints draw each technique on your own grid and explain it. HoDoKu ratings, a learning path, offline play, no ads, no account.',
     lead:
       "sudokUI is for playing sudoku without the clutter, and for getting better at it. When you're stuck, a hint shows the technique on your own grid, one step at a time, and says why it works. Next time you'll see it yourself. Want to learn something specific? Pick a technique and you get a puzzle that needs it.",
     sections: [
@@ -67,7 +67,7 @@ export const WHY: Record<Lang, WhyCopy> = {
     name: 'Hvorfor sudokUI?',
     title: 'Hvorfor sudokUI? En gratis sudoku-app som lærer deg',
     description:
-      'En gratis sudoku-app der hintene tegner teknikken på ditt eget brett og forklarer den. HoDoKu-vurdering og læringssti, virker uten nett, uten reklame og konto.',
+      'Gratis sudoku-app: hintene tegner og forklarer teknikken på ditt eget brett. HoDoKu-vanskelighetsgrad, læringssti, virker uten nett, uten reklame og konto.',
     lead:
       'sudokUI er for å spille sudoku uten rot og fyll, og for å bli bedre til det. Når du står fast, viser et hint teknikken på ditt eget brett, ett steg om gangen, og forklarer hvorfor den virker. Neste gang ser du den selv. Vil du lære noe bestemt? Velg en teknikk, så får du en oppgave som trenger den.',
     sections: [
@@ -103,7 +103,7 @@ export const WHY: Record<Lang, WhyCopy> = {
     name: '¿Por qué sudokUI?',
     title: '¿Por qué sudokUI? Una app de sudoku gratis que enseña',
     description:
-      'App de sudoku gratis cuyas pistas dibujan la técnica en tu tablero y la explican. Valoración HoDoKu, ruta de aprendizaje, sin conexión, sin anuncios ni cuenta.',
+      'App de sudoku gratis: sus pistas dibujan y explican la técnica en tu tablero. Dificultad HoDoKu, ruta de aprendizaje, sin conexión, sin anuncios ni cuenta.',
     lead:
       'sudokUI es para jugar al sudoku sin estorbos y para mejorar. Cuando te atascas, una pista muestra la técnica en tu propio tablero, paso a paso, y explica por qué funciona. La próxima vez la verás tú. ¿Quieres aprender algo concreto? Elige una técnica y tendrás un sudoku que la necesita.',
     sections: [
