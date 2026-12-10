@@ -1357,22 +1357,43 @@ feedback@sudokui.app with their channel. Kept on a branch for now.
   `/why/` and `/why/youtubers/` (`/nb/why/youtubers/`,
   `/es/why/youtubers/`), with a row of the two at the top of both
   (`whyTabs` in src/content/learnPages.ts: links, the one shown marked
-  `aria-current="page"`; they stack below 300 px). The app's Why dialog
-  has the same two tabs, Learn's row (`WhyDialog` in
-  src/ui/SettingsInfo.tsx). No footer links the new page: it is a tab of
-  Why sudokUI?, which every footer links (the owner: the footer is full).
-  The pages are in the sitemap with their language versions and dated by
-  `npm run lastmod`, like every other.
+  `aria-current="page"` and by its colour alone, in the other's weight,
+  so the row is the same height on both pages; they stack below 300 px,
+  each as tall as its words). The app's Why dialog has the same two
+  tabs, Learn's row (`WhyDialog` in src/ui/SettingsInfo.tsx), and keeps
+  its top where it opened (Modal's `keepTop`, as Import does), so
+  changing tab never moves the row from under the pointer. Like Learn's,
+  the dialog's tabs are buttons with `role="tab"` that Tab and Enter
+  reach, with no arrow keys: arrow keys for all three tab rows (Learn,
+  the hub, Why) belong in one change on main. No footer links the new
+  page: it is a tab of Why sudokUI?, which every footer links (the
+  owner: the footer is full). The pages are in the sitemap with their
+  language versions and dated by `npm run lastmod`, like every other.
 - **One list.** `CREATORS` in src/content/youtubers.ts, in the order the
-  creators first used sudokUI in a video: the channel's name and address,
-  the month of the first video with sudokUI, the language of the videos
-  and one line about the channel in each language, and `first` for the
-  one credited as the first. Adding a creator is one entry there; the
-  page, the dialog and the tests follow.
+  creators first used sudokUI in a video: the channel's name and
+  address, the month of the first video with sudokUI, the language of
+  the videos and one line about the channel in each language, and
+  `first` for the one credited as the first. Adding a creator is one
+  entry there; the page, the dialog and the tests follow.
 - **Only with their OK, off on request.** A creator is listed only once
   they have said yes, and taken off whenever they ask, at the same
-  address; the tab says so. The entry for Sudoku_Dude_YT waits for that
-  OK: this branch is not merged until the owner has it.
+  address; the tab says how to come off. The entry for Sudoku_Dude_YT
+  waits for that OK: this branch is not merged until the owner has it.
+  The OK is for the entry as written, so the creator sees it first: the
+  line about the channel ("Calm, honest solving videos for learners,
+  with the mistakes left in": "calm" and "honest" are the channel's own
+  welcome, "den gechilltesten und ehrlichsten Sudoku-Kanal weit und
+  breit"; "for learners" and "the mistakes left in" are how the channel
+  was described to this branch, which could not reach YouTube to check),
+  the credit as the first YouTuber to use sudokUI in a video (the
+  owner's word, for "Ist das die beste GRATIS Sudoku App?") and the
+  month, December 2026. A line the creator would put otherwise is
+  changed before the merge. When a creator says yes, note the day beside
+  their entry in `CREATORS` ("Listed with the creator's OK, <day>, <how
+  it was given>, e.g. by mail to feedback@sudokui.app"), in a commit on
+  the branch before it is merged; that note replaces "Listed ahead of
+  the creator's OK". A removal takes the entry out with a commit saying
+  it was asked for.
 - **Privacy holds as written.** Each entry is a plain link to the
   channel: no embedded player, no thumbnail, nothing fetched from
   YouTube, on the page or in the app, so "no third-party script" on the
@@ -1380,3 +1401,12 @@ feedback@sudokui.app with their channel. Kept on a branch for now.
   `tests/youtubers.test.ts` and `tests/e2e/youtubers.spec.ts` hold it
   (the page in the browser loads nothing from another site). The entry
   says nothing of the creator with "he" or "she", in any language.
+- **Known, not on this branch.** On a 320 px phone zoomed to 200%
+  (a 160 px column) the pages' 32 px heading breaks a word too long for
+  the line mid-word, with no hyphen: "YouTubers" and "sudokUI" here, as
+  "sudokUI?" on /why/ and "techniques" on /learn/. It is the site's
+  heading, not this page's: measured on 10 December 2026, 149 of the 276
+  static pages break a heading word at 160 px, 44 with a 24 px heading
+  there. A smaller heading for the narrowest screens is one rule in the
+  pages' shared style (which the sitemap's dates do not count), for its
+  own change on main, not one held back with this branch.
