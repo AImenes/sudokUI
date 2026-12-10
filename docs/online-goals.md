@@ -1351,7 +1351,7 @@ The owner, on 10 December 2026: a YouTubers tab under "Why sudokUI?",
 crediting Sudoku_Dude_YT (https://www.youtube.com/@Sudoku_Dude_YT, a
 German-language channel of calm, honest solving for learners) as the
 first YouTuber to use the app, and inviting other YouTubers to write to
-feedback@sudokui.app with their channel. Kept on a branch for now.
+feedback@sudokui.app with their channel. Kept on a branch until the creator said yes, the same day.
 
 - **Where.** Why sudokUI? has two tabs, each its own static page:
   `/why/` and `/why/youtubers/` (`/nb/why/youtubers/`,
@@ -1377,23 +1377,18 @@ feedback@sudokui.app with their channel. Kept on a branch for now.
   entry there; the page, the dialog and the tests follow.
 - **Only with their OK, off on request.** A creator is listed only once
   they have said yes, and taken off whenever they ask, at the same
-  address; the tab says how to come off. The entry for Sudoku_Dude_YT
-  waits for that OK: this branch is not merged until the owner has it.
-  The OK is for the entry as written, so the creator sees it first: the
-  line about the channel ("Calm, honest solving videos for learners,
-  with the mistakes left in": "calm" and "honest" are the channel's own
-  welcome, "den gechilltesten und ehrlichsten Sudoku-Kanal weit und
-  breit"; "for learners" and "the mistakes left in" are how the channel
-  was described to this branch, which could not reach YouTube to check),
-  the credit as the first YouTuber to use sudokUI in a video (the
-  owner's word, for "Ist das die beste GRATIS Sudoku App?") and the
-  month, December 2026. A line the creator would put otherwise is
-  changed before the merge. When a creator says yes, note the day beside
-  their entry in `CREATORS` ("Listed with the creator's OK, <day>, <how
-  it was given>, e.g. by mail to feedback@sudokui.app"), in a commit on
-  the branch before it is merged; that note replaces "Listed ahead of
-  the creator's OK". A removal takes the entry out with a commit saying
-  it was asked for.
+  address; the tab says how to come off. The OK is noted beside the
+  creator's entry in `CREATORS` ("Listed with the creator's OK, <day>,
+  <how it was given>") in the commit that adds it; a removal takes the
+  entry out with a commit saying it was asked for. Sudoku_Dude_YT said
+  yes on 10 December 2026, in a reply on YouTube ("Gerne darfst Du mich
+  erwähnen") to a comment asking to name the channel here as the first
+  YouTuber to play sudokUI, with a pointer to the channel. The line about
+  the channel follows the channel's own words: its welcome ("den
+  gechilltesten und ehrlichsten Sudoku-Kanal weit und breit"), and in
+  "Ist das die beste GRATIS Sudoku App?" that the mistakes stay in the
+  videos and that they show the everyday of someone learning sudoku. If
+  the creator would put any of it otherwise, it is changed.
 - **Privacy holds as written.** Each entry is a plain link to the
   channel: no embedded player, no thumbnail, nothing fetched from
   YouTube, on the page or in the app, so "no third-party script" on the

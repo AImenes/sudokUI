@@ -43,12 +43,11 @@ export const CREATORS: Creator[] = [
     // "Herzlich willkommen beim gechilltesten und ehrlichsten Sudoku-Kanal
     // weit und breit": calm, honest solving for learners, mistakes kept
     // in. Its video "Ist das die beste GRATIS Sudoku App?" (December 2026)
-    // plays sudokUI, the first by a YouTuber (the owner). Listed ahead of
-    // the creator's OK, on a branch that waits for it before it is merged:
-    // the OK is asked for the entry as written (the line about the
-    // channel, the credit and the month), and when it comes, this note
-    // gives way to "Listed with the creator's OK, <day>, <how it was
-    // given>" (docs/online-goals.md, "YouTubers")
+    // plays sudokUI, the first by a YouTuber (the owner). Listed with the
+    // creator's OK, 10 December 2026, given in a reply on YouTube ("Gerne
+    // darfst Du mich erwähnen") to a comment asking to name the channel
+    // here as the first YouTuber to play sudokUI (docs/online-goals.md,
+    // "YouTubers")
     name: 'Sudoku_Dude_YT',
     channel: 'https://www.youtube.com/@Sudoku_Dude_YT',
     since: '2026-12',
