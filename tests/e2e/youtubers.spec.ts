@@ -13,9 +13,9 @@ import { test, expect, Page, Locator } from '@playwright/test';
 test.use({ serviceWorkers: 'block' });
 
 const LANGS = [
-  { lang: 'en', root: '/', why: 'Why sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers who play sudokUI', invite: 'Are you a YouTuber?' },
-  { lang: 'nb', root: '/nb/', why: 'Hvorfor sudokUI?', youtubers: 'YouTubere', heading: 'YouTubere som løser sudoku i sudokUI', invite: 'Er du YouTuber?' },
-  { lang: 'es', root: '/es/', why: '¿Por qué sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers que resuelven sudokus en sudokUI', invite: '¿Eres YouTuber?' }
+  { lang: 'en', root: '/', why: 'Why sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers who make videos with sudokUI', invite: 'Are you a YouTuber?' },
+  { lang: 'nb', root: '/nb/', why: 'Hvorfor sudokUI?', youtubers: 'YouTubere', heading: 'YouTubere som lager videoer med sudokUI', invite: 'Er du YouTuber?' },
+  { lang: 'es', root: '/es/', why: '¿Por qué sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers que hacen vídeos con sudokUI', invite: '¿Eres YouTuber?' }
 ] as const;
 
 const CHANNEL = 'https://www.youtube.com/@Sudoku_Dude_YT';

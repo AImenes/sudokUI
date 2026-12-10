@@ -44,7 +44,11 @@ export const CREATORS: Creator[] = [
     // weit und breit": calm, honest solving for learners, mistakes kept
     // in. Its video "Ist das die beste GRATIS Sudoku App?" (December 2026)
     // plays sudokUI, the first by a YouTuber (the owner). Listed ahead of
-    // the creator's OK, on a branch that waits for it before it is merged
+    // the creator's OK, on a branch that waits for it before it is merged:
+    // the OK is asked for the entry as written (the line about the
+    // channel, the credit and the month), and when it comes, this note
+    // gives way to "Listed with the creator's OK, <day>, <how it was
+    // given>" (docs/online-goals.md, "YouTubers")
     name: 'Sudoku_Dude_YT',
     channel: 'https://www.youtube.com/@Sudoku_Dude_YT',
     since: '2026-12',
@@ -52,8 +56,8 @@ export const CREATORS: Creator[] = [
     first: true,
     about: {
       en: 'Calm, honest solving videos for learners, with the mistakes left in.',
-      nb: 'Rolige og ærlige videoer der sudoku løses for deg som lærer, med feilene tatt med.',
-      es: 'Vídeos tranquilos y sinceros para quien aprende a resolver, con los errores incluidos.'
+      nb: 'Rolige og ærlige videoer for deg som vil lære å løse sudoku, med feil og alt.',
+      es: 'Vídeos tranquilos y sinceros para quien aprende a resolver sudokus, sin cortar los errores.'
     }
   }
 ];
@@ -65,12 +69,12 @@ export interface YoutubersCopy {
   title: string;
   /** a search result's line */
   description: string;
-  /** the page's heading, and the tab's in the app */
+  /** the page's heading, and the tab's in the app: what every creator on the list does, no more */
   heading: string;
   lead: string;
   /** the credit on the first creator's entry */
   first: string;
-  /** {month}: the month of the creator's first video with sudokUI */
+  /** {month}: the month of the creator's first video with sudokUI, said as that and nothing more (not a tie to sudokUI) */
   since: string;
   /** {language}: the language the videos are in */
   videos: string;
@@ -88,46 +92,46 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     name: 'YouTubers',
     title: 'YouTubers who make sudoku videos with sudokUI',
     description:
-      'The YouTubers who make sudoku videos with sudokUI, starting with the first, Sudoku_Dude_YT. Make videos with sudokUI too? Ask to be on the list.',
-    heading: 'YouTubers who play sudokUI',
-    lead: 'These players make sudoku videos with sudokUI. Watching someone solve and explain each step out loud is one of the best ways to learn.',
+      'The YouTubers who make sudoku videos with sudokUI, the free sudoku app. The first was Sudoku_Dude_YT. Make videos with it too? Ask to be on the list.',
+    heading: 'YouTubers who make videos with sudokUI',
+    lead: 'These players use sudokUI in their videos. Watching someone solve and explain each step out loud is one of the best ways to learn.',
     first: 'The first YouTuber to use sudokUI in a video',
-    since: 'With sudokUI since {month}',
+    since: 'First video with sudokUI: {month}',
     videos: 'Videos in {language}',
     inviteHeading: 'Are you a YouTuber?',
     invite: 'Do you use sudokUI in your videos and want to be on the list? Write to {mail} with a link to your channel.',
-    leave: 'On the list and want to come off it? Write to the same address, at any time.',
-    subject: 'YouTubers on sudokUI'
+    leave: 'On the list and want to come off? Write to the same address at any time.',
+    subject: 'The sudokUI YouTubers list'
   },
   nb: {
     name: 'YouTubere',
     title: 'YouTubere som lager sudokuvideoer med sudokUI',
     description:
-      'YouTuberne som lager sudokuvideoer med sudokUI, med Sudoku_Dude_YT som den første. Lager du også videoer med sudokUI? Be om å komme på listen.',
-    heading: 'YouTubere som løser sudoku i sudokUI',
-    lead: 'Disse spillerne lager videoer der de løser sudoku i sudokUI. Å se noen løse og forklare hvert steg høyt er en av de beste måtene å lære på.',
+      'YouTuberne som lager sudokuvideoer med sudokUI. Den første var Sudoku_Dude_YT. Lager du også videoer med sudokUI? Be om å komme på listen.',
+    heading: 'YouTubere som lager videoer med sudokUI',
+    lead: 'Disse spillerne bruker sudokUI i videoene sine. Å se noen løse og forklare hvert steg er en av de beste måtene å lære på.',
     first: 'Den første YouTuberen som brukte sudokUI i en video',
-    since: 'Med sudokUI siden {month}',
+    since: 'Første video med sudokUI: {month}',
     videos: 'Videoer på {language}',
     inviteHeading: 'Er du YouTuber?',
     invite: 'Bruker du sudokUI i videoene dine og vil stå på listen? Skriv til {mail} med en lenke til kanalen din.',
-    leave: 'Står du på listen og vil av den? Skriv til samme adresse, når som helst.',
-    subject: 'YouTubere på sudokUI'
+    leave: 'Står du på listen og vil bli fjernet? Skriv til samme adresse når som helst.',
+    subject: 'YouTuber-listen på sudokUI'
   },
   es: {
     name: 'YouTubers',
     title: 'YouTubers que hacen vídeos de sudoku con sudokUI',
     description:
-      'Los YouTubers que hacen vídeos de sudoku con sudokUI, empezando por el primer canal, Sudoku_Dude_YT. ¿Haces vídeos con sudokUI? Pide estar en la lista.',
-    heading: 'YouTubers que resuelven sudokus en sudokUI',
-    lead: 'Estos jugadores hacen vídeos de sudoku con sudokUI. Ver a alguien resolver y explicar cada paso en voz alta es una de las mejores formas de aprender.',
+      'Los YouTubers que hacen vídeos de sudoku con sudokUI. El primer canal fue Sudoku_Dude_YT. ¿Haces vídeos con sudokUI? Pide estar en la lista.',
+    heading: 'YouTubers que hacen vídeos con sudokUI',
+    lead: 'Estos jugadores usan sudokUI en sus vídeos. Ver a alguien resolver y explicar cada paso en voz alta es una de las mejores formas de aprender.',
     first: 'El primer canal de YouTube que usó sudokUI en un vídeo',
-    since: 'Con sudokUI desde {month}',
+    since: 'Primer vídeo con sudokUI: {month}',
     videos: 'Vídeos en {language}',
     inviteHeading: '¿Eres YouTuber?',
     invite: '¿Usas sudokUI en tus vídeos y quieres estar en la lista? Escribe a {mail} con un enlace a tu canal.',
     leave: '¿Estás en la lista y quieres salir? Escribe a la misma dirección cuando quieras.',
-    subject: 'YouTubers en sudokUI'
+    subject: 'La lista de YouTubers de sudokUI'
   }
 };
 
