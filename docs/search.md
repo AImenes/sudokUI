@@ -20,6 +20,7 @@ into `dist/`:
 | `/learn/glossary/` | the glossary |
 | `/sudoku-difficulty-rating/` | the difficulty checker: paste any puzzle and it is rated on the page, its level, its HoDoKu rating and the gauge to save as a picture; then how the rating works, the bands and every score |
 | `/sudoku-solver/`, `/daily-sudoku/`, `/hodoku/`, `/how-the-best-solve/` | landing pages |
+| `/why/`, `/why/youtubers/` | Why sudokUI? (`src/content/why.ts`) and its second tab, the YouTubers who make videos with sudokUI (`src/content/youtubers.ts`): two pages under one row of tabs, linked from the footers through `/why/` ([online-goals.md](online-goals.md), "YouTubers") |
 | `/nb/…`, `/es/…` | every page above (techniques, Intuition, glossary, rating, landing pages) in Norwegian and Spanish, at the English address under the language's prefix (`/nb/daily-sudoku/`, `/es/learn/x-wing/`) |
 | `/learn/img/intuition-<diagram>.<lang>.svg` | the Intuition diagrams with Norwegian and Spanish labels |
 | `/sitemap.xml` | the home pages `/`, `/nb/` and `/es/` plus all of the above, each with the day its content last changed and its language versions (below, "The sitemap's dates") |

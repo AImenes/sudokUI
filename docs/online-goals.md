@@ -1344,3 +1344,39 @@ TWA launch count as its own landing kind?"), package `app.sudokui`.
   ([promo/play/console-answers.md](../promo/play/console-answers.md),
   following [play-store-plan.md](play-store-plan.md)); re-check it when
   the page changes.
+
+## YouTubers, a tab of Why sudokUI? (10 December 2026)
+
+The owner, on 10 December 2026: a YouTubers tab under "Why sudokUI?",
+crediting Sudoku_Dude_YT (https://www.youtube.com/@Sudoku_Dude_YT, a
+German-language channel of calm, honest solving for learners) as the
+first YouTuber to use the app, and inviting other YouTubers to write to
+feedback@sudokui.app with their channel. Kept on a branch for now.
+
+- **Where.** Why sudokUI? has two tabs, each its own static page:
+  `/why/` and `/why/youtubers/` (`/nb/why/youtubers/`,
+  `/es/why/youtubers/`), with a row of the two at the top of both
+  (`whyTabs` in src/content/learnPages.ts: links, the one shown marked
+  `aria-current="page"`; they stack below 300 px). The app's Why dialog
+  has the same two tabs, Learn's row (`WhyDialog` in
+  src/ui/SettingsInfo.tsx). No footer links the new page: it is a tab of
+  Why sudokUI?, which every footer links (the owner: the footer is full).
+  The pages are in the sitemap with their language versions and dated by
+  `npm run lastmod`, like every other.
+- **One list.** `CREATORS` in src/content/youtubers.ts, in the order the
+  creators first used sudokUI in a video: the channel's name and address,
+  the month of the first video with sudokUI, the language of the videos
+  and one line about the channel in each language, and `first` for the
+  one credited as the first. Adding a creator is one entry there; the
+  page, the dialog and the tests follow.
+- **Only with their OK, off on request.** A creator is listed only once
+  they have said yes, and taken off whenever they ask, at the same
+  address; the tab says so. The entry for Sudoku_Dude_YT waits for that
+  OK: this branch is not merged until the owner has it.
+- **Privacy holds as written.** Each entry is a plain link to the
+  channel: no embedded player, no thumbnail, nothing fetched from
+  YouTube, on the page or in the app, so "no third-party script" on the
+  privacy page stays true and the page changes in no word.
+  `tests/youtubers.test.ts` and `tests/e2e/youtubers.spec.ts` hold it
+  (the page in the browser loads nothing from another site). The entry
+  says nothing of the creator with "he" or "she", in any language.
