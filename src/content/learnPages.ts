@@ -201,11 +201,15 @@ const APP_TABLES: Record<Lang, PageTables | undefined> = {
 const appWord = (lang: Lang, key: string) => APP_TABLES[lang]?.ui[key] ?? key;
 
 /**
- * A word the rating page's script puts on the screen, for the eye alone
- * ("Rating…", and why it could not rate), as the script's string: its long
- * words' soft hyphens (softHyphens.ts) are written as escapes, so on a
- * narrow phone "vanskelighetsgraden" breaks at a syllable, as in the
- * page's own text, while the script itself carries no soft hyphen
+ * A word the rating page's script puts on the screen ("Rating…", and why
+ * it could not rate), as the script's string: its long words' soft hyphens
+ * (softHyphens.ts) are written as escapes, so on a narrow phone
+ * "vanskelighetsgraden" breaks at a syllable, as in the page's own text,
+ * while the script itself carries no soft hyphen. Why it could not rate
+ * goes into the page's alert line (#rate-error, role="alert"), so a screen
+ * reader reads it out too, its soft hyphens with it, as it does the
+ * reasons the page's module gives there (ratePage.ts): it is no title,
+ * description, aria-label or control's name
  */
 const shownWord = (text: string) => JSON.stringify(softHyphens(text)).replace(/\u00AD/g, '\\u00ad');
 

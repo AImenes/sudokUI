@@ -172,14 +172,20 @@ emoji and button symbols.
 (U+00AD). "Vanskelighetsgrad" is wider than a 320 px phone's column at
 200%, so the screen gives it soft hyphens at its syllables where a reader
 sees it (`src/content/softHyphens.ts`: every static page's text, the
-rating page's words its script shows, and the app's narrow places), and
+rating page's words its scripts show, its picture's link and why it
+could not rate among them, the Import dialog's "Rating…", and the app's
+narrow places), and
 both stylesheets let them break the word only
 below 360 px (a page's 32 px heading, and Learn's tab row of five tabs
 side by side: below 480 px). A title, a description, structured data, a tooltip, a screen
-reader's name for a control, the words a dialog is described by or the
-rating page's quiet line for a screen reader keep the plain word, and a
-page's script holds none (the rating page's script writes them as
-escapes).
+reader's name for a control (a link or button whose shown words have
+them is named by its plain words, in an aria-label), the words a dialog
+is described by or the rating page's quiet line for a screen reader keep
+the plain word, and a page's script holds none (the rating page's script
+writes them as escapes). The rating page's alert line, why it could not
+rate, is read out as it is shown. Other long words are given them where
+a 160 px column has shown it cannot hold them (the list is in
+`softHyphens.ts`).
 `tests/softHyphens.test.ts` holds the tables and the pages to this.
 
 Buttons are quoted as the app labels them, in that language: Hint, Sjekk,
