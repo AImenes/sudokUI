@@ -780,7 +780,7 @@ test('where every request for the script fails while the device says it is onlin
   expect(entryOf(asked).map((u) => new URL(u).search)).toEqual(['', '?r=1', '?r=2', '?r=3']);
 });
 
-test('where a piece the script shares with the app failed to load once, in a browser that asks for it again, the next press rates, and the page never says to reload', async ({ page }) => {
+test('where a piece the script shares with the app failed to load once: in a browser that asks for it again, the next press rates and the page never says to reload; in one that keeps it failed, the next press says to reload, and reloaded, it rates', async ({ page }) => {
   const { lines } = await watchApi(page);
   const asked: string[] = [];
   page.on('request', (r) => {
@@ -798,9 +798,30 @@ test('where a piece the script shares with the app failed to load once, in a bro
   await rateButton(page).click();
   await expect(error(page)).toHaveText(AGAIN, { timeout: 15_000 });
   expect(dropped).toMatch(/\/assets\/[\w-]+\.js$/);
+  // the second press: settled once the figure shows or the page has said its words
+  await rateButton(page).click();
+  await expect
+    .poll(async () => (await figure(page).isVisible()) || (await error(page).textContent())?.trim() === RELOAD, { timeout: 15_000 })
+    .toBe(true);
+  // Which browser this is shows in whether it asked the network for the
+  // failed piece again. Chrome 158 does; Chromium 141, the CI runner's, kept
+  // a failed module failed for the page's life, without asking, as the HTML
+  // standard of its time said, so there only a reload can bring it back.
+  const askedAgain = asked.filter((u) => u === dropped).length > 1;
+  test.info().annotations.push({ type: 'browser', description: askedAgain ? 'asks for a failed piece again' : 'keeps a failed piece failed' });
+  if (askedAgain) {
+    await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+    await expect(error(page)).toBeEmpty();
+    await expect.poll(() => lines).toEqual([pageLine('Hard')]);
+    return;
+  }
+  await expect(error(page)).toHaveText(RELOAD);
+  await expect(result(page)).toBeHidden();
+  expect(entryOf(asked).map((u) => new URL(u).search)).toEqual(['', '?r=1']);
+  expect(lines).toEqual([]);
+  await page.reload();
   await rate(page, HARD);
   await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
-  await expect(error(page)).toBeEmpty();
   await expect.poll(() => lines).toEqual([pageLine('Hard')]);
 });
 
