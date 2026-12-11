@@ -206,11 +206,18 @@ const FILL_UNDER_AUTO = msg('Auto candidates are on: every empty cell already sh
  * be right, so it is most likely a hold for a corner mark let go a moment
  * too soon. Nothing goes in, and the notice says how a corner mark is
  * made from where the press came (NumberPress): the key on screen held,
- * or on the keyboard, whose held key makes none, Shift or Corner mode */
+ * or on the keyboard, whose held key makes none, Shift or Corner mode.
+ * With Auto candidates on, the hold, Shift and Corner mode make no corner
+ * mark: they strike the digit out of the cells' candidates (input's Corner
+ * branch), and the notice says that instead */
 /** a key on screen */
 const SHARED_UNIT_HOLD = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant a corner mark? Press and hold the number.");
 /** the keyboard */
 const SHARED_UNIT_KEYS = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant a corner mark? Hold Shift as you press the number, or switch to Corner (X).");
+/** a key on screen, Auto candidates on */
+const SHARED_UNIT_HOLD_AUTO = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Press and hold the number.");
+/** the keyboard, Auto candidates on */
+const SHARED_UNIT_KEYS_AUTO = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Hold Shift as you press the number, or switch to Corner (X).");
 /** what the ring around bivalue cells says when the marks are notes: it reads the centre marks alone */
 const NOTES_RING_CENTRE = msg('Your marks are notes for now, so the rings read your centre marks alone, as each cell’s candidates; corner marks do not count');
 
@@ -1767,9 +1774,14 @@ export const useGame = create<GameStore>()(
           // press is never turned into a corner mark itself, or Digit mode
           // would come to feel like Corner mode (the owner's choice, 11
           // December 2026). Taking the digit off, from cells that all
-          // hold it, and cells that share nothing (Multi) are as ever
+          // hold it, and cells that share nothing (Multi) are as ever.
+          // With Auto candidates on, the hold strikes the candidate out
           if (!allSet && editable.some((a, k) => editable.some((b, j) => j > k && sees(a, b)))) {
-            set({ notice: translator()(via === 'keyboard' ? SHARED_UNIT_KEYS : SHARED_UNIT_HOLD) });
+            const keys = via === 'keyboard';
+            const told = s.autoCandidates
+              ? keys ? SHARED_UNIT_KEYS_AUTO : SHARED_UNIT_HOLD_AUTO
+              : keys ? SHARED_UNIT_KEYS : SHARED_UNIT_HOLD;
+            set({ notice: translator()(told) });
             return;
           }
           for (const i of editable) {

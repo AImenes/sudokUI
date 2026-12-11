@@ -690,6 +690,8 @@ const ui: Dictionary = {
   "Multi-select off": "Flervalg av",
   "These cells share a row, column or box, so one digit can't go in all of them. Meant a corner mark? Press and hold the number.": "Disse rutene deler rad, kolonne eller boks, så samme tall kan ikke stå i alle. Mente du et hjørnenotat? Hold inne tallet.",
   "These cells share a row, column or box, so one digit can't go in all of them. Meant a corner mark? Hold Shift as you press the number, or switch to Corner (X).": "Disse rutene deler rad, kolonne eller boks, så samme tall kan ikke stå i alle. Mente du et hjørnenotat? Hold inne Shift mens du trykker tallet, eller bytt til Hjørne (X).",
+  "These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Press and hold the number.": "Disse rutene deler rad, kolonne eller boks, så samme tall kan ikke stå i alle. Ville du stryke over kandidaten? Hold inne tallet.",
+  "These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Hold Shift as you press the number, or switch to Corner (X).": "Disse rutene deler rad, kolonne eller boks, så samme tall kan ikke stå i alle. Ville du stryke over kandidaten? Hold inne Shift mens du trykker tallet, eller bytt til Hjørne (X).",
   "Multi-select on or off: a tap adds or removes a cell, a drag paints": "Flervalg på eller av: et trykk legger til eller tar bort en rute, et drag maler",
   "Touch: hold a number": "Berøring: hold inne et tall",
   "In Digit mode, enter it as a corner mark in the selected cells (not while a digit is armed)": "I siffermodus: skriv det inn som hjørnenotat i de valgte rutene (ikke mens et tall er klart)",

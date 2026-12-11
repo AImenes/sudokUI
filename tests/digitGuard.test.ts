@@ -7,9 +7,10 @@
  * a corner mark), so it places nothing: no digit, no mistake, no move, no
  * Undo step, no mark touched. The notice says so, and how a corner mark is
  * made from where the press came: the key on screen held, or, from the
- * keyboard, whose held key makes none, Shift or Corner mode. The press is
- * never turned into a corner mark itself, so Digit mode never comes to
- * feel like Corner mode. Taking the digit off cells that all hold it,
+ * keyboard, whose held key makes none, Shift or Corner mode. With Auto
+ * candidates on, the hold strikes the candidate out instead, and the
+ * notice says so. The press is never turned into a corner mark itself, so
+ * Digit mode never comes to feel like Corner mode. Taking the digit off cells that all hold it,
  * cells that share nothing (Multi), one cell, the givens in a selection
  * and the other modes are as before.
  */
@@ -64,6 +65,8 @@ const R9C8 = 79;
 
 const HOLD = "These cells share a row, column or box, so one digit can't go in all of them. Meant a corner mark? Press and hold the number.";
 const KEYS = "These cells share a row, column or box, so one digit can't go in all of them. Meant a corner mark? Hold Shift as you press the number, or switch to Corner (X).";
+const HOLD_AUTO = "These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Press and hold the number.";
+const KEYS_AUTO = "These cells share a row, column or box, so one digit can't go in all of them. Meant to strike out the candidate? Hold Shift as you press the number, or switch to Corner (X).";
 
 /** the board and its history, the mistakes counted and the moves sent to be credited */
 const state = () => ({
@@ -187,6 +190,47 @@ describe('Digit mode: one digit into selected cells that share a row, column or 
     );
     useSettings.getState().set({ lang: 'en' });
     expect(g().cells[R5C4].value).toBe(0);
+  });
+
+  it('Auto candidates on: the notice says the hold strikes the candidate out, as it does, on screen and from the keyboard, in all three languages', () => {
+    g().toggleAutoCandidates();
+    expect(g().autoCandidates).toBe(true);
+    g().select([R5C4, R5C5, R5C6], false);
+    const before = state();
+    g().numberKey(5, 'screen');
+    expect(state()).toEqual(before);
+    expect(g().notice).toBe(HOLD_AUTO);
+    g().numberKey(5, 'keyboard');
+    expect(g().notice).toBe(KEYS_AUTO);
+    useSettings.getState().set({ lang: 'nb' });
+    g().numberKey(5, 'screen');
+    expect(g().notice).toBe('Disse rutene deler rad, kolonne eller boks, så samme tall kan ikke stå i alle. Ville du stryke over kandidaten? Hold inne tallet.');
+    g().numberKey(5, 'keyboard');
+    expect(g().notice).toBe(
+      'Disse rutene deler rad, kolonne eller boks, så samme tall kan ikke stå i alle. Ville du stryke over kandidaten? Hold inne Shift mens du trykker tallet, eller bytt til Hjørne (X).'
+    );
+    useSettings.getState().set({ lang: 'es' });
+    g().numberKey(5, 'screen');
+    expect(g().notice).toBe(
+      'Estas casillas comparten fila, columna o caja, así que un mismo número no puede ir en todas. ¿Querías tachar el candidato? Mantén pulsado el número.'
+    );
+    g().numberKey(5, 'keyboard');
+    expect(g().notice).toBe(
+      'Estas casillas comparten fila, columna o caja, así que un mismo número no puede ir en todas. ¿Querías tachar el candidato? Mantén pulsado Shift al pulsar el número, o cambia al modo Esquina (X).'
+    );
+    useSettings.getState().set({ lang: 'en' });
+    expect(state()).toEqual(before);
+    // what the notice says, the hold does (Controls.tsx): 5 struck out of
+    // the cells whose candidate it is, and no corner mark. It is r5c4's
+    // answer, so striking it there is a mistake, as ever
+    g().input(5, 'corner');
+    expect([R5C4, R5C5, R5C6].map((i) => g().cells[i].corner)).toEqual([0, 0, 0]);
+    expect([R5C4, R5C5, R5C6].map((i) => !!(g().cells[i].excluded & bit(5)))).toEqual([true, true, false]);
+    // and with Auto off again, the corner-mark notice
+    g().toggleAutoCandidates();
+    expect(g().autoCandidates).toBe(false);
+    g().numberKey(6, 'screen');
+    expect(g().notice).toBe(HOLD);
   });
 
   it('Shift held (Corner mode while held) and the 450 ms hold still put corner marks into such a selection', () => {
