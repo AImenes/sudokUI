@@ -142,7 +142,12 @@ corner marks added and taken out beside centre marks without the others
 moving, off again drawn as before; a full cell's ink and frames measured
 in the browser's own fonts, at least 4 apart; and, on a 320 px board at
 one device pixel to the pixel, each mark and frame of seven full cells
-drawn alone, every digit lit in turn, with a clean pixel between any two.
+drawn alone, every digit lit in turn, with a clean pixel between any two;
+and a corner 5 above a line of 37, and a 5 and an 8 by a line of 2, as
+the screen draws them at four device pixels to the pixel: each one's ink,
+over its digits' height in its own font, at least 1.28 times under the
+line's (1.29 to 1.34 measured; 1.25 or 1.26 at the sizes before), and
+clear of the line by more than a clean pixel.
 
 **Off, pixel for pixel.** With every change to the kept layout, the
 board with the setting off was screenshotted in main's build (80bf07c)

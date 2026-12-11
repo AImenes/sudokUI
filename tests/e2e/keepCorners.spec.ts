@@ -332,3 +332,85 @@ test.describe('Corner marks keep their place on the smallest board', () => {
     }
   });
 });
+
+/**
+ * A corner 5 directly above a short line, and a 5 and an 8 above and below
+ * a line of one, as the screen draws them: each corner mark's ink, drawn
+ * alone and found by its pixels, is well under the line's, so it reads as
+ * a corner mark and not as a second line of centre marks (corner marks 15,
+ * the line 20: 1 to 1.33), and stands clear above or below it
+ */
+test.describe('Corner marks keep their place, read as corner marks', () => {
+  // four device pixels to the CSS pixel, so a pixel's rounding is a small part of a digit's height
+  test.use({ deviceScaleFactor: 4 });
+
+  test('a corner 5 above a short line, and a 5 and an 8 by a line of one, are drawn well under the line and clear of it', async ({ page }) => {
+    const CASES = [
+      { cell: 37, corner: [5], centre: [3, 7] },
+      { cell: 38, corner: [5, 8], centre: [2] }
+    ];
+    const cells: CellState[] = [...EASY].map((c) => ({ given: c !== '.', value: c === '.' ? 0 : Number(c), corner: 0, center: 0, excluded: 0, colors: [] }));
+    const bits = (ds: number[]) => ds.reduce((m, d) => m | (1 << (d - 1)), 0);
+    for (const c of CASES) cells[c.cell] = { ...cells[c.cell], corner: bits(c.corner), center: bits(c.centre) };
+    await page.addInitScript(() => localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { keepCorners: true }, version: 2 })));
+    await open(page, `#s=${encodePosition(cells, false)}`);
+    await page.evaluate(() => document.fonts.ready);
+    const board = (await page.locator('svg.board').boundingBox())!;
+    const u = board.width / 908;
+    for (const { cell, corner, centre } of CASES) {
+      const clip = { x: board.x + (4 + (cell % 9) * 100) * u, y: board.y + (4 + Math.floor(cell / 9) * 100) * u, width: 100 * u, height: 100 * u };
+      // the cell's texts, in order: its corner marks, then the line; and how tall each one's digits are
+      // in its own font, per pixel of font size (a canvas's measure), so that its ink on the screen gives
+      // the size it is drawn at whatever the digits' shapes
+      const em = await page.locator('svg.board').evaluate((svg, cell) => {
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        const out: number[] = [];
+        for (const t of svg.querySelectorAll('text')) {
+          t.removeAttribute('data-k');
+          const [x, y] = [Number(t.getAttribute('x')) - 4, Number(t.getAttribute('y')) - 4];
+          if (t.closest('mask') || Number(t.getAttribute('font-size')) >= 50 || Math.floor(y / 100) * 9 + Math.floor(x / 100) !== cell) continue;
+          t.setAttribute('data-k', String(out.length));
+          const cs = getComputedStyle(t);
+          ctx.font = `${cs.fontWeight} 200px ${cs.fontFamily}`;
+          const m = ctx.measureText(t.textContent!);
+          out.push((m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 200);
+        }
+        return out;
+      }, cell);
+      expect(em.length).toBe(corner.length + 1);
+      /** the box of the pixels the k-th text of the cell changes, drawn alone, in device pixels */
+      const inkOf = async (k: number) => {
+        const show = async (only: number) => {
+          await page.evaluate((only) => {
+            for (const el of document.querySelectorAll<SVGElement>('svg.board text[data-k]')) el.style.visibility = el.getAttribute('data-k') === String(only) ? '' : 'hidden';
+          }, only);
+          return PNG.sync.read(await page.screenshot({ clip }));
+        };
+        const [bg, img] = [await show(-1), await show(k)];
+        const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+        for (let y = 0; y < img.height; y++)
+          for (let x = 0; x < img.width; x++) {
+            const i = (y * img.width + x) * 4;
+            if (Math.max(...[0, 1, 2].map((c) => Math.abs(img.data[i + c] - bg.data[i + c]))) <= 24) continue;
+            box.x0 = Math.min(box.x0, x);
+            box.x1 = Math.max(box.x1, x);
+            box.y0 = Math.min(box.y0, y);
+            box.y1 = Math.max(box.y1, y);
+          }
+        return { ...box, h: box.y1 - box.y0 + 1 };
+      };
+      const line = await inkOf(corner.length);
+      for (let k = 0; k < corner.length; k++) {
+        const mark = await inkOf(k);
+        const what = `corner ${corner[k]} by the line ${centre.join('')}`;
+        // well under the line, as the screen draws them: drawn at 20 and 15, 1.33, this measures 1.29 to
+        // 1.34 in Inter and DejaVu Sans (a pixel's edge either way); at 22 and 17.5, as before, 1.25 or 1.26
+        expect(line.h / em[corner.length] / (mark.h / em[k]), what).toBeGreaterThanOrEqual(1.28);
+        // and clear of it, above (the 5) or below (the 8), by more than a clean pixel
+        if (corner[k] === 5) expect(line.y0 - mark.y1, what).toBeGreaterThanOrEqual(6);
+        else expect(mark.y0 - line.y1, what).toBeGreaterThanOrEqual(6);
+      }
+      await page.evaluate(() => document.querySelectorAll<SVGElement>('svg.board text[data-k]').forEach((el) => (el.style.visibility = '')));
+    }
+  });
+});
