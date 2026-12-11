@@ -17,7 +17,7 @@ import { walkFrames, drawnLinks } from '../engine/hintFrames';
 import { tilesIn, pointsOf, SIZES } from '../content/hintGeometry';
 import type { ArrowShape, HintDrawing } from '../content/hintGeometry';
 import { SIZE, M, candX, candY, boardDrawing } from './boardLayout';
-import { PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y } from '../content/pencilLayout';
+import { PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, keptLine, markFrame } from '../content/pencilLayout';
 import { MARK } from '../content/hintPalette';
 import { frameMarks, isShade } from '../content/hintMarks';
 import type { BarStyle } from '../content/hintMarks';
@@ -373,7 +373,10 @@ function HintMark({ x, y, kind, inside, part }: { x: number; y: number; kind: st
  * - centre marks only → a centred line while it reads like a note (≤4
  *   digits), the 3×3 grid once it is an exhaustive list (5+);
  * - both layers → corner marks retreat to the cell perimeter and the centre
- *   line keeps the middle.
+ *   line keeps the middle; with "Corner marks keep their place" on, each
+ *   corner mark at its digit's own spot instead (1 2 3 along the top, 4 5 6
+ *   across the middle, 7 8 9 along the bottom) and the line under the
+ *   middle row, so nothing moves as marks come and go.
  */
 /**
  * A line of centre marks. With "Frame highlighted digits" on, the held or
@@ -449,7 +452,9 @@ function renderMarks(
   /** the cell is ringed as a bivalue cell: its two digits a touch heavier */
   pair = false,
   /** the hint marks the cell in its full view: its digits stay on the 3×3 grid through every frame of the walk */
-  promote = false
+  promote = false,
+  /** "Corner marks keep their place" (Settings): beside centre marks, each corner mark at its own spot */
+  keep = false
 ): React.ReactNode {
   const cornerDs = digitsOf(cell.corner);
   const centerDs = digitsOf(cell.center);
@@ -499,6 +504,33 @@ function renderMarks(
     centerDs.length > 0 && centerDs.length <= 4 ? (
       <CentreLine key="cl" x={x + SIZE / 2} y={y + LINE_Y} fontSize={LINE_SIZE} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} />
     ) : null;
+
+  if (cornerDs.length && centerDs.length && keep) {
+    const line = keptLine(centerDs.length);
+    return (
+      <>
+        {cornerDs.map((d) => {
+          const [kx, ky] = keptSpot(d);
+          return (
+            <React.Fragment key={`k${d}`}>
+              {hl(d) && frame && <rect {...markFrame(x + kx, y + ky, KEPT_SIZE)} rx={4.5} fill="none" stroke="var(--accent)" strokeWidth={1.6} />}
+              <text
+                x={x + kx}
+                y={y + ky}
+                textAnchor="middle"
+                fontSize={KEPT_SIZE}
+                fontWeight={hl(d) ? 700 : 600}
+                fill={hl(d) ? 'var(--accent)' : 'var(--cand)'}
+              >
+                {d}
+              </text>
+            </React.Fragment>
+          );
+        })}
+        <CentreLine key="kl" x={x + SIZE / 2} y={y + line.y} fontSize={line.size} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} />
+      </>
+    );
+  }
 
   if (cornerDs.length && centerDs.length) {
     return (
@@ -595,6 +627,7 @@ export function Grid() {
     showConflicts,
     showPoodle,
     frameHighlights,
+    keepCorners,
     highlightBivalue,
     digitTints,
     tintStrength,
@@ -1292,7 +1325,7 @@ export function Grid() {
                   </React.Fragment>
                 ))
               ) : autoCandidates ? null /* every candidate struck: an empty cell, as the status says; the player's own marks stay hidden */ : (
-                renderMarks(cell, x, y, marks, hlDigit, frameHighlights, pairs.has(i), promoted.has(i))
+                renderMarks(cell, x, y, marks, hlDigit, frameHighlights, pairs.has(i), promoted.has(i), keepCorners)
               )}
             </g>
           );

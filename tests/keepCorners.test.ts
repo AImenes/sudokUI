@@ -1,0 +1,398 @@
+/**
+ * "Corner marks keep their place" (Settings; src/state/settings.ts
+ * keepCorners; src/content/pencilLayout.ts, docs/pencil-marks.md): in a cell
+ * with both corner and centre marks, each corner digit at one spot of its
+ * own (1 2 3 along the top, 4 5 6 across the middle, 7 8 9 along the
+ * bottom) and the centre line under the middle row, so nothing moves as
+ * marks come and go. Off, the default, the board and the picture of it are
+ * drawn exactly as before. Here: the layout's rule, each digit's spot
+ * whatever else the cell holds, no two boxes of a cell touching for any
+ * combination of marks, the frames on their own digits, the board and its
+ * picture with the setting off as main drew them, and the setting itself.
+ */
+import { describe, it, expect } from 'vitest';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createHash } from 'node:crypto';
+import { pencilLayout, keptSpot, keptLine, markFrame, KEPT_SIZE, KEPT_LINE_WIDTH } from '../src/content/pencilLayout';
+import type { PictureCell } from '../src/content/boardImage';
+
+const storage = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k)
+};
+const { useGame } = await import('../src/state/gameStore');
+const { useSettings } = await import('../src/state/settings');
+/** the settings a new player starts with, before any test changes them */
+const DEFAULTS = { ...useSettings.getState() };
+const { Grid } = await import('../src/ui/Grid');
+const { positionSvg } = await import('../src/content/boardImage');
+
+const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+const bitsOf = (ds: number[]) => ds.reduce((m, d) => m | (1 << (d - 1)), 0);
+const digitsOf = (mask: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => mask & (1 << (d - 1)));
+const EMPTY = [...EASY].flatMap((c, i) => (c === '.' ? [i] : []));
+/** every centre line of consecutive digits, one to nine of them */
+const WINDOWS: number[][] = [];
+for (let n = 1; n <= 9; n++) for (let s = 1; s + n - 1 <= 9; s++) WINDOWS.push(Array.from({ length: n }, (_, k) => s + k));
+const boardOf = (marks: (k: number) => { corner: number; center: number }): PictureCell[] =>
+  [...EASY].map((c, i) => {
+    const k = EMPTY.indexOf(i);
+    return { given: c !== '.', value: c === '.' ? 0 : Number(c), excluded: 0, colors: [] as number[], ...(k < 0 ? { corner: 0, center: 0 } : marks(k)) };
+  });
+const BOARDS = {
+  // every empty cell with both layers, of a spread of masks
+  mixed: boardOf((k) => ({ corner: ((k * 37) % 511) + 1, center: ((k * 91 + 13) % 511) + 1 })),
+  // all nine corner marks beside every centre line of consecutive digits
+  windows: boardOf((k) => (k < WINDOWS.length ? { corner: 0x1ff, center: bitsOf(WINDOWS[k]) } : { corner: bitsOf([1, 9]), center: bitsOf([4, 5]) })),
+  // a cell of each layout: corner marks alone, centre marks alone (a line, a list), both, none
+  each: boardOf((k) => [{ corner: bitsOf([2, 4, 5]), center: 0 }, { corner: 0, center: bitsOf([3, 8]) }, { corner: 0, center: bitsOf([1, 2, 3, 4, 5, 7]) }, { corner: bitsOf([2, 7]), center: bitsOf([7, 8]) }, { corner: 0, center: 0 }][k % 5])
+};
+const given = (d: number) => [...EASY].indexOf(String(d));
+
+/** the app's board as a server render draws it, with these settings and the given digit `select`ed (its marks lit and framed) */
+function markup(cells: PictureCell[], keep: boolean, select: number | null, more: Record<string, unknown> = {}): string {
+  useSettings.setState({ keepCorners: keep, frameHighlights: true, highlightSameDigit: true, highlightBivalue: false, ...more });
+  // a server render reads the stores' initial state: give it the one set here (as tests/gridDrawing.test.ts does)
+  Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
+  useGame.setState({ cells: cells.map((c) => ({ ...c, colors: [...c.colors] })), autoCandidates: false, hint: null, hintStage: 'hidden', walkIndex: 0, paused: false, won: false, chain: null, selection: select === null ? [] : [select], armedDigit: null });
+  Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
+  // the centre line measures its glyphs in a layout effect, which a server render skips, and says so
+  const error = console.error;
+  console.error = (...args: unknown[]) => {
+    if (!String(args[0]).includes('useLayoutEffect does nothing on the server')) error(...args);
+  };
+  try {
+    return renderToStaticMarkup(React.createElement(Grid));
+  } finally {
+    console.error = error;
+  }
+}
+const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+
+/** a piece of text the board draws in an empty cell, in the cell's own units */
+interface Text {
+  cell: number;
+  x: number;
+  y: number;
+  size: number;
+  weight: number;
+  text: string;
+}
+function texts(html: string): Text[] {
+  return [...html.matchAll(/<text ([^>]*)>([\s\S]*?)<\/text>/g)].flatMap((m) => {
+    const attr = (name: string) => new RegExp(`(?:^| )${name}="([^"]*)"`).exec(m[1])?.[1];
+    const size = Number(attr('font-size'));
+    const x = Number(attr('x')) - 4;
+    const y = Number(attr('y')) - 4;
+    const cell = Math.floor(y / 100) * 9 + Math.floor(x / 100);
+    if (size >= 50 || !(cell >= 0 && cell < 81) || EASY[cell] !== '.') return [];
+    const round = (v: number) => Math.round(v * 1e6) / 1e6;
+    return [{ cell, x: round(x - (cell % 9) * 100), y: round(y - Math.floor(cell / 9) * 100), size, weight: Number(attr('font-weight') ?? 400), text: m[2].replace(/<[^>]+>/g, '') }];
+  });
+}
+const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+
+describe('the layout of a cell’s marks', () => {
+  it('changes only a cell with both layers: their corner marks keep their spots with the setting on, round the edge off', () => {
+    for (let corner = 0; corner < 512; corner++)
+      for (const center of [0, bitsOf([3]), bitsOf([1, 2, 4, 8]), bitsOf([1, 2, 3, 4, 5]), 0x1ff]) {
+        const off = pencilLayout(corner, center);
+        expect(pencilLayout(corner, center, false)).toBe(off);
+        expect(pencilLayout(corner, center, true)).toBe(corner && center ? 'kept' : off);
+        // off, the rule as it was
+        expect(off).toBe(corner && center ? 'edge' : corner ? 'grid' : center ? (digitsOf(center).length <= 4 ? 'line' : 'list') : 'none');
+      }
+  });
+
+  it('gives each corner digit one spot whatever else the cell holds, and the line one place for its length', () => {
+    // every empty cell of a board holds both layers, the corner marks and the
+    // centre marks a different set in each: each digit is drawn at the one
+    // spot, at the one size, in every cell, and the line at its length's
+    const seen = new Map<number, string>();
+    const lines = new Map<number, string>();
+    let cornersDrawn = 0;
+    const boards = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => boardOf((k) => ({ corner: ((k * 37 * seed + seed * 11) % 511) + 1, center: ((k * 91 + 13 * seed) % 511) + 1 })));
+    for (const cells of [...boards, BOARDS.windows]) {
+      const drawn = texts(markup(cells, true, null));
+      for (const cell of EMPTY) {
+        const here = drawn.filter((t) => t.cell === cell);
+        const corner = digitsOf(cells[cell].corner);
+        const centre = digitsOf(cells[cell].center);
+        // the corner marks, each a text of its own, in digit order, then the line
+        expect(here.map((t) => t.text)).toEqual([...corner.map(String), centre.join('')]);
+        for (const t of here.slice(0, corner.length)) {
+          const d = Number(t.text);
+          const at = `${t.x} ${t.y} ${t.size} ${t.weight}`;
+          expect(seen.get(d) ?? at, `corner ${d} beside ${corner.join('')} | ${centre.join('')}`).toBe(at);
+          seen.set(d, at);
+          expect(near(t.x, keptSpot(d)[0]) && near(t.y, keptSpot(d)[1]), `corner ${d}`).toBe(true);
+          expect([t.size, t.weight]).toEqual([KEPT_SIZE, 600]);
+          cornersDrawn++;
+        }
+        const line = here[corner.length];
+        const at = `${line.x} ${line.y} ${line.size}`;
+        expect(lines.get(centre.length) ?? at, `a line of ${centre.length}`).toBe(at);
+        lines.set(centre.length, at);
+        expect(near(line.y, keptLine(centre.length).y) && near(line.size, keptLine(centre.length).size) && line.x === 50).toBe(true);
+      }
+    }
+    expect(seen.size).toBe(9);
+    expect(lines.size).toBe(9);
+    expect(cornersDrawn).toBeGreaterThan(1000);
+    // the spots themselves: three rows of three, the 5 between 4 and 6 directly above the line, 7 8 9 below it
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => keptSpot(d)[0])).toEqual([21, 50, 79, 21, 50, 79, 21, 50, 79]);
+    const [top, middle, bottom] = [keptSpot(2)[1], keptSpot(5)[1], keptSpot(8)[1]];
+    for (let n = 1; n <= 9; n++) {
+      const { size, y } = keptLine(n);
+      expect(middle).toBeLessThan(y - 0.75 * size);
+      expect(y).toBeLessThan(bottom - 0.75 * KEPT_SIZE);
+    }
+    expect(top).toBeLessThan(middle);
+  });
+
+  it('frames the lit digit where it is drawn: a corner mark in its own spot, a centre mark in the line', () => {
+    for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      const html = markup(BOARDS.windows, true, given(d));
+      const frames = [...html.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="4.5" fill="none" stroke="var\(--accent\)"/g)].map((m) => m.slice(1).map(Number));
+      // one in each cell with that corner mark, round the digit's own spot
+      const cornered = BOARDS.windows.filter((c) => c.corner & (1 << (d - 1))).length;
+      const lined = BOARDS.windows.filter((c) => c.center & (1 << (d - 1))).length;
+      expect(frames.length).toBe(cornered);
+      for (const [x, y, w, h] of frames) {
+        const cell = Math.floor((y - 4) / 100) * 9 + Math.floor((x - 4) / 100);
+        const f = markFrame(4 + (cell % 9) * 100 + keptSpot(d)[0], 4 + Math.floor(cell / 9) * 100 + keptSpot(d)[1], KEPT_SIZE);
+        expect([x, y, w, h].map((v) => v.toFixed(2))).toEqual([f.x, f.y, f.width, f.height].map((v) => v.toFixed(2)));
+      }
+      // the digit is lit, bold, in its spot and in every line that holds it
+      const lit = texts(html).filter((t) => t.text === String(d) && t.weight === 700);
+      expect(lit.length).toBe(cornered);
+      expect(lit.every((t) => near(t.x, keptSpot(d)[0]) && near(t.y, keptSpot(d)[1]))).toBe(true);
+      expect(html.match(new RegExp(`<tspan fill="var\\(--accent\\)" font-weight="700"[^>]*>${d}</tspan>`, 'g'))?.length).toBe(lined);
+    }
+  });
+});
+
+/**
+ * Every box a kept cell draws, in the board's units, measured for the
+ * widest digits the board's typefaces draw: DejaVu Sans, the CI's and many a
+ * Linux system's (tests/e2e/ci-fonts.conf), 0.636 em across, bold 0.696,
+ * its ink 0.317 em either side of the middle in bold, 0.75 em tall and
+ * 0.016 below the baseline at most (docs/pencil-marks.md). A digit of the
+ * line is taken as wide as its whole advance; a frame is drawn as the board
+ * draws it, its stroke (1.6) half outside.
+ */
+const EM = { adv: 0.636, bold: 0.696, half: 0.317, up: 0.75, down: 0.016 };
+const STROKE = 0.8;
+type Box = { x0: number; y0: number; x1: number; y1: number; what: string };
+/** how far apart two boxes are: positive when a line parts them, negative when they overlap */
+const apart = (a: Box, b: Box) => Math.max(a.x0 - b.x1, b.x0 - a.x1, a.y0 - b.y1, b.y0 - a.y1);
+
+/** a kept cell's boxes: every corner mark (each at its own spot, so a cell of fewer draws a subset of these), a frame round the lit one, the line's digits and its frame */
+function keptBoxes(centre: number[], lit: number, framed: boolean, pair: boolean, scale = { place: 1, type: 1 }) {
+  const corner: Box[] = [];
+  for (let d = 1; d <= 9; d++) {
+    const [x, y] = keptSpot(d).map((v) => v * scale.place);
+    const e = KEPT_SIZE * scale.type;
+    corner.push({ x0: x - EM.half * e, x1: x + EM.half * e, y0: y - EM.up * e, y1: y + EM.down * e, what: `corner ${d}` });
+    if (d === lit && framed) {
+      const f = markFrame(x, y, e);
+      corner.push({ x0: f.x - STROKE, y0: f.y - STROKE, x1: f.x + f.width + STROKE, y1: f.y + f.height + STROKE, what: `frame of corner ${d}` });
+    }
+  }
+  const { size: raw, y: ly } = keptLine(centre.length);
+  const s = raw * scale.type;
+  const y = ly * scale.place;
+  const k = centre.indexOf(lit);
+  const room = framed && k >= 0 ? 3 * scale.type : 0;
+  const widths = centre.map((d) => (d === lit || pair ? EM.bold : EM.adv) * s);
+  const width = widths.reduce((a, b) => a + b, 0) + (k > 0 ? room : 0) + (k >= 0 && k < centre.length - 1 ? room : 0);
+  let x = 50 * scale.place - width / 2;
+  const line: Box[] = [];
+  centre.forEach((d, i) => {
+    if (i > 0 && (i === k || i === k + 1)) x += room;
+    line.push({ x0: x, x1: x + widths[i], y0: y - EM.up * s, y1: y + EM.down * s, what: `line's ${d}` });
+    if (i === k && framed) line.push({ x0: x - 2 - STROKE, x1: x + widths[i] + 2 + STROKE, y0: y - 0.81 * s - STROKE, y1: y + 0.24 * s + STROKE, what: `frame of the line's ${d}` });
+    x += widths[i];
+  });
+  return { corner, line };
+}
+
+describe('a kept cell, for every combination of marks', () => {
+  it('keeps every box apart from every other, and clear of the cell’s edge and a ringed cell’s ring', () => {
+    let worst = { gap: Infinity, what: '' };
+    let ring = Infinity;
+    let edge = { line: Infinity, frame: Infinity };
+    let configs = 0;
+    const note = (gap: number, what: string) => {
+      if (gap < worst.gap) worst = { gap, what };
+    };
+    for (let centre = 1; centre < 512; centre++) {
+      const ds = digitsOf(centre);
+      for (let lit = 0; lit <= 9; lit++)
+        for (const framed of [true, false])
+          for (const pair of ds.length <= 2 ? [false, true] : [false]) {
+            configs++;
+            const { corner, line } = keptBoxes(ds, lit, framed, pair);
+            // corner marks and their frame among themselves (a frame and its own digit aside)
+            for (let i = 0; i < corner.length; i++)
+              for (let j = i + 1; j < corner.length; j++) {
+                const [a, b] = [corner[i], corner[j]];
+                if (a.what === `frame of ${b.what}` || b.what === `frame of ${a.what}`) continue;
+                note(apart(a, b), `${a.what} | ${b.what}`);
+              }
+            // the line, its frame and all, against every corner mark and its frame (the
+            // line's frame beside its own digits is the line's, as in every layout)
+            for (const a of corner) for (const b of line) note(apart(a, b), `${a.what} | ${b.what} (${ds.join('')})`);
+            // inside the cell: the corner marks, and a line that may wear the ring (two candidates), clear of the ring;
+            // a longer line within 6 of the cell's edge; every frame inside the cell
+            for (const b of [...corner, ...line]) {
+              const room = Math.min(b.x0, b.y0, 100 - b.x1, 100 - b.y1);
+              if (b.what.startsWith('frame')) edge = { ...edge, frame: Math.min(edge.frame, room) };
+              else if (b.what.startsWith('corner') || ds.length <= 2) ring = Math.min(ring, room - 8.75);
+              else edge = { ...edge, line: Math.min(edge.line, room) };
+            }
+          }
+    }
+    expect(configs).toBeGreaterThan(10000);
+    // measured in the browser on the real board, in Inter and DejaVu Sans: 1.4 at the least (docs/pencil-marks.md)
+    expect(worst.gap, worst.what).toBeGreaterThanOrEqual(1);
+    expect(ring).toBeGreaterThanOrEqual(0.75);
+    expect(edge.line).toBeGreaterThanOrEqual(6);
+    expect(edge.frame).toBeGreaterThanOrEqual(3);
+  });
+
+  it('fits the longest line within its width, the framed digit’s room and all', () => {
+    for (let n = 1; n <= 9; n++) {
+      const { size } = keptLine(n);
+      const widest = (n - 1) * EM.adv * size + EM.bold * size + 6;
+      expect(widest, `${n} digits`).toBeLessThanOrEqual(KEPT_LINE_WIDTH);
+      // and no smaller than it must be: the full size while it fits, then a size the width alone sets
+      expect(size).toBeLessThanOrEqual(22);
+      if (n >= 6) expect(size).toBeGreaterThan(13);
+    }
+  });
+});
+
+/**
+ * The board's markup and the picture with the setting off, hashed, as main
+ * drew them before the setting came (80bf07c, the same boards, the same
+ * highlights): off, nothing changes at all
+ */
+const MAIN = {
+  'mixed 0': '1ed7051480da6a04',
+  'mixed 0 frames off': '1ed7051480da6a04',
+  'mixed 1': '069c8a14d2aaafea',
+  'mixed 1 frames off': '472568c39bf751f4',
+  'mixed 5': 'd45b526e608ea58a',
+  'mixed 5 frames off': 'dabcd3cb02d7e3f0',
+  'mixed 8': 'cd65412cd0c4c059',
+  'mixed 8 frames off': '2983fc25e182c8ce',
+  'windows 0': '3517a5fc23965979',
+  'windows 0 frames off': '3517a5fc23965979',
+  'windows 1': 'bdc77eda13cacfdd',
+  'windows 1 frames off': '224d119bddb27d9f',
+  'windows 5': 'c53ef0bda8e98d35',
+  'windows 5 frames off': '1b1cfec10c4be7cc',
+  'windows 8': 'fa71bd86deea01f7',
+  'windows 8 frames off': '01aaa55a04655cc0',
+  'each 0': 'ea14877eaac682c8',
+  'each 0 frames off': 'ea14877eaac682c8',
+  'each 1': 'df0c8b51f76279f2',
+  'each 1 frames off': '0a0d8c7debfe953c',
+  'each 5': 'f8acec7a2e2357ad',
+  'each 5 frames off': '7cd36a7ee3287cc7',
+  'each 8': '78e87435e4edc872',
+  'each 8 frames off': '7967008cc3ccd1c4',
+  'each rings': '0dff277b58f214d8',
+  'mixed picture': 'bd510690156dab45',
+  'windows picture': '332169678f715878',
+  'each picture': '678396d8d2f1fb0a'
+};
+
+describe('with the setting off', () => {
+  it('draws the board and its picture exactly as main did', () => {
+    const out: Record<string, string> = {};
+    for (const [name, cells] of Object.entries(BOARDS))
+      for (const d of [0, 1, 5, 8]) {
+        out[`${name} ${d}`] = hash(markup(cells, false, d ? given(d) : null));
+        out[`${name} ${d} frames off`] = hash(markup(cells, false, d ? given(d) : null, { frameHighlights: false }));
+      }
+    out['each rings'] = hash(markup(BOARDS.each, false, null, { highlightBivalue: true }));
+    for (const [name, cells] of Object.entries(BOARDS)) out[`${name} picture`] = hash(positionSvg({ cells, autoCandidates: false, footer: 'sudokui.app' }));
+    expect(out).toEqual(MAIN);
+  });
+
+  it('draws on, by contrast, only the cells with both layers differently', () => {
+    const on = texts(markup(BOARDS.each, true, null));
+    const off = texts(markup(BOARDS.each, false, null));
+    const both = (cell: number) => !!(BOARDS.each[cell].corner && BOARDS.each[cell].center);
+    expect(on.filter((t) => !both(t.cell))).toEqual(off.filter((t) => !both(t.cell)));
+    expect(on.filter((t) => both(t.cell))).not.toEqual(off.filter((t) => both(t.cell)));
+    // auto candidates draw the engine's candidates on the 3×3 either way
+    useGame.setState({ autoCandidates: true });
+    const auto = (keep: boolean) => {
+      useSettings.setState({ keepCorners: keep });
+      Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
+      useGame.setState({ cells: BOARDS.each.map((c) => ({ ...c, colors: [] })), autoCandidates: true });
+      Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
+      return renderToStaticMarkup(React.createElement(Grid));
+    };
+    expect(auto(true)).toBe(auto(false));
+  });
+});
+
+describe('what the app sends', () => {
+  it('carries nothing of the setting: a report’s board and hint, and a position link, are the same either way', async () => {
+    // a report carries the hint's uniqueness and marks settings alone
+    // (src/ui/report.ts, worker/feedback.ts's closed format), the share and
+    // play lines none (src/state/telemetry.ts): the privacy page says so
+    const { reportBoard, reportHint } = await import('../src/ui/report');
+    const { encodePosition, solvePath } = await import('../src/state/gameStore');
+    const { parseGrid, gridToString } = await import('../src/engine/board');
+    const { solve } = await import('../src/engine/bruteForce');
+    const step = solvePath(EASY)[0];
+    const solution = gridToString(solve(parseGrid(EASY)!)!);
+    const sent = (keep: boolean) => {
+      useSettings.setState({ keepCorners: keep });
+      return JSON.stringify([reportBoard({ puzzle: EASY } as never, BOARDS.mixed as never, false), reportHint(step, solution, true, 'unknown'), encodePosition(BOARDS.mixed as never, false)]);
+    };
+    expect(sent(true)).toBe(sent(false));
+    expect(Object.keys(reportHint(step, solution, true, 'unknown')).sort()).toEqual(['agrees', 'markContract', 'tech', 'text', 'useUniqueness']);
+    useSettings.setState({ keepCorners: false });
+  });
+});
+
+describe('the setting', () => {
+  const KEY = 'sudokui-settings-v1';
+  it('is off by default, and off for settings stored before it came, with no migration', async () => {
+    expect(DEFAULTS.keepCorners).toBe(false);
+    expect(useSettings.persist.getOptions().version).toBe(2);
+    // a player's settings from before: what they hold is read, and the setting
+    // they lack is the default, as when the app starts
+    useSettings.setState(DEFAULTS);
+    storage.set(KEY, JSON.stringify({ state: { theme: 'light', themePicked: true, frameHighlights: false }, version: 2 }));
+    await useSettings.persist.rehydrate();
+    expect(useSettings.getState().keepCorners).toBe(false);
+    expect(useSettings.getState().frameHighlights).toBe(false);
+    // and from the oldest stored settings, through every migration
+    useSettings.setState(DEFAULTS);
+    storage.set(KEY, JSON.stringify({ state: { showTimer: false }, version: 0 }));
+    await useSettings.persist.rehydrate();
+    expect(useSettings.getState().keepCorners).toBe(false);
+  });
+
+  it('is kept once turned on, and read back', async () => {
+    useSettings.setState(DEFAULTS);
+    useSettings.getState().set({ keepCorners: true });
+    expect(JSON.parse(storage.get(KEY)!).state.keepCorners).toBe(true);
+    useSettings.setState({ keepCorners: false });
+    storage.set(KEY, JSON.stringify({ state: { ...JSON.parse(storage.get(KEY)!).state, keepCorners: true }, version: 2 }));
+    await useSettings.persist.rehydrate();
+    expect(useSettings.getState().keepCorners).toBe(true);
+    useSettings.getState().set({ keepCorners: false });
+    expect(JSON.parse(storage.get(KEY)!).state.keepCorners).toBe(false);
+  });
+});

@@ -211,6 +211,15 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         value={s.frameHighlights}
         onChange={(v) => s.set({ frameHighlights: v })}
       />
+      {/* the layout of a cell with both kinds of marks (src/content/pencilLayout.ts), on the board and in its picture */}
+      <Toggle
+        label={t('Corner marks keep their place')}
+        hint={t(
+          'In a cell that also has centre marks, each corner mark stays at its digit’s own spot: 1 2 3 along the top, 4 5 6 across the middle and 7 8 9 along the bottom, with the centre marks under the middle row. Off, they go round the edge in order, and shift when one is added or removed'
+        )}
+        value={s.keepCorners}
+        onChange={(v) => s.set({ keepCorners: v })}
+      />
       <Toggle
         label={t('Highlight cells with two candidates')}
         hint={t(
@@ -608,9 +617,10 @@ export function InfoDialog({
       <p className="dialog-note">
         {rich(
           t(
-            "{digit} places big numbers. {corner} and {centre} are two places to write pencil marks: corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge), centre marks are listed in the middle of the cell. Use either or both; what they mean is yours to decide. {colour} paints cells from a nine-colour palette (a cell can hold several colours)."
+            "{digit} places big numbers. {corner} and {centre} are two places to write pencil marks: corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “{keep}” on in Settings, each keeps a spot of its own), centre marks are listed in the middle of the cell. Use either or both; what they mean is yours to decide. {colour} paints cells from a nine-colour palette (a cell can hold several colours)."
           ),
           {
+            keep: t('Corner marks keep their place'),
             digit: <strong>{t('Digit')}</strong>,
             corner: <strong>{t('Corner')}</strong>,
             centre: <strong>{t('Centre')}</strong>,

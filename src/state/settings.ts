@@ -182,6 +182,16 @@ interface Settings extends ThemeState {
   /** draw a thin frame around highlighted candidates (the held digit's
    *  pencil occurrences) — bold + colour alone can be hard to spot */
   frameHighlights: boolean;
+  /** "Corner marks keep their place": in a cell that also holds centre
+   *  marks, each corner mark stays at its digit's own spot (1 2 3 along the
+   *  top, 4 5 6 across the middle, 7 8 9 along the bottom) with the centre
+   *  line under the middle row, rather than moving round the edge in order
+   *  as marks come and go (src/content/pencilLayout.ts). The board and the
+   *  picture a player shares of it both draw by it. Off by default (the
+   *  owner's call, 10 December 2026), and off for a player whose settings
+   *  were stored before it came: the setting persisted without it reads
+   *  the default, so no board changes until the player turns it on */
+  keepCorners: boolean;
   /** ring every unsolved cell whose marks leave exactly two candidates:
    *  where wings, chains and remote pairs begin, what a stuck player scans
    *  for. A view of the player's own marks (or of the auto candidates),
@@ -260,6 +270,7 @@ export const useSettings = create<Settings>()(
       hideRating: false,
       showPoodle: false,
       frameHighlights: true,
+      keepCorners: false,
       highlightBivalue: false,
       setTracker: false,
       // blue and orange: keys 6 and 2 in Colour mode
