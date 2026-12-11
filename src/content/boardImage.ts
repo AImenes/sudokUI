@@ -43,6 +43,8 @@ export interface PositionPicture {
   footer?: string;
   /** the picture's accessible name; never a technique's name, which the picture does not print */
   title?: string;
+  /** the player's "Corner marks keep their place" (src/state/settings.ts): their marks laid out as their board lays them out */
+  keepCorners?: boolean;
 }
 
 /** a cell without marks */
@@ -55,7 +57,9 @@ const BARE = { corner: 0, center: 0 };
  * player's own corner and centre marks, whatever the marks' contract, laid
  * out as the board lays them out (`marks`); and, either way, every digit
  * the hint marks in the frame shown, as the board adds them (a mark with
- * no digit says nothing). With the candidates off, only those digits
+ * no digit says nothing). With the candidates off, only those digits. A
+ * cell with both layers follows the player's "Corner marks keep their
+ * place" (`keepCorners`), as their board does
  */
 export function pictureOf(p: PositionPicture): BoardPicture {
   const solved = (cell: number) => p.cells[cell].value > 0;
@@ -73,6 +77,7 @@ export function pictureOf(p: PositionPicture): BoardPicture {
     values: p.cells.map((c) => c.value).join(''),
     cands: shown.map((mask, cell) => (solved(cell) ? 0 : [...(marks.get(cell)?.keys() ?? [])].reduce((m, d) => m | bit(d), mask))),
     ...(own ? { marks: p.cells.map((c) => (c.value ? BARE : { corner: c.corner, center: c.center })) } : {}),
+    ...(own && p.keepCorners ? { keepCorners: true } : {}),
     step: p.step ?? null
   };
 }

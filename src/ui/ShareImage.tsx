@@ -19,6 +19,7 @@ import { svgToPng } from './boardPng';
 import { sendFile, saveFile, copyImage, canCopyImage } from './send';
 import type { Sent } from './send';
 import { useT } from '../content/i18n';
+import { useSettings } from '../state/settings';
 
 export { IMAGE_KEY, readChoice, keepFooter, canSharePicture } from './imageChoice';
 export type { ImageChoice } from './imageChoice';
@@ -52,6 +53,8 @@ export function ShareImage({
   // the tick for what the empty cells draw, only when they draw something:
   // named for it, the auto candidates or the player's own marks
   const marked = hasMarksToDraw(cells, autoCandidates);
+  // the marks laid out as the player's board lays them out
+  const keepCorners = useSettings((s) => s.keepCorners);
   const svg = useMemo(
     () =>
       positionSvg({
@@ -62,9 +65,10 @@ export function ShareImage({
         step,
         frame,
         footer: choice.footer ? footer : undefined,
-        title: t('Picture of a sudoku board')
+        title: t('Picture of a sudoku board'),
+        keepCorners
       }),
-    [cells, autoCandidates, choice, coloured, step, frame, footer, t]
+    [cells, autoCandidates, choice, coloured, step, frame, footer, t, keepCorners]
   );
   const preview = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, [svg]);
   // the PNG, made as soon as the picture changes, so a tap has it at hand

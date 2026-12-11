@@ -274,6 +274,19 @@ describe('a kept cell, for every combination of marks', () => {
       if (n >= 6) expect(size).toBeGreaterThan(13);
     }
   });
+
+  it('keeps them apart in the picture a player shares too, where the marks are drawn a touch smaller for the cell', () => {
+    // the picture's cell is 60 and its candidates 13 where the board's are 23 (src/content/boardSvg.ts PLACE, TYPE): no frames
+    const scale = { place: 0.6, type: 13 / 23 };
+    let worst = Infinity;
+    for (let centre = 1; centre < 512; centre++) {
+      const { corner, line } = keptBoxes(digitsOf(centre), 0, false, false, scale);
+      const all = [...corner, ...line];
+      for (let i = 0; i < all.length; i++)
+        for (let j = i + 1; j < all.length; j++) if (!(all[i].what.startsWith('line') && all[j].what.startsWith('line'))) worst = Math.min(worst, apart(all[i], all[j]) / 0.6);
+    }
+    expect(worst).toBeGreaterThanOrEqual(1);
+  });
 });
 
 /**
@@ -323,6 +336,8 @@ describe('with the setting off', () => {
     out['each rings'] = hash(markup(BOARDS.each, false, null, { highlightBivalue: true }));
     for (const [name, cells] of Object.entries(BOARDS)) out[`${name} picture`] = hash(positionSvg({ cells, autoCandidates: false, footer: 'sudokui.app' }));
     expect(out).toEqual(MAIN);
+    // and the picture says nothing of the setting: off, as before it came
+    for (const cells of Object.values(BOARDS)) expect(positionSvg({ cells, autoCandidates: false, keepCorners: false })).toBe(positionSvg({ cells, autoCandidates: false }));
   });
 
   it('draws on, by contrast, only the cells with both layers differently', () => {

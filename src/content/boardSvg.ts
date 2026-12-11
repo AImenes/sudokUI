@@ -20,7 +20,7 @@ import { PALETTE, PALETTE_OPACITY } from './playerColours';
 import type { EarlierStep } from './earlier';
 import type { Frame } from '../engine/hintFrames';
 import { drawnLinks, labelsAt } from '../engine/hintFrames';
-import { pencilLayout, digitShown, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y } from './pencilLayout';
+import { pencilLayout, digitShown, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, keptLine } from './pencilLayout';
 
 interface TruthWords {
   isTrue: string;
@@ -70,7 +70,12 @@ export interface PencilMarks {
  * its marks and the digits a hint marks there, which a cell the hint marks
  * draws on the 3×3 grid
  */
-export type BoardPicture = Omit<Example, 'step'> & { step?: Step | null; marks?: readonly PencilMarks[] };
+export type BoardPicture = Omit<Example, 'step'> & {
+  step?: Step | null;
+  marks?: readonly PencilMarks[];
+  /** the player's "Corner marks keep their place" (src/state/settings.ts keepCorners): their marks drawn as their board draws them */
+  keepCorners?: boolean;
+};
 
 /** what a picture of the board adds to an example's diagram (src/content/boardImage.ts) */
 export interface BoardOptions {
@@ -182,16 +187,18 @@ const digitsIn = (mask: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => mas
  * them (src/ui/Grid.tsx renderMarks): corner marks alone on the 3×3 grid,
  * a little bold; centre marks alone a line up to four digits, and from five
  * on the 3×3 grid; both layers, the corner marks round the edge and the
- * centre marks a line between them, smaller from five. The board's places
- * and its sizes, scaled as the candidates are
+ * centre marks a line between them, smaller from five; or, with "Corner
+ * marks keep their place" on (`keep`), each corner mark at its own spot
+ * and the line under the middle row. The board's places and its sizes,
+ * scaled as the candidates are
  */
-function pencilTexts(cell: number, m: PencilMarks): string[] {
+function pencilTexts(cell: number, m: PencilMarks, keep: boolean): string[] {
   const at = (d: number, cls: string) => `<text x="${f(candX({ cell, digit: d }))}" y="${f(candY({ cell, digit: d }) + 4.4)}" class="${cls}">${d}</text>`;
   const line = (ds: number[], y: number, size?: number) =>
     `<text x="${f(cellX(cell) + S / 2)}" y="${f(cellY(cell) + y * PLACE)}" class="cl"${size ? ` style="font-size:${f(size * TYPE)}px"` : ''}>${ds.join('')}</text>`;
   const corner = digitsIn(m.corner);
   const centre = digitsIn(m.center);
-  switch (pencilLayout(m.corner, m.center)) {
+  switch (pencilLayout(m.corner, m.center, keep)) {
     case 'grid':
       return corner.map((d) => at(d, 'cc'));
     case 'list':
@@ -205,6 +212,16 @@ function pencilTexts(cell: number, m: PencilMarks): string[] {
           .map((d, i) => `<text x="${f(cellX(cell) + PERIMETER[i][0] * PLACE)}" y="${f(cellY(cell) + PERIMETER[i][1] * PLACE)}" class="ce">${d}</text>`),
         centre.length <= 4 ? line(centre, LINE_Y) : line(centre, LONG_LINE_Y, longLineSize(centre.length))
       ];
+    case 'kept': {
+      const kept = keptLine(centre.length);
+      return [
+        ...corner.map((d) => {
+          const [x, y] = keptSpot(d);
+          return `<text x="${f(cellX(cell) + x * PLACE)}" y="${f(cellY(cell) + y * PLACE)}" class="ck">${d}</text>`;
+        }),
+        line(centre, kept.y, kept.size)
+      ];
+    }
     default:
       return [];
   }
@@ -216,6 +233,8 @@ function pencilTexts(cell: number, m: PencilMarks): string[] {
  * centre line, at the board's sizes, scaled as the candidates are
  */
 const PENCIL_CSS = `.cc{font-size:13px;font-weight:600;fill:#5d6577}.ce{font-size:${f(EDGE_SIZE * TYPE)}px;font-weight:600;fill:#5d6577}.cl{font-size:${f(LINE_SIZE * TYPE)}px;fill:#5d6577}`;
+/** and a corner mark in its kept spot, only in a picture that has one */
+const KEPT_CSS = `.ck{font-size:${f(KEPT_SIZE * TYPE)}px;font-weight:600;fill:#5d6577}`;
 
 /**
  * The example as an SVG document. `title` becomes the image's accessible
@@ -409,7 +428,7 @@ export function boardSvg(example: BoardPicture, title: string, opts: BoardOption
     }
     const own = pencil?.[cell];
     if (own && !promoted(cell)) {
-      texts.push(...pencilTexts(cell, own));
+      texts.push(...pencilTexts(cell, own, !!example.keepCorners));
       continue;
     }
     for (let digit = 1; digit <= 9; digit++) {
@@ -593,7 +612,7 @@ export function boardSvg(example: BoardPicture, title: string, opts: BoardOption
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOARD_SIZE} ${height}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
-<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}.giv{font-size:34px;font-weight:700;fill:#1b2233}.ent{font-size:34px;font-weight:600;fill:#2f6fd0}.cd{font-size:13px;fill:#5d6577}${pencil ? PENCIL_CSS : ''}.mk{font-size:12.5px;font-weight:700;fill:${P.onFill}}.rm{font-size:12.5px;font-weight:700;fill:${P.inRing}}.lab{font-size:12px;fill:#7a8294}${sets.tabs.some((t) => tints.has(t.set)) ? `.tab{font-size:${f(MARK.tabLetter * (MARK.tabLarge / MARK.tab) * S)}px;font-weight:700;fill:#ffffff}` : ''}.ko text{fill:#000!important;stroke:#000;stroke-width:max(.12em,2.4px);stroke-linejoin:round}${opts.footer ? '.ft{font-size:15px;font-weight:600;fill:#5d6577}' : ''}</style>
+<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}.giv{font-size:34px;font-weight:700;fill:#1b2233}.ent{font-size:34px;font-weight:600;fill:#2f6fd0}.cd{font-size:13px;fill:#5d6577}${pencil ? PENCIL_CSS : ''}${pencil && example.keepCorners && pencil.some((m) => m.corner && m.center) ? KEPT_CSS : ''}.mk{font-size:12.5px;font-weight:700;fill:${P.onFill}}.rm{font-size:12.5px;font-weight:700;fill:${P.inRing}}.lab{font-size:12px;fill:#7a8294}${sets.tabs.some((t) => tints.has(t.set)) ? `.tab{font-size:${f(MARK.tabLetter * (MARK.tabLarge / MARK.tab) * S)}px;font-weight:700;fill:#ffffff}` : ''}.ko text{fill:#000!important;stroke:#000;stroke-width:max(.12em,2.4px);stroke-linejoin:round}${opts.footer ? '.ft{font-size:15px;font-weight:600;fill:#5d6577}' : ''}</style>
 <rect width="${BOARD_SIZE}" height="${height}" rx="8" fill="#f5f6fa"/>
 ${parts.join('\n')}
 </svg>
