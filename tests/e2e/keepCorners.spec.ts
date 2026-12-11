@@ -3,11 +3,13 @@
  * build (src/content/pencilLayout.ts, docs/pencil-marks.md): turned on in
  * Settings, a cell with centre marks keeps each corner mark at its digit's
  * own spot as other corner marks come and go, and its centre line where it
- * was; nothing in the cell touches anything else, the frames of a lit digit
- * included, in the fonts the browser has; off again, the cell is drawn as
- * it was before.
+ * was; nothing in the cell comes near anything else, the frames of a lit
+ * digit included, in the fonts the browser has, and on the smallest board
+ * a clean pixel parts any two; off again, the cell is drawn as it was
+ * before.
  */
 import { test, expect, Page } from '@playwright/test';
+import { PNG } from 'pngjs';
 import { encodePosition } from '../../src/state/positionCode';
 import type { CellState } from '../../src/state/gameStore';
 
@@ -142,7 +144,7 @@ test.describe('Corner marks keep their place', () => {
     const [two, seven, line] = [spotOf(kept, '2'), spotOf(kept, '7'), spotOf(kept, '36')];
     // 2 in the top row's middle, 7 at the bottom left, the line between
     expect(two![0]).toBe(50);
-    expect(seven![0]).toBe(21);
+    expect(seven![0]).toBe(22);
     expect(two![1]).toBeLessThan(line![1]);
     expect(line![1]).toBeLessThan(seven![1]);
 
@@ -218,7 +220,114 @@ test.describe('Corner marks keep their place', () => {
         await expect.poll(async () => (await closest(page, cell)).frames, `lit ${lit} in cell ${cell}`).toBe(lit ? (inLine ? 2 : 1) : 0);
         const { least, boxes } = await closest(page, cell);
         expect(boxes).toBeGreaterThanOrEqual(cell === 0 ? 18 : 13);
-        expect(least, `lit ${lit} in cell ${cell}`).toBeGreaterThan(0.5);
+        // in the board's units (a cell is 100): 4.35 at the least in Inter and DejaVu Sans (docs/pencil-marks.md)
+        expect(least, `lit ${lit} in cell ${cell}`).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+});
+
+/**
+ * The smallest board the app draws: a 320 px phone at one device pixel to
+ * the CSS pixel, where a board unit is a third of a pixel. Each digit and
+ * each frame a kept cell draws is drawn alone and screenshotted, and its
+ * ink (every pixel it changes) compared with every other's: at least one
+ * clean pixel between any two, a frame and its own digit, and the line's
+ * frame and its own line, aside
+ */
+test.describe('Corner marks keep their place on the smallest board', () => {
+  test.use({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+
+  test('leaves a clean pixel between any two marks or frames of a kept cell, every digit lit in turn', async ({ page }) => {
+    test.setTimeout(120_000);
+    // row 5's empty cells, r5c2 to r5c8, each with all nine corner marks and a centre line that brings
+    // a lit digit's two frames, or a frame and a digit, as close as they come (tests/keepCorners.test.ts)
+    const CELLS = [37, 38, 39, 40, 41, 42, 43];
+    const LINES = [[5], [8], [1, 2, 3, 4, 5, 6, 7, 8, 9], [7, 8], [3, 4], [4, 5, 6], [1, 2]];
+    const cells: CellState[] = [...EASY].map((c) => ({ given: c !== '.', value: c === '.' ? 0 : Number(c), corner: 0, center: 0, excluded: 0, colors: [] }));
+    CELLS.forEach((cell, k) => (cells[cell] = { ...cells[cell], corner: 0x1ff, center: LINES[k].reduce((m, d) => m | (1 << (d - 1)), 0) }));
+    await page.addInitScript(() =>
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { keepCorners: true, frameHighlights: true }, version: 2 }))
+    );
+    await open(page, `#s=${encodePosition(cells, false)}`);
+    await page.evaluate(() => document.fonts.ready);
+    const board = (await page.locator('svg.board').boundingBox())!;
+    const u = board.width / 908;
+    // a board unit is a third of a pixel or less here
+    expect(u).toBeLessThan(0.36);
+    const clip = { x: board.x + (4 + 1 * 100) * u, y: board.y + (4 + 4 * 100) * u, width: 7 * 100 * u, height: 100 * u };
+
+    for (let lit = 1; lit <= 9; lit++) {
+      await select(page, [...EASY].indexOf(String(lit)));
+      // a frame round the corner mark in every cell, and round the line's digit where the line holds it
+      const want = CELLS.length + LINES.filter((l) => l.includes(lit)).length;
+      await expect
+        .poll(() => page.locator('svg.board rect[fill="none"][stroke="var(--accent)"]').count(), `frames with ${lit} lit`)
+        .toBeGreaterThanOrEqual(want);
+      // every mark and frame of the cells, numbered within its cell: k-th of each cell drawn together
+      const kinds = await page.locator('svg.board').evaluate((svg, CELLS) => {
+        const out: string[][] = CELLS.map(() => []);
+        const cellOf = (x: number, y: number) => CELLS.indexOf(Math.floor((y - 4) / 100) * 9 + Math.floor((x - 4) / 100));
+        for (const el of svg.querySelectorAll('[data-k]')) el.removeAttribute('data-k');
+        for (const t of svg.querySelectorAll('text')) {
+          if (t.closest('mask') || Number(t.getAttribute('font-size')) >= 50) continue;
+          const c = cellOf(Number(t.getAttribute('x')), Number(t.getAttribute('y')));
+          if (c < 0) continue;
+          t.setAttribute('data-k', String(out[c].length));
+          out[c].push(t.querySelector('tspan') ? 'line' : `corner ${t.textContent}`);
+        }
+        for (const r of svg.querySelectorAll('rect')) {
+          if (r.closest('mask') || r.getAttribute('fill') !== 'none' || r.getAttribute('stroke') !== 'var(--accent)') continue;
+          const b = r.getBBox();
+          const c = cellOf(b.x + b.width / 2, b.y + b.height / 2);
+          if (c < 0) continue;
+          r.setAttribute('data-k', String(out[c].length));
+          out[c].push(r.classList.contains('centre-frame') ? 'line frame' : 'corner frame');
+        }
+        return out;
+      }, CELLS);
+      const shoot = async (k: number) => {
+        await page.evaluate((k) => {
+          for (const el of document.querySelectorAll<SVGElement>('svg.board [data-k]')) el.style.visibility = el.getAttribute('data-k') === String(k) ? '' : 'hidden';
+        }, k);
+        return PNG.sync.read(await page.screenshot({ clip }));
+      };
+      const bg = await shoot(-1);
+      const bg2 = await shoot(-1);
+      const most = Math.max(...kinds.map((k) => k.length));
+      // ink[cell][k]: the pixels the k-th thing of a cell changes, as x * 1000 + y
+      const ink: number[][][] = CELLS.map(() => []);
+      for (let k = 0; k < most; k++) {
+        const img = await shoot(k);
+        for (let y = 0; y < img.height; y++)
+          for (let x = 0; x < img.width; x++) {
+            const i = (y * img.width + x) * 4;
+            const steady = bg.data[i] === bg2.data[i] && bg.data[i + 1] === bg2.data[i + 1] && bg.data[i + 2] === bg2.data[i + 2];
+            const d = Math.max(...[0, 1, 2].map((c) => Math.abs(img.data[i + c] - bg.data[i + c])));
+            const c = Math.min(CELLS.length - 1, Math.floor(x / (img.width / CELLS.length)));
+            if (steady && d > 24 && k < kinds[c].length) (ink[c][k] ??= []).push(x * 1000 + y);
+          }
+      }
+      await shoot(-2).then(() => page.evaluate(() => document.querySelectorAll<SVGElement>('svg.board [data-k]').forEach((el) => (el.style.visibility = ''))));
+      for (let c = 0; c < CELLS.length; c++) {
+        const what = kinds[c];
+        // every digit and frame has ink of its own
+        for (let k = 0; k < what.length; k++) expect(ink[c][k]?.length ?? 0, `${what[k]} in r5c${c + 2}, ${lit} lit`).toBeGreaterThan(0);
+        for (let a = 0; a < what.length; a++)
+          for (let b = a + 1; b < what.length; b++) {
+            const own = (p: string, q: string) => (p === 'corner frame' && q === `corner ${lit}`) || (p === 'line frame' && q === 'line');
+            if (own(what[a], what[b]) || own(what[b], what[a])) continue;
+            // the least distance between their pixels, across or down or diagonally: 2 leaves a clean pixel between
+            let least = Infinity;
+            const there = new Set(ink[c][b]);
+            for (const p of ink[c][a]) {
+              const [x, y] = [Math.floor(p / 1000), p % 1000];
+              for (let r = 0; r < Math.min(least, 2); r++)
+                for (let dx = -r; dx <= r; dx++)
+                  for (let dy = -r; dy <= r; dy++) if (there.has((x + dx) * 1000 + y + dy)) least = Math.min(least, Math.max(Math.abs(dx), Math.abs(dy)));
+            }
+            expect(least, `${what[a]} and ${what[b]} in r5c${c + 2} (line ${LINES[c].join('')}), ${lit} lit`).toBeGreaterThanOrEqual(2);
+          }
       }
     }
   });

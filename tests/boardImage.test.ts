@@ -25,6 +25,7 @@ import type { PictureCell } from '../src/content/boardImage';
 import { candidateLists } from '../src/content/textGrid';
 import { PALETTE } from '../src/content/playerColours';
 import { frameMarks } from '../src/content/hintMarks';
+import { keptSpot, keptLine } from '../src/content/pencilLayout';
 import { walkFrames, drawnLinks } from '../src/engine/hintFrames';
 import { TECHS, type Tech } from '../src/engine/ratings';
 import { parseGrid, bit, emptyGrid, setValue } from '../src/engine/board';
@@ -286,7 +287,7 @@ describe('a picture of the board', () => {
       const grid = picture.find((t) => t.cell === LAYOUTS.grid.cell)!.size;
       // both layers: 2 in the top row's middle, 7 at the bottom left, the line between the middle row and the bottom one
       expect(at('edge').map((t) => t.text)).toEqual(['2', '7', '78']);
-      expect(at('edge').map((t) => [t.x, t.y].map((v) => Math.round(v * 100)))).toEqual([[50, 23], [21, 90], [50, 68]]);
+      expect(at('edge').map((t) => [t.x, t.y].map((v) => Math.round(v * 100)))).toEqual([keptSpot(2), keptSpot(7), [50, keptLine(2).y]].map((p) => p.map(Math.round)));
       expect(at('edgeList').map((t) => t.text)).toEqual(['1', '5', '234578']);
       expect(at('edgeList')[1].y).toBeLessThan(at('edgeList')[2].y - at('edgeList')[2].size * 0.75);
       // the other layouts as they were

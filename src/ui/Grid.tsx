@@ -17,7 +17,7 @@ import { walkFrames, drawnLinks } from '../engine/hintFrames';
 import { tilesIn, pointsOf, SIZES } from '../content/hintGeometry';
 import type { ArrowShape, HintDrawing } from '../content/hintGeometry';
 import { SIZE, M, candX, candY, boardDrawing } from './boardLayout';
-import { PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, keptLine, markFrame } from '../content/pencilLayout';
+import { PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, keptLine, markFrame, KEPT_FRAME_EM } from '../content/pencilLayout';
 import { MARK } from '../content/hintPalette';
 import { frameMarks, isShade } from '../content/hintMarks';
 import type { BarStyle } from '../content/hintMarks';
@@ -376,7 +376,9 @@ function HintMark({ x, y, kind, inside, part }: { x: number; y: number; kind: st
  *   line keeps the middle; with "Corner marks keep their place" on, each
  *   corner mark at its digit's own spot instead (1 2 3 along the top, 4 5 6
  *   across the middle, 7 8 9 along the bottom) and the line under the
- *   middle row, so nothing moves as marks come and go.
+ *   middle row, so while the cell holds both layers no corner mark moves
+ *   as marks come and go (its first centre mark, or its last, moves them
+ *   between the 3×3 grid and those spots).
  */
 /**
  * A line of centre marks. With "Frame highlighted digits" on, the held or
@@ -384,7 +386,26 @@ function HintMark({ x, y, kind, inside, part }: { x: number; y: number; kind: st
  * the box is measured on the drawn glyph (exact in every font, and again
  * once the web fonts have loaded), and the digit is given a little room
  */
-function CentreLine({ x, y, fontSize, fontWeight, ds, hlDigit, frame }: { x: number; y: number; fontSize: number; fontWeight?: number; ds: number[]; hlDigit: number; frame: boolean }) {
+function CentreLine({
+  x,
+  y,
+  fontSize,
+  fontWeight,
+  ds,
+  hlDigit,
+  frame,
+  frameEm = 1.05
+}: {
+  x: number;
+  y: number;
+  fontSize: number;
+  fontWeight?: number;
+  ds: number[];
+  hlDigit: number;
+  frame: boolean;
+  /** how tall the frame is, in em from 0.81 above the baseline: a kept cell's is shorter (KEPT_FRAME_EM) */
+  frameEm?: number;
+}) {
   const ref = useRef<SVGTextElement>(null);
   const font = useSettings((s) => s.font);
   const k = frame ? ds.indexOf(hlDigit) : -1;
@@ -418,7 +439,7 @@ function CentreLine({ x, y, fontSize, fontWeight, ds, hlDigit, frame }: { x: num
           x={box.x - 2}
           y={y - fontSize * 0.81}
           width={box.width + 4}
-          height={fontSize * 1.05}
+          height={fontSize * frameEm}
           rx={5}
           fill="none"
           stroke="var(--accent)"
@@ -527,7 +548,7 @@ function renderMarks(
             </React.Fragment>
           );
         })}
-        <CentreLine key="kl" x={x + SIZE / 2} y={y + line.y} fontSize={line.size} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} />
+        <CentreLine key="kl" x={x + SIZE / 2} y={y + line.y} fontSize={line.size} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} frameEm={KEPT_FRAME_EM} />
       </>
     );
   }
