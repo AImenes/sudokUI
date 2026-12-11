@@ -3,13 +3,18 @@
 // candidate tools (hint, check, auto candidates, fill, convert).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
-import { useGame, EntryMode, useResting, digitsDone } from '../state/gameStore';
+import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../state/gameStore';
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
 import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
 import { useMedia, PHONE } from './useMedia';
+
+/** a touch screen is the main way in: a phone or a tablet, not a laptop with a touch screen (as send.ts tells it) */
+function touchFirst(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+}
 
 function eraseTitle(t: Translator, mode: EntryMode, auto: boolean): string {
   if (mode === 'color') return t('Erase colours in selected cells (Backspace) · W wipes everything');
@@ -413,14 +418,26 @@ export function Controls({
             onPointerLeave={(e) => releaseKey(d, false, e.timeStamp)}
             onPointerCancel={(e) => releaseKey(d, false, e.timeStamp)}
             onContextMenu={(e) => e.preventDefault()}
+            // Enter clicks the focused key as it goes down, Space as it
+            // comes up: the click they bring is the keyboard's (keyTap.ts)
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') keyTaps.keyed(d, e.timeStamp);
+            }}
+            onKeyUp={(e) => {
+              if (e.key === ' ') keyTaps.keyed(d, e.timeStamp);
+            }}
             onClick={(e) => {
               // a pointer press was handled above, however long it lasted;
               // the keyboard and assistive technology enter here, and so
               // does a tap whose lift did not count (keyTap.ts). Which of
               // them it is tells what a press that enters nothing says: a
-              // key held down makes no corner mark
+              // key held down on the keyboard makes no corner mark. A click
+              // that comes alone (a screen reader's) goes by the device: on
+              // a touch screen first, a screen reader passes a hold on to
+              // the key, and a computer has Shift and X
+              const from = keyTaps.source(d, e.timeStamp);
+              const via: NumberPress = from === 'pointer' || (from === 'alone' && touchFirst()) ? 'screen' : 'keyboard';
               const pressed = keyTaps.pressing === d;
-              const via = keyTaps.fromPointer(d, e.timeStamp) ? 'screen' : 'keyboard';
               if (!keyTaps.click(d, e.timeStamp)) return;
               if (pressed) endHold();
               numberKey(d, via);

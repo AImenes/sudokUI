@@ -8,8 +8,9 @@
  * a corner mark is made. Held, the key puts the corner marks in. Cells that
  * share nothing (Multi) take the digit as before. From the keyboard, where
  * a held key makes no corner mark, the notice points to Shift and to
- * Corner mode. On a short phone the notice stands clear of the keys it
- * says to hold (src/ui/toastPlace.ts).
+ * Corner mode; a screen reader's click, which comes with no press and no
+ * key, goes by the device. On a short phone the notice stands clear of the
+ * keys it says to hold (src/ui/toastPlace.ts).
  */
 import { test, expect, Page } from '@playwright/test';
 
@@ -184,6 +185,33 @@ for (const [width, height, name] of [
     });
   });
 
+test.describe('phone, 390 x 844, a screen reader', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('a click on a key on screen that comes with no press and no key (a screen reader’s) gets the words for the screen; Enter on the key, from a keyboard, the keyboard’s', async ({ page }) => {
+    await open(page);
+    await touchDrag(page, BOX5[0], BOX5[2]);
+    await expect(page.locator('#board-status')).toHaveText('3 cells selected.');
+    const before = await saved(page, BOX5);
+    await page.locator('.num-btn', { hasText: /^5$/ }).dispatchEvent('click');
+    await expect(notice(page)).toHaveText(HOLD);
+    await page.locator('.num-btn', { hasText: /^6$/ }).focus();
+    await page.keyboard.press('Enter');
+    await expect(notice(page)).toHaveText(KEYS);
+    // Space presses a key that Tab brought focus to (shortcutKeys.ts)
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.num-btn', { hasText: /^7$/ })).toBeFocused();
+    await page.locator('.num-btn', { hasText: /^5$/ }).dispatchEvent('click');
+    await expect(notice(page)).toHaveText(HOLD);
+    await page.keyboard.press('Space');
+    await expect(notice(page)).toHaveText(KEYS);
+    // and a screen reader's click again, after the keys
+    await page.locator('.num-btn', { hasText: /^5$/ }).dispatchEvent('click');
+    await expect(notice(page)).toHaveText(HOLD);
+    expect(await saved(page, BOX5)).toEqual(before);
+  });
+});
+
 test.describe('desktop, 1280 x 800', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -207,6 +235,12 @@ test.describe('desktop, 1280 x 800', () => {
     // and pressed with Enter: the keyboard's
     await page.locator('.num-btn', { hasText: /^4$/ }).focus();
     await page.keyboard.press('Enter');
+    await expect(notice(page)).toHaveText(KEYS);
+    // a screen reader's click on a computer (one in browse mode): no press
+    // and no key reach the page, and the keyboard's words fit it
+    await page.locator('.num-btn', { hasText: /^6$/ }).click();
+    await expect(notice(page)).toHaveText(HOLD);
+    await page.locator('.num-btn', { hasText: /^7$/ }).dispatchEvent('click');
     await expect(notice(page)).toHaveText(KEYS);
     expect(await saved(page, BOX5)).toEqual(before);
     await expect(status).toHaveText('3 cells selected.');

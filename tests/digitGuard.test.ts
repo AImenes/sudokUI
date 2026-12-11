@@ -345,20 +345,27 @@ describe('Digit mode: what stays as it was', () => {
 });
 
 describe('where a press on a key on screen came from (keyTap.ts)', () => {
-  it('a pointer’s press, under way or just ended, is the screen’s; a click with none before it is the keyboard’s', () => {
+  it('a pointer’s press, under way or just ended, is the pointer’s; Enter or Space on the key is the keyboard’s; a click with neither comes alone', () => {
     const gate = new TapGate<number>();
-    // Enter or Space on the focused key: a click alone
-    expect(gate.fromPointer(5, 100)).toBe(false);
+    // a screen reader's click: no press, no key
+    expect(gate.source(5, 100)).toBe('alone');
     expect(gate.click(5, 100)).toBe(true);
+    // Enter on the focused key: it clicks as it goes down
+    gate.keyed(5, 150);
+    expect(gate.source(5, 150)).toBe('keys');
+    expect(gate.source(4, 150)).toBe('alone');
+    expect(gate.click(5, 150)).toBe(true);
+    // the click it brought has come: one after it is alone again
+    expect(gate.source(5, 160)).toBe('alone');
     // a press under way, its click before the lift
     gate.down(5);
-    expect(gate.fromPointer(5, 200)).toBe(true);
-    expect(gate.fromPointer(4, 200)).toBe(false);
+    expect(gate.source(5, 200)).toBe('pointer');
+    expect(gate.source(4, 200)).toBe('alone');
     gate.up(5, false, 210);
     // its click after a pointerleave that came first: still the pointer's
-    expect(gate.fromPointer(5, 400)).toBe(true);
+    expect(gate.source(5, 400)).toBe('pointer');
     expect(gate.click(5, 400)).toBe(true);
     // long after, a click alone again
-    expect(gate.fromPointer(5, 3000)).toBe(false);
+    expect(gate.source(5, 3000)).toBe('alone');
   });
 });

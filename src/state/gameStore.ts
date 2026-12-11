@@ -55,7 +55,10 @@ export type EntryMode = 'digit' | 'corner' | 'center' | 'color';
  * Where a number press came from (input, numberKey): a key on screen
  * pressed by a pointer, which held makes a corner mark in Digit mode
  * (Controls.tsx), or the keyboard, whose held key makes none (App.tsx's
- * digit keys, and Enter or Space on the key on screen)
+ * digit keys, and Enter or Space on the key on screen). A screen reader's
+ * click on the key on screen, which comes with neither, goes by the
+ * device: the screen's on a touch screen first, the keyboard's on a
+ * computer
  */
 export type NumberPress = 'screen' | 'keyboard';
 

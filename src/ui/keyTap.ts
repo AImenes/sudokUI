@@ -22,6 +22,8 @@ export class TapGate<K> {
   private live: { key: K; acted: boolean } | null = null;
   /** the press that just ended, waiting for the click the browser may send after it */
   private ended: { key: K; at: number; acted: boolean } | null = null;
+  /** Enter or Space just pressed on a key, for the click it brings (source) */
+  private typed: { key: K; at: number } | null = null;
 
   /** how long after a press ends its click may still come, in ms (a double-tap wait is about 300) */
   constructor(private readonly windowMs = 1000) {}
@@ -58,15 +60,30 @@ export class TapGate<K> {
   }
 
   /**
-   * Whether a click on the key now is a pointer's: the click of a press
-   * under way, or of one just ended (it may come late). Asked before
-   * click(); false for the keyboard's Enter or Space and for assistive
-   * technology, whose click comes with no press.
+   * Enter or Space on the focused key, going down or coming up (Space
+   * clicks as it comes up): the click it brings is the keyboard's.
    */
-  fromPointer(key: K, at: number): boolean {
-    if (this.live?.key === key) return true;
+  keyed(key: K, at: number): void {
+    this.typed = { key, at };
+  }
+
+  /**
+   * Where a click on the key now comes from, asked before click(): a
+   * pointer ('pointer': the click of a press under way, or of one just
+   * ended, which may come late), Enter or Space on the focused key
+   * ('keys'), or neither ('alone'): assistive technology, whose click comes
+   * with no press and no key (a phone's screen reader, or one on a
+   * computer in browse mode).
+   */
+  source(key: K, at: number): 'pointer' | 'keys' | 'alone' {
+    if (this.live?.key === key) return 'pointer';
     const e = this.ended;
-    return !!e && e.key === key && at - e.at <= this.windowMs;
+    const k = this.typed;
+    const pointer = !!e && e.key === key && at - e.at <= this.windowMs;
+    const keys = !!k && k.key === key && at - k.at <= this.windowMs;
+    // both: the later of the two brought it
+    if (pointer && keys) return k!.at >= e!.at ? 'keys' : 'pointer';
+    return pointer ? 'pointer' : keys ? 'keys' : 'alone';
   }
 
   /**
@@ -76,6 +93,8 @@ export class TapGate<K> {
    * click of a press that has acted is that press again, and false.
    */
   click(key: K, at: number): boolean {
+    // the key that brought it has done so: a click after is not its
+    this.typed = null;
     const p = this.live;
     if (p && p.key === key) {
       // the click before the lift: the click is the tap, and the lift is not
