@@ -250,3 +250,12 @@ test.describe('desktop, 1280 x 800', () => {
     expect(await saved(page, BOX5)).toEqual({ values: [0, 0, 0], corners: [16, 16, 16], errors: before.errors });
   });
 });
+
+test('the Info dialog says what Digit mode does with several cells: nothing goes in when two that can be written in share a row, column or box', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
+  const dialog = page.getByRole('dialog', { name: 'How to play sudokUI' });
+  await expect(dialog).toContainText(
+    'Digit places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in.'
+  );
+});
