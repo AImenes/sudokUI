@@ -8,7 +8,8 @@
  * a corner mark is made. Held, the key puts the corner marks in. Cells that
  * share nothing (Multi) take the digit as before. From the keyboard, where
  * a held key makes no corner mark, the notice points to Shift and to
- * Corner mode.
+ * Corner mode. On a short phone the notice stands clear of the keys it
+ * says to hold (src/ui/toastPlace.ts).
  */
 import { test, expect, Page } from '@playwright/test';
 
@@ -48,6 +49,37 @@ const saved = (page: Page, cells: number[]) =>
 
 /** the toast, and the live region a screen reader hears it from */
 const notice = (page: Page) => page.getByRole('status').filter({ hasText: 'share a row, column or box' });
+
+/** a finger that lands on the first cell and goes straight on to the last
+ *  (the landing and the first move back to back, inside the board's 100 ms
+ *  rest), selecting them and the cells between */
+async function touchDrag(page: Page, first: number, last: number) {
+  const cdp = await page.context().newCDPSession(page);
+  const from = await cellBox(page, first);
+  const to = await cellBox(page, last);
+  await Promise.all([
+    cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] }),
+    cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: (from.x + to.x) / 2, y: from.y }] })
+  ]);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [to] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}
+
+type Box = { x: number; y: number; width: number; height: number };
+const meets = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/** the toast's box once its slide in has ended, and the boxes of the number keys */
+const boxes = (page: Page) =>
+  page.evaluate(async () => {
+    const toast = document.querySelector<HTMLElement>('.toast')!;
+    await Promise.all(toast.getAnimations().map((a) => a.finished));
+    const box = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    };
+    return { toast: box(toast), keys: [...document.querySelectorAll('.num-btn')].map(box), view: innerHeight };
+  });
 
 test.describe('phone, 390 x 844', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -114,6 +146,43 @@ test.describe('phone, 390 x 844', () => {
     expect(await saved(page, [...SCATTERED, 40])).toEqual(now);
   });
 });
+
+// on a short phone the number keys stand at the foot of the screen, where
+// the toast does: the notice that says to hold one of them must not hide them
+for (const [width, height, name] of [
+  [375, 553, 'an iPhone SE in Safari'],
+  [360, 560, 'a small Android phone in its browser']
+] as const)
+  test.describe(`${name}, ${width} x ${height}`, () => {
+    // no service worker: its "ready to play offline" bar would take the
+    // foot of the screen, over the keys, once the toast had gone
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+
+    test('the notice stands clear of the number keys it says to hold, and of the cells selected, and keeps clear as the page scrolls', async ({ page }) => {
+      await open(page);
+      await touchDrag(page, BOX5[0], BOX5[2]);
+      await expect(page.locator('#board-status')).toHaveText('3 cells selected.');
+      const key = (await page.locator('.num-btn', { hasText: /^5$/ }).boundingBox())!;
+      await page.touchscreen.tap(key.x + key.width / 2, key.y + key.height / 2);
+      await expect(notice(page)).toHaveText(HOLD);
+      const at = await boxes(page);
+      for (const k of at.keys) expect(meets(at.toast, k), 'the toast covers a number key').toBe(false);
+      expect(at.toast.y).toBeGreaterThanOrEqual(0);
+      for (const cell of BOX5) {
+        const c = await cellBox(page, cell);
+        expect(meets(at.toast, { x: c.x - 1, y: c.y - 1, width: 2, height: 2 }), 'the toast covers a cell selected').toBe(false);
+      }
+      // the page (its own scroller, .layout) scrolled to its foot: the
+      // keys move up, and the toast still covers none of them
+      const scroller = page.locator('.layout');
+      await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      await page.waitForTimeout(100);
+      const then = await boxes(page);
+      for (const k of then.keys) expect(meets(then.toast, k), 'the toast covers a number key').toBe(false);
+      expect(then.toast.y + then.toast.height).toBeLessThanOrEqual(then.view);
+    });
+  });
 
 test.describe('desktop, 1280 x 800', () => {
   test.use({ viewport: { width: 1280, height: 800 } });

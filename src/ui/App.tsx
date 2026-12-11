@@ -17,6 +17,7 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
+import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
 import { RatingGauge, useRatingFit } from './RatingGauge';
@@ -829,6 +830,36 @@ export default function App() {
     const id = setTimeout(clearNotice, Math.max(3500, toast.length * 70));
     return () => clearTimeout(id);
   }, [toast, noticeId, away, clearNotice]);
+
+  // a toast never hides a number key the player can see: on a short phone
+  // the keys stand at the foot of the screen, where the toast does, and
+  // the notice of a press that put nothing in says to hold one of them.
+  // It moves above them (toastPlace.ts), before it is first drawn and
+  // again as the page scrolls or the window changes while it is up
+  const toastBox = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = toastBox.current;
+    if (!box) return;
+    box.style.bottom = '';
+    if (!toast || away) return;
+    const place = () => placeToast(box, document.querySelectorAll<HTMLElement>('.numpad .num-btn'));
+    place();
+    let frame = 0;
+    const later = () => {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          place();
+        });
+    };
+    window.addEventListener('scroll', later, { capture: true, passive: true });
+    window.addEventListener('resize', later);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', later, { capture: true });
+      window.removeEventListener('resize', later);
+    };
+  }, [toast, noticeId, away]);
 
   // hold-modifier temporary modes: Shift = corner, Ctrl/Alt = centre,
   // Shift together with Ctrl/Alt = colour; release returns to the base mode
@@ -1648,7 +1679,7 @@ export default function App() {
             what came then is said when it is shown. Its words are drawn
             anew with each notice (keyed by noticeId), so the same words
             said again (Back to it pressed twice) are heard again */}
-        <div className={toast && !away ? 'toast' : 'toast-idle'} role="status" aria-live="polite">
+        <div ref={toastBox} className={toast && !away ? 'toast' : 'toast-idle'} role="status" aria-live="polite">
           {toast && !away && (
             <React.Fragment key={noticeId}>
               {/* a notice and the let-go line are two sentences, each
