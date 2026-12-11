@@ -958,8 +958,9 @@ export default function App() {
           if (useGame.getState().chain) return void useGame.getState().chainKey(d);
           // held modifiers already routed via the temporary mode; while a
           // digit is armed the key chooses the armed digit instead, as the
-          // number keys on screen do
-          numberKey(d);
+          // number keys on screen do. A key held down makes no corner
+          // mark, so a press that enters nothing says how one is made here
+          numberKey(d, 'keyboard');
           return;
         }
       }

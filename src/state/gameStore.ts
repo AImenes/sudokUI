@@ -14,6 +14,7 @@ import {
   gridToString,
   bit,
   PEERS,
+  sees,
   cellName
 } from '../engine/board';
 import { solve } from '../engine/bruteForce';
@@ -49,6 +50,14 @@ import type { PositionRefusal } from './positionCode';
 import { faultReason, unratedText } from '../content/importWords';
 
 export type EntryMode = 'digit' | 'corner' | 'center' | 'color';
+
+/**
+ * Where a number press came from (input, numberKey): a key on screen
+ * pressed by a pointer, which held makes a corner mark in Digit mode
+ * (Controls.tsx), or the keyboard, whose held key makes none (App.tsx's
+ * digit keys, and Enter or Space on the key on screen)
+ */
+export type NumberPress = 'screen' | 'keyboard';
 
 export interface CellState {
   given: boolean;
@@ -192,6 +201,16 @@ const SWAP_UNDER_AUTO = msg('Auto candidates are on: the app draws them, so ther
 const GATHER_UNDER_AUTO = msg('Auto candidates are on: the app draws them, so there are no marks of yours to gather while they are on.');
 /** Fill (fillCandidates), and the Fill button's title meanwhile (Controls.tsx) */
 const FILL_UNDER_AUTO = msg('Auto candidates are on: every empty cell already shows its candidates, so there is nothing to fill.');
+/* what a press in Digit mode says when it would put one digit into two
+ * selected cells that share a row, column or box (input): that can never
+ * be right, so it is most likely a hold for a corner mark let go a moment
+ * too soon. Nothing goes in, and the notice says how a corner mark is
+ * made from where the press came (NumberPress): the key on screen held,
+ * or on the keyboard, whose held key makes none, Shift or Corner mode */
+/** a key on screen */
+const SHARED_UNIT_HOLD = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant a corner mark? Press and hold the number.");
+/** the keyboard */
+const SHARED_UNIT_KEYS = msg("These cells share a row, column or box, so one digit can't go in all of them. Meant a corner mark? Hold Shift as you press the number, or switch to Corner (X).");
 /** what the ring around bivalue cells says when the marks are notes: it reads the centre marks alone */
 const NOTES_RING_CENTRE = msg('Your marks are notes for now, so the rings read your centre marks alone, as each cell’s candidates; corner marks do not count');
 
@@ -913,11 +932,14 @@ interface GameStore {
   setMode: (mode: EntryMode) => void;
   setTempMode: (mode: EntryMode | null) => void;
   setActiveColor: (c: number) => void;
-  /** enter a digit in the current mode, or in the mode given (a held number key enters a corner mark) */
-  input: (digit: number, as?: EntryMode) => void;
+  /** enter a digit in the current mode, or in the mode given (a held
+   *  number key enters a corner mark); `via` says where the press came
+   *  from, for what a press that enters nothing says (a key on screen
+   *  when not given) */
+  input: (digit: number, as?: EntryMode, via?: NumberPress) => void;
   /** a number key pressed, on screen or on the keyboard: while a digit is
    *  armed it chooses the armed digit and enters nothing; otherwise input */
-  numberKey: (digit: number) => void;
+  numberKey: (digit: number, via?: NumberPress) => void;
   erase: () => void;
   wipe: () => void;
   clearNotice: () => void;
@@ -1702,17 +1724,17 @@ export const useGame = create<GameStore>()(
       // armed key would toggle the digit in the cell, a hold would put a
       // corner mark in, and a tap on the cell enters the digit rather than
       // letting go of it (the owner's report of 4 November 2026)
-      numberKey: (digit) => {
+      numberKey: (digit, via) => {
         const s = get();
         if (s.won || s.paused) return;
         if (s.armedDigit !== null) {
           set({ armedDigit: s.armedDigit === digit ? null : digit });
           return;
         }
-        get().input(digit);
+        get().input(digit, undefined, via);
       },
 
-      input: (digit, as) => {
+      input: (digit, as, via) => {
         const s = get();
         if (s.won || s.paused) return;
         const mode = as ?? s.tempMode ?? s.mode;
@@ -1737,6 +1759,19 @@ export const useGame = create<GameStore>()(
         if (mode === 'digit') {
           const editable = targets.filter((i) => !cells[i].given);
           const allSet = editable.length > 0 && editable.every((i) => cells[i].value === digit);
+          // one digit into two selected cells that share a row, column or
+          // box (those holding it already counted) can never be right: it
+          // is most likely a hold for a corner mark let go a moment too
+          // soon, so nothing goes in, no mistake is counted and no move
+          // made, and the notice says how a corner mark is made. The
+          // press is never turned into a corner mark itself, or Digit mode
+          // would come to feel like Corner mode (the owner's choice, 11
+          // December 2026). Taking the digit off, from cells that all
+          // hold it, and cells that share nothing (Multi) are as ever
+          if (!allSet && editable.some((a, k) => editable.some((b, j) => j > k && sees(a, b)))) {
+            set({ notice: translator()(via === 'keyboard' ? SHARED_UNIT_KEYS : SHARED_UNIT_HOLD) });
+            return;
+          }
           for (const i of editable) {
             if (allSet) {
               // the digit again takes it off, and gives back what it took

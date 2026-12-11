@@ -171,7 +171,7 @@ export function Controls({
   const releaseKey = (d: number, on: boolean, at: number) => {
     if (keyHold.current?.digit === d) endHold();
     // lifted in time, on the key it landed on: a tap
-    if (keyTaps.up(d, on, at)) numberKey(d);
+    if (keyTaps.up(d, on, at)) numberKey(d, 'screen');
   };
   const setMode = useGame((s) => s.setMode);
   const input = useGame((s) => s.input);
@@ -416,11 +416,14 @@ export function Controls({
             onClick={(e) => {
               // a pointer press was handled above, however long it lasted;
               // the keyboard and assistive technology enter here, and so
-              // does a tap whose lift did not count (keyTap.ts)
+              // does a tap whose lift did not count (keyTap.ts). Which of
+              // them it is tells what a press that enters nothing says: a
+              // key held down makes no corner mark
               const pressed = keyTaps.pressing === d;
+              const via = keyTaps.fromPointer(d, e.timeStamp) ? 'screen' : 'keyboard';
               if (!keyTaps.click(d, e.timeStamp)) return;
               if (pressed) endHold();
-              numberKey(d);
+              numberKey(d, via);
             }}
           >
             {effectiveMode === 'color' ? '' : d}

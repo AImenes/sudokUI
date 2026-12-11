@@ -617,7 +617,7 @@ export function InfoDialog({
       <p className="dialog-note">
         {rich(
           t(
-            "{digit} places big numbers. {corner} and {centre} are two places to write pencil marks: corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “{keep}” on in Settings, each keeps a spot of its own), centre marks are listed in the middle of the cell. Use either or both; what they mean is yours to decide. {colour} paints cells from a nine-colour palette (a cell can hold several colours)."
+            "{digit} places big numbers: the digit goes into every selected cell, unless two of them share a row, column or box. {corner} and {centre} are two places to write pencil marks: corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “{keep}” on in Settings, each keeps a spot of its own), centre marks are listed in the middle of the cell. Use either or both; what they mean is yours to decide. {colour} paints cells from a nine-colour palette (a cell can hold several colours)."
           ),
           {
             keep: t('Corner marks keep their place'),

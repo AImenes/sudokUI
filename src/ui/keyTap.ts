@@ -58,6 +58,18 @@ export class TapGate<K> {
   }
 
   /**
+   * Whether a click on the key now is a pointer's: the click of a press
+   * under way, or of one just ended (it may come late). Asked before
+   * click(); false for the keyboard's Enter or Space and for assistive
+   * technology, whose click comes with no press.
+   */
+  fromPointer(key: K, at: number): boolean {
+    if (this.live?.key === key) return true;
+    const e = this.ended;
+    return !!e && e.key === key && at - e.at <= this.windowMs;
+  }
+
+  /**
    * The browser's click on the key. True when it is a tap the pointer's
    * events did not count: a click with no press before it, or one after a
    * press that ended without acting (its pointerleave came first). The
