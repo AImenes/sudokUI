@@ -901,7 +901,8 @@ none of the player's work.
 - [Grid.tsx](../src/ui/Grid.tsx): the SVG board. Layered per cell:
   background → user colours → peer/same-digit tints → hint tint → selection →
   error tint, then content (value, corner marks at digit-bound 3×3 positions,
-  centre marks, or the auto-candidate 3×3 view), then hint candidate circles,
+  centre marks, or the auto-candidate 3×3 view; a cell with both kinds of
+  marks by the rule in [pencil-marks.md](pencil-marks.md)), then hint candidate circles,
   chain polyline, and grid lines. Pointer events implement drag
   multi-select; double-click selects all cells of a digit.
 - [Controls.tsx](../src/ui/Controls.tsx): mode switcher, number pad (turns

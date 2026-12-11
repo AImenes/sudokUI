@@ -303,7 +303,8 @@ Every rule is numbered so a commit, a test or a review can cite it.
   draws it, and off the empty candidate places, where it would read as a
   candidate the cell does not have; at the wide board's size only when
   nothing else is clear. The geometry knows where the player's own marks
-  are drawn (a centre line or the edge layout takes the whole cell), and a
+  are drawn (a centre line, the edge layout or the kept one of "Corner
+  marks keep their place" takes the whole cell), and a
   cell the full view marks keeps its digits on the 3×3 through the walk. The
   arrows, dots and numbers are worked out once for the whole hint, from
   the full view, so an arrow the reader has followed never moves or
@@ -535,7 +536,9 @@ Every rule is numbered so a commit, a test or a review can cite it.
   board's own rule (`src/content/pencilLayout.ts`, which `Grid.tsx`
   renderMarks and the geometry's `digitShown` read): corner marks alone
   on the 3×3 grid, centre marks a line up to four digits and the grid
-  from five, corner marks round the edge beside a centre line, and a
+  from five, corner marks round the edge beside a centre line (or, with
+  the player's "Corner marks keep their place" on, each at its own spot,
+  docs/pencil-marks.md), and a
   cell the hint marks on the grid with the hint's digits; its heads and
   start dots keep off whatever a cell draws, as on the board. The Learn
   diagrams are never given marks, so their drawing is unchanged. A

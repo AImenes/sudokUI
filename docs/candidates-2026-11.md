@@ -340,6 +340,8 @@ or both by what each is for), he chose the third:
 - **Hint and Scan under "notes" ignore centre lists** (a low) that Check and the ring read as candidates, so a hint can
   repeat an elimination already made in the centre marks.
 - **A cell with nine corner marks and a centre mark draws eight corner marks** (a low) (eight places round the edge).
+  With "Corner marks keep their place" on (10 December 2026, docs/pencil-marks.md) it draws all nine, each in
+  its own spot; off, the default, as before.
 - **A centre list of five or more digits looks like a corner list** (a low) (same places, a lighter weight), so Swap on
   such a cell seems to do nothing.
 - **Shift-click and Ctrl-click with a digit armed** (a low of the hunt) add the cell to the selection instead of entering the digit
