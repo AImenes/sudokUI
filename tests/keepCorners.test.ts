@@ -20,6 +20,10 @@ import { createHash } from 'node:crypto';
 import { pencilLayout, keptSpot, keptLine, markFrame, KEPT_SIZE, KEPT_LINE_SIZE, KEPT_LINE_WIDTH, KEPT_FRAME_EM } from '../src/content/pencilLayout';
 import { candX } from '../src/ui/boardLayout';
 import type { PictureCell } from '../src/content/boardImage';
+import type { Step } from '../src/engine/steps';
+import { EXAMPLES } from '../src/content/examples';
+import { frameMarks } from '../src/content/hintMarks';
+import type { Tech } from '../src/engine/ratings';
 
 const storage = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {
@@ -56,12 +60,12 @@ const BOARDS = {
 };
 const given = (d: number) => [...EASY].indexOf(String(d));
 
-/** the app's board as a server render draws it, with these settings and the given digit `select`ed (its marks lit and framed) */
-function markup(cells: PictureCell[], keep: boolean, select: number | null, more: Record<string, unknown> = {}): string {
+/** the app's board as a server render draws it, with these settings and the given digit `select`ed (its marks lit and framed), and a hint's `step` in its full view */
+function markup(cells: PictureCell[], keep: boolean, select: number | null, more: Record<string, unknown> = {}, step: Step | null = null): string {
   useSettings.setState({ keepCorners: keep, frameHighlights: true, highlightSameDigit: true, highlightBivalue: false, ...more });
   // a server render reads the stores' initial state: give it the one set here (as tests/gridDrawing.test.ts does)
   Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
-  useGame.setState({ cells: cells.map((c) => ({ ...c, colors: [...c.colors] })), autoCandidates: false, hint: null, hintStage: 'hidden', walkIndex: 0, paused: false, won: false, chain: null, selection: select === null ? [] : [select], armedDigit: null });
+  useGame.setState({ cells: cells.map((c) => ({ ...c, colors: [...c.colors] })), autoCandidates: false, hint: step, hintStage: step ? 'full' : 'hidden', walkIndex: 0, paused: false, won: false, chain: null, selection: select === null ? [] : [select], armedDigit: null });
   Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
   // the centre line measures its glyphs in a layout effect, which a server render skips, and says so
   const error = console.error;
@@ -85,14 +89,14 @@ interface Text {
   weight: number;
   text: string;
 }
-function texts(html: string): Text[] {
+function texts(html: string, empty = (cell: number) => EASY[cell] === '.'): Text[] {
   return [...html.matchAll(/<text ([^>]*)>([\s\S]*?)<\/text>/g)].flatMap((m) => {
     const attr = (name: string) => new RegExp(`(?:^| )${name}="([^"]*)"`).exec(m[1])?.[1];
     const size = Number(attr('font-size'));
     const x = Number(attr('x')) - 4;
     const y = Number(attr('y')) - 4;
     const cell = Math.floor(y / 100) * 9 + Math.floor(x / 100);
-    if (size >= 50 || !(cell >= 0 && cell < 81) || EASY[cell] !== '.') return [];
+    if (size >= 50 || !(cell >= 0 && cell < 81) || !empty(cell)) return [];
     const round = (v: number) => Math.round(v * 1e6) / 1e6;
     return [{ cell, x: round(x - (cell % 9) * 100), y: round(y - Math.floor(cell / 9) * 100), size, weight: Number(attr('font-weight') ?? 400), text: m[2].replace(/<[^>]+>/g, '') }];
   });
@@ -373,6 +377,47 @@ const MAIN = {
   'windows picture': '332169678f715878',
   'each picture': '678396d8d2f1fb0a'
 };
+
+describe('a cell a hint marks', () => {
+  it('is drawn as it always was with the setting on: both layers and the hint’s digits on the 3×3 grid, on the board and in its picture', () => {
+    /** the picture's texts in one cell: where, and what */
+    const pictured = (svg: string, cell: number) =>
+      [...svg.replace(/<mask [\s\S]*?<\/mask>/g, '').matchAll(/<text x="([\d.]+)" y="([\d.]+)" class="([a-z]+)"[^>]*>([^<]*)<\/text>/g)]
+        .filter((m) => Math.floor((Number(m[2]) - 24) / 60) * 9 + Math.floor((Number(m[1]) - 24) / 60) === cell)
+        .map((m) => m.slice(1).join(' '));
+    let promoted = 0;
+    let kept = 0;
+    for (const tech of ['X_WING', 'XY_CHAIN', 'AIC', 'SIMPLE_COLORS'] as Tech[]) {
+      const ex = EXAMPLES[tech]!;
+      // every empty cell holds both layers: the example's candidates in the centre, corner marks of a spread of masks
+      const cells: PictureCell[] = [...ex.values].map((ch, i) => {
+        const value = Number(ch);
+        return { given: ex.puzzle[i] >= '1' && ex.puzzle[i] <= '9', value, corner: value ? 0 : ((i * 37) % 511) + 1, center: value ? 0 : ex.cands[i], excluded: 0, colors: [] };
+      });
+      const marked = frameMarks(ex.step, null, (c) => cells[c].value > 0).cands;
+      const [on, off] = [true, false].map((keep) => texts(markup(cells, keep, null, {}, ex.step), (c) => !cells[c].value));
+      const [picOn, picOff] = [true, false].map((keep) => positionSvg({ cells, autoCandidates: false, step: ex.step, keepCorners: keep }));
+      for (let cell = 0; cell < 81; cell++) {
+        if (cells[cell].value || !cells[cell].center) continue;
+        const here = (list: Text[]) => list.filter((t) => t.cell === cell);
+        if (marked.has(cell)) {
+          promoted++;
+          // the same either way, each digit alone at its place on the 3×3 grid
+          expect(here(on), `${tech} r${Math.floor(cell / 9) + 1}c${(cell % 9) + 1}`).toEqual(here(off));
+          expect(here(on).every((t) => t.text.length === 1 && t.size === 23)).toBe(true);
+          expect(pictured(picOn, cell)).toEqual(pictured(picOff, cell));
+        } else {
+          // and the cells it does not mark, by the setting
+          kept++;
+          expect(here(on)).not.toEqual(here(off));
+          expect(pictured(picOn, cell)).not.toEqual(pictured(picOff, cell));
+        }
+      }
+    }
+    expect(promoted).toBeGreaterThan(20);
+    expect(kept).toBeGreaterThan(50);
+  });
+});
 
 describe('with the setting off', () => {
   it('draws the board and its picture exactly as main did', () => {

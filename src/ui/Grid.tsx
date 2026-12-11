@@ -17,7 +17,7 @@ import { walkFrames, drawnLinks } from '../engine/hintFrames';
 import { tilesIn, pointsOf, SIZES } from '../content/hintGeometry';
 import type { ArrowShape, HintDrawing } from '../content/hintGeometry';
 import { SIZE, M, candX, candY, boardDrawing } from './boardLayout';
-import { PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, keptLine, markFrame, KEPT_FRAME_EM } from '../content/pencilLayout';
+import { pencilLayout, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, keptLine, markFrame, KEPT_FRAME_EM } from '../content/pencilLayout';
 import { MARK } from '../content/hintPalette';
 import { frameMarks, isShade } from '../content/hintMarks';
 import type { BarStyle } from '../content/hintMarks';
@@ -526,74 +526,78 @@ function renderMarks(
       <CentreLine key="cl" x={x + SIZE / 2} y={y + LINE_Y} fontSize={LINE_SIZE} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} />
     ) : null;
 
-  if (cornerDs.length && centerDs.length && keep) {
-    const line = keptLine(centerDs.length);
-    return (
-      <>
-        {cornerDs.map((d) => {
-          const [kx, ky] = keptSpot(d);
-          return (
-            <React.Fragment key={`k${d}`}>
-              {hl(d) && frame && <rect {...markFrame(x + kx, y + ky, KEPT_SIZE)} rx={4.5} fill="none" stroke="var(--accent)" strokeWidth={1.6} />}
+  // the layout the picture a player shares draws by too (src/content/pencilLayout.ts)
+  switch (pencilLayout(cell.corner, cell.center, keep)) {
+    case 'kept': {
+      const line = keptLine(centerDs.length);
+      return (
+        <>
+          {cornerDs.map((d) => {
+            const [kx, ky] = keptSpot(d);
+            return (
+              <React.Fragment key={`k${d}`}>
+                {hl(d) && frame && <rect {...markFrame(x + kx, y + ky, KEPT_SIZE)} rx={4.5} fill="none" stroke="var(--accent)" strokeWidth={1.6} />}
+                <text
+                  x={x + kx}
+                  y={y + ky}
+                  textAnchor="middle"
+                  fontSize={KEPT_SIZE}
+                  fontWeight={hl(d) ? 700 : 600}
+                  fill={hl(d) ? 'var(--accent)' : 'var(--cand)'}
+                >
+                  {d}
+                </text>
+              </React.Fragment>
+            );
+          })}
+          <CentreLine key="kl" x={x + SIZE / 2} y={y + line.y} fontSize={line.size} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} frameEm={KEPT_FRAME_EM} />
+        </>
+      );
+    }
+    case 'edge':
+      return (
+        <>
+          {cornerDs.slice(0, 8).map((d, k) => (
+            <React.Fragment key={`p${d}`}>
+              {hl(d) && frame && (
+                <rect
+                  x={x + PERIMETER[k][0] - 10}
+                  y={y + PERIMETER[k][1] - 17}
+                  width={20}
+                  height={22}
+                  rx={5}
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth={1.6}
+                />
+              )}
               <text
-                x={x + kx}
-                y={y + ky}
+                x={x + PERIMETER[k][0]}
+                y={y + PERIMETER[k][1]}
                 textAnchor="middle"
-                fontSize={KEPT_SIZE}
+                fontSize={EDGE_SIZE}
                 fontWeight={hl(d) ? 700 : 600}
                 fill={hl(d) ? 'var(--accent)' : 'var(--cand)'}
               >
                 {d}
               </text>
             </React.Fragment>
-          );
-        })}
-        <CentreLine key="kl" x={x + SIZE / 2} y={y + line.y} fontSize={line.size} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} frameEm={KEPT_FRAME_EM} />
-      </>
-    );
+          ))}
+          {centerLine ?? (
+            <CentreLine key="cl2" x={x + SIZE / 2} y={y + LONG_LINE_Y} fontSize={longLineSize(centerDs.length)} ds={centerDs} hlDigit={lineHl} frame={frame} />
+          )}
+        </>
+      );
+    case 'grid':
+      return <>{cornerDs.map((d) => gridText(d, true))}</>;
+    // centre only: line while it reads like a note, grid once it's a full list
+    case 'line':
+      return centerLine;
+    case 'list':
+      return <>{centerDs.map((d) => gridText(d, false))}</>;
+    case 'none':
+      return null;
   }
-
-  if (cornerDs.length && centerDs.length) {
-    return (
-      <>
-        {cornerDs.slice(0, 8).map((d, k) => (
-          <React.Fragment key={`p${d}`}>
-            {hl(d) && frame && (
-              <rect
-                x={x + PERIMETER[k][0] - 10}
-                y={y + PERIMETER[k][1] - 17}
-                width={20}
-                height={22}
-                rx={5}
-                fill="none"
-                stroke="var(--accent)"
-                strokeWidth={1.6}
-              />
-            )}
-            <text
-              x={x + PERIMETER[k][0]}
-              y={y + PERIMETER[k][1]}
-              textAnchor="middle"
-              fontSize={EDGE_SIZE}
-              fontWeight={hl(d) ? 700 : 600}
-              fill={hl(d) ? 'var(--accent)' : 'var(--cand)'}
-            >
-              {d}
-            </text>
-          </React.Fragment>
-        ))}
-        {centerLine ?? (
-          <CentreLine key="cl2" x={x + SIZE / 2} y={y + LONG_LINE_Y} fontSize={longLineSize(centerDs.length)} ds={centerDs} hlDigit={lineHl} frame={frame} />
-        )}
-      </>
-    );
-  }
-
-  if (cornerDs.length) return <>{cornerDs.map((d) => gridText(d, true))}</>;
-
-  // centre only: line while it reads like a note, grid once it's a full list
-  if (centerDs.length <= 4) return centerLine;
-  return <>{centerDs.map((d) => gridText(d, false))}</>;
 }
 
 /** the selected cell in words, for the live region beside the board */
