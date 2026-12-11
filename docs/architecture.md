@@ -770,7 +770,12 @@ none of the player's work.
   heard again. It is empty while the page is hidden and fades only once
   it can be seen, so a notice that came while hidden is told when the
   page is shown. While the update bar is up the toast stands above it, so
-  neither covers the other.
+  neither covers the other. A toast that would cover a number key the
+  player can see (on a short phone the keys stand at the foot of the
+  screen, where the toast does) moves above the keys, or below them where
+  only there is room, and keeps clear as the page scrolls
+  ([toastPlace.ts](../src/ui/toastPlace.ts)); a screen too small for it on
+  either side (160 px wide) leaves it at the foot.
 - **The daily.** New, then Daily puzzle (and the past-daily note's link,
   and the daily's own address) go on with that day's daily when it is on
   the board, solved or not, in the slot, or behind a puzzle being typed
@@ -915,11 +920,17 @@ none of the player's work.
   It is most likely a hold let go a moment too soon, so the toast says why,
   and how a corner mark is made from where the press came (`NumberPress`):
   on screen, hold the number; from the keyboard, where a held key makes
-  none, Shift or Corner (X). The press never turns into a corner mark
-  itself, so Digit mode never comes to feel like Corner mode (the owner's
-  choice of 11 December 2026). Cells that all hold the digit lose it as
-  ever, whatever they share, and cells that share nothing (Multi) all take
-  it.
+  none, Shift or Corner (X). A click on a key on screen is the keyboard's
+  when Enter or Space on it brought it, a pointer's when a press did
+  (keyTap.ts, `source`); a screen reader's, which comes with neither, goes
+  by the device: the screen's words on a touch screen first, the
+  keyboard's on a computer. With Auto candidates on, the hold, Shift and
+  Corner mode strike the digit out of the cells' candidates instead, and
+  the toast asks if that was meant. The press never turns into a corner
+  mark itself, so Digit mode never comes to feel like Corner mode (the
+  owner's choice of 11 December 2026). Cells that all hold the digit lose
+  it as ever, whatever they share, and cells that share nothing (Multi)
+  all take it.
 - [HintPanel.tsx](../src/ui/HintPanel.tsx): progressive hint disclosure —
   technique name → full explanation (board highlights come from the `Step`) →
   apply. Under the explanation, when the step needs a cell to hold only
