@@ -907,7 +907,19 @@ none of the player's work.
   multi-select; double-click selects all cells of a digit.
 - [Controls.tsx](../src/ui/Controls.tsx): mode switcher, number pad (turns
   into the colour palette in colour mode), undo/redo/erase, hint/check/auto/
-  fill/convert.
+  fill/convert. In Digit mode, with cells selected, a number key held 450 ms
+  enters a corner mark. A press in Digit mode that would leave one digit in
+  two selected cells sharing a row, column or box (a cell that holds it
+  already counted, givens left out) places nothing: no digit, no mistake, no
+  move credited, no Undo step, no mark touched (`input` in gameStore.ts).
+  It is most likely a hold let go a moment too soon, so the toast says why,
+  and how a corner mark is made from where the press came (`NumberPress`):
+  on screen, hold the number; from the keyboard, where a held key makes
+  none, Shift or Corner (X). The press never turns into a corner mark
+  itself, so Digit mode never comes to feel like Corner mode (the owner's
+  choice of 11 December 2026). Cells that all hold the digit lose it as
+  ever, whatever they share, and cells that share nothing (Multi) all take
+  it.
 - [HintPanel.tsx](../src/ui/HintPanel.tsx): progressive hint disclosure —
   technique name → full explanation (board highlights come from the `Step`) →
   apply. Under the explanation, when the step needs a cell to hold only
