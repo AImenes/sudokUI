@@ -1047,7 +1047,7 @@ const nb: LearnLocale = {
         "Hjørne",
         "notat i hjørnet"
       ],
-      "definition": "Et notat som står på tallets faste plass i et oppsett på tre ganger tre. Når ruten også har midtnotater, legges hjørnenotatene rundt kanten av ruten, sortert etter tall. Hjørne er en plassering, ikke en betydning, selv om Snyder-notasjon vanligvis skrives der."
+      "definition": "Et notat som står på tallets faste plass i et oppsett på tre ganger tre. Når ruten også har midtnotater, legges hjørnenotatene rundt kanten av ruten, sortert etter tall, eller, med «Hjørnenotater beholder plassen sin» slått på i Innstillinger, har de hver sin egen plass. Hjørne er en plassering, ikke en betydning, selv om Snyder-notasjon vanligvis skrives der."
     },
     "centre-mark": {
       "term": "midtnotat",

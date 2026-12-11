@@ -195,7 +195,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'corner-mark',
     term: 'corner mark',
-    definition: "A pencil mark drawn at its digit's fixed spot in a three by three layout; when centre marks share the cell, the corner marks go round its edge in digit order. Corner is a position, not a meaning, though Snyder notation usually goes there.",
+    definition: "A pencil mark drawn at its digit's fixed spot in a three by three layout; when centre marks share the cell, the corner marks go round its edge in digit order, or, with “Corner marks keep their place” on in Settings, each keeps a spot of its own. Corner is a position, not a meaning, though Snyder notation usually goes there.",
     aka: ['corner pencil mark'],
     see: ['pencil-mark', 'centre-mark', 'snyder-notation'],
     group: 'Notation',

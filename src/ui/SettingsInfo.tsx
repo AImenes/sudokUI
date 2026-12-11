@@ -215,7 +215,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       <Toggle
         label={t('Corner marks keep their place')}
         hint={t(
-          'In a cell that also has centre marks, each corner mark stays at its digit’s own spot: 1 2 3 along the top, 4 5 6 across the middle and 7 8 9 along the bottom, with the centre marks under the middle row. Off, they go round the edge in order, and shift when one is added or removed'
+          'In a cell that also has centre marks, each corner mark stays at its digit’s own spot, a little smaller: 1 2 3 along the top, 4 5 6 across the middle above the centre marks, and 7 8 9 along the bottom. They move there once, when the cell gets its first centre mark. Off, they go round the edge in order, and shift when one is added or removed'
         )}
         value={s.keepCorners}
         onChange={(v) => s.set({ keepCorners: v })}

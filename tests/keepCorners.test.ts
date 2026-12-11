@@ -474,6 +474,24 @@ describe('what the app sends', () => {
   });
 });
 
+describe('the words', () => {
+  it('name the setting by its label wherever they say how corner marks sit beside centre marks: the glossary and the help, in each language', async () => {
+    const { GLOSSARY } = await import('../src/content/glossary');
+    const locales = { nb: (await import('../src/content/locales/nb')).default, es: (await import('../src/content/locales/es')).default };
+    const ui = { nb: (await import('../src/content/locales/ui.nb')).default, es: (await import('../src/content/locales/ui.es')).default };
+    const label = 'Corner marks keep their place';
+    const help = Object.keys(ui.nb).find((k) => k.includes('in a cell that also has centre marks they move round the edge'))!;
+    // English: the glossary names the switch; the help's sentence holds it as {keep}, filled with the label
+    expect(GLOSSARY.find((e) => e.id === 'corner-mark')!.definition).toContain(`with “${label}” on in Settings`);
+    expect(help).toContain('with “{keep}” on in Settings');
+    for (const lang of ['nb', 'es'] as const) {
+      expect(locales[lang].glossary['corner-mark'].definition, lang).toContain(`«${ui[lang][label]}»`);
+      expect(ui[lang][help], lang).toContain('«{keep}»');
+    }
+    expect(ui.nb[help]).toContain('slått på i Innstillinger');
+  });
+});
+
 describe('the setting', () => {
   const KEY = 'sudokui-settings-v1';
   it('is off by default, and off for settings stored before it came, with no migration', async () => {

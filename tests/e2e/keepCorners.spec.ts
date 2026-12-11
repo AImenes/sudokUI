@@ -133,7 +133,7 @@ test.describe('Corner marks keep their place', () => {
     // on in Settings, with the frame round a lit digit's mark beside it
     const toggle = await settingSwitch(page);
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
-    await expect(page.getByRole('dialog', { name: 'Settings' }).getByText('In a cell that also has centre marks, each corner mark stays at its digit’s own spot')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Settings' }).getByText('In a cell that also has centre marks, each corner mark stays at its digit’s own spot, a little smaller')).toBeVisible();
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Escape');

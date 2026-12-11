@@ -1105,7 +1105,7 @@ const es: LearnLocale = {
         "anotación de esquina",
         "Esquina"
       ],
-      "definition": "Una anotación que se dibuja en el lugar fijo de su número dentro de una disposición de tres por tres; cuando la casilla también tiene notas centrales, las notas de esquina se colocan alrededor de su borde en orden numérico. Esquina es una posición, no un significado, aunque la notación Snyder suele ir ahí."
+      "definition": "Una anotación que se dibuja en el lugar fijo de su número dentro de una disposición de tres por tres; cuando la casilla también tiene notas centrales, las notas de esquina se colocan alrededor de su borde en orden numérico o, con «Las notas de esquina conservan su lugar» activado en Ajustes, cada una conserva un lugar propio. Esquina es una posición, no un significado, aunque la notación Snyder suele ir ahí."
     },
     "centre-mark": {
       "term": "nota central",
