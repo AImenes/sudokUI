@@ -127,6 +127,11 @@ describe('the live-site check', () => {
     expect(metaContent('<meta content="a&amp;b" property="og:image">', 'og:image')).toBe('a&b');
     expect(metaContent('<meta name="robots" content="noindex" />', 'robots')).toBe('noindex');
     expect(metaContent('<meta property="og:image:alt" content="x" />', 'og:image')).toBeNull();
+    // the key is read as written, a character a pattern reads specially too
+    expect(metaContent('<meta name="ogXimage" content="x" />', 'og.image')).toBeNull();
+    expect(metaContent('<meta name="a\\b" content="x" />', 'a\\b')).toBe('x');
+    expect(metaContent('<meta name="aab" content="x" />', 'a+b')).toBeNull();
+    expect(metaContent('<meta name="a+b" content="x" />', 'a+b')).toBe('x');
   });
 
   it('after a push, waits for its deploy, takes a later one, and gives up after the time allowed', async () => {

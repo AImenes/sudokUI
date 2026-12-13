@@ -33,6 +33,7 @@ import type { AdventDoor } from '../src/content/advent';
 import { ADVENT_URLS } from '../src/content/staticRoutes';
 import { adventCardPath } from '../src/content/adventPage';
 import { doorOf, seasonYear } from '../src/content/season';
+import { escapeRe } from '../src/content/escapeRe';
 import { MANIFEST_FILE, parseManifest, sameCommit } from './indexnow';
 import dailiesJson from '../src/content/dailies.json';
 import adventJson from '../src/content/advent.json';
@@ -93,7 +94,7 @@ type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 /** the content of a <meta> by its property or name, or null */
 export function metaContent(html: string, key: string): string | null {
   for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
-    const named = new RegExp(`\\b(?:property|name)\\s*=\\s*"${key.replace(/[.:]/g, '\\$&')}"`, 'i').test(tag);
+    const named = new RegExp(`\\b(?:property|name)\\s*=\\s*"${escapeRe(key)}"`, 'i').test(tag);
     if (!named) continue;
     const content = /\bcontent\s*=\s*"([^"]*)"/i.exec(tag);
     return content ? content[1].replace(/&amp;/g, '&') : '';

@@ -3,6 +3,7 @@
 // (buttons) and the static /learn/ pages (anchors), in every language.
 import { GLOSSARY, GlossaryText } from './glossary';
 import type { Lang } from '../state/settings';
+import { escapeRe } from './escapeRe';
 
 export interface Segment {
   text: string;
@@ -39,8 +40,6 @@ interface Label {
   id: string;
   pattern: RegExp;
 }
-
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function labelsOf(term: string, aka: string[]): string[] {
   const out = new Set<string>();
