@@ -477,6 +477,21 @@ test.describe('links and Import, laptop', () => {
     await expect(note(page)).toBeVisible();
   });
 
+  test('a link opened by its hash as the game before it writes its own address still opens, and the address is then its own', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}/`);
+    await expect.poll(async () => (await saved(page)).puzzle).toBe(EASY);
+    // the game that has just opened writes its address (App.tsx) after the
+    // hash has changed and before the change's event comes, so the hash is
+    // gone from the address bar when the event is read
+    await page.evaluate((p) => {
+      location.hash = `#p=${p}`;
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }, HARD);
+    await expect.poll(() => saved(page)).toMatchObject({ puzzle: HARD, entries: 0, aside: null });
+    await expect.poll(() => page.url()).toContain(`/p/${HARD}`);
+  });
+
   test('a Position link of the board’s own puzzle opened in the tab leaves the address once open: a reload, or Back then Forward, keeps the moves made on it', async ({ browser }) => {
     const position = await positionLink(browser, EASY, 3);
     const context = await browser.newContext();

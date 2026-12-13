@@ -659,7 +659,11 @@ export default function App() {
 
   // a link opened in this tab (its hash changed): opened as at start-up,
   // a game under way put aside. The path is the address bar's own, the
-  // puzzle on the board, so only the hash is read.
+  // puzzle on the board, so only the hash is read: the one the change went
+  // to, as the event names it. The address bar may no longer show it when
+  // the event comes: a game that has just opened writes its own address
+  // (below), and when that lands between the change and its event the hash
+  // is gone from the bar, though the link was followed all the same.
   // Back and Forward (popstate) bring back a game this page holds, as a link
   // to it does: the game set aside by a link in this tab swaps back, so the
   // board is again the game the address bar names. An address that names
@@ -667,8 +671,8 @@ export default function App() {
   // nothing over the board: the address goes back to the board's game. A
   // hash link is the hashchange listener's own
   useEffect(() => {
-    const onHash = () => {
-      const hash = window.location.hash;
+    const onHash = (e: HashChangeEvent) => {
+      const hash = e.newURL ? new URL(e.newURL).hash : window.location.hash;
       const link = readAppLink({ pathname: '/', search: '', hash });
       // a view acts on nothing (src/state/play.ts): a link put into its
       // address bar waits for the play (below), or for the reload that
