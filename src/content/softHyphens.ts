@@ -45,6 +45,19 @@ export const softHyphens = (text: string): string => LONG_WORDS.reduce((t, [word
 /** the text without soft hyphens */
 export const withoutSoftHyphens = (text: string): string => text.split(SHY).join('');
 
+/** a piece of the site's own HTML without its tags, each '<' to the next '>', and its text between them as it is */
+function withoutTags(html: string): string {
+  let text = '';
+  let at = 0;
+  for (let open = html.indexOf('<'); open >= 0; open = html.indexOf('<', at)) {
+    const close = html.indexOf('>', open + 1);
+    if (close < 0) break;
+    text += html.slice(at, open);
+    at = close + 1;
+  }
+  return text + html.slice(at);
+}
+
 /**
  * A page's HTML with soft hyphens in the long words of its text, and
  * nowhere else: not in a tag or its attributes (a title, an aria-label, an
@@ -61,7 +74,7 @@ export function softHyphensInHtml(html: string): string {
       if (inner !== undefined && attrs !== undefined) {
         const shown = softHyphensInHtml(inner);
         if (shown === inner || /\baria-label=/.test(attrs)) return `<a${attrs}>${shown}</a>`;
-        const name = inner.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().replace(/"/g, '&quot;');
+        const name = withoutTags(inner).replace(/\s+/g, ' ').trim().replace(/"/g, '&quot;');
         return `<a${attrs} aria-label="${name}">${shown}</a>`;
       }
       return whole.startsWith('<') ? whole : softHyphens(whole);
