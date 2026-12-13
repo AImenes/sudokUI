@@ -23,7 +23,7 @@
  * usually live. With --svg-only, or without a browser, the SVGs are left
  * there to rasterise by hand (1200 x 630, device scale 1).
  */
-import { writeFileSync, mkdirSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { writeFileSync, mkdirSync, mkdtempSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -176,55 +176,67 @@ for (const level of LEVELS) {
 }
 
 const svgOnly = process.argv.includes('--svg-only');
-const work = join(tmpdir(), 'sudokui-og-cards');
-rmSync(work, { recursive: true, force: true });
-mkdirSync(work, { recursive: true });
+// a folder of its own in the temp dir, new each run, that no one else can have made or be writing in
+const work = mkdtempSync(join(tmpdir(), 'sudokui-og-cards-'));
 const out = resolve(process.cwd(), 'public', 'og');
 mkdirSync(out, { recursive: true });
 
 const browser = svgOnly ? null : findBrowser();
 if (!browser) console.log(svgOnly ? 'SVGs only.' : 'No headless Chromium found (set OG_BROWSER): writing SVGs only.');
+// each card's browser has a profile of its own (below), a megabyte or more:
+// they go in a folder of their own, taken away when the run ends, done or
+// not, so that a run leaves only the SVGs behind
+const profiles = mkdtempSync(join(tmpdir(), 'sudokui-og-profiles-'));
 
-for (const level of LEVELS) {
-  for (const lang of HOME_LANGS) {
-    const name = fileName(level, lang);
-    const svg = join(work, name.replace(/\.png$/, '.svg'));
-    writeFileSync(svg, card(level, lang));
-    if (!browser) continue;
-    const png = join(out, name);
-    rmSync(png, { force: true });
-    // the browser's first process may hand the work to a child and return
-    // at once (Edge on Windows does), so the file is waited for, and each
-    // card gets a profile of its own so no launch joins an earlier one
-    execFileSync(
-      browser,
-      [
-        '--headless=new',
-        '--disable-gpu',
-        '--hide-scrollbars',
-        '--no-first-run',
-        '--no-default-browser-check',
-        `--user-data-dir=${join(work, `profile-${name}`)}`,
-        '--force-device-scale-factor=1',
-        '--window-size=1200,630',
-        `--screenshot=${png}`,
-        pathToFileURL(svg).href
-      ],
-      { stdio: 'ignore', timeout: 90_000 }
-    );
-    const until = Date.now() + 60_000;
-    let size: [number, number] | null = null;
-    while (!size && Date.now() < until) {
-      try {
-        if (existsSync(png)) size = pngSize(png);
-      } catch {
-        // still being written
+try {
+  for (const level of LEVELS) {
+    for (const lang of HOME_LANGS) {
+      const name = fileName(level, lang);
+      const svg = join(work, name.replace(/\.png$/, '.svg'));
+      writeFileSync(svg, card(level, lang));
+      if (!browser) continue;
+      const png = join(out, name);
+      rmSync(png, { force: true });
+      // the browser's first process may hand the work to a child and return
+      // at once (Edge on Windows does), so the file is waited for, and each
+      // card gets a profile of its own so no launch joins an earlier one
+      execFileSync(
+        browser,
+        [
+          '--headless=new',
+          '--disable-gpu',
+          '--hide-scrollbars',
+          '--no-first-run',
+          '--no-default-browser-check',
+          `--user-data-dir=${join(profiles, name)}`,
+          '--force-device-scale-factor=1',
+          '--window-size=1200,630',
+          `--screenshot=${png}`,
+          pathToFileURL(svg).href
+        ],
+        { stdio: 'ignore', timeout: 90_000 }
+      );
+      const until = Date.now() + 60_000;
+      let size: [number, number] | null = null;
+      while (!size && Date.now() < until) {
+        try {
+          if (existsSync(png)) size = pngSize(png);
+        } catch {
+          // still being written
+        }
+        if (!size) execFileSync(process.execPath, ['-e', 'setTimeout(() => {}, 250)']);
       }
-      if (!size) execFileSync(process.execPath, ['-e', 'setTimeout(() => {}, 250)']);
+      if (!size) throw new Error(`${name}: the browser wrote no screenshot within a minute`);
+      if (size[0] !== 1200 || size[1] !== 630) throw new Error(`${name}: ${size[0]} x ${size[1]}, wanted 1200 x 630`);
+      console.log(`wrote public/og/${name}`);
     }
-    if (!size) throw new Error(`${name}: the browser wrote no screenshot within a minute`);
-    if (size[0] !== 1200 || size[1] !== 630) throw new Error(`${name}: ${size[0]} x ${size[1]}, wanted 1200 x 630`);
-    console.log(`wrote public/og/${name}`);
+  }
+} finally {
+  try {
+    // a browser's child may hold its profile a moment after its card is written (Edge's on Windows does)
+    rmSync(profiles, { recursive: true, force: true, maxRetries: 10, retryDelay: 250 });
+  } catch {
+    console.log(`The browser profiles could not be removed: they are left in ${profiles}`);
   }
 }
 console.log(browser ? `SVGs in ${work}` : `SVGs in ${work}: rasterise each to public/og/<name>.png at 1200 x 630`);

@@ -16,7 +16,7 @@
  * PW_CHROMIUM names; with --svg-only the SVGs are left in a temporary
  * folder to rasterise by hand (1200 x 630, device scale 1).
  */
-import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { writeFileSync, mkdtempSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { chromium } from '@playwright/test';
@@ -110,9 +110,8 @@ function card(lang: Lang, year: number): string {
 
 const { year } = pageCalendar(advent as AdventDoor[]);
 const svgOnly = process.argv.includes('--svg-only');
-const work = join(tmpdir(), 'sudokui-og-advent');
-rmSync(work, { recursive: true, force: true });
-mkdirSync(work, { recursive: true });
+// a folder of its own in the temp dir, new each run, that no one else can have made or be writing in
+const work = mkdtempSync(join(tmpdir(), 'sudokui-og-advent-'));
 const out = resolve(process.cwd(), 'public');
 
 const executablePath = process.env.OG_BROWSER || process.env.PW_CHROMIUM || undefined;
