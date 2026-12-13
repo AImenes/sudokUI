@@ -224,8 +224,8 @@ describe('the list', () => {
       // the invitation comes after the list
       expect(html.indexOf(c.inviteHeading)).toBeGreaterThan(html.indexOf('class="creators"'));
     }
-    // no other address anywhere a reader or a crawler sees
-    for (const page of pages) for (const m of page.html.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)) expect(m[0], page.url).toMatch(/^feedback@sudokui\.app|@Sudoku_Dude_YT/);
+    // no other address anywhere a reader or a crawler sees (the finder takes a sentence's full stop after it along)
+    for (const page of pages) for (const m of page.html.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)) expect(m[0], page.url).toMatch(/^feedback@sudokui\.app\.?$/);
   });
 
   it('names its month as each language writes one', () => {

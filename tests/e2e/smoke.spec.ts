@@ -15,6 +15,7 @@ import { dialAngle, TREMOR } from '../../src/ui/RatingGauge';
 import { techNames as nbNames } from '../../src/content/locales/names.nb';
 import { techNames as esNames } from '../../src/content/locales/names.es';
 import { HOME, HOME_LANGS, homePath } from '../../src/content/home';
+import { escapeRe } from '../../src/content/escapeRe';
 
 /** the published dailies, read as a file: Playwright's loader takes no JSON import without an attribute */
 const dailies: Daily[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/dailies.json')));
@@ -2424,7 +2425,7 @@ test.describe('a share link', () => {
     await expect(page.locator('svg.board')).toBeVisible();
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
-    const puzzle = HARD.replace(/\./g, '\\.');
+    const puzzle = escapeRe(HARD);
     // the link carries the band and the score, and no technique: the names
     // would tell the recipient what to look for
     await dialog.getByRole('button', { name: 'Puzzle link' }).click();
@@ -2475,7 +2476,7 @@ test.describe('a share link', () => {
     const text = await copied(page);
     expect(text).toMatch(/^I solved an? [A-Za-z]+ sudoku \(HoDoKu rating \d+\) in \d+:\d\d/);
     // the band, the score and the time to beat, never the techniques: a challenge is about the time
-    expect(text).toMatch(new RegExp(`https://sudokui\\.app/p/${EASY.replace(/\./g, '\\.')}\\?b=[a-z]+&s=\\d+&vs=\\d+$`));
+    expect(text).toMatch(new RegExp(`https://sudokui\\.app/p/${escapeRe(EASY)}\\?b=[a-z]+&s=\\d+&vs=\\d+$`));
   });
 
   test('/nb/p/ is the share page in Norwegian, and starts the app in Norwegian', async ({ page }) => {
@@ -3895,7 +3896,7 @@ test.describe('feedback', () => {
     const href = (await letter.getAttribute('href'))!;
     expect(href.startsWith('mailto:feedback@sudokui.app?subject=')).toBe(true);
     expect(decodeURIComponent(href)).toContain('The board froze.');
-    await expect(dialog.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', /github\.com\/AImenes\/sudokUI\/issues/);
+    await expect(dialog.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI/issues/new/choose');
   });
 
   test('the form is locked while the report waits to go, and closing the dialog then sends nothing', async ({ page }) => {

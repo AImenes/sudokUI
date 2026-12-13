@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import type { Daily } from '../../src/content/dailies';
+import { escapeRe } from '../../src/content/escapeRe';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const SOLUTION = gridToString(solve(parseGrid(EASY)!)!);
@@ -70,7 +71,7 @@ test.describe('the app from Google Play', () => {
     expect(start.address).toBe(`/#p=${EASY}`);
     expect(start.state).toEqual({ sudokuiLink: true });
     // and the start-up opened the link as it does without the marker: the board's own address
-    await expect(page).toHaveURL(new RegExp(`/p/${EASY.replace(/\./g, '\\.')}\\?b=easy&s=\\d+$`));
+    await expect(page).toHaveURL(new RegExp(`/p/${escapeRe(EASY)}\\?b=easy&s=\\d+$`));
     expect(await page.evaluate(() => history.length)).toBe(start.entries);
     await firstMove(page, EASY);
     await expect.poll(() => sent.filter((e) => e.event === 'started').length).toBe(1);
@@ -131,7 +132,7 @@ test.describe('the app from Google Play', () => {
     await expect(page.locator('svg.board')).toBeVisible();
     expect(await page.evaluate(() => (window as any).__sameDocument ?? false)).toBe(false);
     // the reload asked for the game's address with the marker, and the new page took it out as it started
-    expect(addresses[0]).toMatch(new RegExp(`/p/${EASY.replace(/\./g, '\\.')}\\?b=easy&s=\\d+&from=play$`));
+    expect(addresses[0]).toMatch(new RegExp(`/p/${escapeRe(EASY)}\\?b=easy&s=\\d+&from=play$`));
     expect((await page.evaluate(() => (window as any).__atStart)).address).toMatch(/\?b=easy&s=\d+$/);
     expect(page.url()).not.toContain('from=play');
     if (await page.locator('.pause-card').isVisible()) await page.getByRole('button', { name: 'Resume game' }).click();
