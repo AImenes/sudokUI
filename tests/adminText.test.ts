@@ -255,6 +255,13 @@ describe('the whole page as text', () => {
     );
   });
 
+  it('escapes a backslash in a table cell as it does a pipe, so each cell reads as written and stays in its column', () => {
+    const cells = ['a|b', 'a\\|b', 'ends\\'];
+    const body = cells.map((c) => `<tr><td>${c}</td><td>x</td></tr>`).join('');
+    const text = pageText(`<body>${section('t', `    <table><thead><tr><th>Head</th><th>Next</th></tr></thead><tbody>${body}</tbody></table>`)}</body>`, { generatedAt: 'g', oslo: 'o', build: 'b' });
+    expect(text).toContain(['|Head|Next|', '|-|-|', '|a\\|b|x|', '|a\\\\\\|b|x|', '|ends\\\\|x|'].join('\n'));
+  });
+
   it("holds the rating checks, in Import and on the rating page, today so far and the last 7 days by the level shown, and the rating gauge's pictures among what was shared", async () => {
     // the made-up month has them from 3 December, the rating page's from 9 December (adminSample.ts, RATED_FROM, PAGE_RATED_FROM): fixed numbers a day, today's scaled by the hours gone
     const text = textIn(await samplePage(new Date('2026-12-07T10:00:00Z')));

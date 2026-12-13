@@ -188,7 +188,8 @@ const QUIET_FROM = 10;
 
 /**
  * A table as Markdown: its header row, a rule, its rows; a cell over
- * several columns takes them, the rest empty. A column that is 0 or — on
+ * several columns takes them, the rest empty, and a | or \ in a cell is
+ * escaped with a \, so the cell reads as written. A column that is 0 or — on
  * every row of a long table (the advent doors still to come) is left out,
  * and named in `quiet`, so nothing is lost
  */
@@ -199,7 +200,7 @@ function table(el: El): { lines: string[]; quiet: string[] } {
     for (const c of tr.children) {
       if (typeof c === 'string' || (c.tag !== 'td' && c.tag !== 'th')) continue;
       const text = line(c);
-      cells.push(text.includes('|') ? text.replace(/\|/g, '\\|') : text);
+      cells.push(text.replace(/[\\|]/g, '\\$&'));
       const span = c.raw ? Math.min(50, Number(attr(c, 'colspan')) || 1) : 1;
       for (let i = 1; i < span; i++) cells.push('');
     }
