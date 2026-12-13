@@ -24,6 +24,7 @@ import type { Step } from '../src/engine/steps';
 import { EXAMPLES } from '../src/content/examples';
 import { frameMarks } from '../src/content/hintMarks';
 import type { Tech } from '../src/engine/ratings';
+import { withoutTags } from './htmlText';
 
 const storage = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {
@@ -98,7 +99,7 @@ function texts(html: string, empty = (cell: number) => EASY[cell] === '.'): Text
     const cell = Math.floor(y / 100) * 9 + Math.floor(x / 100);
     if (size >= 50 || !(cell >= 0 && cell < 81) || !empty(cell)) return [];
     const round = (v: number) => Math.round(v * 1e6) / 1e6;
-    return [{ cell, x: round(x - (cell % 9) * 100), y: round(y - Math.floor(cell / 9) * 100), size, weight: Number(attr('font-weight') ?? 400), text: m[2].replace(/<[^>]+>/g, '') }];
+    return [{ cell, x: round(x - (cell % 9) * 100), y: round(y - Math.floor(cell / 9) * 100), size, weight: Number(attr('font-weight') ?? 400), text: withoutTags(m[2]) }];
   });
 }
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;

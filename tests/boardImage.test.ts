@@ -32,6 +32,7 @@ import { parseGrid, bit, emptyGrid, setValue } from '../src/engine/board';
 import type { Step } from '../src/engine/steps';
 import { techNames as nbNames } from '../src/content/locales/names.nb';
 import { techNames as esNames } from '../src/content/locales/names.es';
+import { withoutTags } from './htmlText';
 
 // the app's board is rendered here too, to hold the picture to its layout of the marks
 const storage = new Map<string, string>();
@@ -150,7 +151,7 @@ function boardTexts(cells: PictureCell[], step: Step | null = null): Placed[] {
     const row = Math.floor(y / 100);
     const cell = row * 9 + col;
     if (size >= 50 || !(cell >= 0 && cell < 81) || cells[cell].value) return [];
-    return [{ cell, x: (x - col * 100) / 100, y: (y - row * 100) / 100, size: size / 100, weight: Number(attr('font-weight') ?? 400), text: m[2].replace(/<[^>]+>/g, '') }];
+    return [{ cell, x: (x - col * 100) / 100, y: (y - row * 100) / 100, size: size / 100, weight: Number(attr('font-weight') ?? 400), text: withoutTags(m[2]) }];
   });
 }
 

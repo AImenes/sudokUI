@@ -11,6 +11,7 @@ import { metricsOf, renderAdmin } from '../worker/admin';
 import { LEFT_OUT, decode, pageText, pageTextBlock } from '../worker/adminText';
 import { block, refBlock, section, tile, tiles } from '../worker/adminHtml';
 import { samplePage, textOf } from './adminSample';
+import { withoutElements, withoutScripts } from './htmlText';
 import { version } from '../package.json';
 
 /** the text the page holds, as the owner copies it: the read-only field's, its characters read */
@@ -20,7 +21,7 @@ const textIn = (html: string) => decode(html.match(/<textarea id="page-text"[^>]
 const withoutText = (html: string) => html.replace(/<div class="copy"><button type="button" id="copy-page">[\s\S]*?<\/script>\n/, '');
 
 /** the page without what it marks no-text: a repeat of what the text says elsewhere */
-const withoutRepeats = (html: string) => html.replace(/<(\w+)[^>]*\bclass="[^"]*\bno-text\b[^"]*"[^>]*>[\s\S]*?<\/\1>/g, '');
+const withoutRepeats = (html: string) => withoutElements(html, (_, start) => /\bclass="[^"]*\bno-text\b[^"]*"/.test(start));
 
 /**
  * Every piece of text the page shows, closed boxes included, as textContent
@@ -29,9 +30,7 @@ const withoutRepeats = (html: string) => html.replace(/<(\w+)[^>]*\bclass="[^"]*
  * and the scripts. Each is a run of text between two tags.
  */
 function shown(html: string): string[] {
-  const body = withoutRepeats(withoutText(html))
-    .slice(html.indexOf('<body>'))
-    .replace(/<script[\s\S]*?<\/script>/g, '')
+  const body = withoutScripts(withoutRepeats(withoutText(html)).slice(html.indexOf('<body>')))
     .replace(/<details class="about">[\s\S]*?<\/details>/g, '')
     .replace(/<button[\s\S]*?<\/button>/g, '')
     .replace(/<p class="swipe[^"]*"[^>]*>[\s\S]*?<\/p>/g, '')

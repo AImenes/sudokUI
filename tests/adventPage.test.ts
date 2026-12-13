@@ -23,6 +23,7 @@ import { STATIC_ROUTES } from '../src/content/staticRoutes';
 import { APP_NAVIGATION, renderHome } from '../src/content/home';
 import type { Lang } from '../src/state/settings';
 import { withoutSoftHyphens } from '../src/content/softHyphens';
+import { scriptsOf, withoutScripts } from './htmlText';
 
 const pages = buildLearnPages();
 const PAGE = Object.fromEntries(LEARN_LANGS.map((l) => [l, pages.find((p) => p.url === ADVENT_URLS[l])!])) as Record<Lang, (typeof pages)[number]>;
@@ -109,7 +110,9 @@ interface FakeDoor {
  * line. What the script left on them is returned.
  */
 function runDoors(html: string, date: string, clock: Clock = clockFrom(`${date}T12:00:00`)) {
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const scripts = scriptsOf(html)
+    .filter((s) => s.start === '<script>')
+    .map((s) => s.body);
   expect(scripts, 'one inline script').toHaveLength(1);
   const [, listYear, base] = /<ol class="doors" id="advent-doors" data-year="(\d+)" data-app="([^"]+)">/.exec(html)!;
   const doors: FakeDoor[] = [...html.matchAll(/<a class="door" data-door="(\d+)">[\s\S]*?<span class="state">([^<]*)<\/span><\/a>/g)].map((m): FakeDoor => ({
@@ -384,7 +387,7 @@ describe('the advent calendar’s pages', () => {
       const { html } = PAGE[lang];
       // (the page without its scripts: the door script keeps {door} to fill by the date;
       // its words as they read, without the soft hyphens a narrow phone may break them at)
-      const text = withoutSoftHyphens(unescapeHtml(html.replace(/<script[\s\S]*?<\/script>/g, '')));
+      const text = withoutSoftHyphens(unescapeHtml(withoutScripts(html)));
       for (const re of climb[lang]) expect(text, `${lang} ${re}`).toMatch(re);
       // every placeholder is filled
       expect(text).not.toMatch(/\{\w+\}/);

@@ -25,6 +25,7 @@ import app from '../src/content/locales/app.nb';
 import appEs from '../src/content/locales/app.es';
 import { techNames as nbNames } from '../src/content/locales/names.nb';
 import { techNames as esNames } from '../src/content/locales/names.es';
+import { withoutTags } from './htmlText';
 
 const T: Record<'en' | 'nb' | 'es', Translator> = { en: makeTranslator('en'), nb: makeTranslator('nb', app), es: makeTranslator('es', appEs) };
 /** the line as the Import dialog says it (Dialogs.tsx, ImportDialog) */
@@ -32,7 +33,7 @@ const lineOf = (t: Translator, level: Level, score: number) => t('{level} · HoD
 const picture = (over: Partial<GaugePicture> = {}): GaugePicture => ({ level: 'Hard', score: 773, line: 'Hard · HoDoKu 773', site: true, ...over });
 
 /** the words the picture prints, each text element's contents with its tspans, once per element */
-const printed = (svg: string) => [...svg.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+const printed = (svg: string) => [...svg.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map((m) => withoutTags(m[1]));
 /** the needle's angle: its rotation about the dial's centre */
 const needleAngle = (svg: string) => Number(/<line class="needle"[^>]*transform="rotate\(([\d.]+) /.exec(svg)![1]);
 const unescape = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');

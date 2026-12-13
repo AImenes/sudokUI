@@ -25,6 +25,7 @@ import { useSettings } from '../src/state/settings';
 import { useLocales } from '../src/content/i18n';
 import { setEngineText } from '../src/engine/text';
 import * as O from './setsOracle';
+import { withoutTags } from './htmlText';
 
 export type Lang = 'en' | 'nb' | 'es';
 
@@ -205,9 +206,7 @@ export function readSwatches(s: string, lang: Lang): string {
     throw new Error(`a swatch in neither set's colour (${hex}): ${s}`);
   });
   if (/set-swatch/.test(out)) throw new Error(`a swatch the reader cannot read: ${s}`);
-  return out
-    .replace(/<button[^>]*>.*?<\/button>/g, '')
-    .replace(/<[^>]+>/g, '')
+  return withoutTags(out.replace(/<button[^>]*>.*?<\/button>/g, ''))
     .replace(/&#x27;/g, '’')
     .replace(/&amp;/g, '&');
 }

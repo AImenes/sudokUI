@@ -39,6 +39,7 @@ import { YOUTUBERS, CREATORS } from '../src/content/youtubers';
 import * as namesNb from '../src/content/locales/names.nb';
 import * as namesEs from '../src/content/locales/names.es';
 import { softHyphens, nameIfBroken } from '../src/content/softHyphens';
+import { scriptsOf, withoutScripts, withoutTags } from './htmlText';
 
 const HOST = 'localhost:4173';
 
@@ -286,7 +287,9 @@ describe('the page', () => {
       expect(html, url).toContain(`: ${shown(again)};`);
       if (url.startsWith('/nb/')) expect(shown(reload)).toMatch(/^"Vanske\\u00adlig\\u00adhets\\u00adgraden kunne/);
       else expect(shown(reload)).toBe(JSON.stringify(reload));
-      for (const script of html.match(/<script\b[\s\S]*?<\/script>/g)!) expect(script, url).not.toContain('\u00AD');
+      const scripts = scriptsOf(html);
+      expect(scripts.length, url).toBeGreaterThan(0);
+      for (const script of scripts) expect(script.whole, url).not.toContain('\u00AD');
       expect(html, url).toContain('failed.filter(came).length > 1 && navigator.onLine !== false');
       // the site answered: the browser's record of the script's fetch, a status or a body
       expect(html, url).toContain('performance.getEntriesByName(new URL(url, location.href).href)');
@@ -303,8 +306,8 @@ describe('the page', () => {
     for (const [url, label] of Object.entries(labels)) {
       const html = page(url);
       // what a reader and a search engine read: the page without its scripts
-      const shown = html.replace(/<script[\s\S]*?<\/script>/g, '');
-      const text = /<label for="puzzle">([\s\S]*?)<\/label>/.exec(shown)![1].replace(/<[^>]+>/g, '');
+      const shown = withoutScripts(html);
+      const text = withoutTags(/<label for="puzzle">([\s\S]*?)<\/label>/.exec(shown)![1]);
       expect(text, url).toContain(label);
       for (const site of ['SudokuPad', 'f-puzzles', 'Sudoku Exchange', 'sudoku.coach', 'sudokuwiki']) expect(shown, `${url} ${site}`).not.toContain(site);
       // nor do Load's refusals, which the page carries for its script
@@ -482,7 +485,7 @@ describe('the page in a search result', () => {
     for (const c of COPY) {
       const html = page(c.url);
       // the page as a crawler that runs no script reads it
-      const text = html.replace(/<script[\s\S]*?<\/script>/g, '');
+      const text = withoutScripts(html);
       const order = ['<h1>', '<p class="lead">', '<h2 id="rate-your-puzzle">', '<form class="rate" id="rate">', '<label for="puzzle">', '<textarea id="puzzle"', '<button type="submit" class="cta">', '/privacy/">', '<h2 id="how-it-works">', '<h2 id="bands">', '<h2 id="scores">'];
       const at = order.map((s) => text.indexOf(s));
       for (const [i, s] of order.entries()) expect(at[i], `${c.lang}: ${s}`).toBeGreaterThan(-1);

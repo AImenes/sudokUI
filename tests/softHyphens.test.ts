@@ -11,6 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { softHyphens, softHyphensInHtml, withoutSoftHyphens, nameIfBroken, SHY } from '../src/content/softHyphens';
 import { buildLearnPages } from '../src/content/learnPages';
+import { scriptsOf, tagsOf, withoutScripts, withoutTags } from './htmlText';
 import uiNb from '../src/content/locales/ui.nb';
 import uiEs from '../src/content/locales/ui.es';
 import nb from '../src/content/locales/nb';
@@ -65,9 +66,9 @@ describe('the words stay whole where no one reads them on a narrow screen', () =
       const [head, body] = p.html.split('<body>');
       expect(head.includes(SHY), `${p.url} head`).toBe(false);
       // no attribute, no script in the body (a page's words for its script) carries one
-      for (const m of body.matchAll(/<[^>]*>|<script\b[\s\S]*?<\/script>/g)) expect(m[0].includes(SHY), `${p.url} ${m[0].slice(0, 80)}`).toBe(false);
+      for (const piece of [...tagsOf(body), ...scriptsOf(body).map((s) => s.whole)]) expect(piece.includes(SHY), `${p.url} ${piece.slice(0, 80)}`).toBe(false);
       // and the word, wherever a reader sees it, may break
-      const text = body.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, ' ');
+      const text = withoutTags(withoutScripts(body), ' ');
       expect(text.match(/vanskelighetsgrad/gi), p.url).toBeNull();
       broken += (text.match(/vanske\u00ADlig\u00ADhets\u00ADgrad/gi) ?? []).length;
     }
