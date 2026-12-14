@@ -1252,8 +1252,13 @@ html .assist-zone.folded .zone-note {
 
 .button-help-icon {
   display: inline-block;
-  width: 20px;
+  min-width: 20px;
   text-align: center;
+}
+
+/* a drawn icon (Swap's) on the name's line, in the name's colour */
+.button-help-icon svg {
+  vertical-align: -2px;
 }
 
 .button-help dd {
@@ -1386,18 +1391,50 @@ html .assist-zone .zone-note.gone {
   -webkit-touch-callout: none;
 }
 
-/* the edit row: Undo, Redo, Erase and Swap. On a
-   phone a label keeps to one line, and where the words cannot all fit,
-   Controls.tsx shows the icons alone and each word stays the button's
-   name. A press lands on the button, never on a part of its label: Swap
-   held changes its label, and a touch that began on a part taken away
-   would no longer be the button's */
-.edit-row button {
+/* the edit row: equal buttons in one line, each its icon over a short
+   word, as the menu row's and the Assist box's buttons are, so the rows of
+   five line up (Controls.tsx). A button is never narrower than its word:
+   a longer word takes its room from the others, and where the words
+   cannot all fit the column, Controls.tsx shows the icons alone and each
+   word stays its button's name. A press lands on the button, never on a
+   part of its label: Swap held changes its label, and a touch that began
+   on a part taken away would no longer be the button's */
+.edit-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min-content, 1fr);
+}
+
+.controls .action-row.edit-row button {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 2px;
+  white-space: nowrap;
 }
 
 .edit-row button span {
   pointer-events: none;
+}
+
+.edit-icon {
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  min-height: 16px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* a drawn icon (Swap's two cells) is no wider than its button */
+.edit-icon svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .edit-row.icons .edit-word {
@@ -1409,24 +1446,21 @@ html .assist-zone .zone-note.gone {
   clip-path: inset(50%);
 }
 
-.edit-row.icons .edit-icon {
-  font-size: 16px;
-  line-height: 1;
+/* Gather's label, while Swap is held: the arrow over the word where the
+   button is too narrow for both on a line, inside the button's own width
+   and height (its words give the button no width of their own, so the
+   row stays as it was under the finger) */
+.edit-row .gather-label {
+  contain: inline-size;
+  width: 100%;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.15;
 }
 
-/* on a phone, Gather's label wraps where the button is too narrow for it:
-   the arrow over the word, inside the button's height (desktop and tablet
-   keep the held Swap as it was) */
-@media (pointer: coarse) and (max-width: 560px) {
-  .edit-row .gather-label {
-    white-space: normal;
-    line-height: 1.1;
-  }
-
-  .edit-row button.gather-armed {
-    padding-top: 2px;
-    padding-bottom: 2px;
-  }
+.controls .action-row.edit-row button.gather-armed {
+  padding-top: 2px;
+  padding-bottom: 2px;
 }
 
 .action-row button.gather-armed {
@@ -4682,7 +4716,8 @@ html:not([lang='en']) .action-row button {
    its menu takes the phone's type, or "Compartir" needs a second row even
    in Segoe UI */
 @media (min-width: 861px) {
-  html:not([lang='en']) .menu-row button {
+  html:not([lang='en']) .menu-row button,
+  html:not([lang='en']) .edit-row button {
     font-size: 11px;
   }
 }
@@ -4712,17 +4747,11 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* a phone held upright (useMedia's PHONE): the edit row's buttons with a
-   slimmer gap and less padding; under 360 px English takes the size the
-   other languages have */
+   slimmer gap; under 360 px English takes the size the other languages
+   have */
 @media (pointer: coarse) and (max-width: 560px) {
   .edit-row {
     gap: 6px;
-  }
-
-  .edit-row button {
-    padding-left: 2px;
-    padding-right: 2px;
-    white-space: nowrap;
   }
 }
 

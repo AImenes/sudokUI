@@ -6,11 +6,37 @@ import React from 'react';
 import { msg, Translator } from '../content/i18n';
 
 /**
+ * Swap's icon, on its button and in the list: a cell with marks in its
+ * corners and a cell with marks in its middle, and the arrows between
+ * them, since "⇄" alone told nobody what is swapped. Drawn in the text's
+ * colour; in a button too narrow for it, it shrinks with the button.
+ */
+export function SwapIcon() {
+  return (
+    <svg className="swap-icon" viewBox="0 0 38 14" width="38" height="14" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="0.75" y="0.75" width="12.5" height="12.5" rx="2.5" />
+        <rect x="24.75" y="0.75" width="12.5" height="12.5" rx="2.5" />
+        <path d="M16 4.6h6M20.2 2.8l1.8 1.8-1.8 1.8M22 9.4h-6M17.8 7.6l-1.8 1.8 1.8 1.8" strokeWidth="1.2" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="4" cy="4" r="1.3" />
+        <circle cx="10" cy="4" r="1.3" />
+        <circle cx="4" cy="10" r="1.3" />
+        <circle cx="28" cy="7" r="1.3" />
+        <circle cx="31" cy="7" r="1.3" />
+        <circle cx="34" cy="7" r="1.3" />
+      </g>
+    </svg>
+  );
+}
+
+/**
  * The buttons, in the order the screen has them. The name is also what
  * the store and the keyboard ask for (askAssist('Hint')), so it stays
  * English here and is translated where it is shown.
  */
-export const BUTTONS: { name: string; icon: string; text: string; assist?: true }[] = [
+export const BUTTONS: { name: string; icon: React.ReactNode; text: string; assist?: true }[] = [
   // what the dot under a number key's digit means (styles.css,
   // .num-btn.all-placed): a phone has no hover to tell it, and a mark that
   // only counts could otherwise be taken for Check's verdict
@@ -18,7 +44,7 @@ export const BUTTONS: { name: string; icon: string; text: string; assist?: true 
   { name: msg('Undo'), icon: '↩', text: msg('Takes back your last action.') },
   { name: msg('Redo'), icon: '↪', text: msg('Brings back what Undo took away.') },
   { name: msg('Erase'), icon: '⌫', text: msg('Clears the selected cells: the digit first, then pencil marks (with auto candidates on, the struck candidates come back instead), then colours.') },
-  { name: msg('Swap'), icon: '⇄', text: msg('Moves corner marks to the centre and centre marks to the corner, in the selected cells or the whole board. Held in Corner or Centre mode, it gathers those marks into that mode’s layer instead; Shift+S gathers in any mode, into the layer Fill uses. Notation only.') },
+  { name: msg('Swap'), icon: <SwapIcon />, text: msg('Moves corner marks to the centre and centre marks to the corner, in the selected cells or the whole board. Held in Corner or Centre mode, it gathers those marks into that mode’s layer instead; Shift+S gathers in any mode, into the layer Fill uses. Notation only.') },
   { name: msg('Hint'), icon: '💡', text: msg('Names the technique for the next step. It shows the step itself only if you ask.'), assist: true },
   { name: msg('Check'), icon: '✓', text: msg('Marks wrong digits, and pencil marks that have lost the true digit.'), assist: true },
   { name: msg('Steps'), icon: '≡', text: msg('Lists every step of one complete solution. You can jump to any of them.'), assist: true },

@@ -3,7 +3,7 @@
 // candidate tools (hint, check, auto candidates, fill, convert).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
-import { textOf } from './buttonHelp';
+import { textOf, SwapIcon } from './buttonHelp';
 import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../state/gameStore';
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
@@ -59,20 +59,17 @@ function keepFolded(folded: boolean): void {
 }
 
 /**
- * Whether the edit row's words fit beside their icons, all on one row: read
- * with the words shown, in the font the device really has, and put back as
- * it was before anything is drawn. A label is never wider than its button
- * there (styles.css gives each its label's width), so a row whose words do
- * not fit wraps instead, and that is what tells.
+ * Whether the edit row's words fit under their icons: read with the words
+ * shown, in the font the device really has, and put back as it was before
+ * anything is drawn. The row is one line of equal buttons, none narrower
+ * than its word (styles.css), so where the words cannot all fit the row is
+ * wider than its column, and that is what tells.
  */
 function editWordsFit(row: HTMLElement): boolean {
   const iconsOnly = row.classList.contains('icons');
   if (iconsOnly) row.classList.remove('icons');
   const buttons = [...row.children] as HTMLElement[];
-  // a button that starts below the first one's foot has wrapped
-  const first = buttons[0];
-  const foot = first ? first.offsetTop + first.offsetHeight : 0;
-  const fit = buttons.every((b) => b.offsetTop < foot && b.scrollWidth <= b.clientWidth);
+  const fit = row.scrollWidth <= row.clientWidth && buttons.every((b) => b.scrollWidth <= b.clientWidth);
   if (iconsOnly) row.classList.add('icons');
   return fit;
 }
@@ -193,9 +190,10 @@ export function Controls({
     setFoldChoice(!folded);
     keepFolded(!folded);
   };
-  // on a phone, where the edit row's words cannot all fit beside their
-  // icons, the row shows the icons alone, and each button keeps its word
-  // as its name
+  // where the edit row's words cannot all fit under their icons (a long
+  // language in a wide font, on a 320 px phone or in the desk's 300 px
+  // column), the row shows the icons alone, and each button keeps its
+  // word as its name
   const editRow = useRef<HTMLDivElement>(null);
   const [editIcons, setEditIcons] = useState(false);
 
@@ -297,10 +295,7 @@ export function Controls({
   const autoOffPromptDone = useSettings((s) => s.autoOffPromptDone);
   useLayoutEffect(() => {
     const row = editRow.current;
-    if (!phone || !row) {
-      setEditIcons(false);
-      return;
-    }
+    if (!row) return;
     // not while Swap is held: Gather's label is not the row's
     const measure = () => {
       if (!row.querySelector('.gather-armed')) setEditIcons(!editWordsFit(row));
@@ -316,7 +311,7 @@ export function Controls({
       live = false;
       seen?.disconnect();
     };
-  }, [phone, t.lang]);
+  }, [t.lang]);
   return (
     <div className="controls" inert={resting ? '' : undefined}>
       <div className="mode-row">
@@ -409,22 +404,29 @@ export function Controls({
       </div>
 
       {/* history & notation: none of these count as help (what each
-          button does is in the help, the ⓘ in the top bar) */}
+          button does is in the help, the ⓘ in the top bar). Equal
+          buttons, the icon over a short word, as the menu row's and the
+          Assist box's are, so the rows of five line up */}
       <div ref={editRow} className={`action-row edit-row${editIcons ? ' icons' : ''}`}>
         <button onClick={undo} disabled={!canUndo} title={t('Undo (Ctrl+Z)')}>
-          <span className="edit-icon" aria-hidden="true">↩</span> <span className="edit-word">{t('Undo')}</span>
+          <span className="edit-icon" aria-hidden="true">↩</span>
+          <span className="edit-word">{t('Undo')}</span>
         </button>
         <button onClick={redo} disabled={!canRedo} title={t('Redo (Ctrl+Y)')}>
-          <span className="edit-icon" aria-hidden="true">↪</span> <span className="edit-word">{t('Redo')}</span>
+          <span className="edit-icon" aria-hidden="true">↪</span>
+          <span className="edit-word">{t('Redo')}</span>
         </button>
         <button onClick={erase} title={eraseTitle(t, effectiveMode, autoCandidates)}>
-          <span className="edit-icon" aria-hidden="true">⌫</span> <span className="edit-word">{t('Erase')}</span>
+          <span className="edit-icon" aria-hidden="true">⌫</span>
+          <span className="edit-word">{t('Erase')}</span>
         </button>
         {/* a tap swaps; held in Corner or Centre mode it arms Gather,
             shows where the marks will go, and lifting on the button does
-            it (sliding off cancels) */}
+            it (sliding off cancels). Its icon draws what is swapped, and
+            its name says it whole: the word under the icon is short */}
         <button
           className={`swap-btn${gatherArmed ? ' gather-armed' : ''}`}
+          aria-label={gatherArmed ? undefined : t('Swap corner and centre marks')}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             pressSwap();
@@ -446,11 +448,14 @@ export function Controls({
           title={t('Swap corner and centre marks (S), in the selected cells or the whole board. Held in Corner or Centre mode it gathers those marks into that mode’s layer; Shift+S gathers into the layer Fill uses. Pure notation, never counts as help')}
         >
           {gatherArmed ? (
-            // where the marks will go: on a narrow row the arrow stands over the word
+            // where the marks will go: the arrow stands over the word where the button is narrow
             <span className="gather-label">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>
           ) : (
             <>
-              <span className="edit-icon" aria-hidden="true">⇄</span> <span className="edit-word">{t('Swap')}</span>
+              <span className="edit-icon" aria-hidden="true">
+                <SwapIcon />
+              </span>
+              <span className="edit-word">{t('Swap')}</span>
             </>
           )}
         </button>

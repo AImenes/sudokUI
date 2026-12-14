@@ -17,6 +17,7 @@ const ui: Dictionary = {
   "Redo": "Rehacer",
   "Erase": "Borrar",
   "Swap": "Cambiar",
+  "Swap corner and centre marks": "Intercambiar las notas de esquina y las centrales",
   "Hint": "Pista",
   "Check": "Revisar",
   "Steps": "Pasos",

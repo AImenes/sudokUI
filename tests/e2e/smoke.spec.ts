@@ -188,7 +188,7 @@ test.describe('desktop, 1280 x 800', () => {
       '↩ Undo',
       '↪ Redo',
       '⌫ Erase',
-      '⇄ Swap',
+      'Swap',
       '💡 Hint counts as help',
       '✓ Check counts as help',
       '≡ Steps counts as help',
@@ -1941,7 +1941,7 @@ test.describe('phone, 390 x 844', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
     await expect(swap).toHaveText('→ Centre');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await expect(swap).toHaveText('⇄ Swap');
+    await expect(swap).toHaveText('Swap');
     await expect(page.locator('.toast, [role=status]').filter({ hasText: 'Gathered into centre marks in 2 cells' })).toBeVisible();
     expect((await cellsOf()).slice(40, 42)).toEqual([[0, marks.corner[0]], [0, marks.corner[1]]]);
     // Undo, then a hold slid off the button: nothing happens
@@ -1950,7 +1950,7 @@ test.describe('phone, 390 x 844', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
     await expect(swap).toHaveText('→ Centre');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x, y: at.y - 200 }] });
-    await expect(swap).toHaveText('⇄ Swap');
+    await expect(swap).toHaveText('Swap');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     expect((await cellsOf()).slice(40, 42)).toEqual([[marks.corner[0], 0], [marks.corner[1], 0]]);
     // a tap is Swap, as ever
@@ -2135,11 +2135,14 @@ test.describe('phone, 390 x 844', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // English has its words at 320 px
     await expect(row).not.toHaveClass(/icons/);
-    for (const name of ['Undo', 'Redo', 'Erase', 'Swap']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
+    for (const name of ['Undo', 'Redo', 'Erase', 'Swap corner and centre marks']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
+    // Swap's word is short, under an icon that draws what it swaps: a cell with corner marks, a cell with centre marks
+    await expect(row.locator('.swap-btn .edit-word')).toHaveText('Swap');
+    await expect(row.locator('.swap-btn svg.swap-icon')).toBeVisible();
     // held in Corner mode, Swap says where Gather puts the marks, whole, inside the button and the row's height
     await page.goto(`/es/#p=${EASY}`);
     await expect(page.locator('svg.board')).toBeVisible();
-    for (const name of ['Deshacer', 'Rehacer', 'Borrar', 'Cambiar']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
+    for (const name of ['Deshacer', 'Rehacer', 'Borrar', 'Intercambiar las notas de esquina y las centrales']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
     await page.locator('.mode-btn').nth(1).tap();
     const swap = row.locator('.swap-btn');
     const before = (await swap.boundingBox())!;
@@ -2150,7 +2153,7 @@ test.describe('phone, 390 x 844', () => {
     expect([held.x, held.width, held.height]).toEqual([before.x, before.width, before.height]);
     expect(await swap.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await expect(swap).toHaveText('⇄ Cambiar');
+    await expect(swap).toHaveText('Cambiar');
   });
 });
 

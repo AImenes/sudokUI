@@ -20,6 +20,7 @@ const ui: Dictionary = {
   "Redo": "Gjør om",
   "Erase": "Slett",
   "Swap": "Bytt",
+  "Swap corner and centre marks": "Bytt hjørnenotater og midtnotater",
   "Hint": "Hint",
   "Check": "Sjekk",
   "Steps": "Steg",
