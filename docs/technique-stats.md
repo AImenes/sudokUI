@@ -34,13 +34,18 @@ justifies it?
    becomes a single or the candidate is gone; the hardest technique on
    that short path is the credit, and the path is the proof.
 4. Past the budget (60 steps or 300 ms), the move is "beyond the
-   catalogue": credited to no technique, but counted.
+   catalogue": credited to no technique, but counted. A practice game
+   that has not found its technique yet gives the worker longer, 60 steps
+   or 4 seconds (`PRACTICE_BUDGET`): see "Practice: what found means".
 
 The credit is the easiest known justification, not the player's reasoning:
 a player who saw an XY-Wing where a hidden pair would also do is credited
 with the hidden pair. A lucky guess is credited with whatever justifies
 it. A wrong digit, or a true candidate struck out, counts as an error, not
-a technique. The work happens in the background worker
+a technique. A player who does not use uniqueness
+(`settings.useUniqueness` off) is never credited with a uniqueness
+technique, except in a practice of one, which is about the technique
+(`followsPlain`). The work happens in the background worker
 (`justifyMove` in `src/state/pools.ts`), so a placement never waits for
 the solver.
 
@@ -85,10 +90,9 @@ Nothing leaves the device.
   record in the band ("Your 5th Hard solve, a new best"); the daily
   streak; for practice, whether the technique was found, hinted or
   bypassed.
-- **Practice**: the puzzle knows the step it was prepared for
-  (`practiceTarget`). When the player's own move does what that step does
-  (its placement, one of its removals, or a digit placed where its
-  removals leave only it), the bar says "found" and a toast says so.
+- **Practice**: the bar says "found", and a toast says so, when a move
+  of the player's own needed the technique ("Practice: what found means",
+  below).
 - **Why not?**: when Check finds a wrong digit, it says why: a peer that
   already holds it, or the easiest technique that removes it from the
   cell (or, failing that, places the right digit), found by `justify`
@@ -136,6 +140,83 @@ Nothing leaves the device.
   techniques are in your path when we have more techniques in the app
   under practice." The costs live on Theory and the rating page.
 
+## Practice: what found means
+
+A practice puzzle says "found" when a move of the player's own needed the
+practised technique. Any instance of it counts, not only the one the
+puzzle was prepared for: a board often holds several hidden singles, and
+a player who places another one than the app's has found a hidden single
+(the owner, 14 December 2026). A move that an easier technique also
+explains does not count, or practising one technique would lose its
+point (the owner, the same day).
+
+Two things say it:
+
+- **The prepared step, at once.** The puzzle knows the step it was
+  prepared for (`practiceTarget`, the one Hint shows). A move that does
+  what that step does (its placement, one of its removals, or a digit
+  placed where its removals leave only it) is found with the move
+  (`matchesTarget`), with no worker asked.
+- **Any other instance, by the move's credit.** Every correct move of
+  the player's own is credited anyway with the easiest technique that
+  justifies it (above). When that credit comes back and names the
+  practised technique, the game is found (`practised` in
+  `src/state/gameStore.ts`): the easiest way to justify the move needs
+  the technique, whichever instance the player saw. A credit that names
+  an easier technique (a naked single in a Hidden Single practice, a
+  candidate Locked Candidates removes in an X-Wing practice), a harder
+  one, or none, finds nothing. The engine is not asked to list a
+  technique's instances; the finders still return one.
+
+The credit is the easiest known justification, not the player's
+reasoning, here as in the record: a digit placed a few steps ahead of
+the board counts when its shortest proof needs the technique, and a move
+the player made with the technique in mind does not count once
+something easier explains it (a candidate that Pointing removed a moment
+ago and a hidden single now removes too).
+
+The credit comes back a moment after the move, and can come back after
+anything. It lands only in the game it was asked for: it carries the
+tally's ticket, so not after Restart, a new game or a kept game back in
+its place; not behind a puzzle being typed in; not on a page that no
+longer holds the play; and once, however many credits name the
+technique. An Undo of the move changes nothing: the move was the
+player's own, and a find made at once stays found after Undo too. A
+move made before the solve counts in it though its credit comes after:
+the win screen's practice line waits, as its summary does, until no
+credit is due. A board solved before asks for no credits, so nothing is
+found on it. Where no worker can be started only the prepared step's own
+move is found, as before. `practiceFound` is saved with the game.
+
+Two settings of the credit matter here:
+
+- **Uniqueness.** A player who does not use uniqueness is credited
+  without it, so in a practice of a uniqueness technique no credit could
+  ever name the technique. There the credit is asked with uniqueness
+  (`followsPlain`, as the game's rating is HoDoKu's there), and the
+  move goes into the record under the technique the player chose to
+  practise.
+- **Time.** The solver is slow to come to a chain or an almost locked
+  set, and it comes to another instance only after it has played the
+  prepared one, so the usual 300 ms is too short where it matters most.
+  Measured on the saved practice puzzles of X-Chain, AIC, Grouped Nice
+  Loop, Grouped AIC and AIC with ALS (12 each) and Death Blossom (9): 70
+  moves the technique is credited with that are not the prepared step's
+  own (the first removal of each later instance on the solver's path,
+  and the first digit placed after the prepared step). On a desktop the
+  slowest took 549 ms and 4 were past 300 ms; the median was 102 ms for
+  AIC and 286 ms for Death Blossom. A phone is several times slower and
+  would lose many more of them (not measured on one). A practice game
+  that has not found its technique therefore asks with
+  `PRACTICE_BUDGET`, 60 steps or 4 seconds; once found, and in every
+  other game, the budget is the usual one. The longer time is spent only
+  on a move the solver is slow to justify, in the background worker, and
+  the board never waits for it.
+
+The marks' meaning is as for every credit: the position before the move
+is `contractGrid`'s, so with marks that are notes the candidates are the
+board's own, and under the exhaustive contract the player's marks.
+
 ## The practice ceiling
 
 A practice puzzle needs nothing harder than its technique before the
@@ -159,5 +240,8 @@ technique, a placement that needs the XY-Wing first, wrong moves, the
 budget), `tests/stats.test.ts` (the counts, the streak, the order, the
 sentence), `tests/learner.test.ts` (the practice target found, the error
 counted, Check's proof and "show me", the hint counted),
+`tests/practiceFound.test.ts` and `tests/e2e/practiceFound.spec.ts`
+(practice: another instance found by its credit, a move an easier
+technique explains not found, and the credit landing only in its game),
 `tests/pools.test.ts` and `tests/generator.test.ts` (the ceiling), and
 the browser smoke test (`tests/e2e/smoke.spec.ts`, "why not").

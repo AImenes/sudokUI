@@ -136,8 +136,9 @@ the time with the candidates the solve was made with (`solvedAuto`), not
 the auto candidates a Steps jump switched on, and moves, slips and hints
 on a board solved before are no new work: they go into neither the
 game's tally nor the record, so the win screen shows the solve's; nor
-does a practice's target found on it (`practiceFound`), so the win screen
-keeps the verdict the solve was made with. The win screen tells a
+is a practice's technique found on it (`practiceFound`; what found means
+is in docs/technique-stats.md, "Practice: what found means"), so the win
+screen keeps the verdict the solve was made with. The win screen tells a
 daily's own solve from an earlier one by the game's `dailyKept`, not by
 its time. A game put back in play and set aside keeps these with it.
 
@@ -496,7 +497,9 @@ without them. Now what that player sees is true for them:
   rating (`info.score`, `info.level`) for a player who uses uniqueness;
   for one who does not, the rating worked out without the uniqueness
   techniques (`NO_UNIQUENESS_ORDER`). A practice puzzle for a uniqueness
-  technique keeps HoDoKu's: it is about the technique. The record times a
+  technique keeps HoDoKu's: it is about the technique, and there the
+  credit of a move may name a uniqueness technique too, or the practice
+  could not be found by it (docs/technique-stats.md). The record times a
   solve under the level shown (`recordWin`), and the win screen compares
   the time with that level's and names that level in its record line
   ("Your 2nd Extreme solve"). The notices that name a game (`gameName`,
@@ -1023,6 +1026,10 @@ tests/manifest.test.ts holds the source: the fields, the icons (the maskable one
 - `engine.test.ts` — solver/generator basics against known puzzles.
 - `practice.test.ts` — technique-targeted generation really produces puzzles
   requiring the technique.
+- `practiceFound.test.ts` — practice says "found" for any instance of the
+  technique when the move's credit names it, not for a move an easier
+  technique explains, and only in the game the move was made in
+  (docs/technique-stats.md, "Practice: what found means").
 - `bruteForce.test.ts`, `generator.test.ts`, `worker.test.ts`,
   `seeds.test.ts` — the generator's promises (docs/generator.md): counts
   agree with plain backtracking, puzzles are proper and minimal, capped
