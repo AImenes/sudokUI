@@ -92,9 +92,10 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   armed digit that would not let go on a phone (4 November).
 - [pencil-marks.md](pencil-marks.md): how a cell's marks are laid out,
   on the board and in its picture, and "Corner marks keep their place"
-  (the owner's decision of 10 December 2026, off by default): each corner
-  mark at its digit's own spot beside centre marks, the spots and sizes as
-  measured in the browser, and the edge layout's known overlap.
+  (the owner's decision of 10 December 2026, off by default; two rows
+  since 14 December): beside centre marks the corner marks in two rows,
+  each at its digit's own spot, the spots and sizes as measured in the
+  browser, and the edge layout's known overlap.
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen

@@ -25,7 +25,7 @@ import type { PictureCell } from '../src/content/boardImage';
 import { candidateLists } from '../src/content/textGrid';
 import { PALETTE } from '../src/content/playerColours';
 import { frameMarks } from '../src/content/hintMarks';
-import { keptSpot, keptLine } from '../src/content/pencilLayout';
+import { keptSpot, LINE_Y } from '../src/content/pencilLayout';
 import { walkFrames, drawnLinks } from '../src/engine/hintFrames';
 import { TECHS, type Tech } from '../src/engine/ratings';
 import { parseGrid, bit, emptyGrid, setValue } from '../src/engine/board';
@@ -155,10 +155,10 @@ function boardTexts(cells: PictureCell[], step: Step | null = null): Placed[] {
   });
 }
 
-/** what a drawing puts in its empty cells, sorted, sizes relative to its 3×3 grid's digits, so the board's and the picture's compare */
+/** what a drawing puts in its empty cells, sorted, sizes relative to its 3×3 grid's digits (to a fiftieth: the picture writes a size to a tenth of a pixel), so the board's and the picture's compare */
 const layoutOf = (texts: Placed[], grid: number) =>
   texts
-    .map((t) => ({ ...t, x: Math.round(t.x * 100) / 100, y: Math.round(t.y * 100) / 100, size: Math.round((t.size / grid) * 20) / 20 }))
+    .map((t) => ({ ...t, x: Math.round(t.x * 100) / 100, y: Math.round(t.y * 100) / 100, size: Math.round((t.size / grid) * 50) / 50 }))
     .sort((a, b) => a.cell - b.cell || a.y - b.y || a.x - b.x || a.text.localeCompare(b.text));
 
 describe('a picture of the board', () => {
@@ -273,7 +273,7 @@ describe('a picture of the board', () => {
     expect(layoutOf(picture, grid)).toEqual(layoutOf(boardTexts(cells), 0.23));
   });
 
-  it('follows the player’s “Corner marks keep their place”: a cell of both layers with each corner mark in its own spot, as the board draws it', () => {
+  it('follows the player’s “Corner marks keep their place”: a cell of both layers with its corner marks in two rows, each in its own spot, as the board draws it', () => {
     const cells = laidOut();
     const keep = (on: boolean) => {
       useSettings.setState({ keepCorners: on });
@@ -286,13 +286,15 @@ describe('a picture of the board', () => {
       const picture = pictureTexts(svg);
       const at = (k: keyof typeof LAYOUTS) => picture.filter((t) => t.cell === LAYOUTS[k].cell);
       const grid = picture.find((t) => t.cell === LAYOUTS.grid.cell)!.size;
-      // both layers: 2 in the top row's middle, 7 at the bottom left, the line between the middle row and the bottom one
+      const off = pictureTexts(positionSvg({ cells, autoCandidates: false }));
+      // both layers: 2 in the top row, 7 in the bottom one, and between them the line as it is with the setting off
       expect(at('edge').map((t) => t.text)).toEqual(['2', '7', '78']);
-      expect(at('edge').map((t) => [t.x, t.y].map((v) => Math.round(v * 100)))).toEqual([keptSpot(2), keptSpot(7), [50, keptLine(2).y]].map((p) => p.map(Math.round)));
+      expect(at('edge').map((t) => [t.x, t.y].map((v) => Math.round(v * 1000)))).toEqual([keptSpot(2), keptSpot(7), [50, LINE_Y]].map((p) => p.map((v) => Math.round(v * 10))));
       expect(at('edgeList').map((t) => t.text)).toEqual(['1', '5', '234578']);
       expect(at('edgeList')[1].y).toBeLessThan(at('edgeList')[2].y - at('edgeList')[2].size * 0.75);
+      for (const k of ['edge', 'edgeList'] as const) expect(at(k).at(-1)).toEqual(off.filter((t) => t.cell === LAYOUTS[k].cell).at(-1));
       // the other layouts as they were
-      for (const k of ['grid', 'line', 'list', 'none'] as const) expect(at(k)).toEqual(pictureTexts(positionSvg({ cells, autoCandidates: false })).filter((t) => t.cell === LAYOUTS[k].cell));
+      for (const k of ['grid', 'line', 'list', 'none'] as const) expect(at(k)).toEqual(off.filter((t) => t.cell === LAYOUTS[k].cell));
       // and every place, size and weight is the board's own with the setting on, scaled to the picture's cell
       expect(layoutOf(picture, grid)).toEqual(layoutOf(boardTexts(cells), 0.23));
       // with auto candidates on, the auto candidates, as before

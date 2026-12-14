@@ -183,10 +183,10 @@ interface Settings extends ThemeState {
    *  pencil occurrences) — bold + colour alone can be hard to spot */
   frameHighlights: boolean;
   /** "Corner marks keep their place": in a cell that also holds centre
-   *  marks, each corner mark stays at its digit's own spot (1 2 3 along the
-   *  top, 4 5 6 across the middle, 7 8 9 along the bottom) with the centre
-   *  line under the middle row, rather than moving round the edge in order
-   *  as marks come and go (src/content/pencilLayout.ts). The board and the
+   *  marks, the corner marks stand in two rows, each at its digit's own
+   *  spot (1 2 3 4 5 along the top, 6 7 8 9 along the bottom), above and
+   *  below the centre line, rather than moving round the edge in order as
+   *  marks come and go (src/content/pencilLayout.ts). The board and the
    *  picture a player shares of it both draw by it. Off by default (the
    *  owner's call, 10 December 2026), and off for a player whose settings
    *  were stored before it came: the setting persisted without it reads

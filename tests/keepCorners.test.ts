@@ -1,24 +1,23 @@
 /**
  * "Corner marks keep their place" (Settings; src/state/settings.ts
  * keepCorners; src/content/pencilLayout.ts, docs/pencil-marks.md): in a cell
- * with both corner and centre marks, each corner digit at one spot of its
- * own (1 2 3 along the top, 4 5 6 across the middle, 7 8 9 along the
- * bottom) and the centre line under the middle row, so while the cell
- * holds both kinds of marks no corner mark moves as marks come and go (its
- * first centre mark, or its last, moves them between the 3×3 grid and these
- * spots). Off, the default, the board and the picture of it are drawn
- * exactly as before. Here: the layout's rule, each digit's spot whatever
- * else the cell holds, every two boxes of a cell well apart and inside a
- * ringed cell's ring for any combination of marks, the frames on their own
- * digits, the board and its picture with the setting off as main drew
- * them, and the setting itself.
+ * with both corner and centre marks, the corner marks in two rows, each
+ * digit at one spot of its own (1 2 3 4 5 along the top, 6 7 8 9 along the
+ * bottom), and the centre line between them exactly as with the setting
+ * off, so while the cell holds both kinds of marks no corner mark moves as
+ * marks come and go (its first centre mark, or its last, moves them between
+ * the 3×3 grid and these spots). Off, the default, the board and the
+ * picture of it are drawn exactly as before. Here: the layout's rule, each
+ * digit's spot whatever else the cell holds, the line the setting leaves
+ * alone, no two boxes of a cell overlapping for any combination of marks,
+ * the frames on their own digits, the board and its picture with the
+ * setting off as main drew them, and the setting itself.
  */
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createHash } from 'node:crypto';
-import { pencilLayout, keptSpot, keptLine, markFrame, KEPT_SIZE, KEPT_LINE_SIZE, KEPT_LINE_WIDTH, KEPT_FRAME_EM } from '../src/content/pencilLayout';
-import { candX } from '../src/ui/boardLayout';
+import { pencilLayout, keptSpot, markFrame, KEPT_SIZE, KEPT_FRAME_EM, KEPT_FRAME_UP, KEPT_FRAME_WIDTH, EDGE_SIZE, LINE_SIZE, LINE_Y, LONG_LINE_Y, longLineSize } from '../src/content/pencilLayout';
 import type { PictureCell } from '../src/content/boardImage';
 import type { Step } from '../src/engine/steps';
 import { EXAMPLES } from '../src/content/examples';
@@ -116,16 +115,18 @@ describe('the layout of a cell’s marks', () => {
       }
   });
 
-  it('gives each corner digit one spot whatever else the cell holds, and the line one place for its length', () => {
+  it('gives each corner digit one spot whatever else the cell holds, in two rows, and leaves the centre line exactly as with the setting off', () => {
     // every empty cell of a board holds both layers, the corner marks and the
     // centre marks a different set in each: each digit is drawn at the one
-    // spot, at the one size, in every cell, and the line at its length's
+    // spot, at the one size, in every cell, and the line is the very text
+    // the cell draws with the setting off
     const seen = new Map<number, string>();
-    const lines = new Map<number, string>();
+    const lines = new Set<number>();
     let cornersDrawn = 0;
     const boards = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => boardOf((k) => ({ corner: ((k * 37 * seed + seed * 11) % 511) + 1, center: ((k * 91 + 13 * seed) % 511) + 1 })));
     for (const cells of [...boards, BOARDS.windows]) {
       const drawn = texts(markup(cells, true, null));
+      const off = texts(markup(cells, false, null));
       for (const cell of EMPTY) {
         const here = drawn.filter((t) => t.cell === cell);
         const corner = digitsOf(cells[cell].corner);
@@ -141,27 +142,34 @@ describe('the layout of a cell’s marks', () => {
           expect([t.size, t.weight]).toEqual([KEPT_SIZE, 600]);
           cornersDrawn++;
         }
+        // the line: what the cell draws round the edge's marks with the setting off, to the last attribute
         const line = here[corner.length];
-        const at = `${line.x} ${line.y} ${line.size}`;
-        expect(lines.get(centre.length) ?? at, `a line of ${centre.length}`).toBe(at);
-        lines.set(centre.length, at);
-        expect(near(line.y, keptLine(centre.length).y) && near(line.size, keptLine(centre.length).size) && line.x === 50).toBe(true);
+        expect(line, `the line ${centre.join('')}`).toEqual(off.filter((t) => t.cell === cell).at(-1));
+        const n = centre.length;
+        expect([line.x, line.y, line.size]).toEqual(n <= 4 ? [50, LINE_Y, LINE_SIZE] : [50, LONG_LINE_Y, longLineSize(n)]);
+        lines.add(n);
       }
     }
     expect(seen.size).toBe(9);
     expect(lines.size).toBe(9);
     expect(cornersDrawn).toBeGreaterThan(1000);
-    // the spots themselves: three rows of three in the 3×3 grid's columns, so a corner mark does not
-    // move sideways when the cell gains its first centre mark; the 5 between 4 and 6 directly above
-    // the line, 7 8 9 below it
-    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => keptSpot(d)[0])).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map(candX));
-    const [top, middle, bottom] = [keptSpot(2)[1], keptSpot(5)[1], keptSpot(8)[1]];
-    for (let n = 1; n <= 9; n++) {
-      const { size, y } = keptLine(n);
-      expect(middle).toBeLessThan(y - 0.75 * size);
-      expect(y).toBeLessThan(bottom - 0.75 * KEPT_SIZE);
+    // the spots themselves, as the owner approved them: 1 to 5 along the top, 6 to 9 along the bottom
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(keptSpot)).toEqual([[14, 27], [32, 27], [50, 27], [68, 27], [86, 27], [15, 93], [38.5, 93], [61.5, 93], [85, 93]]);
+    // each row centred on the cell, its digits evenly spread
+    for (const row of [[1, 2, 3, 4, 5], [6, 7, 8, 9]]) {
+      const xs = row.map((d) => keptSpot(d)[0]);
+      expect(xs[0] + xs[xs.length - 1]).toBe(100);
+      for (let k = 1; k < xs.length; k++) expect(Math.abs(xs[k] - xs[k - 1] - (xs[xs.length - 1] - xs[0]) / (xs.length - 1))).toBeLessThanOrEqual(0.5);
     }
-    expect(top).toBeLessThan(middle);
+    // at close to the edge layout's size, and a short line well over them
+    expect(KEPT_SIZE).toBe(19);
+    expect(EDGE_SIZE - KEPT_SIZE).toBeLessThanOrEqual(2);
+    // the rows stand above and below every line the cell can hold, its frame and all
+    for (let n = 1; n <= 9; n++) {
+      const [size, y] = n <= 4 ? [LINE_SIZE, LINE_Y] : [longLineSize(n), LONG_LINE_Y];
+      expect(keptSpot(1)[1] + (KEPT_FRAME_EM - KEPT_FRAME_UP) * KEPT_SIZE).toBeLessThan(y - 0.81 * size);
+      expect(y + 0.24 * size).toBeLessThan(keptSpot(9)[1] - KEPT_FRAME_UP * KEPT_SIZE);
+    }
   });
 
   it('frames the lit digit where it is drawn: a corner mark in its own spot, a centre mark in the line', () => {
@@ -190,10 +198,11 @@ describe('the layout of a cell’s marks', () => {
  * Every box a kept cell draws, in the board's units, measured for the
  * widest digits the board's typefaces draw: DejaVu Sans, the CI's and many a
  * Linux system's (tests/e2e/ci-fonts.conf), 0.636 em across, bold 0.696,
- * its ink 0.317 em either side of the middle in bold, 0.75 em tall and
- * 0.016 below the baseline at most (docs/pencil-marks.md). A digit of the
- * line is taken as wide as its whole advance; a frame is drawn as the board
- * draws it, its stroke (1.6) half outside.
+ * its ink 0.317 em either side of the middle in bold at the most (0.308
+ * measured, the 4's), 0.75 em tall and 0.016 below the baseline at most
+ * (docs/pencil-marks.md). A digit of the line is taken as wide as its whole
+ * advance; a frame is drawn as the board draws it, its stroke (1.6) half
+ * outside.
  */
 const EM = { adv: 0.636, bold: 0.696, half: 0.317, up: 0.75, down: 0.016 };
 const STROKE = 0.8;
@@ -202,7 +211,7 @@ type Box = { x0: number; y0: number; x1: number; y1: number; what: string; r?: n
 /** how far apart two boxes are: positive when a line parts them, negative when they overlap */
 const apart = (a: Box, b: Box) => Math.max(a.x0 - b.x1, b.x0 - a.x1, a.y0 - b.y1, b.y0 - a.y1);
 
-/** a kept cell's boxes: every corner mark (each at its own spot, so a cell of fewer draws a subset of these), a frame round the lit one, the line's digits and its frame */
+/** a kept cell's boxes: every corner mark (each at its own spot, so a cell of fewer draws a subset of these), a frame round the lit one, and the line's digits and its frame, which are the line's as it is with the setting off */
 function keptBoxes(centre: number[], lit: number, framed: boolean, pair: boolean, scale = { place: 1, type: 1 }) {
   const corner: Box[] = [];
   for (let d = 1; d <= 9; d++) {
@@ -214,7 +223,7 @@ function keptBoxes(centre: number[], lit: number, framed: boolean, pair: boolean
       corner.push({ x0: f.x - STROKE, y0: f.y - STROKE, x1: f.x + f.width + STROKE, y1: f.y + f.height + STROKE, what: `frame of corner ${d}`, r: 4.5 + STROKE });
     }
   }
-  const { size: raw, y: ly } = keptLine(centre.length);
+  const [raw, ly] = centre.length <= 4 ? [LINE_SIZE, LINE_Y] : [longLineSize(centre.length), LONG_LINE_Y];
   const s = raw * scale.type;
   const y = ly * scale.place;
   const k = centre.indexOf(lit);
@@ -227,7 +236,7 @@ function keptBoxes(centre: number[], lit: number, framed: boolean, pair: boolean
     if (i > 0 && (i === k || i === k + 1)) x += room;
     line.push({ x0: x, x1: x + widths[i], y0: y - EM.up * s, y1: y + EM.down * s, what: `line's ${d}` });
     if (i === k && framed)
-      line.push({ x0: x - 2 - STROKE, x1: x + widths[i] + 2 + STROKE, y0: y - 0.81 * s - STROKE, y1: y + (KEPT_FRAME_EM - 0.81) * s + STROKE, what: `frame of the line's ${d}`, r: 5 + STROKE });
+      line.push({ x0: x - 2 - STROKE, x1: x + widths[i] + 2 + STROKE, y0: y - 0.81 * s - STROKE, y1: y + (1.05 - 0.81) * s + STROKE, what: `frame of the line's ${d}`, r: 5 + STROKE });
     x += widths[i];
   });
   return { corner, line };
@@ -260,73 +269,99 @@ function insideRing(b: Box): number {
 }
 
 describe('a kept cell, for every combination of marks', () => {
-  it('keeps every box apart from every other, and inside the cell’s edge and a ringed cell’s ring, frames and all', () => {
-    let worst = { gap: Infinity, what: '' };
+  it('overlaps nothing: the two rows apart from each other and from every line, frames and all, and inside the cell', () => {
+    let row = { gap: Infinity, what: '' };
+    let line = { gap: Infinity, what: '' };
     let frames = { gap: Infinity, what: '' };
-    let ring = { gap: Infinity, what: '' };
-    let edge = { line: Infinity, frame: Infinity };
+    let ring = { ink: Infinity, frame: Infinity, what: '' };
+    let edge = { ink: Infinity, frame: Infinity };
     let configs = 0;
-    const note = (gap: number, what: string) => {
-      if (gap < worst.gap) worst = { gap, what };
-      if (what.split(' | ').every((w) => w.startsWith('frame')) && gap < frames.gap) frames = { gap, what };
-    };
     for (let centre = 1; centre < 512; centre++) {
       const ds = digitsOf(centre);
       for (let lit = 0; lit <= 9; lit++)
         for (const framed of [true, false])
           for (const pair of ds.length <= 2 ? [false, true] : [false]) {
             configs++;
-            const { corner, line } = keptBoxes(ds, lit, framed, pair);
-            // corner marks and their frame among themselves (a frame and its own digit aside)
+            const { corner, line: centreLine } = keptBoxes(ds, lit, framed, pair);
+            // the corner marks and the lit one's frame among themselves (a frame and its own digit aside):
+            // five across the top, four across the bottom
             for (let i = 0; i < corner.length; i++)
               for (let j = i + 1; j < corner.length; j++) {
                 const [a, b] = [corner[i], corner[j]];
                 if (a.what === `frame of ${b.what}` || b.what === `frame of ${a.what}`) continue;
-                note(apart(a, b), `${a.what} | ${b.what}`);
+                const gap = apart(a, b);
+                if (gap < row.gap) row = { gap, what: `${a.what} | ${b.what}` };
               }
-            // the line, its frame and all, against every corner mark and its frame (the
-            // line's frame beside its own digits is the line's, as in every layout)
-            for (const a of corner) for (const b of line) note(apart(a, b), `${a.what} | ${b.what} (${ds.join('')})`);
-            // inside a ringed cell's ring: the corner marks and their frames, and a line that may wear
-            // the ring (two centre marks, two candidates) and its frame; a longer line, which never
-            // does, at least 6 from the cell's edge; every frame at least 3 inside the cell
-            for (const b of [...corner, ...line]) {
+            // the line, its frame and all, against every corner mark and its frame: the rows stand
+            // above and below it, so however long the line, and whichever digit is lit
+            for (const a of corner)
+              for (const b of centreLine) {
+                const gap = apart(a, b);
+                const what = `${a.what} | ${b.what} (${ds.join('')})`;
+                if (gap < line.gap) line = { gap, what };
+                if (a.what.startsWith('frame') && b.what.startsWith('frame') && gap < frames.gap) frames = { gap, what };
+              }
+            // the corner marks and their frames inside the cell, and how they stand to the dashed ring of
+            // a cell with two candidates (the line is the setting-off line, and stays as it is there)
+            for (const b of corner) {
               const room = Math.min(b.x0, b.y0, 100 - b.x1, 100 - b.y1);
-              if (b.what.startsWith('frame')) edge = { ...edge, frame: Math.min(edge.frame, room) };
-              const inLine = b.what.includes('line');
-              if (!inLine || ds.length <= 2) {
-                const r = insideRing(b);
-                if (r < ring.gap) ring = { gap: r, what: `${b.what} (${ds.join('')}, ${lit} lit)` };
-              } else if (!b.what.startsWith('frame')) edge = { ...edge, line: Math.min(edge.line, room) };
+              const r = insideRing(b);
+              if (b.what.startsWith('frame')) {
+                edge = { ...edge, frame: Math.min(edge.frame, room) };
+                ring = { ...ring, frame: Math.min(ring.frame, r) };
+              } else {
+                edge = { ...edge, ink: Math.min(edge.ink, room) };
+                if (r < ring.ink) ring = { ...ring, ink: r, what: b.what };
+              }
             }
           }
     }
     expect(configs).toBeGreaterThan(10000);
-    // a board unit is a third of a pixel on the smallest board (320 px at 1x): 4.5 apart leaves a clean
-    // pixel between two digits, or a digit and a frame, and two frames' strokes need 5 (the browser test
-    // checks the pixels themselves; docs/pencil-marks.md has the gaps measured in the browser's fonts)
-    expect(worst.gap, worst.what).toBeGreaterThanOrEqual(4.5);
-    expect(frames.gap, frames.what).toBeGreaterThanOrEqual(5);
-    expect(ring.gap, ring.what).toBeGreaterThanOrEqual(0.75);
-    expect(edge.line).toBeGreaterThanOrEqual(6);
-    expect(edge.frame).toBeGreaterThanOrEqual(3);
+    // five across leave a lit digit's frame 3 clear of the next digit in the widest digits there are (3.0
+    // in this model, 3.2 as DejaVu Sans draws each digit; docs/pencil-marks.md has the browser's own
+    // measure): a device pixel on the smallest board, where a unit is 0.31 of one
+    expect(row.gap, row.what).toBeGreaterThanOrEqual(3);
+    // the rows and the line: two frames 6.4 apart, anything else more
+    expect(line.gap, line.what).toBeGreaterThanOrEqual(6.4);
+    expect(frames.gap, frames.what).toBeGreaterThanOrEqual(6.4);
+    // every corner mark at least 6.5 inside the cell, a lit one's frame 4.25 (clear of a box's line, which is 3 wide there)
+    expect(edge.ink).toBeGreaterThanOrEqual(6.5);
+    expect(edge.frame).toBeGreaterThanOrEqual(4.25);
+    // the ring of a cell with two candidates (its inner side 8.75 in, its stroke 3.5): the rows stand close
+    // to the cell's edge, as the edge layout's marks do, so they are not inside it. The top row's ink is; the
+    // bottom row's reaches 2.05 into the ring's stroke along its straight side (the edge layout's bottom
+    // row 1.1), and the 6's and the 9's boxes come 4.4 past its inner side where the ring's corner rounds
+    // away; a lit digit's frame crosses it, by 6 at the most (the edge layout's bottom frames by 6.55).
+    // Known, and the same kind as with the setting off (docs/pencil-marks.md)
+    expect(ring.what).toMatch(/^corner [69]$/);
+    expect(ring.ink).toBeGreaterThanOrEqual(-4.45);
+    expect(ring.frame).toBeGreaterThanOrEqual(-6);
+    const top = keptBoxes([1], 0, false, false).corner.slice(1, 4).map(insideRing);
+    expect(Math.min(...top)).toBeGreaterThanOrEqual(3.9);
   });
 
-  it('fits the longest line within its width, the framed digit’s room and all', () => {
-    for (let n = 1; n <= 9; n++) {
-      const { size } = keptLine(n);
-      const widest = (n - 1) * EM.adv * size + EM.bold * size + 6;
-      expect(widest, `${n} digits`).toBeLessThanOrEqual(KEPT_LINE_WIDTH);
-      // and no smaller than it must be: the full size while it fits, then a size the width alone sets
-      expect(size).toBeLessThanOrEqual(KEPT_LINE_SIZE);
-      if (n >= 6) expect(size).toBeGreaterThan(13);
-    }
+  it('is the most that fits five across: a size up, a lit digit’s frame would stand under a pixel from the next digit on the smallest board', () => {
+    // the frame of a lit digit of the top row and the ink of the next, in the widest digits, by size
+    const clear = (size: number) => keptSpot(2)[0] - keptSpot(1)[0] - ((KEPT_FRAME_WIDTH / 2) * size + STROKE) - EM.half * size;
+    // 3 units: a device pixel where a unit is 0.31 to 0.33 of one (a 320 px screen, zoomed to 200% or not);
+    // the browser test holds the pixels themselves, and docs/pencil-marks.md what a size up measured there
+    expect(clear(KEPT_SIZE)).toBeGreaterThanOrEqual(3);
+    expect(clear(KEPT_SIZE + 1)).toBeLessThan(2.5);
+    // the frame stands closer to its own digit's sides than to the next digit, by half, so the lit digit is
+    // plainly the one framed, and never on its own digit
+    const own = (KEPT_FRAME_WIDTH / 2) * KEPT_SIZE - STROKE - EM.half * KEPT_SIZE;
+    expect(own).toBeGreaterThanOrEqual(1.3);
+    expect(clear(KEPT_SIZE) / own).toBeGreaterThanOrEqual(2);
+    // with the digit in its middle, top to bottom: as much of the frame above its ink as below it
+    const above = (KEPT_FRAME_UP - EM.up) * KEPT_SIZE;
+    const below = (KEPT_FRAME_EM - KEPT_FRAME_UP - EM.down) * KEPT_SIZE;
+    expect(Math.abs(above - below)).toBeLessThan(0.25);
+    expect(Math.min(above, below) - STROKE).toBeGreaterThan(0.7);
   });
 
-  it('draws the corner marks well under the line, so a corner 5, 2 or 8 by a short line reads as a corner mark, not a second line', () => {
-    // a line of up to six at the full size, the corner marks at most 1/1.3 of it
-    for (let n = 1; n <= 6; n++) expect(keptLine(n).size).toBe(KEPT_LINE_SIZE);
-    expect(KEPT_LINE_SIZE / KEPT_SIZE).toBeGreaterThanOrEqual(1.3);
+  it('draws the corner marks well under a short line, so a corner mark above or below it reads as a corner mark, not a second line', () => {
+    // a line of up to four is the setting-off line, 26; the corner marks 19
+    expect(LINE_SIZE / KEPT_SIZE).toBeGreaterThanOrEqual(1.36);
   });
 
   it('keeps them apart in the picture a player shares too, where the marks are drawn a touch smaller for the cell', () => {
@@ -339,7 +374,8 @@ describe('a kept cell, for every combination of marks', () => {
       for (let i = 0; i < all.length; i++)
         for (let j = i + 1; j < all.length; j++) if (!(all[i].what.startsWith('line') && all[j].what.startsWith('line'))) worst = Math.min(worst, apart(all[i], all[j]) / 0.6);
     }
-    expect(worst).toBeGreaterThanOrEqual(1);
+    // in the board's units: 6.6 between two digits of the top row, more to the line
+    expect(worst).toBeGreaterThanOrEqual(6.5);
   });
 });
 
@@ -483,12 +519,21 @@ describe('the words', () => {
     const label = 'Corner marks keep their place';
     const help = Object.keys(ui.nb).find((k) => k.includes('in a cell that also has centre marks they move round the edge'))!;
     // English: the glossary names the switch; the help's sentence holds it as {keep}, filled with the label
-    expect(GLOSSARY.find((e) => e.id === 'corner-mark')!.definition).toContain(`with “${label}” on in Settings`);
-    expect(help).toContain('with “{keep}” on in Settings');
+    expect(GLOSSARY.find((e) => e.id === 'corner-mark')!.definition).toContain(`with “${label}” on in Settings, stand in two rows, each at a spot of its own`);
+    expect(help).toContain('with “{keep}” on in Settings, stand in two rows, each at a spot of its own');
+    // and each says what the board draws: two rows, in each language, the switch's own help too
+    const hint = Object.keys(ui.nb).find((k) => k.startsWith('In a cell that also has centre marks, the corner marks stand in two rows'))!;
+    expect(hint).toContain('1 2 3 4 5 along the top and 6 7 8 9 along the bottom');
+    const rows = { nb: 'to rader', es: 'dos filas' };
     for (const lang of ['nb', 'es'] as const) {
       expect(locales[lang].glossary['corner-mark'].definition, lang).toContain(`«${ui[lang][label]}»`);
       expect(ui[lang][help], lang).toContain('«{keep}»');
+      for (const said of [locales[lang].glossary['corner-mark'].definition, ui[lang][help], ui[lang][hint]]) expect(said, lang).toContain(rows[lang]);
+      expect(ui[lang][hint], lang).toContain('1 2 3 4 5');
+      expect(ui[lang][hint], lang).toContain('6 7 8 9');
     }
+    // nothing says three rows, or a smaller mark, any more
+    for (const said of [hint, ui.nb[hint], ui.es[hint]]) expect(said).not.toMatch(/4 5 6|smaller|mindre|pequeña/);
     expect(ui.nb[help]).toContain('slått på i Innstillinger');
   });
 });

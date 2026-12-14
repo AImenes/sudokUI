@@ -17,9 +17,10 @@
  * - 'edge': both layers, the corner marks round the edge (PERIMETER) and
  *   the centre marks a line in the middle;
  * - 'kept': both layers with "Corner marks keep their place" on (Settings,
- *   src/state/settings.ts keepCorners), each corner mark at its digit's own
- *   spot (keptSpot) and the centre marks a line under the middle row
- *   (keptLine), so while the cell holds both layers no corner mark moves
+ *   src/state/settings.ts keepCorners), the corner marks in two rows, each
+ *   at its digit's own spot (keptSpot): 1 2 3 4 5 along the top, 6 7 8 9
+ *   along the bottom, and the centre marks the same line in the middle as
+ *   in 'edge', so while the cell holds both layers no corner mark moves
  *   when a corner or centre mark comes or goes.
  */
 export type PencilLayout = 'none' | 'grid' | 'line' | 'list' | 'edge' | 'kept';
@@ -68,76 +69,70 @@ export const longLineSize = (n: number) => Math.min(22, 118 / n + 4);
 export const LONG_LINE_Y = 57;
 
 /*
- * "Corner marks keep their place": a cell with both layers, as measured in
- * the browser (docs/pencil-marks.md). Each corner digit has one spot, by
- * digit, whatever else the cell holds: three rows, 1 2 3 along the top,
- * 4 5 6 across the middle, 7 8 9 along the bottom, in the 3×3 grid's
- * columns (candX). The centre marks are a line between the middle row and
- * the bottom one. 4 and 6 cannot stand beside the line, as the edge's
- * middle marks do: a line of five or more is wider than the room between
- * them. So the 5 sits between them, directly above the line, and the line
- * has the same room in every such cell. While a cell holds both layers, no
- * corner mark moves when a corner or centre mark comes or goes (the line
- * centres itself on what it holds, and is set smaller from six digits);
- * when a cell gains its first centre mark, or loses its last, its corner
- * marks move between the 3×3 grid and these spots.
+ * "Corner marks keep their place": a cell with both layers, as the owner
+ * chose it on 14 December 2026 and as measured in the browser
+ * (docs/pencil-marks.md). The corner marks stand in two rows, each digit at
+ * one spot of its own whatever else the cell holds: 1 2 3 4 5 along the
+ * top, 6 7 8 9 along the bottom. The centre marks are the line in the
+ * middle exactly as with the setting off (LINE_SIZE at LINE_Y up to four
+ * digits, longLineSize at LONG_LINE_Y above), and the rows stand clear
+ * above and below it, so the line has the cell's whole width in every such
+ * cell. While a cell holds both layers, no corner mark moves when a corner
+ * or centre mark comes or goes; when a cell gains its first centre mark,
+ * or loses its last, its corner marks move between the 3×3 grid and these
+ * spots.
  *
- * The corner marks are a good deal smaller than the line (KEPT_SIZE against
- * KEPT_LINE_SIZE), so a corner 5, 2 or 8 above or below a short line reads
- * as a corner mark and not as a second line of centre marks. Every box is
- * kept at least 3 apart from every other (a device pixel at the smallest
- * board), a corner mark's frame and a framed digit of the line included
- * (CentreLine, src/ui/Grid.tsx), in the widest digits the board's
- * typefaces draw (DejaVu Sans: 0.64 em across, 0.70 em bold, 0.75 em
- * tall); and the marks and their frames stay inside the dashed ring of a
- * cell with two candidates (8.75 in from the cell's edge)
+ * The first layout (10 December 2026) was a small 3×3 keypad, the marks at
+ * 15 and the line shrunk to 20: a player found it too small, and hard to
+ * tell from centre marks. These are close to the edge's size (EDGE_SIZE),
+ * the most that fits five across with a lit digit's frame: in the widest
+ * digits the board's typefaces draw (DejaVu Sans bold, its ink up to 0.62
+ * em across), a frame (markFrame) is 3.2 clear of the next digit's ink and
+ * 1.5 of its own digit's sides at KEPT_SIZE; one size up it would be 2.4
+ * and 1.6, at the edge's size 1.7 from the next digit, and on the smallest
+ * board (0.31 device pixels to the unit) a pixel is 3.2
  */
 
-/** the size of a corner mark in its kept spot: under the edge's (21), so four rows fit, and well under the line's */
-export const KEPT_SIZE = 15;
-/** the kept spots' columns (a digit's centre, the 3×3 grid's) and rows (its baseline) */
-export const KEPT_X: readonly number[] = [22, 50, 78];
-export const KEPT_Y: readonly number[] = [22.7, 41.2, 87.7];
+/** the size of a corner mark in its kept spot: the most that fits five across with a lit digit's frame (the edge's is 21) */
+export const KEPT_SIZE = 19;
+/** the top row: the digits 1 to 5, each one's centre across, and the row's baseline */
+export const KEPT_TOP_X: readonly number[] = [14, 32, 50, 68, 86];
+export const KEPT_TOP_Y = 27;
+/** the bottom row: the digits 6 to 9, likewise */
+export const KEPT_BOTTOM_X: readonly number[] = [15, 38.5, 61.5, 85];
+export const KEPT_BOTTOM_Y = 93;
 
 /** a corner digit's own spot, kept beside centre marks: its centre across and its baseline */
-export const keptSpot = (digit: number): readonly [number, number] => [KEPT_X[(digit - 1) % 3], KEPT_Y[Math.floor((digit - 1) / 3)]];
-
-/** the most a kept cell's line is set at, and the most it may span (6 to 94: clear of the cell's edge, framed digit's room and all) */
-export const KEPT_LINE_SIZE = 20;
-export const KEPT_LINE_WIDTH = 88;
-/** the middle of the line's digits, between the middle row and the bottom one */
-export const KEPT_LINE_MID = 58.7;
+export const keptSpot = (digit: number): readonly [number, number] =>
+  digit <= 5 ? [KEPT_TOP_X[digit - 1], KEPT_TOP_Y] : [KEPT_BOTTOM_X[digit - 6], KEPT_BOTTOM_Y];
 
 /**
- * The centre line of a kept cell, by how many digits it holds: its size,
- * the most that fits between the rows and, from six digits, the most whose
- * widest digits (0.66 em each) and a framed digit's room (3 either side)
- * span no more than KEPT_LINE_WIDTH; and its baseline, which keeps the
- * digits' middle where it is at every size
- */
-export function keptLine(n: number): { size: number; y: number } {
-  const size = Math.min(KEPT_LINE_SIZE, (KEPT_LINE_WIDTH - 6) / (0.66 * Math.max(n, 1)));
-  return { size, y: KEPT_LINE_MID + 0.37 * size };
-}
-
-/**
- * How tall a lit mark's frame is in a kept cell, in em: from 0.81 above the
- * baseline to 0.12 below it. Digits have no descenders, so where the edge's
- * and the line's frames elsewhere keep 0.24 em below the baseline, a kept
- * cell's keep 0.12, which centres the digit in its frame and leaves the
- * rows the room to stand apart
+ * How tall a lit corner mark's frame is in a kept cell, and how far above
+ * the baseline it starts, in em: from 0.83 above to 0.10 below. Digits
+ * have no descenders (their ink is 0.745 em tall at the most), so where
+ * the edge's frames keep 0.24 em below the baseline, a kept cell's keep
+ * 0.10: the digit stands in the middle of its frame, and the bottom row's
+ * frame stays inside the cell
  */
 export const KEPT_FRAME_EM = 0.93;
+export const KEPT_FRAME_UP = 0.83;
+
+/**
+ * How wide that frame is, in em: closer about its digit than the edge's
+ * (0.95), so that with five across it stands twice as far from the next
+ * digit as from its own, and a lit digit is plainly the one framed
+ */
+export const KEPT_FRAME_WIDTH = 0.86;
 
 /**
  * The frame round a lit corner mark of `size` at (x, y) in a kept cell:
- * 0.95 em across, as the edge's, and KEPT_FRAME_EM tall from 0.81 em above
+ * KEPT_FRAME_WIDTH across and KEPT_FRAME_EM tall, from KEPT_FRAME_UP above
  * the baseline
  */
 export const markFrame = (x: number, y: number, size: number) => ({
-  x: x - 0.475 * size,
-  y: y - 0.81 * size,
-  width: 0.95 * size,
+  x: x - (KEPT_FRAME_WIDTH / 2) * size,
+  y: y - KEPT_FRAME_UP * size,
+  width: KEPT_FRAME_WIDTH * size,
   height: KEPT_FRAME_EM * size
 });
 

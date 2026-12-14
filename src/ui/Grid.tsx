@@ -17,7 +17,7 @@ import { walkFrames, drawnLinks } from '../engine/hintFrames';
 import { tilesIn, pointsOf, SIZES } from '../content/hintGeometry';
 import type { ArrowShape, HintDrawing } from '../content/hintGeometry';
 import { SIZE, M, candX, candY, boardDrawing } from './boardLayout';
-import { pencilLayout, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, keptLine, markFrame, KEPT_FRAME_EM } from '../content/pencilLayout';
+import { pencilLayout, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, markFrame } from '../content/pencilLayout';
 import { MARK } from '../content/hintPalette';
 import { frameMarks, isShade } from '../content/hintMarks';
 import type { BarStyle } from '../content/hintMarks';
@@ -373,12 +373,12 @@ function HintMark({ x, y, kind, inside, part }: { x: number; y: number; kind: st
  * - centre marks only → a centred line while it reads like a note (≤4
  *   digits), the 3×3 grid once it is an exhaustive list (5+);
  * - both layers → corner marks retreat to the cell perimeter and the centre
- *   line keeps the middle; with "Corner marks keep their place" on, each
- *   corner mark at its digit's own spot instead (1 2 3 along the top, 4 5 6
- *   across the middle, 7 8 9 along the bottom) and the line under the
- *   middle row, so while the cell holds both layers no corner mark moves
- *   as marks come and go (its first centre mark, or its last, moves them
- *   between the 3×3 grid and those spots).
+ *   line keeps the middle; with "Corner marks keep their place" on, the
+ *   corner marks stand in two rows instead, each at its digit's own spot
+ *   (1 2 3 4 5 along the top, 6 7 8 9 along the bottom), above and below
+ *   the same line, so while the cell holds both layers no corner mark
+ *   moves as marks come and go (its first centre mark, or its last, moves
+ *   them between the 3×3 grid and those spots).
  */
 /**
  * A line of centre marks. With "Frame highlighted digits" on, the held or
@@ -393,8 +393,7 @@ function CentreLine({
   fontWeight,
   ds,
   hlDigit,
-  frame,
-  frameEm = 1.05
+  frame
 }: {
   x: number;
   y: number;
@@ -403,8 +402,6 @@ function CentreLine({
   ds: number[];
   hlDigit: number;
   frame: boolean;
-  /** how tall the frame is, in em from 0.81 above the baseline: a kept cell's is shorter (KEPT_FRAME_EM) */
-  frameEm?: number;
 }) {
   const ref = useRef<SVGTextElement>(null);
   const font = useSettings((s) => s.font);
@@ -439,7 +436,7 @@ function CentreLine({
           x={box.x - 2}
           y={y - fontSize * 0.81}
           width={box.width + 4}
-          height={fontSize * frameEm}
+          height={fontSize * 1.05}
           rx={5}
           fill="none"
           stroke="var(--accent)"
@@ -526,10 +523,14 @@ function renderMarks(
       <CentreLine key="cl" x={x + SIZE / 2} y={y + LINE_Y} fontSize={LINE_SIZE} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} />
     ) : null;
 
+  // beside corner marks, the line of up to four as it is alone, a longer one smaller: the same
+  // round the edge and between the two kept rows
+  const lineBeside = () =>
+    centerLine ?? <CentreLine key="cl2" x={x + SIZE / 2} y={y + LONG_LINE_Y} fontSize={longLineSize(centerDs.length)} ds={centerDs} hlDigit={lineHl} frame={frame} />;
+
   // the layout the picture a player shares draws by too (src/content/pencilLayout.ts)
   switch (pencilLayout(cell.corner, cell.center, keep)) {
-    case 'kept': {
-      const line = keptLine(centerDs.length);
+    case 'kept':
       return (
         <>
           {cornerDs.map((d) => {
@@ -550,10 +551,9 @@ function renderMarks(
               </React.Fragment>
             );
           })}
-          <CentreLine key="kl" x={x + SIZE / 2} y={y + line.y} fontSize={line.size} fontWeight={pair ? 600 : undefined} ds={centerDs} hlDigit={lineHl} frame={frame} frameEm={KEPT_FRAME_EM} />
+          {lineBeside()}
         </>
       );
-    }
     case 'edge':
       return (
         <>
@@ -583,9 +583,7 @@ function renderMarks(
               </text>
             </React.Fragment>
           ))}
-          {centerLine ?? (
-            <CentreLine key="cl2" x={x + SIZE / 2} y={y + LONG_LINE_Y} fontSize={longLineSize(centerDs.length)} ds={centerDs} hlDigit={lineHl} frame={frame} />
-          )}
+          {lineBeside()}
         </>
       );
     case 'grid':

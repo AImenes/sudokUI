@@ -20,7 +20,7 @@ import { PALETTE, PALETTE_OPACITY } from './playerColours';
 import type { EarlierStep } from './earlier';
 import type { Frame } from '../engine/hintFrames';
 import { drawnLinks, labelsAt } from '../engine/hintFrames';
-import { pencilLayout, digitShown, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, keptLine } from './pencilLayout';
+import { pencilLayout, digitShown, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot } from './pencilLayout';
 
 interface TruthWords {
   isTrue: string;
@@ -188,9 +188,9 @@ const digitsIn = (mask: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => mas
  * a little bold; centre marks alone a line up to four digits, and from five
  * on the 3×3 grid; both layers, the corner marks round the edge and the
  * centre marks a line between them, smaller from five; or, with "Corner
- * marks keep their place" on (`keep`), each corner mark at its own spot
- * and the line under the middle row. The board's places and its sizes,
- * scaled as the candidates are
+ * marks keep their place" on (`keep`), the corner marks in two rows, each
+ * at its own spot, above and below the same line. The board's places and
+ * its sizes, scaled as the candidates are
  */
 function pencilTexts(cell: number, m: PencilMarks, keep: boolean): string[] {
   const at = (d: number, cls: string) => `<text x="${f(candX({ cell, digit: d }))}" y="${f(candY({ cell, digit: d }) + 4.4)}" class="${cls}">${d}</text>`;
@@ -198,6 +198,8 @@ function pencilTexts(cell: number, m: PencilMarks, keep: boolean): string[] {
     `<text x="${f(cellX(cell) + S / 2)}" y="${f(cellY(cell) + y * PLACE)}" class="cl"${size ? ` style="font-size:${f(size * TYPE)}px"` : ''}>${ds.join('')}</text>`;
   const corner = digitsIn(m.corner);
   const centre = digitsIn(m.center);
+  // beside corner marks: the line of up to four as it is alone, a longer one smaller
+  const lineBeside = () => (centre.length <= 4 ? line(centre, LINE_Y) : line(centre, LONG_LINE_Y, longLineSize(centre.length)));
   switch (pencilLayout(m.corner, m.center, keep)) {
     case 'grid':
       return corner.map((d) => at(d, 'cc'));
@@ -210,18 +212,16 @@ function pencilTexts(cell: number, m: PencilMarks, keep: boolean): string[] {
         ...corner
           .slice(0, PERIMETER.length)
           .map((d, i) => `<text x="${f(cellX(cell) + PERIMETER[i][0] * PLACE)}" y="${f(cellY(cell) + PERIMETER[i][1] * PLACE)}" class="ce">${d}</text>`),
-        centre.length <= 4 ? line(centre, LINE_Y) : line(centre, LONG_LINE_Y, longLineSize(centre.length))
+        lineBeside()
       ];
-    case 'kept': {
-      const kept = keptLine(centre.length);
+    case 'kept':
       return [
         ...corner.map((d) => {
           const [x, y] = keptSpot(d);
           return `<text x="${f(cellX(cell) + x * PLACE)}" y="${f(cellY(cell) + y * PLACE)}" class="ck">${d}</text>`;
         }),
-        line(centre, kept.y, kept.size)
+        lineBeside()
       ];
-    }
     default:
       return [];
   }

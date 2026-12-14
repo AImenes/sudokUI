@@ -215,7 +215,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       <Toggle
         label={t('Corner marks keep their place')}
         hint={t(
-          'In a cell that also has centre marks, each corner mark stays at its digit’s own spot, a little smaller: 1 2 3 along the top, 4 5 6 across the middle above the centre marks, and 7 8 9 along the bottom. They move there once, when the cell gets its first centre mark. Off, they go round the edge in order, and shift when one is added or removed'
+          'In a cell that also has centre marks, the corner marks stand in two rows, each at its digit’s own spot: 1 2 3 4 5 along the top and 6 7 8 9 along the bottom, with the centre marks between them. They move there once, when the cell gets its first centre mark. Off, they go round the edge in order, and shift when one is added or removed'
         )}
         value={s.keepCorners}
         onChange={(v) => s.set({ keepCorners: v })}
@@ -617,7 +617,7 @@ export function InfoDialog({
       <p className="dialog-note">
         {rich(
           t(
-            "{digit} places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in. {corner} and {centre} are two places to write pencil marks: corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “{keep}” on in Settings, each keeps a spot of its own), centre marks are listed in the middle of the cell. Use either or both; what they mean is yours to decide. {colour} paints cells from a nine-colour palette (a cell can hold several colours)."
+            "{digit} places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in. {corner} and {centre} are two places to write pencil marks: corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “{keep}” on in Settings, stand in two rows, each at a spot of its own), centre marks are listed in the middle of the cell. Use either or both; what they mean is yours to decide. {colour} paints cells from a nine-colour palette (a cell can hold several colours)."
           ),
           {
             keep: t('Corner marks keep their place'),

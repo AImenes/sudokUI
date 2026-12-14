@@ -1,12 +1,13 @@
 /**
  * "Corner marks keep their place" in a real browser, on the production
  * build (src/content/pencilLayout.ts, docs/pencil-marks.md): turned on in
- * Settings, a cell with centre marks keeps each corner mark at its digit's
- * own spot as other corner marks come and go, and its centre line where it
- * was; nothing in the cell comes near anything else, the frames of a lit
- * digit included, in the fonts the browser has, and on the smallest board
- * a clean pixel parts any two; off again, the cell is drawn as it was
- * before.
+ * Settings, a cell with centre marks draws its corner marks in two rows,
+ * 1 to 5 along the top and 6 to 9 along the bottom, each at its digit's
+ * own spot as other corner marks come and go, and its centre line exactly
+ * where and as large as with the setting off; nothing in the cell overlaps
+ * anything else, the frames of a lit digit included, in the fonts the
+ * browser has, down to the smallest board's own pixels; off again, the
+ * cell is drawn as it was before.
  */
 import { test, expect, Page } from '@playwright/test';
 import { PNG } from 'pngjs';
@@ -133,7 +134,7 @@ test.describe('Corner marks keep their place', () => {
     // on in Settings, with the frame round a lit digit's mark beside it
     const toggle = await settingSwitch(page);
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
-    await expect(page.getByRole('dialog', { name: 'Settings' }).getByText('In a cell that also has centre marks, each corner mark stays at its digit’s own spot, a little smaller')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Settings' }).getByText('In a cell that also has centre marks, the corner marks stand in two rows, each at its digit’s own spot: 1 2 3 4 5 along the top and 6 7 8 9 along the bottom')).toBeVisible();
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Escape');
@@ -142,11 +143,15 @@ test.describe('Corner marks keep their place', () => {
     const kept = await marksIn(page, CELL);
     expect(kept.map((t) => t.text)).toEqual(['2', '7', '36']);
     const [two, seven, line] = [spotOf(kept, '2'), spotOf(kept, '7'), spotOf(kept, '36')];
-    // 2 in the top row's middle, 7 at the bottom left, the line between
-    expect(two![0]).toBe(50);
-    expect(seven![0]).toBe(22);
-    expect(two![1]).toBeLessThan(line![1]);
-    expect(line![1]).toBeLessThan(seven![1]);
+    // 2 second in the top row, 7 second in the bottom row, and between them the line just where and as
+    // large as it was with the setting off
+    expect(two).toEqual([32, 27]);
+    expect(seven).toEqual([38.5, 93]);
+    expect(kept.find((t) => t.text === '36')).toEqual(before.find((t) => t.text === '36'));
+    expect([line, kept.find((t) => t.text === '36')!.size]).toEqual([[50, 58], 26]);
+    // and the corner marks at close to the size they have round the edge
+    expect(kept.find((t) => t.text === '2')!.size).toBe(19);
+    expect(before.find((t) => t.text === '2')!.size).toBe(21);
 
     // corner marks come and go, each in its own spot: the others never move, nor does the line
     await select(page, CELL);
@@ -174,12 +179,16 @@ test.describe('Corner marks keep their place', () => {
       for (const [d, at] of spots) expect(spotOf(now, d), `${d} after ${what}`).toEqual(at);
       expect(spotOf(now, '36'), `the line after ${what}`).toEqual(line);
     }
-    // the 5 sits between 4 and 6, directly above the line
+    // two rows: with 1 and 5 back, 1 4 5 stand along the top in digit order and 6 7 9 along the bottom,
+    // each row on one baseline, the line between them
     await page.keyboard.press('Shift+Digit5');
-    const row = await marksIn(page, CELL);
-    expect([spotOf(row, '4')![1], spotOf(row, '6')![1]]).toEqual([spotOf(row, '5')![1], spotOf(row, '5')![1]]);
-    expect(spotOf(row, '5')![0]).toBe(50);
-    expect(spotOf(row, '5')![1]).toBeLessThan(line![1]);
+    await page.keyboard.press('Shift+Digit1');
+    const rows = await marksIn(page, CELL);
+    expect(rows.map((t) => t.text)).toEqual(['1', '4', '5', '6', '7', '9', '36']);
+    expect(['1', '4', '5'].map((d) => spotOf(rows, d))).toEqual([[14, 27], [68, 27], [86, 27]]);
+    expect(['6', '7', '9'].map((d) => spotOf(rows, d))).toEqual([[15, 93], [38.5, 93], [85, 93]]);
+    expect(spotOf(rows, '36')).toEqual(line);
+    await page.keyboard.press('Shift+Digit1');
 
     // a centre mark comes and goes: the corner marks stay where they are
     const corners = (await marksIn(page, CELL)).filter((t) => t.text.length === 1);
@@ -211,7 +220,7 @@ test.describe('Corner marks keep their place', () => {
       localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { keepCorners: true, frameHighlights: true }, version: 2 }))
     );
     await open(page, `#s=${encodePosition(cells, false)}`);
-    for (const lit of [0, 5, 6, 8]) {
+    for (const lit of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       if (lit) await select(page, [...EASY].indexOf(String(lit)));
       else await page.keyboard.press('Escape');
       for (const cell of [0, 1]) {
@@ -220,25 +229,40 @@ test.describe('Corner marks keep their place', () => {
         await expect.poll(async () => (await closest(page, cell)).frames, `lit ${lit} in cell ${cell}`).toBe(lit ? (inLine ? 2 : 1) : 0);
         const { least, boxes } = await closest(page, cell);
         expect(boxes).toBeGreaterThanOrEqual(cell === 0 ? 18 : 13);
-        // in the board's units (a cell is 100): 4.35 at the least in Inter and DejaVu Sans (docs/pencil-marks.md)
-        expect(least, `lit ${lit} in cell ${cell}`).toBeGreaterThanOrEqual(4);
+        // in the board's units (a cell is 100): five across leave a lit digit's frame 3.5 from the next digit
+        // in Inter and 3.2 in DejaVu Sans, the closest any two things of the cell come (docs/pencil-marks.md)
+        expect(least, `lit ${lit} in cell ${cell}`).toBeGreaterThanOrEqual(3.1);
       }
     }
   });
 });
 
 /**
- * The smallest board the app draws: a 320 px phone at one device pixel to
- * the CSS pixel, where a board unit is a third of a pixel. Each digit and
- * each frame a kept cell draws is drawn alone and screenshotted, and its
- * ink (every pixel it changes) compared with every other's: at least one
- * clean pixel between any two, a frame and its own digit, and the line's
- * frame and its own line, aside
+ * The screen's own pixels, at the app's board sizes: each digit and each
+ * frame a kept cell draws is drawn alone and screenshotted, and its ink
+ * (every pixel it changes) compared with every other's, a frame and its
+ * own digit, and the line's frame and its own line, aside. `apart` is the
+ * least distance in device pixels (2: a clean pixel between; 1: side by
+ * side, no pixel shared) between a lit corner mark's frame and the next
+ * digit of its row (`frame`), and between any other two things (`rest`).
+ * On the smallest boards the app draws, a 320 px phone at one device
+ * pixel to the CSS pixel and the same screen zoomed to 200%, a board unit
+ * is a third of a pixel: five across leave a frame 3.2 units from the next
+ * digit, so there the two stand side by side and share no pixel, and a
+ * clean pixel parts everything else; from a phone of today (three device
+ * pixels to the pixel) and at a desk, clean pixels part them all
  */
-test.describe('Corner marks keep their place on the smallest board', () => {
-  test.use({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const BOARDS = [
+  { name: 'the smallest board, 320 px', use: { viewport: { width: 320, height: 640 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, unit: [0.3, 0.36], apart: { frame: 1, rest: 2 } },
+  { name: 'a 320 px screen zoomed to 200%', use: { viewport: { width: 160, height: 320 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, unit: [0.28, 0.33], apart: { frame: 1, rest: 2 } },
+  { name: 'a 360 px phone at three device pixels to the pixel', use: { viewport: { width: 360, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, unit: [1.05, 1.2], apart: { frame: 3, rest: 5 } },
+  { name: 'a desk, 1280 x 800', use: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, unit: [0.65, 0.75], apart: { frame: 2, rest: 4 } }
+];
+for (const size of BOARDS)
+test.describe(`Corner marks keep their place on ${size.name}`, () => {
+  test.use(size.use);
 
-  test('leaves a clean pixel between any two marks or frames of a kept cell, every digit lit in turn', async ({ page }) => {
+  test('shares no pixel between any two marks or frames of a kept cell, every digit lit in turn', async ({ page }) => {
     test.setTimeout(120_000);
     // row 5's empty cells, r5c2 to r5c8, each with all nine corner marks and a centre line that brings
     // a lit digit's two frames, or a frame and a digit, as close as they come (tests/keepCorners.test.ts)
@@ -253,8 +277,10 @@ test.describe('Corner marks keep their place on the smallest board', () => {
     await page.evaluate(() => document.fonts.ready);
     const board = (await page.locator('svg.board').boundingBox())!;
     const u = board.width / 908;
-    // a board unit is a third of a pixel or less here
-    expect(u).toBeLessThan(0.36);
+    // a board unit in device pixels: the size this board is meant to be
+    const px = u * (size.use.deviceScaleFactor ?? 1);
+    expect(px).toBeGreaterThan(size.unit[0]);
+    expect(px).toBeLessThan(size.unit[1]);
     const clip = { x: board.x + (4 + 1 * 100) * u, y: board.y + (4 + 4 * 100) * u, width: 7 * 100 * u, height: 100 * u };
 
     for (let lit = 1; lit <= 9; lit++) {
@@ -317,16 +343,19 @@ test.describe('Corner marks keep their place on the smallest board', () => {
           for (let b = a + 1; b < what.length; b++) {
             const own = (p: string, q: string) => (p === 'corner frame' && q === `corner ${lit}`) || (p === 'line frame' && q === 'line');
             if (own(what[a], what[b]) || own(what[b], what[a])) continue;
+            // a lit corner mark's frame beside another digit of its row, or any other two things
+            const pair = [what[a], what[b]];
+            const need = pair.includes('corner frame') && pair.some((w) => /^corner \d$/.test(w)) ? size.apart.frame : size.apart.rest;
             // the least distance between their pixels, across or down or diagonally: 2 leaves a clean pixel between
             let least = Infinity;
             const there = new Set(ink[c][b]);
             for (const p of ink[c][a]) {
               const [x, y] = [Math.floor(p / 1000), p % 1000];
-              for (let r = 0; r < Math.min(least, 2); r++)
+              for (let r = 0; r < Math.min(least, need); r++)
                 for (let dx = -r; dx <= r; dx++)
                   for (let dy = -r; dy <= r; dy++) if (there.has((x + dx) * 1000 + y + dy)) least = Math.min(least, Math.max(Math.abs(dx), Math.abs(dy)));
             }
-            expect(least, `${what[a]} and ${what[b]} in r5c${c + 2} (line ${LINES[c].join('')}), ${lit} lit`).toBeGreaterThanOrEqual(2);
+            expect(least, `${what[a]} and ${what[b]} in r5c${c + 2} (line ${LINES[c].join('')}), ${lit} lit`).toBeGreaterThanOrEqual(need);
           }
       }
     }
@@ -334,11 +363,11 @@ test.describe('Corner marks keep their place on the smallest board', () => {
 });
 
 /**
- * A corner 5 directly above a short line, and a 5 and an 8 above and below
- * a line of one, as the screen draws them: each corner mark's ink, drawn
- * alone and found by its pixels, is well under the line's, so it reads as
- * a corner mark and not as a second line of centre marks (corner marks 15,
- * the line 20: 1 to 1.33), and stands clear above or below it
+ * A corner 5 above a short line, and a 5 and an 8 above and below a line
+ * of one, as the screen draws them: each corner mark's ink, drawn alone
+ * and found by its pixels, is well under the line's, so it reads as a
+ * corner mark and not as a second line of centre marks (corner marks 19,
+ * a line of up to four 26: 1 to 1.37), and stands clear above or below it
  */
 test.describe('Corner marks keep their place, read as corner marks', () => {
   // four device pixels to the CSS pixel, so a pixel's rounding is a small part of a digit's height
@@ -405,10 +434,12 @@ test.describe('Corner marks keep their place, read as corner marks', () => {
         const what = `corner ${corner[k]} by the line ${centre.join('')}`;
         // well under the line, as the screen draws them: drawn at 20 and 15, 1.33, this measures 1.29 to
         // 1.34 in Inter and DejaVu Sans (a pixel's edge either way); at 22 and 17.5, as before, 1.25 or 1.26
-        expect(line.h / em[corner.length] / (mark.h / em[k]), what).toBeGreaterThanOrEqual(1.28);
-        // and clear of it, above (the 5) or below (the 8), by more than a clean pixel
-        if (corner[k] === 5) expect(line.y0 - mark.y1, what).toBeGreaterThanOrEqual(6);
-        else expect(mark.y0 - line.y1, what).toBeGreaterThanOrEqual(6);
+        // well under the line, as the screen draws them: drawn at 26 and 19, 1.37, this measures 1.33 to
+        // 1.36 in Inter and DejaVu Sans (a pixel's edge either way)
+        expect(line.h / em[corner.length] / (mark.h / em[k]), what).toBeGreaterThanOrEqual(1.3);
+        // and clear of it, above (the 5: 29 device pixels here) or below (the 8: 53), by many clean pixels
+        if (corner[k] === 5) expect(line.y0 - mark.y1, what).toBeGreaterThanOrEqual(26);
+        else expect(mark.y0 - line.y1, what).toBeGreaterThanOrEqual(48);
       }
       await page.evaluate(() => document.querySelectorAll<SVGElement>('svg.board text[data-k]').forEach((el) => (el.style.visibility = '')));
     }
