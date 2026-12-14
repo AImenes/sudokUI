@@ -99,8 +99,8 @@ async function expectPracticeBarFits(page: Page, path: string, longest: string, 
  *  the menu) that stick out of the column or whose label overflows its
  *  button, judged by their boxes: a key past the column's edge is cut
  *  off without the page ever scrolling sideways. And the two rows that
- *  must stay one: the edit row (Undo, Redo, Erase, Swap and, on a phone,
- *  the "?"), and the folded Assist row, whose note is shown whole beside
+ *  must stay one: the edit row (Undo, Redo, Erase and Swap), and the
+ *  folded Assist row, whose note is shown whole beside
  *  the box's name or not at all, never cut and never on a line of its own */
 const controlMisfits = (page: Page) =>
   page.locator('.side').evaluate((side) => {
@@ -165,10 +165,42 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(page.locator('.assist-zone')).not.toHaveClass(/folded/);
     await expect(page.locator('#assist-buttons').getByRole('button', { name: 'Steps' })).toBeVisible();
     await expect(page.locator('.assist-zone')).toContainText('everything in this box counts as help');
-    // the "?" stays in the box's head, and the edit row keeps its words
-    await expect(page.locator('.zone-head .zone-help')).toBeVisible();
-    await expect(page.locator('.edit-row .zone-help')).toHaveCount(0);
+    // no "?" in the box's head or in the edit row: what the buttons do is in the help
+    await expect(page.locator('.zone-help')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'What the buttons do' })).toHaveCount(0);
     await expect(page.locator('.edit-row')).not.toHaveClass(/icons/);
+  });
+
+  test('one help: the ⓘ in the top bar opens with what every button does, every line of it', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
+    const dialog = page.getByRole('dialog', { name: 'How to play sudokUI' });
+    // the list is the dialog's first section, before the basics
+    const headings = dialog.getByRole('heading', { level: 4 });
+    await expect(headings.nth(0)).toHaveText('What the buttons do');
+    await expect(headings.nth(1)).toHaveText('The basics');
+    const list = dialog.locator('dl.button-help');
+    expect(await list.evaluate((dl) => dl.compareDocumentPosition(dl.parentElement!.querySelectorAll('h4')[1]) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+    // every button the "?" listed, in the screen's order, each with its line, and the assists marked
+    const names = (await list.locator('dt').allInnerTexts()).map((n) => n.replace(/\s+/g, ' ').trim());
+    expect(names).toEqual([
+      '• Number keys',
+      '↩ Undo',
+      '↪ Redo',
+      '⌫ Erase',
+      '⇄ Swap',
+      '💡 Hint counts as help',
+      '✓ Check counts as help',
+      '≡ Steps counts as help',
+      '🔎 Scan counts as help',
+      '⛓ Chain counts as help',
+      '⌗ Auto candidates counts as help',
+      '✎ Fill candidates counts as help'
+    ]);
+    await expect(list.locator('dd')).toHaveCount(names.length);
+    for (const line of await list.locator('dd').allInnerTexts()) expect(line.trim().length).toBeGreaterThan(20);
+    await expect(list.locator('dd').nth(1)).toHaveText('Takes back your last action.');
+    await expect(list.locator('dd').nth(5)).toHaveText('Names the technique for the next step. It shows the step itself only if you ask.');
   });
 
   test('the top bar’s name is read once: its UI tile is a picture of the name beside it', async ({ page }) => {
@@ -2073,9 +2105,9 @@ test.describe('phone, 390 x 844', () => {
   });
 
   // the phones in use, from the smallest to the largest held upright: the
-  // edit row with the "?" in it, open and folded, in every language
+  // edit row, with the Assist box open and folded, in every language
   for (const width of [320, 360, 375, 390, 430])
-    test(`at ${width} px the edit row and its "?" keep to one row and the folded Assist row to one line, in every language`, async ({ page }) => {
+    test(`at ${width} px the edit row keeps to one row and the folded Assist row to one line, in every language`, async ({ page }) => {
       await expectControlsFit(page, width, 844);
       // from 360 px up the folded note has its room in every language: "Assist · counts as help"
       if (width >= 360)
@@ -2088,30 +2120,26 @@ test.describe('phone, 390 x 844', () => {
         }
     });
 
-  test('the "?" ends the edit row, beside Swap; where the words cannot fit the row shows icons and each button keeps its name', async ({ page }) => {
+  test('the edit row has no "?", and the help in the top bar says what the buttons do; where the words cannot fit the row shows icons and each button keeps its name', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page);
     const row = page.locator('.edit-row');
-    await expect(page.locator('.zone-head .zone-help')).toHaveCount(0);
-    const help = row.getByRole('button', { name: 'What the buttons do' });
-    await expect(help).toBeVisible();
-    await expect(row.locator('button').last()).toHaveAttribute('aria-label', 'What the buttons do');
-    await expect(row.locator('button').nth(3)).toHaveClass(/swap-btn/);
-    await help.tap();
-    await expect(page.getByRole('dialog', { name: 'What the buttons do' })).toBeVisible();
+    await expect(page.locator('.zone-help')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'What the buttons do' })).toHaveCount(0);
+    await expect(row.locator('button').last()).toHaveClass(/swap-btn/);
+    await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).tap();
+    const help = page.getByRole('dialog', { name: 'How to play sudokUI' });
+    await expect(help.getByRole('heading', { level: 4 }).first()).toHaveText('What the buttons do');
+    await expect(help.locator('dl.button-help dt')).toHaveCount(12);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // English has its words at 320 px
     await expect(row).not.toHaveClass(/icons/);
     for (const name of ['Undo', 'Redo', 'Erase', 'Swap']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
-    // Spanish does not: the icons alone, each button still named by its word
+    // held in Corner mode, Swap says where Gather puts the marks, whole, inside the button and the row's height
     await page.goto(`/es/#p=${EASY}`);
     await expect(page.locator('svg.board')).toBeVisible();
-    await expect(row).toHaveClass(/icons/);
-    for (const name of ['Deshacer', 'Rehacer', 'Borrar', 'Cambiar', 'Qué hace cada botón'])
-      await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
-    expect((await row.locator('.edit-word').first().boundingBox())!.width).toBeLessThanOrEqual(1);
-    // held in Corner mode, Swap says where Gather puts the marks, whole, inside the button and the row's height
+    for (const name of ['Deshacer', 'Rehacer', 'Borrar', 'Cambiar']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
     await page.locator('.mode-btn').nth(1).tap();
     const swap = row.locator('.swap-btn');
     const before = (await swap.boundingBox())!;
@@ -2254,9 +2282,9 @@ test.describe('reduced motion', () => {
 test.describe('tablet, 820 x 1180', () => {
   test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
 
-  test('the "?" stays in the Assist box’s head, as at a desk, and the edit row keeps its words', async ({ page }) => {
+  test('no "?" in the Assist box’s head, as at a desk, and the edit row keeps its words', async ({ page }) => {
     await open(page);
-    await expect(page.locator('.zone-head .zone-help')).toBeVisible();
+    await expect(page.locator('.zone-help')).toHaveCount(0);
     await expect(page.locator('.edit-row button')).toHaveCount(4);
     await expect(page.locator('.edit-row')).not.toHaveClass(/icons/);
   });

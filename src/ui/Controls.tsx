@@ -3,6 +3,7 @@
 // candidate tools (hint, check, auto candidates, fill, convert).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
+import { textOf } from './buttonHelp';
 import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../state/gameStore';
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
@@ -29,34 +30,6 @@ function eraseTitle(t: Translator, mode: EntryMode, auto: boolean): string {
   if (auto) return t('Erase value, then restore struck candidates, then colours (Backspace) · W wipes everything');
   return t('Erase value, then marks, then colours (Backspace) · W wipes everything');
 }
-
-/**
- * What every button does, in one line each. Shown by the "?" in the assist
- * box and, for the assists, in the question asked before the first one: a
- * touch screen has no hover, so a tooltip alone explains nothing there.
- * The name is also what the store and the keyboard ask for
- * (askAssist('Hint')), so it stays English here and is translated where
- * it is shown.
- */
-const BUTTONS: { name: string; icon: string; text: string; assist?: true }[] = [
-  // what the dot under a number key's digit means (styles.css,
-  // .num-btn.all-placed): a phone has no hover to tell it, and a mark that
-  // only counts could otherwise be taken for Check's verdict
-  { name: msg('Number keys'), icon: '•', text: msg('A dot under a key’s digit: all nine of that digit are on the board. It counts them, and does not check that they are right.') },
-  { name: msg('Undo'), icon: '↩', text: msg('Takes back your last action.') },
-  { name: msg('Redo'), icon: '↪', text: msg('Brings back what Undo took away.') },
-  { name: msg('Erase'), icon: '⌫', text: msg('Clears the selected cells: the digit first, then pencil marks (with auto candidates on, the struck candidates come back instead), then colours.') },
-  { name: msg('Swap'), icon: '⇄', text: msg('Moves corner marks to the centre and centre marks to the corner, in the selected cells or the whole board. Held in Corner or Centre mode, it gathers those marks into that mode’s layer instead; Shift+S gathers in any mode, into the layer Fill uses. Notation only.') },
-  { name: msg('Hint'), icon: '💡', text: msg('Names the technique for the next step. It shows the step itself only if you ask.'), assist: true },
-  { name: msg('Check'), icon: '✓', text: msg('Marks wrong digits, and pencil marks that have lost the true digit.'), assist: true },
-  { name: msg('Steps'), icon: '≡', text: msg('Lists every step of one complete solution. You can jump to any of them.'), assist: true },
-  { name: msg('Scan'), icon: '🔎', text: msg('Lists every technique that works in this exact position, not only the easiest.'), assist: true },
-  { name: msg('Chain'), icon: '⛓', text: msg('You build a chain on the board, candidate by candidate; the engine checks each link and says what the chain proves.'), assist: true },
-  { name: msg('Auto candidates'), icon: '⌗', text: msg('Works out the candidates of every cell and keeps them up to date as you play.'), assist: true },
-  { name: msg('Fill candidates'), icon: '✎', text: msg('Writes every candidate into the empty cells as pencil marks, once.'), assist: true }
-];
-
-const textOf = (name: string) => BUTTONS.find((b) => b.name === name)!.text;
 
 /** the Fill button's title while auto candidates are on: what a press says
  *  (fillCandidates), true whatever the "Keep candidates" setting */
@@ -96,8 +69,7 @@ function editWordsFit(row: HTMLElement): boolean {
   const iconsOnly = row.classList.contains('icons');
   if (iconsOnly) row.classList.remove('icons');
   const buttons = [...row.children] as HTMLElement[];
-  // a button that starts below the first one's foot has wrapped (the "?"
-  // is shorter, centred on the row)
+  // a button that starts below the first one's foot has wrapped
   const first = buttons[0];
   const foot = first ? first.offsetTop + first.offsetHeight : 0;
   const fit = buttons.every((b) => b.offsetTop < foot && b.scrollWidth <= b.clientWidth);
@@ -111,15 +83,6 @@ const MODES: { id: EntryMode; label: string; key: string }[] = [
   { id: 'center', label: msg('Centre'), key: 'C' },
   { id: 'color', label: msg('Colour'), key: 'V' }
 ];
-
-/** the "?": what every button does, in a dialog */
-function HelpButton({ t, onClick }: { t: Translator; onClick: () => void }) {
-  return (
-    <button className="zone-help" onClick={onClick} aria-label={t('What the buttons do')} title={t('What the buttons do')}>
-      ?
-    </button>
-  );
-}
 
 export function Controls({
   onShowSteps,
@@ -220,7 +183,6 @@ export function Controls({
   const allPlaced = (d: number) => effectiveMode !== 'color' && (done & bit(d)) !== 0;
   const multiSelect = useGame((s) => s.multiSelect);
   const setMultiSelect = useGame((s) => s.setMultiSelect);
-  const [help, setHelp] = useState(false);
   const custom = useGame((s) => s.custom);
   // the Assist box folds on a phone only: elsewhere it is always open, and
   // a phone turned on its side opens it (the choice is kept for upright)
@@ -231,10 +193,9 @@ export function Controls({
     setFoldChoice(!folded);
     keepFolded(!folded);
   };
-  // on a phone the "?" stands at the end of the edit row, beside Swap, and
-  // the four buttons give it their room: where their words then cannot
-  // fit (a 320 px phone in Spanish), the row shows the icons alone, and
-  // each button keeps its word as its name
+  // on a phone, where the edit row's words cannot all fit beside their
+  // icons, the row shows the icons alone, and each button keeps its word
+  // as its name
   const editRow = useRef<HTMLDivElement>(null);
   const [editIcons, setEditIcons] = useState(false);
 
@@ -334,7 +295,6 @@ export function Controls({
   const fillLayer = effectiveMode === 'corner' || effectiveMode === 'center' ? effectiveMode : materializeLayer;
   const keepCandidates = useSettings((s) => s.autoOffMaterialize);
   const autoOffPromptDone = useSettings((s) => s.autoOffPromptDone);
-  const rowHelp = phone && !custom;
   useLayoutEffect(() => {
     const row = editRow.current;
     if (!phone || !row) {
@@ -356,7 +316,7 @@ export function Controls({
       live = false;
       seen?.disconnect();
     };
-  }, [phone, rowHelp, t.lang]);
+  }, [phone, t.lang]);
   return (
     <div className="controls" inert={resting ? '' : undefined}>
       <div className="mode-row">
@@ -448,8 +408,8 @@ export function Controls({
         ))}
       </div>
 
-      {/* history & notation: none of these count as help. On a phone the
-          "?" that explains every button ends the row */}
+      {/* history & notation: none of these count as help (what each
+          button does is in the help, the ⓘ in the top bar) */}
       <div ref={editRow} className={`action-row edit-row${editIcons ? ' icons' : ''}`}>
         <button onClick={undo} disabled={!canUndo} title={t('Undo (Ctrl+Z)')}>
           <span className="edit-icon" aria-hidden="true">↩</span> <span className="edit-word">{t('Undo')}</span>
@@ -494,7 +454,6 @@ export function Controls({
             </>
           )}
         </button>
-        {rowHelp && <HelpButton t={t} onClick={() => setHelp(true)} />}
       </div>
 
       {/* one group, one caption: everything inside counts as help, and
@@ -534,7 +493,6 @@ export function Controls({
               <span>{t('Hint')}</span>
             </button>
           )}
-          {!phone && <HelpButton t={t} onClick={() => setHelp(true)} />}
           {phone && (
             <button
               className="zone-fold"
@@ -648,25 +606,6 @@ export function Controls({
               {t('Use, and stop asking')}
             </button>
           </div>
-        </Modal>
-      )}
-
-      {help && !resting && (
-        <Modal title={t('What the buttons do')} onClose={() => setHelp(false)}>
-          <dl className="learn-points button-help">
-            {BUTTONS.map((b) => (
-              <React.Fragment key={b.name}>
-                <dt>
-                  <span className="button-help-icon" aria-hidden="true">
-                    {b.icon}
-                  </span>
-                  {t(b.name)}
-                  {b.assist && <span className="zone-note">{t('counts as help')}</span>}
-                </dt>
-                <dd>{t(b.text)}</dd>
-              </React.Fragment>
-            ))}
-          </dl>
         </Modal>
       )}
 

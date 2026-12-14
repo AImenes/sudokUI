@@ -203,16 +203,18 @@ for (const size of [
   });
 }
 
-test.describe('the "?" says what the dot is', () => {
+test.describe('the help says what the dot is', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('its dialog has a line for the number keys: a count, not a check', async ({ page }) => {
+  test('its list of the buttons, the first thing in it, has a line for the number keys: a count, not a check', async ({ page }) => {
     await open(page, DONE2);
-    await page.getByRole('button', { name: 'What the buttons do' }).first().click();
-    const dialog = page.getByRole('dialog', { name: 'What the buttons do' });
+    await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
+    const dialog = page.getByRole('dialog', { name: 'How to play sudokUI' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('dt').first()).toContainText('Number keys');
-    await expect(dialog.locator('dd').first()).toHaveText(
+    await expect(dialog.getByRole('heading', { level: 4 }).first()).toHaveText('What the buttons do');
+    const list = dialog.locator('dl.button-help');
+    await expect(list.locator('dt').first()).toContainText('Number keys');
+    await expect(list.locator('dd').first()).toHaveText(
       'A dot under a key’s digit: all nine of that digit are on the board. It counts them, and does not check that they are right.'
     );
   });

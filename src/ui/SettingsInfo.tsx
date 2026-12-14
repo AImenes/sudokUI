@@ -1,10 +1,11 @@
 // Settings dialog (gear) and help dialog (ⓘ): user preferences and a
-// reference for modes, shortcuts and the candidate model.
+// reference for the buttons, modes, shortcuts and the candidate model.
 import React from 'react';
 import { useSettings, MarkLayer, Font } from '../state/settings';
 import { useGame } from '../state/gameStore';
 import { LANGS, useT, msg, rich } from '../content/i18n';
 import { Modal } from './Dialogs';
+import { ButtonHelp } from './buttonHelp';
 import type { LearnTarget } from './Learn';
 import { BandTable } from './BandTable';
 import { RATING_SUMMARY } from '../content/rating';
@@ -593,6 +594,10 @@ export function InfoDialog({
   const ratingSummary = useRatingSummary();
   return (
     <Modal title={t('How to play sudokUI')} onClose={onClose}>
+      {/* every button in one line each: the one help there is (the "?" that
+          stood in the edit row and in the Assist box's head showed this list) */}
+      <h4 className="setting-group">{t('What the buttons do')}</h4>
+      <ButtonHelp t={t} />
       <h4 className="setting-group">{t('The basics')}</h4>
       <p className="dialog-note">
         {t(

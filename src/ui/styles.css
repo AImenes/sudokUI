@@ -1138,26 +1138,6 @@ button {
   margin-bottom: 0;
 }
 
-/* explains every button without pressing any of them */
-.zone-help {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
-  background: none;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.zone-help:hover {
-  color: var(--text);
-  border-color: var(--accent);
-}
-
 /* the box's two rows and their names, which a phone can fold away */
 .assist-body {
   display: flex;
@@ -1170,8 +1150,7 @@ button {
 }
 
 /* folding the box: on a phone held upright only (Controls.tsx, useMedia's
-   PHONE), a round button beside the "?", its chevron pointing the way the
-   box will go */
+   PHONE), a round button, its chevron pointing the way the box will go */
 .zone-fold {
   flex-shrink: 0;
   display: grid;
@@ -1195,14 +1174,13 @@ button {
 }
 
 /* the caption takes the room the buttons beside it leave, so they keep to
-   the right: the "?", the chevron, and folded, Hint before them */
+   the right: the chevron, and folded, Hint before it */
 .zone-head > span:first-child {
   flex: 1;
   min-width: 0;
 }
 
-/* folded: one row, the caption, Hint and the chevron (the "?" is in the
-   edit row above, on a phone) */
+/* folded: one row, the caption, Hint and the chevron */
 .assist-zone.folded {
   padding: 6px 8px;
 }
@@ -1408,7 +1386,7 @@ html .assist-zone .zone-note.gone {
   -webkit-touch-callout: none;
 }
 
-/* the edit row: Undo, Redo, Erase, Swap, and on a phone the "?". On a
+/* the edit row: Undo, Redo, Erase and Swap. On a
    phone a label keeps to one line, and where the words cannot all fit,
    Controls.tsx shows the icons alone and each word stays the button's
    name. A press lands on the button, never on a part of its label: Swap
@@ -1449,26 +1427,6 @@ html .assist-zone .zone-note.gone {
     padding-top: 2px;
     padding-bottom: 2px;
   }
-}
-
-/* the "?" at the end of the row keeps its own small round shape, in
-   every language */
-.controls .action-row button.zone-help {
-  flex: none;
-  align-self: center;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-  border-color: var(--edge, rgba(128, 128, 160, 0.35));
-  background: none;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.controls .action-row button.zone-help:hover {
-  color: var(--text);
 }
 
 .action-row button.gather-armed {
@@ -4048,7 +4006,6 @@ kbd {
   }
 
   /* a small mark with a finger-sized target around it */
-  .zone-help,
   .zone-fold {
     width: 32px;
     height: 32px;
@@ -4754,10 +4711,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   }
 }
 
-/* a phone held upright (useMedia's PHONE): the edit row makes room for
-   the "?", its four buttons a little narrower, with a slimmer gap and
-   less padding; under 360 px English takes the size the other languages
-   have */
+/* a phone held upright (useMedia's PHONE): the edit row's buttons with a
+   slimmer gap and less padding; under 360 px English takes the size the
+   other languages have */
 @media (pointer: coarse) and (max-width: 560px) {
   .edit-row {
     gap: 6px;
