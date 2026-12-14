@@ -633,6 +633,21 @@ describe('practice: the credit lands only in the game it was asked for', () => {
   });
 });
 
+describe('the words', () => {
+  it('Info says what found takes in each language, and the Spanish names the easier technique before its verb: the technique explains the move, not the move the technique', async () => {
+    const ui = { nb: (await import('../src/content/locales/ui.nb')).default, es: (await import('../src/content/locales/ui.es')).default };
+    const key = Object.keys(ui.es).find((k) => k.startsWith('In a practice puzzle, {found} means'))!;
+    expect(key).toContain('any example of it on the board counts, but not a move an easier technique explains.');
+    const source = (await import('node:fs')).readFileSync(new URL('../src/ui/SettingsInfo.tsx', import.meta.url), 'utf8');
+    expect(source).toContain(`'${key}'`);
+    for (const lang of ['nb', 'es'] as const) expect(ui[lang][key], lang).toContain('{found}');
+    expect(ui.nb[key]).toContain('men ikke et trekk som en lettere teknikk forklarer.');
+    // "un movimiento que explique una técnica más fácil" reads either way round in Spanish
+    expect(ui.es[key]).not.toMatch(/que expli\w+ una técnica/);
+    expect(ui.es[key]).toContain('pero no un movimiento que una técnica más fácil también explique.');
+  });
+});
+
 describe('practice of a uniqueness technique, by a player who does not use uniqueness', () => {
   it('its moves are credited with uniqueness all the same, so the technique can be found; another game of that player is credited without', async () => {
     useSettings.getState().set({ useUniqueness: false });
