@@ -735,27 +735,30 @@ function turned(g: Grid, to: readonly number[]): Grid {
 
 /**
  * Practice of a technique that is no single: a credit that names a harder
- * technique than the practised one is asked twice more, with the board
- * turned (TURNS), and the easiest of the three answers is the move's
- * credit. A finder returns the instance it comes to first, not every one,
- * and a chain's or an almost locked set's finder does not come to every
- * instance on a given board: the solver then removes the candidate by a
- * harder technique, and the credit names that. Turned, the same finder
- * walks the board in another order and can come to the instance the
- * player played (docs/technique-stats.md, "Practice: what found means",
- * has the figures). The easiest answer it must be: a turned board can
- * name an easier technique than the practised one, and a move an easier
- * technique explains is no find. An easier credit, the practised one or
- * none is not asked again, nor is any once the game is found or has left
- * the board; a single on the board is one however the board is turned.
+ * technique than the practised one, or none, is asked twice more, with
+ * the board turned (TURNS), and the easiest of the three answers is the
+ * move's credit. A finder returns the instance it comes to first, not
+ * every one, and a chain's or an almost locked set's finder does not come
+ * to every instance on a given board: the solver then removes the
+ * candidate by a harder technique, or runs out of time on a slow device,
+ * and the credit says that. Turned, the same finder walks the board in
+ * another order and can come to the instance the player played
+ * (docs/technique-stats.md, "Practice: what found means", has the
+ * figures). The easiest answer it must be: a turned board can name an
+ * easier technique than the practised one, and a move an easier technique
+ * explains is no find. An easier credit and the practised one are not
+ * asked again, nor is any once the game is found or has left the board,
+ * or where no worker answered; a single on the board is one however the
+ * board is turned.
  */
 function turnedToo(first: Credit | null, practising: Practising, before: Grid, move: Move, noUniqueness: boolean): Promise<Credit | null> | Credit | null {
-  const harder = (a: Tech, b: Tech) => TECHS[a].index > TECHS[b].index;
-  if (!first?.tech || TECHS[practising.tech].category === 'Singles' || !harder(first.tech, practising.tech)) return first;
+  /** a harder technique than `than`; none is past them all */
+  const harder = (tech: Tech | null, than: Tech) => !tech || TECHS[tech].index > TECHS[than].index;
+  if (!first || TECHS[practising.tech].category === 'Singles' || !harder(first.tech, practising.tech)) return first;
   const s = useGame.getState();
   if (s.practiceFound || s.info?.puzzle !== practising.puzzle || s.info.practiceTech !== practising.tech) return first;
   const again = TURNS.map((to) => justifyMove(turned(before, to), { ...move, cell: to[move.cell] }, PRACTICE_BUDGET, noUniqueness));
-  return Promise.all(again).then((more) => more.reduce<Credit>((best, j) => (j?.tech && harder(best.tech!, j.tech) ? j : best), first));
+  return Promise.all(again).then((more) => more.reduce<Credit>((best, j) => (j?.tech && harder(best.tech, j.tech) ? j : best), first));
 }
 
 /** a move's credit as the worker gives it: the technique (null: none in its budget), and whether the move was a single on the board as it stood */

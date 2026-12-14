@@ -19,9 +19,9 @@
  * owner, the same day: "we should only get found if we use the practising
  * method; it might just appear in several places on the board"). A
  * chain's finder returns the instance it comes to first, not every one,
- * so a credit that names a harder technique than the practised one is
- * asked twice more with the board turned, and the easiest of the three is
- * the move's credit. The browser's side is
+ * so a credit that names a harder technique than the practised one, or
+ * none, is asked twice more with the board turned, and the easiest of the
+ * three is the move's credit. The browser's side is
  * tests/e2e/practiceFound.spec.ts.
  *
  * The worker is a stand-in, since node has none: it keeps what the game
@@ -306,9 +306,12 @@ describe('practice: a move the practised technique is not credited with is no fi
     expect(StandInWorker.asked).toHaveLength(0);
     expect(useStats.getState().game.unaided).toEqual({ LOCKED_CANDIDATES_2: 1 });
     expect(g().practiceFound).toBe(false);
-    // a move the engine could not justify in its budget (a credit made up: none)
+    // a move the engine could not justify in its budget, however the board is turned (credits made up: none)
     strike('r6c8', 1);
     await answer(null);
+    await answer(null);
+    await answer(null);
+    expect(StandInWorker.asked).toHaveLength(0);
     expect(g().practiceFound).toBe(false);
     expect(useStats.getState().game.beyond).toBe(1);
     expect(g().notice).toBeNull();
@@ -386,7 +389,7 @@ describe('practice of a single: found only by the move that is that single on th
   });
 });
 
-describe('practice of a technique that is no single: a credit that names a harder one is asked again with the board turned', () => {
+describe('practice of a technique that is no single: a credit that names a harder one, or none, is asked again with the board turned', () => {
   const chain = () => {
     g().startGame(CHAIN, 3058, 'Extreme', 'AIC');
     expect(g().practiceTarget?.tech).toBe('AIC');
@@ -446,13 +449,27 @@ describe('practice of a technique that is no single: a credit that names a harde
     expect(useStats.getState().game.unaided).toEqual({ HIDDEN_SINGLE: 1, LOCKED_CANDIDATES_1: 1 });
   });
 
-  it('asked again only when it could matter: not for an easier credit or none, not in a practice of a single, not once found', async () => {
+  it('a credit of none, the time run out on a slow device, is asked again too: a turned board that names the technique in time finds it', async () => {
+    pointing();
+    strike('r6c8', 1);
+    await answer(null);
+    expect(StandInWorker.asked.map((a) => a.req.move)).toEqual([
+      { cell: cellOf('r8c6'), digit: 1, placed: false },
+      { cell: cellOf('r4c8'), digit: 1, placed: false }
+    ]);
+    expect(due()).toBe(1);
+    expect(useStats.getState().game.beyond).toBe(0);
+    await answer(null);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+    expect(due()).toBe(0);
+    expect(useStats.getState().game).toMatchObject({ unaided: { LOCKED_CANDIDATES_1: 1 }, beyond: 0 });
+  });
+
+  it('asked again only when it could matter: not for an easier credit, not in a practice of a single, not once found', async () => {
     pointing();
     strike('r6c8', 1);
     await answer('HIDDEN_SINGLE');
-    expect(StandInWorker.asked).toHaveLength(0);
-    strike('r4c9', 7);
-    await answer(null);
     expect(StandInWorker.asked).toHaveLength(0);
     expect(g().practiceFound).toBe(false);
     expect(due()).toBe(0);
@@ -468,6 +485,9 @@ describe('practice of a technique that is no single: a credit that names a harde
     singles();
     place('r9c9', 5);
     await answer('LOCKED_CANDIDATES_1');
+    expect(StandInWorker.asked).toHaveLength(0);
+    strike('r1c1', 3);
+    await answer(null);
     expect(StandInWorker.asked).toHaveLength(0);
     expect(g().practiceFound).toBe(false);
     expect(due()).toBe(0);
