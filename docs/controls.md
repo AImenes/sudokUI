@@ -1,0 +1,122 @@
+# The edit row, Hide marks and the one help
+
+The owner's decisions of 14 December 2026, built in `src/ui/Controls.tsx`,
+`src/ui/buttonHelp.tsx`, `src/ui/SettingsInfo.tsx` and `src/ui/Grid.tsx`.
+The pencil marks' own layout, the two rows of "Corner marks keep their
+place" among it, is in [pencil-marks.md](pencil-marks.md).
+
+## The edit row: five equal buttons
+
+Undo, Redo, Erase, Swap and Hide marks, on a phone and at a desk. Each
+button is its icon over one short word, as the menu row's (New, Learn,
+Import, Share, Restart) and the Assist box's (Hint, Check, Steps, Scan,
+Chain) buttons are, and the row is a grid of equal columns with the gap
+those rows have, so the three rows of five stand in line, and on a touch
+screen the five modes above them too.
+
+A button is never narrower than its word (`minmax(min-content, 1fr)`), so
+a longer word takes a few pixels from the others, as it does in the menu
+row. Where the five words cannot all fit the column, the row shows the
+icons alone and each word stays its button's name (`editWordsFit`, read
+in the font the device really has, and again when the column or the
+fonts change). That was a phone's rule; it now holds wherever the column
+is that narrow, since the desk's column is 300 px, as a 320 px phone's.
+
+Measured in Chromium on 14 December 2026, in both font sets (the default,
+Inter, and the CI's, DejaVu Sans, which is wider), each button's width in
+CSS pixels. Nothing was clipped or overflowed anywhere, in a button, in
+the row or in the page:
+
+| window | column | English | Norwegian | Spanish |
+| --- | --- | --- | --- | --- |
+| 320 px | 300 | 5 × 53.6 | 5 × 53.6 (DejaVu: Gjør om 55.3, the rest 53.2) | Deshacer 57.6, the rest 52.6 (DejaVu: icons, 5 × 53.6) |
+| 360 px | 340 | 5 × 61.6 | 5 × 61.6 | 5 × 61.6 (DejaVu: Deshacer 64.6, the rest 60.8) |
+| 412 px | 392 | 5 × 72 | 5 × 72 | 5 × 72 |
+| 160 px (a 320 px screen zoomed to 200%) | 140 | icons, 5 × 24.8 | icons, 5 × 24.8 | icons, 5 × 24.8 |
+| 1280 × 800 | 300 | 5 × 53.6 | 5 × 53.6 (DejaVu: Gjør om 55.3, the rest 53.2) | Deshacer 57.6, the rest 52.6 (DejaVu: icons, 5 × 53.6) |
+
+The row is 51 to 53 px tall with its words (34 or 40 with icons alone),
+where the old row of icon and word side by side was 36: the row is 17
+px taller at a desk, and the number keys give that height where the
+column would otherwise pass the board's foot (`src/ui/keysGive.ts`;
+`tests/e2e/align.spec.ts` holds the column to the board as before). At
+160 px the gaps and the buttons' side padding give way (4 px and none),
+so five icons fit the column and stay equal.
+
+## Swap says what it swaps
+
+"⇄ Swap" told nobody what is swapped. The icon is drawn (`SwapIcon`): a
+cell with marks in its corners, a cell with marks in its middle, and the
+two arrows between them. The word under it stays one short word (Swap,
+Bytt, Cambiar), and the button's name says it whole: "Swap corner and
+centre marks" (`aria-label`; the title says the rest, as before). Held in
+Corner or Centre mode the button still reads "→ Corner" or "→ Centre",
+the arrow over the word, inside the button's own width and height. The
+help's list shows the same icon.
+
+## Hide marks
+
+The eye, last in the row, and the key E. On, every pencil mark and
+candidate is out of sight: the player's corner and centre marks and the
+auto candidates, the frames and lights of a held digit on them, and the
+rings round cells with two candidates. Nothing is erased, and off again
+the board is drawn as it was, to the byte.
+
+- **Only the drawing follows it.** Hints, Steps, Scan, Check, Fill, the
+  mark question and a position link read the marks as ever.
+- **A hint still shows the digits it points at**, and those alone, at
+  their places on the 3×3 grid, in the frame shown; its arrows keep off
+  those digits, as the picture's do with its candidates off.
+- **The picture a player shares follows the board**: with the marks
+  hidden it draws none, and its marks tick is not offered
+  (`src/content/boardImage.ts` `hideMarks`).
+- **"Marks hidden"** stands under the board's left corner while it is on,
+  so a board without a mark is never a puzzle to the player. It takes no
+  room (a 12 px line in the gap under the board, with a negative margin
+  as tall), so nothing moves as it comes and goes, and the button just
+  pressed stays under the finger. Not on a solved board, or behind the
+  pause card. A screen reader hears "Row 1, column 1: empty, marks
+  hidden." in a cell that has something hidden.
+- **Writing marks shows them again**: a corner or centre mark put in or
+  taken out (the number key's hold too), a candidate struck or given
+  back with auto candidates on, Fill, auto candidates switched on, Swap
+  and its Gather (`showMarks`, `src/state/gameStore.ts`). Nothing else
+  does: a digit, a colour, Erase, Undo, a hint, Check, or a press that
+  changes nothing leave them hidden.
+- **Kept on the device** with the other settings (`hideMarks`,
+  `src/state/settings.ts`), so it holds across a reload and for the next
+  game, and off for settings stored before it. Nothing is sent: the
+  privacy page already says that the settings are kept in the browser's
+  storage, so it is unchanged.
+
+The button's word is Hide (Skjul, Ocultar) and its name "Hide marks"
+(Skjul notater, Ocultar notas); pressed, it is filled as Auto candidates
+is while on, and the eye is struck through.
+
+## One help
+
+The list of every button and what it does stood behind a "?" of its own:
+at the end of the edit row on a phone, in the Assist box's head at a desk
+and on a tablet. It is now the first section of the help the ⓘ in the top
+bar opens, "What the buttons do", every line as it was, with Hide marks
+after Swap and the two drawn icons; the "?" is gone from both places. The
+question before the first assist reads its line from the same list. A
+later job restyles that dialog; this one only moved the list.
+
+## Tests
+
+`tests/hideMarks.test.ts`: no mark of any layout drawn while hidden, the
+digits as they were and the board the same again when shown; auto
+candidates hidden too; a hint's digits and those alone, on the board and
+in its picture; the status line; shown again by each way of writing
+marks and by nothing else; hints and Check the same hidden or shown; the
+setting off by default, off for settings stored before it, and kept; the
+button in the help's list and its words in each language.
+`tests/e2e/hideMarks.spec.ts`: the eye at a desk and on a phone (marks
+gone and back, the label, nothing on the page moving, a reload, a mark
+written), E, auto candidates and a hint; and the row at 320, 360 and 412
+px, 160 px at two device pixels to the pixel and 1280 by 800, in the
+three languages: five buttons on one line, each named, equal (a longer
+word may take up to 6 px), lined up with the Assist row's five and the
+modes, nothing clipped or overflowing. `tests/e2e/smoke.spec.ts`: no "?",
+the help's first section and every line of its list, Swap held.

@@ -96,6 +96,12 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   since 14 December): beside centre marks the corner marks in two rows,
   each at its digit's own spot, the spots and sizes as measured in the
   browser, and the edge layout's known overlap.
+- [controls.md](controls.md): the edit row of five equal buttons (Undo,
+  Redo, Erase, Swap, Hide marks) as measured from a zoomed 320 px phone
+  to a desk, Swap's icon and name, Hide marks (what it hides, what shows
+  the marks again, what the picture and a hint do, where it is kept),
+  and the one help: the buttons' list in the ⓘ, the "?" gone (the
+  owner's decisions of 14 December 2026).
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen

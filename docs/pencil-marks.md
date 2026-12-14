@@ -17,7 +17,9 @@ units: a cell is 100.
 | a hint marks the cell | both layers and the hint's digits on the 3×3 grid |
 
 With auto candidates on, the board draws the engine's candidates on the
-3×3 grid instead, and none of this applies.
+3×3 grid instead, and none of this applies. With "Hide marks" on, the
+board draws no mark or candidate at all but the digits a hint marks
+([controls.md](controls.md)).
 
 ## Corner marks keep their place
 
@@ -188,8 +190,17 @@ colours), at 320 px, 160 px zoomed to 200%, a Pixel 7, 1280 by 800 and
 off, nothing lit and 5 or 8 lit, the two-candidate rings on, in both font
 sets: 480 pairs on 11 December 2026, none differing by a pixel (and 1,152
 of three boards on 10 December). A control with the setting on differed
-in all of its 120, so the comparison sees a change. The server-rendered
-markup of three boards, and their pictures, are pinned to main's in
+in all of its 120, so the comparison sees a change. For the two rows, and
+the edit row and Hide marks built with them (14 December, against
+f4e4314): three boards (both layers in a spread of sets, every run of
+centre digits beside all nine corner marks, and one of every layout, with
+colours), the settings unset, stored as off, and with frames off and the
+two-candidate rings on, dark and light, nothing lit and 5 lit, at 320
+px, 160 px zoomed to 200%, a Pixel 7 and 1280 by 800, in both font sets:
+288 pairs, none differing by a pixel (a toast, which stands over a small
+screen's board for a moment, kept out of the picture), and the control
+with the setting on differing in all 16. The server-rendered markup of
+three boards, and their pictures, are pinned to main's in
 `tests/keepCorners.test.ts`, and held through the change to two rows.
 
 **What is sent.** Nothing more. The setting is kept with the other
