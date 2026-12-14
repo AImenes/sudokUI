@@ -694,17 +694,68 @@ function credit(before: Grid, moves: Move[]) {
   const useUniqueness = useSettings.getState().useUniqueness;
   const noUniqueness = info ? followsPlain(info, useUniqueness) : !useUniqueness;
   // practice, its technique not yet found: the credit says whether this
-  // move found it (practised), and is given the time a heavy technique
-  // takes (PRACTICE_BUDGET)
-  const practising = info?.practiceTech && !practiceFound ? { puzzle: info.puzzle, tech: info.practiceTech } : null;
+  // move found it (practised), is given the time a heavy technique takes
+  // (PRACTICE_BUDGET), and is asked again with the board turned where the
+  // solver passed the technique by (turnedToo)
+  const practising: Practising | null = info?.practiceTech && !practiceFound ? { puzzle: info.puzzle, tech: info.practiceTech } : null;
   for (const move of moves) {
     const ticket = useStats.getState().creditAsked();
     const came = (j: Credit | null) => {
       const mine = useStats.getState().creditCame(ticket, j ? j.tech : undefined);
       if (mine && practising && j && uses(j, practising.tech)) practised(practising.puzzle, practising.tech);
     };
-    justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness).then(came, () => came(null));
+    const asked = justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness);
+    const whole = practising ? asked.then((j) => turnedToo(j, practising, before, move, noUniqueness)) : asked;
+    whole.then(came, () => came(null));
   }
+}
+
+/** a practice game whose technique is still to be found */
+type Practising = { puzzle: string; tech: Tech };
+
+/**
+ * The board turned two ways that keep every rule (src/engine/transform.ts):
+ * where each cell goes when rows and columns change places, and when the
+ * rows are read from the bottom up.
+ */
+const TURNS: readonly (readonly number[])[] = [
+  Array.from({ length: 81 }, (_, cell) => (cell % 9) * 9 + Math.floor(cell / 9)),
+  Array.from({ length: 81 }, (_, cell) => (8 - Math.floor(cell / 9)) * 9 + (cell % 9))
+];
+
+function turned(g: Grid, to: readonly number[]): Grid {
+  const t: Grid = { values: new Uint8Array(81), cands: new Uint16Array(81), given: new Uint8Array(81) };
+  for (let cell = 0; cell < 81; cell++) {
+    t.values[to[cell]] = g.values[cell];
+    t.cands[to[cell]] = g.cands[cell];
+    t.given[to[cell]] = g.given[cell];
+  }
+  return t;
+}
+
+/**
+ * Practice of a technique that is no single: a credit that names a harder
+ * technique than the practised one is asked twice more, with the board
+ * turned (TURNS), and the easiest of the three answers is the move's
+ * credit. A finder returns the instance it comes to first, not every one,
+ * and a chain's or an almost locked set's finder does not come to every
+ * instance on a given board: the solver then removes the candidate by a
+ * harder technique, and the credit names that. Turned, the same finder
+ * walks the board in another order and can come to the instance the
+ * player played (docs/technique-stats.md, "Practice: what found means",
+ * has the figures). The easiest answer it must be: a turned board can
+ * name an easier technique than the practised one, and a move an easier
+ * technique explains is no find. An easier credit, the practised one or
+ * none is not asked again, nor is any once the game is found or has left
+ * the board; a single on the board is one however the board is turned.
+ */
+function turnedToo(first: Credit | null, practising: Practising, before: Grid, move: Move, noUniqueness: boolean): Promise<Credit | null> | Credit | null {
+  const harder = (a: Tech, b: Tech) => TECHS[a].index > TECHS[b].index;
+  if (!first?.tech || TECHS[practising.tech].category === 'Singles' || !harder(first.tech, practising.tech)) return first;
+  const s = useGame.getState();
+  if (s.practiceFound || s.info?.puzzle !== practising.puzzle || s.info.practiceTech !== practising.tech) return first;
+  const again = TURNS.map((to) => justifyMove(turned(before, to), { ...move, cell: to[move.cell] }, PRACTICE_BUDGET, noUniqueness));
+  return Promise.all(again).then((more) => more.reduce<Credit>((best, j) => (j?.tech && harder(best.tech!, j.tech) ? j : best), first));
 }
 
 /** a move's credit as the worker gives it: the technique (null: none in its budget), and whether the move was a single on the board as it stood */

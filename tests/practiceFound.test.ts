@@ -17,8 +17,12 @@
  * that single on the board as it stands: a digit placed steps ahead, or a
  * candidate struck out, is credited with the single and is no find (the
  * owner, the same day: "we should only get found if we use the practising
- * method; it might just appear in several places on the board"). The
- * browser's side is tests/e2e/practiceFound.spec.ts.
+ * method; it might just appear in several places on the board"). A
+ * chain's finder returns the instance it comes to first, not every one,
+ * so a credit that names a harder technique than the practised one is
+ * asked twice more with the board turned, and the easiest of the three is
+ * the move's credit. The browser's side is
+ * tests/e2e/practiceFound.spec.ts.
  *
  * The worker is a stand-in, since node has none: it keeps what the game
  * asked it and answers, as src/engine/worker.ts does, when the test says.
@@ -109,6 +113,8 @@ const POINTING = '7..62.8.32....57..8.5......3.1..9......563......8..3.6......1.
 const XWING = '.24.9.....3.6.7.8.5........2...3....6....5.92.8....6...18......9..36.8..3....9.7.';
 /** Hard, a saved Unique Rectangle Type 2 practice: the rectangle takes 4 out of r2c4 and r6c6, which leaves r6c4 the only place for 4 in its row; without uniqueness only 3D Medusa places it */
 const RECTANGLE = '9..6..87.7...8.3...5...96..4.2.6..5...........1..9.2.7..49...3...5.4...6.87..1..4';
+/** Extreme, a saved AIC practice: the prepared chain takes 5 out of r4c3. Another AIC takes 8 out of r6c7, which the solver does not come to on this board (it removes the 8 by a grouped AIC, 17 steps on) but does with the rows read from the bottom up */
+const CHAIN = '.316..29......9..39....76..4...26....2..9..6....57...2..24....15..7......76..243.';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 
 const cellOf = (name: string) => (Number(name[1]) - 1) * 9 + Number(name[3]) - 1;
@@ -292,9 +298,13 @@ describe('practice: a move the practised technique is not credited with is no fi
 
   it('nor is a move credited to a harder technique, or to none: only the practised one counts', async () => {
     pointing();
-    // Claiming takes 9 out of r3c2; Pointing does not
+    // Claiming takes 9 out of r3c2; Pointing does not, however the board is turned
     strike('r3c2', 9);
     expect(await answer()).toBe('LOCKED_CANDIDATES_2');
+    expect(await answer()).toBe('LOCKED_CANDIDATES_2');
+    expect(await answer()).toBe('LOCKED_CANDIDATES_2');
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(useStats.getState().game.unaided).toEqual({ LOCKED_CANDIDATES_2: 1 });
     expect(g().practiceFound).toBe(false);
     // a move the engine could not justify in its budget (a credit made up: none)
     strike('r6c8', 1);
@@ -372,6 +382,121 @@ describe('practice of a single: found only by the move that is that single on th
     place('r6c4', 4);
     expect(await answer()).toBe('UNIQUENESS_2');
     expect(direct).toBe(false);
+    expect(g().practiceFound).toBe(true);
+  });
+});
+
+describe('practice of a technique that is no single: a credit that names a harder one is asked again with the board turned', () => {
+  const chain = () => {
+    g().startGame(CHAIN, 3058, 'Extreme', 'AIC');
+    expect(g().practiceTarget?.tech).toBe('AIC');
+    expect(g().practiceTarget?.eliminations).toEqual([{ cell: cellOf('r4c3'), digit: 5 }]);
+  };
+
+  it('AIC: another chain, which the solver passes by on this board and comes to with the rows read from the bottom up, is found', async () => {
+    chain();
+    strike('r6c7', 8);
+    expect(StandInWorker.asked).toHaveLength(1);
+    // the board as it stands: the 8 goes by a grouped AIC, a harder technique, many steps on
+    expect(await answer()).toBe('AIC_GROUPED');
+    expect(g().practiceFound).toBe(false);
+    // not counted yet: the same move is asked with rows and columns changed places, and with the rows from the bottom up
+    expect(due()).toBe(1);
+    expect(useStats.getState().game.unaided).toEqual({});
+    expect(StandInWorker.asked.map((a) => a.req.move)).toEqual([
+      { cell: cellOf('r7c6'), digit: 8, placed: false },
+      { cell: cellOf('r4c7'), digit: 8, placed: false }
+    ]);
+    // each the same position, turned: the candidate is where the move says, and the time is the practice's
+    for (const { req } of StandInWorker.asked) {
+      expect(req.cands[req.move.cell] & bit(8)).toBeTruthy();
+      expect(req.budget).toEqual(PRACTICE_BUDGET);
+    }
+    expect(StandInWorker.asked[0].req.values[cellOf('r2c1')]).toBe('3');
+    expect(StandInWorker.asked[1].req.values[cellOf('r9c2')]).toBe('3');
+    expect(await answer()).toBe('AIC_GROUPED');
+    expect(g().practiceFound).toBe(false);
+    expect(due()).toBe(1);
+    expect(await answer()).toBe('AIC');
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the Alternating Inference Chain 🎯');
+    expect(saved().practiceFound).toBe(true);
+    // one move, one credit: the easiest of the three
+    expect(due()).toBe(0);
+    expect(useStats.getState().game.unaided).toEqual({ AIC: 1 });
+  });
+
+  it('the easiest of the three answers is the credit: an easier technique on a turned board is no find, though another turn names the practised one (credits made up)', async () => {
+    pointing();
+    strike('r6c8', 1);
+    await answer('LOCKED_CANDIDATES_2');
+    expect(StandInWorker.asked).toHaveLength(2);
+    await answer('LOCKED_CANDIDATES_1');
+    await answer('HIDDEN_SINGLE');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    expect(due()).toBe(0);
+    expect(useStats.getState().game.unaided).toEqual({ HIDDEN_SINGLE: 1 });
+    // and a turn that names a harder one still, or none, takes nothing from the one that names the technique
+    strike('r4c9', 7);
+    await answer('X_WING');
+    await answer(null);
+    await answer('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+    expect(useStats.getState().game.unaided).toEqual({ HIDDEN_SINGLE: 1, LOCKED_CANDIDATES_1: 1 });
+  });
+
+  it('asked again only when it could matter: not for an easier credit or none, not in a practice of a single, not once found', async () => {
+    pointing();
+    strike('r6c8', 1);
+    await answer('HIDDEN_SINGLE');
+    expect(StandInWorker.asked).toHaveLength(0);
+    strike('r4c9', 7);
+    await answer(null);
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(g().practiceFound).toBe(false);
+    expect(due()).toBe(0);
+    // found by its own step meanwhile: the harder credit of a move made before stands as it is
+    strike('r3c2', 9);
+    strike('r7c4', 9);
+    expect(g().practiceFound).toBe(true);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_2');
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(due()).toBe(0);
+    // a single on the board is one however the board is turned
+    singles();
+    place('r9c9', 5);
+    await answer('LOCKED_CANDIDATES_1');
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(g().practiceFound).toBe(false);
+    expect(due()).toBe(0);
+  });
+
+  it('the turned answers land only in the game the move was made in, and a worker that dies over them leaves the first credit standing', async () => {
+    pointing();
+    strike('r6c8', 1);
+    await answer('LOCKED_CANDIDATES_2');
+    g().restart();
+    await answer('LOCKED_CANDIDATES_1');
+    await answer('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBe('Puzzle restarted');
+    expect(due()).toBe(0);
+    expect(useStats.getState().game.unaided).toEqual({});
+    // the worker dies with both turned questions waiting: the move is credited as the board itself said
+    strike('r6c8', 1);
+    await answer('LOCKED_CANDIDATES_2');
+    expect(StandInWorker.asked).toHaveLength(2);
+    StandInWorker.asked[0].worker.emit('error');
+    StandInWorker.asked = [];
+    await settled();
+    expect(due()).toBe(0);
+    expect(g().practiceFound).toBe(false);
+    expect(useStats.getState().game.unaided).toEqual({ LOCKED_CANDIDATES_2: 1 });
+    // and the next move finds the technique with a fresh worker
+    strike('r4c9', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
     expect(g().practiceFound).toBe(true);
   });
 });
