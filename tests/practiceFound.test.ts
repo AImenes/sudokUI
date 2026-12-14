@@ -1,0 +1,465 @@
+/**
+ * Practice says "found" for any instance of the technique, when the move
+ * needs it (the owner, 14 December 2026: "there might be more than one
+ * hidden single on the board, and they might find a correct hidden single
+ * but not get the 'found' message"; and: a move an easier technique also
+ * explains must not count, or practising one technique loses its point).
+ * The prepared step's own move is found at once, as ever. Any other move
+ * of the player's own is found when its credit comes back from the worker
+ * naming the practised technique (src/state/gameStore.ts, credit and
+ * practised): the easiest technique that justifies the move is that one,
+ * whichever instance of it. A move credited to an easier technique, to a
+ * harder one or to none is no find. The credit lands only in the game it
+ * was asked for: not after Restart, in another game, behind a puzzle
+ * being typed in or on a page that no longer holds the play; once; after
+ * an Undo too, since the move was still the player's own. The browser's
+ * side is tests/e2e/practiceFound.spec.ts.
+ *
+ * The worker is a stand-in, since node has none: it keeps what the game
+ * asked it and answers, as src/engine/worker.ts does, when the test says.
+ */
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+
+const storage = new Map<string, string>();
+(globalThis as any).localStorage = {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k)
+};
+
+type WorkerRequest = import('../src/engine/worker').WorkerRequest;
+type JustifyRequest = import('../src/engine/worker').JustifyRequest;
+type Tech = import('../src/engine/ratings').Tech;
+
+/** a Worker that keeps the credits it is asked for and answers them in-process when told to */
+class StandInWorker {
+  /** a browser that cannot start a worker */
+  static broken = false;
+  static asked: { worker: StandInWorker; req: JustifyRequest }[] = [];
+  private listeners = new Map<string, Set<(e: { data: unknown }) => void>>();
+  constructor() {
+    if (StandInWorker.broken) throw new Error('no worker here');
+  }
+  addEventListener(type: string, fn: (e: { data: unknown }) => void) {
+    if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+    this.listeners.get(type)!.add(fn);
+  }
+  removeEventListener(type: string, fn: (e: { data: unknown }) => void) {
+    this.listeners.get(type)?.delete(fn);
+  }
+  postMessage(req: WorkerRequest) {
+    if (req.kind === 'justify') StandInWorker.asked.push({ worker: this, req });
+  }
+  emit(type: string, data?: unknown) {
+    [...(this.listeners.get(type) ?? [])].forEach((fn) => fn({ data }));
+  }
+  terminate() {}
+}
+(globalThis as any).Worker = StandInWorker;
+
+const { useGame, PRACTICE_BUDGET } = await import('../src/state/gameStore');
+const { useSettings } = await import('../src/state/settings');
+const { useStats } = await import('../src/state/stats');
+const { useTelemetry } = await import('../src/state/telemetry');
+const { play } = await import('../src/state/play');
+const { serveJustify } = await import('../src/engine/worker');
+const { DEFAULT_BUDGET } = await import('../src/engine/justify');
+const { bit } = await import('../src/engine/board');
+
+/** the promise's own turn, and the game's after it */
+const settled = async () => {
+  for (let i = 0; i < 4; i++) await Promise.resolve();
+};
+
+/**
+ * The worker answers its oldest question, as the real one would; the
+ * technique it credited the move with (null: none in its budget). Given
+ * `made`, it answers with that credit instead, whatever the board says.
+ */
+async function answer(made?: Tech | null): Promise<Tech | null> {
+  const { worker, req } = StandInWorker.asked.shift()!;
+  let tech: Tech | null = null;
+  const post = (data: import('../src/engine/worker').WorkerResponse) => {
+    if (data.type === 'justified') tech = data.tech;
+    worker.emit('message', data);
+  };
+  if (made === undefined) serveJustify(req, post);
+  else post({ id: req.id, type: 'justified', tech: made, direct: false, steps: 1 });
+  await settled();
+  return tech;
+}
+
+/** an Easy puzzle of singles: where Hidden Single is first the next step, r2c5 is the app's target and r1c1, r5c5 and r6c9 are hidden singles too */
+const SINGLES = '..6..9..78........7..5..9...13.6..4...71.42...5..9.78...1..7..2........44..9..1..';
+/** Medium: where Locked Candidates (Pointing) is the next step, the app's target takes 9 out of r7c4, and more instances take 1 out of r6c8 and 7 out of r4c9; 9 goes out of r3c2 by Claiming, a harder technique */
+const POINTING = '7..62.8.32....57..8.5......3.1..9......563......8..3.6......1.8..83....51.7.58..9';
+/** Hard, an X-Wing puzzle: from its start, singles and then Locked Candidates (Pointing) take 6 out of r3c8, long before the X-Wing */
+const XWING = '.24.9.....3.6.7.8.5........2...3....6....5.92.8....6...18......9..36.8..3....9.7.';
+/** Hard, a saved Unique Rectangle Type 2 practice: the rectangle takes 4 out of r2c4 and r6c6, which leaves r6c4 the only place for 4 in its row; without uniqueness only 3D Medusa places it */
+const RECTANGLE = '9..6..87.7...8.3...5...96..4.2.6..5...........1..9.2.7..49...3...5.4...6.87..1..4';
+const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+
+const cellOf = (name: string) => (Number(name[1]) - 1) * 9 + Number(name[3]) - 1;
+const g = () => useGame.getState();
+const saved = () => JSON.parse(storage.get('sudokui-game-v1')!).state;
+const due = () => useStats.getState().pending;
+
+/** the player places a digit */
+function place(name: string, digit: number) {
+  g().setMode('digit');
+  g().select([cellOf(name)], false);
+  g().input(digit);
+  expect(g().cells[cellOf(name)].value, `${digit} in ${name}`).toBe(digit);
+}
+
+/** the player strikes a candidate out (auto candidates are on) */
+function strike(name: string, digit: number) {
+  expect(g().autoCandidates).toBe(true);
+  g().select([cellOf(name)], false);
+  g().input(digit, 'center');
+  expect(g().cells[cellOf(name)].excluded & bit(digit), `${digit} struck out of ${name}`).toBeTruthy();
+}
+
+const singles = () => {
+  g().startGame(SINGLES, 400, 'Easy', 'HIDDEN_SINGLE');
+  expect(g().practiceTarget?.placements).toEqual([{ cell: cellOf('r2c5'), digit: 7 }]);
+};
+
+const pointing = () => {
+  g().startGame(POINTING, 648, 'Medium', 'LOCKED_CANDIDATES_1');
+  expect(g().practiceTarget?.eliminations).toEqual([{ cell: cellOf('r7c4'), digit: 9 }]);
+};
+
+beforeEach(() => {
+  storage.clear();
+  StandInWorker.asked = [];
+  StandInWorker.broken = false;
+  useSettings.getState().set({ practiceFastForward: true, dontCount: true, useUniqueness: true });
+  useTelemetry.setState({ track: () => {} } as never);
+  useGame.setState({ info: null, custom: false, customBackup: null, setAside: null, notice: null });
+});
+
+afterEach(() => {
+  play.role = 'solo';
+});
+
+describe('practice: another instance of the technique is found when the credit of the move names it', () => {
+  it('Hidden Single: a hidden single that is not the prepared one is found once its credit is back, with the notice, and kept with the game', async () => {
+    singles();
+    place('r1c1', 1);
+    // not known yet: the board went on at once, and the credit is on its way
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    expect(due()).toBe(1);
+    expect(StandInWorker.asked.map((a) => a.req.move)).toEqual([{ cell: 0, digit: 1, placed: true }]);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the Hidden Single 🎯');
+    expect(due()).toBe(0);
+    expect(saved().practiceFound).toBe(true);
+    // the prepared one is still the one Hint shows, and still to be placed
+    expect(g().practiceTarget?.placements).toEqual([{ cell: cellOf('r2c5'), digit: 7 }]);
+    expect(g().cells[cellOf('r2c5')].value).toBe(0);
+    // the move is in the tally as ever
+    expect(useStats.getState().game.unaided).toEqual({ HIDDEN_SINGLE: 1 });
+  });
+
+  it('each of the other hidden singles on the board counts as well', async () => {
+    for (const [name, digit] of [['r5c5', 5], ['r6c9', 1]] as const) {
+      singles();
+      place(name, digit);
+      expect(g().practiceFound, name).toBe(false);
+      expect(await answer()).toBe('HIDDEN_SINGLE');
+      expect(g().practiceFound, name).toBe(true);
+    }
+  });
+
+  it('Locked Candidates (Pointing): a candidate another instance removes, struck out by hand, is found once its credit is back', async () => {
+    pointing();
+    strike('r6c8', 1);
+    expect(g().practiceFound).toBe(false);
+    expect(StandInWorker.asked).toHaveLength(1);
+    const { req } = StandInWorker.asked[0];
+    expect(req.move).toEqual({ cell: cellOf('r6c8'), digit: 1, placed: false });
+    // the position before the move: the candidate is still there
+    expect(req.cands[cellOf('r6c8')] & bit(1)).toBeTruthy();
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the Locked Candidates (Pointing) 🎯');
+    expect(saved().practiceFound).toBe(true);
+    // the prepared removal is still on the board
+    expect(g().cells[cellOf('r7c4')].excluded & bit(9)).toBe(0);
+  });
+
+  it("the prepared step's own move is found at once, as ever, before any credit is back; only a game still looking gives the worker the longer time", async () => {
+    pointing();
+    // another instance first: asked with the time a heavy technique takes
+    strike('r6c8', 1);
+    expect(g().practiceFound).toBe(false);
+    expect(PRACTICE_BUDGET.steps).toBe(DEFAULT_BUDGET.steps);
+    expect(PRACTICE_BUDGET.ms).toBeGreaterThan(DEFAULT_BUDGET.ms);
+    expect(StandInWorker.asked[0].req.budget).toEqual(PRACTICE_BUDGET);
+    // the prepared one: found with the move
+    strike('r7c4', 9);
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the Locked Candidates (Pointing) 🎯');
+    expect(StandInWorker.asked).toHaveLength(2);
+    // found: its credit, and every later one, is asked in the usual time
+    expect(StandInWorker.asked[1].req.budget).toBeUndefined();
+    // the credits come back and say nothing more
+    g().clearNotice();
+    const said = g().noticeId;
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().notice).toBeNull();
+    expect(g().noticeId).toBe(said);
+    expect(g().practiceFound).toBe(true);
+    expect(useStats.getState().game.unaided).toEqual({ LOCKED_CANDIDATES_1: 2 });
+  });
+});
+
+describe('practice: a move the practised technique is not credited with is no find', () => {
+  it('Hidden Single, played from the start: a naked single is credited to the easier technique and not found; the first hidden single placed is, though the solver comes to another first', async () => {
+    useSettings.getState().set({ practiceFastForward: false });
+    g().startGame(SINGLES, 400, 'Easy', 'HIDDEN_SINGLE');
+    expect(g().autoCandidates).toBe(false);
+    // r4c7 holds one candidate, 5, which has other places in its row, column and box
+    place('r4c7', 5);
+    expect(await answer()).toBe('NAKED_SINGLE');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    expect(due()).toBe(0);
+    // r6c3 is the only place for 4 in its box, and holds other candidates
+    place('r6c3', 4);
+    expect(g().practiceTarget?.placements[0].cell).not.toBe(cellOf('r6c3'));
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(g().practiceFound).toBe(true);
+    expect(useStats.getState().game.unaided).toEqual({ NAKED_SINGLE: 1, HIDDEN_SINGLE: 1 });
+  });
+
+  it('X-Wing, played from the start: a candidate Locked Candidates removes is credited to it and not found; a move whose credit names the X-Wing is', async () => {
+    useSettings.getState().set({ practiceFastForward: false });
+    g().startGame(XWING, 1534, 'Hard', 'X_WING');
+    expect(g().practiceTarget?.tech).toBe('X_WING');
+    g().toggleAutoCandidates();
+    strike('r3c8', 6);
+    expect(useStats.getState().game.errors).toBe(0);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).not.toBe('You found the X-Wing 🎯');
+    expect(useStats.getState().game.unaided).toEqual({ LOCKED_CANDIDATES_1: 1 });
+    // (a credit made up for the next move: the worker says X-Wing)
+    place('r1c1', Number(g().info!.solution[0]));
+    await answer('X_WING');
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the X-Wing 🎯');
+  });
+
+  it('Locked Candidates (Pointing): a candidate the technique removed a moment ago, once a hidden single explains its removal, is credited to the single and not found', async () => {
+    pointing();
+    // Pointing takes 7 out of r4c9; its credit never comes (the worker died)
+    strike('r4c9', 7);
+    StandInWorker.asked.shift()!.worker.emit('error');
+    await settled();
+    expect(g().practiceFound).toBe(false);
+    // with that 7 gone a hidden single takes 7 out of r5c8, where Pointing alone did before
+    strike('r5c8', 7);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    // the prepared step still needs the technique
+    strike('r7c4', 9);
+    expect(g().practiceFound).toBe(true);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    // and on the board as it was prepared, the same 7 out of r5c8 needs Pointing: found
+    pointing();
+    strike('r5c8', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('nor is a move credited to a harder technique, or to none: only the practised one counts', async () => {
+    pointing();
+    // Claiming takes 9 out of r3c2; Pointing does not
+    strike('r3c2', 9);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_2');
+    expect(g().practiceFound).toBe(false);
+    // a move the engine could not justify in its budget (a credit made up: none)
+    strike('r6c8', 1);
+    await answer(null);
+    expect(g().practiceFound).toBe(false);
+    expect(useStats.getState().game.beyond).toBe(1);
+    expect(g().notice).toBeNull();
+    expect(due()).toBe(0);
+    strike('r4c9', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('a wrong digit is a mistake, never asked about and never found; the hidden single placed after it is', async () => {
+    singles();
+    // r1c1 is 1
+    place('r1c1', 2);
+    expect(useStats.getState().game.errors).toBe(1);
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(g().practiceFound).toBe(false);
+    place('r5c5', 5);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(g().practiceFound).toBe(true);
+    expect(useStats.getState().game.errors).toBe(1);
+  });
+});
+
+describe('practice: the credit lands only in the game it was asked for', () => {
+  it('not after Restart, nor in a new game: the credit of a move of the game before finds nothing; the same move in the game on the board does', async () => {
+    pointing();
+    strike('r6c8', 1);
+    g().restart();
+    expect(g().practiceFound).toBe(false);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBe('Puzzle restarted');
+    expect(saved().practiceFound).toBe(false);
+    // the game on the board finds it by its own move
+    strike('r6c8', 1);
+    // and a new game opened before that credit is back is told nothing
+    g().startGame(EASY, 196, 'Easy');
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    expect(g().info?.practiceTech ?? null).toBeNull();
+    pointing();
+    strike('r6c8', 1);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('not while a puzzle is being typed in over it; back by Cancel, the game finds it by its next move', async () => {
+    pointing();
+    strike('r6c8', 1);
+    g().startCustomEntry();
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    g().cancelCustomEntry();
+    expect(g().info?.practiceTech).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(false);
+    strike('r4c9', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it("after an Undo of the move it is still found: the move was the player's own", async () => {
+    pointing();
+    strike('r6c8', 1);
+    g().undo();
+    expect(g().cells[cellOf('r6c8')].excluded & bit(1)).toBe(0);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the Locked Candidates (Pointing) 🎯');
+    // and Redo of it changes nothing: no new move, nothing asked
+    g().redo();
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('a second credit after the first says nothing more', async () => {
+    pointing();
+    strike('r6c8', 1);
+    strike('r4c9', 7);
+    expect(StandInWorker.asked).toHaveLength(2);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+    expect(due()).toBe(1);
+    g().clearNotice();
+    const said = g().noticeId;
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().notice).toBeNull();
+    expect(g().noticeId).toBe(said);
+    expect(due()).toBe(0);
+  });
+
+  it('a page that no longer holds the play changes nothing when the credit comes; holding it again, it finds the technique by its next move', async () => {
+    pointing();
+    strike('r6c8', 1);
+    play.role = 'view';
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    play.role = 'solo';
+    strike('r4c9', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('on a board solved before, a move is no new work: nothing is asked and nothing found; in play, it is', async () => {
+    pointing();
+    useGame.setState({ solved: true });
+    strike('r6c8', 1);
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(g().practiceFound).toBe(false);
+    useGame.setState({ solved: false });
+    strike('r4c9', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('a worker that dies, and a browser that cannot start one, leave nothing due, nothing found and no error; with a worker again, the next move is found', async () => {
+    pointing();
+    strike('r6c8', 1);
+    expect(due()).toBe(1);
+    StandInWorker.asked.shift()!.worker.emit('error');
+    await settled();
+    expect(due()).toBe(0);
+    expect(g().practiceFound).toBe(false);
+    // no worker can be started now: the move is made as on any board, and its credit never comes
+    StandInWorker.broken = true;
+    strike('r3c2', 9);
+    await settled();
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(due()).toBe(0);
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    // the prepared step's own move would still be found at once; another instance, once a worker answers
+    StandInWorker.broken = false;
+    strike('r4c9', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('a game that is no practice is asked in the usual time and finds nothing', async () => {
+    g().startGame(EASY, 196, 'Easy');
+    place('r1c1', 4);
+    expect(StandInWorker.asked).toHaveLength(1);
+    expect(StandInWorker.asked[0].req.budget).toBeUndefined();
+    await answer();
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    // a practice still looking is given longer
+    pointing();
+    strike('r6c8', 1);
+    expect(StandInWorker.asked[0].req.budget).toEqual({ steps: 60, ms: 4000 });
+  });
+});
+
+describe('practice of a uniqueness technique, by a player who does not use uniqueness', () => {
+  it('its moves are credited with uniqueness all the same, so the technique can be found; another game of that player is credited without', async () => {
+    useSettings.getState().set({ useUniqueness: false });
+    g().startGame(RECTANGLE, 638, 'Hard', 'UNIQUENESS_2');
+    expect(g().practiceTarget?.eliminations).toEqual([
+      { cell: cellOf('r2c4'), digit: 4 },
+      { cell: cellOf('r6c6'), digit: 4 }
+    ]);
+    // the rectangle's removals leave r6c4 the only place for 4 in its row: not the prepared step's own move
+    place('r6c4', 4);
+    expect(g().practiceFound).toBe(false);
+    expect(StandInWorker.asked[0].req.noUniqueness).toBe(false);
+    expect(await answer()).toBe('UNIQUENESS_2');
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the Unique Rectangle Type 2 🎯');
+    // the same puzzle as a game of its own: no credit from uniqueness, as ever
+    g().startGame(RECTANGLE, 638, 'Hard');
+    place('r1c2', Number(g().info!.solution[1]));
+    expect(StandInWorker.asked[0].req.noUniqueness).toBe(true);
+  });
+});

@@ -51,8 +51,10 @@ export interface Stats {
   /** a move's credit come back: its technique (null beyond the catalogue),
    *  or undefined when there was no worker to ask. It counts in the
    *  game's tally only while that is still the tally of the game it was
-   *  made in; the techniques' record takes it either way */
-  creditCame: (ticket: number, tech: Tech | null | undefined) => void;
+   *  made in; the techniques' record takes it either way. True when it
+   *  was: the game the move was made in still has the board (a practice's
+   *  "found" lands by the same ticket, gameStore.ts, credit) */
+  creditCame: (ticket: number, tech: Tech | null | undefined) => boolean;
   recordUnaided: (tech: Tech | null) => void;
   recordHinted: (tech: Tech) => void;
   recordError: () => void;
@@ -102,12 +104,14 @@ export const useStats = create<Stats>()(
         return tallyNo;
       },
 
-      creditCame: (ticket, tech) =>
+      creditCame: (ticket, tech) => {
+        const mine = ticket === tallyNo;
         set((s) => {
-          const mine = ticket === tallyNo;
           const counted = tech === undefined ? {} : unaided(s, tech, mine);
           return mine ? { ...counted, pending: Math.max(0, s.pending - 1) } : counted;
-        }),
+        });
+        return mine;
+      },
 
       recordUnaided: (tech) => set((s) => unaided(s, tech, true)),
 

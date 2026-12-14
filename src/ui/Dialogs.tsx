@@ -1718,12 +1718,18 @@ export function VictoryDialog({
   const newBest = !!band && band.solves > 1 && band.bestMs === elapsedMs();
   const streak = info.dailyKey ? dailyStreak(dailyDays) : 0;
   const practiceName = info.practiceTech ? t.tech(info.practiceTech) : '';
+  // found, hinted or passed by. While a move of the solve is still being
+  // credited the line waits, as the summary does: the credit may be the
+  // one that names the technique (gameStore.ts, practised), and the line
+  // must not say it was passed by and then take that back
   const practiceLine = info.practiceTech
     ? practiceFound
       ? `🎯 ${t('You found the {name} yourself', { name: practiceName })}`
-      : game.hinted[info.practiceTech]
-        ? t('The {name} came from a hint. Next time, look for it first', { name: practiceName })
-        : t('You solved it without playing the {name}. Next time, look for it first', { name: practiceName })
+      : creditsDue
+        ? null
+        : game.hinted[info.practiceTech]
+          ? t('The {name} came from a hint. Next time, look for it first', { name: practiceName })
+          : t('You solved it without playing the {name}. Next time, look for it first', { name: practiceName })
     : null;
 
   // a game opened from a challenge link (?vs=, src/content/share.ts): how

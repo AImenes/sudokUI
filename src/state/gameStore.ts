@@ -23,7 +23,7 @@ import type { PuzzleFault } from '../engine/validity';
 import { findNextStep, applyStep, ratePuzzle } from '../engine/humanSolver';
 import { Step } from '../engine/steps';
 import { walkFrames } from '../engine/hintFrames';
-import { justify, Move } from '../engine/justify';
+import { justify, Move, Budget, DEFAULT_BUDGET } from '../engine/justify';
 import { contradictionStep } from '../engine/techniques/forcing';
 import { Chain, EMPTY_CHAIN, extend, chainStep, conclusions } from '../engine/chainTrainer';
 import type { CellDigit } from '../engine/steps';
@@ -668,7 +668,9 @@ export function provenFrom(cells: readonly CellState[], path: readonly Step[]): 
 
 /** Does the player's move do what the practice target does? A placement
  *  the target makes, a candidate it removes, or a digit placed where the
- *  target's removals leave only it. */
+ *  target's removals leave only it. The target is one instance of the
+ *  technique, the one Hint shows; a move that needs the technique by
+ *  another instance is found when its credit comes back (practised). */
 export function matchesTarget(target: Step, before: Grid, move: Move): boolean {
   if (!move.placed) return target.eliminations.some((e) => e.cell === move.cell && e.digit === move.digit);
   if (target.placements.some((p) => p.cell === move.cell && p.digit === move.digit)) return true;
@@ -685,15 +687,64 @@ export function matchesTarget(target: Step, before: Grid, move: Move): boolean {
  *  player did once it is the solve's whole tally, and a credit whose game
  *  has left the board meanwhile never lands in another game's */
 function credit(before: Grid, moves: Move[]) {
-  // a player who does not use uniqueness is never credited with it
-  const noUniqueness = !useSettings.getState().useUniqueness;
+  const { info, practiceFound } = useGame.getState();
+  // a player who does not use uniqueness is never credited with it, but
+  // in a practice of a uniqueness technique, which is about the technique
+  // (followsPlain): there the move that uses it must be able to be found
+  const useUniqueness = useSettings.getState().useUniqueness;
+  const noUniqueness = info ? followsPlain(info, useUniqueness) : !useUniqueness;
+  // practice, its technique not yet found: the credit says whether this
+  // move found it (practised), and is given the time a heavy technique
+  // takes (PRACTICE_BUDGET)
+  const practising = info?.practiceTech && !practiceFound ? { puzzle: info.puzzle, tech: info.practiceTech } : null;
   for (const move of moves) {
     const ticket = useStats.getState().creditAsked();
-    justifyMove(before, move, undefined, noUniqueness).then(
-      (j) => useStats.getState().creditCame(ticket, j ? j.tech : undefined),
-      () => useStats.getState().creditCame(ticket, undefined)
+    const came = (tech: Tech | null | undefined) => {
+      const mine = useStats.getState().creditCame(ticket, tech);
+      if (mine && practising && tech === practising.tech) practised(practising.puzzle, practising.tech);
+    };
+    justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness).then(
+      (j) => came(j ? j.tech : undefined),
+      () => came(undefined)
     );
   }
+}
+
+/**
+ * How long the worker may look for what justifies a move while a practice
+ * game has not found its technique: there the credit is what says "found"
+ * for every instance but the prepared one, and the solver is slow to come
+ * to a chain or an almost locked set. Of 70 such moves in the saved
+ * practice puzzles of six heavy techniques (X-Chain, AIC, Grouped Nice
+ * Loop, Grouped AIC, AIC with ALS, Death Blossom) the slowest took 549 ms
+ * on a desktop and four were past the usual 300 ms (DEFAULT_BUDGET); a
+ * phone is several times slower, and would lose many more of them
+ * (docs/technique-stats.md). Once the technique is found the game's
+ * moves are credited in the usual time.
+ */
+export const PRACTICE_BUDGET: Budget = { steps: DEFAULT_BUDGET.steps, ms: 4000 };
+
+/**
+ * Practice: the credit of a move of the player's own names the practised
+ * technique, so the easiest way to justify the move needs it, whichever
+ * instance of it the player saw: found, as the prepared step's own move
+ * is at once (matchesTarget). A move credited to an easier technique is
+ * no find, or practising one technique would lose its point (the owner,
+ * 14 December 2026); nor is one the engine cannot justify. The credit can
+ * come back after anything. It lands only while its game still has the
+ * board (the ticket, in credit: not after Restart, a new game or a kept
+ * game back in its place; the puzzle and its technique, here: not behind
+ * a puzzle being typed in), once, and not on a page that no longer holds
+ * the play (src/state/play.ts). An Undo of the move changes nothing: the
+ * move was the player's own, and a find made at once stays found after
+ * Undo too. A move made before the solve counts in it though its credit
+ * comes after, as in the tally (the win screen waits for it).
+ */
+function practised(puzzle: string, tech: Tech) {
+  if (!play.acts()) return;
+  const s = useGame.getState();
+  if (s.practiceFound || s.info?.puzzle !== puzzle || s.info.practiceTech !== tech) return;
+  useGame.setState({ practiceFound: true, notice: foundNotice(tech) });
 }
 
 /** snapshot of the running game, restored if custom entry is cancelled */
@@ -855,8 +906,11 @@ interface GameStore {
   multiSelect: boolean;
   /** history index of the last error-free position, set by check() */
   revertIndex: number | null;
-  /** practice: the step the puzzle was prepared for, and whether the
-   *  player's own move did what it does */
+  /** practice: the step the puzzle was prepared for, one instance of the
+   *  technique, and whether a move of the player's own needed the
+   *  technique: what that step does, at once (matchesTarget), or any
+   *  other instance, once the move's credit names the technique
+   *  (practised; docs/technique-stats.md) */
   practiceTarget: Step | null;
   practiceFound: boolean;
   /** the chain trainer: the chain being built, or null when not building
@@ -1868,7 +1922,9 @@ export const useGame = create<GameStore>()(
         const won = s.info ? checkWin(cells, s.info.solution) : false;
         // practice: did one of these moves do what the target does? Not
         // on a board solved before: the solve keeps the verdict it was
-        // made with, as its tally and its time do
+        // made with, as its tally and its time do. A move that needs the
+        // technique by another instance is found when its credit comes
+        // back (credit, below)
         const found =
           !s.solved &&
           !s.practiceFound &&
