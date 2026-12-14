@@ -460,6 +460,9 @@ function CentreLine({
   );
 }
 
+/** a cell's marks as "Hide marks" has them drawn: none */
+const NO_MARKS = { corner: 0, center: 0 };
+
 function renderMarks(
   cell: { corner: number; center: number },
   x: number,
@@ -603,7 +606,9 @@ export function describeSelection(
   cells: CellState[],
   selection: number[],
   autoCandidates: boolean,
-  t: Translator = translator()
+  t: Translator = translator(),
+  /** "Hide marks" is on: an empty cell's marks or candidates are not read out either, only that they are hidden */
+  hidden = false
 ): string {
   if (!selection.length) return t('No cell selected.');
   if (selection.length > 1) return t('{n} cells selected.', { n: selection.length });
@@ -612,6 +617,7 @@ export function describeSelection(
   const where = { row: Math.floor(i / 9) + 1, col: (i % 9) + 1 };
   if (c.value) return t(c.given ? 'Row {row}, column {col}: {digit}, given.' : 'Row {row}, column {col}: {digit}.', { ...where, digit: c.value });
   const digits = (mask: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => mask & (1 << (d - 1))).join(' ');
+  if (hidden && (autoCandidates ? engineGrid(cells).cands[i] : c.corner | c.center)) return t('Row {row}, column {col}: empty, marks hidden.', where);
   if (autoCandidates) {
     const cands = digits(engineGrid(cells).cands[i]);
     return cands
@@ -651,6 +657,7 @@ export function Grid() {
     showPoodle,
     frameHighlights,
     keepCorners,
+    hideMarks,
     highlightBivalue,
     digitTints,
     tintStrength,
@@ -703,13 +710,13 @@ export function Grid() {
   // the cells left with exactly two candidates, each with its pair, ringed
   // on request (Settings, or B): a view of the marks as the player wrote
   // them, and out of the way while a hint draws, so the drawing has the
-  // board to itself
+  // board to itself; and with the marks, while "Hide marks" hides them
   const pairs = React.useMemo(
     () =>
-      highlightBivalue && !showHint
+      highlightBivalue && !showHint && !hideMarks
         ? bivaluePairs(cells, autoCandidates, markContract, canonical ?? undefined)
         : new Map<number, [number, number]>(),
-    [highlightBivalue, showHint, cells, autoCandidates, markContract, canonical]
+    [highlightBivalue, showHint, hideMarks, cells, autoCandidates, markContract, canonical]
   );
 
   const selSet = new Set(selection);
@@ -761,10 +768,15 @@ export function Grid() {
   // the arrows, start dots and walk numbers, the groups' bars and the
   // sets' tiles and tabs, worked out once for the whole hint
   // (src/ui/boardLayout.ts boardDrawing); a frame draws the first of them
+  // (with "Hide marks" on the board shows no digit but the hint's own, so
+  // the geometry keeps off those alone, as the picture's does with its
+  // candidates off)
   const drawing = React.useMemo(
     (): Drawing | null =>
-      showHint && hint.links?.length ? boardDrawing(hint, (c) => cells[c], canonical ? (c) => canonical.cands[c] : null) : null,
-    [showHint, hint, cells, canonical]
+      showHint && hint.links?.length
+        ? boardDrawing(hint, hideMarks ? (c) => ({ ...cells[c], ...NO_MARKS }) : (c) => cells[c], canonical ? (c) => (hideMarks ? 0 : canonical.cands[c]) : null)
+        : null,
+    [showHint, hint, cells, canonical, hideMarks]
   );
   // the links the frame draws, or the full view's (src/engine/hintFrames.ts)
   const drawnSet = showHint ? drawnLinks(hint, frame) : new Set<number>();
@@ -1267,10 +1279,12 @@ export function Grid() {
           const y = M + Math.floor(i / 9) * SIZE;
           const marks = hintMarks.get(i);
           // with auto candidates on, the engine's candidates, and every
-          // digit a hint marks besides (a mark with no digit says nothing)
+          // digit a hint marks besides (a mark with no digit says nothing).
+          // "Hide marks" takes the candidates and the player's own marks
+          // out of sight, never the digits a hint marks
           const candDisplay =
             autoCandidates && !cell.value
-              ? canonical!.cands[i] | [...(marks?.keys() ?? [])].reduce((m, d) => m | bit(d), 0)
+              ? (hideMarks ? 0 : canonical!.cands[i]) | [...(marks?.keys() ?? [])].reduce((m, d) => m | bit(d), 0)
               : 0;
           return (
             <g key={i}>
@@ -1348,7 +1362,7 @@ export function Grid() {
                   </React.Fragment>
                 ))
               ) : autoCandidates ? null /* every candidate struck: an empty cell, as the status says; the player's own marks stay hidden */ : (
-                renderMarks(cell, x, y, marks, hlDigit, frameHighlights, pairs.has(i), promoted.has(i), keepCorners)
+                renderMarks(hideMarks ? NO_MARKS : cell, x, y, marks, hlDigit, frameHighlights, pairs.has(i), promoted.has(i), keepCorners)
               )}
             </g>
           );
@@ -1393,7 +1407,7 @@ export function Grid() {
 
   // what a screen reader hears: the selected cell and what is in it, read
   // out as the selection moves (the arrow keys move it; digits enter)
-  const announced = describeSelection(cells, selection, autoCandidates, t);
+  const announced = describeSelection(cells, selection, autoCandidates, t, hideMarks);
   // the status line starts empty and is filled a moment after the page
   // comes up: a live region that has its words from the start is not read
   // out, and a game brought back behind the pause card (a reload, the app

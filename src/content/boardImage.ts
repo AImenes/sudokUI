@@ -45,6 +45,8 @@ export interface PositionPicture {
   title?: string;
   /** the player's "Corner marks keep their place" (src/state/settings.ts): their marks laid out as their board lays them out */
   keepCorners?: boolean;
+  /** the player's "Hide marks" (src/state/settings.ts hideMarks): the picture follows what their board shows, so nothing in the empty cells but the digits a hint marks, whatever `candidates` says */
+  hideMarks?: boolean;
 }
 
 /** a cell without marks */
@@ -57,15 +59,17 @@ const BARE = { corner: 0, center: 0 };
  * player's own corner and centre marks, whatever the marks' contract, laid
  * out as the board lays them out (`marks`); and, either way, every digit
  * the hint marks in the frame shown, as the board adds them (a mark with
- * no digit says nothing). With the candidates off, only those digits. A
- * cell with both layers follows the player's "Corner marks keep their
- * place" (`keepCorners`), as their board does
+ * no digit says nothing). With the candidates off, or the player's marks
+ * hidden on their board (`hideMarks`), only those digits. A cell with both
+ * layers follows the player's "Corner marks keep their place"
+ * (`keepCorners`), as their board does
  */
 export function pictureOf(p: PositionPicture): BoardPicture {
   const solved = (cell: number) => p.cells[cell].value > 0;
-  const own = p.candidates !== false && !p.autoCandidates;
+  const none = p.candidates === false || !!p.hideMarks;
+  const own = !none && !p.autoCandidates;
   const shown =
-    p.candidates === false
+    none
       ? p.cells.map(() => 0)
       : p.autoCandidates
         ? candidateLists(p.cells, true, 'unknown')

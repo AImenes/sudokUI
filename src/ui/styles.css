@@ -1391,9 +1391,10 @@ html .assist-zone .zone-note.gone {
   -webkit-touch-callout: none;
 }
 
-/* the edit row: equal buttons in one line, each its icon over a short
-   word, as the menu row's and the Assist box's buttons are, so the rows of
-   five line up (Controls.tsx). A button is never narrower than its word:
+/* the edit row: Undo, Redo, Erase, Swap and Hide marks, five equal
+   buttons in one line, each its icon over a short word, as the menu row's
+   and the Assist box's buttons are, so the rows of five line up
+   (Controls.tsx). A button is never narrower than its word:
    a longer word takes its room from the others, and where the words
    cannot all fit the column, Controls.tsx shows the icons alone and each
    word stays its button's name. A press lands on the button, never on a
@@ -1430,7 +1431,7 @@ html .assist-zone .zone-note.gone {
   line-height: 1;
 }
 
-/* a drawn icon (Swap's two cells) is no wider than its button */
+/* a drawn icon (Swap's two cells, the eye) is no wider than its button */
 .edit-icon svg {
   display: block;
   max-width: 100%;
@@ -2671,6 +2672,28 @@ textarea {
   flex: 0 1 var(--board);
   max-width: var(--board);
   width: 100%;
+}
+
+/* "Marks hidden", under the board's left corner while Hide marks is on
+   (App.tsx): one small line that takes no room of its own, in the gap
+   under the board, so nothing moves as it comes and goes and the button
+   that brought it stays under the finger */
+.marks-hidden {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 12px;
+  margin: 0 0 -14px 2px;
+  font-size: 11px;
+  line-height: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.marks-hidden svg {
+  width: 12px;
+  height: 12px;
 }
 
 /* Nutella sits just below the board's right corner, watching the solve */
@@ -4746,15 +4769,21 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   }
 }
 
-/* a phone held upright (useMedia's PHONE): the edit row's buttons with a
-   slimmer gap; under 360 px English takes the size the other languages
-   have */
-@media (pointer: coarse) and (max-width: 560px) {
+/* a 320 px screen zoomed to 200% (160 px across): five icons need the
+   whole column, so the gaps and the buttons' side padding give way and
+   the five stay equal, the widest glyph (Erase's, in a wide font) whole */
+@media (max-width: 220px) {
   .edit-row {
-    gap: 6px;
+    gap: 4px;
+  }
+
+  .controls .action-row.edit-row button {
+    padding-left: 0;
+    padding-right: 0;
   }
 }
 
+/* under 360 px English takes the size the other languages have */
 @media (pointer: coarse) and (max-width: 359.98px) {
   html[lang='en'] .edit-row button {
     font-size: 12px;

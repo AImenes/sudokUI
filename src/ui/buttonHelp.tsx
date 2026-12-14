@@ -32,6 +32,22 @@ export function SwapIcon() {
 }
 
 /**
+ * Hide marks' icon, on its button, in the list and by the "Marks hidden"
+ * label under the board: an eye, struck through while the marks are hidden
+ */
+export function EyeIcon({ off = false }: { off?: boolean }) {
+  return (
+    <svg className="eye-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M1.4 8C2.9 5.2 5.2 3.7 8 3.7s5.1 1.5 6.6 4.3c-1.5 2.8-3.8 4.3-6.6 4.3S2.9 10.8 1.4 8z" />
+        <circle cx="8" cy="8" r="2" />
+        {off && <path d="M2.6 13.4L13.4 2.6" />}
+      </g>
+    </svg>
+  );
+}
+
+/**
  * The buttons, in the order the screen has them. The name is also what
  * the store and the keyboard ask for (askAssist('Hint')), so it stays
  * English here and is translated where it is shown.
@@ -45,6 +61,11 @@ export const BUTTONS: { name: string; icon: React.ReactNode; text: string; assis
   { name: msg('Redo'), icon: '↪', text: msg('Brings back what Undo took away.') },
   { name: msg('Erase'), icon: '⌫', text: msg('Clears the selected cells: the digit first, then pencil marks (with auto candidates on, the struck candidates come back instead), then colours.') },
   { name: msg('Swap'), icon: <SwapIcon />, text: msg('Moves corner marks to the centre and centre marks to the corner, in the selected cells or the whole board. Held in Corner or Centre mode, it gathers those marks into that mode’s layer instead; Shift+S gathers in any mode, into the layer Fill uses. Notation only.') },
+  {
+    name: msg('Hide marks'),
+    icon: <EyeIcon />,
+    text: msg('Hides every pencil mark and candidate on the board, and erases nothing: press it again and they are back. Writing a mark, Fill, switching Auto on or Swap shows them again, and a hint still shows the digits it points at.')
+  },
   { name: msg('Hint'), icon: '💡', text: msg('Names the technique for the next step. It shows the step itself only if you ask.'), assist: true },
   { name: msg('Check'), icon: '✓', text: msg('Marks wrong digits, and pencil marks that have lost the true digit.'), assist: true },
   { name: msg('Steps'), icon: '≡', text: msg('Lists every step of one complete solution. You can jump to any of them.'), assist: true },

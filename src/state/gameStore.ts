@@ -245,6 +245,19 @@ export function listLayer(mode: EntryMode): MarkLayer {
   return mode === 'corner' || mode === 'center' ? mode : useSettings.getState().materializeLayer;
 }
 
+/**
+ * Marks are being written, so they are seen: "Hide marks" (Settings'
+ * hideMarks, the eye in the edit row) goes off. Called where the player
+ * writes them or has them written: a corner or centre mark (a candidate
+ * struck or given back, with auto candidates on), Fill, auto candidates
+ * switched on, Swap and its Gather. Nothing else shows them again: a
+ * digit, a colour, Erase, Undo, a hint or Check leave them hidden.
+ */
+function showMarks(): void {
+  const settings = useSettings.getState();
+  if (settings.hideMarks) settings.set({ hideMarks: false });
+}
+
 /** the chain trainer's switch to auto candidates, which Done undoes
  *  (startChain, endChain): each cell's exclusions from before it opened,
  *  and right after (the handover's strikes) */
@@ -1990,6 +2003,8 @@ export const useGame = create<GameStore>()(
           }
         }
         if (!changed) return;
+        // a mark written, or a candidate struck or given back, is seen: Hide marks goes off
+        if (mode === 'corner' || mode === 'center') showMarks();
         const won = s.info ? checkWin(cells, s.info.solution) : false;
         // practice: did one of these moves do what the target does? Not
         // on a board solved before: the solve keeps the verdict it was
@@ -2276,6 +2291,8 @@ export const useGame = create<GameStore>()(
             : chainHolds
               ? { hint: null, hintStage: 'hidden' as const }
               : { chain: EMPTY_CHAIN, chainNote: t(CHAIN_INTRO), hint: null, hintStage: 'hidden' as const };
+        // candidates switched on are there to be seen: Hide marks goes off
+        if (!s.autoCandidates) showMarks();
         set({
           autoCandidates: !s.autoCandidates,
           cells,
@@ -2341,6 +2358,8 @@ export const useGame = create<GameStore>()(
             : partial
               ? t(corner ? 'Filled corner marks in selection; corrected {n} cells' : 'Filled centre marks in selection; corrected {n} cells', vars)
               : t(corner ? 'Filled corner marks; corrected {n} cells' : 'Filled centre marks; corrected {n} cells', vars);
+        // the marks just written are seen: Hide marks goes off
+        showMarks();
         set({
           cells,
           history: [...s.history, snap(s)],
@@ -2391,6 +2410,8 @@ export const useGame = create<GameStore>()(
           return;
         }
         const vars = { n: changed };
+        // the marks just moved are seen: Hide marks goes off
+        showMarks();
         set({
           cells,
           history: [...s.history, snap(s)],
@@ -2464,6 +2485,8 @@ export const useGame = create<GameStore>()(
           set({ notice });
           return;
         }
+        // as Swap: the marks just moved are seen
+        showMarks();
         set({ cells, history: [...s.history, snap(s)], future: [], notice });
       },
 

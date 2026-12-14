@@ -52,9 +52,12 @@ export function ShareImage({
   const coloured = cells.some((c) => c.colors.length > 0);
   // the tick for what the empty cells draw, only when they draw something:
   // named for it, the auto candidates or the player's own marks
-  const marked = hasMarksToDraw(cells, autoCandidates);
-  // the marks laid out as the player's board lays them out
+  // the marks laid out as the player's board lays them out, and out of
+  // sight while "Hide marks" hides them there: the picture is of the
+  // board as the player sees it, so the tick has nothing to offer then
   const keepCorners = useSettings((s) => s.keepCorners);
+  const hideMarks = useSettings((s) => s.hideMarks);
+  const marked = !hideMarks && hasMarksToDraw(cells, autoCandidates);
   const svg = useMemo(
     () =>
       positionSvg({
@@ -66,9 +69,10 @@ export function ShareImage({
         frame,
         footer: choice.footer ? footer : undefined,
         title: t('Picture of a sudoku board'),
-        keepCorners
+        keepCorners,
+        hideMarks
       }),
-    [cells, autoCandidates, choice, coloured, step, frame, footer, t, keepCorners]
+    [cells, autoCandidates, choice, coloured, step, frame, footer, t, keepCorners, hideMarks]
   );
   const preview = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, [svg]);
   // the PNG, made as soon as the picture changes, so a tap has it at hand

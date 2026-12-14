@@ -3,7 +3,7 @@
 // candidate tools (hint, check, auto candidates, fill, convert).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
-import { textOf, SwapIcon } from './buttonHelp';
+import { textOf, SwapIcon, EyeIcon } from './buttonHelp';
 import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../state/gameStore';
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
@@ -292,6 +292,9 @@ export function Controls({
   const materializeLayer = useSettings((s) => s.materializeLayer);
   const fillLayer = effectiveMode === 'corner' || effectiveMode === 'center' ? effectiveMode : materializeLayer;
   const keepCandidates = useSettings((s) => s.autoOffMaterialize);
+  // "Hide marks": every pencil mark and candidate out of sight, nothing
+  // erased (src/state/settings.ts hideMarks; the board draws by it)
+  const hideMarks = useSettings((s) => s.hideMarks);
   const autoOffPromptDone = useSettings((s) => s.autoOffPromptDone);
   useLayoutEffect(() => {
     const row = editRow.current;
@@ -404,7 +407,7 @@ export function Controls({
       </div>
 
       {/* history & notation: none of these count as help (what each
-          button does is in the help, the ⓘ in the top bar). Equal
+          button does is in the help, the ⓘ in the top bar). Five equal
           buttons, the icon over a short word, as the menu row's and the
           Assist box's are, so the rows of five line up */}
       <div ref={editRow} className={`action-row edit-row${editIcons ? ' icons' : ''}`}>
@@ -458,6 +461,20 @@ export function Controls({
               <span className="edit-word">{t('Swap')}</span>
             </>
           )}
+        </button>
+        {/* pressed, every mark and candidate is out of sight; again, or
+            a mark written, and they are back (gameStore.ts showMarks) */}
+        <button
+          className={`hide-btn${hideMarks ? ' toggled' : ''}`}
+          aria-pressed={hideMarks}
+          aria-label={t('Hide marks')}
+          onClick={() => useSettings.getState().set({ hideMarks: !hideMarks })}
+          title={t('Hide every pencil mark and candidate on the board (E). Nothing is erased: press again, or write a mark, and they are back')}
+        >
+          <span className="edit-icon" aria-hidden="true">
+            <EyeIcon off={hideMarks} />
+          </span>
+          <span className="edit-word">{t('Hide||the button that hides the marks')}</span>
         </button>
       </div>
 

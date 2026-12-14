@@ -17,6 +17,7 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
+import { EyeIcon } from './buttonHelp';
 import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
@@ -446,7 +447,7 @@ export default function App() {
   const givenCount = useGame((s) =>
     s.custom ? s.cells.filter((c) => c.value > 0).length : 0
   );
-  const { font, toggleTheme, showTimer, hideRating, showPoodle, lang } = useSettings();
+  const { font, toggleTheme, showTimer, hideRating, showPoodle, hideMarks, lang } = useSettings();
   const t = useT();
   const { start, genState, cancel } = useNewGame();
   // this page holds the play, or plays alone (src/state/play.ts): only then
@@ -933,7 +934,7 @@ export default function App() {
       }
       const mod = e.metaKey || e.ctrlKey;
       // a key held down repeats (the OS sends keydowns with repeat set).
-      // Digits, Swap, Space, the mode keys, H, B, M, P and N each act once
+      // Digits, Swap, Space, the mode keys, H, B, E, M, P and N each act once
       // per press, or a held digit would put itself in and take itself out
       // again: only moving, erasing and undo/redo repeat. The repeats the
       // first press kept from the page (scrolling, typing) are kept too
@@ -1087,6 +1088,13 @@ export default function App() {
           // the ring around cells with two candidates, on or off
           if (mod || e.altKey) break;
           useGame.getState().setBivalueHighlight(!useSettings.getState().highlightBivalue);
+          break;
+        }
+        case 'KeyE': {
+          // the eye: every pencil mark and candidate out of sight, or back (Ctrl+E is the browser's)
+          if (mod || e.altKey) break;
+          const settings = useSettings.getState();
+          settings.set({ hideMarks: !settings.hideMarks });
           break;
         }
         case 'KeyM': {
@@ -1244,6 +1252,16 @@ export default function App() {
           <div className="board-col">
             <Grid />
             <SetTracker />
+            {/* "Hide marks" is on: said under the board, so a board without
+                a mark is never a puzzle to the player. It takes no room
+                (styles.css): nothing moves as it comes and goes. Not on a
+                solved board, which has no marks, or behind the pause card */}
+            {hideMarks && !won && !paused && (
+              <p className="marks-hidden">
+                <EyeIcon off />
+                {t('Marks hidden')}
+              </p>
+            )}
             {/* while paused, Nutella moves onto the pause card instead */}
             {showPoodle && (!paused || won) && <Poodle />}
           </div>

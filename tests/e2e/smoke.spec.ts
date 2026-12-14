@@ -99,8 +99,8 @@ async function expectPracticeBarFits(page: Page, path: string, longest: string, 
  *  the menu) that stick out of the column or whose label overflows its
  *  button, judged by their boxes: a key past the column's edge is cut
  *  off without the page ever scrolling sideways. And the two rows that
- *  must stay one: the edit row (Undo, Redo, Erase and Swap), and the
- *  folded Assist row, whose note is shown whole beside
+ *  must stay one: the edit row (Undo, Redo, Erase, Swap and Hide marks),
+ *  and the folded Assist row, whose note is shown whole beside
  *  the box's name or not at all, never cut and never on a line of its own */
 const controlMisfits = (page: Page) =>
   page.locator('.side').evaluate((side) => {
@@ -189,6 +189,7 @@ test.describe('desktop, 1280 x 800', () => {
       '↪ Redo',
       '⌫ Erase',
       'Swap',
+      'Hide marks',
       '💡 Hint counts as help',
       '✓ Check counts as help',
       '≡ Steps counts as help',
@@ -200,7 +201,13 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(list.locator('dd')).toHaveCount(names.length);
     for (const line of await list.locator('dd').allInnerTexts()) expect(line.trim().length).toBeGreaterThan(20);
     await expect(list.locator('dd').nth(1)).toHaveText('Takes back your last action.');
-    await expect(list.locator('dd').nth(5)).toHaveText('Names the technique for the next step. It shows the step itself only if you ask.');
+    await expect(list.locator('dd').nth(5)).toHaveText(
+      'Hides every pencil mark and candidate on the board, and erases nothing: press it again and they are back. Writing a mark, Fill, switching Auto on or Swap shows them again, and a hint still shows the digits it points at.'
+    );
+    await expect(list.locator('dd').nth(6)).toHaveText('Names the technique for the next step. It shows the step itself only if you ask.');
+    // Swap and Hide marks wear their buttons' own icons
+    await expect(list.locator('dt').nth(4).locator('svg.swap-icon')).toBeVisible();
+    await expect(list.locator('dt').nth(5).locator('svg.eye-icon')).toBeVisible();
   });
 
   test('the top bar’s name is read once: its UI tile is a picture of the name beside it', async ({ page }) => {
@@ -2120,29 +2127,31 @@ test.describe('phone, 390 x 844', () => {
         }
     });
 
-  test('the edit row has no "?", and the help in the top bar says what the buttons do; where the words cannot fit the row shows icons and each button keeps its name', async ({ page }) => {
+  test('the edit row has no "?", and the help in the top bar says what the buttons do; each button is named by its word, and Swap held says where Gather puts the marks', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page);
     const row = page.locator('.edit-row');
     await expect(page.locator('.zone-help')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'What the buttons do' })).toHaveCount(0);
-    await expect(row.locator('button').last()).toHaveClass(/swap-btn/);
+    await expect(row.locator('button')).toHaveCount(5);
+    await expect(row.locator('button').nth(3)).toHaveClass(/swap-btn/);
+    await expect(row.locator('button').last()).toHaveClass(/hide-btn/);
     await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).tap();
     const help = page.getByRole('dialog', { name: 'How to play sudokUI' });
     await expect(help.getByRole('heading', { level: 4 }).first()).toHaveText('What the buttons do');
-    await expect(help.locator('dl.button-help dt')).toHaveCount(12);
+    await expect(help.locator('dl.button-help dt')).toHaveCount(13);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // English has its words at 320 px
     await expect(row).not.toHaveClass(/icons/);
-    for (const name of ['Undo', 'Redo', 'Erase', 'Swap corner and centre marks']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
+    for (const name of ['Undo', 'Redo', 'Erase', 'Swap corner and centre marks', 'Hide marks']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
     // Swap's word is short, under an icon that draws what it swaps: a cell with corner marks, a cell with centre marks
     await expect(row.locator('.swap-btn .edit-word')).toHaveText('Swap');
     await expect(row.locator('.swap-btn svg.swap-icon')).toBeVisible();
     // held in Corner mode, Swap says where Gather puts the marks, whole, inside the button and the row's height
     await page.goto(`/es/#p=${EASY}`);
     await expect(page.locator('svg.board')).toBeVisible();
-    for (const name of ['Deshacer', 'Rehacer', 'Borrar', 'Intercambiar las notas de esquina y las centrales']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
+    for (const name of ['Deshacer', 'Rehacer', 'Borrar', 'Intercambiar las notas de esquina y las centrales', 'Ocultar notas']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
     await page.locator('.mode-btn').nth(1).tap();
     const swap = row.locator('.swap-btn');
     const before = (await swap.boundingBox())!;
@@ -2288,7 +2297,7 @@ test.describe('tablet, 820 x 1180', () => {
   test('no "?" in the Assist box’s head, as at a desk, and the edit row keeps its words', async ({ page }) => {
     await open(page);
     await expect(page.locator('.zone-help')).toHaveCount(0);
-    await expect(page.locator('.edit-row button')).toHaveCount(4);
+    await expect(page.locator('.edit-row button')).toHaveCount(5);
     await expect(page.locator('.edit-row')).not.toHaveClass(/icons/);
   });
 

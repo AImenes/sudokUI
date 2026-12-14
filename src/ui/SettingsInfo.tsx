@@ -452,6 +452,7 @@ const SHORTCUTS: [string, string][] = [
   [msg('Ctrl/Cmd + click'), msg('Add cells to the selection')],
   ['M', msg('Multi-select on or off: a tap adds or removes a cell, a drag paints')],
   ['B', msg('Highlight cells with two candidates on or off')],
+  ['E', msg('Hide every pencil mark and candidate, or show them again (nothing is erased)')],
   [msg('Double-click / long-press a digit'), msg('Select every cell with that digit')],
   ['Backspace / Delete', msg('Erase the active layer: hold Shift for corner marks, Ctrl for centre, both for colours')],
   ['W', msg('Wipe the selected cells completely')],

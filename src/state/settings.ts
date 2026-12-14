@@ -192,6 +192,15 @@ interface Settings extends ThemeState {
    *  were stored before it came: the setting persisted without it reads
    *  the default, so no board changes until the player turns it on */
   keepCorners: boolean;
+  /** "Hide marks" (the eye in the edit row, or E): every pencil mark and
+   *  candidate is out of sight, the player's corner and centre marks and
+   *  the auto candidates, and nothing is erased; off again, they are back.
+   *  Only the drawing follows it (src/ui/Grid.tsx, and the picture a
+   *  player shares, src/content/boardImage.ts): hints, Check, Scan and the
+   *  rest read the marks as ever, and a hint still draws the digits it
+   *  marks. Writing marks turns it off (gameStore.ts, showMarks). Kept
+   *  here, on the device, so it holds across a reload; never sent */
+  hideMarks: boolean;
   /** ring every unsolved cell whose marks leave exactly two candidates:
    *  where wings, chains and remote pairs begin, what a stuck player scans
    *  for. A view of the player's own marks (or of the auto candidates),
@@ -271,6 +280,7 @@ export const useSettings = create<Settings>()(
       showPoodle: false,
       frameHighlights: true,
       keepCorners: false,
+      hideMarks: false,
       highlightBivalue: false,
       setTracker: false,
       // blue and orange: keys 6 and 2 in Colour mode
