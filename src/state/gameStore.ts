@@ -699,15 +699,31 @@ function credit(before: Grid, moves: Move[]) {
   const practising = info?.practiceTech && !practiceFound ? { puzzle: info.puzzle, tech: info.practiceTech } : null;
   for (const move of moves) {
     const ticket = useStats.getState().creditAsked();
-    const came = (tech: Tech | null | undefined) => {
-      const mine = useStats.getState().creditCame(ticket, tech);
-      if (mine && practising && tech === practising.tech) practised(practising.puzzle, practising.tech);
+    const came = (j: Credit | null) => {
+      const mine = useStats.getState().creditCame(ticket, j ? j.tech : undefined);
+      if (mine && practising && j && uses(j, practising.tech)) practised(practising.puzzle, practising.tech);
     };
-    justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness).then(
-      (j) => came(j ? j.tech : undefined),
-      () => came(undefined)
-    );
+    justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness).then(came, () => came(null));
   }
+}
+
+/** a move's credit as the worker gives it: the technique (null: none in its budget), and whether the move was a single on the board as it stood */
+type Credit = { tech: Tech | null; direct: boolean };
+
+/**
+ * Does the credit say the move used the practised technique? It names it;
+ * and for a single (Full House, Naked Single, Hidden Single) the move was
+ * itself that single on the board as it stood (justify's direct). A digit
+ * placed steps ahead of the board, or a candidate struck out, is credited
+ * with the hardest single on the way to it, and that is not using the
+ * method: "we should only get found if we use the practising method; it
+ * might just appear in several places on the board" (the owner, 14
+ * December 2026). Every other technique keeps the path: its removals are
+ * never a single on the board, and a digit that follows from them needed
+ * the technique.
+ */
+function uses(credit: Credit, tech: Tech): boolean {
+  return credit.tech === tech && (credit.direct || TECHS[tech].category !== 'Singles');
 }
 
 /**
@@ -726,9 +742,10 @@ export const PRACTICE_BUDGET: Budget = { steps: DEFAULT_BUDGET.steps, ms: 4000 }
 
 /**
  * Practice: the credit of a move of the player's own names the practised
- * technique, so the easiest way to justify the move needs it, whichever
- * instance of it the player saw: found, as the prepared step's own move
- * is at once (matchesTarget). A move credited to an easier technique is
+ * technique (uses: for a single, as the board's own single), so the
+ * easiest way to justify the move needs it, whichever instance of it the
+ * player saw: found, as the prepared step's own move is at once
+ * (matchesTarget). A move credited to an easier technique is
  * no find, or practising one technique would lose its point (the owner,
  * 14 December 2026); nor is one the engine cannot justify. The credit can
  * come back after anything. It lands only while its game still has the

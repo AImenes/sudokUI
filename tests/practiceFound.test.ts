@@ -12,8 +12,13 @@
  * harder one or to none is no find. The credit lands only in the game it
  * was asked for: not after Restart, in another game, behind a puzzle
  * being typed in or on a page that no longer holds the play; once; after
- * an Undo too, since the move was still the player's own. The browser's
- * side is tests/e2e/practiceFound.spec.ts.
+ * an Undo too, since the move was still the player's own. A single (Full
+ * House, Naked Single, Hidden Single) is found only by the move that is
+ * that single on the board as it stands: a digit placed steps ahead, or a
+ * candidate struck out, is credited with the single and is no find (the
+ * owner, the same day: "we should only get found if we use the practising
+ * method; it might just appear in several places on the board"). The
+ * browser's side is tests/e2e/practiceFound.spec.ts.
  *
  * The worker is a stand-in, since node has none: it keeps what the game
  * asked it and answers, as src/engine/worker.ts does, when the test says.
@@ -71,20 +76,27 @@ const settled = async () => {
   for (let i = 0; i < 4; i++) await Promise.resolve();
 };
 
+/** whether the worker's last answer said the move was a single on the board as it stood (justify's direct) */
+let direct = false;
+
 /**
  * The worker answers its oldest question, as the real one would; the
  * technique it credited the move with (null: none in its budget). Given
- * `made`, it answers with that credit instead, whatever the board says.
+ * `made`, it answers with that credit instead, whatever the board says:
+ * one worked out by playing on, or with `single` the board's own single.
  */
-async function answer(made?: Tech | null): Promise<Tech | null> {
+async function answer(made?: Tech | null, single = false): Promise<Tech | null> {
   const { worker, req } = StandInWorker.asked.shift()!;
   let tech: Tech | null = null;
   const post = (data: import('../src/engine/worker').WorkerResponse) => {
-    if (data.type === 'justified') tech = data.tech;
+    if (data.type === 'justified') {
+      tech = data.tech;
+      direct = data.direct;
+    }
     worker.emit('message', data);
   };
   if (made === undefined) serveJustify(req, post);
-  else post({ id: req.id, type: 'justified', tech: made, direct: false, steps: 1 });
+  else post({ id: req.id, type: 'justified', tech: made, direct: single, steps: 1 });
   await settled();
   return tech;
 }
@@ -307,6 +319,60 @@ describe('practice: a move the practised technique is not credited with is no fi
     expect(await answer()).toBe('HIDDEN_SINGLE');
     expect(g().practiceFound).toBe(true);
     expect(useStats.getState().game.errors).toBe(1);
+  });
+});
+
+describe('practice of a single: found only by the move that is that single on the board as it stands', () => {
+  it('Hidden Single: a digit placed steps ahead is credited with the technique and is no find, nor is a candidate struck out; a hidden single placed is', async () => {
+    singles();
+    // r9c9 is 5: it holds 3, 5, 6 and 8, and 5 has other places in its row, column and box. Six steps of singles on, it is one
+    place('r9c9', 5);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(direct).toBe(false);
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    expect(due()).toBe(0);
+    // 3 goes out of r1c1 because 1 is placed there, a few singles on: no single of the player's
+    strike('r1c1', 3);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(direct).toBe(false);
+    expect(g().practiceFound).toBe(false);
+    expect(g().notice).toBeNull();
+    // the record credits both as ever: the easiest technique that justifies each
+    expect(useStats.getState().game.unaided).toEqual({ HIDDEN_SINGLE: 2 });
+    // r6c9 is the only place for 1 in its box: a hidden single on the board, and not the prepared one
+    place('r6c9', 1);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(direct).toBe(true);
+    expect(g().practiceFound).toBe(true);
+    expect(g().notice).toBe('You found the Hidden Single 🎯');
+    expect(saved().practiceFound).toBe(true);
+  });
+
+  it('Naked Single and Full House as well: a credit worked out by playing on is no find, the single itself is (credits made up)', async () => {
+    for (const tech of ['NAKED_SINGLE', 'FULL_HOUSE'] as const) {
+      useSettings.getState().set({ practiceFastForward: false });
+      g().startGame(SINGLES, 400, 'Easy', tech);
+      const solution = g().info!.solution;
+      const target = g().practiceTarget!.placements[0].cell;
+      const [first, second] = [...solution].map((_, cell) => cell).filter((cell) => !g().cells[cell].value && cell !== target);
+      place(`r${Math.floor(first / 9) + 1}c${(first % 9) + 1}`, Number(solution[first]));
+      await answer(tech);
+      expect(g().practiceFound, tech).toBe(false);
+      expect(g().notice, tech).toBeNull();
+      place(`r${Math.floor(second / 9) + 1}c${(second % 9) + 1}`, Number(solution[second]));
+      await answer(tech, true);
+      expect(g().practiceFound, tech).toBe(true);
+    }
+  });
+
+  it('a technique that is no single keeps the path: a digit that follows from its removals is found, though no single on the board', async () => {
+    g().startGame(RECTANGLE, 638, 'Hard', 'UNIQUENESS_2');
+    // the rectangle takes 4 out of r6c6, which leaves r6c4 the only place for 4 in its row
+    place('r6c4', 4);
+    expect(await answer()).toBe('UNIQUENESS_2');
+    expect(direct).toBe(false);
+    expect(g().practiceFound).toBe(true);
   });
 });
 
