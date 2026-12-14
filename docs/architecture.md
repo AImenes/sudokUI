@@ -1028,7 +1028,9 @@ tests/manifest.test.ts holds the source: the fields, the icons (the maskable one
   requiring the technique.
 - `practiceFound.test.ts` — practice says "found" for any instance of the
   technique when the move's credit names it, not for a move an easier
-  technique explains, and only in the game the move was made in
+  technique explains, for a single only when the move is that single on
+  the board, and only in the game the move was made in; a credit that
+  names a harder technique, or none, is asked again with the board turned
   (docs/technique-stats.md, "Practice: what found means").
 - `bruteForce.test.ts`, `generator.test.ts`, `worker.test.ts`,
   `seeds.test.ts` — the generator's promises (docs/generator.md): counts

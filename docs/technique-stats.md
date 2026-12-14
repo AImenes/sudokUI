@@ -36,7 +36,9 @@ justifies it?
 4. Past the budget (60 steps or 300 ms), the move is "beyond the
    catalogue": credited to no technique, but counted. A practice game
    that has not found its technique yet gives the worker longer, 60 steps
-   or 4 seconds (`PRACTICE_BUDGET`): see "Practice: what found means".
+   or 4 seconds (`PRACTICE_BUDGET`), and asks again with the board turned
+   where the credit names a harder technique than the practised one, or
+   none: see "Practice: what found means".
 
 The credit is the easiest known justification, not the player's reasoning:
 a player who saw an XY-Wing where a hidden pair would also do is credited
@@ -168,12 +170,68 @@ Two things say it:
   one, or none, finds nothing. The engine is not asked to list a
   technique's instances; the finders still return one.
 
-The credit is the easiest known justification, not the player's
-reasoning, here as in the record: a digit placed a few steps ahead of
-the board counts when its shortest proof needs the technique, and a move
-the player made with the technique in mind does not count once
+**A single is found only as the board's own single.** The credit is the
+hardest technique on the solver's way to the move, so a digit placed six
+singles ahead of the board is credited Hidden Single, and so is a
+candidate struck out of a cell that a later single fills. That is not
+using the method: "we should only get found if we use the practising
+method; it might just appear in several places on the board" (the owner,
+14 December 2026). In a practice of Full House, Naked Single or Hidden
+Single the credit finds the technique only when the move was itself that
+single on the board as it stood (`justify`'s `direct`; `uses` in
+`src/state/gameStore.ts`). The record credits the move as ever. A cell
+that is a naked single and a hidden single at once is the easier one's,
+as in the solver.
+
+Every other technique keeps the path. Its removals are never a single on
+the board, and a digit that follows from them needed the technique: in a
+Unique Rectangle practice the digit placed where the rectangle's
+removals leave one place for it is found. The credit is the easiest
+known justification, not the player's reasoning, here as in the record:
+a move the player made with the technique in mind does not count once
 something easier explains it (a candidate that Pointing removed a moment
 ago and a hidden single now removes too).
+
+**Chains and almost locked sets: the board is asked turned as well.** A
+finder returns the instance it comes to first, and for most techniques
+the solver comes to every instance in turn. A chain's or an almost
+locked set's finder does not: after its first instances it can return
+none on a board that still holds one, the solver then takes the
+candidate out by a harder technique, and the credit names that. Measured
+in review (14 December 2026) by solving each practice position in 10 to
+12 turned copies and asking each copy's first instance at the real
+position: of about 250 such moves, 6 were credited past the technique
+(AIC 1 of 28, AIC with ALS 4 of 12, ALS-XY-Chain 1 of 12, to a grouped
+AIC or a digit forcing chain); in every other family, from Hidden Single
+to the unique rectangles, each was credited the technique. So in a
+practice still looking, of a technique that is no single, a credit that
+names a harder technique than the practised one, or none, is asked
+twice more with the board turned, rows and columns changed places and
+the rows read from the bottom up (`turnedToo`, `TURNS`), and the easiest
+of the three answers is the move's credit, for "found" and for the
+record alike. A turned board is the same position
+(`src/engine/transform.ts`), and the finder walks it in another order.
+Of the 6, five are then credited the practised technique and found; the
+sixth (8 out of r8c9 in an ALS-XY-Chain practice) is an AIC's with the
+rows from the bottom up, an easier technique, and is no find. The
+easiest it must be for that reason. On a desktop the three questions
+took 0.6 to 2.3 seconds together for these six, the first alone up to a
+second; on a phone the first can run out of its time, which is why a
+credit of none is asked again as well. What this leaves:
+
+- An instance the solver comes to on none of the three boards is still
+  not found. None was seen, and two turns are not every turn.
+- Only a harder credit, or none, is asked again. A move the board as it
+  stands credits with the practised technique is found, though a turned
+  board might name an easier one: seen once in review, an ALS-XZ
+  practice whose prepared step is an AIC's after a half turn.
+- An easier credit and the practised one are not asked again, nor is
+  anything once the game is found, or in a practice of a single. A move
+  of a game still looking that nothing as easy explains costs the worker
+  three questions instead of one, each with the practice's time: up to
+  12 seconds of the background worker for a move the solver cannot
+  justify at all. The board never waits for it; the next move's credit
+  does.
 
 The credit comes back a moment after the move, and can come back after
 anything. It lands only in the game it was asked for: it carries the
@@ -208,10 +266,11 @@ Two settings of the credit matter here:
   AIC and 286 ms for Death Blossom. A phone is several times slower and
   would lose many more of them (not measured on one). A practice game
   that has not found its technique therefore asks with
-  `PRACTICE_BUDGET`, 60 steps or 4 seconds; once found, and in every
-  other game, the budget is the usual one. The longer time is spent only
-  on a move the solver is slow to justify, in the background worker, and
-  the board never waits for it.
+  `PRACTICE_BUDGET`, 60 steps or 4 seconds, and so does each of the two
+  questions with the board turned; once found, and in every other game,
+  the budget is the usual one. The longer time is spent only on a move
+  the solver is slow to justify, in the background worker, and the board
+  never waits for it.
 
 The marks' meaning is as for every credit: the position before the move
 is `contractGrid`'s, so with marks that are notes the candidates are the
@@ -242,6 +301,8 @@ sentence), `tests/learner.test.ts` (the practice target found, the error
 counted, Check's proof and "show me", the hint counted),
 `tests/practiceFound.test.ts` and `tests/e2e/practiceFound.spec.ts`
 (practice: another instance found by its credit, a move an easier
-technique explains not found, and the credit landing only in its game),
+technique explains not found, a single found only as the board's own, a
+harder credit asked again with the board turned, and the credit landing
+only in its game),
 `tests/pools.test.ts` and `tests/generator.test.ts` (the ceiling), and
 the browser smoke test (`tests/e2e/smoke.spec.ts`, "why not").
