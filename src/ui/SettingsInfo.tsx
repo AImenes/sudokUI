@@ -667,6 +667,16 @@ export function InfoDialog({
           }
         )}
       </p>
+      {/* what "found" takes: the technique, by any instance of it, and not
+          a move an easier one explains (gameStore.ts, practised) */}
+      <p className="dialog-note">
+        {rich(
+          t(
+            'In a practice puzzle, {found} means a move of your own needed the technique: any example of it on the board counts, but not a move an easier technique explains.'
+          ),
+          { found: <em>{t('found||the technique being practised')} 🎯</em> }
+        )}
+      </p>
       <p className="dialog-note">
         <strong>{t('Hints follow your own play.')}</strong>{' '}
         {t(
