@@ -15,8 +15,25 @@ export const AIM_STEP = 10;
  */
 export const AIM_TOP = 4000;
 
-/** how near the aim a puzzle's rating must be to be the answer: within this, either way */
+/** how near the aim a puzzle's rating must be to be the answer, at the least: within this, either way */
 export const AIM_WITHIN = 10;
+
+/**
+ * Above 500 the window grows with the aim: within this many per cent of it.
+ * The ratings thin out as they rise (ratingSpread.json): within ten of 3000
+ * lies one generated puzzle in 2,300, within 2% of it one in 400. Two per
+ * cent is ten at 500, so the two rules meet there, and it is the smallest
+ * round share at which a minute's search has better than an even chance at
+ * every level's upper end and all through Extreme (ratingSpread.ts,
+ * reachOf).
+ */
+export const AIM_WITHIN_PER_CENT = 2;
+
+/** how near an aim a puzzle's rating must be to be its answer: within 10, or within 2% of the aim above 500 */
+export const aimWithin = (rating: number): number => Math.max(AIM_WITHIN, Math.floor((rating * AIM_WITHIN_PER_CENT) / 100));
+
+/** how long a search runs before it stops by itself (src/state/aimSearch.ts) */
+export const AIM_SEARCH_MS = 60_000;
 
 /** what a player aims for: a rating, in tens, and a level or any (null) */
 export interface Aim {
@@ -59,10 +76,10 @@ export function gapOf(aim: Aim, entry: PoolEntry, noUniqueness = false): number 
   return aimGap(aim, j.score);
 }
 
-/** is a puzzle the answer to an aim: of its level, fit, and rated within AIM_WITHIN of it */
+/** is a puzzle the answer to an aim: of its level, fit, and rated within the aim's window of it (aimWithin) */
 export function hitsAim(aim: Aim, entry: PoolEntry, noUniqueness = false): boolean {
   const gap = gapOf(aim, entry, noUniqueness);
-  return gap !== null && gap <= AIM_WITHIN;
+  return gap !== null && gap <= aimWithin(aim.rating);
 }
 
 /**

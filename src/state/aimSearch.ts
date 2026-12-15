@@ -1,21 +1,21 @@
 // The search behind New game's "Aim for a rating" (docs/new-game.md): a
-// puzzle of the level asked for, or of any, rated within ten of the aim
-// (src/engine/aim.ts). First the pools of ready puzzles are looked in
-// (pools.ts): a hit there starts at once, and the nearest of them is the
-// closest so far. Then the generator's worker searches, every candidate
-// rated in full and pooled, reporting how many it has tried and each
-// puzzle nearer than any before. A hit ends the search; so does the
-// player (stop), the dialog closing (cancel), or a minute without a hit,
-// after which the closest found is on offer.
+// puzzle of the level asked for, or of any, rated within ten of the aim,
+// or within 2% of it above 500 (src/engine/aim.ts, aimWithin). First the
+// pools of ready puzzles are looked in (pools.ts): a hit there starts at
+// once, and the nearest of them is the closest so far. Then the
+// generator's worker searches, every candidate rated in full and pooled,
+// reporting how many it has tried and each puzzle nearer than any before.
+// A hit ends the search; so does the player (stop), the dialog closing
+// (cancel), or a minute without a hit, after which the closest found is
+// on offer.
 //
 // Kept apart from React and from the worker's plumbing (`deps`), so the
 // whole of it runs in a test with a clock and a worker of the test's own.
 import type { PoolEntry } from '../engine/worker';
-import { Aim, hitsAim, nearerOf } from '../engine/aim';
+import { Aim, AIM_SEARCH_MS, hitsAim, nearerOf } from '../engine/aim';
 import { requestPuzzle, nearestPooled, dropPooled } from './pools';
 
-/** how long a search runs before it stops by itself */
-export const AIM_SEARCH_MS = 60_000;
+export { AIM_SEARCH_MS };
 
 export interface AimSearchState {
   /**

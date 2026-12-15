@@ -44,7 +44,7 @@ function Leaf({ day, month, folded = false }: { day: number; month: string; fold
     <>
       <path className="art-wash" d={outline} />
       <path d={outline} fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-      {folded && <path d="M83 72h-8a7 7 0 0 0-7 7v8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
+      {folded && <path className="art-fold" d="M83 72h-8a7 7 0 0 0-7 7v8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
       <path d="M17 40V28a9 9 0 0 1 9-9h48a9 9 0 0 1 9 9v12z" fill="currentColor" />
       <text className="art-band" x="50" y="34" textAnchor="middle">
         {month}

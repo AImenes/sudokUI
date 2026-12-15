@@ -3,8 +3,9 @@
  * without a browser:
  *
  * - what hits an aim (src/engine/aim.ts): a puzzle of the level asked
- *   for, or of any, fit for its level, rated within ten of the aim; the
- *   scale's end asks for that rating or any above it; a player who does
+ *   for, or of any, fit for its level, rated within ten of the aim, or
+ *   within 2% of it above 500; the scale's end asks for that rating or
+ *   any above it; a player who does
  *   not use uniqueness is served by the rating without it;
  * - which of two puzzles is the closest;
  * - the worker's loop (src/engine/worker.ts, serveAim) with a generator of
@@ -27,7 +28,7 @@ const store = new Map<string, string>();
 };
 
 const { serveAim, toEntry } = await import('../src/engine/worker');
-const { aimGap, gapOf, hitsAim, nearerOf, judged, AIM_WITHIN, AIM_TOP } = await import('../src/engine/aim');
+const { aimGap, gapOf, hitsAim, nearerOf, judged, aimWithin, AIM_WITHIN, AIM_WITHIN_PER_CENT, AIM_TOP } = await import('../src/engine/aim');
 const { ratePuzzle } = await import('../src/engine/humanSolver');
 const { filePoolEntries, nearestPooled, dropPooled, poolSize, levelKey, plainLevelKey, techKey } = await import('../src/state/pools');
 const { searchAim, AIM_SEARCH_MS } = await import('../src/state/aimSearch');
@@ -39,14 +40,39 @@ const puzzle = (n: number) => ('123456789123456789123456' + String(n)).padEnd(81
 const entry = (n: number, level: Level, score: number, more: Partial<PoolEntry> = {}): PoolEntry => ({ puzzle: puzzle(n), score, level, techs: [], fit: true, ...more });
 
 describe('what hits an aim', () => {
-  it('a rating within ten of it, either way', () => {
+  it('a rating within ten of it, either way, up to 500', () => {
     expect(AIM_WITHIN).toBe(10);
+    const aim = { level: null, rating: 400 };
+    expect(aimWithin(400)).toBe(10);
+    expect(aimGap(aim, 400)).toBe(0);
+    expect(aimGap(aim, 390)).toBe(10);
+    expect(aimGap(aim, 412)).toBe(12);
+    for (const [score, hit] of [[389, false], [390, true], [400, true], [410, true], [411, false]] as [number, boolean][]) {
+      expect(hitsAim(aim, entry(1, 'Medium', score)), String(score)).toBe(hit);
+    }
+  });
+
+  it('above 500 within 2% of it, either way: the window grows with the aim, and is never under ten', () => {
+    expect(AIM_WITHIN_PER_CENT).toBe(2);
+    // the two rules meet at 500
+    expect((AIM_WITHIN * 100) / AIM_WITHIN_PER_CENT).toBe(500);
+    for (const [rating, within] of [[200, 10], [490, 10], [500, 10], [540, 10], [550, 11], [700, 14], [890, 17], [1000, 20], [1570, 31], [1800, 36], [3000, 60], [3990, 79], [4000, 80]]) {
+      expect(aimWithin(rating), String(rating)).toBe(within);
+      // a rating within 2% of the aim, to the whole point, and no further
+      expect(aimWithin(rating)).toBe(Math.max(10, Math.floor(rating / 50)));
+    }
+    let last = 0;
+    for (let rating = 200; rating <= AIM_TOP; rating += 10) {
+      expect(aimWithin(rating)).toBeGreaterThanOrEqual(last);
+      last = aimWithin(rating);
+    }
     const aim = { level: null, rating: 700 };
-    expect(aimGap(aim, 700)).toBe(0);
-    expect(aimGap(aim, 690)).toBe(10);
-    expect(aimGap(aim, 712)).toBe(12);
-    for (const [score, hit] of [[689, false], [690, true], [700, true], [710, true], [711, false]] as [number, boolean][]) {
+    for (const [score, hit] of [[684, false], [686, true], [690, true], [700, true], [714, true], [716, false]] as [number, boolean][]) {
       expect(hitsAim(aim, entry(1, 'Hard', score)), String(score)).toBe(hit);
+    }
+    const far = { level: 'Extreme' as Level, rating: 3000 };
+    for (const [score, hit] of [[2938, false], [2940, true], [3060, true], [3062, false]] as [number, boolean][]) {
+      expect(hitsAim(far, entry(1, 'Extreme', score)), String(score)).toBe(hit);
     }
   });
 
@@ -74,8 +100,10 @@ describe('what hits an aim', () => {
     expect(aimGap(top, 3990)).toBe(10);
     expect(aimGap(top, 3900)).toBe(100);
     expect(hitsAim(top, entry(1, 'Extreme', 7420))).toBe(true);
+    // and, as any aim, for a rating within its window under it
     expect(hitsAim(top, entry(2, 'Extreme', 3990))).toBe(true);
-    expect(hitsAim(top, entry(3, 'Extreme', 3980))).toBe(false);
+    expect(hitsAim(top, entry(3, 'Extreme', 3920))).toBe(true);
+    expect(hitsAim(top, entry(4, 'Extreme', 3918))).toBe(false);
     // under the end a rating above it is as far as it is
     expect(aimGap({ level: null, rating: 3990 }, 9000)).toBe(5010);
   });
@@ -182,6 +210,21 @@ describe('the worker’s search', () => {
     expect(r.candidates.map((e) => e.fit)).toEqual([false]);
     expect(r.closest).toEqual([]);
     expect(r.done.map((e) => e.puzzle)).toEqual([puzzle(2)]);
+  });
+
+  it('the answer is the first within the aim’s own window: ten under 500, 2% of the aim above it', () => {
+    // 716 is 16 from 700, past its window of 14; 714 is in it
+    const r = run({ level: 'Hard', rating: 700 }, [made(1, 'Hard', 716), made(2, 'Hard', 714)]);
+    expect(r.closest.map((e) => e.score)).toEqual([716]);
+    expect(r.done.map((e) => e.score)).toEqual([714]);
+    // at 3000 the window is 60: a puzzle 58 off is the answer, where within ten a minute's search seldom met one
+    const far = run({ level: 'Extreme', rating: 3000 }, [made(1, 'Extreme', 3062), made(2, 'Extreme', 2942)]);
+    expect(far.closest.map((e) => e.score)).toEqual([3062]);
+    expect(far.done.map((e) => e.score)).toEqual([2942]);
+    // under 500 it is ten, as it was: 412 is past 400's window
+    const low = run({ level: 'Medium', rating: 400 }, [made(1, 'Medium', 412), made(2, 'Medium', 390)]);
+    expect(low.closest.map((e) => e.score)).toEqual([412]);
+    expect(low.done.map((e) => e.score)).toEqual([390]);
   });
 
   it('at the scale’s end the answer is rated that or anything above', () => {

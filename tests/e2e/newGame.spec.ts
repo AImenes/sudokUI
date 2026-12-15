@@ -11,8 +11,10 @@
  *   widths; each card as high as its words and no higher (the owner,
  *   December 2026: "make the buttons a little less tall, and it is OK for
  *   some of the text to go over the icon underneath"), its drawing a
- *   watermark off the lower right corner, or whole beside the words where
- *   the card is a wide one;
+ *   watermark far larger than the words, bleeding off the lower right
+ *   corner, the day's number standing on the card's lower edge and on no
+ *   line of the words, or whole beside the words where the card is a wide
+ *   one;
  * - on every main phone and a laptop: nothing past the dialog's edge, no
  *   sideways scroll, a finger's room on every control, and the first view
  *   showing Today and the start of the levels; the same on a 320 px phone
@@ -20,10 +22,13 @@
  *   tag beside its name, or under it where a row is crowded; a tile no
  *   higher than its name needs; one left and one right edge for all;
  * - the words over the two drawings at 4.5:1 or better, in every look and
- *   for every drawing of the round;
+ *   for every drawing of the round, and the drawing under them a texture
+ *   and no more, on every main phone's width in three languages;
  * - the keyboard's order from top to bottom, the parts as headings;
  * - Surprise me's game keeping its level secret by a mark of its own, a
- *   reload keeping it, Settings showing the switch on and revealing it;
+ *   reload keeping it, Settings showing the switch on and revealing it,
+ *   and the menu the hidden level opens saying how to see it; Surprise
+ *   me's own line, one short one, under the list with the list's note;
  * - the level in the top bar opening the menu, the rating beside it its
  *   explanation as before;
  * - the four ways in to a puzzle of one's own, three without a camera.
@@ -148,10 +153,22 @@ const cards = (dialog: Locator) =>
       const style = getComputedStyle(art);
       const line = c.querySelector('.today-text span')!;
       const name = c.querySelector('.today-text strong')!;
+      // the day's number on the drawing (the calendar's door has none from 25 December), and the words' lines, one box each
+      const day = art.querySelector('.art-day');
+      const lines: ReturnType<typeof r>[] = [];
+      const walk = document.createTreeWalker(c.querySelector('.today-text')!, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const b of range.getClientRects()) lines.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height });
+      }
       return {
         card: r(c),
         words: r(c.querySelector('.today-text')!),
         art: r(art),
+        day: day ? r(day) : null,
+        lines,
+        lineHeight: parseFloat(getComputedStyle(line).lineHeight),
         opacity: Number(style.opacity),
         mask: style.maskImage || style.webkitMaskImage || 'none',
         nameLines: Math.round(r(name).height / parseFloat(getComputedStyle(name).lineHeight)),
@@ -161,6 +178,23 @@ const cards = (dialog: Locator) =>
       };
     })
   );
+
+/**
+ * The day's number on a narrow card's drawing can be no figure of the
+ * words' sentence ("Christmas Eve 15"): it is two and a half lines high or
+ * more, three times the words' own figures, and it stands on the card's
+ * lower edge, a line lower than the words' last line stands: on no line's
+ * band of theirs, and beside none of their words as one of them.
+ */
+function expectNoFigureOfTheSentence(c: Awaited<ReturnType<typeof cards>>[number]) {
+  if (!c.day) return;
+  const last = c.lines[c.lines.length - 1];
+  expect(c.day.height, 'the number, in lines').toBeGreaterThanOrEqual(2.5 * c.lineHeight);
+  expect(c.day.height / last.height, 'the number, to a line of the words').toBeGreaterThanOrEqual(2.5);
+  expect(c.day.bottom, 'the number’s foot on the card’s lower edge').toBeGreaterThanOrEqual(c.card.bottom - 4);
+  expect(c.day.bottom - last.bottom, 'the number stands lower than the last line').toBeGreaterThanOrEqual(c.lineHeight);
+  expect(c.day.top, 'and begins over the last line’s foot').toBeLessThan(last.bottom);
+}
 
 /** the level rows as they are drawn: the name, the tag that says whose the level is, the range, the dot */
 const levelRows = (dialog: Locator) =>
@@ -262,15 +296,19 @@ test.describe('Today, through the season', () => {
         expect(c.parts).toEqual(['STRONG', 'SPAN']);
         expect(c.nameLines).toBeLessThanOrEqual(2);
         expect(c.lineLines).toBeLessThanOrEqual(3);
-        // the drawing is the card's background, off its lower right corner, where the words may cross it:
-        // a watermark, fainter the nearer it comes to them
-        expect(c.art.right).toBeLessThanOrEqual(c.card.right + 6);
-        expect(c.art.left).toBeGreaterThanOrEqual(c.card.left + c.card.width * 0.4);
-        expect(c.art.bottom).toBeGreaterThanOrEqual(c.card.bottom - 1);
-        expect(c.art.top).toBeGreaterThan(c.card.top + CARD_PAD);
-        expect(c.opacity).toBeLessThanOrEqual(0.65);
+        // the drawing is the card's background and no more: a watermark far larger than the words, bleeding off
+        // the card's lower right corner, faint, and fainter the nearer it comes to where the lines begin
+        expect(c.art.height).toBeGreaterThan(c.card.height);
+        expect(c.art.right).toBeGreaterThan(c.card.right + 12);
+        expect(c.art.bottom).toBeGreaterThan(c.card.bottom + 12);
+        expect(c.art.left).toBeGreaterThan(c.card.left);
+        expect(c.opacity).toBeLessThanOrEqual(0.26);
         expect(c.mask).toContain('linear-gradient');
+        expectNoFigureOfTheSentence(c);
       }
+      // the daily's calendar wears its number on every day; the calendar's door on its own day, and the locked first door its 1
+      expect(pair[0].day).not.toBeNull();
+      expect(pair[1].day === null).toBe(door === 'all');
       // (the words stay readable over it: "the words over the drawings", below)
       // and it still opens the calendar, its doors locked in November
       await advent.click();
@@ -443,6 +481,36 @@ test.describe('the menu on the main phones', () => {
           const lines = await dialog.locator('.level-line').evaluateAll((all) => all.map((l) => [l.textContent, Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight))] as const));
           expect(lines).toHaveLength(7);
           expect(lines.filter(([, n]) => n > 2)).toEqual([]);
+          // Pick a level: the heading's row is followed by its list, with nothing about the other button between them;
+          // under the list the part's foot, two quiet notes close to each other: whose the nested rows are, and, in
+          // one line, what Surprise me does
+          const part = await dialog.evaluate((d) => {
+            const r = (el: Element) => el.getBoundingClientRect();
+            const section = d.querySelectorAll('.new-section')[1];
+            const [row, list, foot] = [r(section.querySelector('.new-heading-row')!), r(section.querySelector('.level-rows')!), section.querySelector('.new-foot')!];
+            const notes = [...foot.querySelectorAll('.new-note')].map((n) => ({ top: r(n).top, bottom: r(n).bottom, rows: Math.round(r(n).height / parseFloat(getComputedStyle(n).lineHeight)), colour: getComputedStyle(n).color, size: getComputedStyle(n).fontSize }));
+            return {
+              children: [...section.children].map((c) => c.className),
+              underHeading: list.top - row.bottom,
+              underList: notes[0].top - list.bottom,
+              between: notes[1].top - notes[0].bottom,
+              notes,
+              described: section.querySelector('.surprise-btn')!.getAttribute('aria-describedby') === foot.querySelectorAll('.new-note')[1].id,
+              end: r(section).bottom - notes[1].bottom
+            };
+          });
+          expect(part.children).toEqual(['new-heading-row', 'level-rows', 'new-foot']);
+          expect(part.underHeading).toBe(8);
+          expect(part.underList).toBe(8);
+          expect(part.between).toBe(4);
+          expect(part.end).toBe(0);
+          expect(part.notes).toHaveLength(2);
+          expect(part.notes[1].rows, 'Surprise me’s line: one line').toBe(1);
+          expect(part.notes[0].rows).toBeLessThanOrEqual(3);
+          expect([part.notes[0].colour, part.notes[0].size]).toEqual([part.notes[1].colour, part.notes[1].size]);
+          expect(part.described).toBe(true);
+          // no game on the board keeps its level secret: the menu has no word about that
+          await expect(dialog.locator('.new-secret')).toHaveCount(0);
         });
       }
     });
@@ -617,6 +685,74 @@ test.describe('the words over the drawings', () => {
   }
 });
 
+test.describe('the drawings under the words of a narrow card', () => {
+  const lum = (r: number, g: number, b: number) => {
+    const f = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  /** the highest contrast, under these boxes, of a pixel of one picture with the same pixel of another */
+  const strongest = (a: Buffer, b: Buffer, boxes: { left: number; top: number; right: number; bottom: number }[]) => {
+    const [A, B] = [PNG.sync.read(a), PNG.sync.read(b)];
+    let high = 1;
+    for (let y = 0; y < A.height; y++) {
+      for (let x = 0; x < A.width; x++) {
+        if (!boxes.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom)) continue;
+        const i = (y * A.width + x) * 4;
+        const [p, q] = [lum(A.data[i], A.data[i + 1], A.data[i + 2]), lum(B.data[i], B.data[i + 1], B.data[i + 2])];
+        high = Math.max(high, (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05));
+      }
+    }
+    return high;
+  };
+  // the round of drawings and November's locked door, turned through the widths and the languages
+  const DAYS = ['2026-12-15', '2026-12-16', '2026-12-17', '2026-11-20', '2026-12-28'];
+  const WIDTHS = [360, 375, 393, 412];
+  WIDTHS.forEach((width, wi) => {
+    test.describe(`${width} px`, () => {
+      test.use({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true });
+
+      (['en', 'nb', 'es'] as const).forEach((lang, li) => {
+        const date = DAYS[(wi + 2 * li) % DAYS.length];
+        test(`${lang}, ${date}: under the words the drawing is a faint texture, no figure and no mark among them, in the dark, the light and the rosé look; the day’s number stands on no line of theirs`, async ({ page }) => {
+          await openApp(page, { date, lang });
+          const dialog = await openMenu(page, lang);
+          const both = dialog.locator('.today-card');
+          await expect(both).toHaveCount(2);
+          const drawn = await cards(dialog);
+          drawn.forEach(expectNoFigureOfTheSentence);
+          for (const look of ['dark', 'light', 'rose']) {
+            await page.evaluate((look) => (document.documentElement.dataset.theme = look), look);
+            for (const [i, c] of drawn.entries()) {
+              const card = both.nth(i);
+              const picture = async (art: boolean) => {
+                await card.evaluate((el, art) => {
+                  (el.querySelector('.today-text') as HTMLElement).style.visibility = 'hidden';
+                  for (const a of el.querySelectorAll<SVGElement>('.today-art')) a.style.visibility = art ? '' : 'hidden';
+                }, art);
+                const shot = await page.screenshot({ clip: { x: c.card.left, y: c.card.top, width: c.card.width, height: c.card.height } });
+                await card.evaluate((el) => {
+                  (el.querySelector('.today-text') as HTMLElement).style.visibility = '';
+                  for (const a of el.querySelectorAll<SVGElement>('.today-art')) a.style.visibility = '';
+                });
+                return shot;
+              };
+              // every line of the words, as wide and as high as it stands
+              const lines = c.lines.map((l) => ({ left: l.left - c.card.left, top: l.top - c.card.top, right: l.right - c.card.left, bottom: l.bottom - c.card.top }));
+              expect(lines.length).toBeGreaterThanOrEqual(2);
+              const under = strongest(await picture(true), await picture(false), lines);
+              // a drawing to be seen as one needs 3:1; under the words it has a little over a tenth of that to spare over nothing
+              expect(under, `${look}, ${i ? 'the calendar' : 'the daily'}: the drawing under the words`).toBeLessThanOrEqual(1.35);
+              // and it is there: a watermark, not a blank card
+              const whole = strongest(await picture(true), await picture(false), [{ left: 0, top: 0, right: c.card.width, bottom: c.card.height }]);
+              expect(whole, `${look}, ${i ? 'the calendar' : 'the daily'}: the drawing on the card`).toBeGreaterThan(1.08);
+            }
+          }
+        });
+      });
+    });
+  });
+});
+
 test.describe('by the keyboard and a screen reader', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -630,10 +766,12 @@ test.describe('by the keyboard and a screen reader', () => {
     await expect(levels.locator(':scope > li')).toHaveCount(5);
     await expect(levels.locator(':scope > li').nth(0).getByRole('list').getByRole('button')).toHaveText(/^Beginner\s*sudokUI/);
     await expect(levels.locator(':scope > li').nth(4).getByRole('list').getByRole('button')).toHaveText(/^Nightmare\s*sudokUI/);
-    // Surprise me is told with its line
-    await expect(dialog.getByRole('button', { name: 'Surprise me' })).toHaveAccessibleDescription(
-      'Surprise me: any level, kept secret. Switch off "Hide difficulty while playing" in Settings to see it'
-    );
+    // Surprise me is told with its line, the one that stands under the list
+    await expect(dialog.getByRole('button', { name: 'Surprise me' })).toHaveAccessibleDescription('Surprise me: any level, kept secret');
+    await expect(dialog.getByRole('region', { name: 'Pick a level' }).locator('.new-foot .new-note')).toHaveText([
+      'Beginner and Nightmare are sudokUI’s own ranges inside HoDoKu’s Easy and Extreme',
+      'Surprise me: any level, kept secret'
+    ]);
     // every stop of the Tab key: the buttons, and the aim's level (a radio group is one stop, at the level chosen), slider and number
     const order = await stops(dialog);
     expect(order.map((b) => b.name.split(' ')[0]).filter((n) => !/^(close-btn|today-card|surprise-btn|level-row|own-tile)$/.test(n))).toEqual(['aim-info', '', 'aim-range', 'aim-step', 'aim-field', 'aim-step', 'aim-find']);
@@ -699,6 +837,23 @@ test.describe('Surprise me', () => {
     await expect(help.locator('.legend-entry').first().locator('.key-copy')).toHaveText('🎲 hidden');
     await page.keyboard.press('Escape');
     await expect(help).toHaveCount(0);
+    // the hidden level in the top bar opens the menu, and there, first of all, the menu says how to see the level after all
+    await page.getByRole('button', { name: 'Difficulty hidden: opens New game', exact: true }).tap();
+    const menu = page.getByRole('dialog', { name: 'New game' });
+    const note = menu.locator('.new-secret');
+    await expect(note).toHaveText('This game’s level is secret. Switch off "Hide difficulty while playing" in Settings to see it');
+    await expect(note).toBeInViewport({ ratio: 1 });
+    const placed = await menu.evaluate((d) => {
+      const r = (sel: string) => d.querySelector(sel)!.getBoundingClientRect();
+      const [note, today, head, cards] = [r('.new-secret'), r('.new-heading'), r('.modal-head'), r('.today-cards')];
+      return { afterTitle: note.top >= head.bottom, toToday: today.top - note.bottom, left: note.left - cards.left, right: cards.right - note.right, rows: Math.round(note.height / 18) };
+    });
+    expect(placed).toMatchObject({ afterTitle: true, toToday: 12, left: 0, right: 0 });
+    expect(placed.rows).toBeLessThanOrEqual(3);
+    // and nothing past the dialog's edge with it there
+    expect(await overflow(menu)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
     // in Settings the switch shows as on
     await openSettings(page);
     await expect(hideSwitch(page)).toHaveAttribute('aria-checked', 'true');
@@ -727,6 +882,11 @@ test.describe('Surprise me', () => {
     expect(shown).toMatchObject({ hideRating: false, level: 'Easy' });
     expect(shown.secret).toBeUndefined();
     await expect.poll(() => page.evaluate(() => location.search)).toContain('b=easy');
+    // the level is told: the menu it opens has no more to say about a secret
+    await page.getByRole('button', { name: 'Easy: opens New game', exact: true }).tap();
+    await expect(page.getByRole('dialog', { name: 'New game' }).getByRole('heading', { level: 4 }).first()).toHaveText('Today');
+    await expect(page.locator('.new-secret')).toHaveCount(0);
+    await page.keyboard.press('Escape');
     // another Surprise me, then a level chosen: the level's game tells its level
     await surprise(page);
     await expect(page.locator('.game-meta .level-badge')).toHaveText('🎲 hidden');
@@ -748,6 +908,8 @@ test.describe('Surprise me', () => {
     await surprise(page);
     await expect(page.locator('.game-meta .level-badge')).toHaveText('🎲 hidden');
     const dialog = await openMenu(page);
+    // the difficulty is hidden by the player's own setting: the menu does not tell them of it
+    await expect(dialog.locator('.new-secret')).toHaveCount(0);
     await dialog.locator('.level-row[data-level="Easy"]').tap();
     await expect(dialog).toHaveCount(0);
     await expect.poll(() => saved(page).then((s) => s.secret)).toBeUndefined();
@@ -916,6 +1078,12 @@ test.describe('Your own puzzle', () => {
     await expect(view.locator('video')).toBeVisible();
     await expect(view.locator('video')).toBeInViewport();
     await expect(view.getByRole('button', { name: 'Snap', exact: true })).toBeInViewport({ ratio: 1 });
+    // Snap and Cancel a finger's size each, as every control of the menu
+    for (const name of ['Snap', 'Cancel']) {
+      const b = await box(view.getByRole('button', { name, exact: true }));
+      expect(b.height, name).toBeGreaterThanOrEqual(44);
+      expect(b.width, name).toBeGreaterThanOrEqual(44);
+    }
     // what the scan reads is said over the picture, as the Import dialog says it
     await expect(dialog.locator('.dialog-note')).toContainText('Printed puzzles: a newspaper, a book, a screen. Fill the frame with the grid');
     await expect(tile).toBeDisabled();

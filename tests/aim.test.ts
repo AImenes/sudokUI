@@ -1,7 +1,8 @@
 /**
  * The dial of New game's "Aim for a rating" as numbers (src/ui/aim.ts,
- * docs/new-game.md): the scale, logarithmic from the lowest rating
- * measured to 4000 and above; the stretch of ratings each level allows;
+ * docs/new-game.md): the scale, logarithmic from where the lowest
+ * level's stretch opens to 4000 and above, and where its figures stand;
+ * the stretch of ratings each level allows;
  * the clamp that keeps the needle, the number field and the keys inside
  * it, so no impossible combination can be asked for; where a pointer's
  * place on the screen puts the needle; and the curves of the chart behind
@@ -22,16 +23,18 @@ import {
   aimPoint,
   angleOfPoint,
   gripPath,
+  figurePlace,
   spreadCurve,
   levelsAt
 } from '../src/ui/aim';
 import { AIM_STEP, AIM_TOP } from '../src/engine/aim';
-import { SPREAD, stretchOf, lowestMeasured } from '../src/content/ratingSpread';
+import { SPREAD, stretchOf, scaleStart } from '../src/content/ratingSpread';
 import { LEVELS, Level } from '../src/engine/ratings';
 
 describe('the scale', () => {
-  it('runs from the lowest rating measured to 4000, which stands for all above it', () => {
-    expect(AIM_LOW).toBe(lowestMeasured());
+  it('runs from where the lowest level’s stretch opens to 4000, which stands for all above it', () => {
+    expect(AIM_LOW).toBe(scaleStart());
+    expect(AIM_LOW).toBe(200);
     expect(AIM_LOW % AIM_STEP).toBe(0);
     expect(aimPlace(AIM_LOW)).toBe(0);
     expect(aimPlace(AIM_TOP)).toBe(1);
@@ -66,18 +69,53 @@ describe('the scale', () => {
     for (let p = 0; p <= 1; p += 0.013) expect(ratingAtPlace(p) % AIM_STEP).toBe(0);
   });
 
-  it('has its ticks at round ratings, the named ones far enough apart for their figures, the last at the scale’s end', () => {
+  it('has its ticks at round ratings, the named ones far enough apart for their figures, the first at the scale’s start and the last at its end', () => {
     const ratings = AIM_TICKS.map((t) => t.rating);
     expect([...ratings].sort((a, b) => a - b)).toEqual(ratings);
     for (const r of ratings) {
       expect(r % 100).toBe(0);
-      expect(r).toBeGreaterThan(AIM_LOW);
+      expect(r).toBeGreaterThanOrEqual(AIM_LOW);
       expect(r).toBeLessThanOrEqual(AIM_TOP);
     }
+    expect(ratings[0]).toBe(AIM_LOW);
+    expect(ratings[ratings.length - 1]).toBe(AIM_TOP);
     const named = AIM_TICKS.filter((t) => t.label).map((t) => t.rating);
     expect(named).toEqual([200, 300, 500, 1000, 2000, 4000]);
-    // the figures stand on a circle of AIM_DIAL.labels: 16 degrees of it is 35 units, wider than "1000"
+    // the figures stand around the track: 16 degrees of their circle is 35 units, wider than "1000"
     for (let i = 1; i < named.length; i++) expect(aimAngle(named[i]) - aimAngle(named[i - 1])).toBeGreaterThan(16);
+  });
+
+  it('stands every figure one distance from the track: beside it by the corner nearest the hub, the two ends’ under the ends of the track as mirror images', () => {
+    const { cx, cy, r, band, figures, tick, knob, width, height } = AIM_DIAL;
+    const edge = r + band / 2;
+    // clear of the ticks, and of the knob standing at an end
+    expect(figures).toBeGreaterThan(tick.gap + tick.long + 3);
+    expect(cy + figures).toBeGreaterThanOrEqual(cy + knob + 2);
+    const named = AIM_TICKS.filter((t) => t.label).map((t) => t.rating);
+    const [first, last] = [figurePlace(named[0]), figurePlace(named[named.length - 1])];
+    // the ends: hung under the ends of the track, the same way both
+    expect(first).toEqual({ x: cx - r, y: cy + figures, anchor: 'middle', hang: true });
+    expect(last).toEqual({ x: cx + r, y: cy + figures, anchor: 'middle', hang: true });
+    expect(first.x - cx).toBe(-(last.x - cx));
+    for (const rating of named.slice(1, -1)) {
+      const at = figurePlace(rating);
+      expect(at.hang).toBe(false);
+      // on the circle the figures share, in line with its tick
+      expect(Math.hypot(at.x - cx, at.y - cy)).toBeCloseTo(edge + figures, 6);
+      const [tx, ty] = aimPoint(aimAngle(rating), edge + figures);
+      expect(at.x).toBeCloseTo(tx, 6);
+      expect(at.y).toBeCloseTo(ty, 6);
+      // it grows away from the hub: leftward at the left, rightward at the right, both ways at the top
+      expect(at.anchor).toBe(at.x < cx - 40 ? 'end' : at.x > cx + 40 ? 'start' : 'middle');
+      // and has the room: the figure, 8 units a digit in a wide typeface, stays inside the drawing
+      const wide = 8 * String(rating).length;
+      expect(at.anchor === 'end' ? at.x - wide : at.x - wide / 2).toBeGreaterThanOrEqual(0);
+      expect(at.anchor === 'start' ? at.x + wide : at.x + wide / 2).toBeLessThanOrEqual(width);
+      expect(at.y - 12).toBeGreaterThanOrEqual(0);
+    }
+    expect(named.slice(1, -1).map((rating) => figurePlace(rating).anchor)).toEqual(['end', 'end', 'middle', 'start']);
+    // the ends' figures, 12 units high at the most, stay inside the drawing: the keyboard's ring is drawn around it
+    expect(cy + figures + 12).toBeLessThanOrEqual(height);
   });
 });
 
@@ -86,7 +124,8 @@ describe('what a level allows', () => {
     for (const level of LEVELS) expect(aimRange(level)).toEqual(stretchOf(level));
     expect(aimRange(null)).toEqual([AIM_LOW, AIM_TOP]);
     expect(aimRange('Hard')).toEqual([420, 1570]);
-    expect(aimRange(null)).toEqual([180, 4000]);
+    expect(aimRange('Unfair')).toEqual([760, 1800]);
+    expect(aimRange(null)).toEqual([200, 4000]);
   });
 
   it('a rating is held in tens and brought to the nearest end of the stretch', () => {
@@ -95,7 +134,9 @@ describe('what a level allows', () => {
     expect(clampAim(705, 'Hard')).toBe(710);
     expect(clampAim(1900, 'Hard')).toBe(1570);
     expect(clampAim(100, 'Hard')).toBe(420);
-    expect(clampAim(0, null)).toBe(180);
+    expect(clampAim(0, null)).toBe(200);
+    expect(clampAim(190, null)).toBe(200);
+    expect(clampAim(610, 'Unfair')).toBe(760);
     expect(clampAim(5000, null)).toBe(4000);
     expect(clampAim(5000, 'Extreme')).toBe(4000);
     expect(clampAim(NaN, 'Medium')).toBe(290);
@@ -103,9 +144,12 @@ describe('what a level allows', () => {
   });
 
   it('a change of level keeps the rating where the new level allows it, and moves it to the nearest allowed where it does not', () => {
-    // 700 is a rating of Medium, Hard and Unfair puzzles
-    expect(levelsAt(700)).toEqual(['Medium', 'Hard', 'Unfair']);
-    for (const level of ['Medium', 'Hard', 'Unfair'] as Level[]) expect(clampAim(700, level)).toBe(700);
+    // 800 is a rating of Medium, Hard and Unfair puzzles
+    expect(levelsAt(800)).toEqual(['Medium', 'Hard', 'Unfair']);
+    for (const level of ['Medium', 'Hard', 'Unfair'] as Level[]) expect(clampAim(800, level)).toBe(800);
+    // 700 of Medium and Hard: Unfair's own begin where a search finds them
+    expect(levelsAt(700)).toEqual(['Medium', 'Hard']);
+    expect(clampAim(700, 'Unfair')).toBe(760);
     expect(clampAim(700, 'Easy')).toBe(500);
     expect(clampAim(700, 'Extreme')).toBe(1800);
     expect(clampAim(700, null)).toBe(700);
@@ -178,6 +222,10 @@ describe('the dial’s geometry', () => {
     }
     // 44 px or more across at a phone's size (the dial 296 px wide)
     expect((2 * AIM_DIAL.grip * 296) / AIM_DIAL.width).toBeGreaterThanOrEqual(44);
+    // it reaches a little under the two ends, where the knob stands at the lowest and the highest rating, and not down to the figures
+    const foot = Math.max(...points.map(([, y]) => y));
+    expect((foot / 100) * AIM_DIAL.height).toBeCloseTo(AIM_DIAL.cy + AIM_DIAL.foot, 1);
+    expect(AIM_DIAL.foot).toBeGreaterThan(AIM_DIAL.knob);
     // the knob and the figures stay inside the drawing
     const { cx, cy, r, knob, height, width } = AIM_DIAL;
     expect(cy + knob).toBeLessThan(height);

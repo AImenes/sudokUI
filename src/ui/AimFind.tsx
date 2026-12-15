@@ -1,19 +1,25 @@
 // "Find a puzzle", the search of New game's "Aim for a rating"
 // (AimForRating.tsx, docs/new-game.md): a puzzle of the level aimed at, or
-// of any, rated within ten of the aim (src/state/aimSearch.ts). While it
+// of any, rated within ten of the aim, or within 2% of it above 500
+// (src/engine/aim.ts, aimWithin; src/state/aimSearch.ts). While it
 // runs the part says that it is searching and how many puzzles it has
 // tried, and from the first candidate on the closest so far, which may be
 // played; a hit starts the game at once; after a minute without one the
 // search stops by itself and offers the closest. Another aim, and the
 // menu closing, end it.
+//
+// The one button is Find a puzzle and then Stop, in the same place: the
+// second half of a double click or a double tap on Find is not a wish to
+// stop, and does nothing (send.ts, secondHalf).
 import React, { useEffect, useRef, useState } from 'react';
-import { Aim, AIM_WITHIN, judged } from '../engine/aim';
+import { Aim, aimWithin, judged } from '../engine/aim';
 import type { PoolEntry } from '../engine/worker';
 import { useT } from '../content/i18n';
 import { useSettings } from '../state/settings';
 import { searchAim, AimSearch, AimSearchState } from '../state/aimSearch';
 import { dropPooled } from '../state/pools';
 import { figure } from './aim';
+import { secondHalf, Press } from './send';
 
 /** the search, tied to the aim and to the part's life */
 function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void) {
@@ -45,11 +51,16 @@ function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void) {
   };
 }
 
+/** a level and its rating as one word of a line: the two never part at the line's end, the rating alone on the next */
+const bound = (line: string) => line.replace(/ · /g, '\u00a0·\u00a0');
+
 /** the button that starts and stops the search, and what the search has to say */
 export function AimFind({ aim, onPlay }: { aim: Aim; onPlay: (entry: PoolEntry) => void }) {
   const t = useT();
   const useUniqueness = useSettings((s) => s.useUniqueness);
   const search = useAimSearch(aim, onPlay);
+  // the press on Find a puzzle, as the browser took it: a click on Stop, which stands in its place, is judged against it
+  const found = useRef<Press>({ at: -Infinity, count: 0 });
   const s = search.state;
   const searching = s?.phase === 'searching';
   const near = s?.closest ? judged(s.closest, !useUniqueness) : null;
@@ -65,18 +76,29 @@ export function AimFind({ aim, onPlay }: { aim: Aim; onPlay: (entry: PoolEntry) 
           ? t('Stopped||a search')
           : t('No puzzle could be found this time. Please try again')
         : s.phase === 'timeout'
-          ? t('Nothing within {within} of {aim} after a minute. The closest: {level} · {rating}', { within: AIM_WITHIN, aim: figure(s.aim.rating), ...closest })
+          ? t('Nothing within {within} of {aim} after a minute. The closest: {level} · {rating}', { within: aimWithin(s.aim.rating), aim: figure(s.aim.rating), ...closest })
           : t('Stopped. The closest: {level} · {rating}', closest);
 
   return (
     <div className="aim-go">
-      <button className={`aim-find${searching ? ' stop' : ''}`} onClick={() => (searching ? search.stop() : search.find())}>
+      <button
+        className={`aim-find${searching ? ' stop' : ''}`}
+        onClick={(e) => {
+          const click = { timeStamp: e.nativeEvent.timeStamp, detail: e.detail };
+          if (searching) {
+            if (!secondHalf(found.current, click, e.detail === 0)) search.stop();
+            return;
+          }
+          found.current = { at: click.timeStamp, count: click.detail };
+          search.find();
+        }}
+      >
         {searching ? t('Stop||a search') : t('Find a puzzle')}
       </button>
       {s && (
         <div className="aim-found">
           <p className="aim-status">
-            <span role="status">{status}</span>
+            <span role="status">{bound(status)}</span>
             {searching && <span className="aim-tried">{s.tried === 1 ? t('1 puzzle tried') : t('{n} puzzles tried', { n: s.tried })}</span>}
           </p>
           {closest && s.phase !== 'failed' && (

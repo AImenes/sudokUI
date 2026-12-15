@@ -8,7 +8,10 @@
  * the search's matching are is tests/aim.test.ts and
  * tests/aimSearch.test.ts; here, how it is drawn and worked:
  *
- * - the level's chips, a radio group, and what a level does to the dial;
+ * - the level's chips, a radio group on a grid of equal columns that
+ *   reach both edges of the part, and what a level does to the dial;
+ * - the dial's figures, all one distance from the track, clear of its
+ *   ticks and inside the ring the keyboard's focus draws;
  * - the needle dragged with a mouse and with a finger, a tap on the track,
  *   and a touch beside the track scrolling the dialog as anywhere else;
  * - the slider by the keyboard, the number field with − and +, and a
@@ -20,7 +23,7 @@
  * tests/e2e/aimSearch.spec.ts.
  */
 import { test, expect } from '@playwright/test';
-import { openApp, openAim, LOW, TOP, onDial, near, slider, field, rating, level, overflow } from './aimMenu';
+import { openApp, openAim, LOW, TOP, onDial, near, slider, field, rating, level, overflow, expectChipGrid, dialMarks, expectDialMarks } from './aimMenu';
 import type { Locator, Page } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
@@ -36,22 +39,27 @@ test.describe('the controls', () => {
     await expect(group.getByRole('radio')).toHaveCount(6);
     expect(await group.locator('label').allInnerTexts()).toEqual(['Any', 'Easy', 'Medium', 'Hard', 'Unfair', 'Extreme']);
     await expect(level(aim, 'Any')).toBeChecked();
-    // every level's chip has its dot, in the colour the list above gives the level; Any has none
-    const dots = await group.locator('label').evaluateAll((all) => all.map((l) => (l.querySelector('.level-dot') ? getComputedStyle(l.querySelector('.level-dot')!).backgroundColor : null)));
+    // every chip has its dot: a level's in the colour the list above gives the level, Any's in the neutral ink the dial lights the whole scale with
+    const dots = await group.locator('label').evaluateAll((all) => all.map((l) => getComputedStyle(l.querySelector('.level-dot')!).backgroundColor));
     const rows = await dialog.locator('.level-rows > li > .level-row .level-dot').evaluateAll((all) => all.map((d) => getComputedStyle(d).backgroundColor));
-    expect(dots).toEqual([null, ...rows]);
-    expect(new Set(rows).size).toBe(5);
+    const whole = await aim.locator('.aim-lit').evaluate((p) => getComputedStyle(p).stroke);
+    expect(dots).toEqual([whole, ...rows]);
+    expect(new Set(dots).size).toBe(6);
 
     await expect(slider(aim)).toHaveAttribute('aria-valuetext', 'Any level, 500');
-    await expect(slider(aim)).toHaveAttribute('min', '180');
+    await expect(slider(aim)).toHaveAttribute('min', '200');
     await expect(slider(aim)).toHaveAttribute('max', '4000');
     await expect(slider(aim)).toHaveAttribute('step', '10');
     await expect(field(aim)).toHaveValue('500');
     await expect(aim.getByRole('button', { name: '10 lower' })).toBeVisible();
     await expect(aim.getByRole('button', { name: '10 higher' })).toBeVisible();
-    await expect(aim.locator('.aim-line')).toHaveText('Any level: ratings from 180 to 4000+');
-    // the scale's figures: round ratings, and the end that stands for all above it
+    await expect(aim.locator('.aim-line')).toHaveText('Any level: an aim from 200 to 4000+');
+    // the scale's figures: round ratings, from its start to the end that stands for all above it
     await expect(aim.locator('.aim-figure')).toHaveText(['200', '300', '500', '1000', '2000', '4000+']);
+    // each clear of the ticks and one distance from the track, the two ends' under the ends of the track as mirror images
+    const { ticks } = await expectDialMarks(aim);
+    // the track's two ends are their own marks: a tick for every other round rating
+    expect(ticks).toHaveLength(11);
     // the dial is a drawing for the eye: the slider says it all
     await expect(aim.locator('.aim-svg')).toHaveAttribute('aria-hidden', 'true');
   });
@@ -74,14 +82,14 @@ test.describe('the controls', () => {
       });
     };
     // no level: the whole scale, in a neutral ink
-    expect(await ends()).toEqual([180, 4000]);
+    expect(await ends()).toEqual([200, 4000]);
     const neutral = (await lit()).stroke;
 
     await level(aim, 'Hard').check();
     await expect(slider(aim)).toHaveAttribute('min', '420');
     await expect(slider(aim)).toHaveAttribute('max', '1570');
     await expect(slider(aim)).toHaveAttribute('aria-valuetext', 'Hard, 500');
-    await expect(aim.locator('.aim-line')).toHaveText('Hard puzzles are rated from 420 to 1570');
+    await expect(aim.locator('.aim-line')).toHaveText('Hard: an aim from 420 to 1570');
     expect(await ends()).toEqual([420, 1570]);
     const hard = (await lit()).stroke;
     expect(hard).not.toBe(neutral);
@@ -96,11 +104,15 @@ test.describe('the controls', () => {
     await level(aim, 'Extreme').check();
     expect(await rating(aim)).toBe(1800);
     await expect(field(aim)).toHaveValue('1800');
-    await expect(aim.locator('.aim-line')).toHaveText('Extreme puzzles are rated from 1800 to 4000+');
+    await expect(aim.locator('.aim-line')).toHaveText('Extreme: an aim from 1800 to 4000+');
     expect(await ends()).toEqual([1800, 4000]);
     // moved once, the rating stays where the next level allows it
     await level(aim, 'Unfair').check();
     expect(await rating(aim)).toBe(1800);
+    // Unfair's stretch opens where a minute's search still finds its puzzles, not at its rarest
+    await expect(slider(aim)).toHaveAttribute('min', '760');
+    await expect(aim.locator('.aim-line')).toHaveText('Unfair: an aim from 760 to 1800');
+    expect(await ends()).toEqual([760, 1800]);
     await level(aim, 'Medium').check();
     expect(await rating(aim)).toBe(890);
     await level(aim, 'Any').check();
@@ -280,9 +292,9 @@ test.describe('by the keyboard', () => {
     await press('PageUp', 4000);
     await press('ArrowLeft', 3990);
     await expect(aim.locator('.aim-plus')).toHaveCount(0);
-    await press('Home', 180);
-    await press('ArrowLeft', 180);
-    await press('PageDown', 180);
+    await press('Home', 200);
+    await press('ArrowLeft', 200);
+    await press('PageDown', 200);
 
     await level(aim, 'Hard').check();
     await slider(aim).focus();
@@ -295,8 +307,18 @@ test.describe('by the keyboard', () => {
     await press('Home', 420);
     await press('PageDown', 420);
     await press('PageUp', 520);
-    // the focus shows on the dial
-    expect(await aim.locator('.aim-svg').evaluate((s) => getComputedStyle(s).outlineStyle)).toBe('solid');
+    // the focus shows on the dial: a ring around the drawing, and every figure of the scale inside it, none cut through
+    const marks = await dialMarks(aim);
+    expect(marks.ring.style).toBe('solid');
+    expect(marks.ring.offset).toBeGreaterThanOrEqual(0);
+    await expect(aim.locator('.aim-figure')).toHaveCount(6);
+    const boxes = await aim.locator('.aim-figure').evaluateAll((all) => all.map((f) => f.getBoundingClientRect()).map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })));
+    for (const b of boxes) {
+      expect(b.left).toBeGreaterThanOrEqual(marks.box.left);
+      expect(b.right).toBeLessThanOrEqual(marks.box.right);
+      expect(b.top).toBeGreaterThanOrEqual(marks.box.top);
+      expect(b.bottom).toBeLessThanOrEqual(marks.box.bottom + 0.5);
+    }
   });
 
   test('Tab goes through the part in the screen’s order: the level, the slider, lower, the number, higher', async ({ page }) => {
@@ -324,7 +346,7 @@ test.describe('by the keyboard', () => {
     await field(aim).press('Enter');
     expect(await rating(aim)).toBe(1570);
     await expect(field(aim)).toHaveValue('1570');
-    await expect(line).toHaveText('1900 is outside Hard: its puzzles are rated from 420 to 1570');
+    await expect(line).toHaveText('1900 is outside Hard: an aim there runs from 420 to 1570');
     await expect(line).toHaveAttribute('role', 'status');
     await expect(line).toHaveClass(/brought/);
     // the needle comes to the end of the lit stretch
@@ -339,13 +361,13 @@ test.describe('by the keyboard', () => {
     await field(aim).fill('100');
     await aim.getByRole('button', { name: '10 higher' }).focus();
     expect(await rating(aim)).toBe(420);
-    await expect(line).toHaveText('100 is outside Hard: its puzzles are rated from 420 to 1570');
+    await expect(line).toHaveText('100 is outside Hard: an aim there runs from 420 to 1570');
     // a number the level allows: taken in tens, and the line is the level's own again
     await field(aim).fill('703');
     await field(aim).press('Enter');
     expect(await rating(aim)).toBe(700);
     await expect(field(aim)).toHaveValue('700');
-    await expect(line).toHaveText('Hard puzzles are rated from 420 to 1570');
+    await expect(line).toHaveText('Hard: an aim from 420 to 1570');
     await expect(line).not.toHaveClass(/brought/);
     // letters are not taken, and nothing typed changes nothing
     await field(aim).fill('8x5y0');
@@ -371,11 +393,22 @@ test.describe('by the keyboard', () => {
     await aim.getByRole('button', { name: '10 higher' }).focus();
     await expect(field(aim)).toHaveValue('4000');
     await expect(aim.locator('.aim-plus')).toBeVisible();
-    await expect(line).toHaveText('Any level: ratings from 180 to 4000+');
-    await field(aim).fill('50');
+    await expect(line).toHaveText('Any level: an aim from 200 to 4000+');
+    // under the scale's start, where one puzzle in thousands is rated: brought to it, and the line says so
+    for (const typed of ['50', '180', '190']) {
+      await field(aim).fill(typed);
+      await field(aim).press('Enter');
+      expect(await rating(aim)).toBe(200);
+      await expect(line).toHaveText(`${typed} is off the scale: it runs from 200 to 4000+`);
+      await field(aim).fill('300');
+      await field(aim).press('Enter');
+    }
+    // and under what a level's search reaches: Unfair's rare easy puzzles are not asked for
+    await level(aim, 'Unfair').check();
+    await field(aim).fill('610');
     await field(aim).press('Enter');
-    expect(await rating(aim)).toBe(180);
-    await expect(line).toHaveText('50 is off the scale: it runs from 180 to 4000+');
+    expect(await rating(aim)).toBe(760);
+    await expect(line).toHaveText('610 is outside Unfair: an aim there runs from 760 to 1800');
   });
 
   test('− and + step by ten and stop at the ends of the stretch', async ({ page }) => {
@@ -451,18 +484,24 @@ test.describe('on the main phones', () => {
               expect(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1], `figures ${i} and ${j}`).toBe(true);
             }
           }
-          // the scale's last figure hangs under the dial: clear of the number and its buttons, with room between
+          // no tick strikes through a figure, all one distance from the track, the two ends' under its ends, inside the drawing
+          await expectDialMarks(aim);
+          // and clear of the number and its buttons, with room between
           const stepper = (await aim.locator('.aim-stepper').boundingBox())!;
           expect(Math.max(...figures.map((f) => f[3]))).toBeLessThanOrEqual(stepper.y - 4);
-          // the chips stand in lines of a like length, three and three or two, two and two: none alone on the last
-          const lines = await chipLines(aim);
-          expect(lines.reduce((a, b) => a + b, 0)).toBe(6);
-          expect(lines.length).toBeLessThanOrEqual(3);
-          expect(Math.min(...lines), `chips a line: ${lines}`).toBeGreaterThanOrEqual(2);
-          // they start at the part's left edge, where the cards and the list start
-          const first = (await aim.locator('.aim-chip-face').first().boundingBox())!;
+          // the chips on their grid: three equal columns where the longest name fits one, two where it does not, every row
+          // from the part's left edge to its right, the dot and the name alike in every chip
+          const grid = await expectChipGrid(aim);
+          expect([2, 3]).toContain(grid.columns);
+          // English and Spanish have their three columns on every main phone from 375 px, whatever the typeface
+          if (lang !== 'nb' && width >= 375) expect(grid.columns).toBe(3);
+          // the part's edges are the menu's: where the cards and the list start and end
           const find = (await aim.locator('.aim-find').boundingBox())!;
-          expect(Math.abs(first.x - find.x)).toBeLessThanOrEqual(0.5);
+          expect(Math.abs(grid.left - find.x)).toBeLessThanOrEqual(0.5);
+          expect(Math.abs(grid.right - (find.x + find.width))).toBeLessThanOrEqual(0.5);
+          const list = (await dialog.locator('.level-rows').boundingBox())!;
+          expect(Math.abs(grid.left - list.x)).toBeLessThanOrEqual(0.5);
+          expect(Math.abs(grid.right - (list.x + list.width))).toBeLessThanOrEqual(0.5);
         });
       }
     });
@@ -482,22 +521,19 @@ test.describe('on the main phones', () => {
         expect(side.x).toBeGreaterThanOrEqual(dial.x + dial.width);
         expect(side.y + side.height / 2).toBeGreaterThan(dial.y);
         expect(side.y + side.height / 2).toBeLessThan(dial.y + dial.height);
-        // the chips: one line, or two of three, never a chip alone on the last
-        const lines = await chipLines(aim);
-        expect(lines.reduce((a, b) => a + b, 0)).toBe(6);
-        expect(lines.length).toBeLessThanOrEqual(2);
-        expect(Math.min(...lines), `chips a line: ${lines}`).toBeGreaterThanOrEqual(3);
+        // the chips: one row where the six fit side by side, else two rows of three equal columns; from edge to edge either way
+        const grid = await expectChipGrid(aim);
+        expect([3, 6]).toContain(grid.columns);
+        const find = (await aim.locator('.aim-find').boundingBox())!;
+        const list = (await dialog.locator('.level-rows').boundingBox())!;
+        expect(Math.abs(grid.left - list.x)).toBeLessThanOrEqual(0.5);
+        expect(Math.abs(grid.right - (list.x + list.width))).toBeLessThanOrEqual(0.5);
+        expect(find.x + find.width).toBeLessThanOrEqual(grid.right + 0.5);
+        await expectDialMarks(aim);
       });
     }
   });
 });
-
-/** the chips' lines, top to bottom: how many chips stand on each */
-const chipLines = (aim: Locator) =>
-  aim.locator('.aim-chip-face').evaluateAll((all) => {
-    const tops = all.map((c) => Math.round(c.getBoundingClientRect().top));
-    return [...new Set(tops)].map((top) => tops.filter((t) => t === top).length);
-  });
 
 test.describe('on a narrow and a zoomed phone', () => {
   for (const [width, height, what] of [
@@ -517,10 +553,18 @@ test.describe('on a narrow and a zoomed phone', () => {
           await aim.locator('.aim-field').press('Enter');
           await expect(aim.locator('.aim-line')).toHaveClass(/brought/);
           expect(await overflow(dialog)).toEqual([]);
-          // the dial's own figures at a size to read: all six, or two of them larger
+          // the dial's own figures at a size to read: all six, or three of them larger, the two ends and 1000
           const figures = await aim.locator('.aim-figure').evaluateAll((all) => all.map((f) => f.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.height));
-          expect(figures).toHaveLength(width >= 320 ? 6 : 2);
+          expect(figures).toHaveLength(width >= 320 ? 6 : 3);
           expect(Math.min(...figures)).toBeGreaterThanOrEqual(width >= 320 ? 9 : 7);
+          // clear of the ticks and of each other, inside the drawing, the two ends' as mirror images
+          const { figures: drawn } = await expectDialMarks(aim);
+          for (let i = 0; i < drawn.length; i++) {
+            for (let j = i + 1; j < drawn.length; j++) {
+              const [a, b] = [drawn[i], drawn[j]];
+              expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${a.text} and ${b.text}`).toBe(true);
+            }
+          }
           // the number is whole in its field, all four digits of it: beside its buttons, or on a row of its own over them where it is zoomed
           const number = await aim.locator('.aim-field').evaluate((f: HTMLInputElement) => ({ value: f.value, wanted: f.scrollWidth, has: f.clientWidth }));
           expect(number.value).toHaveLength(4);
@@ -538,8 +582,9 @@ test.describe('on a narrow and a zoomed phone', () => {
             expect(b.width).toBeGreaterThanOrEqual(44);
             expect(b.height).toBeGreaterThanOrEqual(44);
           }
-          // and no chip stands alone on the last line here either
-          expect(Math.min(...(await chipLines(aim))) >= 2 || width < 280).toBe(true);
+          // the chips hold to their grid here too: two or three columns, and one under the other where a phone is zoomed this far
+          const grid = await expectChipGrid(aim);
+          expect(width >= 280 ? [2, 3] : [1, 2]).toContain(grid.columns);
           await dialog.evaluate((d) => d.scrollTo(0, d.scrollHeight));
           expect(await dialog.evaluate((d) => d.scrollLeft)).toBe(0);
         });

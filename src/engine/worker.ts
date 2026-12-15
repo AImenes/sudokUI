@@ -6,7 +6,7 @@
 // through a random isomorphism and rated, before anything is generated.
 // A third kind of request aims for a rating (New game's "Aim for a
 // rating", docs/new-game.md): every candidate rated in full, until one of
-// the level asked for is rated within ten of the aim.
+// the level asked for is rated near enough the aim (aim.ts, aimWithin).
 import {
   attemptFor,
   attemptInFull,
@@ -25,7 +25,7 @@ import { justify, Move, Budget } from './justify';
 import { Level, LevelPick, Tech, TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER } from './ratings';
 import { puzzleFault } from './validity';
 import type { PuzzleFault } from './validity';
-import { Aim, gapOf, AIM_WITHIN } from './aim';
+import { Aim, gapOf, aimWithin } from './aim';
 
 export interface PoolEntry {
   puzzle: string;
@@ -48,7 +48,7 @@ export type WorkerRequest =
   /** noUniqueness: the player does not use uniqueness, so the level must hold without it (docs/architecture.md) */
   | { id: number; kind: 'level'; level: LevelPick; maxAttempts?: number; urgent?: boolean; seeds?: string[]; noUniqueness?: boolean }
   | { id: number; kind: 'tech'; tech: Tech; maxAttempts?: number; urgent?: boolean; seeds?: string[] }
-  /** a puzzle of a level, or of any (null), rated within ten of a rating (src/engine/aim.ts); noUniqueness as a level request has it */
+  /** a puzzle of a level, or of any (null), rated within a rating's window (src/engine/aim.ts, aimWithin); noUniqueness as a level request has it */
   | { id: number; kind: 'aim'; level: Level | null; rating: number; noUniqueness?: boolean }
   /** what justifies a move in a position: the values as 81 characters and
    *  the candidates of the empty cells as masks (src/engine/justify.ts) */
@@ -267,7 +267,8 @@ export function serve(
  * rated in full (and again without uniqueness where the player does not
  * use it and the path takes a uniqueness step, as a level's top-up does),
  * until one hits the aim: of the level asked for, or of any, fit to be
- * served for its level and rated within ten of the aim (src/engine/aim.ts).
+ * served for its level and rated within the aim's window (src/engine/aim.ts,
+ * aimWithin).
  * The answer is reported once, as done; every other rated puzzle for
  * pooling, once per slice; and each puzzle nearer the aim than any before
  * it as the closest so far, which the player may choose to play. The
@@ -284,6 +285,7 @@ export function serveAim(
 ): void {
   const aim: Aim = { level: req.level, rating: req.rating };
   const noUniqueness = !!req.noUniqueness;
+  const within = aimWithin(aim.rating);
   let attempts = 0;
   let nearest = Infinity;
 
@@ -299,7 +301,7 @@ export function serveAim(
       const plain = noUniqueness && usesUniqueness(result.rating) ? ratePuzzle(result.puzzle, NO_UNIQUENESS_ORDER) : null;
       const entry = toEntry(result, plain);
       const gap = gapOf(aim, entry, noUniqueness);
-      if (gap !== null && gap <= AIM_WITHIN) {
+      if (gap !== null && gap <= within) {
         flush();
         post({ id: req.id, type: 'done', entry });
         return;

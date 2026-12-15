@@ -1,5 +1,6 @@
 // Measures New game's "Aim for a rating" (docs/new-game.md): how long the
-// search takes to find a puzzle of a level rated within ten of an aim, as
+// search takes to find a puzzle of a level rated within an aim's window
+// (within ten, or within 2% above 500: src/engine/aim.ts, aimWithin), as
 // the worker searches (src/engine/worker.ts, serveAim): one candidate after
 // another, each rated in full, for a minute at the most.
 //
@@ -10,7 +11,7 @@
 // above".
 import { attemptInFull } from '../src/engine/generator';
 import { toEntry } from '../src/engine/worker';
-import { Aim, gapOf, AIM_WITHIN } from '../src/engine/aim';
+import { Aim, gapOf, aimWithin } from '../src/engine/aim';
 import { asLevel } from '../src/engine/ratings';
 import { AIM_SEARCH_MS } from '../src/state/aimSearch';
 
@@ -38,7 +39,7 @@ for (const arg of args) {
       const gap = made && gapOf(aim, toEntry(made));
       if (gap === null || gap === undefined) continue;
       nearest = Math.min(nearest, gap);
-      hit = gap <= AIM_WITHIN;
+      hit = gap <= aimWithin(aim.rating);
     }
     if (hit) {
       times.push(performance.now() - start);

@@ -65,8 +65,8 @@ const plain = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** the menu as drawn on a day, with a game kept aside or none */
-function menu(today: string, { kept = false, settings = {} as Record<string, unknown> } = {}) {
+/** the menu as drawn on a day, with a game kept aside or none; `secret`: the game on the board keeps its level secret by Surprise me's mark */
+function menu(today: string, { kept = false, secret = false, settings = {} as Record<string, unknown> } = {}) {
   stores(settings);
   const nothing = () => {};
   return renderToStaticMarkup(
@@ -80,7 +80,8 @@ function menu(today: string, { kept = false, settings = {} as Record<string, unk
       onAdvent: nothing,
       onKept: kept ? nothing : undefined,
       onImport: nothing,
-      onAimed: nothing
+      onAimed: nothing,
+      secret
     })
   );
 }
@@ -246,13 +247,20 @@ describe('the drawings', () => {
   });
 });
 
+/** the two lines under the list of levels, the part's foot */
+const footOf = (html: string) => {
+  const foot = /<\/ul><div class="new-foot">(.*?)<\/div><\/section>/.exec(html);
+  if (!foot) throw new Error('no foot under the list of levels');
+  return [...foot[1].matchAll(/<p class="new-note"[^>]*>(.*?)<\/p>/g)].map((m) => plain(m[1]));
+};
+
 describe('Pick a level', () => {
   /** a row's tag: whose the level is, the word the eye reads and what a screen reader is told */
   const TAG = '<span class="level-tag" data-by="(HoDoKu|sudokUI)"><span aria-hidden="true">(.*?)</span><span class="tag-said">(.*?)</span></span>';
 
   it('is one list of HoDoKu’s five levels, Beginner under Easy and Nightmare under Extreme, every level tagged with whose it is: HoDoKu on the five, sudokUI on the two', () => {
     const html = menu('2026-12-15');
-    const list = html.slice(html.indexOf('<ul class="level-rows">'), html.indexOf('</ul><p class="new-note">'));
+    const list = html.slice(html.indexOf('<ul class="level-rows">'), html.indexOf('</ul><div class="new-foot">'));
     const top = list.split(/<li(?: class="has-own")?><button class="level-row" /).slice(1);
     const rowOf = (s: string) => {
       const m = new RegExp(`^data-level="(\\w+)"><span class="level-dot" aria-hidden="true"></span><span class="level-name"><strong>(.*?)</strong>${TAG}</span><span class="level-range">(.*?)</span><span class="level-line">(.*?)</span></button>`).exec(s);
@@ -293,8 +301,8 @@ describe('Pick a level', () => {
     expect(list.match(/class="level-tag"/g)).toHaveLength(7);
     // the levels that hold a range of sudokUI's own are the two joined to it
     expect([...list.matchAll(/<li class="has-own"><button class="level-row" data-level="(\w+)"/g)].map((m) => m[1])).toEqual(['Easy', 'Extreme']);
-    // and one line under the list says what the tags leave unsaid: where sudokUI's two ranges lie
-    expect(plain(/<\/ul><p class="new-note">(.*?)<\/p>/.exec(html)![1])).toBe('Beginner and Nightmare are sudokUI’s own ranges inside HoDoKu’s Easy and Extreme');
+    // and under the list the part's foot, two lines: what the tags leave unsaid, where sudokUI's two ranges lie, and what Surprise me does
+    expect(footOf(html)).toEqual(['Beginner and Nightmare are sudokUI’s own ranges inside HoDoKu’s Easy and Extreme', 'Surprise me: any level, kept secret']);
   });
 
   it('a row is read out whole: its name, whose level it is in words, its range and its line, in the player’s language', async () => {
@@ -306,12 +314,12 @@ describe('Pick a level', () => {
     const nb = menu('2026-12-15', { settings: { lang: 'nb' } });
     expect(read(nb, 'Hard')).toContain('Vanskelig HoDoKus nivå opptil 1600');
     expect(read(nb, 'Beginner')).toContain('Nybegynner sudokUIs eget område opptil 400');
-    expect(plain(/<\/ul><p class="new-note">(.*?)<\/p>/.exec(nb)![1])).toBe('Nybegynner og Mareritt er sudokUIs egne områder innenfor HoDoKus Lett og Ekstrem');
+    expect(footOf(nb)).toEqual(['Nybegynner og Mareritt er sudokUIs egne områder innenfor HoDoKus Lett og Ekstrem', 'Overrask meg: et hemmelig nivå']);
     await tables('es');
     const es = menu('2026-12-15', { settings: { lang: 'es' } });
     expect(read(es, 'Unfair')).toContain('Injusto nivel de HoDoKu hasta 1800');
     expect(read(es, 'Nightmare')).toContain('Pesadilla rango propio de sudokUI más de 3000');
-    expect(plain(/<\/ul><p class="new-note">(.*?)<\/p>/.exec(es)![1])).toBe('Principiante y Pesadilla son rangos propios de sudokUI dentro de los niveles Fácil y Extremo de HoDoKu');
+    expect(footOf(es)).toEqual(['Principiante y Pesadilla son rangos propios de sudokUI dentro de los niveles Fácil y Extremo de HoDoKu', 'Sorpréndeme: un nivel secreto']);
     // the word in the tag is a name, the same in every language
     for (const html of [en, nb, es]) expect([...html.matchAll(/<span class="level-tag" data-by="\w+"><span aria-hidden="true">(.*?)<\/span>/g)].map((m) => m[1])).toEqual(['HoDoKu', 'sudokUI', 'HoDoKu', 'HoDoKu', 'HoDoKu', 'HoDoKu', 'sudokUI']);
   });
@@ -321,26 +329,44 @@ describe('Pick a level', () => {
     expect(hard(menu('2026-12-15', { settings: { useUniqueness: false } }))).toBe('One trick or several: fish, wings and kites');
   });
 
-  it('Surprise me stands in the heading’s row, and its line says the level is kept secret and what shows it', () => {
+  it('Surprise me stands in the heading’s row, the list straight under it; its line, one short one, is the last of the part’s foot and what a screen reader is told of the button', () => {
     const html = menu('2026-12-15');
-    const row = /<div class="new-heading-row"><h4 class="new-heading" id="[^"]+">Pick a level<\/h4><button class="surprise-btn" aria-describedby="([^"]+)">(.*?)<\/button><\/div>/.exec(html);
+    // the heading is followed by its list, with nothing about the other button between them
+    const row = /<div class="new-heading-row"><h4 class="new-heading" id="[^"]+">Pick a level<\/h4><button class="surprise-btn" aria-describedby="([^"]+)">(.*?)<\/button><\/div><ul class="level-rows">/.exec(html);
     expect(row).not.toBeNull();
     expect(plain(row![2])).toBe('🎲 Surprise me');
-    const line = 'Surprise me: any level, kept secret. Switch off "Hide difficulty while playing" in Settings to see it';
-    // read under the row, and told to a screen reader with the button, whole
-    expect(plain(/<p class="new-note surprise-note">(.*?)<\/p>/.exec(html)![1])).toBe(line);
-    expect(plain(new RegExp(`<span id="${row![1]}" hidden="">(.*?)</span>`).exec(html)![1])).toBe(line);
+    // what it does, and no more: any level, kept secret
+    const line = 'Surprise me: any level, kept secret';
+    expect(footOf(html)[1]).toBe(line);
+    expect(plain(new RegExp(`<p class="new-note" id="${row![1]}">(.*?)</p>`).exec(html)![1])).toBe(line);
+    // the line is in the foot once, and nowhere over the list
+    expect(html.match(/kept secret/g)).toHaveLength(1);
+    expect(html.indexOf('kept secret')).toBeGreaterThan(html.indexOf('</ul><div class="new-foot">'));
   });
 
-  it('in Norwegian the line’s long word may break at its syllables for the eye, and is whole for a screen reader', async () => {
+  it('how to see a secret level is told where the secret is met: first of all in the menu, while the game on the board keeps its level secret', async () => {
+    const note = (html: string) => /<p class="new-note new-secret">(.*?)<\/p>/.exec(html)?.[1];
+    // no such game: no such line, and nothing of Settings in the menu
+    const without = menu('2026-12-15');
+    expect(note(without)).toBeUndefined();
+    expect(without).not.toContain('Hide difficulty while playing');
+    const html = menu('2026-12-15', { secret: true });
+    expect(plain(note(html)!)).toBe('This game’s level is secret. Switch off "Hide difficulty while playing" in Settings to see it');
+    // over every part: the first thing read after the dialog's title
+    expect(html.indexOf('new-secret')).toBeLessThan(html.indexOf('<section'));
+    expect(html.match(/<section\b/g)).toHaveLength(4);
+    await tables('nb');
+    const nb = note(menu('2026-12-15', { secret: true, settings: { lang: 'nb' } }))!;
+    // its long word may break at its syllables on a narrow phone
+    expect(nb).toContain('vanske­lig­hets­graden');
+    expect(plain(nb).split('­').join('')).toBe('Nivået på dette spillet er hemmelig. Slå av «Skjul vanskelighetsgraden under spillet» i Innstillinger for å se det');
+    await tables('es');
+    expect(plain(note(menu('2026-12-15', { secret: true, settings: { lang: 'es' } }))!)).toBe('El nivel de esta partida es secreto. Desactiva «Ocultar la dificultad durante la partida» en Ajustes para verlo');
+  });
+
+  it('in Norwegian the aim’s heading may break its long word at its syllables for the eye, and the part is named by its plain words', async () => {
     await tables('nb');
     const html = menu('2026-12-15', { settings: { lang: 'nb' } });
-    const shown = /<p class="new-note surprise-note">(.*?)<\/p>/.exec(html)![1];
-    const told = /<span id="[^"]+" hidden="">(.*?)<\/span>/.exec(html)![1];
-    expect(shown).toContain('vanske­lig­hets­graden');
-    expect(told).toContain('vanskelighetsgraden');
-    expect(told).not.toContain('­');
-    expect(shown.split('­').join('')).toBe(told);
     // the aim's heading has the long word too: broken at its syllables for the eye, and the part named by its plain words
     expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Sikt mot en vanske­lig­hets­grad', 'Din egen oppgave']);
     expect(html).toContain('<section class="new-section" aria-label="Sikt mot en vanskelighetsgrad">');
@@ -348,6 +374,31 @@ describe('Pick a level', () => {
     await tables('es');
     const es = menu('2026-12-15', { settings: { lang: 'es' } });
     expect([...es.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Hoy', 'Elige un nivel', 'Apunta a una dificultad', 'Tu propio sudoku']);
+  });
+});
+
+describe('Aim for a rating, as it is drawn', () => {
+  it('its six chips are a radio group, Any first, each a dot and a name standing alike: Any’s dot without a level’s colour', () => {
+    const html = menu('2026-12-15');
+    const group = /<div class="aim-levels" data-columns="3" role="radiogroup" aria-label="Level">(.*?)<\/div><div class="aim-set">/.exec(html);
+    expect(group).not.toBeNull();
+    const chips = [...group![1].matchAll(/<label class="aim-chip"( data-level="(\w+)")?><input type="radio" name="[^"]+"( checked="")?\/><span class="aim-chip-face"><i class="level-dot" aria-hidden="true"><\/i><span class="aim-chip-name">(.*?)<\/span><\/span><\/label>/g)];
+    expect(chips.map((m) => [m[2], m[4], !!m[3]])).toEqual([
+      [undefined, 'Any', true],
+      ['Easy', 'Easy', false],
+      ['Medium', 'Medium', false],
+      ['Hard', 'Hard', false],
+      ['Unfair', 'Unfair', false],
+      ['Extreme', 'Extreme', false]
+    ]);
+    // and nothing in the group but its six chips
+    expect(group![1].match(/<label/g)).toHaveLength(6);
+  });
+
+  it('the chart behind the ⓘ is not drawn until it is asked for, and the ⓘ says so', () => {
+    const html = menu('2026-12-15');
+    expect(html).toMatch(/<button class="aim-info" aria-label="Where each level’s ratings lie" aria-expanded="false" aria-controls="[^"]+">/);
+    expect(html).not.toContain('aim-chart');
   });
 });
 

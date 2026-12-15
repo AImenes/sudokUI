@@ -3073,8 +3073,14 @@ textarea {
   text-wrap: pretty;
 }
 
-.new-note.surprise-note {
-  margin: 0 0 var(--gap-2);
+/* a part's foot: its notes one under the other, close, as one */
+.new-foot .new-note + .new-note {
+  margin-top: var(--gap-1);
+}
+
+/* over the whole menu, while the game on the board keeps its level secret: how to see it */
+.new-note.new-secret {
+  margin: 0 0 var(--gap-3);
 }
 
 /* the game kept aside, first of all */
@@ -3104,12 +3110,16 @@ textarea {
 
 /* Today's two cards, side by side; out of the calendar's season the daily
    has the row to itself (.alone). A card is as high as its words, a name
-   and one short line, and its drawing (TodayArt.tsx) is its background,
-   off the lower right corner: the words may lie over it. There the
-   drawing is a watermark, fainter the nearer it comes to the words (a
-   mask, --art-fade), and the words wear a soft edge of the card's own
-   ground; they stand at 4.5:1 or better on every point of it, in every
-   look (tests/e2e/newGame.spec.ts) */
+   and one short line, and its drawing (TodayArt.tsx) is its background:
+   the words lie over it. On a narrow card, where the words fill the card,
+   the drawing is a watermark and nothing more: far larger than the words,
+   bleeding off the lower right corner, the day's number standing on the
+   card's lower edge and some three lines high, so it is on no line of the
+   words and can be no part of their sentence; faint, and fainter the
+   nearer it comes to where the lines begin (a mask, --art-fade), so under
+   the words it is a texture and no figure. The words wear a soft edge of
+   the card's own ground and stand at 4.5:1 or better on every point of
+   it, in every look (tests/e2e/newGame.spec.ts) */
 .today-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3134,9 +3144,17 @@ textarea {
   color: var(--text);
   text-align: left;
   cursor: pointer;
-  --art-fade: linear-gradient(120deg, rgba(0, 0, 0, 0.12) 16%, #000 82%);
-  --art-daily: 0.34;
-  --art-door: 0.65;
+  --art-fade: linear-gradient(125deg, rgba(0, 0, 0, 0.3) 20%, #000 85%);
+  --art-daily: var(--watermark-daily, 0.14);
+  --art-door: var(--watermark-door, 0.26);
+  --motif-fade: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22));
+}
+
+/* (the watermark's ink is deeper on a light ground: fainter there) */
+:root[data-theme='light'] .today-card,
+:root[data-theme='rose'] .today-card {
+  --watermark-daily: 0.12;
+  --watermark-door: 0.24;
 }
 
 /* a wash of the card's own colour around its drawing, clear of the words */
@@ -3210,14 +3228,20 @@ textarea {
   mask-image: var(--art-fade);
 }
 
-/* the daily's calendar, in the look's accent, off the card's lower right corner */
+/* the daily's calendar, in the look's accent, off the card's lower right
+   corner: its number's foot on the card's lower edge */
 .daily-art {
-  right: -6px;
-  bottom: -14px;
-  width: 80px;
-  height: 80px;
+  right: -40px;
+  bottom: -44px;
+  width: 176px;
+  height: 176px;
   color: var(--accent);
   opacity: var(--art-daily);
+}
+
+/* (the leaf's lifted corner would peep over the card's edge like a stray mark: drawn on a wide card alone) */
+.art-fold {
+  display: none;
 }
 
 .art-wash {
@@ -3245,20 +3269,34 @@ textarea {
   letter-spacing: 1px;
 }
 
-/* the calendar's motif, across the whole card, and the day's door at its lower right */
+/* the calendar's motif, across the whole card: under the words a texture
+   too, so faint that no flake or dot of it reads as a mark among them;
+   the string of lights keeps the card's upper edge, over the name, and
+   the firs its lower edge, their tops lost in the air */
 .advent-motif {
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
   opacity: 0.3;
+  -webkit-mask-image: var(--motif-fade);
+  mask-image: var(--motif-fade);
 }
 
+.today-card .advent-motif[data-art='lights'] {
+  --motif-fade: linear-gradient(to bottom, #000 10px, rgba(0, 0, 0, 0.12) 18px);
+}
+
+.today-card .advent-motif[data-art='firs'] {
+  --motif-fade: linear-gradient(to top, #000 4px, rgba(0, 0, 0, 0.15) 14px);
+}
+
+/* the day's door, off the lower right corner as the daily's calendar is */
 .advent-door-art {
-  right: 6px;
-  bottom: -6px;
-  width: 48px;
-  height: 60px;
+  right: -22px;
+  bottom: -46px;
+  width: 128px;
+  height: 160px;
   color: var(--gold);
   opacity: var(--art-door);
 }
@@ -3307,6 +3345,10 @@ textarea {
   width: 64px;
   height: 64px;
   margin-top: -32px;
+}
+
+.today-cards.alone .art-fold {
+  display: inline;
 }
 
 /* "Surprise me": a button a finger high, and in it a pill as high as the
@@ -3612,23 +3654,34 @@ textarea {
   color: var(--text);
 }
 
-/* the level: chips, Any first, each a radio button under its face. They
-   stand in lines as words do, and where the browser knows how the lines
-   are of a like length (three and three, or two, two and two), so no chip
-   is left alone on the last */
+/* the level: chips, Any first, each a radio button under its face, on a
+   grid of equal columns that reach both edges of the part: three where
+   the longest name fits one, two where it does not, one under the other
+   on a phone zoomed far in; and on a desk, where the six fit side by
+   side, one row, each chip as wide as its name and its share of what is
+   left over (AimForRating.tsx, useChipColumns) */
 .aim-levels {
-  margin: 0 calc(-1 * var(--gap-2)) calc(-1 * var(--gap-2)) 0;
-  line-height: 0;
-  text-wrap: balance;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-2);
+}
+
+.aim-levels[data-columns='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.aim-levels[data-columns='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.aim-levels[data-columns='6'] {
+  grid-template-columns: repeat(6, auto);
 }
 
 .aim-chip {
   position: relative;
-  display: inline-flex;
+  display: flex;
   min-width: 0;
-  max-width: calc(100% - var(--gap-2));
-  margin: 0 var(--gap-2) var(--gap-2) 0;
-  vertical-align: top;
 }
 
 .aim-chip input {
@@ -3642,13 +3695,16 @@ textarea {
   cursor: pointer;
 }
 
+/* a dot and a name, at the chip's left in every chip: the dots stand
+   under each other from row to row, as the levels' do in the list above */
 .aim-chip-face {
-  display: inline-flex;
+  flex: 1 1 auto;
+  display: flex;
   align-items: center;
   gap: var(--gap-2);
   min-width: 0;
   min-height: 36px;
-  padding: var(--gap-1) var(--gap-3);
+  padding: var(--gap-1) var(--gap-2);
   border: 1px solid var(--box-edge);
   border-radius: 999px;
   background: var(--bg-soft);
@@ -3661,6 +3717,19 @@ textarea {
 .aim-chip .level-dot,
 .spread-name .level-dot {
   flex: none;
+}
+
+/* (Any's dot: the neutral ink the dial lights the whole scale with) */
+.aim-chip .level-dot {
+  background: var(--dot, var(--muted));
+}
+
+/* (a name is one word, whole: the columns are counted by its width) */
+.aim-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* the chosen chip: a heavier edge in the text's own ink, never a colour alone */
@@ -3682,8 +3751,7 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  /* (the scale's last figure hangs a little under the dial: room for it over the number) */
-  gap: var(--gap-3) var(--gap-5);
+  gap: var(--gap-2) var(--gap-5);
   margin-top: var(--gap-2);
 }
 
@@ -3759,12 +3827,17 @@ textarea {
   stroke-width: 1.2;
 }
 
+/* a figure beside the track stands on its baseline, held by the corner
+   nearest the hub; the two ends' figures hang under the ends of the track
+   (aim.ts, figurePlace) */
 .aim-figure {
   fill: var(--muted);
   font-size: 11.5px;
   font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: central;
+}
+
+.aim-figure.end {
+  dominant-baseline: hanging;
 }
 
 .aim-hand {
@@ -3902,12 +3975,15 @@ textarea {
   color: var(--text);
 }
 
+/* (as high as its button from the first frame of a search: nothing under
+   it moves when the first closest brings the button) */
 .aim-found {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap-2) var(--gap-3);
+  min-height: 44px;
   margin-top: var(--gap-2);
 }
 
@@ -3943,19 +4019,47 @@ textarea {
 /* the chart behind the ⓘ: where each level's ratings lie, a row a level
    on the dial's own scale */
 .aim-chart {
-  margin: 0 0 var(--gap-3);
+  margin: var(--gap-4) 0 0;
   padding: var(--gap-3);
+  /* (brought into view when it opens, with a little room over it) */
+  scroll-margin: var(--gap-3) 0;
   border: 1px solid var(--box-edge);
   border-radius: var(--box-radius);
   background: var(--bg-soft);
 }
 
-.aim-chart-title {
+/* its title, and at the right the button that closes it: small to the
+   eye, a finger's room to the touch, as the ⓘ that opened it */
+.aim-chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-2);
   margin: 0 0 var(--gap-2);
+}
+
+.aim-chart-title {
+  min-width: 0;
   color: var(--text);
   font-size: var(--size-line);
   font-weight: 700;
   line-height: 18px;
+}
+
+.aim-chart-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -9px -9px -9px 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: var(--size-name);
+  line-height: 1;
+  cursor: pointer;
 }
 
 /* (room above the rows for the aim's own figure) */
@@ -4102,11 +4206,15 @@ textarea {
   white-space: nowrap;
 }
 
+.spread-axis span.start {
+  transform: none;
+}
+
 .spread-axis span.end {
   transform: translateX(-100%);
 }
 
-/* under 360 px the axis has no room for 2000 beside 4000+ in a wide typeface */
+/* under 360 px the axis has no room for 300 beside 200 at its start, nor for 2000 beside 4000+ at its end, in a wide typeface */
 @media (max-width: 359.98px) {
   .spread-axis span.close {
     display: none;
@@ -4157,7 +4265,8 @@ textarea {
 }
 
 @media (hover: hover) {
-  .aim-info:hover {
+  .aim-info:hover,
+  .aim-chart-close:hover {
     color: var(--text);
   }
 
@@ -4184,6 +4293,12 @@ textarea {
     margin: -14px -10px -14px 0;
   }
 
+  .aim-chart-close {
+    width: 44px;
+    height: 44px;
+    margin: -13px -13px -13px 0;
+  }
+
   .aim-chip-face,
   .aim-play {
     min-height: 44px;
@@ -4201,10 +4316,6 @@ textarea {
   .spread-nums,
   .aim-chart-title {
     overflow-wrap: anywhere;
-  }
-
-  .aim-chip-face {
-    padding: var(--gap-1) var(--gap-2);
   }
 
   .aim-play {
@@ -4233,9 +4344,9 @@ textarea {
     gap: 2px 10px;
   }
 
-  /* the dial is small here: two of its figures, larger, and three of the chart's axis */
+  /* the dial is small here: three of its figures, the two ends and 1000, larger; and the two ends of the chart's axis */
   .aim-figure {
-    font-size: 24px;
+    font-size: 15px;
   }
 
   .aim-figure.minor,
@@ -4256,11 +4367,23 @@ textarea {
   }
 
   .today-card {
-    align-items: center;
-    padding-right: 88px;
     --art-fade: none;
     --art-daily: 0.4;
     --art-door: 1;
+  }
+
+  /* (the motif is whole around the door, at the right, and a texture under the words, at the left; the lights hang over both) */
+  .today-card .advent-motif[data-art] {
+    --motif-fade: linear-gradient(to right, rgba(0, 0, 0, 0.15) 40%, #000 80%);
+  }
+
+  .today-card .advent-motif[data-art='lights'] {
+    --motif-fade: none;
+  }
+
+  .today-card {
+    align-items: center;
+    padding-right: 88px;
   }
 
   .daily-art {
@@ -4276,7 +4399,13 @@ textarea {
     right: 20px;
     top: 50%;
     bottom: auto;
+    width: 48px;
+    height: 60px;
     margin-top: -30px;
+  }
+
+  .art-fold {
+    display: inline;
   }
 }
 
@@ -4321,11 +4450,23 @@ textarea {
   }
 
   .today-card {
-    align-items: center;
-    padding-right: 88px;
     --art-fade: none;
     --art-daily: 0.4;
     --art-door: 1;
+  }
+
+  /* (the motif is whole around the door, at the right, and a texture under the words, at the left; the lights hang over both) */
+  .today-card .advent-motif[data-art] {
+    --motif-fade: linear-gradient(to right, rgba(0, 0, 0, 0.15) 40%, #000 80%);
+  }
+
+  .today-card .advent-motif[data-art='lights'] {
+    --motif-fade: none;
+  }
+
+  .today-card {
+    align-items: center;
+    padding-right: 88px;
   }
 
   .daily-art {
@@ -4341,7 +4482,13 @@ textarea {
     right: 20px;
     top: 50%;
     bottom: auto;
+    width: 48px;
+    height: 60px;
     margin-top: -30px;
+  }
+
+  .art-fold {
+    display: inline;
   }
 }
 
@@ -4360,26 +4507,46 @@ textarea {
   .today-cards.alone .today-card {
     align-items: flex-start;
     padding: var(--gap-2);
-    --art-fade: linear-gradient(120deg, rgba(0, 0, 0, 0.12) 16%, #000 82%);
-    --art-daily: 0.34;
-    --art-door: 0.65;
+    --art-fade: linear-gradient(125deg, rgba(0, 0, 0, 0.3) 20%, #000 85%);
+    --art-daily: var(--watermark-daily, 0.14);
+    --art-door: var(--watermark-door, 0.26);
+    --motif-fade: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22));
+  }
+
+  .today-card .advent-motif[data-art] {
+    --motif-fade: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22));
+  }
+
+  .today-card .advent-motif[data-art='lights'] {
+    --motif-fade: linear-gradient(to bottom, #000 10px, rgba(0, 0, 0, 0.12) 18px);
+  }
+
+  .today-card .advent-motif[data-art='firs'] {
+    --motif-fade: linear-gradient(to top, #000 4px, rgba(0, 0, 0, 0.15) 14px);
   }
 
   .daily-art,
   .today-cards.alone .daily-art {
-    right: -6px;
+    right: -40px;
     top: auto;
-    bottom: -14px;
-    width: 80px;
-    height: 80px;
+    bottom: -44px;
+    width: 176px;
+    height: 176px;
     margin: 0;
   }
 
   .advent-door-art {
-    right: 6px;
+    right: -22px;
     top: auto;
-    bottom: -6px;
+    bottom: -46px;
+    width: 128px;
+    height: 160px;
     margin: 0;
+  }
+
+  .art-fold,
+  .today-cards.alone .art-fold {
+    display: none;
   }
 
   .surprise-btn {
@@ -7796,6 +7963,12 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   border-radius: 10px;
   background: #000;
   margin-bottom: 8px;
+}
+
+/* Snap and Cancel, under the camera's picture in New game and in Import: a finger's room each */
+.scan-camera .hint-actions button {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .scan-check {

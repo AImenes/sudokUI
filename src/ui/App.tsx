@@ -453,6 +453,8 @@ export default function App() {
   const { font, toggleTheme, showTimer, showPoodle, hideMarks, lang } = useSettings();
   // the difficulty is hidden by the setting, or for this game by its own mark (Surprise me: gameStore.ts, ratingHidden)
   const hideRating = useRatingHidden();
+  // the player's own setting, apart from a game's own mark (Surprise me)
+  const ownHideRating = useSettings((s) => s.hideRating);
   const t = useT();
   const { start, genState, cancel } = useNewGame();
   // this page holds the play, or plays alone (src/state/play.ts): only then
@@ -1557,6 +1559,8 @@ export default function App() {
             }}
             // what the calendar offers on the day is the menu's to ask (src/content/season.ts, calendarOffer)
             today={today}
+            // a game Surprise me picked, its level still secret and not by the player's own setting: the menu says how to see it
+            secret={!!info?.secret && !won && !ownHideRating}
             onAdvent={() => setDialog('advent')}
             onImport={openImport}
             // Aim for a rating: the puzzle it found, or the closest the player took, an ordinary game

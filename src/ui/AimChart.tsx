@@ -7,11 +7,11 @@
 // spread (src/content/ratingSpread.json) on the dial's own scale (aim.ts).
 import React from 'react';
 import { Level, LEVELS } from '../engine/ratings';
-import { AIM_TOP } from '../engine/aim';
+import { AIM_TOP, AIM_WITHIN, AIM_WITHIN_PER_CENT } from '../engine/aim';
 import { SPREAD, stretchOf } from '../content/ratingSpread';
 import { useT } from '../content/i18n';
 import { softHyphens } from '../content/softHyphens';
-import { AIM_TICKS, CURVE_SLICES, aimPlace, spreadCurve, figure, spoken } from './aim';
+import { AIM_LOW, AIM_TICKS, CURVE_SLICES, aimPlace, spreadCurve, figure, spoken } from './aim';
 
 /** a level's curve as an SVG path over its row: the measured spread on the dial's scale, the row's full height at the level's peak */
 function curvePath(level: Level): { area: string; line: string } {
@@ -45,13 +45,23 @@ const pct = (place: number) => `${(100 * place).toFixed(2)}%`;
  * as a tick with the figure beside the name, the stretch that may be
  * aimed at as a bar under the curve, and the rating now aimed at as one
  * line through every row. The drawing is hidden from a screen reader,
- * which is given the same figures as a sentence a level.
+ * which is given the same figures as a sentence a level. It stands under
+ * the part's controls, which may be out of sight above it by then: it has
+ * a button of its own to close it by (`onClose`).
  */
-export function AimChart({ id, title, level, rating }: { id: string; title: string; level: Level | null; rating: number }) {
+export const AimChart = React.forwardRef<HTMLElement, { id: string; title: string; level: Level | null; rating: number; onClose: () => void }>(function AimChart(
+  { id, title, level, rating, onClose },
+  ref
+) {
   const t = useT();
   return (
-    <figure className="aim-chart" id={id} aria-label={title}>
-      <figcaption className="aim-chart-title">{softHyphens(title)}</figcaption>
+    <figure ref={ref} className="aim-chart" id={id} aria-label={title}>
+      <div className="aim-chart-head">
+        <figcaption className="aim-chart-title">{softHyphens(title)}</figcaption>
+        <button className="aim-chart-close" aria-label={t('Close the chart')} onClick={onClose}>
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
       <ul className="sr-only">
         {LEVELS.map((l) => {
           const p = SPREAD.levels[l].percentiles;
@@ -103,7 +113,7 @@ export function AimChart({ id, title, level, rating }: { id: string; title: stri
         </div>
         <div className="spread-axis">
           {AIM_TICKS.filter((tick) => tick.label).map(({ rating: at }) => (
-            <span key={at} className={at >= AIM_TOP ? 'end' : at === 200 || at === 500 ? undefined : at === 2000 ? 'minor close' : 'minor'} style={{ left: pct(aimPlace(at)) }}>
+            <span key={at} className={at >= AIM_TOP ? 'end' : at <= AIM_LOW ? 'start' : at === 500 || at === 1000 ? 'minor' : 'minor close'} style={{ left: pct(aimPlace(at)) }}>
               {figure(at)}
             </span>
           ))}
@@ -132,9 +142,19 @@ export function AimChart({ id, title, level, rating }: { id: string; title: stri
         )}
       </p>
       <p className="new-note">
-        {softHyphens(t('With a level chosen, the dial lights the stretch where 99 in 100 of that level’s puzzles are rated: the aim stays inside it'))}
+        {softHyphens(t('With a level chosen, the dial lights where that level’s puzzles are rated, short of the rare ends a search seldom reaches: the aim stays inside it'))}
+      </p>
+      <p className="new-note">
+        {softHyphens(
+          t('"{find}" takes a puzzle rated within {within} of the aim; above {from}, within {percent}% of it', {
+            find: t('Find a puzzle'),
+            within: AIM_WITHIN,
+            percent: AIM_WITHIN_PER_CENT,
+            from: (100 * AIM_WITHIN) / AIM_WITHIN_PER_CENT
+          })
+        )}
       </p>
       <p className="new-note">{softHyphens(t('Measured on {n} puzzles from sudokUI’s own generator', { n: SPREAD.sample.toLocaleString(t.locale) }))}</p>
     </figure>
   );
-}
+});

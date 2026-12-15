@@ -1,29 +1,30 @@
 // The dial of New game's "Aim for a rating" as numbers alone
-// (docs/new-game.md): one rating scale from the lowest rating measured to
-// 4000 and above, where a rating stands on it, which ratings a level
-// allows, and the curves of the chart behind the ⓘ. Kept apart from
-// React, as dial.ts is, so the scale, the stretches and the clamp are
-// tested without a browser.
+// (docs/new-game.md): one rating scale from where the lowest level's
+// stretch opens to 4000 and above, where a rating stands on it, which
+// ratings a level allows, and the curves of the chart behind the ⓘ. Kept
+// apart from React, as dial.ts is, so the scale, the stretches and the
+// clamp are tested without a browser.
 //
 // The scale is logarithmic. The ratings crowd at the low end: of 100,000
 // generated puzzles half are rated 382 or less and three quarters 668 or
 // less (scripts/measure-ratings.ts, src/content/ratingSpread.json). On a
-// linear scale from 180 to 4000 those are the first 5% and 13% of the
-// dial, and Easy's whole stretch 8% of it; on a square-root scale 12% and
-// 25%, Easy 16%. On the logarithmic scale half the puzzles have the first
-// quarter of the dial and three quarters of them 42% of it, and each
-// level's stretch is between a quarter and two fifths of the dial (Easy
-// 30%, Medium 36%, Hard 43%, Unfair 35%, Extreme 26%), so a level chosen
-// always lights a stretch wide enough to drag in. The price is the far
-// end: ten points are 2.8 degrees at 200 and a sixth of a degree at 3500,
-// where the number field and the keys set the tens.
+// linear scale from 200 to 4000 those are the first 5% and 12% of the
+// dial, and Easy's whole stretch 8% of it; on a square-root scale 11% and
+// 24%, Easy 17%. On the logarithmic scale half the puzzles have the first
+// fifth of the dial and three quarters of them two fifths of it, and each
+// level's stretch is between a quarter and nine twentieths of the dial
+// (Easy 31%, Medium 37%, Hard 44%, Unfair 29%, Extreme 27%), so a level
+// chosen always lights a stretch wide enough to drag in. The price is the
+// far end: ten points are 2.9 degrees at 200 and a sixth of a degree at
+// 3500, where the number field and the keys set the tens (and where the
+// search takes a wider window: src/engine/aim.ts, aimWithin).
 import { Level, LEVELS } from '../engine/ratings';
 import { AIM_STEP, AIM_TOP } from '../engine/aim';
-import { SPREAD, RatingSpread, stretchOf, lowestMeasured } from '../content/ratingSpread';
+import { SPREAD, RatingSpread, stretchOf, scaleStart } from '../content/ratingSpread';
 import type { Translator } from '../content/i18n';
 
-/** where the scale starts: the lowest rating measured in any level, in tens */
-export const AIM_LOW = lowestMeasured();
+/** where the scale starts: where the lowest level's stretch opens (Easy's, at 200), so no aim on it is out of a search's reach */
+export const AIM_LOW = scaleStart();
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
@@ -47,11 +48,12 @@ export const aimAngle = (rating: number): number => 180 * aimPlace(rating);
 
 /**
  * The scale's ticks: round ratings, the named ones (`label`) spaced so
- * their figures never touch on a phone's dial. The last is the scale's
- * end, shown as "4000+".
+ * their figures never touch on a phone's dial. The first is the scale's
+ * start and the last its end, shown as "4000+": the two ends of the track
+ * are their marks, and their figures stand under them.
  */
 export const AIM_TICKS: { rating: number; label: boolean }[] = [
-  { rating: 200, label: true },
+  { rating: AIM_LOW, label: true },
   { rating: 300, label: true },
   { rating: 400, label: false },
   { rating: 500, label: true },
@@ -93,14 +95,14 @@ export const aimAtAngle = (deg: number, level: Level | null): number => clampAim
 
 /**
  * The dial's geometry, in the SVG's own units (its viewBox is 300 by
- * 164): the centre, the track's radius and its band, the needle's reach,
- * the knob on the track that is dragged, the hub, and how far out the
- * ticks' figures stand. In the family of the top bar's gauge (dial.ts,
- * DIAL), three times its size.
+ * 176): the centre, the track's radius and its band, the needle's reach,
+ * the knob on the track that is dragged, the hub, how far the ticks reach
+ * out of the track, and how far from the track every figure stands. In
+ * the family of the top bar's gauge (dial.ts, DIAL), three times its size.
  */
 export const AIM_DIAL = {
   width: 300,
-  height: 164,
+  height: 176,
   cx: 150,
   cy: 146,
   r: 106,
@@ -108,10 +110,31 @@ export const AIM_DIAL = {
   needle: 92,
   knob: 10,
   hub: 7,
-  labels: 127,
+  /** a tick starts this far out of the track and is this long, a named one longer */
+  tick: { gap: 2, short: 3, long: 6 },
+  /** from the track's edge to the nearest point of a figure: clear of the ticks, and of the knob at an end */
+  figures: 14,
   /** half the width of the ring a finger may take hold of, around the track */
-  grip: 26
+  grip: 26,
+  /** how far under the hub's line the ring reaches, at the two ends */
+  foot: 18
 } as const;
+
+/**
+ * Where a tick's figure stands. All of them one distance from the track
+ * (AIM_DIAL.figures), whatever the typeface: a figure beside the track is
+ * held by the corner nearest the hub (its baseline's end, or its middle
+ * at the top of the dial), and the figures of the scale's two ends hang
+ * under the ends of the track, the same way both, as mirror images.
+ */
+export function figurePlace(rating: number): { x: number; y: number; anchor: 'start' | 'middle' | 'end'; hang: boolean } {
+  const { cx, cy, r, band, figures } = AIM_DIAL;
+  const end = rating <= AIM_LOW || rating >= AIM_TOP;
+  if (end) return { x: rating >= AIM_TOP ? cx + r : cx - r, y: cy + figures, anchor: 'middle', hang: true };
+  const [x, y] = aimPoint(aimAngle(rating), r + band / 2 + figures);
+  const side = (x - cx) / (r + band / 2 + figures);
+  return { x, y, anchor: side < -0.3 ? 'end' : side > 0.3 ? 'start' : 'middle', hang: false };
+}
 
 /** a point of the dial at an angle and a radius, in the SVG's units */
 export function aimPoint(deg: number, r: number = AIM_DIAL.r): [number, number] {
@@ -140,9 +163,9 @@ export function angleOfPoint(x: number, y: number, box: { left: number; top: num
  * dialog's, to scroll with.
  */
 export function gripPath(): string {
-  const { width, height, cx, r, grip } = AIM_DIAL;
+  const { width, height, cx, cy, r, grip } = AIM_DIAL;
   const pts: [number, number][] = [];
-  const foot = height;
+  const foot = cy + AIM_DIAL.foot;
   pts.push([cx - r - grip, foot]);
   for (let deg = 0; deg <= 180; deg += 10) pts.push(aimPoint(deg, r + grip));
   pts.push([cx + r + grip, foot], [cx + r - grip, foot]);

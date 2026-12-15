@@ -301,8 +301,9 @@ const CameraIcon = () =>
  *   (src/content/season.ts, calendarOffer).
  * - Pick a level: HoDoKu's five levels in one list, Beginner and
  *   Nightmare, sudokUI's own ranges, under the levels they lie in, every
- *   row tagged with whose it is; and Surprise me in the heading's row,
- *   whose game keeps its level secret (gameStore.ts, GameInfo.secret).
+ *   row tagged with whose it is; Surprise me in the heading's row, whose
+ *   game keeps its level secret (gameStore.ts, GameInfo.secret); and under
+ *   the list two quiet lines, on the nested rows and on that button.
  * - Aim for a rating: a level and a rating, two controls, and a search
  *   for a puzzle of both (AimForRating.tsx).
  * - Your own puzzle: typed in, pasted (the Import dialog, opened at its
@@ -325,7 +326,8 @@ export function NewGameDialog({
   onAdvent,
   onKept,
   onImport,
-  onAimed
+  onAimed,
+  secret
 }: {
   onClose: () => void;
   onStart: (level: LevelPick) => void;
@@ -342,6 +344,8 @@ export function NewGameDialog({
   onImport: (via: ImportWay) => void;
   /** Aim for a rating found a puzzle, or the player took the closest: it is to be played */
   onAimed: (entry: PoolEntry) => void;
+  /** the game on the board keeps its level secret by Surprise me's mark, and the player's own setting does not hide it: the menu says how to see it */
+  secret?: boolean;
 }) {
   const t = useT();
   const loc = useLearnLocale();
@@ -384,14 +388,24 @@ export function NewGameDialog({
     </button>
   );
   const tiles = scan.canCamera ? 4 : 3;
-  const surpriseLine = t('{surprise}: any level, kept secret. Switch off "{setting}" in {settings} to see it', {
-    surprise: t('Surprise me'),
-    setting: t('Hide difficulty while playing'),
-    settings: t('Settings')
-  });
+  // what Surprise me does, in one short line; how to see the level after
+  // all is told where the secret is met: the menu the hidden level in the
+  // top bar opens says it first of all (`secret`), and so do Settings and
+  // the help
+  const surpriseLine = t('{surprise}: any level, kept secret', { surprise: t('Surprise me') });
 
   return (
     <Modal title={t('New game')} onClose={onClose} className="new-dialog">
+      {secret && (
+        <p className="new-note new-secret">
+          {softHyphens(
+            t('This game’s level is secret. Switch off "{setting}" in {settings} to see it', {
+              setting: t('Hide difficulty while playing'),
+              settings: t('Settings')
+            })
+          )}
+        </p>
+      )}
       <section className="new-section" aria-labelledby={`${id}today`}>
         <h4 className="new-heading" id={`${id}today`}>
           {t('Today||the heading over the daily puzzle and the advent calendar')}
@@ -438,13 +452,6 @@ export function NewGameDialog({
             </span>
           </button>
         </div>
-        {/* the button's line, for the eye (a long word may break at its
-            syllables on a narrow phone) and, whole, as what a screen reader
-            is told of the button */}
-        <p className="new-note surprise-note">{softHyphens(surpriseLine)}</p>
-        <span id={`${id}surprise`} hidden>
-          {surpriseLine}
-        </span>
         <ul className="level-rows">
           {LEVELS.map((level) => {
             const own = TABLE_ORDER.filter((p) => p !== level && pickLevel(p) === level);
@@ -462,14 +469,22 @@ export function NewGameDialog({
             );
           })}
         </ul>
-        <p className="new-note">
-          {t('{beginner} and {nightmare} are sudokUI’s own ranges inside HoDoKu’s {easy} and {extreme}', {
-            beginner: t.level('Beginner'),
-            nightmare: t.level('Nightmare'),
-            easy: t.level('Easy'),
-            extreme: t.level('Extreme')
-          })}
-        </p>
+        {/* the part's foot, two quiet lines: whose the two nested rows are,
+            and what the button in the heading does (the line is also what a
+            screen reader is told of that button) */}
+        <div className="new-foot">
+          <p className="new-note">
+            {t('{beginner} and {nightmare} are sudokUI’s own ranges inside HoDoKu’s {easy} and {extreme}', {
+              beginner: t.level('Beginner'),
+              nightmare: t.level('Nightmare'),
+              easy: t.level('Easy'),
+              extreme: t.level('Extreme')
+            })}
+          </p>
+          <p className="new-note" id={`${id}surprise`}>
+            {surpriseLine}
+          </p>
+        </div>
       </section>
 
       <AimSection onPlay={onAimed} />

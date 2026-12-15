@@ -6,23 +6,25 @@
 // puzzle needs and the rating from all the work in it, so the two are two
 // controls:
 //
-// - the level: a row of chips, Any first, a radio group;
+// - the level: chips, Any first, a radio group, on a grid of equal columns
+//   that reach both edges of the part (useChipColumns);
 // - the rating: a half-circle dial on one neutral scale (aim.ts) with a
 //   needle to drag, a slider under it for the keyboard and for screen
 //   readers, and a number field with − and +. With a level chosen the dial
 //   lights the stretch of ratings that level allows (ratingSpread.ts,
 //   stretchOf), and the needle, the field and the keys stay inside it;
-// - the ⓘ in the heading opens, in place, a chart of where each level's
-//   ratings lie, drawn from the measured spread;
+// - the ⓘ in the heading opens, in place and under the controls (nothing
+//   above it moves), a chart of where each level's ratings lie, drawn from
+//   the measured spread;
 // - Find a puzzle searches for one of that level rated within ten of the
-//   aim (src/state/aimSearch.ts).
-import React, { useRef, useState } from 'react';
+//   aim, or within 2% of it above 500 (src/state/aimSearch.ts).
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Level, LEVELS } from '../engine/ratings';
 import { Aim, AIM_STEP, AIM_TOP } from '../engine/aim';
 import type { PoolEntry } from '../engine/worker';
 import { useT, Translator } from '../content/i18n';
 import { softHyphens } from '../content/softHyphens';
-import { AIM_DIAL, AIM_TICKS, aimAngle, aimAtAngle, aimPoint, aimRange, angleOfPoint, clampAim, gripPath, figure, spoken } from './aim';
+import { AIM_DIAL, AIM_LOW, AIM_TICKS, aimAngle, aimAtAngle, aimPoint, aimRange, angleOfPoint, clampAim, figurePlace, gripPath, figure, spoken } from './aim';
 import { AimChart } from './AimChart';
 import { AimFind } from './AimFind';
 
@@ -61,7 +63,7 @@ function AimDial({ level, rating, onChange, label, valueText }: { level: Level |
   const range = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [lo, hi] = aimRange(level);
-  const { cx, cy, r, band, needle, knob, hub, labels } = AIM_DIAL;
+  const { cx, cy, r, band, needle, knob, hub, tick } = AIM_DIAL;
 
   const point = (e: React.PointerEvent) => {
     const box = svg.current?.getBoundingClientRect();
@@ -105,15 +107,16 @@ function AimDial({ level, rating, onChange, label, valueText }: { level: Level |
         <path className="aim-lit" d={arcPath(aimAngle(lo), aimAngle(hi))} strokeWidth={band} />
         {AIM_TICKS.map(({ rating: at, label: named }) => {
           const deg = aimAngle(at);
-          const [x1, y1] = aimPoint(deg, r + band / 2 + 2);
-          const [x2, y2] = aimPoint(deg, r + band / 2 + (named ? 8 : 5));
-          // the figures stand outside the track; the last, the scale's end, under it
-          const [tx, ty] = at >= AIM_TOP ? [cx + r, cy + 17] : aimPoint(deg, labels);
+          // the track's two ends are their own marks
+          const end = at <= AIM_LOW || at >= AIM_TOP;
+          const [x1, y1] = aimPoint(deg, r + band / 2 + tick.gap);
+          const [x2, y2] = aimPoint(deg, r + band / 2 + tick.gap + (named ? tick.long : tick.short));
+          const at0 = named ? figurePlace(at) : null;
           return (
             <g key={at}>
-              {at < AIM_TOP && <line className="aim-tick" x1={x1} y1={y1} x2={x2} y2={y2} />}
-              {named && (
-                <text className={`aim-figure${at === 1000 || at >= AIM_TOP ? '' : ' minor'}`} x={tx} y={ty}>
+              {!end && <line className="aim-tick" x1={x1} y1={y1} x2={x2} y2={y2} />}
+              {at0 && (
+                <text className={`aim-figure${at0.hang ? ' end' : at === 1000 ? '' : ' minor'}`} x={at0.x.toFixed(2)} y={at0.y.toFixed(2)} textAnchor={at0.anchor}>
                   {figure(at)}
                 </text>
               )}
@@ -147,6 +150,52 @@ function AimDial({ level, rating, onChange, label, valueText }: { level: Level |
   );
 }
 
+/**
+ * How the six chips stand: in one row where they fit side by side as wide
+ * as their words (a desk), else in three equal columns where the longest
+ * name fits one, else in two, else one under the other (a phone zoomed
+ * far in). Measured, since a name is as wide as the language and the
+ * phone's own typeface make it, before the first paint and whenever the
+ * part's width or a name's changes; whichever it is, every row reaches
+ * both edges of the part.
+ */
+function useChipColumns(box: React.RefObject<HTMLDivElement>, locale: string): 1 | 2 | 3 | 6 {
+  const [columns, setColumns] = useState<1 | 2 | 3 | 6>(3);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const px = (v: string) => parseFloat(v) || 0;
+    const measure = () => {
+      const faces = Array.from(el.querySelectorAll<HTMLElement>('.aim-chip-face'));
+      if (!faces.length) return;
+      const widths = faces.map((face) => {
+        const css = getComputedStyle(face);
+        const dot = face.querySelector<HTMLElement>('.level-dot');
+        const name = face.querySelector<HTMLElement>('.aim-chip-name');
+        // (the name as wide as its word, also where its chip is too narrow for it just now)
+        const word = name ? Math.max(name.getBoundingClientRect().width, name.scrollWidth) : 0;
+        return px(css.paddingLeft) + px(css.paddingRight) + px(css.borderLeftWidth) + px(css.borderRightWidth) + px(css.columnGap) + (dot?.offsetWidth ?? 0) + word;
+      });
+      const gap = px(getComputedStyle(el).columnGap);
+      const room = el.clientWidth;
+      const widest = Math.max(...widths);
+      const fits = (n: number) => n * widest + (n - 1) * gap <= room;
+      const sideBySide = widths.reduce((a, b) => a + b, 0) + (widths.length - 1) * gap <= room;
+      setColumns(sideBySide ? 6 : fits(3) ? 3 : fits(2) ? 2 : 1);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    el.querySelectorAll('.aim-chip-name').forEach((name) => watch.observe(name));
+    return () => watch.disconnect();
+  }, [box, locale]);
+  return columns;
+}
+
+/** at once where the player asked for reduced motion */
+const glide = (): ScrollBehavior => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
 export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
   const t = useT();
   const id = React.useId();
@@ -158,6 +207,26 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
   const [chart, setChart] = useState(false);
   const { level, rating } = aim;
   const [lo, hi] = aimRange(level);
+  const chips = useRef<HTMLDivElement>(null);
+  const columns = useChipColumns(chips, t.locale);
+  // the chart opens under the controls, where it may be out of sight: it is
+  // brought into view, only as far as that takes; closed by its own button,
+  // the view and the focus go back to the ⓘ that opened it
+  const info = useRef<HTMLButtonElement>(null);
+  const figureBox = useRef<HTMLElement>(null);
+  const back = useRef(false);
+  useEffect(() => {
+    if (chart) figureBox.current?.scrollIntoView?.({ block: 'nearest', behavior: glide() });
+    else if (back.current) {
+      info.current?.focus({ preventScroll: true });
+      info.current?.scrollIntoView?.({ block: 'nearest', behavior: glide() });
+    }
+    back.current = false;
+  }, [chart]);
+  const closeChart = () => {
+    back.current = true;
+    setChart(false);
+  };
 
   const setAim = (next: Aim, typed: number | null = null) => {
     lastAim = next;
@@ -186,11 +255,11 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
   const line =
     brought !== null
       ? level
-        ? t('{typed} is outside {level}: its puzzles are rated from {from} to {to}', { typed: brought, level: t.level(level), from, to })
+        ? t('{typed} is outside {level}: an aim there runs from {from} to {to}', { typed: brought, level: t.level(level), from, to })
         : t('{typed} is off the scale: it runs from {from} to {to}', { typed: brought, from, to })
       : level
-        ? t('{level} puzzles are rated from {from} to {to}', { level: t.level(level), from, to })
-        : t('Any level: ratings from {from} to {to}', { from, to });
+        ? t('{level}: an aim from {from} to {to}', { level: t.level(level), from, to })
+        : t('Any level: an aim from {from} to {to}', { from, to });
 
   return (
     // the part is named by its heading, as the others are; where the heading's long word carries soft hyphens for a narrow screen (Norwegian), by its plain words
@@ -199,18 +268,18 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
         <h4 className="new-heading" id={`${id}aim`}>
           {shown}
         </h4>
-        <button className="aim-info" aria-label={chartTitle} aria-expanded={chart} aria-controls={`${id}chart`} onClick={() => setChart(!chart)}>
+        <button ref={info} className="aim-info" aria-label={chartTitle} aria-expanded={chart} aria-controls={`${id}chart`} onClick={() => setChart(!chart)}>
           <span aria-hidden="true">ⓘ</span>
         </button>
       </div>
-      {chart && <AimChart id={`${id}chart`} title={chartTitle} level={level} rating={rating} />}
-      <div className="aim-levels" role="radiogroup" aria-label={t('Level')}>
+      <div ref={chips} className="aim-levels" data-columns={columns} role="radiogroup" aria-label={t('Level')}>
         {([null, ...LEVELS] as (Level | null)[]).map((l) => (
           <label key={l ?? 'any'} className="aim-chip" data-level={l ?? undefined}>
             <input type="radio" name={`${id}level`} checked={level === l} onChange={() => setLevel(l)} />
+            {/* a dot and a name, standing alike in every chip: the dot in the ink the dial lights the chip's stretch with, Any's the neutral one of the whole scale */}
             <span className="aim-chip-face">
-              {l && <i className="level-dot" aria-hidden="true" />}
-              {l ? t.level(l) : t('Any||any level: the first of the chips to choose a level by')}
+              <i className="level-dot" aria-hidden="true" />
+              <span className="aim-chip-name">{l ? t.level(l) : t('Any||any level: the first of the chips to choose a level by')}</span>
             </span>
           </label>
         ))}
@@ -262,6 +331,7 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
           <AimFind aim={aim} onPlay={onPlay} />
         </div>
       </div>
+      {chart && <AimChart ref={figureBox} id={`${id}chart`} title={chartTitle} level={level} rating={rating} onClose={closeChart} />}
     </section>
   );
 }
