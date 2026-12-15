@@ -3504,7 +3504,40 @@ textarea {
 }
 
 /* ---------- Aim for a rating (AimForRating.tsx): a level and a rating,
-   two controls ---------- */
+   two controls, and the chart of where each level's ratings lie ---------- */
+
+/* the heading and its ⓘ share a line; the heading's words may wrap under each other */
+.new-heading-row.aim-head {
+  flex-wrap: nowrap;
+}
+
+.aim-head .new-heading {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* small to the eye, a finger's room to the touch: it reaches into the
+   space around the heading's line */
+.aim-info {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -10px -8px -10px 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.aim-info[aria-expanded='true'] {
+  background: var(--bg-soft);
+  color: var(--text);
+}
 
 /* the level: chips, Any first, each a radio button under its face */
 .aim-levels {
@@ -3545,7 +3578,8 @@ textarea {
   line-height: 1.2;
 }
 
-.aim-chip .level-dot {
+.aim-chip .level-dot,
+.spread-name .level-dot {
   flex: none;
 }
 
@@ -3759,7 +3793,220 @@ textarea {
   font-weight: 600;
 }
 
+/* the chart behind the ⓘ: where each level's ratings lie, a row a level
+   on the dial's own scale */
+.aim-chart {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.24));
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.aim-chart-title {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* (room above the rows for the aim's own figure) */
+.spread-rows {
+  position: relative;
+  padding-top: 20px;
+}
+
+.spread-row + .spread-row {
+  margin-top: 8px;
+}
+
+/* (over the aim's line: the line passes behind a row's words, never through them) */
+.spread-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  line-height: 1.3;
+}
+
+.spread-head span {
+  background: var(--bg-soft);
+}
+
+/* the level's name in the text's ink: the dot and the curve carry its colour, the name says which it is */
+.spread-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 4px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.spread-nums {
+  color: var(--muted);
+  padding-left: 4px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.spread-plot {
+  position: relative;
+  height: 30px;
+  margin-top: 2px;
+  border-bottom: 1px solid rgba(128, 128, 160, 0.4);
+}
+
+.spread-curve {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spread-area {
+  fill: var(--dot);
+  fill-opacity: 0.3;
+}
+
+.spread-line {
+  fill: none;
+  stroke: var(--dot);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.spread-median {
+  position: absolute;
+  top: 4px;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+}
+
+/* the stretch that may be aimed at: a bar on the row's own line */
+.spread-stretch {
+  position: absolute;
+  bottom: -3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--dot);
+}
+
+.spread-row.chosen .spread-stretch {
+  bottom: -4px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+/* the rating aimed at: one line through every row, its figure at the top */
+.spread-aim {
+  position: absolute;
+  top: 0;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.spread-aim b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px 6px;
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.spread-aim b.left {
+  left: auto;
+  right: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+.spread-axis {
+  position: relative;
+  height: 15px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+}
+
+.spread-axis span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.spread-axis span.end {
+  transform: translateX(-100%);
+}
+
+.spread-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.spread-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spread-key i {
+  flex: none;
+}
+
+.key-median {
+  width: 2px;
+  height: 12px;
+  background: var(--text);
+}
+
+.key-stretch {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+
+.key-aim {
+  width: 2px;
+  height: 12px;
+  background: var(--accent);
+}
+
+.aim-chart .new-note {
+  margin: 8px 0 0;
+}
+
 @media (hover: hover) {
+  .aim-info:hover {
+    color: var(--text);
+  }
+
   .aim-chip input:not(:checked):hover + .aim-chip-face,
   .aim-step:not([aria-disabled='true']):hover {
     border-color: var(--accent);
@@ -3779,6 +4026,12 @@ textarea {
 
 /* a finger's room */
 @media (pointer: coarse) {
+  .aim-info {
+    width: 44px;
+    height: 44px;
+    margin: -14px -10px -14px 0;
+  }
+
   .aim-chip-face {
     min-height: 44px;
   }
@@ -3787,7 +4040,10 @@ textarea {
 /* zoomed to 150% or more (under 280 px): the stepper's buttons give the
    number their room, and no word leaves its chip or its line */
 @media (max-width: 279.98px) {
-  .aim-chip-face {
+  .aim-chip-face,
+  .spread-name,
+  .spread-nums,
+  .aim-chart-title {
     overflow-wrap: anywhere;
   }
 
@@ -3795,12 +4051,21 @@ textarea {
     padding: 5px 9px;
   }
 
+  .aim-chart {
+    padding: 10px 8px;
+  }
+
+  .spread-key {
+    gap: 2px 10px;
+  }
+
   /* the dial is small here: two of its figures, larger, and three of the chart's axis */
   .aim-figure {
     font-size: 24px;
   }
 
-  .aim-figure.minor {
+  .aim-figure.minor,
+  .spread-axis span.minor {
     display: none;
   }
 }

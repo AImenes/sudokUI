@@ -11,13 +11,16 @@
 //   needle to drag, a slider under it for the keyboard and for screen
 //   readers, and a number field with − and +. With a level chosen the dial
 //   lights the stretch of ratings that level allows (ratingSpread.ts,
-//   stretchOf), and the needle, the field and the keys stay inside it.
+//   stretchOf), and the needle, the field and the keys stay inside it;
+// - the ⓘ in the heading opens, in place, a chart of where each level's
+//   ratings lie, drawn from the measured spread.
 import React, { useRef, useState } from 'react';
 import { Level, LEVELS } from '../engine/ratings';
 import { Aim, AIM_STEP, AIM_TOP } from '../engine/aim';
 import { useT, Translator } from '../content/i18n';
 import { softHyphens } from '../content/softHyphens';
 import { AIM_DIAL, AIM_TICKS, aimAngle, aimAtAngle, aimPoint, aimRange, angleOfPoint, clampAim, gripPath, figure, spoken } from './aim';
+import { AimChart } from './AimChart';
 
 /** the aim as the menu was last left, for as long as the page lives: the menu opens on it again */
 let lastAim: Aim = { level: null, rating: 500 };
@@ -148,6 +151,7 @@ export function AimSection() {
   const [draft, setDraft] = useState<string | null>(null);
   /** a typed number that was brought to the nearest end of what the level allows */
   const [brought, setBrought] = useState<number | null>(null);
+  const [chart, setChart] = useState(false);
   const { level, rating } = aim;
   const [lo, hi] = aimRange(level);
 
@@ -170,6 +174,7 @@ export function AimSection() {
     setAim({ level, rating: to }, typed < lo || (typed > hi && hi < AIM_TOP) ? typed : null);
   };
 
+  const chartTitle = t('Where each level’s ratings lie');
   const from = lo;
   const to = figure(hi);
   const line =
@@ -183,9 +188,15 @@ export function AimSection() {
 
   return (
     <section className="new-section" aria-labelledby={`${id}aim`}>
-      <h4 className="new-heading" id={`${id}aim`}>
-        {t('Aim for a rating')}
-      </h4>
+      <div className="new-heading-row aim-head">
+        <h4 className="new-heading" id={`${id}aim`}>
+          {t('Aim for a rating')}
+        </h4>
+        <button className="aim-info" aria-label={chartTitle} aria-expanded={chart} aria-controls={`${id}chart`} onClick={() => setChart(!chart)}>
+          <span aria-hidden="true">ⓘ</span>
+        </button>
+      </div>
+      {chart && <AimChart id={`${id}chart`} title={chartTitle} level={level} rating={rating} />}
       <div className="aim-levels" role="radiogroup" aria-label={t('Level')}>
         {([null, ...LEVELS] as (Level | null)[]).map((l) => (
           <label key={l ?? 'any'} className="aim-chip" data-level={l ?? undefined}>

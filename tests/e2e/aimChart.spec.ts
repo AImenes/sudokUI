@@ -1,0 +1,275 @@
+/**
+ * The chart behind the ⓘ of "Aim for a rating" in a real browser on the
+ * production build (src/ui/AimChart.tsx, docs/new-game.md; the owner,
+ * December 2026: "Maybe have an (i) button [on] the aim where you can see
+ * the normal curve over which the difficulty label matches with rating"):
+ * it opens in place, a row a level on the dial's own scale, each row's
+ * curve, median and allowed stretch where the measurement puts them, the
+ * aim one line through all; the same figures as sentences for a screen
+ * reader; every look; every main phone, a laptop, a 320 px phone and one
+ * zoomed to 200%, in three languages.
+ */
+import { test, expect, Locator } from '@playwright/test';
+import { openApp, openAim, placeOf, slider, level, overflow } from './aimMenu';
+
+test.use({ serviceWorkers: 'block' });
+
+test.describe('the chart behind the ⓘ', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  /** the chart's rows as they are drawn: where the stretch, the median and the aim's line stand along each plot, as shares of its width */
+  const drawn = (aim: Locator) =>
+    aim.locator('.aim-chart').evaluate((chart) => {
+      const line = chart.querySelector('.spread-aim')!.getBoundingClientRect();
+      return [...chart.querySelectorAll<HTMLElement>('.spread-row')].map((row) => {
+        const plot = row.querySelector('.spread-plot')!.getBoundingClientRect();
+        const at = (x: number) => (x - plot.left) / plot.width;
+        const stretch = row.querySelector('.spread-stretch')!.getBoundingClientRect();
+        const median = row.querySelector('.spread-median')!.getBoundingClientRect();
+        const curve = row.querySelector<SVGPathElement>('.spread-line')!;
+        return {
+          level: row.dataset.level,
+          name: row.querySelector('.spread-name')!.textContent,
+          nums: row.querySelector('.spread-nums')!.textContent,
+          stretch: [at(stretch.left), at(stretch.right)],
+          median: at(median.left + median.width / 2),
+          aim: at(line.left + line.width / 2),
+          crossed: line.top <= plot.top && line.bottom >= plot.bottom,
+          curve: { length: curve.getTotalLength(), stroke: getComputedStyle(curve).stroke, fill: getComputedStyle(row.querySelector('.spread-area')!).fill },
+          dot: getComputedStyle(row.querySelector('.level-dot')!).backgroundColor
+        };
+      });
+    });
+
+  test('opens in place: a row a level on the dial’s scale, its curve, its median, its stretch, and the aim as one line through all', async ({ page }) => {
+    await openApp(page);
+    const { dialog, aim } = await openAim(page);
+    const info = aim.getByRole('button', { name: 'Where each level’s ratings lie' });
+    await expect(info).toHaveAttribute('aria-expanded', 'false');
+    await expect(aim.locator('.aim-chart')).toHaveCount(0);
+    await info.click();
+    await expect(info).toHaveAttribute('aria-expanded', 'true');
+    const chart = aim.getByRole('figure', { name: 'Where each level’s ratings lie' });
+    await expect(chart).toBeVisible();
+    expect(await info.getAttribute('aria-controls')).toBe(await chart.getAttribute('id'));
+    // in the part itself, between its heading and its chips: no second dialog
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    expect(await chart.evaluate((c) => c.parentElement === c.closest('section') && c.previousElementSibling!.classList.contains('aim-head') && c.nextElementSibling!.classList.contains('aim-levels'))).toBe(true);
+
+    const rows = await drawn(aim);
+    expect(rows.map((r) => r.name)).toEqual(['Easy', 'Medium', 'Hard', 'Unfair', 'Extreme']);
+    // the figures of the measurement, as the data file has them
+    expect(rows.map((r) => r.nums)).toEqual(['median 322 · 200 to 500', 'median 482 · 290 to 890', 'median 850 · 420 to 1570', 'median 1424 · 610 to 1800', 'median 2644 · 1800 to 4000+']);
+    const stretches = [[200, 500], [290, 890], [420, 1570], [610, 1800], [1800, 4000]];
+    const medians = [322, 482, 850, 1424, 2644];
+    rows.forEach((r, i) => {
+      expect(Math.abs(r.stretch[0] - placeOf(stretches[i][0])), `${r.name}: the stretch starts`).toBeLessThan(0.005);
+      expect(Math.abs(r.stretch[1] - placeOf(stretches[i][1])), `${r.name}: the stretch ends`).toBeLessThan(0.005);
+      expect(Math.abs(r.median - placeOf(medians[i])), `${r.name}: the median`).toBeLessThan(0.005);
+      // the aim, 500 now, is one line through every row
+      expect(Math.abs(r.aim - placeOf(500)), `${r.name}: the aim`).toBeLessThan(0.005);
+      expect(r.crossed, `${r.name}: crossed by the aim's line`).toBe(true);
+      // a curve is drawn, in the level's colour, which is its dot's and no other row's
+      expect(r.curve.length).toBeGreaterThan(40);
+      expect(r.curve.stroke).toBe(r.dot);
+      expect(r.curve.fill).toBe(r.dot);
+    });
+    expect(new Set(rows.map((r) => r.dot)).size).toBe(5);
+    await expect(chart.locator('.spread-aim b')).toHaveText('500');
+    await expect(chart.locator('.spread-axis span')).toHaveText(['200', '300', '500', '1000', '2000', '4000+']);
+    await expect(chart.locator('.spread-key span')).toHaveText(['median', 'what the dial lights', 'your aim']);
+
+    // the line follows the aim, and the level chosen is marked
+    await level(aim, 'Unfair').check();
+    await slider(aim).focus();
+    await page.keyboard.press('End');
+    const moved = await drawn(aim);
+    for (const r of moved) expect(Math.abs(r.aim - placeOf(1800))).toBeLessThan(0.005);
+    await expect(chart.locator('.spread-aim b')).toHaveText('1800');
+    await expect(chart.locator('.spread-row.chosen')).toHaveAttribute('data-level', 'Unfair');
+    await level(aim, 'Any').check();
+    await slider(aim).focus();
+    await page.keyboard.press('End');
+    await expect(chart.locator('.spread-aim b')).toHaveText('4000+');
+    await expect(chart.locator('.spread-row.chosen')).toHaveCount(0);
+
+    // its sentences: why the levels overlap, what the dial lights, where the figures come from
+    await expect(chart.locator('p.new-note')).toHaveText([
+      'A level is set by the hardest technique a puzzle needs, the rating by all the work in it, so the levels overlap: Hard puzzles may be rated lower than Medium ones',
+      'With a level chosen, the dial lights the stretch where 99 in 100 of that level’s puzzles are rated: the aim stays inside it',
+      'Measured on 100,000 puzzles from sudokUI’s own generator'
+    ]);
+    // the ⓘ is the part's first stop for the keyboard, before the level
+    await info.focus();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement!.getAttribute('type'))).toBe('radio');
+    // and it closes where it opened
+    await info.click();
+    await expect(info).toHaveAttribute('aria-expanded', 'false');
+    await expect(aim.locator('.aim-chart')).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+  });
+
+  test('for a screen reader the same figures are a sentence a level, and the drawing is not read', async ({ page }) => {
+    await openApp(page);
+    const { aim } = await openAim(page);
+    await aim.getByRole('button', { name: 'Where each level’s ratings lie' }).click();
+    const chart = aim.getByRole('figure');
+    await expect(chart.locator('.spread')).toHaveAttribute('aria-hidden', 'true');
+    await expect(chart.getByRole('listitem')).toHaveText([
+      'Easy: most puzzles are rated 222 to 412, half of them under 322. The aim can be set from 200 to 500',
+      'Medium: most puzzles are rated 372 to 666, half of them under 482. The aim can be set from 290 to 890',
+      'Hard: most puzzles are rated 580 to 1278, half of them under 850. The aim can be set from 420 to 1570',
+      'Unfair: most puzzles are rated 948 to 1732, half of them under 1424. The aim can be set from 610 to 1800',
+      'Extreme: most puzzles are rated 1910 to 4830, half of them under 2644. The aim can be set from 1800 to 4000 or above'
+    ]);
+    // nothing of the drawing is in the tree a screen reader walks
+    await expect(chart.getByText('what the dial lights')).toHaveCount(1);
+    expect(await chart.locator('.spread').evaluate((s) => s.querySelectorAll('button, a, input, [tabindex]').length)).toBe(0);
+  });
+
+  for (const theme of ['dark', 'light', 'rose', 'forest', 'christmas']) {
+    test(`in the ${theme} look: every name and figure at 4.5:1 on the chart’s ground, every curve and bar apart from it`, async ({ page }) => {
+      await openApp(page, { settings: { theme } });
+      const { aim } = await openAim(page);
+      await aim.getByRole('button', { name: 'Where each level’s ratings lie' }).click();
+      const seen = await aim.locator('.aim-chart').evaluate((chart) => {
+        const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+        const lum = (c: string) => {
+          const [r, g, b] = rgb(c).map((v) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const ratio = (a: string, b: string) => {
+          const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+          return (hi + 0.05) / (lo + 0.05);
+        };
+        const ground = getComputedStyle(chart).backgroundColor;
+        const text = [...chart.querySelectorAll<HTMLElement>('.aim-chart-title, .spread-name, .spread-nums, .spread-axis span, .spread-key span, p.new-note')].map((el) => ({
+          what: `${el.className} ${el.textContent!.slice(0, 16)}`,
+          ratio: ratio(getComputedStyle(el).color, ground)
+        }));
+        const flag = chart.querySelector<HTMLElement>('.spread-aim b')!;
+        const marks = [...chart.querySelectorAll<HTMLElement>('.spread-row')].map((row) => ({
+          level: row.dataset.level,
+          curve: ratio(getComputedStyle(row.querySelector('.spread-line')!).stroke, ground),
+          bar: ratio(getComputedStyle(row.querySelector('.spread-stretch')!).backgroundColor, ground),
+          median: ratio(getComputedStyle(row.querySelector('.spread-median')!).backgroundColor, ground)
+        }));
+        return {
+          text,
+          marks,
+          flag: ratio(getComputedStyle(flag).color, getComputedStyle(flag).backgroundColor),
+          line: ratio(getComputedStyle(chart.querySelector('.spread-aim')!).backgroundColor, ground)
+        };
+      });
+      for (const t of seen.text) expect(t.ratio, t.what).toBeGreaterThanOrEqual(4.5);
+      for (const m of seen.marks) {
+        expect(m.curve, `${m.level}: the curve`).toBeGreaterThanOrEqual(1.7);
+        expect(m.bar, `${m.level}: the bar`).toBeGreaterThanOrEqual(1.7);
+        expect(m.median, `${m.level}: the median`).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(seen.flag).toBeGreaterThanOrEqual(4.5);
+      expect(seen.line).toBeGreaterThanOrEqual(3);
+      // and the dial under it: its figures and its needle on the dialog's ground
+      const dial = await aim.locator('.aim-dial').evaluate((d) => {
+        const ground = getComputedStyle(d.closest('.modal')!).backgroundColor;
+        return { ground, figure: getComputedStyle(d.querySelector('.aim-figure')!).fill, needle: getComputedStyle(d.querySelector('.aim-needle')!).stroke };
+      });
+      expect(dial.figure).not.toBe(dial.ground);
+      expect(dial.needle).not.toBe(dial.ground);
+    });
+  }
+});
+
+test.describe('on the main phones', () => {
+  for (const [width, height] of [
+    [360, 640],
+    [360, 800],
+    [375, 667],
+    [390, 844],
+    [393, 852],
+    [412, 915],
+    [430, 932]
+  ]) {
+    test.describe(`${width}x${height}`, () => {
+      test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+      for (const lang of ['en', 'nb', 'es'] as const) {
+        test(`${lang}: the ⓘ a finger’s size, the chart inside the dialog, a row’s name and figures apart, the axis’ figures apart`, async ({ page }) => {
+          await openApp(page, { lang });
+          const { dialog, aim } = await openAim(page, lang);
+          const info = (await aim.locator('.aim-info').boundingBox())!;
+          expect(info.width).toBeGreaterThanOrEqual(44);
+          expect(info.height).toBeGreaterThanOrEqual(44);
+          // the chart: a row's name and its figures side by side, never over each other, the plot the chart's whole width
+          await aim.locator('.aim-info').tap();
+          await expect(aim.locator('.aim-chart')).toBeVisible();
+          expect(await overflow(dialog)).toEqual([]);
+          const heads = await aim.locator('.spread-head').evaluateAll((all) =>
+            all.map((h) => {
+              const [name, nums] = [h.querySelector('.spread-name')!.getBoundingClientRect(), h.querySelector('.spread-nums')!.getBoundingClientRect()];
+              return { apart: name.right <= nums.left + 0.5 || name.bottom <= nums.top + 0.5, size: parseFloat(getComputedStyle(h.querySelector('.spread-nums')!).fontSize) };
+            })
+          );
+          expect(heads).toHaveLength(5);
+          for (const h of heads) {
+            expect(h.apart).toBe(true);
+            expect(h.size).toBeGreaterThanOrEqual(11);
+          }
+          const plot = (await aim.locator('.spread-plot').first().boundingBox())!;
+          expect(plot.width).toBeGreaterThanOrEqual(width - 32 - 32 - 32);
+          // the axis' figures do not run into each other
+          const axis = await aim.locator('.spread-axis span').evaluateAll((all) => all.map((s) => s.getBoundingClientRect()).map((r) => [r.left, r.right]));
+          for (let i = 1; i < axis.length; i++) expect(axis[i][0], `axis figure ${i}`).toBeGreaterThanOrEqual(axis[i - 1][1] + 2);
+        });
+      }
+    });
+  }
+
+  test.describe('1280x800', () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    for (const lang of ['en', 'nb', 'es'] as const) {
+      test(`${lang}: a laptop: nothing past the dialog’s edge`, async ({ page }) => {
+        await openApp(page, { lang });
+        const { dialog, aim } = await openAim(page, lang);
+        await aim.locator('.aim-info').click();
+        await expect(aim.locator('.aim-chart')).toBeVisible();
+        expect(await overflow(dialog)).toEqual([]);
+      });
+    }
+  });
+});
+
+test.describe('on a narrow and a zoomed phone', () => {
+  for (const [width, height, what] of [
+    [320, 568, 'a 320 px phone'],
+    [160, 284, 'a 320 px phone zoomed to 200%']
+  ] as const) {
+    test.describe(what, () => {
+      test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+      for (const lang of ['en', 'nb', 'es'] as const) {
+        test(`${lang}: no sideways scroll, nothing past the dialog’s edge, the chart readable`, async ({ page }) => {
+          await openApp(page, { lang });
+          const { dialog, aim } = await openAim(page, lang);
+          await aim.locator('.aim-info').tap();
+          await expect(aim.locator('.aim-chart')).toBeVisible();
+          expect(await overflow(dialog)).toEqual([]);
+          // the chart's words at a size to read, its rows' names whole
+          const sizes = await aim.locator('.aim-chart').evaluate((c) => [...c.querySelectorAll<HTMLElement>('.spread-name, .spread-nums, .spread-axis span, .spread-key span, p.new-note')].map((el) => parseFloat(getComputedStyle(el).fontSize)));
+          expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.5);
+          // the axis' figures, six of them or the three a zoomed phone has room for, none run into the next
+          const axis = await aim.locator('.spread-axis span').evaluateAll((all) => all.map((s) => s.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => [r.left, r.right]));
+          expect(axis).toHaveLength(width >= 320 ? 6 : 3);
+          for (let i = 1; i < axis.length; i++) expect(axis[i][0], `axis figure ${i}`).toBeGreaterThanOrEqual(axis[i - 1][1] + 2);
+          await dialog.evaluate((d) => d.scrollTo(0, d.scrollHeight));
+          expect(await dialog.evaluate((d) => d.scrollLeft)).toBe(0);
+        });
+      }
+    });
+  }
+});

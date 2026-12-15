@@ -1,8 +1,9 @@
 // The dial of New game's "Aim for a rating" as numbers alone
 // (docs/new-game.md): one rating scale from the lowest rating measured to
-// 4000 and above, where a rating stands on it, and which ratings a level
-// allows. Kept apart from React, as dial.ts is, so the scale, the
-// stretches and the clamp are tested without a browser.
+// 4000 and above, where a rating stands on it, which ratings a level
+// allows, and the curves of the chart behind the ⓘ. Kept apart from
+// React, as dial.ts is, so the scale, the stretches and the clamp are
+// tested without a browser.
 //
 // The scale is logarithmic. The ratings crowd at the low end: of 100,000
 // generated puzzles half are rated 382 or less and three quarters 668 or
@@ -149,6 +150,41 @@ export function gripPath(): string {
   pts.push([cx - r + grip, foot]);
   const pc = (v: number, of: number) => `${clamp((100 * v) / of, 0, 100).toFixed(2)}%`;
   return `polygon(${pts.map(([x, y]) => `${pc(x, width)} ${pc(y, height)}`).join(', ')})`;
+}
+
+// ---- the chart behind the ⓘ ----
+
+/** the slices of the scale a level's curve is drawn in */
+export const CURVE_SLICES = 72;
+
+/**
+ * A level's measured spread as a curve on the dial's own scale: the share
+ * of the level's puzzles in each of CURVE_SLICES equal slices of the
+ * scale, smoothed a little, as heights from 0 to 1 (1 at the level's
+ * peak). Each bin of the histogram is spread evenly over the slices it
+ * covers. The ratings above the scale's end are not drawn: the curve of a
+ * level that has them (Extreme) runs out at the right edge as high as it
+ * stands there, not down to nothing.
+ */
+export function spreadCurve(level: Level, spread: RatingSpread = SPREAD): number[] {
+  const { from, counts } = spread.levels[level];
+  const slices = new Array<number>(CURVE_SLICES).fill(0);
+  counts.forEach((n, i) => {
+    if (!n || from + i * spread.bin >= AIM_TOP) return;
+    const a = aimPlace(from + i * spread.bin) * CURVE_SLICES;
+    const b = aimPlace(from + (i + 1) * spread.bin) * CURVE_SLICES;
+    if (b - a < 1e-9) {
+      slices[Math.min(CURVE_SLICES - 1, Math.floor(a))] += n;
+      return;
+    }
+    for (let s = Math.floor(a); s < Math.min(CURVE_SLICES, Math.ceil(b)); s++) {
+      slices[s] += (n * (Math.min(b, s + 1) - Math.max(a, s))) / (b - a);
+    }
+  });
+  // one pass of a 1-2-1 kernel: the bins' steps, not the curve's shape, are smoothed away
+  const smooth = slices.map((v, i) => ((slices[i - 1] ?? v) + 2 * v + (slices[i + 1] ?? v)) / 4);
+  const top = Math.max(...smooth);
+  return smooth.map((v) => v / top);
 }
 
 /** the levels whose allowed stretch holds a rating */

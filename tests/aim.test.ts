@@ -3,14 +3,16 @@
  * docs/new-game.md): the scale, logarithmic from the lowest rating
  * measured to 4000 and above; the stretch of ratings each level allows;
  * the clamp that keeps the needle, the number field and the keys inside
- * it, so no impossible combination can be asked for; and where a
- * pointer's place on the screen puts the needle.
+ * it, so no impossible combination can be asked for; where a pointer's
+ * place on the screen puts the needle; and the curves of the chart behind
+ * the ⓘ, drawn from the measured spread.
  */
 import { describe, it, expect } from 'vitest';
 import {
   AIM_LOW,
   AIM_TICKS,
   AIM_DIAL,
+  CURVE_SLICES,
   aimPlace,
   ratingAtPlace,
   aimAngle,
@@ -20,10 +22,11 @@ import {
   aimPoint,
   angleOfPoint,
   gripPath,
+  spreadCurve,
   levelsAt
 } from '../src/ui/aim';
 import { AIM_STEP, AIM_TOP } from '../src/engine/aim';
-import { stretchOf, lowestMeasured } from '../src/content/ratingSpread';
+import { SPREAD, stretchOf, lowestMeasured } from '../src/content/ratingSpread';
 import { LEVELS, Level } from '../src/engine/ratings';
 
 describe('the scale', () => {
@@ -180,5 +183,39 @@ describe('the dial’s geometry', () => {
     expect(cy + knob).toBeLessThan(height);
     expect(cx - r - knob).toBeGreaterThan(0);
     expect(cx + r + knob).toBeLessThan(width);
+  });
+});
+
+describe('the chart’s curves', () => {
+  it.each(LEVELS)('%s: its measured spread on the dial’s scale, highest where most of its puzzles are', (level) => {
+    const curve = spreadCurve(level);
+    expect(curve).toHaveLength(CURVE_SLICES);
+    for (const h of curve) {
+      expect(h).toBeGreaterThanOrEqual(0);
+      expect(h).toBeLessThanOrEqual(1);
+    }
+    expect(Math.max(...curve)).toBe(1);
+    const l = SPREAD.levels[level];
+    const slice = (rating: number) => Math.min(CURVE_SLICES - 1, Math.floor(aimPlace(rating) * CURVE_SLICES));
+    // the peak lies between the level's quartiles, give or take a slice
+    const peak = curve.indexOf(1);
+    expect(peak).toBeGreaterThanOrEqual(slice(l.percentiles['10']) - 1);
+    expect(peak).toBeLessThanOrEqual(slice(l.percentiles['90']) + 1);
+    // nothing is drawn where the level has no puzzle: outside its histogram's first and last bin (the smoothing reaches one slice out)
+    curve.forEach((h, i) => {
+      if (i < slice(l.from) - 1 || i > slice(l.from + l.counts.length * SPREAD.bin) + 1) expect(h, `slice ${i}`).toBe(0);
+    });
+    // and the median has about half the curve's area either side of it
+    if (l.max <= AIM_TOP) {
+      const total = curve.reduce((a, b) => a + b, 0);
+      const before = curve.slice(0, slice(l.percentiles['50'])).reduce((a, b) => a + b, 0);
+      expect(before / total).toBeGreaterThan(0.35);
+      expect(before / total).toBeLessThan(0.6);
+    }
+  });
+
+  it('Extreme runs out at the right edge, its ratings above the scale’s end not drawn; the others end inside it', () => {
+    expect(spreadCurve('Extreme')[CURVE_SLICES - 1]).toBeGreaterThan(0.1);
+    for (const level of ['Easy', 'Medium', 'Hard', 'Unfair'] as Level[]) expect(spreadCurve(level)[CURVE_SLICES - 1]).toBe(0);
   });
 });
