@@ -390,7 +390,8 @@ export function namesCandidate(text: string, { cell, digit }: CellDigit): boolea
   let plain = text;
   for (let u = 0; u < 27; u++) plain = plain.split(unitName(u)).join(' ');
   const name = cellName(cell);
-  const number = new RegExp(`(?<![\\w./])${digit}(?![\\d@/])`);
+  // (no lookbehind: Safari before 16.4 refuses the pattern)
+  const number = new RegExp(`(?:^|[^\\w./])${digit}(?![\\d@/])`);
   return plain.split(/[.;:](?=\s|$)/).some((clause) => clause.includes(name) && number.test(clause.split(name).join(' ')));
 }
 

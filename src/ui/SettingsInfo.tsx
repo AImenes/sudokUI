@@ -647,8 +647,13 @@ function Part({ icon, title, teaser, children }: { icon: string; title: string; 
   );
 }
 
-/** the sentences of a text that comes whole (the rating's summary, from the guide's own file), each a point of its own */
-const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+(?=[\p{Lu}¿¡«])/u);
+/**
+ * The sentences of a text that comes whole (the rating's summary, from the
+ * guide's own file), each a point of its own. No lookbehind: Safari before
+ * 16.4 refuses the pattern, and the help would not open there (the build
+ * still serves those, vite.config.ts; tests/oldBrowsers.test.ts).
+ */
+export const sentences = (text: string): string[] => text.replace(/([.!?])\s+(?=[\p{Lu}¿¡«])/gu, '$1\n').split('\n');
 
 export function InfoDialog({
   onClose,

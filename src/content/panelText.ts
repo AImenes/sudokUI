@@ -31,7 +31,8 @@ const CELL = /r\dc\d/g;
 function namesDigit(text: string, d: number): boolean {
   let plain = text.replace(CELL, ' ');
   for (let u = 26; u >= 0; u--) plain = plain.split(unitName(u)).join(' ');
-  return new RegExp(`(?<!\\d)${d}(?!\\d)`).test(plain);
+  // (no lookbehind: Safari before 16.4 refuses the pattern)
+  return new RegExp(`(?:^|\\D)${d}(?!\\d)`).test(plain);
 }
 
 /**
