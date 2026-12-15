@@ -55,6 +55,7 @@ import { BAND_LEADS, BAND_NOTES, rangeOf, TABLE_ORDER } from '../content/rating'
 import { calendarOffer } from '../content/season';
 import { DailyDrawing, AdventMotif, AdventDoor } from './TodayArt';
 import { BRAND } from './brand';
+import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
 import { ratingNote } from './ratingNote';
@@ -288,6 +289,8 @@ const CameraIcon = () =>
  *   Nightmare, sudokUI's own ranges, under the levels they lie in; and
  *   Surprise me in the heading's row, whose game keeps its level secret
  *   (gameStore.ts, GameInfo.secret).
+ * - Aim for a rating: a level and a rating, two controls
+ *   (AimForRating.tsx).
  * - Your own puzzle: typed in, pasted (the Import dialog, opened at its
  *   text box), or read from a photo, a file or the camera where the tile
  *   stands (useScan, as ScanControls reads them).
@@ -441,6 +444,8 @@ export function NewGameDialog({
           })}
         </p>
       </section>
+
+      <AimSection />
 
       <section className="new-section" aria-labelledby={`${id}own`}>
         <h4 className="new-heading" id={`${id}own`}>

@@ -1,0 +1,184 @@
+/**
+ * The dial of New game's "Aim for a rating" as numbers (src/ui/aim.ts,
+ * docs/new-game.md): the scale, logarithmic from the lowest rating
+ * measured to 4000 and above; the stretch of ratings each level allows;
+ * the clamp that keeps the needle, the number field and the keys inside
+ * it, so no impossible combination can be asked for; and where a
+ * pointer's place on the screen puts the needle.
+ */
+import { describe, it, expect } from 'vitest';
+import {
+  AIM_LOW,
+  AIM_TICKS,
+  AIM_DIAL,
+  aimPlace,
+  ratingAtPlace,
+  aimAngle,
+  aimRange,
+  clampAim,
+  aimAtAngle,
+  aimPoint,
+  angleOfPoint,
+  gripPath,
+  levelsAt
+} from '../src/ui/aim';
+import { AIM_STEP, AIM_TOP } from '../src/engine/aim';
+import { stretchOf, lowestMeasured } from '../src/content/ratingSpread';
+import { LEVELS, Level } from '../src/engine/ratings';
+
+describe('the scale', () => {
+  it('runs from the lowest rating measured to 4000, which stands for all above it', () => {
+    expect(AIM_LOW).toBe(lowestMeasured());
+    expect(AIM_LOW % AIM_STEP).toBe(0);
+    expect(aimPlace(AIM_LOW)).toBe(0);
+    expect(aimPlace(AIM_TOP)).toBe(1);
+    expect(aimPlace(AIM_LOW - 50)).toBe(0);
+    expect(aimPlace(9000)).toBe(1);
+    expect(aimAngle(AIM_LOW)).toBe(0);
+    expect(aimAngle(AIM_TOP)).toBe(180);
+  });
+
+  it('is logarithmic: a rating twice another is as far along wherever it lies, so the crowded low ratings have room', () => {
+    const step = (from: number) => aimPlace(2 * from) - aimPlace(from);
+    expect(step(200)).toBeCloseTo(step(400), 10);
+    expect(step(400)).toBeCloseTo(step(1900), 10);
+    let last = -1;
+    for (let r = AIM_LOW; r <= AIM_TOP; r += AIM_STEP) {
+      expect(aimPlace(r)).toBeGreaterThan(last);
+      last = aimPlace(r);
+    }
+    // half the dial is under 850, Hard's median: on a linear scale it would be under 2090
+    expect(aimPlace(850)).toBeCloseTo(0.5, 1);
+    // every level's stretch has a fifth of the dial or more to be dragged in
+    for (const level of LEVELS) {
+      const [lo, hi] = stretchOf(level);
+      expect(aimPlace(hi) - aimPlace(lo), level).toBeGreaterThan(0.2);
+    }
+  });
+
+  it('gives back every ten it places', () => {
+    for (let r = AIM_LOW; r <= AIM_TOP; r += AIM_STEP) expect(ratingAtPlace(aimPlace(r))).toBe(r);
+    expect(ratingAtPlace(-1)).toBe(AIM_LOW);
+    expect(ratingAtPlace(2)).toBe(AIM_TOP);
+    for (let p = 0; p <= 1; p += 0.013) expect(ratingAtPlace(p) % AIM_STEP).toBe(0);
+  });
+
+  it('has its ticks at round ratings, the named ones far enough apart for their figures, the last at the scale’s end', () => {
+    const ratings = AIM_TICKS.map((t) => t.rating);
+    expect([...ratings].sort((a, b) => a - b)).toEqual(ratings);
+    for (const r of ratings) {
+      expect(r % 100).toBe(0);
+      expect(r).toBeGreaterThan(AIM_LOW);
+      expect(r).toBeLessThanOrEqual(AIM_TOP);
+    }
+    const named = AIM_TICKS.filter((t) => t.label).map((t) => t.rating);
+    expect(named).toEqual([200, 300, 500, 1000, 2000, 4000]);
+    // the figures stand on a circle of AIM_DIAL.labels: 16 degrees of it is 35 units, wider than "1000"
+    for (let i = 1; i < named.length; i++) expect(aimAngle(named[i]) - aimAngle(named[i - 1])).toBeGreaterThan(16);
+  });
+});
+
+describe('what a level allows', () => {
+  it('is its measured stretch, and the whole scale with no level chosen', () => {
+    for (const level of LEVELS) expect(aimRange(level)).toEqual(stretchOf(level));
+    expect(aimRange(null)).toEqual([AIM_LOW, AIM_TOP]);
+    expect(aimRange('Hard')).toEqual([420, 1570]);
+    expect(aimRange(null)).toEqual([180, 4000]);
+  });
+
+  it('a rating is held in tens and brought to the nearest end of the stretch', () => {
+    expect(clampAim(700, 'Hard')).toBe(700);
+    expect(clampAim(703, 'Hard')).toBe(700);
+    expect(clampAim(705, 'Hard')).toBe(710);
+    expect(clampAim(1900, 'Hard')).toBe(1570);
+    expect(clampAim(100, 'Hard')).toBe(420);
+    expect(clampAim(0, null)).toBe(180);
+    expect(clampAim(5000, null)).toBe(4000);
+    expect(clampAim(5000, 'Extreme')).toBe(4000);
+    expect(clampAim(NaN, 'Medium')).toBe(290);
+    expect(clampAim(Infinity, 'Medium')).toBe(290);
+  });
+
+  it('a change of level keeps the rating where the new level allows it, and moves it to the nearest allowed where it does not', () => {
+    // 700 is a rating of Medium, Hard and Unfair puzzles
+    expect(levelsAt(700)).toEqual(['Medium', 'Hard', 'Unfair']);
+    for (const level of ['Medium', 'Hard', 'Unfair'] as Level[]) expect(clampAim(700, level)).toBe(700);
+    expect(clampAim(700, 'Easy')).toBe(500);
+    expect(clampAim(700, 'Extreme')).toBe(1800);
+    expect(clampAim(700, null)).toBe(700);
+    expect(clampAim(3000, 'Unfair')).toBe(1800);
+  });
+
+  it('no impossible combination can be reached: by a number typed, by an angle of the dial, by steps of the keys', () => {
+    for (const level of [...LEVELS, null]) {
+      const [lo, hi] = aimRange(level);
+      const inside = (r: number) => r >= lo && r <= hi && r % AIM_STEP === 0;
+      for (let typed = -50; typed <= 12000; typed += 7) expect(inside(clampAim(typed, level)), `${level} ${typed}`).toBe(true);
+      for (let deg = -20; deg <= 200; deg += 0.5) expect(inside(aimAtAngle(deg, level)), `${level} at ${deg}`).toBe(true);
+      // the keys: tens and hundreds from either end never leave the stretch
+      for (const by of [AIM_STEP, -AIM_STEP, 10 * AIM_STEP, -10 * AIM_STEP]) {
+        let r = by > 0 ? lo : hi;
+        for (let i = 0; i < 500; i++) {
+          r = clampAim(r + by, level);
+          expect(inside(r)).toBe(true);
+        }
+        expect(r).toBe(by > 0 ? hi : lo);
+      }
+    }
+  });
+
+  it('the dial’s angle names the rating under it, inside the stretch', () => {
+    expect(aimAtAngle(aimAngle(700), null)).toBe(700);
+    expect(aimAtAngle(aimAngle(700), 'Hard')).toBe(700);
+    expect(aimAtAngle(0, 'Hard')).toBe(420);
+    expect(aimAtAngle(180, 'Hard')).toBe(1570);
+    expect(aimAtAngle(180, null)).toBe(AIM_TOP);
+    expect(aimAtAngle(0, null)).toBe(AIM_LOW);
+  });
+});
+
+describe('the dial’s geometry', () => {
+  const box = { left: 0, top: 0, width: AIM_DIAL.width };
+
+  it('a point of the screen names the angle from the hub, whatever its distance', () => {
+    const { cx, cy } = AIM_DIAL;
+    expect(angleOfPoint(cx - 80, cy - 0.0001, box)).toBeCloseTo(0, 2);
+    expect(angleOfPoint(cx, cy - 30, box)).toBeCloseTo(90, 6);
+    expect(angleOfPoint(cx, cy - 300, box)).toBeCloseTo(90, 6);
+    expect(angleOfPoint(cx + 50, cy - 50, box)).toBeCloseTo(135, 6);
+    // under the hub's line: the nearer end
+    expect(angleOfPoint(cx - 40, cy + 20, box)).toBe(0);
+    expect(angleOfPoint(cx + 40, cy + 20, box)).toBe(180);
+    // and every point of the track gives back its own angle
+    for (let deg = 1; deg < 180; deg += 7) {
+      const [x, y] = aimPoint(deg);
+      expect(angleOfPoint(x, y, box)).toBeCloseTo(deg, 6);
+    }
+  });
+
+  it('follows the dial as it is drawn: at half the size and moved', () => {
+    const drawn = { left: 40, top: 300, width: AIM_DIAL.width / 2 };
+    const [x, y] = aimPoint(60);
+    expect(angleOfPoint(40 + x / 2, 300 + y / 2, drawn)).toBeCloseTo(60, 6);
+  });
+
+  it('the ring a finger takes hold of is the track with a finger’s room either side, inside the dial’s box', () => {
+    const path = gripPath();
+    expect(path).toMatch(/^polygon\(.+\)$/);
+    const points = path.slice(8, -1).split(', ').map((p) => p.split(' ').map((v) => parseFloat(v)));
+    expect(points.length).toBeGreaterThan(30);
+    for (const [x, y] of points) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(100);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(100);
+    }
+    // 44 px or more across at a phone's size (the dial 296 px wide)
+    expect((2 * AIM_DIAL.grip * 296) / AIM_DIAL.width).toBeGreaterThanOrEqual(44);
+    // the knob and the figures stay inside the drawing
+    const { cx, cy, r, knob, height, width } = AIM_DIAL;
+    expect(cy + knob).toBeLessThan(height);
+    expect(cx - r - knob).toBeGreaterThan(0);
+    expect(cx + r + knob).toBeLessThan(width);
+  });
+});

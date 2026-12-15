@@ -1,7 +1,7 @@
 // "Aim for a rating" (New game, docs/new-game.md): the player names a
-// rating, and a level or none, and a search finds a puzzle of it. Here,
-// what an aim is, kept apart from the interface so the generator's worker
-// and the puzzle pools judge a puzzle by the same rule.
+// rating, and a level or none. Here, what an aim is, kept apart from the
+// interface.
+import type { Level } from './ratings';
 
 /** the ratings an aim is set in: tens */
 export const AIM_STEP = 10;
@@ -12,3 +12,9 @@ export const AIM_STEP = 10;
  * six) are asked for together.
  */
 export const AIM_TOP = 4000;
+
+/** what a player aims for: a rating, in tens, and a level or any (null) */
+export interface Aim {
+  level: Level | null;
+  rating: number;
+}

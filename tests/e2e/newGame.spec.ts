@@ -114,6 +114,15 @@ const buttons = (dialog: Locator) =>
     })
   );
 
+/** each stop of the Tab key in the dialog with its box, in the order of the page: its buttons, and the fields of Aim for a rating (of its radio buttons the one chosen) */
+const stops = (dialog: Locator) =>
+  dialog.evaluate((d) =>
+    [...d.querySelectorAll<HTMLElement>('button, input[type="range"], input[type="text"], input[type="radio"]:checked')].map((b) => {
+      const r = b.getBoundingClientRect();
+      return { name: `${b.className.split(' ')[0]} ${(b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 20)}`, left: r.left, top: r.top, width: r.width, height: r.height };
+    })
+  );
+
 const box = async (l: Locator) => (await l.boundingBox())!;
 
 test.describe('Today, through the season', () => {
@@ -222,8 +231,17 @@ test.describe('the menu on the main phones', () => {
           const dialog = await openMenu(page, lang);
           expect(await overflow(dialog)).toEqual([]);
           const all = await buttons(dialog);
-          // close, the two large buttons, Surprise me, seven levels, four tiles
-          expect(all.map((b) => b.name.split(' ')[0])).toEqual(['close-btn', 'today-card', 'today-card', 'surprise-btn', ...Array(7).fill('level-row'), ...Array(4).fill('own-tile')]);
+          // close, the two large buttons, Surprise me, seven levels, the aim's lower and higher, four tiles
+          expect(all.map((b) => b.name.split(' ')[0])).toEqual([
+            'close-btn',
+            'today-card',
+            'today-card',
+            'surprise-btn',
+            ...Array(7).fill('level-row'),
+            'aim-step',
+            'aim-step',
+            ...Array(4).fill('own-tile')
+          ]);
           for (const b of all) {
             expect(b.height, `${b.name}: height`).toBeGreaterThanOrEqual(44);
             expect(b.width, `${b.name}: width`).toBeGreaterThanOrEqual(44);
@@ -308,7 +326,7 @@ test.describe('the menu on a narrow and a zoomed phone', () => {
           const dialog = await openMenu(page, lang);
           expect(await overflow(dialog)).toEqual([]);
           const all = await buttons(dialog);
-          expect(all).toHaveLength(15);
+          expect(all).toHaveLength(17);
           for (const b of all) {
             expect(b.height, `${b.name}: height`).toBeGreaterThanOrEqual(44);
             expect(b.width, `${b.name}: width`).toBeGreaterThanOrEqual(44);
@@ -392,8 +410,8 @@ test.describe('by the keyboard and a screen reader', () => {
   test('the parts are headings and named regions, and Tab goes through every control from top to bottom', async ({ page }) => {
     await openApp(page);
     const dialog = await openMenu(page);
-    await expect(dialog.getByRole('heading', { level: 4 })).toHaveText(['Today', 'Pick a level', 'Your own puzzle']);
-    for (const name of ['Today', 'Pick a level', 'Your own puzzle']) await expect(dialog.getByRole('region', { name, exact: true })).toBeVisible();
+    await expect(dialog.getByRole('heading', { level: 4 })).toHaveText(['Today', 'Pick a level', 'Aim for a rating', 'Your own puzzle']);
+    for (const name of ['Today', 'Pick a level', 'Aim for a rating', 'Your own puzzle']) await expect(dialog.getByRole('region', { name, exact: true })).toBeVisible();
     // the levels are a list, the two ranges of sudokUI's own a list inside their level
     const levels = dialog.getByRole('region', { name: 'Pick a level' }).getByRole('list').first();
     await expect(levels.locator(':scope > li')).toHaveCount(5);
@@ -403,7 +421,9 @@ test.describe('by the keyboard and a screen reader', () => {
     await expect(dialog.getByRole('button', { name: 'Surprise me' })).toHaveAccessibleDescription(
       'Surprise me: any level, kept secret. Switch off "Hide difficulty while playing" in Settings to see it'
     );
-    const order = await buttons(dialog);
+    // every stop of the Tab key: the buttons, and the aim's level (a radio group is one stop, at the level chosen), slider and number
+    const order = await stops(dialog);
+    expect(order.map((b) => b.name.split(' ')[0]).filter((n) => !/^(close-btn|today-card|surprise-btn|level-row|own-tile)$/.test(n))).toEqual(['', 'aim-range', 'aim-step', 'aim-field', 'aim-step']);
     const focused: string[] = [];
     for (let i = 0; i < order.length; i++) {
       await page.keyboard.press('Tab');

@@ -1,9 +1,9 @@
 /**
  * The New game menu (src/ui/Dialogs.tsx, NewGameDialog; the owner,
  * December 2026: "The New menu is not so pretty now. Just a random list.
- * Can this get a natural facelift that is easier to read?"): three parts
- * under small headings, Today, Pick a level and Your own puzzle, read
- * from top to bottom.
+ * Can this get a natural facelift that is easier to read?"): four parts
+ * under small headings, Today, Pick a level, Aim for a rating and Your
+ * own puzzle, read from top to bottom.
  *
  * Here, the menu as it is drawn: its parts and their order; the season,
  * pinned through the menu on the days it turns (the calendar there from
@@ -104,18 +104,18 @@ afterEach(() => {
 });
 
 describe('the menu’s parts', () => {
-  it('are three, each a region named by its heading, in the order they are read: Today, Pick a level, Your own puzzle', () => {
+  it('are four, each a region named by its heading, in the order they are read: Today, Pick a level, Aim for a rating, Your own puzzle', () => {
     const html = menu('2026-12-15');
     const sections = [...html.matchAll(/<section class="new-section" aria-labelledby="([^"]+)">/g)].map((m) => m[1]);
     const headings = [...html.matchAll(/<h4 class="new-heading" id="([^"]+)">(.*?)<\/h4>/g)].map((m) => [m[1], plain(m[2])]);
-    expect(headings.map((h) => h[1])).toEqual(['Today', 'Pick a level', 'Your own puzzle']);
+    expect(headings.map((h) => h[1])).toEqual(['Today', 'Pick a level', 'Aim for a rating', 'Your own puzzle']);
     expect(sections).toEqual(headings.map((h) => h[0]));
-    expect(new Set(sections).size).toBe(3);
-    // and nothing of a part that is not built yet
-    expect(html).not.toMatch(/Aim for a rating/i);
+    expect(new Set(sections).size).toBe(4);
+    // and no part that is not a region under a heading
+    expect(html.match(/<section\b/g)).toHaveLength(4);
   });
 
-  it('every control in the order of the screen, top to bottom: the daily, the calendar, Surprise me, the seven levels, the four tiles', () => {
+  it('every control in the order of the screen, top to bottom: the daily, the calendar, Surprise me, the seven levels, the aim’s lower and higher, the four tiles', () => {
     Object.defineProperty(globalThis.navigator, 'mediaDevices', { value: { getUserMedia: () => {} }, configurable: true });
     const html = menu('2026-12-15', { kept: true });
     const buttons = [...html.matchAll(/<button class="([\w -]+)"[^>]*>(.*?)<\/button>/g)].map((m) => [m[1].split(' ')[0], plain(m[2].replace(/<svg.*?<\/svg>/g, ''))]);
@@ -126,6 +126,8 @@ describe('the menu’s parts', () => {
       'today-card',
       'surprise-btn',
       ...Array(7).fill('level-row'),
+      'aim-step',
+      'aim-step',
       ...Array(4).fill('own-tile')
     ]);
     expect(buttons[1][1]).toBe('Back to your game in progress Kept as you left it when another game opened over it');
@@ -286,10 +288,10 @@ describe('Pick a level', () => {
     expect(told).toContain('vanskelighetsgraden');
     expect(told).not.toContain('­');
     expect(shown.split('­').join('')).toBe(told);
-    expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Din egen oppgave']);
+    expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Sikt mot en vanskelighetsgrad', 'Din egen oppgave']);
     await tables('es');
     const es = menu('2026-12-15', { settings: { lang: 'es' } });
-    expect([...es.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Hoy', 'Elige un nivel', 'Tu propio sudoku']);
+    expect([...es.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Hoy', 'Elige un nivel', 'Apunta a una dificultad', 'Tu propio sudoku']);
   });
 });
 
