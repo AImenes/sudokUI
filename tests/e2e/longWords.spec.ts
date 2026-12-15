@@ -238,14 +238,24 @@ test.describe('the app, in Norwegian', () => {
     await page.getByRole('button', { name: 'Slik spiller du, moduser og hurtigtaster' }).first().click();
     const dialog = page.getByRole('dialog');
     const link = dialog.getByRole('button', { name: 'Slik regnes HoDoKu-vanskelighetsgraden ut, i detalj', exact: true });
+    // the link is in the rating's part of the help, closed until its heading's button is pressed (docs/help.md);
+    // the heading too is named by its plain words, and a chip under the title has the same name
+    await expect(link).toBeHidden();
+    await dialog.getByRole('heading', { name: 'HoDoKu-vanskelighetsgrad', exact: true }).getByRole('button', { name: 'HoDoKu-vanskelighetsgrad', exact: true }).click();
     await link.scrollIntoViewIfNeeded();
-    const inner = await dialog.locator('.dialog-note', { has: page.getByRole('button', { name: 'Slik regnes HoDoKu-vanskelighetsgraden ut, i detalj', exact: true }) }).evaluate((e) => {
+    // inside its point of the part, which is inside the dialog's padding
+    const inner = await dialog.locator('.help-points li', { has: page.getByRole('button', { name: 'Slik regnes HoDoKu-vanskelighetsgraden ut, i detalj', exact: true }) }).evaluate((e) => {
       const r = e.getBoundingClientRect();
-      return { left: r.left, right: r.right };
+      const d = e.closest('.modal')!;
+      const pad = getComputedStyle(d);
+      return { left: r.left, right: r.right, dialog: { left: d.getBoundingClientRect().left + parseFloat(pad.paddingLeft), right: d.getBoundingClientRect().right - parseFloat(pad.paddingRight) } };
     });
     const box = (await link.boundingBox())!;
+    expect(box.width).toBeGreaterThan(20);
     expect(box.x).toBeGreaterThanOrEqual(inner.left - 0.5);
     expect(box.x + box.width).toBeLessThanOrEqual(inner.right + 0.5);
+    expect(inner.left).toBeGreaterThanOrEqual(inner.dialog.left - 0.5);
+    expect(inner.right).toBeLessThanOrEqual(inner.dialog.right + 0.5);
   });
 
   test('on a tablet or a desktop, Learn’s tab shows the word whole, and every tab fits in the row', async ({ page }) => {
