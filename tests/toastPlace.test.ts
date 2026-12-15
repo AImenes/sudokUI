@@ -34,6 +34,22 @@ describe('the toast and the number keys', () => {
     expect(clearOfKeys({ top: 102, bottom: 294, left: 8, right: 152 }, row(163, 207), 320)).toBe(0);
   });
 
+  it('320 x 568 with Multi on: the switch in the mode row above the keys is kept clear as they are, so the toast stands above it, not on it', () => {
+    // the keys' one row at 425 to 469, the switch at the right of the mode row above them
+    const keys = Array.from({ length: 9 }, (_, k) => ({ top: 425, bottom: 469, left: 10 + k * 33.5, right: 42 + k * 33.5 }));
+    const multi = { top: 375, bottom: 415, left: 256, right: 310 };
+    const toast = { top: 463, bottom: 542, left: 16, right: 304 };
+    // the keys alone: 8 px above them, which is on the switch
+    const before = clearOfKeys(toast, keys, 568);
+    expect(toast.bottom - before).toBe(425 - 8);
+    expect(toast.top - before).toBeLessThan(multi.bottom);
+    // with the switch: 8 px above it
+    const lift = clearOfKeys(toast, [...keys, multi], 568);
+    expect(toast.bottom - lift).toBe(375 - 8);
+    // a toast that is not in the switch's columns leaves it out of the reckoning
+    expect(clearOfKeys({ ...toast, right: 250 }, [...keys, multi], 568)).toBe(before);
+  });
+
   it('a pad of rows moves the toast above the top row, not onto the row above the one it covered', () => {
     const pad = [...row(300, 340), ...row(345, 385), ...row(390, 430)];
     const lift = clearOfKeys({ top: 400, bottom: 460, left: 20, right: 355 }, pad, 500);

@@ -621,6 +621,9 @@ export interface Proof {
   useUniqueness: boolean;
 }
 
+/** what Multi says as it goes on (setMultiSelect); a cell selected after it has read it, and it goes (select) */
+const MULTI_ON = msg('Multi-select on: tap cells to add or remove them, drag to paint. The same again, or Escape, turns it off');
+
 /** what the eye (or E) says while the chain trainer is open, where it hides nothing (toggleHideMarks) */
 const HIDE_UNDER_CHAIN = msg('The chain trainer is open: a chain is built on the candidates, so they stay on the board until you press Done.');
 
@@ -1833,7 +1836,12 @@ export const useGame = create<GameStore>()(
           // puts down an armed digit
           armedDigit: cells.length === 0 && !additive ? null : s.armedDigit,
           hint: s.hint,
-          errors: s.errors
+          errors: s.errors,
+          // Multi's own notice says to tap cells: at the first one tapped it
+          // has been read, and goes, so it stands over the board or the
+          // switch's count no longer than that (a short phone has no free
+          // place for it: src/ui/toastPlace.ts)
+          ...(s.multiSelect && cells.length > 0 && s.notice !== null && s.notice === translator()(MULTI_ON) ? { notice: null } : {})
         })),
 
       // the toast says what the mode does, since the button alone cannot;
@@ -1844,9 +1852,7 @@ export const useGame = create<GameStore>()(
           const t = translator();
           return {
             multiSelect: on,
-            notice: on
-              ? t('Multi-select on: tap cells to add or remove them, drag to paint. The same again, or Escape, turns it off')
-              : t('Multi-select off')
+            notice: on ? t(MULTI_ON) : t('Multi-select off')
           };
         }),
 

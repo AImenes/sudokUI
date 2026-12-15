@@ -174,6 +174,18 @@ both font sets.
   taken as the ✕'s still. From the keyboard, the focus the ✕ held goes
   to the switch.
 - Escape clears the selection and switches Multi off, as before.
+- **No toast stands over it.** A short phone has no free place for a
+  toast: at the foot it would hide the number keys, so it stands above
+  them (`src/ui/toastPlace.ts`), and on a 320 by 568 screen that was the
+  mode row: Multi's own notice lay over the switch just pressed, and
+  over the count and the ✕ of the cells selected in its seven seconds.
+  While Multi is on the switch is kept clear as the keys are, so a
+  toast stands above the mode row there, over the board's foot (its
+  last 73 px in English, 92 in Norwegian and Spanish, of 300); and
+  Multi's notice, which says to tap cells, goes at the first cell
+  selected (`select`, `src/state/gameStore.ts`), so it lies over the
+  board no longer than that. From 360 by 640 the toast is at the foot,
+  clear of them all.
 
 ## Deselecting
 
@@ -221,8 +233,12 @@ Multi off or nothing selected. `tests/e2e/multiSwitch.spec.ts`: the
 switch's look off and on beside the modes'; the count, the ✕, the
 double tap and Enter held; at 320, 360 and 412 px and on a tablet, in
 the three languages, no mode moving as the count comes and goes and
-each half a target of 24 px or more; and no switch at a desk, where M
-works. `tests/e2e/deselect.spec.ts`: on a phone, a tap on each empty
+each half a target of 24 px or more; on a 320 by 568 phone, in the
+three languages, Multi's notice clear of the switch and the number
+keys and gone at the first cell selected, and another notice clear of
+the count and the ✕; and no switch at a desk, where M works.
+`tests/multiSwitch.test.ts` holds the notice's going to Multi's own
+words while Multi is on, and `tests/toastPlace.test.ts` the place. `tests/e2e/deselect.spec.ts`: on a phone, a tap on each empty
 place clears the selection and puts down an armed digit, a
 multi-selection goes in one tap and Multi stays on, a control does its
 own work and leaves the selection, a scroll and a drag leave it and a

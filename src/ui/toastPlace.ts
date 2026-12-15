@@ -3,7 +3,9 @@
 // number keys are: a notice there would hide them for its seconds, and the
 // one a press that put nothing in gives (gameStore.ts, input) says to hold
 // one of them. So a toast over a number key the player can see moves up
-// above the keys, or down below them where there is room only there.
+// above the keys, or down below them where there is room only there. The
+// Multi switch while Multi is on is kept clear as a key is (App.tsx): it
+// shows how many cells are selected, and the ✕ that clears them.
 
 /** a box on the screen, in CSS pixels from the viewport's top left */
 export interface Span {

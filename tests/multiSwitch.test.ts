@@ -125,4 +125,38 @@ describe('the Multi switch', () => {
       expect(multi, lang).toContain(`aria-label="${many}" title="${many}"`);
     }
   });
+
+  it('says what it does as it goes on, and that notice goes at the first cell selected, so it never stands over the count the cell brings', async () => {
+    const g = () => useGame.getState();
+    const ON = 'Multi-select on: tap cells to add or remove them, drag to paint. The same again, or Escape, turns it off';
+    g().setMultiSelect(true);
+    expect(g().notice).toBe(ON);
+    // nothing selected (the ✕, Escape): it stays
+    g().select([], false);
+    expect(g().notice).toBe(ON);
+    // a cell selected: it has been read, and goes
+    g().select([40], true);
+    expect(g().notice).toBeNull();
+    expect(g().selection).toEqual([40]);
+    // any other notice stays through a selection, with Multi on
+    useGame.setState({ notice: 'Filled centre marks' });
+    g().select([41], true);
+    expect(g().notice).toBe('Filled centre marks');
+    expect(g().selection).toEqual([40, 41]);
+    // Multi off says so, and a selection leaves that alone; so it does Multi's own words when Multi is off
+    g().setMultiSelect(false);
+    expect(g().notice).toBe('Multi-select off');
+    g().select([42], false);
+    expect(g().notice).toBe('Multi-select off');
+    useGame.setState({ notice: ON });
+    g().select([43], false);
+    expect(g().notice).toBe(ON);
+    // and in another language the same
+    await loadLocale('nb');
+    useSettings.getState().set({ lang: 'nb' });
+    g().setMultiSelect(true);
+    expect(g().notice).toMatch(/^Flervalg på: /);
+    g().select([40], true);
+    expect(g().notice).toBeNull();
+  });
 });

@@ -839,15 +839,18 @@ export default function App() {
   // a toast never hides a number key the player can see: on a short phone
   // the keys stand at the foot of the screen, where the toast does, and
   // the notice of a press that put nothing in says to hold one of them.
-  // It moves above them (toastPlace.ts), before it is first drawn and
-  // again as the page scrolls or the window changes while it is up
+  // Nor the Multi switch while Multi is on, which says how many cells are
+  // selected and holds the ✕ that clears them: Multi's own notice stood
+  // over it on a 320 x 568 phone. It moves above them (toastPlace.ts),
+  // before it is first drawn and again as the page scrolls or the window
+  // changes while it is up
   const toastBox = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = toastBox.current;
     if (!box) return;
     box.style.bottom = '';
     if (!toast || away) return;
-    const place = () => placeToast(box, document.querySelectorAll<HTMLElement>('.numpad .num-btn'));
+    const place = () => placeToast(box, document.querySelectorAll<HTMLElement>('.numpad .num-btn, .multi-switch.on'));
     place();
     let frame = 0;
     const later = () => {

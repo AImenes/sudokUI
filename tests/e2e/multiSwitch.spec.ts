@@ -276,6 +276,92 @@ for (const { name, width, height, scale } of [
   });
 }
 
+/**
+ * A short phone has no free place for a toast: at the foot it would hide
+ * the number keys, so it stands above them (src/ui/toastPlace.ts), which on
+ * a 320 x 568 screen is the mode row. Multi's own notice stood there, over
+ * the switch just pressed and the count and ✕ of the cells then selected.
+ * With Multi on the switch is kept clear as the keys are, and the notice
+ * goes at the first cell selected.
+ */
+test.describe('phone, 320 x 568: the toast and the Multi switch', () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
+  /** the toast's box once its slide in has ended, with the boxes it must not cover */
+  const boxes = (page: Page) =>
+    page.evaluate(async () => {
+      const toast = document.querySelector<HTMLElement>('.toast')!;
+      await Promise.all(toast.getAnimations().map((a) => a.finished));
+      const box = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      };
+      return { toast: box(toast), multi: box(document.querySelector('.multi-switch')!), keys: [...document.querySelectorAll('.num-btn')].map(box), board: box(document.querySelector('svg.board')!), view: innerHeight };
+    });
+  const meets = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+  for (const [path, on, none] of [
+    ['/', 'Multi-select on', 'No cell selected.'],
+    ['/nb/', 'Flervalg på', 'Ingen rute valgt.'],
+    ['/es/', 'Multiselección activada', 'Ninguna casilla seleccionada.']
+  ] as const)
+    test(`Multi's notice stands clear of the switch and of the number keys, and goes at the first cell selected, so the count and the ✕ are in sight (${path})`, async ({ page }) => {
+      await open(page, path);
+      const toast = page.locator('.toast');
+      const multi = page.locator('.mode-btn.multi');
+      await multi.tap();
+      await expect(multi).toHaveAttribute('aria-pressed', 'true');
+      await expect(toast).toContainText(on);
+      const at = await boxes(page);
+      // on the screen, and over neither the switch just pressed nor a number key
+      expect(at.toast.y).toBeGreaterThanOrEqual(0);
+      expect(at.toast.y + at.toast.height).toBeLessThanOrEqual(at.view);
+      expect(meets(at.toast, at.multi), `the toast (${Math.round(at.toast.y)} to ${Math.round(at.toast.y + at.toast.height)}) covers the Multi switch (${Math.round(at.multi.y)} to ${Math.round(at.multi.y + at.multi.height)})`).toBe(false);
+      for (const k of at.keys) expect(meets(at.toast, k), 'the toast covers a number key').toBe(false);
+      // the switch is seen on: nothing lies over it
+      const sw = await box(multi);
+      expect((await under(page, { x: sw.x + sw.width / 2, y: sw.y + sw.height / 2 })).control).toBe(true);
+      // a first cell tapped (the toast takes no touches, wherever it stands): the notice has been read, and goes
+      const first = await cellBox(page, 4 * 9 + 1);
+      await page.touchscreen.tap(first.x, first.y);
+      await expect(page.locator('.multi-clear .multi-count')).toHaveText('1');
+      await expect(toast).toHaveCount(0);
+      // a second: the switch says 2 over its ✕, with nothing over it, and one tap clears them and leaves Multi on
+      const second = await cellBox(page, 4 * 9 + 2);
+      await page.touchscreen.tap(second.x, second.y);
+      const clear = page.locator('.multi-clear');
+      await expect(clear.locator('.multi-count')).toHaveText('2');
+      await expect(toast).toHaveCount(0);
+      const c = await box(clear);
+      expect((await under(page, { x: c.x + c.width / 2, y: c.y + c.height / 2 })).is).toMatch(/multi-(clear|count|x)/);
+      await clear.tap();
+      await expect(page.locator('.multi-clear')).toHaveCount(0);
+      await expect(status(page)).toHaveText(none);
+      await expect(multi).toHaveAttribute('aria-pressed', 'true');
+    });
+
+  test('another notice that comes while Multi is on with cells selected stands clear of the count and the ✕ too', async ({ page }) => {
+    await open(page);
+    const multi = page.locator('.mode-btn.multi');
+    await multi.tap();
+    for (const cell of [4 * 9 + 1, 4 * 9 + 2]) {
+      const c = await cellBox(page, cell);
+      await page.touchscreen.tap(c.x, c.y);
+    }
+    await expect(page.locator('.multi-count')).toHaveText('2');
+    await expect(page.locator('.toast')).toHaveCount(0);
+    // Swap with nothing to swap says so, in the toast
+    await page.locator('.edit-row button.swap-btn').tap();
+    await expect(page.locator('.toast')).toContainText('No marks to swap');
+    const at = await boxes(page);
+    expect(meets(at.toast, at.multi), 'the toast covers the count and the ✕').toBe(false);
+    for (const k of at.keys) expect(meets(at.toast, k), 'the toast covers a number key').toBe(false);
+    expect(at.toast.y).toBeGreaterThanOrEqual(0);
+    expect(at.toast.y + at.toast.height).toBeLessThanOrEqual(at.view);
+  });
+});
+
 test.describe('laptop, 1280 x 800: the Multi switch', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
