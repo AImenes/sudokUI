@@ -8,11 +8,17 @@
  * - Today through the season, on the days it turns: the daily and the
  *   calendar side by side from 1 November to 31 December, the daily alone
  *   across the row before and after, a button with its drawing at both
- *   widths;
+ *   widths; each card as high as its words and no higher (the owner,
+ *   December 2026: "make the buttons a little less tall, and it is OK for
+ *   some of the text to go over the icon underneath"), its drawing a
+ *   watermark off the lower right corner, or whole beside the words where
+ *   the card is a wide one;
  * - on every main phone and a laptop: nothing past the dialog's edge, no
  *   sideways scroll, a finger's room on every control, and the first view
  *   showing Today and the start of the levels; the same on a 320 px phone
- *   and on one zoomed to 200% (160 px), in each language;
+ *   and on one zoomed to 200% (160 px), in each language; every level's
+ *   tag beside its name, or under it where a row is crowded; a tile no
+ *   higher than its name needs; one left and one right edge for all;
  * - the words over the two drawings at 4.5:1 or better, in every look and
  *   for every drawing of the round;
  * - the keyboard's order from top to bottom, the parts as headings;
@@ -125,6 +131,63 @@ const stops = (dialog: Locator) =>
 
 const box = async (l: Locator) => (await l.boundingBox())!;
 
+/** a card's padding and its edge: what stands between its words and its border's outside */
+const CARD_PAD = 12 + 1;
+/** a card is never lower than this, the height of a wide card's drawing with room around it */
+const CARD_MIN = 72;
+
+/** Today's cards as they are drawn: each with its words and its drawing (the daily's calendar, the calendar's door) */
+const cards = (dialog: Locator) =>
+  dialog.locator('.today-card').evaluateAll((all) =>
+    all.map((c) => {
+      const r = (el: Element) => {
+        const b = el.getBoundingClientRect();
+        return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+      };
+      const art = (c.querySelector('.daily-art') ?? c.querySelector('.advent-door-art'))!;
+      const style = getComputedStyle(art);
+      const line = c.querySelector('.today-text span')!;
+      const name = c.querySelector('.today-text strong')!;
+      return {
+        card: r(c),
+        words: r(c.querySelector('.today-text')!),
+        art: r(art),
+        opacity: Number(style.opacity),
+        mask: style.maskImage || style.webkitMaskImage || 'none',
+        nameLines: Math.round(r(name).height / parseFloat(getComputedStyle(name).lineHeight)),
+        lineLines: Math.round(r(line).height / parseFloat(getComputedStyle(line).lineHeight)),
+        // a name and one line, and nothing else to read
+        parts: [...c.querySelector('.today-text')!.children].map((e) => e.tagName)
+      };
+    })
+  );
+
+/** the level rows as they are drawn: the name, the tag that says whose the level is, the range, the dot */
+const levelRows = (dialog: Locator) =>
+  dialog.locator('.level-row').evaluateAll((all) =>
+    all.map((row) => {
+      const r = (sel: string | null) => {
+        const b = (sel ? row.querySelector(sel)! : row).getBoundingClientRect();
+        return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+      };
+      const tag = row.querySelector<HTMLElement>('.level-tag')!;
+      const style = getComputedStyle(tag);
+      return {
+        level: (row as HTMLElement).dataset.level!,
+        nested: row.classList.contains('nested'),
+        row: r(null),
+        dot: r('.level-dot'),
+        name: r('.level-name strong'),
+        tag: r('.level-tag'),
+        range: r('.level-range'),
+        line: r('.level-line'),
+        word: tag.querySelector('[aria-hidden]')!.textContent,
+        by: tag.dataset.by,
+        shape: [style.borderRadius, style.borderTopWidth, style.borderTopColor, style.color, style.fontSize, style.fontWeight, style.paddingLeft, style.backgroundColor].join(' | ')
+      };
+    })
+  );
+
 test.describe('Today, through the season', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -164,6 +227,17 @@ test.describe('Today, through the season', () => {
         expect(art.x + art.width).toBeLessThanOrEqual(d.x + d.width);
         expect(art.y).toBeGreaterThanOrEqual(d.y - 0.5);
         expect(art.y + art.height).toBeLessThanOrEqual(d.y + d.height + 0.5);
+        // words and drawing balanced: the card as high as the higher of the two needs and no higher, both in the middle of its height
+        const [alone] = await cards(dialog);
+        expect(Math.abs(alone.card.height - Math.max(CARD_MIN, alone.words.height + 2 * CARD_PAD))).toBeLessThanOrEqual(1);
+        expect(Math.abs(alone.words.top + alone.words.height / 2 - (alone.card.top + alone.card.height / 2))).toBeLessThanOrEqual(1);
+        expect(Math.abs(alone.art.top + alone.art.height / 2 - (alone.card.top + alone.card.height / 2))).toBeLessThanOrEqual(1);
+        // its name and one short line (one row of words in the phone's own typeface, two at the most in a wider one)
+        expect([alone.parts, alone.nameLines]).toEqual([['STRONG', 'SPAN'], 1]);
+        expect(alone.lineLines).toBeLessThanOrEqual(2);
+        await expect(daily).toContainText('The same board for everyone today');
+        // whole and plain: no watermark where no word crosses the drawing
+        expect([alone.mask, alone.opacity]).toEqual(['none', 0.4]);
         return;
       }
       await expect(today.getByRole('button')).toHaveCount(2);
@@ -175,14 +249,29 @@ test.describe('Today, through the season', () => {
       expect(d.x + d.width).toBeLessThan(a.x);
       expect(Math.abs(a.x + a.width - (row.x + row.width))).toBeLessThanOrEqual(0.5);
       await expect(advent.locator('.advent-door-art')).toHaveAttribute('data-door', door!);
-      await expect(advent).toContainText(
-        offer === 'soon' ? 'Its doors open from 1 December: a door a day until Christmas Eve' : 'A door a day, 1 to 24 December: each a little harder, the same for everyone'
-      );
-      // the door stands in the button, its figures under the words
-      const doorBox = await box(advent.locator('.advent-door-art'));
-      const words = await box(advent.locator('.today-text'));
-      expect(doorBox.x + doorBox.width).toBeLessThanOrEqual(a.x + a.width);
-      expect(doorBox.y + doorBox.height * 0.45).toBeGreaterThanOrEqual(words.y + words.height);
+      // each says its name and one short line
+      await expect(daily.locator('.today-text')).toHaveText('Daily puzzleThe same board for everyone today');
+      await expect(advent.locator('.today-text')).toHaveText(`Advent calendar${offer === 'soon' ? 'Its doors open on 1 December' : 'A door a day until Christmas Eve'}`);
+      // a card is as high as the words of the higher of the two need and no higher: no band left empty under them for the drawing
+      const pair = await cards(dialog);
+      expect(pair).toHaveLength(2);
+      const needed = Math.max(CARD_MIN, Math.max(pair[0].words.height, pair[1].words.height) + 2 * CARD_PAD);
+      for (const c of pair) {
+        expect(Math.abs(c.card.height - needed)).toBeLessThanOrEqual(1);
+        expect(Math.abs(c.words.top - (c.card.top + CARD_PAD))).toBeLessThanOrEqual(0.5);
+        expect(c.parts).toEqual(['STRONG', 'SPAN']);
+        expect(c.nameLines).toBeLessThanOrEqual(2);
+        expect(c.lineLines).toBeLessThanOrEqual(3);
+        // the drawing is the card's background, off its lower right corner, where the words may cross it:
+        // a watermark, fainter the nearer it comes to them
+        expect(c.art.right).toBeLessThanOrEqual(c.card.right + 6);
+        expect(c.art.left).toBeGreaterThanOrEqual(c.card.left + c.card.width * 0.4);
+        expect(c.art.bottom).toBeGreaterThanOrEqual(c.card.bottom - 1);
+        expect(c.art.top).toBeGreaterThan(c.card.top + CARD_PAD);
+        expect(c.opacity).toBeLessThanOrEqual(0.65);
+        expect(c.mask).toContain('linear-gradient');
+      }
+      // (the words stay readable over it: "the words over the drawings", below)
       // and it still opens the calendar, its doors locked in November
       await advent.click();
       const calendar = page.getByRole('dialog', { name: 'Advent calendar' });
@@ -248,11 +337,20 @@ test.describe('the menu on the main phones', () => {
             expect(b.height, `${b.name}: height`).toBeGreaterThanOrEqual(44);
             expect(b.width, `${b.name}: width`).toBeGreaterThanOrEqual(44);
           }
-          // Today's two buttons side by side, each a large one
+          // Today's two buttons side by side, each as wide as before and less tall (140 px they were): as high as
+          // the words of the higher need, a name and one short line, with no band left empty under them
           const [, daily, advent] = all;
           expect(Math.abs(daily.top - advent.top)).toBeLessThanOrEqual(0.5);
+          expect(Math.abs(daily.height - advent.height)).toBeLessThanOrEqual(0.5);
           expect(daily.width).toBeGreaterThanOrEqual(140);
-          expect(daily.height).toBeGreaterThanOrEqual(120);
+          expect(daily.height).toBeLessThan(140);
+          const pair = await cards(dialog);
+          expect(Math.abs(daily.height - Math.max(CARD_MIN, Math.max(pair[0].words.height, pair[1].words.height) + 2 * CARD_PAD))).toBeLessThanOrEqual(1);
+          for (const c of pair) {
+            expect(c.parts).toEqual(['STRONG', 'SPAN']);
+            expect(c.nameLines).toBeLessThanOrEqual(2);
+            expect(c.lineLines).toBeLessThanOrEqual(3);
+          }
           // the first view: both of them whole, the heading of the levels, and the first level's name
           const seen = await dialog.evaluate((d) => {
             const view = d.getBoundingClientRect();
@@ -274,6 +372,73 @@ test.describe('the menu on the main phones', () => {
             expect(Math.abs(t.width - tiles[0].width), `${t.name}: width`).toBeLessThanOrEqual(0.5);
             expect(Math.abs(t.height - tiles[0].height), `${t.name}: height`).toBeLessThanOrEqual(0.5);
           }
+          // a tile is its icon and, beside it, its name, both in the middle of its height: as high as the
+          // longest name needs (a finger at the least) and no higher
+          const inTiles = await dialog.locator('.own-tile').evaluateAll((all) =>
+            all.map((t) => {
+              const [icon, name, tile] = [t.querySelector('.own-icon')!, t.querySelector('strong')!, t].map((el) => el.getBoundingClientRect());
+              return { children: t.children.length, iconRight: icon.right, iconMid: icon.top + icon.height / 2, nameLeft: name.left, nameMid: name.top + name.height / 2, nameHeight: name.height, mid: tile.top + tile.height / 2 };
+            })
+          );
+          for (const t of inTiles) {
+            expect(t.children).toBe(2);
+            expect(t.iconRight).toBeLessThan(t.nameLeft);
+            expect(Math.abs(t.iconMid - t.mid)).toBeLessThanOrEqual(0.75);
+            expect(Math.abs(t.nameMid - t.mid)).toBeLessThanOrEqual(0.75);
+          }
+          expect(Math.abs(tiles[0].height - Math.max(48, Math.max(...inTiles.map((t) => t.nameHeight)) + 2 * (8 + 1)))).toBeLessThanOrEqual(1);
+          // every level wears its tag, "HoDoKu" or "sudokUI", in one shape: beside its name where the row has the room,
+          // under the name where it is crowded; the range stays on the name's line, clear of both, and the dot with it
+          const rows = await levelRows(dialog);
+          expect(rows.map((r) => [r.level, r.word, r.by])).toEqual([
+            ['Easy', 'HoDoKu', 'HoDoKu'],
+            ['Beginner', 'sudokUI', 'sudokUI'],
+            ['Medium', 'HoDoKu', 'HoDoKu'],
+            ['Hard', 'HoDoKu', 'HoDoKu'],
+            ['Unfair', 'HoDoKu', 'HoDoKu'],
+            ['Extreme', 'HoDoKu', 'HoDoKu'],
+            ['Nightmare', 'sudokUI', 'sudokUI']
+          ]);
+          expect(new Set(rows.map((r) => r.shape)).size).toBe(1);
+          for (const r of rows) {
+            const beside = r.tag.top < r.name.bottom - 4;
+            if (beside) {
+              expect(r.tag.left, `${r.level}: the tag after the name`).toBeGreaterThanOrEqual(r.name.right + 4);
+              expect(Math.abs(r.tag.top + r.tag.height / 2 - (r.name.top + r.name.height / 2)), `${r.level}: on the name's line`).toBeLessThanOrEqual(1);
+            } else {
+              expect(Math.abs(r.tag.left - r.name.left), `${r.level}: the tag under the name`).toBeLessThanOrEqual(0.5);
+              expect(r.tag.top).toBeGreaterThanOrEqual(r.name.bottom);
+              expect(r.line.top).toBeGreaterThanOrEqual(r.tag.bottom);
+            }
+            expect(r.tag.right, `${r.level}: the tag clear of the range`).toBeLessThanOrEqual(r.range.left + 0.5);
+            expect(r.name.right, `${r.level}: the name clear of the range`).toBeLessThanOrEqual(r.range.left + 0.5);
+            expect(Math.abs(r.range.top - r.name.top), `${r.level}: the range on the name's line`).toBeLessThanOrEqual(1);
+            expect(Math.abs(r.dot.top + r.dot.height / 2 - (r.name.top + r.name.height / 2)), `${r.level}: the dot on the name's line`).toBeLessThanOrEqual(1);
+            expect(Math.abs(r.range.right - (r.row.right - 12)), `${r.level}: the range at the row's right edge`).toBeLessThanOrEqual(1);
+            // the five levels have the room on every main phone, and sudokUI's two, further in, from 390 px
+            if (!r.nested || width >= 390) expect(beside, `${r.level}: the tag beside the name`).toBe(true);
+          }
+          // one left and one right edge for every part: the headings, the cards, the list, the notes, the search and the tiles
+          const edges = await dialog.evaluate((d) =>
+            ['.today-cards', '.new-heading', '.new-heading-row', '.new-note', '.level-rows', '.aim-find', '.own-tiles'].flatMap((sel) =>
+              [...d.querySelectorAll(sel)].map((el) => {
+                const r = el.getBoundingClientRect();
+                // (a heading ends with its words, and the aim's line stands in the middle)
+                return { sel, left: r.left, right: r.right, across: !el.matches('.new-heading, .aim-line') };
+              })
+            )
+          );
+          expect(edges.length).toBeGreaterThanOrEqual(12);
+          for (const e of edges) {
+            if (e.sel !== '.new-note' || e.across) expect(Math.abs(e.left - edges[0].left), `${e.sel}: left`).toBeLessThanOrEqual(0.5);
+            if (e.across) expect(Math.abs(e.right - edges[0].right), `${e.sel}: right`).toBeLessThanOrEqual(0.5);
+          }
+          // and one distance between every two parts
+          const gaps = await dialog.evaluate((d) => {
+            const parts = [...d.querySelectorAll('.new-section')].map((s) => s.getBoundingClientRect());
+            return parts.slice(1).map((p, i) => Math.round((p.top - parts[i].bottom) * 2) / 2);
+          });
+          expect(gaps).toEqual([24, 24, 24]);
           // a level's line of description holds two lines at the most on a phone
           const lines = await dialog.locator('.level-line').evaluateAll((all) => all.map((l) => [l.textContent, Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight))] as const));
           expect(lines).toHaveLength(7);
@@ -286,7 +451,7 @@ test.describe('the menu on the main phones', () => {
   test.describe('1280x800', () => {
     test.use({ viewport: { width: 1280, height: 800 } });
 
-    test('a laptop: nothing past the dialog’s edge, the two large buttons side by side, the tiles four across', async ({ page }) => {
+    test('a laptop: nothing past the dialog’s edge, the two cards side by side with their drawings whole beside the words, the tiles two by two as on a phone', async ({ page }) => {
       await openApp(page);
       const dialog = await openMenu(page);
       expect(await overflow(dialog)).toEqual([]);
@@ -294,11 +459,37 @@ test.describe('the menu on the main phones', () => {
       const [, daily, advent] = all;
       expect(Math.abs(daily.top - advent.top)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(daily.width - advent.width)).toBeLessThanOrEqual(0.5);
+      // a card has the room here: its words at the left, in the middle of its height, its drawing whole at the right, clear of them
+      const pair = await cards(dialog);
+      expect(pair).toHaveLength(2);
+      for (const c of pair) {
+        expect(c.words.right).toBeLessThanOrEqual(c.art.left);
+        expect(c.art.right).toBeLessThanOrEqual(c.card.right);
+        expect(c.art.top).toBeGreaterThanOrEqual(c.card.top);
+        expect(c.art.bottom).toBeLessThanOrEqual(c.card.bottom);
+        expect(Math.abs(c.words.top + c.words.height / 2 - (c.card.top + c.card.height / 2))).toBeLessThanOrEqual(1);
+        expect(Math.abs(c.card.height - Math.max(CARD_MIN, Math.max(pair[0].words.height, pair[1].words.height) + 2 * CARD_PAD))).toBeLessThanOrEqual(1);
+        expect(c.mask).toBe('none');
+      }
+      // the tiles in Today's two columns, two rows of two, one size
       const tiles = all.slice(-4);
       for (const t of tiles) {
-        expect(Math.abs(t.top - tiles[0].top)).toBeLessThanOrEqual(0.5);
         expect(Math.abs(t.width - tiles[0].width)).toBeLessThanOrEqual(0.5);
         expect(Math.abs(t.height - tiles[0].height)).toBeLessThanOrEqual(0.5);
+      }
+      expect(Math.abs(tiles[0].top - tiles[1].top)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(tiles[2].top - tiles[3].top)).toBeLessThanOrEqual(0.5);
+      expect(tiles[2].top).toBeGreaterThan(tiles[0].top + tiles[0].height);
+      expect(Math.abs(tiles[0].left - daily.left)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(tiles[1].left - advent.left)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(tiles[0].width - daily.width)).toBeLessThanOrEqual(0.5);
+      // a name fits one line beside its icon: a tile is a finger high and no more
+      expect(tiles[0].height).toBe(48);
+      // every tag beside its name
+      for (const r of await levelRows(dialog)) {
+        expect(r.tag.left, r.level).toBeGreaterThanOrEqual(r.name.right + 4);
+        expect(r.tag.right, r.level).toBeLessThanOrEqual(r.range.left);
+        expect(Math.abs(r.tag.top + r.tag.height / 2 - (r.name.top + r.name.height / 2)), r.level).toBeLessThanOrEqual(1);
       }
       // a level's row: the dot, the name and the range on one line, the line of description under the name
       const row = await dialog.locator('.level-row[data-level="Hard"]').evaluate((r) => {
@@ -307,7 +498,7 @@ test.describe('the menu on the main phones', () => {
       });
       expect(row.dot.right).toBeLessThanOrEqual(row.name.left);
       expect(row.name.right).toBeLessThanOrEqual(row.range.left);
-      expect(Math.abs(row.range.right - (row.row.right - 14))).toBeLessThanOrEqual(1);
+      expect(Math.abs(row.range.right - (row.row.right - 12))).toBeLessThanOrEqual(1);
       expect(row.line.top).toBeGreaterThanOrEqual(row.name.bottom - 0.5);
       expect(Math.abs(row.line.left - row.name.left)).toBeLessThanOrEqual(0.5);
     });
@@ -337,6 +528,26 @@ test.describe('the menu on a narrow and a zoomed phone', () => {
           const [, daily, advent] = all;
           expect(advent.top).toBeGreaterThanOrEqual(daily.top + daily.height);
           expect(Math.abs(daily.width - advent.width)).toBeLessThanOrEqual(0.5);
+          // each as high as its own words need and no higher; at 320 px a wide card, its drawing whole beside the words
+          for (const c of await cards(dialog)) {
+            const pad = width >= 280 ? CARD_PAD : 8 + 1;
+            expect(Math.abs(c.card.height - Math.max(CARD_MIN, c.words.height + 2 * pad)), 'a card as high as its words').toBeLessThanOrEqual(1);
+            if (width >= 280) {
+              expect(c.words.right).toBeLessThanOrEqual(c.art.left);
+              expect(c.art.right).toBeLessThanOrEqual(c.card.right);
+              expect(c.mask).toBe('none');
+            }
+          }
+          // a level's tag never over its range, and the range never past the row: beside the name, or under it
+          for (const r of await levelRows(dialog)) {
+            const beside = r.tag.top < r.name.bottom - 4;
+            if (!beside) expect(Math.abs(r.tag.left - r.name.left), `${r.level}: the tag under the name`).toBeLessThanOrEqual(0.5);
+            if (width >= 280) {
+              expect(r.tag.right, `${r.level}: the tag clear of the range`).toBeLessThanOrEqual(r.range.left + 0.5);
+              expect(Math.abs(r.range.top - r.name.top), `${r.level}: the range on the name's line`).toBeLessThanOrEqual(1);
+            }
+            expect(r.tag.right).toBeLessThanOrEqual(r.row.right);
+          }
           // and it scrolls to its end, up and down only
           await dialog.locator('.own-tile').last().scrollIntoViewIfNeeded();
           await expect(dialog.locator('.own-tile').last()).toBeInViewport();

@@ -3013,22 +3013,40 @@ textarea {
 }
 
 /* ---------- New game (Dialogs.tsx, NewGameDialog): Today, Pick a level,
-   Aim for a rating, Your own puzzle, each under a small heading ---------- */
+   Aim for a rating, Your own puzzle, each under a small heading.
+   One hand throughout (docs/new-game.md, "One hand"): the spaces are 4,
+   8, 12, 16 and 24 px; the text has three sizes, the label (a heading, a
+   tag), the line and the name; every box and control has one radius and
+   one edge, and a pill is round ---------- */
 .modal.new-dialog {
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-4: 16px;
+  --gap-5: 24px;
+  --size-label: 11px;
+  --size-line: 13px;
+  --size-name: 15px;
+  --box-radius: 12px;
+  --box-edge: var(--edge, rgba(128, 128, 160, 0.28));
   width: min(540px, calc(100vw - 32px));
 }
 
 .new-section + .new-section {
-  margin-top: 20px;
+  margin-top: var(--gap-5);
 }
 
+/* a part's heading is a row 32 px high in every part, with a button at
+   its right or without one: the parts stand one distance apart */
 .new-heading {
-  margin: 0 0 8px;
+  margin: 0 0 var(--gap-2);
+  padding: var(--gap-2) 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--size-label);
   font-weight: 700;
+  line-height: 16px;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.09em;
 }
 
 /* a heading with a button at its right: Pick a level, and Surprise me */
@@ -3037,23 +3055,26 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 12px;
-  margin-bottom: 8px;
+  gap: 0 var(--gap-3);
+  margin-bottom: var(--gap-2);
 }
 
 .new-heading-row .new-heading {
+  min-width: 0;
   margin: 0;
 }
 
 .new-note {
-  margin: 8px 2px 0;
+  margin: var(--gap-2) 0 0;
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: var(--size-line);
+  line-height: 18px;
+  /* (where the browser knows how: no last line of one word) */
+  text-wrap: pretty;
 }
 
 .new-note.surprise-note {
-  margin: 0 2px 10px;
+  margin: 0 0 var(--gap-2);
 }
 
 /* the game kept aside, first of all */
@@ -3061,33 +3082,38 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
   width: 100%;
-  margin-bottom: 10px;
-  padding: 10px 14px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
-  border-radius: 12px;
+  margin-bottom: var(--gap-2);
+  padding: var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
   background: var(--bg-soft);
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--size-name);
+  line-height: 20px;
   text-align: left;
   cursor: pointer;
 }
 
 .new-kept span {
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: var(--size-line);
+  line-height: 18px;
+  text-wrap: pretty;
 }
 
-/* Today's two large buttons, side by side; out of the calendar's season
-   the daily has the row to itself (.alone). Each lies over its own
-   drawing (TodayArt.tsx), faded: the words stand at 4.5:1 or better
-   wherever they cross it, in every look (tests/e2e/newGame.spec.ts) */
+/* Today's two cards, side by side; out of the calendar's season the daily
+   has the row to itself (.alone). A card is as high as its words, a name
+   and one short line, and its drawing (TodayArt.tsx) is its background,
+   off the lower right corner: the words may lie over it. There the
+   drawing is a watermark, fainter the nearer it comes to the words (a
+   mask, --art-fade), and the words wear a soft edge of the card's own
+   ground; they stand at 4.5:1 or better on every point of it, in every
+   look (tests/e2e/newGame.spec.ts) */
 .today-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: var(--gap-2);
 }
 
 .today-cards.alone {
@@ -3100,37 +3126,40 @@ textarea {
   overflow: hidden;
   display: flex;
   align-items: flex-start;
-  min-height: 140px;
-  /* the foot of the button is the drawing's: the day's figures stand clear of the words */
-  padding: 13px 14px 58px;
-  border: 1.5px solid var(--card-edge);
-  border-radius: 16px;
+  min-height: 72px;
+  padding: var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
   background: var(--bg-soft);
   color: var(--text);
   text-align: left;
   cursor: pointer;
+  --art-fade: linear-gradient(120deg, rgba(0, 0, 0, 0.12) 16%, #000 82%);
+  --art-daily: 0.34;
+  --art-door: 0.65;
 }
 
-/* a wash of the button's own colour, from its top left corner */
+/* a wash of the card's own colour around its drawing, clear of the words */
 .today-card::before {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   z-index: -1;
-  background: linear-gradient(140deg, var(--card-tint), transparent 72%);
-  opacity: 0.16;
+  background: radial-gradient(farthest-side at 100% 100%, var(--card-tint), transparent);
+  opacity: 0.2;
   pointer-events: none;
 }
 
 .today-card.daily {
-  --card-edge: var(--accent);
   --card-tint: var(--accent);
 }
 
-/* the calendar's button wears Christmas colours in every look: pine,
-   holly berry, candle gold and snow, deeper on the light grounds */
+/* the calendar's card wears Christmas colours in every look: pine, holly
+   berry, candle gold and snow, deeper on the light grounds */
 .today-card.advent {
-  --card-edge: #d2536a;
   --card-tint: #2f9e63;
   --pine: #5fbe88;
   --berry: #ec7388;
@@ -3140,7 +3169,6 @@ textarea {
 
 :root[data-theme='light'] .today-card.advent,
 :root[data-theme='rose'] .today-card.advent {
-  --card-edge: #b3243f;
   --card-tint: #1f8a4c;
   --pine: #1c7a43;
   --berry: #b3243f;
@@ -3151,18 +3179,23 @@ textarea {
 .today-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--gap-1);
   min-width: 0;
+  text-shadow:
+    0 0 2px var(--bg-soft),
+    0 0 5px var(--bg-soft);
 }
 
 .today-text strong {
-  font-size: 16.5px;
-  line-height: 1.2;
+  font-size: var(--size-name);
+  line-height: 20px;
 }
 
 .today-text span {
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: var(--size-line);
+  line-height: 18px;
+  /* (where the browser knows how: lines of a like length, no last line of one word) */
+  text-wrap: balance;
 }
 
 .today-art {
@@ -3171,14 +3204,20 @@ textarea {
   pointer-events: none;
 }
 
-/* the daily's calendar, in the look's accent, at the button's lower right */
+.daily-art,
+.advent-door-art {
+  -webkit-mask-image: var(--art-fade);
+  mask-image: var(--art-fade);
+}
+
+/* the daily's calendar, in the look's accent, off the card's lower right corner */
 .daily-art {
-  right: -4px;
-  bottom: -12px;
-  width: 88px;
-  height: 88px;
+  right: -6px;
+  bottom: -14px;
+  width: 80px;
+  height: 80px;
   color: var(--accent);
-  opacity: 0.4;
+  opacity: var(--art-daily);
 }
 
 .art-wash {
@@ -3206,20 +3245,22 @@ textarea {
   letter-spacing: 1px;
 }
 
-/* the calendar's motif, across the whole button, and the day's door at its lower right */
+/* the calendar's motif, across the whole card, and the day's door at its lower right */
 .advent-motif {
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   opacity: 0.3;
 }
 
 .advent-door-art {
-  right: 10px;
-  bottom: -5px;
-  width: 54px;
-  height: 67px;
+  right: 6px;
+  bottom: -6px;
+  width: 48px;
+  height: 60px;
   color: var(--gold);
+  opacity: var(--art-door);
 }
 
 /* (its outline and its threshold too, to their outer edge) */
@@ -3231,7 +3272,7 @@ textarea {
   stroke-linejoin: round;
 }
 
-/* (as faded as the words need, should they cross it: lighter on the dark grounds) */
+/* (as faded as the words need where they cross it: lighter on the dark grounds) */
 .art-faded {
   opacity: 0.38;
 }
@@ -3248,32 +3289,47 @@ textarea {
 /* a stroke alone: the wire the lights hang on */
 .art-line { fill: none; }
 
-/* alone, the daily is a wide button: its words at the left, the calendar
-   whole at the right */
+/* a wide card (the daily alone; either card where they stand one under
+   the other, or side by side on a desk): its words at the left, in the
+   middle of its height, and its drawing whole at the right, clear of them */
 .today-cards.alone .today-card {
   align-items: center;
-  min-height: 104px;
-  padding: 14px 128px 14px 16px;
+  padding-right: 88px;
+  --art-fade: none;
+  --art-daily: 0.4;
+  --art-door: 1;
 }
 
 .today-cards.alone .daily-art {
-  right: 16px;
+  right: var(--gap-3);
   top: 50%;
   bottom: auto;
-  width: 104px;
-  height: 104px;
-  margin-top: -52px;
+  width: 64px;
+  height: 64px;
+  margin-top: -32px;
 }
 
-/* "Surprise me" carries a whisper of every difficulty colour */
+/* "Surprise me": a button a finger high, and in it a pill as high as the
+   heading's row, which carries a whisper of every difficulty colour */
 .surprise-btn {
   display: inline-flex;
   align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.surprise-face {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 5px 14px 5px 10px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
-  border-radius: 20px;
+  min-height: 32px;
+  padding: 0 var(--gap-3) 0 10px;
+  border: 1px solid var(--box-edge);
+  border-radius: 999px;
   background:
     linear-gradient(
       100deg,
@@ -3285,19 +3341,18 @@ textarea {
       rgba(155, 116, 216, 0.16)
     ),
     var(--panel);
-  color: var(--text);
-  font-size: 13.5px;
+  font-size: var(--size-line);
   font-weight: 600;
-  cursor: pointer;
+  line-height: 18px;
 }
 
 .surprise-die {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
 }
 
 /* the levels: one list, a row each, plain: a dot in the level's colour,
-   its name, its range, one line on what it asks */
+   its name, whose it is, its range, one line on what it asks */
 .level-rows,
 .level-rows ul {
   list-style: none;
@@ -3307,8 +3362,8 @@ textarea {
 
 .level-rows {
   overflow: hidden;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.24));
-  border-radius: 14px;
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
   background: var(--bg-soft);
 }
 
@@ -3319,12 +3374,12 @@ textarea {
 .level-row {
   position: relative;
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   column-gap: 0;
   align-items: center;
   width: 100%;
   min-height: 48px;
-  padding: 8px 14px 9px;
+  padding: 10px var(--gap-3);
   border: 0;
   background: none;
   color: var(--text);
@@ -3334,7 +3389,7 @@ textarea {
 
 .level-row:focus-visible {
   outline-offset: -2px;
-  border-radius: 12px;
+  border-radius: var(--box-radius);
 }
 
 .level-dot {
@@ -3342,6 +3397,12 @@ textarea {
   height: 10px;
   border-radius: 50%;
   background: var(--dot);
+}
+
+/* (a row's dot stands on its name's line, also where the tag has gone under the name) */
+.level-row .level-dot {
+  align-self: start;
+  margin-top: 5px;
 }
 
 /* the levels' colours as the top bar's badges wear them, and in the light
@@ -3372,25 +3433,29 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
+  gap: 2px 6px;
   min-width: 0;
-  font-size: 15px;
-  line-height: 1.3;
+  font-size: var(--size-name);
+  line-height: 20px;
 }
 
 .level-range {
-  padding-left: 10px;
+  /* (on the name's line, also where the tag has gone under the name) */
+  align-self: start;
+  padding-left: var(--gap-2);
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--size-line);
   font-variant-numeric: tabular-nums;
+  line-height: 20px;
   white-space: nowrap;
 }
 
 .level-line {
   grid-column: 2 / -1;
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: var(--size-line);
+  line-height: 18px;
+  text-wrap: pretty;
 }
 
 /* Beginner under Easy and Nightmare under Extreme: sudokUI's own ranges
@@ -3398,15 +3463,15 @@ textarea {
    level's dot by a line that comes down and turns in to its own */
 .level-rows li li .level-row {
   min-height: 44px;
-  padding-top: 5px;
-  padding-left: 38px;
+  padding-top: var(--gap-1);
+  padding-left: 32px;
 }
 
 .level-rows li.has-own > .level-row::after,
 .level-rows li li .level-row::before {
   content: '';
   position: absolute;
-  left: 18.25px;
+  left: 16.25px;
   border-left: 1.5px solid rgba(128, 128, 160, 0.55);
 }
 
@@ -3417,43 +3482,61 @@ textarea {
 
 .level-rows li li .level-row::before {
   top: 0;
-  width: 13px;
-  height: 15px;
+  width: 11px;
+  height: 14px;
   border-bottom: 1.5px solid rgba(128, 128, 160, 0.55);
   border-bottom-left-radius: 8px;
 }
 
-.own-tag {
+/* whose a level is, "HoDoKu" or "sudokUI": one shape, a quiet one, told
+   apart by the word in it */
+.level-tag {
   flex: none;
-  padding: 1px 7px;
+  padding: 0 5px;
   border: 1px solid rgba(128, 128, 160, 0.45);
-  border-radius: 20px;
+  border-radius: 999px;
   color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: 16px;
 }
 
-/* Your own puzzle: equal tiles, two by two on a phone and all in a row
-   where there is room, each an icon, a name and a short line */
+/* what the tag's word means there, for a screen reader: spoken, not seen
+   (and so small that it stays inside its tag, whatever it says) */
+.tag-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  font-size: 1px;
+  line-height: 1px;
+  white-space: nowrap;
+}
+
+/* Your own puzzle: equal tiles, two by two at every width (their columns
+   are Today's), each a drawn icon and beside it a name, as high as the
+   name needs */
 .own-tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
   /* equal tiles: every row as high as the highest */
   grid-auto-rows: 1fr;
-  gap: 10px;
+  gap: var(--gap-2);
 }
 
 .own-tile {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
+  gap: var(--gap-2);
   min-width: 0;
-  min-height: 104px;
-  padding: 12px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.24));
-  border-radius: 14px;
+  min-height: 48px;
+  padding: var(--gap-2) var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
   background: var(--bg-soft);
   color: var(--text);
   text-align: left;
@@ -3467,40 +3550,30 @@ textarea {
 
 .own-icon {
   flex: none;
-  margin-bottom: 6px;
 }
 
 .own-tile strong {
-  font-size: 14.5px;
-  line-height: 1.25;
+  min-width: 0;
+  font-size: var(--size-name);
+  line-height: 20px;
+  text-wrap: balance;
 }
 
-.own-tile span {
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-
-/* three tiles (no camera to offer): the last takes the row under the other two, as high as its words */
-.own-tiles[data-tiles='3'] {
-  grid-auto-rows: auto;
-}
-
+/* three tiles (no camera to offer): the last takes the row under the other two */
 .own-tiles[data-tiles='3'] .own-tile:last-child {
   grid-column: 1 / -1;
-  min-height: 0;
 }
 
 /* the camera's picture, or why a photo could not be read, under the
    tiles: brought into view with a little room around it (NewGameDialog) */
 .own-answer {
-  scroll-margin: 12px 0;
+  scroll-margin: var(--gap-3) 0;
 }
 
 .own-answer .scan-camera,
 .own-answer > .dialog-note,
 .own-answer > .dialog-error {
-  margin: 10px 0 0;
+  margin: var(--gap-2) 0 0;
 }
 
 /* ---------- Aim for a rating (AimForRating.tsx): a level and a rating,
@@ -3539,17 +3612,23 @@ textarea {
   color: var(--text);
 }
 
-/* the level: chips, Any first, each a radio button under its face */
+/* the level: chips, Any first, each a radio button under its face. They
+   stand in lines as words do, and where the browser knows how the lines
+   are of a like length (three and three, or two, two and two), so no chip
+   is left alone on the last */
 .aim-levels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  margin: 0 calc(-1 * var(--gap-2)) calc(-1 * var(--gap-2)) 0;
+  line-height: 0;
+  text-wrap: balance;
 }
 
 .aim-chip {
   position: relative;
   display: inline-flex;
   min-width: 0;
+  max-width: calc(100% - var(--gap-2));
+  margin: 0 var(--gap-2) var(--gap-2) 0;
+  vertical-align: top;
 }
 
 .aim-chip input {
@@ -3566,17 +3645,17 @@ textarea {
 .aim-chip-face {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--gap-2);
   min-width: 0;
   min-height: 36px;
-  padding: 5px 13px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
-  border-radius: 20px;
+  padding: var(--gap-1) var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: 999px;
   background: var(--bg-soft);
   color: var(--text);
-  font-size: 13.5px;
+  font-size: var(--size-line);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 18px;
 }
 
 .aim-chip .level-dot,
@@ -3603,8 +3682,9 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 20px;
-  margin-top: 10px;
+  /* (the scale's last figure hangs a little under the dial: room for it over the number) */
+  gap: var(--gap-3) var(--gap-5);
+  margin-top: var(--gap-2);
 }
 
 .aim-dial {
@@ -3723,7 +3803,7 @@ textarea {
   flex: 1 1 164px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--gap-2);
   min-width: 0;
 }
 
@@ -3731,18 +3811,18 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--gap-2);
 }
 
 .aim-step {
   flex: none;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
-  border-radius: 12px;
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
   background: var(--bg-soft);
   color: var(--text);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }
@@ -3763,10 +3843,10 @@ textarea {
 .aim-plus {
   position: absolute;
   top: 50%;
-  left: calc(50% + 26px);
+  left: calc(50% + 21px);
   transform: translateY(-50%);
   color: var(--muted);
-  font-size: 18px;
+  font-size: var(--size-name);
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
@@ -3777,13 +3857,14 @@ textarea {
   width: 88px;
   min-width: 0;
   height: 44px;
-  padding: 0 4px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.45));
-  border-radius: 12px;
+  padding: 0 var(--gap-1);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
-  font-size: 20px;
+  /* (a name's size and a pixel: a phone's browser zooms the page for a field under 16 px) */
+  font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -3792,6 +3873,7 @@ textarea {
 .new-note.aim-line {
   margin: 0;
   text-align: center;
+  text-wrap: balance;
 }
 
 /* a typed number was brought to the nearest end: the line says so, in the text's ink */
@@ -3803,18 +3885,19 @@ textarea {
 .aim-find {
   width: 100%;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: var(--gap-2) var(--gap-4);
   border: 1px solid var(--accent-fill);
-  border-radius: 12px;
+  border-radius: var(--box-radius);
   background: var(--accent-fill);
   color: var(--on-accent);
-  font-size: 15px;
+  font-size: var(--size-name);
   font-weight: 700;
+  line-height: 20px;
   cursor: pointer;
 }
 
 .aim-find.stop {
-  border-color: var(--edge, rgba(128, 128, 160, 0.45));
+  border-color: var(--box-edge);
   background: none;
   color: var(--text);
 }
@@ -3824,8 +3907,8 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  margin-top: 8px;
+  gap: var(--gap-2) var(--gap-3);
+  margin-top: var(--gap-2);
 }
 
 .aim-status {
@@ -3833,46 +3916,46 @@ textarea {
   min-width: 0;
   margin: 0;
   color: var(--text);
-  font-size: 13.5px;
-  line-height: 1.4;
+  font-size: var(--size-line);
+  line-height: 18px;
 }
 
 .aim-tried {
   display: block;
   color: var(--muted);
-  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .aim-play {
   flex: none;
   min-height: 36px;
-  padding: 6px 14px;
+  padding: var(--gap-1) var(--gap-3);
   border: 1px solid var(--accent);
-  border-radius: 12px;
+  border-radius: var(--box-radius);
   background: none;
   color: var(--text);
-  font-size: 13.5px;
+  font-size: var(--size-line);
   font-weight: 600;
+  line-height: 18px;
   cursor: pointer;
 }
 
 /* the chart behind the ⓘ: where each level's ratings lie, a row a level
    on the dial's own scale */
 .aim-chart {
-  margin: 0 0 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.24));
-  border-radius: 14px;
+  margin: 0 0 var(--gap-3);
+  padding: var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
   background: var(--bg-soft);
 }
 
 .aim-chart-title {
-  margin: 0 0 6px;
+  margin: 0 0 var(--gap-2);
   color: var(--text);
-  font-size: 13.5px;
+  font-size: var(--size-line);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 18px;
 }
 
 /* (room above the rows for the aim's own figure) */
@@ -3908,14 +3991,14 @@ textarea {
   gap: 6px;
   padding-right: 4px;
   color: var(--text);
-  font-size: 12.5px;
+  font-size: var(--size-line);
   font-weight: 700;
 }
 
 .spread-nums {
   color: var(--muted);
   padding-left: 4px;
-  font-size: 11.5px;
+  font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3988,7 +4071,7 @@ textarea {
   border-radius: 0 8px 8px 0;
   background: var(--accent-fill);
   color: var(--on-accent);
-  font-size: 11px;
+  font-size: var(--size-label);
   font-style: normal;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -4007,7 +4090,7 @@ textarea {
   height: 15px;
   margin-top: 7px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
   line-height: 15px;
 }
@@ -4033,11 +4116,11 @@ textarea {
 .spread-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
-  margin: 8px 0 0;
+  gap: 2px var(--gap-3);
+  margin: var(--gap-2) 0 0;
   color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.5;
+  font-size: var(--size-label);
+  line-height: 16px;
 }
 
 .spread-key span {
@@ -4093,17 +4176,6 @@ textarea {
   }
 }
 
-/* where there is room the six chips share a line (in English and Spanish; Norwegian's longer names take two) */
-@media (min-width: 600px) {
-  .aim-levels {
-    gap: 5px;
-  }
-
-  .aim-chip-face {
-    padding: 5px 10px;
-  }
-}
-
 /* a finger's room */
 @media (pointer: coarse) {
   .aim-info {
@@ -4132,11 +4204,25 @@ textarea {
   }
 
   .aim-chip-face {
-    padding: 5px 9px;
+    padding: var(--gap-1) var(--gap-2);
   }
 
   .aim-play {
     flex: 1 1 100%;
+  }
+
+  /* the number has a row to itself, whole, over its two buttons */
+  .aim-stepper {
+    flex-wrap: wrap;
+  }
+
+  .aim-number {
+    order: -1;
+    flex: 1 1 100%;
+  }
+
+  .aim-step {
+    flex: 1 1 44px;
   }
 
   .aim-chart {
@@ -4158,33 +4244,39 @@ textarea {
   }
 }
 
+/* on a desk the two cards are wide ones too: each has room for its words
+   beside its drawing; and three tiles (no camera to offer) share a row */
 @media (min-width: 600px) {
-  .own-tiles {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
   .own-tiles[data-tiles='3'] {
     grid-template-columns: repeat(3, 1fr);
   }
 
   .own-tiles[data-tiles='3'] .own-tile:last-child {
     grid-column: auto;
-    min-height: 104px;
   }
 
   .today-card {
-    padding-bottom: 14px;
-    padding-right: 96px;
-  }
-
-  .advent-door-art {
-    bottom: 50%;
-    margin-bottom: -40px;
+    align-items: center;
+    padding-right: 88px;
+    --art-fade: none;
+    --art-daily: 0.4;
+    --art-door: 1;
   }
 
   .daily-art {
-    bottom: 50%;
-    margin-bottom: -50px;
+    right: var(--gap-3);
+    top: 50%;
+    bottom: auto;
+    width: 64px;
+    height: 64px;
+    margin-top: -32px;
+  }
+
+  .advent-door-art {
+    right: 20px;
+    top: 50%;
+    bottom: auto;
+    margin-top: -30px;
   }
 }
 
@@ -4193,13 +4285,10 @@ textarea {
    looking lit there would read as chosen */
 @media (hover: hover) {
   .new-kept:hover,
+  .today-card:hover,
   .own-tile:hover:not(:disabled),
-  .surprise-btn:hover {
+  .surprise-btn:hover .surprise-face {
     border-color: var(--accent);
-  }
-
-  .today-card:hover {
-    box-shadow: 0 0 0 1.5px var(--card-edge);
   }
 
   .level-row:hover {
@@ -4207,10 +4296,12 @@ textarea {
   }
 }
 
-/* a finger's room */
+/* a finger's room: the button reaches into the space over and under the
+   heading's row, the pill in it stays as it is */
 @media (pointer: coarse) {
   .surprise-btn {
     min-height: 44px;
+    margin: -6px 0;
   }
 }
 
@@ -4222,37 +4313,43 @@ textarea {
   }
 }
 
-/* a narrow phone, and any phone zoomed: the two large buttons one under
-   the other, each a wide button as the daily alone is */
+/* a narrow phone, and any phone zoomed: the two cards one under the
+   other, each a wide card as the daily alone is */
 @media (max-width: 339.98px) {
   .today-cards {
     grid-template-columns: 1fr;
   }
 
   .today-card {
-    min-height: 96px;
-    padding-right: 84px;
-    padding-bottom: 13px;
+    align-items: center;
+    padding-right: 88px;
+    --art-fade: none;
+    --art-daily: 0.4;
+    --art-door: 1;
   }
 
-  .today-cards.alone .today-card {
-    padding: 13px 84px 13px 14px;
+  .daily-art {
+    right: var(--gap-3);
+    top: 50%;
+    bottom: auto;
+    width: 64px;
+    height: 64px;
+    margin-top: -32px;
   }
 
-  .daily-art,
-  .today-cards.alone .daily-art {
-    right: -4px;
-    top: auto;
-    bottom: -12px;
-    width: 88px;
-    height: 88px;
-    margin: 0;
+  .advent-door-art {
+    right: 20px;
+    top: 50%;
+    bottom: auto;
+    margin-top: -30px;
   }
 }
 
 /* zoomed to 150% or more (under 280 px), as Settings does: more of the
-   screen, less padding, a tile and a button to a row, a level's range
-   under its name, and words that break rather than leave their button */
+   screen, less padding, a tile and a card to a row, a level's range
+   under its name, and words that break rather than leave their button.
+   A card is too narrow here to keep its drawing clear of its words: the
+   drawing goes back to the lower right corner, under them */
 @media (max-width: 279.98px) {
   .modal.new-dialog {
     width: calc(100vw - 16px);
@@ -4261,17 +4358,39 @@ textarea {
 
   .today-card,
   .today-cards.alone .today-card {
-    min-height: 0;
-    padding: 10px 10px 58px;
+    align-items: flex-start;
+    padding: var(--gap-2);
+    --art-fade: linear-gradient(120deg, rgba(0, 0, 0, 0.12) 16%, #000 82%);
+    --art-daily: 0.34;
+    --art-door: 0.65;
   }
 
-  .today-text strong {
-    font-size: 15px;
+  .daily-art,
+  .today-cards.alone .daily-art {
+    right: -6px;
+    top: auto;
+    bottom: -14px;
+    width: 80px;
+    height: 80px;
+    margin: 0;
+  }
+
+  .advent-door-art {
+    right: 6px;
+    top: auto;
+    bottom: -6px;
+    margin: 0;
   }
 
   .surprise-btn {
     max-width: 100%;
     text-align: left;
+  }
+
+  .surprise-face {
+    min-width: 0;
+    padding-top: 6px;
+    padding-bottom: 6px;
     overflow-wrap: anywhere;
   }
 
@@ -4281,13 +4400,13 @@ textarea {
   }
 
   .own-tile {
-    min-height: 0;
+    padding: var(--gap-2);
   }
 
   .level-row {
     grid-template-columns: 16px minmax(0, 1fr);
-    padding-left: 8px;
-    padding-right: 8px;
+    padding-left: var(--gap-2);
+    padding-right: var(--gap-2);
   }
 
   .level-dot {
@@ -4295,8 +4414,8 @@ textarea {
     height: 8px;
   }
 
-  .level-name {
-    font-size: 14px;
+  .level-row .level-dot {
+    margin-top: 6px;
   }
 
   .level-rows li li .level-row {
@@ -4309,7 +4428,7 @@ textarea {
   }
 
   .level-rows li.has-own > .level-row::after {
-    top: 26px;
+    top: 29px;
   }
 
   .level-rows li li .level-row::before {
@@ -4322,17 +4441,11 @@ textarea {
     white-space: normal;
   }
 
-  .level-name {
-    flex-wrap: wrap;
-    gap: 2px 6px;
-  }
-
   .new-dialog .new-heading,
   .new-dialog .today-text,
   .new-dialog .level-name strong,
   .new-dialog .level-line,
   .new-dialog .own-tile strong,
-  .new-dialog .own-tile span,
   .new-dialog .new-note,
   .new-dialog .new-kept {
     min-width: 0;
@@ -4340,7 +4453,7 @@ textarea {
   }
 
   .new-dialog .new-heading {
-    letter-spacing: 0.3px;
+    letter-spacing: 0.03em;
   }
 }
 

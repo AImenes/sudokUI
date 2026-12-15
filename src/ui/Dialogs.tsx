@@ -245,7 +245,7 @@ export type ImportWay = 'paste' | 'file' | 'camera';
 // digit and the cursor after it, a clipboard holding a row of digits, a
 // picture, a camera.
 const ownIcon = (children: React.ReactNode) => (
-  <svg className="own-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+  <svg className="own-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
     <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       {children}
     </g>
@@ -295,18 +295,25 @@ const CameraIcon = () =>
  * bottom:
  *
  * - Today: the game kept aside, when there is one, then the daily and, in
- *   its season, the advent calendar, two large buttons side by side, each
- *   over its own drawing with the day on it (TodayArt.tsx). Out of season
- *   the daily has the row to itself (src/content/season.ts, calendarOffer).
+ *   its season, the advent calendar, two cards side by side, each its
+ *   name and one short line over its own drawing with the day on it
+ *   (TodayArt.tsx). Out of season the daily has the row to itself
+ *   (src/content/season.ts, calendarOffer).
  * - Pick a level: HoDoKu's five levels in one list, Beginner and
- *   Nightmare, sudokUI's own ranges, under the levels they lie in; and
- *   Surprise me in the heading's row, whose game keeps its level secret
- *   (gameStore.ts, GameInfo.secret).
+ *   Nightmare, sudokUI's own ranges, under the levels they lie in, every
+ *   row tagged with whose it is; and Surprise me in the heading's row,
+ *   whose game keeps its level secret (gameStore.ts, GameInfo.secret).
  * - Aim for a rating: a level and a rating, two controls, and a search
  *   for a puzzle of both (AimForRating.tsx).
  * - Your own puzzle: typed in, pasted (the Import dialog, opened at its
  *   text box), or read from a photo, a file or the camera where the tile
- *   stands (useScan, as ScanControls reads them).
+ *   stands (useScan, as ScanControls reads them); a tile is its icon and
+ *   its name.
+ *
+ * The boxes say little (the owner, on the first screenshots: "you dont
+ * need all the text in the boxes either"): what each leaves unsaid is
+ * told where the player meets it next, and the whole is drawn by one
+ * hand (docs/new-game.md, "One hand").
  */
 export function NewGameDialog({
   onClose,
@@ -364,8 +371,13 @@ export function NewGameDialog({
       <span className="level-dot" aria-hidden="true" />
       <span className="level-name">
         <strong>{t.level(level)}</strong>
-        {/* a range of sudokUI's own, inside the level above it */}
-        {nested && <span className="own-tag">{BRAND.join('')}</span>}
+        {/* whose the level is: one of HoDoKu's five, or a range of sudokUI's
+            own inside the level above it. One shape, told apart by the word;
+            a screen reader is told what the word means there */}
+        <span className="level-tag" data-by={nested ? 'sudokUI' : 'HoDoKu'}>
+          <span aria-hidden="true">{nested ? BRAND.join('') : 'HoDoKu'}</span>
+          <span className="tag-said">{nested ? t('sudokUI’s own range') : t('HoDoKu’s level')}</span>
+        </span>
       </span>
       <span className="level-range">{rowRange(level, t)}</span>
       <span className="level-line">{levelDescription(loc, level, t, useUniqueness)}</span>
@@ -395,7 +407,7 @@ export function NewGameDialog({
             <DailyDrawing date={today} locale={t.locale} />
             <span className="today-text">
               <strong>{t('Daily puzzle')}</strong>
-              <span>{t('One shared puzzle a day, the same board for everyone')}</span>
+              <span>{t('The same board for everyone today')}</span>
             </span>
           </button>
           {offer && (
@@ -404,11 +416,7 @@ export function NewGameDialog({
               <AdventDoor date={today} locale={t.locale} />
               <span className="today-text">
                 <strong>{t('Advent calendar')}</strong>
-                <span>
-                  {offer === 'open'
-                    ? t('A door a day, 1 to 24 December: each a little harder, the same for everyone')
-                    : t('Its doors open from 1 December: a door a day until Christmas Eve')}
-                </span>
+                <span>{offer === 'open' ? t('A door a day until Christmas Eve') : t('Its doors open on 1 December')}</span>
               </span>
             </button>
           )}
@@ -420,11 +428,14 @@ export function NewGameDialog({
           <h4 className="new-heading" id={`${id}level`}>
             {t('Pick a level')}
           </h4>
+          {/* (the button is a finger high; the pill drawn in it, its face, is as high as the heading's row) */}
           <button className="surprise-btn" aria-describedby={`${id}surprise`} onClick={() => onSurprise(PICKS[Math.floor(Math.random() * PICKS.length)])}>
-            <span className="surprise-die" aria-hidden="true">
-              🎲
+            <span className="surprise-face">
+              <span className="surprise-die" aria-hidden="true">
+                🎲
+              </span>
+              {t('Surprise me')}
             </span>
-            {t('Surprise me')}
           </button>
         </div>
         {/* the button's line, for the eye (a long word may break at its
@@ -452,7 +463,7 @@ export function NewGameDialog({
           })}
         </ul>
         <p className="new-note">
-          {t('The five levels are HoDoKu’s. {beginner} and {nightmare} are sudokUI’s own ranges inside {easy} and {extreme}', {
+          {t('{beginner} and {nightmare} are sudokUI’s own ranges inside HoDoKu’s {easy} and {extreme}', {
             beginner: t.level('Beginner'),
             nightmare: t.level('Nightmare'),
             easy: t.level('Easy'),
@@ -471,23 +482,19 @@ export function NewGameDialog({
           <button className="own-tile" onClick={onCustom}>
             <TypeIcon />
             <strong>{t('Type it in')}</strong>
-            <span>{t('On an empty board')}</span>
           </button>
           <button className="own-tile" onClick={() => onImport('paste')}>
             <PasteIcon />
             <strong>{t('Paste')}</strong>
-            <span>{t('A puzzle string, a pencil-mark grid or a link')}</span>
           </button>
           <button className="own-tile" onClick={() => file.current?.click()} disabled={scan.busy} aria-busy={scan.busy || undefined}>
             <PhotoIcon />
             <strong>{scan.busy ? t('Reading…') : t('Photo or file')}</strong>
-            <span>{t('A printed puzzle, read from a picture')}</span>
           </button>
           {scan.canCamera && (
             <button className="own-tile" onClick={() => void scan.openCamera()} disabled={scan.busy || !!scan.camera}>
               <CameraIcon />
               <strong>{t('Camera')}</strong>
-              <span>{t('Aim it at a printed puzzle')}</span>
             </button>
           )}
         </div>
@@ -502,9 +509,7 @@ export function NewGameDialog({
           {scan.scanError && <p className="dialog-error">{scan.scanError}</p>}
         </div>
         <p className="new-note">
-          {t(
-            'From a newspaper, a book or a screen. sudokUI checks that it has exactly one solution and rates it before you play; the digits of a photo land on the board first, the scanner’s doubts in red, for you to check'
-          )}
+          {t('sudokUI checks that your puzzle has exactly one solution and rates it before you play. A photo must show a printed puzzle')}
         </p>
       </section>
     </Modal>

@@ -83,7 +83,7 @@ test.describe('the advent calendar', () => {
     await opened(page, EASY);
     const dialog = await newDialog(page);
     const entry = dialog.getByRole('button', { name: /Advent calendar/ });
-    await expect(entry).toContainText('Its doors open from 1 December: a door a day until Christmas Eve');
+    await expect(entry).toContainText('Its doors open on 1 December');
     await entry.click();
     const calendar = page.getByRole('dialog', { name: 'Advent calendar' });
     await expect(calendar).toBeVisible();

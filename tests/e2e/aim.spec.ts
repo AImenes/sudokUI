@@ -21,7 +21,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { openApp, openAim, LOW, TOP, onDial, near, slider, field, rating, level, overflow } from './aimMenu';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -451,7 +451,18 @@ test.describe('on the main phones', () => {
               expect(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1], `figures ${i} and ${j}`).toBe(true);
             }
           }
-
+          // the scale's last figure hangs under the dial: clear of the number and its buttons, with room between
+          const stepper = (await aim.locator('.aim-stepper').boundingBox())!;
+          expect(Math.max(...figures.map((f) => f[3]))).toBeLessThanOrEqual(stepper.y - 4);
+          // the chips stand in lines of a like length, three and three or two, two and two: none alone on the last
+          const lines = await chipLines(aim);
+          expect(lines.reduce((a, b) => a + b, 0)).toBe(6);
+          expect(lines.length).toBeLessThanOrEqual(3);
+          expect(Math.min(...lines), `chips a line: ${lines}`).toBeGreaterThanOrEqual(2);
+          // they start at the part's left edge, where the cards and the list start
+          const first = (await aim.locator('.aim-chip-face').first().boundingBox())!;
+          const find = (await aim.locator('.aim-find').boundingBox())!;
+          expect(Math.abs(first.x - find.x)).toBeLessThanOrEqual(0.5);
         });
       }
     });
@@ -471,10 +482,22 @@ test.describe('on the main phones', () => {
         expect(side.x).toBeGreaterThanOrEqual(dial.x + dial.width);
         expect(side.y + side.height / 2).toBeGreaterThan(dial.y);
         expect(side.y + side.height / 2).toBeLessThan(dial.y + dial.height);
+        // the chips: one line, or two of three, never a chip alone on the last
+        const lines = await chipLines(aim);
+        expect(lines.reduce((a, b) => a + b, 0)).toBe(6);
+        expect(lines.length).toBeLessThanOrEqual(2);
+        expect(Math.min(...lines), `chips a line: ${lines}`).toBeGreaterThanOrEqual(3);
       });
     }
   });
 });
+
+/** the chips' lines, top to bottom: how many chips stand on each */
+const chipLines = (aim: Locator) =>
+  aim.locator('.aim-chip-face').evaluateAll((all) => {
+    const tops = all.map((c) => Math.round(c.getBoundingClientRect().top));
+    return [...new Set(tops)].map((top) => tops.filter((t) => t === top).length);
+  });
 
 test.describe('on a narrow and a zoomed phone', () => {
   for (const [width, height, what] of [
@@ -498,6 +521,25 @@ test.describe('on a narrow and a zoomed phone', () => {
           const figures = await aim.locator('.aim-figure').evaluateAll((all) => all.map((f) => f.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.height));
           expect(figures).toHaveLength(width >= 320 ? 6 : 2);
           expect(Math.min(...figures)).toBeGreaterThanOrEqual(width >= 320 ? 9 : 7);
+          // the number is whole in its field, all four digits of it: beside its buttons, or on a row of its own over them where it is zoomed
+          const number = await aim.locator('.aim-field').evaluate((f: HTMLInputElement) => ({ value: f.value, wanted: f.scrollWidth, has: f.clientWidth }));
+          expect(number.value).toHaveLength(4);
+          expect(number.wanted).toBeLessThanOrEqual(number.has);
+          const [lower, field, higher] = await Promise.all(['.aim-step >> nth=0', '.aim-field', '.aim-step >> nth=1'].map(async (sel) => (await aim.locator(sel).boundingBox())!));
+          if (width >= 280) {
+            expect(lower.x + lower.width).toBeLessThanOrEqual(field.x);
+            expect(field.x + field.width).toBeLessThanOrEqual(higher.x);
+          } else {
+            expect(field.y + field.height).toBeLessThanOrEqual(lower.y);
+            expect(Math.abs(lower.y - higher.y)).toBeLessThanOrEqual(0.5);
+            expect(lower.x + lower.width).toBeLessThanOrEqual(higher.x);
+          }
+          for (const b of [lower, higher]) {
+            expect(b.width).toBeGreaterThanOrEqual(44);
+            expect(b.height).toBeGreaterThanOrEqual(44);
+          }
+          // and no chip stands alone on the last line here either
+          expect(Math.min(...(await chipLines(aim))) >= 2 || width < 280).toBe(true);
           await dialog.evaluate((d) => d.scrollTo(0, d.scrollHeight));
           expect(await dialog.evaluate((d) => d.scrollLeft)).toBe(0);
         });

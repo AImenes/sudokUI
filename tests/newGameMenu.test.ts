@@ -11,10 +11,12 @@
  * 1 January, when the daily has the row to itself); the two buttons'
  * drawings, which the day chooses, so a day always looks the same; the
  * levels in one list, Beginner under Easy and Nightmare under Extreme,
- * each marked as sudokUI's own; the four ways in to a puzzle of one's
- * own, three where there is no camera; and Surprise me's secret, kept by
- * a mark on the game itself. How it looks, fits a phone and is pressed is
- * tests/e2e/newGame.spec.ts.
+ * each level wearing a tag that says whose it is, HoDoKu's or sudokUI's
+ * own; the four ways in to a puzzle of one's own, three where there is no
+ * camera, each a drawn icon and a name; how little the boxes say (a card
+ * its name and one short line, a tile its name); and Surprise me's
+ * secret, kept by a mark on the game itself. How it looks, fits a phone
+ * and is pressed is tests/e2e/newGame.spec.ts.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -141,9 +143,10 @@ describe('the menu’s parts', () => {
 });
 
 describe('Today, through the season', () => {
-  const DAILY = ['Daily puzzle', 'One shared puzzle a day, the same board for everyone'];
-  const SOON = ['Advent calendar', 'Its doors open from 1 December: a door a day until Christmas Eve'];
-  const OPEN = ['Advent calendar', 'A door a day, 1 to 24 December: each a little harder, the same for everyone'];
+  // a card says its name and one short line (the owner, December 2026: "you dont need all the text in the boxes either")
+  const DAILY = ['Daily puzzle', 'The same board for everyone today'];
+  const SOON = ['Advent calendar', 'Its doors open on 1 December'];
+  const OPEN = ['Advent calendar', 'A door a day until Christmas Eve'];
 
   it.each([
     // the day before the season: the daily alone, across the row
@@ -164,6 +167,26 @@ describe('Today, through the season', () => {
     expect({ alone: today.alone, buttons: today.buttons, month: today.month, day: today.day, door: today.door, words: today.words }).toEqual(shown);
     // the motif is the calendar's alone
     expect(today.motif === undefined).toBe(offer === null);
+  });
+
+  it('a card is its name and one short line, in Norwegian and Spanish too', async () => {
+    const words = (date: string, lang: 'en' | 'nb' | 'es') => todayOf(menu(date, { settings: { lang } })).words;
+    await tables('nb');
+    expect(words('2026-12-15', 'nb')).toEqual([
+      ['Dagens oppgave', 'Samme brett for alle i dag'],
+      ['Julekalender', 'Én luke hver dag til julaften']
+    ]);
+    expect(words('2026-11-20', 'nb')[1]).toEqual(['Julekalender', 'Lukene åpner 1. desember']);
+    await tables('es');
+    expect(words('2026-12-15', 'es')).toEqual([
+      ['Sudoku del día', 'El mismo tablero para todos hoy'],
+      ['Calendario de adviento', 'Una casilla al día hasta Nochebuena']
+    ]);
+    expect(words('2026-11-20', 'es')[1]).toEqual(['Calendario de adviento', 'Sus casillas se abren el 1 de diciembre']);
+    // one short line: the longest of them, in any language, is under forty letters
+    for (const date of ['2026-12-15', '2026-11-20']) {
+      for (const lang of ['en', 'nb', 'es'] as const) for (const [, line] of words(date, lang)) expect(line.length, line).toBeLessThan(40);
+    }
   });
 
   it('a locked first door says the day it opens, 1 and the month, in the player’s language', async () => {
@@ -224,46 +247,73 @@ describe('the drawings', () => {
 });
 
 describe('Pick a level', () => {
-  it('is one list of HoDoKu’s five levels, Beginner under Easy and Nightmare under Extreme, each of the two marked as sudokUI’s own', () => {
+  /** a row's tag: whose the level is, the word the eye reads and what a screen reader is told */
+  const TAG = '<span class="level-tag" data-by="(HoDoKu|sudokUI)"><span aria-hidden="true">(.*?)</span><span class="tag-said">(.*?)</span></span>';
+
+  it('is one list of HoDoKu’s five levels, Beginner under Easy and Nightmare under Extreme, every level tagged with whose it is: HoDoKu on the five, sudokUI on the two', () => {
     const html = menu('2026-12-15');
     const list = html.slice(html.indexOf('<ul class="level-rows">'), html.indexOf('</ul><p class="new-note">'));
     const top = list.split(/<li(?: class="has-own")?><button class="level-row" /).slice(1);
     const rowOf = (s: string) => {
-      const m = /^data-level="(\w+)"><span class="level-dot" aria-hidden="true"><\/span><span class="level-name"><strong>(.*?)<\/strong>(<span class="own-tag">sudokUI<\/span>)?<\/span><span class="level-range">(.*?)<\/span><span class="level-line">(.*?)<\/span><\/button>/.exec(s);
+      const m = new RegExp(`^data-level="(\\w+)"><span class="level-dot" aria-hidden="true"></span><span class="level-name"><strong>(.*?)</strong>${TAG}</span><span class="level-range">(.*?)</span><span class="level-line">(.*?)</span></button>`).exec(s);
       if (!m) throw new Error(`a row not drawn as expected: ${s.slice(0, 200)}`);
-      return { level: m[1], name: m[2], own: !!m[3], range: m[4], line: plain(m[5]) };
+      // one tag a row, and the word in it is whose the level is
+      expect(m[4], m[1]).toBe(m[3]);
+      return { level: m[1], name: m[2], tag: m[4], said: m[5], range: m[6], line: plain(m[7]) };
     };
     const rows = top.map((s) => {
       const nested = s.split('<ul><li><button class="level-row nested" ').slice(1);
       return { ...rowOf(s), under: nested.map(rowOf) };
     });
+    // the two tags: one shape (one class), told apart by the word, and a screen reader hears what the word means there
+    const HODOKU = { tag: 'HoDoKu', said: 'HoDoKu’s level' };
+    const OWN = { tag: 'sudokUI', said: 'sudokUI’s own range' };
     expect(rows).toEqual([
       {
         level: 'Easy',
         name: 'Easy',
-        own: false,
+        ...HODOKU,
         range: 'up to 800',
         line: 'Relaxed: singles only',
-        under: [{ level: 'Beginner', name: 'Beginner', own: true, range: 'up to 400', line: 'A gentle start: full houses and easy singles' }]
+        under: [{ level: 'Beginner', name: 'Beginner', ...OWN, range: 'up to 400', line: 'A gentle start: full houses and easy singles' }]
       },
-      { level: 'Medium', name: 'Medium', own: false, range: 'up to 1000', line: 'Pencil marks help: locked candidates and subsets', under: [] },
-      { level: 'Hard', name: 'Hard', own: false, range: 'up to 1600', line: 'One trick or several: fish, wings, kites and unique rectangles', under: [] },
-      { level: 'Unfair', name: 'Unfair', own: false, range: 'up to 1800', line: 'Expert: chains, ALS and finned fish', under: [] },
+      { level: 'Medium', name: 'Medium', ...HODOKU, range: 'up to 1000', line: 'Pencil marks help: locked candidates and subsets', under: [] },
+      { level: 'Hard', name: 'Hard', ...HODOKU, range: 'up to 1600', line: 'One trick or several: fish, wings, kites and unique rectangles', under: [] },
+      { level: 'Unfair', name: 'Unfair', ...HODOKU, range: 'up to 1800', line: 'Expert: chains, ALS and finned fish', under: [] },
       {
         level: 'Extreme',
         name: 'Extreme',
-        own: false,
+        ...HODOKU,
         range: 'no limit',
         line: 'Expert and long: long chains, colouring and nets',
-        under: [{ level: 'Nightmare', name: 'Nightmare', own: true, range: 'above 3000', line: 'The hardest there is: forcing nets and Exocets' }]
+        under: [{ level: 'Nightmare', name: 'Nightmare', ...OWN, range: 'above 3000', line: 'The hardest there is: forcing nets and Exocets' }]
       }
     ]);
+    // seven rows, seven tags, and no row without one
+    expect(list.match(/class="level-tag"/g)).toHaveLength(7);
     // the levels that hold a range of sudokUI's own are the two joined to it
     expect([...list.matchAll(/<li class="has-own"><button class="level-row" data-level="(\w+)"/g)].map((m) => m[1])).toEqual(['Easy', 'Extreme']);
-    // and one line under the list says whose the levels are
-    expect(plain(/<\/ul><p class="new-note">(.*?)<\/p>/.exec(html)![1])).toBe(
-      'The five levels are HoDoKu’s. Beginner and Nightmare are sudokUI’s own ranges inside Easy and Extreme'
-    );
+    // and one line under the list says what the tags leave unsaid: where sudokUI's two ranges lie
+    expect(plain(/<\/ul><p class="new-note">(.*?)<\/p>/.exec(html)![1])).toBe('Beginner and Nightmare are sudokUI’s own ranges inside HoDoKu’s Easy and Extreme');
+  });
+
+  it('a row is read out whole: its name, whose level it is in words, its range and its line, in the player’s language', async () => {
+    const read = (html: string, level: string) => plain(new RegExp(`<button class="level-row[^"]*" data-level="${level}">(.*?)</button>`).exec(html)![1].replace(/<span aria-hidden="true">.*?<\/span>/g, ''));
+    const en = menu('2026-12-15');
+    expect(read(en, 'Easy')).toBe('Easy HoDoKu’s level up to 800 Relaxed: singles only');
+    expect(read(en, 'Nightmare')).toBe('Nightmare sudokUI’s own range above 3000 The hardest there is: forcing nets and Exocets');
+    await tables('nb');
+    const nb = menu('2026-12-15', { settings: { lang: 'nb' } });
+    expect(read(nb, 'Hard')).toContain('Vanskelig HoDoKus nivå opptil 1600');
+    expect(read(nb, 'Beginner')).toContain('Nybegynner sudokUIs eget område opptil 400');
+    expect(plain(/<\/ul><p class="new-note">(.*?)<\/p>/.exec(nb)![1])).toBe('Nybegynner og Mareritt er sudokUIs egne områder innenfor HoDoKus Lett og Ekstrem');
+    await tables('es');
+    const es = menu('2026-12-15', { settings: { lang: 'es' } });
+    expect(read(es, 'Unfair')).toContain('Injusto nivel de HoDoKu hasta 1800');
+    expect(read(es, 'Nightmare')).toContain('Pesadilla rango propio de sudokUI más de 3000');
+    expect(plain(/<\/ul><p class="new-note">(.*?)<\/p>/.exec(es)![1])).toBe('Principiante y Pesadilla son rangos propios de sudokUI dentro de los niveles Fácil y Extremo de HoDoKu');
+    // the word in the tag is a name, the same in every language
+    for (const html of [en, nb, es]) expect([...html.matchAll(/<span class="level-tag" data-by="\w+"><span aria-hidden="true">(.*?)<\/span>/g)].map((m) => m[1])).toEqual(['HoDoKu', 'sudokUI', 'HoDoKu', 'HoDoKu', 'HoDoKu', 'HoDoKu', 'sudokUI']);
   });
 
   it('a player without uniqueness is not promised unique rectangles', () => {
@@ -306,33 +356,37 @@ describe('Your own puzzle', () => {
     const part = html.slice(html.indexOf('<div class="own-tiles"'));
     return {
       count: /^<div class="own-tiles" data-tiles="(\d)">/.exec(part)?.[1],
-      tiles: [...part.matchAll(/<button class="own-tile"[^>]*><svg class="own-icon"[^>]*aria-hidden="true" focusable="false">.*?<\/svg><strong>(.*?)<\/strong><span>(.*?)<\/span><\/button>/g)].map((m) => [m[1], m[2]])
+      // a tile, whole: its icon, its name, and nothing after the name
+      tiles: [...part.matchAll(/<button class="own-tile"[^>]*><svg class="own-icon"[^>]*aria-hidden="true" focusable="false">.*?<\/svg><strong>(.*?)<\/strong><\/button>/g)].map((m) => m[1]),
+      buttons: part.match(/<button class="own-tile"/g)?.length
     };
   };
 
-  it('is four tiles, each a drawn icon, a name and one short line, where the device has a camera to offer', () => {
+  it('is four tiles, each a drawn icon and its name and no more, where the device has a camera to offer', async () => {
     Object.defineProperty(globalThis.navigator, 'mediaDevices', { value: { getUserMedia: () => {} }, configurable: true });
-    expect(tilesOf(menu('2026-12-15'))).toEqual({
-      count: '4',
-      tiles: [
-        ['Type it in', 'On an empty board'],
-        ['Paste', 'A puzzle string, a pencil-mark grid or a link'],
-        ['Photo or file', 'A printed puzzle, read from a picture'],
-        ['Camera', 'Aim it at a printed puzzle']
-      ]
-    });
+    expect(tilesOf(menu('2026-12-15'))).toEqual({ count: '4', tiles: ['Type it in', 'Paste', 'Photo or file', 'Camera'], buttons: 4 });
+    await tables('nb');
+    expect(tilesOf(menu('2026-12-15', { settings: { lang: 'nb' } })).tiles).toEqual(['Skriv den inn', 'Lim inn', 'Bilde eller fil', 'Kamera']);
+    await tables('es');
+    expect(tilesOf(menu('2026-12-15', { settings: { lang: 'es' } })).tiles).toEqual(['Escribirlo', 'Pegar', 'Foto o archivo', 'Cámara']);
   });
 
   it('and three where there is none: the camera’s tile is left out, as the Import dialog leaves its button out', () => {
     const three = tilesOf(menu('2026-12-15'));
     expect(three.count).toBe('3');
-    expect(three.tiles.map((t) => t[0])).toEqual(['Type it in', 'Paste', 'Photo or file']);
+    expect(three.tiles).toEqual(['Type it in', 'Paste', 'Photo or file']);
+    expect(three.buttons).toBe(3);
   });
 
-  it('says once, under the tiles, what becomes of a puzzle brought in: checked for exactly one solution and rated, a photo’s digits first on the board to check', () => {
+  it('says once, under the tiles, what becomes of a puzzle brought in, checked for exactly one solution and rated, and what a photo must show', async () => {
+    const note = (html: string) => plain(html.slice(html.lastIndexOf('<p class="new-note">')));
     const html = menu('2026-12-15');
-    expect(plain(html.slice(html.lastIndexOf('<p class="new-note">')))).toBe(
-      'From a newspaper, a book or a screen. sudokUI checks that it has exactly one solution and rates it before you play; the digits of a photo land on the board first, the scanner’s doubts in red, for you to check'
+    expect(note(html)).toBe('sudokUI checks that your puzzle has exactly one solution and rates it before you play. A photo must show a printed puzzle');
+    await tables('nb');
+    expect(note(menu('2026-12-15', { settings: { lang: 'nb' } }))).toBe('sudokUI sjekker at oppgaven din har nøyaktig én løsning, og vurderer den før du spiller. Et bilde må vise en trykt oppgave');
+    await tables('es');
+    expect(note(menu('2026-12-15', { settings: { lang: 'es' } }))).toBe(
+      'sudokUI comprueba que tu sudoku tiene exactamente una solución y calcula su dificultad antes de que juegues. Una foto debe mostrar un sudoku impreso'
     );
     // one box for the file, the tile its button
     expect(html.match(/<input type="file" accept="image\/\*" hidden=""\/>/g)).toHaveLength(1);
