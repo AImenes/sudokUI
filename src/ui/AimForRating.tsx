@@ -13,14 +13,18 @@
 //   lights the stretch of ratings that level allows (ratingSpread.ts,
 //   stretchOf), and the needle, the field and the keys stay inside it;
 // - the ⓘ in the heading opens, in place, a chart of where each level's
-//   ratings lie, drawn from the measured spread.
+//   ratings lie, drawn from the measured spread;
+// - Find a puzzle searches for one of that level rated within ten of the
+//   aim (src/state/aimSearch.ts).
 import React, { useRef, useState } from 'react';
 import { Level, LEVELS } from '../engine/ratings';
 import { Aim, AIM_STEP, AIM_TOP } from '../engine/aim';
+import type { PoolEntry } from '../engine/worker';
 import { useT, Translator } from '../content/i18n';
 import { softHyphens } from '../content/softHyphens';
 import { AIM_DIAL, AIM_TICKS, aimAngle, aimAtAngle, aimPoint, aimRange, angleOfPoint, clampAim, gripPath, figure, spoken } from './aim';
 import { AimChart } from './AimChart';
+import { AimFind } from './AimFind';
 
 /** the aim as the menu was last left, for as long as the page lives: the menu opens on it again */
 let lastAim: Aim = { level: null, rating: 500 };
@@ -143,7 +147,7 @@ function AimDial({ level, rating, onChange, label, valueText }: { level: Level |
   );
 }
 
-export function AimSection() {
+export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
   const t = useT();
   const id = React.useId();
   const [aim, setAimState] = useState<Aim>(() => ({ level: lastAim.level, rating: clampAim(lastAim.rating, lastAim.level) }));
@@ -168,7 +172,7 @@ export function AimSection() {
   const commit = () => {
     if (draft === null) return;
     const typed = parseInt(draft, 10);
-    // nothing typed, or the rating as it stood: nothing changes
+    // nothing typed, or the rating as it stood: nothing changes, and a search under way goes on
     if (Number.isNaN(typed) || typed === rating) return setDraft(null);
     const to = clampAim(typed, level);
     setAim({ level, rating: to }, typed < lo || (typed > hi && hi < AIM_TOP) ? typed : null);
@@ -252,6 +256,7 @@ export function AimSection() {
           <p className={`new-note aim-line${brought !== null ? ' brought' : ''}`} role="status">
             {softHyphens(line)}
           </p>
+          <AimFind aim={aim} onPlay={onPlay} />
         </div>
       </div>
     </section>

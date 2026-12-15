@@ -28,6 +28,7 @@ import {
   useNewGame,
   warmSeededPools,
   NewGameDialog,
+  startFound,
   ImportDialog,
   type ImportWay,
   ShareDialog,
@@ -1558,6 +1559,11 @@ export default function App() {
             today={today}
             onAdvent={() => setDialog('advent')}
             onImport={openImport}
+            // Aim for a rating: the puzzle it found, or the closest the player took, an ordinary game
+            onAimed={(entry) => {
+              setDialog('none');
+              startFound(entry);
+            }}
             onCustom={() => {
               setDialog('none');
               setCustomError(null);

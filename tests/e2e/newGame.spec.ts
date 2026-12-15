@@ -231,7 +231,7 @@ test.describe('the menu on the main phones', () => {
           const dialog = await openMenu(page, lang);
           expect(await overflow(dialog)).toEqual([]);
           const all = await buttons(dialog);
-          // close, the two large buttons, Surprise me, seven levels, the aim's ⓘ, lower and higher, four tiles
+          // close, the two large buttons, Surprise me, seven levels, the aim's ⓘ, lower, higher and Find a puzzle, four tiles
           expect(all.map((b) => b.name.split(' ')[0])).toEqual([
             'close-btn',
             'today-card',
@@ -241,6 +241,7 @@ test.describe('the menu on the main phones', () => {
             'aim-info',
             'aim-step',
             'aim-step',
+            'aim-find',
             ...Array(4).fill('own-tile')
           ]);
           for (const b of all) {
@@ -327,7 +328,7 @@ test.describe('the menu on a narrow and a zoomed phone', () => {
           const dialog = await openMenu(page, lang);
           expect(await overflow(dialog)).toEqual([]);
           const all = await buttons(dialog);
-          expect(all).toHaveLength(18);
+          expect(all).toHaveLength(19);
           for (const b of all) {
             expect(b.height, `${b.name}: height`).toBeGreaterThanOrEqual(44);
             expect(b.width, `${b.name}: width`).toBeGreaterThanOrEqual(44);
@@ -424,7 +425,7 @@ test.describe('by the keyboard and a screen reader', () => {
     );
     // every stop of the Tab key: the buttons, and the aim's level (a radio group is one stop, at the level chosen), slider and number
     const order = await stops(dialog);
-    expect(order.map((b) => b.name.split(' ')[0]).filter((n) => !/^(close-btn|today-card|surprise-btn|level-row|own-tile)$/.test(n))).toEqual(['aim-info', '', 'aim-range', 'aim-step', 'aim-field', 'aim-step']);
+    expect(order.map((b) => b.name.split(' ')[0]).filter((n) => !/^(close-btn|today-card|surprise-btn|level-row|own-tile)$/.test(n))).toEqual(['aim-info', '', 'aim-range', 'aim-step', 'aim-field', 'aim-step', 'aim-find']);
     const focused: string[] = [];
     for (let i = 0; i < order.length; i++) {
       await page.keyboard.press('Tab');

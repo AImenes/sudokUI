@@ -4,8 +4,12 @@
 // every candidate in full, so one search stocks the pools of every band
 // and technique it turns up. A request may carry seed puzzles, each served
 // through a random isomorphism and rated, before anything is generated.
+// A third kind of request aims for a rating (New game's "Aim for a
+// rating", docs/new-game.md): every candidate rated in full, until one of
+// the level asked for is rated within ten of the aim.
 import {
   attemptFor,
+  attemptInFull,
   cleanTechniques,
   cruxIndex,
   fitForLevel,
@@ -21,6 +25,7 @@ import { justify, Move, Budget } from './justify';
 import { Level, LevelPick, Tech, TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER } from './ratings';
 import { puzzleFault } from './validity';
 import type { PuzzleFault } from './validity';
+import { Aim, gapOf, AIM_WITHIN } from './aim';
 
 export interface PoolEntry {
   puzzle: string;
@@ -43,6 +48,8 @@ export type WorkerRequest =
   /** noUniqueness: the player does not use uniqueness, so the level must hold without it (docs/architecture.md) */
   | { id: number; kind: 'level'; level: LevelPick; maxAttempts?: number; urgent?: boolean; seeds?: string[]; noUniqueness?: boolean }
   | { id: number; kind: 'tech'; tech: Tech; maxAttempts?: number; urgent?: boolean; seeds?: string[] }
+  /** a puzzle of a level, or of any (null), rated within ten of a rating (src/engine/aim.ts); noUniqueness as a level request has it */
+  | { id: number; kind: 'aim'; level: Level | null; rating: number; noUniqueness?: boolean }
   /** what justifies a move in a position: the values as 81 characters and
    *  the candidates of the empty cells as masks (src/engine/justify.ts) */
   | { id: number; kind: 'justify'; values: string; cands: number[]; move: Move; budget?: Budget; noUniqueness?: boolean }
@@ -57,6 +64,8 @@ export type WorkerRequest =
 export type WorkerResponse =
   | { id: number; type: 'candidates'; entries: PoolEntry[] }
   | { id: number; type: 'progress'; attempts: number }
+  /** a search for a rating: the nearest puzzle so far that could be served for the aim, each nearer than the one before */
+  | { id: number; type: 'closest'; entry: PoolEntry }
   | { id: number; type: 'done'; entry: PoolEntry }
   | { id: number; type: 'failed'; attempts: number }
   | { id: number; type: 'justified'; tech: Tech | null; direct: boolean; steps: number }
@@ -66,7 +75,8 @@ export type WorkerResponse =
   | { id: number; type: 'previewed'; preview: Previewed | null }
   | { id: number; type: 'explained'; answer: Explained };
 
-export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'rate' | 'preview' | 'explain' }>;
+export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'rate' | 'preview' | 'explain' | 'aim' }>;
+export type AimRequest = Extract<WorkerRequest, { kind: 'aim' }>;
 export type JustifyRequest = Extract<WorkerRequest, { kind: 'justify' }>;
 export type RateRequest = Extract<WorkerRequest, { kind: 'rate' | 'preview' | 'explain' }>;
 
@@ -252,6 +262,61 @@ export function serve(
   slice();
 }
 
+/**
+ * Serve a search for a rating: generation in time slices, every candidate
+ * rated in full (and again without uniqueness where the player does not
+ * use it and the path takes a uniqueness step, as a level's top-up does),
+ * until one hits the aim: of the level asked for, or of any, fit to be
+ * served for its level and rated within ten of the aim (src/engine/aim.ts).
+ * The answer is reported once, as done; every other rated puzzle for
+ * pooling, once per slice; and each puzzle nearer the aim than any before
+ * it as the closest so far, which the player may choose to play. The
+ * search has no end of its own: whoever asked stops it (a cancel), as New
+ * game does after a minute. `attempt` makes one candidate: the
+ * generator's, or a test's own.
+ */
+export function serveAim(
+  req: AimRequest,
+  post: (msg: WorkerResponse) => void,
+  schedule: (next: () => void) => void,
+  cancelled: () => boolean,
+  attempt: () => GeneratedPuzzle | null = attemptInFull
+): void {
+  const aim: Aim = { level: req.level, rating: req.rating };
+  const noUniqueness = !!req.noUniqueness;
+  let attempts = 0;
+  let nearest = Infinity;
+
+  const slice = () => {
+    if (cancelled()) return;
+    const end = performance.now() + SLICE_MS;
+    const entries: PoolEntry[] = [];
+    const flush = () => entries.length && post({ id: req.id, type: 'candidates', entries });
+    do {
+      attempts++;
+      const result = attempt();
+      if (!result) continue;
+      const plain = noUniqueness && usesUniqueness(result.rating) ? ratePuzzle(result.puzzle, NO_UNIQUENESS_ORDER) : null;
+      const entry = toEntry(result, plain);
+      const gap = gapOf(aim, entry, noUniqueness);
+      if (gap !== null && gap <= AIM_WITHIN) {
+        flush();
+        post({ id: req.id, type: 'done', entry });
+        return;
+      }
+      entries.push(entry);
+      if (gap !== null && gap < nearest) {
+        nearest = gap;
+        post({ id: req.id, type: 'closest', entry });
+      }
+    } while (performance.now() < end);
+    flush();
+    post({ id: req.id, type: 'progress', attempts });
+    schedule(slice);
+  };
+  slice();
+}
+
 // ---- the worker itself ----
 
 const cancelled = new Set<number>();
@@ -269,6 +334,15 @@ if (typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined') {
     }
     if (req.kind === 'rate' || req.kind === 'preview' || req.kind === 'explain') {
       serveRate(req, (msg) => postMessage(msg));
+      return;
+    }
+    if (req.kind === 'aim') {
+      serveAim(
+        req,
+        (msg) => postMessage(msg),
+        (next) => setTimeout(next, 0),
+        () => cancelled.delete(req.id)
+      );
       return;
     }
     serve(

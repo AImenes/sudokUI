@@ -77,7 +77,8 @@ function menu(today: string, { kept = false, settings = {} as Record<string, unk
       today,
       onAdvent: nothing,
       onKept: kept ? nothing : undefined,
-      onImport: nothing
+      onImport: nothing,
+      onAimed: nothing
     })
   );
 }
@@ -115,7 +116,7 @@ describe('the menu’s parts', () => {
     expect(html.match(/<section\b/g)).toHaveLength(4);
   });
 
-  it('every control in the order of the screen, top to bottom: the daily, the calendar, Surprise me, the seven levels, the aim’s ⓘ, its lower and higher, the four tiles', () => {
+  it('every control in the order of the screen, top to bottom: the daily, the calendar, Surprise me, the seven levels, the aim’s ⓘ, its lower and higher and Find a puzzle, the four tiles', () => {
     Object.defineProperty(globalThis.navigator, 'mediaDevices', { value: { getUserMedia: () => {} }, configurable: true });
     const html = menu('2026-12-15', { kept: true });
     const buttons = [...html.matchAll(/<button class="([\w -]+)"[^>]*>(.*?)<\/button>/g)].map((m) => [m[1].split(' ')[0], plain(m[2].replace(/<svg.*?<\/svg>/g, ''))]);
@@ -129,6 +130,7 @@ describe('the menu’s parts', () => {
       'aim-info',
       'aim-step',
       'aim-step',
+      'aim-find',
       ...Array(4).fill('own-tile')
     ]);
     expect(buttons[1][1]).toBe('Back to your game in progress Kept as you left it when another game opened over it');

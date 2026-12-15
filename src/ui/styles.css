@@ -3504,7 +3504,7 @@ textarea {
 }
 
 /* ---------- Aim for a rating (AimForRating.tsx): a level and a rating,
-   two controls, and the chart of where each level's ratings lie ---------- */
+   two controls, and a search for a puzzle of both ---------- */
 
 /* the heading and its ⓘ share a line; the heading's words may wrap under each other */
 .new-heading-row.aim-head {
@@ -3793,6 +3793,63 @@ textarea {
   font-weight: 600;
 }
 
+.aim-find {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--accent-fill);
+  border-radius: 12px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aim-find.stop {
+  border-color: var(--edge, rgba(128, 128, 160, 0.45));
+  background: none;
+  color: var(--text);
+}
+
+.aim-found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.aim-status {
+  flex: 1 1 150px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.aim-tried {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.aim-play {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* the chart behind the ⓘ: where each level's ratings lie, a row a level
    on the dial's own scale */
 .aim-chart {
@@ -4008,7 +4065,16 @@ textarea {
   }
 
   .aim-chip input:not(:checked):hover + .aim-chip-face,
-  .aim-step:not([aria-disabled='true']):hover {
+  .aim-step:not([aria-disabled='true']):hover,
+  .aim-play:hover {
+    border-color: var(--accent);
+  }
+
+  .aim-find:not(.stop):hover {
+    filter: brightness(1.08);
+  }
+
+  .aim-find.stop:hover {
     border-color: var(--accent);
   }
 }
@@ -4032,7 +4098,8 @@ textarea {
     margin: -14px -10px -14px 0;
   }
 
-  .aim-chip-face {
+  .aim-chip-face,
+  .aim-play {
     min-height: 44px;
   }
 }
@@ -4041,6 +4108,9 @@ textarea {
    number their room, and no word leaves its chip or its line */
 @media (max-width: 279.98px) {
   .aim-chip-face,
+  .aim-find,
+  .aim-play,
+  .aim-status,
   .spread-name,
   .spread-nums,
   .aim-chart-title {
@@ -4049,6 +4119,10 @@ textarea {
 
   .aim-chip-face {
     padding: 5px 9px;
+  }
+
+  .aim-play {
+    flex: 1 1 100%;
   }
 
   .aim-chart {

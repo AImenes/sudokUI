@@ -105,6 +105,19 @@ export async function warmSeededPools() {
   }
 }
 
+/**
+ * A puzzle found for the player starts: the answer to New game's "Aim for
+ * a rating", or the closest it found (AimForRating.tsx). An ordinary game,
+ * its level and rating on show. Nothing opens on a page that does not
+ * hold the play (src/state/play.ts).
+ */
+export function startFound({ puzzle, score, level, plain }: PoolEntry) {
+  if (!play.acts()) return;
+  // the rating without uniqueness, where the worker worked it out, shown at once (playerRating.ts)
+  if (plain) useGame.getState().setPlainRating(puzzle, plain);
+  useGame.getState().startGame(puzzle, score, level, null);
+}
+
 export function useNewGame() {
   const startGame = useGame((s) => s.startGame);
   const [genState, setGenState] = useState<GenState | null>(null);
@@ -289,8 +302,8 @@ const CameraIcon = () =>
  *   Nightmare, sudokUI's own ranges, under the levels they lie in; and
  *   Surprise me in the heading's row, whose game keeps its level secret
  *   (gameStore.ts, GameInfo.secret).
- * - Aim for a rating: a level and a rating, two controls
- *   (AimForRating.tsx).
+ * - Aim for a rating: a level and a rating, two controls, and a search
+ *   for a puzzle of both (AimForRating.tsx).
  * - Your own puzzle: typed in, pasted (the Import dialog, opened at its
  *   text box), or read from a photo, a file or the camera where the tile
  *   stands (useScan, as ScanControls reads them).
@@ -304,7 +317,8 @@ export function NewGameDialog({
   today,
   onAdvent,
   onKept,
-  onImport
+  onImport,
+  onAimed
 }: {
   onClose: () => void;
   onStart: (level: LevelPick) => void;
@@ -319,6 +333,8 @@ export function NewGameDialog({
   onKept?: () => void;
   /** the Import dialog, by a way in */
   onImport: (via: ImportWay) => void;
+  /** Aim for a rating found a puzzle, or the player took the closest: it is to be played */
+  onAimed: (entry: PoolEntry) => void;
 }) {
   const t = useT();
   const loc = useLearnLocale();
@@ -445,7 +461,7 @@ export function NewGameDialog({
         </p>
       </section>
 
-      <AimSection />
+      <AimSection onPlay={onAimed} />
 
       <section className="new-section" aria-labelledby={`${id}own`}>
         <h4 className="new-heading" id={`${id}own`}>

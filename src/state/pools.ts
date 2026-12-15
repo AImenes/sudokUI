@@ -5,6 +5,7 @@ import type { Grid } from '../engine/board';
 import type { Move, Budget } from '../engine/justify';
 import type { PoolEntry, Previewed, RateRequest, WorkerRequest, WorkerResponse } from '../engine/worker';
 import { play } from './play';
+import { Aim, gapOf } from '../engine/aim';
 
 // v13: the AIC filed with the Nice Loops (docs/rating-chains.md), which
 // moved ratings and clean techniques; v12 held HoDoKu's five levels and the
@@ -93,6 +94,39 @@ export function takePoolEntry(key: string, accept: (entry: PoolEntry) => boolean
   return entry;
 }
 
+/**
+ * The pooled puzzle nearest an aim (src/engine/aim.ts), with how far from
+ * it: what a search for a rating looks at before anything is generated.
+ * Only the pools a level's games are served from are looked in (the
+ * player's own, with or without uniqueness), so whatever is found is fit
+ * for its level. The puzzle stays where it is: dropPooled takes it out
+ * once it is played.
+ */
+export function nearestPooled(aim: Aim, noUniqueness: boolean): { entry: PoolEntry; gap: number } | null {
+  const prefix = noUniqueness ? 'plain:' : 'level:';
+  let best: { entry: PoolEntry; gap: number } | null = null;
+  for (const [key, pool] of Object.entries(load())) {
+    if (!key.startsWith(prefix)) continue;
+    for (const entry of pool) {
+      const gap = gapOf(aim, entry, noUniqueness);
+      if (gap !== null && (!best || gap < best.gap)) best = { entry, gap };
+    }
+  }
+  return best;
+}
+
+/** A puzzle leaves every pool it sits in: it is being played, and should not be met again. */
+export function dropPooled(puzzle: string) {
+  const pools = load();
+  let found = false;
+  for (const k of Object.keys(pools)) {
+    const kept = pools[k].filter((p) => p.puzzle !== puzzle);
+    if (kept.length !== pools[k].length) found = true;
+    pools[k] = kept;
+  }
+  if (found) save(pools);
+}
+
 export function poolSize(key: string): number {
   return load()[key]?.length ?? 0;
 }
@@ -156,16 +190,24 @@ export interface GenerationHandle {
  * the request urgent when a player is waiting: it then has a worker to
  * itself and rates only as far as the target needs (docs/generator.md).
  * A background top-up rates in full, so it stocks every pool it can.
+ *
+ * A request may also aim for a rating (kind `aim`, src/engine/aim.ts):
+ * every candidate is rated in full and pooled, the worker reports each
+ * puzzle nearer the aim than any before it (onClosest; it is pooled too,
+ * so whoever plays it takes it out with dropPooled), and the search runs
+ * until it hits or is cancelled.
  */
 export function requestPuzzle(
   req:
     | { kind: 'level'; level: LevelPick; seeds?: string[]; noUniqueness?: boolean }
-    | { kind: 'tech'; tech: Tech; seeds?: string[] },
-  opts: { urgent?: boolean; onProgress?: (attempts: number) => void } = {}
+    | { kind: 'tech'; tech: Tech; seeds?: string[] }
+    | { kind: 'aim'; level: Level | null; rating: number; noUniqueness?: boolean },
+  opts: { urgent?: boolean; onProgress?: (attempts: number) => void; onClosest?: (entry: PoolEntry) => void } = {}
 ): { promise: Promise<PoolEntry | null>; handle: GenerationHandle } {
   const w = getWorker(!!opts.urgent);
   const id = nextId++;
   const onProgress = opts.onProgress;
+  const onClosest = opts.onClosest;
   let settled = false;
   let cancelFn: () => void = () => {};
   const promise = new Promise<PoolEntry | null>((resolve) => {
@@ -183,6 +225,8 @@ export function requestPuzzle(
         filePoolEntries(msg.entries);
       } else if (msg.type === 'progress') {
         onProgress?.(msg.attempts);
+      } else if (msg.type === 'closest') {
+        onClosest?.(msg.entry);
       } else if (msg.type === 'done') {
         settle(msg.entry);
       } else if (msg.type === 'failed') {
@@ -191,7 +235,7 @@ export function requestPuzzle(
     };
     w.addEventListener('message', listener);
     forget = onDeath(w, () => settle(null));
-    w.postMessage({ id, urgent: !!opts.urgent, ...req } satisfies WorkerRequest);
+    w.postMessage((req.kind === 'aim' ? { id, ...req } : { id, urgent: !!opts.urgent, ...req }) satisfies WorkerRequest);
     cancelFn = () => {
       if (settled) return;
       try {

@@ -304,6 +304,17 @@ export function attemptFor(target: Target, limit = true, order: Tech[] = SOLVE_O
   return rating ? { puzzle: gridToString(grid), rating } : null;
 }
 
+/**
+ * One generation attempt rated in full, whatever it turns out to be: what
+ * the search for a rating makes (worker.ts, serveAim), as a background
+ * top-up does, so the pools of every band and technique can keep it.
+ */
+export function attemptInFull(order: Tech[] = SOLVE_ORDER): GeneratedPuzzle | null {
+  const grid = generatePuzzle(Math.random() < 0.7 ? 'rotational' : 'none');
+  const rating = ratePuzzle(grid, order);
+  return rating ? { puzzle: gridToString(grid), rating } : null;
+}
+
 /** Generate until a puzzle hits the target, with the rating capped. */
 export function generateFor(
   target: Target,
