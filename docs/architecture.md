@@ -319,6 +319,10 @@ Separate store so settings changes never touch game history. The theme is a
 choice of four looks or Match device, which shows Daylight or Dark as the
 device is set, and in its season a fifth, Christmas; [theme.ts](../src/ui/theme.ts) puts the look shown on the
 page and gives the browser's bar the top bar's colour (`--bar-bg`).
+The dialog (`SettingsDialog`, [SettingsInfo.tsx](../src/ui/SettingsInfo.tsx))
+shows them in eight parts, each a card with its heading and its rows:
+Language, Look, Highlights, Pencil marks, Playing, Hints & practice, Daily
+puzzle and Privacy ([settings.md](settings.md)).
 
 **The Christmas season** ([season.ts](../src/content/season.ts); the
 owner's decisions of 12 November 2026). One module says what the season

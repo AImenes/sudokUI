@@ -115,7 +115,7 @@ All in src/state/gameStore.ts unless named.
 
 - **M. One rule for where a list goes** (`listLayer`): the layer of Corner or Centre mode when one is active;
   in Digit or Colour mode the setting **Candidates go in** (the old materializeLayer, which the first auto-off
-  prompt sets). Settings shows it under Candidates, next to "Keep candidates when Auto is switched off", with its
+  prompt sets). Settings shows it under Pencil marks, next to "Keep candidates when Auto is switched off", with its
   own words, and it no longer greys out when that switch is off. Fill candidates, switching auto off (when it
   writes) and Gather follow it, and the Fill button's title names the layer. The auto-off prompt still asks once,
   and the layer chosen there is used for that switch-off whichever mode is active; its notices are unchanged, and

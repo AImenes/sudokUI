@@ -104,6 +104,11 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   switch with the count of selected cells and the ✕ that clears them,
   and deselecting by a tap on any empty space, with what a finger can
   reach on a phone (the owner's decisions of 14 December 2026).
+- [settings.md](settings.md): Settings in eight parts, each a card with
+  its heading and its rows (Language, Look, Highlights, Pencil marks,
+  Playing, Hints & practice, Daily puzzle, Privacy), which rows each
+  holds, how a card is drawn and what it gives way to on a narrow or
+  zoomed phone (the owner's decision of December 2026).
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen

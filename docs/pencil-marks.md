@@ -24,8 +24,8 @@ board draws no mark or candidate at all but the digits a hint marks
 ## Corner marks keep their place
 
 The owner's decision of 10 December 2026, from a player's request: a
-setting, off by default, in Settings beside "Frame highlighted pencil
-marks" (`keepCorners` in `src/state/settings.ts`). Off, nothing changes.
+setting, off by default, in Settings under Pencil marks (`keepCorners`
+in `src/state/settings.ts`). Off, nothing changes.
 On, a cell with both corner and centre marks draws its corner marks in two
 rows, each at one spot of its own, by digit: 1 2 3 4 5 along the top and
 6 7 8 9 along the bottom, with the centre marks between them, the line
