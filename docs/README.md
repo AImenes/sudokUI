@@ -104,6 +104,12 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   switch with the count of selected cells and the ✕ that clears them,
   and deselecting by a tap on any empty space, with what a finger can
   reach on a phone (the owner's decisions of 14 December 2026).
+- [help.md](help.md): the help the ⓘ opens: a legend of the screen's
+  controls, each drawn as it looks with its name and one line, in the
+  screen's own order under captions that say where they sit, and the
+  eight sections as rows that open on a tap; what a tap opens, what
+  find-in-page still reaches, and how it fits a phone (the owner's
+  decision of December 2026).
 - [settings.md](settings.md): Settings in eight parts, each a card with
   its heading and its rows (Language, Look, Highlights, Pencil marks,
   Playing, Hints & practice, Daily puzzle, Privacy), which rows each

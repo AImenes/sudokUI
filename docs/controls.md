@@ -120,10 +120,12 @@ is while on, and the eye is struck through.
 The list of every button and what it does stood behind a "?" of its own:
 at the end of the edit row on a phone, in the Assist box's head at a desk
 and on a tablet. It is now the first section of the help the ⓘ in the top
-bar opens, "What the buttons do", every line as it was, with Hide marks
-after Swap and the two drawn icons; the "?" is gone from both places. The
-question before the first assist reads its line from the same list. A
-later job restyles that dialog; this one only moved the list.
+bar opens, "What the buttons do", with Hide marks after Swap and the two
+drawn icons; the "?" is gone from both places. The question before the
+first assist reads its words from the same list. Since December 2026 that
+section is a legend of the whole screen's controls, each drawn as it
+looks with one line beside it and the rest of its words a tap away, and
+the help's other sections open on a tap: [help.md](help.md).
 
 ## Multi is a switch
 
@@ -256,7 +258,7 @@ say the candidates are drawn, and by nothing else; the chain trainer
 showing them and the eye refused, with its notice, while it is open;
 hints and Check the same hidden or shown; the setting off by default,
 off for settings stored before it, and kept; the button in the help's
-list and its words in each language.
+list, with its line and the rest of its words, in each language.
 `tests/e2e/hideMarks.spec.ts`: the eye at a desk and on a phone (marks
 gone and back, the label, nothing on the page moving, a reload, a mark
 written), E, auto candidates and a hint; Backspace on a cell whose marks
@@ -269,4 +271,4 @@ modes, nothing clipped or overflowing; and Swap held in Corner and in
 Centre mode at each of those sizes and in each language, its words every
 line inside the button, or its icon where the row shows icons, the row
 under the finger unmoved. `tests/e2e/smoke.spec.ts`: no "?",
-the help's first section and every line of its list, Swap held.
+the help's first section and the lines of its list, Swap held.
