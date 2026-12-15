@@ -7,9 +7,10 @@
  * they look, each with its name and one short line, in the screen's own
  * order under captions that say where they sit; the rest of what it said
  * is eight parts that open on a tap, each a heading, an icon and a line on
- * what is inside, their text a point to a sentence.
+ * what is inside, their text a point to a sentence; and under the title a
+ * chip to each part, since the parts stand far down a phone's page.
  *
- * Here: the legend's groups, captions and entries, each entry's copy a
+ * Here: the chips, the legend's groups, captions and entries, each entry's copy a
  * picture that cannot be pressed and is not read out, its line, and what a
  * tap opens; the parts, closed, with their teasers; that every sentence the
  * dialog showed before is still in it (the ledger kept while it was
@@ -32,7 +33,7 @@ const storage = new Map<string, string>();
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings } = await import('../src/state/settings');
 const { InfoDialog } = await import('../src/ui/SettingsInfo');
-const { BUTTONS, MENU, MODES, textOf } = await import('../src/ui/buttonHelp');
+const { BUTTONS, MENU, MODES, textOf, pauseIcon } = await import('../src/ui/buttonHelp');
 const { makeTranslator } = await import('../src/content/i18n');
 const DEFAULTS = { ...useSettings.getState(), lang: 'en' as const, theme: 'dark' as const };
 const NO_GAME = { ...useGame.getState() };
@@ -56,6 +57,8 @@ interface Entry {
   more: string[];
   /** the drawn control: its HTML, for the eye only */
   copy: string;
+  /** the copy is one of the top bar's, and wears the bar's inks where a look gives the bar its own (.bar-copy) */
+  bar: boolean;
 }
 interface Group {
   caption: string;
@@ -91,13 +94,13 @@ function help(settings: Record<string, unknown> = {}, game: Record<string, unkno
       .split('<div class="legend-entry')
       .slice(1)
       .map((e): Entry => {
-        const m = /^([^"]*)" data-entry="[^"]+"><dt><span class="key-copy" aria-hidden="true">(.*?)<\/span>(<button class="legend-name" aria-expanded="false" aria-controls="([^"]+)">|<span class="legend-name">)(.*?)<\/(?:button|span)>(?:<span class="zone-note">(.*?)<\/span>)?(?:<svg class="help-chevron".*?<\/svg>)?<\/dt><dd id="([^"]+)"><p class="legend-line">(.*?)<\/p>(?:<div class="legend-more" hidden="">(.*?)<\/div>)?<\/dd><\/div>/.exec(e);
+        const m = /^([^"]*)" data-entry="[^"]+"><dt><span class="key-copy( bar-copy)?" aria-hidden="true">(.*?)<\/span>(<button class="legend-name" aria-expanded="false" aria-controls="([^"]+)">|<span class="legend-name">)(.*?)<\/(?:button|span)>(?:<span class="zone-note">(.*?)<\/span>)?(?:<svg class="help-chevron".*?<\/svg>)?<\/dt><dd id="([^"]+)"><p class="legend-line">(.*?)<\/p>(?:<div class="legend-more" hidden="">(.*?)<\/div>)?<\/dd><\/div>/.exec(e);
         if (!m) throw new Error(`an entry not drawn as expected: ${e.slice(0, 200)}`);
-        const opens = m[3].startsWith('<button');
+        const opens = m[4].startsWith('<button');
         // the button says which box it opens: the entry's own
-        if (opens) expect(m[4]).toBe(m[7]);
+        if (opens) expect(m[5]).toBe(m[8]);
         expect(m[1].trim()).toBe(opens ? 'opens' : '');
-        return { name: plain(m[5]), opens, note: m[6] ? plain(m[6]) : null, line: plain(m[8]), more: [...(m[9] ?? '').matchAll(/<p>(.*?)<\/p>/g)].map((p) => plain(p[1])), copy: m[2] };
+        return { name: plain(m[6]), opens, note: m[7] ? plain(m[7]) : null, line: plain(m[9]), more: [...(m[10] ?? '').matchAll(/<p>(.*?)<\/p>/g)].map((p) => plain(p[1])), copy: m[3], bar: !!m[2] };
       });
     return { caption: plain(cap?.[3] ?? ''), named: !!cap && cap[1] === cap[2], note: cap?.[4] ? plain(cap[4]) : null, entries };
   });
@@ -110,7 +113,10 @@ function help(settings: Record<string, unknown> = {}, game: Record<string, unkno
     expect(m[3]).toBe(m[5]);
     return { icon: m[1], heading: plain(m[4]), teaser: plain(m[6]), closed: !!m[8], points: [...p.matchAll(/<li>(.*?)<\/li>/g)].map((li) => plain(li[1])), html: p };
   });
-  return { html, head, groups, parts, text: plain(html) };
+  // the chips under the title: the row's name, and each chip's icon (for the eye only) and word
+  const nav = /<nav class="help-chips" aria-label="([^"]+)">(.*?)<\/nav>/.exec(head);
+  const chips = [...(nav?.[2] ?? '').matchAll(/<button class="help-chip"><span class="help-chip-icon" aria-hidden="true">(.*?)<\/span>(.*?)<\/button>/g)].map((c) => ({ icon: c[1], word: plain(c[2]) }));
+  return { html, head, groups, parts, chips: { name: nav?.[1], row: nav?.[2] ?? '', chips }, text: plain(html) };
 }
 
 beforeEach(() => {
@@ -126,7 +132,8 @@ afterEach(() => {
 describe('the help opens on the controls', () => {
   it('the legend is the first thing under the title, in groups whose captions say where the controls sit, in the screen’s order (beside the board, the menu row is the first row)', () => {
     const { head, groups, html } = help();
-    expect(head).toMatch(/<h3>How to play sudokUI<\/h3>.*<h4 class="setting-group">What the buttons do<\/h4><div class="legend">$/);
+    // (between the title and the legend's heading, only the chips to the parts: below)
+    expect(head).toMatch(/<h3>How to play sudokUI<\/h3><button class="close-btn" aria-label="Close dialog">✕<\/button><\/div><nav class="help-chips" aria-label="The parts of this page">.*<\/nav><h4 class="setting-group">What the buttons do<\/h4><div class="legend">$/);
     expect(groups.map((g) => g.caption)).toEqual([
       'At the top of the screen',
       'The first row beside the board',
@@ -162,7 +169,7 @@ describe('the help opens on the controls', () => {
       Settings: ['Language, look, highlights, pencil marks and more.'],
       New: ['Another puzzle: the daily one, or a level you choose.'],
       Learn: ['Practice and the theory of every technique.'],
-      Import: ['Loads a puzzle you paste: 81 characters, a pencil-mark grid or a link.'],
+      Import: ['Loads a puzzle from pasted text or a link.'],
       Share: ['A link to this puzzle, from the start or exactly as it stands.'],
       Restart: ['Resets this puzzle and the timer.'],
       Digit: ['Places big numbers in the selected cells.'],
@@ -210,6 +217,8 @@ describe('the help opens on the controls', () => {
   it('a control is drawn as the screen draws it: its own icon and word, in the real control’s class, a picture that cannot be pressed', () => {
     const { groups } = help();
     const copy = Object.fromEntries(groups.flatMap((g) => g.entries).map((e) => [e.name, e.copy]));
+    // the top bar's copies are marked as the bar's (a look that gives the bar inks of its own gives them to these: styles.css, .bar-copy), and no other is
+    expect(groups.map((g) => [...new Set(g.entries.map((e) => e.bar))])).toEqual([[true], [false], [false], [false], [false], [false]]);
     for (const [name, html] of Object.entries(copy)) {
       // nothing in it can be pressed, focused or followed
       expect(html, name).not.toMatch(/<(button|a|input|select)\b|tabindex|role=|onclick/i);
@@ -263,6 +272,11 @@ describe('the help opens on the controls', () => {
     const noClock = help({ showTimer: false }).groups[0].entries[1];
     expect(noClock.name).toBe('Pause');
     expect(noClock.copy).toBe('<span class="icon-btn">⏸</span>');
+    // over a paused game the pause button shows the sign to go on, as the bar's does; a solved game's clock has stopped for good, and its button says pause
+    expect(help({}, { ...GAME, paused: true }).groups[0].entries[1].copy).toBe('<span class="timer">0:00</span><span class="icon-btn">⏵</span>');
+    expect(help({ showTimer: false }, { ...GAME, paused: true }).groups[0].entries[1].copy).toBe('<span class="icon-btn">⏵</span>');
+    expect(help({}, { ...GAME, paused: true, won: true }).groups[0].entries[1].copy).toBe('<span class="timer">0:00</span><span class="icon-btn">⏸</span>');
+    expect(pauseIcon(false, false) + pauseIcon(true, false) + pauseIcon(true, true) + pauseIcon(false, true)).toBe('⏸⏵⏸⏸');
     // no game on the board, no level in the bar
     expect(help({}, {}).groups[0].entries.map((e) => e.name)).toEqual(['Timer and pause', 'Theme', 'How to play', 'Settings']);
     // the look a press goes to, as the top bar's button shows it
@@ -279,9 +293,9 @@ describe('the rest of the help is eight parts that open', () => {
   const PARTS: [icon: string, heading: string, teaser: string][] = [
     ['🔢', 'The basics', 'The one rule, and where every word is explained.'],
     ['✏️', 'Entry modes', 'Big digits, two kinds of pencil marks, and colours.'],
-    ['📝', 'Candidates', 'What Fill, Auto, Swap and Check do with your pencil marks.'],
-    ['📊', 'HoDoKu rating', 'How a puzzle gets its number, and the levels from Easy to Extreme.'],
-    ['🎯', 'Hints & practice', 'What a hint shows, why it asks about your marks, and what counts as help.'],
+    ['📝', 'Candidates', 'Filling in, updating, swapping and checking pencil marks.'],
+    ['📊', 'HoDoKu rating', 'How a puzzle gets its number, and the levels.'],
+    ['🎯', 'Hints & practice', 'What a hint shows, and what counts as help.'],
     ['👆', 'Touch', 'Tap, drag and hold: selecting and writing with a finger.'],
     ['⌨️', 'Keyboard', 'Every key and what it does, in one table.'],
     ['📲', 'Offline and install', 'Play without a connection, install the app, send feedback.']
@@ -298,11 +312,35 @@ describe('the rest of the help is eight parts that open', () => {
     expect(html).toContain('<a href="https://github.com/AImenes/sudokUI/commits/main/" target="_blank" rel="noreferrer">what&#x27;s new</a>');
   });
 
+  it('a teaser is a line of 60 letters at the most, in English too', () => {
+    for (const [, heading, teaser] of PARTS) expect(teaser.length, heading).toBeLessThanOrEqual(60);
+  });
+
+  it('under the title, before the legend, a chip to each part: the part’s own heading and icon, in the parts’ order, in a row with a name', () => {
+    const { chips, parts, head } = help();
+    expect(chips.name).toBe('The parts of this page');
+    expect(chips.chips).toEqual(PARTS.map(([icon, word]) => ({ icon, word })));
+    expect(chips.chips.map((c) => [c.icon, c.word])).toEqual(parts.map((p) => [p.icon, p.heading]));
+    // the row holds its eight chips and nothing else: no new wording
+    expect(chips.row.replace(/<button class="help-chip">.*?<\/button>/g, '')).toBe('');
+    // each a button (a tap, Enter or Space), none a heading: the headings stay the parts' own
+    expect(head).not.toMatch(/<h4[^>]*>(?!What the buttons do)/);
+    // in Norwegian and Spanish the row has its name, and the chips say the parts' headings as those tables have them
+    for (const [lang, table, name, words] of [
+      ['nb', nb, 'Delene av denne siden', ['Det grunnleggende', 'Skrivemoduser', 'Kandidater', 'HoDoKu-vanskelighetsgrad', 'Hint og øving', 'Berøringsskjerm', 'Tastatur', 'Installering og bruk uten nett']],
+      ['es', es, 'Las partes de esta página', ['Lo básico', 'Modos de entrada', 'Candidatos', 'Dificultad HoDoKu', 'Pistas y práctica', 'Pantalla táctil', 'Teclado', 'Instalación y uso sin conexión']]
+    ] as const) {
+      expect(table['The parts of this page'], lang).toBe(name);
+      expect(chips.chips.map((c) => table[c.word]), lang).toEqual(words);
+    }
+  });
+
   it('a teaser and a caption are in Norwegian and Spanish, each a line', () => {
     for (const [lang, table] of [['nb', nb], ['es', es]] as const) {
       for (const [, , teaser] of PARTS) {
         expect(table[teaser], `${lang}: ${teaser}`).toBeTruthy();
-        expect(table[teaser].length, `${lang}: ${teaser}`).toBeLessThanOrEqual(90);
+        // short enough for two lines of a 360 px phone's row (measured there: tests/e2e/help.spec.ts)
+        expect(table[teaser].length, `${lang}: ${teaser}`).toBeLessThanOrEqual(56);
       }
       for (const caption of ['At the top of the screen', 'The first row beside the board', 'The last row, under the Assist box', 'Entry modes, over the number keys', 'Under the number keys', 'The Assist box'])
         expect(table[caption], `${lang}: ${caption}`).toBeTruthy();

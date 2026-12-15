@@ -258,7 +258,8 @@ test('the Info dialog says what Digit mode does with several cells: nothing goes
   // under Entry modes, a part of the help that opens on a tap: its first point
   const point = dialog.locator('.help-part', { has: page.getByRole('heading', { name: 'Entry modes', exact: true }) }).locator('.help-points li').first();
   await expect(point).toBeHidden();
-  await dialog.getByRole('button', { name: 'Entry modes', exact: true }).click();
+  // (the part's own button, in its heading: a chip under the title has the same name and goes to it)
+  await dialog.getByRole('heading', { name: 'Entry modes', exact: true }).getByRole('button', { name: 'Entry modes', exact: true }).click();
   await expect(point).toBeVisible();
   await expect(point).toHaveText(
     'Digit places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in.'

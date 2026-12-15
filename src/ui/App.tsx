@@ -17,7 +17,7 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
-import { EyeIcon, themeIcon } from './buttonHelp';
+import { EyeIcon, pauseIcon, themeIcon } from './buttonHelp';
 import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
@@ -1219,7 +1219,7 @@ export default function App() {
               title={t('Pause (P)')}
               aria-label={t(paused && !won ? 'Resume game' : 'Pause game')}
             >
-              {paused && !won ? '⏵' : '⏸'}
+              {pauseIcon(paused, won)}
             </button>
             {/* Christmas comes after Forest while the season has it (src/content/season.ts) */}
             <button

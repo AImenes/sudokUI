@@ -176,7 +176,7 @@ export const BUTTONS: (HelpEntry & { icon: React.ReactNode; word?: string; assis
 export const MENU: (HelpEntry & { icon: string })[] = [
   { name: msg('New'), icon: '▦', line: msg('Another puzzle: the daily one, or a level you choose.') },
   { name: msg('Learn'), icon: '🎓', line: msg('Practice and the theory of every technique.') },
-  { name: msg('Import'), icon: '⇅', line: msg('Loads a puzzle you paste: 81 characters, a pencil-mark grid or a link.') },
+  { name: msg('Import'), icon: '⇅', line: msg('Loads a puzzle from pasted text or a link.') },
   { name: msg('Share'), icon: '🔗', line: msg('A link to this puzzle, from the start or exactly as it stands.') },
   { name: msg('Restart'), icon: '↺', line: msg('Resets this puzzle and the timer.') }
 ];
@@ -190,6 +190,9 @@ export function textOf(t: Translator, name: string): string {
 /** the top bar's theme button: the look a press goes to (App.tsx wears it, the help draws it) */
 export const themeIcon = (shown: Theme, christmas: boolean): string =>
   shown === 'dark' ? '☀️' : shown === 'light' ? '🌸' : shown === 'rose' ? '🌲' : shown === 'forest' && christmas ? '🎄' : '🌙';
+
+/** the top bar's pause button: what a press does, to rest or to go on (App.tsx wears it, the help draws it) */
+export const pauseIcon = (paused: boolean, won: boolean): string => (paused && !won ? '⏵' : '⏸');
 
 /**
  * A closed part of the help that the browser's find-in-page can still
@@ -239,7 +242,7 @@ interface Drawn extends HelpEntry {
  * language), the name is a button and the whole entry its target: a tap,
  * Enter or Space opens the rest.
  */
-function Entry({ id: key, entry, clipped, t }: { id: string; entry: Drawn; clipped: boolean; t: Translator }) {
+function Entry({ id: key, entry, clipped, bar, t }: { id: string; entry: Drawn; clipped: boolean; bar: boolean; t: Translator }) {
   const [open, setOpen] = React.useState(false);
   const more = entry.more ?? [];
   const opens = more.length > 0 || clipped || open;
@@ -249,7 +252,8 @@ function Entry({ id: key, entry, clipped, t }: { id: string; entry: Drawn; clipp
   return (
     <div className={`legend-entry${opens ? ' opens' : ''}${open ? ' open' : ''}`} data-entry={key}>
       <dt>
-        <span className="key-copy" aria-hidden="true">
+        {/* a copy of the top bar's wears the bar's own inks where a look gives the bar its own (styles.css, .bar-copy) */}
+        <span className={`key-copy${bar ? ' bar-copy' : ''}`} aria-hidden="true">
           {entry.copy}
         </span>
         {opens ? (
@@ -326,8 +330,9 @@ const TOUCH = '(any-pointer: coarse)';
  * button is found by its place. It follows the screen it is opened over:
  * the menu row is the last row in one column and the first beside the
  * board, the theme button and the Multi switch are listed where the
- * screen has them, the level is not told while it is hidden, and the mode
- * in use is the filled one.
+ * screen has them, the level is not told while it is hidden, the mode in
+ * use is the filled one, and over a paused game the pause button shows the
+ * sign to go on.
  */
 export function ButtonHelp({ t }: { t: Translator }) {
   const oneColumn = useMedia(ONE_COLUMN);
@@ -335,6 +340,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const touch = useMedia(TOUCH);
   const mode = useGame((s) => s.mode);
   const won = useGame((s) => s.won);
+  const paused = useGame((s) => s.paused);
   const rating = useShownRating();
   const hideRating = useSettings((s) => s.hideRating);
   const showTimer = useSettings((s) => s.showTimer);
@@ -378,7 +384,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
       copy: (
         <>
           {showTimer && <span className="timer">{clock}</span>}
-          <span className="icon-btn">⏸</span>
+          <span className="icon-btn">{pauseIcon(paused, won)}</span>
         </>
       ),
       line: msg('Pause stops the clock and covers the board.'),
@@ -501,7 +507,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
       {groups.map((g) => (
         <LegendGroup key={g.id} caption={softHyphens(t(g.caption))} note={g.note}>
           {g.entries.map((e) => (
-            <Entry key={e.name} id={`${g.id}:${e.name}`} entry={e} clipped={clipped.includes(`${g.id}:${e.name}`)} t={t} />
+            <Entry key={e.name} id={`${g.id}:${e.name}`} entry={e} clipped={clipped.includes(`${g.id}:${e.name}`)} bar={g.id === 'top'} t={t} />
           ))}
         </LegendGroup>
       ))}

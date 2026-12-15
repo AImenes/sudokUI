@@ -1060,20 +1060,21 @@ const ui: Dictionary = {
   "Pencil marks, each digit at its fixed spot in the cell.": "Notater, hvert tall på sin faste plass i ruten.",
   "Pencil marks, listed in the middle of the cell.": "Notater, listet opp midt i ruten.",
   "Paints cells from a nine-colour palette.": "Maler ruter med en palett på ni farger.",
-  "A tap adds a cell or takes it out, a drag paints cells in or out.": "Et trykk legger til en rute eller tar den bort, et drag legger til eller tar bort flere.",
+  "A tap adds a cell or takes it out, a drag paints cells in or out.": "Et trykk legger til eller fjerner en rute, et drag flere.",
   "Another puzzle: the daily one, or a level you choose.": "En ny oppgave: dagens, eller et nivå du velger.",
   "Practice and the theory of every technique.": "Øving og teorien bak hver teknikk.",
-  "Loads a puzzle you paste: 81 characters, a pencil-mark grid or a link.": "Laster inn en oppgave du limer inn: 81 tegn, et rutenett med kandidatene i, eller en lenke.",
+  "Loads a puzzle from pasted text or a link.": "Laster inn en oppgave fra tekst eller en lenke.",
   "A link to this puzzle, from the start or exactly as it stands.": "En lenke til denne oppgaven, fra start eller akkurat slik den står.",
   "Resets this puzzle and the timer.": "Tilbakestiller oppgaven og klokken.",
   "The one rule, and where every word is explained.": "Den ene regelen, og hvor alle ordene er forklart.",
   "Big digits, two kinds of pencil marks, and colours.": "Store tall, to slags notater og farger.",
-  "What Fill, Auto, Swap and Check do with your pencil marks.": "Hva Fyll kandidater, Autokandidater, Bytt og Sjekk gjør med notatene dine.",
-  "How a puzzle gets its number, and the levels from Easy to Extreme.": "Hvordan en oppgave får tallet sitt, og nivåene fra Lett til Ekstrem.",
-  "What a hint shows, why it asks about your marks, and what counts as help.": "Hva et hint viser, hvorfor det spør om notatene dine, og hva som teller som hjelp.",
+  "Filling in, updating, swapping and checking pencil marks.": "Å fylle inn, oppdatere, bytte og sjekke notater.",
+  "How a puzzle gets its number, and the levels.": "Hvordan en oppgave får tallet sitt, og nivåene.",
+  "What a hint shows, and what counts as help.": "Hva et hint viser, og hva som teller som hjelp.",
   "Tap, drag and hold: selecting and writing with a finger.": "Trykk, dra og hold inne: velg og skriv med fingeren.",
   "Every key and what it does, in one table.": "Alle tastene og hva de gjør, i én tabell.",
-  "Play without a connection, install the app, send feedback.": "Spill uten nett, installer appen, send tilbakemelding."
+  "Play without a connection, install the app, send feedback.": "Spill uten nett, installer appen, send tilbakemelding.",
+  "The parts of this page": "Delene av denne siden"
 };
 
 export default ui;

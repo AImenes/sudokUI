@@ -1057,20 +1057,21 @@ const ui: Dictionary = {
   "Pencil marks, each digit at its fixed spot in the cell.": "Anotaciones, cada número en su lugar fijo de la casilla.",
   "Pencil marks, listed in the middle of the cell.": "Anotaciones, en lista en el centro de la casilla.",
   "Paints cells from a nine-colour palette.": "Pinta casillas con una paleta de nueve colores.",
-  "A tap adds a cell or takes it out, a drag paints cells in or out.": "Un toque añade una casilla o la quita, un arrastre añade o quita varias.",
+  "A tap adds a cell or takes it out, a drag paints cells in or out.": "Un toque añade o quita una casilla, un arrastre varias.",
   "Another puzzle: the daily one, or a level you choose.": "Otro sudoku: el del día, o un nivel que elijas.",
   "Practice and the theory of every technique.": "La práctica y la teoría de cada técnica.",
-  "Loads a puzzle you paste: 81 characters, a pencil-mark grid or a link.": "Carga un sudoku que pegues: 81 caracteres, una cuadrícula con sus candidatos o un enlace.",
+  "Loads a puzzle from pasted text or a link.": "Carga un sudoku desde un texto o un enlace.",
   "A link to this puzzle, from the start or exactly as it stands.": "Un enlace a este sudoku, desde el principio o tal como está.",
   "Resets this puzzle and the timer.": "Reinicia el sudoku y el cronómetro.",
   "The one rule, and where every word is explained.": "La única regla, y dónde se explica cada palabra.",
   "Big digits, two kinds of pencil marks, and colours.": "Números grandes, dos tipos de anotaciones y colores.",
-  "What Fill, Auto, Swap and Check do with your pencil marks.": "Qué hacen Rellenar candidatos, Autocandidatos, Cambiar y Revisar con tus anotaciones.",
-  "How a puzzle gets its number, and the levels from Easy to Extreme.": "Cómo recibe un sudoku su número, y los niveles de Fácil a Extremo.",
-  "What a hint shows, why it asks about your marks, and what counts as help.": "Qué muestra una pista, por qué pregunta por tus anotaciones y qué cuenta como ayuda.",
-  "Tap, drag and hold: selecting and writing with a finger.": "Toca, arrastra y mantén pulsado: seleccionar y escribir con el dedo.",
+  "Filling in, updating, swapping and checking pencil marks.": "Rellenar, actualizar, cambiar y revisar anotaciones.",
+  "How a puzzle gets its number, and the levels.": "Cómo recibe un sudoku su número, y los niveles.",
+  "What a hint shows, and what counts as help.": "Qué muestra una pista y qué cuenta como ayuda.",
+  "Tap, drag and hold: selecting and writing with a finger.": "Toca, arrastra y mantén pulsado: selecciona y escribe.",
   "Every key and what it does, in one table.": "Todas las teclas y lo que hacen, en una tabla.",
-  "Play without a connection, install the app, send feedback.": "Juega sin conexión, instala la app, envía comentarios."
+  "Play without a connection, install the app, send feedback.": "Juega sin conexión, instala la app, envía comentarios.",
+  "The parts of this page": "Las partes de esta página"
 };
 
 export default ui;

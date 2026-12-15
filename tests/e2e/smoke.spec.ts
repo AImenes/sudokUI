@@ -3994,7 +3994,8 @@ test.describe('feedback', () => {
     // the sentence with the link is in the help's last part, closed until it is asked for
     const help = dialogOf(page, 'How to play sudokUI');
     await expect(help.getByText('Send feedback', { exact: true })).toBeHidden();
-    await help.getByRole('button', { name: 'Offline and install' }).click();
+    // (the part's own button, in its heading: a chip under the title has the same name and goes to it)
+    await help.getByRole('heading', { name: 'Offline and install', exact: true }).getByRole('button', { name: 'Offline and install', exact: true }).click();
     await help.getByRole('button', { name: 'Send feedback' }).click();
     await expect(dialogOf(page, 'Send feedback')).toBeVisible();
     await expect(dialogOf(page, 'How to play sudokUI')).toHaveCount(0);

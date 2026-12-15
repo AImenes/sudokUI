@@ -3,9 +3,10 @@
 // the candidate model, hints, touch, the keyboard and the rest, a part to
 // a row that opens (docs/help.md).
 import React from 'react';
+import { flushSync } from 'react-dom';
 import { useSettings, MarkLayer, Font } from '../state/settings';
 import { useGame } from '../state/gameStore';
-import { LANGS, useT, msg, rich } from '../content/i18n';
+import { LANGS, useT, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
 import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
 import type { LearnTarget } from './Learn';
@@ -613,6 +614,31 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
 }
 
 /**
+ * The eight parts of the help under the legend, in their order: the small
+ * icon, the heading and the line on what is inside. The chips under the
+ * dialog's title name them too, and go to them.
+ */
+const PARTS = [
+  { id: 'basics', icon: '🔢', title: msg('The basics'), teaser: msg('The one rule, and where every word is explained.') },
+  { id: 'modes', icon: '✏️', title: msg('Entry modes'), teaser: msg('Big digits, two kinds of pencil marks, and colours.') },
+  { id: 'candidates', icon: '📝', title: msg('Candidates'), teaser: msg('Filling in, updating, swapping and checking pencil marks.') },
+  { id: 'rating', icon: '📊', title: msg('HoDoKu rating'), teaser: msg('How a puzzle gets its number, and the levels.') },
+  { id: 'hints', icon: '🎯', title: msg('Hints & practice'), teaser: msg('What a hint shows, and what counts as help.') },
+  { id: 'touch', icon: '👆', title: msg('Touch'), teaser: msg('Tap, drag and hold: selecting and writing with a finger.') },
+  { id: 'keyboard', icon: '⌨️', title: msg('Keyboard'), teaser: msg('Every key and what it does, in one table.') },
+  { id: 'offline', icon: '📲', title: msg('Offline and install'), teaser: msg('Play without a connection, install the app, send feedback.') }
+] as const;
+type PartId = (typeof PARTS)[number]['id'];
+
+/** what the dialog hands each of its parts: which are open, how one opens and closes, and where its heading's button is kept */
+interface Parts {
+  t: Translator;
+  open: readonly PartId[];
+  toggle: (id: PartId, open: boolean) => void;
+  buttons: React.MutableRefObject<Partial<Record<PartId, HTMLButtonElement | null>>>;
+}
+
+/**
  * One part of the help under the legend: a row with its heading, a small
  * icon and a line on what is inside, closed until it is asked for. The
  * heading stays a heading and holds the button, whose target is the whole
@@ -620,9 +646,11 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
  * once. Closed, the browser's find-in-page still reads it where the
  * browser can (buttonHelp.tsx, useUntilFound).
  */
-function Part({ icon, title, teaser, children }: { icon: string; title: string; teaser: string; children: React.ReactNode }) {
-  const [open, setOpen] = React.useState(false);
-  const body = useUntilFound<HTMLDivElement>(open, () => setOpen(true));
+function Part({ id: part, parts, children }: { id: PartId; parts: Parts; children: React.ReactNode }) {
+  const { icon, title, teaser } = PARTS.find((p) => p.id === part)!;
+  const { t, toggle, buttons } = parts;
+  const open = parts.open.includes(part);
+  const body = useUntilFound<HTMLDivElement>(open, () => toggle(part, true));
   const id = React.useId();
   return (
     <section className={`help-part${open ? ' open' : ''}`}>
@@ -631,12 +659,19 @@ function Part({ icon, title, teaser, children }: { icon: string; title: string; 
           {icon}
         </span>
         <h4 className="help-part-title">
-          <button aria-expanded={open} aria-controls={id} aria-describedby={`${id}-about`} aria-label={nameIfBroken(title)} onClick={() => setOpen(!open)}>
-            {softHyphens(title)}
+          <button
+            ref={(el) => void (buttons.current[part] = el)}
+            aria-expanded={open}
+            aria-controls={id}
+            aria-describedby={`${id}-about`}
+            aria-label={nameIfBroken(t(title))}
+            onClick={() => toggle(part, !open)}
+          >
+            {softHyphens(t(title))}
           </button>
         </h4>
         <p className="help-part-teaser" id={`${id}-about`}>
-          {softHyphens(teaser)}
+          {softHyphens(t(teaser))}
         </p>
         <Chevron />
       </div>
@@ -646,6 +681,9 @@ function Part({ icon, title, teaser, children }: { icon: string; title: string; 
     </section>
   );
 }
+
+/** how far under the dialog's top edge a part stands when a chip has brought it there, in px */
+const PART_AT_TOP = 8;
 
 /**
  * The sentences of a text that comes whole (the rating's summary, from the
@@ -668,8 +706,38 @@ export function InfoDialog({
 }) {
   const t = useT();
   const ratingSummary = useRatingSummary();
+  const [open, setOpen] = React.useState<readonly PartId[]>([]);
+  const buttons = React.useRef<Partial<Record<PartId, HTMLButtonElement | null>>>({});
+  const toggle = React.useCallback((id: PartId, to: boolean) => setOpen((was) => (to ? (was.includes(id) ? was : [...was, id]) : was.filter((p) => p !== id))), []);
+  const parts: Parts = { t, open, toggle, buttons };
+  // a chip under the title: its part opens, comes to the top of the dialog
+  // (as near it as the dialog scrolls), and its heading's button has the
+  // focus, so a keyboard and a screen reader go on from there
+  const goTo = (id: PartId) => {
+    flushSync(() => toggle(id, true));
+    const button = buttons.current[id];
+    const part = button?.closest<HTMLElement>('.help-part');
+    const dialog = part?.closest<HTMLElement>('.modal');
+    if (!button || !part || !dialog) return;
+    dialog.scrollTop += part.getBoundingClientRect().top - dialog.getBoundingClientRect().top - PART_AT_TOP;
+    button.focus({ preventScroll: true });
+  };
   return (
     <Modal title={t('How to play sudokUI')} onClose={onClose} className="info-dialog">
+      {/* where the explanations are: the eight parts stand under some
+          thirty controls, several screens down on a phone, so each has a
+          chip here that goes to it */}
+      <nav className="help-chips" aria-label={t('The parts of this page')}>
+        {PARTS.map((p) => (
+          <button key={p.id} className="help-chip" aria-label={nameIfBroken(t(p.title))} onClick={() => goTo(p.id)}>
+            <span className="help-chip-icon" aria-hidden="true">
+              {p.icon}
+            </span>
+            {softHyphens(t(p.title))}
+          </button>
+        ))}
+      </nav>
+
       {/* the controls first, drawn as they look: the one help there is (the
           "?" that stood in the edit row and in the Assist box's head showed
           a list of them) */}
@@ -679,7 +747,7 @@ export function InfoDialog({
       {/* the rest, a part to a row, closed until asked for: what was a wall
           of paragraphs is a point to a sentence, every fact of it kept */}
       <div className="help-parts">
-        <Part icon="🔢" title={t('The basics')} teaser={t('The one rule, and where every word is explained.')}>
+        <Part id="basics" parts={parts}>
           <ul className="help-points">
             <li>{t('Fill the grid so that every row, every column and every 3×3 box holds the digits 1 to 9 once each.')}</li>
             <li>{t('Select a cell, then type or tap a digit.')}</li>
@@ -701,7 +769,7 @@ export function InfoDialog({
           </ul>
         </Part>
 
-        <Part icon="✏️" title={t('Entry modes')} teaser={t('Big digits, two kinds of pencil marks, and colours.')}>
+        <Part id="modes" parts={parts}>
           <ul className="help-points">
             <li>
               {rich(
@@ -724,7 +792,7 @@ export function InfoDialog({
           </ul>
         </Part>
 
-        <Part icon="📝" title={t('Candidates')} teaser={t('What Fill, Auto, Swap and Check do with your pencil marks.')}>
+        <Part id="candidates" parts={parts}>
           <ul className="help-points">
             <li>
               {rich(
@@ -758,7 +826,7 @@ export function InfoDialog({
           </ul>
         </Part>
 
-        <Part icon="📊" title={t('HoDoKu rating')} teaser={t('How a puzzle gets its number, and the levels from Easy to Extreme.')}>
+        <Part id="rating" parts={parts}>
           <ul className="help-points">
             {sentences(ratingSummary).map((s) => (
               <li key={s}>{softHyphens(s)}</li>
@@ -772,7 +840,7 @@ export function InfoDialog({
           <BandTable />
         </Part>
 
-        <Part icon="🎯" title={t('Hints & practice')} teaser={t('What a hint shows, why it asks about your marks, and what counts as help.')}>
+        <Part id="hints" parts={parts}>
           <ul className="help-points">
             <li>{rich(t('{hint} first names the next technique, then shows and explains it on the board, then applies it if you want.'), { hint: <em>{t('Hint')}</em> })}</li>
             <li>
@@ -845,7 +913,7 @@ export function InfoDialog({
           </ul>
         </Part>
 
-        <Part icon="👆" title={t('Touch')} teaser={t('Tap, drag and hold: selecting and writing with a finger.')}>
+        <Part id="touch" parts={parts}>
           <ul className="help-points">
             <li>{t('Tap to select, and use the on-screen mode and number buttons.')}</li>
             <li>{t('To select several cells, drag across them.')}</li>
@@ -867,7 +935,7 @@ export function InfoDialog({
           </ul>
         </Part>
 
-        <Part icon="⌨️" title={t('Keyboard')} teaser={t('Every key and what it does, in one table.')}>
+        <Part id="keyboard" parts={parts}>
           <table className="shortcut-table">
             <tbody>
               {SHORTCUTS.map(([keys, what]) => (
@@ -882,7 +950,7 @@ export function InfoDialog({
           </table>
         </Part>
 
-        <Part icon="📲" title={t('Offline and install')} teaser={t('Play without a connection, install the app, send feedback.')}>
+        <Part id="offline" parts={parts}>
           <ul className="help-points">
             <li>{t('Everything works offline once the app has loaded.')}</li>
             <li>{t('Install it from your browser menu (on iPhone: Share → Add to Home Screen) for a full-screen experience.')}</li>

@@ -3298,6 +3298,99 @@ textarea {
   margin-top: 4px;
 }
 
+/* where the explanations are: a chip to a part, under the title, since the
+   parts stand under some thirty controls. A flowing row of the headings,
+   small and close set so that a phone has them in two lines (English) or
+   three; a heading longer than a chip may be goes on to a second line
+   inside it. A chip is 36 px tall and its target the 44 a finger needs
+   (the ::after reaches into the gap between the lines) */
+.help-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 4px;
+  margin: 2px 0 14px;
+}
+
+.help-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: min(100%, 11.5em);
+  min-height: 36px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.22));
+  border-radius: 18px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* (from the padding's edge, inside the 1 px border: 4 px past the chip above and below) */
+.help-chip::after {
+  content: '';
+  position: absolute;
+  inset: -5px -1px;
+}
+
+@media (hover: hover) {
+  .help-chip:hover {
+    border-color: var(--accent);
+  }
+}
+
+.help-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* the part's own icon where the row has room for eight of them (a tablet,
+   a desk), in a larger hand */
+.help-chip-icon {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .help-chips {
+    gap: 8px 6px;
+  }
+
+  .help-chip {
+    max-width: 100%;
+    padding: 2px 11px;
+    font-size: 13px;
+  }
+
+  .help-chip-icon {
+    display: inline;
+    font-size: 15px;
+    line-height: 1;
+  }
+}
+
+/* the narrowest phones, in the longer languages: a size down and closer
+   set, as the copies' words are, and a long heading in up to three lines,
+   so the row is three lines there too */
+@media (max-width: 359.98px) {
+  html:not([lang='en']) .help-chips {
+    column-gap: 3px;
+  }
+
+  html:not([lang='en']) .help-chip {
+    max-width: min(100%, 9em);
+    padding: 2px 5px;
+    font-size: 10.5px;
+  }
+}
+
 /* one stretch of the screen: a card, as a part of Settings is, with the
    caption that says where its controls sit */
 .legend-group {
@@ -3758,6 +3851,21 @@ html:not([lang='en']) .copy-btn {
   .modal.info-dialog {
     width: calc(100vw - 16px);
     padding: 16px 12px;
+  }
+
+  /* the chips: a line each here, mostly, so lower ones (a px is two of a
+     finger's at this zoom), and a word wider than the dialog breaks */
+  .help-chips {
+    row-gap: 4px;
+  }
+
+  .help-chip {
+    min-height: 28px;
+    overflow-wrap: anywhere;
+  }
+
+  .help-chip::after {
+    inset: -3px -1px;
   }
 
   .legend-group {
@@ -6357,19 +6465,29 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 /* the top bar in deep pine over the pine-black page, its own words in
    snow: the tokens the bar's parts read, redefined for the bar alone, and
    the level badges whose inks the pine takes a step lighter */
+:root[data-theme='christmas'] .bar-copy,
 :root[data-theme='christmas'] .topbar {
   --text: #f4f8f4;
   --muted: #c4d6ca;
   --accent: #f2c75c;
   --hint-secondary-ink: #f8b93f;
   color: var(--text);
+}
+/* (.bar-copy: the help's copies of the bar's controls wear the bar's inks,
+   on the help's own card, which is darker than the pine: buttonHelp.tsx.
+   What follows is the bar's alone) */
+:root[data-theme='christmas'] .topbar {
   position: relative;
   border-bottom-color: #0f2b20;
 }
-:root[data-theme='christmas'] .topbar .level-unfair { color: #eea05a; }
-:root[data-theme='christmas'] .topbar .level-extreme { color: #f38a94; }
-:root[data-theme='christmas'] .topbar .level-nightmare { color: #c29cf0; }
-:root[data-theme='christmas'] .topbar .level-hidden { background: rgba(196, 214, 202, 0.16); color: var(--muted); }
+:root[data-theme='christmas'] .topbar .level-unfair,
+:root[data-theme='christmas'] .bar-copy .level-unfair { color: #eea05a; }
+:root[data-theme='christmas'] .topbar .level-extreme,
+:root[data-theme='christmas'] .bar-copy .level-extreme { color: #f38a94; }
+:root[data-theme='christmas'] .topbar .level-nightmare,
+:root[data-theme='christmas'] .bar-copy .level-nightmare { color: #c29cf0; }
+:root[data-theme='christmas'] .topbar .level-hidden,
+:root[data-theme='christmas'] .bar-copy .level-hidden { background: rgba(196, 214, 202, 0.16); color: var(--muted); }
 
 /* the name's UI in gold to holly-berry pink, on the pine */
 :root[data-theme='christmas'] .topbar .brand-ui {

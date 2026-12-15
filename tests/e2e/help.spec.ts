@@ -15,9 +15,17 @@
  * browser's find-in-page still reaches a closed one; rows a finger can
  * hit, one column on a phone and two at a desk, no sideways scroll at
  * 320 px or zoomed to 160 px; read in every theme, light and dark; and the
- * links inside still go where they went.
+ * links inside still go where they went. Under the title a chip to each
+ * part: two lines of them on a Pixel 7 in English, three at the most on a
+ * phone in any of the languages, and a tap, Enter or Space on one opens its
+ * part, brings it to the top of the dialog and puts the focus on its
+ * heading's button. And what the review of December 2026 found: the help
+ * opens on a browser that refuses a lookbehind, a copy of the top bar's
+ * wears the bar's own inks in the Christmas look, and over a paused game
+ * the pause button's copy shows the sign to go on.
  */
 import { test, expect, Page, Locator, devices } from '@playwright/test';
+import { gameOnBoard } from './ready';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -33,20 +41,33 @@ const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..
 const PIXEL7 = { viewport: devices['Pixel 7'].viewport, deviceScaleFactor: devices['Pixel 7'].deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: devices['Pixel 7'].userAgent };
 
 /** the help open over a game, in a language, with these settings stored */
-async function openHelp(page: Page, lang: Lang = 'en', settings: Record<string, unknown> = {}, when: Date = AUTUMN) {
+async function openGame(page: Page, lang: Lang = 'en', settings: Record<string, unknown> = {}, when: Date = AUTUMN, puzzle = EASY) {
   await page.addInitScript((state) => {
     localStorage.setItem('sudokui-welcomed', '1');
     localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state, version: 2 }));
   }, { lang, theme: 'dark', themePicked: true, ...settings });
   await page.clock.install({ time: when });
-  await page.goto(`${lang === 'en' ? '/' : `/${lang}/`}#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await page.goto(`${lang === 'en' ? '/' : `/${lang}/`}#p=${puzzle}`);
+  // the board, and the game on it (ready.ts): the legend draws the game's level, and Pause pauses a game
+  await gameOnBoard(page);
+}
+
+/** the ⓘ pressed over the game on the page */
+async function pressHelp(page: Page, lang: Lang = 'en') {
   await page.getByRole('button', { name: OPENER[lang], exact: true }).click();
   const dialog = page.getByRole('dialog', { name: TITLE[lang] });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('.legend-entry').first()).toBeVisible();
   return dialog;
 }
+
+async function openHelp(page: Page, lang: Lang = 'en', settings: Record<string, unknown> = {}, when: Date = AUTUMN, puzzle = EASY) {
+  await openGame(page, lang, settings, when, puzzle);
+  return pressHelp(page, lang);
+}
+
+/** a puzzle rated Unfair (1322), whose badge the Christmas bar draws in an ink of its own */
+const UNFAIR = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
 
 const entryOf = (dialog: Locator, name: string) => dialog.locator('.legend-entry', { has: dialog.page().locator('.legend-name', { hasText: new RegExp(`^${name}$`) }) });
 const partOf = (dialog: Locator, heading: string) => dialog.locator('.help-part', { has: dialog.page().getByRole('heading', { name: heading, exact: true }) });
@@ -63,7 +84,14 @@ const shown = (dialog: Locator) =>
     };
     const cards = [...d.querySelectorAll('.legend-group, .help-part')];
     const inner = box(d);
+    const chips = [...d.querySelectorAll<HTMLElement>('.help-chip')];
     return {
+      // the chips under the title: the lines they stand in, the lowest of them, and any that leaves the dialog or holds a word wider than itself
+      chips: {
+        lines: new Set(chips.map((c) => Math.round(box(c).top))).size,
+        lowest: Math.min(...chips.map((c) => box(c).height)),
+        loose: chips.filter((c) => box(c).left < inner.left - 0.5 || box(c).right > inner.right + 0.5 || c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent!)
+      },
       // every paragraph and point in sight, with the lines it takes (the version's stamp at the dialog's foot is told apart: it is no prose)
       paragraphs: [...d.querySelectorAll('p:not(.version-note), li, td')].filter(seen).map((p) => ({ what: `${p.className || p.tagName}: ${p.textContent!.slice(0, 40)}`, lines: lines(p) })),
       version: lines(d.querySelector('.version-note')!),
@@ -95,6 +123,10 @@ test.describe('a phone’s first view of the help', () => {
       return {
         scrolled: d.scrollTop,
         title: within(d.querySelector('.modal-head h3')!),
+        // the chips to the parts: all eight in the first view, under the title and over the legend's heading, their words alone on a phone
+        chips: [...d.querySelectorAll('.help-chip')].filter(within).map((c) => (c as HTMLElement).innerText),
+        chipsPlace: [d.querySelector('.modal-head')!, d.querySelector('.help-chips')!, d.querySelector('h4')!].map((e) => Math.round(e.getBoundingClientRect().top)),
+        chipIcons: [...d.querySelectorAll('.help-chip-icon')].filter((i) => getComputedStyle(i).display !== 'none').length,
         heading: within(d.querySelector('h4')!),
         caption: within(d.querySelector('.legend-caption')!),
         // the entries whole in the first view: each its drawn control, its name and its line
@@ -109,7 +141,9 @@ test.describe('a phone’s first view of the help', () => {
       };
     });
     expect(first.scrolled).toBe(0);
-    expect(first).toMatchObject({ title: true, heading: true, caption: true, beside: true, firstPart: false });
+    expect(first).toMatchObject({ title: true, heading: true, caption: true, beside: true, firstPart: false, chips: PARTS, chipIcons: 0 });
+    expect(first.chipsPlace).toEqual([...first.chipsPlace].sort((a, b) => a - b));
+    expect(new Set(first.chipsPlace).size).toBe(3);
     // the top bar's controls and the first of the modes, at the least
     expect(first.entries.length).toBeGreaterThanOrEqual(6);
     expect(first.entries.slice(0, 6)).toEqual(
@@ -130,6 +164,63 @@ test.describe('a phone’s first view of the help', () => {
     expect(seen.paragraphs.length).toBeGreaterThan(30);
     expect(seen.paragraphs.filter((p) => p.lines > 2)).toEqual([]);
     expect(seen.version).toBe(1);
+    // the chips: two lines of them, in English on this phone
+    expect(seen.chips).toEqual({ lines: 2, lowest: 36, loose: [] });
+  });
+
+  test('a chip under the title goes to its part: a tap opens it, brings it to the top of the dialog and puts the focus on its heading’s button', async ({ page }) => {
+    const dialog = await openHelp(page);
+    const row = dialog.getByRole('navigation', { name: 'The parts of this page' });
+    // (a phone's chips are their words alone: the icons are not drawn)
+    await expect(row.getByRole('button')).toHaveText(PARTS, { useInnerText: true });
+    expect(await row.getByRole('button').evaluateAll((all) => all.map((b) => b.getAttribute('aria-label') ?? b.lastChild!.textContent))).toEqual(PARTS);
+    // where a part stands in the dialog, whether the dialog can scroll further, and what has the focus
+    const at = (name: string) =>
+      partOf(dialog, name).evaluate((part) => {
+        const d = part.closest('.modal')!;
+        return {
+          fromTop: Math.round(part.getBoundingClientRect().top - d.getBoundingClientRect().top),
+          atEnd: d.scrollTop + d.clientHeight >= d.scrollHeight - 1,
+          inSight: part.querySelector('.help-part-row')!.getBoundingClientRect().bottom <= d.getBoundingClientRect().bottom,
+          focus: document.activeElement === part.querySelector('h4 > button'),
+          open: part.querySelector('h4 > button')!.getAttribute('aria-expanded')
+        };
+      });
+    // closed and far down the page: several screens under the legend
+    const before = await at('Hints & practice');
+    expect(before).toMatchObject({ open: 'false', focus: false, inSight: false });
+    expect(before.fromTop).toBeGreaterThan(2000);
+    // a chip is a finger's target: 36 px to the eye, 44 with the gap between the lines, and a tap just over or under it is its own
+    const chip = row.getByRole('button', { name: 'Hints & practice', exact: true });
+    expect(
+      await chip.evaluate((c) => {
+        const r = c.getBoundingClientRect();
+        return [r.height, document.elementFromPoint(r.left + r.width / 2, r.top - 3) === c, document.elementFromPoint(r.left + r.width / 2, r.bottom + 3) === c];
+      })
+    ).toEqual([36, true, true]);
+    await chip.tap();
+    expect(await at('Hints & practice')).toEqual({ fromTop: 8, atEnd: false, inSight: true, focus: true, open: 'true' });
+    await expect(partOf(dialog, 'Hints & practice').locator('.help-points li').first()).toBeVisible();
+    await expect(partOf(dialog, 'Hints & practice').locator('.help-points li').first()).toHaveText('Hint first names the next technique, then shows and explains it on the board, then applies it if you want.');
+    // the others stay closed
+    await expect(dialog.locator('.help-part-title button[aria-expanded="true"]')).toHaveCount(1);
+    // back at the top the chips are where they were; another opens its part too, and the first stays open
+    await dialog.evaluate((d) => d.scrollTo(0, 0));
+    await row.getByRole('button', { name: 'The basics', exact: true }).tap();
+    expect(await at('The basics')).toEqual({ fromTop: 8, atEnd: false, inSight: true, focus: true, open: 'true' });
+    expect((await at('Hints & practice')).open).toBe('true');
+    // the chip of a part that is open goes to it and leaves it open
+    await dialog.evaluate((d) => d.scrollTo(0, 0));
+    await row.getByRole('button', { name: 'Hints & practice', exact: true }).tap();
+    expect(await at('Hints & practice')).toEqual({ fromTop: 8, atEnd: false, inSight: true, focus: true, open: 'true' });
+    // the last part cannot come to the top (little stands under it): the dialog goes to its end, and the part is in sight, open, with the focus
+    await dialog.evaluate((d) => d.scrollTo(0, 0));
+    await row.getByRole('button', { name: 'Offline and install', exact: true }).tap();
+    const last = await at('Offline and install');
+    expect(last).toMatchObject({ atEnd: true, inSight: true, focus: true, open: 'true' });
+    expect(last.fromTop).toBeGreaterThan(8);
+    // the page behind the dialog has not moved
+    expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0]);
   });
 
   test('the legend follows the phone’s screen: one column, no theme button, the Multi switch with the modes, and the menu row last, as the page has it', async ({ page }) => {
@@ -314,20 +405,87 @@ test.describe('the help at a desk', () => {
     );
     expect(opens.filter((e) => e.more).map((e) => e.name)).toEqual(['Level and rating', 'Timer and pause', 'Number keys', 'Erase', 'Swap', 'Hide marks', 'Hint', 'Steps', 'Chain']);
     expect(opens.filter((e) => !e.more && !e.cut)).toEqual([]);
-    // the dialog's buttons, as a screen reader lists them: close, the entries that open (by name), then the eight parts
-    const names = await dialog.getByRole('button').evaluateAll((all) => all.map((b) => b.getAttribute('aria-label') ?? b.textContent));
-    expect(names).toEqual(['Close dialog', ...opens.map((e) => e.name), ...PARTS]);
+    // the dialog's buttons, as a screen reader lists them: close, the eight chips to the parts, the entries that open (by name), then the eight parts
+    // (a chip's icon is for the eye only: its name is its word)
+    const names = await dialog.getByRole('button').evaluateAll((all) => all.map((b) => b.getAttribute('aria-label') ?? (b.classList.contains('help-chip') ? b.lastChild!.textContent : b.textContent)));
+    expect(names).toEqual(['Close dialog', ...PARTS, ...opens.map((e) => e.name), ...PARTS]);
+    expect(await dialog.locator('.help-chip-icon').evaluateAll((all) => all.map((i) => [i.getAttribute('aria-hidden'), getComputedStyle(i).display !== 'none']))).toEqual(PARTS.map(() => ['true', true]));
     // an entry is a term and its definition, in a group named by where it sits
     expect(await entryOf(dialog, 'Undo').evaluate((e) => [e.parentElement!.tagName, e.querySelector('dt .legend-name')!.textContent, e.querySelector('dd')!.textContent])).toEqual(['DL', 'Undo', 'Takes back your last action.']);
-    // Tab from the close button: each stop is one of those buttons, in that order
+    // Tab from the close button: each stop is one of those buttons, in that order: the chips, then the rows
     await dialog.getByRole('button', { name: 'Close dialog' }).focus();
     const stops: string[] = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 8 + 5; i++) {
       await page.keyboard.press('Tab');
-      stops.push(await page.evaluate(() => document.activeElement!.textContent!));
+      stops.push(await page.evaluate(() => (document.activeElement!.lastChild as Node).textContent!));
     }
-    expect(stops).toEqual(opens.slice(0, 5).map((e) => e.name));
-    expect(stops.slice(0, 2)).toEqual(['Level and rating', 'Timer and pause']);
+    expect(stops).toEqual([...PARTS, ...opens.slice(0, 5).map((e) => e.name)]);
+    expect(stops.slice(8, 10)).toEqual(['Level and rating', 'Timer and pause']);
+  });
+
+  test('a chip goes to its part on Enter and on Space too: the part opens at the top of the dialog, and the focus is on its heading’s button', async ({ page }) => {
+    const dialog = await openHelp(page);
+    const row = dialog.getByRole('navigation', { name: 'The parts of this page' });
+    // at a desk the chips wear their parts' icons, and stand in two lines at the most
+    expect((await shown(dialog)).chips).toEqual({ lines: 2, lowest: 36, loose: [] });
+    await expect(row.locator('.help-chip-icon')).toHaveText(['🔢', '✏️', '📝', '📊', '🎯', '👆', '⌨️', '📲']);
+    for (const [name, key] of [['Candidates', 'Enter'], ['Entry modes', 'Space']] as const) {
+      await row.getByRole('button', { name, exact: true }).focus();
+      await page.keyboard.press(key);
+      const part = partOf(dialog, name);
+      await expect(part.getByRole('button', { name, exact: true })).toHaveAttribute('aria-expanded', 'true');
+      await expect(part.getByRole('button', { name, exact: true })).toBeFocused();
+      await expect(part.locator('.help-points li').first()).toBeVisible();
+      expect(await part.evaluate((p) => Math.round(p.getBoundingClientRect().top - p.closest('.modal')!.getBoundingClientRect().top))).toBe(8);
+    }
+    // both are open, and the key that brought the focus here did not close the part again
+    await expect(dialog.locator('.help-part-title button[aria-expanded="true"]')).toHaveCount(2);
+    // from the heading's button the keyboard goes on into the part, and Escape still closes the dialog
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test('the help opens on a browser that refuses a pattern with a lookbehind, as Safari before 16.4 does', async ({ page }) => {
+    // the constructor throws on one, as that browser's did (the build writes such a pattern as a call made when the code runs)
+    await page.addInitScript(() => {
+      const refuse = (args: unknown[]) => {
+        const source = String((args[0] as RegExp | undefined)?.source ?? args[0]);
+        if (source.includes('(?<=') || source.includes('(?<!')) throw new SyntaxError('Invalid regular expression: invalid group specifier name');
+      };
+      window.RegExp = new Proxy(RegExp, {
+        apply: (target, self, args) => (refuse(args), Reflect.apply(target, self, args)),
+        construct: (target, args, made) => (refuse(args), Reflect.construct(target, args, made))
+      });
+    });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    // (the stand-in does refuse: the test would pass on any browser otherwise)
+    await page.goto('/');
+    expect(await page.evaluate(() => { try { new RegExp('(?<' + '=a)b'); return 'made'; } catch (e) { return String(e); } })).toContain('invalid group specifier name');
+    const dialog = await openHelp(page);
+    await partOf(dialog, 'HoDoKu rating').getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
+    await expect(partOf(dialog, 'HoDoKu rating').locator('.help-points li')).toHaveText([
+      'sudokUI rates a puzzle by solving it the way a person would.',
+      'At every step it takes the easiest technique that makes progress and adds that technique’s score.',
+      'The total is the HoDoKu rating.',
+      'How the HoDoKu rating works, in full'
+    ]);
+    await expect(page.locator('svg.board')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('over a paused game the pause button’s copy shows the sign to go on, as the bar’s button does', async ({ page }) => {
+    await openGame(page);
+    await page.getByRole('button', { name: 'Pause game' }).click();
+    await expect(page.getByRole('button', { name: 'Resume game' })).toHaveText('⏵');
+    const dialog = await pressHelp(page);
+    await expect(entryOf(dialog, 'Timer and pause').locator('.key-copy .icon-btn')).toHaveText('⏵');
+    await expect(page.locator('.topbar .icon-btn', { hasText: '⏵' })).toHaveCount(1);
+    // and going on, the copy says pause again
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Resume game' }).click();
+    await expect(page.getByRole('button', { name: 'Pause game' })).toHaveText('⏸');
+    await expect(entryOf(await pressHelp(page), 'Timer and pause').locator('.key-copy .icon-btn')).toHaveText('⏸');
   });
 
   test('an entry and a part open on Enter and on Space, several at once, and close again; a heading stays a heading', async ({ page }) => {
@@ -410,7 +568,7 @@ test.describe('the help at a desk', () => {
     test(`the link inside goes where it went: “${link}” opens Learn at ${tab}`, async ({ page }) => {
       const dialog = await openHelp(page);
       await expect(partOf(dialog, part).getByText(link, { exact: true })).toBeHidden();
-      await dialog.getByRole('button', { name: part, exact: true }).click();
+      await partOf(dialog, part).getByRole('button', { name: part, exact: true }).click();
       await partOf(dialog, part).getByRole('button', { name: link, exact: true }).click();
       await expect(dialog).toHaveCount(0);
       await expect(page.getByRole('dialog', { name: 'Learn' })).toBeVisible();
@@ -420,8 +578,8 @@ test.describe('the help at a desk', () => {
 
   test('the rating’s part holds its summary, a point to a sentence, and the levels’ table; the source and the list of changes are links', async ({ page }) => {
     const dialog = await openHelp(page);
-    await dialog.getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     const rating = partOf(dialog, 'HoDoKu rating');
+    await rating.getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(rating.locator('.help-points li')).toHaveText([
       'sudokUI rates a puzzle by solving it the way a person would.',
       'At every step it takes the easiest technique that makes progress and adds that technique’s score.',
@@ -431,7 +589,7 @@ test.describe('the help at a desk', () => {
     await expect(rating.locator('table.band-table tr')).toHaveCount(7);
     await expect(rating.locator('table.band-table tr').last()).toBeVisible();
     // the source and the list of changes
-    await dialog.getByRole('button', { name: 'Offline and install', exact: true }).click();
+    await partOf(dialog, 'Offline and install').getByRole('button', { name: 'Offline and install', exact: true }).click();
     await expect(partOf(dialog, 'Offline and install').getByRole('link', { name: 'github.com/AImenes/sudokUI' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI');
     await expect(dialog.getByRole('link', { name: 'what\'s new' })).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI/commits/main/');
     await expect(dialog.locator('.version-note')).toHaveText(/^sudokUI v\S+ · what's new$/);
@@ -449,6 +607,50 @@ test.describe('the help at a desk', () => {
     await expect(page.locator('.topbar .theme-btn')).toHaveText('🎄');
     await expect(entryOf(dialog, 'Theme').locator('.legend-line')).toHaveText('Cycle theme: dark → daylight → rosé → forest → Christmas');
   });
+
+  // the Christmas bar is deep pine and draws its words in inks of its own, the levels' badges among them: a copy of one of its controls wears them too
+  for (const [what, settings, puzzle, badge, badgeInk] of [
+    ['an Unfair puzzle', {}, UNFAIR, 'Unfair', 'rgb(238, 160, 90)'],
+    ['a hidden difficulty', { hideRating: true }, EASY, '🎲 hidden', 'rgb(196, 214, 202)']
+  ] as const) {
+    test(`in the Christmas look a copy of the top bar’s wears the bar’s own inks: ${what}`, async ({ page }) => {
+      await openGame(page, 'en', { theme: 'christmas', ...settings }, new Date(2026, 11, 2, 12), puzzle);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+      // (a pasted puzzle's level comes a moment after its board)
+      await expect(page.locator('.topbar .level-badge')).toHaveText(badge);
+      const dialog = await pressHelp(page);
+      const ink = (el: Locator) =>
+        el.evaluate((e) => {
+          const s = getComputedStyle(e);
+          return { words: e.textContent, color: s.color, background: s.backgroundColor, weight: s.fontWeight, style: s.fontStyle, family: s.fontFamily };
+        });
+      const top = dialog.getByRole('group', { name: 'At the top of the screen', exact: true });
+      const pairs: [what: string, real: Locator, copy: Locator][] = [
+        ['the level', page.locator('.topbar .level-badge'), top.locator('.key-copy .level-badge')],
+        ['the clock', page.locator('.topbar .timer'), top.locator('.key-copy .timer')],
+        ...(['⏸', '🌙', 'ⓘ', '⚙'] as const).map((sign): [string, Locator, Locator] => [sign, page.locator('.topbar .icon-btn', { hasText: sign }), top.locator('.key-copy .icon-btn', { hasText: sign })]),
+        ...(badge === 'Unfair'
+          ? ([
+              ['the rating', page.locator('.topbar .score-btn strong'), top.locator('.key-copy .score-btn strong')],
+              ['the rating’s ⓘ', page.locator('.topbar .score-btn .mini-i'), top.locator('.key-copy .score-btn .mini-i')]
+            ] as [string, Locator, Locator][])
+          : [])
+      ];
+      for (const [name, real, copy] of pairs) {
+        await expect(real, name).toHaveCount(1);
+        await expect(copy, name).toHaveCount(1);
+        expect(await ink(copy), name).toEqual(await ink(real));
+      }
+      // and these are the bar's inks, not the page's: the badge's, the clock's muted snow, the buttons' snow
+      expect((await ink(pairs[0][2])).color).toBe(badgeInk);
+      expect((await ink(pairs[1][2])).color).toBe('rgb(196, 214, 202)');
+      expect((await ink(pairs[4][2])).color).toBe('rgb(244, 248, 244)');
+      // which the rest of the legend does not wear: a mode's copy has the page's own ink, as the mode's button has
+      expect((await ink(entryOf(dialog, 'Corner').locator('.mode-btn'))).color).toBe((await ink(page.locator('.mode-row > .mode-btn').nth(1))).color);
+      expect(await dialog.locator('.key-copy.bar-copy').count()).toBe(5);
+      expect(await top.locator('.key-copy.bar-copy').count()).toBe(5);
+    });
+  }
 
   // the five looks, and Match device on a light and on a dark device
   const LOOKS: [name: string, theme: string, scheme: 'light' | 'dark', shown: string][] = [
@@ -511,8 +713,8 @@ test.describe('the help at a desk', () => {
   }
 });
 
-// a 320 px phone, and one zoomed to 200% (160 px), where a line has the least room
-for (const [width, height] of [[412, 839], [320, 640], [160, 600]] as const) {
+// a Pixel 7's width, a common smaller phone's (360), a 320 px phone, and one zoomed to 200% (160 px), where a line has the least room
+for (const [width, height] of [[412, 839], [360, 740], [320, 640], [160, 600]] as const) {
   for (const lang of ['en', 'nb', 'es'] as const) {
     test.describe(`${width} px, ${lang}`, () => {
       test.use({ viewport: { width, height }, isMobile: true, hasTouch: true });
@@ -526,6 +728,16 @@ for (const [width, height] of [[412, 839], [320, 640], [160, 600]] as const) {
         expect(closed.version).toBeLessThanOrEqual(width >= 320 ? 1 : 3);
         expect(closed.loose).toEqual([]);
         expect(closed.sideways).toEqual({ page: 0, dialog: 0 });
+        // the chips to the parts: two lines of them on a Pixel 7 in English, three at the most on any phone in any of the languages;
+        // zoomed in they stand a line each or nearly, lower (a px is two of a finger's there), and none leaves the dialog
+        expect(closed.chips.loose).toEqual([]);
+        if (width >= 320) expect(closed.chips.lines).toBeLessThanOrEqual(width >= 412 && lang === 'en' ? 2 : 3);
+        else expect(closed.chips.lines).toBeLessThanOrEqual(8);
+        expect(closed.chips.lowest).toBe(width >= 320 ? 36 : 28);
+        await expect(dialog.locator('.help-chip')).toHaveCount(8);
+        await expect(dialog.locator('.help-chip-icon').first()).toBeHidden();
+        // a part's line on what is inside is whole in its two lines on a phone of 360 px or more: nothing of it ends in "…"
+        if (width >= 360) expect(await dialog.locator('.help-part-teaser').evaluateAll((all) => all.filter((l) => l.scrollHeight > l.clientHeight + 1).map((l) => l.textContent))).toEqual([]);
         // the Assist box's own words under its caption, where they have a line or two; zoomed in, each of its entries says it alone
         await expect(dialog.locator('.legend-note')).toHaveCount(1);
         if (width >= 320) await expect(dialog.locator('.legend-note')).toBeVisible();

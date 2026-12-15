@@ -295,7 +295,8 @@ test.describe('Hide marks, the key and a hint', () => {
     const row = help.locator('table.shortcut-table:not(.band-table) tr', { has: page.locator('kbd', { hasText: /^E$/ }) });
     await expect(row).toHaveCount(1);
     await expect(row).toBeHidden();
-    await help.getByRole('button', { name: 'Keyboard', exact: true }).click();
+    // (the part's own button, in its heading: a chip under the title has the same name and goes to it)
+    await help.getByRole('heading', { name: 'Keyboard', exact: true }).getByRole('button', { name: 'Keyboard', exact: true }).click();
     await expect(row).toBeVisible();
     await expect(row.locator('td').nth(1)).toHaveText('Hide every pencil mark and candidate, or show them again (nothing is erased)');
   });

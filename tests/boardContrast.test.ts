@@ -217,6 +217,12 @@ describe('the Christmas look, a winter night', () => {
     // pine, a step up from the page: the browser's bar wears it (src/ui/theme.ts reads --bar-bg)
     expect(v['--bar-bg']).toBe('#173d2e');
     expect(luminance(v['--bar-bg'])).toBeGreaterThan(luminance(v['--bg']));
+    // the help's copies of the bar's controls wear the same inks, by the same rule (buttonHelp.tsx, .bar-copy),
+    // on the help's card, which is the soft ground: there too at 4.5:1 or better
+    expect(css).toContain(":root[data-theme='christmas'] .bar-copy,\n:root[data-theme='christmas'] .topbar {");
+    for (const token of ['--text', '--muted', '--accent', '--hint-secondary-ink']) expect(contrast(bar[token], v['--bg-soft']), token).toBeGreaterThanOrEqual(4.5);
+    for (const level of ['unfair', 'extreme', 'nightmare', 'hidden'])
+      expect(css, level).toContain(`:root[data-theme='christmas'] .topbar .level-${level},\n:root[data-theme='christmas'] .bar-copy .level-${level} {`);
   });
 
   it('keeps its dimmed word a word: the stopped clock on the bar at 4.5:1, and dims nothing in the practice list', () => {
