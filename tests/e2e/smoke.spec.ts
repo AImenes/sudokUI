@@ -4,6 +4,7 @@
  * `npm run test:e2e` after `npm run build`.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
+import { gameOnBoard } from './ready';
 import { parseGrid, gridToString, digitsOf, bit } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { formatPencilGrid, parsePencilGrid } from '../../src/content/textGrid';
@@ -29,7 +30,8 @@ async function open(page: Page, hash = `#p=${EASY}`) {
     localStorage.setItem('sudokui-welcomed', '1');
   });
   await page.goto(`/${hash}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  // the board, and the game on it: a key pressed before the game is there acts on nothing (ready.ts)
+  await gameOnBoard(page);
 }
 
 const cellBox = async (page: Page, cell: number) => {
@@ -2967,7 +2969,7 @@ test.describe('a picture of the board', () => {
   test('Share this hint saves the board with the hint drawn, and names no technique', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/#p=${HARD}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page);
     await page.keyboard.press('KeyH');
     await page.getByRole('button', { name: 'Use Hint' }).click();
     await page.getByRole('button', { name: 'Show me' }).click();
@@ -3240,7 +3242,7 @@ test.describe('the set tracker', () => {
       localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { setTracker: true }, version: 0 }));
     });
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page);
     await page.keyboard.press('KeyV');
     return async (cells: number[], colour: string) => {
       for (const cell of cells) {
@@ -3865,7 +3867,7 @@ test.describe('feedback', () => {
   const openEasy = async (page: Page) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page);
   };
   const dialogOf = (page: Page, name: string) => page.getByRole('dialog', { name });
   /** presses Send and returns what went to the route and how the preview server's copy of the Worker answered */

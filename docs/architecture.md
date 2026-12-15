@@ -157,6 +157,10 @@ the browser's storage (`sudokui-play`; never sent, and the privacy page
 says so), and a page checks it before every write, so a page that was
 frozen and wakes up writes nothing before it hears that its lock was
 taken. Every other open page of the app is a view that writes nothing.
+A page acts on no key before it holds the play, and it draws its board,
+empty, a moment before it opens its game (the start waits for the play):
+a browser test whose first act is a key waits for the game, not the
+board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
 
 - **Who takes it.** A page in view when it starts takes the play (the
   player opened it: a new tab, a link from a chat app, a Learn page's
