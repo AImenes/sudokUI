@@ -121,7 +121,8 @@ the mark, and nothing new is sent.
 
 Four tiles, each a drawn icon in the text's colour (in the family of the
 edit row's, `ownIcon`), a name and one short line, two by two on a phone
-and four across from 600 px:
+and four across from 600 px, all one width and one height whatever each
+has to say:
 
 | Tile | What it does |
 | --- | --- |
@@ -164,7 +165,11 @@ it too." under New.
 
 ## On a phone
 
-Every control is 44 px or more, high and wide. The dialog is 540 px wide
+Every control is 44 px or more, high and wide, and none looks lit after a
+touch: the menu opens under the finger that asked for it, so the hover
+looks are for a pointer that can rest (`@media (hover: hover)`). A level's
+line of description holds two lines at the most on a main phone. The
+dialog is 540 px wide
 on a desk and the screen less 32 px on a phone, with 16 px of padding up
 to 480 px. The first view shows Today and the start of the levels on every
 main phone (360x640, 360x800, 375x667, 390x844, 393x852, 412x915,

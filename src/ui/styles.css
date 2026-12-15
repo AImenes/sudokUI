@@ -452,8 +452,11 @@ button {
   cursor: pointer;
 }
 
-.level-chip:hover .level-badge {
-  box-shadow: inset 0 0 0 1.5px currentColor;
+/* (under a pointer that can rest on it: a finger's tap leaves no ring behind) */
+@media (hover: hover) {
+  .level-chip:hover .level-badge {
+    box-shadow: inset 0 0 0 1.5px currentColor;
+  }
 }
 
 .level-chip:focus-visible {
@@ -3077,11 +3080,6 @@ textarea {
   line-height: 1.45;
 }
 
-.new-kept:hover,
-.own-tile:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-
 /* Today's two large buttons, side by side; out of the calendar's season
    the daily has the row to itself (.alone). Each lies over its own
    drawing (TodayArt.tsx), faded: the words stand at 4.5:1 or better
@@ -3122,10 +3120,6 @@ textarea {
   background: linear-gradient(140deg, var(--card-tint), transparent 72%);
   opacity: 0.16;
   pointer-events: none;
-}
-
-.today-card:hover {
-  box-shadow: 0 0 0 1.5px var(--card-edge);
 }
 
 .today-card.daily {
@@ -3297,10 +3291,6 @@ textarea {
   cursor: pointer;
 }
 
-.surprise-btn:hover {
-  border-color: var(--accent);
-}
-
 .surprise-die {
   font-size: 18px;
   line-height: 1;
@@ -3340,10 +3330,6 @@ textarea {
   color: var(--text);
   text-align: left;
   cursor: pointer;
-}
-
-.level-row:hover {
-  background: var(--panel);
 }
 
 .level-row:focus-visible {
@@ -3453,6 +3439,8 @@ textarea {
 .own-tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  /* equal tiles: every row as high as the highest */
+  grid-auto-rows: 1fr;
   gap: 10px;
 }
 
@@ -3493,15 +3481,25 @@ textarea {
   line-height: 1.4;
 }
 
-/* three tiles (no camera to offer): the last takes the row under the other two */
+/* three tiles (no camera to offer): the last takes the row under the other two, as high as its words */
+.own-tiles[data-tiles='3'] {
+  grid-auto-rows: auto;
+}
+
 .own-tiles[data-tiles='3'] .own-tile:last-child {
   grid-column: 1 / -1;
   min-height: 0;
 }
 
-.new-dialog .scan-camera,
-.new-dialog .new-section > div > .dialog-note,
-.new-dialog .new-section > div > .dialog-error {
+/* the camera's picture, or why a photo could not be read, under the
+   tiles: brought into view with a little room around it (NewGameDialog) */
+.own-answer {
+  scroll-margin: 12px 0;
+}
+
+.own-answer .scan-camera,
+.own-answer > .dialog-note,
+.own-answer > .dialog-error {
   margin: 10px 0 0;
 }
 
@@ -3532,6 +3530,25 @@ textarea {
   .daily-art {
     bottom: 50%;
     margin-bottom: -50px;
+  }
+}
+
+/* under a pointer that can rest on a button, never on a touch screen:
+   the menu opens under the finger that asked for it, and a row left
+   looking lit there would read as chosen */
+@media (hover: hover) {
+  .new-kept:hover,
+  .own-tile:hover:not(:disabled),
+  .surprise-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .today-card:hover {
+    box-shadow: 0 0 0 1.5px var(--card-edge);
+  }
+
+  .level-row:hover {
+    background: var(--panel);
   }
 }
 
@@ -3605,6 +3622,7 @@ textarea {
 
   .own-tiles {
     grid-template-columns: 1fr;
+    grid-auto-rows: auto;
   }
 
   .own-tile {

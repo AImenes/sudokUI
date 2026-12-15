@@ -249,9 +249,15 @@ test.describe('the menu on the main phones', () => {
           expect(Math.abs(tiles[0].top - tiles[1].top)).toBeLessThanOrEqual(0.5);
           expect(Math.abs(tiles[2].top - tiles[3].top)).toBeLessThanOrEqual(0.5);
           expect(tiles[2].top).toBeGreaterThan(tiles[0].top + tiles[0].height);
-          for (const t of tiles) expect(Math.abs(t.width - tiles[0].width)).toBeLessThanOrEqual(0.5);
-          expect(Math.abs(tiles[0].height - tiles[1].height)).toBeLessThanOrEqual(0.5);
-          expect(Math.abs(tiles[2].height - tiles[3].height)).toBeLessThanOrEqual(0.5);
+          // equal tiles: one width and one height, whatever each has to say
+          for (const t of tiles) {
+            expect(Math.abs(t.width - tiles[0].width), `${t.name}: width`).toBeLessThanOrEqual(0.5);
+            expect(Math.abs(t.height - tiles[0].height), `${t.name}: height`).toBeLessThanOrEqual(0.5);
+          }
+          // a level's line of description holds two lines at the most on a phone
+          const lines = await dialog.locator('.level-line').evaluateAll((all) => all.map((l) => [l.textContent, Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight))] as const));
+          expect(lines).toHaveLength(7);
+          expect(lines.filter(([, n]) => n > 2)).toEqual([]);
         });
       }
     });

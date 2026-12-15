@@ -471,7 +471,7 @@ export function NewGameDialog({
           )}
         </div>
         <input ref={file} type="file" accept="image/*" hidden onChange={scan.onFile} />
-        <div ref={answer}>
+        <div ref={answer} className="own-answer">
           {scan.camera && (
             <>
               <p className="dialog-note">{t(SCAN_NOTE)}</p>
