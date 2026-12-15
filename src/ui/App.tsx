@@ -1188,21 +1188,32 @@ export default function App() {
           </div>
           {info && (
             <div className="game-meta" ref={metaRef}>
+              {/* the level's badge, and the 🎲 of a hidden level, open New
+                  game: on a phone New is under the board, a scroll away, and
+                  the level is where a player looks to change it. The badge
+                  keeps its look; the button around it has a finger's room
+                  (styles.css, .level-chip) and says what a press does */}
               {hideRating && !won ? (
                 <button
-                  className="score-btn hidden-rating"
-                  onClick={() => setDialog('settings')}
-                  title={t('Difficulty is hidden until you solve the puzzle. Change this in Settings')}
+                  className="level-chip hidden-rating"
+                  onClick={() => setDialog('new')}
+                  title={t('Difficulty hidden: opens {newGame}', { newGame: t('New game') })}
+                  aria-label={t('Difficulty hidden: opens {newGame}', { newGame: t('New game') })}
                 >
                   <span className="level-badge level-hidden">🎲 {t('hidden||the difficulty, until the puzzle is solved')}</span>
                 </button>
               ) : rating && (
                 <>
                   <RatingGauge level={rating.level} score={rating.score} puzzle={info.puzzle} />
-                  {/* the title names the level where a narrow phone shortens it */}
-                  <span className={`level-badge level-${rating.level.toLowerCase()}${rating.pending ? ' rating-pending' : ''}`} title={t.level(rating.level)}>
-                    {t.level(rating.level)}
-                  </span>
+                  {/* (the title names the level in full where a narrow phone shortens it) */}
+                  <button
+                    className="level-chip"
+                    onClick={() => setDialog('new')}
+                    title={t('{level}: opens {newGame}', { level: t.level(rating.level), newGame: t('New game') })}
+                    aria-label={t('{level}: opens {newGame}', { level: t.level(rating.level), newGame: t('New game') })}
+                  >
+                    <span className={`level-badge level-${rating.level.toLowerCase()}${rating.pending ? ' rating-pending' : ''}`}>{t.level(rating.level)}</span>
+                  </button>
                   <button
                     className={`score-btn${rating.pending ? ' rating-pending' : ''}`}
                     onClick={() => openLearn({ tab: 'rating' })}

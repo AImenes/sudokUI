@@ -162,12 +162,13 @@ describe('the help opens on the controls', () => {
     const entries = help().groups.flatMap((g) => g.entries);
     const said = Object.fromEntries(entries.map((e) => [e.name, [e.line, ...e.more]]));
     expect(said).toEqual({
-      'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the number to see how the rating is calculated.'],
+      // the level's badge opens New game (App.tsx, .level-chip), and the help says so at both ends
+      'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the level to open New game.', 'Tap the number to see how the rating is calculated.'],
       'Timer and pause': ['Pause stops the clock and covers the board.', 'Press it again, or P, to go on.'],
       Theme: ['Cycle theme: dark → daylight → rosé → forest'],
       'How to play': ['Opens this page.'],
       Settings: ['Language, look, highlights, pencil marks and more.'],
-      New: ['Another puzzle: the daily one, or a level you choose.'],
+      New: ['Another puzzle: the daily one, or a level you choose.', 'The level at the top of the screen opens it too.'],
       Learn: ['Practice and the theory of every technique.'],
       Import: ['Loads a puzzle from pasted text or a link.'],
       Share: ['A link to this puzzle, from the start or exactly as it stands.'],
@@ -266,7 +267,12 @@ describe('the help opens on the controls', () => {
     const hidden = help({ hideRating: true }).groups[0].entries[0];
     expect(hidden.copy).toBe('<span class="copy-meta"><span class="level-badge level-hidden">🎲 hidden</span></span>');
     expect(hidden.copy).not.toContain('1348');
-    expect([hidden.line, ...hidden.more]).toEqual(['The puzzle’s level and its HoDoKu rating.', 'Difficulty is hidden until you solve the puzzle. Change this in Settings']);
+    // (the 🎲 of a hidden level opens New game as the badge does)
+    expect([hidden.line, ...hidden.more]).toEqual([
+      'The puzzle’s level and its HoDoKu rating.',
+      'Tap the level to open New game.',
+      'Difficulty is hidden until you solve the puzzle. Change this in Settings'
+    ]);
     // solved, the level is told again
     expect(help({ hideRating: true }, { ...GAME, won: true }).groups[0].entries[0].copy).toContain('1348');
     const noClock = help({ showTimer: false }).groups[0].entries[1];

@@ -403,7 +403,8 @@ test.describe('the help at a desk', () => {
     const opens = await dialog.locator('.legend-entry.opens').evaluateAll((all) =>
       all.map((e) => ({ name: e.querySelector('.legend-name')!.textContent!, more: !!e.querySelector('.legend-more'), cut: e.querySelector('.legend-line')!.scrollHeight > e.querySelector('.legend-line')!.clientHeight + 1 }))
     );
-    expect(opens.filter((e) => e.more).map((e) => e.name)).toEqual(['Level and rating', 'Timer and pause', 'Number keys', 'Erase', 'Swap', 'Hide marks', 'Hint', 'Steps', 'Chain']);
+    // (New has more to say since the level in the top bar opens it too; beside the board its row is the second group)
+    expect(opens.filter((e) => e.more).map((e) => e.name)).toEqual(['Level and rating', 'Timer and pause', 'New', 'Number keys', 'Erase', 'Swap', 'Hide marks', 'Hint', 'Steps', 'Chain']);
     expect(opens.filter((e) => !e.more && !e.cut)).toEqual([]);
     // the dialog's buttons, as a screen reader lists them: close, the eight chips to the parts, the entries that open (by name), then the eight parts
     // (a chip's icon is for the eye only: its name is its word)
@@ -602,7 +603,8 @@ test.describe('the help at a desk', () => {
     await expect(page.locator('.topbar .level-badge')).toHaveText('🎲 hidden');
     await expect(dialog).not.toContainText('196');
     await level.getByRole('button', { name: 'Level and rating' }).click();
-    await expect(level.locator('.legend-more p')).toHaveText('Difficulty is hidden until you solve the puzzle. Change this in Settings');
+    // (the 🎲 opens New game as the level's badge does, and the help says so first)
+    await expect(level.locator('.legend-more p')).toHaveText(['Tap the level to open New game.', 'Difficulty is hidden until you solve the puzzle. Change this in Settings']);
     await expect(entryOf(dialog, 'Theme').locator('.key-copy')).toHaveText('🎄');
     await expect(page.locator('.topbar .theme-btn')).toHaveText('🎄');
     await expect(entryOf(dialog, 'Theme').locator('.legend-line')).toHaveText('Cycle theme: dark → daylight → rosé → forest → Christmas');

@@ -18,6 +18,8 @@
  * - the keyboard's order from top to bottom, the parts as headings;
  * - Surprise me's game keeping its level secret by a mark of its own, a
  *   reload keeping it, Settings showing the switch on and revealing it;
+ * - the level in the top bar opening the menu, the rating beside it its
+ *   explanation as before;
  * - the four ways in to a puzzle of one's own, three without a camera.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
@@ -515,6 +517,68 @@ test.describe('Surprise me', () => {
     await openSettings(page);
     await expect(hideSwitch(page)).toHaveAttribute('aria-checked', 'true');
   });
+});
+
+test.describe('the level in the top bar', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('is a button that opens New game and says so, still drawn as the badge; the rating beside it opens its explanation as before', async ({ page }) => {
+    await openApp(page);
+    const chip = page.getByRole('button', { name: 'Easy: opens New game', exact: true });
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveText('Easy');
+    await expect(chip).toHaveClass('level-chip');
+    // the badge's own look: a pill in the level's colours, the button around it bare and a finger high
+    const look = await chip.evaluate((c) => {
+      const badge = c.querySelector('.level-badge')!;
+      const [b, s] = [getComputedStyle(badge), getComputedStyle(c)];
+      return { radius: b.borderRadius, ground: b.backgroundColor, ink: b.color, button: [s.backgroundColor, s.borderTopWidth, s.paddingLeft], height: c.getBoundingClientRect().height, width: c.getBoundingClientRect().width };
+    });
+    expect(look).toMatchObject({ radius: '20px', ground: 'rgba(46, 125, 50, 0.19)', ink: 'rgb(127, 212, 134)', button: ['rgba(0, 0, 0, 0)', '0px', '0px'] });
+    expect(look.height).toBeGreaterThanOrEqual(40);
+    expect(look.width).toBeGreaterThanOrEqual(44);
+    await chip.tap();
+    const dialog = page.getByRole('dialog', { name: 'New game' });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    // by the keyboard too
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    // the number is the rating's explanation, as it was
+    await page.locator('.topbar .score-btn').tap();
+    await expect(page.getByRole('dialog', { name: 'Learn' }).getByRole('tab', { name: /rating/i })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('a hidden level’s 🎲 opens New game too, and the help’s legend says of both what a tap does', async ({ page }) => {
+    await openApp(page, { settings: { hideRating: true } });
+    const chip = page.getByRole('button', { name: 'Difficulty hidden: opens New game', exact: true });
+    await expect(chip).toHaveText('🎲 hidden');
+    await chip.tap();
+    await expect(page.getByRole('dialog', { name: 'New game' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'How to play, modes and shortcuts', exact: true }).tap();
+    const help = page.getByRole('dialog', { name: 'How to play sudokUI' });
+    const level = help.locator('.legend-entry[data-entry]', { has: page.getByRole('button', { name: 'Level and rating', exact: true }) });
+    await level.getByRole('button', { name: 'Level and rating', exact: true }).tap();
+    await expect(level.locator('.legend-more p')).toHaveText(['Tap the level to open New game.', 'Difficulty is hidden until you solve the puzzle. Change this in Settings']);
+    const fresh = help.locator('.legend-entry', { has: page.getByRole('button', { name: 'New', exact: true }) });
+    await fresh.getByRole('button', { name: 'New', exact: true }).tap();
+    await expect(fresh.locator('.legend-more p')).toHaveText(['The level at the top of the screen opens it too.']);
+  });
+
+  for (const [lang, name] of [
+    ['nb', 'Lett: åpner Nytt spill'],
+    ['es', 'Fácil: abre Nueva partida']
+  ] as const) {
+    test(`${lang}: named in the player’s language`, async ({ page }) => {
+      await openApp(page, { lang });
+      await page.getByRole('button', { name, exact: true }).tap();
+      await expect(page.getByRole('dialog', { name: NEW[lang] })).toBeVisible();
+    });
+  }
 });
 
 test.describe('Your own puzzle', () => {

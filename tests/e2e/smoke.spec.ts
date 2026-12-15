@@ -4073,10 +4073,18 @@ test.describe('the HoDoKu rating in the top bar', () => {
       expect(await misfits(page), `${label} at ${width} px`).toEqual([]);
       expect(await shown(page, '.game-meta .level-badge'), `${label} at ${width} px: the level`).toBe(true);
       expect(await shown(page, '.score-btn strong'), `${label} at ${width} px: the rating`).toBe(true);
-      // the level's whole name: only a phone narrower than 360 px may shorten it, with its title still whole
+      // the level's whole name: only a phone narrower than 360 px may shorten it, with its title still whole.
+      // The badge is a button that opens New game (docs/new-game.md): the title is the button's, the level's
+      // name whole and what a press does, and it is the button's name for a screen reader too
       const badge = page.locator('.game-meta .level-badge');
       if (width >= 360) expect(await badge.evaluate((b) => b.scrollWidth <= b.clientWidth), `${label} at ${width} px: the whole name`).toBe(true);
-      expect(await badge.getAttribute('title'), `${label} at ${width} px: the title`).toBe(await badge.textContent());
+      const chip = page.locator('.game-meta button.level-chip');
+      const opens = { '/': 'opens New game', '/nb/': 'åpner Nytt spill', '/es/': 'abre Nueva partida' }[label.split(' ')[0]];
+      expect(opens, label).toBeDefined();
+      expect(await chip.getAttribute('title'), `${label} at ${width} px: the title`).toBe(`${await badge.textContent()}: ${opens}`);
+      expect(await chip.getAttribute('aria-label'), `${label} at ${width} px: the name`).toBe(await chip.getAttribute('title'));
+      // and the button is no wider than its badge, so the bar fits as it did
+      expect(await chip.evaluate((c) => Math.abs(c.getBoundingClientRect().width - c.querySelector('.level-badge')!.getBoundingClientRect().width)), `${label} at ${width} px: the button's width`).toBeLessThanOrEqual(0.5);
       // a phone keeps the compact form
       if (width <= 560) expect(await shown(page, '.rating-gauge'), `${label} at ${width} px: no gauge`).toBe(false);
       // a laptop has room for all of it

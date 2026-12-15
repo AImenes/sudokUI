@@ -174,7 +174,7 @@ export const BUTTONS: (HelpEntry & { icon: React.ReactNode; word?: string; assis
 
 /** the menu row: New, Learn, Import, Share and Restart, with the icons App.tsx gives them */
 export const MENU: (HelpEntry & { icon: string })[] = [
-  { name: msg('New'), icon: '▦', line: msg('Another puzzle: the daily one, or a level you choose.') },
+  { name: msg('New'), icon: '▦', line: msg('Another puzzle: the daily one, or a level you choose.'), more: [msg('The level at the top of the screen opens it too.')] },
   { name: msg('Learn'), icon: '🎓', line: msg('Practice and the theory of every technique.') },
   { name: msg('Import'), icon: '⇅', line: msg('Loads a puzzle from pasted text or a link.') },
   { name: msg('Share'), icon: '🔗', line: msg('A link to this puzzle, from the start or exactly as it stands.') },
@@ -375,7 +375,11 @@ export function ButtonHelp({ t }: { t: Translator }) {
               </span>
             ),
             line: msg('The puzzle’s level and its HoDoKu rating.'),
-            more: [hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : msg('Tap the number to see how the rating is calculated.')]
+            // the badge is a button that opens New game (App.tsx, .level-chip), hidden or told
+            more: [
+              msg('Tap the level to open New game.'),
+              hidden ? msg('Difficulty is hidden until you solve the puzzle. Change this in Settings') : msg('Tap the number to see how the rating is calculated.')
+            ]
           }
         ]
       : []),

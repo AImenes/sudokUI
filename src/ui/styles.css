@@ -437,6 +437,34 @@ button {
 .level-unfair { background: #c0541530; color: #e8934a; }
 .level-extreme { background: #b3123030; color: #ef7783; }
 .level-nightmare { background: #6a1b9a30; color: #b78ae8; }
+/* the level's badge in the top bar is a button that opens New game
+   (App.tsx): the badge keeps its look, the button around it is the target */
+.level-chip {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.level-chip:hover .level-badge {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.level-chip:focus-visible {
+  outline: none;
+}
+
+.level-chip:focus-visible .level-badge {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 /* hide-rating pill: deliberately playful, not an error state */
 .level-hidden { background: rgba(128, 128, 160, 0.18); color: var(--muted); font-style: italic; }
 
@@ -5629,6 +5657,7 @@ kbd {
   }
 
   .score-btn,
+  .level-chip,
   .action-row button,
   .practice-bar button,
   .segmented button,
@@ -5675,6 +5704,10 @@ kbd {
 @media (max-width: 359.98px) {
   .topbar .game-meta {
     gap: 4px;
+  }
+  .topbar .game-meta .level-chip {
+    flex: 0 1 auto;
+    min-width: 0;
   }
   .topbar .game-meta .level-badge {
     padding: 3px 6px;
