@@ -178,6 +178,8 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
     setAim({ level, rating: to }, typed < lo || (typed > hi && hi < AIM_TOP) ? typed : null);
   };
 
+  const title = t('Aim for a rating');
+  const shown = softHyphens(title);
   const chartTitle = t('Where each level’s ratings lie');
   const from = lo;
   const to = figure(hi);
@@ -191,10 +193,11 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
         : t('Any level: ratings from {from} to {to}', { from, to });
 
   return (
-    <section className="new-section" aria-labelledby={`${id}aim`}>
+    // the part is named by its heading, as the others are; where the heading's long word carries soft hyphens for a narrow screen (Norwegian), by its plain words
+    <section className="new-section" {...(shown === title ? { 'aria-labelledby': `${id}aim` } : { 'aria-label': title })}>
       <div className="new-heading-row aim-head">
         <h4 className="new-heading" id={`${id}aim`}>
-          {t('Aim for a rating')}
+          {shown}
         </h4>
         <button className="aim-info" aria-label={chartTitle} aria-expanded={chart} aria-controls={`${id}chart`} onClick={() => setChart(!chart)}>
           <span aria-hidden="true">ⓘ</span>

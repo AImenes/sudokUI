@@ -371,8 +371,13 @@ Aim for a rating on a phone: the chips wrap (two rows in English and
 Spanish, three in Norwegian, whose names are longer), the dial takes the
 part's width up to 300 px, and the number, the line and Find a puzzle
 stand under it, across the part; from 600 px they stand beside the dial.
-Under 280 px the dial keeps two of its figures, larger (1000 and 4000+),
-and the chart's axis three (200, 500, 4000+).
+Under 360 px the chart's axis leaves 2000 out (in a wide typeface it
+would touch 4000+). Under 280 px the dial keeps two of its figures,
+larger (1000 and 4000+), and the chart's axis three (200, 500, 4000+). In Norwegian the heading's
+long word may break at its syllables under 360 px (`softHyphens`), and
+the part is then named, for a screen reader, by its plain words. The
+dial's slider and ring are placed by `top` and `left`, not `inset`, which
+a Safari before 14.1 does not know.
 
 ## Tests
 

@@ -291,7 +291,10 @@ describe('Pick a level', () => {
     expect(told).toContain('vanskelighetsgraden');
     expect(told).not.toContain('­');
     expect(shown.split('­').join('')).toBe(told);
-    expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Sikt mot en vanskelighetsgrad', 'Din egen oppgave']);
+    // the aim's heading has the long word too: broken at its syllables for the eye, and the part named by its plain words
+    expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Sikt mot en vanske­lig­hets­grad', 'Din egen oppgave']);
+    expect(html).toContain('<section class="new-section" aria-label="Sikt mot en vanskelighetsgrad">');
+    expect(html.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(3);
     await tables('es');
     const es = menu('2026-12-15', { settings: { lang: 'es' } });
     expect([...es.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Hoy', 'Elige un nivel', 'Apunta a una dificultad', 'Tu propio sudoku']);

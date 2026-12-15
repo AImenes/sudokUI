@@ -262,9 +262,9 @@ test.describe('on a narrow and a zoomed phone', () => {
           // the chart's words at a size to read, its rows' names whole
           const sizes = await aim.locator('.aim-chart').evaluate((c) => [...c.querySelectorAll<HTMLElement>('.spread-name, .spread-nums, .spread-axis span, .spread-key span, p.new-note')].map((el) => parseFloat(getComputedStyle(el).fontSize)));
           expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.5);
-          // the axis' figures, six of them or the three a zoomed phone has room for, none run into the next
+          // the axis' figures, five of the six here (2000 has no room beside 4000+) or the three a zoomed phone has room for, none run into the next
           const axis = await aim.locator('.spread-axis span').evaluateAll((all) => all.map((s) => s.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => [r.left, r.right]));
-          expect(axis).toHaveLength(width >= 320 ? 6 : 3);
+          expect(axis).toHaveLength(width >= 320 ? 5 : 3);
           for (let i = 1; i < axis.length; i++) expect(axis[i][0], `axis figure ${i}`).toBeGreaterThanOrEqual(axis[i - 1][1] + 2);
           await dialog.evaluate((d) => d.scrollTo(0, d.scrollHeight));
           expect(await dialog.evaluate((d) => d.scrollLeft)).toBe(0);

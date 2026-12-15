@@ -103,7 +103,7 @@ export function AimChart({ id, title, level, rating }: { id: string; title: stri
         </div>
         <div className="spread-axis">
           {AIM_TICKS.filter((tick) => tick.label).map(({ rating: at }) => (
-            <span key={at} className={at >= AIM_TOP ? 'end' : at === 200 || at === 500 ? undefined : 'minor'} style={{ left: pct(aimPlace(at)) }}>
+            <span key={at} className={at >= AIM_TOP ? 'end' : at === 200 || at === 500 ? undefined : at === 2000 ? 'minor close' : 'minor'} style={{ left: pct(aimPlace(at)) }}>
               {figure(at)}
             </span>
           ))}

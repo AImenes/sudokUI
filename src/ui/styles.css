@@ -3554,7 +3554,8 @@ textarea {
 
 .aim-chip input {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -3623,7 +3624,8 @@ textarea {
 /* the slider itself: over the dial for a screen reader's touch, unseen, and out of the pointer's way */
 .aim-range {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -3640,10 +3642,15 @@ textarea {
 /* what a pointer takes hold of: the ring around the track (its clip path
    is the ring, aim.ts gripPath). It alone refuses the browser's own
    gestures, so a drag on it never scrolls the dialog and a touch beside
-   it always does */
+   it always does. (Placed by top and left, as the slider and the chips'
+   radio buttons are: a Safari before 14.1 does not know `inset`, and the
+   ring would stand under the dial there) */
 .aim-grip {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   touch-action: none;
   cursor: grab;
   -webkit-tap-highlight-color: transparent;
@@ -4014,6 +4021,13 @@ textarea {
 
 .spread-axis span.end {
   transform: translateX(-100%);
+}
+
+/* under 360 px the axis has no room for 2000 beside 4000+ in a wide typeface */
+@media (max-width: 359.98px) {
+  .spread-axis span.close {
+    display: none;
+  }
 }
 
 .spread-key {
