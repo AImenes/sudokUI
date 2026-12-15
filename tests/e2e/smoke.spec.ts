@@ -202,7 +202,7 @@ test.describe('desktop, 1280 x 800', () => {
     for (const line of await list.locator('dd').allInnerTexts()) expect(line.trim().length).toBeGreaterThan(20);
     await expect(list.locator('dd').nth(1)).toHaveText('Takes back your last action.');
     await expect(list.locator('dd').nth(5)).toHaveText(
-      'Hides every pencil mark and candidate on the board, and erases nothing: press it again and they are back. Writing a mark, Fill, switching Auto on or Swap shows them again, and a hint still shows the digits it points at.'
+      'Hides every pencil mark and candidate on the board, and erases nothing: press it again and they are back. Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.'
     );
     await expect(list.locator('dd').nth(6)).toHaveText('Names the technique for the next step. It shows the step itself only if you ask.');
     // Swap and Hide marks wear their buttons' own icons

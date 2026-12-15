@@ -9,7 +9,8 @@
  * colours, there is none; a held key, its digit in the corner, shows no
  * dot until it is let go. The key keeps its size, and the dot clears the
  * digit and the Christmas stitch on the narrowest phone, in a short window
- * and beside the board where the keys give. The "?" says what the dot is.
+ * and beside the board where the keys give. The help (the ⓘ in the top
+ * bar) says what the dot is.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 
