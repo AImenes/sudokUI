@@ -1,6 +1,6 @@
 /**
  * Nutella, the resident black poodle — an optional companion sitting beneath
- * the board (Settings → Appearance). She can be dragged back and forth along
+ * the board (Settings → Look). She can be dragged back and forth along
  * the board's bottom edge (mouse or touch) for restless thinking moments;
  * a small bubble points that out every time she is switched on.
  * Purely decorative, hidden from screen readers; artwork in public/poodle.png.

@@ -3219,6 +3219,92 @@ textarea {
   letter-spacing: 1px;
 }
 
+/* Settings in parts (the owner, December 2026): each part is a card of its
+   own, its heading and its rows held together, as the Assist box holds its
+   buttons on the game screen. The card stands on the page's soft ground
+   inside the dialog's panel, as a level does in New game, so it reads as
+   one part in every theme, light and dark (tests/e2e/settingsGroups.spec.ts) */
+.setting-card {
+  margin-top: 12px;
+  padding: 10px 12px 2px;
+  border: 1px solid rgba(128, 128, 160, 0.22);
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+
+.setting-card > .setting-group {
+  margin: 0 0 1px;
+  font-weight: 700;
+}
+
+/* the privacy page's link, the last line of its card */
+.setting-card > .dialog-note {
+  margin: 3px 0 9px;
+}
+
+/* a phone: the dialog gives up the room the cards' edges take, so a row
+   keeps close to the width it had */
+@media (max-width: 480px) {
+  .modal.settings-dialog {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .setting-card {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+/* a phone zoomed to 150% or more (under 280 px), as the Import dialog
+   does: the dialog takes more of the screen and less padding, the cards
+   less too, and under 180 px the title is smaller, so its longest word
+   ("Innstillinger") and the close button's finger-sized target fit side
+   by side, the close button inside the dialog; in a typeface too wide
+   for that the word breaks rather than push the button out */
+@media (max-width: 279.98px) {
+  .modal.settings-dialog {
+    width: calc(100vw - 16px);
+    padding: 16px 12px;
+  }
+
+  .setting-card {
+    padding: 8px 7px 0;
+  }
+
+  /* beside its switch a row's words would have a column that no word
+     fits, and the switch would be pushed out of the card: the switch takes
+     a line of its own under the words, and a word wider than the card
+     breaks rather than leave it (as in the Why dialog) */
+  .setting-card .setting-row:not(.stack) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .setting-card .setting-row:not(.stack) .setting-text {
+    flex: 1 1 100%;
+  }
+
+  .setting-card .setting-text,
+  .setting-card > .setting-group {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* a heading of one long word ("Anotaciones") in capitals: closer set, to fit a wide typeface */
+  .setting-card > .setting-group {
+    letter-spacing: 0.3px;
+  }
+}
+
+@media (max-width: 179.98px) {
+  .modal.settings-dialog .modal-head h3 {
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+}
+
 .setting-row {
   display: flex;
   align-items: center;
@@ -3242,8 +3328,10 @@ textarea {
 .set-colours .setting-text {
   flex: 1 1 100%;
 }
+/* nine swatches are wider than a 320 px phone's card: they go on to a second line there, none past the edge */
 .swatch-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .swatch {

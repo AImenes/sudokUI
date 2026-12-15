@@ -64,6 +64,25 @@ function Toggle({
   );
 }
 
+/**
+ * One part of Settings: a card with its heading and its rows (the owner,
+ * December 2026: the settings sorted into parts, each read as one at a
+ * glance). The card is a group named by its heading, for a screen reader
+ * as for the eye. tests/settingsGroups.test.ts holds the parts, their order
+ * and each one's rows.
+ */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = React.useId();
+  return (
+    <div className="setting-card" role="group" aria-labelledby={id}>
+      <h4 className="setting-group" id={id}>
+        {title}
+      </h4>
+      {children}
+    </div>
+  );
+}
+
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const s = useSettings();
   // the Christmas look can be chosen in its season, and is shown while it is the theme
@@ -88,347 +107,353 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   }, [christmas]);
 
   return (
-    <Modal title={t('Settings')} onClose={onClose}>
-      <div className="setting-row stack" role="group" aria-label={t('Language')}>
-        <div className="setting-text">
-          <span>{t('Language')}</span>
-          <small>{t('The whole app, including hints and everything under Learn')}</small>
+    <Modal title={t('Settings')} onClose={onClose} className="settings-dialog">
+      {/* the language choice is the whole of its card, so the card's heading
+          is its label: the word is shown once, and names the group */}
+      <Group title={t('Language')}>
+        <div className="setting-row stack">
+          <div className="setting-text">
+            <small>{t('The whole app, including hints and everything under Learn')}</small>
+          </div>
+          <div className="segmented">
+            {LANGS.map((l) => (
+              <button
+                key={l.value}
+                lang={l.tag}
+                className={s.lang === l.value ? 'active' : ''}
+                aria-pressed={s.lang === l.value}
+                onClick={() => s.set({ lang: l.value })}
+              >
+                {l.name}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="segmented">
-          {LANGS.map((l) => (
-            <button
-              key={l.value}
-              lang={l.tag}
-              className={s.lang === l.value ? 'active' : ''}
-              aria-pressed={s.lang === l.value}
-              onClick={() => s.set({ lang: l.value })}
-            >
-              {l.name}
-            </button>
-          ))}
-        </div>
-      </div>
-      <h4 className="setting-group">{t('Appearance')}</h4>
-      <div className="setting-row stack theme-row" role="group" aria-label={t('Theme')}>
-        <div className="setting-text">
-          <span>{t('Theme')}</span>
-          <small>
-            {t(
-              'Rosé and Forest keep candidate and hint colours unchanged, so nothing about solving reads differently'
-            )}
-          </small>
-          <small>
-            {t('“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode')}
-          </small>
-          {christmas && (
+      </Group>
+      <Group title={t('Look')}>
+        <div className="setting-row stack theme-row" role="group" aria-label={t('Theme')}>
+          <div className="setting-text">
+            <span>{t('Theme')}</span>
             <small>
-              {t('Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back')}
+              {t(
+                'Rosé and Forest keep candidate and hint colours unchanged, so nothing about solving reads differently'
+              )}
             </small>
-          )}
-        </div>
-        <div className="segmented theme-choice" ref={choices}>
-          {(
-            [
-              ['dark', t('Dark')],
-              ['light', t('Daylight')],
-              ['rose', t('Rosé')],
-              ['forest', t('Forest')],
-              // the season's look, only in its season (src/content/season.ts)
-              ...(christmas ? ([['christmas', t('Christmas')]] as const) : []),
-              // the device's light or dark, followed live (src/ui/theme.ts)
-              ['device', t('Match device')]
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              className={s.theme === value ? 'active' : ''}
-              aria-pressed={s.theme === value}
-              onClick={() => {
-                s.set({ theme: value });
-                // on a door in the Christmas look the choice shows nothing: the toast says why
-                tellDoorLook();
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      {(christmas || door) && (
-        <Toggle
-          label={t('Doors wear the Christmas look')}
-          hint={t('A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme')}
-          value={s.doorChristmas}
-          onChange={(v) => s.set({ doorChristmas: v })}
-        />
-      )}
-      <div className="setting-row stack" role="group" aria-label={t('Board typeface')}>
-        <div className="setting-text">
-          <span>{t('Board typeface')}</span>
-          <small>{t('For the digits and pencil marks on the board')}</small>
-        </div>
-        <div className="segmented">
-          {(
-            [
-              ['classic', t('Classic')],
-              ['rounded', t('Rounded')],
-              ['serif', t('Serif')],
-              ['mono', t('Mono')],
-              ['hand', t('Hand')]
-            ] as [Font, string][]
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              className={s.font === value ? 'active' : ''}
-              aria-pressed={s.font === value}
-              style={{ fontFamily: `var(--font-${value})` }}
-              onClick={() => s.set({ font: value })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <Toggle
-        label={t('Scroll by swiping over the board')}
-        hint={t(
-          'On a phone, a swipe up or down over the board scrolls the page and a sideways or resting drag selects. Off, every drag on the board selects, and you scroll from below or beside the board'
-        )}
-        value={s.scrollOverBoard}
-        onChange={(v) => s.set({ scrollOverBoard: v })}
-      />
-      <Toggle
-        label={t('Highlight row, column and box')}
-        hint={t('Shows which cells share a row, column or box with the selected cell')}
-        value={s.highlightPeers}
-        onChange={(v) => s.set({ highlightPeers: v })}
-      />
-      <Toggle
-        label={t('Highlight matching digits')}
-        hint={t(
-          'Tint every cell holding the selected digit, and light up its pencil marks wherever you have written them'
-        )}
-        value={s.highlightSameDigit}
-        onChange={(v) => s.set({ highlightSameDigit: v })}
-      />
-      <Toggle
-        label={t('Frame highlighted pencil marks')}
-        hint={t('Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss')}
-        value={s.frameHighlights}
-        onChange={(v) => s.set({ frameHighlights: v })}
-      />
-      {/* the layout of a cell with both kinds of marks (src/content/pencilLayout.ts), on the board and in its picture */}
-      <Toggle
-        label={t('Corner marks keep their place')}
-        hint={t(
-          'In a cell that also has centre marks, the corner marks stand in two rows, each at its digit’s own spot: 1 2 3 4 5 along the top and 6 7 8 9 along the bottom, with the centre marks between them. They move there once, when the cell gets its first centre mark. Off, they go round the edge in order, and shift when one is added or removed'
-        )}
-        value={s.keepCorners}
-        onChange={(v) => s.set({ keepCorners: v })}
-      />
-      <Toggle
-        label={t('Highlight cells with two candidates')}
-        hint={t(
-          'Draws a dashed ring in every cell whose pencil marks leave exactly two possibilities, in the two digits’ colours, so cells holding the same pair match from across the board: where wings, chains and remote pairs begin. With auto candidates, or marks you have declared complete, it reads every mark; otherwise it reads your centre marks alone, as each cell’s candidates, and leaves corner marks as notes (Snyder style). A view of your own marks, never a look at the solution, so it does not count as help'
-        )}
-        value={s.highlightBivalue}
-        onChange={(v) => useGame.getState().setBivalueHighlight(v)}
-      />
-      <Toggle
-        label={t('Track two sets of cells')}
-        hint={t(
-          'Paint two groups of cells in two colours (Colour mode), and a line under the board counts the cells and the placed digits in each, says which digits placed in one the other still needs, and tells you whether they must hold the same digits, proved by counting rows, columns and boxes the way Phistomefel’s ring is proved. Only placed digits count, not corner or centre marks. A cell in both colours counts in neither and shows no colour, so four rows against four columns needs no cleanup. It reads only your own board, never the solution, so it does not count as help'
-        )}
-        value={s.setTracker}
-        onChange={(v) => s.set({ setTracker: v })}
-      />
-      {s.setTracker && (
-        <div className="setting-row set-colours">
-          <div className="setting-text">
-            <span>{t('The two colours')}</span>
-            <small>{t('Paint the sets with these in Colour mode: keys {a} and {b}', { a: s.setColors[0] + 1, b: s.setColors[1] + 1 })}</small>
-          </div>
-          {([0, 1] as const).map((side) => (
-            <div key={side} className="swatch-row" role="radiogroup" aria-label={side === 0 ? t('First set') : t('Second set')}>
-              {PALETTE.map((colour, k) => (
-                <button
-                  key={k}
-                  role="radio"
-                  aria-checked={s.setColors[side] === k}
-                  aria-label={colourName(t, k)}
-                  className={`swatch${s.setColors[side] === k ? ' on' : ''}`}
-                  style={{ background: colour }}
-                  onClick={() => {
-                    const next: [number, number] = [...s.setColors];
-                    // the other set's colour: the two swap
-                    if (next[1 - side] === k) next[1 - side] = next[side];
-                    next[side] = k;
-                    s.set({ setColors: next });
-                  }}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
-      <Toggle
-        label={t('Show conflicts')}
-        hint={t(
-          'Show a digit in red while it repeats within its row, column or box. A rule check on the board alone, never a look at the solution, so it does not count as help'
-        )}
-        value={s.showConflicts}
-        onChange={(v) => s.set({ showConflicts: v })}
-      />
-      <Toggle
-        label={t('Tint digits by value')}
-        hint={t(
-          'Each digit from 1 to 9 gets a slight colour of its own on the board, which makes patterns easier to see'
-        )}
-        value={s.digitTints}
-        onChange={(v) => s.set({ digitTints: v })}
-      />
-      {s.digitTints && (
-        <label className="setting-row setting-slider">
-          <div className="setting-text">
-            <span>{t('Tint strength')}</span>
-            <small>{t('From a hint of colour to a clearly coloured digit')}</small>
-          </div>
-          <input
-            type="range"
-            min={10}
-            max={80}
-            step={5}
-            value={s.tintStrength}
-            onChange={(e) => s.set({ tintStrength: Number(e.target.value) })}
-            aria-valuetext={t('{n} percent', { n: s.tintStrength })}
-          />
-          <output>{s.tintStrength}%</output>
-        </label>
-      )}
-      <Toggle
-        label={t('Show timer')}
-        value={s.showTimer}
-        onChange={(v) => s.set({ showTimer: v })}
-      />
-      <Toggle
-        label={t('Celebrate a solved puzzle')}
-        hint={t('Fireworks and confetti on the win screen. Off, it opens quietly.')}
-        value={s.celebrate}
-        onChange={(v) => s.set({ celebrate: v })}
-      />
-      <Toggle
-        label={t('Hide difficulty while playing')}
-        hint={t(
-          "No badge and no HoDoKu rating until you solve the puzzle. Pairs well with '{surprise}' in {newGame}",
-          { surprise: t('Surprise me'), newGame: t('New game') }
-        )}
-        value={s.hideRating}
-        onChange={(v) => s.set({ hideRating: v })}
-      />
-      <Toggle
-        label={t('Nutella the poodle')}
-        hint={t('A small companion below the board')}
-        value={s.showPoodle}
-        onChange={(v) => s.set({ showPoodle: v })}
-      />
-
-      <h4 className="setting-group">{t('Assist')}</h4>
-      <Toggle
-        label={t('Ask before the first assist')}
-        hint={t('Says what the button does, and protects an unassisted solve from a stray tap')}
-        value={s.confirmAssist}
-        onChange={(v) => s.set({ confirmAssist: v })}
-      />
-      <Toggle
-        label={t('Use uniqueness in hints')}
-        hint={t(
-          'Unique rectangles and their kin assume the puzzle has exactly one solution. Off, hints, Steps and Scan find another way, as many solvers prefer, and the rating shown is worked out without them'
-        )}
-        value={s.useUniqueness}
-        onChange={(v) => s.set({ useUniqueness: v })}
-      />
-
-      <h4 className="setting-group">{t('Practice||the settings heading')}</h4>
-      <Toggle
-        label={t('Jump to the technique')}
-        hint={t(
-          'Practice puzzles skip the steps the standard solver plays first, uniqueness included, and start where the chosen technique applies; off = play from the very beginning'
-        )}
-        value={s.practiceFastForward}
-        onChange={(v) => s.set({ practiceFastForward: v })}
-      />
-
-      <h4 className="setting-group">{t('Candidates')}</h4>
-      <Toggle
-        label={t('Keep candidates when Auto is switched off')}
-        hint={t('The candidates Auto was showing stay on the board as your own pencil marks')}
-        value={s.autoOffMaterialize}
-        onChange={(v) => s.set({ autoOffMaterialize: v })}
-      />
-      {/* one rule for where the app writes a list of candidates (listLayer,
-          gameStore.ts): the layer of Corner or Centre mode, else this one */}
-      <div className="setting-row stack" role="group" aria-label={t('Candidates go in')}>
-        <div className="setting-text">
-          <span>{t('Candidates go in')}</span>
-          <small>
-            {t(
-              'Where Fill candidates, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it'
+            <small>
+              {t('“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode')}
+            </small>
+            {christmas && (
+              <small>
+                {t('Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back')}
+              </small>
             )}
-          </small>
+          </div>
+          <div className="segmented theme-choice" ref={choices}>
+            {(
+              [
+                ['dark', t('Dark')],
+                ['light', t('Daylight')],
+                ['rose', t('Rosé')],
+                ['forest', t('Forest')],
+                // the season's look, only in its season (src/content/season.ts)
+                ...(christmas ? ([['christmas', t('Christmas')]] as const) : []),
+                // the device's light or dark, followed live (src/ui/theme.ts)
+                ['device', t('Match device')]
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                className={s.theme === value ? 'active' : ''}
+                aria-pressed={s.theme === value}
+                onClick={() => {
+                  s.set({ theme: value });
+                  // on a door in the Christmas look the choice shows nothing: the toast says why
+                  tellDoorLook();
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="segmented">
-          {(['center', 'corner'] as MarkLayer[]).map((layer) => (
-            <button
-              key={layer}
-              className={s.materializeLayer === layer ? 'active' : ''}
-              aria-pressed={s.materializeLayer === layer}
-              onClick={() => s.set({ materializeLayer: layer })}
-            >
-              {t(layer === 'center' ? 'Centre' : 'Corner')}
-            </button>
-          ))}
+        {(christmas || door) && (
+          <Toggle
+            label={t('Doors wear the Christmas look')}
+            hint={t('A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme')}
+            value={s.doorChristmas}
+            onChange={(v) => s.set({ doorChristmas: v })}
+          />
+        )}
+        <div className="setting-row stack" role="group" aria-label={t('Board typeface')}>
+          <div className="setting-text">
+            <span>{t('Board typeface')}</span>
+            <small>{t('For the digits and pencil marks on the board')}</small>
+          </div>
+          <div className="segmented">
+            {(
+              [
+                ['classic', t('Classic')],
+                ['rounded', t('Rounded')],
+                ['serif', t('Serif')],
+                ['mono', t('Mono')],
+                ['hand', t('Hand')]
+              ] as [Font, string][]
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                className={s.font === value ? 'active' : ''}
+                aria-pressed={s.font === value}
+                style={{ fontFamily: `var(--font-${value})` }}
+                onClick={() => s.set({ font: value })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-
+        <Toggle
+          label={t('Nutella the poodle')}
+          hint={t('A small companion below the board')}
+          value={s.showPoodle}
+          onChange={(v) => s.set({ showPoodle: v })}
+        />
+        <Toggle
+          label={t('Celebrate a solved puzzle')}
+          hint={t('Fireworks and confetti on the win screen. Off, it opens quietly.')}
+          value={s.celebrate}
+          onChange={(v) => s.set({ celebrate: v })}
+        />
+      </Group>
+      <Group title={t('Highlights')}>
+        <Toggle
+          label={t('Highlight row, column and box')}
+          hint={t('Shows which cells share a row, column or box with the selected cell')}
+          value={s.highlightPeers}
+          onChange={(v) => s.set({ highlightPeers: v })}
+        />
+        <Toggle
+          label={t('Highlight matching digits')}
+          hint={t(
+            'Tint every cell holding the selected digit, and light up its pencil marks wherever you have written them'
+          )}
+          value={s.highlightSameDigit}
+          onChange={(v) => s.set({ highlightSameDigit: v })}
+        />
+        <Toggle
+          label={t('Frame highlighted pencil marks')}
+          hint={t('Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss')}
+          value={s.frameHighlights}
+          onChange={(v) => s.set({ frameHighlights: v })}
+        />
+        <Toggle
+          label={t('Highlight cells with two candidates')}
+          hint={t(
+            'Draws a dashed ring in every cell whose pencil marks leave exactly two possibilities, in the two digits’ colours, so cells holding the same pair match from across the board: where wings, chains and remote pairs begin. With auto candidates, or marks you have declared complete, it reads every mark; otherwise it reads your centre marks alone, as each cell’s candidates, and leaves corner marks as notes (Snyder style). A view of your own marks, never a look at the solution, so it does not count as help'
+          )}
+          value={s.highlightBivalue}
+          onChange={(v) => useGame.getState().setBivalueHighlight(v)}
+        />
+        <Toggle
+          label={t('Tint digits by value')}
+          hint={t(
+            'Each digit from 1 to 9 gets a slight colour of its own on the board, which makes patterns easier to see'
+          )}
+          value={s.digitTints}
+          onChange={(v) => s.set({ digitTints: v })}
+        />
+        {s.digitTints && (
+          <label className="setting-row setting-slider">
+            <div className="setting-text">
+              <span>{t('Tint strength')}</span>
+              <small>{t('From a hint of colour to a clearly coloured digit')}</small>
+            </div>
+            <input
+              type="range"
+              min={10}
+              max={80}
+              step={5}
+              value={s.tintStrength}
+              onChange={(e) => s.set({ tintStrength: Number(e.target.value) })}
+              aria-valuetext={t('{n} percent', { n: s.tintStrength })}
+            />
+            <output>{s.tintStrength}%</output>
+          </label>
+        )}
+        <Toggle
+          label={t('Show conflicts')}
+          hint={t(
+            'Show a digit in red while it repeats within its row, column or box. A rule check on the board alone, never a look at the solution, so it does not count as help'
+          )}
+          value={s.showConflicts}
+          onChange={(v) => s.set({ showConflicts: v })}
+        />
+      </Group>
+      <Group title={t('Pencil marks')}>
+        {/* the layout of a cell with both kinds of marks (src/content/pencilLayout.ts), on the board and in its picture */}
+        <Toggle
+          label={t('Corner marks keep their place')}
+          hint={t(
+            'In a cell that also has centre marks, the corner marks stand in two rows, each at its digit’s own spot: 1 2 3 4 5 along the top and 6 7 8 9 along the bottom, with the centre marks between them. They move there once, when the cell gets its first centre mark. Off, they go round the edge in order, and shift when one is added or removed'
+          )}
+          value={s.keepCorners}
+          onChange={(v) => s.set({ keepCorners: v })}
+        />
+        {/* one rule for where the app writes a list of candidates (listLayer,
+            gameStore.ts): the layer of Corner or Centre mode, else this one */}
+        <div className="setting-row stack" role="group" aria-label={t('Candidates go in')}>
+          <div className="setting-text">
+            <span>{t('Candidates go in')}</span>
+            <small>
+              {t(
+                'Where Fill candidates, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it'
+              )}
+            </small>
+          </div>
+          <div className="segmented">
+            {(['center', 'corner'] as MarkLayer[]).map((layer) => (
+              <button
+                key={layer}
+                className={s.materializeLayer === layer ? 'active' : ''}
+                aria-pressed={s.materializeLayer === layer}
+                onClick={() => s.set({ materializeLayer: layer })}
+              >
+                {t(layer === 'center' ? 'Centre' : 'Corner')}
+              </button>
+            ))}
+          </div>
+        </div>
+        <Toggle
+          label={t('Keep candidates when Auto is switched off')}
+          hint={t('The candidates Auto was showing stay on the board as your own pencil marks')}
+          value={s.autoOffMaterialize}
+          onChange={(v) => s.set({ autoOffMaterialize: v })}
+        />
+      </Group>
+      <Group title={t('Playing')}>
+        <Toggle
+          label={t('Show timer')}
+          value={s.showTimer}
+          onChange={(v) => s.set({ showTimer: v })}
+        />
+        <Toggle
+          label={t('Hide difficulty while playing')}
+          hint={t(
+            "No badge and no HoDoKu rating until you solve the puzzle. Pairs well with '{surprise}' in {newGame}",
+            { surprise: t('Surprise me'), newGame: t('New game') }
+          )}
+          value={s.hideRating}
+          onChange={(v) => s.set({ hideRating: v })}
+        />
+        <Toggle
+          label={t('Scroll by swiping over the board')}
+          hint={t(
+            'On a phone, a swipe up or down over the board scrolls the page and a sideways or resting drag selects. Off, every drag on the board selects, and you scroll from below or beside the board'
+          )}
+          value={s.scrollOverBoard}
+          onChange={(v) => s.set({ scrollOverBoard: v })}
+        />
+        <Toggle
+          label={t('Track two sets of cells')}
+          hint={t(
+            'Paint two groups of cells in two colours (Colour mode), and a line under the board counts the cells and the placed digits in each, says which digits placed in one the other still needs, and tells you whether they must hold the same digits, proved by counting rows, columns and boxes the way Phistomefel’s ring is proved. Only placed digits count, not corner or centre marks. A cell in both colours counts in neither and shows no colour, so four rows against four columns needs no cleanup. It reads only your own board, never the solution, so it does not count as help'
+          )}
+          value={s.setTracker}
+          onChange={(v) => s.set({ setTracker: v })}
+        />
+        {s.setTracker && (
+          <div className="setting-row set-colours">
+            <div className="setting-text">
+              <span>{t('The two colours')}</span>
+              <small>{t('Paint the sets with these in Colour mode: keys {a} and {b}', { a: s.setColors[0] + 1, b: s.setColors[1] + 1 })}</small>
+            </div>
+            {([0, 1] as const).map((side) => (
+              <div key={side} className="swatch-row" role="radiogroup" aria-label={side === 0 ? t('First set') : t('Second set')}>
+                {PALETTE.map((colour, k) => (
+                  <button
+                    key={k}
+                    role="radio"
+                    aria-checked={s.setColors[side] === k}
+                    aria-label={colourName(t, k)}
+                    className={`swatch${s.setColors[side] === k ? ' on' : ''}`}
+                    style={{ background: colour }}
+                    onClick={() => {
+                      const next: [number, number] = [...s.setColors];
+                      // the other set's colour: the two swap
+                      if (next[1 - side] === k) next[1 - side] = next[side];
+                      next[side] = k;
+                      s.set({ setColors: next });
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </Group>
+      <Group title={t('Hints & practice')}>
+        <Toggle
+          label={t('Ask before the first assist')}
+          hint={t('Says what the button does, and protects an unassisted solve from a stray tap')}
+          value={s.confirmAssist}
+          onChange={(v) => s.set({ confirmAssist: v })}
+        />
+        <Toggle
+          label={t('Use uniqueness in hints')}
+          hint={t(
+            'Unique rectangles and their kin assume the puzzle has exactly one solution. Off, hints, Steps and Scan find another way, as many solvers prefer, and the rating shown is worked out without them'
+          )}
+          value={s.useUniqueness}
+          onChange={(v) => s.set({ useUniqueness: v })}
+        />
+        <Toggle
+          label={t('Jump to the technique')}
+          hint={t(
+            'Practice puzzles skip the steps the standard solver plays first, uniqueness included, and start where the chosen technique applies; off = play from the very beginning'
+          )}
+          value={s.practiceFastForward}
+          onChange={(v) => s.set({ practiceFastForward: v })}
+        />
+      </Group>
       {/* the daily's times (src/state/dailyStats.ts): sent when the player
           taps Send on the win screen, or, once this is on, by themselves
           after each unassisted daily (gameStore.ts, recordDaily). Off until
           the player turns it on */}
-      <h4 className="setting-group">{t('Daily puzzle')}</h4>
-      <Toggle
-        label={t('Send my daily times automatically')}
-        hint={t(
-          'After each unassisted solve of the daily, your time goes in by itself, as if you had tapped Send, and the win screen shows where your time stands at once. Off, a time goes only when you tap Send'
-        )}
-        value={s.autoSendDaily}
-        onChange={(v) => s.set({ autoSendDaily: v })}
-      />
-
+      <Group title={t('Daily puzzle')}>
+        <Toggle
+          label={t('Send my daily times automatically')}
+          hint={t(
+            'After each unassisted solve of the daily, your time goes in by itself, as if you had tapped Send, and the win screen shows where your time stands at once. Off, a time goes only when you tap Send'
+          )}
+          value={s.autoSendDaily}
+          onChange={(v) => s.set({ autoSendDaily: v })}
+        />
+      </Group>
       {/* the plays counted (src/state/telemetry.ts): off, nothing is kept on
           the device; the privacy page says what is sent either way */}
-      <h4 className="setting-group">{t('Counting plays')}</h4>
-      <Toggle
-        label={t('Help count plays, including offline ones')}
-        hint={t(
-          'Anonymous totals, no ID, never your address. On, the app keeps plays made offline on this device and sends them when it is back online; off, nothing is kept'
-        )}
-        value={s.countPlays && !s.dontCount}
-        disabled={s.dontCount}
-        onChange={(v) => s.set({ countPlays: v })}
-      />
-      <Toggle
-        label={t('Leave this device out of the counts')}
-        hint={t(
-          'Nothing is sent from this browser to count plays or shares, online or offline: for the developer’s and testers’ own devices, or if you would rather not be counted. An app added to a home screen may keep its own settings. Daily times are not counted plays: they go as you choose under Daily puzzle'
-        )}
-        value={s.dontCount}
-        onChange={(v) => s.set(v ? { dontCount: true, countPlays: false } : { dontCount: false })}
-      />
-      <p className="dialog-note">
-        <a href={`${t.lang === 'en' ? '' : `/${t.lang}`}${PRIVACY_URL}`} target="_blank" rel="noreferrer">
-          {t('What is sent, exactly')}
-        </a>
-      </p>
+      <Group title={t('Privacy')}>
+        <Toggle
+          label={t('Help count plays, including offline ones')}
+          hint={t(
+            'Anonymous totals, no ID, never your address. On, the app keeps plays made offline on this device and sends them when it is back online; off, nothing is kept'
+          )}
+          value={s.countPlays && !s.dontCount}
+          disabled={s.dontCount}
+          onChange={(v) => s.set({ countPlays: v })}
+        />
+        <Toggle
+          label={t('Leave this device out of the counts')}
+          hint={t(
+            'Nothing is sent from this browser to count plays or shares, online or offline: for the developer’s and testers’ own devices, or if you would rather not be counted. An app added to a home screen may keep its own settings. Daily times are not counted plays: they go as you choose under Daily puzzle'
+          )}
+          value={s.dontCount}
+          onChange={(v) => s.set(v ? { dontCount: true, countPlays: false } : { dontCount: false })}
+        />
+        <p className="dialog-note">
+          <a href={`${t.lang === 'en' ? '' : `/${t.lang}`}${PRIVACY_URL}`} target="_blank" rel="noreferrer">
+            {t('What is sent, exactly')}
+          </a>
+        </p>
+      </Group>
     </Modal>
   );
 }
