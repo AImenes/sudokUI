@@ -783,7 +783,10 @@ none of the player's work.
   screen, where the toast does) moves above the keys, or below them where
   only there is room, and keeps clear as the page scrolls
   ([toastPlace.ts](../src/ui/toastPlace.ts)); a screen too small for it on
-  either side (160 px wide) leaves it at the foot.
+  either side (160 px wide) leaves it at the foot. While Multi is on, its
+  switch in the mode row, which shows the count and the ✕, is kept clear
+  as a key is, and Multi's own notice goes at the first cell selected
+  ([controls.md](controls.md)).
 - **The daily.** New, then Daily puzzle (and the past-daily note's link,
   and the daily's own address) go on with that day's daily when it is on
   the board, solved or not, in the slot, or behind a puzzle being typed
