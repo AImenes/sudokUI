@@ -52,8 +52,13 @@ two arrows between them. The word under it stays one short word (Swap,
 Bytt, Cambiar), and the button's name says it whole: "Swap corner and
 centre marks" (`aria-label`; the title says the rest, as before). Held in
 Corner or Centre mode the button still reads "→ Corner" or "→ Centre",
-the arrow over the word, inside the button's own width and height. The
-help's list shows the same icon.
+the arrow over the word, inside the button's own width and height.
+Where the row shows its icons alone (160 px) the button is 24.8 px wide
+and the words need 41 to 50, so they ran under the Hide button: there
+Gather is an icon too (`GatherIcon`), the arrow and the cell the marks
+go into, with marks in its corners or in its middle as Swap's icon
+draws them, and the words stay the button's name. The help's list shows
+Swap's icon.
 
 ## Hide marks
 
@@ -244,5 +249,8 @@ while it is open; and the row at 320, 360 and 412
 px, 160 px at two device pixels to the pixel and 1280 by 800, in the
 three languages: five buttons on one line, each named, equal (a longer
 word may take up to 6 px), lined up with the Assist row's five and the
-modes, nothing clipped or overflowing. `tests/e2e/smoke.spec.ts`: no "?",
+modes, nothing clipped or overflowing; and Swap held in Corner and in
+Centre mode at each of those sizes and in each language, its words every
+line inside the button, or its icon where the row shows icons, the row
+under the finger unmoved. `tests/e2e/smoke.spec.ts`: no "?",
 the help's first section and every line of its list, Swap held.

@@ -1450,7 +1450,9 @@ html .assist-zone .zone-note.gone {
 /* Gather's label, while Swap is held: the arrow over the word where the
    button is too narrow for both on a line, inside the button's own width
    and height (its words give the button no width of their own, so the
-   row stays as it was under the finger) */
+   row stays as it was under the finger). Where the row shows its icons
+   alone, a button is too narrow for the word itself: Gather is an icon
+   there (Controls.tsx, GatherIcon), and the words its name */
 .edit-row .gather-label {
   contain: inline-size;
   width: 100%;

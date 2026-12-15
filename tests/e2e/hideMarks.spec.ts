@@ -5,11 +5,12 @@
  * nothing lost, a small label under the board says they are hidden, and
  * nothing on the page moves as it comes and goes; the choice holds across a
  * reload, writing a mark shows them again, E does what the button does,
- * and a hint still shows the digits it points at. And the row itself:
- * Undo, Redo, Erase, Swap and Hide marks, five equal buttons on one line,
- * lined up with the rows of five above and below, nothing clipped or
- * overflowing from a 320 px screen zoomed to 200% up to a desk, in English,
- * Norwegian and Spanish.
+ * and a hint still shows the digits it points at; Erase never takes a mark
+ * unseen, and the chain trainer shows the candidates and keeps them shown.
+ * And the row itself: Undo, Redo, Erase, Swap and Hide marks, five equal
+ * buttons on one line, lined up with the rows of five above and below,
+ * nothing clipped or overflowing from a 320 px screen zoomed to 200% up to
+ * a desk, in English, Norwegian and Spanish, Swap held for Gather too.
  */
 import { test, expect, Page } from '@playwright/test';
 
@@ -305,6 +306,12 @@ const WORDS: Record<string, string[]> = {
   '/nb/': ['Angre', 'Gjør om', 'Slett', 'Bytt', 'Skjul'],
   '/es/': ['Deshacer', 'Rehacer', 'Borrar', 'Cambiar', 'Ocultar']
 };
+/** Swap held in Corner or Centre mode: where Gather puts the marks, the button's words or, where it shows an icon, its name */
+const GATHER: Record<string, Record<'corner' | 'center', string>> = {
+  '/': { corner: '→ Corner', center: '→ Centre' },
+  '/nb/': { corner: '→ Hjørne', center: '→ Midten' },
+  '/es/': { corner: '→ Esquina', center: '→ Centro' }
+};
 const rowOf = (page: Page) =>
   page.locator('.edit-row').evaluate((row) => {
     const box = (el: Element) => {
@@ -394,6 +401,84 @@ for (const size of [
         if (spread <= 0.5 && even(r.mode))
           for (const [k, b] of r.buttons.entries()) expect(Math.abs(b.left - r.mode[k].left), `${what}: ${b.word} under mode ${k + 1}`).toBeLessThanOrEqual(0.5);
       }
+    });
+
+    test('Swap held in Corner or Centre mode says where the marks go inside its own button: in words, or as an icon where the row shows icons alone, in every language', async ({ browser }) => {
+      // no service worker: its "ready to play offline" bar comes up in its own time, and on a 160 px screen
+      // it stands over the edit row, where it would take the held press from the button
+      const context = await browser.newContext({ ...size.use, serviceWorkers: 'block' });
+      const page = await context.newPage();
+      for (const path of ['/', '/nb/', '/es/'])
+        for (const [key, into] of [['KeyX', 'corner'], ['KeyC', 'center']] as const) {
+          await open(page, path);
+          await page.evaluate(() => document.fonts.ready);
+          const what = `${path} at ${size.name}, ${into}`;
+          const swap = page.locator('.edit-row button.swap-btn');
+          await page.keyboard.press(key);
+          await swap.scrollIntoViewIfNeeded();
+          const before = await rowOf(page);
+          const box = (await swap.boundingBox())!;
+          // held for half a second: Gather is armed, and the button says where the marks will go
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          await page.mouse.down();
+          await expect(swap).toHaveClass(/gather-armed/);
+          await expect(swap).toHaveAccessibleName(GATHER[path][into]);
+          const held = await swap.evaluate((b) => {
+            const box = (r: DOMRect) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height });
+            // the words as they are drawn: the boxes of the label's own lines
+            const label = b.querySelector('.gather-label');
+            const range = document.createRange();
+            if (label) range.selectNodeContents(label);
+            const row = b.parentElement!;
+            const layout = document.querySelector('.layout')!;
+            return {
+              button: box(b.getBoundingClientRect()),
+              over: [b.scrollWidth - b.clientWidth, b.scrollHeight - b.clientHeight],
+              words: label ? [...range.getClientRects()].map(box) : null,
+              text: label?.textContent ?? null,
+              icon: b.querySelector('svg.gather-icon') ? { ...box(b.querySelector('svg.gather-icon')!.getBoundingClientRect()), into: b.querySelector('svg.gather-icon')!.getAttribute('data-into') } : null,
+              word: b.querySelector('.edit-word') ? box(b.querySelector('.edit-word')!.getBoundingClientRect()) : null,
+              others: [...row.querySelectorAll<HTMLElement>(':scope > button')].map((o) => box(o.getBoundingClientRect())),
+              rowOver: row.scrollWidth - row.clientWidth,
+              sideways: Math.max(layout.scrollWidth - layout.clientWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth)
+            };
+          });
+          // the row under the finger is as it was: the button no wider or taller, its neighbours where they were
+          expect(held.others.map((o) => [o.left, o.width, o.height].map((v) => Math.round(v * 10) / 10)), what).toEqual(before.buttons.map((o) => [o.left, o.width, o.height].map((v) => Math.round(v * 10) / 10)));
+          // and nothing is cut or runs under the next button
+          expect(held.over, `${what}: Gather's label overflows its button`).toEqual([0, 0]);
+          expect(held.rowOver, what).toBe(0);
+          expect(held.sideways, what).toBe(0);
+          if (before.icons) {
+            // icons alone: the arrow and the cell the marks go into, whole inside the button; the words are its name
+            expect(held.words, what).toBeNull();
+            expect(held.icon?.into, what).toBe(into);
+            expect(held.icon!.width, what).toBeGreaterThan(12);
+            expect(held.icon!.left, what).toBeGreaterThanOrEqual(held.button.left - 0.5);
+            expect(held.icon!.right, what).toBeLessThanOrEqual(held.button.right + 0.5);
+            expect(held.icon!.top, what).toBeGreaterThanOrEqual(held.button.top);
+            expect(held.icon!.bottom, what).toBeLessThanOrEqual(held.button.bottom);
+            expect(held.word!.width, what).toBeLessThanOrEqual(1);
+          } else {
+            // with words: "→ Corner", every line of it inside the button
+            expect(held.icon, what).toBeNull();
+            expect(held.text, what).toBe(GATHER[path][into]);
+            expect(held.words!.length, what).toBeGreaterThan(0);
+            for (const line of held.words!) {
+              expect(line.left, `${what}: the words inside the button`).toBeGreaterThanOrEqual(held.button.left);
+              expect(line.right, `${what}: the words inside the button`).toBeLessThanOrEqual(held.button.right);
+              expect(line.top, what).toBeGreaterThanOrEqual(held.button.top);
+              expect(line.bottom, what).toBeLessThanOrEqual(held.button.bottom);
+            }
+          }
+          // slid off the button and lifted: nothing is gathered, and the button is Swap again
+          await page.mouse.move(box.x + box.width / 2, box.y - 60);
+          await page.mouse.up();
+          await expect(swap).not.toHaveClass(/gather-armed/);
+          await expect(swap).toHaveAccessibleName(NAMES[path][3]);
+          await expect(page.locator('.toast')).toHaveCount(0);
+        }
+      await context.close();
     });
 
     test('in English the five line up with Hint, Check, Steps, Scan and Chain, and pressed, the eye changes nothing of the row', async ({ page }) => {

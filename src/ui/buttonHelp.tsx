@@ -32,6 +32,38 @@ export function SwapIcon() {
 }
 
 /**
+ * Gather's icon, on Swap's button while it is held where the row shows its
+ * icons alone (a 320 px screen zoomed to 200%: "→ Corner" is twice the
+ * button's width there): the arrow, and the cell the marks go into, drawn
+ * as Swap's icon draws it, with marks in its corners or in its middle
+ */
+export function GatherIcon({ into }: { into: 'corner' | 'center' }) {
+  return (
+    <svg className="gather-icon" data-into={into} viewBox="0 0 24 14" width="24" height="14" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M1 7h7M5.8 4.6l2.4 2.4-2.4 2.4" strokeWidth="1.3" />
+        <rect x="10.75" y="0.75" width="12.5" height="12.5" rx="2.5" />
+      </g>
+      <g fill="currentColor">
+        {into === 'corner' ? (
+          <>
+            <circle cx="14" cy="4" r="1.3" />
+            <circle cx="20" cy="4" r="1.3" />
+            <circle cx="14" cy="10" r="1.3" />
+          </>
+        ) : (
+          <>
+            <circle cx="14" cy="7" r="1.3" />
+            <circle cx="17" cy="7" r="1.3" />
+            <circle cx="20" cy="7" r="1.3" />
+          </>
+        )}
+      </g>
+    </svg>
+  );
+}
+
+/**
  * Hide marks' icon, on its button, in the list and by the "Marks hidden"
  * label under the board: an eye, struck through while the marks are hidden
  */

@@ -3,7 +3,7 @@
 // candidate tools (hint, check, auto candidates, fill, convert).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
-import { textOf, SwapIcon, EyeIcon } from './buttonHelp';
+import { textOf, SwapIcon, EyeIcon, GatherIcon } from './buttonHelp';
 import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../state/gameStore';
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
@@ -506,8 +506,19 @@ export function Controls({
           title={t('Swap corner and centre marks (S), in the selected cells or the whole board. Held in Corner or Centre mode it gathers those marks into that mode’s layer; Shift+S gathers into the layer Fill uses. Pure notation, never counts as help')}
         >
           {gatherArmed ? (
-            // where the marks will go: the arrow stands over the word where the button is narrow
-            <span className="gather-label">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>
+            editIcons ? (
+              // where the row shows its icons alone the button is a third as wide as the words: Gather is
+              // an icon too, the arrow and the cell the marks go into, and the words stay its name
+              <>
+                <span className="edit-icon" aria-hidden="true">
+                  <GatherIcon into={gatherArmed} />
+                </span>
+                <span className="edit-word">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>
+              </>
+            ) : (
+              // where the marks will go: the arrow stands over the word where the button is narrow
+              <span className="gather-label">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>
+            )
           ) : (
             <>
               <span className="edit-icon" aria-hidden="true">
