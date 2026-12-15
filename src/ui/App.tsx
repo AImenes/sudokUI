@@ -2,7 +2,7 @@
 // board + side panel layout, global keyboard handling, dialog routing,
 // toast display and the first-visit bootstrap game.
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
-import { SLOP_PX } from './touchIntent';
+import { landing, lifted, type Landing } from './emptySpace';
 import { useGame, rateImport, Proof, listLayer, useResting } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
@@ -890,14 +890,12 @@ export default function App() {
   const metaRef = useRef<HTMLDivElement>(null);
   useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, hideRating, won, lang]);
 
-  /** where a pointer landed on the empty space around the board, until it lifts */
-  const layoutTap = useRef<{ x: number; y: number } | null>(null);
+  /** where a pointer landed on the page's empty space, until it lifts (emptySpace.ts) */
+  const pageTap = useRef<Landing | null>(null);
   // beside the board, the keys give a little height where that lines the
   // Assist box up with the board's foot (keysGive.ts)
   const sideMain = useRef<HTMLDivElement>(null);
   useKeysGive(sideMain);
-  const emptySpace = (el: EventTarget | null) =>
-    el instanceof HTMLElement && (el.classList.contains('layout') || el.classList.contains('board-col'));
 
   // how focus last arrived, for Space (shortcutKeys.ts): followed from
   // the start, not anew whenever the handler below is replaced
@@ -1138,7 +1136,33 @@ export default function App() {
   return (
     <>
       {/* a page that does not hold the play is a view: inert behind the cover */}
-      <div className="app" inert={playing ? undefined : ''}>
+      <div
+        className="app"
+        inert={playing ? undefined : ''}
+        // touch has no Escape key: a tap on the page's empty space clears
+        // the selection, and puts down an armed digit with it. Any empty
+        // space, since a phone has next to no margin round the board: the
+        // blank of the top bar, between and around the controls, the
+        // margins; never a control, the board, a dialog or a notice
+        // (emptySpace.ts). A tap, not any touch: a scroll that starts
+        // there (on a tablet, or in multi-select, where the board keeps
+        // its own touches) ends in a pointercancel, never here, and
+        // leaves the selection as it was. Not behind the pause card,
+        // where the controls rest and a press on one lands on the page
+        onPointerDown={(e) => {
+          pageTap.current = landing(e);
+        }}
+        onPointerUp={(e) => {
+          const down = pageTap.current;
+          pageTap.current = null;
+          if (!lifted(down, e) || resting) return;
+          const g = useGame.getState();
+          if (g.selection.length > 0 || g.armedDigit !== null) select([], false);
+        }}
+        onPointerCancel={() => {
+          pageTap.current = null;
+        }}
+      >
         <header className="topbar">
           <div className="brand">
             {/* the tile is a picture of the name beside it: a screen reader
@@ -1233,22 +1257,7 @@ export default function App() {
           </div>
         </header>
 
-        <main
-          className="layout"
-          // touch has no Escape key: a tap on the empty space around the
-          // board clears the selection. A tap, not any touch: a scroll that
-          // starts beside the board (on a tablet, or in multi-select, where
-          // the board keeps its own touches) ends in a pointercancel, never
-          // here, and leaves the selection as it was
-          onPointerDown={(e) => {
-            layoutTap.current = emptySpace(e.target) ? { x: e.clientX, y: e.clientY } : null;
-          }}
-          onPointerUp={(e) => {
-            const down = layoutTap.current;
-            layoutTap.current = null;
-            if (down && emptySpace(e.target) && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= SLOP_PX) select([], false);
-          }}
-        >
+        <main className="layout">
           <div className="board-col">
             <Grid />
             <SetTracker />

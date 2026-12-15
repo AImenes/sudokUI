@@ -1818,7 +1818,7 @@ export const useGame = create<GameStore>()(
           selection: additive
             ? [...new Set([...s.selection, ...cells])]
             : cells,
-          // clearing the selection (Escape, a tap beside the board) also
+          // clearing the selection (Escape, a tap on empty space) also
           // puts down an armed digit
           armedDigit: cells.length === 0 && !additive ? null : s.armedDigit,
           hint: s.hint,
