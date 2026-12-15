@@ -8,7 +8,7 @@ import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason } from '../state/settings';
 import { lookAvailable, calendarOpen, doorOpen, seasonYear } from '../content/season';
-import { useShownTheme, applyTheme } from './theme';
+import { useShownTheme, applyTheme, tellDoorLook } from './theme';
 import { useToday } from './useToday';
 import { useAppStatus } from '../state/appStatus';
 import { useT, translator, rich, langRoot, useTablesReady } from '../content/i18n';
@@ -1222,7 +1222,11 @@ export default function App() {
             {/* Christmas comes after Forest while the season has it (src/content/season.ts) */}
             <button
               className="icon-btn theme-btn"
-              onClick={() => toggleTheme(today)}
+              onClick={() => {
+                toggleTheme(today);
+                // on a door in the Christmas look the press shows nothing: the toast says why
+                tellDoorLook();
+              }}
               title={christmas ? t('Cycle theme: dark → daylight → rosé → forest → Christmas') : t('Cycle theme: dark → daylight → rosé → forest')}
               aria-label={t(
                 shown === 'dark'

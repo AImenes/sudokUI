@@ -11,6 +11,7 @@
 import { useSyncExternalStore } from 'react';
 import { useSettings, deviceIsLight, onDeviceScheme, shownTheme, type Theme } from '../state/settings';
 import { useGame } from '../state/gameStore';
+import { translator } from '../content/i18n';
 
 /**
  * The look shown now: the chosen theme, or the device's light or dark.
@@ -27,6 +28,27 @@ export function useShownTheme(): Theme {
   const light = useSyncExternalStore(onDeviceScheme, deviceIsLight, () => false);
   const door = useGame((s) => !!s.info?.adventDoor);
   return door && doorLook ? 'christmas' : shownTheme(choice, light);
+}
+
+/**
+ * A theme chosen while a door wears the Christmas look changes nothing on
+ * screen, and a button that does nothing looks broken: the toast says why,
+ * and where the door's look is switched off. Called once the choice is
+ * made (the top bar's button, Settings), which is kept all the same, for
+ * after the door. Nothing is said where the choice shows: with "Doors
+ * wear the Christmas look" off, in a game that is no door, or when the
+ * look chosen is the Christmas one itself.
+ */
+export function tellDoorLook(): void {
+  const { theme, doorChristmas } = useSettings.getState();
+  if (!useGame.getState().info?.adventDoor || !doorChristmas) return;
+  if (shownTheme(theme, deviceIsLight()) === 'christmas') return;
+  const t = translator();
+  useGame.setState({
+    notice: t('Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “{setting}” in Settings to see it now', {
+      setting: t('Doors wear the Christmas look')
+    })
+  });
 }
 
 /** put a look on the page: its colours (src/ui/styles.css, keyed by

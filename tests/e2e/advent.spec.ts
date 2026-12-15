@@ -463,6 +463,25 @@ test.describe('the advent calendar', () => {
     await expect.poll(shown).toBe('christmas');
   });
 
+  test('on a phone, where the theme is chosen in Settings alone, a theme chosen on a door says why it does not show', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme: 'dark', themePicked: true }, version: 2 }));
+    });
+    await open(page, '2026-12-10', '/advent/2026/5');
+    await opened(page, doors[4].puzzle);
+    await expect(page.locator('.theme-btn')).toBeHidden();
+    await page.getByRole('button', { name: 'Settings' }).tap();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    await settings.getByRole('button', { name: 'Daylight', exact: true }).tap();
+    await expect(settings.getByRole('button', { name: 'Daylight', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(toast(page)).toHaveText(
+      'Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “Doors wear the Christmas look” in Settings to see it now'
+    );
+    // whole on the screen, over the dialog
+    await expect(toast(page)).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('christmas');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state.theme)).toBe('light');
+  });
   test('the switch for a door\'s look is not in Settings outside the season while no door is on the board', async ({ page }) => {
     await open(page, '2026-10-10', `/#p=${EASY}`);
     await opened(page, EASY);
@@ -481,6 +500,86 @@ const firstGame = (page: Page) =>
   });
 
 /** a first visit: nothing saved on the device, the device's date as given */
+test.describe('a theme chosen on a door, on a laptop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('a theme chosen on a door in the Christmas look says in the toast why it does not show, and is kept for after the door', async ({ page }) => {
+    // the player chose Dark
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme: 'dark', themePicked: true }, version: 2 }));
+    });
+    const shown = () => page.evaluate(() => document.documentElement.dataset.theme);
+    const chosen = () => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state.theme);
+    const why = 'Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “Doors wear the Christmas look” in Settings to see it now';
+    await open(page, '2026-12-10', '/advent/2026/5');
+    await opened(page, doors[4].puzzle);
+    await expect.poll(shown).toBe('christmas');
+    // the top bar's button: Dark goes on to Daylight, and nothing on screen changes
+    await page.locator('.theme-btn').click();
+    // said in the app's toast, the live region every notice is read from
+    await expect(page.getByRole('status').filter({ hasText: why })).toHaveClass('toast');
+    await expect(toast(page)).toHaveText(why);
+    expect(await shown()).toBe('christmas');
+    await expect.poll(chosen).toBe('light');
+    // Settings: Rosé is taken as the choice, the door stays as it is, and the toast says why over the dialog
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    await expect(toast(page)).toHaveText(why);
+    await page.evaluate(() => ((window as unknown as { said: ChildNode | null }).said = document.querySelector('.toast')!.firstChild));
+    await settings.getByRole('button', { name: 'Rosé', exact: true }).click();
+    await expect(settings.getByRole('button', { name: 'Rosé', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // said anew: the same words are drawn again inside the live region, so they are heard again
+    await expect(toast(page)).toHaveText(why);
+    expect(await page.evaluate(() => (window as unknown as { said: ChildNode }).said.isConnected)).toBe(false);
+    await expect(toast(page)).toBeInViewport();
+    expect(await shown()).toBe('christmas');
+    await expect.poll(chosen).toBe('rose');
+    // the Christmas look chosen is what the door shows: nothing to explain
+    await expect(toast(page)).toHaveCount(0, { timeout: 15_000 });
+    await settings.getByRole('button', { name: 'Christmas', exact: true }).click();
+    await expect(settings.getByRole('button', { name: 'Christmas', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(chosen).toBe('christmas');
+    await expect(toast(page)).toHaveCount(0);
+    // back to Rosé, kept for after the door: a game that is no door shows it
+    await settings.getByRole('button', { name: 'Rosé', exact: true }).click();
+    await expect(toast(page)).toHaveText(why);
+    await page.keyboard.press('Escape');
+    await page.goto(`/#p=${EASY}`);
+    await opened(page, EASY);
+    await expect.poll(shown).toBe('rose');
+  });
+  test('with "Doors wear the Christmas look" off a theme chosen on a door shows at once, and the toast says nothing of it', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('sudokui-settings-v1'))
+        localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme: 'dark', themePicked: true, doorChristmas: false }, version: 2 }));
+    });
+    const shown = () => page.evaluate(() => document.documentElement.dataset.theme);
+    await open(page, '2026-12-10', '/advent/2026/5');
+    await opened(page, doors[4].puzzle);
+    await expect.poll(shown).toBe('dark');
+    // the top bar's button: Daylight shows
+    await page.locator('.theme-btn').click();
+    await expect.poll(shown).toBe('light');
+    await expect(toast(page).filter({ hasText: 'Christmas look' })).toHaveCount(0);
+    // Settings: Rosé shows
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    await settings.getByRole('button', { name: 'Rosé', exact: true }).click();
+    await expect.poll(shown).toBe('rose');
+    await expect(toast(page).filter({ hasText: 'Christmas look' })).toHaveCount(0);
+    // and a game that is no door, with the setting on: the theme shows, and nothing is said
+    await settings.getByRole('switch', { name: 'Doors wear the Christmas look' }).click();
+    await expect.poll(shown).toBe('christmas');
+    await page.keyboard.press('Escape');
+    await page.goto(`/#p=${EASY}`);
+    await opened(page, EASY);
+    await expect.poll(shown).toBe('rose');
+    await page.locator('.theme-btn').click();
+    await expect.poll(shown).toBe('forest');
+    await expect(toast(page).filter({ hasText: 'Christmas look' })).toHaveCount(0);
+  });
+});
+
 async function firstVisit(page: Page, day: string, path = '/') {
   await on(page, day);
   await page.goto(path);

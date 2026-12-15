@@ -590,6 +590,7 @@ const ui: Dictionary = {
   "Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back": "Jul kan velges fra 1. november til 31. desember, og beholder hintfargene fra Mørk. 1. januar kommer temaet du hadde før, tilbake",
   "Doors wear the Christmas look": "Lukene får juleutseendet",
   "A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme": "En luke i julekalenderen spilles i juleutseendet, uansett hvilket tema du har valgt. Slått av viser en luke ditt eget tema",
+  "Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “{setting}” in Settings to see it now": "Lukene i julekalenderen spilles i juleutseendet. Temaet ditt er tatt vare på til etter luken: slå av «{setting}» i Innstillinger for å se det nå",
   "Match device": "Som enheten",
   "“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode": "«Som enheten» viser Dagslys mens enheten din er i lys modus, og Mørk mens den er i mørk modus",
   "Board typeface": "Skrifttype på brettet",

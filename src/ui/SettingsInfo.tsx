@@ -15,6 +15,7 @@ import { WHY } from '../content/why';
 import { YOUTUBERS, CREATORS, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
 import { PALETTE, colourName } from './Grid';
 import { useToday } from './useToday';
+import { tellDoorLook } from './theme';
 import { lookAvailable } from '../content/season';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 
@@ -142,7 +143,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               key={value}
               className={s.theme === value ? 'active' : ''}
               aria-pressed={s.theme === value}
-              onClick={() => s.set({ theme: value })}
+              onClick={() => {
+                s.set({ theme: value });
+                // on a door in the Christmas look the choice shows nothing: the toast says why
+                tellDoorLook();
+              }}
             >
               {label}
             </button>
