@@ -17,7 +17,7 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
-import { EyeIcon } from './buttonHelp';
+import { EyeIcon, themeIcon } from './buttonHelp';
 import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
@@ -1242,7 +1242,7 @@ export default function App() {
                         : 'Switch to dark theme'
               )}
             >
-              {shown === 'dark' ? '☀️' : shown === 'light' ? '🌸' : shown === 'rose' ? '🌲' : shown === 'forest' && christmas ? '🎄' : '🌙'}
+              {themeIcon(shown, christmas)}
             </button>
             <button
               className="icon-btn"

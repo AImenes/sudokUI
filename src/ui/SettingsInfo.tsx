@@ -1,11 +1,13 @@
-// Settings dialog (gear) and help dialog (ⓘ): user preferences and a
-// reference for the buttons, modes, shortcuts and the candidate model.
+// Settings dialog (gear) and help dialog (ⓘ): user preferences, and the
+// help: the controls drawn as they look (buttonHelp.tsx), then the modes,
+// the candidate model, hints, touch, the keyboard and the rest, a part to
+// a row that opens (docs/help.md).
 import React from 'react';
 import { useSettings, MarkLayer, Font } from '../state/settings';
 import { useGame } from '../state/gameStore';
 import { LANGS, useT, msg, rich } from '../content/i18n';
 import { Modal } from './Dialogs';
-import { ButtonHelp } from './buttonHelp';
+import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
 import type { LearnTarget } from './Learn';
 import { BandTable } from './BandTable';
 import { RATING_SUMMARY } from '../content/rating';
@@ -610,6 +612,44 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
   );
 }
 
+/**
+ * One part of the help under the legend: a row with its heading, a small
+ * icon and a line on what is inside, closed until it is asked for. The
+ * heading stays a heading and holds the button, whose target is the whole
+ * row: a tap, Enter or Space opens the part, and several may be open at
+ * once. Closed, the browser's find-in-page still reads it where the
+ * browser can (buttonHelp.tsx, useUntilFound).
+ */
+function Part({ icon, title, teaser, children }: { icon: string; title: string; teaser: string; children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(false);
+  const body = useUntilFound<HTMLDivElement>(open, () => setOpen(true));
+  const id = React.useId();
+  return (
+    <section className={`help-part${open ? ' open' : ''}`}>
+      <div className="help-part-row">
+        <span className="help-part-icon" aria-hidden="true">
+          {icon}
+        </span>
+        <h4 className="help-part-title">
+          <button aria-expanded={open} aria-controls={id} aria-describedby={`${id}-about`} aria-label={nameIfBroken(title)} onClick={() => setOpen(!open)}>
+            {softHyphens(title)}
+          </button>
+        </h4>
+        <p className="help-part-teaser" id={`${id}-about`}>
+          {softHyphens(teaser)}
+        </p>
+        <Chevron />
+      </div>
+      <div className="help-part-body" id={id} ref={body} hidden={!open}>
+        <div className="help-part-text">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+/** the sentences of a text that comes whole (the rating's summary, from the guide's own file), each a point of its own */
+const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+(?=[\p{Lu}¿¡«])/u);
+
 export function InfoDialog({
   onClose,
   onLearn,
@@ -624,172 +664,241 @@ export function InfoDialog({
   const t = useT();
   const ratingSummary = useRatingSummary();
   return (
-    <Modal title={t('How to play sudokUI')} onClose={onClose}>
-      {/* every button in one line each: the one help there is (the "?" that
-          stood in the edit row and in the Assist box's head showed this list) */}
+    <Modal title={t('How to play sudokUI')} onClose={onClose} className="info-dialog">
+      {/* the controls first, drawn as they look: the one help there is (the
+          "?" that stood in the edit row and in the Assist box's head showed
+          a list of them) */}
       <h4 className="setting-group">{t('What the buttons do')}</h4>
       <ButtonHelp t={t} />
-      <h4 className="setting-group">{t('The basics')}</h4>
-      <p className="dialog-note">
-        {t(
-          'Fill the grid so that every row, every column and every 3×3 box holds the digits 1 to 9 once each. Select a cell, then type or tap a digit. Pencil marks, also called candidates, are small notes of the digits a cell could still hold.'
-        )}
-      </p>
-      <p className="dialog-note">
-        {rich(t('New to a word or a technique? {techniques} and the {glossary} live under Learn → Theory, below the board.'), {
-          techniques: (
-            <button className="learn-link" onClick={() => onLearn({ tab: 'techniques' })}>
-              {t('Every technique explained||the link in the help')}
-            </button>
-          ),
-          glossary: (
-            <button className="learn-link" onClick={() => onLearn({ tab: 'glossary' })}>
-              {t('glossary||the link in the help')}
-            </button>
-          )
-        })}
-      </p>
-      <h4 className="setting-group">{t('Entry modes')}</h4>
-      <p className="dialog-note">
-        {rich(
-          t(
-            "{digit} places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in. {corner} and {centre} are two places to write pencil marks: corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “{keep}” on in Settings, stand in two rows, each at a spot of its own), centre marks are listed in the middle of the cell. Use either or both; what they mean is yours to decide. {colour} paints cells from a nine-colour palette (a cell can hold several colours)."
-          ),
-          {
-            keep: t('Corner marks keep their place'),
-            digit: <strong>{t('Digit')}</strong>,
-            corner: <strong>{t('Corner')}</strong>,
-            centre: <strong>{t('Centre')}</strong>,
-            colour: <strong>{t('Colour')}</strong>
-          }
-        )}
-      </p>
 
-      <h4 className="setting-group">{t('Candidates')}</h4>
-      <p className="dialog-note">
-        {rich(
-          t(
-            "{fill} writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in). {auto} computes and maintains candidates for you; when you turn it on, the eliminations in your candidate lists are kept (your centre marks, and corner marks in a cell without centre marks once your marks are declared complete; it asks, if you have not said), and pencil input strikes candidates through while it's active. Turning it off can hand the state back as marks, in the layer Fill uses (see Settings); otherwise its strikes go with it. New games start with Auto off, so switching it on is a per-game choice and the daily is a fair race. A practice puzzle that jumps straight to its technique is the exception: it starts with Auto on. {swap} exchanges corner and centre layers, in the selected cells or the whole board; held in Corner or Centre mode, or with Shift+S, it gathers those marks into the layer Fill uses instead, leaving a cell with marks in both as it is. Taking off a digit you placed gives back the pencil marks it took from its cell and from the cells it sees. {check} flags wrong digits and candidate lists that lost the true digit."
-          ),
-          {
-            fill: <em>{t('Fill||the Fill candidates button, in the help')}</em>,
-            auto: <em>{t('Auto||the Auto candidates button, in the help')}</em>,
-            swap: <em>{t('Swap')}</em>,
-            check: <em>{t('Check')}</em>
-          }
-        )}
-      </p>
+      {/* the rest, a part to a row, closed until asked for: what was a wall
+          of paragraphs is a point to a sentence, every fact of it kept */}
+      <div className="help-parts">
+        <Part icon="🔢" title={t('The basics')} teaser={t('The one rule, and where every word is explained.')}>
+          <ul className="help-points">
+            <li>{t('Fill the grid so that every row, every column and every 3×3 box holds the digits 1 to 9 once each.')}</li>
+            <li>{t('Select a cell, then type or tap a digit.')}</li>
+            <li>{t('Pencil marks, also called candidates, are small notes of the digits a cell could still hold.')}</li>
+            <li>
+              {rich(t('New to a word or a technique? {techniques} and the {glossary} live under Learn → Theory, below the board.'), {
+                techniques: (
+                  <button className="learn-link" onClick={() => onLearn({ tab: 'techniques' })}>
+                    {t('Every technique explained||the link in the help')}
+                  </button>
+                ),
+                glossary: (
+                  <button className="learn-link" onClick={() => onLearn({ tab: 'glossary' })}>
+                    {t('glossary||the link in the help')}
+                  </button>
+                )
+              })}
+            </li>
+          </ul>
+        </Part>
 
-      <h4 className="setting-group">{softHyphens(t('HoDoKu rating'))}</h4>
-      <p className="dialog-note">
-        {softHyphens(ratingSummary)}{' '}
-        <button className="learn-link" aria-label={nameIfBroken(t('How the HoDoKu rating works, in full'))} onClick={() => onLearn({ tab: 'rating' })}>
-          {softHyphens(t('How the HoDoKu rating works, in full'))}
-        </button>
-      </p>
-      <BandTable />
+        <Part icon="✏️" title={t('Entry modes')} teaser={t('Big digits, two kinds of pencil marks, and colours.')}>
+          <ul className="help-points">
+            <li>
+              {rich(
+                t('{digit} places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in.'),
+                { digit: <strong>{t('Digit')}</strong> }
+              )}
+            </li>
+            <li>{rich(t('{corner} and {centre} are two places to write pencil marks.'), { corner: <strong>{t('Corner')}</strong>, centre: <strong>{t('Centre')}</strong> })}</li>
+            <li>
+              {rich(
+                t(
+                  "Corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “{keep}” on in Settings, stand in two rows, each at a spot of its own)."
+                ),
+                { keep: t('Corner marks keep their place') }
+              )}
+            </li>
+            <li>{t('Centre marks are listed in the middle of the cell.')}</li>
+            <li>{t('Use either or both; what they mean is yours to decide.')}</li>
+            <li>{rich(t('{colour} paints cells from a nine-colour palette (a cell can hold several colours).'), { colour: <strong>{t('Colour')}</strong> })}</li>
+          </ul>
+        </Part>
 
-      <h4 className="setting-group">{t('Hints & practice')}</h4>
-      <p className="dialog-note">
-        {rich(
-          t(
-            '{hint} first names the next technique, then shows and explains it on the board, then applies it if you want. {steps} lists a complete solution path with its crux, and {scan} lists every technique available in the exact current position, not just the easiest, so you can hunt the pattern you prefer. {practice} generates a puzzle that genuinely requires a chosen technique and skips you to the position where it applies (optional, see Settings); press N for the next one.'
-          ),
-          {
-            hint: <em>{t('Hint')}</em>,
-            steps: <em>{t('Steps')}</em>,
-            scan: <em>{t('Scan')}</em>,
-            practice: <em>{t('Practice')}</em>
-          }
-        )}
-      </p>
-      {/* what "found" takes: the technique, by any instance of it, and not
-          a move an easier one explains (gameStore.ts, practised) */}
-      <p className="dialog-note">
-        {rich(
-          t(
-            'In a practice puzzle, {found} means a move of your own needed the technique: any example of it on the board counts, but not a move an easier technique explains.'
-          ),
-          { found: <em>{t('found||the technique being practised')} 🎯</em> }
-        )}
-      </p>
-      <p className="dialog-note">
-        <strong>{t('Hints follow your own play.')}</strong>{' '}
-        {t(
-          'A missing pencil mark can mean "eliminated" or just "not written yet", and only you know which, so the first time Hint or Scan meets your manual marks it asks once, and remembers for the rest of the puzzle. Check and Auto ask too, when your corner marks would change what they do, and so does Position as text in the Share dialog, since the tools it goes into read every list as complete.'
-        )}
-      </p>
-      <p className="dialog-note">
-        {rich(
-          t(
-            'Say your marks are your {remaining} and hints continue from exactly where you are. Corner or centre makes no difference, since those are positions, not meanings (Snyder notation is a {method}: partial corner marks, which is the other answer). A whole-board Fill answers the question automatically, and so does switching Auto off with its candidates kept as your marks.'
-          ),
-          {
-            remaining: <em>{t('remaining candidates||the answer, in the help')}</em>,
-            method: <em>{t('method||Snyder notation is a method, in the help')}</em>
-          }
-        )}
-      </p>
-      <p className="dialog-note">
-        {t(
-          'Every hint is verified against the true solution before it is shown, so a stray mark can point you to Check but can never produce a wrong hint.'
-        )}
-      </p>
-      <p className="dialog-note">
-        {rich(
-          t(
-            'An {unassisted} means finishing without anything from the Assist box: no hint, check, steps, scan, chain, auto candidates or fill.'
-          ),
-          { unassisted: <strong>{t('unassisted solve||in the help')}</strong> }
-        )}
-      </p>
-      <p className="dialog-note">
-        {t('Hints name cells by row and column: r2c3 is row 2, column 3, counted from the top left.')}
-      </p>
+        <Part icon="📝" title={t('Candidates')} teaser={t('What Fill, Auto, Swap and Check do with your pencil marks.')}>
+          <ul className="help-points">
+            <li>
+              {rich(
+                t(
+                  '{fill} writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).'
+                ),
+                { fill: <em>{t('Fill||the Fill candidates button, in the help')}</em> }
+              )}
+            </li>
+            <li>
+              {rich(
+                t(
+                  "{auto} computes and maintains candidates for you; when you turn it on, the eliminations in your candidate lists are kept (your centre marks, and corner marks in a cell without centre marks once your marks are declared complete; it asks, if you have not said), and pencil input strikes candidates through while it's active."
+                ),
+                { auto: <em>{t('Auto||the Auto candidates button, in the help')}</em> }
+              )}
+            </li>
+            <li>{t('Turning it off can hand the state back as marks, in the layer Fill uses (see Settings); otherwise its strikes go with it.')}</li>
+            <li>{t('New games start with Auto off, so switching it on is a per-game choice and the daily is a fair race.')}</li>
+            <li>{t('A practice puzzle that jumps straight to its technique is the exception: it starts with Auto on.')}</li>
+            <li>
+              {rich(
+                t(
+                  '{swap} exchanges corner and centre layers, in the selected cells or the whole board; held in Corner or Centre mode, or with Shift+S, it gathers those marks into the layer Fill uses instead, leaving a cell with marks in both as it is.'
+                ),
+                { swap: <em>{t('Swap')}</em> }
+              )}
+            </li>
+            <li>{t('Taking off a digit you placed gives back the pencil marks it took from its cell and from the cells it sees.')}</li>
+            <li>{rich(t('{check} flags wrong digits and candidate lists that lost the true digit.'), { check: <em>{t('Check')}</em> })}</li>
+          </ul>
+        </Part>
 
-      <h4 className="setting-group">{t('Touch')}</h4>
-      <p className="dialog-note">
-        {t(
-          'Tap to select, and use the on-screen mode and number buttons. To select several cells, drag across them. The page scrolls from beside the board; or turn on Scroll by swiping over the board in Settings, and on a phone a quick swipe up or down over the board scrolls it instead (rest your finger on the first cell for a moment, then drag in any direction). Or turn on Multi: then a tap adds a cell or takes it out, a drag paints cells in or out whichever way it goes, and the page scrolls from beside the board. In Digit mode, hold a number key for a moment to enter it as a corner mark. In Corner or Centre mode, hold Swap to gather the marks (selected cells, or the whole board) into that layer. Tap the selected cell again, or any empty space outside the board, to clear the selection. With Multi on, its switch shows how many cells are selected, and the ✕ under the number clears them all. Long-press a digit on the board to highlight all of its cells.'
-        )}
-      </p>
-
-      <h4 className="setting-group">{t('Keyboard')}</h4>
-      <table className="shortcut-table">
-        <tbody>
-          {SHORTCUTS.map(([keys, what]) => (
-            <tr key={keys}>
-              <td>
-                <kbd>{t(keys)}</kbd>
-              </td>
-              <td>{t(what)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <h4 className="setting-group">{t('Offline and install')}</h4>
-      <p className="dialog-note">
-        {t(
-          'Everything works offline once the app has loaded. Install it from your browser menu (on iPhone: Share → Add to Home Screen) for a full-screen experience.'
-        )}
-      </p>
-      <p className="dialog-note">
-        {rich(
-          t('sudokUI is open source at {link}. Found a problem, or have an idea? {feedback}, or open an issue there.'),
-          {
-            link: (
-              <a href={`https://${REPO}`} target="_blank" rel="noreferrer">
-                {REPO}
-              </a>
-            ),
-            feedback: (
-              <button className="link-button" onClick={onFeedback}>
-                {t('Send feedback')}
+        <Part icon="📊" title={t('HoDoKu rating')} teaser={t('How a puzzle gets its number, and the levels from Easy to Extreme.')}>
+          <ul className="help-points">
+            {sentences(ratingSummary).map((s) => (
+              <li key={s}>{softHyphens(s)}</li>
+            ))}
+            <li>
+              <button className="learn-link" aria-label={nameIfBroken(t('How the HoDoKu rating works, in full'))} onClick={() => onLearn({ tab: 'rating' })}>
+                {softHyphens(t('How the HoDoKu rating works, in full'))}
               </button>
-            )
-          }
-        )}
-      </p>
+            </li>
+          </ul>
+          <BandTable />
+        </Part>
+
+        <Part icon="🎯" title={t('Hints & practice')} teaser={t('What a hint shows, why it asks about your marks, and what counts as help.')}>
+          <ul className="help-points">
+            <li>{rich(t('{hint} first names the next technique, then shows and explains it on the board, then applies it if you want.'), { hint: <em>{t('Hint')}</em> })}</li>
+            <li>
+              {rich(
+                t(
+                  '{steps} lists a complete solution path with its crux, and {scan} lists every technique available in the exact current position, not just the easiest, so you can hunt the pattern you prefer.'
+                ),
+                { steps: <em>{t('Steps')}</em>, scan: <em>{t('Scan')}</em> }
+              )}
+            </li>
+            <li>
+              {rich(
+                t(
+                  '{practice} generates a puzzle that genuinely requires a chosen technique and skips you to the position where it applies (optional, see Settings); press N for the next one.'
+                ),
+                { practice: <em>{t('Practice')}</em> }
+              )}
+            </li>
+            {/* what "found" takes: the technique, by any instance of it, and
+                not a move an easier one explains (gameStore.ts, practised) */}
+            <li>
+              {rich(
+                t(
+                  'In a practice puzzle, {found} means a move of your own needed the technique: any example of it on the board counts, but not a move an easier technique explains.'
+                ),
+                { found: <em>{t('found||the technique being practised')} 🎯</em> }
+              )}
+            </li>
+            <li>
+              {rich(
+                t('An {unassisted} means finishing without anything from the Assist box: no hint, check, steps, scan, chain, auto candidates or fill.'),
+                { unassisted: <strong>{t('unassisted solve||in the help')}</strong> }
+              )}
+            </li>
+            <li>{t('Hints name cells by row and column: r2c3 is row 2, column 3, counted from the top left.')}</li>
+          </ul>
+          <p className="help-lead">
+            <strong>{t('Hints follow your own play.')}</strong>
+          </p>
+          <ul className="help-points">
+            <li>
+              {t(
+                'A missing pencil mark can mean "eliminated" or just "not written yet", and only you know which, so the first time Hint or Scan meets your manual marks it asks once, and remembers for the rest of the puzzle.'
+              )}
+            </li>
+            <li>
+              {t(
+                'Check and Auto ask too, when your corner marks would change what they do, and so does Position as text in the Share dialog, since the tools it goes into read every list as complete.'
+              )}
+            </li>
+            <li>
+              {rich(t('Say your marks are your {remaining} and hints continue from exactly where you are.'), {
+                remaining: <em>{t('remaining candidates||the answer, in the help')}</em>
+              })}
+            </li>
+            <li>
+              {rich(
+                t(
+                  'Corner or centre makes no difference, since those are positions, not meanings (Snyder notation is a {method}: partial corner marks, which is the other answer).'
+                ),
+                { method: <em>{t('method||Snyder notation is a method, in the help')}</em> }
+              )}
+            </li>
+            <li>{t('A whole-board Fill answers the question automatically, and so does switching Auto off with its candidates kept as your marks.')}</li>
+            <li>
+              {t(
+                'Every hint is verified against the true solution before it is shown, so a stray mark can point you to Check but can never produce a wrong hint.'
+              )}
+            </li>
+          </ul>
+        </Part>
+
+        <Part icon="👆" title={t('Touch')} teaser={t('Tap, drag and hold: selecting and writing with a finger.')}>
+          <ul className="help-points">
+            <li>{t('Tap to select, and use the on-screen mode and number buttons.')}</li>
+            <li>{t('To select several cells, drag across them.')}</li>
+            <li>
+              {t(
+                'The page scrolls from beside the board; or turn on Scroll by swiping over the board in Settings, and on a phone a quick swipe up or down over the board scrolls it instead (rest your finger on the first cell for a moment, then drag in any direction).'
+              )}
+            </li>
+            <li>
+              {t(
+                'Or turn on Multi: then a tap adds a cell or takes it out, a drag paints cells in or out whichever way it goes, and the page scrolls from beside the board.'
+              )}
+            </li>
+            <li>{t('In Digit mode, hold a number key for a moment to enter it as a corner mark.')}</li>
+            <li>{t('In Corner or Centre mode, hold Swap to gather the marks (selected cells, or the whole board) into that layer.')}</li>
+            <li>{t('Tap the selected cell again, or any empty space outside the board, to clear the selection.')}</li>
+            <li>{t('With Multi on, its switch shows how many cells are selected, and the ✕ under the number clears them all.')}</li>
+            <li>{t('Long-press a digit on the board to highlight all of its cells.')}</li>
+          </ul>
+        </Part>
+
+        <Part icon="⌨️" title={t('Keyboard')} teaser={t('Every key and what it does, in one table.')}>
+          <table className="shortcut-table">
+            <tbody>
+              {SHORTCUTS.map(([keys, what]) => (
+                <tr key={keys}>
+                  <td>
+                    <kbd>{t(keys)}</kbd>
+                  </td>
+                  <td>{t(what)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Part>
+
+        <Part icon="📲" title={t('Offline and install')} teaser={t('Play without a connection, install the app, send feedback.')}>
+          <ul className="help-points">
+            <li>{t('Everything works offline once the app has loaded.')}</li>
+            <li>{t('Install it from your browser menu (on iPhone: Share → Add to Home Screen) for a full-screen experience.')}</li>
+            <li>
+              {rich(t('sudokUI is open source at {link}. Found a problem, or have an idea? {feedback}, or open an issue there.'), {
+                link: (
+                  <a href={`https://${REPO}`} target="_blank" rel="noreferrer">
+                    {REPO}
+                  </a>
+                ),
+                feedback: (
+                  <button className="link-button" onClick={onFeedback}>
+                    {t('Send feedback')}
+                  </button>
+                )
+              })}
+            </li>
+          </ul>
+        </Part>
+      </div>
+
       <p className="dialog-note version-note">
         sudokUI v{__APP_VERSION__} ·{' '}
         {/* every change, newest first: the releases page stopped at v1.0.0

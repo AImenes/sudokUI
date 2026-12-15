@@ -1244,27 +1244,6 @@ html .assist-zone.folded .zone-note {
   cursor: default;
 }
 
-.button-help dt {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.button-help-icon {
-  display: inline-block;
-  min-width: 20px;
-  text-align: center;
-}
-
-/* a drawn icon (Swap's) on the name's line, in the name's colour */
-.button-help-icon svg {
-  vertical-align: -2px;
-}
-
-.button-help dd {
-  margin-left: 26px;
-}
-
 .zone-note {
   text-transform: none;
   letter-spacing: normal;
@@ -1595,11 +1574,13 @@ html .assist-zone .zone-note.gone {
 }
 
 /* the default track is too pale to show the white knob on a light page */
-:root[data-theme='light'] .multi-switch:not(.on) .multi-track {
+:root[data-theme='light'] .multi-switch:not(.on) .multi-track,
+:root[data-theme='light'] .copy-multi .multi-track {
   background: #888ba3;
 }
 
-:root[data-theme='rose'] .multi-switch:not(.on) .multi-track {
+:root[data-theme='rose'] .multi-switch:not(.on) .multi-track,
+:root[data-theme='rose'] .copy-multi .multi-track {
   background: #957b89;
 }
 
@@ -3299,6 +3280,608 @@ textarea {
 
 @media (max-width: 179.98px) {
   .modal.settings-dialog .modal-head h3 {
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---------- the help (the ⓘ): the controls drawn, then the rest in parts
+   that open (buttonHelp.tsx, SettingsInfo.tsx InfoDialog, docs/help.md) ---------- */
+
+/* a desk has room for the legend in two columns */
+.modal.info-dialog {
+  width: min(860px, calc(100vw - 32px));
+}
+
+.modal.info-dialog > .setting-group {
+  margin-top: 4px;
+}
+
+/* one stretch of the screen: a card, as a part of Settings is, with the
+   caption that says where its controls sit */
+.legend-group {
+  margin-top: 10px;
+  padding: 9px 12px 3px;
+  border: 1px solid rgba(128, 128, 160, 0.22);
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+
+.legend-caption {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* the Assist box's own words, under its caption as under its name on the screen */
+.legend-note {
+  margin: -4px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* one column on a phone, two where the card has room for two */
+.button-help {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  column-gap: 22px;
+  margin: 0;
+}
+
+/* an entry: the control as it looks on the left, its name and its line
+   beside it. The copy stands in the room the padding leaves, in the
+   middle of the entry's height. An entry that opens is as tall as a
+   finger needs and is its button's target whole (the ::after below) */
+.legend-entry {
+  --copy: 92px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 60px;
+  padding: 7px 24px 7px calc(var(--copy) + 12px);
+  border-top: 1px solid rgba(128, 128, 160, 0.16);
+}
+
+/* only where a pointer hovers: a touch screen keeps :hover on the row last
+   tapped, which would read as a row still chosen */
+@media (hover: hover) {
+  .legend-entry.opens:hover,
+  .help-part-row:hover {
+    border-radius: 10px;
+    background: rgba(128, 128, 160, 0.07);
+  }
+}
+
+.button-help dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.button-help dd {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.button-help .zone-note {
+  margin-left: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.legend-name {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.legend-name {
+  cursor: pointer;
+}
+
+button.legend-name::after,
+.help-part-title button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+button.legend-name:focus-visible,
+.help-part-title button:focus-visible {
+  outline: none;
+}
+
+button.legend-name:focus-visible::after,
+.help-part-title button:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.legend-line,
+.legend-more p {
+  margin: 0;
+}
+
+.legend-more p {
+  margin-top: 5px;
+}
+
+/* closed, an entry shows two lines of its line at the most, and a part of
+   the help two of its teaser, whatever the width, the language and the
+   typeface; the tap that opens it shows the rest */
+.legend-entry:not(.open) .legend-line,
+.help-part:not(.open) .help-part-teaser {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.legend-entry .help-chevron {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  margin-top: -8px;
+}
+
+.help-chevron {
+  flex: none;
+  color: var(--muted);
+  /* the row's button is the target, the arrow only its sign */
+  pointer-events: none;
+  transition: transform 0.15s;
+}
+
+.legend-entry.open .help-chevron,
+.help-part.open .help-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-chevron {
+    transition: none;
+  }
+}
+
+/* the control as the screen draws it, small: a picture, never pressed and
+   not read out. Each wears the real control's own class where that is a
+   class alone (.icon-btn, .mode-btn, .num-btn, .level-badge, .timer: the
+   themes' changes to them come with it), and the rows' buttons, which the
+   stylesheet knows as buttons, are drawn by .copy-btn from the same
+   variables */
+.key-copy {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--copy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  /* its own weight, not the name's beside it */
+  font-weight: 400;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.key-copy .icon-btn,
+.key-copy .mode-btn,
+.key-copy .num-btn,
+.key-copy .score-btn {
+  cursor: default;
+}
+
+.key-copy .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.key-copy .timer {
+  font-size: 15px;
+}
+
+.copy-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.copy-meta .level-badge {
+  font-size: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copy-meta .score-btn {
+  padding: 0 4px;
+  font-size: 13px;
+}
+
+.key-copy .mode-btn {
+  flex: none;
+  justify-content: center;
+  min-width: 58px;
+  max-width: 100%;
+  line-height: 1.2;
+}
+
+.copy-multi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.key-copy .num-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  aspect-ratio: 1.2;
+  font-size: 20px;
+}
+
+.copy-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 58px;
+  max-width: 100%;
+  padding: 7px 5px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.2));
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.1px;
+  text-align: center;
+}
+
+.copy-btn > span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* the Assist box's buttons have no ground of their own, and lighter words */
+.copy-btn.assist {
+  background: none;
+  font-weight: 500;
+}
+
+/* a translated word runs longer (as on the rows themselves): smaller and
+   closer set, so "Autokandidater" stays one word in its copy */
+html:not([lang='en']) .copy-btn {
+  padding-left: 3px;
+  padding-right: 3px;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.copy-btn .edit-icon,
+.copy-btn .btn-icon,
+.copy-btn .menu-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* the rest of the help: a part to a row, each a card that opens */
+.help-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.help-part {
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.22));
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+
+.help-part-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 16px;
+  column-gap: 10px;
+  align-items: center;
+  min-height: 60px;
+  padding: 9px 12px;
+}
+
+.help-part-icon {
+  grid-row: 1 / span 2;
+  font-size: 21px;
+  line-height: 1;
+  text-align: center;
+}
+
+.help-part-title {
+  grid-column: 2;
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.help-part-title button {
+  /* a block, so a long heading wraps inside its column as its words would */
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.help-part-teaser {
+  grid-column: 2;
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.help-part-row .help-chevron {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+/* the opened part: under its row, a point to a sentence (the box that is
+   hidden until found has no padding of its own, so closed it takes no room) */
+.help-part-text {
+  padding: 2px 14px 12px;
+  border-top: 1px solid rgba(128, 128, 160, 0.16);
+}
+
+.help-points {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.help-points li {
+  margin: 6px 0;
+}
+
+.help-points li::marker {
+  color: var(--accent-text);
+}
+
+.help-points strong,
+.help-points em,
+.help-lead {
+  color: var(--text);
+}
+
+.help-points a {
+  color: var(--accent-text);
+}
+
+.help-points .link-button {
+  text-decoration: underline;
+}
+
+.help-lead {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+}
+
+.help-part-text .shortcut-table {
+  margin-top: 8px;
+}
+
+.help-part-text .shortcut-table td:last-child {
+  color: var(--muted);
+}
+
+/* a phone: the dialog gives up the room the cards' edges take, and the
+   copy a little of its own */
+@media (max-width: 480px) {
+  .modal.info-dialog {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .legend-group {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .legend-entry {
+    --copy: 84px;
+    padding-left: calc(var(--copy) + 10px);
+  }
+}
+
+/* the narrowest phones: the words get what the copy and the arrow can spare */
+@media (max-width: 359.98px) {
+  .legend-entry {
+    --copy: 78px;
+    padding-left: calc(var(--copy) + 8px);
+    padding-right: 20px;
+  }
+
+  .legend-entry .help-chevron {
+    right: 0;
+  }
+
+  html:not([lang='en']) .copy-btn {
+    font-size: 10.5px;
+  }
+}
+
+/* a phone zoomed to 150% or more (under 280 px), as Settings does: the
+   dialog takes more of the screen and less padding, and an entry stands
+   its copy over its words, which then have the card's whole width; a word
+   wider than the card breaks rather than leave it */
+@media (max-width: 279.98px) {
+  .modal.info-dialog {
+    width: calc(100vw - 16px);
+    padding: 16px 12px;
+  }
+
+  .legend-group {
+    padding: 8px 7px 2px;
+  }
+
+  .legend-caption {
+    letter-spacing: 0.3px;
+  }
+
+  /* the Assist box's note would take three lines here, and each of the
+     box's entries says "counts as help" beside its name */
+  .legend-note {
+    display: none;
+  }
+
+  .legend-entry {
+    padding: 8px 18px 8px 0;
+  }
+
+  .key-copy {
+    position: static;
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    width: auto;
+    margin-bottom: 5px;
+  }
+
+  .legend-entry .help-chevron {
+    top: 14px;
+    right: 0;
+    margin-top: 0;
+  }
+
+  .button-help dt,
+  .button-help dd,
+  .legend-caption,
+  .help-part-title,
+  .help-part-teaser,
+  .help-points {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .help-part-row {
+    grid-template-columns: 20px minmax(0, 1fr) 14px;
+    column-gap: 5px;
+    padding: 8px 6px;
+  }
+
+  .help-part-icon {
+    font-size: 16px;
+  }
+
+  /* one long word ("grunnleggende") is wider than the heading's column: a size down, and it breaks rather than leave the card */
+  .help-part-title {
+    font-size: 14px;
+  }
+
+  .help-part-title button,
+  .legend-name {
+    overflow-wrap: anywhere;
+  }
+
+  /* the levels' table: the level above, what it covers below, as the
+     keys' table stands on a phone; every box of it a block, so none is
+     wider than the part, and a level's badge a little closer set */
+  .help-part-text .band-table,
+  .help-part-text .band-table tbody,
+  .help-part-text .band-table tr,
+  .help-part-text .band-table td {
+    display: block;
+    padding: 0;
+  }
+
+  /* the keys' table too: a word wider than the part breaks inside it */
+  .help-part-text .shortcut-table,
+  .help-part-text .shortcut-table tbody,
+  .help-part-text .shortcut-table tr {
+    display: block;
+  }
+
+  .help-part-text .shortcut-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .help-part-text .band-table td:first-child {
+    padding-top: 8px;
+  }
+
+  .help-part-text .band-table td:last-child {
+    padding: 3px 0 2px;
+  }
+
+  .help-part-text .band-table tr.band-pick td {
+    padding-left: 6px;
+  }
+
+  .help-part-text .band-table .level-badge {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 2px 7px;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    vertical-align: top;
+  }
+
+  /* "Send feedback" may take two lines here ("Enviar comentarios") */
+  .help-points .link-button {
+    white-space: normal;
+  }
+
+  .help-part-text {
+    padding: 2px 8px 10px;
+  }
+
+  .help-points {
+    padding-left: 15px;
+  }
+}
+
+@media (max-width: 179.98px) {
+  .modal.info-dialog .modal-head h3 {
     min-width: 0;
     font-size: 14px;
     overflow-wrap: anywhere;
@@ -5860,7 +6443,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
    with no box of its own, so its track is its edge: off, it stands off
    the page at 3:1 as Settings' does. On, it is the red of the mode in
    use, 3:1 off the page too, and the white knob stands off both */
-:root[data-theme='christmas'] .multi-switch:not(.on) .multi-track {
+:root[data-theme='christmas'] .multi-switch:not(.on) .multi-track,
+:root[data-theme='christmas'] .copy-multi .multi-track {
   background: #63796e;
 }
 

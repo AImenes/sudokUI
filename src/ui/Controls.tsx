@@ -3,7 +3,7 @@
 // candidate tools (hint, check, auto candidates, fill, convert).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
-import { textOf, SwapIcon, EyeIcon, GatherIcon } from './buttonHelp';
+import { textOf, SwapIcon, EyeIcon, GatherIcon, MODES } from './buttonHelp';
 import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../state/gameStore';
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
@@ -77,13 +77,6 @@ function editWordsFit(row: HTMLElement): boolean {
   if (iconsOnly) row.classList.add('icons');
   return fit;
 }
-
-const MODES: { id: EntryMode; label: string; key: string }[] = [
-  { id: 'digit', label: msg('Digit'), key: 'Z' },
-  { id: 'corner', label: msg('Corner'), key: 'X' },
-  { id: 'center', label: msg('Centre'), key: 'C' },
-  { id: 'color', label: msg('Colour'), key: 'V' }
-];
 
 export function Controls({
   onShowSteps,
@@ -681,7 +674,7 @@ export function Controls({
 
       {pending && !resting && (
         <Modal title={t('Use {name}?', { name: t(pending) })} onClose={() => askAssist(null)}>
-          <p className="dialog-note">{t(textOf(pending))}</p>
+          <p className="dialog-note">{textOf(t, pending)}</p>
           <p className="dialog-note">
             {t('Using it counts as help, so this solve will no longer be unassisted. Everything else stays as it is.')}
           </p>

@@ -213,10 +213,21 @@ test.describe('the help says what the dot is', () => {
     const dialog = page.getByRole('dialog', { name: 'How to play sudokUI' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('heading', { level: 4 }).first()).toHaveText('What the buttons do');
-    const list = dialog.locator('dl.button-help');
-    await expect(list.locator('dt').first()).toContainText('Number keys');
-    await expect(list.locator('dd').first()).toHaveText(
-      'A dot under a key’s digit: all nine of that digit are on the board. It counts them, and does not check that they are right.'
-    );
+    // the keys' own group of the legend: one entry, drawn as a key and a key with the dot
+    const keys = dialog.getByRole('group', { name: 'Number keys', exact: true }).locator('.legend-entry');
+    await expect(keys).toHaveCount(1);
+    await expect(keys.locator('.legend-name')).toHaveText('Number keys');
+    await expect(keys.locator('.key-copy .num-btn')).toHaveText(['4', '5']);
+    const dot = keys.locator('.key-copy .num-btn.all-placed');
+    await expect(dot).toHaveCount(1);
+    expect(await dot.evaluate((k) => parseFloat(getComputedStyle(k, '::after').borderTopWidth))).toBeGreaterThanOrEqual(2);
+    expect(await keys.locator('.key-copy .num-btn').first().evaluate((k) => getComputedStyle(k, '::after').content)).toBe('none');
+    // what the dot is, in the entry's line; that it only counts, on a tap of the entry
+    await expect(keys.locator('.legend-line')).toHaveText('A dot under a key’s digit: all nine of that digit are on the board.');
+    await expect(keys.locator('.legend-line')).toBeVisible();
+    await expect(keys.locator('.legend-more')).toBeHidden();
+    await keys.getByRole('button', { name: 'Number keys', exact: true }).click();
+    await expect(keys.locator('.legend-more p').first()).toBeVisible();
+    await expect(keys.locator('.legend-more p').first()).toHaveText('It counts them, and does not check that they are right.');
   });
 });

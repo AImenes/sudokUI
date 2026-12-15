@@ -282,10 +282,19 @@ test.describe('Hide marks, the key and a hint', () => {
     await open(page);
     await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
     const help = page.getByRole('dialog', { name: 'How to play sudokUI' });
-    const names = (await help.locator('dl.button-help dt').allInnerTexts()).map((n) => n.replace(/\s+/g, ' ').trim());
-    expect(names.slice(3, 6)).toEqual(['⌫ Erase', 'Swap', 'Hide marks']);
-    const row = help.locator('table.shortcut-table tr', { has: page.locator('kbd', { hasText: /^E$/ }) });
+    // the edit row's group of the legend: the row's five, Hide marks after Swap, each drawn with its own icon and word
+    const edit = help.getByRole('group', { name: 'Under the number keys', exact: true }).locator('.legend-entry');
+    await expect(edit.locator('.legend-name')).toHaveText(['Undo', 'Redo', 'Erase', 'Swap', 'Hide marks']);
+    await expect(edit.nth(2).locator('.key-copy')).toHaveText('⌫Erase');
+    await expect(edit.nth(3).locator('.key-copy svg.swap-icon')).toBeVisible();
+    await expect(edit.nth(4).locator('.key-copy svg.eye-icon')).toBeVisible();
+    await expect(edit.nth(4).locator('.key-copy')).toHaveText('Hide');
+    // the keys are a part of the help that opens on a tap
+    const row = help.locator('table.shortcut-table:not(.band-table) tr', { has: page.locator('kbd', { hasText: /^E$/ }) });
     await expect(row).toHaveCount(1);
+    await expect(row).toBeHidden();
+    await help.getByRole('button', { name: 'Keyboard', exact: true }).click();
+    await expect(row).toBeVisible();
     await expect(row.locator('td').nth(1)).toHaveText('Hide every pencil mark and candidate, or show them again (nothing is erased)');
   });
 });

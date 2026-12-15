@@ -1,0 +1,492 @@
+/**
+ * The help the ⓘ opens (src/ui/SettingsInfo.tsx, InfoDialog, and
+ * src/ui/buttonHelp.tsx; the owner, December 2026: "improve the information
+ * circle content such that human eye is more intrigued on entry. Not met by
+ * wall of text but rather controls and explanations, and should be easily
+ * found also on phones"). It opens on the game screen's controls, drawn as
+ * they look, each with its name and one short line, in the screen's own
+ * order under captions that say where they sit; the rest of what it said
+ * is eight parts that open on a tap, each a heading, an icon and a line on
+ * what is inside, their text a point to a sentence.
+ *
+ * Here: the legend's groups, captions and entries, each entry's copy a
+ * picture that cannot be pressed and is not read out, its line, and what a
+ * tap opens; the parts, closed, with their teasers; that every sentence the
+ * dialog showed before is still in it (the ledger kept while it was
+ * rebuilt), each where a reader looks for it; and the question before the
+ * first assist, which reads its words from the same list. How it is drawn,
+ * opens and fits a phone is tests/e2e/help.spec.ts.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import nb from '../src/content/locales/ui.nb';
+import es from '../src/content/locales/ui.es';
+
+const storage = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k)
+};
+const { useGame } = await import('../src/state/gameStore');
+const { useSettings } = await import('../src/state/settings');
+const { InfoDialog } = await import('../src/ui/SettingsInfo');
+const { BUTTONS, MENU, MODES, textOf } = await import('../src/ui/buttonHelp');
+const { makeTranslator } = await import('../src/content/i18n');
+const DEFAULTS = { ...useSettings.getState(), lang: 'en' as const, theme: 'dark' as const };
+const NO_GAME = { ...useGame.getState() };
+/** a game on the board: a Hard puzzle rated 1348, played in Corner mode */
+const GAME = { info: { puzzle: '.'.repeat(81), score: 1348, level: 'Hard' } as never, mode: 'corner' as const };
+
+const plain = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&gt;/g, '>');
+
+interface Entry {
+  name: string;
+  /** the name is a button that opens the rest, closed */
+  opens: boolean;
+  note: string | null;
+  line: string;
+  more: string[];
+  /** the drawn control: its HTML, for the eye only */
+  copy: string;
+}
+interface Group {
+  caption: string;
+  named: boolean;
+  note: string | null;
+  entries: Entry[];
+}
+interface Part {
+  icon: string;
+  heading: string;
+  teaser: string;
+  closed: boolean;
+  points: string[];
+  html: string;
+}
+
+/** the dialog as drawn over a game, with these settings, on a day outside the Christmas look's season unless one is given */
+function help(settings: Record<string, unknown> = {}, game: Record<string, unknown> = GAME, today: [number, number, number] = [2026, 10, 6]) {
+  vi.setSystemTime(new Date(today[0], today[1] - 1, today[2], 12));
+  useSettings.setState({ ...DEFAULTS, ...settings });
+  // a server render reads the stores' initial state: give it the one set here (as tests/settingsGroups.test.ts does)
+  Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
+  useGame.setState({ ...NO_GAME, ...game });
+  Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
+  const html = renderToStaticMarkup(createElement(InfoDialog, { onClose: () => {}, onLearn: () => {}, onFeedback: () => {} }));
+  const [head, ...groupParts] = html.split('<div class="legend-group"');
+  const legendEnd = groupParts[groupParts.length - 1].indexOf('<div class="help-parts">');
+  const after = groupParts[groupParts.length - 1].slice(legendEnd);
+  groupParts[groupParts.length - 1] = groupParts[groupParts.length - 1].slice(0, legendEnd);
+  const groups = groupParts.map((g): Group => {
+    const cap = /^ role="group" aria-labelledby="([^"]+)"><h5 class="legend-caption" id="([^"]+)">(.*?)<\/h5>(?:<p class="legend-note">(.*?)<\/p>)?<dl class="button-help">/.exec(g);
+    const entries = g
+      .split('<div class="legend-entry')
+      .slice(1)
+      .map((e): Entry => {
+        const m = /^([^"]*)" data-entry="[^"]+"><dt><span class="key-copy" aria-hidden="true">(.*?)<\/span>(<button class="legend-name" aria-expanded="false" aria-controls="([^"]+)">|<span class="legend-name">)(.*?)<\/(?:button|span)>(?:<span class="zone-note">(.*?)<\/span>)?(?:<svg class="help-chevron".*?<\/svg>)?<\/dt><dd id="([^"]+)"><p class="legend-line">(.*?)<\/p>(?:<div class="legend-more" hidden="">(.*?)<\/div>)?<\/dd><\/div>/.exec(e);
+        if (!m) throw new Error(`an entry not drawn as expected: ${e.slice(0, 200)}`);
+        const opens = m[3].startsWith('<button');
+        // the button says which box it opens: the entry's own
+        if (opens) expect(m[4]).toBe(m[7]);
+        expect(m[1].trim()).toBe(opens ? 'opens' : '');
+        return { name: plain(m[5]), opens, note: m[6] ? plain(m[6]) : null, line: plain(m[8]), more: [...(m[9] ?? '').matchAll(/<p>(.*?)<\/p>/g)].map((p) => plain(p[1])), copy: m[2] };
+      });
+    return { caption: plain(cap?.[3] ?? ''), named: !!cap && cap[1] === cap[2], note: cap?.[4] ? plain(cap[4]) : null, entries };
+  });
+  const [, ...partParts] = after.split('<section class="help-part"');
+  const parts = partParts.map((p): Part => {
+    const m = /^><div class="help-part-row"><span class="help-part-icon" aria-hidden="true">(.*?)<\/span><h4 class="help-part-title"><button aria-expanded="false" aria-controls="([^"]+)" aria-describedby="([^"]+)">(.*?)<\/button><\/h4><p class="help-part-teaser" id="([^"]+)">(.*?)<\/p><svg class="help-chevron".*?<\/svg><\/div><div class="help-part-body" id="([^"]+)"( hidden="")?><div class="help-part-text">/.exec(p);
+    if (!m) throw new Error(`a part not drawn as expected: ${p.slice(0, 300)}`);
+    // the button opens its own box and is described by its own teaser
+    expect(m[2]).toBe(m[7]);
+    expect(m[3]).toBe(m[5]);
+    return { icon: m[1], heading: plain(m[4]), teaser: plain(m[6]), closed: !!m[8], points: [...p.matchAll(/<li>(.*?)<\/li>/g)].map((li) => plain(li[1])), html: p };
+  });
+  return { html, head, groups, parts, text: plain(html) };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  useSettings.setState(DEFAULTS);
+  useGame.setState(NO_GAME);
+});
+
+describe('the help opens on the controls', () => {
+  it('the legend is the first thing under the title, in groups whose captions say where the controls sit, in the screen’s order (beside the board, the menu row is the first row)', () => {
+    const { head, groups, html } = help();
+    expect(head).toMatch(/<h3>How to play sudokUI<\/h3>.*<h4 class="setting-group">What the buttons do<\/h4><div class="legend">$/);
+    expect(groups.map((g) => g.caption)).toEqual([
+      'At the top of the screen',
+      'The first row beside the board',
+      'Entry modes, over the number keys',
+      'Number keys',
+      'Under the number keys',
+      'The Assist box'
+    ]);
+    // each a group named by its caption, a level-5 heading under "What the buttons do"
+    for (const g of groups) expect(g.named, g.caption).toBe(true);
+    expect(groups.map((g) => g.note)).toEqual([null, null, null, null, null, 'everything in this box counts as help']);
+    expect(groups.map((g) => g.entries.map((e) => e.name))).toEqual([
+      ['Level and rating', 'Timer and pause', 'Theme', 'How to play', 'Settings'],
+      ['New', 'Learn', 'Import', 'Share', 'Restart'],
+      ['Digit', 'Corner', 'Centre', 'Colour'],
+      ['Number keys'],
+      ['Undo', 'Redo', 'Erase', 'Swap', 'Hide marks'],
+      ['Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates']
+    ]);
+    // the legend comes before every part
+    expect(html.indexOf('class="legend-group"')).toBeLessThan(html.indexOf('class="help-part"'));
+    expect(html.lastIndexOf('class="legend-group"')).toBeLessThan(html.indexOf('class="help-part"'));
+  });
+
+  it('every entry has its name, one line, and the rest a tap away; an assist says that it counts as help', () => {
+    const entries = help().groups.flatMap((g) => g.entries);
+    const said = Object.fromEntries(entries.map((e) => [e.name, [e.line, ...e.more]]));
+    expect(said).toEqual({
+      'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the number to see how the rating is calculated.'],
+      'Timer and pause': ['Pause stops the clock and covers the board.', 'Press it again, or P, to go on.'],
+      Theme: ['Cycle theme: dark → daylight → rosé → forest'],
+      'How to play': ['Opens this page.'],
+      Settings: ['Language, look, highlights, pencil marks and more.'],
+      New: ['Another puzzle: the daily one, or a level you choose.'],
+      Learn: ['Practice and the theory of every technique.'],
+      Import: ['Loads a puzzle you paste: 81 characters, a pencil-mark grid or a link.'],
+      Share: ['A link to this puzzle, from the start or exactly as it stands.'],
+      Restart: ['Resets this puzzle and the timer.'],
+      Digit: ['Places big numbers in the selected cells.'],
+      Corner: ['Pencil marks, each digit at its fixed spot in the cell.'],
+      Centre: ['Pencil marks, listed in the middle of the cell.'],
+      Colour: ['Paints cells from a nine-colour palette.'],
+      'Number keys': [
+        'A dot under a key’s digit: all nine of that digit are on the board.',
+        'It counts them, and does not check that they are right.',
+        'In Digit mode, hold a number key for a moment to enter it as a corner mark.'
+      ],
+      Undo: ['Takes back your last action.'],
+      Redo: ['Brings back what Undo took away.'],
+      Erase: ['Clears the selected cells.', 'The digit first, then pencil marks (with auto candidates on, the struck candidates come back instead), then colours.'],
+      Swap: [
+        'Moves corner marks to the centre and centre marks to the corner.',
+        'In the selected cells or the whole board.',
+        'Held in Corner or Centre mode, it gathers those marks into that mode’s layer instead; Shift+S gathers in any mode, into the layer Fill uses.',
+        'Notation only.'
+      ],
+      'Hide marks': [
+        'Hides every pencil mark and candidate on the board, and erases nothing.',
+        'Press it again and they are back.',
+        'Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.'
+      ],
+      Hint: ['Names the technique for the next step.', 'It shows the step itself only if you ask.'],
+      Check: ['Marks wrong digits, and pencil marks that have lost the true digit.'],
+      Steps: ['Lists every step of one complete solution.', 'You can jump to any of them.'],
+      Scan: ['Lists every technique that works in this exact position, not only the easiest.'],
+      Chain: ['You build a chain on the board, candidate by candidate.', 'The engine checks each link and says what the chain proves.'],
+      'Auto candidates': ['Works out the candidates of every cell and keeps them up to date as you play.'],
+      'Fill candidates': ['Writes every candidate into the empty cells as pencil marks, once.']
+    });
+    for (const e of entries) {
+      // one line: a sentence, not a paragraph
+      expect(e.line.length, e.name).toBeLessThanOrEqual(80);
+      // where there is more, the name is the button that opens it, closed at first; where there is none, plain words
+      expect(e.opens, e.name).toBe(e.more.length > 0);
+    }
+    expect(entries.filter((e) => e.note !== null).map((e) => [e.name, e.note])).toEqual(
+      ['Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates'].map((n) => [n, 'counts as help'])
+    );
+  });
+
+  it('a control is drawn as the screen draws it: its own icon and word, in the real control’s class, a picture that cannot be pressed', () => {
+    const { groups } = help();
+    const copy = Object.fromEntries(groups.flatMap((g) => g.entries).map((e) => [e.name, e.copy]));
+    for (const [name, html] of Object.entries(copy)) {
+      // nothing in it can be pressed, focused or followed
+      expect(html, name).not.toMatch(/<(button|a|input|select)\b|tabindex|role=|onclick/i);
+      expect(html.length, name).toBeGreaterThan(0);
+    }
+    // the top bar: the level's own badge and the rating, the clock and pause, the theme's button, ⓘ and the gear
+    expect(copy['Level and rating']).toBe(
+      '<span class="copy-meta"><span class="level-badge level-hard">Hard</span><span class="score-btn"><strong>1348</strong> <span class="mini-i">ⓘ</span></span></span>'
+    );
+    expect(copy['Timer and pause']).toBe('<span class="timer">0:00</span><span class="icon-btn">⏸</span>');
+    expect(copy.Theme).toBe('<span class="icon-btn">☀️</span>');
+    expect(copy['How to play']).toBe('<span class="icon-btn">ⓘ</span>');
+    expect(copy.Settings).toBe('<span class="icon-btn gear">⚙</span>');
+    // the modes with their keys, the one in use filled
+    expect(MODES.map((m) => copy[m.label])).toEqual([
+      '<span class="mode-btn">Digit<span class="key-hint">Z</span></span>',
+      '<span class="mode-btn active">Corner<span class="key-hint">X</span></span>',
+      '<span class="mode-btn">Centre<span class="key-hint">C</span></span>',
+      '<span class="mode-btn">Colour<span class="key-hint">V</span></span>'
+    ]);
+    // a number key, and one whose nine are all placed: the dot is the key's own (styles.css, .num-btn.all-placed)
+    expect(copy['Number keys']).toBe('<span class="num-btn">4</span><span class="num-btn all-placed">5</span>');
+    // the rows' buttons: the icon over the word, the icon the button itself wears
+    const row = (kind: string, icon: string, word: string) =>
+      `<span class="copy-btn ${kind}"><span class="${kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'}">${icon}</span><span>${word}</span></span>`;
+    expect(copy.Undo).toBe(row('edit', '↩', 'Undo'));
+    expect(copy.Redo).toBe(row('edit', '↪', 'Redo'));
+    expect(copy.Erase).toBe(row('edit', '⌫', 'Erase'));
+    expect(copy.Swap).toMatch(/^<span class="copy-btn edit"><span class="edit-icon"><svg class="swap-icon".*<\/svg><\/span><span>Swap<\/span><\/span>$/);
+    // Hide marks' button says Hide, under the eye
+    expect(copy['Hide marks']).toMatch(/^<span class="copy-btn edit"><span class="edit-icon"><svg class="eye-icon".*<\/svg><\/span><span>Hide<\/span><\/span>$/);
+    expect(BUTTONS.filter((b) => b.assist).map((b) => copy[b.name])).toEqual([
+      row('assist', '💡', 'Hint'),
+      row('assist', '✓', 'Check'),
+      row('assist', '≡', 'Steps'),
+      row('assist', '🔎', 'Scan'),
+      row('assist', '⛓', 'Chain'),
+      row('assist', '⌗', 'Auto candidates'),
+      row('assist', '✎', 'Fill candidates')
+    ]);
+    expect(MENU.map((m) => copy[m.name])).toEqual([row('menu', '▦', 'New'), row('menu', '🎓', 'Learn'), row('menu', '⇅', 'Import'), row('menu', '🔗', 'Share'), row('menu', '↺', 'Restart')]);
+  });
+
+  it('follows the screen it is opened over: a hidden difficulty stays hidden, a clock switched off is not drawn, the Christmas look is in the theme’s round in its season', () => {
+    const hidden = help({ hideRating: true }).groups[0].entries[0];
+    expect(hidden.copy).toBe('<span class="copy-meta"><span class="level-badge level-hidden">🎲 hidden</span></span>');
+    expect(hidden.copy).not.toContain('1348');
+    expect([hidden.line, ...hidden.more]).toEqual(['The puzzle’s level and its HoDoKu rating.', 'Difficulty is hidden until you solve the puzzle. Change this in Settings']);
+    // solved, the level is told again
+    expect(help({ hideRating: true }, { ...GAME, won: true }).groups[0].entries[0].copy).toContain('1348');
+    const noClock = help({ showTimer: false }).groups[0].entries[1];
+    expect(noClock.name).toBe('Pause');
+    expect(noClock.copy).toBe('<span class="icon-btn">⏸</span>');
+    // no game on the board, no level in the bar
+    expect(help({}, {}).groups[0].entries.map((e) => e.name)).toEqual(['Timer and pause', 'Theme', 'How to play', 'Settings']);
+    // the look a press goes to, as the top bar's button shows it
+    expect(help({ theme: 'light' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🌸</span>');
+    expect(help({ theme: 'forest' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🌙</span>');
+    // in its season the Christmas look comes after Forest, and the button's line says so
+    const season = help({ theme: 'forest' }, GAME, [2026, 12, 2]).groups[0].entries[2];
+    expect([season.copy, season.line]).toEqual(['<span class="icon-btn">🎄</span>', 'Cycle theme: dark → daylight → rosé → forest → Christmas']);
+  });
+});
+
+describe('the rest of the help is eight parts that open', () => {
+  /** the parts in their order: icon, heading and the line on what is inside */
+  const PARTS: [icon: string, heading: string, teaser: string][] = [
+    ['🔢', 'The basics', 'The one rule, and where every word is explained.'],
+    ['✏️', 'Entry modes', 'Big digits, two kinds of pencil marks, and colours.'],
+    ['📝', 'Candidates', 'What Fill, Auto, Swap and Check do with your pencil marks.'],
+    ['📊', 'HoDoKu rating', 'How a puzzle gets its number, and the levels from Easy to Extreme.'],
+    ['🎯', 'Hints & practice', 'What a hint shows, why it asks about your marks, and what counts as help.'],
+    ['👆', 'Touch', 'Tap, drag and hold: selecting and writing with a finger.'],
+    ['⌨️', 'Keyboard', 'Every key and what it does, in one table.'],
+    ['📲', 'Offline and install', 'Play without a connection, install the app, send feedback.']
+  ];
+
+  it('each is a row with its heading, a small icon and a line on what is inside, closed at first; the heading stays a heading and holds the button', () => {
+    const { parts, html } = help();
+    expect(parts.map((p) => [p.icon, p.heading, p.teaser])).toEqual(PARTS);
+    for (const p of parts) expect(p.closed, p.heading).toBe(true);
+    // the dialog's level-4 headings: the legend's, then the eight parts', as before
+    expect([...html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g)].map((m) => plain(m[1]))).toEqual(['What the buttons do', ...PARTS.map((p) => p[1])]);
+    // the version and its link stay in sight, under the parts
+    expect(plain(html.slice(html.lastIndexOf('</section>')))).toMatch(/^sudokUI v\S+ · what's new$/);
+    expect(html).toContain('<a href="https://github.com/AImenes/sudokUI/commits/main/" target="_blank" rel="noreferrer">what&#x27;s new</a>');
+  });
+
+  it('a teaser and a caption are in Norwegian and Spanish, each a line', () => {
+    for (const [lang, table] of [['nb', nb], ['es', es]] as const) {
+      for (const [, , teaser] of PARTS) {
+        expect(table[teaser], `${lang}: ${teaser}`).toBeTruthy();
+        expect(table[teaser].length, `${lang}: ${teaser}`).toBeLessThanOrEqual(90);
+      }
+      for (const caption of ['At the top of the screen', 'The first row beside the board', 'The last row, under the Assist box', 'Entry modes, over the number keys', 'Under the number keys', 'The Assist box'])
+        expect(table[caption], `${lang}: ${caption}`).toBeTruthy();
+    }
+    // the ⓘ is "How to play" in each: in Norwegian and Spanish "help" is the Assist box's own name
+    expect([nb['How to play'], es['How to play']]).toEqual(['Slik spiller du', 'Cómo jugar']);
+    expect([nb['The Assist box'], es['The Assist box']]).toEqual(['Hjelp-boksen', 'El cuadro Ayuda']);
+  });
+
+  it('inside, the text is a point to a sentence, with its links and buttons, and the keys are a table', () => {
+    const { parts } = help();
+    const points = Object.fromEntries(parts.map((p) => [p.heading, p.points]));
+    expect(points['The basics']).toEqual([
+      'Fill the grid so that every row, every column and every 3×3 box holds the digits 1 to 9 once each.',
+      'Select a cell, then type or tap a digit.',
+      'Pencil marks, also called candidates, are small notes of the digits a cell could still hold.',
+      'New to a word or a technique? Every technique explained and the glossary live under Learn → Theory, below the board.'
+    ]);
+    expect(parts[0].html).toContain('<button class="learn-link">Every technique explained</button>');
+    expect(parts[0].html).toContain('<button class="learn-link">glossary</button>');
+    expect(points['Entry modes']).toEqual([
+      'Digit places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in.',
+      'Corner and Centre are two places to write pencil marks.',
+      "Corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “Corner marks keep their place” on in Settings, stand in two rows, each at a spot of its own).",
+      'Centre marks are listed in the middle of the cell.',
+      'Use either or both; what they mean is yours to decide.',
+      'Colour paints cells from a nine-colour palette (a cell can hold several colours).'
+    ]);
+    expect(points.Candidates).toEqual([
+      'Fill writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).',
+      "Auto computes and maintains candidates for you; when you turn it on, the eliminations in your candidate lists are kept (your centre marks, and corner marks in a cell without centre marks once your marks are declared complete; it asks, if you have not said), and pencil input strikes candidates through while it's active.",
+      'Turning it off can hand the state back as marks, in the layer Fill uses (see Settings); otherwise its strikes go with it.',
+      'New games start with Auto off, so switching it on is a per-game choice and the daily is a fair race.',
+      'A practice puzzle that jumps straight to its technique is the exception: it starts with Auto on.',
+      'Swap exchanges corner and centre layers, in the selected cells or the whole board; held in Corner or Centre mode, or with Shift+S, it gathers those marks into the layer Fill uses instead, leaving a cell with marks in both as it is.',
+      'Taking off a digit you placed gives back the pencil marks it took from its cell and from the cells it sees.',
+      'Check flags wrong digits and candidate lists that lost the true digit.'
+    ]);
+    // the rating: its summary a point to a sentence, the link to the whole of it, and the levels' table
+    expect(points['HoDoKu rating']).toEqual([
+      'sudokUI rates a puzzle by solving it the way a person would.',
+      'At every step it takes the easiest technique that makes progress and adds that technique’s score.',
+      'The total is the HoDoKu rating.',
+      'How the HoDoKu rating works, in full'
+    ]);
+    expect(parts[3].html).toContain('<button class="learn-link">How the HoDoKu rating works, in full</button>');
+    expect([...parts[3].html.matchAll(/<tr[^>]*><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map((r) => `${plain(r[1])}: ${plain(r[2])}`)).toEqual([
+      'Easy: up to 800: singles only',
+      'Beginner: Easy, up to 400: full houses and easy singles',
+      'Medium: up to 1000: locked candidates and subsets',
+      'Hard: up to 1600: fish, wings, kites and unique rectangles',
+      'Unfair: up to 1800: chains, ALS and finned fish',
+      'Extreme: no limit: long chains, colouring and nets',
+      'Nightmare: Extreme, above 3000: forcing nets and Exocets'
+    ]);
+    expect(points['Hints & practice']).toEqual([
+      'Hint first names the next technique, then shows and explains it on the board, then applies it if you want.',
+      'Steps lists a complete solution path with its crux, and Scan lists every technique available in the exact current position, not just the easiest, so you can hunt the pattern you prefer.',
+      'Practice generates a puzzle that genuinely requires a chosen technique and skips you to the position where it applies (optional, see Settings); press N for the next one.',
+      'In a practice puzzle, found 🎯 means a move of your own needed the technique: any example of it on the board counts, but not a move an easier technique explains.',
+      'An unassisted solve means finishing without anything from the Assist box: no hint, check, steps, scan, chain, auto candidates or fill.',
+      'Hints name cells by row and column: r2c3 is row 2, column 3, counted from the top left.',
+      'A missing pencil mark can mean "eliminated" or just "not written yet", and only you know which, so the first time Hint or Scan meets your manual marks it asks once, and remembers for the rest of the puzzle.',
+      'Check and Auto ask too, when your corner marks would change what they do, and so does Position as text in the Share dialog, since the tools it goes into read every list as complete.',
+      'Say your marks are your remaining candidates and hints continue from exactly where you are.',
+      'Corner or centre makes no difference, since those are positions, not meanings (Snyder notation is a method: partial corner marks, which is the other answer).',
+      'A whole-board Fill answers the question automatically, and so does switching Auto off with its candidates kept as your marks.',
+      'Every hint is verified against the true solution before it is shown, so a stray mark can point you to Check but can never produce a wrong hint.'
+    ]);
+    // the six points on the player's own marks stand under their lead, in bold
+    expect(parts[4].html).toMatch(/<\/ul><p class="help-lead"><strong>Hints follow your own play\.<\/strong><\/p><ul class="help-points"><li>A missing pencil mark/);
+    expect(points.Touch).toEqual([
+      'Tap to select, and use the on-screen mode and number buttons.',
+      'To select several cells, drag across them.',
+      'The page scrolls from beside the board; or turn on Scroll by swiping over the board in Settings, and on a phone a quick swipe up or down over the board scrolls it instead (rest your finger on the first cell for a moment, then drag in any direction).',
+      'Or turn on Multi: then a tap adds a cell or takes it out, a drag paints cells in or out whichever way it goes, and the page scrolls from beside the board.',
+      'In Digit mode, hold a number key for a moment to enter it as a corner mark.',
+      'In Corner or Centre mode, hold Swap to gather the marks (selected cells, or the whole board) into that layer.',
+      'Tap the selected cell again, or any empty space outside the board, to clear the selection.',
+      'With Multi on, its switch shows how many cells are selected, and the ✕ under the number clears them all.',
+      'Long-press a digit on the board to highlight all of its cells.'
+    ]);
+    // the keys: a table of twenty-nine rows, key and what it does, none of them a point
+    expect(points.Keyboard).toEqual([]);
+    const keys = [...parts[6].html.matchAll(/<tr><td><kbd>(.*?)<\/kbd><\/td><td>(.*?)<\/td><\/tr>/g)].map((r) => [plain(r[1]), plain(r[2])]);
+    expect(keys).toHaveLength(29);
+    expect(keys.map((k) => k[0])).toEqual([
+      '1–9',
+      '1–9 with nothing selected',
+      'Hold Shift',
+      'Hold Ctrl or Alt',
+      'Hold Shift + Ctrl/Alt',
+      'Space',
+      'Z / X / C / V',
+      'Arrow keys',
+      'Click + drag',
+      'Touch: drag',
+      'Touch: hold a number',
+      'Alt + drag',
+      'Ctrl/Cmd + click',
+      'M',
+      'B',
+      'E',
+      'Double-click / long-press a digit',
+      'Backspace / Delete',
+      'W',
+      'Ctrl/Cmd + A',
+      'Ctrl/Cmd + Z · Y',
+      'H',
+      'L',
+      'S',
+      'Shift + S',
+      'N',
+      'P',
+      'D or Escape',
+      'Shift + click'
+    ]);
+    expect(Object.fromEntries(keys)).toMatchObject({
+      '1–9': 'Enter digit / mark / colour, depending on the mode',
+      '1–9 with nothing selected':
+        'Arm the digit: every cell and pencil mark of it lights up, and a tap on a cell enters it. While a digit is armed the number keys choose it: the same digit again puts it down, whatever is selected, and another arms that one. Escape puts it down too',
+      'Hold Shift': 'Corner-mark mode while held',
+      'Hold Ctrl or Alt': 'Centre-mark mode while held',
+      'Hold Shift + Ctrl/Alt': 'Colour mode while held',
+      Space: 'Cycle through the modes',
+      'Z / X / C / V': 'Switch mode: Digit / Corner / Centre / Colour',
+      'Arrow keys': 'Move the selection (Shift extends it)',
+      'Click + drag': 'Select multiple cells',
+      'Touch: drag':
+        'Select a run of cells (with Scroll by swiping over the board on, in Settings, a vertical swipe on a phone scrolls the page: rest a moment first to drag in any direction)',
+      'Touch: hold a number': 'In Digit mode, enter it as a corner mark in the selected cells (not while a digit is armed)',
+      'Alt + drag': 'Select a rectangle, from the first cell to the one under the pointer (Option on a Mac)',
+      'Ctrl/Cmd + click': 'Add cells to the selection',
+      M: 'Multi-select on or off: a tap adds or removes a cell, a drag paints',
+      B: 'Highlight cells with two candidates on or off',
+      E: 'Hide every pencil mark and candidate, or show them again (nothing is erased)',
+      'Double-click / long-press a digit': 'Select every cell with that digit',
+      'Backspace / Delete': 'Erase the active layer: hold Shift for corner marks, Ctrl for centre, both for colours',
+      W: 'Wipe the selected cells completely',
+      'Ctrl/Cmd + A': 'Select every cell (Erase and W then act board-wide)',
+      'Ctrl/Cmd + Z · Y': 'Undo · Redo',
+      H: 'Hint: names the technique; again shows it on the board; again applies it',
+      L: 'Learn: every technique explained, glossary, HoDoKu rating',
+      S: 'Swap corner ↔ centre marks (selection, or the whole board)',
+      'Shift + S': 'Gather the marks (selection, or the whole board) into one layer: in Corner or Centre mode that mode’s, else the one set in Settings',
+      N: 'Next practice puzzle (in practice mode)',
+      P: 'Pause',
+      'D or Escape': 'Clear the selection (D works in fullscreen, where Escape leaves fullscreen)',
+      'Shift + click': 'Add a cell to the selection, or remove one that is already selected'
+    });
+    expect(Object.keys(Object.fromEntries(keys))).toHaveLength(29);
+    expect(points['Offline and install']).toEqual([
+      'Everything works offline once the app has loaded.',
+      'Install it from your browser menu (on iPhone: Share → Add to Home Screen) for a full-screen experience.',
+      'sudokUI is open source at github.com/AImenes/sudokUI. Found a problem, or have an idea? Send feedback, or open an issue there.'
+    ]);
+    expect(parts[7].html).toContain('<a href="https://github.com/AImenes/sudokUI" target="_blank" rel="noreferrer">github.com/AImenes/sudokUI</a>');
+    expect(parts[7].html).toContain('<button class="link-button">Send feedback</button>');
+  });
+
+  it('no point of a part is a wall: the long sentences the dialog had are the only long ones, and no part is a paragraph', () => {
+    const { parts } = help();
+    for (const p of parts) {
+      // the text is lists and tables: the one paragraph a part may hold is a lead of a few words
+      for (const para of [...p.html.matchAll(/<p class="(?!help-part-teaser)[^"]*">(.*?)<\/p>/g)].map((m) => plain(m[1]))) expect(para.length, `${p.heading}: ${para}`).toBeLessThanOrEqual(40);
+      expect(p.html, p.heading).not.toContain('class="dialog-note"');
+    }
+  });
+});
+
+describe('the question before the first assist', () => {
+  it('reads an assist’s line and the rest of it from the help’s list, as one text, in each language', () => {
+    const en = makeTranslator('en', undefined);
+    expect(BUTTONS.filter((b) => b.assist).map((b) => [b.name, textOf(en, b.name)])).toEqual([
+      ['Hint', 'Names the technique for the next step. It shows the step itself only if you ask.'],
+      ['Check', 'Marks wrong digits, and pencil marks that have lost the true digit.'],
+      ['Steps', 'Lists every step of one complete solution. You can jump to any of them.'],
+      ['Scan', 'Lists every technique that works in this exact position, not only the easiest.'],
+      ['Chain', 'You build a chain on the board, candidate by candidate. The engine checks each link and says what the chain proves.'],
+      ['Auto candidates', 'Works out the candidates of every cell and keeps them up to date as you play.'],
+      ['Fill candidates', 'Writes every candidate into the empty cells as pencil marks, once.']
+    ]);
+    // the words as they were reviewed, a sentence each
+    expect(nb['Names the technique for the next step.'] + ' ' + nb['It shows the step itself only if you ask.']).toBe('Nevner teknikken for neste steg. Selve steget vises bare hvis du ber om det.');
+    expect(es['Names the technique for the next step.'] + ' ' + es['It shows the step itself only if you ask.']).toBe('Nombra la técnica del siguiente paso. Solo muestra el paso en sí si se lo pides.');
+  });
+});

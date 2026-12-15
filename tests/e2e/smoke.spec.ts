@@ -171,7 +171,7 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(page.locator('.edit-row')).not.toHaveClass(/icons/);
   });
 
-  test('one help: the ⓘ in the top bar opens with what every button does, every line of it', async ({ page }) => {
+  test('one help: the ⓘ in the top bar opens on what every button does, every line of it, the first of it at once and the rest on a tap', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
     const dialog = page.getByRole('dialog', { name: 'How to play sudokUI' });
@@ -179,35 +179,59 @@ test.describe('desktop, 1280 x 800', () => {
     const headings = dialog.getByRole('heading', { level: 4 });
     await expect(headings.nth(0)).toHaveText('What the buttons do');
     await expect(headings.nth(1)).toHaveText('The basics');
-    const list = dialog.locator('dl.button-help');
-    expect(await list.evaluate((dl) => dl.compareDocumentPosition(dl.parentElement!.querySelectorAll('h4')[1]) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+    const list = dialog.locator('.legend');
+    expect(await list.evaluate((l) => l.compareDocumentPosition(l.parentElement!.querySelectorAll('h4')[1]) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
     // every button the "?" listed, in the screen's order, each with its line, and the assists marked
-    const names = (await list.locator('dt').allInnerTexts()).map((n) => n.replace(/\s+/g, ' ').trim());
-    expect(names).toEqual([
-      '• Number keys',
-      '↩ Undo',
-      '↪ Redo',
-      '⌫ Erase',
+    const WAS = [
+      'Number keys',
+      'Undo',
+      'Redo',
+      'Erase',
       'Swap',
       'Hide marks',
-      '💡 Hint counts as help',
-      '✓ Check counts as help',
-      '≡ Steps counts as help',
-      '🔎 Scan counts as help',
-      '⛓ Chain counts as help',
-      '⌗ Auto candidates counts as help',
-      '✎ Fill candidates counts as help'
-    ]);
-    await expect(list.locator('dd')).toHaveCount(names.length);
-    for (const line of await list.locator('dd').allInnerTexts()) expect(line.trim().length).toBeGreaterThan(20);
-    await expect(list.locator('dd').nth(1)).toHaveText('Takes back your last action.');
-    await expect(list.locator('dd').nth(5)).toHaveText(
-      'Hides every pencil mark and candidate on the board, and erases nothing: press it again and they are back. Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.'
+      'Hint counts as help',
+      'Check counts as help',
+      'Steps counts as help',
+      'Scan counts as help',
+      'Chain counts as help',
+      'Auto candidates counts as help',
+      'Fill candidates counts as help'
+    ];
+    const entries = await list.locator('.legend-entry').evaluateAll((all) =>
+      all.map((e) => ({
+        name: [e.querySelector('.legend-name')!.textContent, e.querySelector('.zone-note')?.textContent].filter(Boolean).join(' '),
+        // the icon its drawn button wears, where it is a character
+        icon: e.querySelector('.key-copy .edit-icon, .key-copy .btn-icon')?.textContent ?? '',
+        line: e.querySelector('.legend-line')!.textContent!
+      }))
     );
-    await expect(list.locator('dd').nth(6)).toHaveText('Names the technique for the next step. It shows the step itself only if you ask.');
+    const listed = entries.filter((e) => WAS.includes(e.name));
+    expect(listed.map((e) => e.name)).toEqual(WAS);
+    expect(listed.map((e) => e.icon)).toEqual(['', '↩', '↪', '⌫', '', '', '💡', '✓', '≡', '🔎', '⛓', '⌗', '✎']);
+    for (const e of listed) expect(e.line.trim().length, e.name).toBeGreaterThan(20);
+    const entry = (name: string) => list.locator('.legend-entry', { has: page.locator('.legend-name', { hasText: new RegExp(`^${name}$`) }) });
+    await expect(entry('Undo').locator('dd')).toHaveText('Takes back your last action.');
+    // Hide marks: its line in sight, and the rest of what it said on a tap of the entry, every word of it
+    const hide = entry('Hide marks');
+    await expect(hide.locator('.legend-line')).toHaveText('Hides every pencil mark and candidate on the board, and erases nothing.');
+    await expect(hide.locator('.legend-line')).toBeVisible();
+    await expect(hide.locator('.legend-more')).toBeHidden();
+    await expect(hide.getByRole('button', { name: 'Hide marks' })).toHaveAttribute('aria-expanded', 'false');
+    await hide.getByRole('button', { name: 'Hide marks' }).click();
+    await expect(hide.getByRole('button', { name: 'Hide marks' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(hide.locator('.legend-more p').last()).toBeVisible();
+    await expect(hide.locator('dd')).toHaveText(
+      'Hides every pencil mark and candidate on the board, and erases nothing. Press it again and they are back. Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.',
+      { useInnerText: true }
+    );
+    const hint = entry('Hint');
+    await expect(hint.locator('.legend-line')).toHaveText('Names the technique for the next step.');
+    await hint.getByRole('button', { name: 'Hint', exact: true }).click();
+    await expect(hint.locator('.legend-more p')).toBeVisible();
+    await expect(hint.locator('dd')).toHaveText('Names the technique for the next step. It shows the step itself only if you ask.', { useInnerText: true });
     // Swap and Hide marks wear their buttons' own icons
-    await expect(list.locator('dt').nth(4).locator('svg.swap-icon')).toBeVisible();
-    await expect(list.locator('dt').nth(5).locator('svg.eye-icon')).toBeVisible();
+    await expect(entry('Swap').locator('.key-copy svg.swap-icon')).toBeVisible();
+    await expect(entry('Hide marks').locator('.key-copy svg.eye-icon')).toBeVisible();
   });
 
   test('the top bar’s name is read once: its UI tile is a picture of the name beside it', async ({ page }) => {
@@ -2139,7 +2163,10 @@ test.describe('phone, 390 x 844', () => {
     await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).tap();
     const help = page.getByRole('dialog', { name: 'How to play sudokUI' });
     await expect(help.getByRole('heading', { level: 4 }).first()).toHaveText('What the buttons do');
-    await expect(help.locator('dl.button-help dt')).toHaveCount(13);
+    // the row's five in a group of their own, named by where the row is, and all thirteen the "?" listed are there
+    await expect(help.getByRole('group', { name: 'Under the number keys', exact: true }).locator('.legend-name')).toHaveText(['Undo', 'Redo', 'Erase', 'Swap', 'Hide marks']);
+    for (const name of ['Number keys', 'Undo', 'Redo', 'Erase', 'Swap', 'Hide marks', 'Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates'])
+      await expect(help.locator('.legend-name', { hasText: new RegExp(`^${name}$`) }), name).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // English has its words at 320 px
@@ -3962,7 +3989,11 @@ test.describe('feedback', () => {
   test('Info opens it too', async ({ page }) => {
     await openEasy(page);
     await page.getByRole('button', { name: /How to play|Info/ }).first().click();
-    await dialogOf(page, 'How to play sudokUI').getByRole('button', { name: 'Send feedback' }).click();
+    // the sentence with the link is in the help's last part, closed until it is asked for
+    const help = dialogOf(page, 'How to play sudokUI');
+    await expect(help.getByText('Send feedback', { exact: true })).toBeHidden();
+    await help.getByRole('button', { name: 'Offline and install' }).click();
+    await help.getByRole('button', { name: 'Send feedback' }).click();
     await expect(dialogOf(page, 'Send feedback')).toBeVisible();
     await expect(dialogOf(page, 'How to play sudokUI')).toHaveCount(0);
   });

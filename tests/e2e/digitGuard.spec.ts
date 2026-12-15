@@ -255,7 +255,12 @@ test('the Info dialog says what Digit mode does with several cells: nothing goes
   await open(page);
   await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
   const dialog = page.getByRole('dialog', { name: 'How to play sudokUI' });
-  await expect(dialog).toContainText(
+  // under Entry modes, a part of the help that opens on a tap: its first point
+  const point = dialog.locator('.help-part', { has: page.getByRole('heading', { name: 'Entry modes', exact: true }) }).locator('.help-points li').first();
+  await expect(point).toBeHidden();
+  await dialog.getByRole('button', { name: 'Entry modes', exact: true }).click();
+  await expect(point).toBeVisible();
+  await expect(point).toHaveText(
     'Digit places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in.'
   );
 });

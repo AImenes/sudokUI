@@ -438,11 +438,17 @@ describe('the words', () => {
     expect(names.slice(0, 6)).toEqual(['Number keys', 'Undo', 'Redo', 'Erase', 'Swap', 'Hide marks']);
     const entry = BUTTONS.find((b) => b.name === 'Hide marks')!;
     expect(entry.assist).toBeUndefined();
-    expect(entry.text).toContain('erases nothing');
+    // its line says that nothing is erased, and the rest, a tap away, how the marks come back
+    expect(entry.line).toBe('Hides every pencil mark and candidate on the board, and erases nothing.');
+    expect(entry.more).toEqual([
+      'Press it again and they are back.',
+      'Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.'
+    ]);
+    expect(entry.word).toBe('Hide||the button that hides the marks');
     const ui = { nb: (await import('../src/content/locales/ui.nb')).default, es: (await import('../src/content/locales/ui.es')).default } as Record<string, Record<string, string>>;
     const key = 'Hide every pencil mark and candidate, or show them again (nothing is erased)';
     for (const lang of ['nb', 'es']) {
-      for (const k of ['Hide marks', 'Marks hidden', 'Hide||the button that hides the marks', entry.text, key, 'Row {row}, column {col}: empty, marks hidden.']) expect(ui[lang][k], `${lang}: ${k}`).toBeTruthy();
+      for (const k of ['Hide marks', 'Marks hidden', 'Hide||the button that hides the marks', entry.line, ...entry.more!, key, 'Row {row}, column {col}: empty, marks hidden.']) expect(ui[lang][k], `${lang}: ${k}`).toBeTruthy();
       // the button's word is one short word, and its name holds it (a label a voice user can say)
       const word = ui[lang]['Hide||the button that hides the marks'];
       expect(word).not.toContain(' ');
