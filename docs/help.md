@@ -76,7 +76,9 @@ media queries (`useMedia`):
 - The level's badge is a button that opens New game (new-game.md), and
   the legend says so at both ends: "Tap the level to open New game."
   under Level and rating, hidden or told, and "The level at the top of
-  the screen opens it too." under New.
+  the screen opens it too." under New. New's second sentence there is
+  the menu's "Aim for a rating" (new-game.md): "There, "Aim for a rating"
+  finds a puzzle of the level and the rating you set."
 - The mode in use is the filled one, and the theme button shows the look
   a press goes to, as the bar's does (`themeIcon`, which `App.tsx` wears
   too).

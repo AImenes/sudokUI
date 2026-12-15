@@ -57,7 +57,8 @@ messages get through). Every rated puzzle but the answer is reported back
 and pooled — a background search for an X-Wing puzzle, rated in full, also
 stocks the Easy pool it stumbled over. An urgent request, from a waiting
 player, has a worker of its own, rates only as far as its target and
-serves seeds first.
+serves seeds first. A search for a rating (New game's "Aim for a
+rating", docs/new-game.md) runs there too, its candidates rated in full.
 
 ## State (`src/state/`) — zustand stores
 

@@ -115,8 +115,10 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   Playing, Hints & practice, Daily puzzle, Privacy), which rows each
   holds, how a card is drawn and what it gives way to on a narrow or
   zoomed phone (the owner's decision of December 2026).
-- [new-game.md](new-game.md): the New game menu in three parts under
-  headings (Today, Pick a level, Your own puzzle): the daily's and the
+- [new-game.md](new-game.md): the New game menu in four parts under
+  headings (Today, Pick a level, Aim for a rating, Your own puzzle): the
+  measured spread of each level's ratings, the dial, its chart and the
+  search of Aim for a rating, the daily's and the
   advent calendar's large buttons with their drawings and how the day
   chooses them, the levels' list with sudokUI's two ranges under their
   levels, the four tiles and the one door into Import, Surprise me's

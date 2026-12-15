@@ -168,6 +168,16 @@ uniqueness step. Every pool entry whose path takes none carries its own
 rating as the one without uniqueness, so the pools serve both kinds of
 player from the same generation.
 
+A third kind of request aims for a rating (New game's "Aim for a rating",
+docs/new-game.md): `serveAim` rates every candidate in full, as a top-up
+does, pools them, reports each puzzle nearer the aim than any before it,
+and answers with the first of the level asked for (or of any) that is
+fit for its level and rated within ten of the aim. It has no end of its
+own: the menu cancels it after a minute, when the player stops it, or
+when it closes. `scripts/measure-ratings.ts` measured where each level's
+ratings lie, which is what an aim may ask for; `scripts/bench-aim.ts`
+measures how long such a search takes.
+
 ## Nothing repeats
 
 Pools hold eight puzzles per band and per technique in localStorage, and
