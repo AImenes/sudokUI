@@ -110,7 +110,7 @@ test('the New dialog does not promise unique rectangles to a player without uniq
   await page.goto(`/p/${WAPO}`);
   await expect(page.locator('svg.board')).toBeVisible();
   await page.getByRole('button', { name: /New/ }).first().click();
-  const hard = page.getByRole('dialog', { name: 'New game' }).locator('.level-btn.level-hard');
+  const hard = page.getByRole('dialog', { name: 'New game' }).locator('.level-row[data-level="Hard"]');
   await expect(hard).toContainText('fish, wings and kites');
   await expect(hard).not.toContainText('unique rectangles');
 });

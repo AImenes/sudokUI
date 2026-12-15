@@ -2119,11 +2119,11 @@ describe('the privacy page', () => {
   });
 
   it('says what Scan does with the camera and a picture, in every language', () => {
-    /** the heading, the two ways in, where it is read, that it is neither sent nor kept, and when the camera turns off */
+    /** the heading, the two ways in (the camera by New's tile or by Import's button), where it is read, that it is neither sent nor kept, and when the camera turns off */
     const SCAN = {
-      en: ['Scan: the camera and a picture you choose', '“Photo or file”', '“Use the camera”', '“Snap”', 'The picture is read on your device by the app’s own code and is never sent', 'it is not kept', 'in memory while you check', 'The camera turns off once the digits read are on the board, when you press Cancel and when the dialog closes', 'Scanning sends no line of its own'],
-      nb: ['Skann: kameraet og et bilde du velger', '«Bilde eller fil»', '«Bruk kameraet»', '«Ta bilde»', 'Bildet leses på enheten din av appens egen kode og sendes aldri', 'det beholdes ikke', 'i minnet mens du sjekker', 'Kameraet slås av så snart sifrene som ble lest, står på brettet, når du trykker Avbryt og når vinduet lukkes', 'Skanning sender ingen egen linje'],
-      es: ['Escanear: la cámara y una imagen que eliges', '«Foto o archivo»', '«Usar la cámara»', '«Hacer foto»', 'La imagen se lee en tu dispositivo con el propio código de la app y nunca se envía', 'tampoco se guarda', 'en memoria mientras revisas', 'La cámara se apaga en cuanto las cifras leídas están en el tablero, al pulsar Cancelar y al cerrarse el cuadro', 'Escanear no envía ninguna línea propia']
+      en: ['Scan: the camera and a picture you choose', '“Photo or file”', 'only when you tap “Camera” under New or “Use the camera” in Import', '“Snap”', 'The picture is read on your device by the app’s own code and is never sent', 'it is not kept', 'in memory while you check', 'The camera turns off once the digits read are on the board, when you press Cancel and when the dialog closes', 'Scanning sends no line of its own'],
+      nb: ['Skann: kameraet og et bilde du velger', '«Bilde eller fil»', 'bare når du trykker «Kamera» under Ny eller «Bruk kameraet» i Importer', '«Ta bilde»', 'Bildet leses på enheten din av appens egen kode og sendes aldri', 'det beholdes ikke', 'i minnet mens du sjekker', 'Kameraet slås av så snart sifrene som ble lest, står på brettet, når du trykker Avbryt og når vinduet lukkes', 'Skanning sender ingen egen linje'],
+      es: ['Escanear: la cámara y una imagen que eliges', '«Foto o archivo»', 'solo cuando tocas «Cámara» en Nuevo o «Usar la cámara» en Importar', '«Hacer foto»', 'La imagen se lee en tu dispositivo con el propio código de la app y nunca se envía', 'tampoco se guarda', 'en memoria mientras revisas', 'La cámara se apaga en cuanto las cifras leídas están en el tablero, al pulsar Cancelar y al cerrarse el cuadro', 'Escanear no envía ninguna línea propia']
     };
     for (const lang of HOME_LANGS) {
       const section = PRIVACY[lang].sections.find((s) => s.heading === SCAN[lang][0]);
@@ -2134,9 +2134,13 @@ describe('the privacy page', () => {
     // the buttons it names are the dialog's own, in each language
     expect(NB['Photo or file']).toBe('Bilde eller fil');
     expect(NB['Use the camera']).toBe('Bruk kameraet');
+    expect(NB.Camera).toBe('Kamera');
+    expect([NB.New, NB.Import]).toEqual(['Ny', 'Importer']);
     expect(NB.Snap).toBe('Ta bilde');
     expect(ES['Photo or file']).toBe('Foto o archivo');
     expect(ES['Use the camera']).toBe('Usar la cámara');
+    expect(ES.Camera).toBe('Cámara');
+    expect([ES.New, ES.Import]).toEqual(['Nuevo', 'Importar']);
     expect(ES.Snap).toBe('Hacer foto');
   });
 

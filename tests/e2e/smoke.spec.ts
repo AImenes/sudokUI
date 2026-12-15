@@ -1177,7 +1177,9 @@ test.describe('scanning from New game', () => {
     await page.getByRole('button', { name: /New/ }).first().click();
     const dialog = page.getByRole('dialog', { name: 'New game' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText('Or scan a photo of one')).toBeVisible();
+    // under "Your own puzzle", as a tile of its own (how it reads a file is tests/e2e/newGame.spec.ts)
+    const own = dialog.getByRole('region', { name: 'Your own puzzle' });
+    await expect(own.getByRole('button', { name: /^Photo or file/ })).toBeVisible();
     await expect(dialog.locator('input[type=file]')).toHaveCount(1);
   });
 });
@@ -3810,7 +3812,7 @@ test.describe('a puzzle being typed in', () => {
   /** opens custom entry from New game and types the first n givens of EASY */
   const typeIn = async (page: Page, n: number) => {
     await page.locator('.menu-row button', { hasText: 'New' }).click();
-    await page.getByRole('button', { name: /^Custom/ }).click();
+    await page.getByRole('button', { name: /^Type it in/ }).click();
     await expect(panel(page)).toBeVisible();
     const givens = [...EASY].map((ch, i) => (ch === '.' ? -1 : i)).filter((i) => i >= 0).slice(0, n);
     for (const cell of givens) {

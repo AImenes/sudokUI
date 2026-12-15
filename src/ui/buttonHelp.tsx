@@ -7,7 +7,7 @@
 import React from 'react';
 import { msg, Translator } from '../content/i18n';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
-import { useGame, type EntryMode } from '../state/gameStore';
+import { useGame, useRatingHidden, type EntryMode } from '../state/gameStore';
 import { useSettings, type Theme } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
 import { lookAvailable } from '../content/season';
@@ -342,7 +342,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const won = useGame((s) => s.won);
   const paused = useGame((s) => s.paused);
   const rating = useShownRating();
-  const hideRating = useSettings((s) => s.hideRating);
+  const hideRating = useRatingHidden();
   const showTimer = useSettings((s) => s.showTimer);
   const shown = useShownTheme();
   // the Christmas look is in the button's round in its season (App.tsx)

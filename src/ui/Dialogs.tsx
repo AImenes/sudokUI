@@ -14,11 +14,12 @@ import {
   hasManualMarks,
   markSlip,
   stepMatchesSolution,
+  useRatingHidden,
   type ContractAsker
 } from '../state/gameStore';
 import { findAllSteps } from '../engine/humanSolver';
 import { Step } from '../engine/steps';
-import { Level, LevelPick, PICKS, Tech, TECHS, SOLVE_ORDER, hintOrder } from '../engine/ratings';
+import { Level, LevelPick, LEVELS, PICKS, pickLevel, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE, Tech, TECHS, SOLVE_ORDER, hintOrder } from '../engine/ratings';
 import { requestPuzzle, takePoolEntry, levelPoolKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
 import type { PoolEntry } from '../engine/worker';
 import { useStats, gameSummary, dailyStreak } from '../state/stats';
@@ -50,7 +51,10 @@ import { PRIVACY_URL } from '../content/staticRoutes';
 import { WHY } from '../content/why';
 import { useLearnLocale } from './useLearnLocale';
 import type { LearnLocale } from '../content/learnLocale';
-import { BAND_LEADS, BAND_NOTES, rangeOf } from '../content/rating';
+import { BAND_LEADS, BAND_NOTES, rangeOf, TABLE_ORDER } from '../content/rating';
+import { calendarOffer } from '../content/season';
+import { DailyDrawing, AdventMotif, AdventDoor } from './TodayArt';
+import { BRAND } from './brand';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
 import { ratingNote } from './ratingNote';
@@ -65,6 +69,8 @@ interface GenState {
   label: GenRequest;
   attempts: number;
   handle: GenerationHandle;
+  /** the level asked for is not to be told (Surprise me): the dialog names none */
+  secret: boolean;
 }
 
 /**
@@ -107,16 +113,21 @@ export function useNewGame() {
    * Starts a game of a level or a technique's practice. With `setAside`
    * (a Learn page's Practice link, opened from outside) the game under
    * way goes aside first, at the moment the new one lands, as for any
-   * link (src/ui/links.ts).
+   * link (src/ui/links.ts). With `secret` (Surprise me) the game keeps
+   * its difficulty hidden by a mark of its own (gameStore.ts,
+   * GameInfo.secret), and nothing said on the way names the level.
    */
-  const start = async (req: GenRequest, { setAside = false } = {}) => {
+  const start = async (req: GenRequest, { setAside = false, secret = false } = {}) => {
     const key = poolKeyOf(req);
     // named in the player's language where it is shown (GeneratingDialog)
     const label: GenRequest = req;
     const begin = ({ puzzle, score, level, plain }: PoolEntry) => {
       // the rating without uniqueness, where the worker worked it out, shown at once (playerRating.ts)
       if (plain) useGame.getState().setPlainRating(puzzle, plain);
-      const go = () => startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null);
+      const go = () => {
+        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null);
+        if (secret) useGame.getState().keepSecret();
+      };
       if (setAside) useGame.getState().openOver(() => (go(), true));
       else go();
     };
@@ -143,7 +154,7 @@ export function useNewGame() {
       { urgent: true, onProgress: (attempts) => setGenState((g) => (g ? { ...g, attempts } : g)) }
     );
     // the dialog only once the wait is noticeable: a seed answers in milliseconds
-    const show = setTimeout(() => setGenState({ label, attempts: 0, handle }), 250);
+    const show = setTimeout(() => setGenState({ label, attempts: 0, handle, secret }), 250);
     const entry = await promise;
     clearTimeout(show);
     setGenState(null);
@@ -162,9 +173,11 @@ export function useNewGame() {
       const t = translator();
       useGame.setState({
         notice:
-          req.kind === 'level'
-            ? t('No {level} puzzle could be found this time. Please try again', { level: t.level(req.level) })
-            : t('No {name} practice could be found this time. Please try again', { name: t.tech(req.tech) })
+          req.kind === 'tech'
+            ? t('No {name} practice could be found this time. Please try again', { name: t.tech(req.tech) })
+            : secret
+              ? t('No puzzle could be found this time. Please try again')
+              : t('No {level} puzzle could be found this time. Please try again', { level: t.level(req.level) })
       });
     }
     cancelled.current = false;
@@ -194,90 +207,285 @@ const levelDescription = (loc: LearnLocale | undefined, level: LevelPick, t: Tra
 const MODE_LABELS = new Set([msg('with automatic candidates'), msg('with your own marks'), msg('on paper')]);
 const modeLabel = (t: Translator, mode: SolveMode) => (MODE_LABELS.has(MODE_LABEL[mode]) ? t(MODE_LABEL[mode]) : MODE_LABEL[mode]);
 
+/** the scores a row of the menu covers; a pick's row is drawn under its level, so it says its own range alone: "up to 400" */
+const rowRange = (pick: LevelPick, t: Translator) => {
+  const upTo = (n: number) => t('up to {n}', { n });
+  const above = (n: number) => t('above {n}', { n });
+  if (pick === 'Beginner') return upTo(BEGINNER_MAX_SCORE);
+  if (pick === 'Nightmare') return above(NIGHTMARE_MIN_SCORE);
+  return rangeOf(pick, t.level, upTo, above, t('no limit||the scores of Extreme'));
+};
+
+/**
+ * The way into bringing a puzzle of one's own, said by whoever opens the
+ * Import dialog (App.tsx, openImport): pasted text, a photo or file, the
+ * camera. New's Paste tile says `paste`, and the dialog opens with its
+ * text box focused; New's own tiles read a photo, a file and the camera
+ * where they stand (useScan), so nothing says the other two yet: they are
+ * here for the Import dialog's redesign to answer.
+ */
+export type ImportWay = 'paste' | 'file' | 'camera';
+
+// The icons of "Your own puzzle", drawn in the text's colour, in the
+// family of the edit row's (buttonHelp.tsx, SwapIcon): a cell with a
+// digit and the cursor after it, a clipboard holding a row of digits, a
+// picture, a camera.
+const ownIcon = (children: React.ReactNode) => (
+  <svg className="own-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </g>
+  </svg>
+);
+const TypeIcon = () =>
+  ownIcon(
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="M8.6 10l2.4-1.8v7.6M8.6 15.8h4.8M16 8v8" />
+    </>
+  );
+const PasteIcon = () =>
+  ownIcon(
+    <>
+      <path d="M9 5H7.5A2.5 2.5 0 0 0 5 7.5v11A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-11A2.5 2.5 0 0 0 16.5 5H15" />
+      <rect x="9" y="3" width="6" height="4" rx="1.5" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="8.8" cy="12" r="1.2" />
+        <circle cx="12" cy="12" r="1.2" />
+        <circle cx="15.2" cy="12" r="1.2" />
+        <circle cx="8.8" cy="16.3" r="1.2" />
+        <circle cx="12" cy="16.3" r="1.2" />
+      </g>
+    </>
+  );
+const PhotoIcon = () =>
+  ownIcon(
+    <>
+      <rect x="3" y="4.5" width="18" height="15" rx="3.5" />
+      <path d="M3.6 16.2l4.6-4.4 3.6 3.4 2.5-2.3 6.1 5.4" />
+      <circle cx="15.8" cy="9" r="1.4" fill="currentColor" stroke="none" />
+    </>
+  );
+const CameraIcon = () =>
+  ownIcon(
+    <>
+      <path d="M4.5 7.5h2.6l1.5-2.5h6.8l1.5 2.5h2.6a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z" />
+      <circle cx="12" cy="13.3" r="3.6" />
+    </>
+  );
+
+/**
+ * The New game menu (the owner, December 2026: "The New menu is not so
+ * pretty now. Just a random list. Can this get a natural facelift that is
+ * easier to read?"), in parts under small headings, read from top to
+ * bottom:
+ *
+ * - Today: the game kept aside, when there is one, then the daily and, in
+ *   its season, the advent calendar, two large buttons side by side, each
+ *   over its own drawing with the day on it (TodayArt.tsx). Out of season
+ *   the daily has the row to itself (src/content/season.ts, calendarOffer).
+ * - Pick a level: HoDoKu's five levels in one list, Beginner and
+ *   Nightmare, sudokUI's own ranges, under the levels they lie in; and
+ *   Surprise me in the heading's row, whose game keeps its level secret
+ *   (gameStore.ts, GameInfo.secret).
+ * - Your own puzzle: typed in, pasted (the Import dialog, opened at its
+ *   text box), or read from a photo, a file or the camera where the tile
+ *   stands (useScan, as ScanControls reads them).
+ */
 export function NewGameDialog({
   onClose,
   onStart,
+  onSurprise,
   onCustom,
   onDaily,
-  advent = null,
+  today,
   onAdvent,
-  onKept
+  onKept,
+  onImport
 }: {
   onClose: () => void;
   onStart: (level: LevelPick) => void;
+  /** Surprise me: a game of this pick, its level kept secret */
+  onSurprise: (level: LevelPick) => void;
   onCustom: () => void;
   onDaily: () => void;
-  /** the advent calendar (src/content/season.ts, calendarOpen): there from 1 November to 31 December, its doors opening from 1 December ('open'; 'soon' before), nothing otherwise */
-  advent?: 'open' | 'soon' | null;
-  onAdvent?: () => void;
+  /** the player's local day (useToday): what the calendar offers on it, and which drawings the two buttons wear */
+  today: string;
+  onAdvent: () => void;
   /** a game under way kept aside (src/ui/links.ts): offered back here too, so it is reachable when its note is put away */
   onKept?: () => void;
+  /** the Import dialog, by a way in */
+  onImport: (via: ImportWay) => void;
 }) {
   const t = useT();
   const loc = useLearnLocale();
   const useUniqueness = useSettings((s) => s.useUniqueness);
+  const offer = calendarOffer(today);
+  const scan = useScan(onClose);
+  const file = useRef<HTMLInputElement>(null);
+  const id = React.useId();
+  // the camera's picture, or why a photo could not be read, comes under
+  // the tiles at the foot of the dialog: brought into view, so a tile's
+  // press is never answered out of sight, and again as the picture takes
+  // its size once the camera delivers (Snap is under it)
+  const answer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = answer.current;
+    if (!el || !(scan.camera || scan.scanError)) return;
+    const show = () => el.scrollIntoView?.({ block: 'nearest' });
+    show();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(show);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [scan.camera, scan.scanError]);
+
+  const row = (level: LevelPick, nested = false) => (
+    <button className={`level-row${nested ? ' nested' : ''}`} data-level={level} onClick={() => onStart(level)}>
+      <span className="level-dot" aria-hidden="true" />
+      <span className="level-name">
+        <strong>{t.level(level)}</strong>
+        {/* a range of sudokUI's own, inside the level above it */}
+        {nested && <span className="own-tag">{BRAND.join('')}</span>}
+      </span>
+      <span className="level-range">{rowRange(level, t)}</span>
+      <span className="level-line">{levelDescription(loc, level, t, useUniqueness)}</span>
+    </button>
+  );
+  const tiles = scan.canCamera ? 4 : 3;
+  const surpriseLine = t('{surprise}: any level, kept secret. Switch off "{setting}" in {settings} to see it', {
+    surprise: t('Surprise me'),
+    setting: t('Hide difficulty while playing'),
+    settings: t('Settings')
+  });
+
   return (
-    <Modal title={t('New game')} onClose={onClose}>
-      <div className="level-list">
+    <Modal title={t('New game')} onClose={onClose} className="new-dialog">
+      <section className="new-section" aria-labelledby={`${id}today`}>
+        <h4 className="new-heading" id={`${id}today`}>
+          {t('Today||the heading over the daily puzzle and the advent calendar')}
+        </h4>
         {onKept && (
-          <button className="level-btn" onClick={onKept}>
+          <button className="new-kept" onClick={onKept}>
             <strong>{t('Back to your game in progress')}</strong>
             <span>{t('Kept as you left it when another game opened over it')}</span>
           </button>
         )}
-        <button className="level-btn daily" onClick={onDaily}>
-          <strong>{t('Daily puzzle')}</strong>
-          <span>
-            {t('One shared puzzle per day. Everyone in the world gets this exact board today, so compare times with your friends')}
-          </span>
-        </button>
-        {advent && onAdvent && (
-          <button className="level-btn advent" onClick={onAdvent}>
-            <strong>🎄 {t('Advent calendar')}</strong>
-            <span>
-              {advent === 'open'
-                ? t('A door a day from 1 to 24 December, each a little harder than the one before, the same puzzle for everyone')
-                : t('Its doors open from 1 December: a door a day until Christmas Eve')}
+        <div className={`today-cards${offer ? '' : ' alone'}`}>
+          <button className="today-card daily" onClick={onDaily}>
+            <DailyDrawing date={today} locale={t.locale} />
+            <span className="today-text">
+              <strong>{t('Daily puzzle')}</strong>
+              <span>{t('One shared puzzle a day, the same board for everyone')}</span>
             </span>
           </button>
-        )}
-        <button
-          className="level-btn surprise"
-          onClick={() => onStart(PICKS[Math.floor(Math.random() * PICKS.length)])}
-        >
-          <strong>{t('Surprise me')}</strong>
-          <span>
-            {t('Any difficulty. Enable "{setting}" in {settings} for the full mystery', {
-              setting: t('Hide difficulty while playing'),
-              settings: t('Settings')
-            })}
-          </span>
-        </button>
-        {PICKS.map((level) => (
-          <button
-            key={level}
-            className={`level-btn level-${level.toLowerCase()}`}
-            onClick={() => onStart(level)}
-          >
-            <strong>
-              {t.level(level)}
-              <span className="level-range">
-                {' · '}
-                {rangeOf(level, t.level, (n) => t('up to {n}', { n }), (n) => t('above {n}', { n }), t('no limit||the scores of Extreme'))}
+          {offer && (
+            <button className="today-card advent" onClick={onAdvent}>
+              <AdventMotif date={today} />
+              <AdventDoor date={today} locale={t.locale} />
+              <span className="today-text">
+                <strong>{t('Advent calendar')}</strong>
+                <span>
+                  {offer === 'open'
+                    ? t('A door a day, 1 to 24 December: each a little harder, the same for everyone')
+                    : t('Its doors open from 1 December: a door a day until Christmas Eve')}
+                </span>
               </span>
-            </strong>
-            <span>{levelDescription(loc, level, t, useUniqueness)}</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className="new-section" aria-labelledby={`${id}level`}>
+        <div className="new-heading-row">
+          <h4 className="new-heading" id={`${id}level`}>
+            {t('Pick a level')}
+          </h4>
+          <button className="surprise-btn" aria-describedby={`${id}surprise`} onClick={() => onSurprise(PICKS[Math.floor(Math.random() * PICKS.length)])}>
+            <span className="surprise-die" aria-hidden="true">
+              🎲
+            </span>
+            {t('Surprise me')}
           </button>
-        ))}
-        <button className="level-btn" onClick={onCustom}>
-          <strong>{t('Custom')}</strong>
-          <span>
-            {t('Type in a puzzle from a newspaper or book. sudokUI checks it has exactly one solution and rates it before you play')}
-          </span>
-        </button>
-      </div>
-      <h4 className="setting-group">{t('Or scan a photo of one')}</h4>
-      <ScanControls onDone={onClose} />
+        </div>
+        {/* the button's line, for the eye (a long word may break at its
+            syllables on a narrow phone) and, whole, as what a screen reader
+            is told of the button */}
+        <p className="new-note surprise-note">{softHyphens(surpriseLine)}</p>
+        <span id={`${id}surprise`} hidden>
+          {surpriseLine}
+        </span>
+        <ul className="level-rows">
+          {LEVELS.map((level) => {
+            const own = TABLE_ORDER.filter((p) => p !== level && pickLevel(p) === level);
+            return (
+              <li key={level} className={own.length > 0 ? 'has-own' : undefined}>
+                {row(level)}
+                {own.length > 0 && (
+                  <ul>
+                    {own.map((p) => (
+                      <li key={p}>{row(p, true)}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="new-note">
+          {t('The five levels are HoDoKu’s. {beginner} and {nightmare} are sudokUI’s own ranges inside {easy} and {extreme}', {
+            beginner: t.level('Beginner'),
+            nightmare: t.level('Nightmare'),
+            easy: t.level('Easy'),
+            extreme: t.level('Extreme')
+          })}
+        </p>
+      </section>
+
+      <section className="new-section" aria-labelledby={`${id}own`}>
+        <h4 className="new-heading" id={`${id}own`}>
+          {t('Your own puzzle')}
+        </h4>
+        <div className="own-tiles" data-tiles={tiles}>
+          <button className="own-tile" onClick={onCustom}>
+            <TypeIcon />
+            <strong>{t('Type it in')}</strong>
+            <span>{t('On an empty board')}</span>
+          </button>
+          <button className="own-tile" onClick={() => onImport('paste')}>
+            <PasteIcon />
+            <strong>{t('Paste')}</strong>
+            <span>{t('A puzzle string, a pencil-mark grid or a link')}</span>
+          </button>
+          <button className="own-tile" onClick={() => file.current?.click()} disabled={scan.busy} aria-busy={scan.busy || undefined}>
+            <PhotoIcon />
+            <strong>{scan.busy ? t('Reading…') : t('Photo or file')}</strong>
+            <span>{t('A printed puzzle, read from a picture')}</span>
+          </button>
+          {scan.canCamera && (
+            <button className="own-tile" onClick={() => void scan.openCamera()} disabled={scan.busy || !!scan.camera}>
+              <CameraIcon />
+              <strong>{t('Camera')}</strong>
+              <span>{t('Aim it at a printed puzzle')}</span>
+            </button>
+          )}
+        </div>
+        <input ref={file} type="file" accept="image/*" hidden onChange={scan.onFile} />
+        <div ref={answer}>
+          {scan.camera && (
+            <>
+              <p className="dialog-note">{t(SCAN_NOTE)}</p>
+              {scan.cameraView}
+            </>
+          )}
+          {scan.scanError && <p className="dialog-error">{scan.scanError}</p>}
+        </div>
+        <p className="new-note">
+          {t(
+            'From a newspaper, a book or a screen. sudokUI checks that it has exactly one solution and rates it before you play; the digits of a photo land on the board first, the scanner’s doubts in red, for you to check'
+          )}
+        </p>
+      </section>
     </Modal>
   );
 }
@@ -664,12 +872,19 @@ export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?
   );
 }
 
+/** what the scan reads, and what becomes of it (ScanControls, and the camera's view in New game) */
+const SCAN_NOTE = msg(
+  "Printed puzzles: a newspaper, a book, a screen. Fill the frame with the grid; a tilt, a turn or a mirror image is read anyway. The digits land on the board with the scanner's doubts in red, for you to check before playing."
+);
+
 /**
- * Scan a photo of a printed puzzle (src/scan): a file (the phone offers
- * the camera or the library) or a live camera frame. The digits land on
- * the custom-entry board for checking; `onDone` closes the dialog.
+ * Scanning a photo of a printed puzzle (src/scan): a file (the phone
+ * offers the camera or the library) or a live camera frame. The digits
+ * land on the custom-entry board for checking; `onDone` closes the dialog.
+ * The reading, its busy state and its errors are one thing, worn by the
+ * Import dialog's two buttons (ScanControls) and by New game's two tiles.
  */
-export function ScanControls({ onDone }: { onDone: () => void }) {
+function useScan(onDone: () => void) {
   const loadScan = useGame((s) => s.loadScan);
   const [busy, setBusy] = useState(false);
   const [scanError, setScanError] = useState('');
@@ -748,36 +963,41 @@ export function ScanControls({ onDone }: { onDone: () => void }) {
       setScanError(t('The photo could not be read.'));
     }
   };
+  /** a file chosen: read it; the box is emptied, so the same file chosen again is read again */
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (f) void scan(f);
+  };
+  /** the camera's picture with Snap and Cancel under it, while the camera is open */
+  const cameraView = camera && (
+    <div className="scan-camera">
+      <video ref={video} autoPlay playsInline muted />
+      <div className="hint-actions">
+        <button onClick={snap} disabled={busy}>
+          {busy ? t('Reading…') : t('Snap')}
+        </button>
+        <button className="ghost" onClick={closeCamera}>
+          {t('Cancel')}
+        </button>
+      </div>
+    </div>
+  );
+  return { busy, scanError, camera, canCamera, openCamera, onFile, cameraView };
+}
+
+export function ScanControls({ onDone }: { onDone: () => void }) {
+  const { busy, scanError, camera, canCamera, openCamera, onFile, cameraView } = useScan(onDone);
+  const t = useT();
   return (
     <>
-      <p className="dialog-note">
-        {t("Printed puzzles: a newspaper, a book, a screen. Fill the frame with the grid; a tilt, a turn or a mirror image is read anyway. The digits land on the board with the scanner's doubts in red, for you to check before playing.")}
-      </p>
+      <p className="dialog-note">{t(SCAN_NOTE)}</p>
       {camera ? (
-        <div className="scan-camera">
-          <video ref={video} autoPlay playsInline muted />
-          <div className="hint-actions">
-            <button onClick={snap} disabled={busy}>
-              {busy ? t('Reading…') : t('Snap')}
-            </button>
-            <button className="ghost" onClick={closeCamera}>
-              {t('Cancel')}
-            </button>
-          </div>
-        </div>
+        cameraView
       ) : (
         <div className="hint-actions">
           <label className="file-btn">
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (f) scan(f);
-              }}
-            />
+            <input type="file" accept="image/*" hidden onChange={onFile} />
             📷 {busy ? t('Reading…') : t('Photo or file')}
           </label>
           {canCamera && (
@@ -792,8 +1012,12 @@ export function ScanControls({ onDone }: { onDone: () => void }) {
   );
 }
 
-export function ImportDialog({ onClose }: { onClose: () => void }) {
+export function ImportDialog({ onClose, via }: { onClose: () => void; /** the way in, where the opener says one (ImportWay): `paste` opens with the text box focused, ready for the paste */ via?: ImportWay }) {
   const importPuzzle = useGame((s) => s.importPuzzle);
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (via === 'paste') box.current?.focus();
+  }, [via]);
   const importText = useGame((s) => s.importText);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
@@ -810,7 +1034,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   // worked out as soon as it is pasted, so Reveal shows it at once, and
   // shown only once asked for (importRating.ts)
   const rating = useImportRating(text);
-  const ratingHidden = useSettings((s) => s.hideRating);
+  const ratingHidden = useRatingHidden();
   // "Reveal rating" pressed: the rating shows, for this puzzle and for each
   // one pasted after it, until the dialog closes
   const [revealed, setRevealed] = useState(false);
@@ -944,6 +1168,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         )}
       </p>
       <textarea
+        ref={box}
         rows={3}
         value={text}
         onChange={(e) => {
@@ -1562,12 +1787,25 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   );
 }
 
-export function GeneratingDialog({ label, attempts, onCancel }: { label: GenRequest; attempts: number; onCancel: () => void }) {
+export function GeneratingDialog({
+  label,
+  attempts,
+  onCancel,
+  secret = false
+}: {
+  label: GenRequest;
+  attempts: number;
+  onCancel: () => void;
+  /** the level is not to be told (Surprise me) */
+  secret?: boolean;
+}) {
   const t = useT();
   const heading =
-    label.kind === 'level'
-      ? t('Generating {level} puzzle', { level: t.level(label.level) })
-      : t('Generating {name} practice', { name: t.tech(label.tech) });
+    label.kind === 'tech'
+      ? t('Generating {name} practice', { name: t.tech(label.tech) })
+      : secret
+        ? t('Generating a surprise puzzle')
+        : t('Generating {level} puzzle', { level: t.level(label.level) });
   return (
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-modal="true" aria-label={heading}>

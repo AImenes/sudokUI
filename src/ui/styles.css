@@ -2885,17 +2885,9 @@ textarea {
   100% { opacity: 0; }
 }
 
-/* the daily wears a thin accent ring, the one appointment of the day */
-.level-btn.daily {
-  border: 1.5px solid var(--accent);
-}
-
-/* the advent calendar (src/ui/Advent.tsx): New's line for it in November
-   and December, and its 24 doors, four a row on a phone and as many as the
-   dialog holds beside them */
-.level-btn.advent {
-  border: 1.5px dashed var(--accent);
-}
+/* the advent calendar (src/ui/Advent.tsx): its 24 doors, four a row on a
+   phone and as many as the dialog holds beside them (New's button for it
+   in November and December is .today-card.advent, below) */
 
 .advent-doors {
   list-style: none;
@@ -2989,8 +2981,277 @@ textarea {
   color: var(--muted);
 }
 
+/* ---------- New game (Dialogs.tsx, NewGameDialog): Today, Pick a level,
+   Your own puzzle, each under a small heading ---------- */
+.modal.new-dialog {
+  width: min(540px, calc(100vw - 32px));
+}
+
+.new-section + .new-section {
+  margin-top: 20px;
+}
+
+.new-heading {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* a heading with a button at its right: Pick a level, and Surprise me */
+.new-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.new-heading-row .new-heading {
+  margin: 0;
+}
+
+.new-note {
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.new-note.surprise-note {
+  margin: 0 2px 10px;
+}
+
+/* the game kept aside, first of all */
+.new-kept {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
+  border-radius: 12px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.new-kept span {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.new-kept:hover,
+.own-tile:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+/* Today's two large buttons, side by side; out of the calendar's season
+   the daily has the row to itself (.alone). Each lies over its own
+   drawing (TodayArt.tsx), faded: the words stand at 4.5:1 or better
+   wherever they cross it, in every look (tests/e2e/newGame.spec.ts) */
+.today-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.today-cards.alone {
+  grid-template-columns: 1fr;
+}
+
+.today-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  min-height: 140px;
+  /* the foot of the button is the drawing's: the day's figures stand clear of the words */
+  padding: 13px 14px 58px;
+  border: 1.5px solid var(--card-edge);
+  border-radius: 16px;
+  background: var(--bg-soft);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* a wash of the button's own colour, from its top left corner */
+.today-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(140deg, var(--card-tint), transparent 72%);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.today-card:hover {
+  box-shadow: 0 0 0 1.5px var(--card-edge);
+}
+
+.today-card.daily {
+  --card-edge: var(--accent);
+  --card-tint: var(--accent);
+}
+
+/* the calendar's button wears Christmas colours in every look: pine,
+   holly berry, candle gold and snow, deeper on the light grounds */
+.today-card.advent {
+  --card-edge: #d2536a;
+  --card-tint: #2f9e63;
+  --pine: #5fbe88;
+  --berry: #ec7388;
+  --gold: #f3c655;
+  --snow: #d9e4f0;
+}
+
+:root[data-theme='light'] .today-card.advent,
+:root[data-theme='rose'] .today-card.advent {
+  --card-edge: #b3243f;
+  --card-tint: #1f8a4c;
+  --pine: #1c7a43;
+  --berry: #b3243f;
+  --gold: #946200;
+  --snow: #5f86b3;
+}
+
+.today-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.today-text strong {
+  font-size: 16.5px;
+  line-height: 1.2;
+}
+
+.today-text span {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.today-art {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* the daily's calendar, in the look's accent, at the button's lower right */
+.daily-art {
+  right: -4px;
+  bottom: -12px;
+  width: 88px;
+  height: 88px;
+  color: var(--accent);
+  opacity: 0.4;
+}
+
+.art-wash {
+  fill: currentColor;
+  fill-opacity: 0.16;
+}
+
+.art-band {
+  fill: var(--bg-soft);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.art-day {
+  fill: currentColor;
+  font-size: 37px;
+  font-weight: 800;
+}
+
+.art-month {
+  fill: currentColor;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* the calendar's motif, across the whole button, and the day's door at its lower right */
+.advent-motif {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+}
+
+.advent-door-art {
+  right: 10px;
+  bottom: -5px;
+  width: 54px;
+  height: 67px;
+  color: var(--gold);
+}
+
+/* (its outline and its threshold too, to their outer edge) */
+.art-ground {
+  fill: var(--bg-soft);
+  stroke: var(--bg-soft);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* (as faded as the words need, should they cross it: lighter on the dark grounds) */
+.art-faded {
+  opacity: 0.38;
+}
+
+:root[data-theme='light'] .art-faded,
+:root[data-theme='rose'] .art-faded {
+  opacity: 0.5;
+}
+
+.art-pine { fill: var(--pine); color: var(--pine); }
+.art-berry { fill: var(--berry); color: var(--berry); }
+.art-gold { fill: var(--gold); color: var(--gold); }
+.art-snow { fill: var(--snow); color: var(--snow); }
+/* a stroke alone: the wire the lights hang on */
+.art-line { fill: none; }
+
+/* alone, the daily is a wide button: its words at the left, the calendar
+   whole at the right */
+.today-cards.alone .today-card {
+  align-items: center;
+  min-height: 104px;
+  padding: 14px 128px 14px 16px;
+}
+
+.today-cards.alone .daily-art {
+  right: 16px;
+  top: 50%;
+  bottom: auto;
+  width: 104px;
+  height: 104px;
+  margin-top: -52px;
+}
+
 /* "Surprise me" carries a whisper of every difficulty colour */
-.level-btn.surprise {
+.surprise-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 14px 5px 10px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
+  border-radius: 20px;
   background:
     linear-gradient(
       100deg,
@@ -3002,11 +3263,392 @@ textarea {
       rgba(155, 116, 216, 0.16)
     ),
     var(--panel);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-/* muted text fails on the gradient */
-.level-btn.surprise span {
+.surprise-btn:hover {
+  border-color: var(--accent);
+}
+
+.surprise-die {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* the levels: one list, a row each, plain: a dot in the level's colour,
+   its name, its range, one line on what it asks */
+.level-rows,
+.level-rows ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.level-rows {
+  overflow: hidden;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.24));
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.level-rows > li + li {
+  border-top: 1px solid rgba(128, 128, 160, 0.2);
+}
+
+.level-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  column-gap: 0;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px 9px;
+  border: 0;
+  background: none;
   color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.level-row:hover {
+  background: var(--panel);
+}
+
+.level-row:focus-visible {
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+.level-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+/* the levels' colours as the top bar's badges wear them, and in the light
+   looks the gauge's mid tones (the badges' own inks are dark and alike there) */
+.level-row[data-level='Beginner'] { --dot: #6fd0cd; }
+.level-row[data-level='Easy'] { --dot: #7fd486; }
+.level-row[data-level='Medium'] { --dot: #b5d47f; }
+.level-row[data-level='Hard'] { --dot: #e6c74c; }
+.level-row[data-level='Unfair'] { --dot: #e8934a; }
+.level-row[data-level='Extreme'] { --dot: #ef7783; }
+.level-row[data-level='Nightmare'] { --dot: #b78ae8; }
+:root[data-theme='light'] .level-row[data-level='Beginner'],
+:root[data-theme='rose'] .level-row[data-level='Beginner'] { --dot: #1f9d99; }
+:root[data-theme='light'] .level-row[data-level='Easy'],
+:root[data-theme='rose'] .level-row[data-level='Easy'] { --dot: #3c9a46; }
+:root[data-theme='light'] .level-row[data-level='Medium'],
+:root[data-theme='rose'] .level-row[data-level='Medium'] { --dot: #93a82e; }
+:root[data-theme='light'] .level-row[data-level='Hard'],
+:root[data-theme='rose'] .level-row[data-level='Hard'] { --dot: #d9a40c; }
+:root[data-theme='light'] .level-row[data-level='Unfair'],
+:root[data-theme='rose'] .level-row[data-level='Unfair'] { --dot: #e2782a; }
+:root[data-theme='light'] .level-row[data-level='Extreme'],
+:root[data-theme='rose'] .level-row[data-level='Extreme'] { --dot: #cf3d4c; }
+:root[data-theme='light'] .level-row[data-level='Nightmare'],
+:root[data-theme='rose'] .level-row[data-level='Nightmare'] { --dot: #8a4fc7; }
+
+.level-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.level-range {
+  padding-left: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.level-line {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* Beginner under Easy and Nightmare under Extreme: sudokUI's own ranges
+   inside HoDoKu's levels, each drawn in from its level and joined to its
+   level's dot by a line that comes down and turns in to its own */
+.level-rows li li .level-row {
+  min-height: 44px;
+  padding-top: 5px;
+  padding-left: 38px;
+}
+
+.level-rows li.has-own > .level-row::after,
+.level-rows li li .level-row::before {
+  content: '';
+  position: absolute;
+  left: 18.25px;
+  border-left: 1.5px solid rgba(128, 128, 160, 0.55);
+}
+
+.level-rows li.has-own > .level-row::after {
+  top: 30px;
+  bottom: 0;
+}
+
+.level-rows li li .level-row::before {
+  top: 0;
+  width: 13px;
+  height: 15px;
+  border-bottom: 1.5px solid rgba(128, 128, 160, 0.55);
+  border-bottom-left-radius: 8px;
+}
+
+.own-tag {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid rgba(128, 128, 160, 0.45);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+/* Your own puzzle: equal tiles, two by two on a phone and all in a row
+   where there is room, each an icon, a name and a short line */
+.own-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.own-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 12px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.24));
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.own-tile:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.own-icon {
+  flex: none;
+  margin-bottom: 6px;
+}
+
+.own-tile strong {
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+
+.own-tile span {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* three tiles (no camera to offer): the last takes the row under the other two */
+.own-tiles[data-tiles='3'] .own-tile:last-child {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.new-dialog .scan-camera,
+.new-dialog .new-section > div > .dialog-note,
+.new-dialog .new-section > div > .dialog-error {
+  margin: 10px 0 0;
+}
+
+@media (min-width: 600px) {
+  .own-tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .own-tiles[data-tiles='3'] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .own-tiles[data-tiles='3'] .own-tile:last-child {
+    grid-column: auto;
+    min-height: 104px;
+  }
+
+  .today-card {
+    padding-bottom: 14px;
+    padding-right: 96px;
+  }
+
+  .advent-door-art {
+    bottom: 50%;
+    margin-bottom: -40px;
+  }
+
+  .daily-art {
+    bottom: 50%;
+    margin-bottom: -50px;
+  }
+}
+
+/* a finger's room */
+@media (pointer: coarse) {
+  .surprise-btn {
+    min-height: 44px;
+  }
+}
+
+/* a phone: the dialog gives its sides to the buttons */
+@media (max-width: 480px) {
+  .modal.new-dialog {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* a narrow phone, and any phone zoomed: the two large buttons one under
+   the other, each a wide button as the daily alone is */
+@media (max-width: 339.98px) {
+  .today-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .today-card {
+    min-height: 96px;
+    padding-right: 84px;
+    padding-bottom: 13px;
+  }
+
+  .today-cards.alone .today-card {
+    padding: 13px 84px 13px 14px;
+  }
+
+  .daily-art,
+  .today-cards.alone .daily-art {
+    right: -4px;
+    top: auto;
+    bottom: -12px;
+    width: 88px;
+    height: 88px;
+    margin: 0;
+  }
+}
+
+/* zoomed to 150% or more (under 280 px), as Settings does: more of the
+   screen, less padding, a tile and a button to a row, a level's range
+   under its name, and words that break rather than leave their button */
+@media (max-width: 279.98px) {
+  .modal.new-dialog {
+    width: calc(100vw - 16px);
+    padding: 16px 12px;
+  }
+
+  .today-card,
+  .today-cards.alone .today-card {
+    min-height: 0;
+    padding: 10px 10px 58px;
+  }
+
+  .today-text strong {
+    font-size: 15px;
+  }
+
+  .surprise-btn {
+    max-width: 100%;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .own-tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .own-tile {
+    min-height: 0;
+  }
+
+  .level-row {
+    grid-template-columns: 16px minmax(0, 1fr);
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .level-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .level-name {
+    font-size: 14px;
+  }
+
+  .level-rows li li .level-row {
+    padding-left: 22px;
+  }
+
+  .level-rows li.has-own > .level-row::after,
+  .level-rows li li .level-row::before {
+    left: 11.25px;
+  }
+
+  .level-rows li.has-own > .level-row::after {
+    top: 26px;
+  }
+
+  .level-rows li li .level-row::before {
+    width: 8px;
+  }
+
+  .level-range {
+    grid-column: 2;
+    padding-left: 0;
+    white-space: normal;
+  }
+
+  .level-name {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .new-dialog .new-heading,
+  .new-dialog .today-text,
+  .new-dialog .level-name strong,
+  .new-dialog .level-line,
+  .new-dialog .own-tile strong,
+  .new-dialog .own-tile span,
+  .new-dialog .new-note,
+  .new-dialog .new-kept {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .new-dialog .new-heading {
+    letter-spacing: 0.3px;
+  }
+}
+
+@media (max-width: 179.98px) {
+  .modal.new-dialog .modal-head h3 {
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* ---------- solution path ---------- */

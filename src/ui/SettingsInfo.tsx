@@ -93,6 +93,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   // the switch for a door's look: in the look's season, and while a door is
   // on the board after it (a door game under way in January)
   const door = useGame((g) => !!g.info?.adventDoor);
+  // the game on the board keeps its difficulty secret by its own mark (Surprise me: gameStore.ts, GameInfo.secret)
+  const secret = useGame((g) => !!g.info?.secret);
+  const revealRating = useGame((g) => g.revealRating);
   const t = useT();
   // the Christmas choice gone with the focus on it (midnight on 31
   // December, the dialog open): the focus goes to the theme now chosen,
@@ -341,11 +344,17 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         <Toggle
           label={t('Hide difficulty while playing')}
           hint={t(
-            "No badge and no HoDoKu rating until you solve the puzzle. Pairs well with '{surprise}' in {newGame}",
+            "No badge and no HoDoKu rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
             { surprise: t('Surprise me'), newGame: t('New game') }
           )}
-          value={s.hideRating}
-          onChange={(v) => s.set({ hideRating: v })}
+          // on for a game whose level Surprise me keeps secret too: off
+          // then shows that game's level and rating and leaves the
+          // player's own setting off, as it was
+          value={s.hideRating || secret}
+          onChange={(v) => {
+            s.set({ hideRating: v });
+            if (!v) revealRating();
+          }}
         />
         <Toggle
           label={t('Scroll by swiping over the board')}

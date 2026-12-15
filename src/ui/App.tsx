@@ -3,11 +3,11 @@
 // toast display and the first-visit bootstrap game.
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, rateImport, Proof, listLayer, useResting } from '../state/gameStore';
+import { useGame, rateImport, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason } from '../state/settings';
-import { lookAvailable, calendarOpen, doorOpen, seasonYear } from '../content/season';
+import { lookAvailable, calendarOpen } from '../content/season';
 import { useShownTheme, applyTheme, tellDoorLook } from './theme';
 import { useToday } from './useToday';
 import { useAppStatus } from '../state/appStatus';
@@ -29,6 +29,7 @@ import {
   warmSeededPools,
   NewGameDialog,
   ImportDialog,
+  type ImportWay,
   ShareDialog,
   GeneratingDialog,
   VictoryDialog,
@@ -213,11 +214,12 @@ function UpdateBar({ toastUp = false, dialogUp = false }: { toastUp?: boolean; d
  */
 function boardAddress(): string | null {
   const g = useGame.getState();
-  const { lang, hideRating } = useSettings.getState();
+  const { lang } = useSettings.getState();
   if (g.custom) return langRoot(lang);
   const info = g.info;
   if (!info?.puzzle) return null;
-  const rated = !(hideRating && !g.won);
+  // (hidden by the setting, or by the game's own mark: Surprise me)
+  const rated = !(ratingHiddenNow() && !g.won);
   if (info.adventYear && info.adventDoor) return adventPath(lang, info.adventYear, info.adventDoor);
   return info.dailyNo && info.dailyKey
     ? dailyPath(lang, info.dailyKey)
@@ -447,7 +449,9 @@ export default function App() {
   const givenCount = useGame((s) =>
     s.custom ? s.cells.filter((c) => c.value > 0).length : 0
   );
-  const { font, toggleTheme, showTimer, hideRating, showPoodle, hideMarks, lang } = useSettings();
+  const { font, toggleTheme, showTimer, showPoodle, hideMarks, lang } = useSettings();
+  // the difficulty is hidden by the setting, or for this game by its own mark (Surprise me: gameStore.ts, ratingHidden)
+  const hideRating = useRatingHidden();
   const t = useT();
   const { start, genState, cancel } = useNewGame();
   // this page holds the play, or plays alone (src/state/play.ts): only then
@@ -504,6 +508,14 @@ export default function App() {
     // it at the record) and the guide ('learn')
     'none' | 'new' | 'advent' | 'practice' | 'record' | 'io' | 'share' | 'shareHint' | 'settings' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
   >('none');
+  // the Import dialog, opened by a way in (Dialogs.tsx, ImportWay): New's
+  // Paste tile says `paste`; the menu row's Import button says none. The
+  // one door into Import, for whatever opens it next
+  const [importVia, setImportVia] = useState<ImportWay | undefined>(undefined);
+  const openImport = (via?: ImportWay) => {
+    setImportVia(via);
+    setDialog('io');
+  };
   const [learnTarget, setLearnTarget] = useState<LearnTarget>({ tab: 'techniques' });
   // how far the practice list was scrolled when the player left it for
   // Theory (a technique's name, or the Theory tab), kept for the visit:
@@ -1304,7 +1316,7 @@ export default function App() {
                 >
                   <span className="menu-icon">🎓</span>{t('Learn')}
                 </button>
-                <button onClick={() => setDialog('io')}>
+                <button onClick={() => openImport()}>
                   <span className="menu-icon">⇅</span>{t('Import')}
                 </button>
                 {/* a puzzle being typed in has no link yet: the tap says so */}
@@ -1522,12 +1534,19 @@ export default function App() {
               setDialog('none');
               start({ kind: 'level', level });
             }}
+            // Surprise me: the game keeps its level secret by a mark of its own (gameStore.ts, GameInfo.secret)
+            onSurprise={(level) => {
+              setDialog('none');
+              start({ kind: 'level', level }, { secret: true });
+            }}
             onDaily={() => {
               setDialog('none');
               void startDaily();
             }}
-            advent={calendarOpen(today) ? (doorOpen(seasonYear(today)!, 1, today) ? 'open' : 'soon') : null}
+            // what the calendar offers on the day is the menu's to ask (src/content/season.ts, calendarOffer)
+            today={today}
             onAdvent={() => setDialog('advent')}
+            onImport={openImport}
             onCustom={() => {
               setDialog('none');
               setCustomError(null);
@@ -1604,7 +1623,7 @@ export default function App() {
             />
           </Suspense>
         )}
-        {dialog === 'io' && <ImportDialog onClose={() => setDialog('none')} />}
+        {dialog === 'io' && <ImportDialog via={importVia} onClose={() => setDialog('none')} />}
         {(dialog === 'share' || dialog === 'shareHint') && <ShareDialog onClose={() => setDialog('none')} withHint={dialog === 'shareHint'} />}
         {dialog === 'steps' && <SolutionPathDialog onClose={() => setDialog('none')} />}
         {dialog === 'scan' && (
@@ -1664,7 +1683,7 @@ export default function App() {
           </Modal>
         )}
         {genState && (
-          <GeneratingDialog label={genState.label} attempts={genState.attempts} onCancel={cancel} />
+          <GeneratingDialog label={genState.label} attempts={genState.attempts} onCancel={cancel} secret={genState.secret} />
         )}
         {won && !victoryDismissed && (
           <VictoryDialog

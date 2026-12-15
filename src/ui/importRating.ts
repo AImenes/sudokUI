@@ -37,7 +37,7 @@
 // ImportDialog): a rating worked out but not revealed counts nothing, nor
 // does "Rating…", nor a puzzle Load refuses, which has none.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useGame, keptGame, shownRating } from '../state/gameStore';
+import { useGame, keptGame, shownRating, useRatingHidden } from '../state/gameStore';
 import type { GameInfo, PlainRating, ShownRating } from '../state/gameStore';
 import { useSettings } from '../state/settings';
 import { previewOff } from '../state/pools';
@@ -271,7 +271,8 @@ export function countRatingCheck(puzzle: string, level: Level): boolean {
  * left from an earlier puzzle, and none while the difficulty is hidden.
  */
 export function useImportRating(text: string): RatingLine {
-  const hidden = useSettings((s) => s.hideRating);
+  // (by the setting, or by the mark of the game on the board: gameStore.ts, ratingHidden)
+  const hidden = useRatingHidden();
   const useUniqueness = useSettings((s) => s.useUniqueness);
   // reading the text is cheap (no rating, no solving): done as it changes
   const key = useMemo(() => {

@@ -581,7 +581,25 @@ export interface GameInfo {
    * differs from it is the player's own work (underWay, workOf)
    */
   opening?: string;
+  /**
+   * The difficulty of this game is kept secret while it is played,
+   * whatever the player's setting says (ratingHidden, below): a game
+   * "Surprise me" picked (src/ui/Dialogs.tsx, NewGameDialog). The mark is
+   * the game's own, saved with it, and goes when the player switches "Hide
+   * difficulty while playing" off in Settings (revealRating); the next
+   * game starts without it
+   */
+  secret?: boolean;
 }
+
+/**
+ * The level and the rating are not told while this game is played: the
+ * player's setting ("Hide difficulty while playing"), or the game's own
+ * mark (Surprise me). Everything that hides them asks this, so a marked
+ * game behaves exactly as one played with the setting on; solved, both
+ * are told (the callers' `&& !won`).
+ */
+export const ratingHidden = (hideRating: boolean, info: Pick<GameInfo, 'secret'> | null | undefined): boolean => hideRating || !!info?.secret;
 
 /**
  * What kind of game the counts say a game is (src/state/telemetry.ts):
@@ -1063,6 +1081,10 @@ interface GameStore {
   restart: () => void;
   /** puts away the note that the daily on the board is another day's, for this game (src/ui/App.tsx, PastDailyNote) */
   hidePastDaily: () => void;
+  /** the game on the board keeps its difficulty secret from here on (GameInfo.secret): Surprise me's game, marked as it lands */
+  keepSecret: () => void;
+  /** "Hide difficulty while playing" switched off in Settings: the game's own mark goes with it, so its level and rating show */
+  revealRating: () => void;
   /**
    * Opens a game from outside over the board: `open` puts it there and
    * says whether it did. A game under way goes aside first, into the one
@@ -1584,7 +1606,7 @@ export const useGame = create<GameStore>()(
           return;
         }
         if (!s.info) return;
-        const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor } = s.info;
+        const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor, secret } = s.info;
         get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey);
         const t = translator();
         // a challenger's time (a share link's ?vs=) is still the one to
@@ -1599,7 +1621,9 @@ export const useGame = create<GameStore>()(
                 ...(dailyNo ? { dailyNo } : {}),
                 ...(adventYear && adventDoor ? { adventYear, adventDoor } : {}),
                 ...(fromLink ? { fromLink } : {}),
-                ...(pastDailyHidden ? { pastDailyHidden } : {})
+                ...(pastDailyHidden ? { pastDailyHidden } : {}),
+                // and a level kept secret is still secret
+                ...(secret ? { secret } : {})
               }
             : g.info,
           notice: t('Puzzle restarted')
@@ -1607,6 +1631,15 @@ export const useGame = create<GameStore>()(
       },
 
       hidePastDaily: () => set((s) => (s.info ? { info: { ...s.info, pastDailyHidden: true } } : {})),
+
+      keepSecret: () => set((s) => (s.info && !s.info.secret ? { info: { ...s.info, secret: true } } : {})),
+
+      revealRating: () =>
+        set((s) => {
+          if (!s.info?.secret) return {};
+          const { secret: _gone, ...info } = s.info;
+          return { info };
+        }),
 
       openOver: (open) => {
         const s = get();
@@ -3327,6 +3360,16 @@ export const useGame = create<GameStore>()(
     }
   )
 );
+
+/** the level and the rating are hidden on the board's game now, by the setting or by the game's own mark (ratingHidden): for a component */
+export function useRatingHidden(): boolean {
+  const setting = useSettings((s) => s.hideRating);
+  const secret = useGame((s) => !!s.info?.secret);
+  return setting || secret;
+}
+
+/** the same, asked outside a component */
+export const ratingHiddenNow = (): boolean => ratingHidden(useSettings.getState().hideRating, useGame.getState().info);
 
 /** a saved game's info with its band as one of HoDoKu's five levels; a name that is no band at all is left as it was */
 export function levelled(info: GameInfo): GameInfo {

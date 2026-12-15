@@ -8,7 +8,7 @@
  * offers it. A friend's position nobody touched is no work of the
  * player's, so a second link keeps the daily. New, then Daily puzzle, with
  * today's daily under way goes on with it, from behind a puzzle being
- * typed in too. Custom entry opened twice, then Cancel, brings back the
+ * typed in too. Type it in opened twice, then Cancel, brings back the
  * game from before the first; Share there says why there is no link yet,
  * and Restart clears the typed digits. Import of a Position link keeps its
  * entries and marks. After a crash, the error screen's Clear the board
@@ -252,7 +252,7 @@ for (const [name, use] of [
 
       // a puzzle typed in over it, then Daily again: the same daily, not a second copy
       await press(phone, page.locator('.menu-row button', { hasText: 'New' }));
-      await press(phone, dialog.getByRole('button', { name: /^Custom/ }));
+      await press(phone, dialog.getByRole('button', { name: /^Type it in/ }));
       const { x, y } = await cellPoint(page, 0);
       if (phone) await page.touchscreen.tap(x, y);
       else await page.mouse.click(x, y);
@@ -270,7 +270,7 @@ for (const [name, use] of [
       await enter(page, phone, 3);
       for (let k = 0; k < 2; k++) {
         await press(phone, page.locator('.menu-row button', { hasText: 'New' }));
-        await press(phone, page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Custom/ }));
+        await press(phone, page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Type it in/ }));
         await expect(page.locator('.hint-panel', { hasText: 'Custom puzzle' })).toBeVisible();
         const { x, y } = await cellPoint(page, 0);
         if (phone) await page.touchscreen.tap(x, y);
@@ -285,7 +285,7 @@ for (const [name, use] of [
       await page.goto(`/#p=${EASY}`);
       await expect(page.locator('svg.board')).toBeVisible();
       await press(phone, page.locator('.menu-row button', { hasText: 'New' }));
-      await press(phone, page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Custom/ }));
+      await press(phone, page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Type it in/ }));
       for (const [cell, key] of [[0, 'Digit5'], [1, 'Digit6']] as const) {
         const { x, y } = await cellPoint(page, cell);
         if (phone) await page.touchscreen.tap(x, y);
@@ -440,9 +440,9 @@ test.describe('Back and Forward across pages of the app, phone', () => {
     await note(page).getByRole('button', { name: 'Back to it' }).tap();
     await expect.poll(() => saved(page)).toMatchObject({ puzzle: EASY, entries: 3, aside: { puzzle: HARD, entries: 2 } });
     await expect.poll(() => page.url()).toContain(EASY);
-    // New, Custom, two digits typed
+    // New, Type it in, two digits typed
     await page.locator('.menu-row button', { hasText: 'New' }).tap();
-    await page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Custom/ }).tap();
+    await page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Type it in/ }).tap();
     for (const [cell, key] of [[0, 'Digit5'], [1, 'Digit6']] as const) {
       const { x, y } = await cellPoint(page, cell);
       await page.touchscreen.tap(x, y);
@@ -659,7 +659,7 @@ test.describe('links and Import, laptop', () => {
     await expect(note(page)).toBeVisible();
     // a puzzle typed in, opened right away: the toast does not stand over its empty board
     await page.locator('.menu-row button', { hasText: 'New' }).click();
-    await page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Custom/ }).click();
+    await page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Type it in/ }).click();
     await expect(page.locator('.hint-panel', { hasText: 'Custom puzzle' })).toBeVisible();
     await expect(page.locator('.toast')).toHaveCount(0);
   });
@@ -669,7 +669,7 @@ test.describe('links and Import, laptop', () => {
     await openDaily(page);
     await enter(page, false, 3);
     await page.locator('.menu-row button', { hasText: 'New' }).click();
-    await page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Custom/ }).click();
+    await page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Type it in/ }).click();
     const { x, y } = await cellPoint(page, 0);
     await page.mouse.click(x, y);
     await page.keyboard.press('Digit5');

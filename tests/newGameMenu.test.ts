@@ -1,0 +1,421 @@
+/**
+ * The New game menu (src/ui/Dialogs.tsx, NewGameDialog; the owner,
+ * December 2026: "The New menu is not so pretty now. Just a random list.
+ * Can this get a natural facelift that is easier to read?"): three parts
+ * under small headings, Today, Pick a level and Your own puzzle, read
+ * from top to bottom.
+ *
+ * Here, the menu as it is drawn: its parts and their order; the season,
+ * pinned through the menu on the days it turns (the calendar there from
+ * 1 November to 31 December, its doors locked in November, gone on
+ * 1 January, when the daily has the row to itself); the two buttons'
+ * drawings, which the day chooses, so a day always looks the same; the
+ * levels in one list, Beginner under Easy and Nightmare under Extreme,
+ * each marked as sudokUI's own; the four ways in to a puzzle of one's
+ * own, three where there is no camera; and Surprise me's secret, kept by
+ * a mark on the game itself. How it looks, fits a phone and is pressed is
+ * tests/e2e/newGame.spec.ts.
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+
+const storage = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k)
+};
+const { useGame, ratingHidden, ratingHiddenNow, kindOf } = await import('../src/state/gameStore');
+const { useSettings } = await import('../src/state/settings');
+const { NewGameDialog } = await import('../src/ui/Dialogs');
+const { SettingsDialog } = await import('../src/ui/SettingsInfo');
+const { InfoDialog } = await import('../src/ui/SettingsInfo');
+const { calendarOffer } = await import('../src/content/season');
+const { artOf, DAILY_ARTS, ADVENT_ARTS } = await import('../src/ui/TodayArt');
+const { useLocales, loadLocale } = await import('../src/content/i18n');
+
+const DEFAULTS = { ...useSettings.getState(), lang: 'en' as const, theme: 'dark' as const };
+const NO_GAME = { ...useGame.getState() };
+const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+
+/** a server render reads the stores' initial state: give it the one set here (as tests/settingsGroups.test.ts does) */
+function stores(settings: Record<string, unknown> = {}, game: Record<string, unknown> = {}) {
+  useSettings.setState({ ...DEFAULTS, ...settings });
+  Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
+  useGame.setState({ ...NO_GAME, ...game });
+  Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
+  Object.assign(useLocales.getInitialState() as unknown as Record<string, unknown>, useLocales.getState());
+}
+
+/** a language's tables, fetched as the app fetches them */
+const tables = async (lang: 'nb' | 'es') => {
+  await loadLocale(lang);
+  expect(useLocales.getState().loaded[lang]).toBeDefined();
+};
+
+const plain = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** the menu as drawn on a day, with a game kept aside or none */
+function menu(today: string, { kept = false, settings = {} as Record<string, unknown> } = {}) {
+  stores(settings);
+  const nothing = () => {};
+  return renderToStaticMarkup(
+    createElement(NewGameDialog, {
+      onClose: nothing,
+      onStart: nothing,
+      onSurprise: nothing,
+      onCustom: nothing,
+      onDaily: nothing,
+      today,
+      onAdvent: nothing,
+      onKept: kept ? nothing : undefined,
+      onImport: nothing
+    })
+  );
+}
+
+/** the Today part of a menu: its buttons, and what each is drawn over */
+function todayOf(html: string) {
+  const part = html.slice(html.indexOf('<div class="today-cards'), html.indexOf('</section>'));
+  return {
+    alone: /^<div class="today-cards alone">/.test(part),
+    buttons: [...part.matchAll(/<button class="today-card (\w+)">/g)].map((m) => m[1]),
+    dailyArt: /<svg class="today-art daily-art" data-art="(\w+)"/.exec(part)?.[1],
+    month: /<text class="art-band"[^>]*>(.*?)<\/text>/.exec(part)?.[1],
+    day: /<text class="art-day" x="50"[^>]*>(.*?)<\/text>/.exec(part)?.[1],
+    motif: /<svg class="today-art advent-motif" data-art="(\w+)"/.exec(part)?.[1],
+    door: /<svg class="today-art advent-door-art" data-door="(\w+)"/.exec(part)?.[1],
+    words: [...part.matchAll(/<span class="today-text"><strong>(.*?)<\/strong><span>(.*?)<\/span><\/span>/g)].map((m) => [plain(m[1]), plain(m[2])])
+  };
+}
+
+beforeEach(() => stores());
+afterEach(() => {
+  stores();
+  Reflect.deleteProperty(globalThis.navigator ?? {}, 'mediaDevices');
+});
+
+describe('the menu’s parts', () => {
+  it('are three, each a region named by its heading, in the order they are read: Today, Pick a level, Your own puzzle', () => {
+    const html = menu('2026-12-15');
+    const sections = [...html.matchAll(/<section class="new-section" aria-labelledby="([^"]+)">/g)].map((m) => m[1]);
+    const headings = [...html.matchAll(/<h4 class="new-heading" id="([^"]+)">(.*?)<\/h4>/g)].map((m) => [m[1], plain(m[2])]);
+    expect(headings.map((h) => h[1])).toEqual(['Today', 'Pick a level', 'Your own puzzle']);
+    expect(sections).toEqual(headings.map((h) => h[0]));
+    expect(new Set(sections).size).toBe(3);
+    // and nothing of a part that is not built yet
+    expect(html).not.toMatch(/Aim for a rating/i);
+  });
+
+  it('every control in the order of the screen, top to bottom: the daily, the calendar, Surprise me, the seven levels, the four tiles', () => {
+    Object.defineProperty(globalThis.navigator, 'mediaDevices', { value: { getUserMedia: () => {} }, configurable: true });
+    const html = menu('2026-12-15', { kept: true });
+    const buttons = [...html.matchAll(/<button class="([\w -]+)"[^>]*>(.*?)<\/button>/g)].map((m) => [m[1].split(' ')[0], plain(m[2].replace(/<svg.*?<\/svg>/g, ''))]);
+    expect(buttons.map((b) => b[0])).toEqual([
+      'close-btn',
+      'new-kept',
+      'today-card',
+      'today-card',
+      'surprise-btn',
+      ...Array(7).fill('level-row'),
+      ...Array(4).fill('own-tile')
+    ]);
+    expect(buttons[1][1]).toBe('Back to your game in progress Kept as you left it when another game opened over it');
+    expect(buttons[4][1]).toBe('🎲 Surprise me');
+    // without a game kept aside, the daily is the first thing in the menu
+    expect(menu('2026-12-15')).not.toContain('new-kept');
+  });
+});
+
+describe('Today, through the season', () => {
+  const DAILY = ['Daily puzzle', 'One shared puzzle a day, the same board for everyone'];
+  const SOON = ['Advent calendar', 'Its doors open from 1 December: a door a day until Christmas Eve'];
+  const OPEN = ['Advent calendar', 'A door a day, 1 to 24 December: each a little harder, the same for everyone'];
+
+  it.each([
+    // the day before the season: the daily alone, across the row
+    ['2026-10-31', null, { alone: true, buttons: ['daily'], month: 'OCT', day: '31', door: undefined, words: [DAILY] }],
+    // 1 November: the calendar is there, its first door locked, with the day it opens
+    ['2026-11-01', 'soon', { alone: false, buttons: ['daily', 'advent'], month: 'NOV', day: '1', door: 'soon', words: [DAILY, SOON] }],
+    ['2026-11-30', 'soon', { alone: false, buttons: ['daily', 'advent'], month: 'NOV', day: '30', door: 'soon', words: [DAILY, SOON] }],
+    // 1 December: the doors open, and the button shows the day's
+    ['2026-12-01', 'open', { alone: false, buttons: ['daily', 'advent'], month: 'DEC', day: '1', door: '1', words: [DAILY, OPEN] }],
+    ['2026-12-24', 'open', { alone: false, buttons: ['daily', 'advent'], month: 'DEC', day: '24', door: '24', words: [DAILY, OPEN] }],
+    // after the last door every door stays open to the year's end: no door is the day's
+    ['2026-12-31', 'open', { alone: false, buttons: ['daily', 'advent'], month: 'DEC', day: '31', door: 'all', words: [DAILY, OPEN] }],
+    // 1 January: gone, and the daily has the row to itself again
+    ['2027-01-01', null, { alone: true, buttons: ['daily'], month: 'JAN', day: '1', door: undefined, words: [DAILY] }]
+  ] as const)('%s', (date, offer, shown) => {
+    expect(calendarOffer(date)).toBe(offer);
+    const today = todayOf(menu(date));
+    expect({ alone: today.alone, buttons: today.buttons, month: today.month, day: today.day, door: today.door, words: today.words }).toEqual(shown);
+    // the motif is the calendar's alone
+    expect(today.motif === undefined).toBe(offer === null);
+  });
+
+  it('a locked first door says the day it opens, 1 and the month, in the player’s language', async () => {
+    const door = (html: string) => plain(/<svg class="today-art advent-door-art"[^>]*>(.*?)<\/svg>/.exec(html)![1]);
+    expect(door(menu('2026-11-20'))).toBe('1 DEC');
+    await tables('nb');
+    expect(door(menu('2026-11-20', { settings: { lang: 'nb' } }))).toBe('1 DES');
+    expect(todayOf(menu('2026-11-20', { settings: { lang: 'nb' } })).month).toBe('NOV');
+    await tables('es');
+    expect(door(menu('2026-11-20', { settings: { lang: 'es' } }))).toBe('1 DIC');
+    expect(todayOf(menu('2026-12-15', { settings: { lang: 'es' } })).month).toBe('DIC');
+  });
+});
+
+describe('the drawings', () => {
+  it('a day chooses its drawing, the same at every opening, and the next day draws the next of the round', () => {
+    expect(DAILY_ARTS).toEqual(['leaf', 'wall', 'pad']);
+    expect(ADVENT_ARTS).toEqual(['firs', 'lights', 'flakes']);
+    // pinned: these days draw these, now and in any later year of the app
+    expect(['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'].map((d) => artOf(DAILY_ARTS, d))).toEqual(['leaf', 'wall', 'pad', 'leaf']);
+    expect(['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'].map((d) => artOf(ADVENT_ARTS, d, 1))).toEqual(['lights', 'flakes', 'firs', 'lights']);
+    // across a month's and a year's end as on any other night
+    expect(['2026-11-30', '2026-12-01', '2026-12-31', '2027-01-01'].map((d) => artOf(DAILY_ARTS, d))).toEqual(['leaf', 'wall', 'wall', 'pad']);
+    // every drawing of each round comes up, and no day is left without one
+    for (const [arts, shift] of [
+      [DAILY_ARTS, 0],
+      [ADVENT_ARTS, 1]
+    ] as const) {
+      const year = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10));
+      const drawn = year.map((d) => artOf<string>(arts, d, shift));
+      expect(new Set(drawn)).toEqual(new Set(arts));
+      for (let i = 1; i < drawn.length; i++) expect(drawn[i], year[i]).not.toBe(drawn[i - 1]);
+    }
+    // a key that names no day still draws
+    expect(artOf(DAILY_ARTS, 'no day')).toBe('leaf');
+  });
+
+  it('the menu wears the day’s drawings, and two openings on a day are the same picture', () => {
+    for (const [date, daily, motif] of [
+      ['2026-12-15', 'leaf', 'lights'],
+      ['2026-12-16', 'wall', 'flakes'],
+      ['2026-12-17', 'pad', 'firs']
+    ]) {
+      const first = menu(date);
+      expect([todayOf(first).dailyArt, todayOf(first).motif], date).toEqual([daily, motif]);
+      // (React's ids aside, which are the render's own)
+      const drawings = (html: string) => [...html.matchAll(/<svg class="today-art.*?<\/svg>/g)].map((m) => m[0]);
+      expect(drawings(menu(date))).toEqual(drawings(first));
+      expect(drawings(first)).toHaveLength(3);
+    }
+  });
+
+  it('are the app’s own inline drawings, for the eye only: no outside image, hidden from a screen reader', () => {
+    const html = menu('2026-12-17');
+    expect(html).not.toMatch(/<img\b|url\(|href=|xlink/);
+    for (const svg of html.match(/<svg class="today-art[^>]*>/g)!) expect(svg).toMatch(/aria-hidden="true" focusable="false"/);
+  });
+});
+
+describe('Pick a level', () => {
+  it('is one list of HoDoKu’s five levels, Beginner under Easy and Nightmare under Extreme, each of the two marked as sudokUI’s own', () => {
+    const html = menu('2026-12-15');
+    const list = html.slice(html.indexOf('<ul class="level-rows">'), html.indexOf('</ul><p class="new-note">'));
+    const top = list.split(/<li(?: class="has-own")?><button class="level-row" /).slice(1);
+    const rowOf = (s: string) => {
+      const m = /^data-level="(\w+)"><span class="level-dot" aria-hidden="true"><\/span><span class="level-name"><strong>(.*?)<\/strong>(<span class="own-tag">sudokUI<\/span>)?<\/span><span class="level-range">(.*?)<\/span><span class="level-line">(.*?)<\/span><\/button>/.exec(s);
+      if (!m) throw new Error(`a row not drawn as expected: ${s.slice(0, 200)}`);
+      return { level: m[1], name: m[2], own: !!m[3], range: m[4], line: plain(m[5]) };
+    };
+    const rows = top.map((s) => {
+      const nested = s.split('<ul><li><button class="level-row nested" ').slice(1);
+      return { ...rowOf(s), under: nested.map(rowOf) };
+    });
+    expect(rows).toEqual([
+      {
+        level: 'Easy',
+        name: 'Easy',
+        own: false,
+        range: 'up to 800',
+        line: 'Relaxed: singles only',
+        under: [{ level: 'Beginner', name: 'Beginner', own: true, range: 'up to 400', line: 'A gentle start: full houses and easy singles' }]
+      },
+      { level: 'Medium', name: 'Medium', own: false, range: 'up to 1000', line: 'Pencil marks help: locked candidates and subsets', under: [] },
+      { level: 'Hard', name: 'Hard', own: false, range: 'up to 1600', line: 'One trick or several: fish, wings, kites and unique rectangles', under: [] },
+      { level: 'Unfair', name: 'Unfair', own: false, range: 'up to 1800', line: 'Expert: chains, ALS and finned fish', under: [] },
+      {
+        level: 'Extreme',
+        name: 'Extreme',
+        own: false,
+        range: 'no limit',
+        line: 'Expert and long: long chains, colouring and nets',
+        under: [{ level: 'Nightmare', name: 'Nightmare', own: true, range: 'above 3000', line: 'The hardest there is: forcing nets and Exocets' }]
+      }
+    ]);
+    // the levels that hold a range of sudokUI's own are the two joined to it
+    expect([...list.matchAll(/<li class="has-own"><button class="level-row" data-level="(\w+)"/g)].map((m) => m[1])).toEqual(['Easy', 'Extreme']);
+    // and one line under the list says whose the levels are
+    expect(plain(/<\/ul><p class="new-note">(.*?)<\/p>/.exec(html)![1])).toBe(
+      'The five levels are HoDoKu’s. Beginner and Nightmare are sudokUI’s own ranges inside Easy and Extreme'
+    );
+  });
+
+  it('a player without uniqueness is not promised unique rectangles', () => {
+    const hard = (html: string) => plain(/data-level="Hard">.*?<span class="level-line">(.*?)<\/span>/.exec(html)![1]);
+    expect(hard(menu('2026-12-15', { settings: { useUniqueness: false } }))).toBe('One trick or several: fish, wings and kites');
+  });
+
+  it('Surprise me stands in the heading’s row, and its line says the level is kept secret and what shows it', () => {
+    const html = menu('2026-12-15');
+    const row = /<div class="new-heading-row"><h4 class="new-heading" id="[^"]+">Pick a level<\/h4><button class="surprise-btn" aria-describedby="([^"]+)">(.*?)<\/button><\/div>/.exec(html);
+    expect(row).not.toBeNull();
+    expect(plain(row![2])).toBe('🎲 Surprise me');
+    const line = 'Surprise me: any level, kept secret. Switch off "Hide difficulty while playing" in Settings to see it';
+    // read under the row, and told to a screen reader with the button, whole
+    expect(plain(/<p class="new-note surprise-note">(.*?)<\/p>/.exec(html)![1])).toBe(line);
+    expect(plain(new RegExp(`<span id="${row![1]}" hidden="">(.*?)</span>`).exec(html)![1])).toBe(line);
+  });
+
+  it('in Norwegian the line’s long word may break at its syllables for the eye, and is whole for a screen reader', async () => {
+    await tables('nb');
+    const html = menu('2026-12-15', { settings: { lang: 'nb' } });
+    const shown = /<p class="new-note surprise-note">(.*?)<\/p>/.exec(html)![1];
+    const told = /<span id="[^"]+" hidden="">(.*?)<\/span>/.exec(html)![1];
+    expect(shown).toContain('vanske­lig­hets­graden');
+    expect(told).toContain('vanskelighetsgraden');
+    expect(told).not.toContain('­');
+    expect(shown.split('­').join('')).toBe(told);
+    expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Din egen oppgave']);
+    await tables('es');
+    const es = menu('2026-12-15', { settings: { lang: 'es' } });
+    expect([...es.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Hoy', 'Elige un nivel', 'Tu propio sudoku']);
+  });
+});
+
+describe('Your own puzzle', () => {
+  const tilesOf = (html: string) => {
+    const part = html.slice(html.indexOf('<div class="own-tiles"'));
+    return {
+      count: /^<div class="own-tiles" data-tiles="(\d)">/.exec(part)?.[1],
+      tiles: [...part.matchAll(/<button class="own-tile"[^>]*><svg class="own-icon"[^>]*aria-hidden="true" focusable="false">.*?<\/svg><strong>(.*?)<\/strong><span>(.*?)<\/span><\/button>/g)].map((m) => [m[1], m[2]])
+    };
+  };
+
+  it('is four tiles, each a drawn icon, a name and one short line, where the device has a camera to offer', () => {
+    Object.defineProperty(globalThis.navigator, 'mediaDevices', { value: { getUserMedia: () => {} }, configurable: true });
+    expect(tilesOf(menu('2026-12-15'))).toEqual({
+      count: '4',
+      tiles: [
+        ['Type it in', 'On an empty board'],
+        ['Paste', 'A puzzle string, a pencil-mark grid or a link'],
+        ['Photo or file', 'A printed puzzle, read from a picture'],
+        ['Camera', 'Aim it at a printed puzzle']
+      ]
+    });
+  });
+
+  it('and three where there is none: the camera’s tile is left out, as the Import dialog leaves its button out', () => {
+    const three = tilesOf(menu('2026-12-15'));
+    expect(three.count).toBe('3');
+    expect(three.tiles.map((t) => t[0])).toEqual(['Type it in', 'Paste', 'Photo or file']);
+  });
+
+  it('says once, under the tiles, what becomes of a puzzle brought in: checked for exactly one solution and rated, a photo’s digits first on the board to check', () => {
+    const html = menu('2026-12-15');
+    expect(plain(html.slice(html.lastIndexOf('<p class="new-note">')))).toBe(
+      'From a newspaper, a book or a screen. sudokUI checks that it has exactly one solution and rates it before you play; the digits of a photo land on the board first, the scanner’s doubts in red, for you to check'
+    );
+    // one box for the file, the tile its button
+    expect(html.match(/<input type="file" accept="image\/\*" hidden=""\/>/g)).toHaveLength(1);
+  });
+});
+
+describe('Surprise me keeps the level secret, for that game only', () => {
+  const start = () => useGame.getState().startGame(EASY, 196, 'Easy');
+  const info = () => useGame.getState().info!;
+  const hideSwitch = () => {
+    Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
+    Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
+    const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {} }));
+    const row = html.slice(html.indexOf('Hide difficulty while playing'));
+    return /^.*?<button role="switch"[^>]*aria-checked="(true|false)"/.exec(row)![1] === 'true';
+  };
+
+  it('by a mark of the game’s own: the setting stays as the player left it, and everything that hides the difficulty reads the two as one', () => {
+    start();
+    expect(info().secret).toBeUndefined();
+    expect(ratingHiddenNow()).toBe(false);
+    expect(hideSwitch()).toBe(false);
+    useGame.getState().keepSecret();
+    expect(info().secret).toBe(true);
+    expect(useSettings.getState().hideRating).toBe(false);
+    expect(ratingHiddenNow()).toBe(true);
+    // the one rule: the setting, or the mark
+    expect([ratingHidden(false, null), ratingHidden(false, {}), ratingHidden(false, { secret: true }), ratingHidden(true, {}), ratingHidden(true, { secret: true })]).toEqual([false, false, true, true, true]);
+    // in Settings the switch shows as on
+    expect(hideSwitch()).toBe(true);
+  });
+
+  it('the mark is saved with the game, so a reload keeps the secret, and Restart keeps it too', () => {
+    start();
+    useGame.getState().keepSecret();
+    const saved = JSON.parse(JSON.stringify(useGame.persist.getOptions().partialize!(useGame.getState()))) as { info: { secret?: boolean } };
+    expect(saved.info.secret).toBe(true);
+    useGame.getState().restart();
+    expect(info().secret).toBe(true);
+    expect(info().puzzle).toBe(EASY);
+  });
+
+  it('the help’s legend does not tell the level of a marked game, and tells it once the game is solved', () => {
+    const level = () => {
+      Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
+      Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
+      const html = renderToStaticMarkup(createElement(InfoDialog, { onClose: () => {}, onLearn: () => {}, onFeedback: () => {} }));
+      return /<span class="copy-meta">(.*?)<\/span><\/span>/.exec(html)![1];
+    };
+    start();
+    expect(level()).toContain('196');
+    useGame.getState().keepSecret();
+    expect(level()).toContain('🎲 hidden');
+    expect(level()).not.toContain('196');
+    useGame.setState({ won: true });
+    expect(level()).toContain('196');
+  });
+
+  it('switching the setting off reveals this game and leaves the setting off; the next game shows its rating as usual', () => {
+    start();
+    useGame.getState().keepSecret();
+    useGame.getState().revealRating();
+    expect('secret' in info()).toBe(false);
+    expect(useSettings.getState().hideRating).toBe(false);
+    expect(ratingHiddenNow()).toBe(false);
+    // a mark put on one game is not on the next, however it starts
+    useGame.getState().keepSecret();
+    start();
+    expect(info().secret).toBeUndefined();
+    expect(ratingHiddenNow()).toBe(false);
+    // and revealing a game that keeps no secret changes nothing
+    const before = info();
+    useGame.getState().revealRating();
+    expect(info()).toBe(before);
+  });
+
+  it('a player whose own setting is on keeps it: the difficulty stays hidden on the next game too', () => {
+    useSettings.setState({ hideRating: true });
+    start();
+    useGame.getState().keepSecret();
+    expect(ratingHiddenNow()).toBe(true);
+    start();
+    expect(info().secret).toBeUndefined();
+    expect(ratingHiddenNow()).toBe(true);
+  });
+
+  it('is counted as any new game is: the mark makes no kind of its own', () => {
+    start();
+    const plainKind = kindOf(info());
+    useGame.getState().keepSecret();
+    expect(kindOf(info())).toBe(plainKind);
+    expect(plainKind).toBe('new');
+  });
+});
