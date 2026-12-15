@@ -989,7 +989,8 @@ none of the player's work.
 - [SettingsInfo.tsx](../src/ui/SettingsInfo.tsx): settings and help dialogs.
   The help opens on a legend of the screen's controls, drawn as they look
   ([buttonHelp.tsx](../src/ui/buttonHelp.tsx)), and holds the rest in
-  eight parts that open on a tap ([help.md](help.md)).
+  eight parts that open on a tap, a chip to each under the title
+  ([help.md](help.md)).
 - [tips.ts](../src/ui/tips.ts): the pause card's "Did you know?" tips, a
   bank of 55 at the owner's asking of 23 November 2026: what makes the
   app special, the tools (Hint, Scan, Steps, Share and the rest),

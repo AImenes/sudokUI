@@ -7,7 +7,43 @@ on phones." The help the ⓘ in the top bar opens ("How to play sudokUI",
 `InfoDialog` in `src/ui/SettingsInfo.tsx`) was a list of thirteen buttons
 and then eight sections of paragraphs, all open. It now opens on the
 controls, drawn as they look, and the eight sections wait under them as
-rows that open on a tap. Every sentence it had is still in it.
+rows that open on a tap, each with a chip under the title that goes to
+it. Every sentence it had is still in it.
+
+## The chips
+
+The eight parts stand under some thirty controls, several screens down
+on a phone, and the owner asked that the explanations be "easily found
+also on phones". So under the title, before the legend, stands a row of
+chips, one to a part: the part's own heading, no new wording, in a
+`<nav>` named "The parts of this page" (`PARTS` in `SettingsInfo.tsx` is
+the one list the chips and the parts are drawn from). A tap, Enter or
+Space on a chip opens its part, brings it to the top of the dialog (8 px
+under its edge; the last parts as near it as the dialog scrolls) and puts
+the focus on the heading's button, so a keyboard and a screen reader go
+on from there. A chip only opens: the chip of an open part goes to it and
+leaves it open.
+
+Measured, with the system's typeface and with the wider one the CI
+runner has (`tests/e2e/ci-fonts.conf`):
+
+| Width | English | Norwegian | Spanish |
+| --- | --- | --- | --- |
+| A Pixel 7 (412 px) | 2 lines | 3 | 3 |
+| 360 px | 3 | 3 | 3 |
+| 320 px | 3 | 3 | 3 |
+| 160 px (320 zoomed 200%) | 7 | 8 | 8 |
+| A tablet, a desk (from 700 px) | 2, with the parts' icons | 2 | 2 |
+
+To get there the chips are set small (11 px, 6 px of padding) and a
+heading longer than a chip may be (11.5 em) goes on to a second line
+inside it; the narrowest phones set Norwegian and Spanish a size down
+(10.5 px, as the copies' words are there), with a long heading in up to
+three lines. The icons are drawn only where the row has room for eight of
+them, from 700 px. A chip is 36 px tall and its target the 44 px a finger
+needs: it reaches into the gap between the lines. Zoomed to 200% the
+chips stand a line each, or nearly, and are lower (28 px: a px is two of
+a finger's there); a word wider than the dialog breaks.
 
 ## The legend
 
@@ -39,6 +75,8 @@ media queries (`useMedia`):
 - The mode in use is the filled one, and the theme button shows the look
   a press goes to, as the bar's does (`themeIcon`, which `App.tsx` wears
   too).
+- Over a paused game the pause button's copy shows ⏵, the sign to go on,
+  as the bar's button does (`pauseIcon`, shared the same way).
 
 ### An entry
 
@@ -50,7 +88,10 @@ alone (`.icon-btn`, `.mode-btn`, `.num-btn` with its dot, `.level-badge`,
 `.timer`, the Multi switch's track and knob), so a theme's changes to it
 come with it; the rows' buttons, which the stylesheet knows as buttons,
 are drawn by `.copy-btn` from the same variables (`--panel`, `--edge`,
-`--text`). Icons are the buttons' own (`SwapIcon`, `EyeIcon`, the
+`--text`). The top bar's copies are marked as the bar's (`.bar-copy`): the
+Christmas look gives the bar inks of its own, on its deep pine (snow for
+its words, a lighter ink for three of the levels' badges), and the
+stylesheet gives those inks to `.topbar` and `.bar-copy` in one rule. Icons are the buttons' own (`SwapIcon`, `EyeIcon`, the
 characters of `BUTTONS` and `MENU`), and the modes come from the one list
 the mode row is drawn from (`MODES`).
 
@@ -78,9 +119,9 @@ small icon, its heading and one line on what is inside, closed at first:
 | --- | --- |
 | 🔢 The basics | The one rule, and where every word is explained. |
 | ✏️ Entry modes | Big digits, two kinds of pencil marks, and colours. |
-| 📝 Candidates | What Fill, Auto, Swap and Check do with your pencil marks. |
-| 📊 HoDoKu rating | How a puzzle gets its number, and the levels from Easy to Extreme. |
-| 🎯 Hints & practice | What a hint shows, why it asks about your marks, and what counts as help. |
+| 📝 Candidates | Filling in, updating, swapping and checking pencil marks. |
+| 📊 HoDoKu rating | How a puzzle gets its number, and the levels. |
+| 🎯 Hints & practice | What a hint shows, and what counts as help. |
 | 👆 Touch | Tap, drag and hold: selecting and writing with a finger. |
 | ⌨️ Keyboard | Every key and what it does, in one table. |
 | 📲 Offline and install | Play without a connection, install the app, send feedback. |
@@ -94,9 +135,19 @@ its summary, its link and the levels' table, and the links and buttons go
 where they went: Learn's techniques, glossary and rating, the repository,
 the report dialog. The version and "what's new" stay in sight at the foot.
 
+A part's line is short enough to stand whole in its two lines on a phone
+of 360 px or more, in the three languages and both typefaces: three of
+them first ran to a third line and ended in "…", and were shortened.
+
 The long paragraphs were split at their sentences into keys of their own,
 in English and, at the same places, in the Norwegian and Spanish that were
-reviewed; no wording changed.
+reviewed; no wording changed. The rating's summary comes whole, from the
+guide's own file, and is split where the help draws it (`sentences`), by
+a pattern without a lookbehind: Safari before 16.4 refuses one, the build
+still serves those iPhones and iPads (`vite.config.ts`, `build.target`),
+and the first split took the whole app down on a tap on the ⓘ there.
+`tests/oldBrowsers.test.ts` holds that no pattern in `src` has one (two
+of the hints' had).
 
 ## Found while closed
 
@@ -109,6 +160,8 @@ plainly hidden.
 
 ## On a phone
 
+- The chips to the parts are in the first view, in two lines on a Pixel 7
+  in English and three at the most on any phone ("The chips", above).
 - One column on a phone; two where the dialog has room for two (it is up
   to 860 px wide: a desk, a tablet).
 - A row that opens is 60 px tall or more, well over a finger's 44.
@@ -122,15 +175,20 @@ plainly hidden.
 
 ## Tests
 
-`tests/help.test.ts`: the groups, captions and entries; each entry's line
-and its rest; each copy's markup; what follows the settings and the
-season; the parts with their teasers, closed; every point of every part,
-the keys' table and the levels' table; and the question before the first
-assist. `tests/e2e/help.spec.ts`: a Pixel 7's first view; the legend
-against the page behind it, on a phone and at a desk; a copy's colours,
-shape, icon and word against the real control's; that a copy cannot be
-pressed and is not read out; tap, Enter and Space, several open at once;
-`beforematch`; the links; the seven looks, closed and open; and 412, 320
-and 160 px in the three languages. The ledger of what the dialog said
+`tests/help.test.ts`: the chips, their row's name and their words in the
+three languages; the groups, captions and entries; each entry's line
+and its rest; each copy's markup, the bar's copies marked; what follows
+the settings, the season and a paused game; the parts with their teasers,
+closed; every point of every part, the keys' table and the levels' table;
+and the question before the first assist. `tests/e2e/help.spec.ts`: a
+Pixel 7's first view, the chips in it; a chip's target, and what a tap,
+Enter and Space on one do; the legend against the page behind it, on a
+phone and at a desk; a copy's colours, shape, icon and word against the
+real control's, and the top bar's in the Christmas look; the pause
+button's copy over a paused game; that a copy cannot be pressed and is
+not read out; tap, Enter and Space, several open at once; `beforematch`;
+the links; the seven looks, closed and open; the help opened on a browser
+that refuses a lookbehind; and 412, 360, 320 and 160 px in the three
+languages, with the chips' lines and no teaser cut at 360 px or more. The ledger of what the dialog said
 before, numbered, with where each sentence now stands, was kept while it
 was rebuilt; `tests/help.test.ts` holds every one of them.
