@@ -17,7 +17,28 @@ import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createHash } from 'node:crypto';
-import { pencilLayout, keptSpot, markFrame, KEPT_SIZE, KEPT_FRAME_EM, KEPT_FRAME_UP, KEPT_FRAME_WIDTH, EDGE_SIZE, LINE_SIZE, LINE_Y, LONG_LINE_Y, longLineSize } from '../src/content/pencilLayout';
+import {
+  pencilLayout,
+  keptSpot,
+  markFrame,
+  keptRingSide,
+  KEPT_RING_TOP,
+  KEPT_RING_BOTTOM,
+  KEPT_RING_TURN,
+  KEPT_RING_DASH_OFFSET,
+  RING_INSET,
+  RING_STROKE,
+  RING_DASH,
+  KEPT_SIZE,
+  KEPT_FRAME_EM,
+  KEPT_FRAME_UP,
+  KEPT_FRAME_WIDTH,
+  EDGE_SIZE,
+  LINE_SIZE,
+  LINE_Y,
+  LONG_LINE_Y,
+  longLineSize
+} from '../src/content/pencilLayout';
 import type { PictureCell } from '../src/content/boardImage';
 import type { Step } from '../src/engine/steps';
 import { EXAMPLES } from '../src/content/examples';
@@ -61,11 +82,11 @@ const BOARDS = {
 const given = (d: number) => [...EASY].indexOf(String(d));
 
 /** the app's board as a server render draws it, with these settings and the given digit `select`ed (its marks lit and framed), and a hint's `step` in its full view */
-function markup(cells: PictureCell[], keep: boolean, select: number | null, more: Record<string, unknown> = {}, step: Step | null = null): string {
+function markup(cells: PictureCell[], keep: boolean, select: number | null, more: Record<string, unknown> = {}, step: Step | null = null, game: Record<string, unknown> = {}): string {
   useSettings.setState({ keepCorners: keep, frameHighlights: true, highlightSameDigit: true, highlightBivalue: false, ...more });
   // a server render reads the stores' initial state: give it the one set here (as tests/gridDrawing.test.ts does)
   Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
-  useGame.setState({ cells: cells.map((c) => ({ ...c, colors: [...c.colors] })), autoCandidates: false, hint: step, hintStage: step ? 'full' : 'hidden', walkIndex: 0, paused: false, won: false, chain: null, selection: select === null ? [] : [select], armedDigit: null });
+  useGame.setState({ cells: cells.map((c) => ({ ...c, colors: [...c.colors] })), autoCandidates: false, hint: step, hintStage: step ? 'full' : 'hidden', walkIndex: 0, paused: false, won: false, chain: null, selection: select === null ? [] : [select], armedDigit: null, ...game });
   Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
   // the centre line measures its glyphs in a layout effect, which a server render skips, and says so
   const error = console.error;
@@ -243,8 +264,20 @@ function keptBoxes(centre: number[], lit: number, framed: boolean, pair: boolean
 }
 
 /**
- * How far inside the dashed ring of a cell with two candidates a box is,
- * at its closest (negative: it crosses the ring). The ring's inner side is
+ * The ring of a kept cell with two candidates: its two sides alone, each a
+ * bracket between the rows (src/content/pencilLayout.ts keptRingSide), as
+ * the box its stroke fills at the most: from the side's outer edge to the
+ * end of its turn, and from its top end's stroke to its bottom end's
+ */
+const KEPT_RING: Box[] = [
+  { x0: RING_INSET - RING_STROKE / 2, x1: RING_INSET + KEPT_RING_TURN, y0: KEPT_RING_TOP - RING_STROKE / 2, y1: KEPT_RING_BOTTOM + RING_STROKE / 2, what: 'the ring’s left side' },
+  { x0: 100 - RING_INSET - KEPT_RING_TURN, x1: 100 - RING_INSET + RING_STROKE / 2, y0: KEPT_RING_TOP - RING_STROKE / 2, y1: KEPT_RING_BOTTOM + RING_STROKE / 2, what: 'the ring’s right side' }
+];
+
+/**
+ * How far inside the whole dashed ring of a cell with two candidates a box
+ * is, at its closest (negative: it crosses the ring), which is why a kept
+ * cell does not wear the whole ring. The ring's inner side is
  * a rounded square 8.75 in from the cell's edge, its corners quarter
  * circles of radius 7.25 round (16, 16) and so on (src/ui/Grid.tsx: the
  * path round 7, 9 at the corners, stroke 3.5); a frame is a rounded box
@@ -274,6 +307,8 @@ describe('a kept cell, for every combination of marks', () => {
     let line = { gap: Infinity, what: '' };
     let frames = { gap: Infinity, what: '' };
     let ring = { ink: Infinity, frame: Infinity, what: '' };
+    // the ring a kept cell wears, its two sides: how far from the rows' ink, from a lit corner mark's frame, and from the line and its frame
+    let sides = { ink: Infinity, frame: Infinity, line: Infinity, what: '', cells: 0 };
     let edge = { ink: Infinity, frame: Infinity };
     let configs = 0;
     for (let centre = 1; centre < 512; centre++) {
@@ -301,6 +336,20 @@ describe('a kept cell, for every combination of marks', () => {
                 if (gap < line.gap) line = { gap, what };
                 if (a.what.startsWith('frame') && b.what.startsWith('frame') && gap < frames.gap) frames = { gap, what };
               }
+            // a cell ringed for its two candidates holds a line of one or two (two centre marks, or with the
+            // marks declared complete a centre mark and a corner mark): its ring's two sides against every
+            // corner mark and frame, whichever are there, and against the line, lit digit and all
+            if (ds.length <= 2) {
+              sides.cells++;
+              for (const side of KEPT_RING) {
+                for (const b of corner) {
+                  const gap = apart(side, b);
+                  if (b.what.startsWith('frame')) sides = { ...sides, frame: Math.min(sides.frame, gap) };
+                  else if (gap < sides.ink) sides = { ...sides, ink: gap, what: `${side.what} | ${b.what}` };
+                }
+                for (const b of centreLine) sides = { ...sides, line: Math.min(sides.line, apart(side, b)) };
+              }
+            }
             // the corner marks and their frames inside the cell, and how they stand to the dashed ring of
             // a cell with two candidates (the line is the setting-off line, and stays as it is there)
             for (const b of corner) {
@@ -327,17 +376,71 @@ describe('a kept cell, for every combination of marks', () => {
     // every corner mark at least 6.5 inside the cell, a lit one's frame 4.25 (clear of a box's line, which is 3 wide there)
     expect(edge.ink).toBeGreaterThanOrEqual(6.5);
     expect(edge.frame).toBeGreaterThanOrEqual(4.25);
-    // the ring of a cell with two candidates (its inner side 8.75 in, its stroke 3.5): the rows stand close
-    // to the cell's edge, as the edge layout's marks do, so they are not inside it. The top row's ink is; the
-    // bottom row's reaches 2.05 into the ring's stroke along its straight side (the edge layout's bottom
-    // row 1.1), and the 6's and the 9's boxes come 4.4 past its inner side where the ring's corner rounds
-    // away; a lit digit's frame crosses it, by 6 at the most (the edge layout's bottom frames by 6.55).
-    // Known, and the same kind as with the setting off (docs/pencil-marks.md)
+    // the whole ring of a cell with two candidates (its inner side 8.75 in, its stroke 3.5) is not for a
+    // kept cell: the rows stand close to the cell's edge, so the bottom row's ink would reach into its
+    // stroke and a lit digit's frame cross it, by 6 at the most. So a kept cell wears the ring's two sides
+    // alone, between the rows (keptRingSide), and those cross nothing: 4.5 or more from a lit corner
+    // mark's frame in either row, stroke to stroke, 6.9 from the rows' ink, and 14 from the line and its frame
     expect(ring.what).toMatch(/^corner [69]$/);
-    expect(ring.ink).toBeGreaterThanOrEqual(-4.45);
-    expect(ring.frame).toBeGreaterThanOrEqual(-6);
-    const top = keptBoxes([1], 0, false, false).corner.slice(1, 4).map(insideRing);
-    expect(Math.min(...top)).toBeGreaterThanOrEqual(3.9);
+    expect(ring.ink).toBeLessThan(0);
+    expect(ring.frame).toBeLessThan(-5);
+    expect(sides.cells).toBeGreaterThan(1500);
+    expect(sides.frame).toBeGreaterThanOrEqual(4.5);
+    expect(sides.ink, sides.what).toBeGreaterThanOrEqual(6.9);
+    expect(sides.line).toBeGreaterThanOrEqual(14);
+    // each side is inside the cell, as far in as the whole ring's side runs, and between the two rows
+    for (const side of KEPT_RING) {
+      expect(Math.min(side.x0, 100 - side.x1)).toBe(RING_INSET - RING_STROKE / 2);
+      expect(side.y0).toBeGreaterThan(keptSpot(1)[1] + EM.down * KEPT_SIZE);
+      expect(side.y1).toBeLessThan(keptSpot(6)[1] - EM.up * KEPT_SIZE);
+    }
+  });
+
+  it('wears the ring of a cell with two candidates as its two sides, between the rows, in the pair’s colours; any other cell wears the whole ring as ever', () => {
+    // r1c1 kept (corner 1 5 6 9 beside the pair 4 9), r1c2 the pair alone, r1c4 kept with a pair of its own
+    const cells = boardOf((k) => [{ corner: bitsOf([1, 5, 6, 9]), center: bitsOf([4, 9]) }, { corner: 0, center: bitsOf([4, 9]) }, { corner: 0x1ff, center: bitsOf([2, 7]) }][k] ?? { corner: 0, center: 0 });
+    const rings = (html: string) =>
+      [...html.matchAll(/<g class="bivalue" data-pair="(\d\d)">([\s\S]*?)<\/g>/g)].map((m) => ({
+        pair: m[1],
+        paths: [...m[2].matchAll(/<path ([^>]*?)\/?>/g)].map((p) => Object.fromEntries([...p[1].matchAll(/([a-z-]+)="([^"]*)"/g)].map((a) => [a[1], a[2]])))
+      }));
+    const at = (cell: number) => [4 + (cell % 9) * 100, 4 + Math.floor(cell / 9) * 100] as const;
+    const on = rings(markup(cells, true, null, { highlightBivalue: true }, null, { markContract: 'unknown' }));
+    const off = rings(markup(cells, false, null, { highlightBivalue: true }, null, { markContract: 'unknown' }));
+    expect(on.map((r) => r.pair)).toEqual(['49', '49', '27']);
+    expect(off.map((r) => r.pair)).toEqual(['49', '49', '27']);
+    // the setting off: every cell its whole ring, in two halves from the top's middle round to the foot's
+    for (const [k, cell] of [EMPTY[0], EMPTY[1], EMPTY[2]].entries()) {
+      const [x, y] = at(cell);
+      expect(off[k].paths.map((p) => p.d)).toEqual([
+        `M ${x + 50} ${y + 7} H ${x + 16} A 9 9 0 0 0 ${x + 7} ${y + 16} V ${y + 84} A 9 9 0 0 0 ${x + 16} ${y + 93} H ${x + 50}`,
+        `M ${x + 50} ${y + 7} H ${x + 84} A 9 9 0 0 1 ${x + 93} ${y + 16} V ${y + 84} A 9 9 0 0 1 ${x + 84} ${y + 93} H ${x + 50}`
+      ]);
+      for (const p of off[k].paths) expect(p['stroke-dashoffset']).toBeUndefined();
+    }
+    // on: the two kept cells wear the two sides, the cell with the pair alone its whole ring, exactly as off
+    expect(on[1]).toEqual(off[1]);
+    for (const k of [0, 2]) {
+      const [x, y] = at(EMPTY[k]);
+      expect(on[k].paths.map((p) => p.d)).toEqual([keptRingSide(x, y, false), keptRingSide(x, y, true)]);
+      // the same stroke, dashes and colours as the whole ring's halves: the smaller digit's on the left
+      expect(on[k].paths.map((p) => ({ ...p, d: '', 'stroke-dashoffset': '' }))).toEqual(off[k].paths.map((p) => ({ ...p, d: '', 'stroke-dashoffset': '' })));
+      expect(on[k].paths.map((p) => p.stroke)).toEqual([...on[k].pair].map((d) => `var(--tint-${d}, var(--cand))`));
+      expect(on[k].paths.every((p) => p['stroke-width'] === String(RING_STROKE) && p['stroke-dasharray'] === RING_DASH.join(' ') && Number(p['stroke-dashoffset']) === KEPT_RING_DASH_OFFSET)).toBe(true);
+    }
+    // a side as it is drawn: from its top end, turned in, down the ring's own line and in again; the right mirrors the left
+    expect(keptRingSide(0, 0, false)).toBe('M 13 36 A 6 6 0 0 0 7 42 V 64 A 6 6 0 0 0 13 70');
+    expect(keptRingSide(0, 0, true)).toBe('M 87 36 A 6 6 0 0 1 93 42 V 64 A 6 6 0 0 1 87 70');
+    // its dashes: three, a gap between each, as far from the top end as from the bottom
+    const length = Math.PI * KEPT_RING_TURN + (KEPT_RING_BOTTOM - KEPT_RING_TOP - 2 * KEPT_RING_TURN);
+    const lead = RING_DASH[0] + RING_DASH[1] - KEPT_RING_DASH_OFFSET;
+    expect(lead).toBeGreaterThan(0);
+    expect(lead).toBeLessThan(RING_DASH[1]);
+    expect(Math.abs(length - (3 * RING_DASH[0] + 2 * RING_DASH[1]) - 2 * lead)).toBeLessThan(0.02);
+    // with Auto on the cell draws its candidates on the 3×3 grid, whatever marks lie under them: the whole ring
+    const auto = rings(markup(cells.map((c) => ({ ...c })), true, null, { highlightBivalue: true }, null, { autoCandidates: true }));
+    expect(auto.length).toBeGreaterThan(5);
+    for (const r of auto) for (const p of r.paths) expect(p.d).toMatch(/^M \d+ \d+ H /);
   });
 
   it('is the most that fits five across: a size up, a lit digit’s frame would stand under a pixel from the next digit on the smallest board', () => {

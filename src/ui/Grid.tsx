@@ -17,7 +17,7 @@ import { walkFrames, drawnLinks } from '../engine/hintFrames';
 import { tilesIn, pointsOf, SIZES } from '../content/hintGeometry';
 import type { ArrowShape, HintDrawing } from '../content/hintGeometry';
 import { SIZE, M, candX, candY, boardDrawing } from './boardLayout';
-import { pencilLayout, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, markFrame } from '../content/pencilLayout';
+import { pencilLayout, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, markFrame, keptRingSide, KEPT_RING_DASH_OFFSET } from '../content/pencilLayout';
 import { MARK } from '../content/hintPalette';
 import { frameMarks, isShade } from '../content/hintMarks';
 import type { BarStyle } from '../content/hintMarks';
@@ -1446,6 +1446,9 @@ export function Grid() {
           const isErr = errors.includes(i);
           const samePeer = peerSet.has(i) && !isSel;
           const sameDigit = trackDigits && !isSel && cell.value > 0 && selectedValues.has(cell.value);
+          // the cell's own marks are drawn in two rows round a centre line (renderMarks, 'kept'): a ring
+          // there is its two sides alone (a ringed cell is empty, and none is ringed while a hint shows)
+          const keptRing = !autoCandidates && pencilLayout(cell.corner, cell.center, keepCorners) === 'kept';
           return (
             <g key={i}>
               <rect x={x} y={y} width={SIZE} height={SIZE} fill="var(--cell-bg)" />
@@ -1483,23 +1486,29 @@ export function Grid() {
                   the same pair wear the same two colours, so a remote pair
                   or a W-Wing shows from across the board. A thin dashed
                   stroke, so it is never read as a hint's colour or the
-                  player's own, which fill cells and ring candidates */}
+                  player's own, which fill cells and ring candidates. A
+                  cell drawn with its corner marks in two rows ("Corner
+                  marks keep their place") wears the ring's two sides
+                  alone, between the rows, which the whole ring would run
+                  through (src/content/pencilLayout.ts keptRingSide) */}
               {pairs.has(i) && (!paused || won) && (
                 <g className="bivalue" data-pair={pairs.get(i)!.join('')}>
                   <path
-                    d={`M ${x + 50} ${y + 7} H ${x + 16} A 9 9 0 0 0 ${x + 7} ${y + 16} V ${y + 84} A 9 9 0 0 0 ${x + 16} ${y + 93} H ${x + 50}`}
+                    d={keptRing ? keptRingSide(x, y, false) : `M ${x + 50} ${y + 7} H ${x + 16} A 9 9 0 0 0 ${x + 7} ${y + 16} V ${y + 84} A 9 9 0 0 0 ${x + 16} ${y + 93} H ${x + 50}`}
                     fill="none"
                     stroke={`var(--tint-${pairs.get(i)![0]}, var(--cand))`}
                     strokeWidth={3.5}
                     strokeDasharray="8 6"
+                    strokeDashoffset={keptRing ? KEPT_RING_DASH_OFFSET : undefined}
                     opacity={0.85}
                   />
                   <path
-                    d={`M ${x + 50} ${y + 7} H ${x + 84} A 9 9 0 0 1 ${x + 93} ${y + 16} V ${y + 84} A 9 9 0 0 1 ${x + 84} ${y + 93} H ${x + 50}`}
+                    d={keptRing ? keptRingSide(x, y, true) : `M ${x + 50} ${y + 7} H ${x + 84} A 9 9 0 0 1 ${x + 93} ${y + 16} V ${y + 84} A 9 9 0 0 1 ${x + 84} ${y + 93} H ${x + 50}`}
                     fill="none"
                     stroke={`var(--tint-${pairs.get(i)![1]}, var(--cand))`}
                     strokeWidth={3.5}
                     strokeDasharray="8 6"
+                    strokeDashoffset={keptRing ? KEPT_RING_DASH_OFFSET : undefined}
                     opacity={0.85}
                   />
                 </g>

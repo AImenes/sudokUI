@@ -244,19 +244,23 @@ test.describe('Corner marks keep their place', () => {
  * own digit, and the line's frame and its own line, aside. `apart` is the
  * least distance in device pixels (2: a clean pixel between; 1: side by
  * side, no pixel shared) between a lit corner mark's frame and the next
- * digit of its row (`frame`), and between any other two things (`rest`).
+ * digit of its row (`frame`), between a side of the ring a cell with two
+ * candidates wears ("Highlight cells with two candidates" is on, and three
+ * of the cells hold a pair) and anything else of its cell (`ring`), and
+ * between any other two things (`rest`).
  * On the smallest boards the app draws, a 320 px phone at one device
  * pixel to the CSS pixel and the same screen zoomed to 200%, a board unit
  * is a third of a pixel: five across leave a frame 3.2 units from the next
  * digit, so there the two stand side by side and share no pixel, and a
- * clean pixel parts everything else; from a phone of today (three device
- * pixels to the pixel) and at a desk, clean pixels part them all
+ * clean pixel parts everything else, the ring's sides too; from a phone of
+ * today (three device pixels to the pixel) and at a desk, clean pixels
+ * part them all
  */
 const BOARDS = [
-  { name: 'the smallest board, 320 px', use: { viewport: { width: 320, height: 640 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, unit: [0.3, 0.36], apart: { frame: 1, rest: 2 } },
-  { name: 'a 320 px screen zoomed to 200%', use: { viewport: { width: 160, height: 320 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, unit: [0.28, 0.33], apart: { frame: 1, rest: 2 } },
-  { name: 'a 360 px phone at three device pixels to the pixel', use: { viewport: { width: 360, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, unit: [1.05, 1.2], apart: { frame: 3, rest: 5 } },
-  { name: 'a desk, 1280 x 800', use: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, unit: [0.65, 0.75], apart: { frame: 2, rest: 4 } }
+  { name: 'the smallest board, 320 px', use: { viewport: { width: 320, height: 640 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, unit: [0.3, 0.36], apart: { frame: 1, rest: 2, ring: 2 } },
+  { name: 'a 320 px screen zoomed to 200%', use: { viewport: { width: 160, height: 320 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, unit: [0.28, 0.33], apart: { frame: 1, rest: 2, ring: 2 } },
+  { name: 'a 360 px phone at three device pixels to the pixel', use: { viewport: { width: 360, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, unit: [1.05, 1.2], apart: { frame: 3, rest: 5, ring: 6 } },
+  { name: 'a desk, 1280 x 800', use: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, unit: [0.65, 0.75], apart: { frame: 2, rest: 4, ring: 4 } }
 ];
 for (const size of BOARDS)
 test.describe(`Corner marks keep their place on ${size.name}`, () => {
@@ -267,14 +271,19 @@ test.describe(`Corner marks keep their place on ${size.name}`, () => {
     // row 5's empty cells, r5c2 to r5c8, each with all nine corner marks and a centre line that brings
     // a lit digit's two frames, or a frame and a digit, as close as they come (tests/keepCorners.test.ts)
     const CELLS = [37, 38, 39, 40, 41, 42, 43];
-    const LINES = [[5], [8], [1, 2, 3, 4, 5, 6, 7, 8, 9], [7, 8], [3, 4], [4, 5, 6], [1, 2]];
+    // (the line of nine, which with a digit lit is wider than its cell in the widest fonts, with the setting on as
+    // off, stands between two cells that wear no ring: what is measured of a ring is its own cell's marks)
+    const LINES = [[7, 8], [5], [1, 2, 3, 4, 5, 6, 7, 8, 9], [8], [3, 4], [4, 5, 6], [1, 2]];
     const cells: CellState[] = [...EASY].map((c) => ({ given: c !== '.', value: c === '.' ? 0 : Number(c), corner: 0, center: 0, excluded: 0, colors: [] }));
     CELLS.forEach((cell, k) => (cells[cell] = { ...cells[cell], corner: 0x1ff, center: LINES[k].reduce((m, d) => m | (1 << (d - 1)), 0) }));
+    // with "Highlight cells with two candidates" on: the three cells whose line is a pair wear their ring too
     await page.addInitScript(() =>
-      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { keepCorners: true, frameHighlights: true }, version: 2 }))
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { keepCorners: true, frameHighlights: true, highlightBivalue: true }, version: 2 }))
     );
     await open(page, `#s=${encodePosition(cells, false)}`);
     await page.evaluate(() => document.fonts.ready);
+    const RINGED = LINES.flatMap((l, k) => (l.length === 2 ? [k] : []));
+    await expect(page.locator('svg.board g.bivalue')).toHaveCount(RINGED.length);
     const board = (await page.locator('svg.board').boundingBox())!;
     const u = board.width / 908;
     // a board unit in device pixels: the size this board is meant to be
@@ -310,8 +319,18 @@ test.describe(`Corner marks keep their place on ${size.name}`, () => {
           r.setAttribute('data-k', String(out[c].length));
           out[c].push(r.classList.contains('centre-frame') ? 'line frame' : 'corner frame');
         }
+        // the ring of a cell with two candidates: in a kept cell its two sides, each drawn alone too
+        for (const p of svg.querySelectorAll<SVGPathElement>('g.bivalue path')) {
+          const b = p.getBBox();
+          const c = cellOf(b.x + b.width / 2, b.y + b.height / 2);
+          if (c < 0) continue;
+          p.setAttribute('data-k', String(out[c].length));
+          out[c].push('ring side');
+        }
         return out;
       }, CELLS);
+      // each ringed cell wears two sides, and no other cell any
+      expect(kinds.map((k) => k.filter((w) => w === 'ring side').length)).toEqual(LINES.map((l) => (l.length === 2 ? 2 : 0)));
       const shoot = async (k: number) => {
         await page.evaluate((k) => {
           for (const el of document.querySelectorAll<SVGElement>('svg.board [data-k]')) el.style.visibility = el.getAttribute('data-k') === String(k) ? '' : 'hidden';
@@ -343,9 +362,10 @@ test.describe(`Corner marks keep their place on ${size.name}`, () => {
           for (let b = a + 1; b < what.length; b++) {
             const own = (p: string, q: string) => (p === 'corner frame' && q === `corner ${lit}`) || (p === 'line frame' && q === 'line');
             if (own(what[a], what[b]) || own(what[b], what[a])) continue;
-            // a lit corner mark's frame beside another digit of its row, or any other two things
+            // a lit corner mark's frame beside another digit of its row, a side of the ring beside anything, or any other two things
             const pair = [what[a], what[b]];
-            const need = pair.includes('corner frame') && pair.some((w) => /^corner \d$/.test(w)) ? size.apart.frame : size.apart.rest;
+            const ring = pair.includes('ring side');
+            const need = ring ? size.apart.ring : pair.includes('corner frame') && pair.some((w) => /^corner \d$/.test(w)) ? size.apart.frame : size.apart.rest;
             // the least distance between their pixels, across or down or diagonally: 2 leaves a clean pixel between
             let least = Infinity;
             const there = new Set(ink[c][b]);

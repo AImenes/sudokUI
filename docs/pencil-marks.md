@@ -123,16 +123,11 @@ Known, and left:
   them: five across leave 3.2 units there, one pixel. Every phone in use
   draws two device pixels or more to the pixel, and has clean pixels
   between them all.
-- The rows are the edge layout's kind, close to the cell's edge, so in a
-  cell ringed for its two candidates they are not inside the ring (its
-  inner side is 8.75 in from the cell's edge, its stroke 3.5). The top
-  row's ink stays 4 under the ring's top side, its 1 and its 5 coming to
-  the ring's inner side at the left and the right (within 0.8 of it
-  either way, by the font); the bottom row's ink reaches 2 into the
-  ring's stroke (the edge layout's bottom row, at 92, reaches 1), and a
-  lit digit's frame crosses it at the 6 and the 9, by 6 at the most (the
-  edge layout's bottom frames reach 97.8, 6.6 past it). The keypad layout
-  kept inside the ring; this one, at this size, cannot.
+- A line of nine with a digit lit is wider than its cell in the widest
+  fonts (below), so in DejaVu Sans it comes within 1.5 units, one device
+  pixel on the smallest boards, of the ring's side in the next cell: the
+  whole ring's side and a kept cell's stand on the same line, so with the
+  setting on as off.
 - The line is the setting-off line, so its known reach is unchanged: a
   line of nine with a digit lit and its room either side is wider than
   the cell in the widest fonts (measured: 3.8 past the cell's edge in
@@ -141,6 +136,27 @@ Known, and left:
   the border of a selected cell (drawn 0.5 to 5.5 in from the cell's
   edge) by 0.5 at the sides and 1.2 at the bottom; the edge layout's
   bottom frames by 3.3.
+
+**The ring of a cell with two candidates.** The rows are the edge
+layout's kind, close to the cell's edge, so they cannot stand inside the
+dashed ring "Highlight cells with two candidates" draws (its line 7 in
+from the cell's sides, its stroke 3.5): drawn whole, the 1, the 5 and
+the 6 stood on its corners, the bottom row's ink reached 2 into its
+stroke, and a lit 6's or 9's frame crossed it by 6. A centre pair with
+Snyder corner marks is exactly the cell that is ringed, so since 15
+December 2026 a kept cell wears the ring's two sides alone
+(`keptRingSide`, `src/content/pencilLayout.ts`): each a bracket round
+the centre line, down the ring's own line from 36 to 70 with its ends
+turned in by 6, in the pair's two colours as ever, the same stroke and
+dashes, three dashes to a side. Its stroke is 4.5 units or more from a
+lit corner mark's frame in either row, 6.9 from the rows' ink and 14
+from the line and its frame. In the browser, both font sets, each side
+drawn alone and compared with every mark and frame of its cell, every
+digit lit in turn: a clean device pixel or more between them on the two
+smallest boards, 6 pixels on a phone at three to the pixel and 4 at a
+desk. A cell that is not kept (the pair alone, corner marks alone, auto
+candidates) wears the whole ring as before, and with the setting off
+every ring is drawn as it was, to the byte.
 
 **Tests.** `tests/keepCorners.test.ts`: the rule; each digit's spot the
 same whatever else the cell holds (the board drawn with every cell
@@ -151,7 +167,10 @@ other for every centre set (all 511), every lit digit, frames on and off,
 bivalue weight, in DejaVu Sans's metrics (a cell with fewer corner marks
 draws a subset of the same boxes, each at its own spot): a frame 3 from
 the next digit, the rows 6.4 from the line, every corner mark and frame
-inside the cell, and how far the rows reach into a ringed cell's ring;
+inside the cell, and a ringed cell's two sides clear of both rows, their
+frames and the line (the whole ring would be crossed); the board's
+markup of a ringed kept cell, its two sides, beside a cell that keeps
+the whole ring;
 the size the most that fits (a size up, under 2.5 from the next digit),
 the frame closer to its own digit than to the next and centred on it; a
 short line at least 1.36 times the corner marks; the picture likewise; a
@@ -170,9 +189,11 @@ again drawn as before; two full cells' ink and frames measured in the
 browser's own fonts, every digit lit in turn, at least 3.1 apart; on a
 320 px board at one device pixel to the pixel, the same screen zoomed to
 200%, a 360 px phone at three and a desk at 1280 by 800, each mark and
-frame of seven full cells drawn alone, every digit lit in turn: no pixel
+frame of seven full cells drawn alone, every digit lit in turn, the
+two-candidate rings on and three of the cells ringed: no pixel
 shared anywhere, a clean pixel between any two but a frame and the next
-digit on the two smallest, and two clean pixels or more on the phone; and
+digit on the two smallest, the ring's sides included, and two clean
+pixels or more on the phone; and
 a corner 5 above a line of 37, and a 5 and an 8 by a line of 2, as the
 screen draws them at four device pixels to the pixel: each one's ink,
 over its digits' height in its own font, at least 1.3 times under the

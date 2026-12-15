@@ -136,6 +136,40 @@ export const markFrame = (x: number, y: number, size: number) => ({
   height: KEPT_FRAME_EM * size
 });
 
+/*
+ * A kept cell ringed for its two candidates ("Highlight cells with two
+ * candidates"; the pair is its centre line). The ring's own round, 7 in
+ * from the cell's sides, runs through both rows: the 1, the 5 and the 6
+ * stood on its corners, the bottom row in its dashes, and a lit 9's frame
+ * across it. So a kept cell wears the ring's two sides alone, each a
+ * bracket round the line, between the rows: down the ring's own side (7
+ * in, the same stroke and dashes, the pair's two colours as ever) from
+ * KEPT_RING_TOP to KEPT_RING_BOTTOM, its ends turned in by KEPT_RING_TURN.
+ * Its stroke (3.5) stays 4.5 clear of a lit digit's frame in either row,
+ * 6.9 of the rows' ink, and 14 of the line, lit digit and all
+ * (tests/keepCorners.test.ts); the dashes are set so that one stands on
+ * each turn and one on the straight, the same top and bottom.
+ */
+export const KEPT_RING_TOP = 36;
+export const KEPT_RING_BOTTOM = 70;
+export const KEPT_RING_TURN = 6;
+/** the ring's own: how far in from the cell's side it runs, its stroke, and its dashes */
+export const RING_INSET = 7;
+export const RING_STROKE = 3.5;
+export const RING_DASH = [8, 6] as const;
+/** the length of one side's path: two quarter turns and the straight between them */
+const KEPT_RING_LENGTH = Math.PI * KEPT_RING_TURN + (KEPT_RING_BOTTOM - KEPT_RING_TOP - 2 * KEPT_RING_TURN);
+/** where in its dashes a side starts, so that three dashes stand evenly on it, as far from one end as from the other */
+export const KEPT_RING_DASH_OFFSET =
+  Math.round((RING_DASH[0] + RING_DASH[1] - (KEPT_RING_LENGTH - (3 * RING_DASH[0] + 2 * RING_DASH[1])) / 2) * 100) / 100;
+
+/** one side of a kept cell's ring, as an SVG path in a cell whose top left is (x, y): the left, or the right */
+export function keptRingSide(x: number, y: number, right: boolean): string {
+  const r = KEPT_RING_TURN;
+  const [side, end, sweep] = right ? [100 - RING_INSET, 100 - RING_INSET - r, 1] : [RING_INSET, RING_INSET + r, 0];
+  return `M ${x + end} ${y + KEPT_RING_TOP} A ${r} ${r} 0 0 ${sweep} ${x + side} ${y + KEPT_RING_TOP + r} V ${y + KEPT_RING_BOTTOM - r} A ${r} ${r} 0 0 ${sweep} ${x + end} ${y + KEPT_RING_BOTTOM}`;
+}
+
 /**
  * Whether a cell shows a digit at its place on the 3×3 grid, which a hint's
  * heads, start dots and walk numbers keep off (src/content/hintGeometry.ts):
