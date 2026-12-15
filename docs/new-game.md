@@ -11,7 +11,7 @@ heading (an `h4`; the dialog's title is the `h3`):
 | Part | What it holds |
 | --- | --- |
 | Today | "Back to your game in progress", first, when a game is kept aside; the daily and, in its season, the advent calendar: two cards side by side, each its name and one short line over its drawing |
-| Pick a level | Surprise me, a small button in the heading's row, and its line; HoDoKu's five levels in one list, Beginner under Easy and Nightmare under Extreme, each row tagged with whose it is, "HoDoKu" or "sudokUI"; one line on where sudokUI's two lie |
+| Pick a level | Surprise me, a small button in the heading's row; HoDoKu's five levels in one list, Beginner under Easy and Nightmare under Extreme, each row tagged with whose it is, "HoDoKu" or "sudokUI"; under the list the part's foot, one line on where sudokUI's two lie and one on what Surprise me does |
 | Aim for a rating | A level, a rating on a dial, and Find a puzzle; the ⓘ in its heading opens a chart of where each level's ratings lie |
 | Your own puzzle | Four tiles, each an icon and a name: Type it in, Paste, Photo or file, Camera; one line on what becomes of a puzzle brought in |
 
@@ -23,6 +23,14 @@ go over the icon underneath. Its just background"; "Similarily to the
 others"; "you dont need all the text in the boxes either"; and, above the
 rest, "A beatufiul layout in the New section where a UX Designer would get
 a resting heart rate lookng at it" ([One hand](#one-hand)).
+
+A review of the finished menu found eight things, and the sections below
+hold what was done about each: the drawing of a narrow card, which stood
+among the words ([A card and its drawing](#a-card-and-its-drawing)); aims
+a minute's search did not reach ([What a search reaches](#what-a-search-reaches));
+a double press on Find a puzzle; the dial's figures; Surprise me's line;
+the chart's place and the search's row; the chips; and the camera's two
+buttons.
 
 ## Today
 
@@ -98,14 +106,31 @@ There are two compositions, and the width of the card chooses:
 
 - **A narrow card** (the two side by side on a phone, 144 px wide at
   360 px and 179 px at 430 px): the words at the top left, across the
-  card, and the drawing off
-  the lower right corner, cut by the card's edge. The words may lie over
-  it, so there it is a watermark: fainter as a whole (the daily's
-  calendar at 0.34, the door at 0.65 of its own faded inks) and fainter
-  still the nearer it comes to the words (a mask, `--art-fade`, from an
-  eighth of its strength at its upper left to the whole at its lower
-  right). The words wear a soft edge of the card's own ground
-  (`text-shadow`), so a stroke of the drawing never touches a letter.
+  card, fill it, so the drawing has no place of its own and is a
+  watermark and no more. It is far larger than the words (the daily's
+  calendar 176 px, the door 128 by 160 px, on a card 86 or 106 px high)
+  and bleeds off the lower right corner; the day's number stands on the
+  card's lower edge and is some three lines high (the calendar's 65 px,
+  the door's 54 to 60 px, beside words of 13 px), so it is on no line of
+  the words and can be no figure of their sentence. It is faint (the
+  calendar at 0.14 of the accent, 0.12 on the light grounds; the door at
+  0.26 and 0.24 of its own faded inks) and fainter still the nearer it
+  comes to where the lines begin (a mask, `--art-fade`, from three tenths
+  of its strength at the upper left to the whole at the lower right).
+  The motif is a texture under the words too (`--motif-fade`): the
+  snowflakes and the snow in the air at a fifth of their strength all
+  over, so none reads as a mark among the words; the string of lights
+  whole along the card's upper edge, over the name, and gone under it;
+  the firs whole at the card's lower edge, their tops lost in the air.
+  The words wear a soft edge of the card's own ground (`text-shadow`).
+  Under every line of the words the drawing stands out from the bare
+  card by 1.3:1 at the most (a drawing to be seen as one needs 3:1),
+  measured in the dark, the light and the rosé look for the round of
+  drawings at 360, 375, 393 and 412 px in three languages. Before, the
+  calendar was 80 px and the door 48 by 60 px at the lower right, their
+  numbers a little larger than the words and beside the last of them
+  ("Christmas Eve 15"), and the motif's dots and flakes stood between
+  the words at full strength.
 - **A wide card** (the daily alone; either card from 600 px, where the
   two are 246 px each; either card under 340 px, where they stand one
   under the other): the words at the left, in the middle of the card's
@@ -114,8 +139,11 @@ There are two compositions, and the width of the card chooses:
   row of 72 px across the dialog, its words at one end and its calendar
   at the other, with the card's wash of colour between them.
 
-The drawings' inks are faded in themselves (the motif at 0.3, the door's
-parts at 0.38 on the dark grounds and 0.5 on the light), and the words
+On a wide card the motif is whole around the door, at the right, and a
+texture under the words, at the left (the lights hang over both, on the
+card's upper edge). The drawings' inks are faded in themselves (the motif
+at 0.3, the door's parts at 0.38 on the dark grounds and 0.5 on the
+light), and the words
 are the look's `--text`: on every point of a card and its drawing they
 stand at 4.5:1 or better, in every look and for every drawing of the
 round, measured on the drawn card without its words by
@@ -195,11 +223,25 @@ there clears the mark (`revealRating`) and writes the setting off: this
 game's level and rating show, and the player's setting is as it was, off.
 The next game, started in any other way, has no mark and shows its rating,
 unless the player switched the setting on themselves; a player whose
-setting is on already notices nothing new. The button's line says it:
-"Surprise me: any level, kept secret. Switch off "Hide difficulty while
-playing" in Settings to see it" (the same line is the button's
-description for a screen reader, whole; for the eye its long Norwegian
-word may break at a syllable on a narrow phone, `softHyphens`).
+setting is on already notices nothing new.
+
+The button's line says what it does and no more, "Surprise me: any level,
+kept secret", one line at 360 px in each language. It stands under the
+list, the second of the part's two quiet notes (the heading is followed
+by its list, not by a paragraph about the other button), and is the
+button's description for a screen reader. How to see the level after all
+is told where the secret is met:
+
+- the 🎲 in the top bar opens this menu, and while the game on the board
+  keeps its level secret by its mark (and not by the player's own
+  setting) the menu says, first of all, over Today: "This game's level is
+  secret. Switch off "Hide difficulty while playing" in Settings to see
+  it" (`secret`, from `App.tsx`);
+- in Settings the switch itself shows as on, and its line says that
+  Surprise me hides the difficulty for that one game and that switching
+  it off shows it;
+- the help's legend, under Level and rating: "Difficulty is hidden until
+  you solve the puzzle. Change this in Settings".
 
 A marked game is counted as any new game is: `kindOf` reads nothing of
 the mark, and nothing new is sent.
@@ -234,49 +276,128 @@ the highest rating and eleven percentiles. The sample of 15 December
 | Easy | 58856 | 58.9% | 103 | 184 | 200 | 222 | 322 | 412 | 498 | 592 | 200 to 500 |
 | Medium | 12487 | 12.5% | 26 | 262 | 296 | 372 | 482 | 666 | 888 | 996 | 290 to 890 |
 | Hard | 15127 | 15.1% | 1830 | 356 | 420 | 580 | 850 | 1278 | 1570 | 1600 | 420 to 1570 |
-| Unfair | 4675 | 4.7% | 23 | 470 | 616 | 948 | 1424 | 1732 | 1798 | 1800 | 610 to 1800 |
+| Unfair | 4675 | 4.7% | 23 | 470 | 616 | 948 | 1424 | 1732 | 1798 | 1800 | 760 to 1800 |
 | Extreme | 6871 | 6.9% | 2 | 1136 | 1806 | 1910 | 2644 | 4830 | 8234 | 10540 | 1800 to 4000+ |
 
-A level's allowed stretch (`stretchOf`, `src/content/ratingSpread.ts`) is
-its 0.5th to its 99.5th percentile, what three standard deviations either
-way is for a bell curve but true to these skewed curves, rounded outward
-to tens, never past what the level's definition allows (`LEVEL_MAX_SCORE`)
-nor past the scale's end. So a Hard puzzle rated 700 can be asked for, and
-a Medium one up to 890; a Medium rated 900 exists (the highest met was
+A level's allowed stretch (`stretchOf`, `src/content/ratingSpread.ts`)
+starts from its 0.5th to its 99.5th percentile (`percentileStretch`), what
+three standard deviations either way is for a bell curve but true to
+these skewed curves, rounded outward to tens, never past what the level's
+definition allows (`LEVEL_MAX_SCORE`) nor past the scale's end. It is then
+drawn in at an end, and only there, where a search would not reach
+([What a search reaches](#what-a-search-reaches)): as measured, at the low
+end of Unfair alone. So a Hard puzzle rated 700 can be asked for, and a
+Medium one up to 890; a Medium rated 900 exists (the highest met was
 996), but is rarer than one in two hundred Medium puzzles and is not
 offered. `tests/ratingSpread.test.ts` pins the file's shape, that the
-stretches derive from it, and these figures: a new measurement changes
-the file, that test's last part and this table.
+stretches derive from it, the rule, and these figures: a new measurement
+changes the file, that test's last part and this table.
+
+### What a search reaches
+
+The owner: "make sure impossible combos are not allowed". An aim a
+minute's search does not find is one too, to the player who waits for it.
+The first build asked for a rating within 10 of the aim everywhere, and
+the review found aims the menu allowed that a real minute did not reach:
+Unfair 610 ended 58 off after some 3,900 puzzles, Any 180 at 196. Three
+rules now keep every aim within reach, all derived from the measured
+file:
+
+- **The window grows with the aim** (`aimWithin`, `src/engine/aim.ts`): a
+  puzzle is the answer when it is rated within 10 of the aim, or within
+  2% of it above 500 (the two meet at 500: 14 at 700, 20 at 1000, 36 at
+  1800, 60 at 3000, 79 at 3990). The ratings thin out as they rise, and
+  the dial is logarithmic, so the window is as wide on the dial
+  everywhere above 500. Two per cent is the smallest round share at which
+  every level's upper end and all of Extreme has better than an even
+  chance: within 10 of 3000 lay one generated puzzle in 2,300, within 60
+  lies one in 400.
+- **A level's stretch ends where a search reaches** (`reachOf`,
+  `stretchOf`): a search is reckoned to make and rate 2,400 puzzles in
+  its minute (`REACH_CANDIDATES`: forty a second; a laptop's core made 40
+  to 65, a phone makes fewer), each as likely to answer an aim as the
+  sample's were, the answers counted off the histogram (`answersTo`). An
+  end of the percentile stretch is drawn in to the first aim from which
+  every aim on to the level's median has an even chance or better. One
+  rule for all five levels; it moves one end, Unfair's low one, from 610
+  to 760, since Unfair's rare easy puzzles are one in ten thousand of
+  what the generator makes (3% of Unfair's own are rated under 760).
+- **With Any the scale opens where the lowest level's stretch opens**
+  (`scaleStart`), at 200, not at the one lowest puzzle met (184): within
+  10 of 180 lay one puzzle in 1,500.
+
+The chance of a hit in the minute, at each stretch's ends, as reckoned:
+
+| Aim | Window | One generated puzzle in | A hit in the minute |
+| --- | --- | --- | --- |
+| Easy 200, 500 | 10 | 38, 355 | 100%, 100% |
+| Medium 290, 890 | 10, 17 | 1,682, 2,509 | 76%, 62% |
+| Hard 420, 1570 | 10, 31 | 2,448, 520 | 62%, 99% |
+| Unfair 760, 1800 | 15, 36 | 3,215, 375 | 53%, 100% |
+| Unfair 610 (no longer offered) | 12 | 9,709 | 22% |
+| Extreme 1800, 3990, 4000+ | 36, 79, 80 | 446, 720, 77 | 100%, 96%, 100% |
+| Any, the worst (3990) | 79 | 720 | 96% |
+
+An even chance at an end is not a promise: a search there still ends with
+the closest about every second time, a few points off, and says so. The
+words on the page say the true window: the line after a minute ("Nothing
+within 79 of 3990 after a minute. The closest: ..."), and the chart's
+note ("Find a puzzle" takes a puzzle rated within 10 of the aim; above
+500, within 2% of it).
 
 ### The scale
 
-One rating scale for the dial and the chart (`src/ui/aim.ts`), from the
-lowest rating measured, 180, to 4000, whose end means "4000 or above"
-(`AIM_TOP`, `src/engine/aim.ts`): about one Extreme puzzle in six is rated
-past it, up to 10,000 and more, and they are asked for together.
+One rating scale for the dial and the chart (`src/ui/aim.ts`), from 200,
+where the lowest level's stretch opens (`scaleStart`), to 4000, whose end
+means "4000 or above" (`AIM_TOP`, `src/engine/aim.ts`): about one Extreme
+puzzle in six is rated past it, up to 10,000 and more, and they are asked
+for together.
 
 It is logarithmic, decided from the spread. Half the generated puzzles
 are rated 382 or less and three quarters 668 or less: on a linear scale
-those are the first 5% and 13% of the dial and Easy's whole stretch 8% of
-it; on a square-root scale 12% and 25%, Easy 16%. On the logarithmic
-scale half the puzzles have the first quarter of the dial, and every
-level's stretch between a quarter and two fifths of it (Easy 30%, Medium
-36%, Hard 43%, Unfair 35%, Extreme 26%), so a level chosen always lights
-a stretch wide enough to drag in. The price is the far end: ten points
-are 2.8 degrees at 200 and a sixth of a degree at 3500, where the number
-field and the keys set the tens.
+those are the first 5% and 12% of the dial and Easy's whole stretch 8% of
+it; on a square-root scale 11% and 24%, Easy 17%. On the logarithmic
+scale half the puzzles have the first fifth of the dial, and every
+level's stretch between a quarter and nine twentieths of it (Easy 31%,
+Medium 37%, Hard 44%, Unfair 29%, Extreme 27%), so a level chosen always
+lights a stretch wide enough to drag in. The price is the far end: ten
+points are 2.9 degrees at 200 and a sixth of a degree at 3500, where the
+number field and the keys set the tens, and where the search's window is
+wider.
 
 ### The controls
 
-- **Level**: chips in a radio group, Any first, then the five levels with
-  their dots. The chosen chip has a heavier edge in the text's ink, not a
-  colour alone.
+- **Level**: chips in a radio group, Any first, then the five levels.
+  Every chip is a dot and a name, at its left, alike in each: a level's
+  dot in the level's colour, Any's in the neutral ink the dial lights the
+  whole scale with. The chosen chip has a heavier edge in the text's ink,
+  not a colour alone. They stand on a grid of equal columns that reach
+  both edges of the part (`useChipColumns`): three where the longest name
+  fits a column, two where it does not, one under the other on a phone
+  zoomed far in; and on a desk, where the six fit side by side, one row,
+  each chip as wide as its name and its share of what is left over. The
+  names are measured, since a name is as wide as the language and the
+  phone's own typeface make it, before the first paint. In the phone's
+  own typeface that is three and three in English and Spanish at every
+  main phone's width and in Norwegian from 393 px, two, two and two in
+  Norwegian under it ("Urettferdig"), and one row of six on a laptop in
+  English and Spanish. Before, the chips stood in lines as words do, each
+  as wide as its name, ragged at the right.
 - **Rating**: a half-circle dial in the family of the top bar's gauge,
   three times its size. Its track is the whole scale in a neutral ink,
   with ticks at round ratings and the figures 200, 300, 500, 1000, 2000
-  and "4000+". With a level chosen the dial lights that level's allowed
-  stretch in the level's colour; with Any the whole scale is lit, neutral.
-  The needle ends in a knob on the track.
+  and "4000+". Every figure stands one distance from the track, 14 units,
+  clear of the ticks, whatever the typeface (`figurePlace`): a figure
+  beside the track is held by the corner nearest the hub (its baseline's
+  end, or its middle at the top of the dial), and the two ends' figures,
+  200 and 4000+, hang under the ends of the track, the same way both, as
+  mirror images; the track's ends are their own marks. All of them are
+  inside the drawing, so the ring the keyboard's focus draws around it
+  goes around them (it cut through "4000+", which hung under the
+  drawing, and the ticks of 200, 300 and 2000 struck through their
+  figures). With a level chosen the dial lights that level's allowed
+  stretch in the level's colour; with Any the whole scale is lit,
+  neutral. The needle ends in a knob on the track.
 - **By a pointer**: the knob is dragged (pointer events, the pointer
   captured), and a tap on the track moves the needle there. What takes
   hold of a pointer is a ring around the track, 52 units wide (44 px or
@@ -293,10 +414,12 @@ field and the keys set the tens.
 - **The number**: a field with − and + (10 each) beside the dial, under
   it on a phone. A typed number is taken on Enter or on leaving the
   field, in tens. One outside what the level allows is brought to the
-  nearest end, and the line under the field, which always says what the
-  level's ratings run from and to, says why: "1900 is outside Hard: its
-  puzzles are rated from 420 to 1570". At the scale's end the field shows
-  4000 with a + beside it.
+  nearest end, and the line under the field, which always says what an
+  aim at the level runs from and to ("Hard: an aim from 420 to 1570"),
+  says why: "1900 is outside Hard: an aim there runs from 420 to 1570".
+  (The line speaks of the aim, not of how the level's puzzles are rated:
+  Unfair puzzles are rated from 470, and an aim at them starts at 760.)
+  At the scale's end the field shows 4000 with a + beside it.
 
 No impossible combination can be asked for: every way to set the rating
 goes through one clamp (`clampAim`), and a change of level keeps the
@@ -306,23 +429,32 @@ for as long as the page lives; the first time, Any and 500.
 
 ### The chart behind the ⓘ
 
-The ⓘ in the part's heading opens, in place (a figure between the heading
-and the chips, no second dialog), a chart of where each level's ratings
-lie (`src/ui/AimChart.tsx`): a row a level on the dial's own scale, each
-the measured spread as a filled curve in the level's colour under the
-level's name, with its median as a tick and in figures, the allowed
-stretch as a bar on the row's line, and the rating now aimed at as one
-line through every row, behind the rows' words. Each curve is as high as
-its own level's peak: the rows compare where the ratings lie, not how
-many puzzles a level has. Extreme's curve runs out at the right edge, its
-ratings above 4000 not drawn.
+The ⓘ in the part's heading opens, in place (a figure, no second dialog),
+a chart of where each level's ratings lie (`src/ui/AimChart.tsx`): a row
+a level on the dial's own scale, each the measured spread as a filled
+curve in the level's colour under the level's name, with its median as a
+tick and in figures, the allowed stretch as a bar on the row's line, and
+the rating now aimed at as one line through every row, behind the rows'
+words. Each curve is as high as its own level's peak: the rows compare
+where the ratings lie, not how many puzzles a level has. Extreme's curve
+runs out at the right edge, its ratings above 4000 not drawn.
 
-Under it three sentences: why the levels overlap; that the dial lights
-the stretch where 99 in 100 of a level's puzzles are rated; that the
-figures are measured on sudokUI's own generator. The drawing is inline
-SVG and HTML drawn from the data file, hidden from a screen reader, which
-is given the same figures as a sentence a level: most puzzles between the
-10th and the 90th percentile, the median, and the allowed stretch.
+It opens under the part's controls, the last of the part, so nothing
+above it moves (between the heading and the chips, where it first stood,
+it pushed the dial down a phone's whole screen). It is brought into view
+as it opens, only as far as that takes (`scrollIntoView`, `nearest`: its
+top to the top where it is higher than the screen), gliding, or at once
+where the player asked for reduced motion. Its own button, a ✕ at its
+upper right named "Close the chart", closes it and gives the view and the
+focus back to the ⓘ; the ⓘ closes it too.
+
+Under it four short notes: why the levels overlap; that the dial lights
+where a level's puzzles are rated, short of the rare ends a search seldom
+reaches; how near the aim a puzzle found is; that the figures are
+measured on sudokUI's own generator. The drawing is inline SVG and HTML
+drawn from the data file, hidden from a screen reader, which is given the
+same figures as a sentence a level: most puzzles between the 10th and the
+90th percentile, the median, and the allowed stretch.
 
 The level colours are the app's own (the top bar's badges, the gauge's
 mid tones in the light looks) and Easy's and Medium's greens are close:
@@ -332,9 +464,10 @@ the chart never asks them to be told apart, since every row is named.
 
 `src/ui/AimFind.tsx`, `src/state/aimSearch.ts`. The answer is a puzzle of
 the level chosen, fit for it as a level's game must be (`fitForLevel`), or
-of any level with Any (fit for its own), rated within 10 of the aim
-(`hitsAim`, `src/engine/aim.ts`); at the scale's end, rated 3990 or
-anything above. A player who does not use uniqueness is served by the
+of any level with Any (fit for its own), rated within 10 of the aim, or
+within 2% of it above 500 (`hitsAim`, `aimWithin`, `src/engine/aim.ts`;
+[What a search reaches](#what-a-search-reaches)); at the scale's end,
+rated 3920 or anything above. A player who does not use uniqueness is served by the
 level and the rating without it, as a level's game is
 (docs/architecture.md, "The rating follows the uniqueness setting").
 
@@ -353,11 +486,37 @@ level and the rating without it, as a level's game is
    (`AIM_SEARCH_MS`) the search stops by itself and offers the closest.
    Another aim, and the dialog closing, end it.
 
+Find a puzzle and Stop are one button in one place, so the second half of
+a double click or a double tap on Find a puzzle lands on Stop: it does
+nothing (`secondHalf`, `src/ui/send.ts`, as the Import dialog's Reveal
+has it), and Stop counts once that press has settled; by the keyboard
+each press is its own. The row under the button is as high as its button
+(44 px) from the first frame of a search, so nothing under it moves when
+the first closest brings "Play this one". A level and its rating never
+part at a line's end ("Stopped. The closest: Unfair ·" over "1034"): the
+spaces around the dot between them do not break.
+
 The game that starts is an ordinary game with its level and rating on
 show, counted as any new game is; nothing new is sent.
 
-How long it takes (`npx vite-node scripts/bench-aim.ts`, seven searches
-an aim, one core each on a laptop-class machine; a phone is slower):
+How long it takes (`npx vite-node scripts/bench-aim.ts`; one core each on
+a laptop-class machine, three benches side by side; a phone is slower).
+The ends the review changed, with the window as it is now:
+
+| Aim | Window | Found in a minute | Time to a hit, median | Longest | Closest when none |
+| --- | --- | --- | --- | --- | --- |
+| Any 200 | 10 | 3 of 3 | 0.3 s | 1.1 s | |
+| Medium 890 | 17 | 3 of 4 | 20.2 s | 47.3 s | 50 off |
+| Hard 1570 | 31 | 4 of 4 | 12.2 s | 22.0 s | |
+| Unfair 760 | 15 | 3 of 6 | 21.3 s | 48.9 s | 16, 18 and 24 off |
+| Extreme 3000 | 60 | 4 of 4 | 7.3 s | 12.8 s | |
+| Extreme 3500 | 70 | 4 of 4 | 11.2 s | 12.7 s | |
+| Extreme 3990 | 79 | 4 of 4 | 12.6 s | 29.7 s | |
+| Any 3000 | 60 | 4 of 4 | 11.5 s | 24.5 s | |
+
+The first build's measurement, seven searches an aim, each asking for a
+rating within 10 everywhere, is what the three rules answer (under 500
+nothing has changed since):
 
 | Aim | Found in a minute | Time to a hit, median | Longest | Closest when none |
 | --- | --- | --- | --- | --- |
@@ -382,15 +541,13 @@ an aim, one core each on a laptop-class machine; a phone is slower):
 | Any 2000 | 7 of 7 | 24.4 s | 54.9 s | |
 | Any 3000 | 4 of 7 | 42.9 s | 58.4 s | 26 to 50 off |
 
-Where the puzzles are, a hit comes in seconds. At a level's ends, and
-anywhere in Unfair and Extreme under 4000 (a twentieth of the puzzles
-each, spread over a thousand points and more, so a window of 20 holds one
-puzzle in a thousand), a search takes most of the minute and one in four
-or so ends with the closest, 12 to 50 points off; Unfair's lowest end,
-its rarest hundredth, was not found in a minute at all. That is what
-"within 10" and "rated in full" cost together, and both are the owner's
-to change: a wider window above 1000, or candidates rated only as far as
-the level asked for, would each shorten these waits.
+Where the puzzles are, a hit comes in seconds. The low ends of Medium,
+Hard and Unfair, under or near 500 on the scale, are the slow places
+left: there the window is 10 to 15 points and a level's puzzles few, so a
+search takes a third of the minute at the median and ends with the
+closest once in two to four tries. Candidates are still rated in full,
+as the brief asked; rating them only as far as the level asked for would
+shorten those waits, and is the owner's to ask for.
 
 ## Your own puzzle
 
@@ -449,7 +606,8 @@ the menu, the aim's and its chart's included):
 | Edges | Every part starts at one left edge and ends at one right edge; Today's two columns are the tiles' two columns |
 | Headings | Each a row 32 px high, with a button at its right (Surprise me, the ⓘ) or without one, so the parts stand one distance apart |
 | Colour | For meaning only: a level's dot and its stretch on the dial, the look's accent on the one filled button (Find a puzzle) and under a pointer, Christmas on the calendar's card. The cards' edges are the menu's one edge now (the daily's was the accent, the calendar's berry red) |
-| Lines of words | No last line of one word where the browser knows how (`text-wrap: pretty` on notes and rows, `balance` on a card's line, a tile's name and the aim's line) |
+| Lines of words | No last line of one word where the browser knows how (`text-wrap: pretty` on notes and rows, `balance` on a card's line, a tile's name and the aim's line); a level and its rating in the search's lines never part |
+| Notes | A part's notes stand under its boxes, 8 px under them and 4 px from each other: the two under the list of levels read as one foot |
 
 Three things stand outside the three sizes, on purpose: the dialog's
 title (the app's own, as on every dialog); the number in the stepper,
@@ -457,23 +615,23 @@ title (the app's own, as on every dialog); the number in the stepper,
 and the figures drawn inside the drawings and the dial, which are parts
 of a picture and scale with it.
 
-What changed in Aim for a rating is spacing, sizes and alignment only;
-it works as before. The chips stand in lines as words do, and where the
-browser knows how (`text-wrap: balance`) the lines are of a like length:
-three and three in English and Spanish on every main phone and on a laptop,
-two, two and two in Norwegian up to 390 px, whose names are longer, and
-never a chip alone on the last line (it was three, two and one). The
-scale's last figure, 4000+, hangs a little under the dial, and there are
-12 px between the dial and the number now, so it no longer touches the +
-button. The number is 16 px (it was 20). Zoomed to 200% (160 px) the
-number has a row to itself over its two buttons: beside them it had
-28 px and showed one digit of three.
+Aim for a rating is drawn by the same hand. The chips stand on a grid of
+equal columns from the part's left edge to its right
+([The controls](#the-controls)). The dial's figures all stand one
+distance from its track and inside the drawing, 8 px over the number.
+The number is 16 px (it was 20). Zoomed to 200% (160 px) the number has
+a row to itself over its two buttons: beside them it had 28 px and
+showed one digit of three.
 
 Nothing moves when the menu opens or a part changes state: the drawings
 are inline and sized by the stylesheet, the tables of a language are
-loaded before the menu can be drawn in it, no control changes its size
-when chosen (a chip's heavier edge is drawn inside it), and the dial's
-hand is the one thing that turns.
+loaded before the menu can be drawn in it, the chips' columns are counted
+before the first paint, no control changes its size when chosen (a chip's
+heavier edge is drawn inside it), the chart opens under everything it
+could push, the search's row has its height from its first frame, and
+the dial's hand is the one thing that turns.
+
+
 
 ### The way into Import
 
@@ -515,13 +673,16 @@ takes a row, a level's range goes under its name, and a word wider than
 its button breaks rather than leave it. Nothing scrolls sideways at 320 px
 or at 160 px, in any of the three languages.
 
-Aim for a rating on a phone: the chips stand in two lines of three (in
-Norwegian, up to 390 px, three lines of two), the dial takes the
-part's width up to 300 px, and the number, the line and Find a puzzle
+Aim for a rating on a phone: the chips stand in two rows of three equal
+columns (in Norwegian, under 393 px, three rows of two), the dial takes
+the part's width up to 300 px, and the number, the line and Find a puzzle
 stand under it, across the part; from 600 px they stand beside the dial.
-Under 360 px the chart's axis leaves 2000 out (in a wide typeface it
-would touch 4000+). Under 280 px the dial keeps two of its figures,
-larger (1000 and 4000+), and the chart's axis three (200, 500, 4000+). In Norwegian the heading's
+Under 360 px the chart's axis leaves 300 and 2000 out (in a wide typeface
+they would touch 200 and 4000+). Under 280 px the dial keeps three of its
+figures, larger (the two ends and 1000), the chart's axis its two ends,
+and the chips stand one under the other. Snap and Cancel under the
+camera's picture are 44 px high, here and in the Import dialog (they
+were 40). In Norwegian the heading's
 long word may break at its syllables under 360 px (`softHyphens`), and
 the part is then named, for a screen reader, by its plain words. The
 dial's slider and ring are placed by `top` and `left`, not `inset`, which
@@ -535,37 +696,60 @@ a Safari before 14.1 does not know.
   the levels' list and its nesting, every row's tag and what a screen
   reader is told for it, in three languages; a card's name and one short
   line; the tiles, four and three, each an icon and a name and no more;
-  the line under them; Surprise me's mark (kept, saved, revealed, not on
-  the next game, counted as new).
+  the line under them; the level part's foot and Surprise me's one line
+  in it; the menu's line on a secret level, there for a game that keeps
+  one and for no other; the six chips, a dot and a name each; Surprise
+  me's mark (kept, saved, revealed, not on the next game, counted as
+  new).
 - `tests/e2e/newGame.spec.ts`: the same days in the browser, with the
   daily's full width out of season; a card as high as its words and no
   higher, its drawing a watermark off the corner or whole beside the
-  words; every main phone and a laptop, and 320 and 160 px, in three
+  words; on a narrow card the day's number some three lines high on the
+  card's lower edge, and the drawing under every line of the words a
+  texture (1.35:1 at the most against the bare card) for the round of
+  drawings at 360, 375, 393 and 412 px in three languages and three
+  looks; every main phone and a laptop, and 320 and 160 px, in three
   languages, with every tag beside its name or under it, the range on
   the name's line, a tile no higher than its name needs, one left and
   one right edge and 24 px between the parts; the words over the
-  drawings in every look for every drawing; the keyboard's order; Surprise me from
-  the press to the reload and to Settings; the level in the bar; the
-  four tiles, the camera's picture and refusal, and three tiles without
-  a camera.
-- `tests/ratingSpread.test.ts`: the measured file and the stretches.
-- `tests/aim.test.ts`: the scale, what a level allows, the clamp (no
-  impossible combination by a typed number, an angle or the keys), the
-  dial's geometry, the chart's curves.
-- `tests/aimSearch.test.ts`: what hits an aim and which puzzle is the
-  closest; the worker's loop with a generator of the test's own, and with
-  the real one; the pools looked in first; the search as the menu runs
-  it, on a clock of the test's own: stopped, timed out after a minute,
-  cancelled, failed.
-- `tests/e2e/aim.spec.ts`: the chips; the needle dragged with a mouse and
-  with a finger, a tap on the track, a touch beside the track scrolling
-  the dialog; the keyboard; the number field; every main phone, a laptop,
-  320 and 160 px, in three languages.
-- `tests/e2e/aimChart.spec.ts`: the chart in place, its rows where the
-  measurement puts them, the aim's line, the sentences for a screen
-  reader, every look, every size.
-- `tests/e2e/aimSearch.spec.ts`: a hit from the pool, a hit the worker
-  finds, a search stopped and played from the closest, one ended by the
-  minute (the page's clock is moved on: the product's minute is not made
-  shorter), another aim and the dialog closing ending it, a player
-  without uniqueness, the words in Norwegian and Spanish.
+  drawings in every look for every drawing; the heading of the levels
+  followed by its list and the foot under it; the keyboard's order;
+  Surprise me from the press to the reload and to Settings, and the menu
+  the hidden level opens saying how to see it; the level in the bar; the
+  four tiles, the camera's picture, its two buttons a finger's size, and
+  its refusal, and three tiles without a camera.
+- `tests/ratingSpread.test.ts`: the measured file; the percentile
+  stretches; what a minute's search reaches (the answers off the
+  histogram, the chance, on made-up spreads and the measured one); the
+  one rule that draws an end in, and the figures as measured.
+- `tests/aim.test.ts`: the scale, where its figures stand, what a level
+  allows, the clamp (no impossible combination by a typed number, an
+  angle or the keys), the dial's geometry, the chart's curves.
+- `tests/aimSearch.test.ts`: what hits an aim, within ten and, above 500,
+  within 2%, and which puzzle is the closest; the worker's loop with a
+  generator of the test's own, and with the real one; the pools looked in
+  first; the search as the menu runs it, on a clock of the test's own:
+  stopped, timed out after a minute, cancelled, failed.
+- `tests/e2e/aim.spec.ts`: the chips on their grid (the columns the rule
+  asks for, every row from edge to edge, the dot and the name alike in
+  each); the dial's figures clear of the ticks, one distance from the
+  track, the ends' as mirror images, all inside the keyboard's ring; the
+  needle dragged with a mouse and with a finger, a tap on the track, a
+  touch beside the track scrolling the dialog; the keyboard; the number
+  field; every main phone, a laptop, 320 and 160 px, in three languages.
+- `tests/e2e/aimChart.spec.ts`: the chart under the controls, nothing
+  above it moved, brought into view as far as that takes and at once
+  under reduced motion, closed by its own button with the focus back on
+  the ⓘ; its rows where the measurement puts them, the aim's line, the
+  sentences for a screen reader, every look, every size.
+- `tests/e2e/aimSearch.spec.ts`: a hit from the pool, hits the worker
+  finds under and above 500, a search stopped and played from the
+  closest, one ended by the minute (the page's clock is moved on: the
+  product's minute is not made shorter) with the window in its line, a
+  double click, a double tap and a triple click on Find a puzzle, the
+  part holding still as the closest comes, another aim and the dialog
+  closing ending it, a player without uniqueness, the words in Norwegian
+  and Spanish. The searches that must go on without a hit are a search of
+  the test's own in the worker's place (`standInSearch`,
+  `tests/e2e/aimMenu.ts`): no aim the menu allows is rare enough any more
+  to keep the worker's own search from hitting while a test looks on.
