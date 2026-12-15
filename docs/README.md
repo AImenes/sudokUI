@@ -100,8 +100,10 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   Redo, Erase, Swap, Hide marks) as measured from a zoomed 320 px phone
   to a desk, Swap's icon and name, Hide marks (what it hides, what shows
   the marks again, what the picture and a hint do, where it is kept),
-  and the one help: the buttons' list in the ⓘ, the "?" gone (the
-  owner's decisions of 14 December 2026).
+  the one help: the buttons' list in the ⓘ, the "?" gone, Multi as a
+  switch with the count of selected cells and the ✕ that clears them,
+  and deselecting by a tap on any empty space, with what a finger can
+  reach on a phone (the owner's decisions of 14 December 2026).
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen

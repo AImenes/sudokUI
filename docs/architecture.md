@@ -365,7 +365,12 @@ switch "Doors wear the Christmas look" is on, as it is by default
 look, so a player who needs a light one can have it. The switch is in
 Settings in the look's season, and while a door is on the board after it.
 Either way the choice is left as it is and comes back with the next game
-that is no door. The look itself took on
+that is no door. A theme chosen on such a door (the top bar's button, or
+Settings) shows nothing, so the toast says why (`tellDoorLook`): doors
+are played in the Christmas look, the theme is kept for after the door,
+and turning the switch off, named as Settings names it, shows it now;
+nothing is said where the choice shows (the switch off, a game that is
+no door, the Christmas look itself chosen). The look itself took on
 the doors' pictures' knitting: the bar's pine and the page's night are
 stocking stitch (a few hundredths of the ground, under no measured
 contrast), a pattern band runs along the bar's foot where the lights
@@ -887,7 +892,9 @@ none of the player's work.
   dialog routing, toast display, first-visit bootstrap. The Learn dialog
   is loaded on demand (`React.lazy`), so the guide's prose and diagrams
   are their own chunk, precached for offline but never parsed to start a
-  game.
+  game. A tap on the page's empty space clears the selection
+  ([emptySpace.ts](../src/ui/emptySpace.ts) says what is empty;
+  [controls.md](controls.md)).
 - [links.ts](../src/ui/links.ts): what opens from outside, a link of the
   app's own (at start-up, in the same tab, pasted into Import) or the
   day's daily, with a game under way set aside first ("A game is never
@@ -915,8 +922,10 @@ none of the player's work.
   multi-select; double-click selects all cells of a digit.
 - [Controls.tsx](../src/ui/Controls.tsx): mode switcher, number pad (turns
   into the colour palette in colour mode), undo/redo/erase, hint/check/auto/
-  fill/convert. In Digit mode, with cells selected, a number key held 450 ms
-  enters a corner mark. A press in Digit mode that would leave one digit in
+  fill/convert, and Multi, a switch beside the modes on touch screens
+  that counts the selected cells and clears them
+  ([controls.md](controls.md)). In Digit mode, with cells selected, a
+  number key held 450 ms enters a corner mark. A press in Digit mode that would leave one digit in
   two selected cells sharing a row, column or box (a cell that holds it
   already counted, givens left out) places nothing: no digit, no mistake, no
   move credited, no Undo step, no mark touched (`input` in gameStore.ts).
