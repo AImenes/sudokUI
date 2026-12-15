@@ -19,7 +19,11 @@ the owner's order, with the rows in the owner's order:
 | Privacy | Help count plays, including offline ones; Leave this device out of the counts; the link "What is sent, exactly" |
 
 Nothing about a setting changed with the move: what it does, the key it is
-stored under, its label, its hint and when it shows. Privacy is what was
+stored under, its label, its hint and when it shows. (Since the New game
+menu's change, new-game.md: "Hide difficulty while playing" also shows as
+on while the game on the board keeps its level secret by its own mark, a
+Surprise me game; switching it off there shows that game's level and
+rating and leaves the stored setting off. Its hint says so.) Privacy is what was
 "Counting plays". The headings are Språk, Utseende, Fremheving, Notater,
 Under spillet, Hint og øving, Dagens oppgave, Personvern and Idioma,
 Aspecto, Resaltado, Anotaciones, Durante la partida, Pistas y práctica,

@@ -70,8 +70,13 @@ media queries (`useMedia`):
 - The theme button is listed where the bar has one (wider than 560 px),
   Multi where there is a touch screen, the clock where "Show timer" is on
   (off, the entry is "Pause").
-- While "Hide difficulty while playing" hides the level, the legend draws
-  the 🎲 chip and tells no level or rating.
+- While "Hide difficulty while playing" hides the level, or the game
+  keeps its level secret by its own mark (Surprise me: new-game.md), the
+  legend draws the 🎲 chip and tells no level or rating.
+- The level's badge is a button that opens New game (new-game.md), and
+  the legend says so at both ends: "Tap the level to open New game."
+  under Level and rating, hidden or told, and "The level at the top of
+  the screen opens it too." under New.
 - The mode in use is the filled one, and the theme button shows the look
   a press goes to, as the bar's does (`themeIcon`, which `App.tsx` wears
   too).

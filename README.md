@@ -125,7 +125,7 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
   level is that of the hardest technique on its solve path, raised while its score is
   over the limit. New game also offers two narrower picks: Beginner (Easy,
   ≤400) and Nightmare (Extreme, >3000)
-- Optional hidden-rating mode and "Surprise me"
+- Optional hidden-rating mode, and "Surprise me": any level, kept secret for that game
 
 **Generate**
 - Unique-solution generator with rotational symmetry; every puzzle is

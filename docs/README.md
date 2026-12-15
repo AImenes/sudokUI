@@ -115,6 +115,13 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   Playing, Hints & practice, Daily puzzle, Privacy), which rows each
   holds, how a card is drawn and what it gives way to on a narrow or
   zoomed phone (the owner's decision of December 2026).
+- [new-game.md](new-game.md): the New game menu in three parts under
+  headings (Today, Pick a level, Your own puzzle): the daily's and the
+  advent calendar's large buttons with their drawings and how the day
+  chooses them, the levels' list with sudokUI's two ranges under their
+  levels, the four tiles and the one door into Import, Surprise me's
+  secret kept by a mark on the game, and the level in the top bar that
+  opens the menu (the owner's decisions of December 2026).
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen

@@ -1,6 +1,6 @@
 # Scanning a photo
 
-Import, then "Scan a photo", or New game, Custom, "Or scan a photo of one": a printed puzzle (a newspaper, a book, a
+Import, then "Scan a photo", or New game, then "Photo or file" or "Camera" under Your own puzzle (new-game.md): a printed puzzle (a newspaper, a book, a
 screen) read off a photo into the custom-entry board, checked by eye and
 by the validator before play. In-house and offline from the first use:
 no model download, no service, about 20 KB of code.
