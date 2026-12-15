@@ -1504,25 +1504,189 @@ html .assist-zone .zone-note.gone {
 }
 
 /* multi-select is for fingers: a mouse has Ctrl-click and a drag that
-   selects at once, and the key M works everywhere. One word on one line:
-   a wrapped label would make the whole row taller on a phone */
-.mode-btn.multi {
+   selects at once, and the key M works everywhere. It is a switch, on or
+   off beside whichever mode is in use, not a fifth mode (Controls.tsx):
+   the fifth place of the row, with no box of its own, a line between it
+   and the four modes, and under its word a track with a knob, Settings'
+   switch in small. It is never filled as the mode in use is: on, the
+   knob is across, the track takes the accent, and the place wears the
+   dashed ring the board wears while Multi is on, so the two are seen to
+   go together, in a pattern and not only a colour */
+.multi-switch {
   display: none;
-  white-space: nowrap;
+  position: relative;
+  /* a fifth of the row, as each mode is: a mode's share is counted from
+     its padding and border (10 px), so the switch's is too */
+  flex: 1 1 10px;
+  min-width: min-content;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 10px;
+  font-size: 12.5px;
 }
 
 /* "Flervalg" is the longest word in the row: on the narrowest phones it
    gives up half a point rather than its line */
 @media (max-width: 360px) {
-  .mode-btn.multi {
+  .multi-switch {
     font-size: 11.5px;
   }
 }
 
 @media (any-pointer: coarse) {
-  .mode-btn.multi {
-    display: flex;
+  .multi-switch {
+    display: grid;
   }
+}
+
+/* the line between the modes and the switch, in the middle of the row's gap */
+.multi-switch::before {
+  content: '';
+  position: absolute;
+  left: -4.5px;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  background: var(--edge, rgba(128, 128, 160, 0.35));
+  pointer-events: none;
+}
+
+/* a screen too narrow for five places wraps the row, and the switch
+   stands on a line of its own: no line before it there */
+@media (max-width: 319.98px) {
+  .multi-switch::before {
+    display: none;
+  }
+}
+
+.multi-switch.on {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+
+/* One word on one line: a wrapped label would make the whole row taller
+   on a phone. The word stands where the modes' words do, and the track
+   under it where a mode has its key or nothing, inside the row's own
+   height */
+.multi-switch .mode-btn.multi {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  flex: none;
+  padding: 4px;
+  border-color: transparent;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+.multi-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.multi-track {
+  flex: none;
+  position: relative;
+  width: 24px;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(128, 128, 160, 0.35);
+}
+
+/* the default track is too pale to show the white knob on a light page */
+:root[data-theme='light'] .multi-switch:not(.on) .multi-track {
+  background: #888ba3;
+}
+
+:root[data-theme='rose'] .multi-switch:not(.on) .multi-track {
+  background: #957b89;
+}
+
+.multi-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+}
+
+.multi-switch.on .multi-track {
+  background: var(--accent-fill);
+}
+
+.multi-switch.on .multi-knob {
+  background: var(--on-accent);
+  transform: translateX(12px);
+}
+
+/* On, with cells selected: the switch is its track alone in the left
+   half of its place (its word is still its name), and the right half says
+   how many cells are selected, over the ✕ that clears them. The place
+   keeps the width its word gave it (the unseen line below, data-word),
+   so no mode moves as the count comes and goes */
+.multi-switch.counting .mode-btn.multi {
+  grid-column: 1;
+  min-width: 0;
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* half a place has no room for the key's letter beside the track */
+.multi-switch.counting .key-hint {
+  display: none;
+}
+
+.multi-switch.counting .multi-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.multi-switch.counting::after {
+  content: attr(data-word);
+  grid-column: 1 / -1;
+  grid-row: 2;
+  /* said outright: across two shared columns a place has no least width of its own */
+  min-width: min-content;
+  height: 0;
+  line-height: 0;
+  padding: 0 5px;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.multi-clear {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 0;
+  border: none;
+  border-left: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
+  border-radius: 0 10px 10px 0;
+  background: none;
+  color: var(--text);
+  font-size: inherit;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.multi-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.multi-x {
+  font-size: 11px;
 }
 
 .key-hint {
@@ -4745,7 +4909,8 @@ html:not([lang='en']) .action-row button {
   }
 }
 
-html:not([lang='en']) .mode-btn {
+html:not([lang='en']) .mode-btn,
+html:not([lang='en']) .multi-switch {
   font-size: 12px;
 }
 
@@ -5599,6 +5764,14 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 :root[data-theme='christmas'] .switch.on {
   background: #2f9e6a;
+}
+
+/* Multi's switch in the mode row (touch screens) is Settings' in small,
+   with no box of its own, so its track is its edge: off, it stands off
+   the page at 3:1 as Settings' does. On, it is the red of the mode in
+   use, 3:1 off the page too, and the white knob stands off both */
+:root[data-theme='christmas'] .multi-switch:not(.on) .multi-track {
+  background: #63796e;
 }
 
 /* the stopped clock beside the pause button, which every look dims by

@@ -529,7 +529,9 @@ test.describe('the Christmas look, a winter night: its words, its controls and i
    * every control in view whose edge is under 3:1 on what it sits on: its
    * border where it has one, else its own fill. A control with neither (an
    * icon, a link, a choice inside a bordered group) is its glyph or its
-   * word, and a dimmed one is the look's own dimmed state
+   * word, and a dimmed one is the look's own dimmed state. Multi's switch
+   * in the mode row has no box of its own and is its track: the track on
+   * what it sits on, and the knob on the track, each at 3:1
    */
   const edgeless = (page: Page) =>
     page.evaluate(() => {
@@ -573,6 +575,15 @@ test.describe('the Christmas look, a winter night: its words, its controls and i
         const edged = parseFloat(cs.borderTopWidth) >= 0.5 && cs.borderTopStyle !== 'none' && border.a > 0.01;
         const byBorder = edged ? ratio(mix(border, own), outside) : 1;
         const byFill = ratio(own, outside);
+        // a switch with no box of its own: its track and its knob are measured
+        const track = edged ? null : el.querySelector('.multi-track');
+        if (track) {
+          measured++;
+          const offPage = ratio(under(track), outside);
+          const knob = ratio(under(track.querySelector('.multi-knob')), under(track));
+          if (Math.min(offPage, knob) < 3) bad.push(`${(el.textContent ?? '').trim().slice(0, 30)}: track ${offPage.toFixed(2)}, knob ${knob.toFixed(2)}`);
+          continue;
+        }
         // a wash under a word is no edge
         if (!edged && byFill < 1.5) continue;
         measured++;
@@ -618,6 +629,13 @@ test.describe('the Christmas look, a winter night: its words, its controls and i
         await expect.poll(() => theme(page).then((t) => t.shown)).toBe('christmas');
         await expect.poll(() => saved(page).then((s) => s.puzzle)).toBe(PUZZLE);
         await readable(page, 'the game', 20);
+        // Multi's switch is measured by its track: off above, on here
+        const multi = page.locator('.mode-btn.multi');
+        await multi.click();
+        await expect(multi).toHaveAttribute('aria-pressed', 'true');
+        await readable(page, 'the game, Multi on', 20);
+        await multi.click();
+        await expect(multi).toHaveAttribute('aria-pressed', 'false');
 
         await page.locator('button.gear').click();
         await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();

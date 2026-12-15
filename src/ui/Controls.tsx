@@ -11,6 +11,10 @@ import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
 import { useMedia, PHONE } from './useMedia';
+import { stillHere } from './emptySpace';
+
+/** how long after the ✕ a press on the same spot is still the ✕'s (Multi's switch, below) */
+const ECHO_MS = 500;
 
 /** a touch screen is the main way in: a phone or a tablet, not a laptop with a touch screen (as send.ts tells it) */
 function touchFirst(): boolean {
@@ -180,6 +184,30 @@ export function Controls({
   const allPlaced = (d: number) => effectiveMode !== 'color' && (done & bit(d)) !== 0;
   const multiSelect = useGame((s) => s.multiSelect);
   const setMultiSelect = useGame((s) => s.setMultiSelect);
+  // Multi with cells selected: the switch says how many, and its ✕ clears
+  // them in one tap (the switch gives it half its place; nothing else in
+  // the row moves)
+  const selected = useGame((s) => s.selection.length);
+  const select = useGame((s) => s.select);
+  const counting = multiSelect && selected > 0;
+  const multiSwitch = useRef<HTMLButtonElement>(null);
+  /** the last press of the ✕: when and where, and whether it came from the keyboard */
+  const cleared = useRef<{ at: number; x: number; y: number; keyed: boolean } | null>(null);
+  const clearSelected = (e: React.MouseEvent<HTMLButtonElement>) => {
+    cleared.current = { at: e.timeStamp, x: e.clientX, y: e.clientY, keyed: e.detail === 0 };
+    // the ✕ goes with the selection: the focus it held goes to the switch
+    if (document.activeElement === e.currentTarget) multiSwitch.current?.focus({ preventScroll: true });
+    select([], false);
+  };
+  const toggleMulti = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // the ✕ gone, the switch has its place again: a second tap on the
+    // same spot within half a second (a double tap, Enter held down) is
+    // the ✕'s still, and does not switch Multi off
+    const was = cleared.current;
+    cleared.current = null;
+    if (was && e.timeStamp - was.at < ECHO_MS && (was.keyed ? e.detail === 0 : stillHere(was, e.clientX, e.clientY))) return;
+    setMultiSelect(!multiSelect);
+  };
   const custom = useGame((s) => s.custom);
   // the Assist box folds on a phone only: elsewhere it is always open, and
   // a phone turned on its side opens it (the choice is kept for upright)
@@ -332,17 +360,44 @@ export function Controls({
         ))}
         {/* multi-select, for fingers (styles.css shows it on coarse pointers
             only): a tap adds a cell or takes it out, a drag paints, and the
-            board keeps every touch so the drag goes any way (Grid.tsx). The
-            label is one short word: five buttons share a phone's width */}
-        <button
-          className={`mode-btn multi${multiSelect ? ' active' : ''}`}
-          aria-pressed={multiSelect}
-          onClick={() => setMultiSelect(!multiSelect)}
-          title={t('Multi-select (M): tap cells to add or remove them, drag to paint them in or out; the page scrolls from beside the board')}
-        >
-          {t('Multi')}
-          <span className="key-hint">M</span>
-        </button>
+            board keeps every touch so the drag goes any way (Grid.tsx). It
+            is a switch, on or off beside whichever mode is in use, not a
+            fifth mode, and looks it: no box of its own, a line between it
+            and the four, a track with a knob under its word, and never
+            filled as the mode in use is. On, it wears the board's dashed
+            ring. The label is one short word: five places share a phone's
+            width. On with cells selected, it says how many, with a ✕ that
+            clears them: the switch is then its track alone, still named
+            by its word (data-word keeps the place as wide as the word made
+            it, styles.css) */}
+        <div className={`multi-switch${multiSelect ? ' on' : ''}${counting ? ' counting' : ''}`} data-word={t('Multi')}>
+          <button
+            ref={multiSwitch}
+            className="mode-btn multi"
+            aria-pressed={multiSelect}
+            onClick={toggleMulti}
+            title={t('Multi-select (M): tap cells to add or remove them, drag to paint them in or out; the page scrolls from beside the board')}
+          >
+            <span className="multi-word">{t('Multi')}</span>
+            <span className="multi-foot">
+              <span className="multi-track" aria-hidden="true">
+                <span className="multi-knob" />
+              </span>
+              <span className="key-hint">M</span>
+            </span>
+          </button>
+          {counting && (
+            <button
+              className="multi-clear"
+              onClick={clearSelected}
+              aria-label={t(selected === 1 ? 'Clear the selection: {n} cell' : 'Clear the selection: {n} cells', { n: selected })}
+              title={t(selected === 1 ? 'Clear the selection: {n} cell' : 'Clear the selection: {n} cells', { n: selected })}
+            >
+              <span className="multi-count">{selected}</span>
+              <span className="multi-x" aria-hidden="true">✕</span>
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="numpad">
