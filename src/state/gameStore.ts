@@ -250,8 +250,14 @@ export function listLayer(mode: EntryMode): MarkLayer {
  * hideMarks, the eye in the edit row) goes off. Called where the player
  * writes them or has them written: a corner or centre mark (a candidate
  * struck or given back, with auto candidates on), Fill, auto candidates
- * switched on, Swap and its Gather. Nothing else shows them again: a
- * digit, a colour, Erase, Undo, a hint or Check leave them hidden.
+ * switched on (or off, where its candidates are written into the marks),
+ * Swap and its Gather; where a press takes marks away, so that none goes
+ * unseen: Erase or W clearing a cell's marks or giving its struck
+ * candidates back; where a notice says the candidates are on the board
+ * (Fill, Swap or Gather with auto candidates on); and where the chain
+ * trainer opens, which is played on the candidates (while it is open they
+ * cannot be hidden: toggleHideMarks). Nothing else shows them again: a
+ * digit placed or erased, a colour, Undo, a hint or Check leave them hidden.
  */
 function showMarks(): void {
   const settings = useSettings.getState();
@@ -614,6 +620,9 @@ export interface Proof {
   /** the uniqueness setting the proof was found under, when Check ran; a report of it says so */
   useUniqueness: boolean;
 }
+
+/** what the eye (or E) says while the chain trainer is open, where it hides nothing (toggleHideMarks) */
+const HIDE_UNDER_CHAIN = msg('The chain trainer is open: a chain is built on the candidates, so they stay on the board until you press Done.');
 
 /** the chain trainer's opening note; translated where it is shown: t(CHAIN_INTRO) */
 const CHAIN_INTRO = msg(
@@ -1108,6 +1117,8 @@ interface GameStore {
    *  src/state/bivalue.ts): turned on over manual marks never declared, it
    *  asks the contract question once; over notes it says why nothing shows */
   setBivalueHighlight: (on: boolean) => void;
+  /** the eye in the edit row, and E: "Hide marks" on or off (not on while the chain trainer is open) */
+  toggleHideMarks: () => void;
   /** answer the contract question and continue with the pending hint */
   answerContract: (contract: 'exhaustive' | 'open') => void;
   /**
@@ -2047,6 +2058,8 @@ export const useGame = create<GameStore>()(
         const targets = s.selection.filter((i) => !s.cells[i].given);
         const cells = cloneCells(s.cells);
         let changed = false;
+        // the press took pencil marks, or gave struck candidates back
+        let marks = false;
 
         const mode = s.tempMode ?? s.mode;
         if (mode === 'color') {
@@ -2062,7 +2075,7 @@ export const useGame = create<GameStore>()(
             for (const i of targets) {
               if (cells[i].excluded) {
                 cells[i].excluded = 0;
-                changed = true;
+                changed = marks = true;
               }
             }
           } else {
@@ -2070,7 +2083,7 @@ export const useGame = create<GameStore>()(
             for (const i of targets) {
               if (cells[i][key]) {
                 cells[i][key] = 0;
-                changed = true;
+                changed = marks = true;
               }
             }
           }
@@ -2091,7 +2104,7 @@ export const useGame = create<GameStore>()(
                 cells[i].corner = 0;
                 cells[i].center = 0;
               }
-              changed = true;
+              changed = marks = true;
             }
           }
           if (!changed) {
@@ -2104,6 +2117,8 @@ export const useGame = create<GameStore>()(
           }
         }
         if (!changed) return;
+        // marks taken while "Hide marks" is on are not taken unseen: it goes off
+        if (marks) showMarks();
         set({
           cells,
           history: [...s.history, snap(s)],
@@ -2120,6 +2135,8 @@ export const useGame = create<GameStore>()(
         if (s.won || s.paused || !s.selection.length) return;
         const cells = cloneCells(s.cells);
         let changed = false;
+        // the press took marks the board shows, or gave struck candidates back (as Erase)
+        let marks = false;
         // the peers get back what a placed digit took from them (the cells
         // wiped excepted, so first): the cell itself is wiped
         const placed = s.selection.filter((i) => !s.cells[i].given && s.cells[i].value);
@@ -2132,6 +2149,7 @@ export const useGame = create<GameStore>()(
             c.colors.length
           ) {
             if (!c.given) {
+              if (s.autoCandidates ? c.excluded : c.corner || c.center) marks = true;
               c.value = 0;
               c.corner = 0;
               c.center = 0;
@@ -2142,6 +2160,8 @@ export const useGame = create<GameStore>()(
           }
         }
         if (!changed) return;
+        // as Erase: marks are not wiped unseen
+        if (marks) showMarks();
         set({
           cells,
           history: [...s.history, snap(s)],
@@ -2291,8 +2311,9 @@ export const useGame = create<GameStore>()(
             : chainHolds
               ? { hint: null, hintStage: 'hidden' as const }
               : { chain: EMPTY_CHAIN, chainNote: t(CHAIN_INTRO), hint: null, hintStage: 'hidden' as const };
-        // candidates switched on are there to be seen: Hide marks goes off
-        if (!s.autoCandidates) showMarks();
+        // candidates switched on are there to be seen, and so are the marks
+        // they were written into on the way out: Hide marks goes off
+        if (!s.autoCandidates || materialized) showMarks();
         set({
           autoCandidates: !s.autoCandidates,
           cells,
@@ -2325,6 +2346,8 @@ export const useGame = create<GameStore>()(
         // a puzzle being typed in is no game yet
         if (s.won || s.paused || !s.info) return;
         if (s.autoCandidates) {
+          // the notice says every cell shows its candidates: so it does
+          showMarks();
           set({ notice: translator()(FILL_UNDER_AUTO) });
           return;
         }
@@ -2385,6 +2408,8 @@ export const useGame = create<GameStore>()(
         // the player's own marks are hidden while they are on: nothing to
         // swap that the board would show, so say so
         if (s.autoCandidates) {
+          // the notice says the app draws the candidates: so it does
+          showMarks();
           set({ notice: translator()(SWAP_UNDER_AUTO) });
           return;
         }
@@ -2436,6 +2461,7 @@ export const useGame = create<GameStore>()(
         if (s.won || s.paused) return;
         const t = translator();
         if (s.autoCandidates) {
+          showMarks();
           set({ notice: t(GATHER_UNDER_AUTO) });
           return;
         }
@@ -2574,6 +2600,21 @@ export const useGame = create<GameStore>()(
         if (!s.info || s.autoCandidates || !hasManualMarks(s.cells)) return;
         if (s.markContract === 'unknown') set({ contractPrompt: true, contractFor: 'highlight' });
         else if (s.markContract === 'open') set({ notice: translator()(NOTES_RING_CENTRE) });
+      },
+
+      /**
+       * The eye in the edit row, and E: every pencil mark and candidate out
+       * of sight, or back (Settings' hideMarks; nothing is erased). Not
+       * while the chain trainer is open: a chain is built by tapping the
+       * candidates where they stand, so the press hides nothing and says why
+       */
+      toggleHideMarks: () => {
+        const settings = useSettings.getState();
+        if (!settings.hideMarks && get().chain) {
+          set({ notice: translator()(HIDE_UNDER_CHAIN) });
+          return;
+        }
+        settings.set({ hideMarks: !settings.hideMarks });
       },
 
       answerContract: (contract) => {
@@ -2764,6 +2805,8 @@ export const useGame = create<GameStore>()(
         const handover = !s.autoCandidates;
         const cells = handover ? cloneCells(s.cells) : s.cells;
         const notice = handover ? autoOn(cells, s.markContract) : null;
+        // and seen: the trainer is played on them, so Hide marks goes off
+        showMarks();
         // pressed again while the trainer is open, on the auto candidates
         // it switched on: the handover stands, and Done still switches them off
         set({

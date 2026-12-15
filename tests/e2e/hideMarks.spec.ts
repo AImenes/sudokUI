@@ -185,6 +185,98 @@ test.describe('Hide marks, the key and a hint', () => {
     await expect(eye).toHaveAttribute('aria-pressed', 'false');
   });
 
+  test('no mark goes unseen: Backspace on a cell whose marks are hidden takes them and shows the rest, and Fill under Auto shows the candidates it says are there', async ({ page }) => {
+    await open(page);
+    const status = page.locator('#board-status');
+    const eye = page.getByRole('button', { name: 'Hide marks', exact: true });
+    const label = page.locator('.marks-hidden');
+    // r1c1 with centre marks 4 7 and a corner 8, r1c2 with a centre 5; hidden, and Backspace on r1c1, which looks empty
+    await select(page, 0);
+    for (const key of ['Control+Digit4', 'Control+Digit7', 'Shift+Digit8']) await page.keyboard.press(key);
+    await select(page, 1);
+    await page.keyboard.press('Control+Digit5');
+    await select(page, 0);
+    await page.keyboard.press('KeyE');
+    await expect(label).toBeVisible();
+    await expect.poll(() => marksDrawn(page)).toEqual([]);
+    await page.keyboard.press('Backspace');
+    // its marks are gone as Erase takes them, and the player sees it: the marks are shown, the other cell's among them
+    await expect(eye).toHaveAttribute('aria-pressed', 'false');
+    await expect(label).toHaveCount(0);
+    await expect(status).toHaveText('Row 1, column 1: empty.');
+    expect((await marksDrawn(page)).map((m) => m.split(' ').pop())).toEqual(['5']);
+    // one Undo brings them back, in sight
+    await page.keyboard.press('Control+KeyZ');
+    await expect(status).toHaveText('Row 1, column 1: empty, corner marks 8, centre marks 4 7.');
+    expect((await marksDrawn(page)).map((m) => m.split(' ').pop())).toEqual(['8', '47', '5']);
+    // hidden again, a digit placed and erased leaves them hidden: nothing of the marks was touched
+    await page.keyboard.press('KeyE');
+    await select(page, 2 + 9);
+    await page.keyboard.press('Digit4');
+    await page.keyboard.press('Backspace');
+    await expect(eye).toHaveAttribute('aria-pressed', 'true');
+    await expect(label).toBeVisible();
+    expect(await marksDrawn(page)).toEqual([]);
+
+    // Auto candidates on (which shows them), hidden, then Fill: its notice says every cell shows its candidates, and it does
+    await page.getByRole('button', { name: /Auto candidates/ }).first().click();
+    await page.getByRole('button', { name: 'Use Auto candidates' }).click();
+    await expect(eye).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => (await marksDrawn(page)).length).toBeGreaterThan(100);
+    const candidates = (await marksDrawn(page)).length;
+    await page.keyboard.press('KeyE');
+    await expect.poll(() => marksDrawn(page)).toEqual([]);
+    await page.getByRole('button', { name: /Fill/ }).first().click();
+    await expect(page.locator('.toast')).toContainText('every empty cell already shows its candidates');
+    await expect(eye).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => (await marksDrawn(page)).length).toBe(candidates);
+  });
+
+  test('the chain trainer is played on the candidates: Chain shows them, and while it is open the eye and E hide nothing and say why', async ({ page }) => {
+    await open(page);
+    const eye = page.getByRole('button', { name: 'Hide marks', exact: true });
+    const label = page.locator('.marks-hidden');
+    const toast = page.locator('.toast');
+    const WHY = 'The chain trainer is open: a chain is built on the candidates, so they stay on the board until you press Done.';
+    // Fill, hidden, then Chain: every candidate is on the board to be tapped
+    await page.getByRole('button', { name: /Fill/ }).first().click();
+    await page.getByRole('button', { name: 'Use Fill candidates' }).click();
+    const filled = (await marksDrawn(page)).length;
+    expect(filled).toBeGreaterThan(60);
+    await page.keyboard.press('KeyE');
+    await expect(label).toBeVisible();
+    await expect.poll(() => marksDrawn(page)).toEqual([]);
+    await page.getByRole('button', { name: /Chain/ }).first().click();
+    await expect(page.locator('.hint-panel')).toContainText('Tap a candidate to start');
+    await expect(eye).toHaveAttribute('aria-pressed', 'false');
+    await expect(label).toHaveCount(0);
+    await expect.poll(async () => (await marksDrawn(page)).length).toBeGreaterThan(100);
+    const candidates = await marksDrawn(page);
+    // the eye, and E: nothing hidden, the toast says why, and the label never comes
+    for (const press of [() => eye.click(), () => page.keyboard.press('KeyE')]) {
+      await press();
+      await expect(toast).toHaveText(WHY);
+      await expect(eye).toHaveAttribute('aria-pressed', 'false');
+      await expect(label).toHaveCount(0);
+      expect(await marksDrawn(page)).toEqual(candidates);
+      expect(await hiddenKept(page)).toBe(false);
+    }
+    // a candidate tapped is one the player sees: r1c1's 4, where it is drawn
+    const four = candidates.find((m) => m.endsWith(' 4') && Number(m.split(' ')[0]) < 104 && Number(m.split(' ')[1]) < 104)!;
+    const box = (await page.locator('svg.board').boundingBox())!;
+    const u = box.width / 908;
+    await page.mouse.click(box.x + Number(four.split(' ')[0]) * u, box.y + (Number(four.split(' ')[1]) - 8) * u);
+    await expect(page.locator('.hint-panel')).toContainText('4 in r1c1 starts the chain');
+    expect((await marksDrawn(page)).length).toBe(candidates.length);
+    // Done: the trainer closes, and the eye hides again
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(page.locator('.hint-panel')).toHaveCount(0);
+    await eye.click();
+    await expect(eye).toHaveAttribute('aria-pressed', 'true');
+    await expect(label).toBeVisible();
+    await expect.poll(() => marksDrawn(page)).toEqual([]);
+  });
+
   test('the help lists the button after Swap, and the key with the others', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();

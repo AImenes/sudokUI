@@ -523,7 +523,7 @@ export function Controls({
           className={`hide-btn${hideMarks ? ' toggled' : ''}`}
           aria-pressed={hideMarks}
           aria-label={t('Hide marks')}
-          onClick={() => useSettings.getState().set({ hideMarks: !hideMarks })}
+          onClick={() => useGame.getState().toggleHideMarks()}
           title={t('Hide every pencil mark and candidate on the board (E). Nothing is erased: press again, or write a mark, and they are back')}
         >
           <span className="edit-icon" aria-hidden="true">

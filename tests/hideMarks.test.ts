@@ -6,10 +6,13 @@
  * while it is on, and the same board as before when it goes off; a hint
  * still draws the digits it marks, and the picture a player shares follows
  * the board; writing marks (a corner or centre mark, a candidate struck,
- * Fill, auto candidates switched on, Swap, Gather) turns it off, and
- * nothing else does; hints and Check read the marks as ever; the status
- * line says the marks are hidden; and the setting is kept on the device,
- * off for settings stored before it.
+ * Fill, auto candidates switched on, or off into the marks, Swap, Gather)
+ * turns it off, and so does a press that takes marks away (Erase, W), so
+ * that no mark is ever changed unseen, and nothing else does; the chain
+ * trainer, played on the candidates, shows them and keeps them shown;
+ * hints and Check read the marks as ever; the status line says the marks
+ * are hidden; and the setting is kept on the device, off for settings
+ * stored before it.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import React from 'react';
@@ -186,7 +189,7 @@ describe('Hide marks and the game', () => {
     g().input(digit);
   };
 
-  it('is shown again by writing marks: a corner mark, a centre mark, Fill, Auto switched on, Swap and its Gather', () => {
+  it('is shown again by writing marks: a corner mark, a centre mark, Fill, Auto switched on, or off into the marks, Swap and its Gather', () => {
     const writes: [string, () => void][] = [
       ['a corner mark', () => write([R1C1], 4, 'corner')],
       ['a centre mark', () => write([R1C1], 5, 'center')],
@@ -198,7 +201,13 @@ describe('Hide marks and the game', () => {
       ['Swap', () => (write([R1C1], 4, 'corner'), hide(), g().select([], false), g().convertMarks())],
       ['Gather', () => (write([R1C1], 4, 'corner'), hide(), g().select([], false), g().gatherMarks('center'))],
       ['a candidate struck with Auto on', () => (g().toggleAutoCandidates(), hide(), write([R1C1], 5, 'center'))],
-      ['a struck candidate given back', () => (g().toggleAutoCandidates(), write([R1C1], 5, 'center'), hide(), write([R1C1], 5, 'center'))]
+      ['a struck candidate given back', () => (g().toggleAutoCandidates(), write([R1C1], 5, 'center'), hide(), write([R1C1], 5, 'center'))],
+      // Auto switched off with its candidates kept: they are written into the marks, 159 of them, so they are seen
+      ['Auto switched off, its candidates written into the marks', () => (g().toggleAutoCandidates(), hide(), g().toggleAutoCandidates())],
+      // with Auto on, Fill, Swap and Gather change nothing and say the candidates are on the board: so they are
+      ['Fill with Auto on, which says every cell shows its candidates', () => (g().toggleAutoCandidates(), hide(), g().fillCandidates())],
+      ['Swap with Auto on, which says the app draws them', () => (g().toggleAutoCandidates(), hide(), g().convertMarks())],
+      ['Gather with Auto on, which says the app draws them', () => (g().toggleAutoCandidates(), hide(), g().gatherMarks('corner'))]
     ];
     for (const [what, act] of writes) {
       useSettings.setState({ hideMarks: false });
@@ -210,15 +219,141 @@ describe('Hide marks and the game', () => {
       // kept so on the device
       expect(JSON.parse(storage.get('sudokui-settings-v1')!).state.hideMarks, what).toBe(false);
     }
+    // what those notices say is said, and Auto off wrote what it says it wrote
+    g().startGame(EASY, 196, 'Easy');
+    g().toggleAutoCandidates();
+    hide();
+    g().fillCandidates();
+    expect(g().notice).toBe('Auto candidates are on: every empty cell already shows its candidates, so there is nothing to fill.');
+    hide();
+    g().toggleAutoCandidates();
+    expect(g().notice).toBe('Auto candidates off. Current state written to centre marks (Ctrl+Z reverts)');
+    expect(g().cells.filter((c) => c.center).length).toBe(EMPTY.length);
+    expect(hidden()).toBe(false);
   });
 
-  it('stays on through everything that writes no mark: a digit, a colour, Erase, Undo and Redo, a hint, Check, Auto switched off, and a press that changes nothing', () => {
+  it('is shown again where a press takes marks away, so no mark is erased unseen: Erase in every mode, and W', () => {
+    /** what Hide marks hides of every cell: the player's marks, or with Auto on the candidates as they are struck (the player's own marks are then out of sight whatever the eye says) */
+    const pencil = () => JSON.stringify(g().cells.map((c) => (g().autoCandidates ? [c.excluded] : [c.corner, c.center])));
+    // r1c1 with corner 8 and centre 4 7, as the player wrote them; then hidden, and a press on the cell
+    const marked = () => {
+      write([R1C1], 8, 'corner');
+      write([R1C1], 4, 'center');
+      write([R1C1], 7, 'center');
+    };
+    const struck = () => (g().toggleAutoCandidates(), write([R1C1], 5, 'center'));
+    const takes: [string, () => void, () => void, { corner: number; center: number; excluded: number }][] = [
+      ['Erase in Digit mode, both layers', marked, () => (g().setMode('digit'), g().erase()), { corner: 0, center: 0, excluded: 0 }],
+      ['Erase in Corner mode, the corner marks', marked, () => (g().setMode('corner'), g().erase()), { corner: 0, center: bitsOf([4, 7]), excluded: 0 }],
+      ['Erase in Centre mode, the centre marks', marked, () => (g().setMode('center'), g().erase()), { corner: bitsOf([8]), center: 0, excluded: 0 }],
+      ['W, everything', marked, () => g().wipe(), { corner: 0, center: 0, excluded: 0 }],
+      ['Erase in Digit mode with Auto on, the struck candidate back', struck, () => (g().setMode('digit'), g().erase()), { corner: 0, center: 0, excluded: 0 }],
+      ['Erase in Centre mode with Auto on, the struck candidate back', struck, () => (g().setMode('center'), g().erase()), { corner: 0, center: 0, excluded: 0 }],
+      ['W with Auto on, the struck candidate back', struck, () => g().wipe(), { corner: 0, center: 0, excluded: 0 }]
+    ];
+    for (const [what, before, press, left] of takes) {
+      useSettings.setState({ hideMarks: false });
+      g().startGame(EASY, 196, 'Easy');
+      before();
+      g().select([R1C1], false);
+      hide();
+      const was = pencil();
+      press();
+      // the press did what it does with the marks shown, and they are shown: the player sees what it took
+      const c = g().cells[R1C1];
+      expect({ corner: c.corner, center: c.center, excluded: c.excluded }, what).toEqual(left);
+      expect(pencil(), what).not.toBe(was);
+      expect(hidden(), what).toBe(false);
+      // and one Undo brings them back
+      g().undo();
+      expect(pencil(), what).toBe(was);
+    }
+    // whatever is pressed while they are hidden: where the pencil state of any cell changed by Erase or W, it is not hidden after
+    for (const auto of [false, true])
+      for (const mode of ['digit', 'corner', 'center', 'color'] as const)
+        for (const press of ['erase', 'wipe'] as const)
+          for (const cells of [[R1C1], [R1C2], [R1C1, R1C2], [given(3)], [40]]) {
+            useSettings.setState({ hideMarks: false });
+            g().startGame(EASY, 196, 'Easy');
+            marked();
+            write([R1C2], 3, 'color');
+            if (auto) struck();
+            g().setMode(mode);
+            g().select(cells, false);
+            hide();
+            const was = pencil();
+            g()[press]();
+            const what = `${press} in ${mode} mode on ${cells.join(' ')}, auto ${auto}`;
+            if (pencil() !== was) expect(hidden(), what).toBe(false);
+            else expect(hidden(), what).toBe(true);
+          }
+  });
+
+  it('the chain trainer is played on the candidates: opening it shows them, and while it is open the eye hides nothing and says why', () => {
+    const NOTICE = 'The chain trainer is open: a chain is built on the candidates, so they stay on the board until you press Done.';
+    // the eye and E press this: on and off, with nothing said
+    g().toggleHideMarks();
+    expect(hidden()).toBe(true);
+    g().toggleHideMarks();
+    expect(hidden()).toBe(false);
+    expect(g().notice).toBeNull();
+    for (const auto of [false, true]) {
+      useSettings.setState({ hideMarks: false });
+      g().startGame(EASY, 196, 'Easy');
+      if (auto) g().toggleAutoCandidates();
+      useGame.setState({ notice: null });
+      hide();
+      // Chain: the candidates are on the board (the trainer switches Auto on, where it was off), and seen
+      g().startChain();
+      expect(g().chain, `auto ${auto}`).not.toBeNull();
+      expect(g().autoCandidates).toBe(true);
+      expect(hidden(), `auto ${auto}`).toBe(false);
+      expect(JSON.parse(storage.get('sudokui-settings-v1')!).state.hideMarks).toBe(false);
+      // the board draws them all: a candidate tapped is one the player sees
+      const cands = engineGrid(g().cells).cands;
+      const drawn = small(markup(g().cells, { hideMarks: useSettings.getState().hideMarks }, { autoCandidates: true, chain: g().chain }));
+      expect(drawn).toHaveLength(EMPTY.reduce((n, i) => n + digitsOf(cands[i]).length, 0));
+      // the eye, or E, while it is open: nothing hidden, and the toast says why
+      g().toggleHideMarks();
+      expect(hidden(), `auto ${auto}`).toBe(false);
+      expect(g().notice).toBe(NOTICE);
+      // a candidate tapped starts the chain, and the eye still hides nothing
+      g().chainTap(R1C1, 4);
+      expect(g().chain!.nodes).toHaveLength(1);
+      useGame.setState({ notice: null });
+      g().toggleHideMarks();
+      expect(hidden()).toBe(false);
+      expect(g().notice).toBe(NOTICE);
+      // Done: the trainer is closed, and the eye hides again
+      g().endChain();
+      expect(g().chain).toBeNull();
+      useGame.setState({ notice: null });
+      g().toggleHideMarks();
+      expect(hidden(), `auto ${auto}`).toBe(true);
+      expect(g().notice).toBeNull();
+      // and hidden by a press before the trainer, it is shown by the trainer opening again, not left for the player to find
+      g().startChain();
+      expect(hidden()).toBe(false);
+      g().endChain();
+    }
+  });
+
+  it('stays on through everything that writes or takes no mark: a digit, a colour, a digit or a colour erased, Undo and Redo, a hint, Check, Auto switched off with nothing written, and a press that changes nothing', () => {
     write([R1C1], 4, 'corner');
     write([R1C2], 7, 'center');
+    const pencilOf = (cell: number) => [g().cells[cell].corner, g().cells[cell].center];
     const others: [string, () => void][] = [
       ['a digit', () => write([R1C1], 4, 'digit')],
       ['a colour', () => write([R1C2], 3, 'color')],
-      ['Erase', () => (g().setMode('center'), g().select([R1C2], false), g().erase())],
+      // Erase takes the digit and leaves the marks under it, which come back hidden; then the colour, in Colour mode, and the marks stay
+      ['Erase of a digit', () => (g().setMode('digit'), g().select([R1C1], false), g().erase(), expect(g().cells[R1C1].value).toBe(0), expect(pencilOf(R1C1)).toEqual([bitsOf([4]), 0]))],
+      ['the digit again', () => write([R1C1], 4, 'digit')],
+      ['W on a digit, which has no marks to show', () => (g().select([R1C1], false), g().wipe(), expect(g().cells[R1C1].value).toBe(0))],
+      ['Undo of that', () => g().undo()],
+      ['Erase of a colour', () => (g().setMode('color'), g().select([R1C2], false), g().erase(), expect(g().cells[R1C2].colors).toEqual([]), expect(pencilOf(R1C2)).toEqual([0, bitsOf([7])]))],
+      ['Erase in Corner mode on a cell with no corner mark', () => (g().setMode('corner'), g().select([R1C2], false), g().erase(), expect(pencilOf(R1C2)).toEqual([0, bitsOf([7])]))],
+      ['Erase on a given', () => (g().setMode('digit'), g().select([given(3)], false), g().erase())],
+      ['W on an empty cell', () => (g().select([40], false), g().wipe())],
       ['Undo', () => g().undo()],
       ['Redo', () => g().redo()],
       ['a selection', () => g().select([40], false)],
@@ -228,8 +363,8 @@ describe('Hide marks and the game', () => {
       ['Swap with nothing to swap', () => (g().select([40], false), g().convertMarks())],
       ['Gather with nothing to gather', () => (g().select([40], false), g().gatherMarks('corner'))],
       ['a digit armed with nothing selected', () => (g().select([], false), g().setMode('corner'), g().input(6), g().input(6))],
-      ['Auto switched on, then off again while hidden', () => (g().toggleAutoCandidates(), hide(), g().toggleAutoCandidates())],
-      ['Fill with Auto on, which fills nothing', () => (g().toggleAutoCandidates(), hide(), g().fillCandidates())]
+      // Auto off with "Keep candidates" off writes nothing: the candidates go, and the player's own marks stay hidden
+      ['Auto switched on, then off again with nothing written', () => (useSettings.setState({ autoOffMaterialize: false }), g().toggleAutoCandidates(), hide(), g().toggleAutoCandidates(), expect(g().notice).toBe('Auto candidates off'))]
     ];
     hide();
     for (const [what, act] of others) {

@@ -80,9 +80,25 @@ the board is drawn as it was, to the byte.
   hidden." in a cell that has something hidden.
 - **Writing marks shows them again**: a corner or centre mark put in or
   taken out (the number key's hold too), a candidate struck or given
-  back with auto candidates on, Fill, auto candidates switched on, Swap
-  and its Gather (`showMarks`, `src/state/gameStore.ts`). Nothing else
-  does: a digit, a colour, Erase, Undo, a hint, Check, or a press that
+  back with auto candidates on, Fill, auto candidates switched on, or
+  off where their candidates are written into the marks, Swap and its
+  Gather (`showMarks`, `src/state/gameStore.ts`).
+- **No mark is taken unseen.** Erase or W that clears a cell's marks, or
+  gives its struck candidates back, does what it does with the marks
+  shown, and shows them: the player sees what the press left, and one
+  Ctrl+Z brings the rest back. (Until 15 December 2026 a Backspace on a
+  cell that looked empty wiped both its layers with nothing said.) Erase
+  of a digit or of a colour leaves them hidden.
+- **A notice that says the candidates are on the board is true**: Fill,
+  Swap or Gather pressed with auto candidates on change nothing and say
+  that the app draws the candidates, so they are shown.
+- **The chain trainer is played on the candidates**, tapped where they
+  stand. Chain shows them, and while the trainer is open the eye and E
+  hide nothing and the toast says why (`toggleHideMarks`): "The chain
+  trainer is open: a chain is built on the candidates, so they stay on
+  the board until you press Done."
+- **Nothing else shows them**: a digit, a colour, Undo, a hint, Check,
+  auto candidates switched off with nothing written, or a press that
   changes nothing leave them hidden.
 - **Kept on the device** with the other settings (`hideMarks`,
   `src/state/settings.ts`), so it holds across a reload and for the next
@@ -213,12 +229,18 @@ controls, a drag, the other button, a hint's words and Escape.
 digits as they were and the board the same again when shown; auto
 candidates hidden too; a hint's digits and those alone, on the board and
 in its picture; the status line; shown again by each way of writing
-marks and by nothing else; hints and Check the same hidden or shown; the
-setting off by default, off for settings stored before it, and kept; the
-button in the help's list and its words in each language.
+marks, by Erase and W wherever they change what the board shows of a
+cell (every mode, auto candidates on and off), and by the notices that
+say the candidates are drawn, and by nothing else; the chain trainer
+showing them and the eye refused, with its notice, while it is open;
+hints and Check the same hidden or shown; the setting off by default,
+off for settings stored before it, and kept; the button in the help's
+list and its words in each language.
 `tests/e2e/hideMarks.spec.ts`: the eye at a desk and on a phone (marks
 gone and back, the label, nothing on the page moving, a reload, a mark
-written), E, auto candidates and a hint; and the row at 320, 360 and 412
+written), E, auto candidates and a hint; Backspace on a cell whose marks
+are hidden, Fill under auto candidates, and Chain with the eye and E
+while it is open; and the row at 320, 360 and 412
 px, 160 px at two device pixels to the pixel and 1280 by 800, in the
 three languages: five buttons on one line, each named, equal (a longer
 word may take up to 6 px), lined up with the Assist row's five and the

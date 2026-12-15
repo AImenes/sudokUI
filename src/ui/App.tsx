@@ -1091,8 +1091,7 @@ export default function App() {
         case 'KeyE': {
           // the eye: every pencil mark and candidate out of sight, or back (Ctrl+E is the browser's)
           if (mod || e.altKey) break;
-          const settings = useSettings.getState();
-          settings.set({ hideMarks: !settings.hideMarks });
+          useGame.getState().toggleHideMarks();
           break;
         }
         case 'KeyM': {

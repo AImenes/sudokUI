@@ -64,7 +64,7 @@ export const BUTTONS: { name: string; icon: React.ReactNode; text: string; assis
   {
     name: msg('Hide marks'),
     icon: <EyeIcon />,
-    text: msg('Hides every pencil mark and candidate on the board, and erases nothing: press it again and they are back. Writing a mark, Fill, switching Auto on or Swap shows them again, and a hint still shows the digits it points at.')
+    text: msg('Hides every pencil mark and candidate on the board, and erases nothing: press it again and they are back. Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.')
   },
   { name: msg('Hint'), icon: '💡', text: msg('Names the technique for the next step. It shows the step itself only if you ask.'), assist: true },
   { name: msg('Check'), icon: '✓', text: msg('Marks wrong digits, and pencil marks that have lost the true digit.'), assist: true },
