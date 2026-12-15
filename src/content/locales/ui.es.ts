@@ -457,6 +457,7 @@ const ui: Dictionary = {
   "{level}: opens {newGame}": "{level}: abre {newGame}",
   "Tap the level to open New game.": "Toca el nivel para abrir Nueva partida.",
   "The level at the top of the screen opens it too.": "El nivel en lo alto de la pantalla también lo abre.",
+  "There, \"Aim for a rating\" finds a puzzle of the level and the rating you set.": "Allí, «Apunta a una dificultad» busca un sudoku del nivel y la dificultad que elijas.",
   "Surprise me": "Sorpréndeme",
   "Hide difficulty while playing": "Ocultar la dificultad durante la partida",
   "a puzzle is ready and starts instantly": "hay un sudoku listo que empieza al instante",

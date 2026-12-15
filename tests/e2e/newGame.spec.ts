@@ -594,7 +594,7 @@ test.describe('the level in the top bar', () => {
     await expect(level.locator('.legend-more p')).toHaveText(['Tap the level to open New game.', 'Difficulty is hidden until you solve the puzzle. Change this in Settings']);
     const fresh = help.locator('.legend-entry', { has: page.getByRole('button', { name: 'New', exact: true }) });
     await fresh.getByRole('button', { name: 'New', exact: true }).tap();
-    await expect(fresh.locator('.legend-more p')).toHaveText(['The level at the top of the screen opens it too.']);
+    await expect(fresh.locator('.legend-more p')).toHaveText(['The level at the top of the screen opens it too.', 'There, "Aim for a rating" finds a puzzle of the level and the rating you set.']);
   });
 
   for (const [lang, name] of [

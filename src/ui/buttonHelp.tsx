@@ -174,7 +174,7 @@ export const BUTTONS: (HelpEntry & { icon: React.ReactNode; word?: string; assis
 
 /** the menu row: New, Learn, Import, Share and Restart, with the icons App.tsx gives them */
 export const MENU: (HelpEntry & { icon: string })[] = [
-  { name: msg('New'), icon: '▦', line: msg('Another puzzle: the daily one, or a level you choose.'), more: [msg('The level at the top of the screen opens it too.')] },
+  { name: msg('New'), icon: '▦', line: msg('Another puzzle: the daily one, or a level you choose.'), more: [msg('The level at the top of the screen opens it too.'), msg('There, "Aim for a rating" finds a puzzle of the level and the rating you set.')] },
   { name: msg('Learn'), icon: '🎓', line: msg('Practice and the theory of every technique.') },
   { name: msg('Import'), icon: '⇅', line: msg('Loads a puzzle from pasted text or a link.') },
   { name: msg('Share'), icon: '🔗', line: msg('A link to this puzzle, from the start or exactly as it stands.') },

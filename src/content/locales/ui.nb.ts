@@ -460,6 +460,7 @@ const ui: Dictionary = {
   "{level}: opens {newGame}": "{level}: åpner {newGame}",
   "Tap the level to open New game.": "Trykk på nivået for å åpne Nytt spill.",
   "The level at the top of the screen opens it too.": "Nivået øverst på skjermen åpner det også.",
+  "There, \"Aim for a rating\" finds a puzzle of the level and the rating you set.": "Der finner «Sikt mot en vanskelighetsgrad» en oppgave med nivået og vanskelighetsgraden du velger.",
   "Surprise me": "Overrask meg",
   "Hide difficulty while playing": "Skjul vanskelighetsgraden under spillet",
   "a puzzle is ready and starts instantly": "en oppgave ligger klar og starter med en gang",

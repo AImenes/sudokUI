@@ -168,7 +168,7 @@ describe('the help opens on the controls', () => {
       Theme: ['Cycle theme: dark → daylight → rosé → forest'],
       'How to play': ['Opens this page.'],
       Settings: ['Language, look, highlights, pencil marks and more.'],
-      New: ['Another puzzle: the daily one, or a level you choose.', 'The level at the top of the screen opens it too.'],
+      New: ['Another puzzle: the daily one, or a level you choose.', 'The level at the top of the screen opens it too.', 'There, "Aim for a rating" finds a puzzle of the level and the rating you set.'],
       Learn: ['Practice and the theory of every technique.'],
       Import: ['Loads a puzzle from pasted text or a link.'],
       Share: ['A link to this puzzle, from the start or exactly as it stands.'],
