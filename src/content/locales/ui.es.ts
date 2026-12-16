@@ -542,7 +542,6 @@ const ui: Dictionary = {
   "{n} puzzles examined": "{n} sudokus examinados",
   "Searching for a matching puzzle": "Buscando un sudoku adecuado",
   "You found the {name} yourself": "Has encontrado {name} por tu cuenta",
-  "You found the {name} yourself, {n} times": "Has encontrado {name} por tu cuenta, {n} veces",
   "The {name} came from a hint. Next time, look for it first": "Una pista te mostró {name}. La próxima vez, busca primero el patrón",
   "You solved it without playing the {name}. Next time, look for it first": "Lo has resuelto sin usar {name}. La próxima vez, busca primero el patrón",
   "I solved a {level} sudoku (HoDoKu rating {score}) in {time}, {standing} on sudokUI. Can you beat that? {link}": "He resuelto en sudokUI un sudoku de nivel {level} (dificultad HoDoKu {score}) en {time}, {standing}. ¿Puedes superarlo? {link}",

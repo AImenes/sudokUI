@@ -2133,7 +2133,6 @@ export function VictoryDialog({
   // the solve's own: a Steps jump since switched them on (gameStore.ts, recordWin)
   const solvedAuto = useGame((s) => s.solvedAuto);
   const practiceFound = useGame((s) => s.practiceFound);
-  const practiceFinds = useGame((s) => s.practiceFinds.length);
   const game = useStats((s) => s.game);
   // moves of the solve still being credited in the worker (stats.ts)
   const creditsDue = useStats((s) => s.pending > 0);
@@ -2221,16 +2220,13 @@ export function VictoryDialog({
   // found, hinted or passed by. While a move of the solve is still being
   // credited the line waits, as the summary does: the credit may be the
   // one that names the technique (gameStore.ts, practised), and the line
-  // must not say it was passed by and then take that back. Found more
-  // than once, it says how often, once every credit is in: until then
-  // the number could still grow
+  // must not say it was passed by and then take that back. The number of
+  // finds is the bar's alone (App.tsx): the tally under this line counts
+  // moves by their credit, and a count of instances over it would read
+  // as a contradiction ("12 times" over "16 × Naked Single")
   const practiceLine = info.practiceTech
     ? practiceFound
-      ? `🎯 ${
-          practiceFinds > 1 && !creditsDue
-            ? t('You found the {name} yourself, {n} times', { name: practiceName, n: practiceFinds })
-            : t('You found the {name} yourself', { name: practiceName })
-        }`
+      ? `🎯 ${t('You found the {name} yourself', { name: practiceName })}`
       : creditsDue
         ? null
         : game.hinted[info.practiceTech]

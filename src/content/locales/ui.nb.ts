@@ -545,7 +545,6 @@ const ui: Dictionary = {
   "{n} puzzles examined": "{n} oppgaver undersøkt",
   "Searching for a matching puzzle": "Leter etter en passende oppgave",
   "You found the {name} yourself": "Du fant {name} selv",
-  "You found the {name} yourself, {n} times": "Du fant {name} selv, {n} ganger",
   "The {name} came from a hint. Next time, look for it first": "{name} kom fra et hint. Se etter mønsteret først neste gang",
   "You solved it without playing the {name}. Next time, look for it first": "Du løste den uten å bruke {name}. Se etter mønsteret først neste gang",
   "I solved a {level} sudoku (HoDoKu rating {score}) in {time}, {standing} on sudokUI. Can you beat that? {link}": "Jeg løste en sudoku på nivået {level} (HoDoKu-vanskelighetsgrad {score}) i sudokUI på {time}, {standing}. Klarer du å slå det? {link}",

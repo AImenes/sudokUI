@@ -337,8 +337,10 @@ name, which opens its guide, then its state:
   hinted steps holds it) and before a find of the player's own, the goal
   reads "find one yourself": the hint's move was not theirs. Next puzzle
   stays quiet. The win screen's line says the same after the solve ("The
-  ... came from a hint"), or that the technique was found, with the
-  number of times once it is more than one and every credit is in.
+  ... came from a hint"), or that the technique was found. It does not
+  say how often: the tally under it counts moves by their credit, the
+  bar counts instances, and the two numbers one over the other read as a
+  contradiction ("12 times" over "16 × Naked Single").
 - **A screen reader** reads the state in words, from text of its own
   beside the drawn mark, which is hidden from it: the goal; "found";
   "found, 3 times". The bar is no live region, so a tick interrupts
