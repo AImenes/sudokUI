@@ -59,9 +59,10 @@ const words = (text: string) => text.toLowerCase().match(/\p{L}[\p{L}\d'-]*/gu) 
 /**
  * Words a translation may share with the English: the brand, HoDoKu,
  * technique names (X-Wing, Exocet, Death Blossom), and words the language itself writes the same way
- * (Norwegian "hint", "for"; Spanish "app", "online", "paso a paso").
+ * (Norwegian "hint", "for"; Spanish "app", "online", "paso a paso"; French
+ * "page", "techniques").
  */
-const SHARED = new Set(['sudokui', 'sudoku', 'hodoku', 'x-wing', 'exocet', 'death', 'blossom', 'javascript', 'app', 'hint', 'online', 'for', 'a']);
+const SHARED = new Set(['sudokui', 'sudoku', 'hodoku', 'x-wing', 'exocet', 'death', 'blossom', 'javascript', 'app', 'hint', 'online', 'for', 'a', 'page', 'techniques']);
 const englishLeft = (english: string[], translated: string[]) => {
   const vocabulary = new Set(english.flatMap(words));
   return [...new Set(translated.flatMap(words))].filter((w) => vocabulary.has(w) && !SHARED.has(w));
@@ -107,9 +108,11 @@ describe('the home page', () => {
         en: `${SITE}/`,
         nb: `${SITE}/nb/`,
         es: `${SITE}/es/`,
+        de: `${SITE}/de/`,
+        fr: `${SITE}/fr/`,
         'x-default': `${SITE}/`
       });
-      expect(alternates).toHaveLength(4);
+      expect(alternates).toHaveLength(6);
       expect(meta(html, 'og:locale')).toEqual([OG_LOCALE[lang]]);
       expect(meta(html, 'og:locale:alternate')).toEqual(HOME_LANGS.filter((l) => l !== lang).map((l) => OG_LOCALE[l]));
       expect(meta(html, 'og:title')).toHaveLength(1);
@@ -144,7 +147,7 @@ describe('the home page', () => {
 
   it('keeps titles and descriptions to what search results show', () => {
     // every language's title says what a searcher types, then the name
-    const searched: Record<string, string> = { en: 'free sudoku', nb: 'sudoku gratis', es: 'sudoku gratis' };
+    const searched: Record<string, string> = { en: 'free sudoku', nb: 'sudoku gratis', es: 'sudoku gratis', de: 'sudoku kostenlos', fr: 'sudoku gratuit' };
     for (const lang of HOME_LANGS) {
       const { title, description } = HOME[lang];
       expect(title.length, title).toBeLessThanOrEqual(60);
@@ -186,13 +189,13 @@ describe('the home page', () => {
     }
   });
 
-  it('leaves no English in the Norwegian and Spanish copy beyond names', () => {
+  it('leaves no English in the other languages’ copy beyond names', () => {
     const english = texts(HOME.en).map(([, t]) => t);
     for (const lang of OTHER) expect(englishLeft(english, texts(HOME[lang]).map(([, t]) => t)), lang).toEqual([]);
   });
 
   it('lets the service worker answer only the home addresses with the app', () => {
-    for (const url of ['/', '/?utm_source=x', '/nb/', '/es/', '/nb/?gclid=1', '/es/?a=b&c=d'])
+    for (const url of ['/', '/?utm_source=x', '/nb/', '/es/', '/de/', '/fr/', '/nb/?gclid=1', '/es/?a=b&c=d', '/fr/?utm_source=x'])
       expect(APP_NAVIGATION.test(url), url).toBe(true);
     for (const url of ['/nb', '/nb/learn/', '/es/hodoku/', '/learn/', '/it/', '/nb/x', '/index.html', '/nb/index.html'])
       expect(APP_NAVIGATION.test(url), url).toBe(false);
@@ -232,7 +235,7 @@ describe('the 404 pages', () => {
     }
   });
 
-  it('leave no English in Norwegian and Spanish', () => {
+  it('leave no English in the other languages', () => {
     const english = visible(PAGE404.en);
     for (const lang of OTHER) expect(englishLeft(english, visible(PAGE404[lang])), lang).toEqual([]);
   });

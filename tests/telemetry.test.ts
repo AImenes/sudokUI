@@ -5,7 +5,7 @@
  * refused body; the landing count of the share pages; the dashboard's
  * arithmetic and page (worker/admin.ts), with a stand-in for the SQL API
  * and a signed Access token (tests/accessToken.ts);
- * and the privacy page in three languages (src/content/privacy.ts).
+ * and the privacy page in every language (src/content/privacy.ts).
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createRequire } from 'node:module';
@@ -547,7 +547,7 @@ describe('the telemetry route', () => {
     for (const body of [
       good({ kind: 'weekly', lang: 'en' }),
       good({ kind: 'Daily', lang: 'en' }),
-      good({ kind: 'daily', lang: 'de' }),
+      good({ kind: 'daily', lang: 'it' }),
       good({ kind: 'daily', lang: 'en-GB' }),
       good({ kind: 'daily', lang: 'NB' }),
       good({ kind: 1, lang: 'en' }),
@@ -1162,7 +1162,7 @@ describe('the landing count', () => {
       landing('/index.html'),
       landing('/learn/'),
       landing('/privacy/'),
-      landing('/fr/')
+      landing('/it/')
     ]) {
       await handleRequest(request, env);
     }
@@ -1177,7 +1177,7 @@ describe('the landing count', () => {
     expect(await (await handleRequest(landing('/es/'), withHomes({ EVENTS: broken }))).text()).toBe('home /es/');
   });
 
-  it('is sent the three home pages first by wrangler.jsonc, and only those besides its own paths', () => {
+  it('is sent the five home pages first by wrangler.jsonc, and only those besides its own paths', () => {
     // the comments are // lines; the strings hold no //
     const config = JSON.parse(
       new TextDecoder()
@@ -1188,14 +1188,20 @@ describe('the landing count', () => {
     ) as { assets: { run_worker_first: string[] } };
     const first = config.assets.run_worker_first;
     for (const path of HOME_PATHS) expect(first, path).toContain(path);
-    expect(HOME_PATHS).toEqual(['/', '/nb/', '/es/']);
+    expect(HOME_PATHS).toEqual(['/', '/nb/', '/es/', '/de/', '/fr/']);
     // no pattern that would send every page through the Worker
     expect(first).not.toContain('/*');
-    // the home pages and the advent calendar's public page in Norwegian and
-    // Spanish, exactly; the English one, /advent/, is under /advent/*
-    expect(first.filter((p) => !p.includes('*') && p.endsWith('/'))).toEqual([...HOME_PATHS, '/nb/julekalender/', '/es/calendario-de-adviento/']);
+    // the home pages and the advent calendar's public page in the other
+    // languages, exactly; the English one, /advent/, is under /advent/*
+    expect(first.filter((p) => !p.includes('*') && p.endsWith('/'))).toEqual([
+      ...HOME_PATHS,
+      '/nb/julekalender/',
+      '/es/calendario-de-adviento/',
+      '/de/adventskalender/',
+      '/fr/calendrier-de-l-avent/'
+    ]);
     const matches = (pattern: string, path: string) => new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(path);
-    expect(CALENDAR_PATHS).toEqual(['/advent/', '/nb/julekalender/', '/es/calendario-de-adviento/']);
+    expect(CALENDAR_PATHS).toEqual(['/advent/', '/nb/julekalender/', '/es/calendario-de-adviento/', '/de/adventskalender/', '/fr/calendrier-de-l-avent/']);
     for (const path of CALENDAR_PATHS) expect(first.some((p) => matches(p, path)), path).toBe(true);
   });
 
@@ -1516,14 +1522,14 @@ describe('the dashboard', () => {
     expect(html).toContain('<dt>Starts, last 7 days</dt><dd>10</dd>');
     // the games by kind and language: columns in the lists' order, then the older builds' lines
     expect(html).toContain(
-      '<thead><tr><th>Games</th><th>Daily</th><th>New</th><th>Practice</th><th>From a share link</th><th>Advent calendar</th><th>English</th><th>Norwegian</th><th>Spanish</th><th>Not recorded</th></tr></thead>'
+      '<thead><tr><th>Games</th><th>Daily</th><th>New</th><th>Practice</th><th>From a share link</th><th>Advent calendar</th><th>English</th><th>Norwegian</th><th>Spanish</th><th>German</th><th>French</th><th>Not recorded</th></tr></thead>'
     );
-    expect(html).toContain('<tr><td>Begun</td><td>3</td><td>2</td><td>5</td><td>1</td><td>0</td><td>7</td><td>3</td><td>1</td><td>4</td></tr>');
-    expect(html).toContain('<tr><td>Completed</td><td>2</td><td>0</td><td>4</td><td>0</td><td>0</td><td>4</td><td>2</td><td>0</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>Begun</td><td>3</td><td>2</td><td>5</td><td>1</td><td>0</td><td>7</td><td>3</td><td>1</td><td>0</td><td>0</td><td>4</td></tr>');
+    expect(html).toContain('<tr><td>Completed</td><td>2</td><td>0</td><td>4</td><td>0</td><td>0</td><td>4</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>');
     // and per day
     expect(html).toContain('<thead><tr><th>Day</th><th>Daily</th><th>New</th>');
-    expect(html).toContain('<tr><td>2026-10-11</td><td>0</td><td>0</td><td>5</td><td>0</td><td>0</td><td>5</td><td>0</td><td>0</td><td>4</td></tr>');
-    expect(html).toContain('<tr><td>2026-10-12</td><td>3</td><td>2</td><td>0</td><td>1</td><td>0</td><td>2</td><td>3</td><td>1</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>2026-10-11</td><td>0</td><td>0</td><td>5</td><td>0</td><td>0</td><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td></tr>');
+    expect(html).toContain('<tr><td>2026-10-12</td><td>3</td><td>2</td><td>0</td><td>1</td><td>0</td><td>2</td><td>3</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>');
     // where landings came from: on a home page, on a share page, both
     expect(html).toContain("<tr><td>A search engine (and links Google's own redirect passed on)</td><td>4</td><td>0</td><td>4</td><td>50%</td></tr>");
     expect(html).toContain('<tr><td>An app directory (AlternativeTo, SaaSHub, Product Hunt, vetted.host, myslop.shop and the like)</td><td>1</td><td>2</td><td>3</td><td>38%</td></tr>');
@@ -1906,9 +1912,9 @@ describe('the privacy page', () => {
     };
     /** the two fields of a play line, and the home pages among the landings */
     const FIELDS = {
-      en: ['a new puzzle, a practice puzzle, or one opened from a link someone shared', 'the language the app is set to', 'a daily puzzle’s link, the home page or the advent calendar’s page, each in any of its three languages', 'the home page or the advent calendar’s page, opened from outside'],
-      nb: ['en ny oppgave, en øvingsoppgave eller en som ble åpnet fra en lenke noen delte', 'språket appen er satt til', 'en lenke til dagens sudoku, forsiden eller julekalenderens side, hver av dem på et hvilket som helst av de tre språkene', 'en lenke til dagens sudoku, forsiden eller julekalenderens side som åpnes'],
-      es: ['un sudoku nuevo, un sudoku de práctica o uno abierto desde un enlace que alguien compartió', 'el idioma en que está la app', 'el enlace de un sudoku del día, la página de inicio o la página del calendario de adviento, cada uno en cualquiera de sus tres idiomas', 'el del sudoku del día, la página de inicio o la página del calendario de adviento, abiertos']
+      en: ['a new puzzle, a practice puzzle, or one opened from a link someone shared', 'the language the app is set to', 'a daily puzzle’s link, the home page or the advent calendar’s page, each in any of its five languages', 'the home page or the advent calendar’s page, opened from outside'],
+      nb: ['en ny oppgave, en øvingsoppgave eller en som ble åpnet fra en lenke noen delte', 'språket appen er satt til', 'en lenke til dagens sudoku, forsiden eller julekalenderens side, hver av dem på et hvilket som helst av de fem språkene', 'en lenke til dagens sudoku, forsiden eller julekalenderens side som åpnes'],
+      es: ['un sudoku nuevo, un sudoku de práctica o uno abierto desde un enlace que alguien compartió', 'el idioma en que está la app', 'el enlace de un sudoku del día, la página de inicio o la página del calendario de adviento, cada uno en cualquiera de sus cinco idiomas', 'el del sudoku del día, la página de inicio o la página del calendario de adviento, abiertos']
     };
     for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
@@ -2066,7 +2072,7 @@ describe('the privacy page', () => {
     const PAGE = {
       en: [
         'Checking a puzzle’s rating on the rating page',
-        'The rating page, /sudoku-difficulty-rating/ (/nb/sudoku-difficulty-rating/, /es/sudoku-difficulty-rating/), rates a puzzle you paste when you press “Rate this puzzle”, with the app’s own engine, on your device: the page fetches the engine only then, and the puzzle is never sent anywhere',
+        'The rating page, /sudoku-difficulty-rating/ (/nb/sudoku-difficulty-rating/, /es/sudoku-difficulty-rating/, /de/sudoku-difficulty-rating/, /fr/sudoku-difficulty-rating/), rates a puzzle you paste when you press “Rate this puzzle”, with the app’s own engine, on your device: the page fetches the engine only then, and the puzzle is never sent anywhere',
         'When it shows a rating, the page sends one line while online, the same line as Import’s but saying it came from the rating page: that a rating was checked, the level shown, that it was the rating page, and the app’s version',
         'Not the puzzle, not its score, not its crux, not where it came from',
         'The line goes once per puzzle while the page is open; which puzzles were counted is kept in memory only, and a reload starts afresh',
@@ -2117,16 +2123,16 @@ describe('the privacy page', () => {
 
   it('says that the advent calendar’s page counts a landing as the home page does, even where the browser holds the app, in every language', () => {
     const CALENDAR = {
-      en: ['and so does the calendar’s own page, /advent/ (/nb/julekalender/, /es/calendario-de-adviento/), opened from outside sudokui.app, as the home page does (below)', 'the app never opens the calendar’s page itself, so a visit to it from outside sudokui.app counts even then'],
-      nb: ['og det gjør også kalenderens egen side, /nb/julekalender/ (/advent/, /es/calendario-de-adviento/), åpnet fra utsiden av sudokui.app, slik forsiden gjør (se under)', 'kalenderens side åpner appen aldri selv, så et besøk der fra utsiden av sudokui.app telles også da'],
-      es: ['y también la cuenta la propia página del calendario, /es/calendario-de-adviento/ (/advent/, /nb/julekalender/), abierta desde fuera de sudokui.app, como la página de inicio (más abajo)', 'la app nunca abre por sí misma la página del calendario, así que una visita a ella desde fuera de sudokui.app cuenta también entonces']
+      en: ['and so does the calendar’s own page, /advent/ (/nb/julekalender/, /es/calendario-de-adviento/, /de/adventskalender/, /fr/calendrier-de-l-avent/), opened from outside sudokui.app, as the home page does (below)', 'the app never opens the calendar’s page itself, so a visit to it from outside sudokui.app counts even then'],
+      nb: ['og det gjør også kalenderens egen side, /nb/julekalender/ (/advent/, /es/calendario-de-adviento/, /de/adventskalender/, /fr/calendrier-de-l-avent/), åpnet fra utsiden av sudokui.app, slik forsiden gjør (se under)', 'kalenderens side åpner appen aldri selv, så et besøk der fra utsiden av sudokui.app telles også da'],
+      es: ['y también la cuenta la propia página del calendario, /es/calendario-de-adviento/ (/advent/, /nb/julekalender/, /de/adventskalender/, /fr/calendrier-de-l-avent/), abierta desde fuera de sudokui.app, como la página de inicio (más abajo)', 'la app nunca abre por sí misma la página del calendario, así que una visita a ella desde fuera de sudokui.app cuenta también entonces']
     };
     for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
       for (const words of CALENDAR[lang]) expect(text, lang).toContain(words);
     }
     // the pages it names are the ones the Worker counts
-    expect(CALENDAR_PATHS).toEqual([ADVENT_URLS.en, ADVENT_URLS.nb, ADVENT_URLS.es]);
+    expect(CALENDAR_PATHS).toEqual([ADVENT_URLS.en, ADVENT_URLS.nb, ADVENT_URLS.es, ADVENT_URLS.de, ADVENT_URLS.fr]);
   });
 
   it('says that a door’s share and a door’s landing say which door, and that a door’s line is a kind of its own, in every language', () => {

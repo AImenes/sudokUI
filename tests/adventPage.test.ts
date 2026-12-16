@@ -448,7 +448,7 @@ describe('the quiet line to the calendar', () => {
       }
     }
     // only there: no other page carries it
-    expect(pages.filter((p) => p.html.includes(LINE_ID)).map((p) => p.url)).toEqual(['/learn/', '/nb/learn/', '/es/learn/']);
+    expect(pages.filter((p) => p.html.includes(LINE_ID)).map((p) => p.url)).toEqual(['/learn/', '/nb/learn/', '/es/learn/', '/de/learn/', '/fr/learn/']);
   });
 
   it('shows in November and December by the visitor’s own date, and on no other day', () => {
