@@ -425,7 +425,10 @@ function PracticeState({ tech, found, finds }: { tech: Tech; found: boolean; fin
   const hinted = useStats((s) => (s.game.hinted[tech] ?? 0) > 0);
   // a game found before its finds were kept shows the mark alone
   const n = Math.max(1, finds);
-  const drawn = useRef(n);
+  // the count the bar was first drawn with, which takes no pulse; none
+  // once the game starts over (Restart), where every count is a new one
+  const drawn = useRef(found ? n : 0);
+  if (!found) drawn.current = 0;
   if (!found)
     return <span className="practice-state">{hinted ? t('find one yourself||the goal of a practice puzzle after a hint') : t('find any one||the goal of a practice puzzle')}</span>;
   return (
