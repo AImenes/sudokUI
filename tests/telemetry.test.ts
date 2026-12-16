@@ -1954,6 +1954,20 @@ describe('the privacy page', () => {
     }
   });
 
+  it('says that the puzzle string and the position as text send nothing, copied or passed to the share menu (the Share dialog offers both), in every language', () => {
+    // the app counts a link and a picture that went, by kind (SHARE_KINDS): text is no kind of share
+    expect(SHARE_KINDS).toEqual(['puzzle', 'position', 'challenge', 'daily', 'image', 'door', 'gauge']);
+    const TEXT = {
+      en: 'Copying the puzzle string, or the position as text (the pencil-mark grid), or passing either to your device’s share menu, sends nothing.',
+      nb: 'Å kopiere tegnstrengen, eller stillingen som tekst (rutenettet med kandidater), eller å gi en av dem til delingsmenyen på enheten din, sender ingenting.',
+      es: 'Copiar el sudoku en texto, o la posición en texto (la cuadrícula de candidatos), o pasar cualquiera de los dos al menú de compartir de tu dispositivo, no envía nada.'
+    };
+    for (const lang of HOME_LANGS) {
+      const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
+      expect(text, lang).toContain(TEXT[lang]);
+    }
+  });
+
   it('names the picture of the rating gauge among what is shared, made on the device and never sent, with one choice for the sudokui.app line of both pictures, in every language', () => {
     expect(SHARE_KINDS).toContain('gauge');
     const GAUGE = {

@@ -403,8 +403,9 @@ test.describe('the help at a desk', () => {
     const opens = await dialog.locator('.legend-entry.opens').evaluateAll((all) =>
       all.map((e) => ({ name: e.querySelector('.legend-name')!.textContent!, more: !!e.querySelector('.legend-more'), cut: e.querySelector('.legend-line')!.scrollHeight > e.querySelector('.legend-line')!.clientHeight + 1 }))
     );
-    // (New has more to say since the level in the top bar opens it too; beside the board its row is the second group)
-    expect(opens.filter((e) => e.more).map((e) => e.name)).toEqual(['Level and rating', 'Timer and pause', 'New', 'Number keys', 'Erase', 'Swap', 'Hide marks', 'Hint', 'Steps', 'Chain']);
+    // (New has more to say since the level in the top bar opens it too; beside the board its row is the second group.
+    // Share has more to say since its dialog's boxes say less: what a position and the picture are for, docs/share.md)
+    expect(opens.filter((e) => e.more).map((e) => e.name)).toEqual(['Level and rating', 'Timer and pause', 'New', 'Share', 'Number keys', 'Erase', 'Swap', 'Hide marks', 'Hint', 'Steps', 'Chain']);
     expect(opens.filter((e) => !e.more && !e.cut)).toEqual([]);
     // the dialog's buttons, as a screen reader lists them: close, the eight chips to the parts, the entries that open (by name), then the eight parts
     // (a chip's icon is for the eye only: its name is its word)

@@ -285,6 +285,8 @@ test.describe('the Christmas look', () => {
     const picture = async () => {
       await page.locator('.menu-row button', { hasText: 'Share' }).click();
       const share = page.getByRole('dialog', { name: 'Share this puzzle' });
+      await share.getByRole('radio', { name: 'My position' }).check();
+      await share.getByRole('radio', { name: 'Picture' }).check();
       const src = (await share.locator('.share-image-preview').getAttribute('src'))!;
       await page.keyboard.press('Escape');
       await expect(share).toHaveCount(0);

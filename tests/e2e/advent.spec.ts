@@ -157,11 +157,13 @@ test.describe('the advent calendar', () => {
     });
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const share = page.getByRole('dialog', { name: 'Share this puzzle' });
-    await share.getByRole('button', { name: /Puzzle link/ }).click();
-    await expect.poll(() => page.evaluate(() => (window as any).__shared[0] as string | undefined)).toBe(`${new URL(page.url()).origin}/advent/2026/1`);
-    await expect(share.getByText(`sudokui.app · Advent door 1 · ${door(1).level}\u00a0${door(1).score}`)).toBeVisible();
-    // no box to name the techniques: a door's preview names none
+    // no box to name the techniques with the link: a door's preview names none
+    await expect(share.getByRole('radio', { name: 'Link' })).toBeChecked();
     await expect(share.getByText('Say what it needs')).toHaveCount(0);
+    await share.getByRole('button', { name: 'Copy link' }).click();
+    await expect.poll(() => page.evaluate(() => (window as any).__shared[0] as string | undefined)).toBe(`${new URL(page.url()).origin}/advent/2026/1`);
+    await share.getByRole('radio', { name: 'Picture' }).check();
+    await expect(share.getByText(`sudokui.app · Advent door 1 · ${door(1).level}\u00a0${door(1).score}`)).toBeVisible();
   });
 
   test('a locked door asked for by its address is refused with a toast, and nothing goes over the game under way', async ({ page }) => {
@@ -313,7 +315,7 @@ test.describe('the advent calendar', () => {
     });
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
-    await dialog.getByRole('button', { name: 'Puzzle link' }).click();
+    await dialog.getByRole('button', { name: 'Copy link' }).click();
     await expect.poll(() => page.evaluate(() => (window as any).__shared[0] as string | undefined)).toMatch(/\/advent\/2026\/5$/);
     await expect.poll(() => lines.filter((l) => l.event === 'shared')).toEqual([expect.objectContaining({ what: 'puzzle', door: 5, via: 'copy' })]);
   });

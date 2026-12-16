@@ -1086,6 +1086,7 @@ test("the sudokui.app tick is the board picture's footer tick, both ways: untick
   // the Share dialog's Footer tick says the same; ticked there, it is ticked here
   const share = page.getByRole('dialog', { name: 'Share this puzzle' });
   await page.locator('.menu-row button', { hasText: 'Share' }).click();
+  await share.getByRole('radio', { name: 'Picture' }).check();
   const footer = share.getByRole('checkbox', { name: 'Footer' });
   await expect(footer).not.toBeChecked();
   await footer.check();
@@ -1099,6 +1100,7 @@ test("the sudokui.app tick is the board picture's footer tick, both ways: untick
   // unticked there again, unticked here after a reload too: remembered on this device
   await page.keyboard.press('Escape');
   await page.locator('.menu-row button', { hasText: 'Share' }).click();
+  await share.getByRole('radio', { name: 'Picture' }).check();
   await share.getByRole('checkbox', { name: 'Footer' }).uncheck();
   await page.keyboard.press('Escape');
   await page.reload();

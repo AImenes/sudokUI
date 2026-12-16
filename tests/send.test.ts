@@ -8,7 +8,7 @@
  * moment as the tap; else a download; or the clipboard, as a PNG.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { sendText, copyText, sendFile, copyImage, canShareFile, secondHalf, SETTLE_MS } from '../src/ui/send';
+import { sendText, copyText, canShareText, sendFile, copyImage, canShareFile, secondHalf, SETTLE_MS } from '../src/ui/send';
 import type { Press } from '../src/ui/send';
 
 const originalNavigator = globalThis.navigator;
@@ -103,6 +103,50 @@ describe('sending to someone', () => {
     expect(await sendText(TEXT)).toBe('failed');
     device({ touch: false, clipboard: 'refuses' });
     expect(await sendText(TEXT)).toBe('failed');
+  });
+});
+
+describe('whether the Share dialog offers the sheet for a link or a text', () => {
+  it('does on a phone with a share sheet, asking nothing of the sheet itself', () => {
+    device({ touch: true, share: () => Promise.resolve() });
+    expect(canShareText('url')).toBe(true);
+    expect(canShareText('text')).toBe(true);
+    // asked ahead, when the dialog opens: no sheet opens for the question
+    expect(shared).toEqual([]);
+  });
+
+  it('asks the sheet what it takes where it can say, a link and a text each on its own', () => {
+    const asked: ShareData[] = [];
+    device({ touch: true, share: () => Promise.resolve(), canShare: (d) => (asked.push(d), !!d.url) });
+    expect(canShareText('url')).toBe(true);
+    expect(canShareText('text')).toBe(false);
+    // with a link and a word of no one's: nothing of the puzzle
+    expect(asked).toEqual([{ url: 'https://sudokui.app/' }, { text: 'sudokUI' }]);
+    // a sheet whose answer throws is not offered
+    device({
+      touch: true,
+      share: () => Promise.resolve(),
+      canShare: () => {
+        throw new TypeError('not here');
+      }
+    });
+    expect(canShareText('url')).toBe(false);
+  });
+
+  it('does not without a sheet, or on a mouse-first screen whose browser has one: there Copy is the way', () => {
+    device({ touch: true });
+    expect(canShareText('url')).toBe(false);
+    expect(canShareText('text')).toBe(false);
+    device({ touch: false, share: () => Promise.resolve() });
+    expect(canShareText('url')).toBe(false);
+    expect(canShareText('text')).toBe(false);
+  });
+
+  it('answers as sendText then does: offered, the sheet is what a press opens', async () => {
+    device({ touch: true, share: () => Promise.resolve(), canShare: (d) => !d.files });
+    expect(canShareText('text')).toBe(true);
+    expect(await sendText(TEXT)).toBe('shared');
+    expect(copied).toEqual([]);
   });
 });
 

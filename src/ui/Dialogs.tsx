@@ -40,8 +40,8 @@ import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLin
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
-import { sendText, copyText, readClipboard, sendFile, saveFile, secondHalf } from './send';
-import { ShareImage, readChoice, keepFooter, canSharePicture } from './ShareImage';
+import { sendText, copyText, canShareText, readClipboard, sendFile, saveFile, secondHalf } from './send';
+import { ShareImage, Said, readChoice, keepFooter, canSharePicture } from './ShareImage';
 import { svgToPng } from './boardPng';
 import { gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
 import type { PictureCell } from '../content/boardImage';
@@ -1643,35 +1643,96 @@ function countShare(outcome: Sent, what: ShareKind, band: Level | undefined, doo
   if (band && via) useTelemetry.getState().shared(what, via, band, door);
 }
 
+/** what the Share dialog shares: the puzzle from its start, or the board as it stands */
+type ShareWhat = 'puzzle' | 'position';
+/** how it goes: as a link, as text or as a picture */
+type ShareHow = 'link' | 'text' | 'picture';
+
+// The icons of the Share dialog's ways, in the family of "Your own
+// puzzle"'s (ownIcon): two links of a chain, lines of text, and the
+// picture the Photo tile has; and a flag for a result.
+const LinkIcon = () =>
+  ownIcon(
+    <>
+      <path d="M10.6 13.4a3.6 3.6 0 0 0 5.1 0l3.2-3.2a3.6 3.6 0 0 0-5.1-5.1l-1.3 1.3" />
+      <path d="M13.4 10.6a3.6 3.6 0 0 0-5.1 0l-3.2 3.2a3.6 3.6 0 0 0 5.1 5.1l1.3-1.3" />
+    </>
+  );
+const TextIcon = () => ownIcon(<path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9" />);
+const FlagIcon = () => ownIcon(<path d="M6 21V4M6 5h11.5l-2.6 3.6 2.6 3.6H6" />);
+
+/** the ways, in the order of their tiles */
+const WAYS: { how: ShareHow; name: string; icon: () => React.ReactElement }[] = [
+  { how: 'link', name: msg('Link'), icon: LinkIcon },
+  { how: 'text', name: msg('Text'), icon: TextIcon },
+  { how: 'picture', name: msg('Picture'), icon: PhotoIcon }
+];
+
 /**
- * The Share dialog: the puzzle's links, its string and its pencil-mark
- * grid, and a picture of the board. Opened from the hint panel
- * (`withHint`), it shares the hint: the picture draws it as the board does,
- * at the walk's frame shown or in full, and names no technique.
+ * The Share dialog, drawn by the New game menu's hand (docs/share.md; the
+ * owner, December 2026: "make these two menus prettier and more logical"),
+ * two steps on one page, read from top to bottom:
+ *
+ * - What: a two-way switch, The puzzle (a fresh copy from the start) or My
+ *   position (the board as it stands), with one short line for the one
+ *   chosen. A board that is solved, or was until an Undo, has no position
+ *   to share (it is the solution): My position is there and cannot be
+ *   chosen, and the line says why.
+ * - How: three tiles, Link, Text and Picture, and under them what belongs
+ *   to the one chosen and only that: with Link, "Say what it needs" (where
+ *   the link can name techniques); with Text, what kind of text it is and,
+ *   where the player's marks are partial notes, that the text leaves them
+ *   out; with Picture, its preview and its ticks (ShareImage.tsx). Then
+ *   the buttons: where the device has a share sheet that takes it
+ *   (send.ts, canShareText; for the picture, canSharePicture), Share, the
+ *   one filled button, and beside it Copy link, Copy text or Save image;
+ *   elsewhere Copy link or Copy text alone, and for the picture Copy image
+ *   and Save image.
+ *
+ * Over both, where a daily or a door was solved on this device, its result
+ * line in one tile. A button says "✓ Copied" in its own place for a
+ * moment, and is no wider or higher for it (ShareImage.tsx, Said). The
+ * dialog keeps its top where it opened, so the switch and the tiles hold
+ * still as what stands under them changes.
+ *
+ * Opened from the hint panel (`withHint`), it shares the hint: it opens on
+ * My position and Picture, and the picture draws the hint as the board
+ * does, at the walk's frame shown or in full, and names no technique.
+ *
+ * A link or a picture that goes counts as a share, by kind and way only
+ * (countShare); text counts nothing, copied or handed to the sheet.
  */
 export function ShareDialog({ onClose, withHint = false }: { onClose: () => void; withHint?: boolean }) {
   const cells = useGame((s) => s.cells);
   const autoCandidates = useGame((s) => s.autoCandidates);
+  const markContract = useGame((s) => s.markContract);
   const info = useGame((s) => s.info);
-  // the mark question Position as text raised, shown over this dialog
+  // the mark question the position's text raised, shown over this dialog
   const asking = useGame((s) => s.contractPrompt && s.contractFor === 'text');
   const answerContract = useGame((s) => s.answerContract);
   const dismissContractPrompt = useGame((s) => s.dismissContractPrompt);
-  // the text written with every candidate still open in place of marks that are notes: said under the buttons
-  const [notesLeftOut, setNotesLeftOut] = useState(false);
   // a board that is solved, or was until an Undo, is the solution: its
   // position is not shared
   const solvedBoard = useGame((s) => s.won || s.solved);
   const played = useDailyStats((s) => s.played);
   const dailyStats = useDailyStats((s) => s.stats);
   const submitted = useDailyStats((s) => s.submitted);
-  const [copied, setCopied] = useState('');
+  // the button that says "✓ Copied", for a moment
+  const [said, setSaid] = useState<'' | 'share' | 'copy' | 'result'>('');
+  const saidTimer = useRef<ReturnType<typeof setTimeout>>();
+  const tell = (button: 'share' | 'copy' | 'result') => {
+    setSaid(button);
+    clearTimeout(saidTimer.current);
+    saidTimer.current = setTimeout(() => setSaid(''), 2000);
+  };
+  useEffect(() => () => clearTimeout(saidTimer.current), []);
   // whether the link names the techniques the puzzle needs. Off every time
   // the dialog opens and never remembered: the names tell the recipient
   // what to look for, which the app otherwise never does unasked, so the
   // sender ticks the box for this link on purpose (docs/online-goals.md)
   const [nameTechs, setNameTechs] = useState(false);
   const t = useT();
+  const id = React.useId();
   const shareTechs = useShareTechs(nameTechs ? info?.puzzle : undefined);
   // the hint as the board shows it when the dialog opens: its step, and the
   // walk's frame shown, or none for the full view
@@ -1681,6 +1742,10 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
     const frames = s.hintStage === 'walk' ? walkFrames(s.hint) : [];
     return { step: s.hint, frame: frames.length ? frames[Math.min(s.walkIndex, frames.length - 1)] : null };
   });
+  // the two choices. A hint is drawn on the board as it stands, in a
+  // picture: its dialog opens there
+  const [what, setWhat] = useState<ShareWhat>(hint ? 'position' : 'puzzle');
+  const [how, setHow] = useState<ShareHow>(hint ? 'picture' : 'link');
 
   const currentAsString = () =>
     cells.map((c) => (c.given ? String(c.value) : '.')).join('');
@@ -1722,20 +1787,23 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   // where you are, and the preview still describes the puzzle
   const positionLink = () => `${shareLink()}#s=${encodePosition(cells, autoCandidates)}`;
 
-  const showPosition = !(known && solvedBoard);
+  const canPosition = !(known && solvedBoard);
+  // what is shared: the position only where the board has one to share
+  const position = what === 'position' && canPosition;
 
   // the picture of the board: as it stands, its colours as the board
   // shows them (with the set tracker on, a cell in both sets' colours shows
-  // neither; src/ui/Grid.tsx), or a solved board from its start, its
-  // givens alone, since the board as it stands is the solution
+  // neither; src/ui/Grid.tsx), or the puzzle from its start, its givens
+  // alone, which is all a solved board has to show: as it stands it is the
+  // solution
   const setTracker = useSettings((s) => s.setTracker);
   const [setA, setB] = useSettings((s) => s.setColors);
   const pictureCells = React.useMemo(
     (): readonly PictureCell[] =>
-      showPosition
+      position
         ? cells.map((c) => (setTracker && c.colors.includes(setA) && c.colors.includes(setB) ? { ...c, colors: c.colors.filter((k) => k !== setA && k !== setB) } : c))
         : cells.map((c) => ({ given: c.given, value: c.given ? c.value : 0, corner: 0, center: 0, excluded: 0, colors: [] })),
-    [cells, showPosition, setTracker, setA, setB]
+    [cells, position, setTracker, setA, setB]
   );
   // the line under it names the site and, for a game it knows, the level
   // and the rating, held together by a no-break space so a narrow dialog
@@ -1743,21 +1811,12 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   const footer = !known
     ? 'sudokui.app'
     : daily
-      ? t('sudokui.app · Daily #{no} · {level}\u00a0{score}', { no: daily.no, level: t.level(known.level), score: known.score })
+      ? t('sudokui.app · Daily #{no} · {level} {score}', { no: daily.no, level: t.level(known.level), score: known.score })
       : door
-        ? t('sudokui.app · Advent door {door} · {level}\u00a0{score}', { door: door.door, level: t.level(known.level), score: known.score })
-        : t('sudokui.app · {level}\u00a0{score}', { level: t.level(known.level), score: known.score });
-  const picture = (
-    <ShareImage
-      cells={pictureCells}
-      autoCandidates={showPosition && autoCandidates}
-      step={hint?.step}
-      frame={hint?.frame}
-      footer={footer}
-      name={hint ? 'sudokui-hint.png' : 'sudokui-board.png'}
-      onSent={(outcome) => countShare(outcome, 'image', known?.level, door?.door)}
-    />
-  );
+        ? t('sudokui.app · Advent door {door} · {level} {score}', { door: door.door, level: t.level(known.level), score: known.score })
+        : t('sudokui.app · {level} {score}', { level: t.level(known.level), score: known.score });
+  // the hint is drawn on the board it was given on, never on the puzzle from its start
+  const drawn = position ? hint : null;
 
   // a daily solved on this device, its share line again after the win
   // screen has closed: the one on the board, else today's, from the solve
@@ -1778,6 +1837,8 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
       .fetchStats(resultNo)
       .then((s) => s && setFreshNo(resultNo));
   }, [resultNo]);
+  // the result's line goes to a person: a phone's share sheet, else the
+  // clipboard (send.ts, sendText), and the tile says Copied only when it was
   const shareDailyResult = () => {
     if (!resultNo) return;
     const result = played[resultNo];
@@ -1787,49 +1848,54 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
       // a door's line is a door's share, with its door
       if (resultDoor) countShare(outcome, 'door', result.level, resultDoor.door);
       else countShare(outcome, 'daily', result.level);
-      if (outcome !== 'copied') return;
-      setCopied('result');
-      setTimeout(() => setCopied(''), 2000);
+      if (outcome === 'copied') tell('result');
     });
   };
 
-  // the two links go to a person: a phone's share sheet, else the
-  // clipboard; the puzzle string and the pencil-mark grid go into another
-  // tool, so they are always copied (src/ui/send.ts). The tick says Copied
-  // only when they were
-  const copy = (what: 'link' | 'position' | 'string' | 'text', text = '') => {
-    const sent =
-      what === 'link'
-        ? sendText(shareLink(), 'url')
-        : what === 'position'
-          ? sendText(positionLink(), 'url')
-          : copyText(what === 'text' ? text : currentAsString());
-    void sent.then((outcome) => {
-      // the two links count; the string and the grid go into another tool
-      if (what === 'link' || what === 'position') countShare(outcome, what === 'link' ? 'puzzle' : 'position', known?.level, door?.door);
-      if (outcome !== 'copied') return;
-      setCopied(what);
-      setTimeout(() => setCopied(''), 2000);
-    });
-  };
-
+  // where this device's share sheet takes a link, and a text: Share stands
+  // first there, and Copy beside it
+  const sheet = useMemo(() => ({ link: canShareText('url'), text: canShareText('text') }), []);
+  // a text on its way: through the sheet, which falls back on the
+  // clipboard where it refuses, or to the clipboard. The button says
+  // Copied only when it was; text counts nothing either way
+  const sendWords = (text: string, via: 'share' | 'copy') =>
+    void (via === 'share' ? sendText(text) : copyText(text)).then((outcome) => outcome === 'copied' && tell(via));
+  // which button asked for the position's text when the mark question had
+  // to be asked first: the answer's tap sends it that way
+  const wish = useRef<'share' | 'copy'>('copy');
   // the board as a pencil-mark grid (src/content/textGrid.ts), the text a
   // forum post or a solver on the desk reads, and HoDoKu and SudokuWiki
   // read as complete lists: each cell's list as the solver reads it. Marks
   // whose meaning was never declared ask the mark question first (the
   // store's positionText raises it), and its answer, a tap of its own,
-  // copies the text; marks that are notes are left out, and a line says so
-  const copyPosition = () => {
-    const s = useGame.getState();
-    const text = s.positionText();
-    if (text === null) return;
-    setNotesLeftOut(!s.autoCandidates && s.markContract === 'open' && hasManualMarks(s.cells));
-    copy('text', text);
+  // sends the text; marks that are notes are left out, and a line says so
+  const sendPosition = (via: 'share' | 'copy') => {
+    wish.current = via;
+    const text = useGame.getState().positionText();
+    if (text !== null) sendWords(text, via);
   };
   const answerText = (contract: 'exhaustive' | 'open') => {
     answerContract(contract);
-    copyPosition();
+    sendPosition(wish.current);
   };
+  // Share and Copy, for the link or the text chosen, straight from the tap:
+  // the sheet opens only while the browser still counts it. A link that
+  // goes counts as a share of its kind, by the way it went
+  const send = (via: 'share' | 'copy') => {
+    if (how === 'text') {
+      if (position) sendPosition(via);
+      else sendWords(currentAsString(), via);
+      return;
+    }
+    const link = position ? positionLink() : shareLink();
+    void (via === 'share' ? sendText(link, 'url') : copyText(link)).then((outcome) => {
+      countShare(outcome, position ? 'position' : 'puzzle', known?.level, door?.door);
+      if (outcome === 'copied') tell(via);
+    });
+  };
+  // the text written with every candidate still open in place of marks
+  // that are notes: said under the Text tile, as soon as it is known
+  const notesLeftOut = position && !autoCandidates && markContract === 'open' && hasManualMarks(cells);
   // the question goes with the dialog, should it close another way
   useEffect(
     () => () => {
@@ -1838,85 +1904,121 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
     },
     []
   );
+  // another choice: no button still says what became of the last one's press
+  const choose = (next: { what?: ShareWhat; how?: ShareHow }) => {
+    if (next.what) setWhat(next.what);
+    if (next.how) setHow(next.how);
+    setSaid('');
+  };
 
+  const copiedWords = `✓ ${t('Copied')}`;
   return (
     <>
       {/* while the question is up, Escape closes the question alone */}
-      <Modal title={hint ? t('Share this hint') : t('Share this puzzle')} onClose={asking ? () => {} : onClose}>
-        {hint && (
-          <>
-            <p className="dialog-note">{t('A picture of your board with the hint drawn as you see it, without the step numbers on its arrows or the name of the technique.')}</p>
-            {picture}
-          </>
+      <Modal title={hint ? t('Share this hint') : t('Share this puzzle')} onClose={asking ? () => {} : onClose} className="share-dialog" keepTop>
+        {resultNo && (
+          <button type="button" className="own-tile share-result" onClick={shareDailyResult}>
+            <FlagIcon />
+            <strong>
+              <Said
+                words={resultDoor ? t('Your result in door {door}', { door: resultDoor.door }) : t('Your result in Daily #{no}', { no: resultNo })}
+                told={copiedWords}
+                done={said === 'result'}
+              />
+            </strong>
+          </button>
         )}
-        <p className="dialog-note">
-          {showPosition
-            ? rich(
-                t(
-                  '{puzzle} shares a fresh copy from the start. {position} shares it exactly as it stands, with your entries, pencil marks and colours, for a second opinion or a race from the same spot.'
-                ),
-                {
-                  puzzle: <strong>{t('Puzzle||the Puzzle link button')}</strong>,
-                  position: <strong>{t('Position||the Position link button')}</strong>
-                }
-              )
-            : rich(t('{puzzle} shares a fresh copy from the start. A solved board has no position to share: it would give the solution away.'), {
-                puzzle: <strong>{t('Puzzle||the Puzzle link button')}</strong>
-              })}
-        </p>
-        {known && !daily && !door && (
-          <label className="tick-row">
-            <input type="checkbox" checked={nameTechs} onChange={(e) => setNameTechs(e.target.checked)} />
-            <span className="setting-text">
-              <span>{t('Say what it needs')}</span>
-              <small>{t('Names the techniques the puzzle needs in the preview: a spoiler for the player who opens it')}</small>
+        <section className="new-section" aria-labelledby={`${id}what`}>
+          <h4 className="new-heading" id={`${id}what`}>
+            {t('What||the Share dialog’s first choice')}
+          </h4>
+          <div className="share-what" role="radiogroup" aria-labelledby={`${id}what`} aria-describedby={`${id}line`}>
+            <label className="share-half">
+              <input type="radio" name={`${id}what`} data-what="puzzle" checked={!position} onChange={() => choose({ what: 'puzzle' })} />
+              <span className="share-half-face">{t('The puzzle')}</span>
+            </label>
+            <label className="share-half">
+              <input type="radio" name={`${id}what`} data-what="position" checked={position} disabled={!canPosition} onChange={() => choose({ what: 'position' })} />
+              <span className="share-half-face">{t('My position')}</span>
+            </label>
+          </div>
+          {/* both lines stand in one place, the other unseen, so the place is as high as the higher and nothing moves with the switch */}
+          <p className="new-note share-line" id={`${id}line`}>
+            <span className={position ? 'unseen' : undefined}>
+              {canPosition
+                ? t('A fresh copy, from the start')
+                : t('A fresh copy, from the start. A solved board has no position to share: it would give the solution away')}
             </span>
-          </label>
-        )}
-        <div className="hint-actions">
-          {resultNo && (
-            <button onClick={shareDailyResult}>
-              {copied === 'result'
-                ? `✓ ${t('Copied')}`
-                : resultDoor
-                  ? `🏁 ${t('Your result in door {door}', { door: resultDoor.door })}`
-                  : `🏁 ${t('Your result in Daily #{no}', { no: resultNo })}`}
-            </button>
-          )}
-          <button onClick={() => copy('link')}>
-            {copied === 'link' ? `✓ ${t('Copied')}` : `🔗 ${t('Puzzle link')}`}
-          </button>
-          {showPosition && (
-            <button onClick={() => copy('position')}>
-              {copied === 'position' ? `✓ ${t('Copied')}` : `📍 ${t('Position link')}`}
-            </button>
-          )}
-          <button className="ghost" onClick={() => copy('string')}>
-            {copied === 'string' ? `✓ ${t('Copied')}` : t('Puzzle string')}
-          </button>
-          {showPosition && (
-            <button
-              className="ghost"
-              onClick={copyPosition}
-              title={t('Copy the board as a pencil-mark grid, the text solvers paste on the forums')}
-            >
-              {copied === 'text' ? `✓ ${t('Copied')}` : t('Position as text')}
-            </button>
-          )}
-        </div>
-        {showPosition && notesLeftOut && (
-          <p className="dialog-note" role="status">
-            {t('You said your pencil marks are partial notes, so the text leaves them out and lists every candidate still open in each empty cell.')}
+            {canPosition && <span className={position ? undefined : 'unseen'}>{t('As it stands: your entries, marks and colours')}</span>}
           </p>
-        )}
-        {!hint && (
-          <>
-            <p className="dialog-note share-image-note">
-              {showPosition ? t('A picture of the board as you see it, for a post or a chat.') : t('A picture of the puzzle from the start, for a post or a chat.')}
-            </p>
-            {picture}
-          </>
-        )}
+        </section>
+        <section className="new-section" aria-labelledby={`${id}how`}>
+          <h4 className="new-heading" id={`${id}how`}>
+            {t('How||the Share dialog’s second choice')}
+          </h4>
+          <div className="share-ways" role="radiogroup" aria-labelledby={`${id}how`}>
+            {WAYS.map(({ how: way, name, icon: Icon }) => (
+              <label key={way} className="share-way">
+                <input type="radio" name={`${id}how`} data-how={way} checked={how === way} onChange={() => choose({ how: way })} />
+                <span className="own-tile">
+                  <Icon />
+                  <strong>{t(name)}</strong>
+                </span>
+              </label>
+            ))}
+          </div>
+          {/* what belongs to the way chosen, and only that */}
+          <div className="share-own" data-way={how}>
+            {how === 'link' && known && !daily && !door && (
+              <label className="tick-row share-needs">
+                <input type="checkbox" checked={nameTechs} onChange={(e) => setNameTechs(e.target.checked)} />
+                <span className="setting-text">
+                  <span>{t('Say what it needs')}</span>
+                  <small>{t('Names the techniques the puzzle needs in the preview: a spoiler for the player who opens it')}</small>
+                </span>
+              </label>
+            )}
+            {how === 'text' && (
+              <div className="new-foot">
+                <p className="new-note">
+                  {position
+                    ? rich(t('{name}: a pencil-mark grid, the text solvers paste on the forums'), { name: <strong>{t('Position as text')}</strong> })
+                    : rich(t('{name}: 81 characters, a dot for each empty cell'), { name: <strong>{t('Puzzle string')}</strong> })}
+                </p>
+                {notesLeftOut && (
+                  <p className="new-note" role="status">
+                    {t('You said your pencil marks are partial notes, so the text leaves them out and lists every candidate still open in each empty cell.')}
+                  </p>
+                )}
+              </div>
+            )}
+            {how === 'picture' && drawn && (
+              <p className="new-note">{t('A picture of your board with the hint drawn as you see it, without the step numbers on its arrows or the name of the technique.')}</p>
+            )}
+          </div>
+          <ShareImage
+            cells={pictureCells}
+            autoCandidates={position && autoCandidates}
+            step={drawn?.step}
+            frame={drawn?.frame}
+            footer={footer}
+            name={drawn ? 'sudokui-hint.png' : 'sudokui-board.png'}
+            shown={how === 'picture'}
+            onSent={(outcome) => countShare(outcome, 'image', known?.level, door?.door)}
+          />
+          {how !== 'picture' && (
+            <div className="share-acts">
+              {sheet[how] && (
+                <button type="button" className="aim-find" onClick={() => send('share')}>
+                  <Said words={t('Share')} told={copiedWords} done={said === 'share'} />
+                </button>
+              )}
+              <button type="button" className={sheet[how] ? 'aim-find quiet' : 'aim-find'} onClick={() => send('copy')}>
+                <Said words={how === 'link' ? t('Copy link') : t('Copy text')} told={copiedWords} done={said === 'copy'} />
+              </button>
+            </div>
+          )}
+        </section>
       </Modal>
       {asking && <ContractDialog asked="text" onAnswer={answerText} onClose={dismissContractPrompt} />}
     </>
@@ -2493,9 +2595,10 @@ export function Modal({
   /**
    * The dialog opens centred, as every dialog does, and then keeps its top
    * where it opened, growing downwards: what it shows may grow while the
-   * player's pointer is on it (the Import dialog's rating, under Load), and
-   * a centred dialog would move all of it up by half that. A window that
-   * changes size centres it afresh.
+   * player's pointer is on it (the Import dialog's rating, under Load; the
+   * Share dialog's picture, under its tiles), and a centred dialog would
+   * move all of it up by half that. A window that changes size centres it
+   * afresh.
    */
   keepTop?: boolean;
 }) {
@@ -2506,11 +2609,14 @@ export function Modal({
     if (!keepTop || !el) return;
     const place = () => {
       el.style.alignSelf = el.style.marginTop = el.style.maxHeight = '';
+      // a dialog whose views are not one height says, for this one measurement, how high its highest is (the Share dialog's picture: styles.css, .placing), and is placed where that one would be centred
+      el.classList.add('placing');
       const top = el.getBoundingClientRect().top;
+      el.classList.remove('placing');
       el.style.alignSelf = 'start';
       el.style.marginTop = `${top}px`;
-      // room to grow down to 16 px from the window's edge (or as near it as its top is), and never more than a dialog's most
-      el.style.maxHeight = `min(80vh, calc(100% - ${top + Math.min(top, 16)}px))`;
+      // room to grow down to 16 px from the window's edge (or as near it as its top is), and never more than a dialog's most, 80% of the window unless the dialog's own rules say otherwise (--modal-most)
+      el.style.maxHeight = `min(var(--modal-most, 80vh), calc(100% - ${top + Math.min(top, 16)}px))`;
     };
     place();
     window.addEventListener('resize', place);

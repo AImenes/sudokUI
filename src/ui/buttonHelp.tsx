@@ -177,7 +177,12 @@ export const MENU: (HelpEntry & { icon: string })[] = [
   { name: msg('New'), icon: '▦', line: msg('Another puzzle: the daily one, or a level you choose.'), more: [msg('The level at the top of the screen opens it too.'), msg('There, "Aim for a rating" finds a puzzle of the level and the rating you set.')] },
   { name: msg('Learn'), icon: '🎓', line: msg('Practice and the theory of every technique.') },
   { name: msg('Import'), icon: '⇅', line: msg('Loads a puzzle from pasted text or a link.') },
-  { name: msg('Share'), icon: '🔗', line: msg('A link to this puzzle, from the start or exactly as it stands.') },
+  {
+    name: msg('Share'),
+    icon: '🔗',
+    line: msg('This puzzle as a link, as text or as a picture.'),
+    more: [msg('From the start, or exactly as it stands, for a second opinion or a race from the same spot.'), msg('The picture is for a post or a chat.')]
+  },
   { name: msg('Restart'), icon: '↺', line: msg('Resets this puzzle and the timer.') }
 ];
 

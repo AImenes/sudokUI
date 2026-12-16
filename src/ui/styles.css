@@ -2508,7 +2508,8 @@ html .assist-zone .zone-note.gone {
    says what the box holds (what it reads, the board the text gives with
    its rating beside it, or why there is none), and Load, the one filled
    button (.aim-find), which never moves ---------- */
-.modal.import-dialog .modal-head {
+.modal.import-dialog .modal-head,
+.modal.share-dialog .modal-head {
   margin-bottom: var(--gap-3);
 }
 
@@ -2861,7 +2862,7 @@ html .assist-zone .zone-note.gone {
   }
 }
 
-/* a tick-box with its one-line hint (the Share dialog's "Say what it needs") */
+/* a tick-box with its one-line hint (the report dialog's; the Share dialog's "Say what it needs", which the dialog's own block draws by its hand) */
 .tick-row {
   display: flex;
   align-items: flex-start;
@@ -2879,43 +2880,357 @@ html .assist-zone .zone-note.gone {
   cursor: pointer;
 }
 
-/* the Share dialog's picture of the board: the preview beside its ticks
-   and buttons; the picture is always light, so it keeps a hairline edge
-   on a light panel and reads as a card on a dark one */
-.share-image {
+/* ---------- Share (Dialogs.tsx, ShareDialog), drawn by the New game
+   menu's hand (docs/share.md; docs/new-game.md, "One hand"), whose
+   spaces, sizes, radius and edge it takes, in two steps: What, a two-way
+   switch and one line; How, three tiles (the menu's own, .own-tile), and
+   under them what belongs to the way chosen and its buttons, Share the
+   one filled one where the device has a share sheet (.aim-find), Copy or
+   Save the quiet one beside it ---------- */
+
+/* The dialog keeps its top where it opened (Modal, keepTop), and its ways
+   are not one height: the picture's is the highest. So it is placed as if
+   it showed the picture (.placing, for that one measurement), where each
+   way has its room under the tiles; and it may grow to 16 px from the
+   window's edges, further than a dialog's 80%, so a short phone shows the
+   picture's buttons without a scroll */
+.modal.share-dialog {
+  --preview: 144px;
+  --modal-most: calc(100% - 32px);
+  max-height: var(--modal-most);
+}
+
+.share-dialog.placing .share-own:not([data-way='picture']) {
+  min-height: calc(var(--preview) * 610 / 570 + var(--gap-2));
+}
+
+/* a result solved on this device, over both steps, as the menu's kept game is */
+.share-result {
+  width: 100%;
+  margin-bottom: var(--gap-2);
+}
+
+/* a radio button under its face, as the menu's chips are: the whole face
+   is its target */
+.share-half,
+.share-way {
+  position: relative;
   display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  margin: 10px 0 4px;
-}
-
-.share-image-preview {
-  flex: 0 0 auto;
-  width: min(200px, 46%);
-  height: auto;
-  border-radius: 8px;
-  box-shadow: 0 0 0 1px rgba(128, 128, 160, 0.3);
-}
-
-.share-image-side {
-  flex: 1 1 0;
   min-width: 0;
 }
 
-.share-image-side .tick-row {
-  margin: 0 0 10px;
+.share-half input,
+.share-way input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
-.share-image-side .setting-text small {
+.share-half input:disabled {
+  cursor: default;
+}
+
+/* What: one box with the menu's edge and radius, and in it two halves; a
+   half's face lies over the box's own edge, so the chosen one's heavier
+   edge is the box's there */
+.share-what {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
+}
+
+.share-half-face {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  margin: -1px;
+  padding: var(--gap-1) var(--gap-2);
+  border: 1px solid transparent;
+  border-radius: var(--box-radius);
+  color: var(--text);
+  font-size: var(--size-name);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* the chosen half and the chosen tile: the chip's heavier edge in the
+   text's own ink, drawn inside, so neither changes its size when chosen */
+.share-half input:checked + .share-half-face,
+.share-way input:checked + .own-tile {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+  background: var(--panel);
+}
+
+/* a solved board has no position to share: the half is there, and cannot be chosen */
+.share-half input:disabled + .share-half-face {
+  opacity: 0.45;
+}
+
+.share-half input:focus-visible + .share-half-face,
+.share-way input:focus-visible + .own-tile {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* the line of the half chosen: both lines stand in one place, the other
+   unseen, so the place is as high as the higher of the two and nothing
+   moves with the switch. A button's words and its "✓ Copied" stand the
+   same way (ShareImage.tsx, Said), so the button is as wide as the wider */
+.share-line,
+.share-said {
+  display: grid;
+}
+
+.share-line > span,
+.share-said > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.share-line > .unseen,
+.share-said > .unseen {
+  visibility: hidden;
+}
+
+.share-said {
+  justify-items: center;
+}
+
+.share-result .share-said {
+  justify-items: start;
+}
+
+/* How: three tiles in a row from edge to edge, each an icon and a name,
+   centred in it */
+.share-ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-2);
+}
+
+.share-way .own-tile {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* what belongs to the way chosen, under the tiles. A tick is a row a
+   finger high, its box beside its first line */
+.share-dialog .tick-row {
+  gap: var(--gap-2);
+  margin: 0;
+  padding: var(--gap-3) 0;
+}
+
+.share-dialog .tick-row.share-needs {
+  padding-bottom: 0;
+}
+
+.share-dialog .setting-text {
+  gap: 0;
+  min-width: 0;
+}
+
+.share-dialog .setting-text span {
+  font-size: var(--size-line);
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.share-dialog .setting-text small {
+  color: var(--muted);
+  font-size: var(--size-line);
+  line-height: 18px;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
-.share-image-side .hint-actions {
-  margin-top: 4px;
+.share-dialog .new-note strong {
+  color: var(--text);
+  font-weight: 600;
 }
 
-.share-image-note {
-  margin-top: 18px;
+/* the picture: its preview and, beside it, its ticks, centred on it. The
+   picture is always light, so it keeps a hairline edge on a light panel
+   and reads as a card on a dark one. Its frame is as high as the picture
+   with its footer, so nothing under it moves when the footer's tick does */
+.share-image {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+  margin-top: var(--gap-2);
+}
+
+.share-image-frame {
+  flex: none;
+  width: var(--preview);
+  height: calc(var(--preview) * 610 / 570);
+}
+
+.share-image-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--box-edge);
+}
+
+.share-image-side {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.share-broken {
+  margin: var(--gap-3) 0 0;
+}
+
+/* the buttons of the way chosen: the filled one takes the room the quiet
+   one leaves, and the quiet one a line of its own where they do not fit
+   side by side */
+.share-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
+  margin-top: var(--gap-3);
+}
+
+.share-acts .aim-find {
+  flex: 999 1 40%;
+  width: auto;
+  min-width: 0;
+}
+
+.share-acts .aim-find.quiet {
+  flex: 1 1 auto;
+}
+
+.share-acts .aim-find:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .share-half input:not(:checked):not(:disabled):hover + .share-half-face,
+  .share-way input:not(:checked):hover + .own-tile {
+    border-color: var(--accent);
+  }
+}
+
+/* a desk: the picture a size larger, where the dialog has the room */
+@media (min-width: 600px) {
+  .modal.share-dialog {
+    --preview: 200px;
+  }
+}
+
+/* a phone: the dialog gives its sides to the buttons, as the menu does,
+   and a tile its sides to its name, the icon a size smaller, so the
+   longest name ("Imagen") and its icon fit a third of the row, in a wide
+   typeface too: they stand centred, so the room left over is at the sides */
+@media (max-width: 480px) {
+  .modal.share-dialog {
+    padding: 16px;
+  }
+
+  .share-way .own-tile {
+    gap: var(--gap-1);
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .share-way .own-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* a narrow phone: a tile is its name alone, and the picture a size smaller */
+@media (max-width: 339.98px) {
+  .share-way .own-icon {
+    display: none;
+  }
+
+  .modal.share-dialog {
+    --preview: 128px;
+  }
+}
+
+/* a phone zoomed to 150% or more lays the page out under 280 px: the
+   dialog takes more of the screen, as the menu does, a half and a tile
+   take a row each, the picture stands over its ticks, and a word wider
+   than its room breaks rather than leave it */
+@media (max-width: 279.98px) {
+  .modal.share-dialog {
+    width: calc(100vw - 16px);
+    padding: 16px 12px;
+  }
+
+  .share-what,
+  .share-ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .share-way .own-tile {
+    justify-content: flex-start;
+    gap: var(--gap-2);
+    padding-left: var(--gap-2);
+    padding-right: var(--gap-2);
+  }
+
+  .share-way .own-icon {
+    display: block;
+  }
+
+  .share-image {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .share-image-frame {
+    width: 100%;
+    height: auto;
+  }
+
+  .share-dialog .new-heading,
+  .share-dialog .own-tile strong,
+  .share-dialog .new-note,
+  .share-half-face,
+  .share-dialog .setting-text span,
+  .share-acts .aim-find {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .share-dialog .new-heading {
+    letter-spacing: 0.03em;
+  }
+}
+
+/* narrower still (a 320 px phone at 200%, 160 px), the dialog's title a
+   size smaller, as the Import dialog's is there, so its longest word
+   ("oppgaven", "Compartir") and the close button's finger-sized target
+   fit side by side; in a wider typeface the word breaks rather than push
+   the dialog sideways */
+@media (max-width: 179.98px) {
+  .modal.share-dialog .modal-head h3 {
+    min-width: 0;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* a practice puzzle is ready and starts at once */
@@ -3181,10 +3496,11 @@ textarea {
    One hand throughout (docs/new-game.md, "One hand"): the spaces are 4,
    8, 12, 16 and 24 px; the text has three sizes, the label (a heading, a
    tag), the line and the name; every box and control has one radius and
-   one edge, and a pill is round. The Import dialog is drawn by the same
-   hand, and takes the same properties ---------- */
+   one edge, and a pill is round. The Import dialog and the Share dialog
+   are drawn by the same hand, and take the same properties ---------- */
 .modal.new-dialog,
-.modal.import-dialog {
+.modal.import-dialog,
+.modal.share-dialog {
   --gap-1: 4px;
   --gap-2: 8px;
   --gap-3: 12px;
@@ -4138,7 +4454,9 @@ textarea {
   cursor: pointer;
 }
 
-.aim-find.stop {
+/* (Stop, and the Share dialog's second button: an edge and no fill) */
+.aim-find.stop,
+.aim-find.quiet {
   border-color: var(--box-edge);
   background: none;
   color: var(--text);
@@ -4445,11 +4763,12 @@ textarea {
     border-color: var(--accent);
   }
 
-  .aim-find:not(.stop):hover {
+  .aim-find:not(.stop):not(.quiet):hover {
     filter: brightness(1.08);
   }
 
-  .aim-find.stop:hover {
+  .aim-find.stop:hover,
+  .aim-find.quiet:hover {
     border-color: var(--accent);
   }
 }

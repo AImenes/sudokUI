@@ -1,10 +1,12 @@
-// Sending a link or a line to someone (the Share dialog's links, the win
-// screen's challenge and daily line): on a phone or a tablet, the device's
-// own share sheet (navigator.share), which puts it in a chat in one tap;
-// elsewhere, and wherever the sheet is missing or refuses, the clipboard,
-// as before. A picture of the board (the Share dialog's image) goes the
+// Sending a link or a line to someone (the win screen's challenge and
+// daily line, the Share dialog's Share): on a phone or a tablet, the
+// device's own share sheet (navigator.share), which puts it in a chat in
+// one tap; elsewhere, and wherever the sheet is missing or refuses, the
+// clipboard, as before. The Share dialog offers both where there is a
+// sheet, Share and Copy side by side (canShareText), for its link and its
+// text alike. A picture of the board (the Share dialog's image) goes the
 // same way as a file: the sheet on a phone or a tablet that shares files,
-// else the player copies it or saves it as a download. Nothing goes to
+// and beside it a file saved; else the player copies it or saves it. Nothing goes to
 // sudokui.app: the sheet hands it to the app the player picks. What the
 // caller makes of the outcome is its own: the dialogs count a link or a
 // picture that went as a share, by kind and way only
@@ -81,6 +83,23 @@ export async function sendText(text: string, as: 'text' | 'url' = 'text'): Promi
     }
   }
   return copyText(text);
+}
+
+/**
+ * A touch-first device whose share sheet takes a link or a line of text:
+ * the Share dialog offers the sheet first there, and Copy beside it;
+ * elsewhere Copy alone. The same question sendText asks before it opens
+ * the sheet, asked ahead with a link or a word of no one's.
+ */
+export function canShareText(as: 'text' | 'url' = 'text'): boolean {
+  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
+  if (!nav || !touchFirst() || typeof nav.share !== 'function') return false;
+  if (typeof nav.canShare !== 'function') return true;
+  try {
+    return nav.canShare(as === 'url' ? { url: 'https://sudokui.app/' } : { text: 'sudokUI' });
+  } catch {
+    return false;
+  }
 }
 
 /** puts the text on the clipboard: for what a person pastes into another tool, never a sheet */

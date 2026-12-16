@@ -107,7 +107,9 @@ async function positionLink(browser: Browser, puzzle: string, n: number): Promis
   await a.keyboard.press('Shift+Digit4');
   await expect.poll(async () => (await saved(a)).marks).toBe(1);
   await a.locator('.menu-row button', { hasText: 'Share' }).click();
-  await a.getByRole('dialog', { name: 'Share this puzzle' }).getByRole('button', { name: 'Position link' }).click();
+  const share = a.getByRole('dialog', { name: 'Share this puzzle' });
+  await share.getByRole('radio', { name: 'My position' }).check();
+  await share.getByRole('button', { name: 'Copy link' }).click();
   const position = await a.evaluate(() => (window as any).__copied as string);
   expect(position).toContain('#s=');
   await sender.close();

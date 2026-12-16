@@ -171,7 +171,12 @@ describe('the help opens on the controls', () => {
       New: ['Another puzzle: the daily one, or a level you choose.', 'The level at the top of the screen opens it too.', 'There, "Aim for a rating" finds a puzzle of the level and the rating you set.'],
       Learn: ['Practice and the theory of every technique.'],
       Import: ['Loads a puzzle from pasted text or a link.'],
-      Share: ['A link to this puzzle, from the start or exactly as it stands.'],
+      // what the Share dialog's boxes no longer say of a position and of the picture is said here (docs/share.md)
+      Share: [
+        'This puzzle as a link, as text or as a picture.',
+        'From the start, or exactly as it stands, for a second opinion or a race from the same spot.',
+        'The picture is for a post or a chat.'
+      ],
       Restart: ['Resets this puzzle and the timer.'],
       Digit: ['Places big numbers in the selected cells.'],
       Corner: ['Pencil marks, each digit at its fixed spot in the cell.'],

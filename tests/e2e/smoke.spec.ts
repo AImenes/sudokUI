@@ -2497,23 +2497,30 @@ test.describe('a share link', () => {
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
     const puzzle = escapeRe(HARD);
+    // it opens on the puzzle and its link (docs/share.md); a computer has no share sheet, so the link is copied
+    await expect(dialog.getByRole('radio', { name: 'The puzzle' })).toBeChecked();
+    await expect(dialog.getByRole('radio', { name: 'Link' })).toBeChecked();
+    const copy = dialog.getByRole('button', { name: 'Copy link' });
     // the link carries the band and the score, and no technique: the names
     // would tell the recipient what to look for
-    await dialog.getByRole('button', { name: 'Puzzle link' }).click();
+    await copy.click();
     const link = await copied(page);
     expect(link).toMatch(new RegExp(`^http://localhost:\\d+/p/${puzzle}\\?b=[a-z]+&s=\\d+$`));
-    await dialog.getByRole('button', { name: 'Position link' }).click();
+    await dialog.getByRole('radio', { name: 'My position' }).check();
+    await copy.click();
     const position = await copied(page);
     expect(position.startsWith(link + '#s=')).toBe(true);
     // ticking "Say what it needs" names them, in both links
     const box = dialog.getByRole('checkbox', { name: 'Say what it needs' });
     await expect(box).not.toBeChecked();
     await box.check();
-    await dialog.getByRole('button', { name: 'Puzzle link' }).click();
+    await dialog.getByRole('radio', { name: 'The puzzle' }).check();
+    await copy.click();
     const named = await copied(page);
     expect(named).toMatch(new RegExp(`^http://localhost:\\d+/p/${puzzle}\\?b=[a-z]+&s=\\d+&t=[a-z0-9-]+(,[a-z0-9-]+){0,2}$`));
     expect(named.startsWith(`${link}&t=`)).toBe(true);
-    await dialog.getByRole('button', { name: 'Position link' }).click();
+    await dialog.getByRole('radio', { name: 'My position' }).check();
+    await copy.click();
     expect((await copied(page)).startsWith(named + '#s=')).toBe(true);
     await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(4);
     expect(lines.filter((l) => l.event === 'shared').map((l) => `${l.what}/${l.via}`)).toEqual(['puzzle/copy', 'position/copy', 'puzzle/copy', 'position/copy']);
@@ -2589,8 +2596,10 @@ test.describe('the daily', () => {
     // the share dialog hands out the day's address, not the puzzle's
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
-    await dialog.getByRole('button', { name: 'Puzzle link' }).click();
+    await dialog.getByRole('button', { name: 'Copy link' }).click();
     expect(await copied(page)).toBe(`${new URL(page.url()).origin}/daily/${third.date}`);
+    // and no box to name the techniques: a daily's preview names none
+    await expect(dialog.getByRole('checkbox', { name: 'Say what it needs' })).toHaveCount(0);
   });
 
   test('a finished daily sends its time when asked, hears how it compares, and shares the day', async ({ page }) => {
@@ -2640,10 +2649,18 @@ test.describe('the daily', () => {
     await dialog.getByRole('button', { name: 'Admire the grid' }).click();
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const share = page.getByRole('dialog', { name: 'Share this puzzle' });
-    await expect(share.getByRole('button', { name: /Position link|Position as text/ })).toHaveCount(0);
-    await expect(share).toContainText('A solved board has no position to share');
+    // My position is there and cannot be chosen, and the line under the switch says why
+    await expect(share.getByRole('radio', { name: 'The puzzle' })).toBeChecked();
+    await expect(share.getByRole('radio', { name: 'My position' })).toBeDisabled();
+    await expect(share.getByText('A fresh copy, from the start. A solved board has no position to share: it would give the solution away')).toBeVisible();
+    // so its text is the puzzle string, never the position's
+    await share.getByRole('radio', { name: 'Text' }).check();
+    await expect(share).toContainText('Puzzle string: 81 characters, a dot for each empty cell');
+    await expect(share).not.toContainText('Position as text');
+    await share.getByRole('button', { name: 'Copy text' }).click();
+    expect(await copied(page)).toBe(daily.puzzle.replace(/0/g, '.'));
     // and its picture is the puzzle from the start, its givens alone: the board as it stands is the solution
-    await expect(share).toContainText('A picture of the puzzle from the start');
+    await share.getByRole('radio', { name: 'Picture' }).check();
     const picture = decodeURIComponent((await share.locator('.share-image-preview').getAttribute('src'))!.replace(/^data:image\/svg\+xml;utf8,/, ''));
     expect(picture.match(/class="giv"/g)?.length).toBe([...daily.puzzle].filter((ch) => ch !== '.' && ch !== '0').length);
     expect(picture).not.toContain('class="ent"');
@@ -2791,7 +2808,7 @@ test.describe('positions as text', () => {
     // forums read it), so the lists beside it lose that digit, and the list
     // that lost a candidate is the player's, without it
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
-    await page.getByRole('dialog', { name: 'Share this puzzle' }).getByRole('button', { name: 'Position as text' }).click();
+    await positionText(page.getByRole('dialog', { name: 'Share this puzzle' })).click();
     const back = parsePencilGrid(text)!;
     const board = back.values.map((value, i) => ({ value, corner: 0, center: back.cands![i], excluded: 0 }));
     const again = await copied(page);
@@ -2801,6 +2818,19 @@ test.describe('positions as text', () => {
     // every list is the pasted one, less only digits the placed digits rule out
     for (let i = 0; i < 81; i++) if (!read.values[i]) expect(read.cands![i] & ~back.cands![i], `cell ${i}`).toBe(0);
   });
+
+  /** the button that copies the position as text: My position and Text chosen in the Share dialog, then Copy text */
+  const positionText = (share: Locator) => {
+    const button = share.getByRole('button', { name: 'Copy text' });
+    return {
+      click: async () => {
+        await share.getByRole('radio', { name: 'My position' }).check();
+        await share.getByRole('radio', { name: 'Text' }).check();
+        await expect(share).toContainText('Position as text: a pencil-mark grid, the text solvers paste on the forums');
+        await button.click();
+      }
+    };
+  };
 
   /** EASY with the player's own marks: r1c2 (candidates 4 5 7 8) a centre pair, r2c2 (2 4 6 7 8) a corner pair */
   const marked = async (page: Page) => {
@@ -2822,7 +2852,7 @@ test.describe('positions as text', () => {
     const cells = await marked(page);
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const share = page.getByRole('dialog', { name: 'Share this puzzle' });
-    const text = share.getByRole('button', { name: 'Position as text' });
+    const text = positionText(share);
     await text.click();
     // the question, in its own words, over the Share dialog, and nothing copied yet
     const question = page.getByRole('dialog', { name: 'How should Position as text read your pencil marks?' });
@@ -2835,17 +2865,32 @@ test.describe('positions as text', () => {
     await expect(question).toBeHidden();
     await expect(share).toBeVisible();
     expect(await copied(page)).toBe('');
+    // nothing is said of the marks before they are declared
+    await expect(share.getByRole('status')).toHaveCount(0);
     // asked again, answered: the answer's tap copies the text it described, and a line says what it holds
     await text.click();
     await question.getByRole('button', { name: /They are partial notes/ }).click();
     await expect(question).toBeHidden();
-    await expect(share.getByRole('button', { name: /Copied/ })).toBeVisible();
+    await expect(share.getByRole('button', { name: '✓ Copied' })).toBeVisible();
     expect(await copied(page)).toBe(formatPencilGrid(cells, false, 'open'));
-    await expect(share.getByRole('status')).toHaveText('You said your pencil marks are partial notes, so the text leaves them out and lists every candidate still open in each empty cell.');
-    // remembered for the puzzle: the text asks no more, nor does Hint
+    const said = 'You said your pencil marks are partial notes, so the text leaves them out and lists every candidate still open in each empty cell.';
+    await expect(share.getByRole('status')).toHaveText(said);
+    // the line stands with the position's text and only there: not with the puzzle's, nor with a link or the picture
+    await share.getByRole('radio', { name: 'The puzzle' }).check();
+    await expect(share.getByRole('status')).toHaveCount(0);
+    await share.getByRole('radio', { name: 'My position' }).check();
+    await share.getByRole('radio', { name: 'Link' }).check();
+    await expect(share.getByRole('status')).toHaveCount(0);
+    await share.getByRole('radio', { name: 'Picture' }).check();
+    await expect(share.getByRole('status')).toHaveCount(0);
+    // remembered for the puzzle: the text asks no more, and says what it holds before it is copied; nor does Hint ask
     await page.evaluate(() => ((window as any).__copied = ''));
     await page.keyboard.press('Escape');
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
+    await share.getByRole('radio', { name: 'My position' }).check();
+    await share.getByRole('radio', { name: 'Text' }).check();
+    await expect(share.getByRole('status')).toHaveText(said);
+    expect(await copied(page)).toBe('');
     await text.click();
     await expect(question).toBeHidden();
     expect(await copied(page)).toBe(formatPencilGrid(cells, false, 'open'));
@@ -2862,7 +2907,7 @@ test.describe('positions as text', () => {
     const cells = await marked(page);
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const share = page.getByRole('dialog', { name: 'Share this puzzle' });
-    await share.getByRole('button', { name: 'Position as text' }).click();
+    await positionText(share).click();
     await page.getByRole('dialog', { name: 'How should Position as text read your pencil marks?' }).getByRole('button', { name: /They are my remaining candidates/ }).click();
     const text = await copied(page);
     expect(text).toBe(formatPencilGrid(cells, false, 'exhaustive'));
@@ -2895,6 +2940,10 @@ test.describe('a picture of the board', () => {
     await expect(page.locator('svg.board')).toBeVisible();
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
+    // the picture stands under its own tile, and only there
+    await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toHaveCount(0);
+    await expect(dialog.getByRole('checkbox', { name: 'Footer' })).toHaveCount(0);
+    await dialog.getByRole('radio', { name: 'Picture' }).check();
     // the preview, with the line under it shown beside its tick, the level
     // and the rating held together by a no-break space
     await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toBeVisible();
@@ -2903,7 +2952,7 @@ test.describe('a picture of the board', () => {
     expect(download.suggestedFilename()).toBe('sudokui-board.png');
     // 570 units wide at 2 pixels a unit, with 40 more for the footer
     expect(await pngOf(download)).toEqual({ width: 1140, height: 1220 });
-    await expect(dialog.getByRole('button', { name: /Saved/ })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: '✓ Saved' })).toBeVisible();
     await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
     expect(lines.filter((l) => l.event === 'shared').map((l) => `${l.what}/${l.via}`)).toEqual(['image/save']);
     // the picture never leaves the device: nothing sent holds the puzzle or an image
@@ -2915,8 +2964,12 @@ test.describe('a picture of the board', () => {
     expect(await pngOf(bare)).toEqual({ width: 1140, height: 1140 });
     await page.keyboard.press('Escape');
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
+    await dialog.getByRole('radio', { name: 'Picture' }).check();
     await expect(dialog.getByRole('checkbox', { name: 'Footer' })).not.toBeChecked();
-    // a board with no marks and auto candidates off draws nothing in its empty cells, so it has no tick for them
+    // a board with no marks and auto candidates off draws nothing in its empty cells, so it has no tick for them, as it stands or from its start
+    await expect(dialog.getByRole('checkbox', { name: /Candidates|Your pencil marks/ })).toHaveCount(0);
+    await dialog.getByRole('radio', { name: 'My position' }).check();
+    await expect(dialog.getByRole('checkbox', { name: 'Footer' })).not.toBeChecked();
     await expect(dialog.getByRole('checkbox', { name: /Candidates|Your pencil marks/ })).toHaveCount(0);
   });
 
@@ -2939,9 +2992,23 @@ test.describe('a picture of the board', () => {
     await enter(1, ['Control+Digit3', 'Control+Digit8']);
     await enter(2, ['Shift+Digit5', 'Control+Digit7', 'Control+Digit8']);
     await expect(page.locator('#board-status')).toHaveText('Row 1, column 3: empty, corner marks 5, centre marks 7 8.');
-    await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
-    await expect(dialog).toContainText('A picture of the board as you see it, for a post or a chat.');
+    /** the Share dialog on the picture of the board as it stands */
+    const openPicture = async () => {
+      await page.locator('.menu-row button', { hasText: 'Share' }).click();
+      await dialog.getByRole('radio', { name: 'Picture' }).check();
+      await dialog.getByRole('radio', { name: 'My position' }).check();
+    };
+    await page.locator('.menu-row button', { hasText: 'Share' }).click();
+    await dialog.getByRole('radio', { name: 'Picture' }).check();
+    // the puzzle from its start is its givens alone: no marks drawn, and no tick for them
+    await expect(dialog.getByText('A fresh copy, from the start')).toBeVisible();
+    expect(drawn(await svgOf(dialog))).toEqual([]);
+    await expect(dialog.getByRole('checkbox', { name: 'Your pencil marks' })).toHaveCount(0);
+    // the board as it stands, as the line under the switch says
+    await dialog.getByRole('radio', { name: 'My position' }).check();
+    await expect(dialog.getByText('As it stands: your entries, marks and colours')).toBeVisible();
+    await expect(dialog.getByText('A fresh copy, from the start')).toBeHidden();
     // the tick is named for what it draws, and the picture draws the marks the board shows, laid out as it lays them out, and nothing else
     const marks = dialog.getByRole('checkbox', { name: 'Your pencil marks' });
     await expect(marks).toBeChecked();
@@ -2950,7 +3017,7 @@ test.describe('a picture of the board', () => {
     await marks.uncheck();
     await expect.poll(async () => drawn(await svgOf(dialog))).toEqual([]);
     await page.keyboard.press('Escape');
-    await page.locator('.menu-row button', { hasText: 'Share' }).click();
+    await openPicture();
     await expect(marks).not.toBeChecked();
     await marks.check();
     await expect.poll(async () => drawn(await svgOf(dialog))).toHaveLength(5);
@@ -2960,7 +3027,7 @@ test.describe('a picture of the board', () => {
     await page.getByRole('button', { name: 'Use Auto candidates' }).click();
     await page.getByRole('button', { name: /They are partial notes/ }).click();
     await expect(page.locator('#board-status')).toContainText('candidates');
-    await page.locator('.menu-row button', { hasText: 'Share' }).click();
+    await openPicture();
     await expect(dialog.getByRole('checkbox', { name: 'Candidates' })).toBeChecked();
     await expect(dialog.getByRole('checkbox', { name: 'Your pencil marks' })).toHaveCount(0);
     const auto = drawn(await svgOf(dialog));
@@ -2978,7 +3045,11 @@ test.describe('a picture of the board', () => {
     const name = await page.locator('.hint-tech strong').innerText();
     await page.getByRole('button', { name: 'Share this hint' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this hint' });
+    // a hint is drawn on the board as it stands, in a picture: its dialog opens there
+    await expect(dialog.getByRole('radio', { name: 'My position' })).toBeChecked();
+    await expect(dialog.getByRole('radio', { name: 'Picture' })).toBeChecked();
     await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toBeVisible();
+    await expect(dialog).toContainText('A picture of your board with the hint drawn as you see it, without the step numbers on its arrows or the name of the technique.');
     await expect(dialog).not.toContainText(name);
     // the preview draws the hint's marks, and its words name no technique
     const svg = decodeURIComponent((await dialog.locator('.share-image-preview').getAttribute('src'))!.replace(/^data:image\/svg\+xml;utf8,/, ''));
@@ -3587,6 +3658,8 @@ test.describe('Match device', () => {
   const picture = async (page: Page) => {
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const share = page.getByRole('dialog', { name: 'Share this puzzle' });
+    await share.getByRole('radio', { name: 'My position' }).check();
+    await share.getByRole('radio', { name: 'Picture' }).check();
     const src = (await share.locator('.share-image-preview').getAttribute('src'))!;
     await page.keyboard.press('Escape');
     await expect(share).toHaveCount(0);
@@ -3744,7 +3817,7 @@ test.describe('sending from a phone', () => {
     return () => lines.filter((l) => l.event === 'shared');
   };
 
-  test('a link goes to the share sheet, a puzzle string to the clipboard', async ({ page }) => {
+  test('a link goes to the share sheet from Share, and is counted; a puzzle string goes to the clipboard or to the sheet, and is not', async ({ page }) => {
     const shares = await countLines(page);
     await page.addInitScript(keepSheet);
     await page.goto(`/#p=${EASY}`);
@@ -3752,13 +3825,17 @@ test.describe('sending from a phone', () => {
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
-    await dialog.getByRole('button', { name: 'Puzzle link' }).click();
+    // where the phone has a share sheet, Share stands first and Copy link beside it
+    const share = dialog.getByRole('button', { name: 'Share', exact: true });
+    await expect(dialog.getByRole('button', { name: 'Copy link' })).toBeVisible();
+    await share.click();
     await expect.poll(async () => (await shared(page)).length).toBe(1);
     // a bare link goes over as a link
     expect((await shared(page))[0].url).toContain(`/p/${EASY}`);
     // the sheet was the answer: nothing copied, no tick
     expect(await copied(page)).toBe('');
-    await expect(dialog.getByRole('button', { name: /Puzzle link/ })).not.toContainText('Copied');
+    await expect(dialog.getByRole('button', { name: '✓ Copied' })).toHaveCount(0);
+    await expect(share).toBeVisible();
     // the share is counted: what and how, never the link
     await expect.poll(() => shares().length).toBe(1);
     expect(shares()[0]).toEqual({
@@ -3771,10 +3848,15 @@ test.describe('sending from a phone', () => {
       what: 'puzzle',
       via: 'sheet'
     });
-    // what goes into another tool is copied, never shared, and not counted
-    await dialog.getByRole('button', { name: 'Puzzle string' }).click();
+    // what goes into another tool, the puzzle string, is copied, and not counted
+    await dialog.getByRole('radio', { name: 'Text' }).check();
+    await dialog.getByRole('button', { name: 'Copy text' }).click();
     await expect.poll(() => copied(page)).toBe(EASY);
     expect(await shared(page)).toHaveLength(1);
+    // or handed to the sheet as text, and not counted either
+    await share.click();
+    await expect.poll(async () => (await shared(page)).length).toBe(2);
+    expect((await shared(page))[1]).toEqual({ text: EASY });
     await page.waitForTimeout(1500);
     expect(shares()).toHaveLength(1);
   });
