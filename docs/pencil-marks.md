@@ -13,7 +13,7 @@ units: a cell is 100.
 | corner marks alone | each digit at its place on the 3×3 grid (23, a little bold) |
 | up to four centre marks alone | a line in the middle (26) |
 | five or more centre marks alone | each digit at its place on the 3×3 grid, at a candidate's weight |
-| both | the corner marks round the edge in digit order (21), the centre marks a line in the middle (26 up to four digits, smaller from five); or, with **Corner marks keep their place** on, the corner marks in two rows, each at its digit's own spot (19), above and below the same line (below) |
+| both | the corner marks round the edge in digit order, the centre marks a line in the middle (26 up to four digits, smaller from five): up to six at the cell's corners and the middle of its top and its bottom (21), seven or more in two rows along the top and the bottom (19; [Seven or more](#seven-or-more-corner-marks-beside-centre-marks)); or, with **Corner marks keep their place** on, the corner marks in two rows, each at its digit's own spot (19), above and below the same line (below) |
 | a hint marks the cell | both layers and the hint's digits on the 3×3 grid |
 
 With auto candidates on, the board draws the engine's candidates on the
@@ -235,15 +235,61 @@ privacy page (src/content/privacy.ts) says all this already, so it is
 unchanged; `tests/keepCorners.test.ts` holds a report's board and hint and
 a position link the same with the setting on and off.
 
-## Known: the edge layout with seven or eight corner marks
+## Seven or more corner marks beside centre marks
 
-Off, a cell with seven or more corner marks puts the seventh and eighth
-either side of the centre line, and a line of four or more digits runs
-into them: measured in Inter, up to 10 units of ink over ink (4.3 px on a
-Pixel 7), 11 with a digit lit, and a lit digit's frame up to 19 over
-another digit. A ninth corner mark is not drawn (eight places round the edge;
-docs/candidates-2026-11.md). The bottom row of the edge layout, at 92,
-also reaches 1 unit into the ring of a cell with two candidates. With the
-setting on, every corner mark is drawn and none stands beside the line;
-the line's own width and the ring are as above. Off, all of it stays as
-it was, by the owner's rule that the default changes nothing.
+With the setting off, the edge had eight places: the four corners, the
+middle of the top and of the bottom, and the middle of the left and of
+the right side. The last two are where the centre line runs. A cell with
+seven or more corner marks put the seventh and eighth either side of the
+line, and a line of four digits or more ran into them: measured in the
+browser, in the board's units, 5 to 10 of ink over ink in Inter (4.3 px
+on a Pixel 7) and 6 to 10.6 in DejaVu Sans, for every count from four
+centre marks to nine; a line of three stood 1.3 clear in Inter and
+touched in DejaVu Sans (0.1 over, with eight corner marks). A ninth
+corner mark was not drawn at all. Up to six corner marks never met the
+line (8.3 clear at the least).
+
+Now (the owner's Job 6, 16 December 2026) the edge has six places, and
+seven, eight or nine corner marks stand in two rows along the top and
+the bottom, `'rows'` in `pencilLayout`: round the edge in digit order
+still, as the Settings line and the glossary say, read along the top and
+then along the bottom. They are a kept cell's two rows (`KEPT_TOP_Y`,
+`KEPT_BOTTOM_Y`), its size (19) and its frames, so the line has the
+cell's whole width whatever its length, and a ring for two candidates is
+its two sides, as in a kept cell:
+
+| Corner marks | Top row | Bottom row |
+| --- | --- | --- |
+| seven | four, at 15, 38.5, 61.5 and 85 | three, at 15, 50 and 85 |
+| eight | four, the same | four, the same as the top |
+| nine | five, at 14, 32, 50, 68 and 86 | four: a kept cell's nine spots exactly |
+
+Nothing else changes: a cell of up to six corner marks is drawn, on the
+board and in the picture, as it was before the setting came, and with the
+setting on every cell is as it was.
+
+Measured after, the closest two things of a cell come, for every count
+of corner marks with every count of centre marks (ink to ink, in the
+board's units; Inter, DejaVu Sans):
+
+| Corner marks | Closest | What |
+| --- | --- | --- |
+| one to four | 8.8, 8.6 | a mark of the top row over a line of up to four |
+| five and six | 8.6, 8.3 | the top's middle over the line |
+| seven and eight | 11.6, 11.3 | a row over a line of up to four (12.9, 12.0 to 12.5 over a longer one) |
+| nine | 7.5, 7.0 | two digits of the row of five |
+
+With a digit lit and framed the least is 2.6 (the frame of the edge's
+top middle over the frame of the same digit in a line of six); in the
+rows, 3.6 and 3.2 from a frame to the next digit of a row of five, as in
+a kept cell.
+
+`tests/pencilLayout.test.ts` holds the rule for every cell and, in the
+widest digits, nothing over anything else for every count with every
+count, frames and all; `tests/keepCorners.test.ts` the rows as the board
+and the picture draw them, and a cell of up to six as main drew it;
+`tests/e2e/edgeMarks.spec.ts` measures the boxes in the browser, at a
+360 px phone's cell and at a desk's.
+
+Still as it was: the bottom row of the edge's six, at 92, reaches 1 unit
+into the ring of a cell with two candidates.

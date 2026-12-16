@@ -14,8 +14,13 @@
  * - 'line': up to four centre marks alone, a line in the middle, as a note reads;
  * - 'list': five or more centre marks alone, at their places on the 3×3,
  *   as a full list reads;
- * - 'edge': both layers, the corner marks round the edge (PERIMETER) and
- *   the centre marks a line in the middle;
+ * - 'edge': both layers, up to six corner marks round the edge (PERIMETER)
+ *   and the centre marks a line in the middle;
+ * - 'rows': both layers, seven or more corner marks: round the edge still,
+ *   in digit order, in two rows along the top and the bottom (rowSpot),
+ *   and the same line between them. A seventh and an eighth once stood at
+ *   the middle of the sides, where a line of three digits or more runs,
+ *   and a ninth was not drawn;
  * - 'kept': both layers with "Corner marks keep their place" on (Settings,
  *   src/state/settings.ts keepCorners), the corner marks in two rows, each
  *   at its digit's own spot (keptSpot): 1 2 3 4 5 along the top, 6 7 8 9
@@ -23,7 +28,7 @@
  *   in 'edge', so while the cell holds both layers no corner mark moves
  *   when a corner or centre mark comes or goes.
  */
-export type PencilLayout = 'none' | 'grid' | 'line' | 'list' | 'edge' | 'kept';
+export type PencilLayout = 'none' | 'grid' | 'line' | 'list' | 'edge' | 'rows' | 'kept';
 
 const count = (mask: number) => {
   let n = 0;
@@ -33,7 +38,7 @@ const count = (mask: number) => {
 
 /** `keep`: the player's "Corner marks keep their place", which changes only a cell with both layers */
 export function pencilLayout(corner: number, center: number, keep = false): PencilLayout {
-  if (corner && center) return keep ? 'kept' : 'edge';
+  if (corner && center) return keep ? 'kept' : count(corner) <= PERIMETER.length ? 'edge' : 'rows';
   if (corner) return 'grid';
   if (center) return count(center) <= 4 ? 'line' : 'list';
   return 'none';
@@ -42,19 +47,20 @@ export function pencilLayout(corner: number, center: number, keep = false): Penc
 /** the size of a digit on the 3×3 grid */
 export const GRID_SIZE = 23;
 
-/** Perimeter slots for corner marks when a cell ALSO holds centre marks —
- *  the classic SudokuPad arrangement, keeping the middle free for the
- *  centre line. Filled in digit order; each is a digit's centre across and
- *  its baseline. */
+/** Perimeter slots for up to six corner marks when a cell ALSO holds
+ *  centre marks: the corners first, then the middle of the top and of the
+ *  bottom, keeping the middle free for the centre line from side to side.
+ *  Filled in digit order; each is a digit's centre across and its
+ *  baseline. Seven or more stand in two rows (rowSpot, below): the middle
+ *  of the left and of the right side, where a seventh and an eighth
+ *  stood, is where the line runs */
 export const PERIMETER: readonly (readonly [number, number])[] = [
   [21, 30], // top-left
   [79, 30], // top-right
   [21, 92], // bottom-left
   [79, 92], // bottom-right
   [50, 30], // top-middle
-  [50, 92], // bottom-middle
-  [21, 62], // left-middle
-  [79, 62] // right-middle
+  [50, 92] // bottom-middle
 ];
 
 /** the size of a corner mark round the edge */
@@ -105,6 +111,33 @@ export const KEPT_BOTTOM_Y = 93;
 /** a corner digit's own spot, kept beside centre marks: its centre across and its baseline */
 export const keptSpot = (digit: number): readonly [number, number] =>
   digit <= 5 ? [KEPT_TOP_X[digit - 1], KEPT_TOP_Y] : [KEPT_BOTTOM_X[digit - 6], KEPT_BOTTOM_Y];
+
+/*
+ * Seven, eight or nine corner marks beside centre marks, with "Corner
+ * marks keep their place" off: round the edge in digit order as fewer are,
+ * in the two rows a kept cell has, at its size and with its frames, so the
+ * line has the cell's whole width here too and all that is measured of a
+ * kept cell holds (tests/pencilLayout.test.ts). The top row takes the
+ * first four (of nine, five), the bottom row the rest, each row spread
+ * from side to side: four across stand where the kept bottom row's four
+ * do, five where the kept top row's do, and three at its ends and its
+ * middle. Nine are a kept cell's nine exactly.
+ */
+/** three across: the ends of a row of four, and the middle */
+export const ROW_OF_THREE_X: readonly number[] = [KEPT_BOTTOM_X[0], 50, KEPT_BOTTOM_X[3]];
+const ROW_X: Record<number, readonly number[]> = { 3: ROW_OF_THREE_X, 4: KEPT_BOTTOM_X, 5: KEPT_TOP_X };
+
+/** how many of `n` corner marks (seven to nine) the top row takes */
+export const rowsTop = (n: number) => Math.ceil(n / 2);
+
+/** where the `k`-th (from 0) of a cell's `n` corner marks stands in its two rows, in digit order: its centre across and its baseline */
+export function rowSpot(k: number, n: number): readonly [number, number] {
+  const top = rowsTop(n);
+  return k < top ? [ROW_X[top][k], KEPT_TOP_Y] : [ROW_X[n - top][k - top], KEPT_BOTTOM_Y];
+}
+
+/** whether a layout draws the corner marks in two rows, above and below the line: a kept cell's, or seven or more in order */
+export const inRows = (layout: PencilLayout): layout is 'kept' | 'rows' => layout === 'kept' || layout === 'rows';
 
 /**
  * How tall a lit corner mark's frame is in a kept cell, and how far above

@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import {
   pencilLayout,
   keptSpot,
+  rowSpot,
   markFrame,
   keptRingSide,
   KEPT_RING_TOP,
@@ -71,11 +72,17 @@ const boardOf = (marks: (k: number) => { corner: number; center: number }): Pict
     const k = EMPTY.indexOf(i);
     return { given: c !== '.', value: c === '.' ? 0 : Number(c), excluded: 0, colors: [] as number[], ...(k < 0 ? { corner: 0, center: 0 } : marks(k)) };
   });
+/** a cell's corner marks, the lowest six of them: the most that stand round the edge with the setting off */
+const sixOf = (mask: number) => bitsOf(digitsOf(mask).slice(0, 6));
 const BOARDS = {
   // every empty cell with both layers, of a spread of masks
   mixed: boardOf((k) => ({ corner: ((k * 37) % 511) + 1, center: ((k * 91 + 13) % 511) + 1 })),
   // all nine corner marks beside every centre line of consecutive digits
   windows: boardOf((k) => (k < WINDOWS.length ? { corner: 0x1ff, center: bitsOf(WINDOWS[k]) } : { corner: bitsOf([1, 9]), center: bitsOf([4, 5]) })),
+  // the same two with no more than six corner marks to a cell, the most that stand round the edge
+  // with the setting off: the spread's cells cut to their lowest six, and six beside every line
+  mixedSix: boardOf((k) => ({ corner: sixOf(((k * 37) % 511) + 1), center: ((k * 91 + 13) % 511) + 1 })),
+  windowsSix: boardOf((k) => (k < WINDOWS.length ? { corner: bitsOf([1, 3, 4, 6, 8, 9]), center: bitsOf(WINDOWS[k]) } : { corner: bitsOf([1, 9]), center: bitsOf([4, 5]) })),
   // a cell of each layout: corner marks alone, centre marks alone (a line, a list), both, none
   each: boardOf((k) => [{ corner: bitsOf([2, 4, 5]), center: 0 }, { corner: 0, center: bitsOf([3, 8]) }, { corner: 0, center: bitsOf([1, 2, 3, 4, 5, 7]) }, { corner: bitsOf([2, 7]), center: bitsOf([7, 8]) }, { corner: 0, center: 0 }][k % 5])
 };
@@ -131,8 +138,10 @@ describe('the layout of a cell’s marks', () => {
         const off = pencilLayout(corner, center);
         expect(pencilLayout(corner, center, false)).toBe(off);
         expect(pencilLayout(corner, center, true)).toBe(corner && center ? 'kept' : off);
-        // off, the rule as it was
-        expect(off).toBe(corner && center ? 'edge' : corner ? 'grid' : center ? (digitsOf(center).length <= 4 ? 'line' : 'list') : 'none');
+        // off: round the edge, up to six at its corners and the middle of its top and bottom, seven or
+        // more in two rows along them (tests/pencilLayout.test.ts); the rest of the rule as it was
+        const edge = digitsOf(corner).length <= 6 ? 'edge' : 'rows';
+        expect(off).toBe(corner && center ? edge : corner ? 'grid' : center ? (digitsOf(center).length <= 4 ? 'line' : 'list') : 'none');
       }
   });
 
@@ -398,7 +407,13 @@ describe('a kept cell, for every combination of marks', () => {
 
   it('wears the ring of a cell with two candidates as its two sides, between the rows, in the pair’s colours; any other cell wears the whole ring as ever', () => {
     // r1c1 kept (corner 1 5 6 9 beside the pair 4 9), r1c2 the pair alone, r1c4 kept with a pair of its own
-    const cells = boardOf((k) => [{ corner: bitsOf([1, 5, 6, 9]), center: bitsOf([4, 9]) }, { corner: 0, center: bitsOf([4, 9]) }, { corner: 0x1ff, center: bitsOf([2, 7]) }][k] ?? { corner: 0, center: 0 });
+    const cells = boardOf(
+      (k) =>
+        [{ corner: bitsOf([1, 5, 6, 9]), center: bitsOf([4, 9]) }, { corner: 0, center: bitsOf([4, 9]) }, { corner: 0x1ff, center: bitsOf([2, 7]) }, { corner: bitsOf([1, 3, 4, 6, 8, 9]), center: bitsOf([2, 7]) }][k] ?? {
+          corner: 0,
+          center: 0
+        }
+    );
     const rings = (html: string) =>
       [...html.matchAll(/<g class="bivalue" data-pair="(\d\d)">([\s\S]*?)<\/g>/g)].map((m) => ({
         pair: m[1],
@@ -407,24 +422,29 @@ describe('a kept cell, for every combination of marks', () => {
     const at = (cell: number) => [4 + (cell % 9) * 100, 4 + Math.floor(cell / 9) * 100] as const;
     const on = rings(markup(cells, true, null, { highlightBivalue: true }, null, { markContract: 'unknown' }));
     const off = rings(markup(cells, false, null, { highlightBivalue: true }, null, { markContract: 'unknown' }));
-    expect(on.map((r) => r.pair)).toEqual(['49', '49', '27']);
-    expect(off.map((r) => r.pair)).toEqual(['49', '49', '27']);
-    // the setting off: every cell its whole ring, in two halves from the top's middle round to the foot's
-    for (const [k, cell] of [EMPTY[0], EMPTY[1], EMPTY[2]].entries()) {
-      const [x, y] = at(cell);
+    expect(on.map((r) => r.pair)).toEqual(['49', '49', '27', '27']);
+    expect(off.map((r) => r.pair)).toEqual(['49', '49', '27', '27']);
+    // the setting off: a cell of up to six corner marks, and one with none, its whole ring, in two halves from
+    // the top's middle round to the foot's
+    for (const k of [0, 1, 3]) {
+      const [x, y] = at(EMPTY[k]);
       expect(off[k].paths.map((p) => p.d)).toEqual([
         `M ${x + 50} ${y + 7} H ${x + 16} A 9 9 0 0 0 ${x + 7} ${y + 16} V ${y + 84} A 9 9 0 0 0 ${x + 16} ${y + 93} H ${x + 50}`,
         `M ${x + 50} ${y + 7} H ${x + 84} A 9 9 0 0 1 ${x + 93} ${y + 16} V ${y + 84} A 9 9 0 0 1 ${x + 84} ${y + 93} H ${x + 50}`
       ]);
       for (const p of off[k].paths) expect(p['stroke-dashoffset']).toBeUndefined();
     }
-    // on: the two kept cells wear the two sides, the cell with the pair alone its whole ring, exactly as off
+    // and the cell of nine, whose corner marks stand in two rows with the setting off too, the two sides it wears with it on
+    expect(off[2]).toEqual(on[2]);
+    // on: the three kept cells wear the two sides, the cell with the pair alone its whole ring, exactly as off
     expect(on[1]).toEqual(off[1]);
-    for (const k of [0, 2]) {
+    for (const k of [0, 2, 3]) {
       const [x, y] = at(EMPTY[k]);
       expect(on[k].paths.map((p) => p.d)).toEqual([keptRingSide(x, y, false), keptRingSide(x, y, true)]);
-      // the same stroke, dashes and colours as the whole ring's halves: the smaller digit's on the left
-      expect(on[k].paths.map((p) => ({ ...p, d: '', 'stroke-dashoffset': '' }))).toEqual(off[k].paths.map((p) => ({ ...p, d: '', 'stroke-dashoffset': '' })));
+      // the same stroke, dashes and colours as the whole ring's halves (the cell of nine's by the whole ring
+      // of the cell of six with the same pair): the smaller digit's on the left
+      const whole = off[k === 2 ? 3 : k];
+      expect(on[k].paths.map((p) => ({ ...p, d: '', 'stroke-dashoffset': '' }))).toEqual(whole.paths.map((p) => ({ ...p, d: '', 'stroke-dashoffset': '' })));
       expect(on[k].paths.map((p) => p.stroke)).toEqual([...on[k].pair].map((d) => `var(--tint-${d}, var(--cand))`));
       expect(on[k].paths.every((p) => p['stroke-width'] === String(RING_STROKE) && p['stroke-dasharray'] === RING_DASH.join(' ') && Number(p['stroke-dashoffset']) === KEPT_RING_DASH_OFFSET)).toBe(true);
     }
@@ -484,26 +504,31 @@ describe('a kept cell, for every combination of marks', () => {
 
 /**
  * The board's markup and the picture with the setting off, hashed, as main
- * drew them before the setting came (80bf07c, the same boards, the same
- * highlights): off, nothing changes at all
+ * drew them before the setting came (80bf07c, the same highlights): off,
+ * a cell of up to six corner marks is drawn as it always was. The boards
+ * are those hashed at 80bf07c with their cells cut to six corner marks at
+ * the most (`mixedSix`, `windowsSix`), hashed again on the drawing of
+ * 80bf07c, which the whole boards' hashes still matched, the commit
+ * before seven or more corner marks took their two rows (3b489ae). Those
+ * rows are held below, mark by mark
  */
 const MAIN = {
-  'mixed 0': '1ed7051480da6a04',
-  'mixed 0 frames off': '1ed7051480da6a04',
-  'mixed 1': '069c8a14d2aaafea',
-  'mixed 1 frames off': '472568c39bf751f4',
-  'mixed 5': 'd45b526e608ea58a',
-  'mixed 5 frames off': 'dabcd3cb02d7e3f0',
-  'mixed 8': 'cd65412cd0c4c059',
-  'mixed 8 frames off': '2983fc25e182c8ce',
-  'windows 0': '3517a5fc23965979',
-  'windows 0 frames off': '3517a5fc23965979',
-  'windows 1': 'bdc77eda13cacfdd',
-  'windows 1 frames off': '224d119bddb27d9f',
-  'windows 5': 'c53ef0bda8e98d35',
-  'windows 5 frames off': '1b1cfec10c4be7cc',
-  'windows 8': 'fa71bd86deea01f7',
-  'windows 8 frames off': '01aaa55a04655cc0',
+  'mixedSix 0': '02a67c5e3178a32a',
+  'mixedSix 0 frames off': '02a67c5e3178a32a',
+  'mixedSix 1': '1968c5f1a58f43b0',
+  'mixedSix 1 frames off': '713c5692e0923b29',
+  'mixedSix 5': 'ec3f5de466c37e4a',
+  'mixedSix 5 frames off': '28624ae4e2d3ca7e',
+  'mixedSix 8': 'fcaf5c5e024d4c88',
+  'mixedSix 8 frames off': 'e5cacc8b7ea6240d',
+  'windowsSix 0': '1a4cbe44b2769669',
+  'windowsSix 0 frames off': '1a4cbe44b2769669',
+  'windowsSix 1': '26e6a27700d4771d',
+  'windowsSix 1 frames off': '5d2ebd1e84e3ac77',
+  'windowsSix 5': '1661380c7b909f25',
+  'windowsSix 5 frames off': '9c8c50c1029fe329',
+  'windowsSix 8': 'dc11e6e05e2e279b',
+  'windowsSix 8 frames off': 'a8b678705e36e0ab',
   'each 0': 'ea14877eaac682c8',
   'each 0 frames off': 'ea14877eaac682c8',
   'each 1': 'df0c8b51f76279f2',
@@ -513,8 +538,8 @@ const MAIN = {
   'each 8': '78e87435e4edc872',
   'each 8 frames off': '7967008cc3ccd1c4',
   'each rings': '0dff277b58f214d8',
-  'mixed picture': 'bd510690156dab45',
-  'windows picture': '332169678f715878',
+  'mixedSix picture': '020538d08c11b60b',
+  'windowsSix picture': 'f7c1d4f1eda0a9b1',
   'each picture': '678396d8d2f1fb0a'
 };
 
@@ -560,18 +585,95 @@ describe('a cell a hint marks', () => {
 });
 
 describe('with the setting off', () => {
-  it('draws the board and its picture exactly as main did', () => {
+  it('draws every cell of up to six corner marks, on the board and in its picture, exactly as main did', () => {
     const out: Record<string, string> = {};
-    for (const [name, cells] of Object.entries(BOARDS))
+    // every cell of up to six corner marks, which is every cell of these three boards
+    const SIX = { mixedSix: BOARDS.mixedSix, windowsSix: BOARDS.windowsSix, each: BOARDS.each };
+    for (const cells of Object.values(SIX)) expect(cells.every((c) => digitsOf(c.corner).length <= 6)).toBe(true);
+    expect(BOARDS.mixedSix.filter((c, i) => c.corner !== BOARDS.mixed[i].corner).length).toBe(BOARDS.mixed.filter((c) => digitsOf(c.corner).length > 6).length);
+    for (const [name, cells] of Object.entries(SIX))
       for (const d of [0, 1, 5, 8]) {
         out[`${name} ${d}`] = hash(markup(cells, false, d ? given(d) : null));
         out[`${name} ${d} frames off`] = hash(markup(cells, false, d ? given(d) : null, { frameHighlights: false }));
       }
     out['each rings'] = hash(markup(BOARDS.each, false, null, { highlightBivalue: true }));
-    for (const [name, cells] of Object.entries(BOARDS)) out[`${name} picture`] = hash(positionSvg({ cells, autoCandidates: false, footer: 'sudokui.app' }));
+    for (const [name, cells] of Object.entries(SIX)) out[`${name} picture`] = hash(positionSvg({ cells, autoCandidates: false, footer: 'sudokui.app' }));
     expect(out).toEqual(MAIN);
     // and the picture says nothing of the setting: off, as before it came
     for (const cells of Object.values(BOARDS)) expect(positionSvg({ cells, autoCandidates: false, keepCorners: false })).toBe(positionSvg({ cells, autoCandidates: false }));
+  });
+
+  it('draws seven, eight and nine corner marks beside centre marks in two rows, every one of them and in digit order, on the board and in its picture', () => {
+    // every set of seven or more corner marks, each in a cell of its own beside a different line
+    const SETS = Array.from({ length: 511 }, (_, k) => k + 1).filter((mask) => digitsOf(mask).length >= 7);
+    expect(SETS.map((mask) => digitsOf(mask).length).sort().join('')).toBe('7'.repeat(36) + '8'.repeat(9) + '9');
+    const cells = boardOf((k) => (k < SETS.length ? { corner: SETS[k], center: bitsOf(WINDOWS[k % WINDOWS.length]) } : { corner: 0, center: 0 }));
+    const six = cells.map((c) => ({ ...c, corner: sixOf(c.corner) }));
+    const html = markup(cells, false, null);
+    const drawn = texts(html);
+    const lines = texts(markup(six, false, null));
+    let marks = 0;
+    for (const [k, mask] of SETS.entries()) {
+      const cell = EMPTY[k];
+      const corner = digitsOf(mask);
+      const here = drawn.filter((t) => t.cell === cell);
+      // every corner mark, a ninth too, a text of its own in digit order, then the line
+      expect(here.map((t) => t.text)).toEqual([...corner.map(String), WINDOWS[k % WINDOWS.length].join('')]);
+      corner.forEach((d, i) => {
+        const t = here[i];
+        const [x, y] = rowSpot(i, corner.length);
+        expect(near(t.x, x) && near(t.y, y), `corner ${d} of ${corner.join('')}`).toBe(true);
+        // at a kept cell's size and weight, in one of its two rows
+        expect([t.size, t.weight]).toEqual([KEPT_SIZE, 600]);
+        expect([keptSpot(1)[1], keptSpot(9)[1]]).toContain(t.y);
+        marks++;
+      });
+      // the line: the very text a cell of six corner marks draws beside the same centre marks
+      expect(here[corner.length]).toEqual(lines.filter((t) => t.cell === cell).at(-1));
+    }
+    expect(marks).toBe(36 * 7 + 9 * 8 + 9);
+    // nine stand where a kept cell's nine do: the cell of nine is drawn as with the setting on
+    const nine = EMPTY[SETS.indexOf(0x1ff)];
+    expect(drawn.filter((t) => t.cell === nine)).toEqual(texts(markup(cells, true, null)).filter((t) => t.cell === nine));
+
+    // a lit digit is framed where it stands, with a kept cell's frame, and is bold there
+    for (const d of [1, 4, 5, 6, 9]) {
+      const lit = markup(cells, false, given(d));
+      const frames = [...lit.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="4.5" fill="none" stroke="var\(--accent\)"/g)].map((m) => m.slice(1).map(Number));
+      const holders = SETS.flatMap((mask, k) => (mask & (1 << (d - 1)) ? [k] : []));
+      expect(frames.length).toBe(holders.length);
+      for (const [n, k] of holders.entries()) {
+        const corner = digitsOf(SETS[k]);
+        const [sx, sy] = rowSpot(corner.indexOf(d), corner.length);
+        const f = markFrame(4 + (EMPTY[k] % 9) * 100 + sx, 4 + Math.floor(EMPTY[k] / 9) * 100 + sy, KEPT_SIZE);
+        expect(frames[n].map((v) => v.toFixed(2))).toEqual([f.x, f.y, f.width, f.height].map((v) => v.toFixed(2)));
+      }
+      // no frame of the edge's kind (20 by 22) in a cell of rows
+      expect(lit).not.toMatch(/<rect [^>]*width="20" height="22" rx="5" fill="none" stroke="var\(--accent\)"/);
+      const bold = texts(lit).filter((t) => t.text === String(d) && t.weight === 700);
+      expect(bold.map((t) => t.cell)).toEqual(holders.map((k) => EMPTY[k]));
+    }
+
+    // the picture a player shares: the same spots in its own units (a cell is 60, from 24), at the kept size's class
+    const svg = positionSvg({ cells, autoCandidates: false });
+    expect(svg).toContain('.ck{');
+    const placed = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" class="(ck|ce)">(\d)<\/text>/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), cls: m[3], text: m[4] }));
+    expect(placed.length).toBe(marks);
+    let at = 0;
+    for (const [k, mask] of SETS.entries()) {
+      const corner = digitsOf(mask);
+      corner.forEach((d, i) => {
+        const [x, y] = rowSpot(i, corner.length);
+        const p = placed[at++];
+        expect([p.text, p.cls]).toEqual([String(d), 'ck']);
+        expect(Math.abs(p.x - (24 + (EMPTY[k] % 9) * 60 + x * 0.6))).toBeLessThan(0.006);
+        expect(Math.abs(p.y - (24 + Math.floor(EMPTY[k] / 9) * 60 + y * 0.6))).toBeLessThan(0.006);
+      });
+    }
+    // and a picture of cells of six at the most has no such mark, and not its style
+    const sixSvg = positionSvg({ cells: six, autoCandidates: false });
+    expect(sixSvg).not.toContain('.ck{');
+    expect(sixSvg).not.toContain('class="ck"');
   });
 
   it('draws on, by contrast, only the cells with both layers differently', () => {
