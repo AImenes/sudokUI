@@ -138,7 +138,7 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     name: 'YouTuber',
     title: 'YouTuber, die Sudoku-Videos mit sudokUI machen',
     description:
-      'YouTuber, die Sudoku-Videos mit sudokUI machen, der kostenlosen Sudoku-App. Der erste Kanal war Sudoku_Dude_YT. Du auch? Frag nach einem Platz auf der Liste.',
+      'YouTuber, die Sudoku-Videos mit sudokUI machen, der kostenlosen Sudoku-App. Den Anfang machte Sudoku_Dude_YT. Du auch? Lass dich auf die Liste setzen.',
     heading: 'YouTuber, die Videos mit sudokUI machen',
     lead: 'Diese Spieler nutzen sudokUI in ihren Videos. Jemandem zuzusehen, der löst und jeden Schritt laut erklärt, ist eine der besten Arten zu lernen.',
     first: 'Der erste YouTube-Kanal, der sudokUI in einem Video genutzt hat',
@@ -153,7 +153,7 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     name: 'YouTubeurs',
     title: 'Les YouTubeurs qui font des vidéos de sudoku avec sudokUI',
     description:
-      'Les YouTubeurs qui font des vidéos de sudoku avec sudokUI, l’app de sudoku gratuite. La première chaîne : Sudoku_Dude_YT. Vous aussi ? Demandez à figurer sur la liste.',
+      'Les YouTubeurs qui font des vidéos de sudoku avec sudokUI, l’app gratuite. Première chaîne : Sudoku_Dude_YT. Vous aussi ? Demandez à figurer sur la liste.',
     heading: 'YouTubeurs qui font des vidéos avec sudokUI',
     lead: 'Ces joueurs utilisent sudokUI dans leurs vidéos. Regarder quelqu’un résoudre une grille en expliquant chaque étape à voix haute est l’une des meilleures façons d’apprendre.',
     first: 'La première chaîne YouTube à utiliser sudokUI dans une vidéo',

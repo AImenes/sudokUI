@@ -38,7 +38,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: "What's in it",
         paragraphs: [
-          'All the techniques human solvers use, found and rated the way HoDoKu does it (thanks to its author, Bernhard Hobiger). A learning path from your own games, a chain trainer, a daily puzzle and a guide to every technique. In English, Norwegian and Spanish.'
+          'All the techniques human solvers use, found and rated the way HoDoKu does it (thanks to its author, Bernhard Hobiger). A learning path from your own games, a chain trainer, a daily puzzle and a guide to every technique. In English, Norwegian, Spanish, German and French.'
         ]
       },
       {
@@ -74,7 +74,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Hva du får',
         paragraphs: [
-          'Alle teknikkene menneskelige løsere bruker, funnet og vurdert slik HoDoKu gjør det (takk til forfatteren, Bernhard Hobiger). En læringssti bygget på dine egne spill, en kjedetrener, dagens oppgave og en guide til hver teknikk. På engelsk, norsk og spansk.'
+          'Alle teknikkene menneskelige løsere bruker, funnet og vurdert slik HoDoKu gjør det (takk til forfatteren, Bernhard Hobiger). En læringssti bygget på dine egne spill, en kjedetrener, dagens oppgave og en guide til hver teknikk. På engelsk, norsk, spansk, tysk og fransk.'
         ]
       },
       {
@@ -110,7 +110,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Qué incluye',
         paragraphs: [
-          'Todas las técnicas que usan los resolutores humanos, encontradas y valoradas como lo hace HoDoKu (gracias a su autor, Bernhard Hobiger). Un camino de aprendizaje a partir de tus propias partidas, un entrenador de cadenas, un sudoku diario y una guía de cada técnica. En inglés, noruego y español.'
+          'Todas las técnicas que usan los resolutores humanos, encontradas y valoradas como lo hace HoDoKu (gracias a su autor, Bernhard Hobiger). Un camino de aprendizaje a partir de tus propias partidas, un entrenador de cadenas, un sudoku diario y una guía de cada técnica. En inglés, noruego, español, alemán y francés.'
         ]
       },
       {
@@ -134,5 +134,77 @@ export const WHY: Record<Lang, WhyCopy> = {
     ],
     privacyLink: 'consulta la página de privacidad',
     feedbackLink: 'envía tus comentarios desde la app'
+  },
+  de: {
+    name: 'Warum sudokUI?',
+    title: 'Warum sudokUI? Eine kostenlose Sudoku-App zum Lernen',
+    description:
+      'Kostenlose Sudoku-App: Ihre Hinweise zeigen und erklären jede Technik in deinem eigenen Sudoku. HoDoKu-Bewertung, Lernpfad, offline, werbefrei, ohne Konto.',
+    lead:
+      'sudokUI ist dafür da, Sudoku ohne Ballast zu spielen und darin besser zu werden. Wenn du feststeckst, zeigt dir ein Hinweis die Technik auf deinem eigenen Spielfeld, Schritt für Schritt, und sagt, warum sie funktioniert. Beim nächsten Mal siehst du sie selbst. Willst du etwas Bestimmtes lernen? Wähle eine Technik, und du bekommst ein Sudoku, das sie braucht.',
+    sections: [
+      {
+        heading: 'Was drin ist',
+        paragraphs: [
+          'Alle Techniken, mit denen Menschen Sudokus lösen, gefunden und bewertet, wie HoDoKu es tut (danke an seinen Autor, Bernhard Hobiger). Ein Lernpfad aus deinen eigenen Spielen, ein Kettentrainer, ein Sudoku des Tages und eine Anleitung zu jeder Technik. Auf Englisch, Norwegisch, Spanisch, Deutsch und Französisch.'
+        ]
+      },
+      {
+        heading: 'Was immer gilt',
+        paragraphs: [
+          'Kostenlos: keine Werbung, keine Bezahlschranke, kein Konto. Deine Spiele bleiben auf deinem Gerät. Wir zählen begonnene und beendete Spiele, ohne ID und ohne irgendetwas, das dich von anderen unterscheidet ({privacy}). Es ist eine Web-App, die du installieren kannst, und sie funktioniert offline: Einmal geladen, läuft sie weiter, sogar während eines siebenstündigen Flugs. Nur die Artikel der Website und die weltweiten Zeiten des Sudokus des Tages brauchen eine Verbindung.'
+        ]
+      },
+      {
+        heading: 'Worauf wir hinarbeiten',
+        paragraphs: [
+          'Der beste Löser und das beste Spielfeld zum Spielen, auf dem Handy, dem Tablet oder dem Computer, mit Hervorhebungen, die zeigen, worauf es ankommt. Leicht, schnell und unaufdringlich: keine Feeds, keine Follower, kein schlechtes Gewissen wegen einer gerissenen Serie.'
+        ]
+      },
+      {
+        heading: 'Wer sie macht',
+        paragraphs: [
+          'AImenes auf GitHub, mit Claude. Sie wird nie fertig, und jede Nachricht wird gelesen: Tippe unter einem Hinweis auf „Sieht falsch aus?“, oder {feedback}.'
+        ]
+      }
+    ],
+    privacyLink: 'siehe die Datenschutzseite',
+    feedbackLink: 'sende Feedback aus der App'
+  },
+  fr: {
+    name: 'Pourquoi sudokUI\u202f?',
+    title: 'Pourquoi sudokUI\u202f? Une appli de sudoku gratuite qui enseigne',
+    description:
+      'Sudoku gratuit dont les indices tracent et expliquent chaque technique sur votre grille. Difficulté HoDoKu, parcours guidé, hors ligne, sans pub ni compte.',
+    lead:
+      'sudokUI sert à jouer au sudoku sans fioritures, et à progresser. Quand vous bloquez, un indice montre la technique sur votre propre grille, une étape à la fois, et explique pourquoi elle fonctionne. La prochaine fois, vous la verrez vous-même. Vous voulez apprendre quelque chose de précis\u202f? Choisissez une technique et vous obtenez une grille qui en a besoin.',
+    sections: [
+      {
+        heading: 'Ce qu’on y trouve',
+        paragraphs: [
+          'Toutes les techniques qu’utilisent les joueurs humains, trouvées et évaluées comme le fait HoDoKu (merci à son auteur, Bernhard Hobiger). Un parcours d’apprentissage tiré de vos propres parties, un entraîneur de chaînes, une grille du jour et un guide de chaque technique. En anglais, en norvégien, en espagnol, en allemand et en français.'
+        ]
+      },
+      {
+        heading: 'Ce qui ne change pas',
+        paragraphs: [
+          'Gratuit\u00a0: pas de publicité, pas de contenu payant, pas de compte. Vos parties restent sur votre appareil. Nous comptons les parties commencées et terminées, sans identifiant et sans rien qui vous distingue ({privacy}). C’est une application web que vous pouvez installer, et elle fonctionne hors ligne\u00a0: chargez-la une fois et elle continue de fonctionner, même pendant un vol de sept heures. Seuls les articles du site et les temps mondiaux de la grille du jour nécessitent une connexion.'
+        ]
+      },
+      {
+        heading: 'Ce que nous visons',
+        paragraphs: [
+          'Le meilleur solveur et la meilleure grille pour jouer, sur téléphone, tablette ou ordinateur, avec une mise en évidence qui montre ce qui compte. Légère, rapide et discrète\u00a0: pas de fil d’actualité, pas d’abonnés, pas de culpabilité pour une série interrompue.'
+        ]
+      },
+      {
+        heading: 'Qui la fait',
+        paragraphs: [
+          'AImenes sur GitHub, avec Claude. Elle n’est jamais finie, et chaque message est lu\u00a0: touchez «\u202fSemble faux\u202f?\u202f» sous un indice, ou {feedback}.'
+        ]
+      }
+    ],
+    privacyLink: 'voir la page de confidentialité',
+    feedbackLink: 'envoyez vos commentaires depuis l’application'
   }
 };

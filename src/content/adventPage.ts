@@ -162,7 +162,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     name: 'Adventskalender',
     title: 'Sudoku-Adventskalender {year}: jeden Tag etwas schwieriger',
     description:
-      'Hinter jedem der 24 Türchen ein Sudoku, eines öffnet sich pro Tag vom 1. bis 24. Dezember. Anfangs sehr leicht, jeden Tag etwas schwieriger, bis Mittel. Kostenlos, ohne Konto.',
+      '24 Türchen, hinter jedem ein Sudoku, eines pro Tag vom 1. bis 24. Dezember. Anfangs sehr leicht, täglich etwas schwieriger, bis Mittel. Kostenlos, ohne Konto.',
     h1: 'Sudoku-Adventskalender {year}',
     lead:
       '24 Türchen, eines für jeden Tag vom 1. bis 24. Dezember, und hinter jedem ein Sudoku. Türchen 1 ist sehr leicht, und jedes Türchen ist etwas schwieriger als das vorige; die letzten sind solide auf der Stufe Mittel. Alle bekommen dasselbe Sudoku hinter demselben Türchen.',
@@ -194,7 +194,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     name: 'Calendrier de l’Avent',
     title: 'Calendrier de l’Avent sudoku {year} : plus dur chaque jour',
     description:
-      'Une grille derrière chacune des 24 portes, une porte par jour du 1er au 24 décembre. Très facile au début, un peu plus difficile chaque jour, jusqu’au niveau Moyen. Gratuit, sans compte.',
+      '24 portes, une grille par jour du 1er au 24 décembre. Très facile au début, un peu plus difficile chaque jour, jusqu’au niveau Moyen. Gratuit, sans compte.',
     h1: 'Calendrier de l’Avent sudoku {year}',
     lead:
       '24 portes, une pour chaque jour du 1er au 24 décembre, et une grille derrière chacune. La porte 1 est très facile, et chaque porte est un peu plus difficile que la précédente ; les dernières sont d’un bon niveau Moyen. Tout le monde a la même grille derrière la même porte.',

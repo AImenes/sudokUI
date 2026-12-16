@@ -187,6 +187,74 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     loading: 'Cargando el tablero…',
     noscript: 'sudokUI necesita JavaScript para funcionar. La app es gratuita y de código abierto:'
+  },
+  de: {
+    title: 'Sudoku kostenlos online spielen, Techniken lernen | sudokUI',
+    description:
+      'Spiele Sudoku kostenlos, bewerte die Schwierigkeit jedes Sudokus (HoDoKu-kompatibel) und übe 61 Lösungstechniken mit Hinweisen, die jeden Schritt erklären.',
+    ogTitle: 'sudokUI: kostenloses Sudoku, Techniktrainer und Schwierigkeitsbewertung',
+    ogDescription:
+      'Spiele Sudoku, bewerte die Schwierigkeit jedes Sudokus HoDoKu-kompatibel und übe 61 Lösungstechniken mit Hinweisen, die jeden Schritt erklären. Kostenlos, funktioniert offline, ohne Werbung.',
+    ogImageAlt: 'sudokUI: Sudoku spielen, üben und bewerten. Ein Spielfeld mit hervorgehobenem X-Wing-Muster.',
+    appDescription:
+      'Kostenlose, quelloffene Sudoku-App, die die Schwierigkeit jedes Sudokus HoDoKu-kompatibel bewertet und 61 benannte Lösungstechniken lehrt, mit Hinweisen, die jeden Schritt erklären.',
+    requirements: 'Erfordert JavaScript',
+    features: [
+      'Eine HoDoKu-Bewertung für jedes Sudoku, mit den fünf Schwierigkeitsstufen von HoDoKu',
+      '77 maschinell geprüfte Lösungstechniken mit Hinweisen Schritt für Schritt',
+      'Übungsmodus für 61 benannte Techniken, vom X-Wing bis zur Death Blossom',
+      'Ein Löser, der Schritt für Schritt vorgeht und jeden Schritt benennt und erklärt',
+      'Ein gemeinsames Sudoku des Tages, weltweit dasselbe',
+      'Sudokus und Positionen per Link teilen',
+      'Offline spielen, ohne Werbung, ohne Konto'
+    ],
+    h1: 'sudokUI',
+    intro:
+      'Eine kostenlose, quelloffene Sudoku-App zum Spielen, Üben und Bewerten von Sudokus. Sie bewertet die Schwierigkeit jedes Sudokus HoDoKu-kompatibel, kennt 77 Lösungstechniken mit Hinweisen, die jeden Schritt erklären, und hat einen Übungsmodus für 61 davon, vom X-Wing bis zur Death Blossom. Ein gemeinsames Sudoku des Tages für alle, keine Werbung, kein Konto, funktioniert offline.',
+    links: [
+      'Lösungsstrategien für Sudoku, erklärt',
+      'Sudoku-Schwierigkeit prüfen: jedes Sudoku bewerten',
+      'Ein Sudoku-Löser, der jeden Schritt erklärt',
+      'Sudoku des Tages',
+      'HoDoKu-kompatible Bewertung im Browser',
+      'Sudoku-Glossar'
+    ],
+    loading: 'Spielfeld wird geladen…',
+    noscript: 'sudokUI braucht JavaScript, um zu laufen. Die App ist kostenlos und quelloffen:'
+  },
+  fr: {
+    title: 'Sudoku gratuit en ligne\u00a0: jouer et apprendre | sudokUI',
+    description:
+      'Jouez au sudoku gratuit, mesurez la difficulté HoDoKu de toute grille et entraînez-vous à 61 techniques avec des indices qui expliquent chaque étape.',
+    ogTitle: 'sudokUI\u00a0: sudoku gratuit, entraînement aux techniques et mesure de la difficulté',
+    ogDescription:
+      'Jouez au sudoku, mesurez la difficulté HoDoKu de n’importe quelle grille et entraînez-vous à 61 techniques de résolution avec des indices qui expliquent chaque étape. Gratuit, fonctionne hors ligne, sans publicité.',
+    ogImageAlt: 'sudokUI\u00a0: jouer au sudoku, s’entraîner et évaluer des grilles. Une grille avec un X-Wing mis en évidence.',
+    appDescription:
+      'Application de sudoku gratuite et libre qui mesure la difficulté HoDoKu de n’importe quelle grille et enseigne 61 techniques de résolution nommées, avec des indices qui expliquent chaque étape.',
+    requirements: 'Nécessite JavaScript',
+    features: [
+      'La difficulté HoDoKu de n’importe quelle grille, avec les cinq niveaux de difficulté de HoDoKu',
+      '77 techniques de résolution vérifiées par machine, avec des indices pas à pas',
+      'Entraînement à 61 techniques nommées, du X-Wing au Death Blossom',
+      'Un solveur pas à pas qui nomme et explique chaque étape',
+      'Une grille du jour commune, identique dans le monde entier',
+      'Des liens à partager pour les grilles et les positions',
+      'Jeu hors ligne, sans publicité, sans compte'
+    ],
+    h1: 'sudokUI',
+    intro:
+      'Une application de sudoku gratuite et libre pour jouer, s’entraîner et évaluer des grilles. Elle mesure la difficulté HoDoKu de n’importe quelle grille, connaît 77 techniques de résolution avec des indices qui expliquent chaque étape, et propose un entraînement à 61 d’entre elles, du X-Wing au Death Blossom. Une seule grille du jour, la même pour tous, sans publicité, sans compte, et elle fonctionne hors ligne.',
+    links: [
+      'Techniques pour résoudre un sudoku, expliquées',
+      'Difficulté d’un sudoku\u00a0: évaluez n’importe quelle grille',
+      'Un solveur de sudoku qui explique chaque étape',
+      'La grille du jour',
+      'Difficulté compatible HoDoKu dans votre navigateur',
+      'Glossaire du sudoku'
+    ],
+    loading: 'Chargement de la grille…',
+    noscript: 'sudokUI a besoin de JavaScript pour fonctionner. L’application est gratuite et libre\u00a0:'
   }
 };
 
