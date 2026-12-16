@@ -109,7 +109,7 @@ describe('the daily’s address', () => {
     expect(parseDailyUrl({ pathname: '/daily/2026-10-08', search: '' })).toEqual({ lang: 'en', date: '2026-10-08' });
     expect(parseDailyUrl({ pathname: '/nb/daily/2026-10-08/', search: '?vs=552' })).toEqual({ lang: 'nb', date: '2026-10-08', vs: 552 });
     expect(parseDailyUrl({ pathname: '/es/daily/2026-10-08', search: '?vs=0' })).toEqual({ lang: 'es', date: '2026-10-08' });
-    for (const bad of ['/daily/', '/daily/2026-13-40', '/daily/20261008', '/de/daily/2026-10-08', '/daily-sudoku/', '/daily/2026-10-08/x'])
+    for (const bad of ['/daily/', '/daily/2026-13-40', '/daily/20261008', '/it/daily/2026-10-08', '/daily-sudoku/', '/daily/2026-10-08/x'])
       expect(parseDailyUrl({ pathname: bad, search: '' }), bad).toBeNull();
   });
 

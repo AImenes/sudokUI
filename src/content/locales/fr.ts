@@ -2094,7 +2094,7 @@ const fr: LearnLocale = {
     "Sudoku techniques": "Techniques de sudoku",
     "{name}: sudoku technique explained": "{name} : technique de sudoku expliquée",
     "{what} Why it works, how to spot it, and a puzzle to practise on.": "{what} Pourquoi ça marche, comment la repérer, et une grille pour s’entraîner.",
-    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "Comment fonctionne la technique {name} au sudoku : le motif, pourquoi il est valide et comment le repérer. Niveau {level}, {score} points de difficulté.",
+    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "La technique {name} au sudoku : le motif, pourquoi il est valide et comment le repérer. Niveau {level}, {score} points.",
     "{name} in sudoku": "{name} au sudoku",
     "rating cost {score}": "coûte {score} points",
     "also called {list}": "autres noms : {list}",

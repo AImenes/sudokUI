@@ -40,7 +40,7 @@ describe('a door’s address', () => {
     expect(adventPath('nb', 2026, 5)).toBe('/nb/advent/2026/5');
     expect(adventPath('es', 2026, 24, 252)).toBe('/es/advent/2026/24?vs=252');
     expect(parseAdventUrl({ pathname: '/nb/advent/2026/5/', search: '?vs=90' })).toEqual({ lang: 'nb', year: 2026, door: 5, vs: 90 });
-    for (const bad of ['/advent/2026/0', '/advent/2026/25', '/advent/26/5', '/advent/2026/', '/advent/', '/de/advent/2026/5'])
+    for (const bad of ['/advent/2026/0', '/advent/2026/25', '/advent/26/5', '/advent/2026/', '/advent/', '/it/advent/2026/5'])
       expect(parseAdventUrl({ pathname: bad }), bad).toBeNull();
     expect(readAppLink(new URL('https://sudokui.app/advent/2026/7'))).toEqual({ advent: { year: 2026, door: 7 } });
     expect(readAppLink(new URL('https://sudokui.app/es/advent/2026/7?vs=300'))).toEqual({ advent: { year: 2026, door: 7, vs: 300 } });

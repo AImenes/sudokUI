@@ -98,7 +98,7 @@ describe('a report checked', () => {
     refused(problem({ kind: 'spam' }), /kind/);
     refused(problem({ message: '  ' }), /message/);
     refused(problem({ message: 'x'.repeat(MESSAGE_MAX + 1) }), /message/);
-    refused(problem({ lang: 'de' }), /lang/);
+    refused(problem({ lang: 'it' }), /lang/);
     refused(problem({ version: '1.0.0 <script>' }), /version/);
     refused(problem({ openedMs: -1 }), /openedMs/);
     refused(problem({ website: 42 }), /website/);

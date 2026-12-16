@@ -85,25 +85,26 @@ describe('the live-site check', () => {
     const events = memoryEvents();
     const { fetch } = throughWorker(assets({ EVENTS: events }), '2026-12-05', BROWSER);
     await runLiveCheck({ fetch, today: '2026-12-05', base: SITE });
-    // the three homes, the three calendar pages, the daily, the /p/ link and three doors
-    expect(events.points.filter((p) => p.indexes[0] === 'landing')).toHaveLength(11);
+    // the five homes, the five calendar pages, the daily, the /p/ link and five doors
+    expect(events.points.filter((p) => p.indexes[0] === 'landing')).toHaveLength(17);
   });
 
-  it('asks for the homes, the calendar pages, today’s daily and a /p/ link, and from 1 to 24 December today’s door in three languages', () => {
+  it('asks for the homes, the calendar pages, today’s daily and a /p/ link, and from 1 to 24 December today’s door in every language', () => {
     const paths = (today: string) => livePages(today).map((p) => p.path);
-    const common = ['/', '/nb/', '/es/', '/advent/', '/nb/julekalender/', '/es/calendario-de-adviento/'];
-    expect(paths('2026-11-26').slice(0, 7)).toEqual([...common, '/daily/2026-11-26']);
-    expect(paths('2026-11-26')[7]).toMatch(/^\/p\/[1-9.]{81}\?b=\w+&s=\d+$/);
-    expect(paths('2026-11-26')).toHaveLength(8);
-    expect(paths('2026-12-05').slice(8)).toEqual(['/advent/2026/5', '/nb/advent/2026/5', '/es/advent/2026/5']);
-    expect(paths('2026-12-24').slice(8)).toEqual(['/advent/2026/24', '/nb/advent/2026/24', '/es/advent/2026/24']);
-    expect(paths('2026-12-25')).toHaveLength(8);
+    const homes = ['/', '/nb/', '/es/', '/de/', '/fr/'];
+    const common = [...homes, '/advent/', '/nb/julekalender/', '/es/calendario-de-adviento/', '/de/adventskalender/', '/fr/calendrier-de-l-avent/'];
+    expect(paths('2026-11-26').slice(0, 11)).toEqual([...common, '/daily/2026-11-26']);
+    expect(paths('2026-11-26')[11]).toMatch(/^\/p\/[1-9.]{81}\?b=\w+&s=\d+$/);
+    expect(paths('2026-11-26')).toHaveLength(12);
+    expect(paths('2026-12-05').slice(12)).toEqual(['/advent/2026/5', '/nb/advent/2026/5', '/es/advent/2026/5', '/de/advent/2026/5', '/fr/advent/2026/5']);
+    expect(paths('2026-12-24').slice(12)).toEqual(['/advent/2026/24', '/nb/advent/2026/24', '/es/advent/2026/24', '/de/advent/2026/24', '/fr/advent/2026/24']);
+    expect(paths('2026-12-25')).toHaveLength(12);
     // a door carries its own picture; the homes and the calendar's page are not noindex, a share page is
     const dec5 = livePages('2026-12-05');
-    expect(dec5.slice(8).every((p) => p.ogImage === ogDoorPicture(5) && p.noindex)).toBe(true);
-    expect(dec5.slice(0, 6).every((p) => !p.noindex)).toBe(true);
-    expect(dec5.slice(6).every((p) => p.noindex)).toBe(true);
-    expect(dec5.slice(0, 3).map((p) => p.ogImage)).toEqual([`${SITE}/og-card.png`, `${SITE}/og-card.nb.png`, `${SITE}/og-card.es.png`]);
+    expect(dec5.slice(12).every((p) => p.ogImage === ogDoorPicture(5) && p.noindex)).toBe(true);
+    expect(dec5.slice(0, 10).every((p) => !p.noindex)).toBe(true);
+    expect(dec5.slice(10).every((p) => p.noindex)).toBe(true);
+    expect(dec5.slice(0, 5).map((p) => p.ogImage)).toEqual([`${SITE}/og-card.png`, `${SITE}/og-card.nb.png`, `${SITE}/og-card.es.png`, `${SITE}/og-card.de.png`, `${SITE}/og-card.fr.png`]);
   });
 
   it('finds a page that answers wrongly: not 200, a redirect, another og:image, noindex missing or where it should not be', async () => {
