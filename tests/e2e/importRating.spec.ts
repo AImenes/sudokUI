@@ -1296,14 +1296,20 @@ test.describe('on a phone whose share sheet takes files', () => {
   });
 });
 
+// the tick stands under the link on most phones (beside it only where a
+// phone is wide and the words short), so what lies nearest Load is the
+// tick there: the near miss is aimed between Load and whichever of the two
+// stands lowest, at each width, and under each of them
 for (const { name, use } of [
   { name: 'a click on a computer', use: { viewport: { width: 1280, height: 800 } } },
-  { name: 'a tap on a phone', use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true } }
-]) {
+  { name: 'a tap on a 360 px phone', use: { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true } },
+  { name: 'a tap on a 390 px phone', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
+  { name: 'a tap on a 412 px phone', use: { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true } }
+] as { name: string; use: { viewport: { width: number; height: number }; hasTouch?: boolean; isMobile?: boolean } }[]) {
   test.describe(name, () => {
     test.use(use);
 
-    test('that just misses Load, between it and the link over it, saves nothing, counts nothing and turns nothing; the link itself still saves', async ({ page }) => {
+    test('that just misses Load, between it and the link or the tick over it, saves nothing, counts nothing and turns nothing; the link itself still saves', async ({ page }) => {
       const { lines } = await watchApi(page);
       await start(page);
       await openImport(page);
@@ -1313,17 +1319,25 @@ for (const { name, use } of [
       page.on('download', (d) => downloads.push(d));
       const l = (await loadButton(page).boundingBox())!;
       const link = (await saveLink(page).boundingBox())!;
-      // the link kept a finger's reach and more from Load, which lies under it
-      const foot = link.y + link.height;
-      expect(l.y - foot).toBeGreaterThanOrEqual(32);
-      const x = link.x + link.width / 2;
-      expect(x).toBeGreaterThan(l.x);
-      expect(x).toBeLessThan(l.x + l.width);
-      // a pointer just over Load's edge and just under the link's words; a finger a little further from each
+      // the tick's whole target: its box and its words (the label a finger presses)
+      const site = (await dialog(page).locator('.import-site').boundingBox())!;
+      // each kept a finger's reach and more from Load, which lies under them
+      const foot = Math.max(link.y + link.height, site.y + site.height);
+      expect(l.y - (link.y + link.height)).toBeGreaterThanOrEqual(32);
+      expect(l.y - (site.y + site.height)).toBeGreaterThanOrEqual(32);
+      // a finger's target is a finger high, the tick's as the link's
+      if (use.hasTouch) for (const target of [link, site]) expect(target.height).toBeGreaterThanOrEqual(44);
+      // a pointer just over Load's edge and just under the lowest words; a finger a little further from each; under the link and under the tick
       const reach = use.hasTouch ? 10 : 2;
-      for (const y of [l.y - reach - 1, (l.y + foot) / 2, foot + reach]) {
-        if (use.hasTouch) await page.touchscreen.tap(x, y);
-        else await page.mouse.click(x, y);
+      for (const x of [link.x + link.width / 2, site.x + site.width / 2]) {
+        expect(x).toBeGreaterThan(l.x);
+        expect(x).toBeLessThan(l.x + l.width);
+        for (const y of [l.y - reach - 1, (l.y + foot) / 2, foot + reach]) {
+          if (use.hasTouch) await page.touchscreen.tap(x, y);
+          else await page.mouse.click(x, y);
+          // each press alone turns nothing (two that each turned the tick would leave it as it was)
+          await expect(tick(page)).toBeChecked();
+        }
       }
       await page.waitForTimeout(1500);
       expect(downloads).toEqual([]);
@@ -1445,6 +1459,7 @@ const placeOf = (modal: Locator, which: 'button' | 'stack') =>
     }
     const beside = e.left >= b.right - 0.5 && e.top < b.bottom;
     const link = which === 'stack' ? el.querySelector('.import-save')?.getBoundingClientRect() : undefined;
+    const site = which === 'stack' ? el.querySelector('.import-site')?.getBoundingClientRect() : undefined;
     const round = (n: number) => Math.round(n * 10) / 10;
     return {
       spills,
@@ -1464,6 +1479,8 @@ const placeOf = (modal: Locator, which: 'button' | 'stack') =>
       within: e.bottom <= read.bottom + 0.5,
       /** how far over Load the link ends (beside the board); how far under Load it starts (a zoomed phone) */
       linkFromLoad: link ? round(beside ? l.top - link.bottom : link.top - l.bottom) : null,
+      /** how far over Load the lowest thing to press ends, the link or, where it stands under the link, the tick (beside the board) */
+      lowestFromLoad: link && site && beside ? round(l.top - Math.max(link.bottom, site.bottom)) : null,
       broken,
       inside: Math.min(...lefts) >= area.left - 0.5 && Math.max(e.right, right) <= area.right + 0.5,
       sideways: document.documentElement.scrollWidth > window.innerWidth || m.scrollWidth > m.clientWidth,
@@ -1477,8 +1494,9 @@ type Place = Awaited<ReturnType<typeof placeOf>>;
 /**
  * The layout rule. Beside the board: hanging from the place's top, at the
  * place's one left edge (its gap right of the board), ending inside the
- * place, the button reaching the dialog's right edge, the link a finger's
- * reach and more over Load. On a zoomed phone: under the board, at the
+ * place, the button reaching the dialog's right edge, the link and the
+ * tick, whichever stands lowest, a finger's reach and more over Load. On
+ * a zoomed phone: under the board, at the
  * box's left edge, the button as wide as the dialog. Either way: words
  * whole, inside the button's edge and the dialog, nothing sideways.
  */
@@ -1495,6 +1513,7 @@ function holdsTheRule(p: Place, what: string, { zoomed = false } = {}) {
   expect(Math.abs(p.fromLeft), `${what}: at the one left edge (${p.fromLeft} px off)`).toBeLessThanOrEqual(0.5);
   if (what.endsWith('button')) expect(Math.abs(p.toRight), `${what}: reaches the dialog's right edge`).toBeLessThanOrEqual(0.5);
   if (p.linkFromLoad !== null && !zoomed) expect(p.linkFromLoad, `${what}: the link a finger's reach and more over Load`).toBeGreaterThanOrEqual(32);
+  if (p.lowestFromLoad !== null && !zoomed) expect(p.lowestFromLoad, `${what}: the lowest of the link and the tick a finger's reach and more over Load`).toBeGreaterThanOrEqual(32);
   expect(p.broken, `${what}: words whole`).toBe(0);
   expect(p.spills, `${what}: words inside the button's edge`).toBeLessThanOrEqual(0.5);
   expect(p.inside, `${what}: inside the dialog`).toBe(true);

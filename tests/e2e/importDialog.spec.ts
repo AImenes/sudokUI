@@ -777,6 +777,58 @@ for (const { width, height } of SCREENS) {
           expect((await lines(part)).broken, `"${await part.textContent()}": words whole`).toBe(0);
           if (width < 1000 && pressed) expect((await part.boundingBox())!.height, sel).toBeGreaterThanOrEqual(44);
         }
+        // whichever of the link and the tick stands lowest keeps a finger's reach and more free over Load, so a tap that just misses Load turns nothing
+        const loadTop = (await loadButton(page, lang).boundingBox())!.y;
+        for (const sel of ['.import-save', '.import-site']) {
+          const part = (await modal.locator(sel).boundingBox())!;
+          expect(loadTop - (part.y + part.height), `${sel} over Load`).toBeGreaterThanOrEqual(32);
+        }
+      });
+    });
+  }
+}
+
+// a short phone (an iPhone SE or 8 in Safari with its bars is 375x548, a
+// small Android 360x560, the smallest iPhone 320x568): the dialog may grow
+// to 16 px from the window's edges, so Load, its one filled button, shows
+// whole as the dialog opens, with nothing to scroll for; and still does
+// with a puzzle in the box and its rating revealed
+for (const { width, height } of [
+  { width: 320, height: 568 },
+  { width: 360, height: 560 },
+  { width: 375, height: 548 }
+]) {
+  for (const lang of ['en', 'nb', 'es'] as const) {
+    test.describe(`a short phone, ${width}x${height}, in ${lang}`, () => {
+      test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+      test('Load shows whole as the dialog opens, and with a puzzle pasted and its rating revealed, the dialog 16 px and more from the window’s edges', async ({ page }) => {
+        await camera(page, 'works');
+        await start(page, { lang });
+        await openImport(page, lang);
+        const modal = dialog(page, lang);
+        /** how much of Load lies outside what the dialog shows, in px (0: whole), and the dialog's room to the window's edges */
+        const shown = () =>
+          modal.evaluate((m) => {
+            const d = m.getBoundingClientRect();
+            const l = m.querySelector('.import-load')!.getBoundingClientRect();
+            const top = Math.max(d.top + m.clientTop, 0);
+            const foot = Math.min(d.top + m.clientTop + m.clientHeight, window.innerHeight);
+            return { cut: Math.max(0, Math.round(l.bottom - foot), Math.round(top - l.top)), scrolled: m.scrollTop, above: Math.round(d.top), below: Math.round(window.innerHeight - d.bottom) };
+          });
+        const open = await shown();
+        expect(open, 'as it opens').toMatchObject({ cut: 0, scrolled: 0 });
+        expect(open.above).toBeGreaterThanOrEqual(16);
+        expect(open.below).toBeGreaterThanOrEqual(16);
+        await expect(loadButton(page, lang)).toBeInViewport({ ratio: 1 });
+        await box(page, lang).fill(WAPO);
+        const reveal = modal.getByRole('button', { name: L[lang].reveal });
+        await expect(reveal).toBeVisible({ timeout: 15_000 });
+        expect(await shown(), 'a puzzle pasted').toMatchObject({ cut: 0, scrolled: 0 });
+        await reveal.tap();
+        await expect(modal.locator('.import-save-row:not(.waiting) .import-save')).toBeVisible({ timeout: 15_000 });
+        expect(await shown(), 'its rating revealed').toMatchObject({ cut: 0, scrolled: 0 });
+        await expect(loadButton(page, lang)).toBeInViewport({ ratio: 1 });
       });
     });
   }

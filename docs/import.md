@@ -79,10 +79,13 @@ menu row's Import says none.
 ### The place under the box
 
 One place (`.import-read`) stands 8 px under the box and Load 12 px under
-the place. The place is as high as the board it draws (112 px on a phone,
-136 px from 600 px; 136 px under 360 px, where the rating's Norwegian
-words take more lines), whatever it holds, so **Load never moves** and
-nothing in the dialog grows as its contents come and go:
+the place. The place is one height whatever it holds, so **Load never
+moves** and nothing in the dialog grows as its contents come and go: 128
+px on a phone, 16 px more than the 112 px board it draws, and 136 px from
+600 px, as high as its board there. Under 360 px the board is 96 px and
+the words beside it (Reveal's and the rating's) the label's size, so they
+take the lines they take on a wider phone and the place is 128 px there
+too:
 
 | The box holds | The place shows |
 | --- | --- |
@@ -133,9 +136,19 @@ nothing shows until "Reveal rating" is pressed, and then, until the
 dialog closes, each puzzle pasted shows its level and rating, the link
 that hands on the gauge's picture and the sudokui.app tick. It stands
 beside the board, hanging from the place's top, the stack where the
-button was. The link comes before the tick, so the tick is what lies
-nearest Load, and the link 32 px and more from it. On a phone Reveal, the
-link and the tick are each 44 px high (the link and the tick were 24).
+button was. On a phone Reveal, the link and the tick are each 44 px high
+(the link and the tick were 24), and the tick stands under the link
+wherever the two do not fit side by side, which is most phones and every
+phone in Norwegian and Spanish. So the tick is what lies nearest Load,
+and the place's height is set by it: the figure's line, the link and the
+tick take 106 px of the 128, and whichever of the link and the tick
+stands lowest ends 32 px and more over Load. A tap that just misses Load
+turns nothing and saves nothing.
+
+**A short phone.** The dialog may grow to 16 px from the window's edges,
+further than a dialog's 80% (`--modal-most`, as the Share dialog has), so
+Load shows whole as the dialog opens on a 375x548, a 360x560 and a
+320x568 window, with a puzzle pasted and its rating revealed too.
 
 What Load replaces is said as before, after the load: a game under way
 goes aside and its note says so.
@@ -188,12 +201,15 @@ The menu row's icon for Import is unchanged ([Open](#open)).
   languages); the board for a puzzle string, a pencil-mark grid, a
   sudokUI link with a position, another site's link; why a text is no
   puzzle; a day's address; the hand at 320, 360, 375, 390, 393, 412, 430
-  and 1280 px in the three languages; the three looks; a phone zoomed to
-  160 and 240 px.
+  and 1280 px in the three languages, the link and the tick a finger's
+  reach over Load at each; Load whole as the dialog opens on a short
+  phone (320x568, 360x560, 375x548, in the three languages); the three
+  looks; a phone zoomed to 160 and 240 px.
 - `tests/e2e/importRating.spec.ts`: the rating beside the board, Load's
   refusals coming and going, Load never moving and nothing growing, at
   320, 360, 412 and 1280 px and zoomed to 160, 180 and 240 px, in the
-  three languages.
+  three languages; a tap that just misses Load, under the link and under
+  the tick, at 360, 390 and 412 px and a click on a computer.
 - `tests/e2e/newGame.spec.ts`: the menu's own tiles.
 - `tests/importRead.test.ts`: `previewOf`, text by text.
 - `tests/telemetry.test.ts`: the privacy page's words on the camera and

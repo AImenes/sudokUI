@@ -2513,6 +2513,19 @@ html .assist-zone .zone-note.gone {
   margin-bottom: var(--gap-3);
 }
 
+/* the dialog may grow to 16 px from the window's edges, further than a
+   dialog's 80%, as the Share dialog may: a short phone (a 375x548 window,
+   a 320x568 one) then shows Load, its one filled button, as it opens,
+   without a scroll. (Under 320 px, a phone zoomed in, Load stands right
+   under the box and the dialog scrolls whatever its height: it keeps a
+   dialog's 80% there) */
+@media (min-width: 320px) {
+  .modal.import-dialog {
+    --modal-most: calc(100% - 32px);
+    max-height: var(--modal-most);
+  }
+}
+
 /* the box and what stands under it are a column: on a phone zoomed far
    in, Load changes places with what the box holds (below) */
 .import-text {
@@ -2536,14 +2549,18 @@ html .assist-zone .zone-note.gone {
   line-height: 20px;
 }
 
-/* the place over Load: as high as the board it draws, whatever it holds,
-   so Load never moves as its contents come and go (Dialogs.tsx,
-   ImportDialog) */
+/* the place over Load: one height whatever it holds, so Load never moves
+   as its contents come and go (Dialogs.tsx, ImportDialog). On a phone it
+   is 16 px higher than the board it draws: the rating's link and its
+   tick, each a finger high, stand under each other there (18 + 44 + 44),
+   and what stands lowest keeps a finger's reach, 32 px and more, free
+   over Load, so a tap that just misses Load turns nothing */
 .import-read {
   --preview: 112px;
+  --place: 128px;
   display: flex;
   gap: var(--gap-3);
-  min-height: var(--preview);
+  min-height: var(--place);
   margin-top: var(--gap-2);
 }
 
@@ -2745,10 +2762,12 @@ html .assist-zone .zone-note.gone {
   }
 }
 
-/* a desk: the board a size larger, where the dialog has the room */
+/* a desk: the board a size larger, where the dialog has the room, and
+   the place as high as the board */
 @media (min-width: 600px) {
   .import-read {
     --preview: 136px;
+    --place: 136px;
   }
 }
 
@@ -2759,19 +2778,28 @@ html .assist-zone .zone-note.gone {
   }
 }
 
-/* a narrow phone: beside the board the rating's words take more lines
-   (Norwegian's "Lagre vanskelighetsgrad som PNG" three), so the place is
-   as high as they need, and still one height whatever it holds; and the
-   quiet button gives its sides to its words, so "vanskelighetsgrad"
-   stays whole inside its edge */
+/* a narrow phone: the quiet button gives its sides to its words; and
+   where the board and its rating still stand beside each other (320 px
+   and up), the board is a size smaller and the words beside it the
+   label's size, the button's and the rating's alike: Norwegian's "Vis
+   vanskelighetsgrad" then stays on one line inside its edge, the figure
+   on one and "Lagre vanskelighetsgrad som PNG" on two, so the place is
+   the height it is on every phone and the tick keeps its reach over Load */
 @media (max-width: 359.98px) {
-  .import-read {
-    min-height: 136px;
-  }
-
   .import-reveal {
     padding-left: var(--gap-1);
     padding-right: var(--gap-1);
+  }
+}
+
+@media (min-width: 320px) and (max-width: 359.98px) {
+  .import-read {
+    --preview: 96px;
+  }
+
+  .import-reveal,
+  .import-stack {
+    font-size: var(--size-label);
   }
 }
 
