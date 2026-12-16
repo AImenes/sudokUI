@@ -9,721 +9,721 @@ const part: Pick<LearnLocale, 'categories' | 'levels' | 'bandLeads' | 'bandNotes
   "categories": {
     "Singles": {
       "label": categoryLabels["Singles"],
-      "note": "La base de toda resolución: una casilla con un solo número posible, o un número con una sola casilla posible."
+      "note": "Die Grundlage jeder Lösung: ein Feld mit nur einer möglichen Ziffer oder eine Ziffer mit nur einem möglichen Feld."
     },
     "Intersections": {
       "label": categoryLabels["Intersections"],
-      "note": "Donde una caja cruza una fila o una columna: si los candidatos de un número quedan confinados a la intersección, ese número se elimina del resto de la otra unidad."
+      "note": "Wo ein Block eine Zeile oder Spalte kreuzt: Liegen die Kandidaten einer Ziffer nur in der Schnittmenge, fällt die Ziffer im Rest der anderen Einheit weg."
     },
     "Subsets": {
       "label": categoryLabels["Subsets"],
-      "note": "N casillas que entre todas solo admiten N números dejan esos números bloqueados en ellas, tanto si el patrón está a la vista como si está oculto."
+      "note": "N Felder, die zusammen nur N Ziffern enthalten, sperren diese Ziffern ein, ob offen sichtbar oder versteckt."
     },
     "Basic Fish": {
       "label": categoryLabels["Basic Fish"],
-      "note": "Un número cuyas posiciones en N filas caen en las mismas N columnas (o al revés), lo que lo elimina del resto de esas líneas."
+      "note": "Eine Ziffer, deren Plätze in N Zeilen in dieselben N Spalten fallen (oder umgekehrt), wodurch sie im Rest dieser Linien wegfällt."
     },
     "Finned Fish": {
       "label": categoryLabels["Finned Fish"],
-      "note": "Un pez con candidatos de más: la aleta. Sigue funcionando, pero solo en las casillas que también ven la aleta."
+      "note": "Ein Fisch mit zusätzlichen Kandidaten, der Flosse. Er funktioniert trotzdem, aber nur für Felder, die auch die Flosse sehen."
     },
     "Complex Fish": {
       "label": categoryLabels["Complex Fish"],
-      "note": "Peces que usan cajas además de filas y columnas."
+      "note": "Fische, die neben Zeilen und Spalten auch Blöcke nutzen."
     },
     "Single Digit Patterns": {
       "label": categoryLabels["Single Digit Patterns"],
-      "note": "Cadenas cortas sobre un solo número, formadas por dos enlaces fuertes unidos por uno débil."
+      "note": "Kurze Ketten auf einer einzigen Ziffer, gebaut aus zwei Strong Links, die ein Weak Link verbindet."
     },
     "Wings": {
       "label": categoryLabels["Wings"],
-      "note": "Unas pocas casillas cuyos candidatos garantizan que una de ellas contiene un número concreto, así que toda casilla que las vea a todas pierde ese número."
+      "note": "Einige wenige Felder, deren Kandidaten garantieren, dass eines von ihnen eine bestimmte Ziffer enthält, sodass jedes Feld, das sie alle sieht, diese Ziffer verliert."
     },
     "Uniqueness": {
       "label": categoryLabels["Uniqueness"],
-      "note": "Patrones que darían al sudoku dos soluciones y que, por eso, no pueden aparecer en un sudoku que tiene exactamente una. Algunos jugadores los dejan de lado, porque se apoyan en que el sudoku tenga una sola solución; un ajuste los deja fuera de las pistas."
+      "note": "Muster, die dem Sudoku zwei Lösungen geben würden und deshalb in einem Sudoku mit genau einer Lösung nicht vorkommen können. Manche Spieler lassen sie beiseite, weil sie darauf bauen, dass das Sudoku nur eine Lösung hat; eine Einstellung nimmt sie aus den Hinweisen heraus."
     },
     "Chains and Loops": {
       "label": categoryLabels["Chains and Loops"],
-      "note": "Inferencias que se transmiten a lo largo de enlaces fuertes y débiles hasta que los dos extremos permiten concluir algo."
+      "note": "Inferenzen, die über Strong Links und Weak Links weitergereicht werden, bis die beiden Enden etwas entscheiden."
     },
     "Coloring": {
       "label": categoryLabels["Coloring"],
-      "note": "Los candidatos unidos por enlaces fuertes reciben dos colores: un color es verdadero por completo y el otro, falso por completo."
+      "note": "Kandidaten, die durch Strong Links verbunden sind, bekommen zwei Farben: Eine Farbe ist ganz wahr, die andere ganz falsch."
     },
     "Almost Locked Sets": {
       "label": categoryLabels["Almost Locked Sets"],
-      "note": "Grupos de casillas a un solo candidato de quedar bloqueados, que se combinan unos con otros."
+      "note": "Gruppen von Feldern, die einen Kandidaten zu viel haben, um gesperrt zu sein, gegeneinander ausgespielt."
     },
     "Miscellaneous": {
       "label": categoryLabels["Miscellaneous"],
-      "note": "Patrones poco frecuentes que no encajan en ninguna otra familia."
+      "note": "Seltene Muster, die in keine andere Familie passen."
     },
     "Last Resort": {
       "label": categoryLabels["Last Resort"],
-      "note": "Métodos basados en probar, para posiciones en las que ya no queda ningún patrón que encontrar."
+      "note": "Methoden durch Ausprobieren, für Positionen, in denen kein Muster mehr zu finden ist."
     }
   },
   "levels": levels,
   "bandLeads": {
-    "Beginner": "Un comienzo suave",
-    "Easy": "Tranquilo",
-    "Medium": "Las anotaciones ayudan",
-    "Hard": "Un truco o varios",
-    "Unfair": "Para expertos",
-    "Extreme": "Para expertos, y largo",
-    "Nightmare": "Lo más difícil que existe"
+    "Beginner": "Ein sanfter Einstieg",
+    "Easy": "Entspannt",
+    "Medium": "Notizen helfen",
+    "Hard": "Ein Trick oder mehrere",
+    "Unfair": "Für Experten",
+    "Extreme": "Für Experten, und lang",
+    "Nightmare": "Das Schwerste, was es gibt"
   },
   "bandNotes": {
-    "Beginner": "full houses y únicos sencillos",
-    "Easy": "solo únicos",
-    "Medium": "candidatos bloqueados y subconjuntos",
-    "Hard": "peces, wings, kites y rectángulos únicos",
-    "Unfair": "cadenas, ALS y peces con aletas",
-    "Extreme": "cadenas largas, coloreado y redes",
-    "Nightmare": "redes forzadas y Exocets"
+    "Beginner": "Full Houses und einfache Singles",
+    "Easy": "nur Singles",
+    "Medium": "Locked Candidates und Untermengen",
+    "Hard": "Fische, Wings, Kites und Unique Rectangles",
+    "Unfair": "Ketten, ALS und Fische mit Flossen",
+    "Extreme": "lange Ketten, Färben und Netze",
+    "Nightmare": "Forcing Nets und Exocets"
   },
   "rating": {
-    "summary": "sudokUI calcula la dificultad de un sudoku resolviéndolo como lo haría una persona. En cada paso usa la técnica más fácil que permite avanzar y suma los puntos de esa técnica. El total es la dificultad HoDoKu del sudoku.",
+    "summary": "sudokUI bewertet ein Sudoku, indem es das Sudoku so löst, wie ein Mensch es tun würde. Bei jedem Schritt nimmt es die leichteste Technik, die weiterhilft, und addiert deren Punkte. Die Summe ist die HoDoKu-Bewertung.",
     "points": [
       {
-        "title": "La técnica más fácil, primero",
-        "text": "Las técnicas se prueban en un orden fijo, desde los únicos hasta las redes forzadas, y se aplica la primera que funciona. Por eso la dificultad mide una ruta hecha con los pasos más fáciles disponibles, no la ruta más ingeniosa."
+        "title": "Die leichteste Technik zuerst",
+        "text": "Die Techniken werden in einer festen Reihenfolge probiert, von den Singles bis zu den Forcing Nets, und die erste, die funktioniert, wird angewendet. Die Bewertung misst daher einen Weg aus den leichtesten verfügbaren Schritten, nicht den raffiniertesten."
       },
       {
-        "title": "Puntos compatibles con HoDoKu",
-        "text": "Los puntos y el orden de búsqueda son los predeterminados de HoDoKu para todas las técnicas que ambos comparten; HoDoKu es el analizador de sudokus de referencia. Un Único desnudo cuesta 4; un X-Wing, 140; una Forcing Net, 700. El resolvedor de sudokUI también conoce técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa, con puntos cercanos a los de sus parientes más próximos. Usa Death Blossom, que HoDoKu tiene desactivada por defecto, y le faltan los peces Franken con aleta de HoDoKu. Así, la dificultad HoDoKu sigue la escala y las reglas de HoDoKu, pero en muchos sudokus no es el número que da el propio HoDoKu, y a veces tampoco el nivel."
+        "title": "Mit HoDoKu kompatible Punkte",
+        "text": "Punkte und Suchreihenfolge sind die Standardwerte von HoDoKu für jede Technik, die beide Programme kennen; HoDoKu ist das maßgebliche Programm zur Sudoku-Analyse. Ein Nackter Single kostet 4, ein X-Wing 140, ein Forcing Net 700. Der Löser von sudokUI kennt auch Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair und 3D Medusa, mit Punkten nahe bei ihren engsten Verwandten; er nutzt die Death Blossom, die bei HoDoKu standardmäßig ausgeschaltet ist, und ihm fehlen die Franken-Fische mit Flossen von HoDoKu. Die HoDoKu-Bewertung folgt also der Skala und den Regeln von HoDoKu, ist aber bei vielen Sudokus nicht die Zahl, die HoDoKu selbst ausgibt, und manchmal auch nicht die Stufe."
       },
       {
-        "title": "Por qué el número puede diferir del de HoDoKu",
-        "text": "La dificultad es la suma de los puntos de los pasos de la única ruta que sigue el resolvedor. Donde varios pasos valen los mismos puntos, el resolvedor puede tomar uno que hace más, como un bucle que coloca un número en lugar de uno que solo elimina candidatos, y un paso que hace más puede acortar la ruta. Así, el mismo sudoku puede tener aquí una dificultad más baja que en el propio HoDoKu. La dificultad que se muestra también sigue tu ajuste de unicidad: con las técnicas de unicidad desactivadas, se calcula sin ellas, tal como juegas tú."
+        "title": "Warum die Zahl von der in HoDoKu abweichen kann",
+        "text": "Die Bewertung zählt die Schritte des einen Wegs zusammen, den der Löser nimmt. Wo mehrere Schritte gleich viele Punkte wert sind, kann der Löser einen nehmen, der mehr bewirkt, etwa eine Schleife, die eine Ziffer setzt, statt einer, die nur Kandidaten streicht, und ein Schritt, der mehr bewirkt, kann den Weg verkürzen. Dasselbe Sudoku kann hier also niedriger bewertet werden als in HoDoKu selbst. Die angezeigte Bewertung folgt auch deiner Einstellung zur Eindeutigkeit: Sind die Eindeutigkeitstechniken ausgeschaltet, wird ein Sudoku ohne sie bewertet, so wie du es spielst."
       },
       {
-        "title": "Los cinco niveles de HoDoKu",
-        "text": "El nivel se fija como lo fija HoDoKu. Empieza en el nivel de la técnica más difícil de la ruta de resolución y sube un nivel cada vez mientras el total supere el límite del nivel: 800 para Fácil, 1000 para Medio, 1600 para Difícil y 1800 para Injusto. Extremo no tiene límite. Una ruta de resolución con un X-Wing hace el sudoku como mínimo Difícil, y un total de más de 1800 lo hace Extremo."
+        "title": "Die fünf Stufen von HoDoKu",
+        "text": "Die Stufe wird so bestimmt wie in HoDoKu. Sie beginnt bei der Stufe der schwersten Technik auf dem Lösungsweg und steigt dann um je eine Stufe, solange die Summe über der Grenze der Stufe liegt: 800 für Leicht, 1.000 für Mittel, 1.600 für Schwer und 1.800 für Unfair. Extrem hat keine Grenze. Ein Lösungsweg mit einem X-Wing macht ein Sudoku mindestens Schwer, und eine Summe über 1.800 macht es Extrem."
       },
       {
-        "title": "Principiante y Pesadilla",
-        "text": "Nueva partida también ofrece dos opciones más acotadas: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. Deciden qué sudokus te tocan, pero el nivel que muestra un sudoku sigue siendo uno de los cinco."
+        "title": "Anfänger und Albtraum",
+        "text": "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3.000. Sie bestimmen, welche Sudokus du bekommst; die Stufe, die ein Sudoku anzeigt, ist trotzdem eine der fünf."
       },
       {
-        "title": "Evalúa cualquier sudoku",
-        "text": "Importa un sudoku de 81 caracteres o escríbelo a mano. sudokUI comprueba primero que tiene exactamente una solución y después calcula su dificultad, antes de que empieces a jugar."
+        "title": "Jedes Sudoku bewerten",
+        "text": "Importiere ein Sudoku aus 81 Zeichen oder tippe eines von Hand ein. sudokUI prüft zuerst, ob es genau eine Lösung hat, und bewertet es dann, bevor du spielst."
       }
     ],
-    "solveTimeNote": "Referencias aproximadas a partir de los tiempos típicos que comunican los jugadores en línea, repartidas como se reparten los tiempos de resolución: la mayoría cerca del centro y una larga cola detrás. La marca de Clase mundial la fijan los jugadores de campeonato. Escribir tus propias anotaciones lleva más tiempo que usar candidatos automáticos, y el papel, más todavía, así que cada forma de resolver tiene su propia tabla. Los sudokus de Principiante y de Pesadilla tienen filas propias, así que las filas de Fácil y de Extremo son para el resto de esos niveles. Un sudoku en lo más alto de su nivel lleva más tiempo que uno en lo más bajo.",
+    "solveTimeNote": "Grobe Richtwerte aus den typischen Zeiten, die Spieler online angeben, so verteilt, wie Lösungszeiten sich verteilen: die meisten nahe der Mitte, dahinter ein langer Ausläufer. Die Marke für Weltklasse setzen Meisterschaftsspieler. Eigene Notizen zu schreiben dauert länger als mit Auto-Kandidaten, und auf Papier noch länger, deshalb hat jede Art zu lösen eine eigene Tabelle. Sudokus der Stufen Anfänger und Albtraum haben eigene Tabellenzeilen, die Zeilen für Leicht und Extrem gelten also für den Rest dieser Stufen. Ein Sudoku am oberen Ende seiner Stufe dauert länger als eines am unteren Ende.",
     "modes": {
-      "auto": "con candidatos automáticos",
-      "marks": "con tus propias anotaciones",
-      "paper": "en papel"
+      "auto": "mit Auto-Kandidaten",
+      "marks": "mit eigenen Notizen",
+      "paper": "auf Papier"
     }
   },
   "method": {
-    "name": "Cómo resuelven los mejores",
-    "title": "Cómo resolver un sudoku como los mejores | sudokUI",
-    "description": "Los campeones de sudoku no empiezan rellenando candidatos: buscan únicos, anotan solo pares seguros y suben de dificultad en orden fijo. Cómo entrenarlo.",
-    "h1": "Cómo resuelven el sudoku los mejores jugadores",
-    "lead": "Los jugadores más rápidos casi no escriben nada. Recorren la cuadrícula con la vista, anotan solo lo que es seguro y recurren a las anotaciones y a técnicas más difíciles solo cuando el sudoku los obliga. El orden en que trabajan es el orden que enseña sudokUI.",
+    "name": "So lösen die Besten",
+    "title": "Sudoku lösen wie die Besten | sudokUI",
+    "description": "Sudoku-Meister fangen nie mit Kandidaten an: Sie suchen Singles, notieren nur sichere Paare und nehmen schwerere Strategien in fester Reihenfolge dazu. So übst du das.",
+    "h1": "Wie die besten Sudoku-Spieler vorgehen",
+    "lead": "Die schnellsten Spieler schreiben fast nichts auf. Sie suchen mit den Augen, notieren nur, was sicher ist, und greifen erst dann zu Notizen und schwereren Techniken, wenn das Sudoku sie dazu zwingt. Die Reihenfolge, in der sie arbeiten, ist die Reihenfolge, die sudokUI lehrt.",
     "sections": [
       {
-        "heading": "Empieza sin escribir nada",
+        "heading": "Fang an, ohne etwas zu schreiben",
         "paragraphs": [
-          "Un jugador de competición coloca los diez primeros números antes de que un principiante haya terminado de escribir los candidatos. Toma un número cada vez y recorre la cuadrícula buscándolo: allí donde las filas y columnas en las que ya está dejan una sola casilla libre en una caja, hay un único oculto, y ahí lo coloca. Luego, el siguiente número. Este barrido cruzado resuelve por sí solo la mayor parte de un sudoku fácil, y funciona en papel, en el móvil, en cualquier sitio.",
-          "Una cuadrícula completa de candidatos es justo lo contrario. Cuesta minutos escribirla, esconde las pocas anotaciones que importan entre docenas que no importan, y cada colocación obliga a borrar. Los mejores jugadores nunca empiezan por ahí.",
-          "Una colocación no es el final de un barrido, sino el comienzo de otro más pequeño. Cada número colocado cambia su fila, su columna y su caja, así que el jugador rápido mira ahí primero: ¿ese número es ahora un único en una caja vecina? ¿La casilla que acaba de ocupar ha dejado un único en alguna de sus líneas? Solo entonces sigue el barrido con el siguiente número. Solo una pasada completa del 1 al 9 sin colocar nada indica que se han acabado los únicos."
+          "Ein Turnierspieler setzt die ersten zehn Ziffern, bevor ein Anfänger mit dem Eintragen der Kandidaten fertig ist. Er nimmt sich eine Ziffer nach der anderen vor und sucht das Spielfeld nach ihr ab: Wo immer die Zeilen und Spalten, in denen sie schon steht, in einem Block nur ein freies Feld übrig lassen, ist das ein Versteckter Single, und dort kommt sie hin. Dann die nächste Ziffer. Dieses Absuchen über Kreuz findet den Großteil eines leichten Sudokus ganz allein, und es funktioniert auf Papier, auf dem Handy, überall.",
+          "Ein Spielfeld voller Kandidaten ist das Gegenteil davon. Es kostet Minuten, sie alle einzutragen, es versteckt die wenigen Notizen, die zählen, zwischen Dutzenden, die nicht zählen, und jede Platzierung bedeutet Radieren. Die besten Spieler fangen nie dort an.",
+          "Eine Platzierung ist nicht das Ende einer Suche, sondern der Anfang einer kleineren. Jede gesetzte Ziffer verändert ihre Zeile, ihre Spalte und ihren Block, also schaut der schnelle Spieler zuerst dort: Ist diese Ziffer jetzt ein Single in einem Nachbarblock, und hat das gefüllte Feld irgendwo in seinen Linien einen Single hinterlassen? Erst dann geht die Suche mit der nächsten Ziffer weiter. Erst ein ganzer Durchgang von 1 bis 9, der nichts setzt, zeigt an, dass die Singles aufgebraucht sind."
         ]
       },
       {
-        "heading": "Anota solo los pares: la notación Snyder",
+        "heading": "Notiere nur Paare: die Snyder-Notation",
         "paragraphs": [
-          "Cuando a un número le quedan exactamente dos sitios en una caja, ni uno más, lo escriben pequeño en la esquina de las dos casillas. No se anota nada más. Estos pares de esquina, que llevan el nombre del campeón Thomas Snyder, quien hizo famosa la costumbre, son la materia prima de la siguiente etapa: dos notas de esquina en una misma fila de una caja forman un par puntero, dos números que comparten las mismas dos casillas forman un par oculto, y dos cajas cuyos pares se alinean son el comienzo de un X-Wing.",
-          "En sudokUI, el modo Esquina está pensado para esto: cada nota va en el sitio fijo de su número, el par sigue visible cuando seleccionas la casilla, y las pistas razonan a partir de tus anotaciones, no de una cuadrícula de candidatos que nunca escribiste."
+          "Hat eine Ziffer in einem Block genau zwei Plätze übrig, nicht mehr, schreiben die besten Spieler sie klein in die Ecke beider Felder. Sonst wird nichts notiert. Diese Eckpaare, benannt nach dem Meister Thomas Snyder, der die Gewohnheit bekannt gemacht hat, sind das Rohmaterial der nächsten Phase: Zwei Ecknotizen in derselben Zeile eines Blocks sind ein Pointing-Paar, zwei Ziffern, die sich dieselben zwei Felder teilen, sind ein Verstecktes Paar, und zwei Blöcke, deren Paare auf einer Linie liegen, sind der Anfang eines X-Wings.",
+          "In sudokUI ist der Modus Ecke genau dafür gebaut: Jede Notiz steht am festen Platz ihrer Ziffer, das Paar bleibt sichtbar, wenn das Feld ausgewählt ist, und Hinweise argumentieren mit deinen Notizen statt mit einem Spielfeld voller Kandidaten, die du nie geschrieben hast."
         ]
       },
       {
-        "heading": "El orden que pide el sudoku",
+        "heading": "Die Reihenfolge, die das Sudoku verlangt",
         "paragraphs": [
-          "Primero los únicos, hasta que no quede ninguno. Después los pares de caja, punteros y reclamantes, que no cuestan nada una vez puestas las notas de esquina. Luego los pares y tríos desnudos y ocultos en las líneas. Solo cuando todo eso se ha agotado rellenan los mejores jugadores los candidatos que faltan, y los rellenan en toda la cuadrícula a la vez, nunca casilla por casilla.",
-          "Con los candidatos puestos, la búsqueda se amplía: X-Wings, Skyscrapers y kites sobre un solo número; después, XY-Wings y W-Wings sobre casillas bivalor; después, cadenas. Es el mismo orden que sigue el resolvedor de sudokUI cuando calcula la dificultad de un sudoku, y por eso la guía de técnicas está ordenada así y una pista nombra la técnica más fácil que funciona, nunca una más difícil.",
-          "El orden es una escalera que se sube desde abajo cada vez, no una secuencia que se recorre una sola vez. Tras cualquier éxito en un peldaño más alto, sea un par puntero, un par oculto o un X-Wing, vuelve directamente a los únicos: una eliminación suele liberar un único, y ese único libera tres más. Nadie sigue buscando X-Wings mientras hay un único disponible. El resolvedor trabaja igual: después de cada paso vuelve a empezar por la técnica más fácil."
+          "Zuerst Singles, bis keiner mehr übrig ist. Dann die Paare in den Blöcken: Pointing und Claiming, die nichts kosten, sobald die Ecknotizen stehen. Dann Nackte und Versteckte Paare und Dreier in den Linien. Erst wenn all das ausgeschöpft ist, tragen die besten Spieler die übrigen Kandidaten ein, und zwar für das ganze Spielfeld auf einmal, nie Feld für Feld.",
+          "Mit den Kandidaten wird die Suche breiter: X-Wings, Skyscraper und Kites auf einer Ziffer, dann XY-Wings und W-Wings auf bivalenten Feldern, dann Ketten. Das ist dieselbe Reihenfolge, der der Löser von sudokUI folgt, wenn er ein Sudoku bewertet; deshalb ist der Technik-Leitfaden so sortiert, und deshalb nennt ein Hinweis die leichteste Technik, die funktioniert, nie eine schwerere.",
+          "Die Reihenfolge ist eine Leiter, die man jedes Mal von unten hinaufsteigt, keine Abfolge, die man einmal abgeht. Nach jedem Erfolg auf einer höheren Sprosse, ob Pointing-Paar, Verstecktes Paar oder X-Wing, geh direkt zurück zu den Singles: Eine Eliminierung macht oft einen Single frei, und dieser Single macht drei weitere frei. Niemand sucht weiter nach X-Wings, solange ein Single zu haben ist. Der Löser arbeitet genauso und fängt nach jedem Schritt wieder bei der leichtesten Technik an."
         ]
       },
       {
-        "heading": "Sudokus para expertos: candidatos y después enlaces",
+        "heading": "Sudokus für Experten: erst Kandidaten, dann Links",
         "paragraphs": [
-          "En los sudokus que publican las webs para expertos, la apertura es la misma, pero corta: los únicos se acaban pronto. A partir de ahí, los jugadores más fuertes piensan en enlaces más que en patrones con nombre. Un número con dos sitios en una unidad es un enlace fuerte; una casilla bivalor es un enlace fuerte entre dos números. Las cadenas de enlaces fuertes y débiles demuestran eliminaciones, y las técnicas con nombre, desde el X-Wing hasta la cadena de inferencias alternas, son todas casos particulares de una misma cadena. El coloreado es la misma idea, con pintura en lugar de flechas.",
-          "Los patrones de unicidad son el otro atajo de los expertos: un sudoku publicado tiene una sola solución, así que cualquier disposición que permitiera dos está prohibida, y la familia del rectángulo único convierte eso en eliminaciones en cuestión de segundos."
+          "Bei den Sudokus, die Expertenseiten veröffentlichen, ist die Eröffnung dieselbe, aber kurz: Die Singles gehen früh aus. Ab da denken die stärksten Spieler in Links statt in benannten Mustern. Eine Ziffer mit zwei Plätzen in einer Einheit ist ein Strong Link; ein bivalentes Feld ist ein Strong Link zwischen zwei Ziffern. Ketten aus Strong Links und Weak Links beweisen Eliminierungen, und die benannten Techniken vom X-Wing bis zur Alternating Inference Chain sind alle Sonderfälle einer einzigen Kette. Färben ist dieselbe Idee, mit Farbe statt Pfeilen.",
+          "Eindeutigkeitsmuster sind die andere Abkürzung der Experten: Ein veröffentlichtes Sudoku hat eine Lösung, also ist jede Anordnung verboten, die zwei zulassen würde, und die Familie der Unique Rectangles macht daraus in Sekunden Eliminierungen."
         ]
       },
       {
-        "heading": "La velocidad es reconocimiento",
+        "heading": "Tempo ist Wiedererkennen",
         "paragraphs": [
-          "El jugador más rápido en una dificultad dada no es el que escribe más deprisa, sino el que ve antes el patrón. Los campeones cuentan que ven un X-Wing como un lector ve una palabra, sin deletrearla. Eso se consigue repitiendo ese patrón concreto, y para eso está el modo de práctica: elige una técnica, recibe un sudoku que la necesita sin nada más difícil por medio, y encuentra el patrón como tu siguiente jugada, una y otra vez.",
-          "Dos hábitos mantienen bajos los tiempos. No deshagas el buen trabajo rellenando candidatos demasiado pronto, y no busques una técnica difícil mientras todavía haya una fácil disponible. En la guía, el orden «Las que más vale aprender» muestra qué técnicas compensa más practicar: las que se necesitan a menudo, ponderadas por lo que cuestan."
+          "Der schnellste Spieler bei einer bestimmten Schwierigkeit ist nicht der, der am schnellsten schreibt, sondern der, der das Muster zuerst sieht. Meister berichten, dass sie einen X-Wing sehen wie ein Leser ein Wort, ohne ihn zu buchstabieren. Das kommt vom Wiederholen genau dieses Musters, und dafür ist der Übungsmodus da: Wähle eine Technik, und du bekommst ein Sudoku, das sie braucht, ohne dass etwas Schwereres im Weg steht; dort triffst du das Muster als allernächsten Zug, immer wieder.",
+          "Zwei Gewohnheiten halten die Zeit niedrig. Mach gute Arbeit nicht zunichte, indem du die Kandidaten zu früh einträgst, und such nicht nach einer schweren Technik, solange noch eine leichte zu haben ist. Die Sortierung „Am lohnendsten“ im Leitfaden zeigt, welche Techniken sich am meisten zu üben lohnen: die, die oft gebraucht werden, gewichtet danach, wie viel sie kosten."
         ]
       },
       {
-        "heading": "Cómo entrenarlo aquí",
+        "heading": "So übst du es hier",
         "paragraphs": [
-          "Las partidas nuevas empiezan con los candidatos automáticos desactivados, como empezaría un campeón; la excepción es un sudoku de práctica que salta directamente a su técnica. Usa las notas de esquina para los pares Snyder y deja el resto en blanco. Cuando te atasques, Explorar muestra todas las técnicas que funcionan en esa posición exacta con tus propias anotaciones, así que aprendes lo que se te pasó y no lo que habría mostrado una cuadrícula de candidatos. Explorar cuenta como ayuda, igual que todo lo demás del cuadro Ayuda: si terminas sin usar nada de ello, la partida cuenta como resuelta sin ayuda."
+          "Neue Spiele beginnen mit ausgeschalteten Auto-Kandidaten, so wie ein Meister anfangen würde; die Ausnahme ist ein Übungssudoku, das direkt zu seiner Technik springt. Nutze Ecknotizen für die Snyder-Paare und lass den Rest leer. Wenn du feststeckst, zeigt Analyse jede Technik, die genau in dieser Position mit deinen eigenen Notizen funktioniert; so lernst du, was du übersehen hast, und nicht, was ein Spielfeld voller Kandidaten gezeigt hätte. Analyse zählt als Hilfe, wie alles andere im Bereich Hilfen: Kommst du ohne all das ans Ziel, zählt das Ergebnis als ohne Hilfe gelöst."
         ]
       }
     ]
   },
   "landings": {
     "/daily-sudoku/": {
-      "name": "Sudoku diario",
-      "title": "Sudoku diario gratis: el mismo para todo el mundo | sudokUI",
-      "description": "Un sudoku nuevo cada día, igual para todos los jugadores del mundo. Gratis, sin cuenta ni anuncios. Resuelve el sudoku del día y compara tiempos con amigos.",
-      "h1": "Sudoku diario",
-      "lead": "Un sudoku nuevo cada día, idéntico para todos los jugadores del mundo. Resuélvelo y compara tiempos con amigos que han jugado exactamente el mismo tablero.",
+      "name": "Sudoku des Tages",
+      "title": "Sudoku des Tages: kostenlos und für alle gleich | sudokUI",
+      "description": "Jeden Tag ein neues Sudoku, gleich für alle Spieler der Welt. Kostenlos, ohne Konto, ohne Werbung. Spiele das Sudoku des Tages und vergleiche Zeiten mit Freunden.",
+      "h1": "Sudoku des Tages",
+      "lead": "Jeden Tag ein neues Sudoku, gleich für alle Spieler der Welt. Löse es und vergleiche dann deine Zeit mit Freunden, die genau dasselbe Spielfeld gespielt haben.",
       "sections": [
         {
-          "heading": "Cómo funciona",
+          "heading": "So funktioniert es",
           "paragraphs": [
-            "Se publica un sudoku para cada día, el mismo tablero para todos, sin ninguna cuenta. A medianoche, hora local, se abre uno nuevo. Al terminar, puedes enviar tu tiempo y ver cómo quedas frente a todos los demás que lo han jugado: cuántos lo resolvieron, la mediana y la proporción a la que has superado."
+            "Für jeden Tag erscheint ein Sudoku, dasselbe Spielfeld für alle, ganz ohne Konto. Um Mitternacht deiner Ortszeit wird ein neues freigeschaltet. Wenn du fertig bist, kannst du deine Zeit einreichen und sehen, wie du im Vergleich zu allen anderen abschneidest, die es gespielt haben: wie viele es gelöst haben, den Median und den Anteil der Spieler, die langsamer waren als du."
           ]
         },
         {
-          "heading": "¿Qué dificultad tiene?",
+          "heading": "Wie schwer ist es?",
           "paragraphs": [
-            "El sudoku del día suele ser Medio o Difícil. Su nivel y su dificultad HoDoKu se muestran en la barra superior, como en cualquier otro sudoku."
+            "Das Sudoku des Tages ist meist Mittel oder Schwer. Seine Schwierigkeitsstufe und seine HoDoKu-Bewertung stehen in der oberen Leiste, wie bei jedem anderen Sudoku."
           ]
         },
         {
-          "heading": "Una carrera justa",
+          "heading": "Ein faires Rennen",
           "paragraphs": [
-            "El sudoku del día empieza con los candidatos automáticos desactivados para todos. Si terminas sin usar nada del cuadro Ayuda, como las pistas, las revisiones o los candidatos automáticos, la partida cuenta como resuelta sin ayuda.",
-            "Al terminar, el botón «Reta a un amigo» abre el menú de compartir del móvil o la tableta con un mensaje con tu tiempo y un enlace al sudoku del día; en un ordenador, o donde no hay menú de compartir, copia el mensaje para que lo pegues."
+            "Das Sudoku des Tages beginnt für alle mit ausgeschalteten Auto-Kandidaten. Löst du es ohne etwas aus dem Bereich Hilfen, etwa Hinweise, Prüfen oder Auto-Kandidaten, zählt das Ergebnis als ohne Hilfe gelöst.",
+            "Wenn du fertig bist, öffnet die Schaltfläche „Freunde herausfordern“ das Teilen-Menü deines Handys oder Tablets mit einer Nachricht, die deine Zeit und einen Link zum Sudoku des Tages enthält; auf einem Computer, oder wo es kein Teilen-Menü gibt, wird die Nachricht kopiert, damit du sie einfügen kannst."
           ]
         }
       ],
-      "cta": "Juega al sudoku del día",
+      "cta": "Sudoku des Tages spielen",
       "related": [
-        "Cómo se calcula la dificultad HoDoKu",
-        "Todas las técnicas explicadas"
+        "So funktioniert die HoDoKu-Bewertung",
+        "Alle Techniken erklärt"
       ]
     },
     "/sudoku-solver/": {
-      "name": "Resolvedor de sudokus",
-      "title": "Resolver sudoku paso a paso, con explicaciones | sudokUI",
-      "description": "Introduce cualquier sudoku y míralo resuelto paso a paso: cada técnica con su nombre, dibujada en el tablero y explicada. Gratis, privado y sin conexión.",
-      "h1": "Un resolvedor de sudokus que explica cada paso",
-      "lead": "Introduce cualquier sudoku y sudokUI lo resuelve como lo haría una persona: una técnica cada vez, con su nombre, dibujada en el tablero y explicada con palabras.",
+      "name": "Sudoku-Löser",
+      "title": "Sudoku-Löser, der jeden Schritt erklärt | sudokUI",
+      "description": "Gib ein beliebiges Sudoku ein und sieh, wie es Schritt für Schritt gelöst wird: jede Technik benannt, auf dem Spielfeld gezeigt und erklärt. Kostenlos, privat, offline.",
+      "h1": "Ein Sudoku-Löser, der jeden Schritt erklärt",
+      "lead": "Gib ein beliebiges Sudoku ein, und sudokUI löst es so, wie ein Mensch es tun würde: eine benannte Technik nach der anderen, auf dem Spielfeld gezeigt und in Worten erklärt.",
       "sections": [
         {
-          "heading": "Introduce tu sudoku",
+          "heading": "Gib dein Sudoku ein",
           "paragraphs": [
-            "Elige Importar y pega el sudoku como 81 caracteres (números, con puntos o ceros para las casillas vacías), o elige Nuevo y luego Personalizado, y escribe los números dados en el tablero. sudokUI comprueba que el sudoku tiene exactamente una solución antes de empezar."
+            "Wähle Importieren und füge das Sudoku als 81 Zeichen ein (Ziffern, mit Punkten oder Nullen für leere Felder), oder wähle Neu, dann Eigenes Sudoku, und tippe die Vorgaben auf das Spielfeld. sudokUI prüft, ob das Sudoku genau eine Lösung hat, bevor es beginnt."
           ]
         },
         {
-          "heading": "Mira la ruta de resolución completa",
+          "heading": "Sieh den ganzen Lösungsweg",
           "paragraphs": [
-            "Pasos muestra todos los pasos de una solución completa, con la técnica más fácil primero, y marca el paso más costoso como paso clave. Haz clic en cualquier paso para llevar el tablero a la posición justo anterior."
+            "Schritte listet jeden Schritt einer vollständigen Lösung auf, jeweils mit der leichtesten Technik zuerst, und markiert den teuersten Schritt als Knackpunkt. Klicke auf einen Schritt, um das Spielfeld auf die Position direkt davor zu setzen."
           ]
         },
         {
-          "heading": "O avanza paso a paso",
+          "heading": "Oder geh Schritt für Schritt vor",
           "paragraphs": [
-            "Pista nombra primero la siguiente técnica, después la muestra en el tablero con una explicación y, por último, la aplica si quieres. Explorar muestra todas las técnicas que funcionan en la posición actual, no solo la más fácil, y Revisar marca los números incorrectos."
+            "Hinweis nennt zuerst die nächste Technik, zeigt sie dann mit einer Erklärung auf dem Spielfeld und wendet sie zuletzt an, wenn du willst. Analyse listet jede Technik auf, die in der aktuellen Position funktioniert, nicht nur die leichteste, und Prüfen markiert falsche Ziffern."
           ]
         },
         {
-          "heading": `${COUNTS.implemented} técnicas, verificadas automáticamente`,
+          "heading": `${COUNTS.implemented} Techniken, maschinell geprüft`,
           "paragraphs": [
-            `El resolvedor conoce ${COUNTS.implemented} técnicas, desde el Único desnudo hasta el Exocet y las Forcing Nets. Cada pista se comprueba con la solución real del sudoku antes de mostrarse.`
+            `Der Löser kennt ${COUNTS.implemented} Techniken, vom Nackten Single bis zum Exocet und den Forcing Nets. Jeder Hinweis wird mit der echten Lösung des Sudokus abgeglichen, bevor er erscheint.`
           ]
         },
         {
-          "heading": "Privado y sin conexión",
+          "heading": "Privat und offline",
           "paragraphs": [
-            "Todo funciona en tu dispositivo. No hay cuenta ni publicidad, no se sube nada, y la app sigue funcionando sin conexión una vez cargada."
+            "Alles läuft auf deinem Gerät. Es gibt kein Konto, keine Werbung und keinen Upload, und die App funktioniert nach dem Laden auch ohne Verbindung weiter."
           ]
         }
       ],
-      "cta": "Abre el resolvedor",
-      "puzzleBox": "Resolver este sudoku",
+      "cta": "Löser öffnen",
+      "puzzleBox": "Dieses Sudoku lösen",
       "related": [
-        "Todas las técnicas explicadas",
-        "Cómo se calcula la dificultad HoDoKu"
+        "Alle Techniken erklärt",
+        "So funktioniert die HoDoKu-Bewertung"
       ]
     },
     "/hodoku/": {
       "name": "HoDoKu",
-      "title": "Sudoku: dificultad como en HoDoKu, en tu navegador | sudokUI",
-      "description": "sudokUI mide la dificultad de cada sudoku y lo explica con los puntos y el orden de HoDoKu, en cualquier navegador: móvil, tableta, Mac o PC, sin conexión.",
-      "h1": "Dificultad compatible con HoDoKu, en tu navegador",
-      "lead": "sudokUI mide la dificultad de los sudokus y los explica como lo hace HoDoKu, sin instalar nada. Funciona en cualquier navegador, en el móvil, la tableta o el ordenador, y sigue funcionando sin conexión.",
+      "title": "HoDoKu-kompatible Sudoku-Bewertung im Browser | sudokUI",
+      "description": "sudokUI bewertet und erklärt Sudokus mit den Technikpunkten und der Suchreihenfolge von HoDoKu, in jedem Browser: Handy, Tablet, Mac oder PC. Ohne Installation, offline.",
+      "h1": "HoDoKu-kompatible Bewertungen, in deinem Browser",
+      "lead": "sudokUI bewertet und erklärt Sudokus so wie HoDoKu, ohne dass du etwas installieren musst. Es läuft in jedem Browser, auf Handy, Tablet oder Computer, und funktioniert auch offline weiter.",
       "sections": [
         {
-          "heading": "Qué es HoDoKu",
+          "heading": "Was HoDoKu ist",
           "paragraphs": [
-            "HoDoKu es un programa gratuito de Bernhard Hobiger para generar, resolver, practicar y analizar sudokus, escrito en Java y publicado bajo la GPLv3. Su catálogo de técnicas y sus puntuaciones se convirtieron en una referencia habitual para medir la dificultad de un sudoku. La última versión, la 2.2, es de 2012."
+            "HoDoKu ist ein kostenloses Programm von Bernhard Hobiger zum Erzeugen, Lösen, Üben und Analysieren von Sudokus, geschrieben in Java und veröffentlicht unter der GPLv3. Sein Technikkatalog und seine Punkte wurden zu einer verbreiteten Referenz, um die Schwierigkeit von Sudokus zu bewerten. Die neueste Version, 2.2, stammt aus dem Jahr 2012."
           ]
         },
         {
-          "heading": "Qué comparte sudokUI con HoDoKu",
+          "heading": "Was sudokUI mit HoDoKu gemeinsam hat",
           "paragraphs": [
-            "sudokUI usa los puntos y el orden de búsqueda predeterminados de HoDoKu para todas las técnicas que ambos comparten, y calcula la dificultad de un sudoku de la misma manera: lo resuelve con la primera técnica que funciona en cada paso y suma los puntos. El total es la dificultad HoDoKu.",
-            "Los cinco niveles también son los de HoDoKu, con sus mismos límites: Fácil (800), Medio (1000), Difícil (1600), Injusto (1800) y Extremo sin límite. El nivel de un sudoku es el más alto entre los de las técnicas de su ruta de resolución, subido mientras su dificultad HoDoKu supere el límite, como en HoDoKu."
+            "sudokUI verwendet die Standardpunkte und die Suchreihenfolge von HoDoKu für jede Technik, die beide kennen, und bewertet ein Sudoku auf dieselbe Weise: Es löst das Sudoku bei jedem Schritt mit der ersten Technik, die funktioniert, und zählt die Punkte zusammen. Die Summe ist die HoDoKu-Bewertung.",
+            "Auch die fünf Schwierigkeitsstufen sind die von HoDoKu, mit den Grenzen von HoDoKu: Leicht (800), Mittel (1.000), Schwer (1.600), Unfair (1.800) und Extrem ohne Grenze. Die Stufe eines Sudokus ist die höchste Stufe aller Techniken auf seinem Lösungsweg, angehoben, solange seine Bewertung über der Grenze liegt, wie in HoDoKu."
           ]
         },
         {
-          "heading": "En qué se diferencian",
+          "heading": "Wo sie sich unterscheiden",
           "paragraphs": [
-            "sudokUI es un proyecto independiente y no tiene relación con HoDoKu.",
-            "Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, con puntos cercanos a los de sus parientes más próximos, y deja fuera algunas de HoDoKu, como los peces Franken con aleta, los peces mutantes y los peces Kraken, y usa Death Blossom, que HoDoKu tiene desactivada por defecto. En muchos sudokus entra en juego algo de esto, y entonces la ruta, la dificultad y a veces el nivel pueden ser distintos de los de HoDoKu.",
-            "Nueva partida también ofrece dos opciones más acotadas que HoDoKu no tiene: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. El nivel de un sudoku siempre es uno de los cinco de HoDoKu."
+            "sudokUI ist ein unabhängiges Projekt und steht in keiner Verbindung zu HoDoKu.",
+            "Es ergänzt Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon und Exocet, mit Punkten nahe bei ihren engsten Verwandten, lässt einige Techniken von HoDoKu weg, etwa Franken-Fische mit Flossen, Mutant- und Kraken-Fische, und nutzt die Death Blossom, die bei HoDoKu standardmäßig ausgeschaltet ist. Bei vielen Sudokus kommt etwas davon ins Spiel, und dann können der Lösungsweg, die Bewertung und manchmal auch die Stufe von denen in HoDoKu abweichen.",
+            "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen, die HoDoKu nicht hat: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3.000. Die Stufe eines Sudokus ist immer eine der fünf von HoDoKu."
           ]
         },
         {
-          "heading": "El mismo sudoku en los dos",
+          "heading": "Dasselbe Sudoku in beiden",
           "paragraphs": [
-            "Un sudoku escrito como 81 caracteres funciona en los dos programas. Pégalo en la ventana Importar de sudokUI para ver su dificultad, su ruta de resolución completa y todas las técnicas disponibles en cualquier posición."
+            "Ein Sudoku, das als 81 Zeichen geschrieben ist, funktioniert in beiden Programmen. Füge es in sudokUI unter Importieren ein, um seine Bewertung, seinen vollständigen Lösungsweg und jede Technik zu sehen, die in irgendeiner Position zur Verfügung steht."
           ]
         }
       ],
-      "cta": "Abre sudokUI",
+      "cta": "sudokUI öffnen",
       "related": [
-        "Cómo se calcula la dificultad HoDoKu",
-        "Puntuación de cada técnica",
-        "La web de HoDoKu"
+        "So funktioniert die HoDoKu-Bewertung",
+        "Punkte jeder Technik",
+        "Die Website von HoDoKu"
       ]
     }
   },
   "glossaryGroups": {
-    "The board": "El tablero",
-    "Notation": "Notación",
-    "Basic logic": "Lógica básica",
-    "Links and chains": "Enlaces y cadenas",
-    "Fish": "Peces",
-    "Wings and other patterns": "Wings y otros patrones",
-    "Uniqueness": "Unicidad",
-    "Solving and rating": "Resolución y dificultad"
+    "The board": "Das Spielfeld",
+    "Notation": "Notation",
+    "Basic logic": "Grundlegende Logik",
+    "Links and chains": "Links und Ketten",
+    "Fish": "Fische",
+    "Wings and other patterns": "Wings und andere Muster",
+    "Uniqueness": "Eindeutigkeit",
+    "Solving and rating": "Lösen und Bewerten"
   },
   "intuition": {
-    "lead": "El catálogo de sudokUI recoge 80 técnicas. Por debajo de todas ellas hay tres ideas y una promesa que hace el propio sudoku. Aprende las ideas y cada nombre se convertirá en una forma nueva de algo que ya conoces. Aquí cada idea se explica dos veces: una con rigor, y otra como se la explicarías a un niño de 12 años.",
+    "lead": `Der Katalog von sudokUI nennt ${COUNTS.catalogued} Techniken. Darunter liegen drei Ideen und ein Versprechen, das das Sudoku selbst gibt. Lerne die Ideen, und jeder Name wird zu einer neuen Form von etwas, das du schon kennst. Jede Idee wird hier zweimal erklärt: einmal gründlich und einmal so, wie du sie einem 12-Jährigen erklären würdest.`,
     "parts": {
       "rule": {
-        "nav": "La regla",
-        "heading": "La única regla",
-        "intro": "Cada fila, cada columna y cada caja contiene cada número exactamente una vez. Todo lo demás se deduce de esa frase."
+        "nav": "Die Regel",
+        "heading": "Die eine Regel",
+        "intro": "Jede Zeile, jede Spalte und jeder Block enthält jede Ziffer genau einmal. Alles andere folgt aus diesem Satz."
       },
       "locked": {
-        "nav": "Conjuntos bloqueados",
-        "heading": "Conjuntos bloqueados: lo que tiene que caber",
-        "intro": "El primer motor. Cuando varias cosas tienen que caber en exactamente tantos sitios como cosas hay, ocupan esos sitios por completo, y ahí no puede ir nada más."
+        "nav": "Gesperrte Mengen",
+        "heading": "Gesperrte Mengen: was hineinpassen muss",
+        "intro": "Der erste Motor. Wenn einige Dinge in genau so viele Plätze passen müssen, wie es Dinge sind, füllen sie diese Plätze ganz aus, und nichts anderes kann dorthin."
       },
       "almost": {
-        "nav": "Casi bloqueados",
-        "heading": "Casi bloqueados: uno de más",
-        "intro": "El segundo motor. Un grupo al que solo le sobra un número para estar bloqueado es casi tan útil como uno bloqueado, porque lo que le impide bloquearse tiene que ocurrir en un sitio que puedes señalar."
+        "nav": "Fast gesperrt",
+        "heading": "Fast gesperrt: eins zu viel",
+        "intro": "Der zweite Motor. Eine Gruppe, die nur eine Ziffer davon entfernt ist, gesperrt zu sein, ist fast so nützlich wie eine gesperrte, denn was sie verdirbt, muss an einer Stelle passieren, auf die du zeigen kannst."
       },
       "chains": {
-        "nav": "Cadenas",
-        "heading": "Cadenas: si no es esto, es aquello",
-        "intro": "El tercer motor, y el paraguas bajo el que caben la mayoría de los demás. Una cadena pasa una inferencia de candidato en candidato hasta que sus dos extremos coinciden en algo."
+        "nav": "Ketten",
+        "heading": "Ketten: wenn nicht dies, dann das",
+        "intro": "Der dritte Motor und der Schirm über den meisten anderen. Eine Kette reicht eine Inferenz von Kandidat zu Kandidat weiter, bis sich ihre beiden Enden in etwas einig sind."
       },
       "unique": {
-        "nav": "Una solución",
-        "heading": "La promesa: una sola solución",
-        "intro": "Una rama aparte, con su propia lógica. Un sudoku válido tiene exactamente una solución, y esa promesa es en sí misma un indicio."
+        "nav": "Eine Lösung",
+        "heading": "Das Versprechen: eine Lösung",
+        "intro": "Ein Seitenzweig mit eigener Logik. Ein ordentliches Sudoku hat genau eine Lösung, und dieses Versprechen ist selbst ein Anhaltspunkt."
       },
       "sets": {
-        "nav": "En el fondo",
-        "heading": "Lo que hay debajo de todo",
-        "intro": "Los tres motores resultan ser una sola idea de recuento, vista con distinta fuerza."
+        "nav": "Darunter",
+        "heading": "Was unter allem liegt",
+        "intro": "Die drei Motoren erweisen sich als eine einzige Zählidee, in unterschiedlicher Stärke betrachtet."
       },
       "names": {
-        "nav": "Nombres e historia",
-        "heading": "Por qué los nombres son un lío",
-        "intro": "Muchos de estos nombres vienen de foros de internet de hacia 2005, antes de que nadie uniera las técnicas en una sola teoría. Se quedaron porque eran fáciles de recordar y se usaban mucho, no porque fueran sistemáticos."
+        "nav": "Namen und Geschichte",
+        "heading": "Warum die Namen ein Durcheinander sind",
+        "intro": "Viele dieser Namen stammen aus Internetforen um 2005, bevor jemand die Techniken zu einer Theorie verbunden hatte. Sie blieben, weil sie einprägsam und weit verbreitet waren, nicht weil sie systematisch waren."
       },
       "fast": {
-        "nav": "Ganar velocidad",
-        "heading": "Ganar velocidad",
-        "intro": "Saber a qué idea pertenece un patrón es lo que convierte decenas de nombres en un puñado de hábitos."
+        "nav": "Schneller werden",
+        "heading": "Schneller werden",
+        "intro": "Zu wissen, zu welcher Idee ein Muster gehört, macht aus Dutzenden Namen eine Handvoll Gewohnheiten."
       }
     },
     "sections": {
       "two-facts": {
-        "heading": "Dos hechos en una regla",
+        "heading": "Zwei Tatsachen in einer Regel",
         "paragraphs": [
-          "Exactamente una vez son dos promesas. Al menos una vez: si a un número solo le quedan dos sitios en una unidad, va en uno de ellos. Como mucho una vez: dos candidatos del mismo número en casillas que se ven, porque comparten fila, columna o caja, no pueden ser verdaderos los dos. Una casilla hace las mismas dos promesas: contiene al menos un número, y como mucho uno.",
-          "Cuando quedan exactamente dos opciones, dos sitios para un número en una unidad o dos candidatos en una casilla, al primer tipo de hecho, el de al menos una vez, se le llama enlace fuerte; el segundo tipo, el de como mucho una vez, es un enlace débil. Casi todas las técnicas de este sitio, desde el Único oculto hasta la Forcing Net, combinan estos dos hechos hasta descartar un candidato o forzar un número. Solo las técnicas de unicidad añaden un hecho propio, como verás más abajo.",
-          "Hay dos maneras de hacer la pregunta. Pregúntale a una casilla qué números puede contener todavía, o pregúntale a un número dónde puede ir todavía dentro de una unidad. La primera manera encuentra los patrones desnudos; la segunda, los ocultos, y los buenos jugadores pasan de una a otra sin pensarlo."
+          "Genau einmal sind zwei Versprechen. Mindestens einmal: Hat eine Ziffer in einer Einheit nur noch zwei Plätze, steht sie auf einem davon. Höchstens einmal: Zwei Kandidaten derselben Ziffer in Feldern, die einander sehen, weil sie eine Zeile, eine Spalte oder einen Block teilen, können nicht beide wahr sein. Ein Feld gibt dieselben zwei Versprechen: Es enthält mindestens eine Ziffer und höchstens eine.",
+          "Wenn genau zwei Möglichkeiten übrig sind, zwei Plätze für eine Ziffer in einer Einheit oder zwei Kandidaten in einem Feld, nennen Spieler die erste Art einen Strong Link; die zweite Art ist ein Weak Link. Fast jede Technik auf dieser Seite, vom Versteckten Single bis zum Forcing Net, kombiniert diese beiden Tatsachen, bis ein Kandidat ausgeschlossen oder eine Ziffer erzwungen ist. Nur die Eindeutigkeitstechniken fügen eine eigene Tatsache hinzu, weiter unten.",
+          "Es gibt zwei Arten, die Frage zu stellen. Frag ein Feld, welche Ziffern es noch enthalten kann, oder frag eine Ziffer, wohin sie in einer Einheit noch kann. Die erste Art findet die nackten Muster, die zweite die versteckten, und gute Spieler wechseln ohne Nachdenken zwischen beiden."
         ],
-        "eli12": "Imagina que una fila es un equipo de nueve jugadores con las camisetas del 1 al 9, y que no hay dos jugadores con la misma camiseta. Si solo dos jugadores pueden llevar la camiseta del 7, uno de ellos la lleva. Además, si un jugador lleva la camiseta del 7, nadie más del equipo puede llevarla. En eso consiste todo el juego. Casi todos los trucos ingeniosos son esas dos ideas, encadenadas una tras otra."
+        "eli12": "Stell dir eine Zeile als Mannschaft aus neun Spielern mit den Trikots 1 bis 9 vor, und keine zwei Spieler haben dasselbe Trikot. Wenn nur zwei Spieler überhaupt das Trikot 7 tragen können, trägt es einer von ihnen. Und wenn ein Spieler das Trikot 7 trägt, kann es niemand sonst in der Mannschaft tragen. Das ist das ganze Spiel. Fast jeder schlaue Trick besteht aus diesen beiden Gedanken, aneinandergereiht."
       },
       "singles": {
-        "heading": "Únicos: una cosa, un sitio",
+        "heading": "Singles: ein Ding, ein Platz",
         "paragraphs": [
-          "Un Único desnudo es una casilla a la que le queda un solo candidato: un sitio, un número. Un Único oculto es un número al que le queda un solo sitio en una unidad. Son los conjuntos bloqueados más pequeños que existen, vistos desde las dos direcciones: pregúntale a la casilla o pregúntale al número. Un Full House, la última casilla vacía de una unidad, es las dos cosas a la vez."
+          "Ein Nackter Single ist ein Feld mit nur noch einem Kandidaten: ein Platz, eine Ziffer. Ein Versteckter Single ist eine Ziffer mit nur noch einem Platz in einer Einheit. Sie sind die kleinsten gesperrten Mengen, die es gibt, aus den zwei Richtungen gesehen: Frag das Feld, oder frag die Ziffer. Ein Full House, das letzte leere Feld einer Einheit, ist beides zugleich."
         ],
-        "eli12": "Hay que ocupar todos los asientos y todo el mundo tiene que sentarse, una persona por asiento. Si en un asiento solo se puede sentar una persona, esa persona se sienta ahí. Si una persona solo tiene un asiento posible, se sienta en él. Es la misma idea vista desde lados opuestos."
+        "eli12": "Jeder Stuhl muss besetzt werden, und alle müssen sitzen, eine Person pro Stuhl. Wenn für einen Stuhl nur eine Person in Frage kommt, setzt sich diese Person dorthin. Wenn für eine Person nur ein Stuhl in Frage kommt, nimmt sie ihn. Es ist dieselbe Idee, von entgegengesetzten Enden aus gesehen."
       },
       "subsets": {
-        "heading": "Subconjuntos: dos, tres o cuatro a la vez",
+        "heading": "Untermengen: zwei, drei oder vier auf einmal",
         "paragraphs": [
-          "Ahora amplía la idea del único. Si dos casillas de una unidad solo pueden contener los mismos dos números, esos números se gastan ahí, así que ninguna otra casilla de la unidad puede tenerlos: es un Par desnudo. Si dos números solo pueden ir en las mismas dos casillas de una unidad, esas casillas quedan ocupadas, así que no pueden contener nada más: es un Par oculto. Los tríos y los cuartetos funcionan igual.",
-          "Desnudo y oculto son dos descripciones de un mismo hecho. En una unidad con siete casillas vacías, un trío desnudo deja las otras cuatro casillas para los otros cuatro números, y esas cuatro casillas son un cuarteto oculto. Por eso tampoco hace falta nunca un quinteto desnudo u oculto: su otra cara siempre es de cuatro o menos."
+          "Vergrößere den Single. Wenn zwei Felder einer Einheit nur dieselben zwei Ziffern enthalten können, sind diese Ziffern dort verbraucht, also kann kein anderes Feld der Einheit sie haben: ein Nacktes Paar. Wenn zwei Ziffern in einer Einheit nur in dieselben zwei Felder können, sind diese Felder belegt, also können sie nichts anderes enthalten: ein Verstecktes Paar. Dreier und Vierer funktionieren genauso.",
+          "Nackt und versteckt sind zwei Beschreibungen einer einzigen Tatsache. In einer Einheit mit sieben leeren Feldern lässt ein Nackter Dreier die anderen vier Felder für die anderen vier Ziffern übrig, und diese vier Felder sind ein Versteckter Vierer. Deshalb braucht auch niemand einen nackten oder versteckten Fünfer: Seine Kehrseite ist immer vier oder kleiner."
         ],
-        "eli12": "Una fila tiene siete sillas vacías y siete personas que aún tienen que sentarse, una por silla. Tres de las sillas son tan pequeñas que en ellas solo caben las mismas tres personas. Esas sillas acabarán ocupadas exactamente por esas tres personas, así que esas tres no pueden sentarse en ningún otro sitio. Míralo al revés: a las otras cuatro personas ya solo les quedan las otras cuatro sillas, así que esas sillas ya tienen dueño. Un solo hecho, contado desde los dos lados.",
-        "caption": "Una fila, un hecho. Las tres casillas azules solo pueden contener 1, 2 y 3: un trío desnudo. Así, al 4, el 5, el 6 y el 7 solo les quedan las cuatro casillas doradas: un cuarteto oculto. Las dos descripciones eliminan los mismos candidatos rojos."
+        "eli12": "Eine Stuhlreihe hat sieben leere Stühle, und sieben Leute brauchen noch einen Platz, eine Person pro Stuhl. Drei der Stühle sind so klein, dass nur dieselben drei Leute darauf passen. Auf diesen Stühlen werden am Ende genau diese drei Leute sitzen, also können die drei nirgendwo anders sitzen. Dreh es um: Den anderen vier Leuten bleiben jetzt nur die anderen vier Stühle, also sind diese Stühle schon vergeben. Eine Tatsache, von beiden Enden erzählt.",
+        "caption": "Eine Zeile, eine Tatsache. Die drei blauen Felder können nur 1, 2 und 3 enthalten: ein Nackter Dreier. Damit bleiben für 4, 5, 6 und 7 nur die vier goldenen Felder: ein Versteckter Vierer. Beide Beschreibungen entfernen dieselben roten Kandidaten."
       },
       "intersections": {
-        "heading": "Donde una caja se cruza con una línea",
+        "heading": "Wo ein Block eine Linie kreuzt",
         "paragraphs": [
-          "Una caja y una fila comparten tres casillas. Si todos los candidatos de un número en la caja están en esa intersección, la caja colocará el número ahí, así que el resto de la fila no puede tenerlo: son los Candidatos bloqueados (puntero). Si intercambias los papeles, tienes los Candidatos bloqueados (reclamante): una fila cuyos candidatos para un número están todos dentro de una caja elimina ese número del resto de la caja. Con las columnas funciona igual.",
-          "Es el conjunto bloqueado más pequeño entre dos unidades: una unidad obligada a colocar su número dentro de otra. Un Par bloqueado es un par desnudo situado en la intersección, así que sus dos números desaparecen del resto de ambas unidades a la vez."
+          "Ein Block und eine Zeile teilen sich drei Felder. Liegen alle Kandidaten einer Ziffer im Block in dieser Schnittmenge, setzt der Block die Ziffer dorthin, also kann der Rest der Zeile sie nicht haben: Pointing. Tausch die Rollen, und es ist Claiming: Eine Zeile, deren Kandidaten für eine Ziffer alle in einem Block liegen, streicht diese Ziffer im Rest des Blocks. Spalten funktionieren genauso.",
+          "Es ist die kleinste gesperrte Menge zwischen zwei Einheiten: Eine Einheit muss ihre Ziffer innerhalb einer anderen setzen. Ein Gesperrtes Paar ist ein Nacktes Paar in der Schnittmenge und räumt deshalb beide Einheiten auf einmal."
         ],
-        "eli12": "Una caja necesita un 4, y los únicos sitios donde puede ir están en su borde de arriba. Ese borde forma parte de una fila larga que cruza toda la cuadrícula, y esa fila solo puede tener un 4, así que el 4 de la caja es el 4 de esa fila. El resto de la fila larga no puede ser un 4. También funciona al revés: si los únicos sitios para un 4 en una fila están dentro de una caja, el resto de esa caja no puede ser un 4."
+        "eli12": "Ein Block braucht eine 4, und die einzigen Stellen dafür liegen an seinem oberen Rand. Dieser Rand gehört zu einer langen Zeile quer über das Spielfeld, die nur eine 4 haben kann, also ist die 4 des Blocks auch die 4 dieser Zeile. Der Rest der langen Zeile kann keine 4 sein. Umgekehrt geht es auch: Wenn die einzigen Stellen für eine 4 in einer Zeile in einem Block liegen, kann der Rest dieses Blocks keine 4 sein."
       },
       "fish": {
-        "heading": "Peces: un número, muchas filas",
+        "heading": "Fische: eine Ziffer, viele Zeilen",
         "paragraphs": [
-          "Ahora sigue un solo número por toda la cuadrícula. Si en dos filas el número solo puede ir en las mismas dos columnas, las dos filas se repartirán esas dos columnas, una cada una, así que ninguna otra casilla de esas columnas puede ser ese número: es un X-Wing. Tres filas en tres columnas es un Swordfish, y cuatro en cuatro, un Jellyfish. En un Swordfish una fila puede tener dos sitios o tres; lo que importa es que todos caigan en las mismas tres columnas.",
-          "Reduce un X-Wing a una fila y una columna y obtienes un Único oculto: una fila donde el número solo cabe en una columna. Así que un Único oculto es en realidad un pez de tamaño 1, un X-Wing un pez de tamaño 2 y un Swordfish un pez de tamaño 3, y las filas y las columnas pueden intercambiar los papeles. Los Candidatos bloqueados, puntero y reclamante, también son peces de tamaño 1, con una caja en uno de los lados. Nunca hace falta un pez de más de cuatro, porque un pez en cinco filas siempre viene acompañado de otro más pequeño en las columnas, igual que un quinteto desnudo viene con un subconjunto oculto de cuatro o menos."
+          "Verfolge jetzt eine Ziffer über das ganze Spielfeld. Kann die Ziffer in zwei Zeilen nur in dieselben zwei Spalten, teilen sich die beiden Zeilen diese zwei Spalten, je eine, also kann sonst nichts in diesen Spalten diese Ziffer sein: ein X-Wing. Drei Zeilen in drei Spalten sind ein Swordfish, vier in vier ein Jellyfish. In einem Swordfish darf eine Zeile zwei Stellen haben oder drei; entscheidend ist, dass alle in dieselben drei Spalten fallen.",
+          "Schrumpfe einen X-Wing auf eine Zeile und eine Spalte, und du bekommst einen Versteckten Single: eine Zeile, in der die Ziffer nur in eine Spalte passt. Ein Versteckter Single ist also eigentlich ein Fisch der Größe 1, ein X-Wing ein Fisch der Größe 2 und ein Swordfish ein Fisch der Größe 3, und Zeilen und Spalten können die Rollen tauschen. Auch Pointing und Claiming sind Fische der Größe 1, mit einem Block auf einer Seite. Ein Fisch größer als vier wird nie gebraucht, denn ein Fisch in fünf Zeilen kommt immer mit einem kleineren in den Spalten, so wie ein nackter Fünfer mit einer versteckten Untermenge von vier oder weniger kommt."
         ],
-        "eli12": "Dos filas necesitan un 5 cada una. En las dos filas, el 5 solo puede ir en la segunda columna o en la octava. Salga como salga, una fila se queda con la segunda columna y la otra con la octava, porque una columna no puede tener dos 5. Así que las dos columnas reciben su 5 de estas dos filas, y todas las demás casillas de esas columnas pueden olvidarse del 5."
+        "eli12": "Zwei Zeilen brauchen je eine 5. In beiden Zeilen kann die 5 nur in die zweite oder die achte Spalte. Wie es auch ausgeht, eine Zeile nimmt die zweite Spalte und die andere die achte, denn eine Spalte kann nicht zweimal die 5 haben. Also bekommen beide Spalten ihre 5 aus diesen zwei Zeilen, und jedes andere Feld darin kann die 5 vergessen."
       },
       "sideways": {
-        "heading": "El mismo truco, visto de lado",
+        "heading": "Derselbe Trick, von der Seite gesehen",
         "paragraphs": [
-          "Imagina el sudoku como un cubo cuyas tres direcciones son las filas, las columnas y los números. La cuadrícula habitual muestra filas frente a columnas. Gira el cubo y verás, en cambio, filas frente a números. Para un número concreto, anota para cada fila las columnas donde todavía puede ir. Cada fila se convierte en una pequeña casilla cuyos candidatos son números de columna, y las nueve filas se comportan como una unidad: cada número de columna pertenece exactamente a una de ellas.",
-          "Ahora un X-Wing son dos de esas casillas con los mismos dos números de columna: un Par desnudo. Un Swordfish es un Trío desnudo, y un Jellyfish, un Cuarteto desnudo. Girado de otra manera, el cubo muestra un par desnudo como un par oculto. Todo pez de filas y columnas sin aleta es un subconjunto disfrazado, y todo subconjunto en una fila o columna también es un pez disfrazado; un subconjunto dentro de una caja, o un pez que usa una caja, no tiene ese gemelo, porque una caja no es una de las direcciones del cubo."
+          "Stell dir das Sudoku als Würfel vor, dessen drei Richtungen Zeilen, Spalten und Ziffern sind. Das übliche Gitter zeigt Zeilen gegen Spalten. Dreh den Würfel, und du siehst stattdessen Zeilen gegen Ziffern. Schreib für eine Ziffer zu jeder Zeile die Spalten auf, in die sie noch kann. Jede Zeile wird zu einem kleinen Feld, dessen Kandidaten Spaltennummern sind, und die neun Zeilen verhalten sich wie eine Einheit: Jede Spaltennummer gehört zu genau einer von ihnen.",
+          "Jetzt ist ein X-Wing zwei solche Felder mit denselben zwei Spaltennummern: ein Nacktes Paar. Ein Swordfish ist ein Nackter Dreier und ein Jellyfish ein Nackter Vierer. Anders gedreht zeigt der Würfel ein Nacktes Paar als Verstecktes Paar. Jeder Fisch aus Zeilen und Spalten ohne Flosse ist eine verkleidete Untermenge, und umgekehrt ist jede Untermenge in einer Zeile oder Spalte ein verkleideter Fisch; eine Untermenge innerhalb eines Blocks oder ein Fisch, der einen Block nutzt, hat keinen solchen Zwilling, denn ein Block ist keine der Richtungen des Würfels."
         ],
-        "eli12": "Para cada fila, apunta en una tarjeta los sitios donde podría ir su 5. Dos tarjetas dicen solo la tercera columna y la octava. Cada una de esas filas necesita un 5 y ninguna columna puede aceptar dos, así que entre las dos ocupan ambas columnas, y ninguna otra tarjeta puede usar ninguna de ellas. Dos tarjetas que solo tienen las mismas dos opciones son simplemente un par, como dos casillas que solo pueden ser un 3 o un 8. El X-Wing es un par, visto de lado.",
-        "caption": "Izquierda: dónde puede ir el 5 en una cuadrícula con un X-Wing en las filas 2 y 7. Derecha: los mismos 5 ordenados por fila, como casillas que contienen números de columna. Las filas 2 y 7 solo contienen 3 y 8, un par desnudo, así que ninguna otra fila puede poner su 5 en la columna 3 ni en la 8."
+        "eli12": "Schreib für jede Zeile die möglichen Stellen für eine 5 auf eine Karte. Auf zwei Karten stehen nur die dritte und die achte Spalte. Jede dieser Zeilen braucht eine 5, und keine Spalte kann zwei aufnehmen, also belegen die beiden zusammen beide Spalten, und keine andere Karte kann eine davon nutzen. Zwei Karten mit denselben zwei Möglichkeiten sind einfach ein Paar, wie zwei Felder, die nur eine 3 oder eine 8 sein können. Der X-Wing ist ein Paar, von der Seite gesehen.",
+        "caption": "Links: wo die 5 in einem Gitter mit einem X-Wing in den Zeilen 2 und 7 stehen kann. Rechts: dieselben Stellen für die 5, nach Zeilen aufgelistet, als Felder, die Spaltennummern enthalten. Die Zeilen 2 und 7 enthalten nur 3 und 8, ein Nacktes Paar, also kann keine andere Zeile ihre 5 in Spalte 3 oder 8 setzen."
       },
       "fins": {
-        "heading": "Aletas, y peces con cajas",
+        "heading": "Flossen, und Fische mit Blöcken",
         "paragraphs": [
-          "Un pez con aletas es un pez con unos pocos candidatos de más, la aleta, agrupados en una sola caja. O el pez es real o la aleta tiene el número, así que una casilla de las columnas del pez, fuera de sus filas, que vea todas las casillas de la aleta pierde el número en cualquier caso. Un pez Sashimi es un pez con aletas en el que a la fila de la aleta, sin su aleta, solo le quedaría un sitio. Los peces Franken permiten que las cajas hagan de filas o de columnas.",
-          "O esto o aquello: así piensan las cadenas, y las cadenas vienen más adelante. Un pez con aletas es el primer sitio de esta página donde se encuentran un conjunto bloqueado y una cadena."
+          "Ein Fisch mit Flossen ist ein Fisch mit ein paar Zusatzkandidaten, der Flosse, die in einem Block zusammengedrängt sind. Entweder ist der Fisch echt, oder die Flosse enthält die Ziffer, also verliert ein Feld in den Spalten des Fisches, außerhalb seiner Zeilen, das jedes Feld der Flosse sieht, die Ziffer in jedem Fall. Ein Sashimi-Fisch ist ein Fisch mit Flossen, dessen Zeile mit der Flosse ohne die Flosse nur noch eine Stelle hätte. Franken-Fische lassen Blöcke für Zeilen oder Spalten einspringen.",
+          "Entweder dies oder das: So denken Ketten, und Ketten kommen später. Ein Fisch mit Flossen ist die erste Stelle auf dieser Seite, an der sich eine gesperrte Menge und eine Kette treffen."
         ],
-        "eli12": "Un pez con aletas es un X-Wing con una esquina desordenada: una fila tiene uno o dos sitios de más para el 5, todos en la misma caja que una de las esquinas de esa fila. O el X-Wing ordenado es de verdad, o el 5 está en esos sitios de más. Una casilla pierde su 5 con seguridad solo si lo pierde en las dos historias: está en una de las columnas del X-Wing, fuera de sus dos filas, y ve todos los sitios de más."
+        "eli12": "Ein Fisch mit Flossen ist ein X-Wing mit einer unordentlichen Ecke: Eine Zeile hat eine oder zwei zusätzliche Stellen für die 5, alle im selben Block wie eine ihrer Ecken. Entweder ist der ordentliche X-Wing echt, oder die 5 steht auf diesen zusätzlichen Stellen. Ein Feld verliert seine 5 nur dann sicher, wenn es sie in beiden Geschichten verliert: Es liegt in einer der Spalten des X-Wings, außerhalb seiner zwei Zeilen, und sieht jede zusätzliche Stelle."
       },
       "als": {
-        "heading": "Conjuntos casi bloqueados",
+        "heading": "Fast gesperrte Mengen",
         "paragraphs": [
-          "Un conjunto casi bloqueado son N casillas de una unidad que tienen entre todas N+1 números. Quita cualquiera de esos números y las casillas forman un conjunto bloqueado con los restantes. El más pequeño es una sola casilla bivalor: una casilla, dos candidatos.",
-          "Eso convierte cada conjunto casi bloqueado en un interruptor. Si uno de sus números resulta imposible, el conjunto queda bloqueado y coloca todos los demás."
+          "Eine fast gesperrte Menge (ALS) sind N Felder in einer Einheit, die zusammen N+1 Ziffern enthalten. Nimm irgendeine dieser Ziffern weg, und die Felder sperren sich auf die übrigen fest. Die kleinste ist ein einzelnes bivalentes Feld: ein Feld, zwei Kandidaten.",
+          "Das macht jede fast gesperrte Menge zu einem Schalter. Stellt sich eine ihrer Ziffern als unmöglich heraus, wird die Menge gesperrt und setzt alle anderen."
         ],
-        "eli12": "Cuatro amigos sentados juntos eligen cada uno un snack distinto de una lista de cinco. Si se acaba uno de los cinco, los cuatro amigos tienen que quedarse con los otros cuatro, uno cada uno, así que esos cuatro snacks se eligen todos."
+        "eli12": "Vier Freunde sitzen zusammen, und jeder sucht sich einen anderen Snack von einer Liste mit fünf aus. Wenn einer der fünf ausgeht, müssen die vier Freunde die anderen vier nehmen, jeder einen, also wird jeder dieser vier Snacks genommen."
       },
       "bent": {
-        "heading": "Subconjuntos doblados: los wings",
+        "heading": "Gebogene Untermengen: die Wings",
         "paragraphs": [
-          "Pon un trío desnudo en una fila y queda bloqueado. Dóblalo por una esquina, de modo que las tres casillas queden en dos unidades, y casi sigue funcionando. Eso es un XY-Wing o un XYZ-Wing: tres casillas, tres números, doblados. Cuatro casillas y cuatro números forman un WXYZ-Wing, un cuarteto doblado, y cinco forman un VWXYZ-Wing, un quinteto doblado.",
-          "Por qué funciona: en un subconjunto doblado, todos los números menos uno tienen sus candidatos en casillas que se ven todas entre sí, así que cada uno puede usarse como mucho una vez. Solo un número, Z, podría repetirse, porque sus casillas no se ven todas entre sí. Sin Z, las casillas necesitarían tantos números distintos como casillas hay, pero solo dispondrían de un número menos. Eso es imposible, así que Z está en el patrón, y cualquier casilla que vea todos los Z del patrón pierde Z.",
-          "El XY-Wing y el XYZ-Wing solo se diferencian en si la casilla central, el pivote, también contiene Z. Si la contiene, las casillas de las que se elimina Z también tienen que ver el pivote."
+          "Setz einen Nackten Dreier in eine Zeile, und er ist gesperrt. Bieg ihn um eine Ecke, sodass die drei Felder in zwei Einheiten liegen, und er funktioniert fast immer noch. Das ist ein XY-Wing oder ein XYZ-Wing: drei Felder, drei Ziffern, gebogen. Vier Felder und vier Ziffern ergeben einen WXYZ-Wing, einen gebogenen Vierer, und fünf einen VWXYZ-Wing, einen gebogenen Fünfer.",
+          "Warum es funktioniert: In einer gebogenen Untermenge hat jede Ziffer bis auf eine ihre Kandidaten in Feldern, die einander alle sehen, also kann sie höchstens einmal vorkommen. Nur eine Ziffer, Z, könnte sich wiederholen, weil ihre Felder einander nicht alle sehen. Ohne Z bräuchten die Felder so viele verschiedene Ziffern, wie es Felder gibt, aus einer Ziffer weniger. Das ist unmöglich, also steckt Z im Muster, und jedes Feld, das jedes Z darin sieht, verliert Z.",
+          "XY-Wing und XYZ-Wing unterscheiden sich nur darin, ob das mittlere Feld, das Pivotfeld, auch Z enthält. Wenn ja, müssen die Felder, aus denen gestrichen wird, auch das Pivotfeld sehen."
         ],
-        "eli12": "Cuatro amigos toman un snack cada uno, y nadie puede tener el mismo snack que alguien a quien ve. Solo hay cuatro tipos. Tres de los tipos pueden ir como mucho a un amigo cada uno, porque todos los que podrían tomarlos se ven entre sí. Solo las galletas podrían ir a dos amigos sentados separados. Sin galletas, cuatro amigos necesitarían cuatro snacks distintos de solo tres tipos. Así que alguien tiene una galleta, y quien pueda ver a todos los que podrían tomar galleta no puede tener ninguna.",
-        "caption": "Arriba: un trío desnudo en una fila. Abajo: los mismos tres números doblados por una esquina, un XY-Wing. El pivote azul contiene 1 y 2 y ve las dos pinzas doradas. Sea cual sea el pivote, una pinza tiene que ser 3, así que las dos casillas con un 3 rojo, que ven ambas pinzas, no pueden ser 3."
+        "eli12": "Vier Freunde nehmen sich je einen Snack, und niemand darf denselben Snack haben wie jemand, den er sehen kann. Es gibt nur vier Sorten. Drei Sorten können jeweils höchstens an einen Freund gehen, weil alle, die sie nehmen könnten, einander sehen. Nur Kekse könnten an zwei Freunde gehen, die getrennt sitzen. Ohne Keks bräuchten vier Freunde vier verschiedene Snacks aus drei Sorten. Also hat jemand einen Keks, und wer jeden sehen kann, der einen Keks nehmen könnte, kann keinen haben.",
+        "caption": "Oben: ein Nackter Dreier in einer Zeile. Unten: dieselben drei Ziffern um eine Ecke gebogen, ein XY-Wing. Das blaue Pivotfeld enthält 1 und 2 und sieht beide goldenen Zangenfelder. Was das Pivotfeld auch ist, ein Zangenfeld muss 3 sein, also können die beiden Felder mit einer roten 3, die beide Zangenfelder sehen, nicht 3 sein."
       },
       "als-xz": {
-        "heading": "ALS-XZ: el padre de todos los wings doblados",
+        "heading": "ALS-XZ: die Mutter aller gebogenen Wings",
         "paragraphs": [
-          "Toma dos conjuntos casi bloqueados sin ninguna casilla en común, que contengan los dos los números X y Z. Si todos los X del primer conjunto ven todos los X del segundo, como mucho un conjunto puede tener X, así que al menos un conjunto se queda sin él. Un conjunto sin X queda bloqueado con sus otros números, Z entre ellos. Por tanto, al menos uno de los dos conjuntos coloca Z, y Z se puede eliminar de cualquier casilla que vea todos los Z de ambos conjuntos.",
-          "Cada wing doblado del catálogo es esta regla con uno de los conjuntos formado por una sola casilla bivalor: un XY-Wing es una casilla bivalor más un conjunto de dos casillas, y un WXYZ-Wing, una casilla bivalor más un conjunto de tres casillas. Por eso algunas guías llaman ahora a los wings más grandes simplemente ALS-XZ, y por eso sudokUI encuentra un wing de cinco casillas con esa forma como ALS-XZ.",
-          "A partir de ahí la idea crece. El ALS-XY-Wing es un XY-Wing cuyas tres casillas se han convertido en conjuntos, el Death Blossom le da a cada candidato de una casilla un conjunto propio, y el Sue de Coq reparte las casillas abarrotadas del cruce entre una caja y una línea: una parte va a un conjunto del resto de la línea y otra a un conjunto del resto de la caja."
+          "Nimm zwei fast gesperrte Mengen ohne gemeinsames Feld, die beide die Ziffern X und Z enthalten. Wenn jedes X der ersten Menge jedes X der zweiten sieht, kann höchstens eine Menge X haben, also bleibt mindestens eine Menge ohne X. Eine Menge ohne X sperrt sich auf ihre anderen Ziffern fest, darunter Z. Also setzt mindestens eine der beiden Mengen Z, und Z kann aus jedem Feld gestrichen werden, das alle Z in beiden Mengen sieht.",
+          "Jeder gebogene Wing im Katalog ist diese Regel, wobei eine der Mengen aus einem einzigen bivalenten Feld besteht: Ein XY-Wing ist ein bivalentes Feld plus eine Menge aus zwei Feldern, ein WXYZ-Wing ein bivalentes Feld plus eine Menge aus drei Feldern. Deshalb nennen manche Leitfäden die größeren Wings inzwischen einfach ALS-XZ, und deshalb findet sudokUI einen Wing aus fünf Feldern mit dieser Form als ALS-XZ.",
+          "Von da aus wächst die Idee weiter. Der ALS-XY-Wing ist ein XY-Wing, dessen drei Felder zu Mengen gewachsen sind, die Death Blossom gibt jedem Kandidaten eines Feldes eine eigene Menge, und Sue de Coq teilt die vollen Felder dort, wo ein Block eine Linie kreuzt, zwischen einer Menge im Rest der Linie und einer im Rest des Blocks auf."
         ],
-        "eli12": "Nadie puede tener el mismo snack que alguien a quien ve, y los amigos de una misma mesa se ven entre sí. Hay dos mesas, y cada una tiene en su lista un snack más que amigos, así que una mesa que pierde un snack se queda con todos los demás. Las dos listas tienen patatas fritas y chocolate. Todos los que podrían comer patatas en una mesa pueden ver a todos los que podrían comerlas en la otra, así que como mucho una mesa recibe patatas. Una mesa sin patatas se queda con todo lo demás, chocolate incluido. Así que quien pueda ver a todos los que podrían comer chocolate, en las dos mesas, no puede tener chocolate."
+        "eli12": "Niemand darf denselben Snack haben wie jemand, den er sehen kann, und Freunde an einem Tisch sehen einander. Zwei Tische haben jeweils einen Snack mehr auf ihrer Liste, als Freunde daran sitzen, also nimmt ein Tisch, der einen Snack verliert, alle übrigen. Auf beiden Listen stehen Chips und Schokolade. Jeder, der am einen Tisch Chips essen könnte, sieht alle, die es am anderen Tisch könnten, also bekommt höchstens ein Tisch Chips. Ein Tisch ohne Chips nimmt alles andere, Schokolade eingeschlossen. Also kann niemand, der jeden möglichen Schokoladenesser sieht, Schokolade haben."
       },
       "w-wing": {
-        "heading": "No todos los wings están doblados",
+        "heading": "Nicht jeder Wing ist gebogen",
         "paragraphs": [
-          "El W-Wing comparte el nombre, pero no la idea. Son dos casillas bivalor idénticas unidas por un enlace fuerte en uno de sus números, lo que lo convierte en una cadena corta y no en un XYZ-Wing más grande. La W no significa una letra más."
+          "Der W-Wing teilt den Namen, aber nicht die Idee. Er besteht aus zwei gleichen bivalenten Feldern, die durch einen Strong Link auf einer ihrer Ziffern verbunden sind; das macht ihn zu einer kurzen Kette statt zu einem größeren XYZ-Wing. Das W bedeutet nicht einen Buchstaben mehr."
         ],
-        "eli12": "Hay dos casillas que solo pueden ser un 1 o un 2. En otra parte, una fila, una columna o una caja tiene solo dos sitios libres para el 2, y cada casilla ve uno distinto de ellos. Si la primera casilla es un 2, el sitio que ve no lo es, así que el otro sitio es el 2, y la segunda casilla, que lo ve, tiene que ser un 1. Así que una de las dos casillas siempre es un 1, y una casilla que vea las dos no puede serlo."
+        "eli12": "Zwei Felder können jeweils nur eine 1 oder eine 2 sein. Woanders hat eine Zeile, eine Spalte oder ein Block nur noch zwei Stellen für die 2, und jedes der beiden Felder sieht eine andere davon. Ist das erste Feld eine 2, ist die Stelle, die es sieht, keine, also ist die andere Stelle die 2, und das zweite Feld, das sie sieht, muss eine 1 sein. Also ist eines der beiden Felder immer eine 1, und ein Feld, das beide sieht, ist keine."
       },
       "links": {
-        "heading": "Enlaces fuertes y débiles",
+        "heading": "Strong Links und Weak Links",
         "paragraphs": [
-          "Un enlace fuerte une dos candidatos de los que al menos uno es verdadero: un número al que le quedan dos sitios en una unidad, o una casilla con dos candidatos. Un enlace débil une dos de los que como mucho uno es verdadero: dos candidatos de un mismo número que se ven, o dos candidatos de una misma casilla. Una cadena los alterna, y empieza y termina con un enlace fuerte. Si este extremo es falso, el siguiente es verdadero, así que el de después es falso, y así sucesivamente.",
-          "Cuando una cadena empieza y termina en el mismo número, uno de sus dos extremos es verdadero, así que cualquier casilla que vea los dos extremos pierde ese número. Cuando una cadena se cierra en un bucle cuyos enlaces alternan en toda la vuelta, cada enlace débil del bucle puede eliminar candidatos por su cuenta."
+          "Ein Strong Link verbindet zwei Kandidaten, von denen mindestens einer wahr ist: eine Ziffer mit nur noch zwei Stellen in einer Einheit oder ein Feld mit zwei Kandidaten. Ein Weak Link verbindet zwei, von denen höchstens einer wahr ist: zwei Kandidaten derselben Ziffer, die einander sehen, oder zwei Kandidaten in einem Feld. Eine Kette wechselt sie ab und beginnt und endet mit einem Strong Link. Ist dieses Ende falsch, ist das nächste wahr, also ist das danach falsch, und so weiter.",
+          "Beginnt und endet eine Kette mit derselben Ziffer, ist eines ihrer beiden Enden wahr, also verliert jedes Feld, das beide Enden sieht, diese Ziffer. Schließt sich eine Kette zu einer Schleife, deren Links ringsum abwechseln, kann jeder Weak Link darin selbst Kandidaten streichen."
         ],
-        "eli12": "Cada número posible de una casilla es un interruptor de la luz, encendido si es la respuesta. Un enlace fuerte son dos interruptores con al menos uno encendido, y uno débil, dos con uno encendido como mucho. Colócalos uno tras otro: fuerte, débil, fuerte. Si el primero está apagado, el segundo está encendido, el tercero apagado y el cuarto encendido. Así que el primero o el último está encendido, y si los dos son un 6, una casilla que vea los dos extremos no es un 6."
+        "eli12": "Jede mögliche Ziffer in einem Feld ist ein Lichtschalter, der an ist, wenn sie die Lösung ist. Ein Strong Link sind zwei Schalter, von denen mindestens einer an ist, ein Weak Link zwei, von denen höchstens einer an ist. Reih sie auf, stark, schwach, stark: Ist der erste aus, ist der zweite an, der dritte aus, der vierte an. Also ist der erste oder der letzte an, und wenn beide eine 6 sind, ist ein Feld, das beide Enden sieht, keine 6."
       },
       "one-digit": {
-        "heading": "Cadenas de un solo número: kites, skyscrapers y turbots",
+        "heading": "Ketten auf einer Ziffer: Kites, Skyscraper und Turbots",
         "paragraphs": [
-          "Una cadena que sigue un solo número es una X-Chain. Su forma útil más corta son dos enlaces fuertes unidos por uno débil, cuatro candidatos en total, y sus formas tienen nombre propio: un Skyscraper cuando los dos enlaces fuertes son paralelos, un 2-String Kite cuando uno va a lo largo de una fila y el otro a lo largo de una columna y se encuentran en una caja, y un Turbot Fish para las demás formas.",
-          "Un X-Wing es esa cadena cerrada en un bucle, y un Empty Rectangle divide los candidatos de una caja en un grupo de fila y un grupo de columna, de los que al menos uno contiene el número. Las cadenas más largas de un solo número también son X-Chains, y los bucles son X-Cycles."
+          "Eine Kette, die einer einzigen Ziffer folgt, ist eine X-Chain. Ihre kürzeste nützliche Form sind zwei Strong Links, verbunden durch einen Weak Link, insgesamt vier Kandidaten, und ihre Formen haben eigene Namen: ein Skyscraper, wenn die beiden Strong Links parallel verlaufen, ein 2-String Kite, wenn einer entlang einer Zeile und der andere entlang einer Spalte läuft und sie sich in einem Block treffen, und ein Turbot Fish für die übrigen Formen.",
+          "Ein X-Wing ist diese Kette, zu einer Schleife geschlossen, und ein Empty Rectangle teilt die Kandidaten in einem Block in eine Zeilengruppe und eine Spaltengruppe, von denen mindestens eine die Ziffer enthält. Längere Ketten auf einer Ziffer sind ebenfalls X-Chains, und die Schleifen sind X-Cycles."
         ],
-        "eli12": "Una fila y una columna tienen cada una solo dos sitios para el 4. Un sitio de cada una está en la misma caja, y son dos casillas distintas; a los otros dos llámalos los extremos. Imagina que ninguno de los extremos fuera el 4. Entonces la fila y la columna pondrían las dos su 4 en esa caja, en dos casillas distintas, y una caja no puede tener dos 4. Eso es imposible. Así que al menos un extremo es el 4, y una casilla que vea los dos extremos no puede serlo.",
-        "caption": "Un 2-String Kite en el 4. La fila 2 solo tiene dos sitios para el 4, y la columna 3 también; la casilla dorada de cada una está en la caja 1. Si ninguno de los extremos azules fuera 4, las dos casillas doradas lo serían, y una caja no puede tener dos 4. Así que un extremo es 4, y la casilla roja, que ve los dos extremos, no lo es."
+        "eli12": "Eine Zeile und eine Spalte haben jeweils nur zwei Stellen für die 4. Je eine dieser Stellen liegt im selben Block, und es sind zwei verschiedene Felder; die beiden anderen nennen wir die Enden. Gibt es eine Welt, in der keines der Enden die 4 ist? Dann würden die Zeile und die Spalte ihre 4 beide in diesen Block setzen, in zwei verschiedene Felder, und ein Block kann nicht zweimal die 4 haben. Diese Welt gibt es nicht. Also ist mindestens ein Ende die 4, und ein Feld, das beide Enden sieht, ist es nicht.",
+        "caption": "Ein 2-String Kite auf der 4. Zeile 2 hat nur zwei Stellen für die 4, und Spalte 3 ebenso; die goldene Stelle von beiden liegt jeweils in Block 1. Wäre keines der blauen Enden 4, wären es beide goldenen Felder, und ein Block kann nicht zweimal die 4 enthalten. Also ist ein Ende 4, und das rote Feld, das beide Enden sieht, ist es nicht."
       },
       "colouring": {
-        "heading": "Coloreado: dos mundos",
+        "heading": "Färben: zwei Welten",
         "paragraphs": [
-          "Empieza por un candidato de un número y sigue sus enlaces fuertes hacia fuera, coloreando alternativamente con dos colores. Todo lo que alcances es un clúster, y en él un color es verdadero por completo y el otro falso por completo; solo que todavía no sabes cuál. Si un color pusiera el número dos veces en una unidad, ese color es falso. Si una casilla ve los dos colores, pierde el número gane el color que gane. Un clúster separado necesita sus propios colores.",
-          "Simple Colors muestra de una sola vez un clúster entero de enlaces fuertes, así que encuentra todas las X-Chains construidas solo con los enlaces de ese clúster. Multi Colors une dos clústeres, y 3D Medusa colorea a través de todos los números a la vez."
+          "Beginne bei einem Kandidaten einer Ziffer und folge seinen Strong Links nach außen, abwechselnd in zwei Farben gefärbt. Alles, was du erreichst, ist ein Cluster, und darin ist eine Farbe ganz wahr und die andere ganz falsch; du weißt nur noch nicht, welche. Würde eine Farbe die Ziffer zweimal in eine Einheit setzen, ist diese Farbe falsch. Sieht ein Feld beide Farben, verliert es die Ziffer, egal welche Farbe gewinnt. Ein getrennter Cluster braucht eigene Farben.",
+          "Simple Colors zeigt einen ganzen Cluster aus Strong Links auf einmal und findet so jede X-Chain, die nur aus den Links dieses Clusters besteht. Multi Colors verbindet zwei Cluster, und 3D Medusa färbt über alle Ziffern zugleich."
         ],
-        "eli12": "Elige un sitio donde podría ir un 7 y píntalo de morado oscuro. Cada vez que una fila, una columna o una caja tenga solo dos sitios para el 7 y uno esté pintado, pinta el otro del tono contrario, de modo que el morado oscuro y el morado claro se van turnando. Sigue hasta que no puedas pintar nada más. Ahora, o todos los sitios morado oscuro son un 7 y ninguno morado claro lo es, o al revés. Cualquier otro sitio que vea los dos tonos no es un 7, pase lo que pase."
+        "eli12": "Such dir eine Stelle aus, an der eine 7 stehen könnte, und mal sie dunkellila an. Immer wenn eine Zeile, eine Spalte oder ein Block nur zwei Stellen für die 7 hat und eine davon bemalt ist, mal die andere im anderen Farbton an, sodass sich Dunkellila und Helllila abwechseln. Mach weiter, bis sich nichts mehr bemalen lässt. Jetzt ist entweder jede dunkellila Stelle eine 7 und keine helllila, oder umgekehrt. Jede andere Stelle, die beide Farbtöne sieht, ist auf keinen Fall eine 7."
       },
       "pairs": {
-        "heading": "Cadenas de pares",
+        "heading": "Ketten aus Paaren",
         "paragraphs": [
-          "Una casilla bivalor es un enlace fuerte dentro de una casilla: si no es un número, es el otro. Salta de una casilla bivalor a otra casilla bivalor que la vea, a través de un número que compartan, y sal de cada casilla por su otro número: eso es una XY-Chain. Su versión de tres casillas vuelve a ser el XY-Wing, y así un mismo patrón puede ser a la vez un wing, un subconjunto doblado, un par de conjuntos casi bloqueados y una cadena. Un Remote Pair es una XY-Chain cuyas casillas tienen todas los mismos dos números."
+          "Ein bivalentes Feld ist ein Strong Link innerhalb eines Feldes: Ist es nicht die eine Ziffer, ist es die andere. Spring von einem bivalenten Feld zu einem anderen bivalenten Feld, das es sieht, über eine Ziffer, die beide haben, und verlass jedes Feld über seine andere Ziffer: Das ist eine XY-Chain. Ihre Version mit drei Feldern ist wieder der XY-Wing, und so kann ein Muster zugleich ein Wing, eine gebogene Untermenge, ein Paar fast gesperrter Mengen und eine Kette sein. Ein Remote Pair ist eine XY-Chain, deren Felder alle dieselben zwei Ziffern enthalten."
         ],
-        "eli12": "Imagina una hilera de fichas de dominó: cada una tiene dos números y solo enseña uno. Cada ficha comparte un número con la anterior y el otro con la siguiente, y las vecinas están en la misma fila, columna o caja, así que no pueden enseñar las dos el número que comparten. Si la primera esconde su número exterior, enseña el compartido, así que la segunda enseña su otro número, y así hasta el final de la hilera. Así que uno de los dos números exteriores se ve, y si los dos coinciden, una casilla que vea los dos extremos no es ese número."
+        "eli12": "Stell dir eine Reihe Dominosteine vor: Jeder hat zwei Ziffern und zeigt nur eine. Jeder teilt eine Ziffer mit dem Stein davor und seine andere mit dem Stein danach, und Nachbarn liegen in derselben Zeile, Spalte oder demselben Block, also können sie nicht beide die Ziffer zeigen, die sie teilen. Versteckt der erste seine äußere Ziffer, zeigt er die gemeinsame, also zeigt der zweite seine andere Ziffer, und so weiter die ganze Reihe entlang. Also ist eine der äußeren Ziffern zu sehen, und wenn beide gleich sind, ist ein Feld, das beide Enden sieht, nicht diese Ziffer."
       },
       "aic": {
-        "heading": "Una cadena para unirlas a todas",
+        "heading": "Eine Kette, sie alle zu binden",
         "paragraphs": [
-          "Una AIC, o cadena de inferencias alternas, admite todos los tipos de enlace a la vez: un número a lo largo de una unidad, dos números en una casilla, un grupo de candidatos en una caja, incluso un conjunto casi bloqueado entero. La mayoría de los patrones con nombre son AIC cortas o bucles: entre ellos, el X-Wing, el Skyscraper, el XY-Wing, el W-Wing y el ALS-XZ. Un Nice Loop es lo mismo escrito como bucle.",
-          "Las cadenas forzadas son el último paso antes de adivinar. Supón un candidato y sigue todas sus consecuencias, y luego haz lo mismo con las alternativas. Si todas las ramas coinciden en algo, eso es verdadero, y si una rama acaba en una contradicción, la suposición de la que partía era falsa. Son potentes, pero no tienen una forma que buscar, y por eso sudokUI las reserva para los sudokus más difíciles."
+          "Eine Alternating Inference Chain (AIC) erlaubt jede Art von Link zugleich: eine Ziffer entlang einer Einheit, zwei Ziffern in einem Feld, eine Gruppe von Kandidaten in einem Block, sogar eine ganze fast gesperrte Menge. Die meisten benannten Muster sind kurze AICs oder Schleifen, darunter der X-Wing, der Skyscraper, der XY-Wing, der W-Wing und ALS-XZ. Eine Nice Loop ist dasselbe, als Schleife geschrieben.",
+          "Forcing Chains sind der letzte Schritt vor dem Raten. Nimm einen Kandidaten an und verfolge jede Folgerung, dann tu dasselbe für die Alternativen. Stimmen alle Zweige in etwas überein, ist es wahr, und endet ein Zweig in einem Widerspruch, war seine Ausgangsannahme falsch. Sie sind mächtig, haben aber keine Form, die man erkennen könnte; deshalb hebt sudokUI sie für die schwersten Sudokus auf."
         ],
-        "eli12": "Trabajo de detective. Una casilla solo puede ser un 3 o un 5. Supón que es un 3 y sigue todo lo que tiene que pasar después. Luego supón que es un 5 y síguelo también. Si en las dos historias la misma otra casilla acaba siendo un 9, esa casilla es un 9, sea cual sea al final el número de la primera. Solo funciona cuando las historias cubren todos los números que podría ser la primera casilla."
+        "eli12": "Detektivarbeit. Ein Feld kann nur eine 3 oder eine 5 sein. Nimm an, es ist eine 3, und verfolge alles, was danach passieren muss. Dann nimm an, es ist eine 5, und verfolge auch das. Wenn in beiden Geschichten am Ende dasselbe andere Feld eine 9 ist, dann ist dieses Feld eine 9, egal was das erste Feld am Ende ist. Das funktioniert nur, wenn die Geschichten jede Ziffer abdecken, die das erste Feld sein könnte."
       },
       "deadly": {
-        "heading": "Patrones mortales",
+        "heading": "Tödliche Muster",
         "paragraphs": [
-          "Cuatro casillas en dos filas, dos columnas y dos cajas que solo pudieran contener los mismos dos números serían una trampa: los dos números podrían intercambiar sus posiciones y las dos versiones encajarían. Eso son dos soluciones, así que un sudoku con una sola solución nunca acaba así. Si tres esquinas del rectángulo solo contienen 1 y 2 y la cuarta contiene 1, 2 y 5, la cuarta tiene que ser 5. Eso es un Rectángulo único. El BUG+1 usa la misma promesa con una trampa que cubre toda la cuadrícula, y los Rectángulos evitables, con rectángulos cuyas esquinas incluyen números que has colocado tú.",
-          "Estas técnicas solo son válidas cuando el sudoku tiene de verdad una sola solución. sudokUI solo acepta sudokus que la tienen, así que aquí siempre son seguras."
+          "Vier Felder in zwei Zeilen, zwei Spalten und zwei Blöcken, die nur dieselben zwei Ziffern enthalten könnten, wären eine Falle: Die beiden Ziffern könnten die Plätze tauschen, und beide Versionen würden passen. Das sind zwei Lösungen, also endet ein Sudoku mit einer Lösung nie so. Enthalten drei Ecken des Rechtecks nur 1 und 2 und die vierte 1, 2 und 5, muss die vierte 5 sein. Das ist ein Unique Rectangle. Das BUG+1 nutzt dasselbe Versprechen bei einer Falle, die das ganze Spielfeld umfasst, und die Avoidable Rectangles bei Rechtecken, deren Ecken Ziffern enthalten, die du selbst gesetzt hast.",
+          "Diese Techniken gelten nur, wenn das Sudoku wirklich eine einzige Lösung hat. sudokUI nimmt nur solche Sudokus an, also sind sie hier immer sicher."
         ],
-        "eli12": "Cuatro casillas vacías ocupan las esquinas de un rectángulo, en dos filas, dos columnas y solo dos cajas. Tres de ellas solo pueden ser un 1 o un 2. Si la cuarta también fuera un 1 o un 2, podrías intercambiar los 1 y los 2 de las cuatro esquinas y el sudoku seguiría funcionando: dos respuestas. Un buen sudoku solo tiene una, así que la cuarta esquina no es ni un 1 ni un 2.",
-        "caption": "Un Rectángulo único. Tres esquinas azules solo contienen 1 y 2. Si la cuarta esquina también fuera 1 o 2, los 1 y los 2 podrían intercambiarse y el sudoku tendría dos soluciones. Así que su 1 y su 2 se eliminan, y es 5."
+        "eli12": "Vier leere Felder liegen an den Ecken eines Rechtecks, in zwei Zeilen, zwei Spalten und nur zwei Blöcken. Drei davon können nur eine 1 oder eine 2 sein. Wäre auch das vierte eine 1 oder eine 2, könntest du jede 1 und 2 an den vier Ecken tauschen, und das Sudoku würde immer noch aufgehen: zwei Antworten. Ein gutes Sudoku hat nur eine, also ist die vierte Ecke weder eine 1 noch eine 2.",
+        "caption": "Ein Unique Rectangle. Drei blaue Ecken enthalten nur 1 und 2. Wäre auch die vierte Ecke 1 oder 2, könnten 1 und 2 die Plätze tauschen, und das Sudoku hätte zwei Lösungen. Also fallen ihre 1 und 2 weg, und sie ist 5."
       },
       "truths": {
-        "heading": "Verdades y enlaces",
+        "heading": "Wahrheiten und Links",
         "paragraphs": [
-          "La lógica de conjuntos de Allan Barker lo describe casi todo de una vez. Una verdad es un grupo de candidatos de los que exactamente uno es verdadero: los candidatos de una casilla, o los sitios de un número en una unidad. Un enlace es un enlace débil extendido a todo un grupo: de todos sus candidatos, como mucho uno es verdadero. Si N verdades que no comparten ningún candidato están cubiertas por N enlaces, las verdades ocupan todos los enlaces, así que cualquier otro candidato de esos enlaces es falso. Todos los conjuntos bloqueados y todos los peces sin aleta son esa única regla.",
-          "Permite que haya un enlace más que verdades y obtienes las cadenas, los peces con aletas y los wings, en los que un candidato cae solo si está en dos de los enlaces a la vez. La mayoría de los nombres de técnicas son formas breves de decir dónde están las verdades y los enlaces."
+          "Die Mengenlogik von Allan Barker beschreibt fast alles davon auf einmal. Eine Wahrheit ist eine Gruppe von Kandidaten, von denen genau einer wahr ist: die Kandidaten eines Feldes oder die Plätze einer Ziffer in einer Einheit. Ein Link ist hier ein Weak Link, gedehnt auf eine ganze Gruppe: Von all ihren Kandidaten ist höchstens einer wahr. Werden N Wahrheiten, die keinen Kandidaten teilen, von N Links abgedeckt, verbrauchen die Wahrheiten jeden Link, also ist jeder andere Kandidat in diesen Links falsch. Diese eine Regel ist jede gesperrte Menge und jeder Fisch ohne Flosse.",
+          "Erlaube einen Link mehr, als es Wahrheiten gibt, und du bekommst Ketten, Fische mit Flossen und Wings, bei denen ein Kandidat nur fällt, wenn er in zwei der Links zugleich liegt. Die meisten Technik-Namen sind kurze Arten zu sagen, wo die Wahrheiten und die Links liegen."
         ],
-        "eli12": "Tres tareas necesitan exactamente un ayudante cada una, y solo hay tres ayudantes capaces de hacer alguna de ellas. Ningún ayudante puede encargarse de dos tareas. Así que los tres ayudantes acaban ocupados con estas tareas, y ninguno queda libre para nada más de su lista."
+        "eli12": "Drei Aufgaben brauchen jeweils genau einen Helfer, und nur drei Helfer können überhaupt eine davon erledigen. Kein Helfer kann zwei Aufgaben übernehmen. Also sind am Ende alle drei Helfer mit diesen Aufgaben beschäftigt, und keiner von ihnen ist für irgendetwas anderes auf seiner Liste frei."
       },
       "x-wing-first": {
-        "heading": "Primero fue el X-Wing",
+        "heading": "Zuerst kam der X-Wing",
         "paragraphs": [
-          "Ya en junio de 2005, un habitual de un foro contaba X-Wing y Swordfish entre los pocos nombres en los que estaban de acuerdo la mayoría de los jugadores, y nadie en aquel hilo sabía decir quién los había acuñado. El pez de dos filas ya se conocía y tenía nombre antes de que los jugadores vieran que con tres o cuatro filas también funciona, así que la familia se bautizó a partir de él: Swordfish, Jellyfish, y después Squirmbag, Whale y Leviathan para tamaños que nadie necesita. Por eso el X-Wing es un pez y no un wing.",
-          "Squirmbag no gustaba, y hacia finales de 2005 los jugadores proponían Starfish en su lugar. Lo más probable es que la X represente la forma diagonal de las cuatro esquinas. El caza de Star Wars y el biplano Fairey Swordfish son historias populares sin una fuente conocida, así que tómalas como folclore."
+          "Schon im Juni 2005 zählte ein Stammgast eines Forums X-Wing und Swordfish zu den wenigen Namen, auf die sich die meisten Spieler einigen konnten, und niemand in diesem Thread wusste, wer sie geprägt hatte. Der Fisch aus zwei Zeilen war bekannt und benannt, bevor Spieler sahen, dass es auch mit drei oder vier Zeilen geht, also wurde die Familie um ihn herum benannt: Swordfish, Jellyfish, dann Squirmbag, Whale und Leviathan für Größen, die niemand braucht. Deshalb ist der X-Wing ein Fisch und kein Wing.",
+          "Squirmbag war unbeliebt, und Ende 2005 schlugen Spieler stattdessen Starfish vor. Das X steht höchstwahrscheinlich für die diagonale Form der vier Ecken. Der Jäger aus Star Wars und der Doppeldecker Fairey Swordfish sind beliebte Geschichten ohne bekannte Quelle; betrachte sie also als Folklore."
         ]
       },
       "letters": {
-        "heading": "Letras que cuentan números",
+        "heading": "Buchstaben, die Ziffern zählen",
         "paragraphs": [
-          "En los wings, las letras casi cuentan números. El XYZ-Wing, el WXYZ-Wing y el VWXYZ-Wing usan tres, cuatro y cinco números, así que como subconjuntos doblados son un trío, un cuarteto y un quinteto. El XY-Wing también usa tres números, un trío doblado como el XYZ-Wing, pero sus letras solo nombran los dos de su pivote. El Y-Wing no es una técnica distinta ni más nueva. Nació en 2005 como abreviatura de XY-Wing en los foros, y los dos nombres se siguen usando. Los wings más grandes, de VWXYZ en adelante, también tienen nombre, pero se encuentran como ALS-XZ, la regla de la que vienen, y algunas guías ya solo usan ese nombre.",
-          "El W-Wing se sale de la norma: es una cadena, y su W no cuenta nada."
+          "Bei den Wings zählen die Buchstaben fast die Ziffern. XYZ-Wing, WXYZ-Wing und VWXYZ-Wing nutzen drei, vier und fünf Ziffern, als gebogene Untermengen sind sie also ein Dreier, ein Vierer und ein Fünfer. Auch der XY-Wing nutzt drei Ziffern, ein gebogener Dreier wie der XYZ-Wing, aber seine Buchstaben nennen nur die zwei in seinem Pivotfeld. Y-Wing ist keine andere und keine neuere Technik. Der Name entstand 2005 als Kürzel in den Foren für XY-Wing, und beide Namen sind noch in Gebrauch. Größere Wings, ab VWXYZ, haben ebenfalls Namen, werden aber als ALS-XZ gefunden, die Regel, aus der sie stammen, und manche Leitfäden verwenden nur noch diesen Namen.",
+          "Der W-Wing fällt aus der Reihe: Er ist eine Kette, und sein W zählt gar nichts."
         ]
       },
       "shape-names": {
-        "heading": "Nombres que enseñan",
+        "heading": "Namen, die lehren",
         "paragraphs": [
-          "El 26 de diciembre de 2005, un usuario llamado Havard publicó en un foro el Skyscraper y el 2-String Kite, aunque admitía que los dos eran Turbot Fish. Otro habitual preguntó por qué una técnica que ya existía necesitaba nombres nuevos, y enumeró diez nombres que ya se usaban para la misma familia. Havard respondió que los nombres ayudan a recordar el patrón. Ganaron los nombres que describen formas, porque enseñan mejor.",
-          "Se suele decir que el Sue de Coq debe su nombre al apodo en el foro del jugador que lo publicó por primera vez, como Two-Sector Disjoint Subsets. A 3D Medusa le puso el nombre el propio Bob Hanson: una vista tridimensional le hizo pensar en Medusa y su cabellera."
+          "Am 26. Dezember 2005 veröffentlichte ein Forennutzer namens Havard den Skyscraper und den 2-String Kite und räumte dabei ein, dass beide Turbot Fish waren. Ein anderer Stammgast fragte, warum eine bestehende Technik neue Namen brauche, und zählte zehn Namen auf, die für dieselbe Familie schon in Gebrauch waren. Havard antwortete, die Namen hälfen, sich das Muster zu merken. Die Namen, die Formen beschreiben, setzten sich durch, weil sie besser lehren.",
+          "Es heißt meist, Sue de Coq sei nach dem Forennamen des Spielers benannt, der die Technik zuerst veröffentlichte, als Two-Sector Disjoint Subsets. 3D Medusa hat Bob Hanson selbst benannt: Eine dreidimensionale Ansicht ließ ihn an Medusa und ihr Haar denken."
         ]
       },
       "history": {
-        "heading": "Cómo cambió la forma de resolver",
+        "heading": "Wie sich das Lösen verändert hat",
         "paragraphs": [
-          "Las técnicas llegaron como trucos sueltos con nombres sueltos, y la teoría que las une vino después. Ese orden es la razón de que el catálogo parezca un zoológico."
+          "Die Techniken kamen als einzelne Tricks mit einzelnen Namen, und die Theorie, die sie verbindet, kam später. Diese Reihenfolge ist der Grund, warum der Katalog wie ein Zoo wirkt."
         ],
         "points": [
           {
-            "when": "Mediados de 2005",
-            "what": "X-Wing y Swordfish ya son nombres habituales, y en un foro de programadores tienen nombre los peces de hasta cinco filas."
+            "when": "Mitte 2005",
+            "what": "X-Wing und Swordfish sind schon übliche Namen, und in einem Programmiererforum haben Fische mit bis zu fünf Zeilen Namen."
           },
           {
-            "when": "Otoño de 2005",
-            "what": "Los nombres aún no están asentados: un jugador llama Swordfish a todo pez de tres o más filas, y otro dice que encontró el X-Wing por su cuenta y lo llamó rectángulo. El Sue de Coq se publica como Two-Sector Disjoint Subsets."
+            "when": "Herbst 2005",
+            "what": "Die Namen stehen noch nicht fest: Ein Spieler nennt jeden Fisch mit drei oder mehr Zeilen Swordfish, ein anderer sagt, er habe den X-Wing selbst gefunden und ihn Rechteck genannt. Sue de Coq wird als Two-Sector Disjoint Subsets veröffentlicht."
           },
           {
-            "when": "Noviembre de 2005",
-            "what": "El principio BUG: si cada casilla sin resolver tiene dos candidatos y cada candidato aparece dos veces en cada unidad, la cuadrícula no puede tener exactamente una solución."
+            "when": "November 2005",
+            "what": "Das BUG-Prinzip: Hat jedes ungelöste Feld zwei Kandidaten und kommt jeder Kandidat in jeder Einheit zweimal vor, kann das Gitter nicht genau eine Lösung haben."
           },
           {
-            "when": "Diciembre de 2005",
-            "what": "El Skyscraper y el 2-String Kite reciben su nombre. 3D Medusa, el coloreado de Bob Hanson a través de todos los números, ya es uno de los nombres en uso."
+            "when": "Dezember 2005",
+            "what": "Der Skyscraper und der 2-String Kite bekommen ihre Namen. 3D Medusa, das Färben von Bob Hanson über alle Ziffern, ist schon einer der gebräuchlichen Namen."
           },
           {
-            "when": "Enero de 2006",
-            "what": "Un habitual de un foro resume lo que los jugadores venían notando: el XY-Wing no es más que una cadena forzada corta, y el X-Wing y el Turbot Fish son X-Cycles."
+            "when": "Januar 2006",
+            "what": "Ein Stammgast eines Forums fasst zusammen, was Spieler schon bemerkt haben: Der XY-Wing ist nur eine kurze Forcing Chain, und der X-Wing und der Turbot Fish sind X-Cycles."
           },
           {
-            "when": "Hacia 2006 y 2007",
-            "what": "Una guía de peces publicada en un foro trata las cajas (peces Franken y mutantes) y los peces Kraken, y el Empty Rectangle está en uso."
+            "when": "Um 2006 und 2007",
+            "what": "Ein Leitfaden zu Fischen in einem Forum behandelt Blöcke (Franken- und Mutant-Fische) und Kraken-Fische, und das Empty Rectangle ist in Gebrauch."
           },
           {
-            "when": "Desde entonces",
-            "what": "Se imponen las ideas que unifican: los conjuntos casi bloqueados muestran que los wings doblados son una sola regla, la lógica de conjuntos muestra que los peces, los subconjuntos y las cadenas son una sola idea de recuento, y la escala de un programa se convierte en la vara de medir común de la dificultad."
+            "when": "Seitdem",
+            "what": "Vereinheitlichende Ideen setzen sich durch: Fast gesperrte Mengen zeigen, dass die gebogenen Wings eine einzige Regel sind, die Mengenlogik zeigt, dass Fische, Untermengen und Ketten eine einzige Zählidee sind, und die Bewertungsskala eines Programms wird zum gemeinsamen Maßstab für Schwierigkeit."
           }
         ]
       },
       "see": {
-        "heading": "Difícil de ver no es difícil de entender",
+        "heading": "Schwer zu sehen heißt nicht schwer zu verstehen",
         "paragraphs": [
-          "Una escala de valoración muy extendida da 3,0 al Par desnudo, 3,2 al X-Wing y 3,4 al Par oculto, aunque en una fila o columna los tres son un mismo patrón visto desde lados distintos. Al Turbot Fish le da 6,6, y aun así otras guías, HoDoKu entre ellas, lo enseñan pronto. Las puntuaciones miden lo difícil que es ver un patrón, no lo profundo que es. Cuando conoces la idea, un patrón nuevo deja de ser algo que memorizar y se convierte en algo conocido en un sitio nuevo.",
-          "Así que recorre la cuadrícula por ideas, no por nombres. Primero cuenta: únicos. Luego busca bloqueos: pares y tríos en una unidad, un número encerrado en la intersección de una caja y una línea, un número que se alinea en las mismas columnas a lo largo de varias filas. Luego busca casi bloqueos: las casillas bivalor son el conjunto casi bloqueado más pequeño y el punto de partida de todo wing y de toda XY-Chain. Luego sigue los enlaces: un número con dos sitios en una unidad es un enlace fuerte esperando a que lo encadenen.",
-          "La pestaña Cómo resolver muestra el orden que siguen en realidad los mejores jugadores, y el modo de práctica te pone delante la mayoría de las técnicas, de una en una, justo como tu siguiente jugada."
+          "Eine weit verbreitete Bewertungsskala setzt das Nackte Paar auf 3,0, den X-Wing auf 3,2 und das Versteckte Paar auf 3,4, obwohl alle drei in einer Zeile oder Spalte ein einziges Muster sind, von verschiedenen Seiten gesehen. Den Turbot Fish setzt sie auf 6,6, doch andere Leitfäden, darunter HoDoKu, lehren ihn früh. Bewertungen messen, wie schwer ein Muster zu erkennen ist, nicht wie tief es ist. Sobald du die Idee kennst, ist ein neues Muster nichts mehr zum Auswendiglernen, sondern etwas Vertrautes an einem neuen Ort.",
+          "Such also nach Ideen, nicht nach Namen. Zuerst zählen: Singles. Dann such nach Sperren: Paare und Dreier in einer Einheit, eine Ziffer, die auf die Schnittmenge von Block und Linie beschränkt ist, eine Ziffer, die sich über mehrere Zeilen in denselben Spalten aufreiht. Dann such nach Fast-Sperren: Bivalente Felder sind die kleinste fast gesperrte Menge und der Anfang jedes Wings und jeder XY-Chain. Dann folge den Links: Eine Ziffer mit zwei Stellen in einer Einheit ist ein Strong Link, der darauf wartet, verkettet zu werden.",
+          "Der Tab Anleitung zeigt, in welcher Reihenfolge die besten Spieler das in der Praxis angehen, und der Übungsmodus legt dir die meisten Techniken einzeln vor, jeweils als allernächsten Zug."
         ],
-        "eli12": "No aprendes decenas de trucos. Aprendes tres ideas y una promesa: cosas que tienen que caber, cosas que casi caben, «si no es esto, es aquello» y la promesa de que solo hay una respuesta. Todo lo demás es eso mismo, vestido con otra ropa."
+        "eli12": "Du lernst nicht Dutzende Tricks. Du lernst drei Ideen und ein Versprechen: Dinge, die hineinpassen müssen, Dinge, die fast hineinpassen, „wenn nicht dies, dann das“ und das Versprechen, dass es nur eine Antwort gibt. Alles andere sind diese Ideen in anderen Kleidern."
       }
     }
   },
   "strings": {
-    "Search {n} techniques": "Buscar entre {n} técnicas",
-    "Search techniques": "Buscar técnicas",
-    "Order of the list": "Orden de la lista",
-    "Technique families": "Familias de técnicas",
-    "No technique matches “{q}”.": "Ninguna técnica coincide con «{q}».",
-    "By family": "Por familia",
-    "Easiest first": "Las más fáciles primero",
-    "Most often needed": "Las que más se necesitan",
-    "Most often needed first": "Primero las que más se necesitan",
-    "Most worth learning": "Las que más vale aprender",
-    "Most worth learning first": "Primero las que más vale aprender",
-    "In the order the solver tries them: a technique is only needed once everything above it has run dry.": "En el orden en que las prueba el resolvedor: una técnica solo hace falta cuando todas las anteriores ya no dan más de sí.",
-    "The techniques that turn up in the most puzzles sudokUI generates, whatever their difficulty.": "Las técnicas que aparecen con más frecuencia en los sudokus que genera sudokUI, sea cual sea su dificultad.",
-    "How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.": "Con qué frecuencia se necesita una técnica, ponderada por lo que suma a la dificultad. Dificultad y frecuencia son cosas distintas: una técnica difícil que aparece a menudo compensa el esfuerzo de aprenderla, y esas van primero.",
-    "Learn next": "Aprender a continuación",
-    "Learn next first": "Primero lo que toca aprender",
-    "The techniques most worth learning that you have used least on your own. Every move you make is credited with the easiest technique that justifies it, and a technique you have played unaided moves down the list. Your play stays on this device.": "Las técnicas que más vale aprender y que menos has usado por tu cuenta. Cada movimiento que haces se atribuye a la técnica más fácil que lo justifica, y una técnica que has jugado sin ayuda baja en la lista. Tu juego se queda en este dispositivo.",
-    "Your play: {n} unaided, {h} from hints": "Tu juego: {n} por tu cuenta, {h} con pistas",
-    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Se suma a la dificultad HoDoKu de un sudoku cada vez que el resolvedor necesita esta técnica",
-    "Needed in {freq}": "Se necesita en {freq}",
-    "Never needed": "Nunca se necesita",
-    "Why it works": "Por qué funciona",
-    "How to spot it": "Cómo detectarla",
-    "Needed in {freq} that sudokUI generates.": "Se necesita en {freq} que genera sudokUI.",
-    "Also called {list}.": "Otros nombres: {list}.",
-    "Practice this technique": "Practicar esta técnica",
-    "Scan the running game for this technique (counts as assistance)": "Buscar esta técnica en la partida en curso (cuenta como ayuda)",
-    "Is it on my board?": "¿Está en mi tablero?",
-    "Open as a page ↗": "Abrir como página ↗",
-    "Worked example": "Ejemplo resuelto",
-    "{name} example on a sudoku board": "Ejemplo de {name} en un tablero de sudoku",
+    "Search {n} techniques": "{n} Techniken durchsuchen",
+    "Search techniques": "Techniken durchsuchen",
+    "Order of the list": "Reihenfolge der Liste",
+    "Technique families": "Technikfamilien",
+    "No technique matches “{q}”.": "Keine Technik passt zu „{q}“.",
+    "By family": "Nach Familie",
+    "Easiest first": "Leichteste zuerst",
+    "Most often needed": "Am häufigsten nötig",
+    "Most often needed first": "Häufigste zuerst",
+    "Most worth learning": "Am lohnendsten",
+    "Most worth learning first": "Lohnendste zuerst",
+    "In the order the solver tries them: a technique is only needed once everything above it has run dry.": "In der Reihenfolge, in der der Löser sie probiert: Eine Technik wird erst gebraucht, wenn alles darüber ausgeschöpft ist.",
+    "The techniques that turn up in the most puzzles sudokUI generates, whatever their difficulty.": "Die Techniken, die in den meisten Sudokus vorkommen, die sudokUI erzeugt, egal wie schwer sie sind.",
+    "How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.": "Wie oft eine Technik gebraucht wird, gewichtet nach ihren Technikpunkten. Schwierigkeit und Häufigkeit sind zweierlei: Eine schwere Technik, die oft vorkommt, lohnt die Mühe, sie zu lernen, und solche stehen vorn.",
+    "Learn next": "Als Nächstes lernen",
+    "Learn next first": "Nächste Lernziele zuerst",
+    "The techniques most worth learning that you have used least on your own. Every move you make is credited with the easiest technique that justifies it, and a technique you have played unaided moves down the list. Your play stays on this device.": "Die lohnendsten Techniken, die du am wenigsten selbst angewendet hast. Jeder deiner Züge wird der leichtesten Technik gutgeschrieben, die ihn begründet, und eine Technik, die du ohne Hilfe gespielt hast, rückt in der Liste nach unten. Dein Spiel bleibt auf diesem Gerät.",
+    "Your play: {n} unaided, {h} from hints": "Dein Spiel: {n} ohne Hilfe, {h} durch Hinweise",
+    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Kommt jedes Mal zur HoDoKu-Bewertung eines Sudokus hinzu, wenn der Löser diese Technik braucht",
+    "Needed in {freq}": "Nötig in {freq}",
+    "Never needed": "Nie nötig",
+    "Why it works": "Warum es funktioniert",
+    "How to spot it": "So erkennst du es",
+    "Needed in {freq} that sudokUI generates.": "Nötig in {freq}, die sudokUI erzeugt.",
+    "Also called {list}.": "Auch bekannt als {list}.",
+    "Practice this technique": "Diese Technik üben",
+    "Scan the running game for this technique (counts as assistance)": "Das laufende Spiel nach dieser Technik durchsuchen (zählt als Hilfe)",
+    "Is it on my board?": "Ist sie auf meinem Spielfeld?",
+    "Open as a page ↗": "Als Seite öffnen ↗",
+    "Worked example": "Gelöstes Beispiel",
+    "{name} example on a sudoku board": "Beispiel für {name} auf einem Sudoku-Spielfeld",
     "Puzzle: {credit}.": "Sudoku: {credit}.",
-    "a published example": "un ejemplo publicado",
-    "In this puzzle the position comes after harder steps.": "En este sudoku, la posición llega después de pasos más difíciles.",
-    "Earlier steps already removed {list}.": "Los pasos anteriores ya eliminaron {list}.",
-    "{d} from {cells}": "el {d} de {cells}",
-    "{digits} from {cells}": "los candidatos {digits} de {cells}",
-    "{list} and {last}": "{list} y {last}",
-    "and {n} more": "y {n} más",
-    "Open this position on the board": "Abrir esta posición en el tablero",
-    "The solver uses this on the hardest puzzles. It has no pattern to spot, so it is not offered in practice.": "El resolvedor la usa en los sudokus más difíciles. No tiene ningún patrón que detectar, así que no se ofrece en el modo de práctica.",
-    "The solver uses this on the hardest puzzles. So few puzzles need it that it is not offered in practice.": "El resolvedor la usa en los sudokus más difíciles. La necesitan tan pocos sudokus que no se ofrece en el modo de práctica.",
-    "Implemented, but never needed: an easier technique always reaches the same result first.": "Implementada, pero nunca necesaria: una técnica más fácil siempre llega antes al mismo resultado.",
-    "Only ever needed in puzzles made by hand for it: none can be generated, so it is not offered in practice.": "Solo hace falta en sudokus construidos a mano para ella: no se puede generar ninguno, así que no se ofrece para practicar.",
-    "Not implemented in sudokUI: the chain engines already find everything it can.": "No implementada en sudokUI: los motores de cadenas ya encuentran todo lo que ella podría encontrar.",
-    "Glossary: {term}": "Glosario: {term}",
-    "The words sudoku solvers use, and that the hints in sudokUI use, each defined once.": "Las palabras que usan los jugadores de sudoku y las pistas de sudokUI, cada una definida una sola vez.",
-    "See": "Véase",
-    "In English: {term}": "En inglés: {term}",
-    "Ideas on this page": "Ideas de esta página",
-    "Explain it like I'm 12": "Explícamelo como si tuviera 12 años",
-    "In the catalogue": "En el catálogo",
-    "How fast is fast?": "¿Qué se considera rápido?",
-    "Slow": "Lento",
-    "Typical": "Típico",
-    "Fast": "Rápido",
-    "Expert": "Experto",
-    "World class": "Clase mundial",
-    "above {n}": "más de {n}",
-    "up to {n}": "hasta {n}",
-    "no limit": "sin límite",
-    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Lento marca dónde empieza la quinta parte más lenta. Típico es la mediana de los jugadores. Rápido es más rápido que cuatro de cada cinco jugadores; Experto, más rápido que 99 de cada 100; Clase mundial, más rápido que 999 de cada 1000.",
-    "The app says where each of your solves lands.": "La app te dice dónde queda cada uno de tus tiempos.",
-    "fewer than 1 in {n} puzzles": "menos de 1 de cada {n} sudokus",
-    "every puzzle": "todos los sudokus",
-    "{p}% of puzzles": "el {p}% de los sudokus",
-    "1 in {n} puzzles": "1 de cada {n} sudokus",
-    "Where 5 can go": "Dónde puede ir el 5",
-    "The same, by row": "Lo mismo, por filas",
-    "row {n}": "fila {n}",
-    "row": "fila",
-    "columns": "columnas",
-    "Naked triple: three cells in one row": "Trío desnudo: tres casillas en una fila",
-    "Bent triple: an XY-Wing": "Trío doblado: un XY-Wing",
-    "An X-Wing on 5, and the same 5s listed by row as a naked pair": "Un X-Wing en el 5, y esos mismos 5 listados por filas como un par desnudo",
-    "A naked triple and a hidden quad in the same row": "Un trío desnudo y un cuarteto oculto en la misma fila",
-    "A naked triple in one row, and the same three digits bent round a corner as an XY-Wing": "Un trío desnudo en una fila, y los mismos tres números doblados en una esquina como un XY-Wing",
-    "A 2-String Kite on 4": "Un 2-String Kite en el 4",
-    "A Unique Rectangle in rows 1 and 2, columns 1 and 4": "Un rectángulo único en las filas 1 y 2 y las columnas 1 y 4",
-    "Techniques": "Técnicas",
-    "Intuition": "Intuición",
-    "Glossary": "Glosario",
-    "Difficulty rating": "Dificultad",
-    "Play": "Jugar",
-    "Learn": "Aprender",
-    "Language": "Idioma",
-    "sudokUI is a free, open-source sudoku app: no ads, no account, works offline.": "sudokUI es una app de sudoku gratuita y de código abierto: sin anuncios, sin cuenta y funciona sin conexión.",
-    "Play at sudokui.app": "Juega en sudokui.app",
-    "Source on GitHub": "Código fuente en GitHub",
-    "Sudoku techniques": "Técnicas de sudoku",
-    "{name}: sudoku technique explained": "{name}: técnica de sudoku explicada",
-    "{what} Why it works, how to spot it, and a puzzle to practise on.": "{what} Por qué funciona, cómo detectarla y un sudoku para practicarla.",
-    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "Cómo funciona {name} en el sudoku: el patrón, por qué es válido y cómo detectarlo. Técnica de nivel {level}, {score} puntos.",
-    "{name} in sudoku": "{name} en el sudoku",
-    "rating cost {score}": "suma {score} puntos",
-    "also called {list}": "otros nombres: {list}",
-    "how it fits": "cómo encaja",
-    "Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.": "Paso {n} de la solución de este sudoku, encontrado y verificado por el motor de sudokUI. Las casillas se nombran por fila y columna: r2c3 es la casilla de la fila 2, columna 3.",
-    "In this puzzle the position comes after steps harder than the technique itself.": "En este sudoku, la posición llega después de pasos más difíciles que la propia técnica.",
-    "Play this puzzle from the start": "Juega este sudoku desde el principio",
-    "Open the guide in sudokUI": "Abre la guía en sudokUI",
-    "Practise it on a real puzzle.": "Practícala en un sudoku real.",
-    "sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.": "sudokUI genera un sudoku que necesita {name} y te lleva directamente a la posición donde se aplica. Las pistas dibujan el patrón en el tablero y explican el paso.",
-    "Practice {name}": "Practica {name}",
-    "Open in the app's guide": "Ábrela en la guía de la app",
-    "In a puzzle's HoDoKu rating": "En la dificultad HoDoKu de un sudoku",
-    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Cada vez que el resolvedor necesita {name}, la dificultad HoDoKu del sudoku aumenta en {score}. Es una técnica de nivel {level}.",
-    "It is needed in {freq} that sudokUI generates.": "Se necesita en {freq} que genera sudokUI.",
-    "How the HoDoKu rating works": "Cómo se calcula la dificultad HoDoKu",
-    "More {family}": "Otras técnicas de la familia: {family}",
-    "Sudoku solving techniques: all {n} explained": "Técnicas de sudoku: las {n} explicadas una a una",
-    "All {n} sudoku solving techniques explained in plain words, from Naked Single to Exocet, grouped by family. Practise {p} of them free in the app.": "Las {n} técnicas para resolver sudokus explicadas con sencillez, del Único desnudo al Exocet y agrupadas por familias. Practica {p} de ellas gratis en la app.",
-    "Sudoku solving techniques": "Técnicas para resolver sudokus",
-    "All {n} solving techniques in sudokUI's catalogue, grouped by the idea behind them. Each one says what the pattern is, why it works and how to spot it.": "Las {n} técnicas de resolución del catálogo de sudokUI, agrupadas según la idea en la que se basan. Cada una explica cuál es el patrón, por qué funciona y cómo detectarlo.",
-    "Play sudokUI": "Juega en sudokUI",
-    "How they fit together": "Cómo encajan entre sí",
-    "Worth learning first": "Qué aprender primero",
-    "How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.": "Con qué frecuencia se necesita cada técnica, ponderada por lo que suma a la dificultad, en los {sample} sudokus que sudokUI ha generado y evaluado. Dificultad y frecuencia son cosas distintas: una técnica difícil que aparece a menudo compensa el esfuerzo de aprenderla.",
-    "{level}, needed in {freq}": "{level}, se necesita en {freq}",
-    "Sudoku glossary: every solving term explained": "Glosario de sudoku: todos los términos explicados",
-    "Plain-English definitions of sudoku solving terms: candidates, strong and weak links, conjugate pairs, almost locked sets, fins, deadly patterns and more.": "Definiciones sencillas de los términos del sudoku: candidatos, enlaces fuertes y débiles, pares conjugados, conjuntos casi bloqueados, aletas y más.",
-    "Sudoku glossary": "Glosario de sudoku",
-    "The words sudoku solvers use, and that sudokUI's hints use, each defined once and precisely.": "Las palabras que usan los jugadores de sudoku y las pistas de sudokUI, cada una definida una sola vez y con precisión.",
-    "also {list}": "también {list}",
-    "See the terms at work: {techniques}, or {play} and ask for a hint.": "Mira los términos en acción: {techniques}, o {play} y pide una pista.",
-    "every technique explained": "todas las técnicas explicadas",
-    "play sudokUI": "juega en sudokUI",
-    "How sudoku techniques fit together": "Cómo encajan las técnicas de sudoku",
-    "Every sudoku technique comes down to three ideas: locked sets, almost locked sets and chains. Each one explained simply, plus where the names came from.": "Toda técnica de sudoku se reduce a tres ideas: conjuntos bloqueados, casi bloqueados y cadenas. Cada una explicada con sencillez, y el origen de los nombres.",
-    "In the catalogue:": "En el catálogo:",
-    "Open in the app": "Abrir en la app",
-    "All techniques": "Todas las técnicas",
-    "Sudoku difficulty rating checker: how hard is your puzzle?": "Dificultad del sudoku: comprueba qué nivel tiene el tuyo",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su dificultad HoDoKu, y guarda el indicador como imagen.",
-    "Sudoku difficulty rating": "Dificultad del sudoku",
-    "Sudoku difficulty checker": "Calcula la dificultad de un sudoku",
-    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Pega cualquier sudoku y mira lo difícil que es: su nivel, de Fácil a Extremo, y su dificultad HoDoKu, en un indicador que puedes guardar como imagen. Es gratis y no hay que instalar nada.",
-    "Rate your own sudoku": "Calcula la dificultad de tu sudoku",
-    "Rate this puzzle": "Calcular la dificultad",
-    "Paste a puzzle: 81 characters, with 0 or . for empty cells": "Pega un sudoku: 81 caracteres, con 0 o . para las casillas vacías",
-    "Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a puzzle's link from the other sites sudokUI can import from": "Pega un sudoku: 81 caracteres (0 o . para las casillas vacías) en una línea o en nueve, una cuadrícula con sus candidatos, un enlace de sudokUI o el enlace de un sudoku de las otras webs desde las que sudokUI puede importar",
-    "This box needs JavaScript. You can also {open} and choose Import.": "Este cuadro necesita JavaScript. También puedes {open} y elegir Importar.",
-    "open sudokUI": "abrir sudokUI",
-    "A puzzle needs exactly 81 cells. This one has {n}.": "Un sudoku necesita exactamente 81 casillas. Este tiene {n}.",
-    "The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.": "La dificultad se calcula aquí, en tu propio dispositivo, con el mismo motor que la aplicación, y el sudoku nunca se envía a ningún sitio: solo llega a sudokUI un recuento de que se mostró una dificultad, o de que se guardó o se compartió su imagen, como explica la {privacy}. ¿No tienes el sudoku en texto? {open}, elige Nuevo y luego Personalizado, y escribe el sudoku en el tablero. Consulta también {hodoku}.",
-    "privacy page": "página de privacidad",
-    "Open sudokUI": "Abre sudokUI",
-    "how this compares with HoDoKu": "cómo se compara con HoDoKu",
-    "The five levels and two picks": "Los cinco niveles y dos opciones más acotadas",
-    "Level": "Nivel",
-    "Total score": "Dificultad HoDoKu",
-    "Typical techniques": "Técnicas típicas",
-    "Score of every technique": "Puntuación de cada técnica",
-    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Lo que suma cada técnica a la dificultad HoDoKu de un sudoku cada vez que el resolvedor la necesita, y cuántos de los sudokus que genera sudokUI la necesitan al menos una vez (medido en {sample} sudokus).",
-    "Technique": "Técnica",
-    "Class": "Nivel",
-    "Score": "Puntuación",
-    "Needed in": "Se necesita en",
-    "Every technique explained": "Todas las técnicas explicadas",
+    "a published example": "ein veröffentlichtes Beispiel",
+    "In this puzzle the position comes after harder steps.": "In diesem Sudoku kommt die Position nach schwereren Schritten.",
+    "Earlier steps already removed {list}.": "Schon durch frühere Schritte gestrichen: {list}.",
+    "{d} from {cells}": "{d} aus {cells}",
+    "{digits} from {cells}": "{digits} aus {cells}",
+    "{list} and {last}": "{list} und {last}",
+    "and {n} more": "und {n} weitere",
+    "Open this position on the board": "Diese Position auf dem Spielfeld öffnen",
+    "The solver uses this on the hardest puzzles. It has no pattern to spot, so it is not offered in practice.": "Der Löser nutzt diese Technik bei den schwersten Sudokus. Sie hat kein Muster, das man erkennen könnte, deshalb gibt es sie nicht zum Üben.",
+    "The solver uses this on the hardest puzzles. So few puzzles need it that it is not offered in practice.": "Der Löser nutzt diese Technik bei den schwersten Sudokus. So wenige Sudokus brauchen sie, dass es sie nicht zum Üben gibt.",
+    "Implemented, but never needed: an easier technique always reaches the same result first.": "Eingebaut, aber nie nötig: Eine leichtere Technik kommt immer zuerst zum selben Ergebnis.",
+    "Only ever needed in puzzles made by hand for it: none can be generated, so it is not offered in practice.": "Nur in Sudokus nötig, die eigens dafür von Hand gebaut wurden: Keines lässt sich erzeugen, deshalb gibt es sie nicht zum Üben.",
+    "Not implemented in sudokUI: the chain engines already find everything it can.": "In sudokUI nicht eingebaut: Die Kettensuche findet schon alles, was diese Technik finden kann.",
+    "Glossary: {term}": "Glossar: {term}",
+    "The words sudoku solvers use, and that the hints in sudokUI use, each defined once.": "Die Wörter, die Sudoku-Spieler und die Hinweise in sudokUI verwenden, jedes einmal definiert.",
+    "See": "Siehe",
+    "In English: {term}": "Auf Englisch: {term}",
+    "Ideas on this page": "Ideen auf dieser Seite",
+    "Explain it like I'm 12": "Erklär es mir, als wäre ich 12",
+    "In the catalogue": "Im Katalog",
+    "How fast is fast?": "Wie schnell ist schnell?",
+    "Slow": "Langsam",
+    "Typical": "Typisch",
+    "Fast": "Schnell",
+    "Expert": "Experte",
+    "World class": "Weltklasse",
+    "above {n}": "über {n}",
+    "up to {n}": "bis {n}",
+    "no limit": "ohne Grenze",
+    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Langsam ist, wo das langsamste Fünftel beginnt. Typisch ist der Median aller Spieler. Schnell ist schneller als vier von fünf Spielern, Experte schneller als 99 von 100, Weltklasse schneller als 999 von 1.000.",
+    "The app says where each of your solves lands.": "Die App sagt dir, wo jede deiner Lösungszeiten liegt.",
+    "fewer than 1 in {n} puzzles": "weniger als 1 von {n} Sudokus",
+    "every puzzle": "allen Sudokus",
+    "{p}% of puzzles": "{p}\u00a0% der Sudokus",
+    "1 in {n} puzzles": "1 von {n} Sudokus",
+    "Where 5 can go": "Wo die 5 stehen kann",
+    "The same, by row": "Dasselbe, nach Zeilen",
+    "row {n}": "Zeile {n}",
+    "row": "Zeile",
+    "columns": "Spalten",
+    "Naked triple: three cells in one row": "Nackter Dreier: drei Felder in einer Zeile",
+    "Bent triple: an XY-Wing": "Gebogener Dreier: ein XY-Wing",
+    "An X-Wing on 5, and the same 5s listed by row as a naked pair": "Ein X-Wing auf der 5, und dieselben Stellen für die 5, nach Zeilen aufgelistet, als Nacktes Paar",
+    "A naked triple and a hidden quad in the same row": "Ein Nackter Dreier und ein Versteckter Vierer in derselben Zeile",
+    "A naked triple in one row, and the same three digits bent round a corner as an XY-Wing": "Ein Nackter Dreier in einer Zeile, und dieselben drei Ziffern um eine Ecke gebogen als XY-Wing",
+    "A 2-String Kite on 4": "Ein 2-String Kite auf der 4",
+    "A Unique Rectangle in rows 1 and 2, columns 1 and 4": "Ein Unique Rectangle in den Zeilen 1 und 2, Spalten 1 und 4",
+    "Techniques": "Techniken",
+    "Intuition": "Intuition",
+    "Glossary": "Glossar",
+    "Difficulty rating": "Schwierigkeit",
+    "Play": "Spielen",
+    "Learn": "Lernen",
+    "Language": "Sprache",
+    "sudokUI is a free, open-source sudoku app: no ads, no account, works offline.": "sudokUI ist eine kostenlose Open-Source-App für Sudoku: ohne Werbung, ohne Konto, funktioniert offline.",
+    "Play at sudokui.app": "Spiele auf sudokui.app",
+    "Source on GitHub": "Quellcode auf GitHub",
+    "Sudoku techniques": "Sudoku-Techniken",
+    "{name}: sudoku technique explained": "{name}: Sudoku-Technik erklärt",
+    "{what} Why it works, how to spot it, and a puzzle to practise on.": "{what} Warum es funktioniert, wie du es erkennst, und ein Sudoku zum Üben.",
+    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "So funktioniert {name} im Sudoku: das Muster, warum es gilt und wie du es erkennst. Technik der Stufe {level}, {score} Technikpunkte.",
+    "{name} in sudoku": "{name} im Sudoku",
+    "rating cost {score}": "{score} Technikpunkte",
+    "also called {list}": "auch bekannt als {list}",
+    "how it fits": "wie es zusammenhängt",
+    "Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.": "Schritt {n} der Lösung dieses Sudokus, gefunden und geprüft vom Löser von sudokUI. Felder werden nach Zeile und Spalte benannt (englisch row und column): r2c3 ist Zeile 2, Spalte 3.",
+    "In this puzzle the position comes after steps harder than the technique itself.": "In diesem Sudoku kommt die Position nach Schritten, die schwerer sind als die Technik selbst.",
+    "Play this puzzle from the start": "Dieses Sudoku von Anfang an spielen",
+    "Open the guide in sudokUI": "Den Leitfaden in sudokUI öffnen",
+    "Practise it on a real puzzle.": "Übe sie an einem echten Sudoku.",
+    "sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.": "sudokUI erzeugt ein Sudoku, das {name} braucht, und bringt dich direkt zu der Position, in der die Technik greift. Hinweise zeichnen das Muster auf das Spielfeld und erklären den Schritt.",
+    "Practice {name}": "{name} üben",
+    "Open in the app's guide": "Im Leitfaden der App öffnen",
+    "In a puzzle's HoDoKu rating": "In der HoDoKu-Bewertung eines Sudokus",
+    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Jedes Mal, wenn der Löser {name} braucht, steigt die HoDoKu-Bewertung des Sudokus um {score}. Die Technik gehört zur Stufe {level}.",
+    "It is needed in {freq} that sudokUI generates.": "Sie wird in {freq} gebraucht, die sudokUI erzeugt.",
+    "How the HoDoKu rating works": "So funktioniert die HoDoKu-Bewertung",
+    "More {family}": "Mehr aus der Familie {family}",
+    "Sudoku solving techniques: all {n} explained": "Sudoku-Lösungsstrategien: alle {n} erklärt",
+    "All {n} sudoku solving techniques explained in plain words, from Naked Single to Exocet, grouped by family. Practise {p} of them free in the app.": "Alle {n} Lösungsstrategien für Sudoku einfach erklärt, vom Nackten Single bis zum Exocet, nach Familien geordnet. {p} davon kannst du kostenlos in der App üben.",
+    "Sudoku solving techniques": "Sudoku-Lösungsstrategien",
+    "All {n} solving techniques in sudokUI's catalogue, grouped by the idea behind them. Each one says what the pattern is, why it works and how to spot it.": "Alle {n} Lösungstechniken im Katalog von sudokUI, geordnet nach der Idee dahinter. Zu jeder steht, was das Muster ist, warum es funktioniert und wie du es erkennst.",
+    "Play sudokUI": "sudokUI spielen",
+    "How they fit together": "Wie sie zusammenhängen",
+    "Worth learning first": "Was sich zuerst zu lernen lohnt",
+    "How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.": "Wie oft eine Technik gebraucht wird, gewichtet nach ihren Technikpunkten, über die {sample} Sudokus, die sudokUI erzeugt und bewertet hat. Schwierigkeit und Häufigkeit sind zweierlei: Eine schwere Technik, die oft vorkommt, lohnt die Mühe, sie zu lernen.",
+    "{level}, needed in {freq}": "{level}, nötig in {freq}",
+    "Sudoku glossary: every solving term explained": "Sudoku-Glossar: alle Fachbegriffe erklärt",
+    "Plain-English definitions of sudoku solving terms: candidates, strong and weak links, conjugate pairs, almost locked sets, fins, deadly patterns and more.": "Verständliche Definitionen der Sudoku-Fachbegriffe: Kandidaten, Strong Links und Weak Links, Conjugate Pairs, ALS, Flossen, tödliche Muster und mehr.",
+    "Sudoku glossary": "Sudoku-Glossar",
+    "The words sudoku solvers use, and that sudokUI's hints use, each defined once and precisely.": "Die Wörter, die Sudoku-Spieler und die Hinweise von sudokUI verwenden, jedes einmal und genau definiert.",
+    "also {list}": "auch {list}",
+    "See the terms at work: {techniques}, or {play} and ask for a hint.": "Sieh die Begriffe in Aktion: {techniques}, oder {play} und bitte um einen Hinweis.",
+    "every technique explained": "alle Techniken erklärt",
+    "play sudokUI": "spiele sudokUI",
+    "How sudoku techniques fit together": "Wie Sudoku-Techniken zusammenhängen",
+    "Every sudoku technique comes down to three ideas: locked sets, almost locked sets and chains. Each one explained simply, plus where the names came from.": "Jede Sudoku-Technik geht auf drei Ideen zurück: gesperrte Mengen, fast gesperrte Mengen und Ketten. Jede einfach erklärt, dazu die Herkunft der Namen.",
+    "In the catalogue:": "Im Katalog:",
+    "Open in the app": "In der App öffnen",
+    "All techniques": "Alle Techniken",
+    "Sudoku difficulty rating checker: how hard is your puzzle?": "Sudoku-Schwierigkeit prüfen: Wie schwer ist dein Sudoku?",
+    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Prüfe kostenlos die Schwierigkeit eines Sudokus: Füge eines ein, sieh seine Stufe von Leicht bis Extrem und seine HoDoKu-Bewertung, und speichere die Anzeige als Bild.",
+    "Sudoku difficulty rating": "Sudoku-Schwierigkeit",
+    "Sudoku difficulty checker": "Sudoku-Schwierigkeit prüfen",
+    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Füge ein beliebiges Sudoku ein und sieh, wie schwer es ist: seine Stufe, von Leicht bis Extrem, und seine HoDoKu-Bewertung, auf einer Anzeige, die du als Bild speichern kannst. Es ist kostenlos, und nichts wird installiert.",
+    "Rate your own sudoku": "Bewerte dein eigenes Sudoku",
+    "Rate this puzzle": "Dieses Sudoku bewerten",
+    "Paste a puzzle: 81 characters, with 0 or . for empty cells": "Füge ein Sudoku ein: 81 Zeichen, mit 0 oder . für leere Felder",
+    "Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a puzzle's link from the other sites sudokUI can import from": "Füge ein Sudoku ein: 81 Zeichen (0 oder . für leere Felder) in einer Zeile oder in neun, ein Gitter mit Notizen, einen sudokUI-Link oder den Link eines Sudokus von den anderen Seiten, aus denen sudokUI importieren kann",
+    "This box needs JavaScript. You can also {open} and choose Import.": "Dieses Eingabefeld braucht JavaScript. Du kannst auch {open} und Importieren wählen.",
+    "open sudokUI": "sudokUI öffnen",
+    "A puzzle needs exactly 81 cells. This one has {n}.": "Ein Sudoku braucht genau 81 Felder. Dieses hat {n}.",
+    "The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.": "Das Sudoku wird hier bewertet, auf deinem eigenen Gerät, vom selben Löser wie in der App, und nie irgendwohin gesendet: Nur eine Zählung, dass eine Bewertung angezeigt oder ihr Bild gespeichert oder geteilt wurde, geht an sudokUI, wie die {privacy} erklärt. Kein Text zur Hand? {open}, wähle Neu, dann Eigenes Sudoku, und tippe das Sudoku auf das Spielfeld. Siehe auch {hodoku}.",
+    "privacy page": "Datenschutzseite",
+    "Open sudokUI": "Öffne sudokUI",
+    "how this compares with HoDoKu": "den Vergleich mit HoDoKu",
+    "The five levels and two picks": "Die fünf Stufen und zwei Untergruppen",
+    "Level": "Stufe",
+    "Total score": "Bewertung",
+    "Typical techniques": "Typische Techniken",
+    "Score of every technique": "Punkte jeder Technik",
+    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Die Punkte, die jedes Mal zur HoDoKu-Bewertung eines Sudokus hinzukommen, wenn der Löser die Technik braucht, und wie viele der Sudokus, die sudokUI erzeugt, sie mindestens einmal brauchen (gemessen an {sample} Sudokus).",
+    "Technique": "Technik",
+    "Class": "Stufe",
+    "Score": "Punkte",
+    "Needed in": "Nötig in",
+    "Every technique explained": "Alle Techniken erklärt",
   }
 };
 

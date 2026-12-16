@@ -396,13 +396,13 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleUnknown: 'Ein Sudoku zum Lösen | sudokUI',
     ogTitle: 'Kannst du dieses Sudoku der Stufe {level} lösen?',
     ogTitleUnknown: 'Kannst du dieses Sudoku lösen?',
-    ogTitleVs: 'Gelöst in {time}. Schaffst du es schneller?',
+    ogTitleVs: 'Lösungszeit: {time}. Schaffst du es schneller?',
     description: '{a} Sudoku der Stufe {level} mit HoDoKu-Bewertung {score}{techs}. Spiele es kostenlos auf sudokUI, mit Hinweisen, die jeden Schritt erklären.',
     descriptionNoScore: '{a} Sudoku der Stufe {level}{techs}. Spiele es kostenlos auf sudokUI, mit Hinweisen, die jeden Schritt erklären.',
     descriptionUnknown: 'Ein mit sudokUI geteiltes Sudoku. Spiele es kostenlos, mit Hinweisen, die jeden Schritt erklären.',
     titleDaily: 'Sudoku des Tages Nr. {no}: Stufe {level}, HoDoKu-Bewertung {score} | sudokUI',
     ogTitleDaily: 'Sudoku des Tages Nr. {no} von sudokUI, {date}: Kannst du es lösen?',
-    ogTitleDailyVs: 'Sudoku des Tages Nr. {no}: gelöst in {time}. Schaffst du es schneller?',
+    ogTitleDailyVs: 'Sudoku des Tages Nr. {no}: Lösungszeit {time}. Schaffst du es schneller?',
     descriptionDaily:
       'Das Sudoku des Tages vom {date}. {a} Sudoku der Stufe {level} mit HoDoKu-Bewertung {score}. Dasselbe Spielfeld für alle, am selben Tag. Spiele es kostenlos auf sudokUI.',
     titleDailyLocked: 'Sudoku des Tages Nr. {no} erscheint am {date} | sudokUI',
@@ -410,14 +410,14 @@ export const SHARE: Record<Lang, ShareCopy> = {
     descriptionDailyLocked: 'Das Sudoku des Tages von sudokUI für den {date} erscheint an seinem Tag, um Mitternacht nach deiner Uhr. Dasselbe Spielfeld für alle, am selben Tag.',
     titleAdvent: 'Türchen {door} · {level} {score} · sudokUI-Adventskalender',
     ogTitleAdvent: 'Türchen {door} · sudokUI-Adventskalender',
-    ogTitleAdventVs: 'Türchen {door}: gelöst in {time}. Schaffst du es schneller?',
+    ogTitleAdventVs: 'Türchen {door}: Lösungszeit {time}. Schaffst du es schneller?',
     descriptionAdvent:
       'Türchen {door} des sudokUI-Adventskalenders, {date}. {a} Sudoku der Stufe {level} mit HoDoKu-Bewertung {score}. Dasselbe Spielfeld für alle. Spiele es kostenlos.',
     titleAdventLocked: 'Adventskalender: Türchen {door} öffnet sich am {date} | sudokUI',
     descriptionAdventLocked:
       'Türchen {door} des sudokUI-Adventskalenders öffnet sich am {date}. Ein Sudoku pro Tag vom 1. bis 24. Dezember, jedes etwas schwieriger als das vorige.',
     needing: ', Techniken: {list}',
-    vs: 'Gelöst in {time} auf sudokUI: Schaffst du es schneller?',
+    vs: 'Lösungszeit auf sudokUI: {time}. Schaffst du es schneller?',
     and: 'und',
     ogImageAltAdvent: 'Das Bild hinter Türchen {door} des sudokUI-Adventskalenders',
     ogImageAlt: '{a} Sudoku der Stufe {level} auf sudokUI',
@@ -458,7 +458,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogImageAlt: '{a} grille de niveau {level} sur sudokUI',
     ogImageAltUnknown: 'Une grille sur sudokUI',
     loading: 'Chargement de la grille…',
-    noscript: 'sudokUI a besoin de JavaScript pour fonctionner. L’app est gratuite et open source :'
+    noscript: 'sudokUI a besoin de JavaScript pour fonctionner. L’app est gratuite et libre :'
   }
 };
 

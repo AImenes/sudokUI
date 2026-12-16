@@ -56,6 +56,8 @@ describe('the YouTubers page', () => {
         `en ${SITE}/why/youtubers/`,
         `nb ${SITE}/nb/why/youtubers/`,
         `es ${SITE}/es/why/youtubers/`,
+        `de ${SITE}/de/why/youtubers/`,
+        `fr ${SITE}/fr/why/youtubers/`,
         `x-default ${SITE}/why/youtubers/`
       ]);
       expect(h, lang).not.toContain(SHY);
@@ -101,6 +103,8 @@ describe('the YouTubers page', () => {
         `<xhtml:link rel="alternate" hreflang="en" href="${SITE}/why/youtubers/"/>` +
         `<xhtml:link rel="alternate" hreflang="nb" href="${SITE}/nb/why/youtubers/"/>` +
         `<xhtml:link rel="alternate" hreflang="es" href="${SITE}/es/why/youtubers/"/>` +
+        `<xhtml:link rel="alternate" hreflang="de" href="${SITE}/de/why/youtubers/"/>` +
+        `<xhtml:link rel="alternate" hreflang="fr" href="${SITE}/fr/why/youtubers/"/>` +
         `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/why/youtubers/"/></url>`
     );
     for (const lang of LANGS) expect(sitemap).toContain(`<loc>${SITE}${at(lang, YOUTUBERS_URL)}</loc>`);
@@ -145,8 +149,9 @@ describe('the list', () => {
   });
 
   it('reads as reviewed in Norwegian and Spanish, and says no more than the list holds', () => {
-    // the line about the channel: for learners ("for deg som lærer" would be "for you, a teacher")
-    expect(CREATORS[0].about).toEqual({
+    // the line about the channel: for learners ("for deg som lærer" would be "for you, a teacher");
+    // German and French are held to the rules of every language above, not to reviewed words
+    expect(CREATORS[0].about).toMatchObject({
       en: 'Calm, honest solving videos for learners, with the mistakes left in.',
       nb: 'Rolige og ærlige videoer for deg som vil lære å løse sudoku, med feil og alt.',
       es: 'Vídeos tranquilos y sinceros para quien aprende a resolver sudokus, sin cortar los errores.'

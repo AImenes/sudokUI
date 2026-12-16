@@ -164,21 +164,27 @@ describe('the advent calendar’s pages', () => {
   });
 
   it('live at their own address in each language, kept from the service worker’s app shell, door addresses apart', () => {
-    expect(ADVENT_URLS).toEqual({ en: '/advent/', nb: '/nb/julekalender/', es: '/es/calendario-de-adviento/' });
+    expect(ADVENT_URLS).toEqual({
+      en: '/advent/',
+      nb: '/nb/julekalender/',
+      es: '/es/calendario-de-adviento/',
+      de: '/de/adventskalender/',
+      fr: '/fr/calendrier-de-l-avent/'
+    });
     for (const lang of LEARN_LANGS) {
       const page = PAGE[lang];
       expect(page.lang).toBe(lang);
       expect(page.path).toBe(`${ADVENT_URLS[lang].slice(1)}index.html`);
       expect(page.alternates).toEqual(ADVENT_URLS);
     }
-    for (const url of ['/advent/', '/advent', '/advent/?utm_source=x', '/nb/julekalender/', '/es/calendario-de-adviento/', '/nb/julekalender'])
+    for (const url of ['/advent/', '/advent', '/advent/?utm_source=x', '/nb/julekalender/', '/es/calendario-de-adviento/', '/nb/julekalender', '/de/adventskalender/', '/fr/calendrier-de-l-avent/'])
       expect(STATIC_ROUTES.test(url), url).toBe(true);
     // a door's address is the app's, which an installed app answers offline
     for (const url of ['/advent/2026/5', '/nb/advent/2026/5', '/es/advent/2026/24/', '/advent/2026/5?vs=90']) {
       expect(STATIC_ROUTES.test(url), url).toBe(false);
       expect(APP_NAVIGATION.test(url), url).toBe(true);
     }
-    for (const url of ['/adventure/', '/julekalender/', '/nb/advent/', '/es/julekalender/']) expect(STATIC_ROUTES.test(url), url).toBe(false);
+    for (const url of ['/adventure/', '/julekalender/', '/nb/advent/', '/es/julekalender/', '/de/advent/', '/fr/adventskalender/']) expect(STATIC_ROUTES.test(url), url).toBe(false);
   });
 
   it('are written for search: a title and a description that fit, the year in both, canonical and every language named', () => {
@@ -188,7 +194,7 @@ describe('the advent calendar’s pages', () => {
       expect(title).toBe(fillAdvent(ADVENT_PAGE[lang].title, { year }));
       expect(title.length, title).toBeLessThanOrEqual(60);
       expect(title).toContain(String(year));
-      expect(title.toLowerCase()).toContain(lang === 'nb' ? 'julekalender' : lang === 'es' ? 'calendario de adviento' : 'advent calendar');
+      expect(title.toLowerCase()).toContain({ en: 'advent calendar', nb: 'julekalender', es: 'calendario de adviento', de: 'adventskalender', fr: 'calendrier de l’avent' }[lang]);
       const description = unescapeHtml(one(html, /<meta name="description" content="([^"]*)"/));
       expect(description.length, description).toBeGreaterThanOrEqual(120);
       expect(description.length, description).toBeLessThanOrEqual(160);
@@ -199,6 +205,8 @@ describe('the advent calendar’s pages', () => {
         en: `${SITE}/advent/`,
         nb: `${SITE}/nb/julekalender/`,
         es: `${SITE}/es/calendario-de-adviento/`,
+        de: `${SITE}/de/adventskalender/`,
+        fr: `${SITE}/fr/calendrier-de-l-avent/`,
         'x-default': `${SITE}/advent/`
       });
       // the footer's language line goes to the same pages
@@ -381,7 +389,9 @@ describe('the advent calendar’s pages', () => {
     const climb: Record<Lang, RegExp[]> = {
       en: [/rated about 100 on HoDoKu’s scale, behind door 24 one rated about 1,000, and every door is rated higher than the one before/, /Doors 1 to 18 are Easy: singles only\. Doors 19 to 24 are Medium/],
       nb: [/rundt 100, bak luke 24 en med rundt 1\s000, og hver luke har høyere vanskelighetsgrad enn den forrige/, /Luke 1 til 18 er Lett: bare singler\. Luke 19 til 24 er Middels/],
-      es: [/de unos 100, y en la casilla 24 uno de unos 1000; cada casilla tiene una dificultad más alta que la anterior/, /Las casillas 1 a 18 son de nivel Fácil: solo únicos\. Las casillas 19 a 24 son de nivel Medio/]
+      es: [/de unos 100, y en la casilla 24 uno de unos 1000; cada casilla tiene una dificultad más alta que la anterior/, /Las casillas 1 a 18 son de nivel Fácil: solo únicos\. Las casillas 19 a 24 son de nivel Medio/],
+      de: [/HoDoKu-Bewertung von etwa 100, hinter Türchen 24 eines mit etwa 1\.000, und jedes Türchen ist höher bewertet als das vorige/, /Die Türchen 1 bis 18 haben die Stufe Leicht: nur Singles\. Die Türchen 19 bis 24 haben die Stufe Mittel/],
+      fr: [/d’environ 100, derrière la porte 24 une grille d’environ 1\s000, et chaque porte a une difficulté plus élevée que la précédente/, /Les portes 1 à 18 sont de niveau Facile\s: uniquement des singletons\. Les portes 19 à 24 sont de niveau Moyen/]
     };
     for (const lang of LEARN_LANGS) {
       const { html } = PAGE[lang];

@@ -161,7 +161,7 @@ describe('the share address', () => {
       `/p/${EASY.slice(1)}`,
       `/p/${EASY}1`,
       `/p/${EASY.replace('.', 'x')}`,
-      `/de/p/${EASY}`,
+      `/it/p/${EASY}`,
       `/learn/p/${EASY}`,
       `/nb/p/${EASY}/x`,
       `/P/${EASY}`,
@@ -180,7 +180,7 @@ describe('the share address', () => {
         expect(SHARE_PATH.test(path.split('?')[0]), path).toBe(true);
       }
     }
-    for (const path of ['/p/', `/p/${EASY.slice(1)}`, `/nb/p/${EASY}/x`, `/de/p/${EASY}`]) {
+    for (const path of ['/p/', `/p/${EASY.slice(1)}`, `/nb/p/${EASY}/x`, `/it/p/${EASY}`]) {
       expect(APP_NAVIGATION.test(path), path).toBe(false);
       expect(SHARE_PATH.test(path), path).toBe(false);
       expect(langOfPath(path), path).toBeNull();
@@ -452,7 +452,7 @@ describe('a daily’s share page', () => {
     expect(vs.h1).toBe(en.ogTitle);
     for (const lang of OTHER) {
       const c = shareCopy({ ...p, lang, vs: 61 });
-      expect(c.ogTitle).toMatch(new RegExp(`(#|n\\.º )${no}\\b`));
+      expect(c.ogTitle).toMatch(new RegExp(`(#|n\\.º |Nr\\. |n°\u00a0)${no}\\b`));
       expect(c.ogTitle).toContain('1:01');
     }
     for (const lang of OTHER) {
@@ -534,7 +534,7 @@ describe('the Worker', () => {
       ['/nb/', 'GET'],
       ['/p/', 'GET'],
       [`/p/${EASY.slice(1)}`, 'GET'],
-      [`/de/p/${EASY}`, 'GET'],
+      [`/it/p/${EASY}`, 'GET'],
       ['/assets/app.js', 'GET'],
       [`/p/${EASY}`, 'POST'],
       [`/p/${EASY}`, 'OPTIONS']
