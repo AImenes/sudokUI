@@ -7594,9 +7594,36 @@ kbd {
     justify-content: flex-start;
     gap: 14px;
     padding: 10px;
+    /* 8 px under the top bar, as a phone on its side has */
+    padding-top: 8px;
     /* room for the home bar under the last control */
     padding-bottom: calc(10px + env(safe-area-inset-bottom));
     --board: min(96vw, 70vh);
+  }
+
+  /* one column, and a phone's screen is short: the spaces between the
+     play controls are the New game menu's (docs/new-game.md, One hand),
+     8 px between two rows and 8 inside the Assist box wherever a caption
+     stood 10 from what is over it, so the Assist box ends above the fold
+     of a phone again with the edit row's words in (docs/controls.md, The
+     column on a phone). The gap under the board stays 14: "Marks hidden"
+     stands in it, a line of 12 px two under the board. 16 to the menu
+     row and to the footer, which are other parts */
+  .controls {
+    gap: 8px;
+  }
+
+  .side {
+    gap: 16px;
+  }
+
+  .assist-zone {
+    padding-bottom: 8px;
+  }
+
+  .assist-zone .zone-head,
+  .assist-zone .row-sub {
+    margin-top: 0;
   }
 
   /* in one column the rare actions (New, Learn, Import, Share, Restart)

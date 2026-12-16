@@ -44,6 +44,77 @@ column would otherwise pass the board's foot (`src/ui/keysGive.ts`;
 160 px the gaps and the buttons' side padding give way (4 px and none),
 so five icons fit the column and stay equal.
 
+## The column on a phone
+
+The words under the edit row's icons made it 13 px taller (10 in
+Norwegian and Spanish), and everything under it went down by as much: in
+a Pixel 7's browser window (412 by 839) the Assist box's foot lay 13 px
+under the fold when the game was first drawn, and on a Pixel 7's and an
+iPhone Pro Max's whole screen the fold cut the menu row's foot.
+
+The column got that height back from its spaces, and from nothing else:
+the board is as wide as it was, and no key, button or word is smaller.
+In one column (860 px and under, `src/ui/styles.css`) the spaces are the
+New game menu's ([new-game.md](new-game.md), One hand):
+
+| Between | Was | Is |
+| --- | --- | --- |
+| The top bar and the board | 10 | 8, as a phone on its side has |
+| The board and the modes | 14 | 14: "Marks hidden" stands there, a line of 12 px two under the board |
+| The modes, the number keys, the edit row and the Assist box | 10 | 8 |
+| The Assist box's edge and what it holds | 10 over its head and under its last row | 8 all round |
+| A caption in the box ("Reveals logic") and the row over it | 10 | 8, and 4 from the caption to its own row as before |
+| The Assist box and the menu row, the menu row and the footer | 14 | 16 |
+
+So the Assist box ends 16 px higher and the menu row 14. Where each part
+starts and ends, in CSS pixels from the top of the screen, a fresh game
+not scrolled, in English (Norwegian and Spanish in brackets where they
+differ; Inter; DejaVu Sans, the CI's face, draws the Assist box 2 px
+shorter):
+
+| Phone | Fold | | Board | Modes | Keys | Edit row | Assist box | Menu row | Footer from |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 360 × 640 | 640 | before | 61-401 | 415-455 | 465-510 | 520-573 (520-570) | 583-793 (580-787) | 807-859 (801-851) | 873 (865) |
+|  |  | after | 59-399 | 413-453 | 461-506 | 514-567 (514-564) | 575-777 (572-771) | 793-845 (787-837) | 861 (853) |
+| 360 × 800 | 800 | before | 61-401 | 415-455 | 465-510 | 520-573 (520-570) | 583-793 (580-787) | 807-859 (801-851) | 873 (865) |
+|  |  | after | 59-399 | 413-453 | 461-506 | 514-567 (514-564) | 575-777 (572-771) | 793-845 (787-837) | 861 (853) |
+| 375 × 667 | 667 | before | 61-416 | 430-470 | 480-527 | 537-590 (537-587) | 600-810 (597-804) | 824-876 (818-868) | 890 (882) |
+|  |  | after | 59-414 | 428-468 | 476-523 | 531-584 (531-581) | 592-794 (589-788) | 810-862 (804-854) | 878 (870) |
+| 390 × 844 | 844 | before | 61-431 | 445-485 | 495-544 | 554-607 (554-604) | 617-827 (614-821) | 841-894 (835-885) | 908 (899) |
+|  |  | after | 59-429 | 443-483 | 491-540 | 548-601 (548-598) | 609-811 (606-805) | 827-880 (821-871) | 896 (887) |
+| 393 × 852 | 852 | before | 61-434 | 448-488 | 498-548 | 558-610 (558-608) | 620-830 (618-824) | 844-897 (838-888) | 911 (902) |
+|  |  | after | 59-432 | 446-486 | 494-544 | 552-604 (552-602) | 612-814 (610-808) | 830-883 (824-874) | 899 (890) |
+| 412 × 839 | 839 | before | 61-453 | 467-507 | 517-569 | 579-632 (579-630) | 642-852 (640-846) | 866-919 (860-910) | 933 (924) |
+|  |  | after | 59-451 | 465-505 | 513-565 | 573-626 (573-624) | 634-836 (632-830) | 852-905 (846-896) | 921 (912) |
+| 412 × 915 | 915 | before | 61-453 | 467-507 | 517-569 | 579-632 (579-630) | 642-852 (640-846) | 866-919 (860-910) | 933 (924) |
+|  |  | after | 59-451 | 465-505 | 513-565 | 573-626 (573-624) | 634-836 (632-830) | 852-905 (846-896) | 921 (912) |
+| 430 × 932 | 932 | before | 61-471 | 485-525 | 535-590 | 600-653 (600-650) | 663-873 (660-866) | 887-939 (880-931) | 953 (945) |
+|  |  | after | 59-469 | 483-523 | 531-586 | 594-647 (594-644) | 655-857 (652-850) | 873-925 (866-917) | 941 (933) |
+
+Where the fold falls:
+
+| Phone | Before | Now |
+| --- | --- | --- |
+| 360 × 640 | Through the caption "Reveals logic" | Under that caption and over its row, at most a pixel into the row's edge |
+| 375 × 667 | Under "Reveals logic", over its row | 8 to 11 px into that row: its edge and the top of its icons, over every word |
+| 360 × 800 | Under the Assist box, at the menu row's edge | Under the Assist box, 7 to 13 px into the menu row, over its words (where it fell before the edit row grew) |
+| 390 × 844, 393 × 852 | Under the Assist box, 3 to 14 px into the menu row | Under the Assist box, 17 to 28 px into the menu row: through its icons or under them, over its words |
+| 412 × 839 | Through the Assist box's last row, 13 px over its foot (7 in Norwegian and Spanish) | Under the Assist box, 3 px clear (9) |
+| 412 × 915 | Through the menu row's foot in English, 4 px over it | Under the menu row, 10 px clear (19) |
+| 430 × 932 | Through the menu row's foot in English, 7 px over it | Under the menu row, 7 px clear (15) |
+
+On the two short phones the Assist box cannot fit, and on the three in
+the middle the menu row cannot (it would take 23 to 45 px more): there
+the fold goes through no line of words. A wider gap over the menu row,
+24, was weighed: it lifts the fold to the menu row's edge at 360 × 800,
+and puts the row's foot under the fold again at 430 × 932 in English.
+
+`tests/e2e/phoneColumn.spec.ts` holds each of these in the three
+languages: the spaces, the board's width, every key and button as tall as
+it was, the Assist box over the fold on the six phones it fits, the menu
+row over it on the two tallest, and on the two short ones the fold under
+"Reveals logic" and over the words of its row, through no line of words.
+
 ## Swap says what it swaps
 
 "⇄ Swap" told nobody what is swapped. The icon is drawn (`SwapIcon`): a
