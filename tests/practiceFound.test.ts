@@ -846,7 +846,7 @@ describe('practice: every find is counted, each instance once', () => {
     expect(g().practiceFound).toBe(false);
   });
 
-  it('the count goes with the game behind a puzzle being typed in, and with a game kept aside', async () => {
+  it("the count goes with the game behind a puzzle being typed in, into the error screen's backup, and with a game kept aside", async () => {
     singles();
     place('r2c5', 7);
     place('r1c1', 1);
@@ -856,6 +856,9 @@ describe('practice: every find is counted, each instance once', () => {
     expect(kept).toHaveLength(2);
     g().startCustomEntry();
     expect(g().customBackup?.practiceFinds).toEqual(kept);
+    // the error screen's cleared board keeps that game, its finds with it
+    const { boardCleared } = await import('../src/ui/ErrorBoundary');
+    expect(JSON.parse(boardCleared(storage.get('sudokui-game-v1')!)!).state.setAside.practiceFinds).toEqual(kept);
     g().cancelCustomEntry();
     expect(g().practiceFinds).toEqual(kept);
     expect(g().practiceFound).toBe(true);
