@@ -563,7 +563,7 @@ name over a line of words, 115 to 150 px high on a phone (133 px at
 | Tile | What it does |
 | --- | --- |
 | Type it in | What "Custom" was: an empty board to type the digits on, checked for exactly one solution and rated before play |
-| Paste | Opens the Import dialog with its text box focused: a puzzle string, a pencil-mark grid or a link |
+| Paste | Opens the Import dialog and reads the clipboard into its box on that press ([import.md](import.md)): a puzzle string, a pencil-mark grid or a link |
 | Photo or file | The scan, from a file: the tile is the file box's button |
 | Camera | The scan, from the camera: its picture opens under the tiles, with Snap and Cancel |
 
@@ -576,19 +576,18 @@ told where the player meets it next:
 | No longer in the menu | Told |
 | --- | --- |
 | Type it in: "On an empty board" | The board that opens: "Type the givens onto the board (0 so far). When you are done, sudokUI verifies the puzzle has exactly one solution and rates it before play begins." |
-| Paste: "A puzzle string, a pencil-mark grid or a link" | The Import dialog that opens, over its text box: "Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a puzzle's link from another sudoku site." |
+| Paste: "A puzzle string, a pencil-mark grid or a link" | The Import dialog that opens, under its text box, while the box is empty: four chips, "81 characters", "Pencil-mark grid", "sudokUI link", "Another site's link", and the line "Dots or zeros for empty cells. A grid comes with its candidates" |
 | Photo or file: "A printed puzzle, read from a picture"; Camera: "Aim it at a printed puzzle" | The line under the tiles ("A photo must show a printed puzzle"); for the camera, the note over its picture; a picture that could not be read says "Printed puzzles only; fill the frame with the grid, in good light, and try again" |
 | "From a newspaper, a book or a screen"; "the digits of a photo land on the board first, the scanner's doubts in red, for you to check" | The note over the camera's picture, as in the Import dialog: "Printed puzzles: a newspaper, a book, a screen. Fill the frame with the grid; … The digits land on the board with the scanner's doubts in red, for you to check before playing."; and the board the digits land on, beside the photo: "Compare it with the board; the red cells are the scanner's doubts" |
 
-The reading of a photo is one thing, `useScan` (`src/ui/Dialogs.tsx`),
-worn by the Import dialog's two buttons (`ScanControls`, unchanged) and
-by these two tiles: the same reader, the same busy state ("Reading…" on
-the tile), the same errors, shown under the tiles and scrolled into view,
-as the camera's picture is. Where there is no camera to offer
-(`navigator.mediaDevices.getUserMedia`), the Import dialog leaves its
-button out and the menu its tile: the three that remain are two side by
-side and the third across the row under them on a phone, three alike in a
-row from 600 px.
+The tiles are one component, `OwnDoors` (`src/ui/Dialogs.tsx`), which the
+Import dialog has too ([import.md](import.md)): the same tiles, drawn the
+same, and the same reading of a photo, `useScan`: one reader, one busy
+state ("Reading…" on the tile), the same errors, shown under the tiles
+and scrolled into view, as the camera's picture is. Where there is no
+camera to offer (`navigator.mediaDevices.getUserMedia`), both leave the
+tile out: the three that remain are two side by side and the third across
+the row under them on a phone, three alike in a row from 600 px.
 
 ## One hand
 
@@ -635,13 +634,13 @@ the dial's hand is the one thing that turns.
 
 ### The way into Import
 
-The Import dialog and the menu row's Import button are as they were; a
-later change redesigns Import. What opens Import says which way in
-through one door, `openImport(via)` in `src/ui/App.tsx`, with `ImportWay`
-(`'paste' | 'file' | 'camera'`): New's Paste tile says `paste`, and the
-dialog opens with its text box focused; the menu row's button says none.
-`file` and `camera` are named for the redesign to answer: today the
-menu's own tiles read a photo, a file and the camera where they stand.
+What opens Import says which way in through one door, `openImport(via)`
+in `src/ui/App.tsx`, with `ImportWay`: New's Paste tile says `paste`, and
+the clipboard is read on that press into the dialog's box; the menu row's
+button says none. `ImportWay` is `'paste'` alone since the Import dialog
+was redrawn: a photo, a file and the camera never cross, since the menu
+and the dialog read them where their own tiles stand, with one component
+([import.md](import.md), "One seam").
 
 ## The level in the top bar opens the menu
 

@@ -1,0 +1,207 @@
+# The Import dialog
+
+The dialog the menu row's Import opens, and the New game menu's Paste
+tile (`ImportDialog` in `src/ui/Dialogs.tsx`, its block in
+`src/ui/styles.css`). The owner, December 2026, of Import and Share: "The
+next big job is to make these two menus prettier and more logical by using
+fable 5.2 to rethink them. Like you now do with New", and "i trust your
+gut. make it nice." So it is drawn by the New game menu's hand
+([new-game.md](new-game.md), "One hand"), whose custom properties it
+takes (`.modal.new-dialog, .modal.import-dialog`), and it says little in
+its boxes: what it left unsaid is told where the player meets it next
+([below](#what-it-no-longer-says-and-where-that-is-told)).
+
+Import stays in the menu row (decided: a one-tap way in for people who
+paste puzzles often).
+
+## Top to bottom
+
+| Part | What it holds |
+| --- | --- |
+| The doors | The four tiles of the menu's "Your own puzzle", the same component (`OwnDoors`): Paste, Photo or file, Camera, Type it in |
+| Text or link | The box; under it one place of one height that says what the box holds; under that Load puzzle, the one filled button |
+
+There are two parts, 24 px apart. The doors stand under the dialog's own
+title; the second part has the menu's heading row, which is the box's
+label.
+
+### The doors
+
+`OwnDoors` is the one component for the tiles, used by the menu and by
+this dialog, so the two draw them alike (the same classes, `.own-tiles`
+and `.own-tile`) and answer them alike: a photo, a file and the camera
+are read where the tiles stand (`useScan`), the camera's picture with
+Snap and Cancel, or why a photo could not be read, coming under the tiles
+and into view. The menu has Type it in first; here Paste is first, this
+dialog's own way, and Type it in last. Without a camera to ask for
+(`navigator.mediaDevices.getUserMedia`) there are three, the last across
+the row under the other two on a phone.
+
+| Tile | Here |
+| --- | --- |
+| Paste | Reads the clipboard into the box, in place of what it held; the focus stays on the tile |
+| Photo or file | The scan, from a file ([scan.md](scan.md)) |
+| Camera | The scan, from the camera: its picture opens under the tiles |
+| Type it in | Closes the dialog and opens the empty board to type on, as the menu's tile does (`typeItIn` in `src/ui/App.tsx`) |
+
+### Paste
+
+`readClipboard` (`src/ui/send.ts`) calls `navigator.clipboard.readText`
+on the press itself: a browser hands the clipboard over only while it
+still counts the tap, and some ask the player first (Safari's and
+Firefox's "Paste" bubble, Chrome's permission). The menu's Paste tile
+reads it on its own press too, in `openImport` (`src/ui/App.tsx`), and
+hands the dialog the answer still on its way (`pasted`).
+
+Where the browser hands nothing over (it has no way to read the
+clipboard, the player or the browser said no, or the clipboard holds no
+text), the caret goes into the box and the box's own line, in place of
+the example puzzle, says "Nothing came from the clipboard. Paste here":
+one line that is true in all three cases. It shows until something is put
+in the box. Typing or pasting into the box by hand works as it always
+did.
+
+Nothing is sent. The text is read on the device and goes into the box, as
+a paste by hand does. The privacy page says so in a part of its own
+("Paste: the clipboard", `src/content/privacy.ts`, in the three
+languages).
+
+### One seam
+
+What opens Import says which way in through one door, `openImport(via)`
+in `src/ui/App.tsx`, with `ImportWay`. It was `'paste' | 'file' |
+'camera'`, the last two named for this redesign to answer; the answer is
+that they never cross. The doors are one component that reads a photo, a
+file and the camera where it stands, in the menu as in the dialog, so
+`ImportWay` is `'paste'` alone: the menu's Paste tile says it, and the
+menu row's Import says none.
+
+### The place under the box
+
+One place (`.import-read`) stands 8 px under the box and Load 12 px under
+the place. The place is as high as the board it draws (112 px on a phone,
+136 px from 600 px; 136 px under 360 px, where the rating's Norwegian
+words take more lines), whatever it holds, so **Load never moves** and
+nothing in the dialog grows as its contents come and go:
+
+| The box holds | The place shows |
+| --- | --- |
+| Nothing | What the box reads: four chips, two by two, and one line |
+| A text that reads | The board it gives, and beside it the rating's Reveal and then its line |
+| A text that reads as no puzzle | Why, in Load's own words, in the quiet ink |
+| The address of a daily or a door | A line: it names a day's puzzle, which shows once loaded |
+| What Load refused | Load's refusal in the danger ink: across the place, or beside the board when the text read as one |
+
+**The chips** are the kinds of text the paragraph over the box used to
+name: "81 characters", "Pencil-mark grid", "sudokUI link", "Another
+site's link". They are labels, not buttons (no fill, the label's size,
+the quiet ink, 24 px high): a chip that showed an example when pressed
+would have had none to show for another site's link, since the app names
+no other puzzle site. So the examples stay as words: the box shows an
+example puzzle while it is empty, and the line under the chips says "Dots
+or zeros for empty cells. A grid comes with its candidates". The chips'
+two columns are as wide as their names need and share what is left, so
+they reach both edges and stand under each other in every language.
+
+**The board** (`PreviewBoard`, `src/ui/ImportPreview.tsx`) is the board
+the text gives, read as Load reads it (`previewOf` in
+`src/content/importRead.ts`, which reads and does not solve): the givens;
+the digits a position has placed, in the entries' ink; and the marks
+where the text carries them (a pencil-mark grid's candidates, which Load
+makes centre marks; a position link's marks, or its candidates where it
+was shared with auto candidates on). It is drawn in the board's own
+colours and proportions, so it follows the look, with lines made for its
+size. Every mark stands at its digit's place in the cell. It is a
+picture, named for a screen reader, and nothing in it can be pressed.
+
+What it cannot foresee: a position whose givens Load then refuses opens
+the puzzle under it instead, and the preview drew the position. A
+daily's or a door's address names a day, whose board comes with the day's
+list (which may have to be fetched), so none is drawn; a day still to
+come says when it opens (`linkLock`), where the board would stand.
+
+**Why a text is no puzzle** is said as soon as the text is there, in the
+words Load uses (`readRefusalText` in `src/content/importWords.ts`, the
+words the rating page says under its own box), quietly: the danger ink comes only once Load is
+pressed. The words stand in a live region, and come afresh for each
+press refused, so the same refusal again is said again. A refusal that
+lies outside what the dialog shows (a short screen) is brought into view,
+Load still in view.
+
+**The rating** is as it was (`src/ui/importRating.ts`, `RatingStack`):
+nothing shows until "Reveal rating" is pressed, and then, until the
+dialog closes, each puzzle pasted shows its level and rating, the link
+that hands on the gauge's picture and the sudokui.app tick. It stands
+beside the board, hanging from the place's top, the stack where the
+button was. The link comes before the tick, so the tick is what lies
+nearest Load, and the link 32 px and more from it. On a phone Reveal, the
+link and the tick are each 44 px high (the link and the tick were 24).
+
+What Load replaces is said as before, after the load: a game under way
+goes aside and its note says so.
+
+### On a phone zoomed in
+
+Under 320 px (a 320 px phone at 150% or more) the board and its rating
+have no room beside each other, and a refusal needs more lines than the
+place has. There Load stands 8 px under the box, where nothing can move
+it, and the place 12 px under Load, taking the room it needs: a chip to a
+row, the board as wide as the dialog, the button and the stack under it.
+The tab order stays the box, what the place holds, Load.
+
+Under 280 px the dialog takes more of the screen and a tile stands to a
+row, as in the menu; under 180 px the button and the stack take the
+label's size, so "vanskelighetsgrad" stays whole.
+
+## One hand
+
+| What | Here |
+| --- | --- |
+| Spaces | 24 between the two parts; the heading's row 32 high, 8 under it; 8 from the box to the place; 12 from the place to Load; 8 between tiles and between chips; 12 between the board and what stands beside it |
+| Text | The label, 11 px (the heading, the chips); the line, 13 px (the chips' line, why a text is no puzzle, Reveal, the rating); the name, 15 px (a tile, Load) |
+| Boxes | One radius, 12 px, and one edge, 1 px: the tiles, the box, Reveal, Load. A chip is round |
+| Edges | The tiles, the heading, the box, the place and Load start at one left edge and end at one right edge |
+| Colour | The look's accent on Load, the one filled button; the danger ink on a refusal; the board in its own colours |
+| Outside the three sizes | The dialog's title; the box, 16 px, since a phone's browser zooms the page for a field under 16 px, and Paste may put the caret there |
+
+On a phone 800 px high the whole dialog shows without scrolling, in the
+three languages; at 360 by 640 it does in English, and is 18 px taller
+than the screen shows where a tile's name takes two lines.
+
+The menu row's icon for Import is unchanged ([Open](#open)).
+
+## What it no longer says, and where that is told
+
+| No longer in the dialog | Told |
+| --- | --- |
+| The paragraph over the box: "Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a puzzle's link from another sudoku site." | The four chips and the line under them, while the box is empty; and, for a text that reads as none of them, Load's words where the board would stand: "A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a puzzle's link from another sudoku site that sudokUI can read." |
+| The heading "Scan a photo" | The tiles' own names, Photo or file and Camera |
+| The note under it, always shown: "Printed puzzles: a newspaper, a book, a screen. Fill the frame with the grid; a tilt, a turn or a mirror image is read anyway. The digits land on the board with the scanner's doubts in red, for you to check before playing." | Over the camera's picture, once Camera is pressed, in the same words; for a picture that could not be read, under the tiles: "Printed puzzles only; fill the frame with the grid, in good light, and try again."; on the board the digits land on, beside the photo: "Compare it with the board; the red cells are the scanner's doubts"; and in the New game menu, under the same tiles: "A photo must show a printed puzzle" |
+| "Use the camera" | The tile's name, Camera, as in the menu. The privacy page names the one button for both |
+
+## Tests
+
+- `tests/e2e/importDialog.spec.ts`: the doors (the menu's own, drawn the
+  same; three without a camera; each tile's act); Paste allowed (from the
+  dialog and from the menu's tile, nothing sent) and Paste with nothing
+  handed over (refused, no clipboard to read, an empty one; in the three
+  languages); the board for a puzzle string, a pencil-mark grid, a
+  sudokUI link with a position, another site's link; why a text is no
+  puzzle; a day's address; the hand at 320, 360, 375, 390, 393, 412, 430
+  and 1280 px in the three languages; the three looks; a phone zoomed to
+  160 and 240 px.
+- `tests/e2e/importRating.spec.ts`: the rating beside the board, Load's
+  refusals coming and going, Load never moving and nothing growing, at
+  320, 360, 412 and 1280 px and zoomed to 160, 180 and 240 px, in the
+  three languages.
+- `tests/e2e/newGame.spec.ts`: the menu's own tiles.
+- `tests/importRead.test.ts`: `previewOf`, text by text.
+- `tests/telemetry.test.ts`: the privacy page's words on the camera and
+  on the clipboard.
+
+## Open
+
+- The menu row's Import keeps its icon, ⇅. An arrow into a tray would say
+  "bring in" more plainly, but the one at hand is an emoji whose drawing
+  differs from phone to phone, and the row's other plain glyphs are not
+  emoji: not plainly clearer, so it stays.

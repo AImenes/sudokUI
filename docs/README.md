@@ -115,6 +115,11 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   Playing, Hints & practice, Daily puzzle, Privacy), which rows each
   holds, how a card is drawn and what it gives way to on a narrow or
   zoomed phone (the owner's decision of December 2026).
+- [import.md](import.md): the Import dialog, drawn by the New game menu's
+  hand: the doors it shares with the menu, Paste and the clipboard, the
+  chips for what its box reads, the board it draws before Load, where the
+  rating and a refusal stand, and where each line it dropped is still
+  told.
 - [new-game.md](new-game.md): the New game menu in four parts under
   headings (Today, Pick a level, Aim for a rating, Your own puzzle): the
   measured spread of each level's ratings, the dial, its chart and the
