@@ -426,7 +426,9 @@ function usePracticeStanding(tech: Tech | null | undefined): PracticeStanding {
   const found = useGame((s) => s.practiceFound);
   const solved = useGame((s) => s.solved);
   const hinted = useStats((s) => !!tech && (s.game.hinted[tech] ?? 0) > 0);
-  const creditsDue = useStats((s) => s.pending > 0);
+  // (asked only on a solved board with nothing found, the one place it
+  // matters: the credits that come and go with every move redraw nothing)
+  const creditsDue = useStats((s) => solved && !found && s.pending > 0);
   if (found) return 'found';
   if (hinted) return 'hint';
   return solved && !creditsDue ? 'over' : 'goal';
