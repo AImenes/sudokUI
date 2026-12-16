@@ -390,7 +390,9 @@ Toward the best open-source sudoku tool anywhere:
 - **Custom solve-order editor** — reorder/disable techniques and see how
   ratings change; export your own rating profile
 - **Accessibility & i18n** — full screen-reader support, colour-blind-safe
-  palettes, translated UI and hint text
+  palettes, more languages (the UI, the hints and the guide are in
+  English, Norwegian, Spanish, German and French today:
+  [docs/translations.md](docs/translations.md))
 - **Native builds** — ship the Capacitor iOS/Android wrappers to the stores
 - **Variants** — Killer, X-Sudoku, Chaos/irregular boxes (engine units are
   already abstracted as cell lists)
