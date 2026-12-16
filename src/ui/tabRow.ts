@@ -21,9 +21,25 @@ import React from 'react';
  * The row whose chosen tab should take the focus when the row is drawn
  * anew: choosing Practice or Theory closes one dialog and opens the other,
  * each with its own copy of the row, and a key must leave the focus on the
- * tab it chose, as it does in a row that stays.
+ * tab it chose, as it does in a row that stays. The guide may be a while in
+ * arriving (its code is fetched at its first opening), so the wish waits
+ * for the row however long that is, and is forgotten at the player's next
+ * key or press: whatever opens after that is not this key's doing.
  */
 let carried: string | null = null;
+
+const forget = () => {
+  carried = null;
+  window.removeEventListener('keydown', forget, true);
+  window.removeEventListener('pointerdown', forget, true);
+};
+
+/** the wish that the row of this name, drawn anew, focuses its chosen tab (the key that asks is past the window's capture: the listeners hear the next) */
+function carryTo(name: string) {
+  carried = name;
+  window.addEventListener('keydown', forget, true);
+  window.addEventListener('pointerdown', forget, true);
+}
 
 /**
  * A tab row's attributes: `row` for the row itself, `tab(key)` for each
@@ -39,7 +55,7 @@ export function useTabRow<K extends string>(keys: readonly K[], chosen: K, choos
   const row = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     if (!carry || carried !== carry) return;
-    carried = null;
+    forget();
     // once the dialog that opened has taken the focus for itself, as every dialog does (Dialogs.tsx, useDialog)
     void Promise.resolve().then(() => row.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
   }, [carry]);
@@ -53,11 +69,7 @@ export function useTabRow<K extends string>(keys: readonly K[], chosen: K, choos
     e.preventDefault();
     e.stopPropagation();
     if (to === at) return;
-    if (carry) {
-      carried = carry;
-      // (a row that was not drawn anew after all asks for nothing later)
-      window.setTimeout(() => void (carried = null), 1000);
-    }
+    if (carry) carryTo(carry);
     document.getElementById(tabId(keys[to]))?.focus();
     choose(keys[to]);
   };

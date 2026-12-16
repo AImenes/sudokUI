@@ -17,7 +17,8 @@
  * Practice's dialog before the guide's has arrived (its code is fetched at
  * its first opening), and in that moment no dialog is on the page: the
  * first Right in a page load went on to the board behind and moved the
- * selection, or a walked hint, a step.
+ * selection, or a walked hint, a step. The focus, too, is on Theory's tab
+ * however long the guide takes: it was handed over only within a second.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -190,10 +191,16 @@ test('Practice and Theory: a key chooses the other part, whose dialog opens with
   await expect(dialog).toContainText('Pick any technique to practise');
   await expect(row.getByRole('tab', { name: /Practice/ })).toHaveAttribute('aria-selected', 'true');
   await expect(dialog).toBeFocused();
-  // and a later opening by a press is not handed the focus a key asked for long before
+  // and a later opening by a press is not handed the focus a key asked for before
   await row.getByRole('tab', { name: /Practice/ }).focus();
   await page.keyboard.press('ArrowRight');
   await chosenIs(row, names, 'Theory');
+  await row.getByRole('tab', { name: /Practice/ }).click();
+  await expect(dialog).toContainText('Pick any technique to practise');
+  await expect(dialog).toBeFocused();
+  await row.getByRole('tab', { name: /Theory/ }).click();
+  await expect(dialog.locator('.learn-tabs')).toBeVisible();
+  await expect(dialog).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
@@ -259,6 +266,22 @@ test('the first Right on Practice with a hint being walked: the walk stays on it
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.press('ArrowRight');
   await expect(count).toContainText('2 of 8');
+});
+
+test('the guide slow to arrive: a Right on Practice still ends with the focus on Theory’s tab', async ({ page }) => {
+  // the guide's code, a second and a half on its way (a first opening on a slow line)
+  let fetched = 0;
+  await page.route('**/assets/Learn-*.js', async (r) => {
+    fetched++;
+    await new Promise((done) => setTimeout(done, 1600));
+    await r.continue();
+  });
+  const started = Date.now();
+  const { dialog, row } = await firstRight(page);
+  expect(fetched).toBe(1);
+  expect(Date.now() - started).toBeGreaterThanOrEqual(1600);
+  await expect(dialog.locator('.learn-tabs')).toBeVisible();
+  await chosenIs(row, ['Practice', 'Theory'], 'Theory');
 });
 
 test('Why sudokUI?: its two tabs answer to the same keys, side by side and stacked on a zoomed phone', async ({ page }) => {
