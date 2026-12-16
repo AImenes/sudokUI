@@ -120,6 +120,11 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   chips for what its box reads, the board it draws before Load, where the
   rating and a refusal stand, and where each line it dropped is still
   told.
+- [share.md](share.md): the Share dialog, drawn by the same hand in two
+  steps: What (the puzzle or the position) and How (a link, text or a
+  picture), what stands under each tile, Share beside Copy where the
+  device has a share sheet, what is counted, and where each line it
+  dropped is still told.
 - [new-game.md](new-game.md): the New game menu in four parts under
   headings (Today, Pick a level, Aim for a rating, Your own puzzle): the
   measured spread of each level's ratings, the dial, its chart and the

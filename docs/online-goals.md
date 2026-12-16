@@ -611,7 +611,9 @@ before the launch:
   like the board's picture it carries no link, so landings per share
   leave it out. Never
   the link, the text, the picture or where it went; a closed sheet, a failed copy, and
-  copying the puzzle string or the pencil-mark grid count nothing. Live
+  the puzzle string or the pencil-mark grid, copied or handed to the
+  share sheet (which the Share dialog offers since December 2026,
+  [share.md](share.md)), count nothing. Live
   only: never kept on the device, not even with the opt-in, so it
   carries none of its flags, and none goes from a device left out
   (`shared` in src/state/telemetry.ts, checked in worker/telemetry.ts).
