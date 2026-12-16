@@ -123,9 +123,18 @@ const RECTANGLE = '9..6..87.7...8.3...5...96..4.2.6..5...........1..9.2.7..49...
 /** Extreme, a saved AIC practice: the prepared chain takes 5 out of r4c3. Another AIC takes 8 out of r6c7, which the solver does not come to on this board (it removes the 8 by a grouped AIC, 17 steps on) but does with the rows read from the bottom up */
 const CHAIN = '.316..29......9..39....76..4...26....2..9..6....57...2..24....15..7......76..243.';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+/** Hard, a saved X-Chain practice: the prepared chain takes 3 out of r5c8, along r5c2 = r2c2 - r2c6 = r7c6 - r8c4 = r8c8, and can be built in the chain trainer */
+const XCHAIN = '.79.251........8...4..81.7..1..7..5.7....2..8..6.384....7......9...54..6..3.672.1';
 
 const cellOf = (name: string) => (Number(name[1]) - 1) * 9 + Number(name[3]) - 1;
 const g = () => useGame.getState();
+/** may the cell still hold the digit, by the digits on the board */
+const candidate = (cell: number, digit: number) =>
+  !g().cells.some(
+    (c, at) =>
+      c.value === digit &&
+      (Math.floor(at / 9) === Math.floor(cell / 9) || at % 9 === cell % 9 || (Math.floor(at / 27) === Math.floor(cell / 27) && Math.floor((at % 9) / 3) === Math.floor((cell % 9) / 3)))
+  );
 const saved = () => JSON.parse(storage.get('sudokui-game-v1')!).state;
 const due = () => useStats.getState().pending;
 
@@ -826,6 +835,79 @@ describe('practice: every find is counted, each instance once', () => {
     expect(g().practiceFound).toBe(false);
     expect(finds()).toBe(0);
     expect(useStats.getState().game.hinted).toEqual({ HIDDEN_SINGLE: 1 });
+  });
+
+  describe('the third way: the chain built in the trainer (Build it yourself)', () => {
+    /** the prepared X-Chain, and the trainer opened with its removal as the goal */
+    const trainer = () => {
+      g().startGame(XCHAIN, 1000, 'Hard', 'X_CHAIN');
+      const target = g().practiceTarget!;
+      expect(target.tech).toBe('X_CHAIN');
+      expect(target.eliminations).toEqual([at('r5c8', 3)]);
+      expect(target.links).toHaveLength(5);
+      return target;
+    };
+    /** the player builds the prepared chain, candidate by candidate; before its last link nothing is found */
+    const build = (target: NonNullable<ReturnType<typeof g>['practiceTarget']>, findsBefore: number) => {
+      g().startChain(target.eliminations);
+      expect(g().chain).not.toBeNull();
+      const links = target.links!;
+      g().chainTap(links[0].from[0].cell, links[0].from[0].digit);
+      links.forEach((l, i) => {
+        expect(finds(), `before link ${i + 1}`).toBe(findsBefore);
+        g().chainTap(l.to[0].cell, l.to[0].digit);
+      });
+    };
+
+    it("built, the technique is found: one find, the prepared step, with the trainer's own notice; its removal struck out by hand after adds none", async () => {
+      const target = trainer();
+      build(target, 0);
+      expect(g().practiceFound).toBe(true);
+      expect(g().practiceFinds).toEqual([{ placements: target.placements, eliminations: target.eliminations }]);
+      expect(g().notice).toBe('You built the X-Chain yourself 🎯');
+      expect(g().chainNote).toContain('That reaches the goal: you built it yourself.');
+      expect(saved().practiceFinds).toHaveLength(1);
+      g().clearNotice();
+      const said = g().noticeId;
+      // its last link taken back and drawn again reaches the goal again: the same find, and not a word
+      const last = target.links![target.links!.length - 1].to[0];
+      g().chainUndo();
+      expect(g().chain!.links).toHaveLength(4);
+      g().chainTap(last.cell, last.digit);
+      expect(g().chain!.links).toHaveLength(5);
+      expect(finds()).toBe(1);
+      expect(g().notice).toBeNull();
+      g().endChain();
+      // the chain's own removal, by hand: the same instance, with the move and when its credit comes
+      strike('r5c8', 3);
+      expect(finds()).toBe(1);
+      while (StandInWorker.asked.length) await answer('X_CHAIN', false, [{ placements: [], eliminations: target.eliminations }]);
+      expect(finds()).toBe(1);
+      expect(g().notice).toBeNull();
+      expect(g().noticeId).toBe(said);
+    });
+
+    it('built after another instance was found, it is the second find, and no second notice', async () => {
+      const target = trainer();
+      // another chain's removal, found by its credit (made up): a candidate that is no digit of the chain's and no cell of the goal's
+      const solution = g().info!.solution;
+      const cell = g().cells.findIndex((c, i) => !c.value && i !== cellOf('r5c8') && solution[i] !== '5' && solution[i] !== '3' && !(c.excluded & bit(5)) && candidate(i, 5));
+      expect(cell).toBeGreaterThanOrEqual(0);
+      const name = `r${Math.floor(cell / 9) + 1}c${(cell % 9) + 1}`;
+      strike(name, 5);
+      expect(await answer('X_CHAIN', false, [{ placements: [], eliminations: [at(name, 5)] }])).toBe('X_CHAIN');
+      expect(finds()).toBe(1);
+      expect(g().notice).toBe('You found the X-Chain 🎯');
+      g().clearNotice();
+      const said = g().noticeId;
+      build(target, 1);
+      expect(finds()).toBe(2);
+      expect(g().practiceFinds[1]).toEqual({ placements: target.placements, eliminations: target.eliminations });
+      expect(g().notice).toBeNull();
+      expect(g().noticeId).toBe(said);
+      // the trainer still says the goal is reached
+      expect(g().chainNote).toContain('That reaches the goal: you built it yourself.');
+    });
   });
 
   it('Restart and a new puzzle start from none', async () => {

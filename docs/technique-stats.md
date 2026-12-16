@@ -439,7 +439,8 @@ counted, Check's proof and "show me", the hint counted),
 (practice: another instance found by its credit, a move an easier
 technique explains not found, a single found only as the board's own, a
 harder credit asked again with the board turned, the credit landing
-only in its game, and every find counted, each instance once; in the
+only in its game, every find counted, each instance once, and the chain
+built in the trainer as the prepared step's find; in the
 browser, the bar on a phone in the three languages: the goal's words,
 the first find's mark, notice and filled Next puzzle, the count at the
 second and third, the bar's place and its height in both states on every
