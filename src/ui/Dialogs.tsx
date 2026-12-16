@@ -967,15 +967,20 @@ function useScan(onDone: () => void) {
     e.target.value = '';
     if (f) void scan(f);
   };
-  /** the camera's picture with Snap and Cancel under it, while the camera is open */
+  /**
+   * The camera's picture with Snap and Cancel under it, while the camera
+   * is open: a row from edge to edge of the picture, drawn as the Share
+   * dialog draws its acts (styles.css, .scan-acts), Snap the filled one,
+   * the camera's one act while it is open, and Cancel the quiet one.
+   */
   const cameraView = camera && (
     <div className="scan-camera">
       <video ref={video} autoPlay playsInline muted />
-      <div className="hint-actions">
-        <button onClick={snap} disabled={busy}>
+      <div className="scan-acts">
+        <button type="button" className="aim-find" onClick={snap} disabled={busy}>
           {busy ? t('Reading…') : t('Snap')}
         </button>
-        <button className="ghost" onClick={closeCamera}>
+        <button type="button" className="aim-find quiet" onClick={closeCamera}>
           {t('Cancel')}
         </button>
       </div>

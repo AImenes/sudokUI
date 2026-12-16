@@ -1103,6 +1103,17 @@ test.describe('Your own puzzle', () => {
       expect(b.height, name).toBeGreaterThanOrEqual(44);
       expect(b.width, name).toBeGreaterThanOrEqual(44);
     }
+    // the pair is drawn by the dialog's hand: one row from edge to edge of the picture, the radius, the edge and the name's size of every control, Snap the filled one and Cancel the quiet one
+    const pair = await view.evaluate((v) => {
+      const video = v.querySelector('video')!.getBoundingClientRect();
+      const [snap, cancel] = [...v.querySelectorAll('button')].map((b) => {
+        const cs = getComputedStyle(b);
+        const r = b.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, look: `${cs.borderRadius} ${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.fontSize}`, filled: cs.backgroundColor !== 'rgba(0, 0, 0, 0)' };
+      });
+      return { left: Math.round(snap.left - video.left), right: Math.round(video.right - cancel.right), row: Math.round(cancel.top - snap.top), between: Math.round(cancel.left - snap.right), under: Math.round(snap.top - video.bottom), looks: [snap.look, cancel.look], filled: [snap.filled, cancel.filled] };
+    });
+    expect(pair).toEqual({ left: 0, right: 0, row: 0, between: 8, under: 12, looks: ['12px 1px solid 15px', '12px 1px solid 15px'], filled: [true, false] });
     // what the scan reads is said over the picture, as in the Import dialog
     await expect(dialog.locator('.dialog-note')).toContainText('Printed puzzles: a newspaper, a book, a screen. Fill the frame with the grid');
     await expect(tile).toBeDisabled();

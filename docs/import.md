@@ -32,7 +32,11 @@ this dialog, so the two draw them alike (the same classes, `.own-tiles`
 and `.own-tile`) and answer them alike: a photo, a file and the camera
 are read where the tiles stand (`useScan`), the camera's picture with
 Snap and Cancel, or why a photo could not be read, coming under the tiles
-and into view. The menu has Type it in first; here Paste is first, this
+and into view. Snap and Cancel are one row from edge to edge of the
+picture, drawn as the Share dialog draws its acts (`.scan-acts`): Snap
+the filled one, the camera's one act while it is open, and Cancel the
+quiet one beside it, each 44 px high in the hand's radius, edge and
+name's size. The menu has Type it in first; here Paste is first, this
 dialog's own way, and Type it in last. Without a camera to ask for
 (`navigator.mediaDevices.getUserMedia`) there are three, the last across
 the row under the other two on a phone.

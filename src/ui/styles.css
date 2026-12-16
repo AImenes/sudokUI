@@ -3128,25 +3128,30 @@ html .assist-zone .zone-note.gone {
 
 /* the buttons of the way chosen: the filled one takes the room the quiet
    one leaves, and the quiet one a line of its own where they do not fit
-   side by side */
-.share-acts {
+   side by side. The camera's Snap and Cancel, under its picture in New
+   game and in Import, are the same row (.scan-acts; Dialogs.tsx, useScan) */
+.share-acts,
+.scan-acts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-2);
   margin-top: var(--gap-3);
 }
 
-.share-acts .aim-find {
+.share-acts .aim-find,
+.scan-acts .aim-find {
   flex: 999 1 40%;
   width: auto;
   min-width: 0;
 }
 
-.share-acts .aim-find.quiet {
+.share-acts .aim-find.quiet,
+.scan-acts .aim-find.quiet {
   flex: 1 1 auto;
 }
 
-.share-acts .aim-find:disabled {
+.share-acts .aim-find:disabled,
+.scan-acts .aim-find:disabled {
   cursor: default;
   opacity: 0.6;
 }
@@ -3238,7 +3243,8 @@ html .assist-zone .zone-note.gone {
   .share-dialog .new-note,
   .share-half-face,
   .share-dialog .setting-text span,
-  .share-acts .aim-find {
+  .share-acts .aim-find,
+  .scan-acts .aim-find {
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -8463,18 +8469,14 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   color: var(--text);
 }
 
-/* scanning a photo */
+/* scanning a photo: the camera's picture, in the radius of the dialogs it
+   shows in (New game and Import), Snap and Cancel under it (.scan-acts,
+   with the Share dialog's acts) */
 .scan-camera video {
+  display: block;
   width: 100%;
-  border-radius: 10px;
+  border-radius: var(--box-radius, 12px);
   background: #000;
-  margin-bottom: 8px;
-}
-
-/* Snap and Cancel, under the camera's picture in New game and in Import: a finger's room each */
-.scan-camera .hint-actions button {
-  min-width: 44px;
-  min-height: 44px;
 }
 
 .scan-check {
