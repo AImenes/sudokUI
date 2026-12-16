@@ -919,17 +919,37 @@ describe('practice: every find is counted, each instance once', () => {
 });
 
 describe('the words', () => {
-  it('Info says what found takes in each language, and the Spanish names the easier technique before its verb: the technique explains the move, not the move the technique', async () => {
+  it('Info says what found takes in each language: one is enough, any example counts, each further one is counted, and what does not count; the Spanish names the easier technique before its verb (the technique explains the move, not the move the technique)', async () => {
     const ui = { nb: (await import('../src/content/locales/ui.nb')).default, es: (await import('../src/content/locales/ui.es')).default };
     const key = Object.keys(ui.es).find((k) => k.startsWith('In a practice puzzle, {found} means'))!;
-    expect(key).toContain('any example of it on the board counts, but not a move an easier technique explains.');
+    expect(key).toBe(
+      'In a practice puzzle, {found} means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.'
+    );
     const source = (await import('node:fs')).readFileSync(new URL('../src/ui/SettingsInfo.tsx', import.meta.url), 'utf8');
     expect(source).toContain(`'${key}'`);
-    for (const lang of ['nb', 'es'] as const) expect(ui[lang][key], lang).toContain('{found}');
-    expect(ui.nb[key]).toContain('men ikke et trekk som en lettere teknikk forklarer.');
+    for (const lang of ['nb', 'es'] as const) {
+      expect(ui[lang][key], lang).toContain('{found}');
+      expect(ui[lang][key], lang).toContain('(×2, ×3)');
+    }
+    expect(ui.nb[key]).toContain('Ett er nok, uansett hvilket eksempel på den på brettet;');
+    expect(ui.nb[key]).toContain('Et trekk som en lettere teknikk forklarer, teller ikke, og heller ikke et trekk som et hint gjorde.');
     // "un movimiento que explique una técnica más fácil" reads either way round in Spanish
     expect(ui.es[key]).not.toMatch(/que expli\w+ una técnica/);
-    expect(ui.es[key]).toContain('pero no un movimiento que una técnica más fácil también explique.');
+    expect(ui.es[key]).toContain('Basta uno, y cuenta cualquier ejemplo de ella en el tablero;');
+    expect(ui.es[key]).toContain('No cuenta un movimiento que una técnica más fácil también explique, ni uno que hizo una pista.');
+  });
+
+  it("the bar's goal says one and any in each language, and no language's goal says all or names a chosen one", async () => {
+    const ui = { nb: (await import('../src/content/locales/ui.nb')).default as Record<string, string>, es: (await import('../src/content/locales/ui.es')).default as Record<string, string> };
+    const goal = 'find any one||the goal of a practice puzzle';
+    const after = 'find one yourself||the goal of a practice puzzle after a hint';
+    const source = (await import('node:fs')).readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8');
+    for (const key of [goal, after, 'found, {n} times||the technique being practised']) expect(source).toContain(`'${key}'`);
+    expect(ui.nb[goal]).toBe('finn én, uansett hvilken');
+    expect(ui.es[goal]).toBe('basta uno cualquiera');
+    expect(ui.nb[after]).toBe('finn én selv');
+    expect(ui.es[after]).toBe('encuentra uno por tu cuenta');
+    for (const words of [ui.nb[goal], ui.es[goal], ui.nb[after], ui.es[after]]) expect(words).not.toMatch(/\b(alle|todos|todas|den ene|el único)\b/i);
   });
 });
 

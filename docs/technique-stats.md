@@ -298,6 +298,88 @@ The count is shown on the bar and nowhere else, and nothing of it is
 sent: a solved practice is counted as before, by its level, its time,
 its kind and whether it was assisted (`recordWin`).
 
+### The practice bar
+
+Two questions are answered on the screen at every moment of a practice
+puzzle, without opening anything: what there is to do, and whether it is
+done (`PracticeState` in `src/ui/App.tsx`, `.practice-bar` in
+`src/ui/styles.css`). The bar reads "Practicing" and the technique's
+name, which opens its guide, then its state:
+
+| When | English | Norsk | Español |
+| --- | --- | --- | --- |
+| Not found | find any one | finn én, uansett hvilken | basta uno cualquiera |
+| Not found, a hint has played the technique | find one yourself | finn én selv | encuentra uno por tu cuenta |
+| Found | found 🎯 | funnet 🎯 | encontrado 🎯 |
+| Found more than once | found 🎯 ×2, ×3 ... | funnet 🎯 ×2 | encontrado 🎯 ×2 |
+
+- **The goal** says that one is enough and that any one on the board
+  counts, in words nobody reads as "find them all" or "find the one we
+  chose": "one" with "any" in English, "én" (the numeral, with its
+  accent) and "uansett hvilken" in Norwegian, "basta uno cualquiera" in
+  Spanish, which answers the question as it was asked ("one, or all of
+  them?": one is enough, whichever). The Spanish is the short form on
+  purpose: "encuentra uno cualquiera" took two lines beside the button on
+  a 360 px phone and made the bar taller before the find than after.
+- **At the find** the bar turns to the mark in the look's colour, the
+  one notice is said as before, and Next puzzle becomes the bar's filled
+  button: the next thing to do. Until then it is a skip, and quiet, and
+  so is Build it yourself. The button keeps its place and its size: its
+  edge is drawn in both states.
+- **Further finds** are counted beside the mark. No notice and no
+  pop-up: the number changes, with one pulse of 0.45 s drawn over its
+  place, and none under `prefers-reduced-motion`, nor when the bar is
+  first drawn with a count on it (a reload, a game brought back). A
+  count of one shows no "×1".
+- **A hint.** While Hint shows the technique the goal stands: the move
+  is still the player's to make, and made by hand it is found, by the
+  rule above. Once Apply has played the technique (the game's tally of
+  hinted steps holds it) and before a find of the player's own, the goal
+  reads "find one yourself": the hint's move was not theirs. Next puzzle
+  stays quiet. The win screen's line says the same after the solve ("The
+  ... came from a hint"), or that the technique was found, with the
+  number of times once it is more than one and every credit is in.
+- **A screen reader** reads the state in words, from text of its own
+  beside the drawn mark, which is hidden from it: the goal; "found";
+  "found, 3 times". The bar is no live region, so a tick interrupts
+  nothing; the first find is said by the toast, as every notice is.
+
+Where it stands, and how tall:
+
+- **In one column** (a phone, 860 px and under) the bar stands right
+  under the board, over the modes, 8 px from the row under it. Under the
+  whole column, where it was, it lay below the fold of every phone but
+  the tallest (793 to 849 px down on a 360 by 640 screen), so "found" was
+  said by a toast and then by nothing in sight. The name and under it the
+  state stand left, the button beside them at its own width, 44 px under
+  a finger: 60 px in English and Norwegian and 64 in Spanish (the name
+  takes two lines beside the longer button), found or not, and the keys
+  and the edit row still end over the fold of a 360 by 640 phone (the
+  edit row's foot at 635, 632 and 636 px). Under 360 px the name has the
+  bar's width and the state stands beside the button under it, 80 px;
+  zoomed to 200% (160 px) the name, the state and the buttons each take
+  a row.
+- **Beside the board** it stays at the foot of the 300 px column, under
+  the block that ends where the board does, and is 68 px tall as it was:
+  the name on a line, then the state beside the button in a row two
+  lines of words high, which the Norwegian and the Spanish state need
+  there. Nothing is taken from the room the page has left there (2 px in
+  a window that fits the board).
+- **A technique the chain trainer can build** has two buttons until it
+  is found. The name and the state share the line over them, the state
+  at its end, and the bar keeps these two rows once Build it yourself is
+  gone, so Next puzzle stays where it was. In the 300 px column the
+  Spanish buttons share their row as before (the button's 1 px edge was
+  taken from its padding); where two cannot, Next puzzle stands over
+  Build it yourself.
+
+Left as it was: beside the board, in a window where the control column
+is longer than the board (Norwegian and Spanish in a window under about
+865 px tall, where the keys cannot give enough: `src/ui/keysGive.ts`),
+the bar stands below the fold with the column's foot, as every note
+under the block does. Leading the column would push the Assist box off
+the board's foot.
+
 Two settings of the credit matter here:
 
 - **Uniqueness.** A player who does not use uniqueness is credited
@@ -355,6 +437,11 @@ counted, Check's proof and "show me", the hint counted),
 (practice: another instance found by its credit, a move an easier
 technique explains not found, a single found only as the board's own, a
 harder credit asked again with the board turned, the credit landing
-only in its game, and every find counted, each instance once),
+only in its game, and every find counted, each instance once; in the
+browser, the bar on a phone in the three languages: the goal's words,
+the first find's mark, notice and filled Next puzzle, the count at the
+second and third, the bar's place and its height in both states on every
+phone, a naked single played in a Hidden Single practice, and the goal
+after a hint),
 `tests/pools.test.ts` and `tests/generator.test.ts` (the ceiling), and
 the browser smoke test (`tests/e2e/smoke.spec.ts`, "why not").

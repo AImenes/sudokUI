@@ -873,12 +873,14 @@ export function InfoDialog({
                 { practice: <em>{t('Practice')}</em> }
               )}
             </li>
-            {/* what "found" takes: the technique, by any instance of it, and
-                not a move an easier one explains (gameStore.ts, practised) */}
+            {/* what "found" takes: the technique, once, by any instance of
+                it; that each further find is counted; and what is no find,
+                a move an easier technique explains or a hint made
+                (gameStore.ts, practised and newFind) */}
             <li>
               {rich(
                 t(
-                  'In a practice puzzle, {found} means a move of your own needed the technique: any example of it on the board counts, but not a move an easier technique explains.'
+                  'In a practice puzzle, {found} means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.'
                 ),
                 { found: <em>{t('found||the technique being practised')} 🎯</em> }
               )}

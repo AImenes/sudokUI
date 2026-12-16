@@ -8,8 +8,22 @@
  * Hidden Single (src/state/gameStore.ts, practised; the game's side is
  * tests/practiceFound.test.ts). The puzzle is pinned by putting it in the
  * pool a practice is served from, where one starts as it is.
+ *
+ * And the player is never unsure whether the technique is found (the
+ * owner, 16 December 2026: "found several naked singles on the board
+ * whilst still only one of them reported found"; a player "was unsure if
+ * he needed to find the one naked single or all naked singles to get
+ * found"). The bar stands under the board on a phone, in sight, and
+ * answers two questions at every moment (src/ui/App.tsx, PracticeState;
+ * docs/technique-stats.md, "The practice bar"): what there is to do, the
+ * goal's words before the find; and whether it is done, the mark at the
+ * find, with its one notice and Next puzzle filled, then each further
+ * find counted beside the mark without a word.
  */
 import { test, expect, Page } from '@playwright/test';
+import { TECHS, PRACTICE_TECHS } from '../../src/engine/ratings';
+import { techNames as nbNames } from '../../src/content/locales/names.nb';
+import { techNames as esNames } from '../../src/content/locales/names.es';
 
 /** an Easy puzzle of singles: where Hidden Single is first the next step, r2c5 is the app's target and r1c1, r5c5 and r6c9 are hidden singles too */
 const SINGLES = { puzzle: '..6..9..78........7..5..9...13.6..4...71.42...5..9.78...1..7..2........44..9..1..', score: 400, level: 'Easy', techs: ['NAKED_SINGLE', 'FULL_HOUSE', 'HIDDEN_SINGLE'] };
@@ -17,15 +31,18 @@ const SINGLES = { puzzle: '..6..9..78........7..5..9...13.6..4...71.42...5..9.78
 const cellOf = (name: string) => (Number(name[1]) - 1) * 9 + Number(name[3]) - 1;
 
 /** a practice of the technique on the pinned puzzle: it waits in the technique's pool, which a practice takes from first */
-async function practise(page: Page, tech: string, entry: typeof SINGLES) {
+async function practise(page: Page, tech: string, entry: typeof SINGLES, path = '/', fromTheStart = false) {
   await page.addInitScript(
-    ({ key, entry }) => {
+    ({ key, entry, fromTheStart }) => {
       localStorage.setItem('sudokui-welcomed', '1');
       if (!localStorage.getItem('sudokui-pools-v13')) localStorage.setItem('sudokui-pools-v13', JSON.stringify({ [key]: [entry] }));
+      // "Jump to the technique" off (Settings): the puzzle is played from its start
+      if (fromTheStart && !localStorage.getItem('sudokui-settings-v1'))
+        localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { practiceFastForward: false }, version: 0 }));
     },
-    { key: `tech:${tech}`, entry }
+    { key: `tech:${tech}`, entry, fromTheStart }
   );
-  await page.goto(`/#practice=${tech}`);
+  await page.goto(`${path}#practice=${tech}`);
   await expect(page.locator('.practice-bar')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('svg.board')).toBeVisible();
   // the pinned puzzle, jumped to its technique
@@ -39,6 +56,8 @@ const game = (page: Page) =>
     return {
       info: s.info as { puzzle: string; practiceTech: string } | null,
       found: s.practiceFound as boolean,
+      finds: (s.practiceFinds ?? []) as { placements: { cell: number; digit: number }[]; eliminations: { cell: number; digit: number }[] }[],
+      solution: (s.info?.solution ?? '') as string,
       target: s.practiceTarget as { tech: string; placements: { cell: number; digit: number }[] } | null,
       values: ((s.cells ?? []) as { value: number }[]).map((c) => c.value)
     };
@@ -75,5 +94,263 @@ test.describe('practice: any instance of the technique is found', () => {
     // and found stays found on a reload
     await page.reload();
     await expect(page.locator('.practice-found')).toHaveText(/found 🎯/);
+  });
+});
+
+/** the digits each empty cell may still hold, by the digits on the board */
+function candidates(values: number[]): number[][] {
+  const sees = (a: number, b: number) =>
+    a !== b && (Math.floor(a / 9) === Math.floor(b / 9) || a % 9 === b % 9 || (Math.floor(a / 27) === Math.floor(b / 27) && Math.floor((a % 9) / 3) === Math.floor((b % 9) / 3)));
+  return values.map((v, cell) => (v ? [] : [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !values.some((o, at) => o === d && sees(cell, at)))));
+}
+
+/** the board's naked singles that are no full house: the last empty cell of a row, column or box is the easier single, and no find in a Naked Single practice */
+function nakedSingles(values: number[]): { cell: number; digit: number }[] {
+  const cands = candidates(values);
+  const houses = (cell: number) => [
+    values.filter((_, at) => Math.floor(at / 9) === Math.floor(cell / 9)),
+    values.filter((_, at) => at % 9 === cell % 9),
+    values.filter((_, at) => Math.floor(at / 27) === Math.floor(cell / 27) && Math.floor((at % 9) / 3) === Math.floor((cell % 9) / 3))
+  ];
+  return cands.flatMap((c, cell) => (c.length === 1 && houses(cell).every((h) => h.filter((v) => !v).length > 1) ? [{ cell, digit: c[0] }] : []));
+}
+
+/** the player places a digit: a tap on the cell, then the key */
+async function place(page: Page, cell: number, digit: number) {
+  // (a hint panel that opened under the bar may have scrolled the page to itself)
+  await page.locator('svg.board').scrollIntoViewIfNeeded();
+  const box = (await page.locator('svg.board').boundingBox())!;
+  const size = box.width / 9;
+  await page.touchscreen.tap(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
+  await page.keyboard.press(String(digit));
+  await expect.poll(() => game(page).then((s) => s.values[cell])).toBe(digit);
+}
+
+/** where the bar and its parts stand, and what of it does not fit (the name, the state or a button out of the bar or over another, the page scrolling sideways) */
+const bar = (page: Page) =>
+  page.locator('.practice-bar').evaluate((el) => {
+    const box = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10, height: Math.round(r.height * 10) / 10 };
+    };
+    const parts = [...el.querySelectorAll<HTMLElement>('.practice-label, .practice-state, .practice-actions button')];
+    const rects = parts.map(box);
+    const own = box(el);
+    const misfits: string[] = [];
+    if (document.documentElement.scrollWidth > window.innerWidth) misfits.push('the page scrolls sideways');
+    rects.forEach((r, i) => {
+      if (r.left < own.left - 0.5 || r.right > own.right + 0.5 || r.top < own.top - 0.5 || r.bottom > own.bottom + 0.5) misfits.push(`${parts[i].className} sticks out of the bar`);
+      if (parts[i].scrollWidth > parts[i].clientWidth + 1) misfits.push(`${parts[i].className} is clipped`);
+      rects.forEach((o, j) => {
+        if (j > i && r.left < o.right - 0.5 && o.left < r.right - 0.5 && r.top < o.bottom - 0.5 && o.top < r.bottom - 0.5) misfits.push(`${parts[i].className} overlaps ${parts[j].className}`);
+      });
+    });
+    const next = el.querySelector('.practice-actions button:last-child')!;
+    return {
+      own,
+      next: box(next),
+      /** Next puzzle is the filled button, not the quiet one */
+      filled: getComputedStyle(next).backgroundColor !== 'rgba(0, 0, 0, 0)',
+      board: box(document.querySelector('svg.board')!),
+      modes: box(document.querySelector('.mode-row')!),
+      edit: box(document.querySelector('.edit-row')!),
+      misfits
+    };
+  });
+
+const WORDS = [
+  { path: '/', goal: 'find any one', found: 'found 🎯', once: 'found', times: (n: number) => `found, ${n} times`, notice: 'You found the Naked Single 🎯', next: 'Next puzzle (N)', names: {} as Record<string, string> },
+  { path: '/nb/', goal: 'finn én, uansett hvilken', found: 'funnet 🎯', once: 'funnet', times: (n: number) => `funnet, ${n} ganger`, notice: 'Du fant Naken singel 🎯', next: 'Neste oppgave (N)', names: nbNames as Record<string, string> },
+  { path: '/es/', goal: 'basta uno cualquiera', found: 'encontrado 🎯', once: 'encontrado', times: (n: number) => `encontrado, ${n} veces`, notice: 'Has encontrado Único desnudo 🎯', next: 'Siguiente sudoku (N)', names: esNames as Record<string, string> }
+];
+
+/** the phones most players hold, in CSS pixels */
+const PHONES = [[360, 640], [360, 800], [375, 667], [390, 844], [393, 852], [412, 915], [430, 932]] as const;
+
+test.describe('practice on a phone: what there is to do, and whether it is done', () => {
+  test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+  for (const lang of WORDS) {
+    test(`${lang.path}: the goal before the find; the mark, the notice and Next puzzle filled at the first; the count and not a word at the second and third`, async ({ page }) => {
+      await practise(page, 'NAKED_SINGLE', SINGLES, lang.path);
+      const state = page.locator('.practice-bar .practice-state');
+      const mark = page.locator('.practice-bar .practice-found');
+      const next = page.locator('.practice-bar').getByRole('button', { name: lang.next, exact: true });
+      const said = toast(page, lang.notice);
+
+      // before the find: the goal, in words of one and any, and Next puzzle the quiet button (a skip)
+      await expect(state).toHaveText(lang.goal);
+      await expect(mark).toHaveCount(0);
+      await expect(next).toHaveClass('quiet');
+      const before = await bar(page);
+      expect(before.filled).toBe(false);
+      expect(before.misfits).toEqual([]);
+      // in sight: right under the board and over the modes, and the keys and the edit row still end over the fold
+      expect(before.own.top).toBeGreaterThanOrEqual(before.board.bottom);
+      expect(before.own.top - before.board.bottom).toBeLessThanOrEqual(16);
+      expect(before.modes.top - before.own.bottom).toBe(8);
+      expect(before.edit.bottom).toBeLessThanOrEqual(640);
+      // a finger's button
+      expect(before.next.height).toBeGreaterThanOrEqual(44);
+      // the bar says its state where it is read; nothing in it interrupts a screen reader
+      await expect(page.locator('.practice-bar[aria-live], .practice-bar [aria-live], .practice-bar[role="status"], .practice-bar [role="status"], .practice-bar [role="alert"]')).toHaveCount(0);
+
+      // the first find: the prepared naked single
+      const start = await game(page);
+      const target = start.target!.placements[0];
+      expect(start.target!.tech).toBe('NAKED_SINGLE');
+      await place(page, target.cell, target.digit);
+      await expect(mark).toHaveText(lang.found);
+      await expect(page.locator('.practice-count')).toHaveCount(0);
+      await expect(said).toBeVisible();
+      await expect(next).not.toHaveClass(/quiet/);
+      const first = await bar(page);
+      expect(first.filled).toBe(true);
+      // the button keeps its place and its size, and the bar its height
+      expect(first.next).toEqual(before.next);
+      expect(first.own).toEqual(before.own);
+      expect(first.misfits).toEqual([]);
+      // in words for a screen reader, the drawn mark kept from it
+      await expect(mark).toHaveAttribute('aria-hidden', 'true');
+      await expect(state.locator('.sr-only')).toHaveText(lang.once);
+
+      // the notice goes; a second find and a third are counted without one
+      await expect(said).toHaveCount(0, { timeout: 10_000 });
+      for (const n of [2, 3]) {
+        const more = nakedSingles((await game(page)).values);
+        expect(more.length, `a naked single left for find ${n}`).toBeGreaterThan(0);
+        await place(page, more[0].cell, more[0].digit);
+        // the worker's first answer waits for the worker itself to start
+        await expect(mark).toHaveText(`${lang.found} ×${n}`, { timeout: 15_000 });
+        await expect(state.locator('.sr-only')).toHaveText(lang.times(n));
+        await expect(said).toHaveCount(0);
+      }
+      // the number takes its one pulse as it changes, and none for a player who asked for less motion
+      const count = page.locator('.practice-count');
+      await expect(count).toHaveClass(/tick/);
+      expect(await count.evaluate((el) => getComputedStyle(el).animationName)).toBe('practice-tick');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      expect(await count.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const third = await bar(page);
+      expect(third.next).toEqual(before.next);
+      expect(third.own).toEqual(before.own);
+      expect(third.misfits).toEqual([]);
+      await expect(said).toHaveCount(0);
+
+      // kept with the game: each find once, and the count there again after a reload, with no pulse
+      const kept = await game(page);
+      expect(kept.found).toBe(true);
+      expect(kept.finds).toHaveLength(3);
+      expect(kept.finds[0]).toEqual({ placements: [target], eliminations: [] });
+      await page.reload();
+      await expect(mark).toHaveText(`${lang.found} ×3`);
+      await expect(count).not.toHaveClass(/tick/);
+      await expect(said).toHaveCount(0);
+    });
+
+    test(`${lang.path}: the bar fits every phone, found or not, as tall in the one state as in the other, with the language's longest technique name too`, async ({ page }) => {
+      const longest = PRACTICE_TECHS.map((t) => lang.names[t] ?? TECHS[t].name).reduce((a, b) => (b.length > a.length ? b : a));
+      await practise(page, 'NAKED_SINGLE', SINGLES, lang.path);
+      const name = page.locator('.practice-bar strong');
+      const served = await name.innerText();
+      /** the bar at each width, as served and with the longest name */
+      const sweep = async () => {
+        const seen: Record<string, { height: number; next: number }> = {};
+        for (const tech of [served, longest]) {
+          await name.evaluate((el, n) => (el.textContent = n), tech);
+          for (const [width, height] of [...PHONES, [320, 568], [160, 320]] as const) {
+            await page.setViewportSize({ width, height });
+            const at = await bar(page);
+            const where = `${lang.path} at ${width} x ${height}, practising ${tech}`;
+            expect(at.misfits, where).toEqual([]);
+            expect(at.own.left, where).toBeGreaterThanOrEqual(0);
+            expect(at.own.right, where).toBeLessThanOrEqual(width);
+            // under the board, over the modes
+            expect(at.own.top, where).toBeGreaterThanOrEqual(at.board.bottom);
+            expect(at.own.bottom, where).toBeLessThanOrEqual(at.modes.top);
+            // on a phone as served: the whole bar over the fold, whatever the language
+            if (tech === served && width >= 360) expect(at.own.bottom, where).toBeLessThanOrEqual(height);
+            seen[`${width}, ${tech}`] = { height: at.own.height, next: at.next.height };
+          }
+        }
+        await page.setViewportSize({ width: 360, height: 640 });
+        await name.evaluate((el, n) => (el.textContent = n), served);
+        return seen;
+      };
+      const before = await sweep();
+      const target = (await game(page)).target!.placements[0];
+      await place(page, target.cell, target.digit);
+      await expect(page.locator('.practice-bar .practice-found')).toHaveText(lang.found);
+      // found: neither state is taller than the other, at any width, and the button is as tall
+      expect(await sweep()).toEqual(before);
+    });
+  }
+
+  test('Next puzzle starts from none: the goal again, and no mark', async ({ page }) => {
+    await practise(page, 'NAKED_SINGLE', SINGLES);
+    const target = (await game(page)).target!.placements[0];
+    await place(page, target.cell, target.digit);
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found 🎯');
+    await page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true }).tap();
+    await expect.poll(() => game(page).then((s) => s.info?.puzzle), { timeout: 20_000 }).not.toBe(SINGLES.puzzle);
+    await expect(page.locator('.practice-bar .practice-state')).toHaveText('find any one');
+    await expect(page.locator('.practice-bar .practice-found')).toHaveCount(0);
+    await expect(page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true })).toHaveClass('quiet');
+    const fresh = await game(page);
+    expect(fresh.found).toBe(false);
+    expect(fresh.finds).toEqual([]);
+  });
+
+  test('Hidden Single: a naked single played is no find, before the first hidden single or after it', async ({ page }) => {
+    // played from its start, where the board holds naked singles as well
+    await practise(page, 'HIDDEN_SINGLE', SINGLES, '/', true);
+    const state = page.locator('.practice-bar .practice-state');
+    const mark = page.locator('.practice-bar .practice-found');
+    /** the game's tally of the player's own moves by technique, as it is saved once a move's credit is back */
+    const tally = () => page.evaluate(() => (JSON.parse(localStorage.getItem('sudokui-stats-v1') ?? '{}').state?.game?.unaided ?? {}) as Record<string, number>);
+    await expect(state).toHaveText('find any one');
+    // r4c7 holds one candidate, 5: a naked single, the easier technique
+    await place(page, cellOf('r4c7'), 5);
+    await expect.poll(tally, { timeout: 15_000 }).toEqual({ NAKED_SINGLE: 1 });
+    await expect(state).toHaveText('find any one');
+    await expect(mark).toHaveCount(0);
+    expect((await game(page)).found).toBe(false);
+    // r6c3 is the only place for 4 in its box: a hidden single, and the first find
+    await place(page, cellOf('r6c3'), 4);
+    await expect(mark).toHaveText('found 🎯', { timeout: 15_000 });
+    // r4c9 holds one candidate now, 9: a naked single again, and the count stays
+    await place(page, cellOf('r4c9'), 9);
+    await expect.poll(tally, { timeout: 15_000 }).toEqual({ NAKED_SINGLE: 2, HIDDEN_SINGLE: 1 });
+    await expect(mark).toHaveText('found 🎯');
+    await expect(page.locator('.practice-count')).toHaveCount(0);
+    const after = await game(page);
+    expect(after.finds).toEqual([{ placements: [{ cell: cellOf('r6c3'), digit: 4 }], eliminations: [] }]);
+  });
+
+  test('after a hint has played the technique the goal says "yourself", Next puzzle stays quiet, and a find of the player\'s own is found', async ({ page }) => {
+    await practise(page, 'NAKED_SINGLE', SINGLES);
+    const state = page.locator('.practice-bar .practice-state');
+    const next = page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true });
+    await expect(state).toHaveText('find any one');
+    await page.getByRole('button', { name: /Hint/ }).first().tap();
+    const use = page.getByRole('button', { name: 'Use Hint' });
+    if (await use.count()) await use.tap();
+    // the hint shows the technique: the goal stands, the move is still the player's to make
+    await page.getByRole('button', { name: 'Show me' }).tap();
+    await expect(state).toHaveText('find any one');
+    await page.getByRole('button', { name: 'Apply step' }).tap();
+    // the hint made the move: not the player's own, and the bar says so in its goal
+    await expect(state).toHaveText('find one yourself');
+    await expect(page.locator('.practice-bar .practice-found')).toHaveCount(0);
+    await expect(next).toHaveClass('quiet');
+    const hinted = await game(page);
+    expect(hinted.found).toBe(false);
+    expect(hinted.finds).toEqual([]);
+    const own = nakedSingles(hinted.values);
+    expect(own.length).toBeGreaterThan(0);
+    await place(page, own[0].cell, own[0].digit);
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found 🎯', { timeout: 15_000 });
+    await expect(next).not.toHaveClass(/quiet/);
   });
 });

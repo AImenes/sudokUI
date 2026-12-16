@@ -69,6 +69,7 @@ const LearnDialog = React.lazy(
   partOrStandIn<React.ComponentType<GuideProps>>(() => import('./Learn').then((m) => m?.LearnDialog), GuideUnavailable)
 );
 import { PRACTICE_TECHS, Tech } from '../engine/ratings';
+import { useStats } from '../state/stats';
 import { techFromParam } from '../content/slugs';
 import { sharePath, readAppLink } from '../content/share';
 import type { AppLink } from '../content/share';
@@ -399,6 +400,50 @@ function Timer() {
   );
 }
 
+/**
+ * The practice bar's state, after the technique's name: the goal until
+ * the technique is found, then the mark, and beside it the number of
+ * finds once there is more than one.
+ *
+ * - The goal says that one is enough and that any one on the board
+ *   counts. After a hint has played the technique for the player (the
+ *   game's tally of hinted steps: src/state/stats.ts), and before a find
+ *   of their own, it says "yourself" instead: the hint's move was not
+ *   theirs, and the win screen will say so too.
+ * - The count ticks without a word: the first find has its notice, the
+ *   rest only this. The number takes one short pulse when it changes
+ *   (styles.css; none under prefers-reduced-motion), and none when the
+ *   bar is first drawn with a count on it (a reload, a game brought
+ *   back): the component is keyed by its puzzle.
+ * - A screen reader reads the state in words ("found, 3 times"), from
+ *   text of its own beside the drawn mark, and is told nothing when the
+ *   count ticks: the bar is no live region. The first find is said by
+ *   the toast, as every notice is.
+ */
+function PracticeState({ tech, found, finds }: { tech: Tech; found: boolean; finds: number }) {
+  const t = useT();
+  const hinted = useStats((s) => (s.game.hinted[tech] ?? 0) > 0);
+  // a game found before its finds were kept shows the mark alone
+  const n = Math.max(1, finds);
+  const drawn = useRef(n);
+  if (!found)
+    return <span className="practice-state">{hinted ? t('find one yourself||the goal of a practice puzzle after a hint') : t('find any one||the goal of a practice puzzle')}</span>;
+  return (
+    <span className="practice-state">
+      <span className="practice-found" aria-hidden="true">
+        {t('found||the technique being practised')} 🎯
+        {n > 1 && (
+          <span key={n} className={`practice-count${n !== drawn.current ? ' tick' : ''}`}>
+            {' '}
+            ×{n}
+          </span>
+        )}
+      </span>
+      <span className="sr-only">{n > 1 ? t('found, {n} times||the technique being practised', { n }) : t('found||the technique being practised')}</span>
+    </span>
+  );
+}
+
 export default function App() {
   const info = useGame((s) => s.info);
   // the player's local date, for what the season allows (src/content/season.ts):
@@ -430,6 +475,7 @@ export default function App() {
   const proofs = useGame((s) => s.proofs);
   const showProof = useGame((s) => s.showProof);
   const practiceFound = useGame((s) => s.practiceFound);
+  const practiceFinds = useGame((s) => s.practiceFinds.length);
   const chain = useGame((s) => s.chain);
   const scanPreview = useGame((s) => s.scanPreview);
   const scanDoubts = useGame((s) => s.scanDoubts);
@@ -1362,8 +1408,18 @@ export default function App() {
                 onScan={info && !custom ? () => setDialog('scan') : undefined}
               />
             </div>
+            {/* a practice puzzle's bar: what there is to do, and whether it
+                is done, in sight at every moment (docs/technique-stats.md,
+                "The practice bar"). Before the find the goal, in words no
+                one reads as "find them all" or "find the one we chose";
+                at the find the mark, and Next puzzle filled: the next
+                thing to do (until then it is a skip, and quiet); each
+                further find counted beside the mark. A bar whose
+                technique can be built in the chain trainer keeps its two
+                rows when Build it yourself goes, so Next puzzle keeps
+                its place */}
             {info?.practiceTech && !custom && (
-              <div className="practice-bar" inert={resting ? '' : undefined}>
+              <div className={`practice-bar${practiceTarget && buildable(practiceTarget) ? ' two-rows' : ''}`} inert={resting ? '' : undefined}>
                 <span className="practice-label">
                   {rich(t('Practicing {tech}'), {
                     tech: (
@@ -1377,22 +1433,22 @@ export default function App() {
                       </button>
                     )
                   })}
-                  {practiceFound && <span className="practice-found"> · {t('found||the technique being practised')} 🎯</span>}
                 </span>
+                <PracticeState key={info.puzzle} tech={info.practiceTech} found={practiceFound} finds={practiceFinds} />
                 <div className="practice-actions">
                   {!practiceFound &&
                     !chain &&
                     practiceTarget &&
                     buildable(practiceTarget) && (
                       <button
-                        className="ghost"
+                        className="quiet"
                         onClick={() => startChain(practiceTarget.eliminations)}
                         title={t("Open the chain trainer with this technique's removal as the goal")}
                       >
                         {t('Build it yourself')}
                       </button>
                     )}
-                  <button onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}>
+                  <button className={practiceFound ? undefined : 'quiet'} onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}>
                     {t('Next puzzle (N)')}
                   </button>
                 </div>

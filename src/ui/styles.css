@@ -1346,52 +1346,127 @@ html .assist-zone .zone-note.gone {
   border-color: var(--accent-fill);
 }
 
-/* practice mode: technique name + one-click next puzzle. The buttons sit
-   beside the name while they fit; once they do not (two buttons in the
-   300px column, a long technique name, a longer language) they wrap onto
-   a row of their own under it and share that row */
+/* practice mode: the technique's name, what there is to do or that it is
+   done, and Next puzzle (App.tsx; docs/technique-stats.md, "The practice
+   bar"). Drawn by the New game menu's hand (docs/new-game.md, One hand):
+   spaces of 4, 8 and 12 px, one radius, one filled button.
+
+   Beside the board the column is 300 px, and the bar has 68 px under the
+   block that ends at the board's foot before the page would scroll: the
+   name on a line, then the state with the button beside it, 4 px under,
+   in a row two lines of words high, since the state takes two beside the
+   button in Norwegian and Spanish. So the bar is 68 px there in every
+   language, found or not, as it was before it said its state.
+
+   Neither state is taller than the other, and the button keeps its place
+   and its size: its edge is drawn in both, in the fill's colour once it
+   is filled */
 .practice-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name name'
+    'state acts';
+  grid-template-rows: auto minmax(32px, auto);
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 10px;
+  gap: 4px 12px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--panel);
   font-size: 13px;
+  line-height: 16px;
   color: var(--muted);
 }
 
-/* the name takes nearly all the spare room on a shared row, so the
-   buttons grow only when they have a row to themselves */
 .practice-label {
-  flex: 999 1 auto;
+  grid-area: name;
+}
+
+.practice-state {
+  grid-area: state;
+  text-wrap: balance;
 }
 
 .practice-actions {
-  flex: 1 1 auto;
+  grid-area: acts;
   display: flex;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
 }
 
-.practice-actions button {
-  flex: 1 1 auto;
+/* a technique the chain trainer can build has two buttons until it is
+   found, and they need the bar's width: the name and the state share the
+   line over them where they fit, the state at its end, and the state
+   goes under the name where they do not. The bar keeps these two rows
+   once Build it yourself is gone, so Next puzzle stays where it was */
+.practice-bar.two-rows {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+/* (where the two buttons cannot share the row, in Spanish in the 300 px
+   column, Next puzzle stands over Build it yourself, so it is still
+   where it was when that one is gone) */
+.practice-bar.two-rows .practice-actions {
+  flex: 1 0 100%;
+  flex-wrap: wrap-reverse;
+  margin-top: 4px;
 }
 
 .practice-bar strong {
   color: var(--text);
 }
 
+/* the bar's buttons: quiet until the technique is found, then Next
+   puzzle is the one filled button, the next thing to do */
 .practice-bar button {
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: none;
+  /* 11 and its edge: as wide as it was without one, so the two buttons
+     still share the 300 px column's row in Spanish */
+  padding: 5px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-fill);
   background: var(--accent-fill);
   color: var(--on-accent);
+  font: inherit;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.practice-bar button.quiet {
+  border-color: var(--edge, rgba(128, 128, 160, 0.3));
+  background: none;
+  color: var(--text);
+}
+
+/* found, in the look's colour; a further find's number takes one short
+   pulse as it changes (App.tsx, PracticeState), drawn over its place so
+   nothing beside it moves, and none for a player who asked for less
+   motion */
+.practice-found {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.practice-count.tick {
+  display: inline-block;
+  white-space: pre;
+  animation: practice-tick 0.45s ease-out;
+}
+
+@keyframes practice-tick {
+  from {
+    transform: scale(1.4);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .practice-count.tick {
+    animation: none;
+  }
 }
 
 .action-row button:disabled {
@@ -6702,6 +6777,7 @@ kbd {
 
 .practice-bar .practice-tech {
   padding: 0;
+  border: 0;
   border-radius: 0;
   background: none;
   color: var(--text);
@@ -7241,10 +7317,14 @@ kbd {
   .score-btn,
   .level-chip,
   .action-row button,
-  .practice-bar button,
   .segmented button,
   .learn-chips button {
     min-height: 40px;
+  }
+
+  /* the practice bar's buttons, by the New game menu's hand: 44 px under a finger */
+  .practice-bar button {
+    min-height: 44px;
   }
 
   .hint-actions button {
@@ -7700,6 +7780,85 @@ kbd {
      whole control panel where it opens off screen */
   .side > .hint-panel {
     order: -1;
+  }
+
+  /* and a practice's bar stands right under the board, over the keys:
+     under the whole column it was below the fold of every phone but the
+     tallest, so "found" was said by a toast and then by nothing in sight
+     (the owner, 16 December 2026: the player "was unsure if he needed to
+     find the one naked single or all"). 8 px to the row under it, as
+     between two rows of the controls. The words stand left in two lines,
+     the name and under it the state, and the button beside them at its
+     own width: 60 px in both states, so the keys and the edit row still
+     end over the fold of a 360 by 640 phone */
+  .side > .practice-bar {
+    order: -3;
+    margin-bottom: -8px;
+    grid-template-areas:
+      'name acts'
+      'state acts';
+    grid-template-rows: auto auto;
+    row-gap: 0;
+  }
+
+  .practice-bar .practice-label {
+    align-self: end;
+  }
+
+  .practice-bar .practice-state {
+    align-self: start;
+  }
+
+  .practice-bar.two-rows .practice-label,
+  .practice-bar.two-rows .practice-state {
+    align-self: center;
+  }
+
+  /* under 360 px the words have too little room beside the button for
+     the state to keep to one line in every language: the name has the
+     bar's width, and the state stands beside the button under it, as it
+     does beside the board, on one line or two, so the bar is as tall
+     found as not */
+  @media (max-width: 359.98px) {
+    .side > .practice-bar {
+      grid-template-areas:
+        'name name'
+        'state acts';
+      grid-template-rows: auto minmax(32px, auto);
+      row-gap: 4px;
+    }
+
+    .practice-bar .practice-label,
+    .practice-bar .practice-state {
+      align-self: center;
+    }
+  }
+
+  /* a phone zoomed to 200% (160 px): the name, the state and the buttons
+     each on a row, the buttons as wide as the bar, and their words on
+     two lines where one cannot hold them */
+  @media (max-width: 299.98px) {
+    .side > .practice-bar,
+    .side > .practice-bar.two-rows {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'name'
+        'state'
+        'acts';
+      grid-template-rows: auto minmax(32px, auto) auto;
+    }
+
+    .practice-bar .practice-actions,
+    .practice-bar.two-rows .practice-actions {
+      flex-wrap: wrap-reverse;
+      margin-top: 4px;
+    }
+
+    .practice-bar .practice-actions button {
+      flex: 1 1 auto;
+      white-space: normal;
+    }
   }
 
   /* and the browser must not scroll the board away to keep the tapped
@@ -8230,11 +8389,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 .proof-list button {
   flex: none;
-}
-
-.practice-found {
-  color: var(--accent-text);
-  font-weight: 600;
 }
 
 .learn-mastery {

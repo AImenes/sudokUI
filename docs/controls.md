@@ -115,6 +115,15 @@ it was, the Assist box over the fold on the six phones it fits, the menu
 row over it on the two tallest, and on the two short ones the fold under
 "Reveals logic" and over the words of its row, through no line of words.
 
+A practice puzzle has one row more: its bar stands right under the
+board, over the modes, 8 px from them, so what there is to do and
+whether it is done are in sight
+([technique-stats.md](technique-stats.md), The practice bar). It is 60 px
+tall (64 in Spanish), found or not, and everything under it stands that
+much and its 8 px lower than in the table above: the keys and the edit
+row still end over the fold of a 360 × 640 phone, and the Assist box's
+foot goes under it on the phones where it fitted.
+
 ## Swap says what it swaps
 
 "⇄ Swap" told nobody what is swapped. The icon is drawn (`SwapIcon`): a

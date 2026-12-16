@@ -59,8 +59,9 @@ async function openPractice(page: Page, path = '/') {
 }
 
 /** what of the practice bar does not fit (empty when all of it does): the
- *  name or a button past the bar's padding, two of them overlapping, a
- *  clipped label, the bar past its column, the page scrolling sideways */
+ *  name, the state after it (the goal, or found) or a button past the
+ *  bar's padding, two of them overlapping, a clipped label, the bar past
+ *  its column, the page scrolling sideways */
 const practiceBarMisfits = (page: Page) =>
   page.locator('.practice-bar').evaluate((bar) => {
     const box = bar.getBoundingClientRect();
@@ -71,7 +72,8 @@ const practiceBarMisfits = (page: Page) =>
     const misfits: string[] = [];
     if (box.left < column.left - 0.5 || box.right > column.right + 0.5) misfits.push('the bar leaves its column');
     if (document.documentElement.scrollWidth > window.innerWidth) misfits.push('the page scrolls sideways');
-    const parts = [...bar.querySelectorAll<HTMLElement>('.practice-label, .practice-actions button')];
+    const parts = [...bar.querySelectorAll<HTMLElement>('.practice-label, .practice-state, .practice-actions button')];
+    if (parts.length < 3) misfits.push('the bar lacks its name, its state or its button');
     const rects = parts.map((el) => el.getBoundingClientRect());
     const name = (i: number) => parts[i].innerText.replace(/\s+/g, ' ');
     rects.forEach((r, i) => {

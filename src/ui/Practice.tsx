@@ -122,7 +122,7 @@ export function PracticeDialog({
       <HubTabs active="practice" onTheory={() => learn({ tab: 'techniques' })}>
       <p className="dialog-note">
         {t(
-          'Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. They are in the order puzzles need them; ✓ marks the ones you have used on your own at least {n} times.',
+          'Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. One find is enough, and any example on the board counts. They are in the order puzzles need them; ✓ marks the ones you have used on your own at least {n} times.',
           { n: LEARNED_AT }
         )}
       </p>
