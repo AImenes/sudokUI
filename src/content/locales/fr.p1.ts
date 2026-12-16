@@ -489,35 +489,35 @@ const part: Pick<LearnLocale, 'techNames' | 'techDocs' | 'techAka' | 'kin'> = {
       "triplet nu qui élimine dans deux unités"
     ],
     "LOCKED_CANDIDATES_1": [
-      "poisson de taille 1, bloc sur ligne"
+      "poisson de taille 1, bloc sur rangée"
     ],
     "LOCKED_CANDIDATES_2": [
       "réduction bloc/ligne",
-      "poisson de taille 1, ligne sur bloc"
+      "poisson de taille 1, rangée sur bloc"
     ],
     "NAKED_PAIR": [
       "l’autre face d’un sous-ensemble caché",
-      "dans une ligne, X-Wing vu de côté"
+      "dans une rangée, X-Wing vu de côté"
     ],
     "NAKED_TRIPLE": [
       "l’autre face d’un sous-ensemble caché",
-      "dans une ligne, Swordfish vu de côté"
+      "dans une rangée, Swordfish vu de côté"
     ],
     "NAKED_QUADRUPLE": [
       "l’autre face d’un sous-ensemble caché",
-      "dans une ligne, Jellyfish vu de côté"
+      "dans une rangée, Jellyfish vu de côté"
     ],
     "HIDDEN_PAIR": [
       "l’autre face d’un sous-ensemble nu",
-      "dans une ligne, X-Wing vu de côté"
+      "dans une rangée, X-Wing vu de côté"
     ],
     "HIDDEN_TRIPLE": [
       "l’autre face d’un sous-ensemble nu",
-      "dans une ligne, Swordfish vu de côté"
+      "dans une rangée, Swordfish vu de côté"
     ],
     "HIDDEN_QUADRUPLE": [
       "l’autre face d’un sous-ensemble nu",
-      "dans une ligne, Jellyfish vu de côté"
+      "dans une rangée, Jellyfish vu de côté"
     ],
     "X_WING": [
       "poisson de taille 2",

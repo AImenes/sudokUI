@@ -33,7 +33,8 @@ const BANDS: Record<string, string[]> = {
   fr: ['Débutant', 'Facile', 'Moyen', 'Difficile', 'Diabolique', 'Extrême', 'Cauchemar']
 };
 
-const words = (s: string) => s.trim().split(/\s+/).length;
+/** words, not the marks French sets off with a no-break space (« : », « ; »): a piece with no letter or digit is no word */
+const words = (s: string) => s.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 const numbers = (s: string, english: boolean) => {
   let x = s.replace(/\{\w+\}/g, '');
