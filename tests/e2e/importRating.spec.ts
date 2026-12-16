@@ -4,18 +4,18 @@
  * suggested by a player's video, who pasted puzzles only to read their
  * rating). A paste shows nothing and sends nothing: the rating is worked
  * out on the device, and once the box holds a puzzle Load would take, a
- * quiet "Reveal rating" (a ghost button, lighter than Load) stands at the
- * far end of Load's row; never for a puzzle Load refuses, never with the
- * difficulty hidden. Pressed, it gives way to a small right-aligned stack:
+ * quiet "Reveal rating" (an edge and no fill, lighter than Load) stands
+ * beside the board the text gives; never for a puzzle Load refuses, never
+ * with the difficulty hidden. Pressed, it gives way to a small quiet stack:
  * the level and rating the top bar shows once the puzzle is loaded (for a
  * player without uniqueness, the figure without it, marked as the top bar
  * marks it), a link that saves (on a phone whose share sheet takes files,
  * shares) the rating gauge as a PNG, and a sudokui.app tick that is the
  * board picture's footer tick, both ways, and makes the picture again at
  * once. Focus goes to the link, the figure is spoken once, and the tab
- * order is the box, Load, Reveal rating. From then until the dialog
- * closes each puzzle pasted shows its rating straight away; a refused one
- * or an empty box empties the right side; reopened, the dialog asks again.
+ * order is the box, Reveal rating, Load, as they stand. From then until
+ * the dialog closes each puzzle pasted shows its rating straight away; a
+ * refused one or an empty box shows none; reopened, the dialog asks again.
  * A rating shown sends one `rated` line, once per puzzle while the page is
  * open, and only once revealed; closing or loading while one is worked out
  * counts nothing; an earlier paste's rating never shows under a later
@@ -23,16 +23,22 @@
  * one share of kind `gauge`. The picture's sudokui.app is larger than it
  * was (22 units, from 16), whole.
  *
- * Layout: the box 12 px over Load's row, and Load's refusal under the row.
- * Where the button or the stack fits beside Load it sits at the far end of
- * Load's row, right-aligned, centred on Load as far as the gap over the row
- * allows; where it does not, it takes its own right-aligned place under
- * Load, its words whole; Load never moves as anything comes and goes, a
- * refusal included; nothing scrolls sideways and everything stays inside
- * the dialog. Checked at 320, 360 and 412 px
- * phones and a 1280 px computer, in English, Norwegian and Spanish, with
- * the Save and the Share labels, and on phones zoomed to 160, 180 and
- * 240 px, there with "Rating…" for a puzzle slow to rate inside too.
+ * Layout (docs/import.md): under the box, 8 px, one place of one height
+ * that says what the box holds, and 12 px under it Load, which never
+ * moves as anything comes and goes in the place: what the box reads while
+ * it is empty, why a text reads as no puzzle (quiet as it is typed, in the
+ * danger ink once Load is pressed, and said afresh for each press), or the
+ * board the text gives with the button, and then the stack, beside it,
+ * hanging from the place's top at one left edge, the button reaching the
+ * dialog's right edge, their words whole; Load's refusal of a puzzle that
+ * read stands there too, beside the board. Nothing scrolls sideways and
+ * everything stays inside the dialog. On a phone zoomed under 320 px Load
+ * stands right under the box and the place under Load, the board as wide
+ * as the dialog and the button and the stack under it. Checked at 320,
+ * 360 and 412 px phones and a 1280 px computer, in English, Norwegian and
+ * Spanish, with the Save and the Share labels, and on phones zoomed to
+ * 160, 180 and 240 px, there with "Rating…" for a puzzle slow to rate
+ * inside too.
  * The suite runs with the default fonts and with the wider ones of the CI
  * runner (tests/e2e/ci-fonts.conf).
  */
@@ -221,12 +227,12 @@ async function reveal(page: Page, text: string, lang: Lang = 'en') {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-/** every text the right of Load's row shows from now on, as the page draws it, with what the box held at that moment */
+/** every rating the place over Load shows from now on, as the page draws it, with what the box held at that moment */
 async function watchSide(page: Page) {
   await dialog(page).evaluate((modal) => {
     const seen: { box: string; side: string; button: boolean }[] = ((window as any).__side = []);
     const area = modal.querySelector('textarea')!;
-    const row = modal.querySelector('.import-actions')!;
+    const row = modal.querySelector('.import-read')!;
     new MutationObserver(() =>
       seen.push({ box: area.value, side: row.querySelector('.import-figure')?.textContent ?? '', button: !!row.querySelector('.import-reveal') })
     ).observe(row, { subtree: true, childList: true, characterData: true });
@@ -246,7 +252,7 @@ test('a paste shows and sends nothing; Reveal rating shows the level and rating 
   await start(page);
   for (const text of [fpuzzlesLink(HARD), WAPO]) {
     await openImport(page);
-    // no promise of a rating in the note, and nothing on the right of Load's row
+    // no promise of a rating in the dialog, and no button beside a board yet
     await expect(dialog(page)).not.toContainText('before you load it');
     await expect(revealButton(page)).toHaveCount(0);
     await box(page).fill(text);
@@ -260,10 +266,11 @@ test('a paste shows and sends nothing; Reveal rating shows the level and rating 
     const before = ratedOnly(lines).length;
     // the quiet button, lighter than Load: no fill, a thin edge
     const looks = await revealButton(page).evaluate((el) => {
-      const load = el.parentElement!.querySelector('button')!;
-      return { mine: getComputedStyle(el).backgroundColor, load: getComputedStyle(load).backgroundColor, ghost: el.classList.contains('ghost') };
+      const load = el.closest('.modal')!.querySelector('.import-load')!;
+      const cs = getComputedStyle(el);
+      return { mine: cs.backgroundColor, load: getComputedStyle(load).backgroundColor, edge: `${cs.borderTopWidth} ${cs.borderTopStyle}` };
     });
-    expect(looks.ghost).toBe(true);
+    expect(looks.edge).toBe('1px solid');
     expect(looks.mine).toBe('rgba(0, 0, 0, 0)');
     expect(looks.load).not.toBe('rgba(0, 0, 0, 0)');
     await revealButton(page).click();
@@ -325,7 +332,7 @@ test('Reveal rating comes only for a puzzle Load would take, once it is known to
     await expect(revealButton(page), text).toHaveCount(0);
     await expect(stack(page)).toHaveCount(0);
   }
-  // Load's refusal shows under Load's row: Load stays where it was
+  // Load's refusal shows beside the board: Load stays where it was
   await load.click();
   await expect(refusal(page)).toHaveText('The puzzle has more than one solution.');
   await expect(refusal(page)).toHaveClass(/dialog-error/);
@@ -365,7 +372,7 @@ test('with the difficulty hidden while playing, there is no Reveal rating, no ra
   await expect(dialog(page)).toBeHidden();
 });
 
-test('once revealed, each puzzle pasted shows its rating at once until the dialog closes; a refused one or an empty box empties the right side; reopened, it asks again', async ({ page }) => {
+test('once revealed, each puzzle pasted shows its rating at once until the dialog closes; a refused one or an empty box shows none; reopened, it asks again', async ({ page }) => {
   const { lines } = await watchApi(page);
   await start(page);
   await openImport(page);
@@ -378,7 +385,7 @@ test('once revealed, each puzzle pasted shows its rating at once until the dialo
   await expect(figure(page)).not.toHaveText('Unfair · HoDoKu 1322');
   await expect(ready(page)).toBeVisible();
   const hard = (await figure(page).textContent())!;
-  // a refused one, then an empty box: the right side empties, and no button comes
+  // a refused one, then an empty box: no rating shows, and no button comes
   await box(page).fill(SEVERAL);
   await expect(stack(page)).toHaveCount(0, { timeout: 5_000 });
   await box(page).fill('');
@@ -519,7 +526,7 @@ test('a language switched while a rating is worked out: the stack says it in the
   await expect(ready(page)).toHaveText(L.en.save, { timeout: 5_000 });
 });
 
-test('keyboard: the box, Load, then Reveal rating; Enter or Space reveals, focus goes to the link and never to the page, the figure is spoken once, and Escape closes', async ({ page }) => {
+test('keyboard: the box, Reveal rating, then Load, as they stand; Enter or Space reveals, focus goes to the link and never to the page, the figure is spoken once, and Escape closes', async ({ page }) => {
   await watchApi(page);
   await start(page);
   for (const key of ['Enter', 'Space']) {
@@ -528,8 +535,10 @@ test('keyboard: the box, Load, then Reveal rating; Enter or Space reveals, focus
     await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
     await box(page).focus();
     await page.keyboard.press('Tab');
-    await expect(loadButton(page)).toBeFocused();
+    await expect(revealButton(page)).toBeFocused();
     await page.keyboard.press('Tab');
+    await expect(loadButton(page)).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
     await expect(revealButton(page)).toBeFocused();
     await page.keyboard.press(key);
     await expect(saveLink(page)).toBeFocused({ timeout: 5_000 });
@@ -540,9 +549,12 @@ test('keyboard: the box, Load, then Reveal rating; Enter or Space reveals, focus
     const regions = await dialog(page).evaluate((m) => [...m.querySelectorAll('[aria-live]')].filter((el) => el.textContent?.includes('HoDoKu')).length);
     expect(regions).toBe(1);
     await expect(figure(page)).toHaveAttribute('aria-hidden', 'true');
-    // the tick next, and back
+    // the tick next, then Load, and back
     await page.keyboard.press('Tab');
     await expect(tick(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(loadButton(page)).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     await expect(saveLink(page)).toBeFocused();
     // the link works from the keyboard too
@@ -889,7 +901,7 @@ for (const { lang, width, height } of [
       await page.waitForTimeout(300);
       const where = () =>
         dialog(page, lang).evaluate((m) => {
-          const l = m.querySelector('.import-actions > button')!.getBoundingClientRect();
+          const l = m.querySelector('.import-load')!.getBoundingClientRect();
           const a = m.querySelector('textarea')!.getBoundingClientRect();
           return { load: [l.x, l.y, l.width, l.height], box: [a.x, a.y], scrollTop: m.scrollTop };
         });
@@ -920,20 +932,22 @@ for (const { lang, width, height } of [
   });
 }
 
-// a phone held sideways, where Load's row is at the foot of what the
-// dialog shows: Load's refusal, under the row, would come out of sight, so
-// pressing Load would seem to do nothing; the dialog scrolls to show it,
-// no further, Load's row still in view (refusalComesAndGoes)
+// a phone held sideways, where the dialog shows less than it holds: a
+// refusal that would come out of sight, so that pressing Load would seem
+// to do nothing, is brought into view, the dialog scrolled no further,
+// Load still in view (refusalComesAndGoes)
 for (const { width, height } of [
   { width: 568, height: 320 },
   { width: 640, height: 360 },
   { width: 740, height: 360 },
-  { width: 844, height: 390 }
+  { width: 844, height: 390 },
+  // (with its keyboard up: the dialog shows less than the place and Load take together)
+  { width: 640, height: 220 }
 ]) {
   test.describe(`a phone held sideways, ${width}x${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 
-    test('Load\'s refusal is brought into view, Load\'s row with it, the dialog scrolled no further than that', async ({ page }) => {
+    test('Load\'s refusal is in view, Load with it, the dialog scrolled no further than that takes', async ({ page }) => {
       await watchApi(page);
       for (const lang of ['en', 'nb', 'es'] as const) {
         await start(page, { lang });
@@ -1139,7 +1153,7 @@ test('counts a rating shown once per puzzle while the page is open, and only onc
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(WAPO);
 });
 
-test("an edit that leaves the same puzzle keeps the stack as it is, and Load's refusal empties the right side", async ({ page }) => {
+test("an edit that leaves the same puzzle keeps the stack as it is, and Load's refusal takes the rating's place", async ({ page }) => {
   await watchApi(page);
   await start(page);
   await openImport(page);
@@ -1287,7 +1301,7 @@ for (const { name, use } of [
   test.describe(name, () => {
     test.use(use);
 
-    test('that just misses Load, between it and the link, saves nothing and counts nothing; the link itself still saves', async ({ page }) => {
+    test('that just misses Load, between it and the link over it, saves nothing, counts nothing and turns nothing; the link itself still saves', async ({ page }) => {
       const { lines } = await watchApi(page);
       await start(page);
       await openImport(page);
@@ -1297,18 +1311,22 @@ for (const { name, use } of [
       page.on('download', (d) => downloads.push(d));
       const l = (await loadButton(page).boundingBox())!;
       const link = (await saveLink(page).boundingBox())!;
-      // the link kept a finger's reach and more from Load
-      expect(link.x - (l.x + l.width)).toBeGreaterThanOrEqual(32);
-      const y = l.y + l.height / 2;
-      // a pointer just past Load's edge and just short of the link's words; a finger a little further from each
+      // the link kept a finger's reach and more from Load, which lies under it
+      const foot = link.y + link.height;
+      expect(l.y - foot).toBeGreaterThanOrEqual(32);
+      const x = link.x + link.width / 2;
+      expect(x).toBeGreaterThan(l.x);
+      expect(x).toBeLessThan(l.x + l.width);
+      // a pointer just over Load's edge and just under the link's words; a finger a little further from each
       const reach = use.hasTouch ? 10 : 2;
-      for (const x of [l.x + l.width + reach, (l.x + l.width + link.x) / 2, link.x - reach - 1]) {
+      for (const y of [l.y - reach - 1, (l.y + foot) / 2, foot + reach]) {
         if (use.hasTouch) await page.touchscreen.tap(x, y);
         else await page.mouse.click(x, y);
       }
       await page.waitForTimeout(1500);
       expect(downloads).toEqual([]);
       expect(lines).toEqual([ratedLine('Unfair')]);
+      await expect(tick(page)).toBeChecked();
       await expect(dialog(page)).toBeVisible();
       await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
       // the link's own words save, once
@@ -1365,25 +1383,28 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
+/** the widths under which Load stands right under the box and the place under Load (styles.css) */
+const ZOOMED_UNDER = 320;
+
 /**
- * Where the right of Load's row sits, from the box's top-left so a dialog
- * that scrolls reads the same: Load, the element (the button or the
- * stack), whether it is beside Load (and then how far its middle is from
- * Load's) or under it, how far its words end from the row's right end,
- * whether it would have fitted beside Load (its widest line as wide as
- * it is set, Load and the row's gap beside it), words broken across lines,
- * and whether anything runs past the box's right edge, which is the
- * dialog's content edge, or scrolls sideways.
+ * Where the button or the stack sits, from the box's top-left so a dialog
+ * that scrolls reads the same: Load, the place over it (under it on a
+ * zoomed phone), the board, the element; whether it is beside the board
+ * or under it, how far from the place's top (or the board's foot) and from
+ * its left edge it starts, how far the button ends from the dialog's right
+ * edge, whether it ends inside the place, how far over Load the link ends,
+ * words broken across lines, and whether anything runs past the box's
+ * edges, which are the dialog's content edges, or scrolls sideways.
  */
 const placeOf = (modal: Locator, which: 'button' | 'stack') =>
   modal.evaluate((m, which) => {
     const area = m.querySelector('textarea')!.getBoundingClientRect();
-    const row = m.querySelector('.import-actions')!;
-    const rowBox = row.getBoundingClientRect();
-    const loadEl = row.querySelector(':scope > button')!;
-    const el = (which === 'button' ? row.querySelector('.import-reveal') : row.querySelector('.import-stack')) as HTMLElement;
+    const place = m.querySelector('.import-read')!;
+    const read = place.getBoundingClientRect();
+    const l = m.querySelector('.import-load')!.getBoundingClientRect();
+    const b = m.querySelector('.import-board')!.getBoundingClientRect();
+    const el = (which === 'button' ? place.querySelector('.import-reveal') : place.querySelector('.import-stack')) as HTMLElement;
     const at = (r: DOMRect) => ({ x: Math.round((r.left - area.left) * 10) / 10, y: Math.round((r.top - area.top) * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 });
-    const l = loadEl.getBoundingClientRect();
     const e = el.getBoundingClientRect();
     // the words: the button's own, or the stack's lines (the figure, the link, the tick)
     const parts = which === 'button' ? [el] : ([...el.querySelectorAll('.import-figure, .import-save, .import-site')] as HTMLElement[]);
@@ -1393,21 +1414,7 @@ const placeOf = (modal: Locator, which: 'button' | 'stack') =>
       return range.getBoundingClientRect().right;
     });
     const right = which === 'button' ? e.right : Math.max(...ends);
-    // the widest line as it is set: the button's words, or the figure's and the link's
-    let needed: number;
-    if (which === 'button') {
-      const probe = el.cloneNode(true) as HTMLElement;
-      probe.style.cssText = 'position:absolute;visibility:hidden;width:max-content;white-space:nowrap';
-      row.appendChild(probe);
-      needed = probe.getBoundingClientRect().width;
-      probe.remove();
-    } else {
-      // the figure's line, and the link's and the tick's, each after the room kept clear of Load
-      const clear = parseFloat(getComputedStyle(el.querySelector('.import-save-row')!).paddingLeft) || 0;
-      const w = (sel: string) => el.querySelector(sel)!.getBoundingClientRect().width;
-      needed = Math.max(w('.import-figure'), clear + w('.import-save'), clear + w('.import-site'));
-    }
-    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const gap = parseFloat(getComputedStyle(place).columnGap) || 0;
     // a word broken across lines: its letters on more than one line
     let broken = 0;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -1434,95 +1441,140 @@ const placeOf = (modal: Locator, which: 'button' | 'stack') =>
       if (el.scrollWidth > el.clientWidth) spills = Math.max(spills, el.scrollWidth - el.clientWidth);
       spills = Math.round(Math.max(0, spills) * 10) / 10;
     }
+    const beside = e.left >= b.right - 0.5 && e.top < b.bottom;
+    const link = which === 'stack' ? el.querySelector('.import-save')?.getBoundingClientRect() : undefined;
+    const round = (n: number) => Math.round(n * 10) / 10;
     return {
       spills,
       load: at(l),
+      read: at(read),
+      board: at(b),
       el: at(e),
-      beside: e.left >= l.right - 0.5 && e.top < l.bottom,
-      under: e.top >= l.bottom - 0.5,
-      middle: Math.abs((e.top + e.bottom) / 2 - (l.top + l.bottom) / 2),
-      fromRight: Math.round((rowBox.right - right) * 10) / 10,
-      slack: rowBox.width - (l.width + gap + needed),
+      beside,
+      under: e.top >= b.bottom - 0.5,
+      /** from the place's top beside the board; from the board's foot under it */
+      fromTop: round(beside ? e.top - read.top : e.top - b.bottom),
+      /** from its left edge: the place's gap right of the board, or the box's left */
+      fromLeft: round(beside ? e.left - (b.right + gap) : e.left - area.left),
+      /** how far the button's edge ends from the dialog's right edge */
+      toRight: round(area.right - e.right),
+      /** it ends inside the place: nothing it holds can push Load */
+      within: e.bottom <= read.bottom + 0.5,
+      /** how far over Load the link ends (beside the board); how far under Load it starts (a zoomed phone) */
+      linkFromLoad: link ? round(beside ? l.top - link.bottom : link.top - l.bottom) : null,
       broken,
       inside: Math.min(...lefts) >= area.left - 0.5 && Math.max(e.right, right) <= area.right + 0.5,
       sideways: document.documentElement.scrollWidth > window.innerWidth || m.scrollWidth > m.clientWidth,
-      scan: at(m.querySelector('h4.setting-group')!.getBoundingClientRect()),
-      rowHeight: Math.round(rowBox.height * 10) / 10,
-      loadHeight: Math.round(l.height * 10) / 10,
-      /** how far under the box it starts: a stack centred on Load reaches up into the gap over Load's row, never onto the box */
-      underBox: Math.round((e.top - area.bottom) * 10) / 10,
-      /** how far above Load's top it reaches */
-      above: Math.round((l.top - e.top) * 10) / 10,
-      /** and how far below Load's foot */
-      below: Math.round((e.bottom - l.bottom) * 10) / 10,
-      /** how much taller than Load it is */
-      taller: Math.round((e.height - l.height) * 10) / 10
+      /** all the dialog holds, top to foot: what grows it would move what follows */
+      holds: m.scrollHeight
     };
   }, which);
 
 type Place = Awaited<ReturnType<typeof placeOf>>;
 
-/** the layout rule: beside Load where it fits, right-aligned and centred on it; under it where it does not, right-aligned; words whole, inside, nothing sideways */
-function holdsTheRule(p: Place, what: string, { mustBeUnder = false } = {}) {
-  expect(p.beside || p.under, `${what}: beside or under Load`).toBe(true);
-  if (mustBeUnder) expect(p.under, `${what}: under Load on a zoomed phone`).toBe(true);
-  // (within a pixel of fitting, the browser's rounding of the words decides)
-  else if (Math.abs(p.slack) >= 1) expect(p.beside, `${what}: beside Load exactly when it fits there (${p.slack} px to spare)`).toBe(p.slack > 0);
-  // centred on Load: reaching as far above it as below, by half of how
-  // much taller than Load it is; but never more than 8 px above it (the
-  // gap over Load's row allows that much, clear of the box), the rest
-  // below (the tick under the link, on a phone). So a stack off centre is
-  // off by no more than the rule makes it
-  if (p.beside) {
-    const up = p.taller > 0 ? Math.min(8, p.taller / 2) : p.taller / 2;
-    expect(Math.abs(p.above - up), `${what}: ${p.above} px above Load, ${up} by the rule (${p.middle} px off centre)`).toBeLessThanOrEqual(1);
-    expect(Math.abs(p.below - (p.taller - up)), `${what}: ${p.below} px below Load, ${p.taller - up} by the rule`).toBeLessThanOrEqual(1);
+/**
+ * The layout rule. Beside the board: hanging from the place's top, at the
+ * place's one left edge (its gap right of the board), ending inside the
+ * place, the button reaching the dialog's right edge, the link a finger's
+ * reach and more over Load. On a zoomed phone: under the board, at the
+ * box's left edge, the button as wide as the dialog. Either way: words
+ * whole, inside the button's edge and the dialog, nothing sideways.
+ */
+function holdsTheRule(p: Place, what: string, { zoomed = false } = {}) {
+  if (zoomed) expect(p.under, `${what}: under the board on a zoomed phone`).toBe(true);
+  else expect(p.beside, `${what}: beside the board`).toBe(true);
+  if (zoomed) {
+    expect(p.fromTop, `${what}: close under the board`).toBeGreaterThanOrEqual(7.5);
+    expect(p.fromTop).toBeLessThanOrEqual(8.5);
+  } else {
+    expect(Math.abs(p.fromTop), `${what}: hangs from the place's top (${p.fromTop} px off)`).toBeLessThanOrEqual(0.5);
+    expect(p.within, `${what}: ends inside the place`).toBe(true);
   }
-  expect(p.fromRight, `${what}: right-aligned`).toBeLessThanOrEqual(1);
-  expect(p.fromRight).toBeGreaterThanOrEqual(-0.5);
+  expect(Math.abs(p.fromLeft), `${what}: at the one left edge (${p.fromLeft} px off)`).toBeLessThanOrEqual(0.5);
+  if (what.endsWith('button')) expect(Math.abs(p.toRight), `${what}: reaches the dialog's right edge`).toBeLessThanOrEqual(0.5);
+  if (p.linkFromLoad !== null && !zoomed) expect(p.linkFromLoad, `${what}: the link a finger's reach and more over Load`).toBeGreaterThanOrEqual(32);
   expect(p.broken, `${what}: words whole`).toBe(0);
   expect(p.spills, `${what}: words inside the button's edge`).toBeLessThanOrEqual(0.5);
   expect(p.inside, `${what}: inside the dialog`).toBe(true);
   expect(p.sideways, `${what}: nothing sideways`).toBe(false);
-  expect(p.underBox, `${what}: clear of the box over it`).toBeGreaterThanOrEqual(3.5);
 }
 
 /** Load's place, from the box's top-left */
 const loadAt = (modal: Locator) =>
   modal.evaluate((m) => {
     const area = m.querySelector('textarea')!.getBoundingClientRect();
-    const l = m.querySelector('.import-actions > button')!.getBoundingClientRect();
+    const l = m.querySelector('.import-load')!.getBoundingClientRect();
     return { x: Math.round((l.left - area.left) * 10) / 10, y: Math.round((l.top - area.top) * 10) / 10, w: Math.round(l.width * 10) / 10, h: Math.round(l.height * 10) / 10 };
   });
 
+/** the box, the place and Load, as they stand under each other: the gaps between them, and all the dialog holds */
+const column = (modal: Locator) =>
+  modal.evaluate((m) => {
+    const area = m.querySelector('textarea')!.getBoundingClientRect();
+    const read = m.querySelector('.import-read')!.getBoundingClientRect();
+    const l = m.querySelector('.import-load')!.getBoundingClientRect();
+    const round = (n: number) => Math.round(n * 10) / 10;
+    return { boxToPlace: round(read.top - area.bottom), placeToLoad: round(l.top - read.bottom), boxToLoad: round(l.top - area.bottom), loadToPlace: round(read.top - l.bottom), place: round(read.height), holds: m.scrollHeight };
+  });
+
 /**
- * Load's refusal, under Load's row, and the box close over the row (the
- * owner: "It can be closer from a UX point of view"): the box 12 px over
- * Load's row, about the gap the rating page has over Rate, with no empty
- * line kept between them; a refusal of several lines comes and Load does
- * not move in the dialog; the refusal starts under Load, at its left,
- * wraps between words inside the dialog and is spoken; an edit clears it,
- * and then it takes no room and what follows is back where it was.
+ * Why a text reads as no puzzle, and Load's refusal of it, where the
+ * preview would stand: the place 8 px under the box and Load 12 px under
+ * the place, close (the owner, of the box and Load: "It can be closer
+ * from a UX point of view"); the words come quietly as the text is typed,
+ * several lines of them, from the place's top and the dialog's left edge,
+ * wrapping between words inside the dialog, and are spoken; Load pressed,
+ * they take the danger ink and are said afresh; and through all of it
+ * Load does not move in the dialog, nor does anything the dialog holds
+ * grow. An edit to an empty box clears them, they take no room, and what
+ * the box reads stands there again. On a zoomed phone Load stands 8 px
+ * under the box and the place under Load, where the words take the room
+ * they need.
  *
  * And it is seen: the refusal lies inside what the dialog shows. Where it
- * would come below that (a short screen: a phone held sideways, a zoomed
- * one), the dialog scrolls just enough to show it, Load's row still in
- * view, and Load moves up on the screen by that much and no more; where it
- * comes in view, nothing scrolls and Load does not move on the screen
- * either, as on every phone held upright and computer screen this walks
- * (`still`). Load pressed again with the same refusal, after the dialog
- * has been scrolled back up, is answered the same way: the refusal brought
+ * would lie outside that (a short screen: a phone held sideways, a zoomed
+ * one), the dialog scrolls just enough to show it, Load still in view,
+ * and Load moves on the screen by that much and no more; where it is in
+ * view, nothing scrolls and Load does not move on the screen either, as
+ * on every phone held upright and computer screen this walks (`still`).
+ * Load pressed again with the same refusal, after the dialog has been
+ * scrolled away from it, is answered the same way: the refusal brought
  * into view again where it is out of sight, and said again.
  */
 async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}) {
   const modal = dialog(page, lang);
-  const gap = await modal.evaluate((m) => m.querySelector('.import-actions')!.getBoundingClientRect().top - m.querySelector('textarea')!.getBoundingClientRect().bottom);
-  expect(gap, `${lang}: the box close over Load's row`).toBeGreaterThanOrEqual(11.5);
-  expect(gap, `${lang}: the box close over Load's row`).toBeLessThanOrEqual(12.5);
+  const zoomed = page.viewportSize()!.width < ZOOMED_UNDER;
+  const empty = await column(modal);
+  if (zoomed) {
+    expect(empty.boxToLoad, `${lang}: Load close under the box`).toBeGreaterThanOrEqual(7.5);
+    expect(empty.boxToLoad).toBeLessThanOrEqual(8.5);
+    expect(empty.loadToPlace, `${lang}: the place close under Load`).toBeGreaterThanOrEqual(11.5);
+    expect(empty.loadToPlace).toBeLessThanOrEqual(12.5);
+  } else {
+    expect(empty.boxToPlace, `${lang}: the place close under the box`).toBeGreaterThanOrEqual(7.5);
+    expect(empty.boxToPlace).toBeLessThanOrEqual(8.5);
+    expect(empty.placeToLoad, `${lang}: Load close under the place`).toBeGreaterThanOrEqual(11.5);
+    expect(empty.placeToLoad).toBeLessThanOrEqual(12.5);
+  }
+  // while the box is empty the place says what it reads: four chips and a line, inside the place
+  await expect(modal.locator('.import-chips li')).toHaveCount(4);
+  const formats = await modal.evaluate((m) => {
+    const read = m.querySelector('.import-read')!.getBoundingClientRect();
+    const f = m.querySelector('.import-formats')!.getBoundingClientRect();
+    return { over: f.top - read.top, under: read.bottom - f.bottom, left: f.left - read.left, right: read.right - f.right };
+  });
+  expect(Math.min(formats.over, formats.under), `${lang}: what the box reads fits its place`).toBeGreaterThanOrEqual(-0.5);
+  expect(Math.max(Math.abs(formats.left), Math.abs(formats.right)), `${lang}: from edge to edge`).toBeLessThanOrEqual(0.5);
   const load0 = await loadAt(modal);
-  const scanAt = () => modal.evaluate((m) => m.querySelector('h4.setting-group')!.getBoundingClientRect().top - m.querySelector('textarea')!.getBoundingClientRect().top);
-  const scan0 = await scanAt();
+  // a text that reads as no puzzle says why as it is typed, quietly: no danger ink before Load is pressed, and Load where it was
   await box(page, lang).fill('the hardest one I could find');
+  await expect(refusal(page, lang)).not.toBeEmpty();
+  await expect(refusal(page, lang)).not.toHaveClass(/dialog-error/);
+  await expect(refusal(page, lang)).toHaveAttribute('aria-live', 'polite');
+  await expect(modal.locator('.import-formats')).toHaveCount(0);
+  const quiet = await refusal(page, lang).textContent();
+  expect(await loadAt(modal), `${lang}: Load where it was, the words come`).toEqual(load0);
+  if (!zoomed) expect((await column(modal)).holds, `${lang}: nothing grows as the words come`).toBe(empty.holds);
   await loadButton(page, lang).scrollIntoViewIfNeeded();
   const onScreen = (await loadButton(page, lang).boundingBox())!;
   const scrollTop = () => modal.evaluate((m) => m.scrollTop);
@@ -1530,18 +1582,19 @@ async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}
   if (page.viewportSize()!.width < 1000) await loadButton(page, lang).tap();
   else await loadButton(page, lang).click();
   await expect(refusal(page, lang)).toHaveClass(/dialog-error/);
-  await expect(refusal(page, lang)).not.toBeEmpty();
+  await expect(refusal(page, lang)).toHaveText(quiet!);
   await expect(refusal(page, lang)).toHaveAttribute('aria-live', 'polite');
   expect(await loadAt(modal), `${lang}: Load where it was, in the dialog`).toEqual(load0);
+  if (!zoomed) expect((await column(modal)).holds, `${lang}: nothing grows as Load refuses`).toBe(empty.holds);
   const scrolled = (await scrollTop()) - top0;
   const now = (await loadButton(page, lang).boundingBox())!;
   expect(now.x, `${lang}: Load where it was across the screen`).toBe(onScreen.x);
-  expect(now.y - onScreen.y, `${lang}: Load up the screen by the dialog's scroll, and no more`).toBeCloseTo(-scrolled, 1);
+  expect(now.y - onScreen.y, `${lang}: Load moved on the screen by the dialog's scroll, and no more`).toBeCloseTo(-scrolled, 1);
   if (still) expect(scrolled, `${lang}: nothing scrolls, and Load stays where it was on the screen`).toBe(0);
   const seen = () => modal.evaluate((m) => {
     const area = m.querySelector('textarea')!.getBoundingClientRect();
-    const row = m.querySelector('.import-actions')!.getBoundingClientRect();
-    const load = m.querySelector('.import-actions > button')!.getBoundingClientRect();
+    const read = m.querySelector('.import-read')!.getBoundingClientRect();
+    const load = m.querySelector('.import-load')!.getBoundingClientRect();
     const el = m.querySelector('.import-refusal')!;
     const r = el.getBoundingClientRect();
     // what the dialog shows, on the screen
@@ -1559,41 +1612,69 @@ async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}
     }
     const lines = Math.round(r.height / parseFloat(getComputedStyle(el).lineHeight));
     return {
-      under: r.top - row.bottom,
-      left: r.left - load.left,
+      /** from the place's top */
+      fromTop: r.top - read.top,
+      /** how far inside the place's foot it ends: 0 or more, Load not pushed */
+      inPlace: read.bottom - r.bottom,
+      /** how far under Load it starts (a zoomed phone) */
+      underLoad: r.top - load.bottom,
+      left: r.left - area.left,
       inside: r.left >= area.left - 0.5 && r.right <= area.right + 0.5,
       lines,
       broken,
       sideways: document.documentElement.scrollWidth > window.innerWidth || m.scrollWidth > m.clientWidth,
-      /** how far its foot is below what the dialog shows: 0 or less, seen whole */
-      below: Math.round((r.bottom - bottom) * 10) / 10,
-      /** Load's row from the top of what the dialog shows: 0 or more, in view */
-      rowFromTop: Math.round((row.top - top) * 10) / 10,
-      /** taller than the room under Load's row */
-      tall: row.top - r.bottom + (bottom - top) < 0
+      /** how far it lies outside what the dialog shows, over it or under it: 0 or less, seen whole */
+      outside: Math.round(Math.max(top - r.top, r.bottom - bottom) * 10) / 10,
+      /** how far Load lies outside what the dialog shows: 0 or less, in view */
+      loadOutside: Math.round(Math.max(top - load.top, load.bottom - bottom) * 10) / 10,
+      /** Load from the top of what the dialog shows */
+      loadFromTop: Math.round((load.top - top) * 10) / 10,
+      /** Load's foot from the foot of what the dialog shows */
+      loadToFoot: Math.round((bottom - load.bottom) * 10) / 10,
+      /** taller, with Load, than what the dialog shows */
+      tall: Math.max(r.bottom, load.bottom) - Math.min(r.top, load.top) > bottom - top
     };
   });
   const shown = await seen();
-  expect(shown.under, `${lang}: the refusal under Load's row`).toBeGreaterThanOrEqual(0);
-  expect(shown.under).toBeLessThanOrEqual(8);
-  expect(Math.abs(shown.left), `${lang}: at Load's left`).toBeLessThanOrEqual(0.5);
+  if (zoomed) {
+    expect(shown.underLoad, `${lang}: the refusal under Load`).toBeGreaterThanOrEqual(11.5);
+    expect(shown.underLoad).toBeLessThanOrEqual(12.5);
+  } else {
+    expect(Math.abs(shown.fromTop), `${lang}: the refusal from the place's top`).toBeLessThanOrEqual(0.5);
+    expect(shown.inPlace, `${lang}: the refusal ends inside the place`).toBeGreaterThanOrEqual(-0.5);
+  }
+  expect(Math.abs(shown.left), `${lang}: at the dialog's left edge`).toBeLessThanOrEqual(0.5);
   expect(shown.lines, `${lang}: several lines`).toBeGreaterThanOrEqual(2);
   expect(shown.broken, `${lang}: wrapped between words`).toBe(0);
   expect(shown.inside, `${lang}: inside the dialog`).toBe(true);
   expect(shown.sideways, `${lang}: nothing sideways`).toBe(false);
-  // seen: whole, or, taller than the room under Load's row, from its start, Load's row at the dialog's top
-  expect(shown.rowFromTop, `${lang}: Load's row in view`).toBeGreaterThanOrEqual(-0.5);
-  if (shown.tall) expect(shown.rowFromTop, `${lang}: Load's row at the top, the refusal from its start`).toBeLessThanOrEqual(0.5);
-  else expect(shown.below, `${lang}: the refusal seen whole (${shown.below} px below what the dialog shows)`).toBeLessThanOrEqual(0.5);
-  // and the dialog scrolled only where the refusal would have come out of sight
-  expect(scrolled > 0, `${lang}: scrolled ${scrolled} px, only to bring the refusal into view`).toBe(shown.below + scrolled > 0.5);
-  // Load pressed again, the box as it was, so the refusal is the same:
-  // where the dialog scrolled to it, the player has scrolled back up first
-  // (to read the box again), Load still in view. Answered in sight once
+  // seen: whole, Load in view with it; or, taller with Load than what the
+  // dialog shows, as much of it as shows with Load still in view: Load at
+  // the top and the refusal from its start under it (a zoomed phone), or
+  // Load at the foot and the refusal's end over it
+  if (shown.tall) expect(Math.abs(zoomed ? shown.loadFromTop : shown.loadToFoot), `${lang}: Load at the edge, the refusal filling the rest`).toBeLessThanOrEqual(0.5);
+  else {
+    expect(shown.outside, `${lang}: the refusal seen whole (${shown.outside} px outside what the dialog shows)`).toBeLessThanOrEqual(0.5);
+    expect(shown.loadOutside, `${lang}: Load in view`).toBeLessThanOrEqual(0.5);
+  }
+  // and the dialog scrolled only where the refusal would have lain out of sight
+  expect(scrolled !== 0, `${lang}: scrolled ${scrolled} px, only to bring the refusal into view`).toBe(shown.outside + Math.abs(scrolled) > 0.5);
+  // Load pressed again, the box as it was, so the refusal is the same.
+  // On a screen that shows less than the dialog holds (a zoomed phone, a
+  // phone held sideways), the player has scrolled the dialog away from the
+  // refusal first, Load still in view: up, to read the box again, where
+  // the refusal stands under Load; elsewhere as far as Load lets it, Load
+  // as high in what the dialog shows as it goes. Answered in sight once
   // more, and said once more: a fresh line in the live region
-  if (scrolled > 0) {
-    await modal.evaluate((m) => (m.scrollTop = 0));
+  if (!still) {
+    await modal.evaluate((m, zoomed) => (m.scrollTop = zoomed ? 0 : m.scrollHeight), zoomed);
     await loadButton(page, lang).scrollIntoViewIfNeeded();
+    if (!zoomed)
+      await modal.evaluate((m) => {
+        const d = m.getBoundingClientRect();
+        const l = m.querySelector('.import-load')!.getBoundingClientRect();
+        m.scrollTop += l.top - Math.max(d.top + m.clientTop, 0);
+      });
   }
   const top1 = await scrollTop();
   const words = await refusal(page, lang).textContent();
@@ -1609,49 +1690,50 @@ async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}
   await expect.poll(() => page.evaluate(() => (window as unknown as { __said: string[] }).__said), { message: `${lang}: said again` }).toEqual([words]);
   await expect(refusal(page, lang)).toHaveText(words!);
   const again = await seen();
-  expect(again.rowFromTop, `${lang}: pressed again, Load's row in view`).toBeGreaterThanOrEqual(-0.5);
-  if (again.tall) expect(again.rowFromTop, `${lang}: pressed again, Load's row at the top`).toBeLessThanOrEqual(0.5);
-  else expect(again.below, `${lang}: pressed again, the refusal seen whole (${again.below} px below what the dialog shows)`).toBeLessThanOrEqual(0.5);
+  if (again.tall) expect(Math.abs(zoomed ? again.loadFromTop : again.loadToFoot), `${lang}: pressed again, Load at the edge`).toBeLessThanOrEqual(0.5);
+  else {
+    expect(again.outside, `${lang}: pressed again, the refusal seen whole (${again.outside} px outside what the dialog shows)`).toBeLessThanOrEqual(0.5);
+    expect(again.loadOutside, `${lang}: pressed again, Load in view`).toBeLessThanOrEqual(0.5);
+  }
   if (still) expect((await scrollTop()) - top1, `${lang}: pressed again, nothing scrolls`).toBe(0);
   expect(await loadAt(modal)).toEqual(load0);
-  // an edit clears it: Load stays, and the refusal's place takes no room
-  // (where the dialog scrolled, the box is brought back into view to edit it)
+  // an edit to an empty box clears it: Load stays, the refusal takes no
+  // room, and what the box reads stands there again
   await box(page, lang).fill('');
   await expect(refusal(page, lang)).toBeEmpty();
   expect(await loadAt(modal)).toEqual(load0);
   if (still) expect(await loadButton(page, lang).boundingBox()).toEqual(onScreen);
   expect(await refusal(page, lang).evaluate((el) => el.getBoundingClientRect().height)).toBe(0);
-  expect(Math.abs((await scanAt()) - scan0)).toBeLessThanOrEqual(0.5);
+  await expect(modal.locator('.import-formats')).toBeVisible();
+  expect(await column(modal), `${lang}: all as it was before the text`).toEqual(empty);
 }
 
 /**
- * The whole way through, Load never moving: a refusal that comes and goes
- * under Load's row (refusalComesAndGoes), the empty dialog (nothing
- * reserved after Load), the button, the stack, a save and its "✓", the
- * tick turned; what follows Load's row moves only when the button or the
- * stack takes its own place under Load. Returns where each sat.
+ * The whole way through, Load never moving: why a text is no puzzle and
+ * Load's refusal of it, coming and going (refusalComesAndGoes), the empty
+ * dialog, the board with the button, the stack, a save and its "✓", the
+ * tick turned; and, wherever the place stands over Load, nothing the
+ * dialog holds growing. Returns where each sat.
  */
 async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoomed = false } = {}) {
   const modal = dialog(page, lang);
+  expect(page.viewportSize()!.width < ZOOMED_UNDER).toBe(zoomed);
   await refusalComesAndGoes(page, lang, { still: !zoomed });
   const load0 = await loadAt(modal);
-  const empty = await modal.evaluate((m) => {
-    const row = m.querySelector('.import-actions')!;
-    return { children: [...row.children].filter((c) => getComputedStyle(c).position !== 'absolute').length, height: row.getBoundingClientRect().height, load: row.querySelector('button')!.getBoundingClientRect().height };
-  });
-  // before anything is pasted, Load alone in its row: no room kept for what may come
-  expect(empty.children).toBe(1);
-  expect(Math.abs(empty.height - empty.load)).toBeLessThanOrEqual(0.5);
-  const scan0 = await modal.evaluate((m) => m.querySelector('h4.setting-group')!.getBoundingClientRect().top - m.querySelector('textarea')!.getBoundingClientRect().top);
+  const empty = await column(modal);
   await box(page, lang).fill(WAPO);
   // where Load is on the screen, once the box is filled (a dialog that scrolls may have brought the box into view)
   const onScreen = await loadButton(page, lang).boundingBox();
   await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
   expect(await loadButton(page, lang).boundingBox()).toEqual(onScreen);
   const button = await placeOf(modal, 'button');
-  holdsTheRule(button, `${lang} button`);
+  holdsTheRule(button, `${lang} button`, { zoomed });
   expect(button.load).toEqual(load0);
-  if (button.beside) expect(Math.abs(button.scan.y - scan0)).toBeLessThanOrEqual(0.5);
+  // the board: square, from the dialog's left edge, at the place's top; over Load, as high as its place where the place is no higher than it needs
+  expect(Math.abs(button.board.w - button.board.h), `${lang}: the board square`).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(button.board.x), `${lang}: the board at the left edge`).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(button.board.y - button.read.y), `${lang}: the board at the place's top`).toBeLessThanOrEqual(0.5);
+  if (!zoomed) expect(button.holds, `${lang}: nothing grows as the board comes`).toBe(empty.holds);
   // the player sees the button before pressing it (a zoomed phone's dialog may first scroll to it); from there, nothing moves Load
   await revealButton(page, lang).scrollIntoViewIfNeeded();
   const atPress = await loadButton(page, lang).boundingBox();
@@ -1665,13 +1747,15 @@ async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoome
   // a press there now is one of its own, not the second half of a double press on Reveal
   await page.waitForTimeout(SETTLE_MS);
   const revealed = await placeOf(modal, 'stack');
-  holdsTheRule(revealed, `${lang} stack`, { mustBeUnder: zoomed });
+  holdsTheRule(revealed, `${lang} stack`, { zoomed });
   expect(revealed.load).toEqual(load0);
-  // and on the screen: the dialog grows downwards, never moving Load up, and the focus moved to the link scrolls nothing, on a zoomed phone too
+  // the stack comes where the button was: the same top, the same left edge
+  expect(Math.abs(revealed.el.y - button.el.y), `${lang}: the stack where the button was`).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(revealed.el.x - button.el.x)).toBeLessThanOrEqual(0.5);
+  // and on the screen: nothing moves Load, and the focus moved to the link scrolls nothing, on a zoomed phone too
   expect(await loadButton(page, lang).boundingBox()).toEqual(atPress);
   if (!zoomed) expect(atPress).toEqual(onScreen);
-  // beside Load, the stack moves nothing after it, even with the tick under the link
-  if (revealed.beside) expect(Math.abs(revealed.scan.y - scan0)).toBeLessThanOrEqual(0.5);
+  if (!zoomed) expect(revealed.holds, `${lang}: nothing grows as the stack comes`).toBe(empty.holds);
   // where the dialog is taller than the screen (a zoomed phone), the player scrolls to the link and the tick before pressing them
   await tick(page, lang).scrollIntoViewIfNeeded();
   await link.scrollIntoViewIfNeeded();
@@ -1687,6 +1771,7 @@ async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoome
     expect(await tick(page, lang).boundingBox()).toEqual(tickAt);
     const doneAt = (await done.boundingBox())!;
     expect(doneAt.y).toBeCloseTo(linkAt.y, 0);
+    expect(doneAt.x).toBeCloseTo(linkAt.x, 0);
     expect(doneAt.x + doneAt.width).toBeCloseTo(linkAt.x + linkAt.width, 0);
     await expect(link).toBeVisible({ timeout: 4_000 });
   }
@@ -1707,7 +1792,7 @@ for (const { width, use } of [
     test.describe(`${width} px, in ${lang}`, () => {
       test.use(use);
 
-      test('beside Load where it fits, centred and right-aligned, else its own place under Load; Load never moves; words whole, inside, nothing sideways', async ({ page }) => {
+      test('beside the board, hanging from the place\'s top at one left edge; Load never moves and nothing grows; words whole, inside, nothing sideways', async ({ page }) => {
         const { lines } = await watchApi(page);
         await start(page, { lang });
         await openImport(page, lang);
@@ -1747,7 +1832,7 @@ for (const lang of ['en', 'nb', 'es'] as const) {
 async function ratingInside(page: Page, lang: Lang) {
   await dialog(page, lang).evaluate((m) => {
     const seen: { text: string; out: string[] }[] = ((window as unknown as { __rating: unknown[] }).__rating = []);
-    const row = m.querySelector('.import-actions')!;
+    const row = m.querySelector('.import-read')!;
     new MutationObserver(() => {
       const f = row.querySelector<HTMLElement>('.import-figure');
       if (!f || !(f.textContent ?? '').includes('…')) return;
@@ -1775,23 +1860,24 @@ async function ratingInside(page: Page, lang: Lang) {
 }
 
 // a phone zoomed to 200% and to 150% (Chrome's and Safari's page zoom lay
-// the page out this narrow; a 320 px phone at 200% is 160 px): the button
-// beside Load or under it by the same rule, its words inside its edge, the
-// stack always under it, its lines wrapping only between words, the
-// longest figure a level shows (without uniqueness, marked) included
+// the page out this narrow; a 320 px phone at 200% is 160 px): Load right
+// under the box, and under Load the board as wide as the dialog, the
+// button and then the stack under it, their words inside, lines wrapping
+// only between words, the longest figure a level shows (without
+// uniqueness, marked) included
 for (const width of [160, 180, 240]) {
   for (const lang of ['en', 'nb', 'es'] as const) {
     test.describe(`a phone zoomed to ${width} px, in ${lang}`, () => {
       test.use({ viewport: { width, height: Math.round(width * 2.05) }, hasTouch: true, isMobile: true });
 
-      test('Load stays where it was, the stack takes its own place under it, words whole and inside the dialog', async ({ page }) => {
+      test('Load stays where it was, right under the box; the board, the button and the stack take their place under it, words whole and inside the dialog', async ({ page }) => {
         const { lines } = await watchApi(page);
         await start(page, { lang, settings: { useUniqueness: false } });
         await openImport(page, lang);
         // Load inside the dialog, even where its words take two lines
         const edge = await dialog(page, lang).evaluate((m) => {
           const area = m.querySelector('textarea')!.getBoundingClientRect();
-          const l = m.querySelector('.import-actions > button')!.getBoundingClientRect();
+          const l = m.querySelector('.import-load')!.getBoundingClientRect();
           return { right: l.right - area.right, sideways: document.documentElement.scrollWidth > window.innerWidth };
         });
         expect(edge.right).toBeLessThanOrEqual(0.5);

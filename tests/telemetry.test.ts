@@ -2119,11 +2119,11 @@ describe('the privacy page', () => {
   });
 
   it('says what Scan does with the camera and a picture, in every language', () => {
-    /** the heading, the two ways in (the camera by New's tile or by Import's button), where it is read, that it is neither sent nor kept, and when the camera turns off */
+    /** the heading, the two ways in (the camera by the tile New and Import both have), where it is read, that it is neither sent nor kept, and when the camera turns off */
     const SCAN = {
-      en: ['Scan: the camera and a picture you choose', '“Photo or file”', 'only when you tap “Camera” under New or “Use the camera” in Import', '“Snap”', 'The picture is read on your device by the app’s own code and is never sent', 'it is not kept', 'in memory while you check', 'The camera turns off once the digits read are on the board, when you press Cancel and when the dialog closes', 'Scanning sends no line of its own'],
-      nb: ['Skann: kameraet og et bilde du velger', '«Bilde eller fil»', 'bare når du trykker «Kamera» under Ny eller «Bruk kameraet» i Importer', '«Ta bilde»', 'Bildet leses på enheten din av appens egen kode og sendes aldri', 'det beholdes ikke', 'i minnet mens du sjekker', 'Kameraet slås av så snart sifrene som ble lest, står på brettet, når du trykker Avbryt og når vinduet lukkes', 'Skanning sender ingen egen linje'],
-      es: ['Escanear: la cámara y una imagen que eliges', '«Foto o archivo»', 'solo cuando tocas «Cámara» en Nuevo o «Usar la cámara» en Importar', '«Hacer foto»', 'La imagen se lee en tu dispositivo con el propio código de la app y nunca se envía', 'tampoco se guarda', 'en memoria mientras revisas', 'La cámara se apaga en cuanto las cifras leídas están en el tablero, al pulsar Cancelar y al cerrarse el cuadro', 'Escanear no envía ninguna línea propia']
+      en: ['Scan: the camera and a picture you choose', '“Photo or file”', 'only when you tap “Camera”, under New or in Import', '“Snap”', 'The picture is read on your device by the app’s own code and is never sent', 'it is not kept', 'in memory while you check', 'The camera turns off once the digits read are on the board, when you press Cancel and when the dialog closes', 'Scanning sends no line of its own'],
+      nb: ['Skann: kameraet og et bilde du velger', '«Bilde eller fil»', 'bare når du trykker «Kamera», under Ny eller i Importer', '«Ta bilde»', 'Bildet leses på enheten din av appens egen kode og sendes aldri', 'det beholdes ikke', 'i minnet mens du sjekker', 'Kameraet slås av så snart sifrene som ble lest, står på brettet, når du trykker Avbryt og når vinduet lukkes', 'Skanning sender ingen egen linje'],
+      es: ['Escanear: la cámara y una imagen que eliges', '«Foto o archivo»', 'solo cuando tocas «Cámara», en Nuevo o en Importar', '«Hacer foto»', 'La imagen se lee en tu dispositivo con el propio código de la app y nunca se envía', 'tampoco se guarda', 'en memoria mientras revisas', 'La cámara se apaga en cuanto las cifras leídas están en el tablero, al pulsar Cancelar y al cerrarse el cuadro', 'Escanear no envía ninguna línea propia']
     };
     for (const lang of HOME_LANGS) {
       const section = PRIVACY[lang].sections.find((s) => s.heading === SCAN[lang][0]);
@@ -2133,15 +2133,30 @@ describe('the privacy page', () => {
     }
     // the buttons it names are the dialog's own, in each language
     expect(NB['Photo or file']).toBe('Bilde eller fil');
-    expect(NB['Use the camera']).toBe('Bruk kameraet');
     expect(NB.Camera).toBe('Kamera');
     expect([NB.New, NB.Import]).toEqual(['Ny', 'Importer']);
     expect(NB.Snap).toBe('Ta bilde');
     expect(ES['Photo or file']).toBe('Foto o archivo');
-    expect(ES['Use the camera']).toBe('Usar la cámara');
     expect(ES.Camera).toBe('Cámara');
     expect([ES.New, ES.Import]).toEqual(['Nuevo', 'Importar']);
     expect(ES.Snap).toBe('Hacer foto');
+  });
+
+  it('says what Paste does with the clipboard, in every language', () => {
+    /** the heading, that the clipboard is asked for only on the tap, where the text goes, that it is never sent, and that reading it sends nothing */
+    const PASTE = {
+      en: ['Paste: the clipboard', 'Paste, under New and in Import, asks the browser for the text on your clipboard only when you tap it', 'your browser may ask you first', 'The text goes into Import’s box, on your device', 'it is never sent, to sudokui.app or anywhere else', 'If the browser hands nothing over, nothing is read', 'Reading the clipboard sends nothing'],
+      nb: ['Lim inn: utklippstavlen', 'Lim inn, under Ny og i Importer, ber nettleseren om teksten på utklippstavlen din bare når du trykker på den', 'nettleseren kan spørre deg først', 'Teksten havner i feltet i Importer, på enheten din', 'den sendes aldri, verken til sudokui.app eller noe annet sted', 'Gir nettleseren ingenting fra seg, leses ingenting', 'Å lese utklippstavlen sender ingenting'],
+      es: ['Pegar: el portapapeles', 'Pegar, en Nuevo y en Importar, pide al navegador el texto de tu portapapeles solo cuando lo tocas', 'el navegador puede preguntarte antes', 'El texto va al cuadro de Importar, en tu dispositivo', 'nunca se envía, ni a sudokui.app ni a ningún otro sitio', 'Si el navegador no entrega nada, no se lee nada', 'Leer el portapapeles no envía nada']
+    };
+    for (const lang of HOME_LANGS) {
+      const section = PRIVACY[lang].sections.find((s) => s.heading === PASTE[lang][0]);
+      expect(section, lang).toBeDefined();
+      expect(section!.paragraphs, lang).toHaveLength(1);
+      for (const words of PASTE[lang]) expect(section!.heading + ' ' + section!.paragraphs[0], `${lang} ${words}`).toContain(words);
+    }
+    // the button it names is the tile's own, in each language
+    expect([NB.Paste, ES.Paste]).toEqual(['Lim inn', 'Pegar']);
   });
 
   it('says that only each day’s totals are kept past the three months, in the database, everyone’s together, in every language', () => {

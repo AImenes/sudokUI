@@ -29,16 +29,18 @@ import { cruxIndex } from '../engine/generator';
 import { timeVerdict, timeBand, percentileText, MODE_LABEL, SolveMode } from '../content/solveTimes';
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
-import { SOURCE_NAMES, refusalText, unreadText } from '../content/importWords';
+import { SOURCE_NAMES, refusalText, unreadText, readRefusalText } from '../content/importWords';
+import { previewOf } from '../content/importRead';
 import { readImportText, useImportRating, countRatingCheck } from './importRating';
-import { openAppLink, lockedLine } from './links';
+import { PreviewBoard } from './ImportPreview';
+import { openAppLink, lockedLine, linkLock } from './links';
 import { useToday } from './useToday';
 import { dailyNumber, localDateKey, dailyClosed, standingOf } from '../content/dailies';
 import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLine';
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
-import { sendText, copyText, sendFile, saveFile, secondHalf } from './send';
+import { sendText, copyText, readClipboard, sendFile, saveFile, secondHalf } from './send';
 import { ShareImage, readChoice, keepFooter, canSharePicture } from './ShareImage';
 import { svgToPng } from './boardPng';
 import { gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
@@ -231,14 +233,15 @@ const rowRange = (pick: LevelPick, t: Translator) => {
 };
 
 /**
- * The way into bringing a puzzle of one's own, said by whoever opens the
- * Import dialog (App.tsx, openImport): pasted text, a photo or file, the
- * camera. New's Paste tile says `paste`, and the dialog opens with its
- * text box focused; New's own tiles read a photo, a file and the camera
- * where they stand (useScan), so nothing says the other two yet: they are
- * here for the Import dialog's redesign to answer.
+ * The way into the Import dialog, said by whoever opens it (App.tsx,
+ * openImport), where it is more than opening it: `paste`, New game's Paste
+ * tile, whose press reads the clipboard into the dialog's box as the
+ * dialog's own Paste does. A photo, a file and the camera never cross:
+ * the doors are one component (OwnDoors), which reads them where it
+ * stands, in the menu and in the dialog alike. The menu row's Import says
+ * none.
  */
-export type ImportWay = 'paste' | 'file' | 'camera';
+export type ImportWay = 'paste';
 
 // The icons of "Your own puzzle", drawn in the text's colour, in the
 // family of the edit row's (buttonHelp.tsx, SwapIcon): a cell with a
@@ -306,10 +309,10 @@ const CameraIcon = () =>
  *   the list two quiet lines, on the nested rows and on that button.
  * - Aim for a rating: a level and a rating, two controls, and a search
  *   for a puzzle of both (AimForRating.tsx).
- * - Your own puzzle: typed in, pasted (the Import dialog, opened at its
- *   text box), or read from a photo, a file or the camera where the tile
- *   stands (useScan, as ScanControls reads them); a tile is its icon and
- *   its name.
+ * - Your own puzzle: typed in, pasted (the Import dialog, whose box takes
+ *   the clipboard's text on that press), or read from a photo, a file or
+ *   the camera where the tile stands (OwnDoors, the doors the Import
+ *   dialog has too); a tile is its icon and its name.
  *
  * The boxes say little (the owner, on the first screenshots: "you dont
  * need all the text in the boxes either"): what each leaves unsaid is
@@ -351,24 +354,7 @@ export function NewGameDialog({
   const loc = useLearnLocale();
   const useUniqueness = useSettings((s) => s.useUniqueness);
   const offer = calendarOffer(today);
-  const scan = useScan(onClose);
-  const file = useRef<HTMLInputElement>(null);
   const id = React.useId();
-  // the camera's picture, or why a photo could not be read, comes under
-  // the tiles at the foot of the dialog: brought into view, so a tile's
-  // press is never answered out of sight, and again as the picture takes
-  // its size once the camera delivers (Snap is under it)
-  const answer = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = answer.current;
-    if (!el || !(scan.camera || scan.scanError)) return;
-    const show = () => el.scrollIntoView?.({ block: 'nearest' });
-    show();
-    if (typeof ResizeObserver === 'undefined') return;
-    const watch = new ResizeObserver(show);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, [scan.camera, scan.scanError]);
 
   const row = (level: LevelPick, nested = false) => (
     <button className={`level-row${nested ? ' nested' : ''}`} data-level={level} onClick={() => onStart(level)}>
@@ -387,7 +373,6 @@ export function NewGameDialog({
       <span className="level-line">{levelDescription(loc, level, t, useUniqueness)}</span>
     </button>
   );
-  const tiles = scan.canCamera ? 4 : 3;
   // what Surprise me does, in one short line; how to see the level after
   // all is told where the secret is met: the menu the hidden level in the
   // top bar opens says it first of all (`secret`), and so do Settings and
@@ -493,36 +478,7 @@ export function NewGameDialog({
         <h4 className="new-heading" id={`${id}own`}>
           {t('Your own puzzle')}
         </h4>
-        <div className="own-tiles" data-tiles={tiles}>
-          <button className="own-tile" onClick={onCustom}>
-            <TypeIcon />
-            <strong>{t('Type it in')}</strong>
-          </button>
-          <button className="own-tile" onClick={() => onImport('paste')}>
-            <PasteIcon />
-            <strong>{t('Paste')}</strong>
-          </button>
-          <button className="own-tile" onClick={() => file.current?.click()} disabled={scan.busy} aria-busy={scan.busy || undefined}>
-            <PhotoIcon />
-            <strong>{scan.busy ? t('Reading…') : t('Photo or file')}</strong>
-          </button>
-          {scan.canCamera && (
-            <button className="own-tile" onClick={() => void scan.openCamera()} disabled={scan.busy || !!scan.camera}>
-              <CameraIcon />
-              <strong>{t('Camera')}</strong>
-            </button>
-          )}
-        </div>
-        <input ref={file} type="file" accept="image/*" hidden onChange={scan.onFile} />
-        <div ref={answer} className="own-answer">
-          {scan.camera && (
-            <>
-              <p className="dialog-note">{t(SCAN_NOTE)}</p>
-              {scan.cameraView}
-            </>
-          )}
-          {scan.scanError && <p className="dialog-error">{scan.scanError}</p>}
-        </div>
+        <OwnDoors onType={onCustom} onPaste={() => onImport('paste')} onDone={onClose} />
         <p className="new-note">
           {t('sudokUI checks that your puzzle has exactly one solution and rates it before you play. A photo must show a printed puzzle')}
         </p>
@@ -913,7 +869,7 @@ export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?
   );
 }
 
-/** what the scan reads, and what becomes of it (ScanControls, and the camera's view in New game) */
+/** what the scan reads, and what becomes of it: said over the camera's picture (OwnDoors) */
 const SCAN_NOTE = msg(
   "Printed puzzles: a newspaper, a book, a screen. Fill the frame with the grid; a tilt, a turn or a mirror image is read anyway. The digits land on the board with the scanner's doubts in red, for you to check before playing."
 );
@@ -923,7 +879,8 @@ const SCAN_NOTE = msg(
  * offers the camera or the library) or a live camera frame. The digits
  * land on the custom-entry board for checking; `onDone` closes the dialog.
  * The reading, its busy state and its errors are one thing, worn by the
- * Import dialog's two buttons (ScanControls) and by New game's two tiles.
+ * two tiles of "Your own puzzle", in New game and in the Import dialog
+ * (OwnDoors).
  */
 function useScan(onDone: () => void) {
   const loadScan = useGame((s) => s.loadScan);
@@ -1027,41 +984,166 @@ function useScan(onDone: () => void) {
   return { busy, scanError, camera, canCamera, openCamera, onFile, cameraView };
 }
 
-export function ScanControls({ onDone }: { onDone: () => void }) {
-  const { busy, scanError, camera, canCamera, openCamera, onFile, cameraView } = useScan(onDone);
+/**
+ * The doors of "Your own puzzle", one component for the New game menu and
+ * the Import dialog, so the two draw and answer them alike: Type it in,
+ * Paste, Photo or file and, where the browser has a camera to ask for,
+ * Camera, each tile an icon and a name. A photo, a file and the camera
+ * are read where the tiles stand (useScan): the camera's picture, with
+ * what the scan reads said over it and Snap and Cancel under it, or why a
+ * photo could not be read, comes under the tiles and is brought into view,
+ * so a tile's press is never answered out of sight, and again as the
+ * picture takes its size once the camera delivers. What Type it in and
+ * Paste do is the dialog's own to say.
+ */
+function OwnDoors({
+  typeLast = false,
+  onType,
+  onPaste,
+  onDone
+}: {
+  /** Type it in stands last, not first: in the Import dialog, whose own way is Paste */
+  typeLast?: boolean;
+  onType: () => void;
+  onPaste: () => void;
+  /** a photo was read and its digits are on the board to check: the dialog closes */
+  onDone: () => void;
+}) {
   const t = useT();
+  const scan = useScan(onDone);
+  const file = useRef<HTMLInputElement>(null);
+  const answer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = answer.current;
+    if (!el || !(scan.camera || scan.scanError)) return;
+    const show = () => el.scrollIntoView?.({ block: 'nearest' });
+    show();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(show);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [scan.camera, scan.scanError]);
+  const type = (
+    <button className="own-tile" onClick={onType}>
+      <TypeIcon />
+      <strong>{t('Type it in')}</strong>
+    </button>
+  );
   return (
     <>
-      <p className="dialog-note">{t(SCAN_NOTE)}</p>
-      {camera ? (
-        cameraView
-      ) : (
-        <div className="hint-actions">
-          <label className="file-btn">
-            <input type="file" accept="image/*" hidden onChange={onFile} />
-            📷 {busy ? t('Reading…') : t('Photo or file')}
-          </label>
-          {canCamera && (
-            <button className="ghost" onClick={openCamera} disabled={busy}>
-              🎥 {t('Use the camera')}
-            </button>
-          )}
-        </div>
-      )}
-      {scanError && <p className="dialog-error">{scanError}</p>}
+      <div className="own-tiles" data-tiles={scan.canCamera ? 4 : 3}>
+        {!typeLast && type}
+        <button className="own-tile" onClick={onPaste}>
+          <PasteIcon />
+          <strong>{t('Paste')}</strong>
+        </button>
+        <button className="own-tile" onClick={() => file.current?.click()} disabled={scan.busy} aria-busy={scan.busy || undefined}>
+          <PhotoIcon />
+          <strong>{scan.busy ? t('Reading…') : t('Photo or file')}</strong>
+        </button>
+        {scan.canCamera && (
+          <button className="own-tile" onClick={() => void scan.openCamera()} disabled={scan.busy || !!scan.camera}>
+            <CameraIcon />
+            <strong>{t('Camera')}</strong>
+          </button>
+        )}
+        {typeLast && type}
+      </div>
+      <input ref={file} type="file" accept="image/*" hidden onChange={scan.onFile} />
+      <div ref={answer} className="own-answer">
+        {scan.camera && (
+          <>
+            <p className="dialog-note">{t(SCAN_NOTE)}</p>
+            {scan.cameraView}
+          </>
+        )}
+        {scan.scanError && <p className="dialog-error">{scan.scanError}</p>}
+      </div>
     </>
   );
 }
 
-export function ImportDialog({ onClose, via }: { onClose: () => void; /** the way in, where the opener says one (ImportWay): `paste` opens with the text box focused, ready for the paste */ via?: ImportWay }) {
+/** the puzzle the box shows while it is empty: what 81 characters look like */
+const EXAMPLE_TEXT = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+
+/** the kinds of text the box reads, as its chips name them */
+const FORMATS = [msg('81 characters'), msg('Pencil-mark grid'), msg('sudokUI link'), msg('Another site’s link')];
+
+/**
+ * The Import dialog, drawn by the New game menu's hand (docs/import.md;
+ * the owner, December 2026: "make these two menus prettier and more
+ * logical"), read from top to bottom:
+ *
+ * - the doors the menu's "Your own puzzle" has, the same component
+ *   (OwnDoors): Paste reads the clipboard into the box on the press
+ *   (send.ts, readClipboard) and, where the browser hands nothing over,
+ *   puts the caret in the box, which then says to paste there; Photo or
+ *   file and Camera read a printed puzzle where they stand; Type it in
+ *   opens the empty board to type on.
+ * - Text or link: the box, typed or pasted into by hand as ever, and under
+ *   it one place of one height that says what the box holds. Empty: the
+ *   kinds of text it reads, four chips and a line. A text that reads: the
+ *   board it gives, drawn small (ImportPreview.tsx), and beside it the
+ *   rating's quiet Reveal and then its line (RatingStack). A text that
+ *   does not read: why, in Load's own words, quiet until Load is pressed.
+ * - Load puzzle, the dialog's one filled button, which never moves: what
+ *   comes and goes does so in that one place over it. Load's refusal
+ *   stands there too, beside the board when the text read as one, and is
+ *   said afresh for each press refused.
+ *
+ * On a phone zoomed far in (under 320 px) Load stands right under the
+ * box and the place under Load, where it may take the room it needs.
+ */
+export function ImportDialog({
+  onClose,
+  onCustom,
+  pasted
+}: {
+  onClose: () => void;
+  /** Type it in: the empty board to type a puzzle on, as the New game menu's tile opens it */
+  onCustom: () => void;
+  /** the clipboard's text, being read by the press that opened the dialog (ImportWay `paste`, New game's Paste tile); none for the menu row's Import */
+  pasted?: Promise<string | null>;
+}) {
   const importPuzzle = useGame((s) => s.importPuzzle);
-  const box = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (via === 'paste') box.current?.focus();
-  }, [via]);
   const importText = useGame((s) => s.importText);
+  const id = React.useId();
+  const box = useRef<HTMLTextAreaElement>(null);
+  const load = useRef<HTMLButtonElement>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
+  // Paste got nothing from the clipboard: the box says to paste there, until something is put in it
+  const [pasteHere, setPasteHere] = useState(false);
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
+  /**
+   * Paste: the clipboard's text into the box, in place of what it held,
+   * the focus left on the button that was pressed. Where the browser
+   * hands none over (send.ts, readClipboard), the caret goes into the
+   * box and the box says to paste there. Nothing is sent: the text is
+   * read on the device, as a paste by hand is.
+   */
+  const paste = (clip: Promise<string | null>) => {
+    void clip.then((got) => {
+      if (!open.current) return;
+      setPasteHere(got === null);
+      if (got === null) {
+        box.current?.focus();
+        return;
+      }
+      setText(got);
+      setError('');
+    });
+  };
+  useEffect(() => {
+    if (pasted) paste(pasted);
+    // (the press that opened the dialog: read once, for this opening)
+  }, [pasted]);
   // Load's presses it refused, counted: pressed again with the same
   // refusal, the refusal is brought into view and said again (below)
   const [refusals, setRefusals] = useState(0);
@@ -1071,6 +1153,17 @@ export function ImportDialog({ onClose, via }: { onClose: () => void; /** the wa
     if (reason) setRefusals((n) => n + 1);
   };
   const t = useT();
+  // what the text in the box gives, read as Load reads it, as it changes
+  // (reading is cheap: no solving, no rating): a board to draw, a day's
+  // address, or why it reads as no puzzle. A daily or a door whose day has
+  // not come, or a door of a closed calendar this page does not hold,
+  // opens nothing (links.ts, linkLock): the line that says when it does
+  // stands where the board would
+  const read = useMemo(() => (text.trim() ? previewOf(text, window.location.host) : null), [text]);
+  const lock = read && read.kind !== 'refused' && read.link ? linkLock(read.link) : null;
+  const board = read?.kind === 'board' && !lock ? read : null;
+  const day = read?.kind === 'day' && !lock;
+  const unread = lock ?? (read?.kind === 'refused' ? readRefusalText(read.why, t) : '');
   // the level and rating the puzzle in the box would show once loaded,
   // worked out as soon as it is pasted, so Reveal shows it at once, and
   // shown only once asked for (importRating.ts)
@@ -1086,27 +1179,34 @@ export function ImportDialog({ onClose, via }: { onClose: () => void; /** the wa
   // the press on Reveal, as the browser took it: a click on the stack that
   // comes in its place is judged against it (RatingStack, secondHalf)
   const revealPress = useRef<Press>({ at: -Infinity, count: 0 });
-  // Load's refusal, under Load's row
+  // why the text is no puzzle, or Load's refusal, where the preview stands
   const refusal = useRef<HTMLParagraphElement>(null);
-  // a refusal that comes below what the dialog shows (a short screen: a
+  // a refusal that lies outside what the dialog shows (a short screen: a
   // phone held sideways, a zoomed one) is brought into view, so pressing
   // Load is never answered out of sight: the dialog scrolls just enough to
-  // show it, keeping Load's row in view; where it shows already, which is
+  // show it, keeping Load in view; where it shows already, which is
   // everywhere else, nothing moves. So is the same refusal again, for each
   // press, though its words have not changed: the player may have
-  // scrolled the dialog back up to read the box since
+  // scrolled the dialog since
   useLayoutEffect(() => {
     const el = refusal.current;
     const modal = el?.closest<HTMLElement>('.modal');
-    const row = el?.previousElementSibling;
-    if (!error || !el || !modal || !row) return;
+    const button = load.current;
+    if (!error || !el || !modal || !button) return;
     const m = modal.getBoundingClientRect();
-    const top = m.top + modal.clientTop;
-    const bottom = Math.min(top + modal.clientHeight, window.innerHeight);
+    const top = Math.max(m.top + modal.clientTop, 0);
+    const bottom = Math.min(m.top + modal.clientTop + modal.clientHeight, window.innerHeight);
     const r = el.getBoundingClientRect();
-    if (r.bottom <= bottom + 0.5) return;
-    const by = Math.min(r.bottom + REFUSAL_CLEAR - bottom, row.getBoundingClientRect().top - Math.max(top, 0));
-    if (by > 0) modal.scrollTop += by;
+    const l = button.getBoundingClientRect();
+    if (r.bottom > bottom + 0.5) {
+      // under what shows (a zoomed phone, where it stands under Load): up to it, Load still in view
+      const by = Math.min(r.bottom + REFUSAL_CLEAR - bottom, Math.min(r.top, l.top) - top);
+      if (by > 0) modal.scrollTop += by;
+    } else if (r.top < top - 0.5) {
+      // over what shows (it stands over Load): down to it, Load still in view
+      const by = Math.min(top - r.top + REFUSAL_CLEAR, bottom - l.bottom);
+      if (by > 0) modal.scrollTop -= by;
+    }
   }, [error, refusals]);
   // the line naming sudokui.app on the gauge's picture: the board picture's
   // footer tick, one remembered switch for both pictures (ShareImage.tsx)
@@ -1166,15 +1266,15 @@ export function ImportDialog({ onClose, via }: { onClose: () => void; /** the wa
     else onClose();
   };
 
-  // the right of Load's row: nothing until the box holds a puzzle Load
-  // would take; then a quiet Reveal rating; once pressed, the rating, the
-  // link that saves the gauge's picture and its sudokui.app tick, for each
+  // beside the board: nothing until the box holds a puzzle Load would
+  // take; then a quiet Reveal rating; once pressed, the rating, the link
+  // that saves the gauge's picture and its sudokui.app tick, for each
   // puzzle pasted until the dialog closes (RatingStack)
-  const side = !ready ? null : !revealed ? (
+  const side = !board || !ready ? null : !revealed ? (
     ready.state === 'rated' && (
       <button
         type="button"
-        className="ghost import-reveal"
+        className="import-reveal"
         onClick={(e) => {
           focusWish.current = 'wanted';
           revealPress.current = { at: e.nativeEvent.timeStamp, count: e.detail };
@@ -1200,44 +1300,68 @@ export function ImportDialog({ onClose, via }: { onClose: () => void; /** the wa
       revealPress={revealPress}
     />
   );
+  // the words in the preview's place: Load's refusal, or, before Load is
+  // pressed, why the text reads as no puzzle; and, while the box is empty
+  // and nothing was refused, what it reads
+  const words = error || unread;
+  const formats = !read && !error;
 
   return (
     <Modal title={t('Import a puzzle')} onClose={onClose} className="import-dialog" keepTop>
-      <p className="dialog-note">
-        {t(
-          "Paste an 81-character puzzle string (dots or zeros for empty cells), a pencil-mark grid with its candidates, a sudokUI link, or a puzzle's link from another sudoku site."
-        )}
-      </p>
-      <textarea
-        ref={box}
-        rows={3}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setError('');
-        }}
-        placeholder="..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3.."
-      />
-      <div className="hint-actions import-actions">
-        <button onClick={() => void doImport()}>{t('Load puzzle')}</button>
+      <div className="new-section">
+        <OwnDoors typeLast onType={onCustom} onPaste={() => paste(readClipboard())} onDone={onClose} />
+      </div>
+      <section className="new-section import-text" aria-labelledby={`${id}text`}>
+        <h4 className="new-heading" id={`${id}text`}>
+          <label htmlFor={`${id}box`}>{t('Text or link')}</label>
+        </h4>
+        <textarea
+          id={`${id}box`}
+          ref={box}
+          rows={3}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setError('');
+            setPasteHere(false);
+          }}
+          placeholder={pasteHere ? t('Nothing came from the clipboard. Paste here') : EXAMPLE_TEXT}
+          aria-describedby={formats ? `${id}reads` : undefined}
+        />
+        {/* the one place over Load: what the box reads, the board the text
+            gives with its rating beside it, or why there is none. It keeps
+            its height whatever it holds, so Load never moves; its words
+            come afresh for each press refused, so the same refusal again
+            is said again */}
+        <div className="import-read" data-shows={board ? 'board' : formats ? 'formats' : 'words'}>
+          {board && <PreviewBoard cells={board.cells} label={t('The board this text gives')} />}
+          <div className="import-side">
+            {formats && (
+              <div className="import-formats" id={`${id}reads`}>
+                <ul className="import-chips">
+                  {FORMATS.map((name) => (
+                    <li key={name}>{t(name)}</li>
+                  ))}
+                </ul>
+                <p className="new-note">{t('Dots or zeros for empty cells. A grid comes with its candidates')}</p>
+              </div>
+            )}
+            {day && <p className="new-note import-day">{t('This link names a day’s puzzle, which shows once it is loaded')}</p>}
+            {side}
+            <p ref={refusal} className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
+              {words && <span key={error ? refusals : 'read'}>{words}</span>}
+            </p>
+          </div>
+        </div>
         {!ratingHidden && (
           <span className="sr-only import-spoken" aria-live="polite" aria-busy={(revealed && ready?.state === 'rating') || undefined}>
             {spoken}
           </span>
         )}
-        {side}
-      </div>
-      {/* Load's refusal, under Load's row: Load, where the pointer is when
-          it says why, never moves for it, and the box needs no room kept
-          over the row; the refusal and the rating's stack never show
-          together. On a screen too short to show it there, the dialog
-          scrolls to it (above). Its words come afresh for each press
-          refused, so the same refusal again is said again */}
-      <p ref={refusal} className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
-        {error && <span key={refusals}>{error}</span>}
-      </p>
-      <h4 className="setting-group">{t('Scan a photo')}</h4>
-      <ScanControls onDone={onClose} />
+        <button ref={load} type="button" className="aim-find import-load" onClick={() => void doImport()}>
+          {t('Load puzzle')}
+        </button>
+      </section>
     </Modal>
   );
 }
@@ -1245,16 +1369,12 @@ export function ImportDialog({ onClose, via }: { onClose: () => void; /** the wa
 /** where focus goes once Reveal rating is pressed: nowhere asked; to the link, or to the stack until the link is made; on the stack, waiting for it */
 type FocusWish = 'none' | 'wanted' | 'onStack';
 
-/** how far, in px, the rating's stack may reach above Load: into the gap between the box and Load's row, clear of the box (styles.css, .import-dialog textarea) */
-const REACH_UP = 8;
-/** and below Load: into the gap before what follows, clear of it (styles.css, .setting-group) */
-const REACH_DOWN = 16;
-/** how much of the dialog, in px, is left under a refusal it scrolls into view (ImportDialog) */
+/** how much of the dialog, in px, is left past a refusal it scrolls into view (ImportDialog) */
 const REFUSAL_CLEAR = 12;
 
 /**
  * The Import dialog's rating, once "Reveal rating" is pressed, in the
- * button's place at the far end of Load's row, small and muted so Load
+ * button's place beside the board the text gives, small and muted so Load
  * leads (the owner: it "must not outweigh the import"): the level and the
  * figure the board would show once the puzzle is loaded, as the top bar
  * says them, with its mark where the figure is the player's own; under
@@ -1287,7 +1407,7 @@ const REFUSAL_CLEAR = 12;
  * a second Enter, does nothing there, nor does the rest of a double click
  * the player's system counts as one; a held key never sends the picture;
  * nor does a press while "✓ Saved" shows or the sheet is open. Focus goes
- * there without scrolling the dialog, so Load stays put under the finger,
+ * there without scrolling the dialog, so nothing moves under the finger,
  * and is brought into view only for a key's press.
  */
 function RatingStack({
@@ -1396,31 +1516,6 @@ function RatingStack({
     placed.current = false;
     focusWish.current = 'onStack';
   });
-  // beside Load, a stack taller than Load (the tick under the link) is
-  // centred on it all the same, reaching as far above it as below, as far
-  // as the gap between the box and Load's row lets it, never onto the box;
-  // what is left reaches further below, into the gap before what follows;
-  // so nothing moves as it comes
-  useLayoutEffect(() => {
-    const el = box.current;
-    const row = el?.parentElement;
-    const load = row?.firstElementChild;
-    if (!el || !row || !(load instanceof HTMLElement) || typeof ResizeObserver !== 'function') return;
-    const centre = () => {
-      const l = load.getBoundingClientRect();
-      const s = el.getBoundingClientRect();
-      const beside = s.left >= l.right - 0.5;
-      const taller = beside ? Math.max(0, s.height - l.height) : 0;
-      const up = Math.min(REACH_UP, taller / 2);
-      const down = Math.min(REACH_DOWN, taller - up);
-      el.style.marginTop = `${-up}px`;
-      el.style.marginBottom = `${-down}px`;
-    };
-    centre();
-    const watch = new ResizeObserver(centre);
-    for (const x of [el, load, row]) watch.observe(x);
-    return () => watch.disconnect();
-  }, []);
   const after = (outcome: Sent) => {
     if (!figure) return;
     countShare(outcome, 'gauge', figure.level);

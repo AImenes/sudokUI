@@ -6,7 +6,7 @@
 // here touches the game, the store or React, so the page can use it as it
 // is; what only the app knows (a daily's or a door's lock, which depends
 // on the games the page holds: src/ui/links.ts, linkLock) stays the app's.
-import { parsePencilGrid, givensOf } from './textGrid';
+import { parsePencilGrid, givensOf, candidateLists } from './textGrid';
 import type { TextPosition } from './textGrid';
 import { puzzleFromLink, findUrl } from './importLinks';
 import type { LinkResult, LinkRefusal } from './importLinks';
@@ -128,4 +128,71 @@ export function readForPage(text: string, host: string): PageRead {
     return { kind: 'refused', why: { link: refusal } };
   }
   return { kind: 'refused', why: { unread: text } };
+}
+
+/** the kinds of text the box reads, as the dialog's chips name them: the 81 characters, a pencil-mark grid, a link of the app's own, another site's link */
+export type TextFormat = 'string' | 'grid' | 'app' | 'site';
+
+/** a cell of the board a text gives: its digit (0 for none), whether it is a given, and the marks the board would draw in it (a candidate mask, 0 for none) */
+export interface PreviewCell {
+  value: number;
+  given: boolean;
+  marks: number;
+}
+
+/**
+ * What the Import dialog draws for a text before Load is pressed
+ * (src/ui/ImportPreview.tsx): the board the text gives, its givens, and
+ * the placed digits and the marks where the text carries them (a
+ * pencil-mark grid's candidates, which Load makes centre marks; a position
+ * link's entries and marks, or its candidates where it was shared with
+ * auto candidates on); an address of a daily or a door of the app's own,
+ * which names a day rather than a board; or why Load reads no puzzle in
+ * the text (ReadRefusal). Read as Load reads it (readImportText), the
+ * day's lock aside, and without checking that the puzzle can be played:
+ * a position whose givens Load refuses opens the puzzle under it instead
+ * (appLinkTarget), which the preview does not foresee.
+ */
+export type TextPreview =
+  | { kind: 'board'; format: TextFormat; cells: PreviewCell[]; /** the address the board came by, where it is one of the app's own: a day's lock is the caller's to ask (src/ui/links.ts, linkLock) */ link?: AppLink }
+  | { kind: 'day'; format: 'app'; link: AppLink }
+  | { kind: 'refused'; why: ReadRefusal };
+
+const givenCells = (puzzle: string): PreviewCell[] =>
+  [...puzzle].map((ch) => ({ value: ch >= '1' && ch <= '9' ? Number(ch) : 0, given: ch >= '1' && ch <= '9', marks: 0 }));
+
+export function previewOf(text: string, host: string): TextPreview {
+  const read = readImportText(text, host);
+  if (read.kind === 'grid') {
+    const { values, given, cands } = read.position;
+    return {
+      kind: 'board',
+      format: cands ? 'grid' : 'string',
+      cells: values.map((value, i) => ({ value, given: !!value && given[i], marks: value ? 0 : (cands?.[i] ?? 0) }))
+    };
+  }
+  if (read.kind === 'link') {
+    const link = read.link;
+    if (!link) return { kind: 'refused', why: { unread: text } };
+    if (!link.ok) {
+      const { ok: _ok, ...refusal } = link;
+      return { kind: 'refused', why: { link: refusal } };
+    }
+    return { kind: 'board', format: link.source === null ? 'string' : link.source === 'sudokui' ? 'app' : 'site', cells: givenCells(link.puzzle) };
+  }
+  const link = read.link;
+  const position = link.position ? readPosition(link.position) : null;
+  if (position && !('refused' in position)) {
+    // (with auto candidates on, the board draws the candidates the digits leave, less the player's strikes; with them off, the player's own marks)
+    const auto = position.autoCandidates ? candidateLists(position.cells, true, 'unknown') : null;
+    return {
+      kind: 'board',
+      format: 'app',
+      link,
+      cells: position.cells.map((c, i) => ({ value: c.value, given: !!c.value && c.given, marks: c.value ? 0 : auto ? auto[i] : c.corner | c.center }))
+    };
+  }
+  if (link.daily || link.advent) return { kind: 'day', format: 'app', link };
+  if (link.puzzle) return { kind: 'board', format: 'app', link, cells: givenCells(link.puzzle.cells) };
+  return { kind: 'refused', why: { position: position?.refused === 'cut' ? 'cut' : 'unreadable' } };
 }

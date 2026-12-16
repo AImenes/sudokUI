@@ -95,6 +95,27 @@ export async function copyText(text: string): Promise<Sent> {
   }
 }
 
+/**
+ * The text on the clipboard, for the Import dialog's Paste (Dialogs.tsx,
+ * ImportDialog), or null where the browser hands none over: it has no way
+ * to read the clipboard, the player or the browser said no to the
+ * question it asks, or the clipboard holds no text. Called straight from
+ * the press: a browser lets a page read the clipboard only while it still
+ * counts the tap, and some ask the player first (a "Paste" bubble, a
+ * permission). The text stays on the device: it goes into the dialog's
+ * box, as a paste by hand does, and nowhere else.
+ */
+export async function readClipboard(): Promise<string | null> {
+  const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+  if (typeof clipboard?.readText !== 'function') return null;
+  try {
+    const text = await clipboard.readText();
+    return text.trim() ? text : null;
+  } catch {
+    return null;
+  }
+}
+
 /** a touch-first device whose share sheet takes this file */
 export function canShareFile(file: File): boolean {
   const nav = typeof navigator !== 'undefined' ? navigator : undefined;

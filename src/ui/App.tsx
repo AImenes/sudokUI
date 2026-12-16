@@ -38,6 +38,7 @@ import {
   ScanDialog,
   ContractDialog
 } from './Dialogs';
+import { readClipboard } from './send';
 import { SettingsDialog, InfoDialog, WhyDialog } from './SettingsInfo';
 import { WHY, WHY_URL } from '../content/why';
 import { ReportDialog } from './ReportDialog';
@@ -512,12 +513,20 @@ export default function App() {
     'none' | 'new' | 'advent' | 'practice' | 'record' | 'io' | 'share' | 'shareHint' | 'settings' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
   >('none');
   // the Import dialog, opened by a way in (Dialogs.tsx, ImportWay): New's
-  // Paste tile says `paste`; the menu row's Import button says none. The
-  // one door into Import, for whatever opens it next
-  const [importVia, setImportVia] = useState<ImportWay | undefined>(undefined);
+  // Paste tile says `paste`, and the clipboard is read here, on that very
+  // press, since a browser hands it over only while it still counts the
+  // tap (send.ts, readClipboard); the menu row's Import button says none.
+  // The one door into Import
+  const [importPasted, setImportPasted] = useState<Promise<string | null> | undefined>(undefined);
   const openImport = (via?: ImportWay) => {
-    setImportVia(via);
+    setImportPasted(via === 'paste' ? readClipboard() : undefined);
     setDialog('io');
+  };
+  // Type it in, from New game or from Import: the empty board to type a puzzle on
+  const typeItIn = () => {
+    setDialog('none');
+    setCustomError(null);
+    startCustomEntry();
   };
   const [learnTarget, setLearnTarget] = useState<LearnTarget>({ tab: 'techniques' });
   // how far the practice list was scrolled when the player left it for
@@ -1568,11 +1577,7 @@ export default function App() {
               setDialog('none');
               startFound(entry);
             }}
-            onCustom={() => {
-              setDialog('none');
-              setCustomError(null);
-              startCustomEntry();
-            }}
+            onCustom={typeItIn}
             onKept={
               kept
                 ? () => {
@@ -1644,7 +1649,7 @@ export default function App() {
             />
           </Suspense>
         )}
-        {dialog === 'io' && <ImportDialog via={importVia} onClose={() => setDialog('none')} />}
+        {dialog === 'io' && <ImportDialog pasted={importPasted} onClose={() => setDialog('none')} onCustom={typeItIn} />}
         {(dialog === 'share' || dialog === 'shareHint') && <ShareDialog onClose={() => setDialog('none')} withHint={dialog === 'shareHint'} />}
         {dialog === 'steps' && <SolutionPathDialog onClose={() => setDialog('none')} />}
         {dialog === 'scan' && (

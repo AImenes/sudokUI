@@ -118,7 +118,7 @@ if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
 // the tab was open, or a first visit went offline before a service worker
 // controlled it): say so and offer the reload. The import then resolves to
 // nothing, which every loader takes as a failure (src/ui/lazyPart.ts for
-// the guide, the photo reader in src/ui/Dialogs.tsx, ScanControls),
+// the guide, the photo reader in src/ui/Dialogs.tsx, useScan),
 // instead of a broken dialog
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();

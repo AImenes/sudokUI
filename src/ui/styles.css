@@ -2501,91 +2501,187 @@ html .assist-zone .zone-note.gone {
   font-size: 13px;
 }
 
-/* the Import dialog's box, close over Load's row: the gap between them
-   about the one the rating page has between its box and Rate */
+/* ---------- Import (Dialogs.tsx, ImportDialog), drawn by the New game
+   menu's hand (docs/import.md; docs/new-game.md, "One hand"), whose
+   spaces, sizes, radius and edge it takes: the doors of "Your own puzzle"
+   (.own-tiles), then Text or link: the box, one place of one height that
+   says what the box holds (what it reads, the board the text gives with
+   its rating beside it, or why there is none), and Load, the one filled
+   button (.aim-find), which never moves ---------- */
+.modal.import-dialog .modal-head {
+  margin-bottom: var(--gap-3);
+}
+
+/* the box and what stands under it are a column: on a phone zoomed far
+   in, Load changes places with what the box holds (below) */
+.import-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.import-text .new-heading label {
+  display: block;
+}
+
+/* the box, in the menu's edge and radius; 16 px, since a phone's browser
+   zooms the page for a field under 16 px, and Paste may put the caret here */
 .import-dialog textarea {
   display: block;
-  margin-bottom: 12px;
+  margin: 0;
+  padding: var(--gap-2) var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  font-size: 16px;
+  line-height: 20px;
 }
 
-/* Load's refusal, under Load's row (Dialogs.tsx, ImportDialog): Load,
-   where the pointer is when it says why, never moves as the refusal comes
-   and goes, and no room is kept for it; empty, it takes none. On a screen
-   too short to show it there (a phone held sideways), the dialog scrolls
-   just enough to bring it into view. It wraps between words, and breaks a
-   word only where one is wider than the dialog (a link on a zoomed phone) */
-.import-refusal {
-  margin: 6px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: break-word;
+/* the place over Load: as high as the board it draws, whatever it holds,
+   so Load never moves as its contents come and go (Dialogs.tsx,
+   ImportDialog) */
+.import-read {
+  --preview: 112px;
+  display: flex;
+  gap: var(--gap-3);
+  min-height: var(--preview);
+  margin-top: var(--gap-2);
 }
 
-.import-refusal:empty {
+/* the board the text gives (ImportPreview.tsx), in the board's own colours */
+.import-board {
+  flex: none;
+  width: var(--preview);
+  height: var(--preview);
+  border-radius: 6px;
+}
+
+.import-board text {
+  font-family: var(--font);
+}
+
+/* beside the board, or the whole place where there is none: its contents
+   hang from its top, at one left edge */
+.import-side {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* what the box reads, while it is empty: four chips, two by two, their
+   columns as wide as their names need and their share of what is left, so
+   they reach both edges and stand under each other; and one line. Labels,
+   not buttons: no fill, the label's size and the quiet ink, lower than a
+   finger. Centred in the place where it has room to spare */
+.import-formats {
+  margin: auto 0;
+}
+
+.import-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  gap: var(--gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-chips li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0 var(--gap-2);
+  border: 1px solid var(--box-edge);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+.import-formats .new-note {
+  margin-top: var(--gap-1);
+}
+
+.import-day {
   margin: 0;
 }
 
-/* Load's row (Dialogs.tsx, ImportDialog): Load leads, on the left, and
-   never moves; at the row's far end, once the box holds a puzzle Load
-   would take, a quiet "Reveal rating", then in its place the rating, the
-   link that saves the gauge as a picture and its sudokui.app tick
-   (RatingStack). Where they fit beside Load they sit there, right-aligned
-   and centred on Load; where they do not (Norwegian on a small phone, a
-   phone zoomed to 150% or more), the row wraps and they take a place of
-   their own under Load, right-aligned, words whole, wrapping only between
-   words. The row is aligned to its top, so whatever comes and goes after
-   Load can never move it, and Load itself may wrap its words rather than
-   run past the dialog's edge */
-.hint-actions.import-actions {
-  align-items: flex-start;
+/* why the text reads as no puzzle, quiet while it is typed; Load's refusal
+   in the danger ink (.dialog-error). Where the preview would stand, or
+   beside the board when the text read as one. Empty, it takes no room. It
+   wraps between words, and breaks a word only where one is wider than its
+   room (a link on a zoomed phone) */
+.import-refusal {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-line);
+  line-height: 18px;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
-/* as tall as Load beside it, its thin edge inside Load's padding, so the
-   row does not grow by it */
-.hint-actions .import-reveal {
-  flex: 0 1 auto;
-  align-self: center;
-  margin-left: auto;
-  max-width: 100%;
-  padding-top: 7px;
-  padding-bottom: 7px;
+.import-refusal.dialog-error {
+  color: var(--danger-text);
 }
 
-/* small and muted, so Load comes first to the eye: the rating as the top
-   bar says it, then the link and the tick, beside each other where they
-   fit, the tick under the link where they do not. The rating's words and
-   the link's are each one line, so the stack stands beside Load wherever
-   the wider of them fits there, and then takes the rest of the row; a
-   stack taller than Load is centred on it as far as the gap over Load's
-   row allows, clear of the box (RatingStack) */
+.import-refusal:empty {
+  display: none;
+}
+
+.import-day + .import-refusal {
+  margin-top: var(--gap-1);
+}
+
+/* Load, the dialog's one filled button, drawn as the menu's Find a puzzle */
+.import-load {
+  margin-top: var(--gap-3);
+}
+
+/* a quiet "Reveal rating" beside the board, once the box holds a puzzle
+   Load would take: an edge and no fill, as wide as its room */
+.import-reveal {
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--gap-1) var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-line);
+  line-height: 18px;
+  cursor: pointer;
+}
+
+/* then, in its place, the rating as the top bar says it, the link that
+   saves the gauge as a picture and its sudokui.app tick (RatingStack):
+   small and muted, so Load comes first to the eye; the link and the tick
+   beside each other where they fit, the tick under the link where they do
+   not, the link first, so the tick is what lies nearest Load */
 .import-stack {
-  flex: 1 1 0%;
-  align-self: center;
-  max-width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
+  align-items: flex-start;
+  min-width: 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.25;
+  font-size: var(--size-line);
+  line-height: 18px;
   border-radius: 4px;
 }
 
-.import-figure,
-.hint-actions .import-save {
-  white-space: nowrap;
+.import-figure {
+  text-wrap: balance;
 }
 
-/* its left kept clear, so the link is never within a finger's reach of
-   Load: beside Load, a tap that just misses Load lands on nothing */
 .import-save-row {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   align-items: center;
-  column-gap: 12px;
-  padding-left: 24px;
+  column-gap: var(--gap-3);
 }
 
 /* the picture still being made: the link and the tick keep their room, unseen */
@@ -2595,30 +2691,27 @@ html .assist-zone .zone-note.gone {
 
 /* the link: small muted words, underlined, never a button's fill, as wide
    as its words and no wider, so a tap beside it lands on nothing */
-.hint-actions .import-save {
-  flex: 0 1 auto;
+.import-save {
+  min-height: 24px;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
-  line-height: 1.25;
-  text-align: right;
+  text-align: left;
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-.hint-actions button.import-save:hover {
-  color: var(--text);
+  text-wrap: balance;
+  cursor: pointer;
 }
 
 /* the tick for the picture's sudokui.app line, the board picture's footer tick */
 .import-site {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--gap-1);
+  min-height: 24px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -2632,40 +2725,132 @@ html .assist-zone .zone-note.gone {
   cursor: pointer;
 }
 
-/* a finger's reach: the link and the tick as tall as a target needs, the
-   two lines together no taller than Load beside them */
+@media (hover: hover) {
+  .import-reveal:hover {
+    border-color: var(--accent);
+  }
+
+  .import-save:hover {
+    color: var(--text);
+  }
+}
+
+/* a finger's room: Reveal, the link and the tick each as tall as a finger needs */
 @media (pointer: coarse) {
-  .hint-actions button.import-save,
+  .import-reveal,
+  .import-save,
   .import-site {
-    min-height: 24px;
+    min-height: 44px;
+  }
+}
+
+/* a desk: the board a size larger, where the dialog has the room */
+@media (min-width: 600px) {
+  .import-read {
+    --preview: 136px;
+  }
+}
+
+/* a phone: the dialog gives its sides to the buttons, as the menu does */
+@media (max-width: 480px) {
+  .modal.import-dialog {
+    padding: 16px;
+  }
+}
+
+/* a narrow phone: beside the board the rating's words take more lines
+   (Norwegian's "Lagre vanskelighetsgrad som PNG" three), so the place is
+   as high as they need, and still one height whatever it holds; and the
+   quiet button gives its sides to its words, so "vanskelighetsgrad"
+   stays whole inside its edge */
+@media (max-width: 359.98px) {
+  .import-read {
+    min-height: 136px;
+  }
+
+  .import-reveal {
+    padding-left: var(--gap-1);
+    padding-right: var(--gap-1);
+  }
+}
+
+/* narrower than a 320 px phone (a phone zoomed in), the board and its
+   rating have no room beside each other, and the words of a refusal need
+   more lines than the place has: Load stands right under the box there,
+   where nothing can move it, and the place under Load, the board as wide
+   as the dialog and its rating under it, taking the room it needs. A
+   chip to a row */
+@media (max-width: 319.98px) {
+  .import-load {
+    order: 1;
+    margin-top: var(--gap-2);
+  }
+
+  .import-read {
+    order: 2;
+    flex-direction: column;
+    gap: var(--gap-2);
+    min-height: 0;
+    margin-top: var(--gap-3);
+  }
+
+  .import-board {
+    width: 100%;
+    height: auto;
+  }
+
+  .import-side {
+    flex: none;
+  }
+
+  .import-chips {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* a phone zoomed to 150% or more lays the page out under 280 px, where
    Norwegian's "vanskelighetsgrad", one word, is wider than the dialog's
-   room: the Import dialog takes more of the screen there, and its quiet
-   button less padding, so the words stay whole and inside it */
+   room: the Import dialog takes more of the screen there, as the menu
+   does, and its quiet button less padding, so the words stay whole and
+   inside it; a tile's and a chip's words break rather than leave them */
 @media (max-width: 279.98px) {
   .modal.import-dialog {
     width: calc(100vw - 16px);
     padding: 16px 12px;
   }
 
-  .hint-actions button.import-reveal {
-    padding-left: 8px;
-    padding-right: 8px;
+  .import-reveal {
+    padding-left: var(--gap-2);
+    padding-right: var(--gap-2);
+  }
+
+  .import-dialog .new-heading,
+  .import-dialog .own-tile strong,
+  .import-dialog .new-note,
+  .import-chips li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .import-dialog .new-heading {
+    letter-spacing: 0.03em;
   }
 }
 
 /* narrower still (a 320 px phone at 200%, 160 px), "vanskelighetsgrad"
-   alone is wider than the quiet button's room at its own size: there the
-   button takes the stack's small size and less padding, still lighter
-   than Load, so the word stays whole and inside its edge */
+   alone is wider than the quiet button's room at its own size, and about
+   as wide as the dialog's: there the button takes the label's size and
+   less padding still, and the rating under the board the label's size
+   too, so the word stays whole and inside */
 @media (max-width: 179.98px) {
-  .hint-actions button.import-reveal {
-    padding-left: 4px;
-    padding-right: 4px;
-    font-size: 12px;
+  .import-reveal {
+    padding-left: var(--gap-1);
+    padding-right: var(--gap-1);
+    font-size: var(--size-label);
+  }
+
+  .import-stack {
+    font-size: var(--size-label);
   }
 
   /* and the dialog's title a size smaller, so its longest word
@@ -2673,27 +2858,6 @@ html .assist-zone .zone-note.gone {
      fit side by side, the close button inside the dialog */
   .modal.import-dialog .modal-head h3 {
     font-size: 16px;
-  }
-}
-
-/* narrower than a 320 px phone (a phone zoomed in), the dialog has too
-   little room beside Load for the stack, and its longest lines may not
-   fit at all: the stack always takes its own place under Load there, its
-   lines wrapping between words, and Norwegian's "Rating…" ("Regner ut
-   vanskelighetsgraden…", wider than a 160 px dialog's room) at a
-   syllable too (Dialogs.tsx, RatingStack; src/content/softHyphens.ts) */
-@media (max-width: 319.98px) {
-  .import-stack {
-    flex-basis: 100%;
-  }
-
-  .import-figure,
-  .hint-actions .import-save {
-    white-space: normal;
-  }
-
-  .import-save-row {
-    padding-left: 0;
   }
 }
 
@@ -3017,8 +3181,10 @@ textarea {
    One hand throughout (docs/new-game.md, "One hand"): the spaces are 4,
    8, 12, 16 and 24 px; the text has three sizes, the label (a heading, a
    tag), the line and the name; every box and control has one radius and
-   one edge, and a pill is round ---------- */
-.modal.new-dialog {
+   one edge, and a pill is round. The Import dialog is drawn by the same
+   hand, and takes the same properties ---------- */
+.modal.new-dialog,
+.modal.import-dialog {
   --gap-1: 4px;
   --gap-2: 8px;
   --gap-3: 12px;
@@ -3029,6 +3195,9 @@ textarea {
   --size-name: 15px;
   --box-radius: 12px;
   --box-edge: var(--edge, rgba(128, 128, 160, 0.28));
+}
+
+.modal.new-dialog {
   width: min(540px, calc(100vw - 32px));
 }
 
@@ -7948,16 +8117,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* scanning a photo */
-.file-btn {
-  display: inline-block;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: var(--accent-fill);
-  color: var(--on-accent);
-  cursor: pointer;
-  font-size: 13.5px;
-}
-
 .scan-camera video {
   width: 100%;
   border-radius: 10px;

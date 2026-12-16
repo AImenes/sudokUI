@@ -1011,23 +1011,42 @@ test.describe('Your own puzzle', () => {
     await expect(page.locator('.hint-panel', { hasText: 'Custom puzzle' })).toContainText('(0 so far)');
   });
 
-  test('Paste opens the Import dialog with its text box focused; the menu row’s Import opens it as before', async ({ page }) => {
+  test('Paste opens the Import dialog and asks for the clipboard on that very press, its text going into the box; the menu row’s Import asks for nothing', async ({ page }) => {
+    // a clipboard that says when it was asked, and whether the browser still counted the tap then (it hands the text over only then)
+    await page.addInitScript((text) => {
+      const asked: boolean[] = ((window as unknown as { __asked: boolean[] }).__asked = []);
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          readText: () => {
+            asked.push(!!(navigator as unknown as { userActivation?: { isActive: boolean } }).userActivation?.isActive);
+            return Promise.resolve(text);
+          },
+          writeText: () => Promise.resolve()
+        }
+      });
+    }, EASY.replace(/\./g, '0'));
+    const asked = () => page.evaluate(() => (window as unknown as { __asked: boolean[] }).__asked);
     await openApp(page);
     const dialog = await openMenu(page);
+    expect(await asked()).toEqual([]);
     await dialog.getByRole('button', { name: /^Paste/ }).tap();
     await expect(dialog).toHaveCount(0);
     const io = page.getByRole('dialog', { name: 'Import a puzzle' });
     await expect(io).toBeVisible();
-    await expect(io.locator('textarea')).toBeFocused();
-    // ready for the paste: what is typed lands in the box, and Load opens it
-    await page.keyboard.insertText(EASY.replace(/\./g, '0'));
+    // asked once, while the tap still counted; its text is in the box, and the board it gives is drawn
     await expect(io.locator('textarea')).toHaveValue(EASY.replace(/\./g, '0'));
+    expect(await asked()).toEqual([true]);
+    await expect(io.locator('svg.import-board')).toBeVisible();
+    await expect(io.locator('textarea')).not.toBeFocused();
     await page.keyboard.press('Escape');
     await expect(io).toHaveCount(0);
     await page.locator('.menu-row button', { hasText: 'Import' }).tap();
     await expect(io).toBeVisible();
     await expect(io.locator('textarea')).not.toBeFocused();
     await expect(io.locator('textarea')).toHaveValue('');
+    expect(await asked()).toEqual([true]);
+    // (where the browser hands nothing over, and the dialog's own Paste: tests/e2e/importDialog.spec.ts)
   });
 
   test('Photo or file reads a picture from its tile: a printed puzzle lands on the board to check, and a picture of none says why under the tiles', async ({ page }) => {
@@ -1055,7 +1074,7 @@ test.describe('Your own puzzle', () => {
     const chooser = page.waitForEvent('filechooser');
     await tile.tap();
     await (await chooser).setFiles({ name: 'blank.png', mimeType: 'image/png', buffer: blank });
-    // the same refusal as the Import dialog's button gives, under the tiles and in view
+    // the refusal the Import dialog's tile gives too, under the tiles and in view
     const refusal = dialog.locator('.dialog-error');
     await expect(refusal).toHaveText('Only 0 digits could be read, and no grid was found. Printed puzzles only; fill the frame with the grid, in good light, and try again.', { timeout: 20_000 });
     await expect(refusal).toBeInViewport({ ratio: 1 });
@@ -1084,7 +1103,7 @@ test.describe('Your own puzzle', () => {
       expect(b.height, name).toBeGreaterThanOrEqual(44);
       expect(b.width, name).toBeGreaterThanOrEqual(44);
     }
-    // what the scan reads is said over the picture, as the Import dialog says it
+    // what the scan reads is said over the picture, as in the Import dialog
     await expect(dialog.locator('.dialog-note')).toContainText('Printed puzzles: a newspaper, a book, a screen. Fill the frame with the grid');
     await expect(tile).toBeDisabled();
     expect(await overflow(dialog)).toEqual([]);
@@ -1093,7 +1112,7 @@ test.describe('Your own puzzle', () => {
     await expect(tile).toBeEnabled();
   });
 
-  test('a camera that cannot be opened says so under the tiles, in the words the Import dialog uses', async ({ page }) => {
+  test('a camera that cannot be opened says so under the tiles, in the words the Import dialog’s tile uses', async ({ page }) => {
     await camera(page, false);
     await openApp(page);
     const dialog = await openMenu(page);

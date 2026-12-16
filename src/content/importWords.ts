@@ -11,6 +11,7 @@
 import type { LinkRefusal, LinkSource, VariantMark } from './importLinks';
 import type { PuzzleFault } from '../engine/validity';
 import type { PositionRefusal } from '../state/positionCode';
+import type { ReadRefusal } from './importRead';
 import { looksLikeGrid } from './textGrid';
 
 /** a translator, as these words need one: the English key in, the words in the reader's language out, placeholders filled */
@@ -103,6 +104,13 @@ export function positionRefusalText(r: PositionRefusal, t: Words): string {
   return r === 'cut'
     ? t('This link looks cut off, so the entries and marks it shared could not be loaded')
     : t('The entries and marks this link shared could not be read');
+}
+
+/** why Load reads no puzzle in a text, before any puzzle is checked (src/content/importRead.ts, ReadRefusal): what the Import dialog says where the board would stand, as the rating page says it under its box (src/ratePage/ratePage.ts, refusedWords) */
+export function readRefusalText(why: ReadRefusal, t: Words): string {
+  if ('unread' in why) return unreadText(why.unread, t);
+  if ('link' in why) return refusalText(why.link, t);
+  return positionRefusalText(why.position, t);
 }
 
 /** why a puzzle cannot be played, in words (src/engine/validity.ts finds it) */
