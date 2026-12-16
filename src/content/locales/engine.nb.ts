@@ -5,6 +5,8 @@
 import type { EngineTable } from '../../engine/text';
 
 const engine: EngineTable = {
+  "{0}; {1}": "{0}; {1}",
+  "{0}: {1}": "{0}: {1}",
   "{0} and {1}": "{0} og {1}",
   "row {0}": "rad {0}",
   "column {0}": "kolonne {0}",
@@ -178,6 +180,12 @@ const engine: EngineTable = {
   "fin: {0} of the base columns outside the fish": "finne: {0}-er i basiskolonnene utenfor fisken",
   "the fins' box: if a fin is true, no other cell here can be {0}": "finnenes boks: hvis en av finnene er sann, kan ingen annen rute her være {0}",
   "the fin's box: if the fin is true, no other cell here can be {0}": "finnens boks: hvis finnen er sann, kan ingen annen rute her være {0}",
+  "Finned X-Wing": "Finned X-Wing",
+  "Sashimi X-Wing": "Sashimi X-Wing",
+  "Finned Swordfish": "Finned Swordfish",
+  "Sashimi Swordfish": "Sashimi Swordfish",
+  "Finned Jellyfish": "Finned Jellyfish",
+  "Sashimi Jellyfish": "Sashimi Jellyfish",
   "Franken X-Wing": "Franken X-Wing",
   "Franken Swordfish": "Franken Swordfish",
   "base sets ({0}): the {1}s of the fish": "basismengder ({0}): fiskens {1}-ere",
@@ -390,7 +398,7 @@ const engine: EngineTable = {
   "{0} = {1}, then {2} would have no candidate left: a contradiction.": "Med {0} = {1} ville {2} ikke ha noen kandidat igjen: en motsigelse.",
   "If {0} is not {1}, then {2} would have no place left for {3}: a contradiction.": "Hvis {0} ikke er {1}, vil {2} ikke ha noen plass igjen til {3}: en motsigelse.",
   "{0} = {1}, then {2} would have no place left for {3}: a contradiction.": "Med {0} = {1} ville {2} ikke ha noen plass igjen til {3}: en motsigelse.",
-  "If {0} is not {1}, so {2} is removed from {3}.": "Hvis {0} ikke er {1}, fjernes {2} fra {3}.",
+  "If {0} is not {1}, {2} is removed from {3}.": "Hvis {0} ikke er {1}, fjernes {2} fra {3}.",
   "{0} = {1}, so {2} is removed from {3}.": "Med {0} = {1} fjernes {2} fra {3}.",
   "cells every complete placement of {0} uses": "ruter som brukes av alle fullstendige plasseringer av tallet {0}",
   "cells no complete placement of {0} uses": "ruter som ikke brukes av noen fullstendig plassering av tallet {0}",

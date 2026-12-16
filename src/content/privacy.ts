@@ -371,7 +371,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
     name: 'Datenschutz',
     title: 'Datenschutz: was sudokUI sendet',
     description:
-      'Was sudokUI sendet, nur online: zwei anonyme Meldungen pro Spiel, eine pro Teilen oder Bewertungsabfrage; nie deine IP, kein Konto, keine Cookies. Und was du einschaltest.',
+      'Was sudokUI nur online sendet: zwei anonyme Meldungen pro Spiel, eine pro Teilen oder Bewertung; nie deine IP, kein Konto, kein Cookie. Und was du einschaltest.',
     h1: 'Was sudokUI sendet und was es aufbewahrt',
     lead:
       'sudokUI läuft auf deinem Gerät. Es hat kein Konto, kein Cookie-Banner und keine Werbung, und standardmäßig sendet es nichts über dich. Diese Seite nennt alles, was das Gerät verlässt, und zwar genau.',
@@ -476,7 +476,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
     name: 'Confidentialité',
     title: 'Confidentialité\u00a0: ce qu’envoie sudokUI',
     description:
-      'Ce qu’envoie sudokUI, en ligne seulement\u00a0: deux messages anonymes par partie, un par partage ou difficulté consultée\u202f; jamais votre IP, ni compte ni cookie. Et ce que vous activez.',
+      'sudokUI n’envoie qu’en ligne\u00a0: deux messages anonymes par partie, un par partage ou consultation\u202f; jamais votre IP, ni compte ni cookie. Et ce que vous activez.',
     h1: 'Ce qu’envoie sudokUI, et ce qu’il conserve',
     lead:
       'sudokUI fonctionne sur votre appareil. Il n’a ni compte, ni bandeau de cookies, ni publicité, et par défaut il n’envoie rien sur vous. Cette page indique tout ce qui quitte l’appareil, exactement.',

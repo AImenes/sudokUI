@@ -346,7 +346,7 @@ export function conclusionDrawing(
             trail,
             k,
             on,
-            () => (on ? placed() : tr`If ${cellName(cell)} is not ${digit}, so ${e} is removed from ${cellName(c)}.`),
+            () => (on ? placed() : tr`If ${cellName(cell)} is not ${digit}, ${e} is removed from ${cellName(c)}.`),
             (s) => alreadyElimText(s, e, c)
           )
         : placed()

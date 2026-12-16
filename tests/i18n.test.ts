@@ -81,7 +81,9 @@ describe('the interface in five languages', () => {
       for (const [key, text] of Object.entries(loc.engine)) {
         const want = (key.match(/\{\d+\}/g) ?? []).length;
         expect(holes(text), `${lang} holes: ${key}`).toEqual(Array.from({ length: want }, (_, i) => i));
-        expect(numbers(text.replace(/\{\d+\}/g, '')), `${lang} numbers: ${key}`).toBe(numbers(key.replace(/\{\d+\}/g, '')));
+        // (a technique's name alone is held to the guide's name below: French Cerf-volant has no 2)
+        if (!(Object.keys(TECHS) as Tech[]).some((t) => TECHS[t].name === key))
+          expect(numbers(text.replace(/\{\d+\}/g, '')), `${lang} numbers: ${key}`).toBe(numbers(key.replace(/\{\d+\}/g, '')));
         expect(cells(text), `${lang} cell names: ${key}`).toBe(cells(key));
         expect(text.trim(), `${lang} blank: ${key}`).not.toBe('');
       }

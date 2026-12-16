@@ -229,7 +229,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ogTitle: 'sudokUI\u00a0: sudoku gratuit, entraînement aux techniques et mesure de la difficulté',
     ogDescription:
       'Jouez au sudoku, mesurez la difficulté HoDoKu de n’importe quelle grille et entraînez-vous à 61 techniques de résolution avec des indices qui expliquent chaque étape. Gratuit, fonctionne hors ligne, sans publicité.',
-    ogImageAlt: 'sudokUI\u00a0: jouer au sudoku, s’entraîner et évaluer des grilles. Une grille avec un X-Wing mis en évidence.',
+    ogImageAlt: 'sudokUI\u00a0: jouer au sudoku, vous exercer et évaluer des grilles. Une grille avec un X-Wing mis en évidence.',
     appDescription:
       'Application de sudoku gratuite et libre qui mesure la difficulté HoDoKu de n’importe quelle grille et enseigne 61 techniques de résolution nommées, avec des indices qui expliquent chaque étape.',
     requirements: 'Nécessite JavaScript',
@@ -244,7 +244,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'Une application de sudoku gratuite et libre pour jouer, s’entraîner et évaluer des grilles. Elle mesure la difficulté HoDoKu de n’importe quelle grille, connaît 77 techniques de résolution avec des indices qui expliquent chaque étape, et propose un entraînement à 61 d’entre elles, du X-Wing au Death Blossom. Une seule grille du jour, la même pour tous, sans publicité, sans compte, et elle fonctionne hors ligne.',
+      'Une application de sudoku gratuite et libre pour jouer, vous exercer et évaluer des grilles. Elle mesure la difficulté HoDoKu de n’importe quelle grille, connaît 77 techniques de résolution avec des indices qui expliquent chaque étape, et propose un entraînement à 61 d’entre elles, du X-Wing au Death Blossom. Une seule grille du jour, la même pour tous, sans publicité, sans compte, et elle fonctionne hors ligne.',
     links: [
       'Techniques pour résoudre un sudoku, expliquées',
       'Difficulté d’un sudoku\u00a0: évaluez n’importe quelle grille',

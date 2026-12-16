@@ -91,6 +91,22 @@ export function joinAnd(items: readonly (string | number)[]): string {
   return items.map(String).reduce((a, b) => tr`${a} and ${b}`);
 }
 
+/**
+ * Clauses of one sentence, joined as the language sets off a semicolon:
+ * "5 is removed from r1c1; 3 is removed from r2c2"; French puts a narrow
+ * no-break space before it
+ */
+export function joinClauses(items: readonly string[]): string {
+  if (!items.length) return '';
+  return items.reduce((a, b) => tr`${a}; ${b}`);
+}
+
+/** a label and what it labels: "place: the 5 of r1c1"; French "placer : ..." */
+export function labelled(items: readonly string[]): string {
+  if (!items.length) return '';
+  return items.reduce((a, b) => tr`${a}: ${b}`);
+}
+
 /** a list the way prose writes it: "1", "1 and 2", "1, 2 and 3" */
 export function listAnd(items: readonly (string | number)[]): string {
   if (items.length < 2) return items.join('');

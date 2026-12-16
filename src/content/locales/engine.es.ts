@@ -5,6 +5,8 @@
 import type { EngineTable } from '../../engine/text';
 
 const engine: EngineTable = {
+  "{0}; {1}": "{0}; {1}",
+  "{0}: {1}": "{0}: {1}",
   "{0} and {1}": "{0} y {1}",
   "row {0}": "fila {0}",
   "column {0}": "columna {0}",
@@ -178,6 +180,12 @@ const engine: EngineTable = {
   "fin: {0} of the base columns outside the fish": "aleta: {0} de las columnas base que queda fuera del pez",
   "the fins' box: if a fin is true, no other cell here can be {0}": "la caja de las aletas: si alguna aleta es verdadera, ninguna otra casilla de aquí puede ser {0}",
   "the fin's box: if the fin is true, no other cell here can be {0}": "la caja de la aleta: si la aleta es verdadera, ninguna otra casilla de aquí puede ser {0}",
+  "Finned X-Wing": "Finned X-Wing",
+  "Sashimi X-Wing": "Sashimi X-Wing",
+  "Finned Swordfish": "Finned Swordfish",
+  "Sashimi Swordfish": "Sashimi Swordfish",
+  "Finned Jellyfish": "Finned Jellyfish",
+  "Sashimi Jellyfish": "Sashimi Jellyfish",
   "Franken X-Wing": "Franken X-Wing",
   "Franken Swordfish": "Franken Swordfish",
   "base sets ({0}): the {1}s of the fish": "conjuntos base ({0}): los {1} del pez",
@@ -390,7 +398,7 @@ const engine: EngineTable = {
   "{0} = {1}, then {2} would have no candidate left: a contradiction.": "Con {0} = {1}, {2} se quedaría sin candidatos: una contradicción.",
   "If {0} is not {1}, then {2} would have no place left for {3}: a contradiction.": "Si {0} no es {1}, entonces la {2} se queda sin sitio para el {3}: una contradicción.",
   "{0} = {1}, then {2} would have no place left for {3}: a contradiction.": "Con {0} = {1}, la {2} se quedaría sin sitio para el {3}: una contradicción.",
-  "If {0} is not {1}, so {2} is removed from {3}.": "Si {0} no es {1}, el {2} se elimina de {3}.",
+  "If {0} is not {1}, {2} is removed from {3}.": "Si {0} no es {1}, el {2} se elimina de {3}.",
   "{0} = {1}, so {2} is removed from {3}.": "Con {0} = {1}, el {2} se elimina de {3}.",
   "cells every complete placement of {0} uses": "casillas usadas por todas las colocaciones completas del {0}",
   "cells no complete placement of {0} uses": "casillas no usadas por ninguna colocación completa del {0}",

@@ -15,7 +15,7 @@
  */
 import { Grid, bit, popcount, sees, cellName } from './board';
 import { CellDigit, ChainLink, Step, linkHouse } from './steps';
-import { tr, unitName } from './text';
+import { labelled, tr, unitName } from './text';
 
 export type LinkKind = 'strong' | 'weak';
 
@@ -113,7 +113,7 @@ export function extend(g: Grid, chain: Chain, node: CellDigit): Extension {
   const next: Chain = { nodes: [...chain.nodes, node], links: [...chain.links, v.kind], closed: closing || undefined };
   const used = need === 'weak' && v.kind === 'strong' ? tr`Strong link, used as weak` : v.kind === 'strong' ? tr`Strong link` : tr`Weak link`;
   const loop = closing ? tr` The loop is closed: every weak link in it now works as a strong link too.` : '';
-  return { ok: true, chain: next, message: `${used}: ${v.why}.${loop}` };
+  return { ok: true, chain: next, message: `${labelled([used, v.why])}.${loop}` };
 }
 
 /** the candidates that could be tapped next, by the link they would make */

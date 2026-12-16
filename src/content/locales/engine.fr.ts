@@ -5,6 +5,8 @@
 import type { EngineTable } from '../../engine/text';
 
 const engine: EngineTable = {
+  "{0}; {1}": "{0} ; {1}",
+  "{0}: {1}": "{0} : {1}",
   "{0} and {1}": "{0} et {1}",
   "row {0}": "la ligne {0}",
   "column {0}": "la colonne {0}",
@@ -178,6 +180,12 @@ const engine: EngineTable = {
   "fin: {0} of the base columns outside the fish": "aileron : {0} des colonnes de base hors du poisson",
   "the fins' box: if a fin is true, no other cell here can be {0}": "le bloc des ailerons : si un aileron est vrai, aucune autre case ici ne peut valoir {0}",
   "the fin's box: if the fin is true, no other cell here can be {0}": "le bloc de l’aileron : si l’aileron est vrai, aucune autre case ici ne peut valoir {0}",
+  "Finned X-Wing": "X-Wing à aileron",
+  "Sashimi X-Wing": "X-Wing sashimi",
+  "Finned Swordfish": "Swordfish à aileron",
+  "Sashimi Swordfish": "Swordfish sashimi",
+  "Finned Jellyfish": "Jellyfish à aileron",
+  "Sashimi Jellyfish": "Jellyfish sashimi",
   "Franken X-Wing": "Franken X-Wing",
   "Franken Swordfish": "Franken Swordfish",
   "base sets ({0}): the {1}s of the fish": "ensembles de base ({0}) : les {1} du poisson",
@@ -390,7 +398,7 @@ const engine: EngineTable = {
   "{0} = {1}, then {2} would have no candidate left: a contradiction.": "{0} = {1}, alors {2} n’aurait plus aucun candidat : contradiction.",
   "If {0} is not {1}, then {2} would have no place left for {3}: a contradiction.": "Si {0} ne vaut pas {1}, alors {2} n’aurait plus de place pour le {3} : contradiction.",
   "{0} = {1}, then {2} would have no place left for {3}: a contradiction.": "{0} = {1}, alors {2} n’aurait plus de place pour le {3} : contradiction.",
-  "If {0} is not {1}, so {2} is removed from {3}.": "Si {0} ne vaut pas {1}, alors le {2} est éliminé de {3}.",
+  "If {0} is not {1}, {2} is removed from {3}.": "Si {0} ne vaut pas {1}, alors le {2} est éliminé de {3}.",
   "{0} = {1}, so {2} is removed from {3}.": "{0} = {1}, donc le {2} est éliminé de {3}.",
   "cells every complete placement of {0} uses": "cases qu’utilise chaque placement complet des {0}",
   "cells no complete placement of {0} uses": "cases qu’aucun placement complet des {0} n’utilise",

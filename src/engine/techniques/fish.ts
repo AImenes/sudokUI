@@ -6,6 +6,17 @@ import { aDigit, listAnd, tr, unitName } from '../text';
 
 const FISH_NAMES = ['', '', 'X-Wing', 'Swordfish', 'Jellyfish', 'Squirmbag', 'Whale', 'Leviathan'];
 
+/**
+ * A finned or sashimi fish's name, one template each, as Franken fish are
+ * named (complexFish.ts): most languages keep the English, French has its
+ * own (X-Wing à aileron, Swordfish sashimi)
+ */
+function finnedName(size: number, sashimi: boolean): string {
+  if (size === 2) return sashimi ? tr`Sashimi X-Wing` : tr`Finned X-Wing`;
+  if (size === 3) return sashimi ? tr`Sashimi Swordfish` : tr`Finned Swordfish`;
+  return sashimi ? tr`Sashimi Jellyfish` : tr`Finned Jellyfish`;
+}
+
 /** cell index for (baseLine, coverPos); rows=true means base lines are rows */
 const cellAt = (rows: boolean, line: number, pos: number) =>
   rows ? line * 9 + pos : pos * 9 + line;
@@ -288,8 +299,8 @@ export function findFinnedFish(g: Grid, size: number, sashimi: boolean): Step | 
             bitsOf(positions[l] & cover).map((p) => cellAt(rows, l, p))
           );
           const prefix = sashimi ? 'Sashimi' : 'Finned';
-          // the fish's name stays English in every language (docs/translations.md)
-          const name = `${prefix} ${FISH_NAMES[size]}`;
+          // the fish's name as the language writes it: English in most, X-Wing à aileron in French (names.fr.ts)
+          const name = finnedName(size, sashimi);
           const bases = listAnd(baseLines.map((l) => l + 1));
           const covers = listAnd(coverPositions.map((p) => p + 1));
           const base = cellNames(baseCells);
