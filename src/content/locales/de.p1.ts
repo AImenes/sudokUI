@@ -8,669 +8,718 @@ const part: Pick<LearnLocale, 'techNames' | 'techDocs' | 'techAka' | 'kin'> = {
   "techNames": techNames,
   "techDocs": {
     "FULL_HOUSE": {
-      "what": "Una fila, columna o caja tiene ocho de sus nueve casillas llenas, así que queda exactamente una casilla vacía.",
-      "why": "Una unidad debe contener cada número del 1 al 9 exactamente una vez, así que el único número que falta en las ocho casillas llenas se coloca en la casilla vacía.",
-      "spot": "Busca una fila, columna o caja con ocho números ya colocados y averigua qué número del 1 al 9 falta."
+      "what": "In einer Zeile, Spalte oder einem Block sind acht der neun Felder gefüllt, sodass genau ein leeres Feld übrig bleibt.",
+      "why": "Eine Einheit muss jede Ziffer von 1 bis 9 genau einmal enthalten, also kommt die eine Ziffer, die in den acht gefüllten Feldern fehlt, in das leere Feld.",
+      "spot": "Suche eine Zeile, Spalte oder einen Block mit acht eingetragenen Ziffern und finde heraus, welche Ziffer von 1 bis 9 fehlt."
     },
     "NAKED_SINGLE": {
-      "what": "A una casilla vacía le queda exactamente un candidato, porque todos los demás números se han descartado para esa casilla.",
-      "why": "Cada casilla debe contener un número, y aquí se han descartado ocho de los nueve, así que el único candidato que queda se coloca en la casilla.",
-      "spot": "Busca casillas vacías cuya fila, columna y caja muestren ya entre todas muchos números distintos, y comprueba si solo queda un número."
+      "what": "Ein leeres Feld hat nur noch genau einen Kandidaten, denn jede andere Ziffer ist für dieses Feld ausgeschlossen.",
+      "why": "Jedes Feld muss eine Ziffer enthalten, und hier sind acht der neun ausgeschlossen, also wird der eine verbleibende Kandidat in das Feld gesetzt.",
+      "spot": "Suche leere Felder, deren Zeile, Spalte und Block zusammen schon viele verschiedene Ziffern zeigen, und prüfe, ob nur noch eine Ziffer übrig ist."
     },
     "HIDDEN_SINGLE": {
-      "what": "En una fila, columna o caja, un número X es candidato en exactamente una casilla, sean cuales sean los demás candidatos de esa casilla.",
-      "why": "Cada unidad debe contener X una vez, y en esta unidad solo una casilla puede llevarlo todavía, así que X se coloca en esa casilla.",
-      "spot": "Toma un número cada vez, descarta todas las casillas que ven ese número ya colocado y busca una unidad donde solo le quede un sitio."
+      "what": "In einer Zeile, Spalte oder einem Block ist eine Ziffer X in genau einem Feld Kandidat, egal welche anderen Kandidaten dieses Feld hat.",
+      "why": "Jede Einheit muss X einmal enthalten, und in dieser Einheit kann nur noch ein Feld X aufnehmen, also wird X in dieses Feld gesetzt.",
+      "spot": "Nimm eine Ziffer nach der anderen, schließe jedes Feld aus, das diese Ziffer schon gesetzt sieht, und suche eine Einheit mit nur einem verbleibenden Platz."
     },
     "LOCKED_PAIR": {
-      "what": "Dos casillas de la misma caja y de la misma fila o columna son casillas bivalor con los mismos dos candidatos, X e Y.",
-      "why": "Esas dos casillas deben llevar X e Y en algún orden, así que ninguna otra casilla que vea ambas puede contener ninguno de los dos números. X e Y se eliminan de todas las demás casillas de la caja y de la fila o columna compartida.",
-      "spot": "Si dos casillas bivalor de una caja tienen los mismos candidatos y comparten fila o columna, busca esos números en el resto de ambas unidades."
+      "what": "Zwei Felder im selben Block und in derselben Zeile oder Spalte sind beide bivalente Felder mit denselben zwei Kandidaten X und Y.",
+      "why": "Diese zwei Felder müssen X und Y in irgendeiner Reihenfolge aufnehmen, also kann kein anderes Feld, das beide sieht, eine der beiden Ziffern enthalten. X und Y werden aus allen anderen Feldern des Blocks und der gemeinsamen Zeile oder Spalte gestrichen.",
+      "spot": "Wenn zwei bivalente Felder in einem Block dieselben Kandidaten haben und eine Zeile oder Spalte teilen, suche diese Ziffern im Rest beider Einheiten."
     },
     "LOCKED_TRIPLE": {
-      "what": "Tres casillas vacías de una caja que además comparten fila o columna contienen entre ellas solo los candidatos X, Y y Z, aunque ninguna casilla necesita tener los tres.",
-      "why": "Tres casillas que se ven todas entre sí necesitan tres números distintos, y solo están disponibles X, Y y Z, así que los tres se usan ahí. X, Y y Z se eliminan de todas las demás casillas de la caja y de esa fila o columna.",
-      "spot": "Mira las tres casillas donde una caja cruza una fila o columna: todas deben estar vacías y tener entre ellas solo tres candidatos distintos."
+      "what": "Drei leere Felder in einem Block, die auch eine Zeile oder Spalte teilen, enthalten zusammen nur die Kandidaten X, Y und Z, auch wenn kein Feld alle drei braucht.",
+      "why": "Drei Felder, die einander alle sehen, brauchen drei verschiedene Ziffern, und nur X, Y und Z sind verfügbar, also werden alle drei dort verbraucht. X, Y und Z werden aus allen anderen Feldern des Blocks und dieser Zeile oder Spalte gestrichen.",
+      "spot": "Prüfe die drei Felder, in denen ein Block eine Zeile oder Spalte kreuzt: Alle müssen leer sein und zusammen nur drei verschiedene Kandidaten haben."
     },
     "LOCKED_CANDIDATES_1": {
-      "what": "Dentro de una caja, todos los candidatos de un número X están en la misma fila o en la misma columna, en dos o tres casillas.",
-      "why": "La caja debe contener X, y todos sus sitios posibles están en una fila o columna, así que el X de esa fila o columna debe estar dentro de la caja. X se elimina de las casillas de esa fila o columna fuera de la caja.",
-      "spot": "Recorre una caja número por número: cuando todos los candidatos de un número comparten fila o columna, sigue esa fila o columna fuera de la caja."
+      "what": "Innerhalb eines Blocks liegen alle Kandidaten einer Ziffer X in derselben Zeile oder derselben Spalte, in zwei oder drei Feldern.",
+      "why": "Der Block muss X enthalten, und jeder Platz dafür liegt in einer Zeile oder Spalte, also muss das X dieser Zeile oder Spalte im Block liegen. X wird aus den Feldern dieser Zeile oder Spalte außerhalb des Blocks gestrichen.",
+      "spot": "Geh einen Block Ziffer für Ziffer durch: Wenn alle Kandidaten einer Ziffer in einer Zeile oder Spalte liegen, verfolge diese Zeile oder Spalte über den Block hinaus."
     },
     "LOCKED_CANDIDATES_2": {
-      "what": "Dentro de una fila o columna, todos los candidatos de un número X están dentro de la misma caja, en dos o tres casillas.",
-      "why": "La fila o columna debe contener X, y todos sus sitios posibles están dentro de una caja, así que el X de esa caja debe estar en esa fila o columna. X se elimina de las casillas de la caja fuera de esa fila o columna.",
-      "spot": "Recorre una fila o columna número por número: cuando todos los candidatos de un número caen en una caja, mira el resto de esa caja."
+      "what": "Innerhalb einer Zeile oder Spalte liegen alle Kandidaten einer Ziffer X im selben Block, in zwei oder drei Feldern.",
+      "why": "Die Zeile oder Spalte muss X enthalten, und jeder Platz dafür liegt in einem Block, also muss das X dieses Blocks in dieser Zeile oder Spalte liegen. X wird aus den Feldern des Blocks außerhalb dieser Zeile oder Spalte gestrichen.",
+      "spot": "Geh eine Zeile oder Spalte Ziffer für Ziffer durch: Wenn alle Kandidaten einer Ziffer in einen Block fallen, prüfe den Rest dieses Blocks."
     },
     "NAKED_PAIR": {
-      "what": "Dos casillas de la misma unidad que tienen cada una exactamente los mismos dos candidatos, X e Y, y ningún otro.",
-      "why": "Una casilla debe llevar X y la otra Y, en cualquier orden, así que ninguno de los dos números puede ir en otro sitio de una unidad que contenga ambas casillas. Elimina X e Y de todas las demás casillas de cada una de esas unidades.",
-      "spot": "Encuentra dos casillas bivalor que se vean y muestren los mismos dos números, y busca esos números en el resto de cada unidad que compartan."
+      "what": "Zwei Felder derselben Einheit, die jeweils genau dieselben zwei Kandidaten X und Y haben und sonst keine.",
+      "why": "Ein Feld muss X und das andere Y aufnehmen, in beliebiger Reihenfolge, also kann keine der beiden Ziffern sonst irgendwo in einer Einheit stehen, die beide Felder enthält. Streiche X und Y aus allen anderen Feldern jeder solchen Einheit.",
+      "spot": "Finde zwei bivalente Felder, die einander sehen und dieselben zwei Ziffern zeigen, und suche diese Ziffern im Rest jeder Einheit, die sie teilen."
     },
     "NAKED_TRIPLE": {
-      "what": "Tres casillas vacías de la misma unidad cuyos candidatos, tomados en conjunto, son exactamente tres números X, Y y Z, aunque ninguna casilla necesita tener los tres.",
-      "why": "Tres casillas de una unidad necesitan tres números distintos, y solo están disponibles X, Y y Z, así que esas casillas se quedan con los tres. Elimina X, Y y Z de todas las demás casillas de cada unidad que contenga las tres casillas.",
-      "spot": "En una unidad, reúne las casillas con solo dos o tres candidatos y comprueba si tres de ellas tienen entre todas solo tres números."
+      "what": "Drei leere Felder derselben Einheit, deren Kandidaten zusammengenommen genau drei Ziffern X, Y und Z sind, auch wenn kein einzelnes Feld alle drei haben muss.",
+      "why": "Drei Felder einer Einheit brauchen drei verschiedene Ziffern, und nur X, Y und Z sind verfügbar, also verbrauchen diese Felder alle drei. Streiche X, Y und Z aus allen anderen Feldern jeder Einheit, die alle drei Felder enthält.",
+      "spot": "Sammle in einer Einheit die Felder mit nur zwei oder drei Kandidaten und prüfe, ob drei davon zusammen nur drei Ziffern haben."
     },
     "HIDDEN_PAIR": {
-      "what": "Dos números X e Y, ambos aún sin colocar en una unidad, cuyos únicos sitios posibles en esa unidad son las mismas dos casillas.",
-      "why": "La unidad necesita tanto X como Y, y solo estas dos casillas pueden llevarlos, así que una casilla debe ser X y la otra Y. Elimina de ambas casillas todos los candidatos salvo X e Y.",
-      "spot": "Recorre una unidad número por número, viendo dónde puede ir cada uno, y fíjate en dos números limitados a las mismas dos casillas."
+      "what": "Zwei Ziffern X und Y, die in einer Einheit beide noch fehlen und deren einzige Plätze in dieser Einheit dieselben zwei Felder sind.",
+      "why": "Die Einheit braucht sowohl X als auch Y, und nur diese zwei Felder können sie aufnehmen, also muss ein Feld X und das andere Y sein. Streiche in beiden Feldern alle Kandidaten außer X und Y.",
+      "spot": "Geh eine Einheit Ziffer für Ziffer durch, merke dir, wo jede stehen kann, und achte auf zwei Ziffern, die auf dieselben zwei Felder beschränkt sind."
     },
     "HIDDEN_TRIPLE": {
-      "what": "Tres números, todos aún sin colocar en una unidad, cuyos sitios en esa unidad caen dentro de las mismas tres casillas, aunque un número no tiene por qué aparecer en las tres.",
-      "why": "La unidad necesita los tres números en tres casillas distintas, y solo estas tres casillas pueden llevarlos, así que los números ocupan las tres casillas. Elimina de las tres casillas todos los candidatos salvo esos tres números.",
-      "spot": "Para cada número que falta en una unidad, haz la lista de sus casillas posibles y busca tres números cuyas listas juntas solo nombren tres casillas."
+      "what": "Drei Ziffern, die in einer Einheit alle noch fehlen und deren Plätze in dieser Einheit in dieselben drei Felder fallen, auch wenn eine Ziffer nicht in allen dreien vorkommen muss.",
+      "why": "Die Einheit braucht alle drei Ziffern in drei verschiedenen Feldern, und nur diese drei Felder können sie aufnehmen, also füllen die Ziffern alle drei Felder. Streiche in den drei Feldern alle Kandidaten außer diesen drei Ziffern.",
+      "spot": "Liste für jede fehlende Ziffer einer Einheit ihre möglichen Felder auf und suche drei Ziffern, deren Listen zusammen nur drei Felder nennen."
     },
     "NAKED_QUADRUPLE": {
-      "what": "Cuatro casillas vacías de la misma unidad cuyos candidatos, tomados en conjunto, son exactamente cuatro números, aunque ninguna casilla necesita tener los cuatro.",
-      "why": "Cuatro casillas de una unidad necesitan cuatro números distintos, y solo están disponibles esos cuatro, así que las casillas se quedan con todos ellos. Elimina los cuatro números de todas las demás casillas de esa unidad.",
-      "spot": "En una unidad con muchas casillas vacías, busca cuatro casillas cuyos candidatos nunca se salgan de los mismos cuatro números."
+      "what": "Vier leere Felder derselben Einheit, deren Kandidaten zusammengenommen genau vier Ziffern sind, auch wenn kein einzelnes Feld alle vier haben muss.",
+      "why": "Vier Felder einer Einheit brauchen vier verschiedene Ziffern, und nur diese vier sind verfügbar, also verbrauchen die Felder alle davon. Streiche die vier Ziffern aus allen anderen Feldern dieser Einheit.",
+      "spot": "Suche in einer Einheit mit vielen leeren Feldern vier Felder, deren Kandidaten nie über dieselben vier Ziffern hinausgehen."
     },
     "HIDDEN_QUADRUPLE": {
-      "what": "Cuatro números, todos aún sin colocar en una unidad, cuyos sitios en esa unidad caen dentro de las mismas cuatro casillas, aunque un número no tiene por qué aparecer en las cuatro.",
-      "why": "La unidad necesita los cuatro números en cuatro casillas distintas, y solo estas cuatro casillas pueden llevarlos, así que los números ocupan las cuatro casillas. Elimina de las cuatro casillas todos los candidatos salvo esos cuatro números.",
-      "spot": "En una unidad con muchas casillas vacías, busca números con cuatro sitios como mucho y comprueba si cuatro de ellos caben en las mismas cuatro casillas."
+      "what": "Vier Ziffern, die in einer Einheit alle noch fehlen und deren Plätze in dieser Einheit in dieselben vier Felder fallen, auch wenn eine Ziffer nicht in allen vieren vorkommen muss.",
+      "why": "Die Einheit braucht alle vier Ziffern in vier verschiedenen Feldern, und nur diese vier Felder können sie aufnehmen, also füllen die Ziffern alle vier Felder. Streiche in den vier Feldern alle Kandidaten außer diesen vier Ziffern.",
+      "spot": "Finde in einer Einheit mit vielen leeren Feldern Ziffern mit höchstens vier Plätzen und prüfe, ob vier davon in dieselben vier Felder passen."
     },
     "X_WING": {
-      "what": "El número X tiene exactamente dos candidatos en cada una de dos filas, y los cuatro están en las mismas dos columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada fila coloca X en una de las dos columnas, y las dos filas no pueden compartir columna, así que cada columna obtiene su X de estas cuatro casillas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
-      "spot": "Filtra por un número y busca dos filas, o dos columnas, cuyos dos únicos candidatos formen las esquinas de un rectángulo."
+      "what": "Die Ziffer X hat in jeder von zwei Zeilen genau zwei Kandidaten, und alle vier liegen in denselben zwei Spalten, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "why": "Jede Zeile setzt X in eine der beiden Spalten, und die zwei Zeilen können keine Spalte teilen, also bekommt jede Spalte ihr X aus diesen vier Feldern. Streiche X aus allen anderen Feldern dieser Spalten, bei der vertauschten Form aus denen dieser Zeilen.",
+      "spot": "Filtere nach einer Ziffer und suche zwei Zeilen oder zwei Spalten, deren einzige zwei Kandidaten die Ecken eines Rechtecks bilden."
     },
     "SWORDFISH": {
-      "what": "El número X tiene dos o tres candidatos en cada una de tres filas, todos en las mismas tres columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las tres filas coloca X en una columna distinta de las tres, así que las tres columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
-      "spot": "Filtra por un número y encuentra tres filas cuyos candidatos, juntos, ocupen solo tres columnas: una fila puede usar solo dos de ellas."
+      "what": "Die Ziffer X hat in jeder von drei Zeilen zwei oder drei Kandidaten, die alle in denselben drei Spalten liegen, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "why": "Jede der drei Zeilen setzt X in eine andere der drei Spalten, also bekommen alle drei Spalten ihr X aus diesen Zeilen. Streiche X aus allen anderen Feldern dieser Spalten, bei der vertauschten Form aus denen dieser Zeilen.",
+      "spot": "Filtere nach einer Ziffer und finde drei Zeilen, deren Kandidaten zusammen nur drei Spalten abdecken: Eine Zeile darf nur zwei davon nutzen."
     },
     "JELLYFISH": {
-      "what": "El número X tiene de dos a cuatro candidatos en cada una de cuatro filas, todos en las mismas cuatro columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las cuatro filas coloca X en una columna distinta de las cuatro, así que las cuatro columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
-      "spot": "Filtra por un número y encuentra cuatro filas cuyos candidatos, juntos, ocupen solo cuatro columnas: una fila puede usar solo dos de ellas."
+      "what": "Die Ziffer X hat in jeder von vier Zeilen zwei bis vier Kandidaten, die alle in denselben vier Spalten liegen, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "why": "Jede der vier Zeilen setzt X in eine andere der vier Spalten, also bekommen alle vier Spalten ihr X aus diesen Zeilen. Streiche X aus allen anderen Feldern dieser Spalten, bei der vertauschten Form aus denen dieser Zeilen.",
+      "spot": "Filtere nach einer Ziffer und finde vier Zeilen, deren Kandidaten zusammen nur vier Spalten abdecken: Eine Zeile darf nur zwei davon nutzen."
     },
     "SQUIRMBAG": {
-      "what": "El número X tiene de dos a cinco candidatos en cada una de cinco filas, todos en las mismas cinco columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las cinco filas coloca X en una columna distinta de las cinco, así que las cinco columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
-      "spot": "Mira las columnas fuera del patrón: como mucho cuatro necesitan aún X, y forman peces más pequeños o únicos que dan las mismas eliminaciones."
+      "what": "Die Ziffer X hat in jeder von fünf Zeilen zwei bis fünf Kandidaten, die alle in denselben fünf Spalten liegen, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "why": "Jede der fünf Zeilen setzt X in eine andere der fünf Spalten, also bekommen alle fünf Spalten ihr X aus diesen Zeilen. Streiche X aus allen anderen Feldern dieser Spalten, bei der vertauschten Form aus denen dieser Zeilen.",
+      "spot": "Sieh dir die Spalten außerhalb des Musters an: Höchstens vier brauchen noch X, und sie bilden kleinere Fische oder Singles mit denselben Eliminierungen."
     },
     "WHALE": {
-      "what": "El número X tiene de dos a seis candidatos en cada una de seis filas, todos en las mismas seis columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las seis filas coloca X en una columna distinta de las seis, así que las seis columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
-      "spot": "Mira las columnas fuera del patrón: como mucho tres necesitan aún X, y forman peces más pequeños o únicos que dan las mismas eliminaciones."
+      "what": "Die Ziffer X hat in jeder von sechs Zeilen zwei bis sechs Kandidaten, die alle in denselben sechs Spalten liegen, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "why": "Jede der sechs Zeilen setzt X in eine andere der sechs Spalten, also bekommen alle sechs Spalten ihr X aus diesen Zeilen. Streiche X aus allen anderen Feldern dieser Spalten, bei der vertauschten Form aus denen dieser Zeilen.",
+      "spot": "Sieh dir die Spalten außerhalb des Musters an: Höchstens drei brauchen noch X, und sie bilden kleinere Fische oder Singles mit denselben Eliminierungen."
     },
     "LEVIATHAN": {
-      "what": "El número X tiene de dos a siete candidatos en cada una de siete filas, todos en las mismas siete columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las siete filas coloca X en una columna distinta de las siete, así que las siete columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
-      "spot": "Mira las columnas fuera del patrón: como mucho dos necesitan aún X, y forman un X-Wing o únicos que dan las mismas eliminaciones."
+      "what": "Die Ziffer X hat in jeder von sieben Zeilen zwei bis sieben Kandidaten, die alle in denselben sieben Spalten liegen, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "why": "Jede der sieben Zeilen setzt X in eine andere der sieben Spalten, also bekommen alle sieben Spalten ihr X aus diesen Zeilen. Streiche X aus allen anderen Feldern dieser Spalten, bei der vertauschten Form aus denen dieser Zeilen.",
+      "spot": "Sieh dir die Spalten außerhalb des Musters an: Höchstens zwei brauchen noch X, und sie bilden einen X-Wing oder Singles mit denselben Eliminierungen."
     },
     "REMOTE_PAIR": {
-      "what": "Una cadena de al menos cuatro casillas bivalor que tienen todas los mismos dos candidatos X e Y, en la que cada casilla ve la siguiente.",
-      "why": "Dos casillas consecutivas de la cadena deben ser distintas, así que la cadena alterna entre X e Y. Una casilla fuera de la cadena que ve dos casillas de la cadena separadas por un número impar de pasos ve un X y un Y, así que se le eliminan tanto X como Y.",
-      "spot": "Encuentra cuatro o más casillas bivalor con los mismos dos candidatos, une las que se ven entre sí y colorea la cadena alternando dos colores."
+      "what": "Eine Kette aus mindestens vier bivalenten Feldern, die alle dieselben zwei Kandidaten X und Y haben, wobei jedes Feld das nächste sieht.",
+      "why": "Benachbarte Kettenfelder müssen sich unterscheiden, also wechselt die Kette zwischen X und Y ab. Ein Feld außerhalb der Kette, das zwei Kettenfelder im Abstand einer ungeraden Anzahl von Schritten sieht, sieht ein X und ein Y, also werden X und Y dort beide gestrichen.",
+      "spot": "Finde vier oder mehr bivalente Felder mit denselben zwei Kandidaten, verbinde die, die einander sehen, und färbe die Kette abwechselnd."
     },
     "CHUTE_REMOTE_PAIR": {
-      "what": "Dos casillas bivalor con X e Y en una franja (tres cajas alineadas), que no se ven, donde las tres casillas de la franja que no ven ninguna de las dos no tienen X, ni colocado ni candidato.",
-      "why": "La caja que contiene esas tres casillas debe tener su X en la fila o columna de una de las casillas del par, lo que hace que esa casilla sea Y. Se elimina Y de todas las casillas que ven ambas casillas del par, y también X si las tres casillas tampoco tienen Y.",
-      "spot": "Busca en cada franja dos casillas bivalor idénticas sin unidad común, y comprueba X y luego Y en las tres casillas de la franja que no ven ninguna de las dos."
+      "what": "Zwei bivalente Felder, beide mit X und Y, in einem Schacht (drei Blöcke neben- oder untereinander), die einander nicht sehen, wobei die drei Schachtfelder, die keines davon sehen, kein X enthalten, weder gesetzt noch als Kandidat.",
+      "why": "Der Block mit diesen drei Feldern muss sein X in der Zeile oder Spalte eines der Paarfelder haben, und dieses Feld wird dadurch Y. Y wird aus jedem Feld gestrichen, das beide Paarfelder sieht, und ebenso X, wenn die drei Felder auch kein Y enthalten.",
+      "spot": "Durchsuche jeden Schacht nach zwei gleichen bivalenten Feldern ohne gemeinsame Einheit und prüfe dann die drei Schachtfelder, die keines davon sehen, nacheinander auf X und Y."
     },
     "BUG_PLUS_1": {
-      "what": "Todas las casillas sin resolver son casillas bivalor salvo una con tres candidatos, y en cada unidad cada candidato aparece exactamente dos veces, salvo X, que aparece tres veces en cada una de las unidades de esa casilla.",
-      "why": "Sin X en esa casilla, la cuadrícula solo tendría casillas bivalor, con cada candidato dos veces por unidad, así que cualquier solución tendría una gemela que usa el otro candidato de cada casilla. Suponiendo que el sudoku tenga exactamente una solución, X se coloca en esa casilla.",
-      "spot": "Cuando todas las casillas sin resolver menos una son bivalor, busca la casilla con tres candidatos: el que aparece tres veces en su fila es X."
+      "what": "Alle ungelösten Felder sind bivalent, bis auf eines mit drei Kandidaten, und jeder Kandidat kommt in einer Einheit genau zweimal vor, außer X, das in jeder Einheit dieses Felds dreimal vorkommt.",
+      "why": "Ohne X in diesem Feld bestünde das Gitter nur aus bivalenten Feldern mit jedem Kandidaten zweimal pro Einheit, also hätte jede Lösung einen Zwilling, der in jedem Feld den anderen Kandidaten nimmt. Unter der Annahme, dass das Sudoku genau eine Lösung hat, wird X in dieses Feld gesetzt.",
+      "spot": "Wenn alle ungelösten Felder bis auf eines bivalent sind, finde das Feld mit drei Kandidaten: Der Kandidat, der in seiner Zeile dreimal vorkommt, ist X."
     },
     "SKYSCRAPER": {
-      "what": "Dos filas (o columnas) tienen cada una un par conjugado del número X; un extremo de cada par está en la misma columna (o fila), y los otros extremos no se ven entre sí.",
-      "why": "Los dos extremos que comparten columna (o fila) no pueden ser X a la vez, así que al menos uno de los otros dos extremos debe ser X. X se elimina de todas las casillas fuera del patrón que ven esos dos extremos.",
-      "spot": "Elige un número, encuentra dos filas donde tenga exactamente dos sitios y comprueba si dos de esos sitios están en la misma columna."
+      "what": "Zwei Zeilen (oder Spalten) enthalten je ein Conjugate Pair für die Ziffer X; je ein Ende der beiden liegt in derselben Spalte (oder Zeile), und die anderen Enden sehen einander nicht.",
+      "why": "Die zwei Enden in derselben Spalte (oder Zeile) können nicht beide X sein, also muss mindestens eines der beiden anderen Enden X sein. X wird aus jedem Feld außerhalb des Musters gestrichen, das diese beiden Enden sieht.",
+      "spot": "Wähle eine Ziffer, finde zwei Zeilen, in denen sie genau zwei Plätze hat, und prüfe, ob zwei dieser Plätze in derselben Spalte liegen."
     },
     "TWO_STRING_KITE": {
-      "what": "Una fila y una columna tienen cada una un par conjugado de X, en cuatro casillas distintas; un extremo de cada par está en la misma caja, y los otros no se ven entre sí.",
-      "why": "Los dos extremos de la caja compartida no pueden ser X a la vez, así que al menos uno de los otros dos extremos debe ser X. X se elimina de todas las casillas fuera del patrón que ven esos dos extremos.",
-      "spot": "Encuentra una caja donde un par conjugado de fila y otro de columna tengan cada uno un extremo, y mira la casilla que ve los dos extremos lejanos."
+      "what": "Eine Zeile und eine Spalte enthalten je ein Conjugate Pair für X, auf vier verschiedenen Feldern; je ein Ende der beiden liegt in einem gemeinsamen Block, und die anderen sehen einander nicht.",
+      "why": "Die zwei Enden im gemeinsamen Block können nicht beide X sein, also muss mindestens eines der beiden anderen Enden X sein. X wird aus jedem Feld außerhalb des Musters gestrichen, das diese beiden Enden sieht.",
+      "spot": "Finde einen Block, in dem ein Conjugate Pair einer Zeile und eines einer Spalte je ein Ende haben, und prüfe das Feld, das beide fernen Enden sieht."
     },
     "TURBOT_FISH": {
-      "what": "El número X forma dos pares conjugados en cuatro casillas distintas; un extremo de un par ve un extremo del otro, y los extremos restantes no se ven entre sí.",
-      "why": "Los dos extremos que se ven no pueden ser X a la vez, así que al menos uno de los extremos restantes debe ser X. X se elimina de todas las casillas fuera del patrón que ven los dos extremos restantes.",
-      "spot": "Skyscraper y 2-String Kite son casos particulares; si no, busca formas en las que al menos uno de los pares conjugados esté en una caja."
+      "what": "Die Ziffer X bildet zwei Conjugate Pairs auf vier verschiedenen Feldern; ein Ende des einen Paars sieht ein Ende des anderen, und die übrigen Enden sehen einander nicht.",
+      "why": "Die zwei Enden, die einander sehen, können nicht beide X sein, also muss mindestens eines der übrigen Enden X sein. X wird aus jedem Feld außerhalb des Musters gestrichen, das beide übrigen Enden sieht.",
+      "spot": "Skyscraper und 2-String Kite sind Sonderfälle; suche sonst nach Formen, bei denen mindestens eines der Conjugate Pairs in einem Block liegt."
     },
     "EMPTY_RECTANGLE": {
-      "what": "Los candidatos de X de una caja están en una fila y una columna; una columna (o fila) fuera de ella solo tiene dos sitios para X, uno en esa fila (o columna).",
-      "why": "Uno de los dos sitios es X; si es el de la fila de la caja, el X de la caja está en su columna. En cualquier caso, la casilla fuera de la caja donde esa columna cruza la fila del otro sitio ve un X y lo pierde.",
-      "spot": "Busca una caja donde cuatro casillas que forman un rectángulo no tengan el candidato X, de modo que X quede solo en una fila y una columna."
+      "what": "Alle Kandidaten X eines Blocks liegen in einer Zeile und einer Spalte; eine Spalte (oder Zeile) außerhalb des Blocks hat nur zwei Plätze für X, einen davon in dieser Zeile (oder Spalte).",
+      "why": "Einer der zwei Plätze ist X; ist es der in der Zeile des Blocks, liegt das X des Blocks in der Spalte des Blocks. So oder so sieht das Feld außerhalb des Blocks, wo diese Spalte die Zeile des anderen Platzes kreuzt, ein X und verliert es.",
+      "spot": "Suche einen Block, in dem vier Felder, die ein Rechteck bilden, keinen Kandidaten X haben, sodass X nur entlang einer Zeile und einer Spalte übrig bleibt."
     },
     "W_WING": {
-      "what": "Dos casillas bivalor, ambas con los candidatos X y Z, no se ven; un par conjugado de X tiene un extremo que ve la primera y otro que ve la segunda.",
-      "why": "Un extremo del par conjugado debe ser X, así que la casilla bivalor que ese extremo ve pierde X y pasa a ser Z. Por tanto, al menos una casilla bivalor es Z, y Z se elimina de todas las casillas fuera del patrón que ven ambas casillas bivalor.",
-      "spot": "Encuentra dos casillas bivalor idénticas que no se vean y busca un par conjugado de uno de sus números que las una."
+      "what": "Zwei bivalente Felder, beide mit den Kandidaten X und Z, sehen einander nicht; ein Conjugate Pair für X hat ein Ende, das das erste sieht, und eines, das das zweite sieht.",
+      "why": "Ein Ende des Conjugate Pairs muss X sein, also verliert das bivalente Feld, das es sieht, X und wird Z. Mindestens ein bivalentes Feld ist also Z, darum wird Z aus jedem Feld außerhalb des Musters gestrichen, das beide bivalenten Felder sieht.",
+      "spot": "Finde zwei gleiche bivalente Felder, die einander nicht sehen, und suche dann ein Conjugate Pair auf einer ihrer Ziffern, das sie verbindet."
     },
     "XY_WING": {
-      "what": "Una casilla pivote bivalor con los candidatos X e Y ve dos casillas pinza bivalor, una con los candidatos X y Z, y la otra con los candidatos Y y Z.",
-      "why": "Si el pivote es X, la pinza con X pasa a ser Z; si el pivote es Y, la pinza con Y pasa a ser Z. Por tanto, al menos una pinza es Z, y Z se elimina de todas las demás casillas que ven ambas pinzas.",
-      "spot": "Desde una casilla bivalor, busca, entre las casillas bivalor que ve, dos que se repartan sus números y compartan un número nuevo."
+      "what": "Ein bivalentes Pivotfeld mit den Kandidaten X und Y sieht zwei bivalente Zangenfelder, eines mit den Kandidaten X und Z, das andere mit den Kandidaten Y und Z.",
+      "why": "Ist das Pivotfeld X, wird das Zangenfeld mit X zu Z; ist das Pivotfeld Y, wird das Zangenfeld mit Y zu Z. Mindestens ein Zangenfeld ist also Z, darum wird Z aus jedem anderen Feld gestrichen, das beide Zangenfelder sieht.",
+      "spot": "Durchsuche von einem bivalenten Feld aus die bivalenten Felder, die es sieht, nach zwei, die seine Ziffern unter sich aufteilen und eine neue Ziffer gemeinsam haben."
     },
     "XYZ_WING": {
-      "what": "Una casilla pivote con exactamente tres candidatos X, Y y Z ve dos casillas pinza bivalor, una con los candidatos X y Z, y la otra con los candidatos Y y Z.",
-      "why": "Si el pivote es X o Y, la pinza que tiene ese número pasa a ser Z; si no, el propio pivote es Z. Por tanto, al menos una de las tres casillas es Z, y Z se elimina de todas las demás casillas que ven las tres.",
-      "spot": "Encuentra una casilla con tres candidatos y busca en su caja y en su fila o columna dos casillas bivalor con pares distintos de sus candidatos."
+      "what": "Ein Pivotfeld mit genau drei Kandidaten X, Y und Z sieht zwei bivalente Zangenfelder, eines mit den Kandidaten X und Z, das andere mit den Kandidaten Y und Z.",
+      "why": "Ist das Pivotfeld X oder Y, wird das Zangenfeld mit dieser Ziffer zu Z; andernfalls ist das Pivotfeld selbst Z. Mindestens eines der drei Felder ist also Z, darum wird Z aus jedem anderen Feld gestrichen, das alle drei sieht.",
+      "spot": "Finde ein Feld mit drei Kandidaten und suche in seinem Block und entlang seiner Zeile oder Spalte zwei bivalente Felder mit verschiedenen Paaren seiner Kandidaten."
     },
     "WXYZ_WING": {
-      "what": "Tres casillas de una unidad tienen entre ellas exactamente los candidatos W, X, Y y Z; una cuarta casilla, bivalor con X y Z, ve todas las que tienen X.",
-      "why": "Si la casilla bivalor es X, las tres casillas pierden X y deben repartirse W, Y y Z, así que una de ellas es Z; si no, la casilla bivalor es Z. Z se elimina de todas las demás casillas que ven todas las casillas del patrón con el candidato Z.",
-      "spot": "Busca tres casillas de una unidad con cuatro candidatos entre ellas y, después, una cuarta casilla cercana, bivalor, formada por dos de esos números."
+      "what": "Drei Felder einer Einheit haben zusammen genau die Kandidaten W, X, Y und Z; ein viertes, bivalentes Feld mit X und Z sieht jedes von ihnen, das X enthält.",
+      "why": "Ist das bivalente Feld X, verlieren die drei Felder X und müssen sich W, Y und Z teilen, also ist eines von ihnen Z; andernfalls ist das bivalente Feld Z. Z wird aus jedem anderen Feld gestrichen, das alle Musterfelder mit dem Kandidaten Z sieht.",
+      "spot": "Suche drei Felder einer Einheit mit zusammen vier Kandidaten und dann ein viertes, bivalentes Feld in der Nähe aus zwei dieser Ziffern."
     },
     "UNIQUENESS_1": {
-      "what": "Cuatro casillas que forman un rectángulo en exactamente dos cajas, donde tres contienen solo X e Y y la cuarta contiene X, Y y al menos otro candidato.",
-      "why": "Si la cuarta casilla fuera X o Y, las cuatro casillas contendrían solo X e Y, e intercambiarlos daría una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, X e Y se eliminan de la cuarta casilla.",
-      "spot": "Busca tres casillas bivalor con los mismos dos candidatos en tres esquinas de un rectángulo que esté en exactamente dos cajas."
+      "what": "Vier Felder, die ein Rechteck in genau zwei Blöcken bilden; drei davon haben nur X und Y, das vierte hat X, Y und mindestens einen weiteren Kandidaten.",
+      "why": "Wäre das vierte Feld X oder Y, hätten die vier Felder nur X und Y, und durch Vertauschen ergäbe sich eine zweite Lösung. Unter der Annahme, dass das Sudoku genau eine Lösung hat, werden X und Y aus dem vierten Feld gestrichen.",
+      "spot": "Suche drei bivalente Felder mit denselben zwei Kandidaten auf drei Ecken eines Rechtecks, das in genau zwei Blöcken liegt."
     },
     "UNIQUENESS_2": {
-      "what": "Un rectángulo en exactamente dos cajas donde dos esquinas contienen solo X e Y y las otras dos contienen cada una exactamente X, Y y Z.",
-      "why": "Si ninguna de esas dos esquinas fuera Z, el rectángulo contendría solo X e Y, e intercambiarlos daría una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, al menos una es Z, así que Z se elimina de todas las demás casillas que ven ambas.",
-      "spot": "Encuentra dos casillas bivalor con el mismo par en un rectángulo y comprueba si las dos esquinas restantes añaden un solo candidato extra, el mismo en ambas."
+      "what": "Ein Rechteck in genau zwei Blöcken, bei dem zwei Ecken nur X und Y haben und die anderen zwei jeweils genau X, Y und Z.",
+      "why": "Wäre keine der beiden Ecken Z, hätte das Rechteck nur X und Y, und durch Vertauschen ergäbe sich eine zweite Lösung. Unter der Annahme, dass das Sudoku genau eine Lösung hat, ist mindestens eine davon Z, also wird Z aus jedem anderen Feld gestrichen, das beide sieht.",
+      "spot": "Finde zwei bivalente Felder mit demselben Paar auf einem Rechteck und prüfe, ob beide übrigen Ecken denselben einzelnen Zusatzkandidaten haben."
     },
     "UNIQUENESS_3": {
-      "what": "Un rectángulo en exactamente dos cajas: dos esquinas contienen solo X e Y, las otras comparten una unidad, y sus extras junto con los candidatos de otras K casillas de esa unidad reúnen K+1 números en total.",
-      "why": "Suponiendo que el sudoku tenga exactamente una solución, una de esas esquinas toma un extra, porque si no, intercambiar X e Y daría una segunda solución. Esa esquina y las K casillas ocupan los K+1 números, que se eliminan de las demás casillas de esa unidad fuera del rectángulo.",
-      "spot": "Cuando las dos esquinas con extras comparten una unidad, busca en ella casillas cuyos candidatos estén todos entre esos extras."
+      "what": "Ein Rechteck in genau zwei Blöcken: Zwei Ecken haben nur X und Y, die anderen teilen eine Einheit, und ihre Zusatzkandidaten ergeben mit den Kandidaten von K anderen Feldern dort zusammen K+1 Ziffern.",
+      "why": "Unter der Annahme, dass das Sudoku genau eine Lösung hat, nimmt eine Ecke einen Zusatzkandidaten an, sonst ergäbe das Vertauschen von X und Y eine zweite Lösung. Diese Ecke und die K Felder verbrauchen die K+1 Ziffern, die aus den übrigen Feldern dieser Einheit außerhalb des Rechtecks gestrichen werden.",
+      "spot": "Wenn die zwei Ecken mit Zusatzkandidaten eine Einheit teilen, suche dort Felder, deren Kandidaten alle unter diesen Zusatzkandidaten sind."
     },
     "UNIQUENESS_4": {
-      "what": "Un rectángulo en exactamente dos cajas: dos esquinas contienen solo X e Y, y las otras dos también tienen extras y son los únicos sitios para X en una unidad que comparten.",
-      "why": "Una de esas dos esquinas debe ser X. Si la otra fuera Y, el rectángulo contendría solo X e Y, e intercambiarlos daría una segunda solución, así que, suponiendo que el sudoku tenga exactamente una solución, se elimina Y de ambas esquinas.",
-      "spot": "Tras encontrar dos esquinas bivalor, comprueba si X o Y tiene exactamente dos sitios en una unidad que compartan las otras dos esquinas."
+      "what": "Ein Rechteck in genau zwei Blöcken: Zwei Ecken haben nur X und Y, die anderen zwei haben auch Zusatzkandidaten und sind in einer gemeinsamen Einheit die einzigen Plätze für X.",
+      "why": "Eine dieser zwei Ecken muss X sein. Wäre die andere Y, hätte das Rechteck nur X und Y, und durch Vertauschen ergäbe sich eine zweite Lösung; unter der Annahme, dass das Sudoku genau eine Lösung hat, wird Y also aus beiden Ecken gestrichen.",
+      "spot": "Hast du zwei bivalente Ecken gefunden, prüfe, ob X oder Y in einer Einheit, die die anderen zwei Ecken teilen, genau zwei Plätze hat."
     },
     "UNIQUENESS_5": {
-      "what": "Un rectángulo en exactamente dos cajas donde una esquina contiene solo X e Y y las otras tres contienen cada una exactamente X, Y y Z.",
-      "why": "Si ninguna de las tres fuera Z, el rectángulo contendría solo X e Y, e intercambiarlos daría una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, al menos una es Z, así que Z se elimina de las demás casillas que ven las tres.",
-      "spot": "Parte de una casilla bivalor y busca un rectángulo cuyas otras tres esquinas muestren cada una el mismo par más un candidato extra común."
+      "what": "Ein Rechteck in genau zwei Blöcken, bei dem eine Ecke nur X und Y hat und die anderen drei jeweils genau X, Y und Z.",
+      "why": "Wäre keine der drei Z, hätte das Rechteck nur X und Y, und durch Vertauschen ergäbe sich eine zweite Lösung. Unter der Annahme, dass das Sudoku genau eine Lösung hat, ist mindestens eine davon Z, also wird Z aus anderen Feldern gestrichen, die alle drei sehen.",
+      "spot": "Geh von einem bivalenten Feld aus und suche ein Rechteck, dessen andere drei Ecken jeweils dasselbe Paar plus einen gemeinsamen Zusatzkandidaten zeigen."
     },
     "UNIQUENESS_6": {
-      "what": "Un rectángulo en exactamente dos cajas: dos esquinas opuestas contienen solo X e Y, las otras también tienen extras, y sus dos filas, o sus dos columnas, no tienen ningún otro X.",
-      "why": "Si una esquina con extras fuera X, el resto del rectángulo quedaría forzado a solo X e Y, e intercambiarlos daría una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, X se elimina de las dos esquinas con extras.",
-      "spot": "Con las esquinas bivalor en diagonal, comprueba si X o Y forma un par conjugado dentro del rectángulo en ambas filas o en ambas columnas."
+      "what": "Ein Rechteck in genau zwei Blöcken: Zwei gegenüberliegende Ecken haben nur X und Y, die anderen auch Zusatzkandidaten, und seine zwei Zeilen oder zwei Spalten haben kein weiteres X.",
+      "why": "Wäre eine Ecke mit Zusatzkandidaten X, würde der Rest des Rechtecks auf X und Y beschränkt, und durch Vertauschen ergäbe sich eine zweite Lösung. Unter der Annahme, dass das Sudoku genau eine Lösung hat, wird X aus beiden Ecken mit Zusatzkandidaten gestrichen.",
+      "spot": "Liegen die bivalenten Ecken auf einer Diagonale, prüfe, ob X oder Y in beiden Zeilen oder beiden Spalten ein Conjugate Pair innerhalb des Rechtecks bildet."
     },
     "HIDDEN_RECTANGLE": {
-      "what": "Un rectángulo en exactamente dos cajas con X e Y en cada esquina, una de ellas sin otros candidatos, y X limitado a esquinas del rectángulo en la fila y la columna de la esquina opuesta.",
-      "why": "Si la esquina opuesta fuera Y, X quedaría forzado en las dos esquinas contiguas e Y en la casilla bivalor, y X e Y podrían intercambiarse para dar una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, se elimina Y de la esquina opuesta.",
-      "spot": "Desde una casilla bivalor, mira la esquina opuesta: uno de los dos números debe formar un par conjugado tanto en la fila como en la columna de esa esquina."
+      "what": "Ein Rechteck in genau zwei Blöcken mit X und Y in jeder Ecke, wobei eine Ecke nichts anderes hat und X in Zeile und Spalte der gegenüberliegenden Ecke auf Ecken des Rechtecks beschränkt ist.",
+      "why": "Wäre die gegenüberliegende Ecke Y, müsste X in die zwei benachbarten Ecken und Y in das bivalente Feld, und X und Y ließen sich zu einer zweiten Lösung vertauschen. Unter der Annahme, dass das Sudoku genau eine Lösung hat, wird Y aus der gegenüberliegenden Ecke gestrichen.",
+      "spot": "Prüfe von einem bivalenten Feld aus die gegenüberliegende Ecke: Eine der beiden Ziffern muss sowohl in der Zeile als auch in der Spalte dieser Ecke ein Conjugate Pair bilden."
     },
     "AVOIDABLE_RECTANGLE_1": {
-      "what": "Un rectángulo en exactamente dos cajas con tres esquinas resueltas, ninguna de ellas número dado: las dos que ven la esquina sin resolver son ambas Y, y la opuesta a ella es X.",
-      "why": "Si la esquina sin resolver fuera X, las cuatro casillas contendrían solo X e Y, e intercambiarlos daría una segunda solución sin cambiar ningún número dado. Suponiendo que el sudoku tenga exactamente una solución, X se elimina de esa esquina.",
-      "spot": "Haz que los números dados y los que colocas tú se distingan a simple vista, y busca tres de tus colocaciones en un rectángulo con solo dos números."
+      "what": "Ein Rechteck in genau zwei Blöcken mit drei gelösten Ecken, von denen keine eine Vorgabe ist: Die zwei, die die ungelöste Ecke sehen, sind beide Y, und die ihr gegenüberliegende ist X.",
+      "why": "Wäre die ungelöste Ecke X, hätten die vier Felder nur X und Y, und durch Vertauschen ergäbe sich eine zweite Lösung, ohne eine Vorgabe zu ändern. Unter der Annahme, dass das Sudoku genau eine Lösung hat, wird X aus dieser Ecke gestrichen.",
+      "spot": "Halte Vorgaben und deine eigenen Einträge optisch auseinander und suche dann drei deiner Einträge auf einem Rechteck, das nur zwei Ziffern nutzt."
     },
     "AVOIDABLE_RECTANGLE_2": {
-      "what": "Un rectángulo en exactamente dos cajas: dos esquinas de una fila o columna están resueltas, no son números dados, y cada esquina sin resolver contiene solo Z y el número de la esquina opuesta en diagonal.",
-      "why": "Si ninguna esquina sin resolver fuera Z, el rectángulo contendría dos números que podrían intercambiarse sin tocar ningún número dado, lo que daría una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, una de ellas es Z, así que Z se elimina de todas las demás casillas que ven ambas.",
-      "spot": "Busca dos de tus propias colocaciones en una fila o columna de un rectángulo cuyas esquinas restantes sean casillas bivalor con un candidato común."
+      "what": "Ein Rechteck in genau zwei Blöcken: Zwei Ecken in einer Zeile oder Spalte sind gelöst, aber keine Vorgaben, und jede ungelöste Ecke hat nur Z und die Ziffer, die ihr diagonal gegenüberliegt.",
+      "why": "Wäre keine ungelöste Ecke Z, hätte das Rechteck zwei Ziffern, die sich ohne Änderung einer Vorgabe vertauschen ließen, was eine zweite Lösung ergäbe. Unter der Annahme, dass das Sudoku genau eine Lösung hat, ist eine davon Z, also wird Z aus jedem anderen Feld gestrichen, das beide sieht.",
+      "spot": "Suche zwei deiner eigenen Einträge in einer Zeile oder Spalte eines Rechtecks, dessen übrige Ecken bivalente Felder mit einem gemeinsamen Kandidaten sind."
     },
     "EXTENDED_RECTANGLE": {
-      "what": "Seis casillas sin resolver donde dos filas cruzan tres columnas, o dos columnas cruzan tres filas, en exactamente tres cajas, con tres números más los extras de una casilla o un número extra.",
-      "why": "Sin extras, las dos casillas de cada caja podrían intercambiar sus números y dar una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, la casilla con extras pierde los tres números, o el número extra se elimina de las casillas externas que ven todas las casillas del patrón que lo contienen.",
-      "spot": "Busca tres números que se repitan en dos filas o columnas que atraviesan las mismas tres cajas, con un par de casillas por caja."
+      "what": "Sechs ungelöste Felder, wo zwei Zeilen drei Spalten kreuzen oder zwei Spalten drei Zeilen, in genau drei Blöcken, mit drei Ziffern plus den Zusatzkandidaten eines Felds oder einer zusätzlichen Ziffer.",
+      "why": "Ohne Zusatzkandidaten könnten die zwei Felder jedes Blocks ihre Werte tauschen, was eine zweite Lösung ergäbe. Unter der Annahme, dass das Sudoku genau eine Lösung hat, verliert das Feld mit Zusatzkandidaten die drei Ziffern, oder die zusätzliche Ziffer wird aus Feldern außerhalb gestrichen, die jedes Musterfeld mit dieser Ziffer sehen.",
+      "spot": "Suche drei Ziffern, die in zwei Zeilen oder Spalten wiederkehren, die durch dieselben drei Blöcke laufen, mit einem Paar Felder pro Block."
     },
     "FINNED_X_WING": {
-      "what": "Dos filas (o columnas) tienen el candidato X en las cuatro esquinas de un rectángulo, y sus demás candidatos para X, las aletas, están todos en la caja de una de las esquinas.",
-      "why": "Si ninguna aleta es verdadera, un X-Wing simple elimina X del resto de sus columnas; si alguna lo es, en su caja no puede haber otro X. Las casillas de esas columnas que están en la caja de las aletas, fuera de las dos filas, pierden X, y lo mismo con filas y columnas intercambiadas.",
-      "spot": "Busca dos filas o columnas que formarían un X-Wing de no ser por unos candidatos extra, todos dentro de la caja de una esquina."
+      "what": "Zwei Zeilen (oder Spalten) haben den Kandidaten X an allen vier Ecken eines Rechtecks, und ihre einzigen anderen Kandidaten für X, die Flossen, liegen alle im Block einer Ecke.",
+      "why": "Ist keine Flosse wahr, streicht ein einfacher X-Wing X sonst überall in seinen Spalten; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der zwei Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "spot": "Suche zwei Zeilen oder Spalten, die einen X-Wing bilden würden, wären da nicht zusätzliche Kandidaten, alle im Block einer Ecke."
     },
     "SASHIMI_X_WING": {
-      "what": "Dos filas (o columnas) tienen el candidato X en tres esquinas de un rectángulo, y sus demás candidatos para X, las aletas, están todos en la caja de la esquina que falta.",
-      "why": "Si ninguna aleta es verdadera, las dos columnas reciben su X de las dos filas; si alguna lo es, en su caja no puede haber otro X. Las casillas de esas columnas que están en la caja de las aletas, fuera de las dos filas, pierden X, y lo mismo con filas y columnas intercambiadas.",
-      "spot": "Busca un X-Wing al que le falte una esquina, donde la fila o columna del hueco tenga sus demás candidatos para X dentro de la caja del hueco."
+      "what": "Zwei Zeilen (oder Spalten) haben den Kandidaten X an drei Ecken eines Rechtecks, und ihre einzigen anderen Kandidaten für X, die Flossen, liegen alle im Block der fehlenden Ecke.",
+      "why": "Ist keine Flosse wahr, bekommen beide Spalten ihr X aus den zwei Zeilen; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der zwei Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "spot": "Suche einen X-Wing mit einer fehlenden Ecke, bei dem die Zeile oder Spalte der Lücke ihre anderen Kandidaten für X im Block der Lücke hat."
     },
     "FINNED_SWORDFISH": {
-      "what": "Tres filas (o columnas) solo tienen el candidato X en tres columnas (o filas) comunes y en las aletas, casillas extra situadas todas en una caja, con al menos dos candidatos que no son aletas en cada fila.",
-      "why": "Si ninguna aleta es verdadera, un Swordfish simple elimina X del resto de sus columnas; si alguna lo es, en su caja no puede haber otro X. Las casillas de esas columnas que están en la caja de las aletas, fuera de las tres filas, pierden X, y lo mismo con filas y columnas intercambiadas.",
-      "spot": "Cuando tres filas casi formen un Swordfish, comprueba si todos los candidatos extra para X están en una misma caja atravesada por una de sus tres columnas."
+      "what": "Drei Zeilen (oder Spalten) haben den Kandidaten X nur in drei gemeinsamen Spalten (oder Zeilen) plus Flossen, zusätzlichen Feldern alle in einem Block, mit mindestens zwei Kandidaten pro Zeile, die keine Flossen sind.",
+      "why": "Ist keine Flosse wahr, streicht ein einfacher Swordfish X sonst überall in seinen Spalten; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der drei Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "spot": "Wenn drei Zeilen fast einen Swordfish bilden, prüfe, ob jeder zusätzliche Kandidat für X in einem Block liegt, den eine seiner drei Spalten kreuzt."
     },
     "SASHIMI_SWORDFISH": {
-      "what": "Tres filas (o columnas) solo tienen el candidato X en tres columnas (o filas) comunes y en las aletas, casillas extra situadas en una caja, y una fila con aletas tiene un solo candidato que no es aleta.",
-      "why": "Si ninguna aleta es verdadera, las tres columnas reciben su X de las tres filas; si alguna lo es, en su caja no puede haber otro X. Las casillas de esas columnas que están en la caja de las aletas, fuera de las tres filas, pierden X, y lo mismo con filas y columnas intercambiadas.",
-      "spot": "Busca un Swordfish en el que una fila tenga un solo candidato que no es aleta y además otros candidatos para X en una caja atravesada por otra columna del Swordfish."
+      "what": "Drei Zeilen (oder Spalten) haben den Kandidaten X nur in drei gemeinsamen Spalten (oder Zeilen) plus Flossen, zusätzlichen Feldern in einem Block, und eine Zeile mit Flosse hat nur einen Kandidaten, der keine Flosse ist.",
+      "why": "Ist keine Flosse wahr, bekommen alle drei Spalten ihr X aus den drei Zeilen; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der drei Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "spot": "Suche einen Swordfish, bei dem eine Zeile nur einen Kandidaten ohne Flosse hat, dazu weitere Kandidaten für X in einem Block, den eine andere Swordfish-Spalte kreuzt."
     },
     "FINNED_JELLYFISH": {
-      "what": "Cuatro filas (o columnas) solo tienen el candidato X en cuatro columnas (o filas) comunes y en las aletas, casillas extra situadas todas en una caja, con al menos dos candidatos que no son aletas en cada fila.",
-      "why": "Si ninguna aleta es verdadera, un Jellyfish simple elimina X del resto de sus columnas; si alguna lo es, en su caja no puede haber otro X. Las casillas de esas columnas que están en la caja de las aletas, fuera de las cuatro filas, pierden X, y lo mismo con filas y columnas intercambiadas.",
-      "spot": "Busca cuatro filas cuyos candidatos para X quepan en cuatro columnas salvo unos pocos extra, todos en una caja atravesada por una de esas columnas."
+      "what": "Vier Zeilen (oder Spalten) haben den Kandidaten X nur in vier gemeinsamen Spalten (oder Zeilen) plus Flossen, zusätzlichen Feldern alle in einem Block, mit mindestens zwei Kandidaten pro Zeile, die keine Flossen sind.",
+      "why": "Ist keine Flosse wahr, streicht ein einfacher Jellyfish X sonst überall in seinen Spalten; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der vier Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "spot": "Finde vier Zeilen, deren Kandidaten für X in vier Spalten passen, bis auf ein paar zusätzliche, alle in einem Block, den eine dieser Spalten kreuzt."
     },
     "SASHIMI_JELLYFISH": {
-      "what": "Cuatro filas (o columnas) solo tienen el candidato X en cuatro columnas (o filas) comunes y en las aletas, casillas extra situadas en una caja, y una fila con aletas tiene un solo candidato que no es aleta.",
-      "why": "Si ninguna aleta es verdadera, las cuatro columnas reciben su X de las cuatro filas; si alguna lo es, en su caja no puede haber otro X. Las casillas de esas columnas que están en la caja de las aletas, fuera de las cuatro filas, pierden X, y lo mismo con filas y columnas intercambiadas.",
-      "spot": "Busca cuatro filas que encajen en cuatro columnas, donde una fila tenga un solo candidato que no es aleta y sus extras estén en una caja atravesada por otra columna."
+      "what": "Vier Zeilen (oder Spalten) haben den Kandidaten X nur in vier gemeinsamen Spalten (oder Zeilen) plus Flossen, zusätzlichen Feldern in einem Block, und eine Zeile mit Flosse hat nur einen Kandidaten, der keine Flosse ist.",
+      "why": "Ist keine Flosse wahr, bekommen alle vier Spalten ihr X aus den vier Zeilen; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der vier Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
+      "spot": "Finde vier Zeilen, die in vier Spalten passen, wobei eine Zeile nur einen Kandidaten ohne Flosse hat und ihre zusätzlichen in einem Block liegen, den eine andere Spalte kreuzt."
     },
     "SUE_DE_COQ": {
-      "what": "Dos o tres casillas de una caja, en una misma fila o columna, tienen dos candidatos más que casillas; dos casillas bivalor, una en otra parte de cada unidad, se reparten cuatro de esos candidatos.",
-      "why": "Con tantas casillas como candidatos, el patrón coloca cada candidato una vez. Los candidatos de la casilla bivalor de la caja se eliminan del resto de la caja; los de la otra casilla bivalor, del resto de la fila o columna; y cualquier candidato restante, del resto de ambas.",
-      "spot": "Busca dos o tres casillas con muchos candidatos donde una caja se cruza con una fila o columna, con una casilla bivalor en otra parte de cada una de esas unidades."
+      "what": "Zwei oder drei Felder eines Blocks in einer Zeile oder Spalte haben zwei Kandidaten mehr als Felder; zwei bivalente Felder, je eines an anderer Stelle in jeder der beiden Einheiten, teilen sich vier dieser Kandidaten.",
+      "why": "Mit gleich vielen Feldern wie Kandidaten setzt das Muster jeden Kandidaten einmal. Die Kandidaten des bivalenten Felds im Block werden aus dem Rest des Blocks gestrichen, die des anderen bivalenten Felds aus dem Rest der Zeile oder Spalte und jeder übrige Kandidat aus beiden.",
+      "spot": "Suche zwei oder drei Felder mit vielen Kandidaten, wo ein Block eine Zeile oder Spalte trifft, mit je einem bivalenten Feld an anderer Stelle in jeder dieser Einheiten."
     },
     "SIMPLE_COLORS": {
-      "what": "Para un número X, las casillas unidas por pares conjugados forman un clúster, que se colorea con dos colores de modo que las dos casillas de cada par conjugado tengan colores opuestos.",
-      "why": "Un color tiene X en todas sus casillas y el otro en ninguna. Si dos casillas de un mismo color se ven, ese color es falso y X se elimina de todas sus casillas; cualquier casilla sin color que vea casillas de ambos colores también pierde X.",
-      "spot": "Elige un número, marca cada unidad donde tenga exactamente dos posiciones y sigue los pares que comparten una casilla para formar el clúster."
+      "what": "Für eine Ziffer X bilden Felder, die durch Conjugate Pairs verbunden sind, einen Cluster, der so in zwei Farben gefärbt wird, dass die zwei Felder jedes Conjugate Pairs entgegengesetzte Farben bekommen.",
+      "why": "Eine Farbe hat X in all ihren Feldern, die andere in keinem. Sehen zwei Felder einer Farbe einander, ist diese Farbe falsch und X wird aus all ihren Feldern gestrichen; jedes ungefärbte Feld, das Felder beider Farben sieht, verliert ebenfalls X.",
+      "spot": "Wähle eine Ziffer, markiere jede Einheit, in der sie genau zwei Plätze hat, und folge Paaren, die ein Feld teilen, um den Cluster aufzubauen."
     },
     "MULTI_COLORS": {
-      "what": "Para un número X, dos clústeres separados de pares conjugados se colorean cada uno de forma alterna con sus propios dos colores, y una casilla de uno ve una casilla del otro.",
-      "why": "Dos colores que se ven no pueden ser verdaderos a la vez, así que X se elimina de cualquier casilla fuera de ambos clústeres que vea casillas de los dos colores restantes. Un color que ve los dos colores del otro clúster es falso: elimina X de todas sus casillas.",
-      "spot": "Colorea con cuatro colores dos clústeres separados del mismo número y luego busca una unidad que contenga una casilla coloreada de cada clúster."
+      "what": "Für eine Ziffer X werden zwei getrennte Cluster aus Conjugate Pairs jeweils abwechselnd in ihren eigenen zwei Farben gefärbt, und ein Feld des einen sieht ein Feld des anderen.",
+      "why": "Zwei Farben, die einander sehen, können nicht beide wahr sein, also wird X aus jedem Feld außerhalb beider Cluster gestrichen, das Felder der beiden übrigen Farben sieht. Eine Farbe, die beide Farben des anderen Clusters sieht, ist falsch: Streiche X aus all ihren Feldern.",
+      "spot": "Färbe zwei getrennte Cluster derselben Ziffer in vier Farben und suche dann eine Einheit mit einem gefärbten Feld aus jedem Cluster."
     },
     "MEDUSA_3D": {
-      "what": "Candidatos de varios números, unidos por pares conjugados o por compartir una casilla bivalor, forman un clúster coloreado de forma alterna con dos colores, de modo que los candidatos enlazados tengan colores opuestos.",
-      "why": "Exactamente un color es verdadero por completo. Un color entero se elimina si pone dos números en una casilla o un número dos veces en una unidad, o si deja una casilla sin candidatos; un candidato sin color se elimina si es falso sea cual sea el color verdadero.",
-      "spot": "Empieza en una casilla bivalor y extiéndete hacia fuera por pares conjugados y otras casillas bivalor, coloreando los candidatos de forma alterna sobre la marcha."
+      "what": "Kandidaten mehrerer Ziffern, verbunden durch Conjugate Pairs oder durch ein gemeinsames bivalentes Feld, bilden einen Cluster, der abwechselnd in zwei Farben gefärbt wird, sodass verbundene Kandidaten entgegengesetzte Farben bekommen.",
+      "why": "Genau eine Farbe ist vollständig wahr. Eine ganze Farbe wird gestrichen, wenn sie zwei Ziffern in ein Feld setzt, eine Ziffer zweimal in eine Einheit oder ein Feld ohne Kandidaten lässt; ein ungefärbter Kandidat wird gestrichen, wenn er falsch ist, egal welche Farbe wahr ist.",
+      "spot": "Beginne bei einem bivalenten Feld, breite dich über Conjugate Pairs und weitere bivalente Felder nach außen aus und färbe die Kandidaten dabei abwechselnd."
     },
     "X_CHAIN": {
-      "what": "Cuatro o más casillas con el candidato X en una cadena cuyos enlaces alternan entre pares conjugados (fuertes) y casillas que se ven (débiles), y que empieza y termina con un enlace fuerte.",
-      "why": "Si un extremo no es X, los enlaces fuertes fuerzan X y los débiles lo prohíben, alternándose, hasta que el otro extremo es X. Por tanto, al menos un extremo es X, así que X se elimina de todas las casillas fuera de la cadena que ven ambos extremos.",
-      "spot": "Filtra la cuadrícula por un número, marca sus pares conjugados y une los pares por sus extremos allí donde dos de sus casillas se ven."
+      "what": "Vier oder mehr Felder mit dem Kandidaten X bilden eine Kette, deren Links abwechselnd Conjugate Pairs (stark) und einander sehende Felder (schwach) sind, mit einem Strong Link am Anfang und am Ende.",
+      "why": "Ist ein Ende nicht X, erzwingen die Strong Links abwechselnd X und die Weak Links verbieten es, sodass das andere Ende X wird. Mindestens ein Ende ist also X, darum wird X aus jedem Feld außerhalb der Kette gestrichen, das beide Enden sieht.",
+      "spot": "Filtere das Gitter auf eine Ziffer, markiere ihre Conjugate Pairs und verbinde Paare Ende an Ende, wo immer zwei ihrer Felder einander sehen."
     },
     "X_CYCLES": {
-      "what": "Un bucle cerrado de casillas con el candidato X cuyos enlaces alternan entre fuertes y débiles en toda la vuelta, o en toda salvo en una casilla donde se juntan dos enlaces fuertes o dos débiles.",
-      "why": "En un bucle que alterna por completo, cada enlace débil tiene X en uno de sus extremos, así que X se elimina de las casillas de fuera que ven ambos extremos de un mismo enlace débil. Dos enlaces fuertes que se juntan colocan X en esa casilla, y dos enlaces débiles que se juntan eliminan X de ella.",
-      "spot": "Dibuja los pares conjugados de un número, únelos donde sus casillas se ven y comprueba si la cadena vuelve a su casilla de partida."
+      "what": "Eine geschlossene Schleife aus Feldern mit dem Kandidaten X, deren Links durchgehend zwischen stark und schwach abwechseln, oder überall außer an einem Feld, wo zwei Strong Links oder zwei Weak Links aufeinandertreffen.",
+      "why": "In einer durchgehend abwechselnden Schleife hat jeder Weak Link an einem Ende X, also wird X aus Feldern außerhalb gestrichen, die beide Enden eines Weak Links sehen. Treffen zwei Strong Links aufeinander, wird X in dieses Feld gesetzt; treffen zwei Weak Links aufeinander, wird X daraus gestrichen.",
+      "spot": "Zeichne die Conjugate Pairs einer Ziffer ein, verbinde sie, wo Felder einander sehen, und prüfe, ob die Kette zu ihrem Startfeld zurückkehrt."
     },
     "GROUPED_X_CYCLES": {
-      "what": "Un bucle X-Cycle en el que un grupo de dos o tres candidatos X, en una caja y en una fila o columna, actúa como una sola casilla: es verdadero si cualquiera de sus miembros es X.",
-      "why": "Ver un grupo significa ver todos sus miembros. Un bucle que alterna por completo elimina X de las casillas de fuera que ven ambos extremos de un enlace débil; un nodo donde se juntan dos enlaces fuertes es verdadero, así que las casillas que lo ven pierden X; y uno donde se juntan dos enlaces débiles pierde X.",
-      "spot": "Busca una unidad cuyos candidatos X estén todos en un grupo más otra casilla u otro grupo: esos dos extremos tienen un enlace fuerte."
+      "what": "Eine X-Cycle-Schleife, in der eine Gruppe aus zwei oder drei Kandidaten X in einem Block und einer Zeile oder Spalte wie ein Feld wirkt, wahr, wenn irgendein Mitglied X ist.",
+      "why": "Eine Gruppe zu sehen heißt, jedes Mitglied zu sehen. Eine durchgehend abwechselnde Schleife streicht X aus Feldern außerhalb, die beide Enden eines Weak Links sehen; ein Ende zwischen zwei Strong Links ist wahr, sodass Felder, die es sehen, X verlieren, und eines zwischen zwei Weak Links verliert X.",
+      "spot": "Suche eine Einheit, deren Kandidaten X alle in einer Gruppe plus einem weiteren Feld oder einer weiteren Gruppe liegen: Diese zwei Enden sind durch einen Strong Link verbunden."
     },
     "XY_CHAIN": {
-      "what": "Una cadena de casillas bivalor en la que cada una ve la siguiente y se une a ella por un candidato común que cambia en cada casilla, y que deja un candidato sin usar, Z, en ambos extremos.",
-      "why": "Si un extremo no es Z, toma su candidato de unión, lo que obliga a cada casilla siguiente a tomar su otro candidato hasta que el extremo opuesto es Z. Al menos un extremo es Z, así que Z se elimina de todas las casillas fuera de la cadena que ven ambos extremos.",
-      "spot": "Empieza en una casilla bivalor, supón que no es Z, sigue los números forzados por las casillas bivalor y detente cuando una sea Z."
+      "what": "Eine Kette bivalenter Felder, von denen jedes das nächste sieht und mit ihm durch einen gemeinsamen Kandidaten verbunden ist, der an jedem Feld wechselt, sodass an beiden Enden ein unbenutzter Kandidat Z bleibt.",
+      "why": "Ist ein Ende nicht Z, nimmt es seinen verbindenden Kandidaten an und zwingt jedes folgende Feld auf seinen anderen Kandidaten, bis das ferne Ende Z wird. Mindestens ein Ende ist Z, also wird Z aus jedem Feld außerhalb der Kette gestrichen, das beide Enden sieht.",
+      "spot": "Beginne bei einem bivalenten Feld, nimm an, es sei nicht Z, folge den erzwungenen Ziffern durch bivalente Felder und hör auf, wenn eines Z wird."
     },
     "TWINNED_XY_CHAIN": {
-      "what": "Seis casillas donde dos filas cruzan tres columnas, o al revés, que tienen entre todas exactamente seis números distintos como candidatos, y en las que, para cada número, las casillas que lo contienen se ven todas entre sí.",
-      "why": "Cada número puede ocupar como mucho una casilla del patrón, pero seis casillas necesitan seis números, así que cada número se usa exactamente una vez. Cualquiera de los seis números, X, se elimina de todas las casillas fuera del patrón que ven todas las casillas del patrón que contienen X.",
-      "spot": "Busca tres casillas bivalor en una fila o columna que compartan un número y luego comprueba si una fila o columna paralela contiene las otras tres casillas."
+      "what": "Sechs Felder, wo zwei Zeilen drei Spalten kreuzen oder umgekehrt, die zusammen genau sechs verschiedene Ziffern als Kandidaten haben, wobei die Musterfelder jeder Ziffer einander alle sehen.",
+      "why": "Jede Ziffer kann höchstens ein Musterfeld füllen, doch sechs Felder brauchen sechs Ziffern, also wird jede Ziffer genau einmal verwendet. Jede der sechs Ziffern, X, wird aus jedem Feld außerhalb des Musters gestrichen, das alle Musterfelder mit X sieht.",
+      "spot": "Finde drei bivalente Felder in einer Zeile oder Spalte, die eine Ziffer teilen, und prüfe dann eine parallele Zeile oder Spalte auf die anderen drei Felder."
     },
     "NICE_LOOP": {
-      "what": "Un bucle de candidatos cuyos enlaces alternan entre fuertes y débiles, o bien perfectamente en toda la vuelta, o bien en todas partes salvo en un candidato donde se juntan dos enlaces fuertes o dos débiles.",
-      "why": "Con alternancia perfecta, un extremo de cada enlace débil es verdadero: si ambos extremos comparten casilla, se eliminan los demás candidatos de esa casilla; si no, su número se elimina de las casillas que ven ambos. Un candidato donde se juntan dos enlaces fuertes se coloca, y uno donde se juntan dos débiles se elimina.",
-      "spot": "Sigue enlaces alternos desde una casilla bivalor o un par conjugado y fíjate en si la cadena vuelve para enlazarse con su candidato de partida."
+      "what": "Eine Schleife aus Kandidaten, deren Links zwischen stark und schwach abwechseln, entweder lückenlos rundherum oder überall außer an einem Kandidaten, wo zwei Strong Links oder zwei Weak Links aufeinandertreffen.",
+      "why": "Bei lückenlosem Wechsel ist ein Ende jedes Weak Links wahr: Teilen beide Enden ein Feld, fallen dessen andere Kandidaten weg, sonst verschwindet ihre Ziffer aus Feldern, die beide sehen. Ein Kandidat, an dem zwei Strong Links zusammentreffen, wird gesetzt, einer an zwei Weak Links gestrichen.",
+      "spot": "Folge abwechselnden Links von einem bivalenten Feld oder Conjugate Pair aus und achte darauf, ob die Kette zurückkehrt und sich mit ihrem Startkandidaten verbindet."
     },
     "GROUPED_NICE_LOOP": {
-      "what": "Un Nice Loop con al menos un nodo agrupado, formado por dos o tres casillas con el candidato X en una caja y en una fila o columna, que es verdadero si cualquiera de ellas es X.",
-      "why": "Con alternancia perfecta, un extremo de cada enlace débil es verdadero, lo que elimina cualquier candidato enlazado débilmente con sus dos extremos. Un nodo donde se juntan dos enlaces fuertes es verdadero: si es un candidato, se coloca; si es un grupo, elimina X de las casillas de fuera que ven todas sus casillas.",
-      "spot": "Cuando las únicas posiciones de X en una unidad sean un grupo más otra casilla u otro grupo, usa ese enlace fuerte para alargar un bucle."
+      "what": "Eine Nice Loop mit mindestens einem Gruppenknoten: zwei oder drei Felder mit dem Kandidaten X in einem Block und einer Zeile oder Spalte, wahr, wenn eines davon X wird.",
+      "why": "Bei lückenlosem Wechsel ist ein Ende jedes Weak Links wahr, was jeden Kandidaten streicht, der mit beiden Enden durch einen Weak Link verbunden ist. Ein Knoten, an dem zwei Strong Links zusammentreffen, ist wahr: Ein Kandidat wird gesetzt, eine Gruppe streicht X aus Feldern außerhalb, die alle ihre Felder sehen.",
+      "spot": "Wo die einzigen Plätze für X in einer Einheit eine Gruppe plus ein weiteres Feld oder eine weitere Gruppe sind, nutze diesen Strong Link, um eine Schleife zu verlängern."
     },
     "ALS_XZ": {
-      "what": "Dos conjuntos casi bloqueados, cada uno dentro de una unidad y sin casillas en común, contienen ambos dos números, X y Z, y cada X de uno ve cada X del otro.",
-      "why": "X no puede ir en los dos conjuntos a la vez, así que al menos a uno le quedan tantos candidatos como casillas y debe contener Z. Por eso Z se elimina de todas las casillas fuera de ambos conjuntos que ven todos los Z de los dos conjuntos.",
-      "spot": "Empieza con conjuntos pequeños, como las casillas bivalor, encuentra dos que compartan dos números y luego comprueba si las casillas de uno de esos números se ven todas entre sí."
+      "what": "Zwei ALS (fast gesperrte Mengen), jedes innerhalb einer Einheit und ohne gemeinsames Feld, enthalten beide zwei Ziffern X und Z, und jedes X im einen sieht jedes X im anderen.",
+      "why": "X kann nicht in beiden Mengen gesetzt werden, also bleibt mindestens eine Menge mit gleich vielen Kandidaten wie Feldern übrig und muss Z enthalten. Darum wird Z aus jedem Feld außerhalb beider Mengen gestrichen, das jedes Z in beiden Mengen sieht.",
+      "spot": "Beginne mit kleinen Mengen wie bivalenten Feldern, finde zwei, die zwei Ziffern teilen, und prüfe dann, ob die Felder einer Ziffer einander alle sehen."
     },
     "ALS_XY_WING": {
-      "what": "Tres conjuntos casi bloqueados que no se solapan: cada X de la bisagra ve cada X de un ala, cada Y de la bisagra ve cada Y de la otra, y ambas alas contienen otro número Z.",
-      "why": "A la bisagra solo le puede faltar un número, así que contiene X o Y, lo que elimina ese número del ala correspondiente, que se convierte en un conjunto bloqueado que contiene Z. Por eso Z se elimina de cualquier casilla fuera de los tres conjuntos que vea todos los Z de ambas alas.",
-      "spot": "Imagina un XY-Wing cuyas casillas se han convertido en conjuntos: encuentra una bisagra unida a dos alas por números distintos y luego busca un Z común."
+      "what": "Drei ALS (fast gesperrte Mengen) ohne Überschneidung: Jedes X im Scharnier sieht jedes X im einen Flügel, jedes Y im Scharnier jedes Y im anderen, und beide Flügel enthalten eine weitere Ziffer Z.",
+      "why": "Dem Scharnier kann nur eine Ziffer fehlen, also enthält es X oder Y und streicht diese Ziffer aus dem passenden Flügel, der so zu einer gesperrten Menge mit Z wird. Darum wird Z aus jedem Feld außerhalb aller drei Mengen gestrichen, das jedes Z in beiden Flügeln sieht.",
+      "spot": "Stell dir einen XY-Wing vor, dessen Felder zu Mengen gewachsen sind: Finde ein Scharnier, das über verschiedene Ziffern mit zwei Flügeln verbunden ist, und suche dann ein gemeinsames Z."
     },
     "ALS_XY_CHAIN": {
-      "what": "Cuatro conjuntos casi bloqueados forman una cadena: los conjuntos contiguos comparten un número de unión cuyas casillas se ven todas entre sí, cada conjunto intermedio usa dos números de unión distintos, y ambos extremos contienen otro número Z.",
-      "why": "Si un extremo no tiene Z, queda bloqueado y coloca su número de unión, lo que elimina ese número del conjunto siguiente, y así sucesivamente hasta que el extremo opuesto debe colocar Z. Por eso Z se elimina de cualquier casilla fuera de la cadena que vea todos los Z de ambos extremos.",
-      "spot": "Construye la cadena enlace a enlace con conjuntos pequeños, como las casillas bivalor, y tras tres enlaces comprueba si ambos extremos comparten un candidato."
+      "what": "Vier ALS (fast gesperrte Mengen) bilden eine Kette: Nachbarn teilen eine verbindende Ziffer, deren Felder einander alle sehen, die zwei Verbindungen jeder mittleren Menge unterscheiden sich, und beide Enden enthalten eine weitere Ziffer Z.",
+      "why": "Fehlt einem Ende Z, wird es gesperrt und setzt seine verbindende Ziffer, die aus der nächsten Menge gestrichen wird, und so weiter, bis das ferne Ende Z setzen muss. Darum wird Z aus jedem Feld außerhalb der Kette gestrichen, das jedes Z in beiden Enden sieht.",
+      "spot": "Baue die Kette Link für Link aus kleinen Mengen wie bivalenten Feldern auf und prüfe nach drei Links, ob beide Enden einen Kandidaten teilen."
     },
     "AIC": {
-      "what": "Una cadena de candidatos, que puede mezclar números, cuyos enlaces alternan fuerte, débil, fuerte y así sucesivamente, y que empieza y termina con un enlace fuerte.",
-      "why": "Si un extremo es falso, los enlaces obligan a que el otro sea verdadero, así que al menos un extremo es verdadero. Se elimina cualquier candidato enlazado débilmente con ambos extremos, ya sea por compartir casilla o por ser el mismo número en casillas que se ven.",
-      "spot": "Los pares conjugados y las casillas bivalor dan los enlaces fuertes: únelos donde dos candidatos compartan casilla, o compartan número y unidad."
+      "what": "Eine Kette aus Kandidaten, auch verschiedener Ziffern, deren Links stark, schwach, stark und so weiter abwechseln und die mit einem Strong Link beginnt und endet.",
+      "why": "Ist ein Ende falsch, erzwingen die Links, dass das andere wahr ist, also ist mindestens ein Ende wahr. Jeder Kandidat, der mit beiden Enden durch einen Weak Link verbunden ist, wird gestrichen, ob über ein gemeinsames Feld oder über dieselbe Ziffer in Feldern, die einander sehen.",
+      "spot": "Conjugate Pairs und bivalente Felder liefern die Strong Links: Verbinde sie, wo zwei Kandidaten ein Feld teilen oder eine Ziffer und eine Einheit."
     },
     "AIC_GROUPED": {
-      "what": "Una AIC con al menos un nodo agrupado, formado por dos o tres casillas con el candidato X en una caja y en una fila o columna, que es verdadero si cualquiera de ellas es X.",
-      "why": "Un grupo y otro nodo de X tienen un enlace fuerte cuando juntos son las únicas posiciones de X en una unidad, y un enlace débil cuando todas sus casillas se ven entre sí. Al menos un extremo de la cadena es verdadero, así que se elimina cualquier candidato enlazado débilmente con ambos extremos.",
-      "spot": "Cuando una cadena se atasque en una unidad con tres posiciones para X, comprueba si dos de ellas forman un grupo, lo que recupera un enlace fuerte."
+      "what": "Eine Alternating Inference Chain mit mindestens einem Gruppenknoten: zwei oder drei Felder mit dem Kandidaten X in einem Block und einer Zeile oder Spalte, wahr, wenn eines davon X wird.",
+      "why": "Eine Gruppe und ein anderer Knoten für X sind durch einen Strong Link verbunden, wenn sie zusammen die einzigen Plätze für X in einer Einheit sind, durch einen Weak Link, wenn alle ihre Felder einander sehen. Mindestens ein Kettenende ist wahr, also wird jeder Kandidat gestrichen, der mit beiden Enden durch einen Weak Link verbunden ist.",
+      "spot": "Bleibt eine Kette an einer Einheit mit drei Plätzen für X stecken, prüfe, ob zwei davon eine Gruppe bilden, die wieder einen Strong Link ergibt."
     },
     "AIC_ALS": {
-      "what": "Una AIC que usa un ALS como enlace fuerte entre dos de sus números: si X no está en ningún lugar del ALS, Y tiene que estar en alguna parte de él.",
-      "why": "Sin X, el ALS tiene N candidatos para N casillas, así que se colocan todos, Y incluido. Al menos un extremo es verdadero, lo que elimina los candidatos enlazados débilmente con ambos: un número del ALS tiene un enlace débil con ese número en las casillas de fuera que ven todas las casillas del ALS que lo contienen.",
-      "spot": "Una casilla bivalor ya da un enlace fuerte, así que fíjate después en dos casillas de una unidad que tengan entre las dos tres candidatos."
+      "what": "Eine Alternating Inference Chain, die ein ALS als Strong Link zwischen zwei seiner Ziffern nutzt: Ist X nirgends im ALS, muss Y irgendwo darin sein.",
+      "why": "Ohne X hat das ALS N Kandidaten für N Felder, also werden alle gesetzt, Y eingeschlossen. Mindestens ein Ende ist wahr, was Kandidaten streicht, die mit beiden durch einen Weak Link verbunden sind: Eine Ziffer des ALS hat einen Weak Link zu derselben Ziffer in Feldern außerhalb, die jedes ALS-Feld mit dieser Ziffer sehen.",
+      "spot": "Ein bivalentes Feld liefert schon einen Strong Link, also sieh dir als Nächstes zwei Felder einer Einheit an, die zusammen drei Kandidaten haben."
     },
     "DEATH_BLOSSOM": {
-      "what": "Cada candidato de una casilla tallo tiene su propio pétalo, un conjunto casi bloqueado que solo contiene ese candidato en casillas que ven el tallo; cada pétalo contiene Z, que el tallo no tiene.",
-      "why": "Tome el tallo el número que tome, ese número se elimina de su pétalo, que se convierte en un conjunto bloqueado y debe contener Z. Por eso Z se elimina de cualquier casilla fuera del tallo y los pétalos que vea todos los Z de todos los pétalos.",
-      "spot": "Empieza en una casilla con dos o tres candidatos y luego busca cerca un conjunto pequeño por cada candidato, todos con algún otro número en común."
+      "what": "Jeder Kandidat eines Stielfelds hat ein eigenes Blütenblatt, ein ALS (fast gesperrte Menge), das diesen Kandidaten nur in Feldern hat, die den Stiel sehen; jedes Blütenblatt enthält Z, das dem Stiel fehlt.",
+      "why": "Welche Ziffer der Stiel auch annimmt, sie wird aus ihrem Blütenblatt gestrichen, das so zu einer gesperrten Menge wird und Z enthalten muss. Darum wird Z aus jedem Feld außerhalb von Stiel und Blütenblättern gestrichen, das jedes Z in jedem Blütenblatt sieht.",
+      "spot": "Geh von einem Feld mit zwei oder drei Kandidaten aus und suche in der Nähe nach einer kleinen Menge pro Kandidat, die alle eine weitere Ziffer teilen."
     },
     "FRANKEN_X_WING": {
-      "what": "Dos unidades base (filas o cajas) sin candidatos para X en común tienen todos sus candidatos X en dos unidades de cobertura (columnas o cajas) que tampoco comparten ninguno, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada unidad base coloca X una vez, en casillas distintas, y cada unidad de cobertura solo admite un X, así que las dos unidades de cobertura reciben el suyo de la base. Elimina X de todas las casillas de las unidades de cobertura que están fuera de las unidades base.",
-      "spot": "Filtra por X y compara dos filas o cajas con dos columnas o cajas: al menos una de las cuatro unidades tiene que ser una caja."
+      "what": "Zwei Basiseinheiten (Zeilen oder Blöcke) teilen keinen Kandidaten für X, und alle ihre Kandidaten X liegen in zwei Deckeinheiten (Spalten oder Blöcke), die keinen teilen, oder mit Zeilen und Spalten vertauscht.",
+      "why": "Jede Basiseinheit setzt X einmal, in getrennten Feldern, und jede Deckeinheit hat Platz für ein X, also bekommen beide Deckeinheiten ihres aus der Basis. Streiche X aus jedem Feld der Deckeinheiten, das außerhalb der Basiseinheiten liegt.",
+      "spot": "Filtere nach X und teste zwei Zeilen oder Blöcke gegen zwei Spalten oder Blöcke: Mindestens eine der vier Einheiten muss ein Block sein."
     },
     "FRANKEN_SWORDFISH": {
-      "what": "Tres unidades base (filas o cajas) sin candidatos para X en común tienen todos sus candidatos X en tres unidades de cobertura (columnas o cajas) que tampoco comparten ninguno, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada unidad base coloca X una vez, en casillas distintas, y cada unidad de cobertura solo admite un X, así que las tres unidades de cobertura reciben el suyo de la base. Elimina X de todas las casillas de las unidades de cobertura que están fuera de las unidades base.",
-      "spot": "Filtra por X y compara tres filas o cajas con tres columnas o cajas: al menos una de las seis unidades tiene que ser una caja."
+      "what": "Drei Basiseinheiten (Zeilen oder Blöcke) teilen keinen Kandidaten für X, und alle ihre Kandidaten X liegen in drei Deckeinheiten (Spalten oder Blöcke), die keinen teilen, oder mit Zeilen und Spalten vertauscht.",
+      "why": "Jede Basiseinheit setzt X einmal, in getrennten Feldern, und jede Deckeinheit hat Platz für ein X, also bekommen alle drei Deckeinheiten ihres aus der Basis. Streiche X aus jedem Feld der Deckeinheiten, das außerhalb der Basiseinheiten liegt.",
+      "spot": "Filtere nach X und teste drei Zeilen oder Blöcke gegen drei Spalten oder Blöcke: Mindestens eine der sechs Einheiten muss ein Block sein."
     },
     "FIREWORKS": {
-      "what": "Tres números que faltan en una fila y en una columna y cuyos candidatos en esas dos unidades, fuera de la caja donde se cruzan, están todos en una única casilla ala de cada una.",
-      "why": "Cada número está en un ala o, si no, dentro de la caja tanto en la fila como en la columna, y eso solo puede ser la casilla donde se cruzan. Por tanto, tres números ocupan estas tres casillas, que pierden todos los candidatos salvo esos tres números.",
-      "spot": "Revisa una fila y una columna que se cruzan en una caja en busca de números cuyos candidatos fuera de esa caja estén en una sola casilla de cada una."
+      "what": "Drei Ziffern, die in einer Zeile und einer Spalte fehlen und deren Kandidaten in diesen zwei Einheiten außerhalb des Blocks, in dem sie sich kreuzen, alle in je einem Flügelfeld liegen.",
+      "why": "Jede Ziffer steht in einem Flügel oder sonst für Zeile und Spalte zugleich im Block, und das kann nur das Feld sein, in dem sie sich kreuzen. Drei Ziffern füllen also diese drei Felder, die alle Kandidaten außer diesen drei Ziffern verlieren.",
+      "spot": "Durchsuche eine Zeile und eine Spalte, die sich in einem Block kreuzen, nach Ziffern, deren Kandidaten außerhalb dieses Blocks in je einem einzigen Feld liegen."
     },
     "TRIDAGON": {
-      "what": "Cuatro cajas que forman un rectángulo tienen cada una tres casillas en diagonal, con una caja inclinada en sentido contrario a las otras tres; solo una casilla, la guardiana, tiene candidatos además de X, Y y Z.",
-      "why": "Doce casillas así nunca pueden rellenarse todas con X, Y y Z sin repetir un número en alguna fila, columna o caja. Por eso la guardiana debe tomar uno de sus otros candidatos, y X, Y y Z se eliminan de ella.",
-      "spot": "Busca cuatro cajas llenas de los mismos tres candidatos; las diagonales pueden dar la vuelta por el borde de la caja, avanzando a la derecha o a la izquierda según bajan."
+      "what": "Vier Blöcke, die ein Rechteck bilden, haben je drei Felder auf einer Diagonale, die in einem Block andersherum geneigt ist als in den anderen drei; nur ein Feld, der Wächter, hat Kandidaten außer X, Y, Z.",
+      "why": "Zwölf solche Felder lassen sich nie alle mit X, Y und Z füllen, ohne eine Ziffer in irgendeiner Zeile, Spalte oder einem Block zu wiederholen. Also muss der Wächter einen seiner anderen Kandidaten annehmen, und X, Y und Z werden aus ihm gestrichen.",
+      "spot": "Suche vier Blöcke voller derselben drei Kandidaten; Diagonalen dürfen über den Blockrand umlaufen und rücken nach unten hin nach rechts oder links."
     },
     "SK_LOOP": {
-      "what": "Cuatro casillas resueltas que forman un rectángulo en cuatro cajas; sus filas y columnas dentro de esas cajas dan ocho parejas de casillas, cada una con cuatro candidatos, dos compartidos con cada pareja contigua.",
-      "why": "Las parejas contiguas comparten una caja, fila o columna, así que cada número compartido solo cabe una vez en sus cuatro casillas. Ocho enlaces así llenan como mucho dieciséis casillas, justo el tamaño del bucle, así que cada número compartido se usa y se elimina del resto de esa unidad.",
-      "spot": "Busca cuatro casillas resueltas que formen un rectángulo en cuatro cajas, cada una con las demás casillas de su fila y su columna dentro de la caja aún sin resolver."
+      "what": "Vier gelöste Felder bilden ein Rechteck in vier Blöcken; ihre Zeilen und Spalten innerhalb dieser Blöcke ergeben acht Feldpaare mit je vier Kandidaten, von denen zwei mit jedem Nachbarpaar geteilt werden.",
+      "why": "Benachbarte Paare teilen einen Block, eine Zeile oder Spalte, also passt jede geteilte Ziffer nur einmal in ihre vier Felder. Acht solche Links füllen höchstens sechzehn Felder, genau die Größe der Schleife, also wird jede geteilte Ziffer verwendet und aus dem Rest dieser Einheit gestrichen.",
+      "spot": "Suche vier gelöste Felder, die ein Rechteck über vier Blöcke bilden, jedes mit Zeile und Spalte innerhalb seines Blocks sonst ungelöst."
     },
     "ALIGNED_PAIR_EXCLUSION": {
-      "what": "Dos casillas que se ven, junto con uno o más conjuntos casi bloqueados, casillas bivalor incluidas, en los que todas las casillas ven a ambas.",
-      "why": "Las dos casillas no pueden tener el mismo número, ni dos números que sean ambos candidatos de uno de esos ALS, porque le faltaría un número. Un candidato de cualquiera de las dos casillas se elimina cuando todas sus combinaciones con los candidatos de la otra casilla quedan descartadas.",
-      "spot": "Elige dos casillas de la misma unidad con pocos candidatos y luego busca casillas bivalor o ALS pequeños que ambas casillas vean."
+      "what": "Zwei Felder, die einander sehen, zusammen mit einem oder mehreren ALS (fast gesperrte Mengen), bivalente Felder eingeschlossen, in denen jedes Feld beide der zwei Felder sieht.",
+      "why": "Die zwei Felder können weder dieselbe Ziffer enthalten noch zwei Ziffern, die beide Kandidaten eines solchen ALS sind, denn dann fehlte ihm eine Ziffer. Ein Kandidat eines der beiden Felder wird gestrichen, wenn alle seine Paarungen mit den Kandidaten des anderen Felds ausgeschlossen sind.",
+      "spot": "Wähle zwei Felder derselben Einheit mit wenigen Kandidaten und suche dann bivalente Felder oder kleine ALS, die von beiden gesehen werden."
     },
     "EXOCET": {
-      "what": "En una fila o columna, dos casillas base de una misma caja tienen entre ambas tres o cuatro candidatos; cada una de sus otras dos cajas tiene una casilla objetivo que no ve ninguna casilla base ni el otro objetivo.",
-      "why": "Cuando cada número base, una vez colocado en una casilla base, queda forzado también en un objetivo, los objetivos contienen los dos números de la base. Los objetivos pierden todo candidato que no sea un número base, y los números base que no aparecen en ninguno de los dos objetivos se eliminan de las dos casillas base.",
-      "spot": "Empieza por dos casillas de una misma caja y fila o columna con tres o cuatro candidatos, y luego sigue cada número por separado desde la base hasta los objetivos."
+      "what": "Entlang einer Zeile oder Spalte haben zwei Basisfelder in einem Block zusammen drei oder vier Kandidaten; ihre anderen zwei Blöcke haben je ein Zielfeld, das weder die Basis noch das andere Zielfeld sieht.",
+      "why": "Wenn jede Basisziffer, sobald sie in ein Basisfeld gesetzt ist, auch in ein Zielfeld gezwungen wird, enthalten die Zielfelder die zwei Ziffern der Basis. Zielfelder verlieren jeden Kandidaten, der keine Basisziffer ist, und Basisziffern, die in beiden Zielfeldern fehlen, verschwinden aus beiden Basisfeldern.",
+      "spot": "Geh von zwei Feldern in einem Block und einer Zeile oder Spalte mit drei oder vier Kandidaten aus und verfolge dann jede Ziffer einzeln von der Basis zu den Zielfeldern."
     },
     "DOUBLE_EXOCET": {
-      "what": "Dos Exocets válidos cuyas parejas base están en cajas distintas de la misma fila o columna, y cada pareja tiene entre sus dos casillas los mismos cuatro candidatos.",
-      "why": "Las cuatro casillas base comparten una fila o columna y solo tienen esos cuatro candidatos, así que entre todas toman los cuatro números. Por tanto, esos números se eliminan de todas las demás casillas de esa fila o columna, además de las eliminaciones propias de cada Exocet.",
-      "spot": "Después de encontrar un Exocet, busca en otra caja de la misma fila o columna una segunda pareja base con los mismos cuatro candidatos."
+      "what": "Zwei gültige Exocets, deren Basispaare in verschiedenen Blöcken derselben Zeile oder Spalte liegen, wobei jedes Paar in seinen zwei Feldern zusammen dieselben vier Kandidaten hat.",
+      "why": "Die vier Basisfelder teilen eine Zeile oder Spalte und haben nur diese vier Kandidaten, also nehmen sie zusammen alle vier Ziffern an. Diese Ziffern werden daher aus jedem anderen Feld dieser Zeile oder Spalte gestrichen, zusätzlich zu den eigenen Eliminierungen jedes Exocets.",
+      "spot": "Hast du einen Exocet gefunden, prüfe dieselbe Zeile oder Spalte in einem anderen Block auf ein zweites Basispaar mit denselben vier Kandidaten."
     },
     "PATTERN_OVERLAY": {
-      "what": "Se enumeran todos los patrones completos de un número X: nueve casillas, una en cada fila, columna y caja, que incluyen todos los X ya colocados y, por lo demás, solo casillas con el candidato X.",
-      "why": "En la solución, las nueve casillas que contienen X forman exactamente uno de estos patrones. Un candidato X que no está en ningún patrón se elimina, y una casilla vacía que está en todos los patrones tiene que ser X.",
-      "spot": "Elige un número que ya esté colocado varias veces y al que le queden pocos candidatos, para que solo haya que escribir un puñado de patrones completos."
+      "what": "Jedes vollständige Muster für eine Ziffer X wird aufgelistet: neun Felder, eines in jeder Zeile, Spalte und jedem Block, die jedes gesetzte X enthalten und sonst nur Felder mit dem Kandidaten X.",
+      "why": "In der Lösung bilden die neun Felder mit X genau eines dieser Muster. Ein Kandidat X, der in keinem Muster liegt, wird gestrichen, und ein leeres Feld, das in jedem Muster liegt, muss X sein.",
+      "spot": "Wähle eine Ziffer, von der schon mehrere gesetzt und nur wenige Kandidaten übrig sind, sodass nur eine Handvoll vollständiger Muster aufzuschreiben bleibt."
     },
     "FORCING_CHAIN": {
-      "what": "Se sigue una suposición, o cada una de un conjunto de suposiciones que cubre todos los casos, como todos los candidatos de una casilla, a través de los pasos que fuerza.",
-      "why": "Una de las suposiciones de un conjunto que cubre todos los casos tiene que ser verdadera, así que cualquier colocación o eliminación que fuercen todas ellas es segura. Una suposición que lleva a una contradicción es falsa: un candidato supuesto verdadero se elimina, y uno supuesto falso se coloca.",
-      "spot": "Empieza donde haya menos opciones, una casilla bivalor o un par conjugado, y anota cada recorrido con su propio color para compararlos."
+      "what": "Eine Annahme, oder jede von mehreren Annahmen, die zusammen alle Fälle abdecken, etwa alle Kandidaten eines Felds, wird durch die Schritte verfolgt, die sie erzwingt.",
+      "why": "Von mehreren Annahmen, die alle Fälle abdecken, muss eine wahr sein, also ist jedes Setzen und jede Eliminierung, die jede von ihnen erzwingt, sicher. Eine Annahme, die zu einem Widerspruch führt, ist falsch: Ein als wahr angenommener Kandidat wird gestrichen, ein als falsch angenommener gesetzt.",
+      "spot": "Beginne dort, wo die Auswahl am kleinsten ist, bei einem bivalenten Feld oder einem Conjugate Pair, und notiere jeden Durchlauf in einer eigenen Farbe, um sie zu vergleichen."
     },
     "DIGIT_FORCING_CHAIN": {
-      "what": "Se sigue un candidato en los dos sentidos, una vez suponiéndolo verdadero y otra falso, colocando cada vez los únicos desnudos y ocultos que resultan, y se comparan los dos resultados.",
-      "why": "El candidato es verdadero o falso, así que todo aquello en lo que coinciden ambos recorridos es seguro: un número que los dos colocan en la misma casilla se coloca, y un candidato que los dos quitan se elimina. Si el recorrido en que se supone falso acaba en una contradicción, se coloca el propio candidato.",
-      "spot": "Empieza por un candidato de una casilla bivalor o de un par conjugado, porque ahí el recorrido en que es falso también fuerza una colocación inmediata."
+      "what": "Ein Kandidat wird in beide Richtungen verfolgt, einmal als wahr und einmal als falsch angenommen, wobei jedes Mal die folgenden Nackten und Versteckten Singles gesetzt werden, und die zwei Ergebnisse werden verglichen.",
+      "why": "Der Kandidat ist entweder wahr oder falsch, also ist sicher, worin beide Durchläufe übereinstimmen: Eine Ziffer, die beide in dasselbe Feld setzen, wird gesetzt, ein Kandidat, den beide streichen, wird gestrichen. Endet der Durchlauf mit der Annahme falsch in einem Widerspruch, wird der Kandidat selbst gesetzt.",
+      "spot": "Beginne mit einem Kandidaten in einem bivalenten Feld oder einem Conjugate Pair, denn dort setzt auch der Durchlauf mit der Annahme falsch sofort eine Ziffer."
     },
     "NISHIO_FORCING_CHAIN": {
-      "what": "Se supone que un candidato es verdadero, y los únicos que fuerza acaban en una contradicción: una casilla vacía sin candidatos, o una unidad sin sitio para un número que le falta.",
-      "why": "Cada único desnudo u oculto del recorrido es una consecuencia segura de la suposición, así que la contradicción demuestra que la suposición es falsa. Se elimina el candidato supuesto, y no se conserva nada más del recorrido.",
-      "spot": "Prueba un candidato X cuya casilla vea varias casillas bivalor que contengan X, porque suponerlo verdadero convierte cada una de ellas en un único desnudo."
+      "what": "Ein Kandidat wird als wahr angenommen, und die Singles, die er erzwingt, enden in einem Widerspruch: einem leeren Feld ohne Kandidaten oder einer Einheit ohne Platz für eine Ziffer, die ihr fehlt.",
+      "why": "Jeder Nackte oder Versteckte Single im Durchlauf ist eine sichere Folge der Annahme, also beweist der Widerspruch, dass die Annahme falsch ist. Der angenommene Kandidat wird gestrichen, und sonst wird nichts aus dem Durchlauf behalten.",
+      "spot": "Teste einen Kandidaten X, dessen Feld mehrere bivalente Felder mit X sieht, denn nimmst du ihn als wahr an, wird jedes davon zu einem Nackten Single."
     },
     "CELL_FORCING_CHAIN": {
-      "what": "Se supone verdadero, por turnos, cada candidato de una casilla, colocando cada vez los únicos desnudos y ocultos que resultan, y se comparan los resultados.",
-      "why": "La casilla tiene que contener uno de sus candidatos, así que uno de los recorridos sigue el caso verdadero. Un número que todos los recorridos colocan en la misma casilla se coloca, y un candidato que todos quitan se elimina.",
-      "spot": "Elige una casilla con dos o tres candidatos que vea casillas bivalor que compartan esos candidatos, para que cada suposición desencadene una serie de únicos."
+      "what": "Jeder Kandidat eines Felds wird nacheinander als wahr angenommen, wobei jedes Mal die folgenden Nackten und Versteckten Singles gesetzt werden, und die Ergebnisse werden verglichen.",
+      "why": "Das Feld muss einen seiner Kandidaten enthalten, also folgt einer der Durchläufe dem wahren Fall. Eine Ziffer, die jeder Durchlauf in dasselbe Feld setzt, wird gesetzt, und ein Kandidat, den jeder Durchlauf streicht, wird gestrichen.",
+      "spot": "Wähle ein Feld mit zwei oder drei Kandidaten, das bivalente Felder mit diesen Kandidaten sieht, sodass jede Annahme eine Folge von Singles auslöst."
     },
     "UNIT_FORCING_CHAIN": {
-      "what": "Se supone verdadera, por turnos, cada posición de un número X en una unidad, colocando cada vez los únicos desnudos y ocultos que resultan, y se comparan los resultados.",
-      "why": "X tiene que ir en algún lugar de la unidad, así que uno de los recorridos sigue el caso verdadero. Un número que todos los recorridos colocan en la misma casilla se coloca, y un candidato que todos quitan se elimina.",
-      "spot": "Empieza con un par conjugado, que solo necesita dos recorridos, y luego prueba números a los que les queden tres posiciones en una unidad."
+      "what": "Jeder Platz für eine Ziffer X in einer Einheit wird nacheinander als wahr angenommen, wobei jedes Mal die folgenden Nackten und Versteckten Singles gesetzt werden, und die Ergebnisse werden verglichen.",
+      "why": "X muss irgendwo in die Einheit, also folgt einer der Durchläufe dem wahren Fall. Eine Ziffer, die jeder Durchlauf in dasselbe Feld setzt, wird gesetzt, und ein Kandidat, den jeder Durchlauf streicht, wird gestrichen.",
+      "spot": "Beginne mit einem Conjugate Pair, das nur zwei Durchläufe braucht, und versuche dann Ziffern mit drei verbleibenden Plätzen in einer Einheit."
     },
     "FORCING_NET": {
-      "what": "Se supone que un candidato es verdadero y se sigue a través de candidatos bloqueados además de únicos desnudos y ocultos, donde cualquier paso puede apoyarse en varios anteriores, hasta que aparece una contradicción.",
-      "why": "Cada paso es una consecuencia segura de la suposición, así que una contradicción, sea una casilla vacía sin candidatos o una unidad sin sitio para un número, demuestra que la suposición es falsa. Solo se elimina el candidato supuesto.",
-      "spot": "Cuando los únicos se atasquen sin llegar a una contradicción, busca un número que en alguna unidad esté limitado a las casillas donde una caja se cruza con una fila o columna."
+      "what": "Ein Kandidat wird als wahr angenommen und über Locked Candidates sowie Nackte und Versteckte Singles verfolgt, wobei jeder Schritt auf mehrere frühere zurückgreifen kann, bis ein Widerspruch auftritt.",
+      "why": "Jeder Schritt ist eine sichere Folge der Annahme, also beweist ein Widerspruch, ein leeres Feld ohne Kandidaten oder eine Einheit ohne Platz für eine Ziffer, dass die Annahme falsch ist. Nur der angenommene Kandidat wird gestrichen.",
+      "spot": "Wenn die Singles ohne Widerspruch stocken, suche eine Ziffer, die in einer Einheit auf die Felder beschränkt ist, in denen ein Block eine Zeile oder Spalte kreuzt."
     },
     "BRUTE_FORCE": {
-      "what": "Sin ningún patrón: se prueban números en las casillas vacías uno tras otro, retrocediendo en cada callejón sin salida, hasta llenar toda la cuadrícula.",
-      "why": "Una cuadrícula llena sin romper ninguna regla es una solución, y un sudoku válido tiene exactamente una. Se coloca en una casilla vacía un número de esa solución, sin ningún razonamiento que un jugador pueda seguir.",
-      "spot": "No hay nada que buscar: si tienes que adivinar a mano, elige una casilla bivalor y apunta desde dónde empezaste a adivinar."
+      "what": "Kein Muster: Ziffern werden in den leeren Feldern eine nach der anderen ausprobiert, mit einem Schritt zurück an jeder Sackgasse, bis das ganze Gitter gefüllt ist.",
+      "why": "Ein Gitter, das ohne Regelverstoß gefüllt ist, ist eine Lösung, und ein gültiges Sudoku hat genau eine. Eine Ziffer aus dieser Lösung wird in ein leeres Feld gesetzt, ohne eine Begründung, der ein Spieler folgen könnte.",
+      "spot": "Hier gibt es nichts zu entdecken: Wenn du von Hand raten musst, wähle ein bivalentes Feld und notiere, wo das Raten begann."
     }
   },
   "techAka": {
     "FULL_HOUSE": [
-      "Último número",
-      "Última casilla libre"
+      "Volles Haus",
+      "Letzte Ziffer"
     ],
     "NAKED_SINGLE": [
-      "Candidato único",
-      "Último número posible"
+      "Nackte Einzelzahl",
+      "Nackter Einer"
     ],
     "HIDDEN_SINGLE": [
-      "Última casilla restante"
+      "Versteckte Einzelzahl",
+      "Versteckter Einer"
+    ],
+    "LOCKED_TRIPLE": [
+      "Gesperrte Dreiergruppe"
     ],
     "LOCKED_CANDIDATES_1": [
-      "Par puntero",
-      "Trío puntero"
+      "Block-Zeilen-Interaktion"
     ],
     "LOCKED_CANDIDATES_2": [
-      "Reducción caja-línea"
+      "Zeilen-Block-Interaktion"
     ],
-    "NAKED_PAIR": [
-      "Pareja desnuda"
+    "NAKED_PAIR": [],
+    "NAKED_TRIPLE": [
+      "Nackte Dreiergruppe"
     ],
-    "HIDDEN_PAIR": [
-      "Pareja oculta"
+    "HIDDEN_PAIR": [],
+    "HIDDEN_TRIPLE": [
+      "Versteckte Dreiergruppe"
+    ],
+    "NAKED_QUADRUPLE": [
+      "Nackte Vierergruppe"
+    ],
+    "HIDDEN_QUADRUPLE": [
+      "Versteckte Vierergruppe"
     ],
     "X_WING": [
-      "Ala X"
+      "Kreuzflügler"
     ],
     "SWORDFISH": [
-      "Pez espada"
+      "Schwertfisch"
+    ],
+    "JELLYFISH": [
+      "Qualle"
     ],
     "REMOTE_PAIR": [
-      "Par remoto"
+      "Entfernte Paare"
+    ],
+    "BUG_PLUS_1": [
+      "Zweiwertiges Zifferngrab + 1"
     ],
     "SKYSCRAPER": [
-      "Rascacielos"
+      "Wolkenkratzer"
     ],
     "TWO_STRING_KITE": [
-      "Cometa de dos cuerdas"
+      "Papierdrache",
+      "Drachen"
+    ],
+    "TURBOT_FISH": [
+      "Steinbutt"
     ],
     "EMPTY_RECTANGLE": [
-      "Rectángulo vacío"
+      "Leeres Rechteck"
+    ],
+    "UNIQUENESS_1": [
+      "Ausschluss-Rechteck Typ 1",
+      "Verbotenes Rechteck Typ 1"
+    ],
+    "UNIQUENESS_2": [
+      "Ausschluss-Rechteck Typ 2",
+      "Verbotenes Rechteck Typ 2"
+    ],
+    "UNIQUENESS_3": [
+      "Ausschluss-Rechteck Typ 3",
+      "Verbotenes Rechteck Typ 3"
+    ],
+    "UNIQUENESS_4": [
+      "Ausschluss-Rechteck Typ 4",
+      "Verbotenes Rechteck Typ 4"
+    ],
+    "UNIQUENESS_5": [
+      "Ausschluss-Rechteck Typ 5",
+      "Verbotenes Rechteck Typ 5"
+    ],
+    "UNIQUENESS_6": [
+      "Ausschluss-Rechteck Typ 6",
+      "Verbotenes Rechteck Typ 6"
+    ],
+    "HIDDEN_RECTANGLE": [
+      "Verstecktes Rechteck"
+    ],
+    "AVOIDABLE_RECTANGLE_1": [
+      "Vermeidbares Rechteck Typ 1"
+    ],
+    "AVOIDABLE_RECTANGLE_2": [
+      "Vermeidbares Rechteck Typ 2"
     ],
     "FINNED_X_WING": [
-      "X-Wing con aletas"
+      "X-Wing mit Flossen"
     ],
-    "SASHIMI_X_WING": [
-      "X-Wing sashimi"
-    ],
+    "SASHIMI_X_WING": [],
     "FINNED_SWORDFISH": [
-      "Swordfish con aletas"
+      "Swordfish mit Flossen"
     ],
-    "SASHIMI_SWORDFISH": [
-      "Swordfish sashimi"
-    ],
+    "SASHIMI_SWORDFISH": [],
     "FINNED_JELLYFISH": [
-      "Jellyfish con aletas"
+      "Jellyfish mit Flossen"
     ],
-    "SASHIMI_JELLYFISH": [
-      "Jellyfish sashimi"
-    ],
+    "SASHIMI_JELLYFISH": [],
     "SIMPLE_COLORS": [
-      "coloreado",
-      "coloreado simple"
+      "Einfaches Färben",
+      "Färben"
     ],
     "MULTI_COLORS": [
-      "coloreado múltiple"
+      "Mehrfaches Färben"
     ],
-    "MEDUSA_3D": [
-      "Medusa 3D"
-    ],
+    "MEDUSA_3D": [],
     "X_CHAIN": [
-      "cadena X"
+      "Einerkette",
+      "X-Kette"
     ],
-    "X_CYCLES": [
-      "ciclo X"
-    ],
+    "X_CYCLES": [],
     "XY_CHAIN": [
-      "cadena XY"
+      "Zweierkette",
+      "XY-Kette"
     ],
     "NICE_LOOP": [
-      "bucle continuo",
-      "bucle discontinuo"
+      "Nette Schleife",
+      "Kontinuierliche Nice Loop",
+      "Diskontinuierliche Nice Loop"
     ],
-    "AIC": [
-      "cadena de inferencias alternas"
+    "ALS_XY_CHAIN": [
+      "ALS-Kette"
+    ],
+    "AIC": [],
+    "DEATH_BLOSSOM": [
+      "Todesblüte"
     ],
     "PATTERN_OVERLAY": [
-      "superposición de patrones",
-      "plantillas"
+      "Schablonen"
     ],
     "FORCING_CHAIN": [
-      "cadena forzada"
+      "Zwangskette"
     ],
     "FORCING_NET": [
-      "red forzada"
+      "Zwangsnetz"
     ],
     "BRUTE_FORCE": [
-      "ensayo y error",
-      "prueba y error"
+      "Ausprobieren"
     ]
   },
   "kin": {
     "FULL_HOUSE": [
-      "único desnudo y oculto a la vez"
+      "Nackter und Versteckter Single zugleich"
     ],
     "NAKED_SINGLE": [
-      "subconjunto desnudo de tamaño uno"
+      "nackte Untermenge der Größe eins"
     ],
     "HIDDEN_SINGLE": [
-      "pez de tamaño 1",
-      "subconjunto oculto de tamaño uno"
+      "1-Fisch",
+      "versteckte Untermenge der Größe eins"
     ],
     "LOCKED_PAIR": [
-      "Par desnudo que limpia dos unidades"
+      "Nacktes Paar, das zwei Einheiten bereinigt"
     ],
     "LOCKED_TRIPLE": [
-      "Trío desnudo que limpia dos unidades"
+      "Nackter Dreier, der zwei Einheiten bereinigt"
     ],
     "LOCKED_CANDIDATES_1": [
-      "pez de tamaño 1: caja sobre línea"
+      "1-Fisch: Block auf Linie"
     ],
     "LOCKED_CANDIDATES_2": [
-      "Reducción caja-línea",
-      "pez de tamaño 1: línea sobre caja"
+      "Zeilen-Block-Interaktion",
+      "1-Fisch: Linie auf Block"
     ],
     "NAKED_PAIR": [
-      "la otra cara de un subconjunto oculto",
-      "en una línea: X-Wing visto de lado"
+      "Kehrseite einer versteckten Untermenge",
+      "in einer Linie: X-Wing, seitlich gesehen"
     ],
     "NAKED_TRIPLE": [
-      "la otra cara de un subconjunto oculto",
-      "en una línea: Swordfish visto de lado"
+      "Kehrseite einer versteckten Untermenge",
+      "in einer Linie: Swordfish, seitlich gesehen"
     ],
     "NAKED_QUADRUPLE": [
-      "la otra cara de un subconjunto oculto",
-      "en una línea: Jellyfish visto de lado"
+      "Kehrseite einer versteckten Untermenge",
+      "in einer Linie: Jellyfish, seitlich gesehen"
     ],
     "HIDDEN_PAIR": [
-      "la otra cara de un subconjunto desnudo",
-      "en una línea: X-Wing visto de lado"
+      "Kehrseite einer nackten Untermenge",
+      "in einer Linie: X-Wing, seitlich gesehen"
     ],
     "HIDDEN_TRIPLE": [
-      "la otra cara de un subconjunto desnudo",
-      "en una línea: Swordfish visto de lado"
+      "Kehrseite einer nackten Untermenge",
+      "in einer Linie: Swordfish, seitlich gesehen"
     ],
     "HIDDEN_QUADRUPLE": [
-      "la otra cara de un subconjunto desnudo",
-      "en una línea: Jellyfish visto de lado"
+      "Kehrseite einer nackten Untermenge",
+      "in einer Linie: Jellyfish, seitlich gesehen"
     ],
     "X_WING": [
-      "pez de tamaño 2",
-      "Par desnudo visto de lado",
-      "X-Cycle de 4 candidatos"
+      "2-Fisch",
+      "Nacktes Paar, seitlich gesehen",
+      "X-Cycle mit 4 Kandidaten"
     ],
     "SWORDFISH": [
-      "pez de tamaño 3",
-      "Trío desnudo visto de lado"
+      "3-Fisch",
+      "Nackter Dreier, seitlich gesehen"
     ],
     "JELLYFISH": [
-      "pez de tamaño 4",
-      "Cuarteto desnudo visto de lado"
+      "4-Fisch",
+      "Nackter Vierer, seitlich gesehen"
     ],
     "SQUIRMBAG": [
-      "pez de tamaño 5",
-      "la otra cara de un pez menor"
+      "5-Fisch",
+      "Kehrseite eines kleineren Fischs"
     ],
     "WHALE": [
-      "pez de tamaño 6",
-      "la otra cara de un pez menor"
+      "6-Fisch",
+      "Kehrseite eines kleineren Fischs"
     ],
     "LEVIATHAN": [
-      "pez de tamaño 7",
-      "la otra cara de un pez menor"
+      "7-Fisch",
+      "Kehrseite eines kleineren Fischs"
     ],
     "SKYSCRAPER": [
-      "forma de Turbot Fish",
-      "X-Chain de 4 candidatos",
-      "dos Sashimi X-Wings"
+      "in Form eines Turbot Fish",
+      "X-Chain mit 4 Kandidaten",
+      "zwei Sashimi X-Wings"
     ],
     "TWO_STRING_KITE": [
-      "forma de Turbot Fish",
-      "X-Chain de 4 candidatos"
+      "in Form eines Turbot Fish",
+      "X-Chain mit 4 Kandidaten"
     ],
     "TURBOT_FISH": [
-      "X-Chain de 4 candidatos"
+      "X-Chain mit 4 Kandidaten"
     ],
     "EMPTY_RECTANGLE": [
       "Grouped Nice Loop"
     ],
     "W_WING": [
-      "una AIC corta, no un subconjunto doblado"
+      "eine kurze AIC, nicht gebogen"
     ],
     "XY_WING": [
       "Y-Wing",
-      "trío doblado",
-      "XY-Chain de 3 casillas"
+      "gebogener Dreier",
+      "XY-Chain aus 3 Feldern"
     ],
     "XYZ_WING": [
-      "trío doblado",
+      "gebogener Dreier",
       "ALS-XZ"
     ],
     "WXYZ_WING": [
-      "cuarteto doblado",
+      "gebogener Vierer",
       "ALS-XZ"
     ],
     "SIMPLE_COLORS": [
-      "todas las X-Chains de un clúster"
+      "alle X-Chains in einem Cluster"
     ],
     "MULTI_COLORS": [
-      "X-Chains y bucles entre dos clústeres"
+      "X-Chains und Schleifen über zwei Cluster"
     ],
     "MEDUSA_3D": [
-      "coloreado que abarca todos los números"
+      "Färben über alle Ziffern hinweg"
     ],
     "REMOTE_PAIR": [
-      "XY-Chain de un solo par"
+      "XY-Chain aus einem einzigen Paar"
     ],
     "X_CHAIN": [
-      "AIC de un solo número"
+      "AIC mit einer einzigen Ziffer"
     ],
     "X_CYCLES": [
-      "Nice Loop de un solo número"
+      "Nice Loop mit einer einzigen Ziffer"
     ],
     "GROUPED_X_CYCLES": [
-      "Grouped Nice Loop de un solo número"
+      "Grouped Nice Loop mit einer einzigen Ziffer"
     ],
     "XY_CHAIN": [
-      "XY-Wing: el caso de 3 casillas"
+      "XY-Wing ist der Fall mit 3 Feldern"
     ],
     "NICE_LOOP": [
-      "una AIC escrita como bucle"
+      "eine AIC, als Schleife geschrieben"
     ],
     "AIC": [
-      "engloba las X-Chains y las XY-Chains"
+      "Oberbegriff für X- und XY-Chains"
     ],
     "ALS_XZ": [
-      "cadena de ALS de dos conjuntos",
-      "el VWXYZ-Wing es un caso particular"
+      "ALS-Kette aus zwei Mengen",
+      "VWXYZ-Wing ist ein Sonderfall"
     ],
     "ALS_XY_WING": [
-      "XY-Wing hecho de conjuntos"
+      "XY-Wing aus Mengen"
     ],
     "ALS_XY_CHAIN": [
-      "XY-Chain hecha de conjuntos"
+      "XY-Chain aus Mengen"
     ],
     "DEATH_BLOSSOM": [
-      "Cell Forcing Chain a través de conjuntos"
+      "Cell Forcing Chain über Mengen"
     ],
     "SUE_DE_COQ": [
       "Two-Sector Disjoint Subsets"
     ],
     "AVOIDABLE_RECTANGLE_1": [
-      "Rectángulo único con casillas resueltas por ti"
+      "Unique Rectangle aus selbst gelösten Feldern"
     ],
     "AVOIDABLE_RECTANGLE_2": [
-      "Rectángulo único con casillas resueltas por ti"
+      "Unique Rectangle aus selbst gelösten Feldern"
     ],
     "ALIGNED_PAIR_EXCLUSION": [
-      "el XYZ-Wing es un caso particular"
+      "XYZ-Wing ist ein Sonderfall"
     ],
     "PATTERN_OVERLAY": [
-      "todos los patrones de un número simultáneamente"
+      "alle Muster einer Ziffer zugleich"
     ]
   }
 };
