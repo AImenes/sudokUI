@@ -12,9 +12,17 @@
  * Theory); each tab names the panel it controls and the panel the tab that
  * names it, the row never inside its own panel; and a press chooses as
  * before.
+ *
+ * And a key the row answers to is the row's alone. Choosing Theory closes
+ * Practice's dialog before the guide's has arrived (its code is fetched at
+ * its first opening), and in that moment no dialog is on the page: the
+ * first Right in a page load went on to the board behind and moved the
+ * selection, or a walked hint, a step.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { gameOnBoard } from './ready';
+import { formatPencilGrid } from '../../src/content/textGrid';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -36,9 +44,9 @@ const rowOf = (row: Locator) =>
     }))
   );
 
-/** what the row should be with the tab of this name chosen: it alone chosen, a stop and focused */
+/** what the row should be with the tab of this name chosen: it alone chosen, a stop and focused (a dialog that opens takes the focus for itself first, and hands it to the tab a moment later) */
 const chosenIs = async (row: Locator, names: string[], name: string) =>
-  expect(await rowOf(row)).toEqual(names.map((n) => ({ name: n, chosen: n === name, stop: n === name ? 0 : -1, focused: n === name })));
+  expect.poll(() => rowOf(row)).toEqual(names.map((n) => ({ name: n, chosen: n === name, stop: n === name ? 0 : -1, focused: n === name })));
 
 /** the row's panel: every tab controls it, the chosen tab names it, it is in the dialog and the row is not inside it */
 async function panelOf(row: Locator) {
@@ -189,6 +197,68 @@ test('Practice and Theory: a key chooses the other part, whose dialog opens with
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
+});
+
+/** the middle of a cell of the board */
+const cellBox = async (page: Page, cell: number) => {
+  const box = (await page.locator('svg.board').boundingBox())!;
+  const size = box.width / 9;
+  return { x: box.x + ((cell % 9) + 0.5) * size, y: box.y + (Math.floor(cell / 9) + 0.5) * size };
+};
+
+/** Learn opened on Practice, and the first Right of the page load on its tab: Theory, chosen and focused */
+async function firstRight(page: Page) {
+  await page.locator('.menu-row button', { hasText: 'Learn' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Learn' });
+  const row = dialog.locator('.hub-tabs');
+  await expect(dialog).toContainText('Pick any technique to practise');
+  await row.getByRole('tab', { name: /Practice/ }).focus();
+  await page.keyboard.press('ArrowRight');
+  await chosenIs(row, ['Practice', 'Theory'], 'Theory');
+  await expect(dialog.locator('.learn-tabs')).toBeVisible();
+  return { dialog, row };
+}
+
+test('the first Right on Practice is the row’s alone: the cell selected on the board behind stays selected, with Left, Home and End after it', async ({ page }) => {
+  const at = await cellBox(page, 0);
+  await page.mouse.click(at.x, at.y);
+  const status = page.locator('#board-status');
+  await expect(status).toContainText('Row 1, column 1');
+  const before = await status.innerText();
+  const { row } = await firstRight(page);
+  expect(await status.innerText()).toBe(before);
+  // and back, the guide now fetched, and with the keys of the ends
+  for (const [key, chosen] of [['ArrowLeft', 'Practice'], ['End', 'Theory'], ['Home', 'Practice'], ['Home', 'Practice']] as const) {
+    await page.keyboard.press(key);
+    await chosenIs(row, ['Practice', 'Theory'], chosen);
+    expect(await status.innerText()).toBe(before);
+  }
+});
+
+test('the first Right on Practice with a hint being walked: the walk stays on its step', async ({ page }) => {
+  // a chain of eight steps, loaded by Import (the grouped chain of the guide's examples)
+  const ex = JSON.parse(new TextDecoder().decode(readFileSync('src/content/examples.json'))).AIC_GROUPED as { values: string; cands: number[] };
+  const cells = Array.from({ length: 81 }, (_, i) => ({ value: Number(ex.values[i]), corner: 0, center: Number(ex.values[i]) ? 0 : ex.cands[i], excluded: 0 }));
+  await page.locator('.menu-row button', { hasText: 'Import' }).click();
+  const load = page.getByRole('dialog', { name: 'Import a puzzle' });
+  await load.locator('textarea').fill(formatPencilGrid(cells, false, 'exhaustive'));
+  await load.getByRole('button', { name: 'Load puzzle' }).click();
+  await expect(load).toBeHidden();
+  await page.getByRole('button', { name: /Hint/ }).first().click();
+  const use = page.getByRole('button', { name: 'Use Hint' });
+  if (await use.count()) await use.click();
+  await page.getByRole('button', { name: 'Show me' }).click();
+  await page.getByRole('button', { name: 'Walk through it' }).click();
+  const count = page.locator('.hint-walk-count');
+  await expect(count).toContainText('1 of 8');
+  const before = await count.innerText();
+  await firstRight(page);
+  expect(await count.innerText()).toBe(before);
+  // closed, the same key is the walk's again
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.press('ArrowRight');
+  await expect(count).toContainText('2 of 8');
 });
 
 test('Why sudokUI?: its two tabs answer to the same keys, side by side and stacked on a zoomed phone', async ({ page }) => {

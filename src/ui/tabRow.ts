@@ -10,7 +10,11 @@
 // before.
 //
 // These rows stand in dialogs, where the board's own arrow keys rest
-// (src/ui/App.tsx acts on no key but N while a dialog is open).
+// (src/ui/App.tsx acts on no key but N while a dialog is open). A key the
+// row answers to is the row's alone and goes no further: choosing Theory
+// closes Practice's dialog before the guide's has arrived, and the same
+// press, going on to the board's listener with no dialog on the page in
+// that moment, moved the selection or a walked hint a step behind it.
 import React from 'react';
 
 /**
@@ -45,8 +49,9 @@ export function useTabRow<K extends string>(keys: readonly K[], chosen: K, choos
     const last = keys.length - 1;
     const to = e.key === 'ArrowRight' ? (at === last ? 0 : at + 1) : e.key === 'ArrowLeft' ? (at === 0 ? last : at - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : -1;
     if (to < 0) return;
-    // (Home and End would scroll the dialog)
+    // (Home and End would scroll the dialog; the board behind hears none of the four)
     e.preventDefault();
+    e.stopPropagation();
     if (to === at) return;
     if (carry) {
       carried = carry;
