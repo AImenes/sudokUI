@@ -1005,7 +1005,8 @@ export default function App() {
 
   /** the top bar's rating group: how much of the rating it has room for (RatingGauge.tsx) */
   const metaRef = useRef<HTMLDivElement>(null);
-  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, hideRating, won, lang]);
+  // (a practice's state stands in the bar too, and is longer or shorter as it changes)
+  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, practiceStanding, practiceFinds, hideRating, won, lang]);
 
   /** where a pointer landed on the page's empty space, until it lifts (emptySpace.ts) */
   const pageTap = useRef<Landing | null>(null);
@@ -1332,7 +1333,13 @@ export default function App() {
               {info.practiceTech && (
                 <span className="practice-badge">{t('Practice: {tech}', { tech: t.tech(info.practiceTech) })}</span>
               )}
-          </div>
+              {/* and its state after the label, where the controls stand
+                  beside the board (styles.css, .practice-top): there the
+                  practice bar is at the column's foot, under the fold of
+                  a short window and whenever a hint leads the column, and
+                  this bar is the one place always in sight */}
+              {info.practiceTech && !custom && <PracticeState key={info.puzzle} standing={practiceStanding} finds={practiceFinds} className="practice-top" />}
+            </div>
           )}
           <div className="topbar-right">
             {showTimer && <Timer />}

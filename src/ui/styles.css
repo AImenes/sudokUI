@@ -543,7 +543,9 @@ button {
 :root[data-theme='rose'] .level-hidden { color: var(--text); }
 /* the dark theme's amber is unreadable on a light bar */
 :root[data-theme='light'] .practice-badge,
-:root[data-theme='rose'] .practice-badge { color: #7a5800; }
+:root[data-theme='rose'] .practice-badge,
+:root[data-theme='light'] .practice-top,
+:root[data-theme='rose'] .practice-top { color: #7a5800; }
 
 .score-btn {
   white-space: nowrap;
@@ -601,6 +603,42 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+}
+
+/* a practice's state after its label (App.tsx, PracticeState): what
+   there is to do, or that it is done, where the controls stand beside the
+   board. There the practice bar is at the foot of the column: under the
+   fold of a short window (a laptop 768 px tall shows 657 of them: the bar
+   starts at 708), in a longer language under the fold of taller ones, and
+   under it in any window while a hint leads the column. Leading the
+   column itself, the bar would push the Assist box off the board's foot
+   and Hint under the fold; the top bar is always in sight and costs the
+   column nothing. In one column the bar stands right under the board, in
+   sight, and says it alone. The state is never cut short: the label
+   before it gives way first (.practice-badge), after the gauge and the
+   rating's words (useRatingFit) */
+.practice-top {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  .practice-top {
+    display: block;
+    flex: none;
+    /* the bar's 10 px between its parts, less the dot's own room */
+    margin-left: -4px;
+    font-size: 13px;
+    color: var(--hint-secondary-ink);
+    white-space: nowrap;
+  }
+
+  /* the dot between the label and its state: drawn, and not read out
+     where a browser knows how to say so (one that does not reads it as
+     it reads any dot) */
+  .practice-top::before {
+    content: '· ';
+    content: '· ' / '';
+  }
 }
 
 .topbar-right {

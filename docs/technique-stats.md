@@ -294,7 +294,8 @@ screen's slot. A save from before they were kept says only found or
 not; found, it reads as one find, the prepared step's (`findsOf`).
 Restart and a new puzzle start from none. `practiceFound` means what it
 did for everything that reads it: the win screen's line and the bar.
-The count is shown on the bar and nowhere else, and nothing of it is
+The count is shown on the bar (and after the top bar's label, beside
+the board) and nowhere else, and nothing of it is
 sent: a solved practice is counted as before, by its level, its time,
 its kind and whether it was assisted (`recordWin`).
 
@@ -410,6 +411,29 @@ Where it stands, and how tall:
   where the row under Next puzzle is then empty. The price is 16 px on a
   phone and 12 beside the board over the bar that shared its first line.
 
+**Beside the board the top bar says it too.** There the bar is at the
+foot of the column, and under the fold more often than in sight: in a
+short window in any language (a laptop 768 px tall shows about 657 of
+them, and the bar starts at 708; at 900 by 700 the same), in Norwegian
+and Spanish in taller ones (at 1280 by 720 it starts at 716), where the
+controls are longer than the board and the keys cannot give enough
+(`src/ui/keysGive.ts`), and in any window while a hint leads the column
+and pushes the rest down. So from 861 px the state stands after the top
+bar's practice label, in the same words and by the same component
+("Practice: Naked Single · found 🎯 ×2"; `.practice-top`): the one place
+that is always in sight, at no cost to the column. Leading the column
+with the bar was the other way, and was not taken: it pushes the Assist
+box off the board's foot, which the column is built to meet, and Hint
+under the fold of the very windows it is for. The state is never cut
+short there: the label before it gives way first, after the gauge and
+the rating's words (`useRatingFit`). In one column the bar stands under
+the board, in sight, and the top bar (which has no room for the label
+on a phone) says nothing of it.
+
+Left as it was: beside the board Next puzzle is where the bar is, so in
+those windows it is reached by scrolling the column, by N, or from the
+win screen.
+
 Two settings of the credit matter here:
 
 - **Uniqueness.** A player who does not use uniqueness is credited
@@ -476,6 +500,7 @@ phone, the name's lines from one left edge, a naked single played in a
 Hidden Single practice, the words after a hint has played the technique
 and on a board solved without it, each with Next puzzle filled; a chain
 technique's bar as tall before the find, with the trainer open, found
-and closed again, the chain built there being the find),
+and closed again, the chain built there being the find; and beside the
+board, the state after the top bar's label, whole at every width),
 `tests/pools.test.ts` and `tests/generator.test.ts` (the ceiling), and
 the browser smoke test (`tests/e2e/smoke.spec.ts`, "why not").

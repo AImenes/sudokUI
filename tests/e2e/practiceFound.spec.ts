@@ -21,6 +21,8 @@
  * find counted beside the mark without a word. Where there is no goal any
  * more and no find (a hint played the technique; the board is solved
  * without it) the bar says that, and Next puzzle is filled there too.
+ * Beside the board, where the bar is at the column's foot and can be
+ * under the fold, the top bar's practice label carries the state.
  */
 import { test, expect, Page } from '@playwright/test';
 import { TECHS, PRACTICE_TECHS } from '../../src/engine/ratings';
@@ -132,6 +134,15 @@ async function place(page: Page, cell: number, digit: number) {
   await expect.poll(() => game(page).then((s) => s.values[cell])).toBe(digit);
 }
 
+/** the same with a mouse: a click on the cell, then the key */
+async function clickPlace(page: Page, cell: number, digit: number) {
+  const box = (await page.locator('svg.board').boundingBox())!;
+  const size = box.width / 9;
+  await page.mouse.click(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
+  await page.keyboard.press(String(digit));
+  await expect.poll(() => game(page).then((s) => s.values[cell])).toBe(digit);
+}
+
 /** where the bar and its parts stand, and what of it does not fit (the name, the state or a button out of the bar or over another, the page scrolling sideways) */
 const bar = (page: Page) =>
   page.locator('.practice-bar').evaluate((el) => {
@@ -237,6 +248,8 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
       expect(before.edit.bottom).toBeLessThanOrEqual(640);
       // a finger's button
       expect(before.next.height).toBeGreaterThanOrEqual(44);
+      // in one column the bar says it alone: the top bar's label, which a phone has no room for, carries no state
+      await expect(page.locator('.topbar .practice-top')).toBeHidden();
       // the bar says its state where it is read; nothing in it interrupts a screen reader
       await expect(page.locator('.practice-bar[aria-live], .practice-bar [aria-live], .practice-bar[role="status"], .practice-bar [role="status"], .practice-bar [role="alert"]')).toHaveCount(0);
 
@@ -544,5 +557,82 @@ test.describe('practice of a technique the chain trainer can build: the bar keep
     await page.keyboard.press('Enter');
     await expect(panel).toHaveCount(0);
     await expect(next).toBeFocused();
+  });
+});
+
+test.describe('practice beside the board: the top bar says what the bar at the column\'s foot says, where that one can be under the fold', () => {
+  // a laptop 768 px tall, with the browser's own bars taken off
+  test.use({ viewport: { width: 1366, height: 657 } });
+
+  /** the top bar's practice state: its words, and what of it is not in sight */
+  const top = (page: Page) =>
+    page.locator('.topbar .practice-top').evaluate(async (el) => {
+      // (the count's pulse over: it is drawn larger than its place for a moment)
+      await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished));
+      const r = el.getBoundingClientRect();
+      const meta = el.closest('.game-meta')!.getBoundingClientRect();
+      const right = document.querySelector('.topbar-right')!.getBoundingClientRect();
+      const misfits: string[] = [];
+      if (getComputedStyle(el).display === 'none' || r.width === 0) misfits.push('not drawn');
+      if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) misfits.push('out of the window');
+      if (r.left < meta.left - 0.5 || r.right > meta.right + 0.5) misfits.push('cut by the bar');
+      if (r.right > right.left + 0.5) misfits.push('under the timer');
+      if (el.scrollWidth > el.clientWidth + 1) misfits.push('cut short');
+      const badge = document.querySelector('.topbar .practice-badge')!.getBoundingClientRect();
+      if (badge.right > r.left + 0.5) misfits.push('over its label');
+      return { misfits, fit: document.querySelector('.game-meta')!.getAttribute('data-fit'), barTop: document.querySelector('.practice-bar')!.getBoundingClientRect().top };
+    });
+
+  for (const lang of WORDS) {
+    test(`${lang.path}: the goal, the mark and the count stand after the top bar's practice label, in sight and whole, down to the narrowest window with the controls beside the board`, async ({ page }) => {
+      await practise(page, 'NAKED_SINGLE', SINGLES, lang.path);
+      const state = page.locator('.topbar .practice-top');
+      const mark = state.locator('.practice-found');
+      const own = page.locator('.practice-bar .practice-state');
+      // before the find: the goal, as on the bar
+      await expect(state).toHaveText(lang.goal);
+      await expect(own).toHaveText(lang.goal);
+      expect((await top(page)).misfits).toEqual([]);
+      // the first find: the prepared naked single, by a click and a key
+      const start = await game(page);
+      const target = start.target!.placements[0];
+      await clickPlace(page, target.cell, target.digit);
+      await expect(mark).toHaveText(lang.found);
+      await expect(mark).toHaveAttribute('aria-hidden', 'true');
+      await expect(state.locator('.sr-only')).toHaveText(lang.once);
+      await expect(toast(page, lang.notice)).toBeVisible();
+      expect((await top(page)).misfits).toEqual([]);
+      // a second: the count, in both places
+      const more = nakedSingles((await game(page)).values);
+      expect(more.length).toBeGreaterThan(0);
+      await clickPlace(page, more[0].cell, more[0].digit);
+      await expect(mark).toHaveText(`${lang.found} ×2`, { timeout: 15_000 });
+      await expect(state.locator('.sr-only')).toHaveText(lang.times(2));
+      await expect(page.locator('.practice-bar .practice-found')).toHaveText(`${lang.found} ×2`);
+      // no live region here either: a tick interrupts nobody
+      await expect(page.locator('.topbar .practice-top[aria-live], .topbar .practice-top [aria-live], .topbar .practice-top[role="status"]')).toHaveCount(0);
+      // with the language's longest technique name the label gives way, never the state
+      const longest = PRACTICE_TECHS.map((t) => lang.names[t] ?? TECHS[t].name).reduce((a, b) => (b.length > a.length ? b : a));
+      const served = await page.locator('.practice-bar strong').innerText();
+      for (const tech of [served, longest]) {
+        await page.locator('.topbar .practice-badge').evaluate((el, [from, to]) => (el.textContent = el.textContent!.replace(from, to)), [tech === served ? longest : served, tech]);
+        for (const [width, height] of [[1366, 657], [1280, 720], [1024, 700], [900, 700], [861, 600]] as const) {
+          await page.setViewportSize({ width, height });
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          expect((await top(page)).misfits, `${lang.path} at ${width} x ${height}, practising ${tech}`).toEqual([]);
+          await expect(state).toBeVisible();
+        }
+      }
+    });
+  }
+
+  test('where the board has the controls under it the top bar carries no state: the bar under the board says it', async ({ page }) => {
+    await practise(page, 'NAKED_SINGLE', SINGLES);
+    await expect(page.locator('.topbar .practice-top')).toBeVisible();
+    for (const width of [860, 700, 561]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(page.locator('.topbar .practice-top')).toBeHidden();
+      await expect(page.locator('.practice-bar .practice-state')).toBeVisible();
+    }
   });
 });
