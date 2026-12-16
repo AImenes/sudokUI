@@ -142,7 +142,8 @@ for (const [lang, loc] of LOCALES) {
           const e = t.eli12!;
           faithful(en.eli12, e, `${s.id}.eli12`);
           expect(e, `${s.id}.eli12: no cell names`).not.toMatch(/\br\d+c\d+\b/i);
-          expect(e, `${s.id}.eli12: no letters for digits`).not.toMatch(/\b[NWXYZ]\b(?!-)/);
+          // (a letter alone: not the W of Würfel, whose ü is a letter too)
+          expect(e, `${s.id}.eli12: no letters for digits`).not.toMatch(/(?<![\p{L}\p{N}])[NWXYZ](?![\p{L}\p{N}-])/u);
           expect(e, `${s.id}.eli12: no symbols`).not.toMatch(/[=+<>{}]/);
         }
       }

@@ -194,7 +194,7 @@ export const HOME: Record<Lang, HomeCopy> = {
       'Spiele Sudoku kostenlos, bewerte die Schwierigkeit jedes Sudokus (HoDoKu-kompatibel) und übe 61 Lösungstechniken mit Hinweisen, die jeden Schritt erklären.',
     ogTitle: 'sudokUI: kostenloses Sudoku, Techniktrainer und Schwierigkeitsbewertung',
     ogDescription:
-      'Spiele Sudoku, bewerte die Schwierigkeit jedes Sudokus HoDoKu-kompatibel und übe 61 Lösungstechniken mit Hinweisen, die jeden Schritt erklären. Kostenlos, funktioniert offline, ohne Werbung.',
+      'Spiele Sudoku, bewerte die Schwierigkeit jedes Sudokus HoDoKu-kompatibel und übe 61 Lösungstechniken mit Hinweisen, die jeden Schritt erklären. Kostenlos, funktioniert ohne Internet, ohne Werbung.',
     ogImageAlt: 'sudokUI: Sudoku spielen, üben und bewerten. Ein Spielfeld mit hervorgehobenem X-Wing-Muster.',
     appDescription:
       'Kostenlose, quelloffene Sudoku-App, die die Schwierigkeit jedes Sudokus HoDoKu-kompatibel bewertet und 61 benannte Lösungstechniken lehrt, mit Hinweisen, die jeden Schritt erklären.',
@@ -206,17 +206,17 @@ export const HOME: Record<Lang, HomeCopy> = {
       'Ein Löser, der Schritt für Schritt vorgeht und jeden Schritt benennt und erklärt',
       'Ein gemeinsames Sudoku des Tages, weltweit dasselbe',
       'Sudokus und Positionen per Link teilen',
-      'Offline spielen, ohne Werbung, ohne Konto'
+      'Spielen ohne Internet, ohne Werbung, ohne Konto'
     ],
     h1: 'sudokUI',
     intro:
-      'Eine kostenlose, quelloffene Sudoku-App zum Spielen, Üben und Bewerten von Sudokus. Sie bewertet die Schwierigkeit jedes Sudokus HoDoKu-kompatibel, kennt 77 Lösungstechniken mit Hinweisen, die jeden Schritt erklären, und hat einen Übungsmodus für 61 davon, vom X-Wing bis zur Death Blossom. Ein gemeinsames Sudoku des Tages für alle, keine Werbung, kein Konto, funktioniert offline.',
+      'Eine kostenlose, quelloffene Sudoku-App zum Spielen, Üben und Bewerten von Sudokus. Sie bewertet die Schwierigkeit jedes Sudokus HoDoKu-kompatibel, kennt 77 Lösungstechniken mit Hinweisen, die jeden Schritt erklären, und hat einen Übungsmodus für 61 davon, vom X-Wing bis zur Death Blossom. Ein gemeinsames Sudoku des Tages für alle, keine Werbung, kein Konto, funktioniert auch ohne Internet.',
     links: [
       'Lösungsstrategien für Sudoku, erklärt',
       'Sudoku-Schwierigkeit prüfen: jedes Sudoku bewerten',
       'Ein Sudoku-Löser, der jeden Schritt erklärt',
       'Sudoku des Tages',
-      'HoDoKu-kompatible Bewertung im Browser',
+      'HoDoKu-kompatible Bewertung im Webbrowser',
       'Sudoku-Glossar'
     ],
     loading: 'Spielfeld wird geladen…',

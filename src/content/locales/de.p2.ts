@@ -121,7 +121,7 @@ const part: Pick<LearnLocale, 'categories' | 'levels' | 'bandLeads' | 'bandNotes
   "method": {
     "name": "So lösen die Besten",
     "title": "Sudoku lösen wie die Besten | sudokUI",
-    "description": "Sudoku-Meister fangen nie mit Kandidaten an: Sie suchen Singles, notieren nur sichere Paare und nehmen schwerere Strategien in fester Reihenfolge dazu. So übst du das.",
+    "description": "Sudoku-Meister beginnen nie mit Kandidaten: Sie suchen Singles, notieren nur sichere Paare und nehmen schwerere Strategien der Reihe nach dazu. So übst du das.",
     "h1": "Wie die besten Sudoku-Spieler vorgehen",
     "lead": "Die schnellsten Spieler schreiben fast nichts auf. Sie suchen mit den Augen, notieren nur, was sicher ist, und greifen erst dann zu Notizen und schwereren Techniken, wenn das Sudoku sie dazu zwingt. Die Reihenfolge, in der sie arbeiten, ist die Reihenfolge, die sudokUI lehrt.",
     "sections": [
@@ -174,7 +174,7 @@ const part: Pick<LearnLocale, 'categories' | 'levels' | 'bandLeads' | 'bandNotes
     "/daily-sudoku/": {
       "name": "Sudoku des Tages",
       "title": "Sudoku des Tages: kostenlos und für alle gleich | sudokUI",
-      "description": "Jeden Tag ein neues Sudoku, gleich für alle Spieler der Welt. Kostenlos, ohne Konto, ohne Werbung. Spiele das Sudoku des Tages und vergleiche Zeiten mit Freunden.",
+      "description": "Jeden Tag ein neues Sudoku, gleich für alle Spieler weltweit. Kostenlos, ohne Konto, ohne Werbung. Löse das Sudoku des Tages und vergleiche Zeiten mit Freunden.",
       "h1": "Sudoku des Tages",
       "lead": "Jeden Tag ein neues Sudoku, gleich für alle Spieler der Welt. Löse es und vergleiche dann deine Zeit mit Freunden, die genau dasselbe Spielfeld gespielt haben.",
       "sections": [
@@ -207,7 +207,7 @@ const part: Pick<LearnLocale, 'categories' | 'levels' | 'bandLeads' | 'bandNotes
     "/sudoku-solver/": {
       "name": "Sudoku-Löser",
       "title": "Sudoku-Löser, der jeden Schritt erklärt | sudokUI",
-      "description": "Gib ein beliebiges Sudoku ein und sieh, wie es Schritt für Schritt gelöst wird: jede Technik benannt, auf dem Spielfeld gezeigt und erklärt. Kostenlos, privat, offline.",
+      "description": "Gib ein Sudoku ein und sieh, wie es Schritt für Schritt gelöst wird: jede Technik benannt, auf dem Spielfeld gezeigt und erklärt. Kostenlos, privat, offline.",
       "h1": "Ein Sudoku-Löser, der jeden Schritt erklärt",
       "lead": "Gib ein beliebiges Sudoku ein, und sudokUI löst es so, wie ein Mensch es tun würde: eine benannte Technik nach der anderen, auf dem Spielfeld gezeigt und in Worten erklärt.",
       "sections": [
@@ -252,7 +252,7 @@ const part: Pick<LearnLocale, 'categories' | 'levels' | 'bandLeads' | 'bandNotes
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "HoDoKu-kompatible Sudoku-Bewertung im Browser | sudokUI",
-      "description": "sudokUI bewertet und erklärt Sudokus mit den Technikpunkten und der Suchreihenfolge von HoDoKu, in jedem Browser: Handy, Tablet, Mac oder PC. Ohne Installation, offline.",
+      "description": "sudokUI bewertet und erklärt Sudokus mit HoDoKus Technikpunkten und Suchreihenfolge, in jedem Browser: Handy, Tablet, Mac oder PC. Ohne Installation, offline.",
       "h1": "HoDoKu-kompatible Bewertungen, in deinem Browser",
       "lead": "sudokUI bewertet und erklärt Sudokus so wie HoDoKu, ohne dass du etwas installieren musst. Es läuft in jedem Browser, auf Handy, Tablet oder Computer, und funktioniert auch offline weiter.",
       "sections": [
@@ -485,7 +485,7 @@ const part: Pick<LearnLocale, 'categories' | 'levels' | 'bandLeads' | 'bandNotes
           "Vier Felder in zwei Zeilen, zwei Spalten und zwei Blöcken, die nur dieselben zwei Ziffern enthalten könnten, wären eine Falle: Die beiden Ziffern könnten die Plätze tauschen, und beide Versionen würden passen. Das sind zwei Lösungen, also endet ein Sudoku mit einer Lösung nie so. Enthalten drei Ecken des Rechtecks nur 1 und 2 und die vierte 1, 2 und 5, muss die vierte 5 sein. Das ist ein Unique Rectangle. Das BUG+1 nutzt dasselbe Versprechen bei einer Falle, die das ganze Spielfeld umfasst, und die Avoidable Rectangles bei Rechtecken, deren Ecken Ziffern enthalten, die du selbst gesetzt hast.",
           "Diese Techniken gelten nur, wenn das Sudoku wirklich eine einzige Lösung hat. sudokUI nimmt nur solche Sudokus an, also sind sie hier immer sicher."
         ],
-        "eli12": "Vier leere Felder liegen an den Ecken eines Rechtecks, in zwei Zeilen, zwei Spalten und nur zwei Blöcken. Drei davon können nur eine 1 oder eine 2 sein. Wäre auch das vierte eine 1 oder eine 2, könntest du jede 1 und 2 an den vier Ecken tauschen, und das Sudoku würde immer noch aufgehen: zwei Antworten. Ein gutes Sudoku hat nur eine, also ist die vierte Ecke weder eine 1 noch eine 2.",
+        "eli12": "Vier leere Felder liegen an den Ecken eines Rechtecks, in zwei Zeilen, zwei Spalten und nur zwei Blöcken. Drei davon können nur eine 1 oder eine 2 sein. Falls auch das vierte eine 1 oder eine 2 wäre, könntest du jede 1 und 2 an den vier Ecken tauschen, und das Sudoku würde immer noch aufgehen: zwei Antworten. Ein gutes Sudoku hat nur eine, also ist die vierte Ecke weder eine 1 noch eine 2.",
         "caption": "Ein Unique Rectangle. Drei blaue Ecken enthalten nur 1 und 2. Wäre auch die vierte Ecke 1 oder 2, könnten 1 und 2 die Plätze tauschen, und das Sudoku hätte zwei Lösungen. Also fallen ihre 1 und 2 weg, und sie ist 5."
       },
       "truths": {
@@ -698,7 +698,7 @@ const part: Pick<LearnLocale, 'categories' | 'levels' | 'bandLeads' | 'bandNotes
     "Open in the app": "In der App öffnen",
     "All techniques": "Alle Techniken",
     "Sudoku difficulty rating checker: how hard is your puzzle?": "Sudoku-Schwierigkeit prüfen: Wie schwer ist dein Sudoku?",
-    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Prüfe kostenlos die Schwierigkeit eines Sudokus: Füge eines ein, sieh seine Stufe von Leicht bis Extrem und seine HoDoKu-Bewertung, und speichere die Anzeige als Bild.",
+    "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Prüfe kostenlos, wie schwer ein Sudoku ist: Füge es ein, sieh seine Stufe von Leicht bis Extrem und seine HoDoKu-Bewertung und speichere die Anzeige als Bild.",
     "Sudoku difficulty rating": "Sudoku-Schwierigkeit",
     "Sudoku difficulty checker": "Sudoku-Schwierigkeit prüfen",
     "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Füge ein beliebiges Sudoku ein und sieh, wie schwer es ist: seine Stufe, von Leicht bis Extrem, und seine HoDoKu-Bewertung, auf einer Anzeige, die du als Bild speichern kannst. Es ist kostenlos, und nichts wird installiert.",

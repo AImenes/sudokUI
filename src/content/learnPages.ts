@@ -734,7 +734,7 @@ ${workedExample(lt, tech)}      <div class="card">
       } <a href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a>.</p>
 ${
   siblings.length
-    ? `      <h2>${esc(lt.s('More {family}', { family: lt.category(info.category).toLowerCase() }))}</h2>
+    ? `      <h2>${esc(lt.s('More {family}', { family: lt.lang === 'de' ? lt.category(info.category) : lt.category(info.category).toLowerCase() }))}</h2>
       <p>${siblings.map((t) => `<a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a>`).join(' · ')}</p>
 `
     : ''
