@@ -818,7 +818,8 @@ const measure = (modal: Locator) =>
         right: round(what.right - buttons[buttons.length - 1].right),
         gap: buttons.length > 1 ? (sameRow ? round(buttons[1].left - buttons[0].right) : round(buttons[1].top - buttons[0].bottom)) : null,
         filledWider: !sameRow || buttons[0].width >= buttons[1].width * 0.6,
-        height: Math.min(...buttons.map((b) => b.height))
+        height: Math.min(...buttons.map((b) => b.height)),
+        highest: Math.max(...buttons.map((b) => b.height))
       },
       ticks: all('.tick-row').map((t) => round(t.height)),
       frame: q('.share-image-frame') ? [round(r('.share-image-frame').width), round(r('.share-image-frame').height)] : null,
@@ -849,7 +850,7 @@ for (const { width, height } of SCREENS) {
         await expect(modal.locator('.new-heading')).toHaveText([t.what, t.how]);
         await expect(modal.locator('.share-half-face')).toHaveText([t.puzzle, t.position]);
         await expect(modal.locator('.share-way .own-tile strong')).toHaveText([...t.ways]);
-        const frame = width >= 600 ? 200 : width < 340 ? 128 : 144;
+        const frame = width >= 600 ? 200 : width < 360 ? 112 : 144;
         let top: number | null = null;
         for (const half of [t.puzzle, t.position]) {
           await radio(page, half, lang).check();
@@ -881,6 +882,8 @@ for (const { width, height } of SCREENS) {
             if (m.buttons.gap !== null) expect(m.buttons.gap, said).toBe(8);
             expect(m.buttons.filledWider, said).toBe(true);
             expect(m.buttons.height, said).toBeGreaterThanOrEqual(44);
+            // and a finger high and no higher: a button's name never breaks (two that do not fit side by side stand one under the other)
+            expect(m.buttons.highest, said).toBe(44);
             await expect(modal.locator('.share-acts button').first(), said).not.toHaveClass(/quiet/);
             // the hand's three sizes, one radius and one edge
             for (const size of m.sizes) expect([11, 13, 15], `${said}: a text of ${size} px`).toContain(size);
@@ -905,14 +908,18 @@ for (const { width, height } of SCREENS) {
           const close = (await modal.locator('.close-btn').boundingBox())!;
           expect(Math.min(close.width, close.height)).toBeGreaterThanOrEqual(44);
         }
-        // words whole, under every way: a half's and a button's on two lines at most, a tile's on one
+        // words whole, under every way: a half's on two lines at most, a button's and a tile's on one
         for (const way of t.ways) {
           await radio(page, way, lang).check();
-          for (const part of await modal.locator('.share-half-face, .share-acts button, .setting-text span').all()) {
+          for (const part of await modal.locator('.share-half-face, .setting-text span').all()) {
             const l = await lines(part);
             const said = `"${await part.textContent()}"`;
             expect(l.broken, `${said}: words whole`).toBe(0);
             expect(l.rows, `${said}: two lines at most`).toBeLessThanOrEqual(2);
+          }
+          for (const part of await modal.locator('.share-acts button').all()) {
+            const l = await lines(part);
+            expect([l.broken, l.rows], `"${await part.textContent()}": on one line, its name and what it says of the press`).toEqual([0, 1]);
           }
           for (const part of await modal.locator('.share-way .own-tile strong').all()) {
             const l = await lines(part);
@@ -937,6 +944,99 @@ for (const { width, height } of SCREENS) {
         }
       });
     });
+  }
+}
+
+// The buttons of a way, on the narrow and the short phones, with a share
+// sheet and without one: a name never breaks, so a button is a finger high
+// and no higher ("Copiar imagen" took two lines beside "Guardar imagen" on
+// a 360 px phone without a sheet, and Share's unseen "✓ Guardada" two on a
+// 340 px one). Two that fit stand side by side, Copy image and Save image
+// in equal halves; two that do not, one under the other. And a short
+// phone shows them without a scroll: under Link and Text on every phone
+// here, under Picture from 360 px (on a 320x568 one the picture of a
+// position, with its three ticks, is higher than its window in English
+// and Spanish).
+for (const { width, height } of [
+  { width: 320, height: 568 },
+  { width: 340, height: 600 },
+  { width: 360, height: 560 },
+  { width: 375, height: 548 }
+]) {
+  for (const lang of ['en', 'nb', 'es'] as const) {
+    for (const sheet of ['takes', 'none'] as const) {
+      test.describe(`the buttons on a ${width}x${height} phone ${sheet === 'takes' ? 'with a share sheet' : 'without a share sheet'}, in ${lang}`, () => {
+        test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+        test('each name on one line in a button a finger high, side by side or one under the other, from edge to edge; and in view without a scroll', async ({ page }) => {
+          await device(page, sheet);
+          await start(page, lang);
+          await enter(page);
+          await markAndColour(page);
+          await openShare(page, lang);
+          const modal = dialog(page, lang);
+          const t = L[lang];
+          const acts = () =>
+            modal.evaluate((m) => {
+              const area = m.querySelector('.share-what')!.getBoundingClientRect();
+              const d = m.getBoundingClientRect();
+              const foot = Math.min(d.top + m.clientTop + m.clientHeight, window.innerHeight);
+              const round = (n: number) => Math.round(n * 10) / 10;
+              const buttons = [...m.querySelectorAll('.share-acts button')].map((b) => {
+                const r = b.getBoundingClientRect();
+                // each of its two sayings (the name, and what it says of the press, unseen): the lines it takes, and whether it lies inside the button's edge
+                const says = [...b.querySelectorAll('.share-said > span')].map((el) => {
+                  const range = document.createRange();
+                  range.selectNodeContents(el);
+                  const rects = [...range.getClientRects()].filter((q) => q.width > 0);
+                  return { lines: new Set(rects.map((q) => Math.round(q.top))).size, inside: rects.every((q) => q.left >= r.left + 4 && q.right <= r.right - 4) };
+                });
+                return { left: round(r.left - area.left), right: round(area.right - r.right), top: round(r.top), width: round(r.width), height: round(r.height), lines: Math.max(...says.map((x) => x.lines)), inside: says.every((x) => x.inside), cut: Math.max(0, Math.round(r.bottom - foot)) };
+              });
+              // the picture's part, its frame and its ticks: how high it stands
+              const picture = m.querySelector('.share-image')?.getBoundingClientRect().height ?? 0;
+              return { buttons, scrolled: m.scrollTop, picture: Math.round(picture) };
+            });
+          for (const half of [t.puzzle, t.position]) {
+            await radio(page, half, lang).check();
+            for (const [i, way] of t.ways.entries()) {
+              await radio(page, way, lang).check();
+              const said = `${half}, ${way}`;
+              if (i === 2) await expect(button(page, sheet === 'takes' ? t.share : t.copyImage, lang)).toBeEnabled();
+              const { buttons, scrolled, picture } = await acts();
+              expect(buttons.length, said).toBe(sheet === 'takes' || i === 2 ? 2 : 1);
+              for (const b of buttons) {
+                expect(b.lines, `${said}: a name on one line`).toBe(1);
+                expect(b.inside, `${said}: its words inside its edge`).toBe(true);
+                expect(b.height, `${said}: a finger high and no higher`).toBe(44);
+              }
+              const [first, second] = buttons;
+              expect(first.left, said).toBe(0);
+              expect(buttons[buttons.length - 1].right, said).toBe(0);
+              if (second) {
+                if (second.top === first.top) {
+                  // side by side: 8 apart; Copy image and Save image, of equal standing, in equal halves
+                  expect(Math.round((first.right - second.width) * 10) / 10, said).toBe(8);
+                  if (sheet === 'none') expect(Math.abs(first.width - second.width), `${said}: equal halves`).toBeLessThanOrEqual(0.5);
+                } else {
+                  // one under the other: each from edge to edge, 8 apart
+                  expect([first.right, second.left, Math.round((second.top - first.top - first.height) * 10) / 10], said).toEqual([0, 0, 8]);
+                }
+                // the short names of English and Norwegian stand side by side from 360 px, in a wide typeface too
+                if (lang !== 'es' && width >= 360) expect(second.top, said).toBe(first.top);
+              }
+              // in view as the way is chosen, nothing scrolled: under Link and under Text on every one of these phones; under
+              // Picture from 360 px, where its part is no higher than the dialog was placed for (168 px: the frame, or three
+              // ticks of two rows of 44 px and Footer's 80) and its buttons stand side by side, which in the phone's own
+              // typeface is every language (a wide typeface wraps a tick's words and stacks the longest pair)
+              expect(scrolled, said).toBe(0);
+              const placedFor = width >= 360 && picture <= 168 && (!second || second.top === first.top);
+              if (i < 2 || placedFor) for (const b of buttons) expect(b.cut, `${said}: in view`).toBe(0);
+            }
+          }
+        });
+      });
+    }
   }
 }
 

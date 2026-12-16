@@ -681,7 +681,12 @@ they would touch 200 and 4000+). Under 280 px the dial keeps three of its
 figures, larger (the two ends and 1000), the chart's axis its two ends,
 and the chips stand one under the other. Snap and Cancel under the
 camera's picture are 44 px high, here and in the Import dialog (they
-were 40). In Norwegian the heading's
+were 40), one row from edge to edge of the picture in the hand's radius,
+edge and name's size, Snap the filled one and Cancel the quiet one
+(`.scan-acts`, the row the Share dialog draws its acts in). Under 360 px
+a tile of "Your own puzzle" gives its sides to its name (8 px, a 20 px
+icon 4 px before the name), so the longest name of one word
+("Escribirlo") stays inside the tile's padding, in a wide typeface too. In Norwegian the heading's
 long word may break at its syllables under 360 px (`softHyphens`), and
 the part is then named, for a screen reader, by its plain words. The
 dial's slider and ring are placed by `top` and `left`, not `inset`, which

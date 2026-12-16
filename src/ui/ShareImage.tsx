@@ -169,7 +169,7 @@ export function ShareImage({
       {broken ? (
         <p className="dialog-error share-broken">{t('This browser could not make the picture.')}</p>
       ) : (
-        <div className="share-acts">
+        <div className={!sheet && copyable ? 'share-acts even' : 'share-acts'}>
           {sheet ? (
             // a sheet that refuses the file saves it instead (sendFile), and says so
             <button type="button" className="aim-find" onClick={share} disabled={!file}>

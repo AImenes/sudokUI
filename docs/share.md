@@ -88,8 +88,16 @@ Under what belongs to the way, 12 px under it:
 | Anything else | **Copy link** | **Copy text** | **Copy image**, Save image (Save image alone where the clipboard takes no pictures) |
 
 The first is the one filled button; the other, where there is one, is
-quiet, as wide as its words, and takes a line of its own where the two
-do not fit side by side. "A share sheet" is what it was: a touch-first
+quiet and as wide as its words. A button's name never breaks: a button is
+as wide as its name on one line needs, and as what it says for a moment
+in the name's place ("✓ Copied"), so it is 44 px high and no higher, and
+where two do not fit side by side so, the second takes a line of its own.
+Share takes the room Copy leaves, and never less than 40% of the row.
+Copy image and Save image, with no Share to lead them, are of equal
+standing and stand in equal halves (on a phone a button gives its sides
+to its name, 12 px, so "Copiar imagen" and "Guardar imagen" fit the
+halves of a 360 px phone; under that they stand one under the other in
+Spanish). "A share sheet" is what it was: a touch-first
 device (`pointer: coarse`) whose browser has `navigator.share`, and whose
 `navigator.canShare`, where it has one, takes a link, a text, or a file
 (`canShareText` and `canShareFile` in `src/ui/send.ts`). A computer whose
@@ -127,19 +135,24 @@ and the tile says "✓ Copied".
 The dialog keeps its top where it opened (`Modal`, `keepTop`), and its
 three ways are not one height: the picture's is the highest. So it is
 placed as if it showed the picture (the class `placing`, for that one
-measurement), which leaves each way its room under the tiles, and it may
-grow to 16 px from the window's edges (`--modal-most`), further than a
-dialog's 80%. The switch, its line and the tiles then hold still whatever
+measurement: the picture's frame, or on a phone its three ticks, 168 px,
+where they are higher than the frame), which leaves each way its room
+under the tiles, and it may grow to 16 px from the window's edges
+(`--modal-most`), further than a dialog's 80%. The switch, its line and the tiles then hold still whatever
 is chosen; only what stands under the tiles changes, and the buttons with
 it. On every main phone (360x640, 360x800, 375x667, 390x844, 393x852,
 412x915, 430x932) the whole dialog shows without a scroll under every
 way, in the three languages, in the typeface the tests have by default
-(Inter); at 320x568 the picture of a position with all three ticks is 40
-to 90 px higher than the screen shows. In the wider typeface of GitHub's
-runner the link, the way the dialog opens on, shows whole on every phone
-from 360 px, and everything from 800 px high; the picture at 360x640 is
-some 20 px higher than the screen in Spanish, where the two buttons take
-a line each.
+(Inter), and so do the buttons of every way on a short phone (360x560,
+375x548). At 320x568 Link, Text and the puzzle's picture show whole; the
+picture of a position with all three ticks shows whole in Norwegian and
+is higher than the window in English (its buttons 12 px under the fold)
+and in Spanish (where the two buttons take a line each): a short scroll
+there. In the wider typeface of GitHub's runner the link, the way the
+dialog opens on, shows whole on every phone from 360 px, and everything
+from 800 px high; a tick's words wrap there and the longest pair of
+buttons takes a line each, so a picture may be a few px higher than a
+short window.
 
 ## One hand
 
@@ -156,8 +169,10 @@ a line each.
 
 On a phone a tile gives its sides to its name and its icon is 20 px (24
 on a computer), so the longest name ("Imagen") fits a third of the row in
-a wide typeface too. Under 340 px a tile is its name alone, and the
-preview is 128 px wide (144 on a phone, 200 from 600 px). Under 280 px (a
+a wide typeface too. Under 360 px the preview is 112 px wide, as the
+Import dialog's board is there (144 on a phone, 200 from 600 px), so the
+ticks beside it have room for their words; under 340 px a tile is its
+name alone. Under 280 px (a
 phone zoomed to 150% or more) the dialog takes the screen less 16 px, a
 half and a tile take a row each, and the preview stands over its ticks,
 as wide as the dialog; under 180 px the title is 16 px, as the Import
@@ -213,7 +228,11 @@ picture.", with the two sentences above a tap away (`MENU` in
   without one; "✓ Copied" in place, and what holds still; the states kept
   (a solved board, a hint, a daily's result and a door's); the hand at
   320, 360, 375, 390, 393, 412, 430 and 1280 px in the three languages;
-  the three looks; a phone zoomed to 160 and 240 px.
+  the buttons on narrow and short phones (320x568, 340x600, 360x560,
+  375x548) with a share sheet and without, in the three languages: each
+  name on one line in a button 44 px high, side by side (Copy image and
+  Save image in equal halves) or one under the other, and in view without
+  a scroll; the three looks; a phone zoomed to 160 and 240 px.
 - `tests/e2e/smoke.spec.ts`: the links' addresses and "Say what it
   needs"; a daily's link and its result after the win screen; the mark
   question Position as text asks; the picture's marks, its PNG and its

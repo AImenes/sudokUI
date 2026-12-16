@@ -836,6 +836,19 @@ for (const { width, height } of SCREENS) {
           expect(l.broken, `${what}: words whole`).toBe(0);
           expect(l.rows, `${what}: two lines at most`).toBeLessThanOrEqual(2);
         }
+        // a tile's name inside the tile's padding, its icon before it ("Escribirlo" ran 4 px into the padding of a 320 px phone's tile)
+        const spare = await modal.locator('.own-tile').evaluateAll((all) =>
+          all.map((t) => {
+            const name = t.querySelector('strong')!;
+            const range = document.createRange();
+            range.selectNodeContents(name);
+            const cs = getComputedStyle(t);
+            const r = t.getBoundingClientRect();
+            const words = range.getBoundingClientRect();
+            return Math.round(Math.min(words.left - (r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)), r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) - words.right) * 10) / 10;
+          })
+        );
+        for (const [i, room] of spare.entries()) expect(room, `"${L[lang].doors[i]}": inside its tile's padding`).toBeGreaterThanOrEqual(-0.5);
         // and where words run on, no last line of one word: the line under the chips, the heading
         for (const part of [modal.locator('.import-formats .new-note'), modal.locator('.import-text .new-heading')]) {
           const l = await lines(part);

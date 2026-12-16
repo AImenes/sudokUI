@@ -415,11 +415,19 @@ test.describe('the menu on the main phones', () => {
           const inTiles = await dialog.locator('.own-tile').evaluateAll((all) =>
             all.map((t) => {
               const [icon, name, tile] = [t.querySelector('.own-icon')!, t.querySelector('strong')!, t].map((el) => el.getBoundingClientRect());
-              return { children: t.children.length, iconRight: icon.right, iconMid: icon.top + icon.height / 2, nameLeft: name.left, nameMid: name.top + name.height / 2, nameHeight: name.height, mid: tile.top + tile.height / 2 };
+              // how far inside the tile's padding its name's words end, the nearer side (negative: past it)
+              const range = document.createRange();
+              range.selectNodeContents(t.querySelector('strong')!);
+              const cs = getComputedStyle(t);
+              const words = range.getBoundingClientRect();
+              const spare = Math.min(words.left - (tile.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)), tile.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) - words.right);
+              return { children: t.children.length, iconRight: icon.right, iconMid: icon.top + icon.height / 2, nameLeft: name.left, nameMid: name.top + name.height / 2, nameHeight: name.height, mid: tile.top + tile.height / 2, spare: Math.round(spare * 10) / 10 };
             })
           );
           for (const t of inTiles) {
             expect(t.children).toBe(2);
+            // the name inside the tile's padding ("Escribirlo" ran 4 px into it on a 320 px phone)
+            expect(t.spare).toBeGreaterThanOrEqual(-0.5);
             expect(t.iconRight).toBeLessThan(t.nameLeft);
             expect(Math.abs(t.iconMid - t.mid)).toBeLessThanOrEqual(0.75);
             expect(Math.abs(t.nameMid - t.mid)).toBeLessThanOrEqual(0.75);

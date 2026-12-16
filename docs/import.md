@@ -32,7 +32,9 @@ this dialog, so the two draw them alike (the same classes, `.own-tiles`
 and `.own-tile`) and answer them alike: a photo, a file and the camera
 are read where the tiles stand (`useScan`), the camera's picture with
 Snap and Cancel, or why a photo could not be read, coming under the tiles
-and into view. Snap and Cancel are one row from edge to edge of the
+and into view. Under 360 px a tile gives its sides to its name (8 px,
+a 20 px icon 4 px before the name), so "Escribirlo" stays inside its
+tile's padding. Snap and Cancel are one row from edge to edge of the
 picture, drawn as the Share dialog draws its acts (`.scan-acts`): Snap
 the filled one, the camera's one act while it is open, and Cancel the
 quiet one beside it, each 44 px high in the hand's radius, edge and
