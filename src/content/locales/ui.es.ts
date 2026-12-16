@@ -512,6 +512,7 @@ const ui: Dictionary = {
   "Another site’s link": "Enlace de otra web",
   "Dots or zeros for empty cells. A grid comes with its candidates": "Puntos o ceros para las casillas vacías. Una cuadrícula trae sus candidatos",
   "Nothing came from the clipboard. Paste here": "No llegó nada del portapapeles. Pega aquí",
+  "Nothing came from the clipboard. Paste in the box": "No llegó nada del portapapeles. Pega en el cuadro",
   "The board this text gives": "El tablero que da este texto",
   "This link names a day’s puzzle, which shows once it is loaded": "Este enlace lleva al sudoku de un día, que se muestra una vez cargado",
   "Share this puzzle": "Compartir este sudoku",

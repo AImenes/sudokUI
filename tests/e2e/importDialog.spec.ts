@@ -47,6 +47,7 @@ const L = {
     chips: ['81 characters', 'Pencil-mark grid', 'sudokUI link', 'Another site’s link'],
     line: 'Dots or zeros for empty cells. A grid comes with its candidates',
     pasteHere: 'Nothing came from the clipboard. Paste here',
+    pasteInBox: 'Nothing came from the clipboard. Paste in the box',
     board: 'The board this text gives',
     load: 'Load puzzle',
     reveal: 'Reveal rating',
@@ -62,7 +63,8 @@ const L = {
     label: 'Tekst eller lenke',
     chips: ['81 tegn', 'Rutenett med kandidater', 'sudokUI-lenke', 'Lenke fra en annen side'],
     line: 'Punktum eller nuller for tomme ruter. Et rutenett har med kandidatene sine',
-    pasteHere: 'Ingenting kom fra utklippstavlen. Lim inn her',
+    pasteHere: 'Utklippstavlen ga ingenting. Lim inn her',
+    pasteInBox: 'Utklippstavlen ga ingenting. Lim inn i feltet',
     board: 'Brettet denne teksten gir',
     load: 'Last inn oppgave',
     reveal: 'Vis vanskelighetsgrad',
@@ -79,6 +81,7 @@ const L = {
     chips: ['81 caracteres', 'Cuadrícula de candidatos', 'Enlace de sudokUI', 'Enlace de otra web'],
     line: 'Puntos o ceros para las casillas vacías. Una cuadrícula trae sus candidatos',
     pasteHere: 'No llegó nada del portapapeles. Pega aquí',
+    pasteInBox: 'No llegó nada del portapapeles. Pega en el cuadro',
     board: 'El tablero que da este texto',
     load: 'Cargar sudoku',
     reveal: 'Ver dificultad',
@@ -464,6 +467,86 @@ for (const [how, lang] of [
       // emptied again, the box shows what a puzzle looks like, as before
       await box(page, lang).fill('');
       await expect(box(page, lang)).toHaveAttribute('placeholder', EASY);
+    });
+  });
+}
+
+// the box's own line shows only while the box is empty: where it holds
+// text, the place under it says to paste in the box, quietly, in the
+// rating's place as Load's refusal stands, and what the box holds is
+// selected, so the paste by hand replaces what the button would have
+for (const [how, lang, holds, revealed] of [
+  ['refuses', 'en', 'puzzle', false],
+  ['refuses', 'nb', 'puzzle', true],
+  ['none', 'es', 'puzzle', false],
+  ['empty', 'en', 'puzzle', true],
+  ['refuses', 'es', 'words', false],
+  ['none', 'en', 'words', false],
+  ['empty', 'nb', 'words', false]
+] as const) {
+  test.describe(`Paste, where the browser hands nothing over (${how}) and the box holds ${holds === 'puzzle' ? `a puzzle${revealed ? ', its rating revealed' : ''}` : 'words that are no puzzle'}, in ${lang}`, () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('selects what the box holds, the caret in it, and the place under it says in one short line to paste in the box, until the box changes; Load never moves', async ({ page }) => {
+      const calls = await watchApi(page);
+      await noClipboard(page, how);
+      await start(page, { lang });
+      await openImport(page, lang);
+      const modal = dialog(page, lang);
+      const held = holds === 'puzzle' ? WAPO : 'the hardest one I could find';
+      await box(page, lang).fill(held);
+      const reveal = modal.getByRole('button', { name: L[lang].reveal });
+      if (holds === 'puzzle') {
+        await expect(reveal).toBeVisible({ timeout: 15_000 });
+        if (revealed) {
+          await reveal.tap();
+          await expect(modal.locator('.import-save-row:not(.waiting) .import-save')).toBeVisible({ timeout: 15_000 });
+        }
+      } else await expect(words(page, lang)).toHaveText(L[lang].unread);
+      const load0 = await loadButton(page, lang).boundingBox();
+      const place0 = (await place(page, lang).boundingBox())!.height;
+      // (a rating shown is counted, the one line a batch's wait after it shows: that has gone before the press)
+      if (revealed) await expect.poll(() => calls.length).toBeGreaterThan(0);
+      const sent = calls.length;
+      await door(page, 0, lang).tap();
+      // the caret in the box, all it holds selected and nothing of it changed
+      await expect(box(page, lang)).toBeFocused();
+      await expect(box(page, lang)).toHaveValue(held);
+      expect(await box(page, lang).evaluate((el: HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd])).toEqual([0, held.length]);
+      // the line, where it shows: in the place under the box, in the quiet ink, said aloud, whole and in view
+      await expect(words(page, lang)).toHaveText(L[lang].pasteInBox);
+      await expect(words(page, lang)).not.toHaveClass(/dialog-error/);
+      await expect(words(page, lang)).toHaveAttribute('aria-live', 'polite');
+      await expect(words(page, lang)).toBeInViewport({ ratio: 1 });
+      const l = await lines(words(page, lang));
+      expect(l.broken, 'words whole').toBe(0);
+      expect(l.rows, 'a short line: two rows at most').toBeLessThanOrEqual(2);
+      expect(l.orphan, 'no last line of one word').toBe(false);
+      // it stands in the rating's place, beside the board that still shows; nothing grows, Load where it was
+      if (holds === 'puzzle') {
+        expect(await drawn(board(page, lang))).toEqual(givensOf(WAPO));
+        await expect(reveal).toHaveCount(0);
+        await expect(modal.locator('.import-stack')).toHaveCount(0);
+      } else await expect(board(page, lang)).toHaveCount(0);
+      await expect(modal.locator('.import-formats')).toHaveCount(0);
+      expect((await place(page, lang).boundingBox())!.height).toBe(place0);
+      expect(await loadButton(page, lang).boundingBox()).toEqual(load0);
+      // pressed again, it is said again: the words come afresh
+      await words(page, lang).locator('span').evaluate((el) => ((el as HTMLElement).dataset.heard = '1'));
+      await door(page, 0, lang).tap();
+      await expect(words(page, lang).locator('span:not([data-heard])')).toHaveText(L[lang].pasteInBox);
+      await expect(box(page, lang)).toBeFocused();
+      // nothing is read, so nothing is sent for either press (a line would go within a batch's wait)
+      await page.waitForTimeout(2500);
+      expect(calls.slice(sent)).toEqual([]);
+      // a paste by hand, as the keyboard gives it, replaces what the box held; the line goes and the board and its rating come
+      await page.keyboard.insertText(EASY);
+      await expect(box(page, lang)).toHaveValue(EASY);
+      await expect(words(page, lang)).toBeEmpty();
+      expect(await drawn(board(page, lang))).toEqual(givensOf(EASY));
+      if (revealed) await expect(modal.locator('.import-figure')).toBeVisible({ timeout: 15_000 });
+      else await expect(reveal).toBeVisible({ timeout: 15_000 });
+      expect(await loadButton(page, lang).boundingBox()).toEqual(load0);
     });
   });
 }

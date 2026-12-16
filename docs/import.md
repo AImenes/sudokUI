@@ -55,11 +55,21 @@ hands the dialog the answer still on its way (`pasted`).
 
 Where the browser hands nothing over (it has no way to read the
 clipboard, the player or the browser said no, or the clipboard holds no
-text), the caret goes into the box and the box's own line, in place of
-the example puzzle, says "Nothing came from the clipboard. Paste here":
-one line that is true in all three cases. It shows until something is put
-in the box. Typing or pasting into the box by hand works as it always
-did.
+text), the caret goes into the box and one line says so, true in all
+three cases, until the box changes:
+
+- **The box is empty:** its own line, in place of the example puzzle,
+  says "Nothing came from the clipboard. Paste here".
+- **The box holds text,** which hides that line: what it holds is
+  selected, so the paste by hand replaces what the button would have
+  replaced, and the place under the box says "Nothing came from the
+  clipboard. Paste in the box" in the quiet ink, where Load's refusal
+  would stand (beside the board when the text read as one). As a refusal
+  does, it stands in the rating's place, so the place keeps its height
+  and Load does not move; an edit brings the rating back. Pressed again,
+  it is said again.
+
+Typing or pasting into the box by hand works as it always did.
 
 Nothing is sent. The text is read on the device and goes into the box, as
 a paste by hand does. The privacy page says so in a part of its own
@@ -94,6 +104,7 @@ too:
 | A text that reads as no puzzle | Why, in Load's own words, in the quiet ink |
 | The address of a daily or a door | A line: it names a day's puzzle, which shows once loaded |
 | What Load refused | Load's refusal in the danger ink: across the place, or beside the board when the text read as one |
+| Text, after a Paste that got nothing | "Nothing came from the clipboard. Paste in the box" in the quiet ink, in the same place |
 
 **The chips** are the kinds of text the paragraph over the box used to
 name: "81 characters", "Pencil-mark grid", "sudokUI link", "Another
@@ -198,7 +209,8 @@ The menu row's icon for Import is unchanged ([Open](#open)).
   same; three without a camera; each tile's act); Paste allowed (from the
   dialog and from the menu's tile, nothing sent) and Paste with nothing
   handed over (refused, no clipboard to read, an empty one; in the three
-  languages); the board for a puzzle string, a pencil-mark grid, a
+  languages; the box empty, holding a puzzle with and without its rating
+  revealed, and holding words that are no puzzle); the board for a puzzle string, a pencil-mark grid, a
   sudokUI link with a position, another site's link; why a text is no
   puzzle; a day's address; the hand at 320, 360, 375, 390, 393, 412, 430
   and 1280 px in the three languages, the link and the tick a finger's

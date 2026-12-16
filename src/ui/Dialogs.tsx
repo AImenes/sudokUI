@@ -1077,9 +1077,10 @@ const FORMATS = [msg('81 characters'), msg('Pencil-mark grid'), msg('sudokUI lin
  * - the doors the menu's "Your own puzzle" has, the same component
  *   (OwnDoors): Paste reads the clipboard into the box on the press
  *   (send.ts, readClipboard) and, where the browser hands nothing over,
- *   puts the caret in the box, which then says to paste there; Photo or
- *   file and Camera read a printed puzzle where they stand; Type it in
- *   opens the empty board to type on.
+ *   puts the caret in the box, what it holds selected, and one line says
+ *   to paste there: the empty box's own, or the place under a box that
+ *   holds text; Photo or file and Camera read a printed puzzle where
+ *   they stand; Type it in opens the empty board to type on.
  * - Text or link: the box, typed or pasted into by hand as ever, and under
  *   it one place of one height that says what the box holds. Empty: the
  *   kinds of text it reads, four chips and a line. A text that reads: the
@@ -1089,7 +1090,9 @@ const FORMATS = [msg('81 characters'), msg('Pencil-mark grid'), msg('sudokUI lin
  * - Load puzzle, the dialog's one filled button, which never moves: what
  *   comes and goes does so in that one place over it. Load's refusal
  *   stands there too, beside the board when the text read as one, and is
- *   said afresh for each press refused.
+ *   said afresh for each press refused; so does the line of a Paste that
+ *   got nothing, in the quiet ink. Either stands in the rating's place
+ *   until the box changes.
  *
  * On a phone zoomed far in (under 320 px) Load stands right under the
  * box and the place under Load, where it may take the room it needs.
@@ -1112,8 +1115,11 @@ export function ImportDialog({
   const load = useRef<HTMLButtonElement>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
-  // Paste got nothing from the clipboard: the box says to paste there, until something is put in it
-  const [pasteHere, setPasteHere] = useState(false);
+  // Paste got nothing from the clipboard: the dialog says to paste in the
+  // box, until the box changes: the empty box in its own words (its
+  // placeholder), and where the box holds text, which hides those, the
+  // place under it. Counted, so each press that got nothing says it afresh
+  const [pasteHere, setPasteHere] = useState(0);
   const open = useRef(true);
   useEffect(() => {
     open.current = true;
@@ -1125,17 +1131,23 @@ export function ImportDialog({
    * Paste: the clipboard's text into the box, in place of what it held,
    * the focus left on the button that was pressed. Where the browser
    * hands none over (send.ts, readClipboard), the caret goes into the
-   * box and the box says to paste there. Nothing is sent: the text is
-   * read on the device, as a paste by hand is.
+   * box, what the box holds selected, so a paste by hand replaces what
+   * the button would have replaced, and one line says to paste there:
+   * the box's own while it is empty, the place under it where it holds
+   * text. Nothing is sent: the text is read on the device, as a paste by
+   * hand is.
    */
   const paste = (clip: Promise<string | null>) => {
     void clip.then((got) => {
       if (!open.current) return;
-      setPasteHere(got === null);
       if (got === null) {
+        setPasteHere((n) => n + 1);
+        setError('');
         box.current?.focus();
+        box.current?.select();
         return;
       }
+      setPasteHere(0);
       setText(got);
       setError('');
     });
@@ -1181,6 +1193,11 @@ export function ImportDialog({
   const revealPress = useRef<Press>({ at: -Infinity, count: 0 });
   // why the text is no puzzle, or Load's refusal, where the preview stands
   const refusal = useRef<HTMLParagraphElement>(null);
+  // Paste got nothing and the box holds text, which hides the box's own
+  // line: the place says it, quietly, where Load's refusal would stand
+  const pasteLine = pasteHere > 0 && text ? t('Nothing came from the clipboard. Paste in the box') : '';
+  // what the place says in the rating's place: Load's refusal, or that line
+  const said = error || pasteLine;
   // a refusal that lies outside what the dialog shows (a short screen: a
   // phone held sideways, a zoomed one) is brought into view, so pressing
   // Load is never answered out of sight: the dialog scrolls just enough to
@@ -1192,7 +1209,7 @@ export function ImportDialog({
     const el = refusal.current;
     const modal = el?.closest<HTMLElement>('.modal');
     const button = load.current;
-    if (!error || !el || !modal || !button) return;
+    if (!said || !el || !modal || !button) return;
     const m = modal.getBoundingClientRect();
     const top = Math.max(m.top + modal.clientTop, 0);
     const bottom = Math.min(m.top + modal.clientTop + modal.clientHeight, window.innerHeight);
@@ -1207,12 +1224,12 @@ export function ImportDialog({
       const by = Math.min(top - r.top + REFUSAL_CLEAR, bottom - l.bottom);
       if (by > 0) modal.scrollTop -= by;
     }
-  }, [error, refusals]);
+  }, [said, refusals, pasteHere]);
   // the line naming sudokui.app on the gauge's picture: the board picture's
   // footer tick, one remembered switch for both pictures (ShareImage.tsx)
   const [site, setSite] = useState(() => readChoice().footer);
-  // the figure, for a puzzle Load would take: none in the place of Load's refusal
-  const ready = !error && !ratingHidden ? rating : null;
+  // the figure, for a puzzle Load would take: none in the place of Load's refusal, or of the line that says to paste by hand
+  const ready = !said && !ratingHidden ? rating : null;
   const figure = ready?.state === 'rated' ? ready.figure.shown : null;
   const ratedNote = ready?.state === 'rated' ? ratingNote(t, ready.figure.shown, ready.figure.base) : null;
   const ratedLine = figure && t('{level} · HoDoKu {score}', { level: t.level(figure.level), score: figure.score });
@@ -1303,8 +1320,8 @@ export function ImportDialog({
   // the words in the preview's place: Load's refusal, or, before Load is
   // pressed, why the text reads as no puzzle; and, while the box is empty
   // and nothing was refused, what it reads
-  const words = error || unread;
-  const formats = !read && !error;
+  const words = said || unread;
+  const formats = !read && !said;
 
   return (
     <Modal title={t('Import a puzzle')} onClose={onClose} className="import-dialog" keepTop>
@@ -1323,9 +1340,9 @@ export function ImportDialog({
           onChange={(e) => {
             setText(e.target.value);
             setError('');
-            setPasteHere(false);
+            setPasteHere(0);
           }}
-          placeholder={pasteHere ? t('Nothing came from the clipboard. Paste here') : EXAMPLE_TEXT}
+          placeholder={pasteHere > 0 ? t('Nothing came from the clipboard. Paste here') : EXAMPLE_TEXT}
           aria-describedby={formats ? `${id}reads` : undefined}
         />
         {/* the one place over Load: what the box reads, the board the text
@@ -1349,7 +1366,7 @@ export function ImportDialog({
             {day && <p className="new-note import-day">{t('This link names a day’s puzzle, which shows once it is loaded')}</p>}
             {side}
             <p ref={refusal} className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
-              {words && <span key={error ? refusals : 'read'}>{words}</span>}
+              {words && <span key={error ? refusals : pasteLine ? `paste${pasteHere}` : 'read'}>{words}</span>}
             </p>
           </div>
         </div>
