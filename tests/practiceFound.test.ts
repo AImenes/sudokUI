@@ -939,7 +939,9 @@ describe('the words', () => {
     // "un movimiento que explique una técnica más fácil" reads either way round in Spanish
     expect(ui.es[key]).not.toMatch(/que expli\w+ una técnica/);
     expect(ui.es[key]).toContain('Basta uno, y cuenta cualquier ejemplo de ella en el tablero;');
-    expect(ui.es[key]).toContain('No cuenta un movimiento que una técnica más fácil también explique, ni uno que hizo una pista.');
+    expect(ui.es[key]).toContain('No cuenta un movimiento que una técnica más fácil también explique, ni uno hecho por una pista.');
+    // and so does "uno que hizo una pista": the hint made the move, not the move a hint
+    expect(ui.es[key]).not.toMatch(/que hizo una pista/);
   });
 
   it("the bar's goal says one and any in each language, and no language's goal says all or names a chosen one", async () => {
