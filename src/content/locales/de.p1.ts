@@ -104,7 +104,7 @@ const part: Pick<LearnLocale, 'techNames' | 'techDocs' | 'techAka' | 'kin'> = {
     },
     "REMOTE_PAIR": {
       "what": "Eine Kette aus mindestens vier bivalenten Feldern, die alle dieselben zwei Kandidaten X und Y haben, wobei jedes Feld das nächste sieht.",
-      "why": "Benachbarte Kettenfelder müssen sich unterscheiden, also wechselt die Kette zwischen X und Y ab. Ein Feld außerhalb der Kette, das zwei Kettenfelder im Abstand einer ungeraden Anzahl von Schritten sieht, sieht ein X und ein Y, also werden X und Y dort beide gestrichen.",
+      "why": "Benachbarte Kettenfelder müssen sich unterscheiden, also wechselt die Kette zwischen X und Y ab. Ein Feld außerhalb der Kette, das zwei Kettenfelder sieht, die eine ungerade Anzahl von Schritten auseinanderliegen, sieht ein X und ein Y, also werden X und Y dort beide gestrichen.",
       "spot": "Finde vier oder mehr bivalente Felder mit denselben zwei Kandidaten, verbinde die, die einander sehen, und färbe die Kette abwechselnd."
     },
     "CHUTE_REMOTE_PAIR": {
@@ -203,7 +203,7 @@ const part: Pick<LearnLocale, 'techNames' | 'techDocs' | 'techAka' | 'kin'> = {
       "spot": "Suche zwei deiner eigenen Einträge in einer Zeile oder Spalte eines Rechtecks, dessen übrige Ecken bivalente Felder mit einem gemeinsamen Kandidaten sind."
     },
     "EXTENDED_RECTANGLE": {
-      "what": "Sechs ungelöste Felder, wo zwei Zeilen drei Spalten kreuzen oder zwei Spalten drei Zeilen, in genau drei Blöcken, mit drei Ziffern plus den Zusatzkandidaten eines Felds oder einer zusätzlichen Ziffer.",
+      "what": "Sechs ungelöste Felder, wo zwei Zeilen drei Spalten kreuzen oder zwei Spalten drei Zeilen, in genau drei Blöcken, mit drei Ziffern plus entweder Zusatzkandidaten in einem Feld oder einer weiteren Ziffer.",
       "why": "Ohne Zusatzkandidaten könnten die zwei Felder jedes Blocks ihre Werte tauschen, was eine zweite Lösung ergäbe. Unter der Annahme, dass das Sudoku genau eine Lösung hat, verliert das Feld mit Zusatzkandidaten die drei Ziffern, oder die zusätzliche Ziffer wird aus Feldern außerhalb gestrichen, die jedes Musterfeld mit dieser Ziffer sehen.",
       "spot": "Suche drei Ziffern, die in zwei Zeilen oder Spalten wiederkehren, die durch dieselben drei Blöcke laufen, mit einem Paar Felder pro Block."
     },
@@ -218,24 +218,24 @@ const part: Pick<LearnLocale, 'techNames' | 'techDocs' | 'techAka' | 'kin'> = {
       "spot": "Suche einen X-Wing mit einer fehlenden Ecke, bei dem die Zeile oder Spalte der Lücke ihre anderen Kandidaten für X im Block der Lücke hat."
     },
     "FINNED_SWORDFISH": {
-      "what": "Drei Zeilen (oder Spalten) haben den Kandidaten X nur in drei gemeinsamen Spalten (oder Zeilen) plus Flossen, zusätzlichen Feldern alle in einem Block, mit mindestens zwei Kandidaten pro Zeile, die keine Flossen sind.",
+      "what": "Drei Zeilen (oder Spalten) haben den Kandidaten X nur in drei gemeinsamen Spalten (oder Zeilen) plus Flossen, also zusätzlichen Feldern alle in einem Block, und jede Zeile hat mindestens zwei Kandidaten, die keine Flossen sind.",
       "why": "Ist keine Flosse wahr, streicht ein einfacher Swordfish X sonst überall in seinen Spalten; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der drei Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
       "spot": "Wenn drei Zeilen fast einen Swordfish bilden, prüfe, ob jeder zusätzliche Kandidat für X in einem Block liegt, den eine seiner drei Spalten kreuzt."
     },
     "SASHIMI_SWORDFISH": {
-      "what": "Drei Zeilen (oder Spalten) haben den Kandidaten X nur in drei gemeinsamen Spalten (oder Zeilen) plus Flossen, zusätzlichen Feldern in einem Block, und eine Zeile mit Flosse hat nur einen Kandidaten, der keine Flosse ist.",
+      "what": "Drei Zeilen (oder Spalten) haben den Kandidaten X nur in drei gemeinsamen Spalten (oder Zeilen) plus Flossen, also zusätzlichen Feldern in einem Block, und eine Zeile mit Flosse hat nur einen Kandidaten, der keine Flosse ist.",
       "why": "Ist keine Flosse wahr, bekommen alle drei Spalten ihr X aus den drei Zeilen; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der drei Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
-      "spot": "Suche einen Swordfish, bei dem eine Zeile nur einen Kandidaten ohne Flosse hat, dazu weitere Kandidaten für X in einem Block, den eine andere Swordfish-Spalte kreuzt."
+      "spot": "Suche einen Swordfish, bei dem eine Zeile nur einen Kandidaten hat, der keine Flosse ist, dazu weitere Kandidaten für X in einem Block, den eine andere Swordfish-Spalte kreuzt."
     },
     "FINNED_JELLYFISH": {
-      "what": "Vier Zeilen (oder Spalten) haben den Kandidaten X nur in vier gemeinsamen Spalten (oder Zeilen) plus Flossen, zusätzlichen Feldern alle in einem Block, mit mindestens zwei Kandidaten pro Zeile, die keine Flossen sind.",
+      "what": "Vier Zeilen (oder Spalten) haben den Kandidaten X nur in vier gemeinsamen Spalten (oder Zeilen) plus Flossen, also zusätzlichen Feldern alle in einem Block, und jede Zeile hat mindestens zwei Kandidaten, die keine Flossen sind.",
       "why": "Ist keine Flosse wahr, streicht ein einfacher Jellyfish X sonst überall in seinen Spalten; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der vier Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
       "spot": "Finde vier Zeilen, deren Kandidaten für X in vier Spalten passen, bis auf ein paar zusätzliche, alle in einem Block, den eine dieser Spalten kreuzt."
     },
     "SASHIMI_JELLYFISH": {
-      "what": "Vier Zeilen (oder Spalten) haben den Kandidaten X nur in vier gemeinsamen Spalten (oder Zeilen) plus Flossen, zusätzlichen Feldern in einem Block, und eine Zeile mit Flosse hat nur einen Kandidaten, der keine Flosse ist.",
+      "what": "Vier Zeilen (oder Spalten) haben den Kandidaten X nur in vier gemeinsamen Spalten (oder Zeilen) plus Flossen, also zusätzlichen Feldern in einem Block, und eine Zeile mit Flosse hat nur einen Kandidaten, der keine Flosse ist.",
       "why": "Ist keine Flosse wahr, bekommen alle vier Spalten ihr X aus den vier Zeilen; ist eine wahr, hat ihr Block kein weiteres X. Felder dieser Spalten im Block der Flosse, außerhalb der vier Zeilen, verlieren X, oder ebenso mit Zeilen und Spalten vertauscht.",
-      "spot": "Finde vier Zeilen, die in vier Spalten passen, wobei eine Zeile nur einen Kandidaten ohne Flosse hat und ihre zusätzlichen in einem Block liegen, den eine andere Spalte kreuzt."
+      "spot": "Finde vier Zeilen, die in vier Spalten passen, wobei eine Zeile nur einen Kandidaten hat, der keine Flosse ist, und ihre zusätzlichen in einem Block liegen, den eine andere Spalte kreuzt."
     },
     "SUE_DE_COQ": {
       "what": "Zwei oder drei Felder eines Blocks in einer Zeile oder Spalte haben zwei Kandidaten mehr als Felder; zwei bivalente Felder, je eines an anderer Stelle in jeder der beiden Einheiten, teilen sich vier dieser Kandidaten.",
@@ -259,7 +259,7 @@ const part: Pick<LearnLocale, 'techNames' | 'techDocs' | 'techAka' | 'kin'> = {
     },
     "X_CHAIN": {
       "what": "Vier oder mehr Felder mit dem Kandidaten X bilden eine Kette, deren Links abwechselnd Conjugate Pairs (stark) und einander sehende Felder (schwach) sind, mit einem Strong Link am Anfang und am Ende.",
-      "why": "Ist ein Ende nicht X, erzwingen die Strong Links abwechselnd X und die Weak Links verbieten es, sodass das andere Ende X wird. Mindestens ein Ende ist also X, darum wird X aus jedem Feld außerhalb der Kette gestrichen, das beide Enden sieht.",
+      "why": "Ist ein Ende nicht X, erzwingen die Strong Links X und verbieten die Weak Links es im Wechsel, sodass das andere Ende X wird. Mindestens ein Ende ist also X, darum wird X aus jedem Feld außerhalb der Kette gestrichen, das beide Enden sieht.",
       "spot": "Filtere das Gitter auf eine Ziffer, markiere ihre Conjugate Pairs und verbinde Paare Ende an Ende, wo immer zwei ihrer Felder einander sehen."
     },
     "X_CYCLES": {
@@ -325,7 +325,7 @@ const part: Pick<LearnLocale, 'techNames' | 'techDocs' | 'techAka' | 'kin'> = {
     "DEATH_BLOSSOM": {
       "what": "Jeder Kandidat eines Stielfelds hat ein eigenes Blütenblatt, ein ALS (fast gesperrte Menge), das diesen Kandidaten nur in Feldern hat, die den Stiel sehen; jedes Blütenblatt enthält Z, das dem Stiel fehlt.",
       "why": "Welche Ziffer der Stiel auch annimmt, sie wird aus ihrem Blütenblatt gestrichen, das so zu einer gesperrten Menge wird und Z enthalten muss. Darum wird Z aus jedem Feld außerhalb von Stiel und Blütenblättern gestrichen, das jedes Z in jedem Blütenblatt sieht.",
-      "spot": "Geh von einem Feld mit zwei oder drei Kandidaten aus und suche in der Nähe nach einer kleinen Menge pro Kandidat, die alle eine weitere Ziffer teilen."
+      "spot": "Geh von einem Feld mit zwei oder drei Kandidaten aus und suche in der Nähe je eine kleine Menge pro Kandidat, wobei alle Mengen eine weitere Ziffer teilen."
     },
     "FRANKEN_X_WING": {
       "what": "Zwei Basiseinheiten (Zeilen oder Blöcke) teilen keinen Kandidaten für X, und alle ihre Kandidaten X liegen in zwei Deckeinheiten (Spalten oder Blöcke), die keinen teilen, oder mit Zeilen und Spalten vertauscht.",

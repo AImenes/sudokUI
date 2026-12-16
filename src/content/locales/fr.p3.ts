@@ -149,7 +149,7 @@ const part: Pick<LearnLocale, 'glossary'> = {
       "aka": [
         "notes Snyder"
       ],
-      "definition": "Une méthode de notation qui doit son nom à Thomas Snyder : dans chaque bloc, un chiffre n’est noté que s’il y a exactement deux places possibles, bien que certains joueurs le notent aussi avec trois. Les notes sont partielles : une note absente ne signifie donc pas que le chiffre est éliminé."
+      "definition": "Une méthode de notation qui doit son nom à Thomas Snyder : dans chaque bloc, un chiffre n’est noté que s’il a exactement deux places possibles, bien que certains joueurs le notent aussi avec trois. Les notes sont partielles : une note absente ne signifie donc pas que le chiffre est éliminé."
     },
     "cell-name": {
       "term": "nom de case",
@@ -169,7 +169,7 @@ const part: Pick<LearnLocale, 'glossary'> = {
     "check": {
       "term": "Vérifier",
       "aka": [],
-      "definition": "Un bouton de sudokUI qui compare les chiffres que vous avez placés avec la solution et vérifie que chaque case annotée indique encore son vrai chiffre : dans les candidats automatiques s’ils sont activés, sinon dans vos notes au centre, et aussi dans vos notes en coin dès que vous avez indiqué que vos notes sont vos candidats restants. Les erreurs sont teintées de rouge."
+      "definition": "Un bouton de sudokUI qui compare les chiffres que vous avez placés avec la solution et vérifie que chaque case annotée indique encore son vrai chiffre : parmi les candidats automatiques s’ils sont activés, sinon parmi vos notes au centre, et aussi parmi vos notes en coin dès que vous avez indiqué que vos notes sont vos candidats restants. Les erreurs sont teintées de rouge."
     },
     "steps": {
       "term": "Étapes",
@@ -488,7 +488,7 @@ const part: Pick<LearnLocale, 'glossary'> = {
         "aileron externe",
         "exo fin"
       ],
-      "definition": "Un candidat de base d’un poisson qui se trouve hors de tout ensemble de couverture. Soit l’un des ailerons est vrai, soit le poisson simple tient, donc un poisson à aileron n’élimine que les candidats de couverture hors des ensembles de base qui voient aussi chaque aileron."
+      "definition": "Un candidat de base d’un poisson qui se trouve hors de tout ensemble de couverture. Soit l’un des ailerons est vrai, soit le poisson simple tient, donc un poisson à aileron n’élimine, parmi les candidats de couverture hors des ensembles de base, que ceux qui voient aussi chaque aileron."
     },
     "finned-fish": {
       "term": "poisson à aileron",
