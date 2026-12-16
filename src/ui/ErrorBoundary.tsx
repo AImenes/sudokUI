@@ -48,7 +48,9 @@ export function boardCleared(saved: string | null, record: string | null = null)
         ? b
         : { ...b, solved: true, solvedMs: state.solvedMs ?? null, solvedAssisted: state.solvedAssisted ?? null, solvedAuto: state.solvedAuto ?? null, dailyKept: state.dailyKept };
     const withTarget = (b: Record<string, unknown>) =>
-      'practiceTarget' in b ? b : { ...b, practiceTarget: state.practiceTarget ?? null, practiceFound: !!state.practiceFound };
+      'practiceTarget' in b
+        ? b
+        : { ...b, practiceTarget: state.practiceTarget ?? null, practiceFound: !!state.practiceFound, ...(Array.isArray(state.practiceFinds) ? { practiceFinds: state.practiceFinds } : {}) };
     const tally = (b: Record<string, unknown>) => {
       try {
         const game = record ? JSON.parse(record)?.state?.game : undefined;

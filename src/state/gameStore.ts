@@ -714,7 +714,7 @@ export function provenFrom(cells: readonly CellState[], path: readonly Step[]): 
  *  target's removals leave only it. The target is one instance of the
  *  technique, the one Hint shows; a move that needs the technique by
  *  another instance is found when its credit comes back (practised). */
-export function matchesTarget(target: Step, before: Grid, move: Move): boolean {
+export function matchesTarget(target: Find, before: Grid, move: Move): boolean {
   if (!move.placed) return target.eliminations.some((e) => e.cell === move.cell && e.digit === move.digit);
   if (target.placements.some((p) => p.cell === move.cell && p.digit === move.digit)) return true;
   let mask = before.cands[move.cell];
@@ -730,22 +730,24 @@ export function matchesTarget(target: Step, before: Grid, move: Move): boolean {
  *  player did once it is the solve's whole tally, and a credit whose game
  *  has left the board meanwhile never lands in another game's */
 function credit(before: Grid, moves: Move[]) {
-  const { info, practiceFound } = useGame.getState();
+  const { info } = useGame.getState();
   // a player who does not use uniqueness is never credited with it, but
   // in a practice of a uniqueness technique, which is about the technique
   // (followsPlain): there the move that uses it must be able to be found
   const useUniqueness = useSettings.getState().useUniqueness;
   const noUniqueness = info ? followsPlain(info, useUniqueness) : !useUniqueness;
-  // practice, its technique not yet found: the credit says whether this
-  // move found it (practised), is given the time a heavy technique takes
-  // (PRACTICE_BUDGET), and is asked again with the board turned where the
-  // solver passed the technique by (turnedToo)
-  const practising: Practising | null = info?.practiceTech && !practiceFound ? { puzzle: info.puzzle, tech: info.practiceTech } : null;
+  // practice: the credit says whether this move found the technique, the
+  // first time and every time after (practised), is given the time a
+  // heavy technique takes (PRACTICE_BUDGET), and is asked again with the
+  // board turned where the solver passed the technique by (turnedToo).
+  // The same for every move of the game, found or not: a second find is
+  // counted by the rule that made the first
+  const practising: Practising | null = info?.practiceTech ? { puzzle: info.puzzle, tech: info.practiceTech } : null;
   for (const move of moves) {
     const ticket = useStats.getState().creditAsked();
     const came = (j: Credit | null) => {
       const mine = useStats.getState().creditCame(ticket, j ? j.tech : undefined);
-      if (mine && practising && j && uses(j, practising.tech)) practised(practising.puzzle, practising.tech);
+      if (mine && practising && j && uses(j, practising.tech)) practised(practising, before, move, j);
     };
     const asked = justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness);
     const whole = practising ? asked.then((j) => turnedToo(j, practising, before, move, noUniqueness)) : asked;
@@ -753,7 +755,7 @@ function credit(before: Grid, moves: Move[]) {
   }
 }
 
-/** a practice game whose technique is still to be found */
+/** a practice game, by its puzzle and its technique */
 type Practising = { puzzle: string; tech: Tech };
 
 /**
@@ -790,22 +792,28 @@ function turned(g: Grid, to: readonly number[]): Grid {
  * figures). The easiest answer it must be: a turned board can name an
  * easier technique than the practised one, and a move an easier technique
  * explains is no find. An easier credit and the practised one are not
- * asked again, nor is any once the game is found or has left the board,
- * or where no worker answered; a single on the board is one however the
- * board is turned.
+ * asked again, nor is any once the game has left the board, or where no
+ * worker answered; a single on the board is one however the board is
+ * turned. What a turned answer's steps do (Credit.did) is turned back to
+ * the board as it stands: both turns are their own way back.
  */
 function turnedToo(first: Credit | null, practising: Practising, before: Grid, move: Move, noUniqueness: boolean): Promise<Credit | null> | Credit | null {
   /** a harder technique than `than`; none is past them all */
   const harder = (tech: Tech | null, than: Tech) => !tech || TECHS[tech].index > TECHS[than].index;
   if (!first || TECHS[practising.tech].category === 'Singles' || !harder(first.tech, practising.tech)) return first;
   const s = useGame.getState();
-  if (s.practiceFound || s.info?.puzzle !== practising.puzzle || s.info.practiceTech !== practising.tech) return first;
-  const again = TURNS.map((to) => justifyMove(turned(before, to), { ...move, cell: to[move.cell] }, PRACTICE_BUDGET, noUniqueness));
+  if (s.info?.puzzle !== practising.puzzle || s.info.practiceTech !== practising.tech) return first;
+  const back = (to: readonly number[], at: CellDigit[]) => at.map(({ cell, digit }) => ({ cell: to[cell], digit }));
+  const again = TURNS.map((to) =>
+    justifyMove(turned(before, to), { ...move, cell: to[move.cell] }, PRACTICE_BUDGET, noUniqueness).then(
+      (j) => j && { ...j, did: j.did?.map((f) => ({ placements: back(to, f.placements), eliminations: back(to, f.eliminations) })) }
+    )
+  );
   return Promise.all(again).then((more) => more.reduce<Credit>((best, j) => (j?.tech && harder(best.tech, j.tech) ? j : best), first));
 }
 
-/** a move's credit as the worker gives it: the technique (null: none in its budget), and whether the move was a single on the board as it stood */
-type Credit = { tech: Tech | null; direct: boolean };
+/** a move's credit as the worker gives it: the technique (null: none in its budget), whether the move was a single on the board as it stood, and what each step of that technique on the way to the move does (src/engine/worker.ts) */
+type Credit = { tech: Tech | null; direct: boolean; did?: Find[] };
 
 /**
  * Does the credit say the move used the practised technique? It names it;
@@ -824,16 +832,15 @@ function uses(credit: Credit, tech: Tech): boolean {
 }
 
 /**
- * How long the worker may look for what justifies a move while a practice
- * game has not found its technique: there the credit is what says "found"
- * for every instance but the prepared one, and the solver is slow to come
+ * How long the worker may look for what justifies a move of a practice
+ * game: there the credit is what says "found", and counts each further
+ * find, for every instance but the prepared one, and the solver is slow to come
  * to a chain or an almost locked set. Of 70 such moves in the saved
  * practice puzzles of six heavy techniques (X-Chain, AIC, Grouped Nice
  * Loop, Grouped AIC, AIC with ALS, Death Blossom) the slowest took 549 ms
  * on a desktop and four were past the usual 300 ms (DEFAULT_BUDGET); a
  * phone is several times slower, and would lose many more of them
- * (docs/technique-stats.md). Once the technique is found the game's
- * moves are credited in the usual time.
+ * (docs/technique-stats.md).
  */
 export const PRACTICE_BUDGET: Budget = { steps: DEFAULT_BUDGET.steps, ms: 4000 };
 
@@ -848,17 +855,80 @@ export const PRACTICE_BUDGET: Budget = { steps: DEFAULT_BUDGET.steps, ms: 4000 }
  * come back after anything. It lands only while its game still has the
  * board (the ticket, in credit: not after Restart, a new game or a kept
  * game back in its place; the puzzle and its technique, here: not behind
- * a puzzle being typed in), once, and not on a page that no longer holds
+ * a puzzle being typed in), and not on a page that no longer holds
  * the play (src/state/play.ts). An Undo of the move changes nothing: the
  * move was the player's own, and a find made at once stays found after
  * Undo too. A move made before the solve counts in it though its credit
  * comes after, as in the tally (the win screen waits for it).
+ *
+ * Every find is kept (practiceFinds), the first with its notice and each
+ * one after without a word: the bar counts them (App.tsx). A find is an
+ * instance of the technique, not a move, so that the count says what the
+ * player reads it as: the candidates one X-Wing removes, struck out one
+ * by one, are one find, and so is the same digit placed again after an
+ * Undo (newFind).
  */
-function practised(puzzle: string, tech: Tech) {
+function practised(practising: Practising, before: Grid, move: Move, credit: Credit) {
   if (!play.acts()) return;
   const s = useGame.getState();
-  if (s.practiceFound || s.info?.puzzle !== puzzle || s.info.practiceTech !== tech) return;
-  useGame.setState({ practiceFound: true, notice: foundNotice(tech) });
+  if (s.info?.puzzle !== practising.puzzle || s.info.practiceTech !== practising.tech) return;
+  const find = newFind(s, before, move, credit.did ?? []);
+  if (find) useGame.setState(withFind(s, find));
+}
+
+/** what one instance of a technique does, as its step has it: the digits it places and the candidates it removes */
+export type Find = Pick<Step, 'placements' | 'eliminations'>;
+
+const findOf = (step: Find): Find => ({ placements: step.placements, eliminations: step.eliminations });
+
+/** is everything `a` does among what `b` does: the same instance, met again with less left to do */
+function within(a: Find, b: Find): boolean {
+  const among = (all: CellDigit[]) => (x: CellDigit) => all.some((y) => y.cell === x.cell && y.digit === x.digit);
+  if (a.eliminations.length) return a.eliminations.every(among(b.eliminations));
+  return a.placements.length > 0 && a.placements.every(among(b.placements));
+}
+
+/** is the prepared step among the finds (the target's own move, the chain built, or a credit that came to it) */
+const targetFound = (s: Pick<GameStore, 'practiceTarget' | 'practiceFinds'>): boolean =>
+  !!s.practiceTarget && s.practiceFinds.some((f) => within(s.practiceTarget!, f));
+
+/**
+ * The instance a move's credit found, or null where the move belongs to
+ * one found before. The move is one of a found instance's own (a
+ * candidate it removes, a digit it places or leaves alone in its cell:
+ * matchesTarget), so the same digit placed again after an Undo, and the
+ * prepared step's move when its credit comes, add nothing. Else its
+ * instance is the step of the technique on the solver's way to the move
+ * (Credit.did) that makes the move, or the last of them where the move
+ * only follows from one; the move alone where the worker told no step. An
+ * instance whose removals are all a found one's is that one, seen again
+ * with fewer left; one that is the prepared step's is kept as the
+ * prepared step, whole, so its other removals add nothing later.
+ */
+function newFind(s: Pick<GameStore, 'practiceTarget' | 'practiceFinds'>, before: Grid, move: Move, did: Find[]): Find | null {
+  const makes = (f: Find) => matchesTarget(f, before, move);
+  if (s.practiceFinds.some(makes)) return null;
+  const at = [{ cell: move.cell, digit: move.digit }];
+  const own = did.find(makes) ?? did[did.length - 1] ?? (move.placed ? { placements: at, eliminations: [] } : { placements: [], eliminations: at });
+  if (s.practiceFinds.some((f) => within(own, f))) return null;
+  return s.practiceTarget && within(own, s.practiceTarget) ? findOf(s.practiceTarget) : findOf(own);
+}
+
+/** the game with one more find: the first says so (foundNotice, or the chain trainer's own words), a later one only counts */
+function withFind(s: Pick<GameStore, 'info' | 'practiceFound' | 'practiceFinds'>, find: Find, notice = foundNotice(s.info!.practiceTech!)): Partial<GameStore> {
+  return { practiceFound: true, practiceFinds: [...s.practiceFinds, find], ...(s.practiceFound ? {} : { notice }) };
+}
+
+/**
+ * The finds of a saved game (a save, a backup, a kept game). One from
+ * before they were kept says only whether the technique was found: found,
+ * it reads as one find, the prepared step's (the find made at once, and
+ * the likeliest), so that step's other removals add nothing.
+ */
+export function findsOf(g: { practiceFound?: boolean; practiceFinds?: Find[]; practiceTarget?: Step | null }): Find[] {
+  if (g.practiceFinds) return g.practiceFinds;
+  if (!g.practiceFound) return [];
+  return [g.practiceTarget ? findOf(g.practiceTarget) : { placements: [], eliminations: [] }];
 }
 
 /** snapshot of the running game, restored if custom entry is cancelled */
@@ -883,6 +953,8 @@ interface GameBackup {
   dailyKept?: boolean;
   practiceTarget?: Step | null;
   practiceFound?: boolean;
+  /** each find of a practice (absent in older saves: findsOf) */
+  practiceFinds?: Find[];
 }
 
 /**
@@ -1027,6 +1099,10 @@ interface GameStore {
    *  (practised; docs/technique-stats.md) */
   practiceTarget: Step | null;
   practiceFound: boolean;
+  /** practice: every find of the game, each one instance of the
+   *  technique by what it does; the bar counts them (App.tsx). Empty
+   *  until the first, and kept wherever practiceFound is */
+  practiceFinds: Find[];
   /** the chain trainer: the chain being built, or null when not building
    *  (src/engine/chainTrainer.ts); the board draws it through `hint` */
   chain: Chain | null;
@@ -1455,6 +1531,7 @@ export const useGame = create<GameStore>()(
       revertIndex: null as number | null,
       practiceTarget: null,
       practiceFound: false,
+      practiceFinds: [],
       chain: null,
       chainNote: '',
       scanPreview: null,
@@ -1534,6 +1611,7 @@ export const useGame = create<GameStore>()(
           },
           practiceTarget,
           practiceFound: false,
+          practiceFinds: [],
           proofs: [],
           revertIndex: null,
           custom: false,
@@ -1724,7 +1802,8 @@ export const useGame = create<GameStore>()(
                 markContract: s.markContract,
                 ...(s.solved ? { solved: true, solvedMs: s.solvedMs, solvedAssisted: s.solvedAssisted, solvedAuto: s.solvedAuto, dailyKept: s.dailyKept } : {}),
                 practiceTarget: s.practiceTarget,
-                practiceFound: s.practiceFound
+                practiceFound: s.practiceFound,
+                practiceFinds: s.practiceFinds
               },
           custom: true,
           info: null,
@@ -1805,7 +1884,7 @@ export const useGame = create<GameStore>()(
           ...(b?.solved !== undefined
             ? { solved: b.solved, solvedMs: b.solvedMs ?? null, solvedAssisted: b.solvedAssisted ?? null, solvedAuto: b.solvedAuto ?? null, dailyKept: b.dailyKept }
             : {}),
-          ...(b && 'practiceTarget' in b ? { practiceTarget: b.practiceTarget ?? null, practiceFound: !!b.practiceFound } : {}),
+          ...(b && 'practiceTarget' in b ? { practiceTarget: b.practiceTarget ?? null, practiceFound: !!b.practiceFound, practiceFinds: findsOf(b) } : {}),
           contractPrompt: false,
           notice: null,
           letGo: null,
@@ -2060,11 +2139,12 @@ export const useGame = create<GameStore>()(
         // on a board solved before: the solve keeps the verdict it was
         // made with, as its tally and its time do. A move that needs the
         // technique by another instance is found when its credit comes
-        // back (credit, below)
+        // back (credit, below). The prepared step is one find however
+        // many of its moves are played, and whichever came first
         const found =
           !s.solved &&
-          !s.practiceFound &&
           !!s.practiceTarget &&
+          !targetFound(s) &&
           !!before &&
           moves.some((m) => matchesTarget(s.practiceTarget!, before, m));
         set({
@@ -2075,7 +2155,7 @@ export const useGame = create<GameStore>()(
           hint: null,
           hintStage: 'hidden',
           errors: [],
-          ...(found ? { practiceFound: true, notice: foundNotice(s.info!.practiceTech!) } : {}),
+          ...(found ? withFind(s, findOf(s.practiceTarget!)) : {}),
           ...(won ? winClock(get()) : {})
         });
         // a board solved before (an Undo or a Steps jump off it) is the
@@ -2907,7 +2987,8 @@ export const useGame = create<GameStore>()(
         const drawn = r.chain.links.length > 0 || (s.chainSuggest && r.chain.nodes.length > 0);
         // practice: the goal is met once the chain removes one of its candidates
         const removed = r.ok ? conclusions(g, r.chain) : [];
-        const met = !!s.chainGoal && !s.solved && !s.practiceFound && s.chainGoal.some((c) => removed.some((e) => e.cell === c.cell && e.digit === c.digit));
+        // (the goal is the prepared step's removal: one find with that step's own move)
+        const met = !!s.chainGoal && !s.solved && !targetFound(s) && s.chainGoal.some((c) => removed.some((e) => e.cell === c.cell && e.digit === c.digit));
         const t = translator();
         set({
           chain: r.chain,
@@ -2915,8 +2996,8 @@ export const useGame = create<GameStore>()(
           chainNote: met ? t('{message} That reaches the goal: you built it yourself.', { message: r.message }) : r.message,
           hint: drawn ? chainStep(g, r.chain, { suggest: s.chainSuggest, goal: s.chainGoal ?? undefined }) : null,
           hintStage: drawn ? 'full' : 'hidden',
-          ...(met && s.info?.practiceTech
-            ? { practiceFound: true, notice: t('You built the {name} yourself 🎯', { name: t.tech(s.info.practiceTech) }) }
+          ...(met && s.info?.practiceTech && s.practiceTarget
+            ? withFind(s, findOf(s.practiceTarget), t('You built the {name} yourself 🎯', { name: t.tech(s.info.practiceTech) }))
             : {})
         });
       },
@@ -3314,7 +3395,8 @@ export const useGame = create<GameStore>()(
         // on are: its handover lets a reload switch them off as Done would
         chainHandover: s.chainHandover,
         practiceTarget: s.practiceTarget,
-        practiceFound: s.practiceFound
+        practiceFound: s.practiceFound,
+        practiceFinds: s.practiceFinds
       }),
       // a game saved under a band name from before HoDoKu's five levels
       // plays on as its level (ratings.ts, asLevel). A game read from
@@ -3329,6 +3411,8 @@ export const useGame = create<GameStore>()(
         if (p.customBackup?.info) p.customBackup = { ...p.customBackup, info: levelled(p.customBackup.info) };
         if (p.setAside?.info) p.setAside = { ...p.setAside, info: levelled(p.setAside.info) };
         if (p.setAside?.customBackup?.info) p.setAside = { ...p.setAside, customBackup: { ...p.setAside.customBackup, info: levelled(p.setAside.customBackup.info) } };
+        // a save from before a practice's finds were kept: found reads as one (findsOf)
+        p.practiceFinds = findsOf(p);
         // (the solve's time and whether it is the day's own start unknown
         // where a save from before they were kept lacks them, not as this
         // page had them)
@@ -3557,6 +3641,7 @@ function boardOf(back: SetAside): Partial<GameStore> {
     markContract: back.markContract ?? 'unknown',
     practiceTarget: back.practiceTarget ?? null,
     practiceFound: !!back.practiceFound,
+    practiceFinds: findsOf(back),
     selection: [],
     armedDigit: null,
     history: [],
@@ -3651,6 +3736,7 @@ function asideOf(s: GameStore): SetAside {
     markContract: s.markContract,
     practiceTarget: s.practiceTarget,
     practiceFound: s.practiceFound,
+    practiceFinds: s.practiceFinds,
     ...(s.custom ? { custom: true, customBackup: s.customBackup } : {}),
     tally: useStats.getState().game
   };

@@ -3,6 +3,7 @@
 import { Level, LevelPick, LEVELS, Tech, practiceCeiling, subPick } from '../engine/ratings';
 import type { Grid } from '../engine/board';
 import type { Move, Budget } from '../engine/justify';
+import type { Step } from '../engine/steps';
 import type { PoolEntry, Previewed, RateRequest, WorkerRequest, WorkerResponse } from '../engine/worker';
 import { play } from './play';
 import { Aim, gapOf } from '../engine/aim';
@@ -262,7 +263,7 @@ export function justifyMove(
   budget?: Budget,
   /** the player does not use uniqueness (settings.useUniqueness): no credit from it */
   noUniqueness = false
-): Promise<{ tech: Tech | null; direct: boolean; steps: number } | null> {
+): Promise<{ tech: Tech | null; direct: boolean; steps: number; did?: Pick<Step, 'placements' | 'eliminations'>[] } | null> {
   let w: Worker;
   try {
     w = getWorker(false);
@@ -283,7 +284,7 @@ export function justifyMove(
       if (msg.id !== id || msg.type !== 'justified') return;
       w.removeEventListener('message', listener);
       forget();
-      resolve({ tech: msg.tech, direct: msg.direct, steps: msg.steps });
+      resolve({ tech: msg.tech, direct: msg.direct, steps: msg.steps, did: msg.did });
     };
     w.addEventListener('message', listener);
     forget = onDeath(w, () => {

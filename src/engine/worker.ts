@@ -22,6 +22,7 @@ import { ratePuzzle, Rating } from './humanSolver';
 import { transformPuzzle } from './transform';
 import { parseGrid } from './board';
 import { justify, Move, Budget } from './justify';
+import type { Step } from './steps';
 import { Level, LevelPick, Tech, TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER } from './ratings';
 import { puzzleFault } from './validity';
 import type { PuzzleFault } from './validity';
@@ -68,7 +69,8 @@ export type WorkerResponse =
   | { id: number; type: 'closest'; entry: PoolEntry }
   | { id: number; type: 'done'; entry: PoolEntry }
   | { id: number; type: 'failed'; attempts: number }
-  | { id: number; type: 'justified'; tech: Tech | null; direct: boolean; steps: number }
+  /** `did`: what each step of the credited technique on the way to the move does, in the path's order (a practice tells one instance of its technique from another by it: src/state/gameStore.ts, newFind) */
+  | { id: number; type: 'justified'; tech: Tech | null; direct: boolean; steps: number; did?: Pick<Step, 'placements' | 'eliminations'>[] }
   /** null when the puzzle could not be rated (not one solution) */
   | { id: number; type: 'rated'; rating: { score: number; level: Level } | null }
   /** null where Load would refuse the puzzle */
@@ -164,7 +166,8 @@ export function serveJustify(req: JustifyRequest, post: (msg: WorkerResponse) =>
   }
   for (let i = 0; i < 81; i++) if (!g.values[i] && req.cands[i]) g.cands[i] &= req.cands[i];
   const j = justify(g, req.move, req.budget, req.noUniqueness ? NO_UNIQUENESS_ORDER : SOLVE_ORDER);
-  post({ id: req.id, type: 'justified', tech: j.tech, direct: j.direct, steps: j.steps.length });
+  const did = j.steps.filter((s) => s.tech === j.tech).map((s) => ({ placements: s.placements, eliminations: s.eliminations }));
+  post({ id: req.id, type: 'justified', tech: j.tech, direct: j.direct, steps: j.steps.length, did });
 }
 
 /** work per macrotask, so a cancel message gets through within this long */

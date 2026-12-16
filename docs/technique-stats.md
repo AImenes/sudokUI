@@ -204,7 +204,7 @@ position: of about 250 such moves, 6 were credited past the technique
 (AIC 1 of 28, AIC with ALS 4 of 12, ALS-XY-Chain 1 of 12, to a grouped
 AIC or a digit forcing chain); in every other family, from Hidden Single
 to the unique rectangles, each was credited the technique. So in a
-practice still looking, of a technique that is no single, a credit that
+practice of a technique that is no single, a credit that
 names a harder technique than the practised one, or none, is asked
 twice more with the board turned, rows and columns changed places and
 the rows read from the bottom up (`turnedToo`, `TURNS`), and the easiest
@@ -226,25 +226,77 @@ credit of none is asked again as well. What this leaves:
   board might name an easier one: seen once in review, an ALS-XZ
   practice whose prepared step is an AIC's after a half turn.
 - An easier credit and the practised one are not asked again, nor is
-  anything once the game is found, or in a practice of a single. A move
-  of a game still looking that nothing as easy explains costs the worker
-  three questions instead of one, each with the practice's time: up to
-  12 seconds of the background worker for a move the solver cannot
-  justify at all. The board never waits for it; the next move's credit
-  does.
+  anything in a practice of a single. A move of a practice that nothing
+  as easy explains costs the worker three questions instead of one, each
+  with the practice's time: up to 12 seconds of the background worker
+  for a move the solver cannot justify at all. The board never waits for
+  it; the next move's credit does. This holds for the whole game, found
+  or not (it stopped at the first find before the finds were counted,
+  below): a second find is counted by the rule that made the first.
 
 The credit comes back a moment after the move, and can come back after
 anything. It lands only in the game it was asked for: it carries the
 tally's ticket, so not after Restart, a new game or a kept game back in
 its place; not behind a puzzle being typed in; not on a page that no
-longer holds the play; and once, however many credits name the
-technique. An Undo of the move changes nothing: the move was the
+longer holds the play. An Undo of the move changes nothing: the move was the
 player's own, and a find made at once stays found after Undo too. A
 move made before the solve counts in it though its credit comes after:
 the win screen's practice line waits, as its summary does, until no
 credit is due. A board solved before asks for no credits, so nothing is
 found on it. Where no worker can be started only the prepared step's own
 move is found, as before. `practiceFound` is saved with the game.
+
+### Every find is counted
+
+After the first find a practice said nothing more, however many more
+instances the player played, and a player could not tell whether one was
+enough or every one was wanted (the owner, 16 December 2026: "found
+several naked singles on the board whilst still only one of them
+reported found"; "we need to make sure that the user is not confused on
+whether he found the practising technique or not"). One is enough, and
+the game is found at the first, as before; each further find is kept
+and counted (`practiceFinds`), by the very rule that makes the first,
+without a notice.
+
+A find is an instance of the technique, not a move, so that the count
+says what a player reads it as. `practiceFinds` holds what each found
+instance does, its placements and its removals (`Find`), and a move adds
+a find only when it belongs to none of them (`newFind`):
+
+- The prepared step is one find, whichever of its moves is played and
+  however many: the three candidates one X-Wing removes, struck out one
+  by one, count once. The chain built in the trainer is that step too.
+- A credit that names the technique comes with what each step of that
+  technique on the solver's way to the move does (`did`, from
+  `serveJustify`; a turned board's answer is turned back). The find is
+  the step that makes the move, or the last of them where the move only
+  follows from one (a digit placed after the removals); the move alone
+  where no step was told. So another instance's second candidate is
+  known with its first, and adds nothing.
+- An instance whose removals are all a found one's is that one, met
+  again with fewer left. One that is the prepared step's is kept as the
+  prepared step, whole.
+- The same move made again after an Undo belongs to its own find, and
+  the prepared step's move, found at once, to the find it made: the
+  credit that follows adds nothing.
+- A move a hint made is not the player's own and is never asked about.
+  A move an easier technique explains is no find, before the first or
+  after.
+
+The count is right where one move is one instance, which is every
+single, and for the prepared step. For another instance of a technique
+that removes candidates it is as good as the solver's path: a digit
+placed several steps past two instances is given to the later one.
+
+The finds live wherever `practiceFound` does: the save, the backup of
+the game behind a puzzle being typed in, a game kept aside, the error
+screen's slot. A save from before they were kept says only found or
+not; found, it reads as one find, the prepared step's (`findsOf`).
+Restart and a new puzzle start from none. `practiceFound` means what it
+did for everything that reads it: the win screen's line and the bar.
+The count is shown on the bar and nowhere else, and nothing of it is
+sent: a solved practice is counted as before, by its level, its time,
+its kind and whether it was assisted (`recordWin`).
 
 Two settings of the credit matter here:
 
@@ -265,10 +317,10 @@ Two settings of the credit matter here:
   slowest took 549 ms and 4 were past 300 ms; the median was 102 ms for
   AIC and 286 ms for Death Blossom. A phone is several times slower and
   would lose many more of them (not measured on one). A practice game
-  that has not found its technique therefore asks with
+  therefore asks with
   `PRACTICE_BUDGET`, 60 steps or 4 seconds, and so does each of the two
-  questions with the board turned; once found, and in every other game,
-  the budget is the usual one. The longer time is spent only on a move
+  questions with the board turned; in every other game the budget is the
+  usual one. The longer time is spent only on a move
   the solver is slow to justify, in the background worker, and the board
   never waits for it.
 
@@ -302,7 +354,7 @@ counted, Check's proof and "show me", the hint counted),
 `tests/practiceFound.test.ts` and `tests/e2e/practiceFound.spec.ts`
 (practice: another instance found by its credit, a move an easier
 technique explains not found, a single found only as the board's own, a
-harder credit asked again with the board turned, and the credit landing
-only in its game),
+harder credit asked again with the board turned, the credit landing
+only in its game, and every find counted, each instance once),
 `tests/pools.test.ts` and `tests/generator.test.ts` (the ceiling), and
 the browser smoke test (`tests/e2e/smoke.spec.ts`, "why not").

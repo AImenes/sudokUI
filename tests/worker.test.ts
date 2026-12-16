@@ -105,7 +105,9 @@ describe('generation worker', () => {
     }
     expect(move.cell).toBeGreaterThanOrEqual(0);
     serveJustify({ id: 7, kind: 'justify', values: EASY, cands, move }, (m) => out.push(m));
-    expect(out).toEqual([{ id: 7, type: 'justified', tech: expect.stringMatching(/SINGLE|FULL_HOUSE/), direct: true, steps: 1 }]);
+    // with what the credited technique's step does: a practice tells one instance from another by it
+    const did = [{ placements: [{ cell: move.cell, digit: move.digit }], eliminations: [] }];
+    expect(out).toEqual([{ id: 7, type: 'justified', tech: expect.stringMatching(/SINGLE|FULL_HOUSE/), direct: true, steps: 1, did }]);
     // a corrupt position answers "nothing"
     out.length = 0;
     serveJustify({ id: 8, kind: 'justify', values: 'x', cands, move }, (m) => out.push(m));

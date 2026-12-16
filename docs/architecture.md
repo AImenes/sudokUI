@@ -1055,8 +1055,9 @@ tests/manifest.test.ts holds the source: the fields, the icons (the maskable one
   technique when the move's credit names it, not for a move an easier
   technique explains, for a single only when the move is that single on
   the board, and only in the game the move was made in; a credit that
-  names a harder technique, or none, is asked again with the board turned
-  (docs/technique-stats.md, "Practice: what found means").
+  names a harder technique, or none, is asked again with the board turned;
+  every find is counted, each instance once, and the count is kept with
+  the game (docs/technique-stats.md, "Practice: what found means").
 - `bruteForce.test.ts`, `generator.test.ts`, `worker.test.ts`,
   `seeds.test.ts` — the generator's promises (docs/generator.md): counts
   agree with plain backtracking, puzzles are proper and minimal, capped

@@ -21,7 +21,11 @@
  * chain's finder returns the instance it comes to first, not every one,
  * so a credit that names a harder technique than the practised one, or
  * none, is asked twice more with the board turned, and the easiest of the
- * three is the move's credit. The browser's side is
+ * three is the move's credit. Every find is kept and counted, the first
+ * with its notice and the rest without a word (the owner, 16 December
+ * 2026: "found several naked singles on the board whilst still only one
+ * of them reported found"): each instance of the technique once, however
+ * many of its moves are played and however often. The browser's side is
  * tests/e2e/practiceFound.spec.ts.
  *
  * The worker is a stand-in, since node has none: it keeps what the game
@@ -80,6 +84,9 @@ const settled = async () => {
   for (let i = 0; i < 4; i++) await Promise.resolve();
 };
 
+/** what a step of the credited technique does, as the worker tells it */
+type Did = { placements: { cell: number; digit: number }[]; eliminations: { cell: number; digit: number }[] };
+
 /** whether the worker's last answer said the move was a single on the board as it stood (justify's direct) */
 let direct = false;
 
@@ -89,7 +96,7 @@ let direct = false;
  * `made`, it answers with that credit instead, whatever the board says:
  * one worked out by playing on, or with `single` the board's own single.
  */
-async function answer(made?: Tech | null, single = false): Promise<Tech | null> {
+async function answer(made?: Tech | null, single = false, did?: Did[]): Promise<Tech | null> {
   const { worker, req } = StandInWorker.asked.shift()!;
   let tech: Tech | null = null;
   const post = (data: import('../src/engine/worker').WorkerResponse) => {
@@ -100,7 +107,7 @@ async function answer(made?: Tech | null, single = false): Promise<Tech | null> 
     worker.emit('message', data);
   };
   if (made === undefined) serveJustify(req, post);
-  else post({ id: req.id, type: 'justified', tech: made, direct: single, steps: 1 });
+  else post({ id: req.id, type: 'justified', tech: made, direct: single, steps: 1, ...(did ? { did } : {}) });
   await settled();
   return tech;
 }
@@ -209,7 +216,7 @@ describe('practice: another instance of the technique is found when the credit o
     expect(g().cells[cellOf('r7c4')].excluded & bit(9)).toBe(0);
   });
 
-  it("the prepared step's own move is found at once, as ever, before any credit is back; only a game still looking gives the worker the longer time", async () => {
+  it("the prepared step's own move is found at once, as ever, before any credit is back; a practice gives the worker the longer time for every move, found or not", async () => {
     pointing();
     // another instance first: asked with the time a heavy technique takes
     strike('r6c8', 1);
@@ -222,13 +229,16 @@ describe('practice: another instance of the technique is found when the credit o
     expect(g().practiceFound).toBe(true);
     expect(g().notice).toBe('You found the Locked Candidates (Pointing) 🎯');
     expect(StandInWorker.asked).toHaveLength(2);
-    // found: its credit, and every later one, is asked in the usual time
-    expect(StandInWorker.asked[1].req.budget).toBeUndefined();
-    // the credits come back and say nothing more
+    expect(g().practiceFinds).toHaveLength(1);
+    // found: its credit, and every later one, is asked as before, since a second find is counted by the rule that made the first
+    expect(StandInWorker.asked[1].req.budget).toEqual(PRACTICE_BUDGET);
+    // the credits come back and say nothing more: the other instance is a second find, the prepared step's own credit none
     g().clearNotice();
     const said = g().noticeId;
     expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFinds).toHaveLength(2);
     expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFinds).toHaveLength(2);
     expect(g().notice).toBeNull();
     expect(g().noticeId).toBe(said);
     expect(g().practiceFound).toBe(true);
@@ -466,20 +476,28 @@ describe('practice of a technique that is no single: a credit that names a harde
     expect(useStats.getState().game).toMatchObject({ unaided: { LOCKED_CANDIDATES_1: 1 }, beyond: 0 });
   });
 
-  it('asked again only when it could matter: not for an easier credit, not in a practice of a single, not once found', async () => {
+  it('asked again only when it could matter: not for an easier credit, not for the practised one, not in a practice of a single; and once found as before', async () => {
     pointing();
     strike('r6c8', 1);
     await answer('HIDDEN_SINGLE');
     expect(StandInWorker.asked).toHaveLength(0);
     expect(g().practiceFound).toBe(false);
     expect(due()).toBe(0);
-    // found by its own step meanwhile: the harder credit of a move made before stands as it is
+    // found by its own step meanwhile: the harder credit of a move made before is asked again all the same, the practised one is not
     strike('r3c2', 9);
     strike('r7c4', 9);
     expect(g().practiceFound).toBe(true);
     expect(await answer()).toBe('LOCKED_CANDIDATES_2');
+    expect(StandInWorker.asked).toHaveLength(3);
     expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(StandInWorker.asked.map((a) => a.req.move)).toEqual([
+      { cell: cellOf('r2c3'), digit: 9, placed: false },
+      { cell: cellOf('r7c2'), digit: 9, placed: false }
+    ]);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_2');
+    expect(await answer()).toBe('LOCKED_CANDIDATES_2');
     expect(StandInWorker.asked).toHaveLength(0);
+    expect(g().practiceFinds).toHaveLength(1);
     expect(due()).toBe(0);
     // a single on the board is one however the board is turned
     singles();
@@ -650,6 +668,253 @@ describe('practice: the credit lands only in the game it was asked for', () => {
     pointing();
     strike('r6c8', 1);
     expect(StandInWorker.asked[0].req.budget).toEqual({ steps: 60, ms: 4000 });
+  });
+});
+
+describe('practice: every find is counted, each instance once', () => {
+  const finds = () => g().practiceFinds.length;
+  const at = (name: string, digit: number) => ({ cell: cellOf(name), digit });
+
+  it('each way of finding adds one: a credit, another credit, the prepared step at once; only the first says so, and the count is kept with the game', async () => {
+    singles();
+    expect(finds()).toBe(0);
+    place('r1c1', 1);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(finds()).toBe(1);
+    expect(g().notice).toBe('You found the Hidden Single 🎯');
+    g().clearNotice();
+    const said = g().noticeId;
+    // a second hidden single of the player's own: counted, and not a word
+    place('r5c5', 5);
+    expect(finds()).toBe(1);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(finds()).toBe(2);
+    // the prepared one: counted with the move, and its credit adds nothing
+    place('r2c5', 7);
+    expect(finds()).toBe(3);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(finds()).toBe(3);
+    expect(g().notice).toBeNull();
+    expect(g().noticeId).toBe(said);
+    expect(g().practiceFound).toBe(true);
+    expect(saved().practiceFinds).toEqual([
+      { placements: [at('r1c1', 1)], eliminations: [] },
+      { placements: [at('r5c5', 5)], eliminations: [] },
+      { placements: [at('r2c5', 7)], eliminations: [] }
+    ]);
+    expect(useStats.getState().game.unaided).toEqual({ HIDDEN_SINGLE: 3 });
+  });
+
+  it('the same move made again after an Undo counts once, by its credit and by the prepared step alike', async () => {
+    singles();
+    place('r1c1', 1);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(finds()).toBe(1);
+    g().undo();
+    expect(g().cells[cellOf('r1c1')].value).toBe(0);
+    place('r1c1', 1);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(finds()).toBe(1);
+    // the prepared step: found at once, undone, played again
+    place('r2c5', 7);
+    expect(finds()).toBe(2);
+    g().undo();
+    place('r2c5', 7);
+    expect(finds()).toBe(2);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(finds()).toBe(2);
+  });
+
+  it('a move an easier technique explains adds none, before the find or after it', async () => {
+    useSettings.getState().set({ practiceFastForward: false });
+    g().startGame(SINGLES, 400, 'Easy', 'HIDDEN_SINGLE');
+    place('r4c7', 5);
+    expect(await answer()).toBe('NAKED_SINGLE');
+    expect(finds()).toBe(0);
+    place('r6c3', 4);
+    expect(await answer()).toBe('HIDDEN_SINGLE');
+    expect(finds()).toBe(1);
+    // r4c9 holds one candidate now, 9: a naked single, the easier technique
+    place('r4c9', 9);
+    expect(await answer()).toBe('NAKED_SINGLE');
+    expect(finds()).toBe(1);
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('one instance is one find however many of its candidates are struck out: the prepared step, and another instance its credit tells whole', async () => {
+    g().startGame(XWING, 1534, 'Hard', 'LOCKED_CANDIDATES_1');
+    // the prepared step takes 6 out of r3c8 and r3c9; another instance takes 7 out of r3c7 and r3c9
+    expect(g().practiceTarget?.eliminations).toEqual([at('r3c8', 6), at('r3c9', 6)]);
+    strike('r3c8', 6);
+    expect(finds()).toBe(1);
+    strike('r3c9', 6);
+    expect(finds()).toBe(1);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(finds()).toBe(1);
+    strike('r3c7', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(finds()).toBe(2);
+    expect(g().practiceFinds[1]).toEqual({ placements: [], eliminations: [at('r3c7', 7), at('r3c9', 7)] });
+    // its other candidate: the same instance, known with the move, and no more when the credit comes
+    strike('r3c9', 7);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(finds()).toBe(2);
+  });
+
+  it('a credit that comes to the prepared step by another way is that step: its own move adds nothing after, nor does an instance met again with fewer candidates left (credits made up)', async () => {
+    g().startGame(XWING, 1534, 'Hard', 'LOCKED_CANDIDATES_1');
+    const target = g().practiceTarget!;
+    /** the player places the right digit in the first empty cell */
+    const placeNext = () => {
+      const cell = g().cells.findIndex((c) => !c.value);
+      const digit = Number(g().info!.solution[cell]);
+      g().setMode('digit');
+      g().select([cell], false);
+      g().input(digit);
+      expect(g().cells[cell].value).toBe(digit);
+      return { cell, digit };
+    };
+    // a digit that follows from the prepared step: the credit names the technique and tells the step
+    placeNext();
+    await answer('LOCKED_CANDIDATES_1', false, [{ placements: [], eliminations: [at('r3c9', 6)] }]);
+    expect(finds()).toBe(1);
+    expect(g().practiceFinds[0]).toEqual({ placements: target.placements, eliminations: target.eliminations });
+    strike('r3c8', 6);
+    expect(finds()).toBe(1);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(finds()).toBe(1);
+    // another instance, told with two removals; then met again with one of them left
+    placeNext();
+    await answer('LOCKED_CANDIDATES_1', false, [{ placements: [], eliminations: [at('r8c3', 5), at('r9c3', 5)] }]);
+    expect(finds()).toBe(2);
+    placeNext();
+    await answer('LOCKED_CANDIDATES_1', false, [{ placements: [], eliminations: [at('r9c3', 5)] }]);
+    expect(finds()).toBe(2);
+    // a worker that tells no step: the move alone is the find, once
+    const alone = placeNext();
+    await answer('LOCKED_CANDIDATES_1');
+    expect(finds()).toBe(3);
+    expect(g().practiceFinds[2]).toEqual({ placements: [alone], eliminations: [] });
+  });
+
+  it('a find the turned board comes to is told where the board stands, so the instance is known again', async () => {
+    g().startGame(CHAIN, 3058, 'Extreme', 'AIC');
+    strike('r6c7', 8);
+    expect(await answer()).toBe('AIC_GROUPED');
+    expect(await answer()).toBe('AIC_GROUPED');
+    expect(await answer()).toBe('AIC');
+    expect(finds()).toBe(1);
+    // the chain's removal, read back from the rows counted from the bottom up
+    expect(g().practiceFinds[0].eliminations).toContainEqual(at('r6c7', 8));
+    g().undo();
+    strike('r6c7', 8);
+    expect(await answer()).toBe('AIC_GROUPED');
+    expect(await answer()).toBe('AIC_GROUPED');
+    expect(await answer()).toBe('AIC');
+    expect(finds()).toBe(1);
+  });
+
+  it("a move a hint made is not the player's own: nothing is asked, nothing found and nothing counted", async () => {
+    singles();
+    g().requestHint();
+    expect(g().hint?.tech).toBe('HIDDEN_SINGLE');
+    g().applyHint();
+    expect(g().cells[cellOf('r2c5')].value).toBe(7);
+    expect(StandInWorker.asked).toHaveLength(0);
+    expect(g().practiceFound).toBe(false);
+    expect(finds()).toBe(0);
+    expect(useStats.getState().game.hinted).toEqual({ HIDDEN_SINGLE: 1 });
+  });
+
+  it('Restart and a new puzzle start from none', async () => {
+    singles();
+    place('r2c5', 7);
+    place('r1c1', 1);
+    await answer();
+    await answer();
+    expect(finds()).toBe(2);
+    g().restart();
+    expect(finds()).toBe(0);
+    expect(g().practiceFound).toBe(false);
+    expect(saved().practiceFinds).toEqual([]);
+    place('r2c5', 7);
+    expect(finds()).toBe(1);
+    pointing();
+    expect(finds()).toBe(0);
+    expect(g().practiceFound).toBe(false);
+  });
+
+  it('the count goes with the game behind a puzzle being typed in, and with a game kept aside', async () => {
+    singles();
+    place('r2c5', 7);
+    place('r1c1', 1);
+    await answer();
+    await answer();
+    const kept = g().practiceFinds;
+    expect(kept).toHaveLength(2);
+    g().startCustomEntry();
+    expect(g().customBackup?.practiceFinds).toEqual(kept);
+    g().cancelCustomEntry();
+    expect(g().practiceFinds).toEqual(kept);
+    expect(g().practiceFound).toBe(true);
+    // a link opens another game over it: kept aside, and back whole
+    expect(g().openOver(() => (g().startGame(EASY, 196, 'Easy'), true))).toBe(true);
+    expect(g().practiceFinds).toEqual([]);
+    expect(g().setAside?.practiceFinds).toEqual(kept);
+    g().backToSetAside();
+    expect(g().info?.practiceTech).toBe('HIDDEN_SINGLE');
+    expect(g().practiceFinds).toEqual(kept);
+  });
+
+  it('an old saved game that says found reads as one find, the prepared step; one not found as none', async () => {
+    singles();
+    place('r1c1', 1);
+    await answer();
+    const save = JSON.parse(storage.get('sudokui-game-v1')!);
+    expect(save.state.practiceFound).toBe(true);
+    // as a build from before the finds were kept wrote it
+    delete save.state.practiceFinds;
+    useGame.setState({ practiceFinds: [], practiceFound: false });
+    storage.set('sudokui-game-v1', JSON.stringify(save));
+    await useGame.persist.rehydrate();
+    expect(g().practiceFound).toBe(true);
+    expect(g().practiceFinds).toEqual([{ placements: [at('r2c5', 7)], eliminations: [] }]);
+    // the same for a game behind a puzzle being typed in, and none where it was not found
+    const { findsOf } = await import('../src/state/gameStore');
+    expect(findsOf({ practiceFound: true, practiceTarget: null })).toEqual([{ placements: [], eliminations: [] }]);
+    expect(findsOf({ practiceFound: false, practiceTarget: g().practiceTarget })).toEqual([]);
+    expect(findsOf({})).toEqual([]);
+    save.state.practiceFound = false;
+    storage.set('sudokui-game-v1', JSON.stringify(save));
+    await useGame.persist.rehydrate();
+    expect(g().practiceFound).toBe(false);
+    expect(g().practiceFinds).toEqual([]);
+  });
+
+  it('the count is nothing a solve sends: the event of a solved practice is its level, its time, its kind and whether it was assisted', async () => {
+    const sent: unknown[][] = [];
+    useTelemetry.setState({ track: (...args: unknown[]) => void sent.push(args) } as never);
+    useSettings.getState().set({ dontCount: false });
+    singles();
+    place('r2c5', 7);
+    place('r1c1', 1);
+    await answer();
+    await answer();
+    expect(finds()).toBe(2);
+    const solution = g().info!.solution;
+    for (let cell = 0; cell < 81; cell++) {
+      if (g().cells[cell].value) continue;
+      g().select([cell], false);
+      g().input(Number(solution[cell]));
+    }
+    expect(g().won).toBe(true);
+    StandInWorker.asked = [];
+    const done = sent.filter((e) => e[0] === 'completed');
+    expect(done).toHaveLength(1);
+    expect(JSON.stringify(sent)).not.toMatch(/practiceFinds|finds/);
+    for (const event of sent) for (const arg of event) expect(typeof arg === 'object' && arg !== null, JSON.stringify(event)).toBe(false);
   });
 });
 
