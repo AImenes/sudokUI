@@ -562,6 +562,39 @@ for (const [how, lang, holds, revealed] of [
   });
 }
 
+for (const lang of ['en', 'nb', 'es'] as const) {
+  test.describe(`Paste, where the browser refuses, on a 320 px phone, in ${lang}`, () => {
+    test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
+    test('the empty box’s line fits the box and has no last line of one word', async ({ page }) => {
+      await noClipboard(page, 'refuses');
+      await start(page, { lang });
+      await openImport(page, lang);
+      await door(page, 0, lang).tap();
+      await expect(box(page, lang)).toHaveAttribute('placeholder', L[lang].pasteHere);
+      // the line as the box lays it out: its words, the row each stands on
+      const rows = await box(page, lang).evaluate((el: HTMLTextAreaElement) => {
+        const probe = document.createElement('div');
+        const cs = getComputedStyle(el);
+        probe.style.cssText = `position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;width:${el.clientWidth}px;padding:${cs.padding};font:${cs.font};line-height:${cs.lineHeight}`;
+        for (const word of el.placeholder.split(' ')) {
+          const span = document.createElement('span');
+          span.textContent = word;
+          probe.append(span, ' ');
+        }
+        document.body.appendChild(probe);
+        const tops = [...probe.querySelectorAll('span')].map((w) => Math.round(w.getBoundingClientRect().top));
+        const fits = probe.getBoundingClientRect().height <= el.clientHeight + 0.5;
+        probe.remove();
+        return { tops, fits };
+      });
+      expect(rows.fits).toBe(true);
+      const last = Math.max(...rows.tops);
+      expect(rows.tops.filter((top) => top === last).length, 'the words on its last line').toBeGreaterThan(1);
+    });
+  });
+}
+
 test.describe('Paste from the menu, where the browser refuses', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
