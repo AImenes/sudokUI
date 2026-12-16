@@ -38,7 +38,7 @@ import { WHY } from '../src/content/why';
 import { YOUTUBERS, CREATORS } from '../src/content/youtubers';
 import * as namesNb from '../src/content/locales/names.nb';
 import * as namesEs from '../src/content/locales/names.es';
-import { softHyphens, nameIfBroken } from '../src/content/softHyphens';
+import { softHyphens, nameIfBroken, headingHtml } from '../src/content/softHyphens';
 import { scriptsOf, withoutScripts, withoutTags } from './htmlText';
 
 const HOST = 'localhost:4173';
@@ -443,7 +443,7 @@ describe('the page in a search result', () => {
       expect(meta(html, 'description'), c.lang).toBe(attr(c.description));
       expect(c.description.length, c.lang).toBeLessThanOrEqual(160);
       expect(html.match(/<h1>/g), c.lang).toHaveLength(1);
-      expect(html, c.lang).toContain(`<h1>${softHyphens(c.h1)}</h1>`);
+      expect(html, c.lang).toContain(`<h1>${headingHtml(c.h1)}</h1>`);
       // the same to a chat app or a social site, at the page's own address
       expect(meta(html, 'og:title'), c.lang).toBe(attr(c.title));
       expect(meta(html, 'og:description'), c.lang).toBe(attr(c.description));

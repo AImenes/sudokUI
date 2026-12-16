@@ -42,6 +42,7 @@ import { legendOf } from '../src/content/boardSvg';
 import { stepText } from '../src/content/eureka';
 import { panelExplanation, withoutName } from '../src/content/panelText';
 import { buildLearnPages } from '../src/content/learnPages';
+import { headingHtml } from '../src/content/softHyphens';
 import practice from '../src/content/practicePuzzles.json';
 import engineNb from '../src/content/locales/engine.nb';
 import engineEs from '../src/content/locales/engine.es';
@@ -146,7 +147,7 @@ describe('the panel leaves out the name its title repeats (L3)', () => {
     // Learn's worked examples keep the name, under the page's own headings
     const pages = buildLearnPages();
     for (const tech of ['FULL_HOUSE', 'EXTENDED_RECTANGLE', 'AIC', 'ALS_XY_CHAIN'] as Tech[]) {
-      const page = pages.find((p) => p.lang === 'en' && p.html.includes(`<h1>${TECHS[tech].name} in sudoku</h1>`))!;
+      const page = pages.find((p) => p.lang === 'en' && p.html.includes(`<h1>${headingHtml(`${TECHS[tech].name} in sudoku`)}</h1>`))!;
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       // (the pages show the examples stored now)
       expect(page.html, tech).toContain(`<p>${esc(describeStep(STORED[tech]!.step))}</p>`);

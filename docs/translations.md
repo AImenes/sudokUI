@@ -188,6 +188,23 @@ a 160 px column has shown it cannot hold them (the list is in
 `softHyphens.ts`).
 `tests/softHyphens.test.ts` holds the tables and the pages to this.
 
+**A heading's long words.** A big heading on that zoomed phone cut every
+long word wherever its line ended. A page's headings therefore step down
+in size under 360 px (20, 18 and 17 px at 160 px for the 32, 21 and 18 px
+of a phone), a dialog's title is 14 px there, and a word still wider than
+its line is listed in `softHyphens.ts` (`HEADING_WORDS`: "rect·an·gle",
+"grunn·leg·gende", "sub·con·jun·tos"), as it is written in a heading, with
+the places it may break. Such a word gets its soft hyphens in a heading
+only (a page's h1 to h3; in the app through `src/ui/headingWords.tsx`: a
+dialog's title, the help's parts and captions, the New game menu's Aim
+heading), and there it stands in a box of its own (`.lw`), so it goes to
+the next line whole where it fits one and breaks, at a syllable and with a
+hyphen, only where it is wider than the line. A new heading with a long
+word in any of the three languages: `tests/e2e/headings.spec.ts` reads
+every page of the sitemap and every dialog at 160 px and fails with the
+word to add to the list. What names a heading's control or part for a
+screen reader keeps the plain words, as above.
+
 Buttons are quoted as the app labels them, in that language: Hint, Sjekk,
 Steg, Skann, Hjelp, Autokandidater, Fyll kandidater; Pista, Revisar, Pasos,
 Explorar, Ayuda, Autocandidatos, Rellenar candidatos. (Spanish Explorar is

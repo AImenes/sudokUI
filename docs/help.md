@@ -179,6 +179,14 @@ plainly hidden.
   note steps aside (each of its entries says "counts as help"), the two
   tables stand a cell under a cell, and a word wider than the card breaks.
   Nothing scrolls sideways at 320 px or at 160 px.
+- Under 180 px (a 320 px phone at 200%) a part's small icon steps aside:
+  between it and the chevron the heading's column was 62 px, less than
+  "HoDoKu" or "Keyboard" is wide in a wide typeface, so the heading and
+  its line have the card to themselves beside the chevron. A heading's
+  word still wider than its column ("grunnleggende", a caption's
+  "Skrivemoduser") breaks at a syllable, with a hyphen, and only there
+  (`src/ui/headingWords.tsx`, docs/translations.md "A heading's long
+  words"; `tests/e2e/headings.spec.ts`).
 
 ## Tests
 

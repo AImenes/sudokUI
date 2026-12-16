@@ -251,6 +251,15 @@ html {
   }
 }
 
+/* a heading's long word (src/ui/headingWords.tsx): a box of its own, no
+   wider than the line, so the word goes to the next line whole where it
+   fits one, as any word does, and breaks at its soft hyphens only where it
+   is wider than the line */
+.lw {
+  display: inline-block;
+  max-width: 100%;
+}
+
 /* typefaces for the board: only ones already on the device, so nothing is
    downloaded and the choice works offline. Each falls back gracefully.
    The choice changes the board alone: menus, hints and explanations always
@@ -3313,15 +3322,14 @@ html .assist-zone .zone-note.gone {
   }
 }
 
-/* narrower still (a 320 px phone at 200%, 160 px), the dialog's title a
-   size smaller, as the Import dialog's is there, so its longest word
-   ("oppgaven", "Compartir") and the close button's finger-sized target
-   fit side by side; in a wider typeface the word breaks rather than push
-   the dialog sideways */
+/* narrower still (a 320 px phone at 200%, 160 px), the dialog's title at
+   the size the New game menu's has there, so its longest word
+   ("oppgaven", "Compartir": 89 and 91 px at 16 px in a wide typeface, with
+   88 px beside the close button's finger-sized target) stands whole */
 @media (max-width: 179.98px) {
   .modal.share-dialog .modal-head h3 {
     min-width: 0;
-    font-size: 16px;
+    font-size: 14px;
     overflow-wrap: anywhere;
   }
 }
@@ -6140,7 +6148,9 @@ html:not([lang='en']) .copy-btn {
     font-size: 16px;
   }
 
-  /* one long word ("grunnleggende") is wider than the heading's column: a size down, and it breaks rather than leave the card */
+  /* a size down; a word still wider than the heading's column
+     ("grunnleggende") breaks at a syllable (src/ui/headingWords.tsx)
+     rather than leave the card */
   .help-part-title {
     font-size: 14px;
   }
@@ -6213,6 +6223,28 @@ html:not([lang='en']) .copy-btn {
     min-width: 0;
     font-size: 14px;
     overflow-wrap: anywhere;
+  }
+
+  /* a 320 px phone at 200%: between the part's picture and the chevron
+     the heading's column was 62 px, less than "HoDoKu" or "Keyboard" is
+     wide in a wide typeface. The picture says nothing the heading does
+     not, so here the heading and its teaser have the card to themselves
+     beside the chevron */
+  .help-part-row {
+    grid-template-columns: minmax(0, 1fr) 14px;
+  }
+
+  .help-part-icon {
+    display: none;
+  }
+
+  .help-part-title,
+  .help-part-teaser {
+    grid-column: 1;
+  }
+
+  .help-part-row .help-chevron {
+    grid-column: 2;
   }
 }
 

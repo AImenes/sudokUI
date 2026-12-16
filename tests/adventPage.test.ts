@@ -22,7 +22,7 @@ import { buildLearnPages, buildSitemap, pageCalendar, SITE, LEARN_LANGS } from '
 import { STATIC_ROUTES } from '../src/content/staticRoutes';
 import { APP_NAVIGATION, renderHome } from '../src/content/home';
 import type { Lang } from '../src/state/settings';
-import { withoutSoftHyphens } from '../src/content/softHyphens';
+import { withoutSoftHyphens, headingHtml } from '../src/content/softHyphens';
 import { scriptsOf, withoutScripts } from './htmlText';
 
 const pages = buildLearnPages();
@@ -193,7 +193,7 @@ describe('the advent calendar’s pages', () => {
       expect(description.length, description).toBeGreaterThanOrEqual(120);
       expect(description.length, description).toBeLessThanOrEqual(160);
       expect(one(html, /<link rel="canonical" href="([^"]*)"/)).toBe(SITE + url);
-      expect(one(html, /<h1>([^<]*)<\/h1>/)).toBe(fillAdvent(ADVENT_PAGE[lang].h1, { year }));
+      expect(one(html, /<h1>(.*?)<\/h1>/)).toBe(headingHtml(fillAdvent(ADVENT_PAGE[lang].h1, { year })));
       const hreflang = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)" \/>/g)].map((m) => [m[1], m[2]]));
       expect(hreflang).toEqual({
         en: `${SITE}/advent/`,

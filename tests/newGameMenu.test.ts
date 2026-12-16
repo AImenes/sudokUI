@@ -364,16 +364,23 @@ describe('Pick a level', () => {
     expect(plain(note(menu('2026-12-15', { secret: true, settings: { lang: 'es' } }))!)).toBe('El nivel de esta partida es secreto. Desactiva «Ocultar la dificultad durante la partida» en Ajustes para verlo');
   });
 
-  it('in Norwegian the aim’s heading may break its long word at its syllables for the eye, and the part is named by its plain words', async () => {
+  it('in Norwegian and Spanish the aim’s heading may break its long word at its syllables for the eye, in a box of its own, and the part is named by its plain words', async () => {
     await tables('nb');
     const html = menu('2026-12-15', { settings: { lang: 'nb' } });
     // the aim's heading has the long word too: broken at its syllables for the eye, and the part named by its plain words
-    expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Sikt mot en vanske­lig­hets­grad', 'Din egen oppgave']);
+    expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Sikt mot en <span class="lw">vanske­lig­hets­grad</span>', 'Din egen oppgave']);
     expect(html).toContain('<section class="new-section" aria-label="Sikt mot en vanskelighetsgrad">');
     expect(html.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(3);
     await tables('es');
     const es = menu('2026-12-15', { settings: { lang: 'es' } });
-    expect([...es.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Hoy', 'Elige un nivel', 'Apunta a una dificultad', 'Tu propio sudoku']);
+    expect([...es.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Hoy', 'Elige un nivel', 'Apunta a una <span class="lw">di­fi­cul­tad</span>', 'Tu propio sudoku']);
+    // (Spanish "dificultad" is a hair wider than the heading's room beside the ⓘ on a zoomed phone, in a wide typeface: the same there)
+    expect(es).toContain('<section class="new-section" aria-label="Apunta a una dificultad">');
+    expect(es.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(3);
+    // and in English, whose heading has no such word, the part is named by its heading
+    const en = menu('2026-12-15');
+    expect([...en.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Today', 'Pick a level', 'Aim for a rating', 'Your own puzzle']);
+    expect(en.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(4);
   });
 });
 

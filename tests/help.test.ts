@@ -69,6 +69,8 @@ interface Group {
 interface Part {
   icon: string;
   heading: string;
+  /** the heading's long word may break at a syllable on a zoomed phone */
+  broken: boolean;
   teaser: string;
   closed: boolean;
   points: string[];
@@ -106,12 +108,19 @@ function help(settings: Record<string, unknown> = {}, game: Record<string, unkno
   });
   const [, ...partParts] = after.split('<section class="help-part"');
   const parts = partParts.map((p): Part => {
-    const m = /^><div class="help-part-row"><span class="help-part-icon" aria-hidden="true">(.*?)<\/span><h4 class="help-part-title"><button aria-expanded="false" aria-controls="([^"]+)" aria-describedby="([^"]+)">(.*?)<\/button><\/h4><p class="help-part-teaser" id="([^"]+)">(.*?)<\/p><svg class="help-chevron".*?<\/svg><\/div><div class="help-part-body" id="([^"]+)"( hidden="")?><div class="help-part-text">/.exec(p);
+    const m = /^><div class="help-part-row"><span class="help-part-icon" aria-hidden="true">(.*?)<\/span><h4 class="help-part-title"><button aria-expanded="false" aria-controls="([^"]+)" aria-describedby="([^"]+)"(?: aria-label="([^"]+)")?>(.*?)<\/button><\/h4><p class="help-part-teaser" id="([^"]+)">(.*?)<\/p><svg class="help-chevron".*?<\/svg><\/div><div class="help-part-body" id="([^"]+)"( hidden="")?><div class="help-part-text">/.exec(p);
     if (!m) throw new Error(`a part not drawn as expected: ${p.slice(0, 300)}`);
     // the button opens its own box and is described by its own teaser
-    expect(m[2]).toBe(m[7]);
-    expect(m[3]).toBe(m[5]);
-    return { icon: m[1], heading: plain(m[4]), teaser: plain(m[6]), closed: !!m[8], points: [...p.matchAll(/<li>(.*?)<\/li>/g)].map((li) => plain(li[1])), html: p };
+    expect(m[2]).toBe(m[8]);
+    expect(m[3]).toBe(m[6]);
+    // a heading whose long word may break on a zoomed phone shows it with soft hyphens, in a box of its own, and the button is then named by the plain words; any other is drawn plain and named by what it shows
+    const heading = plain(m[5]).split('\u00AD').join('');
+    if (m[4] === undefined) expect(m[5], heading).not.toMatch(/\u00AD|<span/);
+    else {
+      expect(plain(m[4])).toBe(heading);
+      expect(m[5], heading).toMatch(/^(?:[^<\u00AD]*<span class="lw">[^<]*\u00AD[^<]*<\/span>)+[^<\u00AD]*$/);
+    }
+    return { icon: m[1], heading, broken: m[4] !== undefined, teaser: plain(m[7]), closed: !!m[9], points: [...p.matchAll(/<li>(.*?)<\/li>/g)].map((li) => plain(li[1])), html: p };
   });
   // the chips under the title: the row's name, and each chip's icon (for the eye only) and word
   const nav = /<nav class="help-chips" aria-label="([^"]+)">(.*?)<\/nav>/.exec(head);
@@ -316,8 +325,11 @@ describe('the rest of the help is eight parts that open', () => {
     const { parts, html } = help();
     expect(parts.map((p) => [p.icon, p.heading, p.teaser])).toEqual(PARTS);
     for (const p of parts) expect(p.closed, p.heading).toBe(true);
+    // one heading's word is wider than its column on a zoomed phone in a wide typeface, and may break there at a syllable
+    expect(parts.filter((p) => p.broken).map((p) => p.heading)).toEqual(['Candidates']);
+    expect(html).toContain('aria-label="Candidates"><span class="lw">Can\u00ADdi\u00ADdates</span></button>');
     // the dialog's level-4 headings: the legend's, then the eight parts', as before
-    expect([...html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g)].map((m) => plain(m[1]))).toEqual(['What the buttons do', ...PARTS.map((p) => p[1])]);
+    expect([...html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g)].map((m) => plain(m[1]).split('\u00AD').join(''))).toEqual(['What the buttons do', ...PARTS.map((p) => p[1])]);
     // the version and its link stay in sight, under the parts
     expect(plain(html.slice(html.lastIndexOf('</section>')))).toMatch(/^sudokUI v\S+ · what's new$/);
     expect(html).toContain('<a href="https://github.com/AImenes/sudokUI/commits/main/" target="_blank" rel="noreferrer">what&#x27;s new</a>');

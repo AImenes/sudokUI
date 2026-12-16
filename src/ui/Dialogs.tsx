@@ -62,6 +62,7 @@ import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
 import { ratingNote } from './ratingNote';
 import { softHyphens } from '../content/softHyphens';
+import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
 import type { Lang } from '../state/settings';
 
@@ -2658,7 +2659,8 @@ export function Modal({
         onKeyDown={onTab}
       >
         <div className="modal-head">
-          <h3>{title}</h3>
+          {/* the title's long word may break at a syllable on a zoomed phone; the dialog is named by its plain words (aria-label, above) */}
+          <h3>{headingWords(title)}</h3>
           <button className="close-btn" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
         </div>
         {children}

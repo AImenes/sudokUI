@@ -75,7 +75,7 @@ import {
   type AdventRow
 } from '../worker/admin';
 import { adventNo } from '../src/content/advent';
-import { softHyphens } from '../src/content/softHyphens';
+import { headingHtml } from '../src/content/softHyphens';
 import { readAppLink } from '../src/content/share';
 import { encodePosition, readPosition, type CellState } from '../src/state/gameStore';
 import { handleRequest, Env, SHARE_TEMPLATE, HOME_PATHS, CALENDAR_PATHS } from '../worker/index';
@@ -1812,8 +1812,8 @@ describe('the privacy page', () => {
       expect(page.alternateOf).toBe(PRIVACY_URL);
       const c = PRIVACY[lang];
       // (each heading's long words with the soft hyphens a narrow phone may break them at)
-      expect(page.html).toContain(`<h1>${softHyphens(c.h1)}</h1>`);
-      for (const s of c.sections) expect(page.html).toContain(`<h2>${softHyphens(s.heading)}</h2>`);
+      expect(page.html).toContain(`<h1>${headingHtml(c.h1)}</h1>`);
+      for (const s of c.sections) expect(page.html).toContain(`<h2>${headingHtml(s.heading)}</h2>`);
       expect(page.html).toContain('<a href="https://github.com/AImenes/sudokUI" rel="noopener">github.com/AImenes/sudokUI</a>');
       expect(page.html).not.toContain('{source}');
       expect(c.sections.map((s) => s.paragraphs.length)).toEqual(PRIVACY.en.sections.map((s) => s.paragraphs.length));

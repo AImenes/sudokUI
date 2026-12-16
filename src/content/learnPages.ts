@@ -365,7 +365,13 @@ const withLinks = (text: string, links: Record<string, string>) =>
 // A long word's soft hyphens (softHyphens.ts) break it only on a screen
 // narrower than 360 px, and in a 32 px heading below 480 px: there
 // "vanskelighetsgraden" can be wider than a phone's line, which would
-// otherwise cut it anywhere (overflow-wrap) rather than at a syllable
+// otherwise cut it anywhere (overflow-wrap) rather than at a syllable.
+// Under 360 px the headings step down with the screen, to 20, 18 and 17
+// px on a 320 px phone at 200% (160 px), where the 32 px heading cut every
+// word of seven letters or more; a word still wider than the line there
+// has soft hyphens in a heading, in a box of its own (.lw, softHyphens.ts
+// headingHtml), so it breaks at a syllable, and only where it is wider
+// than the line
 const STYLE = `
 :root{--bg:#14161f;--soft:#1c1f2b;--panel:#222636;--text:#e8eaf2;--muted:#a8b0c2;--accent:#8ab6f7;--line:rgba(128,128,160,.28)}
 @media (prefers-color-scheme:light){:root{--bg:#f2f4f9;--soft:#e8ebf3;--panel:#fff;--text:#23293a;--muted:#555d70;--accent:#2a5aad}}
@@ -383,6 +389,9 @@ a{color:var(--accent)}
 main{max-width:760px;margin:0 auto;padding:26px 20px 56px}
 h1{font-size:32px;line-height:1.2;margin:10px 0 8px}
 h2{font-size:21px;line-height:1.3;margin:34px 0 8px}
+@media (max-width:359.98px){h1{font-size:clamp(20px,8vw,32px)}h2{font-size:clamp(18px,6.5vw,21px)}}
+.lw{display:inline-block;max-width:100%}
+a .lw{text-decoration:inherit}
 p{margin:0 0 14px}
 .crumbs{font-size:14px;color:var(--muted);margin:0}
 .crumbs a{color:var(--muted)}
@@ -424,6 +433,7 @@ details.earlier{margin:-8px 0 14px}
 details.earlier summary{cursor:pointer;color:var(--accent)}
 details.earlier ul{margin:4px 0 0;padding-left:22px}
 h3{font-size:18px;line-height:1.35;margin:26px 0 6px}
+@media (max-width:359.98px){h3{font-size:clamp(17px,5.6vw,18px)}}
 .kin{color:var(--muted);font-size:15px;margin:-4px 0 6px}
 .techs .kin{font-size:14px;margin:0}
 .eli12{border-left:3px solid var(--accent);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 16px;margin:14px 0}

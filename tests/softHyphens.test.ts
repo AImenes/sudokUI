@@ -9,7 +9,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { softHyphens, softHyphensInHtml, withoutSoftHyphens, nameIfBroken, SHY } from '../src/content/softHyphens';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { softHyphens, softHyphensInHtml, withoutSoftHyphens, nameIfBroken, headingHyphens, headingPieces, headingHtml, LONG_WORD, SHY } from '../src/content/softHyphens';
+import { headingWords, nameIfHeadingBroken } from '../src/ui/headingWords';
 import { buildLearnPages } from '../src/content/learnPages';
 import { scriptsOf, tagsOf, withoutScripts, withoutTags } from './htmlText';
 import uiNb from '../src/content/locales/ui.nb';
@@ -44,11 +47,97 @@ describe('softHyphens', () => {
       '<p>Se <a class="cta" href="/nb/sudoku-difficulty-rating/">Slik regnes HoDoKu-<em>vanskelighetsgraden</em> ut</a>.</p>' +
       '<a href="/x" aria-label="Egen">vanskelighetsgrad</a><a href="/y">Nivå</a>';
     expect(shy(softHyphensInHtml(html))).toBe(
-      '<h2 title="vanskelighetsgrad">I en oppgaves HoDoKu-vanske~lig~hets~grad</h2>' +
+      // (in a heading the word stands in a box of its own: below)
+      '<h2 title="vanskelighetsgrad">I en oppgaves HoDoKu-<span class="lw">vanske~lig~hets~grad</span></h2>' +
         '<script type="application/ld+json">{"headline":"vanskelighetsgrad"}</script><style>.vanskelighetsgrad{}</style>' +
         '<p>Se <a class="cta" href="/nb/sudoku-difficulty-rating/" aria-label="Slik regnes HoDoKu-vanskelighetsgraden ut">Slik regnes HoDoKu-<em>vanske~lig~hets~graden</em> ut</a>.</p>' +
         '<a href="/x" aria-label="Egen">vanske~lig~hets~grad</a><a href="/y">Nivå</a>'
     );
+  });
+});
+
+/*
+ * A heading on a zoomed phone (a 320 px phone at 200%: 160 px). Its size
+ * steps down there, and a word still wider than its line gets soft
+ * hyphens, in a heading only, and a box of its own, so it breaks only
+ * where it is wider than the line. How it is drawn, in every page and
+ * dialog in the three languages, is tests/e2e/headings.spec.ts.
+ */
+describe('a heading’s long words', () => {
+  it('get soft hyphens at their syllables, in English, Norwegian and Spanish, whatever their capitals; a word is matched whole', () => {
+    expect(shy(headingHyphens('Unique Rectangle Type 1 in sudoku'))).toBe('Unique Rect~an~gle Type 1 in sudoku');
+    expect(shy(headingHyphens('Intersections, Uniqueness and miscellaneous'))).toBe('In~ter~sec~tions, Unique~ness and mis~cel~la~neous');
+    expect(shy(headingHyphens('Det grunnleggende: Låste kandidater (hevdende)'))).toBe('Det grunn~leg~gende: Låste kan~di~da~ter (hev~dende)');
+    expect(shy(headingHyphens('Sudoku-julekalender, INNSTILLINGER'))).toBe('Sudoku-jule~kalender, INN~STIL~LIN~GER');
+    expect(shy(headingHyphens('Candidatos bloqueados (reclamante): Rectángulo único'))).toBe('Can~di~da~tos blo~quea~dos (re~cla~mante): Rec~tán~gulo único');
+    // with the long words every text breaks
+    expect(shy(headingHyphens('HoDoKu-vanskelighetsgrad'))).toBe('HoDoKu-vanske~lig~hets~grad');
+    // a longer or a shorter word that holds a listed one is another word, and a word no heading has is left whole
+    for (const whole of ['Rectangles', 'Skyscrapers and Kites', 'kandidat', 'Candidato', 'The basics', 'HoDoKu rating', 'Cómo jugar a sudokUI', ''])
+      expect(headingHyphens(whole), whole).toBe(whole);
+    expect(withoutSoftHyphens(headingHyphens('Slik spiller sudokuløserne'))).toBe('Slik spiller sudokuløserne');
+  });
+
+  it('each stands in a box of its own with what stands against it, the part of a compound before a hard hyphen outside it', () => {
+    const pieces = (text: string) => headingPieces(text).map((p) => (p.long ? `[${shy(p.text)}]` : shy(p.text)));
+    expect(pieces('Låste kandidater (hevdende)')).toEqual(['Låste ', '[kan~di~da~ter]', ' ', '[(hev~dende)]']);
+    expect(pieces('HoDoKu-vanskelighetsgrad, forklart')).toEqual(['HoDoKu-', '[vanske~lig~hets~grad,]', ' forklart']);
+    expect(pieces('Locked Candidates: Subsets')).toEqual(['Locked ', '[Can~di~dates:]', ' Subsets']);
+    expect(pieces('The basics')).toEqual(['The basics']);
+    expect(pieces('')).toEqual([]);
+    // the pieces are the text, nothing lost and nothing added but the soft hyphens
+    for (const text of ['Låste kandidater (hevdende)', 'HoDoKu-vanskelighetsgrad, forklart', '  Rectangle  ', 'Sudoku-julekalender 2026'])
+      expect(withoutSoftHyphens(headingPieces(text).map((p) => p.text).join(''))).toBe(text);
+    expect(LONG_WORD).toBe('lw');
+    expect(shy(headingHtml('Sudoku-julekalender 2026'))).toBe('Sudoku-<span class="lw">jule~kalender</span> 2026');
+    expect(headingHtml('Why sudokUI?')).toBe('Why sudokUI?');
+  });
+
+  it('in a page, in its h1, h2 and h3 alone: a paragraph keeps the word whole, an attribute too, and a link in a heading is named by its plain words', () => {
+    const html =
+      '<h1 id="rectangle">Unique Rectangle</h1><p>A Rectangle of candidates</p>' +
+      '<h2><a href="/learn/#intersections">Intersections</a></h2><h3>Delmengder: <em>skjulte</em></h3><h4>Rectangle</h4>';
+    expect(shy(softHyphensInHtml(html))).toBe(
+      '<h1 id="rectangle">Unique <span class="lw">Rect~an~gle</span></h1><p>A Rectangle of candidates</p>' +
+        '<h2><a href="/learn/#intersections" aria-label="Intersections"><span class="lw">In~ter~sec~tions</span></a></h2>' +
+        '<h3><span class="lw">Del~mengder:</span> <em>skjulte</em></h3><h4>Rectangle</h4>'
+    );
+  });
+
+  it('in the app: a title’s long word in its box, a title without one as it is written, and a control named by its plain words only when its heading breaks', () => {
+    const drawn = (text: string) => shy(renderToStaticMarkup(createElement('h3', null, headingWords(text))));
+    expect(drawn('Innstillinger')).toBe('<h3><span class="lw">Inn~stil~lin~ger</span></h3>');
+    expect(drawn('Det grunnleggende')).toBe('<h3>Det <span class="lw">grunn~leg~gende</span></h3>');
+    expect(drawn('Apunta a una dificultad')).toBe('<h3>Apunta a una <span class="lw">di~fi~cul~tad</span></h3>');
+    expect(headingWords('Settings')).toBe('Settings');
+    expect(headingWords('Hints & practice')).toBe('Hints & practice');
+    expect(nameIfHeadingBroken('Candidates')).toBe('Candidates');
+    expect(nameIfHeadingBroken('HoDoKu-vanskelighetsgrad')).toBe('HoDoKu-vanskelighetsgrad');
+    expect(nameIfHeadingBroken('Keyboard')).toBeUndefined();
+  });
+
+  it('every page the build writes boxes a long word in a heading and nowhere else, and each box holds one word that may break', () => {
+    const pages = buildLearnPages({ rateScript: '/assets/ratePage-TEST.js' });
+    let boxes = 0;
+    for (const p of pages) {
+      const body = withoutScripts(p.html.split('<body>')[1]);
+      const inHeadings = [...body.matchAll(/<(h[123])\b[^>]*>[\s\S]*?<\/\1>/g)].map((m) => m[0]).join('');
+      const all = [...body.matchAll(/<span class="lw">([^<]*)<\/span>/g)];
+      expect(all.length, p.url).toBe([...inHeadings.matchAll(/<span class="lw">/g)].length);
+      for (const [, word] of all) {
+        expect(word, p.url).toMatch(/^\S+$/);
+        expect(word.includes(SHY), `${p.url} ${word}`).toBe(true);
+      }
+      boxes += all.length;
+    }
+    expect(boxes).toBeGreaterThan(300);
+  });
+
+  it('a heading’s size steps down under 360 px, and the box is an inline block no wider than its line, in both stylesheets', () => {
+    const page = buildLearnPages({ rateScript: '/assets/ratePage-TEST.js' }).find((p) => p.url === '/learn/')!;
+    expect(page.html).toContain('h1{font-size:32px;line-height:1.2;margin:10px 0 8px}\nh2{font-size:21px;line-height:1.3;margin:34px 0 8px}\n@media (max-width:359.98px){h1{font-size:clamp(20px,8vw,32px)}h2{font-size:clamp(18px,6.5vw,21px)}}\n.lw{display:inline-block;max-width:100%}');
+    expect(page.html).toContain('h3{font-size:18px;line-height:1.35;margin:26px 0 6px}\n@media (max-width:359.98px){h3{font-size:clamp(17px,5.6vw,18px)}}');
+    expect(readFileSync('src/ui/styles.css', 'utf8')).toMatch(/\n\.lw \{\s*display: inline-block;\s*max-width: 100%;\s*\}/);
   });
 });
 

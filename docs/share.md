@@ -175,8 +175,9 @@ ticks beside it have room for their words; under 340 px a tile is its
 name alone. Under 280 px (a
 phone zoomed to 150% or more) the dialog takes the screen less 16 px, a
 half and a tile take a row each, and the preview stands over its ticks,
-as wide as the dialog; under 180 px the title is 16 px, as the Import
-dialog's is.
+as wide as the dialog; under 180 px the title is 14 px, as the New game
+menu's is, so its longest word ("oppgaven", "Compartir") stands whole
+beside the close button in a wide typeface too.
 
 ## What is counted
 

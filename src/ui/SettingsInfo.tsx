@@ -21,6 +21,7 @@ import { useToday } from './useToday';
 import { tellDoorLook } from './theme';
 import { lookAvailable } from '../content/season';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
+import { headingWords, nameIfHeadingBroken } from './headingWords';
 
 // The rating summary in the chosen language. English is at hand; a
 // translation comes from the guide's own locale file (useLearnLocale.ts),
@@ -673,10 +674,10 @@ function Part({ id: part, parts, children }: { id: PartId; parts: Parts; childre
             aria-expanded={open}
             aria-controls={id}
             aria-describedby={`${id}-about`}
-            aria-label={nameIfBroken(t(title))}
+            aria-label={nameIfHeadingBroken(t(title))}
             onClick={() => toggle(part, !open)}
           >
-            {softHyphens(t(title))}
+            {headingWords(t(title))}
           </button>
         </h4>
         <p className="help-part-teaser" id={`${id}-about`}>

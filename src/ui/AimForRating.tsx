@@ -24,6 +24,7 @@ import { Aim, AIM_STEP, AIM_TOP } from '../engine/aim';
 import type { PoolEntry } from '../engine/worker';
 import { useT, Translator } from '../content/i18n';
 import { softHyphens } from '../content/softHyphens';
+import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { AIM_DIAL, AIM_LOW, AIM_TICKS, aimAngle, aimAtAngle, aimPoint, aimRange, angleOfPoint, clampAim, figurePlace, gripPath, figure, spoken } from './aim';
 import { AimChart } from './AimChart';
 import { AimFind } from './AimFind';
@@ -248,7 +249,7 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
   };
 
   const title = t('Aim for a rating');
-  const shown = softHyphens(title);
+  const plain = nameIfHeadingBroken(title);
   const chartTitle = t('Where each level’s ratings lie');
   const from = lo;
   const to = figure(hi);
@@ -262,11 +263,11 @@ export function AimSection({ onPlay }: { onPlay: (entry: PoolEntry) => void }) {
         : t('Any level: an aim from {from} to {to}', { from, to });
 
   return (
-    // the part is named by its heading, as the others are; where the heading's long word carries soft hyphens for a narrow screen (Norwegian), by its plain words
-    <section className="new-section" {...(shown === title ? { 'aria-labelledby': `${id}aim` } : { 'aria-label': title })}>
+    // the part is named by its heading, as the others are; where the heading's long word carries soft hyphens for a narrow screen ("vanskelighetsgrad", "dificultad"), by its plain words
+    <section className="new-section" {...(plain ? { 'aria-label': plain } : { 'aria-labelledby': `${id}aim` })}>
       <div className="new-heading-row aim-head">
         <h4 className="new-heading" id={`${id}aim`}>
-          {shown}
+          {headingWords(title)}
         </h4>
         <button ref={info} className="aim-info" aria-label={chartTitle} aria-expanded={chart} aria-controls={`${id}chart`} onClick={() => setChart(!chart)}>
           <span aria-hidden="true">ⓘ</span>

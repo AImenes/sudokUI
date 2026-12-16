@@ -7,6 +7,7 @@
 import React from 'react';
 import { msg, Translator } from '../content/i18n';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
+import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { useGame, useRatingHidden, type EntryMode } from '../state/gameStore';
 import { useSettings, type Theme } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
@@ -288,10 +289,12 @@ function Entry({ id: key, entry, clipped, bar, t }: { id: string; entry: Drawn; 
 /** one stretch of the screen: a card with its caption, which says where the controls sit, and their entries */
 function LegendGroup({ caption, note, children }: { caption: string; note?: string; children: React.ReactNode }) {
   const id = React.useId();
+  // named by its caption; where the caption's long word carries soft hyphens for a zoomed phone ("Skrivemoduser"), by its plain words
+  const plain = nameIfHeadingBroken(caption);
   return (
-    <div className="legend-group" role="group" aria-labelledby={id}>
+    <div className="legend-group" role="group" {...(plain ? { 'aria-label': plain } : { 'aria-labelledby': id })}>
       <h5 className="legend-caption" id={id}>
-        {caption}
+        {headingWords(caption)}
       </h5>
       {note && <p className="legend-note">{note}</p>}
       <dl className="button-help">{children}</dl>
@@ -514,7 +517,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
   return (
     <div className="legend" ref={root}>
       {groups.map((g) => (
-        <LegendGroup key={g.id} caption={softHyphens(t(g.caption))} note={g.note}>
+        <LegendGroup key={g.id} caption={t(g.caption)} note={g.note}>
           {g.entries.map((e) => (
             <Entry key={e.name} id={`${g.id}:${e.name}`} entry={e} clipped={clipped.includes(`${g.id}:${e.name}`)} bar={g.id === 'top'} t={t} />
           ))}
