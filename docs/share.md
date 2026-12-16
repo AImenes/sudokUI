@@ -4,8 +4,8 @@ The dialog the menu row's Share opens, and "Share this hint" in the hint
 panel (`ShareDialog` in `src/ui/Dialogs.tsx`, its picture in
 `src/ui/ShareImage.tsx`, its block in `src/ui/styles.css`). The owner,
 December 2026, of Import and Share: "The next big job is to make these two
-menus prettier and more logical by using fable 5.2 to rethink them. Like
-you now do with New", and "i trust your gut. make it nice." So it is drawn
+menus prettier and more logical", "Like you now do with New", and "i trust
+your gut. make it nice." So it is drawn
 by the New game menu's hand ([new-game.md](new-game.md), "One hand"),
 whose custom properties it takes (`.modal.new-dialog, .modal.import-dialog,
 .modal.share-dialog`), as the Import dialog is ([import.md](import.md)),
