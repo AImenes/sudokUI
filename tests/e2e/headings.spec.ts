@@ -107,7 +107,7 @@ const wrong = (s: Seen, where: string) => [...s.cut.map((w) => `cut mid-word, ${
 const pagesOf = async (page: Page, lang: Lang) => {
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   const urls = [...sitemap.matchAll(/<loc>https:\/\/sudokui\.app([^<]*)<\/loc>/g)].map((m) => m[1]);
-  return urls.filter((u) => (lang === 'en' ? !/^\/(nb|es)\//.test(u) : u.startsWith(`/${lang}/`)));
+  return urls.filter((u) => (lang === 'en' ? !/^\/(nb|es|de|fr)\//.test(u) : u.startsWith(`/${lang}/`)));
 };
 
 test.describe('the pages, at 160 px', () => {
@@ -132,7 +132,7 @@ test.describe('the pages, at 160 px', () => {
       expect(found).toEqual([]);
       expect(headings).toBeGreaterThan(400);
       // the long ones do break, at a syllable: the test has not lost its words
-      expect([...broken].join(' ')).toContain({ en: 'mis·cel·la·neous', nb: 'maskin·kon·trol·lert', es: 'auto·má·ti·ca·mente', de: 'TODO-DE', fr: 'TODO-FR' }[lang]);
+      expect([...broken].join(' ')).toContain({ en: 'mis·cel·la·neous', nb: 'maskin·kon·trol·lert', es: 'auto·má·ti·ca·mente', de: 'Lö·sungs·stra·te·gi·en', fr: 'au·to·ma·ti·que·ment' }[lang]);
     });
   }
 
@@ -234,7 +234,8 @@ for (const width of [160, 180, 200]) {
           found.push(...wrong(seen, name));
           headings += seen.headings;
           // the dialog is named by its title's plain words
-          expect(await dialog.getAttribute('aria-label'), name).toBe((await dialog.locator('.modal-head h3').innerText()).split('­').join('').replace(/\s+/g, ' '));
+          // (French sets off its ? with a no-break space, the same space either way)
+          expect((await dialog.getAttribute('aria-label'))!.replace(/\s+/g, ' '), name).toBe((await dialog.locator('.modal-head h3').innerText()).split('­').join('').replace(/\s+/g, ' '));
           await dialog.locator('.modal-head .close-btn').click();
           await expect(dialog).toBeHidden();
         }

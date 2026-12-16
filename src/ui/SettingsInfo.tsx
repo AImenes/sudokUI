@@ -78,10 +78,13 @@ function Toggle({
  */
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   const id = React.useId();
+  // the card is named by its heading, and the heading by its plain words
+  // where its long word (Hervorhebungen, Confidentialité) may break at a
+  // syllable on a zoomed phone
   return (
     <div className="setting-card" role="group" aria-labelledby={id}>
-      <h4 className="setting-group" id={id}>
-        {title}
+      <h4 className="setting-group" id={id} aria-label={nameIfHeadingBroken(title)}>
+        {headingWords(title)}
       </h4>
       {children}
     </div>

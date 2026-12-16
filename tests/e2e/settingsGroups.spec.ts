@@ -17,9 +17,11 @@ test.use({ serviceWorkers: 'block' });
 const HEADINGS = {
   en: ['Language', 'Look', 'Highlights', 'Pencil marks', 'Playing', 'Hints & practice', 'Daily puzzle', 'Privacy'],
   nb: ['Språk', 'Utseende', 'Fremheving', 'Notater', 'Under spillet', 'Hint og øving', 'Dagens oppgave', 'Personvern'],
-  es: ['Idioma', 'Aspecto', 'Resaltado', 'Anotaciones', 'Durante la partida', 'Pistas y práctica', 'Sudoku del día', 'Privacidad']
+  es: ['Idioma', 'Aspecto', 'Resaltado', 'Anotaciones', 'Durante la partida', 'Pistas y práctica', 'Sudoku del día', 'Privacidad'],
+  de: ['Sprache', 'Aussehen', 'Hervorhebungen', 'Notizen', 'Beim Spielen', 'Hinweise & Übung', 'Sudoku des Tages', 'Datenschutz'],
+  fr: ['Langue', 'Apparence', 'Surbrillance', 'Notes', 'En jeu', 'Indices et entraînement', 'Grille du jour', 'Confidentialité']
 };
-const SETTINGS = { en: 'Settings', nb: 'Innstillinger', es: 'Ajustes' };
+const SETTINGS = { en: 'Settings', nb: 'Innstillinger', es: 'Ajustes', de: 'Einstellungen', fr: 'Paramètres' };
 type Lang = keyof typeof HEADINGS;
 
 /** the player's local noon of a day in the Christmas look's season, so the dialog has every row and every theme it can have */
@@ -58,7 +60,7 @@ test.describe('Settings in parts', () => {
           const rows = [...card.querySelectorAll('.setting-row, .dialog-note')];
           const style = getComputedStyle(card);
           return {
-            heading: heading.textContent,
+            heading: heading.textContent!.replace(/\u00AD/g, ''),
             role: card.getAttribute('role'),
             namedBy: document.getElementById(card.getAttribute('aria-labelledby')!) === heading,
             rows: rows.length,
@@ -83,7 +85,7 @@ test.describe('Settings in parts', () => {
     }
     // a group for a screen reader too, named by its heading; the language choice is its card
     for (const name of HEADINGS.en) await expect(dialog.getByRole('group', { name, exact: true })).toHaveCount(1);
-    await expect(dialog.getByRole('group', { name: 'Language', exact: true }).getByRole('button')).toHaveText(['English', 'Norsk', 'Español']);
+    await expect(dialog.getByRole('group', { name: 'Language', exact: true }).getByRole('button')).toHaveText(['English', 'Norsk', 'Español', 'Deutsch', 'Français']);
     await expect(dialog.getByRole('group', { name: 'Look', exact: true }).getByRole('group', { name: 'Theme' })).toBeVisible();
     await expect(dialog.getByRole('group', { name: 'Privacy', exact: true }).getByRole('link', { name: 'What is sent, exactly' })).toHaveAttribute('href', '/privacy/');
   });
@@ -139,7 +141,7 @@ test.describe('Settings in parts', () => {
     });
   }
 
-  for (const lang of ['en', 'nb', 'es'] as const) {
+  for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
     test.describe(`on a phone, ${lang}`, () => {
       test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
 
@@ -152,7 +154,7 @@ test.describe('Settings in parts', () => {
             const heading = card.querySelector('h4')!.getBoundingClientRect();
             const first = card.querySelector('.setting-row')!.getBoundingClientRect();
             const label = card.querySelector('.setting-row .setting-text')!.getBoundingClientRect();
-            return { heading: card.querySelector('h4')!.textContent, toWords: Math.round(label.top - top), headingHigh: Math.round(heading.height), firstRowFits: first.bottom - top <= seen, seen };
+            return { heading: card.querySelector('h4')!.textContent!.replace(/\u00AD/g, ''), toWords: Math.round(label.top - top), headingHigh: Math.round(heading.height), firstRowFits: first.bottom - top <= seen, seen };
           });
         });
         expect(cards.map((c) => c.heading)).toEqual(HEADINGS[lang]);
