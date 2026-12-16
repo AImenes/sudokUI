@@ -531,7 +531,8 @@ for (const [how, lang, holds, revealed] of [
       await expect(words(page, lang)).toBeInViewport({ ratio: 1 });
       const l = await lines(words(page, lang));
       expect(l.broken, 'words whole').toBe(0);
-      expect(l.rows, 'a short line: two rows at most').toBeLessThanOrEqual(2);
+      // a short line: two rows beside the board in the phone's own typeface, three in a wide one, and the place no higher for it (below)
+      expect(l.rows, 'a short line').toBeLessThanOrEqual(3);
       expect(l.orphan, 'no last line of one word').toBe(false);
       // it stands in the rating's place, beside the board that still shows; nothing grows, Load where it was
       if (holds === 'puzzle') {
