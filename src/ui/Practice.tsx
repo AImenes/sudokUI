@@ -119,7 +119,7 @@ export function PracticeDialog({
 
   return (
     <Modal title={t('Learn')} onClose={onClose} wide>
-      <HubTabs active="practice" onTheory={() => learn({ tab: 'techniques' })} />
+      <HubTabs active="practice" onTheory={() => learn({ tab: 'techniques' })}>
       <p className="dialog-note">
         {t(
           'Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. They are in the order puzzles need them; ✓ marks the ones you have used on your own at least {n} times.',
@@ -244,6 +244,7 @@ export function PracticeDialog({
         </>
       )}
       <p className="dialog-note">{t('This record is kept only on this device.')}</p>
+      </HubTabs>
     </Modal>
   );
 }

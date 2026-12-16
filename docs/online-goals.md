@@ -1365,9 +1365,15 @@ feedback@sudokui.app with their channel. Kept on a branch until the creator said
   tabs, Learn's row (`WhyDialog` in src/ui/SettingsInfo.tsx), and keeps
   its top where it opened (Modal's `keepTop`, as Import does), so
   changing tab never moves the row from under the pointer. Like Learn's,
-  the dialog's tabs are buttons with `role="tab"` that Tab and Enter
-  reach, with no arrow keys: arrow keys for all three tab rows (Learn,
-  the hub, Why) belong in one change on main. No footer links the new
+  the dialog's tabs are buttons with `role="tab"`, and since 16 December
+  2026 all three tab rows (Learn's, the switch between Practice and
+  Theory, Why's) have a tab row's keyboard from one hook
+  (src/ui/tabRow.ts): one stop in the Tab order, the chosen tab; Left
+  and Right go to the neighbour and choose it, around the ends, Home and
+  End to the first and the last; each tab controls the panel the chosen
+  tab names; and where choosing opens another dialog (Practice and
+  Theory) the focus lands on the chosen tab there
+  (tests/e2e/tabRows.spec.ts). No footer links the new
   page: it is a tab of Why sudokUI?, which every footer links (the
   owner: the footer is full). The pages are in the sitemap with their
   language versions and dated by `npm run lastmod`, like every other.

@@ -22,6 +22,7 @@ import { tellDoorLook } from './theme';
 import { lookAvailable } from '../content/season';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
+import { useTabRow } from './tabRow';
 
 // The rating summary in the chosen language. English is at hand; a
 // translation comes from the guide's own locale file (useLearnLocale.ts),
@@ -554,6 +555,7 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
     { key: 'why', label: c.name },
     { key: 'youtubers', label: y.name }
   ];
+  const tabRow = useTabRow(['why', 'youtubers'] as const, tab, setTab);
   return (
     // keepTop: the YouTubers tab is far shorter than the first, and a dialog
     // centred afresh at each change would move the tabs from under the
@@ -561,13 +563,14 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
     // backdrop and closing it
     <Modal title={c.name} onClose={onClose} className="why-dialog" keepTop>
       <div ref={body} className="why-body">
-        <div className="segmented learn-tabs why-tabs" role="tablist" aria-label={c.name}>
+        <div className="segmented learn-tabs why-tabs" aria-label={c.name} {...tabRow.row}>
           {tabs.map(({ key, label }) => (
-            <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>
+            <button key={key} {...tabRow.tab(key)} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>
               {label}
             </button>
           ))}
         </div>
+        <div {...tabRow.panel}>
         {tab === 'why' ? (
           <>
             <p className="dialog-note">{c.lead}</p>
@@ -618,6 +621,7 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
             <p className="dialog-note">{y.leave}</p>
           </>
         )}
+        </div>
       </div>
     </Modal>
   );

@@ -93,7 +93,9 @@ const look = (page: Page, headings: string): Promise<Seen> =>
     // what an element is named by, where that is another element's words
     for (const el of document.querySelectorAll('[aria-labelledby]'))
       for (const id of (el.getAttribute('aria-labelledby') ?? '').split(/\s+/)) {
-        const words = document.getElementById(id)?.textContent ?? '';
+        // (an element with a name of its own lends that, not its shown words: Learn's tab with the long word)
+        const by = document.getElementById(id);
+        const words = by?.getAttribute('aria-label') ?? by?.textContent ?? '';
         if (words.includes(SHY)) seen.named.push(`named by #${id}: ${words}`);
       }
     return seen;

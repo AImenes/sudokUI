@@ -27,6 +27,7 @@ import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import type { LearnString } from '../content/learnStrings';
 import { useT, msg } from '../content/i18n';
 import { HubTabs } from './HubTabs';
+import { useTabRow } from './tabRow';
 import { useLearnText } from './useLearnText';
 
 type Examples = Partial<Record<Tech, Example>>;
@@ -880,6 +881,17 @@ const TAB_LABELS: Record<LearnTab, string> = {
   rating: msg('HoDoKu rating')
 };
 
+/** the guide under the switch between Practice and Theory, where the dialog has the switch: the Theory tab's panel */
+function UnderHub({ hub, children }: { hub?: { onPractice: () => void }; children: React.ReactNode }) {
+  return hub ? (
+    <HubTabs active="theory" onPractice={hub.onPractice}>
+      {children}
+    </HubTabs>
+  ) : (
+    <>{children}</>
+  );
+}
+
 export function LearnDialog({
   target,
   onClose,
@@ -990,6 +1002,7 @@ export function LearnDialog({
   useEffect(closePeek, [tab]);
 
   const tabs = Object.keys(TAB_LABELS) as LearnTab[];
+  const tabRow = useTabRow(tabs, tab, switchTab);
   return (
     <Modal
       title={t('Learn')}
@@ -1009,13 +1022,12 @@ export function LearnDialog({
             <TermPeek id={peek.id} anchor={peek.anchor} api={{ ...peekApi, cardId: peekCardId }} onTerm={openTerm} lt={lt} />
           </TermPeekContext.Provider>
         )}
-        {hub && <HubTabs active="theory" onPractice={hub.onPractice} />}
-        <div className="segmented learn-tabs" role="tablist">
+        <UnderHub hub={hub}>
+        <div className="segmented learn-tabs" {...tabRow.row}>
           {tabs.map((value) => (
             <button
               key={value}
-              role="tab"
-              aria-selected={tab === value}
+              {...tabRow.tab(value)}
               aria-label={nameIfBroken(t(TAB_LABELS[value]))}
               className={tab === value ? 'active' : ''}
               onClick={() => switchTab(value)}
@@ -1024,6 +1036,7 @@ export function LearnDialog({
             </button>
           ))}
         </div>
+        <div {...tabRow.panel}>
         {from && from !== tab && (
           <button className="learn-link learn-back" aria-label={nameIfBroken(t(TAB_LABELS[from]))} onClick={() => switchTab(from)}>
             ← {softHyphens(t(TAB_LABELS[from]))}
@@ -1053,6 +1066,8 @@ export function LearnDialog({
         {tab === 'intuition' && <IntuitionGuide onTerm={openTerm} onTech={openTech} lt={lt} />}
         {tab === 'method' && <MethodGuide onTerm={openTerm} lt={lt} />}
         {tab === 'rating' && <RatingExplainer />}
+        </div>
+        </UnderHub>
       </div>
       </TermPeekContext.Provider>
     </Modal>
