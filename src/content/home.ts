@@ -1,5 +1,5 @@
-// The home page, /, /nb/ and /es/: the app itself, in English, Norwegian
-// and Spanish. This file holds everything on it that changes with the
+// The home page, /, /nb/, /es/, /de/ and /fr/: the app itself, in English,
+// Norwegian, Spanish, German and French. This file holds everything on it that changes with the
 // language: the <head> (title, description, Open Graph, structured data,
 // the language alternates) and the pre-hydration block that crawlers and
 // slow connections see before the app mounts.
@@ -7,8 +7,9 @@
 // index.html is the template: each such part is a <!--home:name-->
 // placeholder there, and renderHome() fills it. vite.config.ts does that on
 // the dev server for every request, and in the build, which also writes
-// nb/index.html and es/index.html beside index.html for the service worker
-// to precache. src/main.tsx starts the app in the language of /nb/ and /es/.
+// nb/, es/, de/ and fr/index.html beside index.html for the service worker
+// to precache. src/main.tsx starts the app in the language of /nb/, /es/,
+// /de/ and /fr/.
 //
 // Every sentence says what the app really does, and the translations say
 // exactly what the English says. tests/home.test.ts holds the numbers to the
@@ -26,8 +27,8 @@ import { seasonLine } from './adventLine';
 export const SITE = 'https://sudokui.app';
 const SOURCE = 'https://github.com/AImenes/sudokUI';
 
-export const HOME_LANGS: Lang[] = ['en', 'nb', 'es'];
-const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES' };
+export const HOME_LANGS: Lang[] = ['en', 'nb', 'es', 'de', 'fr'];
+const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' };
 
 /** the home page's path in a language: /, /nb/, /es/ (langRoot in i18n.ts) */
 export const homePath = (lang: Lang) => (lang === 'en' ? '/' : `/${lang}/`);
@@ -37,7 +38,7 @@ export const ogCard = (lang: Lang) => `${SITE}/og-card${lang === 'en' ? '' : `.$
 
 /** the language a home address stands for, /nb/ or /es/; null for / (langOfPath in i18n.ts) */
 export function homeLangOfPath(path: string): Lang | null {
-  const m = /^\/(nb|es)\/?$/.exec(path);
+  const m = /^\/(nb|es|de|fr)\/?$/.exec(path);
   return m ? (m[1] as Lang) : null;
 }
 
@@ -54,7 +55,7 @@ export function homeLangOfPath(path: string): Lang | null {
  * offline as well, and the app reads the puzzle or the day from the path.
  * Everything else is a real document or a real 404.
  */
-export const APP_NAVIGATION = /^\/(?:(?:nb|es)\/)?(?:p\/[0-9.]{81}\/?|daily\/\d{4}-\d{2}-\d{2}\/?|advent\/\d{4}\/\d{1,2}\/?)?(?:\?.*)?$/;
+export const APP_NAVIGATION = /^\/(?:(?:nb|es|de|fr)\/)?(?:p\/[0-9.]{81}\/?|daily\/\d{4}-\d{2}-\d{2}\/?|advent\/\d{4}\/\d{1,2}\/?)?(?:\?.*)?$/;
 
 /** a page under a language's prefix: /learn/ in English, /nb/learn/ in Norwegian */
 const inLang = (lang: Lang, path: string) => (lang === 'en' ? path : `/${lang}${path}`);

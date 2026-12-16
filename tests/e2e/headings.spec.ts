@@ -27,7 +27,7 @@ test.use({ serviceWorkers: 'block' });
 
 /** a 320 px phone zoomed to 200% */
 const ZOOMED = { width: 160, height: 640 };
-const LANGS = ['en', 'nb', 'es'] as const;
+const LANGS = ['en', 'nb', 'es', 'de', 'fr'] as const;
 type Lang = (typeof LANGS)[number];
 
 /** a page's headings, and what the app's dialogs head their parts with */
@@ -132,7 +132,7 @@ test.describe('the pages, at 160 px', () => {
       expect(found).toEqual([]);
       expect(headings).toBeGreaterThan(400);
       // the long ones do break, at a syllable: the test has not lost its words
-      expect([...broken].join(' ')).toContain({ en: 'mis·cel·la·neous', nb: 'maskin·kon·trol·lert', es: 'auto·má·ti·ca·mente' }[lang]);
+      expect([...broken].join(' ')).toContain({ en: 'mis·cel·la·neous', nb: 'maskin·kon·trol·lert', es: 'auto·má·ti·ca·mente', de: 'TODO-DE', fr: 'TODO-FR' }[lang]);
     });
   }
 

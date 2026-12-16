@@ -2086,13 +2086,14 @@ export function GeneratingDialog({
 }
 
 /**
- * The ordinal of a count of solves in a language: 3rd; Norwegian 3.;
- * Spanish 3.ª, the sentence counting partidas (feminine, so one form for
- * every number)
+ * The ordinal of a count of solves in a language: 3rd; Norwegian and
+ * German 3.; Spanish 3.ª, the sentence counting partidas (feminine, so one
+ * form for every number); French 1re, 3e, counting parties (feminine too)
  */
 const ordinal = (n: number, lang: Lang) => {
-  if (lang === 'nb') return `${n}.`;
+  if (lang === 'nb' || lang === 'de') return `${n}.`;
   if (lang === 'es') return `${n}.ª`;
+  if (lang === 'fr') return n === 1 ? '1re' : `${n}e`;
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
   return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]);

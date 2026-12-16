@@ -367,7 +367,7 @@ describe('what a player or a visitor reads names no other puzzle site', () => {
     expect(rating).toContain('kunne ikke regnes ut her. Last inn siden på nytt og prøv igjen.');
     expect(rating).toContain(JSON.stringify(uiNb["A puzzle needs exactly 81 characters (digits and dots), a sudokUI link, or a puzzle's link from another sudoku site that sudokUI can read."]));
     const template = text('index.html');
-    for (const lang of ['en', 'nb', 'es'] as const) expect(namedSites(renderHome(template, lang)), lang).toEqual([]);
+    for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) expect(namedSites(renderHome(template, lang)), lang).toEqual([]);
   });
 
   it('in the Why dialog and its YouTubers tab, which the app shows from the same copy as the pages, in three languages', () => {
@@ -377,7 +377,7 @@ describe('what a player or a visitor reads names no other puzzle site', () => {
 
   it('in the share and calendar pages the Worker writes, and the 404 pages', () => {
     expect(namedSites(JSON.stringify([SHARE, ADVENT_PAGE]))).toEqual([]);
-    for (const file of ['public/404.html', 'public/nb/404.html', 'public/es/404.html']) expect(namedSites(text(file)), file).toEqual([]);
+    for (const file of ['public/404.html', 'public/nb/404.html', 'public/es/404.html', 'public/de/404.html', 'public/fr/404.html']) expect(namedSites(text(file)), file).toEqual([]);
   });
 
   it('in the listing the owner pastes into Google Play, in three languages', () => {

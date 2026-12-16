@@ -27,13 +27,19 @@ const UNLINKED_IN: Partial<Record<Lang, Set<string>>> = {
   es: new Set(['single', 'steps', 'check'])
 };
 
-// the endings a term may carry in running text: plurals in English and
-// Spanish; plurals and the definite forms in Norwegian (rute, ruten, ruter,
-// rutene; par, paret; mengde, mengden)
+// the endings a term may carry in running text: plurals in English,
+// Spanish and French; plurals and the definite forms in Norwegian (rute,
+// ruten, ruter, rutene; par, paret; mengde, mengden); plurals and case
+// endings in German
 const SUFFIX: Record<Lang, string> = {
   en: '(?:s|es)?',
   es: '(?:s|es)?',
-  nb: '(?:ene|ne|en|et|er|n|r|e|a|s)?'
+  nb: '(?:ene|ne|en|et|er|n|r|e|a|s)?',
+  // German plurals and cases: Feld, Felder, Feldern, Feldes; Kandidat,
+  // Kandidaten; Zeile, Zeilen; Single, Singles
+  de: '(?:ern|er|en|es|e|n|s)?',
+  // French plurals: case, cases; aileron, ailerons
+  fr: '(?:s|x)?'
 };
 
 interface Label {

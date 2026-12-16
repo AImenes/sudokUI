@@ -1,8 +1,8 @@
 # Translations
 
-sudokUI speaks English, Norwegian (bokmål) and Spanish: the interface, the
-hints and every other sentence the engine writes, the Learn section and the
-static pages. English is the source everywhere; a missing translation shows
+sudokUI speaks English, Norwegian (bokmål), Spanish, German and French: the
+interface, the hints and every other sentence the engine writes, the Learn
+section and the static pages. English is the source everywhere; a missing translation shows
 the English, never a blank.
 
 ## The interface
@@ -11,11 +11,17 @@ the English, never a blank.
   language when it is one we have (`deviceLang()`), English otherwise. The
   player changes it in Settings, the first row, where each option is
   written in its own language.
-- `/nb/` and `/es/` are the app itself in Norwegian and Spanish: arriving
-  there chooses the language (`src/main.tsx`), and while the player is on
+- `/nb/`, `/es/`, `/de/` and `/fr/` are the app itself in Norwegian,
+  Spanish, German and French: arriving there chooses the language
+  (`src/main.tsx`), and while the player is on
   one of them the address and the tab's title follow a change of language.
   `/` keeps whatever was chosen. Share and challenge links open in the
-  sender's language (`langRoot(t.lang)`: `/`, `/nb/` or `/es/`).
+  sender's language (`langRoot(t.lang)`: `/`, `/nb/`, `/es/`, `/de/` or `/fr/`).
+- A player whose device prefers German or French but who plays in
+  another language (everyone on such a device before 1.1.0 kept the
+  English it then fell back to) is told once, in that language, that the
+  app now speaks it, with a button that switches (`src/ui/LangNews.tsx`,
+  `src/content/langNews.ts`, the setting `langNewsSeen`).
 - `src/content/i18n.ts` is the translator. Keys are the English text:
 
   ```ts
@@ -58,7 +64,9 @@ template with numbered holes, `Full House: {0} is the last empty cell in
 whatever order it needs. Words that change with a value (a plural, rows or
 columns) are separate templates chosen in the code, never fragments glued
 in, so every language can agree its words. `unitName(u)` names a house
-(row 3, rad 3, fila 3, with no article: the sentence supplies one), and
+(row 3, rad 3, fila 3, Zeile 3, with no article: the sentence supplies
+one; French alone writes la ligne 3, le bloc 5, its three not of one
+gender, and `contract` joins de or à to it: du bloc 5), and
 `joinAnd` and `listAnd` join lists with the language's "and". Cell names (r1c1) and digits are the same
 in every language.
 
@@ -87,10 +95,11 @@ rating, the kin lines, the landing pages and the Learn interface strings.
 
 ## The static pages
 
-Every page exists in all three languages: `/learn/x-wing/`,
-`/nb/learn/x-wing/`, `/es/learn/x-wing/`, likewise the index, the Intuition
-guide, the glossary, the landing pages and the home page (`/`, `/nb/`,
-`/es/`). Every version names the others with `hreflang` links (English is
+Every page exists in all five languages: `/learn/x-wing/`,
+`/nb/learn/x-wing/`, `/es/learn/x-wing/`, `/de/learn/x-wing/`,
+`/fr/learn/x-wing/`, likewise the index, the Intuition guide, the
+glossary, the landing pages and the home page (`/`, `/nb/`, `/es/`,
+`/de/`, `/fr/`). Every version names the others with `hreflang` links (English is
 `x-default`), carries `<html lang>` and `og:locale`, and has a language line
 in its footer; the sitemap lists the alternates too. See `docs/search.md`.
 
@@ -242,3 +251,122 @@ Norwegian "sudoku", "gratis", "på nett", "spill sudoku", "løse sudoku",
 "sudoku", "gratis", "online", "jugar al sudoku", "resolver sudoku",
 "sudoku diario", "nivel de dificultad", "técnicas". Never stuff keywords;
 a title is a sentence a person would click.
+
+## German and French
+
+German (`de`) and French (`fr`) follow the same machinery as Norwegian and
+Spanish: `ui.<lang>.ts`, `engine.<lang>.ts`, `names.<lang>.ts`,
+`app.<lang>.ts` and the Learn section `<lang>.ts`, the app at `/de/` and
+`/fr/`, and every static page under them. The research behind the words is
+`docs/glossary_de_fr.md` (the German and French counterpart of
+`docs/glossary_input.md`); what follows is what the tables settled on.
+Where this section and the brief differ, this section is what ships.
+
+**Technique names.** German keeps HoDoKu's English names for everything
+from the Intersections on, as HoDoKu's German guide does ("Die originalen
+englischen Bezeichnungen ... werden beibehalten"), and translates only the
+Singles and the Subsets (Nackter Single, Versteckter Single, Nacktes Paar,
+Versteckter Dreier ...), the Locked Pair and Triple (Gesperrtes Paar,
+Gesperrter Dreier) and the type word of the rectangles (Unique Rectangle
+Typ 1). HoDoKu's German glosses (Schwertfisch, Wolkenkratzer, Einerkette,
+Zwangskette ...) may stand once in brackets on a technique's guide page,
+never as the label. French translates more: Singleton nu, Singleton caché,
+Candidats verrouillés (pointage / réclamation), Paire nue, Triplet caché,
+Gratte-ciel, Cerf-volant, Rectangle vide, Rectangle unique type 1, Coloriage
+simple, Chaîne X, Chaîne XY, Chaîne forcée, Force brute; fish, wings, BUG,
+ALS and Sue de Coq stay English (X-Wing à aileron, Swordfish sashimi).
+Chute Remote Pair stays English in French: the brief's "Paire distante de
+bande" would name only the band, and a chute is a band or a stack. The
+exact names are `names.de.ts` and `names.fr.ts`; in code, `t.tech(tech)`.
+
+**The levels** are HoDoKu's German ones, Leicht, Mittel, Schwer, Unfair,
+Extrem, with the picks Anfänger and Albtraum; in French Facile, Moyen,
+Difficile, Diabolique, Extrême, with Débutant and Cauchemar ("Injuste"
+reads as a complaint, not a level).
+
+| English | Deutsch | Français |
+| --- | --- | --- |
+| cell | Feld (never Zelle) | case (never cellule) |
+| row, column, box | Zeile, Spalte, Block (pl. Blöcke) | ligne, colonne, bloc (never boîte, région) |
+| unit (house) | Einheit | unité |
+| band, stack, chute | Band, Turm, Schacht | bande, pile, bande ou pile |
+| digit | Ziffer (never Zahl in teaching text; the input mode: Ziffer) | chiffre (never numéro, nombre; the input mode: Chiffre) |
+| given | Vorgabe (never Hinweis) | chiffre donné (never indice) |
+| candidate | Kandidat | candidat |
+| pencil mark | Notiz | note |
+| corner mark / centre mark | Ecknotiz / Mittelnotiz | note en coin / note au centre |
+| auto candidates | Auto-Kandidaten | candidats automatiques (button: Candidats auto) |
+| puzzle | Sudoku (das Sudoku, die Sudokus) | grille |
+| game (one play) | Spiel | partie |
+| board, grid | Spielfeld (the 9×9 grid as a pattern: Gitter) | grille |
+| position | Position | position |
+| step | Schritt | étape |
+| hint | Hinweis | indice |
+| solution | Lösung | solution |
+| solve (verb) | lösen | résoudre |
+| solver (the engine) | der Löser | le solveur |
+| technique | Technik | technique |
+| rating (a puzzle's HoDoKu figure, such as 1348) | HoDoKu-Bewertung, die Bewertung (never Schwierigkeitsgrad or Stufe beside the figure) | difficulté HoDoKu, la difficulté (never note alone: a note is a pencil mark) |
+| score (a technique's or a step's) | Punkte | points |
+| difficulty band (the level) | Stufe (Schwierigkeitsstufe where it stands alone) | niveau (niveau de difficulté where it stands alone) |
+| assisted / unassisted | mit Hilfe / ohne Hilfe | avec aide / sans aide |
+| practice | Übung (verb: üben) | entraînement (verb: s’entraîner) |
+| strong / weak link | Strong Link / Weak Link (der) | lien fort / lien faible |
+| chain, loop | Kette, Schleife | chaîne, boucle |
+| conjugate pair | Conjugate Pair (das) | paire conjuguée |
+| bivalue cell | bivalentes Feld | case bivaluée |
+| peer, cells see each other | Partner; sehen einander | voisin; les cases se voient |
+| deadly pattern | tödliches Muster | motif mortel |
+| fish, fin | Fisch, Flosse | poisson, aileron |
+| almost locked set | ALS (fast gesperrte Menge, once as a gloss) | ALS (ensemble presque verrouillé, once as a gloss) |
+| colouring | Färben | coloriage |
+| daily puzzle | das Sudoku des Tages | la grille du jour |
+| streak | Serie | série |
+| settings | Einstellungen | paramètres |
+| tap / hold / drag / click / press | tippe auf / halte gedrückt / ziehe / klicke / drücke | touchez / maintenez appuyé / faites glisser / cliquez sur / appuyez sur |
+
+**Buttons**, quoted as the app labels them: New → Neu / Nouveau, Practice →
+Üben / S’entraîner, Import → Importieren / Importer, Share → Teilen /
+Partager, Restart → Neu starten / Recommencer, Digit / Corner / Centre /
+Colour → Ziffer / Ecke / Mitte / Farbe and Chiffre / Coin / Centre /
+Couleur, Undo / Redo → Rückgängig / Wiederholen and Annuler / Rétablir,
+Erase → Löschen / Effacer, Swap → Tauschen / Échanger, Hint → Hinweis /
+Indice, Check → Prüfen / Vérifier, Steps → Schritte / Étapes, Scan (every
+technique in a position; a photo is scannen / scanner) → Analyse /
+Analyser, Auto candidates → Auto-Kandidaten / Candidats auto, Fill
+candidates → Kandidaten eintragen / Remplir les candidats, Assist (the box)
+→ Hilfen / Aides, Chain → Kette / Chaîne, Walk through it → Schritt für
+Schritt / Pas à pas, Build a chain → Kette bauen / Construire une chaîne,
+Apply step → Schritt anwenden / Appliquer l’étape, Done → Fertig /
+Terminé, Learn → Lernen / Apprendre, Theory → Theorie / Théorie,
+Techniques → Techniken / Techniques, How to solve → Anleitung / Comment
+résoudre, Glossary → Glossar / Glossaire, HoDoKu rating →
+HoDoKu-Bewertung / Difficulté HoDoKu, Settings → Einstellungen /
+Paramètres, New game → Neues Spiel / Nouvelle partie.
+
+**German**: standard German (de-DE, with ß); address the player as "du",
+lower case; imperatives ("Tippe auf ein Feld"); nouns capitalised, and a
+translated technique name is a fixed term whose adjective is capitalised
+and inflected ("einen Versteckten Single", "zwei Nackte Paare"); English
+names keep their spelling exactly. Loanwords take the gender of their
+German head noun: der X-Wing, der Swordfish, der Skyscraper, der Single;
+das Unique Rectangle, das Empty Rectangle, das Full House, das BUG+1; die
+X-Chain, die AIC, die Nice Loop, die Forcing Chain, die Death Blossom.
+Compounds with an English name take hyphens (X-Wing-Muster), or rephrase
+("das Muster des X-Wings"). Quotation marks „…“; decimal comma; thousands
+with a dot (1.600).
+
+**French**: address the player as "vous"; buttons in the infinitive
+("Vérifier"); sentence case; a technique name is lower case in running
+text ("un singleton caché") and English names keep their capitals ("le
+X-Wing", never "l’X-Wing"; English names are invariable in the plural).
+Typography of France: a narrow no-break space (U+202F) before ; ! ? and
+inside « », a no-break space (U+00A0) before : and between a number and
+its noun where a break would hurt; the apostrophe is ’. Decimal comma;
+thousands with a narrow no-break space (1 600).
+
+**Search**: German "Sudoku", "kostenlos", "online spielen", "Sudoku
+lösen", "Sudoku Löser", "Sudoku des Tages", "Schwierigkeit",
+"Lösungsstrategien"; French "sudoku", "gratuit", "en ligne", "jouer au
+sudoku", "résoudre un sudoku", "solveur", "grille du jour", "niveau de
+difficulté", "techniques".

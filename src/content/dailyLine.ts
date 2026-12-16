@@ -12,10 +12,14 @@ import { clockOf } from './share';
 import { SITE } from './home';
 import { adventPath } from './advent';
 
-/** the ordinal of a place among the day's times: 2nd; Norwegian 2.; Spanish 2.º, the sentence counting puestos */
+/**
+ * the ordinal of a place among the day's times: 2nd; Norwegian and German
+ * 2.; Spanish 2.º, the sentence counting puestos; French 1er, 2e (le temps)
+ */
 export function placeOrdinal(n: number, lang: Lang): string {
-  if (lang === 'nb') return `${n}.`;
+  if (lang === 'nb' || lang === 'de') return `${n}.`;
   if (lang === 'es') return `${n}.º`;
+  if (lang === 'fr') return n === 1 ? '1er' : `${n}e`;
   const v = n % 100;
   const s = ['th', 'st', 'nd', 'rd'];
   return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]);

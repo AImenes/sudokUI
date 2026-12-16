@@ -16,15 +16,21 @@ import { LANDING_PAGES } from '../src/content/landing';
 import { linkGlossary } from '../src/content/glossaryLinks';
 import nb from '../src/content/locales/nb';
 import es from '../src/content/locales/es';
+import de from '../src/content/locales/de';
+import fr from '../src/content/locales/fr';
 
 const LOCALES: [string, LearnLocale][] = [
   ['nb', nb],
-  ['es', es]
+  ['es', es],
+  ['de', de],
+  ['fr', fr]
 ];
 
 const BANDS: Record<string, string[]> = {
   nb: ['Nybegynner', 'Lett', 'Middels', 'Vanskelig', 'Urettferdig', 'Ekstrem', 'Mareritt'],
-  es: ['Principiante', 'Fácil', 'Medio', 'Difícil', 'Injusto', 'Extremo', 'Pesadilla']
+  es: ['Principiante', 'Fácil', 'Medio', 'Difícil', 'Injusto', 'Extremo', 'Pesadilla'],
+  de: ['Anfänger', 'Leicht', 'Mittel', 'Schwer', 'Unfair', 'Extrem', 'Albtraum'],
+  fr: ['Débutant', 'Facile', 'Moyen', 'Difficile', 'Diabolique', 'Extrême', 'Cauchemar']
 };
 
 const words = (s: string) => s.trim().split(/\s+/).length;

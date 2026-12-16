@@ -18,7 +18,7 @@ import type { DateTable } from '../src/content/lastmod';
 import { SHY } from '../src/content/softHyphens';
 import stored from '../src/content/lastmod.json';
 
-const LANGS = ['en', 'nb', 'es'] as const;
+const LANGS = ['en', 'nb', 'es', 'de', 'fr'] as const;
 const at = (lang: string, url: string) => `${lang === 'en' ? '' : `/${lang}`}${url}`;
 const pages = buildLearnPages({ rateScript: HASHED_RATE_SCRIPT });
 const pageAt = (url: string) => pages.find((p) => p.url === url)!;
@@ -188,7 +188,14 @@ describe('the list', () => {
   it('writes about a creator with no he or she', () => {
     // whole words, accented letters counted as letters
     const word = (list: string) => new RegExp(`(?<!\\p{L})(${list})(?!\\p{L})`, 'iu');
-    const PRONOUNS = { en: word('he|she|him|her|his|hers'), nb: word('han|hun|ham|henne|hans|hennes'), es: word('él|ella') };
+    // (German sie and French il also say they and it: the words that can only be a he or a she)
+    const PRONOUNS = {
+      en: word('he|she|him|her|his|hers'),
+      nb: word('han|hun|ham|henne|hans|hennes'),
+      es: word('él|ella'),
+      de: word('er|ihn|ihm|seine?[mnrs]?'),
+      fr: word('elle|elles')
+    };
     expect('Lo hizo él.').toMatch(PRONOUNS.es);
     expect('Elle').not.toMatch(PRONOUNS.es);
     for (const lang of LANGS) {

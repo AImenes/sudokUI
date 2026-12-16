@@ -1801,8 +1801,20 @@ describe('the dashboard', () => {
 describe('the privacy page', () => {
   const pages = buildLearnPages();
   const byLang = Object.fromEntries(HOME_LANGS.map((l) => [l, pages.find((p) => p.url === `${l === 'en' ? '' : `/${l}`}${PRIVACY_URL}`)!]));
-  /** words that would mean the English stayed */
+  /** words that would mean the English stayed (German writes Server and offline too) */
   const ENGLISH = /\b(the|and|with|when|your|nothing|sends|server|device|offline|never|only)\b/i;
+  const ENGLISH_IN: Record<'nb' | 'es' | 'de' | 'fr', RegExp> = {
+    nb: ENGLISH,
+    es: ENGLISH,
+    de: /\b(the|and|with|when|your|nothing|sends|device|never|only)\b/i,
+    fr: ENGLISH
+  };
+  /**
+   * the languages whose exact sentences the tests below quote, written out
+   * by hand; German and French are held to the same claims by what the
+   * code reads (the tags and their order, below) and the page's structure
+   */
+  const HAND_CHECKED = ['en', 'nb', 'es'] as const;
 
   it('exists in every language, built alike, and says what is sent', () => {
     for (const lang of HOME_LANGS) {
@@ -1898,7 +1910,7 @@ describe('the privacy page', () => {
       nb: ['en ny oppgave, en øvingsoppgave eller en som ble åpnet fra en lenke noen delte', 'språket appen er satt til', 'en lenke til dagens sudoku, forsiden eller julekalenderens side, hver av dem på et hvilket som helst av de tre språkene', 'en lenke til dagens sudoku, forsiden eller julekalenderens side som åpnes'],
       es: ['un sudoku nuevo, un sudoku de práctica o uno abierto desde un enlace que alguien compartió', 'el idioma en que está la app', 'el enlace de un sudoku del día, la página de inicio o la página del calendario de adviento, cada uno en cualquiera de sus tres idiomas', 'el del sudoku del día, la página de inicio o la página del calendario de adviento, abiertos']
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
       for (const word of LANDING_FROM) expect(text, `${lang} ${word}`).toContain(WORDS[lang][word]);
       for (const field of FIELDS[lang]) expect(text, lang).toContain(field);
@@ -1909,7 +1921,7 @@ describe('the privacy page', () => {
       nb: ['Når nettleseren ikke oppgir noe, eller bare oppgir navnet på Android-appen som åpnet lenken, leser tjeneren én merkelapp i selve lenken, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini eller Copilot, blir ordet «en KI-assistent»', 'Ingenting annet i lenken leses for dette ordet, og merkelappen beholdes ikke', 'sudokUI setter den samme merkelappen på egne lenker, fra en lukket liste der hver verdi gir ordet i parentes: utm_source=reddit (Reddit), ', ' eller poster (en plakat eller løpeseddel: merkelappen på QR-koden på plakatene og løpesedlene).', 'aldri hvem som delte den; alle andre verdier ignoreres'],
       es: ['Si el navegador no indica nada, o solo indica la app de Android que abrió el enlace, el servidor lee una sola etiqueta del propio enlace, utm_source', 'utm_source=chatgpt.com', 'ChatGPT, Perplexity, Claude, Gemini o Copilot, la palabra es «un asistente de IA»', 'No se lee nada más del enlace para esta palabra, y la etiqueta no se guarda', 'sudokUI pone la misma etiqueta en enlaces propios, de una lista cerrada en la que cada valor da la palabra entre paréntesis: utm_source=reddit (Reddit), ', ' o poster (un cartel o folleto: la etiqueta del código QR de sus carteles y folletos).', 'nunca quién lo compartió; cualquier otro valor se ignora']
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
       for (const words of TAG[lang]) expect(text, lang).toContain(words);
       // the closed list of our own tags (LINK_TAGS), each value with the word it gives, as the page says the word
@@ -1946,7 +1958,7 @@ describe('the privacy page', () => {
       nb: 'Delingslenker og bilder, og besøk fra andre nettsteder',
       es: 'Enlaces e imágenes para compartir, y visitas desde otros sitios'
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const c = PRIVACY[lang];
       const text = [c.description, ...c.sections.flatMap((s) => s.paragraphs)].join(' ');
       for (const words of WORDS[lang]) expect(text, lang).toContain(words);
@@ -1962,7 +1974,7 @@ describe('the privacy page', () => {
       nb: 'Å kopiere tegnstrengen, eller stillingen som tekst (rutenettet med kandidater), eller å gi en av dem til delingsmenyen på enheten din, sender ingenting.',
       es: 'Copiar el sudoku en texto, o la posición en texto (la cuadrícula de candidatos), o pasar cualquiera de los dos al menú de compartir de tu dispositivo, no envía nada.'
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
       expect(text, lang).toContain(TEXT[lang]);
     }
@@ -1975,7 +1987,7 @@ describe('the privacy page', () => {
       nb: ['eller et bilde av vanskelighetsmåleren, fra Importer eller nettsiden «Vanskelighetsgrad i sudoku»)', 'Bildet lages på enheten din og sendes aldri til sudokui.app, og det samme gjelder bildet av vanskelighetsmåleren, som viser måleren, nivået og HoDoKu-vanskelighetsgraden og ingenting av oppgaven', 'om et bilde har linjen som nevner sudokui.app (ett valg for begge bildene, enten det gjøres i delingsvinduet, i Importer eller på nettsiden «Vanskelighetsgrad i sudoku»), huskes på enheten din til neste bilde'],
       es: ['o una imagen del indicador de dificultad, desde Importar o la página de dificultad)', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app, y lo mismo vale para la del indicador de dificultad, que muestra el indicador, el nivel y la dificultad HoDoKu y nada del sudoku', 'si una imagen lleva la línea que nombra sudokui.app (una sola elección para las dos imágenes, se haga en el cuadro de compartir, en Importar o en la página de dificultad), se recuerda en tu dispositivo para la próxima imagen']
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const share = PRIVACY[lang].sections.find((s) => s.paragraphs.some((p) => p.includes(GAUGE[lang][0])));
       expect(share, lang).toBeDefined();
       for (const words of GAUGE[lang]) expect(share!.paragraphs.join(' '), `${lang} ${words}`).toContain(words);
@@ -2031,7 +2043,7 @@ describe('the privacy page', () => {
       nb: 'heller ikke linjen for en vanskelighetsgrad du sjekker i Importer eller på nettsiden «Vanskelighetsgrad i sudoku», eller for en lenke eller et bilde du deler (se under)',
       es: 'ni la de una dificultad que consultas en Importar o en la página de dificultad, ni la de un enlace o una imagen que compartes (más abajo)'
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const c = PRIVACY[lang];
       const section = c.sections.find((s) => s.heading === RATED[lang][0]);
       expect(section, lang).toBeDefined();
@@ -2042,7 +2054,7 @@ describe('the privacy page', () => {
     // the button it names is the dialog's own, in each language
     const BUTTON = { en: '“Reveal rating”', nb: '«Vis vanskelighetsgrad»', es: '«Ver dificultad»' };
     const label = { en: 'Reveal rating', nb: NB['Reveal rating'], es: ES['Reveal rating'] };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const said = BUTTON[lang];
       expect(said.slice(1, -1), lang).toBe(label[lang]);
       expect(PRIVACY[lang].sections.find((s) => s.heading === RATED[lang][0])!.paragraphs[0], lang).toContain(said);
@@ -2083,7 +2095,7 @@ describe('the privacy page', () => {
         'Sin conexión, no se envía ni se guarda nada'
       ]
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const section = PRIVACY[lang].sections.find((s) => s.heading === PAGE[lang][0]);
       expect(section, lang).toBeDefined();
       expect(section!.paragraphs, lang).toHaveLength(1);
@@ -2095,7 +2107,7 @@ describe('the privacy page', () => {
       nb: { rate: nbLearn.strings['Rate this puzzle'], crux: NB['Reveal the crux'] },
       es: { rate: esLearn.strings['Rate this puzzle'], crux: ES['Reveal the crux'] }
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.find((s) => s.heading === PAGE[lang][0])!.paragraphs[0];
       const [open, close] = lang === 'en' ? ['“', '”'] : ['«', '»'];
       expect(text, lang).toContain(`${open}${BUTTONS[lang].rate}${close}`);
@@ -2109,7 +2121,7 @@ describe('the privacy page', () => {
       nb: ['og det gjør også kalenderens egen side, /nb/julekalender/ (/advent/, /es/calendario-de-adviento/), åpnet fra utsiden av sudokui.app, slik forsiden gjør (se under)', 'kalenderens side åpner appen aldri selv, så et besøk der fra utsiden av sudokui.app telles også da'],
       es: ['y también la cuenta la propia página del calendario, /es/calendario-de-adviento/ (/advent/, /nb/julekalender/), abierta desde fuera de sudokui.app, como la página de inicio (más abajo)', 'la app nunca abre por sí misma la página del calendario, así que una visita a ella desde fuera de sudokui.app cuenta también entonces']
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
       for (const words of CALENDAR[lang]) expect(text, lang).toContain(words);
     }
@@ -2124,7 +2136,7 @@ describe('the privacy page', () => {
       nb: ['linjen til dagens sudoku, linjen til en luke i julekalenderen eller et bilde av brettet', 'for noe som deles fra en luke i julekalenderen hvilken luke det er, 1 til 24', 'med hvilken luke det er og lukens nivå når den er åpen', 'teller som linjen til en luke, med hvilken luke; en oppgavelenke, en stillingslenke eller et bilde som deles fra en luke, sier også hvilken luke', 'for en luke i julekalenderen hvilken luke'],
       es: ['la línea del sudoku del día, la línea de una casilla del calendario de adviento o una imagen del tablero', 'para algo compartido desde una casilla del calendario de adviento qué casilla es, del 1 al 24', 'con qué casilla es y el nivel de la casilla una vez abierta', 'cuenta como la línea de una casilla, con cuál; un enlace al sudoku, un enlace a la posición o una imagen compartidos desde una casilla también dicen cuál', 'para una casilla del calendario de adviento cuál']
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
       for (const words of DOOR[lang]) expect(text, `${lang} ${words}`).toContain(words);
     }
@@ -2139,7 +2151,7 @@ describe('the privacy page', () => {
       nb: ['Skann: kameraet og et bilde du velger', '«Bilde eller fil»', 'bare når du trykker «Kamera», under Ny eller i Importer', '«Ta bilde»', 'Bildet leses på enheten din av appens egen kode og sendes aldri', 'det beholdes ikke', 'i minnet mens du sjekker', 'Kameraet slås av så snart sifrene som ble lest, står på brettet, når du trykker Avbryt og når vinduet lukkes', 'Skanning sender ingen egen linje'],
       es: ['Escanear: la cámara y una imagen que eliges', '«Foto o archivo»', 'solo cuando tocas «Cámara», en Nuevo o en Importar', '«Hacer foto»', 'La imagen se lee en tu dispositivo con el propio código de la app y nunca se envía', 'tampoco se guarda', 'en memoria mientras revisas', 'La cámara se apaga en cuanto las cifras leídas están en el tablero, al pulsar Cancelar y al cerrarse el cuadro', 'Escanear no envía ninguna línea propia']
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const section = PRIVACY[lang].sections.find((s) => s.heading === SCAN[lang][0]);
       expect(section, lang).toBeDefined();
       expect(section!.paragraphs, lang).toHaveLength(1);
@@ -2163,7 +2175,7 @@ describe('the privacy page', () => {
       nb: ['Lim inn: utklippstavlen', 'Lim inn, under Ny og i Importer, ber nettleseren om teksten på utklippstavlen din bare når du trykker på den', 'nettleseren kan spørre deg først', 'Teksten havner i feltet i Importer, på enheten din', 'den sendes aldri, verken til sudokui.app eller noe annet sted', 'Gir nettleseren ingenting fra seg, leses ingenting', 'Å lese utklippstavlen sender ingenting'],
       es: ['Pegar: el portapapeles', 'Pegar, en Nuevo y en Importar, pide al navegador el texto de tu portapapeles solo cuando lo tocas', 'el navegador puede preguntarte antes', 'El texto va al cuadro de Importar, en tu dispositivo', 'nunca se envía, ni a sudokui.app ni a ningún otro sitio', 'Si el navegador no entrega nada, no se lee nada', 'Leer el portapapeles no envía nada']
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const section = PRIVACY[lang].sections.find((s) => s.heading === PASTE[lang][0]);
       expect(section, lang).toBeDefined();
       expect(section!.paragraphs, lang).toHaveLength(1);
@@ -2179,7 +2191,7 @@ describe('the privacy page', () => {
       nb: ['beholder tallene i tre måneder i Cloudflares Workers Analytics Engine. Bare hver dags summer beholdes lenger, uten sluttdato, i databasen til sudokui.app: hvor mange spill som ble påbegynt og hvor mange som ble løst den dagen, alles spill sammen, med øvingsoppgaver og løste spill sendt sent talt for seg, og ingenting annet.'],
       es: ['conserva los recuentos durante tres meses en Workers Analytics Engine de Cloudflare. Solo los totales de cada día se conservan más tiempo, sin fecha de fin, en la base de datos de sudokui.app: cuántas partidas se empezaron y cuántas se resolvieron ese día, las de todos juntas, con los sudokus de práctica y las partidas resueltas enviadas tarde contados aparte, y nada más.']
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const first = PRIVACY[lang].sections[0].paragraphs[0];
       for (const words of KEPT[lang]) expect(first, lang).toContain(words);
     }
@@ -2244,7 +2256,7 @@ describe('the privacy page', () => {
         ]
       }
     };
-    for (const lang of HOME_LANGS) {
+    for (const lang of HAND_CHECKED) {
       const c = PRIVACY[lang];
       const p = PLAY[lang];
       const text = c.sections.flatMap((s) => s.paragraphs).join(' ');
@@ -2265,11 +2277,23 @@ describe('the privacy page', () => {
     expect(SOURCES).toContain('play');
   });
 
-  it('leaves no English in the Norwegian and Spanish copy', () => {
-    for (const lang of ['nb', 'es'] as const) {
+  it('names every tag of its own with its word, in the list’s order, in German and French too', () => {
+    const order: (typeof LINK_TAGS)[number][] = ['reddit', 'enjoysudoku', 'hackernews', 'facebook', 'discord', 'fediverse', 'social', 'chat', 'mail', 'github', 'sudoku', 'directory', 'press', 'poster'];
+    for (const lang of ['de', 'fr'] as const) {
+      const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
+      expect(text, lang).toContain('utm_source=chatgpt.com');
+      const at = order.map((tag) => text.search(new RegExp(`\\b${tag} \\(`)));
+      expect(at.every((i) => i >= 0), `${lang}: ${order.filter((_, i) => at[i] < 0)}`).toBe(true);
+      expect(at, lang).toEqual([...at].sort((a, b) => a - b));
+      for (const word of ['none', 'other', 'search', 'ai']) expect(text, `${lang} ${word}`).not.toContain(`utm_source=${word}`);
+    }
+  });
+
+  it('leaves no English in the Norwegian, Spanish, German and French copy', () => {
+    for (const lang of ['nb', 'es', 'de', 'fr'] as const) {
       const c = PRIVACY[lang];
       const texts = [c.name, c.title, c.description, c.h1, c.lead, c.updated, ...c.sections.flatMap((s) => [s.heading, ...s.paragraphs])];
-      for (const text of texts) expect(ENGLISH.exec(text)?.[0], `${lang}: ${text.slice(0, 60)}`).toBeUndefined();
+      for (const text of texts) expect(ENGLISH_IN[lang].exec(text)?.[0], `${lang}: ${text.slice(0, 60)}`).toBeUndefined();
       for (const [i, text] of texts.entries()) {
         const en = [PRIVACY.en.name, PRIVACY.en.title, PRIVACY.en.description, PRIVACY.en.h1, PRIVACY.en.lead, PRIVACY.en.updated, ...PRIVACY.en.sections.flatMap((s) => [s.heading, ...s.paragraphs])][i];
         expect(text, `${lang} ${i}`).not.toBe(en);
@@ -2278,7 +2302,7 @@ describe('the privacy page', () => {
   });
 
   it('is a static page the service worker leaves alone, in the sitemap, and in every footer', () => {
-    for (const url of [PRIVACY_URL, '/nb/privacy/', '/es/privacy', '/privacy']) expect(STATIC_ROUTES.test(url), url).toBe(true);
+    for (const url of [PRIVACY_URL, '/nb/privacy/', '/es/privacy', '/de/privacy/', '/fr/privacy', '/privacy']) expect(STATIC_ROUTES.test(url), url).toBe(true);
     const sitemap = buildSitemap(pages);
     for (const lang of HOME_LANGS) expect(sitemap).toContain(`<loc>${PAGES_SITE}${byLang[lang].url}</loc>`);
     // every static page's footer names it, in the page's language

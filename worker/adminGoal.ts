@@ -155,7 +155,7 @@ export function readingOf(days: DayRow[], today: string, sent: SentLike[] | null
     sumInto(fromCalendar, d.landingsFromCalendar);
     for (const [k, w] of Object.entries(d.sharesBy)) shares[k] = (shares[k] ?? 0) + w.sheet + w.copy + w.save;
   }
-  const nbEs: Record<string, number> = { nb: langs.nb ?? 0, es: langs.es ?? 0 };
+  const nbEs: Record<string, number> = Object.fromEntries(PLAY_LANGS.filter((l) => l !== 'en').map((l) => [l, langs[l] ?? 0]));
   const sentDays = sent?.filter((s) => {
     const day = new Date(s.day * 1000).toISOString().slice(0, 10);
     return day >= first && day < today;

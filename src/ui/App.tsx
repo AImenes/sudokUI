@@ -50,6 +50,7 @@ import { Modal } from './Dialogs';
 import type { LearnTarget } from './Learn';
 import { partOrStandIn } from './lazyPart';
 import { TestersNote } from './testersNote';
+import { LangNews } from './LangNews';
 
 type GuideProps = React.ComponentProps<typeof import('./Learn').LearnDialog>;
 
@@ -1878,6 +1879,8 @@ export default function App() {
         {contractPrompt && contractFor !== 'text' && !resting && (
           <ContractDialog onAnswer={answerContract} onClose={dismissContractPrompt} asked={contractFor} />
         )}
+        {/* once, for a player whose device speaks German or French and who plays in another language (src/ui/LangNews.tsx) */}
+        <LangNews blocked={dialog !== 'none' || !!genState || (won && !victoryDismissed) || !!contractPrompt} />
         <UpdateBar
           toastUp={!!toast && !away}
           dialogUp={(dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!contractPrompt && !resting)}

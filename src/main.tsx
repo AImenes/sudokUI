@@ -26,7 +26,8 @@ import { reloadMark, cameBack, entryState } from './ui/links';
 // address before anything else reads it (src/state/dailyStats.ts)
 takePlayMarker();
 
-// /nb/ and /es/ are the app in Norwegian and Spanish, the addresses search
+// /nb/, /es/, /de/ and /fr/ are the app in Norwegian, Spanish, German and
+// French, the addresses search
 // engines show for those languages: arriving there chooses the language.
 // A page that comes up hidden (a link opened in a background tab) may be a
 // view behind the page that plays, which writes nothing: its language

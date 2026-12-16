@@ -71,6 +71,14 @@ const WORDS: Record<Lang, { rank: (n: number, of: number) => string; lines: [str
   es: {
     rank: (n, of) => `Nivel ${n} de ${of}`,
     lines: ['Gratis, con pistas que explican cada paso.', 'Funciona sin conexión, sin anuncios ni cuenta.']
+  },
+  de: {
+    rank: (n, of) => `Stufe ${n} von ${of}`,
+    lines: ['Kostenlos, mit Hinweisen zu jedem Schritt.', 'Auch offline. Ohne Werbung, ohne Konto.']
+  },
+  fr: {
+    rank: (n, of) => `Niveau ${n} sur ${of}`,
+    lines: ['Gratuit, des indices pour chaque étape.', 'Hors ligne, sans pub ni compte.']
   }
 };
 

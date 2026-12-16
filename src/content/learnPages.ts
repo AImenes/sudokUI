@@ -48,24 +48,38 @@ import { softHyphens, softHyphensInHtml } from './softHyphens';
 import type { LearnString } from './learnStrings';
 import nb from './locales/nb';
 import es from './locales/es';
+import de from './locales/de';
+import fr from './locales/fr';
 import engineNb from './locales/engine.nb';
 import engineEs from './locales/engine.es';
+import engineDe from './locales/engine.de';
+import engineFr from './locales/engine.fr';
 import uiNb from './locales/ui.nb';
 import uiEs from './locales/ui.es';
+import uiDe from './locales/ui.de';
+import uiFr from './locales/ui.fr';
 import * as namesNb from './locales/names.nb';
 import * as namesEs from './locales/names.es';
+import * as namesDe from './locales/names.de';
+import * as namesFr from './locales/names.fr';
 import { pageWords } from '../ratePage/words';
 import type { PageTables } from '../ratePage/words';
 import { msg } from './i18n';
 
 export const SITE = 'https://sudokui.app';
 
-export const LEARN_LANGS: Lang[] = ['en', 'nb', 'es'];
-const TEXT: Record<Lang, LearnText> = { en: learnText('en'), nb: learnText('nb', nb), es: learnText('es', es) };
-const LANG_NAME: Record<Lang, string> = { en: 'English', nb: 'Norsk', es: 'Español' };
-const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES' };
+export const LEARN_LANGS: Lang[] = ['en', 'nb', 'es', 'de', 'fr'];
+const TEXT: Record<Lang, LearnText> = {
+  en: learnText('en'),
+  nb: learnText('nb', nb),
+  es: learnText('es', es),
+  de: learnText('de', de),
+  fr: learnText('fr', fr)
+};
+const LANG_NAME: Record<Lang, string> = { en: 'English', nb: 'Norsk', es: 'Español', de: 'Deutsch', fr: 'Français' };
+const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' };
 /** the engine's sentences in each language; English is its templates themselves */
-const ENGINE_TEXT: Record<Lang, EngineTable | null> = { en: null, nb: engineNb, es: engineEs };
+const ENGINE_TEXT: Record<Lang, EngineTable | null> = { en: null, nb: engineNb, es: engineEs, de: engineDe, fr: engineFr };
 
 export interface Page {
   /** file path inside dist/, e.g. learn/x-wing/index.html */
@@ -196,7 +210,9 @@ const noscript = (lt: LearnText) => `        <noscript><p>${esc(lt.s('This box n
 const APP_TABLES: Record<Lang, PageTables | undefined> = {
   en: undefined,
   nb: { ui: uiNb, levels: namesNb.levels, techNames: namesNb.techNames },
-  es: { ui: uiEs, levels: namesEs.levels, techNames: namesEs.techNames }
+  es: { ui: uiEs, levels: namesEs.levels, techNames: namesEs.techNames },
+  de: { ui: uiDe, levels: namesDe.levels, techNames: namesDe.techNames },
+  fr: { ui: uiFr, levels: namesFr.levels, techNames: namesFr.techNames }
 };
 /** one of those words, written into the page itself: English where the language has none */
 const appWord = (lang: Lang, key: string) => APP_TABLES[lang]?.ui[key] ?? key;

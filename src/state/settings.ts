@@ -128,19 +128,29 @@ export type Font = 'classic' | 'rounded' | 'serif' | 'mono' | 'hand';
 
 /** the app's language: the interface, the hints and every other sentence the
  *  engine writes, and the Learn section (docs/translations.md) */
-export type Lang = 'en' | 'nb' | 'es';
+export type Lang = 'en' | 'nb' | 'es' | 'de' | 'fr';
+
+/** the language a BCP 47 tag names, when it is one we have: nb for any Norwegian, de-CH is de */
+export function langOfTag(tag: string): Lang | null {
+  const primary = tag.toLowerCase().split(/[-_]/)[0];
+  if (primary === 'nb' || primary === 'nn' || primary === 'no') return 'nb';
+  if (primary === 'en' || primary === 'es' || primary === 'de' || primary === 'fr') return primary;
+  return null;
+}
 
 /** the device's language, when it is one we have */
 export function deviceLang(): Lang {
-  const tag = (typeof navigator !== 'undefined' ? navigator.language : 'en').toLowerCase();
-  if (tag.startsWith('nb') || tag.startsWith('nn') || tag.startsWith('no')) return 'nb';
-  if (tag.startsWith('es')) return 'es';
-  return 'en';
+  return langOfTag(typeof navigator !== 'undefined' ? navigator.language : 'en') ?? 'en';
 }
 
 interface Settings extends ThemeState {
   /** the app's language */
   lang: Lang;
+  /**
+   * the one-time note that sudokUI now speaks German and French has been
+   * answered (src/ui/LangNews.tsx): whatever the answer, it never comes again
+   */
+  langNewsSeen: boolean;
   /** the theme chosen: dark, daylight, rosé, forest, Christmas in its
    *  season, or the device's light or dark (shownTheme gives the look) */
   theme: ThemeChoice;
@@ -255,6 +265,7 @@ export const useSettings = create<Settings>()(
   persist(
     (set) => ({
       lang: deviceLang(),
+      langNewsSeen: false,
       // dark for a new player (the owner's choice); Match device is beside
       // it in Settings. Every theme stored before Match device came is
       // still a choice, so a returning player keeps theirs with no migration.

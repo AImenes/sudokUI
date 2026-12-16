@@ -29,14 +29,15 @@
  *   and for any request without a valid Access token (worker/access.ts);
  *   it keeps each closed day's games in the database as it goes, and so
  *   does the daily Cron Trigger (handleScheduled, worker/gameDays.ts);
- * - the home pages, /, /nb/ and /es/ (HOME_PATHS), which wrangler.jsonc
+ * - the home pages, /, /nb/, /es/, /de/ and /fr/ (HOME_PATHS), which wrangler.jsonc
  *   sends here first: a person arriving from outside the site counts a
  *   landing, as on a share address, and the page is the assets' own,
  *   unchanged. A browser that already holds the app answers these from
  *   its service worker and never asks, so this counts mostly first
  *   visits;
- * - the advent calendar's public page, /advent/, /nb/julekalender/ and
- *   /es/calendario-de-adviento/ (CALENDAR_PATHS), a static file the
+ * - the advent calendar's public page, /advent/, /nb/julekalender/,
+ *   /es/calendario-de-adviento/, /de/adventskalender/ and
+ *   /fr/calendrier-de-l-avent/ (CALENDAR_PATHS), a static file the
  *   service worker never answers: a person arriving from outside the site
  *   counts a landing as on a home page, with `calendar`, and the page is
  *   the assets' own, unchanged.
@@ -102,7 +103,7 @@ export interface ScheduledLike {
 export const SHARE_TEMPLATE = '/share.tpl';
 
 /** the app's home page in each language, which wrangler.jsonc's run_worker_first sends here (src/content/home.ts) */
-export const HOME_PATHS = ['/', '/nb/', '/es/'];
+export const HOME_PATHS = ['/', '/nb/', '/es/', '/de/', '/fr/'];
 
 /** the advent calendar's public page in each language (src/content/adventPage.ts), which run_worker_first sends here too */
 export const CALENDAR_PATHS: string[] = Object.values(ADVENT_URLS);

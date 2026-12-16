@@ -41,7 +41,7 @@ import adventJson from '../src/content/advent.json';
 /** the User-Agent of every request the check sends: no browser's (no Mozilla/), so the Worker counts none of them as a landing */
 export const LIVE_CHECK_AGENT = 'sudokui-live-check/1.0 (+https://github.com; GET only; not a person)';
 
-const LANGS: Lang[] = ['en', 'nb', 'es'];
+const LANGS: Lang[] = ['en', 'nb', 'es', 'de', 'fr'];
 const dailies = dailiesJson as Daily[];
 const doors = adventJson as AdventDoor[];
 
