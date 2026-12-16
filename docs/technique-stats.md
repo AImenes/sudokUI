@@ -302,16 +302,17 @@ its kind and whether it was assisted (`recordWin`).
 
 Two questions are answered on the screen at every moment of a practice
 puzzle, without opening anything: what there is to do, and whether it is
-done (`PracticeState` in `src/ui/App.tsx`, `.practice-bar` in
-`src/ui/styles.css`). The bar reads "Practicing" and the technique's
-name, which opens its guide, then its state:
+done (`PracticeState` and `usePracticeStanding` in `src/ui/App.tsx`,
+`.practice-bar` in `src/ui/styles.css`). The bar reads "Practicing" and
+the technique's name, which opens its guide, then its state:
 
-| When | English | Norsk | Español |
-| --- | --- | --- | --- |
-| Not found | find any one | finn én, uansett hvilken | basta uno cualquiera |
-| Not found, a hint has played the technique | find one yourself | finn én selv | encuentra uno por tu cuenta |
-| Found | found 🎯 | funnet 🎯 | encontrado 🎯 |
-| Found more than once | found 🎯 ×2, ×3 ... | funnet 🎯 ×2 | encontrado 🎯 ×2 |
+| When | English | Norsk | Español | Next puzzle |
+| --- | --- | --- | --- | --- |
+| Not found | find any one | finn én, uansett hvilken | basta uno cualquiera | quiet |
+| Not found, a hint has played the technique | a hint played it | et hint spilte den | lo jugó una pista | filled |
+| Not found, the board solved | not found | ikke funnet | no encontrado | filled |
+| Found | found 🎯 | funnet 🎯 | encontrado 🎯 | filled |
+| Found more than once | found 🎯 ×2, ×3 ... | funnet 🎯 ×2 | encontrado 🎯 ×2 | filled |
 
 - **The goal** says that one is enough and that any one on the board
   counts, in words nobody reads as "find them all" or "find the one we
@@ -334,17 +335,36 @@ name, which opens its guide, then its state:
 - **A hint.** While Hint shows the technique the goal stands: the move
   is still the player's to make, and made by hand it is found, by the
   rule above. Once Apply has played the technique (the game's tally of
-  hinted steps holds it) and before a find of the player's own, the goal
-  reads "find one yourself": the hint's move was not theirs. Next puzzle
-  stays quiet. The win screen's line says the same after the solve ("The
-  ... came from a hint"), or that the technique was found. It does not
-  say how often: the tally under it counts moves by their credit, the
-  bar counts instances, and the two numbers one over the other read as a
-  contradiction ("12 times" over "16 × Naked Single").
+  hinted steps holds it) and before a find of the player's own, the bar
+  says "a hint played it" and asks for nothing more: Next puzzle is
+  filled. It read "find one yourself" at first, which most practices
+  cannot grant: once the prepared step is played the board seldom holds
+  another instance a credit would name (of 11 served X-Wing and X-Chain
+  puzzles, 9 had none on the solver's path, and none had a second at the
+  prepared step: review, 16 December 2026). A find of the player's own,
+  where the board does hold one (a practice of a single does), still
+  turns the bar to found. The win screen's line says the same after the
+  solve ("The ... came from a hint"), or that the technique was found.
+  It does not say how often: the tally under it counts moves by their
+  credit, the bar counts instances, and the two numbers one over the
+  other read as a contradiction ("12 times" over "16 × Naked Single").
+- **A solved board.** Nothing can be found on a board solved before (no
+  credit is asked on one), so a practice solved without its technique
+  says "not found" under the full board, in place of a goal nobody can
+  meet, with Next puzzle filled: where a hint played the technique, the
+  hint's words stay. The words wait, as the win screen's line does,
+  until every move of the solve is credited: the last credit may be the
+  find.
 - **A screen reader** reads the state in words, from text of its own
   beside the drawn mark, which is hidden from it: the goal; "found";
   "found, 3 times". The bar is no live region, so a tick interrupts
   nothing; the first find is said by the toast, as every notice is.
+- **The name** is a button to a screen reader and the keyboard (Enter,
+  and Space when Tab brought the focus) and words to the eye: it runs
+  on after "Practicing" and wraps as text does, each line from the left.
+  As a `<button>` it was a box of its own, so a long name took a line to
+  itself beside the button, its lines centred, and the bar was 80 px
+  with "Practicing" alone on the first.
 
 Where it stands, and how tall:
 
@@ -355,12 +375,19 @@ Where it stands, and how tall:
   said by a toast and then by nothing in sight. The name and under it the
   state stand left, the button beside them at its own width, 44 px under
   a finger: 60 px in English and Norwegian and 64 in Spanish (the name
-  takes two lines beside the longer button), found or not, and the keys
-  and the edit row still end over the fold of a 360 by 640 phone (the
-  edit row's foot at 635, 632 and 636 px). Under 360 px the name has the
-  bar's width and the state stands beside the button under it, 80 px;
-  zoomed to 200% (160 px) the name, the state and the buttons each take
-  a row.
+  takes two lines beside the longer button), in every state, and the
+  keys and the edit row still end over the fold of a 360 by 640 phone
+  (the edit row's foot at 635, 632 and 636 px). That is with a name that
+  fits its line beside the button (Naked Single, X-Wing); a longer one
+  takes a line more: with the longest (Locked Candidates (Pointing), Låste
+  kandidater (hevdende), Candidatos bloqueados (reclamante)) the bar is
+  64 px in English and Norwegian, the edit row's foot at 639 and 636,
+  and 80 in Spanish, three lines beside its button, the foot at 652
+  (64 again from 375 px). A wider typeface than the phone's own (the
+  DejaVu Sans of a Linux desktop, which the tests on GitHub draw with)
+  breaks sooner: 64, 80 and 96 px. Under 360 px the name has the bar's
+  width and the state stands beside the button under it, 80 px; zoomed
+  to 200% (160 px) the name, the state and the buttons each take a row.
 - **Beside the board** it stays at the foot of the 300 px column, under
   the block that ends where the board does, and is 68 px tall as it was:
   the name on a line, then the state beside the button in a row two
@@ -368,19 +395,20 @@ Where it stands, and how tall:
   there. Nothing is taken from the room the page has left there (2 px in
   a window that fits the board).
 - **A technique the chain trainer can build** has two buttons until it
-  is found. The name and the state share the line over them, the state
-  at its end, and the bar keeps these two rows once Build it yourself is
-  gone, so Next puzzle stays where it was. In the 300 px column the
-  Spanish buttons share their row as before (the button's 1 px edge was
-  taken from its padding); where two cannot, Next puzzle stands over
-  Build it yourself.
-
-Left as it was: beside the board, in a window where the control column
-is longer than the board (Norwegian and Spanish in a window under about
-865 px tall, where the keys cannot give enough: `src/ui/keysGive.ts`),
-the bar stands below the fold with the column's foot, as every note
-under the block does. Leading the column would push the Assist box off
-the board's foot.
+  is found, and they need the bar's width: the name on a line, the state
+  on its own under it, the buttons under both. 96 px on a phone, 80
+  beside the board, in every state. The state shared the name's line at
+  first, where the two fitted: but the goal's words are longer than
+  "found", so with a long name, a wide typeface or a narrow bar the bar
+  lost a line as the technique was found (104 to 84 px at 320 px in
+  Norwegian with the wide typeface), and Next puzzle moved up with it.
+  Build it yourself goes when the technique is found and while the
+  trainer is open, and keeps its place: not drawn, not reached by Tab,
+  not read out. So Next puzzle stays where it was and the bar as tall,
+  also where the two buttons stand one over the other (zoomed, and in
+  Spanish with the wide typeface in the 300 px column and at 320 px),
+  where the row under Next puzzle is then empty. The price is 16 px on a
+  phone and 12 beside the board over the bar that shared its first line.
 
 Two settings of the credit matter here:
 
@@ -444,7 +472,10 @@ built in the trainer as the prepared step's find; in the
 browser, the bar on a phone in the three languages: the goal's words,
 the first find's mark, notice and filled Next puzzle, the count at the
 second and third, the bar's place and its height in both states on every
-phone, a naked single played in a Hidden Single practice, and the goal
-after a hint),
+phone, the name's lines from one left edge, a naked single played in a
+Hidden Single practice, the words after a hint has played the technique
+and on a board solved without it, each with Next puzzle filled; a chain
+technique's bar as tall before the find, with the trainer open, found
+and closed again, the chain built there being the find),
 `tests/pools.test.ts` and `tests/generator.test.ts` (the ceiling), and
 the browser smoke test (`tests/e2e/smoke.spec.ts`, "why not").

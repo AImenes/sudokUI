@@ -1004,6 +1004,8 @@ describe('practice: every find is counted, each instance once', () => {
 });
 
 describe('the words', () => {
+  const goalKey = 'find any one||the goal of a practice puzzle';
+
   it('Info says what found takes in each language: one is enough, any example counts, each further one is counted, and what does not count; the Spanish names the easier technique before its verb (the technique explains the move, not the move the technique)', async () => {
     const ui = { nb: (await import('../src/content/locales/ui.nb')).default, es: (await import('../src/content/locales/ui.es')).default };
     const key = Object.keys(ui.es).find((k) => k.startsWith('In a practice puzzle, {found} means'))!;
@@ -1029,14 +1031,41 @@ describe('the words', () => {
   it("the bar's goal says one and any in each language, and no language's goal says all or names a chosen one", async () => {
     const ui = { nb: (await import('../src/content/locales/ui.nb')).default as Record<string, string>, es: (await import('../src/content/locales/ui.es')).default as Record<string, string> };
     const goal = 'find any one||the goal of a practice puzzle';
-    const after = 'find one yourself||the goal of a practice puzzle after a hint';
     const source = (await import('node:fs')).readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8');
-    for (const key of [goal, after, 'found, {n} times||the technique being practised']) expect(source).toContain(`'${key}'`);
+    for (const key of [goal, 'found, {n} times||the technique being practised']) expect(source).toContain(`'${key}'`);
     expect(ui.nb[goal]).toBe('finn én, uansett hvilken');
     expect(ui.es[goal]).toBe('basta uno cualquiera');
-    expect(ui.nb[after]).toBe('finn én selv');
-    expect(ui.es[after]).toBe('encuentra uno por tu cuenta');
-    for (const words of [ui.nb[goal], ui.es[goal], ui.nb[after], ui.es[after]]) expect(words).not.toMatch(/\b(alle|todos|todas|den ene|el único)\b/i);
+    for (const words of [ui.nb[goal], ui.es[goal]]) expect(words).not.toMatch(/\b(alle|todos|todas|den ene|el único)\b/i);
+  });
+
+  it('where there is no goal any more and no find, the bar says what happened and asks for nothing: a hint played the technique, or the board was solved without it', async () => {
+    const ui = { nb: (await import('../src/content/locales/ui.nb')).default as Record<string, string>, es: (await import('../src/content/locales/ui.es')).default as Record<string, string> };
+    const hint = 'a hint played it||a practice puzzle whose technique a hint has played';
+    const over = 'not found||a practice puzzle solved without its technique';
+    const source = (await import('node:fs')).readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8');
+    for (const key of [hint, over]) expect(source).toContain(`'${key}'`);
+    expect(ui.nb[hint]).toBe('et hint spilte den');
+    expect(ui.es[hint]).toBe('lo jugó una pista');
+    expect(ui.nb[over]).toBe('ikke funnet');
+    expect(ui.es[over]).toBe('no encontrado');
+    // after a hint the bar asked "find one yourself", which most boards could not grant once the prepared step was played: no state but the goal asks for a find
+    expect(source).not.toContain("t('find one yourself");
+    for (const table of [ui.nb, ui.es]) expect(Object.keys(table).filter((k) => k.startsWith('find one yourself'))).toEqual([]);
+    for (const words of [hint, over, ui.nb[hint], ui.es[hint], ui.nb[over], ui.es[over]]) expect(words.split('||')[0]).not.toMatch(/\b(find|finn|encuentra|busca|let)\b/i);
+    // as short as the goal or shorter, so the bar is no taller for them beside its button on a 360 px phone
+    expect(ui.nb[hint].length).toBeLessThanOrEqual(ui.nb[goalKey].length);
+    expect(ui.es[hint].length).toBeLessThanOrEqual(ui.es[goalKey].length);
+    expect(ui.nb[over].length).toBeLessThanOrEqual(ui.nb[goalKey].length);
+    expect(ui.es[over].length).toBeLessThanOrEqual(ui.es[goalKey].length);
+  });
+
+  it('the win screen says found and not how often: the count is the bar\'s, where the tally under the line counts moves by their credit', async () => {
+    const fs = await import('node:fs');
+    const dialogs = fs.readFileSync(new URL('../src/ui/Dialogs.tsx', import.meta.url), 'utf8');
+    expect(dialogs).toContain("t('You found the {name} yourself', { name: practiceName })");
+    expect(dialogs).not.toContain('yourself, {n} times');
+    expect(dialogs).not.toContain('practiceFinds');
+    for (const lang of ['nb', 'es']) expect(fs.readFileSync(new URL(`../src/content/locales/ui.${lang}.ts`, import.meta.url), 'utf8')).not.toContain('yourself, {n} times');
   });
 });
 

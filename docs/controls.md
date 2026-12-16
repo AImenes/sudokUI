@@ -123,7 +123,12 @@ tall (64 in Spanish), found or not, and everything under it stands that
 much and its 8 px lower than in the table above: the keys and the edit
 row still end over the fold of a 360 × 640 phone, the Assist box still
 ends over it on the two tallest (412 × 915 and 430 × 932), and on the
-three in the middle its foot goes under it.
+three in the middle its foot goes under it. That is the bar of a
+technique whose name fits its line. A long name takes a line more (64 px,
+the edit row's foot still over the fold at 639 and 636 px; 80 in Spanish
+at 360 px, the foot at 652), and a technique the chain trainer can build
+has a row of two buttons under its words: 96 px, and the edit row's foot
+28 to 31 px under the fold of that smallest phone.
 
 ## Swap says what it swaps
 

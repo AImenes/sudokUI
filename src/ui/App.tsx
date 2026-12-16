@@ -401,15 +401,48 @@ function Timer() {
 }
 
 /**
- * The practice bar's state, after the technique's name: the goal until
- * the technique is found, then the mark, and beside it the number of
- * finds once there is more than one.
+ * Where a practice puzzle stands, for its bar and the top bar's label:
+ *
+ * - `goal`: the technique is still to find, and can be.
+ * - `hint`: a hint has played it for the player (the game's tally of
+ *   hinted steps: src/state/stats.ts), and no find of their own has
+ *   followed. Not a goal any more: once the prepared step is played most
+ *   practices hold no other instance a credit would name (of 11 served
+ *   X-Wing and X-Chain puzzles, 9 had none: review, 16 December 2026),
+ *   so "find one yourself" asked for what the board could not give.
+ * - `over`: the board is solved and the technique was never played.
+ *   Nothing can be found on a solved board (gameStore.ts: no credit is
+ *   asked on one), so the goal's words would ask for the impossible.
+ *   While a move of the solve is still being credited the goal stands,
+ *   as the win screen's line waits: that credit may be the find.
+ * - `found`: a move of the player's own needed the technique.
+ *
+ * In every state but the goal the next thing to do is the next puzzle,
+ * and Next puzzle is the bar's filled button.
+ */
+type PracticeStanding = 'goal' | 'hint' | 'over' | 'found';
+
+function usePracticeStanding(tech: Tech | null | undefined): PracticeStanding {
+  const found = useGame((s) => s.practiceFound);
+  const solved = useGame((s) => s.solved);
+  const hinted = useStats((s) => !!tech && (s.game.hinted[tech] ?? 0) > 0);
+  const creditsDue = useStats((s) => s.pending > 0);
+  if (found) return 'found';
+  if (hinted) return 'hint';
+  return solved && !creditsDue ? 'over' : 'goal';
+}
+
+/**
+ * A practice's state in words, after the technique's name: on its bar,
+ * and beside the top bar's practice label where the board has the
+ * controls beside it (`className`; styles.css). The goal until the
+ * technique is found, then the mark, and beside it the number of finds
+ * once there is more than one.
  *
  * - The goal says that one is enough and that any one on the board
- *   counts. After a hint has played the technique for the player (the
- *   game's tally of hinted steps: src/state/stats.ts), and before a find
- *   of their own, it says "yourself" instead: the hint's move was not
- *   theirs, and the win screen will say so too.
+ *   counts. Where there is no goal any more and nothing was found
+ *   (usePracticeStanding), it says what happened instead: a hint played
+ *   the technique, or the board was solved without it.
  * - The count ticks without a word: the first find has its notice, the
  *   rest only this. The number takes one short pulse when it changes
  *   (styles.css; none under prefers-reduced-motion), and none when the
@@ -420,9 +453,9 @@ function Timer() {
  *   count ticks: the bar is no live region. The first find is said by
  *   the toast, as every notice is.
  */
-function PracticeState({ tech, found, finds }: { tech: Tech; found: boolean; finds: number }) {
+function PracticeState({ standing, finds, className = 'practice-state' }: { standing: PracticeStanding; finds: number; className?: string }) {
   const t = useT();
-  const hinted = useStats((s) => (s.game.hinted[tech] ?? 0) > 0);
+  const found = standing === 'found';
   // a game found before its finds were kept shows the mark alone
   const n = Math.max(1, finds);
   // the count the bar was first drawn with, which takes no pulse; none
@@ -430,9 +463,17 @@ function PracticeState({ tech, found, finds }: { tech: Tech; found: boolean; fin
   const drawn = useRef(found ? n : 0);
   if (!found) drawn.current = 0;
   if (!found)
-    return <span className="practice-state">{hinted ? t('find one yourself||the goal of a practice puzzle after a hint') : t('find any one||the goal of a practice puzzle')}</span>;
+    return (
+      <span className={className}>
+        {standing === 'hint'
+          ? t('a hint played it||a practice puzzle whose technique a hint has played')
+          : standing === 'over'
+            ? t('not found||a practice puzzle solved without its technique')
+            : t('find any one||the goal of a practice puzzle')}
+      </span>
+    );
   return (
-    <span className="practice-state">
+    <span className={className}>
       <span className="practice-found" aria-hidden="true">
         {t('found||the technique being practised')} 🎯
         {n > 1 && (
@@ -477,8 +518,8 @@ export default function App() {
   const dismissRevert = useGame((s) => s.dismissRevert);
   const proofs = useGame((s) => s.proofs);
   const showProof = useGame((s) => s.showProof);
-  const practiceFound = useGame((s) => s.practiceFound);
   const practiceFinds = useGame((s) => s.practiceFinds.length);
+  const practiceStanding = usePracticeStanding(info?.practiceTech);
   const chain = useGame((s) => s.chain);
   const scanPreview = useGame((s) => s.scanPreview);
   const scanDoubts = useGame((s) => s.scanDoubts);
@@ -1291,7 +1332,7 @@ export default function App() {
               {info.practiceTech && (
                 <span className="practice-badge">{t('Practice: {tech}', { tech: t.tech(info.practiceTech) })}</span>
               )}
-            </div>
+          </div>
           )}
           <div className="topbar-right">
             {showTimer && <Timer />}
@@ -1417,41 +1458,58 @@ export default function App() {
                 one reads as "find them all" or "find the one we chose";
                 at the find the mark, and Next puzzle filled: the next
                 thing to do (until then it is a skip, and quiet); each
-                further find counted beside the mark. A bar whose
-                technique can be built in the chain trainer keeps its two
-                rows when Build it yourself goes, so Next puzzle keeps
-                its place */}
+                further find counted beside the mark. Where there is no
+                goal any more and no find (a hint played the technique,
+                the board is solved without it: usePracticeStanding) it
+                says so, and Next puzzle is filled there too. The
+                technique's name is a button in all but its box: words in
+                the line, so a long name runs on after "Practicing" and
+                wraps as text does, from the left (a <button> is a box of
+                its own: it took a line to itself and stood centred in
+                it). A bar whose technique
+                can be built in the chain trainer keeps Build it
+                yourself's place when that button goes (found, or the
+                trainer open), so Next puzzle keeps its own and the bar
+                its height, also where the two stand one over the other */}
             {info?.practiceTech && !custom && (
               <div className={`practice-bar${practiceTarget && buildable(practiceTarget) ? ' two-rows' : ''}`} inert={resting ? '' : undefined}>
                 <span className="practice-label">
                   {rich(t('Practicing {tech}'), {
                     tech: (
-                      <button
+                      <span
+                        role="button"
+                        tabIndex={0}
                         className="learn-link practice-tech"
                         onClick={() => openLearn({ tab: 'techniques', tech: info.practiceTech! })}
+                        onKeyDown={(e) => {
+                          // a button's own keys: Enter, and Space where the keyboard
+                          // brought the focus here (after a click Space stays the
+                          // board's mode key: shortcutKeys.ts)
+                          if (e.key !== 'Enter' && !(e.code === 'Space' && keyFocus.current?.spaceIsControls(e.nativeEvent))) return;
+                          e.preventDefault();
+                          if (!e.repeat) openLearn({ tab: 'techniques', tech: info.practiceTech! });
+                        }}
                         title={t('What is {name}? Open the technique guide', { name: t.tech(info.practiceTech) })}
                         aria-haspopup="dialog"
                       >
                         <strong>{t.tech(info.practiceTech)}</strong>
-                      </button>
+                      </span>
                     )
                   })}
                 </span>
-                <PracticeState key={info.puzzle} tech={info.practiceTech} found={practiceFound} finds={practiceFinds} />
+                <PracticeState key={info.puzzle} standing={practiceStanding} finds={practiceFinds} />
                 <div className="practice-actions">
-                  {!practiceFound &&
-                    !chain &&
-                    practiceTarget &&
-                    buildable(practiceTarget) && (
-                      <button
-                        className="quiet"
-                        onClick={() => startChain(practiceTarget.eliminations)}
-                        title={t("Open the chain trainer with this technique's removal as the goal")}
-                      >
-                        {t('Build it yourself')}
-                      </button>
-                    )}
-                  <button className={practiceFound ? undefined : 'quiet'} onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}>
+                  {practiceTarget && buildable(practiceTarget) && (
+                    <button
+                      className={practiceStanding === 'found' || chain ? 'quiet gone' : 'quiet'}
+                      disabled={practiceStanding === 'found' || !!chain}
+                      onClick={() => startChain(practiceTarget.eliminations)}
+                      title={t("Open the chain trainer with this technique's removal as the goal")}
+                    >
+                      {t('Build it yourself')}
+                    </button>
+                  )}
+                  <button className={practiceStanding === 'goal' ? 'quiet' : undefined} onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}>
                     {t('Next puzzle (N)')}
                   </button>
                 </div>

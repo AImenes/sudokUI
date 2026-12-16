@@ -1395,21 +1395,29 @@ html .assist-zone .zone-note.gone {
 }
 
 /* a technique the chain trainer can build has two buttons until it is
-   found, and they need the bar's width: the name and the state share the
-   line over them where they fit, the state at its end, and the state
-   goes under the name where they do not. The bar keeps these two rows
-   once Build it yourself is gone, so Next puzzle stays where it was */
-.practice-bar.two-rows {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+   found, and they need the bar's width: the name on a line, the state on
+   its own under it, the buttons under both. The state shared the name's
+   line where the two fitted, and went under it where they did not: but
+   the goal's words are longer than "found", so with a long name, a wide
+   typeface or a narrow bar the state stood under the name before the
+   find and beside it after, and the bar lost a line as the technique was
+   found, Next puzzle with it. On a line of its own the state's length
+   moves nothing. (.side > ...: over the one-column rules for the bar
+   with one button, further down, whatever their order) */
+.side > .practice-bar.two-rows {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'name'
+    'state'
+    'acts';
+  grid-template-rows: auto auto auto;
+  row-gap: 0;
 }
 
 /* (where the two buttons cannot share the row, in Spanish in the 300 px
-   column, Next puzzle stands over Build it yourself, so it is still
-   where it was when that one is gone) */
+   column with a wide typeface, or zoomed, Next puzzle stands over Build
+   it yourself, so it is where it was when that one is gone) */
 .practice-bar.two-rows .practice-actions {
-  flex: 1 0 100%;
   flex-wrap: wrap-reverse;
   margin-top: 4px;
 }
@@ -1437,6 +1445,14 @@ html .assist-zone .zone-note.gone {
   border-color: var(--edge, rgba(128, 128, 160, 0.3));
   background: none;
   color: var(--text);
+}
+
+/* Build it yourself once the technique is found, or while the trainer is
+   open: not drawn, not reached by Tab and not read out, and still in its
+   place, so Next puzzle keeps its own and the bar its height where the
+   two stand one over the other (App.tsx) */
+.practice-bar button.gone {
+  visibility: hidden;
 }
 
 /* found, in the look's colour; a further find's number takes one short
@@ -6776,14 +6792,11 @@ kbd {
 }
 
 .practice-bar .practice-tech {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
+  /* a name in a sentence: words with a button's role, which run on after
+     "Practicing" and wrap as text does, where a <button> was a box of its
+     own that took a line to itself, its lines centred (App.tsx) */
   color: var(--text);
-  white-space: normal;
-  /* a name in a sentence, not one of the bar's buttons: the 40 px touch
-     minimum for .practice-bar button (pointer: coarse) is not for it */
+  /* (and never one of the bar's buttons, with their touch minimum) */
   min-height: 0;
 }
 
@@ -7840,7 +7853,6 @@ kbd {
   @media (max-width: 299.98px) {
     .side > .practice-bar,
     .side > .practice-bar.two-rows {
-      display: grid;
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         'name'

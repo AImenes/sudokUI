@@ -18,7 +18,9 @@
  * docs/technique-stats.md, "The practice bar"): what there is to do, the
  * goal's words before the find; and whether it is done, the mark at the
  * find, with its one notice and Next puzzle filled, then each further
- * find counted beside the mark without a word.
+ * find counted beside the mark without a word. Where there is no goal any
+ * more and no find (a hint played the technique; the board is solved
+ * without it) the bar says that, and Next puzzle is filled there too.
  */
 import { test, expect, Page } from '@playwright/test';
 import { TECHS, PRACTICE_TECHS } from '../../src/engine/ratings';
@@ -27,6 +29,10 @@ import { techNames as esNames } from '../../src/content/locales/names.es';
 
 /** an Easy puzzle of singles: where Hidden Single is first the next step, r2c5 is the app's target and r1c1, r5c5 and r6c9 are hidden singles too */
 const SINGLES = { puzzle: '..6..9..78........7..5..9...13.6..4...71.42...5..9.78...1..7..2........44..9..1..', score: 400, level: 'Easy', techs: ['NAKED_SINGLE', 'FULL_HOUSE', 'HIDDEN_SINGLE'] };
+
+/** a Hard puzzle whose X-Chain takes 3 out of r5c8 along r5c2 = r2c2 - r2c6 = r7c6 - r8c4 = r8c8: links of single candidates, so the bar offers Build it yourself */
+const XCHAIN = { puzzle: '.79.251........8...4..81.7..1..7..5.7....2..8..6.384....7......9...54..6..3.672.1', score: 1000, level: 'Hard', techs: ['X_CHAIN'] };
+const XCHAIN_NODES = ['r5c2', 'r2c2', 'r2c6', 'r7c6', 'r8c4', 'r8c8'];
 
 const cellOf = (name: string) => (Number(name[1]) - 1) * 9 + Number(name[3]) - 1;
 
@@ -84,7 +90,7 @@ test.describe('practice: any instance of the technique is found', () => {
     await select(page, 'r1c1');
     await page.keyboard.press('1');
     // the worker's first answer waits for the worker itself to start
-    await expect(page.locator('.practice-found')).toHaveText(/found 🎯/, { timeout: 15_000 });
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText(/found 🎯/, { timeout: 15_000 });
     await expect(toast(page, 'You found the Hidden Single 🎯')).toBeVisible();
     const after = await game(page);
     expect(after.found).toBe(true);
@@ -93,7 +99,7 @@ test.describe('practice: any instance of the technique is found', () => {
     expect(after.values[cellOf('r2c5')]).toBe(0);
     // and found stays found on a reload
     await page.reload();
-    await expect(page.locator('.practice-found')).toHaveText(/found 🎯/);
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText(/found 🎯/);
   });
 });
 
@@ -145,6 +151,15 @@ const bar = (page: Page) =>
         if (j > i && r.left < o.right - 0.5 && o.left < r.right - 0.5 && r.top < o.bottom - 0.5 && o.top < r.bottom - 0.5) misfits.push(`${parts[i].className} overlaps ${parts[j].className}`);
       });
     });
+    // the technique's name runs on after "Practicing" as words do, and every line of the two starts at the same left edge
+    const tech = el.querySelector<HTMLElement>('.practice-tech')!;
+    if (getComputedStyle(tech).display !== 'inline') misfits.push("the technique's name is a box of its own");
+    const words = document.createRange();
+    words.selectNodeContents(el.querySelector('.practice-label')!);
+    const lines = new Map<number, number>();
+    for (const r of words.getClientRects()) if (r.width > 1) lines.set(Math.round(r.top), Math.min(lines.get(Math.round(r.top)) ?? Infinity, r.left));
+    const lefts = [...lines.values()];
+    if (lefts.some((x) => Math.abs(x - lefts[0]) > 1)) misfits.push(`the name's lines start at ${lefts.map((x) => Math.round(x)).join(', ')} px`);
     const next = el.querySelector('.practice-actions button:last-child')!;
     return {
       own,
@@ -159,9 +174,39 @@ const bar = (page: Page) =>
   });
 
 const WORDS = [
-  { path: '/', goal: 'find any one', found: 'found 🎯', once: 'found', times: (n: number) => `found, ${n} times`, notice: 'You found the Naked Single 🎯', next: 'Next puzzle (N)', names: {} as Record<string, string> },
-  { path: '/nb/', goal: 'finn én, uansett hvilken', found: 'funnet 🎯', once: 'funnet', times: (n: number) => `funnet, ${n} ganger`, notice: 'Du fant Naken singel 🎯', next: 'Neste oppgave (N)', names: nbNames as Record<string, string> },
-  { path: '/es/', goal: 'basta uno cualquiera', found: 'encontrado 🎯', once: 'encontrado', times: (n: number) => `encontrado, ${n} veces`, notice: 'Has encontrado Único desnudo 🎯', next: 'Siguiente sudoku (N)', names: esNames as Record<string, string> }
+  {
+    path: '/',
+    goal: 'find any one',
+    found: 'found 🎯',
+    once: 'found',
+    times: (n: number) => `found, ${n} times`,
+    notice: 'You found the Naked Single 🎯',
+    next: 'Next puzzle (N)',
+    build: 'Build it yourself',
+    names: {} as Record<string, string>
+  },
+  {
+    path: '/nb/',
+    goal: 'finn én, uansett hvilken',
+    found: 'funnet 🎯',
+    once: 'funnet',
+    times: (n: number) => `funnet, ${n} ganger`,
+    notice: 'Du fant Naken singel 🎯',
+    next: 'Neste oppgave (N)',
+    build: 'Bygg den selv',
+    names: nbNames as Record<string, string>
+  },
+  {
+    path: '/es/',
+    goal: 'basta uno cualquiera',
+    found: 'encontrado 🎯',
+    once: 'encontrado',
+    times: (n: number) => `encontrado, ${n} veces`,
+    notice: 'Has encontrado Único desnudo 🎯',
+    next: 'Siguiente sudoku (N)',
+    build: 'Constrúyelo tú',
+    names: esNames as Record<string, string>
+  }
 ];
 
 /** the phones most players hold, in CSS pixels */
@@ -201,7 +246,7 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
       expect(start.target!.tech).toBe('NAKED_SINGLE');
       await place(page, target.cell, target.digit);
       await expect(mark).toHaveText(lang.found);
-      await expect(page.locator('.practice-count')).toHaveCount(0);
+      await expect(page.locator('.practice-bar .practice-count')).toHaveCount(0);
       await expect(said).toBeVisible();
       await expect(next).not.toHaveClass(/quiet/);
       const first = await bar(page);
@@ -226,7 +271,7 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
         await expect(said).toHaveCount(0);
       }
       // the number takes its one pulse as it changes, and none for a player who asked for less motion
-      const count = page.locator('.practice-count');
+      const count = page.locator('.practice-bar .practice-count');
       await expect(count).toHaveClass(/tick/);
       expect(await count.evaluate((el) => getComputedStyle(el).animationName)).toBe('practice-tick');
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -323,34 +368,181 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     await place(page, cellOf('r4c9'), 9);
     await expect.poll(tally, { timeout: 15_000 }).toEqual({ NAKED_SINGLE: 2, HIDDEN_SINGLE: 1 });
     await expect(mark).toHaveText('found 🎯');
-    await expect(page.locator('.practice-count')).toHaveCount(0);
+    await expect(page.locator('.practice-bar .practice-count')).toHaveCount(0);
     const after = await game(page);
     expect(after.finds).toEqual([{ placements: [{ cell: cellOf('r6c3'), digit: 4 }], eliminations: [] }]);
   });
 
-  test('after a hint has played the technique the goal says "yourself", Next puzzle stays quiet, and a find of the player\'s own is found', async ({ page }) => {
+  test('after a hint has played the technique the bar says so and asks for nothing more: Next puzzle is filled, the bar as tall, and a find of the player\'s own is still found', async ({ page }) => {
     await practise(page, 'NAKED_SINGLE', SINGLES);
     const state = page.locator('.practice-bar .practice-state');
     const next = page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true });
     await expect(state).toHaveText('find any one');
+    const before = await bar(page);
     await page.getByRole('button', { name: /Hint/ }).first().tap();
     const use = page.getByRole('button', { name: 'Use Hint' });
     if (await use.count()) await use.tap();
     // the hint shows the technique: the goal stands, the move is still the player's to make
     await page.getByRole('button', { name: 'Show me' }).tap();
     await expect(state).toHaveText('find any one');
-    await page.getByRole('button', { name: 'Apply step' }).tap();
-    // the hint made the move: not the player's own, and the bar says so in its goal
-    await expect(state).toHaveText('find one yourself');
-    await expect(page.locator('.practice-bar .practice-found')).toHaveCount(0);
     await expect(next).toHaveClass('quiet');
+    await page.getByRole('button', { name: 'Apply step' }).tap();
+    // the hint made the move: not the player's own, and no goal either. Once the prepared step is played most boards hold no other instance to find, so the bar asks for none
+    await expect(state).toHaveText('a hint played it');
+    await expect(page.locator('.practice-bar .practice-found')).toHaveCount(0);
+    // the next thing to do is the next puzzle
+    await expect(next).not.toHaveClass(/quiet/);
+    await page.locator('svg.board').scrollIntoViewIfNeeded();
+    const played = await bar(page);
+    expect(played.filled).toBe(true);
+    expect(played.misfits).toEqual([]);
+    expect(played.own.height).toBe(before.own.height);
+    expect(played.next.height).toBe(before.next.height);
+    expect(played.next.top - played.own.top).toBe(before.next.top - before.own.top);
     const hinted = await game(page);
     expect(hinted.found).toBe(false);
     expect(hinted.finds).toEqual([]);
+    // it stays so over a reload (which brings the game back paused)
+    await page.reload();
+    await expect(state).toHaveText('a hint played it');
+    await expect(next).not.toHaveClass(/quiet/);
+    await page.getByRole('button', { name: /Resume \(P\)/ }).tap();
+    // and a naked single of the player's own, where the board has one, is found all the same
     const own = nakedSingles(hinted.values);
     expect(own.length).toBeGreaterThan(0);
     await place(page, own[0].cell, own[0].digit);
     await expect(page.locator('.practice-bar .practice-found')).toHaveText('found 🎯', { timeout: 15_000 });
     await expect(next).not.toHaveClass(/quiet/);
+  });
+
+  test('a board solved without the technique says "not found" once every credit is in, with Next puzzle filled: nothing can be found on a solved board', async ({ page }) => {
+    await practise(page, 'HIDDEN_SINGLE', SINGLES);
+    const state = page.locator('.practice-bar .practice-state');
+    const next = page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true });
+    await expect(state).toHaveText('find any one');
+    const before = await bar(page);
+    // the game as saved, solved but for three cells, each the last of its row, column and box: a full house, the easier single, and no find
+    const last = ['r1c1', 'r5c5', 'r9c9'].map(cellOf);
+    await page.addInitScript((last) => {
+      if (sessionStorage.getItem('nearly')) return;
+      sessionStorage.setItem('nearly', '1');
+      const all = JSON.parse(localStorage.getItem('sudokui-game-v1')!);
+      (all.state.cells as { value: number }[]).forEach((c, i) => {
+        if (!last.includes(i)) c.value = Number(all.state.info.solution[i]);
+      });
+      localStorage.setItem('sudokui-game-v1', JSON.stringify(all));
+    }, last);
+    await page.goto('/');
+    await expect.poll(() => game(page).then((s) => s.values.filter((v) => !v).length)).toBe(3);
+    await expect(state).toHaveText('find any one');
+    const solution = (await game(page)).solution;
+    for (const cell of last.slice(0, 2)) await place(page, cell, Number(solution[cell]));
+    // not solved yet: the goal stands
+    await expect(state).toHaveText('find any one');
+    await expect(next).toHaveClass('quiet');
+    await place(page, last[2], Number(solution[last[2]]));
+    // the win screen says it was passed by, once the moves are credited
+    await expect(page.getByText('You solved it without playing the Hidden Single. Next time, look for it first')).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.modal')).toHaveCount(0);
+    // and so does the bar under the full board, in place of a goal nobody can meet
+    await expect(state).toHaveText('not found');
+    await expect(page.locator('.practice-bar .practice-found')).toHaveCount(0);
+    await expect(next).not.toHaveClass(/quiet/);
+    await page.locator('svg.board').scrollIntoViewIfNeeded();
+    const over = await bar(page);
+    expect(over.filled).toBe(true);
+    expect(over.misfits).toEqual([]);
+    expect(over.own.height).toBe(before.own.height);
+    expect((await game(page)).found).toBe(false);
+    // a reload keeps the words
+    await page.reload();
+    await expect(state).toHaveText('not found');
+    await expect(next).not.toHaveClass(/quiet/);
+  });
+});
+
+test.describe('practice of a technique the chain trainer can build: the bar keeps its height and Next puzzle its place', () => {
+  test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+  /** the bar's height and where Next puzzle stands in it, on every phone, at 320 px, zoomed, and in the 300 px column beside the board */
+  const sweep = async (page: Page, where: string) => {
+    const seen: Record<string, { height: number; nextDown: number; nextHeight: number }> = {};
+    for (const [width, height] of [...PHONES, [320, 568], [160, 320], [1280, 800]] as const) {
+      await page.setViewportSize({ width, height });
+      const at = await bar(page);
+      expect(at.misfits, `${where} at ${width} x ${height}`).toEqual([]);
+      seen[`${width}`] = { height: at.own.height, nextDown: Math.round((at.next.top - at.own.top) * 10) / 10, nextHeight: at.next.height };
+    }
+    await page.setViewportSize({ width: 360, height: 640 });
+    return seen;
+  };
+
+  for (const lang of WORDS) {
+    test(`${lang.path}: as tall before the find, with the trainer open, found in it and with it closed again; the chain built there is the find, and Build it yourself goes without a gap closing`, async ({ page }) => {
+      await practise(page, 'X_CHAIN', XCHAIN, lang.path);
+      const state = page.locator('.practice-bar .practice-state');
+      const next = page.locator('.practice-bar').getByRole('button', { name: lang.next, exact: true });
+      const build = page.locator('.practice-bar').getByRole('button', { name: lang.build, exact: true });
+      await expect(state).toHaveText(lang.goal);
+      await expect(build).toBeVisible();
+      await expect(next).toHaveClass('quiet');
+      const before = await sweep(page, `${lang.path} before the find`);
+
+      // the trainer open: Build it yourself is out of reach, and nothing in the bar has moved
+      await build.tap();
+      await expect(page.locator('.hint-panel[role="region"]')).toBeVisible();
+      await expect(build).toHaveCount(0);
+      await expect(page.locator('.practice-actions button')).toHaveCount(2);
+      expect(await sweep(page, `${lang.path} with the trainer open`)).toEqual(before);
+
+      // the chain built, candidate by candidate: each 3 where the board draws it, the third of its cell's top row
+      for (const name of XCHAIN_NODES) {
+        await page.locator('svg.board').scrollIntoViewIfNeeded();
+        const box = (await page.locator('svg.board').boundingBox())!;
+        const size = box.width / 9;
+        const cell = cellOf(name);
+        await page.touchscreen.tap(box.x + ((cell % 9) + 5 / 6) * size, box.y + (Math.floor(cell / 9) + 1 / 6) * size);
+      }
+      // found, by the third way: the mark, one find, Next puzzle filled
+      await expect(page.locator('.practice-bar .practice-found')).toHaveText(lang.found);
+      await expect(next).not.toHaveClass(/quiet/);
+      const built = await game(page);
+      expect(built.found).toBe(true);
+      expect(built.finds).toEqual([{ placements: [], eliminations: [{ cell: cellOf('r5c8'), digit: 3 }] }]);
+      expect(await sweep(page, `${lang.path} found, the trainer open`)).toEqual(before);
+
+      // the trainer closed: Build it yourself stays gone, its place kept, and the bar is as it was
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.hint-panel[role="region"]')).toHaveCount(0);
+      await expect(build).toHaveCount(0);
+      // (not drawn, not reached by Tab, not read out)
+      const gone = page.locator('.practice-actions button').first();
+      await expect(gone).toBeHidden();
+      await expect(gone).toBeDisabled();
+      expect(await sweep(page, `${lang.path} found`)).toEqual(before);
+    });
+  }
+
+  test('the trainer closed by the keyboard after the chain is built hands the focus to Next puzzle, the one button left', async ({ page }) => {
+    await practise(page, 'X_CHAIN', XCHAIN);
+    const next = page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true });
+    const build = page.locator('.practice-bar').getByRole('button', { name: 'Build it yourself', exact: true });
+    const panel = page.getByRole('region', { name: 'Build a chain' });
+    await build.focus();
+    await page.keyboard.press('Enter');
+    await expect(panel).toBeFocused();
+    for (const name of XCHAIN_NODES) {
+      const box = (await page.locator('svg.board').boundingBox())!;
+      const size = box.width / 9;
+      const cell = cellOf(name);
+      await page.touchscreen.tap(box.x + ((cell % 9) + 5 / 6) * size, box.y + (Math.floor(cell / 9) + 1 / 6) * size);
+    }
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found 🎯');
+    await expect(toast(page, 'You built the X-Chain yourself 🎯')).toBeVisible();
+    await panel.getByRole('button', { name: 'Done' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(panel).toHaveCount(0);
+    await expect(next).toBeFocused();
   });
 });
