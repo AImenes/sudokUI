@@ -8271,7 +8271,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 .learn-chips {
   display: flex;
   gap: var(--gap-2);
-  margin-top: var(--gap-1);
+  /* (a chip's target reaches 6 px over and under its pill: the pills stand 8 px under the row above, and what follows keeps its own distance from them) */
+  margin: calc(var(--gap-2) - 6px) 0 -6px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -8349,11 +8350,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   scroll-margin-top: var(--gap-2);
 }
 
-.learn-chips + .learn-group,
-.learn-toolbar + .learn-group {
-  margin-top: var(--gap-3);
-}
-
 .learn-heading {
   margin: 0 0 var(--gap-2);
   font-size: var(--size-name);
@@ -8364,7 +8360,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 /* what a family or an idea is, in one line under its heading */
 .learn-cat-note {
-  max-width: 36em;
+  max-width: 34em;
   margin: calc(-1 * var(--gap-1)) 0 var(--gap-2);
   color: var(--muted);
   font-size: var(--size-line);
@@ -8487,7 +8483,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .learn-what {
-  max-width: 36em;
+  max-width: 34em;
   margin-top: 2px;
   font-size: var(--size-line);
   line-height: 20px;
@@ -8505,7 +8501,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .learn-body p {
-  max-width: 36em;
+  max-width: 34em;
   margin: var(--gap-3) 0 0;
   font-size: var(--size-line);
   line-height: 20px;
@@ -8577,6 +8573,10 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   .learn-acts .learn-act {
     flex: 1 1 auto;
   }
+
+  .learn-example .learn-act {
+    width: 100%;
+  }
 }
 
 /* the worked example: a picture, with the Import dialog's board's 6 px */
@@ -8593,7 +8593,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .learn-example figcaption {
-  max-width: 36em;
+  max-width: 34em;
   margin-top: var(--gap-2);
   font-size: var(--size-line);
   line-height: 20px;
@@ -8674,10 +8674,12 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* the reading pages. A page opens with its lead, in the prose's own size */
+/* (34 em: about 75 characters a line at the most, where the dialog is at its widest) */
 .learn-lead,
 .learn-prose,
 .learn-points dd,
 .intuition-eli12 p {
+  max-width: 34em;
   margin: 0;
   font-size: var(--size-name);
   line-height: 24px;
@@ -8689,11 +8691,16 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .learn-lead + .learn-chips {
-  margin-top: var(--gap-2);
+  margin-top: calc(var(--gap-3) - 6px);
 }
 
 .new-note.learn-about {
   margin-top: 0;
+}
+
+/* (a note's line is no longer than the prose's, on a wide window) */
+.learn-dialog .new-note {
+  max-width: 34em;
 }
 
 /* the glossary: a group is the menu's heading over one box of rows, an
@@ -8722,7 +8729,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .learn-glossary dd {
-  max-width: 36em;
+  max-width: 34em;
   margin: 2px 0 0;
   font-size: var(--size-line);
   line-height: 20px;
@@ -8868,7 +8875,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .intuition-figure figcaption {
-  max-width: 36em;
+  max-width: 34em;
   margin-top: var(--gap-2);
   color: var(--muted);
   font-size: var(--size-line);
@@ -9015,6 +9022,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   content: '';
   position: absolute;
   inset: 0;
+  /* (over the row's tag, under its act) */
+  z-index: 1;
 }
 
 /* the player's standing: the menu's tag, the quiet ✓ in it once the
@@ -9023,9 +9032,13 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   grid-area: play;
   align-self: start;
   position: relative;
+  box-sizing: border-box;
   display: inline-flex;
+  align-items: center;
   gap: var(--gap-1);
-  margin-top: 2px;
+  /* (the menu's tag's height, whatever the ✓ is drawn in) */
+  height: 18px;
+  margin-top: 1px;
   padding: 0 6px;
   border: 1px solid rgba(128, 128, 160, 0.45);
   border-radius: 999px;
@@ -9087,6 +9100,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   position: relative;
   display: flex;
   align-items: center;
+  z-index: 2;
   min-width: 44px;
   min-height: 44px;
   margin: -3px 0;
@@ -9184,7 +9198,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .practice-unlisted li {
-  max-width: 36em;
+  max-width: 34em;
   text-wrap: pretty;
 }
 
@@ -9301,6 +9315,231 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
     content: attr(data-label);
     margin-right: 6px;
     color: var(--muted);
+  }
+}
+
+/* a phone zoomed to 150% or more (under 280 px), as the Import and the
+   Share dialog do: the dialog takes the screen less 16 px and less
+   padding. A row of the practice list is a column there: its name, its
+   tag, its line, and its act from edge to edge; a card's level and score
+   stand under its name; the prose is in the line's size, and a word wider
+   than its line (no heading: those break at syllables) breaks rather
+   than leave the dialog */
+@media (max-width: 279.98px) {
+  .modal.learn-dialog {
+    width: calc(100vw - 16px);
+    padding: 16px 12px;
+  }
+
+  .hub-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .practice-level {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .practice-level,
+  .learn-dialog .new-heading {
+    letter-spacing: 0.03em;
+  }
+
+  .practice-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'name'
+      'play'
+      'freq'
+      'go';
+    row-gap: var(--gap-1);
+    padding-left: var(--gap-2);
+    padding-right: var(--gap-2);
+  }
+
+  .practice-play {
+    justify-self: start;
+    margin-top: 0;
+  }
+
+  .practice-go {
+    margin: 0;
+  }
+
+  .practice-name,
+  .practice-freq,
+  .practice-play,
+  .practice-unlisted li,
+  .practice-unlisted summary,
+  .practice-record td,
+  .learn-dialog .new-note,
+  .learn-cat-note,
+  .learn-what,
+  .learn-kin,
+  .learn-freq,
+  .learn-mastery,
+  .learn-body,
+  .learn-act,
+  .learn-glossary dt,
+  .learn-glossary dd,
+  .learn-lead,
+  .learn-prose,
+  .learn-points dd,
+  .intuition-eli12 p,
+  .intuition-figure figcaption,
+  .intuition-timeline dd,
+  .intuition-techs,
+  .learn-panel .band-table td,
+  .term-peek {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .practice-play {
+    height: auto;
+    white-space: normal;
+  }
+
+  /* (a term and the full stop after it part there rather than leave the dialog: a term is a box of its own, as wide as the line when its words wrap) */
+  .learn-dialog .term-run {
+    white-space: normal;
+  }
+
+  .practice-unlisted summary,
+  .practice-unlisted ul,
+  .practice-record tr,
+  .learn-glossary > div,
+  .intuition-eli12,
+  .intuition-timeline > div {
+    padding-left: var(--gap-2);
+    padding-right: var(--gap-2);
+  }
+
+  .practice-record tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .learn-tech summary {
+    grid-template-columns: 12px minmax(0, 1fr);
+    gap: var(--gap-1);
+    padding-left: var(--gap-2);
+    padding-right: var(--gap-2);
+  }
+
+  .learn-tech summary > .level-badge,
+  .learn-tech summary > .learn-score {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+    min-width: 40px;
+  }
+
+  .learn-body {
+    padding-left: var(--gap-2);
+    padding-right: var(--gap-2);
+  }
+
+  .learn-lead,
+  .learn-prose,
+  .learn-points dd,
+  .intuition-eli12 p {
+    font-size: var(--size-line);
+    line-height: 20px;
+  }
+
+  .learn-panel .band-table,
+  .learn-panel .band-table tbody,
+  .learn-panel .band-table tr,
+  .learn-panel .band-table td {
+    display: block;
+  }
+
+  .learn-panel .band-table td:first-child,
+  .learn-panel .band-table tr.band-pick td:first-child {
+    padding: var(--gap-2) var(--gap-2) 0;
+  }
+
+  .learn-panel .band-table td:last-child {
+    padding: var(--gap-1) var(--gap-2) var(--gap-2);
+  }
+
+  .learn-panel .band-table .level-badge {
+    padding: 1px var(--gap-2);
+    font-size: var(--size-label);
+    line-height: 16px;
+  }
+
+  .learn-panel .band-table tr + tr td {
+    border-top: 0;
+  }
+
+  .learn-panel .band-table tr + tr {
+    border-top: 1px solid rgba(128, 128, 160, 0.2);
+  }
+
+  /* the solve times' six columns: a block per level there, its badge on a
+     line and its five times under it, each with its column's name. The
+     header row stays for screen readers only */
+  .time-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .learn-panel .time-table,
+  .time-table tbody,
+  .time-table tr,
+  .time-table th,
+  .time-table td {
+    display: block;
+  }
+
+  .time-table td,
+  .time-table td:first-child,
+  .time-table th:first-child {
+    width: auto;
+    padding: 0 var(--gap-2);
+    font-size: var(--size-line);
+  }
+
+  .learn-panel .time-table tbody tr + tr td {
+    border-top: 0;
+  }
+
+  .time-table tbody tr {
+    padding: var(--gap-2) 0;
+  }
+
+  .time-table tbody tr + tr {
+    border-top: 1px solid rgba(128, 128, 160, 0.2);
+  }
+
+  .time-table td:first-child {
+    padding-bottom: var(--gap-1);
+  }
+
+  .time-table td[data-label]::before {
+    content: attr(data-label);
+    margin-right: 6px;
+    color: var(--muted);
+  }
+
+  .time-table .time-mode th {
+    padding-top: 0;
+    border-top: 0;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 179.98px) {
+  .modal.learn-dialog .modal-head h3 {
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
   }
 }
 

@@ -423,11 +423,12 @@ export function RatingExplainer() {
                     <td>
                       <span className={`level-badge level-${r.level.toLowerCase()}`}>{lt.level(r.level)}</span>
                     </td>
-                    <td>{r.slow}</td>
-                    <td>{r.typical}</td>
-                    <td>{r.fast}</td>
-                    <td>{r.expert}</td>
-                    <td>{r.worldClass}</td>
+                    {/* each time carries its column's name, which a zoomed phone shows beside it (styles.css) */}
+                    <td data-label={lt.s('Slow')}>{r.slow}</td>
+                    <td data-label={lt.s('Typical')}>{r.typical}</td>
+                    <td data-label={lt.s('Fast')}>{r.fast}</td>
+                    <td data-label={lt.s('Expert')}>{r.expert}</td>
+                    <td data-label={lt.s('World class')}>{r.worldClass}</td>
                   </tr>
                 ))}
               </tbody>
@@ -943,8 +944,11 @@ function useTabsInSight(chosen: LearnTab) {
       const peek = 32;
       const left = tab.offsetLeft;
       const right = left + tab.offsetWidth;
-      if (left - peek < row.scrollLeft) row.scrollLeft = Math.max(0, left - peek);
-      else if (right + peek > row.scrollLeft + row.clientWidth) row.scrollLeft = right + peek - row.clientWidth;
+      let to = row.scrollLeft;
+      if (left - peek < to) to = left - peek;
+      else if (right + peek > to + row.clientWidth) to = right + peek - row.clientWidth;
+      // the tab itself whole before any of its neighbour (a row hardly wider than its tab, on a zoomed phone)
+      row.scrollLeft = Math.max(0, Math.min(Math.max(to, right - row.clientWidth), left));
     }
     return sideways(row);
   }, [chosen]);
