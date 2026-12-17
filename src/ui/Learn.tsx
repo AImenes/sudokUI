@@ -28,6 +28,7 @@ import type { LearnString } from '../content/learnStrings';
 import { useT, msg } from '../content/i18n';
 import { HubTabs } from './HubTabs';
 import { useTabRow } from './tabRow';
+import { headingWords } from './headingWords';
 import { useLearnText } from './useLearnText';
 
 type Examples = Partial<Record<Tech, Example>>;
@@ -398,7 +399,7 @@ export function RatingExplainer() {
         noLimit={lt.s('no limit')}
       />
       <section className="learn-group">
-        <h4 className="learn-heading">{lt.s('How fast is fast?')}</h4>
+        <h4 className="learn-heading">{headingWords(lt.s('How fast is fast?'))}</h4>
         <p className="learn-prose">{softHyphens(rating.solveTimeNote)}</p>
         <table className="shortcut-table band-table time-table">
           <thead>
@@ -644,7 +645,7 @@ function TechniqueList({
       {matches === 0 && <p className="new-note learn-none">{lt.s('No technique matches “{q}”.', { q: query })}</p>}
       {groups.map((group) => (
         <section key={group.key} className="learn-group" id={`learn-cat-${group.key}`}>
-          <h4 className="new-heading">{group.title}</h4>
+          <h4 className="new-heading">{headingWords(group.title)}</h4>
           {group.note && <p className="learn-cat-note">{group.note}</p>}
           {group.techs.map((tech) => {
             const info = TECHS[tech];
@@ -747,7 +748,7 @@ function GlossaryList({
       <p className="new-note learn-about">{lt.s('The words sudoku solvers use, and that the hints in sudokUI use, each defined once.')}</p>
       {GLOSSARY_GROUPS.map((group) => (
         <section key={group} className="learn-group">
-          <h4 className="new-heading">{lt.loc.glossaryGroups[group] ?? group}</h4>
+          <h4 className="new-heading">{headingWords(lt.loc.glossaryGroups[group] ?? group)}</h4>
           <dl className="learn-glossary">
             {GLOSSARY.filter((e) => e.group === group).map((e) => {
               const g = lt.glossary(e.id);
@@ -784,7 +785,7 @@ function MethodGuide({ onTerm, lt }: { onTerm: (id: string) => void; lt: LearnTe
       </p>
       {method.sections.map((s) => (
         <section key={s.heading} className="learn-group">
-          <h4 className="learn-heading">{s.heading}</h4>
+          <h4 className="learn-heading">{headingWords(s.heading)}</h4>
           {s.paragraphs.map((p, i) => (
             <p key={i} className="learn-prose">
               <Linked text={p} onTerm={onTerm} lt={lt} />
@@ -829,13 +830,13 @@ function IntuitionGuide({ onTerm, onTech, lt }: { onTerm: (id: string) => void; 
       </ChipRow>
       {INTUITION.map((part) => (
         <section key={part.id} className="learn-group intuition-part" id={`intuition-${part.id}`}>
-          <h4 className="new-heading">{intuition.parts[part.id].heading}</h4>
+          <h4 className="new-heading">{headingWords(intuition.parts[part.id].heading)}</h4>
           <p className="learn-cat-note">{intuition.parts[part.id].intro}</p>
           {part.sections.map((s) => {
             const t = intuition.sections[s.id];
             return (
               <section key={s.id} className="intuition-section" id={`intuition-${s.id}`}>
-                <h5 className="learn-heading">{t.heading}</h5>
+                <h5 className="learn-heading">{headingWords(t.heading)}</h5>
                 {t.paragraphs.map((p, i) => (
                   <p key={i} className="learn-prose">
                     <Linked text={p} onTerm={onTerm} lt={lt} />

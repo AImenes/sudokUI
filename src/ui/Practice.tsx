@@ -181,18 +181,20 @@ export function PracticeDialog({
               const touched = r.unaided > 0 || r.hinted > 0;
               return (
                 <li key={r.tech} className={`practice-row${r.learned ? ' learned' : ''}${touched ? '' : ' untouched'}`}>
-                  <span className="practice-name">{theory(r.tech)}</span>
-                  {/* the player's standing with it, a tag at the end of the name's line; a technique never met has none */}
-                  {touched && (
-                    <span className="practice-play">
-                      {r.learned && (
-                        <span className="practice-mark" aria-hidden="true">
-                          ✓
-                        </span>
-                      )}
-                      <span>{standing(r.unaided, r.hinted)}</span>
-                    </span>
-                  )}
+                  <span className="practice-head">
+                    <span className="practice-name">{theory(r.tech)}</span>
+                    {/* the player's standing with it, a tag at the end of the name's line; a technique never met has none */}
+                    {touched && (
+                      <span className="practice-play">
+                        {r.learned && (
+                          <span className="practice-mark" aria-hidden="true">
+                            ✓
+                          </span>
+                        )}
+                        <span>{standing(r.unaided, r.hinted)}</span>
+                      </span>
+                    )}
+                  </span>
                   <span className="practice-freq">
                     {frequencyText(t, r.tech)}
                     {r.rare && <span className="practice-rare">{t('rare||a technique few puzzles need')}</span>}

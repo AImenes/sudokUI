@@ -8083,7 +8083,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 .learn-tabs {
   position: relative;
   display: flex;
-  gap: var(--gap-4);
+  gap: var(--gap-3);
   margin-bottom: -1px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -8972,19 +8972,32 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 .practice-row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'name play go'
-    'freq freq go';
+    'head go'
+    'freq go';
   align-items: center;
   column-gap: var(--gap-2);
   min-height: 48px;
   padding: 10px var(--gap-3);
 }
 
-.practice-name {
-  grid-area: name;
+/* the name's line: the name takes the room and wraps as words do, the tag
+   stands at its end; where the name's longest word and the tag have no
+   room side by side (a long count on a narrow phone), the tag goes under
+   the name rather than into it */
+.practice-head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2px var(--gap-2);
   min-width: 0;
+}
+
+.practice-name {
+  flex: 1 1 0;
+  min-width: min-content;
   font-size: var(--size-name);
   line-height: 20px;
 }
@@ -9012,8 +9025,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 /* the player's standing: the menu's tag, the quiet ✓ in it once the
    technique is learned, then the finds, the player's own and a hint's */
 .practice-play {
-  grid-area: play;
-  align-self: start;
+  flex: none;
   position: relative;
   box-sizing: border-box;
   display: inline-flex;
@@ -9342,8 +9354,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   .practice-row {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'name'
-      'play'
+      'head'
       'freq'
       'go';
     row-gap: var(--gap-1);
@@ -9351,8 +9362,12 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
     padding-right: var(--gap-2);
   }
 
+  .practice-name {
+    min-width: 0;
+  }
+
   .practice-play {
-    justify-self: start;
+    flex: 0 1 auto;
     margin-top: 0;
   }
 
@@ -9368,6 +9383,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   .practice-record td,
   .learn-dialog .new-note,
   .learn-cat-note,
+  .learn-name,
   .learn-what,
   .learn-kin,
   .learn-freq,

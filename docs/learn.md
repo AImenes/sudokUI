@@ -48,7 +48,7 @@ and which page:
   its size. The halves had an emoji each (🎯, 📖); they have their names
   alone now, as the Share dialog's halves do.
 - **Which page** (Theory only, `.learn-tabs` in its frame
-  `.learn-tabs-rule`): a line of words in the line's size, 16 px apart,
+  `.learn-tabs-rule`): a line of words in the line's size, 12 px apart,
   on a rule from edge to edge; the chosen word is in the text's ink over
   a heavier stretch of the rule (2 px), the others muted. Every tab has
   the same weight and the same 2 px under it, chosen or not, so none
@@ -94,7 +94,10 @@ A row, by the menu's measures (10 px over and under, 12 at the sides,
   and a hint's, with a quiet ✓ before them once the technique is learned
   (`LEARNED_AT`). Where the row has the width (a window of 584 px or
   more) the tag says "3 unaided · 1 hinted"; on a phone it is "3 · 1",
-  the words spoken to a screen reader and not seen. A technique never met has no tag;
+  the words spoken to a screen reader and not seen. A technique never
+  met has no tag. Where the name's longest word and the tag have no room
+  side by side (a count of four figures on a 320 px phone) the tag goes
+  under the name;
 - the **act** at the right, over both lines: the menu's quiet pill
   (Surprise me's), 32 px high in a target of 44 px, the same in every
   row, since the list has no single main act. Its green dot still says

@@ -32,9 +32,9 @@ const LEARN: Record<Lang, string> = { en: 'Learn', nb: 'Lær', es: 'Aprender' };
 const SEARCH: Record<Lang, string> = { en: 'Search 80 techniques', nb: 'Søk blant 80 teknikker', es: 'Buscar entre 80 técnicas' };
 const PAGES = ['techniques', 'intuition', 'method', 'glossary', 'rating'] as const;
 
-/** a player with a record: a tag on some rows, the way down to the record, a table of three levels */
-const withRecord = (page: Page) =>
-  page.addInitScript(() => {
+/** a player with a record: a tag on some rows (`big`: one with counts of four and three figures), the way down to the record, a table of three levels */
+const withRecord = (page: Page, big = false) =>
+  page.addInitScript((big) => {
     if (localStorage.getItem('sudokui-stats-v1')) return;
     const stat = (unaided: number, hinted: number) => ({ unaided, hinted, lastUsed: '2026-11-30' });
     const band = { solves: 128, unassisted: 100, bestMs: 3_599_000, totalMs: 128 * 3_599_000 };
@@ -42,7 +42,7 @@ const withRecord = (page: Page) =>
       'sudokui-stats-v1',
       JSON.stringify({
         state: {
-          techs: { NAKED_SINGLE: stat(40, 0), HIDDEN_SINGLE: stat(1234, 567), LOCKED_CANDIDATES_1: stat(2, 1), X_WING: stat(2, 1), XY_WING: stat(0, 2) },
+          techs: { NAKED_SINGLE: stat(40, 0), HIDDEN_SINGLE: big ? stat(1234, 567) : stat(3, 1), LOCKED_CANDIDATES_1: stat(2, 1), X_WING: stat(2, 1), XY_WING: stat(0, 2) },
           game: { unaided: {}, hinted: {}, errors: 0, beyond: 0 },
           bands: { Easy: band, Medium: band, Hard: band },
           dailyDays: ['2026-11-30', '2026-11-29']
@@ -50,7 +50,7 @@ const withRecord = (page: Page) =>
         version: 0
       })
     );
-  });
+  }, big);
 
 async function game(page: Page, lang: Lang = 'en', theme?: string) {
   await page.addInitScript((theme) => {
@@ -341,18 +341,36 @@ for (const width of [412, 1280]) {
           looks: [...new Set(all.map((a) => [s(a).borderTopWidth, s(a).borderTopStyle, s(a).borderTopLeftRadius, s(a).fontSize, s(a).fontWeight, s(a).backgroundColor, s(a).color, s(a).borderTopColor].join(' ')))].length,
           heights: [...new Set(all.map((a) => a.getBoundingClientRect().height))],
           rows: new Set([...c.querySelectorAll('.learn-acts .learn-act')].map((a) => Math.round(a.getBoundingClientRect().top))).size,
+          // one row where the three have the room: their own widths and the 8 px between them, in the row's width
+          fits: (() => {
+            const row = c.querySelector('.learn-acts')!;
+            const three = [...row.querySelectorAll<HTMLElement>('.learn-act')];
+            const own = three.map((a) => {
+              const range = document.createRange();
+              range.selectNodeContents(a);
+              return range.getBoundingClientRect().width + parseFloat(s(a).paddingLeft) + parseFloat(s(a).paddingRight) + 2;
+            });
+            return own.reduce((x, y) => x + y, 0) + 8 * (three.length - 1) <= row.getBoundingClientRect().width;
+          })(),
+          // from the row's left edge, and on a phone each row of them to its right edge
+          left: Math.round(all[1].getBoundingClientRect().left - c.querySelector('.learn-acts')!.getBoundingClientRect().left),
+          right: Math.round(c.querySelector('.learn-acts')!.getBoundingClientRect().right - all[all.length - 1].getBoundingClientRect().right),
           radius: s(all[0]).borderTopLeftRadius,
           size: s(all[0]).fontSize
         };
       });
-      expect(acts).toEqual({
+      expect(acts).toMatchObject({
         names: ['Open this position on the board', 'Practice this technique', 'Is it on my board?', 'Open as a page ↗'],
         looks: 1,
         heights: [44],
-        rows: width === 1280 ? 1 : 2,
+        left: 0,
         radius: '12px',
         size: '13px'
       });
+      // (in a wide typeface the three take two rows at 1280 px, and three on a phone)
+      if (acts.fits) expect(acts.rows).toBe(1);
+      expect(acts.rows).toBeLessThanOrEqual(width === 1280 ? 2 : 3);
+      if (width < 1280) expect(acts.right).toBe(0);
 
       // the three sizes, on every page (the field is 16 px, as the menu's: a phone zooms the page for less)
       const sizes = new Set<number>();
@@ -466,9 +484,12 @@ test.describe('targets', () => {
       const box = r.getBoundingClientRect();
       const at = (x: number, y: number) => document.elementFromPoint(x, y)?.closest('button')?.className ?? '';
       const go = r.querySelector('.practice-go')!.getBoundingClientRect();
-      return { line: at(box.left + 40, box.bottom - 12), tag: at(go.left - 30, box.top + 20), act: at(go.left + go.width / 2, go.top + 4), height: r.clientHeight };
+      const tag = r.querySelector('.practice-play')!.getBoundingClientRect();
+      return { line: at(box.left + 40, box.bottom - 12), tag: at(tag.left + tag.width / 2, tag.top + tag.height / 2), act: at(go.left + go.width / 2, go.top + 4) };
     });
-    expect(reach).toEqual({ line: 'learn-link', tag: 'learn-link', act: 'practice-go', height: 58 });
+    expect(reach).toEqual({ line: 'learn-link', tag: 'learn-link', act: 'practice-go' });
+    // a row is as high as its two lines, a finger's height and more
+    expect(await dialog.locator('.practice-row', { hasText: 'Full House' }).evaluate((r) => r.clientHeight)).toBe(58);
     // on a phone the tag is its figures, "✓ 40 · 0": the words are spoken, not seen
     await expect(row.locator('.practice-play')).toHaveText('✓40 unaided · 0 hinted');
     expect(await row.locator('.practice-words').evaluateAll((all) => all.map((w) => w.getBoundingClientRect().width))).toEqual([1, 1]);
@@ -491,7 +512,7 @@ for (const width of [320, 160]) {
 
       test('Practice with a record and its fold open, and every page of Theory with a card open, keep inside the dialog', async ({ page }) => {
         test.setTimeout(90_000);
-        await withRecord(page);
+        await withRecord(page, true);
         await game(page, lang);
         const dialog = await practice(page, lang);
         await dialog.locator('details.practice-unlisted summary').click();
