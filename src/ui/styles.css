@@ -9589,9 +9589,37 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   color: var(--muted);
 }
 
-/* Why sudokUI?'s two tabs, Learn's row (SettingsInfo.tsx WhyDialog): on a
-   screen too narrow for them side by side (a 320 px phone at 200%) they
-   stack, each its words whole */
+/* Why sudokUI?'s two tabs (SettingsInfo.tsx WhyDialog) keep the row Learn's
+   tabs had before Learn's were drawn as a line of words: two equal halves
+   of one box, a long word breaking at a syllable only in a narrow row */
+.why-tabs {
+  width: 100%;
+  margin-bottom: 12px;
+  container: why-tabs / inline-size;
+}
+
+.why-tabs button {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+@container why-tabs (max-width: 479.98px) {
+  .why-tabs button {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+}
+
+@media (max-width: 480px) {
+  .why-tabs button {
+    padding: 7px 4px;
+    font-size: 12.5px;
+  }
+}
+
+/* on a screen too narrow for them side by side (a 320 px phone at 200%)
+   they stack, each its words whole */
 @media (max-width: 299.98px) {
   .why-tabs {
     flex-direction: column;

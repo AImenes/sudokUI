@@ -566,7 +566,7 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
     // backdrop and closing it
     <Modal title={c.name} onClose={onClose} className="why-dialog" keepTop>
       <div ref={body} className="why-body">
-        <div className="segmented learn-tabs why-tabs" aria-label={c.name} {...tabRow.row}>
+        <div className="segmented why-tabs" aria-label={c.name} {...tabRow.row}>
           {tabs.map(({ key, label }) => (
             <button key={key} {...tabRow.tab(key)} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>
               {label}
