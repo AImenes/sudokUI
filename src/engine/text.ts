@@ -43,6 +43,22 @@ export function setEngineText(lang: string, t: EngineTable | null): void {
   table = current === 'en' ? null : t;
 }
 
+/**
+ * French names a house with its article (la ligne 3, la colonne 5, le bloc
+ * 5: the three are not of one gender, as rad, kolonne and boks are, or
+ * fila, columna and caja), and a sentence puts de or à before it; French
+ * then joins the preposition to a masculine article: du bloc 5, au bloc 5,
+ * des blocs, aux blocs. Only the house words are joined, so "de le placer"
+ * (de and a pronoun) is left alone.
+ */
+export function contract(s: string): string {
+  return s
+    .replace(/(^|[^\p{L}])([Dd])e le bloc(?!\p{L})/gu, (_, p: string, d: string) => `${p}${d}u bloc`)
+    .replace(/(^|[^\p{L}])([Dd])e les blocs(?!\p{L})/gu, (_, p: string, d: string) => `${p}${d}es blocs`)
+    .replace(/(^|[^\p{L}])([Àà]) le bloc(?!\p{L})/gu, (_, p: string, a: string) => `${p}${a === 'À' ? 'A' : 'a'}u bloc`)
+    .replace(/(^|[^\p{L}])([Àà]) les blocs(?!\p{L})/gu, (_, p: string, a: string) => `${p}${a === 'À' ? 'A' : 'a'}ux blocs`);
+}
+
 /** the language the engine is writing in */
 export const engineLang = () => current;
 
@@ -58,7 +74,10 @@ export function tr(strings: TemplateStringsArray, ...values: unknown[]): string 
       keys.set(strings, key);
     }
     const t = table[key];
-    if (t !== undefined) return t.replace(/\{(\d+)\}/g, (_, i: string) => String(values[Number(i)]));
+    if (t !== undefined) {
+      const s = t.replace(/\{(\d+)\}/g, (_, i: string) => String(values[Number(i)]));
+      return current === 'fr' ? contract(s) : s;
+    }
     missed.add(key);
   }
   let s = strings[0];
@@ -70,6 +89,22 @@ export function tr(strings: TemplateStringsArray, ...values: unknown[]): string 
 export function joinAnd(items: readonly (string | number)[]): string {
   if (!items.length) return '';
   return items.map(String).reduce((a, b) => tr`${a} and ${b}`);
+}
+
+/**
+ * Clauses of one sentence, joined as the language sets off a semicolon:
+ * "5 is removed from r1c1; 3 is removed from r2c2"; French puts a narrow
+ * no-break space before it
+ */
+export function joinClauses(items: readonly string[]): string {
+  if (!items.length) return '';
+  return items.reduce((a, b) => tr`${a}; ${b}`);
+}
+
+/** a label and what it labels: "place: the 5 of r1c1"; French "placer : ..." */
+export function labelled(items: readonly string[]): string {
+  if (!items.length) return '';
+  return items.reduce((a, b) => tr`${a}: ${b}`);
 }
 
 /** a list the way prose writes it: "1", "1 and 2", "1, 2 and 3" */
@@ -106,9 +141,12 @@ export function countWord(n: number): string {
 
 /**
  * A house by its index in UNITS (rows 0-8, columns 9-17, boxes 18-26):
- * "row 3", "column 5", "box 9". Every language writes it without an
- * article (rad 3, fila 3), so the sentence around it supplies one if it
- * needs it; in Spanish all three are feminine (la fila, la columna, la caja).
+ * "row 3", "column 5", "box 9". Every language but French writes it
+ * without an article (rad 3, fila 3, Zeile 3), so the sentence around it
+ * supplies one if it needs it; in Spanish all three are feminine (la fila,
+ * la columna, la caja). French writes it with its own article (la ligne 3,
+ * le bloc 5), since the three differ in gender, and `contract` joins it to
+ * a de or à before it.
  */
 export function unitName(u: number): string {
   if (u < 9) return tr`row ${u + 1}`;

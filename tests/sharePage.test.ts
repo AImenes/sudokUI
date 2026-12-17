@@ -44,7 +44,7 @@ import type { Lang } from '../src/state/settings';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a Hard puzzle (rated 1348 when written) whose path plays named techniques */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
-const OTHER: Lang[] = ['nb', 'es'];
+const OTHER: Lang[] = ['nb', 'es', 'de', 'fr'];
 const TECH_KEYS = Object.keys(TECHS) as Tech[];
 
 const url = (path: string) => new URL(path, SITE);
@@ -161,7 +161,7 @@ describe('the share address', () => {
       `/p/${EASY.slice(1)}`,
       `/p/${EASY}1`,
       `/p/${EASY.replace('.', 'x')}`,
-      `/de/p/${EASY}`,
+      `/it/p/${EASY}`,
       `/learn/p/${EASY}`,
       `/nb/p/${EASY}/x`,
       `/P/${EASY}`,
@@ -180,7 +180,7 @@ describe('the share address', () => {
         expect(SHARE_PATH.test(path.split('?')[0]), path).toBe(true);
       }
     }
-    for (const path of ['/p/', `/p/${EASY.slice(1)}`, `/nb/p/${EASY}/x`, `/de/p/${EASY}`]) {
+    for (const path of ['/p/', `/p/${EASY.slice(1)}`, `/nb/p/${EASY}/x`, `/it/p/${EASY}`]) {
       expect(APP_NAVIGATION.test(path), path).toBe(false);
       expect(SHARE_PATH.test(path), path).toBe(false);
       expect(langOfPath(path), path).toBeNull();
@@ -382,7 +382,7 @@ describe('the share page', () => {
     for (const lang of OTHER) expect(structure(page({ ...full, lang })), lang).toBe(en);
     expect(structure(page({ lang: 'en', puzzle: EASY }))).toBe(en);
     for (const lang of HOME_LANGS) {
-      expect(meta(page({ ...full, lang }), 'og:locale')).toEqual([{ en: 'en_GB', nb: 'nb_NO', es: 'es_ES' }[lang]]);
+      expect(meta(page({ ...full, lang }), 'og:locale')).toEqual([{ en: 'en_GB', nb: 'nb_NO', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' }[lang]]);
       expect(meta(page({ ...full, lang }), 'og:url')).toEqual([(SITE + sharePath({ ...full, lang })).replace(/&/g, '&amp;')]);
     }
     // the home page and the share page share the template, not the structure: no links block, no list
@@ -452,7 +452,7 @@ describe('a daily’s share page', () => {
     expect(vs.h1).toBe(en.ogTitle);
     for (const lang of OTHER) {
       const c = shareCopy({ ...p, lang, vs: 61 });
-      expect(c.ogTitle).toMatch(new RegExp(`(#|n\\.º )${no}\\b`));
+      expect(c.ogTitle).toMatch(new RegExp(`(#|n\\.º |Nr\\. |n°\u00a0)${no}\\b`));
       expect(c.ogTitle).toContain('1:01');
     }
     for (const lang of OTHER) {
@@ -534,7 +534,7 @@ describe('the Worker', () => {
       ['/nb/', 'GET'],
       ['/p/', 'GET'],
       [`/p/${EASY.slice(1)}`, 'GET'],
-      [`/de/p/${EASY}`, 'GET'],
+      [`/it/p/${EASY}`, 'GET'],
       ['/assets/app.js', 'GET'],
       [`/p/${EASY}`, 'POST'],
       [`/p/${EASY}`, 'OPTIONS']

@@ -1,5 +1,5 @@
-// The home page, /, /nb/ and /es/: the app itself, in English, Norwegian
-// and Spanish. This file holds everything on it that changes with the
+// The home page, /, /nb/, /es/, /de/ and /fr/: the app itself, in English,
+// Norwegian, Spanish, German and French. This file holds everything on it that changes with the
 // language: the <head> (title, description, Open Graph, structured data,
 // the language alternates) and the pre-hydration block that crawlers and
 // slow connections see before the app mounts.
@@ -7,8 +7,9 @@
 // index.html is the template: each such part is a <!--home:name-->
 // placeholder there, and renderHome() fills it. vite.config.ts does that on
 // the dev server for every request, and in the build, which also writes
-// nb/index.html and es/index.html beside index.html for the service worker
-// to precache. src/main.tsx starts the app in the language of /nb/ and /es/.
+// nb/, es/, de/ and fr/index.html beside index.html for the service worker
+// to precache. src/main.tsx starts the app in the language of /nb/, /es/,
+// /de/ and /fr/.
 //
 // Every sentence says what the app really does, and the translations say
 // exactly what the English says. tests/home.test.ts holds the numbers to the
@@ -26,8 +27,8 @@ import { seasonLine } from './adventLine';
 export const SITE = 'https://sudokui.app';
 const SOURCE = 'https://github.com/AImenes/sudokUI';
 
-export const HOME_LANGS: Lang[] = ['en', 'nb', 'es'];
-const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES' };
+export const HOME_LANGS: Lang[] = ['en', 'nb', 'es', 'de', 'fr'];
+const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' };
 
 /** the home page's path in a language: /, /nb/, /es/ (langRoot in i18n.ts) */
 export const homePath = (lang: Lang) => (lang === 'en' ? '/' : `/${lang}/`);
@@ -37,7 +38,7 @@ export const ogCard = (lang: Lang) => `${SITE}/og-card${lang === 'en' ? '' : `.$
 
 /** the language a home address stands for, /nb/ or /es/; null for / (langOfPath in i18n.ts) */
 export function homeLangOfPath(path: string): Lang | null {
-  const m = /^\/(nb|es)\/?$/.exec(path);
+  const m = /^\/(nb|es|de|fr)\/?$/.exec(path);
   return m ? (m[1] as Lang) : null;
 }
 
@@ -54,7 +55,7 @@ export function homeLangOfPath(path: string): Lang | null {
  * offline as well, and the app reads the puzzle or the day from the path.
  * Everything else is a real document or a real 404.
  */
-export const APP_NAVIGATION = /^\/(?:(?:nb|es)\/)?(?:p\/[0-9.]{81}\/?|daily\/\d{4}-\d{2}-\d{2}\/?|advent\/\d{4}\/\d{1,2}\/?)?(?:\?.*)?$/;
+export const APP_NAVIGATION = /^\/(?:(?:nb|es|de|fr)\/)?(?:p\/[0-9.]{81}\/?|daily\/\d{4}-\d{2}-\d{2}\/?|advent\/\d{4}\/\d{1,2}\/?)?(?:\?.*)?$/;
 
 /** a page under a language's prefix: /learn/ in English, /nb/learn/ in Norwegian */
 const inLang = (lang: Lang, path: string) => (lang === 'en' ? path : `/${lang}${path}`);
@@ -186,6 +187,74 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     loading: 'Cargando el tablero…',
     noscript: 'sudokUI necesita JavaScript para funcionar. La app es gratuita y de código abierto:'
+  },
+  de: {
+    title: 'Sudoku kostenlos online spielen, Techniken lernen | sudokUI',
+    description:
+      'Spiele Sudoku kostenlos, bewerte die Schwierigkeit jedes Sudokus (HoDoKu-kompatibel) und übe 61 Lösungstechniken mit Hinweisen, die jeden Schritt erklären.',
+    ogTitle: 'sudokUI: kostenloses Sudoku, Techniktrainer und Schwierigkeitsbewertung',
+    ogDescription:
+      'Spiele Sudoku, bewerte die Schwierigkeit jedes Sudokus HoDoKu-kompatibel und übe 61 Lösungstechniken mit Hinweisen, die jeden Schritt erklären. Kostenlos, funktioniert ohne Internet, ohne Werbung.',
+    ogImageAlt: 'sudokUI: Sudoku spielen, üben und bewerten. Ein Spielfeld mit hervorgehobenem X-Wing-Muster.',
+    appDescription:
+      'Kostenlose, quelloffene Sudoku-App, die die Schwierigkeit jedes Sudokus HoDoKu-kompatibel bewertet und 61 benannte Lösungstechniken lehrt, mit Hinweisen, die jeden Schritt erklären.',
+    requirements: 'Erfordert JavaScript',
+    features: [
+      'Eine HoDoKu-Bewertung für jedes Sudoku, mit den fünf Schwierigkeitsstufen von HoDoKu',
+      '77 maschinell geprüfte Lösungstechniken mit Hinweisen Schritt für Schritt',
+      'Übungsmodus für 61 benannte Techniken, vom X-Wing bis zur Death Blossom',
+      'Ein Löser, der Schritt für Schritt vorgeht und jeden Schritt benennt und erklärt',
+      'Ein gemeinsames Sudoku des Tages, weltweit dasselbe',
+      'Sudokus und Positionen per Link teilen',
+      'Spielen ohne Internet, ohne Werbung, ohne Konto'
+    ],
+    h1: 'sudokUI',
+    intro:
+      'Eine kostenlose, quelloffene Sudoku-App zum Spielen, Üben und Bewerten von Sudokus. Sie bewertet die Schwierigkeit jedes Sudokus HoDoKu-kompatibel, kennt 77 Lösungstechniken mit Hinweisen, die jeden Schritt erklären, und hat einen Übungsmodus für 61 davon, vom X-Wing bis zur Death Blossom. Ein gemeinsames Sudoku des Tages für alle, keine Werbung, kein Konto, funktioniert auch ohne Internet.',
+    links: [
+      'Lösungsstrategien für Sudoku, erklärt',
+      'Sudoku-Schwierigkeit prüfen: jedes Sudoku bewerten',
+      'Ein Sudoku-Löser, der jeden Schritt erklärt',
+      'Sudoku des Tages',
+      'HoDoKu-kompatible Bewertung im Webbrowser',
+      'Sudoku-Glossar'
+    ],
+    loading: 'Spielfeld wird geladen…',
+    noscript: 'sudokUI braucht JavaScript, um zu laufen. Die App ist kostenlos und quelloffen:'
+  },
+  fr: {
+    title: 'Sudoku gratuit en ligne\u00a0: jouer et apprendre | sudokUI',
+    description:
+      'Jouez au sudoku gratuit, mesurez la difficulté HoDoKu de toute grille et entraînez-vous à 61 techniques avec des indices qui expliquent chaque étape.',
+    ogTitle: 'sudokUI\u00a0: sudoku gratuit, entraînement aux techniques et mesure de la difficulté',
+    ogDescription:
+      'Jouez au sudoku, mesurez la difficulté HoDoKu de n’importe quelle grille et entraînez-vous à 61 techniques de résolution avec des indices qui expliquent chaque étape. Gratuit, fonctionne hors ligne, sans publicité.',
+    ogImageAlt: 'sudokUI\u00a0: jouer au sudoku, vous exercer et évaluer des grilles. Une grille avec un X-Wing mis en évidence.',
+    appDescription:
+      'Application de sudoku gratuite et libre qui mesure la difficulté HoDoKu de n’importe quelle grille et enseigne 61 techniques de résolution nommées, avec des indices qui expliquent chaque étape.',
+    requirements: 'Nécessite JavaScript',
+    features: [
+      'La difficulté HoDoKu de n’importe quelle grille, avec les cinq niveaux de difficulté de HoDoKu',
+      '77 techniques de résolution vérifiées par machine, avec des indices pas à pas',
+      'Entraînement à 61 techniques nommées, du X-Wing au Death Blossom',
+      'Un solveur pas à pas qui nomme et explique chaque étape',
+      'Une grille du jour commune, identique dans le monde entier',
+      'Des liens à partager pour les grilles et les positions',
+      'Jeu hors ligne, sans publicité, sans compte'
+    ],
+    h1: 'sudokUI',
+    intro:
+      'Une application de sudoku gratuite et libre pour jouer, vous exercer et évaluer des grilles. Elle mesure la difficulté HoDoKu de n’importe quelle grille, connaît 77 techniques de résolution avec des indices qui expliquent chaque étape, et propose un entraînement à 61 d’entre elles, du X-Wing au Death Blossom. Une seule grille du jour, la même pour tous, sans publicité, sans compte, et elle fonctionne hors ligne.',
+    links: [
+      'Techniques pour résoudre un sudoku, expliquées',
+      'Difficulté d’un sudoku\u00a0: évaluez n’importe quelle grille',
+      'Un solveur de sudoku qui explique chaque étape',
+      'La grille du jour',
+      'Difficulté compatible HoDoKu dans votre navigateur',
+      'Glossaire du sudoku'
+    ],
+    loading: 'Chargement de la grille…',
+    noscript: 'sudokUI a besoin de JavaScript pour fonctionner. L’application est gratuite et libre\u00a0:'
   }
 };
 

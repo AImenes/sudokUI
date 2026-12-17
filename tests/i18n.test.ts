@@ -13,6 +13,8 @@ import { TECHS, Tech } from '../src/engine/ratings';
 import { readSource, placeholders, holes } from '../scripts/i18n-source';
 import nb from '../src/content/locales/app.nb';
 import es from '../src/content/locales/app.es';
+import de from '../src/content/locales/app.de';
+import fr from '../src/content/locales/app.fr';
 import { EXAMPLES_BEFORE as EXAMPLES } from './examplesBefore';
 import { walkFrames } from '../src/engine/hintFrames';
 import { findStep } from '../src/engine/humanSolver';
@@ -23,8 +25,12 @@ import type { Step } from '../src/engine/steps';
 
 const LOCALES = [
   ['nb', nb],
-  ['es', es]
+  ['es', es],
+  ['de', de],
+  ['fr', fr]
 ] as const;
+/** the two languages whose sentences below were written out by hand */
+const NB_ES = LOCALES.filter((x): x is (typeof LOCALES)[0 | 1] => x[0] === 'nb' || x[0] === 'es');
 
 const source = readSource();
 
@@ -34,9 +40,9 @@ const numbers = (s: string) => [...s.replace(/\{\w+\}/g, '').matchAll(/\d+/g)].m
 const symbols = (s: string) => [...s.matchAll(/\p{Extended_Pictographic}|[↩↪⌫⇄≡⌗✎✓⛓→←↗]/gu)].map((m) => m[0]).sort().join('');
 const cells = (s: string) => [...s.matchAll(/\br\d+c\d+\b/g)].map((m) => m[0]).sort().join(' ');
 
-describe('the interface in three languages', () => {
-  it('offers English, Norwegian and Spanish', () => {
-    expect(LANGS.map((l) => l.value)).toEqual(['en', 'nb', 'es']);
+describe('the interface in five languages', () => {
+  it('offers English, Norwegian, Spanish, German and French', () => {
+    expect(LANGS.map((l) => l.value)).toEqual(['en', 'nb', 'es', 'de', 'fr']);
   });
 
   it('has no English left unwrapped in what people read', () => {
@@ -75,7 +81,9 @@ describe('the interface in three languages', () => {
       for (const [key, text] of Object.entries(loc.engine)) {
         const want = (key.match(/\{\d+\}/g) ?? []).length;
         expect(holes(text), `${lang} holes: ${key}`).toEqual(Array.from({ length: want }, (_, i) => i));
-        expect(numbers(text.replace(/\{\d+\}/g, '')), `${lang} numbers: ${key}`).toBe(numbers(key.replace(/\{\d+\}/g, '')));
+        // (a technique's name alone is held to the guide's name below: French Cerf-volant has no 2)
+        if (!(Object.keys(TECHS) as Tech[]).some((t) => TECHS[t].name === key))
+          expect(numbers(text.replace(/\{\d+\}/g, '')), `${lang} numbers: ${key}`).toBe(numbers(key.replace(/\{\d+\}/g, '')));
         expect(cells(text), `${lang} cell names: ${key}`).toBe(cells(key));
         expect(text.trim(), `${lang} blank: ${key}`).not.toBe('');
       }
@@ -96,7 +104,9 @@ describe('the interface in three languages', () => {
           const own = loc.techNames[tech];
           // the sentence opens with the technique's name in this language,
           // or the English one where the language keeps it
-          expect(text.startsWith(`${own ?? name}: `), `${lang}: ${key}\n  ${text}`).toBe(true);
+          // (French sets its colon off with a no-break space)
+          const colon = lang === 'fr' ? '\u00a0: ' : ': ';
+          expect(text.startsWith(`${own ?? name}${colon}`), `${lang}: ${key}\n  ${text}`).toBe(true);
         }
       }
     });
@@ -179,7 +189,7 @@ describe('the set walk in three languages (docs/hint-drawing-sets.md, "The walk 
         group: /grupo/i
       }
     };
-    for (const [lang, loc] of LOCALES) {
+    for (const [lang, loc] of NB_ES) {
       setEngineText(lang, loc.engine);
       const w = want[lang];
       expect(walkFrames(aic).slice(1, 4).map((f) => f.text), lang).toEqual([w.intro, w.into, w.lock]);
@@ -220,7 +230,7 @@ describe('the set walk in three languages (docs/hint-drawing-sets.md, "The walk 
         legend: ['los candidatos del tallo, y el número de cada pétalo que el tallo ve', 'línea discontinua: sus dos extremos se ven entre sí, así que como mucho uno es verdadero']
       }
     };
-    for (const [lang, loc] of LOCALES) {
+    for (const [lang, loc] of NB_ES) {
       setEngineText(lang, loc.engine);
       const w = want[lang];
       expect(walkFrames(xz).at(-1)!.text.startsWith(`${w.ends} `), lang).toBe(true);
@@ -270,7 +280,7 @@ describe('the words of review round 1 in Norwegian and Spanish (docs/hint-drawin
       'barra: un grupo (las casillas de un número en una caja y una fila o columna), leído como un solo nodo'
     ]);
     expect([nb.ui[bar], es.ui[bar]]).toEqual([nb.engine[bar], es.engine[bar]]);
-    for (const [lang, loc] of LOCALES) {
+    for (const [lang, loc] of NB_ES) {
       const all = [...Object.values(loc.engine), ...Object.values(loc.ui)].join('\n');
       expect(all, lang).not.toMatch(lang === 'nb' ? /\bledd\b/ : /eslabón/);
     }
@@ -283,7 +293,7 @@ describe('the words of review round 1 in Norwegian and Spanish (docs/hint-drawin
       nb: 'ALS-XY-Wing: hengselet C (r6c3) har en 4 eller en 6, så vingen A (r8c3, r8c8) har ingen 4, eller vingen B (r4c9, r6c8) ingen 6, og da har den vingen en 7. ',
       es: 'ALS-XY-Wing: la bisagra C (r6c3) tiene un 4 o un 6, así que el ala A (r8c3, r8c8) no tiene ningún 4 o el ala B (r4c9, r6c8) ningún 6, y esa ala tiene entonces un 7. '
     };
-    for (const [lang, loc] of LOCALES) {
+    for (const [lang, loc] of NB_ES) {
       setEngineText(lang, loc.engine);
       expect(findStep('ALS_XY_WING', g)!.description, lang).toContain(want[lang]);
     }
@@ -314,7 +324,7 @@ describe('the words of review round 1 in Norwegian and Spanish (docs/hint-drawin
         shared: 'contorno discontinuo: una casilla de dos conjuntos; cada letra nombra uno de ellos'
       }
     };
-    for (const [lang, loc] of LOCALES) {
+    for (const [lang, loc] of NB_ES) {
       setEngineText(lang, loc.engine);
       const w = want[lang];
       const step = findStep('DEATH_BLOSSOM', g)!;

@@ -133,7 +133,7 @@ test.describe('offline', () => {
     await link.click();
     await expect(again).toHaveURL(/\/privacy\/$/);
     await expect(again.locator('h1')).toHaveText(PRIVACY.en.h1);
-    for (const lang of ['nb', 'es'] as const) {
+    for (const lang of ['nb', 'es', 'de', 'fr'] as const) {
       await again.goto(`/${lang}/privacy/`);
       await expect(again.locator('h1')).toHaveText(PRIVACY[lang].h1);
     }

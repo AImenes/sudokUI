@@ -40,7 +40,7 @@ describe('llms.txt', () => {
       'works offline',
       'needs no account',
       'shows no ads',
-      'In English, Norwegian and Spanish',
+      'In English, Norwegian, Spanish, German and French',
       'at their own pace',
       'There is no course to follow',
       'A daily puzzle, the same for everyone',

@@ -31,7 +31,9 @@ import type { Lang } from '../src/state/settings';
 const WORDS: Record<Lang, { title: string[]; lines: [string, string] }> = {
   en: { title: ['Sudoku advent', 'calendar'], lines: ['A door a day, 1 to 24 December,', 'a little harder each day. Free.'] },
   nb: { title: ['Sudoku-', 'julekalender'], lines: ['Én luke hver dag, 1. til 24. desember,', 'litt vanskeligere for hver dag. Gratis.'] },
-  es: { title: ['Calendario de', 'adviento de sudoku'], lines: ['Una casilla al día, del 1 al 24 de diciembre,', 'un poco más difícil cada día. Gratis.'] }
+  es: { title: ['Calendario de', 'adviento de sudoku'], lines: ['Una casilla al día, del 1 al 24 de diciembre,', 'un poco más difícil cada día. Gratis.'] },
+  de: { title: ['Sudoku-', 'Adventskalender'], lines: ['Ein Türchen pro Tag, 1. bis 24. Dezember,', 'jeden Tag etwas schwerer. Kostenlos.'] },
+  fr: { title: ['Calendrier de l’Avent', 'du sudoku'], lines: ['Une porte par jour, du 1er au 24 décembre,', 'un peu plus difficile chaque jour. Gratuit.'] }
 };
 
 /** the doors' places on the card, out of order as on a paper calendar: six a row, four rows */

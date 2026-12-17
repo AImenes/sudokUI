@@ -48,24 +48,38 @@ import { softHyphens, softHyphensInHtml } from './softHyphens';
 import type { LearnString } from './learnStrings';
 import nb from './locales/nb';
 import es from './locales/es';
+import de from './locales/de';
+import fr from './locales/fr';
 import engineNb from './locales/engine.nb';
 import engineEs from './locales/engine.es';
+import engineDe from './locales/engine.de';
+import engineFr from './locales/engine.fr';
 import uiNb from './locales/ui.nb';
 import uiEs from './locales/ui.es';
+import uiDe from './locales/ui.de';
+import uiFr from './locales/ui.fr';
 import * as namesNb from './locales/names.nb';
 import * as namesEs from './locales/names.es';
+import * as namesDe from './locales/names.de';
+import * as namesFr from './locales/names.fr';
 import { pageWords } from '../ratePage/words';
 import type { PageTables } from '../ratePage/words';
 import { msg } from './i18n';
 
 export const SITE = 'https://sudokui.app';
 
-export const LEARN_LANGS: Lang[] = ['en', 'nb', 'es'];
-const TEXT: Record<Lang, LearnText> = { en: learnText('en'), nb: learnText('nb', nb), es: learnText('es', es) };
-const LANG_NAME: Record<Lang, string> = { en: 'English', nb: 'Norsk', es: 'Español' };
-const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES' };
+export const LEARN_LANGS: Lang[] = ['en', 'nb', 'es', 'de', 'fr'];
+const TEXT: Record<Lang, LearnText> = {
+  en: learnText('en'),
+  nb: learnText('nb', nb),
+  es: learnText('es', es),
+  de: learnText('de', de),
+  fr: learnText('fr', fr)
+};
+const LANG_NAME: Record<Lang, string> = { en: 'English', nb: 'Norsk', es: 'Español', de: 'Deutsch', fr: 'Français' };
+const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' };
 /** the engine's sentences in each language; English is its templates themselves */
-const ENGINE_TEXT: Record<Lang, EngineTable | null> = { en: null, nb: engineNb, es: engineEs };
+const ENGINE_TEXT: Record<Lang, EngineTable | null> = { en: null, nb: engineNb, es: engineEs, de: engineDe, fr: engineFr };
 
 export interface Page {
   /** file path inside dist/, e.g. learn/x-wing/index.html */
@@ -196,7 +210,9 @@ const noscript = (lt: LearnText) => `        <noscript><p>${esc(lt.s('This box n
 const APP_TABLES: Record<Lang, PageTables | undefined> = {
   en: undefined,
   nb: { ui: uiNb, levels: namesNb.levels, techNames: namesNb.techNames },
-  es: { ui: uiEs, levels: namesEs.levels, techNames: namesEs.techNames }
+  es: { ui: uiEs, levels: namesEs.levels, techNames: namesEs.techNames },
+  de: { ui: uiDe, levels: namesDe.levels, techNames: namesDe.techNames },
+  fr: { ui: uiFr, levels: namesFr.levels, techNames: namesFr.techNames }
 };
 /** one of those words, written into the page itself: English where the language has none */
 const appWord = (lang: Lang, key: string) => APP_TABLES[lang]?.ui[key] ?? key;
@@ -718,7 +734,7 @@ ${workedExample(lt, tech)}      <div class="card">
       } <a href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a>.</p>
 ${
   siblings.length
-    ? `      <h2>${esc(lt.s('More {family}', { family: lt.category(info.category).toLowerCase() }))}</h2>
+    ? `      <h2>${esc(lt.s('More {family}', { family: lt.lang === 'de' ? lt.category(info.category) : lt.category(info.category).toLowerCase() }))}</h2>
       <p>${siblings.map((t) => `<a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a>`).join(' · ')}</p>
 `
     : ''
@@ -971,7 +987,7 @@ ${ratingForm(lt, rateScript)}
       <p>${esc(rating.summary)}</p>
 ${rating.points.map((p) => `      <h2>${esc(p.title)}</h2>\n      <p>${esc(p.text)}</p>`).join('\n')}
       <h2 id="bands">${esc(lt.s('The five levels and two picks'))}</h2>
-      <div class="table-scroll" role="region" aria-labelledby="bands" tabindex="0">
+      <div class="table-scroll" role="region" aria-label="${esc(lt.s('The five levels and two picks'))}" tabindex="0">
       <table>
         <tr><th>${esc(lt.s('Level'))}</th><th class="n">${esc(lt.s('Total score'))}</th><th>${esc(lt.s('Typical techniques'))}</th></tr>
 ${bands}
@@ -979,7 +995,7 @@ ${bands}
       </div>
       <h2 id="solve-times">${esc(lt.s('How fast is fast?'))}</h2>
       <p>${esc(rating.solveTimeNote)}</p>
-      <div class="table-scroll" role="region" aria-labelledby="solve-times" tabindex="0">
+      <div class="table-scroll" role="region" aria-label="${esc(lt.s('How fast is fast?'))}" tabindex="0">
       <table>
         <tr><th>${esc(lt.s('Level'))}</th><th class="n">${esc(lt.s('Slow'))}</th><th class="n">${esc(lt.s('Typical'))}</th><th class="n">${esc(lt.s('Fast'))}</th><th class="n">${esc(lt.s('Expert'))}</th><th class="n">${esc(lt.s('World class'))}</th></tr>
 ${solveTimeTables(lang).map((t) => {
@@ -997,7 +1013,7 @@ ${t.rows
       <p>${esc(lt.s('Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.'))} ${esc(lt.s('The app says where each of your solves lands.'))}</p>
       <h2 id="scores">${esc(lt.s('Score of every technique'))}</h2>
       <p>${esc(lt.s("The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).", { sample: lt.num(FREQUENCY.sample) }))}</p>
-      <div class="table-scroll" role="region" aria-labelledby="scores">
+      <div class="table-scroll" role="region" aria-label="${esc(lt.s('Score of every technique'))}">
       <table>
         <tr><th>${esc(lt.s('Technique'))}</th><th>${esc(lt.s('Class'))}</th><th class="n">${esc(lt.s('Score'))}</th><th>${esc(lt.s('Needed in'))}</th></tr>
 ${scores}

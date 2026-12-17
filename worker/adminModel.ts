@@ -39,7 +39,7 @@ export interface DayRow {
   /** landings on every page counted: the share pages and the home pages */
   landings: number;
   landingsDaily: number;
-  /** of them, on a home page (/, /nb/, /es/) */
+  /** of them, on a home page (/, /nb/, /es/, /de/, /fr/) */
   landingsHome: number;
   /** landings by where they came from (telemetry.ts, LANDING_FROM); '' for those counted before it was kept */
   landingsFrom: Record<string, number>;

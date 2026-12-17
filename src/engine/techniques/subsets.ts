@@ -9,7 +9,7 @@ import {
 } from '../board';
 import { Step, CellDigit } from '../steps';
 import { Tech } from '../ratings';
-import { tr, countWord, joinAnd, listAnd, unitName } from '../text';
+import { countWord, joinAnd, joinClauses, listAnd, tr, unitName } from '../text';
 
 export function combinations<T>(items: T[], k: number): T[][] {
   const out: T[][] = [];
@@ -205,7 +205,7 @@ export function findHiddenSubset(g: Grid, size: number): Step | null {
         // then what the cells keep; the digits as a player says them (L1)
         walk: {
           frames: [{ text: tr`In ${house}, the digits ${digits} can go only in ${names}.`, show: ['primary'] }],
-          lead: tr`They must be ${digits}, one each, and hold nothing else: ${kept.join('; ')}.`
+          lead: tr`They must be ${digits}, one each, and hold nothing else: ${joinClauses(kept)}.`
         },
         description: tr`${subsetName(tech)}: in ${house}, the digits ${digits} can go only in ${names}, so these cells can hold nothing else.`
       };

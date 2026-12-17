@@ -24,16 +24,26 @@ const UNLINKED = new Set(['chain', 'node', 'wing', 'fish', 'x-wing', 'swordfish'
 // (Steps, also any steps), "revisar" (Check, also "to check")
 const UNLINKED_IN: Partial<Record<Lang, Set<string>>> = {
   nb: new Set(['sees', 'steps', 'check', 'fin']),
-  es: new Set(['single', 'steps', 'check'])
+  es: new Set(['single', 'steps', 'check']),
+  // German "sieht" (sees), "Schritte" (Steps, also any steps), "Prüfen" (Check, also to check)
+  de: new Set(['sees', 'steps', 'check']),
+  // French "voit" (sees), "étapes" (Steps, also any steps), "vérifier" (Check, also to check)
+  fr: new Set(['sees', 'steps', 'check'])
 };
 
-// the endings a term may carry in running text: plurals in English and
-// Spanish; plurals and the definite forms in Norwegian (rute, ruten, ruter,
-// rutene; par, paret; mengde, mengden)
+// the endings a term may carry in running text: plurals in English,
+// Spanish and French; plurals and the definite forms in Norwegian (rute,
+// ruten, ruter, rutene; par, paret; mengde, mengden); plurals and case
+// endings in German
 const SUFFIX: Record<Lang, string> = {
   en: '(?:s|es)?',
   es: '(?:s|es)?',
-  nb: '(?:ene|ne|en|et|er|n|r|e|a|s)?'
+  nb: '(?:ene|ne|en|et|er|n|r|e|a|s)?',
+  // German plurals and cases: Feld, Felder, Feldern, Feldes; Kandidat,
+  // Kandidaten; Zeile, Zeilen; Single, Singles
+  de: '(?:ern|er|en|es|e|n|s)?',
+  // French plurals: case, cases; aileron, ailerons
+  fr: '(?:s|x)?'
 };
 
 interface Label {
@@ -79,7 +89,8 @@ function labelsFor(lang: Lang, texts?: Record<string, GlossaryText>): Label[] {
       // abbreviations (ALS, AIC, BUG) only match in capitals. Word
       // boundaries are checked by hand below: regex lookbehind would throw
       // at load time on older Safari.
-      pattern: new RegExp(`${escapeRe(label)}${SUFFIX[lang]}`, label === label.toUpperCase() ? 'gu' : 'giu')
+      // (French puts its plural on every word of a term: case bivaluée, cases bivaluées; note en coin, notes en coin)
+      pattern: new RegExp(`${lang === 'fr' ? label.split(' ').map(escapeRe).join(`${SUFFIX.fr} `) : escapeRe(label)}${SUFFIX[lang]}`, label === label.toUpperCase() ? 'gu' : 'giu')
     }));
   });
   cache.set(key, labels);

@@ -15,7 +15,9 @@ import { ADVENT_URLS } from './staticRoutes';
 export const ADVENT_LINE: Record<Lang, string> = {
   en: 'Advent calendar: a sudoku behind each door, from 1 to 24 December',
   nb: 'Julekalender: en sudoku bak hver luke, fra 1. til 24. desember',
-  es: 'Calendario de adviento: un sudoku en cada casilla, del 1 al 24 de diciembre'
+  es: 'Calendario de adviento: un sudoku en cada casilla, del 1 al 24 de diciembre',
+  de: 'Adventskalender: ein Sudoku hinter jedem Türchen, vom 1. bis 24. Dezember',
+  fr: 'Calendrier de l’Avent\u00a0: une grille derrière chaque porte, du 1er au 24\u00a0décembre'
 };
 
 /** the id of the line */

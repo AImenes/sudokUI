@@ -9,7 +9,7 @@
 // with no hint, or a hint at the walk's frame shown, the player's colours
 // and a line under it naming the site.
 import { CellDigit, Step } from '../engine/steps';
-import { aDigit, tr } from '../engine/text';
+import { aDigit, labelled, tr } from '../engine/text';
 import { hintDrawing, tilesIn, squareReach, pointsOf, SIZES } from './hintGeometry';
 import type { ArrowShape, HintDrawing, Layout } from './hintGeometry';
 import { LIGHT, MARK, fillOf } from './hintPalette';
@@ -767,8 +767,8 @@ export function legendOf(step: Step, values?: string, frame: Frame | null = null
   const words = (role: Role) => (role === 'primary' ? labels?.primary : role === 'secondary' ? labels?.secondary : labels?.fins);
   const lent = (roles: Role[]) => roles.map(words).filter((x): x is string => !!x);
   const out: LegendEntry[] = [];
-  if (shown.has('place')) out.push({ kind: 'place', label: [tr`place`, ...lent(intoPlace)].join(': '), colour: P.place, ink: P.placeInk });
-  if (shown.has('elim')) out.push({ kind: 'elim', label: removeWords ?? [tr`remove`, ...lent(intoRemove)].join(': '), colour: '#ffffff', ink: P.elim });
+  if (shown.has('place')) out.push({ kind: 'place', label: labelled([tr`place`, ...lent(intoPlace)]), colour: P.place, ink: P.placeInk });
+  if (shown.has('elim')) out.push({ kind: 'elim', label: removeWords ?? labelled([tr`remove`, ...lent(intoRemove)]), colour: '#ffffff', ink: P.elim });
   // a derived chain's truth, worded by its first node's premise
   const premise = premiseOf(step);
   if (premise) {

@@ -1,6 +1,6 @@
 # sudokUI
 
-> sudokUI is a free sudoku app that runs in the browser and teaches you to solve. When you are stuck, a hint names the technique that comes next and, if you ask, walks you through it on your own grid, one step at a time, saying why it works. It works offline once loaded, needs no account and shows no ads. In English, Norwegian and Spanish.
+> sudokUI is a free sudoku app that runs in the browser and teaches you to solve. When you are stuck, a hint names the technique that comes next and, if you ask, walks you through it on your own grid, one step at a time, saying why it works. It works offline once loaded, needs no account and shows no ads. In English, Norwegian, Spanish, German and French.
 
 sudokUI is for people who play sudoku and want to get better at it at their own pace: from a beginner meeting their first hidden single to an experienced solver practising X-Wings and chains, or reading up on Exocets. There is no course to follow. You play, look up a technique when you want to, and ask for a hint when you are stuck.
 
@@ -26,7 +26,7 @@ What it does not do:
 
 ## Start here
 
-- [Play sudokUI](https://sudokui.app/): the app itself, also in [Norwegian](https://sudokui.app/nb/) and [Spanish](https://sudokui.app/es/)
+- [Play sudokUI](https://sudokui.app/): the app itself, also in [Norwegian](https://sudokui.app/nb/), [Spanish](https://sudokui.app/es/), [German](https://sudokui.app/de/) and [French](https://sudokui.app/fr/)
 - [Why sudokUI?](https://sudokui.app/why/): what the app is for and what it promises
 - [Privacy](https://sudokui.app/privacy/): exactly what sudokUI sends from your device, and what it never collects
 

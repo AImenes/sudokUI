@@ -79,17 +79,17 @@ function staticPagesDev(): Plugin {
 }
 
 /**
- * The home page in every language: / in English, /nb/ and /es/ in
- * Norwegian and Spanish (src/content/home.ts), and the share pages,
+ * The home page in every language: / in English, /nb/, /es/, /de/ and /fr/
+ * in Norwegian, Spanish, German and French (src/content/home.ts), and the share pages,
  * /p/<puzzle> under each of them (src/content/share.ts). index.html is
  * their template.
  *
- * - The dev server answers /nb/, /es/ and the share addresses with
+ * - The dev server answers /nb/, /es/, /de/, /fr/ and the share addresses with
  *   index.html too, and fills it for the address it was asked for.
  * - The build fills dist/index.html in English once Vite and the other
- *   plugins are done with it, and writes nb/index.html and es/index.html
+ *   plugins are done with it, and writes nb/, es/, de/ and fr/index.html
  *   from the same page, with the same scripts and styles, so the service
- *   worker precaches all three and /nb/ and /es/ work offline. It also
+ *   worker precaches every one and each language's home works offline. It also
  *   keeps that built page with its placeholders intact as share.tpl, which
  *   the Worker (worker/index.ts) fills for each share address on request.
  */

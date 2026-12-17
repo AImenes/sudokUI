@@ -28,12 +28,18 @@ import uiNb from '../src/content/locales/ui.nb';
 import uiEs from '../src/content/locales/ui.es';
 import engineNb from '../src/content/locales/engine.nb';
 import engineEs from '../src/content/locales/engine.es';
+import uiDe from '../src/content/locales/ui.de';
+import uiFr from '../src/content/locales/ui.fr';
+import engineDe from '../src/content/locales/engine.de';
+import engineFr from '../src/content/locales/engine.fr';
 
-const TABLES = { ui: { nb: uiNb, es: uiEs }, engine: { nb: engineNb, es: engineEs } };
+const TABLES = { ui: { nb: uiNb, es: uiEs, de: uiDe, fr: uiFr }, engine: { nb: engineNb, es: engineEs, de: engineDe, fr: engineFr } };
 
 interface Entry {
   nb: string;
   es: string;
+  de: string;
+  fr: string;
   note?: string;
 }
 interface Fragment {
@@ -42,7 +48,7 @@ interface Fragment {
   engine?: Record<string, Entry>;
 }
 
-const LANGS = ['nb', 'es'] as const;
+const LANGS = ['nb', 'es', 'de', 'fr'] as const;
 const args = process.argv.slice(2);
 
 function check(path: string): string[] {

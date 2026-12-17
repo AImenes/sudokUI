@@ -8,7 +8,7 @@ import { PRIVACY_URL } from '../src/content/privacy';
 import { STATIC_ROUTES } from '../src/content/staticRoutes';
 import { buildLearnPages, buildSitemap, SITE } from '../src/content/learnPages';
 
-const LANGS = ['en', 'nb', 'es'] as const;
+const LANGS = ['en', 'nb', 'es', 'de', 'fr'] as const;
 const at = (lang: string, url: string) => `${lang === 'en' ? '' : `/${lang}`}${url}`;
 
 describe('Why sudokUI?', () => {

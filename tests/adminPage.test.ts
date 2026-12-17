@@ -198,9 +198,16 @@ const sentences = (text: string) => text.split(/(?<=[.!?;:])\s+(?=[A-Z"(/])/).fi
  * the words that name it beside the installed app, each an old note or
  * sentence as the page says it now
  */
-const PLAY_COLUMNS = ['In Play app', 'Play app'];
+// (and the games in German and French, from version 1.1.0)
+const PLAY_COLUMNS = ['In Play app', 'Play app', 'German', 'French'];
 const asNow = (text: string) =>
   text
+    // the home pages and the calendar's page in German and French too (version 1.1.0)
+    .replace('a visit to /, /nb/ or /es/ from outside', 'a visit to /, /nb/, /es/, /de/ or /fr/ from outside')
+    .replace('(or under /nb/, /es/)', '(or under /nb/, /es/, /de/, /fr/)')
+    .replace('opening /advent/, /nb/julekalender/ or /es/calendario-de-adviento/ from outside', 'opening /advent/, /nb/julekalender/, /es/calendario-de-adviento/, /de/adventskalender/ or /fr/calendrier-de-l-avent/ from outside')
+    .replace('/advent/, /nb/julekalender/, /es/calendario-de-adviento/, from outside the site', '/advent/, /nb/julekalender/, /es/calendario-de-adviento/, /de/adventskalender/, /fr/calendrier-de-l-avent/, from outside the site')
+    .replace('a home page (/, /nb/, /es/), a share page', 'a home page (/, /nb/, /es/, /de/, /fr/), a share page')
     .replace(/(solved in the installed app \d+%)\.$/, '$1 and in the Play app 0%.')
     .replace('In installed app, New and Returning', 'In installed app, In Play app, New and Returning')
     .replace('played from a home-screen or desktop icon;', 'played from a home-screen or desktop icon added through the browser;')

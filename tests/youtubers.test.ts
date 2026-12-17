@@ -18,7 +18,7 @@ import type { DateTable } from '../src/content/lastmod';
 import { SHY } from '../src/content/softHyphens';
 import stored from '../src/content/lastmod.json';
 
-const LANGS = ['en', 'nb', 'es'] as const;
+const LANGS = ['en', 'nb', 'es', 'de', 'fr'] as const;
 const at = (lang: string, url: string) => `${lang === 'en' ? '' : `/${lang}`}${url}`;
 const pages = buildLearnPages({ rateScript: HASHED_RATE_SCRIPT });
 const pageAt = (url: string) => pages.find((p) => p.url === url)!;
@@ -56,6 +56,8 @@ describe('the YouTubers page', () => {
         `en ${SITE}/why/youtubers/`,
         `nb ${SITE}/nb/why/youtubers/`,
         `es ${SITE}/es/why/youtubers/`,
+        `de ${SITE}/de/why/youtubers/`,
+        `fr ${SITE}/fr/why/youtubers/`,
         `x-default ${SITE}/why/youtubers/`
       ]);
       expect(h, lang).not.toContain(SHY);
@@ -101,6 +103,8 @@ describe('the YouTubers page', () => {
         `<xhtml:link rel="alternate" hreflang="en" href="${SITE}/why/youtubers/"/>` +
         `<xhtml:link rel="alternate" hreflang="nb" href="${SITE}/nb/why/youtubers/"/>` +
         `<xhtml:link rel="alternate" hreflang="es" href="${SITE}/es/why/youtubers/"/>` +
+        `<xhtml:link rel="alternate" hreflang="de" href="${SITE}/de/why/youtubers/"/>` +
+        `<xhtml:link rel="alternate" hreflang="fr" href="${SITE}/fr/why/youtubers/"/>` +
         `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/why/youtubers/"/></url>`
     );
     for (const lang of LANGS) expect(sitemap).toContain(`<loc>${SITE}${at(lang, YOUTUBERS_URL)}</loc>`);
@@ -145,8 +149,9 @@ describe('the list', () => {
   });
 
   it('reads as reviewed in Norwegian and Spanish, and says no more than the list holds', () => {
-    // the line about the channel: for learners ("for deg som lærer" would be "for you, a teacher")
-    expect(CREATORS[0].about).toEqual({
+    // the line about the channel: for learners ("for deg som lærer" would be "for you, a teacher");
+    // German and French are held to the rules of every language above, not to reviewed words
+    expect(CREATORS[0].about).toMatchObject({
       en: 'Calm, honest solving videos for learners, with the mistakes left in.',
       nb: 'Rolige og ærlige videoer for deg som vil lære å løse sudoku, med feil og alt.',
       es: 'Vídeos tranquilos y sinceros para quien aprende a resolver sudokus, sin cortar los errores.'
@@ -188,7 +193,14 @@ describe('the list', () => {
   it('writes about a creator with no he or she', () => {
     // whole words, accented letters counted as letters
     const word = (list: string) => new RegExp(`(?<!\\p{L})(${list})(?!\\p{L})`, 'iu');
-    const PRONOUNS = { en: word('he|she|him|her|his|hers'), nb: word('han|hun|ham|henne|hans|hennes'), es: word('él|ella') };
+    // (German sie and French il also say they and it: the words that can only be a he or a she)
+    const PRONOUNS = {
+      en: word('he|she|him|her|his|hers'),
+      nb: word('han|hun|ham|henne|hans|hennes'),
+      es: word('él|ella'),
+      de: word('er|ihn|ihm|seine?[mnrs]?'),
+      fr: word('elle|elles')
+    };
     expect('Lo hizo él.').toMatch(PRONOUNS.es);
     expect('Elle').not.toMatch(PRONOUNS.es);
     for (const lang of LANGS) {

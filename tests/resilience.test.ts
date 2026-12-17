@@ -192,7 +192,7 @@ describe('the pages kept for offline use', () => {
     const { OFFLINE_PAGES } = await import('../src/content/staticRoutes');
     const { buildLearnPages } = await import('../src/content/learnPages');
     const urls = new Set(buildLearnPages().map((p) => p.url));
-    expect(OFFLINE_PAGES).toEqual(['/privacy/', '/nb/privacy/', '/es/privacy/']);
+    expect(OFFLINE_PAGES).toEqual(['/privacy/', '/nb/privacy/', '/es/privacy/', '/de/privacy/', '/fr/privacy/']);
     for (const url of OFFLINE_PAGES) expect(urls.has(url), url).toBe(true);
   });
 });

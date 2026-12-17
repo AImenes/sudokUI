@@ -31,6 +31,8 @@ import type { AdventDoor } from './advent';
 import { ADVENT_PAGE, adventCardPath, fillAdvent } from './adventPage';
 import * as namesNb from './locales/names.nb';
 import * as namesEs from './locales/names.es';
+import * as namesDe from './locales/names.de';
+import * as namesFr from './locales/names.fr';
 
 /** what a share address carries */
 export interface ShareParams {
@@ -62,7 +64,7 @@ export interface ShareParams {
 export const SHARE_TECHS = 3;
 
 /** the path of a share address, in any language, with or without a trailing slash */
-export const SHARE_PATH = /^\/(?:(nb|es)\/)?p\/([0-9.]{81})\/?$/;
+export const SHARE_PATH = /^\/(?:(nb|es|de|fr)\/)?p\/([0-9.]{81})\/?$/;
 
 /** a level by its slug in a link; the slugs of the bands from before HoDoKu's five levels read as their level (?b=tricky is Hard) */
 const LEVEL_BY_SLUG = new Map<string, Level>(
@@ -387,30 +389,104 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogImageAltUnknown: 'Un sudoku en sudokUI',
     loading: 'Cargando el sudoku…',
     noscript: 'sudokUI necesita JavaScript para funcionar. La app es gratuita y de código abierto:'
+  },
+  de: {
+    title: 'Sudoku der Stufe {level}, HoDoKu-Bewertung {score} | sudokUI',
+    titleNoScore: 'Sudoku der Stufe {level} | sudokUI',
+    titleUnknown: 'Ein Sudoku zum Lösen | sudokUI',
+    ogTitle: 'Kannst du dieses Sudoku der Stufe {level} lösen?',
+    ogTitleUnknown: 'Kannst du dieses Sudoku lösen?',
+    ogTitleVs: 'Lösungszeit: {time}. Schaffst du es schneller?',
+    description: '{a} Sudoku der Stufe {level} mit HoDoKu-Bewertung {score}{techs}. Spiele es kostenlos auf sudokUI, mit Hinweisen, die jeden Schritt erklären.',
+    descriptionNoScore: '{a} Sudoku der Stufe {level}{techs}. Spiele es kostenlos auf sudokUI, mit Hinweisen, die jeden Schritt erklären.',
+    descriptionUnknown: 'Ein mit sudokUI geteiltes Sudoku. Spiele es kostenlos, mit Hinweisen, die jeden Schritt erklären.',
+    titleDaily: 'Sudoku des Tages Nr. {no}: Stufe {level}, HoDoKu-Bewertung {score} | sudokUI',
+    ogTitleDaily: 'Sudoku des Tages Nr. {no} von sudokUI, {date}: Kannst du es lösen?',
+    ogTitleDailyVs: 'Sudoku des Tages Nr. {no}: Lösungszeit {time}. Schaffst du es schneller?',
+    descriptionDaily:
+      'Das Sudoku des Tages vom {date}. {a} Sudoku der Stufe {level} mit HoDoKu-Bewertung {score}. Dasselbe Spielfeld für alle, am selben Tag. Spiele es kostenlos auf sudokUI.',
+    titleDailyLocked: 'Sudoku des Tages Nr. {no} erscheint am {date} | sudokUI',
+    ogTitleDailyLocked: 'Sudoku des Tages Nr. {no} von sudokUI erscheint am {date}',
+    descriptionDailyLocked: 'Das Sudoku des Tages von sudokUI für den {date} erscheint an seinem Tag, um Mitternacht nach deiner Uhr. Dasselbe Spielfeld für alle, am selben Tag.',
+    titleAdvent: 'Türchen {door} · {level} {score} · sudokUI-Adventskalender',
+    ogTitleAdvent: 'Türchen {door} · sudokUI-Adventskalender',
+    ogTitleAdventVs: 'Türchen {door}: Lösungszeit {time}. Schaffst du es schneller?',
+    descriptionAdvent:
+      'Türchen {door} des sudokUI-Adventskalenders, {date}. {a} Sudoku der Stufe {level} mit HoDoKu-Bewertung {score}. Dasselbe Spielfeld für alle. Spiele es kostenlos.',
+    titleAdventLocked: 'Adventskalender: Türchen {door} öffnet sich am {date} | sudokUI',
+    descriptionAdventLocked:
+      'Türchen {door} des sudokUI-Adventskalenders öffnet sich am {date}. Ein Sudoku pro Tag vom 1. bis 24. Dezember, jedes etwas schwieriger als das vorige.',
+    needing: ', Techniken: {list}',
+    vs: 'Lösungszeit auf sudokUI: {time}. Schaffst du es schneller?',
+    and: 'und',
+    ogImageAltAdvent: 'Das Bild hinter Türchen {door} des sudokUI-Adventskalenders',
+    ogImageAlt: '{a} Sudoku der Stufe {level} auf sudokUI',
+    ogImageAltUnknown: 'Ein Sudoku auf sudokUI',
+    loading: 'Das Sudoku wird geladen…',
+    noscript: 'sudokUI braucht JavaScript, um zu funktionieren. Die App ist kostenlos und quelloffen:'
+  },
+  fr: {
+    title: 'Sudoku de niveau {level}, difficulté HoDoKu {score} | sudokUI',
+    titleNoScore: 'Sudoku de niveau {level} | sudokUI',
+    titleUnknown: 'Une grille à résoudre | sudokUI',
+    ogTitle: 'Saurez-vous résoudre cette grille de niveau {level} ?',
+    ogTitleUnknown: 'Saurez-vous résoudre cette grille ?',
+    ogTitleVs: 'Résolue en {time}. Ferez-vous mieux ?',
+    description: '{a} grille de niveau {level}, difficulté HoDoKu {score}{techs}. Jouez gratuitement sur sudokUI, avec des indices expliquant chaque étape.',
+    descriptionNoScore: '{a} grille de niveau {level}{techs}. Jouez gratuitement sur sudokUI, avec des indices expliquant chaque étape.',
+    descriptionUnknown: 'Une grille partagée depuis sudokUI. Jouez gratuitement, avec des indices expliquant chaque étape.',
+    titleDaily: 'Grille du jour n° {no} : niveau {level}, difficulté HoDoKu {score} | sudokUI',
+    ogTitleDaily: 'Grille du jour sudokUI n° {no}, {date} : saurez-vous la résoudre ?',
+    ogTitleDailyVs: 'Grille du jour n° {no} : résolue en {time}. Ferez-vous mieux ?',
+    descriptionDaily:
+      'La grille du jour pour le {date}. {a} grille de niveau {level}, difficulté HoDoKu {score}. La même grille pour tous, le même jour. Jouez gratuitement sur sudokUI.',
+    titleDailyLocked: 'La grille du jour n° {no} sera disponible le {date} | sudokUI',
+    ogTitleDailyLocked: 'La grille du jour sudokUI n° {no} sera disponible le {date}',
+    descriptionDailyLocked: 'La grille du jour de sudokUI pour le {date} sera disponible le jour venu, à minuit selon votre propre horloge. La même grille pour tous, le même jour.',
+    titleAdvent: 'Porte {door} · {level} {score} · calendrier de l’Avent sudokUI',
+    ogTitleAdvent: 'Porte {door} · calendrier de l’Avent de sudokUI',
+    ogTitleAdventVs: 'Porte {door} : résolue en {time}. Ferez-vous mieux ?',
+    descriptionAdvent:
+      'Porte {door} du calendrier de l’Avent de sudokUI, {date}. {a} grille de niveau {level}, difficulté HoDoKu {score}. La même grille pour tous. Jouez gratuitement.',
+    titleAdventLocked: 'La porte {door} du calendrier de l’Avent s’ouvre le {date} | sudokUI',
+    descriptionAdventLocked:
+      'La porte {door} du calendrier de l’Avent de sudokUI s’ouvre le {date}. Une grille par jour du 1er au 24 décembre, chacune un peu plus difficile.',
+    needing: ', techniques : {list}',
+    vs: 'Résolue en {time} sur sudokUI : ferez-vous mieux ?',
+    and: 'et',
+    ogImageAltAdvent: 'L’image derrière la porte {door} du calendrier de l’Avent de sudokUI',
+    ogImageAlt: '{a} grille de niveau {level} sur sudokUI',
+    ogImageAltUnknown: 'Une grille sur sudokUI',
+    loading: 'Chargement de la grille…',
+    noscript: 'sudokUI a besoin de JavaScript pour fonctionner. L’app est gratuite et libre :'
   }
 };
 
 const SOURCE = 'https://github.com/AImenes/sudokUI';
-const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES' };
+const OG_LOCALE: Record<Lang, string> = { en: 'en_GB', nb: 'nb_NO', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' };
 /** how each language writes a date (i18n.ts, LANGS) */
-const DATE_LOCALE: Record<Lang, string> = { en: 'en-GB', nb: 'nb-NO', es: 'es-ES' };
+const DATE_LOCALE: Record<Lang, string> = { en: 'en-GB', nb: 'nb-NO', es: 'es-ES', de: 'de-DE', fr: 'fr-FR' };
 
 /** the article that opens "{a} {level} sudoku": English needs "An" before Easy, Unfair and Extreme */
 const ARTICLE: Record<Lang, (levelName: string) => string> = {
   en: (name) => (/^[aeiou]/i.test(name) ? 'An' : 'A'),
   nb: () => 'En',
-  es: () => 'Un'
+  es: () => 'Un',
+  de: () => 'Ein',
+  fr: () => 'Une'
 };
 
-/** a band's name in a language (names.nb.ts, names.es.ts; English is the key) */
+/** each language's own names (names.<lang>.ts); English is the key */
+const NAMES: Partial<Record<Lang, typeof namesNb>> = { nb: namesNb, es: namesEs, de: namesDe, fr: namesFr };
+
+/** a band's name in a language */
 export function levelName(level: Level, lang: Lang): string {
-  return lang === 'nb' ? namesNb.levels[level] : lang === 'es' ? namesEs.levels[level] : level;
+  return NAMES[lang]?.levels[level] ?? level;
 }
 
 /** a technique's name in a language: its own where the language has one, else English */
 export function techName(tech: Tech, lang: Lang): string {
-  const own = lang === 'nb' ? namesNb.techNames[tech] : lang === 'es' ? namesEs.techNames[tech] : undefined;
-  return own ?? TECHS[tech].name;
+  return NAMES[lang]?.techNames[tech] ?? TECHS[tech].name;
 }
 
 const fill = (text: string, vars: Record<string, string | number>) =>

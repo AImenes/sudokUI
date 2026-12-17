@@ -15,7 +15,7 @@
  */
 import { UNITS, cellName, cellNames, sees } from './board';
 import { CellDigit, ChainLink, ChainSet, Step, insideSet, isParity, isTie } from './steps';
-import { aDigit, listAnd, tr, unitName } from './text';
+import { aDigit, joinClauses, listAnd, tr, unitName } from './text';
 import { alsClash, clashAt, deriveTruth, isAlsChain, refutation } from './truth';
 
 /**
@@ -373,7 +373,7 @@ export function conclusionText(step: Step, opening: 'so' | 'here' = 'so'): strin
       parts.push(parts.length ? tr`${ds} are removed from ${names}` : so ? tr`So ${ds} are removed from ${names}` : tr`Here, ${ds} are removed from ${names}`);
     }
   }
-  return parts.length ? `${parts.join('; ')}.` : '';
+  return parts.length ? `${joinClauses(parts)}.` : '';
 }
 
 /**

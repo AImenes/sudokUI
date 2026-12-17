@@ -269,14 +269,14 @@ describe('static pages', () => {
     // in English, Norwegian and Spanish: every technique, the four hubs, the
     // privacy page, Why sudokUI? and its YouTubers, the advent calendar and
     // every landing page
-    expect(pages).toHaveLength(3 * (ALL_TECHS.length + 8 + LANDING_PAGES.length));
-    for (const lang of ['nb', 'es']) {
+    expect(pages).toHaveLength(5 * (ALL_TECHS.length + 8 + LANDING_PAGES.length));
+    for (const lang of ['nb', 'es', 'de', 'fr']) {
       for (const tech of ALL_TECHS) expect(urls.has(`/${lang}/learn/${techSlug(tech)}/`), `${lang} ${tech}`).toBe(true);
       for (const p of LANDING_PAGES) expect(urls.has(`/${lang}${p.url}`), `${lang} ${p.url}`).toBe(true);
     }
     for (const tech of ALL_TECHS) expect(urls.has(`/learn/${techSlug(tech)}/`), tech).toBe(true);
     expect(urls.size).toBe(pages.length);
-    expect(HOME_URLS).toEqual(['/', '/nb/', '/es/']);
+    expect(HOME_URLS).toEqual(['/', '/nb/', '/es/', '/de/', '/fr/']);
   });
 
   // Addresses are public: if this fails, a page moved or a new one was
@@ -285,7 +285,7 @@ describe('static pages', () => {
   // by the slug snapshot above.)
   it('never moves a published page', () => {
     const technique = new Set(ALL_TECHS.map((t) => `/learn/${techSlug(t)}/`));
-    expect(pages.map((p) => p.url).filter((u) => !technique.has(u.replace(/^\/(nb|es)\//, '/')))).toMatchInlineSnapshot(`
+    expect(pages.map((p) => p.url).filter((u) => !technique.has(u.replace(/^\/(nb|es|de|fr)\//, '/')))).toMatchInlineSnapshot(`
       [
         "/daily-sudoku/",
         "/sudoku-solver/",
@@ -323,6 +323,30 @@ describe('static pages', () => {
         "/es/why/",
         "/es/why/youtubers/",
         "/es/calendario-de-adviento/",
+        "/de/daily-sudoku/",
+        "/de/sudoku-solver/",
+        "/de/hodoku/",
+        "/de/how-the-best-solve/",
+        "/de/sudoku-difficulty-rating/",
+        "/de/learn/",
+        "/de/learn/intuition/",
+        "/de/learn/glossary/",
+        "/de/privacy/",
+        "/de/why/",
+        "/de/why/youtubers/",
+        "/de/adventskalender/",
+        "/fr/daily-sudoku/",
+        "/fr/sudoku-solver/",
+        "/fr/hodoku/",
+        "/fr/how-the-best-solve/",
+        "/fr/sudoku-difficulty-rating/",
+        "/fr/learn/",
+        "/fr/learn/intuition/",
+        "/fr/learn/glossary/",
+        "/fr/privacy/",
+        "/fr/why/",
+        "/fr/why/youtubers/",
+        "/fr/calendrier-de-l-avent/",
       ]
     `);
   });
@@ -381,7 +405,7 @@ describe('static pages', () => {
     for (const page of pages) {
       const root = home(page.lang);
       // every link to the app itself, with or without a deep link
-      const appLinks = [...page.html.matchAll(/href="(\/(?:nb\/|es\/)?)(#[^"]*)?"/g)].map((m) => m[1]);
+      const appLinks = [...page.html.matchAll(/href="(\/(?:nb\/|es\/|de\/|fr\/)?)(#[^"]*)?"/g)].map((m) => m[1]);
       expect(appLinks.length, `${page.url}: links to the app`).toBeGreaterThan(0);
       for (const link of appLinks) expect(link, page.url).toBe(root);
       // and the paste-a-puzzle box
@@ -470,7 +494,7 @@ describe('static pages', () => {
     const glossary = pages.find((p) => p.url === '/learn/glossary/')!.html;
     const ids = new Set([...glossary.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
     for (const page of pages) {
-      for (const m of page.html.matchAll(/href="(?:\/(?:nb|es))?\/learn\/glossary\/#([^"]+)"/g)) {
+      for (const m of page.html.matchAll(/href="(?:\/(?:nb|es|de|fr))?\/learn\/glossary\/#([^"]+)"/g)) {
         expect(ids.has(m[1]), `${page.url} -> #${m[1]}`).toBe(true);
       }
     }
@@ -485,11 +509,11 @@ describe('static pages', () => {
       [...LEARN_LANGS.map((l) => [l, `${SITE}${own[l]}`]), ['x-default', `${SITE}${own.en}`]]
         .map(([l, href]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${href}"/>`)
         .join('');
-    // the home pages are the app itself in English, Norwegian and Spanish
-    for (const url of HOME_URLS) expect(xml).toContain(`<url><loc>${SITE}${url}</loc>${versions({ en: '/', nb: '/nb/', es: '/es/' })}</url>`);
+    // the home pages are the app itself in every language
+    for (const url of HOME_URLS) expect(xml).toContain(`<url><loc>${SITE}${url}</loc>${versions({ en: '/', nb: '/nb/', es: '/es/', de: '/de/', fr: '/fr/' })}</url>`);
     for (const p of pages) expect(xml).toContain(`<url><loc>${SITE}${p.url}</loc>${versions(versionsOf(p)!)}</url>`);
-    // the advent calendar's three pages, each under its own name, name each other
-    const advent = { en: '/advent/', nb: '/nb/julekalender/', es: '/es/calendario-de-adviento/' };
+    // the advent calendar's pages, each under its own name, name each other
+    const advent = { en: '/advent/', nb: '/nb/julekalender/', es: '/es/calendario-de-adviento/', de: '/de/adventskalender/', fr: '/fr/calendrier-de-l-avent/' };
     for (const url of Object.values(advent)) expect(xml).toContain(`<url><loc>${SITE}${url}</loc>${versions(advent)}</url>`);
   });
 });

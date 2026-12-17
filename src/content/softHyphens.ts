@@ -77,6 +77,19 @@ const HEADING_WORDS = `
   auto·má·ti·ca·mente blo·quea·dos ca·len·da·rio can·di·da·tos com·pa·ti·bles com·pro·barlo di·fi·cul·tad
   ins·ta·la·ción in·ter·sec·cio·nes na·ve·ga·dor porta·pa·peles prin·ci·piante rec·tán·gulo re·cla·mante
   reco·no·ci·miento re·sol·ve·dor sub·con·jun·tos
+
+  ad·vents·ka·len·der ad·vents·ka·len·ders be·wer·tung be·wer·tun·gen be·wer·tungs·sei·te durch·ein·an·der
+  ein·ga·be·mo·di ein·stel·lun·gen grund·le·gen·de her·vor·he·bun·gen im·por·tie·ren lö·sungs·stra·te·gi·en
+  rück·mel·dun·gen schnitt·men·gen schwie·rig·keit stan·dard·mä·ßig touch·screen un·ter·grup·pen un·ter·men·gen
+  un·ter·schei·den wie·der·er·ken·nen zu·sam·men·hän·gen zwi·schen·ab·la·ge
+
+  auf·be·wahrt ein·deu·tig·keit funk·ti·o·niert ge·sperr·ter ge·sperr·tes grund·la·gen hin·ein·pas·sen
+  kan·di·da·ten kom·pa·ti·ble lö·sungs·weg rei·hen·fol·ge ver·spre·chen ver·steck·ter ver·steck·tes
+  zif·fern·tas·ten
+
+  ap·pli·ca·tion ar·ti·cu·lent au·to·ma·ti·que·ment com·men·cez con·fi·den·tia·li·té en·traî·ne·ment
+  ins·tal·la·tion na·vi·ga·teur pa·ra·mètres qua·dru·plet ré·cla·ma·tion re·con·nais·sance si·gna·le·ments
+  sur·bril·lance ver·rouil·lée ver·rouil·lés you·tu·beurs
 `;
 
 /** each heading word in small letters, and after how many of its letters it may break */

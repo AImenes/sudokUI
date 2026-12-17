@@ -7,9 +7,9 @@
  * pencil mark and the eliminated candidates are shown in red — the same
  * visual language the app uses for hints.
  *
- * Usage: npx vite-node scripts/og-card.ts <out.svg> [en|nb|es] [position]
- * (public/og-card.png is English; og-card.nb.png and og-card.es.png carry
- * the same card in Norwegian and Spanish for /nb/ and /es/.)
+ * Usage: npx vite-node scripts/og-card.ts <out.svg> [en|nb|es|de|fr] [position]
+ * (public/og-card.png is English; og-card.nb.png, .es, .de and .fr carry
+ * the same card in Norwegian, Spanish, German and French for their homes.)
  * Then rasterise to 1200x630 PNG (e.g. headless Chrome --screenshot).
  *
  * With a position (81 characters, the board's digits and dots as the card
@@ -46,10 +46,12 @@ console.log(`X-Wing on ${digit}s, cells ${[...pattern]}, elims ${[...elims]}`);
 const WORDS: Record<string, { tagline: string; lines: string[] }> = {
   en: { tagline: 'Play · Practise · Rate', lines: ['77 solving techniques, explainable hints,', 'shareable puzzles. Free &amp; open source.'] },
   nb: { tagline: 'Spill · Øv · Vurder', lines: ['77 teknikker med hint som forklarer.', 'Gratis, uten reklame, åpen kildekode.'] },
-  es: { tagline: 'Juega · Practica · Evalúa', lines: ['77 técnicas con pistas que lo explican.', 'Gratis, sin anuncios, de código abierto.'] }
+  es: { tagline: 'Juega · Practica · Evalúa', lines: ['77 técnicas con pistas que lo explican.', 'Gratis, sin anuncios, de código abierto.'] },
+  de: { tagline: 'Spielen · Üben · Bewerten', lines: ['77 Techniken mit Hinweisen, die erklären.', 'Kostenlos, ohne Werbung, Open Source.'] },
+  fr: { tagline: 'Jouer · S’entraîner · Évaluer', lines: ['77 techniques, des indices qui expliquent.', 'Gratuit, sans pub, open source.'] }
 };
 const words = WORDS[process.argv[3] ?? 'en'];
-if (!words) throw new Error('language: en, nb or es');
+if (!words) throw new Error('language: en, nb, es, de or fr');
 
 const CELL = 420 / 9;
 const parts: string[] = [];

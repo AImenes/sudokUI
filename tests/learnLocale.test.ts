@@ -16,18 +16,25 @@ import { LANDING_PAGES } from '../src/content/landing';
 import { linkGlossary } from '../src/content/glossaryLinks';
 import nb from '../src/content/locales/nb';
 import es from '../src/content/locales/es';
+import de from '../src/content/locales/de';
+import fr from '../src/content/locales/fr';
 
 const LOCALES: [string, LearnLocale][] = [
   ['nb', nb],
-  ['es', es]
+  ['es', es],
+  ['de', de],
+  ['fr', fr]
 ];
 
 const BANDS: Record<string, string[]> = {
   nb: ['Nybegynner', 'Lett', 'Middels', 'Vanskelig', 'Urettferdig', 'Ekstrem', 'Mareritt'],
-  es: ['Principiante', 'Fácil', 'Medio', 'Difícil', 'Injusto', 'Extremo', 'Pesadilla']
+  es: ['Principiante', 'Fácil', 'Medio', 'Difícil', 'Injusto', 'Extremo', 'Pesadilla'],
+  de: ['Anfänger', 'Leicht', 'Mittel', 'Schwer', 'Unfair', 'Extrem', 'Albtraum'],
+  fr: ['Débutant', 'Facile', 'Moyen', 'Difficile', 'Diabolique', 'Extrême', 'Cauchemar']
 };
 
-const words = (s: string) => s.trim().split(/\s+/).length;
+/** words, not the marks French sets off with a no-break space (« : », « ; »): a piece with no letter or digit is no word */
+const words = (s: string) => s.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 const numbers = (s: string, english: boolean) => {
   let x = s.replace(/\{\w+\}/g, '');
@@ -135,7 +142,8 @@ for (const [lang, loc] of LOCALES) {
           const e = t.eli12!;
           faithful(en.eli12, e, `${s.id}.eli12`);
           expect(e, `${s.id}.eli12: no cell names`).not.toMatch(/\br\d+c\d+\b/i);
-          expect(e, `${s.id}.eli12: no letters for digits`).not.toMatch(/\b[NWXYZ]\b(?!-)/);
+          // (a letter alone: not the W of Würfel, whose ü is a letter too)
+          expect(e, `${s.id}.eli12: no letters for digits`).not.toMatch(/(?<![\p{L}\p{N}])[NWXYZ](?![\p{L}\p{N}-])/u);
           expect(e, `${s.id}.eli12: no symbols`).not.toMatch(/[=+<>{}]/);
         }
       }

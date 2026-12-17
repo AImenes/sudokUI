@@ -51,12 +51,14 @@ export const CREATORS: Creator[] = [
     name: 'Sudoku_Dude_YT',
     channel: 'https://www.youtube.com/@Sudoku_Dude_YT',
     since: '2026-12',
-    language: { en: 'German', nb: 'tysk', es: 'alemán' },
+    language: { en: 'German', nb: 'tysk', es: 'alemán', de: 'Deutsch', fr: 'allemand' },
     first: true,
     about: {
       en: 'Calm, honest solving videos for learners, with the mistakes left in.',
       nb: 'Rolige og ærlige videoer for deg som vil lære å løse sudoku, med feil og alt.',
-      es: 'Vídeos tranquilos y sinceros para quien aprende a resolver sudokus, sin cortar los errores.'
+      es: 'Vídeos tranquilos y sinceros para quien aprende a resolver sudokus, sin cortar los errores.',
+      de: 'Ruhige, ehrliche Lösungsvideos für Lernende, Fehler inklusive.',
+      fr: 'Des vidéos de résolution calmes et honnêtes pour apprendre, sans couper les erreurs.'
     }
   }
 ];
@@ -131,11 +133,41 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     invite: '¿Usas sudokUI en tus vídeos y quieres estar en la lista? Escribe a {mail} con un enlace a tu canal.',
     leave: '¿Estás en la lista y quieres salir? Escribe a la misma dirección cuando quieras.',
     subject: 'La lista de YouTubers de sudokUI'
+  },
+  de: {
+    name: 'YouTuber',
+    title: 'YouTuber, die Sudoku-Videos mit sudokUI machen',
+    description:
+      'YouTuber, die Sudoku-Videos mit sudokUI machen, der kostenlosen Sudoku-App. Den Anfang machte Sudoku_Dude_YT. Du auch? Lass dich auf die Liste setzen.',
+    heading: 'YouTuber, die Videos mit sudokUI machen',
+    lead: 'Diese Spieler nutzen sudokUI in ihren Videos. Jemandem zuzusehen, der löst und jeden Schritt laut erklärt, ist eine der besten Arten zu lernen.',
+    first: 'Der erste YouTube-Kanal, der sudokUI in einem Video genutzt hat',
+    since: 'Erstes Video mit sudokUI: {month}',
+    videos: 'Videos auf {language}',
+    inviteHeading: 'Bist du YouTuber?',
+    invite: 'Nutzt du sudokUI in deinen Videos und möchtest auf die Liste? Schreib an {mail} mit einem Link zu deinem Kanal.',
+    leave: 'Du stehst auf der Liste und möchtest wieder runter? Schreib jederzeit an dieselbe Adresse.',
+    subject: 'Die YouTuber-Liste von sudokUI'
+  },
+  fr: {
+    name: 'YouTubeurs',
+    title: 'Les YouTubeurs qui font des vidéos de sudoku avec sudokUI',
+    description:
+      'Les YouTubeurs qui font des vidéos de sudoku avec sudokUI, l’app gratuite. Première chaîne : Sudoku_Dude_YT. Vous aussi ? Demandez à figurer sur la liste.',
+    heading: 'YouTubeurs qui font des vidéos avec sudokUI',
+    lead: 'Ces joueurs utilisent sudokUI dans leurs vidéos. Regarder quelqu’un résoudre une grille en expliquant chaque étape à voix haute est l’une des meilleures façons d’apprendre.',
+    first: 'La première chaîne YouTube à utiliser sudokUI dans une vidéo',
+    since: 'Première vidéo avec sudokUI : {month}',
+    videos: 'Vidéos en {language}',
+    inviteHeading: 'Vous faites des vidéos sur YouTube ?',
+    invite: 'Vous utilisez sudokUI dans vos vidéos et souhaitez figurer sur la liste ? Écrivez à {mail} avec un lien vers votre chaîne.',
+    leave: 'Vous figurez sur la liste et voulez la quitter ? Écrivez à la même adresse, à tout moment.',
+    subject: 'La liste des YouTubeurs de sudokUI'
   }
 };
 
 /** the language's own way of writing a month */
-const LOCALE: Record<Lang, string> = { en: 'en-GB', nb: 'nb-NO', es: 'es-ES' };
+const LOCALE: Record<Lang, string> = { en: 'en-GB', nb: 'nb-NO', es: 'es-ES', de: 'de-DE', fr: 'fr-FR' };
 
 /** a month, YYYY-MM, as the language writes it: December 2026, desember 2026, diciembre de 2026 */
 export function monthName(month: string, lang: Lang): string {

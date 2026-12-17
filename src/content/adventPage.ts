@@ -157,6 +157,70 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     inApp: 'A partir del 1 de noviembre, el calendario también está en sudokUI, en Nuevo. Sus casillas se abren a partir del 1 de diciembre.',
     imageAlt: 'El calendario de adviento {year} de sudokUI: 24 casillas, algo más difícil cada día.',
     item: 'Casilla {door}, {date}: {level}, dificultad HoDoKu {score}'
+  },
+  de: {
+    name: 'Adventskalender',
+    title: 'Sudoku-Adventskalender {year}: jeden Tag etwas schwieriger',
+    description:
+      '24 Türchen, hinter jedem ein Sudoku, eines pro Tag vom 1. bis 24. Dezember. Anfangs sehr leicht, täglich etwas schwieriger, bis Mittel. Kostenlos, ohne Konto.',
+    h1: 'Sudoku-Adventskalender {year}',
+    lead:
+      '24 Türchen, eines für jeden Tag vom 1. bis 24. Dezember, und hinter jedem ein Sudoku. Türchen 1 ist sehr leicht, und jedes Türchen ist etwas schwieriger als das vorige; die letzten sind solide auf der Stufe Mittel. Alle bekommen dasselbe Sudoku hinter demselben Türchen.',
+    statusStatic: 'Türchen 1 öffnet sich am 1. Dezember {year}, Türchen 24 am 24. Dezember.',
+    status: {
+      before: 'Der Kalender öffnet sich am 1. Dezember {year}. Bis dahin sind alle Türchen gesperrt.',
+      day: 'Türchen {door} hat sich heute geöffnet. Jedes offene Türchen bleibt bis zum 31. Dezember offen.',
+      all: 'Alle 24 Türchen sind bis zum 31. Dezember offen.',
+      over: 'Der Kalender {year} ist geschlossen. Ein Türchen, das du angefangen hast, bleibt in der App, und du kannst es zu Ende spielen.'
+    },
+    doorsHeading: 'Die 24 Türchen',
+    doorsNote: 'Jedes Türchen zeigt seinen Tag, seine Stufe und seine HoDoKu-Bewertung. Ein offenes Türchen führt dich zu seinem Sudoku in sudokUI.',
+    door: 'Türchen',
+    state: { locked: 'Gesperrt', open: 'Offen', today: 'Heute', closed: 'Geschlossen' },
+    howHeading: 'So funktioniert es',
+    how: [
+      'Ein Türchen öffnet sich an seinem Tag, um Mitternacht nach deiner eigenen Uhr, und bleibt bis zum 31. Dezember offen, sodass du einen verpassten Tag nachholen kannst. Ein Türchen, dessen Tag noch nicht gekommen ist, ist gesperrt: Kein Link und keine Adresse öffnet es früher.',
+      'Hinter Türchen 1 steckt ein Sudoku mit einer HoDoKu-Bewertung von etwa 100, hinter Türchen 24 eines mit etwa {top}, und jedes Türchen ist höher bewertet als das vorige. Die Türchen 1 bis {easy} haben die Stufe Leicht: nur Singles. Die Türchen {medium} bis 24 haben die Stufe Mittel: Hier kommen Locked Candidates, Paare oder Dreier dazu. Jedes Türchen zeigt seine Stufe und Bewertung, damit du weißt, was kommt.',
+      'Löst du ein Türchen ohne etwas aus den Hilfen, etwa Hinweise, Prüfen oder Auto-Kandidaten, kannst du deine Zeit auf dem Siegesbildschirm einsenden und sehen, wo sie unter den Zeiten aller steht, am Tag des Türchens und bis zu einer Woche danach.',
+      'Ab dem 1. Januar ist der Kalender geschlossen. Ein Türchen, das du angefangen hast, bleibt in der App, und du kannst es zu Ende spielen.'
+    ],
+    play: 'sudokUI öffnen',
+    daily: 'Sudoku des Tages spielen',
+    inApp: 'Ab dem 1. November ist der Kalender auch in sudokUI selbst, unter Neu. Seine Türchen öffnen sich ab dem 1. Dezember.',
+    imageAlt: 'Der sudokUI-Adventskalender {year}: 24 Türchen, jeden Tag etwas schwieriger.',
+    item: 'Türchen {door}, {date}: {level}, HoDoKu-Bewertung {score}'
+  },
+  fr: {
+    name: 'Calendrier de l’Avent',
+    title: 'Calendrier de l’Avent sudoku {year} : plus dur chaque jour',
+    description:
+      '24 portes, une grille par jour du 1er au 24 décembre. Très facile au début, un peu plus difficile chaque jour, jusqu’au niveau Moyen. Gratuit, sans compte.',
+    h1: 'Calendrier de l’Avent sudoku {year}',
+    lead:
+      '24 portes, une pour chaque jour du 1er au 24 décembre, et une grille derrière chacune. La porte 1 est très facile, et chaque porte est un peu plus difficile que la précédente ; les dernières sont d’un bon niveau Moyen. Tout le monde a la même grille derrière la même porte.',
+    statusStatic: 'La porte 1 s’ouvre le 1er décembre {year}, et la porte 24 le 24 décembre.',
+    status: {
+      before: 'Le calendrier s’ouvre le 1er décembre {year}. D’ici là, toutes les portes sont verrouillées.',
+      day: 'La porte {door} s’est ouverte aujourd’hui. Toute porte ouverte le reste jusqu’au 31 décembre.',
+      all: 'Les 24 portes sont ouvertes jusqu’au 31 décembre.',
+      over: 'Le calendrier {year} est fermé. Une grille que vous avez commencée reste dans l’app, et vous pouvez la terminer.'
+    },
+    doorsHeading: 'Les 24 portes',
+    doorsNote: 'Chaque porte indique son jour, son niveau et sa difficulté HoDoKu. Une porte ouverte vous mène à sa grille dans sudokUI.',
+    door: 'Porte',
+    state: { locked: 'Verrouillée', open: 'Ouverte', today: 'Aujourd’hui', closed: 'Fermée' },
+    howHeading: 'Comment ça marche',
+    how: [
+      'Une porte s’ouvre le jour venu, à minuit selon votre propre horloge, et reste ouverte jusqu’au 31 décembre : vous pouvez donc rattraper un jour manqué. Une porte dont le jour n’est pas encore venu est verrouillée : aucun lien ni aucune adresse ne l’ouvre avant l’heure.',
+      'Derrière la porte 1 se trouve une grille d’une difficulté HoDoKu d’environ 100, derrière la porte 24 une grille d’environ {top}, et chaque porte a une difficulté plus élevée que la précédente. Les portes 1 à {easy} sont de niveau Facile : uniquement des singletons. Les portes {medium} à 24 sont de niveau Moyen : elles demandent aussi des candidats verrouillés, des paires ou des triplets. Chaque porte affiche son niveau et sa difficulté : vous savez ce qui vous attend.',
+      'Résolvez la grille d’une porte sans rien utiliser des Aides, comme les indices, les vérifications ou les candidats automatiques, et vous pourrez envoyer votre temps depuis l’écran de victoire et voir où il se situe parmi ceux de tous les joueurs, le jour de la porte et jusqu’à une semaine plus tard.',
+      'À partir du 1er janvier, le calendrier est fermé. Une grille que vous avez commencée reste dans l’app, et vous pouvez la terminer.'
+    ],
+    play: 'Ouvrir sudokUI',
+    daily: 'Jouer la grille du jour',
+    inApp: 'Dès le 1er novembre, le calendrier est aussi dans sudokUI, sous Nouveau. Ses portes s’ouvrent à partir du 1er décembre.',
+    imageAlt: 'Le calendrier de l’Avent {year} de sudokUI : 24 portes, un peu plus difficiles chaque jour.',
+    item: 'Porte {door}, {date} : {level}, difficulté HoDoKu {score}'
   }
 };
 
@@ -168,7 +232,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
 export const adventCardPath = (lang: Lang, year: number) => `/og-advent-${year}${lang === 'en' ? '' : `.${lang}`}.png`;
 
 /** the date formats a door's day is written in (the app's own, src/content/i18n.ts LANGS) */
-export const ADVENT_LOCALE: Record<Lang, string> = { en: 'en-GB', nb: 'nb-NO', es: 'es-ES' };
+export const ADVENT_LOCALE: Record<Lang, string> = { en: 'en-GB', nb: 'nb-NO', es: 'es-ES', de: 'de-DE', fr: 'fr-FR' };
 
 /** {name} placeholders filled */
 export const fillAdvent = (text: string, vars: Record<string, string | number>) =>

@@ -21,12 +21,12 @@ into `dist/`:
 | `/sudoku-difficulty-rating/` | the difficulty checker: paste any puzzle and it is rated on the page, its level, its HoDoKu rating and the gauge to save as a picture; then how the rating works, the bands and every score |
 | `/sudoku-solver/`, `/daily-sudoku/`, `/hodoku/`, `/how-the-best-solve/` | landing pages |
 | `/why/`, `/why/youtubers/` | Why sudokUI? (`src/content/why.ts`) and its second tab, the YouTubers who make videos with sudokUI (`src/content/youtubers.ts`): two pages under one row of tabs, linked from the footers through `/why/` ([online-goals.md](online-goals.md), "YouTubers") |
-| `/nb/…`, `/es/…` | every page above (techniques, Intuition, glossary, rating, landing pages) in Norwegian and Spanish, at the English address under the language's prefix (`/nb/daily-sudoku/`, `/es/learn/x-wing/`) |
-| `/learn/img/intuition-<diagram>.<lang>.svg` | the Intuition diagrams with Norwegian and Spanish labels |
-| `/sitemap.xml` | the home pages `/`, `/nb/` and `/es/` plus all of the above, each with the day its content last changed and its language versions (below, "The sitemap's dates") |
+| `/nb/…`, `/es/…`, `/de/…`, `/fr/…` | every page above (techniques, Intuition, glossary, rating, landing pages) in Norwegian, Spanish, German and French, at the English address under the language's prefix (`/nb/daily-sudoku/`, `/es/learn/x-wing/`) |
+| `/learn/img/intuition-<diagram>.<lang>.svg` | the Intuition diagrams with Norwegian, Spanish, German and French labels |
+| `/sitemap.xml` | the home pages `/`, `/nb/`, `/es/`, `/de/` and `/fr/` plus all of the above, each with the day its content last changed and its language versions (below, "The sitemap's dates") |
 | `/llms.txt` | not generated: `public/llms.txt`, copied as it is. What sudokUI is and does, for AI assistants, in the format llmstxt.org describes, with links to the home pages, Why, the Learn pages and the privacy page (`tests/llms.test.ts`; [reach-plan-2026-11.md](reach-plan-2026-11.md), "AI assistants") |
 
-Every page names its three language versions with `hreflang` links
+Every page names its five language versions with `hreflang` links
 (English is `x-default`) and has a language line in its footer; see
 `docs/translations.md`. The home pages `/`, `/nb/` and `/es/` are the app
 itself in each language (`index.html`, filled in by `src/content/home.ts`),

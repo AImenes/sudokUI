@@ -90,7 +90,7 @@ test.describe('the static pages', () => {
   test('the rating page’s levels table names its column by the HoDoKu figure, and on a phone scrolls in its own box, never the page', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto('/nb/sudoku-difficulty-rating/');
-    const header = page.locator('[aria-labelledby=bands] th').nth(1);
+    const header = page.locator('h2#bands + .table-scroll th').nth(1);
     expect(await header.evaluate((e) => e.textContent!.replace(/\u00AD/g, ''))).toBe('HoDoKu-vanskelighetsgrad');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
