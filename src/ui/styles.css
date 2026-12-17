@@ -2647,7 +2647,8 @@ html .assist-zone .zone-note.gone {
    its rating beside it, or why there is none), and Load, the one filled
    button (.aim-find), which never moves ---------- */
 .modal.import-dialog .modal-head,
-.modal.share-dialog .modal-head {
+.modal.share-dialog .modal-head,
+.modal.learn-dialog .modal-head {
   margin-bottom: var(--gap-3);
 }
 
@@ -3726,11 +3727,13 @@ textarea {
    One hand throughout (docs/new-game.md, "One hand"): the spaces are 4,
    8, 12, 16 and 24 px; the text has three sizes, the label (a heading, a
    tag), the line and the name; every box and control has one radius and
-   one edge, and a pill is round. The Import dialog and the Share dialog
-   are drawn by the same hand, and take the same properties ---------- */
+   one edge, and a pill is round. The Import dialog, the Share dialog and
+   Learn's two dialogs are drawn by the same hand, and take the same
+   properties ---------- */
 .modal.new-dialog,
 .modal.import-dialog,
-.modal.share-dialog {
+.modal.share-dialog,
+.modal.learn-dialog {
   --gap-1: 4px;
   --gap-2: 8px;
   --gap-3: 12px;
@@ -4111,20 +4114,24 @@ textarea {
 /* the levels: one list, a row each, plain: a dot in the level's colour,
    its name, whose it is, its range, one line on what it asks */
 .level-rows,
-.level-rows ul {
+.level-rows ul,
+.practice-rows {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.level-rows {
+/* (Learn's practice list is this box too, a level's rows in each: Practice.tsx) */
+.level-rows,
+.practice-rows {
   overflow: hidden;
   border: 1px solid var(--box-edge);
   border-radius: var(--box-radius);
   background: var(--bg-soft);
 }
 
-.level-rows > li + li {
+.level-rows > li + li,
+.practice-rows > li + li {
   border-top: 1px solid rgba(128, 128, 160, 0.2);
 }
 
@@ -4164,27 +4171,48 @@ textarea {
 
 /* the levels' colours as the top bar's badges wear them, and in the light
    looks the gauge's mid tones (the badges' own inks are dark and alike there) */
-.new-dialog [data-level='Beginner'] { --dot: #6fd0cd; }
-.new-dialog [data-level='Easy'] { --dot: #7fd486; }
-.new-dialog [data-level='Medium'] { --dot: #b5d47f; }
-.new-dialog [data-level='Hard'] { --dot: #e6c74c; }
-.new-dialog [data-level='Unfair'] { --dot: #e8934a; }
-.new-dialog [data-level='Extreme'] { --dot: #ef7783; }
-.new-dialog [data-level='Nightmare'] { --dot: #b78ae8; }
+.new-dialog [data-level='Beginner'],
+.learn-dialog [data-level='Beginner'] { --dot: #6fd0cd; }
+.new-dialog [data-level='Easy'],
+.learn-dialog [data-level='Easy'] { --dot: #7fd486; }
+.new-dialog [data-level='Medium'],
+.learn-dialog [data-level='Medium'] { --dot: #b5d47f; }
+.new-dialog [data-level='Hard'],
+.learn-dialog [data-level='Hard'] { --dot: #e6c74c; }
+.new-dialog [data-level='Unfair'],
+.learn-dialog [data-level='Unfair'] { --dot: #e8934a; }
+.new-dialog [data-level='Extreme'],
+.learn-dialog [data-level='Extreme'] { --dot: #ef7783; }
+.new-dialog [data-level='Nightmare'],
+.learn-dialog [data-level='Nightmare'] { --dot: #b78ae8; }
 :root[data-theme='light'] .new-dialog [data-level='Beginner'],
-:root[data-theme='rose'] .new-dialog [data-level='Beginner'] { --dot: #1f9d99; }
+:root[data-theme='rose'] .new-dialog [data-level='Beginner'],
+:root[data-theme='light'] .learn-dialog [data-level='Beginner'],
+:root[data-theme='rose'] .learn-dialog [data-level='Beginner'] { --dot: #1f9d99; }
 :root[data-theme='light'] .new-dialog [data-level='Easy'],
-:root[data-theme='rose'] .new-dialog [data-level='Easy'] { --dot: #3c9a46; }
+:root[data-theme='rose'] .new-dialog [data-level='Easy'],
+:root[data-theme='light'] .learn-dialog [data-level='Easy'],
+:root[data-theme='rose'] .learn-dialog [data-level='Easy'] { --dot: #3c9a46; }
 :root[data-theme='light'] .new-dialog [data-level='Medium'],
-:root[data-theme='rose'] .new-dialog [data-level='Medium'] { --dot: #93a82e; }
+:root[data-theme='rose'] .new-dialog [data-level='Medium'],
+:root[data-theme='light'] .learn-dialog [data-level='Medium'],
+:root[data-theme='rose'] .learn-dialog [data-level='Medium'] { --dot: #93a82e; }
 :root[data-theme='light'] .new-dialog [data-level='Hard'],
-:root[data-theme='rose'] .new-dialog [data-level='Hard'] { --dot: #d9a40c; }
+:root[data-theme='rose'] .new-dialog [data-level='Hard'],
+:root[data-theme='light'] .learn-dialog [data-level='Hard'],
+:root[data-theme='rose'] .learn-dialog [data-level='Hard'] { --dot: #d9a40c; }
 :root[data-theme='light'] .new-dialog [data-level='Unfair'],
-:root[data-theme='rose'] .new-dialog [data-level='Unfair'] { --dot: #e2782a; }
+:root[data-theme='rose'] .new-dialog [data-level='Unfair'],
+:root[data-theme='light'] .learn-dialog [data-level='Unfair'],
+:root[data-theme='rose'] .learn-dialog [data-level='Unfair'] { --dot: #e2782a; }
 :root[data-theme='light'] .new-dialog [data-level='Extreme'],
-:root[data-theme='rose'] .new-dialog [data-level='Extreme'] { --dot: #cf3d4c; }
+:root[data-theme='rose'] .new-dialog [data-level='Extreme'],
+:root[data-theme='light'] .learn-dialog [data-level='Extreme'],
+:root[data-theme='rose'] .learn-dialog [data-level='Extreme'] { --dot: #cf3d4c; }
 :root[data-theme='light'] .new-dialog [data-level='Nightmare'],
-:root[data-theme='rose'] .new-dialog [data-level='Nightmare'] { --dot: #8a4fc7; }
+:root[data-theme='rose'] .new-dialog [data-level='Nightmare'],
+:root[data-theme='light'] .learn-dialog [data-level='Nightmare'],
+:root[data-theme='rose'] .learn-dialog [data-level='Nightmare'] { --dot: #8a4fc7; }
 
 .level-name {
   display: flex;
@@ -6915,30 +6943,6 @@ kbd {
   }
 }
 
-.learn-tabs {
-  width: 100%;
-  margin-bottom: 12px;
-  container: learn-tabs / inline-size;
-}
-
-.learn-tabs button {
-  flex: 1;
-  padding: 8px 12px;
-  font-size: 14px;
-}
-
-/* a tab's long word ("HoDoKu-vanskelighetsgrad") takes the room it needs
-   from the others while the row has it, so a tablet or a desktop shows it
-   whole; in a row narrower than that (it needs about 465 px in the 14 px
-   labels, 350 px in the 12.5 px ones of a phone), it may break at a
-   syllable rather than push the last tab out of sight */
-@container learn-tabs (max-width: 479.98px) {
-  .learn-tabs button {
-    -webkit-hyphens: manual;
-    hyphens: manual;
-  }
-}
-
 .learn-search {
   width: 100%;
   padding: 9px 12px;
@@ -7399,10 +7403,6 @@ kbd {
 
   .learn-chips {
     gap: 8px;
-  }
-
-  .practice-go {
-    min-height: 40px;
   }
 
   .learn-tech summary {
@@ -8019,11 +8019,6 @@ kbd {
     flex: 1;
     padding: 8px 10px;
   }
-
-  .learn-tabs button {
-    padding: 7px 4px;
-    font-size: 12.5px;
-  }
 }
 
 .learn-freq {
@@ -8559,55 +8554,294 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   box-shadow: 0 0 0 3px var(--accent);
 }
 
-/* Learn → Practice: every technique that can be practised, a row each,
-   then the ones that cannot and why, then the player's record */
-.practice-section .setting-group {
+/* ---------- Learn (Practice.tsx, Learn.tsx, HubTabs.tsx): Practice and
+   Theory, a dialog each, drawn by the New game menu's hand and with its
+   properties (docs/learn.md, "One hand"): its spaces, its three sizes, its
+   one radius and one edge ---------- */
+/* both parts one size, whatever they hold, and a scrollbar that takes room
+   keeps it: the top keeps its place from part to part and from page to
+   page, a search that finds nothing included */
+.modal.learn-dialog {
+  height: 88vh;
+  scrollbar-gutter: stable;
+}
+
+/* which part: the Share dialog's switch, one box with the hand's edge and
+   radius and in it two halves; a half lies over the box's own edge, so the
+   chosen one's heavier edge, in the text's own ink and drawn inside, is
+   the box's there, and neither changes its size when chosen */
+.hub-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
+}
+
+.hub-tabs button {
+  min-width: 0;
+  min-height: 44px;
+  margin: -1px;
+  padding: var(--gap-1) var(--gap-2);
+  border: 1px solid transparent;
+  border-radius: var(--box-radius);
+  background: none;
+  color: var(--text);
+  font-size: var(--size-name);
+  font-weight: 700;
+  line-height: 20px;
+  text-wrap: balance;
+  cursor: pointer;
+}
+
+.hub-tabs button[aria-selected='true'] {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+  background: var(--panel);
+  cursor: default;
+}
+
+/* which page of Theory: a line of words on a rule from edge to edge, the
+   chosen one in the text's ink over a heavier stretch of the rule. A
+   second kind of row, so the two levels are told apart at a glance: a box
+   chooses the part, a line of words the page */
+.learn-tabs-rule {
+  margin-top: var(--gap-2);
+  border-bottom: 1px solid var(--box-edge);
+  container: learn-tabs / inline-size;
+}
+
+/* the five do not fit a phone: the row scrolls sideways, without a bar of
+   its own, and fades at an end where more tabs wait (data-more, set by
+   useTabsInSight in Learn.tsx, which also keeps the chosen tab in sight) */
+.learn-tabs {
+  position: relative;
+  display: flex;
+  gap: var(--gap-4);
+  margin-bottom: -1px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.learn-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.learn-tabs[data-more='end'] {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 32px);
+  mask-image: linear-gradient(to left, transparent, #000 32px);
+}
+
+.learn-tabs[data-more='start'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
+  mask-image: linear-gradient(to right, transparent, #000 32px);
+}
+
+.learn-tabs[data-more='start end'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+}
+
+/* (the same weight chosen or not, and an edge under each that only changes
+   its colour: no tab changes its size when chosen) */
+.learn-tabs button {
+  flex: none;
+  min-width: 44px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: solid transparent;
+  border-width: 2px 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--size-line);
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.learn-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+  cursor: default;
+}
+
+.learn-tabs button:focus-visible {
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+@media (hover: hover) {
+  .hub-tabs button:hover,
+  .learn-tabs button:hover {
+    color: var(--text);
+  }
+
+  .hub-tabs button:not([aria-selected='true']):hover {
+    border-color: var(--accent);
+  }
+}
+
+/* a row narrower than a tab's longest word (a phone zoomed to 200%:
+   "HoDoKu-vanskelighetsgrad" in 120 px): there the word breaks at a
+   syllable, where at every other width no tab's name takes two lines */
+@container learn-tabs (max-width: 239.98px) {
+  .learn-tabs button {
+    padding: var(--gap-1) 0;
+    white-space: normal;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+}
+
+.learn-panel {
+  margin-top: var(--gap-4);
+}
+
+/* Learn → Practice: every technique that can be practised, by level; then
+   the ones that cannot and why; then the player's record. A level is one
+   of the menu's headings, with the level's dot, over one box of rows (the
+   menu's list of levels: .level-rows above) */
+/* the way down to the record, under the switch, where there is a record */
+.practice-jump {
+  margin: var(--gap-3) 0 calc(-1 * var(--gap-2));
+  color: var(--muted);
+  font-size: var(--size-line);
+  line-height: 18px;
+}
+
+/* (a finger's height around its words, taking no room) */
+.practice-jump .learn-link {
+  margin: -13px 0;
+  padding: 13px 0;
+  font-size: inherit;
+}
+
+.practice-section {
+  margin-top: var(--gap-4);
+}
+
+.practice-section + .practice-section,
+.practice-unlisted,
+.practice-record-head {
+  margin-top: var(--gap-5);
+}
+
+.practice-level {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-2);
+}
+
+.practice-level .level-dot {
+  flex: none;
+}
+
+/* the level in the text's ink, what it asks after it in the heading's own */
+.practice-level-name {
+  color: var(--text);
 }
 
 /* the list is not a scroller of its own: inside the scrolling dialog it
    would be a scroll inside a scroll, and a thumb reaching for the harder
    techniques would stall in the easier ones */
 .practice-rows {
-  list-style: none;
-  margin: 0 0 6px;
-  padding: 0;
+  container: practice-rows / inline-size;
 }
 
+/* a row by the menu's measures: the name, and under it one line, how often
+   puzzles need it; the player's standing with it a tag at the end of the
+   name's line; the act at the right, over both lines. The row is as high
+   as its words (58 px): the act's 44 px reach past them into its padding */
 .practice-row {
+  position: relative;
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'name play go'
+    'freq freq go';
   align-items: center;
-  gap: 8px;
-  padding: 5px 0;
-  border-bottom: 1px solid rgba(128, 128, 160, 0.15);
-  font-size: 13.5px;
+  column-gap: var(--gap-2);
+  min-height: 48px;
+  padding: 10px var(--gap-3);
+}
+
+.practice-name {
+  grid-area: name;
+  min-width: 0;
+  font-size: var(--size-name);
+  line-height: 20px;
+}
+
+/* the name is the way into the technique's theory, and so is the row
+   around it, as a row of the menu is its level's button: the link's reach
+   is the whole row (the act stands over it), its look the name alone */
+.practice-name .learn-link {
+  color: var(--text);
+  font-weight: 700;
+  text-align: left;
+  /* (a hair's line under a bold name, not the bold's own) */
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.practice-name .learn-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* the player's standing: the menu's tag, the quiet ✓ in it once the
+   technique is learned, then the finds, the player's own and a hint's */
+.practice-play {
+  grid-area: play;
+  align-self: start;
+  position: relative;
+  display: inline-flex;
+  gap: var(--gap-1);
+  margin-top: 2px;
+  padding: 0 6px;
+  border: 1px solid rgba(128, 128, 160, 0.45);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 /* the quiet ✓: information, not a grade */
 .practice-mark {
-  text-align: center;
   color: var(--accent-text);
-  font-size: 12px;
 }
 
-.practice-name {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.practice-name .learn-link {
-  text-align: left;
-  font-weight: 600;
+/* the tag's words, "unaided" and "hinted", where the row has the width for
+   them; on a phone the figures stand alone and the words are spoken, not
+   seen (what the figures are is said once, under the list) */
+@container practice-rows (max-width: 519.98px) {
+  .practice-words {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .practice-freq {
-  font-size: 11.5px;
+  grid-area: freq;
+  min-width: 0;
   color: var(--muted);
+  font-size: var(--size-line);
+  line-height: 18px;
+  text-wrap: pretty;
 }
 
 /* needed in fewer than 1 puzzle in 100: said, not hidden */
@@ -8615,35 +8849,52 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   display: inline-block;
   margin-left: 6px;
   padding: 0 5px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
+  border: 1px solid rgba(128, 128, 160, 0.45);
   border-radius: 999px;
-  font-size: 10.5px;
-  line-height: 1.25;
-  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: 16px;
+  vertical-align: 1px;
 }
 
-.practice-play {
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
+/* the act: the menu's quiet pill (Surprise me's), 32 px high in a target
+   of 44, one look in every row: the list has no single main act */
 .practice-go {
+  grid-area: go;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -3px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.practice-go-face {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
-  background: var(--bg-soft);
-  color: var(--text);
-  cursor: pointer;
-  font-size: 12.5px;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: var(--size-line);
+  font-weight: 600;
+  line-height: 18px;
   white-space: nowrap;
 }
 
-.practice-go:hover {
-  border-color: var(--accent);
+@media (hover: hover) {
+  .practice-go:hover .practice-go-face {
+    border-color: var(--accent);
+  }
 }
 
 .practice-go .pool-dot {
@@ -8651,53 +8902,81 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   height: 6px;
 }
 
-/* the techniques that cannot be practised: one closed fold */
+/* the techniques that cannot be practised: one box that opens, its name a
+   row of the list's height */
 .practice-unlisted {
-  margin: 14px 0 0;
-  font-size: 13px;
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
 }
 
 .practice-unlisted summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-3);
+  min-height: 48px;
+  padding: 10px var(--gap-3);
+  border-radius: var(--box-radius);
+  font-size: var(--size-name);
+  font-weight: 700;
+  line-height: 20px;
+  text-wrap: balance;
+  list-style: none;
   cursor: pointer;
-  color: var(--accent-text);
-  padding: 4px 0;
+}
+
+.practice-unlisted summary::-webkit-details-marker {
+  display: none;
+}
+
+.practice-unlisted summary:focus-visible {
+  outline-offset: -2px;
+}
+
+/* open or closed: a small arrow at the row's end */
+.practice-unlisted summary::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 var(--gap-1) 3px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.practice-unlisted[open] summary::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
 }
 
 .practice-unlisted ul {
-  margin: 6px 0 0;
-  padding: 0 0 0 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--gap-3) var(--gap-3);
   color: var(--muted);
-  line-height: 1.5;
+  font-size: var(--size-line);
+  line-height: 18px;
 }
 
 .practice-unlisted li {
-  margin-bottom: 4px;
+  max-width: 36em;
+  text-wrap: pretty;
+}
+
+.practice-unlisted li + li {
+  margin-top: var(--gap-2);
 }
 
 .practice-unlisted .learn-link {
+  color: var(--text);
   font-weight: 600;
 }
 
-/* the way down to the record, under the intro */
-.practice-jump {
-  margin: -2px 0 4px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.practice-jump .learn-link {
-  font-size: inherit;
-}
-
-/* the record is a part of its own, not one more level: a rule above it and
-   a heading in the text's own colour, where the levels' leads are small
-   grey capitals */
+/* the record: a part of its own under the menu's heading, its table the
+   hand's box */
 .practice-record-head {
-  margin: 26px 0 6px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(128, 128, 160, 0.3);
-  font-size: 15px;
-  color: var(--text);
   scroll-margin-top: 0;
 }
 
@@ -8705,61 +8984,60 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   outline: none;
 }
 
+.new-note.practice-none {
+  margin-top: 0;
+}
+
 .practice-record {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
+  overflow: hidden;
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  border-spacing: 0;
+  background: var(--bg-soft);
+  font-size: var(--size-line);
+  line-height: 20px;
 }
 
 .practice-record th,
 .practice-record td {
+  padding: 10px var(--gap-3);
   text-align: left;
-  padding: 5px 6px;
-  border-bottom: 1px solid rgba(128, 128, 160, 0.15);
+  font-variant-numeric: tabular-nums;
 }
 
 .practice-record th {
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  padding-top: var(--gap-2);
+  padding-bottom: var(--gap-2);
   color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
-/* on a phone the record goes under the name, in a second row of its own:
-   every item placed by hand, so no browser has to guess */
+.practice-record td {
+  border-top: 1px solid rgba(128, 128, 160, 0.2);
+}
+
+/* the level: its dot and its name, as a row of the menu's list */
+.practice-record td:first-child {
+  font-size: var(--size-name);
+  font-weight: 700;
+}
+
+.practice-record .level-dot {
+  display: inline-block;
+  margin-right: var(--gap-2);
+}
+
+/* the record's five columns do not fit a phone (a level's name and a word
+   like Unassisted, in a wider font than Inter, are more than 320 px
+   leaves): a row of the box per level, its name on a line of its own and
+   the four figures under it, two by two, each with its column's name. The
+   header row stays for screen readers only */
 @media (max-width: 480px) {
-  .practice-row {
-    grid-template-columns: 16px minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    row-gap: 2px;
-  }
-
-  .practice-mark {
-    grid-row: 1 / span 2;
-    grid-column: 1;
-  }
-
-  .practice-name {
-    grid-row: 1;
-    grid-column: 2;
-  }
-
-  .practice-play {
-    grid-row: 2;
-    grid-column: 2;
-    white-space: normal;
-  }
-
-  .practice-go {
-    grid-row: 1 / span 2;
-    grid-column: 3;
-  }
-
-  /* the record's five columns do not fit a phone (a level's name and a
-     word like Unassisted, in a wider font than Inter, are more than 320 px
-     leaves): a block per level, its badge on a line of its own and the
-     four figures under it, two by two, each with its column's name. The
-     header row stays for screen readers only */
   .practice-record thead {
     position: absolute;
     width: 1px;
@@ -8777,27 +9055,29 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   .practice-record tr {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px 12px;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(128, 128, 160, 0.15);
+    gap: 0 var(--gap-3);
+    padding: 10px var(--gap-3);
+  }
+
+  .practice-record tr + tr {
+    border-top: 1px solid rgba(128, 128, 160, 0.2);
   }
 
   .practice-record td {
     padding: 0;
-    border: none;
-    font-variant-numeric: tabular-nums;
+    border: 0;
+    line-height: 18px;
   }
 
   .practice-record td:first-child {
     grid-column: 1 / -1;
-    margin-bottom: 3px;
+    line-height: 20px;
   }
 
   .practice-record td[data-label]::before {
     content: attr(data-label);
     margin-right: 6px;
     color: var(--muted);
-    font-size: 12px;
   }
 }
 
@@ -8835,18 +9115,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   margin: 0;
   font-size: 13px;
   color: var(--muted);
-}
-
-/* Learn is one place with two halves: the practice list and the theory.
-   Both dialogs carry this switch at the top */
-.hub-tabs {
-  margin-bottom: 12px;
-}
-
-.hub-tabs button {
-  flex: 1;
-  padding: 8px 4px;
-  white-space: nowrap;
 }
 
 /* Why sudokUI?'s two tabs, Learn's row (SettingsInfo.tsx WhyDialog): on a
@@ -9057,13 +9325,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 :root[data-theme='christmas'] ::placeholder {
   color: var(--muted);
   opacity: 1;
-}
-
-/* the practice list's Practice: no slab of its own on this night, only
-   its edge */
-:root[data-theme='christmas'] .practice-go {
-  border: 1px solid var(--edge);
-  background: none;
 }
 
 /* the solution path's range chip is a button: its edge the controls' own,

@@ -4,7 +4,8 @@
 // that cannot be practised, and why; then the player's record by level and
 // the daily streak (src/content/practiceList.ts, src/state/stats.ts). No
 // course: nothing is "next", nothing is held back. The record is kept on
-// the device only.
+// the device only. Drawn by the New game menu's hand: a level is one of
+// its headings over one box of rows (docs/learn.md, "Practice").
 import React, { useLayoutEffect, useRef } from 'react';
 import { Modal } from './Dialogs';
 import { useStats, dailyStreak } from '../state/stats';
@@ -117,15 +118,37 @@ export function PracticeDialog({
     </button>
   );
 
+  /**
+   * "3 unaided · 1 hinted" as one sentence of the language, its figures
+   * and its dot always shown and its words too where the row has the
+   * width: on a phone the tag is "3 · 1", and the words stay for a screen
+   * reader (styles.css, .practice-words; what the figures are is said
+   * once, under the list)
+   */
+  const standing = (unaided: number, hinted: number) =>
+    t('{n} unaided · {h} hinted')
+      .split(/\{(\w+)\}/)
+      .map((part, i) =>
+        i % 2 === 1 ? (
+          <React.Fragment key={i}>{part === 'n' ? unaided : part === 'h' ? hinted : `{${part}}`}</React.Fragment>
+        ) : (
+          part.split(/(\s*·\s*)/).map((piece, j) =>
+            j % 2 === 1 ? (
+              <React.Fragment key={`${i}.${j}`}> · </React.Fragment>
+            ) : (
+              piece && (
+                <span key={`${i}.${j}`} className="practice-words">
+                  {piece}
+                </span>
+              )
+            )
+          )
+        )
+      );
+
   return (
-    <Modal title={t('Learn')} onClose={onClose} wide>
+    <Modal title={t('Learn')} onClose={onClose} wide className="learn-dialog">
       <HubTabs active="practice" onTheory={() => learn({ tab: 'techniques' })}>
-      <p className="dialog-note">
-        {t(
-          'Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. One find is enough, and any example on the board counts. They are in the order puzzles need them; ✓ marks the ones you have used on your own at least {n} times.',
-          { n: LEARNED_AT }
-        )}
-      </p>
       {/* the record is what brings a player back, and it is 61 rows down:
           one quiet way to it from the top, with the streak once it is two
           days or more (as the win screen says it) */}
@@ -143,38 +166,48 @@ export function PracticeDialog({
           </button>
         </p>
       )}
+      {/* a level is one of the New game menu's headings, with the level's
+          dot, over one box of rows, as the menu's list of levels is */}
       {sections.map(({ level, rows }) => (
-        <section key={level} className="practice-section">
-          <h4 className="setting-group">
-            <span className={`level-badge level-${level.toLowerCase()}`}>{t.level(level)}</span> {bandWords.leads[level as Level]}
+        <section key={level} className="practice-section" data-level={level}>
+          <h4 className="new-heading practice-level">
+            <span className="level-dot" aria-hidden="true" />
+            <span className="practice-level-name">{t.level(level)}</span>
+            <span className="practice-lead">{bandWords.leads[level as Level]}</span>
           </h4>
           <ul className="practice-rows">
             {rows.map((r) => {
               const ready = poolSize(techKey(r.tech)) > 0;
+              const touched = r.unaided > 0 || r.hinted > 0;
               return (
-                <li key={r.tech} className={`practice-row${r.learned ? ' learned' : ''}${r.unaided || r.hinted ? '' : ' untouched'}`}>
-                  <span className="practice-mark" aria-hidden="true">
-                    {r.learned ? '✓' : ''}
-                  </span>
-                  <span className="practice-name">
-                    {theory(r.tech)}
-                    <span className="practice-freq">
-                      {frequencyText(t, r.tech)}
-                      {r.rare && <span className="practice-rare">{t('rare||a technique few puzzles need')}</span>}
+                <li key={r.tech} className={`practice-row${r.learned ? ' learned' : ''}${touched ? '' : ' untouched'}`}>
+                  <span className="practice-name">{theory(r.tech)}</span>
+                  {/* the player's standing with it, a tag at the end of the name's line; a technique never met has none */}
+                  {touched && (
+                    <span className="practice-play">
+                      {r.learned && (
+                        <span className="practice-mark" aria-hidden="true">
+                          ✓
+                        </span>
+                      )}
+                      <span>{standing(r.unaided, r.hinted)}</span>
                     </span>
-                  </span>
-                  <span className="practice-play">
-                    {r.unaided || r.hinted ? t('{n} unaided · {h} hinted', { n: r.unaided, h: r.hinted }) : t('not yet')}
+                  )}
+                  <span className="practice-freq">
+                    {frequencyText(t, r.tech)}
+                    {r.rare && <span className="practice-rare">{t('rare||a technique few puzzles need')}</span>}
                   </span>
                   <button
-                    className="ghost practice-go"
+                    className="practice-go"
                     onClick={() => onPractice(r.tech)}
                     // 61 buttons a screen reader would otherwise all call "Practice"
                     aria-label={t('Practice {tech}||the practice list button, read out', { tech: t.tech(r.tech) })}
                     title={ready ? t('a puzzle is ready and starts instantly') : undefined}
                   >
-                    {t('Practice')}
-                    {ready && <span className="pool-dot" aria-hidden="true" />}
+                    <span className="practice-go-face">
+                      {t('Practice')}
+                      {ready && <span className="pool-dot" aria-hidden="true" />}
+                    </span>
                   </button>
                 </li>
               );
@@ -182,6 +215,17 @@ export function PracticeDialog({
           </ul>
         </section>
       ))}
+      {/* what the list is, under it, as the menu's notes stand under its list of levels */}
+      <div className="new-foot">
+        <p className="new-note">
+          {t('Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. One find is enough, and any example on the board counts.')}
+        </p>
+        <p className="new-note">
+          {t('The figures by a name are your finds of it, on your own · from a hint; ✓ marks the ones you have used on your own at least {n} times.', {
+            n: LEARNED_AT
+          })}
+        </p>
+      </div>
       <details className="practice-unlisted">
         <summary>{t('Not practisable, and why')}</summary>
         <ul>
@@ -190,11 +234,11 @@ export function PracticeDialog({
           ))}
         </ul>
       </details>
-      <h4 className="practice-record-head" ref={record} tabIndex={-1}>
+      <h4 className="new-heading practice-record-head" ref={record} tabIndex={-1}>
         {t('Your record')}
       </h4>
       {played.length === 0 && !streak ? (
-        <p className="dialog-note">{t('No finished games yet. Your solves by level, best times and the daily streak will show here.')}</p>
+        <p className="new-note practice-none">{t('No finished games yet. Your solves by level, best times and the daily streak will show here.')}</p>
       ) : (
         <>
           {/* the roles spelled out: on a phone the table is laid out as blocks
@@ -213,9 +257,10 @@ export function PracticeDialog({
               {played.map((l) => {
                 const b = bands[l]!;
                 return (
-                  <tr key={l} role="row">
+                  <tr key={l} role="row" data-level={l}>
                     <td role="cell">
-                      <span className={`level-badge level-${l.toLowerCase()}`}>{t.level(l)}</span>
+                      <span className="level-dot" aria-hidden="true" />
+                      {t.level(l)}
                     </td>
                     {/* each figure carries its column's name, which a phone shows beside it */}
                     <td role="cell" data-label={t('Solves')}>{b.solves}</td>
@@ -227,7 +272,11 @@ export function PracticeDialog({
               })}
             </tbody>
           </table>
-          <p className="dialog-note">
+        </>
+      )}
+      <div className="new-foot">
+        {(played.length > 0 || streak > 0) && (
+          <p className="new-note">
             🔥{' '}
             {/* each count agrees its own word, so four whole sentences */}
             {t(
@@ -241,9 +290,9 @@ export function PracticeDialog({
               { n: streak, solved: dailyDays.length }
             )}
           </p>
-        </>
-      )}
-      <p className="dialog-note">{t('This record is kept only on this device.')}</p>
+        )}
+        <p className="new-note">{t('This record is kept only on this device.')}</p>
+      </div>
       </HubTabs>
     </Modal>
   );

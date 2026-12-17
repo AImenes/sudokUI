@@ -881,6 +881,42 @@ const TAB_LABELS: Record<LearnTab, string> = {
   rating: msg('HoDoKu rating')
 };
 
+/**
+ * Theory's row of tabs scrolls sideways where the five do not fit: the
+ * chosen tab is brought into sight, with room for its neighbour to show
+ * that there is one, by the row's own scroll (scrollIntoView would scroll
+ * the dialog too), and the row says at which ends more tabs wait, for the
+ * stylesheet to fade those ends (styles.css, .learn-tabs[data-more]).
+ * Returns the ref of the row's frame.
+ */
+function useTabsInSight(chosen: LearnTab) {
+  const frame = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = frame.current?.firstElementChild as HTMLElement | null;
+    if (!row) return;
+    const mark = () => {
+      const more = row.scrollWidth - row.clientWidth;
+      row.dataset.more = [row.scrollLeft > 1 && 'start', row.scrollLeft < more - 1 && 'end'].filter(Boolean).join(' ');
+    };
+    const tab = row.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (tab) {
+      const peek = 32;
+      const left = tab.offsetLeft;
+      const right = left + tab.offsetWidth;
+      if (left - peek < row.scrollLeft) row.scrollLeft = Math.max(0, left - peek);
+      else if (right + peek > row.scrollLeft + row.clientWidth) row.scrollLeft = right + peek - row.clientWidth;
+    }
+    mark();
+    row.addEventListener('scroll', mark, { passive: true });
+    window.addEventListener('resize', mark);
+    return () => {
+      row.removeEventListener('scroll', mark);
+      window.removeEventListener('resize', mark);
+    };
+  }, [chosen]);
+  return frame;
+}
+
 /** the guide under the switch between Practice and Theory, where the dialog has the switch: the Theory tab's panel */
 function UnderHub({ hub, children }: { hub?: { onPractice: () => void }; children: React.ReactNode }) {
   return hub ? (
@@ -1003,6 +1039,7 @@ export function LearnDialog({
 
   const tabs = Object.keys(TAB_LABELS) as LearnTab[];
   const tabRow = useTabRow(tabs, tab, switchTab);
+  const tabsRule = useTabsInSight(tab);
   return (
     <Modal
       title={t('Learn')}
@@ -1013,6 +1050,7 @@ export function LearnDialog({
         return true;
       }}
       wide
+      className="learn-dialog"
     >
       <TermPeekContext.Provider value={{ ...peekApi, activeAnchor: peek?.anchor, cardId: peekCardId }}>
       <div ref={body} lang={lt.lang}>
@@ -1023,20 +1061,20 @@ export function LearnDialog({
           </TermPeekContext.Provider>
         )}
         <UnderHub hub={hub}>
-        <div className="segmented learn-tabs" {...tabRow.row}>
-          {tabs.map((value) => (
-            <button
-              key={value}
-              {...tabRow.tab(value)}
-              aria-label={nameIfBroken(t(TAB_LABELS[value]))}
-              className={tab === value ? 'active' : ''}
-              onClick={() => switchTab(value)}
-            >
-              {softHyphens(t(TAB_LABELS[value]))}
-            </button>
-          ))}
+        {/* Theory's pages: a line of words under the switch, the chosen
+            one underlined, on a rule from edge to edge. Where the five do
+            not fit (a phone) the row scrolls sideways, the chosen tab kept
+            in sight (useTabsInSight) */}
+        <div className="learn-tabs-rule" ref={tabsRule}>
+          <div className="learn-tabs" {...tabRow.row}>
+            {tabs.map((value) => (
+              <button key={value} {...tabRow.tab(value)} aria-label={nameIfBroken(t(TAB_LABELS[value]))} onClick={() => switchTab(value)}>
+                {softHyphens(t(TAB_LABELS[value]))}
+              </button>
+            ))}
+          </div>
         </div>
-        <div {...tabRow.panel}>
+        <div className="learn-panel" {...tabRow.panel}>
         {from && from !== tab && (
           <button className="learn-link learn-back" aria-label={nameIfBroken(t(TAB_LABELS[from]))} onClick={() => switchTab(from)}>
             ← {softHyphens(t(TAB_LABELS[from]))}
