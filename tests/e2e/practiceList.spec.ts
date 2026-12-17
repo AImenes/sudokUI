@@ -7,7 +7,10 @@
  * fold with their reasons, and the player's record at the bottom with a
  * way down to it from the top; every old way in opens it, and back from
  * Theory it opens where it was left; in English, Norwegian and Spanish, at
- * 320, 390 and 1280 px. Run with `npm run test:e2e` after `npm run build`.
+ * 320, 390 and 1280 px. How it is drawn (a level's heading over one box of
+ * rows, the tag of the player's standing) is docs/learn.md and
+ * tests/e2e/learnLook.spec.ts. Run with `npm run test:e2e` after
+ * `npm run build`.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -133,10 +136,14 @@ for (const lang of LANGS) {
         const says = figures.map((f) => /^fewer than/.test(f) || Number((/^1 in ([\d,]+) puzzles$/.exec(f)?.[1] ?? '0').replace(/,/g, '')) > 100);
         expect(says).toEqual(labelled);
       }
-      // each row: how often, the player's own record, and a Practice button
-      // whose name says which technique, for a screen reader
+      // each row: how often, and a Practice button whose name says which
+      // technique, for a screen reader; the player's own record is a tag,
+      // and a new player has none on any row: a technique never met says
+      // so by having no tag, not 61 times in words
       await expect(rows.locator('.practice-freq')).toHaveCount(61);
-      await expect(rows.locator('.practice-play')).toHaveText(Array(61).fill(lang.notYet));
+      await expect(rows.locator('.practice-play')).toHaveCount(0);
+      await expect(dialog.locator('.practice-row.untouched')).toHaveCount(61);
+      expect(await dialog.innerText()).not.toContain(lang.notYet);
       const go = rows.locator('.practice-go');
       await expect(go).toHaveText(Array(61).fill(lang.practice));
       expect(await go.evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')))).toEqual(
@@ -149,7 +156,7 @@ for (const lang of LANGS) {
       const text = await dialog.innerText();
       for (const gone of lang.gone) expect(text).not.toMatch(gone);
       for (const mark of ['▶', '○', '◐']) expect(text).not.toContain(mark);
-      await expect(dialog.locator('.practice-mark')).toHaveText(Array(61).fill(''));
+      await expect(dialog.locator('.practice-mark')).toHaveCount(0);
       await expect(dialog.locator('.path-summary, .tech-score, .practice-btns, button[disabled]')).toHaveCount(0);
     });
 
@@ -265,7 +272,7 @@ for (const lang of LANGS) {
       // scrolled to the record, which holds the solve just made
       await expect(dialog.locator('.practice-record-head')).toBeInViewport();
       await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(1);
-      // and at the top, under the intro, the way down to it (no streak
+      // and at the top, under the switch, the way down to it (no streak
       // yet: the solve was not a daily)
       await dialog.evaluate((d) => (d.scrollTop = 0));
       const jump = dialog.locator('.practice-jump');
@@ -307,14 +314,36 @@ test.describe('the practice list with a record', () => {
     await open(page);
     const dialog = await openList(page, LANGS[0]);
     const row = (t: Tech) => dialog.locator('.practice-row', { has: page.locator('.learn-link', { hasText: new RegExp(`^${TECHS[t].name}$`) }) });
-    await expect(row('NAKED_SINGLE').locator('.practice-mark')).toHaveText('✓');
-    await expect(row('HIDDEN_SINGLE').locator('.practice-mark')).toHaveText('✓');
-    await expect(row('X_WING').locator('.practice-mark')).toHaveText('');
-    await expect(row('XY_WING').locator('.practice-mark')).toHaveText('');
-    await expect(dialog.locator('.practice-mark', { hasText: '✓' })).toHaveCount(2);
-    await expect(row('HIDDEN_SINGLE').locator('.practice-play')).toHaveText('3 unaided · 1 hinted');
+    // the standing is a tag at the end of the name's line: the ✓ in it
+    // where the technique is learned, then the finds, in one sentence
+    await expect(row('NAKED_SINGLE').locator('.practice-play .practice-mark')).toHaveText('✓');
+    await expect(row('HIDDEN_SINGLE').locator('.practice-play .practice-mark')).toHaveText('✓');
+    await expect(row('X_WING').locator('.practice-mark')).toHaveCount(0);
+    await expect(row('XY_WING').locator('.practice-mark')).toHaveCount(0);
+    await expect(dialog.locator('.practice-mark')).toHaveCount(2);
+    await expect(dialog.locator('.practice-play')).toHaveCount(4);
+    await expect(dialog.locator('.practice-row.untouched')).toHaveCount(57);
+    await expect(row('NAKED_SINGLE').locator('.practice-play')).toHaveText('✓40 unaided · 0 hinted');
+    await expect(row('HIDDEN_SINGLE').locator('.practice-play')).toHaveText('✓3 unaided · 1 hinted');
     await expect(row('XY_WING').locator('.practice-play')).toHaveText('0 unaided · 2 hinted');
     await expect(row('X_WING').locator('.practice-play')).toHaveText('2 unaided · 1 hinted');
+    // (the ✓ is for the eyes: a screen reader hears the sentence)
+    await expect(row('HIDDEN_SINGLE').locator('.practice-mark')).toHaveAttribute('aria-hidden', 'true');
+    // on a wide window the tag's words are seen; it stands on the name's
+    // line, between the name and the act, and the row has two lines
+    const placed = await row('HIDDEN_SINGLE').evaluate((r) => {
+      const box = (sel: string) => r.querySelector(sel)!.getBoundingClientRect();
+      const [name, tag, freq, go, words] = ['.practice-name', '.practice-play', '.practice-freq', '.practice-go', '.practice-words'].map(box);
+      return {
+        onNameLine: tag.top >= name.top && tag.bottom <= name.bottom,
+        afterName: tag.left >= name.right,
+        beforeAct: Math.round(go.left - tag.right),
+        lineUnder: freq.top >= name.bottom,
+        wordsSeen: words.width > 20,
+        height: r.clientHeight
+      };
+    });
+    expect(placed).toEqual({ onNameLine: true, afterName: true, beforeAct: 8, lineUnder: true, wordsSeen: true, height: 58 });
     // the record: a row per level played, and the daily line
     await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(2);
     await expect(dialog.locator('.practice-record tbody tr').first()).toContainText('3:21');
@@ -331,9 +360,11 @@ test.describe('the practice list with a record', () => {
     await expect(dialog.locator('.practice-record-head')).not.toBeInViewport();
     await jump.getByRole('button', { name: 'Your record' }).click();
     await expect(dialog.locator('.practice-record-head')).toBeInViewport();
-    expect(await dialog.locator('.practice-record-head').evaluate((h) => getComputedStyle(h).borderTopStyle)).toBe('solid');
+    // the record is a part of its own: the New game menu's heading, a part's distance from the fold over it
+    expect(await dialog.locator('.practice-record-head').evaluate((h) => [getComputedStyle(h).fontSize, getComputedStyle(h).textTransform, getComputedStyle(h).marginTop, h.getBoundingClientRect().height])).toEqual(['11px', 'uppercase', '24px', 32]);
     // nothing in the list is dimmed below its muted ink
-    expect(await dialog.locator('.practice-row.untouched .practice-play').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    expect(await dialog.locator('.practice-row.untouched .practice-freq').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    expect(await dialog.locator('.practice-row.untouched').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   });
 });
 
@@ -362,7 +393,7 @@ const misfits = (dialog: Locator) =>
         });
       });
     }
-    for (const el of modal.querySelectorAll<HTMLElement>('.practice-unlisted li, .practice-record, .hub-tabs, .practice-section h4, .dialog-note, .practice-jump, .practice-record-head')) {
+    for (const el of modal.querySelectorAll<HTMLElement>('.practice-unlisted li, .practice-record, .hub-tabs, .practice-section h4, .dialog-note, .new-note, .practice-jump, .practice-record-head')) {
       const r = el.getBoundingClientRect();
       if (r.right > right + 0.5) out.push(`${el.className || el.tagName} sticks out by ${Math.round(r.right - right)} px`);
     }

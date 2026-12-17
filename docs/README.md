@@ -163,6 +163,9 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   win screen, Why not?, and Learn's practice list (the owner's decision
   of 1 December 2026: one list of every technique that can be practised,
   no course, the record at the bottom).
+- [learn.md](learn.md): Learn as it is drawn, Practice and Theory, by
+  the New game menu's hand: the top's two rows, a level's box of rows, the
+  techniques' cards, the reading pages' rhythm, and what was cut or moved.
 - [frequency.md](frequency.md): how often each technique is needed (the
   "1 in N puzzles" figures and the practice list's "rare"): what is
   counted, the two scripts, and the fresh measure of 1 December 2026

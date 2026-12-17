@@ -1653,12 +1653,12 @@ test.describe('phone, 390 x 844', () => {
     await expect(dialog.getByRole('tab', { name: 'Glossary' })).toBeVisible();
     await dialog.getByRole('tab', { name: /Practice/ }).click();
     await selected(/Practice/);
-    // the list's rows on a phone: the record sits inside its row, and
-    // the rows do not overlap
+    // the list's rows on a phone: the line under the name sits inside its
+    // row, and the rows do not overlap
     const rows = dialog.locator('.practice-section .practice-row');
     for (let i = 0; i < 4; i++) {
       const row = (await rows.nth(i).boundingBox())!;
-      const play = (await rows.nth(i).locator('.practice-play').boundingBox())!;
+      const play = (await rows.nth(i).locator('.practice-freq').boundingBox())!;
       expect(play.y + play.height).toBeLessThanOrEqual(row.y + row.height + 1);
       if (i) {
         const prev = (await rows.nth(i - 1).boundingBox())!;

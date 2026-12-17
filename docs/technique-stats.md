@@ -109,12 +109,14 @@ Nothing leaves the device.
 - **The practice list** (Learn → Practice; the Learn button in the menu
   row opens it, `src/ui/Practice.tsx`, `src/content/practiceList.ts`):
   every technique that can be practised (the 61 of `PRACTICE_TECHS`), by
-  level with the level's badge and lead, each level's techniques in the
-  order the solver needs them. A row is the technique's name (a link to
-  its Theory page), how often puzzles need it, the player's own record of
-  it ("2 unaided · 1 hinted", or "not yet") and Practice; a green dot on
-  Practice says a puzzle is ready and starts at once; a screen reader
-  hears "Practice X-Wing", not 61 times "Practice". A technique fewer
+  level under the level's dot, name and lead, each level's techniques in
+  the order the solver needs them, drawn by the New game menu's hand
+  ([learn.md](learn.md)). A row is the technique's name (a link to its
+  Theory page), how often puzzles need it, the player's own record of it
+  as a tag ("2 unaided · 1 hinted", "2 · 1" on a phone; none for a
+  technique never met) and Practice; a green dot on Practice says a
+  puzzle is ready and starts at once; a screen reader hears "Practice
+  X-Wing", not 61 times "Practice". A technique fewer
   than 1 puzzle in 100 needs carries a small "rare" label (`RARE_BELOW`):
   said, never hidden. The label goes by the figure the row shows, so
   "1 in 100 puzzles" (Unique Rectangle Type 4, 1 in 101 rounded to two
@@ -124,8 +126,8 @@ Nothing leaves the device.
   the end, "Not practisable, and why", one line each with its reason.
   Below it, the record: solves, unassisted solves, best and average time
   per level, and the daily streak, the part that brings a player back,
-  under a rule of its own. It is 61 rows down, so a line under the intro
-  leads to it ("🔥 Daily streak: 5 days · Your record ↓", or just "Your
+  under a heading of its own. It is 61 rows down, so a line under the
+  switch leads to it ("🔥 Daily streak: 5 days · Your record ↓", or just "Your
   record ↓"; shown once there is a record), and the win screen's "Your
   record" opens the list there. Back from a technique's Theory page by
   the Practice tab, the list opens where it was left; from the menu, at
