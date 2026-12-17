@@ -6895,14 +6895,14 @@ kbd {
   width: min(380px, calc(100vw - 16px));
   max-height: calc(100vh - 16px);
   overflow: auto;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
+  padding: var(--gap-3);
+  border-radius: var(--box-radius);
+  border: 1px solid var(--box-edge);
   background: var(--bg-soft);
   color: var(--text);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-  font-size: 13.5px;
-  line-height: 1.55;
+  font-size: var(--size-line);
+  line-height: 20px;
   text-align: left;
   -webkit-user-select: text;
   user-select: text;
@@ -6910,19 +6910,21 @@ kbd {
 }
 
 .term-peek p {
-  margin: 4px 0 0;
+  margin: var(--gap-1) 0 0;
 }
 
 /* in the popover, the see-also list on a line of its own */
 .term-peek .learn-see {
   display: block;
-  margin-top: 6px;
+  margin-top: var(--gap-2);
 }
 
 .term-peek-head {
   color: var(--text);
-  font-weight: 650;
-  font-size: 14px;
+  font-weight: 700;
+  font-size: var(--size-name);
+  line-height: 20px;
+  text-align: left;
   text-decoration: none;
 }
 
@@ -6941,325 +6943,6 @@ kbd {
   .term-peek {
     animation: none;
   }
-}
-
-.learn-search {
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: 9px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
-  background: var(--bg-soft);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-}
-
-.learn-search:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.learn-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.learn-chips button {
-  padding: 4px 10px;
-  border-radius: 20px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.28));
-  background: none;
-  color: var(--muted);
-  font-size: 12.5px;
-  cursor: pointer;
-}
-
-.learn-chips button:hover {
-  color: var(--text);
-  border-color: var(--accent);
-}
-
-.learn-group h4 {
-  margin: 22px 0 2px;
-  font-size: 15px;
-  scroll-margin-top: 8px;
-}
-
-.learn-cat-note {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.learn-tech {
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.2));
-  border-radius: 10px;
-  background: var(--bg-soft);
-  margin-bottom: 6px;
-  scroll-margin-top: 8px;
-}
-
-.learn-tech.focus,
-.learn-glossary .focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-.learn-tech summary {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 2px 8px;
-  padding: 10px 12px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.learn-tech summary::-webkit-details-marker {
-  display: none;
-}
-
-.learn-tech summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  border-radius: 10px;
-}
-
-.learn-name {
-  font-weight: 650;
-  font-size: 14.5px;
-}
-
-.learn-name::before {
-  content: '▸';
-  display: inline-block;
-  width: 14px;
-  color: var(--muted);
-  transition: transform 0.12s;
-}
-
-.learn-tech[open] .learn-name::before {
-  transform: rotate(90deg);
-}
-
-.learn-mark {
-  color: var(--muted);
-}
-
-.learn-tech .level-badge {
-  font-size: 12px;
-  padding: 2px 8px;
-}
-
-/* a comfortable measure for reading, however wide the dialog */
-.learn-what,
-.learn-body p,
-.learn-glossary dd,
-.learn-points dd,
-.learn-lead,
-.learn-cat-note {
-  max-width: 68ch;
-}
-
-/* the technique's rating cost, the same chip as in Scan and the solve path */
-.learn-score {
-  min-width: 44px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--tint-bg, var(--sel-bg));
-  color: var(--text);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.learn-what {
-  grid-column: 1 / -1;
-  padding-left: 14px;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-.learn-body {
-  padding: 2px 12px 12px 26px;
-  border-top: 1px solid rgba(128, 128, 160, 0.16);
-}
-
-.learn-body p {
-  margin: 10px 0 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-}
-
-.learn-label {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-}
-
-.learn-body .learn-aka,
-.learn-aka {
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 400;
-}
-
-.learn-body .hint-actions {
-  margin-top: 12px;
-  align-items: center;
-}
-
-.learn-example {
-  margin: 12px 0 0;
-}
-
-.learn-example img {
-  display: block;
-  width: 100%;
-  max-width: 420px;
-  height: auto;
-  border-radius: 8px;
-  margin-top: 4px;
-}
-
-.learn-example figcaption {
-  margin-top: 8px;
-  font-size: 13.5px;
-  line-height: 1.55;
-  max-width: 68ch;
-  -webkit-user-select: text;
-  user-select: text;
-}
-
-.learn-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 14px;
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-
-/* its swatches are drawn inline like the diagram's marks (boardSvg.ts swatchStyle) */
-.learn-legend i {
-  display: inline-block;
-  box-sizing: border-box;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 5px;
-  vertical-align: -1px;
-}
-
-.learn-example .learn-link {
-  margin-top: 6px;
-  font-size: 13px;
-}
-
-/* the candidates earlier steps removed (src/content/earlier.ts): a line, the rest folded */
-.learn-earlier p {
-  margin: 0 0 4px;
-}
-
-/* a technique's name wraps as the words round it do: kept whole, a long
-   name ran past the caption at 320 px ("Candidatos bloqueados
-   (reclamante)"). An opening bracket stays with the word after it */
-.learn-earlier .learn-link {
-  margin-top: 0;
-  font-size: inherit;
-}
-
-.learn-earlier details {
-  margin: 0 0 6px;
-}
-
-/* not a technique's own summary (.learn-tech summary): a plain line with a small arrow of its own */
-.learn-example .learn-earlier summary {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  cursor: pointer;
-  list-style: none;
-  color: var(--accent-text);
-}
-
-.learn-example .learn-earlier summary::-webkit-details-marker {
-  display: none;
-}
-
-.learn-example .learn-earlier summary::before {
-  content: '▸ ';
-}
-
-.learn-example .learn-earlier details[open] > summary::before {
-  content: '▾ ';
-}
-
-.learn-earlier ul {
-  margin: 2px 0 0;
-  padding-left: 20px;
-}
-
-.learn-permalink {
-  color: var(--muted);
-  font-size: 12.5px;
-  text-decoration: none;
-}
-
-.learn-permalink:hover {
-  color: var(--accent);
-}
-
-.learn-glossary {
-  margin: 0;
-}
-
-.learn-glossary > div {
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  scroll-margin-top: 8px;
-}
-
-.learn-glossary dt {
-  font-weight: 650;
-  font-size: 14.5px;
-}
-
-.learn-glossary dd {
-  margin: 2px 0 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-}
-
-.learn-see {
-  color: var(--muted);
-}
-
-.learn-lead {
-  font-size: 15px;
-  line-height: 1.55;
-  margin: 4px 0 6px;
-}
-
-.learn-points dt {
-  font-weight: 650;
-  font-size: 14px;
-  margin-top: 12px;
-}
-
-.learn-points dd {
-  margin: 2px 0 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--muted);
 }
 
 .band-table {
@@ -7372,8 +7055,7 @@ kbd {
   .score-btn,
   .level-chip,
   .action-row button,
-  .segmented button,
-  .learn-chips button {
+  .segmented button {
     min-height: 40px;
   }
 
@@ -7401,13 +7083,6 @@ kbd {
     height: 32px;
   }
 
-  .learn-chips {
-    gap: 8px;
-  }
-
-  .learn-tech summary {
-    min-height: 44px;
-  }
 }
 
 /* ---------- responsive ---------- */
@@ -7982,66 +7657,10 @@ kbd {
   }
 }
 
-/* Learn: the search and the order of the list share one toolbar */
-.learn-toolbar {
-  display: flex;
-  gap: 8px;
-}
-
-.learn-toolbar .learn-search {
-  flex: 1;
-  min-width: 150px;
-  width: auto;
-}
-
-.learn-sort {
-  flex: none;
-  padding: 0 10px;
-  border-radius: 9px;
-  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
-  background: var(--bg-soft);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.learn-sort:focus-visible {
-  outline: 2px solid var(--accent);
-}
-
-@media (max-width: 480px) {
-  .learn-toolbar {
-    flex-wrap: wrap;
-  }
-
-  .learn-sort {
-    flex: 1;
-    padding: 8px 10px;
-  }
-}
-
-.learn-freq {
-  grid-column: 1 / -1;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.learn-back {
-  display: inline-block;
-  margin: 8px 0 4px;
-}
-
 .hint-body p.hint-freq {
   color: var(--muted);
   font-size: 12.5px;
   margin-top: -4px;
-}
-
-.learn-prose {
-  margin: 0 0 10px;
-  font-size: 14px;
-  line-height: 1.55;
 }
 
 .solve-verdict {
@@ -8052,49 +7671,6 @@ kbd {
 
 .solve-verdict strong {
   color: var(--text);
-}
-
-.time-table {
-  width: 100%;
-  table-layout: fixed;
-}
-
-.time-table th,
-.time-table td {
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-}
-
-.time-table th:first-child,
-.time-table td:first-child {
-  width: 22%;
-}
-
-@media (max-width: 480px) {
-  .time-table {
-    font-size: 11.5px;
-  }
-
-  .time-table th:first-child,
-  .time-table td:first-child {
-    width: 25%;
-  }
-
-  .time-table td {
-    padding-right: 3px;
-  }
-
-  .time-table .level-badge {
-    padding: 2px 6px;
-    font-size: 10.5px;
-  }
-}
-
-.time-table .time-mode th {
-  padding-top: 14px;
-  text-align: left;
-  color: var(--muted);
-  font-weight: 600;
 }
 
 /* inside the assist box: the two kinds of help, named */
@@ -8242,112 +7818,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   }
 }
 
-/* the same idea under another name, under a technique's name in the guide */
-.learn-kin {
-  grid-column: 1 / -1;
-  padding-left: 14px;
-  margin-top: -2px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-/* the Intuition guide: ideas, each explained twice */
-.intuition-part h4 {
-  margin-top: 28px;
-  font-size: 16px;
-}
-
-.intuition-section {
-  margin: 14px 0 0;
-  scroll-margin-top: 8px;
-}
-
-.intuition-section h5 {
-  margin: 0 0 6px;
-  font-size: 14.5px;
-  font-weight: 650;
-}
-
-.intuition-section .learn-prose {
-  max-width: 68ch;
-}
-
-.intuition-eli12 {
-  max-width: 68ch;
-  margin: 10px 0 0;
-  padding: 10px 12px;
-  border-left: 3px solid var(--accent);
-  border-radius: 0 8px 8px 0;
-  background: var(--tint-bg, var(--sel-bg));
-}
-
-.intuition-eli12 p {
-  margin: 4px 0 0;
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.intuition-figure {
-  margin: 10px 0 0;
-}
-
-.intuition-figure img {
-  display: block;
-  width: 100%;
-  max-width: 520px;
-  height: auto;
-  border-radius: 8px;
-}
-
-.intuition-figure figcaption {
-  margin-top: 6px;
-  max-width: 68ch;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.intuition-techs {
-  margin: 10px 0 0;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.intuition-techs .learn-link {
-  font-size: 13px;
-}
-
-.intuition-timeline {
-  margin: 4px 0 0;
-  max-width: 68ch;
-}
-
-.intuition-timeline > div {
-  display: grid;
-  grid-template-columns: 8.5em 1fr;
-  gap: 2px 12px;
-  padding: 6px 0;
-  border-top: 1px solid rgba(128, 128, 160, 0.16);
-}
-
-.intuition-timeline dt {
-  font-weight: 650;
-  font-size: 13px;
-}
-
-.intuition-timeline dd {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-@media (max-width: 520px) {
-  .intuition-timeline > div {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* a phone on its side: the board takes the height, the controls sit
    beside it in a scrolling column, so the keypad is never off screen */
 @media (max-width: 1000px) and (max-height: 520px) and (orientation: landscape) {
@@ -8434,12 +7904,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 .proof-list button {
   flex: none;
-}
-
-.learn-mastery {
-  grid-column: 1 / -1;
-  font-size: 12px;
-  color: var(--accent-text);
 }
 
 /* a new version waiting, or a crash: never a blank page */
@@ -8562,6 +8026,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
    keeps it: the top keeps its place from part to part and from page to
    page, a search that finds nothing included */
 .modal.learn-dialog {
+  /* (600 px on a wide window: the prose of the reading pages, in the
+     name's size, runs to about 75 characters a line) */
+  width: min(600px, calc(100vw - 24px));
   height: 88vh;
   scrollbar-gutter: stable;
 }
@@ -8629,21 +8096,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   display: none;
 }
 
-.learn-tabs[data-more='end'] {
-  -webkit-mask-image: linear-gradient(to left, transparent, #000 32px);
-  mask-image: linear-gradient(to left, transparent, #000 32px);
-}
-
-.learn-tabs[data-more='start'] {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
-  mask-image: linear-gradient(to right, transparent, #000 32px);
-}
-
-.learn-tabs[data-more='start end'] {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-}
-
 /* (the same weight chosen or not, and an edge under each that only changes
    its colour: no tab changes its size when chosen) */
 .learn-tabs button {
@@ -8699,6 +8151,777 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 .learn-panel {
   margin-top: var(--gap-4);
+}
+
+/* Learn → Theory (Learn.tsx): the techniques, and four pages to read, by
+   the same hand. A part of a page is 24 px from the one before, a heading
+   has 8 px under it, and the text has the hand's sizes: the label, the
+   line (a card's words, a definition, a note) and the name, in which the
+   pages' running prose is set too, at the regular weight */
+/* the way back to the tab a term or a technique was looked up from */
+.learn-back {
+  display: inline-block;
+  margin: -13px 0 calc(var(--gap-3) - 13px);
+  padding: 13px 0;
+  font-size: var(--size-line);
+  line-height: 18px;
+}
+
+/* the search and the order of the list, one row: the field takes the room,
+   the order stands at its right */
+.learn-toolbar {
+  display: flex;
+  gap: var(--gap-2);
+}
+
+/* (16 px: a phone's browser zooms the page for a field under that) */
+.learn-search {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.learn-search::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.learn-search:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* the order: the browser's own list in the hand's box, an icon before its
+   words */
+.learn-sort-box {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  height: 44px;
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.learn-sort-box svg {
+  position: absolute;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.learn-sort {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 100%;
+  padding: 0 var(--gap-3) 0 38px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--size-line);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.learn-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* on a phone the field needs the row: the order is the icon alone in a
+   square of 44 px, the list itself lying over it unseen (and at 16 px,
+   for the same zoom), and the heading of the list says which order it is */
+@media (max-width: 519.98px) {
+  .learn-sort-box {
+    width: 44px;
+  }
+
+  .learn-sort {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    opacity: 0;
+    font-size: 16px;
+  }
+
+  .learn-sort-box:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+/* chips that jump to a part of the page (the families of techniques, the
+   ideas of the Intuition guide): one row that scrolls sideways and fades
+   at an end where more wait (ChipRow in Learn.tsx), never a cloud of rows.
+   A chip is the menu's pill, 32 px high in a target of 44 */
+.learn-chips {
+  display: flex;
+  gap: var(--gap-2);
+  margin-top: var(--gap-1);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.learn-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.learn-tabs[data-more='end'],
+.learn-chips[data-more='end'] {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 32px);
+  mask-image: linear-gradient(to left, transparent, #000 32px);
+}
+
+.learn-tabs[data-more='start'],
+.learn-chips[data-more='start'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
+  mask-image: linear-gradient(to right, transparent, #000 32px);
+}
+
+.learn-tabs[data-more='start end'],
+.learn-chips[data-more='start end'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+}
+
+.learn-chips button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.learn-chips button span {
+  flex: 1 1 auto;
+  padding: 6px var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  font-size: var(--size-line);
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.learn-chips button:focus-visible {
+  outline-offset: -4px;
+  border-radius: 999px;
+}
+
+@media (hover: hover) {
+  .learn-chips button:hover span {
+    border-color: var(--accent);
+  }
+}
+
+.new-note.learn-none {
+  margin-top: var(--gap-4);
+}
+
+/* a part of a page: a family of techniques, a group of the glossary, an
+   idea of a guide. 24 px from what stands before it; under the menu's
+   heading (a family, a group, an idea) or a heading in the name's size
+   (a section of prose), 8 px over what it heads */
+.learn-group {
+  margin-top: var(--gap-5);
+  scroll-margin-top: var(--gap-2);
+}
+
+.learn-chips + .learn-group,
+.learn-toolbar + .learn-group {
+  margin-top: var(--gap-3);
+}
+
+.learn-heading {
+  margin: 0 0 var(--gap-2);
+  font-size: var(--size-name);
+  font-weight: 700;
+  line-height: 20px;
+  text-wrap: balance;
+}
+
+/* what a family or an idea is, in one line under its heading */
+.learn-cat-note {
+  max-width: 36em;
+  margin: calc(-1 * var(--gap-1)) 0 var(--gap-2);
+  color: var(--muted);
+  font-size: var(--size-line);
+  line-height: 18px;
+  text-wrap: pretty;
+}
+
+/* a technique's card: the menu's box, closed a row of its list (a name,
+   and under it the line of what it is), open the same row over its body */
+.learn-tech {
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
+  scroll-margin-top: var(--gap-2);
+}
+
+.learn-tech + .learn-tech {
+  margin-top: var(--gap-2);
+}
+
+/* the technique a link asked for: the look's accent as its edge, drawn inside */
+.learn-tech.focus,
+.learn-glossary .focus {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* the arrow's column, the name, and at one right edge in every card the
+   level's tag and the score; every other line under the name, from the
+   name's left edge to the card's right */
+.learn-tech summary {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto 40px;
+  align-items: start;
+  gap: 0 var(--gap-2);
+  min-height: 48px;
+  padding: 10px var(--gap-3);
+  border-radius: var(--box-radius);
+  list-style: none;
+  cursor: pointer;
+}
+
+.learn-tech summary::-webkit-details-marker {
+  display: none;
+}
+
+.learn-tech summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.learn-tech summary > * {
+  grid-column: 2 / -1;
+}
+
+.learn-tech summary::before {
+  content: '';
+  grid-column: 1;
+  justify-self: start;
+  width: 6px;
+  height: 6px;
+  margin: 6px 0 0 1px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.learn-tech[open] summary::before {
+  margin: 5px 0 0 2px;
+  transform: rotate(45deg);
+}
+
+.learn-tech summary > .learn-name {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  font-size: var(--size-name);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.learn-mark {
+  color: var(--muted);
+}
+
+/* the level's tag: the top bar's badge in the label's size */
+.learn-tech summary > .level-badge {
+  grid-column: 3;
+  grid-row: 1;
+  margin-top: 1px;
+  padding: 1px var(--gap-2);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: 16px;
+}
+
+/* the technique's rating cost: the menu's tag, one width in every card, so
+   the level's tag before it ends at one edge too */
+.learn-tech summary > .learn-score {
+  grid-column: 4;
+  grid-row: 1;
+  margin-top: 1px;
+  border: 1px solid rgba(128, 128, 160, 0.45);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* the same idea under another name; how often it is needed; the player's play with it */
+.learn-kin,
+.learn-freq,
+.learn-mastery {
+  color: var(--muted);
+  font-size: var(--size-line);
+  line-height: 18px;
+}
+
+.learn-what {
+  max-width: 36em;
+  margin-top: 2px;
+  font-size: var(--size-line);
+  line-height: 20px;
+}
+
+.learn-freq,
+.learn-mastery {
+  margin-top: 2px;
+}
+
+/* the open card: under the row, from the name's left edge */
+.learn-body {
+  padding: 0 var(--gap-3) var(--gap-3) 36px;
+  border-top: 1px solid rgba(128, 128, 160, 0.2);
+}
+
+.learn-body p {
+  max-width: 36em;
+  margin: var(--gap-3) 0 0;
+  font-size: var(--size-line);
+  line-height: 20px;
+}
+
+/* a label inside a card or over a box: the menu's heading, without its row */
+.learn-label {
+  display: block;
+  margin-bottom: var(--gap-1);
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.learn-body .learn-aka,
+.learn-aka {
+  color: var(--muted);
+  font-size: var(--size-line);
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.learn-body .learn-aka + .learn-aka {
+  margin-top: var(--gap-1);
+}
+
+/* a card's acts and a page's: one row and one look, the hand's box 44 px
+   high with the line's words; on a phone they fill their rows from edge to
+   edge */
+.learn-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
+  margin: var(--gap-3) 0 0;
+}
+
+.learn-acts.learn-end {
+  margin-top: var(--gap-5);
+}
+
+.learn-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--gap-1) var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--size-line);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .learn-act:hover {
+    border-color: var(--accent);
+  }
+}
+
+@media (max-width: 519.98px) {
+  .learn-acts .learn-act {
+    flex: 1 1 auto;
+  }
+}
+
+/* the worked example: a picture, with the Import dialog's board's 6 px */
+.learn-example {
+  margin: var(--gap-3) 0 0;
+}
+
+.learn-example img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 6px;
+}
+
+.learn-example figcaption {
+  max-width: 36em;
+  margin-top: var(--gap-2);
+  font-size: var(--size-line);
+  line-height: 20px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.learn-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--gap-3);
+  margin-bottom: var(--gap-1);
+  color: var(--muted);
+  line-height: 18px;
+}
+
+/* its swatches are drawn inline like the diagram's marks (boardSvg.ts swatchStyle) */
+.learn-legend i {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.learn-example .learn-act {
+  margin-top: var(--gap-3);
+}
+
+/* the candidates earlier steps removed (src/content/earlier.ts): a line, the rest folded */
+.learn-earlier p {
+  margin: 0 0 var(--gap-1);
+}
+
+.learn-earlier details {
+  margin: 0 0 var(--gap-1);
+}
+
+/* not a technique's own summary (.learn-tech summary): a plain line with a small arrow of its own */
+.learn-example .learn-earlier summary {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--accent-text);
+}
+
+.learn-example .learn-earlier summary::-webkit-details-marker {
+  display: none;
+}
+
+.learn-example .learn-earlier summary::before {
+  content: '▸ ';
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  transform: none;
+}
+
+.learn-example .learn-earlier details[open] > summary::before {
+  content: '▾ ';
+  margin: 0;
+  transform: none;
+}
+
+.learn-earlier ul {
+  margin: 2px 0 0;
+  padding-left: 20px;
+}
+
+.learn-see {
+  color: var(--muted);
+}
+
+/* the reading pages. A page opens with its lead, in the prose's own size */
+.learn-lead,
+.learn-prose,
+.learn-points dd,
+.intuition-eli12 p {
+  margin: 0;
+  font-size: var(--size-name);
+  line-height: 24px;
+  text-wrap: pretty;
+}
+
+.learn-prose + .learn-prose {
+  margin-top: var(--gap-3);
+}
+
+.learn-lead + .learn-chips {
+  margin-top: var(--gap-2);
+}
+
+.new-note.learn-about {
+  margin-top: 0;
+}
+
+/* the glossary: a group is the menu's heading over one box of rows, an
+   entry a row: its word in the name's size, what it means in the line's */
+.learn-glossary {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
+}
+
+.learn-glossary > div {
+  padding: 10px var(--gap-3);
+  scroll-margin-top: var(--gap-2);
+}
+
+.learn-glossary > div + div {
+  border-top: 1px solid rgba(128, 128, 160, 0.2);
+}
+
+.learn-glossary dt {
+  font-size: var(--size-name);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.learn-glossary dd {
+  max-width: 36em;
+  margin: 2px 0 0;
+  font-size: var(--size-line);
+  line-height: 20px;
+}
+
+/* the rating's points: a name each, and its paragraph */
+.learn-points {
+  margin: 0;
+}
+
+.learn-points dt {
+  margin: var(--gap-5) 0 var(--gap-2);
+  font-size: var(--size-name);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* the levels and their limits, and the solve times: the hand's box, a row each */
+.learn-panel .band-table,
+.learn-panel .time-table {
+  width: 100%;
+  margin: var(--gap-5) 0 0;
+  overflow: hidden;
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  border-spacing: 0;
+  background: var(--bg-soft);
+  font-size: var(--size-line);
+  line-height: 18px;
+}
+
+.learn-panel .band-table td {
+  padding: 10px var(--gap-3);
+}
+
+.learn-panel .band-table td:last-child {
+  padding-left: 0;
+}
+
+.learn-panel .band-table tr + tr td,
+.learn-panel .time-table tbody tr + tr td {
+  border-top: 1px solid rgba(128, 128, 160, 0.2);
+}
+
+.learn-panel .band-table tr.band-pick td:first-child {
+  padding-left: var(--gap-5);
+}
+
+.learn-panel .time-table {
+  margin-top: var(--gap-3);
+  table-layout: fixed;
+}
+
+.time-table th,
+.time-table td {
+  padding: var(--gap-2) var(--gap-1) var(--gap-2) 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.time-table th:first-child,
+.time-table td:first-child {
+  width: 22%;
+  padding-left: var(--gap-3);
+}
+
+/* the columns' names: the label's size, in their own letters (six columns
+   on a phone have no room for capitals) */
+.time-table thead th {
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: 16px;
+}
+
+/* with or without pencil marks: the menu's heading, over its rows */
+.time-table .time-mode th {
+  padding-top: var(--gap-3);
+  border-top: 1px solid rgba(128, 128, 160, 0.2);
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.time-table .level-badge {
+  padding: 1px var(--gap-2);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: 16px;
+}
+
+@media (max-width: 480px) {
+  .time-table td {
+    font-size: var(--size-label);
+  }
+
+  .time-table th:first-child,
+  .time-table td:first-child {
+    width: 27%;
+    padding-left: var(--gap-2);
+  }
+
+  .time-table .level-badge {
+    padding: 1px 6px;
+  }
+}
+
+/* the Intuition guide: ideas, each explained twice. An idea is a part
+   under the menu's heading; its sections are 24 px apart, each under a
+   heading in the name's size */
+.intuition-section {
+  margin-top: var(--gap-5);
+  scroll-margin-top: var(--gap-2);
+}
+
+.learn-cat-note + .intuition-section {
+  margin-top: var(--gap-4);
+}
+
+/* "like I'm 12": the hand's box, under its label */
+.intuition-eli12 {
+  margin: var(--gap-3) 0 0;
+  padding: var(--gap-3);
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
+}
+
+.intuition-figure {
+  margin: var(--gap-3) 0 0;
+}
+
+.intuition-figure img {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border-radius: 6px;
+}
+
+.intuition-figure figcaption {
+  max-width: 36em;
+  margin-top: var(--gap-2);
+  color: var(--muted);
+  font-size: var(--size-line);
+  line-height: 18px;
+  text-wrap: pretty;
+}
+
+.intuition-techs {
+  margin: var(--gap-3) 0 0;
+  font-size: var(--size-line);
+  line-height: 24px;
+}
+
+.intuition-techs .learn-label {
+  margin-bottom: 0;
+}
+
+/* dates and what happened: the hand's box, a row each */
+.intuition-timeline {
+  margin: var(--gap-3) 0 0;
+  overflow: hidden;
+  border: 1px solid var(--box-edge);
+  border-radius: var(--box-radius);
+  background: var(--bg-soft);
+}
+
+.intuition-timeline > div {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 2px var(--gap-3);
+  padding: 10px var(--gap-3);
+}
+
+.intuition-timeline > div + div {
+  border-top: 1px solid rgba(128, 128, 160, 0.2);
+}
+
+.intuition-timeline dt {
+  font-size: var(--size-line);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.intuition-timeline dd {
+  margin: 0;
+  font-size: var(--size-line);
+  line-height: 20px;
+}
+
+@media (max-width: 520px) {
+  .intuition-timeline > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Learn → Practice: every technique that can be practised, by level; then

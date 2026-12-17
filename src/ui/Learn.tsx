@@ -137,7 +137,7 @@ function WorkedExample({
           <span className="learn-see"> {lt.s('In this puzzle the position comes after harder steps.')}</span>
         )}
       </figcaption>
-      <button className="learn-link" onClick={() => onOpen(tech)}>
+      <button className="learn-act" onClick={() => onOpen(tech)}>
         {lt.s('Open this position on the board')}
       </button>
     </figure>
@@ -290,14 +290,17 @@ function SeeAlsoList({ id, onTerm, lt }: { id: string; onTerm: (id: string) => v
       {' '}
       {lt.s('See')}{' '}
       {see.map((s, i) => (
+        // a term and the comma or the full stop after it never part (.term-run), as in running text
         <React.Fragment key={s}>
-          {i > 0 && ', '}
-          <TermLink id={s} onTerm={onTerm} lt={lt}>
-            {lt.glossary(s).term}
-          </TermLink>
+          {i > 0 && ' '}
+          <span className="term-run">
+            <TermLink id={s} onTerm={onTerm} lt={lt}>
+              {lt.glossary(s).term}
+            </TermLink>
+            {i < see.length - 1 ? ',' : '.'}
+          </span>
         </React.Fragment>
       ))}
-      .
     </span>
   );
 }
@@ -395,7 +398,7 @@ export function RatingExplainer() {
         noLimit={lt.s('no limit')}
       />
       <section className="learn-group">
-        <h4>{lt.s('How fast is fast?')}</h4>
+        <h4 className="learn-heading">{lt.s('How fast is fast?')}</h4>
         <p className="learn-prose">{softHyphens(rating.solveTimeNote)}</p>
         <table className="shortcut-table band-table time-table">
           <thead>
@@ -431,7 +434,7 @@ export function RatingExplainer() {
             );
           })}
         </table>
-        <p className="learn-aka">
+        <p className="new-note">
           {lt.s(
             'Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.'
           )}
@@ -594,6 +597,9 @@ function TechniqueList({
 
   return (
     <>
+      {/* the search and the order of the list, one row. On a phone the
+          order is a square with an icon, the browser's own list over it,
+          and the list's heading says which order is chosen */}
       <div className="learn-toolbar">
         <input
           className="learn-search"
@@ -603,37 +609,42 @@ function TechniqueList({
           placeholder={lt.s('Search {n} techniques', { n: ALL_TECHS.length })}
           aria-label={lt.s('Search techniques')}
         />
-        <select
-          className="learn-sort"
-          value={sort}
-          onChange={(e) => setSort(e.target.value as LearnSort)}
-          aria-label={lt.s('Order of the list')}
-          title={lt.s('Order of the list')}
-        >
-          {sorts.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.menu}
-            </option>
-          ))}
-        </select>
+        <span className="learn-sort-box">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 5h14M3 10h10M3 15h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <select
+            className="learn-sort"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as LearnSort)}
+            aria-label={lt.s('Order of the list')}
+            title={lt.s('Order of the list')}
+          >
+            {sorts.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.menu}
+              </option>
+            ))}
+          </select>
+        </span>
       </div>
       {!query && sort === 'family' && (
-        <nav className="learn-chips" aria-label={lt.s('Technique families')}>
+        <ChipRow label={lt.s('Technique families')}>
           {groups.map((g) => (
             <button
               key={g.key}
               onClick={() => document.getElementById(`learn-cat-${g.key}`)?.scrollIntoView({ block: 'start' })}
             >
-              {g.title}
+              <span>{g.title}</span>
             </button>
           ))}
-        </nav>
+        </ChipRow>
       )}
-      {matches === 0 && <p className="dialog-note">{lt.s('No technique matches “{q}”.', { q: query })}</p>}
+      {matches === 0 && <p className="new-note learn-none">{lt.s('No technique matches “{q}”.', { q: query })}</p>}
       {groups.map((group) => (
         <section key={group.key} className="learn-group" id={`learn-cat-${group.key}`}>
-          <h4>{group.title}</h4>
-          <p className="learn-cat-note">{group.note}</p>
+          <h4 className="new-heading">{group.title}</h4>
+          {group.note && <p className="learn-cat-note">{group.note}</p>}
           {group.techs.map((tech) => {
             const info = TECHS[tech];
             const doc = lt.techDoc(tech);
@@ -685,14 +696,19 @@ function TechniqueList({
                   {needed && <p className="learn-aka">{lt.s('Needed in {freq} that sudokUI generates.', { freq: needed })}</p>}
                   {aka.length > 0 && <p className="learn-aka">{lt.s('Also called {list}.', { list: aka.join(', ') })}</p>}
                   {status && <p className="learn-aka">{lt.s(status.note as LearnString)}</p>}
-                  <div className="hint-actions">
-                    {!status && <button onClick={() => onPractice(tech)}>{lt.s('Practice this technique')}</button>}
+                  {/* the card's acts, one row and one look */}
+                  <div className="learn-acts">
+                    {!status && (
+                      <button className="learn-act" onClick={() => onPractice(tech)}>
+                        {lt.s('Practice this technique')}
+                      </button>
+                    )}
                     {onScan && SOLVE_ORDER.includes(tech) && (
-                      <button className="ghost" onClick={() => onScan(tech)} title={lt.s('Scan the running game for this technique (counts as assistance)')}>
+                      <button className="learn-act" onClick={() => onScan(tech)} title={lt.s('Scan the running game for this technique (counts as assistance)')}>
                         {lt.s('Is it on my board?')}
                       </button>
                     )}
-                    <a className="learn-permalink" href={`${langPrefix(lt.lang)}/learn/${techSlug(tech)}/`} target="_blank" rel="noopener">
+                    <a className="learn-act" href={`${langPrefix(lt.lang)}/learn/${techSlug(tech)}/`} target="_blank" rel="noopener">
                       {lt.s('Open as a page ↗')}
                     </a>
                   </div>
@@ -727,10 +743,10 @@ function GlossaryList({
 
   return (
     <>
-      <p className="dialog-note">{lt.s('The words sudoku solvers use, and that the hints in sudokUI use, each defined once.')}</p>
+      <p className="new-note learn-about">{lt.s('The words sudoku solvers use, and that the hints in sudokUI use, each defined once.')}</p>
       {GLOSSARY_GROUPS.map((group) => (
         <section key={group} className="learn-group">
-          <h4>{lt.loc.glossaryGroups[group] ?? group}</h4>
+          <h4 className="new-heading">{lt.loc.glossaryGroups[group] ?? group}</h4>
           <dl className="learn-glossary">
             {GLOSSARY.filter((e) => e.group === group).map((e) => {
               const g = lt.glossary(e.id);
@@ -767,7 +783,7 @@ function MethodGuide({ onTerm, lt }: { onTerm: (id: string) => void; lt: LearnTe
       </p>
       {method.sections.map((s) => (
         <section key={s.heading} className="learn-group">
-          <h4>{s.heading}</h4>
+          <h4 className="learn-heading">{s.heading}</h4>
           {s.paragraphs.map((p, i) => (
             <p key={i} className="learn-prose">
               <Linked text={p} onTerm={onTerm} lt={lt} />
@@ -775,8 +791,8 @@ function MethodGuide({ onTerm, lt }: { onTerm: (id: string) => void; lt: LearnTe
           ))}
         </section>
       ))}
-      <p className="learn-aka">
-        <a className="learn-permalink" href={`${langPrefix(lt.lang)}/how-the-best-solve/`} target="_blank" rel="noopener">
+      <p className="learn-acts learn-end">
+        <a className="learn-act" href={`${langPrefix(lt.lang)}/how-the-best-solve/`} target="_blank" rel="noopener">
           {lt.s('Open as a page ↗')}
         </a>
       </p>
@@ -803,22 +819,22 @@ function IntuitionGuide({ onTerm, onTech, lt }: { onTerm: (id: string) => void; 
       <p className="learn-lead">
         <Linked text={intuition.lead} onTerm={onTerm} lt={lt} />
       </p>
-      <nav className="learn-chips" aria-label={lt.s('Ideas on this page')}>
+      <ChipRow label={lt.s('Ideas on this page')}>
         {INTUITION.map((part) => (
           <button key={part.id} onClick={() => jump(part.id)}>
-            {intuition.parts[part.id].nav}
+            <span>{intuition.parts[part.id].nav}</span>
           </button>
         ))}
-      </nav>
+      </ChipRow>
       {INTUITION.map((part) => (
         <section key={part.id} className="learn-group intuition-part" id={`intuition-${part.id}`}>
-          <h4>{intuition.parts[part.id].heading}</h4>
+          <h4 className="new-heading">{intuition.parts[part.id].heading}</h4>
           <p className="learn-cat-note">{intuition.parts[part.id].intro}</p>
           {part.sections.map((s) => {
             const t = intuition.sections[s.id];
             return (
               <section key={s.id} className="intuition-section" id={`intuition-${s.id}`}>
-                <h5>{t.heading}</h5>
+                <h5 className="learn-heading">{t.heading}</h5>
                 {t.paragraphs.map((p, i) => (
                   <p key={i} className="learn-prose">
                     <Linked text={p} onTerm={onTerm} lt={lt} />
@@ -864,8 +880,8 @@ function IntuitionGuide({ onTerm, onTech, lt }: { onTerm: (id: string) => void; 
           })}
         </section>
       ))}
-      <p className="learn-aka">
-        <a className="learn-permalink" href={`${langPrefix(lt.lang)}${INTUITION_URL}`} target="_blank" rel="noopener">
+      <p className="learn-acts learn-end">
+        <a className="learn-act" href={`${langPrefix(lt.lang)}${INTUITION_URL}`} target="_blank" rel="noopener">
           {lt.s('Open as a page ↗')}
         </a>
       </p>
@@ -882,22 +898,46 @@ const TAB_LABELS: Record<LearnTab, string> = {
 };
 
 /**
- * Theory's row of tabs scrolls sideways where the five do not fit: the
- * chosen tab is brought into sight, with room for its neighbour to show
- * that there is one, by the row's own scroll (scrollIntoView would scroll
- * the dialog too), and the row says at which ends more tabs wait, for the
- * stylesheet to fade those ends (styles.css, .learn-tabs[data-more]).
- * Returns the ref of the row's frame.
+ * A row that scrolls sideways where its parts do not fit (Theory's tabs on
+ * a phone, the chips of the families): it says at which ends more wait,
+ * for the stylesheet to fade those ends (styles.css, [data-more]), and a
+ * mouse's wheel, which only turns up and down, moves it sideways while it
+ * has somewhere to go. Returns what stops it.
+ */
+function sideways(row: HTMLElement): () => void {
+  const mark = () => {
+    const more = row.scrollWidth - row.clientWidth;
+    row.dataset.more = [row.scrollLeft > 1 && 'start', row.scrollLeft < more - 1 && 'end'].filter(Boolean).join(' ');
+  };
+  const wheel = (e: WheelEvent) => {
+    if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    const before = row.scrollLeft;
+    row.scrollLeft += e.deltaY;
+    // at its end the wheel is the dialog's again
+    if (row.scrollLeft !== before) e.preventDefault();
+  };
+  mark();
+  row.addEventListener('scroll', mark, { passive: true });
+  row.addEventListener('wheel', wheel, { passive: false });
+  window.addEventListener('resize', mark);
+  return () => {
+    row.removeEventListener('scroll', mark);
+    row.removeEventListener('wheel', wheel);
+    window.removeEventListener('resize', mark);
+  };
+}
+
+/**
+ * Theory's row of tabs: the chosen tab is brought into sight, with room
+ * for its neighbour to show that there is one, by the row's own scroll
+ * (scrollIntoView would scroll the dialog too). Returns the ref of the
+ * row's frame.
  */
 function useTabsInSight(chosen: LearnTab) {
   const frame = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const row = frame.current?.firstElementChild as HTMLElement | null;
     if (!row) return;
-    const mark = () => {
-      const more = row.scrollWidth - row.clientWidth;
-      row.dataset.more = [row.scrollLeft > 1 && 'start', row.scrollLeft < more - 1 && 'end'].filter(Boolean).join(' ');
-    };
     const tab = row.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (tab) {
       const peek = 32;
@@ -906,15 +946,24 @@ function useTabsInSight(chosen: LearnTab) {
       if (left - peek < row.scrollLeft) row.scrollLeft = Math.max(0, left - peek);
       else if (right + peek > row.scrollLeft + row.clientWidth) row.scrollLeft = right + peek - row.clientWidth;
     }
-    mark();
-    row.addEventListener('scroll', mark, { passive: true });
-    window.addEventListener('resize', mark);
-    return () => {
-      row.removeEventListener('scroll', mark);
-      window.removeEventListener('resize', mark);
-    };
+    return sideways(row);
   }, [chosen]);
   return frame;
+}
+
+/**
+ * Chips that jump to a part of the page: one row that scrolls sideways,
+ * never a cloud of rows (the fourteen families took a third of a phone's
+ * screen before the first technique).
+ */
+function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
+  const row = useRef<HTMLElement>(null);
+  useLayoutEffect(() => (row.current ? sideways(row.current) : undefined), []);
+  return (
+    <nav className="learn-chips" aria-label={label} ref={row}>
+      {children}
+    </nav>
+  );
 }
 
 /** the guide under the switch between Practice and Theory, where the dialog has the switch: the Theory tab's panel */
