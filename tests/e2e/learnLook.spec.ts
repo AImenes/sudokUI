@@ -15,7 +15,7 @@
  *   did under its paragraph (four before, five now);
  * - the families are one row, and never more than two;
  * - targets a finger high; nothing sideways at 320 px and on a phone
- *   zoomed to 200% (160 px), on every tab, in the three languages;
+ *   zoomed to 200% (160 px), on every tab, in the five languages;
  * - the reading pages keep one rhythm and a comfortable measure on a wide
  *   window; the inks pass AA in every look.
  *
@@ -23,13 +23,13 @@
  */
 import { test, expect, Page, Locator } from '@playwright/test';
 
-type Lang = 'en' | 'nb' | 'es';
-const LANGS: Lang[] = ['en', 'nb', 'es'];
+type Lang = 'en' | 'nb' | 'es' | 'de' | 'fr';
+const LANGS: Lang[] = ['en', 'nb', 'es', 'de', 'fr'];
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-const ROOT: Record<Lang, string> = { en: '/', nb: '/nb/', es: '/es/' };
-const LEARN: Record<Lang, string> = { en: 'Learn', nb: 'Lær', es: 'Aprender' };
+const ROOT: Record<Lang, string> = { en: '/', nb: '/nb/', es: '/es/', de: '/de/', fr: '/fr/' };
+const LEARN: Record<Lang, string> = { en: 'Learn', nb: 'Lær', es: 'Aprender', de: 'Lernen', fr: 'Apprendre' };
 /** the search's hint, which is the guide's own text: Norwegian and Spanish arrive after the dialog */
-const SEARCH: Record<Lang, string> = { en: 'Search 80 techniques', nb: 'Søk blant 80 teknikker', es: 'Buscar entre 80 técnicas' };
+const SEARCH: Record<Lang, string> = { en: 'Search 80 techniques', nb: 'Søk blant 80 teknikker', es: 'Buscar entre 80 técnicas', de: '80 Techniken durchsuchen', fr: 'Rechercher parmi 80 techniques' };
 const PAGES = ['techniques', 'intuition', 'method', 'glossary', 'rating'] as const;
 
 /** a player with a record: a tag on some rows (`big`: one with counts of four and three figures), the way down to the record, a table of three levels */
@@ -526,7 +526,7 @@ for (const width of [320, 160]) {
           expect(await sideways(dialog), name).toEqual([]);
           // the chosen tab is whole in its row, also where its word had to break
           const [chosen, frame] = [await place(tab(dialog, k)), await place(dialog.locator('.learn-tabs'))];
-          expect(chosen[0], name).toBeGreaterThanOrEqual(frame[0]);
+          expect(chosen[0], name).toBeGreaterThanOrEqual(frame[0] - 0.5); // half a pixel either side: a scrolled row lands on a whole pixel, a word need not
           expect(chosen[0] + chosen[2], name).toBeLessThanOrEqual(frame[0] + frame[2] + 0.5);
         }
       });
