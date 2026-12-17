@@ -8075,7 +8075,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 .learn-tabs-rule {
   margin-top: var(--gap-2);
   border-bottom: 1px solid var(--box-edge);
-  container: learn-tabs / inline-size;
 }
 
 /* the five do not fit a phone: the row scrolls sideways, without a bar of
@@ -8134,18 +8133,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
   .hub-tabs button:not([aria-selected='true']):hover {
     border-color: var(--accent);
-  }
-}
-
-/* a row narrower than a tab's longest word (a phone zoomed to 200%:
-   "HoDoKu-vanskelighetsgrad" in 120 px): there the word breaks at a
-   syllable, where at every other width no tab's name takes two lines */
-@container learn-tabs (max-width: 239.98px) {
-  .learn-tabs button {
-    padding: var(--gap-1) 0;
-    white-space: normal;
-    -webkit-hyphens: manual;
-    hyphens: manual;
   }
 }
 
@@ -8975,13 +8962,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   color: var(--text);
 }
 
-/* the list is not a scroller of its own: inside the scrolling dialog it
+/* (the list is not a scroller of its own: inside the scrolling dialog it
    would be a scroll inside a scroll, and a thumb reaching for the harder
-   techniques would stall in the easier ones */
-.practice-rows {
-  container: practice-rows / inline-size;
-}
-
+   techniques would stall in the easier ones) */
 /* a row by the menu's measures: the name, and under it one line, how often
    puzzles need it; the player's standing with it a tag at the end of the
    name's line; the act at the right, over both lines. The row is as high
@@ -9056,9 +9039,10 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* the tag's words, "unaided" and "hinted", where the row has the width for
-   them; on a phone the figures stand alone and the words are spoken, not
-   seen (what the figures are is said once, under the list) */
-@container practice-rows (max-width: 519.98px) {
+   them (520 px, the dialog at 584); on a phone the figures stand alone and
+   the words are spoken, not seen (what the figures are is said once, under
+   the list) */
+@media (max-width: 583.98px) {
   .practice-words {
     position: absolute;
     top: 0;
@@ -9333,6 +9317,16 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
   .hub-tabs {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* a row narrower than a tab's longest word ("HoDoKu-vanskelighetsgrad"
+     in 120 px): there the word breaks at a syllable, where at every other
+     width no tab's name takes two lines */
+  .learn-tabs button {
+    padding: var(--gap-1) 0;
+    white-space: normal;
+    -webkit-hyphens: manual;
+    hyphens: manual;
   }
 
   .practice-level {

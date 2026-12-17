@@ -921,10 +921,14 @@ function sideways(row: HTMLElement): () => void {
   row.addEventListener('scroll', mark, { passive: true });
   row.addEventListener('wheel', wheel, { passive: false });
   window.addEventListener('resize', mark);
+  // its parts change their width as a language's words arrive
+  const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
+  if (seen) for (const part of [row, ...row.children]) seen.observe(part);
   return () => {
     row.removeEventListener('scroll', mark);
     row.removeEventListener('wheel', wheel);
     window.removeEventListener('resize', mark);
+    seen?.disconnect();
   };
 }
 

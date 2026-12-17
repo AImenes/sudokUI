@@ -62,9 +62,9 @@ without a bar of its own, fades at an end where more tabs wait
 brought into sight with room for its neighbour to show (`useTabsInSight`:
 by the row's own scroll, since `scrollIntoView` would move the dialog
 too). The arrow keys, Home and End choose as before, and the tab chosen
-scrolls into sight. In a row narrower than 240 px (a phone zoomed to
-200%) a tab is at most as wide as the row and its long word breaks at a
-syllable, the one place a tab's name takes two lines.
+scrolls into sight. On a phone zoomed to 150% or more (under 280 px) a
+tab is at most as wide as the row and its long word breaks at a syllable,
+the one place a tab's name takes two lines.
 
 The top does not move: both dialogs are 600 px wide at the most and 88%
 of the window high whatever they hold (`.modal.learn-dialog`), the
@@ -92,9 +92,9 @@ A row, by the menu's measures (10 px over and under, 12 at the sides,
 - the player's **standing** with it, a tag at the end of the name's line
   (the menu's tag: 11 px in a round edge): the finds, the player's own
   and a hint's, with a quiet ✓ before them once the technique is learned
-  (`LEARNED_AT`). Where the row has the width (520 px) the tag says "3
-  unaided · 1 hinted"; on a phone it is "3 · 1", the words spoken to a
-  screen reader and not seen. A technique never met has no tag;
+  (`LEARNED_AT`). Where the row has the width (a window of 584 px or
+  more) the tag says "3 unaided · 1 hinted"; on a phone it is "3 · 1",
+  the words spoken to a screen reader and not seen. A technique never met has no tag;
 - the **act** at the right, over both lines: the menu's quiet pill
   (Surprise me's), 32 px high in a target of 44 px, the same in every
   row, since the list has no single main act. Its green dot still says
