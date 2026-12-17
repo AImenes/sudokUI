@@ -370,7 +370,7 @@ const ui: Dictionary = {
   "Practice||the Learn tab": "Práctica",
   "Practice and the theory of every technique": "La práctica y la teoría de cada técnica",
   "Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. One find is enough, and any example on the board counts.": "Elige cualquier técnica para practicarla: sudokUI crea un sudoku que la necesita y te lleva al movimiento. Basta con encontrarla una vez, y cuenta cualquier ejemplo del tablero.",
-  "The figures by a name are your finds of it, on your own · from a hint; ✓ marks the ones you have used on your own at least {n} times.": "Las cifras junto a un nombre son las veces que la has encontrado, sin ayuda · con pistas; ✓ marca las que has usado sin ayuda al menos {n} veces.",
+  "The figures by a name are your finds of it, on your own · from a hint; ✓ marks the ones you have used on your own at least {n} times.": "Las cifras junto al nombre de una técnica son las veces que la has encontrado, sin ayuda · con pistas; ✓ marca las que has usado sin ayuda al menos {n} veces.",
   "rare||a technique few puzzles need": "poco frecuente",
   "Not practisable, and why": "Técnicas que no se pueden practicar, y por qué",
   "{name}: the solver uses it on the hardest puzzles, but there is nothing on the board to spot: it tries digits and sees where they lead.": "{name}: el resolvedor la usa en los sudokus más difíciles, pero no hay nada que detectar en el tablero: prueba números y mira adónde llevan.",
