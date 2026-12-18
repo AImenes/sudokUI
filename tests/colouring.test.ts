@@ -1066,11 +1066,13 @@ describe("Multi Colors' search order (docs/hint-drawing-colouring.md, decision 1
     const r = ratePuzzle('.......93.3...126.....3.58.8.2......76...5...91..6.3.....79.6..3.9....15.8.1.4...')!;
     const at = r.steps.findIndex((s) => s.tech === 'MULTI_COLORS');
     const s = r.steps[at];
-    expect(at).toBe(23);
+    // step 23 and 1,072, Hard, before the general Sue de Coq (17 December 2026) came first with a
+    // Sue de Coq and a Hidden Rectangle: the same Multi Colors, two steps later
+    expect(at).toBe(25);
     // before decision 13 the search stopped at the bridge 4r4c2-4r8c2, removing 4r2c3 and 4r2c5, and the puzzle rated 1,082
     expect([s.colouring!.rule, s.eliminations.map(nameOf).sort()]).toEqual(['seesBoth', ['4r1c7', '4r5c4', '4r6c9', '4r7c8', '4r8c2']]);
     expect(s.description).toContain('The dark orange 4s see a dark purple 4 (r8c2 sees r4c2) and a light purple 4 (r5c4 sees r4c5)');
-    expect([r.score, r.level]).toEqual([1072, 'Hard']);
+    expect([r.score, r.level]).toEqual([1412, 'Unfair']);
   });
 
   it("off the paths, where a bridge hid it: of the same two clusters either way, of another pair of the digit's clusters, on a later digit", () => {
@@ -1277,24 +1279,27 @@ describe("over the practice pools' solve paths", () => {
   }, 600_000);
 
   it("remove exactly what the finders removed before they said their parity, but for the search order of Multi Colors and Simple Colors (decision 13)", () => {
-    expect(found.hits).toBe(27656);
+    // 27,656 before the general Sue de Coq (17 December 2026) moved some practice paths
+    expect(found.hits).toBe(27648);
     const changed = puzzles.filter((p) => removals[p] !== removalsBefore[p]);
     expect(changed).toEqual([]);
   });
 
   it("give a colour seeing both colours of another cluster wherever a digit has one, and a bridge only where none has (decision 13)", () => {
-    // 1,793 positions have one (1,754 before the AIC was filed with the Nice
-    // Loops, docs/rating-chains.md); the search order before decision 13
-    // gave a bridge at 191 of those 1,754
-    expect(seeingBoth.offered).toBe(1793);
+    // 1,825 positions have one (1,793 before the general Sue de Coq of 17
+    // December 2026, docs/hodoku-comparison-2026-12.md, and 1,754 before the
+    // AIC was filed with the Nice Loops, docs/rating-chains.md); the search
+    // order before decision 13 gave a bridge at 191 of those 1,754
+    expect(seeingBoth.offered).toBe(1825);
     expect(seeingBoth.missed.slice(0, 10)).toEqual([]);
     expect(seeingBoth.unfounded.slice(0, 10)).toEqual([]);
   });
 
   it('give a wrap wherever a digit has a colour twice in a house, and a trap only where none has (decision 13)', () => {
-    // 999 positions have one (1,055 before the AIC was filed with the Nice
-    // Loops); the search order before gave a trap at 455 of those 1,055
-    expect(wrapping.offered).toBe(999);
+    // 983 positions have one (999 before the general Sue de Coq, 1,055 before
+    // the AIC was filed with the Nice Loops); the search order before gave a
+    // trap at 455 of those 1,055
+    expect(wrapping.offered).toBe(983);
     expect(wrapping.missed.slice(0, 10)).toEqual([]);
     expect(wrapping.unfounded.slice(0, 10)).toEqual([]);
   });
@@ -1306,7 +1311,8 @@ describe("over the practice pools' solve paths", () => {
   });
 
   it('name every removal in the explanation the full view shows: every finder\'s colouring in English, the solver\'s own in Norwegian and Spanish too', () => {
-    expect(solverColourings.steps).toBe(115);
+    // 115 before the general Sue de Coq (17 December 2026)
+    expect(solverColourings.steps).toBe(110);
     expect(unnamed.slice(0, 10)).toEqual([]);
   });
 
@@ -1325,7 +1331,8 @@ describe("over the practice pools' solve paths", () => {
   });
 
   it("draw 3D Medusa's ties along the shortest tree: at most 1,260 lines, 3,100 cells of them, 180 whose straight line would pass over another mark, and none drawn over one, nor a Remote Pair's", () => {
-    expect(found.medusaSteps).toBe(69);
+    // 69 before the general Sue de Coq (17 December 2026)
+    expect(found.medusaSteps).toBe(63);
     expect(medusa.lines).toBeLessThanOrEqual(1260);
     expect(medusa.length).toBeLessThanOrEqual(3100);
     expect(medusa.overAMark).toBeLessThanOrEqual(180);
@@ -1396,7 +1403,7 @@ describe("a colouring's weak ties and walk numbers, against the other marks", ()
   }, 600_000);
 
   it("ends each weak tie clearly nearer its own candidate than any other mark of its cell: Medusa rule 6's into the 7 of r4c4 comes in steeply, off the 8; rule 5's from the 5 of r3c1 leaves off the 8 below it", () => {
-    expect(onPath.length).toBe(115);
+    expect(onPath.length).toBe(110);
     let checked = 0;
     for (const { name, step, drawing } of [...everyColouring(), ...onPath]) {
       for (const end of weakTieEnds(step, drawing)) {
@@ -1530,7 +1537,7 @@ describe('the ties of a colouring, where two meet and where one passes a candida
   }, 600_000);
 
   it("leave a candidate two of them share at a clear angle, and never run along each other beyond its mark: the rule fixtures, the stored examples and the solve paths' colourings", () => {
-    expect(pathColourings.length).toBe(115);
+    expect(pathColourings.length).toBe(110);
     const found = all.map(({ name, step, drawing }) => tiesMeeting(name, step, drawing));
     expect(found.reduce((n, x) => n + x.met, 0)).toBeGreaterThan(1000);
     expect(found.flatMap((x) => x.forks).slice(0, 10)).toEqual([]);
@@ -1553,7 +1560,8 @@ describe('the ties of a colouring, where two meet and where one passes a candida
 
   it("bend apart from a tie at their end: 3D Medusa rule 4's 2r1c8-2r1c4 goes round 1r1c8 and no longer leaves along 2r2c7-2r1c8", () => {
     const g = positionAt('......4...5...9.3.2.93...7..8.9....136...8..44...6.78......2.53..65....752....9..', 36).grid;
-    const s = findNextStep(g)!;
+    // the solver's step here until the general Sue de Coq (17 December 2026), which now comes first
+    const s = findStep('MEDUSA_3D', g)!;
     expect([s.tech, s.colouring!.rule]).toEqual(['MEDUSA_3D', 'medusa4']);
     const drawing = drawingOf(s, g.values, g.cands);
     const [bend, tie] = ['2r1c8-2r1c4', '2r2c7-2r1c8'].map((n) => shapeOf(s, drawing, n));
@@ -1941,7 +1949,7 @@ describe('the shortest drawn tree, of ties that weigh the same', () => {
       }
       crossing.push(...crossingAtTheirEnd(name, step, drawing));
     }
-    expect(all.filter((c) => c.onPath).length).toBe(115);
+    expect(all.filter((c) => c.onPath).length).toBe(110);
     expect(longer).toEqual([]);
     // on the paths, 192 ties whose straight line passes another mark, against 196 by reading order alone
     expect(over.now).toBeLessThan(over.before);
@@ -2101,7 +2109,8 @@ describe('what the third review of phase 3 found', () => {
       ['..97....6.4..561......143...82....9.....2.....1....26...748......627..3.4....59..', 29, 'medusa1', '7r2c8-7r9c8', '5r4c7-5r8c7']
     ] as const) {
       const g = positionAt(puzzle, steps).grid;
-      const s = findNextStep(g)!;
+      // the solver's step here until the general Sue de Coq (17 December 2026), which may now come first
+      const s = findStep('MEDUSA_3D', g)!;
       expect([s.tech, s.colouring!.rule]).toEqual(['MEDUSA_3D', rule]);
       const drawing = linesOf(s, g.values, g.cands);
       const [p, q] = [name, other].map((n) => lineNamed(s, drawing.shapes, n));

@@ -296,8 +296,10 @@ describe('worked examples', () => {
     expect(sets).toEqual({
       GROUPED_X_CYCLES: ['group r2c4, r3c4 {2} in column 4'],
       // decision 22's swaps, chosen again when the AIC was filed with the Nice
-      // Loops (docs/rating-chains.md): a TRUE group of three and a false group
-      GROUPED_NICE_LOOP: ['group r7c3, r8c3, r9c3 {1} in column 3', 'group r4c1, r6c1 {3} in column 1'],
+      // Loops (docs/rating-chains.md), and again when the general Sue de Coq
+      // (17 December 2026) took that puzzle's loop: a TRUE group of three, and
+      // a TRUE group of two, on a continuous loop
+      GROUPED_NICE_LOOP: ['group r4c4, r5c4, r6c4 {4} in column 4', 'group r1c3, r2c3 {1} in column 3'],
       ALS_XZ: ['A r2c3, r2c4 {369} in row 2', 'B r8c2, r8c4 {136} in row 8'],
       // the ALS-XZ it is: the bivalue cell A, where the chain starts, and its three cells B
       WXYZ_WING: ['A r4c3 {49} in row 4', 'B r4c4, r5c5, r6c5 {1479} in box 5'],
@@ -314,7 +316,7 @@ describe('worked examples', () => {
     });
     expect(ends).toEqual({
       GROUPED_X_CYCLES: ['·-·', '·-group', 'group-·', '·-·', '·-·', '·-·'],
-      GROUPED_NICE_LOOP: ['·-group', 'group-·', '·-·', '·-group', 'group-·', '·-·'],
+      GROUPED_NICE_LOOP: ['·-·', '·-·', '·-·', '·-·', '·-group', 'group-·', '·-·', '·-·', '·-group', 'group-·'],
       // the chains they derive (decision 11): each set's lock inside it, and
       // the restricted commons between them, A's 1 to B's; the wing A's to
       // the hinge C, and the hinge's to the wing B
@@ -374,10 +376,11 @@ describe('worked examples', () => {
     };
     // the end group of AIC with Groups is TRUE, its two members "one of these" squares
     expect(truthOf('AIC_GROUPED')).toEqual(['2 TRUE']);
-    // the Grouped Nice Loop: the 1s of r7c3-r9c3 TRUE, the 3s of r4c1, r6c1 FALSE (until the AIC
-    // was filed with the Nice Loops, docs/rating-chains.md, a false and a true group of three on
-    // the same cells, whose puzzle no longer reaches the technique cleanly)
-    expect(truthOf('GROUPED_NICE_LOOP')).toEqual(['3 TRUE', '2 FALSE']);
+    // the Grouped Nice Loop: the 4s of r4c4-r6c4 TRUE and the 1s of r1c3, r2c3 TRUE (until the
+    // general Sue de Coq of 17 December 2026, whose puzzle it took, the 1s of r7c3-r9c3 TRUE and
+    // the 3s of r4c1, r6c1 FALSE; until the AIC was filed with the Nice Loops, docs/rating-chains.md,
+    // a false and a true group of three on the same cells)
+    expect(truthOf('GROUPED_NICE_LOOP')).toEqual(['3 TRUE', '2 TRUE']);
     // Grouped X-Cycles keeps its false group
     expect(truthOf('GROUPED_X_CYCLES')).toEqual(['2 FALSE']);
     // both swaps are the first use of their technique on their puzzle's path, as exampleFrom takes it

@@ -254,7 +254,8 @@ export function holdPathDigest(shard: number) {
         for (const ex of Object.values(EXAMPLES)) expect(PUZZLES).toContain(ex!.puzzle);
         expect(Object.keys(then.sets)).toEqual(POOLED);
         expect(PUZZLES.length).toBe(526);
-        expect(POOLED.length).toBe(470);
+        // 470 until the general Sue de Coq (17 December 2026) took a seed out of its band
+        expect(POOLED.length).toBe(469);
         for (const puzzle of HARD) expect(PUZZLES).toContain(puzzle);
       });
     }

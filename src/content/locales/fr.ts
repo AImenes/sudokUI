@@ -244,7 +244,7 @@ const fr: LearnLocale = {
     "SUE_DE_COQ": {
       "what": "Deux ou trois cases d’un bloc sur une même ligne ou colonne contiennent deux candidats de plus qu’il n’y a de cases ; deux cases bivaluées, une ailleurs dans chaque unité, se partagent quatre de ces candidats.",
       "why": "Avec autant de cases que de candidats, le motif place chaque candidat une fois. Les candidats de la case bivaluée du bloc sont retirés du reste du bloc, ceux de l’autre case bivaluée du reste de la ligne ou colonne, et tout candidat restant des deux.",
-      "spot": "Cherchez deux ou trois cases chargées là où un bloc croise une ligne ou une colonne, avec une case bivaluée ailleurs dans chacune de ces unités."
+      "spot": "Cherchez des cases chargées là où un bloc croise une ligne ou une colonne ; des cases bivaluées, ou des groupes plus grands, ailleurs dans chaque unité peuvent compléter le compte."
     },
     "SIMPLE_COLORS": {
       "what": "Pour un chiffre X, les cases reliées par des paires conjuguées forment une grappe, coloriée en deux couleurs de sorte que les deux cases de chaque paire conjuguée aient des couleurs opposées.",

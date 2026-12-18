@@ -244,7 +244,7 @@ const de: LearnLocale = {
     "SUE_DE_COQ": {
       "what": "Zwei oder drei Felder eines Blocks in einer Zeile oder Spalte haben zwei Kandidaten mehr als Felder; zwei bivalente Felder, je eines an anderer Stelle in jeder der beiden Einheiten, teilen sich vier dieser Kandidaten.",
       "why": "Mit gleich vielen Feldern wie Kandidaten setzt das Muster jeden Kandidaten einmal. Die Kandidaten des bivalenten Felds im Block werden aus dem Rest des Blocks gestrichen, die des anderen bivalenten Felds aus dem Rest der Zeile oder Spalte und jeder übrige Kandidat aus beiden.",
-      "spot": "Suche zwei oder drei Felder mit vielen Kandidaten, wo ein Block eine Zeile oder Spalte trifft, mit je einem bivalenten Feld an anderer Stelle in jeder dieser Einheiten."
+      "spot": "Suche Felder mit vielen Kandidaten, wo ein Block eine Zeile oder Spalte trifft; bivalente Felder oder größere Gruppen an anderer Stelle in jeder Einheit können die Zählung vervollständigen."
     },
     "SIMPLE_COLORS": {
       "what": "Für eine Ziffer X bilden Felder, die durch Conjugate Pairs verbunden sind, einen Cluster, der so in zwei Farben gefärbt wird, dass die zwei Felder jedes Conjugate Pairs entgegengesetzte Farben bekommen.",

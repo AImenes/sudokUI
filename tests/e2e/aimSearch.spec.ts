@@ -26,7 +26,8 @@ import { EASY, openApp, openAim, field, rating, level, standInSearch, aimsAsked 
 test.use({ serviceWorkers: 'block' });
 
 // puzzles the generator made, rated here as the app rates them: a Hard one
-// near 700, an Extreme one far under 4000 (2682) and one nearer it (3776)
+// near 700, an Extreme one far under 4000 (2682) and one nearer it (3416; 3776 before the general
+// Sue de Coq of 17 December 2026)
 const HARD = '34.....67..87..3.5.......2..9.872....7.1.9.8....563.9..2.......4.9..56..73.....14';
 const EXTREME = '.2..8...3....3.7..5.97..8..4..2..97.9.......5.87..9..6..4..23.7..5.9....2...6..4.';
 const NEARER = '7...54..3..2.6..........7653.1..6....8.....46.7...9.......8.91.......8.4..4.13..7';
@@ -163,7 +164,7 @@ test.describe('Find a puzzle', () => {
 
   test('while it runs it says how many it has tried and the closest so far; stopped, the closest is played', async ({ page }) => {
     const nearer = pooled(NEARER);
-    expect(nearer).toMatchObject({ level: 'Extreme', score: 3776, fit: true });
+    expect(nearer).toMatchObject({ level: 'Extreme', score: 3416, fit: true });
     const { dialog, aim, status, extreme } = await searching(page, { nearer: [nearer], wait: 12 });
     // the pool's own puzzle is the closest from the start
     expect(await status.evaluate((el) => el.textContent)).toBe(`Closest so far: Extreme${NB}·${NB}${extreme.score}`);

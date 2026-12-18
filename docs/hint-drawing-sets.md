@@ -155,6 +155,18 @@ Death Blossom's HoDoKu line built from the step's own sets.
 | 23 | Proving nothing else moves | Data first, behind guards made before it: the drawing fixture split, the eight set techniques in their own file, rewritten only on purpose in a commit that names them, every other entry never rewritten, each path entry stored with its position so a solver change cannot move it; a path digest of every solve-path step's technique, placements and removals, and of the set techniques' menus | Phase 3's guard, sharpened. The digest proves the finders' data changes alter no conclusion; frozen positions keep any later solver change, as the colouring search orders were, from shifting the fixture. With the overlap ban dropped (decision 13) no solver change comes before phase 4 |
 | 24 | Left out | WXYZ-Wing and Sue de Coq keep their role drawings (they stay in the untouched fixture); forcing chains' multi-candidate nodes are phase 5's; an Eureka line for Grouped X-Cycles rule 3 (weak first) is phase 6's; the trainer does not build groups or sets | Scope and the merge rule |
 
+**Decision 22, again (17 December 2026).** The general Sue de Coq
+([hodoku-comparison-2026-12.md](hodoku-comparison-2026-12.md)) took the stored
+Grouped Nice Loop's puzzle (`..72834...3......6.1....7....`), which no longer needs
+one. The Grouped Nice Loop becomes
+`.....62.45..........75..6.8..2.8..97.........73..9.5..8.4..29..........61.63.....`
+at step 18. It is a continuous loop, the first use on a clean path, with a TRUE
+group of three (the 4s of r4c4-r6c4) and a TRUE group of two (the 1s of r1c3,
+r2c3). It was found by a search for exactly what this decision asks: a group of
+three shown as it mostly is, TRUE, and an arrow meeting its square on the
+square's corner side. Its loop is continuous, since a loop that disproves its
+premise draws no truth in the full view.
+
 ## Data
 
 ```ts

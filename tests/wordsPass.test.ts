@@ -263,7 +263,8 @@ describe('plain and exact words, one lead line (L2 and L3)', () => {
     );
     // the stored example argues for its one removal, and lists it
     expect(countsRemovals(EXAMPLES.MEDUSA_3D!.step)).toBe(false);
-    expect(stepText(EXAMPLES.MEDUSA_3D!.step)).toBe('3D Medusa: (1r1c1,1r7c3,8r1c3) / (1r7c1,8r1c1,8r7c3) => r7c2<>1');
+    // the example hunted again when the general Sue de Coq (17 December 2026) moved the one before
+    expect(stepText(EXAMPLES.MEDUSA_3D!.step)).toBe('3D Medusa: (7r5c6,8r5c9,9r5c5) / (8r5c6,9r4c5,9r5c9) => r4c5<>7');
     for (const [lang, table] of LANGS.slice(1)) {
       setEngineText(lang, table);
       const there = findStep('MEDUSA_3D', large.grid)!;

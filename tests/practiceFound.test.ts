@@ -123,8 +123,12 @@ const RECTANGLE = '9..6..87.7...8.3...5...96..4.2.6..5...........1..9.2.7..49...
 /** Extreme, a saved AIC practice: the prepared chain takes 5 out of r4c3. Another AIC takes 8 out of r6c7, which the solver does not come to on this board (it removes the 8 by a grouped AIC, 17 steps on) but does with the rows read from the bottom up */
 const CHAIN = '.316..29......9..39....76..4...26....2..9..6....57...2..24....15..7......76..243.';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-/** Hard, a saved X-Chain practice: the prepared chain takes 3 out of r5c8, along r5c2 = r2c2 - r2c6 = r7c6 - r8c4 = r8c8, and can be built in the chain trainer */
-const XCHAIN = '.79.251........8...4..81.7..1..7..5.7....2..8..6.384....7......9...54..6..3.672.1';
+/**
+ * Unfair, a saved X-Chain practice: the prepared chain takes 4 out of r7c5, along r7c2 = r3c2 -
+ * r1c3 = r1c7 - r9c7 = r9c5, and can be built in the chain trainer. (Until the general Sue de Coq
+ * of 17 December 2026 it was .79.251........8...4..81.7..., whose path no longer reaches an X-Chain.)
+ */
+const XCHAIN = '.7...5.9...98.4...1....6...26..3.8..48.....19..1.8..53...1....7...7.81...1.6...3.';
 
 const cellOf = (name: string) => (Number(name[1]) - 1) * 9 + Number(name[3]) - 1;
 const g = () => useGame.getState();
@@ -843,7 +847,7 @@ describe('practice: every find is counted, each instance once', () => {
       g().startGame(XCHAIN, 1000, 'Hard', 'X_CHAIN');
       const target = g().practiceTarget!;
       expect(target.tech).toBe('X_CHAIN');
-      expect(target.eliminations).toEqual([at('r5c8', 3)]);
+      expect(target.eliminations).toEqual([at('r7c5', 4)]);
       expect(target.links).toHaveLength(5);
       return target;
     };
@@ -879,7 +883,7 @@ describe('practice: every find is counted, each instance once', () => {
       expect(g().notice).toBeNull();
       g().endChain();
       // the chain's own removal, by hand: the same instance, with the move and when its credit comes
-      strike('r5c8', 3);
+      strike('r7c5', 4);
       expect(finds()).toBe(1);
       while (StandInWorker.asked.length) await answer('X_CHAIN', false, [{ placements: [], eliminations: target.eliminations }]);
       expect(finds()).toBe(1);
@@ -891,7 +895,7 @@ describe('practice: every find is counted, each instance once', () => {
       const target = trainer();
       // another chain's removal, found by its credit (made up): a candidate that is no digit of the chain's and no cell of the goal's
       const solution = g().info!.solution;
-      const cell = g().cells.findIndex((c, i) => !c.value && i !== cellOf('r5c8') && solution[i] !== '5' && solution[i] !== '3' && !(c.excluded & bit(5)) && candidate(i, 5));
+      const cell = g().cells.findIndex((c, i) => !c.value && i !== cellOf('r7c5') && solution[i] !== '5' && solution[i] !== '4' && !(c.excluded & bit(5)) && candidate(i, 5));
       expect(cell).toBeGreaterThanOrEqual(0);
       const name = `r${Math.floor(cell / 9) + 1}c${(cell % 9) + 1}`;
       strike(name, 5);

@@ -1,0 +1,489 @@
+# sudokUI against HoDoKu itself: 18 puzzles, December 2026
+
+The owner exported 18 puzzles from the HoDoKu app on 17 December 2026,
+each with HoDoKu's level, score and full solve path
+([tests/fixtures/hodoku-paths-2026-12.txt](../tests/fixtures/hodoku-paths-2026-12.txt)):
+3 Easy, 3 Medium, 4 Hard, 5 Unfair and 3 Extreme. This is the
+measurement the handover asked for before any "HoDoKu mode" is built
+([HANDOVER-TO-LOCAL.md](HANDOVER-TO-LOCAL.md), item 5). The owner asked
+two questions:
+
+1. Is it fair to call sudokUI's rating "the HoDoKu rating"?
+2. If A is HoDoKu's set of techniques and B is sudokUI's, is A a subset
+   of B?
+
+No engine code was changed for this. `scripts/compare-hodoku.ts` reads
+the export and calls the engine's public functions.
+
+## The answers
+
+**The batch of 2,472 puzzles, the same evening, corrects the first
+answer:** the levels agree on 85.5% of them, not all. Easy and Medium
+always agree; Hard, Unfair and Extreme agree on 82% to 88%. See "What
+the 2,472 puzzles say" at the end. The answers below are from the first
+18.
+
+1. **The levels are HoDoKu's; the number is not HoDoKu's number.** The
+   level agreed on all 18 puzzles. The score was exact on 4 of 18, within
+   50 on 8 of 18 and off by up to 36%. On the 12 Hard, Unfair and Extreme
+   puzzles it averaged 174 below HoDoKu's. Calling it "HoDoKu's levels"
+   or "a rating on HoDoKu's scale" is accurate. Calling the figure "the
+   HoDoKu rating" invites anyone who checks it in HoDoKu to find a
+   different number on most hard puzzles.
+2. **No, A is not a subset of B.** sudokUI has 61 of HoDoKu's 90
+   techniques. Of the 57 HoDoKu uses when it rates a puzzle (its defaults),
+   sudokUI has 55: **Finned Franken X-Wing and Finned Franken Swordfish
+   are missing**. The other 27 missing ones are fish HoDoKu leaves off by
+   default (Mutant, Finned Mutant, the larger Franken and finned fish,
+   Kraken). sudokUI also has 13 techniques that HoDoKu does not use by
+   default, so the two sets overlap without either containing the other.
+
+The second answer matters less for the first than it seems. The gap in
+the number does not come from what sudokUI lacks; no puzzle here needed
+a Finned Franken fish. It comes from what sudokUI has in addition, and
+from which instance of a technique each engine picks. More techniques
+make sudokUI's figure *less* like HoDoKu's, not more.
+
+## Method
+
+- **The export is read exactly.** Summing HoDoKu's own prices
+  (Options.java `DEFAULT_SOLVER_STEPS`) over each exported path gives
+  HoDoKu's printed score on all 18 puzzles. Replaying every exported step
+  in sudokUI's grid and checking it against the solution found no step
+  that removes a true candidate or places a wrong digit.
+- **sudokUI rates each puzzle twice:** once as the app does, and once with
+  the solve order cut to the techniques HoDoKu uses by default (leaving
+  out Chute Remote Pair, WXYZ-Wing, Extended Rectangle, 3D Medusa,
+  X-Cycles, Grouped X-Cycles, AIC with ALSs, Death Blossom, Fireworks,
+  Tridagon, Aligned Pair Exclusion, Exocet and Pattern Overlay). The
+  second run is the "HoDoKu mode" of the handover, done with the existing
+  `ratePuzzle(puzzle, order)`.
+- **The paths are compared on the steps that are not singles.** Both
+  engines run singles to a fixpoint before any other step, and that
+  fixpoint does not depend on order. So up to the first different step,
+  both engines stand on the same grid.
+- **HoDoKu's path is replayed in sudokUI.** At each of HoDoKu's 176 steps
+  that are not singles, the script asks whether sudokUI's finder for the
+  same technique fires and gives HoDoKu's exact eliminations.
+
+## Results
+
+| Puzzle (HoDoKu) | sudokUI | Difference | HoDoKu's techniques only | Same steps (not singles) | Where they part |
+| --- | --- | --- | --- | --- | --- |
+| Unfair 1772 | Unfair 1138 | −634 | Unfair 1408 | 4 of 10 | another Nice Loop picked; later a Chute Remote Pair |
+| Extreme 2934 | Extreme 2654 | −280 | Extreme 2734 | 8 of 22 | Chute Remote Pair before HoDoKu's Empty Rectangle; the AIC search runs dry (below) |
+| Extreme 2680 | Extreme 2320 | −360 | Extreme 2676 | 7 of 16 | Chute Remote Pair, 3D Medusa, WXYZ-Wing |
+| Extreme 2710 | Extreme 2600 | −110 | **Extreme 3800** | 9 of 21 | another Continuous Nice Loop picked |
+| Easy 220 | Easy 220 | 0 | Easy 220 | singles only | |
+| Easy 360 | Easy 360 | 0 | Easy 360 | singles only | |
+| Easy 316 | Easy 326 | +10 | Easy 326 | singles only | one more Hidden Single |
+| Medium 890 | Medium 890 | 0 | Medium 890 | 10 of 10 | |
+| Medium 878 | Medium 758 | −120 | Medium 758 | 6 of 9 | Hidden Pair found in a row, HoDoKu's in a box |
+| Medium 894 | Medium 924 | +30 | Medium 924 | 10 of 10 | three more Hidden Singles |
+| Hard 1344 | Hard 1234 | −110 | Hard 1314 | 0 of 7 | Chute Remote Pair before HoDoKu's 2-String Kite |
+| Hard 1032 | Hard 1022 | −10 | Hard 1022 | 7 of 7 | one fewer Hidden Single |
+| Hard 1116 | Hard 1236 | +120 | Hard 1236 | 5 of 8 | another Turbot Fish picked |
+| Hard 1384 | Hard 1384 | 0 | Hard 1384 | 10 of 10 | |
+| Unfair 1730 | Unfair 1520 | −210 | Unfair 1496 | 11 of 15 | WXYZ-Wing before HoDoKu's XY-Chain |
+| Unfair 1666 | Unfair 1346 | −320 | Unfair 1626 | 4 of 13 | Naked Pair found in a row, HoDoKu's in a box; then 3D Medusa |
+| Unfair 1792 | Unfair 1592 | −200 | **Extreme 1898** | 5 of 10 | 3D Medusa before HoDoKu's AIC |
+| Unfair 1614 | Unfair 1634 | +20 | Unfair 1514 | 7 of 8 | WXYZ-Wing before HoDoKu's XY-Chain |
+
+| | As the app rates | HoDoKu's techniques only |
+| --- | --- | --- |
+| Level the same as HoDoKu's | 18 of 18 | 17 of 18 |
+| Score exactly HoDoKu's | 4 of 18 | 4 of 18 |
+| Score within 50 | 8 of 18 | 10 of 18 |
+| Mean difference | −121 | +14 |
+| Median size of the difference, as a share of HoDoKu's score | 6.1% | 3.3% |
+| Largest size of the difference, as a share | 35.8% | 40.2% |
+| Rank correlation with HoDoKu (Spearman) | 0.94 | 0.98 |
+
+In the replay, sudokUI's finder for the same technique fired at 175 of
+HoDoKu's 176 steps, and gave HoDoKu's exact eliminations at 153. sudokUI
+**can see** almost everything HoDoKu used; the differences are in **which
+step it takes**.
+
+18 of 18 levels is a good sign, not a proof. With 18 puzzles, all it
+rules out is a level mismatch rate much above about one in six. The
+mechanisms below will move some puzzles across a level line on a larger
+sample.
+
+## Why the numbers differ
+
+Four causes, each confirmed in HoDoKu's source
+(the maintained fork, github.com/PseudoFish/Hodoku):
+
+1. **sudokUI's extra techniques come first and cost less.** sudokUI's
+   path used a technique HoDoKu lacks in 9 of the 12 Hard, Unfair and
+   Extreme puzzles:
+   - Chute Remote Pair (index 2850, 110) runs before Skyscraper, 2-String
+     Kite, Empty Rectangle and W-Wing (120 to 150).
+   - WXYZ-Wing (3450, 200) runs before the finned fish and every chain.
+   - 3D Medusa (5370, 250) runs before X-Chain, XY-Chain and AIC (260 to
+     280), and often removes more than they do.
+
+   This is the main reason sudokUI rates hard puzzles lower. Extreme 2680
+   shows it most cleanly: 2320 as the app rates, and 2676 against HoDoKu's
+   2680 with HoDoKu's techniques only.
+2. **Chains: HoDoKu takes the best one, sudokUI the first one.**
+   HoDoKu's `ChainSolver` and `TablingSolver` collect every X-Chain,
+   XY-Chain, Turbot Fish, Nice Loop and AIC, then sort them
+   (`SolutionStep.compareTo`): most eliminations first, then the shorter
+   chain, then the lower index sum. sudokUI's chain finders (chains.ts,
+   aic.ts) return the first chain their search reaches. With HoDoKu's
+   techniques only, this alone takes Extreme 2710 from 2710 to 3800
+   (8 XY-Chains where HoDoKu needs 3). It also lifts Unfair 1792 to
+   Extreme. In the app, 3D Medusa hides this by cleaning up what the weaker
+   chains leave.
+3. **Singles and subsets are found in a different order.**
+   - **Singles.** HoDoKu takes naked and hidden singles from queues in the
+     order they appeared (`SimpleSolver.findNakedSingle`, `getNsQueue`).
+     sudokUI scans the grid in cell order. So the same placement can be a
+     Naked Single (4) in one engine and a Hidden Single (14) in the other.
+     This is the whole difference on Easy 316 (+10), Medium 894 (+30) and
+     Hard 1032 (−10), whose other steps are identical.
+   - **Subsets.** HoDoKu looks for subsets in boxes first, then rows, then
+     columns (`findNakedXle`, `findHiddenXle`). sudokUI looks in rows,
+     then columns, then boxes (board.ts `UNITS`). On Medium 878 the two
+     engines take different Hidden Pairs, and HoDoKu then needs a Naked
+     Triple that sudokUI does not (−120).
+4. **One search runs out of budget.** On Extreme 2934, sudokUI's AIC
+   search (aic.ts, `searchAic`, a depth-first search with 60,000 steps
+   allowed and chains up to 12 nodes) finds nothing. With a limit of 6, 8
+   or 10 nodes it finds valid AICs in the same position. The search spends
+   its whole budget on long paths from the first candidates. sudokUI then
+   takes an ALS-XZ (300) where an AIC (280) was there. It came up once
+   in the 18 puzzles. It is a search limit,
+   not a missing technique, and it makes a rating depend on the budget.
+
+None of the price differences between the two engines came into play
+here. sudokUI's Cell and Unit Forcing Chains cost 550 where HoDoKu's
+Forcing Chain costs 500, and sudokUI uses Death Blossom, which HoDoKu
+leaves off by default.
+
+## The two technique sets
+
+HoDoKu has 90 techniques in `DEFAULT_SOLVER_STEPS` and uses 57 of
+them by default. The table counts HoDoKu's Forcing Chain as sudokUI's
+Digit, Nishio, Cell and Unit Forcing Chains. It counts Template Set and
+Template Delete as sudokUI's Pattern Overlay, which does both (HoDoKu
+leaves them off and prices them at 10000; sudokUI uses Pattern Overlay
+at 500).
+
+| HoDoKu technique | HoDoKu default | In sudokUI |
+| --- | --- | --- |
+| Singles, intersections, subsets, basic fish, Remote Pair, BUG+1, single-digit patterns, wings, uniqueness (UR 1–6, Hidden and Avoidable Rectangles), finned and sashimi X-Wing, Swordfish and Jellyfish, Sue de Coq, Simple and Multi Colors, X-Chain, XY-Chain, Nice Loop/AIC, Grouped Nice Loop/AIC, ALS-XZ, ALS-XY-Wing, ALS-XY-Chain, Franken X-Wing and Swordfish, Forcing Chain, Forcing Net, Brute Force | on | yes, same index and price (Forcing Chain split in four) |
+| Squirmbag, Whale, Leviathan | off | yes, off |
+| Death Blossom | off | yes, **on** |
+| Template Set, Template Delete | off | as Pattern Overlay, on |
+| **Finned Franken X-Wing (390), Finned Franken Swordfish (410)** | **on** | **no** |
+| Franken Jellyfish, Squirmbag, Whale, Leviathan | off | no |
+| Finned Franken Jellyfish, Squirmbag, Whale, Leviathan | off | no |
+| Finned and Sashimi Squirmbag, Whale, Leviathan | off | no |
+| Mutant and Finned Mutant fish, all sizes (12) | off | no |
+| Kraken Fish | off | no |
+
+sudokUI's own techniques, on by default, with no HoDoKu counterpart in
+its default set: Chute Remote Pair, WXYZ-Wing, Extended Rectangle, 3D
+Medusa, AIC with ALSs, Aligned Pair Exclusion, Fireworks, Tridagon,
+Exocet and Pattern Overlay, plus Death Blossom. X-Cycles and Grouped
+X-Cycles are new names more than new logic: HoDoKu finds the same loops
+and calls them Nice Loops.
+
+So A ⊄ B, and B ⊄ A. On the techniques HoDoKu rates with, B lacks two;
+on everything else, B is broader.
+
+## What the site says today
+
+The glossary already says the number "is not always HoDoKu's number"
+(glossary.ts, `rating` and `hodoku`). Two places say more than the data
+supports:
+
+- The HoDoKu landing page (landing.ts) is titled "HoDoKu-compatible
+  ratings" and says sudokUI "rates and explains sudoku the way HoDoKu
+  does" and "The total is the HoDoKu rating."
+- Its "Where they differ" section puts the differences down to techniques
+  that one engine has and the other does not. The data shows two more
+  causes, which apply even when both engines use the same techniques:
+  - the order singles and subsets are found in (Easy 316, a puzzle of
+    singles only, rates 326 here and 316 in HoDoKu);
+  - which chain is picked (Hard 1116, +120, with only techniques the two
+    share).
+
+A wording that holds up: **"rated on HoDoKu's scale: HoDoKu's five
+levels and its technique scores. sudokUI knows more techniques and picks
+its steps its own way, so on hard puzzles its score is usually lower than
+the one HoDoKu prints."** The levels can keep HoDoKu's name.
+
+**The owner's decision of 17 December 2026: keep the wording for now.**
+The site goes on saying "HoDoKu rating" and "HoDoKu-compatible" as it
+does today. Don't change those words, in any language, unless the owner
+asks.
+
+## If the number is ever to be HoDoKu's
+
+The handover's "HoDoKu mode" would need all of the following. Leaving out
+sudokUI's extra techniques alone is not enough: it brought the median
+closer (3.3%) but the worst case further away (40%), and it moved one
+level.
+
+1. HoDoKu's default technique set: sudokUI's extras off, Death Blossom
+   off, Finned Franken X-Wing and Swordfish added.
+2. HoDoKu's order for singles: by the order they appeared, not by cell.
+3. HoDoKu's order for subsets: boxes, then rows, then columns.
+4. HoDoKu's choice among chains and Turbot Fish: collect them all, then
+   take the most eliminations, then the shortest, then the lowest index
+   sum.
+5. Forcing Chain at 500 whatever its kind.
+6. The AIC search fixed so its budget cannot hide a chain that exists
+   (shortest chains first). This one belongs in the app whatever is
+   decided about the name.
+
+## Re-running and growing the set
+
+```
+npx vite-node scripts/compare-hodoku.ts
+npx vite-node scripts/compare-hodoku.ts <HoDoKu output> --out out.json
+```
+
+The script reads both of HoDoKu's outputs: the app's text export (as in
+the first 18) and the batch solver's file (below). It flags any puzzle
+whose path does not add up to HoDoKu's printed score (a sign the output
+was misread) and any step it could not read. It then sums up level
+agreement, scores, a table of levels, the results by where the puzzles
+came from, and which HoDoKu techniques missing here HoDoKu's paths
+actually used.
+
+## The batch run (17 December 2026)
+
+Eighteen puzzles rule out little, so the owner runs 2,472
+through HoDoKu's batch solver. `scripts/build-hodoku-batch.ts` wrote the
+puzzle file, `tests/fixtures/hodoku-batch-2026-12.txt` (one puzzle a
+line), and its manifest, `tests/fixtures/hodoku-batch-2026-12.json`
+(each puzzle's line, where it came from, and its sudokUI rating at the
+time). The puzzles:
+
+- every puzzle sudokUI stores: the dailies, the advent doors, the seeds,
+  the practice puzzles, the technique examples and the first 18 (lines 1
+  to 18, so they can be checked against the first export);
+- puzzles from the app's generator:
+  - a sample of each level;
+  - extra puzzles whose sudokUI score lies near HoDoKu's level limits of
+    800, 1000, 1600 and 1800, widened downwards because sudokUI scores
+    hard puzzles lower;
+  - puzzles whose sudokUI path uses one of sudokUI's own techniques,
+    where a level is most likely to differ.
+
+HoDoKu runs it from a command prompt, with the file's full path. A
+relative path may be read from HoDoKu's own folder. With no console, HoDoKu
+opens a window of its own for its progress, and leaves it open when done:
+
+```
+hodoku.exe /bs C:\Users\<you>\Downloads\hodoku-batch-2026-12.txt /vp
+```
+
+`/bs` solves every line and `/vp` writes each solve path. The output goes
+next to the input as `hodoku-batch-2026-12.txt.out.txt`: each puzzle as
+`<puzzle> #<line> <Level> (<score>)`, then its steps, three spaces in.
+Leave HoDoKu's solver settings at their defaults and its language
+English; the script checks every path against HoDoKu's printed score, so
+a changed price shows up. Then:
+
+```
+npx vite-node scripts/compare-hodoku.ts tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz --quiet
+```
+
+The script finds the manifest by the file's name.
+HoDoKu's output is kept compressed, as
+`tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz`, and the script reads
+it as it is.
+
+## What the 2,472 puzzles say
+
+The owner ran the batch on 17 December 2026. HoDoKu solved every puzzle
+without guessing. Every one of its 2,472 paths sums to its printed score,
+so the output was read exactly. The first 18 came out exactly as in the
+app's export. The figures above, from 18 puzzles, were too kind.
+
+| | As the app rates | HoDoKu's techniques only |
+| --- | --- | --- |
+| Level the same as HoDoKu's | 2114 of 2472 (85.5%) | 2342 of 2472 (94.7%) |
+| Score exactly HoDoKu's | 21.2% | 33.6% |
+| Score within 50 | 55.5% | 71.9% |
+| Median size of the difference | 4.3% | 1.5% |
+| 90th percentile of that | 30.5% | 22.2% |
+| Rank correlation (Spearman) | 0.963 | 0.986 |
+
+The puzzles were picked to find differences: near the level limits, and
+where sudokUI uses its own techniques. So these are worse than a random
+puzzle's odds. The fairer view is by sudokUI's level, from the generated
+puzzles taken at random within each level. It answers: when sudokUI says
+a level, how often does HoDoKu say the same?
+
+| sudokUI says | HoDoKu agrees |
+| --- | --- |
+| Easy | 150 of 150 |
+| Medium | 150 of 150 (and all 151 Medium dailies) |
+| Hard | 176 of 200, 88% (265 of 300 Hard dailies) |
+| Unfair | 123 of 150, 82% |
+| Extreme | 124 of 150, 83% |
+
+- **The dailies.** 4 of the 72 published so far are Hard in sudokUI and
+  Unfair or Extreme in HoDoKu. So are 31 of the 379 still to come.
+- **Which way the levels part.** Of the 358 that differ, sudokUI is lower
+  on 256 and higher on 102. The largest groups: HoDoKu Unfair but sudokUI
+  Hard (139); HoDoKu Extreme but sudokUI Unfair (94); HoDoKu Unfair but
+  sudokUI Extreme (74).
+- **sudokUI's own techniques cause most of it.** Rating with HoDoKu's
+  techniques only puts 260 of the 358 right. The 130 left come from
+  which instance each engine picks, and from the finder gaps below.
+- **Scores by HoDoKu's level.** sudokUI is within a few points on Easy,
+  Medium and Hard on average. It is 28 above on Unfair and 268 below on
+  Extreme. With HoDoKu's techniques only, it is 84 above and 53 below.
+
+### The techniques sudokUI lacks hardly matter
+
+On HoDoKu's 2,472 paths, Finned Franken Swordfish was used 10 times, in
+10 puzzles (0.4%). Finned Franken X-Wing was never used. HoDoKu's Forcing
+Chain was used 138 times in 64 puzzles. sudokUI has it as four techniques,
+two of them priced 550 instead of 500.
+
+### Where sudokUI's finders miss what HoDoKu finds
+
+HoDoKu's path was replayed in sudokUI's grid: 20,509 steps other than
+singles. At 459 of them (2.2%), sudokUI's finder for the same technique
+finds nothing at all. These are gaps in the engine, not in the rating:
+a hint misses the same pattern.
+
+| Technique | HoDoKu steps sudokUI's finder misses |
+| --- | --- |
+| Sue de Coq | 128 of 261, about half: HoDoKu's form with more cells, e.g. `r12c1 - {1369} (r5689c1 - {23568}, r3c23 - {129})` |
+| Nice Loop / AIC | 88 (the search budget, above, and chains it does not reach) |
+| Grouped Nice Loop / AIC | 62 |
+| Hidden Rectangle | 36 of 455 |
+| ALS-XY-Wing | 31 of 85 |
+| Multi Colors | 24 of 48, half |
+| Naked Pair | 23: pairs in a box and a line that sudokUI files as Locked Pairs (40, not 60) |
+| Uniqueness Test 4 | 19 of 104 |
+| ALS-XZ | 17 of 75 |
+| Others (Uniqueness Tests 1, 2, 3 and 6, Empty Rectangle, ALS-XY-Chain) | 31 |
+
+At 88.1% of the 20,509 steps, sudokUI's finder gives HoDoKu's very
+eliminations.
+
+## The owner's decision of 17 December 2026: the plan
+
+The goal, in the owner's words: to make the next HoDoKu for the
+community, and perhaps one day to have sudokUI's paths be the golden
+standard. With about 50 completed games a day and players arriving, what
+the app says has to be correct. The plan, in order:
+
+1. **Correctness first: close the finder gaps.** sudokUI's finders must
+   find every step HoDoKu finds with the same technique. The 20,509
+   HoDoKu steps replayed above are the measure. A state-of-the-art engine
+   must not miss what a 2009 one sees. Started the same night.
+2. **A HoDoKu-compatible rater, frozen.** It uses HoDoKu's default
+   techniques (with the Finned Franken fish), HoDoKu's prices (Forcing
+   Chain at 500) and HoDoKu's rules for which step to take, ported from
+   its source (both GPLv3). It is never improved and never drives hints.
+   It may set the level and the number only once it matches HoDoKu on at
+   least 99% of levels and 95% of exact scores of the 2,472 puzzles.
+3. **Switch over.** The level and the number come from that rater, under
+   HoDoKu's name. Hints, paths and practice stay on sudokUI's engine.
+   Stored puzzles are re-rated and the dailies whose level changes are
+   dealt with. One number in the header, not two. A tap shows where
+   sudokUI's path is easier than HoDoKu's ("HoDoKu needs an XY-Chain
+   here; sudokUI found a WXYZ-Wing").
+4. **A sudokUI rating of its own, later.** It is calibrated on players'
+   real solve times, measured against HoDoKu's and Sudoku Explainer's
+   ratings, and published with its data. It takes the header only when it
+   predicts solve times better. HoDoKu's own documentation says its rating
+   is "meant primarily as a tool for filtering" and "can't … provide an
+   absolute measure of difficulty". So the place for a standard is open,
+   to be won with evidence.
+
+This revises the stance of [rating-chains.md](rating-chains.md) (25
+November: "we shouldn't put too much emphasis on matching HoDoKu") for
+the rating's number only. The engine stays sudokUI's own, and HoDoKu is
+matched by the separate rater.
+
+## Step 1, the first gap closed: the general Sue de Coq (17 December 2026)
+
+sudokUI's Sue de Coq found only the basic form: one bivalue cell in the
+line and one in the box, splitting the four extra digits of two or three
+cells where the line meets the box. HoDoKu finds the general form
+(solver/MiscellaneousSolver.java), where any group of cells in the line
+and any in the box may take the extra digits, holding digits of their own
+too. sudokUI missed 128 of HoDoKu's 261 Sue de Coq steps.
+
+**What changed.** `findSueDeCoq` (src/engine/techniques/sueDeCoq.ts) still
+tries the basic form first, exactly as before. So a path that took a basic
+Sue de Coq takes the same one, and its hint, walk and words are unchanged.
+Only where the basic form finds nothing does the general search run.
+
+The general form's proof is a count. The line's group, A, takes at least
+as many of the shared cells' digits as it has cells beyond its own extra
+digits. The box's group, B, takes as many more again, of digits A lacks.
+When those add up to the shared cells' surplus, each shared cell keeps
+exactly one digit, and every count is tight. So every digit of the
+pattern is used inside it, in the line or in the box, and leaves the rest
+of that house. The hint walks this count in two frames, the line's group
+and then the box's, with a sentence of its own in all five languages.
+
+**How it is proven.**
+
+- At all 128 positions where HoDoKu found a Sue de Coq and sudokUI did
+  not, it now finds one, and everything it removes is false in the
+  solution (tests/hodokuMisses.test.ts, which holds every gap closed from
+  now on).
+- Before every step of HoDoKu's 2,472 paths, 20,657 positions in all, it
+  fired 4,910 times and never removed a true candidate
+  (scripts/hodoku-soundness.ts).
+- tests/chuteSueDeCoq.test.ts holds every general-form claim the hint
+  makes to the solution along its two paths (62 Sue de Coqs, 22 before).
+
+**What it moved.** The general Sue de Coq runs where HoDoKu runs it: index
+5300, before Simple Colors, Multi Colors, 3D Medusa and every chain. Some
+solve paths now take it, so some ratings rose. It is an Unfair technique,
+so a Hard puzzle whose path now takes one becomes Unfair, as it is in
+HoDoKu.
+
+- **Dailies and advent doors:** all 451 dailies and all 24 doors rate
+  exactly as before. Nothing published moved.
+- **Practice puzzles:** 9 of 326 no longer needed their technique cleanly
+  and were replaced with new ones that do (Simple Colors 2, Multi Colors
+  1, X-Chain 1, Grouped X-Cycles 1, Grouped Nice Loop 3, from
+  build-practice's own worker). 17 more kept their technique with a new
+  score (scripts/rerate-stored.ts).
+- **Seeds:** 10 re-scored within their band. Three moved to the band they
+  now belong to: one Extreme to Nightmare, two Nightmare to Extreme. One
+  Extreme seed now rates 1082, Unfair, where the general Sue de Coq takes
+  a shorter path, and left, since the Unfair band was full.
+- **Worked examples:** two moved.
+  - 3D Medusa's stored puzzle now reaches the technique four steps later,
+    on a board whose walk numbers crowd, so a new example was hunted.
+  - The Grouped Nice Loop's puzzle no longer needs one, so a new example
+    was found that keeps decision 22 of docs/hint-drawing-sets.md (a TRUE
+    group of three): a continuous loop, the first use on a clean path.
+- **Tests that name positions:**
+  - Two positions the colouring tests draw are kept as the old paths
+    reached them (tests/fixtures/pathsBefore.json, as for the AIC change
+    of docs/rating-chains.md).
+  - Two tests that drew the solver's next step, a 3D Medusa where a
+    general Sue de Coq now comes first, ask the Medusa finder for it.
+  - The Build-it-yourself practice tests use a current X-Chain practice
+    puzzle.
+  - The counts along the practice pools' paths are written again, with
+    the old figures in their comments.
+
+**What it did to the comparison** (the same 2,472 puzzles, HoDoKu's ratings
+unchanged):
+
+| | Before | With the general Sue de Coq |
+| --- | --- | --- |
+| Level the same as HoDoKu's, as the app rates | 2114 (85.5%) | 2127 (86.0%) |
+| The same, with HoDoKu's techniques only | 2342 (94.7%) | 2360 (95.5%) |
+| Score exactly HoDoKu's, as the app rates | 525 (21.2%) | 531 (21.5%) |
+| HoDoKu's steps sudokUI's finder for the technique finds | 20,050 of 20,509 (97.8%) | 20,178 (98.4%) |
+| ... with HoDoKu's very eliminations | 18,072 (88.1%) | 18,193 (88.7%) |

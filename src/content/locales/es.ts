@@ -243,7 +243,7 @@ const es: LearnLocale = {
     "SUE_DE_COQ": {
       "what": "Dos o tres casillas de una caja, en una misma fila o columna, tienen dos candidatos más que casillas; dos casillas bivalor, una en otra parte de cada unidad, se reparten cuatro de esos candidatos.",
       "why": "Con tantas casillas como candidatos, el patrón coloca cada candidato una vez. Los candidatos de la casilla bivalor de la caja se eliminan del resto de la caja; los de la otra casilla bivalor, del resto de la fila o columna; y cualquier candidato restante, del resto de ambas.",
-      "spot": "Busca dos o tres casillas con muchos candidatos donde una caja se cruza con una fila o columna, con una casilla bivalor en otra parte de cada una de esas unidades."
+      "spot": "Busca casillas con muchos candidatos donde una caja se cruza con una fila o columna; casillas bivalor, o grupos mayores, en otra parte de cada unidad pueden completar la cuenta."
     },
     "SIMPLE_COLORS": {
       "what": "Para un número X, las casillas unidas por pares conjugados forman un clúster, que se colorea con dos colores de modo que las dos casillas de cada par conjugado tengan colores opuestos.",

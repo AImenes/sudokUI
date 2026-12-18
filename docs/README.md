@@ -146,6 +146,13 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   owner's decision of 25 November 2026): the AIC filed with the Nice Loops
   and the AIC with Groups with the Grouped Nice Loop, at their price, why
   the AIC with ALSs stays, and what it did to the ratings, measured.
+- [hodoku-comparison-2026-12.md](hodoku-comparison-2026-12.md): sudokUI
+  against 18 solve paths exported from HoDoKu itself (17 December 2026):
+  the levels agree on all 18, the score on 4; why (sudokUI's extra
+  techniques, and which single, subset and chain each engine picks); the
+  two technique sets compared (HoDoKu's default Finned Franken X-Wing and
+  Swordfish are missing here); what a true "HoDoKu mode" would take; and
+  scripts/compare-hodoku.ts to run it again.
 - [advent-calendar.md](advent-calendar.md): the advent calendar of
   December 2026 (the owner's decisions of 12 and 15 November): 24 doors,
   door n opening on n December, a gentle climb from about 100 to about

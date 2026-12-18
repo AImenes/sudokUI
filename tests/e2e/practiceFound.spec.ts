@@ -32,9 +32,16 @@ import { techNames as esNames } from '../../src/content/locales/names.es';
 /** an Easy puzzle of singles: where Hidden Single is first the next step, r2c5 is the app's target and r1c1, r5c5 and r6c9 are hidden singles too */
 const SINGLES = { puzzle: '..6..9..78........7..5..9...13.6..4...71.42...5..9.78...1..7..2........44..9..1..', score: 400, level: 'Easy', techs: ['NAKED_SINGLE', 'FULL_HOUSE', 'HIDDEN_SINGLE'] };
 
-/** a Hard puzzle whose X-Chain takes 3 out of r5c8 along r5c2 = r2c2 - r2c6 = r7c6 - r8c4 = r8c8: links of single candidates, so the bar offers Build it yourself */
-const XCHAIN = { puzzle: '.79.251........8...4..81.7..1..7..5.7....2..8..6.384....7......9...54..6..3.672.1', score: 1000, level: 'Hard', techs: ['X_CHAIN'] };
-const XCHAIN_NODES = ['r5c2', 'r2c2', 'r2c6', 'r7c6', 'r8c4', 'r8c8'];
+/**
+ * an Unfair puzzle whose X-Chain takes 4 out of r7c5 along r7c2 = r3c2 - r1c3 = r1c7 - r9c7 = r9c5:
+ * links of single candidates, so the bar offers Build it yourself (until the general Sue de Coq of
+ * 17 December 2026 it was .79.251........8...4..81.7..., whose path no longer reaches an X-Chain)
+ */
+const XCHAIN = { puzzle: '.7...5.9...98.4...1....6...26..3.8..48.....19..1.8..53...1....7...7.81...1.6...3.', score: 1122, level: 'Unfair', techs: ['X_CHAIN'] };
+const XCHAIN_NODES = ['r7c2', 'r3c2', 'r1c3', 'r1c7', 'r9c7', 'r9c5'];
+const XCHAIN_DIGIT = 4;
+/** where the board draws a candidate in its cell, as a share of a cell: digits 1 to 9 in rows of three */
+const candidateAt = (digit: number) => ({ x: (2 * ((digit - 1) % 3) + 1) / 6, y: (2 * Math.floor((digit - 1) / 3) + 1) / 6 });
 
 const cellOf = (name: string) => (Number(name[1]) - 1) * 9 + Number(name[3]) - 1;
 
@@ -509,20 +516,21 @@ test.describe('practice of a technique the chain trainer can build: the bar keep
       await expect(page.locator('.practice-actions button')).toHaveCount(2);
       expect(await sweep(page, `${lang.path} with the trainer open`)).toEqual(before);
 
-      // the chain built, candidate by candidate: each 3 where the board draws it, the third of its cell's top row
+      // the chain built, candidate by candidate: each 4 where the board draws it, the first of its cell's middle row
       for (const name of XCHAIN_NODES) {
         await page.locator('svg.board').scrollIntoViewIfNeeded();
         const box = (await page.locator('svg.board').boundingBox())!;
         const size = box.width / 9;
         const cell = cellOf(name);
-        await page.touchscreen.tap(box.x + ((cell % 9) + 5 / 6) * size, box.y + (Math.floor(cell / 9) + 1 / 6) * size);
+        const at = candidateAt(XCHAIN_DIGIT);
+        await page.touchscreen.tap(box.x + ((cell % 9) + at.x) * size, box.y + (Math.floor(cell / 9) + at.y) * size);
       }
       // found, by the third way: the mark, one find, Next puzzle filled
       await expect(page.locator('.practice-bar .practice-found')).toHaveText(lang.found);
       await expect(next).not.toHaveClass(/quiet/);
       const built = await game(page);
       expect(built.found).toBe(true);
-      expect(built.finds).toEqual([{ placements: [], eliminations: [{ cell: cellOf('r5c8'), digit: 3 }] }]);
+      expect(built.finds).toEqual([{ placements: [], eliminations: [{ cell: cellOf('r7c5'), digit: XCHAIN_DIGIT }] }]);
       expect(await sweep(page, `${lang.path} found, the trainer open`)).toEqual(before);
 
       // the trainer closed: Build it yourself stays gone, its place kept, and the bar is as it was
@@ -549,7 +557,8 @@ test.describe('practice of a technique the chain trainer can build: the bar keep
       const box = (await page.locator('svg.board').boundingBox())!;
       const size = box.width / 9;
       const cell = cellOf(name);
-      await page.touchscreen.tap(box.x + ((cell % 9) + 5 / 6) * size, box.y + (Math.floor(cell / 9) + 1 / 6) * size);
+      const at = candidateAt(XCHAIN_DIGIT);
+      await page.touchscreen.tap(box.x + ((cell % 9) + at.x) * size, box.y + (Math.floor(cell / 9) + at.y) * size);
     }
     await expect(page.locator('.practice-bar .practice-found')).toHaveText('found 🎯');
     await expect(toast(page, 'You built the X-Chain yourself 🎯')).toBeVisible();

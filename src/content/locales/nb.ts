@@ -243,7 +243,7 @@ const nb: LearnLocale = {
     "SUE_DE_COQ": {
       "what": "To eller tre ruter i en boks, i samme rad eller kolonne, har til sammen to kandidater mer enn antallet ruter; to toverdiruter, én et annet sted i hver av de to enhetene, deler fire av disse kandidatene mellom seg.",
       "why": "Med like mange ruter som kandidater plasserer mønsteret hver kandidat én gang. Kandidatene i toverdiruten i boksen fjernes fra resten av boksen, kandidatene i den andre toverdiruten fra resten av raden eller kolonnen, og eventuelle øvrige kandidater fra begge.",
-      "spot": "Se etter to eller tre ruter med mange kandidater der en boks møter en rad eller kolonne, med en toverdirute et annet sted i hver av de to enhetene."
+      "spot": "Se etter ruter med mange kandidater der en boks møter en rad eller kolonne; toverdiruter, eller større grupper, et annet sted i hver enhet kan fullføre tellingen."
     },
     "SIMPLE_COLORS": {
       "what": "For ett tall X danner ruter som er forbundet gjennom konjugerte par, en klynge, som fargelegges med to farger slik at de to rutene i hvert konjugert par får motsatt farge.",

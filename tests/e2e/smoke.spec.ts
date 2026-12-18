@@ -4094,7 +4094,7 @@ test.describe('the HoDoKu rating in the top bar', () => {
   const NIGHTMARE = '......1.3.91......7..1...492.5.6.....7.9.5.8.....4.5.142...3..6......81.6.9......';
   /** an Unfair seed rated 1800, the widest level name (Urettferdig) with a four-figure rating */
   const UNFAIR = '..79..1..5...8..7..6.2.1...1..5.....7.4...5.3.....7..8...3.6.4..7..2...5..5..83..';
-  /** a Fireworks practice puzzle: Extreme by its technique, rated only 1752 */
+  /** a Fireworks practice puzzle: Extreme by its technique, rated only 1722 (1752 before the general Sue de Coq of 17 December 2026) */
   const FIREWORKS = '....89....6.2.....8..7..4....7.5.......6...95...31..7.......21..1.8.....732.....6';
   const LANGS = [
     { path: '/', word: 'HoDoKu rating' },
@@ -4224,7 +4224,7 @@ test.describe('the HoDoKu rating in the top bar', () => {
 
   for (const { name, puzzle, score, level } of [
     { name: 'a Nightmare rated 3020', puzzle: NIGHTMARE, score: 3020, level: 'Extreme' as const },
-    { name: 'a puzzle Extreme by its technique, rated 1752', puzzle: FIREWORKS, score: 1752, level: 'Extreme' as const }
+    { name: 'a puzzle Extreme by its technique, rated 1722', puzzle: FIREWORKS, score: 1722, level: 'Extreme' as const }
   ]) {
     test(`the gauge sweeps up into its level and hovers there, never past its place (${name})`, async ({ page }) => {
       const errors = errorsOf(page);

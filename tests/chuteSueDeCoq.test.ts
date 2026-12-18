@@ -22,7 +22,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { EXAMPLES } from '../src/content/examples';
-import { UNITS, bit, boxOf, cloneGrid, colOf, digitsOf, isSolved, parseGrid, rowOf, sees } from '../src/engine/board';
+import { UNITS, bit, boxOf, cloneGrid, colOf, digitsOf, isSolved, parseGrid, popcount, rowOf, sees } from '../src/engine/board';
 import type { Grid } from '../src/engine/board';
 import { solve } from '../src/engine/bruteForce';
 import { applyStep, findNextStep, findStep } from '../src/engine/humanSolver';
@@ -224,7 +224,56 @@ function along(): { step: Step; g: Grid; sol: Uint8Array | number[] }[] {
 }
 const ALONG = along();
 const CRP_FINDS = 10;
-const SDC_FINDS = 22;
+const SDC_FINDS = 62;
+
+/**
+ * The basic Sue de Coq: one bivalue cell in the line and one in the box,
+ * holding only digits of the shared cells and none in common, the shared
+ * cells holding two digits more than their number. Anything else is the
+ * general form (src/engine/techniques/sueDeCoq.ts).
+ */
+function isBasic(step: Step, g: Grid): boolean {
+  const [line, box] = step.units!.map((u) => UNITS[u.unit]);
+  const roles = [...step.primary!, ...step.secondary!, ...(step.fins ?? [])];
+  const cellsOf = (list: CellDigit[]) => [...new Set(list.map((x) => x.cell))];
+  const C = cellsOf(roles).filter((c) => line.includes(c) && box.includes(c));
+  const A = cellsOf(step.primary!).filter((c) => !C.includes(c));
+  const B = cellsOf(step.secondary!).filter((c) => !C.includes(c));
+  const V = C.reduce((m, c) => m | g.cands[c], 0);
+  if (A.length !== 1 || B.length !== 1 || popcount(V) !== C.length + 2) return false;
+  const [a, b] = [g.cands[A[0]], g.cands[B[0]]];
+  return popcount(a) === 2 && popcount(b) === 2 && !(a & ~V) && !(b & ~V) && !(a & b);
+}
+
+/**
+ * The general form's claims, against the solution: every digit the line
+ * keeps (its digits in the pattern, with those only the shared cells hold)
+ * is in a cell of the pattern in that line, every digit the box keeps in a
+ * cell of the pattern in the box; the removals are those digits, from
+ * cells of the line or the box outside the pattern; the line's band with
+ * frame 1, the box's with frame 2.
+ */
+function generalClaims(step: Step, g: Grid, sol: Uint8Array | number[]): void {
+  const at = step.description;
+  const [line, box] = step.units!.map((u) => UNITS[u.unit]);
+  const pattern = new Set([...step.primary!, ...step.secondary!, ...(step.fins ?? [])].map((x) => x.cell));
+  const digits = (list: CellDigit[]) => new Set(list.map((x) => x.digit));
+  const fins = digits(step.fins ?? []);
+  const lineKeeps = new Set([...digits(step.primary!), ...fins]);
+  const boxKeeps = new Set([...digits(step.secondary!), ...fins]);
+  for (const d of lineKeeps) expect([...pattern].some((c) => line.includes(c) && sol[c] === d), `${at}: ${d} in the line`).toBe(true);
+  for (const d of boxKeeps) expect([...pattern].some((c) => box.includes(c) && sol[c] === d), `${at}: ${d} in the box`).toBe(true);
+  for (const e of step.eliminations) {
+    expect(sol[e.cell], at).not.toBe(e.digit);
+    const ok = (line.includes(e.cell) && lineKeeps.has(e.digit)) || (box.includes(e.cell) && boxKeeps.has(e.digit));
+    expect(ok, `${at}: removes ${e.digit} from ${e.cell}`).toBe(true);
+  }
+  const frames = walkFrames(step);
+  expect(frames.length, at).toBe(3);
+  expect(bandsAt(step, g, frames[0]), at).toEqual([`${step.units![0].unit}:primary`]);
+  expect(bandsAt(step, g, frames[1]), at).toEqual([`${step.units![0].unit}:primary`, `${step.units![1].unit}:secondary`]);
+  for (let i = 1; i < frames.length; i++) expect(drawing(step, g, frames[i]), at).not.toBe(drawing(step, g, frames[i - 1]));
+}
 
 describe('every Chute Remote Pair and Sue de Coq along two solve paths', () => {
   it('holds every kind of either', () => {
@@ -301,6 +350,10 @@ describe('every Chute Remote Pair and Sue de Coq along two solve paths', () => {
       const [line, box] = step.units!.map((u) => UNITS[u.unit]);
       const roles = [...step.primary!, ...step.secondary!, ...(step.fins ?? [])];
       const C = [...new Set(roles.map((x) => x.cell))].filter((c) => line.includes(c) && box.includes(c));
+      if (!isBasic(step, g)) {
+        generalClaims(step, g, sol);
+        continue;
+      }
       const D = step.primary!.find((x) => !C.includes(x.cell))!.cell;
       const E = step.secondary!.find((x) => !C.includes(x.cell))!.cell;
       const [dd, ed] = [digitsOf(g.cands[D]), digitsOf(g.cands[E])];
@@ -330,8 +383,8 @@ describe('every Chute Remote Pair and Sue de Coq along two solve paths', () => {
 
   it('keeps every Copy step line as it was before the hint coloured them anew', () => {
     const lines = new Set(ALONG.map(({ step }) => stepText(step)));
-    expect([...lines].sort()).toEqual(
-      [
+    // the lines from before the general Sue de Coq (17 December 2026) are all still written as they were
+    for (const old of [
         'Chute Remote Pair: 1/9 in r5c2,r6c6 => r5c5<>1, r5c5<>9',
         'Chute Remote Pair: 1/9 in r4c4,r9c5 => r9c4<>1, r9c4<>9',
         'Chute Remote Pair: 1/9 in r5c2,r6c8 / 1 in r4c4 => r5c7<>1, r5c8<>1',
@@ -346,6 +399,43 @@ describe('every Chute Remote Pair and Sue de Coq along two solve paths', () => {
         'Sue de Coq: 2/5/6/8/9 in r789c2 / 5/6/8/9 in r4c2,r8c1 => r1c2<>2, r8c3<>2, r8c3<>5, r8c3<>8',
         'Sue de Coq: 2/5/6/8/9 in r789c2 / 5/6/8/9 in r4c2,r8c1 => r1c2<>2, r8c3<>2',
         'Sue de Coq: 2/5/6/8/9 in r8c123 / 2/5/6/9 in r7c2,r8c9 => r8c8<>2, r9c2<>6'
+    ])
+      expect(lines.has(old), old).toBe(true);
+    // and, with the general form, every line along the two paths
+    expect([...lines].sort()).toEqual(
+      [
+        'Chute Remote Pair: 1/9 in r4c4,r9c5 => r9c4<>1, r9c4<>9',
+        'Chute Remote Pair: 1/9 in r5c2,r6c6 => r5c5<>1, r5c5<>9',
+        'Chute Remote Pair: 1/9 in r5c2,r6c8 / 1 in r4c4 => r5c7<>1, r5c8<>1',
+        'Chute Remote Pair: 1/9 in r5c2,r6c8 => r5c7<>1, r5c8<>1',
+        'Chute Remote Pair: 5/8 in r2c3,r8c1 => r8c3<>5, r8c3<>8',
+        'Chute Remote Pair: 5/8 in r2c3,r8c2 / 8 in r4c1 => r2c2<>8',
+        'Chute Remote Pair: 5/8 in r2c3,r8c2 => r2c2<>8',
+        'Chute Remote Pair: 6/9 in r8c3,r9c7 => r8c9<>9, r9c2<>9',
+        'Sue de Coq: 1/2/3/4/5/6/7 in r1c123 / 3/4/5/6/7 in r1c9,r3c123 => r1c5<>1, r1c6<>1, r1c8<>5, r1c8<>7, r2c2<>1, r2c2<>3, r2c2<>6, r2c3<>6',
+        'Sue de Coq: 1/2/3/4/5/7 in r1c123 / 3/4/5/7 in r1c9,r3c23 => r1c5<>1, r1c6<>1, r1c8<>5, r1c8<>7, r2c2<>3',
+        'Sue de Coq: 1/2/3/5/7 in r1c123 / 3/5/7 in r1c9,r3c2 => r1c5<>1, r1c6<>1, r1c8<>5, r1c8<>7, r2c2<>1, r2c2<>3',
+        'Sue de Coq: 1/2/4/6/8/9 in r4c123 / 1/2/4/5/8/9 in r4c6,r5c3,r6c12 => r4c4<>1, r5c2<>4, r5c2<>5, r5c2<>8',
+        'Sue de Coq: 1/2/5/9 in r6c789 / 1/9 in r6c6 => r5c7<>2, r5c9<>2',
+        'Sue de Coq: 1/2/6/9 in r7c456 / 3/6 in r89c4 => r7c1<>2, r7c2<>2, r7c2<>9, r7c7<>9, r7c8<>2, r9c5<>2',
+        'Sue de Coq: 1/3/5/9 in r78c2 / 1/9 in r5c2,r8c1 => r4c2<>5, r9c3<>5',
+        'Sue de Coq: 1/3/6/7/8/9 in r1c79 / 1/3/5/6/7/8/9 in r1c1356,r2c9 => r1c4<>1, r1c4<>3, r1c4<>7, r1c4<>9',
+        'Sue de Coq: 1/3/7/9 in r1c56 / r1c9,r2c4 => r3c4<>1',
+        'Sue de Coq: 1/4/5/9 in r4c123 / 1 in r4c4 => r5c2<>9',
+        'Sue de Coq: 1/4/6/9 in r2c46 / r1c5,r2c9 => r2c8<>4, r1c4<>1, r1c4<>9, r1c6<>1, r1c6<>9, r3c4<>1',
+        'Sue de Coq: 1/4/7/9 in r5c789 / 1 in r6c8 => r5c2<>9',
+        'Sue de Coq: 1/4/8/9 in r13c7 / r2c8,r5c7 => r8c7<>4',
+        'Sue de Coq: 2/4/6/8/9 in r4c123 / 2/4/5/8 in r4c4,r5c3,r6c1 => r4c8<>4, r5c2<>5, r5c2<>8, r6c2<>2, r6c2<>5, r6c2<>9',
+        'Sue de Coq: 2/5/6/8/9 in r789c2 / 5/6/8/9 in r4c2,r8c1 => r1c2<>2, r8c3<>2',
+        'Sue de Coq: 2/5/6/8/9 in r789c2 / 5/6/8/9 in r4c2,r8c1 => r1c2<>2, r8c3<>2, r8c3<>5, r8c3<>8',
+        'Sue de Coq: 2/5/6/8/9 in r8c123 / 2/5/6 in r7c2,r8c9 => r8c8<>2, r9c2<>6',
+        'Sue de Coq: 2/5/6/8/9 in r8c123 / 2/5/6/9 in r7c2,r8c9 => r8c8<>2, r9c2<>6',
+        'Sue de Coq: 3/5/6/7 in r2c78 / 1/3/5/6/7 in r1c9,r2c56 => r2c2<>1, r1c8<>5, r1c8<>7',
+        'Sue de Coq: 3/5/6/7 in r2c78 / 1/3/5/6/7 in r1c9,r2c56 => r2c2<>1, r2c2<>3, r2c2<>6, r2c3<>6, r1c8<>5, r1c8<>7',
+        'Sue de Coq: 3/5/6/7 in r2c78 / 1/3/5/6/7 in r1c9,r2c56 => r2c2<>1, r2c2<>3, r2c2<>6, r2c3<>6, r1c8<>5, r1c8<>7, r3c8<>5',
+        'Sue de Coq: 3/6/7/9 in r9c789 / 3 in r8c8 => r9c4<>6',
+        'Sue de Coq: 3/6/7/9 in r9c789 / 3/6 in r9c4 => r9c2<>6',
+        'Sue de Coq: 5/6/8/9 in r45c3 / r2c3,r4c2 => r1c3<>5, r8c3<>5, r8c3<>8'
       ].sort()
     );
   });

@@ -303,7 +303,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   SUE_DE_COQ: {
     what: 'Two or three box cells in one row or column hold two more candidates than cells; two bivalue cells, one elsewhere in each unit, split four of those candidates.',
     why: "With as many cells as candidates, the pattern places every candidate once. The candidates of the box's bivalue cell are removed from the rest of the box, the other bivalue cell's from the rest of the row or column, and any remaining candidate from both.",
-    spot: 'Look for two or three crowded cells where a box meets a row or column, with a bivalue cell elsewhere in each of those units.',
+    spot: 'Look where a box meets a row or column at crowded cells; bivalue cells, or larger groups, elsewhere in each unit may complete the count.',
     aka: ['Two-Sector Disjoint Subsets', 'SdC']
   },
   SIMPLE_COLORS: {

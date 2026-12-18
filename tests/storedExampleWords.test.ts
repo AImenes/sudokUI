@@ -79,11 +79,13 @@ describe('the stored open chains end on both their ends (M2)', () => {
 });
 
 describe('the stored Grouped Nice Loop says it closed (H4)', () => {
-  it('in English, Norwegian and Spanish, at its weak link inside the start cell', () => {
+  // the example of 17 December 2026 (docs/hint-drawing-sets.md, decision 22, again): it closes
+  // at a dashed weak link, where the one before closed inside its start cell
+  it('in English, Norwegian and Spanish, at its closing weak link', () => {
     const want: Record<Lang, string> = {
-      en: 'In r6c3: if it is 3, it cannot be 1. The chain is back at r6c3, as it began: the loop holds whichever way round it is read, so each weak link, dashed or inside a cell, has exactly one end that is true.',
-      nb: 'I r6c3: hvis den er 3, kan den ikke være 1. Kjeden er tilbake ved r6c3, akkurat slik den begynte: sløyfen holder uansett hvilken vei den leses, så hver svak lenke, stiplet eller inne i en rute, har nøyaktig én ende som er sann.',
-      es: 'En r6c3: si es 3, no puede ser 1. La cadena ha vuelto a r6c3, tal como empezó: el bucle es válido sea cual sea el sentido en que se lea, así que cada enlace débil, discontinuo o dentro de una casilla, tiene exactamente un extremo verdadero.'
+      en: 'Weak link on 1 in box 1: r1c3, r2c3 and r1c2 all see each other, so if one of r1c3, r2c3 is 1, r1c2 is not. The chain is back at r1c2, as it began: the loop holds whichever way round it is read, so each weak link, dashed or inside a cell, has exactly one end that is true.',
+      nb: 'Svak lenke på 1 i boks 1: r1c3, r2c3 og r1c2 ser alle hverandre, så hvis en av r1c3, r2c3 er 1, er r1c2 det ikke. Kjeden er tilbake ved r1c2, akkurat slik den begynte: sløyfen holder uansett hvilken vei den leses, så hver svak lenke, stiplet eller inne i en rute, har nøyaktig én ende som er sann.',
+      es: 'Enlace débil en el 1, en la caja 1: r1c3, r2c3 y r1c2 se ven todas entre sí, así que si una de r1c3, r2c3 es 1, r1c2 no lo es. La cadena ha vuelto a r1c2, tal como empezó: el bucle es válido sea cual sea el sentido en que se lea, así que cada enlace débil, discontinuo o dentro de una casilla, tiene exactamente un extremo verdadero.'
     };
     inEach((lang) => {
       const step = EXAMPLES.GROUPED_NICE_LOOP!.step;
@@ -99,28 +101,40 @@ describe('the stored examples name the house of each link (M17)', () => {
   it('the Grouped Nice Loop and the AIC, in English, Norwegian and Spanish', () => {
     const gnl: Record<Lang, string[]> = {
       en: [
-        'Strong link on 1 in column 3: r6c3, r7c3, r8c3 and r9c3 are its only 1s, so if r6c3 is not 1, one of r7c3, r8c3, r9c3 is.',
-        'Weak link on 1 in box 7: r7c3, r8c3, r9c3 and r7c1 all see each other, so if one of r7c3, r8c3, r9c3 is 1, r7c1 is not.',
-        'In r7c1: if it is not 1, it must be 3 (the cell has only these two).',
-        'Weak link on 3 in column 1: r7c1, r4c1 and r6c1 all see each other, so if r7c1 is 3, none of r4c1, r6c1 is.',
-        'Strong link on 3 in box 4: r4c1, r6c1 and r6c3 are its only 3s, so if none of r4c1, r6c1 is 3, r6c3 is.',
-        'In r6c3: if it is 3, it cannot be 1.'
+        'In r1c2: if it is not 1, it must be 8 (the cell has only these two).',
+        'Weak link on 8 in row 1: r1c2 and r1c4 see each other, so if r1c2 is 8, r1c4 is not.',
+        'Strong link on 8 in column 4: r1c4 and r2c4 are its only 8s, so if r1c4 is not 8, r2c4 is.',
+        'In r2c4: if it is 8, it cannot be 4.',
+        'Strong link on 4 in column 4: r2c4, r4c4, r5c4 and r6c4 are its only 4s, so if r2c4 is not 4, one of r4c4, r5c4, r6c4 is.',
+        'Weak link on 4 in box 5: r4c4, r5c4, r6c4 and r6c6 all see each other, so if one of r4c4, r5c4, r6c4 is 4, r6c6 is not.',
+        'In r6c6: if it is not 4, it must be 1 (the cell has only these two).',
+        'Weak link on 1 in row 6: r6c6 and r6c3 see each other, so if r6c6 is 1, r6c3 is not.',
+        'Strong link on 1 in column 3: r6c3, r1c3 and r2c3 are its only 1s, so if r6c3 is not 1, one of r1c3, r2c3 is.',
+        'Weak link on 1 in box 1: r1c3, r2c3 and r1c2 all see each other, so if one of r1c3, r2c3 is 1, r1c2 is not.'
       ],
       nb: [
-        'Sterk lenke på 1 i kolonne 3: r6c3, r7c3, r8c3 og r9c3 er de eneste 1-erne der, så hvis r6c3 ikke er 1, er en av r7c3, r8c3, r9c3 det.',
-        'Svak lenke på 1 i boks 7: r7c3, r8c3, r9c3 og r7c1 ser alle hverandre, så hvis en av r7c3, r8c3, r9c3 er 1, er r7c1 det ikke.',
-        'I r7c1: hvis den ikke er 1, må den være 3 (ruten har bare disse to).',
-        'Svak lenke på 3 i kolonne 1: r7c1, r4c1 og r6c1 ser alle hverandre, så hvis r7c1 er 3, er ingen av r4c1, r6c1 det.',
-        'Sterk lenke på 3 i boks 4: r4c1, r6c1 og r6c3 er de eneste 3-erne der, så hvis ingen av r4c1, r6c1 er 3, er r6c3 det.',
-        'I r6c3: hvis den er 3, kan den ikke være 1.'
+        'I r1c2: hvis den ikke er 1, må den være 8 (ruten har bare disse to).',
+        'Svak lenke på 8 i rad 1: r1c2 og r1c4 ser hverandre, så hvis r1c2 er 8, er r1c4 det ikke.',
+        'Sterk lenke på 8 i kolonne 4: r1c4 og r2c4 er de eneste 8-erne der, så hvis r1c4 ikke er 8, er r2c4 det.',
+        'I r2c4: hvis den er 8, kan den ikke være 4.',
+        'Sterk lenke på 4 i kolonne 4: r2c4, r4c4, r5c4 og r6c4 er de eneste 4-erne der, så hvis r2c4 ikke er 4, er en av r4c4, r5c4, r6c4 det.',
+        'Svak lenke på 4 i boks 5: r4c4, r5c4, r6c4 og r6c6 ser alle hverandre, så hvis en av r4c4, r5c4, r6c4 er 4, er r6c6 det ikke.',
+        'I r6c6: hvis den ikke er 4, må den være 1 (ruten har bare disse to).',
+        'Svak lenke på 1 i rad 6: r6c6 og r6c3 ser hverandre, så hvis r6c6 er 1, er r6c3 det ikke.',
+        'Sterk lenke på 1 i kolonne 3: r6c3, r1c3 og r2c3 er de eneste 1-erne der, så hvis r6c3 ikke er 1, er en av r1c3, r2c3 det.',
+        'Svak lenke på 1 i boks 1: r1c3, r2c3 og r1c2 ser alle hverandre, så hvis en av r1c3, r2c3 er 1, er r1c2 det ikke.'
       ],
       es: [
-        'Enlace fuerte en el 1, en la columna 3: r6c3, r7c3, r8c3 y r9c3 son sus únicos 1, así que si r6c3 no es 1, una de r7c3, r8c3, r9c3 sí lo es.',
-        'Enlace débil en el 1, en la caja 7: r7c3, r8c3, r9c3 y r7c1 se ven todas entre sí, así que si una de r7c3, r8c3, r9c3 es 1, r7c1 no lo es.',
-        'En r7c1: si no es 1, debe ser 3 (la casilla solo tiene estos dos).',
-        'Enlace débil en el 3, en la columna 1: r7c1, r4c1 y r6c1 se ven todas entre sí, así que si r7c1 es 3, ninguna de r4c1, r6c1 lo es.',
-        'Enlace fuerte en el 3, en la caja 4: r4c1, r6c1 y r6c3 son sus únicos 3, así que si ninguna de r4c1, r6c1 es 3, r6c3 sí lo es.',
-        'En r6c3: si es 3, no puede ser 1.'
+        'En r1c2: si no es 1, debe ser 8 (la casilla solo tiene estos dos).',
+        'Enlace débil en el 8, en la fila 1: r1c2 y r1c4 se ven, así que si r1c2 es 8, r1c4 no lo es.',
+        'Enlace fuerte en el 8, en la columna 4: r1c4 y r2c4 son sus únicos 8, así que si r1c4 no es 8, r2c4 sí lo es.',
+        'En r2c4: si es 8, no puede ser 4.',
+        'Enlace fuerte en el 4, en la columna 4: r2c4, r4c4, r5c4 y r6c4 son sus únicos 4, así que si r2c4 no es 4, una de r4c4, r5c4, r6c4 sí lo es.',
+        'Enlace débil en el 4, en la caja 5: r4c4, r5c4, r6c4 y r6c6 se ven todas entre sí, así que si una de r4c4, r5c4, r6c4 es 4, r6c6 no lo es.',
+        'En r6c6: si no es 4, debe ser 1 (la casilla solo tiene estos dos).',
+        'Enlace débil en el 1, en la fila 6: r6c6 y r6c3 se ven, así que si r6c6 es 1, r6c3 no lo es.',
+        'Enlace fuerte en el 1, en la columna 3: r6c3, r1c3 y r2c3 son sus únicos 1, así que si r6c3 no es 1, una de r1c3, r2c3 sí lo es.',
+        'Enlace débil en el 1, en la caja 1: r1c3, r2c3 y r1c2 se ven todas entre sí, así que si una de r1c3, r2c3 es 1, r1c2 no lo es.'
       ]
     };
     const aic: Record<Lang, string[]> = {

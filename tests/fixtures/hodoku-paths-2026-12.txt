@@ -1,0 +1,1784 @@
+Dataset:
+
+Hodoku (Unfair 1772)
+Solution
+
+Givens:
+.....5.9.6..71..8....96.1.7......9.4.8.2.9.5.2.9......7.2.98....5..27..6.6.5.....
+
+
+Hidden Single: r4c8=2
+Hidden Single: r2c2=9
+Hidden Single: r1c7=6
+Hidden Single: r8c1=9
+Hidden Single: r9c9=9
+Hidden Single: r7c4=6
+Hidden Single: r6c5=5
+Hidden Single: r6c8=6
+Hidden Single: r5c3=6
+Hidden Single: r9c7=2
+Hidden Single: r6c9=8
+Hidden Single: r4c6=6
+Hidden Single: r9c8=7
+Hidden Single: r8c7=8
+Hidden Single: r5c9=1
+Locked Candidates Type 1 (Pointing): 8 in b2 => r1c13<>8
+Locked Candidates Type 1 (Pointing): 5 in b3 => r2c3<>5
+Locked Candidates Type 1 (Pointing): 3 in b6 => r27c7<>3
+Naked Triple: 2,3,4 in r3c268 => r3c13<>3, r3c13<>4
+Discontinuous Nice Loop: 4 r3c2 -4- r3c8 -3- r1c9 -2- r1c2 =2= r3c2 => r3c2<>4
+Discontinuous Nice Loop: 4 r2c6 -4- r2c3 -3- r3c2 -2- r3c6 =2= r2c6 => r2c6<>4
+Discontinuous Nice Loop: 3 r5c1 -3- r5c7 -7- r6c7 =7= r6c2 =4= r5c1 => r5c1<>3
+Naked Single: r5c1=4
+Skyscraper: 4 in r7c2,r9c5 (connected by r1c25) => r9c3<>4
+Locked Candidates Type 2 (Claiming): 4 in r9 => r8c4<>4
+Skyscraper: 4 in r2c7,r8c8 (connected by r28c3) => r3c8,r7c7<>4
+Naked Single: r3c8=3
+Naked Single: r7c7=5
+Naked Single: r1c9=2
+Naked Single: r3c2=2
+Naked Single: r2c7=4
+Full House: r2c9=5
+Full House: r7c9=3
+Naked Single: r3c6=4
+Naked Single: r2c3=3
+Full House: r2c6=2
+Naked Single: r1c1=1
+Hidden Single: r6c4=4
+Hidden Single: r9c5=4
+Hidden Single: r8c4=3
+Full House: r9c6=1
+Full House: r6c6=3
+Naked Single: r1c4=8
+Full House: r1c5=3
+Full House: r4c4=1
+Naked Single: r9c3=8
+Full House: r9c1=3
+Naked Single: r5c5=7
+Full House: r4c5=8
+Full House: r5c7=3
+Full House: r6c7=7
+Full House: r6c2=1
+Naked Single: r3c3=5
+Full House: r3c1=8
+Full House: r4c1=5
+Naked Single: r7c2=4
+Full House: r7c8=1
+Full House: r8c3=1
+Full House: r8c8=4
+Naked Single: r4c3=7
+Full House: r1c3=4
+Full House: r1c2=7
+Full House: r4c2=3
+
+
+Extreme 2934
+Solution
+
+Givens:
+41.......9.52.8...3.2..7....9....4..1...5...8..7....9....6..7.1...1.42.5.......89
+
+
+Hidden Single: r2c2=7
+Hidden Single: r9c3=1
+Hidden Single: r7c8=4
+Hidden Single: r9c2=4
+Hidden Single: r5c3=4
+Locked Candidates Type 1 (Pointing): 1 in b2 => r46c5<>1
+Locked Candidates Type 1 (Pointing): 8 in b8 => r46c5<>8
+Naked Pair: 3,6 in r59c7 => r126c7<>3, r1236c7<>6
+Naked Single: r2c7=1
+Naked Single: r6c7=5
+Hidden Single: r3c5=1
+Hidden Single: r4c8=1
+Hidden Single: r6c6=1
+Hidden Single: r4c1=5
+Hidden Single: r7c2=5
+Locked Candidates Type 1 (Pointing): 2 in b7 => r6c1<>2
+Naked Pair: 3,6 in r28c8 => r15c8<>3, r135c8<>6
+Naked Single: r3c8=5
+Naked Triple: 3,4,6 in r2c89,r3c9 => r1c9<>3, r1c9<>6
+Locked Candidates Type 1 (Pointing): 3 in b3 => r2c5<>3
+2-String Kite: 6 in r3c2,r8c8 (connected by r2c8,r3c9) => r8c2<>6
+Empty Rectangle: 6 in b6 (r3c29) => r5c2<>6
+W-Wing: 8/6 in r1c3,r6c1 connected by 6 in r36c2 => r4c3<>8
+Hidden Single: r4c4=8
+AIC: 8 8- r6c1 -6- r9c1 =6= r9c7 =3= r8c8 -3- r8c2 -8 => r6c2,r78c1<>8
+Naked Single: r7c1=2
+Hidden Single: r6c1=8
+Locked Candidates Type 2 (Claiming): 6 in c1 => r8c3<>6
+2-String Kite: 6 in r3c9,r4c3 (connected by r1c3,r3c2) => r4c9<>6
+Empty Rectangle: 6 in b2 (r14c3) => r4c5<>6
+AIC: 3 3- r6c4 -4- r3c4 -9- r5c4 =9= r5c6 -9- r7c6 -3 => r45c6,r9c4<>3
+XY-Wing: 3/6/2 in r4c36,r5c2 => r5c6<>2
+XY-Chain: 9 9- r3c4 -4- r3c9 -6- r2c8 -3- r8c8 -6- r9c7 -3- r5c7 -6- r5c6 -9 => r1c6,r5c4<>9
+Hidden Single: r5c6=9
+Naked Single: r7c6=3
+Hidden Single: r5c7=6
+Naked Single: r9c7=3
+Full House: r8c8=6
+Naked Single: r2c8=3
+Naked Single: r8c1=7
+Full House: r9c1=6
+Locked Candidates Type 1 (Pointing): 9 in b8 => r1c5<>9
+X-Wing: 6 c36 r14 => r1c5<>6
+Naked Single: r1c5=3
+Naked Pair: 2,7 in r49c5 => r6c5<>2
+Locked Candidates Type 1 (Pointing): 2 in b5 => r4c9<>2
+W-Wing: 2/3 in r5c2,r6c9 connected by 3 in r4c39 => r5c8,r6c2<>2
+Naked Single: r5c8=7
+Full House: r1c8=2
+Naked Single: r4c9=3
+Full House: r6c9=2
+Naked Single: r5c4=3
+Full House: r5c2=2
+Naked Single: r1c9=7
+Naked Single: r4c3=6
+Full House: r6c2=3
+Naked Single: r6c4=4
+Full House: r6c5=6
+Naked Single: r1c3=8
+Full House: r3c2=6
+Full House: r8c2=8
+Naked Single: r4c6=2
+Full House: r4c5=7
+Naked Single: r3c4=9
+Naked Single: r2c5=4
+Full House: r2c9=6
+Full House: r3c9=4
+Full House: r3c7=8
+Full House: r1c7=9
+Naked Single: r7c3=9
+Full House: r7c5=8
+Full House: r8c3=3
+Full House: r8c5=9
+Full House: r9c5=2
+Naked Single: r9c6=5
+Full House: r1c6=6
+Full House: r1c4=5
+Full House: r9c4=7
+
+
+
+Extreme 2680
+Solution
+
+Givens:
+.5.......2.87..9..17..42.3..2....3.9.95.6.81.6.1....2..1.69..73..7..12.6.......9.
+
+Initial state:
+.-------------------.----------------------.------------------.
+| 349    5     3469 | 1389   138    3689   | 1467  468  12478 |
+| 2      346   8    | 7      135    356    | 9     456  145   |
+| 1      7     69   | 589    4      2      | 56    3    58    |
+:-------------------+----------------------+------------------:
+| 478    2     4    | 1458   1578   4578   | 3     456  9     |
+| 347    9     5    | 234    6      347    | 8     1    47    |
+| 6      348   1    | 34589  3578   345789 | 457   2    457   |
+:-------------------+----------------------+------------------:
+| 458    1     24   | 6      9      458    | 45    7    3     |
+| 34589  348   7    | 3458   358    1      | 2     458  6     |
+| 3458   3468  2346 | 23458  23578  34578  | 145   9    1458  |
+'-------------------'----------------------'------------------'
+
+
+Naked Single: r4c3=4
+Naked Single: r7c3=2
+Hidden Single: r4c8=6
+Hidden Single: r5c4=2
+Hidden Single: r1c9=2
+Hidden Single: r9c5=2
+Hidden Single: r8c1=9
+Hidden Single: r1c7=7
+Hidden Single: r9c6=7
+Hidden Single: r9c7=1
+Hidden Single: r2c9=1
+Hidden Single: r3c7=6
+Naked Single: r3c3=9
+Locked Candidates Type 1 (Pointing): 4 in b3 => r8c8<>4
+Locked Candidates Type 1 (Pointing): 5 in b6 => r6c456<>5
+2-String Kite: 4 in r5c6,r7c7 (connected by r5c9,r6c7) => r7c6<>4
+Locked Candidates Type 1 (Pointing): 4 in b8 => r6c4<>4
+Naked Pair: 5,8 in r47c6 => r16c6<>8, r2c6<>5
+2-String Kite: 5 in r3c4,r8c8 (connected by r2c8,r3c9) => r8c4<>5
+X-Wing: 5 r28 c58 => r4c5<>5
+2-String Kite: 8 in r3c4,r8c8 (connected by r1c8,r3c9) => r8c4<>8
+W-Wing: 8/5 in r3c4,r7c6 connected by 5 in r4c46 => r9c4<>8
+XY-Chain: 4 4- r5c9 -7- r5c1 -3- r1c1 -4- r1c8 -8- r8c8 -5- r7c7 -4 => r6c7,r9c9<>4
+Naked Single: r6c7=5
+Full House: r7c7=4
+XY-Chain: 8 8- r3c4 -5- r3c9 -8- r1c8 -4- r1c1 -3- r5c1 -7- r4c1 -8 => r4c4<>8
+XY-Chain: 8 8- r4c1 -7- r5c1 -3- r1c1 -4- r1c8 -8- r8c8 -5- r9c9 -8 => r9c1<>8
+X-Wing: 8 c16 r47 => r4c5<>8
+AIC: 8 8- r1c8 -4- r1c1 =4= r2c2 =6= r9c2 =8= r9c9 -8- r3c9 =8= r3c4 -8 => r1c45,r3c9<>8
+Naked Single: r3c9=5
+Full House: r3c4=8
+Naked Single: r2c8=4
+Full House: r1c8=8
+Full House: r8c8=5
+Full House: r9c9=8
+Hidden Single: r2c5=5
+Hidden Single: r1c1=4
+Naked Triple: 3,4,9 in r56c6,r6c4 => r6c5<>3
+Skyscraper: 3 in r2c2,r5c1 (connected by r25c6) => r6c2<>3
+Naked Single: r6c2=8
+Naked Single: r4c1=7
+Full House: r5c1=3
+Naked Single: r6c5=7
+Naked Single: r4c5=1
+Naked Single: r5c6=4
+Full House: r5c9=7
+Full House: r6c9=4
+Naked Single: r9c1=5
+Full House: r7c1=8
+Full House: r7c6=5
+Naked Single: r1c5=3
+Full House: r8c5=8
+Naked Single: r4c4=5
+Full House: r4c6=8
+Naked Single: r1c3=6
+Full House: r2c2=3
+Full House: r2c6=6
+Full House: r9c3=3
+Naked Single: r1c6=9
+Full House: r1c4=1
+Full House: r6c6=3
+Full House: r6c4=9
+Naked Single: r8c2=4
+Full House: r8c4=3
+Full House: r9c4=4
+Full House: r9c2=6
+
+Solution:
+.---------.---------.---------.
+| 4  5  6 | 1  3  9 | 7  8  2 |
+| 2  3  8 | 7  5  6 | 9  4  1 |
+| 1  7  9 | 8  4  2 | 6  3  5 |
+:---------+---------+---------:
+| 7  2  4 | 5  1  8 | 3  6  9 |
+| 3  9  5 | 2  6  4 | 8  1  7 |
+| 6  8  1 | 9  7  3 | 5  2  4 |
+:---------+---------+---------:
+| 8  1  2 | 6  9  5 | 4  7  3 |
+| 9  4  7 | 3  8  1 | 2  5  6 |
+| 5  6  3 | 4  2  7 | 1  9  8 |
+'---------'---------'---------'
+
+Extreme 2710
+Solution
+
+Givens:
+64.18.9....5..7..3..8....6.....74...2.......8...82.....9....1..4..5..7....7.49.82
+
+Initial state:
+.---------------------.--------------------.----------------------.
+| 6      4      23    | 1     8      235   | 9     257     57     |
+| 19     12     5     | 2469  69     7     | 248   124     3      |
+| 1379   1237   8     | 2349  359    235   | 245   6       1457   |
+:---------------------+--------------------+----------------------:
+| 13589  13568  1369  | 369   7      4     | 2356  12359   1569   |
+| 2      13567  13469 | 369   13569  1356  | 3456  134579  8      |
+| 13579  13567  13469 | 8     2      1356  | 3456  134579  145679 |
+:---------------------+--------------------+----------------------:
+| 358    9      236   | 2367  36     2368  | 1     345     456    |
+| 4      12368  1236  | 5     136    12368 | 7     39      69     |
+| 135    1356   7     | 36    4      9     | 356   8       2      |
+'---------------------'--------------------'----------------------'
+
+
+Hidden Single: r7c4=7
+Hidden Single: r2c7=8
+Locked Candidates Type 1 (Pointing): 7 in b1 => r3c9<>7
+Locked Candidates Type 1 (Pointing): 9 in b1 => r46c1<>9
+Locked Candidates Type 1 (Pointing): 1 in b8 => r8c23<>1
+Locked Candidates Type 1 (Pointing): 2 in b8 => r13c6<>2
+Locked Pair: 3,5 in r13c6 => r3c45,r5678c6<>3, r3c5,r56c6<>5
+Naked Single: r3c5=9
+Naked Single: r2c5=6
+Naked Single: r7c5=3
+Naked Single: r8c5=1
+Full House: r5c5=5
+Naked Single: r9c4=6
+Hidden Single: r2c1=9
+Locked Candidates Type 1 (Pointing): 6 in b9 => r46c9<>6
+Locked Candidates Type 2 (Claiming): 1 in c3 => r4c12,r56c2,r6c1<>1
+Naked Triple: 2,3,6 in r178c3 => r456c3<>3, r456c3<>6
+Locked Candidates Type 1 (Pointing): 6 in b4 => r8c2<>6
+Continuous Nice Loop: 2/3/4/5 6= r7c9 =4= r7c8 -4- r2c8 =4= r2c4 =2= r3c4 -2- r3c7 =2= r4c7 =6= r4c2 =8= r4c1 -8- r7c1 =8= r7c6 =2= r7c3 =6= r7c9 =4 => r3c2<>2, r4c27<>3, r56c8<>4, r4c27,r7c9<>5
+2-String Kite: 5 in r6c2,r7c8 (connected by r7c1,r9c2) => r6c8<>5
+XY-Chain: 5 5- r1c6 -3- r1c3 -2- r7c3 -6- r7c9 -4- r7c8 -5 => r1c8<>5
+Continuous Nice Loop: 1/3/9 5= r4c8 =2= r4c7 =6= r4c2 =8= r4c1 -8- r7c1 -5- r7c8 =5= r4c8 =2 => r4c8<>1, r4c8<>3, r4c8<>9
+XY-Wing: 2/7/5 in r1c89,r4c8 => r46c9<>5
+Locked Candidates Type 2 (Claiming): 5 in c9 => r3c7<>5
+Naked Pair: 2,4 in r3c47 => r3c9<>4
+Naked Pair: 1,9 in r4c39 => r4c4<>9
+Naked Single: r4c4=3
+Naked Single: r5c4=9
+Naked Pair: 5,8 in r47c1 => r69c1<>5
+XY-Chain: 4 4- r3c7 -2- r1c8 -7- r1c9 -5- r3c9 -1- r4c9 -9- r4c3 -1- r5c3 -4 => r5c7<>4
+Hidden Single: r5c3=4
+Uniqueness Test 1: 1/9 in r4c39,r6c39 => r6c9<>1, r6c9<>9
+XY-Chain: 3 3- r5c7 -6- r4c7 -2- r4c8 -5- r7c8 -4- r7c9 -6- r8c9 -9- r8c8 -3 => r56c8,r9c7<>3
+Naked Single: r9c7=5
+Naked Single: r7c8=4
+Naked Single: r7c9=6
+Naked Single: r7c3=2
+Naked Single: r8c9=9
+Full House: r8c8=3
+Naked Single: r1c3=3
+Naked Single: r7c6=8
+Full House: r7c1=5
+Full House: r8c6=2
+Naked Single: r4c9=1
+Naked Single: r8c2=8
+Full House: r8c3=6
+Naked Single: r1c6=5
+Naked Single: r4c1=8
+Naked Single: r3c9=5
+Naked Single: r4c3=9
+Full House: r6c3=1
+Naked Single: r5c8=7
+Naked Single: r4c2=6
+Naked Single: r1c9=7
+Full House: r1c8=2
+Full House: r6c9=4
+Naked Single: r3c6=3
+Naked Single: r6c6=6
+Full House: r5c6=1
+Naked Single: r6c8=9
+Naked Single: r4c7=2
+Full House: r4c8=5
+Full House: r2c8=1
+Full House: r3c7=4
+Naked Single: r5c2=3
+Full House: r5c7=6
+Full House: r6c7=3
+Naked Single: r2c2=2
+Full House: r2c4=4
+Full House: r3c4=2
+Naked Single: r6c1=7
+Full House: r6c2=5
+Naked Single: r9c2=1
+Full House: r3c2=7
+Full House: r3c1=1
+Full House: r9c1=3
+
+Solution:
+.---------.---------.---------.
+| 6  4  3 | 1  8  5 | 9  2  7 |
+| 9  2  5 | 4  6  7 | 8  1  3 |
+| 1  7  8 | 2  9  3 | 4  6  5 |
+:---------+---------+---------:
+| 8  6  9 | 3  7  4 | 2  5  1 |
+| 2  3  4 | 9  5  1 | 6  7  8 |
+| 7  5  1 | 8  2  6 | 3  9  4 |
+:---------+---------+---------:
+| 5  9  2 | 7  3  8 | 1  4  6 |
+| 4  8  6 | 5  1  2 | 7  3  9 |
+| 3  1  7 | 6  4  9 | 5  8  2 |
+'---------'---------'---------'
+
+Easy 220
+Solution
+
+Givens:
+8.7..3...4.......5.9...8..6.3....1.2.6.5.2.4.9.5....8.5..2...6.2.......7...9..3.8
+
+Initial state:
+.-------------------.----------------------.------------------.
+| 8    125   7      | 146    124569  3     | 249   129    149 |
+| 4    12    1236   | 167    12679   1679  | 2789  12379  5   |
+| 13   9     123    | 147    12457   8     | 247   1237   6   |
+:-------------------+----------------------+------------------:
+| 7    3     48     | 4678   46789   4679  | 1     579    2   |
+| 17   6     18     | 5      13789   2     | 79    4      39  |
+| 9    1247  5      | 13467  13467   1467  | 67    8      3   |
+:-------------------+----------------------+------------------:
+| 5    1478  13489  | 2      13478   147   | 49    6      149 |
+| 2    148   134689 | 13468  134568  1456  | 459   159    7   |
+| 167  147   146    | 9      14567   14567 | 3     125    8   |
+'-------------------'----------------------'------------------'
+
+
+Naked Single: r4c1=7
+Naked Single: r6c9=3
+Naked Single: r5c1=1
+Naked Single: r5c9=9
+Naked Single: r3c1=3
+Full House: r9c1=6
+Naked Single: r5c3=8
+Naked Single: r4c8=5
+Naked Single: r5c7=7
+Full House: r5c5=3
+Full House: r6c7=6
+Naked Single: r4c3=4
+Full House: r6c2=2
+Naked Single: r9c3=1
+Naked Single: r2c2=1
+Naked Single: r3c3=2
+Naked Single: r9c8=2
+Naked Single: r1c2=5
+Full House: r2c3=6
+Naked Single: r3c7=4
+Naked Single: r2c4=7
+Naked Single: r1c9=1
+Full House: r7c9=4
+Naked Single: r7c7=9
+Naked Single: r2c6=9
+Naked Single: r3c4=1
+Naked Single: r1c8=9
+Naked Single: r3c8=7
+Full House: r3c5=5
+Naked Single: r1c7=2
+Naked Single: r7c3=3
+Full House: r8c3=9
+Naked Single: r8c7=5
+Full House: r8c8=1
+Full House: r2c8=3
+Full House: r2c7=8
+Full House: r2c5=2
+Naked Single: r4c6=6
+Naked Single: r6c4=4
+Naked Single: r4c4=8
+Full House: r4c5=9
+Naked Single: r8c6=4
+Naked Single: r1c4=6
+Full House: r1c5=4
+Full House: r8c4=3
+Naked Single: r8c2=8
+Full House: r8c5=6
+Naked Single: r9c5=7
+Naked Single: r7c2=7
+Full House: r9c2=4
+Full House: r9c6=5
+Naked Single: r6c5=1
+Full House: r6c6=7
+Full House: r7c6=1
+Full House: r7c5=8
+
+Solution:
+.---------.---------.---------.
+| 8  5  7 | 6  4  3 | 2  9  1 |
+| 4  1  6 | 7  2  9 | 8  3  5 |
+| 3  9  2 | 1  5  8 | 4  7  6 |
+:---------+---------+---------:
+| 7  3  4 | 8  9  6 | 1  5  2 |
+| 1  6  8 | 5  3  2 | 7  4  9 |
+| 9  2  5 | 4  1  7 | 6  8  3 |
+:---------+---------+---------:
+| 5  7  3 | 2  8  1 | 9  6  4 |
+| 2  8  9 | 3  6  4 | 5  1  7 |
+| 6  4  1 | 9  7  5 | 3  2  8 |
+'---------'---------'---------'
+
+Easy 360
+Solution
+
+Givens:
+.62..........9.42.59...4.....71..6.4.3.....5.9.4..52.....2...48.43.6..........91.
+
+Initial state:
+.-------------------.---------------------.--------------------.
+| 13478  6     2    | 3578   13578  1378  | 13578  3789  13579 |
+| 1378   178   18   | 35678  9      13678 | 4      2     13567 |
+| 5      9     18   | 3678   12378  4     | 1378   3678  1367  |
+:-------------------+---------------------+--------------------:
+| 28     258   7    | 1      238    2389  | 6      389   4     |
+| 1268   3     168  | 46789  2478   26789 | 178    5     179   |
+| 9      18    4    | 3678   378    5     | 2      378   137   |
+:-------------------+---------------------+--------------------:
+| 167    157   1569 | 2      1357   1379  | 357    4     8     |
+| 1278   4     3    | 5789   6      1789  | 57     7     257   |
+| 2678   2578  568  | 34578  34578  378   | 9      1     23567 |
+'-------------------'---------------------'--------------------'
+
+
+Naked Single: r8c8=7
+Naked Single: r8c7=5
+Naked Single: r7c7=3
+Naked Single: r8c9=2
+Full House: r9c9=6
+Hidden Single: r1c1=4
+Hidden Single: r4c2=5
+Hidden Single: r3c5=2
+Hidden Single: r6c4=6
+Hidden Single: r7c3=9
+Hidden Single: r3c8=6
+Hidden Single: r2c1=3
+Hidden Single: r9c2=2
+Hidden Single: r2c6=6
+Hidden Single: r7c5=5
+Hidden Single: r9c3=5
+Hidden Single: r7c1=6
+Hidden Single: r5c3=6
+Hidden Single: r2c2=7
+Naked Single: r7c2=1
+Full House: r6c2=8
+Full House: r7c6=7
+Naked Single: r8c1=8
+Full House: r9c1=7
+Naked Single: r4c1=2
+Full House: r5c1=1
+Naked Single: r6c8=3
+Naked Single: r8c4=9
+Full House: r8c6=1
+Naked Single: r6c5=7
+Full House: r6c9=1
+Naked Single: r2c9=5
+Naked Single: r2c4=8
+Full House: r2c3=1
+Full House: r3c3=8
+Naked Single: r1c6=3
+Naked Single: r5c4=4
+Naked Single: r1c5=1
+Naked Single: r3c4=7
+Full House: r1c4=5
+Full House: r9c4=3
+Naked Single: r9c6=8
+Full House: r9c5=4
+Naked Single: r5c5=8
+Full House: r4c5=3
+Naked Single: r3c7=1
+Full House: r3c9=3
+Naked Single: r4c6=9
+Full House: r4c8=8
+Full House: r5c6=2
+Full House: r1c8=9
+Naked Single: r5c7=7
+Full House: r1c7=8
+Full House: r1c9=7
+Full House: r5c9=9
+
+Solution:
+.---------.---------.---------.
+| 4  6  2 | 5  1  3 | 8  9  7 |
+| 3  7  1 | 8  9  6 | 4  2  5 |
+| 5  9  8 | 7  2  4 | 1  6  3 |
+:---------+---------+---------:
+| 2  5  7 | 1  3  9 | 6  8  4 |
+| 1  3  6 | 4  8  2 | 7  5  9 |
+| 9  8  4 | 6  7  5 | 2  3  1 |
+:---------+---------+---------:
+| 6  1  9 | 2  5  7 | 3  4  8 |
+| 8  4  3 | 9  6  1 | 5  7  2 |
+| 7  2  5 | 3  4  8 | 9  1  6 |
+'---------'---------'---------'
+
+Easy 316
+Solution
+
+Givens:
+4.3.1...9.5..8.6...9.3....4......536....9....348......1....2.6...4.7..2.2...5.4.7
+
+Initial state:
+.-------------------.----------------------.------------------.
+| 4     2678  3     | 2567     1   567     | 278   578   9    |
+| 7     5     127   | 2479     8   479     | 6     17    123  |
+| 678   9     1267  | 3        26  567     | 1278  1578  4    |
+:-------------------+----------------------+------------------:
+| 79    127   1279  | 12478    24  1478    | 5     3     6    |
+| 567   1267  12567 | 1245678  9   1345678 | 1278  1478  128  |
+| 3     4     8     | 12567    26  1567    | 1279  179   12   |
+:-------------------+----------------------+------------------:
+| 1     378   579   | 489      34  2       | 389   6     358  |
+| 5689  368   4     | 1689     7   13689   | 1389  2     1358 |
+| 2     368   69    | 1689     5   13689   | 4     189   7    |
+'-------------------'----------------------'------------------'
+
+
+Naked Single: r2c1=7
+Naked Single: r2c8=1
+Naked Single: r4c1=9
+Naked Single: r2c3=2
+Naked Single: r2c9=3
+Hidden Single: r5c6=3
+Hidden Single: r7c5=3
+Hidden Single: r5c8=4
+Hidden Single: r3c3=1
+Naked Single: r4c3=7
+Hidden Single: r9c2=3
+Hidden Single: r8c7=3
+Hidden Single: r7c4=4
+Naked Single: r2c4=9
+Full House: r2c6=4
+Hidden Single: r4c5=4
+Hidden Single: r7c2=7
+Hidden Single: r8c9=1
+Naked Single: r6c9=2
+Naked Single: r5c9=8
+Full House: r7c9=5
+Naked Single: r6c5=6
+Full House: r3c5=2
+Naked Single: r7c3=9
+Full House: r7c7=8
+Full House: r9c8=9
+Naked Single: r9c3=6
+Full House: r5c3=5
+Naked Single: r3c7=7
+Naked Single: r6c8=7
+Naked Single: r8c2=8
+Full House: r8c1=5
+Naked Single: r5c1=6
+Full House: r3c1=8
+Full House: r1c2=6
+Naked Single: r1c7=2
+Naked Single: r5c7=1
+Full House: r6c7=9
+Naked Single: r8c4=6
+Full House: r8c6=9
+Naked Single: r3c8=5
+Full House: r1c8=8
+Full House: r3c6=6
+Naked Single: r5c2=2
+Full House: r4c2=1
+Full House: r5c4=7
+Naked Single: r4c6=8
+Full House: r4c4=2
+Naked Single: r1c4=5
+Full House: r1c6=7
+Naked Single: r9c6=1
+Full House: r6c6=5
+Full House: r6c4=1
+Full House: r9c4=8
+
+Solution:
+.---------.---------.---------.
+| 4  6  3 | 5  1  7 | 2  8  9 |
+| 7  5  2 | 9  8  4 | 6  1  3 |
+| 8  9  1 | 3  2  6 | 7  5  4 |
+:---------+---------+---------:
+| 9  1  7 | 2  4  8 | 5  3  6 |
+| 6  2  5 | 7  9  3 | 1  4  8 |
+| 3  4  8 | 1  6  5 | 9  7  2 |
+:---------+---------+---------:
+| 1  7  9 | 4  3  2 | 8  6  5 |
+| 5  8  4 | 6  7  9 | 3  2  1 |
+| 2  3  6 | 8  5  1 | 4  9  7 |
+'---------'---------'---------'
+
+Medium 890
+Solution
+
+Givens:
+1...634...4............7321.3.2.6..9.........2..9.5.7.6124............5...573...4
+
+Initial state:
+.----------------------.------------------.----------------------.
+| 1      25789  789    | 58   6      3    | 4       89     578   |
+| 35789  4      36789  | 158  12589  1289 | 56789   689    5678  |
+| 589    5689   689    | 58   4589   7    | 3       2      1     |
+:----------------------+------------------+----------------------:
+| 4578   3      1478   | 2    1478   6    | 158     148    9     |
+| 45789  56789  146789 | 138  1478   148  | 12568   13468  23568 |
+| 2      68     1468   | 9    148    5    | 168     7      368   |
+:----------------------+------------------+----------------------:
+| 6      1      2      | 4    589    89   | 789     389    378   |
+| 34789  789    34789  | 168  1289   1289 | 126789  5      23678 |
+| 89     89     5      | 7    3      1289 | 12689   1689   4     |
+'----------------------'------------------'----------------------'
+
+
+Hidden Single: r1c2=2
+Hidden Single: r3c5=4
+Hidden Single: r5c6=4
+Hidden Single: r7c5=5
+Hidden Single: r8c4=6
+Hidden Single: r6c9=3
+Hidden Single: r5c4=3
+Hidden Single: r6c3=4
+Hidden Single: r4c8=4
+Hidden Single: r7c8=3
+Hidden Single: r2c4=1
+Hidden Single: r8c1=4
+Hidden Single: r8c3=3
+Hidden Single: r2c1=3
+Hidden Single: r8c2=7
+Locked Candidates Type 1 (Pointing): 5 in b1 => r3c4<>5
+Naked Single: r3c4=8
+Full House: r1c4=5
+Locked Candidates Type 1 (Pointing): 7 in b1 => r45c3<>7
+Locked Candidates Type 1 (Pointing): 8 in b1 => r45c3<>8
+Naked Single: r4c3=1
+Locked Candidates Type 1 (Pointing): 9 in b2 => r2c378<>9
+Hidden Single: r1c8=9
+Locked Candidates Type 1 (Pointing): 6 in b3 => r2c3<>6
+Locked Candidates Type 1 (Pointing): 1 in b5 => r8c5<>1
+Locked Candidates Type 1 (Pointing): 8 in b5 => r8c5<>8
+Locked Candidates Type 1 (Pointing): 8 in b7 => r9c678<>8
+Locked Candidates Type 1 (Pointing): 9 in b7 => r9c67<>9
+Naked Pair: 7,8 in r17c9 => r2c9<>7, r258c9<>8
+Naked Single: r8c9=2
+Naked Single: r8c5=9
+Naked Single: r2c5=2
+Full House: r2c6=9
+Naked Single: r7c6=8
+Naked Single: r7c9=7
+Full House: r7c7=9
+Naked Single: r8c6=1
+Full House: r8c7=8
+Full House: r9c6=2
+Naked Single: r1c9=8
+Full House: r1c3=7
+Naked Single: r4c7=5
+Naked Single: r2c8=6
+Naked Single: r2c3=8
+Naked Single: r5c9=6
+Full House: r2c9=5
+Full House: r2c7=7
+Naked Single: r9c8=1
+Full House: r5c8=8
+Full House: r9c7=6
+Naked Single: r5c3=9
+Full House: r3c3=6
+Naked Single: r6c7=1
+Full House: r5c7=2
+Naked Single: r5c2=5
+Naked Single: r6c5=8
+Full House: r6c2=6
+Naked Single: r3c2=9
+Full House: r3c1=5
+Full House: r9c2=8
+Full House: r9c1=9
+Naked Single: r5c1=7
+Full House: r4c1=8
+Full House: r4c5=7
+Full House: r5c5=1
+
+Solution:
+.---------.---------.---------.
+| 1  2  7 | 5  6  3 | 4  9  8 |
+| 3  4  8 | 1  2  9 | 7  6  5 |
+| 5  9  6 | 8  4  7 | 3  2  1 |
+:---------+---------+---------:
+| 8  3  1 | 2  7  6 | 5  4  9 |
+| 7  5  9 | 3  1  4 | 2  8  6 |
+| 2  6  4 | 9  8  5 | 1  7  3 |
+:---------+---------+---------:
+| 6  1  2 | 4  5  8 | 9  3  7 |
+| 4  7  3 | 6  9  1 | 8  5  2 |
+| 9  8  5 | 7  3  2 | 6  1  4 |
+'---------'---------'---------'
+
+Medium 878
+Solution
+
+Givens:
+......6..4..57....27.....8...4.8..3.6..7.4..9.3..2.1...5.....24....98..3..6......
+
+Initial state:
+.---------------------.---------------------.-------------------.
+| 13589  189    13589 | 123489  134   1239  | 6     14579  1257 |
+| 4      1689   1389  | 5       7     12369 | 239   19     12   |
+| 2      7      1359  | 13469   1346  1369  | 3459  8      15   |
+:---------------------+---------------------+-------------------:
+| 1579   129    4     | 169     8     1569  | 257   3      2567 |
+| 6      128    1258  | 7       135   4     | 258   5      9    |
+| 5789   3      5789  | 69      2     569   | 1     4567   5678 |
+:---------------------+---------------------+-------------------:
+| 13789  5      13789 | 136     136   1367  | 789   2      4    |
+| 17     124    127   | 1246    9     8     | 57    1567   3    |
+| 13789  12489  6     | 1234    1345  12357 | 5789  1579   1578 |
+'---------------------'---------------------'-------------------'
+
+
+Naked Single: r5c8=5
+Hidden Single: r5c5=3
+Hidden Single: r6c8=4
+Hidden Single: r3c7=4
+Hidden Single: r1c4=8
+Hidden Single: r2c2=6
+Hidden Single: r8c8=6
+Hidden Single: r9c5=5
+Hidden Single: r8c7=5
+Hidden Single: r2c7=3
+Hidden Single: r1c5=4
+Hidden Single: r2c3=8
+Locked Candidates Type 1 (Pointing): 2 in b2 => r9c6<>2
+Locked Candidates Type 1 (Pointing): 2 in b3 => r4c9<>2
+Locked Candidates Type 1 (Pointing): 9 in b3 => r9c8<>9
+Locked Candidates Type 1 (Pointing): 1 in b5 => r4c12<>1
+Locked Candidates Type 1 (Pointing): 1 in b9 => r9c1246<>1
+Locked Candidates Type 2 (Claiming): 7 in r8 => r7c13,r9c1<>7
+Hidden Pair: 2,4 in r89c4 => r8c4<>1, r9c4<>3
+Locked Candidates Type 1 (Pointing): 1 in b8 => r7c13<>1
+Naked Triple: 3,8,9 in r7c13,r9c1 => r9c2<>8, r9c2<>9
+Hidden Single: r5c2=8
+Naked Single: r5c7=2
+Full House: r5c3=1
+Naked Single: r4c7=7
+Naked Single: r4c9=6
+Full House: r6c9=8
+Hidden Single: r4c2=2
+Naked Single: r9c2=4
+Naked Single: r8c2=1
+Full House: r1c2=9
+Naked Single: r9c4=2
+Naked Single: r8c1=7
+Naked Single: r8c4=4
+Full House: r8c3=2
+Hidden Single: r7c6=7
+Naked Single: r9c6=3
+Hidden Single: r1c1=1
+Naked Single: r1c6=2
+Naked Single: r1c8=7
+Naked Single: r1c9=5
+Full House: r1c3=3
+Full House: r3c3=5
+Naked Single: r9c8=1
+Full House: r2c8=9
+Naked Single: r3c9=1
+Full House: r2c9=2
+Full House: r9c9=7
+Full House: r2c6=1
+Naked Single: r7c3=9
+Full House: r6c3=7
+Naked Single: r3c5=6
+Full House: r7c5=1
+Full House: r7c4=6
+Naked Single: r7c7=8
+Full House: r7c1=3
+Full House: r9c1=8
+Full House: r9c7=9
+Naked Single: r3c6=9
+Full House: r3c4=3
+Naked Single: r6c4=9
+Full House: r4c4=1
+Naked Single: r4c6=5
+Full House: r4c1=9
+Full House: r6c1=5
+Full House: r6c6=6
+
+Solution:
+.---------.---------.---------.
+| 1  9  3 | 8  4  2 | 6  7  5 |
+| 4  6  8 | 5  7  1 | 3  9  2 |
+| 2  7  5 | 3  6  9 | 4  8  1 |
+:---------+---------+---------:
+| 9  2  4 | 1  8  5 | 7  3  6 |
+| 6  8  1 | 7  3  4 | 2  5  9 |
+| 5  3  7 | 9  2  6 | 1  4  8 |
+:---------+---------+---------:
+| 3  5  9 | 6  1  7 | 8  2  4 |
+| 7  1  2 | 4  9  8 | 5  6  3 |
+| 8  4  6 | 2  5  3 | 9  1  7 |
+'---------'---------'---------'
+
+Medium 894
+Solution
+
+Givens:
+7......4....2713...2....97...8..7......649......1..2...57....3...2836....9......6
+
+Initial state:
+.----------------------.-----------------.---------------------.
+| 7        1368  13569 | 359  5689  358  | 1568   4     1258   |
+| 45689    468   4569  | 2    7     1    | 3      568   58     |
+| 134568   2     13456 | 345  568   3458 | 9      7     158    |
+:----------------------+-----------------+---------------------:
+| 1234569  1346  8     | 35   25    7    | 1456   1569  13459  |
+| 1235     137   135   | 6    4     9    | 1578   158   13578  |
+| 34569    3467  34569 | 1    58    358  | 2      5689  345789 |
+:----------------------+-----------------+---------------------:
+| 1468     5     7     | 49   129   24   | 148    3     12489  |
+| 14       14    2     | 8    3     6    | 1457   159   14579  |
+| 1348     9     134   | 457  125   245  | 14578  1258  6      |
+'----------------------'-----------------'---------------------'
+
+
+Hidden Single: r1c9=2
+Hidden Single: r4c5=2
+Hidden Single: r5c1=2
+Hidden Single: r9c8=2
+Hidden Single: r9c4=7
+Hidden Single: r7c1=6
+Hidden Single: r7c6=2
+Hidden Single: r9c1=8
+Hidden Single: r9c3=3
+Locked Candidates Type 1 (Pointing): 4 in b2 => r3c13<>4
+Locked Candidates Type 1 (Pointing): 9 in b2 => r1c3<>9
+Locked Candidates Type 1 (Pointing): 8 in b5 => r6c89<>8
+Locked Candidates Type 1 (Pointing): 1 in b7 => r8c789<>1
+Locked Candidates Type 1 (Pointing): 4 in b7 => r8c79<>4
+Locked Candidates Type 1 (Pointing): 5 in b8 => r9c7<>5
+Locked Candidates Type 1 (Pointing): 9 in b8 => r7c9<>9
+Locked Candidates Type 2 (Claiming): 1 in c8 => r4c79,r5c79<>1
+Naked Triple: 1,5,6 in r135c3 => r26c3<>5, r26c3<>6
+Locked Candidates Type 1 (Pointing): 6 in b4 => r12c2<>6
+Hidden Single: r2c8=6
+Hidden Single: r4c7=6
+Hidden Single: r6c2=6
+Hidden Single: r5c8=8
+Hidden Single: r6c9=7
+Naked Single: r5c7=5
+Naked Single: r5c3=1
+Naked Single: r5c9=3
+Full House: r5c2=7
+Naked Single: r6c8=9
+Naked Single: r8c7=7
+Naked Single: r4c8=1
+Full House: r4c9=4
+Full House: r8c8=5
+Naked Single: r6c3=4
+Naked Single: r4c2=3
+Naked Single: r8c9=9
+Naked Single: r2c3=9
+Naked Single: r4c4=5
+Full House: r4c1=9
+Full House: r6c1=5
+Naked Single: r6c5=8
+Full House: r6c6=3
+Naked Single: r2c1=4
+Naked Single: r2c2=8
+Full House: r2c9=5
+Naked Single: r8c1=1
+Full House: r3c1=3
+Full House: r8c2=4
+Full House: r1c2=1
+Naked Single: r3c4=4
+Naked Single: r1c7=8
+Full House: r3c9=1
+Full House: r7c9=8
+Naked Single: r7c4=9
+Full House: r1c4=3
+Naked Single: r1c6=5
+Naked Single: r7c5=1
+Full House: r7c7=4
+Full House: r9c7=1
+Naked Single: r1c3=6
+Full House: r1c5=9
+Full House: r3c3=5
+Naked Single: r3c5=6
+Full House: r3c6=8
+Full House: r9c6=4
+Full House: r9c5=5
+
+Solution:
+.---------.---------.---------.
+| 7  1  6 | 3  9  5 | 8  4  2 |
+| 4  8  9 | 2  7  1 | 3  6  5 |
+| 3  2  5 | 4  6  8 | 9  7  1 |
+:---------+---------+---------:
+| 9  3  8 | 5  2  7 | 6  1  4 |
+| 2  7  1 | 6  4  9 | 5  8  3 |
+| 5  6  4 | 1  8  3 | 2  9  7 |
+:---------+---------+---------:
+| 6  5  7 | 9  1  2 | 4  3  8 |
+| 1  4  2 | 8  3  6 | 7  5  9 |
+| 8  9  3 | 7  5  4 | 1  2  6 |
+'---------'---------'---------'
+
+Hard 1344
+Solution
+
+Givens:
+.....92...97..6..86.25.......9.1.3.77.6...4.51.5.6.8.......86.98..6..72...42.....
+
+Initial state:
+.-----------------.-------------------.------------------.
+| 345  13458  138 | 13478  3478  9    | 2   134567  1346 |
+| 345  9      7   | 134    234   6    | 15  1345    8    |
+| 6    1348   2   | 5      3478  1347 | 19  13479   134  |
+:-----------------+-------------------+------------------:
+| 24   248    9   | 48     1     245  | 3   6       7    |
+| 7    238    6   | 389    2389  23   | 4   19      5    |
+| 1    234    5   | 3479   6     2347 | 8   9       2    |
+:-----------------+-------------------+------------------:
+| 235  12357  13  | 1347   3457  8    | 6   1345    9    |
+| 8    135    13  | 6      3459  1345 | 7   2       134  |
+| 359  13567  4   | 2      3579  1357 | 15  1358    13   |
+'-----------------'-------------------'------------------'
+
+
+Naked Single: r6c9=2
+Naked Single: r4c8=6
+Naked Single: r6c8=9
+Full House: r5c8=1
+Hidden Single: r4c6=5
+Hidden Single: r1c9=6
+Hidden Single: r3c7=9
+Hidden Single: r9c8=8
+Hidden Single: r1c3=8
+Hidden Single: r9c1=9
+Hidden Single: r9c2=6
+Hidden Single: r8c5=9
+Hidden Single: r2c5=2
+Hidden Single: r5c4=9
+Hidden Single: r5c6=2
+Hidden Single: r3c5=8
+Naked Single: r5c5=3
+Full House: r5c2=8
+Hidden Single: r7c2=7
+Hidden Single: r8c2=5
+Hidden Single: r4c4=8
+Hidden Single: r6c2=3
+Hidden Single: r7c1=2
+Naked Single: r4c1=4
+Full House: r4c2=2
+2-String Kite: 4 in r2c8,r7c5 (connected by r1c5,r2c4) => r7c8<>4
+Hidden Single: r8c9=4
+Locked Candidates Type 1 (Pointing): 1 in b9 => r9c6<>1
+W-Wing: 7/4 in r1c5,r6c4 connected by 4 in r7c45 => r1c4<>7
+Hidden Single: r6c4=7
+Full House: r6c6=4
+W-Wing: 3/5 in r2c1,r7c8 connected by 5 in r1c18 => r2c8<>3
+W-Wing: 1/3 in r3c9,r8c6 connected by 3 in r9c69 => r3c6<>1
+Hidden Single: r8c6=1
+Full House: r8c3=3
+Full House: r7c3=1
+X-Wing: 3 c69 r39 => r3c8<>3
+W-Wing: 7/4 in r1c5,r3c8 connected by 4 in r2c48 => r1c8,r3c6<>7
+Naked Single: r3c6=3
+Full House: r9c6=7
+Naked Single: r3c9=1
+Full House: r9c9=3
+Naked Single: r9c5=5
+Full House: r9c7=1
+Full House: r2c7=5
+Full House: r7c8=5
+Naked Single: r3c2=4
+Full House: r1c2=1
+Full House: r3c8=7
+Naked Single: r7c5=4
+Full House: r1c5=7
+Full House: r7c4=3
+Naked Single: r2c1=3
+Full House: r1c1=5
+Naked Single: r2c8=4
+Full House: r1c8=3
+Full House: r1c4=4
+Full House: r2c4=1
+
+Solution:
+.---------.---------.---------.
+| 5  1  8 | 4  7  9 | 2  3  6 |
+| 3  9  7 | 1  2  6 | 5  4  8 |
+| 6  4  2 | 5  8  3 | 9  7  1 |
+:---------+---------+---------:
+| 4  2  9 | 8  1  5 | 3  6  7 |
+| 7  8  6 | 9  3  2 | 4  1  5 |
+| 1  3  5 | 7  6  4 | 8  9  2 |
+:---------+---------+---------:
+| 2  7  1 | 3  4  8 | 6  5  9 |
+| 8  5  3 | 6  9  1 | 7  2  4 |
+| 9  6  4 | 2  5  7 | 1  8  3 |
+'---------'---------'---------'
+
+Hard 1032
+Solution
+
+Givens:
+41.2...56.6..7149.....5..........3.9...8.9...6.4..........3.....5918..2.78...4.35
+
+Initial state:
+.-------------------.------------------.---------------------.
+| 4     1     378   | 2     9     38   | 78     5      6     |
+| 2358  6     2358  | 3     7     1    | 4      9      238   |
+| 2389  2379  2378  | 3469  5     368  | 1278   178    12378 |
+:-------------------+------------------+---------------------:
+| 1258  27    12578 | 4567  1246  2567 | 3      14678  9     |
+| 1235  237   12357 | 8     1246  9    | 12567  1467   1247  |
+| 6     2379  4     | 357   12    2357 | 12578  178    1278  |
+:-------------------+------------------+---------------------:
+| 12    24    126   | 5679  3     2567 | 16789  14678  1478  |
+| 3     5     9     | 1     8     67   | 67     2      47    |
+| 7     8     126   | 69    269   4    | 169    3      5     |
+'-------------------'------------------'---------------------'
+
+
+Naked Single: r2c4=3
+Naked Single: r1c5=9
+Naked Single: r8c1=3
+Naked Single: r1c6=8
+Naked Single: r1c7=7
+Full House: r1c3=3
+Naked Single: r3c6=6
+Full House: r3c4=4
+Naked Single: r8c7=6
+Naked Single: r8c6=7
+Full House: r8c9=4
+Hidden Single: r6c2=9
+Hidden Single: r3c1=9
+Hidden Single: r7c2=4
+Hidden Single: r3c9=3
+Hidden Single: r6c6=3
+Hidden Single: r5c2=3
+Locked Candidates Type 1 (Pointing): 8 in b4 => r4c8<>8
+Naked Triple: 1,7,8 in r367c8 => r45c8<>1, r45c8<>7
+Hidden Pair: 4,6 in r5c58 => r5c5<>1, r5c5<>2
+2-String Kite: 2 in r4c6,r9c3 (connected by r7c6,r9c5) => r4c3<>2
+XY-Wing: 2/5/7 in r4c26,r6c4 => r4c4<>7
+Hidden Single: r6c4=7
+Hidden Single: r7c8=7
+Hidden Single: r5c9=7
+Hidden Single: r6c7=5
+Locked Candidates Type 1 (Pointing): 5 in b5 => r4c13<>5
+Skyscraper: 2 in r4c2,r5c7 (connected by r3c27) => r5c13<>2
+Hidden Single: r5c7=2
+Hidden Single: r2c9=2
+Hidden Single: r6c5=2
+Naked Single: r4c6=5
+Full House: r7c6=2
+Naked Single: r9c5=6
+Naked Single: r4c4=6
+Naked Single: r7c1=1
+Naked Single: r5c5=4
+Full House: r4c5=1
+Naked Single: r9c4=9
+Full House: r7c4=5
+Naked Single: r4c8=4
+Naked Single: r5c1=5
+Naked Single: r7c3=6
+Full House: r9c3=2
+Full House: r9c7=1
+Naked Single: r7c9=8
+Full House: r6c9=1
+Full House: r7c7=9
+Full House: r3c7=8
+Full House: r6c8=8
+Full House: r5c8=6
+Full House: r5c3=1
+Full House: r3c8=1
+Naked Single: r2c1=8
+Full House: r2c3=5
+Full House: r4c1=2
+Naked Single: r3c3=7
+Full House: r3c2=2
+Full House: r4c2=7
+Full House: r4c3=8
+
+Solution:
+.---------.---------.---------.
+| 4  1  3 | 2  9  8 | 7  5  6 |
+| 8  6  5 | 3  7  1 | 4  9  2 |
+| 9  2  7 | 4  5  6 | 8  1  3 |
+:---------+---------+---------:
+| 2  7  8 | 6  1  5 | 3  4  9 |
+| 5  3  1 | 8  4  9 | 2  6  7 |
+| 6  9  4 | 7  2  3 | 5  8  1 |
+:---------+---------+---------:
+| 1  4  6 | 5  3  2 | 9  7  8 |
+| 3  5  9 | 1  8  7 | 6  2  4 |
+| 7  8  2 | 9  6  4 | 1  3  5 |
+'---------'---------'---------'
+
+Hard 1116
+Solution
+
+Givens:
+..9..3...6...5.9....3..425...45....61...9...23....65...658..7....8.2...9...6..3..
+
+Initial state:
+.--------------------.------------------.--------------------.
+| 24578  124578  9   | 127   1678  3    | 1468  14678  1478  |
+| 6      12478   127 | 127   5     1278 | 9     13478  13478 |
+| 78     178     3   | 179   1678  4    | 2     5      178   |
+:--------------------+------------------+--------------------:
+| 2789   2789    4   | 5     1378  1278 | 18    13789  6     |
+| 1      578     67  | 347   9     78   | 48    3478   2     |
+| 3      2789    27  | 1247  1478  6    | 5     14789  1478  |
+:--------------------+------------------+--------------------:
+| 249    6       5   | 8     134   19   | 7     124    14    |
+| 47     1347    8   | 1347  2     157  | 146   146    9     |
+| 2479   12479   127 | 6     147   1579 | 3     1248   1458  |
+'--------------------'------------------'--------------------'
+
+
+Hidden Single: r3c4=9
+Hidden Single: r5c3=6
+Hidden Single: r5c2=5
+Hidden Single: r1c1=5
+Hidden Single: r8c6=5
+Hidden Single: r9c9=5
+Hidden Single: r3c5=6
+Hidden Single: r7c5=3
+Hidden Single: r8c2=3
+Hidden Single: r2c9=3
+Hidden Single: r9c8=8
+Hidden Single: r4c8=3
+Hidden Single: r5c4=3
+Hidden Single: r7c8=2
+Hidden Single: r6c8=9
+Locked Candidates Type 1 (Pointing): 4 in b1 => r9c2<>4
+Locked Candidates Type 1 (Pointing): 4 in b5 => r6c9<>4
+Locked Candidates Type 1 (Pointing): 1 in b7 => r9c56<>1
+2-String Kite: 2 in r1c2,r4c6 (connected by r1c4,r2c6) => r4c2<>2
+2-String Kite: 8 in r2c6,r4c1 (connected by r2c2,r3c1) => r4c6<>8
+Turbot Fish: 8 r1c5 =8= r2c6 -8- r5c6 =8= r5c7 => r1c7<>8
+Locked Candidates Type 1 (Pointing): 8 in b3 => r6c9<>8
+Skyscraper: 8 in r2c6,r6c5 (connected by r26c2) => r1c5,r5c6<>8
+Naked Single: r5c6=7
+Naked Single: r5c8=4
+Full House: r5c7=8
+Naked Single: r9c6=9
+Naked Single: r4c7=1
+Full House: r6c9=7
+Naked Single: r7c6=1
+Naked Single: r4c5=8
+Naked Single: r4c6=2
+Full House: r2c6=8
+Naked Single: r6c3=2
+Naked Single: r7c9=4
+Full House: r7c1=9
+Naked Single: r6c2=8
+Naked Single: r8c7=6
+Full House: r1c7=4
+Full House: r8c8=1
+Naked Single: r4c1=7
+Full House: r4c2=9
+Naked Single: r2c8=7
+Full House: r1c8=6
+Naked Single: r3c1=8
+Naked Single: r8c1=4
+Full House: r8c4=7
+Full House: r9c1=2
+Full House: r9c5=4
+Naked Single: r2c3=1
+Full House: r9c3=7
+Full House: r9c2=1
+Naked Single: r3c9=1
+Full House: r3c2=7
+Full House: r1c9=8
+Naked Single: r6c5=1
+Full House: r1c5=7
+Full House: r6c4=4
+Naked Single: r2c4=2
+Full House: r1c4=1
+Full House: r1c2=2
+Full House: r2c2=4
+
+Solution:
+.---------.---------.---------.
+| 5  2  9 | 1  7  3 | 4  6  8 |
+| 6  4  1 | 2  5  8 | 9  7  3 |
+| 8  7  3 | 9  6  4 | 2  5  1 |
+:---------+---------+---------:
+| 7  9  4 | 5  8  2 | 1  3  6 |
+| 1  5  6 | 3  9  7 | 8  4  2 |
+| 3  8  2 | 4  1  6 | 5  9  7 |
+:---------+---------+---------:
+| 9  6  5 | 8  3  1 | 7  2  4 |
+| 4  3  8 | 7  2  5 | 6  1  9 |
+| 2  1  7 | 6  4  9 | 3  8  5 |
+'---------'---------'---------'
+
+Hard 1384
+Solution
+
+Givens:
+.92..85......1.79..3......8...3..6....9.4.1....4..9...2......6..13.6......85..42.
+
+Initial state:
+.---------------------.--------------------.------------------.
+| 1467    9      2    | 467    37    8     | 5    134   1346  |
+| 4568    4568   56   | 246    1     23456 | 7    9     2346  |
+| 14567   3      1567 | 24679  2579  24567 | 2    14    8     |
+:---------------------+--------------------+------------------:
+| 1578    2578   157  | 3      2578  1257  | 6    4578  24579 |
+| 35678   25678  9    | 2678   4     2567  | 1    3578  2357  |
+| 135678  25678  4    | 12678  2578  9     | 238  3578  2357  |
+:---------------------+--------------------+------------------:
+| 2       457    57   | 14789  3789  1347  | 389  6     13579 |
+| 4579    1      3    | 24789  6     247   | 89   578   579   |
+| 679     67     8    | 5      379   137   | 4    2     1379  |
+'---------------------'--------------------'------------------'
+
+
+Naked Single: r3c7=2
+Hidden Single: r4c9=9
+Hidden Single: r4c8=4
+Naked Single: r3c8=1
+Naked Single: r1c8=3
+Naked Single: r1c5=7
+Hidden Single: r1c1=1
+Hidden Single: r4c3=1
+Hidden Single: r2c6=3
+Hidden Single: r6c4=1
+Hidden Single: r2c4=2
+Hidden Single: r8c6=2
+Locked Candidates Type 1 (Pointing): 5 in b2 => r3c13<>5
+Locked Candidates Type 1 (Pointing): 6 in b5 => r5c12<>6
+Locked Candidates Type 2 (Claiming): 6 in c3 => r2c12,r3c1<>6
+Skyscraper: 4 in r2c2,r3c6 (connected by r7c26) => r3c1<>4
+Naked Single: r3c1=7
+Naked Single: r3c3=6
+Naked Single: r2c3=5
+Full House: r7c3=7
+Naked Single: r9c2=6
+Naked Single: r9c1=9
+Naked Single: r9c5=3
+Hidden Single: r2c9=6
+Full House: r1c9=4
+Full House: r1c4=6
+Hidden Single: r5c6=6
+Hidden Single: r6c1=6
+Hidden Single: r5c1=3
+2-String Kite: 7 in r5c4,r9c9 (connected by r8c4,r9c6) => r5c9<>7
+XY-Wing: 5/7/8 in r4c16,r5c4 => r4c5,r5c2<>8
+Locked Candidates Type 2 (Claiming): 8 in r4 => r6c2<>8
+XYZ-Wing: 4/8/9 in r37c4,r7c5 => r8c4<>9
+Hidden Single: r8c7=9
+X-Wing: 8 r58 c48 => r6c8,r7c4<>8
+Naked Pair: 4,9 in r37c4 => r8c4<>4
+Hidden Single: r8c1=4
+Full House: r7c2=5
+Naked Single: r2c1=8
+Full House: r2c2=4
+Full House: r4c1=5
+Naked Single: r4c5=2
+Naked Single: r4c6=7
+Full House: r4c2=8
+Naked Single: r5c4=8
+Full House: r6c5=5
+Naked Single: r9c6=1
+Full House: r9c9=7
+Naked Single: r8c4=7
+Naked Single: r3c5=9
+Full House: r7c5=8
+Naked Single: r6c8=7
+Naked Single: r7c6=4
+Full House: r3c6=5
+Full House: r3c4=4
+Full House: r7c4=9
+Naked Single: r8c9=5
+Full House: r8c8=8
+Full House: r5c8=5
+Naked Single: r7c7=3
+Full House: r6c7=8
+Full House: r7c9=1
+Naked Single: r6c2=2
+Full House: r5c2=7
+Full House: r5c9=2
+Full House: r6c9=3
+
+Solution:
+.---------.---------.---------.
+| 1  9  2 | 6  7  8 | 5  3  4 |
+| 8  4  5 | 2  1  3 | 7  9  6 |
+| 7  3  6 | 4  9  5 | 2  1  8 |
+:---------+---------+---------:
+| 5  8  1 | 3  2  7 | 6  4  9 |
+| 3  7  9 | 8  4  6 | 1  5  2 |
+| 6  2  4 | 1  5  9 | 8  7  3 |
+:---------+---------+---------:
+| 2  5  7 | 9  8  4 | 3  6  1 |
+| 4  1  3 | 7  6  2 | 9  8  5 |
+| 9  6  8 | 5  3  1 | 4  2  7 |
+'---------'---------'---------'
+
+Unfair 1730
+Solution
+
+Givens:
+8.76..1........43...34.5....81.2....5.......9....6.38....2.45...25........8..79.3
+
+Initial state:
+.--------------------.--------------------.--------------------.
+| 8       459    7   | 6     39     239   | 1     259    25    |
+| 1269    1569   269 | 1789  1789   1289  | 4     3      25678 |
+| 1269    169    3   | 4     1789   5     | 2678  2679   2678  |
+:--------------------+--------------------+--------------------:
+| 34679   8      1   | 3579  2      39    | 67    4567   4567  |
+| 5       3467   246 | 1378  13478  138   | 267   12467  9     |
+| 2479    479    249 | 1579  6      19    | 3     8      12457 |
+:--------------------+--------------------+--------------------:
+| 13679   13679  69  | 2     1389   4     | 5     167    1678  |
+| 134679  2      5   | 1389  1389   13689 | 678   1467   14678 |
+| 146     146    8   | 15    15     7     | 9     1246   3     |
+'--------------------'--------------------'--------------------'
+
+
+Hidden Single: r1c2=4
+Hidden Single: r5c5=4
+Hidden Single: r9c5=5
+Naked Single: r9c4=1
+Naked Single: r9c2=6
+Naked Single: r7c3=9
+Naked Single: r9c1=4
+Full House: r9c8=2
+Hidden Single: r8c6=6
+Hidden Single: r2c2=5
+Hidden Single: r6c3=4
+Locked Candidates Type 1 (Pointing): 1 in b5 => r2c6<>1
+Locked Candidates Type 1 (Pointing): 7 in b5 => r2c4<>7
+Naked Triple: 3,8,9 in r178c5 => r23c5<>8, r23c5<>9
+Locked Candidates Type 1 (Pointing): 8 in b2 => r2c9<>8
+Locked Candidates Type 2 (Claiming): 8 in c5 => r8c4<>8
+Skyscraper: 2 in r2c3,r3c7 (connected by r5c37) => r2c9,r3c1<>2
+Locked Candidates Type 1 (Pointing): 2 in b1 => r2c6<>2
+Hidden Single: r1c6=2
+Naked Single: r1c9=5
+Naked Single: r1c8=9
+Full House: r1c5=3
+Naked Single: r7c5=8
+Naked Single: r8c5=9
+Full House: r8c4=3
+Hidden Single: r4c8=5
+Hidden Single: r6c4=5
+Hidden Single: r4c9=4
+Hidden Single: r8c8=4
+Locked Candidates Type 1 (Pointing): 9 in b2 => r2c1<>9
+Naked Pair: 6,7 in r2c9,r3c8 => r3c79<>6, r3c79<>7
+Locked Candidates Type 2 (Claiming): 6 in c7 => r5c8<>6
+Hidden Pair: 2,6 in r5c37 => r5c7<>7
+XY-Chain: 7 7- r2c9 -6- r2c3 -2- r5c3 -6- r5c7 -2- r3c7 -8- r8c7 -7 => r78c9<>7
+XY-Chain: 7 7- r2c9 -6- r3c8 -7- r3c5 -1- r3c2 -9- r6c2 -7 => r6c9<>7
+Hidden Single: r2c9=7
+Naked Single: r2c5=1
+Full House: r3c5=7
+Naked Single: r3c8=6
+Hidden Single: r7c9=6
+Locked Candidates Type 2 (Claiming): 7 in r6 => r4c1,r5c2<>7
+Naked Single: r5c2=3
+Hidden Single: r4c6=3
+Hidden Single: r7c1=3
+Bivalue Universal Grave + 1 => r6c1<>2, r6c1<>7
+Naked Single: r6c1=9
+Naked Single: r3c1=1
+Naked Single: r4c1=6
+Naked Single: r6c2=7
+Full House: r5c3=2
+Full House: r2c3=6
+Naked Single: r6c6=1
+Full House: r6c9=2
+Naked Single: r3c2=9
+Full House: r2c1=2
+Full House: r8c1=7
+Full House: r7c2=1
+Full House: r7c8=7
+Full House: r5c8=1
+Naked Single: r4c7=7
+Full House: r5c7=6
+Full House: r4c4=9
+Naked Single: r5c6=8
+Full House: r2c6=9
+Full House: r2c4=8
+Full House: r5c4=7
+Naked Single: r3c9=8
+Full House: r3c7=2
+Full House: r8c7=8
+Full House: r8c9=1
+
+Solution:
+.---------.---------.---------.
+| 8  4  7 | 6  3  2 | 1  9  5 |
+| 2  5  6 | 8  1  9 | 4  3  7 |
+| 1  9  3 | 4  7  5 | 2  6  8 |
+:---------+---------+---------:
+| 6  8  1 | 9  2  3 | 7  5  4 |
+| 5  3  2 | 7  4  8 | 6  1  9 |
+| 9  7  4 | 5  6  1 | 3  8  2 |
+:---------+---------+---------:
+| 3  1  9 | 2  8  4 | 5  7  6 |
+| 7  2  5 | 3  9  6 | 8  4  1 |
+| 4  6  8 | 1  5  7 | 9  2  3 |
+'---------'---------'---------'
+
+Unfair 1666
+Solution
+
+Givens:
+62..8.......4...6...4.63.1..571...4.....3.....6...485..9.75.3...7...2.......9..76
+
+Initial state:
+.---------------------.-------------------.-------------------.
+| 6       2     1359  | 59     8    1579  | 4579   39  34579  |
+| 135789  138   13589 | 4      127  1579  | 2579   6   235789 |
+| 5789    8     4     | 259    6    3     | 2579   1   25789  |
+:---------------------+-------------------+-------------------:
+| 2389    5     7     | 1      2    689   | 269    4   239    |
+| 12489   148   1289  | 25689  3    56789 | 12679  29  1279   |
+| 1239    6     1239  | 29     27   4     | 8      5   12379  |
+:---------------------+-------------------+-------------------:
+| 1248    9     1268  | 7      5    168   | 3      28  1248   |
+| 13458   7     13568 | 368    14   2     | 1459   89  14589  |
+| 123458  1348  12358 | 38     9    18    | 1245   7   6      |
+'---------------------'-------------------'-------------------'
+
+
+Naked Single: r3c2=8
+Naked Single: r4c5=2
+Naked Single: r6c4=9
+Naked Single: r6c5=7
+Naked Single: r1c4=5
+Naked Single: r2c5=1
+Full House: r8c5=4
+Naked Single: r3c4=2
+Naked Single: r2c2=3
+Hidden Single: r1c8=3
+Hidden Single: r2c9=8
+Hidden Single: r5c6=5
+Hidden Single: r1c3=1
+Hidden Single: r2c7=2
+Locked Candidates Type 1 (Pointing): 5 in b3 => r3c1<>5
+Locked Candidates Type 1 (Pointing): 2 in b9 => r7c13<>2
+W-Wing: 8/6 in r5c4,r7c3 connected by 6 in r8c34 => r5c3<>8
+Locked Candidates Type 1 (Pointing): 8 in b4 => r789c1<>8
+Naked Pair: 1,4 in r7c1,r9c2 => r89c1<>1, r9c1<>4
+Locked Candidates Type 2 (Claiming): 1 in r8 => r7c9,r9c7<>1
+Naked Pair: 2,9 in r5c38 => r5c19<>2, r5c179<>9
+Hidden Rectangle: 2/3 in r6c13,r9c13 => r9c1<>3
+XY-Chain: 8 8- r4c6 -6- r4c7 -9- r5c8 -2- r7c8 -8 => r7c6<>8
+XY-Wing: 1/6/8 in r7c36,r9c6 => r9c3<>8
+Locked Candidates Type 2 (Claiming): 8 in r9 => r8c4<>8
+Naked Triple: 2,3,5 in r89c1,r9c3 => r8c3<>3, r8c3<>5
+XY-Chain: 5 5- r2c3 -9- r5c3 -2- r5c8 -9- r8c8 -8- r8c3 -6- r8c4 -3- r8c1 -5 => r2c1,r9c3<>5
+Hidden Single: r2c3=5
+Hidden Single: r5c3=9
+Naked Single: r5c8=2
+Naked Single: r7c8=8
+Full House: r8c8=9
+Naked Single: r7c3=6
+Naked Single: r7c6=1
+Naked Single: r8c3=8
+Naked Single: r7c1=4
+Full House: r7c9=2
+Naked Single: r9c6=8
+Naked Single: r9c2=1
+Full House: r5c2=4
+Naked Single: r4c6=6
+Full House: r5c4=8
+Naked Single: r9c4=3
+Full House: r8c4=6
+Naked Single: r4c7=9
+Naked Single: r5c1=1
+Naked Single: r9c3=2
+Full House: r6c3=3
+Naked Single: r4c9=3
+Full House: r4c1=8
+Full House: r6c1=2
+Full House: r6c9=1
+Naked Single: r5c9=7
+Full House: r5c7=6
+Naked Single: r9c1=5
+Full House: r8c1=3
+Full House: r9c7=4
+Naked Single: r8c9=5
+Full House: r8c7=1
+Naked Single: r1c7=7
+Full House: r3c7=5
+Naked Single: r3c9=9
+Full House: r1c9=4
+Full House: r1c6=9
+Full House: r3c1=7
+Full House: r2c6=7
+Full House: r2c1=9
+
+Solution:
+.---------.---------.---------.
+| 6  2  1 | 5  8  9 | 7  3  4 |
+| 9  3  5 | 4  1  7 | 2  6  8 |
+| 7  8  4 | 2  6  3 | 5  1  9 |
+:---------+---------+---------:
+| 8  5  7 | 1  2  6 | 9  4  3 |
+| 1  4  9 | 8  3  5 | 6  2  7 |
+| 2  6  3 | 9  7  4 | 8  5  1 |
+:---------+---------+---------:
+| 4  9  6 | 7  5  1 | 3  8  2 |
+| 3  7  8 | 6  4  2 | 1  9  5 |
+| 5  1  2 | 3  9  8 | 4  7  6 |
+'---------'---------'---------'
+
+Unfair 1792
+Solution
+
+Givens:
+96..31........8...2.....4...4...56..3...1...2..86...5...7.....3...8........92..18
+
+Initial state:
+.-----------------------.--------------------.----------------------.
+| 9      6      45      | 2457  3      1     | 2578    278    57    |
+| 1457   1357   1345    | 2457  45679  8     | 123579  23679  15679 |
+| 2      13578  135     | 57    5679   679   | 4       36789  15679 |
+:-----------------------+--------------------+----------------------:
+| 17     4      129     | 237   789    5     | 6       3789   179   |
+| 3      579    569     | 47    1      479   | 789     4789   2     |
+| 17     1279   8       | 6     479    23479 | 1379    5      1479  |
+:-----------------------+--------------------+----------------------:
+| 14568  12589  7       | 145   456    46    | 259     2469   3     |
+| 1456   12359  1234569 | 8     4567   3467  | 2579    24679  45679 |
+| 456    35     3456    | 9     2      3467  | 57      1      8     |
+'-----------------------'--------------------'----------------------'
+
+
+Hidden Single: r3c2=8
+Hidden Single: r5c3=6
+Hidden Single: r4c5=8
+Hidden Single: r7c4=1
+Hidden Single: r4c4=3
+Hidden Single: r6c6=2
+Hidden Single: r7c1=8
+Hidden Single: r5c2=5
+Naked Single: r9c2=3
+Hidden Single: r6c7=3
+Hidden Single: r4c3=2
+Hidden Single: r8c6=3
+Hidden Single: r2c7=1
+Naked Single: r2c2=7
+Hidden Single: r8c3=9
+Naked Single: r7c2=2
+Naked Single: r8c2=1
+Full House: r6c2=9
+Hidden Single: r3c3=1
+Hidden Single: r5c6=9
+Hidden Single: r3c8=3
+Hidden Single: r2c3=3
+Hidden Single: r7c7=9
+Hidden Single: r7c5=5
+Locked Candidates Type 2 (Claiming): 4 in c6 => r8c5<>4
+W-Wing: 7/5 in r1c9,r9c7 connected by 5 in r19c3 => r1c7,r8c9<>7
+Uniqueness Test 4: 1/7 in r4c19,r6c19 => r46c9<>7
+Locked Candidates Type 2 (Claiming): 7 in c9 => r1c8<>7
+Hidden Rectangle: 5/7 in r1c49,r3c49 => r1c9<>5
+Naked Single: r1c9=7
+AIC: 6 6- r7c8 -4- r5c8 =4= r5c4 =7= r6c5 -7- r8c5 -6 => r7c6,r8c89<>6
+Naked Single: r7c6=4
+Full House: r7c8=6
+Locked Candidates Type 1 (Pointing): 4 in b9 => r8c1<>4
+XY-Chain: 8 8- r1c8 -2- r2c8 -9- r4c8 -7- r5c7 -8 => r1c7,r5c8<>8
+Hidden Single: r1c8=8
+Hidden Single: r5c7=8
+Locked Candidates Type 1 (Pointing): 7 in b6 => r8c8<>7
+XY-Chain: 9 9- r2c8 -2- r8c8 -4- r8c9 -5- r8c1 -6- r8c5 -7- r6c5 -4- r6c9 -1- r4c9 -9 => r23c9,r4c8<>9
+Naked Single: r4c8=7
+Naked Single: r4c1=1
+Full House: r4c9=9
+Full House: r6c1=7
+Naked Single: r5c8=4
+Full House: r5c4=7
+Full House: r6c5=4
+Full House: r6c9=1
+Naked Single: r8c8=2
+Full House: r2c8=9
+Naked Single: r3c4=5
+Naked Single: r2c5=6
+Naked Single: r3c9=6
+Naked Single: r2c9=5
+Full House: r1c7=2
+Full House: r8c9=4
+Naked Single: r3c6=7
+Full House: r3c5=9
+Full House: r8c5=7
+Full House: r9c6=6
+Naked Single: r2c1=4
+Full House: r1c3=5
+Full House: r1c4=4
+Full House: r2c4=2
+Full House: r9c3=4
+Naked Single: r8c7=5
+Full House: r8c1=6
+Full House: r9c1=5
+Full House: r9c7=7
+
+Solution:
+.---------.---------.---------.
+| 9  6  5 | 4  3  1 | 2  8  7 |
+| 4  7  3 | 2  6  8 | 1  9  5 |
+| 2  8  1 | 5  9  7 | 4  3  6 |
+:---------+---------+---------:
+| 1  4  2 | 3  8  5 | 6  7  9 |
+| 3  5  6 | 7  1  9 | 8  4  2 |
+| 7  9  8 | 6  4  2 | 3  5  1 |
+:---------+---------+---------:
+| 8  2  7 | 1  5  4 | 9  6  3 |
+| 6  1  9 | 8  7  3 | 5  2  4 |
+| 5  3  4 | 9  2  6 | 7  1  8 |
+'---------'---------'---------'
+
+Unfair 1614
+Solution
+
+Givens:
+5.783....94...1.8..86..5....2....958.........698....4....1..79..6.7...34....486.5
+
+Initial state:
+.------------------.-------------------------.-------------------.
+| 5     1     7    | 8       3        2469   | 124   126   1269  |
+| 9     4     23   | 26      267      1      | 235   8     2367  |
+| 123   8     6    | 249     279      5      | 1234  127   12379 |
+:------------------+-------------------------+-------------------:
+| 1347  2     134  | 346     167      3467   | 9     5     8     |
+| 1347  1357  1345 | 234569  1256789  234679 | 123   1267  12367 |
+| 6     9     8    | 235     1257     237    | 123   4     1237  |
+:------------------+-------------------------+-------------------:
+| 2348  35    2345 | 1       256      236    | 7     9     2     |
+| 128   6     1259 | 7       259      29     | 128   3     4     |
+| 1237  137   1239 | 239     4        8      | 6     12    5     |
+'------------------'-------------------------'-------------------'
+
+
+Naked Single: r1c2=1
+Naked Single: r7c9=2
+Naked Single: r9c8=1
+Full House: r8c7=8
+Hidden Single: r5c5=8
+Hidden Single: r7c1=8
+Hidden Single: r2c7=5
+Hidden Single: r7c3=4
+Locked Candidates Type 1 (Pointing): 7 in b2 => r46c5<>7
+Locked Candidates Type 1 (Pointing): 5 in b4 => r5c4<>5
+Hidden Single: r6c4=5
+Locked Candidates Type 1 (Pointing): 6 in b6 => r5c46<>6
+XY-Chain: 6 6- r2c4 -2- r2c3 -3- r4c3 -1- r4c5 -6 => r2c5,r4c4<>6
+Hidden Single: r2c4=6
+W-Wing: 7/2 in r2c5,r3c8 connected by 2 in r2c3,r3c1 => r2c9,r3c5<>7
+Naked Single: r2c9=3
+Naked Single: r2c3=2
+Full House: r2c5=7
+Full House: r3c1=3
+XY-Chain: 3 3- r4c3 -1- r4c5 -6- r7c5 -5- r7c2 -3 => r5c2,r9c3<>3
+Naked Single: r9c3=9
+XY-Chain: 1 1- r4c5 -6- r7c5 -5- r7c2 -3- r9c2 -7- r9c1 -2- r8c1 -1 => r4c1<>1
+XY-Chain: 5 5- r5c2 -7- r4c1 -4- r4c4 -3- r4c3 -1- r8c3 -5 => r5c3,r7c2<>5
+Naked Single: r7c2=3
+Naked Single: r7c6=6
+Full House: r7c5=5
+Naked Single: r9c2=7
+Full House: r5c2=5
+Naked Single: r9c1=2
+Full House: r9c4=3
+Naked Single: r8c1=1
+Full House: r8c3=5
+Naked Single: r4c4=4
+Naked Single: r4c1=7
+Full House: r5c1=4
+Naked Single: r4c6=3
+Naked Single: r4c3=1
+Full House: r4c5=6
+Full House: r5c3=3
+Hidden Single: r3c7=4
+Naked Single: r1c7=2
+Naked Single: r1c8=6
+Naked Single: r3c8=7
+Full House: r5c8=2
+Naked Single: r5c7=1
+Full House: r6c7=3
+Naked Single: r1c9=9
+Full House: r1c6=4
+Full House: r3c9=1
+Naked Single: r5c4=9
+Full House: r3c4=2
+Full House: r3c5=9
+Naked Single: r6c9=7
+Full House: r5c9=6
+Full House: r5c6=7
+Naked Single: r8c5=2
+Full House: r6c5=1
+Full House: r6c6=2
+Full House: r8c6=9
+
+Solution:
+.---------.---------.---------.
+| 5  1  7 | 8  3  4 | 2  6  9 |
+| 9  4  2 | 6  7  1 | 5  8  3 |
+| 3  8  6 | 2  9  5 | 4  7  1 |
+:---------+---------+---------:
+| 7  2  1 | 4  6  3 | 9  5  8 |
+| 4  5  3 | 9  8  7 | 1  2  6 |
+| 6  9  8 | 5  1  2 | 3  4  7 |
+:---------+---------+---------:
+| 8  3  4 | 1  5  6 | 7  9  2 |
+| 1  6  5 | 7  2  9 | 8  3  4 |
+| 2  7  9 | 3  4  8 | 6  1  5 |
+'---------'---------'---------'
+
+

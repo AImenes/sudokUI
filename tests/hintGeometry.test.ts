@@ -442,7 +442,11 @@ describe('what the third review of phase 1 found', () => {
             else expect(dist(p, q), `${what} on the empty place of ${d} in cell ${cell}`).toBeGreaterThan(0.35 * 28);
           }
         }
-        const own = toArrow(p, arrows.find((s) => s.link === i)!);
+        // a colouring's tie is drawn as no arrow (its numbers are held by tests/colouring.test.ts,
+        // the stored 3D Medusa's since the example of 17 December 2026 numbers its weak ties)
+        const mine = arrows.find((s) => s.link === i);
+        if (!mine) continue;
+        const own = toArrow(p, mine);
         for (const s of arrows) if (s.link !== i) expect(toArrow(p, s), `${what} nearer link ${s.link + 1}`).toBeGreaterThanOrEqual(own - 0.5);
       }
     }
