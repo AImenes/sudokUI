@@ -632,9 +632,17 @@ and a few others, 181 steps in all.
   board where only a turned board finds the practised chain, and none of
   27 chain practices has one now, so it makes up the two answers the
   solver gave before.
-- Not refreshed: the frequencies on the Learn pages (src/content/
-  frequency.json). The AIC and the grouped chains will read somewhat more
-  common once scripts/refresh-frequency.ts runs again.
+- The frequencies on the Learn pages were measured afresh, over 346,764
+  generated puzzles (scripts/refresh-frequency.ts). The Nice Loop is now
+  needed in 1 in 22 puzzles (1 in 26 before), the Grouped Nice Loop in 1
+  in 226 (1 in 487), and the techniques the chains now come before are
+  needed less often: the AIC 1 in 38 (1 in 31), ALS-XZ 1 in 273 (1 in
+  138), ALS-XY-Wing 1 in 244 (1 in 145). The AIC with Groups went under
+  the 1-in-100 line the practice list marks as rare (1 in 105, from 1 in
+  94), and Uniqueness Test 4 went back under it (1 in 101), within the
+  noise. The script's main process had read a shard half written and
+  stopped; its workers now write each shard whole and rename it into
+  place, and `--merge` sums the last run's shards without a new run.
 
 ## What is left, and why (18 December 2026)
 

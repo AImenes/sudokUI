@@ -20,7 +20,8 @@
 //   npx vite-node scripts/refresh-frequency.ts 10           all cores, 10 minutes
 //   npx vite-node scripts/refresh-frequency.ts 10 2         2 workers, 10 minutes
 //   npx vite-node scripts/refresh-frequency.ts 10 2 --dry   the same, writing nothing
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+//   npx vite-node scripts/refresh-frequency.ts --merge      no new run: sums the last run's shards
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { cpus } from 'node:os';
@@ -74,6 +75,12 @@ if (workerAt >= 0) {
   const deadline = Date.now() + minutes * 60_000;
   const f: Shard = { sample: 0, counts: {}, levels: {} };
   let lastSave = Date.now();
+  // written whole, then renamed into place: the main process reads the
+  // shards once a minute, and a shard half written stopped it (18 December 2026)
+  const save = () => {
+    writeFileSync(`${file}.part`, JSON.stringify(f));
+    renameSync(`${file}.part`, file);
+  };
   while (Date.now() < deadline) {
     const puzzle = gridToString(generatePuzzle(Math.random() < 0.7 ? 'rotational' : 'none'));
     const rating = ratePuzzle(puzzle);
@@ -82,39 +89,43 @@ if (workerAt >= 0) {
     f.levels[rating.level] = (f.levels[rating.level] ?? 0) + 1;
     for (const tech of Object.keys(rating.techniques) as Tech[]) f.counts[tech] = (f.counts[tech] ?? 0) + 1;
     if (Date.now() - lastSave > 60_000) {
-      writeFileSync(file, JSON.stringify(f));
+      save();
       lastSave = Date.now();
     }
   }
-  writeFileSync(file, JSON.stringify(f));
+  save();
 } else {
   const positional = args.filter((a) => !a.startsWith('--'));
   const dry = args.includes('--dry');
+  const merge = args.includes('--merge');
   const minutes = Number(positional[0] ?? 25);
-  const workers = Number(positional[1] ?? cpus().length);
-  rmSync(SHARDS, { recursive: true, force: true });
-  mkdirSync(SHARDS, { recursive: true });
-  console.log(`${workers} workers × ${minutes} minutes${dry ? ' (dry run: frequency.json is left alone)' : ''}`);
-  const viteNode = join(process.cwd(), 'node_modules/vite-node/dist/cli.mjs');
+  const workers = merge ? readdirSync(SHARDS).filter((f) => f.endsWith('.json')).length : Number(positional[1] ?? cpus().length);
+  const shards = () => readdirSync(SHARDS).filter((f) => f.endsWith('.json'));
   const started = Date.now();
-  const children = Array.from({ length: workers }, (_, i) => {
-    const file = join(SHARDS, `${i}.json`);
-    const child = spawn(process.execPath, [viteNode, fileURLToPath(import.meta.url), '--worker', String(minutes), file], {
-      stdio: 'inherit'
+  if (!merge) {
+    rmSync(SHARDS, { recursive: true, force: true });
+    mkdirSync(SHARDS, { recursive: true });
+    console.log(`${workers} workers × ${minutes} minutes${dry ? ' (dry run: frequency.json is left alone)' : ''}`);
+    const viteNode = join(process.cwd(), 'node_modules/vite-node/dist/cli.mjs');
+    const children = Array.from({ length: workers }, (_, i) => {
+      const file = join(SHARDS, `${i}.json`);
+      const child = spawn(process.execPath, [viteNode, fileURLToPath(import.meta.url), '--worker', String(minutes), file], {
+        stdio: 'inherit'
+      });
+      return new Promise<void>((resolve, reject) =>
+        child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`a worker stopped with exit code ${code}`))))
+      );
     });
-    return new Promise<void>((resolve, reject) =>
-      child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`a worker stopped with exit code ${code}`))))
-    );
-  });
-  const progress = setInterval(() => {
-    const sample = readdirSync(SHARDS).reduce((n, name) => n + load(join(SHARDS, name)).sample, 0);
-    console.log(`${new Date().toLocaleTimeString()}  ${sample} puzzles so far`);
-  }, 60_000);
-  await Promise.all(children);
-  clearInterval(progress);
+    const progress = setInterval(() => {
+      const sample = shards().reduce((n, name) => n + load(join(SHARDS, name)).sample, 0);
+      console.log(`${new Date().toLocaleTimeString()}  ${sample} puzzles so far`);
+    }, 60_000);
+    await Promise.all(children);
+    clearInterval(progress);
+  }
 
   const fresh: Shard = { sample: 0, counts: {}, levels: {} };
-  for (const name of readdirSync(SHARDS)) {
+  for (const name of shards()) {
     const shard = load(join(SHARDS, name));
     fresh.sample += shard.sample;
     for (const [tech, n] of Object.entries(shard.counts) as [Tech, number][]) fresh.counts[tech] = (fresh.counts[tech] ?? 0) + n;
