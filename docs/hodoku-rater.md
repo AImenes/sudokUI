@@ -25,14 +25,14 @@ anywhere can be picked up from the last part pushed.
 | 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3c's Sue de Coq and colouring):
+Where the rater stands (18 December, after part 3c's uniqueness):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
-| HoDoKu's level | 99.8% | 100.0% (9,997) | 99% |
-| HoDoKu's exact score | 96.1% | 98.4% | 95% |
-| Within 50 | 96.8% | 98.7% | |
-| HoDoKu's path, step for step | 94.9% | 97.6% | |
+| HoDoKu's level | 100.0% | 100.0% (9,997, after colouring) | 99% |
+| HoDoKu's exact score | 97.0% | 98.4% (after colouring) | 95% |
+| Within 50 | 97.2% | 98.7% (after colouring) | |
+| HoDoKu's path, step for step | 96.6% | 97.6% (after colouring) | |
 
 Both batches pass the gate. The rest of part 3c and part 4 port what is
 left, so that the rater is HoDoKu wherever HoDoKu can be read.
@@ -390,4 +390,41 @@ What remains on the 2,472 (126 puzzles part): HoDoKu's Forcing Chain 30
 and ALS-XY-Chain against Forcing Chain 11, Hidden Rectangle 19, Unique
 Rectangle 3 13, Avoidable Rectangle where HoDoKu sees none 7, ALS-XZ 14,
 ALS-XY-Wing 13, fish about 12.
+
+## Part 3c: uniqueness (18 December 2026)
+
+`src/rater/uniquenessSolver.ts` ports `UniquenessSolver`: Unique Rectangle
+types 1 to 6, Hidden Rectangle, Avoidable Rectangle 1 and 2. At a position
+HoDoKu's search for type 1 scans every rectangle. It returns the first type
+1 it meets and keeps every other step it meets. The searches for the other
+types, at the same position, return the first kept step of their type. So
+each type gets the first step of that type in one complete scan. The port
+does that scan. Kept as HoDoKu has them:
+
+- Rectangles are scanned from every bivalue cell, its partner in the box
+  (row, then column), then the far pair, line by line.
+- With `allowUniquenessMissingCandidates` (on by default), a corner counts
+  if no placed digit sees it ("allowed"), whatever its candidates. The
+  far side's second cell is checked for the second digit twice, the first
+  cell not at all.
+- A rectangle is checked once per position, told apart by its four cells
+  only, with HoDoKu's key `((a·10 + b)·10 + c)·10 + d`, which can take two
+  rectangles for one, in a list of 400.
+- Per rectangle, in order: type 1; type 2, or 5 if the extra cells are
+  three or diagonal; type 3 in the row, column, box (a naked subset with
+  the two extra cells as one, its removals in the house's order and then
+  the box's); type 4; type 6; the Hidden Rectangle from each two-digit
+  corner.
+- Avoidable Rectangles start from placed cells that are not givens.
+
+At every position of HoDoKu's paths the port finds HoDoKu's very step: 906
+steps on the 2,472. None fires where HoDoKu found nothing. With Unique
+Rectangle 3's removals in HoDoKu's order, the singles left over fall to
+none on the 2,472 and 2 on the 10,000 (one puzzle, after a Jellyfish; fish
+are not ported yet).
+
+What remains on the 2,472 (85 puzzles part): HoDoKu's Forcing Chain 30,
+ALS-XY-Chain against Forcing Chain 11, ALS-XZ 15, ALS-XY-Wing 14, fish
+about 12. Next: ALS (`AlsSolver`), fish (`FishSolver`), then HoDoKu's
+Forcing Chain and Forcing Net (part 4).
 
