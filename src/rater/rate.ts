@@ -30,6 +30,8 @@ import { findChain } from './chainSolver';
 import { findNiceLoop } from './tablingSolver';
 import { findWing, findWWing } from './wingSolver';
 import { findSkyscraper, findTwoStringKite, findEmptyRectangle } from './singleDigitSolver';
+import { findSueDeCoq } from './sueDeCoqSolver';
+import { findSimpleColors, findMultiColors } from './coloringSolver';
 
 export type { RaterStep } from './simpleSolver';
 
@@ -96,6 +98,12 @@ export function findRaterStep(s: HodokuSudoku, type: string, solution: ArrayLike
       return findTwoStringKite(s);
     case 'EMPTY_RECTANGLE':
       return findEmptyRectangle(s);
+    case 'SIMPLE_COLORS':
+      return findSimpleColors(s);
+    case 'MULTI_COLORS':
+      return findMultiColors(s);
+    case 'SUE_DE_COQ':
+      return findSueDeCoq(s);
     case 'XY_WING':
       return findWing(s, false);
     case 'XYZ_WING':

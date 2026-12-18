@@ -25,14 +25,17 @@ anywhere can be picked up from the last part pushed.
 | 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3c's wings and single-digit patterns):
+Where the rater stands (18 December, after part 3c's Sue de Coq and colouring):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
-| HoDoKu's level | 99.7% | 99.7% (after 3b'') | 99% |
-| HoDoKu's exact score | 94.2% | 95.3% (after 3b'') | 95% |
-| Within 50 | 95.6% | 96.5% (after 3b'') | |
-| HoDoKu's path, step for step | 92.6% | 92.8% (after 3b'') | |
+| HoDoKu's level | 99.8% | 100.0% (9,997) | 99% |
+| HoDoKu's exact score | 96.1% | 98.4% | 95% |
+| Within 50 | 96.8% | 98.7% | |
+| HoDoKu's path, step for step | 94.9% | 97.6% | |
+
+Both batches pass the gate. The rest of part 3c and part 4 port what is
+left, so that the rater is HoDoKu wherever HoDoKu can be read.
 
 After part 3b the exact score was 78.2% and 77.1%, the level 98.3% and
 96.8%. After part 3a the exact score was 69.9% and 67.0%, the level 96.5% and
@@ -361,4 +364,30 @@ Forcing Chain 30, ALS-XY-Chain against Forcing Chain 11 (7 one way, 4 the
 other),
 Multi Colors missed 25, Hidden Rectangle 19, Unique Rectangle 3 12,
 Avoidable Rectangle where HoDoKu sees none 7, ALS 29, fish about 10.
+
+## Part 3c: Sue de Coq and colouring (18 December 2026)
+
+`src/rater/sueDeCoqSolver.ts` ports `MiscellaneousSolver`'s Sue de Coq:
+rows against boxes, then columns against boxes. In each intersection it
+tries pairs of cells, then, inside each pair, triples, then the line's
+subsets and the box's subsets in the depth-first order of HoDoKu's
+explicit stack. It removes the box's candidates first, then the line's.
+`src/rater/coloringSolver.ts` ports `ColoringSolver`: clusters of conjugate
+pairs digit by digit, coloured depth first through row, column and box,
+from the lowest cell left. Simple Colors tries Wrap before Trap; Multi
+Colors tries "a colour sees both colours of the other cluster" before "the
+colours see each other", for every ordered pair of clusters. HoDoKu takes
+the first step each search meets.
+
+At every position of HoDoKu's paths both find HoDoKu's very step: 261 Sue
+de Coq and 78 colouring steps on the 2,472. On the 10,000, 1,245 more
+steps are checked. With Multi Colors' removals now in HoDoKu's order, the
+singles left over fall to 2 on the 2,472 and 5 on the 10,000. Each comes
+after a technique not yet ported. The Multi Colors sudokUI's own finder
+misses are found.
+
+What remains on the 2,472 (126 puzzles part): HoDoKu's Forcing Chain 30
+and ALS-XY-Chain against Forcing Chain 11, Hidden Rectangle 19, Unique
+Rectangle 3 13, Avoidable Rectangle where HoDoKu sees none 7, ALS-XZ 14,
+ALS-XY-Wing 13, fish about 12.
 

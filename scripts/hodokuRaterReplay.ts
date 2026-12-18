@@ -78,7 +78,10 @@ export const PORTED = new Set([
   'W_WING',
   'SKYSCRAPER',
   'TWO_STRING_KITE',
-  'EMPTY_RECTANGLE'
+  'EMPTY_RECTANGLE',
+  'SUE_DE_COQ',
+  'SIMPLE_COLORS',
+  'MULTI_COLORS'
 ]);
 
 export interface PortedMismatch {

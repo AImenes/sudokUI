@@ -25,32 +25,32 @@ describe("the rater's ported finders, at every position of HoDoKu's paths", () =
   const notSingles = (r: ReturnType<typeof replayPorted>) =>
     r.mismatches.map((m) => m.hodoku.split(':')[0]).filter((t) => !/Single|Full House/.test(t));
 
-  it('the 2,472 puzzles: 8 of 151,079 steps differ, all singles (18 December 2026, wings and single-digit patterns ported)', () => {
+  it('the 2,472 puzzles: 2 of 151,418 steps differ, both singles (18 December 2026, colouring ported)', () => {
     const r = replayPorted(readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz'));
     expect(r.positions).toBe(153747);
-    expect(r.checked).toBe(151079);
+    expect(r.checked).toBe(151418);
     expect(notSingles(r)).toEqual([]);
-    expect(r.mismatches.length).toBe(8);
+    expect(r.mismatches.length).toBe(2);
   }, 120000);
 
   // every fourth puzzle, to keep the suite quick; scripts/hodoku-rater-compare.ts measures all 10,000
-  it('a quarter of the held-out 10,000: 3 of 152,436 steps differ, all singles (18 December 2026, wings and single-digit patterns ported)', () => {
+  it('a quarter of the held-out 10,000: none of 152,747 steps differs (18 December 2026, colouring ported)', () => {
     const puzzles = readHodokuFile('tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt.gz').filter(
       (_, k) => k % 4 === 0
     );
     const r = replayPorted(puzzles);
     expect(r.positions).toBe(154970);
-    expect(r.checked).toBe(152436);
+    expect(r.checked).toBe(152747);
     expect(notSingles(r)).toEqual([]);
-    expect(r.mismatches.length).toBe(3);
+    expect(r.mismatches.length).toBe(0);
   }, 120000);
 });
 
 describe('the rater against HoDoKu', () => {
-  it("gives HoDoKu's exact score for 199 and its level for all of the batch's first 200 puzzles (18 December 2026, wings ported)", () => {
+  it("gives HoDoKu's exact score and level for all of the batch's first 200 puzzles (18 December 2026, colouring ported)", () => {
     const puzzles = readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz').slice(0, 200);
     const rated = puzzles.map((p) => ({ p, r: rateHodoku(p.givens)! }));
-    expect(rated.filter(({ p, r }) => r.score === p.score).length).toBe(199);
+    expect(rated.filter(({ p, r }) => r.score === p.score).length).toBe(200);
     expect(rated.filter(({ p, r }) => r.level === p.level).length).toBe(200);
   }, 120000);
 });
