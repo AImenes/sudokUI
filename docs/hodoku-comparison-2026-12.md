@@ -389,6 +389,7 @@ the app says has to be correct. The plan, in order:
    its source (both GPLv3). It is never improved and never drives hints.
    It may set the level and the number only once it matches HoDoKu on at
    least 99% of levels and 95% of exact scores of the 2,472 puzzles.
+   The work, in parts, and where it stands: [hodoku-rater.md](hodoku-rater.md).
 3. **Switch over.** The level and the number come from that rater, under
    HoDoKu's name. Hints, paths and practice stay on sudokUI's engine.
    Stored puzzles are re-rated and the dailies whose level changes are
