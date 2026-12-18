@@ -6,16 +6,14 @@
 // that level's maximum.
 //
 // Not used by the app (step 3 of the plan decides that). Never used for
-// hints. Frozen once it passes its gate: it is meant to be HoDoKu, not to
-// be improved.
-//
-// The techniques ported from HoDoKu so far are in src/rater/; the others
-// are still sudokUI's finders, which find the same techniques but may take
-// another instance first (the parts of docs/hodoku-rater.md port them).
+// hints. Frozen (18 December 2026): it is meant to be HoDoKu, not to be
+// improved. Every technique HoDoKu rates with by default is ported from
+// HoDoKu's own source into src/rater/, and none of sudokUI's finders is
+// used, so a change to the engine cannot change this rating. On the owner's
+// 12,472 HoDoKu-rated puzzles it gives HoDoKu's level, score and path for
+// every one (tests/raterReplay.test.ts, docs/hodoku-rater.md).
 import { solve } from '../engine/bruteForce';
 import { parseGrid, cellName } from '../engine/board';
-import { findStep } from '../engine/humanSolver';
-import type { Tech } from '../engine/ratings';
 import { HodokuSudoku } from './hodokuSudoku';
 import { HODOKU_STEPS, hodokuLevel, type HodokuLevel, HODOKU_LEVELS } from './hodokuSteps';
 import {
@@ -27,7 +25,7 @@ import {
   type RaterStep
 } from './simpleSolver';
 import { findChain } from './chainSolver';
-import { findNiceLoop, findForcingChain } from './tablingSolver';
+import { findNiceLoop, findForcingChain, findForcingNet } from './tablingSolver';
 import { findWing, findWWing } from './wingSolver';
 import { findSkyscraper, findTwoStringKite, findEmptyRectangle } from './singleDigitSolver';
 import { findSueDeCoq } from './sueDeCoqSolver';
@@ -38,28 +36,10 @@ import { findFish } from './fishSolver';
 
 export type { RaterStep } from './simpleSolver';
 
-/** HoDoKu's technique as sudokUI's finders split it (Nice Loop and AIC; HoDoKu's one Forcing Chain) */
-const SUDOKUI: Record<string, Tech[]> = {
-  FORCING_CHAIN: ['DIGIT_FORCING_CHAIN', 'NISHIO_FORCING_CHAIN', 'CELL_FORCING_CHAIN', 'UNIT_FORCING_CHAIN']
-};
-
 function single(s: HodokuSudoku, type: string): RaterStep | null {
   const found =
     type === 'FULL_HOUSE' ? s.findFullHouse() : type === 'NAKED_SINGLE' ? s.findNakedSingle() : s.findHiddenSingle();
   return found ? { type, place: [[found.cell, found.digit]], elim: [] } : null;
-}
-
-function fromSudokui(s: HodokuSudoku, type: string): RaterStep | null {
-  for (const tech of SUDOKUI[type] ?? [type as Tech]) {
-    const step = findStep(tech, s.grid);
-    if (step)
-      return {
-        type,
-        place: step.placements.map((p) => [p.cell, p.digit]),
-        elim: step.eliminations.map((e) => [e.cell, e.digit])
-      };
-  }
-  return null;
 }
 
 /** the step of HoDoKu's technique `type` that the rater takes here, or null */
@@ -145,13 +125,15 @@ export function findRaterStep(s: HodokuSudoku, type: string, solution: ArrayLike
       return findWWing(s);
     case 'FORCING_CHAIN':
       return findForcingChain(s);
+    case 'FORCING_NET':
+      return findForcingNet(s);
     case 'NICE_LOOP':
     case 'GROUPED_NICE_LOOP':
       return findNiceLoop(s, type);
     case 'BRUTE_FORCE':
       return bruteForce(s, solution);
     default:
-      return fromSudokui(s, type);
+      return null;
   }
 }
 

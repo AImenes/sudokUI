@@ -502,6 +502,302 @@ export class Tabling {
         }
   }
 
+  // ---- Forcing Net (TablingSolver.getForcingNets) ----
+
+  /**
+   * TablingSolver.getForcingNets: the tables filled by playing each premise
+   * forward with singles (fillTables, nets), group nodes added, expanded; the
+   * same conclusions as for the Forcing Chain, but only a step whose chains
+   * branch (a net) is kept (replaceOrCopyStep drops the others). The step
+   * taken is then fixed by its conclusion, as for the Forcing Chain.
+   */
+  forcingNet(s: HodokuSudoku): RaterStep | null {
+    this.s = s;
+    this.withGroupNodes = true;
+    this.fillTablesNets(s);
+    this.fillTablesWithGroupNodes();
+    this.expandTables(this.onTable);
+    this.expandTables(this.offTable);
+    let setCell = -1;
+    let setDigit = 0;
+    let del = -1;
+    type Spec = [TableEntry, number, number, boolean];
+    const step = (isSet: boolean, cell: number, d: number, specs: Spec[]) => {
+      if (!specs.some(([t, c, x, on]) => this.branches(t, c, x, on))) return;
+      if (isSet) {
+        if (setCell === -1 || cell < setCell) {
+          setCell = cell;
+          setDigit = d;
+        }
+      } else if (del === -1 || cell * 10 + d < del) del = cell * 10 + d;
+    };
+    for (let i = 0; i < 810; i++) {
+      this.netOneChain(this.onTable[i], step);
+      this.netOneChain(this.offTable[i], step);
+    }
+    for (let i = 0; i < 810; i++) {
+      const on = this.onTable[i];
+      const off = this.offTable[i];
+      if (on.index === 0 || off.index === 0) continue;
+      const cell0 = on.cellIndex(0);
+      for (let d = 1; d <= 9; d++)
+        for (let c = 0; c < 81; c++)
+          if (c !== cell0 && this.onHas(on, d, c) && this.onHas(off, d, c))
+            step(true, c, d, [
+              [on, c, d, true],
+              [off, c, d, true]
+            ]);
+      for (let d = 1; d <= 9; d++)
+        for (let c = 0; c < 81; c++)
+          if (c !== cell0 && this.offHas(on, d, c) && this.offHas(off, d, c))
+            step(false, c, d, [
+              [on, c, d, false],
+              [off, c, d, false]
+            ]);
+    }
+    for (const list of this.entryLists())
+      for (let d = 1; d <= 9; d++) {
+        for (let c = 0; c < 81; c++)
+          if (list.every((t) => this.onHas(t, d, c)))
+            step(
+              true,
+              c,
+              d,
+              list.map((t) => [t, c, d, true] as Spec)
+            );
+        for (let c = 0; c < 81; c++)
+          if (list.every((t) => this.offHas(t, d, c)))
+            step(
+              false,
+              c,
+              d,
+              list.map((t) => [t, c, d, false] as Spec)
+            );
+      }
+    if (setCell !== -1) return { type: 'FORCING_NET', place: [[setCell, setDigit]], elim: [] };
+    if (del !== -1) return { type: 'FORCING_NET', place: [], elim: [[Math.floor(del / 10), del % 10]] };
+    return null;
+  }
+
+  /** checkAllChainsForHouse's lists: the candidates of each empty cell, then each digit's places in each row, column, box */
+  private entryLists(): TableEntry[][] {
+    const { s } = this;
+    const lists: TableEntry[][] = [];
+    for (let c = 0; c < 81; c++) {
+      if (s.values[c] !== 0) continue;
+      lists.push(this.candsOf(c).map((d) => this.onTable[c * 10 + d]));
+    }
+    for (const base of [0, 9, 18])
+      for (let h = 0; h < 9; h++)
+        for (let d = 1; d <= 9; d++) {
+          const cells = UNITS[base + h].filter((c) => this.cand(c, d)).sort((a, b) => a - b);
+          if (cells.length) lists.push(cells.map((c) => this.onTable[c * 10 + d]));
+        }
+    return lists;
+  }
+
+  /** TablingSolver.checkOneChain, step by step with the chains each step shows */
+  private netOneChain(
+    t: TableEntry,
+    step: (isSet: boolean, cell: number, d: number, specs: [TableEntry, number, number, boolean][]) => void
+  ): void {
+    const { s } = this;
+    if (t.index === 0) return;
+    const cell0 = t.cellIndex(0);
+    const cand0 = t.candidate(0);
+    const isOn = t.isStrong(0);
+    // the premise is false: an on premise removes its candidate, an off premise sets it
+    const conclude = (specs: [TableEntry, number, number, boolean][]) => step(!isOn, cell0, cand0, specs);
+    if (isOn ? this.offHas(t, cand0, cell0) : this.onHas(t, cand0, cell0)) conclude([[t, cell0, cand0, !isOn]]);
+    for (let d = 1; d <= 9; d++) {
+      let first = -1;
+      for (let c = 0; c < 81 && first === -1; c++) if (this.onHas(t, d, c) && this.offHas(t, d, c)) first = c;
+      if (first !== -1)
+        conclude([
+          [t, first, d, false],
+          [t, first, d, true]
+        ]);
+    }
+    for (let i = 1; i <= 9; i++)
+      for (let j = i + 1; j <= 9; j++) {
+        let first = -1;
+        for (let c = 0; c < 81 && first === -1; c++) if (this.onHas(t, i, c) && this.onHas(t, j, c)) first = c;
+        if (first !== -1)
+          conclude([
+            [t, first, i, true],
+            [t, first, j, true]
+          ]);
+      }
+    for (const base of [0, 9, 18])
+      for (let d = 1; d <= 9; d++)
+        for (let h = 0; h < 9; h++) {
+          const on = UNITS[base + h].filter((c) => this.onHas(t, d, c)).sort((a, b) => a - b);
+          if (on.length > 1) conclude(on.map((c) => [t, c, d, true]));
+        }
+    for (let c = 0; c < 81; c++) {
+      if (s.values[c] !== 0) continue;
+      let all = true;
+      for (let d = 1; d <= 9 && all; d++) if (this.cand(c, d) && !this.offHas(t, d, c)) all = false;
+      if (!all) continue;
+      let anyOn = false;
+      for (let d = 1; d <= 9; d++) if (this.onHas(t, d, c)) anyOn = true;
+      if (!anyOn) conclude(this.candsOf(c).map((d) => [t, c, d, false]));
+    }
+    const allowed = this.allowed();
+    for (const base of [0, 9, 18])
+      for (let d = 1; d <= 9; d++)
+        for (let h = 0; h < 9; h++) {
+          const cells = UNITS[base + h].filter((c) => allowed[d][c]).sort((a, b) => a - b);
+          if (cells.length && cells.every((c) => this.offHas(t, d, c))) conclude(cells.map((c) => [t, c, d, false]));
+        }
+  }
+
+  /**
+   * Whether the chain buildChain rebuilds for this conclusion branches: its
+   * walk back meets an entry with more than one predecessor, which records a
+   * net part ("min") that addChain joins to the chain (SolutionStep.isNet)
+   */
+  private branches(entry: TableEntry, cell: number, cand: number, set: boolean): boolean {
+    const target = plain(cell, cand, set);
+    let index = -1;
+    for (let i = 0; i < MAX_TABLE_ENTRY_LENGTH; i++)
+      if (entry.entries[i] === target) {
+        index = i;
+        break;
+      }
+    if (index === -1) return false;
+    let firstEntryIndex = index;
+    let expanded = false;
+    const orgEntry = entry;
+    let length = 1;
+    while (firstEntryIndex !== 0 && length < MAX_TABLE_ENTRY_LENGTH) {
+      if (entry.isExpanded(firstEntryIndex)) {
+        const r0 = orgEntry.getRetIndex(firstEntryIndex, 0);
+        if (entry.isExtendedTable(firstEntryIndex)) entry = this.extendedTable[r0];
+        else if (entry.isOnTable(firstEntryIndex)) entry = this.onTable[r0];
+        else entry = this.offTable[r0];
+        expanded = true;
+        firstEntryIndex = entry.getEntryIndex(orgEntry.entries[firstEntryIndex]);
+      }
+      const at = firstEntryIndex;
+      for (let i = 1; i < 5; i++) if (entry.getRetIndex(at, i) !== 0) return true;
+      firstEntryIndex = entry.getRetIndex(at, 0);
+      length++;
+      if (expanded && firstEntryIndex === 0) {
+        const retEntry = entry.entries[0];
+        entry = orgEntry;
+        firstEntryIndex = entry.getEntryIndex(retEntry);
+        expanded = false;
+      }
+    }
+    return false;
+  }
+
+  /** TablingSolver.fillTables for nets: each premise played forward on a copy of the grid */
+  private fillTablesNets(saved: HodokuSudoku): void {
+    for (let i = 0; i < 810; i++) {
+      this.onTable[i].reset();
+      this.offTable[i].reset();
+    }
+    this.extendedTableMap.clear();
+    this.extendedTableIndex = 0;
+    for (let i = 0; i < 81; i++) {
+      if (saved.values[i] !== 0) continue;
+      for (const cand of this.candsOf(i)) {
+        this.getTableEntry(this.onTable[i * 10 + cand], saved.clone(), saved, i, cand, true);
+        this.getTableEntry(this.offTable[i * 10 + cand], saved.clone(), saved, i, cand, false);
+      }
+    }
+  }
+
+  /** TablingSolver.getTableEntry: the premise, then four rounds of all singles (ANZ_TABLE_LOOK_AHEAD) */
+  private getTableEntry(
+    entry: TableEntry,
+    work: HodokuSudoku,
+    saved: HodokuSudoku,
+    cell: number,
+    cand: number,
+    set: boolean
+  ) {
+    if (set) this.netSetCell(entry, work, saved, cell, cand, false, false);
+    else {
+      work.delCandidate(cell, cand);
+      entry.addPlain(cell, cand, false, 0);
+      if (popcount(work.cells[cell]) === 1)
+        this.netSetCell(entry, work, saved, cell, 31 - Math.clz32(work.cells[cell]) + 1, false, true);
+    }
+    for (let j = 0; j < 4; j++) {
+      const singles: [number, number, boolean][] = [];
+      // SimpleSolver.findAllNakedSingles: the naked single queue, read in order (the sort keeps it)
+      for (let k = work.ns.first(); k !== -1; k = work.ns.next()) {
+        const c = work.ns.cellAt(k);
+        if (work.values[c] === 0) singles.push([c, work.ns.digitAt(k), true]);
+      }
+      // SimpleSolver.findAllHiddenSingles: the hidden single queue, one per cell
+      const found = new Uint8Array(81);
+      for (let k = work.hs.first(); k !== -1; k = work.hs.next()) {
+        const c = work.hs.cellAt(k);
+        const d = work.hs.digitAt(k);
+        if (work.values[c] !== 0 || found[c]) continue;
+        for (const h of CELL_UNITS[c])
+          if (work.free[h * 10 + d] === 1) {
+            singles.push([c, d, false]);
+            found[c] = 1;
+            break;
+          }
+      }
+      for (const [c, d, naked] of singles) this.netSetCell(entry, work, saved, c, d, true, naked);
+    }
+  }
+
+  /**
+   * TablingSolver.setCell for nets: the cell set on the copy, its entry with
+   * the entries it follows from (a Naked Single: the cell's other candidates
+   * off; a Hidden Single: the digit off in the house's other cells), then
+   * the digit off in its peers and the cell's other candidates off. The
+   * position's own candidates are read where HoDoKu reads its finder's
+   * (cached for the position, not the copy).
+   */
+  private netSetCell(
+    entry: TableEntry,
+    work: HodokuSudoku,
+    saved: HodokuSudoku,
+    cell: number,
+    cand: number,
+    getRetIndices: boolean,
+    nakedSingle: boolean
+  ): void {
+    const peers = PEERS[cell].filter((p) => saved.cells[p] & bit(cand));
+    const cands = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => work.cells[cell] & bit(d));
+    const [row, col, box] = CELL_UNITS[cell];
+    let house = row;
+    let free = work.free[row * 10 + cand];
+    if (work.free[col * 10 + cand] < free) {
+      house = col;
+      free = work.free[col * 10 + cand];
+    }
+    if (work.free[box * 10 + cand] < free) house = box;
+    work.setCell(cell, cand);
+    const retIndex = entry.index;
+    if (getRetIndices) {
+      const r = [0, 0, 0, 0, 0];
+      let ri = 0;
+      if (nakedSingle) {
+        for (let d = 1; d <= 9 && ri < 5; d++)
+          if (saved.cells[cell] & bit(d) && d !== cand) r[ri++] = entry.getEntryIndex(plain(cell, d, false));
+      } else {
+        const others = UNITS[house].filter((c) => c !== cell && saved.cells[c] & bit(cand)).sort((a, b) => a - b);
+        for (const c of others) {
+          if (ri >= 5) break;
+          r[ri++] = entry.getEntryIndex(plain(c, cand, false));
+        }
+      }
+      entry.addEntry(cell, -1, -1, NORMAL_NODE, cand, true, r[0], r[1], r[2], r[3], r[4]);
+    } else entry.addPlain(cell, cand, true);
+    for (const p of peers) entry.addPlain(p, cand, false, retIndex);
+    for (const d of cands) if (d !== cand) entry.addPlain(cell, d, false, retIndex);
+  }
+
   /** TablingSolver.fillTables, chainsOnly: the direct implications of each candidate on and off */
   private fillTables(): void {
     const { s } = this;
@@ -898,6 +1194,11 @@ export class Tabling {
 const shared = new Tabling();
 
 /** TablingSolver.getStep for NICE_LOOP and GROUPED_NICE_LOOP: the first step after sorting */
+/** TablingSolver.getStep for FORCING_NET */
+export function findForcingNet(s: HodokuSudoku): RaterStep | null {
+  return shared.forcingNet(s);
+}
+
 /** TablingSolver.getStep for FORCING_CHAIN */
 export function findForcingChain(s: HodokuSudoku): RaterStep | null {
   return shared.forcingChain(s);

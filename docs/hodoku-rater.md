@@ -9,44 +9,57 @@ exact score for at least 95%, on the 2,472-puzzle batch and on the held-out
 
 ## Where we are, what's next
 
-Work happens on branch `claude/hodoku-rater`, in parts. Each part ends in a
-commit and a push, and updates this section, so a session that stops
-anywhere can be picked up from the last part pushed.
-
-| Part | What | State |
-|---|---|---|
-| 1 | Measure where a rater built from sudokUI's finders parts from HoDoKu, position by position | done, 18 December |
-| 2 | HoDoKu's singles, taken in HoDoKu's order (its singles queues) | done, 18 December |
-| 3a | The rater itself (`src/rater/rate.ts`), with HoDoKu's subsets, locked candidates and BUG+1 ported | done, 18 December |
-| 3b | HoDoKu's simple chains: X-Chain, XY-Chain, Remote Pair, Turbot Fish (`ChainSolver`), collected whole and sorted as HoDoKu sorts | done, 18 December |
-| 3b' | HoDoKu's tabling (`TablingSolver`): Nice Loop/AIC | done, 18 December |
-| 3b'' | Grouped Nice Loop/AIC: HoDoKu's group nodes in the same tables | done, 18 December |
-| 3c | The other families still on sudokUI's finders, by how often they part: wings (`WingSolver`), single-digit patterns (`SingleDigitPatternSolver`), Sue de Coq (`MiscellaneousSolver`), uniqueness (`UniquenessSolver`), Multi Colors (`ColoringSolver`), ALS (`AlsSolver`), fish (`FishSolver`) | next |
-| 4 | HoDoKu's Forcing Chain (done, 18 December) and Forcing Net (next) | Forcing Chain done |
-| 5 | Measure against the gate on both batches; freeze | to do |
-
-Where the rater stands (18 December, after part 4's Forcing Chain; only HoDoKu's Forcing Net left):
+**Step 2 is done (18 December 2026).** The rater, `rateHodoku` in
+`src/rater/rate.ts`, gives HoDoKu's level, HoDoKu's exact score and
+HoDoKu's very solve path for every one of the owner's 12,472 HoDoKu-rated
+puzzles:
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
-| HoDoKu's level | 100.0% | 100.0% (all 10,000) | 99% |
-| HoDoKu's exact score | 99.8% (2,468) | 99.95% (9,995) | 95% |
-| Within 50 | 99.9% | 99.95% | |
-| HoDoKu's path, step for step | 99.8% | 99.95% | |
+| HoDoKu's level | 100% | 100% | 99% |
+| HoDoKu's exact score | 100% | 100% | 95% |
+| HoDoKu's path, step for step | 100% | 100% | |
+| Positions replayed with HoDoKu's very step | 153,747 of 153,747 | 619,227 of 619,227 | |
 
-The puzzles left, 5 in each batch, all part from HoDoKu's path at a Forcing
-Net.
+Every technique HoDoKu rates with by default is ported from HoDoKu's own
+source, with its search order, its sorting, its caches and its quirks. The
+rater uses none of sudokUI's finders, so a change to the engine cannot
+change it. It is frozen: it is meant to be HoDoKu, not to be improved.
+`tests/raterReplay.test.ts` holds it there.
 
-Both batches pass the gate. The rest of part 3c and part 4 port what is
-left, so that the rater is HoDoKu wherever HoDoKu can be read.
+**Next is the owner's decision, step 3** of the plan
+([hodoku-comparison-2026-12.md](hodoku-comparison-2026-12.md)): whether
+and how the app's level and number come from this rater, under HoDoKu's
+name, with hints staying on sudokUI's engine. Until then the app does not
+import `src/rater/`, and a test holds it so. Things to know for step 3:
 
-After part 3b the exact score was 78.2% and 77.1%, the level 98.3% and
-96.8%. After part 3a the exact score was 69.9% and 67.0%, the level 96.5% and
-94.3%. Before part 3a, sudokUI's own rating with HoDoKu's techniques gave the
-exact score for 34.2% of the 10,000 and the level for 94.2%.
+- **Speed** (measured on 500 of the held-out puzzles, one core, in Node):
+  Easy to Hard under 10 ms, Unfair 10 ms (median; at most 31), Extreme 27
+  ms (median; 90% under 135). A puzzle that needs HoDoKu's Forcing Chain
+  takes about a quarter of a second, one that needs its Forcing Net 0.7 to
+  2 seconds. The app would rate in its worker, or store the rating with the
+  puzzle.
+- **Stored puzzles and dailies** would be re-rated, and those whose level
+  changes dealt with (the plan's step 3).
+- **Step 4** (a sudokUI rating calibrated on solve times) can take this
+  rater's score as one of its inputs.
 
-Measure it again (about a minute for the 2,472, four for the 10,000, on
-four cores):
+How it went, part by part:
+
+| Part | What | Exact score, 2,472 / 10,000 |
+|---|---|---|
+| before | sudokUI's own rating, HoDoKu's techniques only | – / 34.2% |
+| 1 | Where a rater from sudokUI's finders parts from HoDoKu, position by position | |
+| 2 | HoDoKu's singles, in the order of its queues | |
+| 3a | The rater; subsets, locked candidates, BUG+1 | 69.9% / 67.0% |
+| 3b | X-Chain, XY-Chain, Remote Pair, Turbot Fish (`ChainSolver`) | 78.2% / 77.1% |
+| 3b' | Nice Loop/AIC (`TablingSolver`) | 90.9% / 94.4% |
+| 3b'' | Grouped Nice Loop/AIC (group nodes) | 92.8% / 95.3% |
+| 3c | Wings, single-digit patterns, Sue de Coq, colouring, uniqueness, ALS, fish | 98.1% / 98.4% |
+| 4 | Forcing Chain, then Forcing Net (`TablingSolver`) | 99.8% / 99.95%, then 100% / 100% |
+
+Measure it again (a quarter of a minute for the 2,472, under a minute for
+the 10,000, on four cores):
 
 ```bash
 npx vite-node scripts/hodoku-rater-compare.ts -- tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz --workers 4
@@ -54,10 +67,8 @@ npx vite-node scripts/hodoku-rater-compare.ts -- tests/fixtures/hodoku-batch-202
 
 Scope, as agreed with the owner on 18 December: only the rater. It lives
 in its own module, `src/rater/`, which the app does not import until step
-3 is decided. The engine's finders, the hints and the UI are not changed
-by this work. Where the rater needs a finder to behave as HoDoKu's does, it
-gets its own copy or a wrapper in `src/rater/`, not a change to
-`src/engine/`. Later, step 4's own rating can take this rater's score as
+3 is decided. The engine's finders, the hints and the UI were not changed
+by this work. Later, step 4's own rating can take this rater's score as
 one of its inputs.
 
 ## Part 1: where a rater from sudokUI's finders parts from HoDoKu (18 December 2026)
@@ -513,4 +524,31 @@ At every position of HoDoKu's paths it finds HoDoKu's very conclusion: 138
 Forcing Chain steps on the 2,472. The held-out 10,000 replays with no step
 differing in 619,214. The only positions not checked are HoDoKu's Forcing
 Nets: 19 on the 2,472, 13 on the 10,000.
+
+## Part 4: HoDoKu's Forcing Net (18 December 2026)
+
+HoDoKu's Forcing Net (`TablingSolver.getForcingNets`) fills its tables
+otherwise (`fillTables` for nets, `getTableEntry`). Each premise, a
+candidate set or removed, is played forward on a copy of the grid with
+four rounds of every naked and hidden single, read off the copy's singles
+queues in their order (`ANZ_TABLE_LOOK_AHEAD`). Each cell set records the
+entries it follows from (`setCell`): a Naked Single its cell's other
+candidates off, a Hidden Single the digit off in the other cells of the
+house with the fewest. Those are a table entry's second to fifth back
+pointers. HoDoKu reads the position's own candidates where it asks its
+finder, whose candidate sets stay cached for the position, not the copy.
+Group nodes are added and the tables expanded, as for the Forcing Chain.
+
+The conclusions are the Forcing Chain's. But `replaceOrCopyStep` keeps a
+step only if one of its chains is a net. That is, rebuilding the chain
+(`buildChain`) meets an entry with more than one back pointer, whose
+branch (a "min") `addChain` joins to the chain. The port checks that for
+each step's chains. Among the nets kept, the step taken is fixed by its
+conclusion, as for the Forcing Chain.
+
+At every position of HoDoKu's paths the port finds HoDoKu's very
+conclusion: the 19 Forcing Nets of the 2,472 and the 13 of the 10,000. With
+it, both batches replay with no step differing anywhere, and the rater,
+run on its own, gives HoDoKu's level, score and path for all 12,472
+puzzles.
 
