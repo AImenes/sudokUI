@@ -16,8 +16,8 @@ anywhere can be picked up from the last part pushed.
 | Part | What | State |
 |---|---|---|
 | 1 | Measure where a rater built from sudokUI's finders parts from HoDoKu, position by position | done, 18 December |
-| 2 | HoDoKu's singles, taken in HoDoKu's order (its singles queues) | next |
-| 3 | HoDoKu's choice among several instances of a technique, one family at a time (chains first) | to do |
+| 2 | HoDoKu's singles, taken in HoDoKu's order (its singles queues) | done, 18 December |
+| 3 | HoDoKu's choice among several instances of a technique, and the order it removes candidates in, one family at a time: subsets and locked candidates first (cheap, and they decide most of the singles left), then chains | next |
 | 4 | The few finders that read a pattern otherwise than HoDoKu (Locked Pair, Multi Colors, BUG+1, Forcing Chain) | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
@@ -90,3 +90,47 @@ npx vite-node scripts/hodoku-rater-diagnostic.ts -- tests/fixtures/hodoku-batch-
 ```
 
 About two minutes for the 10,000 on four cores.
+
+## Part 2: HoDoKu's singles (18 December 2026)
+
+`src/rater/hodokuSudoku.ts` ports HoDoKu's grid state: the candidates, the
+count of cells per house and digit ("free"), and the two singles queues,
+kept exactly as `Sudoku2.setCell` and `Sudoku2.setCandidate` keep them. A
+puzzle is loaded as the batch solver loads it: the givens set one by one in
+cell order on an empty grid. The singles are found as
+`SimpleSolver.findFullHouse`, `findNakedSingle` and `findHiddenSingle` find
+them. The candidates live in a sudokUI `Grid` made of the same arrays, so
+sudokUI's finders can read the rater's state.
+
+`scripts/hodoku-rater-singles.ts` replays HoDoKu's paths through it and
+asks, at every step, which single the rater would take:
+
+| | 2,472 batch | held-out 10,000 |
+|---|---|---|
+| Positions where the rater's single is not HoDoKu's | 112 of 153,747 (0.07%) | 221 of 619,227 (0.04%) |
+| Puzzles with such a position | 39 (1.6%) | 118 (1.2%) |
+
+In 134 of the 157 puzzles the first difference comes right after a step
+that removes several candidates (Locked Pair 95, Locked Triple 21, a few
+other techniques). In the other 23 it comes after a single; presumably an
+earlier such step had already put the queue out of order, which part 3
+will show. HoDoKu removes a
+step's candidates in the order its finder lists them. The replay can only
+use the order HoDoKu prints them in, so two new singles can join the queue
+in the other order. In the rater itself, each finder will list its removals
+in HoDoKu's order (part 3). `tests/raterSingles.test.ts` pins these counts.
+They should fall to zero for the techniques ported.
+
+Reading HoDoKu's subset finder for this showed two things part 3 needs:
+
+- **A Locked Pair or Locked Triple, for HoDoKu, removes candidates in two
+  houses.** Its cells share a box and a line, and removals in the line
+  count only outside the box (`SimpleSolver.createSubsetStep`,
+  `anzFoundConstraints > 1`). A pair in a box and a row that removes only
+  in one of them is a Naked Pair, at 60 rather than 40, and is tried after
+  Locked Candidates. sudokUI calls it a Locked Pair. That is the 87 + 41 +
+  9 puzzles of part 1 where HoDoKu took a Naked Pair or Locked Candidates
+  and sudokUI a Locked Pair.
+- **Subsets are searched box by box, then row by row, then column by
+  column**, cells in the house's order. A step's removals go house by house
+  (row, column, box), cells in order, digits in order.
