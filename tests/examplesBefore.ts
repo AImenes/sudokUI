@@ -4,7 +4,10 @@
  * (docs/rating-chains.md) moved the solve paths, and seven examples with
  * them: the AIC, the AIC with Groups, the AIC with ALSs, the Grouped Nice
  * Loop, the ALS-XZ, the ALS-XY-Wing and the ALS-XY-Chain
- * (src/content/examples.json). Their positions and steps from before are
+ * (src/content/examples.json). So did the bigger almost locked sets (18
+ * December 2026, docs/hodoku-comparison-2026-12.md) the Death Blossom's,
+ * whose puzzle a set of five cells now takes first. Their positions and
+ * steps from before are
  * kept in tests/fixtures/examplesBefore.json: the finders are the same, so
  * each step is still what its finder gives at its position, and the tests
  * that pin an example's words, sets and drawing keep the example they

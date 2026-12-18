@@ -327,8 +327,8 @@ describe('a hint says when it relies on candidates already removed from the boar
       XY_WING: ['8 from r7c7'],
       UNIQUENESS_3: ['3 from r3c4', '3 from r3c5'],
       XY_CHAIN: ['7 from r1c6'],
-      ALS_XZ: ['7 from r2c4'],
-      AIC_ALS: ['3 from r7c8']
+      ALS_XZ: ['7 from r2c4']
+      // and the AIC with ALS's 3 from r7c8, until its example changed (18 December 2026)
     });
     // set A of the ALS-XZ, r2c3 and r2c4, holds 3, 6 and 9: r2c4 lacks
     // the 3 too, but with it back A would still be 2 cells with 3 digits

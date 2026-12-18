@@ -2011,5 +2011,476 @@
    ],
    "description": "AIC with ALS: 8@r2c9 → 8@r2c8 → 8@[r7c8, r8c8] → 9@[r7c8, r8c8] → 9@r6c8 → 9@r6c9; at least one end is true, so candidates conflicting with both ends are removed."
   }
+ },
+ "DEATH_BLOSSOM": {
+  "puzzle": "1.9..3.......9.5.....5.281.2..........18.....86.3...249.....1........63.5..76...8",
+  "stepIndex": 26,
+  "values": "159083000000190503600502819200000381301820000860300024906030100000000630500760098",
+  "cands": [
+   0,
+   0,
+   0,
+   40,
+   0,
+   0,
+   10,
+   104,
+   98,
+   72,
+   130,
+   130,
+   0,
+   0,
+   104,
+   0,
+   40,
+   0,
+   0,
+   68,
+   76,
+   0,
+   72,
+   0,
+   0,
+   0,
+   0,
+   0,
+   328,
+   88,
+   296,
+   88,
+   112,
+   0,
+   0,
+   0,
+   0,
+   328,
+   0,
+   0,
+   0,
+   328,
+   320,
+   48,
+   48,
+   0,
+   0,
+   80,
+   0,
+   81,
+   337,
+   320,
+   0,
+   0,
+   0,
+   200,
+   0,
+   10,
+   0,
+   152,
+   0,
+   88,
+   82,
+   72,
+   195,
+   138,
+   266,
+   17,
+   409,
+   0,
+   0,
+   82,
+   0,
+   15,
+   14,
+   0,
+   0,
+   9,
+   10,
+   0,
+   0
+  ],
+  "earlier": [
+   {
+    "step": 12,
+    "tech": "LOCKED_PAIR",
+    "removed": [
+     {
+      "cell": 6,
+      "digit": 7
+     },
+     {
+      "cell": 43,
+      "digit": 7
+     },
+     {
+      "cell": 44,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 14,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 41,
+      "digit": 5
+     }
+    ]
+   },
+   {
+    "step": 15,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 41,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 16,
+    "tech": "LOCKED_CANDIDATES_2",
+    "removed": [
+     {
+      "cell": 16,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 17,
+    "tech": "NAKED_TRIPLE",
+    "removed": [
+     {
+      "cell": 10,
+      "digit": 4
+     },
+     {
+      "cell": 10,
+      "digit": 7
+     },
+     {
+      "cell": 11,
+      "digit": 4
+     },
+     {
+      "cell": 11,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 18,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 67,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 19,
+    "tech": "TWO_STRING_KITE",
+    "removed": [
+     {
+      "cell": 19,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 21,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 32,
+      "digit": 9
+     }
+    ]
+   },
+   {
+    "step": 22,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 32,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 23,
+    "tech": "AIC",
+    "removed": [
+     {
+      "cell": 64,
+      "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 24,
+    "tech": "AIC_GROUPED",
+    "removed": [
+     {
+      "cell": 55,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 25,
+    "tech": "ALS_XY_WING",
+    "removed": [
+     {
+      "cell": 65,
+      "digit": 7
+     }
+    ]
+   }
+  ],
+  "step": {
+   "tech": "DEATH_BLOSSOM",
+   "placements": [],
+   "eliminations": [
+    {
+     "cell": 73,
+     "digit": 4
+    },
+    {
+     "cell": 74,
+     "digit": 4
+    }
+   ],
+   "primary": [
+    {
+     "cell": 78,
+     "digit": 4
+    },
+    {
+     "cell": 77,
+     "digit": 4
+    },
+    {
+     "cell": 63,
+     "digit": 4
+    }
+   ],
+   "secondary": [
+    {
+     "cell": 71,
+     "digit": 2
+    },
+    {
+     "cell": 71,
+     "digit": 5
+    },
+    {
+     "cell": 71,
+     "digit": 7
+    },
+    {
+     "cell": 78,
+     "digit": 2
+    },
+    {
+     "cell": 67,
+     "digit": 5
+    },
+    {
+     "cell": 63,
+     "digit": 7
+    }
+   ],
+   "labels": {
+    "primary": "4 in every petal: whichever digit the stem takes, a petal holds a 4",
+    "secondary": "the stem's candidates, and each petal's digit the stem sees"
+   },
+   "links": [
+    {
+     "from": [
+      {
+       "cell": 71,
+       "digit": 2
+      }
+     ],
+     "to": [
+      {
+       "cell": 78,
+       "digit": 2
+      }
+     ],
+     "strong": false,
+     "undirected": true,
+     "toSet": 0
+    },
+    {
+     "from": [
+      {
+       "cell": 78,
+       "digit": 2
+      }
+     ],
+     "to": [
+      {
+       "cell": 78,
+       "digit": 4
+      }
+     ],
+     "strong": true,
+     "fromSet": 0,
+     "toSet": 0
+    },
+    {
+     "from": [
+      {
+       "cell": 71,
+       "digit": 5
+      }
+     ],
+     "to": [
+      {
+       "cell": 67,
+       "digit": 5
+      }
+     ],
+     "strong": false,
+     "undirected": true,
+     "toSet": 1
+    },
+    {
+     "from": [
+      {
+       "cell": 67,
+       "digit": 5
+      }
+     ],
+     "to": [
+      {
+       "cell": 77,
+       "digit": 4
+      }
+     ],
+     "strong": true,
+     "fromSet": 1,
+     "toSet": 1
+    },
+    {
+     "from": [
+      {
+       "cell": 71,
+       "digit": 7
+      }
+     ],
+     "to": [
+      {
+       "cell": 63,
+       "digit": 7
+      }
+     ],
+     "strong": false,
+     "undirected": true,
+     "toSet": 2
+    },
+    {
+     "from": [
+      {
+       "cell": 63,
+       "digit": 7
+      }
+     ],
+     "to": [
+      {
+       "cell": 63,
+       "digit": 4
+      }
+     ],
+     "strong": true,
+     "fromSet": 2,
+     "toSet": 2
+    }
+   ],
+   "sets": [
+    {
+     "kind": "als",
+     "cells": [
+      78
+     ],
+     "digits": [
+      2,
+      4
+     ],
+     "members": [
+      {
+       "cell": 78,
+       "digit": 2
+      },
+      {
+       "cell": 78,
+       "digit": 4
+      }
+     ],
+     "unit": 8,
+     "letter": "A"
+    },
+    {
+     "kind": "als",
+     "cells": [
+      67,
+      77
+     ],
+     "digits": [
+      1,
+      4,
+      5
+     ],
+     "members": [
+      {
+       "cell": 67,
+       "digit": 1
+      },
+      {
+       "cell": 67,
+       "digit": 5
+      },
+      {
+       "cell": 77,
+       "digit": 1
+      },
+      {
+       "cell": 77,
+       "digit": 4
+      }
+     ],
+     "unit": 25,
+     "letter": "B"
+    },
+    {
+     "kind": "als",
+     "cells": [
+      63
+     ],
+     "digits": [
+      4,
+      7
+     ],
+     "members": [
+      {
+       "cell": 63,
+       "digit": 4
+      },
+      {
+       "cell": 63,
+       "digit": 7
+      }
+     ],
+     "unit": 7,
+     "letter": "C"
+    }
+   ],
+   "description": "Death Blossom: the stem r8c9 holds 2, 5 and 7, and each has a petal, an almost locked set whose copies of that digit all see the stem: A (r9c7) for 2, B (r8c5, r9c6) for 5 and C (r8c1) for 7. Whichever digit the stem takes, its petal loses that digit, fills its cells with its other digits and holds a 4, so 4 is removed from every cell that sees every 4 of every petal."
+  }
  }
 }

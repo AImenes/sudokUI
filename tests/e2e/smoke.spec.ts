@@ -1382,21 +1382,14 @@ for (const [name, size] of [
  * from the walk frame that introduces the set, before the link that reaches
  * it; the link inside A draws no arrow
  */
+/**
+ * The AIC with ALSs these tests were written for: the stored example until
+ * the bigger almost locked sets (18 December 2026), kept in
+ * tests/fixtures/examplesBefore.json, and opened from Scan, as a bigger set
+ * comes first there now
+ */
 async function showAlsChain(page: Page) {
-  const examples = JSON.parse(new TextDecoder().decode(readFileSync('src/content/examples.json')));
-  const ex = examples.AIC_ALS as { values: string; cands: number[] };
-  await open(page);
-  const cells = Array.from({ length: 81 }, (_, i) => ({ value: Number(ex.values[i]), corner: 0, center: Number(ex.values[i]) ? 0 : ex.cands[i], excluded: 0 }));
-  await page.locator('.menu-row button', { hasText: 'Import' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Import a puzzle' });
-  await dialog.locator('textarea').fill(formatPencilGrid(cells, false, 'exhaustive'));
-  await dialog.getByRole('button', { name: 'Load puzzle' }).click();
-  await expect(dialog).toBeHidden();
-  await page.getByRole('button', { name: /Hint/ }).first().click();
-  const use = page.getByRole('button', { name: 'Use Hint' });
-  if (await use.count()) await use.click();
-  await page.getByRole('button', { name: 'Show me' }).click();
-  await expect(page.locator('.hint-tech strong')).toHaveText('AIC with ALSs');
+  await scanAt(page, keptExample('AIC_ALS'), 'AIC with ALSs');
 }
 
 for (const [name, size] of [
@@ -1497,6 +1490,8 @@ async function scanAt(page: Page, at: { values: string; cands: number[] }, name:
   await expect(page.locator('.hint-tech strong')).toHaveText(name);
 }
 
+/** an example as the tests of its drawing were written against it (tests/examplesBefore.ts) */
+const keptExample = (tech: string) => JSON.parse(new TextDecoder().decode(readFileSync('tests/fixtures/examplesBefore.json')))[tech] as { values: string; cands: number[] };
 const storedExample = (tech: string) => JSON.parse(new TextDecoder().decode(readFileSync('src/content/examples.json')))[tech] as { values: string; cands: number[] };
 const namedPosition = (id: string) =>
   JSON.parse(new TextDecoder().decode(readFileSync('tests/fixtures/setDrawings.json'))).named[id].position as { values: string; cands: number[] };
@@ -1572,7 +1567,8 @@ for (const [name, size] of [
     });
 
     test("draws a Death Blossom with three headless dashed ties from its stem, no start dot and no truth, and walks it branch by branch", async ({ page }) => {
-      await showAt(page, storedExample('DEATH_BLOSSOM'), 'Death Blossom');
+      // the stored example until the bigger almost locked sets (18 December 2026), where a bigger set comes first now
+      await scanAt(page, keptExample('DEATH_BLOSSOM'), 'Death Blossom');
       const ties = page.locator('svg.board .chain-shaft.weak-tie');
       await expect(ties).toHaveCount(3);
       await expect(shafts(page)).toHaveCount(3);
@@ -1624,7 +1620,8 @@ for (const [name, size] of [
     });
 
     test("draws an ALS-XY-Chain whose sets share cells and whose chain clashes with no truth: tiles, tabs, arrows, the removal and its reason, A's 8s, a legend naming no truth", async ({ page }) => {
-      await showAt(page, namedPosition('shared cells that clash, step 15, ALS_XY_CHAIN'), 'ALS-XY-Chain');
+      // a bigger almost locked set comes first here now (18 December 2026): the scan shows the ALS-XY-Chain
+      await scanAt(page, namedPosition('shared cells that clash, step 15, ALS_XY_CHAIN'), 'ALS-XY-Chain');
       // D (r4c4, r6c4) inside A (r1c4, r4c4, r5c4, r6c4): both tabs on each shared cell
       expect(await tabsIn(page, 3 * 9 + 3)).toEqual(['A', 'D']);
       expect(await tabsIn(page, 5 * 9 + 3)).toEqual(['A', 'D']);
@@ -4120,7 +4117,11 @@ test.describe('the HoDoKu rating in the top bar', () => {
   const NIGHTMARE = '......1.3.91......7..1...492.5.6.....7.9.5.8.....4.5.142...3..6......81.6.9......';
   /** an Unfair seed rated 1800, the widest level name (Urettferdig) with a four-figure rating */
   const UNFAIR = '..79..1..5...8..7..6.2.1...1..5.....7.4...5.3.....7..8...3.6.4..7..2...5..5..83..';
-  /** a Fireworks practice puzzle: Extreme by its technique, rated only 1722 (1752 before the general Sue de Coq of 17 December 2026) */
+  /**
+   * a Fireworks practice puzzle, rated 2322. It was Extreme by its technique alone, rated only 1722
+   * (1752 before the general Sue de Coq of 17 December 2026), until the bigger almost locked sets of
+   * 18 December 2026 took it another way; no stored or batch puzzle is Extreme by its technique alone now
+   */
   const FIREWORKS = '....89....6.2.....8..7..4....7.5.......6...95...31..7.......21..1.8.....732.....6';
   const LANGS = [
     { path: '/', word: 'HoDoKu rating' },
@@ -4250,7 +4251,7 @@ test.describe('the HoDoKu rating in the top bar', () => {
 
   for (const { name, puzzle, score, level } of [
     { name: 'a Nightmare rated 3020', puzzle: NIGHTMARE, score: 3020, level: 'Extreme' as const },
-    { name: 'a puzzle Extreme by its technique, rated 1722', puzzle: FIREWORKS, score: 1722, level: 'Extreme' as const }
+    { name: 'a Fireworks practice puzzle rated 2322', puzzle: FIREWORKS, score: 2322, level: 'Extreme' as const }
   ]) {
     test(`the gauge sweeps up into its level and hovers there, never past its place (${name})`, async ({ page }) => {
       const errors = errorsOf(page);

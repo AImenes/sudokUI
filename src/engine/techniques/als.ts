@@ -11,6 +11,16 @@ export interface Als {
   unit: number;
 }
 
+/**
+ * The sets the ALS finders take where the ones of up to 4 cells give
+ * nothing: every set of up to 7 cells, as HoDoKu takes them (the owner's
+ * decision of 18 December 2026, docs/hodoku-comparison-2026-12.md). At
+ * HoDoKu's positions there are about 230 such sets, 300 at most, so none
+ * is left out.
+ */
+const BIG_ALS = 7;
+const BIG_CAP = 3000;
+
 /** Almost Locked Sets: n cells in one unit with n+1 candidates. */
 export function collectAls(g: Grid, maxSize = 4, cap = 600): Als[] {
   const out: Als[] = [];
@@ -140,9 +150,9 @@ function wxyzStep(g: Grid, A: Als, B: Als, x: number, z: number, elims: CellDigi
 function findAlsXzPairs(
   g: Grid,
   accept: (A: Als, B: Als) => boolean,
-  tech: 'ALS_XZ' | 'WXYZ_WING'
+  tech: 'ALS_XZ' | 'WXYZ_WING',
+  alses: Als[] = collectAls(g)
 ): Step | null {
-  const alses = collectAls(g);
   for (let i = 0; i < alses.length; i++) {
     for (let j = i + 1; j < alses.length; j++) {
       const A = alses[i];
@@ -176,8 +186,10 @@ export function findWxyzWing(g: Grid): Step | null {
   );
 }
 
+/** among the sets of up to 4 cells first, as always; then among every set of up to 7 */
 export function findAlsXz(g: Grid): Step | null {
-  return findAlsXzPairs(g, () => true, 'ALS_XZ');
+  // the second search skips the pairs of small sets the first one tried
+  return findAlsXzPairs(g, () => true, 'ALS_XZ') ?? findAlsXzPairs(g, (A, B) => A.cells.length > 4 || B.cells.length > 4, 'ALS_XZ', collectAls(g, BIG_ALS, BIG_CAP));
 }
 
 /**
@@ -217,8 +229,13 @@ export function buildAlsLinks(g: Grid, alses: Als[]): Map<number, AlsLink[]> {
   return byAls;
 }
 
+/** among the sets of up to 4 cells first, as always; then among every set of up to 7 */
 export function findAlsXyWing(g: Grid): Step | null {
-  const alses = collectAls(g, 4, 400);
+  return alsXyWingAmong(g, collectAls(g, 4, 400)) ?? alsXyWingAmong(g, collectAls(g, BIG_ALS, BIG_CAP), true);
+}
+
+/** with `big`, only the wings and hinges that hold a set of more than 4 cells: the first search tried the others */
+function alsXyWingAmong(g: Grid, alses: Als[], big = false): Step | null {
   const byAls = buildAlsLinks(g, alses);
 
   for (const [hinge, hingeLinks] of byAls) {
@@ -233,6 +250,7 @@ export function findAlsXyWing(g: Grid): Step | null {
         const A = alses[ai];
         const B = alses[bi];
         const C = alses[hinge];
+        if (big && A.cells.length <= 4 && B.cells.length <= 4 && C.cells.length <= 4) continue;
         if (A.cells.some((c) => B.cells.includes(c))) continue;
         const zMask = A.mask & B.mask & ~bit(l1.x) & ~bit(l2.x);
         for (const z of digitsOf(zMask)) {

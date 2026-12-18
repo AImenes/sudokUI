@@ -312,8 +312,9 @@ describe('worked examples', () => {
         'D r1c9, r2c9, r7c9, r8c9 {13679} in column 9'
       ],
       AIC_GROUPED: ['group r8c6, r9c6 {8} in column 6'],
-      AIC_ALS: ['A r7c8, r8c8 {489} in column 8'],
-      DEATH_BLOSSOM: ['A r9c7 {24} in row 9', 'B r8c5, r9c6 {145} in box 8', 'C r8c1 {47} in row 8']
+      // the examples of 18 December 2026: the ones before no longer need their technique
+      AIC_ALS: ['group r1c5, r2c5, r3c5 {4} in column 5', 'A r5c5, r5c8 {469} in row 5'],
+      DEATH_BLOSSOM: ['A r6c4 {27} in row 6', 'B r2c5, r3c5, r7c5 {2367} in column 5', 'C r1c2, r2c1, r3c1 {1479} in box 1']
     });
     expect(ends).toEqual({
       GROUPED_X_CYCLES: ['·-·', '·-group', 'group-·', '·-·', '·-·', '·-·'],
@@ -327,7 +328,7 @@ describe('worked examples', () => {
       ALS_XY_CHAIN: ['A-A', 'A-B', 'B-B', 'B-C', 'C-C', 'C-D', 'D-D'],
       AIC_GROUPED: ['·-·', '·-·', '·-·', '·-·', '·-·', '·-·', '·-group'],
       // into set A on 8, inside it from 8 to 9, out of it on 9
-      AIC_ALS: ['·-·', '·-A', 'A-A', 'A-·', '·-·'],
+      AIC_ALS: ['·-·', '·-·', '·-group', 'group-A', 'A-A'],
       // the stem is no set: a weak tie from it into each petal, and the petal's lock (decision 15)
       DEATH_BLOSSOM: ['·-A', 'A-A', '·-B', 'B-B', '·-C', 'C-C']
     });
@@ -349,7 +350,7 @@ describe('worked examples', () => {
     );
     // whichever digit the stem takes, its petal loses it and holds z
     expect(EXAMPLES.DEATH_BLOSSOM!.step.description).toMatch(
-      /^Death Blossom: the stem r8c9 holds 2, 5 and 7, .*: A \(r9c7\) for 2, B \(r8c5, r9c6\) for 5 and C \(r8c1\) for 7\. Whichever digit the stem takes, its petal loses that digit, fills its cells with its other digits and holds a 4, so 4 is removed from every cell that sees every 4 of every petal\.$/
+      /^Death Blossom: the stem r3c4 holds 2, 3 and 9, .*: A \(r6c4\) for 2, B \(r2c5, r3c5, r7c5\) for 3 and C \(r1c2, r2c1, r3c1\) for 9\. Whichever digit the stem takes, its petal loses that digit, fills its cells with its other digits and holds a 7, so 7 is removed from every cell that sees every 7 of every petal\.$/
     );
     // and the Learn page reads each with its removals named, in every language
     for (const [lang, table] of [['nb', engineNb], ['es', engineEs]] as const) {

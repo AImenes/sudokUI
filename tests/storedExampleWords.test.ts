@@ -53,17 +53,17 @@ describe('the stored open chains end on both their ends (M2)', () => {
   const WANT: Record<Lang, Partial<Record<Tech, string>>> = {
     en: {
       AIC: 'Either r4c1 (by the small dot) is 9, or the chain makes r4c8 3. Either way r4c8 is not 9.',
-      AIC_ALS: 'Either r2c9 (by the small dot) is 8, or the chain makes r6c9 9. Either way r6c9 is not 8.',
+      AIC_ALS: 'Either r2c1 (by the small dot) is 6, or the chain puts a 6 in set A. Each removed 6 sees every 6 of both.',
       AIC_GROUPED: 'Either r1c2 (by the small dot) is 8, or the chain puts 8 in one of r8c6, r9c6. Each removed 8 sees every 8 of both.'
     },
     nb: {
       AIC: 'Enten er r4c1 (ved den lille prikken) 9, eller så gjør kjeden r4c8 til 3. Uansett er r4c8 ikke 9.',
-      AIC_ALS: 'Enten er r2c9 (ved den lille prikken) 8, eller så gjør kjeden r6c9 til 9. Uansett er r6c9 ikke 8.',
+      AIC_ALS: 'Enten er r2c1 (ved den lille prikken) 6, eller så setter kjeden en 6 i mengde A. Hvert 6-tall som fjernes, ser alle 6-tallene i begge.',
       AIC_GROUPED: 'Enten er r1c2 (ved den lille prikken) 8, eller så setter kjeden 8 i en av r8c6, r9c6. Hvert 8-tall som fjernes, ser alle 8-tallene i begge.'
     },
     es: {
       AIC: 'O bien r4c1 (junto al punto pequeño) es 9, o la cadena hace que r4c8 sea 3. En cualquier caso, r4c8 no es 9.',
-      AIC_ALS: 'O bien r2c9 (junto al punto pequeño) es 8, o la cadena hace que r6c9 sea 9. En cualquier caso, r6c9 no es 8.',
+      AIC_ALS: 'O bien r2c1 (junto al punto pequeño) es 6, o la cadena pone un 6 en el conjunto A. Cada 6 eliminado ve todos los 6 de ambos extremos.',
       AIC_GROUPED: 'O bien r1c2 (junto al punto pequeño) es 8, o la cadena pone el 8 en una de r8c6, r9c6. Cada 8 eliminado ve todos los 8 de ambos extremos.'
     }
   };

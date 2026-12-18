@@ -229,7 +229,7 @@ describe('the conclusion, in reading order, a cell named once (M20)', () => {
 describe('the explanation names what the step removes or places (M21)', () => {
   it('appends the conclusion where the sentence names a cell but not what leaves it', () => {
     const shown = (tech: Tech) => describeStep(EXAMPLES[tech]!.step);
-    expect(shown('ALIGNED_PAIR_EXCLUSION').endsWith(' leaves no place for the removed candidates. Here, 6 and 8 are removed from r2c9.')).toBe(true);
+    expect(shown('ALIGNED_PAIR_EXCLUSION').endsWith(' leaves no place for the removed candidates. Here, 5 and 7 are removed from r3c2.')).toBe(true);
     expect(shown('DIGIT_FORCING_CHAIN').endsWith(' the forced singles agree on the same conclusions. Here, 3 and 6 are removed from r1c1.')).toBe(true);
     expect(shown('AIC').endsWith(' a candidate that would make both false cannot be true. Here, 8 is removed from r1c9.')).toBe(true);
     // the Exocet example of 17 December 2026 (a published puzzle; the one before now meets a Finned Franken Swordfish first)

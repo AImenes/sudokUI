@@ -660,7 +660,8 @@ changed tonight: the first two need the owner's decision.
    digits in every corner. The logic holds either way: the deadly pattern
    cannot form, for one reason more. Allowing it is a teaching decision,
    as the hint must then explain a corner that no longer shows the digit.
-2. **Bigger almost locked sets (48 steps).** sudokUI collects sets of up
+2. **Bigger almost locked sets (48 steps; 46 closed the same day,
+   below).** sudokUI collects sets of up
    to 4 cells (collectAls in src/engine/techniques/als.ts). In HoDoKu's 31
    ALS-XY-Wing misses and 17 ALS-XZ misses, most sets have 5 to 7 cells.
    Lifting the limit costs search time, and bigger sets are harder to show.
@@ -745,6 +746,41 @@ puzzle no longer needed their technique cleanly and were dropped (11 left
 in each); two seeds dropped and one moved into Extreme. The Sashimi
 Swordfish example has a new puzzle, and the Multi Colors example moved
 two steps on. One test position was kept as it was before.
+
+## Step 1 again: bigger almost locked sets (18 December 2026)
+
+The owner's second decision of the day, done. ALS-XZ and ALS-XY-Wing
+(src/engine/techniques/als.ts) look among the sets of up to 4 cells first,
+exactly as before; only where those give nothing do they look among every
+set of up to 7 cells, as HoDoKu does. The second search skips the pairs,
+and the wings and hinges, made only of small sets, which the first one
+tried. At HoDoKu's positions there are about 230 such sets, 300 at most,
+so the second search collects them all with no cap. The ALS-XY-Chain is
+left as it was: its 5 misses are chains of five sets, where sudokUI's
+chain has four, and bigger sets found none of them while costing time.
+Death Blossom, Aligned Pair Exclusion and the AIC with ALS are left as
+they were too.
+
+**How it is proven.** At HoDoKu's positions, 16 of the 17 ALS-XZ misses
+and 30 of the 31 ALS-XY-Wing misses are found now (13 and 24 of them with
+HoDoKu's very removals). The two left are a doubly linked ALS-XZ, which
+removes by another rule, and a wing sudokUI does not form. Over HoDoKu's
+20,657 positions the two finders never removed a true candidate.
+
+**What it measures.** The finders fire at 20,452 of HoDoKu's 20,519 steps
+(99.7%, from 99.4%). Levels agree as before (96.3% with HoDoKu's
+techniques only, 86.6% as the app rates); the scores come a little closer
+(within 50 of HoDoKu's: 1,887, from 1,885; the mean difference -2, from
+-6). Rating 600 puzzles takes 10 to 15% longer.
+
+**What moved.** Bigger sets now come before techniques that run after
+them, so some practice puzzles no longer need theirs: 7 Aligned Pair
+Exclusion (2 left; one more generated in 40 minutes on two cores, so 3),
+3 Fireworks (5 left) and 3 AIC with ALS (3 generated in their place). The
+AIC with ALS, Death Blossom, Aligned Pair Exclusion and Digit Forcing
+Chain examples moved or have new puzzles; the tests that pin the Death
+Blossom's walk keep the old one (tests/fixtures/examplesBefore.json), as
+its finder is the same. One test position was kept as it was.
 
 ## For the owner's next HoDoKu run (18 December 2026)
 
