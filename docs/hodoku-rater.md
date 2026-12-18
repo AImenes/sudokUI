@@ -17,9 +17,30 @@ anywhere can be picked up from the last part pushed.
 |---|---|---|
 | 1 | Measure where a rater built from sudokUI's finders parts from HoDoKu, position by position | done, 18 December |
 | 2 | HoDoKu's singles, taken in HoDoKu's order (its singles queues) | done, 18 December |
-| 3 | HoDoKu's choice among several instances of a technique, and the order it removes candidates in, one family at a time: subsets and locked candidates first (cheap, and they decide most of the singles left), then chains | next |
-| 4 | The few finders that read a pattern otherwise than HoDoKu (Locked Pair, Multi Colors, BUG+1, Forcing Chain) | to do |
+| 3a | The rater itself (`src/rater/rate.ts`), with HoDoKu's subsets, locked candidates and BUG+1 ported | done, 18 December |
+| 3b | HoDoKu's chains: X-Chain, XY-Chain, Remote Pair, Turbot Fish (`ChainSolver`), Nice Loop/AIC and grouped (`TablingSolver`), each collected whole and sorted as HoDoKu sorts | next |
+| 3c | The other families still on sudokUI's finders, by how often they part: wings, single-digit patterns, Sue de Coq, uniqueness, fish, ALS | to do |
+| 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
+
+Where the rater stands (18 December, after part 3a):
+
+| | 2,472 batch | held-out 10,000 | gate |
+|---|---|---|---|
+| HoDoKu's level | 96.5% | 94.3% | 99% |
+| HoDoKu's exact score | 69.9% | 67.0% | 95% |
+| Within 50 | 78.5% | 76.4% | |
+| HoDoKu's path, step for step | 63.5% | 60.4% | |
+
+Before part 3a, sudokUI's own rating with HoDoKu's techniques gave the
+exact score for 34.2% of the 10,000 and the level for 94.2%.
+
+Measure it again (about a minute for the 2,472, four for the 10,000, on
+four cores):
+
+```bash
+npx vite-node scripts/hodoku-rater-compare.ts -- tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz --workers 4
+```
 
 Scope, as agreed with the owner on 18 December: only the rater. It lives
 in its own module, `src/rater/`, which the app does not import until step
@@ -134,3 +155,63 @@ Reading HoDoKu's subset finder for this showed two things part 3 needs:
 - **Subsets are searched box by box, then row by row, then column by
   column**, cells in the house's order. A step's removals go house by house
   (row, column, box), cells in order, digits in order.
+
+## Part 3a: the rater, and HoDoKu's subsets and locked candidates (18 December 2026)
+
+`src/rater/rate.ts` solves as HoDoKu's `SudokuSolver.solve` does. At each
+step it takes the first technique in HoDoKu's order
+(`src/rater/hodokuSteps.ts`, HoDoKu's default steps, copied from
+`Options.DEFAULT_SOLVER_STEPS`) that finds something. It adds that
+technique's price and keeps the highest level. At the end it raises the
+level while the score is above the level's maximum. A step is played as
+HoDoKu's `doStep` plays it: its removals in the order the finder lists
+them, then its cells set.
+
+The finders, so far:
+
+- **Ported from HoDoKu** (`src/rater/simpleSolver.ts`): Locked Pair and
+  Triple, Locked Candidates, Naked and Hidden Pairs, Triples and Quadruples
+  (`SimpleSolver`), BUG+1 (`UniquenessSolver.getBugPlus1`) and brute force
+  (`BruteForceSolver`: the middle empty cell). Each returns the step
+  HoDoKu's returns, with its removals in HoDoKu's order. HoDoKu's BUG+1
+  removes the cell's other candidates, and the Naked Single that follows
+  is a step of its own.
+- **Still sudokUI's** (`findStep` on the rater's grid): every other
+  technique. HoDoKu's Nice Loop is sudokUI's Nice Loop, then its AIC; the
+  grouped ones likewise; HoDoKu's Forcing Chain is sudokUI's Digit, Nishio,
+  Cell and Unit Forcing Chains in turn.
+
+`tests/raterReplay.test.ts` replays HoDoKu's paths and asks the ported
+finders at every position, in HoDoKu's order, as HoDoKu's solver asks them.
+Up to HoDoKu's own technique each must find nothing. HoDoKu's own
+technique, where ported, must find HoDoKu's very step:
+
+| | 2,472 batch | held-out 10,000 |
+|---|---|---|
+| Ported steps checked | 144,035 | 580,488 |
+| Not HoDoKu's | 8, all singles | 10, all singles |
+
+No subset, locked candidates or BUG+1 step differs. The few singles that
+do come right after a technique not yet ported, whose removals the replay
+can only take in the order HoDoKu prints them.
+
+Where the rater's path first parts from HoDoKu's (10,000):
+
+| First parting | Puzzles |
+|---|---|
+| Nice Loop/AIC, another loop | 1,764 |
+| XY-Chain, another chain | 1,504 |
+| XY-Wing, Skyscraper, W-Wing, Turbot Fish, Sue de Coq, Hidden Rectangle, other instances | 388 |
+| Multi Colors missed (an X-Chain taken instead) | 86 |
+| Grouped Nice Loop, another loop | 68 |
+| Other | about 150 |
+
+So part 3b is the chains. HoDoKu does not take the first chain it finds.
+`ChainSolver.getXChains`, `getXYChains`, `getRemotePairs` and
+`getTurbotChains` collect every chain and take the first after
+`Collections.sort` (`SolutionStep.compareTo`: most removals first, then
+by the cells, then the shorter chain). `TablingSolver.getNiceLoops` does
+the same for Nice Loops and AICs. Forcing chains and nets are sorted by
+`TablingComparator`. Matching HoDoKu's pick means HoDoKu's own search, so
+that the same chains, with the same lengths, are there to sort.
+

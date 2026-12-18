@@ -3,7 +3,9 @@
 // (docs/hodoku-rater.md).
 import { HodokuSudoku, type Single } from '../src/rater/hodokuSudoku';
 import { cellName } from '../src/engine/board';
-import { SINGLES, cellIndex, type Puzzle } from './hodokuOutput';
+import { SINGLES, cellIndex, sameEffects, type Puzzle } from './hodokuOutput';
+import { HODOKU_STEPS } from '../src/rater/hodokuSteps';
+import { findRaterStep, applyRaterStep, describeRaterStep, type RaterStep } from '../src/rater/rate';
 
 export interface SinglesMismatch {
   label: string;
@@ -47,4 +49,84 @@ export function replaySingles(puzzles: Puzzle[]): SinglesReplay {
     });
   }
   return { puzzles: puzzles.length, positions, mismatches };
+}
+
+/** the techniques the rater has ported from HoDoKu (src/rater/), the rest being sudokUI's finders */
+export const PORTED = new Set([
+  'FULL_HOUSE',
+  'NAKED_SINGLE',
+  'HIDDEN_SINGLE',
+  'LOCKED_PAIR',
+  'LOCKED_TRIPLE',
+  'LOCKED_CANDIDATES_1',
+  'LOCKED_CANDIDATES_2',
+  'NAKED_PAIR',
+  'NAKED_TRIPLE',
+  'HIDDEN_PAIR',
+  'HIDDEN_TRIPLE',
+  'NAKED_QUADRUPLE',
+  'HIDDEN_QUADRUPLE',
+  'BUG_PLUS_1'
+]);
+
+export interface PortedMismatch {
+  label: string;
+  step: number;
+  hodoku: string;
+  /** the ported technique and what it found there, or 'none' */
+  rater: string;
+}
+
+/**
+ * HoDoKu's paths replayed through the rater, its ported finders asked at
+ * every position in HoDoKu's order, as HoDoKu's solver asks: up to HoDoKu's
+ * own technique, each must find nothing; HoDoKu's own technique, if ported,
+ * must find HoDoKu's very step. Where it does, the step is played with the
+ * rater's removals, in HoDoKu's order; otherwise as HoDoKu prints them.
+ */
+export function replayPorted(puzzles: Puzzle[]): { positions: number; checked: number; mismatches: PortedMismatch[] } {
+  let positions = 0;
+  let checked = 0;
+  const mismatches: PortedMismatch[] = [];
+  const typeOf = (tech: string) =>
+    ({ AIC: 'NICE_LOOP', AIC_GROUPED: 'GROUPED_NICE_LOOP', '(Forcing Chain)': 'FORCING_CHAIN' })[tech] ?? tech;
+  for (const p of puzzles) {
+    const s = HodokuSudoku.fromString(p.givens);
+    p.steps.forEach((h, k) => {
+      positions++;
+      const theirs = typeOf(h.tech);
+      let played: RaterStep | null = null;
+      for (const cfg of HODOKU_STEPS) {
+        const own = cfg.type === theirs;
+        if (PORTED.has(cfg.type)) {
+          const found = findRaterStep(s, cfg.type, []);
+          if (own) {
+            checked++;
+            const ok =
+              found &&
+              sameEffects(h, {
+                place: found.place.map(([c, d]) => `${cellName(c)}=${d}`),
+                elim: found.elim.map(([c, d]) => `${cellName(c)}<>${d}`)
+              });
+            if (ok) played = found;
+            else
+              mismatches.push({
+                label: p.label,
+                step: k + 1,
+                hodoku: h.raw,
+                rater: found ? describeRaterStep(found) : 'none'
+              });
+          } else if (found)
+            mismatches.push({ label: p.label, step: k + 1, hodoku: h.raw, rater: describeRaterStep(found) });
+        }
+        if (own) break;
+      }
+      if (played) applyRaterStep(s, played);
+      else {
+        for (const e of h.elim) s.delCandidate(cellIndex(e), Number(e.slice(-1)));
+        for (const e of h.place) s.setCell(cellIndex(e), Number(e.slice(-1)));
+      }
+    });
+  }
+  return { positions, checked, mismatches };
 }
