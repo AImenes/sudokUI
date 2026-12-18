@@ -817,6 +817,23 @@ its finder is the same. One test position was kept as it was.
    Running each file through `/bs … /vp` then gives HoDoKu's paths for
    them. No Finned Franken X-Wing turned up in either batch, so these are
    the first HoDoKu examples of it that sudokUI's finder can be held to.
+3. **A held-out set of 10,000** (18 December 2026, after the merge).
+   `tests/fixtures/hodoku-batch-2026-12-18-10k.txt` holds 10,000 puzzles
+   from the app's generator, none of them in either earlier batch, in the
+   same mix as the held-out set of 1,460 scaled up: by sudokUI level,
+   near HoDoKu's level limits, and with sudokUI's own techniques
+   (scripts/build-hodoku-batch.ts --size, built in four shards of 2,500
+   and merged). By sudokUI's level as built: Easy 1,028, Medium 1,095,
+   Hard 3,788, Unfair 2,218, Extreme 1,871. Run and compare it as the
+   others:
+
+   ```
+   hodoku.exe /bs C:\Users\<you>\Downloads\hodoku-batch-2026-12-18-10k.txt /vp
+   npx vite-node scripts/compare-hodoku.ts tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt --quiet
+   ```
+
+   HoDoKu's output with `/vp` was about 2 MB for every 1,000 puzzles of the
+   first batch, so about 20 MB here; it compresses about six times.
 
 **Follow-ups found on the way, not done tonight:**
 

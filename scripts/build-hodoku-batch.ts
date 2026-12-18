@@ -31,6 +31,10 @@
 //       a held-out set: generated puzzles only, none that an earlier batch
 //       (tests/fixtures/hodoku-batch-*.json) holds, so a change measured on the
 //       first batch is checked on puzzles it was never tuned on
+//   npx vite-node scripts/build-hodoku-batch.ts 120000 --name 2026-12-18-10k --held-out --size 10000
+//       the generated puzzles' mix (by level, near HoDoKu's limits, with
+//       sudokUI's own techniques) scaled to 10,000 puzzles, as the held-out
+//       set of 1,460 has it
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { generatePuzzle } from '../src/engine/generator';
 import { gridToString } from '../src/engine/board';
@@ -51,14 +55,18 @@ const EARLIER = new Set<string>(
     : []
 );
 
+/** --size: the generated mix scaled to this many puzzles in all (1,460 at scale 1) */
+const SIZE = argv.includes('--size') ? Number(argv[argv.indexOf('--size') + 1]) : null;
+const SCALE = SIZE ? SIZE / 1460 : 1;
+const scaled = (n: number) => Math.round(n * SCALE);
 /** generated puzzles taken at random from each level */
-const PER_LEVEL: Record<Level, number> = { Easy: 150, Medium: 150, Hard: 200, Unfair: 150, Extreme: 150 };
+const PER_LEVEL: Record<Level, number> = { Easy: scaled(150), Medium: scaled(150), Hard: scaled(200), Unfair: scaled(150), Extreme: scaled(150) };
 /** sudokUI score windows around HoDoKu's limits (800, 1000, 1600, 1800), and how many from each */
 const WINDOWS: [number, number, number][] = [
-  [650, 950, 80],
-  [880, 1120, 80],
-  [1350, 1700, 150],
-  [1550, 1950, 150]
+  [650, 950, scaled(80)],
+  [880, 1120, scaled(80)],
+  [1350, 1700, scaled(150)],
+  [1550, 1950, scaled(150)]
 ];
 /** sudokUI techniques HoDoKu does not rate with by default */
 const OWN: Tech[] = [
@@ -76,7 +84,8 @@ const OWN: Tech[] = [
   'EXOCET',
   'PATTERN_OVERLAY'
 ];
-const OWN_COUNT = 200;
+// the rest of --size, so the rounding leaves the total as asked
+const OWN_COUNT = SIZE ? SIZE - Object.values(PER_LEVEL).reduce((n, k) => n + k, 0) - WINDOWS.reduce((n, w) => n + w[2], 0) : 200;
 
 interface Entry {
   puzzle: string;
