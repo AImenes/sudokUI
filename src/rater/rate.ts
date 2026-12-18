@@ -28,6 +28,8 @@ import {
 } from './simpleSolver';
 import { findChain } from './chainSolver';
 import { findNiceLoop } from './tablingSolver';
+import { findWing, findWWing } from './wingSolver';
+import { findSkyscraper, findTwoStringKite, findEmptyRectangle } from './singleDigitSolver';
 
 export type { RaterStep } from './simpleSolver';
 
@@ -88,6 +90,18 @@ export function findRaterStep(s: HodokuSudoku, type: string, solution: ArrayLike
     case 'REMOTE_PAIR':
     case 'TURBOT_FISH':
       return findChain(s, type);
+    case 'SKYSCRAPER':
+      return findSkyscraper(s);
+    case 'TWO_STRING_KITE':
+      return findTwoStringKite(s);
+    case 'EMPTY_RECTANGLE':
+      return findEmptyRectangle(s);
+    case 'XY_WING':
+      return findWing(s, false);
+    case 'XYZ_WING':
+      return findWing(s, true);
+    case 'W_WING':
+      return findWWing(s);
     case 'NICE_LOOP':
     case 'GROUPED_NICE_LOOP':
       return findNiceLoop(s, type);

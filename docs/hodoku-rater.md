@@ -25,14 +25,14 @@ anywhere can be picked up from the last part pushed.
 | 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3b''):
+Where the rater stands (18 December, after part 3c's wings and single-digit patterns):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
-| HoDoKu's level | 99.7% | 99.7% | 99% |
-| HoDoKu's exact score | 92.8% | 95.3% | 95% |
-| Within 50 | 94.6% | 96.5% | |
-| HoDoKu's path, step for step | 89.6% | 92.8% | |
+| HoDoKu's level | 99.7% | 99.7% (after 3b'') | 99% |
+| HoDoKu's exact score | 94.2% | 95.3% (after 3b'') | 95% |
+| Within 50 | 95.6% | 96.5% (after 3b'') | |
+| HoDoKu's path, step for step | 92.6% | 92.8% (after 3b'') | |
 
 After part 3b the exact score was 78.2% and 77.1%, the level 98.3% and
 96.8%. After part 3a the exact score was 69.9% and 67.0%, the level 96.5% and
@@ -328,4 +328,37 @@ With this the held-out 10,000 passes both gates (level 99.7%, exact score
 Sue de Coq 75, W-Wing 58, Hidden Rectangle 55, Forcing Chain 30 and
 ALS-XY-Chain where HoDoKu needs a Forcing Chain 19, ALS-XY-Wing 30, Empty
 Rectangle missed 22, Unique Rectangle 3 20 and read as 4 10.
+
+## Part 3c: wings and single-digit patterns (18 December 2026)
+
+`src/rater/wingSolver.ts` ports `WingSolver` (XY-Wing, XYZ-Wing, W-Wing).
+`src/rater/singleDigitSolver.ts` ports `SingleDigitPatternSolver`
+(Skyscraper, 2-String Kite, Empty Rectangle). HoDoKu sorts none of these.
+It takes the first its search meets, so the order of the search is the
+rule:
+
+- XY-Wing: bivalue cells in order, each triple tried with each cell as
+  pivot in HoDoKu's order (i, then j, then k). XYZ-Wing: three-candidate
+  pivots in order, then pairs of bivalue cells.
+- W-Wing: bivalue cells in order, then equal ones after them, the lower
+  digit's removals first. The strong link is the first house, rows then
+  columns then boxes, with the other digit twice.
+- Skyscraper: every digit in rows, then every digit in columns.
+- 2-String Kite: digit by digit, rows against columns. The search swaps a
+  pair's two cells in place to line the boxes up, and the swap stays for
+  the next pairs, as in HoDoKu.
+- Empty Rectangle: digit by digit, box by box, HoDoKu's nine empty shapes
+  in its order. HoDoKu's options skip an Empty Rectangle with only two
+  candidates in the box, and duals.
+
+At every position of HoDoKu's paths the ports find HoDoKu's very step:
+4,014 steps on the 2,472. On the 10,000, 17,220 steps of every technique
+ported in part 3c are checked. None fires where HoDoKu found nothing. The
+Empty Rectangles sudokUI's own finder misses are found.
+
+What remains on the 2,472 (184 puzzles part): Sue de Coq 30, HoDoKu's
+Forcing Chain 30, ALS-XY-Chain against Forcing Chain 11 (7 one way, 4 the
+other),
+Multi Colors missed 25, Hidden Rectangle 19, Unique Rectangle 3 12,
+Avoidable Rectangle where HoDoKu sees none 7, ALS 29, fish about 10.
 
