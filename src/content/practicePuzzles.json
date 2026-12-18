@@ -2101,18 +2101,6 @@
    ]
   },
   {
-   "puzzle": "6.....85.....47.6..836.....1....29....8.5.6....41....5.....652..2.79.....69.....1",
-   "score": 1136,
-   "level": "Unfair",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "REMOTE_PAIR",
-    "EMPTY_RECTANGLE",
-    "SASHIMI_SWORDFISH"
-   ]
-  },
-  {
    "puzzle": ".....87.47.....92.3.1..7....5.27.8...........8.6....4.2...9..8..7...5.........5.6",
    "score": 1162,
    "level": "Unfair",
@@ -2394,7 +2382,7 @@
   },
   {
    "puzzle": "8......97.739.....2...7.5.8..6..8....8.623.7....4..8..6.8.3...4.....298.13......2",
-   "score": 1418,
+   "score": 1578,
    "level": "Unfair",
    "techs": [
     "HIDDEN_SINGLE",
@@ -2403,6 +2391,7 @@
     "NAKED_PAIR",
     "EMPTY_RECTANGLE",
     "XYZ_WING",
+    "HIDDEN_RECTANGLE",
     "SASHIMI_JELLYFISH",
     "MEDUSA_3D"
    ]
@@ -2491,7 +2480,7 @@
   },
   {
    "puzzle": ".4....52395..286........8...1.57.......8.4.......63.8...7........513..42423....6.",
-   "score": 1132,
+   "score": 1232,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
@@ -2499,6 +2488,7 @@
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
     "WXYZ_WING",
+    "HIDDEN_RECTANGLE",
     "SUE_DE_COQ",
     "MEDUSA_3D"
    ],
@@ -2584,7 +2574,7 @@
   },
   {
    "puzzle": "85......7....8..12.4........1...5...2.....74.4......38.9.2..1......94.8..243.....",
-   "score": 2098,
+   "score": 2198,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -2592,6 +2582,7 @@
     "W_WING",
     "XY_WING",
     "UNIQUENESS_1",
+    "HIDDEN_RECTANGLE",
     "SUE_DE_COQ",
     "MEDUSA_3D"
    ],
@@ -3307,19 +3298,6 @@
    ]
   },
   {
-   "puzzle": ".3...1..9.....813......4.52..8.4.6..7...9...1..5.1.8..49.5......514.....3..1...4.",
-   "score": 1286,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_PAIR",
-    "NAKED_TRIPLE",
-    "EMPTY_RECTANGLE",
-    "GROUPED_X_CYCLES"
-   ]
-  },
-  {
    "puzzle": "...12....8...5...4.....439....3..5....6.1..2...7....699..2.6...65.....8.3..5.....",
    "score": 1918,
    "level": "Extreme",
@@ -3525,7 +3503,7 @@
   },
   {
    "puzzle": "....84.21...2.5.....2.69..364.....35..7...1..25.....789..84.5.....5.1...18.69....",
-   "score": 3568,
+   "score": 3402,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
@@ -3764,7 +3742,7 @@
   },
   {
    "puzzle": ".....2....7........25.1..46.8.....1.61...3..2..46..7..7..3.5.2.....2.3..9...74..5",
-   "score": 2536,
+   "score": 2336,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -3821,7 +3799,7 @@
   },
   {
    "puzzle": "7.15..8.....1..2.52....4....15....8...7.9.6...8....47....7....45.3..6.....9..57.3",
-   "score": 3528,
+   "score": 3362,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -3884,7 +3862,7 @@
   },
   {
    "puzzle": ".9..2.........4..83.....2...2.19......6.8.5..7...........8.3.6.....4..2...5..714.",
-   "score": 7372,
+   "score": 7192,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
@@ -4027,7 +4005,7 @@
   },
   {
    "puzzle": "..9...3.66...3.2...8.....1..5..8...........97..7.24...3..6.........4...8.2435....",
-   "score": 4900,
+   "score": 3852,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -4357,7 +4335,7 @@
  "ALIGNED_PAIR_EXCLUSION": [
   {
    "puzzle": ".8....2....549....9..73.4...7.91...5....2....1...47.8...7.53..4....791....6....7.",
-   "score": 2362,
+   "score": 2232,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
@@ -4373,7 +4351,7 @@
   },
   {
    "puzzle": "9..64.5..1.............8.13....3...64.95....73...6..45...........2..9...65..8...4",
-   "score": 3194,
+   "score": 3094,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -4384,7 +4362,6 @@
     "TWO_STRING_KITE",
     "UNIQUENESS_4",
     "HIDDEN_RECTANGLE",
-    "FINNED_SWORDFISH",
     "XY_CHAIN",
     "ALS_XY_WING",
     "ALIGNED_PAIR_EXCLUSION",
@@ -4605,7 +4582,7 @@
   },
   {
    "puzzle": "1...5.4....9..3....5....2.3.96.713.87.......94.359.67.3.1....8....9..7....7.8...4",
-   "score": 4752,
+   "score": 4736,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",

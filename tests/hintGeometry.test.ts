@@ -614,12 +614,11 @@ describe('what the seventh review of phase 1 found', () => {
   });
 
   it('never puts a start dot on a node only ties reach, in a Simple Colors hint the solver gives: a colouring draws none', () => {
-    const g = parseGrid('..8.......2...9.411...3...9.4...3..7.3.245.6.8..9...5.9...5...445.8...7.......5..')!;
-    let step = findNextStep(g)!;
-    for (let k = 0; k < 60 && step.tech !== 'SIMPLE_COLORS'; k++) {
-      applyStep(g, step);
-      step = findNextStep(g)!;
-    }
+    // the solver's 40th step, as its path reached it before rectangles with a missing candidate
+    // (18 December 2026) took the puzzle another way (tests/pathBefore.ts): a Unique Rectangle
+    // Type 6 comes first there now, so the Simple Colors is asked for by name
+    const g = walkTo('..8.......2...9.411...3...9.4...3..7.3.245.6.8..9...5.9...5...445.8...7.......5..', 39);
+    const step = findStep('SIMPLE_COLORS', g)!;
     expect(step.tech).toBe('SIMPLE_COLORS');
     const solved = (cell: number) => g.values[cell] > 0;
     const marks = hintMarks(step, { solved });

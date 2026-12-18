@@ -1667,7 +1667,7 @@ const es: LearnLocale = {
         "UR",
         "prueba de unicidad"
       ],
-      "definition": "Cuatro casillas, ninguna de ellas con un número dado, en dos filas, dos columnas y dos cajas, que comparten los mismos dos candidatos. Con solo esos dos números en las cuatro sería un patrón mortal, así que al menos un candidato extra del rectángulo es verdadero."
+      "definition": "Cuatro casillas, ninguna de ellas con un número dado, en dos filas, dos columnas y dos cajas, que comparten los mismos dos candidatos. Con solo esos dos números en las cuatro sería un patrón mortal, así que al menos un candidato extra del rectángulo es verdadero. Una esquina que ya ha perdido uno de los dos en un paso anterior sigue contando: con los números intercambiados, el tablero seguiría siendo una solución válida."
     },
     "corner": {
       "term": "esquina",

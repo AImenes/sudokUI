@@ -38,7 +38,22 @@ const CLOSED: Record<string, number> = {
   SUE_DE_COQ: 128,
   // breadth first where the depth-first search finds none (18 December 2026)
   'Nice Loop/AIC': 88,
-  'Grouped Nice Loop/AIC': 62
+  'Grouped Nice Loop/AIC': 62,
+  // rectangles with a missing candidate, as HoDoKu allows them (18 December 2026)
+  HIDDEN_RECTANGLE: 36,
+  UNIQUENESS_1: 4,
+  UNIQUENESS_2: 1,
+  UNIQUENESS_4: 19,
+  UNIQUENESS_6: 3
+};
+
+/**
+ * the gaps closed in part: of the 9 Unique Rectangle Type 3 positions, the
+ * 5 whose rectangle has a corner that lost a digit; the other 4 are a form
+ * of Type 3 sudokUI does not have (docs/hodoku-comparison-2026-12.md)
+ */
+const PART: Record<string, [found: number, of: number]> = {
+  UNIQUENESS_3: [5, 9]
 };
 
 /** the sudokUI techniques that are one HoDoKu step: the Nice Loops and the AIC are one (scripts/hodokuOutput.ts) */
@@ -51,6 +66,27 @@ describe("sudokUI's finders at the positions where HoDoKu found what they did no
   it('the fixture holds the 459 positions of the batch of 2,472 puzzles', () => {
     expect(MISSES.length).toBe(459);
   });
+
+  for (const [tech, [count, of]] of Object.entries(PART)) {
+    it(`${tech}: finds a step at ${count} of its ${of} positions, and every removal and placement is true of the solution`, { timeout: 120_000 }, () => {
+      const mine = MISSES.filter((m) => m.tech === tech);
+      expect(mine.length).toBe(of);
+      let found = 0;
+      for (const m of mine) {
+        const g = emptyGrid();
+        for (let i = 0; i < 81; i++) {
+          g.values[i] = Number(m.values[i]);
+          g.cands[i] = m.cands[i];
+        }
+        const step = findStep(tech as Tech, g);
+        if (!step) continue;
+        found++;
+        const sol = solve(parseGrid(m.puzzle)!)!.values;
+        for (const e of step.eliminations) expect(sol[e.cell], `#${m.line}: removes ${e.digit} from ${cellName(e.cell)}`).not.toBe(e.digit);
+      }
+      expect(found).toBe(count);
+    });
+  }
 
   for (const [tech, count] of Object.entries(CLOSED)) {
     it(`${tech}: finds a step at each of its ${count} positions, and every removal and placement is true of the solution`, { timeout: 120_000 }, () => {

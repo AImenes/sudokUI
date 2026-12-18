@@ -1604,7 +1604,7 @@ const nb: LearnLocale = {
         "UR",
         "entydighetstest"
       ],
-      "definition": "Fire ruter, ingen av dem gitte tall, i to rader, to kolonner og to bokser, med de samme to kandidatene. Med bare disse to tallene i alle fire ville det vært et dødelig mønster, så minst én ekstra kandidat i rektangelet er sann."
+      "definition": "Fire ruter, ingen av dem gitte tall, i to rader, to kolonner og to bokser, med de samme to kandidatene. Med bare disse to tallene i alle fire ville det vært et dødelig mønster, så minst én ekstra kandidat i rektangelet er sann. Et hjørne som allerede har mistet ett av de to tallene i et tidligere steg, teller likevel: byttet om ville brettet fortsatt vært en gyldig løsning."
     },
     "corner": {
       "term": "hjørne",

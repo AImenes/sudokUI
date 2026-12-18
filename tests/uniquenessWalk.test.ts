@@ -74,8 +74,33 @@ function oneOfThem(z: number, cells: number[], seeing: number[]) {
   return seeing.length === 1 ? `One of them must therefore be ${z}, and ${e} sees all of them.` : `One of them must therefore be ${z}, and ${e} each see all of them.`;
 }
 
-const floorAndRoof = (x: number, y: number, floor: number[], roof: number[]) =>
-  `${x} and ${y} are candidates in all four corners of the rectangle: the floor, ${named(floor)}, holds only these two, and the roof, ${named(roof)}, holds other digits too.`;
+type Lost = { cell: number; digit: number }[];
+
+/** a corner's digit of the pair gone, in words (a rectangle with a missing candidate, docs/hodoku-comparison-2026-12.md) */
+const lostWords = (missing: Lost) =>
+  missing.length === 1 ? `${cellName(missing[0].cell)} has already lost its ${missing[0].digit}` : `${named(uniq(missing.map((m) => m.cell)))} have already lost one of them`;
+
+/** what the conclusion adds where a corner has lost a digit */
+const notSaved = (missing: Lost) => (missing.length ? ` That ${lostWords(missing)} does not save it: swapped, the grid would still be a valid solution.` : '');
+
+const floorAndRoof = (x: number, y: number, floor: number[], roof: number[], missing: Lost = []) =>
+  missing.length
+    ? `${x} and ${y} are candidates in the rectangle's corners, though ${lostWords(missing)}: the floor, ${named(floor)}, holds only these two, and the roof, ${named(roof)}, holds other digits too.`
+    : `${x} and ${y} are candidates in all four corners of the rectangle: the floor, ${named(floor)}, holds only these two, and the roof, ${named(roof)}, holds other digits too.`;
+
+/**
+ * The corners' digits of the pair that are gone, each checked to have gone
+ * by an earlier step: no solved cell of its row, column or box holds it,
+ * or the swap would break that house and there would be no rectangle
+ */
+function lost(g: Grid, cells: number[], x: number, y: number, at: string): Lost {
+  const missing = cells.flatMap((cell) => [x, y].filter((digit) => !(g.cands[cell] & bit(digit))).map((digit) => ({ cell, digit })));
+  for (const { cell, digit } of missing) {
+    const placed = CELL_UNITS[cell].some((u) => UNITS[u].some((c) => g.values[c] === digit));
+    expect(placed, `${at}: ${cellName(cell)} lost its ${digit} to an earlier step, no solved cell beside it holding it`).toBe(false);
+  }
+  return missing;
+}
 
 /** a rectangle's corners, its pair, floor and roof, read from the grid */
 function corners(g: Grid, s: Step, at: string) {
@@ -83,8 +108,11 @@ function corners(g: Grid, s: Step, at: string) {
   rectangle(g, cells, at);
   const [x, y] = uniq(s.primary!.map((p) => p.digit)).sort();
   const pair = bit(x) | bit(y);
-  expect(cells.every((c) => (g.cands[c] & pair) === pair), `${at}: the pair in every corner`).toBe(true);
-  return { cells, x, y, pair, floor: cells.filter((c) => g.cands[c] === pair), roof: cells.filter((c) => g.cands[c] !== pair) };
+  // every corner holds one of the pair at least, one of them both and nothing else where one has lost one
+  expect(cells.every((c) => g.cands[c] & pair), `${at}: the pair in every corner`).toBe(true);
+  const missing = lost(g, cells, x, y, at);
+  if (missing.length) expect(cells.some((c) => g.cands[c] === pair), `${at}: a corner holding only the pair`).toBe(true);
+  return { cells, x, y, pair, missing, floor: cells.filter((c) => g.cands[c] === pair), roof: cells.filter((c) => g.cands[c] !== pair) };
 }
 
 /**
@@ -102,8 +130,17 @@ function oracle(g: Grid, s: Step, at: string): string[] {
       rectangle(g, [...three, t], at);
       const pair = g.cands[three[0]];
       expect(popcount(pair) === 2 && three.every((c) => g.cands[c] === pair), `${at}: three corners hold only the pair`).toBe(true);
-      expect((g.cands[t] & pair) === pair && g.cands[t] !== pair, `${at}: the fourth holds the pair and more`).toBe(true);
+      expect((g.cands[t] & pair) !== 0 && (g.cands[t] & ~pair) !== 0, `${at}: the fourth holds the pair, or one of it, and more`).toBe(true);
       const [x, y] = digitsOf(pair);
+      const missing = lost(g, [...three, t], x, y, at);
+      if (missing.length) {
+        const [d] = digitsOf(g.cands[t] & pair);
+        return [
+          `Three corners of a rectangle, ${named(three)}, hold only ${x} and ${y}.`,
+          `The fourth corner, ${cellName(t)}, holds ${d} as well, and other digits too.`,
+          `If ${cellName(t)} were ${d}, all four corners would hold only ${x} and ${y}; ${SWAP}${notSaved(missing)}`
+        ];
+      }
       return [
         `Three corners of a rectangle, ${named(three)}, hold only ${x} and ${y}.`,
         `The fourth corner, ${cellName(t)}, holds ${x} and ${y} as well, and other digits too.`,
@@ -112,27 +149,29 @@ function oracle(g: Grid, s: Step, at: string): string[] {
     }
     case 'UNIQUENESS_2':
     case 'UNIQUENESS_5': {
-      const { x, y, pair, floor, roof } = corners(g, s, at);
+      const { x, y, pair, floor, roof, missing } = corners(g, s, at);
       const z = S[0].digit;
-      expect(roof.every((c) => g.cands[c] === (pair | bit(z))), `${at}: each roof cell holds the pair and ${z} only`).toBe(true);
+      expect(roof.every((c) => (g.cands[c] & ~pair) === bit(z)), `${at}: each roof cell holds the pair, or what it has of it, and ${z} only`).toBe(true);
       expect(s.eliminations.every((e) => e.digit === z && roof.every((r) => sees(e.cell, r))), `${at}: every removal sees the whole roof`).toBe(true);
       if (s.tech === 'UNIQUENESS_2') {
         expect([floor.length, roof.length], at).toEqual([2, 2]);
         return [
-          floorAndRoof(x, y, floor, roof),
+          floorAndRoof(x, y, floor, roof, missing),
           `Each of ${named(roof)} holds just one other digit, the same one: ${z}.`,
-          `If neither ${cellName(roof[0])} nor ${cellName(roof[1])} were ${z}, all four corners would hold only ${x} and ${y}; ${SWAP} ${oneOfThem(z, roof, seeing)}`
+          `If neither ${cellName(roof[0])} nor ${cellName(roof[1])} were ${z}, all four corners would hold only ${x} and ${y}; ${SWAP} ${oneOfThem(z, roof, seeing)}${notSaved(missing)}`
         ];
       }
       expect([floor.length, roof.length], at).toEqual([1, 3]);
       return [
-        `${x} and ${y} are candidates in all four corners of the rectangle: ${named(floor)} holds only these two, and ${named(roof)} hold other digits too.`,
+        missing.length
+          ? `${x} and ${y} are candidates in the rectangle's corners, though ${lostWords(missing)}: ${named(floor)} holds only these two, and ${named(roof)} hold other digits too.`
+          : `${x} and ${y} are candidates in all four corners of the rectangle: ${named(floor)} holds only these two, and ${named(roof)} hold other digits too.`,
         `Each of ${named(roof)} holds just one other digit, the same one: ${z}.`,
-        `If none of ${named(roof)} were ${z}, all four corners would hold only ${x} and ${y}; ${SWAP} ${oneOfThem(z, roof, seeing)}`
+        `If none of ${named(roof)} were ${z}, all four corners would hold only ${x} and ${y}; ${SWAP} ${oneOfThem(z, roof, seeing)}${notSaved(missing)}`
       ];
     }
     case 'UNIQUENESS_3': {
-      const { cells, x, y, pair, floor, roof } = corners(g, s, at);
+      const { cells, x, y, pair, floor, roof, missing } = corners(g, s, at);
       expect([floor.length, roof.length], at).toEqual([2, 2]);
       const u = s.units![0].unit;
       const subset = uniq(S.map((cd) => cd.cell).filter((c) => !roof.includes(c))).sort((a, b) => a - b);
@@ -143,47 +182,48 @@ function oracle(g: Grid, s: Step, at: string): string[] {
       expect(s.eliminations.every((e) => UNITS[u].includes(e.cell) && ![...roof, ...subset].includes(e.cell) && digits & bit(e.digit)), `${at}: removals are the subset's digits elsewhere in ${house(u)}`).toBe(true);
       const ds = and(digitsOf(digits));
       return [
-        floorAndRoof(x, y, floor, roof),
+        floorAndRoof(x, y, floor, roof, missing),
         subset.length === 1
           ? `The roof's extras are ${and(digitsOf(extras))}, and ${named(subset)}, also in ${house(u)}, holds only ${ds}.`
           : `The roof's extras are ${and(digitsOf(extras))}, and ${named(subset)}, also in ${house(u)}, hold only ${ds} between them.`,
         subset.length === 1
-          ? `If neither roof cell took one of its extras, all four corners would hold only ${x} and ${y}; ${SWAP} A roof cell must therefore take one of its extras, and ${named(subset)} holds only ${ds}, so ${ds} go in the roof and ${named(subset)}, and nowhere else in ${house(u)}.`
-          : `If neither roof cell took one of its extras, all four corners would hold only ${x} and ${y}; ${SWAP} A roof cell must therefore take one of its extras, and ${named(subset)} hold only ${ds} between them, so ${ds} go in the roof and ${named(subset)}, and nowhere else in ${house(u)}.`
+          ? `If neither roof cell took one of its extras, all four corners would hold only ${x} and ${y}; ${SWAP} A roof cell must therefore take one of its extras, and ${named(subset)} holds only ${ds}, so ${ds} go in the roof and ${named(subset)}, and nowhere else in ${house(u)}.${notSaved(missing)}`
+          : `If neither roof cell took one of its extras, all four corners would hold only ${x} and ${y}; ${SWAP} A roof cell must therefore take one of its extras, and ${named(subset)} hold only ${ds} between them, so ${ds} go in the roof and ${named(subset)}, and nowhere else in ${house(u)}.${notSaved(missing)}`
       ];
     }
     case 'UNIQUENESS_4': {
-      const { x, y, floor, roof } = corners(g, s, at);
+      const { x, y, floor, roof, missing } = corners(g, s, at);
       expect([floor.length, roof.length], at).toEqual([2, 2]);
       const keep = S[0].digit;
       const kill = s.eliminations[0].digit;
       const u = s.units![0].unit;
       expect(holders(g, u, keep), `${at}: ${keep} only in the roof in ${house(u)}`).toEqual(roof);
-      expect(seeing, at).toEqual(roof);
+      // each roof cell that still holds it (one may have lost it already)
+      expect(seeing, at).toEqual(roof.filter((c) => g.cands[c] & bit(kill)));
       return [
-        floorAndRoof(x, y, floor, roof),
+        floorAndRoof(x, y, floor, roof, missing),
         `In ${house(u)}, ${keep} is a candidate only in the roof, so ${cellName(roof[0])} or ${cellName(roof[1])} is ${keep}.`,
-        `If ${cellName(roof[0])} or ${cellName(roof[1])} were ${kill}, the other would be ${keep}, and all four corners would hold only ${x} and ${y}; ${SWAP}`
+        `If ${cellName(roof[0])} or ${cellName(roof[1])} were ${kill}, the other would be ${keep}, and all four corners would hold only ${x} and ${y}; ${SWAP}${notSaved(missing)}`
       ];
     }
     case 'UNIQUENESS_6': {
-      const { cells, x, y, floor, roof } = corners(g, s, at);
+      const { cells, x, y, floor, roof, missing } = corners(g, s, at);
       expect(floor.length === 2 && rowOf(floor[0]) !== rowOf(floor[1]) && colOf(floor[0]) !== colOf(floor[1]), `${at}: the floor on a diagonal`).toBe(true);
       const d = s.eliminations[0].digit;
       const lines = s.units!.map((b) => b.unit);
       for (const u of lines) expect(holders(g, u, d).every((c) => cells.includes(c)), `${at}: ${d} only in the rectangle in ${house(u)}`).toBe(true);
-      expect(seeing, at).toEqual(roof);
+      expect(seeing, at).toEqual(roof.filter((c) => g.cands[c] & bit(d)));
       const [a, b] = lines.map((u) => (u % 9) + 1);
       return [
-        floorAndRoof(x, y, floor, roof),
+        floorAndRoof(x, y, floor, roof, missing),
         lines[0] < 9
           ? `Rows ${a} and ${b} have ${d} only in the rectangle, so their two ${d}s lie on the same diagonal.`
           : `Columns ${a} and ${b} have ${d} only in the rectangle, so their two ${d}s lie on the same diagonal.`,
-        `If ${cellName(roof[0])} or ${cellName(roof[1])} were ${d}, both would be, and ${named(floor)} would both be ${d === x ? y : x}: all four corners would hold only ${x} and ${y}; ${SWAP}`
+        `If ${cellName(roof[0])} or ${cellName(roof[1])} were ${d}, both would be, and ${named(floor)} would both be ${d === x ? y : x}: all four corners would hold only ${x} and ${y}; ${SWAP}${notSaved(missing)}`
       ];
     }
     case 'HIDDEN_RECTANGLE': {
-      const { cells, x, y, pair } = corners(g, s, at);
+      const { cells, x, y, pair, missing } = corners(g, s, at);
       const { cell: B, digit: weak } = s.eliminations[0];
       const strong = weak === x ? y : x;
       const A = cells.find((c) => rowOf(c) !== rowOf(B) && colOf(c) !== colOf(B))!;
@@ -195,9 +235,11 @@ function oracle(g: Grid, s: Step, at: string): string[] {
       expect(sees(A, rowMate) && sees(A, colMate), at).toBe(true);
       const [row, col] = [house(rowOf(B)), house(9 + colOf(B))];
       return [
-        `${x} and ${y} are candidates in all four corners of the rectangle, and ${cellName(A)} holds only these two.`,
+        missing.length
+          ? `${x} and ${y} are candidates in the rectangle's corners, though ${lostWords(missing)}, and ${cellName(A)} holds only these two.`
+          : `${x} and ${y} are candidates in all four corners of the rectangle, and ${cellName(A)} holds only these two.`,
         `In ${row} and in ${col}, which cross at ${cellName(B)}, ${strong} is a candidate only in the rectangle.`,
-        `If ${cellName(B)} were ${weak}, ${row} would have its ${strong} in ${cellName(rowMate)} and ${col} its ${strong} in ${cellName(colMate)}, so ${cellName(A)}, which sees both, would be ${weak}: all four corners would hold only ${x} and ${y}; ${SWAP}`
+        `If ${cellName(B)} were ${weak}, ${row} would have its ${strong} in ${cellName(rowMate)} and ${col} its ${strong} in ${cellName(colMate)}, so ${cellName(A)}, which sees both, would be ${weak}: all four corners would hold only ${x} and ${y}; ${SWAP}${notSaved(missing)}`
       ];
     }
     case 'AVOIDABLE_RECTANGLE_1': {

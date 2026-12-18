@@ -848,7 +848,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'unique-rectangle',
     term: 'unique rectangle',
-    definition: 'Four cells, none of them givens, in two rows, two columns and two boxes, sharing the same two candidates. With only those two digits in all four it would be a deadly pattern, so at least one extra candidate in the rectangle is true.',
+    definition: 'Four cells, none of them givens, in two rows, two columns and two boxes, sharing the same two candidates. With only those two digits in all four it would be a deadly pattern, so at least one extra candidate in the rectangle is true. A corner that has already lost one of the two to an earlier step still counts: swapped, the grid would still be a valid solution.',
     aka: ['UR', 'uniqueness test'],
     see: ['deadly-pattern', 'uniqueness', 'hidden-rectangle'],
     group: 'Uniqueness'

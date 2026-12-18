@@ -150,7 +150,8 @@ describe('the HoDoKu line', () => {
     // the other five as they were before phase 6 gave the fish their walks and their fins' box
     expect(stepText(step('JELLYFISH'))).toBe('Jellyfish: 6 r2689 c5689 => r3c9<>6');
     expect(stepText(step('FINNED_SWORDFISH'))).toBe('Finned Swordfish: 3 r237 c247 fr7c3 => r8c2<>3');
-    expect(stepText(step('SASHIMI_SWORDFISH'))).toBe('Sashimi Swordfish: 1 r568 c357 fr6c2 => r4c3<>1');
+    // the example of 18 December 2026: the one before no longer needs a Sashimi Swordfish
+    expect(stepText(step('SASHIMI_SWORDFISH'))).toBe('Sashimi Swordfish: 7 r357 c567 fr7c9 => r9c7<>7');
     expect(stepText(step('FINNED_JELLYFISH'))).toBe('Finned Jellyfish: 1 r1478 c1348 fr4c7 => r5c8<>1');
     expect(stepText(step('SASHIMI_JELLYFISH'))).toBe('Sashimi Jellyfish: 6 r3478 c1249 fr3c6 => r1c4<>6');
     // the fins' box, a band of the fins' role, is no house of the line

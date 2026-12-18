@@ -351,7 +351,15 @@ function wrongIn(step: Step, g: Grid, sol: Uint8Array): string[] {
       const digits = listed(m[8]);
       ok(JSON.stringify(listed(m[9])) === JSON.stringify(digits) && JSON.stringify(names(m[10])) === JSON.stringify(S), 'the digits or cells said twice differ');
       const u = (m[11] === 'row' ? 0 : m[11] === 'column' ? 9 : 18) + Number(m[12]) - 1;
-      ok(rect.length === 4 && rect.every((c) => g.cands[c] & bit(x) && g.cands[c] & bit(y)), 'the rectangle');
+      // each corner holds x and y, or has lost one to an earlier step: never one a solved cell beside it holds
+      // (a rectangle with a missing candidate, docs/hodoku-comparison-2026-12.md)
+      const placedNear = (c: number, dg: number) => UNITS.some((unit) => unit.includes(c) && unit.some((o) => g.values[o] === dg));
+      ok(
+        rect.length === 4 &&
+          rect.every((c) => g.values[c] === 0 && g.cands[c] & (bit(x) | bit(y)) && [x, y].every((dg) => g.cands[c] & bit(dg) || !placedNear(c, dg))) &&
+          rect.some((c) => g.cands[c] === (bit(x) | bit(y))),
+        'the rectangle'
+      );
       ok(roof.every((c) => rect.includes(c) && UNITS[u].includes(c)), 'the roof');
       ok(JSON.stringify(uniq(roof.flatMap((c) => digitsOf(g.cands[c] & ~bit(x) & ~bit(y))))) === JSON.stringify(sorted(extras)), "the roof's extras");
       ok(S.every((c) => UNITS[u].includes(c) && !rect.includes(c) && digitsOf(g.cands[c]).every((e) => digits.includes(e))), 'the cells beside the roof hold other digits');

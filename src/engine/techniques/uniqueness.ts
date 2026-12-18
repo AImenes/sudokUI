@@ -30,8 +30,49 @@ import { listAnd, tr, unitName } from '../text';
 const named = (cells: number[]) => listAnd(cells.map(cellName));
 
 /** frame 1 of a unique rectangle whose floor and roof are two corners each */
-function floorAndRoof(x: number, y: number, floor: number[], roof: number[]): string {
+function floorAndRoof(x: number, y: number, floor: number[], roof: number[], missing: CellDigit[] = []): string {
+  if (missing.length)
+    return tr`${x} and ${y} are candidates in the rectangle's corners, though ${lostClause(missing)}: the floor, ${named(floor)}, holds only these two, and the roof, ${named(roof)}, holds other digits too.`;
   return tr`${x} and ${y} are candidates in all four corners of the rectangle: the floor, ${named(floor)}, holds only these two, and the roof, ${named(roof)}, holds other digits too.`;
+}
+
+/**
+ * A rectangle a corner of which has lost one of its two digits to an
+ * earlier step (HoDoKu's ALLOW_UNIQUENESS_MISSING_CANDIDATES, on by
+ * default; docs/hodoku-comparison-2026-12.md, the owner's decisions of 18
+ * December 2026): which corners, in words. It is a rectangle still: with
+ * the two digits in its four corners the grid could swap them and stay a
+ * valid solution, whatever an earlier step took out. A digit a solved cell
+ * of the corner's row, column or box holds is another matter: then the
+ * swap would break that house, and the rectangle is no rectangle at all
+ * (rectangles, below).
+ */
+function lostClause(missing: CellDigit[]): string {
+  const cells = [...new Set(missing.map((m) => m.cell))];
+  return missing.length === 1 ? tr`${cellName(missing[0].cell)} has already lost its ${missing[0].digit}` : tr`${named(cells)} have already lost one of them`;
+}
+
+/**
+ * A step found on a rectangle with a missing candidate, finished: its marks
+ * only on candidates the board has, the rectangle's label without "all four
+ * corners", and the conclusion saying why the missing digit does not save it.
+ */
+function finish(g: Grid, step: Step, rect: Rect): Step {
+  if (!rect.missing.length) return step;
+  const has = (m: CellDigit) => g.values[m.cell] === 0 && !!(g.cands[m.cell] & bit(m.digit));
+  const all = tr`the rectangle: ${rect.x}/${rect.y} in all four corners`;
+  return {
+    ...step,
+    ...(step.primary && { primary: step.primary.filter(has) }),
+    ...(step.secondary && { secondary: step.secondary.filter(has) }),
+    ...(step.labels && { labels: { ...step.labels, ...(step.labels.primary === all && { primary: tr`the rectangle: ${rect.x}/${rect.y} in its corners` }) } }),
+    ...(step.walk && {
+      walk: {
+        ...step.walk,
+        lead: `${step.walk.lead ? `${step.walk.lead} ` : ''}${tr`That ${lostClause(rect.missing)} does not save it: swapped, the grid would still be a valid solution.`}`
+      }
+    })
+  };
 }
 
 /**
@@ -52,10 +93,28 @@ interface Rect {
   cells: [number, number, number, number]; // r1c1, r1c2, r2c1, r2c2
   x: number;
   y: number;
+  /** the corners' digits of the pair an earlier step took out (lacking rectangles only) */
+  missing: CellDigit[];
 }
 
-/** Rectangles spanning exactly two boxes where all four cells hold pair {x,y}. */
-function* rectangles(g: Grid): Generator<Rect> {
+/** whether a solved cell of the cell's row, column or box holds the digit */
+const placedNear = (g: Grid, cell: number, digit: number) =>
+  CELL_UNITS[cell].some((u) => UNITS[u].some((c) => c !== cell && g.values[c] === digit));
+
+/**
+ * Rectangles spanning exactly two boxes where all four cells hold pair
+ * {x,y}; with `lacking`, the ones where a corner has lost x or y to an
+ * earlier step instead, as HoDoKu takes them (UniquenessSolver
+ * findUniquenessForStartCell): one corner holds only x and y, every corner
+ * holds one of them at least, and no solved cell beside a corner holds x
+ * or y. The finders try these only where the rectangles of all four
+ * corners give nothing, so a step found before is the step found now.
+ */
+function* rectangles(g: Grid, lacking = false): Generator<Rect> {
+  if (lacking) {
+    yield* lackingRectangles(g);
+    return;
+  }
   for (let r1 = 0; r1 < 8; r1++) {
     for (let r2 = r1 + 1; r2 < 9; r2++) {
       const sameBand = Math.floor(r1 / 3) === Math.floor(r2 / 3);
@@ -75,7 +134,7 @@ function* rectangles(g: Grid): Generator<Rect> {
           const pairs = digitsOf(common);
           for (let i = 0; i < pairs.length; i++) {
             for (let j = i + 1; j < pairs.length; j++) {
-              yield { cells, x: pairs[i], y: pairs[j] };
+              yield { cells, x: pairs[i], y: pairs[j], missing: [] };
             }
           }
         }
@@ -84,8 +143,45 @@ function* rectangles(g: Grid): Generator<Rect> {
   }
 }
 
+function* lackingRectangles(g: Grid): Generator<Rect> {
+  for (let r1 = 0; r1 < 8; r1++) {
+    for (let r2 = r1 + 1; r2 < 9; r2++) {
+      const sameBand = Math.floor(r1 / 3) === Math.floor(r2 / 3);
+      for (let c1 = 0; c1 < 8; c1++) {
+        for (let c2 = c1 + 1; c2 < 9; c2++) {
+          const sameStack = Math.floor(c1 / 3) === Math.floor(c2 / 3);
+          if (sameBand === sameStack) continue;
+          const cells: [number, number, number, number] = [r1 * 9 + c1, r1 * 9 + c2, r2 * 9 + c1, r2 * 9 + c2];
+          if (cells.some((c) => g.values[c] !== 0)) continue;
+          // the pairs a corner holds alone
+          const pairs = [...new Set(cells.filter((c) => popcount(g.cands[c]) === 2).map((c) => g.cands[c]))].sort((a, b) => a - b);
+          for (const pairMask of pairs) {
+            const [x, y] = digitsOf(pairMask);
+            if (cells.some((c) => !(g.cands[c] & pairMask))) continue;
+            if (cells.every((c) => (g.cands[c] & pairMask) === pairMask)) continue; // a rectangle of all four corners
+            if (cells.some((c) => placedNear(g, c, x) || placedNear(g, c, y))) continue;
+            const missing = cells.flatMap((cell) => [x, y].filter((digit) => !(g.cands[cell] & bit(digit))).map((digit) => ({ cell, digit })));
+            yield { cells, x, y, missing };
+          }
+        }
+      }
+    }
+  }
+}
+
 export function findUniqueness(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6): Step | null {
-  for (const rect of rectangles(g)) {
+  for (const lacking of [false, true]) {
+    for (const rect of rectangles(g, lacking)) {
+      const step = uniquenessAt(g, type, rect);
+      if (step) return finish(g, step, rect);
+    }
+  }
+  return null;
+}
+
+/** the step of the given type on one rectangle, if it gives one */
+function uniquenessAt(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6, rect: Rect): Step | null {
+  {
     const { cells, x, y } = rect;
     const pairMask = bit(x) | bit(y);
     const exact = cells.filter((c) => g.cands[c] === pairMask);
@@ -125,14 +221,26 @@ export function findUniqueness(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6): Step | nul
           secondary: elims,
           labels: {
             primary: tr`the three corners holding only ${x}/${y}`,
-            secondary: tr`${x} and ${y} in the fourth corner: either would complete the deadly pattern`
+            secondary:
+              elims.length === 1
+                ? tr`${elims[0].digit} in the fourth corner: it would complete the deadly pattern`
+                : tr`${x} and ${y} in the fourth corner: either would complete the deadly pattern`
           },
           walk: {
             frames: [
               { text: tr`Three corners of a rectangle, ${named(exact)}, hold only ${x} and ${y}.`, show: ['primary'] },
-              { text: tr`The fourth corner, ${cellName(target)}, holds ${x} and ${y} as well, and other digits too.`, show: ['secondary'] }
+              {
+                text:
+                  elims.length === 1
+                    ? tr`The fourth corner, ${cellName(target)}, holds ${elims[0].digit} as well, and other digits too.`
+                    : tr`The fourth corner, ${cellName(target)}, holds ${x} and ${y} as well, and other digits too.`,
+                show: ['secondary']
+              }
             ],
-            lead: tr`If ${cellName(target)} were ${x} or ${y}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`
+            lead:
+              elims.length === 1
+                ? tr`If ${cellName(target)} were ${elims[0].digit}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`
+                : tr`If ${cellName(target)} were ${x} or ${y}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`
           },
           description: tr`Unique Rectangle Type 1: ${cellNames(cells)} would form a deadly pattern on ${x}/${y}; ${cellName(target)} cannot be ${x} or ${y}.`
         };
@@ -143,7 +251,7 @@ export function findUniqueness(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6): Step | nul
       const [e1, e2] = extra;
       const extras1 = g.cands[e1] & ~pairMask;
       const extras2 = g.cands[e2] & ~pairMask;
-      if (extras1 !== extras2 || popcount(extras1) !== 1) continue;
+      if (extras1 !== extras2 || popcount(extras1) !== 1) return null;
       const z = digitsOf(extras1)[0];
       const elims: CellDigit[] = [];
       for (let c = 0; c < 81; c++) {
@@ -170,7 +278,7 @@ export function findUniqueness(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6): Step | nul
           },
           walk: {
             frames: [
-              { text: floorAndRoof(x, y, exact, extra), show: ['primary'] },
+              { text: floorAndRoof(x, y, exact, extra, rect.missing), show: ['primary'] },
               { text: tr`Each of ${named(extra)} holds just one other digit, the same one: ${z}.`, show: ['secondary'] }
             ],
             lead: `${tr`If neither ${cellName(e1)} nor ${cellName(e2)} were ${z}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`} ${oneOfThemSees(z, extra, elims)}`
@@ -199,6 +307,8 @@ export function findUniqueness(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6): Step | nul
           )
         );
         if (confined === undefined) continue;
+        // in both roof cells (a rectangle with a missing candidate may lack it in one: a hidden single)
+        if (!(g.cands[e1] & bit(keep)) || !(g.cands[e2] & bit(keep))) continue;
         const elims = [e1, e2]
           .filter((c) => g.cands[c] & bit(kill))
           .map((cell) => ({ cell, digit: kill }));
@@ -219,7 +329,7 @@ export function findUniqueness(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6): Step | nul
             },
             walk: {
               frames: [
-                { text: floorAndRoof(x, y, exact, extra), show: ['primary'] },
+                { text: floorAndRoof(x, y, exact, extra, rect.missing), show: ['primary'] },
                 { text: tr`In ${unitName(confined)}, ${keep} is a candidate only in the roof, so ${cellName(e1)} or ${cellName(e2)} is ${keep}.`, show: ['secondary'] }
               ],
               lead: tr`If ${cellName(e1)} or ${cellName(e2)} were ${kill}, the other would be ${keep}, and all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`
@@ -296,7 +406,7 @@ function uniqueness3(g: Grid, rect: Rect, pairMask: number, extra: number[]): St
           },
           walk: {
             frames: [
-              { text: floorAndRoof(x, y, floor, [e1, e2]), show: ['primary'] },
+              { text: floorAndRoof(x, y, floor, [e1, e2], rect.missing), show: ['primary'] },
               {
                 text:
                   k === 1
@@ -358,7 +468,9 @@ function uniqueness5(
     walk: {
       frames: [
         {
-          text: tr`${rect.x} and ${rect.y} are candidates in all four corners of the rectangle: ${named(exact)} holds only these two, and ${named(extra)} hold other digits too.`,
+          text: rect.missing.length
+            ? tr`${rect.x} and ${rect.y} are candidates in the rectangle's corners, though ${lostClause(rect.missing)}: ${named(exact)} holds only these two, and ${named(extra)} hold other digits too.`
+            : tr`${rect.x} and ${rect.y} are candidates in all four corners of the rectangle: ${named(exact)} holds only these two, and ${named(extra)} hold other digits too.`,
           show: ['primary']
         },
         { text: tr`Each of ${named(extra)} holds just one other digit, the same one: ${z}.`, show: ['secondary'] }
@@ -419,7 +531,7 @@ function uniqueness6(
       },
       walk: {
         frames: [
-          { text: floorAndRoof(rect.x, rect.y, exact, extra), show: ['primary'] },
+          { text: floorAndRoof(rect.x, rect.y, exact, extra, rect.missing), show: ['primary'] },
           {
             text: rowsStrong
               ? tr`Rows ${a + 1} and ${b + 1} have ${d} only in the rectangle, so their two ${d}s lie on the same diagonal.`
@@ -442,7 +554,18 @@ function uniqueness6(
  * rectangle in the opposite corner's row and column, that corner cannot be x.
  */
 export function findHiddenRectangle(g: Grid): Step | null {
-  for (const rect of rectangles(g)) {
+  for (const lacking of [false, true]) {
+    for (const rect of rectangles(g, lacking)) {
+      const step = hiddenRectangleAt(g, rect);
+      if (step) return finish(g, step, rect);
+    }
+  }
+  return null;
+}
+
+/** the Hidden Rectangle one rectangle gives, if any */
+function hiddenRectangleAt(g: Grid, rect: Rect): Step | null {
+  {
     const { cells, x, y } = rect;
     const pairMask = bit(x) | bit(y);
     // corners: [0]=r1c1 [1]=r1c2 [2]=r2c1 [3]=r2c2; diagonals (0,3) and (1,2)
@@ -470,6 +593,9 @@ export function findHiddenRectangle(g: Grid): Step | null {
         );
         if (!rowConfined || !colConfined) continue;
         if (!(g.cands[B] & bit(weak))) continue;
+        // its two places in each, a rectangle with a missing candidate's too:
+        // with one, B would be that digit, a hidden single, and no rectangle's
+        if (!(g.cands[B] & sb) || !(g.cands[rowMate] & sb) || !(g.cands[colMate] & sb)) continue;
         // the rectangle; the strong digit in B's row and column, which lies
         // there only in the rectangle, also in its own colour with that row
         // and column, from the frame that shows that colour
@@ -490,7 +616,12 @@ export function findHiddenRectangle(g: Grid): Step | null {
           },
           walk: {
             frames: [
-              { text: tr`${x} and ${y} are candidates in all four corners of the rectangle, and ${cellName(A)} holds only these two.`, show: ['primary'] },
+              {
+                text: rect.missing.length
+                  ? tr`${x} and ${y} are candidates in the rectangle's corners, though ${lostClause(rect.missing)}, and ${cellName(A)} holds only these two.`
+                  : tr`${x} and ${y} are candidates in all four corners of the rectangle, and ${cellName(A)} holds only these two.`,
+                show: ['primary']
+              },
               {
                 text: tr`In ${unitName(rowOf(B))} and in ${unitName(9 + colOf(B))}, which cross at ${cellName(B)}, ${strong} is a candidate only in the rectangle.`,
                 show: ['secondary']

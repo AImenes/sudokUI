@@ -1632,7 +1632,7 @@ const fr: LearnLocale = {
         "rectangle interdit",
         "test d’unicité"
       ],
-      "definition": "Quatre cases sans chiffre donné, sur deux lignes, deux colonnes et deux blocs, qui partagent les deux mêmes candidats. Avec seulement ces deux chiffres dans les quatre cases, ce serait un motif mortel, donc au moins un candidat supplémentaire du rectangle est vrai."
+      "definition": "Quatre cases sans chiffre donné, sur deux lignes, deux colonnes et deux blocs, qui partagent les deux mêmes candidats. Avec seulement ces deux chiffres dans les quatre cases, ce serait un motif mortel, donc au moins un candidat supplémentaire du rectangle est vrai. Un coin qui a déjà perdu l’un des deux chiffres à une étape précédente compte quand même : une fois les chiffres échangés, la grille resterait une solution valide."
     },
     "corner": {
       "term": "coin",

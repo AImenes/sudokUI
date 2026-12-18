@@ -649,7 +649,8 @@ and a few others, 181 steps in all.
 The 181 steps the finders still miss fall into four kinds. None was
 changed tonight: the first two need the owner's decision.
 
-1. **Uniqueness with a missing candidate (64 steps).** Every one of the
+1. **Uniqueness with a missing candidate (64 steps; closed the same day,
+   below).** Every one of the
    36 Hidden Rectangle misses, all 19 Uniqueness Test 4 misses, the 4
    Uniqueness Test 1 misses and 5 of the 9 Uniqueness Test 3 misses are
    rectangles where a corner has already lost one of the two digits to an
@@ -672,6 +673,78 @@ changed tonight: the first two need the owner's decision.
    6 3, Test 2 1).
    sudokUI's Multi Colors asks for clusters of 3 cells or more; HoDoKu's
    take 2.
+
+## The owner's decisions of 18 December 2026
+
+The two open gaps of "What is left, and why", and the uniqueness setting:
+
+1. **Rectangles with a missing candidate: allowed**, as HoDoKu allows
+   them. Where a corner has lost one of the two digits to an earlier step,
+   the uniqueness techniques still apply: the swapped grid would still be
+   a valid solution, so the pattern cannot form. The hints and the Learn
+   pages say so.
+2. **Bigger almost locked sets: allowed, as a fallback.** The ALS finders
+   look among sets of up to 4 cells first, as before; only where they find
+   nothing do they look among sets of up to 7 cells, as HoDoKu does. Where
+   a small set exists, the hint is the one it always was.
+3. **The rating is the puzzle's, the same for every player.** The
+   setting "Use uniqueness in hints" changes the hints and the practice
+   credit only, no longer the rating the header, the share picture and the
+   records show. A player without uniqueness is given, for a level, only
+   puzzles whose level is the same with uniqueness and without it.
+
+## Step 1 again: rectangles with a missing candidate (18 December 2026)
+
+The owner's first decision of the day, done. The rectangle finders
+(Unique Rectangle Types 1 to 6 and Hidden Rectangle, in
+src/engine/techniques/uniqueness.ts) look first at rectangles whose four
+corners hold both digits, as before. Only where those give nothing do
+they look at rectangles where a corner has lost one of the two to an
+earlier step, as HoDoKu does (UniquenessSolver
+findUniquenessForStartCell): one corner holds only the two digits, every
+corner holds one of them at least, and no solved cell in a corner's row,
+column or box holds a missing digit. That last rule matters. A digit a
+solved cell rules out would make the swap break a house, so there would
+be no second solution and no argument. Two rules keep each hint's own
+argument whole: a Hidden Rectangle needs its key digit in both its row
+partner and its column partner, and a Type 4 needs its locked digit in
+both roof cells. Without them the cell in question would be a hidden
+single, and the step would be true for another reason than the one it
+gives.
+
+**The hint.** The walk names the corner that has lost a digit ("7 and 8
+are candidates in the rectangle's corners, though r6c1 has already lost
+its 7") and ends on why that does not save it: "swapped, the grid would
+still be a valid solution". The marks are drawn only on candidates the
+board has; the missing digit is not drawn (a follow-up: a mark for a
+candidate that is gone). The glossary's "unique rectangle" says the same
+in one sentence. All of it is in the five languages.
+
+**How it is proven.**
+
+- At HoDoKu's positions, every miss of these finders that comes from a
+  missing candidate is found now: all 36 Hidden Rectangle, 19 Type 4, 4
+  Type 1, 3 Type 6 and 1 Type 2 misses, and 5 of the 9 Type 3 misses
+  (tests/hodokuMisses.test.ts). The other 4 Type 3 misses are a form of
+  Type 3 sudokUI does not have. 35 of the 36 Hidden Rectangles remove
+  exactly what HoDoKu removed, and every one of the others.
+- Over HoDoKu's 20,657 positions the seven finders never removed a true
+  candidate (scripts/hodoku-soundness.ts).
+- tests/uniquenessWalk.test.ts works each walk out from the grid alone,
+  now with the missing corners, and checks that every missing digit was
+  lost to an earlier step.
+
+**What it measures.** On the batch of 2,472 puzzles: the finders fire at
+20,406 of HoDoKu's 20,519 steps (99.4%, from 99.1%); levels agree at
+2,380 (96.3%, from 95.9%) with HoDoKu's techniques only and at 2,140
+(86.6%, from 86.2%) as the app rates; scores within 50 at 1,885 (76.3%,
+from 75.1%).
+
+**What moved.** One Sashimi Swordfish and one Grouped X-Cycles practice
+puzzle no longer needed their technique cleanly and were dropped (11 left
+in each); two seeds dropped and one moved into Extreme. The Sashimi
+Swordfish example has a new puzzle, and the Multi Colors example moved
+two steps on. One test position was kept as it was before.
 
 ## For the owner's next HoDoKu run (18 December 2026)
 

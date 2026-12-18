@@ -7149,100 +7149,130 @@
   }
  },
  "SASHIMI_SWORDFISH": {
-  "puzzle": "..8.......2...9.411...3...9.4...3..7.3.245.6.8..9...5.9...5...445.8...7.......5..",
-  "stepIndex": 38,
-  "values": "698421735325009841174538629540083207730245068802907453900052304453806072200304506",
+  "puzzle": "...653.....6...38..35..4.9....14..7...8...6...9..86....6.9..23..13...9.....435...",
+  "stepIndex": 34,
+  "values": "000653420406091385035804096652149873348500619090386542564910230013060954000435060",
   "cands": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   96,
-   96,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   289,
-   33,
-   0,
-   0,
-   0,
-   257,
-   0,
-   0,
-   0,
-   257,
-   0,
-   0,
-   0,
-   257,
-   0,
-   0,
-   0,
-   33,
-   0,
-   0,
-   33,
-   0,
-   0,
-   0,
-   0,
-   0,
-   160,
-   97,
-   65,
-   0,
-   0,
-   0,
-   129,
-   0,
-   0,
-   0,
-   0,
-   0,
-   257,
-   0,
-   257,
-   0,
-   0,
-   0,
-   129,
-   65,
-   0,
+   385,
+   192,
    321,
    0,
    0,
-   385,
-   0
+   0,
+   0,
+   0,
+   65,
+   0,
+   66,
+   0,
+   66,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   66,
+   0,
+   65,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   66,
+   66,
+   0,
+   0,
+   0,
+   65,
+   0,
+   65,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   192,
+   0,
+   0,
+   192,
+   192,
+   0,
+   0,
+   66,
+   0,
+   194,
+   0,
+   0,
+   0,
+   386,
+   194,
+   320,
+   0,
+   0,
+   0,
+   65,
+   0,
+   193
   ],
   "earlier": [
    {
-    "step": 37,
-    "tech": "TWO_STRING_KITE",
+    "step": 30,
+    "tech": "LOCKED_CANDIDATES_1",
     "removed": [
      {
-      "cell": 55,
-      "digit": 1
+      "cell": 63,
+      "digit": 2
+     }
+    ]
+   },
+   {
+    "step": 31,
+    "tech": "EMPTY_RECTANGLE",
+    "removed": [
+     {
+      "cell": 18,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 32,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 0,
+      "digit": 7
+     }
+    ]
+   },
+   {
+    "step": 33,
+    "tech": "W_WING",
+    "removed": [
+     {
+      "cell": 72,
+      "digit": 7
      }
     ]
    }
@@ -7252,57 +7282,57 @@
    "placements": [],
    "eliminations": [
     {
-     "cell": 29,
-     "digit": 1
+     "cell": 78,
+     "digit": 7
     }
    ],
    "primary": [
     {
-     "cell": 38,
-     "digit": 1
+     "cell": 22,
+     "digit": 7
     },
     {
-     "cell": 42,
-     "digit": 1
+     "cell": 24,
+     "digit": 7
     },
     {
-     "cell": 49,
-     "digit": 1
+     "cell": 40,
+     "digit": 7
     },
     {
-     "cell": 67,
-     "digit": 1
+     "cell": 41,
+     "digit": 7
     },
     {
-     "cell": 69,
-     "digit": 1
+     "cell": 59,
+     "digit": 7
     }
    ],
    "fins": [
     {
-     "cell": 46,
-     "digit": 1
+     "cell": 62,
+     "digit": 7
     }
    ],
    "units": [
+    {
+     "unit": 2,
+     "role": "primary"
+    },
     {
      "unit": 4,
      "role": "primary"
     },
     {
-     "unit": 5,
+     "unit": 6,
      "role": "primary"
-    },
-    {
-     "unit": 7,
-     "role": "primary"
-    },
-    {
-     "unit": 11,
-     "role": "secondary"
     },
     {
      "unit": 13,
+     "role": "secondary"
+    },
+    {
+     "unit": 14,
      "role": "secondary"
     },
     {
@@ -7310,46 +7340,46 @@
      "role": "secondary"
     },
     {
-     "unit": 21,
+     "unit": 26,
      "role": "fin"
     }
    ],
    "labels": {
-    "primary": "base rows: the 1s of the fish",
-    "secondary": "cover columns: where the base rows put their 1s if the fin is false",
-    "fins": "fin: a 1 of the base rows outside the fish",
-    "finBox": "the fin's box: if the fin is true, no other cell here can be 1"
+    "primary": "base rows: the 7s of the fish",
+    "secondary": "cover columns: where the base rows put their 7s if the fin is false",
+    "fins": "fin: a 7 of the base rows outside the fish",
+    "finBox": "the fin's box: if the fin is true, no other cell here can be 7"
    },
    "walk": {
     "frames": [
      {
-      "text": "In rows 5, 6 and 8, the 1s lie in r5c3, r5c7, r6c5, r8c5 and r8c7, and in one more cell.",
+      "text": "In rows 3, 5 and 7, the 7s lie in r3c5, r3c7, r5c5, r5c6 and r7c6, and in one more cell.",
       "show": [
        "primary"
       ]
      },
      {
-      "text": "The only other 1 in rows 5, 6 and 8 is r6c2: the fin.",
+      "text": "The only other 7 in rows 3, 5 and 7 is r7c9: the fin.",
       "show": [
        "fins"
       ]
      },
      {
-      "text": "Row 6 has only one 1 in columns 3, 5 and 7, in r6c5: the fin r6c2 stands in for a second 1. If the fin is false, rows 5, 6 and 8 put their 1s in columns 3, 5 and 7, one in each, so no other cell of those columns can be 1.",
+      "text": "Row 7 has only one 7 in columns 5, 6 and 7, in r7c6: the fin r7c9 stands in for a second 7. If the fin is false, rows 3, 5 and 7 put their 7s in columns 5, 6 and 7, one in each, so no other cell of those columns can be 7.",
       "show": [
        "secondary"
       ]
      },
      {
-      "text": "If the fin is true, it is the 1 of box 4, so no other cell of box 4 can be 1.",
+      "text": "If the fin is true, it is the 7 of box 9, so no other cell of box 9 can be 7.",
       "show": [
        "finBox"
       ]
      }
     ],
-    "lead": "r4c3 is in column 3 and in box 4, so it cannot be 1 either way."
+    "lead": "r9c7 is in column 7 and in box 9, so it cannot be 7 either way."
    },
-   "description": "Sashimi Swordfish on 1: in rows 5, 6 and 8, the 1s lie in columns 3, 5 and 7 (r5c3, r5c7, r6c5, r8c5, r8c7) except for the fin r6c2. Either the fin is false and the fish holds, or the fin is true; a 1 that sees every fin and lies in the cover columns outside the base is false both ways."
+   "description": "Sashimi Swordfish on 7: in rows 3, 5 and 7, the 7s lie in columns 5, 6 and 7 (r3c5, r3c7, r5c5, r5c6, r7c6) except for the fin r7c9. Either the fin is false and the fish holds, or the fin is true; a 7 that sees every fin and lies in the cover columns outside the base is false both ways."
   }
  },
  "FINNED_JELLYFISH": {
@@ -8473,7 +8503,7 @@
  },
  "MULTI_COLORS": {
   "puzzle": ".5.8.4.......73.1.......9.89.....4...7.9.2.35..1...27..........7...8...4.8..597..",
-  "stepIndex": 25,
+  "stepIndex": 27,
   "values": "150894307000073510007000948920000480070902035001008279010000800700080004080059700",
   "cands": [
    0,
@@ -8498,7 +8528,7 @@
    36,
    0,
    49,
-   35,
+   3,
    49,
    0,
    0,
@@ -8506,7 +8536,7 @@
    0,
    0,
    52,
-   117,
+   85,
    37,
    80,
    0,
@@ -8534,7 +8564,7 @@
    0,
    316,
    108,
-   46,
+   14,
    96,
    0,
    272,
@@ -8716,6 +8746,30 @@
      {
       "cell": 38,
       "digit": 4
+     }
+    ]
+   },
+   {
+    "step": 25,
+    "tech": "HIDDEN_RECTANGLE",
+    "removed": [
+     {
+      "cell": 30,
+      "digit": 6
+     }
+    ]
+   },
+   {
+    "step": 26,
+    "tech": "LOCKED_CANDIDATES_1",
+    "removed": [
+     {
+      "cell": 22,
+      "digit": 6
+     },
+     {
+      "cell": 58,
+      "digit": 6
      }
     ]
    }

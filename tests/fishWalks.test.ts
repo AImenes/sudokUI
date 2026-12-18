@@ -310,11 +310,11 @@ describe('the fish walk in their own sentences (H1)', () => {
           'r9c6 is in row 9 and in box 8, so it cannot be 1 either way. So 1 is removed from r9c6.'
         ],
         SASHIMI_SWORDFISH: [
-          'In rows 5, 6 and 8, the 1s lie in r5c3, r5c7, r6c5, r8c5 and r8c7, and in one more cell.',
-          'The only other 1 in rows 5, 6 and 8 is r6c2: the fin.',
-          'Row 6 has only one 1 in columns 3, 5 and 7, in r6c5: the fin r6c2 stands in for a second 1. If the fin is false, rows 5, 6 and 8 put their 1s in columns 3, 5 and 7, one in each, so no other cell of those columns can be 1.',
-          'If the fin is true, it is the 1 of box 4, so no other cell of box 4 can be 1.',
-          'r4c3 is in column 3 and in box 4, so it cannot be 1 either way. So 1 is removed from r4c3.'
+          'In rows 3, 5 and 7, the 7s lie in r3c5, r3c7, r5c5, r5c6 and r7c6, and in one more cell.',
+          'The only other 7 in rows 3, 5 and 7 is r7c9: the fin.',
+          'Row 7 has only one 7 in columns 5, 6 and 7, in r7c6: the fin r7c9 stands in for a second 7. If the fin is false, rows 3, 5 and 7 put their 7s in columns 5, 6 and 7, one in each, so no other cell of those columns can be 7.',
+          'If the fin is true, it is the 7 of box 9, so no other cell of box 9 can be 7.',
+          'r9c7 is in column 7 and in box 9, so it cannot be 7 either way. So 7 is removed from r9c7.'
         ]
       },
       nb: {
@@ -338,11 +338,11 @@ describe('the fish walk in their own sentences (H1)', () => {
           'r9c6 ligger i rad 9 og i boks 8, så den kan ikke være 1 uansett. Så fjernes 1 fra r9c6.'
         ],
         SASHIMI_SWORDFISH: [
-          'I radene 5, 6 og 8 står 1-erne i r5c3, r5c7, r6c5, r8c5 og r8c7, og i én rute til.',
-          'Den eneste andre 1-eren i radene 5, 6 og 8 er r6c2: finnen.',
-          'Rad 6 har bare én 1-er i kolonnene 3, 5 og 7, i r6c5: finnen r6c2 står i stedet for en 1-er til. Hvis finnen er usann, setter radene 5, 6 og 8 sine 1-ere i kolonnene 3, 5 og 7, én i hver, så ingen annen rute i disse kolonnene kan være 1.',
-          'Hvis finnen er sann, er den 1-eren i boks 4, så ingen annen rute i boks 4 kan være 1.',
-          'r4c3 ligger i kolonne 3 og i boks 4, så den kan ikke være 1 uansett. Så fjernes 1 fra r4c3.'
+          'I radene 3, 5 og 7 står 7-erne i r3c5, r3c7, r5c5, r5c6 og r7c6, og i én rute til.',
+          'Den eneste andre 7-eren i radene 3, 5 og 7 er r7c9: finnen.',
+          'Rad 7 har bare én 7-er i kolonnene 5, 6 og 7, i r7c6: finnen r7c9 står i stedet for en 7-er til. Hvis finnen er usann, setter radene 3, 5 og 7 sine 7-ere i kolonnene 5, 6 og 7, én i hver, så ingen annen rute i disse kolonnene kan være 7.',
+          'Hvis finnen er sann, er den 7-eren i boks 9, så ingen annen rute i boks 9 kan være 7.',
+          'r9c7 ligger i kolonne 7 og i boks 9, så den kan ikke være 7 uansett. Så fjernes 7 fra r9c7.'
         ]
       },
       es: {
@@ -366,11 +366,11 @@ describe('the fish walk in their own sentences (H1)', () => {
           'r9c6 está en la fila 9 y en la caja 8, así que no puede ser 1 en ningún caso. Por tanto, se elimina el 1 de r9c6.'
         ],
         SASHIMI_SWORDFISH: [
-          'En las filas 5, 6 y 8, los 1 están en r5c3, r5c7, r6c5, r8c5 y r8c7, y en una casilla más.',
-          'El único otro 1 de las filas 5, 6 y 8 es r6c2: la aleta.',
-          'La fila 6 solo tiene un 1 en las columnas 3, 5 y 7, en r6c5: la aleta r6c2 hace las veces de un segundo 1. Si la aleta es falsa, las filas 5, 6 y 8 ponen sus 1 en las columnas 3, 5 y 7, uno en cada una, así que ninguna otra casilla de esas columnas puede ser 1.',
-          'Si la aleta es verdadera, es el 1 de la caja 4, así que ninguna otra casilla de la caja 4 puede ser 1.',
-          'r4c3 está en la columna 3 y en la caja 4, así que no puede ser 1 en ningún caso. Por tanto, se elimina el 1 de r4c3.'
+          'En las filas 3, 5 y 7, los 7 están en r3c5, r3c7, r5c5, r5c6 y r7c6, y en una casilla más.',
+          'El único otro 7 de las filas 3, 5 y 7 es r7c9: la aleta.',
+          'La fila 7 solo tiene un 7 en las columnas 5, 6 y 7, en r7c6: la aleta r7c9 hace las veces de un segundo 7. Si la aleta es falsa, las filas 3, 5 y 7 ponen sus 7 en las columnas 5, 6 y 7, uno en cada una, así que ninguna otra casilla de esas columnas puede ser 7.',
+          'Si la aleta es verdadera, es el 7 de la caja 9, así que ninguna otra casilla de la caja 9 puede ser 7.',
+          'r9c7 está en la columna 7 y en la caja 9, así que no puede ser 7 en ningún caso. Por tanto, se elimina el 7 de r9c7.'
         ]
       }
     };

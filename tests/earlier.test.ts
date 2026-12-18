@@ -95,10 +95,11 @@ describe("a worked example names the candidates earlier steps removed", () => {
         expect(piecesText(line.line, LT[lang].techName), `${tech} ${lang}`).toMatch(/^\S.*\.$/);
       }
     }
-    // a long list: the Multi Colors example names its first Naked Pair removal and folds 24 more
+    // a long list: the Multi Colors example names its first Naked Pair removal and folds 27 more
+    // (24 until rectangles with a missing candidate, 18 December 2026, added two steps before it)
     const multi = earlierLine(EXAMPLES.MULTI_COLORS!.earlier, LT.en)!;
     expect(piecesText(multi.line, LT.en.techName)).toBe('Earlier steps already removed 1 from r8c4 (Naked Pair).');
-    expect(multi.more).toBe(24);
+    expect(multi.more).toBe(27);
     expect(piecesText(multi.rest[1], LT.en.techName)).toBe('1 from r4c6, 2 from r9c4, 6 from r4c6 and r9c4 (Remote Pair)');
     // digits gone from the same cells go together
     expect(piecesText(earlierLine(EXAMPLES.HIDDEN_TRIPLE!.earlier, LT.en)!.line, LT.en.techName)).toBe(
@@ -143,9 +144,9 @@ describe("a worked example names the candidates earlier steps removed", () => {
     for (const lang of ['', 'nb/', 'es/']) expect(pages.get(`${lang}learn/x-wing/index.html`), lang).not.toContain('class="earlier"');
     // the fold
     const multi = pages.get('learn/multi-colors/index.html')!;
-    expect(multi).toContain('<details class="earlier"><summary>and 24 more</summary><ul><li>');
-    expect(pages.get('nb/learn/multi-colors/index.html')).toContain('<summary>og 24 til</summary>');
-    expect(pages.get('es/learn/multi-colors/index.html')).toContain('<summary>y 24 más</summary>');
+    expect(multi).toContain('<details class="earlier"><summary>and 27 more</summary><ul><li>');
+    expect(pages.get('nb/learn/multi-colors/index.html')).toContain('<summary>og 27 til</summary>');
+    expect(pages.get('es/learn/multi-colors/index.html')).toContain('<summary>y 27 más</summary>');
   });
 
   it('on the diagram: each such candidate faint and struck through in its own spot, and nothing else', () => {

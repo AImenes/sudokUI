@@ -1740,7 +1740,7 @@ const de: LearnLocale = {
         "Eindeutigkeitstest",
         "Ausschluss-Rechteck"
       ],
-      "definition": "Vier Felder, keines davon eine Vorgabe, in zwei Zeilen, zwei Spalten und zwei Blöcken, mit denselben zwei Kandidaten. Stünden in allen vieren nur diese zwei Ziffern, wäre es ein tödliches Muster, also ist mindestens ein Zusatzkandidat im Rechteck wahr."
+      "definition": "Vier Felder, keines davon eine Vorgabe, in zwei Zeilen, zwei Spalten und zwei Blöcken, mit denselben zwei Kandidaten. Stünden in allen vieren nur diese zwei Ziffern, wäre es ein tödliches Muster, also ist mindestens ein Zusatzkandidat im Rechteck wahr. Eine Ecke, die eine der beiden Ziffern schon in einem früheren Schritt verloren hat, zählt trotzdem: Mit vertauschten Ziffern wäre das Spielfeld immer noch eine gültige Lösung."
     },
     "corner": {
       "term": "Ecke",
