@@ -353,6 +353,155 @@ export class Tabling {
     return [...this.steps].sort(compareTablingSteps)[0];
   }
 
+  /**
+   * TablingSolver.getForcingChains (chains only, with group nodes): the step
+   * HoDoKu takes. Its TablingComparator puts a step that sets a cell first,
+   * the lowest cell first; every other step removes one candidate, the
+   * lowest (cell · 10 + digit) first. Equal steps differ only in their
+   * chains, so the step taken is fixed by what the tables conclude, and the
+   * chains need not be rebuilt.
+   */
+  forcingChain(s: HodokuSudoku): RaterStep | null {
+    this.s = s;
+    this.withGroupNodes = true;
+    this.fillTables();
+    this.fillTablesWithGroupNodes();
+    this.expandTables(this.onTable);
+    this.expandTables(this.offTable);
+    let setCell = -1;
+    let setDigit = 0;
+    let del = -1;
+    const place = (cell: number, d: number) => {
+      if (setCell === -1 || cell < setCell) {
+        setCell = cell;
+        setDigit = d;
+      }
+    };
+    const remove = (cell: number, d: number) => {
+      if (del === -1 || cell * 10 + d < del) del = cell * 10 + d;
+    };
+    for (let i = 0; i < 810; i++) {
+      this.checkOneChain(this.onTable[i], place, remove);
+      this.checkOneChain(this.offTable[i], place, remove);
+    }
+    for (let i = 0; i < 810; i++) this.checkTwoChains(this.onTable[i], this.offTable[i], place, remove);
+    this.checkAllChainsForHouses(place, remove);
+    if (setCell !== -1) return { type: 'FORCING_CHAIN', place: [[setCell, setDigit]], elim: [] };
+    if (del !== -1) return { type: 'FORCING_CHAIN', place: [], elim: [[Math.floor(del / 10), del % 10]] };
+    return null;
+  }
+
+  private onHas(t: TableEntry, d: number, cell: number): boolean {
+    return t.onSets[d * 81 + cell] === 1;
+  }
+  private offHas(t: TableEntry, d: number, cell: number): boolean {
+    return t.offSets[d * 81 + cell] === 1;
+  }
+
+  /** TablingSolver.checkOneChain: the premise leads to a contradiction, so it is false */
+  private checkOneChain(t: TableEntry, place: (c: number, d: number) => void, remove: (c: number, d: number) => void) {
+    if (t.index === 0) return;
+    const cell0 = t.cellIndex(0);
+    const cand0 = t.candidate(0);
+    const isOn = t.isStrong(0);
+    if (this.contradiction(t, cell0, cand0, isOn)) {
+      if (isOn) remove(cell0, cand0);
+      else place(cell0, cand0);
+    }
+  }
+
+  private contradiction(t: TableEntry, cell0: number, cand0: number, isOn: boolean): boolean {
+    const { s } = this;
+    // the premise itself turned the other way
+    if (isOn ? this.offHas(t, cand0, cell0) : this.onHas(t, cand0, cell0)) return true;
+    // a candidate both on and off
+    for (let d = 1; d <= 9; d++)
+      for (let c = 0; c < 81; c++) if (this.onHas(t, d, c) && this.offHas(t, d, c)) return true;
+    // two digits on in one cell
+    for (let c = 0; c < 81; c++) {
+      let n = 0;
+      for (let d = 1; d <= 9; d++) if (this.onHas(t, d, c)) n++;
+      if (n > 1) return true;
+    }
+    // a digit on twice in a house (checkHouseSet)
+    for (let d = 1; d <= 9; d++)
+      for (const house of UNITS) {
+        let n = 0;
+        for (const c of house) if (this.onHas(t, d, c)) n++;
+        if (n > 1) return true;
+      }
+    // an empty cell with every candidate off
+    for (let c = 0; c < 81; c++) {
+      if (s.values[c] !== 0) continue;
+      let all = true;
+      for (let d = 1; d <= 9 && all; d++) if (this.cand(c, d) && !this.offHas(t, d, c)) all = false;
+      if (!all) continue;
+      let anyOn = false;
+      for (let d = 1; d <= 9; d++) if (this.onHas(t, d, c)) anyOn = true;
+      if (!anyOn) return true;
+    }
+    // a house where every cell the digit is allowed in is off (checkHouseDel)
+    const allowed = this.allowed();
+    for (let d = 1; d <= 9; d++)
+      for (const house of UNITS) {
+        const cells = house.filter((c) => allowed[d][c]);
+        if (cells.length && cells.every((c) => this.offHas(t, d, c))) return true;
+      }
+    return false;
+  }
+
+  /** SudokuStepFinder.getCandidatesAllowed for the current grid */
+  private allowedCache: { s: HodokuSudoku; version: number; sets: Uint8Array[] } | null = null;
+  private allowed(): Uint8Array[] {
+    const { s } = this;
+    if (this.allowedCache && this.allowedCache.s === s && this.allowedCache.version === s.version)
+      return this.allowedCache.sets;
+    const sets = Array.from({ length: 10 }, () => new Uint8Array(81));
+    for (let d = 1; d <= 9; d++) for (let c = 0; c < 81; c++) sets[d][c] = s.values[c] === 0 ? 1 : 0;
+    for (let c = 0; c < 81; c++) if (s.values[c] !== 0) for (const p of PEERS[c]) sets[s.values[c]][p] = 0;
+    this.allowedCache = { s, version: s.version, sets };
+    return sets;
+  }
+
+  /** TablingSolver.checkTwoChains: what a candidate on and off both imply */
+  private checkTwoChains(
+    on: TableEntry,
+    off: TableEntry,
+    place: (c: number, d: number) => void,
+    remove: (c: number, d: number) => void
+  ) {
+    if (on.index === 0 || off.index === 0) return;
+    const cell0 = on.cellIndex(0);
+    for (let d = 1; d <= 9; d++)
+      for (let c = 0; c < 81; c++) {
+        if (c === cell0) continue;
+        if (this.onHas(on, d, c) && this.onHas(off, d, c)) place(c, d);
+        if (this.offHas(on, d, c) && this.offHas(off, d, c)) remove(c, d);
+      }
+  }
+
+  /** TablingSolver.checkAllChainsForHouse: what every candidate of a cell, or every place of a digit in a house, implies */
+  private checkAllChainsForHouses(place: (c: number, d: number) => void, remove: (c: number, d: number) => void) {
+    const { s } = this;
+    const lists: TableEntry[][] = [];
+    for (let c = 0; c < 81; c++) {
+      if (s.values[c] !== 0) continue;
+      lists.push(this.candsOf(c).map((d) => this.onTable[c * 10 + d]));
+    }
+    for (const base of [0, 9, 18])
+      for (let h = 0; h < 9; h++)
+        for (let d = 1; d <= 9; d++) {
+          const cells = UNITS[base + h].filter((c) => this.cand(c, d)).sort((a, b) => a - b);
+          if (cells.length) lists.push(cells.map((c) => this.onTable[c * 10 + d]));
+        }
+    for (const list of lists)
+      for (let d = 1; d <= 9; d++)
+        for (let c = 0; c < 81; c++) {
+          if (list.every((t) => this.onHas(t, d, c))) place(c, d);
+          if (list.every((t) => this.offHas(t, d, c))) remove(c, d);
+        }
+  }
+
   /** TablingSolver.fillTables, chainsOnly: the direct implications of each candidate on and off */
   private fillTables(): void {
     const { s } = this;
@@ -749,6 +898,11 @@ export class Tabling {
 const shared = new Tabling();
 
 /** TablingSolver.getStep for NICE_LOOP and GROUPED_NICE_LOOP: the first step after sorting */
+/** TablingSolver.getStep for FORCING_CHAIN */
+export function findForcingChain(s: HodokuSudoku): RaterStep | null {
+  return shared.forcingChain(s);
+}
+
 export function findNiceLoop(s: HodokuSudoku, type: 'NICE_LOOP' | 'GROUPED_NICE_LOOP'): RaterStep | null {
   const step = shared.niceLoops(s, type === 'GROUPED_NICE_LOOP');
   return step ? { type, place: [], elim: step.elim } : null;

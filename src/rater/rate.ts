@@ -27,7 +27,7 @@ import {
   type RaterStep
 } from './simpleSolver';
 import { findChain } from './chainSolver';
-import { findNiceLoop } from './tablingSolver';
+import { findNiceLoop, findForcingChain } from './tablingSolver';
 import { findWing, findWWing } from './wingSolver';
 import { findSkyscraper, findTwoStringKite, findEmptyRectangle } from './singleDigitSolver';
 import { findSueDeCoq } from './sueDeCoqSolver';
@@ -143,6 +143,8 @@ export function findRaterStep(s: HodokuSudoku, type: string, solution: ArrayLike
       return findWing(s, true);
     case 'W_WING':
       return findWWing(s);
+    case 'FORCING_CHAIN':
+      return findForcingChain(s);
     case 'NICE_LOOP':
     case 'GROUPED_NICE_LOOP':
       return findNiceLoop(s, type);

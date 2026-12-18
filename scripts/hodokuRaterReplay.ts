@@ -106,7 +106,8 @@ export const PORTED = new Set([
   'FRANKEN_X_WING',
   'FRANKEN_SWORDFISH',
   'FINNED_FRANKEN_X_WING',
-  'FINNED_FRANKEN_SWORDFISH'
+  'FINNED_FRANKEN_SWORDFISH',
+  'FORCING_CHAIN'
 ]);
 
 export interface PortedMismatch {

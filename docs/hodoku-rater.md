@@ -22,17 +22,20 @@ anywhere can be picked up from the last part pushed.
 | 3b' | HoDoKu's tabling (`TablingSolver`): Nice Loop/AIC | done, 18 December |
 | 3b'' | Grouped Nice Loop/AIC: HoDoKu's group nodes in the same tables | done, 18 December |
 | 3c | The other families still on sudokUI's finders, by how often they part: wings (`WingSolver`), single-digit patterns (`SingleDigitPatternSolver`), Sue de Coq (`MiscellaneousSolver`), uniqueness (`UniquenessSolver`), Multi Colors (`ColoringSolver`), ALS (`AlsSolver`), fish (`FishSolver`) | next |
-| 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
+| 4 | HoDoKu's Forcing Chain (done, 18 December) and Forcing Net (next) | Forcing Chain done |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3c, every technique but the Forcing Chain and Net ported):
+Where the rater stands (18 December, after part 4's Forcing Chain; only HoDoKu's Forcing Net left):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
-| HoDoKu's level | 100.0% | 100.0% (9,997, after colouring) | 99% |
-| HoDoKu's exact score | 98.1% | 98.4% (after colouring) | 95% |
-| Within 50 | 98.2% | 98.7% (after colouring) | |
-| HoDoKu's path, step for step | 98.1% | 97.6% (after colouring) | |
+| HoDoKu's level | 100.0% | 100.0% (all 10,000) | 99% |
+| HoDoKu's exact score | 99.8% (2,468) | 99.95% (9,995) | 95% |
+| Within 50 | 99.9% | 99.95% | |
+| HoDoKu's path, step for step | 99.8% | 99.95% | |
+
+The puzzles left, 5 in each batch, all part from HoDoKu's path at a Forcing
+Net.
 
 Both batches pass the gate. The rest of part 3c and part 4 port what is
 left, so that the rater is HoDoKu wherever HoDoKu can be read.
@@ -482,4 +485,32 @@ paths give no step that differs: 153,590 steps on the 2,472, 618,999 on the
 10,000. The positions not checked are those where HoDoKu took a Forcing
 Chain or Net: 157 on the 2,472, 228 on the 10,000. On the 2,472 every puzzle whose path still parts from
 HoDoKu's parts at a Forcing Chain (46) or Forcing Net (1). That is part 4.
+
+## Part 4: HoDoKu's Forcing Chain (18 December 2026)
+
+HoDoKu's Forcing Chain (`TablingSolver.getForcingChains`) uses the very
+tables of the grouped Nice Loop: chains only, with group nodes, expanded.
+`checkForcingChains` reads conclusions off them:
+
+- **One table leads to a contradiction** (`checkOneChain`), so its premise
+  is false. The premise turned the other way, a candidate both on and off,
+  two digits on in a cell, a digit on twice in a house, an empty cell with
+  every candidate off, or a house where every cell the digit is allowed in
+  is off.
+- **A candidate on and off agree** (`checkTwoChains`) on something else.
+- **Every candidate of a cell, or every place of a digit in a house,
+  agrees** (`checkAllChainsForHouse`).
+
+HoDoKu sorts the steps with its `TablingComparator`. A step that sets a
+cell comes first, the lowest cell first. Every other step removes one
+candidate, and the lowest (cell · 10 + digit) comes first. Steps with the
+same conclusion differ only in their chains, which only order them among
+themselves. So the step HoDoKu takes is fixed by what the tables conclude,
+and `src/rater/tablingSolver.ts` (`forcingChain`) collects the conclusions
+without rebuilding the chains.
+
+At every position of HoDoKu's paths it finds HoDoKu's very conclusion: 138
+Forcing Chain steps on the 2,472. The held-out 10,000 replays with no step
+differing in 619,214. The only positions not checked are HoDoKu's Forcing
+Nets: 19 on the 2,472, 13 on the 10,000.
 
