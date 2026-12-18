@@ -1,15 +1,14 @@
 /**
- * The rating follows the player's uniqueness setting, in a real browser
- * (docs/architecture.md, "The rating follows the uniqueness setting"): a
- * player who turns uniqueness off is shown each puzzle's rating worked out
- * without it, by the worker, the board never waiting; switching the
- * setting mid-game shows the figure for the new setting; a daily keeps
- * its published rating and the rating's title says it differs. The
- * Washington Post puzzle of November 2026 rates Unfair 1322 with
- * uniqueness and Extreme 2222 without (2226 until the chains were also
- * searched breadth first, 18 December 2026); the daily of 27 October 2026 Hard
- * 1088 with it and Unfair 1208 without.
+ * The rating is the puzzle's, the same for every player, in a real browser
+ * (the owner's decision of 18 December 2026, docs/hodoku-comparison-2026-12.md;
+ * docs/architecture.md, "The rating is the puzzle's; the uniqueness setting
+ * changes the hints"): a player who turns uniqueness off is shown each
+ * puzzle's rating as everyone is, switching the setting mid-game changes
+ * nothing of it, and a daily shows its published rating, with no note. The
+ * Washington Post puzzle of November 2026 rates Unfair 1322; the daily of
+ * 27 October 2026 Hard 1088.
  */
+
 import { test, expect, Page } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
@@ -35,40 +34,31 @@ async function setUniqueness(page: Page, on: boolean) {
   await expect(settings).toBeHidden();
 }
 
-test('a player without uniqueness sees the rating without it, and the figure follows the setting mid-game', async ({ page }) => {
+test("a player without uniqueness sees the puzzle's rating, and switching the setting mid-game changes nothing of it", async ({ page }) => {
   await page.addInitScript(withoutUniqueness);
   await page.goto(`/p/${WAPO}`);
   await expect(page.locator('svg.board')).toBeVisible();
-  await expect(badge(page)).toHaveText('Extreme');
-  await expect(score(page)).toHaveText('2222');
-  await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', /^Rated without uniqueness techniques, as you play\. How this rating is calculated$/);
-  // a small mark beside the score says it is the player's own; gone when the figure is HoDoKu's
-  await expect(page.locator('.game-meta .score-btn .rating-own')).toHaveText('*');
-  // the address names the puzzle by its HoDoKu rating, whoever opened it
-  await expect.poll(() => page.evaluate(() => location.search)).toBe('?b=unfair&s=1322');
+  const same = async () => {
+    await expect(badge(page)).toHaveText('Unfair');
+    await expect(score(page)).toHaveText('1322');
+    await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'How this rating is calculated');
+  };
+  await same();
   await setUniqueness(page, true);
-  await expect(badge(page)).toHaveText('Unfair');
-  await expect(score(page)).toHaveText('1322');
-  await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'How this rating is calculated');
-  await expect(page.locator('.game-meta .score-btn .rating-own')).toHaveCount(0);
+  await same();
   await setUniqueness(page, false);
-  await expect(badge(page)).toHaveText('Extreme');
-  await expect(score(page)).toHaveText('2222');
+  await same();
+  // the address names the puzzle by its rating, whoever opened it
+  await expect.poll(() => page.evaluate(() => location.search)).toBe('?b=unfair&s=1322');
 });
 
-test('a daily keeps its published rating, and says the player’s own differs', async ({ page }) => {
+test('a daily shows its published rating to a player without uniqueness, with no note', async ({ page }) => {
   await page.addInitScript(withoutUniqueness);
   await page.goto('/daily/2026-10-27');
   await expect(page.locator('svg.board')).toBeVisible();
-  await expect(badge(page)).toHaveText('Unfair');
-  await expect(score(page)).toHaveText('1208');
-  await expect(page.locator('.game-meta .score-btn')).toHaveAttribute(
-    'title',
-    'Rated without uniqueness techniques, as you play. The published rating is Hard, 1088. How this rating is calculated'
-  );
-  // the game keeps the published rating
-  const info = await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info);
-  expect([info.level, info.score]).toEqual(['Hard', 1088]);
+  await expect(badge(page)).toHaveText('Hard');
+  await expect(score(page)).toHaveText('1088');
+  await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'How this rating is calculated');
 });
 
 const empties = (puzzle: string) => [...puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
@@ -84,25 +74,26 @@ async function solveBoard(page: Page, puzzle: string) {
   }
 }
 
-test('the record line after a win counts and names the level the player saw', async ({ page }) => {
+test("the record line after a win counts and names the puzzle's level, uniqueness off too", async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(withoutUniqueness);
   const win = page.getByRole('dialog', { name: 'Puzzle solved' });
-  // Unfair 1322 with uniqueness, Extreme 2222 without
-  await page.goto(`/p/${WAPO}`);
-  await expect(badge(page)).toHaveText('Extreme');
-  await solveBoard(page, WAPO);
-  await expect(win).toBeVisible();
-  // Hard 1218 with uniqueness, Extreme 2748 without (2318 until the chains were searched breadth first, 18 December 2026)
+  // Hard 1218 (Extreme without uniqueness, as this player's hints would play it)
   const HARD = '1.2...6....5..1.7.6.4..7.51...3..1...6..9..3...3..6...38.2..7.5.2.5..4....6...2.8';
   await page.goto(`/p/${HARD}`);
-  await expect(badge(page)).toHaveText('Extreme');
-  await expect(score(page)).toHaveText('2748');
+  await expect(badge(page)).toHaveText('Hard');
+  await expect(score(page)).toHaveText('1218');
   await solveBoard(page, HARD);
   await expect(win).toBeVisible();
-  await expect(win).toContainText('Extreme · HoDoKu rating 2748');
-  await expect(win.locator('.solve-record').first()).toHaveText(/^Your 2nd Extreme solve(, a new best|; best \d+:\d\d)$/);
+  await expect(win).toContainText('Hard · HoDoKu rating 1218');
+  // the Washington Post puzzle, Unfair 1322, then: its own level's first
+  await page.goto(`/p/${WAPO}`);
+  await expect(badge(page)).toHaveText('Unfair');
+  await solveBoard(page, WAPO);
+  await expect(win).toBeVisible();
+  await expect(win).toContainText('Unfair · HoDoKu rating 1322');
+  await expect(win.locator('.solve-record')).toHaveCount(0);
 });
 
 test('the New dialog does not promise unique rectangles to a player without uniqueness', async ({ page }) => {

@@ -459,10 +459,11 @@ the device's light or dark), so the look cannot break them.
 pools keyed per difficulty and per technique (written, as the saves
 are, only by the page that plays: it is only a cache, so what a view's
 workers find is not kept), plus the worker plumbing
-(`requestPuzzle` with progress + cancel, `justifyMove`, `ratePuzzleOff`).
+(`requestPuzzle` with progress + cancel, `justifyMove`, `previewOff`).
 A level's puzzles are filed twice: by their HoDoKu level and, for a player
-who does not use uniqueness, by their level without it (`plain:<pick>`,
-"The rating follows the uniqueness setting" below). New games and
+who does not use uniqueness, again where their level is the same without
+it (`plain:<pick>`, "The rating is the puzzle's; the uniqueness setting
+changes the hints" below). New games and
 practice sessions usually start instantly from a pool; the worker restocks
 in the background. A worker that dies settles every request waiting on it
 with null and is replaced on the next request.
@@ -496,61 +497,36 @@ clear-the-board recovery. Offline, the precache holds the app, its lazy
 files, Nutella (`public/poodle.png`) and the privacy page in its three
 languages ([search.md](search.md)).
 
-### The rating follows the uniqueness setting
+### The rating is the puzzle's; the uniqueness setting changes the hints
 
-The owner's decision of 25 November 2026. A player who turns off "Use
-uniqueness" in Settings (`settings.useUniqueness`) gets hints, Steps,
-Scan and the credit of a move that never use a uniqueness technique
-(`hintOrder`). The rating used to be HoDoKu's for everyone, worked out
-with them, so such a player was shown the Washington Post puzzle of
-November 2026 as "Unfair 1322" and played it as the Extreme 2226 it is
-without them. Now what that player sees is true for them:
+The owner's decision of 18 December 2026 (docs/hodoku-comparison-2026-12.md),
+which reverses that of 25 November 2026. A player who turns off "Use
+uniqueness in hints" in Settings (`settings.useUniqueness`) gets hints,
+Steps, Scan and the credit of a move that never use a uniqueness technique
+(`hintOrder`, `withoutUniqueness`). The rating stays the puzzle's, worked
+out with the uniqueness techniques, the same for every player: the one
+on the share picture, in the published dailies and in HoDoKu. From 25
+November to 18 December a player without uniqueness was shown a figure
+worked out without them instead (the Washington Post puzzle of November
+2026 as Extreme 2222 rather than Unfair 1322), worked out by the
+background worker, faded until it came and marked with a note; all of
+that is gone.
 
 - **The figure shown.** `shownRating` (src/state/gameStore.ts) is what
-  the top bar's gauge, level and score and the win screen show: HoDoKu's
-  rating (`info.score`, `info.level`) for a player who uses uniqueness;
-  for one who does not, the rating worked out without the uniqueness
-  techniques (`NO_UNIQUENESS_ORDER`). A practice puzzle for a uniqueness
-  technique keeps HoDoKu's: it is about the technique, and there the
-  credit of a move may name a uniqueness technique too, or the practice
-  could not be found by it (docs/technique-stats.md). The record times a
-  solve under the level shown (`recordWin`), and the win screen compares
-  the time with that level's and names that level in its record line
-  ("Your 2nd Extreme solve"). The notices that name a game (`gameName`,
-  `nameAmong`: "Back to your Unfair game", a game set aside or let go)
-  name it by the level and score shown too; the game set aside has its
-  figure worked out as the one on the board does, and until it is known
-  the published one stands in.
-- **Off the main thread.** Rating without uniqueness can be slow on hard
-  puzzles (the slowest of the 48 Nightmare seeds, `.......1.34.5...6...86.4....6..4..59.........7...63..2.853......1...28..9.....2..`,
-  about 5 s on the development machine, the median 0.4 s; the
-  Washington Post's took 1.2 s before the AIC was filed with the Nice
-  Loops, 0.07 s since: docs/rating-chains.md), so it is never done on the
-  main thread: src/state/playerRating.ts asks the background worker
-  (`ratePuzzleOff` in src/state/pools.ts, the worker's `rate` request)
-  whenever a game opens or the setting is switched off, and keeps the
-  answer in the store's `plainRatings`, by puzzle, in memory only. Until
-  it comes, HoDoKu's figure stands in, faded (`.rating-pending`). A
-  request the worker could not answer (it died) is asked once more; a
-  second failure leaves the published figure standing, no longer faded,
-  rather than faded for good. A
-  player who switches the setting mid-game sees the figure for the new
-  setting: switched on, HoDoKu's at once; switched off, the worker's.
-  The figure is kept out of the save on purpose: a save another page
-  compares (main.tsx, `clockOnly`) never changes for it, and a reload
-  works it out again, in milliseconds for most puzzles.
+  the top bar's gauge, level and score and the win screen show: the
+  puzzle's (`info.score`, `info.level`). The record times a solve under
+  that level (`recordWin`), and the notices that name a game (`gameName`,
+  `nameAmong`) name it by that level and score.
 - **Before a puzzle is loaded.** The Import dialog works out, as soon as
   a puzzle is pasted, the level and the score the top bar would show once
-  the puzzle in the box is loaded, for the player's setting, with the top
-  bar's mark where the figure is the player's own rather than HoDoKu's
-  (src/ui/importRating.ts; suggested by a player's video, who pasted
+  the puzzle in the box is loaded (src/ui/importRating.ts; suggested by a
+  player's video, who pasted
   puzzles only to read their rating): a game the page holds, which Load
   brings back, by its own figure (`keptGame`); any other puzzle by the
   background worker's `preview` request (`previewOff`, `previewRating`),
   which checks it as Load does (src/engine/validity.ts, shared with
-  `validatePuzzle`), rates it HoDoKu's way and, for a player without
-  uniqueness, again without them where its path takes a uniqueness step.
-  It answers with the two figures alone, no technique and no step, and
+  `validatePuzzle`) and rates it HoDoKu's way.
+  It answers with the figure alone, no technique and no step, and
   nothing is loaded or kept, and the puzzle is not sent. Nothing of it
   shows until the player asks: once the box holds a puzzle Load would
   take, a quiet "Reveal rating" (a ghost button) stands at the far end of
@@ -638,32 +614,27 @@ without them. Now what that player sees is true for them:
   even on a network the device takes for online, always says to check
   the connection and try again.
 - **The daily and the doors stay as published.** They are the same
-  puzzle for everyone, and their rating in dailies.json and advent.json,
-  on the public pages and in the share lines stays as published. A
-  player who does not use uniqueness sees their own figure, and where it
-  differs from the published one the rating's title and the win screen
-  say so in a few words (`ratingNote`, src/ui/ratingNote.ts), and a small
-  mark (`*`) beside the score in the top bar shows there is such a note.
-  The New dialog's Hard line drops "unique rectangles" for such a player. 19 of the
-  451 dailies differ without uniqueness (14 in level); no door does.
-- **What leaves the app stays HoDoKu's.** A share link, the address bar
-  and a share line carry the puzzle's HoDoKu rating whoever sends it, as
-  the published ones do: the friend who opens it is shown the figure for
-  their own setting by their own app.
-- **New by level.** A player who does not use uniqueness is handed
-  puzzles whose level holds without it. A pool entry carries `plain`, its
-  rating without uniqueness, where it is known: its own when its path
-  takes no uniqueness step (the path is then the same without them), or
-  worked out by a request from such a player. `filePoolEntries` files it
-  under `plain:<pick>` as well as `level:<pick>`, and such a player's New
-  game takes from `plain:` (`levelPoolKey`). Their requests carry
-  `noUniqueness`: a waiting player's candidates and every seed are rated
-  without uniqueness only, capped at the level, and the answer alone is
-  rated HoDoKu's way too (its `info.score`); a background top-up rates
-  HoDoKu's way in full, and again without uniqueness where the path
-  takes a uniqueness step, so it stocks both kinds of pool. A waiting
-  player's candidates are not pooled, having no HoDoKu rating. Practice
-  is the same for everyone.
+  puzzle for everyone, with the same rating everywhere: dailies.json and
+  advent.json, the public pages, the share lines and the top bar. The New
+  dialog's Hard line drops "unique rectangles" for a player without
+  uniqueness.
+- **New by level.** A player who does not use uniqueness is handed, for
+  a level, only puzzles of that level with uniqueness and without it, so
+  the level the top bar shows holds for hints that never use it. A pool
+  entry carries `plain`, its rating without uniqueness, where it is known:
+  its own when its path takes no uniqueness step (the path is then the
+  same without them), or worked out by a request from such a player.
+  `filePoolEntries` files it under `plain:<pick>` as well as
+  `level:<pick>` where the two levels agree, and such a player's New game
+  takes from `plain:` (`levelPoolKey`); an aim (src/engine/aim.ts,
+  `judged`) goes by the puzzle's rating and serves such a player only
+  such puzzles. Their requests carry `noUniqueness`: a waiting player's
+  candidates and every seed are rated without uniqueness first, capped at
+  the level, and the answer is rated HoDoKu's way too and must be of the
+  level that way as well; a background top-up rates HoDoKu's way in full,
+  and again without uniqueness where the path takes a uniqueness step, so
+  it stocks both kinds of pool. A waiting player's candidates are not
+  pooled, having no HoDoKu rating. Practice is the same for everyone.
 
 ### A game is never lost
 

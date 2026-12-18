@@ -23,7 +23,6 @@ import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
 import { RatingGauge, useRatingFit } from './RatingGauge';
 import { useShownRating } from '../state/playerRating';
-import { ratingNote } from './ratingNote';
 import {
   useNewGame,
   warmSeededPools,
@@ -497,7 +496,7 @@ export default function App() {
   // the Christmas look and the advent calendar
   const today = useToday();
   const won = useGame((s) => s.won);
-  // the rating the top bar shows: the player's own without uniqueness when they do not use it (src/state/playerRating.ts)
+  // the rating the top bar shows: the puzzle's, the same for every player (src/state/playerRating.ts)
   const rating = useShownRating();
   const paused = useGame((s) => s.paused);
   const resting = useResting();
@@ -1318,18 +1317,15 @@ export default function App() {
                     title={t('{level}: opens {newGame}', { level: t.level(rating.level), newGame: t('New game') })}
                     aria-label={t('{level}: opens {newGame}', { level: t.level(rating.level), newGame: t('New game') })}
                   >
-                    <span className={`level-badge level-${rating.level.toLowerCase()}${rating.pending ? ' rating-pending' : ''}`}>{t.level(rating.level)}</span>
+                    <span className={`level-badge level-${rating.level.toLowerCase()}`}>{t.level(rating.level)}</span>
                   </button>
                   <button
-                    className={`score-btn${rating.pending ? ' rating-pending' : ''}`}
+                    className="score-btn"
                     onClick={() => openLearn({ tab: 'rating' })}
-                    title={[ratingNote(t, rating, info), t('How this rating is calculated')].filter(Boolean).join(' ')}
-                    aria-label={[t('HoDoKu rating {score}. How the rating is calculated', { score: rating.score }), ratingNote(t, rating, info)].filter(Boolean).join(' ')}
-                    aria-busy={rating.pending || undefined}
+                    title={t('How this rating is calculated')}
+                    aria-label={t('HoDoKu rating {score}. How the rating is calculated', { score: rating.score })}
                   >
-                    <span className="rating-word">{t("HoDoKu rating||the puzzle's score, before the number")}{NBSP}</span><strong>{rating.score}</strong>
-                    {/* a figure of the player's own, not the published one: marked, the note in the title (ratingNote) */}
-                    {ratingNote(t, rating, info) && <sup className="rating-own" aria-hidden="true">*</sup>} <span className="mini-i">ⓘ</span>
+                    <span className="rating-word">{t("HoDoKu rating||the puzzle's score, before the number")}{NBSP}</span><strong>{rating.score}</strong> <span className="mini-i">ⓘ</span>
                   </button>
                 </>
               )}

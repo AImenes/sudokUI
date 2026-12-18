@@ -60,7 +60,6 @@ import { BRAND } from './brand';
 import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
-import { ratingNote } from './ratingNote';
 import { softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
@@ -114,10 +113,8 @@ export async function warmSeededPools() {
  * its level and rating on show. Nothing opens on a page that does not
  * hold the play (src/state/play.ts).
  */
-export function startFound({ puzzle, score, level, plain }: PoolEntry) {
+export function startFound({ puzzle, score, level }: PoolEntry) {
   if (!play.acts()) return;
-  // the rating without uniqueness, where the worker worked it out, shown at once (playerRating.ts)
-  if (plain) useGame.getState().setPlainRating(puzzle, plain);
   useGame.getState().startGame(puzzle, score, level, null);
 }
 
@@ -138,9 +135,7 @@ export function useNewGame() {
     const key = poolKeyOf(req);
     // named in the player's language where it is shown (GeneratingDialog)
     const label: GenRequest = req;
-    const begin = ({ puzzle, score, level, plain }: PoolEntry) => {
-      // the rating without uniqueness, where the worker worked it out, shown at once (playerRating.ts)
-      if (plain) useGame.getState().setPlainRating(puzzle, plain);
+    const begin = ({ puzzle, score, level }: PoolEntry) => {
       const go = () => {
         startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null);
         if (secret) useGame.getState().keepSecret();
@@ -1237,7 +1232,6 @@ export function ImportDialog({
   // the figure, for a puzzle Load would take: none in the place of Load's refusal, or of the line that says to paste by hand
   const ready = !said && !ratingHidden ? rating : null;
   const figure = ready?.state === 'rated' ? ready.figure.shown : null;
-  const ratedNote = ready?.state === 'rated' ? ratingNote(t, ready.figure.shown, ready.figure.base) : null;
   const ratedLine = figure && t('{level} · HoDoKu {score}', { level: t.level(figure.level), score: figure.score });
   // a rating shown is counted, once per puzzle while the page is open, with
   // the level shown and nothing of the puzzle (importRating.ts): the puzzle
@@ -1250,7 +1244,7 @@ export function ImportDialog({
   }, [ratedPuzzle, shownLevel]);
   // what a screen reader hears once the rating shows: the figure, once per
   // puzzle, from a region that stays in place (the stack comes and goes)
-  const spoken = revealed && ratedLine ? (ratedNote ? `${ratedLine} ${ratedNote}` : ratedLine) : '';
+  const spoken = revealed && ratedLine ? ratedLine : '';
 
   const doImport = async () => {
     const read = readImportText(text, window.location.host);
@@ -1312,7 +1306,7 @@ export function ImportDialog({
   ) : ready.state === 'none' ? null : (
     <RatingStack
       busy={ready.state === 'rating'}
-      figure={figure && ratedLine ? { level: figure.level, score: figure.score, line: ratedLine, note: ratedNote } : null}
+      figure={figure && ratedLine ? { level: figure.level, score: figure.score, line: ratedLine } : null}
       site={site}
       onSite={(on) => {
         setSite(on);
@@ -1400,14 +1394,14 @@ const REFUSAL_CLEAR = 12;
  * button's place beside the board the text gives, small and muted so Load
  * leads (the owner: it "must not outweigh the import"): the level and the
  * figure the board would show once the puzzle is loaded, as the top bar
- * says them, with its mark where the figure is the player's own; under
+ * says them; under
  * it, a link that hands on the rating gauge as a picture, for a video's
  * thumbnail (a player made a video with sudokUI only to read each
  * puzzle's rating; src/ui/gaugeImage.ts), and beside the link, or under it
  * where it does not fit, a tick for the picture's sudokui.app line: the
  * board picture's footer tick, one remembered switch for both pictures
  * (ShareImage.tsx, readChoice, keepFooter). The picture shows exactly the
- * level and the figure shown, with the mark where it has one, and the
+ * level and the figure shown, and the
  * site's line unless the tick is off; unticking it makes the picture
  * again at once. It goes the way the board's picture goes (ShareImage.tsx):
  * the PNG is made on the device as soon as the figure shows, so a tap
@@ -1444,8 +1438,8 @@ function RatingStack({
 }: {
   /** the rating is being worked out, slowly enough to say so */
   busy: boolean;
-  /** the figure shown, its words and the note behind its mark; null while it is worked out */
-  figure: { level: Level; score: number; line: string; note: string | null } | null;
+  /** the figure shown and its words; null while it is worked out */
+  figure: { level: Level; score: number; line: string } | null;
   site: boolean;
   onSite: (on: boolean) => void;
   focusWish: React.MutableRefObject<FocusWish>;
@@ -1466,9 +1460,8 @@ function RatingStack({
   const level = figure?.level;
   const score = figure?.score;
   const line = figure?.line;
-  const mark = !!figure?.note;
   /** the figure the picture is of, written out: the picture made for another is not this one's */
-  const figureKey = figure ? `${level} ${score} ${line} ${mark}` : '';
+  const figureKey = figure ? `${level} ${score} ${line}` : '';
   const [made, setMade] = useState<{ key: string; site: boolean; file: File } | null>(null);
   const [broken, setBroken] = useState('');
   // "✓ Saved", in the room the words had, wide and tall: the shorter words
@@ -1481,13 +1474,13 @@ function RatingStack({
   useEffect(() => {
     if (!figureKey || level === undefined || score === undefined || line === undefined) return;
     let live = true;
-    svgToPng(gaugeSvg({ level, score, line, mark, site }), GAUGE_SCALE)
+    svgToPng(gaugeSvg({ level, score, line, site }), GAUGE_SCALE)
       .then((png) => live && setMade({ key: figureKey, site, file: new File([png], gaugeFileName(level, score), { type: 'image/png' }) }))
       .catch(() => live && setBroken(figureKey));
     return () => {
       live = false;
     };
-  }, [figureKey, level, score, line, mark, site]);
+  }, [figureKey, level, score, line, site]);
   // another figure, or the tick turned: another picture, and the link says what it does again
   useEffect(() => {
     clearTimeout(timer.current);
@@ -1584,13 +1577,10 @@ function RatingStack({
   const words = done ? `✓ ${t('Saved')}` : sheet ? t('Share rating as PNG') : t('Save rating as PNG');
   return (
     <div className="import-stack" ref={box} tabIndex={-1} onClickCapture={judge}>
-      {/* the figure, for the eye: the dialog's region speaks it (ImportDialog, spoken); the note behind the mark in the title */}
-      <span className="import-figure" aria-hidden="true" title={figure?.note ?? undefined}>
+      {/* the figure, for the eye: the dialog's region speaks it (ImportDialog, spoken) */}
+      <span className="import-figure" aria-hidden="true">
         {figure ? (
-          <>
-            {figure.line}
-            {figure.note && <sup className="rating-own">*</sup>}
-          </>
+          figure.line
         ) : busy ? (
           // its long word may break at a syllable on a zoomed phone (softHyphens.ts); for the eye alone, as the figure is
           softHyphens(t('Rating…'))
@@ -2199,7 +2189,6 @@ export function VictoryDialog({
   const mm = Math.floor(secs / 60);
   const ss = String(secs % 60).padStart(2, '0');
   const summaryLine = t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` });
-  const summaryNote = ratingNote(t, shown, info);
   // a practice game, or one opened from a position link, starts part-way
   // through, so its time compares with nothing
   const partWay = !!info.practiceTech || !!info.fromPosition;
@@ -2358,12 +2347,11 @@ export function VictoryDialog({
         <h3>{t('Solved!')} 🎉</h3>
         <p>
           {softHyphens(summaryLine)}
-          {summaryNote && <span className="rating-note"> {summaryNote}</span>}
         </p>
         {/* what a screen reader says as the dialog opens: the same line,
             with the word whole rather than with its soft hyphens */}
         <span id={summaryId} hidden>
-          {summaryNote ? `${summaryLine} ${summaryNote}` : summaryLine}
+          {summaryLine}
         </span>
         {verdict && (
           <p

@@ -692,7 +692,10 @@ The two open gaps of "What is left, and why", and the uniqueness setting:
    setting "Use uniqueness in hints" changes the hints and the practice
    credit only, no longer the rating the header, the share picture and the
    records show. A player without uniqueness is given, for a level, only
-   puzzles whose level is the same with uniqueness and without it.
+   puzzles whose level is the same with uniqueness and without it. Done
+   the same day: the figure worked out without uniqueness, its faded
+   stand-in and its note are gone (docs/architecture.md, "The rating is
+   the puzzle's; the uniqueness setting changes the hints").
 
 ## Step 1 again: rectangles with a missing candidate (18 December 2026)
 

@@ -7,9 +7,8 @@
  * quiet "Reveal rating" (an edge and no fill, lighter than Load) stands
  * beside the board the text gives; never for a puzzle Load refuses, never
  * with the difficulty hidden. Pressed, it gives way to a small quiet stack:
- * the level and rating the top bar shows once the puzzle is loaded (for a
- * player without uniqueness, the figure without it, marked as the top bar
- * marks it), a link that saves (on a phone whose share sheet takes files,
+ * the level and rating the top bar shows once the puzzle is loaded (the
+ * puzzle's, the same for every player), a link that saves (on a phone whose share sheet takes files,
  * shares) the rating gauge as a PNG, and a sudokui.app tick that is the
  * board picture's footer tick, both ways, and makes the picture again at
  * once. Focus goes to the link, the figure is spoken once, and the tab
@@ -56,7 +55,7 @@ import { SETTLE_MS } from '../../src/ui/send';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a Hard puzzle (rated 1348 when written) */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
-/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness, Extreme 2222 without (2226 until the chains were also searched breadth first, 18 December 2026) */
+/** the Washington Post puzzle of November 2026: Unfair 1322, for every player */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
 /** AI Escargot: the worker takes about a second over it */
 const ESCARGOT = '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..';
@@ -66,7 +65,6 @@ const SEVERAL = (() => {
   for (let i = 0; countSolutions(parseGrid(p)!, 2) < 2; i++) if (p[i] !== '.') p = p.slice(0, i) + '.' + p.slice(i + 1);
   return p;
 })();
-const PLAIN_NOTE = 'Rated without uniqueness techniques, as you play.';
 
 /** an f-puzzles link to a classic, its payload as f-puzzles' export writes it */
 const fpuzzlesLink = (puzzle: string) =>
@@ -98,8 +96,7 @@ const L = {
     saved: '✓ Saved',
     tick: 'Put sudokui.app on the picture',
     rating: 'Rating…',
-    unfair: 'Unfair · HoDoKu 1322',
-    extreme: 'Extreme · HoDoKu 2222'
+    unfair: 'Unfair · HoDoKu 1322'
   },
   nb: {
     root: '/nb/',
@@ -112,8 +109,7 @@ const L = {
     saved: '✓ Lagret',
     tick: 'Ta med sudokui.app på bildet',
     rating: 'Regner ut vanskelighetsgraden…',
-    unfair: 'Urettferdig · HoDoKu 1322',
-    extreme: 'Ekstrem · HoDoKu 2222'
+    unfair: 'Urettferdig · HoDoKu 1322'
   },
   es: {
     root: '/es/',
@@ -126,8 +122,7 @@ const L = {
     saved: '✓ Guardada',
     tick: 'Poner sudokui.app en la imagen',
     rating: 'Calculando la dificultad…',
-    unfair: 'Injusto · HoDoKu 1322',
-    extreme: 'Extremo · HoDoKu 2222'
+    unfair: 'Injusto · HoDoKu 1322'
   }
 } as const;
 type Lang = keyof typeof L;
@@ -285,38 +280,28 @@ test('a paste shows and sends nothing; Reveal rating shows the level and rating 
     await expect(dialog(page)).toBeHidden();
     await expect(badge(page)).toHaveText(level);
     await expect(score(page)).toHaveText(value);
-    await expect(page.locator('.game-meta .rating-pending')).toHaveCount(0);
   }
   // the Washington Post's, as the board has it with uniqueness
   await expect(badge(page)).toHaveText('Unfair');
   await expect(score(page)).toHaveText('1322');
 });
 
-test('for a player without uniqueness, the figure without it, marked as the top bar marks it, spoken with its note, and the picture says the same', async ({ page }) => {
+test("for a player without uniqueness, the puzzle's figure as for everyone, unmarked, spoken alone, and the picture says the same (the owner's decision of 18 December 2026)", async ({ page }) => {
   await watchApi(page);
   await start(page, { settings: { useUniqueness: false } });
   await openImport(page);
   await reveal(page, WAPO);
-  // not HoDoKu's own figure (HoDoKu says 1322): marked as the top bar marks it, the note in the title and spoken
-  await expect(figure(page)).toHaveText('Extreme · HoDoKu 2222*');
-  await expect(figure(page).locator('.rating-own')).toHaveText('*');
-  await expect(figure(page)).toHaveAttribute('title', PLAIN_NOTE);
-  await expect(spoken(page)).toHaveText(`Extreme · HoDoKu 2222 ${PLAIN_NOTE}`);
+  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).not.toHaveAttribute('title');
+  await expect(spoken(page)).toHaveText('Unfair · HoDoKu 1322');
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-2222.png');
+  expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
   const png = await pngOf(download);
-  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 2222, line: 'Extreme · HoDoKu 2222', mark: true, site: true }));
+  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true }));
   await loadButton(page).click();
   await expect(dialog(page)).toBeHidden();
-  await expect(badge(page)).toHaveText('Extreme');
-  await expect(score(page)).toHaveText('2222');
-  await expect(page.locator('.game-meta .score-btn .rating-own')).toHaveText('*');
-  // a puzzle whose path takes no uniqueness step: HoDoKu's figure, unmarked
-  await openImport(page);
-  await reveal(page, EASY);
-  await expect(figure(page)).toHaveText(RATED);
-  await expect(figure(page).locator('.rating-own')).toHaveCount(0);
-  await expect(figure(page)).not.toHaveAttribute('title');
+  await expect(badge(page)).toHaveText('Unfair');
+  await expect(score(page)).toHaveText('1322');
 });
 
 test('Reveal rating comes only for a puzzle Load would take, once it is known to be one', async ({ page }) => {
@@ -988,7 +973,8 @@ for (const change of ['lang', 'useUniqueness'] as const) {
       window.dispatchEvent(new StorageEvent('storage', { key: 'sudokui-settings-v1' }));
     }, change);
     const lang: Lang = change === 'lang' ? 'nb' : 'en';
-    await expect(figure(page, lang)).toHaveText(change === 'lang' ? L.nb.unfair : `${L.en.extreme}*`, { timeout: 15_000 });
+    // the setting changes nothing of the figure, the puzzle's for every player
+    await expect(figure(page, lang)).toHaveText(change === 'lang' ? L.nb.unfair : L.en.unfair, { timeout: 15_000 });
     await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(2100);
     expect([...new Set(await page.evaluate(() => (window as any).__focus as string[]))]).toEqual(['dialog']);
@@ -1736,7 +1722,7 @@ async function refusalComesAndGoes(page: Page, lang: Lang, { still = true } = {}
  * tick turned; and, wherever the place stands over Load, nothing the
  * dialog holds growing. Returns where each sat.
  */
-async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoomed = false } = {}) {
+async function walk(page: Page, lang: Lang, { sheet = false, zoomed = false } = {}) {
   const modal = dialog(page, lang);
   expect(page.viewportSize()!.width < ZOOMED_UNDER).toBe(zoomed);
   await refusalComesAndGoes(page, lang, { still: !zoomed });
@@ -1763,7 +1749,7 @@ async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoome
   const label = sheet ? L[lang].share : L[lang].save;
   const link = modal.getByRole('button', { name: label });
   await expect(link).toBeVisible({ timeout: 15_000 });
-  await expect(figure(page, lang)).toHaveText(mark ? `${L[lang].extreme}*` : L[lang].unfair);
+  await expect(figure(page, lang)).toHaveText(L[lang].unfair);
   await expect(link).toBeFocused();
   // a press there now is one of its own, not the second half of a double press on Reveal
   await page.waitForTimeout(SETTLE_MS);
@@ -1784,7 +1770,7 @@ async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoome
   const linkAt = (await link.boundingBox())!;
   if (!sheet) {
     const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
-    expect(download.suggestedFilename()).toBe(mark ? 'sudokui-rating-extreme-2222.png' : 'sudokui-rating-unfair-1322.png');
+    expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
     const done = modal.getByRole('button', { name: L[lang].saved });
     await expect(done).toBeVisible();
     expect(await loadAt(modal)).toEqual(load0);
@@ -1884,8 +1870,7 @@ async function ratingInside(page: Page, lang: Lang) {
 // the page out this narrow; a 320 px phone at 200% is 160 px): Load right
 // under the box, and under Load the board as wide as the dialog, the
 // button and then the stack under it, their words inside, lines wrapping
-// only between words, the longest figure a level shows (without
-// uniqueness, marked) included
+// only between words
 for (const width of [160, 180, 240]) {
   for (const lang of ['en', 'nb', 'es'] as const) {
     test.describe(`a phone zoomed to ${width} px, in ${lang}`, () => {
@@ -1903,7 +1888,7 @@ for (const width of [160, 180, 240]) {
         });
         expect(edge.right).toBeLessThanOrEqual(0.5);
         expect(edge.sideways).toBe(false);
-        await walk(page, lang, { mark: true, zoomed: true });
+        await walk(page, lang, { zoomed: true });
         await expect.poll(() => lines.map((x) => x.event)).toEqual(['rated', 'shared']);
         await ratingInside(page, lang);
       });

@@ -12,8 +12,11 @@ import { Aim, gapOf } from '../engine/aim';
 // moved ratings and clean techniques; v12 held HoDoKu's five levels and the
 // picks inside them, rated before. A pool is only a cache, so it is
 // dropped, not read
-const STORAGE_KEY = 'sudokui-pools-v13';
-const OLD_KEYS = ['sudokui-pools-v12', 'sudokui-pools-v11'];
+// v14: a level's pool for a player without uniqueness holds only puzzles of
+// that level both ways (18 December 2026); the v13 ones were filed by the
+// level without it
+const STORAGE_KEY = 'sudokui-pools-v14';
+const OLD_KEYS = ['sudokui-pools-v13', 'sudokui-pools-v12', 'sudokui-pools-v11'];
 const POOL_CAP = 8;
 
 type Pools = Record<string, PoolEntry[]>;
@@ -41,8 +44,11 @@ function save(pools: Pools) {
 export const levelKey = (pick: LevelPick) => `level:${pick}`;
 /**
  * The pool of a level as a player who does not use uniqueness has it
- * (settings.useUniqueness): its puzzles' level holds without the
- * uniqueness techniques (PoolEntry.plain, docs/architecture.md).
+ * (settings.useUniqueness): its puzzles are of that level with the
+ * uniqueness techniques and without them alike (PoolEntry.plain), so the
+ * level shown, the same for every player, holds for one whose hints never
+ * use them (the owner's decision of 18 December 2026,
+ * docs/hodoku-comparison-2026-12.md).
  */
 export const plainLevelKey = (pick: LevelPick) => `plain:${pick}`;
 /** the pool New game takes a level from, for a player who does or does not use uniqueness */
@@ -61,11 +67,11 @@ export function filePoolEntries(entries: PoolEntry[]) {
     // one above a technique's ceiling is not practice for that technique
     const sub = subPick(entry.level, entry.score);
     const plain = entry.plain;
-    const plainSub = plain && subPick(plain.level, plain.score);
+    // for a player without uniqueness too, where its level is the same without it
+    const bothWays = entry.fit !== false && !!plain && plain.fit !== false && plain.level === entry.level;
     const keys = [
       ...(entry.fit === false ? [] : [levelKey(entry.level), ...(sub ? [levelKey(sub)] : [])]),
-      // and by its level without uniqueness, where that is known
-      ...(!plain || plain.fit === false ? [] : [plainLevelKey(plain.level), ...(plainSub ? [plainLevelKey(plainSub)] : [])]),
+      ...(bothWays ? [plainLevelKey(entry.level), ...(sub ? [plainLevelKey(sub)] : [])] : []),
       ...entry.techs.filter((t) => practisable(entry, t)).map(techKey)
     ];
     for (const key of keys) {
@@ -296,31 +302,19 @@ export function justifyMove(
 }
 
 /**
- * A puzzle's rating without the uniqueness techniques (or with them, given
- * `noUniqueness` false), worked out by the background worker: a hard
- * puzzle takes a second, which the board must not wait for. Resolves to
- * null where there are no workers, the worker died or the puzzle cannot be
- * rated.
- */
-export function ratePuzzleOff(puzzle: string, noUniqueness = true): Promise<{ score: number; level: Level } | null> {
-  return askWorker({ kind: 'rate', puzzle, noUniqueness }, 'rated').then((msg) => msg?.rating ?? null);
-}
-
-/**
- * The rating Load puzzle would show for a puzzle pasted into Import, for
- * a player who does or does not use uniqueness, and HoDoKu's (worker.ts,
- * previewRating), worked out by the background worker: checking and
+ * The rating Load puzzle would show for a puzzle pasted into Import
+ * (worker.ts, previewRating), worked out by the background worker: checking and
  * rating a puzzle can take seconds, and the dialog must not wait. Null
  * where Load would refuse the puzzle; undefined where no worker answered
  * (there is none, or it died; the next request has a fresh one), so the
  * caller may ask again.
  */
-export function previewOff(puzzle: string, noUniqueness: boolean): Promise<Previewed | null | undefined> {
-  return askWorker({ kind: 'preview', puzzle, noUniqueness }, 'previewed').then((msg) => msg && msg.preview);
+export function previewOff(puzzle: string): Promise<Previewed | null | undefined> {
+  return askWorker({ kind: 'preview', puzzle }, 'previewed').then((msg) => msg && msg.preview);
 }
 
 /** a rating asked of the background worker: its answer, or undefined where none came */
-function askWorker<T extends 'rated' | 'previewed'>(req: Omit<Extract<RateRequest, { kind: 'rate' | 'preview' }>, 'id'>, type: T): Promise<Extract<WorkerResponse, { type: T }> | undefined> {
+function askWorker<T extends 'previewed'>(req: Omit<Extract<RateRequest, { kind: 'preview' }>, 'id'>, type: T): Promise<Extract<WorkerResponse, { type: T }> | undefined> {
   let w: Worker;
   try {
     w = getWorker(false);

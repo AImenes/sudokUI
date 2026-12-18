@@ -50,7 +50,7 @@ async function practise(page: Page, tech: string, entry: typeof SINGLES, path = 
   await page.addInitScript(
     ({ key, entry, fromTheStart }) => {
       localStorage.setItem('sudokui-welcomed', '1');
-      if (!localStorage.getItem('sudokui-pools-v13')) localStorage.setItem('sudokui-pools-v13', JSON.stringify({ [key]: [entry] }));
+      if (!localStorage.getItem('sudokui-pools-v14')) localStorage.setItem('sudokui-pools-v14', JSON.stringify({ [key]: [entry] }));
       // "Jump to the technique" off (Settings): the puzzle is played from its start
       if (fromTheStart && !localStorage.getItem('sudokui-settings-v1'))
         localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { practiceFastForward: false }, version: 0 }));

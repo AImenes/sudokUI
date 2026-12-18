@@ -1,20 +1,19 @@
 /**
- * The rating follows the player's uniqueness setting (docs/architecture.md,
- * "The rating follows the uniqueness setting"): what the game shows, the
- * worker's rating without uniqueness, the pools a player who does not use
- * uniqueness takes a level from, and the level a puzzle is generated for.
- * The Washington Post puzzle of November 2026 rates Unfair 1322 with
- * uniqueness and Extreme 2222 without (2226 until the chains were also
- * searched breadth first, 18 December 2026).
+ * The rating is the puzzle's, the same for every player (the owner's
+ * decision of 18 December 2026, docs/hodoku-comparison-2026-12.md): the
+ * uniqueness setting changes the hints and the credit of a move, not the
+ * figure. A player who does not use uniqueness is given, for a level, only
+ * puzzles of that level with the uniqueness techniques and without them
+ * alike, so the level shown holds for hints that never use them. The
+ * Washington Post puzzle of November 2026 rates Unfair 1322 with uniqueness
+ * and Extreme 2222 without.
  */
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
-import { serve, serveRate, WorkerResponse, PoolEntry, toEntry } from '../src/engine/worker';
+import { serve, WorkerResponse, PoolEntry, toEntry } from '../src/engine/worker';
 import { ratePuzzle } from '../src/engine/humanSolver';
 import { NO_UNIQUENESS_ORDER, inPick } from '../src/engine/ratings';
-import { shownRating, useGame, GameInfo } from '../src/state/gameStore';
+import { shownRating, withoutUniqueness, GameInfo } from '../src/state/gameStore';
 import { useSettings } from '../src/state/settings';
-import { ratingNote } from '../src/ui/ratingNote';
-import { translator } from '../src/content/i18n';
 import { filePoolEntries, takePoolEntry, poolSize, levelKey, plainLevelKey, levelPoolKey } from '../src/state/pools';
 
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
@@ -43,64 +42,22 @@ const info = (extra: Partial<GameInfo> = {}): GameInfo => ({
 });
 
 describe('the rating a game shows', () => {
-  const plain = { [WAPO]: { score: 2222, level: 'Extreme' as const } };
-
-  it("is HoDoKu's for a player who uses uniqueness", () => {
-    expect(shownRating(info(), true, plain)).toEqual({ score: 1322, level: 'Unfair', plain: false, pending: false, published: null });
+  it("is the puzzle's for every player: a daily's, a door's and a practice's too", () => {
+    expect(shownRating(info())).toEqual({ score: 1322, level: 'Unfair' });
+    expect(shownRating(info({ dailyKey: '2026-11-25' }))).toEqual({ score: 1322, level: 'Unfair' });
+    expect(shownRating(info({ adventYear: 2026, adventDoor: 3 }))).toEqual({ score: 1322, level: 'Unfair' });
+    expect(shownRating(info({ practiceTech: 'X_CHAIN' }))).toEqual({ score: 1322, level: 'Unfair' });
   });
 
-  it('is the rating without uniqueness for a player who does not, HoDoKu\'s standing in, pending, until the worker has it', () => {
-    expect(shownRating(info(), false, {})).toEqual({ score: 1322, level: 'Unfair', plain: true, pending: true, published: null });
-    expect(shownRating(info(), false, plain)).toEqual({ score: 2222, level: 'Extreme', plain: true, pending: false, published: null });
-  });
-
-  it("names the published rating of a daily or a door where the player's own differs, and only there", () => {
-    expect(shownRating(info({ dailyKey: '2026-11-25' }), false, plain).published).toEqual({ score: 1322, level: 'Unfair' });
-    expect(shownRating(info({ adventYear: 2026, adventDoor: 3 }), false, plain).published).toEqual({ score: 1322, level: 'Unfair' });
-    const same = { [WAPO]: { score: 1322, level: 'Unfair' as const } };
-    expect(shownRating(info({ dailyKey: '2026-11-25' }), false, same).published).toBeNull();
-  });
-
-  it("keeps HoDoKu's for a practice puzzle of a uniqueness technique", () => {
-    expect(shownRating(info({ practiceTech: 'UNIQUENESS_3' }), false, plain).score).toBe(1322);
-    expect(shownRating(info({ practiceTech: 'X_CHAIN' }), false, plain).score).toBe(2222);
-  });
-
-  it('says in a few words where it is not plain HoDoKu\'s, and that a published rating differs', () => {
-    const t = translator();
-    expect(ratingNote(t, shownRating(info(), true, plain), info())).toBeNull();
-    expect(ratingNote(t, shownRating(info(), false, {}), info())).toBeNull();
-    expect(ratingNote(t, shownRating(info(), false, plain), info())).toBe('Rated without uniqueness techniques, as you play.');
-    const daily = info({ dailyKey: '2026-11-25' });
-    expect(ratingNote(t, shownRating(daily, false, plain), daily)).toBe(
-      'Rated without uniqueness techniques, as you play. The published rating is Unfair, 1322.'
-    );
-    // the same figure either way: nothing to say
-    const same = { [WAPO]: { score: 1322, level: 'Unfair' as const } };
-    expect(ratingNote(t, shownRating(daily, false, same), daily)).toBeNull();
-  });
-
-  it('is kept in the store by puzzle, in memory only', () => {
-    useGame.getState().setPlainRating(WAPO, { score: 2222, level: 'Extreme' });
-    expect(useGame.getState().plainRatings[WAPO]).toEqual({ score: 2222, level: 'Extreme' });
-    const partialize = useGame.persist.getOptions().partialize!;
-    expect(Object.keys(partialize(useGame.getState()) as object)).not.toContain('plainRatings');
+  it('a player who does not use uniqueness is credited without it, but in a practice of a uniqueness technique', () => {
+    expect(withoutUniqueness(info(), false)).toBe(true);
+    expect(withoutUniqueness(info(), true)).toBe(false);
+    expect(withoutUniqueness(info({ practiceTech: 'X_CHAIN' }), false)).toBe(true);
+    expect(withoutUniqueness(info({ practiceTech: 'UNIQUENESS_3' }), false)).toBe(false);
   });
 });
 
-describe("the worker's rating without uniqueness", () => {
-  it('rates a puzzle in full, with or without uniqueness, off the main thread', { timeout: 120_000 }, () => {
-    const out: WorkerResponse[] = [];
-    serveRate({ id: 1, kind: 'rate', puzzle: WAPO, noUniqueness: true }, (m) => out.push(m));
-    serveRate({ id: 2, kind: 'rate', puzzle: WAPO, noUniqueness: false }, (m) => out.push(m));
-    serveRate({ id: 3, kind: 'rate', puzzle: '1'.repeat(81), noUniqueness: true }, (m) => out.push(m));
-    expect(out).toEqual([
-      { id: 1, type: 'rated', rating: { score: 2222, level: 'Extreme' } },
-      { id: 2, type: 'rated', rating: { score: 1322, level: 'Unfair' } },
-      { id: 3, type: 'rated', rating: null }
-    ]);
-  });
-
+describe("an entry's rating without uniqueness", () => {
   it("gives an entry its rating without uniqueness: its own where the path takes no uniqueness step, the one worked out where it does", () => {
     const r = ratePuzzle(WAPO)!;
     expect(toEntry({ puzzle: WAPO, rating: r }).plain).toBeUndefined();
@@ -116,34 +73,36 @@ describe("the worker's rating without uniqueness", () => {
 });
 
 describe('a level for a player who does not use uniqueness', () => {
-  it('is served from a seed only where the level holds without uniqueness, rated both ways', { timeout: 120_000 }, () => {
+  it('is served from a seed only where its level is the same with uniqueness and without it', { timeout: 120_000 }, () => {
     // the Washington Post puzzle as a seed: Unfair with uniqueness, Extreme without.
     // The worker serves a seed in a random disguise (transformPuzzle), and the
-    // solver's path, so the rating, can change with the disguise: about 1 in
-    // 10 disguises of this puzzle rate Extreme even with uniqueness. Pinned to
-    // one disguise (every random draw 0), which rates Unfair 1352 with
-    // uniqueness and Extreme 2512 without, so the test does not depend on luck.
+    // solver's path, so the rating, can change with the disguise. Pinned to one
+    // disguise (every random draw 0), which rates Unfair with uniqueness and
+    // Extreme without, so the test does not depend on luck.
     const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     onTestFinished(() => random.mockRestore());
     const unfair = answer(run({ id: 1, kind: 'level', level: 'Unfair', urgent: true, seeds: [WAPO], maxAttempts: 0 }));
     expect(unfair.level).toBe('Unfair');
-    const failed = run({ id: 2, kind: 'level', level: 'Unfair', urgent: true, seeds: [WAPO], maxAttempts: 0, noUniqueness: true });
-    expect(failed.filter((m) => m.type === 'done')).toEqual([]);
-    const extreme = answer(run({ id: 3, kind: 'level', level: 'Extreme', urgent: true, seeds: [WAPO], maxAttempts: 0, noUniqueness: true }));
-    expect(extreme.plain!.level).toBe('Extreme');
-    // its HoDoKu rating too, for the game's info and what leaves the app
-    expect({ score: extreme.score, level: extreme.level }).toEqual((({ score, level }) => ({ score, level }))(ratePuzzle(extreme.puzzle)!));
-    expect({ score: extreme.plain!.score, level: extreme.plain!.level }).toEqual(
-      (({ score, level }) => ({ score, level }))(ratePuzzle(extreme.puzzle, NO_UNIQUENESS_ORDER)!)
-    );
+    // for a player without uniqueness it is neither: Unfair on the top bar, Extreme as their hints play it
+    for (const level of ['Unfair', 'Extreme'] as const) {
+      const failed = run({ id: 2, kind: 'level', level, urgent: true, seeds: [WAPO], maxAttempts: 0, noUniqueness: true });
+      expect(failed.filter((m) => m.type === 'done'), level).toEqual([]);
+    }
+    // a seed of one level both ways is served, its two ratings carried
+    const easy = '9.5.1...84....8..7...4...2..9.14...2..23.98..1...87.5..8...4...3..9....67...2.4.3';
+    const level = ratePuzzle(easy)!.level;
+    const entry = answer(run({ id: 3, kind: 'level', level, urgent: true, seeds: [easy], maxAttempts: 0, noUniqueness: true }));
+    expect([entry.level, entry.plain!.level]).toEqual([level, level]);
+    expect({ score: entry.score, level: entry.level }).toEqual((({ score, level }) => ({ score, level }))(ratePuzzle(entry.puzzle)!));
   });
 
-  it('is generated so that the level holds without uniqueness, the HoDoKu rating carried beside it', { timeout: 120_000 }, () => {
+  it('is generated so that the level holds both ways, the rating without uniqueness carried beside it', { timeout: 120_000 }, () => {
     for (const level of ['Hard', 'Unfair'] as const) {
       const out = run({ id: 4, kind: 'level', level, urgent: true, maxAttempts: 4000, noUniqueness: true });
       const entry = answer(out);
       const without = ratePuzzle(entry.puzzle, NO_UNIQUENESS_ORDER)!;
       expect(inPick(level, without.level, without.score), entry.puzzle).toBe(true);
+      expect(inPick(level, entry.level, entry.score), entry.puzzle).toBe(true);
       expect(entry.plain).toEqual({ score: without.score, level: without.level, fit: true });
       expect(entry.score).toBe(ratePuzzle(entry.puzzle)!.score);
       // a waiting player's candidates, rated without uniqueness only, are not pooled
@@ -186,20 +145,23 @@ describe('the pools by the setting', () => {
   });
   afterEach(() => useSettings.getState().set({ useUniqueness: true }));
 
-  it('file a puzzle by its level without uniqueness too, where that is known, and take it out of every pool', () => {
+  it('file a puzzle under a level for a player without uniqueness only where its level is the same both ways, and take it out of every pool', () => {
     const p = (n: number) => WAPO.slice(0, 80) + String(n % 10);
     filePoolEntries([
       { puzzle: p(1), score: 1322, level: 'Unfair', techs: [], fit: true, plain: { score: 2222, level: 'Extreme', fit: true } },
-      { puzzle: p(2), score: 1100, level: 'Hard', techs: [], fit: true }
+      { puzzle: p(2), score: 1100, level: 'Hard', techs: [], fit: true },
+      { puzzle: p(3), score: 900, level: 'Hard', techs: [], fit: true, plain: { score: 1000, level: 'Hard', fit: true } }
     ]);
     expect(poolSize(levelKey('Unfair'))).toBe(1);
-    expect(poolSize(plainLevelKey('Extreme'))).toBe(1);
+    expect(poolSize(levelKey('Hard'))).toBe(2);
+    // Unfair on the top bar but Extreme without uniqueness: no level's for such a player
+    expect(poolSize(plainLevelKey('Extreme'))).toBe(0);
     expect(poolSize(plainLevelKey('Unfair'))).toBe(0);
     // with no rating without uniqueness, a puzzle is never served by level to such a player
-    expect(poolSize(plainLevelKey('Hard'))).toBe(0);
-    expect(levelPoolKey('Extreme', false)).toBe(plainLevelKey('Extreme'));
-    expect(levelPoolKey('Extreme', true)).toBe(levelKey('Extreme'));
-    expect(takePoolEntry(levelPoolKey('Extreme', false))?.puzzle).toBe(p(1));
-    expect(poolSize(levelKey('Unfair'))).toBe(0);
+    expect(poolSize(plainLevelKey('Hard'))).toBe(1);
+    expect(levelPoolKey('Hard', false)).toBe(plainLevelKey('Hard'));
+    expect(levelPoolKey('Hard', true)).toBe(levelKey('Hard'));
+    expect(takePoolEntry(levelPoolKey('Hard', false))?.puzzle).toBe(p(3));
+    expect(poolSize(levelKey('Hard'))).toBe(1);
   });
 });

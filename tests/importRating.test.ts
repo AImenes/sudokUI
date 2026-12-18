@@ -36,8 +36,6 @@ const { readImportText, importTarget, previewAsk, ratingPreview, PREVIEW_WAIT, R
 type RatingLine = import('../src/ui/importRating').RatingLine;
 type PreviewAsk = import('../src/ui/importRating').PreviewAsk;
 type PreviewFigure = import('../src/ui/importRating').PreviewFigure;
-const { ratingNote } = await import('../src/ui/ratingNote');
-const { translator } = await import('../src/content/i18n');
 const { serveRate, previewRating } = await import('../src/engine/worker');
 type WorkerResponse = import('../src/engine/worker').WorkerResponse;
 type Previewed = import('../src/engine/worker').Previewed;
@@ -45,8 +43,7 @@ const { formatPencilGrid } = await import('../src/content/textGrid');
 const { compressToBase64 } = await import('../src/content/lzString');
 const { parseGrid, gridToString, PEERS } = await import('../src/engine/board');
 const { solve, countSolutions } = await import('../src/engine/bruteForce');
-const { ratePuzzle } = await import('../src/engine/humanSolver');
-const { NO_UNIQUENESS_ORDER, TECHS } = await import('../src/engine/ratings');
+const { TECHS } = await import('../src/engine/ratings');
 const seeds = (await import('../src/content/seeds.json')).default as Record<string, { puzzle: string }[]>;
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -71,42 +68,28 @@ beforeEach(() => {
     notice: null,
     letGo: null,
     away: false,
-    chain: null,
-    plainRatings: {}
+    chain: null
   });
 });
 
 const g = () => useGame.getState();
 
-/** what the worker posts for a request, run here as the worker runs it */
-function post(kind: 'rate' | 'preview', puzzle: string, noUniqueness: boolean): WorkerResponse {
+/** what the worker sends back for the Import dialog's preview, run here as the worker runs it */
+function previewed(puzzle: string): Previewed | null {
   let out: WorkerResponse | null = null;
-  serveRate({ id: 1, kind, puzzle, noUniqueness }, (msg) => (out = msg));
-  if (!out) throw new Error('nothing posted');
-  return out;
-}
-
-/** the rating the worker sends back for the board (playerRating.ts asks it) */
-function rated(puzzle: string, noUniqueness: boolean) {
-  const msg = post('rate', puzzle, noUniqueness);
-  if (msg.type !== 'rated') throw new Error('no rating posted');
-  return msg.rating;
-}
-
-/** what the worker sends back for the Import dialog's preview */
-function previewed(puzzle: string, noUniqueness: boolean): Previewed | null {
-  const msg = post('preview', puzzle, noUniqueness);
-  if (msg.type !== 'previewed') throw new Error('no preview posted');
+  serveRate({ id: 1, kind: 'preview', puzzle }, (msg) => (out = msg));
+  const msg = out as WorkerResponse | null;
+  if (!msg || msg.type !== 'previewed') throw new Error('no preview posted');
   return msg.preview;
 }
 
 /** the figure the dialog would come to show for the text, the store as it stands, the worker run here (ratingPreview's order: known, else the worker, else what Load opens instead) */
 function figure(text: string): PreviewFigure | null {
   const target = importTarget(text, HOST);
-  let ask: PreviewAsk | null = target && previewAsk(target, g(), useSettings.getState().useUniqueness);
+  let ask: PreviewAsk | null = target && previewAsk(target, g());
   while (ask) {
     if (ask.known) return ask.known;
-    const answer = previewed(ask.puzzle, ask.noUniqueness);
+    const answer = previewed(ask.puzzle);
     if (answer) return ask.settle(answer);
     ask = ask.fallback;
   }
@@ -117,12 +100,6 @@ function figure(text: string): PreviewFigure | null {
 function preview(text: string) {
   const f = figure(text);
   return f && { score: f.shown.score, level: f.shown.level };
-}
-
-/** the note the line's mark stands for, as the top bar's does (ratingNote): null where it shows HoDoKu's figure */
-function mark(text: string) {
-  const f = figure(text)!;
-  return ratingNote(translator(), f.shown, f.base);
 }
 
 /** Load puzzle, as the dialog's doImport does it: the refusal it shows, or null once the game is on the board */
@@ -138,22 +115,11 @@ async function load(text: string): Promise<string | null> {
   return g().importPuzzle(read.link.puzzle, null);
 }
 
-/** the rating the top bar shows for the game on the board, once the worker has the rating without uniqueness where the setting asks for it (playerRating.ts) */
-function boardShown() {
-  const info = g().info!;
-  const uses = useSettings.getState().useUniqueness;
-  const plain = uses ? g().plainRatings : { ...g().plainRatings, [info.puzzle]: g().plainRatings[info.puzzle] ?? rated(info.puzzle, true)! };
-  return shownRating(info, uses, plain);
-}
-
 /** the level and the score the top bar shows */
 function board() {
-  const shown = boardShown();
+  const shown = shownRating(g().info!);
   return { score: shown.score, level: shown.level };
 }
-
-/** the note behind the top bar's mark (App.tsx, ratingNote), null where it has none */
-const boardMark = () => ratingNote(translator(), boardShown(), g().info!);
 
 /** f-puzzles' JSON for a classic, as its export writes one */
 const fpuzzles = (puzzle: string, extra: Record<string, unknown> = {}) =>
@@ -213,7 +179,6 @@ describe('the rating before loading', () => {
         it(`is the level and score the board shows after Load, from ${name} (${p === EASY ? 'an Easy' : 'an Unfair'} puzzle, uniqueness ${uses ? 'on' : 'off'})`, async () => {
           useSettings.setState({ useUniqueness: uses });
           const before = preview(text);
-          const note = mark(text);
           expect(before).not.toBeNull();
           // nothing on the board changed for it
           expect(g().info).toBeNull();
@@ -221,55 +186,32 @@ describe('the rating before loading', () => {
           // the puzzle (a pencil-mark grid's single candidates are placed digits, as the forums read them)
           expect(g().info!.puzzle).toBe(importTarget(text, HOST)!.puzzle);
           expect(before).toEqual(board());
-          // marked as the top bar marks it: a figure of the player's own, without uniqueness, where it is not HoDoKu's
-          expect(note).toBe(boardMark());
-          expect(note !== null).toBe(!uses && p === WAPO);
         });
       }
     }
   }
 
-  it('is the figure the board shows for the setting: the Washington Post puzzle with and without uniqueness', () => {
-    useSettings.setState({ useUniqueness: true });
-    expect(preview(WAPO)).toEqual({ level: 'Unfair', score: 1322 });
-    expect(mark(WAPO)).toBeNull();
-    useSettings.setState({ useUniqueness: false });
-    expect(preview(WAPO)).toEqual({ level: 'Extreme', score: 2222 });
-    // not HoDoKu's figure (HoDoKu says 1322): marked, as the top bar marks it
-    expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play.');
-    // a puzzle whose path takes no uniqueness step has one figure either way, unmarked
-    expect(preview(EASY)).toEqual(previewRating(EASY, false) && { score: previewRating(EASY, false)!.score, level: previewRating(EASY, false)!.level });
-    expect(mark(EASY)).toBeNull();
+  it("is the puzzle's figure whatever the setting: the Washington Post puzzle with uniqueness on and off (the owner's decision of 18 December 2026)", () => {
+    for (const useUniqueness of [true, false]) {
+      useSettings.setState({ useUniqueness });
+      expect(preview(WAPO)).toEqual({ level: 'Unfair', score: 1322 });
+    }
   });
 
-  it('for a player without uniqueness, the figure this page has already worked out for the puzzle, as the board would show it', () => {
-    useSettings.setState({ useUniqueness: false });
-    useGame.setState({ plainRatings: { [WAPO]: { score: 2000, level: 'Extreme' } } });
-    expect(preview(WAPO)).toEqual({ score: 2000, level: 'Extreme' });
-    expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play.');
-  });
-
-  it('rates without uniqueness exactly as the worker rates the board for such a player, path with uniqueness or not', () => {
+  it('rates every puzzle as Load does, HoDoKu\'s way', () => {
     const puzzles = [WAPO, ...Object.values(seeds).flatMap((list) => list.slice(0, 3).map((e) => e.puzzle))];
     for (const p of puzzles) {
-      const plain = ratePuzzle(p, NO_UNIQUENESS_ORDER)!;
       const hodoku = validatePuzzle(p);
       if (!hodoku.ok) throw new Error(p);
-      const figure = { score: hodoku.score, level: hodoku.level };
-      expect(previewRating(p, true), p).toEqual({ score: plain.score, level: plain.level, hodoku: figure });
-      expect(previewRating(p, false), p).toEqual({ ...figure, hodoku: figure });
+      expect(previewRating(p), p).toEqual({ score: hodoku.score, level: hodoku.level });
     }
   });
 
   it('sends back the figures alone: no technique, no step, no candidate, nothing of the solution', () => {
-    for (const noUniqueness of [false, true]) {
+    {
       let posted: unknown = null;
-      serveRate({ id: 7, kind: 'preview', puzzle: WAPO, noUniqueness }, (msg) => (posted = msg));
-      expect(posted).toEqual({
-        id: 7,
-        type: 'previewed',
-        preview: noUniqueness ? { score: 2222, level: 'Extreme', hodoku: { score: 1322, level: 'Unfair' } } : { score: 1322, level: 'Unfair', hodoku: { score: 1322, level: 'Unfair' } }
-      });
+      serveRate({ id: 7, kind: 'preview', puzzle: WAPO }, (msg) => (posted = msg));
+      expect(posted).toEqual({ id: 7, type: 'previewed', preview: { score: 1322, level: 'Unfair' } });
       const text = JSON.stringify(posted);
       const solution = gridToString(solve(parseGrid(WAPO)!)!);
       expect(text).not.toContain(solution);
@@ -296,26 +238,14 @@ describe('a game the page holds', () => {
     expect(board()).toEqual({ score: 999, level: 'Hard' });
   });
 
-  it('for a player without uniqueness, its figure without it, once worked out; until then the worker works it out', async () => {
+  it("for a player without uniqueness, the figure it shows on the board too, a daily's as published", () => {
     useSettings.setState({ useUniqueness: false });
     g().startGame(WAPO, 1322, 'Unfair');
     const target = importTarget(WAPO, HOST)!;
-    expect(previewAsk(target, g(), false).known).toBeNull();
-    expect(preview(WAPO)).toEqual({ score: 2222, level: 'Extreme' });
-    expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play.');
-    g().setPlainRating(WAPO, { score: 2222, level: 'Extreme' });
-    expect(previewAsk(target, g(), false).known?.shown).toMatchObject({ score: 2222, level: 'Extreme' });
-    expect(mark(WAPO)).toBe(boardMark());
-  });
-
-  it("a daily kept with its published rating: the player's own figure, and the top bar's note that the published one differs", () => {
-    useSettings.setState({ useUniqueness: false });
-    g().startGame(WAPO, 1322, 'Unfair');
+    expect(previewAsk(target, g()).known?.shown).toEqual({ score: 1322, level: 'Unfair' });
     useGame.setState({ info: { ...g().info!, dailyKey: '2026-11-20', dailyNo: 300 } });
-    expect(preview(WAPO)).toEqual({ score: 2222, level: 'Extreme' });
-    expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play. The published rating is Unfair, 1322.');
-    g().setPlainRating(WAPO, { score: 2222, level: 'Extreme' });
-    expect(mark(WAPO)).toBe(boardMark());
+    expect(preview(WAPO)).toEqual({ score: 1322, level: 'Unfair' });
+    expect(preview(WAPO)).toEqual(board());
   });
 
   it('set aside, or behind a puzzle being typed in, as Load brings it back', async () => {
@@ -478,9 +408,9 @@ describe('the timing', () => {
   afterEach(() => vi.useRealTimers());
 
   type Level = 'Easy' | 'Hard';
-  /** a figure as the line holds it: HoDoKu's, unmarked */
-  const fig = (score: number, level: Level): PreviewFigure => ({ shown: { score, level, plain: false, pending: false, published: null }, base: { score, level } });
-  const answerOf = (score: number, level: Level): Previewed => ({ score, level, hodoku: { score, level } });
+  /** a figure as the line holds it */
+  const fig = (score: number, level: Level): PreviewFigure => ({ shown: { score, level } });
+  const answerOf = (score: number, level: Level): Previewed => ({ score, level });
   /** the line's figure, with the puzzle it is the figure of */
   const ratedLine = (score: number, level: Level, puzzle: string): RatingLine => ({ state: 'rated', figure: fig(score, level), puzzle });
 
@@ -497,7 +427,6 @@ describe('the timing', () => {
     const pending = new Map<string, ((r: Previewed | null | undefined) => void)[]>();
     const askOf = (puzzle: string): PreviewAsk => ({
       puzzle,
-      noUniqueness: false,
       known: known[puzzle] ? fig(...known[puzzle]) : null,
       settle: (a) => fig(a.score, a.level as Level),
       fallback: fallbacks[puzzle] ? askOf(fallbacks[puzzle]) : null

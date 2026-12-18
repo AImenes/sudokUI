@@ -517,39 +517,31 @@ export interface PlainRating {
 }
 
 /**
- * The rating a game shows (the top bar, the win screen): HoDoKu's, worked
- * out with the uniqueness techniques, for a player who uses them; for one
- * who does not (settings.useUniqueness off), whose hints never use them,
- * the rating worked out without them, the player's own figure. A practice
- * puzzle for a uniqueness technique keeps HoDoKu's: it is about the
- * technique. `pending` while the figure is still being worked out (the
- * HoDoKu rating stands in meanwhile); `published` the daily's or the
- * door's own rating, which is the same for everyone and stays as
- * published, where the player's figure differs from it
- * (docs/architecture.md, "The rating follows the uniqueness setting").
+ * The rating a game shows (the top bar, the win screen, the records): the
+ * puzzle's, worked out with the uniqueness techniques, the same for every
+ * player (the owner's decision of 18 December 2026,
+ * docs/hodoku-comparison-2026-12.md). A player who does not use uniqueness
+ * (settings.useUniqueness off) gets hints and credits that never use it
+ * (withoutUniqueness), and, for a level, only puzzles of that level both
+ * ways (src/state/pools.ts), but the same figure as everyone.
  */
 export interface ShownRating {
   score: number;
   level: Level;
-  /** worked out without the uniqueness techniques */
-  plain: boolean;
-  pending: boolean;
-  published: PlainRating | null;
 }
 
 export const uniquenessPractice = (info: GameInfo): boolean =>
   !!info.practiceTech && TECHS[info.practiceTech].category === 'Uniqueness';
 
-/** does the game's figure follow a rating without uniqueness: the player does not use it, and this is no uniqueness practice */
-export const followsPlain = (info: GameInfo, useUniqueness: boolean): boolean => !useUniqueness && !uniquenessPractice(info);
+/**
+ * does a game's credit leave the uniqueness techniques out: the player does
+ * not use them, and this is no uniqueness practice, where the move that uses
+ * one must be able to be found
+ */
+export const withoutUniqueness = (info: GameInfo, useUniqueness: boolean): boolean => !useUniqueness && !uniquenessPractice(info);
 
-export function shownRating(info: GameInfo, useUniqueness: boolean, plainRatings: Record<string, PlainRating>): ShownRating {
-  if (!followsPlain(info, useUniqueness)) return { score: info.score, level: info.level, plain: false, pending: false, published: null };
-  const own = plainRatings[info.puzzle];
-  if (!own) return { score: info.score, level: info.level, plain: true, pending: true, published: null };
-  const isPublished = !!info.dailyKey || info.adventDoor !== undefined;
-  const differs = own.score !== info.score || own.level !== info.level;
-  return { score: own.score, level: own.level, plain: true, pending: false, published: isPublished && differs ? { score: info.score, level: info.level } : null };
+export function shownRating(info: Pick<GameInfo, 'score' | 'level'>): ShownRating {
+  return { score: info.score, level: info.level };
 }
 
 export interface GameInfo {
@@ -733,9 +725,9 @@ function credit(before: Grid, moves: Move[]) {
   const { info } = useGame.getState();
   // a player who does not use uniqueness is never credited with it, but
   // in a practice of a uniqueness technique, which is about the technique
-  // (followsPlain): there the move that uses it must be able to be found
+  // (withoutUniqueness): there the move that uses it must be able to be found
   const useUniqueness = useSettings.getState().useUniqueness;
-  const noUniqueness = info ? followsPlain(info, useUniqueness) : !useUniqueness;
+  const noUniqueness = info ? withoutUniqueness(info, useUniqueness) : !useUniqueness;
   // practice: the credit says whether this move found the technique, the
   // first time and every time after (practised), is given the time a
   // heavy technique takes (PRACTICE_BUDGET), and is asked again with the
@@ -1121,16 +1113,6 @@ interface GameStore {
    *  trainer is closed. Each history step keeps it (Snapshot), and the
    *  save too, so a reload closes the trainer as Done does */
   chainHandover: ChainHandover | null;
-  /**
-   * Puzzles' ratings without the uniqueness techniques, by puzzle, as
-   * worked out this session for a player who does not use them
-   * (shownRating, src/state/playerRating.ts). In memory only: a reload
-   * works them out again, off the main thread.
-   */
-  plainRatings: Record<string, PlainRating>;
-  /** keep a puzzle's rating without the uniqueness techniques */
-  setPlainRating: (puzzle: string, rating: PlainRating) => void;
-
   startGame: (puzzle: string, score: number, level: Level, practiceTech?: Tech | null, dailyKey?: string) => void;
   /**
    * A position pasted as text (src/content/textGrid.ts): the puzzle is its
@@ -1301,8 +1283,8 @@ function foundNotice(tech: Tech): string {
 function recordWin(s: GameStore) {
   if (!s.info || s.solved) return;
   useGame.setState({ solved: true, solvedMs: s.elapsedMs(), solvedAssisted: s.assisted, solvedAuto: s.autoCandidates });
-  // timed under the level the player saw (shownRating): without uniqueness, the level without it
-  if (!s.info.practiceTech) useStats.getState().recordSolve(shownRating(s.info, useSettings.getState().useUniqueness, s.plainRatings).level, s.elapsedMs(), !s.assisted, s.info.dailyKey);
+  // timed under the puzzle's level, the one every player sees (shownRating)
+  if (!s.info.practiceTech) useStats.getState().recordSolve(s.info.level, s.elapsedMs(), !s.assisted, s.info.dailyKey);
   useTelemetry.getState().track('completed', s.info.level, Math.floor(s.elapsedMs() / 1000), kindOf(s.info), s.info.adventDoor, s.assisted);
   recordDaily(s);
 }
@@ -1539,14 +1521,6 @@ export const useGame = create<GameStore>()(
       chainGoal: null,
       chainSuggest: false,
       chainHandover: null,
-      plainRatings: {},
-
-      setPlainRating: (puzzle, rating) => {
-        const had = get().plainRatings[puzzle];
-        if (had && had.score === rating.score && had.level === rating.level) return;
-        set({ plainRatings: { ...get().plainRatings, [puzzle]: { score: rating.score, level: rating.level } } });
-      },
-
       startGame: (puzzle, score, level, practiceTech = null, dailyKey) => {
         // a puzzle string may write its empty cells as zeros; the app
         // writes dots, everywhere, so the same puzzle always compares equal
@@ -3545,13 +3519,8 @@ export function gameName(g: { info: GameInfo | null; custom?: boolean; customBac
   if (info.adventDoor) return t('door {door} of the advent calendar', { door: info.adventDoor });
   if (info.practiceTech) return t('your {name} practice', { name: t.tech(info.practiceTech) });
   if (info.fromLink) return t('your game on a shared puzzle');
-  // the level the player saw on its top bar (shownRating): without uniqueness, their own
-  return t('your {level} game', { level: t.level(shownOf(info).level) });
-}
-
-/** a game's rating as the player sees it (shownRating), the published one while their own is still being worked out */
-function shownOf(info: GameInfo): ShownRating {
-  return shownRating(info, useSettings.getState().useUniqueness, useGame.getState().plainRatings);
+  // the level the top bar shows (shownRating)
+  return t('your {level} game', { level: t.level(info.level) });
 }
 
 /** a game as gameName names it: its info, and for a puzzle being typed in the game behind it */
@@ -3566,8 +3535,8 @@ type Named = { info: GameInfo | null; custom?: boolean; customBackup?: GameBacku
 export function nameAmong(g: Named, among: Named[]): string {
   const t = translator();
   const plain = gameName(g);
-  // the score as the player saw it, as the level in the name (shownOf)
-  const score = (o: Named) => (o.info ? shownOf(o.info).score : undefined);
+  // the score the top bar shows, as the level in the name
+  const score = (o: Named) => o.info?.score;
   const twin = among.some((o) => o !== g && gameName(o) === plain && score(o) !== score(g));
   return twin && g.info ? t('{game} (HoDoKu rating {score})', { game: plain, score: score(g)! }) : plain;
 }

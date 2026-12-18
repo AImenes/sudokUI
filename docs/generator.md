@@ -159,10 +159,11 @@ Candidates travel to the main thread once per slice and are filed in one
 write.
 
 A player who does not use uniqueness (Settings) asks for a level that
-must hold without it (`noUniqueness`; docs/architecture.md, "The rating
-follows the uniqueness setting"). Their waiting request rates its
-candidates and seeds without the uniqueness techniques only, capped at
-the band, and rates the answer HoDoKu's way as well; their top-ups rate
+must hold with it and without it alike (`noUniqueness`;
+docs/architecture.md, "The rating is the puzzle's; the uniqueness setting
+changes the hints"). Their waiting request rates its candidates and seeds
+without the uniqueness techniques first, capped at the band, and rates
+the answer HoDoKu's way as well, which must be of the band too; their top-ups rate
 HoDoKu's way in full and again without uniqueness where a path takes a
 uniqueness step. Every pool entry whose path takes none carries its own
 rating as the one without uniqueness, so the pools serve both kinds of

@@ -53,15 +53,19 @@ export function aimGap(aim: Aim, score: number): number {
 
 /**
  * What a rated puzzle is judged by: its level, its rating and whether it
- * is fit to be served for its level (generator.ts, fitForLevel). For a
- * player who does not use uniqueness (noUniqueness) all three are the
- * ones without the uniqueness techniques, as a level asked for must hold
- * for that player (worker.ts, PoolEntry.plain); null where those are not
- * known.
+ * is fit to be served for its level (generator.ts, fitForLevel). The
+ * rating is the puzzle's, the same for every player (the owner's decision
+ * of 18 December 2026, docs/hodoku-comparison-2026-12.md). For a player
+ * who does not use uniqueness (noUniqueness) it is fit only where its level
+ * is the same without the uniqueness techniques, fit there too
+ * (worker.ts, PoolEntry.plain), so a level asked for holds for that player
+ * whose hints never use them; null where that is not known.
  */
 export function judged(entry: PoolEntry, noUniqueness: boolean): { score: number; level: Level; fit: boolean } | null {
-  if (noUniqueness) return entry.plain ?? null;
-  return { score: entry.score, level: entry.level, fit: entry.fit !== false };
+  const own = { score: entry.score, level: entry.level, fit: entry.fit !== false };
+  if (!noUniqueness) return own;
+  if (!entry.plain) return null;
+  return { ...own, fit: own.fit && entry.plain.fit && entry.plain.level === entry.level };
 }
 
 /**

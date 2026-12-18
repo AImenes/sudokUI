@@ -468,8 +468,9 @@ of any level with Any (fit for its own), rated within 10 of the aim, or
 within 2% of it above 500 (`hitsAim`, `aimWithin`, `src/engine/aim.ts`;
 [What a search reaches](#what-a-search-reaches)); at the scale's end,
 rated 3920 or anything above. A player who does not use uniqueness is served by the
-level and the rating without it, as a level's game is
-(docs/architecture.md, "The rating follows the uniqueness setting").
+puzzle's rating, and only puzzles whose level is the same without it, as a
+level's game is (docs/architecture.md, "The rating is the puzzle's; the
+uniqueness setting changes the hints").
 
 1. The pools of ready puzzles are looked in first (`nearestPooled`,
    `src/state/pools.ts`): a hit starts at once, and the nearest of them

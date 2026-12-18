@@ -43,7 +43,7 @@ const pooled = (puzzle: string): PoolEntry => toEntry({ puzzle, rating: ratePuzz
 const saved = (page: Page) =>
   page.evaluate(() => {
     const game = JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state ?? {};
-    const pools = JSON.parse(localStorage.getItem('sudokui-pools-v13') ?? '{}') as Record<string, { puzzle: string }[]>;
+    const pools = JSON.parse(localStorage.getItem('sudokui-pools-v14') ?? '{}') as Record<string, { puzzle: string }[]>;
     return {
       puzzle: (game.info?.puzzle ?? null) as string | null,
       level: (game.info?.level ?? null) as string | null,
@@ -365,9 +365,9 @@ test.describe('Find a puzzle', () => {
     // the search was told to stop, and nothing more arrives
     expect(await aimsAsked(page)).toMatchObject({ cancelled: 1, running: 0 });
     await page.waitForTimeout(400);
-    const rest = await page.evaluate(() => localStorage.getItem('sudokui-pools-v13'));
+    const rest = await page.evaluate(() => localStorage.getItem('sudokui-pools-v14'));
     await page.waitForTimeout(1200);
-    expect(await page.evaluate(() => localStorage.getItem('sudokui-pools-v13'))).toBe(rest);
+    expect(await page.evaluate(() => localStorage.getItem('sudokui-pools-v14'))).toBe(rest);
     expect((await saved(page)).puzzle).toBe(EASY);
     const again = await openAim(page);
     await expect(level(again.aim, 'Extreme')).toBeChecked();
@@ -376,19 +376,20 @@ test.describe('Find a puzzle', () => {
     await expect(again.aim.getByRole('button', { name: 'Find a puzzle' })).toBeVisible();
   });
 
-  test('a player who does not use uniqueness is served by the level and the rating without it, and the board shows those', async ({ page }) => {
+  test("a player who does not use uniqueness is served by the puzzle's rating, a puzzle of its level both ways, and the board shows the puzzle's (the owner's decision of 18 December 2026)", async ({ page }) => {
     const hard = pooled(HARD);
     const plain = hard.plain!;
-    expect(plain.fit).toBe(true);
-    await openApp(page, { settings: { useUniqueness: false }, pools: { [`plain:${plain.level}`]: [hard] } });
+    // Hard with uniqueness and without it alike
+    expect([plain.fit, plain.level]).toEqual([true, hard.level]);
+    await openApp(page, { settings: { useUniqueness: false }, pools: { [`plain:${hard.level}`]: [hard] } });
     const { dialog, aim } = await openAim(page);
     const names: Record<string, string> = { Easy: 'Easy', Medium: 'Medium', Hard: 'Hard', Unfair: 'Unfair', Extreme: 'Extreme' };
-    await setAim(aim, names[plain.level], Math.round(plain.score / 10) * 10);
+    await setAim(aim, names[hard.level], Math.round(hard.score / 10) * 10);
     await aim.getByRole('button', { name: 'Find a puzzle' }).tap();
     await expect(dialog).toHaveCount(0);
     expect((await saved(page)).puzzle).toBe(HARD);
-    await expect(page.locator('.topbar .game-meta .level-badge')).toHaveText(plain.level);
-    await expect(page.locator('.topbar .score-btn strong')).toHaveText(String(plain.score));
+    await expect(page.locator('.topbar .game-meta .level-badge')).toHaveText(hard.level);
+    await expect(page.locator('.topbar .score-btn strong')).toHaveText(String(hard.score));
   });
 
   for (const lang of ['nb', 'es'] as const) {

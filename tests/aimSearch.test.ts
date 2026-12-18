@@ -108,15 +108,17 @@ describe('what hits an aim', () => {
     expect(aimGap({ level: null, rating: 3990 }, 9000)).toBe(5010);
   });
 
-  it('a player who does not use uniqueness is served by the level and the rating without it', () => {
-    // Medium at 520 HoDoKu's way; Hard at 700 without the uniqueness techniques
+  it("a player who does not use uniqueness is served by the puzzle's rating, only where its level is the same without the uniqueness techniques (the owner's decision of 18 December 2026)", () => {
+    // Medium at 520 HoDoKu's way; Hard at 700 without the uniqueness techniques: no level's for such a player
     const e = entry(1, 'Medium', 520, { plain: { score: 700, level: 'Hard', fit: true } });
     expect(judged(e, false)).toEqual({ score: 520, level: 'Medium', fit: true });
-    expect(judged(e, true)).toEqual({ score: 700, level: 'Hard', fit: true });
-    expect(hitsAim({ level: 'Hard', rating: 700 }, e, true)).toBe(true);
-    expect(hitsAim({ level: 'Hard', rating: 700 }, e, false)).toBe(false);
+    expect(judged(e, true)).toEqual({ score: 520, level: 'Medium', fit: false });
     expect(hitsAim({ level: 'Medium', rating: 520 }, e, false)).toBe(true);
     expect(hitsAim({ level: 'Medium', rating: 520 }, e, true)).toBe(false);
+    expect(hitsAim({ level: 'Hard', rating: 700 }, e, true)).toBe(false);
+    // Hard both ways: served by its rating, 760, for the aim at 700
+    const both = entry(4, 'Hard', 760, { plain: { score: 820, level: 'Hard', fit: true } });
+    expect(gapOf({ level: 'Hard', rating: 700 }, both, true)).toBe(60);
     // not fit without it, or its rating without it not known: not served
     expect(gapOf({ level: null, rating: 700 }, entry(2, 'Hard', 700, { plain: { score: 700, level: 'Hard', fit: false } }), true)).toBeNull();
     expect(gapOf({ level: null, rating: 700 }, entry(3, 'Hard', 700), true)).toBeNull();
@@ -272,10 +274,15 @@ describe('the pools, looked in first', () => {
     expect(nearestPooled({ level: 'Extreme', rating: 3400 }, false)?.gap).toBe(0);
   });
 
-  it('for a player who does not use uniqueness, the pools of the levels without it', () => {
-    filePoolEntries([entry(1, 'Medium', 520, { plain: { score: 700, level: 'Hard', fit: true } }), entry(2, 'Hard', 700)]);
+  it('for a player who does not use uniqueness, the pools of the levels both ways', () => {
+    filePoolEntries([
+      entry(1, 'Medium', 520, { plain: { score: 700, level: 'Hard', fit: true } }),
+      entry(2, 'Hard', 700),
+      entry(3, 'Hard', 760, { plain: { score: 820, level: 'Hard', fit: true } })
+    ]);
     expect(poolSize(plainLevelKey('Hard'))).toBe(1);
-    expect(nearestPooled({ level: 'Hard', rating: 700 }, true)?.entry.puzzle).toBe(puzzle(1));
+    expect(poolSize(plainLevelKey('Medium'))).toBe(0);
+    expect(nearestPooled({ level: 'Hard', rating: 700 }, true)?.entry.puzzle).toBe(puzzle(3));
     expect(nearestPooled({ level: 'Hard', rating: 700 }, false)?.entry.puzzle).toBe(puzzle(2));
   });
 

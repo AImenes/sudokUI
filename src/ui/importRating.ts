@@ -4,9 +4,8 @@
 // loading it over the game on the board. Now, as soon as the text in the
 // box is a puzzle, read the way Load puzzle reads it, the level and the
 // HoDoKu rating the game would show once loaded are worked out (the top
-// bar's level and figure, for the player's uniqueness setting, with the
-// top bar's mark where that figure is the player's own rather than
-// HoDoKu's), and nothing else: no technique, no step, no candidate,
+// bar's level and figure, the same for every player), and nothing else:
+// no technique, no step, no candidate,
 // nothing of the solution ("let's not spoil the hardest needed technique",
 // the owner). The worker sends back the figures alone (worker.ts,
 // previewRating). Nothing of it shows until the player asks: a quiet
@@ -38,8 +37,7 @@
 // does "Rating…", nor a puzzle Load refuses, which has none.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, keptGame, shownRating, useRatingHidden } from '../state/gameStore';
-import type { GameInfo, PlainRating, ShownRating } from '../state/gameStore';
-import { useSettings } from '../state/settings';
+import type { ShownRating } from '../state/gameStore';
 import { previewOff } from '../state/pools';
 import type { Previewed } from '../engine/worker';
 import { readImportText, targetOf } from '../content/importRead';
@@ -67,25 +65,17 @@ export function importTarget(text: string, host: string): ImportTarget | null {
   return targetOf(read);
 }
 
-/**
- * The line's figure: the rating the top bar would show once the puzzle is
- * loaded (shownRating), and the figure the game itself would hold, which
- * the top bar marks a figure of the player's own against (ratingNote).
- */
+/** the line's figure: the rating the top bar would show once the puzzle is loaded (shownRating) */
 export interface PreviewFigure {
   shown: ShownRating;
-  base: PlainRating;
 }
 
 /** what the preview needs to know once the box has been still: the puzzle, and its figure where it is known without the worker */
 export interface PreviewAsk {
   puzzle: string;
-  /** the player does not use uniqueness, so the board shows the rating without it */
-  noUniqueness: boolean;
   /**
    * The figure, known already: a game the page holds, which Load brings
-   * back with its own rating, whose figure for the setting is worked out.
-   * Null: the worker works it out.
+   * back with its own rating. Null: the worker works it out.
    */
   known: PreviewFigure | null;
   /** the figure, from the worker's answer */
@@ -95,42 +85,17 @@ export interface PreviewAsk {
 }
 
 /** the store as previewAsk reads it */
-type GameView = Parameters<typeof keptGame>[0] & { plainRatings: Record<string, PlainRating> };
+type GameView = Parameters<typeof keptGame>[0];
 
-export function previewAsk(target: ImportTarget, game: GameView, useUniqueness: boolean): PreviewAsk {
+export function previewAsk(target: ImportTarget, game: GameView): PreviewAsk {
   const { puzzle } = target;
-  const noUniqueness = !useUniqueness;
-  const fallback = target.fallback ? previewAsk(target.fallback, game, useUniqueness) : null;
+  const fallback = target.fallback ? previewAsk(target.fallback, game) : null;
   const kept = target.resumes ? keptGame(game, puzzle) : null;
-  if (kept) {
-    // a game Load brings back shows its own figure, which an older build or
-    // a published daily may have given it; for a player without uniqueness,
-    // the one without it, which the worker works out where this page has not
-    const base = { score: kept.score, level: kept.level };
-    const figure = (plain: Record<string, PlainRating>): PreviewFigure => ({ shown: shownRating(kept, useUniqueness, plain), base });
-    const now = figure(game.plainRatings);
-    return {
-      puzzle,
-      noUniqueness,
-      known: now.shown.pending ? null : now,
-      settle: (a) => figure({ ...game.plainRatings, [kept.puzzle]: { score: a.score, level: a.level } }),
-      fallback
-    };
-  }
-  // a new game holds HoDoKu's figure (validatePuzzle) and, for a player
-  // without uniqueness, shows the one without it (playerRating.ts): this
-  // page's own where it has worked it out already
-  return {
-    puzzle,
-    noUniqueness,
-    known: null,
-    settle: (a) => {
-      const info: GameInfo = { puzzle, solution: '', score: a.hodoku.score, level: a.hodoku.level, practiceTech: null };
-      const own = game.plainRatings[puzzle] ?? { score: a.score, level: a.level };
-      return { shown: shownRating(info, useUniqueness, { [puzzle]: own }), base: a.hodoku };
-    },
-    fallback
-  };
+  // a game Load brings back shows its own figure, which an older build or a
+  // published daily may have given it; a new game holds the figure Load
+  // works out (validatePuzzle), which the worker works out here
+  if (kept) return { puzzle, known: { shown: shownRating(kept) }, settle: () => ({ shown: shownRating(kept) }), fallback };
+  return { puzzle, known: null, settle: (a) => ({ shown: shownRating(a) }), fallback };
 }
 
 /**
@@ -174,7 +139,7 @@ export interface RatingPreview {
  * back after another key was read, or after `stop`, is dropped. A puzzle
  * the worker refuses has none, or is rated as what Load opens instead
  * (PreviewAsk.fallback). A worker that could not answer (none, or it died)
- * is asked once more, as playerRating.ts asks; after that there is none.
+ * is asked once more; after that there is none.
  */
 export function ratingPreview({
   ask,
@@ -184,7 +149,7 @@ export function ratingPreview({
   say = RATING_SAY
 }: {
   ask: (key: string) => PreviewAsk | null;
-  rate: (puzzle: string, noUniqueness: boolean) => Promise<Previewed | null | undefined>;
+  rate: (puzzle: string) => Promise<Previewed | null | undefined>;
   show: (key: string, line: RatingLine) => void;
   wait?: number;
   say?: number;
@@ -224,11 +189,11 @@ export function ratingPreview({
           }
           const answer = (again: boolean) => (a: Previewed | null | undefined) => {
             if (n !== latest) return;
-            if (a === undefined && again) void rate(what.puzzle, what.noUniqueness).then(answer(false));
+            if (a === undefined && again) void rate(what.puzzle).then(answer(false));
             else if (a === null && what.fallback) settle(what.fallback);
             else done(a ? rated(what.settle(a), what.puzzle) : NONE);
           };
-          void rate(what.puzzle, what.noUniqueness).then(answer(true));
+          void rate(what.puzzle).then(answer(true));
         };
         if (!first.known) {
           saying = setTimeout(() => {
@@ -273,32 +238,31 @@ export function countRatingCheck(puzzle: string, level: Level): boolean {
 export function useImportRating(text: string): RatingLine {
   // (by the setting, or by the mark of the game on the board: gameStore.ts, ratingHidden)
   const hidden = useRatingHidden();
-  const useUniqueness = useSettings((s) => s.useUniqueness);
   // reading the text is cheap (no rating, no solving): done as it changes
   const key = useMemo(() => {
     const target = hidden ? null : importTarget(text, window.location.host);
     return target ? JSON.stringify(target) : '';
   }, [text, hidden]);
-  const [line, setLine] = useState<{ key: string; uses: boolean; line: RatingLine }>({ key: '', uses: useUniqueness, line: NONE });
+  const [line, setLine] = useState<{ key: string; line: RatingLine }>({ key: '', line: NONE });
   const preview = useRef<RatingPreview | null>(null);
   useEffect(() => {
     if (hidden) return;
     const p = ratingPreview({
-      ask: (k) => previewAsk(JSON.parse(k) as ImportTarget, useGame.getState(), useUniqueness),
+      ask: (k) => previewAsk(JSON.parse(k) as ImportTarget, useGame.getState()),
       rate: previewOff,
-      show: (k, l) => setLine({ key: k, uses: useUniqueness, line: l })
+      show: (k, l) => setLine({ key: k, line: l })
     });
     preview.current = p;
     return () => {
       p.stop();
       preview.current = null;
     };
-  }, [hidden, useUniqueness]);
+  }, [hidden]);
   useEffect(() => {
     preview.current?.read(key);
-  }, [key, hidden, useUniqueness]);
+  }, [key, hidden]);
   if (hidden) return NONE;
-  if (line.key === key && line.uses === useUniqueness) return line.line;
+  if (line.key === key) return line.line;
   // a puzzle the preview has yet to read: not yet, never an earlier one's, and never a blank frame before it is read
   return key ? ASKED : NONE;
 }
