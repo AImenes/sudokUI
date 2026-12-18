@@ -20,19 +20,19 @@ anywhere can be picked up from the last part pushed.
 | 3a | The rater itself (`src/rater/rate.ts`), with HoDoKu's subsets, locked candidates and BUG+1 ported | done, 18 December |
 | 3b | HoDoKu's simple chains: X-Chain, XY-Chain, Remote Pair, Turbot Fish (`ChainSolver`), collected whole and sorted as HoDoKu sorts | done, 18 December |
 | 3b' | HoDoKu's tabling (`TablingSolver`): Nice Loop/AIC | done, 18 December |
-| 3b'' | Grouped Nice Loop/AIC: HoDoKu's group nodes in the same tables | next |
-| 3c | The other families still on sudokUI's finders, by how often they part: wings (`WingSolver`), single-digit patterns (`SingleDigitPatternSolver`), Sue de Coq (`MiscellaneousSolver`), uniqueness (`UniquenessSolver`), Multi Colors (`ColoringSolver`), ALS (`AlsSolver`), fish (`FishSolver`) | to do |
+| 3b'' | Grouped Nice Loop/AIC: HoDoKu's group nodes in the same tables | done, 18 December |
+| 3c | The other families still on sudokUI's finders, by how often they part: wings (`WingSolver`), single-digit patterns (`SingleDigitPatternSolver`), Sue de Coq (`MiscellaneousSolver`), uniqueness (`UniquenessSolver`), Multi Colors (`ColoringSolver`), ALS (`AlsSolver`), fish (`FishSolver`) | next |
 | 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3b'):
+Where the rater stands (18 December, after part 3b''):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
-| HoDoKu's level | 99.7% | 99.6% | 99% |
-| HoDoKu's exact score | 90.9% | 94.4% | 95% |
-| Within 50 | 93.6% | 96.0% | |
-| HoDoKu's path, step for step | 87.7% | 91.9% | |
+| HoDoKu's level | 99.7% | 99.7% | 99% |
+| HoDoKu's exact score | 92.8% | 95.3% | 95% |
+| Within 50 | 94.6% | 96.5% | |
+| HoDoKu's path, step for step | 89.6% | 92.8% | |
 
 After part 3b the exact score was 78.2% and 77.1%, the level 98.3% and
 96.8%. After part 3a the exact score was 69.9% and 67.0%, the level 96.5% and
@@ -306,4 +306,26 @@ puzzles): XY-Wing 142, Grouped Nice Loop 123, Multi Colors missed 101,
 Skyscraper 79, Sue de Coq 74, W-Wing 58, Hidden Rectangle 54, Empty
 Rectangle missed 22, Forcing Chain 23 and ALS-XY-Chain where HoDoKu needs
 a Forcing Chain 10, Unique Rectangle 3 read as 4 10.
+
+## Part 3b'': grouped Nice Loops and AICs (18 December 2026)
+
+`fillTablesWithGroupNodes` and `GroupNode` are ported into the same
+tables. Group nodes are two or three cells of a row, then of a column, in
+one box, that hold the digit. Each gets an on and an off table. An on
+table turns off every candidate that sees all of the node's cells, and
+every other node of the digit in a shared house that does not overlap.
+An off table turns on the only other candidate, or the only other node,
+left in a house. For a grouped search HoDoKu collects every loop, grouped
+or not, and takes the first after sorting.
+
+At every position of HoDoKu's paths the port finds HoDoKu's very step: 254
+grouped steps on the 2,472, 539 on the 10,000. It never finds a loop where
+HoDoKu found none.
+
+With this the held-out 10,000 passes both gates (level 99.7%, exact score
+95.3%). The 2,472 does not yet (92.8%). What remains, first parting on the
+10,000 (718 puzzles): XY-Wing 143, Multi Colors missed 102, Skyscraper 79,
+Sue de Coq 75, W-Wing 58, Hidden Rectangle 55, Forcing Chain 30 and
+ALS-XY-Chain where HoDoKu needs a Forcing Chain 19, ALS-XY-Wing 30, Empty
+Rectangle missed 22, Unique Rectangle 3 20 and read as 4 10.
 

@@ -33,7 +33,6 @@ export type { RaterStep } from './simpleSolver';
 
 /** HoDoKu's technique as sudokUI's finders split it (Nice Loop and AIC; HoDoKu's one Forcing Chain) */
 const SUDOKUI: Record<string, Tech[]> = {
-  GROUPED_NICE_LOOP: ['GROUPED_NICE_LOOP', 'AIC_GROUPED'],
   FORCING_CHAIN: ['DIGIT_FORCING_CHAIN', 'NISHIO_FORCING_CHAIN', 'CELL_FORCING_CHAIN', 'UNIT_FORCING_CHAIN']
 };
 
@@ -90,6 +89,7 @@ export function findRaterStep(s: HodokuSudoku, type: string, solution: ArrayLike
     case 'TURBOT_FISH':
       return findChain(s, type);
     case 'NICE_LOOP':
+    case 'GROUPED_NICE_LOOP':
       return findNiceLoop(s, type);
     case 'BRUTE_FORCE':
       return bruteForce(s, solution);

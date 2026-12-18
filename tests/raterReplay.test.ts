@@ -25,22 +25,22 @@ describe("the rater's ported finders, at every position of HoDoKu's paths", () =
   const notSingles = (r: ReturnType<typeof replayPorted>) =>
     r.mismatches.map((m) => m.hodoku.split(':')[0]).filter((t) => !/Single|Full House/.test(t));
 
-  it('the 2,472 puzzles: 8 of 146,811 steps differ, all singles (18 December 2026, Nice Loops ported)', () => {
+  it('the 2,472 puzzles: 8 of 147,065 steps differ, all singles (18 December 2026, grouped Nice Loops ported)', () => {
     const r = replayPorted(readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz'));
     expect(r.positions).toBe(153747);
-    expect(r.checked).toBe(146811);
+    expect(r.checked).toBe(147065);
     expect(notSingles(r)).toEqual([]);
     expect(r.mismatches.length).toBe(8);
   }, 120000);
 
   // every fourth puzzle, to keep the suite quick; scripts/hodoku-rater-compare.ts measures all 10,000
-  it('a quarter of the held-out 10,000: 3 of 147,861 steps differ, all singles (18 December 2026, Nice Loops ported)', () => {
+  it('a quarter of the held-out 10,000: 3 of 148,004 steps differ, all singles (18 December 2026, grouped Nice Loops ported)', () => {
     const puzzles = readHodokuFile('tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt.gz').filter(
       (_, k) => k % 4 === 0
     );
     const r = replayPorted(puzzles);
     expect(r.positions).toBe(154970);
-    expect(r.checked).toBe(147861);
+    expect(r.checked).toBe(148004);
     expect(notSingles(r)).toEqual([]);
     expect(r.mismatches.length).toBe(3);
   }, 120000);

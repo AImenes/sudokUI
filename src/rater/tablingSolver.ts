@@ -264,6 +264,53 @@ function nodeBuddies(e: number): number[] {
   return PEERS[c1].filter((c) => SEES[c2 * 81 + c] && (c3 === -1 || SEES[c3 * 81 + c]));
 }
 
+// ---- GroupNode (solver/GroupNode.java) ----
+interface GroupNode {
+  cand: number;
+  /** the cells, in order */
+  indices: number[];
+  /** the cells that see every cell of the node, in order */
+  buddies: number[];
+  /** row, or -1 */
+  line: number;
+  /** column, or -1 */
+  col: number;
+  block: number;
+  index1: number;
+  index2: number;
+  /** -1 for a node of two cells */
+  index3: number;
+}
+
+/** GroupNode.getGroupNodes: two or three cells of a row (then of a column) in one box holding the digit */
+function getGroupNodes(s: HodokuSudoku): GroupNode[] {
+  const out: GroupNode[] = [];
+  for (const base of [0, 9])
+    for (let h = 0; h < 9; h++)
+      for (let cand = 1; cand <= 9; cand++) {
+        const inHouse = UNITS[base + h].filter((c) => s.cells[c] & bit(cand));
+        if (!inHouse.length) continue;
+        for (let b = 0; b < 9; b++) {
+          const cells = inHouse.filter((c) => CELL_UNITS[c][2] === 18 + b).sort((x, y) => x - y);
+          if (cells.length < 2) continue;
+          const [index1, index2] = cells;
+          const index3 = cells.length > 2 ? cells[2] : -1;
+          out.push({
+            cand,
+            indices: cells,
+            buddies: PEERS[index1].filter((c) => SEES[index2 * 81 + c] && (index3 === -1 || SEES[index3 * 81 + c])),
+            line: CELL_UNITS[index1][0] === CELL_UNITS[index2][0] ? CELL_UNITS[index1][0] : -1,
+            col: CELL_UNITS[index1][1] === CELL_UNITS[index2][1] ? CELL_UNITS[index1][1] - 9 : -1,
+            block: CELL_UNITS[index1][2] - 18,
+            index1,
+            index2,
+            index3
+          });
+        }
+      }
+  return out;
+}
+
 export class Tabling {
   readonly onTable: TableEntry[] = Array.from({ length: 810 }, () => new TableEntry());
   readonly offTable: TableEntry[] = Array.from({ length: 810 }, () => new TableEntry());
@@ -341,8 +388,87 @@ export class Tabling {
     }
   }
 
-  /** TablingSolver.fillTablesWithGroupNodes: ported in the next part; none for now */
-  protected fillTablesWithGroupNodes(): void {}
+  /** the extended table at `i`, made or reused (getNextExtendedTableEntry) */
+  private nextExtendedTable(i: number): TableEntry {
+    if (i >= this.extendedTable.length) {
+      const t = new TableEntry();
+      this.extendedTable.push(t);
+      return t;
+    }
+    const t = this.extendedTable[i];
+    t.reset();
+    return t;
+  }
+
+  /** TablingSolver.fillTablesWithGroupNodes */
+  private fillTablesWithGroupNodes(): void {
+    const groupNodes = getGroupNodes(this.s);
+    for (let i = 0; i < groupNodes.length; i++) {
+      const gn = groupNodes[i];
+      const onEntry = this.nextExtendedTable(this.extendedTableIndex);
+      onEntry.addEntry(gn.index1, gn.index2, gn.index3, GROUP_NODE, gn.cand, true);
+      this.extendedTableMap.set(onEntry.entries[0], this.extendedTableIndex++);
+      const offEntry = this.nextExtendedTable(this.extendedTableIndex);
+      offEntry.addEntry(gn.index1, gn.index2, gn.index3, GROUP_NODE, gn.cand, false);
+      this.extendedTableMap.set(offEntry.entries[0], this.extendedTableIndex++);
+      // the candidates that see every cell of the group node
+      const seeing = gn.buddies.filter((c) => this.cand(c, gn.cand));
+      if (seeing.length) {
+        for (const c of seeing) {
+          onEntry.addPlain(c, gn.cand, false);
+          this.onTable[c * 10 + gn.cand].addEntry(gn.index1, gn.index2, gn.index3, GROUP_NODE, gn.cand, false);
+        }
+        for (const house of [UNITS[18 + gn.block], gn.line !== -1 ? UNITS[gn.line] : UNITS[9 + gn.col]]) {
+          const inHouse = seeing.filter((c) => house.includes(c));
+          if (inHouse.length === 1) {
+            offEntry.addPlain(inHouse[0], gn.cand, true);
+            this.offTable[inHouse[0] * 10 + gn.cand].addEntry(
+              gn.index1,
+              gn.index2,
+              gn.index3,
+              GROUP_NODE,
+              gn.cand,
+              true
+            );
+          }
+        }
+      }
+      // group node to group node: same digit, sharing a house, not overlapping
+      let lineAnz = 0;
+      let line1Index = -1;
+      let colAnz = 0;
+      let col1Index = -1;
+      let blockAnz = 0;
+      let block1Index = -1;
+      for (let j = 0; j < groupNodes.length; j++) {
+        const gn2 = groupNodes[j];
+        if (j === i || gn.cand !== gn2.cand) continue;
+        if (gn.indices.some((c) => gn2.indices.includes(c))) continue;
+        if (gn.line !== -1 && gn.line === gn2.line) {
+          if (++lineAnz === 1) line1Index = j;
+          onEntry.addEntry(gn2.index1, gn2.index2, gn2.index3, GROUP_NODE, gn.cand, false);
+        }
+        if (gn.col !== -1 && gn.col === gn2.col) {
+          if (++colAnz === 1) col1Index = j;
+          onEntry.addEntry(gn2.index1, gn2.index2, gn2.index3, GROUP_NODE, gn.cand, false);
+        }
+        if (gn.block === gn2.block) {
+          if (++blockAnz === 1) block1Index = j;
+          onEntry.addEntry(gn2.index1, gn2.index2, gn2.index3, GROUP_NODE, gn.cand, false);
+        }
+      }
+      // the only other group node in a house, with no other candidate there, is on when this one is off
+      const onlyOther = (count: number, at: number, house: number[]) => {
+        if (count !== 1) return;
+        const gn2 = groupNodes[at];
+        const rest = house.filter((c) => this.cand(c, gn.cand) && !gn.indices.includes(c) && !gn2.indices.includes(c));
+        if (!rest.length) offEntry.addEntry(gn2.index1, gn2.index2, gn2.index3, GROUP_NODE, gn.cand, true);
+      };
+      if (lineAnz === 1) onlyOther(lineAnz, line1Index, UNITS[gn.line]);
+      if (colAnz === 1) onlyOther(colAnz, col1Index, UNITS[9 + gn.col]);
+      if (blockAnz === 1) onlyOther(blockAnz, block1Index, UNITS[18 + gn.block]);
+    }
+  }
 
   /** TablingSolver.expandTables */
   private expandTables(table: TableEntry[]): void {
