@@ -26,6 +26,7 @@ import {
   bruteForce,
   type RaterStep
 } from './simpleSolver';
+import { findChain } from './chainSolver';
 
 export type { RaterStep } from './simpleSolver';
 
@@ -83,6 +84,11 @@ export function findRaterStep(s: HodokuSudoku, type: string, solution: ArrayLike
       return findLockedCandidates(s, type);
     case 'BUG_PLUS_1':
       return findBugPlus1(s);
+    case 'X_CHAIN':
+    case 'XY_CHAIN':
+    case 'REMOTE_PAIR':
+    case 'TURBOT_FISH':
+      return findChain(s, type);
     case 'BRUTE_FORCE':
       return bruteForce(s, solution);
     default:

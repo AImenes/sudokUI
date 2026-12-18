@@ -18,21 +18,23 @@ anywhere can be picked up from the last part pushed.
 | 1 | Measure where a rater built from sudokUI's finders parts from HoDoKu, position by position | done, 18 December |
 | 2 | HoDoKu's singles, taken in HoDoKu's order (its singles queues) | done, 18 December |
 | 3a | The rater itself (`src/rater/rate.ts`), with HoDoKu's subsets, locked candidates and BUG+1 ported | done, 18 December |
-| 3b | HoDoKu's chains: X-Chain, XY-Chain, Remote Pair, Turbot Fish (`ChainSolver`), Nice Loop/AIC and grouped (`TablingSolver`), each collected whole and sorted as HoDoKu sorts | next |
+| 3b | HoDoKu's simple chains: X-Chain, XY-Chain, Remote Pair, Turbot Fish (`ChainSolver`), collected whole and sorted as HoDoKu sorts | done, 18 December |
+| 3b' | HoDoKu's tabling (`TablingSolver`): Nice Loop/AIC, then grouped, then (part 4) Forcing Chain and Forcing Net, which use the same tables | next |
 | 3c | The other families still on sudokUI's finders, by how often they part: wings, single-digit patterns, Sue de Coq, uniqueness, fish, ALS | to do |
 | 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3a):
+Where the rater stands (18 December, after part 3b):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
-| HoDoKu's level | 96.5% | 94.3% | 99% |
-| HoDoKu's exact score | 69.9% | 67.0% | 95% |
-| Within 50 | 78.5% | 76.4% | |
-| HoDoKu's path, step for step | 63.5% | 60.4% | |
+| HoDoKu's level | 98.3% | 96.8% | 99% |
+| HoDoKu's exact score | 78.2% | 77.1% | 95% |
+| Within 50 | 86.0% | 85.3% | |
+| HoDoKu's path, step for step | 75.4% | 75.1% | |
 
-Before part 3a, sudokUI's own rating with HoDoKu's techniques gave the
+After part 3a the exact score was 69.9% and 67.0%, the level 96.5% and
+94.3%. Before part 3a, sudokUI's own rating with HoDoKu's techniques gave the
 exact score for 34.2% of the 10,000 and the level for 94.2%.
 
 Measure it again (about a minute for the 2,472, four for the 10,000, on
@@ -214,4 +216,62 @@ by the cells, then the shorter chain). `TablingSolver.getNiceLoops` does
 the same for Nice Loops and AICs. Forcing chains and nets are sorted by
 `TablingComparator`. Matching HoDoKu's pick means HoDoKu's own search, so
 that the same chains, with the same lengths, are there to sort.
+
+## Part 3b: HoDoKu's simple chains (18 December 2026)
+
+`src/rater/chainSolver.ts` ports `ChainSolver` for X-Chain, XY-Chain,
+Remote Pair and Turbot Fish. HoDoKu's search is kept as it is:
+
+- **The links** (`getAllLinks`), cell by cell and digit by digit. A cell's
+  other digit comes first, if the cell is bivalue and the chain is not an
+  X-Chain. Then the house links, row, column, box, cells in order. Only an
+  X-Chain or Turbot Fish counts a link strong: two cells left for the
+  digit in the house. A box link between two cells of one row or column is
+  skipped, because the row or column already listed it. So a strong box
+  link between two cells of a row whose row link is weak stays weak.
+- **The search** (`getChains`, `getChain`): from every cell and digit, a
+  strong first link, depth first with HoDoKu's explicit stack. Chains are
+  at most 20 links long (`Options.restrictChainSize`, on by default),
+  Turbot Fish exactly 3. A chain is recorded only if no chain found before
+  it removes the same candidates in as few links (`deletesMap`).
+- **The pick**: `Collections.sort` with `SolutionStep.compareTo`, and the
+  first. Most removals first. Between different removals: the shorter
+  chain, then the lower weighted sum of the removals (`getIndexSumme`).
+  Between the same removals: the shorter chain, then the lower digits.
+  HoDoKu sorts a chain's removals (digit, then cell) while checking it
+  against `deletesMap`, so it removes them in that order.
+
+`tests/raterReplay.test.ts` checks the four at every position of HoDoKu's
+paths, as for part 3a: 1,437 more steps on the 2,472 and 6,166 more on the
+10,000, all HoDoKu's very step. None fires where HoDoKu found nothing. The
+singles left over: 8 and 9 (one fewer on the 10,000, now that a chain's
+removals are replayed in HoDoKu's order).
+
+Where the rater's path first parts from HoDoKu's now (10,000): Nice
+Loop/AIC 1,834 of 2,494; XY-Wing, Skyscraper, Sue de Coq, W-Wing, Hidden
+Rectangle about 370; Grouped Nice Loop 68; Multi Colors missed 88.
+
+### Next: HoDoKu's tabling
+
+HoDoKu finds Nice Loops and AICs with tables, not with a chain search
+(`TablingSolver.getNiceLoops` → `doGetNiceLoops`):
+
+1. `fillTables`: for every candidate, what setting it ("on") and removing
+   it ("off") implies directly. `fillTablesWithGroupNodes` adds group nodes
+   for the grouped loops. ALS nodes are off by default.
+2. `expandTables`: each table takes in the tables of what it implies,
+   keeping for each entry the entries it came from (`retIndices`, packed
+   with a distance into a `long`, `TableEntry.makeSRetIndex`).
+3. `checkNiceLoops(onTable)`, `checkNiceLoops(offTable)`,
+   `checkAics(offTable)`: every entry that comes back to its start cell is
+   a loop. `checkNiceLoop` and `checkAic` rebuild the chain from the
+   `retIndices` (`addChain`, `buildChain`), keep it if it removes
+   something, and `deletesMap` keeps the shortest per set of removals.
+4. `Collections.sort(steps)` (`SolutionStep.compareTo`), the first.
+
+Forcing Chains and Forcing Nets (part 4) use the same tables
+(`doGetForcingChains`), sorted by `TablingComparator`. The port has to keep
+`TableEntry`'s packing, its limits included (a fifth return index above
+1023 is dropped, the distance is 9 bits), since they decide which chain is
+rebuilt.
 

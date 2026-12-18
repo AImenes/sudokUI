@@ -66,7 +66,11 @@ export const PORTED = new Set([
   'HIDDEN_TRIPLE',
   'NAKED_QUADRUPLE',
   'HIDDEN_QUADRUPLE',
-  'BUG_PLUS_1'
+  'BUG_PLUS_1',
+  'X_CHAIN',
+  'XY_CHAIN',
+  'REMOTE_PAIR',
+  'TURBOT_FISH'
 ]);
 
 export interface PortedMismatch {

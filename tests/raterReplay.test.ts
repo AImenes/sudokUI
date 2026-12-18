@@ -25,29 +25,29 @@ describe("the rater's ported finders, at every position of HoDoKu's paths", () =
   const notSingles = (r: ReturnType<typeof replayPorted>) =>
     r.mismatches.map((m) => m.hodoku.split(':')[0]).filter((t) => !/Single|Full House/.test(t));
 
-  it('the 2,472 puzzles: 8 of 144,035 steps differ, all singles (18 December 2026)', () => {
+  it('the 2,472 puzzles: 8 of 145,472 steps differ, all singles (18 December 2026, chains ported)', () => {
     const r = replayPorted(readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz'));
     expect(r.positions).toBe(153747);
-    expect(r.checked).toBe(144035);
+    expect(r.checked).toBe(145472);
     expect(notSingles(r)).toEqual([]);
     expect(r.mismatches.length).toBe(8);
   });
 
-  it('the held-out 10,000: 10 of 580,488 steps differ, all singles (18 December 2026)', () => {
+  it('the held-out 10,000: 9 of 586,654 steps differ, all singles (18 December 2026, chains ported)', () => {
     const r = replayPorted(readHodokuFile('tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt.gz'));
     expect(r.positions).toBe(619227);
-    expect(r.checked).toBe(580488);
+    expect(r.checked).toBe(586654);
     expect(notSingles(r)).toEqual([]);
-    expect(r.mismatches.length).toBe(10);
+    expect(r.mismatches.length).toBe(9);
   }, 60000);
 });
 
 describe('the rater against HoDoKu', () => {
-  it("gives HoDoKu's exact score for 181 and its level for 198 of the batch's first 200 puzzles (18 December 2026)", () => {
+  it("gives HoDoKu's exact score for 188 and its level for 199 of the batch's first 200 puzzles (18 December 2026, chains ported)", () => {
     const puzzles = readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz').slice(0, 200);
     const rated = puzzles.map((p) => ({ p, r: rateHodoku(p.givens)! }));
-    expect(rated.filter(({ p, r }) => r.score === p.score).length).toBe(181);
-    expect(rated.filter(({ p, r }) => r.level === p.level).length).toBe(198);
+    expect(rated.filter(({ p, r }) => r.score === p.score).length).toBe(188);
+    expect(rated.filter(({ p, r }) => r.level === p.level).length).toBe(199);
   }, 120000);
 });
 
