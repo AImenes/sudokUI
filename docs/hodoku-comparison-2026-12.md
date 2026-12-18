@@ -843,3 +843,65 @@ its finder is the same. One test position was kept as it was.
   them (`r23c7<>1`).
 - Its Sue de Coq line is not HoDoKu's form
   (`r12c1 - {1369} (r5689c1 - {23568}, r3c23 - {129})`).
+
+## The held-out 10,000 (18 December 2026)
+
+The owner ran the held-out batch of 10,000 through HoDoKu
+(`tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt.gz`, with its
+manifest beside it), with the engine as merged that day. None of these
+puzzles was in the batch the finders were measured and changed on.
+
+**The finders hold.** sudokUI's finder fires at 82,362 of HoDoKu's 82,614
+steps (99.7%), as on the first batch, and finds nothing at none of the
+chains, rectangles or ALS-XY-Wings closed that day. What it misses: Multi
+Colors 113, Naked Pair (filed as a Locked Pair) 86, Empty Rectangle 23,
+ALS-XY-Chain 13, Uniqueness Test 3 11, ALS-XZ 6.
+
+**The levels.** The puzzles' levels by HoDoKu: Easy 1,028, Medium 1,095,
+Hard 3,220, Unfair 2,571, Extreme 2,086.
+
+| | as the app rates | HoDoKu's techniques only |
+|---|---|---|
+| same level | 84.7% | 94.2% |
+| one level apart | 14.3% | 5.8% |
+| two or more apart | 1.0% | 0.0% |
+| sudokUI rates it higher / lower | 4.2% / 11.2% | 3.5% / 2.3% |
+| Easy and Medium, precision and recall | 100% | 100% |
+| Hard: precision / recall | 83.4% / 98.1% | 99.7% / 99.7% |
+| Unfair: precision / recall | 75.7% / 65.3% | 90.6% / 86.3% |
+| Extreme: precision / recall | 80.5% / 72.2% | 84.4% / 89.3% |
+
+Precision: of the puzzles sudokUI gives a level, the share HoDoKu gives
+it too; recall: of the puzzles HoDoKu gives a level, the share sudokUI
+gives it too. As the app rates, sudokUI mostly rates a puzzle lower, not
+higher: its own techniques find easier ways, and most of what HoDoKu
+calls Unfair but sudokUI calls Hard is that (537 puzzles).
+
+**The scores and the order.**
+
+| | as the app rates | HoDoKu's techniques only |
+|---|---|---|
+| exactly HoDoKu's score | 18.5% | 34.2% |
+| within 50 / within 100 | 52.8% / 62.2% | 74.4% / 78.2% |
+| median / mean difference, absolute | 44 / 175 | 10 / 114 |
+| Spearman (the two rankings) | 0.956 | 0.981 |
+| Kendall tau | 0.849 | 0.918 |
+| two puzzles in the same order, where both rate them apart | 92.4% | 95.9% |
+| within HoDoKu's Hard / Unfair / Extreme, Spearman | 0.913 / 0.602 / 0.676 | 0.993 / 0.766 / 0.773 |
+| HoDoKu's hardest tenth in sudokUI's hardest tenth | 73.6% | 80.7% |
+
+Over all levels the order agrees well; inside Unfair and Extreme it is
+loose, where both engines' scores come from a few expensive steps and
+which step each takes there decides the score. Scores are seldom exactly
+HoDoKu's even where the levels agree, as the step taken differs: the
+reason step 2 of the plan is a separate rater with HoDoKu's own choice of
+step, whose gate is 95% of exact scores.
+
+**Against the first batch.** On the puzzles the finders were changed on,
+the agreement was 86.6% (app) and 96.3% (HoDoKu's techniques only),
+Spearman 0.966 and 0.989. The held-out figures are about 2 points lower,
+as the held-out set has no stored puzzles (the dailies and pools agree
+more) and more hard ones; by kind of generated puzzle the two batches
+agree within a point or two (generated Hard 88.6%, Unfair 80.8%,
+Extreme 86.1% here, as the app rates). The changes of 17 and 18 December
+were not fitted to the first batch.
