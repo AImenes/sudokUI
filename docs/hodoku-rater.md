@@ -19,21 +19,23 @@ anywhere can be picked up from the last part pushed.
 | 2 | HoDoKu's singles, taken in HoDoKu's order (its singles queues) | done, 18 December |
 | 3a | The rater itself (`src/rater/rate.ts`), with HoDoKu's subsets, locked candidates and BUG+1 ported | done, 18 December |
 | 3b | HoDoKu's simple chains: X-Chain, XY-Chain, Remote Pair, Turbot Fish (`ChainSolver`), collected whole and sorted as HoDoKu sorts | done, 18 December |
-| 3b' | HoDoKu's tabling (`TablingSolver`): Nice Loop/AIC, then grouped, then (part 4) Forcing Chain and Forcing Net, which use the same tables | next |
-| 3c | The other families still on sudokUI's finders, by how often they part: wings, single-digit patterns, Sue de Coq, uniqueness, fish, ALS | to do |
+| 3b' | HoDoKu's tabling (`TablingSolver`): Nice Loop/AIC | done, 18 December |
+| 3b'' | Grouped Nice Loop/AIC: HoDoKu's group nodes in the same tables | next |
+| 3c | The other families still on sudokUI's finders, by how often they part: wings (`WingSolver`), single-digit patterns (`SingleDigitPatternSolver`), Sue de Coq (`MiscellaneousSolver`), uniqueness (`UniquenessSolver`), Multi Colors (`ColoringSolver`), ALS (`AlsSolver`), fish (`FishSolver`) | to do |
 | 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3b):
+Where the rater stands (18 December, after part 3b'):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
-| HoDoKu's level | 98.3% | 96.8% | 99% |
-| HoDoKu's exact score | 78.2% | 77.1% | 95% |
-| Within 50 | 86.0% | 85.3% | |
-| HoDoKu's path, step for step | 75.4% | 75.1% | |
+| HoDoKu's level | 99.7% | 99.6% | 99% |
+| HoDoKu's exact score | 90.9% | 94.4% | 95% |
+| Within 50 | 93.6% | 96.0% | |
+| HoDoKu's path, step for step | 87.7% | 91.9% | |
 
-After part 3a the exact score was 69.9% and 67.0%, the level 96.5% and
+After part 3b the exact score was 78.2% and 77.1%, the level 98.3% and
+96.8%. After part 3a the exact score was 69.9% and 67.0%, the level 96.5% and
 94.3%. Before part 3a, sudokUI's own rating with HoDoKu's techniques gave the
 exact score for 34.2% of the 10,000 and the level for 94.2%.
 
@@ -274,4 +276,34 @@ Forcing Chains and Forcing Nets (part 4) use the same tables
 `TableEntry`'s packing, its limits included (a fifth return index above
 1023 is dropped, the distance is 9 bits), since they decide which chain is
 rebuilt.
+
+## Part 3b': HoDoKu's Nice Loops and AICs (18 December 2026)
+
+`src/rater/tablingSolver.ts` ports the part of `TablingSolver` that finds
+Nice Loops and AICs: `fillTables` (chains only), `expandTables`,
+`checkNiceLoops`, `checkAics`, `checkNiceLoop`, `checkAic`, `addChain`
+and `buildChain`, with `TableEntry` and `Chain`'s node encoding. Kept as
+HoDoKu has them, quirks included:
+
+- A table holds at most 1,000 entries. `expandTables` stops filling a
+  full table, and an entry it then cannot add still marks the table's last
+  entry.
+- An entry's distance is 9 bits. A loop needs a distance above 2.
+- `checkNiceLoop` reads "first link strong" from the table's second entry,
+  not from the rebuilt chain.
+- A rebuilt chain is dropped if it crosses itself (a lasso), or if its
+  first or last link stays in the start cell.
+- Steps are sorted by `SolutionStep.compareTo`. A step is equivalent to
+  another only with the same type (discontinuous loop, continuous loop,
+  AIC) and the same removals.
+
+At every position of HoDoKu's paths the port finds HoDoKu's very step:
+1,339 Nice Loop/AIC steps on the 2,472, 5,059 on the 10,000. It never
+finds a loop where HoDoKu found none.
+
+Where the rater's path first parts from HoDoKu's now (10,000, 808
+puzzles): XY-Wing 142, Grouped Nice Loop 123, Multi Colors missed 101,
+Skyscraper 79, Sue de Coq 74, W-Wing 58, Hidden Rectangle 54, Empty
+Rectangle missed 22, Forcing Chain 23 and ALS-XY-Chain where HoDoKu needs
+a Forcing Chain 10, Unique Rectangle 3 read as 4 10.
 

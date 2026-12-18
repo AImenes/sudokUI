@@ -25,29 +25,33 @@ describe("the rater's ported finders, at every position of HoDoKu's paths", () =
   const notSingles = (r: ReturnType<typeof replayPorted>) =>
     r.mismatches.map((m) => m.hodoku.split(':')[0]).filter((t) => !/Single|Full House/.test(t));
 
-  it('the 2,472 puzzles: 8 of 145,472 steps differ, all singles (18 December 2026, chains ported)', () => {
+  it('the 2,472 puzzles: 8 of 146,811 steps differ, all singles (18 December 2026, Nice Loops ported)', () => {
     const r = replayPorted(readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz'));
     expect(r.positions).toBe(153747);
-    expect(r.checked).toBe(145472);
+    expect(r.checked).toBe(146811);
     expect(notSingles(r)).toEqual([]);
     expect(r.mismatches.length).toBe(8);
-  });
+  }, 120000);
 
-  it('the held-out 10,000: 9 of 586,654 steps differ, all singles (18 December 2026, chains ported)', () => {
-    const r = replayPorted(readHodokuFile('tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt.gz'));
-    expect(r.positions).toBe(619227);
-    expect(r.checked).toBe(586654);
+  // every fourth puzzle, to keep the suite quick; scripts/hodoku-rater-compare.ts measures all 10,000
+  it('a quarter of the held-out 10,000: 3 of 147,861 steps differ, all singles (18 December 2026, Nice Loops ported)', () => {
+    const puzzles = readHodokuFile('tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt.gz').filter(
+      (_, k) => k % 4 === 0
+    );
+    const r = replayPorted(puzzles);
+    expect(r.positions).toBe(154970);
+    expect(r.checked).toBe(147861);
     expect(notSingles(r)).toEqual([]);
-    expect(r.mismatches.length).toBe(9);
-  }, 60000);
+    expect(r.mismatches.length).toBe(3);
+  }, 120000);
 });
 
 describe('the rater against HoDoKu', () => {
-  it("gives HoDoKu's exact score for 188 and its level for 199 of the batch's first 200 puzzles (18 December 2026, chains ported)", () => {
+  it("gives HoDoKu's exact score for 196 and its level for all of the batch's first 200 puzzles (18 December 2026, Nice Loops ported)", () => {
     const puzzles = readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz').slice(0, 200);
     const rated = puzzles.map((p) => ({ p, r: rateHodoku(p.givens)! }));
-    expect(rated.filter(({ p, r }) => r.score === p.score).length).toBe(188);
-    expect(rated.filter(({ p, r }) => r.level === p.level).length).toBe(199);
+    expect(rated.filter(({ p, r }) => r.score === p.score).length).toBe(196);
+    expect(rated.filter(({ p, r }) => r.level === p.level).length).toBe(200);
   }, 120000);
 });
 

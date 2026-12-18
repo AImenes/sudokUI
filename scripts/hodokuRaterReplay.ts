@@ -70,7 +70,8 @@ export const PORTED = new Set([
   'X_CHAIN',
   'XY_CHAIN',
   'REMOTE_PAIR',
-  'TURBOT_FISH'
+  'TURBOT_FISH',
+  'NICE_LOOP'
 ]);
 
 export interface PortedMismatch {
