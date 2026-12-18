@@ -8,11 +8,10 @@
  * very step. Singles come from HoDoKu's queues: Full House first, then the
  * oldest Naked Single, then the oldest Hidden Single.
  *
- * The positions where they differ are all singles taken in another order
- * right after a technique not yet ported: its removals are replayed in the
- * order HoDoKu prints them, not the order its finder removes them in, so new
- * singles join the queue in another order. The counts fall to zero as the
- * techniques are ported (parts 3 and 4).
+ * Every technique of HoDoKu's but its Forcing Chain and Forcing Net is
+ * ported (18 December 2026), and no step differs. A position where HoDoKu
+ * took a Forcing Chain or Net is replayed with its removals in the order
+ * HoDoKu prints them; those steps are not checked until part 4 ports them.
  */
 import { describe, it, expect } from 'vitest';
 import { HodokuSudoku } from '../src/rater/hodokuSudoku';
@@ -25,25 +24,25 @@ describe("the rater's ported finders, at every position of HoDoKu's paths", () =
   const notSingles = (r: ReturnType<typeof replayPorted>) =>
     r.mismatches.map((m) => m.hodoku.split(':')[0]).filter((t) => !/Single|Full House/.test(t));
 
-  it('the 2,472 puzzles: none of 152,497 steps differs (18 December 2026, ALS ported)', () => {
+  it('the 2,472 puzzles: none of 153,590 steps differs (18 December 2026, fish ported)', () => {
     const r = replayPorted(readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz'));
     expect(r.positions).toBe(153747);
-    expect(r.checked).toBe(152497);
+    expect(r.checked).toBe(153590);
     expect(notSingles(r)).toEqual([]);
     expect(r.mismatches.length).toBe(0);
-  }, 120000);
+  }, 240000);
 
   // every fourth puzzle, to keep the suite quick; scripts/hodoku-rater-compare.ts measures all 10,000
-  it('a quarter of the held-out 10,000: none of 153,735 steps differs (18 December 2026, ALS ported)', () => {
+  it('a quarter of the held-out 10,000: none of 154,885 steps differs (18 December 2026, fish ported)', () => {
     const puzzles = readHodokuFile('tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt.gz').filter(
       (_, k) => k % 4 === 0
     );
     const r = replayPorted(puzzles);
     expect(r.positions).toBe(154970);
-    expect(r.checked).toBe(153735);
+    expect(r.checked).toBe(154885);
     expect(notSingles(r)).toEqual([]);
     expect(r.mismatches.length).toBe(0);
-  }, 120000);
+  }, 240000);
 });
 
 describe('the rater against HoDoKu', () => {

@@ -25,14 +25,14 @@ anywhere can be picked up from the last part pushed.
 | 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3c's ALS):
+Where the rater stands (18 December, after part 3c, every technique but the Forcing Chain and Net ported):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
 | HoDoKu's level | 100.0% | 100.0% (9,997, after colouring) | 99% |
-| HoDoKu's exact score | 98.0% | 98.4% (after colouring) | 95% |
-| Within 50 | 98.1% | 98.7% (after colouring) | |
-| HoDoKu's path, step for step | 97.7% | 97.6% (after colouring) | |
+| HoDoKu's exact score | 98.1% | 98.4% (after colouring) | 95% |
+| Within 50 | 98.2% | 98.7% (after colouring) | |
+| HoDoKu's path, step for step | 98.1% | 97.6% (after colouring) | |
 
 Both batches pass the gate. The rest of part 3c and part 4 port what is
 left, so that the rater is HoDoKu wherever HoDoKu can be read.
@@ -457,4 +457,29 @@ fires where HoDoKu found nothing.
 
 What remains on the 2,472 (57 puzzles part): HoDoKu's Forcing Chain 46 and
 Forcing Net 1 (part 4), fish 10 (`FishSolver`, next).
+
+## Part 3c: fish (18 December 2026)
+
+`src/rater/fishSolver.ts` ports `FishSolver` for HoDoKu's default fish:
+X-Wing, Swordfish, Jellyfish, their Finned and Sashimi forms, Franken and
+Finned Franken X-Wing and Swordfish. HoDoKu's defaults: at most 5 fins and
+2 endo fins, no template check for fish this small. HoDoKu takes the first
+fish its search meets: digit by digit, rows as base first then columns
+(boxes on both sides for Franken), base units depth first, then cover
+units depth first. A Finned search that meets a Sashimi fish keeps it for
+the Sashimi search at the same position, and the other way round, so each
+takes the first fish of its own kind. A Franken search takes whatever fish
+it meets. The port skips cover branches that cannot bring the uncovered
+base cells within the fins allowed. They hold no fish, so the first fish
+found stays the same.
+
+At every position of HoDoKu's paths the port finds HoDoKu's very step:
+1,093 fish steps on the 2,472, 4,435 on the 10,000.
+
+So every technique HoDoKu rates with by default is ported except its
+Forcing Chain and Forcing Net. Replayed through the rater, HoDoKu's own
+paths give no step that differs: 153,590 steps on the 2,472, 618,999 on the
+10,000. The positions not checked are those where HoDoKu took a Forcing
+Chain or Net: 157 on the 2,472, 228 on the 10,000. On the 2,472 every puzzle whose path still parts from
+HoDoKu's parts at a Forcing Chain (46) or Forcing Net (1). That is part 4.
 

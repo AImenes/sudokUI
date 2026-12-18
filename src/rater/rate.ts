@@ -34,6 +34,7 @@ import { findSueDeCoq } from './sueDeCoqSolver';
 import { findSimpleColors, findMultiColors } from './coloringSolver';
 import { findUniqueness } from './uniquenessSolver';
 import { findAlsXZ, findAlsXYWing, findAlsXYChain } from './alsSolver';
+import { findFish } from './fishSolver';
 
 export type { RaterStep } from './simpleSolver';
 
@@ -110,6 +111,20 @@ export function findRaterStep(s: HodokuSudoku, type: string, solution: ArrayLike
     case 'AVOIDABLE_RECTANGLE_1':
     case 'AVOIDABLE_RECTANGLE_2':
       return findUniqueness(s, type);
+    case 'X_WING':
+    case 'SWORDFISH':
+    case 'JELLYFISH':
+    case 'FINNED_X_WING':
+    case 'FINNED_SWORDFISH':
+    case 'FINNED_JELLYFISH':
+    case 'SASHIMI_X_WING':
+    case 'SASHIMI_SWORDFISH':
+    case 'SASHIMI_JELLYFISH':
+    case 'FRANKEN_X_WING':
+    case 'FRANKEN_SWORDFISH':
+    case 'FINNED_FRANKEN_X_WING':
+    case 'FINNED_FRANKEN_SWORDFISH':
+      return findFish(s, type);
     case 'ALS_XZ':
       return findAlsXZ(s);
     case 'ALS_XY_WING':
