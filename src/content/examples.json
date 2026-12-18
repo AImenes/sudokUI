@@ -14226,7 +14226,7 @@
    "description": "Aligned Pair Exclusion: every candidate pairing of r7c4 and r8c4 that survives the sets they both see leaves no place for the removed candidate."
   }
  },
- "EXOCET": {
+ "FINNED_FRANKEN_SWORDFISH": {
   "puzzle": "..3.1.47.8..9.7..1.7.........21..3.4.........3.4..27.........3.1..5.6..9.98.7.1..",
   "stepIndex": 30,
   "values": "903010470840937001071400903702109304009743010314002790400091037137506049098374100",
@@ -14374,103 +14374,323 @@
    }
   ],
   "step": {
-   "tech": "EXOCET",
+   "tech": "FINNED_FRANKEN_SWORDFISH",
    "placements": [],
    "eliminations": [
     {
-     "cell": 67,
-     "digit": 8
+     "cell": 55,
+     "digit": 5
     }
    ],
    "primary": [
     {
-     "cell": 79,
-     "digit": 2
-    },
-    {
-     "cell": 79,
+     "cell": 11,
      "digit": 5
     },
     {
-     "cell": 79,
-     "digit": 6
-    },
-    {
-     "cell": 80,
-     "digit": 2
-    },
-    {
-     "cell": 80,
+     "cell": 15,
      "digit": 5
     },
     {
-     "cell": 80,
-     "digit": 6
+     "cell": 36,
+     "digit": 5
+    },
+    {
+     "cell": 37,
+     "digit": 5
+    },
+    {
+     "cell": 42,
+     "digit": 5
+    },
+    {
+     "cell": 56,
+     "digit": 5
+    },
+    {
+     "cell": 60,
+     "digit": 5
     }
    ],
-   "secondary": [
+   "fins": [
     {
-     "cell": 56,
+     "cell": 28,
      "digit": 5
-    },
-    {
-     "cell": 56,
-     "digit": 6
-    },
-    {
-     "cell": 67,
-     "digit": 2
     }
    ],
    "units": [
     {
-     "unit": 8,
-     "role": "primary",
-     "within": 26
+     "unit": 11,
+     "role": "primary"
+    },
+    {
+     "unit": 15,
+     "role": "primary"
+    },
+    {
+     "unit": 21,
+     "role": "primary"
+    },
+    {
+     "unit": 1,
+     "role": "secondary"
+    },
+    {
+     "unit": 4,
+     "role": "secondary"
     },
     {
      "unit": 6,
      "role": "secondary"
-    },
-    {
-     "unit": 7,
-     "role": "secondary"
     }
    ],
    "labels": {
-    "primary": "the base: two different digits of 2, 5 and 6, one in each cell",
-    "secondary": "the targets, in row 7 and row 8: each digit the base holds is in one of them"
+    "primary": "base sets (column 3, column 7, box 4): the 5s of the fish",
+    "secondary": "cover sets (row 2, row 5, row 7): where the base's 5s must land",
+    "fins": "the fin: if it is not 5, the fish holds"
    },
    "walk": {
     "frames": [
      {
-      "text": "r9c8 and r9c9, where row 9 meets box 9, hold only 2, 5 and 6 between them, and they see each other, so they hold two different ones of these digits.",
+      "text": "In column 3, column 7, box 4, the 5s lie in r2c3, r2c7, r4c2, r5c1, r5c2, r5c7, r7c3, r7c7.",
       "show": [
        "primary"
       ]
      },
      {
-      "text": "The targets: r7c3 in row 7 and r8c5 in row 8. Whatever digit a base cell holds, row 9 and box 9 have it there, so box 7 and box 8 must put it in row 7 and row 8, one in each.",
+      "text": "All but the fin lie in row 2, row 5, row 7.",
+      "show": [
+       "secondary"
+      ]
+     },
+     {
+      "text": "The fin is r4c2.",
+      "show": [
+       "fins"
+      ]
+     }
+    ],
+    "lead": "If the fin is not 5, the base sets put their 5s in row 2, row 5, row 7, one in each: no other cell of those can be 5, nor a base cell lying in two of them. If the fin is 5, no cell that sees it can be 5. Either way, 5 goes wherever it sees the fin: r7c2."
+   },
+   "description": "Finned Franken Swordfish on 5: the 5s of column 3, column 7, box 4, but for the fin r4c2, lie in row 2, row 5, row 7. If the fin is not 5, the base fills those with 5; if it is, every cell that sees it loses 5. So 5 goes wherever it sees the fin: r7c2."
+  }
+ },
+ "EXOCET": {
+  "puzzle": "1..2..3...4..1..2...2..5...6.4....7.....7.....7....8.2...9..5...6..4..8...1..3..9",
+  "stepIndex": 0,
+  "values": "100200300040010020002005000604000070000070000070000802000900500060040080001003009",
+  "cands": [
+   0,
+   400,
+   496,
+   0,
+   416,
+   488,
+   0,
+   312,
+   248,
+   468,
+   0,
+   500,
+   228,
+   0,
+   480,
+   352,
+   0,
+   240,
+   452,
+   388,
+   0,
+   236,
+   420,
+   0,
+   361,
+   297,
+   233,
+   0,
+   407,
+   0,
+   149,
+   406,
+   387,
+   257,
+   0,
+   21,
+   406,
+   407,
+   404,
+   189,
+   0,
+   427,
+   297,
+   317,
+   61,
+   276,
+   0,
+   276,
+   61,
+   308,
+   297,
+   0,
+   317,
+   0,
+   206,
+   134,
+   196,
+   0,
+   162,
+   227,
+   0,
+   45,
+   109,
+   342,
+   0,
+   340,
+   81,
+   0,
+   67,
+   67,
+   0,
+   69,
+   218,
+   146,
+   0,
+   240,
+   178,
+   0,
+   106,
+   40,
+   0
+  ],
+  "step": {
+   "tech": "EXOCET",
+   "placements": [],
+   "eliminations": [
+    {
+     "cell": 37,
+     "digit": 2
+    },
+    {
+     "cell": 37,
+     "digit": 8
+    },
+    {
+     "cell": 49,
+     "digit": 6
+    }
+   ],
+   "primary": [
+    {
+     "cell": 33,
+     "digit": 1
+    },
+    {
+     "cell": 33,
+     "digit": 9
+    },
+    {
+     "cell": 35,
+     "digit": 1
+    },
+    {
+     "cell": 35,
+     "digit": 3
+    },
+    {
+     "cell": 35,
+     "digit": 5
+    }
+   ],
+   "secondary": [
+    {
+     "cell": 37,
+     "digit": 1
+    },
+    {
+     "cell": 37,
+     "digit": 3
+    },
+    {
+     "cell": 37,
+     "digit": 5
+    },
+    {
+     "cell": 37,
+     "digit": 9
+    },
+    {
+     "cell": 49,
+     "digit": 3
+    },
+    {
+     "cell": 49,
+     "digit": 5
+    },
+    {
+     "cell": 49,
+     "digit": 9
+    }
+   ],
+   "units": [
+    {
+     "unit": 3,
+     "role": "primary",
+     "within": 23
+    },
+    {
+     "unit": 4,
+     "role": "secondary"
+    },
+    {
+     "unit": 5,
+     "role": "secondary"
+    }
+   ],
+   "labels": {
+    "primary": "the base: two different digits of 1, 3, 5 and 9, one in each cell",
+    "secondary": "the targets, in row 5 and row 6: each digit the base holds is in one of them"
+   },
+   "walk": {
+    "frames": [
+     {
+      "text": "r4c7 and r4c9, where row 4 meets box 6, hold only 1, 3, 5 and 9 between them, and they see each other, so they hold two different ones of these digits.",
+      "show": [
+       "primary"
+      ]
+     },
+     {
+      "text": "The targets: r5c2 in row 5 and r6c5 in row 6. Whatever digit a base cell holds, row 4 and box 6 have it there, so box 4 and box 5 must put it in row 5 and row 6, one in each.",
       "show": [
        "secondary"
       ],
       "labels": {
-       "secondary": "the targets, in row 7 and row 8"
+       "secondary": "the targets, in row 5 and row 6"
       }
      },
      {
-      "text": "If a base cell is 2, box 7 has no 2 in row 8, so box 7 puts its 2 in row 7 and box 8 in row 8, and the only 2 of box 8 in row 8 is the target r8c5.",
+      "text": "If a base cell is 1, box 4 has no 1 in row 6, so box 4 puts its 1 in row 5 and box 5 in row 6, and the only 1 of box 4 in row 5 is the target r5c2.",
       "show": [],
       "digits": [
-       2
+       1
       ],
       "labels": {
-       "primary": "2 in the base",
-       "secondary": "2 in the targets"
+       "primary": "1 in the base",
+       "secondary": "1 in the targets"
       }
      },
      {
-      "text": "If a base cell is 5, so is a target: the board leaves 9 ways to place all nine 5s; 6 of those ways use a base cell, and each of them uses a target too.",
+      "text": "If a base cell is 3, so is a target: the board leaves 56 ways to place all nine 3s; 7 of those ways use a base cell, and each of them uses a target too.",
+      "show": [],
+      "digits": [
+       3
+      ],
+      "labels": {
+       "primary": "3 in the base",
+       "secondary": "3 in the targets"
+      }
+     },
+     {
+      "text": "If a base cell is 5, so is a target: the board leaves 49 ways to place all nine 5s; 7 of those ways use a base cell, and each of them uses a target too.",
       "show": [],
       "digits": [
        5
@@ -14481,20 +14701,20 @@
       }
      },
      {
-      "text": "If a base cell is 6, so is a target: the board leaves 8 ways to place all nine 6s; 5 of those ways use a base cell, and each of them uses a target too.",
+      "text": "If a base cell is 9, so is a target: the board leaves 60 ways to place all nine 9s; 12 of those ways use a base cell, and each of them uses a target too.",
       "show": [],
       "digits": [
-       6
+       9
       ],
       "labels": {
-       "primary": "6 in the base",
-       "secondary": "6 in the targets"
+       "primary": "9 in the base",
+       "secondary": "9 in the targets"
       }
      }
     ],
     "lead": "The base holds two different digits, and each is in a target, so the two targets hold them both and nothing else."
    },
-   "description": "r9c8 and r9c9 hold two different digits of 2, 5 and 6, and the board leaves no way to place either of them in the base without one in r7c3 or r8c5. So these targets hold the base's two digits and nothing else."
+   "description": "r4c7 and r4c9 hold two different digits of 1, 3, 5 and 9, and the board leaves no way to place either of them in the base without one in r5c2 or r6c5. So these targets hold the base's two digits and nothing else."
   },
   "credit": "a published example"
  },

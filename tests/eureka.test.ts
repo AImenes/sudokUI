@@ -279,7 +279,7 @@ describe('the HoDoKu line', () => {
     // the three cells with the digits they lock, as one group, not the gold wings and the blue cross
     expect(stepText(step('FIREWORKS'))).toBe('Fireworks: 1/4/8 in r2c6,r8c36 => r2c6<>5, r2c6<>6');
     // the base, then the targets
-    expect(stepText(step('EXOCET'))).toBe('Exocet: 2/5/6 in r9c89 / r7c3,r8c5 => r8c5<>8');
+    expect(stepText(step('EXOCET'))).toBe('Exocet: 1/3/5/9 in r4c79 / r5c2,r6c5 => r5c2<>2, r5c2<>8, r6c5<>6');
     for (const tech of ['FIREWORKS', 'EXOCET'] as Tech[]) {
       expect(step(tech).walk, tech).toBeDefined();
       expect(stepText({ ...step(tech), walk: undefined, units: undefined }), tech).toBe(stepText(step(tech)));

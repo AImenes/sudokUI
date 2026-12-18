@@ -341,6 +341,16 @@ const fr: LearnLocale = {
       "why": "Chaque unité de base place X une fois, dans des cases distinctes, et chaque unité de couverture n’a de place que pour un X : les trois unités de couverture reçoivent donc le leur de la base. Retirez X de toutes les cases des unités de couverture situées hors des unités de base.",
       "spot": "Filtrez sur X et confrontez trois lignes ou blocs à trois colonnes ou blocs : au moins une des six unités doit être un bloc."
     },
+    "FINNED_FRANKEN_X_WING": {
+      "what": "Un Franken X-Wing à aileron : deux lignes ou blocs contre deux colonnes ou blocs, dont la base contient aussi des ailerons, candidats hors des unités de couverture ou dans deux unités de base.",
+      "why": "Si aucun aileron n’est X, la base place X dans les deux unités de couverture, un dans chacune : leurs autres cases perdent X. Si un aileron est X, les cases qui le voient perdent X. Retirez donc X des cases de couverture hors de la base qui voient tous les ailerons.",
+      "spot": "Quand un Franken X-Wing est presque complet, notez les candidats en trop comme ailerons et cherchez les cases de couverture qui les voient tous."
+    },
+    "FINNED_FRANKEN_SWORDFISH": {
+      "what": "Un Franken Swordfish à aileron : trois lignes ou blocs contre trois colonnes ou blocs, dont la base contient aussi des ailerons, candidats hors des unités de couverture ou dans deux unités de base.",
+      "why": "Si aucun aileron n’est X, la base place X dans les trois unités de couverture, un dans chacune : leurs autres cases perdent X. Si un aileron est X, les cases qui le voient perdent X. Retirez donc X des cases de couverture hors de la base qui voient tous les ailerons.",
+      "spot": "Quand un Franken Swordfish est presque complet, notez les candidats en trop comme ailerons et cherchez les cases de couverture qui les voient tous."
+    },
     "FIREWORKS": {
       "what": "Trois chiffres absents d’une ligne et d’une colonne dont les candidats dans ces deux unités, hors du bloc où elles se croisent, sont tous dans une seule case aile de chacune.",
       "why": "Chaque chiffre est dans une aile, ou sinon dans le bloc à la fois pour la ligne et pour la colonne, ce qui ne peut être que la case où elles se croisent. Trois chiffres remplissent donc ces trois cases, qui perdent tous leurs candidats sauf ces trois chiffres.",
@@ -724,7 +734,7 @@ const fr: LearnLocale = {
       },
       {
         "title": "Des points compatibles avec HoDoKu",
-        "text": "Les points et l’ordre de recherche sont ceux de HoDoKu par défaut pour toutes les techniques que les deux partagent ; HoDoKu est l’analyseur de sudoku de référence. Un singleton nu coûte 4, un X-Wing 140, un réseau forcé 700. Le solveur de sudokUI connaît aussi des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair et la Medusa 3D, notées à côté de leurs plus proches parentes ; il utilise le Death Blossom, que HoDoKu désactive par défaut, et n’a pas les poissons Franken à aileron de HoDoKu. La difficulté HoDoKu suit donc l’échelle et les règles de HoDoKu, mais sur beaucoup de grilles ce n’est pas la valeur que donne HoDoKu lui-même, et parfois pas le niveau non plus."
+        "text": "Les points et l’ordre de recherche sont ceux de HoDoKu par défaut pour toutes les techniques que les deux partagent ; HoDoKu est l’analyseur de sudoku de référence. Un singleton nu coûte 4, un X-Wing 140, un réseau forcé 700. Le solveur de sudokUI connaît aussi des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair et la Medusa 3D, notées à côté de leurs plus proches parentes ; il utilise le Death Blossom, que HoDoKu désactive par défaut. La difficulté HoDoKu suit donc l’échelle et les règles de HoDoKu, mais sur beaucoup de grilles ce n’est pas la valeur que donne HoDoKu lui-même, et parfois pas le niveau non plus."
       },
       {
         "title": "Pourquoi la valeur peut différer de celle de HoDoKu",
@@ -905,7 +915,7 @@ const fr: LearnLocale = {
           "heading": "Où ils diffèrent",
           "paragraphs": [
             "sudokUI est un projet indépendant, sans lien avec HoDoKu.",
-            "Il ajoute des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair, la Medusa 3D, Fireworks, Tridagon et l’Exocet, notées à côté de leurs plus proches parentes ; il laisse de côté quelques-unes de celles de HoDoKu, comme les poissons Franken à aileron, Mutant et Kraken ; et il utilise le Death Blossom, que HoDoKu désactive par défaut. Sur beaucoup de grilles, l’une d’elles entre en jeu, et le chemin de résolution, la difficulté et parfois le niveau peuvent alors différer de ceux de HoDoKu.",
+            "Il ajoute des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair, la Medusa 3D, Fireworks, Tridagon et l’Exocet, notées à côté de leurs plus proches parentes ; il laisse de côté quelques-unes de celles de HoDoKu, comme les poissons Mutant et Kraken ; et il utilise le Death Blossom, que HoDoKu désactive par défaut. Sur beaucoup de grilles, l’une d’elles entre en jeu, et le chemin de résolution, la difficulté et parfois le niveau peuvent alors différer de ceux de HoDoKu.",
             "Nouvelle partie propose aussi deux choix plus resserrés que HoDoKu n’a pas : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3 000. Le niveau d’une grille est toujours l’un des cinq de HoDoKu."
           ]
         },
@@ -1740,7 +1750,7 @@ const fr: LearnLocale = {
     }
   },
   "intuition": {
-    "lead": "Le catalogue de sudokUI nomme 80 techniques. Sous elles se trouvent trois idées et une promesse que fait la grille. Apprenez les idées et chaque nom devient une nouvelle forme de quelque chose que vous connaissez déjà. Chaque idée est expliquée deux fois ici : une fois rigoureusement, et une fois comme vous l’expliqueriez à un enfant de 12 ans.",
+    "lead": "Le catalogue de sudokUI nomme 82 techniques. Sous elles se trouvent trois idées et une promesse que fait la grille. Apprenez les idées et chaque nom devient une nouvelle forme de quelque chose que vous connaissez déjà. Chaque idée est expliquée deux fois ici : une fois rigoureusement, et une fois comme vous l’expliqueriez à un enfant de 12 ans.",
     "parts": {
       "rule": {
         "nav": "La règle",

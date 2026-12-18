@@ -4501,5 +4501,104 @@
     "DIGIT_FORCING_CHAIN"
    ]
   }
+ ],
+ "FINNED_FRANKEN_SWORDFISH": [
+  {
+   "puzzle": "..3.1.47.8..9.7..1.7.........21..3.4.........3.4..27.........3.1..5.6..9.98.7.1..",
+   "score": 1850,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "X_WING",
+    "FINNED_FRANKEN_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "....64........8..4.6.3..27..9......1.82.9.73.5......9..73..6.8.4..8........17....",
+   "score": 3694,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_TRIPLE",
+    "FINNED_SWORDFISH",
+    "AIC_ALS",
+    "FINNED_FRANKEN_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "2........8....792..1.2.6....3476.8..7.......3..2.3146....8.5.3..571....4........1",
+   "score": 4074,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_TRIPLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_PAIR",
+    "TWO_STRING_KITE",
+    "EMPTY_RECTANGLE",
+    "NICE_LOOP",
+    "AIC",
+    "AIC_GROUPED",
+    "ALS_XZ",
+    "ALS_XY_WING",
+    "FINNED_FRANKEN_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..67...5.1.7.3......46.89..4....3.92.2..6..8............2.5...7....712..8....6.15",
+   "score": 4336,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "XYZ_WING",
+    "HIDDEN_RECTANGLE",
+    "ALS_XY_CHAIN",
+    "FINNED_FRANKEN_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "98..1.42......9.8...28....66.....75.3.5...8.2.79.....17....82...9.2......26.9..78",
+   "score": 5160,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "HIDDEN_RECTANGLE",
+    "FINNED_X_WING",
+    "ALS_XY_CHAIN",
+    "FINNED_FRANKEN_SWORDFISH",
+    "PATTERN_OVERLAY",
+    "DIGIT_FORCING_CHAIN"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "1...5.4....9..3....5....2.3.96.713.87.......94.359.67.3.1....8....9..7....7.8...4",
+   "score": 5372,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "HIDDEN_PAIR",
+    "HIDDEN_RECTANGLE",
+    "XY_CHAIN",
+    "AIC",
+    "ALS_XY_WING",
+    "FINNED_FRANKEN_SWORDFISH",
+    "PATTERN_OVERLAY"
+   ],
+   "fit": true
+  }
  ]
 }

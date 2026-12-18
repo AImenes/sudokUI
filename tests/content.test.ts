@@ -191,6 +191,8 @@ describe('slugs', () => {
         "EMPTY_RECTANGLE": "empty-rectangle",
         "EXOCET": "exocet",
         "EXTENDED_RECTANGLE": "extended-rectangle",
+        "FINNED_FRANKEN_SWORDFISH": "finned-franken-swordfish",
+        "FINNED_FRANKEN_X_WING": "finned-franken-x-wing",
         "FINNED_JELLYFISH": "finned-jellyfish",
         "FINNED_SWORDFISH": "finned-swordfish",
         "FINNED_X_WING": "finned-x-wing",

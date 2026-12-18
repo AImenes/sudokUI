@@ -32,6 +32,7 @@ import {
   findAlsXyChain
 } from './techniques/als';
 import { findFrankenFish } from './techniques/complexFish';
+import { findFinnedFrankenFish } from './techniques/finnedFranken';
 import { findAlignedPairExclusion } from './techniques/ape';
 import { findPatternOverlay } from './techniques/templates';
 import { findExocet, findDoubleExocet } from './techniques/exocet';
@@ -119,6 +120,8 @@ const FINDERS: Partial<Record<Tech, Finder>> = {
   DEATH_BLOSSOM: findDeathBlossom,
   FRANKEN_X_WING: (g) => findFrankenFish(g, 2),
   FRANKEN_SWORDFISH: (g) => findFrankenFish(g, 3),
+  FINNED_FRANKEN_X_WING: (g) => findFinnedFrankenFish(g, 2),
+  FINNED_FRANKEN_SWORDFISH: (g) => findFinnedFrankenFish(g, 3),
   ALIGNED_PAIR_EXCLUSION: findAlignedPairExclusion,
   EXOCET: findExocet,
   DOUBLE_EXOCET: findDoubleExocet, // disabled by default: line elims are a naked quad

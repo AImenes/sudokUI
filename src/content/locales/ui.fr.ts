@@ -379,6 +379,7 @@ const ui: Dictionary = {
   "{name}: left out of sudokUI on purpose. The chain techniques already find everything it can.": "{name} : sudokUI l’a écartée volontairement. Les techniques de chaînes trouvent déjà tout ce qu’elle peut trouver.",
   "{name}: never needed. X-Chains, which the solver tries first, find the same loops.": "{name} : jamais nécessaire. Les chaînes X, que le solveur essaie avant, trouvent les mêmes boucles.",
   "{name}: never needed. Basic and finned fish, which the solver tries first, find what it finds.": "{name} : jamais nécessaire. Les poissons de base et à aileron, que le solveur essaie avant, trouvent ce qu’elle trouve.",
+  "{name}: never needed in the puzzles measured. The techniques the solver tries first find what it finds.": "{name} : jamais nécessaire dans les grilles mesurées. Les techniques que le solveur essaie avant trouvent ce qu’elle trouve.",
   "{name}: needed only in puzzles made by hand for it, and none can be generated.": "{name} : nécessaire seulement dans des grilles faites à la main pour elle, et aucune ne peut être générée.",
   "This record is kept only on this device.": "Cet historique n’est gardé que sur cet appareil.",
   "Practice {tech}||the practice list button, read out": "S’entraîner : {tech}",

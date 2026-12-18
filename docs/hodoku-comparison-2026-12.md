@@ -487,3 +487,116 @@ unchanged):
 | Score exactly HoDoKu's, as the app rates | 525 (21.2%) | 531 (21.5%) |
 | HoDoKu's steps sudokUI's finder for the technique finds | 20,050 of 20,509 (97.8%) | 20,178 (98.4%) |
 | ... with HoDoKu's very eliminations | 18,072 (88.1%) | 18,193 (88.7%) |
+
+## The two missing fish: Finned Franken X-Wing and Swordfish (17 December 2026)
+
+The owner's decision: implement them like every other technique, so that
+sudokUI has every technique HoDoKu rates with by default. They are
+documented, taught, translated, practised where they can be, and their
+correctness proven.
+
+**What they are.** A Franken fish (two or three rows or boxes as the base,
+as many columns or boxes as the cover, or rows and columns swapped, a box
+on one side at least) whose base also holds fins. Exo fins are base
+candidates in no cover set. Endo fins are candidates two base sets share,
+where a row meets a box. If no fin is the digit, the base places it in
+distinct cells inside the covers, one in each, which fills every cover. So
+no other cover cell can hold it, nor a base cell lying in two covers. If a
+fin is the digit, no cell that sees it can be. Either way, the digit goes
+wherever it sees every fin. HoDoKu's defaults bound the search: at most 5
+exo fins and 2 endo fins (Options.java MAX_FINS, MAX_ENDO_FINS). They sit
+at HoDoKu's index and price: Finned Franken X-Wing 6700 at 390, Finned
+Franken Swordfish 6800 at 410, both Unfair.
+
+**How they are proven.**
+
+- At the 10 positions where HoDoKu's own paths took a Finned Franken
+  Swordfish, sudokUI's finder finds a fish that removes exactly what
+  HoDoKu's removed. See tests/finnedFranken.test.ts, with the positions in
+  tests/fixtures/hodoku-finned-franken-2026-12.json.
+- Before every step of HoDoKu's 2,472 paths, 20,657 positions, the two
+  finders fired 26,841 times and never removed a true candidate.
+- The hint's own claims hold wherever it is checked: its fins see every
+  removal, its base sets hold exactly the fish and the fins, and a box
+  takes part.
+
+**The hint.** The base sets are drawn as the pattern's band, the cover
+sets as the second band, and the fins in the fin colour. The walk goes:
+the base's candidates, then that all but the fins lie in the covers, then
+the fins, then the conclusion, which says both cases (no fin true, a fin
+true). The sentences are new in all five languages, and French names them
+"Franken X-Wing à aileron" and "Franken Swordfish à aileron", as it names
+the other finned fish.
+
+**Where they are needed.** sudokUI's solver tries them after every
+technique of its own but the forcing chains, Exocet and Pattern Overlay.
+Over 3,932 puzzles (the two HoDoKu batches, the hard ones
+over-represented):
+
+- the Finned Franken Swordfish was needed in 9 (8 of them cleanly), as in
+  HoDoKu's 10 of 2,472;
+- the Finned Franken X-Wing was never needed, in sudokUI's paths or in
+  HoDoKu's.
+
+So the Swordfish can be practised, from 6 stored puzzles
+(src/content/practicePuzzles.json), and has a worked example. Two more
+were found and left out, for how their paths' colourings draw: in one a
+walk number sits on another mark, in the other two 3D Medusa ties cross
+twice, which the drawing tests allow at most 8 times over all the pools'
+paths (it made 12). The X-Wing
+is listed with the techniques that cannot be practised, with the reason
+measured: "never needed in the puzzles measured: the techniques that run
+first find what it finds". The frequencies on the Learn pages were
+measured afresh (scripts/refresh-frequency.ts) for both, and for the
+general Sue de Coq before them.
+
+**What moved.** Only paths that reach the forcing chains, Exocet or
+Pattern Overlay can change. Two Nightmare seeds were re-rated. The stored
+Exocet example's puzzle now meets a Finned Franken Swordfish first, so a
+published Exocet puzzle was found for the example instead. The site's
+counts follow: 82 techniques catalogued, 79 implemented, 62 that can be
+practised. The pages that said sudokUI lacks HoDoKu's Finned Franken fish
+(the HoDoKu landing page and the rating page, in five languages) no
+longer do.
+
+## For the owner's next HoDoKu run (18 December 2026)
+
+1. **A held-out set**, to check tonight's changes on puzzles they were
+   never measured on. `tests/fixtures/hodoku-batch-2026-12-18.txt` holds
+   1,460 puzzles from the app's generator, none of them in the first
+   batch (scripts/build-hodoku-batch.ts --held-out), with its manifest
+   beside it. Run it as the first batch was:
+
+   ```
+   hodoku.exe /bs C:\Users\<you>\Downloads\hodoku-batch-2026-12-18.txt /vp
+   ```
+
+   Then compare it, as the first batch was compared:
+
+   ```
+   npx vite-node scripts/compare-hodoku.ts tests/fixtures/hodoku-batch-2026-12-18.txt.out.txt --quiet
+   ```
+
+2. **Finned Franken fish from HoDoKu itself.** HoDoKu can search for
+   puzzles whose path holds a given technique, `/s` with `/sc` and its
+   short name (fff2 is the Finned Franken X-Wing, fff3 the Swordfish). It
+   writes each puzzle as it finds it and runs until `q` and Enter are
+   typed in its window:
+
+   ```
+   hodoku.exe /s /sc fff2 /o C:\Users\<you>\Downloads\fff2.txt
+   hodoku.exe /s /sc fff3 /o C:\Users\<you>\Downloads\fff3.txt
+   ```
+
+   Running each file through `/bs … /vp` then gives HoDoKu's paths for
+   them. No Finned Franken X-Wing turned up in either batch, so these are
+   the first HoDoKu examples of it that sudokUI's finder can be held to.
+
+**Follow-ups found on the way, not done tonight:**
+
+- sudokUI's Copy step line for fish writes its houses apart (`c69 b1`) and
+  its fins as one list (`fr2c2,r7c1`), where HoDoKu writes `c69b1` and
+  `fr2c2 fr7c1`. It also lists removals one by one where HoDoKu groups
+  them (`r23c7<>1`).
+- Its Sue de Coq line is not HoDoKu's form
+  (`r12c1 - {1369} (r5689c1 - {23568}, r3c23 - {129})`).

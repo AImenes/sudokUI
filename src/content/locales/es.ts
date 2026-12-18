@@ -340,6 +340,16 @@ const es: LearnLocale = {
       "why": "Cada unidad base coloca X una vez, en casillas distintas, y cada unidad de cobertura solo admite un X, así que las tres unidades de cobertura reciben el suyo de la base. Elimina X de todas las casillas de las unidades de cobertura que están fuera de las unidades base.",
       "spot": "Filtra por X y compara tres filas o cajas con tres columnas o cajas: al menos una de las seis unidades tiene que ser una caja."
     },
+    "FINNED_FRANKEN_X_WING": {
+      "what": "Un Franken X-Wing, dos filas o cajas contra dos columnas o cajas, cuya base también tiene aletas: candidatos fuera de las unidades de cobertura, o en dos unidades base.",
+      "why": "Si ninguna aleta es X, la base coloca X en las dos unidades de cobertura, uno en cada una, así que sus otras casillas pierden X. Si una aleta es X, las casillas que la ven pierden X. Así, X se elimina de las casillas de cobertura fuera de la base que ven todas las aletas.",
+      "spot": "Cuando un Franken X-Wing casi encaja, toma los candidatos sobrantes como aletas y busca casillas de cobertura que las vean todas."
+    },
+    "FINNED_FRANKEN_SWORDFISH": {
+      "what": "Un Franken Swordfish, tres filas o cajas contra tres columnas o cajas, cuya base también tiene aletas: candidatos fuera de las unidades de cobertura, o en dos unidades base.",
+      "why": "Si ninguna aleta es X, la base coloca X en las tres unidades de cobertura, uno en cada una, así que sus otras casillas pierden X. Si una aleta es X, las casillas que la ven pierden X. Así, X se elimina de las casillas de cobertura fuera de la base que ven todas las aletas.",
+      "spot": "Cuando un Franken Swordfish casi encaja, toma los candidatos sobrantes como aletas y busca casillas de cobertura que las vean todas."
+    },
     "FIREWORKS": {
       "what": "Tres números que faltan en una fila y en una columna y cuyos candidatos en esas dos unidades, fuera de la caja donde se cruzan, están todos en una única casilla ala de cada una.",
       "why": "Cada número está en un ala o, si no, dentro de la caja tanto en la fila como en la columna, y eso solo puede ser la casilla donde se cruzan. Por tanto, tres números ocupan estas tres casillas, que pierden todos los candidatos salvo esos tres números.",
@@ -762,7 +772,7 @@ const es: LearnLocale = {
       },
       {
         "title": "Puntos compatibles con HoDoKu",
-        "text": "Los puntos y el orden de búsqueda son los predeterminados de HoDoKu para todas las técnicas que ambos comparten; HoDoKu es el analizador de sudokus de referencia. Un Único desnudo cuesta 4; un X-Wing, 140; una Forcing Net, 700. El resolvedor de sudokUI también conoce técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa, con puntos cercanos a los de sus parientes más próximos. Usa Death Blossom, que HoDoKu tiene desactivada por defecto, y le faltan los peces Franken con aleta de HoDoKu. Así, la dificultad HoDoKu sigue la escala y las reglas de HoDoKu, pero en muchos sudokus no es el número que da el propio HoDoKu, y a veces tampoco el nivel."
+        "text": "Los puntos y el orden de búsqueda son los predeterminados de HoDoKu para todas las técnicas que ambos comparten; HoDoKu es el analizador de sudokus de referencia. Un Único desnudo cuesta 4; un X-Wing, 140; una Forcing Net, 700. El resolvedor de sudokUI también conoce técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa, con puntos cercanos a los de sus parientes más próximos. Usa Death Blossom, que HoDoKu tiene desactivada por defecto. Así, la dificultad HoDoKu sigue la escala y las reglas de HoDoKu, pero en muchos sudokus no es el número que da el propio HoDoKu, y a veces tampoco el nivel."
       },
       {
         "title": "Por qué el número puede diferir del de HoDoKu",
@@ -943,7 +953,7 @@ const es: LearnLocale = {
           "heading": "En qué se diferencian",
           "paragraphs": [
             "sudokUI es un proyecto independiente y no tiene relación con HoDoKu.",
-            "Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, con puntos cercanos a los de sus parientes más próximos, y deja fuera algunas de HoDoKu, como los peces Franken con aleta, los peces mutantes y los peces Kraken, y usa Death Blossom, que HoDoKu tiene desactivada por defecto. En muchos sudokus entra en juego algo de esto, y entonces la ruta, la dificultad y a veces el nivel pueden ser distintos de los de HoDoKu.",
+            "Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, con puntos cercanos a los de sus parientes más próximos, y deja fuera algunas de HoDoKu, como los peces mutantes y los peces Kraken, y usa Death Blossom, que HoDoKu tiene desactivada por defecto. En muchos sudokus entra en juego algo de esto, y entonces la ruta, la dificultad y a veces el nivel pueden ser distintos de los de HoDoKu.",
             "Nueva partida también ofrece dos opciones más acotadas que HoDoKu no tiene: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. El nivel de un sudoku siempre es uno de los cinco de HoDoKu."
           ]
         },
@@ -1764,7 +1774,7 @@ const es: LearnLocale = {
     }
   },
   "intuition": {
-    "lead": "El catálogo de sudokUI recoge 80 técnicas. Por debajo de todas ellas hay tres ideas y una promesa que hace el propio sudoku. Aprende las ideas y cada nombre se convertirá en una forma nueva de algo que ya conoces. Aquí cada idea se explica dos veces: una con rigor, y otra como se la explicarías a un niño de 12 años.",
+    "lead": "El catálogo de sudokUI recoge 82 técnicas. Por debajo de todas ellas hay tres ideas y una promesa que hace el propio sudoku. Aprende las ideas y cada nombre se convertirá en una forma nueva de algo que ya conoces. Aquí cada idea se explica dos veces: una con rigor, y otra como se la explicarías a un niño de 12 años.",
     "parts": {
       "rule": {
         "nav": "La regla",

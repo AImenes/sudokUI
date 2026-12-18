@@ -39,6 +39,8 @@ export const techNames: Partial<Record<Tech, string>> = {
   "SASHIMI_SWORDFISH": "Swordfish sashimi",
   "FINNED_JELLYFISH": "Jellyfish à aileron",
   "SASHIMI_JELLYFISH": "Jellyfish sashimi",
+  "FINNED_FRANKEN_X_WING": "Franken X-Wing à aileron",
+  "FINNED_FRANKEN_SWORDFISH": "Franken Swordfish à aileron",
   "SIMPLE_COLORS": "Coloriage simple",
   "MULTI_COLORS": "Coloriage multiple",
   "MEDUSA_3D": "Medusa 3D",

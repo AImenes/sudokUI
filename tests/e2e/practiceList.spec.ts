@@ -105,14 +105,14 @@ for (const lang of LANGS) {
   test.describe(`the practice list, ${lang.path}`, () => {
     test.use({ viewport: { width: 1280, height: 900 } });
 
-    test('holds all 61 practisable techniques by level and in solve order, marks the rare ones, and has no counter and no next', async ({ page }) => {
+    test('holds all 62 practisable techniques by level and in solve order, marks the rare ones, and has no counter and no next', async ({ page }) => {
       await open(page, lang.path);
       const dialog = await openList(page, lang);
       // two tabs, Practice and Theory, at Practice
       await expect(dialog.getByRole('tab')).toHaveText(lang.tabs.map((name) => new RegExp(name)));
       await selected(dialog, lang.tabs[0]);
       const rows = dialog.locator('.practice-row');
-      await expect(rows).toHaveCount(61);
+      await expect(rows).toHaveCount(62);
       await expect(rows.locator('.practice-name .learn-link')).toHaveText(expected.map((t) => nameOf(lang.names, t)));
       // one section per level, its badge in order
       const levels = LEVELS.filter((l) => expected.some((t) => TECHS[t].level === l));
@@ -139,13 +139,13 @@ for (const lang of LANGS) {
       // each row: how often, and a Practice button whose name says which
       // technique, for a screen reader; the player's own record is a tag,
       // and a new player has none on any row: a technique never met says
-      // so by having no tag, not 61 times in words
-      await expect(rows.locator('.practice-freq')).toHaveCount(61);
+      // so by having no tag, not 62 times in words
+      await expect(rows.locator('.practice-freq')).toHaveCount(62);
       await expect(rows.locator('.practice-play')).toHaveCount(0);
-      await expect(dialog.locator('.practice-row.untouched')).toHaveCount(61);
+      await expect(dialog.locator('.practice-row.untouched')).toHaveCount(62);
       expect(await dialog.innerText()).not.toContain(lang.notYet);
       const go = rows.locator('.practice-go');
-      await expect(go).toHaveText(Array(61).fill(lang.practice));
+      await expect(go).toHaveText(Array(62).fill(lang.practice));
       expect(await go.evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')))).toEqual(
         expected.map((t) => lang.practiceTech(nameOf(lang.names, t)))
       );
@@ -160,7 +160,7 @@ for (const lang of LANGS) {
       await expect(dialog.locator('.path-summary, .tech-score, .practice-btns, button[disabled]')).toHaveCount(0);
     });
 
-    test('folds the 19 that cannot be practised into one closed details, a reason each, and keeps the record at the bottom', async ({ page }) => {
+    test('folds the 20 that cannot be practised into one closed details, a reason each, and keeps the record at the bottom', async ({ page }) => {
       await open(page, lang.path);
       const dialog = await openList(page, lang);
       const fold = dialog.locator('details.practice-unlisted');
@@ -168,7 +168,7 @@ for (const lang of LANGS) {
       expect(await fold.evaluate((d: HTMLDetailsElement) => d.open)).toBe(false);
       await expect(fold.locator('summary')).toHaveText(lang.fold);
       const lines = fold.locator('li');
-      await expect(lines).toHaveCount(19);
+      await expect(lines).toHaveCount(20);
       await expect(lines.first()).toBeHidden();
       await fold.locator('summary').click();
       await expect(lines.first()).toBeVisible();
@@ -213,7 +213,7 @@ for (const lang of LANGS) {
       await expect(dialog.locator('.practice-row')).toHaveCount(0);
       await dialog.getByRole('tab', { name: lang.tabs[0] }).click();
       await selected(dialog, lang.tabs[0]);
-      await expect(dialog.locator('.practice-row')).toHaveCount(61);
+      await expect(dialog.locator('.practice-row')).toHaveCount(62);
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
       // a #learn= address opens Theory, whose Practice tab is the list
@@ -221,7 +221,7 @@ for (const lang of LANGS) {
       dialog = page.getByRole('dialog', { name: lang.learn });
       await selected(dialog, lang.tabs[1]);
       await dialog.getByRole('tab', { name: lang.tabs[0] }).click();
-      await expect(dialog.locator('.practice-row')).toHaveCount(61);
+      await expect(dialog.locator('.practice-row')).toHaveCount(62);
       // a row's Practice starts that technique
       const row = dialog.locator('.practice-row', { has: page.locator('.learn-link', { hasText: new RegExp(`^${nameOf(lang.names, 'X_WING')}$`) }) });
       await row.getByRole('button', { name: lang.practiceTech(nameOf(lang.names, 'X_WING')), exact: true }).click();
@@ -242,7 +242,7 @@ for (const lang of LANGS) {
       await expect(dialog.locator('.practice-row')).toHaveCount(0);
       // Theory's Practice tab: the list as it was left
       await dialog.getByRole('tab', { name: lang.tabs[0] }).click();
-      await expect(dialog.locator('.practice-row')).toHaveCount(61);
+      await expect(dialog.locator('.practice-row')).toHaveCount(62);
       expect(Math.abs((await dialog.evaluate((d) => d.scrollTop)) - left)).toBeLessThanOrEqual(2);
       await expect(link).toBeInViewport();
       // closed, and opened again from the menu: at the top
@@ -268,7 +268,7 @@ for (const lang of LANGS) {
       await win.getByRole('button', { name: `📈 ${lang.record}` }).click();
       const dialog = page.getByRole('dialog', { name: lang.learn });
       await selected(dialog, lang.tabs[0]);
-      await expect(dialog.locator('.practice-row')).toHaveCount(61);
+      await expect(dialog.locator('.practice-row')).toHaveCount(62);
       // scrolled to the record, which holds the solve just made
       await expect(dialog.locator('.practice-record-head')).toBeInViewport();
       await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(1);
@@ -322,7 +322,7 @@ test.describe('the practice list with a record', () => {
     await expect(row('XY_WING').locator('.practice-mark')).toHaveCount(0);
     await expect(dialog.locator('.practice-mark')).toHaveCount(2);
     await expect(dialog.locator('.practice-play')).toHaveCount(4);
-    await expect(dialog.locator('.practice-row.untouched')).toHaveCount(57);
+    await expect(dialog.locator('.practice-row.untouched')).toHaveCount(58);
     await expect(row('NAKED_SINGLE').locator('.practice-play')).toHaveText('✓40 unaided · 0 hinted');
     await expect(row('HIDDEN_SINGLE').locator('.practice-play')).toHaveText('✓3 unaided · 1 hinted');
     await expect(row('XY_WING').locator('.practice-play')).toHaveText('0 unaided · 2 hinted');

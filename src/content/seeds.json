@@ -1809,7 +1809,7 @@
   },
   {
    "puzzle": "....64........8..4.6.3..27..9......1.82.9.73.5......9..73..6.8.4..8........17....",
-   "score": 3784,
+   "score": 3694,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1817,7 +1817,7 @@
     "NAKED_TRIPLE",
     "FINNED_SWORDFISH",
     "AIC_ALS",
-    "PATTERN_OVERLAY"
+    "FINNED_FRANKEN_SWORDFISH"
    ],
    "fit": true
   },
@@ -1935,7 +1935,7 @@
   },
   {
    "puzzle": "..67...5.1.7.3......46.89..4....3.92.2..6..8............2.5...7....712..8....6.15",
-   "score": 4376,
+   "score": 4336,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1943,7 +1943,7 @@
     "XYZ_WING",
     "HIDDEN_RECTANGLE",
     "ALS_XY_CHAIN",
-    "PATTERN_OVERLAY"
+    "FINNED_FRANKEN_SWORDFISH"
    ],
    "fit": true
   },

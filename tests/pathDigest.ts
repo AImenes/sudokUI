@@ -253,9 +253,11 @@ export function holdPathDigest(shard: number) {
         expect([...Object.keys(then.paths)].sort()).toEqual([...PUZZLES].sort());
         for (const ex of Object.values(EXAMPLES)) expect(PUZZLES).toContain(ex!.puzzle);
         expect(Object.keys(then.sets)).toEqual(POOLED);
-        expect(PUZZLES.length).toBe(526);
-        // 470 until the general Sue de Coq (17 December 2026) took a seed out of its band
-        expect(POOLED.length).toBe(469);
+        // 526 and 469 until the Finned Franken Swordfish's practice pool (18 December
+        // 2026), four of its six puzzles new to the pools; 470 pooled until the general
+        // Sue de Coq (17 December 2026) took a seed out of its band
+        expect(PUZZLES.length).toBe(530);
+        expect(POOLED.length).toBe(473);
         for (const puzzle of HARD) expect(PUZZLES).toContain(puzzle);
       });
     }

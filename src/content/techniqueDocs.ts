@@ -420,6 +420,18 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
     spot: 'Filter on X and test three rows or boxes against three columns or boxes: at least one of the six units must be a box.',
     aka: []
   },
+  FINNED_FRANKEN_X_WING: {
+    what: 'A Franken X-Wing, two rows or boxes against two columns or boxes, whose base also holds fins: candidates outside the covers, or in two base units.',
+    why: 'If no fin is X, the base places X in the two covers, one in each, so their other cells lose X; if a fin is X, cells seeing it lose X. So X is removed from cover cells outside the base seeing every fin.',
+    spot: 'When a Franken X-Wing almost fits, note the extra candidates as fins and look for cover cells that see all of them.',
+    aka: []
+  },
+  FINNED_FRANKEN_SWORDFISH: {
+    what: 'A Franken Swordfish, three rows or boxes against three columns or boxes, whose base also holds fins: candidates outside the covers, or in two base units.',
+    why: 'If no fin is X, the base places X in the three covers, one in each, so their other cells lose X; if a fin is X, cells seeing it lose X. So X is removed from cover cells outside the base seeing every fin.',
+    spot: 'When a Franken Swordfish almost fits, note the extra candidates as fins and look for cover cells that see all of them.',
+    aka: []
+  },
   FIREWORKS: {
     what: 'Three digits missing from a row and a column whose candidates in those two units, outside the box where they cross, all sit in one wing cell of each.',
     why: 'Each digit sits in a wing, or else inside the box for both the row and the column, which can only be the cell where they cross. Three digits therefore fill these three cells, which lose all candidates except those three digits.',

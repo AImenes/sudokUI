@@ -11,10 +11,10 @@ import { PRACTICE_TECHS, SOLVE_ORDER, ALL_TECHS, TECHS, LEVELS, NOT_PRACTISABLE 
 import { share, frequencyParts } from '../src/content/frequency';
 
 describe('the practice list', () => {
-  it('holds every practisable technique, the 61 of them, by level and in solve order within each', () => {
+  it('holds every practisable technique, the 62 of them, by level and in solve order within each', () => {
     const sections = practiceSections();
     const listed = sections.flatMap((s) => s.rows.map((r) => r.tech));
-    expect(listed).toHaveLength(61);
+    expect(listed).toHaveLength(62);
     expect(new Set(listed)).toEqual(new Set(PRACTICE_TECHS));
     // the levels from Easy up, each once
     const levels = sections.map((s) => s.level);
@@ -83,9 +83,9 @@ describe('the practice list', () => {
     expect(by.X_WING).toMatchObject({ learned: false, unaided: 0, hinted: 9, level: TECHS.X_WING.level });
   });
 
-  it('lists the 19 techniques that cannot be practised apart, each with its reason', () => {
+  it('lists the 20 techniques that cannot be practised apart, each with its reason', () => {
     const list = unpractisable();
-    expect(list).toHaveLength(19);
+    expect(list).toHaveLength(20);
     expect(list.length + PRACTICE_TECHS.length).toBe(ALL_TECHS.length);
     expect(list.map((u) => u.tech)).toEqual(ALL_TECHS.filter((t) => !PRACTICE_TECHS.includes(t)));
     const kind = Object.fromEntries(list.map((u) => [u.tech, u.kind]));
@@ -96,6 +96,7 @@ describe('the practice list', () => {
       EXOCET: 'too-rare',
       X_CYCLES: 'not-practisable',
       TRIDAGON: 'not-practisable',
+      FINNED_FRANKEN_X_WING: 'not-practisable',
       SQUIRMBAG: 'redundant',
       DOUBLE_EXOCET: 'redundant',
       SK_LOOP: 'not-implemented',

@@ -340,6 +340,16 @@ const nb: LearnLocale = {
       "why": "Hver basisenhet plasserer X én gang, i ulike ruter, og hver dekkenhet har plass til én X, så alle tre dekkenhetene får sin X fra basen. Fjern X fra hver rute i dekkenhetene som ligger utenfor basisenhetene.",
       "spot": "Filtrer på X og prøv tre rader eller bokser mot tre kolonner eller bokser: minst én av de seks enhetene må være en boks."
     },
+    "FINNED_FRANKEN_X_WING": {
+      "what": "En Franken X-Wing, to rader eller bokser mot to kolonner eller bokser, der basen også har finner: kandidater utenfor dekkenhetene, eller i to basisenheter.",
+      "why": "Hvis ingen finne er X, plasserer basen X i de to dekkenhetene, én i hver, så de andre rutene deres mister X. Hvis en finne er X, mister rutene som ser den, X. Så X fjernes fra ruter i dekkenhetene utenfor basen som ser hver finne.",
+      "spot": "Når en Franken X-Wing nesten passer, merk de ekstra kandidatene som finner og se etter ruter i dekkenhetene som ser alle sammen."
+    },
+    "FINNED_FRANKEN_SWORDFISH": {
+      "what": "En Franken Swordfish, tre rader eller bokser mot tre kolonner eller bokser, der basen også har finner: kandidater utenfor dekkenhetene, eller i to basisenheter.",
+      "why": "Hvis ingen finne er X, plasserer basen X i de tre dekkenhetene, én i hver, så de andre rutene deres mister X. Hvis en finne er X, mister rutene som ser den, X. Så X fjernes fra ruter i dekkenhetene utenfor basen som ser hver finne.",
+      "spot": "Når en Franken Swordfish nesten passer, merk de ekstra kandidatene som finner og se etter ruter i dekkenhetene som ser alle sammen."
+    },
     "FIREWORKS": {
       "what": "Tre tall som mangler i både en rad og en kolonne, der kandidatene deres i de to enhetene, utenfor boksen der de krysser hverandre, alle står i én vingerute i hver.",
       "why": "Hvert tall står i en vinge, ellers står det inne i boksen for både raden og kolonnen, og det kan bare være ruten der de krysser hverandre. Tre tall fyller derfor disse tre rutene, som mister alle kandidater unntatt de tre tallene.",
@@ -710,7 +720,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "Poeng som stemmer med HoDoKu",
-        "text": "Poengene og søkerekkefølgen er HoDoKus standardverdier for alle teknikkene de to har felles; HoDoKu er referanseverktøyet for sudokuanalyse. En naken singel koster 4, en X-Wing 140 og en Forcing Net 700. Løseren i sudokUI kjenner også teknikker HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa, plassert på poengskalaen like ved sine nærmeste slektninger. Den bruker Death Blossom, som HoDoKu har slått av som standard, og mangler HoDoKus Finned Franken-fisk. HoDoKu-vanskelighetsgraden følger derfor HoDoKus skala og regler, men for mange oppgaver er den ikke tallet HoDoKu selv gir, og noen ganger ikke nivået."
+        "text": "Poengene og søkerekkefølgen er HoDoKus standardverdier for alle teknikkene de to har felles; HoDoKu er referanseverktøyet for sudokuanalyse. En naken singel koster 4, en X-Wing 140 og en Forcing Net 700. Løseren i sudokUI kjenner også teknikker HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa, plassert på poengskalaen like ved sine nærmeste slektninger. Den bruker Death Blossom, som HoDoKu har slått av som standard. HoDoKu-vanskelighetsgraden følger derfor HoDoKus skala og regler, men for mange oppgaver er den ikke tallet HoDoKu selv gir, og noen ganger ikke nivået."
       },
       {
         "title": "Hvorfor tallet kan avvike fra HoDoKus",
@@ -891,7 +901,7 @@ const nb: LearnLocale = {
           "heading": "Hvor de skiller seg",
           "paragraphs": [
             "sudokUI er et uavhengig prosjekt og har ingen tilknytning til HoDoKu.",
-            "Det legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, plassert på poengskalaen like ved sine nærmeste slektninger, og det utelater noen av HoDoKus, som Finned Franken-fisk, mutantfisk og Kraken-fisk, og det bruker Death Blossom, som HoDoKu har slått av som standard. I mange oppgaver spiller noe av dette inn, og da kan løsningsstien, vanskelighetsgraden og noen ganger nivået bli et annet enn i HoDoKu.",
+            "Det legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, plassert på poengskalaen like ved sine nærmeste slektninger, og det utelater noen av HoDoKus, som mutantfisk og Kraken-fisk, og det bruker Death Blossom, som HoDoKu har slått av som standard. I mange oppgaver spiller noe av dette inn, og da kan løsningsstien, vanskelighetsgraden og noen ganger nivået bli et annet enn i HoDoKu.",
             "Nytt spill har også to smalere valg som HoDoKu ikke har: Nybegynner, oppgavene på Lett med vanskelighetsgrad 400 eller lavere, og Mareritt, oppgavene på Ekstrem med vanskelighetsgrad over 3000. En oppgaves nivå er alltid ett av HoDoKus fem."
           ]
         },
@@ -1701,7 +1711,7 @@ const nb: LearnLocale = {
     }
   },
   "intuition": {
-    "lead": "Katalogen i sudokUI har 80 navngitte teknikker. Under dem ligger tre ideer og ett løfte som oppgaven gir. Lær ideene, så blir hvert navn en ny form av noe du allerede kjenner. Hver idé blir forklart to ganger her: én gang skikkelig, og én gang slik du ville forklart den for en 12-åring.",
+    "lead": "Katalogen i sudokUI har 82 navngitte teknikker. Under dem ligger tre ideer og ett løfte som oppgaven gir. Lær ideene, så blir hvert navn en ny form av noe du allerede kjenner. Hver idé blir forklart to ganger her: én gang skikkelig, og én gang slik du ville forklart den for en 12-åring.",
     "parts": {
       "rule": {
         "nav": "Regelen",

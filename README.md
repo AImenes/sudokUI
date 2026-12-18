@@ -9,7 +9,7 @@
 **sudokUI** (*sudoku + UI*) is a free, open-source sudoku studio for playing,
 practising and rating puzzles. It combines a first-class playing experience —
 in the spirit of SudokuPad — with the deepest *verified* solving-technique
-library available in a browser: **80 techniques catalogued, 77 implemented**,
+library available in a browser: **82 techniques catalogued, 79 implemented**,
 from a beginner's first Naked Single to Exocets and Tridagons, each one
 explainable step by step.
 
@@ -72,7 +72,7 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
   (see [docs/highlighting.md](docs/highlighting.md)). A setting leaves the
   uniqueness family out of hints, Steps and Scan, for solvers who do not use
   it; the rating stays HoDoKu's
-- **Practice mode** for 61 named techniques: pick one and get a generated
+- **Practice mode** for 62 named techniques: pick one and get a generated
   puzzle that genuinely requires it — with nothing harder needed before it.
   The game plays the standard solver's steps up to it (uniqueness
   included, whatever the hint setting) so the chosen pattern is the very
@@ -101,7 +101,7 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
   why, from a peer that already holds it to the forced singles that would
   break the board, and shows it (see
   [docs/technique-stats.md](docs/technique-stats.md))
-- **The guide** (Learn → Theory, under the board): every one of the 80 techniques explained
+- **The guide** (Learn → Theory, under the board): every one of the 82 techniques explained
   in three short parts (what the pattern is, why it works, how to spot it),
   most with a worked example drawn on a real board that you can open and
   play. A **glossary** defines the language of solving (strong link,
@@ -142,7 +142,7 @@ app store yet; the steps for a Capacitor wrapper are under Mobile builds.
 
 ## Technique library
 
-80 techniques catalogued, **77 implemented, 73 enabled** in the default solve
+82 techniques catalogued, **79 implemented, 75 enabled** in the default solve
 order. The ≈ entries are implemented and tested but disabled because they are
 *provably redundant* — anything they find, an enabled cheaper technique finds
 first.
@@ -154,7 +154,7 @@ first.
 | Subsets | Naked/Hidden Pair · Triple · Quadruple |
 | Basic fish | X-Wing · Swordfish · Jellyfish · ≈ Squirmbag · ≈ Whale · ≈ Leviathan |
 | Finned fish | Finned/Sashimi X-Wing · Swordfish · Jellyfish |
-| Complex fish | Franken X-Wing · Franken Swordfish (set-cover fish theorem) |
+| Complex fish | Franken X-Wing · Franken Swordfish (set-cover fish theorem) · Finned Franken X-Wing · Finned Franken Swordfish (exo and endo fins, as HoDoKu finds them) |
 | Single-digit patterns | Skyscraper · 2-String Kite · Turbot Fish · Empty Rectangle |
 | Wings | XY-Wing · XYZ-Wing · W-Wing · WXYZ-Wing |
 | Uniqueness | Unique Rectangle Types 1–6 · Hidden Rectangle · Avoidable Rectangles 1/2 · Extended Rectangles · BUG+1 |

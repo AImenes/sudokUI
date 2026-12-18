@@ -397,7 +397,8 @@ describe('the drawings phases 3 and 4 leave alone are drawn as they were', () =>
     // every stored example that is neither a colouring nor a set technique,
     // and chains of seven kinds
     expect(Object.keys(plainNow.examples).length).toBe(Object.keys(EXAMPLES).filter((t) => plain(t as Tech)).length);
-    expect(Object.keys(plainThen.examples).length).toBe(52);
+    // 52 before the Finned Franken Swordfish's example (18 December 2026)
+    expect(Object.keys(plainThen.examples).length).toBe(53);
     expect(Object.keys(plainThen.paths).length).toBe(45);
     expect(new Set(Object.keys(plainThen.paths).map(techOf)).size).toBe(7);
   });

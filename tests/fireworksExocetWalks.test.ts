@@ -440,12 +440,13 @@ describe('Fireworks and Exocet walk their argument (H1, M4)', () => {
           'Each of 1, 4 and 8 must be in one of r2c6, r8c3 and r8c6, so these three cells hold only 1, 4 and 8. So 5 and 6 are removed from r2c6.'
         ],
         EXOCET: [
-          'r9c8 and r9c9, where row 9 meets box 9, hold only 2, 5 and 6 between them, and they see each other, so they hold two different ones of these digits.',
-          'The targets: r7c3 in row 7 and r8c5 in row 8. Whatever digit a base cell holds, row 9 and box 9 have it there, so box 7 and box 8 must put it in row 7 and row 8, one in each.',
-          'If a base cell is 2, box 7 has no 2 in row 8, so box 7 puts its 2 in row 7 and box 8 in row 8, and the only 2 of box 8 in row 8 is the target r8c5.',
-          'If a base cell is 5, so is a target: the board leaves 9 ways to place all nine 5s; 6 of those ways use a base cell, and each of them uses a target too.',
-          'If a base cell is 6, so is a target: the board leaves 8 ways to place all nine 6s; 5 of those ways use a base cell, and each of them uses a target too.',
-          'The base holds two different digits, and each is in a target, so the two targets hold them both and nothing else. So 8 is removed from r8c5.'
+          'r4c7 and r4c9, where row 4 meets box 6, hold only 1, 3, 5 and 9 between them, and they see each other, so they hold two different ones of these digits.',
+          'The targets: r5c2 in row 5 and r6c5 in row 6. Whatever digit a base cell holds, row 4 and box 6 have it there, so box 4 and box 5 must put it in row 5 and row 6, one in each.',
+          'If a base cell is 1, box 4 has no 1 in row 6, so box 4 puts its 1 in row 5 and box 5 in row 6, and the only 1 of box 4 in row 5 is the target r5c2.',
+          'If a base cell is 3, so is a target: the board leaves 56 ways to place all nine 3s; 7 of those ways use a base cell, and each of them uses a target too.',
+          'If a base cell is 5, so is a target: the board leaves 49 ways to place all nine 5s; 7 of those ways use a base cell, and each of them uses a target too.',
+          'If a base cell is 9, so is a target: the board leaves 60 ways to place all nine 9s; 12 of those ways use a base cell, and each of them uses a target too.',
+          'The base holds two different digits, and each is in a target, so the two targets hold them both and nothing else. So 2 and 8 are removed from r5c2; 6 is removed from r6c5.'
         ]
       },
       nb: {
@@ -456,12 +457,13 @@ describe('Fireworks and Exocet walk their argument (H1, M4)', () => {
           'Hvert av tallene 1, 4 og 8 må stå i en av r2c6, r8c3 og r8c6, så disse tre rutene har bare 1, 4 og 8. Så fjernes 5 og 6 fra r2c6.'
         ],
         EXOCET: [
-          'r9c8 og r9c9, der rad 9 møter boks 9, har til sammen bare 2, 5 og 6, og de ser hverandre, så de har to ulike av disse tallene.',
-          'Målrutene: r7c3 i rad 7 og r8c5 i rad 8. Uansett hvilket tall en basisrute har, har rad 9 og boks 9 det der, så boks 7 og boks 8 må sette det i rad 7 og rad 8, ett i hver.',
-          'Hvis en basisrute er 2, har boks 7 ingen 2-er i rad 8, så boks 7 setter 2-eren sin i rad 7 og boks 8 sin i rad 8, og den eneste 2-eren i boks 8 i rad 8 er målruten r8c5.',
-          'Hvis en basisrute er 5, er også en målrute 5: brettet gir 9 måter å plassere alle ni 5-erne på; 6 av disse måtene bruker en basisrute, og hver av dem bruker også en målrute.',
-          'Hvis en basisrute er 6, er også en målrute 6: brettet gir 8 måter å plassere alle ni 6-erne på; 5 av disse måtene bruker en basisrute, og hver av dem bruker også en målrute.',
-          'Basen har to ulike tall, og hvert av dem står i en målrute, så de to målrutene har begge tallene og ikke noe annet. Så fjernes 8 fra r8c5.'
+          'r4c7 og r4c9, der rad 4 møter boks 6, har til sammen bare 1, 3, 5 og 9, og de ser hverandre, så de har to ulike av disse tallene.',
+          'Målrutene: r5c2 i rad 5 og r6c5 i rad 6. Uansett hvilket tall en basisrute har, har rad 4 og boks 6 det der, så boks 4 og boks 5 må sette det i rad 5 og rad 6, ett i hver.',
+          'Hvis en basisrute er 1, har boks 4 ingen 1-er i rad 6, så boks 4 setter 1-eren sin i rad 5 og boks 5 sin i rad 6, og den eneste 1-eren i boks 4 i rad 5 er målruten r5c2.',
+          'Hvis en basisrute er 3, er også en målrute 3: brettet gir 56 måter å plassere alle ni 3-erne på; 7 av disse måtene bruker en basisrute, og hver av dem bruker også en målrute.',
+          'Hvis en basisrute er 5, er også en målrute 5: brettet gir 49 måter å plassere alle ni 5-erne på; 7 av disse måtene bruker en basisrute, og hver av dem bruker også en målrute.',
+          'Hvis en basisrute er 9, er også en målrute 9: brettet gir 60 måter å plassere alle ni 9-erne på; 12 av disse måtene bruker en basisrute, og hver av dem bruker også en målrute.',
+          'Basen har to ulike tall, og hvert av dem står i en målrute, så de to målrutene har begge tallene og ikke noe annet. Så fjernes 2 og 8 fra r5c2; 6 fjernes fra r6c5.'
         ]
       },
       es: {
@@ -472,12 +474,13 @@ describe('Fireworks and Exocet walk their argument (H1, M4)', () => {
           'Cada uno de los números 1, 4 y 8 debe estar en una de r2c6, r8c3 y r8c6, así que esas tres casillas solo tienen 1, 4 y 8. Por tanto, se eliminan los candidatos 5 y 6 de r2c6.'
         ],
         EXOCET: [
-          'r9c8 y r9c9, donde la fila 9 se cruza con la caja 9, solo tienen 2, 5 y 6 entre las dos, y se ven entre sí, así que tienen dos números distintos de estos.',
-          'Los objetivos: r7c3 en la fila 7 y r8c5 en la fila 8. Sea cual sea el número de una casilla base, la fila 9 y la caja 9 lo tienen ahí, así que la caja 7 y la caja 8 deben ponerlo en la fila 7 y en la fila 8, uno en cada una.',
-          'Si una casilla base es 2, la caja 7 no tiene ningún 2 en la fila 8, así que la caja 7 pone su 2 en la fila 7 y la caja 8 el suyo en la fila 8, y el único 2 de la caja 8 en la fila 8 es el objetivo r8c5.',
-          'Si una casilla base es 5, también lo es un objetivo: el tablero deja 9 formas de colocar los nueve 5; 6 de esas formas usan una casilla base, y cada una de ellas usa también un objetivo.',
-          'Si una casilla base es 6, también lo es un objetivo: el tablero deja 8 formas de colocar los nueve 6; 5 de esas formas usan una casilla base, y cada una de ellas usa también un objetivo.',
-          'La base tiene dos números distintos, y cada uno está en un objetivo, así que los dos objetivos tienen esos dos números y nada más. Por tanto, se elimina el 8 de r8c5.'
+          'r4c7 y r4c9, donde la fila 4 se cruza con la caja 6, solo tienen 1, 3, 5 y 9 entre las dos, y se ven entre sí, así que tienen dos números distintos de estos.',
+          'Los objetivos: r5c2 en la fila 5 y r6c5 en la fila 6. Sea cual sea el número de una casilla base, la fila 4 y la caja 6 lo tienen ahí, así que la caja 4 y la caja 5 deben ponerlo en la fila 5 y en la fila 6, uno en cada una.',
+          'Si una casilla base es 1, la caja 4 no tiene ningún 1 en la fila 6, así que la caja 4 pone su 1 en la fila 5 y la caja 5 el suyo en la fila 6, y el único 1 de la caja 4 en la fila 5 es el objetivo r5c2.',
+          'Si una casilla base es 3, también lo es un objetivo: el tablero deja 56 formas de colocar los nueve 3; 7 de esas formas usan una casilla base, y cada una de ellas usa también un objetivo.',
+          'Si una casilla base es 5, también lo es un objetivo: el tablero deja 49 formas de colocar los nueve 5; 7 de esas formas usan una casilla base, y cada una de ellas usa también un objetivo.',
+          'Si una casilla base es 9, también lo es un objetivo: el tablero deja 60 formas de colocar los nueve 9; 12 de esas formas usan una casilla base, y cada una de ellas usa también un objetivo.',
+          'La base tiene dos números distintos, y cada uno está en un objetivo, así que los dos objetivos tienen esos dos números y nada más. Por tanto, se eliminan los candidatos 2 y 8 de r5c2; se elimina el 6 de r6c5.'
         ]
       }
     };
@@ -536,8 +539,9 @@ describe('Fireworks and Exocet walk their argument (H1, M4)', () => {
     expect(shown('FIREWORKS')).toBe(
       'Outside box 8, only r8c3 in row 8 and only r2c6 in column 6 can be 1, 4 or 8. So each of the three is in r8c3, in r2c6 or in r8c6, where the row and column cross, and these three cells hold nothing else. Here, 5 and 6 are removed from r2c6.'
     );
+    // the Exocet example of 17 December 2026 (a published puzzle; the one before now meets a Finned Franken Swordfish first)
     expect(shown('EXOCET')).toBe(
-      "r9c8 and r9c9 hold two different digits of 2, 5 and 6, and the board leaves no way to place either of them in the base without one in r7c3 or r8c5. So these targets hold the base's two digits and nothing else. Here, 8 is removed from r8c5."
+      "r4c7 and r4c9 hold two different digits of 1, 3, 5 and 9, and the board leaves no way to place either of them in the base without one in r5c2 or r6c5. So these targets hold the base's two digits and nothing else. Here, 2 and 8 are removed from r5c2; 6 is removed from r6c5."
     );
     const legend = (tech: Tech) => legendOf(found(tech), EXAMPLES[tech]!.values).map((e) => `${e.kind}: ${e.label}`);
     expect(legend('FIREWORKS')).toEqual([
@@ -547,8 +551,8 @@ describe('Fireworks and Exocet walk their argument (H1, M4)', () => {
     ]);
     expect(legend('EXOCET')).toEqual([
       'elim: remove',
-      'primary: the base: two different digits of 2, 5 and 6, one in each cell',
-      'secondary: the targets, in row 7 and row 8: each digit the base holds is in one of them'
+      'primary: the base: two different digits of 1, 3, 5 and 9, one in each cell',
+      'secondary: the targets, in row 5 and row 6: each digit the base holds is in one of them'
     ]);
     for (const [lang, table] of OTHER) {
       setEngineText(lang, table);
@@ -569,11 +573,11 @@ describe('Fireworks and Exocet walk their argument (H1, M4)', () => {
     ]);
     const ex = found('EXOCET');
     expect(ex.units).toEqual([
-      { unit: 8, role: 'primary', within: 26 },
-      { unit: 6, role: 'secondary' },
-      { unit: 7, role: 'secondary' }
+      { unit: 3, role: 'primary', within: 23 },
+      { unit: 4, role: 'secondary' },
+      { unit: 5, role: 'secondary' }
     ]);
-    // the mini-line's band in the Learn diagram: three cells of row 9, in box 9
+    // the mini-line's band in the Learn diagram: three cells of row 4, in box 6
     const svg = boardSvg(EXAMPLES.EXOCET!, 'Exocet');
     const fills = [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="[^"]+" fill-opacity="[\d.]+"\/>/g)].map((m) => m.slice(1, 5).map(Number));
     const [, , w, h] = fills.find(([, , ww, hh]) => hh < ww && ww < 4 * hh)!;

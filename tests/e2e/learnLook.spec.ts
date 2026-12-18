@@ -29,7 +29,7 @@ const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..
 const ROOT: Record<Lang, string> = { en: '/', nb: '/nb/', es: '/es/', de: '/de/', fr: '/fr/' };
 const LEARN: Record<Lang, string> = { en: 'Learn', nb: 'Lær', es: 'Aprender', de: 'Lernen', fr: 'Apprendre' };
 /** the search's hint, which is the guide's own text: Norwegian and Spanish arrive after the dialog */
-const SEARCH: Record<Lang, string> = { en: 'Search 80 techniques', nb: 'Søk blant 80 teknikker', es: 'Buscar entre 80 técnicas', de: '80 Techniken durchsuchen', fr: 'Rechercher parmi 80 techniques' };
+const SEARCH: Record<Lang, string> = { en: 'Search 82 techniques', nb: 'Søk blant 82 teknikker', es: 'Buscar entre 82 técnicas', de: '82 Techniken durchsuchen', fr: 'Rechercher parmi 82 techniques' };
 const PAGES = ['techniques', 'intuition', 'method', 'glossary', 'rating'] as const;
 
 /** a player with a record: a tag on some rows (`big`: one with counts of four and three figures), the way down to the record, a table of three levels */
@@ -326,7 +326,7 @@ for (const width of [412, 1280]) {
           toolbarHeight: round(r(m.querySelector('.learn-search')!).height)
         };
       });
-      expect(cards).toEqual({ count: 80, levels: [61], scores: [13], scoreWidths: [40], oneLine: true, between: [8], parts: 24, underHeading: 4, toolbar: 1, toolbarHeight: 44 });
+      expect(cards).toEqual({ count: 82, levels: [61], scores: [13], scoreWidths: [40], oneLine: true, between: [8], parts: 24, underHeading: 4, toolbar: 1, toolbarHeight: 44 });
       // open: the labels in the label's capitals, the acts one look, and one row where the width allows
       await card.locator('.learn-name').click();
       await expect(card.locator('.learn-example img')).toBeVisible();

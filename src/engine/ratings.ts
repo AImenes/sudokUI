@@ -1,8 +1,10 @@
 // Technique catalog ported from HoDoKu (Options.java DEFAULT_SOLVER_STEPS).
 // Scores are HoDoKu's defaults for every technique the two share, so a
 // rating is on HoDoKu's scale: the HoDoKu rating. Techniques HoDoKu lacks,
-// Death Blossom on where HoDoKu has it off, and its Finned Franken fish
-// missing here mean the number is not always HoDoKu's own (rating.ts).
+// and Death Blossom on where HoDoKu has it off, mean the number is not
+// always HoDoKu's own (rating.ts). Every technique HoDoKu rates with by
+// default is here, its Finned Franken fish since 17 December 2026
+// (docs/hodoku-comparison-2026-12.md).
 //
 // Difficulty is HoDoKu's five levels, with HoDoKu's own limits and HoDoKu's
 // own rule (solver/SudokuSolver.java): a puzzle's level is the highest
@@ -191,6 +193,11 @@ export const TECHS = {
   DEATH_BLOSSOM: t(6000, 'Death Blossom', 'Unfair', 'Almost Locked Sets', 360),
   FRANKEN_X_WING: t(6100, 'Franken X-Wing', 'Unfair', 'Complex Fish', 300),
   FRANKEN_SWORDFISH: t(6200, 'Franken Swordfish', 'Unfair', 'Complex Fish', 350),
+  // HoDoKu's Finned Franken fish, at its index and price (17 December 2026,
+  // docs/hodoku-comparison-2026-12.md): a Franken fish with fins, found after
+  // every other technique HoDoKu rates with but the forcing chains
+  FINNED_FRANKEN_X_WING: t(6700, 'Finned Franken X-Wing', 'Unfair', 'Complex Fish', 390),
+  FINNED_FRANKEN_SWORDFISH: t(6800, 'Finned Franken Swordfish', 'Unfair', 'Complex Fish', 410),
   // --- additions beyond the original port (mostly sudokUI extensions) ---
   X_CYCLES: t(5450, 'X-Cycles (loops)', 'Unfair', 'Chains and Loops', 280),
   GROUPED_X_CYCLES: t(5460, 'Grouped X-Cycles', 'Unfair', 'Chains and Loops', 300),
@@ -252,7 +259,10 @@ export const NOT_PRACTISABLE: Partial<Record<Tech, string>> = {
   X_CYCLES: 'never needed in practice: X-Chains, which run first, find the same loops',
   FRANKEN_X_WING: 'never needed in practice: basic and finned fish, which run first, find what it finds',
   FRANKEN_SWORDFISH: 'never needed in practice: basic and finned fish, which run first, find what it finds',
-  TRIDAGON: 'only ever needed in specially constructed puzzles; none can be generated'
+  TRIDAGON: 'only ever needed in specially constructed puzzles; none can be generated',
+  // none in HoDoKu's 2,472 paths nor in sudokUI's of 3,932 puzzles, the hard ones over-represented
+  // (17 December 2026, docs/hodoku-comparison-2026-12.md)
+  FINNED_FRANKEN_X_WING: 'never needed in the puzzles measured: the techniques that run first find what it finds'
 };
 
 /** Techniques offered in practice mode (implemented, excluding last resorts). */

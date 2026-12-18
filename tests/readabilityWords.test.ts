@@ -232,7 +232,8 @@ describe('the explanation names what the step removes or places (M21)', () => {
     expect(shown('ALIGNED_PAIR_EXCLUSION').endsWith(' leaves no place for the removed candidate. Here, 8 is removed from r8c4.')).toBe(true);
     expect(shown('DIGIT_FORCING_CHAIN').endsWith(' the forced singles agree on the same conclusions. Here, 3 and 6 are removed from r1c1.')).toBe(true);
     expect(shown('AIC').endsWith(' a candidate that would make both false cannot be true. Here, 8 is removed from r1c9.')).toBe(true);
-    expect(shown('EXOCET').endsWith(" So these targets hold the base's two digits and nothing else. Here, 8 is removed from r8c5.")).toBe(true);
+    // the Exocet example of 17 December 2026 (a published puzzle; the one before now meets a Finned Franken Swordfish first)
+    expect(shown('EXOCET').endsWith(" So these targets hold the base's two digits and nothing else. Here, 2 and 8 are removed from r5c2; 6 is removed from r6c5.")).toBe(true);
     expect(shown('FIREWORKS').endsWith(' and these three cells hold nothing else. Here, 5 and 6 are removed from r2c6.')).toBe(true);
   });
 
@@ -298,8 +299,16 @@ describe('the explanation names what the step removes or places (M21)', () => {
 });
 
 describe('digits are never run together into a number (L1)', () => {
-  /** a number of two or more digits, outside cell names */
-  const RUN = /(?<![rc\d])\d{2,}/;
+  /**
+   * a number of two or more digits, outside cell names. L1 is about digits
+   * run together ('256' for 2, 5 and 6); a count with its noun is a number
+   * read as one, as Exocet's proof counts the ways the board leaves to place
+   * a digit ('56 ways', src/engine/techniques/exocet.ts: "the count of ways
+   * through the base with its noun, never a bare number a player reads as a
+   * digit"), which the stored Exocet of 17 December 2026 is the first
+   * example to reach
+   */
+  const RUN = /(?<![rc\d])\d{2,}(?!\s(?:ways|of those ways|måter|måtene|av disse måtene|formas|de esas formas))/;
 
   it('in any stored example: its description, its legend labels and its walk, in every language', () => {
     for (const [lang, table] of LANGS) {
@@ -318,7 +327,7 @@ describe('digits are never run together into a number (L1)', () => {
     expect(d('W_WING')).toContain('both hold 4/6;');
     expect(d('HIDDEN_RECTANGLE')).toContain('holds only 3/5,');
     // phase 6 writes them as a player says them (L1)
-    expect(d('EXOCET')).toContain('hold two different digits of 2, 5 and 6');
+    expect(d('EXOCET')).toContain('hold two different digits of 1, 3, 5 and 9');
     expect(d('SUE_DE_COQ')).toContain('hold only 2, 4, 6, 7 and 8');
     // the WXYZ-Wing's description is one line since phase 6 (L3), naming no cell's digits: tests/wingWalks.test.ts
     expect(d('CHUTE_REMOTE_PAIR')).toContain('hold only 5 and 6, in different rows and boxes of rows 4-6');

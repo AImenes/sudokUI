@@ -47,6 +47,9 @@ const NOT_PRACTISABLE_LINES: Record<string, string> = {
   'never needed in practice: basic and finned fish, which run first, find what it finds': msg(
     '{name}: never needed. Basic and finned fish, which the solver tries first, find what it finds.'
   ),
+  'never needed in the puzzles measured: the techniques that run first find what it finds': msg(
+    '{name}: never needed in the puzzles measured. The techniques the solver tries first find what it finds.'
+  ),
   'only ever needed in specially constructed puzzles; none can be generated': msg(
     '{name}: needed only in puzzles made by hand for it, and none can be generated.'
   )
@@ -149,7 +152,7 @@ export function PracticeDialog({
   return (
     <Modal title={t('Learn')} onClose={onClose} wide className="learn-dialog">
       <HubTabs active="practice" onTheory={() => learn({ tab: 'techniques' })}>
-      {/* the record is what brings a player back, and it is 61 rows down:
+      {/* the record is what brings a player back, and it is 62 rows down:
           one quiet way to it from the top, with the streak once it is two
           days or more (as the win screen says it) */}
       {(played.length > 0 || streak > 0) && (
@@ -202,7 +205,7 @@ export function PracticeDialog({
                   <button
                     className="practice-go"
                     onClick={() => onPractice(r.tech)}
-                    // 61 buttons a screen reader would otherwise all call "Practice"
+                    // 62 buttons a screen reader would otherwise all call "Practice"
                     aria-label={t('Practice {tech}||the practice list button, read out', { tech: t.tech(r.tech) })}
                     title={ready ? t('a puzzle is ready and starts instantly') : undefined}
                   >

@@ -341,6 +341,16 @@ const de: LearnLocale = {
       "why": "Jede Basiseinheit setzt X einmal, in getrennten Feldern, und jede Deckeinheit hat Platz für ein X, also bekommen alle drei Deckeinheiten ihres aus der Basis. Streiche X aus jedem Feld der Deckeinheiten, das außerhalb der Basiseinheiten liegt.",
       "spot": "Filtere nach X und teste drei Zeilen oder Blöcke gegen drei Spalten oder Blöcke: Mindestens eine der sechs Einheiten muss ein Block sein."
     },
+    "FINNED_FRANKEN_X_WING": {
+      "what": "Ein Franken X-Wing, zwei Zeilen oder Blöcke gegen zwei Spalten oder Blöcke, dessen Basis auch Flossen hat: Kandidaten außerhalb der Deckeinheiten oder in zwei Basiseinheiten.",
+      "why": "Ist keine Flosse X, setzt die Basis X in die zwei Deckeinheiten, je eines, also verlieren deren andere Felder X. Ist eine Flosse X, verlieren die Felder, die sie sehen, X. Also wird X aus Feldern der Deckeinheiten außerhalb der Basis gestrichen, die jede Flosse sehen.",
+      "spot": "Wenn ein Franken X-Wing fast passt, notiere die überzähligen Kandidaten als Flossen und suche Felder der Deckeinheiten, die alle sehen."
+    },
+    "FINNED_FRANKEN_SWORDFISH": {
+      "what": "Ein Franken Swordfish, drei Zeilen oder Blöcke gegen drei Spalten oder Blöcke, dessen Basis auch Flossen hat: Kandidaten außerhalb der Deckeinheiten oder in zwei Basiseinheiten.",
+      "why": "Ist keine Flosse X, setzt die Basis X in die drei Deckeinheiten, je eines, also verlieren deren andere Felder X. Ist eine Flosse X, verlieren die Felder, die sie sehen, X. Also wird X aus Feldern der Deckeinheiten außerhalb der Basis gestrichen, die jede Flosse sehen.",
+      "spot": "Wenn ein Franken Swordfish fast passt, notiere die überzähligen Kandidaten als Flossen und suche Felder der Deckeinheiten, die alle sehen."
+    },
     "FIREWORKS": {
       "what": "Drei Ziffern, die in einer Zeile und einer Spalte fehlen und deren Kandidaten in diesen zwei Einheiten außerhalb des Blocks, in dem sie sich kreuzen, alle in je einem Flügelfeld liegen.",
       "why": "Jede Ziffer steht in einem Flügel oder sonst für Zeile und Spalte zugleich im Block, und das kann nur das Feld sein, in dem sie sich kreuzen. Drei Ziffern füllen also diese drei Felder, die alle Kandidaten außer diesen drei Ziffern verlieren.",
@@ -812,7 +822,7 @@ const de: LearnLocale = {
       },
       {
         "title": "Mit HoDoKu kompatible Punkte",
-        "text": "Punkte und Suchreihenfolge sind die Standardwerte von HoDoKu für jede Technik, die beide Programme kennen; HoDoKu ist das maßgebliche Programm zur Sudoku-Analyse. Ein Nackter Single kostet 4, ein X-Wing 140, ein Forcing Net 700. Der Löser von sudokUI kennt auch Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair und 3D Medusa, mit Punkten nahe bei ihren engsten Verwandten; er nutzt die Death Blossom, die bei HoDoKu standardmäßig ausgeschaltet ist, und ihm fehlen die Franken-Fische mit Flossen von HoDoKu. Die HoDoKu-Bewertung folgt also der Skala und den Regeln von HoDoKu, ist aber bei vielen Sudokus nicht die Zahl, die HoDoKu selbst ausgibt, und manchmal auch nicht die Stufe."
+        "text": "Punkte und Suchreihenfolge sind die Standardwerte von HoDoKu für jede Technik, die beide Programme kennen; HoDoKu ist das maßgebliche Programm zur Sudoku-Analyse. Ein Nackter Single kostet 4, ein X-Wing 140, ein Forcing Net 700. Der Löser von sudokUI kennt auch Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair und 3D Medusa, mit Punkten nahe bei ihren engsten Verwandten; er nutzt die Death Blossom, die bei HoDoKu standardmäßig ausgeschaltet ist. Die HoDoKu-Bewertung folgt also der Skala und den Regeln von HoDoKu, ist aber bei vielen Sudokus nicht die Zahl, die HoDoKu selbst ausgibt, und manchmal auch nicht die Stufe."
       },
       {
         "title": "Warum die Zahl von der in HoDoKu abweichen kann",
@@ -993,7 +1003,7 @@ const de: LearnLocale = {
           "heading": "Wo sie sich unterscheiden",
           "paragraphs": [
             "sudokUI ist ein unabhängiges Projekt und steht in keiner Verbindung zu HoDoKu.",
-            "Es ergänzt Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon und Exocet, mit Punkten nahe bei ihren engsten Verwandten, lässt einige Techniken von HoDoKu weg, etwa Franken-Fische mit Flossen, Mutant- und Kraken-Fische, und nutzt die Death Blossom, die bei HoDoKu standardmäßig ausgeschaltet ist. Bei vielen Sudokus kommt etwas davon ins Spiel, und dann können der Lösungsweg, die Bewertung und manchmal auch die Stufe von denen in HoDoKu abweichen.",
+            "Es ergänzt Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon und Exocet, mit Punkten nahe bei ihren engsten Verwandten, lässt einige Techniken von HoDoKu weg, etwa Mutant- und Kraken-Fische, und nutzt die Death Blossom, die bei HoDoKu standardmäßig ausgeschaltet ist. Bei vielen Sudokus kommt etwas davon ins Spiel, und dann können der Lösungsweg, die Bewertung und manchmal auch die Stufe von denen in HoDoKu abweichen.",
             "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen, die HoDoKu nicht hat: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3.000. Die Stufe eines Sudokus ist immer eine der fünf von HoDoKu."
           ]
         },

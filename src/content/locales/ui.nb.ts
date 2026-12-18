@@ -382,6 +382,7 @@ const ui: Dictionary = {
   "{name}: left out of sudokUI on purpose. The chain techniques already find everything it can.": "{name}: utelatt fra sudokUI med vilje. Kjedeteknikkene finner allerede alt den kan finne.",
   "{name}: never needed. X-Chains, which the solver tries first, find the same loops.": "{name}: trengs aldri. X-Chains, som løseren prøver først, finner de samme sløyfene.",
   "{name}: never needed. Basic and finned fish, which the solver tries first, find what it finds.": "{name}: trengs aldri. Grunnleggende fisk og fisk med finner, som løseren prøver først, finner det den finner.",
+  "{name}: never needed in the puzzles measured. The techniques the solver tries first find what it finds.": "{name}: trengs aldri i oppgavene som er målt. Teknikkene løseren prøver først, finner det den finner.",
   "{name}: needed only in puzzles made by hand for it, and none can be generated.": "{name}: trengs bare i oppgaver som er laget for hånd for den, og ingen slike kan genereres.",
   "This record is kept only on this device.": "Disse resultatene lagres bare på denne enheten.",
   "Practice {tech}||the practice list button, read out": "Øv på {tech}",
