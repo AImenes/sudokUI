@@ -94,7 +94,20 @@ export function findGroupedNiceLoop(g: Grid, maxNodes = 10): Step | null {
   return search(g, 'loop', maxNodes, false);
 }
 
+/**
+ * Depth first, as it always has, then, for the grouped chains and loops,
+ * breadth first where that finds nothing (searchWide, below): the plain
+ * chains' rule (searchAic, aic.ts). HoDoKu's paths took a grouped chain at
+ * 62 positions of its 2,472 where the depth-first search found none
+ * (docs/hodoku-comparison-2026-12.md). The chains with sets are left as
+ * they were: HoDoKu's default steps have none to measure them by.
+ */
 function search(g: Grid, mode: 'chain' | 'loop', maxNodes: number, withAls: boolean): Step | null {
+  return searchFrom(g, mode, maxNodes, withAls, false) ?? (withAls ? null : searchFrom(g, mode, maxNodes, withAls, true));
+}
+
+/** the nodes and links, then the depth-first search, or with wide the breadth-first one */
+function searchFrom(g: Grid, mode: 'chain' | 'loop', maxNodes: number, withAls: boolean, wide: boolean): Step | null {
   // ---- nodes ----
   const nodes: GNode[] = [];
   const candId = new Map<number, number>(); // cell*9+digit-1 -> node id
@@ -223,15 +236,123 @@ function search(g: Grid, mode: 'chain' | 'loop', maxNodes: number, withAls: bool
   const label = (n: number) =>
     `${nodes[n].digit}@${nodes[n].cells.length === 1 ? cellName(nodes[n].cells[0]) : `[${cellNames(nodes[n].cells)}]`}`;
 
+  const chainStep = (path: number[], elims: CellDigit[], alsInPath: boolean): Step => {
+    const chain = path.map(label).join(' → ');
+    const { ends, sets, setOf } = chainOf(g, nodes, path, alses);
+    return {
+      tech: alsInPath ? 'AIC_ALS' : 'AIC_GROUPED',
+      truth: 'derived',
+      placements: [],
+      eliminations: elims,
+      primary: path.flatMap((n) =>
+        nodes[n].cells.map((cell) => ({ cell, digit: nodes[n].digit }))
+      ),
+      links: alternatingLinks(ends, undefined, setOf),
+      ...(sets.length > 0 && { sets }),
+      description: alsInPath
+        ? tr`AIC with ALS: ${chain}; at least one end is true, so candidates conflicting with both ends are removed.`
+        : tr`Grouped AIC: ${chain}; at least one end is true, so candidates conflicting with both ends are removed.`
+    };
+  };
+
   let budget = 40000;
 
+  const weakCache = new Map<number, number[]>();
   const weakNbrs = (n: number): number[] => {
+    const cached = weakCache.get(n);
+    if (cached) return cached;
     const out: number[] = [];
     for (let m = 0; m < nodes.length; m++) {
       if (m !== n && weakLinked(nodes[n], nodes[m])) out.push(m);
     }
+    weakCache.set(n, out);
     return out;
   };
+
+  if (wide) return searchWide();
+
+  /**
+   * The same chains found breadth first (the plain chains' searchAicWide,
+   * aic.ts): from every start that has a strong link, assumed false, each
+   * node is reached by the shortest chain, and by the shortest that holds a
+   * group, which is the one this search may report. Of every chain found
+   * it takes the one that removes the most, the shortest of those, and the
+   * first in the nodes' order of those. A chain whose nodes of one digit
+   * share a cell is not taken.
+   */
+  function searchWide(maxLength = 40): Step | null {
+    const N = nodes.length;
+    const isGroup = (n: number) => nodes[n].cells.length > 1;
+    // a state: node, true (1) or false (0), and whether the chain to it holds a group
+    const stateOf = (n: number, on: number, group: number) => (n * 2 + on) * 2 + group;
+    const parent = new Int32Array(N * 4);
+    const depth = new Int32Array(N * 4);
+    const pathTo = (state: number): number[] => {
+      const out: number[] = [];
+      for (let st = state; st !== -1; st = parent[st]) out.push(st >> 2);
+      return out.reverse();
+    };
+    const valid = (path: number[]) => {
+      for (let i = 0; i < path.length; i++)
+        for (let j = i + 1; j < path.length; j++) {
+          if (path[i] === path[j]) return false;
+          if (nodes[path[i]].digit === nodes[path[j]].digit && !disjoint(nodes[path[i]], nodes[path[j]])) return false;
+        }
+      return true;
+    };
+    let best: { step: Step; removes: number; length: number } | null = null;
+    const consider = (step: Step | null, length: number) => {
+      if (!step) return;
+      const removes = step.placements.length ? 1000 : step.eliminations.length;
+      if (!best || removes > best.removes || (removes === best.removes && length < best.length)) best = { step, removes, length };
+    };
+    for (let start = 0; start < N; start++) {
+      if (!strong.has(start)) continue;
+      const startConf = mode === 'chain' ? conflictsOf(start) : null;
+      parent.fill(-2);
+      const root = stateOf(start, 0, isGroup(start) ? 1 : 0);
+      parent[root] = -1;
+      depth[root] = 1;
+      const queue = [root];
+      for (let q = 0; q < queue.length; q++) {
+        const st = queue[q];
+        const n = st >> 2;
+        const on = (st >> 1) & 1;
+        const group = st & 1;
+        if (depth[st] >= maxLength) continue;
+        for (const next of on ? weakNbrs(n) : (strong.get(n) ?? [])) {
+          const ns = stateOf(next, on ? 0 : 1, group || isGroup(next) ? 1 : 0);
+          if (parent[ns] !== -2) continue;
+          parent[ns] = st;
+          depth[ns] = depth[st] + 1;
+          queue.push(ns);
+          if (on || !(ns & 1)) continue;
+          // next is true, reached by a strong link, on a chain that holds a group
+          if (mode === 'loop' && next === start) {
+            const path = pathTo(st);
+            if (path.length >= 4 && valid(path) && path.some(isGroup)) consider(loopRule2(g, nodes, path), path.length);
+            continue;
+          }
+          const path = pathTo(ns);
+          if (path.length < 4 || !valid(path)) continue;
+          if (mode === 'chain') {
+            const endConf = conflictsOf(next);
+            const elims: CellDigit[] = [];
+            for (const id of startConf!) {
+              if (!endConf.has(id)) continue;
+              const cell = Math.floor(id / 9);
+              const digit = (id % 9) + 1;
+              if (!coveredByPath(path, cell, digit)) elims.push({ cell, digit });
+            }
+            if (elims.length) consider(chainStep(path, elims, false), path.length);
+          } else if (path.length % 2 === 0 && weakLinked(nodes[next], nodes[start])) {
+            consider(loopRule1(g, nodes, path, coveredByPath), path.length);
+          }
+        }
+      }
+    }
+    return (best as { step: Step } | null)?.step ?? null;
+  }
 
   for (let start = 0; start < nodes.length; start++) {
     if (!strong.has(start)) continue;
@@ -253,24 +374,7 @@ function search(g: Grid, mode: 'chain' | 'loop', maxNodes: number, withAls: bool
           if (coveredByPath(path, cell, digit)) continue;
           elims.push({ cell, digit });
         }
-        if (elims.length) {
-          const chain = path.map(label).join(' → ');
-          const { ends, sets, setOf } = chainOf(g, nodes, path, alses);
-          return {
-            tech: alsInPath ? 'AIC_ALS' : 'AIC_GROUPED',
-            truth: 'derived',
-            placements: [],
-            eliminations: elims,
-            primary: path.flatMap((n) =>
-              nodes[n].cells.map((cell) => ({ cell, digit: nodes[n].digit }))
-            ),
-            links: alternatingLinks(ends, undefined, setOf),
-            ...(sets.length > 0 && { sets }),
-            description: alsInPath
-              ? tr`AIC with ALS: ${chain}; at least one end is true, so candidates conflicting with both ends are removed.`
-              : tr`Grouped AIC: ${chain}; at least one end is true, so candidates conflicting with both ends are removed.`
-          };
-        }
+        if (elims.length) return chainStep(path, elims, alsInPath);
       }
 
       if (mode === 'loop' && path.length >= 4 && groupInPath) {

@@ -4,7 +4,8 @@
  * worker's rating without uniqueness, the pools a player who does not use
  * uniqueness takes a level from, and the level a puzzle is generated for.
  * The Washington Post puzzle of November 2026 rates Unfair 1322 with
- * uniqueness and Extreme 2226 without.
+ * uniqueness and Extreme 2222 without (2226 until the chains were also
+ * searched breadth first, 18 December 2026).
  */
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { serve, serveRate, WorkerResponse, PoolEntry, toEntry } from '../src/engine/worker';
@@ -42,7 +43,7 @@ const info = (extra: Partial<GameInfo> = {}): GameInfo => ({
 });
 
 describe('the rating a game shows', () => {
-  const plain = { [WAPO]: { score: 2226, level: 'Extreme' as const } };
+  const plain = { [WAPO]: { score: 2222, level: 'Extreme' as const } };
 
   it("is HoDoKu's for a player who uses uniqueness", () => {
     expect(shownRating(info(), true, plain)).toEqual({ score: 1322, level: 'Unfair', plain: false, pending: false, published: null });
@@ -50,7 +51,7 @@ describe('the rating a game shows', () => {
 
   it('is the rating without uniqueness for a player who does not, HoDoKu\'s standing in, pending, until the worker has it', () => {
     expect(shownRating(info(), false, {})).toEqual({ score: 1322, level: 'Unfair', plain: true, pending: true, published: null });
-    expect(shownRating(info(), false, plain)).toEqual({ score: 2226, level: 'Extreme', plain: true, pending: false, published: null });
+    expect(shownRating(info(), false, plain)).toEqual({ score: 2222, level: 'Extreme', plain: true, pending: false, published: null });
   });
 
   it("names the published rating of a daily or a door where the player's own differs, and only there", () => {
@@ -62,7 +63,7 @@ describe('the rating a game shows', () => {
 
   it("keeps HoDoKu's for a practice puzzle of a uniqueness technique", () => {
     expect(shownRating(info({ practiceTech: 'UNIQUENESS_3' }), false, plain).score).toBe(1322);
-    expect(shownRating(info({ practiceTech: 'X_CHAIN' }), false, plain).score).toBe(2226);
+    expect(shownRating(info({ practiceTech: 'X_CHAIN' }), false, plain).score).toBe(2222);
   });
 
   it('says in a few words where it is not plain HoDoKu\'s, and that a published rating differs', () => {
@@ -80,8 +81,8 @@ describe('the rating a game shows', () => {
   });
 
   it('is kept in the store by puzzle, in memory only', () => {
-    useGame.getState().setPlainRating(WAPO, { score: 2226, level: 'Extreme' });
-    expect(useGame.getState().plainRatings[WAPO]).toEqual({ score: 2226, level: 'Extreme' });
+    useGame.getState().setPlainRating(WAPO, { score: 2222, level: 'Extreme' });
+    expect(useGame.getState().plainRatings[WAPO]).toEqual({ score: 2222, level: 'Extreme' });
     const partialize = useGame.persist.getOptions().partialize!;
     expect(Object.keys(partialize(useGame.getState()) as object)).not.toContain('plainRatings');
   });
@@ -94,7 +95,7 @@ describe("the worker's rating without uniqueness", () => {
     serveRate({ id: 2, kind: 'rate', puzzle: WAPO, noUniqueness: false }, (m) => out.push(m));
     serveRate({ id: 3, kind: 'rate', puzzle: '1'.repeat(81), noUniqueness: true }, (m) => out.push(m));
     expect(out).toEqual([
-      { id: 1, type: 'rated', rating: { score: 2226, level: 'Extreme' } },
+      { id: 1, type: 'rated', rating: { score: 2222, level: 'Extreme' } },
       { id: 2, type: 'rated', rating: { score: 1322, level: 'Unfair' } },
       { id: 3, type: 'rated', rating: null }
     ]);
@@ -104,7 +105,7 @@ describe("the worker's rating without uniqueness", () => {
     const r = ratePuzzle(WAPO)!;
     expect(toEntry({ puzzle: WAPO, rating: r }).plain).toBeUndefined();
     const without = ratePuzzle(WAPO, NO_UNIQUENESS_ORDER)!;
-    expect(toEntry({ puzzle: WAPO, rating: r }, without).plain).toEqual({ score: 2226, level: 'Extreme', fit: expect.any(Boolean) });
+    expect(toEntry({ puzzle: WAPO, rating: r }, without).plain).toEqual({ score: 2222, level: 'Extreme', fit: expect.any(Boolean) });
     const easy = ratePuzzle('9.5.1...84....8..7...4...2..9.14...2..23.98..1...87.5..8...4...3..9....67...2.4.3')!;
     expect(toEntry({ puzzle: '9.5.1...84....8..7...4...2..9.14...2..23.98..1...87.5..8...4...3..9....67...2.4.3', rating: easy }).plain).toEqual({
       score: easy.score,
@@ -188,7 +189,7 @@ describe('the pools by the setting', () => {
   it('file a puzzle by its level without uniqueness too, where that is known, and take it out of every pool', () => {
     const p = (n: number) => WAPO.slice(0, 80) + String(n % 10);
     filePoolEntries([
-      { puzzle: p(1), score: 1322, level: 'Unfair', techs: [], fit: true, plain: { score: 2226, level: 'Extreme', fit: true } },
+      { puzzle: p(1), score: 1322, level: 'Unfair', techs: [], fit: true, plain: { score: 2222, level: 'Extreme', fit: true } },
       { puzzle: p(2), score: 1100, level: 'Hard', techs: [], fit: true }
     ]);
     expect(poolSize(levelKey('Unfair'))).toBe(1);

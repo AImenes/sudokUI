@@ -303,7 +303,8 @@ describe('worked examples', () => {
       ALS_XZ: ['A r2c3, r2c4 {369} in row 2', 'B r8c2, r8c4 {136} in row 8'],
       // the ALS-XZ it is: the bivalue cell A, where the chain starts, and its three cells B
       WXYZ_WING: ['A r4c3 {49} in row 4', 'B r4c4, r5c5, r6c5 {1479} in box 5'],
-      ALS_XY_WING: ['A r1c3, r4c3 {179} in column 3', 'B r3c8, r5c8 {257} in column 8', 'C r1c7 {12} in row 1'],
+      // the example of 18 December 2026: the one before (C a lone cell) no longer needs it
+      ALS_XY_WING: ['A r1c6 {89} in row 1', 'B r4c4, r5c4, r5c5, r5c6 {26789} in box 5', 'C r1c4, r2c4, r9c4 {2568} in column 4'],
       ALS_XY_CHAIN: [
         'A r7c1, r7c2, r7c4, r7c8 {12369} in row 7',
         'B r5c2, r5c3, r5c4, r5c8 {13679} in row 5',
@@ -336,11 +337,11 @@ describe('worked examples', () => {
     expect(EXAMPLES.ALS_XZ!.step.description).toBe(
       'ALS-XZ: sets A (r2c3, r2c4) and B (r8c2, r8c4) each hold one digit more than they have cells, and every 6 of A sees every 6 of B, so at most one of them keeps a 6. The other loses its 6, its other digits fill its cells, and it holds a 3: A or B holds a 3, so 3 is removed from every cell that sees every 3 of both.'
     );
-    // the hinge C holds 1 or 2, and so takes one of them from a wing: one lead line, in plain
+    // the hinge C holds 8 or 6, and so takes one of them from a wing: one lead line, in plain
     // words (the readability report's L2 and L3), the links and their notation left to the
     // walk and Copy step
     expect(EXAMPLES.ALS_XY_WING!.step.description).toBe(
-      'ALS-XY-Wing: the hinge C (r1c7) holds a 1 or a 2, so wing A (r1c3, r4c3) holds no 1 or wing B (r3c8, r5c8) no 2, and that wing then holds a 7. A or B holds a 7, so no cell that sees every 7 of both can be 7.'
+      'ALS-XY-Wing: the hinge C (r1c4, r2c4, r9c4) holds an 8 or a 6, so wing A (r1c6) holds no 8 or wing B (r4c4, r5c4, r5c5, r5c6) no 6, and that wing then holds a 9. A or B holds a 9, so no cell that sees every 9 of both can be 9.'
     );
     // each set in turn loses its link digit and fills its cells
     expect(EXAMPLES.ALS_XY_CHAIN!.step.description).toBe(
@@ -384,7 +385,9 @@ describe('worked examples', () => {
     // Grouped X-Cycles keeps its false group
     expect(truthOf('GROUPED_X_CYCLES')).toEqual(['2 FALSE']);
     // both swaps are the first use of their technique on their puzzle's path, as exampleFrom takes it
-    expect([EXAMPLES.AIC_GROUPED!.stepIndex, EXAMPLES.GROUPED_NICE_LOOP!.stepIndex]).toEqual([14, 18]);
+    // (AIC with Groups at step 14 until the chains were searched breadth first where depth first
+    // finds none, 18 December 2026, which took one step more before it)
+    expect([EXAMPLES.AIC_GROUPED!.stepIndex, EXAMPLES.GROUPED_NICE_LOOP!.stepIndex]).toEqual([15, 18]);
   });
 
   it('ship one diagram per example', () => {

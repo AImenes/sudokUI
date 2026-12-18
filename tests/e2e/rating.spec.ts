@@ -6,7 +6,8 @@
  * setting mid-game shows the figure for the new setting; a daily keeps
  * its published rating and the rating's title says it differs. The
  * Washington Post puzzle of November 2026 rates Unfair 1322 with
- * uniqueness and Extreme 2226 without; the daily of 27 October 2026 Hard
+ * uniqueness and Extreme 2222 without (2226 until the chains were also
+ * searched breadth first, 18 December 2026); the daily of 27 October 2026 Hard
  * 1088 with it and Unfair 1208 without.
  */
 import { test, expect, Page } from '@playwright/test';
@@ -39,7 +40,7 @@ test('a player without uniqueness sees the rating without it, and the figure fol
   await page.goto(`/p/${WAPO}`);
   await expect(page.locator('svg.board')).toBeVisible();
   await expect(badge(page)).toHaveText('Extreme');
-  await expect(score(page)).toHaveText('2226');
+  await expect(score(page)).toHaveText('2222');
   await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', /^Rated without uniqueness techniques, as you play\. How this rating is calculated$/);
   // a small mark beside the score says it is the player's own; gone when the figure is HoDoKu's
   await expect(page.locator('.game-meta .score-btn .rating-own')).toHaveText('*');
@@ -52,7 +53,7 @@ test('a player without uniqueness sees the rating without it, and the figure fol
   await expect(page.locator('.game-meta .score-btn .rating-own')).toHaveCount(0);
   await setUniqueness(page, false);
   await expect(badge(page)).toHaveText('Extreme');
-  await expect(score(page)).toHaveText('2226');
+  await expect(score(page)).toHaveText('2222');
 });
 
 test('a daily keeps its published rating, and says the player’s own differs', async ({ page }) => {
@@ -88,19 +89,19 @@ test('the record line after a win counts and names the level the player saw', as
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(withoutUniqueness);
   const win = page.getByRole('dialog', { name: 'Puzzle solved' });
-  // Unfair 1322 with uniqueness, Extreme 2226 without
+  // Unfair 1322 with uniqueness, Extreme 2222 without
   await page.goto(`/p/${WAPO}`);
   await expect(badge(page)).toHaveText('Extreme');
   await solveBoard(page, WAPO);
   await expect(win).toBeVisible();
-  // Hard 1218 with uniqueness, Extreme 2318 without
+  // Hard 1218 with uniqueness, Extreme 2748 without (2318 until the chains were searched breadth first, 18 December 2026)
   const HARD = '1.2...6....5..1.7.6.4..7.51...3..1...6..9..3...3..6...38.2..7.5.2.5..4....6...2.8';
   await page.goto(`/p/${HARD}`);
   await expect(badge(page)).toHaveText('Extreme');
-  await expect(score(page)).toHaveText('2318');
+  await expect(score(page)).toHaveText('2748');
   await solveBoard(page, HARD);
   await expect(win).toBeVisible();
-  await expect(win).toContainText('Extreme · HoDoKu rating 2318');
+  await expect(win).toContainText('Extreme · HoDoKu rating 2748');
   await expect(win.locator('.solve-record').first()).toHaveText(/^Your 2nd Extreme solve(, a new best|; best \d+:\d\d)$/);
 });
 

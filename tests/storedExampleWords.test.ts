@@ -52,17 +52,17 @@ const links = (tech: Tech) => {
 describe('the stored open chains end on both their ends (M2)', () => {
   const WANT: Record<Lang, Partial<Record<Tech, string>>> = {
     en: {
-      AIC: 'Either r1c3 (by the small dot) is 2, or the chain makes r2c1 8. Either way r1c3 is not 8.',
+      AIC: 'Either r4c1 (by the small dot) is 9, or the chain makes r4c8 3. Either way r4c8 is not 9.',
       AIC_ALS: 'Either r2c9 (by the small dot) is 8, or the chain makes r6c9 9. Either way r6c9 is not 8.',
       AIC_GROUPED: 'Either r1c2 (by the small dot) is 8, or the chain puts 8 in one of r8c6, r9c6. Each removed 8 sees every 8 of both.'
     },
     nb: {
-      AIC: 'Enten er r1c3 (ved den lille prikken) 2, eller så gjør kjeden r2c1 til 8. Uansett er r1c3 ikke 8.',
+      AIC: 'Enten er r4c1 (ved den lille prikken) 9, eller så gjør kjeden r4c8 til 3. Uansett er r4c8 ikke 9.',
       AIC_ALS: 'Enten er r2c9 (ved den lille prikken) 8, eller så gjør kjeden r6c9 til 9. Uansett er r6c9 ikke 8.',
       AIC_GROUPED: 'Enten er r1c2 (ved den lille prikken) 8, eller så setter kjeden 8 i en av r8c6, r9c6. Hvert 8-tall som fjernes, ser alle 8-tallene i begge.'
     },
     es: {
-      AIC: 'O bien r1c3 (junto al punto pequeño) es 2, o la cadena hace que r2c1 sea 8. En cualquier caso, r1c3 no es 8.',
+      AIC: 'O bien r4c1 (junto al punto pequeño) es 9, o la cadena hace que r4c8 sea 3. En cualquier caso, r4c8 no es 9.',
       AIC_ALS: 'O bien r2c9 (junto al punto pequeño) es 8, o la cadena hace que r6c9 sea 9. En cualquier caso, r6c9 no es 8.',
       AIC_GROUPED: 'O bien r1c2 (junto al punto pequeño) es 8, o la cadena pone el 8 en una de r8c6, r9c6. Cada 8 eliminado ve todos los 8 de ambos extremos.'
     }
@@ -139,25 +139,25 @@ describe('the stored examples name the house of each link (M17)', () => {
     };
     const aic: Record<Lang, string[]> = {
       en: [
-        'Strong link on 2 in row 1: r1c3 and r1c8 are its only 2s, so if r1c3 is not 2, r1c8 is.',
-        'In r1c8: if it is 2, it cannot be 7.',
-        'Strong link on 7 in column 8: r1c8 and r2c8 are its only 7s, so if r1c8 is not 7, r2c8 is.',
-        'In r2c8: if it is 7, it cannot be 8.',
-        'Strong link on 8 in row 2: r2c8 and r2c1 are its only 8s, so if r2c8 is not 8, r2c1 is.'
+        'Strong link on 9 in box 4: r4c1 and r6c2 are its only 9s, so if r4c1 is not 9, r6c2 is.',
+        'In r6c2: if it is 9, it cannot be 3.',
+        'Strong link on 3 in row 6: r6c2 and r6c5 are its only 3s, so if r6c2 is not 3, r6c5 is.',
+        'Weak link on 3 in column 5: r6c5 and r4c5 see each other, so if r6c5 is 3, r4c5 is not.',
+        'Strong link on 3 in row 4: r4c5 and r4c8 are its only 3s, so if r4c5 is not 3, r4c8 is.'
       ],
       nb: [
-        'Sterk lenke på 2 i rad 1: r1c3 og r1c8 er de eneste 2-erne der, så hvis r1c3 ikke er 2, er r1c8 det.',
-        'I r1c8: hvis den er 2, kan den ikke være 7.',
-        'Sterk lenke på 7 i kolonne 8: r1c8 og r2c8 er de eneste 7-erne der, så hvis r1c8 ikke er 7, er r2c8 det.',
-        'I r2c8: hvis den er 7, kan den ikke være 8.',
-        'Sterk lenke på 8 i rad 2: r2c8 og r2c1 er de eneste 8-erne der, så hvis r2c8 ikke er 8, er r2c1 det.'
+        'Sterk lenke på 9 i boks 4: r4c1 og r6c2 er de eneste 9-erne der, så hvis r4c1 ikke er 9, er r6c2 det.',
+        'I r6c2: hvis den er 9, kan den ikke være 3.',
+        'Sterk lenke på 3 i rad 6: r6c2 og r6c5 er de eneste 3-erne der, så hvis r6c2 ikke er 3, er r6c5 det.',
+        'Svak lenke på 3 i kolonne 5: r6c5 og r4c5 ser hverandre, så hvis r6c5 er 3, er r4c5 det ikke.',
+        'Sterk lenke på 3 i rad 4: r4c5 og r4c8 er de eneste 3-erne der, så hvis r4c5 ikke er 3, er r4c8 det.'
       ],
       es: [
-        'Enlace fuerte en el 2, en la fila 1: r1c3 y r1c8 son sus únicos 2, así que si r1c3 no es 2, r1c8 sí lo es.',
-        'En r1c8: si es 2, no puede ser 7.',
-        'Enlace fuerte en el 7, en la columna 8: r1c8 y r2c8 son sus únicos 7, así que si r1c8 no es 7, r2c8 sí lo es.',
-        'En r2c8: si es 7, no puede ser 8.',
-        'Enlace fuerte en el 8, en la fila 2: r2c8 y r2c1 son sus únicos 8, así que si r2c8 no es 8, r2c1 sí lo es.'
+        'Enlace fuerte en el 9, en la caja 4: r4c1 y r6c2 son sus únicos 9, así que si r4c1 no es 9, r6c2 sí lo es.',
+        'En r6c2: si es 9, no puede ser 3.',
+        'Enlace fuerte en el 3, en la fila 6: r6c2 y r6c5 son sus únicos 3, así que si r6c2 no es 3, r6c5 sí lo es.',
+        'Enlace débil en el 3, en la columna 5: r6c5 y r4c5 se ven, así que si r6c5 es 3, r4c5 no lo es.',
+        'Enlace fuerte en el 3, en la fila 4: r4c5 y r4c8 son sus únicos 3, así que si r4c5 no es 3, r4c8 sí lo es.'
       ]
     };
     inEach((lang) => {
@@ -169,25 +169,25 @@ describe('the stored examples name the house of each link (M17)', () => {
   it("the AIC built in the chain trainer, in English, Norwegian and Spanish", () => {
     const want: Record<Lang, string[]> = {
       en: [
-        'If the 2 in r1c3 is false, the 2 in r1c8 is true (strong link: they are the only 2s in row 1).',
-        'If the 2 in r1c8 is true, the 7 in r1c8 is false (weak link).',
-        'If the 7 in r1c8 is false, the 7 in r2c8 is true (strong link: they are the only 7s in column 8).',
-        'If the 7 in r2c8 is true, the 8 in r2c8 is false (a strong link, used here as a weak one).',
-        'If the 8 in r2c8 is false, the 8 in r2c1 is true (strong link: they are the only 8s in row 2).'
+        'If the 9 in r4c1 is false, the 9 in r6c2 is true (strong link: they are the only 9s in box 4).',
+        'If the 9 in r6c2 is true, the 3 in r6c2 is false (weak link).',
+        'If the 3 in r6c2 is false, the 3 in r6c5 is true (strong link: they are the only 3s in row 6).',
+        'If the 3 in r6c5 is true, the 3 in r4c5 is false (a strong link in column 5, used here as a weak one).',
+        'If the 3 in r4c5 is false, the 3 in r4c8 is true (strong link: they are the only 3s in row 4).'
       ],
       nb: [
-        'Hvis 2-tallet i r1c3 er usant, er 2-tallet i r1c8 sant (sterk lenke: de er de eneste 2-erne i rad 1).',
-        'Hvis 2-tallet i r1c8 er sant, er 7-tallet i r1c8 usant (svak lenke).',
-        'Hvis 7-tallet i r1c8 er usant, er 7-tallet i r2c8 sant (sterk lenke: de er de eneste 7-erne i kolonne 8).',
-        'Hvis 7-tallet i r2c8 er sant, er 8-tallet i r2c8 usant (en sterk lenke, brukt her som en svak).',
-        'Hvis 8-tallet i r2c8 er usant, er 8-tallet i r2c1 sant (sterk lenke: de er de eneste 8-erne i rad 2).'
+        'Hvis 9-tallet i r4c1 er usant, er 9-tallet i r6c2 sant (sterk lenke: de er de eneste 9-erne i boks 4).',
+        'Hvis 9-tallet i r6c2 er sant, er 3-tallet i r6c2 usant (svak lenke).',
+        'Hvis 3-tallet i r6c2 er usant, er 3-tallet i r6c5 sant (sterk lenke: de er de eneste 3-erne i rad 6).',
+        'Hvis 3-tallet i r6c5 er sant, er 3-tallet i r4c5 usant (en sterk lenke i kolonne 5, brukt her som en svak).',
+        'Hvis 3-tallet i r4c5 er usant, er 3-tallet i r4c8 sant (sterk lenke: de er de eneste 3-erne i rad 4).'
       ],
       es: [
-        'Si el 2 de r1c3 es falso, el 2 de r1c8 es verdadero (enlace fuerte: son los únicos 2 de la fila 1).',
-        'Si el 2 de r1c8 es verdadero, el 7 de r1c8 es falso (enlace débil).',
-        'Si el 7 de r1c8 es falso, el 7 de r2c8 es verdadero (enlace fuerte: son los únicos 7 de la columna 8).',
-        'Si el 7 de r2c8 es verdadero, el 8 de r2c8 es falso (un enlace fuerte, usado aquí como débil).',
-        'Si el 8 de r2c8 es falso, el 8 de r2c1 es verdadero (enlace fuerte: son los únicos 8 de la fila 2).'
+        'Si el 9 de r4c1 es falso, el 9 de r6c2 es verdadero (enlace fuerte: son los únicos 9 de la caja 4).',
+        'Si el 9 de r6c2 es verdadero, el 3 de r6c2 es falso (enlace débil).',
+        'Si el 3 de r6c2 es falso, el 3 de r6c5 es verdadero (enlace fuerte: son los únicos 3 de la fila 6).',
+        'Si el 3 de r6c5 es verdadero, el 3 de r4c5 es falso (un enlace fuerte en la columna 5, usado aquí como débil).',
+        'Si el 3 de r4c5 es falso, el 3 de r4c8 es verdadero (enlace fuerte: son los únicos 3 de la fila 4).'
       ]
     };
     const ex = EXAMPLES.AIC!;

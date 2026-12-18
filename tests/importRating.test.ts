@@ -50,7 +50,7 @@ const { NO_UNIQUENESS_ORDER, TECHS } = await import('../src/engine/ratings');
 const seeds = (await import('../src/content/seeds.json')).default as Record<string, { puzzle: string }[]>;
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness, Extreme 2226 without */
+/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness, Extreme 2222 without (2226 until the chains were also searched breadth first, 18 December 2026) */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
 const HOST = 'localhost:4173';
 
@@ -234,7 +234,7 @@ describe('the rating before loading', () => {
     expect(preview(WAPO)).toEqual({ level: 'Unfair', score: 1322 });
     expect(mark(WAPO)).toBeNull();
     useSettings.setState({ useUniqueness: false });
-    expect(preview(WAPO)).toEqual({ level: 'Extreme', score: 2226 });
+    expect(preview(WAPO)).toEqual({ level: 'Extreme', score: 2222 });
     // not HoDoKu's figure (HoDoKu says 1322): marked, as the top bar marks it
     expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play.');
     // a puzzle whose path takes no uniqueness step has one figure either way, unmarked
@@ -268,7 +268,7 @@ describe('the rating before loading', () => {
       expect(posted).toEqual({
         id: 7,
         type: 'previewed',
-        preview: noUniqueness ? { score: 2226, level: 'Extreme', hodoku: { score: 1322, level: 'Unfair' } } : { score: 1322, level: 'Unfair', hodoku: { score: 1322, level: 'Unfair' } }
+        preview: noUniqueness ? { score: 2222, level: 'Extreme', hodoku: { score: 1322, level: 'Unfair' } } : { score: 1322, level: 'Unfair', hodoku: { score: 1322, level: 'Unfair' } }
       });
       const text = JSON.stringify(posted);
       const solution = gridToString(solve(parseGrid(WAPO)!)!);
@@ -301,10 +301,10 @@ describe('a game the page holds', () => {
     g().startGame(WAPO, 1322, 'Unfair');
     const target = importTarget(WAPO, HOST)!;
     expect(previewAsk(target, g(), false).known).toBeNull();
-    expect(preview(WAPO)).toEqual({ score: 2226, level: 'Extreme' });
+    expect(preview(WAPO)).toEqual({ score: 2222, level: 'Extreme' });
     expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play.');
-    g().setPlainRating(WAPO, { score: 2226, level: 'Extreme' });
-    expect(previewAsk(target, g(), false).known?.shown).toMatchObject({ score: 2226, level: 'Extreme' });
+    g().setPlainRating(WAPO, { score: 2222, level: 'Extreme' });
+    expect(previewAsk(target, g(), false).known?.shown).toMatchObject({ score: 2222, level: 'Extreme' });
     expect(mark(WAPO)).toBe(boardMark());
   });
 
@@ -312,9 +312,9 @@ describe('a game the page holds', () => {
     useSettings.setState({ useUniqueness: false });
     g().startGame(WAPO, 1322, 'Unfair');
     useGame.setState({ info: { ...g().info!, dailyKey: '2026-11-20', dailyNo: 300 } });
-    expect(preview(WAPO)).toEqual({ score: 2226, level: 'Extreme' });
+    expect(preview(WAPO)).toEqual({ score: 2222, level: 'Extreme' });
     expect(mark(WAPO)).toBe('Rated without uniqueness techniques, as you play. The published rating is Unfair, 1322.');
-    g().setPlainRating(WAPO, { score: 2226, level: 'Extreme' });
+    g().setPlainRating(WAPO, { score: 2222, level: 'Extreme' });
     expect(mark(WAPO)).toBe(boardMark());
   });
 

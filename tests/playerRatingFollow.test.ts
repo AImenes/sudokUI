@@ -54,13 +54,13 @@ describe('the figure a game shows, as the setting changes', () => {
     expect(shown()).toMatchObject({ score: 1322, pending: true });
     await settle();
     expect(asked).toEqual([WAPO]);
-    expect(shown()).toMatchObject({ score: 2226, level: 'Extreme', plain: true, pending: false });
+    expect(shown()).toMatchObject({ score: 2222, level: 'Extreme', plain: true, pending: false });
     // switched on again: HoDoKu's at once; off again: known, nothing asked
     useSettings.getState().set({ useUniqueness: true });
     expect(shown()).toMatchObject({ score: 1322, level: 'Unfair' });
     useSettings.getState().set({ useUniqueness: false });
     await settle();
-    expect(shown().score).toBe(2226);
+    expect(shown().score).toBe(2222);
     expect(asked).toEqual([WAPO]);
   });
 

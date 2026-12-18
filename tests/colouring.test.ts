@@ -1279,31 +1279,33 @@ describe("over the practice pools' solve paths", () => {
   }, 600_000);
 
   it("remove exactly what the finders removed before they said their parity, but for the search order of Multi Colors and Simple Colors (decision 13)", () => {
+    // 28,207 before the chains were searched breadth first (18 December 2026),
     // 27,648 before the Finned Franken Swordfish's practice pool (18 December
     // 2026), 27,656 before the general Sue de Coq (17 December 2026) moved some
     // practice paths
-    expect(found.hits).toBe(28207);
+    expect(found.hits).toBe(28143);
     const changed = puzzles.filter((p) => removals[p] !== removalsBefore[p]);
     expect(changed).toEqual([]);
   });
 
   it("give a colour seeing both colours of another cluster wherever a digit has one, and a bridge only where none has (decision 13)", () => {
-    // 1,875 positions have one (1,825 before the Finned Franken Swordfish's
-    // practice pool of 18 December 2026, 1,793 before the general Sue de Coq of 17
+    // 1,891 positions have one (1,875 before the chains were searched breadth
+    // first, 1,825 before the Finned Franken Swordfish's practice pool of 18
+    // December 2026, 1,793 before the general Sue de Coq of 17
     // December 2026, docs/hodoku-comparison-2026-12.md, and 1,754 before the
     // AIC was filed with the Nice Loops, docs/rating-chains.md); the search
     // order before decision 13 gave a bridge at 191 of those 1,754
-    expect(seeingBoth.offered).toBe(1875);
+    expect(seeingBoth.offered).toBe(1891);
     expect(seeingBoth.missed.slice(0, 10)).toEqual([]);
     expect(seeingBoth.unfounded.slice(0, 10)).toEqual([]);
   });
 
   it('give a wrap wherever a digit has a colour twice in a house, and a trap only where none has (decision 13)', () => {
-    // 1,008 positions have one (983 before the Finned Franken Swordfish's practice
-    // pool, 999 before the general Sue de Coq, 1,055 before
+    // 1,020 positions have one (1,008 before the chains were searched breadth
+    // first, 983 before the Finned Franken Swordfish's practice pool, 999 before the general Sue de Coq, 1,055 before
     // the AIC was filed with the Nice Loops); the search order before gave a
     // trap at 455 of those 1,055
-    expect(wrapping.offered).toBe(1008);
+    expect(wrapping.offered).toBe(1020);
     expect(wrapping.missed.slice(0, 10)).toEqual([]);
     expect(wrapping.unfounded.slice(0, 10)).toEqual([]);
   });
@@ -1315,9 +1317,10 @@ describe("over the practice pools' solve paths", () => {
   });
 
   it('name every removal in the explanation the full view shows: every finder\'s colouring in English, the solver\'s own in Norwegian and Spanish too', () => {
-    // 110 before the Finned Franken Swordfish's practice pool (18 December 2026),
-    // 115 before the general Sue de Coq (17 December 2026)
-    expect(solverColourings.steps).toBe(116);
+    // 116 before the chains were searched breadth first (18 December 2026), 110
+    // before the Finned Franken Swordfish's practice pool (18 December 2026), 115
+    // before the general Sue de Coq (17 December 2026)
+    expect(solverColourings.steps).toBe(115);
     expect(unnamed.slice(0, 10)).toEqual([]);
   });
 
@@ -1336,15 +1339,17 @@ describe("over the practice pools' solve paths", () => {
   });
 
   it("draw 3D Medusa's ties along the shortest tree: at most 1,260 lines, 3,100 cells of them, 180 whose straight line would pass over another mark, and none drawn over one, nor a Remote Pair's", () => {
-    // 63 before the Finned Franken Swordfish's practice pool (18 December 2026),
-    // 69 before the general Sue de Coq (17 December 2026)
-    expect(found.medusaSteps).toBe(67);
+    // 67 before the chains were searched breadth first (18 December 2026), 63
+    // before the Finned Franken Swordfish's practice pool (18 December 2026), 69
+    // before the general Sue de Coq (17 December 2026)
+    expect(found.medusaSteps).toBe(64);
     expect(medusa.lines).toBeLessThanOrEqual(1260);
     expect(medusa.length).toBeLessThanOrEqual(3100);
     expect(medusa.overAMark).toBeLessThanOrEqual(180);
     // those bend round it (src/content/hintGeometry.ts), as drawn in their cluster's frame;
-    // 15 before the Finned Franken Swordfish's practice pool (18 December 2026)
-    expect(remotePairs.steps).toBe(16);
+    // 16 before the chains were searched breadth first (18 December 2026), 15 before
+    // the Finned Franken Swordfish's practice pool (18 December 2026)
+    expect(remotePairs.steps).toBe(19);
     expect(drawnOver.slice(0, 10)).toEqual([]);
   });
 });
@@ -1410,7 +1415,7 @@ describe("a colouring's weak ties and walk numbers, against the other marks", ()
   }, 600_000);
 
   it("ends each weak tie clearly nearer its own candidate than any other mark of its cell: Medusa rule 6's into the 7 of r4c4 comes in steeply, off the 8; rule 5's from the 5 of r3c1 leaves off the 8 below it", () => {
-    expect(onPath.length).toBe(116);
+    expect(onPath.length).toBe(115);
     let checked = 0;
     for (const { name, step, drawing } of [...everyColouring(), ...onPath]) {
       for (const end of weakTieEnds(step, drawing)) {
@@ -1427,7 +1432,11 @@ describe("a colouring's weak ties and walk numbers, against the other marks", ()
     const into = weakTieEnds(stepAt(six), drawingAt(six)).find((e) => e.name === '7r4c5-7r4c4 at 7r4c4')!;
     expect(into.other).toBeGreaterThanOrEqual((SIZES.r + SIZES.gap + SIZES.clearance) * SIZE - 0.15);
     // rule 5, on a practice path: 5r3c1-5r4c1 left the 5 of r3c1 16.0 units from it and 19.2 from the 8 below
-    const five = onPath.find((x) => x.name === '.....78.5..1..839..4.1.......2.....7..9.6.2..3.....5.......9.5..674..9..9.52..... @20')!;
+    // (an Aligned Pair Exclusion practice's, until the chains were searched breadth first where depth first
+    // finds none, 18 December 2026: it no longer needs that technique, and its path is walked here)
+    const g5 = positionAt('.....78.5..1..839..4.1.......2.....7..9.6.2..3.....5.......9.5..674..9..9.52.....', 20).grid;
+    const step5 = findStep('MEDUSA_3D', g5)!;
+    const five = { step: step5, drawing: drawingOf(step5, g5.values, g5.cands) };
     expect(five.step.colouring!.rule).toBe('medusa5');
     const from = weakTieEnds(five.step, five.drawing).find((e) => e.name === '5r3c1-5r4c1 at 5r3c1')!;
     expect(from.other).toBeGreaterThanOrEqual((SIZES.r + SIZES.gap + SIZES.clearance) * SIZE - 0.15);
@@ -1544,7 +1553,7 @@ describe('the ties of a colouring, where two meet and where one passes a candida
   }, 600_000);
 
   it("leave a candidate two of them share at a clear angle, and never run along each other beyond its mark: the rule fixtures, the stored examples and the solve paths' colourings", () => {
-    expect(pathColourings.length).toBe(116);
+    expect(pathColourings.length).toBe(115);
     const found = all.map(({ name, step, drawing }) => tiesMeeting(name, step, drawing));
     expect(found.reduce((n, x) => n + x.met, 0)).toBeGreaterThan(1000);
     expect(found.flatMap((x) => x.forks).slice(0, 10)).toEqual([]);
@@ -1956,7 +1965,7 @@ describe('the shortest drawn tree, of ties that weigh the same', () => {
       }
       crossing.push(...crossingAtTheirEnd(name, step, drawing));
     }
-    expect(all.filter((c) => c.onPath).length).toBe(116);
+    expect(all.filter((c) => c.onPath).length).toBe(115);
     expect(longer).toEqual([]);
     // on the paths, 192 ties whose straight line passes another mark, against 196 by reading order alone
     expect(over.now).toBeLessThan(over.before);

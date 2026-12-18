@@ -559,6 +559,112 @@ practised. The pages that said sudokUI lacks HoDoKu's Finned Franken fish
 (the HoDoKu landing page and the rating page, in five languages) no
 longer do.
 
+## Step 1, the next gaps: chains searched breadth first where depth first finds none (18 December 2026)
+
+**The gap.** At 88 positions of HoDoKu's 2,472 paths, HoDoKu took a Nice
+Loop or an AIC where sudokUI's finders found none, and at 62 a grouped
+one. sudokUI's chain search (src/engine/techniques/aic.ts and
+groupedAic.ts) is depth first: it tries each start in the grid's order,
+takes the first chain it meets, and stops at a budget (60,000 nodes for
+the plain chains, 40,000 for the grouped) or at 12 and 10 nodes. At 78 of
+the 88 the budget ran out before every start was tried. At the other 10
+every chain was longer than 12 nodes (the ones found now run to 19). Trying shorter
+limits once the budget ran out found 71 of the 88 and 20 of the 62.
+
+**The change.** Where the depth-first search finds nothing, a
+breadth-first search follows the links from every start, strong then
+weak, and reaches each candidate by its shortest chain. Of every chain
+found it takes the one that removes the most, then the shortest, then
+the first in the grid's order. That is HoDoKu's own order for chains
+(SolutionStep.compareTo). A chain that passes through one candidate
+twice is not taken, nor a grouped chain whose nodes of one digit share a
+cell. The grouped search does the same, and counts only chains that hold
+a group. The chains with sets (AIC with ALS) are left as they were:
+HoDoKu's default steps have none to measure them by.
+
+Where the depth-first search finds a chain, it is the chain it always
+found. No hint changes at a position where a chain was found before.
+
+**How it is proven.**
+
+- At all 88 and all 62 positions a chain is found now, and what it
+  removes or places agrees with the solution (tests/hodokuMisses.test.ts).
+- Before every step of HoDoKu's 2,472 paths, 20,657 positions, the four
+  finders (Nice Loop, AIC and their grouped forms) never removed a true
+  candidate nor placed a wrong digit (scripts/hodoku-soundness.ts).
+- Rating 600 puzzles took 13% less time than before: a chain is found
+  where the solver used to go on to harder, slower techniques.
+
+**What it measures.** On the batch of 2,472 puzzles:
+
+| | before | after |
+|---|---|---|
+| HoDoKu's steps sudokUI's finder fires at | 20,188 (98.4%) | 20,338 (99.1%) |
+| with HoDoKu's very eliminations | 18,203 (88.7%) | 18,333 (89.3%) |
+| levels, as the app rates | 2,127 (86.0%) | 2,132 (86.2%) |
+| levels, HoDoKu's techniques only | 2,360 (95.5%) | 2,370 (95.9%) |
+| scores within 50, HoDoKu's techniques only | 1,819 (73.6%) | 1,856 (75.1%) |
+
+The finders now miss only Hidden Rectangle (36), ALS-XY-Wing (31),
+Multi Colors (24), Naked Pair (23), Uniqueness Test 4 (19), ALS-XZ (17)
+and a few others, 181 steps in all.
+
+**What moved.**
+
+- Practice pools: puzzles that no longer need their technique cleanly
+  were dropped (3 AIC, 1 Grouped Nice Loop, 2 AIC with Groups, 3 AIC with
+  ALS, 2 Fireworks, 4 Aligned Pair Exclusion) and new ones generated in
+  their place. Aligned Pair Exclusion went from 6 puzzles to 2 and back to
+  9; Fireworks, the rarest, has 8. Two pool puzzles were left out for how
+  their paths draw: a Fireworks practice whose path now meets two 3D
+  Medusa ties crossing twice (the drawing tests allow 8 such pairs over
+  all the pools' paths; it made 10), and an Avoidable Rectangle practice
+  whose path now offers a grouped chain drawn with an arrow along another.
+- Seeds: 28 re-rated, two dropped, one moved into Extreme.
+- Worked examples: the AIC, the ALS-XY-Wing and the Aligned Pair
+  Exclusion have new ones, as their puzzles no longer need them. The AIC
+  with Groups, the ALS-XY-Chain, the Death Blossom and the Fireworks keep
+  theirs, at a moved step or with other earlier steps.
+- The Washington Post puzzle of November 2026 rates Extreme 2222 without
+  uniqueness, 2226 before.
+- Two test positions whose paths moved are kept as they were
+  (tests/fixtures/pathsBefore.json). One practice-credit test needed a
+  board where only a turned board finds the practised chain, and none of
+  27 chain practices has one now, so it makes up the two answers the
+  solver gave before.
+- Not refreshed: the frequencies on the Learn pages (src/content/
+  frequency.json). The AIC and the grouped chains will read somewhat more
+  common once scripts/refresh-frequency.ts runs again.
+
+## What is left, and why (18 December 2026)
+
+The 181 steps the finders still miss fall into four kinds. None was
+changed tonight: the first two need the owner's decision.
+
+1. **Uniqueness with a missing candidate (64 steps).** Every one of the
+   36 Hidden Rectangle misses, all 19 Uniqueness Test 4 misses, the 4
+   Uniqueness Test 1 misses and 5 of the 9 Uniqueness Test 3 misses are
+   rectangles where a corner has already lost one of the two digits to an
+   earlier step. HoDoKu allows that by default
+   (Options.ALLOW_UNIQUENESS_MISSING_CANDIDATES = true, used in
+   UniquenessSolver.findUniquenessForStartCell); sudokUI asks for both
+   digits in every corner. The logic holds either way: the deadly pattern
+   cannot form, for one reason more. Allowing it is a teaching decision,
+   as the hint must then explain a corner that no longer shows the digit.
+2. **Bigger almost locked sets (48 steps).** sudokUI collects sets of up
+   to 4 cells (collectAls in src/engine/techniques/als.ts). In HoDoKu's 31
+   ALS-XY-Wing misses and 17 ALS-XZ misses, most sets have 5 to 7 cells.
+   Lifting the limit costs search time, and bigger sets are harder to show.
+3. **Naked Pair against Locked Pair (23 steps).** HoDoKu names these
+   pairs, in a line and a box at once, a Naked Pair. sudokUI files every
+   such pair as a Locked Pair, and its Locked Pair finder fires at all 23.
+   Only the name and the price differ.
+4. **Multi Colors with two-cell clusters (24 steps), and a few others**
+   (Empty Rectangle 9, ALS-XY-Chain 5, the other 4 Uniqueness Test 3, Test
+   6 3, Test 2 1).
+   sudokUI's Multi Colors asks for clusters of 3 cells or more; HoDoKu's
+   take 2.
+
 ## For the owner's next HoDoKu run (18 December 2026)
 
 1. **A held-out set**, to check tonight's changes on puzzles they were

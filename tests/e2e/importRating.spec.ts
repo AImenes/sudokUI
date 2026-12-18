@@ -56,7 +56,7 @@ import { SETTLE_MS } from '../../src/ui/send';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a Hard puzzle (rated 1348 when written) */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
-/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness, Extreme 2226 without */
+/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness, Extreme 2222 without (2226 until the chains were also searched breadth first, 18 December 2026) */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
 /** AI Escargot: the worker takes about a second over it */
 const ESCARGOT = '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..';
@@ -99,7 +99,7 @@ const L = {
     tick: 'Put sudokui.app on the picture',
     rating: 'Rating…',
     unfair: 'Unfair · HoDoKu 1322',
-    extreme: 'Extreme · HoDoKu 2226'
+    extreme: 'Extreme · HoDoKu 2222'
   },
   nb: {
     root: '/nb/',
@@ -113,7 +113,7 @@ const L = {
     tick: 'Ta med sudokui.app på bildet',
     rating: 'Regner ut vanskelighetsgraden…',
     unfair: 'Urettferdig · HoDoKu 1322',
-    extreme: 'Ekstrem · HoDoKu 2226'
+    extreme: 'Ekstrem · HoDoKu 2222'
   },
   es: {
     root: '/es/',
@@ -127,7 +127,7 @@ const L = {
     tick: 'Poner sudokui.app en la imagen',
     rating: 'Calculando la dificultad…',
     unfair: 'Injusto · HoDoKu 1322',
-    extreme: 'Extremo · HoDoKu 2226'
+    extreme: 'Extremo · HoDoKu 2222'
   }
 } as const;
 type Lang = keyof typeof L;
@@ -298,18 +298,18 @@ test('for a player without uniqueness, the figure without it, marked as the top 
   await openImport(page);
   await reveal(page, WAPO);
   // not HoDoKu's own figure (HoDoKu says 1322): marked as the top bar marks it, the note in the title and spoken
-  await expect(figure(page)).toHaveText('Extreme · HoDoKu 2226*');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 2222*');
   await expect(figure(page).locator('.rating-own')).toHaveText('*');
   await expect(figure(page)).toHaveAttribute('title', PLAIN_NOTE);
-  await expect(spoken(page)).toHaveText(`Extreme · HoDoKu 2226 ${PLAIN_NOTE}`);
+  await expect(spoken(page)).toHaveText(`Extreme · HoDoKu 2222 ${PLAIN_NOTE}`);
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-2226.png');
+  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-2222.png');
   const png = await pngOf(download);
-  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 2226, line: 'Extreme · HoDoKu 2226', mark: true, site: true }));
+  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 2222, line: 'Extreme · HoDoKu 2222', mark: true, site: true }));
   await loadButton(page).click();
   await expect(dialog(page)).toBeHidden();
   await expect(badge(page)).toHaveText('Extreme');
-  await expect(score(page)).toHaveText('2226');
+  await expect(score(page)).toHaveText('2222');
   await expect(page.locator('.game-meta .score-btn .rating-own')).toHaveText('*');
   // a puzzle whose path takes no uniqueness step: HoDoKu's figure, unmarked
   await openImport(page);
@@ -1784,7 +1784,7 @@ async function walk(page: Page, lang: Lang, { mark = false, sheet = false, zoome
   const linkAt = (await link.boundingBox())!;
   if (!sheet) {
     const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
-    expect(download.suggestedFilename()).toBe(mark ? 'sudokui-rating-extreme-2226.png' : 'sudokui-rating-unfair-1322.png');
+    expect(download.suggestedFilename()).toBe(mark ? 'sudokui-rating-extreme-2222.png' : 'sudokui-rating-unfair-1322.png');
     const done = modal.getByRole('button', { name: L[lang].saved });
     await expect(done).toBeVisible();
     expect(await loadAt(modal)).toEqual(load0);

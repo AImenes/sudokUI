@@ -90,7 +90,21 @@ export function findNiceLoop(g: Grid, maxNodes = 12): Step | null {
   return searchAic(g, 'loop', maxNodes);
 }
 
+/**
+ * Depth first, as it always has, then breadth first where that finds
+ * nothing (searchAicWide). The depth-first search keeps the chain it has
+ * always found wherever it finds one, so no solve path that took a chain
+ * before takes another now; where it found none, its budget had run out
+ * before it had tried every start, or every chain was longer than its
+ * limit, and HoDoKu's paths took a chain at 88 such positions of its
+ * 2,472 (docs/hodoku-comparison-2026-12.md).
+ */
 function searchAic(g: Grid, mode: 'chain' | 'loop', maxNodes: number): Step | null {
+  return searchAicDeep(g, mode, maxNodes) ?? searchAicWide(g, mode);
+}
+
+/** the depth-first search, from each start in the grid's order, the first chain it meets */
+function searchAicDeep(g: Grid, mode: 'chain' | 'loop', maxNodes: number): Step | null {
   const { strong, candidates } = buildGraph(g);
   if (!strong.size) return null;
   let budget = 60000;
@@ -130,43 +144,14 @@ function searchAic(g: Grid, mode: 'chain' | 'loop', maxNodes: number): Step | nu
           if (!endConf.has(id) || path.includes(id)) continue;
           elims.push({ cell: nCell(id), digit: nDigit(id) });
         }
-        if (elims.length) {
-          const a = path[0];
-          const b = cur;
-          return {
-            tech: 'AIC',
-            truth: 'derived',
-            labels: { primary: tr`the chain` },
-            placements: [],
-            eliminations: elims,
-            primary: path.map((id) => ({ cell: nCell(id), digit: nDigit(id) })),
-            links: alternatingLinks(path.map((id) => [{ cell: nCell(id), digit: nDigit(id) }])),
-            // in words, the chain's notation left to Copy step (the
-            // readability report's L2: one name in the panel, its title)
-            description: tr`AIC: if ${cellName(nCell(a))} is not ${nDigit(a)}, the chain's links make its last candidate true: ${cellName(nCell(b))} is then ${nDigit(b)}. So one of the two is true, and a candidate that would make both false cannot be true.`
-          };
-        }
+        if (elims.length) return chainStep(path, elims);
       }
 
       if (mode === 'loop' && path.length >= 4) {
         const lastWasStrong = nextType === 'weak';
         if (!lastWasStrong && (strong.get(cur) ?? []).includes(start)) {
           // weak entry + strong closure: single flaw at start -> start is TRUE
-          return {
-            tech: 'NICE_LOOP',
-            truth: 'derived',
-            labels: { primary: tr`the loop` },
-            placements: [{ cell: nCell(start), digit: nDigit(start) }],
-            eliminations: [],
-            primary: path.map((id) => ({ cell: nCell(id), digit: nDigit(id) })),
-            links: alternatingLinks(
-              path.map((id) => [{ cell: nCell(id), digit: nDigit(id) }]),
-              'strong'
-            ),
-            description: tr`Nice Loop: the loop ${path
-              .map((id) => `${nDigit(id)}@${cellName(nCell(id))}`)
-              .join(' → ')} closes with two strong links at ${nDigit(start)}@${cellName(nCell(start))}; denying it forces it, so it is placed.`
-          };
+          return placedLoop(path);
         }
         if (lastWasStrong && weakLinked(cur, start) && path.length % 2 === 0) {
           // perfect alternation -> continuous loop eliminations
@@ -189,6 +174,126 @@ function searchAic(g: Grid, mode: 'chain' | 'loop', maxNodes: number): Step | nu
     if (budget <= 0) return null;
   }
   return null;
+}
+
+/** the AIC's step: a chain that starts and ends with strong links, and what conflicts with both its ends */
+function chainStep(path: number[], elims: CellDigit[]): Step {
+  const a = path[0];
+  const b = path[path.length - 1];
+  return {
+    tech: 'AIC',
+    truth: 'derived',
+    labels: { primary: tr`the chain` },
+    placements: [],
+    eliminations: elims,
+    primary: path.map((id) => ({ cell: nCell(id), digit: nDigit(id) })),
+    links: alternatingLinks(path.map((id) => [{ cell: nCell(id), digit: nDigit(id) }])),
+    // in words, the chain's notation left to Copy step (the
+    // readability report's L2: one name in the panel, its title)
+    description: tr`AIC: if ${cellName(nCell(a))} is not ${nDigit(a)}, the chain's links make its last candidate true: ${cellName(nCell(b))} is then ${nDigit(b)}. So one of the two is true, and a candidate that would make both false cannot be true.`
+  };
+}
+
+/** a discontinuous Nice Loop closing with two strong links at its start, which is placed */
+function placedLoop(path: number[]): Step {
+  const start = path[0];
+  return {
+    tech: 'NICE_LOOP',
+    truth: 'derived',
+    labels: { primary: tr`the loop` },
+    placements: [{ cell: nCell(start), digit: nDigit(start) }],
+    eliminations: [],
+    primary: path.map((id) => ({ cell: nCell(id), digit: nDigit(id) })),
+    links: alternatingLinks(
+      path.map((id) => [{ cell: nCell(id), digit: nDigit(id) }]),
+      'strong'
+    ),
+    description: tr`Nice Loop: the loop ${path
+      .map((id) => `${nDigit(id)}@${cellName(nCell(id))}`)
+      .join(' → ')} closes with two strong links at ${nDigit(start)}@${cellName(nCell(start))}; denying it forces it, so it is placed.`
+  };
+}
+
+/**
+ * The same chains found breadth first, where the depth-first search found
+ * none: its budget ran out before it had tried every start, or the only
+ * chains are longer than its limit. From every start that has a strong
+ * link, assumed false, it follows the links in turn, strong then weak, and
+ * reaches each candidate by the shortest such chain. Of every chain found
+ * it takes the one that removes the most, the shortest of those, and the
+ * first in the grid's order of those: HoDoKu's own order for its chains
+ * (SolutionStep.compareTo), docs/hodoku-comparison-2026-12.md. A chain
+ * that would pass through one candidate twice is not taken.
+ */
+function searchAicWide(g: Grid, mode: 'chain' | 'loop', maxNodes = 40): Step | null {
+  const { strong, candidates } = buildGraph(g);
+  if (!strong.size) return null;
+  const weak = new Map<number, number[]>();
+  for (const id of candidates) weak.set(id, [...conflictsOf(g, id)]);
+  const conflicts = new Map<number, Set<number>>();
+  const conflictsOfId = (id: number) => {
+    let c = conflicts.get(id);
+    if (!c) conflicts.set(id, (c = conflictsOf(g, id)));
+    return c;
+  };
+  const weakLinked = (a: number, b: number) => conflictsOfId(a).has(b);
+
+  let best: { step: Step; removes: number; length: number } | null = null;
+  const consider = (step: Step | null, length: number) => {
+    if (!step) return;
+    const removes = step.placements.length ? 1000 : step.eliminations.length;
+    if (!best || removes > best.removes || (removes === best.removes && length < best.length)) best = { step, removes, length };
+  };
+
+  // a state is a candidate assumed false (2 id) or true (2 id + 1)
+  const parent = new Int32Array(729 * 2);
+  const depth = new Int32Array(729 * 2);
+  for (const s of candidates) {
+    if (!strong.has(s)) continue;
+    parent.fill(-2);
+    parent[s * 2] = -1;
+    depth[s * 2] = 1;
+    const queue = [s * 2];
+    const pathTo = (state: number): number[] => {
+      const out: number[] = [];
+      for (let st = state; st !== -1; st = parent[st]) out.push(st >> 1);
+      return out.reverse();
+    };
+    const simple = (path: number[]) => new Set(path).size === path.length;
+    for (let q = 0; q < queue.length; q++) {
+      const st = queue[q];
+      const id = st >> 1;
+      const on = st & 1;
+      if (depth[st] >= maxNodes) continue;
+      for (const next of on ? weak.get(id)! : (strong.get(id) ?? [])) {
+        const ns = next * 2 + (on ? 0 : 1);
+        if (parent[ns] !== -2) continue;
+        parent[ns] = st;
+        depth[ns] = depth[st] + 1;
+        queue.push(ns);
+        if (on) continue;
+        // next is true, reached by a strong link
+        if (mode === 'loop' && next === s) {
+          // the start's denial forces it: the loop closes with two strong links at it
+          const path = pathTo(st);
+          if (path.length >= 4 && simple(path)) consider(placedLoop(path), path.length);
+          continue;
+        }
+        const path = pathTo(ns);
+        if (path.length < 4 || !simple(path)) continue;
+        if (mode === 'chain') {
+          const endConf = conflictsOfId(next);
+          const inPath = new Set(path);
+          const elims: CellDigit[] = [];
+          for (const c of conflictsOfId(s)) if (endConf.has(c) && !inPath.has(c)) elims.push({ cell: nCell(c), digit: nDigit(c) });
+          if (elims.length) consider(chainStep(path, elims), path.length);
+        } else if (path.length % 2 === 0 && weakLinked(next, s)) {
+          consider(continuousLoop(g, path), path.length);
+        }
+      }
+    }
+  }
+  return (best as { step: Step } | null)?.step ?? null;
 }
 
 /** Rule-1 eliminations for a continuous multi-digit loop. */

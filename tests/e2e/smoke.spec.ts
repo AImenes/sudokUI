@@ -1472,6 +1472,31 @@ async function showAt(page: Page, at: { values: string; cands: number[] }, name:
   await expect(page.locator('.hint-tech strong')).toHaveText(name);
 }
 
+/**
+ * The same, by the position scan: the technique named is picked from every
+ * one the scan lists and shown as the hint shows it, whatever the hint
+ * would come to first. Since the chains are searched breadth first where
+ * depth first finds none (18 December 2026), a position can hold a chain
+ * the hint comes to before the step a test was written for.
+ */
+async function scanAt(page: Page, at: { values: string; cands: number[] }, name: string) {
+  await open(page);
+  const cells = Array.from({ length: 81 }, (_, i) => ({ value: Number(at.values[i]), corner: 0, center: Number(at.values[i]) ? 0 : at.cands[i], excluded: 0 }));
+  await page.locator('.menu-row button', { hasText: 'Import' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Import a puzzle' });
+  await dialog.locator('textarea').fill(formatPencilGrid(cells, false, 'exhaustive'));
+  await dialog.getByRole('button', { name: 'Load puzzle' }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: /Scan/ }).first().click();
+  const use = page.getByRole('button', { name: 'Use Scan' });
+  if (await use.count()) await use.click();
+  const scan = page.getByRole('dialog', { name: "What's in this position?" });
+  await expect(scan.locator('.path-row').first()).toBeVisible({ timeout: 20_000 });
+  await scan.locator('.path-row', { has: page.locator('.path-label', { hasText: new RegExp(`^${name}$`) }) }).click();
+  await expect(scan).toHaveCount(0);
+  await expect(page.locator('.hint-tech strong')).toHaveText(name);
+}
+
 const storedExample = (tech: string) => JSON.parse(new TextDecoder().decode(readFileSync('src/content/examples.json')))[tech] as { values: string; cands: number[] };
 const namedPosition = (id: string) =>
   JSON.parse(new TextDecoder().decode(readFileSync('tests/fixtures/setDrawings.json'))).named[id].position as { values: string; cands: number[] };
@@ -1582,7 +1607,8 @@ for (const [name, size] of [
     });
 
     test("draws an ALS-XY-Chain whose set A lies inside its set D as the chain it derives: A's tile and D's dashed outline on r7c7, both tabs", async ({ page }) => {
-      await showAt(page, namedPosition('shared cells that derive, step 25, ALS_XY_CHAIN'), 'ALS-XY-Chain');
+      // the hint comes to a Grouped Nice Loop first here now: the scan shows the ALS-XY-Chain
+      await scanAt(page, namedPosition('shared cells that derive, step 25, ALS_XY_CHAIN'), 'ALS-XY-Chain');
       const r7c7 = 6 * 9 + 6;
       expect(await tabsIn(page, r7c7)).toEqual(['A', 'D']);
       // seven tiles for four sets on seven cells, one of them D's dashed outline inside A's on r7c7

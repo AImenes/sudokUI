@@ -120,7 +120,14 @@ const POINTING = '7..62.8.32....57..8.5......3.1..9......563......8..3.6......1.
 const XWING = '.24.9.....3.6.7.8.5........2...3....6....5.92.8....6...18......9..36.8..3....9.7.';
 /** Hard, a saved Unique Rectangle Type 2 practice: the rectangle takes 4 out of r2c4 and r6c6, which leaves r6c4 the only place for 4 in its row; without uniqueness only 3D Medusa places it */
 const RECTANGLE = '9..6..87.7...8.3...5...96..4.2.6..5...........1..9.2.7..49...3...5.4...6.87..1..4';
-/** Extreme, a saved AIC practice: the prepared chain takes 5 out of r4c3. Another AIC takes 8 out of r6c7, which the solver does not come to on this board (it removes the 8 by a grouped AIC, 17 steps on) but does with the rows read from the bottom up */
+/**
+ * Extreme, a saved AIC practice: the prepared chain takes 5 out of r4c3. Another AIC takes 8 out of r6c7,
+ * which the solver did not come to on this board (it removed the 8 by a grouped AIC, 17 steps on) but did
+ * with the rows read from the bottom up. Since the chains are searched breadth first where depth first finds
+ * none (18 December 2026), the solver comes to that AIC on the board as it stands too, and no board of the
+ * chain practices was found where only a turned one comes to the practised chain; the tests below make up
+ * the two answers the solver gave before, and the last is the solver's own.
+ */
 const CHAIN = '.316..29......9..39....76..4...26....2..9..6....57...2..24....15..7......76..243.';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /**
@@ -423,8 +430,8 @@ describe('practice of a technique that is no single: a credit that names a harde
     chain();
     strike('r6c7', 8);
     expect(StandInWorker.asked).toHaveLength(1);
-    // the board as it stands: the 8 goes by a grouped AIC, a harder technique, many steps on
-    expect(await answer()).toBe('AIC_GROUPED');
+    // the board as it stands: the 8 went by a grouped AIC, a harder technique, many steps on (made up, as it was)
+    expect(await answer('AIC_GROUPED')).toBe('AIC_GROUPED');
     expect(g().practiceFound).toBe(false);
     // not counted yet: the same move is asked with rows and columns changed places, and with the rows from the bottom up
     expect(due()).toBe(1);
@@ -440,7 +447,7 @@ describe('practice of a technique that is no single: a credit that names a harde
     }
     expect(StandInWorker.asked[0].req.values[cellOf('r2c1')]).toBe('3');
     expect(StandInWorker.asked[1].req.values[cellOf('r9c2')]).toBe('3');
-    expect(await answer()).toBe('AIC_GROUPED');
+    expect(await answer('AIC_GROUPED')).toBe('AIC_GROUPED');
     expect(g().practiceFound).toBe(false);
     expect(due()).toBe(1);
     expect(await answer()).toBe('AIC');
@@ -815,16 +822,17 @@ describe('practice: every find is counted, each instance once', () => {
   it('a find the turned board comes to is told where the board stands, so the instance is known again', async () => {
     g().startGame(CHAIN, 3058, 'Extreme', 'AIC');
     strike('r6c7', 8);
-    expect(await answer()).toBe('AIC_GROUPED');
-    expect(await answer()).toBe('AIC_GROUPED');
+    // the first two made up, as the solver gave them before (CHAIN)
+    expect(await answer('AIC_GROUPED')).toBe('AIC_GROUPED');
+    expect(await answer('AIC_GROUPED')).toBe('AIC_GROUPED');
     expect(await answer()).toBe('AIC');
     expect(finds()).toBe(1);
     // the chain's removal, read back from the rows counted from the bottom up
     expect(g().practiceFinds[0].eliminations).toContainEqual(at('r6c7', 8));
     g().undo();
     strike('r6c7', 8);
-    expect(await answer()).toBe('AIC_GROUPED');
-    expect(await answer()).toBe('AIC_GROUPED');
+    expect(await answer('AIC_GROUPED')).toBe('AIC_GROUPED');
+    expect(await answer('AIC_GROUPED')).toBe('AIC_GROUPED');
     expect(await answer()).toBe('AIC');
     expect(finds()).toBe(1);
   });

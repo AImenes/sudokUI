@@ -33,9 +33,18 @@ interface Miss {
 const MISSES: Miss[] = JSON.parse(readFileSync('tests/fixtures/hodoku-misses-2026-12.json', 'utf8'));
 
 /** the gaps closed, with how many of the fixture's positions each holds */
-const CLOSED: Partial<Record<Tech, number>> = {
+const CLOSED: Record<string, number> = {
   // the general form, as HoDoKu finds it (17 December 2026)
-  SUE_DE_COQ: 128
+  SUE_DE_COQ: 128,
+  // breadth first where the depth-first search finds none (18 December 2026)
+  'Nice Loop/AIC': 88,
+  'Grouped Nice Loop/AIC': 62
+};
+
+/** the sudokUI techniques that are one HoDoKu step: the Nice Loops and the AIC are one (scripts/hodokuOutput.ts) */
+const FAMILY: Record<string, Tech[]> = {
+  'Nice Loop/AIC': ['NICE_LOOP', 'AIC'],
+  'Grouped Nice Loop/AIC': ['GROUPED_NICE_LOOP', 'AIC_GROUPED']
 };
 
 describe("sudokUI's finders at the positions where HoDoKu found what they did not", () => {
@@ -43,7 +52,7 @@ describe("sudokUI's finders at the positions where HoDoKu found what they did no
     expect(MISSES.length).toBe(459);
   });
 
-  for (const [tech, count] of Object.entries(CLOSED) as [Tech, number][]) {
+  for (const [tech, count] of Object.entries(CLOSED)) {
     it(`${tech}: finds a step at each of its ${count} positions, and every removal and placement is true of the solution`, { timeout: 120_000 }, () => {
       const mine = MISSES.filter((m) => m.tech === tech);
       expect(mine.length).toBe(count);
@@ -55,7 +64,7 @@ describe("sudokUI's finders at the positions where HoDoKu found what they did no
           g.values[i] = Number(m.values[i]);
           g.cands[i] = m.cands[i];
         }
-        const step = findStep(tech, g);
+        const step = (FAMILY[tech] ?? [tech as Tech]).map((t) => findStep(t, g)).find((s) => s !== null) ?? null;
         expect(step, at).not.toBeNull();
         if (!solutions.has(m.puzzle)) solutions.set(m.puzzle, solve(parseGrid(m.puzzle)!)!.values);
         const sol = solutions.get(m.puzzle)!;

@@ -2,7 +2,9 @@
  * A position the tests name by its place on a solve path: a puzzle after
  * the solver's first `at` steps. Filing the AIC with the Nice Loops
  * (docs/rating-chains.md) moved some solve paths, and with them some of
- * the positions the tests were written for. Those are kept as the paths
+ * the positions the tests were written for; so did the general Sue de Coq
+ * and the chains searched breadth first where depth first finds none
+ * (docs/hodoku-comparison-2026-12.md). Those are kept as the paths
  * reached them before, in tests/fixtures/pathsBefore.json (the puzzle,
  * the steps, the board's digits and every cell's candidates), as the set
  * fixture keeps its positions, so each test still looks at its own board;
