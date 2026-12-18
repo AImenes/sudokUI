@@ -106,6 +106,8 @@ export class HodokuSudoku {
   readonly free = new Uint8Array(27 * 10);
   ns = new SinglesQueue();
   hs = new SinglesQueue();
+  /** changes with every candidate removed or cell set, so a search can cache what it found at a position */
+  version = 0;
   /** the same arrays, for sudokUI's finders (read only) */
   readonly grid: Grid = {
     values: this.values,
@@ -162,6 +164,7 @@ export class HodokuSudoku {
   delCandidate(cell: number, digit: number): boolean {
     const b = bit(digit);
     if (!(this.cells[cell] & b)) return true;
+    this.version++;
     this.cells[cell] &= ~b;
     if (this.cells[cell] === 0) return false;
     if (popcount(this.cells[cell]) === 1) this.ns.add(cell, digitOf(this.cells[cell]));
@@ -176,6 +179,7 @@ export class HodokuSudoku {
   /** Sudoku2.setCell(index, value) for a value: false when the grid breaks */
   setCell(cell: number, digit: number): boolean {
     if (this.values[cell] === digit) return true;
+    this.version++;
     let valid = true;
     this.values[cell] = digit;
     const had = this.cells[cell];

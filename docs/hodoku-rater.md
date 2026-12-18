@@ -25,14 +25,14 @@ anywhere can be picked up from the last part pushed.
 | 4 | HoDoKu's Forcing Chain and Forcing Net; Multi Colors and Empty Rectangle as HoDoKu finds them | to do |
 | 5 | Measure against the gate on both batches; freeze | to do |
 
-Where the rater stands (18 December, after part 3c's uniqueness):
+Where the rater stands (18 December, after part 3c's ALS):
 
 | | 2,472 batch | held-out 10,000 | gate |
 |---|---|---|---|
 | HoDoKu's level | 100.0% | 100.0% (9,997, after colouring) | 99% |
-| HoDoKu's exact score | 97.0% | 98.4% (after colouring) | 95% |
-| Within 50 | 97.2% | 98.7% (after colouring) | |
-| HoDoKu's path, step for step | 96.6% | 97.6% (after colouring) | |
+| HoDoKu's exact score | 98.0% | 98.4% (after colouring) | 95% |
+| Within 50 | 98.1% | 98.7% (after colouring) | |
+| HoDoKu's path, step for step | 97.7% | 97.6% (after colouring) | |
 
 Both batches pass the gate. The rest of part 3c and part 4 port what is
 left, so that the rater is HoDoKu wherever HoDoKu can be read.
@@ -427,4 +427,34 @@ What remains on the 2,472 (85 puzzles part): HoDoKu's Forcing Chain 30,
 ALS-XY-Chain against Forcing Chain 11, ALS-XZ 15, ALS-XY-Wing 14, fish
 about 12. Next: ALS (`AlsSolver`), fish (`FishSolver`), then HoDoKu's
 Forcing Chain and Forcing Net (part 4).
+
+## Part 3c: almost locked sets (18 December 2026)
+
+`src/rater/alsSolver.ts` ports `AlsSolver` (ALS-XZ, ALS-XY-Wing,
+ALS-XY-Chain) with `Als`, `RestrictedCommon` and the ALS and restricted
+common lists of `SudokuStepFinder`, by HoDoKu's default options (no
+overlap, one chain per set of removals):
+
+- The ALSs are found house by house (rows, columns, boxes), each house's
+  subsets depth first, a set of cells kept once. Single bivalue cells are
+  ALSs too.
+- A restricted common only goes forward, from an ALS to a later one in that
+  list (`setRcOnlyForward(true)`). So HoDoKu's ALS-XY-Chain only goes
+  forward too. This is why it misses chains sudokUI's own finder finds,
+  and needs a Forcing Chain there.
+- ALS-XZ and ALS-XY-Wing take the first step their search meets.
+  ALS-XY-Chain collects every chain (up to 50 links), keeps one per set of
+  removals (the one with fewer cells), and takes the first after
+  `AlsComparator`.
+- `RestrictedCommon.checkRC`, for a link used by both its digits, checks
+  the next link against the first digit twice. That is a slip in HoDoKu,
+  kept.
+
+The lists are kept while the position does not change, as HoDoKu caches
+them by step number. At every position of HoDoKu's paths the port finds
+HoDoKu's very step: 173 ALS steps on the 2,472, 307 on the 10,000. None
+fires where HoDoKu found nothing.
+
+What remains on the 2,472 (57 puzzles part): HoDoKu's Forcing Chain 46 and
+Forcing Net 1 (part 4), fish 10 (`FishSolver`, next).
 

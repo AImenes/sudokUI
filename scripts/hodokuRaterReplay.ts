@@ -90,7 +90,10 @@ export const PORTED = new Set([
   'UNIQUENESS_6',
   'HIDDEN_RECTANGLE',
   'AVOIDABLE_RECTANGLE_1',
-  'AVOIDABLE_RECTANGLE_2'
+  'AVOIDABLE_RECTANGLE_2',
+  'ALS_XZ',
+  'ALS_XY_WING',
+  'ALS_XY_CHAIN'
 ]);
 
 export interface PortedMismatch {

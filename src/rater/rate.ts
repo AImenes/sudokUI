@@ -33,6 +33,7 @@ import { findSkyscraper, findTwoStringKite, findEmptyRectangle } from './singleD
 import { findSueDeCoq } from './sueDeCoqSolver';
 import { findSimpleColors, findMultiColors } from './coloringSolver';
 import { findUniqueness } from './uniquenessSolver';
+import { findAlsXZ, findAlsXYWing, findAlsXYChain } from './alsSolver';
 
 export type { RaterStep } from './simpleSolver';
 
@@ -109,6 +110,12 @@ export function findRaterStep(s: HodokuSudoku, type: string, solution: ArrayLike
     case 'AVOIDABLE_RECTANGLE_1':
     case 'AVOIDABLE_RECTANGLE_2':
       return findUniqueness(s, type);
+    case 'ALS_XZ':
+      return findAlsXZ(s);
+    case 'ALS_XY_WING':
+      return findAlsXYWing(s);
+    case 'ALS_XY_CHAIN':
+      return findAlsXYChain(s);
     case 'SIMPLE_COLORS':
       return findSimpleColors(s);
     case 'MULTI_COLORS':
