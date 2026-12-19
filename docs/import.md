@@ -172,7 +172,7 @@ goes aside and its note says so.
 
 ### Load and the worker (1.2.1)
 
-Load rates its puzzle in the background worker, never on the main thread
+Load rates its puzzle in a worker, never on the main thread
 (`validatePuzzleOff` in `src/state/gameStore.ts`). Until 1.2.1 it rated
 there, HoDoKu's way, in the press itself: AI Escargot froze the page for
 about a second on a desktop (1.2 s with the difficulty hidden; an outside
@@ -190,10 +190,12 @@ the worker a moment before, was thrown away.
   the preview's 300 ms wait. A worker that could not answer leaves
   nothing kept: it is asked once more, a fresh one, and where none can
   answer (no Worker, or it failed again) the main thread rates as before.
-  The worker is the one a waiting player's requests have to themselves
-  (the urgent one, as New game's): on the background one a rating queued
-  behind the credit checks of the moves just played, seconds in a
-  practice on a busy machine.
+  Ratings have a worker of their own (`getWorker('rate')` in
+  `src/state/pools.ts`), which does nothing else: on the background one a
+  rating queued behind the credit checks of the moves just played,
+  seconds in a practice on a busy machine; on the urgent one, New game and
+  an aim queued behind a preview nobody waited for any more (a rating once
+  begun cannot be stopped: the worker rates in one call).
 - **What is checked here.** The checks before the rating (one solution,
   no clash, enough givens: `src/engine/validity.ts`) run on the main
   thread, under a millisecond, so a refusal is said in the player's own

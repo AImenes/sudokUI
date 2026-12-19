@@ -15,7 +15,7 @@
 // the user to get the rating", and it must never outweigh the import).
 //
 // Nothing is loaded or kept: the game on the board stays as it is, and
-// the rating is worked out on the device, by the background worker,
+// the rating is worked out on the device, by the rating worker,
 // once the box has been still for a moment, so typing and pasting never
 // wait for it, and a press of Reveal shows it at once. The rating belongs
 // to the puzzle the text would open, not to the text: an edit that leaves

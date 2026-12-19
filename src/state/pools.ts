@@ -127,16 +127,18 @@ export function poolSize(key: string): number {
 
 // ---- worker plumbing ----
 
-// two workers, so a waiting player never queues behind a background top-up
-// (one full rating of a monster can take a second)
-const workers: { urgent?: Worker; background?: Worker } = {};
+// three workers, so a waiting player never queues behind a background
+// top-up (one full rating of a monster can take a second), and New game or
+// an aim never queues behind a rating (rate: a puzzle pasted into Import,
+// AI Escargot about 1.5 s, which a worker cannot stop once begun)
+type Slot = 'urgent' | 'background' | 'rate';
+const workers: { [slot in Slot]?: Worker } = {};
 let nextId = 1;
 
 /** what to tell each request still waiting on a worker when that worker dies */
 const failers = new Map<Worker, Set<() => void>>();
 
-function getWorker(urgent: boolean): Worker {
-  const slot = urgent ? 'urgent' : 'background';
+function getWorker(slot: Slot): Worker {
   if (!workers[slot]) {
     const w = new Worker(new URL('../engine/worker.ts', import.meta.url), {
       type: 'module'
@@ -198,7 +200,7 @@ export function requestPuzzle(
     | { kind: 'aim'; level: Level | null; rating: number },
   opts: { urgent?: boolean; onProgress?: (attempts: number) => void; onClosest?: (entry: PoolEntry) => void } = {}
 ): { promise: Promise<PoolEntry | null>; handle: GenerationHandle } {
-  const w = getWorker(!!opts.urgent);
+  const w = getWorker(opts.urgent ? 'urgent' : 'background');
   const id = nextId++;
   const onProgress = opts.onProgress;
   const onClosest = opts.onClosest;
@@ -259,7 +261,7 @@ export function justifyMove(
 ): Promise<{ tech: Tech | null; direct: boolean; steps: number; did?: Pick<Step, 'placements' | 'eliminations'>[] } | null> {
   let w: Worker;
   try {
-    w = getWorker(false);
+    w = getWorker('background');
   } catch {
     return Promise.resolve(null);
   }
@@ -293,26 +295,26 @@ export function justifyMove(
  * previewRating), worked out off the main thread: checking and rating a
  * puzzle can take seconds, and the page must not wait. Asked through the
  * page's cache (rateOff.ts) by Import's preview and by every load, a
- * player waiting on each: so by the urgent worker, which a waiting player's
- * requests have to themselves (`urgent`), not the background one, where a
- * rating queued behind the credit checks of the moves just played (a
- * practice's, seconds on a busy machine). Null where Load would refuse the
+ * player waiting on each: so by a worker of its own (`rate`), not the
+ * background one, where a rating queued behind the credit checks of the
+ * moves just played (a practice's, seconds on a busy machine), nor the
+ * urgent one, where New game and an aim would queue behind a preview
+ * nobody waits for any more (a rating begun cannot be stopped). Null where Load would refuse the
  * puzzle; undefined where no worker answered (there is none, or it died;
  * the next request has a fresh one), so the caller may ask again.
  */
-export function previewOff(puzzle: string, urgent = false): Promise<Previewed | null | undefined> {
-  return askWorker({ kind: 'preview', puzzle }, 'previewed', urgent).then((msg) => msg && msg.preview);
+export function previewOff(puzzle: string): Promise<Previewed | null | undefined> {
+  return askWorker({ kind: 'preview', puzzle }, 'previewed').then((msg) => msg && msg.preview);
 }
 
 /** a rating asked of a worker: its answer, or undefined where none came */
 function askWorker<T extends 'previewed'>(
   req: Omit<Extract<RateRequest, { kind: 'preview' }>, 'id'>,
-  type: T,
-  urgent: boolean
+  type: T
 ): Promise<Extract<WorkerResponse, { type: T }> | undefined> {
   let w: Worker;
   try {
-    w = getWorker(urgent);
+    w = getWorker('rate');
   } catch {
     return Promise.resolve(undefined);
   }

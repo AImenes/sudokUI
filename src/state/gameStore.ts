@@ -3936,7 +3936,7 @@ export function validatePuzzle(puzzle: string): PuzzleValidation {
  * string, a link, a grid as text), a link the app opens (#p=, #s=), a
  * puzzle typed in, a Learn example. The checks run here, where they cost
  * under a millisecond and say in the player's language why a puzzle is
- * refused; the rating comes from the background worker through the page's
+ * refused; the rating comes from the rating worker through the page's
  * cache (rateOff.ts: an answer the Import dialog's preview already has is
  * used as it is, one it awaits is joined). A worker that could not answer
  * is asked once more, a fresh one; where none can (no Worker here, or it

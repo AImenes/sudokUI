@@ -561,7 +561,7 @@ that is gone.
   player's video, who pasted
   puzzles only to read their rating): a game the page holds, which Load
   brings back, by its own figure (`keptGame`); any other puzzle by the
-  background worker's `preview` request (`previewOff`, `previewRating`),
+  rating worker's `preview` request (`previewOff`, `previewRating`),
   which checks it as Load does (src/engine/validity.ts, shared with
   `validatePuzzle`) and rates it HoDoKu's way.
   It answers with the figure alone, no technique and no step, and

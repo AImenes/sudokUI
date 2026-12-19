@@ -1,4 +1,4 @@
-// The figures of puzzles the background worker has rated, kept for the
+// The figures of puzzles the rating worker has rated, kept for the
 // page's life, so a puzzle is rated once however it comes back: the Import
 // dialog's preview and its Load, a link, a typed grid, a Learn example
 // (docs/import.md). Rating a hard puzzle the HoDoKu way takes a second or
@@ -79,8 +79,8 @@ export function figureCache(ask: (puzzle: string) => Promise<Rated | undefined>,
   };
 }
 
-/** the page's one cache, asking the worker a waiting player's requests have to themselves (pools.ts, previewOff) */
-const shared = figureCache((puzzle) => previewOff(puzzle, true));
+/** the page's one cache, asking the worker that rates and does nothing else (pools.ts, previewOff) */
+const shared = figureCache((puzzle) => previewOff(puzzle));
 
 /** the worker's answer for a puzzle, through the page's cache */
 export const rateOff = (puzzle: string): Promise<Rated | undefined> => shared.rate(puzzle);

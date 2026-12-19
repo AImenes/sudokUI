@@ -24,10 +24,11 @@ async function watch(page: Page, settings?: Record<string, unknown>) {
   await page.addInitScript((settings) => {
     localStorage.setItem('sudokui-welcomed', '1');
     if (settings) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: settings, version: 2 }));
-    const w = window as unknown as { __long: { start: number; ms: number }[]; __rated: number; __answered: number };
+    const w = window as unknown as { __long: { start: number; ms: number }[]; __rated: number; __answered: number; __answers: number[] };
     w.__long = [];
     w.__rated = 0;
     w.__answered = 0;
+    w.__answers = [];
     new PerformanceObserver((list) => {
       for (const e of list.getEntries()) w.__long.push({ start: e.startTime, ms: Math.round(e.duration) });
     }).observe({ type: 'longtask', buffered: true });
@@ -42,7 +43,7 @@ async function watch(page: Page, settings?: Record<string, unknown>) {
       constructor(url: string | URL, options?: WorkerOptions) {
         super(url, options);
         this.addEventListener('message', (e: MessageEvent) => {
-          if ((e.data as { type?: string })?.type === 'previewed') w.__answered = performance.now();
+          if ((e.data as { type?: string })?.type === 'previewed') w.__answers.push((w.__answered = performance.now()));
         });
       }
     };
@@ -55,6 +56,8 @@ const longSince = (page: Page, from: number) =>
   page.evaluate((from) => (window as unknown as { __long: { start: number; ms: number }[] }).__long.filter((t) => t.start >= from).map((t) => t.ms), from);
 const rated = (page: Page) => page.evaluate(() => (window as unknown as { __rated: number }).__rated);
 const answered = (page: Page) => page.evaluate(() => (window as unknown as { __answered: number }).__answered);
+/** when each of the worker's ratings came back, in order */
+const answers = (page: Page) => page.evaluate(() => (window as unknown as { __answers: number[] }).__answers);
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info as { puzzle: string; score: number; level: string } | undefined);
 const meta = (page: Page) => page.locator('.topbar .game-meta');
 
@@ -260,5 +263,21 @@ test.describe('a Load that waits can be dropped', () => {
     await expect(page.locator('.toast')).toHaveText('Your game on this puzzle, where you left it');
     expect(Math.max(0, ...(await longSince(page, from)))).toBeLessThan(200);
     expect(await rated(page)).toBe(1);
+  });
+});
+
+test.describe('ratings have a worker of their own', () => {
+  test('New game does not wait behind a preview nobody waits for any more', async ({ page }) => {
+    await open(page);
+    const { dialog, box } = await importBox(page);
+    await box.fill(ESCARGOT);
+    await expect.poll(() => rated(page)).toBe(1);
+    const before = (await answers(page)).length;
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await page.locator('.menu-row button', { hasText: 'New' }).click();
+    await page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Hard/ }).first().click();
+    await expect.poll(async () => (await saved(page))?.level, { timeout: 15_000 }).toBe('Hard');
+    // the new game came before Escargot's rating, which took its own worker a second and more
+    expect((await answers(page)).length).toBe(before);
   });
 });

@@ -71,6 +71,35 @@ describe('a worker that dies', () => {
   });
 });
 
+describe('a rating', () => {
+  it('has a worker of its own, so New game never queues behind a preview', async () => {
+    const { previewOff } = await import('../src/state/pools');
+    const kinds = (w: FakeWorker) => w.posted.map((m) => (m as { kind: string }).kind);
+    const preview = previewOff('.'.repeat(81));
+    const game = requestPuzzle({ kind: 'level', level: 'Easy' }, { urgent: true });
+    const j = justifyMove(parseGrid('.'.repeat(81))!, { cell: 0, digit: 1, placed: true });
+    const rater = FakeWorker.made.filter((w) => kinds(w).includes('preview'));
+    expect(rater).toHaveLength(1);
+    // the rating worker rates, and nothing else is posted to it
+    expect(kinds(rater[0])).toEqual(['preview']);
+    const urgent = FakeWorker.made.find((w) => kinds(w).includes('level') && !w.terminated)!;
+    const background = FakeWorker.made.find((w) => kinds(w).includes('justify') && !w.terminated)!;
+    expect(new Set([rater[0], urgent, background]).size).toBe(3);
+    expect(kinds(urgent)).not.toContain('preview');
+    expect(kinds(background)).not.toContain('preview');
+    // a second rating goes to the same worker, not a fresh one
+    void previewOff('1'.repeat(81));
+    expect(kinds(rater[0])).toEqual(['preview', 'preview']);
+    // and it dies alone: the waiting rating is settled with no answer, the others wait on
+    rater[0].die();
+    expect(await preview).toBeUndefined();
+    expect(urgent.terminated).toBe(false);
+    expect(background.terminated).toBe(false);
+    game.handle.cancel();
+    void j;
+  });
+});
+
 describe('files that cannot be fetched', () => {
   it('seeds: none, so the generator searches instead', async () => {
     vi.doMock('../src/content/seeds.json', () => {
