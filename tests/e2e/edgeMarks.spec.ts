@@ -1,6 +1,7 @@
 /**
- * Corner marks beside centre marks with "Corner marks keep their place"
- * off, in a real browser, on the production build
+ * Corner marks beside centre marks with the choice 3×3 (as Corners first
+ * draws them too; the settings stored as the old switch "Corner marks keep
+ * their place" off, read as 3×3), in a real browser, on the production build
  * (src/content/pencilLayout.ts, docs/pencil-marks.md): up to six corner
  * marks stand round the edge, over and under the centre line; seven or
  * more would stand beside it too, where a line of three digits or more

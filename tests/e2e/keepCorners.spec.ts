@@ -1,13 +1,16 @@
 /**
- * "Corner marks keep their place" in a real browser, on the production
- * build (src/content/pencilLayout.ts, docs/pencil-marks.md): turned on in
+ * Two rows, a choice of "Corner marks" (once the switch "Corner marks keep
+ * their place"), in a real browser, on the production build
+ * (src/content/pencilLayout.ts, docs/pencil-marks.md): chosen in
  * Settings, a cell with centre marks draws its corner marks in two rows,
  * 1 to 5 along the top and 6 to 9 along the bottom, each at its digit's
  * own spot as other corner marks come and go, and its centre line exactly
  * where and as large as with the setting off; nothing in the cell overlaps
  * anything else, the frames of a lit digit included, in the fonts the
  * browser has, down to the smallest board's own pixels; off again, the
- * cell is drawn as it was before.
+ * cell is drawn as it was before. (A stored "keepCorners" on, as a
+ * player of the switch has it, is read as Two rows: several tests below
+ * start so.)
  */
 import { test, expect, Page } from '@playwright/test';
 import { PNG } from 'pngjs';
@@ -57,13 +60,14 @@ const spotOf = (marks: { text: string; x: number; y: number }[], text: string) =
   return m && [m.x, m.y];
 };
 
-async function settingSwitch(page: Page) {
+/** the choice in Settings: its three options, by their names */
+async function cornerChoice(page: Page) {
   await page.getByRole('button', { name: 'Settings' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Settings' });
-  return dialog.getByRole('switch', { name: 'Corner marks keep their place' });
+  const group = page.getByRole('dialog', { name: 'Settings' }).getByRole('group', { name: 'Corner marks', exact: true });
+  return (name: string) => group.getByRole('button', { name, exact: true });
 }
 
-test.describe('Corner marks keep their place', () => {
+test.describe('Corner marks in two rows', () => {
   test('on, the corner marks of a cell with centre marks stay put as others come and go, and off the cell is drawn as before', async ({ page }) => {
     await open(page);
     const status = page.locator('#board-status');
@@ -83,12 +87,13 @@ test.describe('Corner marks keep their place', () => {
     await page.keyboard.press('Shift+Digit1');
     await expect.poll(() => marksIn(page, CELL)).toEqual(before);
 
-    // on in Settings, with the frame round a lit digit's mark beside it
-    const toggle = await settingSwitch(page);
-    await expect(toggle).toHaveAttribute('aria-checked', 'false');
-    await expect(page.getByRole('dialog', { name: 'Settings' }).getByText('In a cell that also has centre marks, the corner marks stand in two rows, each at its digit’s own spot: 1 2 3 4 5 along the top and 6 7 8 9 along the bottom')).toBeVisible();
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    // Two rows in Settings, with the frame round a lit digit's mark beside it
+    const option = await cornerChoice(page);
+    await expect(option('3×3')).toHaveAttribute('aria-pressed', 'true');
+    await expect(option('Two rows')).toHaveAttribute('aria-pressed', 'false');
+    await option('Two rows').click();
+    await expect(option('Two rows')).toHaveAttribute('aria-pressed', 'true');
+    await expect(option('3×3')).toHaveAttribute('aria-pressed', 'false');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
 
@@ -149,18 +154,18 @@ test.describe('Corner marks keep their place', () => {
     await page.keyboard.press('Control+Digit8');
 
     // kept on the device, with the other settings
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state.keepCorners)).toBe(true);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state.cornerStyle)).toBe('twoRows');
 
     // off again: the cell's marks back round the edge, as before the setting
     await select(page, CELL);
     for (const key of ['Shift+Digit4', 'Shift+Digit5', 'Shift+Digit6', 'Shift+Digit9', 'Shift+Digit2']) await page.keyboard.press(key);
     await expect(status).toContainText('Row 1, column 1: empty, corner marks 2 7, centre marks 3 6.');
-    const toggleAgain = await settingSwitch(page);
-    await toggleAgain.click();
-    await expect(toggleAgain).toHaveAttribute('aria-checked', 'false');
+    const again = await cornerChoice(page);
+    await again('3×3').click();
+    await expect(again('3×3')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('Escape');
     await expect.poll(() => marksIn(page, CELL)).toEqual(before);
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state.keepCorners)).toBe(false);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state.cornerStyle)).toBe('grid');
   });
 
   test('nothing in a full cell touches anything else, a lit digit’s frames included, and the frames sit on that digit', async ({ page }) => {
@@ -215,7 +220,7 @@ const BOARDS = [
   { name: 'a desk, 1280 x 800', use: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, unit: [0.65, 0.75], apart: { frame: 2, rest: 4, ring: 4 } }
 ];
 for (const size of BOARDS)
-test.describe(`Corner marks keep their place on ${size.name}`, () => {
+test.describe(`Corner marks in two rows on ${size.name}`, () => {
   test.use(size.use);
 
   test('shares no pixel between any two marks or frames of a kept cell, every digit lit in turn', async ({ page }) => {
@@ -341,7 +346,7 @@ test.describe(`Corner marks keep their place on ${size.name}`, () => {
  * corner mark and not as a second line of centre marks (corner marks 19,
  * a line of up to four 26: 1 to 1.37), and stands clear above or below it
  */
-test.describe('Corner marks keep their place, read as corner marks', () => {
+test.describe('Corner marks in two rows, read as corner marks', () => {
   // four device pixels to the CSS pixel, so a pixel's rounding is a small part of a digit's height
   test.use({ deviceScaleFactor: 4 });
 
