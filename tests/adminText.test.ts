@@ -179,7 +179,10 @@ describe('the whole page as text', () => {
       '|24|24 Dec|',
       '### Countries, last 30 days',
       '### Help used in solved games\nWhole UTC days before today: the solves that say whether help was used, from the builds of 17 November 2026 on.',
-      '### By level, last 30 days\nEvery kind of game together, whole UTC days before today; the median times take in today’s solves too.',
+      '### By level, last 30 days\nEvery kind of game together, whole UTC days before today. Solved is every solve; the times are an estimate of their own, below.\n\n|Level|Begun|Solved|Completion|With help|',
+      // the solve times, an estimate apart from the solves counted: each median with its count, Extreme's few with the count alone
+      '### Solve times by level, last 30 days: an estimate\nAn estimate, not the players’ timed records: the solves with no help of a new game, the daily and the doors, whole UTC days before today. A median from 10 solves; below, the count alone.\n\n|Level|Solves read|Median time|',
+      '|Extreme|4|—|',
       '### Practice by level, last 30 days\nWhole UTC days before today.',
       '### All time',
       '### Every day, last 30 days',

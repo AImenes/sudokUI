@@ -2477,7 +2477,8 @@ describe("the admin page's Christmas section", () => {
     arow('2026-12-05', 'started', 'daily', '5', 100)
   ];
   const TIMES = new Map([
-    [5, { count: 3, median: 278 }],
+    [5, { count: 13, median: 278 }],
+    // a median below 10 times is held back by the table, whatever it was given
     [1, { count: 2, median: 98 }]
   ]);
 
@@ -2535,8 +2536,8 @@ describe("the admin page's Christmas section", () => {
     const m = adventOf(2026, at('2026-12-06T12:00:00Z'), ROWS, 'read', TIMES);
     expect(m).toMatchObject({ year: 2026, phase: 'open', counted: 'read', database: true });
     expect(m.doors).toHaveLength(24);
-    expect(m.doors[4]).toEqual({ door: 5, date: '2026-12-05', level: 'Easy', score: 238, started: 10, completed: 4, completionRate: 0.4, times: 3, median: 278, landings: 6, shares: 6, sharesLine: 4 });
-    expect(m.doors[0]).toMatchObject({ door: 1, started: 3, completed: 3, completionRate: 1, times: 2, median: 98, landings: 2, shares: 1, sharesLine: 0 });
+    expect(m.doors[4]).toEqual({ door: 5, date: '2026-12-05', level: 'Easy', score: 238, started: 10, completed: 4, completionRate: 0.4, times: 13, median: 278, landings: 6, shares: 6, sharesLine: 4 });
+    expect(m.doors[0]).toMatchObject({ door: 1, started: 3, completed: 3, completionRate: 1, times: 2, median: null, landings: 2, shares: 1, sharesLine: 0 });
     expect(m.shares).toBe(7);
     expect(m.sharesLine).toBe(4);
     expect(m.doors[1]).toMatchObject({ door: 2, level: 'Easy', score: 144, started: 0, completed: 0, completionRate: null, times: 0, median: null });
@@ -2544,7 +2545,7 @@ describe("the admin page's Christmas section", () => {
     expect(m.started).toBe(13);
     expect(m.completed).toBe(7);
     expect(m.completionRate).toBeCloseTo(7 / 13);
-    expect(m.times).toBe(5);
+    expect(m.times).toBe(15);
     expect(m.landings).toBe(9);
     expect(m.landingsFrom).toEqual({ search: 7, chat: 2 });
     // the calendar's page, its own count, its days in the window only
@@ -2589,9 +2590,12 @@ describe("the admin page's Christmas section", () => {
   it('reads the times from the histogram the win screen reads, on the range of the year’s 24 door numbers', async () => {
     const calls: { sql: string; args: unknown[] }[] = [];
     const hist = [
-      { puzzle_no: adventNo(2026, 5), bucket: 10, n: 2, n_unassisted: 2 },
-      { puzzle_no: adventNo(2026, 5), bucket: 20, n: 1, n_unassisted: 1 },
+      { puzzle_no: adventNo(2026, 5), bucket: 10, n: 7, n_unassisted: 6 },
+      { puzzle_no: adventNo(2026, 5), bucket: 20, n: 4, n_unassisted: 4 },
+      // assisted times only: not in the count, not in the median
+      { puzzle_no: adventNo(2026, 5), bucket: 2, n: 4, n_unassisted: 0 },
       { puzzle_no: adventNo(2026, 1), bucket: 4, n: 1, n_unassisted: 1 },
+      { puzzle_no: adventNo(2026, 2), bucket: 7, n: 9, n_unassisted: 9 },
       // a row the range would never give: left out
       { puzzle_no: 330, bucket: 4, n: 1, n_unassisted: 1 }
     ];
@@ -2606,10 +2610,14 @@ describe("the admin page's Christmas section", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].sql).toBe('SELECT puzzle_no, bucket, n, n_unassisted FROM daily_hist WHERE puzzle_no BETWEEN ?1 AND ?2');
     expect(calls[0].args).toEqual([adventNo(2026, 1), adventNo(2026, 24)]);
-    const five = statsFromHistogram(adventNo(2026, 5), hist.slice(0, 2));
-    expect(times.get(5)).toEqual({ count: 3, median: five.median });
-    expect(times.get(1)).toEqual({ count: 1, median: statsFromHistogram(1, hist.slice(2, 3)).median });
-    expect([...times.keys()].sort()).toEqual([1, 5]);
+    // ten unassisted times: the median, by the win screen's rule (5.5 from the quickest: step 10, at its midpoint, 158 s)
+    const five = statsFromHistogram(adventNo(2026, 5), hist.slice(0, 3));
+    expect(five).toMatchObject({ count: 10, median: 158 });
+    expect(times.get(5)).toEqual({ count: 10, median: 158 });
+    // one time, and nine: the count alone, never that player's time
+    expect(times.get(1)).toEqual({ count: 1, median: null });
+    expect(times.get(2)).toEqual({ count: 9, median: null });
+    expect([...times.keys()].sort()).toEqual([1, 2, 5]);
     expect(await adventTimes(undefined, 2026)).toBeUndefined();
     const broken = {
       prepare: () => {
@@ -2640,13 +2648,13 @@ describe("the admin page's Christmas section", () => {
     expect(html).toContain("The landings are counted from 2026-11-01, the doors' games and shares from 2026-11-30, when a player a day ahead of UTC opens door 1, to 2027-01-31, UTC days, so far.");
     // each door's landings and shares beside its games and times
     expect(html).toContain('<th>Median time</th><th>Landings</th><th>Shares</th>');
-    expect(html).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 238</td><td>10</td><td>4</td><td>40%</td><td>3</td><td>4:38</td><td>6</td><td>6</td></tr>');
-    expect(html).toContain('<tr><td>1</td><td>1 Dec</td><td>Easy 104</td><td>3</td><td>3</td><td>100%</td><td>2</td><td>1:38</td><td>2</td><td>1</td></tr>');
-    expect(html).toContain('<tr><td>All</td><td></td><td></td><td>13</td><td>7</td><td>54%</td><td>5</td><td></td><td>8</td><td>7</td></tr>');
+    expect(html).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 238</td><td>10</td><td>4</td><td>40%</td><td>13</td><td>4:38</td><td>6</td><td>6</td></tr>');
+    expect(html).toContain('<tr><td>1</td><td>1 Dec</td><td>Easy 104</td><td>3</td><td>3</td><td>100%</td><td>2</td><td>—</td><td>2</td><td>1</td></tr>');
+    expect(html).toContain('<tr><td>All</td><td></td><td></td><td>13</td><td>7</td><td>54%</td><td>15</td><td></td><td>8</td><td>7</td></tr>');
     expect(html).toContain("<dt>Shares of a door game</dt><dd>7</dd>");
     expect(html).toContain("an older app's door line counts as a challenge, with no door, and is in no row");
     expect(html).toContain('<dt>Door games begun</dt><dd>13</dd>');
-    expect(html).toContain('<dt>Unassisted times sent</dt><dd>5</dd>');
+    expect(html).toContain('<dt>Unassisted times sent</dt><dd>15</dd>');
     // where they came from, the calendar's page and the doors' side by side, of the 16 in all
     expect(html).toContain("<h3>Where the calendar's landings came from</h3>");
     expect(html).toContain("<dt>Landings on the calendar's page</dt><dd>7</dd>");

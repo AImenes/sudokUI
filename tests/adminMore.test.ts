@@ -8,11 +8,16 @@ import {
   hoursQuery,
   levelsQuery,
   medianSeconds,
+  MEDIAN_FROM,
+  moreBlocks,
   moreFor,
   moreOf,
   moreRowsOf,
   moreSection,
   timesQuery,
+  timesOf,
+  TIME_COLUMNS,
+  TIMED_KINDS,
   versionsQuery,
   type MoreRow,
   LANDING_DAYS,
@@ -41,7 +46,13 @@ describe("the dashboard's further tables", () => {
     }
     expect(levelsQuery()).toContain('blob1 AS band, blob5 AS kind, blob8 AS help');
     expect(levelsQuery()).toContain(`INTERVAL '${MORE_DAYS + 1}' DAY`);
-    expect(timesQuery()).toContain("index1 = 'completed'");
+    // the solve times: only the solves that say no help, of a new game, the daily and the doors, by whole UTC day as the levels are read
+    expect(timesQuery()).toBe(
+      `SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, blob1 AS band, double1 AS bucket, SUM(_sample_interval * double2) AS n FROM ${DATASET} WHERE timestamp > NOW() - INTERVAL '${MORE_DAYS + 1}' DAY AND index1 = 'completed' AND blob8 = '${ALONE}' AND (blob5 = 'new' OR blob5 = 'daily' OR blob5 = 'advent') GROUP BY day, band, bucket ORDER BY day FORMAT JSON`
+    );
+    expect(TIMED_KINDS).toEqual(['new', 'daily', 'advent']);
+    expect(TIME_COLUMNS).toEqual(['day', 'band', 'bucket']);
+    for (const out of ['practice', 'shared', HELPED, 'blob8 AS help']) expect(timesQuery()).not.toContain(out);
     expect(countriesQuery()).toContain('blob4 AS country');
     expect(versionsQuery()).toContain("INTERVAL '7' DAY");
     expect(hoursQuery()).toContain("INTERVAL '1' HOUR");
@@ -112,27 +123,84 @@ describe("the dashboard's further tables", () => {
     expect(html.match(/could not be read for this table/g)).toHaveLength(3);
   });
 
-  it('finds the middle solve of each level, of all solves and of those without help', () => {
+  it("takes a median by the win screen's rule: the middle one's step, (count + 1) / 2, at its midpoint", () => {
     expect(medianSeconds(new Map())).toBeNull();
-    expect(medianSeconds(new Map([[4, 1]]))).toBe(60);
-    expect(medianSeconds(new Map([[2, 1], [10, 1], [40, 3]]))).toBe(600);
+    expect(medianSeconds(new Map([[3, 0]]))).toBeNull();
+    // one time: its step's midpoint, 60 to 75 seconds read as 68 (67.5 rounded)
+    expect(medianSeconds(new Map([[4, 1]]))).toBe(68);
+    // five: the third
+    expect(medianSeconds(new Map([[2, 1], [10, 1], [40, 3]]))).toBe(608);
+    // two: (2 + 1) / 2 = 1.5, so the second, not the first (the lower middle read 30 before)
+    expect(medianSeconds(new Map([[10, 1], [2, 1]]))).toBe(158);
+    // four: 2.5, the third, in step 1: 22.5 rounded
+    expect(medianSeconds(new Map([[0, 2], [1, 2]]))).toBe(23);
+    // a step with nothing in it is no time
+    expect(medianSeconds(new Map([[1, 0], [3, 1]]))).toBe(53);
+    // the last step, two hours and up
+    expect(medianSeconds(new Map([[480, 1]]))).toBe(7208);
+    expect([clock(308), clock(125), clock(7208), clock(null)]).toEqual(['5:08', '2:05', '2:00:00+', '—']);
+  });
+
+  it(`shows a median only from ${MEDIAN_FROM} times, and the count always`, () => {
+    expect(MEDIAN_FROM).toBe(10);
+    const nine = new Map([[4, 5], [9, 4]]);
+    expect(timesOf(nine)).toEqual({ n: 9, median: null });
+    expect(timesOf(new Map([...nine, [12, 1]]))).toEqual({ n: 10, median: 143 });
+    expect(timesOf(new Map())).toEqual({ n: 0, median: null });
+  });
+
+  it('estimates the solve times by level over the same whole UTC days as Solved, apart from the solves counted', () => {
+    const time = (day: string, band: string, bucket: string, n: number) => row({ day: `${day} 00:00:00`, band, bucket }, n);
     const times = [
-      row({ band: 'Easy', help: ALONE, bucket: '8' }, 3),
-      row({ band: 'Easy', help: HELPED, bucket: '20' }, 2),
-      row({ band: 'Easy', help: '', bucket: '40' }, 4),
-      row({ band: 'Hard', help: HELPED, bucket: '480' }, 1),
-      // a step off the scale is left out
-      row({ band: 'Hard', help: HELPED, bucket: '9000' }, 99)
+      // today: still coming in, left out (it would make Easy's median 0:23)
+      time('2026-11-20', 'Easy', '1', 50),
+      // 31 days back: outside, as for Solved
+      time('2026-10-20', 'Easy', '1', 50),
+      // yesterday, and the first and a middle whole day of the 30
+      time('2026-11-19', 'Easy', '8', 4),
+      time('2026-10-21', 'Easy', '20', 3),
+      time('2026-11-01', 'Easy', '40', 3),
+      // nine: the count, no median
+      time('2026-11-19', 'Medium', '30', 9),
+      // the last step; a step off the scale, below it or not whole is left out, and so is a level not known
+      time('2026-11-18', 'Hard', '480', 10),
+      time('2026-11-18', 'Hard', '9000', 99),
+      time('2026-11-18', 'Hard', '-1', 99),
+      time('2026-11-18', 'Hard', '3.5', 99),
+      time('2026-11-18', 'Easiest', '8', 99)
     ];
-    const m = moreOf(NOW, [], times, null, null, null);
-    const level = (l: string) => m.levels!.find((x) => x.level === l)!;
-    expect([level('Easy').median, level('Easy').medianAlone]).toEqual([300, 120]);
-    expect([level('Hard').median, level('Hard').medianAlone]).toEqual([7200, null]);
-    expect([level('Medium').median, level('Medium').medianAlone]).toEqual([null, null]);
-    expect([clock(300), clock(125), clock(7200), clock(null)]).toEqual(['5:00', '2:05', '2:00:00+', '—']);
+    // the times stand without the levels' rows, and the levels without the times'
+    const m = moreOf(NOW, null, times, null, null, null);
+    expect(m.levels).toBeNull();
+    expect(m.times).toEqual([
+      { level: 'Easy', n: 10, median: 308 },
+      { level: 'Medium', n: 9, median: null },
+      { level: 'Hard', n: 10, median: 7208 },
+      { level: 'Unfair', n: 0, median: null },
+      { level: 'Extreme', n: 0, median: null }
+    ]);
     const html = moreSection(m);
-    expect(html).toContain('<tr><td>Easy</td><td>0</td><td>0</td><td>—</td><td>—</td><td>5:00</td><td>2:00</td></tr>');
-    expect(html).toContain('<td>2:00:00+</td><td>—</td></tr>');
+    expect(html).toContain('<h3>Solve times by level, last 30 days: an estimate</h3>');
+    expect(html).toContain('<th>Level</th><th>Solves read</th><th>Median time</th>');
+    expect(html).toContain('<tr><td>Easy</td><td>10</td><td>5:08</td></tr>');
+    expect(html).toContain('<tr><td>Medium</td><td>9</td><td>—</td></tr>');
+    expect(html).toContain('<tr><td>Hard</td><td>10</td><td>2:00:00+</td></tr>');
+    expect(html).toContain('<tr><td>Extreme</td><td>0</td><td>—</td></tr>');
+    const b = moreBlocks(m).times;
+    expect(b.note).toContain('An estimate, not the players&rsquo; timed records');
+    expect(b.note).toContain('whole UTC days before today. A median from 10 solves; below, the count alone.');
+    const about = [b.about].flat().join(' ');
+    for (const said of ['says nothing of whether its time counts', 'a Steps jump and a Check proof that plays steps are help', 'in the builds where opening Steps ends the time&rsquo;s counting, is Steps opened during play', 'imported or typed with entries already on it', 'Restart', 'lines from earlier builds, where opening Steps during play without a jump was not help', 'at its midpoint', 'Below 10 solves it shows as — beside the count'])
+      expect(about, said).toContain(said);
+    // the levels' table keeps the solves counted, every one, and no time
+    const levels = moreSection(moreOf(NOW, [play('2026-11-19', 'completed', 'Easy', 'shared', HELPED, 7)], null, null, null, null));
+    expect(levels).toContain('<th>Level</th><th>Begun</th><th>Solved</th><th>Completion</th><th>With help</th></tr>');
+    expect(levels).toContain('<tr><td>Easy</td><td>0</td><td>7</td><td>—</td><td>100%</td></tr>');
+    expect(levels).not.toContain('Median time, no help');
+    expect(levels).toContain('Solved is every solve; the times are an estimate of their own, below.');
+    // the times' query failed: their table says so, the levels' stands
+    expect(levels.match(/could not be read for this table/g)).toHaveLength(4);
+    expect(levels).toContain('<h3>Solve times by level, last 30 days: an estimate</h3>\n<p class="meta">The analytics API could not be read for this table.</p>');
   });
 
   it('lists the countries by games begun and landings, the versions by where they ran, and the hours and weekdays in UTC', () => {
@@ -172,8 +240,8 @@ describe("the dashboard's further tables", () => {
     expect(html).toContain('<tr><td>1.3.9</td><td>0</td><td>0</td><td>2</td><td>2</td><td>15%</td></tr>');
     expect(html).toContain('<th>Mon</th><th>Tue</th>');
     expect(html).toContain('<tr><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td></tr>');
-    // the levels were not read: three tables say so
-    expect(html.match(/could not be read for this table/g)).toHaveLength(3);
+    // the levels and the times were not read: four tables say so
+    expect(html.match(/could not be read for this table/g)).toHaveLength(4);
   });
 
   it('keeps every table when one query fails, and never puts the token on the page', async () => {

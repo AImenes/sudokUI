@@ -811,7 +811,8 @@ Christmas, November 2026 (the owner's decisions of 12 November;
 - **The dashboard** ends with a Christmas section for the advent calendar
   in season: each door's games begun and completed (the door rides on its
   play lines as a seventh blob), its completion rate, its unassisted
-  times and their median from D1's histogram, and the landings on the
+  times and their median from D1's histogram (from 10 times; below, the
+  count alone), and the landings on the
   doors' addresses (`advent` in the source slot) and on the calendar's
   public page (`calendar`), by referrer word. Before
   1 December it says when the calendar opens, and the doors' games show
@@ -1018,9 +1019,27 @@ versions and hours among the closed tables at the end):
 - **Help used in solved games**, by kind of game (practice among them),
   over the 7 and the 30 whole UTC days before today. Only solves from
   builds that say are counted, so the first days hold few.
-- **By level**, 30 days: begun, solved, completion, the share with help,
-  and the median time of all solves and of those without help (the middle
-  solve, in 15-second steps).
+- **By level**, 30 days: begun, solved (every solve, whatever its kind
+  and help: the total of completions), completion and the share with help.
+- **Solve times by level**, 30 days, labelled an estimate and kept apart
+  from the solves counted (since 19 December 2026; before, the levels'
+  table carried a median of all solves and one of those without help,
+  over a rolling 30 days with today's solves, at the lower edge of the
+  middle step). A solve's line says nothing of whether its time counts in
+  the app (`src/state/timing.ts`, `isTimed`), so the times read the
+  nearest the lines allow: the solves that say no help was used (a Steps
+  jump and a Check proof that plays steps are help, and so is Steps
+  opened during play in the builds where it ends the time's counting), of a new game, the daily and the doors, over
+  the same whole UTC days as Solved. A puzzle imported or typed with
+  entries on it (its line says new), a Restart's new go, and lines from
+  earlier builds (where opening Steps without a jump said no help) may
+  still be in. Each
+  level shows how many solves were read and their median by the win
+  screen's rule (the middle one's 15-second step, `(count + 1) / 2` from
+  the quickest, at its midpoint), only from 10 solves, the threshold the
+  owner set for the public daily and door stats: below, the count beside
+  a dash. No new telemetry: the same
+  lines, read differently.
 - **Practice by level**, 30 days. Which technique was practised is not
   sent, only the puzzle's level.
 - **Countries**, 30 days: the fifteen with the most games begun and
