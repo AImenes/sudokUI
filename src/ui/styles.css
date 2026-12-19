@@ -386,26 +386,42 @@ button {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #5b8fe0, #9b74d8);
-  color: white;
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: 0.5px;
+  display: block;
+  width: 31px;
+  height: 31px;
 }
 
 .brand h1 {
-  font-size: 20px;
   margin: 0;
-  letter-spacing: 0.5px;
+  font-size: 20px;
+}
+
+/* The two paths use the current theme's ink. Keep the real heading and
+   the short text fallback for readers, forced colours and older browsers. */
+@supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+  @media (forced-colors: none) {
+    .brand-mark, .brand h1 {
+      font-size: 0;
+      letter-spacing: 0;
+    }
+    .brand-mark, .brand h1::before {
+      background-color: currentColor;
+      -webkit-mask: url('./identity/mark.svg') center / contain no-repeat;
+      mask: url('./identity/mark.svg') center / contain no-repeat;
+    }
+    .brand h1::before {
+      content: '';
+      display: block;
+      width: 92px;
+      height: 20px;
+      -webkit-mask-image: url('./identity/name.svg');
+      mask-image: url('./identity/name.svg');
+    }
+  }
 }
 
 /* a bar short of room for the level and the number, even without the
@@ -414,13 +430,6 @@ button {
   display: none;
 }
 
-.brand-ui {
-  background: linear-gradient(135deg, #5b8fe0, #9b74d8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-weight: 800;
-}
 
 .game-meta {
   display: flex;
@@ -1070,8 +1079,6 @@ button {
 .pause-brand .brand-mark {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  font-size: 17px;
 }
 
 .pause-site {
@@ -1090,8 +1097,6 @@ button {
   .pause-brand .brand-mark {
     width: 28px;
     height: 28px;
-    border-radius: 7px;
-    font-size: 12px;
   }
   .pause-site {
     font-size: 15px;
@@ -7256,7 +7261,7 @@ kbd {
   }
 
   .brand h1 {
-    display: none; /* the UI mark carries the brand on phones */
+    display: none; /* the Split S carries the brand on phones */
   }
 
   .game-meta {
@@ -9883,29 +9888,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 :root[data-theme='christmas'] .bar-copy .level-nightmare { color: #c29cf0; }
 :root[data-theme='christmas'] .topbar .level-hidden,
 :root[data-theme='christmas'] .bar-copy .level-hidden { background: rgba(196, 214, 202, 0.16); color: var(--muted); }
-
-/* the name's UI in gold to holly-berry pink, on the pine */
-:root[data-theme='christmas'] .topbar .brand-ui {
-  background-image: linear-gradient(135deg, #f2c75c, #f4b1bd);
-}
-
-/* the mark: a cranberry tile with snow on its top, in the bar and on the
-   pause card; the snow stays above the letters */
-:root[data-theme='christmas'] .brand-mark {
-  position: relative;
-  background: linear-gradient(135deg, #c8344f, #8f1c33);
-}
-:root[data-theme='christmas'] .brand-mark::after {
-  content: '';
-  position: absolute;
-  left: -3px;
-  right: -3px;
-  top: -4px;
-  height: 31%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.2C1.5 2.4 5.6 0.6 10 1.6C14 0.2 18 0.6 21 1.4C25 0.1 31 0.5 34.2 1.7C37.4 1.6 39.2 3.8 38.6 6.4C38 8.6 35.4 8.2 34.4 6.9C33 9.7 29.4 9.8 28.4 7.1C27 8.3 24.6 8.1 24 6.7C22.2 10.6 17.8 10.7 16.6 7.3C15 8.5 12.6 8.1 12 6.7C10.4 9.1 7 9.3 6.2 7.1C4.4 8.9 1.5 8.7 1.5 6.2Z' fill='%23eef4f0' stroke='%23173d2e' stroke-opacity='.22' stroke-width='.7'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-  pointer-events: none;
-}
 
 /* a string of lights along the bar's foot, inside its padding, under no
    button (pointer-events: none), their bulbs a step dimmer than on the

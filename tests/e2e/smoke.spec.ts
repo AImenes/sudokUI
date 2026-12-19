@@ -238,10 +238,11 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(entry('Hide marks').locator('.key-copy svg.eye-icon')).toBeVisible();
   });
 
-  test('the top bar’s name is read once: its UI tile is a picture of the name beside it', async ({ page }) => {
+  test('the top bar’s name is read once: the Split S is decorative', async ({ page }) => {
     await open(page);
     const brand = page.locator('header.topbar .brand');
-    await expect(brand.locator('.brand-mark')).toHaveText('UI');
+    await expect(brand.locator('.brand-mark')).toHaveCSS('mask-image', /url\(.*svg/);
+    await expect(brand.locator('.brand-mark')).toHaveAttribute('aria-hidden', 'true');
     await expect(brand).toMatchAriaSnapshot('- heading "sudokUI" [level=1]');
     expect(await brand.ariaSnapshot()).not.toContain('text: UI');
   });
@@ -250,8 +251,8 @@ test.describe('desktop, 1280 x 800', () => {
     await open(page);
     await page.keyboard.press('KeyP');
     const card = page.locator('.pause-card');
-    // the tile shows UI; a screen reader hears the address alone
-    await expect(card.locator('.pause-brand .brand-mark')).toHaveText('UI');
+    // the Split S is decorative. A screen reader hears the address alone
+    await expect(card.locator('.pause-brand .brand-mark')).toHaveCSS('mask-image', /url\(.*svg/);
     await expect(card.locator('.pause-brand')).toMatchAriaSnapshot('- paragraph: sudokui.app');
     const board = (await page.locator('svg.board').boundingBox())!;
     const brand = (await card.locator('.pause-brand').boundingBox())!;
@@ -1917,7 +1918,7 @@ test.describe('phone, 390 x 844', () => {
     await page.getByRole('button', { name: 'Pause game' }).tap();
     const card = page.locator('.pause-card');
     await expect(card).toBeVisible();
-    await expect(card.locator('.pause-brand .brand-mark')).toHaveText('UI');
+    await expect(card.locator('.pause-brand .brand-mark')).toHaveCSS('mask-image', /url\(.*svg/);
     await expect(card.locator('.pause-brand')).toMatchAriaSnapshot('- paragraph: sudokui.app');
     await expect(card.locator('.pause-site')).toHaveText('sudokui.app');
     const board = (await page.locator('svg.board').boundingBox())!;

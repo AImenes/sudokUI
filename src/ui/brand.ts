@@ -3,7 +3,7 @@
 // every language, so nothing here is translated
 import { SITE } from '../content/home';
 
-/** the name: "sudok" and a coloured "UI", the mark being the "UI" alone */
+/** the name and its compact text fallback when the Split S mask is unavailable */
 export const BRAND = ['sudok', 'UI'] as const;
 
 /** the address people type: sudokui.app */

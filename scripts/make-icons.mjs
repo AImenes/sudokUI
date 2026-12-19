@@ -1,160 +1,83 @@
-// Generates sudokUI's icons without any native image deps: draws the mark
-// (a gradient square, a 3x3 grid and "UI") pixel by pixel and encodes a
-// minimal PNG using zlib. Run it with `node scripts/make-icons.mjs`; it
-// writes:
-//
-// - public/icon-192.png and public/icon-512.png: the web app's icons
-//   (src/content/manifest.ts, index.html), a rounded square with
-//   see-through corners;
-// - public/icon-maskable-512.png: the manifest's maskable icon, full bleed,
-//   with the mark shrunk into the middle 80% circle that every mask keeps
-//   (the W3C's safe zone). An Android launcher cuts it to its own shape,
-//   and Bubblewrap makes the Play app's launcher icon from it
-//   (android/twa-manifest.json, maskableIconUrl);
-// - promo/play/icon-512.png: the Play Store listing's icon, a full square
-//   with no transparency, as Play asks (it rounds the corners itself).
-//   Uploaded by hand in Play Console (android/README.md); not served.
-import { deflateSync } from 'node:zlib';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+// Run from the repository root with node scripts/make-icons.mjs.
+// The two SVGs also serve as the masks in the app. Everything else is an export.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { PNG } from 'pngjs';
+import { chromium } from '@playwright/test';
 
-const here = dirname(fileURLToPath(import.meta.url));
+const root = 'promo/brand';
+const ink = '#222422';
+const ivory = '#e4e3dc';
+const shape = (name) => readFileSync(`src/ui/identity/${name}.svg`, 'utf8').replace(/^[^>]*>|<\/svg>\s*$/g, '').trim();
+const mark = shape('mark');
+const name = shape('name');
+const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="sudokUI">
+${body}
+</svg>
+`;
+const group = (x, y, scale, body) => `<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
+const lockups = {
+  mark: svg(100, 100, mark),
+  name: svg(287, 61, name),
+  horizontal: svg(409, 100, mark + group(122, 19.5, 1, name)),
+  stacked: svg(287, 251, group(64.5, 0, 1.58, mark) + group(0, 190, 1, name))
+};
+const palette = { charcoal: ink, ivory, black: '#000000', white: '#ffffff', gold: '#f2c776' };
+function save(path, data) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, data);
+}
 
-function crc32(buf) {
-  let table = crc32.table;
-  if (!table) {
-    table = crc32.table = new Int32Array(256);
-    for (let n = 0; n < 256; n++) {
-      let c = n;
-      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-      table[n] = c;
+// Adaptive standalone favicon. The CSS in the tab follows the browser, independent of the game.
+save('public/icon.svg', svg(100, 100, `<style>svg{color:${ink}}@media(prefers-color-scheme:dark){svg{color:${ivory}}}</style>\n${mark}`));
+
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM });
+try {
+  const page = await browser.newPage();
+  async function png(path, source, width) {
+    const base64 = await page.evaluate(async ([xml, w]) => {
+      const image = new Image();
+      image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = Math.round(w * image.height / image.width);
+      canvas.getContext('2d').drawImage(image, 0, 0, w, canvas.height);
+      return canvas.toDataURL().split(',')[1];
+    }, [source, width]);
+    const pixels = PNG.sync.read(Buffer.from(base64, 'base64'));
+    save(path, PNG.sync.write(pixels, { deflateStrategy: 0 }));
+  }
+
+  for (const [variant, template] of Object.entries(lockups)) {
+    for (const [colour, hex] of Object.entries(palette)) {
+      const logo = template.replaceAll('currentColor', hex);
+      save(`${root}/svg/${variant}-${colour}.svg`, logo);
+      if (colour === 'charcoal' || colour === 'ivory') {
+        await png(`${root}/png/${variant}-${colour}.png`, logo, variant === 'horizontal' ? 2048 : 1024);
+      }
     }
   }
-  let c = ~0;
-  for (const b of buf) c = table[(c ^ b) & 0xff] ^ (c >>> 8);
-  return ~c >>> 0;
-}
 
-function chunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const body = Buffer.concat([Buffer.from(type), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(body));
-  return Buffer.concat([len, body, crc]);
-}
-
-function encodePng(size, pixels) {
-  const raw = Buffer.alloc((size * 4 + 1) * size);
-  for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0; // filter none
-    pixels.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
+  // The maskable mark fits the W3C 80% safe circle, including its two corner squares.
+  function icon(bg, fg, { rounded = false, scale = 0.755 } = {}) {
+    const x = 50 * (1 - scale);
+    return svg(100, 100, `<rect width="100" height="100" rx="${rounded ? 21.5 : 0}" fill="${bg}"/>` +
+      group(x, x, scale, mark.replaceAll('currentColor', fg)));
   }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw, { level: 9 })),
-    chunk('IEND', Buffer.alloc(0))
-  ]);
-}
-
-/** how far the maskable icon shrinks the mark: its grid's corners then sit
- * at 0.33 of the size from the middle, inside the safe zone's 0.4 */
-const MASKABLE_MARK_SCALE = 0.8;
-
-/**
- * One icon, size x size. `fullBleed` paints the whole square (no rounded,
- * see-through corners); `markScale` shrinks the grid and the "UI" about
- * the middle, leaving the gradient where it was.
- */
-function drawIcon(size, { fullBleed = false, markScale = 1 } = {}) {
-  const px = Buffer.alloc(size * size * 4);
-  const mid = size / 2;
-  const radius = size * 0.215;
-  const gridMin = size * 0.207;
-  const gridMax = size * 0.793;
-  const gridW = size * 0.035;
-  const borderW = size * 0.037;
-  const cell = (gridMax - gridMin) / 3;
-
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const i = (y * size + x) * 4;
-      // rounded-rect mask
-      const cx = Math.max(radius - x, x - (size - 1 - radius), 0);
-      const cy = Math.max(radius - y, y - (size - 1 - radius), 0);
-      if (!fullBleed && cx * cx + cy * cy > radius * radius) {
-        px[i + 3] = 0;
-        continue;
-      }
-      // diagonal gradient #5b8fe0 -> #9b74d8
-      const t = (x + y) / (2 * size);
-      let r = Math.round(0x5b + (0x9b - 0x5b) * t);
-      let g = Math.round(0x8f + (0x74 - 0x8f) * t);
-      let b = Math.round(0xe0 + (0xd8 - 0xe0) * t);
-
-      // where this pixel falls on the mark at full size (exactly x and y
-      // when markScale is 1, so the web icons come out as they always have)
-      const mx = mid + (x - mid) / markScale;
-      const my = mid + (y - mid) / markScale;
-      const inGrid = mx >= gridMin && mx <= gridMax && my >= gridMin && my <= gridMax;
-      if (inGrid) {
-        const onBorder =
-          mx - gridMin < borderW ||
-          gridMax - mx < borderW ||
-          my - gridMin < borderW ||
-          gridMax - my < borderW;
-        const gx = (mx - gridMin) % cell;
-        const gy = (my - gridMin) % cell;
-        const onLine =
-          (gx < gridW / 2 || cell - gx < gridW / 2 || gy < gridW / 2 || cell - gy < gridW / 2) &&
-          !onBorder;
-        if (onBorder) {
-          r = g = b = 255;
-        } else if (onLine) {
-          r = Math.round(r + (255 - r) * 0.45);
-          g = Math.round(g + (255 - g) * 0.45);
-          b = Math.round(b + (255 - b) * 0.45);
-        }
-      }
-      // blocky "UI" wordmark centred over the grid
-      const bx = size * 0.30;
-      const by = size * 0.355;
-      const bw = size * 0.40;
-      const bh = size * 0.29;
-      if (mx >= bx && mx <= bx + bw && my >= by && my <= by + bh) {
-        const u = (mx - bx) / bw; // 0..1 across the glyph box
-        const v = (my - by) / bh;
-        const inU =
-          (u <= 0.16 && v <= 1) || // U left bar
-          (u >= 0.44 && u <= 0.6) || // U right bar
-          (u <= 0.6 && v >= 0.8); // U bottom bar
-        const inI = u >= 0.84; // I bar
-        if (inU || inI) {
-          r = g = b = 255;
-        }
-      }
-      px[i] = r;
-      px[i + 1] = g;
-      px[i + 2] = b;
-      px[i + 3] = 255;
-    }
+  const app = icon(ink, ivory, { rounded: true });
+  for (const size of [192, 512]) await png(`public/icon-${size}.png`, app, size);
+  const safe = icon(ink, ivory, { scale: 0.59 });
+  save(`${root}/svg/maskable.svg`, safe);
+  await png('public/icon-maskable-512.png', safe, 512);
+  await png('promo/play/icon-512.png', icon(ink, ivory), 512);
+  await png('public/apple-touch-icon.png', icon(ink, ivory), 180);
+  for (const [colour, bg, fg] of [['charcoal', ink, ivory], ['ivory', ivory, ink]]) {
+    const tile = icon(bg, fg);
+    save(`${root}/svg/app-${colour}.svg`, tile);
+    await png(`${root}/png/app-${colour}.png`, tile, 1024);
+    await png(`${root}/png/avatar-${colour}.png`, icon(bg, fg, { scale: 0.66 }), 800);
   }
-  return encodePng(size, px);
+} finally {
+  await browser.close();
 }
-
-for (const size of [192, 512]) {
-  writeFileSync(join(here, '../public', `icon-${size}.png`), drawIcon(size));
-  console.log(`wrote public/icon-${size}.png`);
-}
-writeFileSync(join(here, '../public/icon-maskable-512.png'), drawIcon(512, { fullBleed: true, markScale: MASKABLE_MARK_SCALE }));
-console.log('wrote public/icon-maskable-512.png');
-mkdirSync(join(here, '../promo/play'), { recursive: true });
-writeFileSync(join(here, '../promo/play/icon-512.png'), drawIcon(512, { fullBleed: true }));
-console.log('wrote promo/play/icon-512.png');

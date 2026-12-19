@@ -400,8 +400,7 @@ html{-webkit-hyphens:none;hyphens:none}
 a{color:var(--accent)}
 .site{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:12px 20px;background:var(--soft);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700;font-size:20px}
-.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#5b8fe0,#9b74d8);color:#fff;font-weight:800;font-size:15px}
-.mark::before{content:"UI"}
+.mark{width:31px;height:31px;background:currentColor;-webkit-mask:url(/icon.svg) center/contain no-repeat;mask:url(/icon.svg) center/contain no-repeat;forced-color-adjust:none}
 .site nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin-left:auto;font-size:15px}
 main{max-width:760px;margin:0 auto;padding:26px 20px 56px}
 h1{font-size:32px;line-height:1.2;margin:10px 0 8px}
@@ -519,14 +518,13 @@ function layout(opts: {
       ? `<span aria-current="true">${LANG_NAME[l]}</span>`
       : `<a href="${versions ? versions[l] : at(l, '/learn/')}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`
   ).join(' · ');
-  const image = opts.image
-    ? [
-        `<meta property="og:image" content="${opts.image.url}" />`,
-        `<meta property="og:image:width" content="${opts.image.width}" />`,
-        `<meta property="og:image:height" content="${opts.image.height}" />`,
-        `<meta property="og:image:alt" content="${esc(opts.image.alt)}" />`
-      ].join('\n    ')
-    : `<meta property="og:image" content="${ogCard(opts.lang)}" />`;
+  const card = opts.image ?? { url: ogCard(opts.lang), width: 1200, height: 630, alt: HOME[opts.lang].ogImageAlt };
+  const image = [
+    `<meta property="og:image" content="${card.url}" />`,
+    `<meta property="og:image:width" content="${card.width}" />`,
+    `<meta property="og:image:height" content="${card.height}" />`,
+    `<meta property="og:image:alt" content="${esc(card.alt)}" />`
+  ].join('\n    ');
   const landing = LANDING_PAGES.filter((p) => p.url !== METHOD_URL);
   const method = lt.loc.method;
   const home = app(opts.lang);
@@ -574,7 +572,7 @@ ${opts.body}
     <link rel="canonical" href="${canonical}" />
     ${alternates}
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8ebf3" />
     <meta name="theme-color" content="#1c1f2b" />
     <meta property="og:site_name" content="sudokUI" />

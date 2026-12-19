@@ -298,7 +298,7 @@ test.describe('the Christmas look', () => {
   });
 });
 
-/** what of the season's decorations sits over a control or the board: the bar's lights under a button, the mark's snow over the name, a snowflake under the board, a button or a word */
+/** what of the season's decorations sits over a control or the board: the bar's lights under a button, a snowflake under the board, a button or a word */
 const covered = (page: Page) =>
   page.evaluate(() => {
     const wrong: string[] = [];
@@ -310,16 +310,6 @@ const covered = (page: Page) =>
       if (r.width && r.bottom > strip.top + 0.5) wrong.push(`the lights under ${el.className || el.tagName} (${r.bottom} > ${strip.top})`);
     }
     if (strip.top < bar.top) wrong.push('the lights above the bar');
-    // the mark's snow: inside the bar, and above the letters
-    const mark = document.querySelector('.topbar .brand-mark')!;
-    const m = mark.getBoundingClientRect();
-    const snow = getComputedStyle(mark, '::after');
-    const snowTop = m.top + parseFloat(snow.top);
-    const snowBottom = snowTop + parseFloat(snow.height);
-    if (snowTop < bar.top) wrong.push('the snow above the bar');
-    const letters = document.createRange();
-    letters.selectNodeContents(mark);
-    if (snowBottom > letters.getBoundingClientRect().top + 0.5) wrong.push(`the snow over the mark's letters (${snowBottom} > ${letters.getBoundingClientRect().top})`);
     // the snowflakes of a wide screen, where the stylesheet puts them
     const bg = getComputedStyle(document.body).backgroundImage;
     if (bg.includes('url(')) {

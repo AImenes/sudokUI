@@ -1,0 +1,34 @@
+# sudokUI artwork
+
+![Sudoku at your pace. The givens on the board form an S.](art/banner.png)
+
+## Pick an asset
+
+| Use | File |
+| --- | --- |
+| On a dark surface | [Ivory signature](svg/horizontal-ivory.svg) · [PNG](png/horizontal-ivory.png) |
+| On a light surface | [Charcoal signature](svg/horizontal-charcoal.svg) · [PNG](png/horizontal-charcoal.png) |
+| Small spaces | [Ivory S](svg/mark-ivory.svg) · [Charcoal S](svg/mark-charcoal.svg) |
+| Square or portrait | [Stacked](svg/stacked-ivory.svg) · [Avatar](png/avatar-charcoal.png) · [Light avatar](png/avatar-ivory.png) |
+| Browser and install | [Adaptive tab icon](../../public/icon.svg) · [Maskable](svg/maskable.svg) · [App master](png/app-charcoal.png) |
+| Profiles and sharing | [Wide 3∶1](art/profile.png) · [Repository 2∶1](art/repository.png) · [Square](art/square.png) · [Story](art/story.png) |
+| Presentation | [16∶9](art/banner.png) |
+| Printable A4 | [English](art/poster-a4-en.pdf) · [Norsk](art/poster-a4-nb.pdf) · [Español](art/poster-a4-es.pdf) · [Deutsch](art/poster-a4-de.pdf) · [Français](art/poster-a4-fr.pdf) |
+
+The [vector set](svg) has five single-colour versions of the mark, name, horizontal and stacked signatures. [Transparent PNGs](png) are available in the two core colours. Keep both squares and leave space around the S. Use the supplied lettering so a different app font never changes the name. The core colours are charcoal `#222422` and ivory `#E4E3DC`. Use gold `#F2C776` sparingly.
+
+The 30 clues form the S. Normal Sudoku rules apply. The poster QR opens [that puzzle](https://sudokui.app/p/..9347.1..24......57........4627......75.46......6914........75......89..9.1254../) in the poster's language. Leave the white space around the code intact.
+
+## Rebuild
+
+From the repository root after `npm ci`, use Playwright's Chromium or set `PW_CHROMIUM` to a local Chromium executable.
+
+```sh
+node scripts/make-icons.mjs
+npx vite-node scripts/og-card.ts
+npx vite-node scripts/og-share-cards.ts
+```
+
+The masters are [mark.svg](../../src/ui/identity/mark.svg) and [name.svg](../../src/ui/identity/name.svg). [DM Sans](../../src/ui/fonts/DM-Sans-OFL.txt) is embedded in the print artwork. The generators check the poster puzzle for uniqueness, rate each share example, and check long labels. The social cards live in `public` for link previews. The kit stays outside the web build.
+
+Review the output before committing. PDFs can differ in metadata between runs. Keep the historic difficulty card URLs available for older links.

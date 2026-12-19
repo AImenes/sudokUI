@@ -16,6 +16,7 @@ dist-ssr/
 promo/*
 !promo/print/
 !promo/play/
+!promo/brand/
 test-results/
 playwright-report/
 

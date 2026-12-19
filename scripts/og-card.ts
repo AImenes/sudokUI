@@ -1,122 +1,83 @@
-/**
- * Generates the social preview card (public/og-card.png source SVG).
- *
- * The board on the card is real: a generated puzzle whose solve path
- * requires an X-Wing, fast-forwarded to the exact position where the
- * X-Wing applies. Pattern cells are highlighted with the fish digit as a
- * pencil mark and the eliminated candidates are shown in red — the same
- * visual language the app uses for hints.
- *
- * Usage: npx vite-node scripts/og-card.ts <out.svg> [en|nb|es|de|fr] [position]
- * (public/og-card.png is English; og-card.nb.png, .es, .de and .fr carry
- * the same card in Norwegian, Spanish, German and French for their homes.)
- * Then rasterise to 1200x630 PNG (e.g. headless Chrome --screenshot).
- *
- * With a position (81 characters, the board's digits and dots as the card
- * shows them), the card is drawn from it instead of a new puzzle, so a
- * card's words can change while its board stays: the solver goes on from
- * there to the X-Wing, and the run stops if the board it reaches is not
- * the one given.
- */
-import { writeFileSync } from 'node:fs';
-import { parseGrid, gridToString } from '../src/engine/board';
-import { generateWhere, requiresTechnique } from '../src/engine/generator';
-import { findNextStep, applyStep } from '../src/engine/humanSolver';
+// npx vite-node scripts/og-card.ts     (five home images plus the press kit)
+// npx vite-node scripts/og-card.ts <out.svg> [en|nb|es|de|fr]   (one vector preview)
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { shareUrl } from '../src/content/share';
+import { HOME_LANGS, ogCard } from '../src/content/home';
+import { parseGrid } from '../src/engine/board';
+import { hasUniqueSolution } from '../src/engine/bruteForce';
+import type { Lang } from '../src/state/settings';
+import { address, art, board, draw, gold, ink, ivory, label, logo, muted, START, withCanvas } from './brandArt';
+import { qrSvg } from './print-poster/qr';
 
-const given = process.argv[4];
-const res = given ? { puzzle: given } : generateWhere(requiresTechnique('X_WING'), 400);
-if (!res) throw new Error('no X-Wing puzzle found in budget');
-
-const g = parseGrid(res.puzzle);
-let step = findNextStep(g);
-while (step && step.tech !== 'X_WING') {
-  applyStep(g, step);
-  step = findNextStep(g);
-}
-if (!step || !step.primary?.length) throw new Error('X-Wing step not reached');
-if (given && gridToString(g) !== gridToString(parseGrid(given))) throw new Error(`the solver placed digits before the X-Wing: ${gridToString(g)}`);
-
-const digit = step.primary[0].digit;
-const pattern = new Set(step.primary.map((p) => p.cell));
-const elims = new Set(step.eliminations.map((e) => e.cell));
-console.log(`position: ${gridToString(g)}`);
-console.log(`X-Wing on ${digit}s, cells ${[...pattern]}, elims ${[...elims]}`);
-
-/** the card's words, per language; each line fits the space left of the board */
-const WORDS: Record<string, { tagline: string; lines: string[] }> = {
-  en: { tagline: 'Play · Practise · Rate', lines: ['77 solving techniques, explainable hints,', 'shareable puzzles. Free &amp; open source.'] },
-  nb: { tagline: 'Spill · Øv · Vurder', lines: ['77 teknikker med hint som forklarer.', 'Gratis, uten reklame, åpen kildekode.'] },
-  es: { tagline: 'Juega · Practica · Evalúa', lines: ['77 técnicas con pistas que lo explican.', 'Gratis, sin anuncios, de código abierto.'] },
-  de: { tagline: 'Spielen · Üben · Bewerten', lines: ['77 Techniken mit Hinweisen, die erklären.', 'Kostenlos, ohne Werbung, Open Source.'] },
-  fr: { tagline: 'Jouer · S’entraîner · Évaluer', lines: ['77 techniques, des indices qui expliquent.', 'Gratuit, sans pub, open source.'] }
+const words: Record<Lang, [string, string, string, number]> = {
+  en: ['Sudoku at', 'your pace.', 'Ad-free · Open source · Lightweight', 110],
+  nb: ['Sudoku i', 'ditt tempo.', 'Reklamefritt · Åpen kildekode · Lett og raskt', 106],
+  es: ['Sudoku a', 'tu ritmo.', 'Sin anuncios · Código abierto · Ligero', 110],
+  de: ['Sudoku in', 'deinem Tempo.', 'Werbefrei · Open Source · Schlank', 79],
+  fr: ['Sudoku à', 'votre rythme.', 'Sans pub · Open source · Léger', 86]
 };
-const words = WORDS[process.argv[3] ?? 'en'];
-if (!words) throw new Error('language: en, nb, es, de or fr');
-
-const CELL = 420 / 9;
-const parts: string[] = [];
-for (const c of pattern) {
-  parts.push(
-    `<rect x="${(c % 9) * CELL}" y="${Math.floor(c / 9) * CELL}" width="${CELL}" height="${CELL}" fill="#7c8cf8" opacity="0.28"/>`
-  );
-}
-const values: string[] = [];
-const marks: string[] = [];
-for (let c = 0; c < 81; c++) {
-  const x = (c % 9) * CELL + CELL / 2;
-  if (g.values[c]) {
-    values.push(`<text x="${x.toFixed(1)}" y="${(Math.floor(c / 9) * CELL + CELL / 2 + 12).toFixed(1)}">${g.values[c]}</text>`);
-  } else if (pattern.has(c) || elims.has(c)) {
-    const fill = pattern.has(c) ? '#a8b4fa' : '#e06c75';
-    marks.push(
-      `<text x="${x.toFixed(1)}" y="${(Math.floor(c / 9) * CELL + CELL / 2 + 8).toFixed(1)}" fill="${fill}">${digit}</text>`
-    );
-  }
+function homeCard(lang: Lang) {
+  const [one, two, details, size] = words[lang];
+  return art(1200, 630, logo(58, 54, 218) +
+    label(52, 301, one, size, ivory, 510, -0.065, 545) +
+    label(52, 301 + size, two, size, ivory, 510, -0.065, 545) +
+    label(59, 481, details, 22, muted, 420, -0.02, 530) +
+    address(58, 570, 30) + board(628, 58, 514));
 }
 
-const svg = `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#151827"/>
-      <stop offset="1" stop-color="#1e2233"/>
-    </linearGradient>
-    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7c8cf8"/>
-      <stop offset="1" stop-color="#a06ef5"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
+function poster(lang: Lang) {
+  const [one, two, details] = words[lang];
+  const url = shareUrl({ lang, puzzle: START });
+  const qr = qrSvg(url).svg.replace('<svg ', '<svg x="839" y="1300" width="140" height="140" ');
+  const play = { en: 'Play this grid online', nb: 'Spill dette brettet på nett', es: 'Juega este sudoku en línea',
+    de: 'Dieses Sudoku online spielen', fr: 'Jouer cette grille en ligne' };
+  const size = { en: 96, nb: 96, es: 96, fr: 79, de: 75 };
+  return art(1050, 1485, logo(77, 78, 238, ink) +
+    label(73, 268, `${one} ${two}`, size[lang], ink, 500, -0.06, 910) +
+    label(80, 329, details, 28, '#425044', 460) + board(78, 386, 894, START, 'paper') +
+    label(78, 1352, play[lang], 30, '#425044') + address(77, 1412, 46, ink) +
+    qr, '#cad1c2');
+}
 
-  <g transform="translate(710,105)">
-    <rect x="-14" y="-14" width="448" height="448" rx="18" fill="#11141f"/>
-    ${parts.join('\n    ')}
-    <g stroke="#2b3147" stroke-width="1.5">
-      <path d="M${CELL} 0V420 M${2 * CELL} 0V420 M${4 * CELL} 0V420 M${5 * CELL} 0V420 M${7 * CELL} 0V420 M${8 * CELL} 0V420"/>
-      <path d="M0 ${CELL}H420 M0 ${2 * CELL}H420 M0 ${4 * CELL}H420 M0 ${5 * CELL}H420 M0 ${7 * CELL}H420 M0 ${8 * CELL}H420"/>
-    </g>
-    <g stroke="#4a5372" stroke-width="3.5" fill="none">
-      <rect x="0" y="0" width="420" height="420" rx="6"/>
-      <path d="M140 0V420 M280 0V420 M0 140H420 M0 280H420"/>
-    </g>
-    <g fill="#e8ecf6" font-family="Helvetica, Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">
-      ${values.join('\n      ')}
-    </g>
-    <g font-family="Helvetica, Arial, sans-serif" font-size="21" font-weight="700" text-anchor="middle">
-      ${marks.join('\n      ')}
-    </g>
-  </g>
+if (!hasUniqueSolution(parseGrid(START))) throw new Error('The S puzzle must have one solution.');
+const out = 'promo/brand/art';
+if (process.argv[2]) {
+  const lang = (process.argv[3] ?? 'en') as Lang;
+  if (!HOME_LANGS.includes(lang)) throw new Error('Unknown language');
+  writeFileSync(process.argv[2], homeCard(lang));
+} else {
+  mkdirSync(out, { recursive: true });
+  await withCanvas(async (page) => {
+    for (const lang of HOME_LANGS) {
+      await draw(page, homeCard(lang), 'public' + new URL(ogCard(lang)).pathname);
+      await draw(page, poster(lang), `${out}/poster-a4-${lang}.pdf`);
+    }
+    const details = words.en[2];
+    await draw(page, art(1600, 900, logo(90, 88, 282) +
+      label(81, 383, 'Sudoku at', 144, ivory, 510, -0.066, 657) +
+      label(81, 526, 'your pace.', 144, ivory, 510, -0.066, 657) +
+      label(91, 636, details, 29, muted, 430, -0.02) +
+      address(91, 798, 39) + board(794, 93, 714)), `${out}/banner.png`);
 
-  <g transform="translate(90,200)">
-    <rect x="0" y="-62" width="84" height="84" rx="20" fill="url(#mark)"/>
-    <text x="42" y="-2" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="800" fill="#ffffff" text-anchor="middle">UI</text>
-    <text x="104" y="-4" font-family="Helvetica, Arial, sans-serif" font-size="64" font-weight="800" fill="#e8ecf6">sudok<tspan fill="#8f7ef7">UI</tspan></text>
-    <text x="2" y="86" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#aab3cb">${words.tagline}</text>
-    <text x="2" y="140" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#7e879e">${words.lines[0]}</text>
-    <text x="2" y="180" font-family="Helvetica, Arial, sans-serif" font-size="27" fill="#7e879e">${words.lines[1]}</text>
-    <text x="2" y="266" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#8f9df8">sudokui.app</text>
-  </g>
-</svg>
-`;
+    // Wide crops on GitHub and social profiles. Leave the bottom left clear for an avatar.
+    await draw(page, art(1500, 500, logo(102, 103, 288) +
+      label(97, 282, 'Sudoku at your pace.', 88, ivory, 510, -0.06, 850) +
+      label(101, 351, details, 28, '#bac8b8', 440, -0.02) +
+      board(1034, 46, 408, START, 'plain')), `${out}/profile.png`);
 
-writeFileSync(process.argv[2] ?? 'og-card.svg', svg);
-console.log(`wrote ${process.argv[2] ?? 'og-card.svg'}`);
+    await draw(page, art(1080, 1080, logo(77, 72, 264) + address(775, 124, 34) +
+      board(218, 222, 644) +
+      label(212, 989, 'Sudoku at your pace.', 71, ivory, 510, -0.055, 665), '#24362f'), `${out}/square.png`);
+
+    await draw(page, art(1080, 1920, logo(91, 222, 304) +
+      label(80, 515, 'Sudoku at', 147, ivory, 510, -0.06) +
+      label(80, 654, 'your pace.', 147, gold, 510, -0.06) +
+      board(93, 760, 894, START, 'plain') +
+      address(93, 1744, 42) + label(633, 1744, 'Free · No ads · Offline', 29, muted, 440)), `${out}/story.png`);
+
+    await draw(page, art(1280, 640, logo(76, 70, 250) +
+      label(70, 319, 'Play, learn,', 98, ivory, 520, -0.055) +
+      label(70, 418, 'solve.', 98, gold, 520, -0.055) +
+      label(76, 561, details, 24, muted, 440) + board(709, 73, 494, START, 'plain')), `${out}/repository.png`);
+  });
+}
