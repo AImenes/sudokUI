@@ -205,6 +205,7 @@ test.describe('a solved game', () => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Steps', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Use Steps' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'View steps' })).toHaveCount(0);
     const path = page.getByRole('dialog', { name: 'Solution path' });
     await expect(path).toBeVisible();
     // a jump into its path, a while on it, and Ctrl+Z back to the solved board

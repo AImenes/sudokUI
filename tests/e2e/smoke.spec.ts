@@ -394,7 +394,8 @@ test.describe('desktop, 1280 x 800', () => {
     await open(page, `#p=${UNIQ}`);
     // Steps, uniqueness on: the path takes a unique rectangle
     await page.getByRole('button', { name: /Steps/ }).first().click();
-    await page.getByRole('button', { name: 'Use Steps' }).click();
+    // during play Steps warns that the time will no longer count (src/state/timing.ts)
+    await page.getByRole('button', { name: 'View steps' }).click();
     let path = page.getByRole('dialog', { name: 'Solution path' });
     const ur = path.locator('.path-row', { hasText: 'Unique Rectangle Type 3' });
     await expect(ur).toBeVisible({ timeout: 20_000 });
