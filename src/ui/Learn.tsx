@@ -1034,6 +1034,16 @@ export function LearnDialog({
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<LearnSort>('family');
   const [open, setOpen] = useState<Set<Tech>>(() => new Set(target.tech ? [target.tech] : []));
+  // A player comparing two techniques can tell their tabs apart. On
+  // close, restore the board title only if the tab still belongs to us.
+  useEffect(() => {
+    const tech = tab === 'techniques' ? Array.from(open)[open.size - 1] : undefined;
+    if (!tech) return;
+    const prior = document.title;
+    const title = `sudokUI | ${t.tech(tech)}`;
+    document.title = title;
+    return () => { if (document.title === title) document.title = prior; };
+  }, [open, tab, t]);
   // ...and how far down each tab was scrolled (the dialog is the scroller)
   const body = useRef<HTMLDivElement>(null);
   const scrolls = useRef<Partial<Record<LearnTab, number>>>({});

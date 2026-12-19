@@ -10,6 +10,8 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './ui/App';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import './ui/styles.css';
+import './ui/appearance.css';
+import './ui/controls.css';
 import { useGame, asRead } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';

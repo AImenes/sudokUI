@@ -415,6 +415,7 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(scan).toHaveCount(0);
     // uniqueness off in Settings: the same position gives another technique
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="hints"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     const toggle = settings.getByRole('switch', { name: 'Use uniqueness in hints' });
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
@@ -904,6 +905,7 @@ test.describe('reachable by keyboard and screen reader', () => {
     await page.keyboard.press('Digit4');
     await page.keyboard.press('Digit5');
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="highlights"]').click();
     const ring = page.getByRole('switch', { name: /Highlight cells with two candidates/ });
     await ring.click();
     const question = page.getByRole('dialog', { name: 'How should the board read your pencil marks?' });
@@ -2000,7 +2002,7 @@ test.describe('phone, 390 x 844', () => {
     const cdp = await page.context().newCDPSession(page);
     // held: the button says where the marks will go, and lifting does it
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-    await expect(swap).toHaveText('→ Centre');
+    await expect(swap.locator('.gather-label')).toHaveText('→ Centre');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect(swap).toHaveText('Swap');
     await expect(page.locator('.toast, [role=status]').filter({ hasText: 'Gathered into centre marks in 2 cells' })).toBeVisible();
@@ -2009,7 +2011,7 @@ test.describe('phone, 390 x 844', () => {
     await page.locator('.action-row button', { hasText: 'Undo' }).tap();
     expect((await cellsOf()).slice(40, 42)).toEqual([[marks.corner[0], 0], [marks.corner[1], 0]]);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-    await expect(swap).toHaveText('→ Centre');
+    await expect(swap.locator('.gather-label')).toHaveText('→ Centre');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x, y: at.y - 200 }] });
     await expect(swap).toHaveText('Swap');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -2214,7 +2216,7 @@ test.describe('phone, 390 x 844', () => {
     const before = (await swap.boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: before.x + before.width / 2, y: before.y + before.height / 2 }] });
-    await expect(swap).toHaveText('→ Esquina');
+    await expect(swap.locator('.gather-label')).toHaveText('→ Esquina');
     const held = (await swap.boundingBox())!;
     expect([held.x, held.width, held.height]).toEqual([before.x, before.width, before.height]);
     expect(await swap.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
@@ -2458,7 +2460,8 @@ test.describe('the app in Norwegian and Spanish', () => {
       await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
       const response = await page.goto(`${l.path}#p=${EASY}`);
       expect(await response!.text()).toContain(`<html lang="${l.lang}"`);
-      await expect(page).toHaveTitle(l.title);
+      expect((await response!.text()).match(/<title>([^<]*)<\/title>/)?.[1]).toMatch(l.title);
+      await expect(page).toHaveTitle('sudokUI | 196');
       await expect(page.locator('svg.board')).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', l.lang);
       await expect(page.getByText(l.caption)).toBeVisible();
@@ -2752,6 +2755,7 @@ test.describe('the daily', () => {
     // and Settings turns it off
     await second.getByRole('button', { name: 'Admire the grid' }).click();
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="data"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     const inSettings = settings.getByRole('switch', { name: /Send my daily times automatically/ });
     await expect(inSettings).toHaveAttribute('aria-checked', 'true');
@@ -3146,6 +3150,7 @@ test.describe('counting plays', () => {
     await expect(dialog).toContainText('Plays are counted without identifying anyone');
     await expect(dialog.getByRole('link', { name: 'What is sent' })).toHaveAttribute('href', '/privacy/');
     await dialog.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="data"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings.getByRole('switch', { name: 'Help count plays, including offline ones' })).toHaveAttribute('aria-checked', 'false');
   });
@@ -3225,6 +3230,7 @@ test.describe('counting plays', () => {
     // the switch off takes the rest with it
     await page.getByRole('dialog', { name: 'Puzzle solved' }).getByRole('button', { name: 'Admire the grid' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.locator('[data-section="data"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await settings.getByRole('switch', { name: 'Help count plays, including offline ones' }).click();
     expect(await page.evaluate(() => localStorage.getItem('sudokui-telemetry-v1'))).toBeNull();
@@ -3249,6 +3255,7 @@ test.describe('counting plays', () => {
     await expect(dialog).not.toContainText('Plays are counted without identifying anyone');
     await dialog.getByRole('button', { name: 'Admire the grid' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.locator('[data-section="data"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings.getByRole('switch', { name: 'Leave this device out of the counts' })).toHaveAttribute('aria-checked', 'true');
     await expect(settings.getByRole('switch', { name: 'Help count plays, including offline ones' })).toBeDisabled();
@@ -3710,6 +3717,7 @@ test.describe('Match device', () => {
     const chosen = await picture(page);
 
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     const themes = settings.getByRole('group', { name: 'Theme' });
     await themes.getByRole('button', { name: 'Match device' }).click();
@@ -3755,6 +3763,7 @@ test.describe('Match device', () => {
 
     // and a theme chosen in Settings holds whatever the device does
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     await themes.getByRole('button', { name: 'Forest' }).click();
     await expect(themes.getByRole('button', { name: 'Match device' })).toHaveAttribute('aria-pressed', 'false');
     await expect(html).toHaveAttribute('data-theme', 'forest');
@@ -3777,6 +3786,7 @@ test.describe('Match device', () => {
       await page.goto(path);
       await expect(page.locator('svg.board')).toBeVisible();
       await page.locator('button.gear').click();
+      await page.locator('[data-section="appearance"]').click();
       const row = page.locator('.modal .theme-choice');
       await expect(row.getByRole('button', { name: device })).toBeVisible();
       const misfits = await row.evaluate((seg) => {
@@ -4146,6 +4156,8 @@ test.describe('the HoDoKu rating in the top bar', () => {
 
   async function openPuzzle(page: Page, path: string, width: number, puzzle: string, score: string) {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.addInitScript(() => localStorage.setItem('sudokui-settings-v1',
+      JSON.stringify({ state: { showGauge: true }, version: 3 })));
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`${path}#p=${puzzle}`);
     await expect(page.locator('.score-btn strong')).toHaveText(score, { timeout: 15_000 });

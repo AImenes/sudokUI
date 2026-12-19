@@ -65,6 +65,7 @@ test('a solved puzzle is celebrated: the show plays over the dialog, whose butto
 test('Settings can switch the celebration off: the win screen then opens with no show, no confetti and no spring', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('[data-section="appearance"]').click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   const row = settings.locator('label.setting-row', { hasText: 'Celebrate a solved puzzle' });
   await expect(row.getByRole('switch')).toHaveAttribute('aria-checked', 'true');

@@ -130,6 +130,7 @@ test.describe('the frame’s switch in Settings', () => {
   test('stands under Highlight matching digits as a part of it, says a long press frames too, and is never disabled', async ({ page }) => {
     await open(page, { highlightSameDigit: false });
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="highlights"]').click();
     const dialog = page.getByRole('dialog', { name: 'Settings' });
     const matching = dialog.locator('label.setting-row', { hasText: 'Highlight matching digits' });
     const frame = dialog.locator('label.setting-row.sub', { hasText: 'Frame highlighted pencil marks' });

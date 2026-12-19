@@ -2585,6 +2585,7 @@ function useDialog(onClose: () => void, onEscape?: () => boolean) {
 
 export function Modal({
   title,
+  header,
   children,
   onClose,
   onEscape,
@@ -2593,6 +2594,7 @@ export function Modal({
   keepTop = false
 }: {
   title: string;
+  header?: React.ReactNode;
   children: React.ReactNode;
   onClose: () => void;
   /** return true when Escape was handled inside the dialog */
@@ -2646,8 +2648,10 @@ export function Modal({
       >
         <div className="modal-head">
           {/* the title's long word may break at a syllable on a zoomed phone; the dialog is named by its plain words (aria-label, above) */}
-          <h3>{headingWords(title)}</h3>
-          <button className="close-btn" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
+          {header ?? <>
+            <h3>{headingWords(title)}</h3>
+            <button className="close-btn" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
+          </>}
         </div>
         {children}
       </div>

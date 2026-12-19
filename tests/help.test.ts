@@ -102,7 +102,7 @@ function help(settings: Record<string, unknown> = {}, game: Record<string, unkno
         // the button says which box it opens: the entry's own
         if (opens) expect(m[5]).toBe(m[8]);
         expect(m[1].trim()).toBe(opens ? 'opens' : '');
-        return { name: plain(m[6]), opens, note: m[7] ? plain(m[7]) : null, line: plain(m[9]), more: [...(m[10] ?? '').matchAll(/<p>(.*?)<\/p>/g)].map((p) => plain(p[1])), copy: m[3], bar: !!m[2] };
+        return { name: plain(m[6]), opens, note: m[7] ? plain(m[7]) : null, line: plain(m[9]), more: [...(m[10] ?? '').matchAll(/<p>(.*?)<\/p>/g)].map((p) => plain(p[1])), copy: m[3].replace(/ data-sign="[^"]+"/g, ''), bar: !!m[2] };
       });
     return { caption: plain(cap?.[3] ?? ''), named: !!cap && cap[1] === cap[2], note: cap?.[4] ? plain(cap[4]) : null, entries };
   });
@@ -174,7 +174,7 @@ describe('the help opens on the controls', () => {
       // the level's badge opens New game (App.tsx, .level-chip), and the help says so at both ends
       'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the level to open New game.', 'Tap the number to see how the rating is calculated.'],
       'Timer and pause': ['Pause stops the clock and covers the board.', 'Press it again, or P, to go on.'],
-      Theme: ['Cycle theme: dark → daylight → rosé → forest'],
+      Theme: ['Cycle theme: charcoal → dark → daylight → rosé → forest'],
       'How to play': ['Opens this page.'],
       Settings: ['Language, look, highlights, pencil marks and more.'],
       New: ['Another puzzle: the daily one, or a level you choose.', 'The level at the top of the screen opens it too.', 'There, "Aim for a rating" finds a puzzle of the level and the rating you set.'],
@@ -301,10 +301,10 @@ describe('the help opens on the controls', () => {
     expect(help({}, {}).groups[0].entries.map((e) => e.name)).toEqual(['Timer and pause', 'Theme', 'How to play', 'Settings']);
     // the look a press goes to, as the top bar's button shows it
     expect(help({ theme: 'light' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🌸</span>');
-    expect(help({ theme: 'forest' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🌙</span>');
+    expect(help({ theme: 'forest' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">◩</span>');
     // in its season the Christmas look comes after Forest, and the button's line says so
     const season = help({ theme: 'forest' }, GAME, [2026, 12, 2]).groups[0].entries[2];
-    expect([season.copy, season.line]).toEqual(['<span class="icon-btn">🎄</span>', 'Cycle theme: dark → daylight → rosé → forest → Christmas']);
+    expect([season.copy, season.line]).toEqual(['<span class="icon-btn">🎄</span>', 'Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas']);
   });
 });
 

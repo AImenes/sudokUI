@@ -824,6 +824,7 @@ test.describe('Surprise me', () => {
   const hideSwitch = (page: Page) => page.getByRole('dialog', { name: 'Settings' }).getByRole('switch', { name: /^Hide difficulty while playing/ });
   const openSettings = async (page: Page) => {
     await page.getByRole('button', { name: 'Settings', exact: true }).first().tap();
+    await page.locator('[data-section="playing"]').click();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
   };
 

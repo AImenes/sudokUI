@@ -13,7 +13,7 @@ export type MarkLayer = 'center' | 'corner';
  *  colours of src/ui/styles.css are keyed by. Christmas is the season's
  *  look, there to choose from 1 November to 31 December only
  *  (src/content/season.ts; seasonTheme, below) */
-export type Theme = 'dark' | 'light' | 'rose' | 'forest' | 'christmas';
+export type Theme = 'charcoal' | 'dark' | 'light' | 'rose' | 'forest' | 'christmas';
 
 /** what the player chooses in Settings: one of the looks, or 'device',
  *  which shows Daylight while the device is set to light and Dark while it
@@ -48,20 +48,16 @@ export const shownTheme = (choice: ThemeChoice, deviceLight: boolean): Theme =>
   choice === 'device' ? (deviceLight ? 'light' : 'dark') : choice;
 
 /** the top bar's theme button: the look after the one shown, in the order
- *  dark, daylight, rosé, forest, and Christmas while the season has it
+ *  charcoal, dark, daylight, rosé, forest, and Christmas while the season has it
  *  (`christmas`: src/content/season.ts, lookAvailable). From Match device
  *  it starts at what the device shows, so every press changes what the
  *  player sees */
 export const nextTheme = (shown: Theme, christmas = false): Theme =>
-  shown === 'dark'
-    ? 'light'
-    : shown === 'light'
-      ? 'rose'
-      : shown === 'rose'
-        ? 'forest'
-        : shown === 'forest' && christmas
-          ? 'christmas'
-          : 'dark';
+  shown === 'charcoal' ? 'dark' :
+  shown === 'dark' ? 'light' :
+  shown === 'light' ? 'rose' :
+  shown === 'rose' ? 'forest' :
+  shown === 'forest' && christmas ? 'christmas' : 'charcoal';
 
 /** what the settings hold of the theme: the choice, and what the season's rules read and keep */
 export interface ThemeState {
@@ -128,6 +124,19 @@ export function seasonTheme(s: ThemeState, today: string): Partial<ThemeState> |
 /** Five system stacks and two self-hosted families, all available offline. */
 export type Font = 'classic' | 'rounded' | 'serif' | 'mono' | 'hand' | 'dm' | 'bitter';
 export type AppFont = 'classic' | 'dm';
+export type Mark = 'adaptive' | 'charcoal' | 'ivory' | 'graph' | 'terminal' | 'press' | 'draft' | 'winter';
+export type ButtonStyle = 'regular' | 'smooth';
+
+export interface Appearance {
+  font: Font;
+  appFont: AppFont;
+  mark: Mark;
+  buttonStyle: ButtonStyle;
+}
+
+export const CHARCOAL: Appearance & { theme: Theme } = {
+  theme: 'charcoal', buttonStyle: 'smooth', font: 'dm', appFont: 'dm', mark: 'adaptive'
+};
 
 /** the app's language: the interface, the hints and every other sentence the
  *  engine writes, and the Learn section (docs/translations.md) */
@@ -146,7 +155,7 @@ export function deviceLang(): Lang {
   return langOfTag(typeof navigator !== 'undefined' ? navigator.language : 'en') ?? 'en';
 }
 
-interface Settings extends ThemeState {
+interface Settings extends ThemeState, Appearance {
   /** the app's language */
   lang: Lang;
   /**
@@ -157,9 +166,9 @@ interface Settings extends ThemeState {
   /** the theme chosen: dark, daylight, rosé, forest, Christmas in its
    *  season, or the device's light or dark (shownTheme gives the look) */
   theme: ThemeChoice;
-  /** Keep the original board preference independent of interface type. */
-  font: Font;
-  appFont: AppFont;
+  showGauge: boolean;
+  /** The non-seasonal choices to restore after applying the Winter preset. */
+  beforeWinter: Appearance | null;
   /** tint the row/column/box of a single selected cell */
   highlightPeers: boolean;
   /** tint all cells holding the same digit as the selection */
@@ -274,23 +283,37 @@ interface Settings extends ThemeState {
   set: (p: Partial<Omit<Settings, 'toggleTheme' | 'set'>>) => void;
 }
 
+// Restore each part of the Winter preset unless the player has changed
+// that part individually. A different preset can then override all four.
+function leaveWinter(s: Settings, theme: ThemeChoice): Partial<Settings> {
+  const prior = s.beforeWinter;
+  if (!prior || theme === 'christmas') return {};
+  return {
+    beforeWinter: null,
+    font: s.font === 'hand' ? prior.font : s.font,
+    appFont: s.appFont === 'dm' ? prior.appFont : s.appFont,
+    buttonStyle: s.buttonStyle === 'smooth' ? prior.buttonStyle : s.buttonStyle,
+    mark: s.mark === 'winter' ? prior.mark : s.mark
+  };
+}
+
 export const useSettings = create<Settings>()(
   persist(
     (set) => ({
       lang: deviceLang(),
       langNewsSeen: false,
-      // dark for a new player (the owner's choice); Match device is beside
+      // Charcoal for a new player. Match device is beside
       // it in Settings. Every theme stored before Match device came is
       // still a choice, so a returning player keeps theirs with no migration.
       // In December a player who never picked one gets the Christmas look
       // (seasonTheme)
-      theme: 'dark',
+      ...CHARCOAL,
       themePicked: false,
       themeBefore: null,
       themeAutoYear: null,
       themeSeason: null,
-      font: 'classic',
-      appFont: 'classic',
+      showGauge: false,
+      beforeWinter: null,
       highlightPeers: true,
       highlightSameDigit: true,
       showConflicts: true,
@@ -325,11 +348,21 @@ export const useSettings = create<Settings>()(
       dontCount: false,
       autoSendDaily: false,
       toggleTheme: (today = localDateKey()) =>
-        set((s) => pickedTheme(s, nextTheme(shownTheme(s.theme, deviceIsLight()), lookAvailable(today)))),
-      set: (p) => set((s) => (p.theme === undefined ? p : { ...p, ...pickedTheme(s, p.theme) }))
+        set((s) => {
+          const theme = nextTheme(shownTheme(s.theme, deviceIsLight()), lookAvailable(today));
+          return { ...leaveWinter(s, theme), ...pickedTheme(s, theme, today) };
+        }),
+      set: (p) => set((s) => p.theme === undefined ? p :
+        { ...leaveWinter(s, p.theme), ...p, ...pickedTheme(s, p.theme) })
     }),
     {
       name: 'sudokui-settings-v1',
+      // No old preference? Use the new identity. For an existing player
+      // fill only missing keys with the familiar settings from 1.x.
+      merge: (stored, current) => !stored ? current : {
+        ...current, theme: 'dark', font: 'classic', appFont: 'classic',
+        buttonStyle: 'regular', ...stored as Partial<Settings>
+      },
       // version 1 (2 November 2026): scrolling over the board went off by
       // default. Every player kept it on only because it was the default,
       // so it goes off once for all of them; anyone who had turned it off
@@ -371,8 +404,9 @@ export const useSettings = create<Settings>()(
  * too (they are not the play's saves); every page reaches the same answer.
  */
 export function applySeason(today = localDateKey()) {
-  const change = seasonTheme(useSettings.getState(), today);
-  if (change) useSettings.setState(change);
+  const s = useSettings.getState();
+  const change = seasonTheme(s, today);
+  if (change) useSettings.setState({ ...leaveWinter(s, change.theme ?? s.theme), ...change });
 }
 
 // A setting changed in another tab, or in the installed app's window, is

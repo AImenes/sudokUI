@@ -110,3 +110,65 @@ for (const [root, label] of [
     }
   });
 }
+
+test('a preset is the combination of the five controls below it, with no change to play', async ({ page }) => {
+  await open(page);
+  const html = page.locator('html');
+  await page.locator('.topbar .gear').click();
+  const settings = page.locator('.settings-dialog');
+  const presets = settings.locator('.pref-presets');
+  const current = presets.locator('output');
+  const snapshot = () => page.evaluate(() => {
+    const { theme, mark, themePicked, themeBefore, themeSeason, buttonStyle, beforeWinter, font, appFont, ...play } =
+      JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state;
+    return play;
+  });
+  const before = await snapshot();
+  await expect(current).toHaveText('Custom');
+  await expect(presets.getByText('Winter')).toHaveCount(0);
+  await presets.getByText('Terminal').click();
+  await expect(html).toHaveAttribute('data-theme', 'forest');
+  await expect(html).toHaveAttribute('data-font', 'mono');
+  await expect(html).toHaveAttribute('data-app-font', 'classic');
+  await expect(html).toHaveAttribute('data-buttons', 'regular');
+  await expect(html).toHaveClass(/custom-mark/);
+  await expect(page.locator('link[rel=icon][type="image/svg+xml"]')).toHaveAttribute('href', /^data:image\/svg\+xml/);
+  await settings.locator('.button-choice').getByText('Smoothened').click();
+  await expect(current).toHaveText('Custom');
+  await expect(presets.locator('[aria-pressed=true]')).toHaveCount(0);
+  await settings.locator('.button-choice').getByText('Regular').click();
+  await expect(current).toHaveText('Terminal');
+  await presets.getByRole('button', { name: 'Charcoal', exact: true }).click();
+  await expect(current).toHaveText('Charcoal');
+  await expect(html).toHaveAttribute('data-theme', 'charcoal');
+  await expect(html).toHaveAttribute('data-buttons', 'smooth');
+  await expect(html).not.toHaveClass(/custom-mark/);
+  await expect(page.locator('link[rel=icon][type="image/svg+xml"]')).toHaveAttribute('href', '/icon.svg');
+  expect(await snapshot()).toEqual(before);
+});
+
+test('a fresh install uses Charcoal and the winter preset gives the other choices back in January', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-11-01T12:00:00Z'));
+  await page.goto(`/#p=${puzzle}`);
+  const html = page.locator('html');
+  await expect(page).toHaveTitle('sudokUI | 234');
+  await expect(html).toHaveAttribute('data-theme', 'charcoal');
+  await expect(html).toHaveAttribute('data-buttons', 'smooth');
+  await expect(page.locator('.topbar .rating-gauge')).toHaveCount(0);
+  await page.locator('.topbar .gear').click();
+  await page.locator('.pref-presets').getByText('Terminal').click();
+  await page.locator('.pref-presets').getByText('Winter').click();
+  await expect(html).toHaveAttribute('data-theme', 'christmas');
+  await expect(html).toHaveAttribute('data-font', 'hand');
+  await page.locator('.font-options').first().getByText('Bitter').click();
+  await page.clock.setFixedTime(new Date('2028-01-01T12:00:00Z'));
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'forest');
+  await expect(html).toHaveAttribute('data-buttons', 'regular');
+  await expect(html).toHaveAttribute('data-font', 'bitter');
+  await expect(html).toHaveAttribute('data-app-font', 'classic');
+  await page.locator('.topbar .gear').click();
+  await expect(page.locator('.pref-presets').getByText('Winter')).toHaveCount(0);
+  await page.locator('.pref-marks summary').click();
+  await expect(page.locator('.pref-marks button[aria-pressed=true]')).toHaveText('Terminal');
+});

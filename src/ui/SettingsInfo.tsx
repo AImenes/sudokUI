@@ -10,8 +10,8 @@ import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
 import { useGame } from '../state/gameStore';
 import { LANGS, useT, langRoot, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
-import { BuildLinks } from './BuildLinks';
-import { TestersNote } from './testersNote';
+import { SettingsFrame, type Section } from './SettingsFrame';
+import { Presets, Preview, MarkChoice, ButtonChoice, HeaderSample } from './Appearance';
 import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
 import type { LearnTarget } from './Learn';
 import { BandTable } from './BandTable';
@@ -124,7 +124,7 @@ function CornerChoice() {
  * as for the eye. tests/settingsGroups.test.ts holds the parts, their order
  * and each one's rows.
  */
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, children }: { section: Section; title: string; children: React.ReactNode }) {
   const id = React.useId();
   // the card is named by its heading, and the heading by its plain words
   // where its long word (Hervorhebungen, Confidentialité) may break at a
@@ -173,7 +173,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   }, [christmas]);
 
   return (
-    <Modal title={t('Settings')} onClose={onClose} className="settings-dialog">
+    <SettingsFrame onClose={onClose} links={
       <nav className="project-links" aria-label="sudokUI">
         <button onClick={onFeedback}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2ZM8 9h8m-8 4h5" /></svg>
@@ -196,49 +196,18 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           {WHY[t.lang].name}
         </a>
       </nav>
-      {/* the language choice is the whole of its card, so the card's heading
-          is its label: the word is shown once, and names the group */}
-      <Group title={t('Language')}>
-        <div className="setting-row stack choice-row">
-          <div className="setting-text">
-            <small>{t('The whole app, including hints and everything under Learn')}</small>
-          </div>
-          <div className="segmented">
-            {LANGS.map((l) => (
-              <button
-                key={l.value}
-                lang={l.tag}
-                className={s.lang === l.value ? 'active' : ''}
-                aria-pressed={s.lang === l.value}
-                onClick={() => s.set({ lang: l.value })}
-              >
-                {l.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      </Group>
-      <Group title={t('Look')}>
+    }>
+      <Group section="appearance" title={t('Appearance')}>
+        <Presets winter={christmas} />
+        <h5 className="pref-subhead">{t('Customize')}</h5>
         <div className="setting-row stack theme-row" role="group" aria-label={t('Theme')}>
           <div className="setting-text">
             <span>{t('Theme')}</span>
-            <small>
-              {t(
-                'Rosé and Forest keep candidate and hint colours unchanged, so nothing about solving reads differently'
-              )}
-            </small>
-            <small>
-              {t('“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode')}
-            </small>
-            {christmas && (
-              <small>
-                {t('Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back')}
-              </small>
-            )}
           </div>
-          <div className="segmented theme-choice" ref={choices}>
+          <div className="pref-grid theme-choice" ref={choices}>
             {(
               [
+                ['charcoal', t('Charcoal')],
                 ['dark', t('Dark')],
                 ['light', t('Daylight')],
                 ['rose', t('Rosé')],
@@ -259,19 +228,29 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
                   tellDoorLook();
                 }}
               >
-                {label}
+                {value !== 'device' && <Preview theme={value} />}
+                <span>{label}</span>
               </button>
             ))}
           </div>
+          <details className="theme-help">
+            <summary>{t('About themes')}</summary>
+            <small>
+              {t(
+                'Rosé and Forest keep candidate and hint colours unchanged, so nothing about solving reads differently'
+              )}
+            </small>
+            <small>
+              {t('“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode')}
+            </small>
+            {christmas && (
+              <small>
+                {t('Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back')}
+              </small>
+            )}
+          </details>
         </div>
-        {(christmas || door) && (
-          <Toggle
-            label={t('Doors wear the Christmas look')}
-            hint={t('A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme')}
-            value={s.doorChristmas}
-            onChange={(v) => s.set({ doorChristmas: v })}
-          />
-        )}
+        <ButtonChoice />
         <div className="setting-row stack choice-row" role="group" aria-label={t('Board typeface')}>
           <div className="setting-text">
             <span>{t('Board typeface')}</span>
@@ -318,6 +297,16 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
             ))}
           </div>
         </div>
+        <MarkChoice winter={christmas} />
+        <h5 className="pref-subhead">{t('Personal touches')}</h5>
+        {(christmas || door) && (
+          <Toggle
+            label={t('Doors wear the Christmas look')}
+            hint={t('A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme')}
+            value={s.doorChristmas}
+            onChange={(v) => s.set({ doorChristmas: v })}
+          />
+        )}
         <Toggle
           label={t('Nutella the poodle')}
           hint={t('A small companion below the board')}
@@ -331,7 +320,81 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           onChange={(v) => s.set({ celebrate: v })}
         />
       </Group>
-      <Group title={t('Highlights')}>
+      <Group section="playing" title={t('Playing')}>
+        <HeaderSample hidden={s.hideRating || secret} />
+        <Toggle
+          label={t('Show timer')}
+          value={s.showTimer}
+          onChange={(v) => s.set({ showTimer: v })}
+        />
+        <Toggle
+          label={t('Show rating gauge')}
+          hint={t('Appears after the rating when there is room')}
+          value={s.showGauge}
+          onChange={(v) => s.set({ showGauge: v })}
+        />
+        <Toggle
+          label={t('Hide difficulty while playing')}
+          hint={t(
+            "No badge and no HoDoKu rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
+            { surprise: t('Surprise me'), newGame: t('New game') }
+          )}
+          // on for a game whose level Surprise me keeps secret too: off
+          // then shows that game's level and rating and leaves the
+          // player's own setting off, as it was
+          value={s.hideRating || secret}
+          onChange={(v) => {
+            s.set({ hideRating: v });
+            if (!v) revealRating();
+          }}
+        />
+        <Toggle
+          label={t('Scroll by swiping over the board')}
+          hint={t(
+            'On a phone, a swipe up or down over the board scrolls the page and a sideways or resting drag selects. Off, every drag on the board selects, and you scroll from below or beside the board'
+          )}
+          value={s.scrollOverBoard}
+          onChange={(v) => s.set({ scrollOverBoard: v })}
+        />
+        <Toggle
+          label={t('Track two sets of cells')}
+          hint={t(
+            'Paint two groups of cells in two colours (Colour mode), and a line under the board counts the cells and the placed digits in each, says which digits placed in one the other still needs, and tells you whether they must hold the same digits, proved by counting rows, columns and boxes the way Phistomefel’s ring is proved. Only placed digits count, not corner or centre marks. A cell in both colours counts in neither and shows no colour, so four rows against four columns needs no cleanup. It reads only your own board, never the solution, so it does not count as help'
+          )}
+          value={s.setTracker}
+          onChange={(v) => s.set({ setTracker: v })}
+        />
+        {s.setTracker && (
+          <div className="setting-row set-colours">
+            <div className="setting-text">
+              <span>{t('The two colours')}</span>
+              <small>{t('Paint the sets with these in Colour mode: keys {a} and {b}', { a: s.setColors[0] + 1, b: s.setColors[1] + 1 })}</small>
+            </div>
+            {([0, 1] as const).map((side) => (
+              <div key={side} className="swatch-row" role="radiogroup" aria-label={side === 0 ? t('First set') : t('Second set')}>
+                {PALETTE.map((colour, k) => (
+                  <button
+                    key={k}
+                    role="radio"
+                    aria-checked={s.setColors[side] === k}
+                    aria-label={colourName(t, k)}
+                    className={`swatch${s.setColors[side] === k ? ' on' : ''}`}
+                    style={{ background: colour }}
+                    onClick={() => {
+                      const next: [number, number] = [...s.setColors];
+                      // the other set's colour: the two swap
+                      if (next[1 - side] === k) next[1 - side] = next[side];
+                      next[side] = k;
+                      s.set({ setColors: next });
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </Group>
+      <Group section="highlights" title={t('Highlights')}>
         <Toggle
           label={t('Highlight row, column and box')}
           hint={t('Shows which cells share a row, column or box with the selected cell')}
@@ -399,7 +462,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           onChange={(v) => s.set({ showConflicts: v })}
         />
       </Group>
-      <Group title={t('Pencil marks')}>
+      <Group section="pencil" title={t('Pencil marks')}>
         {/* where corner marks stand (src/content/pencilLayout.ts CornerStyle), on the board and in its picture */}
         <CornerChoice />
         {/* one rule for where the app writes a list of candidates (listLayer,
@@ -433,78 +496,11 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           onChange={(v) => s.set({ autoOffMaterialize: v })}
         />
       </Group>
-      <Group title={t('Playing')}>
-        <Toggle
-          label={t('Show timer')}
-          value={s.showTimer}
-          onChange={(v) => s.set({ showTimer: v })}
-        />
-        <Toggle
-          label={t('Hide difficulty while playing')}
-          hint={t(
-            "No badge and no HoDoKu rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
-            { surprise: t('Surprise me'), newGame: t('New game') }
-          )}
-          // on for a game whose level Surprise me keeps secret too: off
-          // then shows that game's level and rating and leaves the
-          // player's own setting off, as it was
-          value={s.hideRating || secret}
-          onChange={(v) => {
-            s.set({ hideRating: v });
-            if (!v) revealRating();
-          }}
-        />
-        <Toggle
-          label={t('Scroll by swiping over the board')}
-          hint={t(
-            'On a phone, a swipe up or down over the board scrolls the page and a sideways or resting drag selects. Off, every drag on the board selects, and you scroll from below or beside the board'
-          )}
-          value={s.scrollOverBoard}
-          onChange={(v) => s.set({ scrollOverBoard: v })}
-        />
-        <Toggle
-          label={t('Track two sets of cells')}
-          hint={t(
-            'Paint two groups of cells in two colours (Colour mode), and a line under the board counts the cells and the placed digits in each, says which digits placed in one the other still needs, and tells you whether they must hold the same digits, proved by counting rows, columns and boxes the way Phistomefel’s ring is proved. Only placed digits count, not corner or centre marks. A cell in both colours counts in neither and shows no colour, so four rows against four columns needs no cleanup. It reads only your own board, never the solution, so it does not count as help'
-          )}
-          value={s.setTracker}
-          onChange={(v) => s.set({ setTracker: v })}
-        />
-        {s.setTracker && (
-          <div className="setting-row set-colours">
-            <div className="setting-text">
-              <span>{t('The two colours')}</span>
-              <small>{t('Paint the sets with these in Colour mode: keys {a} and {b}', { a: s.setColors[0] + 1, b: s.setColors[1] + 1 })}</small>
-            </div>
-            {([0, 1] as const).map((side) => (
-              <div key={side} className="swatch-row" role="radiogroup" aria-label={side === 0 ? t('First set') : t('Second set')}>
-                {PALETTE.map((colour, k) => (
-                  <button
-                    key={k}
-                    role="radio"
-                    aria-checked={s.setColors[side] === k}
-                    aria-label={colourName(t, k)}
-                    className={`swatch${s.setColors[side] === k ? ' on' : ''}`}
-                    style={{ background: colour }}
-                    onClick={() => {
-                      const next: [number, number] = [...s.setColors];
-                      // the other set's colour: the two swap
-                      if (next[1 - side] === k) next[1 - side] = next[side];
-                      next[side] = k;
-                      s.set({ setColors: next });
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-      </Group>
       {/* the engine behind hints and Steps, and what counts as help
           (docs/hodoku-rater.md, 3.76; the owner's decisions of 19 December
           2026): the techniques they take and the uniqueness setting, side
           by side, which work together; the rating is HoDoKu's either way */}
-      <Group title={t('Engine and Hints')}>
+      <Group section="hints" title={t('Engine and Hints')}>
         <div className="setting-row stack choice-row" role="group" aria-label={t('Hints and Steps use')}>
           <div className="setting-text">
             <span>{t('Hints and Steps use')}</span>
@@ -542,7 +538,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           onChange={(v) => s.set({ confirmAssist: v })}
         />
       </Group>
-      <Group title={t('Practice||a part of Settings')}>
+      <Group section="practice" title={t('Practice||a part of Settings')}>
         <Toggle
           label={t('Jump to the technique')}
           hint={t(
@@ -560,7 +556,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           nothing is kept on the device. The privacy page says what is sent
           either way. The owner's call of 19 December 2026: the daily's own
           part of Settings goes, its one row comes here */}
-      <Group title={t('Data and Privacy')}>
+      <Group section="data" title={t('Data and Privacy')}>
         <Toggle
           label={t('Send my daily times automatically')}
           hint={t(
@@ -592,9 +588,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           </a>
         </p>
       </Group>
-      <TestersNote />
-      <BuildLinks />
-    </Modal>
+    </SettingsFrame>
   );
 }
 

@@ -194,8 +194,12 @@ export function textOf(t: Translator, name: string): string {
 }
 
 /** the top bar's theme button: the look a press goes to (App.tsx wears it, the help draws it) */
+export const themeSign = (shown: Theme, christmas: boolean): string =>
+  shown === 'dark' ? 'sun' : shown === 'light' ? 'petal' : shown === 'rose' ? 'tree' :
+    shown === 'forest' && christmas ? 'winter' : shown === 'charcoal' ? 'moon' : 'coal';
+
 export const themeIcon = (shown: Theme, christmas: boolean): string =>
-  shown === 'dark' ? '☀️' : shown === 'light' ? '🌸' : shown === 'rose' ? '🌲' : shown === 'forest' && christmas ? '🎄' : '🌙';
+  shown === 'dark' ? '☀️' : shown === 'light' ? '🌸' : shown === 'rose' ? '🌲' : shown === 'forest' && christmas ? '🎄' : shown === 'charcoal' ? '🌙' : '◩';
 
 /** the top bar's pause button: what a press does, to rest or to go on (App.tsx wears it, the help draws it) */
 export const pauseIcon = (paused: boolean, won: boolean): string => (paused && !won ? '⏵' : '⏸');
@@ -320,9 +324,15 @@ const wordOf = (word: string): React.ReactNode =>
   );
 
 /** a button of the edit row, the Assist box or the menu row, drawn: its icon over its word */
+const signs: Record<string, string> = {
+  '▦': 'new', '🎓': 'learn', '⇅': 'import', '🔗': 'share', '↺': 'restart',
+  '↩': 'undo', '↪': 'redo', '⌫': 'erase', '💡': 'hint', '✓': 'check',
+  '🔎': 'scan', '≡': 'steps', '⛓': 'chain', '⌗': 'auto', '✎': 'fill'
+};
+
 const keyCopy = (kind: 'edit' | 'assist' | 'menu', icon: React.ReactNode, word: string, variant?: string) => (
   <span className={`copy-btn ${kind}${variant ? ' ' + variant : ''}`}>
-    <span className={kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'}>{icon}</span>
+    <span className={kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'} data-sign={typeof icon === 'string' ? signs[icon] : undefined}>{icon}</span>
     <span>{wordOf(word)}</span>
   </span>
 );
@@ -396,7 +406,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
       copy: (
         <>
           {showTimer && <span className="timer">{clock}</span>}
-          <span className="icon-btn">{pauseIcon(paused, won)}</span>
+          <span className="icon-btn" data-sign={paused && !won ? "resume" : "pause"}>{pauseIcon(paused, won)}</span>
         </>
       ),
       line: msg('Pause stops the clock and covers the board.'),
@@ -406,13 +416,13 @@ export function ButtonHelp({ t }: { t: Translator }) {
       ? [
           {
             name: msg('Theme'),
-            copy: <span className="icon-btn">{themeIcon(shown, christmas)}</span>,
-            line: christmas ? msg('Cycle theme: dark → daylight → rosé → forest → Christmas') : msg('Cycle theme: dark → daylight → rosé → forest')
+            copy: <span className="icon-btn" data-sign={themeSign(shown, christmas)}>{themeIcon(shown, christmas)}</span>,
+            line: christmas ? msg('Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas') : msg('Cycle theme: charcoal → dark → daylight → rosé → forest')
           }
         ]
       : []),
-    { name: msg('How to play'), copy: <span className="icon-btn">ⓘ</span>, line: msg('Opens this page.') },
-    { name: msg('Settings'), copy: <span className="icon-btn gear">⚙</span>, line: msg('Language, look, highlights, pencil marks and more.') }
+    { name: msg('How to play'), copy: <span className="icon-btn" data-sign="help">ⓘ</span>, line: msg('Opens this page.') },
+    { name: msg('Settings'), copy: <span className="icon-btn gear" data-sign="settings">⚙</span>, line: msg('Language, look, highlights, pencil marks and more.') }
   ];
 
   const modes: Drawn[] = [

@@ -422,6 +422,7 @@ test.describe('the advent calendar', () => {
     expect(door.bar).toBe(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bar-bg').trim()));
     // Settings says why, and still shows Dark as the choice
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings.getByText('A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme')).toBeVisible();
     await expect(settings.getByRole('switch', { name: 'Doors wear the Christmas look' })).toHaveAttribute('aria-checked', 'true');
@@ -443,6 +444,7 @@ test.describe('the advent calendar', () => {
     await opened(page, doors[4].puzzle);
     await expect.poll(shown).toBe('christmas');
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     const doorLook = settings.getByRole('switch', { name: 'Doors wear the Christmas look' });
     await expect(doorLook).toHaveAttribute('aria-checked', 'true');
@@ -461,6 +463,7 @@ test.describe('the advent calendar', () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state)).toMatchObject({ theme: 'light', doorChristmas: false });
     // on again: the door wears the Christmas look
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     await doorLook.click();
     await expect(doorLook).toHaveAttribute('aria-checked', 'true');
     await expect.poll(shown).toBe('christmas');
@@ -474,6 +477,7 @@ test.describe('the advent calendar', () => {
     await opened(page, doors[4].puzzle);
     await expect(page.locator('.theme-btn')).toBeHidden();
     await page.getByRole('button', { name: 'Settings' }).tap();
+    await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await settings.getByRole('button', { name: 'Daylight', exact: true }).tap();
     await expect(settings.getByRole('button', { name: 'Daylight', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -489,6 +493,7 @@ test.describe('the advent calendar', () => {
     await open(page, '2026-10-10', `/#p=${EASY}`);
     await opened(page, EASY);
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings.getByText('Board typeface')).toBeVisible();
     await expect(settings.getByText('Doors wear the Christmas look')).toHaveCount(0);
@@ -526,6 +531,7 @@ test.describe('a theme chosen on a door, on a laptop', () => {
     await expect.poll(chosen).toBe('light');
     // Settings: Rosé is taken as the choice, the door stays as it is, and the toast says why over the dialog
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(toast(page)).toHaveText(why);
     await page.evaluate(() => ((window as unknown as { said: ChildNode | null }).said = document.querySelector('.toast')!.firstChild));
@@ -566,6 +572,7 @@ test.describe('a theme chosen on a door, on a laptop', () => {
     await expect(toast(page).filter({ hasText: 'Christmas look' })).toHaveCount(0);
     // Settings: Rosé shows
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await settings.getByRole('button', { name: 'Rosé', exact: true }).click();
     await expect.poll(shown).toBe('rose');

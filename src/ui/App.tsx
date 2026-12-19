@@ -17,7 +17,7 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
-import { EyeIcon, pauseIcon, themeIcon } from './buttonHelp';
+import { EyeIcon, pauseIcon, themeIcon, themeSign } from './buttonHelp';
 import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
@@ -47,6 +47,7 @@ import { PracticeDialog } from './Practice';
 import { Modal } from './Dialogs';
 import type { LearnTarget } from './Learn';
 import { partOrStandIn } from './lazyPart';
+import { useAppearance } from './Appearance';
 import { BuildLinks } from './BuildLinks';
 import { LangNews } from './LangNews';
 
@@ -541,7 +542,7 @@ export default function App() {
   const givenCount = useGame((s) =>
     s.custom ? s.cells.filter((c) => c.value > 0).length : 0
   );
-  const { font, appFont, toggleTheme, showTimer, showPoodle, hideMarks, lang } = useSettings();
+  const { showGauge, toggleTheme, showTimer, showPoodle, hideMarks, lang } = useSettings();
   // the difficulty is hidden by the setting, or for this game by its own mark (Surprise me: gameStore.ts, ratingHidden)
   const hideRating = useRatingHidden();
   // the player's own setting, apart from a game's own mark (Surprise me)
@@ -658,10 +659,7 @@ export default function App() {
   const shown = useShownTheme();
   useLayoutEffect(() => applyTheme(shown), [shown]);
 
-  useLayoutEffect(() => {
-    document.documentElement.dataset.font = font;
-    document.documentElement.dataset.appFont = appFont;
-  }, [font, appFont]);
+  useAppearance(christmas);
 
   // boot: a link of the app's own opens first (src/ui/links.ts): #s=
   // carries a full position (entries, marks, colours), /p/<puzzle> and #p=
@@ -848,12 +846,9 @@ export default function App() {
     // this page is a view, which carries the home address, src/main.tsx,
     // until the play comes back)
     if (!booted || !playing) return;
-    const homeTitle = () =>
-      import('../content/home')
-        .then((m) => {
-          document.title = m.HOME[lang].title;
-        })
-        .catch(() => {});
+    // Keep the static search title in the HTML and name an open tab
+    // with the same information as the visible header.
+    document.title = !custom && rating && (!hideRating || won) ? `sudokUI | ${rating.score}` : 'sudokUI';
     if (custom) {
       try {
         window.history.replaceState(entryState(), '', langRoot(lang));
@@ -862,7 +857,6 @@ export default function App() {
         // least the old puzzle's hash goes, so a reload does not reopen it
         window.history.replaceState(entryState(), '', window.location.pathname);
       }
-      homeTitle();
       return;
     }
     if (!info?.puzzle) return;
@@ -874,8 +868,7 @@ export default function App() {
       // hash link still names the puzzle, and the app still reads it
       window.history.replaceState(entryState(), '', `#p=${info.puzzle}`);
     }
-    homeTitle();
-  }, [booted, playing, custom, info?.puzzle, info?.level, info?.score, info?.dailyNo, info?.dailyKey, info?.adventYear, info?.adventDoor, lang, hideRating, won]);
+  }, [booted, playing, custom, info?.puzzle, info?.level, info?.score, info?.dailyNo, info?.dailyKey, info?.adventYear, info?.adventDoor, lang, hideRating, rating?.score, won]);
 
   // a daily result that could not be sent goes on the next open, and when
   // the connection comes back (src/state/dailyStats.ts): from the page that
@@ -1000,7 +993,7 @@ export default function App() {
   /** the top bar's rating group: how much of the rating it has room for (RatingGauge.tsx) */
   const metaRef = useRef<HTMLDivElement>(null);
   // (a practice's state stands in the bar too, and is longer or shorter as it changes)
-  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, practiceStanding, practiceFinds, hideRating, won, lang]);
+  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, practiceStanding, practiceFinds, hideRating, showGauge, won, lang]);
 
   /** where a pointer landed on the page's empty space, until it lifts (emptySpace.ts) */
   const pageTap = useRef<Landing | null>(null);
@@ -1301,7 +1294,6 @@ export default function App() {
                 </button>
               ) : rating && (
                 <>
-                  <RatingGauge level={rating.level} score={rating.score} puzzle={info.puzzle} />
                   {/* (the title names the level in full where a narrow phone shortens it) */}
                   <button
                     className="level-chip"
@@ -1319,6 +1311,7 @@ export default function App() {
                   >
                     <span className="rating-word">{t("HoDoKu rating||the puzzle's score, before the number")}{NBSP}</span><strong>{rating.score}</strong> <span className="mini-i">ⓘ</span>
                   </button>
+                  {showGauge && <RatingGauge level={rating.level} score={rating.score} puzzle={info.puzzle} />}
                 </>
               )}
               {info.practiceTech && (
@@ -1339,6 +1332,7 @@ export default function App() {
               className="icon-btn"
               onClick={togglePause}
               disabled={won}
+              data-sign={paused && !won ? "resume" : "pause"}
               title={t('Pause (P)')}
               aria-label={t(paused && !won ? 'Resume game' : 'Pause game')}
             >
@@ -1347,12 +1341,13 @@ export default function App() {
             {/* Christmas comes after Forest while the season has it (src/content/season.ts) */}
             <button
               className="icon-btn theme-btn"
+              data-sign={themeSign(shown, christmas)}
               onClick={() => {
                 toggleTheme(today);
                 // on a door in the Christmas look the press shows nothing: the toast says why
                 tellDoorLook();
               }}
-              title={christmas ? t('Cycle theme: dark → daylight → rosé → forest → Christmas') : t('Cycle theme: dark → daylight → rosé → forest')}
+              title={christmas ? t('Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas') : t('Cycle theme: charcoal → dark → daylight → rosé → forest')}
               aria-label={t(
                 shown === 'dark'
                   ? 'Switch to daylight theme'
@@ -1362,7 +1357,7 @@ export default function App() {
                       ? 'Switch to forest theme'
                       : shown === 'forest' && christmas
                         ? 'Switch to Christmas theme'
-                        : 'Switch to dark theme'
+                        : shown === 'charcoal' ? 'Switch to dark theme' : 'Switch to charcoal theme'
               )}
             >
               {themeIcon(shown, christmas)}
@@ -1370,6 +1365,7 @@ export default function App() {
             <button
               className="icon-btn"
               onClick={() => setDialog('info')}
+              data-sign="help"
               title={t('How to play, modes & shortcuts')}
               aria-label={t('How to play, modes and shortcuts')}
             >
@@ -1378,6 +1374,7 @@ export default function App() {
             <button
               className="icon-btn gear"
               onClick={() => setDialog('settings')}
+              data-sign="settings"
               title={t('Settings')}
               aria-label={t('Settings')}
             >
@@ -1415,7 +1412,7 @@ export default function App() {
             <div className="side-main" ref={sideMain}>
               <div className="menu-row">
                 <button onClick={() => setDialog('new')}>
-                  <span className="menu-icon">▦</span>{t('New')}
+                  <span className="menu-icon" data-sign="new">▦</span>{t('New')}
                 </button>
                 <button
                   className={info?.practiceTech ? 'active' : ''}
@@ -1425,10 +1422,10 @@ export default function App() {
                   }}
                   title={t('Practice and the theory of every technique')}
                 >
-                  <span className="menu-icon">🎓</span>{t('Learn')}
+                  <span className="menu-icon" data-sign="learn">🎓</span>{t('Learn')}
                 </button>
                 <button onClick={() => openImport()}>
-                  <span className="menu-icon">⇅</span>{t('Import')}
+                  <span className="menu-icon" data-sign="import">⇅</span>{t('Import')}
                 </button>
                 {/* a puzzle being typed in has no link yet: the tap says so */}
                 <button
@@ -1439,10 +1436,10 @@ export default function App() {
                       : setDialog('share')
                   }
                 >
-                  <span className="menu-icon">🔗</span>{t('Share')}
+                  <span className="menu-icon" data-sign="share">🔗</span>{t('Share')}
                 </button>
                 <button onClick={() => setDialog('restart')} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
-                  <span className="menu-icon">↺</span>{t('Restart')}
+                  <span className="menu-icon" data-sign="restart">↺</span>{t('Restart')}
                 </button>
               </div>
               <Controls

@@ -1,8 +1,8 @@
 /**
  * Match device (src/state/settings.ts, ThemeChoice; src/ui/theme.ts): beside
- * the four themes, a choice that shows the app's Daylight while the device
+ * the five themes, a choice that shows the app's Daylight while the device
  * is set to light and its Dark while it is set to dark, and follows the
- * device as it changes. A new player still starts dark (the owner's
+ * device as it changes. A new player starts in Charcoal (the owner's
  * choice), and a returning player keeps the theme they had.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -43,16 +43,16 @@ const KEY = 'sudokui-settings-v1';
 beforeEach(() => deviceTurns('dark'));
 
 describe('Match device', () => {
-  it('starts a new player dark, whatever the device says', () => {
-    expect(useSettings.getInitialState().theme).toBe('dark');
+  it('starts a new player in Charcoal, whatever the device says', () => {
+    expect(useSettings.getInitialState().theme).toBe('charcoal');
     deviceTurns('light');
-    expect(shownTheme(useSettings.getInitialState().theme, deviceIsLight())).toBe('dark');
+    expect(shownTheme(useSettings.getInitialState().theme, deviceIsLight())).toBe('charcoal');
   });
 
   it('shows Daylight on a light device and Dark on a dark one, and every other theme as it is', () => {
     expect(shownTheme('device', true)).toBe('light');
     expect(shownTheme('device', false)).toBe('dark');
-    for (const theme of ['dark', 'light', 'rose', 'forest', 'christmas'] as const) {
+    for (const theme of ['charcoal', 'dark', 'light', 'rose', 'forest', 'christmas'] as const) {
       expect(shownTheme(theme, true)).toBe(theme);
       expect(shownTheme(theme, false)).toBe(theme);
     }
@@ -91,7 +91,7 @@ describe('Match device', () => {
   it('the top bar’s theme button goes on from the look shown, so every press changes what the player sees', () => {
     // a day outside the Christmas season: the four looks
     const october = '2026-10-15';
-    expect(['dark', 'light', 'rose', 'forest'].map((t) => nextTheme(t as never))).toEqual(['light', 'rose', 'forest', 'dark']);
+    expect(['charcoal', 'dark', 'light', 'rose', 'forest'].map((t) => nextTheme(t as never))).toEqual(['dark', 'light', 'rose', 'forest', 'charcoal']);
     useSettings.getState().set({ theme: 'device' });
     deviceTurns('dark');
     useSettings.getState().toggleTheme(october);
@@ -103,7 +103,7 @@ describe('Match device', () => {
     useSettings.getState().toggleTheme(october);
     expect(useSettings.getState().theme).toBe('forest');
     useSettings.getState().toggleTheme(october);
-    expect(useSettings.getState().theme).toBe('dark');
+    expect(useSettings.getState().theme).toBe('charcoal');
   });
 
   it('a returning player keeps their theme, from before Match device and from before the last migration', async () => {
@@ -143,28 +143,28 @@ describe('the Christmas season', () => {
   beforeEach(fresh);
 
   it('starts a new player as one who never picked a theme', () => {
-    expect(useSettings.getInitialState()).toMatchObject({ theme: 'dark', themePicked: false, themeBefore: null, themeAutoYear: null });
+    expect(useSettings.getInitialState()).toMatchObject({ theme: 'charcoal', themePicked: false, themeBefore: null, themeAutoYear: null });
   });
 
   it('changes nothing before December for a player who never picked', () => {
     for (const day of ['2026-10-31', '2026-11-01', '2026-11-30']) {
       applySeason(day);
-      expect(s().theme, day).toBe('dark');
+      expect(s().theme, day).toBe('charcoal');
     }
   });
 
   it('goes on by itself on 1 December for a player who never picked, and back to their theme on 1 January', () => {
     applySeason('2026-12-01');
-    expect(s()).toMatchObject({ theme: 'christmas', themePicked: false, themeBefore: 'dark', themeAutoYear: 2026 });
+    expect(s()).toMatchObject({ theme: 'christmas', themePicked: false, themeBefore: 'charcoal', themeAutoYear: 2026 });
     // the rest of December, and a page that asks again, leave it on
     applySeason('2026-12-24');
     applySeason('2026-12-31');
     expect(s().theme).toBe('christmas');
     applySeason('2027-01-01');
-    expect(s()).toMatchObject({ theme: 'dark', themePicked: false, themeBefore: null });
+    expect(s()).toMatchObject({ theme: 'charcoal', themePicked: false, themeBefore: null });
     // and goes on again the next December: still a player who never picked
     applySeason('2027-11-15');
-    expect(s().theme).toBe('dark');
+    expect(s().theme).toBe('charcoal');
     applySeason('2027-12-01');
     expect(s()).toMatchObject({ theme: 'christmas', themeAutoYear: 2027 });
   });
@@ -225,13 +225,13 @@ describe('the Christmas season', () => {
   });
 
   it('goes when its own season is over, for a player who does not come back between 1 January and 31 October', () => {
-    // on by itself on 10 December 2026, next seen on 1 November 2027: dark again, and on by itself again on 1 December
+    // on by itself on 10 December 2026, next seen on 1 November 2027: Charcoal again, and on by itself again on 1 December
     applySeason('2026-12-10');
-    expect(s()).toMatchObject({ theme: 'christmas', themeBefore: 'dark', themeSeason: 2026 });
+    expect(s()).toMatchObject({ theme: 'christmas', themeBefore: 'charcoal', themeSeason: 2026 });
     applySeason('2027-11-01');
-    expect(s()).toMatchObject({ theme: 'dark', themeBefore: null, themeSeason: null });
+    expect(s()).toMatchObject({ theme: 'charcoal', themeBefore: null, themeSeason: null });
     applySeason('2027-12-01');
-    expect(s()).toMatchObject({ theme: 'christmas', themeBefore: 'dark', themeAutoYear: 2027, themeSeason: 2027 });
+    expect(s()).toMatchObject({ theme: 'christmas', themeBefore: 'charcoal', themeAutoYear: 2027, themeSeason: 2027 });
   });
 
   it('chosen in one season, gives the theme from before back in the next, even on the first day seen there', () => {
@@ -258,17 +258,17 @@ describe('the Christmas season', () => {
 
   it('is in the top bar’s turn after Forest only in its season', () => {
     expect(nextTheme('forest', true)).toBe('christmas');
-    expect(nextTheme('christmas', true)).toBe('dark');
-    expect(nextTheme('christmas', false)).toBe('dark');
-    expect(nextTheme('forest', false)).toBe('dark');
+    expect(nextTheme('christmas', true)).toBe('charcoal');
+    expect(nextTheme('christmas', false)).toBe('charcoal');
+    expect(nextTheme('forest', false)).toBe('charcoal');
     s().set({ theme: 'forest' });
     s().toggleTheme('2026-11-12');
     expect(s()).toMatchObject({ theme: 'christmas', themeBefore: 'forest', themePicked: true });
     s().toggleTheme('2026-11-12');
-    expect(s()).toMatchObject({ theme: 'dark', themeBefore: null });
+    expect(s()).toMatchObject({ theme: 'charcoal', themeBefore: null });
     s().set({ theme: 'forest' });
     s().toggleTheme('2027-01-05');
-    expect(s().theme).toBe('dark');
+    expect(s().theme).toBe('charcoal');
   });
 
   it('changes nothing for a theme of the player’s own outside the season, and tidies a kept theme', () => {
@@ -281,13 +281,13 @@ describe('the Christmas season', () => {
     applySeason('2026-12-01');
     const saved = JSON.parse(storage.get(KEY)!);
     expect(saved.version).toBe(3);
-    expect(saved.state).toMatchObject({ theme: 'christmas', themePicked: false, themeBefore: 'dark', themeAutoYear: 2026 });
+    expect(saved.state).toMatchObject({ theme: 'christmas', themePicked: false, themeBefore: 'charcoal', themeAutoYear: 2026 });
     // the page starts again from only what was stored
     const stored = storage.get(KEY)!;
     useSettings.setState({ theme: 'dark', themeBefore: null, themeAutoYear: null });
     storage.set(KEY, stored);
     await useSettings.persist.rehydrate();
-    expect(s()).toMatchObject({ theme: 'christmas', themeBefore: 'dark', themeAutoYear: 2026 });
+    expect(s()).toMatchObject({ theme: 'christmas', themeBefore: 'charcoal', themeAutoYear: 2026 });
   });
 });
 

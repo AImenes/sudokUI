@@ -117,13 +117,14 @@ test.describe('a daily whose day has not come', () => {
 const theme = (page: Page) =>
   page.evaluate(() => ({
     shown: document.documentElement.dataset.theme,
-    stored: JSON.parse(localStorage.getItem('sudokui-settings-v1') ?? '{}').state?.theme ?? 'dark'
+    stored: JSON.parse(localStorage.getItem('sudokui-settings-v1') ?? '{}').state?.theme ?? 'charcoal'
   }));
 /** a returning player's settings, as an earlier build (version 1) stored them */
 const storedTheme = (t: string, version = 1) =>
   `localStorage.getItem('sudokui-settings-v1') || localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme: '${t}' }, version: ${version} }))`;
 const openSettings = async (page: Page) => {
   await page.locator('button.gear').click();
+  await page.locator('[data-section="appearance"]').click();
   return page.getByRole('dialog', { name: 'Settings' }).getByRole('group', { name: 'Theme' });
 };
 
@@ -135,12 +136,12 @@ test.describe('the Christmas look', () => {
     await page.clock.install({ time: noon('2026-10-31') });
     await page.goto('/');
     await expect(page.locator('svg.board')).toBeVisible();
-    expect(await theme(page)).toEqual({ shown: 'dark', stored: 'dark' });
+    expect(await theme(page)).toEqual({ shown: 'charcoal', stored: 'charcoal' });
     let themes = await openSettings(page);
-    await expect(themes.getByRole('button')).toHaveText(['Dark', 'Daylight', 'Rosé', 'Forest', 'Match device']);
+    await expect(themes.locator('button > span:last-child')).toHaveText(['Charcoal', 'Dark', 'Daylight', 'Rosé', 'Forest', 'Match device']);
     await themes.getByRole('button', { name: 'Forest' }).click();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toHaveAttribute('title', 'Cycle theme: dark → daylight → rosé → forest');
+    await expect(page.getByRole('button', { name: 'Switch to charcoal theme' })).toHaveAttribute('title', 'Cycle theme: charcoal → dark → daylight → rosé → forest');
 
     await page.clock.setFixedTime(noon('2026-11-01'));
     await page.reload();
@@ -148,7 +149,7 @@ test.describe('the Christmas look', () => {
     // the player picked Forest: November leaves it be
     expect(await theme(page)).toEqual({ shown: 'forest', stored: 'forest' });
     const button = page.getByRole('button', { name: 'Switch to Christmas theme' });
-    await expect(button).toHaveAttribute('title', 'Cycle theme: dark → daylight → rosé → forest → Christmas');
+    await expect(button).toHaveAttribute('title', 'Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas');
     await expect(button).toHaveText('🎄');
     await button.click();
     await expect.poll(() => theme(page)).toEqual({ shown: 'christmas', stored: 'christmas' });
@@ -163,13 +164,13 @@ test.describe('the Christmas look', () => {
     });
     expect(bars).toEqual({ meta: 'rgb(23, 61, 46)', top: 'rgb(23, 61, 46)' });
     themes = await openSettings(page);
-    await expect(themes.getByRole('button')).toHaveText(['Dark', 'Daylight', 'Rosé', 'Forest', 'Christmas', 'Match device']);
+    await expect(themes.locator('button > span:last-child')).toHaveText(['Charcoal', 'Dark', 'Daylight', 'Rosé', 'Forest', 'Christmas', 'Match device']);
     await expect(themes.getByRole('button', { name: 'Christmas' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Christmas can be chosen from 1 November to 31 December');
     await page.keyboard.press('Escape');
-    // the top bar goes on to dark after it
-    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-    await expect.poll(() => theme(page)).toEqual({ shown: 'dark', stored: 'dark' });
+    // the top bar goes on to Charcoal after it
+    await page.getByRole('button', { name: 'Switch to charcoal theme' }).click();
+    await expect.poll(() => theme(page)).toEqual({ shown: 'charcoal', stored: 'charcoal' });
   });
 
   test('goes on by itself in December for a player who never picked a theme, and stays off once switched off', async ({ page }) => {
@@ -220,7 +221,7 @@ test.describe('the Christmas look', () => {
     await page.clock.install({ time: new Date('2026-11-30T23:59:30') });
     await page.goto('/');
     await expect(page.locator('svg.board')).toBeVisible();
-    expect(await theme(page)).toEqual({ shown: 'dark', stored: 'dark' });
+    expect(await theme(page)).toEqual({ shown: 'charcoal', stored: 'charcoal' });
     await page.clock.fastForward(60_000);
     await expect.poll(() => theme(page)).toEqual({ shown: 'christmas', stored: 'christmas' });
   });
@@ -239,7 +240,7 @@ test.describe('the Christmas look', () => {
     await page.clock.fastForward(60_000);
     await expect.poll(() => theme(page)).toEqual({ shown: 'light', stored: 'light' });
     const themes = await openSettings(page);
-    await expect(themes.getByRole('button')).toHaveText(['Dark', 'Daylight', 'Rosé', 'Forest', 'Match device']);
+    await expect(themes.locator('button > span:last-child')).toHaveText(['Charcoal', 'Dark', 'Daylight', 'Rosé', 'Forest', 'Match device']);
     await page.keyboard.press('Escape');
     // a reload on 1 January: still Daylight
     await page.reload();
@@ -265,7 +266,7 @@ test.describe('the Christmas look', () => {
     await expect(themes.getByRole('button', { name: 'Daylight' })).toBeFocused();
   });
 
-  test('a new player’s look on 1 January is the default, dark, after a December of Christmas', async ({ page }) => {
+  test('a new player’s look on 1 January is the default, Charcoal, after a December of Christmas', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.clock.install({ time: noon('2026-12-20') });
     // a game of its own, not a first visit's door: a door wears the Christmas look whatever the theme (advent.spec.ts)
@@ -274,7 +275,7 @@ test.describe('the Christmas look', () => {
     await page.clock.setFixedTime(noon('2027-01-01'));
     await page.reload();
     await expect(page.locator('svg.board')).toBeVisible();
-    await expect.poll(() => theme(page)).toEqual({ shown: 'dark', stored: 'dark' });
+    await expect.poll(() => theme(page)).toEqual({ shown: 'charcoal', stored: 'charcoal' });
   });
 
   test('keeps the shared picture of the board light, as every look does', async ({ page }) => {
@@ -370,15 +371,16 @@ for (const [name, use] of [
       expect(await page.locator('.pause-card h3').evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toContain('data:image/svg+xml');
     });
 
-    test('the six looks of the season fit Settings: every choice inside the dialog, its words a full line', async ({ page }) => {
+    test('the six looks and Match device fit Settings: every choice inside the dialog, its words a full line', async ({ page }) => {
       await page.addInitScript(welcomed);
       await page.clock.install({ time: noon('2026-12-02') });
       await page.goto('/');
       await expect(page.locator('svg.board')).toBeVisible();
       await page.getByRole('button', { name: 'Settings' }).first().click();
+      await page.locator('[data-section="appearance"]').click();
       const fit = () =>
         page.evaluate(() => {
-          const modal = document.querySelector('.modal[role="dialog"]')!.getBoundingClientRect();
+          const modal = document.querySelector('.pref-panel')!.getBoundingClientRect();
           const choices = [...document.querySelectorAll('.theme-choice button')].map((b) => b.getBoundingClientRect());
           const words = document.querySelector('.theme-row .setting-text')!.getBoundingClientRect();
           return {
@@ -387,7 +389,7 @@ for (const [name, use] of [
             wordsFill: words.width > modal.width * 0.75
           };
         });
-      await expect.poll(fit).toEqual({ choices: 6, outside: 0, wordsFill: true });
+      await expect.poll(fit).toEqual({ choices: 7, outside: 0, wordsFill: true });
     });
   });
 }
@@ -848,6 +850,7 @@ test.describe('the Christmas look, its motion and its languages', () => {
       await page.goto(path);
       await expect(page.locator('svg.board')).toBeVisible();
       await page.locator('button.gear').click();
+      await page.locator('[data-section="appearance"]').click();
       const row = page.locator('.modal .theme-choice');
       await expect(row.getByRole('button', { name: label, exact: true })).toBeVisible();
       const misfits = await row.evaluate((seg) => {
