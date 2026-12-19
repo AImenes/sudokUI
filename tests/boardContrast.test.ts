@@ -257,3 +257,15 @@ function tintOn(value: string, under: string): string {
   const { hex, alpha } = rgba(value);
   return over(hex, alpha, under);
 }
+
+describe('Charcoal difficulty labels', () => {
+  for (const level of ['beginner', 'easy', 'medium', 'hard', 'unfair', 'extreme', 'nightmare']) {
+    it(`${level} has a distinct muted pair, with legible text in both styles`, () => {
+      const matches = [...css.matchAll(new RegExp(`\\.level-badge\\.level-${level} \\{ background: (#[a-f0-9]{6}); color: (#[a-f0-9]{6});`, 'g'))];
+      expect(matches).toHaveLength(2);
+      const chroma = (ink: string) => Math.hypot(...linToLab(toLinear(ink)).slice(1));
+      for (const [, paper, ink] of matches) expect(contrast(ink, paper)).toBeGreaterThanOrEqual(4.5);
+      expect(chroma(matches[1][2])).toBeLessThan(chroma(matches[0][2]));
+    });
+  }
+});

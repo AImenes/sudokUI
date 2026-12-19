@@ -61,6 +61,7 @@ const ui: Dictionary = {
   "Auto candidates": "Candidats auto",
   "Fill once": "Remplir une fois",
   "Assist": "Aides",
+  "Each tool counts as help": "Chaque outil compte comme aide",
   "everything in this box counts as help": "tout ce qui est dans ce cadre compte comme aide",
   "Reveals logic": "Révèle la logique",
   "Writes marks for you": "Écrit les notes à votre place",

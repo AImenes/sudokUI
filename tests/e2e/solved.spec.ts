@@ -182,7 +182,7 @@ test.describe('a solved game', () => {
       if (r.method() === 'POST' && r.url().includes('/api/daily/')) sent.push(r.url());
     });
     await open(page, `/daily/${today}`);
-    await expect(page.locator('.zone-title .zone-note')).toHaveText('everything in this box counts as help');
+    await expect(page.locator('.zone-title .zone-note')).toHaveText('Each tool counts as help');
     await solveBoard(page, daily.puzzle);
     const dialog = winScreen(page);
     const send = dialog.getByRole('button', { name: /Send my time and compare/ });

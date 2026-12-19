@@ -345,3 +345,22 @@ test('Hand keeps its system fonts, Kalam and Thin are separate board choices', a
   await page.getByRole('button', { name: 'Use Auto candidates' }).click();
   await expect(page.locator('svg.board text[font-size="23"]').first()).toHaveCSS('font-weight', '400');
 });
+
+test('Smoothened groups all seven tools under one visible warning and keeps both rows reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2027-10-15T12:00:00Z'));
+  await page.goto('/');
+  const tools = page.locator('#assist-buttons');
+  await expect(page.locator('.assist-zone .zone-note')).toHaveText('Each tool counts as help');
+  await expect(tools.locator('button')).toHaveCount(7);
+  await expect(tools.locator('.row-sub')).toHaveCount(0);
+  await expect(tools.locator('.sr-only')).toHaveText(['Reveals logic', 'Writes marks for you']);
+  expect(await tools.locator('button').evaluateAll(buttons => buttons.every(b => b.getBoundingClientRect().height >= 44))).toBe(true);
+  await expect(page.locator('.menu-row')).toBeInViewport({ ratio: 1 });
+  await page.locator('.topbar .gear').click();
+  await page.locator('[data-section="appearance"]').click();
+  await page.locator('.button-choice').getByRole('button', { name: 'Regular' }).click();
+  await page.locator('.pref-done').click();
+  await expect(page.locator('.assist-zone .zone-note')).toHaveText('everything in this box counts as help');
+  await expect(tools.locator('.row-sub')).toHaveText(['Reveals logic', 'Writes marks for you']);
+});

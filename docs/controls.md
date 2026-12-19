@@ -6,6 +6,15 @@ The owner's decisions of 14 December 2026, built in `src/ui/Controls.tsx`,
 The pencil marks' own layout, the two rows of "Corner marks keep their
 place" among it, is in [pencil-marks.md](pencil-marks.md).
 
+## Assist in 2.0
+
+Smoothened keeps a single warning, “Each tool counts as help”. A divider
+separates Check, Hint, Scan, Steps and Chain from Auto candidates and
+Fill once. The two captions remain available to screen readers. Regular
+keeps the visible captions. Both styles keep the first-use confirmation,
+the folded Hint shortcut and the solved-board exception. The phone
+measurements below describe Regular.
+
 ## The edit row: five equal buttons
 
 Undo, Redo, Erase, Swap and Hide marks, on a phone and at a desk. Each

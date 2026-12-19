@@ -168,7 +168,7 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(page.locator('.zone-fold')).toHaveCount(0);
     await expect(page.locator('.assist-zone')).not.toHaveClass(/folded/);
     await expect(page.locator('#assist-buttons').getByRole('button', { name: 'Steps' })).toBeVisible();
-    await expect(page.locator('.assist-zone')).toContainText('everything in this box counts as help');
+    await expect(page.locator('.assist-zone')).toContainText('Each tool counts as help');
     // no "?" in the box's head or in the edit row: what the buttons do is in the help
     await expect(page.locator('.zone-help')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'What the buttons do' })).toHaveCount(0);

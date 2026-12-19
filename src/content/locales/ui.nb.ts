@@ -64,6 +64,7 @@ const ui: Dictionary = {
   "Auto candidates": "Autokandidater",
   "Fill once": "Fyll én gang",
   "Assist": "Hjelp",
+  "Each tool counts as help": "Alle verktøy teller som hjelp",
   "everything in this box counts as help": "alt i denne boksen teller som hjelp",
   "Reveals logic": "Avslører logikk",
   "Writes marks for you": "Skriver notater for deg",

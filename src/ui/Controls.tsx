@@ -315,6 +315,7 @@ export function Controls({
   const keepCandidates = useSettings((s) => s.autoOffMaterialize);
   // "Hide marks": every pencil mark and candidate out of sight, nothing
   // erased (src/state/settings.ts hideMarks; the board draws by it)
+  const smooth = useSettings((s) => s.buttonStyle === 'smooth');
   const hideMarks = useSettings((s) => s.hideMarks);
   const autoOffPromptDone = useSettings((s) => s.autoOffPromptDone);
   useLayoutEffect(() => {
@@ -551,7 +552,7 @@ export function Controls({
               )
             ) : (
               <span className={`zone-note${won ? ' gone' : ''}`} aria-hidden={won || undefined}>
-                {t('everything in this box counts as help')}
+                {smooth ? t('Each tool counts as help') : t('everything in this box counts as help')}
               </span>
             )}
           </span>
@@ -578,7 +579,7 @@ export function Controls({
           )}
         </div>
         <div className="assist-body" id="assist-buttons" hidden={folded}>
-          <span className="row-sub">{t('Reveals logic')}</span>
+          <span className={smooth ? 'sr-only' : 'row-sub'}>{t('Reveals logic')}</span>
           <div className="action-row">
             <button onClick={guarded('Check', check)} title={t('Check values and candidate lists against the solution')}>
               <span className="btn-icon" aria-hidden="true" data-sign="check">✓</span>
@@ -621,7 +622,7 @@ export function Controls({
             </button>
           </div>
 
-          <span className="row-sub">{t('Writes marks for you')}</span>
+          <span className={smooth ? 'sr-only' : 'row-sub'}>{t('Writes marks for you')}</span>
           <div className="action-row candidate-row">
             <button
               className={autoCandidates ? 'toggled' : ''}

@@ -28,11 +28,33 @@
 :root[data-theme='charcoal'] .board { --accent: #f2c776; }
 :root[data-theme='charcoal'] .switch.on .knob { background: var(--bg); }
 :root[data-theme='charcoal'] .switch:not(.on) { background: var(--edge); }
-:root[data-theme='charcoal'] .level-easy { background: #294630; color: #99e6a4; }
-:root[data-theme='charcoal'][data-buttons='smooth'] .level-easy { background: #3d443c; color: #d6dfd1; }
 :root[data-theme='charcoal'] .modal-backdrop { background: #090b09a3; }
 :root[data-theme='charcoal'] .topbar { border-color: var(--edge); }
 :root[data-theme='charcoal'] .mode-btn.active .key-hint { color: var(--on-accent); }
+
+/* Keep the level readable at full opacity. The label, its dot in New
+   and Learn, and its arc on the optional gauge share a hue. */
+:root[data-theme='charcoal'] .level-badge.level-beginner { background: #254643; color: #93e2da; }
+:root[data-theme='charcoal'] .level-badge.level-easy { background: #294630; color: #99e6a4; }
+:root[data-theme='charcoal'] .level-badge.level-medium { background: #3b4725; color: #c9eb84; }
+:root[data-theme='charcoal'] .level-badge.level-hard { background: #51401e; color: #f9d369; }
+:root[data-theme='charcoal'] .level-badge.level-unfair { background: #543721; color: #ffae75; }
+:root[data-theme='charcoal'] .level-badge.level-extreme { background: #542b32; color: #ff9eaa; }
+:root[data-theme='charcoal'] .level-badge.level-nightmare { background: #432e58; color: #d3a7ff; }
+:root[data-theme='charcoal'][data-buttons='smooth'] .level-badge.level-beginner { background: #374440; color: #c6dfda; }
+:root[data-theme='charcoal'][data-buttons='smooth'] .level-badge.level-easy { background: #3d443c; color: #d6dfd1; }
+:root[data-theme='charcoal'][data-buttons='smooth'] .level-badge.level-medium { background: #414437; color: #dedfc7; }
+:root[data-theme='charcoal'][data-buttons='smooth'] .level-badge.level-hard { background: #474234; color: #e4dac1; }
+:root[data-theme='charcoal'][data-buttons='smooth'] .level-badge.level-unfair { background: #4a3c32; color: #e9cfbb; }
+:root[data-theme='charcoal'][data-buttons='smooth'] .level-badge.level-extreme { background: #493738; color: #edc8c6; }
+:root[data-theme='charcoal'][data-buttons='smooth'] .level-badge.level-nightmare { background: #433c4b; color: #e1d0ef; }
+:root[data-theme='charcoal'][data-buttons='smooth'] :is(.new-dialog, .learn-dialog) [data-level='Beginner'] { --dot: #91c5bd; }
+:root[data-theme='charcoal'][data-buttons='smooth'] :is(.new-dialog, .learn-dialog) [data-level='Easy'] { --dot: #a7c59c; }
+:root[data-theme='charcoal'][data-buttons='smooth'] :is(.new-dialog, .learn-dialog) [data-level='Medium'] { --dot: #cdd697; }
+:root[data-theme='charcoal'][data-buttons='smooth'] :is(.new-dialog, .learn-dialog) [data-level='Hard'] { --dot: #e8c18b; }
+:root[data-theme='charcoal'][data-buttons='smooth'] :is(.new-dialog, .learn-dialog) [data-level='Unfair'] { --dot: #de9873; }
+:root[data-theme='charcoal'][data-buttons='smooth'] :is(.new-dialog, .learn-dialog) [data-level='Extreme'] { --dot: #d88383; }
+:root[data-theme='charcoal'][data-buttons='smooth'] :is(.new-dialog, .learn-dialog) [data-level='Nightmare'] { --dot: #be99d8; }
 :root[data-theme='charcoal'] .gauge-arc.level-easy { color: #a7c59c; }
 :root[data-theme='charcoal'] .gauge-arc.level-medium { color: #cdd697; }
 :root[data-theme='charcoal'] .gauge-arc.level-hard { color: #e8c18b; }
