@@ -43,8 +43,8 @@ games alone. The optional rating gauge follows the score where there
 is space and disappears along with a hidden rating.
 
 The board and interface use separate `font` and `appFont` preferences.
-[Local fonts](../src/ui/fonts/) work offline. Hand uses Kalam for the
-large board digits and DM Sans for small marks. Rounded uses Nunito.
+[Local fonts](../src/ui/fonts/) work offline. Hand uses the device’s original
+cursive fonts for both digits and pencil marks. Rounded includes Nunito as a fallback.
 The wordmark keeps its own lettering. Logo changes affect the page and
 the tab. The installed launcher keeps its Charcoal artwork.
 

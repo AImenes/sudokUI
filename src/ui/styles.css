@@ -278,29 +278,14 @@ html {
   font-display: swap;
   unicode-range: U+0030-0039;
 }
-@font-face {
-  font-family: Kalam;
-  src: url('./fonts/kalam-400-digits.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+0030-0039;
-}
-@font-face {
-  font-family: Kalam;
-  src: url('./fonts/kalam-700-digits.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-  unicode-range: U+0030-0039;
-}
-
 :root {
   --font-classic: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-rounded: 'Nunito', ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold',
+  --font-rounded: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito',
     'Varela Round', system-ui, sans-serif;
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia,
     serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-  --font-hand: Kalam, 'Noteworthy', 'Bradley Hand', 'Segoe Print', 'Ink Free', 'Chalkboard SE',
+  --font-hand: 'Noteworthy', 'Bradley Hand', 'Segoe Print', 'Ink Free', 'Chalkboard SE',
     'Comic Sans MS', casual, cursive;
   --font-dm: 'DM Sans', var(--font-classic);
   --font-bitter: Bitter, var(--font-serif);
@@ -352,11 +337,6 @@ html {
 }
 :root[data-font='hand'] {
   --font: var(--font-hand);
-}
-
-/* Handwritten givens and entries, with the same small print as Charcoal. */
-:root[data-font='hand'] .board text:not(.board-digit) {
-  font-family: var(--font-dm);
 }
 
 :root[data-font='rounded'] {
