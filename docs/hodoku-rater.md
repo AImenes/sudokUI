@@ -27,6 +27,8 @@ rater uses none of sudokUI's finders, so a change to the engine cannot
 change it. It is frozen: it is meant to be HoDoKu, not to be improved.
 `tests/raterReplay.test.ts` holds it there.
 
+**Step 3 is done and released as 1.2.0 (19 December 2026).**
+
 **Step 3 started on 19 December 2026**, on the owner's go-ahead (branch
 `claude/hodoku-step3`): the app's level and number come from this rater,
 under HoDoKu's name, one rating for everyone, with no setting for it; hints,
@@ -563,8 +565,8 @@ puzzles.
 | 3.75 | The owner's ask of 19 December 2026: the words say the rating is HoDoKu's, that it does not always match sudokUI's steps, and that sudokUI's own rating will come; links shared before the switch still work | done (below) |
 | 3.76 | A setting for hints and Steps: HoDoKu's techniques first (the default) or all of sudokUI's; the rating unchanged (the owner's decisions of 19 December 2026, evening, below) | done, 19 December (below); docs/engines.md explains it |
 | 3.7 | Saved games and solve-time stats: games keep the rating they were started with; the stats by pick go on | done: a game begun before keeps its figure (tests/e2e/linksAcrossRating.spec.ts); a record stays under the level it was won at |
-| 3.8 | Check, merge, live check | checks done 19 December: the unit tests (3,015 passed), the browser tests (1,131 passed; the 6 that failed, Practice's rows on a phone, fixed, and the 532 tests of the seven specs these changes touch passed again), Settings screenshots in five languages on a phone and a desktop sent to the owner (they caught two layouts, fixed with tests). The merge waits for the owner's word; before Christmas is fine |
-| 3.9 | Release 1.2.0 (the owner's call, 19 December 2026): `package.json` and `package-lock.json` to 1.2.0 (the version Settings shows and clients report to the admin view); an annotated tag `v1.2.0` on the merge commit; a GitHub release with notes on everything since 1.1.0 (German and French): the engine's new finders of step 1, the rating the same for every player, HoDoKu's rating. 1.1.0 was never tagged. The Android app wraps the site (a trusted web activity), so it takes 1.2.0 with no new Play build | on hold, with 3.8 |
+| 3.8 | Check, merge, live check | done 19 December 2026, on the owner's word ("Merge and release 1.2.0"): main (the corner marks choice, merged in first, conflicts resolved and reviewed), the unit tests (3,021 passed on the merge), the browser tests (all passed on the merge), Settings screenshots in five languages sent to the owner. The release notes' checks found How the rating works still saying hints may take an easier way: corrected in five languages before the merge. The live check runs after the push (.github/workflows/live-check.yml) |
+| 3.9 | Release 1.2.0 (the owner's call, 19 December 2026): `package.json` and `package-lock.json` to 1.2.0 (the version Settings shows and clients report to the admin view); an annotated tag `v1.2.0` on the merge commit; a GitHub release with notes on everything since 1.1.0 (German and French): the engine's new finders of step 1, the rating the same for every player, HoDoKu's rating. 1.1.0 was never tagged. The Android app wraps the site (a trusted web activity), so it takes 1.2.0 with no new Play build | done 19 December 2026: version 1.2.0, the tag v1.2.0 on main, a GitHub release whose notes cover 1.1.0 in brief and all since in full, checked for facts and tone before publishing |
 
 ### 3.1: what changes for the stored puzzles (19 December 2026)
 
