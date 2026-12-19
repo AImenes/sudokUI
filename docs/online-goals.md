@@ -298,7 +298,11 @@ stands, never from an order of arrival (the results keep none worth the
 name: no rowid, and a day of arrival rounded to midnight). So two
 answers either side of one new time differ by the count alone. No final
 median at the day's close: it would publish fewer than ten new times
-apart from the last snapshot.
+apart from the last snapshot. The app keeps the answers in its save under
+`summaries` (src/state/dailyStats.ts, version 2) and drops the
+statistics with histograms an older build kept: an older build still
+open in another tab reads that save and finds no `stats` it would take
+for its own.
 
 **Server checks**, all under a millisecond: the final grid equals the
 published solution, elapsed time is at least a floor (for example 0.4 s per
