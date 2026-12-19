@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseGrid } from '../src/engine/board';
 import { countSolutions } from '../src/engine/bruteForce';
-import { ratePuzzle } from '../src/engine/humanSolver';
+import { publishedRating } from '../src/engine/published';
 import { isMinimal, hasSymmetry, fitForLevel, cleanTechniques } from '../src/engine/generator';
 import { LevelPick, pickOf } from '../src/engine/ratings';
 import type { PoolEntry } from '../src/engine/worker';
@@ -36,7 +36,7 @@ describe('seed library', () => {
         // minimal, or with symmetry minimal as pairs (docs/generator.md)
         const symmetry = hasSymmetry(grid, 'rotational') ? 'rotational' : 'none';
         expect(isMinimal(grid, symmetry), `${e.puzzle}: minimal (${symmetry})`).toBe(true);
-        const rating = ratePuzzle(e.puzzle);
+        const rating = publishedRating(e.puzzle);
         expect(rating, 'a valid puzzle').not.toBeNull();
         expect(rating!.solvable, 'solved by techniques alone').toBe(true);
         // filed under its narrowest pick: Extreme's seeds are the Extreme puzzles that are no Nightmare

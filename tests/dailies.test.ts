@@ -35,6 +35,16 @@ import { STATIC_ROUTES } from '../src/content/staticRoutes';
 import { TECHS } from '../src/engine/ratings';
 
 const LIST = dailies as Daily[];
+/**
+ * The last day that kept its puzzle when the dailies took HoDoKu's rating
+ * (docs/hodoku-rater.md, 3.4, the owner's decision of 19 December 2026):
+ * every day of 2026 shows HoDoKu's level and score for the puzzle it was
+ * published with, whatever the level; from 2027 every day is of its band by
+ * HoDoKu's rating, 31 of them with puzzles made afresh for it.
+ */
+const KEPT_UNTIL = '2026-12-31';
+/** the SHA-256 of the puzzles of the days up to KEPT_UNTIL, one after another, as published */
+const KEPT_PUZZLES = '75a0721bee138a026cd94f7da28e701ddbd6e535757d27d43fcac881b9ef9141';
 
 const sha256 = async (text: string) => {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -57,8 +67,10 @@ describe('the published dailies', () => {
     for (const [i, d] of LIST.entries()) {
       const no = i + 1;
       expect(d.puzzle, d.date).toMatch(/^[1-9.]{81}$/);
-      expect(DAILY_BANDS, d.date).toContain(d.level);
-      expect(d.level, d.date).toBe(dailyBand(no));
+      if (d.date > KEPT_UNTIL) {
+        expect(DAILY_BANDS, d.date).toContain(d.level);
+        expect(d.level, d.date).toBe(dailyBand(no));
+      }
       expect(d.score, d.date).toBeGreaterThan(0);
       expect(d.techs.length, d.date).toBeLessThanOrEqual(3);
       for (const t of d.techs) expect(TECHS[t], `${d.date} ${t}`).toBeDefined();
@@ -70,16 +82,31 @@ describe('the published dailies', () => {
   });
 
   it('keep the turn they were published in: the second day of each a gentle Hard, the band once called Tricky', async () => {
-    const { ratePuzzle } = await import('../src/engine/humanSolver');
+    const { publishedRating } = await import('../src/engine/published');
     for (const [i, d] of LIST.entries()) {
-      if (!gentleDaily(i + 1)) continue;
+      if (!gentleDaily(i + 1) || d.date <= KEPT_UNTIL) continue;
       expect(d.level, d.date).toBe('Hard');
-      const r = ratePuzzle(d.puzzle)!;
+      const r = publishedRating(d.puzzle)!;
       expect(r.score, d.date).toBe(d.score);
       expect(r.score, d.date).toBeLessThanOrEqual(1150);
+      // the one Hard-class step is counted on sudokUI's path
       expect(r.steps.filter((s) => TECHS[s.tech].level === 'Hard').length, d.date).toBeLessThanOrEqual(1);
     }
   });
+
+  it("show HoDoKu's level and score, and the days of 2026 the puzzles they were published with", async () => {
+    const { hodokuFigure } = await import('../src/engine/published');
+    for (const d of LIST) expect({ level: d.level, score: d.score }, d.date).toEqual(hodokuFigure(d.puzzle));
+    const kept = LIST.filter((d) => d.date <= KEPT_UNTIL).map((d) => d.puzzle).join('');
+    expect(await sha256(kept)).toBe(KEPT_PUZZLES);
+    // four of them leave the band they were published in
+    expect(LIST.filter((d) => d.date <= KEPT_UNTIL && !DAILY_BANDS.includes(d.level)).map((d) => `${d.date} ${d.level}`)).toEqual([
+      '2026-10-14 Unfair',
+      '2026-11-01 Unfair',
+      '2026-11-11 Unfair',
+      '2026-12-11 Extreme'
+    ]);
+  }, 60_000);
 
   it('find a day, and the number and the day are each other’s inverse', () => {
     expect(findDaily(LIST, DAILY_EPOCH)).toBe(LIST[0]);

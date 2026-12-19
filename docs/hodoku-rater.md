@@ -743,3 +743,60 @@ within a minute:
 The window a level allows an aim comes from where its puzzles' ratings
 lie (`src/content/ratingSpread.json`), measured again with HoDoKu's rating
 for this part.
+
+### 3.4: the stored puzzles re-rated, as decided (19 December 2026)
+
+**The dailies** (`npx vite-node scripts/build-dailies.ts --rerate
+2026-12-31 2027-12-31`, once). Every day in the file shows HoDoKu's level
+and score (231 of the 451 days changed figure). Every day of 2026 keeps
+the puzzle it was published with: `tests/dailies.test.ts` pins the SHA-256
+of those 86 puzzles. No day between the switch and 31 December left its
+band, so whichever day the switch goes live on, nobody's puzzle changes.
+Four days already played leave their band: 14 October (Unfair 1192), 1
+November (Unfair 742), 11 November (Unfair 1754) and 11 December (Extreme
+1946). From 1 January 2027 every day is of its band by HoDoKu's rating:
+the 31 days it put out of their band (all Hard by the engine; three
+Extreme, 28 Unfair) have fresh puzzles, made as a new day is, the first
+on 1 January 2027. `build-dailies.ts` rates with the app's rating from
+now on; a gentle Hard's one Hard-class step is still counted on sudokUI's
+path.
+
+**The advent calendar.** The doors of 2026 keep their puzzles and show
+HoDoKu's figures (`scripts/rerate-stored.ts`): door 24 is Hard 1018.
+Under HoDoKu's figures the doors no longer rise at every door, as they
+did by the engine's:
+
+1: 104, 2: 144, 3: 176, 4: 282, 5: 238, 6: 286, 7: 250, 8: 330, 9: 358,
+10: 404, 11: 514, 12: 510, 13: 548, 14: 596, 15: 500, 16: 626, 17: 530,
+18: 616, 19: Medium 582, 20: Medium 836, 21: Medium 882, 22: Medium 926,
+23: Medium 956, 24: Hard 1018
+
+Doors 5, 7, 12, 15, 17 and 19 are rated lower than the door before (the
+engine had 104 to 998, rising every day). The calendar shows each door's
+level and score, so a player sees it. The owner's to decide whether 2026
+shows these or the figures it was made with; nothing else depends on it.
+
+`scripts/adventDoors.ts` rates a year's doors by the rating it was made
+by (`doorRating`): sudokUI's engine's for 2026 (`ENGINE_RATED_UNTIL`), so
+`tests/adventDoors.test.ts` still makes doors 1 to 3 of 2026 again exactly,
+and HoDoKu's from 2027, whose doors climb by HoDoKu's figures.
+
+**The seeds** (`SEEDS_BEFORE=… npx vite-node scripts/rerate-stored.ts`,
+then `scripts/build-seeds.ts 12 3`). Each seed went to the band HoDoKu's
+rating puts it in, if fit for it, and the bands were topped up to 48 and
+chosen again for variety.
+
+**The practice puzzles.** 316 of 320 kept, with HoDoKu's level and score;
+four are dropped, HoDoKu rating them past the level their technique may
+lead to (`practiceCeiling`), where the worker would not serve them: one
+Unique Rectangle Type 2, two Avoidable Rectangle Type 2 and one Sashimi
+X-Wing. Each of those techniques keeps 10 or 11.
+
+**The share cards.** The example boards of the Hard and the Extreme card
+(`scripts/og-share-cards.ts`) were the engine's Hard and Extreme; HoDoKu
+rates them Unfair 1398 and Hard 1364, so the script now names a Hard 1148
+and an Extreme 2722. The pictures in `public/og/` were rendered on Windows,
+whose Arial this container does not have, so they are left as they were:
+re-render them on the owner's machine with
+`npx vite-node scripts/og-share-cards.ts`. A card shows a level's name and
+an example board, never a figure.

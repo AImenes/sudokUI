@@ -26,10 +26,17 @@
  * level's techniques, is rated higher than the door before, and, when
  * Medium, meets its hardest technique on a board with room in it
  * (fitForLevel), as a served puzzle must.
+ *
+ * A door's level and score are the app's rating, HoDoKu's, from the 2027
+ * calendar on (doorRating; docs/hodoku-rater.md, 3.4, the owner's decision
+ * of 19 December 2026). The doors of 2026 were found by sudokUI's engine's
+ * rating, and are made again by it (tests/adventDoors.test.ts); they keep
+ * their puzzles and show HoDoKu's figure, as every puzzle does.
  */
 import { generatePuzzle, generateFullGrid, fitForLevel } from '../src/engine/generator';
 import { ratePuzzle } from '../src/engine/humanSolver';
 import type { Rating } from '../src/engine/humanSolver';
+import { publishedRating, hodokuFigure } from '../src/engine/published';
 import { parseGrid, gridToString } from '../src/engine/board';
 import { solve, countSolutions } from '../src/engine/bruteForce';
 import { SOLVE_ORDER, LEVELS, TECHS, levelForScore } from '../src/engine/ratings';
@@ -37,6 +44,23 @@ import type { Level, Tech } from '../src/engine/ratings';
 import { ADVENT_DOORS, doorDate, doorTarget } from '../src/content/advent';
 import type { AdventDoor } from '../src/content/advent';
 import { dayToCome, EARLY_DAYS } from '../src/content/dailies';
+
+/** the last year whose doors were found by sudokUI's engine's rating; later years go by HoDoKu's */
+export const ENGINE_RATED_UNTIL = 2026;
+
+/**
+ * The rating a year's doors are found by: HoDoKu's level and score on
+ * sudokUI's path (src/engine/published.ts), or for 2026 sudokUI's engine's
+ * own. With an order and a level, a path of those techniques alone, null
+ * where they do not solve it or the rating is past the level (the climb's).
+ */
+export function doorRating(year: number, puzzle: string, order: Tech[] = SOLVE_ORDER, level?: Level): Rating | null {
+  if (year > ENGINE_RATED_UNTIL && order === SOLVE_ORDER && !level) return publishedRating(puzzle);
+  const path = ratePuzzle(puzzle, order, level ? { maxLevel: level } : undefined);
+  if (!path || year <= ENGINE_RATED_UNTIL) return path;
+  const figure = hodokuFigure(puzzle, level);
+  return figure && { ...path, level: figure.level, score: figure.score };
+}
 
 /** how far from its aim a door may land and still stop the search early */
 export const tolerance = (target: number) => Math.max(5, Math.round(target * 0.01));
@@ -139,7 +163,7 @@ const fitFor = (level: Level, floor: number) => (puzzle: string, r: Rating) =>
  * first fit rating within the tolerance. Every step keeps the solution
  * unique (a clue more never adds one).
  */
-function descend(start: Found, target: number, fit: (puzzle: string, r: Rating) => boolean, rnd: () => number): Found | null {
+function descend(year: number, start: Found, target: number, fit: (puzzle: string, r: Rating) => boolean, rnd: () => number): Found | null {
   const tol = tolerance(target);
   const solution = gridToString(solve(parseGrid(start.puzzle)!)!);
   let cur = start;
@@ -154,7 +178,7 @@ function descend(start: Found, target: number, fit: (puzzle: string, r: Rating) 
     let moved = false;
     for (const cell of empty.slice(0, 12)) {
       const puzzle = cur.puzzle.slice(0, cell) + solution[cell] + cur.puzzle.slice(cell + 1);
-      const rating = ratePuzzle(puzzle, SOLVE_ORDER);
+      const rating = doorRating(year, puzzle);
       if (!rating || !rating.solvable || rating.score < target - tol) continue;
       cur = { puzzle, rating };
       moved = true;
@@ -183,10 +207,10 @@ const orderFor = (level: Level): Tech[] => SOLVE_ORDER.filter((t) => LEVELS.inde
  * (they only ever rule out what cannot be), and its rating is the full
  * catalogue's, whose first techniques they are.
  */
-function climb(aim: number, level: Level, fit: (puzzle: string, r: Rating) => boolean, rnd: () => number): { found: Found | null; steps: number } {
+function climb(year: number, aim: number, level: Level, fit: (puzzle: string, r: Rating) => boolean, rnd: () => number): { found: Found | null; steps: number } {
   const tol = tolerance(aim);
   const order = orderFor(level);
-  const rate = (cells: string[]) => ratePuzzle(cells.join(''), order, { maxLevel: level });
+  const rate = (cells: string[]) => doorRating(year, cells.join(''), order, level);
   const off = (score: number) => Math.abs(score - aim);
   let best: Found | null = null;
   let steps = 0;
@@ -269,7 +293,7 @@ export function makeDoor(year: number, door: number, before: number): { door: Fo
       tries++;
       const grid = generatePuzzle(rnd() < 0.7 ? 'rotational' : 'none');
       const puzzle = gridToString(grid);
-      const rating = ratePuzzle(puzzle, SOLVE_ORDER);
+      const rating = doorRating(year, puzzle);
       if (!rating || !rating.solvable) continue;
       const found = { puzzle, rating };
       if (fit(puzzle, rating)) take(found);
@@ -277,11 +301,11 @@ export function makeDoor(year: number, door: number, before: number): { door: Fo
       // would undo the crux before the singles): brought down
       if (!done() && rating.score > aim + tol && rating.score < aim * 1.6 + 200 && descents < DESCENTS) {
         descents++;
-        take(descend(found, aim, fit, rnd));
+        take(descend(year, found, aim, fit, rnd));
       }
     }
     if (!done()) {
-      const climbed = climb(aim, level, fit, rnd);
+      const climbed = climb(year, aim, level, fit, rnd);
       steps = climbed.steps;
       take(climbed.found);
     }
@@ -292,7 +316,7 @@ export function makeDoor(year: number, door: number, before: number): { door: Fo
   if (!pick) throw new Error(`door ${door}: no ${level} puzzle rated above ${before} found`);
   const { puzzle } = pick;
   // the rating the door publishes is the full catalogue's
-  const rating = ratePuzzle(puzzle, SOLVE_ORDER)!;
+  const rating = doorRating(year, puzzle)!;
   if (!fit(puzzle, rating)) throw new Error(`door ${door}: not fit by the full catalogue`);
   const grid = parseGrid(puzzle)!;
   if (countSolutions(grid, 2) !== 1) throw new Error(`door ${door}: not unique`);

@@ -32,7 +32,8 @@ import { ratePuzzle, findNextStep, applyStep } from '../src/engine/humanSolver';
 import { fitForLevel } from '../src/engine/generator';
 import { LEVELS, LEVEL_MAX_SCORE, TECHS } from '../src/engine/ratings';
 import type { Tech } from '../src/engine/ratings';
-import { SINGLES_REACH, doorAim, doorLevel, makeDoor, tolerance, yearPlan } from '../scripts/adventDoors';
+import { SINGLES_REACH, doorAim, doorLevel, doorRating, makeDoor, tolerance, yearPlan, ENGINE_RATED_UNTIL } from '../scripts/adventDoors';
+import { hodokuFigure } from '../src/engine/published';
 import { API_PATH, sha256Hex } from '../worker/daily';
 
 const doors = doorsFile as AdventDoor[];
@@ -153,6 +154,15 @@ describe('the published doors', () => {
 
   for (const y of YEARS) {
     const year = doors.filter((d) => d.date.startsWith(`${y}-`));
+    /**
+     * the doors as the rating they were found by has them: HoDoKu's from
+     * 2027 (the figure the file shows), sudokUI's engine's for 2026, whose
+     * doors were made by it and show HoDoKu's figure since 19 December 2026
+     */
+    const made = year.map((d) => {
+      const r = doorRating(y, d.puzzle)!;
+      return { ...d, level: r.level, score: r.score };
+    });
 
     it(`of ${y} are 24, one on each day from 1 to 24 December, as the file writes them`, () => {
       expect(year.map((d) => d.door)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
@@ -166,13 +176,14 @@ describe('the published doors', () => {
         const solution = gridToString(solve(grid)!);
         expect(await sha256Hex(solution), `door ${d.door}`).toBe(d.solutionHash);
         expect(JSON.stringify(d)).not.toContain(solution);
-        const r = ratePuzzle(d.puzzle)!;
-        expect(r.solvable, `door ${d.door}`).toBe(true);
-        expect({ door: d.door, score: r.score, level: r.level }).toEqual({ door: d.door, score: d.score, level: d.level });
+        expect(ratePuzzle(d.puzzle)!.solvable, `door ${d.door}`).toBe(true);
+        // the app's rating, HoDoKu's, whichever rating found the door
+        expect({ door: d.door, ...hodokuFigure(d.puzzle) }).toEqual({ door: d.door, score: d.score, level: d.level });
       }
     });
 
     it(`of ${y} climb gently, as decided: each near its target or its share of what singles reach, each rated higher than the one before`, () => {
+      const year = made;
       for (const d of year) {
         const target = doorTarget(d.door);
         const aim = doorAim(d.door);
@@ -202,6 +213,7 @@ describe('the published doors', () => {
     });
 
     it(`of ${y} are Easy behind doors 1 to 18, solved by singles alone, and Medium behind doors 19 to 24, with no technique above Medium`, () => {
+      const year = made;
       const SINGLES: Tech[] = ['FULL_HOUSE', 'NAKED_SINGLE', 'HIDDEN_SINGLE'];
       expect(year.filter((d) => d.level === 'Easy').map((d) => d.door)).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
       expect(year.filter((d) => d.level === 'Medium').map((d) => d.door)).toEqual([19, 20, 21, 22, 23, 24]);
@@ -214,9 +226,10 @@ describe('the published doors', () => {
         if (d.level === 'Easy') {
           expect(used.filter((t) => !SINGLES.includes(t)), where).toEqual([]);
           expect(d.score, where).toBeLessThanOrEqual(LEVEL_MAX_SCORE.Easy);
-          // and the singles by themselves solve it, at the same rating
+          // and the singles by themselves solve it (at the same rating, where the engine's found it)
           const alone = ratePuzzle(d.puzzle, SINGLES)!;
-          expect({ solvable: alone.solvable, score: alone.score }, where).toEqual({ solvable: true, score: d.score });
+          expect(alone.solvable, where).toBe(true);
+          if (y <= ENGINE_RATED_UNTIL) expect(alone.score, where).toBe(d.score);
         } else {
           expect(used.filter((t) => LEVELS.indexOf(TECHS[t].level) > LEVELS.indexOf('Medium')), where).toEqual([]);
           // Medium by a technique, not by its score alone: a pair, a triple or locked candidates is needed
@@ -245,13 +258,14 @@ describe('the published doors', () => {
     });
   }
 
-  it('of 2026 are made again by the seeded search exactly as published', async () => {
+  it('of 2026 are made again by the seeded search exactly as published, by the engine\'s rating they were found by', async () => {
     const year = doors.filter((d) => d.date.startsWith('2026-'));
     for (const door of [1, 2, 3]) {
-      const before = door === 1 ? 0 : year[door - 2].score;
+      const before = door === 1 ? 0 : doorRating(2026, year[door - 2].puzzle)!.score;
       const made = makeDoor(2026, door, before);
       const { solutionHash, ...published } = year[door - 1];
-      expect(made.door).toEqual(published);
+      // the puzzle as published; the figure the file shows is HoDoKu's since 19 December 2026
+      expect({ ...made.door, ...hodokuFigure(made.door.puzzle) }).toEqual(published);
       expect(await sha256Hex(made.solution)).toBe(solutionHash);
     }
   });

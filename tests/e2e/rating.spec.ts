@@ -7,7 +7,7 @@
  * nothing of it, and a daily shows its published rating, with no note. The
  * Washington Post puzzle of November 2026 rates Extreme 3376, HoDoKu's
  * figure (sudokUI's engine rated it Unfair 1322 until 19 December 2026);
- * the daily of 27 October 2026 Hard 1088.
+ * the daily of 27 October 2026 Hard 1138 (1088 by sudokUI's engine).
  */
 
 import { test, expect, Page } from '@playwright/test';
@@ -58,7 +58,7 @@ test('a daily shows its published rating to a player without uniqueness, with no
   await page.goto('/daily/2026-10-27');
   await expect(page.locator('svg.board')).toBeVisible();
   await expect(badge(page)).toHaveText('Hard');
-  await expect(score(page)).toHaveText('1088');
+  await expect(score(page)).toHaveText('1138');
   await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'How this rating is calculated');
 });
 

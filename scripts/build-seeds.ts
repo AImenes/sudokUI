@@ -4,7 +4,8 @@
 // seeded band; the main process then merges them with what is already
 // stored, picks a varied set per band (round robin over the technique
 // that is each puzzle's crux, so no one pattern dominates) and writes the
-// file. tests/seeds.test.ts holds the result to the engine.
+// file. tests/seeds.test.ts holds the result to the app's rating (HoDoKu's level
+// and score, sudokUI's path: src/engine/published.ts, from 19 December 2026).
 //
 //   npx vite-node scripts/build-seeds.ts            all cores, 15 minutes
 //   npx vite-node scripts/build-seeds.ts 40         all cores, 40 minutes
@@ -16,6 +17,7 @@ import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { generatePuzzle, hits } from '../src/engine/generator';
 import { gridToString } from '../src/engine/board';
+import { publishedRating } from '../src/engine/published';
 import { ratePuzzle } from '../src/engine/humanSolver';
 import { Level, TECHS, Tech, pickOf } from '../src/engine/ratings';
 import { toEntry, PoolEntry } from '../src/engine/worker';
@@ -28,7 +30,7 @@ const PER_WORKER = 60;
 
 const load = (file: string): StoredSeeds => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {});
 
-/** the technique of the hardest step: what the puzzle is about */
+/** the technique of the hardest step on sudokUI's path: what the puzzle is about */
 function crux(puzzle: string): Tech {
   const r = ratePuzzle(puzzle)!;
   let best: Tech = 'NAKED_SINGLE';
@@ -49,7 +51,7 @@ if (workerAt >= 0) {
   while (Date.now() < deadline && !full) {
     const grid = generatePuzzle(Math.random() < 0.7 ? 'rotational' : 'none');
     const puzzle = gridToString(grid);
-    const rating = ratePuzzle(puzzle);
+    const rating = publishedRating(puzzle);
     if (!rating || !rating.solvable) continue;
     // filed under its narrowest pick, so Extreme's seeds are the Extreme puzzles that are not Nightmares
     const pick = pickOf(rating.level, rating.score);
@@ -96,7 +98,7 @@ if (workerAt >= 0) {
     const add = (e: PoolEntry) => {
       if (pickOf(e.level, e.score) !== level || seen.has(e.puzzle)) return;
       // what is stored is re-checked: the engine may have moved since
-      const rating = ratePuzzle(e.puzzle);
+      const rating = publishedRating(e.puzzle);
       if (!rating || !hits({ kind: 'level', level }, e.puzzle, rating)) return;
       seen.add(e.puzzle);
       all.push(toEntry({ puzzle: e.puzzle, rating }));

@@ -29,7 +29,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { LEVELS, Level } from '../src/engine/ratings';
-import { ratePuzzle } from '../src/engine/humanSolver';
+import { publishedRating } from '../src/engine/published';
 import { HOME_LANGS } from '../src/content/home';
 import { levelName, ogShareCard } from '../src/content/share';
 import type { Lang } from '../src/state/settings';
@@ -39,14 +39,16 @@ import type { Lang } from '../src/state/settings';
  * symmetric where the generator found one. Checked against the rater on
  * every run: when a rating change moves one of them out of its band, the
  * run stops and asks for another puzzle (scripts/bench-generator.ts, or
- * the seed library for the hardest bands).
+ * the seed library for the hardest bands). The Hard and the Extreme board
+ * changed when the app took HoDoKu's rating (19 December 2026): HoDoKu rates
+ * the old ones Unfair 1398 and Hard 1364.
  */
 const BOARD: Record<Level, string> = {
   Easy: '.95.4...1.18......7..16..8....6..8....37.21....6..5....6..51..3......71.8...9.64.',
   Medium: '.2...8.......9...5..83.6..7...7..2.4..2...9..5.3..9...1..5.37..6...2.......6...9.',
-  Hard: '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...',
+  Hard: '1.2...6....5..1.7.6.4..7.51...3..1...6..9..3...3..6...38.2..7.5.2.5..4....6...2.8',
   Unfair: '..1.....5..9.12..3..5...4......4.5.8.2..6..4.3.4.2......6...8..4..79.6..9.....1..',
-  Extreme: '..1.9.67..7.5....1...4.1....4.......2.8..9..66......8.92...8........2..3..3..542.'
+  Extreme: '.2..8...3....3.7..5.97..8..4..2..97.9.......5.87..9..6..4..23.7..5.9....2...6..4.'
 };
 
 /** the band's colour, as its badge wears it in the app's dark theme (src/ui/styles.css) */
@@ -177,7 +179,7 @@ function pngSize(file: string): [number, number] {
 
 // every board is of its band, today
 for (const level of LEVELS) {
-  const r = ratePuzzle(BOARD[level]);
+  const r = publishedRating(BOARD[level]);
   if (!r || !r.solvable || r.level !== level) {
     throw new Error(`${level}: its board rates ${r ? r.level : 'as unsolvable'} now. Pick another puzzle of the band for BOARD.`);
   }

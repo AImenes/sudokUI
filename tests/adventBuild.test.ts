@@ -20,19 +20,34 @@ import type { AdventDoor } from '../src/content/advent';
 import { doorDate } from '../src/content/season';
 import { parseGrid, gridToString } from '../src/engine/board';
 import { solve } from '../src/engine/bruteForce';
+import { doorRating } from '../scripts/adventDoors';
 
 const doors = published as AdventDoor[];
 const made: number[] = [];
 
-// the search stood in for: the published door, for whatever year is asked
-vi.mock('../scripts/adventDoors', async (original) => ({
-  ...(await original<typeof import('../scripts/adventDoors')>()),
-  makeDoor: (year: number, door: number) => {
-    made.push(door);
-    const { solutionHash: _hash, ...d } = doors.find((x) => x.door === door && x.date.startsWith('2026-'))!;
-    return { door: { ...d, date: doorDate(year, door) }, solution: gridToString(solve(parseGrid(d.puzzle)!)!), tries: 1, descents: 0, steps: 0 };
-  }
-}));
+// the search stood in for: the published door, for whatever year is asked,
+// with the rating it was found by (sudokUI's engine's, whose figures climb
+// door by door as the run checks; the file shows HoDoKu's since 19 December
+// 2026, scripts/adventDoors.ts doorRating)
+vi.mock('../scripts/adventDoors', async (original) => {
+  const real = await original<typeof import('../scripts/adventDoors')>();
+  return {
+    ...real,
+    makeDoor: (year: number, door: number) => {
+      made.push(door);
+      const { solutionHash: _hash, ...d } = doors.find((x) => x.door === door && x.date.startsWith('2026-'))!;
+      const r = real.doorRating(2026, d.puzzle)!;
+      return { door: { ...d, level: r.level, score: r.score, date: doorDate(year, door) }, solution: gridToString(solve(parseGrid(d.puzzle)!)!), tries: 1, descents: 0, steps: 0 };
+    }
+  };
+});
+
+/** the 2026 doors as the stand-in search finds them, with the engine's figures, in a year's dates */
+const found = (year: number) =>
+  doors.map((d) => {
+    const r = doorRating(2026, d.puzzle)!;
+    return { ...d, date: doorDate(year, d.door), level: r.level, score: r.score };
+  });
 
 const write = (list: AdventDoor[]) => `[\n${list.map((d) => '  ' + JSON.stringify(d)).join(',\n')}\n]\n`;
 /** the 2026 doors as an earlier run might have left them: other puzzles' ratings, and a year after them */
@@ -83,7 +98,7 @@ describe('scripts/build-advent.ts', () => {
     await run(['2026', '--replace'], '2026-11-29T23:00:00Z');
     expect(made).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
     // the year's doors are the new ones, each with its solution's hash; 2027 stays as it was, after them
-    expect(read()).toBe(write([...doors, ...next]));
+    expect(read()).toBe(write([...found(2026), ...next]));
   });
 
   it('refuses to replace a year whose first door’s day has come, anywhere: the file stays as it was', async () => {
@@ -99,6 +114,6 @@ describe('scripts/build-advent.ts', () => {
     writeFileSync(file, write(doors));
     await run(['2027'], '2026-12-10T12:00:00Z');
     expect(made).toHaveLength(24);
-    expect(read()).toBe(write([...doors, ...next]));
+    expect(read()).toBe(write([...doors, ...found(2027)]));
   });
 });

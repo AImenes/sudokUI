@@ -14,13 +14,26 @@
  * (Medium, a gentle Hard, Hard: dailyBand, gentleDaily), each puzzle is generated afresh,
  * checked to have one solution and to rate in its band today, and stored
  * with its band, score, the techniques worth naming and the SHA-256 of
- * its solution, never the solution itself.
+ * its solution, never the solution itself. A day's level and score are the
+ * app's rating, HoDoKu's (src/engine/published.ts, from 19 December 2026);
+ * the techniques and the gentle Hard's one Hard-class step are read on
+ * sudokUI's path.
+ *
+ * Once, for the switch to HoDoKu's rating (docs/hodoku-rater.md, 3.4, the
+ * owner's decision of 19 December 2026):
+ *
+ *   npx vite-node scripts/build-dailies.ts --rerate 2026-12-21 [YYYY-MM-DD]
+ *
+ * gives every day already in the file HoDoKu's level and score; a day up to
+ * the date given keeps its puzzle whatever its level (it may have been
+ * played), and a later day whose puzzle is out of its band by HoDoKu's
+ * rating gets a fresh one, as a new day would. Nobody has played those.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { generateFor, hasSymmetry } from '../src/engine/generator';
-import { ratePuzzle } from '../src/engine/humanSolver';
+import { publishedRating, hodokuFigure } from '../src/engine/published';
 import { parseGrid, gridToString } from '../src/engine/board';
 import { solve, countSolutions } from '../src/engine/bruteForce';
 import { techsWorthNaming } from '../src/content/share';
@@ -30,7 +43,13 @@ import type { Rating } from '../src/engine/humanSolver';
 
 const FILE = join(process.cwd(), 'src', 'content', 'dailies.json');
 
-const until = process.argv[2] ?? (() => {
+const args = process.argv.slice(2);
+const rerateAt = args.indexOf('--rerate');
+/** with --rerate: the last day that keeps its puzzle whatever HoDoKu rates it */
+const keptUntil = rerateAt >= 0 ? args.splice(rerateAt, 2)[1] : null;
+if (keptUntil !== null && !dailyNumber(keptUntil)) throw new Error('--rerate: the last day kept, as YYYY-MM-DD');
+
+const until = args[0] ?? (() => {
   const d = new Date();
   d.setFullYear(d.getFullYear() + 1);
   return localDateKey(d);
@@ -43,8 +62,11 @@ const byDate = new Map(existing.map((d) => [d.date, d]));
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
-/** a gentle Hard puzzle, the band once called Tricky: a score up to 1150 and at most one Hard-class step */
+/** a gentle Hard puzzle, the band once called Tricky: a score up to 1150 and at most one Hard-class step (on sudokUI's path) */
 const gentle = (r: Rating) => r.score <= 1150 && r.steps.filter((s) => TECHS[s.tech].level === 'Hard').length <= 1;
+
+/** whether a rated puzzle is what the day's turn asks for */
+const inBand = (no: number, r: Rating) => r.solvable && r.level === dailyBand(no) && (!gentleDaily(no) || gentle(r));
 
 /** a fresh puzzle of the band: one solution, rated in the band today, symmetric when the generator finds one in time */
 function makeDaily(date: string, no: number): Daily {
@@ -54,9 +76,8 @@ function makeDaily(date: string, no: number): Daily {
     if (!g) continue;
     const grid = parseGrid(g.puzzle)!;
     if (countSolutions(grid, 2) !== 1) continue;
-    const rating = ratePuzzle(g.puzzle);
-    if (!rating || !rating.solvable || rating.level !== level) continue;
-    if (gentleDaily(no) && !gentle(rating)) continue;
+    const rating = publishedRating(g.puzzle);
+    if (!rating || !inBand(no, rating)) continue;
     // the first ten tries hold out for symmetry, the rest take what comes
     if (attempt < 10 && !hasSymmetry(grid, 'rotational')) continue;
     const solution = gridToString(solve(grid)!);
@@ -74,6 +95,26 @@ function makeDaily(date: string, no: number): Daily {
 
 let added = 0;
 const started = Date.now();
+
+if (keptUntil !== null) {
+  let relabelled = 0;
+  let replaced = 0;
+  for (const [date, day] of byDate) {
+    const no = dailyNumber(date)!;
+    const rating = publishedRating(day.puzzle)!;
+    if (date > keptUntil && !inBand(no, rating)) {
+      const fresh = makeDaily(date, no);
+      console.log(`${date}: ${day.level} ${day.score} by sudokUI's engine, ${rating.level} ${rating.score} by HoDoKu's: a fresh ${fresh.level} ${fresh.score}`);
+      byDate.set(date, fresh);
+      replaced++;
+      continue;
+    }
+    const figure = hodokuFigure(day.puzzle)!;
+    if (figure.level !== day.level || figure.score !== day.score) relabelled++;
+    byDate.set(date, { ...day, level: figure.level, score: figure.score });
+  }
+  console.log(`--rerate: ${relabelled} days relabelled with HoDoKu's figure, ${replaced} out of their band after ${keptUntil} replaced`);
+}
 for (let no = 1; no <= lastNo; no++) {
   const date = dailyDate(no);
   if (byDate.has(date)) continue;

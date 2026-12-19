@@ -1,7 +1,10 @@
-// Re-rates the stored practice puzzles and seeds with the engine as it now
-// is, after a change to a finder (docs/hodoku-comparison-2026-12.md). A
-// practice puzzle that no longer needs its technique cleanly, or a seed no
-// longer in its band (or no longer fit for it), is dropped. Any other
+// Re-rates the stored practice puzzles and seeds as the app now rates them
+// (HoDoKu's level and score, sudokUI's path: src/engine/published.ts),
+// after a change to a finder (docs/hodoku-comparison-2026-12.md) or to the
+// rating (docs/hodoku-rater.md, 3.4). A practice puzzle that no longer
+// needs its technique cleanly, or is past the level its technique may lead
+// to (practiceCeiling), or a seed no longer in its band (or no longer fit
+// for it), is dropped. Any other
 // entry keeps its place, with its score, level, techniques and fit as the
 // engine now gives them. Each file keeps the fields it stores.
 // tests/practicePuzzles.test.ts and tests/seeds.test.ts hold the result.
@@ -10,8 +13,8 @@
 //   npx vite-node scripts/rerate-stored.ts
 //   SEEDS_BEFORE=<the seeds file before> npx vite-node scripts/rerate-stored.ts   also moves seeds across bands
 import { readFileSync, writeFileSync } from 'node:fs';
-import { ratePuzzle } from '../src/engine/humanSolver';
-import { cleanTechniques, hits } from '../src/engine/generator';
+import { publishedRating, hodokuFigure } from '../src/engine/published';
+import { hits } from '../src/engine/generator';
 import { LevelPick, Tech, pickOf } from '../src/engine/ratings';
 import { SEEDS_PER_LEVEL } from '../src/content/seeds';
 import { toEntry, PoolEntry } from '../src/engine/worker';
@@ -22,7 +25,7 @@ const SEEDS = 'src/content/seeds.json';
 
 /** the engine's entry, with only the fields the stored one has */
 function fresh(old: PoolEntry): PoolEntry | null {
-  const rating = ratePuzzle(old.puzzle);
+  const rating = publishedRating(old.puzzle);
   if (!rating) return null;
   const now = toEntry({ puzzle: old.puzzle, rating }) as unknown as Record<string, unknown>;
   const out: Record<string, unknown> = {};
@@ -51,12 +54,9 @@ function rerate(file: string, keep: (key: string, e: PoolEntry) => boolean): voi
   writeFileSync(file, JSON.stringify(stored, null, 1) + '\n');
 }
 
-rerate(PRACTICE, (tech, e) => {
-  const rating = ratePuzzle(e.puzzle)!;
-  return rating.solvable && cleanTechniques(rating).includes(tech as Tech);
-});
+rerate(PRACTICE, (tech, e) => hits({ kind: 'tech', tech: tech as Tech }, e.puzzle, publishedRating(e.puzzle)!));
 // a seed belongs to the narrowest pick its rating answers (seeds.test.ts), as build-seeds.ts keeps them
-const seedFits = (band: string, e: PoolEntry) => pickOf(e.level, e.score) === band && hits({ kind: 'level', level: band as LevelPick }, e.puzzle, ratePuzzle(e.puzzle)!);
+const seedFits = (band: string, e: PoolEntry) => pickOf(e.level, e.score) === band && hits({ kind: 'level', level: band as LevelPick }, e.puzzle, publishedRating(e.puzzle)!);
 rerate(SEEDS, seedFits);
 // a seed that moved to another seeded band joins it, if that band has room
 {
@@ -74,4 +74,23 @@ rerate(SEEDS, seedFits);
       console.log(`${SEEDS} ${band}: joined by ${e.puzzle} (${e.score})`);
     }
   writeFileSync(SEEDS, JSON.stringify(stored, null, 1) + '\n');
+}
+
+// the advent doors keep their puzzles, a published door being a promise, and
+// show the app's rating of them (HoDoKu's: the owner's decision of 19
+// December 2026, docs/hodoku-rater.md 3.4; the doors of 2026 were found by
+// sudokUI's engine's, scripts/adventDoors.ts)
+{
+  const ADVENT = 'src/content/advent.json';
+  const doors: { door: number; date: string; puzzle: string; level: string; score: number }[] = JSON.parse(readFileSync(ADVENT, 'utf8'));
+  let relabelled = 0;
+  const out = doors.map((d) => {
+    const f = hodokuFigure(d.puzzle)!;
+    if (f.level === d.level && f.score === d.score) return d;
+    relabelled++;
+    console.log(`${ADVENT} ${d.date}: ${d.level} ${d.score} -> ${f.level} ${f.score}`);
+    return { ...d, level: f.level, score: f.score };
+  });
+  // one line per door, as scripts/build-advent.ts writes the file
+  if (relabelled) writeFileSync(ADVENT, `[\n${out.map((d) => '  ' + JSON.stringify(d)).join(',\n')}\n]\n`);
 }

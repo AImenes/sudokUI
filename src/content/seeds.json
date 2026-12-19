@@ -1,6 +1,19 @@
 {
  "Unfair": [
   {
+   "puzzle": "1....9..7...27.34..3..6....92........6.854.9........74....8..6..98.27...5..9....8",
+   "score": 646,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "WXYZ_WING",
+    "FINNED_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
    "puzzle": ".12..4..3...5.....3.....7.88..2..5..16..5..82..5..6..97.9.....5.....8...6..4..83.",
    "score": 756,
    "level": "Unfair",
@@ -11,6 +24,32 @@
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
     "SASHIMI_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".4.8...52.......87.35.2.1..6..5.......2.8.9.......4..3..6.1.89.59.......71...8.3.",
+   "score": 786,
+   "level": "Unfair",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_TRIPLE",
+    "WXYZ_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".61.3.8....56.1..323..9....3..1..79..5...9.2.....2...518...7.....6...98.....1....",
+   "score": 816,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "WXYZ_WING",
+    "FINNED_SWORDFISH"
    ],
    "fit": true
   },
@@ -29,48 +68,19 @@
    "fit": true
   },
   {
-   "puzzle": "1....9..7...27.34..3..6....92........6.854.9........74....8..6..98.27...5..9....8",
-   "score": 836,
+   "puzzle": "......4.7..8..4.6..943..1....75...9.9...6...4.1...27....3..695..4.2..3..5.1......",
+   "score": 876,
    "level": "Unfair",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "WXYZ_WING",
-    "FINNED_SWORDFISH"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "8....945.9.1.2..8.....3...9..94........796........18..6...4.....9..6.3.4.349....2",
-   "score": 896,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
-    "CHUTE_REMOTE_PAIR",
-    "SASHIMI_SWORDFISH"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".......3.13.7...8.....8.4.252.9..6.....3.5.....8..1.933.9.1.....5...7.18.8.......",
-   "score": 910,
-   "level": "Unfair",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "FINNED_X_WING",
-    "FINNED_SWORDFISH"
+    "WXYZ_WING"
    ],
    "fit": true
   },
   {
    "puzzle": "9..86....3......9..784..2....6.4.5...9..5..8...3.1.7....5..716..8......4....34..7",
-   "score": 916,
+   "score": 886,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
@@ -85,23 +95,22 @@
    "fit": true
   },
   {
-   "puzzle": "34..9...7.........7.6.314..69.......47..52.........1.8....1..3...75...9..85..9...",
-   "score": 924,
+   "puzzle": "8....945.9.1.2..8.....3...9..94........796........18..6...4.....9..6.3.4.349....2",
+   "score": 916,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
-    "LOCKED_PAIR",
     "LOCKED_CANDIDATES_2",
     "NAKED_PAIR",
     "CHUTE_REMOTE_PAIR",
-    "MEDUSA_3D"
+    "SASHIMI_SWORDFISH"
    ],
    "fit": true
   },
   {
    "puzzle": ".63.8......4.92....9.7.6.2.......384........2..6..5..9.7...9.4...1..48......2.7.5",
-   "score": 940,
+   "score": 950,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
@@ -115,36 +124,12 @@
   },
   {
    "puzzle": "..4..7..8.5.9...4.7...6.1.3.....4.7.2...7...9.6.5.....8.6.1...4.3...6.1.1..2..8..",
-   "score": 972,
+   "score": 976,
    "level": "Unfair",
    "techs": [
     "HIDDEN_SINGLE",
     "FINNED_X_WING",
     "NICE_LOOP"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".2.9..5.....6.34..3.7......7.9..........9.768....48...9.1.3..2....1....6.46...1.5",
-   "score": 1196,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NICE_LOOP"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".61.3.8....56.1..323..9....3..1..79..5...9.2.....2...518...7.....6...98.....1....",
-   "score": 1026,
-   "level": "Unfair",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "WXYZ_WING",
-    "FINNED_SWORDFISH"
    ],
    "fit": true
   },
@@ -162,7 +147,7 @@
   },
   {
    "puzzle": ".4...216....47.8..81......5....47...9.......4...19....3......28..8.53....946...7.",
-   "score": 1096,
+   "score": 1110,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
@@ -190,111 +175,66 @@
    "fit": true
   },
   {
-   "puzzle": "..32.....29...8.....5.....1.786...5.6..9....4.....47.......18.....72.49..6..4....",
-   "score": 1378,
+   "puzzle": ".1....47...6..41.22..9....563..5.......4.9.......6..474....6..91.27..5...69....1.",
+   "score": 1182,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_TRIPLE",
-    "UNIQUENESS_1",
-    "UNIQUENESS_3",
-    "SUE_DE_COQ",
-    "MEDUSA_3D"
+    "SKYSCRAPER",
+    "WXYZ_WING",
+    "NICE_LOOP"
    ],
    "fit": true
   },
   {
-   "puzzle": ".8.46.2..56.......7....2.9.....1...7..17.96..8...2.....9.5....2.......68..5.46.1.",
-   "score": 1170,
-   "level": "Unfair",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_TRIPLE",
-    "CHUTE_REMOTE_PAIR",
-    "TWO_STRING_KITE",
-    "MEDUSA_3D"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".9..2...181.4....22..8...4......7.8...9.1.7...7.2......3...2..99....6.277...3..5.",
-   "score": 1352,
+   "puzzle": "..24..8.........736...1.....1.3..28.37..68....8...5..6.5.......8.7....2.......14.",
+   "score": 1198,
    "level": "Unfair",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "HIDDEN_PAIR",
-    "SKYSCRAPER",
     "WXYZ_WING",
-    "NICE_LOOP"
+    "UNIQUENESS_6"
    ],
    "fit": true
   },
   {
-   "puzzle": "..6...9.58.....6.....796.8..7923.....3..6..2.....7436..6.328.....8.....63.5...2..",
-   "score": 1368,
+   "puzzle": "....3..2.....9.54846......9.3.97.8.....5.3.....6.41.5.9......83783.5.....4..8....",
+   "score": 1232,
    "level": "Unfair",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "NAKED_TRIPLE",
-    "EMPTY_RECTANGLE",
-    "FINNED_SWORDFISH",
-    "XY_CHAIN"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".1....47...6..41.22..9....563..5.......4.9.......6..474....6..91.27..5...69....1.",
-   "score": 1368,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "SKYSCRAPER",
+    "HIDDEN_PAIR",
+    "W_WING",
     "WXYZ_WING",
-    "NICE_LOOP"
+    "FINNED_SWORDFISH",
+    "X_CHAIN"
    ],
    "fit": true
   },
   {
-   "puzzle": "......62......24.5...4.8.1...3.815....47.68....854.1...8.2.5...7.63......39......",
-   "score": 1382,
+   "puzzle": "34..9...7.........7.6.314..69.......47..52.........1.8....1..3...75...9..85..9...",
+   "score": 1234,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_PAIR",
-    "LOCKED_CANDIDATES_1",
-    "HIDDEN_QUADRUPLE",
-    "MEDUSA_3D",
-    "XY_CHAIN"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "3...8.4...5..7...9.9....3...356.8...8....5..6.6.......51.....3....814...9..7...24",
-   "score": 1390,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
-    "NAKED_TRIPLE",
-    "HIDDEN_RECTANGLE",
-    "XY_CHAIN"
+    "NAKED_PAIR",
+    "CHUTE_REMOTE_PAIR",
+    "MEDUSA_3D"
    ],
    "fit": true
   },
   {
    "puzzle": ".26..8...5.......77..5.4..3.7..........2.58.6....134...6.1.2....1..5.3..9.73...4.",
-   "score": 1728,
+   "score": 1306,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
@@ -310,22 +250,23 @@
    "fit": true
   },
   {
-   "puzzle": ".....71..72..9.....6..8.....42.3.85..9.6..3.......5.92....43......25.....837.....",
-   "score": 1464,
+   "puzzle": "...3.95.724..5...6......8...59.4......8..........71.6....5..7...6..9..2..3.......",
+   "score": 1306,
    "level": "Unfair",
    "techs": [
+    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
     "NAKED_PAIR",
-    "HIDDEN_PAIR",
-    "WXYZ_WING",
-    "HIDDEN_RECTANGLE",
-    "MEDUSA_3D"
+    "XY_WING",
+    "EXTENDED_RECTANGLE"
    ],
    "fit": true
   },
   {
    "puzzle": "..782...64.....27...8...14..7....351............6.57.......7...1954.8....6.5...1.",
-   "score": 1790,
+   "score": 1360,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
@@ -339,39 +280,159 @@
    "fit": true
   },
   {
-   "puzzle": "8.....7.2.1.9..6......6...8.35.4....6..3.......81.7...4....8.5..6.......7....1.3.",
-   "score": 1572,
+   "puzzle": ".1.8...45...2.51...389...7.4......2.6.......7.7......9.6...278...57.6...18...9.6.",
+   "score": 1372,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_PAIR",
+    "CHUTE_REMOTE_PAIR"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..6...9.58.....6.....796.8..7923.....3..6..2.....7436..6.328.....8.....63.5...2..",
+   "score": 1398,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_TRIPLE",
+    "EMPTY_RECTANGLE",
+    "FINNED_SWORDFISH",
+    "XY_CHAIN"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "......62......24.5...4.8.1...3.815....47.68....854.1...8.2.5...7.63......39......",
+   "score": 1402,
+   "level": "Unfair",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_PAIR",
+    "LOCKED_CANDIDATES_1",
+    "HIDDEN_QUADRUPLE",
+    "MEDUSA_3D",
+    "XY_CHAIN"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".7..4...8..81..........26.9..1.8.7.2..32..5......64...35...68....9.........7.32..",
+   "score": 1504,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_TRIPLE",
+    "XYZ_WING",
+    "WXYZ_WING",
+    "UNIQUENESS_1",
+    "HIDDEN_RECTANGLE",
+    "SUE_DE_COQ"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "2....37..1.........4.6.5.1....9.6..773...1..9..9...4...7..8.9.5......3.64......2.",
+   "score": 1544,
+   "level": "Unfair",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "HIDDEN_TRIPLE",
+    "WXYZ_WING",
+    "SUE_DE_COQ",
+    "AIC"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".....4...1.....26.2.4.3.8..56.......492....1.......63...93.........8.4...8...7..9",
+   "score": 1562,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_PAIR",
+    "NAKED_TRIPLE",
+    "TURBOT_FISH",
+    "UNIQUENESS_4",
+    "MEDUSA_3D"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "...7...84.6...9.......52...9.....1...3..9....2....58.....5.1.....6.7.93...5.86.4.",
+   "score": 1608,
+   "level": "Unfair",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "TWO_STRING_KITE",
+    "WXYZ_WING",
+    "UNIQUENESS_1",
+    "UNIQUENESS_4"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..5.82.1...2......1.85..6.9....3...7...6.7...4...2....6.4..97.5......9...2.74.1..",
+   "score": 1610,
+   "level": "Unfair",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_PAIR",
+    "X_WING",
+    "WXYZ_WING",
+    "UNIQUENESS_4",
+    "UNIQUENESS_6"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".....3..59..17.8...1.58.7...35..9..47..........82.7........1.49...6..2...4....5..",
+   "score": 1614,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
-    "NAKED_TRIPLE",
-    "AIC"
+    "X_WING",
+    "SKYSCRAPER",
+    "W_WING",
+    "UNIQUENESS_4"
    ],
    "fit": true
   },
   {
-   "puzzle": ".8.5.6........817..3.9...8..71...2....9...5....3...84..6...5.1..926........3.4.9.",
-   "score": 1606,
+   "puzzle": "..28.3.5.439..2.......6....9....8.4.8.......7.4.3....5....8.......4..581.5.7.92..",
+   "score": 1620,
    "level": "Unfair",
    "techs": [
+    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "TURBOT_FISH",
-    "XYZ_WING",
-    "WXYZ_WING",
-    "UNIQUENESS_1",
-    "UNIQUENESS_3"
+    "NAKED_PAIR",
+    "XY_WING",
+    "SASHIMI_SWORDFISH"
    ],
    "fit": true
   },
   {
    "puzzle": "6....4......3..79.3...9.4.2.6...59...2.....4...76...5.8.6.1...9.39..6......7....5",
-   "score": 1610,
+   "score": 1630,
    "level": "Unfair",
    "techs": [
     "HIDDEN_SINGLE",
@@ -383,56 +444,23 @@
    "fit": true
   },
   {
-   "puzzle": "5.8...37.....8.6...3..5.8......94.2..6.2.8.4..9.31......4.6..3...1.2.....29...4.1",
-   "score": 1612,
+   "puzzle": ".......2.1.98.6..763.7........27.9...683.947...5.68........7.388..1.37.4.7.......",
+   "score": 1654,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "CHUTE_REMOTE_PAIR",
-    "UNIQUENESS_1",
-    "UNIQUENESS_4",
+    "XYZ_WING",
+    "WXYZ_WING",
+    "HIDDEN_RECTANGLE",
     "FINNED_X_WING"
    ],
    "fit": true
   },
   {
-   "puzzle": "..2...46...4.25....3......5.1..389....95.63....621..8.9......3....89.6...25...1..",
-   "score": 1612,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "TWO_STRING_KITE",
-    "W_WING",
-    "WXYZ_WING",
-    "UNIQUENESS_1"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..5..78.6...3..4...8.65.....3...8..95...4...71..2...4.....29.1...7..3...2.17..9..",
-   "score": 1616,
-   "level": "Unfair",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "NAKED_TRIPLE",
-    "SKYSCRAPER",
-    "TWO_STRING_KITE",
-    "XY_WING",
-    "WXYZ_WING"
-   ],
-   "fit": true
-  },
-  {
    "puzzle": ".4.......9.7.426..8.1..5...5...842...9.....1...891...6...4..1.9..462.5.8.......6.",
-   "score": 1622,
+   "score": 1662,
    "level": "Unfair",
    "techs": [
     "HIDDEN_SINGLE",
@@ -447,23 +475,24 @@
    "fit": true
   },
   {
-   "puzzle": ".68..7.......8.7..25..4...9.......5.9...1..8..4..9...3....71....216.....4.......8",
-   "score": 1652,
+   "puzzle": "5.8...37.....8.6...3..5.8......94.2..6.2.8.4..9.31......4.6..3...1.2.....29...4.1",
+   "score": 1662,
    "level": "Unfair",
    "techs": [
+    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
-    "NAKED_TRIPLE",
-    "SKYSCRAPER",
-    "TWO_STRING_KITE",
-    "WXYZ_WING"
+    "CHUTE_REMOTE_PAIR",
+    "UNIQUENESS_1",
+    "UNIQUENESS_4",
+    "FINNED_X_WING"
    ],
    "fit": true
   },
   {
    "puzzle": ".......1..69...8...5.8...9.....4.92.4..1.36..5..7....19.82.......6.15....3.4.....",
-   "score": 1664,
+   "score": 1674,
    "level": "Unfair",
    "techs": [
     "HIDDEN_SINGLE",
@@ -478,91 +507,35 @@
    "fit": true
   },
   {
-   "puzzle": "...936..2.....8..7..5...83..3..4....1.7...4.6....9..2..28...1..4..5.....9..861...",
-   "score": 1666,
+   "puzzle": "86..2.....9..4....2..8...74.....5..271............615...816.........9..3....7...9",
+   "score": 1692,
    "level": "Unfair",
    "techs": [
-    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "SKYSCRAPER",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_PAIR",
+    "REMOTE_PAIR",
     "TURBOT_FISH",
-    "XY_WING"
+    "XY_WING",
+    "UNIQUENESS_1"
    ],
    "fit": true
   },
   {
-   "puzzle": ".1..7....52...3......962...1....426.....1.8.3..3..6......7..61.......9.729..4....",
-   "score": 1674,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "XYZ_WING",
-    "WXYZ_WING",
-    "HIDDEN_RECTANGLE"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..5......42..........6..1.4..94.1.....2....6....5.37...5.9.8...3..14...6.1....4..",
-   "score": 1682,
-   "level": "Unfair",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "WXYZ_WING"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "6...4....8.45..2...2.....9.3...2..4.7.8.6.3.1.9..1...8.4.....5...5..17.2....5...3",
-   "score": 1696,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "TWO_STRING_KITE",
-    "WXYZ_WING",
-    "SUE_DE_COQ"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..41.........2.68.52.....4.8..23..5.3..6.9..8.4..51..2.7.....39.63.8.........48..",
-   "score": 1318,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
-    "UNIQUENESS_1",
-    "SUE_DE_COQ",
-    "NICE_LOOP"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".579...3..4...5...3.1....4..6.2....8...8...9.9.....5......67.5.5.4....19.2..9....",
+   "puzzle": ".1.....29...4..15....92.3....5....83.6.7.........3..64..3.8.2.6.5..9......1..2...",
    "score": 1714,
    "level": "Unfair",
    "techs": [
-    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
+    "LOCKED_PAIR",
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
-    "EMPTY_RECTANGLE",
-    "XY_WING",
-    "WXYZ_WING",
-    "UNIQUENESS_3"
+    "NAKED_PAIR",
+    "TWO_STRING_KITE",
+    "TURBOT_FISH",
+    "HIDDEN_RECTANGLE",
+    "MULTI_COLORS"
    ],
    "fit": true
   },
@@ -581,65 +554,91 @@
    "fit": true
   },
   {
-   "puzzle": ".64..3..5....2..9.39.1.7..4...9....74...3...26....4...9..3.8.51.3..1....1..7..23.",
-   "score": 1734,
+   "puzzle": "6.9.2....7.......4...7..2.5.759.231...........3.145.....65......1..83.5.....9.1..",
+   "score": 1730,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "EMPTY_RECTANGLE",
+    "HIDDEN_PAIR",
+    "XYZ_WING",
     "WXYZ_WING",
-    "AIC",
-    "GROUPED_NICE_LOOP"
+    "UNIQUENESS_3"
    ],
    "fit": true
   },
   {
-   "puzzle": "86..2.....9..4....2..8...74.....5..271............615...816.........9..3....7...9",
-   "score": 1752,
+   "puzzle": "..6.79..2...6..7.....4.2.9.37..8....8.4...9.5....2..47.6.8.1.....3..5...5..79.3..",
+   "score": 1742,
    "level": "Unfair",
    "techs": [
+    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
     "NAKED_PAIR",
-    "REMOTE_PAIR",
-    "TURBOT_FISH",
+    "CHUTE_REMOTE_PAIR",
+    "TWO_STRING_KITE",
     "XY_WING",
+    "XYZ_WING",
+    "WXYZ_WING",
     "UNIQUENESS_1"
    ],
    "fit": true
   },
   {
-   "puzzle": ".......5.5.3.....67.....98....8...7....96.....4...1...4.......3..85231...1.67...8",
-   "score": 1758,
+   "puzzle": "5..4...2.1..7......2.1..3...52.3..1.4.......5.1..5.49...7..6.4......2..3.3...1..6",
+   "score": 1750,
    "level": "Unfair",
    "techs": [
-    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "WXYZ_WING",
-    "UNIQUENESS_1",
-    "HIDDEN_RECTANGLE",
-    "FINNED_X_WING"
+    "X_WING",
+    "TWO_STRING_KITE",
+    "W_WING",
+    "XYZ_WING"
    ],
    "fit": true
   },
   {
-   "puzzle": "...3.95.724..5...6......8...59.4......8..........71.6....5..7...6..9..2..3.......",
-   "score": 1766,
+   "puzzle": "...5..1.8.349...2...9.2......8..4.5.........317........6..7........5...6..3..8..4",
+   "score": 1756,
    "level": "Unfair",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
+    "LOCKED_PAIR",
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
+    "WXYZ_WING",
+    "HIDDEN_RECTANGLE"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..39..4.5...5.....85...3......6...1...9.....6....8..439.4.......2....3613...7..2.",
+   "score": 1768,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_TRIPLE",
+    "SKYSCRAPER"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "3..9..6......6....89.2.3.4.....94.8..7...63....1....7...3....15....4....4....19..",
+   "score": 1768,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "HIDDEN_PAIR",
+    "SKYSCRAPER",
+    "TWO_STRING_KITE",
     "XY_WING",
-    "EXTENDED_RECTANGLE"
+    "XYZ_WING"
    ],
    "fit": true
   },
@@ -658,9 +657,70 @@
    "fit": true
   },
   {
-   "puzzle": "15..8...4.9.54..1....3....98.....9.3....1....3.7.....87....8....6..54.8.5...3..41",
-   "score": 1776,
+   "puzzle": "..3.1....57...432...69...1.3...7....75.....34....9...5.9...76...271...93....4.2..",
+   "score": 1782,
    "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_TRIPLE",
+    "UNIQUENESS_2",
+    "HIDDEN_RECTANGLE",
+    "SUE_DE_COQ"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".64..3..5....2..9.39.1.7..4...9....74...3...26....4...9..3.8.51.3..1....1..7..23.",
+   "score": 1798,
+   "level": "Unfair",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "EMPTY_RECTANGLE",
+    "WXYZ_WING",
+    "AIC",
+    "GROUPED_NICE_LOOP"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".1.7.9...3.2.5.9.4.4.........5....2..9..2.8.5.7.8.......9...2..4...6...7......61.",
+   "score": 1798,
+   "level": "Unfair",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "HIDDEN_TRIPLE",
+    "SKYSCRAPER",
+    "TWO_STRING_KITE",
+    "TURBOT_FISH",
+    "W_WING"
+   ],
+   "fit": true
+  }
+ ],
+ "Extreme": [
+  {
+   "puzzle": ".....71..72..9.....6..8.....42.3.85..9.6..3.......5.92....43......25.....837.....",
+   "score": 1814,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "NAKED_PAIR",
+    "HIDDEN_PAIR",
+    "WXYZ_WING",
+    "HIDDEN_RECTANGLE",
+    "MEDUSA_3D"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "15..8...4.9.54..1....3....98.....9.3....1....3.7.....87....8....6..54.8.5...3..41",
+   "score": 1816,
+   "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
@@ -673,72 +733,41 @@
    "fit": true
   },
   {
-   "puzzle": "....8...28.....9.35..1.....9..8..5...5.....48..7.2...6....461..1.4....3.3..7.....",
-   "score": 1778,
-   "level": "Unfair",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "HIDDEN_PAIR",
-    "TURBOT_FISH",
-    "W_WING",
-    "XY_WING",
-    "XYZ_WING",
-    "WXYZ_WING",
-    "FINNED_X_WING"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..79..1..5...8..7..6.2.1...1..5.....7.4...5.3.....7..8...3.6.4..7..2...5..5..83..",
-   "score": 1800,
-   "level": "Unfair",
+   "puzzle": "6...7..3....6....4...23.6.949.5.......7...8.......7.917.6.83...1....5....2..9...3",
+   "score": 1820,
+   "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "NAKED_PAIR",
+    "NAKED_TRIPLE",
+    "CHUTE_REMOTE_PAIR",
     "TWO_STRING_KITE",
-    "W_WING"
+    "WXYZ_WING",
+    "UNIQUENESS_2"
    ],
    "fit": true
-  }
- ],
- "Extreme": [
+  },
   {
-   "puzzle": "..1.9.67..7.5....1...4.1....4.......2.8..9..66......8.92...8........2..3..3..542.",
-   "score": 1804,
+   "puzzle": "..65.......9..1....5..4.6..97.81..3..4..97.2.........43.....8...8.1.9....67.5...3",
+   "score": 1820,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
-    "W_WING",
-    "XY_WING",
+    "CHUTE_REMOTE_PAIR",
+    "TWO_STRING_KITE",
     "WXYZ_WING",
-    "UNIQUENESS_1"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".......2.1.98.6..763.7........27.9...683.947...5.68........7.388..1.37.4.7.......",
-   "score": 1814,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "XYZ_WING",
-    "WXYZ_WING",
-    "HIDDEN_RECTANGLE",
-    "FINNED_X_WING"
+    "MEDUSA_3D",
+    "XY_CHAIN"
    ],
    "fit": true
   },
   {
    "puzzle": "...4.3.26.....74...3....1...9...5..1.6..1..3.1..2...9...5....7...85.....72.6.9...",
-   "score": 1814,
+   "score": 1824,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -750,161 +779,36 @@
    "fit": true
   },
   {
-   "puzzle": "..2...1..31..........9...74..83.....1......829...54....91.3.6.7.5.2...4.6........",
-   "score": 1818,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_TRIPLE",
-    "LOCKED_CANDIDATES_1",
-    "TWO_STRING_KITE",
-    "WXYZ_WING",
-    "UNIQUENESS_1",
-    "UNIQUENESS_3"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "7.35......6....7...9.76.1...25.1........4........9.64...9.56.7...2....3......45.9",
-   "score": 1834,
+   "puzzle": "7...591...9.3.7....13......6.....8....9.4.7....7.....3......61....1.3.7...829...4",
+   "score": 1824,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
-    "NAKED_TRIPLE",
-    "W_WING",
+    "HIDDEN_RECTANGLE",
+    "FINNED_X_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".6.95.24...4.68.7.........83...4.98.8..6.5..4.46.3...26.........5.47.8...83.29.6.",
+   "score": 1836,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "TWO_STRING_KITE",
     "XYZ_WING",
-    "UNIQUENESS_3"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".1.7.9...3.2.5.9.4.4.........5....2..9..2.8.5.7.8.......9...2..4...6...7......61.",
-   "score": 1838,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "HIDDEN_TRIPLE",
-    "SKYSCRAPER",
-    "TWO_STRING_KITE",
-    "TURBOT_FISH",
-    "W_WING"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".....8...2.....4....94..1..3..8.....7.5..3....4..67.5..8..32.6........3.6.3.8..75",
-   "score": 1844,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_TRIPLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "HIDDEN_PAIR",
-    "TWO_STRING_KITE",
-    "UNIQUENESS_4",
-    "SASHIMI_X_WING"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..8.5...64.....8.7...3...5.....97.....2.4.16.9......8....62....8........2618....5",
-   "score": 1848,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "SKYSCRAPER",
-    "MEDUSA_3D"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".4...2.8.5..8.64..3............3.8.27..5.4..12.9.1............9..72.3..6.2.4...1.",
-   "score": 1850,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "CHUTE_REMOTE_PAIR",
-    "WXYZ_WING",
-    "MEDUSA_3D",
-    "AIC"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".9.....2.....47.5..6....31...6..5.92.3..9......5.1.6...7....4...1973......36.....",
-   "score": 1854,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "REMOTE_PAIR",
-    "CHUTE_REMOTE_PAIR",
-    "TWO_STRING_KITE",
-    "HIDDEN_RECTANGLE"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".7..29.5..12.3....6..4.....9.1..8.4.7...6...8.8.2..3.9.....2..5....9.18..5.81..7.",
-   "score": 1868,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "X_WING",
-    "SKYSCRAPER",
-    "WXYZ_WING"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".29.1...4...58....7..2...1.....9....6.....149..7.....3..2....7..3.6.1.5......58.1",
-   "score": 1874,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_TRIPLE",
-    "CHUTE_REMOTE_PAIR",
-    "TWO_STRING_KITE",
-    "EMPTY_RECTANGLE",
-    "WXYZ_WING",
-    "FINNED_X_WING",
-    "SUE_DE_COQ"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".8...6..2...18...43..4.58.......72..4.3...9.1..68.......72.8..92...31...6..5...2.",
-   "score": 1878,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "FINNED_X_WING",
-    "GROUPED_NICE_LOOP"
+    "XY_CHAIN"
    ],
    "fit": true
   },
   {
    "puzzle": "6.3.......5..4...7..2.8...4.2.....8.......7.5..9....2..14.2...8..64..13.....71.9.",
-   "score": 1884,
+   "score": 1864,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
@@ -919,45 +823,46 @@
    "fit": true
   },
   {
-   "puzzle": "4.8.239.........4.1...95..7935...2.1..........8...2.3...18......7....8.....2....4",
-   "score": 1888,
+   "puzzle": ".8...6..2...18...43..4.58.......72..4.3...9.1..68.......72.8..92...31...6..5...2.",
+   "score": 1872,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "FINNED_X_WING",
+    "GROUPED_NICE_LOOP"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..76.....3.8..9.12.....34....48.2..9..5.9.1..2..4.18....39.....48.2..3.6.....42..",
+   "score": 1878,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
+    "FINNED_X_WING",
+    "XY_CHAIN",
     "AIC"
    ],
    "fit": true
   },
   {
-   "puzzle": "3...6.5...8..4....17.2....681...3....5.....2....1...877....6.35....5..6...6.7...1",
-   "score": 1890,
+   "puzzle": "....8...28.....9.35..1.....9..8..5...5.....48..7.2...6....461..1.4....3.3..7.....",
+   "score": 1888,
    "level": "Extreme",
    "techs": [
+    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
-    "NAKED_TRIPLE",
-    "CHUTE_REMOTE_PAIR",
-    "TWO_STRING_KITE",
+    "HIDDEN_PAIR",
+    "TURBOT_FISH",
+    "W_WING",
+    "XY_WING",
+    "XYZ_WING",
     "WXYZ_WING",
-    "UNIQUENESS_1",
     "FINNED_X_WING"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..6.87...71..6....8..1...5...5..6.2.67.....19.8.3..7...9...1..2....9..73...72.9..",
-   "score": 1892,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "NAKED_TRIPLE",
-    "X_WING",
-    "WXYZ_WING"
    ],
    "fit": true
   },
@@ -979,19 +884,30 @@
    "fit": true
   },
   {
-   "puzzle": ".8..71.2.3..4...15......3...9.......1.4.87........2.468..2.4.5..........26...5.74",
-   "score": 1900,
+   "puzzle": "4.8.239.........4.1...95..7935...2.1..........8...2.3...18......7....8.....2....4",
+   "score": 1908,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "AIC"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".....8...2.....4....94..1..3..8.....7.5..3....4..67.5..8..32.6........3.6.3.8..75",
+   "score": 1914,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
+    "LOCKED_TRIPLE",
     "LOCKED_CANDIDATES_1",
     "NAKED_TRIPLE",
-    "SKYSCRAPER",
+    "HIDDEN_PAIR",
     "TWO_STRING_KITE",
-    "WXYZ_WING",
     "UNIQUENESS_4",
-    "HIDDEN_RECTANGLE"
+    "SASHIMI_X_WING"
    ],
    "fit": true
   },
@@ -1010,23 +926,188 @@
    "fit": true
   },
   {
-   "puzzle": "....4.5.3.1.....7......1.2.8....41626...8...71236....8.6.2......5.....8.9.2.3....",
-   "score": 1926,
+   "puzzle": "..1....8..7...4..164......5.94.6.3.........5...2.3....52......8.....3.2....5.79..",
+   "score": 1922,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
+    "NAKED_TRIPLE",
+    "SWORDFISH",
+    "WXYZ_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..6.87...71..6....8..1...5...5..6.2.67.....19.8.3..7...9...1..2....9..73...72.9..",
+   "score": 1942,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_PAIR",
+    "NAKED_TRIPLE",
+    "X_WING",
+    "WXYZ_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..5.1....72......6...4...8..3...5...9.7.6......4..28....2..7..94.61..57.3........",
+   "score": 1948,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "HIDDEN_PAIR",
+    "SKYSCRAPER",
+    "XY_WING",
+    "WXYZ_WING",
+    "EXTENDED_RECTANGLE"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "7.....34.8......9...23..........9.632....7..9..8...5..64..2....9..4.31.......17..",
+   "score": 1958,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_PAIR",
+    "LOCKED_CANDIDATES_1",
+    "HIDDEN_PAIR",
+    "TWO_STRING_KITE",
+    "EMPTY_RECTANGLE",
+    "W_WING",
+    "XY_WING",
+    "UNIQUENESS_1"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "...936..2.....8..7..5...83..3..4....1.7...4.6....9..2..28...1..4..5.....9..861...",
+   "score": 1980,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_TRIPLE",
+    "SKYSCRAPER",
+    "TURBOT_FISH",
+    "XY_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".3.6......28.7......58.3..9.......6334..1.......5.97...84.5....6.......55.....89.",
+   "score": 1984,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_PAIR",
+    "CHUTE_REMOTE_PAIR",
+    "TWO_STRING_KITE",
+    "W_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "6...4....8.45..2...2.....9.3...2..4.7.8.6.3.1.9..1...8.4.....5...5..17.2....5...3",
+   "score": 1986,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
     "TWO_STRING_KITE",
-    "UNIQUENESS_6",
+    "WXYZ_WING",
+    "SUE_DE_COQ"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".6.5..8..3...715.....9...318......427.2...6.891......768...7.....764...3..3..5.8.",
+   "score": 2044,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "WXYZ_WING",
     "HIDDEN_RECTANGLE",
-    "FINNED_SWORDFISH"
+    "SUE_DE_COQ",
+    "XY_CHAIN",
+    "NICE_LOOP"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".....12....3..7.8..5.9...471...34.9...........8.76...287...9.6..9.4..8....42.....",
+   "score": 2080,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "SKYSCRAPER",
+    "W_WING",
+    "UNIQUENESS_1",
+    "SUE_DE_COQ",
+    "MEDUSA_3D"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "9.54....1..4..7...31.26....5.7....3......8..4....5..1...........83..146....6....5",
+   "score": 2098,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_PAIR",
+    "UNIQUENESS_1",
+    "GROUPED_X_CYCLES"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..6.83..9...6..5..8..5.....7.9....6.62.....93.3....8.2.....9..4..5..7...3..21.6..",
+   "score": 2140,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_2",
+    "TWO_STRING_KITE",
+    "FINNED_X_WING",
+    "AIC",
+    "ALS_XY_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "........3.....392..4.8.21.61...78.6...2...4...5.42...16.37.4.5..976.....4........",
+   "score": 2142,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_TRIPLE",
+    "SKYSCRAPER",
+    "WXYZ_WING",
+    "MULTI_COLORS"
    ],
    "fit": true
   },
   {
    "puzzle": "..4........1..7..65....67.8....6...1.9.834.2.3...2....6.83....99..1..5........1..",
-   "score": 1930,
+   "score": 2154,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
@@ -1040,21 +1121,207 @@
    "fit": true
   },
   {
-   "puzzle": "..1....8..7...4..164......5.94.6.3.........5...2.3....52......8.....3.2....5.79..",
-   "score": 1962,
+   "puzzle": "....7.9....24.5....3.6..74.....9..6.5.7...8.1.4..5.....91..4.3....9.74....4.2....",
+   "score": 2160,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
+    "TWO_STRING_KITE",
+    "W_WING",
+    "XY_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".9..1..78...36...1.......6.2...9..87.87...95.51..7...2.7.......6...82...82..5..4.",
+   "score": 2222,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
     "NAKED_TRIPLE",
-    "SWORDFISH",
-    "WXYZ_WING"
+    "HIDDEN_PAIR",
+    "SKYSCRAPER",
+    "TWO_STRING_KITE",
+    "XYZ_WING",
+    "UNIQUENESS_1",
+    "UNIQUENESS_6"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".29.1...4...58....7..2...1.....9....6.....149..7.....3..2....7..3.6.1.5......58.1",
+   "score": 2244,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_TRIPLE",
+    "CHUTE_REMOTE_PAIR",
+    "TWO_STRING_KITE",
+    "EMPTY_RECTANGLE",
+    "WXYZ_WING",
+    "FINNED_X_WING",
+    "SUE_DE_COQ"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".2.84..1...4.......5....63...2..8.5.7..413..9.8.5..1...48....2.......5...9..86.4.",
+   "score": 2266,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_PAIR",
+    "NAKED_TRIPLE",
+    "EMPTY_RECTANGLE",
+    "WXYZ_WING",
+    "HIDDEN_RECTANGLE",
+    "FINNED_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".9.....2.....47.5..6....31...6..5.92.3..9......5.1.6...7....4...1973......36.....",
+   "score": 2274,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_PAIR",
+    "REMOTE_PAIR",
+    "CHUTE_REMOTE_PAIR",
+    "TWO_STRING_KITE",
+    "HIDDEN_RECTANGLE"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".1..7....52...3......962...1....426.....1.8.3..3..6......7..61.......9.729..4....",
+   "score": 2284,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "XYZ_WING",
+    "WXYZ_WING",
+    "HIDDEN_RECTANGLE"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "32.71....7..4...8.4.......1...9.......8..19.5...3....7..9......1.7.294.8.4.....7.",
+   "score": 2294,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_PAIR",
+    "NAKED_TRIPLE",
+    "CHUTE_REMOTE_PAIR",
+    "TWO_STRING_KITE",
+    "W_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "8.16..9...6........4.58.7.........1..8.94.2.3.271.....9....3.5.....5....57.....98",
+   "score": 2330,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "X_WING",
+    "EMPTY_RECTANGLE",
+    "AIC_GROUPED"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "....4.5.3.1.....7......1.2.8....41626...8...71236....8.6.2......5.....8.9.2.3....",
+   "score": 2356,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "TWO_STRING_KITE",
+    "UNIQUENESS_6",
+    "HIDDEN_RECTANGLE",
+    "FINNED_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..32.....29...8.....5.....1.786...5.6..9....4.....47.......18.....72.49..6..4....",
+   "score": 2378,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_TRIPLE",
+    "UNIQUENESS_1",
+    "UNIQUENESS_3",
+    "SUE_DE_COQ",
+    "MEDUSA_3D"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".1298.....3....4..5....19..9.3..4.....7...2.....2..6.3..45....7..1....2.....1259.",
+   "score": 2380,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "HIDDEN_RECTANGLE",
+    "AIC_GROUPED"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "7.35......6....7...9.76.1...25.1........4........9.64...9.56.7...2....3......45.9",
+   "score": 2474,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_PAIR",
+    "NAKED_TRIPLE",
+    "W_WING",
+    "XYZ_WING",
+    "UNIQUENESS_3"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "1...2.58....5.4.71.6.....4.6.21...5...1...8...5...32.7.1.....2.52.9.1....83.5...4",
+   "score": 2504,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "TWO_STRING_KITE",
+    "EMPTY_RECTANGLE",
+    "WXYZ_WING",
+    "SASHIMI_SWORDFISH"
    ],
    "fit": true
   },
   {
    "puzzle": "..4.1..9392...6..87.....4...8.4..2......9......2..7.4...5.....42..9...3669..7.8..",
-   "score": 1986,
+   "score": 2596,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1070,375 +1337,58 @@
    "fit": true
   },
   {
-   "puzzle": "..6.79..2...6..7.....4.2.9.37..8....8.4...9.5....2..47.6.8.1.....3..5...5..79.3..",
-   "score": 2032,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "CHUTE_REMOTE_PAIR",
-    "TWO_STRING_KITE",
-    "XY_WING",
-    "XYZ_WING",
-    "WXYZ_WING",
-    "UNIQUENESS_1"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".....4...1.....26.2.4.3.8..56.......492....1.......63...93.........8.4...8...7..9",
-   "score": 2102,
+   "puzzle": ".5.....1....8.76..7.9......2....84.........8...461....17....2.5..8.5..4.....7...1",
+   "score": 2602,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
     "NAKED_TRIPLE",
-    "TURBOT_FISH",
-    "UNIQUENESS_4",
-    "MEDUSA_3D"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "....7.9....24.5....3.6..74.....9..6.5.7...8.1.4..5.....91..4.3....9.74....4.2....",
-   "score": 2110,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "TWO_STRING_KITE",
-    "W_WING",
-    "XY_WING"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".3.6......28.7......58.3..9.......6334..1.......5.97...84.5....6.......55.....89.",
-   "score": 2184,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
-    "CHUTE_REMOTE_PAIR",
-    "TWO_STRING_KITE",
-    "W_WING"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".98...7.....9...4.6.......34....3..2.5.4.6..7..9.......7..326..98..573....5.....8",
-   "score": 2190,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "WXYZ_WING",
-    "AIC_ALS"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".6.5..8..3...715.....9...318......427.2...6.891......768...7.....764...3..3..5.8.",
-   "score": 2230,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "WXYZ_WING",
-    "HIDDEN_RECTANGLE",
-    "SUE_DE_COQ",
-    "XY_CHAIN",
-    "NICE_LOOP"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "6...7..3....6....4...23.6.949.5.......7...8.......7.917.6.83...1....5....2..9...3",
-   "score": 2250,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "NAKED_TRIPLE",
-    "CHUTE_REMOTE_PAIR",
-    "TWO_STRING_KITE",
-    "WXYZ_WING",
-    "UNIQUENESS_2"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "....3..2.....9.54846......9.3.97.8.....5.3.....6.41.5.9......83783.5.....4..8....",
-   "score": 2332,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "HIDDEN_PAIR",
-    "W_WING",
-    "WXYZ_WING",
-    "FINNED_SWORDFISH",
-    "X_CHAIN"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".....12....3..7.8..5.9...471...34.9...........8.76...287...9.6..9.4..8....42.....",
-   "score": 2380,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "SKYSCRAPER",
-    "W_WING",
-    "UNIQUENESS_1",
-    "SUE_DE_COQ",
-    "MEDUSA_3D"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "1...2.58....5.4.71.6.....4.6.21...5...1...8...5...32.7.1.....2.52.9.1....83.5...4",
-   "score": 2414,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "TWO_STRING_KITE",
     "EMPTY_RECTANGLE",
     "WXYZ_WING",
-    "SASHIMI_SWORDFISH"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..5.82.1...2......1.85..6.9....3...7...6.7...4...2....6.4..97.5......9...2.74.1..",
-   "score": 2420,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "X_WING",
-    "WXYZ_WING",
     "UNIQUENESS_4",
-    "UNIQUENESS_6"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..6.83..9...6..5..8..5.....7.9....6.62.....93.3....8.2.....9..4..5..7...3..21.6..",
-   "score": 2460,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_2",
-    "TWO_STRING_KITE",
-    "FINNED_X_WING",
     "AIC",
-    "ALS_XY_WING"
+    "ALS_XZ"
    ],
    "fit": true
   },
   {
-   "puzzle": ".6.95.24...4.68.7.........83...4.98.8..6.5..4.46.3...26.........5.47.8...83.29.6.",
-   "score": 2466,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "TWO_STRING_KITE",
-    "XYZ_WING",
-    "XY_CHAIN"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "8.16..9...6........4.58.7.........1..8.94.2.3.271.....9....3.5.....5....57.....98",
-   "score": 2546,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "X_WING",
-    "EMPTY_RECTANGLE",
-    "AIC_GROUPED"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..76.....3.8..9.12.....34....48.2..9..5.9.1..2..4.18....39.....48.2..3.6.....42..",
-   "score": 2568,
+   "puzzle": ".....89.6.7.4.......6..5..7.8....5...57.3.24...3....8.9..6..7.......1.9.5.82.....",
+   "score": 2634,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "FINNED_X_WING",
-    "XY_CHAIN",
-    "AIC"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..65.......9..1....5..4.6..97.81..3..4..97.2.........43.....8...8.1.9....67.5...3",
-   "score": 2590,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "CHUTE_REMOTE_PAIR",
-    "TWO_STRING_KITE",
-    "WXYZ_WING",
-    "MEDUSA_3D",
-    "XY_CHAIN"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "...42.6...3.....7.5....8..3..2.39...3..7.5..1...28.5..4..8....5.7.....1...6.54...",
-   "score": 2720,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_TRIPLE",
-    "HIDDEN_PAIR",
-    "X_WING",
-    "W_WING",
-    "UNIQUENESS_2",
-    "SASHIMI_SWORDFISH",
-    "MEDUSA_3D"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..4.....21.9.2....78...6....2.8..1..6...9...8..5..7.9....3...67....7.8.35.....2..",
-   "score": 2734,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_TRIPLE",
-    "TWO_STRING_KITE",
-    "TURBOT_FISH",
-    "XYZ_WING",
-    "SUE_DE_COQ",
-    "MEDUSA_3D"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".527..3.1..7.........48..9....1...3....8.76..79.....2.5.3...2......1..6.2....3..8",
-   "score": 2746,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_PAIR",
-    "LOCKED_TRIPLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
     "NAKED_PAIR",
-    "HIDDEN_PAIR",
-    "XYZ_WING",
-    "UNIQUENESS_4",
-    "AIC"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..8.72..5....8...9.9.1..2..24..1.5.............6.5..24..2..8.6.9...4....1..72.4..",
-   "score": 2756,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "X_WING",
+    "CHUTE_REMOTE_PAIR",
     "SKYSCRAPER",
-    "TWO_STRING_KITE",
-    "EMPTY_RECTANGLE",
-    "FINNED_JELLYFISH",
-    "MEDUSA_3D",
-    "NICE_LOOP"
+    "FINNED_X_WING",
+    "FINNED_SWORDFISH",
+    "AIC",
+    "AIC_GROUPED",
+    "ALS_XY_CHAIN"
    ],
    "fit": true
   },
   {
-   "puzzle": ".......8.4.8...26..5.9....3....567...752.491...489....7....9.2..26...8.5.4.......",
-   "score": 2834,
+   "puzzle": ".....9.6...6..2..9...68......81...4.54....3..6.3....9....8....7.829....4..4.7.23.",
+   "score": 2726,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "HIDDEN_PAIR",
-    "TURBOT_FISH",
-    "EMPTY_RECTANGLE",
-    "UNIQUENESS_4",
-    "FINNED_SWORDFISH",
-    "SUE_DE_COQ",
-    "AIC"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "8..6......9....4..5...47.1...5..6..7.83...65.6..1..2...6.83...4..9....7......2..6",
-   "score": 2882,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_PAIR",
-    "LOCKED_CANDIDATES_1",
-    "FINNED_X_WING",
-    "FINNED_SWORDFISH",
-    "SASHIMI_SWORDFISH",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_TRIPLE",
     "NICE_LOOP",
     "AIC",
-    "GROUPED_NICE_LOOP"
+    "DIGIT_FORCING_CHAIN"
    ],
    "fit": true
   },
   {
-   "puzzle": "....6...9.4..51.2.13.8..6...1..3....2..4.8..5....1..6...5..6.71.2.59..4.6...4....",
-   "score": 2982,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "TWO_STRING_KITE",
-    "EMPTY_RECTANGLE",
-    "UNIQUENESS_4",
-    "MEDUSA_3D",
-    "X_CHAIN",
-    "XY_CHAIN"
-   ],
-   "fit": true
-  }
- ],
- "Nightmare": [
-  {
    "puzzle": "......1.3.91......7..1...492.5.6.....7.9.5.8.....4.5.142...3..6......81.6.9......",
-   "score": 3020,
+   "score": 2800,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1451,94 +1401,8 @@
    "fit": true
   },
   {
-   "puzzle": "..1.953.6.6........3.....18..6.7..9.94.8....2.7...3.......3..65.....2.....2..6..9",
-   "score": 3034,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_2",
-    "X_WING",
-    "SKYSCRAPER",
-    "EMPTY_RECTANGLE",
-    "XYZ_WING",
-    "WXYZ_WING",
-    "UNIQUENESS_4",
-    "SUE_DE_COQ",
-    "XY_CHAIN"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "....7.98.6.58....3...35....9.....2.8.2..9..3.1.6.....4....43...8....71.2.47.8....",
-   "score": 3082,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_PAIR",
-    "LOCKED_CANDIDATES_1",
-    "XY_CHAIN",
-    "AIC",
-    "AIC_GROUPED",
-    "ALS_XZ"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "2.3....8.8.6..32.47....26..3....6.........5..67.4...9....2.48....41.7..2....38..1",
-   "score": 3092,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "NAKED_PAIR",
-    "TWO_STRING_KITE",
-    "UNIQUENESS_4",
-    "HIDDEN_RECTANGLE",
-    "SUE_DE_COQ",
-    "MEDUSA_3D"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "3...6..85......34..64.......7...5....3.9..4..8....65.25..3.8.....27.1.......9....",
-   "score": 3108,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "HIDDEN_PAIR",
-    "REMOTE_PAIR",
-    "SKYSCRAPER",
-    "TWO_STRING_KITE",
-    "EMPTY_RECTANGLE",
-    "HIDDEN_RECTANGLE",
-    "FINNED_SWORDFISH",
-    "MEDUSA_3D"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".2....6.4.91.5......4.......1....2..5...9..8.8.3....95...6....7...47..1..5...9...",
-   "score": 3118,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "NAKED_PAIR",
-    "HIDDEN_PAIR",
-    "HIDDEN_TRIPLE",
-    "W_WING",
-    "WXYZ_WING",
-    "NICE_LOOP"
-   ],
-   "fit": true
-  },
-  {
    "puzzle": ".1..96.....4.13.7.6..5.2....6....524..1.....7....6.1.......53.22.7...4...5...1...",
-   "score": 3136,
+   "score": 2870,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
@@ -1556,50 +1420,26 @@
    "fit": true
   },
   {
-   "puzzle": ".1298.....3....4..5....19..9.3..4.....7...2.....2..6.3..45....7..1....2.....1259.",
-   "score": 3146,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "HIDDEN_RECTANGLE",
-    "AIC_GROUPED"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".37.4......67.8...........972.....61..91.54..14.....856...........9.28......8.23.",
-   "score": 3162,
+   "puzzle": "..9.....5.2...94..63.....2.....6..42.4.2.3.7.86..1.....7.....51..64...9.2.....3..",
+   "score": 2920,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
-    "LOCKED_TRIPLE",
     "LOCKED_CANDIDATES_1",
-    "AIC_GROUPED"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..72..19.3.9....465...4........13....3.....2....56........9...845....9.1.96..52..",
-   "score": 3184,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
+    "NAKED_TRIPLE",
     "TWO_STRING_KITE",
-    "TURBOT_FISH",
-    "EMPTY_RECTANGLE",
-    "WXYZ_WING",
-    "FINNED_X_WING",
-    "NICE_LOOP"
+    "AIC",
+    "AIC_GROUPED",
+    "ALS_XZ"
    ],
    "fit": true
-  },
+  }
+ ],
+ "Nightmare": [
   {
    "puzzle": ".7...4..6....152..5.96....7.9.....434....87...21........6497...9.........8..3....",
-   "score": 3194,
+   "score": 3004,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1613,23 +1453,133 @@
    "fit": true
   },
   {
-   "puzzle": "72..5.9.....8..65.........4.3...95...6.5.8.9...24...1.2.........98..2.....3.7..29",
-   "score": 3230,
+   "puzzle": "68...3..2.7.51......5..6....9...265...........164...7....6..3......95.4.7..2...15",
+   "score": 3030,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_PAIR",
+    "TWO_STRING_KITE",
+    "XYZ_WING",
+    "HIDDEN_RECTANGLE",
+    "MEDUSA_3D",
+    "XY_CHAIN"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "...82.9..1.34......9...1..4..6.34..9.....2.4...869.5..........1...3..46..7...8...",
+   "score": 3044,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_TRIPLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "HIDDEN_PAIR",
+    "CHUTE_REMOTE_PAIR",
+    "TURBOT_FISH",
+    "XY_WING",
+    "XYZ_WING",
+    "WXYZ_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..1.953.6.6........3.....18..6.7..9.94.8....2.7...3.......3..65.....2.....2..6..9",
+   "score": 3064,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_2",
+    "X_WING",
+    "SKYSCRAPER",
+    "EMPTY_RECTANGLE",
+    "XYZ_WING",
+    "WXYZ_WING",
+    "UNIQUENESS_4",
+    "SUE_DE_COQ",
+    "XY_CHAIN"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".2....6.4.91.5......4.......1....2..5...9..8.8.3....95...6....7...47..1..5...9...",
+   "score": 3072,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_PAIR",
+    "HIDDEN_PAIR",
+    "HIDDEN_TRIPLE",
+    "W_WING",
+    "WXYZ_WING",
+    "NICE_LOOP"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "3...6..85......34..64.......7...5....3.9..4..8....65.25..3.8.....27.1.......9....",
+   "score": 3118,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "NAKED_TRIPLE",
+    "HIDDEN_PAIR",
+    "REMOTE_PAIR",
     "SKYSCRAPER",
-    "XY_WING",
-    "WXYZ_WING",
+    "TWO_STRING_KITE",
+    "EMPTY_RECTANGLE",
+    "HIDDEN_RECTANGLE",
+    "FINNED_SWORDFISH",
     "MEDUSA_3D"
    ],
    "fit": true
   },
   {
+   "puzzle": "....7.98.6.58....3...35....9.....2.8.2..9..3.1.6.....4....43...8....71.2.47.8....",
+   "score": 3136,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_PAIR",
+    "LOCKED_CANDIDATES_1",
+    "XY_CHAIN",
+    "AIC",
+    "AIC_GROUPED",
+    "ALS_XZ"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "5...1..24.....5..1..6...3.7.1.6...7......9....2.4.....4....81..........37.2.6....",
+   "score": 3166,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_PAIR",
+    "NAKED_TRIPLE",
+    "SKYSCRAPER",
+    "TWO_STRING_KITE",
+    "TURBOT_FISH",
+    "EMPTY_RECTANGLE",
+    "XY_WING",
+    "X_CHAIN"
+   ],
+   "fit": true
+  },
+  {
    "puzzle": "4.....76...97......6..35..1.8......2..1.8.5..5......7.3..87..9......63...25.....4",
-   "score": 3250,
+   "score": 3174,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1641,94 +1591,39 @@
    "fit": true
   },
   {
-   "puzzle": "..9.....5.2...94..63.....2.....6..42.4.2.3.7.86..1.....7.....51..64...9.2.....3..",
-   "score": 3310,
+   "puzzle": ".......95......8...5982.4..5...3...9.1...954.3.2.....71...5.3...47..........48.1.",
+   "score": 3200,
    "level": "Extreme",
    "techs": [
-    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_PAIR",
+    "NAKED_TRIPLE",
+    "TWO_STRING_KITE",
+    "TURBOT_FISH",
+    "UNIQUENESS_4",
+    "SASHIMI_SWORDFISH",
+    "AIC"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "....64........8..4.6.3..27..9......1.82.9.73.5......9..73..6.8.4..8........17....",
+   "score": 3264,
+   "level": "Extreme",
+   "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "NAKED_TRIPLE",
-    "TWO_STRING_KITE",
-    "AIC",
-    "AIC_GROUPED",
-    "ALS_XZ"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".....89.6.7.4.......6..5..7.8....5...57.3.24...3....8.9..6..7.......1.9.5.82.....",
-   "score": 3384,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "CHUTE_REMOTE_PAIR",
-    "SKYSCRAPER",
-    "FINNED_X_WING",
     "FINNED_SWORDFISH",
-    "AIC",
     "AIC_GROUPED",
-    "ALS_XY_CHAIN"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "...37...1.5......23...5.7..7..9...6...67.13...8...6..7..2.6...36......4.9...14...",
-   "score": 3406,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_TRIPLE",
-    "LOCKED_CANDIDATES_1",
-    "TWO_STRING_KITE",
-    "TURBOT_FISH",
-    "FINNED_X_WING",
-    "AIC",
-    "AIC_GROUPED",
-    "ALS_XY_WING",
-    "AIC_ALS"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "....34.6.....1......98.......8....7..7.94.5..2.6.....99..27.1.6..1.....8......74.",
-   "score": 3504,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "TWO_STRING_KITE",
-    "HIDDEN_RECTANGLE",
-    "MEDUSA_3D",
-    "AIC",
-    "AIC_GROUPED"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".......2..3..1..949....6..55.....6.....9.8.7.....2......2....4.86..7....1.7.35...",
-   "score": 3594,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "TWO_STRING_KITE",
-    "WXYZ_WING",
-    "FINNED_X_WING",
-    "FINNED_SWORDFISH",
-    "X_CHAIN",
-    "NICE_LOOP"
+    "FINNED_FRANKEN_SWORDFISH"
    ],
    "fit": true
   },
   {
    "puzzle": "..259...7..8.37.2..1...85...861.........5.6...2....1..3.....2...5.8..........57.9",
-   "score": 3620,
+   "score": 3304,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1745,39 +1640,24 @@
    "fit": true
   },
   {
-   "puzzle": "....64........8..4.6.3..27..9......1.82.9.73.5......9..73..6.8.4..8........17....",
-   "score": 3634,
+   "puzzle": "....34.6.....1......98.......8....7..7.94.5..2.6.....99..27.1.6..1.....8......74.",
+   "score": 3388,
    "level": "Extreme",
    "techs": [
+    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "FINNED_SWORDFISH",
-    "AIC_GROUPED",
-    "FINNED_FRANKEN_SWORDFISH"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".......95......8...5982.4..5...3...9.1...954.3.2.....71...5.3...47..........48.1.",
-   "score": 3650,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_PAIR",
-    "NAKED_TRIPLE",
     "TWO_STRING_KITE",
-    "TURBOT_FISH",
-    "UNIQUENESS_4",
-    "SASHIMI_SWORDFISH",
-    "AIC"
+    "HIDDEN_RECTANGLE",
+    "MEDUSA_3D",
+    "AIC",
+    "AIC_GROUPED"
    ],
    "fit": true
   },
   {
    "puzzle": "....5183.34..2...........6..1.2....6..5.8.9...9...6.5.7...........9.82...52...1..",
-   "score": 3738,
+   "score": 3388,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1795,8 +1675,135 @@
    "fit": true
   },
   {
+   "puzzle": ".9...28.....3.....85.19...2..4.7.3..6....1.4....5.......29.57..3..86...5.......1.",
+   "score": 3424,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "X_WING",
+    "TWO_STRING_KITE",
+    "EMPTY_RECTANGLE",
+    "XYZ_WING",
+    "WXYZ_WING",
+    "HIDDEN_RECTANGLE",
+    "FINNED_SWORDFISH",
+    "SASHIMI_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "...1........9.4.685...28...17.485...6.5.......4....1..7.3.6..5..6...9...8....7..1",
+   "score": 3440,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_2",
+    "XYZ_WING",
+    "WXYZ_WING",
+    "UNIQUENESS_4",
+    "FINNED_SWORDFISH"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "8..6......9....4..5...47.1...5..6..7.83...65.6..1..2...6.83...4..9....7......2..6",
+   "score": 3510,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_PAIR",
+    "LOCKED_CANDIDATES_1",
+    "FINNED_X_WING",
+    "FINNED_SWORDFISH",
+    "SASHIMI_SWORDFISH",
+    "NICE_LOOP",
+    "AIC",
+    "GROUPED_NICE_LOOP"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "1.27...8.3...29..7....681...7....4..2.......9..4....7...351....6..84...3.2...38.5",
+   "score": 3602,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_TRIPLE",
+    "SKYSCRAPER",
+    "FINNED_X_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "...42.6...3.....7.5....8..3..2.39...3..7.5..1...28.5..4..8....5.7.....1...6.54...",
+   "score": 3650,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "NAKED_TRIPLE",
+    "HIDDEN_PAIR",
+    "X_WING",
+    "W_WING",
+    "UNIQUENESS_2",
+    "SASHIMI_SWORDFISH",
+    "MEDUSA_3D"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "......3.......6.89.5..3.2.7.8.....4.5..21.7..6.........148..........9...2..46.5..",
+   "score": 3672,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "FINNED_SWORDFISH",
+    "XY_CHAIN",
+    "AIC",
+    "AIC_GROUPED",
+    "ALS_XY_WING",
+    "ALS_XY_CHAIN"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".821...6....26..5......37......91..84.......11..83......43......7..15....5...683.",
+   "score": 3680,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "EMPTY_RECTANGLE",
+    "W_WING",
+    "WXYZ_WING",
+    "FINNED_X_WING",
+    "GROUPED_X_CYCLES"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".98...7.....9...4.6.......34....3..2.5.4.6..7..9.......7..326..98..573....5.....8",
+   "score": 3766,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "WXYZ_WING",
+    "AIC_ALS"
+   ],
+   "fit": true
+  },
+  {
    "puzzle": "...6...31...85...76.71.......8..7..9......4.34.6..9.2.93..468........31...2......",
-   "score": 3748,
+   "score": 3810,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1810,80 +1817,53 @@
    "fit": true
   },
   {
-   "puzzle": "..6..8.2..794...........37......6.....7.1.....915..4.......358...4.65....68......",
-   "score": 3788,
+   "puzzle": "..6.1.24.....7...51..9.5..32.37..1...........6.7.3.9..9.2.68....5.2.....7........",
+   "score": 3874,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "XY_WING",
-    "XY_CHAIN",
-    "NICE_LOOP"
+    "CHUTE_REMOTE_PAIR",
+    "TWO_STRING_KITE",
+    "WXYZ_WING"
    ],
    "fit": true
   },
   {
-   "puzzle": "......69......91.4...23......5.23.4.4..8.5..6.6.17.2......82...7.35......42......",
-   "score": 3822,
+   "puzzle": "...37...1.5......23...5.7..7..9...6...67.13...8...6..7..2.6...36......4.9...14...",
+   "score": 4006,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_TRIPLE",
+    "LOCKED_CANDIDATES_1",
+    "TWO_STRING_KITE",
+    "TURBOT_FISH",
+    "FINNED_X_WING",
+    "AIC",
+    "AIC_GROUPED",
+    "ALS_XY_WING",
+    "AIC_ALS"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".37.4......67.8...........972.....61..91.54..14.....856...........9.28......8.23.",
+   "score": 4010,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_TRIPLE",
-    "NAKED_PAIR",
-    "SKYSCRAPER",
-    "FINNED_SWORDFISH",
-    "AIC"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "...1....9.32.....89.73..6.......3...5......4..48.6.1...8.5..2..6....8.....37...54",
-   "score": 3840,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "MEDUSA_3D",
-    "AIC"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "8...3.1...5..2.38.9.......7..5.46.93...7.1...68.35.7..2.......8.18.6..3...4.7...2",
-   "score": 3914,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "XY_WING",
-    "MEDUSA_3D",
-    "XY_CHAIN",
-    "DIGIT_FORCING_CHAIN",
-    "NISHIO_FORCING_CHAIN"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "16...7..48.....7..7.3..1.5..8.......4.59......39.2.......3....9..1..4.7........36",
-   "score": 4190,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "NAKED_TRIPLE",
-    "AIC",
-    "ALS_XZ"
+    "AIC_GROUPED"
    ],
    "fit": true
   },
   {
    "puzzle": "12...3.....79......59..8.......6.2....35.17...453..8...1.....92......47...2..7..1",
-   "score": 4242,
+   "score": 4120,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1898,8 +1878,37 @@
    "fit": true
   },
   {
+   "puzzle": "8...3.1...5..2.38.9.......7..5.46.93...7.1...68.35.7..2.......8.18.6..3...4.7...2",
+   "score": 4164,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "XY_WING",
+    "MEDUSA_3D",
+    "XY_CHAIN",
+    "DIGIT_FORCING_CHAIN",
+    "NISHIO_FORCING_CHAIN"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "16...7..48.....7..7.3..1.5..8.......4.59......39.2.......3....9..1..4.7........36",
+   "score": 4218,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "NAKED_TRIPLE",
+    "AIC",
+    "ALS_XZ"
+   ],
+   "fit": true
+  },
+  {
    "puzzle": "..67...5.1.7.3......46.89..4....3.92.2..6..8............2.5...7....712..8....6.15",
-   "score": 4322,
+   "score": 4276,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -1912,93 +1921,23 @@
    "fit": true
   },
   {
-   "puzzle": "8...14.9.7.4.....5.....58.364.8....9.........1....2.784.95.....5.....7.4.8.43...6",
-   "score": 4562,
+   "puzzle": "......69......91.4...23......5.23.4.4..8.5..6.6.17.2......82...7.35......42......",
+   "score": 4350,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
     "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "HIDDEN_PAIR",
+    "LOCKED_TRIPLE",
+    "NAKED_PAIR",
     "SKYSCRAPER",
-    "TWO_STRING_KITE",
-    "WXYZ_WING",
-    "NICE_LOOP",
-    "AIC",
-    "AIC_GROUPED",
-    "ALS_XZ"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": ".......2.8.3.91...5.1.47.8..7.....5...8..5..64.....3..3.....5....7.34.1..1....2..",
-   "score": 4570,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "WXYZ_WING",
     "FINNED_SWORDFISH",
-    "SUE_DE_COQ",
-    "AIC",
-    "AIC_GROUPED",
-    "ALS_XY_WING",
-    "ALS_XY_CHAIN",
-    "AIC_ALS"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "..31.....4.28..5...68.5....5.....18..2.....7..96.....3....6.83...9..14.5.....47..",
-   "score": 4866,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "LOCKED_CANDIDATES_2",
-    "WXYZ_WING",
-    "HIDDEN_RECTANGLE",
     "AIC"
    ],
    "fit": true
   },
   {
-   "puzzle": "..1..569.8......7..7..9...5...3..48.3...6...7.87..1...9...7..3..2......6.462..7..",
-   "score": 4912,
-   "level": "Extreme",
-   "techs": [
-    "NAKED_SINGLE",
-    "HIDDEN_SINGLE",
-    "NAKED_PAIR",
-    "HIDDEN_PAIR",
-    "SKYSCRAPER",
-    "TWO_STRING_KITE",
-    "WXYZ_WING",
-    "HIDDEN_RECTANGLE",
-    "FINNED_SWORDFISH",
-    "NICE_LOOP",
-    "AIC",
-    "AIC_GROUPED"
-   ],
-   "fit": true
-  },
-  {
-   "puzzle": "....7.359.5..1......8...7..7...2...6.1.9....2.....3...5..3...8..4.78..1......462.",
-   "score": 4940,
-   "level": "Extreme",
-   "techs": [
-    "HIDDEN_SINGLE",
-    "LOCKED_CANDIDATES_1",
-    "UNIQUENESS_1",
-    "AIC",
-    "GROUPED_NICE_LOOP"
-   ],
-   "fit": true
-  },
-  {
    "puzzle": "6..4....3.2..1..9.4..9..1...6.....7.3...4...2.8.....3...1..6..9.7..3..5.2....5..8",
-   "score": 5188,
+   "score": 4420,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -2019,23 +1958,26 @@
    "fit": true
   },
   {
-   "puzzle": "..74....69.....1..8..5.97.....14.2...1.....5...6.35.....23.8..7..5.....41....46..",
-   "score": 5336,
+   "puzzle": "..4.2...55.8.4.2.1...5...7..5...2..9.8..7..6.6..9...1..7...3...2.5.9.7.68...6.1..",
+   "score": 4468,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
-    "FINNED_SWORDFISH",
+    "NAKED_TRIPLE",
+    "TWO_STRING_KITE",
+    "EMPTY_RECTANGLE",
+    "WXYZ_WING",
+    "SASHIMI_SWORDFISH",
+    "SIMPLE_COLORS",
     "MEDUSA_3D",
-    "NICE_LOOP",
-    "AIC",
-    "GROUPED_NICE_LOOP"
+    "GROUPED_X_CYCLES"
    ],
    "fit": true
   },
   {
    "puzzle": ".4....2.3...42..1....8.17.....6.78..7.......1....1.36.6.........21....85.8..9.6..",
-   "score": 5814,
+   "score": 4570,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -2054,32 +1996,118 @@
    "fit": true
   },
   {
-   "puzzle": "...58...292..43....7.....4.8.....4....7.9.5....1.....3.6.....3....75..261...36...",
-   "score": 6010,
+   "puzzle": "........3.43.9..72..72.36..49...1.....6.7...8...6.9......5....6.3..4.9..8.....2..",
+   "score": 4644,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
+    "HIDDEN_PAIR",
+    "X_WING",
     "TWO_STRING_KITE",
+    "WXYZ_WING",
     "HIDDEN_RECTANGLE",
+    "AIC_GROUPED",
+    "ALS_XY_WING"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..31.....4.28..5...68.5....5.....18..2.....7..96.....3....6.83...9..14.5.....47..",
+   "score": 4870,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "WXYZ_WING",
+    "HIDDEN_RECTANGLE",
+    "AIC"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "..21.......8..6....53...68...16....7.7.2.3.6.3....95...67...82....9..4.......27..",
+   "score": 4950,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_PAIR",
+    "LOCKED_CANDIDATES_1",
+    "TWO_STRING_KITE",
+    "XY_WING",
+    "XYZ_WING",
+    "FINNED_X_WING",
+    "SUE_DE_COQ"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "8...14.9.7.4.....5.....58.364.8....9.........1....2.784.95.....5.....7.4.8.43...6",
+   "score": 4962,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "HIDDEN_PAIR",
+    "SKYSCRAPER",
+    "TWO_STRING_KITE",
+    "WXYZ_WING",
+    "NICE_LOOP",
     "AIC",
     "AIC_GROUPED",
+    "ALS_XZ"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": "9.....71...693..2..8.4........74.6..4.......7..2.63........7.5..1..593...37.....1",
+   "score": 5292,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "LOCKED_CANDIDATES_2",
+    "SKYSCRAPER",
+    "MULTI_COLORS",
+    "AIC",
+    "ALS_XZ",
     "ALS_XY_WING",
     "ALS_XY_CHAIN",
+    "PATTERN_OVERLAY"
+   ],
+   "fit": true
+  },
+  {
+   "puzzle": ".5.....284...........3.617....9..5.292..4.........7.1...6..2...7....3.5..8.4....7",
+   "score": 5354,
+   "level": "Extreme",
+   "techs": [
+    "NAKED_SINGLE",
+    "HIDDEN_SINGLE",
+    "LOCKED_CANDIDATES_1",
+    "TWO_STRING_KITE",
+    "FINNED_X_WING",
+    "FINNED_SWORDFISH",
+    "ALS_XZ",
+    "ALS_XY_WING",
     "AIC_ALS"
    ],
    "fit": true
   },
   {
-   "puzzle": "39...6...4.8........529.....8..7.53...9...7...34.2..9.....138........3.5...5...42",
-   "score": 6156,
+   "puzzle": "....7.359.5..1......8...7..7...2...6.1.9....2.....3...5..3...8..4.78..1......462.",
+   "score": 5484,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
+    "UNIQUENESS_1",
     "AIC",
-    "AIC_GROUPED",
-    "ALS_XZ"
+    "GROUPED_NICE_LOOP"
    ],
    "fit": true
   },
@@ -2100,8 +2128,24 @@
    "fit": true
   },
   {
+   "puzzle": "6..84.7.1..5.....8.....2....7..68..............83.12.7....1..63.4...3.....24..8..",
+   "score": 6428,
+   "level": "Extreme",
+   "techs": [
+    "HIDDEN_SINGLE",
+    "NAKED_PAIR",
+    "X_WING",
+    "SKYSCRAPER",
+    "AIC",
+    "AIC_GROUPED",
+    "ALS_XZ",
+    "PATTERN_OVERLAY"
+   ],
+   "fit": true
+  },
+  {
    "puzzle": ".9...5....3267....8.1......3..8...9.2..5.4..6.4...7..3......7.9....9312....2...3.",
-   "score": 6354,
+   "score": 6692,
    "level": "Extreme",
    "techs": [
     "NAKED_SINGLE",
@@ -2118,43 +2162,45 @@
    "fit": true
   },
   {
-   "puzzle": "9.....71...693..2..8.4........74.6..4.......7..2.63........7.5..1..593...37.....1",
-   "score": 6440,
+   "puzzle": "...4...3...3..5..8.8......95...9.417...2.....8...1..2..9..34.6.14...2.......7....",
+   "score": 6894,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
     "LOCKED_CANDIDATES_2",
     "SKYSCRAPER",
-    "MULTI_COLORS",
+    "HIDDEN_RECTANGLE",
+    "FINNED_X_WING",
     "AIC",
-    "ALS_XZ",
-    "ALS_XY_WING",
-    "ALS_XY_CHAIN",
-    "PATTERN_OVERLAY"
+    "AIC_GROUPED",
+    "DIGIT_FORCING_CHAIN"
    ],
    "fit": true
   },
   {
-   "puzzle": ".5.....284...........3.617....9..5.292..4.........7.1...6..2...7....3.5..8.4....7",
-   "score": 7576,
+   "puzzle": "..4.5.7...156.7.8..9.1...5..6.9.4..2.....3.7...2....9....5....8......1..4...2.5..",
+   "score": 7010,
    "level": "Extreme",
    "techs": [
-    "NAKED_SINGLE",
     "HIDDEN_SINGLE",
     "LOCKED_CANDIDATES_1",
+    "SKYSCRAPER",
     "TWO_STRING_KITE",
+    "XYZ_WING",
     "FINNED_X_WING",
     "FINNED_SWORDFISH",
+    "AIC",
+    "GROUPED_NICE_LOOP",
+    "AIC_GROUPED",
     "ALS_XZ",
-    "ALS_XY_WING",
-    "AIC_ALS"
+    "ALS_XY_CHAIN"
    ],
    "fit": true
   },
   {
    "puzzle": "..7....5......34...34..5.6.......39.3...8...29...6..15.75..6......4.8...2...1....",
-   "score": 7580,
+   "score": 9128,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
@@ -2170,7 +2216,7 @@
   },
   {
    "puzzle": ".......1.34.5...6...86.4....6..4..59.........7...63..2.853......1...28..9.....2..",
-   "score": 9016,
+   "score": 10780,
    "level": "Extreme",
    "techs": [
     "HIDDEN_SINGLE",
