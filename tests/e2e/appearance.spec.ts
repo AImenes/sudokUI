@@ -30,7 +30,7 @@ for (const [width, height, path] of [[320, 568, '/fr/'], [1366, 768, '/']] as co
     const version = footer.getByRole('link').first();
     const tag = await version.innerText();
     expect(tag).toMatch(/^v\d+\.\d+\.\d+/);
-    await expect(version).toHaveAttribute('href', `https://github.com/AImenes/sudokUI/releases/tag/${tag}`);
+    await expect(version).toHaveAttribute('href', 'https://github.com/AImenes/sudokUI/tags');
     const links = await footer.locator('a').evaluateAll((anchors) => anchors.map(a => (a as HTMLAnchorElement).href));
     if (links.length === 2) {
       const revision = footer.getByRole('link').last();

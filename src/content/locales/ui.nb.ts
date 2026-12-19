@@ -238,6 +238,7 @@ const ui: Dictionary = {
   "Back to correct": "Tilbake til riktig",
   "Keep looking": "Let videre",
   "GitHub Issues (public)": "GitHub Issues (offentlig)",
+  "Version tags on GitHub": "Versjonstagger på GitHub",
   "Open source on GitHub": "Åpen kildekode på GitHub",
   "Privacy": "Personvern",
   "Send feedback": "Send tilbakemelding",

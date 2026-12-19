@@ -235,6 +235,7 @@ const ui: Dictionary = {
   "Back to correct": "Zum richtigen Stand",
   "Keep looking": "Weitersuchen",
   "GitHub Issues (public)": "GitHub Issues (öffentlich)",
+  "Version tags on GitHub": "Versions-Tags auf GitHub",
   "Open source on GitHub": "Open Source auf GitHub",
   "Privacy": "Datenschutz",
   "Send feedback": "Feedback senden",

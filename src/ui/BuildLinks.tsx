@@ -3,15 +3,15 @@ import { useT } from '../content/i18n';
 
 const REPO = 'https://github.com/AImenes/sudokUI';
 
-// The release name comes from package.json. A branch build can be many
-// commits ahead of that release, so link the exact revision separately.
+// A build can go live before its tag exists. The version opens the
+// published tags and the short hash opens this exact source revision.
 export function BuildLinks() {
   const t = useT();
   const version = __APP_VERSION__.split('+')[0];
   const sha = __APP_COMMIT__;
   return (
     <span className="build-links">
-      <a href={`${REPO}/releases/tag/v${version}`} target="_blank" rel="noreferrer">v{version}</a>
+      <a href={`${REPO}/tags`} title={t('Version tags on GitHub')} target="_blank" rel="noreferrer">v{version}</a>
       {sha && (
         <>
           <span aria-hidden="true"> · </span>

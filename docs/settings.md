@@ -71,8 +71,9 @@ Settings opens with Send feedback, GitHub Issues (public), Privacy and
 Why sudokUI. The Android tester invitation still follows its existing
 eligibility and expiry rules. Find it near the end of Settings.
 
-The release and the short commit are together in Settings and at the
-left below the playing controls. Each points to its own source on GitHub.
+The version and short commit hash appear together in Settings and at the
+left below the playing controls. The version opens the list of GitHub tags,
+which works even before a tag is published. The hash opens the exact commit.
 An offline install keeps the revision it was built from. A build without
 Git or CI metadata shows only the version. The dedication stays at the
 right. The Learn button and its keyboard shortcut still open the guides.
