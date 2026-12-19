@@ -6671,6 +6671,13 @@ html:not([lang='en']) .copy-btn {
 .corner-sample text {
   font-family: var(--font);
 }
+/* a screen too narrow for three side by side (a 320 px phone zoomed to
+   200%): one under another, each the card's width */
+@media (max-width: 300px) {
+  .corner-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 .shortcut-table {
   width: 100%;
