@@ -54,18 +54,12 @@ export function aimGap(aim: Aim, score: number): number {
 /**
  * What a rated puzzle is judged by: its level, its rating and whether it
  * is fit to be served for its level (generator.ts, fitForLevel). The
- * rating is the puzzle's, the same for every player (the owner's decision
- * of 18 December 2026, docs/hodoku-comparison-2026-12.md). For a player
- * who does not use uniqueness (noUniqueness) it is fit only where its level
- * is the same without the uniqueness techniques, fit there too
- * (worker.ts, PoolEntry.plain), so a level asked for holds for that player
- * whose hints never use them; null where that is not known.
+ * rating is the puzzle's, the same for every player, whether they use
+ * uniqueness or not: that setting changes the hints only (the owner's
+ * decisions of 18 and 19 December 2026, docs/hodoku-rater.md).
  */
-export function judged(entry: PoolEntry, noUniqueness: boolean): { score: number; level: Level; fit: boolean } | null {
-  const own = { score: entry.score, level: entry.level, fit: entry.fit !== false };
-  if (!noUniqueness) return own;
-  if (!entry.plain) return null;
-  return { ...own, fit: own.fit && entry.plain.fit && entry.plain.level === entry.level };
+export function judged(entry: PoolEntry): { score: number; level: Level; fit: boolean } {
+  return { score: entry.score, level: entry.level, fit: entry.fit !== false };
 }
 
 /**
@@ -73,16 +67,16 @@ export function judged(entry: PoolEntry, noUniqueness: boolean): { score: number
  * for it whatever its rating: not fit for its level, or not of the level
  * asked for.
  */
-export function gapOf(aim: Aim, entry: PoolEntry, noUniqueness = false): number | null {
-  const j = judged(entry, noUniqueness);
-  if (!j || !j.fit) return null;
+export function gapOf(aim: Aim, entry: PoolEntry): number | null {
+  const j = judged(entry);
+  if (!j.fit) return null;
   if (aim.level && j.level !== aim.level) return null;
   return aimGap(aim, j.score);
 }
 
 /** is a puzzle the answer to an aim: of its level, fit, and rated within the aim's window of it (aimWithin) */
-export function hitsAim(aim: Aim, entry: PoolEntry, noUniqueness = false): boolean {
-  const gap = gapOf(aim, entry, noUniqueness);
+export function hitsAim(aim: Aim, entry: PoolEntry): boolean {
+  const gap = gapOf(aim, entry);
   return gap !== null && gap <= aimWithin(aim.rating);
 }
 
@@ -91,9 +85,9 @@ export function hitsAim(aim: Aim, entry: PoolEntry, noUniqueness = false): boole
  * then the smaller gap, and the first of two as near as each other, so
  * the closest shown to a player changes only for a nearer one.
  */
-export function nearerOf(aim: Aim, a: PoolEntry | null, b: PoolEntry | null, noUniqueness = false): PoolEntry | null {
-  const ga = a && gapOf(aim, a, noUniqueness);
-  const gb = b && gapOf(aim, b, noUniqueness);
+export function nearerOf(aim: Aim, a: PoolEntry | null, b: PoolEntry | null): PoolEntry | null {
+  const ga = a && gapOf(aim, a);
+  const gb = b && gapOf(aim, b);
   if (ga === null || ga === undefined) return gb === null || gb === undefined ? null : b;
   if (gb === null || gb === undefined) return a;
   return gb < ga ? b : a;

@@ -398,7 +398,6 @@ const ui: Dictionary = {
   "up to {n}": "jusqu’à {n}",
   "above {n}": "au-delà de {n}",
   "no limit||the scores of Extreme": "sans limite",
-  "fish, wings and kites||what a Hard puzzle leans on, for a player who does not use uniqueness": "poissons, wings et cerfs-volants",
   "No {level} puzzle could be found this time. Please try again": "Aucune grille de niveau {level} n’a été trouvée cette fois. Réessayez",
   "No {name} practice could be found this time. Please try again": "Aucune grille d’entraînement « {name} » n’a été trouvée cette fois. Réessayez",
   "with automatic candidates": "avec candidats automatiques",

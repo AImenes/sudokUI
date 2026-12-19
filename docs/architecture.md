@@ -460,10 +460,9 @@ pools keyed per difficulty and per technique (written, as the saves
 are, only by the page that plays: it is only a cache, so what a view's
 workers find is not kept), plus the worker plumbing
 (`requestPuzzle` with progress + cancel, `justifyMove`, `previewOff`).
-A level's puzzles are filed twice: by their HoDoKu level and, for a player
-who does not use uniqueness, again where their level is the same without
-it (`plain:<pick>`, "The rating is the puzzle's; the uniqueness setting
-changes the hints" below). New games and
+A level's puzzles are filed by their level, one pool per level for every
+player ("The rating is the puzzle's; the uniqueness setting changes the
+hints" below). New games and
 practice sessions usually start instantly from a pool; the worker restocks
 in the background. A worker that dies settles every request waiting on it
 with null and is replaced on the next request.
@@ -499,8 +498,9 @@ languages ([search.md](search.md)).
 
 ### The rating is the puzzle's; the uniqueness setting changes the hints
 
-The owner's decision of 18 December 2026 (docs/hodoku-comparison-2026-12.md),
-which reverses that of 25 November 2026. A player who turns off "Use
+The owner's decisions of 18 and 19 December 2026
+(docs/hodoku-comparison-2026-12.md, docs/hodoku-rater.md), which reverse
+that of 25 November 2026. A player who turns off "Use
 uniqueness in hints" in Settings (`settings.useUniqueness`) gets hints,
 Steps, Scan and the credit of a move that never use a uniqueness technique
 (`hintOrder`, `withoutUniqueness`). The rating stays the puzzle's, worked
@@ -615,26 +615,16 @@ that is gone.
   the connection and try again.
 - **The daily and the doors stay as published.** They are the same
   puzzle for everyone, with the same rating everywhere: dailies.json and
-  advent.json, the public pages, the share lines and the top bar. The New
-  dialog's Hard line drops "unique rectangles" for a player without
-  uniqueness.
-- **New by level.** A player who does not use uniqueness is handed, for
-  a level, only puzzles of that level with uniqueness and without it, so
-  the level the top bar shows holds for hints that never use it. A pool
-  entry carries `plain`, its rating without uniqueness, where it is known:
-  its own when its path takes no uniqueness step (the path is then the
-  same without them), or worked out by a request from such a player.
-  `filePoolEntries` files it under `plain:<pick>` as well as
-  `level:<pick>` where the two levels agree, and such a player's New game
-  takes from `plain:` (`levelPoolKey`); an aim (src/engine/aim.ts,
-  `judged`) goes by the puzzle's rating and serves such a player only
-  such puzzles. Their requests carry `noUniqueness`: a waiting player's
-  candidates and every seed are rated without uniqueness first, capped at
-  the level, and the answer is rated HoDoKu's way too and must be of the
-  level that way as well; a background top-up rates HoDoKu's way in full,
-  and again without uniqueness where the path takes a uniqueness step, so
-  it stocks both kinds of pool. A waiting player's candidates are not
-  pooled, having no HoDoKu rating. Practice is the same for everyone.
+  advent.json, the public pages, the share lines and the top bar.
+- **New by level and by a rating: the same puzzles for everyone** (the
+  owner's decision of 19 December 2026). A puzzle has one rating, and a
+  player who does not use uniqueness is given puzzles by it, from the same
+  pools (`level:<pick>`), as everyone is: their hints find another way
+  where a uniqueness technique would have served. From 18 to 19 December
+  such a player was given only puzzles whose level held without the
+  uniqueness techniques too, from pools of their own (`plain:<pick>`),
+  and their requests carried `noUniqueness`; that is gone, and the
+  worker rates each candidate once. Practice is the same for everyone.
 
 ### A game is never lost
 

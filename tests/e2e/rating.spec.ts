@@ -96,13 +96,12 @@ test("the record line after a win counts and names the puzzle's level, uniquenes
   await expect(win.locator('.solve-record')).toHaveCount(0);
 });
 
-test('the New dialog does not promise unique rectangles to a player without uniqueness', async ({ page }) => {
+test("the New dialog tells a player without uniqueness what a Hard puzzle is, the same as everyone (the owner's decision of 19 December 2026)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(withoutUniqueness);
   await page.goto(`/p/${WAPO}`);
   await expect(page.locator('svg.board')).toBeVisible();
   await page.getByRole('button', { name: /New/ }).first().click();
   const hard = page.getByRole('dialog', { name: 'New game' }).locator('.level-row[data-level="Hard"]');
-  await expect(hard).toContainText('fish, wings and kites');
-  await expect(hard).not.toContainText('unique rectangles');
+  await expect(hard).toContainText('fish, wings, kites and unique rectangles');
 });

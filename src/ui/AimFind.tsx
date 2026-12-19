@@ -15,7 +15,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Aim, aimWithin, judged } from '../engine/aim';
 import type { PoolEntry } from '../engine/worker';
 import { useT } from '../content/i18n';
-import { useSettings } from '../state/settings';
 import { searchAim, AimSearch, AimSearchState } from '../state/aimSearch';
 import { dropPooled } from '../state/pools';
 import { figure } from './aim';
@@ -36,7 +35,7 @@ function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void) {
     state,
     find: () => {
       reset();
-      run.current = searchAim(aim, !useSettings.getState().useUniqueness, { state: setState, hit: onPlay });
+      run.current = searchAim(aim, { state: setState, hit: onPlay });
     },
     stop: () => run.current?.stop(),
     /** the closest so far, played: it leaves the pools it was filed in */
@@ -57,13 +56,12 @@ const bound = (line: string) => line.replace(/ · /g, '\u00a0·\u00a0');
 /** the button that starts and stops the search, and what the search has to say */
 export function AimFind({ aim, onPlay }: { aim: Aim; onPlay: (entry: PoolEntry) => void }) {
   const t = useT();
-  const useUniqueness = useSettings((s) => s.useUniqueness);
   const search = useAimSearch(aim, onPlay);
   // the press on Find a puzzle, as the browser took it: a click on Stop, which stands in its place, is judged against it
   const found = useRef<Press>({ at: -Infinity, count: 0 });
   const s = search.state;
   const searching = s?.phase === 'searching';
-  const near = s?.closest ? judged(s.closest, !useUniqueness) : null;
+  const near = s?.closest ? judged(s.closest) : null;
   const closest = near ? { level: t.level(near.level), rating: near.score } : null;
   const status = !s
     ? ''

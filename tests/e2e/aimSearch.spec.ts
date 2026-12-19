@@ -20,7 +20,6 @@ import { test, expect, Page, Locator } from '@playwright/test';
 import { ratePuzzle } from '../../src/engine/humanSolver';
 import { toEntry } from '../../src/engine/worker';
 import type { PoolEntry } from '../../src/engine/worker';
-import { NO_UNIQUENESS_ORDER } from '../../src/engine/ratings';
 import { EASY, openApp, openAim, field, rating, level, standInSearch, aimsAsked } from './aimMenu';
 
 test.use({ serviceWorkers: 'block' });
@@ -35,8 +34,8 @@ const NEARER = '7...54..3..2.6..........7653.1..6....8.....46.7...9.......8.91..
 /** a no-break space: a level and its rating never part at a line's end */
 const NB = '\u00a0';
 
-/** a puzzle as the pools keep it, with its rating without uniqueness */
-const pooled = (puzzle: string): PoolEntry => toEntry({ puzzle, rating: ratePuzzle(puzzle)! }, ratePuzzle(puzzle, NO_UNIQUENESS_ORDER));
+/** a puzzle as the pools keep it */
+const pooled = (puzzle: string): PoolEntry => toEntry({ puzzle, rating: ratePuzzle(puzzle)! });
 
 
 /** the game and the pools as they are saved */
@@ -158,7 +157,7 @@ test.describe('Find a puzzle', () => {
     await expect(aim.getByRole('button', { name: 'Find a puzzle' })).toHaveCount(0);
     await expect(aim.getByRole('button', { name: 'Play this one' })).toBeVisible();
     // the menu asked for the aim as it stands, once
-    expect(await aimsAsked(page)).toEqual({ asked: [{ level: 'Extreme', rating: 3990, noUniqueness: false }], cancelled: 0, running: 1 });
+    expect(await aimsAsked(page)).toEqual({ asked: [{ level: 'Extreme', rating: 3990}], cancelled: 0, running: 1 });
     return { dialog, aim, status, extreme };
   }
   const tried = async (aim: Locator) => Number(((await aim.locator('.aim-tried').innerText()).match(/^(\d+) puzzles? tried$/) ?? [])[1] ?? NaN);
@@ -346,8 +345,8 @@ test.describe('Find a puzzle', () => {
     await aim.getByRole('button', { name: 'Find a puzzle' }).tap();
     await expect(status).toHaveText(`Closest so far: Extreme · ${extreme.score}`);
     expect((await aimsAsked(page)).asked).toEqual([
-      { level: 'Extreme', rating: 3990, noUniqueness: false },
-      { level: 'Extreme', rating: 3980, noUniqueness: false }
+      { level: 'Extreme', rating: 3990},
+      { level: 'Extreme', rating: 3980}
     ]);
     await aim.getByRole('button', { name: 'Play this one' }).tap();
     await expect(dialog).toHaveCount(0);
@@ -376,12 +375,9 @@ test.describe('Find a puzzle', () => {
     await expect(again.aim.getByRole('button', { name: 'Find a puzzle' })).toBeVisible();
   });
 
-  test("a player who does not use uniqueness is served by the puzzle's rating, a puzzle of its level both ways, and the board shows the puzzle's (the owner's decision of 18 December 2026)", async ({ page }) => {
+  test("a player who does not use uniqueness is served from the same pools, by the puzzle's rating, and the board shows it (the owner's decision of 19 December 2026)", async ({ page }) => {
     const hard = pooled(HARD);
-    const plain = hard.plain!;
-    // Hard with uniqueness and without it alike
-    expect([plain.fit, plain.level]).toEqual([true, hard.level]);
-    await openApp(page, { settings: { useUniqueness: false }, pools: { [`plain:${hard.level}`]: [hard] } });
+    await openApp(page, { settings: { useUniqueness: false }, pools: { [`level:${hard.level}`]: [hard] } });
     const { dialog, aim } = await openAim(page);
     const names: Record<string, string> = { Easy: 'Easy', Medium: 'Medium', Hard: 'Hard', Unfair: 'Unfair', Extreme: 'Extreme' };
     await setAim(aim, names[hard.level], Math.round(hard.score / 10) * 10);

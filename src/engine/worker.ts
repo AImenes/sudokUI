@@ -35,22 +35,14 @@ export interface PoolEntry {
   techs: Tech[];
   /** passes its band's filters, so it may be served for the band; absent means yes */
   fit?: boolean;
-  /**
-   * The rating without the uniqueness techniques, for a player who does
-   * not use them (settings.useUniqueness), where it is known: the entry's
-   * own when its path takes no uniqueness step (the path is then the same
-   * without them), else worked out for a request from such a player.
-   * Absent, the puzzle is not served to that player by level.
-   */
-  plain?: { score: number; level: Level; fit: boolean };
 }
 
 export type WorkerRequest =
-  /** noUniqueness: the player does not use uniqueness, so the level must hold without it (docs/architecture.md) */
-  | { id: number; kind: 'level'; level: LevelPick; maxAttempts?: number; urgent?: boolean; seeds?: string[]; noUniqueness?: boolean }
+  /** a puzzle of a level, the same for every player: the uniqueness setting changes the hints only */
+  | { id: number; kind: 'level'; level: LevelPick; maxAttempts?: number; urgent?: boolean; seeds?: string[] }
   | { id: number; kind: 'tech'; tech: Tech; maxAttempts?: number; urgent?: boolean; seeds?: string[] }
-  /** a puzzle of a level, or of any (null), rated within a rating's window (src/engine/aim.ts, aimWithin); noUniqueness as a level request has it */
-  | { id: number; kind: 'aim'; level: Level | null; rating: number; noUniqueness?: boolean }
+  /** a puzzle of a level, or of any (null), rated within a rating's window (src/engine/aim.ts, aimWithin) */
+  | { id: number; kind: 'aim'; level: Level | null; rating: number }
   /** what justifies a move in a position: the values as 81 characters and
    *  the candidates of the empty cells as masks (src/engine/justify.ts) */
   | { id: number; kind: 'justify'; values: string; cands: number[]; move: Move; budget?: Budget; noUniqueness?: boolean }
@@ -86,9 +78,6 @@ export function serveRate(req: RateRequest, post: (msg: WorkerResponse) => void)
   }
   post({ id: req.id, type: 'previewed', preview: previewRating(req.puzzle) });
 }
-
-/** does a solve path take a uniqueness step: only then can its rating without them differ */
-export const usesUniqueness = (r: Rating): boolean => r.steps.some((s) => TECHS[s.tech].category === 'Uniqueness');
 
 /**
  * What the Import dialog's preview (src/ui/importRating.ts) gets back for
@@ -155,14 +144,9 @@ export function serveJustify(req: JustifyRequest, post: (msg: WorkerResponse) =>
 /** work per macrotask, so a cancel message gets through within this long */
 const SLICE_MS = 40;
 
-/**
- * A rated puzzle as the pools keep it. `plain` is its rating without the
- * uniqueness techniques where one was worked out; without it, the entry's
- * own stands in when its path takes no uniqueness step.
- */
-export function toEntry({ puzzle, rating }: GeneratedPuzzle, plain: Rating | null = null): PoolEntry {
+/** A rated puzzle as the pools keep it. */
+export function toEntry({ puzzle, rating }: GeneratedPuzzle): PoolEntry {
   const fit = fitForLevel(puzzle, rating);
-  const without = plain ?? (usesUniqueness(rating) ? null : rating);
   return {
     puzzle,
     score: rating.score,
@@ -170,8 +154,7 @@ export function toEntry({ puzzle, rating }: GeneratedPuzzle, plain: Rating | nul
     // pool under *clean* techniques only, so practice puzzles never need
     // something harder than the target before it appears
     techs: cleanTechniques(rating),
-    fit,
-    ...(without && { plain: { score: without.score, level: without.level, fit: without === rating ? fit : fitForLevel(puzzle, without) } })
+    fit
   };
 }
 
@@ -192,26 +175,18 @@ export function serve(
   const maxAttempts = req.maxAttempts ?? (req.kind === 'tech' ? 3000 : 400);
   const seeds = [...(req.seeds ?? [])];
   const limit = limitFor(target);
-  // a level for a player who does not use uniqueness: the level must hold
-  // without it. A waiting player's candidates (and every seed) are rated
-  // without it alone, capped at the level, and only the answer is rated
-  // HoDoKu's way as well; a background top-up rates HoDoKu's way in full
-  // and again without uniqueness where the path takes a uniqueness step
-  const plainLevel = req.kind === 'level' && !!req.noUniqueness;
   let attempts = 0;
 
-  /** a candidate: rated HoDoKu's way, or (plainFirst) without uniqueness only, capped */
-  const next = (): (GeneratedPuzzle & { plainFirst: boolean }) | null => {
+  /** a candidate, rated (capped at the target where a player is waiting) */
+  const next = (): GeneratedPuzzle | null => {
     const seed = seeds.pop();
     if (seed === undefined) {
       attempts++;
-      const plainFirst = plainLevel && !!req.urgent;
-      const result = attemptFor(target, !!req.urgent, plainFirst ? NO_UNIQUENESS_ORDER : SOLVE_ORDER);
-      return result && { ...result, plainFirst };
+      return attemptFor(target, !!req.urgent);
     }
     const puzzle = transformPuzzle(seed);
-    const rating = ratePuzzle(puzzle, plainLevel ? NO_UNIQUENESS_ORDER : SOLVE_ORDER, limit);
-    return rating ? { puzzle, rating, plainFirst: plainLevel } : null;
+    const rating = ratePuzzle(puzzle, SOLVE_ORDER, limit);
+    return rating ? { puzzle, rating } : null;
   };
 
   const slice = () => {
@@ -222,21 +197,12 @@ export function serve(
     do {
       const result = next();
       if (!result) continue;
-      const { puzzle, plainFirst } = result;
-      // the rating the target is judged by, and the one without uniqueness: for a
-      // player without uniqueness the level must hold both ways (the owner's
-      // decision of 18 December 2026, docs/hodoku-comparison-2026-12.md)
-      const plain = plainFirst ? result.rating : plainLevel && usesUniqueness(result.rating) ? ratePuzzle(puzzle, NO_UNIQUENESS_ORDER) : null;
-      if (hits(target, puzzle, plain ?? result.rating)) {
-        const rating = plainFirst ? ratePuzzle(puzzle) : result.rating;
-        if (rating && (!plainLevel || hits(target, puzzle, rating))) {
-          flush();
-          post({ id: req.id, type: 'done', entry: toEntry({ puzzle, rating }, plain) });
-          return;
-        }
+      if (hits(target, result.puzzle, result.rating)) {
+        flush();
+        post({ id: req.id, type: 'done', entry: toEntry(result) });
+        return;
       }
-      // a candidate rated without uniqueness alone has no HoDoKu rating to be pooled by
-      if (!plainFirst) entries.push(toEntry(result, plain));
+      entries.push(toEntry(result));
     } while (attempts < maxAttempts && performance.now() < end);
     flush();
     if (attempts >= maxAttempts) {
@@ -251,9 +217,7 @@ export function serve(
 
 /**
  * Serve a search for a rating: generation in time slices, every candidate
- * rated in full (and again without uniqueness where the player does not
- * use it and the path takes a uniqueness step, as a level's top-up does),
- * until one hits the aim: of the level asked for, or of any, fit to be
+ * rated in full, until one hits the aim: of the level asked for, or of any, fit to be
  * served for its level and rated within the aim's window (src/engine/aim.ts,
  * aimWithin).
  * The answer is reported once, as done; every other rated puzzle for
@@ -271,7 +235,6 @@ export function serveAim(
   attempt: () => GeneratedPuzzle | null = attemptInFull
 ): void {
   const aim: Aim = { level: req.level, rating: req.rating };
-  const noUniqueness = !!req.noUniqueness;
   const within = aimWithin(aim.rating);
   let attempts = 0;
   let nearest = Infinity;
@@ -285,9 +248,8 @@ export function serveAim(
       attempts++;
       const result = attempt();
       if (!result) continue;
-      const plain = noUniqueness && usesUniqueness(result.rating) ? ratePuzzle(result.puzzle, NO_UNIQUENESS_ORDER) : null;
-      const entry = toEntry(result, plain);
-      const gap = gapOf(aim, entry, noUniqueness);
+      const entry = toEntry(result);
+      const gap = gapOf(aim, entry);
       if (gap !== null && gap <= within) {
         flush();
         post({ id: req.id, type: 'done', entry });

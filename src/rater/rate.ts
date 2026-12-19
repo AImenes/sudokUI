@@ -149,11 +149,26 @@ export interface HodokuRating {
   steps: RaterStep[];
 }
 
-/** the rater's level and score for a puzzle with one solution; null otherwise */
-export function rateHodoku(puzzle: string): HodokuRating | null {
+export interface RateOptions {
+  /**
+   * stop, with null, as soon as the puzzle is past this level: the level
+   * only ever rises along the path, so nothing a puzzle's rating would be is
+   * lost (the generator asks for one level)
+   */
+  maxLevel?: HodokuLevel;
+}
+
+/**
+ * The rater's level and score for a puzzle with one solution; null
+ * otherwise: HoDoKu's, with HoDoKu's default techniques, the same for every
+ * player (the uniqueness setting changes hints only). The early stop
+ * changes no rating it gives.
+ */
+export function rateHodoku(puzzle: string, options: RateOptions = {}): HodokuRating | null {
   const g = parseGrid(puzzle);
   const solution = g && solve(g);
   if (!solution) return null;
+  const ceiling = options.maxLevel ? HODOKU_LEVELS.indexOf(options.maxLevel) : HODOKU_LEVELS.length;
   const s = HodokuSudoku.fromString(puzzle);
   const steps: RaterStep[] = [];
   let score = 0;
@@ -170,6 +185,7 @@ export function rateHodoku(puzzle: string): HodokuRating | null {
     if (!taken || steps.length > 1000) return null;
     applyRaterStep(s, taken);
     steps.push(taken);
+    if (HODOKU_LEVELS.indexOf(hodokuLevel(level, score)) > ceiling) return null;
   }
   return { score, level: hodokuLevel(level, score), steps };
 }

@@ -62,6 +62,16 @@ describe('the rater against HoDoKu', () => {
   }, 240000);
 });
 
+describe("the rater's early stop", () => {
+  it('changes no rating: a puzzle is rated as before up to its own level, and stopped above a lower one', () => {
+    const p = readHodokuFile('tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz').find((x) => x.level === 'Unfair')!;
+    const full = rateHodoku(p.givens)!;
+    expect(rateHodoku(p.givens, { maxLevel: 'Unfair' })).toEqual(full);
+    expect(rateHodoku(p.givens, { maxLevel: 'Extreme' })).toEqual(full);
+    expect(rateHodoku(p.givens, { maxLevel: 'Hard' })).toBeNull();
+  });
+});
+
 describe('the rater stands apart', () => {
   const sources = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

@@ -398,7 +398,6 @@ const ui: Dictionary = {
   "up to {n}": "bis {n}",
   "above {n}": "über {n}",
   "no limit||the scores of Extreme": "unbegrenzt",
-  "fish, wings and kites||what a Hard puzzle leans on, for a player who does not use uniqueness": "Fische, Wings und Kites",
   "No {level} puzzle could be found this time. Please try again": "Diesmal wurde kein Sudoku der Stufe {level} gefunden. Bitte versuche es erneut",
   "No {name} practice could be found this time. Please try again": "Diesmal wurde keine Übung zu {name} gefunden. Bitte versuche es erneut",
   "with automatic candidates": "mit automatischen Kandidaten",

@@ -263,13 +263,13 @@ export async function expectDialMarks(aim: Locator) {
 export async function standInSearch(page: Page, { nearer = [] as PoolEntry[], wait = 0 } = {}) {
   await page.addInitScript(
     ({ nearer, wait }) => {
-      const kept = { asked: [] as { level: string | null; rating: number; noUniqueness: boolean }[], cancelled: 0, running: 0 };
+      const kept = { asked: [] as { level: string | null; rating: number }[], cancelled: 0, running: 0 };
       (window as unknown as { __aims: typeof kept }).__aims = kept;
       const timers = new Map<number, ReturnType<typeof setInterval>>();
       const real = Worker.prototype.postMessage;
-      Worker.prototype.postMessage = function (this: Worker, msg: { id: number; kind?: string; level?: string | null; rating?: number; noUniqueness?: boolean }, ...rest: unknown[]) {
+      Worker.prototype.postMessage = function (this: Worker, msg: { id: number; kind?: string; level?: string | null; rating?: number }, ...rest: unknown[]) {
         if (msg?.kind === 'aim') {
-          kept.asked.push({ level: msg.level ?? null, rating: msg.rating!, noUniqueness: !!msg.noUniqueness });
+          kept.asked.push({ level: msg.level ?? null, rating: msg.rating! });
           kept.running++;
           const say = (data: Record<string, unknown>) => this.dispatchEvent(new MessageEvent('message', { data: { id: msg.id, ...data } }));
           const next = [...nearer];
@@ -303,5 +303,5 @@ export async function standInSearch(page: Page, { nearer = [] as PoolEntry[], wa
 }
 
 /** the searches the menu asked the stand-in for, how many of them it cancelled, and how many still run */
-export const aimsAsked = (page: Page) => page.evaluate(() => (window as unknown as { __aims: { asked: { level: string | null; rating: number; noUniqueness: boolean }[]; cancelled: number; running: number } }).__aims);
+export const aimsAsked = (page: Page) => page.evaluate(() => (window as unknown as { __aims: { asked: { level: string | null; rating: number }[]; cancelled: number; running: number } }).__aims);
 

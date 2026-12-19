@@ -30,7 +30,7 @@ const store = new Map<string, string>();
 const { serveAim, toEntry } = await import('../src/engine/worker');
 const { aimGap, gapOf, hitsAim, nearerOf, judged, aimWithin, AIM_WITHIN, AIM_WITHIN_PER_CENT, AIM_TOP } = await import('../src/engine/aim');
 const { ratePuzzle } = await import('../src/engine/humanSolver');
-const { filePoolEntries, nearestPooled, dropPooled, poolSize, levelKey, plainLevelKey, techKey } = await import('../src/state/pools');
+const { filePoolEntries, nearestPooled, dropPooled, poolSize, levelKey, techKey } = await import('../src/state/pools');
 const { searchAim, AIM_SEARCH_MS } = await import('../src/state/aimSearch');
 type AimSearchState = import('../src/state/aimSearch').AimSearchState;
 type Deps = import('../src/state/aimSearch').AimSearchDeps;
@@ -108,20 +108,13 @@ describe('what hits an aim', () => {
     expect(aimGap({ level: null, rating: 3990 }, 9000)).toBe(5010);
   });
 
-  it("a player who does not use uniqueness is served by the puzzle's rating, only where its level is the same without the uniqueness techniques (the owner's decision of 18 December 2026)", () => {
-    // Medium at 520 HoDoKu's way; Hard at 700 without the uniqueness techniques: no level's for such a player
-    const e = entry(1, 'Medium', 520, { plain: { score: 700, level: 'Hard', fit: true } });
-    expect(judged(e, false)).toEqual({ score: 520, level: 'Medium', fit: true });
-    expect(judged(e, true)).toEqual({ score: 520, level: 'Medium', fit: false });
-    expect(hitsAim({ level: 'Medium', rating: 520 }, e, false)).toBe(true);
-    expect(hitsAim({ level: 'Medium', rating: 520 }, e, true)).toBe(false);
-    expect(hitsAim({ level: 'Hard', rating: 700 }, e, true)).toBe(false);
-    // Hard both ways: served by its rating, 760, for the aim at 700
-    const both = entry(4, 'Hard', 760, { plain: { score: 820, level: 'Hard', fit: true } });
-    expect(gapOf({ level: 'Hard', rating: 700 }, both, true)).toBe(60);
-    // not fit without it, or its rating without it not known: not served
-    expect(gapOf({ level: null, rating: 700 }, entry(2, 'Hard', 700, { plain: { score: 700, level: 'Hard', fit: false } }), true)).toBeNull();
-    expect(gapOf({ level: null, rating: 700 }, entry(3, 'Hard', 700), true)).toBeNull();
+  it("the rating is the puzzle's, the same for every player, whether they use uniqueness or not (the owner's decision of 19 December 2026)", () => {
+    const e = entry(1, 'Medium', 520);
+    expect(judged(e)).toEqual({ score: 520, level: 'Medium', fit: true });
+    expect(hitsAim({ level: 'Medium', rating: 520 }, e)).toBe(true);
+    expect(gapOf({ level: 'Hard', rating: 700 }, entry(4, 'Hard', 760))).toBe(60);
+    // not fit for its level: not served
+    expect(gapOf({ level: null, rating: 700 }, entry(2, 'Hard', 700, { fit: false }))).toBeNull();
   });
 });
 
@@ -156,12 +149,12 @@ describe('the worker’s search', () => {
   const made = (n: number, level: Level, score: number) => ({ puzzle: puzzle(n), rating: { score, level, steps: [], techniques: {}, solvable: true } as Rating });
 
   /** a search over a script of candidates, run to its answer or to the script's end */
-  function run(aim: { level: Level | null; rating: number }, script: ({ puzzle: string; rating: Rating } | null)[], noUniqueness = false) {
+  function run(aim: { level: Level | null; rating: number }, script: ({ puzzle: string; rating: Rating } | null)[]) {
     const out: WorkerResponse[] = [];
     const queue: (() => void)[] = [];
     let at = 0;
     serveAim(
-      { id: 7, kind: 'aim', ...aim, noUniqueness },
+      { id: 7, kind: 'aim', ...aim },
       (m) => out.push(m),
       (next) => queue.push(next),
       () => at >= script.length,
@@ -260,30 +253,18 @@ describe('the pools, looked in first', () => {
 
   it('the nearest pooled puzzle that could be served for the aim, left where it is', () => {
     filePoolEntries([entry(1, 'Hard', 900), entry(2, 'Hard', 730), entry(3, 'Medium', 700), entry(4, 'Hard', 700, { fit: false, techs: ['X_WING'] })]);
-    expect(nearestPooled({ level: 'Hard', rating: 700 }, false)).toEqual({ entry: entry(2, 'Hard', 730), gap: 30 });
-    expect(nearestPooled({ level: null, rating: 700 }, false)).toEqual({ entry: entry(3, 'Medium', 700), gap: 0 });
+    expect(nearestPooled({ level: 'Hard', rating: 700 })).toEqual({ entry: entry(2, 'Hard', 730), gap: 30 });
+    expect(nearestPooled({ level: null, rating: 700 })).toEqual({ entry: entry(3, 'Medium', 700), gap: 0 });
     // the puzzle not fit for its level is filed for practice alone, and is not found there
     expect(poolSize(techKey('X_WING'))).toBe(1);
-    expect(nearestPooled({ level: 'Unfair', rating: 700 }, false)).toBeNull();
+    expect(nearestPooled({ level: 'Unfair', rating: 700 })).toBeNull();
     expect(poolSize(levelKey('Hard'))).toBe(2);
   });
 
   it('a pick’s pool is looked in too: a Nightmare is an Extreme puzzle', () => {
     filePoolEntries([entry(1, 'Extreme', 3400)]);
     expect(poolSize(levelKey('Nightmare'))).toBe(1);
-    expect(nearestPooled({ level: 'Extreme', rating: 3400 }, false)?.gap).toBe(0);
-  });
-
-  it('for a player who does not use uniqueness, the pools of the levels both ways', () => {
-    filePoolEntries([
-      entry(1, 'Medium', 520, { plain: { score: 700, level: 'Hard', fit: true } }),
-      entry(2, 'Hard', 700),
-      entry(3, 'Hard', 760, { plain: { score: 820, level: 'Hard', fit: true } })
-    ]);
-    expect(poolSize(plainLevelKey('Hard'))).toBe(1);
-    expect(poolSize(plainLevelKey('Medium'))).toBe(0);
-    expect(nearestPooled({ level: 'Hard', rating: 700 }, true)?.entry.puzzle).toBe(puzzle(3));
-    expect(nearestPooled({ level: 'Hard', rating: 700 }, false)?.entry.puzzle).toBe(puzzle(2));
+    expect(nearestPooled({ level: 'Extreme', rating: 3400 })?.gap).toBe(0);
   });
 
   it('a puzzle played leaves every pool it sits in', () => {
@@ -294,7 +275,7 @@ describe('the pools, looked in first', () => {
     expect(poolSize(levelKey('Easy'))).toBe(1);
     expect(poolSize(levelKey('Beginner'))).toBe(0);
     expect(poolSize(techKey('HIDDEN_SINGLE'))).toBe(0);
-    expect(nearestPooled({ level: 'Easy', rating: 300 }, false)?.entry.puzzle).toBe(puzzle(2));
+    expect(nearestPooled({ level: 'Easy', rating: 300 })?.entry.puzzle).toBe(puzzle(2));
   });
 });
 
@@ -320,8 +301,8 @@ describe('the search as the menu runs it', () => {
         return { promise: new Promise<PoolEntry | null>((resolve) => (settle = resolve)), handle: { cancel: () => void cancels++ } };
       }
     };
-    const start = (aim: { level: Level | null; rating: number }, noUniqueness = false) =>
-      searchAim(aim, noUniqueness, { state: (s) => states.push(s), hit: (e) => hits.push(e) }, deps);
+    const start = (aim: { level: Level | null; rating: number }) =>
+      searchAim(aim, { state: (s) => states.push(s), hit: (e) => hits.push(e) }, deps);
     return { states, hits, dropped, asked, start, cancels: () => cancels, settle: (e: PoolEntry | null) => settle(e), worker: () => opts };
   }
   const last = (r: ReturnType<typeof rig>) => r.states[r.states.length - 1];
@@ -336,13 +317,10 @@ describe('the search as the menu runs it', () => {
     expect(r.states).toEqual([]);
   });
 
-  it('asks the worker for the aim, with the player’s setting, on the worker a waiting player has to themselves', () => {
+  it('asks the worker for the aim, the same for every player, on the worker a waiting player has to themselves', () => {
     const r = rig();
     r.start({ level: 'Hard', rating: 700 });
     expect(r.asked).toEqual([{ req: { kind: 'aim', level: 'Hard', rating: 700 }, urgent: true }]);
-    const plain = rig();
-    plain.start({ level: null, rating: 4000 }, true);
-    expect(plain.asked).toEqual([{ req: { kind: 'aim', level: null, rating: 4000, noUniqueness: true }, urgent: true }]);
   });
 
   it('says it is searching, how many it has tried, and the closest so far, the pools’ nearest first', () => {

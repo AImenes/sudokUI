@@ -51,12 +51,11 @@ export interface AimSearchDeps {
  */
 export function searchAim(
   aim: Aim,
-  noUniqueness: boolean,
   on: { state: (state: AimSearchState) => void; hit: (entry: PoolEntry) => void },
   deps: AimSearchDeps = { request: requestPuzzle, nearest: nearestPooled, drop: dropPooled }
 ): AimSearch {
-  const pooled = deps.nearest(aim, noUniqueness);
-  if (pooled && hitsAim(aim, pooled.entry, noUniqueness)) {
+  const pooled = deps.nearest(aim);
+  if (pooled && hitsAim(aim, pooled.entry)) {
     deps.drop(pooled.entry.puzzle);
     on.hit(pooled.entry);
     return { stop: () => {}, cancel: () => {} };
@@ -71,13 +70,13 @@ export function searchAim(
   tell({});
 
   const { promise, handle } = deps.request(
-    { kind: 'aim', level: aim.level, rating: aim.rating, ...(noUniqueness && { noUniqueness: true }) },
+    { kind: 'aim', level: aim.level, rating: aim.rating },
     {
       urgent: true,
       onProgress: (tried) => !over && tell({ tried }),
       onClosest: (entry) => {
         if (over) return;
-        const closest = nearerOf(aim, state.closest, entry, noUniqueness);
+        const closest = nearerOf(aim, state.closest, entry);
         if (closest !== state.closest) tell({ closest });
       }
     }

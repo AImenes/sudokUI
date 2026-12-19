@@ -324,9 +324,10 @@ describe('Pick a level', () => {
     for (const html of [en, nb, es]) expect([...html.matchAll(/<span class="level-tag" data-by="\w+"><span aria-hidden="true">(.*?)<\/span>/g)].map((m) => m[1])).toEqual(['HoDoKu', 'sudokUI', 'HoDoKu', 'HoDoKu', 'HoDoKu', 'HoDoKu', 'sudokUI']);
   });
 
-  it('a player without uniqueness is not promised unique rectangles', () => {
+  it("a player without uniqueness is told what a Hard puzzle is, the same as everyone: the puzzles are the same for every player (the owner's decision of 19 December 2026)", () => {
     const hard = (html: string) => plain(/data-level="Hard">.*?<span class="level-line">(.*?)<\/span>/.exec(html)![1]);
-    expect(hard(menu('2026-12-15', { settings: { useUniqueness: false } }))).toBe('One trick or several: fish, wings and kites');
+    expect(hard(menu('2026-12-15', { settings: { useUniqueness: false } }))).toBe(hard(menu('2026-12-15')));
+    expect(hard(menu('2026-12-15', { settings: { useUniqueness: false } }))).toContain('unique rectangles');
   });
 
   it('Surprise me stands in the heading’s row, the list straight under it; its line, one short one, is the last of the part’s foot and what a screen reader is told of the button', () => {

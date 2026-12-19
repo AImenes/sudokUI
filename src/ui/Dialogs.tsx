@@ -20,7 +20,7 @@ import {
 import { findAllSteps } from '../engine/humanSolver';
 import { Step } from '../engine/steps';
 import { Level, LevelPick, LEVELS, PICKS, pickLevel, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE, Tech, TECHS, SOLVE_ORDER, hintOrder } from '../engine/ratings';
-import { requestPuzzle, takePoolEntry, levelPoolKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
+import { requestPuzzle, takePoolEntry, levelKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
 import type { PoolEntry } from '../engine/worker';
 import { useStats, gameSummary, dailyStreak } from '../state/stats';
 import { practiceSeeds } from '../content/practicePuzzles';
@@ -76,22 +76,13 @@ interface GenState {
   secret: boolean;
 }
 
-/**
- * A level as a player who does not use uniqueness asks for it: the
- * level must hold without it (docs/architecture.md, "The rating follows the
- * uniqueness setting"). Practice is the same for everyone.
- */
-const withSetting = (req: GenRequest): GenRequest & { noUniqueness?: boolean } =>
-  req.kind === 'level' && !useSettings.getState().useUniqueness ? { ...req, noUniqueness: true } : req;
-
-/** the pool a request is served from, for the player's setting */
-const poolKeyOf = (req: GenRequest) =>
-  req.kind === 'level' ? levelPoolKey(req.level, useSettings.getState().useUniqueness) : techKey(req.tech);
+/** the pool a request is served from: the same for every player, whether they use uniqueness or not */
+const poolKeyOf = (req: GenRequest) => (req.kind === 'level' ? levelKey(req.level) : techKey(req.tech));
 
 /** keep the pool of a band or technique stocked, in the background and rated in full */
 function topUp(req: GenRequest) {
   if (poolSize(poolKeyOf(req)) >= 2) return;
-  requestPuzzle(withSetting(req)).promise.then((entry) => entry && filePoolEntries([entry]));
+  requestPuzzle(req).promise.then((entry) => entry && filePoolEntries([entry]));
 }
 
 /**
@@ -103,7 +94,7 @@ export async function warmSeededPools() {
     const req = { kind: 'level' as const, level };
     if (poolSize(poolKeyOf(req)) > 0) continue;
     const seeds = await seedPuzzles(level);
-    requestPuzzle({ ...withSetting(req), seeds }).promise.then((entry) => entry && filePoolEntries([entry]));
+    requestPuzzle({ ...req, seeds }).promise.then((entry) => entry && filePoolEntries([entry]));
   }
 }
 
@@ -162,7 +153,7 @@ export function useNewGame() {
     const asked = useGame.getState().info;
     const seeds = req.kind === 'level' ? await seedPuzzles(req.level) : await practiceSeeds(req.tech);
     const { promise, handle } = requestPuzzle(
-      { ...withSetting(req), seeds },
+      { ...req, seeds },
       { urgent: true, onProgress: (attempts) => setGenState((g) => (g ? { ...g, attempts } : g)) }
     );
     // the dialog only once the wait is noticeable: a seed answers in milliseconds
@@ -208,11 +199,8 @@ export function useNewGame() {
 // modules: the guide itself stays in its own chunk.
 
 /** what a level asks of you, in plain words, then the techniques behind it */
-const levelDescription = (loc: LearnLocale | undefined, level: LevelPick, t: Translator, useUniqueness: boolean) =>
-  `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${
-    // a player without uniqueness is handed Hard puzzles that are Hard without it (docs/architecture.md)
-    !useUniqueness && level === 'Hard' ? t('fish, wings and kites||what a Hard puzzle leans on, for a player who does not use uniqueness') : (loc?.bandNotes ?? BAND_NOTES)[level]
-  }`;
+const levelDescription = (loc: LearnLocale | undefined, level: LevelPick) =>
+  `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${(loc?.bandNotes ?? BAND_NOTES)[level]}`;
 
 // the ways of solving of solveTimes.ts's MODE_LABEL, in the Learn
 // section's words, so the verdict after a solve is one language at once
@@ -348,7 +336,6 @@ export function NewGameDialog({
 }) {
   const t = useT();
   const loc = useLearnLocale();
-  const useUniqueness = useSettings((s) => s.useUniqueness);
   const offer = calendarOffer(today);
   const id = React.useId();
 
@@ -366,7 +353,7 @@ export function NewGameDialog({
         </span>
       </span>
       <span className="level-range">{rowRange(level, t)}</span>
-      <span className="level-line">{levelDescription(loc, level, t, useUniqueness)}</span>
+      <span className="level-line">{levelDescription(loc, level)}</span>
     </button>
   );
   // what Surprise me does, in one short line; how to see the level after

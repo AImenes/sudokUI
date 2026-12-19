@@ -42,17 +42,6 @@ function save(pools: Pools) {
 }
 
 export const levelKey = (pick: LevelPick) => `level:${pick}`;
-/**
- * The pool of a level as a player who does not use uniqueness has it
- * (settings.useUniqueness): its puzzles are of that level with the
- * uniqueness techniques and without them alike (PoolEntry.plain), so the
- * level shown, the same for every player, holds for one whose hints never
- * use them (the owner's decision of 18 December 2026,
- * docs/hodoku-comparison-2026-12.md).
- */
-export const plainLevelKey = (pick: LevelPick) => `plain:${pick}`;
-/** the pool New game takes a level from, for a player who does or does not use uniqueness */
-export const levelPoolKey = (pick: LevelPick, useUniqueness: boolean) => (useUniqueness ? levelKey(pick) : plainLevelKey(pick));
 export const techKey = (tech: Tech) => `tech:${tech}`;
 
 /** May this puzzle be served as practice for the technique: within its ceiling? */
@@ -66,12 +55,8 @@ export function filePoolEntries(entries: PoolEntry[]) {
     // a puzzle that fails its level's filters is still good practice material;
     // one above a technique's ceiling is not practice for that technique
     const sub = subPick(entry.level, entry.score);
-    const plain = entry.plain;
-    // for a player without uniqueness too, where its level is the same without it
-    const bothWays = entry.fit !== false && !!plain && plain.fit !== false && plain.level === entry.level;
     const keys = [
       ...(entry.fit === false ? [] : [levelKey(entry.level), ...(sub ? [levelKey(sub)] : [])]),
-      ...(bothWays ? [plainLevelKey(entry.level), ...(sub ? [plainLevelKey(sub)] : [])] : []),
       ...entry.techs.filter((t) => practisable(entry, t)).map(techKey)
     ];
     for (const key of keys) {
@@ -104,18 +89,17 @@ export function takePoolEntry(key: string, accept: (entry: PoolEntry) => boolean
 /**
  * The pooled puzzle nearest an aim (src/engine/aim.ts), with how far from
  * it: what a search for a rating looks at before anything is generated.
- * Only the pools a level's games are served from are looked in (the
- * player's own, with or without uniqueness), so whatever is found is fit
- * for its level. The puzzle stays where it is: dropPooled takes it out
+ * Only the pools a level's games are served from are looked in, so
+ * whatever is found is fit for its level. The puzzle stays where it is: dropPooled takes it out
  * once it is played.
  */
-export function nearestPooled(aim: Aim, noUniqueness: boolean): { entry: PoolEntry; gap: number } | null {
-  const prefix = noUniqueness ? 'plain:' : 'level:';
+export function nearestPooled(aim: Aim): { entry: PoolEntry; gap: number } | null {
+  const prefix = 'level:';
   let best: { entry: PoolEntry; gap: number } | null = null;
   for (const [key, pool] of Object.entries(load())) {
     if (!key.startsWith(prefix)) continue;
     for (const entry of pool) {
-      const gap = gapOf(aim, entry, noUniqueness);
+      const gap = gapOf(aim, entry);
       if (gap !== null && (!best || gap < best.gap)) best = { entry, gap };
     }
   }
@@ -206,9 +190,9 @@ export interface GenerationHandle {
  */
 export function requestPuzzle(
   req:
-    | { kind: 'level'; level: LevelPick; seeds?: string[]; noUniqueness?: boolean }
+    | { kind: 'level'; level: LevelPick; seeds?: string[] }
     | { kind: 'tech'; tech: Tech; seeds?: string[] }
-    | { kind: 'aim'; level: Level | null; rating: number; noUniqueness?: boolean },
+    | { kind: 'aim'; level: Level | null; rating: number },
   opts: { urgent?: boolean; onProgress?: (attempts: number) => void; onClosest?: (entry: PoolEntry) => void } = {}
 ): { promise: Promise<PoolEntry | null>; handle: GenerationHandle } {
   const w = getWorker(!!opts.urgent);
