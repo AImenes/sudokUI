@@ -20,7 +20,8 @@ before each phase ships.
 ## The one-paragraph version
 
 Build three things, in this order: path-based share URLs that unfurl with a
-proper preview, a shared daily with anonymous global stats and a
+proper preview, a shared daily with anonymous global stats (a count, and
+from ten times a coarse median; never a time) and a
 spoiler-free share line, and ID-less telemetry to Workers Analytics Engine
 so the first two can be measured. Most of the reach comes from the daily
 plus share loop and from fixing link previews, and very little of it needs
@@ -161,7 +162,7 @@ recommended a v1 of three. Where each one stands, in the research's order:
 | 3 | ID-less telemetry to WAE, opt-in offline counter, private `/admin` | **Built** (phase 3). Two lines per game while online, nothing stored by default; the opt-in keeps offline lines; landings counted from the share route and, since November 2026, the home pages; the dashboard reads WAE; the secrets and Access are hand steps | `src/state/telemetry.ts`, `worker/telemetry.ts`, `worker/admin.ts`, `src/content/privacy.ts` |
 | 4 | Daily archive pages | **Not built.** Phase 4, after data. `/daily/<date>` today is the app with a preview, `noindex`, not an indexable page | — |
 | 5 | Crowd-calibrated solve times per band | **Not built.** Phase 4. The daily results that would feed it are being collected from the first accepted result on. The estimated model was retired in 2.0.0; see "Crowd-calibrated solve times" below before publishing anything | — |
-| 6 | Anonymous daily leaderboard | **Not built**, by decision: the place (below twenty times) or the percentile on the win screen and in the share line carries the competitive pull | — |
+| 6 | Anonymous daily leaderboard | **Not built**, by decision, and since December 2026 no place or percentile either: the times stay on the server, and the win screen and the share line say only the count and, from ten times, a coarse median ("Daily privacy" below) | — |
 | 7 | Sync code | **Not built**, not planned | — |
 | 8 | Indexable page per generated puzzle | **Will not be built** (scaled-content risk) | — |
 
@@ -270,9 +271,47 @@ every page view would burn the whole daily read budget and, since
 
 **Endpoints**, all JSON, all cacheable:
 
-- `GET /api/daily/:n/stats`: count, median, histogram. Edge-cached 60 s
-  through the Cache API.
-- `POST /api/daily/:n/result`: validated, two D1 writes.
+- `GET /api/daily/:n/summary`: `{no, count, median}`, the count of
+  unassisted times and, from ten of them, the published coarse median
+  (`null` below ten). Edge-cached 60 s through the Cache API.
+- `POST /api/daily/:n/send`: validated, two D1 writes; answers
+  `{ok, accepted, stats}` with the same summary, a repeat as much as a
+  first send.
+- `GET /api/daily/:n/stats` and `POST /api/daily/:n/result`, the routes of
+  builds before December 2026: the first answers 410; the second checks
+  and counts the time but answers `{ok, accepted}` without statistics
+  (such a build keeps the time and sends it again, a repeat, until it is
+  updated). See "Daily privacy" below.
+
+**Daily privacy** (December 2026). The histogram and every time stay on
+the server, at any count: no answer carries buckets, a place, a tie or a
+share beaten. Below ten unassisted times an answer says the count alone.
+From ten, it adds the published median: the average of the middle two
+fifths of the unassisted times (`publishedMedian`, src/content/dailies.ts;
+three tenths left out at each end), not the one time in the middle, so
+that someone who sent nine forged times a day early cannot read the
+tenth, real one from it; rounded to five minutes until thirty times are
+in, then to the minute under 20 minutes and to five minutes from there
+(`coarseMedian`). With all but one time forged, one published median
+still stands for twenty minutes or more of the real time
+(tests/dailyPrivacy.test.ts). It is read from the day's snapshot: one row of `daily_snapshot`
+(migrations/0004_daily_snapshot.sql) with only the count it was taken at
+and the coarse median it published. The snapshot is taken afresh when
+the unassisted count reaches the published count plus ten (a new day at
+10, 20, 30; a day that already had 13 takes its first at the next
+request, once, and its next at 23), from the histogram as it then
+stands, never from an order of arrival (the results keep none worth the
+name: no rowid, and a day of arrival rounded to midnight). So two
+answers either side of one new time differ by the count alone. No final
+median at the day's close: it would publish fewer than ten new times
+apart from the last snapshot. The app keeps the answers in its save under
+`summaries` (src/state/dailyStats.ts, version 2) and drops the
+statistics with histograms an older build kept: an older build still
+open in another tab reads that save and finds no `stats` it would take
+for its own. The one page that shows more is the owner's private admin
+page (worker/admin.ts): it reads the histogram and shows each advent
+door's count and its median as `statsFromHistogram` works it out, not
+the published one; the privacy page says so.
 
 **Server checks**, all under a millisecond: the final grid equals the
 published solution, elapsed time is at least a floor (for example 0.4 s per
@@ -280,10 +319,11 @@ empty cell), the hint count matches the unassisted flag, one submission
 per token, rate limit per IP in memory without storing the IP. Full
 logical replay is not worth it; a cheater can solve elsewhere and replay
 plausible timings, and no cheap scheme stops that. The headline is the
-median and the percentile, which a few cheats cannot move.
+median, which a few cheats cannot move.
 
-**The win screen** gains an optional, lazy-loaded panel: "4,212 solved
-today, median 9:12, you were faster than 71%". Offline it says "available
+**The win screen** gains an optional, lazy-loaded panel: "Solved
+unassisted by 4,212 so far, median about 9 min" (below ten times, the
+count alone; no place or percentile since December 2026). Offline it says "available
 when online" and the submission is retried on the next open.
 
 **The share line** is text plus a path URL, never an emoji grid that leaks

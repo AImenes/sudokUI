@@ -45,8 +45,8 @@ const good = (over: Record<string, unknown> = {}) => ({
   ...over
 });
 const post = (no: number, body: unknown) =>
-  new Request(`${SITE}/api/daily/${no}/result`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-const get = (no: number) => new Request(`${SITE}/api/daily/${no}/stats`);
+  new Request(`${SITE}/api/daily/${no}/send`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const get = (no: number) => new Request(`${SITE}/api/daily/${no}/summary`);
 
 describe('a door’s time', () => {
   it('is taken on the daily’s tables under the door’s own number, on its day', async () => {
@@ -54,7 +54,7 @@ describe('a door’s time', () => {
     const res = (await handleDailyApi(post(NO, good()), store, { now: at(DOOR.date) }))!;
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toMatchObject({ ok: true, accepted: true, stats: { no: NO, count: 1 } });
+    expect(body).toEqual({ ok: true, accepted: true, stats: { no: NO, count: 1, median: null } });
     expect(store.results).toEqual([expect.objectContaining({ no: NO, seconds: 300, unassisted: true })]);
     const stats = (await handleDailyApi(get(NO), store, { now: at(DOOR.date) }))!;
     expect((await stats.json()).count).toBe(1);

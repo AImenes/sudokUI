@@ -231,20 +231,21 @@ test.describe('the advent calendar', () => {
       await opened(page, door(1).puzzle);
       // the server's answer, as the Worker gives it for a door's time on its days
       const posted: unknown[] = [];
-      await page.route('**/api/daily/302601/result', async (route) => {
+      await page.route('**/api/daily/302601/send', async (route) => {
         posted.push(route.request().postDataJSON());
-        await route.fulfill({ json: { ok: true, accepted: true, stats: { no: 302601, count: 1, median: 7, histogram: [[0, 1]] } } });
+        await route.fulfill({ json: { ok: true, accepted: true, stats: { no: 302601, count: 1, median: null } } });
       });
       await fill(page, door(1).puzzle);
       const win = page.getByRole('dialog', { name: 'Puzzle solved' });
       await expect(win).toBeVisible();
-      const send = win.getByRole('button', { name: /Send my time and compare/ });
+      const send = win.getByRole('button', { name: /^🌍 Send my time$/ });
       if (offered) {
         await expect(send).toBeVisible();
         await send.click();
         await expect.poll(() => posted.length).toBe(1);
         expect(posted[0]).toMatchObject({ no: 302601, unassisted: true, hints: 0, grid: solutionOf(door(1).puzzle) });
-        await expect(win.getByText('The only time sent', { exact: false })).toBeVisible();
+        await expect(win.getByText('🌍 Your time is in', { exact: true })).toBeVisible();
+        await expect(win.getByText('Solved unassisted by 1 so far', { exact: true })).toBeVisible();
         // a door's time never goes by the daily's switch, which is not offered here
         await expect(win.getByRole('switch')).toHaveCount(0);
       } else {
@@ -262,45 +263,83 @@ test.describe('the advent calendar', () => {
     });
   }
 
-  test('a door’s win screen says how many have solved the door so far and its median, and once its time is in, its place, in the share line too', async ({ page }) => {
-    // the counted lines, as the Worker would take them: a door's share says it is a door's, and which
-    const lines: Record<string, unknown>[] = [];
-    await page.route('**/api/t', async (route) => {
-      lines.push(...JSON.parse(route.request().postData() ?? '[]'));
-      await route.fulfill({ status: 204 });
+  for (const [n, median, said, phrase] of [
+    [3, null, 'Solved unassisted by 3 so far', '3 unassisted solves so far'],
+    [12, 600, 'Solved unassisted by 12 so far, median about 10 min', '12 unassisted solves so far, median about 10 min']
+  ] as const)
+    test(`a door’s win screen, its share line and the Share dialog’s say the door’s count${median ? ' and, from ten, the coarse median' : ' alone'}, never a place: ${n} in`, async ({ page }) => {
+      // the counted lines, as the Worker would take them: a door's share says it is a door's, and which
+      const lines: Record<string, unknown>[] = [];
+      await page.route('**/api/t', async (route) => {
+        lines.push(...JSON.parse(route.request().postData() ?? '[]'));
+        await route.fulfill({ status: 204 });
+      });
+      await open(page, '2026-12-05', '/advent/2026/5');
+      await opened(page, door(5).puzzle);
+      // the door's own numbers, under its own number (adventNo), as the Worker gives them: before the player's time, and with it
+      const asked: string[] = [];
+      let count = n - 1;
+      await page.route('**/api/daily/302605/summary', async (route) => {
+        asked.push(route.request().method());
+        await route.fulfill({ json: { no: 302605, count, median: count >= 10 ? median : null } });
+      });
+      await page.route('**/api/daily/302605/send', async (route) => {
+        count = n;
+        await route.fulfill({ json: { ok: true, accepted: true, stats: { no: 302605, count: n, median } } });
+      });
+      await fill(page, door(5).puzzle);
+      const win = page.getByRole('dialog', { name: 'Puzzle solved' });
+      await expect(win).toBeVisible();
+      await expect(win.locator('.daily-stats .solve-record')).toHaveText(median && n - 1 >= 10 ? said.replace(String(n), String(n - 1)) : `Solved unassisted by ${n - 1} so far`);
+      expect(asked).toEqual(['GET']);
+      await win.getByRole('button', { name: /^🌍 Send my time$/ }).click();
+      // in among them: the count grows, the time is in, and nothing says where it stands
+      await expect(win.locator('.daily-stats .solve-record')).toHaveText(said);
+      await expect(win.getByText('🌍 Your time is in', { exact: true })).toBeVisible();
+      const note = win.getByText('A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included');
+      if (median) await expect(note).toHaveCount(0);
+      else await expect(note).toBeVisible();
+      await expect(win).not.toContainText(/fastest|faster than|tied|place|\d+%|\d+:\d\d (?:median|today)/i);
+      // the share line carries the count, as the daily's does
+      await page.evaluate(() => {
+        (window as any).__shared = [];
+        Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+        navigator.clipboard.writeText = async (text: string) => void (window as any).__shared.push(text);
+      });
+      await win.getByRole('button', { name: /Challenge a friend/ }).click();
+      const line = new RegExp(`^I opened door 5 of the sudokUI advent calendar in \\d+:\\d\\d · Easy \\(\\d+\\) · unassisted · ${phrase} · .*\\/advent\\/2026\\/5(\\?vs=\\d+)?$`);
+      await expect.poll(() => page.evaluate(() => (window as any).__shared[0] as string | undefined)).toMatch(line);
+      await expect.poll(() => lines.filter((l) => l.event === 'shared')).toEqual([expect.objectContaining({ event: 'shared', what: 'door', door: 5, via: 'copy', band: 'Easy', bucket: 0 })]);
+      // and the Share dialog, after the win screen, asks afresh and says the same
+      await win.getByRole('button', { name: 'Admire the grid' }).click();
+      await page.locator('.menu-row button', { hasText: 'Share' }).click();
+      const share = page.getByRole('dialog', { name: 'Share this puzzle' });
+      await expect.poll(() => asked.length).toBe(2);
+      await share.getByRole('button', { name: 'Your result in door 5' }).click();
+      await expect.poll(() => page.evaluate(() => (window as any).__shared[1] as string | undefined)).toMatch(line);
     });
-    await open(page, '2026-12-05', '/advent/2026/5');
-    await opened(page, door(5).puzzle);
-    // the door's own numbers, under its own number (adventNo), as the Worker gives them
-    const asked: string[] = [];
-    await page.route('**/api/daily/302605/stats', async (route) => {
-      asked.push(route.request().method());
-      await route.fulfill({ json: { no: 302605, count: 3, median: 247, histogram: [[16, 1], [100, 2]] } });
+
+  const SAID: Record<string, [string, string]> = {
+    en: ['Solved unassisted by 3 so far', 'Solved unassisted by 12 so far, median about 10 min'],
+    nb: ['Løst uten hjelp av 3 så langt', 'Løst uten hjelp av 12 så langt, median omtrent 10 min'],
+    es: ['Resuelto sin ayuda por 3 hasta ahora', 'Resuelto sin ayuda por 12 hasta ahora, mediana de unos 10 min'],
+    de: ['Bisher von 3 ohne Hilfe gelöst', 'Bisher von 12 ohne Hilfe gelöst, Median etwa 10 Min.'],
+    fr: ['Résolue sans aide 3 fois jusqu’ici', 'Résolue sans aide 12 fois jusqu’ici, médiane d’environ 10 min']
+  };
+  for (const lang of Object.keys(SAID))
+    test(`a door’s win screen says the count alone at 3 and the coarse median at 12, in ${lang}`, async ({ page }) => {
+      await open(page, '2026-12-05', `${lang === 'en' ? '' : '/' + lang}/advent/2026/5`);
+      await opened(page, door(5).puzzle);
+      let reply: { no: number; count: number; median: number | null } = { no: 302605, count: 3, median: null };
+      await page.route('**/api/daily/302605/summary', (route) => route.fulfill({ json: reply }));
+      await fill(page, door(5).puzzle);
+      const record = page.locator('[role=dialog] .daily-stats .solve-record');
+      await expect(record).toHaveText(SAID[lang][0]);
+      // the day has grown: the screen opened again asks afresh
+      reply = { no: 302605, count: 12, median: 600 };
+      await page.reload();
+      await expect(record).toHaveText(SAID[lang][1]);
     });
-    await page.route('**/api/daily/302605/result', (route) =>
-      route.fulfill({ json: { ok: true, accepted: true, stats: { no: 302605, count: 4, median: 1508, histogram: [[0, 1], [16, 1], [100, 2]] } } })
-    );
-    await fill(page, door(5).puzzle);
-    const win = page.getByRole('dialog', { name: 'Puzzle solved' });
-    await expect(win).toBeVisible();
-    await expect(win.getByText('Solved unassisted by 3 so far, median 4:07')).toBeVisible();
-    expect(asked).toEqual(['GET']);
-    await win.getByRole('button', { name: /Send my time and compare/ }).click();
-    // in among them: the count grows, and the place is said
-    await expect(win.getByText('Solved unassisted by 4 so far, median 25:08')).toBeVisible();
-    await expect(win.getByText('Fastest of 4 today')).toBeVisible();
-    // the share line carries the place, as the daily's does
-    await page.evaluate(() => {
-      (window as any).__shared = [];
-      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
-      navigator.clipboard.writeText = async (text: string) => void (window as any).__shared.push(text);
-    });
-    await win.getByRole('button', { name: /Challenge a friend/ }).click();
-    await expect
-      .poll(() => page.evaluate(() => (window as any).__shared[0] as string | undefined))
-      .toMatch(/^I opened door 5 of the sudokUI advent calendar in \d+:\d\d · Easy \(\d+\) · unassisted · fastest of 4 today · .*\/advent\/2026\/5(\?vs=\d+)?$/);
-    await expect.poll(() => lines.filter((l) => l.event === 'shared')).toEqual([expect.objectContaining({ event: 'shared', what: 'door', door: 5, via: 'copy', band: 'Easy', bucket: 0 })]);
-  });
 
   test('a door’s puzzle link from the Share dialog is counted with its door', async ({ page }) => {
     const lines: Record<string, unknown>[] = [];
@@ -324,9 +363,9 @@ test.describe('the advent calendar', () => {
 
   test('a door solved on a clock gone back before its day offers no Send and says when its time can go, and offers it on its day', async ({ page }) => {
     const posted: unknown[] = [];
-    await page.route('**/api/daily/302605/result', async (route) => {
+    await page.route('**/api/daily/302605/send', async (route) => {
       posted.push(route.request().postDataJSON());
-      await route.fulfill({ json: { ok: true, accepted: true, stats: { no: 302605, count: 1, median: 7, histogram: [[0, 1]] } } });
+      await route.fulfill({ json: { ok: true, accepted: true, stats: { no: 302605, count: 1, median: null } } });
     });
     await open(page, '2026-12-05', '/advent/2026/5');
     await opened(page, door(5).puzzle);
@@ -341,7 +380,7 @@ test.describe('the advent calendar', () => {
     const win = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(win).toBeVisible();
     await expect(win.getByText('Door 5 of the advent calendar opens at midnight. Its time can be sent then.')).toBeVisible();
-    const send = win.getByRole('button', { name: /Send my time and compare/ });
+    const send = win.getByRole('button', { name: /^🌍 Send my time$/ });
     await expect(send).toHaveCount(0);
     // its day comes with the screen open: Send is offered, and sends
     await on(page, '2026-12-05');

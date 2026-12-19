@@ -226,7 +226,12 @@ export interface HistogramRow {
   n_unassisted: number;
 }
 
-/** what the API answers for a day: unassisted solves only */
+/**
+ * A day's statistics as the server works them out, unassisted solves only.
+ * They stay on the server (worker/daily.ts) and the admin page
+ * (worker/admin.ts): no public answer carries the histogram or the exact
+ * median, at any count. What a player sees is a PublicStats.
+ */
 export interface DailyStats {
   no: number;
   /** unassisted solves sent in */
@@ -264,61 +269,97 @@ export function statsFromHistogram(no: number, rows: HistogramRow[]): DailyStats
 }
 
 /**
- * The share of the day's solvers who were slower than a time, 0 to 1:
- * everyone in later buckets, and half of those in the same bucket (the
- * player's own result, if it is in there, counts as neither)
+ * The number of unassisted times a day needs before anything but their
+ * count is shown: below it, the win screen, the Share dialog and the
+ * shared line say how many solved it, and nothing about any time (no
+ * median, no place, no share beaten)
  */
-export function fasterThan(stats: DailyStats, seconds: number, own = false): number {
-  const mine = bucketOf(seconds);
-  let slower = 0;
-  let same = 0;
-  for (const [bucket, n] of stats.histogram) {
-    if (bucket > mine) slower += n;
-    else if (bucket === mine) same += n;
+export const PUBLIC_FROM = 10;
+
+/**
+ * The share of a day's unassisted times left out at each end of the
+ * published median (publishedMedian): three tenths, so it is the average
+ * of the middle two fifths, at least four of the first ten.
+ */
+export const MIDDLE_TRIM = 0.3;
+
+/**
+ * The day's median as it is published (worker/daily.ts, its snapshot):
+ * the average of the middle two fifths of the unassisted times (each its
+ * 15-second step's midpoint), three tenths of them left out at each end.
+ * Not the one time in the middle: with ten in, someone who sent nine of
+ * them (forged, a day early) would read the tenth from a median that is
+ * that time. Averaged over at least four, one time moves it by a quarter
+ * of its distance from the others at most, and coarseMedian rounds that
+ * away. Null while there is no unassisted time.
+ */
+export function publishedMedian(rows: HistogramRow[]): number | null {
+  const sorted = rows
+    .filter((r) => r.n_unassisted > 0)
+    .map((r) => ({ bucket: r.bucket, n: r.n_unassisted }))
+    .sort((a, b) => a.bucket - b.bucket);
+  const count = sorted.reduce((sum, r) => sum + r.n, 0);
+  if (count === 0) return null;
+  const trim = Math.floor(count * MIDDLE_TRIM);
+  const from = trim;
+  const to = count - trim;
+  let seen = 0;
+  let sum = 0;
+  for (const r of sorted) {
+    const lo = Math.max(seen, from);
+    const hi = Math.min(seen + r.n, to);
+    if (hi > lo) sum += (hi - lo) * bucketMidpoint(r.bucket);
+    seen += r.n;
   }
-  if (own && same > 0) same -= 1;
-  const others = stats.count - (own ? 1 : 0);
-  if (others <= 0) return 0;
-  return Math.min(1, Math.max(0, (slower + same / 2) / others));
+  return Math.round(sum / (to - from));
+}
+
+/** the number of unassisted times from which the published median is rounded finer (coarseMedian) */
+export const FINE_FROM = 30;
+
+/**
+ * A median as it is shown, for a day with `count` unassisted times: to
+ * five minutes while there are fewer than FINE_FROM (thirty), then to the
+ * whole minute under 20 minutes and to five minutes from there (and never
+ * under a minute). Coarse on purpose: with ten or twenty times in, someone
+ * who sent all the others could otherwise narrow the last one down from
+ * the published median; the five-minute step and the average of
+ * publishedMedian leave them a range of twenty minutes or more. From
+ * thirty, a minute says how long the day's puzzle takes without saying
+ * how long one solver took; slow times spread wider, so the five-minute
+ * step costs little there. A value once made coarse stays as it is, at
+ * the same count or any higher one.
+ */
+export function coarseMedian(seconds: number, count: number): number {
+  const step = count < FINE_FROM || seconds >= 20 * 60 ? 5 * 60 : 60;
+  return Math.max(60, Math.round(seconds / step) * step);
+}
+
+/** what any public answer says about a day: the count, and from PUBLIC_FROM a coarse median */
+export interface PublicStats {
+  no: number;
+  /** unassisted solves sent in */
+  count: number;
+  /** the day's published median (worker/daily.ts, its snapshot), coarseMedian, in seconds; null below PUBLIC_FROM */
+  median: number | null;
+}
+
+/**
+ * An answer from the server as the app takes it: the count, and a median
+ * only from PUBLIC_FROM up, made coarse whatever came; anything else in it
+ * (a histogram from a server before these rules) is left out. Null when it
+ * is no answer at all.
+ */
+export function asPublicStats(body: unknown, no: number): PublicStats | null {
+  const b = body as Partial<PublicStats> | null;
+  if (!b || typeof b !== 'object' || typeof b.count !== 'number' || !Number.isFinite(b.count) || b.count < 0) return null;
+  const count = Math.floor(b.count);
+  const median = count >= PUBLIC_FROM && typeof b.median === 'number' && Number.isFinite(b.median) && b.median > 0 ? coarseMedian(b.median, count) : null;
+  return { no, count, median };
 }
 
 /** whether the server has stopped taking times for a day: more than LATE_DAYS behind the player's today */
 export const dailyClosed = (no: number, today = localDateKey()): boolean => (dailyNumber(today) ?? 0) - no > LATE_DAYS;
-
-/** below this many unassisted times, a time is told by its place; from it up, by the share it beat */
-export const PLACE_BELOW = 20;
-
-/** where the player's time stands among a day's */
-export type Standing =
-  /** the only time in */
-  | { kind: 'only' }
-  /** its place among `of` times; tied when another time shares its 15-second step */
-  | { kind: 'place'; place: number; of: number; tied: boolean }
-  /** the share of the others it beat, in percent */
-  | { kind: 'percentile'; pct: number };
-
-/**
- * Where the player's own time, already among the day's statistics, stands.
- * While fewer than PLACE_BELOW have played, a percentile says little (with
- * two solvers it can only read 0 or 100), so it is the place: one more than
- * the times in faster 15-second steps. The server keeps no finer time
- * than the step (worker/daily.ts), so a time that shares the player's step
- * is a tie, and both hold the better place. From PLACE_BELOW up, the share
- * of the others the time beat (fasterThan). Null before anything is in.
- */
-export function standingOf(stats: DailyStats, seconds: number): Standing | null {
-  if (stats.count <= 0) return null;
-  if (stats.count === 1) return { kind: 'only' };
-  if (stats.count >= PLACE_BELOW) return { kind: 'percentile', pct: Math.round(fasterThan(stats, seconds, true) * 100) };
-  const mine = bucketOf(seconds);
-  let faster = 0;
-  let same = 0;
-  for (const [bucket, n] of stats.histogram) {
-    if (bucket < mine) faster += n;
-    else if (bucket === mine) same += n;
-  }
-  return { kind: 'place', place: Math.min(faster + 1, stats.count), of: stats.count, tied: same > 1 };
-}
 
 /**
  * The published dailies, loaded only when one is needed (the app's bundle

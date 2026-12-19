@@ -3,8 +3,9 @@
 // tested on its own (src/state/timing.ts):
 //
 // - a daily's or a door's result as the device keeps it (dailyLine,
-//   doorLine): its time, assisted or unassisted, where it stands once it
-//   is among the day's, and the day's address with that time to beat; a
+//   doorLine): its time, assisted or unassisted, the day's count (from
+//   ten times, with a coarse median) once it is among the day's, and the
+//   day's address with that time to beat; a
 //   kept result the solution was handed over for is the day's puzzle alone
 // - another game whose time counts: its time, assisted or not said in
 //   words, and the puzzle's share address with the time to beat (?vs=)
@@ -14,7 +15,7 @@
 import type { Translator } from './i18n';
 import type { GameInfo } from '../state/gameStore';
 import type { PlayedDaily } from '../state/dailyStats';
-import type { DailyStats } from './dailies';
+import type { PublicStats } from './dailies';
 import { shareUrl, clockOf } from './share';
 import { dailyLine, doorLine } from './dailyLine';
 import { isTimed } from '../state/timing';
@@ -38,7 +39,7 @@ export interface ResultShareIn {
   /** the door, for a game that is one, with its date */
   door?: { year: number; door: number; date: string };
   /** the day's or the door's statistics, and the time sent for it */
-  stats?: DailyStats;
+  stats?: PublicStats;
   submitted?: number;
 }
 

@@ -2709,24 +2709,28 @@ test.describe('the daily', () => {
     }
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(/Solved unassisted by \d+ so far, median \d+:\d\d|Nobody has sent in a time for this daily yet/);
-    await dialog.getByRole('button', { name: /Send my time and compare/ }).click();
-    // where the time stands: its place while few have played, the percentile from twenty up
-    const standing = /The only time sent today|Fastest of \d+ today|\d+(?:st|nd|rd|th) fastest of \d+ today|Tied for (?:\d+(?:st|nd|rd|th) )?fastest of \d+ today|You were faster than \d+% of them/;
-    await expect(dialog).toContainText(standing);
+    await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, median about \d+ min)?|Nobody has sent in a time for this daily yet/);
+    await dialog.getByRole('button', { name: /^🌍 Send my time$/ }).click();
+    // in among the day's: the screen says so and the count, never where the time stands
+    await expect(dialog).toContainText('Your time is in');
+    await expect(dialog).toContainText(/Solved unassisted by \d+ so far/);
+    await expect(dialog).not.toContainText(/fastest|faster than|tied|place|\d+%/i);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     const no = dailies.indexOf(daily) + 1;
     expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (${daily.score}) · `)).toBe(true);
     expect(text).toContain(' · unassisted · ');
-    const [, time, link] = /· (\d+:\d\d) · unassisted · (?:[^·]+ today · )?(https:\S+)$/.exec(text) ?? [];
+    const [, time, link] = /· (\d+:\d\d) · unassisted · \d+ unassisted solves? so far(?:, median about \d+ min)? · (https:\S+)$/.exec(text) ?? [];
     expect(time).toMatch(/^\d+:\d\d$/);
     expect(link).toMatch(/^https:\/\/sudokui\.app\/daily\/\d{4}-\d{2}-\d{2}\?vs=\d+$/);
     expect(link).toContain(`/daily/${today}?vs=`);
     // the day's statistics now count this result (asked afresh: the win
     // screen's own read a moment ago is still in the browser's cache)
-    const stats = await page.evaluate(async (n) => (await fetch(`/api/daily/${n}/stats`, { cache: 'no-store' })).json(), no);
+    const stats = await page.evaluate(async (n) => (await fetch(`/api/daily/${n}/summary`, { cache: 'no-store' })).json(), no);
     expect(stats.count).toBeGreaterThanOrEqual(1);
+    // the count, and a median only from ten: never the times
+    expect(Object.keys(stats).sort()).toEqual(['count', 'median', 'no']);
+    if (stats.count < 10) expect(stats.median).toBeNull();
 
     // after the win screen has closed, the Share dialog offers the same
     // line again, and no position: a solved board's would be the solution
@@ -2790,23 +2794,24 @@ test.describe('the daily', () => {
     const auto = dialog.getByRole('switch', { name: /Send my daily times automatically/ });
     await expect(auto).toHaveCount(0);
     expect(results).toEqual([]);
-    await dialog.getByRole('button', { name: /Send my time and compare/ }).click();
-    await expect(dialog).toContainText(/so far|You were faster than/);
-    expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/result`]);
+    await dialog.getByRole('button', { name: /^🌍 Send my time$/ }).click();
+    await expect(dialog).toContainText('Your time is in');
+    expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/send`]);
     // then the switch, unticked until the player ticks it
     await expect(auto).toHaveAttribute('aria-checked', 'false');
     await auto.click();
     await expect(auto).toHaveAttribute('aria-checked', 'true');
-    // the next daily goes in by itself, and its place shows at once
+    // the next daily goes in by itself, and says so at once
     await page.goto(`/daily/${today}`);
     await expect(page.locator('svg.board')).toBeVisible();
     await onBoard(today);
     await solveDaily(next);
     const second = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(second).toBeVisible();
-    await expect(second).toContainText(/The only time sent today|fastest of \d+ today|You were faster than \d+% of them/i);
-    await expect(second.getByRole('button', { name: /Send my time and compare/ })).toHaveCount(0);
-    expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/result`, `/api/daily/${dailies.indexOf(next) + 1}/result`]);
+    await expect(second).toContainText('Your time is in');
+    await expect(second).not.toContainText(/fastest|faster than|\d+%/i);
+    await expect(second.getByRole('button', { name: /^🌍 Send my time$/ })).toHaveCount(0);
+    expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/send`, `/api/daily/${dailies.indexOf(next) + 1}/send`]);
     // and Settings turns it off
     await second.getByRole('button', { name: 'Admire the grid' }).click();
     await page.getByRole('button', { name: 'Settings' }).click();
@@ -2838,15 +2843,15 @@ test.describe('the daily', () => {
     }
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(/Solved unassisted by \d+ so far, median \d+:\d\d|Nobody has sent in a time for this daily yet/);
+    await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, median about \d+ min)?|Nobody has sent in a time for this daily yet/);
     await expect(dialog).toContainText('Only unassisted solves are counted in everyone’s times');
-    await expect(dialog.getByRole('button', { name: /Send my time and compare/ })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: /^🌍 Send my time$/ })).toHaveCount(0);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     expect(text).toMatch(/^sudokUI Daily #\d+ · /);
     // the help said in words, and no standing: an assisted time is in nobody's times
     expect(text).toContain(' · assisted · ');
-    expect(text).not.toMatch(/unassisted|faster than/);
+    expect(text).not.toMatch(/unassisted|faster than|so far/);
   });
 });
 
