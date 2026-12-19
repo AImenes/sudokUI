@@ -9,6 +9,7 @@
  * the breadcrumb and the structured data, in the sitemap with its day.
  */
 import { describe, it, expect } from 'vitest';
+import { READER_SCRIPT } from '../src/content/readerTheme';
 import { YOUTUBERS, YOUTUBERS_URL, CREATORS, CONTACT, creatorLine, mailto, monthName, nameParts } from '../src/content/youtubers';
 import { WHY, WHY_URL } from '../src/content/why';
 import { STATIC_ROUTES } from '../src/content/staticRoutes';
@@ -116,7 +117,7 @@ describe('the YouTubers page', () => {
       expect(html).not.toMatch(/<(iframe|img|video|embed|object)\b/);
       expect(html).not.toMatch(/\bsrc="https?:/);
       expect(html).not.toMatch(/<link\b[^>]*href="https?:\/\/(?!sudokui\.app\/)/);
-      expect(html).not.toMatch(/<script\b(?![^>]*type="application\/ld\+json")/);
+      expect(html.replace(READER_SCRIPT, '')).not.toMatch(/<script\b(?![^>]*type="application\/ld\+json")/);
       // the only way to YouTube is the channel's own link
       expect([...html.matchAll(/youtube\.com[^"]*/g)].map((m) => m[0])).toEqual(CREATORS.map((c) => c.channel.replace('https://www.', '')));
     }

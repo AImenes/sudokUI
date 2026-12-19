@@ -6,6 +6,16 @@ import { RATING_URL } from './staticRoutes';
 
 export { RATING_URL };
 
+/** Project lineage from the upstream READMEs and GitHub fork relationship.
+ * These are links to HoDoKu projects, separate from the sudokUI rater. */
+export const HODOKU_CREDIT = {
+  en: 'Thank you to Bernhard Hobiger for creating HoDoKu and sharing its source on {original}. On GitHub, {parent} started from that code. Thanks to {fork} and its contributors for continuing the work in their fork.',
+  nb: 'Takk til Bernhard Hobiger som laget HoDoKu og delte kildekoden på {original}. På GitHub tok {parent} utgangspunkt i denne koden. Takk til {fork} og alle som har bidratt til å videreutvikle programmet der.',
+  es: 'Gracias a Bernhard Hobiger por crear HoDoKu y compartir el código en {original}. En GitHub, {parent} partió de ese código. Gracias a quienes continúan ese trabajo en la bifurcación {fork}.',
+  de: 'Danke an Bernhard Hobiger für HoDoKu und den offenen Quellcode auf {original}. Auf GitHub entstand daraus {parent}. Vielen Dank an {fork} und alle, die diese Arbeit in ihrem Fork fortsetzen.',
+  fr: 'Merci à Bernhard Hobiger d’avoir créé HoDoKu et publié son code sur {original}. Sur GitHub, {parent} a repris ce code. Merci à {fork} et à toutes les personnes qui poursuivent ce travail dans leur version.'
+};
+
 const implemented = ALL_TECHS.filter((t) => TECHS[t].implemented).length;
 
 export interface LandingSection {

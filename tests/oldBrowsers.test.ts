@@ -8,7 +8,7 @@
  * app down on a tap, and two of the hints' patterns had one.
  *
  * Here: no pattern in the app's source has a lookbehind, and the help's
- * split gives the points the lookbehind gave, in the three languages.
+ * split gives the points the lookbehind gave, in all five languages.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -16,6 +16,8 @@ import { join } from 'node:path';
 import { RATING_SUMMARY } from '../src/content/rating';
 import nb from '../src/content/locales/nb';
 import es from '../src/content/locales/es';
+import de from '../src/content/locales/de';
+import fr from '../src/content/locales/fr';
 
 const storage = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {
@@ -47,7 +49,7 @@ describe('patterns an older Safari refuses', () => {
   });
 
   it('the help splits the rating’s summary into its sentences as the lookbehind did, in each language', () => {
-    const summaries = { en: RATING_SUMMARY, nb: nb.rating.summary, es: es.rating.summary };
+    const summaries = { en: RATING_SUMMARY, nb: nb.rating.summary, es: es.rating.summary, de: de.rating.summary, fr: fr.rating.summary };
     for (const [lang, text] of Object.entries(summaries)) {
       // (this runs in Node, which knows the lookbehind: the split the help had)
       const before = text.split(new RegExp('(?<' + '=[.!?])\\s+(?=[\\p{Lu}¿¡«])', 'u'));
@@ -56,9 +58,9 @@ describe('patterns an older Safari refuses', () => {
       for (const s of sentences(text)) expect(s, lang).toMatch(/^\S.*[.!?]$/);
     }
     expect(sentences(RATING_SUMMARY)).toEqual([
-      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
-      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
-      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.'
+      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The score and the hardest technique determine the level.',
+      'Your hints may follow a different path.'
     ]);
     // a question, an exclamation and a Spanish opening mark end and start a sentence too; an abbreviation's stop before a small letter does not
     expect(sentences('Is it hard? ¡Mucho! It says approx. so. «Bien».')).toEqual(['Is it hard?', '¡Mucho!', 'It says approx. so.', '«Bien».']);

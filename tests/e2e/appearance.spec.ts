@@ -49,10 +49,39 @@ for (const [width, height, path] of [[320, 568, '/fr/'], [1366, 768, '/']] as co
     for (const link of await footer.locator('a').all()) await expect(link).toHaveCSS('color', muted);
     await page.locator('.topbar .gear').click();
     const settings = page.locator('.settings-dialog');
-    await expect(settings.locator('.project-links > *')).toHaveCount(4);
+    const project = settings.locator('.project-links');
+    await expect(project.locator('a[href="' + path + 'learn/"]')).toHaveAttribute('target', '_blank');
+    await expect(project.locator('a[href="https://github.com/AImenes/sudokUI"]')).toHaveAttribute('rel', 'noreferrer');
+    await expect(settings.locator('.project-links > *')).toHaveCount(6);
     await expect(settings.locator('.project-links a[href$="/issues"]')).toHaveCount(1);
     expect(await settings.locator('.build-links a').evaluateAll((anchors) =>
       anchors.map(a => (a as HTMLAnchorElement).href))).toEqual(links);
+  });
+}
+
+for (const width of [320, 1366]) {
+  test(`the hint order help compares both options without changing either at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 768 });
+    await open(page);
+    await page.locator('.topbar .gear').click();
+    await page.locator('.pref-index [data-section="hints"]').click();
+    const order = page.getByRole('group', { name: 'Hints and Steps use', exact: true });
+    const help = order.getByRole('button', { name: 'How these choices affect hints' });
+    const note = order.locator('#hint-order-note');
+    const chosen = order.locator('[aria-pressed=true]');
+    const label = await chosen.innerText();
+    await expect(help).toHaveAttribute('aria-expanded', 'false');
+    await expect(note).toBeHidden();
+    await help.click();
+    await expect(help).toHaveAttribute('aria-expanded', 'true');
+    await expect(note).toBeVisible();
+    await expect(note).toContainText('different path');
+    await expect(note).toContainText('crux');
+    await expect(note.locator('dt')).toHaveText(await order.locator('[aria-pressed]').allTextContents());
+    await expect(chosen).toHaveText(label);
+    await help.press('Space');
+    await expect(note).toBeHidden();
+    await expect(chosen).toHaveText(label);
   });
 }
 
@@ -180,8 +209,14 @@ test('a fresh install uses Charcoal and the winter preset gives the other choice
   await expect(html).toHaveAttribute('data-app-font', 'classic');
   await page.locator('.topbar .gear').click();
   await expect(page.locator('.pref-presets').getByText(/Winter Night|Christmas Eve/)).toHaveCount(0);
+  const selectedMark = page.locator('.pref-marks button[aria-pressed=true]');
+  await expect(selectedMark).toBeVisible();
+  await expect(selectedMark).toHaveText('Terminal');
   await page.locator('.pref-marks summary').click();
-  await expect(page.locator('.pref-marks button[aria-pressed=true]')).toHaveText('Terminal');
+  await expect(selectedMark).toBeHidden();
+  await page.locator('.pref-done').click();
+  await page.locator('.topbar .gear').click();
+  await expect(selectedMark).toBeVisible();
 });
 
 test('a plain first visit opens the Easy S and a reload preserves an entry', async ({ page }) => {
@@ -294,8 +329,7 @@ test('the header and Settings both return to the same personal combination after
   await page.locator('.font-options').first().getByText('Bitter').click();
   await page.locator('.font-options').last().getByText('Classic').click();
   await page.locator('.button-choice').getByText('Regular').click();
-  await page.locator('.pref-marks summary').click();
-  await page.locator('.pref-marks').getByText('Graph').click();
+  await page.locator('.pref-marks').getByRole('button', { name: 'Graph' }).click();
   await expect(custom).toHaveAttribute('aria-pressed', 'true');
   const icon = page.locator('link[rel=icon][type="image/svg+xml"]');
   const savedTab = await icon.getAttribute('href');

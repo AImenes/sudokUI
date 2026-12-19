@@ -194,7 +194,10 @@ describe('the Christmas look, a winter night', () => {
     expect(thin).toBeLessThan(contrast(v['--line'], cell) / 1.5);
     // the board draws its inner lines with the thin token, where a look has one
     const grid = new TextDecoder().decode(readFileSync('src/ui/Grid.tsx'));
-    expect(grid.match(/stroke=\{k % 3 === 0 \? 'var\(--line\)' : 'var\(--line-thin, var\(--line\)\)'\}/g)).toHaveLength(2);
+    // Both axes now share a path. Thick box lines and the frame paint last.
+    expect(grid).toContain('const CELL_LINES = divisions([1, 2, 4, 5, 7, 8])');
+    expect(grid).toContain('const BOX_LINES = divisions([3, 6])');
+    expect(grid).toMatch(/<g fill="none" stroke="var\(--line\)"[^>]*>\s*<path d=\{CELL_LINES\} stroke="var\(--line-thin, var\(--line\)\)"[^>]*\/>\s*<path d=\{BOX_LINES\} \/>\s*<rect /);
     for (const theme of ['dark', 'light', 'rose', 'forest']) expect(THEMES[theme]['--line-thin'], theme).toBeUndefined();
   });
 

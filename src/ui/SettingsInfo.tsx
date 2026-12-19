@@ -10,6 +10,7 @@ import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
 import { useGame } from '../state/gameStore';
 import { LANGS, useT, langRoot, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
+import { HomeScreenHelp } from './HomeScreenHelp';
 import { SettingsFrame, type Section } from './SettingsFrame';
 import { Presets, Preview, MarkChoice, ButtonChoice, HeaderSample } from './Appearance';
 import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
@@ -167,6 +168,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   // the Christmas choice gone with the focus on it (midnight on 31
   // December, the dialog open): the focus goes to the theme now chosen,
   // inside the dialog, not to the page behind it
+  const [showHintOrder, setShowHintOrder] = React.useState(false);
   const choices = React.useRef<HTMLDivElement>(null);
   const hadChristmas = React.useRef(christmas);
   React.useLayoutEffect(() => {
@@ -182,17 +184,9 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   return (
     <SettingsFrame onClose={onClose} links={
       <nav className="project-links" aria-label="sudokUI">
-        <button onClick={onFeedback}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2ZM8 9h8m-8 4h5" /></svg>
-          {t('Send feedback')}
-        </button>
-        <a href={`https://${REPO}/issues`} target="_blank" rel="noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5M13 3h8v8m0-8L10 14" /></svg>
-          {t('GitHub Issues (public)')}
-        </a>
-        <a href={`${langRoot(t.lang)}${PRIVACY_URL.slice(1)}`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 12l2 2 4-5" /></svg>
-          {t('Privacy')}
+        <a href={`${langRoot(t.lang)}learn/`} target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" /></svg>
+          {t('Guides and tools')}
         </a>
         <a href={`${langRoot(t.lang)}${WHY_URL.slice(1)}`} onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -201,6 +195,22 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.3" /></svg>
           {WHY[t.lang].name}
+        </a>
+        <button onClick={onFeedback}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2ZM8 9h8m-8 4h5" /></svg>
+          {t('Send feedback')}
+        </button>
+        <a href={`${langRoot(t.lang)}${PRIVACY_URL.slice(1)}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 12l2 2 4-5" /></svg>
+          {t('Privacy')}
+        </a>
+        <a href={`https://${REPO}/issues`} target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5M13 3h8v8m0-8L10 14" /></svg>
+          {t('GitHub Issues (public)')}
+        </a>
+        <a href={`https://${REPO}`} target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 .9 7-6-3.3-6 3.3.9-7-5.1-5 7.1-1Z" /></svg>
+          {t('Star on GitHub')}
         </a>
       </nav>
     }>
@@ -512,8 +522,15 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           by side, which work together; the rating is HoDoKu's either way */}
       <Group section="hints" title={t('Engine and Hints')}>
         <div className="setting-row stack choice-row" role="group" aria-label={t('Hints and Steps use')}>
-          <div className="setting-text">
+          <div className="setting-text hint-order-heading">
             <span>{t('Hints and Steps use')}</span>
+            <button type="button" className="hint-order-help" aria-label={t('How these choices affect hints')}
+              aria-expanded={showHintOrder} aria-controls="hint-order-note" onClick={() => setShowHintOrder(!showHintOrder)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.3M12 16.5v.1" />
+              </svg>
+            </button>
           </div>
           <div className="segmented choices">
             {(['hodoku', 'all'] as HintTechniques[]).map((choice) => (
@@ -527,14 +544,16 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
               </button>
             ))}
           </div>
-          <details className="hint-engine-note">
-            <summary>{t('How these choices affect hints')}</summary>
-            <small>
-              {t(
-                "HoDoKu's techniques first: hints and Steps go the way the HoDoKu rating counts, turning to sudokUI's own techniques only where HoDoKu's find nothing, and a hint says when sudokUI also sees one of its own. All of sudokUI's: every technique it knows. The rating is HoDoKu's either way; Practice and Scan always use every technique"
-              )}
-            </small>
-          </details>
+          <div id="hint-order-note" className="hint-engine-note" hidden={!showHintOrder}>
+            <dl>
+              <dt>{t("HoDoKu's techniques first")}</dt>
+              <dd>{t('Try the techniques used for the rating first. Only use other techniques if none of those work.')}</dd>
+              <dt>{t("All of sudokUI's techniques")}</dt>
+              <dd>{t('Consider every technique from the start. An earlier move can change the rest of the solution.')}</dd>
+            </dl>
+            <p>{t('Either way, Steps can take a different path from the one HoDoKu used for the rating. Its crux, the step worth the most points, can change too.')}</p>
+            <p>{t('This choice leaves the rating, Practice and Scan unchanged.')}</p>
+          </div>
         </div>
         <Toggle
           label={t('Use uniqueness in hints')}
@@ -879,6 +898,7 @@ export function InfoDialog({
   };
   return (
     <Modal title={t('How to play sudokUI')} onClose={onClose} icon="ⓘ" className="info-dialog">
+      <HomeScreenHelp />
       {/* where the explanations are: the eight parts stand under some
           thirty controls, several screens down on a phone, so each has a
           chip here that goes to it */}

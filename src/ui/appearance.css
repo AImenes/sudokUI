@@ -166,7 +166,7 @@
   border-right: 1px solid var(--rule);
 }
 .pref-index > * { flex: none; }
-.settings-dialog .pref-index > nav:first-child button {
+.settings-dialog .pref-index > .pref-sections button {
   width: 100%;
   display: flex;
   align-items: center;
@@ -186,7 +186,7 @@
   inset: -8px 12px auto;
   border-top: 1px solid var(--rule);
 }
-.settings-dialog .pref-index > nav:first-child button[aria-current] {
+.settings-dialog .pref-index > .pref-sections button[aria-current] {
   background: var(--panel);
   background: color-mix(in srgb, var(--text) 13%, var(--bg-soft));
 }
@@ -350,7 +350,7 @@
   .pref-body { display: flex; flex-direction: column; }
   .pref-index, .pref-panel { flex: 1; padding: 4px 16px 18px; border: none; }
   .pref-index { background: var(--bg); }
-  .settings-dialog .pref-index > nav:first-child button {
+  .settings-dialog .pref-index > .pref-sections button {
     margin: 0;
     padding: 13px 0;
     border-radius: 0;
@@ -449,3 +449,48 @@
 :root[data-theme="charcoal"] .gauge-arc.level-hard { color: #d9ac4d; }
 :root[data-theme="charcoal"] .gauge-arc.level-unfair { color: #d78246; }
 :root[data-theme="charcoal"] .gauge-arc.level-extreme { color: #b95a51; }
+
+/* An optional Safari walkthrough, in Settings and Help only. */
+.home-screen-help {
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--rule, var(--edge));
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.home-screen-help summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 4px;
+  list-style: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.home-screen-help summary::-webkit-details-marker { display: none; }
+.home-screen-help summary svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.home-screen-help summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin: 0 3px 3px auto;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.home-screen-help[open] summary::after { transform: rotate(225deg); margin-top: 6px; }
+.home-screen-help ol { margin: 0 0 14px; padding-left: 26px; color: var(--muted); }
+.home-screen-help li + li { margin-top: 7px; }
+.home-screen-help li::marker { color: var(--accent-text); }
+[data-theme="charcoal"] .home-screen-help summary svg { color: #e9c582; }

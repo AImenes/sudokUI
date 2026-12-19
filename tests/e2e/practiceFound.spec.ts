@@ -352,6 +352,38 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     });
   }
 
+  test('a long Spanish name and a player’s own elimination keep the next button steady', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await practise(page, 'LOCKED_CANDIDATES_2', {
+      puzzle: '.74...6.8..67...9.5...91.........2.9...514...4.7.........27...6.5...69..6.2...43.',
+      level: 'Hard', score: 926, techs: ['LOCKED_CANDIDATES_2']
+    }, '/es/');
+    const coach = page.locator('.practice-coach');
+    await expect(coach).toHaveText('Ver cómo');
+    await expect(page.locator('.practice-label')).toContainText('Candidatos bloqueados (reclamante)');
+    await page.evaluate(() => document.fonts.ready);
+    const before = await bar(page);
+    expect(before.misfits).toEqual([]);
+    const c = (await coach.boundingBox())!;
+    expect(c.width).toBeCloseTo(before.next.right - before.next.left, 0);
+    expect(c.height).toBe(before.next.height);
+    expect(before.own.right - before.next.right).toBe(12);
+    expect(before.own.bottom - before.next.bottom).toBe(12);
+    // Strike 1 at r7c1, without opening the hint.
+    await page.locator('.mode-btn').nth(2).tap();
+    await select(page, 'r7c1');
+    await page.locator('.num-btn').first().tap();
+    const mark = page.locator('.practice-bar .practice-found');
+    await expect(mark).toHaveText('encontrado');
+    await expect(coach).toBeHidden();
+    await expect(toast(page, 'Has encontrado Candidatos bloqueados (reclamante) 🎯')).toHaveAttribute('data-inline', '');
+    const after = await bar(page);
+    expect(after.misfits).toEqual([]);
+    expect(after.next).toEqual(before.next);
+    expect(after.own).toEqual(before.own);
+    expect((await mark.boundingBox())!.height).toBeLessThanOrEqual(18);
+  });
+
   test('Show me explains the prepared step without playing it or claiming a find', async ({ page }) => {
     await practise(page, 'NAKED_SINGLE', SINGLES);
     const coach = page.locator('.practice-coach');

@@ -2399,6 +2399,15 @@ export function VictoryDialog({
     setSent(await useDailyStats.getState().submit(result));
   };
 
+  const compareTime = (
+    <button className="daily-send" onClick={sendDaily}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 19v-5h3v5zM10.5 19V5h3v14zM17 19V9h3v10z" />
+      </svg>
+      {t('Send my time and compare')}
+    </button>
+  );
+
   // same-puzzle challenge (src/content/resultShare.ts): the share address
   // of this grid, which previews in a chat and names the band and the
   // score, with this time as the one to beat and the help said in words.
@@ -2569,9 +2578,7 @@ export function VictoryDialog({
                     ? t('You solved this door before, in {time}. That time is the one that goes in.', { time: clockOf(before.seconds) })
                     : t('You solved this daily before, in {time}. That time is the one that goes in.', { time: clockOf(before.seconds) })}
                 </p>
-                <button className="daily-send" onClick={sendDaily}>
-                  🌍 {t('Send my time and compare')}
-                </button>
+                {compareTime}
               </>
             ) : before ? (
               <p className="solve-assisted">
@@ -2585,11 +2592,7 @@ export function VictoryDialog({
               <p className="solve-assisted">{t('Only unassisted solves are counted in everyone’s times')}</p>
             ) : when === 'soon' && counted ? (
               <p className="solve-assisted">{t('{opens}. Its time can be sent then.', { opens: lockedLine(counted.date, today, door?.door) })}</p>
-            ) : (
-              <button className="daily-send" onClick={sendDaily}>
-                🌍 {t('Send my time and compare')}
-              </button>
-            )}
+            ) : compareTime}
           </div>
         )}
         <div className="hint-actions win-main">

@@ -113,7 +113,7 @@ export function MarkChoice({ winter }: { winter: boolean }) {
   const s = useSettings();
   const t = useT();
   return (
-    <details className="pref-marks">
+    <details className="pref-marks" open>
       <summary>{t('Logo and tab icon')}</summary>
       <p>{t('Changes the logo in the app and browser tab. The installed icon stays Charcoal.')}</p>
       <div className="pref-grid">

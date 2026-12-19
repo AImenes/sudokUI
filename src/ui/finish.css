@@ -38,6 +38,35 @@
 }
 .solve-details summary { cursor: pointer; min-height: 44px; padding: 12px 2px; font-weight: 550; }
 .solve-details .solve-summary { margin: 0 2px 12px; line-height: 1.6; }
+/* Compare belongs to the daily result. Its edges line up with the pair
+   below and only New game gets a solid fill. */
+.victory .daily-stats { gap: 10px; margin-bottom: 0; text-wrap: pretty; }
+.victory .daily-send {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border: 1px solid var(--rule);
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 9px;
+  color: var(--accent-text);
+  background: transparent;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.victory .daily-send svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+[data-theme="charcoal"] .victory .daily-send { color: #e9c582; }
+@media (hover:hover) {
+  .victory .daily-send:hover { background: color-mix(in srgb, currentColor 13%, transparent); }
+}
+.victory .daily-stats:has(.daily-send) + .win-main { margin-top: 8px; }
 .victory .win-main { margin-top: 16px; }
 .victory .win-main button {
   flex: 1 1 120px;

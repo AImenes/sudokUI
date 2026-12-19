@@ -331,21 +331,23 @@ test.describe('the practice list with a record', () => {
     await expect(row('X_WING').locator('.practice-play')).toHaveText('2 unaided · 1 hinted');
     // (the ✓ is for the eyes: a screen reader hears the sentence)
     await expect(row('HIDDEN_SINGLE').locator('.practice-mark')).toHaveAttribute('aria-hidden', 'true');
-    // on a wide window the tag's words are seen; it stands on the name's
-    // line, between the name and the act, and the row has two lines
+    // The count, engine labels and action share the row's centre line.
     const placed = await row('HIDDEN_SINGLE').evaluate((r) => {
       const box = (sel: string) => r.querySelector(sel)!.getBoundingClientRect();
-      const [name, tag, freq, go, words] = ['.practice-name', '.practice-play', '.practice-freq', '.practice-go', '.practice-words'].map(box);
+      const [name, tag, freq, go, words, engines] =
+        ['.practice-name', '.practice-play', '.practice-freq', '.practice-go', '.practice-words', '.engine-chips'].map(box);
+      const center = (rect: DOMRect) => (rect.top + rect.bottom) / 2;
       return {
-        onNameLine: tag.top >= name.top && tag.bottom <= name.bottom,
+        aligned: [tag, engines, go].every(rect => Math.abs(center(rect) - center(r.getBoundingClientRect())) <= 1),
         afterName: tag.left >= name.right,
-        beforeAct: Math.round(go.left - tag.right),
+        beforeEngines: Math.round(engines.left - tag.right),
+        beforeAct: Math.round(go.left - engines.right),
         lineUnder: freq.top >= name.bottom,
         wordsSeen: words.width > 20,
         height: r.clientHeight
       };
     });
-    expect(placed).toEqual({ onNameLine: true, afterName: true, beforeAct: 8, lineUnder: true, wordsSeen: true, height: 58 });
+    expect(placed).toEqual({ aligned: true, afterName: true, beforeEngines: 8, beforeAct: 12, lineUnder: true, wordsSeen: true, height: 58 });
     // the record: a row per level played, and the daily line
     await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(2);
     await expect(dialog.locator('.practice-record tbody tr').first()).toContainText('3:21');
@@ -379,7 +381,7 @@ const misfits = (dialog: Locator) =>
     if (modal.scrollWidth > modal.clientWidth + 1) out.push(`the dialog is ${modal.scrollWidth - modal.clientWidth} px too wide`);
     const inner = modal.getBoundingClientRect();
     const pad = parseFloat(getComputedStyle(modal).paddingRight);
-    const right = inner.right - pad - (modal.offsetWidth - modal.clientWidth);
+    const right = inner.left + modal.clientLeft + modal.clientWidth - pad;
     for (const row of modal.querySelectorAll<HTMLElement>('.practice-row')) {
       const box = row.getBoundingClientRect();
       const parts = [...row.querySelectorAll<HTMLElement>('.practice-name .learn-link, .practice-freq, .practice-play, .practice-go')];

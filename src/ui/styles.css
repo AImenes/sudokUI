@@ -495,14 +495,15 @@ button {
 
 /* Give the Split S equal space on both sides, measured from the safe
    edge of the window. Drop the separator before clipping the rating. */
-.topbar[data-brand='mark'] .brand:has(+ .game-meta)::after {
-  content: '';
+.topbar .brand:has(+ .game-meta)::after {
+  content: var(--divider, none);
   width: 1px;
   height: 19px;
   background: currentColor;
   opacity: .3;
   margin-inline: 10px 2px;
 }
+.topbar[data-brand='mark'] .brand { --divider: ''; }
 
 
 .game-meta {
@@ -3702,19 +3703,6 @@ textarea {
 }
 .daily-stats p {
   margin: 0;
-}
-/* sending the time is what the daily's win screen is for: its main button,
-   larger than the row under it */
-.daily-stats button.daily-send {
-  margin-top: 4px;
-  padding: 11px 22px;
-  border-radius: 10px;
-  border: none;
-  background: var(--accent-fill);
-  color: var(--on-accent);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
 }
 /* the switch that sends the next dailies by themselves, under the place */
 .daily-stats .daily-auto {
@@ -7503,6 +7491,11 @@ kbd {
   .topbar .score-btn {
     padding: 3px 2px;
   }
+  /* Give long timers and level names priority over decorative gaps. */
+  .topbar[data-brand='compact'] .topbar-right { gap: 0; }
+  .topbar[data-brand='compact'] .timer { font-size: 13px; }
+  .topbar[data-brand='compact'] .score-btn { font-size: 12px; }
+  .topbar[data-brand='compact'] .game-meta .level-badge { padding-inline: 4px; }
 }
 
 @media (max-width: 560px) {
@@ -7514,14 +7507,8 @@ kbd {
     padding-right: max(10px, env(safe-area-inset-right));
   }
 
-  .topbar:not([data-brand='compact']) .brand:has(+ .game-meta)::after {
-    content: '';
-    width: 1px;
-    height: 19px;
-    background: currentColor;
-    opacity: .3;
-    margin-inline: 2px;
-  }
+  .topbar:not([data-brand='compact']) .brand { --divider: ''; }
+  .topbar .brand:has(+ .game-meta)::after { margin-inline: 2px; }
 
   .brand h1 {
     display: none; /* the Split S carries the brand on phones */
@@ -9342,39 +9329,33 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 /* (the list is not a scroller of its own: inside the scrolling dialog it
    would be a scroll inside a scroll, and a thumb reaching for the harder
    techniques would stall in the easier ones) */
-/* a row by the menu's measures: the name, and under it one line, how often
-   puzzles need it; the player's standing with it a tag at the end of the
-   name's line; the act at the right, over both lines. The row is as high
-   as its words (58 px): the act's 44 px reach past them into its padding */
+/* Treat the technique name and frequency as one block. Its centre
+   aligns with the player's counts, engine labels and action. */
 .practice-row {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'head go'
-    'freq go';
+  grid-template-areas: 'head go';
   align-items: center;
   column-gap: var(--gap-2);
   min-height: 48px;
   padding: 10px var(--gap-3);
 }
-
-/* the name's line: the name takes the room and wraps as words do, the tag
-   stands at its end; where the name's longest word and the tag have no
-   room side by side (a long count on a narrow phone), the tag goes under
-   the name rather than into it */
 .practice-head {
   grid-area: head;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 2px var(--gap-2);
+  align-items: center;
+  gap: 4px var(--gap-2);
   min-width: 0;
 }
-
-.practice-name {
+.practice-description {
   flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
   min-width: min-content;
+}
+.practice-name {
   font-size: var(--size-name);
   line-height: 20px;
 }
@@ -9408,9 +9389,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   display: inline-flex;
   align-items: center;
   gap: var(--gap-1);
-  /* (the menu's tag's height, whatever the ✓ is drawn in) */
-  height: 18px;
-  margin-top: 1px;
+  /* Match the engine labels' 16px line plus padding and border. */
+  min-height: 22px;
   padding: 0 6px;
   border: 1px solid rgba(128, 128, 160, 0.45);
   border-radius: 999px;
@@ -9450,7 +9430,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .practice-freq {
-  grid-area: freq;
   min-width: 0;
   color: var(--muted);
   font-size: var(--size-line);
@@ -9477,7 +9456,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 @media (min-width: 584px) {
   .practice-row {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: 'head engines go' 'freq engines go';
+    grid-template-areas: 'head engines go';
   }
   .practice-row > .engine-chips { grid-area: engines; justify-self: end; margin-inline-end: 4px; }
 }
@@ -9756,15 +9735,15 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'head'
-      'freq'
       'go';
     row-gap: var(--gap-1);
     padding-left: var(--gap-2);
     padding-right: var(--gap-2);
   }
 
-  .practice-name {
+  .practice-description {
     min-width: 0;
+    flex-basis: 100%;
   }
 
   .practice-play {

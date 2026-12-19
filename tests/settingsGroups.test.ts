@@ -131,7 +131,7 @@ function dialog(today: [number, number, number], settings: Record<string, unknow
     const rows = part
       .split(/class="setting-row[ "]/)
       .slice(1)
-      .map((row) => plain(/^[^>]*>(?:<div class="setting-text">)<span>(.*?)<\/span>/.exec(row)?.[1] ?? heading));
+      .map((row) => plain(/^[^>]*><div class="setting-text(?: [^"]+)?"><span>(.*?)<\/span>/.exec(row)?.[1] ?? heading));
     return { heading, named: !!head && head[1] === head[2], rows, html: part };
   });
   return { cards, before, html };

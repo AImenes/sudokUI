@@ -107,10 +107,25 @@ function markup(cells: PictureCell[], keep: boolean, select: number | null, more
     console.error = error;
   }
 }
-// Compare to the original SVG byte for byte except for the new font hook
-// on full-size digits. Keep every candidate attribute and old hash intact.
-const hash = (s: string) =>
-  createHash('sha256').update(s.replaceAll(' class="board-digit" font-size="58"', ' font-size="58"')).digest('hex').slice(0, 16);
+// Keep the original candidate baselines. Normalize only the two known
+// presentation changes in the game board, the digit class and the exact
+// SVG grid. Any other change to the board still fails the comparison.
+const originalGrid = Array.from({ length: 10 }, (_, i) => {
+  const pos = 4 + 100 * i;
+  const ink = i % 3 ? 'var(--line-thin, var(--line))' : 'var(--line)';
+  const stroke = `stroke="${ink}" stroke-width="${i % 3 ? 1.5 : 6}" stroke-linecap="round"`;
+  return `<line x1="${pos}" y1="4" x2="${pos}" y2="904" ${stroke}></line>` +
+    `<line x1="4" y1="${pos}" x2="904" y2="${pos}" ${stroke}></line>`;
+}).join('');
+const lines = (points: number[]) => points.map(pos => `M${pos} 4v900 M4 ${pos}h900`).join(' ');
+const framedGrid = '<g fill="none" stroke="var(--line)" stroke-width="6" pointer-events="none">' +
+  `<path d="${lines([104, 204, 404, 504, 704, 804])}" stroke="var(--line-thin, var(--line))" stroke-width="1.5"></path>` +
+  `<path d="${lines([304, 604])}"></path>` +
+  '<rect x="4" y="4" width="900" height="900" rx="11"></rect></g>';
+const hash = (s: string) => {
+  const original = s.replace(framedGrid, originalGrid).replaceAll(' class="board-digit" font-size="58"', ' font-size="58"');
+  return createHash('sha256').update(original).digest('hex').slice(0, 16);
+};
 
 /** a piece of text the board draws in an empty cell, in the cell's own units */
 interface Text {

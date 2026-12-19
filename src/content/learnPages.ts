@@ -25,7 +25,8 @@ import { techStatus, techniquesByFamily } from './categories';
 import { describe } from '../engine/hintFrames';
 import { techSlug, slugify } from './slugs';
 import { linkGlossary } from './glossaryLinks';
-import { LANDING_PAGES, LandingPage, RATING_URL } from './landing';
+import { readerControl, READER_SCRIPT, READER_STYLE } from './readerTheme';
+import { HODOKU_CREDIT, LANDING_PAGES, LandingPage, RATING_URL } from './landing';
 import { PRIVACY, PRIVACY_URL } from './privacy';
 import { WHY, WHY_URL } from './why';
 import { YOUTUBERS, YOUTUBERS_URL, CREATORS, CONTACT, creatorLine, mailto, nameParts } from './youtubers';
@@ -390,9 +391,7 @@ h1{font-size:clamp(32px,5.5vw,44px)}
 #how-it-works{border-top:1px solid var(--line);padding-top:26px;font:700 clamp(24px,4vw,30px)/1.18 Georgia,"Iowan Old Style","Palatino Linotype",serif}
 .method-links{font-size:15px}
 #rate-result:has(.rated-gauge){background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px 12px;box-shadow:0 4px 10px #191b1210}
-@media(prefers-color-scheme:light){
- #rate-result:has(.rated-gauge){--panel:#e7ecdf;--accent:#1c5544;--muted:#40594d;--line:#b6c4b4}
-}
+:root[data-reader=light] #rate-result:has(.rated-gauge){--panel:#e7ecdf;--accent:#1c5544;--muted:#40594d;--line:#b6c4b4}
 main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 #rate-your-puzzle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
@@ -414,11 +413,6 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 .rated-wait{color:var(--muted)}
 .rated-gauge svg{display:block;width:100%;height:auto}
 .rated-gauge .hub{fill:var(--panel)}
-.rated-gauge .level-easy{fill:#479174}
-.rated-gauge .level-medium{fill:#a0b05f}
-.rated-gauge .level-hard{fill:#d9ac4d}
-.rated-gauge .level-unfair{fill:#d78246}
-.rated-gauge .level-extreme{fill:#b95a51}
 @media(prefers-reduced-motion:no-preference){
  .rated-gauge .rotor{animation:read-dial .58s cubic-bezier(.23,.73,.17,1)}
  @keyframes read-dial{from{transform:rotate(var(--start))}to{transform:rotate(0deg)}}
@@ -499,9 +493,13 @@ const withLinks = (text: string, links: Record<string, string>) =>
 // has soft hyphens in a heading, in a box of its own (.lw, softHyphens.ts
 // headingHtml), so it breaks at a syllable, and only where it is wider
 // than the line
+const LIGHT_PALETTE = 'color-scheme:light;--bg:#f7f3e9;--soft:#eee8d9;--panel:#fffdf7;--text:#1a2d28;--muted:#515e54;--accent:#185644;--line:#d3cfbf;--ink:#214b3f;--paper:#fffdf4;--rule:#aa7833;--door-ring:#a8233d';
 const STYLE = `
 :root{color-scheme:dark;--bg:#202320;--soft:#292d29;--panel:#303630;--text:#f0ede1;--muted:#b9bfb5;--accent:#edd091;--line:#485148;--ink:#eacd90;--paper:#20271f;--rule:#c6a76c}
-@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f7f3e9;--soft:#eee8d9;--panel:#fffdf7;--text:#1a2d28;--muted:#515e54;--accent:#185644;--line:#d3cfbf;--ink:#214b3f;--paper:#fffdf4;--rule:#aa7833}}
+@media (prefers-color-scheme:light){:root:not([data-reader]){${LIGHT_PALETTE}}}
+:root[data-reader=light]{${LIGHT_PALETTE}}
+${READER_STYLE}
+.credit{border-inline-start:3px solid var(--rule);padding:3px 0 3px 18px;margin-block:20px;color:var(--muted)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 html{-webkit-hyphens:none;hyphens:none}
@@ -511,7 +509,7 @@ a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 ::selection{background:#edd196;color:#232820}
-.site{background:var(--soft);display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;padding:7px max(20px,calc(50% - 360px));border-bottom:1px solid var(--line)}
+.site{background:var(--soft);display:flex;align-items:center;gap:0 6px;flex-wrap:wrap;padding:7px max(20px,calc(50% - 360px));border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:750;font-size:21px;letter-spacing:-.035em}
 .mark{width:31px;height:31px;background:currentColor;-webkit-mask:url(/icon.svg) center/contain no-repeat;mask:url(/icon.svg) center/contain no-repeat;forced-color-adjust:none}
 .site nav{display:flex;gap:0 15px;flex-wrap:wrap;margin-left:auto;font-size:14px;line-height:1.3}
@@ -525,10 +523,16 @@ a:hover{text-decoration-thickness:2px}
   .site nav{gap:0 12px}
   .brand{gap:6px;font-size:18px}
 }
+@media(max-width:579px){
+  .site{padding:4px 16px}
+  .site .reader{margin-left:auto}
+  .site nav{width:100%;justify-content:space-between}
+}
 @media(max-width:479px){
-  .site{padding:6px 16px}
   .site nav{font-size:13px;justify-content:space-between}
   .site:has(+main #rate-your-puzzle) nav a[href*="/sudoku-difficulty-rating/"]{display:none}
+  .site:has(+main #rate-your-puzzle) nav{width:auto}
+  .site:has(+main #rate-your-puzzle) .reader{margin-left:0}
 }
 main{max-width:760px;margin:0 auto;padding:26px 20px 56px}
 h1{font:700 clamp(29px,5vw,40px)/1.13 Georgia,"Iowan Old Style","Palatino Linotype",serif;letter-spacing:-.035em;text-wrap:balance;margin:13px 0 11px}
@@ -666,6 +670,7 @@ function layout(opts: {
   // narrow phone (softHyphens.ts); the head above keeps them whole
   const body = softHyphensInHtml(`<header class="site">
       <a class="brand" href="${home}"><span class="mark" aria-hidden="true"></span>sudokUI</a>
+      ${readerControl((key) => esc(appWord(opts.lang, key)))}
       <nav aria-label="${esc(lt.s('Learn'))}">
         <a href="${at(opts.lang, '/learn/')}">${esc(lt.s('Techniques'))}</a>
         <a href="${at(opts.lang, INTUITION_URL)}">${esc(lt.s('Intuition'))}</a>
@@ -709,6 +714,7 @@ ${opts.body}
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eee8d9" />
     <meta name="theme-color" content="#292d29" />
+    ${READER_SCRIPT}
     <meta property="og:site_name" content="sudokUI" />
     <meta property="og:type" content="${opts.ogType ?? 'article'}" />
     <meta property="og:locale" content="${OG_LOCALE[opts.lang]}" />
@@ -1240,11 +1246,21 @@ function landingPage(page: LandingPage, lang: Lang): Page {
     : page.related.map((r, i) => ({ label: text.related[i], href: r.href.startsWith('/') ? at(lang, r.href) : r.href }));
   const body = `      <h1>${esc(text.h1)}</h1>
       <p class="lead">${esc(text.lead)}</p>
-${page.puzzleBox ? puzzleForm(lt, text.puzzleBox ?? page.puzzleBox) : `      <p><a class="cta" href="${at(lang, page.cta.href)}">${esc(text.cta)}</a></p>`}
+${page.puzzleBox ? puzzleForm(lt, text.puzzleBox ?? page.puzzleBox) : `      <p><a class="cta" href="${at(lang, page.cta.href)}">${esc(text.cta)}</a>${
+    page.url === '/hodoku/' ? `<a class="cta ghost" href="${at(lang, RATING_URL)}">${esc(lt.s('Check difficulty'))}</a>` : ''
+  }</p>`}
 ${text.sections
   .map(
-    (s) =>
-      `      <h2>${esc(s.heading)}</h2>\n${s.paragraphs.map((p) => `      <p>${esc(p)}</p>`).join('\n')}`
+    (s, i) =>
+      `      <h2>${esc(s.heading)}</h2>\n${s.paragraphs.map((p) => `      <p>${esc(p)}</p>`).join('\n')}${
+        page.url === '/hodoku/' && i === 0
+          ? `\n      <p class="credit">${withLinks(HODOKU_CREDIT[lang], {
+              original: link({ label: 'SourceForge', href: 'https://sourceforge.net/projects/hodoku/' }),
+              parent: link({ label: 'yoki123/hodoku', href: 'https://github.com/yoki123/hodoku' }),
+              fork: link({ label: 'PseudoFish/Hodoku', href: 'https://github.com/PseudoFish/Hodoku' })
+            })}</p>`
+          : ''
+      }`
   )
   .join('\n')}
       <div class="card">
@@ -1525,8 +1541,7 @@ const ADVENT_LIGHTS = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
  * phone, four, then six.
  */
 const ADVENT_STYLE = `
-.advent{--pine:#173d2e;--on-pine:#f4f8f4;--gold:#f2c75c;--holly:#ef5a70;margin:22px 0 8px}
-@media (prefers-color-scheme:light){.advent{--holly:#a8233d}}
+.advent{--pine:#173d2e;--on-pine:#f4f8f4;--gold:#f2c75c;--holly:var(--door-ring,#ef5a70);margin:22px 0 8px}
 .advent::before{content:"";display:block;height:14px;border-radius:7px;margin-bottom:16px;background:LIGHTS left 0 bottom 2px / auto 9px repeat-x,var(--pine)}
 .advent h2{margin-top:0}
 .advent-status{font-weight:600}

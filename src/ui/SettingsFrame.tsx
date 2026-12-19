@@ -3,6 +3,7 @@ import { LANGS, useT } from '../content/i18n';
 import { useSettings } from '../state/settings';
 import { headingWords } from './headingWords';
 import { Modal } from './Dialogs';
+import { HomeScreenHelp } from './HomeScreenHelp';
 import { useMedia } from './useMedia';
 import { BuildLinks } from './BuildLinks';
 import { TestersNote } from './testersNote';
@@ -96,7 +97,8 @@ export function SettingsFrame({ onClose, links, children }: {
     }>
       <div className="pref-body">
         <aside className="pref-index" hidden={small && !!active}>
-          <nav aria-label={title} ref={list}>
+          <HomeScreenHelp />
+          <nav className="pref-sections" aria-label={title} ref={list}>
             {items.map(({ props: { section, title: label } }) => (
               <button type="button" key={section} data-section={section} aria-current={active === section ? 'true' : undefined}
                 onClick={() => choose(section)}>

@@ -134,3 +134,24 @@ test('both rating routes work on an offline reload with the app cached', async (
   await expect(page.locator('.learn-checker .import-figure')).toContainText('1148');
   await expect(page.locator('.learn-checker .import-save')).toBeVisible();
 });
+
+for (const [lang, width, height] of [['fr', 320, 568], ['de', 375, 548]] as const) {
+  test.describe(`Import on a short phone in ${lang}`, () => {
+    test.use({ viewport: { width, height }, isMobile: true, hasTouch: true });
+    test('the prompt and all 81 characters fit without hiding Load', async ({ page }) => {
+      await page.goto(`/${lang}/`);
+      await gameOnBoard(page);
+      await page.locator('.menu-row button').nth(2).tap();
+      const field = page.locator('.import-dialog textarea');
+      const fits = async () => {
+        expect(await field.evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+        await expect(page.locator('.import-load')).toBeInViewport({ ratio: 1 });
+      };
+      await fits();
+      await field.fill(HARD);
+      await page.locator('.import-reveal').tap();
+      await expect(page.locator('.rated-gauge')).toBeVisible();
+      await fits();
+    });
+  });
+}

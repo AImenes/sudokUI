@@ -135,7 +135,7 @@ describe('a heading’s long words', () => {
 
   it('a heading’s size steps down under 360 px, and the box is an inline block no wider than its line, in both stylesheets', () => {
     const page = buildLearnPages({ rateScript: '/assets/ratePage-TEST.js' }).find((p) => p.url === '/learn/')!;
-    expect(page.html).toContain('h1{font-size:32px;line-height:1.2;margin:10px 0 8px}\nh2{font-size:21px;line-height:1.3;margin:34px 0 8px}\n@media (max-width:359.98px){h1{font-size:clamp(20px,8vw,32px)}h2{font-size:clamp(18px,6.5vw,21px)}}\n.lw{display:inline-block;max-width:100%}');
+    expect(page.html).toContain('@media (max-width:359.98px){h1{font-size:clamp(20px,8vw,32px)}h2{font-size:clamp(18px,6.5vw,21px)}}\n.lw{display:inline-block;max-width:100%}');
     expect(page.html).toContain('h3{font-size:18px;line-height:1.35;margin:26px 0 6px}\n@media (max-width:359.98px){h3{font-size:clamp(17px,5.6vw,18px)}}');
     expect(readFileSync('src/ui/styles.css', 'utf8')).toMatch(/\n\.lw \{\s*display: inline-block;\s*max-width: 100%;\s*\}/);
   });

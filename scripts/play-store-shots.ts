@@ -264,8 +264,11 @@ async function cleanEdges(page: Page, name: string, within = '.layout', most = 6
   const { by: shift, cut } = await page.evaluate(
     ([sel, most, gap]) => {
       const box = document.querySelector<HTMLElement>(sel)!;
-      const top = box.getBoundingClientRect().top + box.clientTop;
-      const bottom = top + box.clientHeight;
+      const start = box.getBoundingClientRect().top + box.clientTop;
+      const bottom = start + box.clientHeight;
+      const head = box.querySelector<HTMLElement>(':scope > .modal-head');
+      const sticky = head && getComputedStyle(head).position === 'sticky' ? head : null;
+      const top = sticky?.getBoundingClientRect().bottom ?? start;
       const room = box.scrollHeight - box.clientHeight - box.scrollTop;
       // each line of text in view, as its top and bottom
       const lines: [number, number, string][] = [];
@@ -275,6 +278,9 @@ async function cleanEdges(page: Page, name: string, within = '.layout', most = 6
         // text an SVG mask or definition holds is never drawn, and one hidden is not seen
         const holder = n.parentElement;
         if (!holder || holder.closest('mask, defs, clipPath, symbol, pattern, marker, .sr-only') || getComputedStyle(holder).visibility === 'hidden') continue;
+        // Ranges in a collapsed details body can return rectangles even
+        // though only the summary is painted. The pinned title stays put.
+        if (sticky?.contains(holder) || holder.closest('details:not([open]) > :not(summary)')) continue;
         const engines = holder.closest('.engine-chips');
         if (engines && getComputedStyle(engines).clipPath !== 'none') continue;
         const range = document.createRange();

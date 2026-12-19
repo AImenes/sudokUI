@@ -72,7 +72,7 @@ const practiceBarMisfits = (page: Page) =>
     const misfits: string[] = [];
     if (box.left < column.left - 0.5 || box.right > column.right + 0.5) misfits.push('the bar leaves its column');
     if (document.documentElement.scrollWidth > window.innerWidth) misfits.push('the page scrolls sideways');
-    const parts = [...bar.querySelectorAll<HTMLElement>('.practice-label, .practice-state, .practice-actions button')];
+    const parts = [...bar.querySelectorAll<HTMLElement>('.practice-label, .practice-state, .practice-coach:not(.gone), .practice-actions button')];
     if (parts.length < 3) misfits.push('the bar lacks its name, its state or its button');
     const rects = parts.map((el) => el.getBoundingClientRect());
     const name = (i: number) => parts[i].innerText.replace(/\s+/g, ' ');
@@ -4313,6 +4313,29 @@ test.describe('the HoDoKu rating in the top bar', () => {
     await expect(page.locator('.game-meta .level-badge')).toHaveText('Urettferdig');
     await sweep(page, '/nb/ Unfair 1800');
     expect(errors).toEqual([]);
+  });
+
+  test('the phone divider yields to a five hour timer and the Norwegian level name', async ({ page }) => {
+    const start = new Date('2027-03-05T12:00:00Z');
+    await page.clock.setFixedTime(start);
+    await openPuzzle(page, '/nb/', 390, UNFAIR, '1800');
+    const divider = () => page.locator('.topbar .brand').evaluate(e => getComputedStyle(e, '::after').content);
+    await page.evaluate(() => document.fonts.ready);
+    await twoFrames(page);
+    expect(await divider()).toBe('""');
+    const gaps = await page.locator('.brand-mark').evaluate(mark => {
+      const r = mark.getBoundingClientRect();
+      const badge = document.querySelector('.level-badge')!.getBoundingClientRect();
+      return [r.left, badge.left - r.right];
+    });
+    expect(gaps).toEqual([10, 21]);
+    await page.clock.setFixedTime(new Date(start.getTime() + 5 * 3600_000));
+    await expect(page.locator('.timer')).toHaveText('300:00');
+    await page.setViewportSize({ width: 320, height: 568 });
+    await twoFrames(page);
+    expect(await divider()).toBe('none');
+    expect(await misfits(page)).toEqual([]);
+    await expect(page.locator('.score-btn strong')).toHaveText('1800');
   });
 
   test('gives a practice badge its room before the gauge and the words', async ({ page }) => {
