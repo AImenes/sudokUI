@@ -185,7 +185,7 @@ test.describe('a solved game', () => {
     await expect(page.locator('.zone-title .zone-note')).toHaveText('everything in this box counts as help');
     await solveBoard(page, daily.puzzle);
     const dialog = winScreen(page);
-    const send = dialog.getByRole('button', { name: /Send my time and compare/ });
+    const send = dialog.getByRole('button', { name: /^🌍 Send my time$/ });
     await expect(send).toBeVisible();
     await expect(dialog).toContainText('Unassisted solve: no help, every mark your own');
     const result = await dialog.locator('p').first().innerText();
@@ -225,7 +225,7 @@ test.describe('a solved game', () => {
     await page.reload();
     const again = winScreen(page);
     await expect(again).toContainText('Unassisted solve: no help, every mark your own');
-    await expect(again.getByRole('button', { name: /Send my time and compare/ })).toBeVisible();
+    await expect(again.getByRole('button', { name: /^🌍 Send my time$/ })).toBeVisible();
     // the same solve, its own time, and no solve before it
     await expect(again.locator('p').first()).toHaveText(result);
     await expect(again).not.toContainText('You solved this daily before');
@@ -240,7 +240,7 @@ test.describe('a solved game', () => {
     await open(page, `/daily/${today}`);
     await solveBoard(page, daily.puzzle);
     const dialog = winScreen(page);
-    await expect(dialog.getByRole('button', { name: /Send my time and compare/ })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /^🌍 Send my time$/ })).toBeVisible();
     const result = await dialog.locator('p').first().innerText();
     // the moves of the player's own, once every one has been credited:
     // each digit typed is one
@@ -267,7 +267,7 @@ test.describe('a solved game', () => {
     const again = winScreen(page);
     await expect(again).toContainText('Unassisted solve: no help, every mark your own');
     await expect(again).not.toContainText('Solved with assistance');
-    await expect(again.getByRole('button', { name: /Send my time and compare/ })).toBeVisible();
+    await expect(again.getByRole('button', { name: /^🌍 Send my time$/ })).toBeVisible();
     await expect(again.locator('p').first()).toHaveText(result);
     // the jump on the solved board handed over nothing of the solve: its
     // time still counts, and the moves are the solve's, not twice
@@ -323,11 +323,11 @@ test.describe('a solved game', () => {
     const no = dailies.indexOf(daily) + 1;
     // answered as the server answers (worker/daily.ts): an unassisted solve that says it took a hint is refused
     const sent: { seconds: number; unassisted: boolean; hints: number }[] = [];
-    await page.route('**/api/daily/*/result', async (route) => {
+    await page.route('**/api/daily/*/send', async (route) => {
       const body = route.request().postDataJSON();
       sent.push(body);
       if (body.unassisted && body.hints > 0) return route.fulfill({ status: 400, json: { error: 'an unassisted solve used no hints' } });
-      await route.fulfill({ json: { accepted: true, stats: { no, count: 3, median: 600, histogram: [[Math.floor(body.seconds / 15), 3]] } } });
+      await route.fulfill({ json: { accepted: true, stats: { no, count: 3, median: null } } });
     });
     await open(page, `/daily/${today}`);
     await solveBoard(page, daily.puzzle);
@@ -350,7 +350,7 @@ test.describe('a solved game', () => {
     await expect(again).toContainText('Unassisted solve: no help, every mark your own');
     await expect(again).not.toContainText('From hints');
     await expect(again.locator('p').first()).toHaveText(result);
-    await again.getByRole('button', { name: /Send my time and compare/ }).click();
+    await again.getByRole('button', { name: /^🌍 Send my time$/ }).click();
     await expect(again.locator('.solve-clean', { hasText: '🌍' })).toBeVisible();
     await expect(again).not.toContainText('Your time was not accepted');
     const [, m, ss] = /· (\d+):(\d\d)$/.exec(result)!;
@@ -365,10 +365,10 @@ test.describe('a solved game', () => {
     const no = dailies.indexOf(daily) + 1;
     // what is sent, answered as the server would; what is shared, from the clipboard
     const sent: { seconds: number; unassisted: boolean; grid: string }[] = [];
-    await page.route('**/api/daily/*/result', async (route) => {
+    await page.route('**/api/daily/*/send', async (route) => {
       const body = route.request().postDataJSON();
       sent.push(body);
-      await route.fulfill({ json: { accepted: true, stats: { no, count: 3, median: 600, histogram: [[Math.floor(body.seconds / 15), 3]] } } });
+      await route.fulfill({ json: { accepted: true, stats: { no, count: 3, median: null } } });
     });
     await page.addInitScript(() => {
       (window as unknown as { copied: string[] }).copied = [];
@@ -386,7 +386,7 @@ test.describe('a solved game', () => {
       .toBe(today);
     await solveBoard(page, daily.puzzle);
     const first = winScreen(page);
-    await expect(first.getByRole('button', { name: /Send my time and compare/ })).toBeVisible();
+    await expect(first.getByRole('button', { name: /^🌍 Send my time$/ })).toBeVisible();
     const [, firstTime] = /· (\d+:\d\d)$/.exec(await first.locator('p').first().innerText())!;
     // not sent: the win screen is put away
     await first.getByRole('button', { name: 'Admire the grid' }).click();
@@ -411,11 +411,11 @@ test.describe('a solved game', () => {
     const again = winScreen(page);
     await expect(again).toContainText(`You solved this daily before, in ${firstTime}. That time is the one that goes in.`);
     expect(sent).toEqual([]);
-    await again.getByRole('button', { name: /Send my time and compare/ }).click();
+    await again.getByRole('button', { name: /^🌍 Send my time$/ }).click();
     await expect(again).toContainText(`The time in the results is the first one you sent, ${firstTime}.`);
     const [m, ss] = firstTime.split(':').map(Number);
     expect(sent.map((r) => [r.seconds, r.unassisted, r.grid])).toEqual([[m * 60 + ss, true, solutionOf(daily.puzzle)]]);
-    await expect(again.getByRole('button', { name: /Send my time and compare/ })).toHaveCount(0);
+    await expect(again.getByRole('button', { name: /^🌍 Send my time$/ })).toHaveCount(0);
   });
 
   test('Undo after a win, or a Steps jump, leaves a board to play on, not a pause card', async ({ page }) => {

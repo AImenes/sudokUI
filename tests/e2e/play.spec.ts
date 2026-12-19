@@ -524,8 +524,8 @@ test.describe('one page plays at a time', () => {
     let count = 3;
     await context.route('**/api/**', (route) => {
       const url = route.request().url();
-      const day = /\/api\/daily\/(\d+)\/stats/.exec(url);
-      if (day) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ no: Number(day[1]), count: count++, median: 200, histogram: [[13, count - 3]] }) });
+      const day = /\/api\/daily\/(\d+)\/summary/.exec(url);
+      if (day) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ no: Number(day[1]), count: count++, median: null }) });
       return route.fulfill({ status: 204, body: '' });
     });
     const numbers = (p: Page) => p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('sudokui-daily-v1') ?? '{}').state?.stats ?? null));
