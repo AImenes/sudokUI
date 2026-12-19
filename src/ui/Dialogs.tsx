@@ -1250,6 +1250,17 @@ export function ImportDialog({
   // never comes. The worker's answer is kept for the puzzle all the same
   // (rateOff.ts), so Load of it again opens at once
   const [loading, setLoading] = useState(false);
+  // Fast imports need no interim message. For a longer wait, keep the
+  // action still and name what is happening beside the preview board.
+  const [showLoading, setShowLoading] = useState(false);
+  useEffect(() => {
+    if (!loading) {
+      setShowLoading(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowLoading(true), 200);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
   const loadAsked = useRef(0);
   const loadPending = useRef(0);
   const textNow = useRef(text);
@@ -1355,6 +1366,7 @@ export function ImportDialog({
   // and nothing was refused, what it reads
   const words = said || unread;
   const formats = !read && !said;
+  const waiting = loading && showLoading && board && !words && !side && !day;
 
   return (
     <Modal title={t('Import a puzzle')} onClose={onClose} icon="⇅" className="import-dialog" keepTop>
@@ -1398,6 +1410,9 @@ export function ImportDialog({
             )}
             {day && <p className="new-note import-day">{t('This link names a day’s puzzle, which shows once it is loaded')}</p>}
             {side}
+            <span className="import-wait" role="status">
+              {waiting && <span>{t('Loading…')}</span>}
+            </span>
             <p ref={refusal} className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
               {words && <span key={error ? refusals : pasteLine ? `paste${pasteHere}` : 'read'}>{words}</span>}
             </p>
@@ -1411,7 +1426,7 @@ export function ImportDialog({
         <button
           ref={loadButton}
           type="button"
-          className={loading ? 'aim-find import-load busy' : 'aim-find import-load'}
+          className={`aim-find import-load${loading ? ' busy' : ''}${waiting ? ' with-status' : ''}`}
           aria-busy={loading || undefined}
           onClick={() => void doImport()}
         >

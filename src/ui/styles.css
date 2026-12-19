@@ -2889,7 +2889,7 @@ html .assist-zone .zone-note.gone {
   display: none;
 }
 
-.import-day + .import-refusal {
+.import-day ~ .import-refusal {
   margin-top: var(--gap-1);
 }
 
@@ -2920,6 +2920,41 @@ button.busy {
     animation: none;
     opacity: 0.7;
   }
+}
+
+/* Leave the button in place and the rating private during the wait.
+   Reserve no space before a slow load needs the status. */
+.import-load.with-status {
+  animation: none;
+  opacity: 1;
+}
+
+.import-wait > span {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  min-height: 36px;
+  color: var(--muted);
+  font-size: var(--size-line);
+  overflow-wrap: anywhere;
+}
+
+.import-wait > span::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .import-wait > span::before { animation: import-turn 900ms linear infinite; }
+}
+
+@keyframes import-turn {
+  to { transform: rotate(1turn); }
 }
 
 /* a quiet "Reveal rating" beside the board, once the box holds a puzzle
