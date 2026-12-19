@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import type { AdventDoor } from '../../src/content/advent';
+import { gameOnBoard } from './ready';
 
 /** the published doors, read as a file: Playwright's loader takes no JSON import without an attribute */
 const doors: AdventDoor[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/advent.json')));
@@ -622,7 +623,7 @@ test.describe('a first visit in December', () => {
     await page.goto(`/#p=${EASY}`);
     await opened(page, EASY);
     await page.goto('/');
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     await page.waitForTimeout(500);
     expect(await firstGame(page)).toMatchObject({ puzzle: EASY, door: null });
   });

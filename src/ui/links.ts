@@ -8,7 +8,8 @@
 // Daily button that asks for the very game on the board, the one set
 // aside, or the one behind a puzzle being typed in, brings it back where
 // it was left. Only Restart starts a game under way again.
-import { useGame, validatePuzzleOff, stillAsked, whereLeft } from '../state/gameStore';
+import { useGame, validatePuzzleOff, stillAsked, whereLeft, readPosition } from '../state/gameStore';
+import { rateOff } from '../state/rateOff';
 import type { PositionRefusal, GameInfo } from '../state/gameStore';
 import { dailyPuzzle } from '../engine/daily';
 import { translator } from '../content/i18n';
@@ -468,6 +469,21 @@ export function holds(link: AppLink): boolean {
     return games.some((info) => info.puzzle === cells);
   }
   return false;
+}
+
+/**
+ * The puzzle an address names, rated ahead in the worker as the page
+ * starts (src/main.tsx), while the app waits for the play and its
+ * language: openAppLink then finds the answer kept (rateOff.ts), or joins
+ * the request, so the worker's start costs the link no time. Nothing for a
+ * game this page holds already (a reload lands here), which keeps its own
+ * rating, nor for a day's daily or a door, which come with theirs.
+ */
+export function rateAhead(link: AppLink | null): void {
+  if (!link || holds(link)) return;
+  const position = link.position ? readPosition(link.position) : null;
+  if (position && !('refused' in position)) void rateOff(position.cells.map((c) => (c.given ? String(c.value) : '.')).join(''));
+  else if (link.puzzle) void rateOff(link.puzzle.cells);
 }
 
 /**

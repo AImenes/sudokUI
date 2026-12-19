@@ -14,6 +14,7 @@ import { test, expect, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { env } from 'node:process';
 import type { Daily } from '../../src/content/dailies';
+import { gameOnBoard } from './ready';
 
 // the launch options replace the config's, so its Chromium of your own (PW_CHROMIUM) is named again
 test.use({
@@ -52,7 +53,7 @@ test.describe('a scrollbar that takes room, beside the board', () => {
   test('where the window’s width sets the board, the Assist box still ends on its foot, scrolling or not', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     let scrolled = 0;
     for (const [width, height] of [
       [980, 800],
@@ -87,7 +88,7 @@ test.describe('a scrollbar that takes room, beside the board', () => {
     await page.setViewportSize({ width: 1920, height: 945 });
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     const before = await edges(page);
     await page.locator('.assist-zone').getByRole('button', { name: 'Hint', exact: true }).click();
     await page.getByRole('dialog', { name: 'Use Hint?' }).getByRole('button', { name: 'Use Hint' }).click();

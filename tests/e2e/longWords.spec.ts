@@ -16,6 +16,7 @@
 import { test, expect, Page, Locator } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
+import { gameOnBoard } from './ready';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -275,6 +276,7 @@ test.describe('the app, in Norwegian', () => {
     const solution = gridToString(solve(parseGrid(EASY)!)!);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`/nb/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
     const box = (await page.locator('svg.board').boundingBox())!;
     const size = box.width / 9;
     for (let cell = 0; cell < 81; cell++) {

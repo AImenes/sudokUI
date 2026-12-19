@@ -16,6 +16,7 @@
  */
 import { test, expect, Page, Locator, BrowserContext, Browser } from '@playwright/test';
 import { localDateKey } from '../../src/content/dailies';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a puzzle rated Hard 1348 when written, by sudokUI's engine; HoDoKu's Unfair 1398 since 19 December 2026 */
@@ -99,7 +100,7 @@ async function positionLink(browser: Browser, puzzle: string, n: number): Promis
   });
   const a = await sender.newPage();
   await a.goto(`/#p=${puzzle}`);
-  await expect(a.locator('svg.board')).toBeVisible();
+  await gameOnBoard(a, puzzle);
   await enter(a, false, n);
   const mark = [...puzzle].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0)[n + 2];
   const { x, y } = await cellPoint(a, mark);
@@ -161,7 +162,7 @@ for (const [name, use] of [
       // the friend's challenge, tapped in a chat: it opens, and the daily is kept
       const friend = await context.newPage();
       await friend.goto(`/p/${EASY}?vs=300`);
-      await expect(friend.locator('svg.board')).toBeVisible();
+      await gameOnBoard(friend, EASY);
       await expect(friend.locator('.toast')).toContainText('A challenge: solve it faster than 5:00');
       await expect(note(friend)).toBeVisible();
       expect(await saved(friend)).toMatchObject({ puzzle: EASY, aside: { dailyKey: today, entries: 5 } });
@@ -268,7 +269,7 @@ for (const [name, use] of [
 
     test('custom entry opened twice, then Cancel, brings back the game from before the first', async ({ page }) => {
       await page.goto(`/#p=${EASY}`);
-      await expect(page.locator('svg.board')).toBeVisible();
+      await gameOnBoard(page, EASY);
       await enter(page, phone, 3);
       for (let k = 0; k < 2; k++) {
         await press(phone, page.locator('.menu-row button', { hasText: 'New' }));
@@ -285,7 +286,7 @@ for (const [name, use] of [
 
     test('while a puzzle is typed in, Share says why there is no link yet and Restart clears the digits', async ({ page }) => {
       await page.goto(`/#p=${EASY}`);
-      await expect(page.locator('svg.board')).toBeVisible();
+      await gameOnBoard(page, EASY);
       await press(phone, page.locator('.menu-row button', { hasText: 'New' }));
       await press(phone, page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Type it in/ }));
       for (const [cell, key] of [[0, 'Digit5'], [1, 'Digit6']] as const) {
@@ -530,7 +531,7 @@ test.describe('links and Import, laptop', () => {
     await receiver.addInitScript(welcomed);
     const b = await receiver.newPage();
     await b.goto(`/#p=${HARD}`);
-    await expect(b.locator('svg.board')).toBeVisible();
+    await gameOnBoard(b, HARD);
     await enter(b, false, 1);
     await b.locator('.menu-row button', { hasText: 'Import' }).click();
     const dialog = b.getByRole('dialog', { name: 'Import a puzzle' });

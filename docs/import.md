@@ -190,6 +190,10 @@ the worker a moment before, was thrown away.
   the preview's 300 ms wait. A worker that could not answer leaves
   nothing kept: it is asked once more, a fresh one, and where none can
   answer (no Worker, or it failed again) the main thread rates as before.
+  The worker is the one a waiting player's requests have to themselves
+  (the urgent one, as New game's): on the background one a rating queued
+  behind the credit checks of the moves just played, seconds in a
+  practice on a busy machine.
 - **What is checked here.** The checks before the rating (one solution,
   no clash, enough givens: `src/engine/validity.ts`) run on the main
   thread, under a millisecond, so a refusal is said in the player's own
@@ -210,7 +214,12 @@ the worker a moment before, was thrown away.
   always did, and shows or counts it only by the player's setting; the
   worker's working it out shows and counts nothing.
 - **The same way** go a link the app opens (`#p=`, a position `#s=`:
-  `src/ui/links.ts`), a grid as text, a puzzle typed in (Check & play, busy
+  `src/ui/links.ts`; its puzzle is asked of the worker as the page starts,
+  `rateAhead` from `src/main.tsx`, while the app waits for the play and its
+  language, so the worker's own start costs the link little; the board is
+  drawn first and the game comes when its rating does, tens of
+  milliseconds for an easy puzzle, where before it came in the same
+  frame), a grid as text, a puzzle typed in (Check & play, busy
   as Load is) and a Learn example. A saved game, a published daily and a
   door keep the figure they have and rate nothing. A daily made on the
   device, for a day before the published list, is still rated where it is

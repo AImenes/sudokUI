@@ -79,8 +79,8 @@ export function figureCache(ask: (puzzle: string) => Promise<Rated | undefined>,
   };
 }
 
-/** the page's one cache, asking the background worker (pools.ts, previewOff) */
-const shared = figureCache(previewOff);
+/** the page's one cache, asking the worker a waiting player's requests have to themselves (pools.ts, previewOff) */
+const shared = figureCache((puzzle) => previewOff(puzzle, true));
 
 /** the worker's answer for a puzzle, through the page's cache */
 export const rateOff = (puzzle: string): Promise<Rated | undefined> => shared.rate(puzzle);

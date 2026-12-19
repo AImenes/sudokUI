@@ -12,6 +12,7 @@
  * nothing is offered to put it away.
  */
 import { test, expect, Page } from '@playwright/test';
+import { gameOnBoard } from './ready';
 
 /** the group's page, as the owner made it (TESTERS_GROUP in src/ui/testersNote.tsx) */
 const TESTERS_GROUP = 'https://groups.google.com/g/sudokui-testers';
@@ -37,7 +38,7 @@ async function open(page: Page, path = '/', theme: 'dark' | 'light' = 'dark') {
     if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme: t, themePicked: true }, version: 2 }));
   }, theme);
   await page.goto(`${path}#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
 }
 
 test.describe('an Android phone in a browser tab', () => {

@@ -111,7 +111,10 @@ const shown = (p: Page, visible: boolean) =>
 async function open(p: Page, path: string) {
   await p.goto(path);
   await expect(p.locator('svg.board')).toBeVisible();
-  await expect.poll(async () => (await saved(p)).puzzle).not.toBeNull();
+  // a puzzle the address names opens once the worker has rated it: until then the game saved before is the one stored
+  const named = /(?:\/p\/|#p=)([1-9.]{81})/.exec(path)?.[1];
+  if (named) await expect.poll(async () => (await saved(p)).puzzle).toBe(named);
+  else await expect.poll(async () => (await saved(p)).puzzle).not.toBeNull();
 }
 
 /** correct digits in the next n open cells of the game on the board, a click on the cell, then the key */

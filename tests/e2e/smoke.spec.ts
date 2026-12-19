@@ -144,7 +144,7 @@ async function expectControlsFit(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
   for (const path of ['/', '/nb/', '/es/']) {
     await page.goto(`${path}#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     expect(await controlMisfits(page), `${path} at ${width} x ${height}`).toEqual([]);
     const fold = page.locator('.zone-fold');
     if (await fold.count()) {
@@ -1954,7 +1954,7 @@ test.describe('phone, 390 x 844', () => {
       await page.setViewportSize({ width: 568, height: 320 });
       await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
       await page.goto(`/${lang}/#p=${EASY}`);
-      await expect(page.locator('svg.board')).toBeVisible();
+      await gameOnBoard(page, EASY);
       // the link's game on the board (it opens just after the board is
       // drawn, and a game that opens starts its clock running)
       await expect
@@ -2206,7 +2206,7 @@ test.describe('phone, 390 x 844', () => {
     await expect(row.locator('.swap-btn svg.swap-icon')).toBeVisible();
     // held in Corner mode, Swap says where Gather puts the marks, whole, inside the button and the row's height
     await page.goto(`/es/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     for (const name of ['Deshacer', 'Rehacer', 'Borrar', 'Intercambiar las notas de esquina y las centrales', 'Ocultar notas']) await expect(row.getByRole('button', { name, exact: true })).toBeVisible();
     await page.locator('.mode-btn').nth(1).tap();
     const swap = row.locator('.swap-btn');
@@ -2458,7 +2458,7 @@ test.describe('the app in Norwegian and Spanish', () => {
       const response = await page.goto(`${l.path}#p=${EASY}`);
       expect(await response!.text()).toContain(`<html lang="${l.lang}"`);
       await expect(page).toHaveTitle(l.title);
-      await expect(page.locator('svg.board')).toBeVisible();
+      await gameOnBoard(page, EASY);
       await expect(page.locator('html')).toHaveAttribute('lang', l.lang);
       await expect(page.getByText(l.caption)).toBeVisible();
     });
@@ -2518,7 +2518,7 @@ test.describe('a share link', () => {
     await page.addInitScript(keepClipboard);
     // a Hard puzzle, whose path plays techniques worth naming
     await page.goto(`/#p=${HARD}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, HARD);
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
     const puzzle = escapeRe(HARD);
@@ -2560,7 +2560,7 @@ test.describe('a share link', () => {
   test('a win against a challenge compares the times, and shares this time as the one to beat', async ({ page }) => {
     await page.addInitScript(keepClipboard);
     await page.goto(`/p/${EASY}?vs=552`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     // solve it: every empty cell gets its digit
     const solution = gridToString(solve(parseGrid(EASY)!)!);
     const empties = [...EASY].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
@@ -2962,7 +2962,7 @@ test.describe('a picture of the board', () => {
     });
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/#p=${HARD}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, HARD);
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
     // the picture stands under its own tile, and only there
@@ -3001,7 +3001,7 @@ test.describe('a picture of the board', () => {
   test('the picture draws the board as the player sees it: their own pencil marks with auto candidates off, the auto candidates with them on', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/#p=${HARD}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, HARD);
     const svgOf = async (dialog: Locator) =>
       decodeURIComponent((await dialog.locator('.share-image-preview').getAttribute('src'))!.replace(/^data:image\/svg\+xml;utf8,/, ''));
     /** the texts the picture draws in its empty cells, by kind: candidates on the grid, corner marks there, round the edge, centre lines */
@@ -3063,7 +3063,7 @@ test.describe('a picture of the board', () => {
   test('Share this hint saves the board with the hint drawn, and names no technique', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/#p=${HARD}`);
-    await gameOnBoard(page);
+    await gameOnBoard(page, HARD);
     await page.keyboard.press('KeyH');
     await page.getByRole('button', { name: 'Use Hint' }).click();
     await page.getByRole('button', { name: 'Show me' }).click();
@@ -3113,7 +3113,7 @@ test.describe('counting plays', () => {
     });
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/p/${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     // opened and not yet played: nothing is counted
     await page.waitForTimeout(1500);
     expect(batches.flat()).toHaveLength(0);
@@ -3157,7 +3157,7 @@ test.describe('counting plays', () => {
     });
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/nb/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     const empty = [...EASY].indexOf('.');
     const c = await cellBox(page, empty);
     await page.mouse.click(c.x, c.y);
@@ -3173,7 +3173,7 @@ test.describe('counting plays', () => {
     });
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/p/${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     // opened and not yet played: nothing sent
     await page.waitForTimeout(1500);
     expect(attempts).toHaveLength(0);
@@ -3198,7 +3198,7 @@ test.describe('counting plays', () => {
       localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { countPlays: true, countPlaysAsked: true }, version: 0 }));
     });
     await page.goto(`/p/${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     // the first move, online: a corner mark in r1c1, which the solve then overwrites
     const first = await cellBox(page, 0);
     await page.mouse.click(first.x, first.y);
@@ -3239,7 +3239,7 @@ test.describe('counting plays', () => {
       localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { dontCount: true }, version: 0 }));
     });
     await page.goto(`/p/${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     await solveBoard(page, EASY);
     await page.waitForTimeout(1500);
     expect(attempts).toHaveLength(0);
@@ -3300,7 +3300,7 @@ test.describe('the set tracker', () => {
       localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { setTracker: true }, version: 0 }));
     });
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     const tracker = page.locator('.set-tracker');
     await expect(tracker).toHaveCount(0);
     // row 2 in colour 6 (the first set's), column 2 in colour 2 (the second's)
@@ -3340,7 +3340,7 @@ test.describe('the set tracker', () => {
       localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { setTracker: true }, version: 0 }));
     });
     await page.goto(`/#p=${EASY}`);
-    await gameOnBoard(page);
+    await gameOnBoard(page, EASY);
     await page.keyboard.press('KeyV');
     return async (cells: number[], colour: string) => {
       for (const cell of cells) {
@@ -3856,7 +3856,7 @@ test.describe('sending from a phone', () => {
     const shares = await countLines(page);
     await page.addInitScript(keepSheet);
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share this puzzle' });
@@ -3900,7 +3900,7 @@ test.describe('sending from a phone', () => {
     const shares = await countLines(page);
     await page.addInitScript(keepSheet);
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     const solution = gridToString(solve(parseGrid(EASY)!)!);
     const empties = [...EASY].map((ch, i) => (ch === '.' ? i : -1)).filter((i) => i >= 0);
     for (const cell of empties) {
@@ -3969,7 +3969,7 @@ test.describe('a puzzle being typed in', () => {
   test('survives a reload when it was begun over a puzzle link', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/p/${HARD}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, HARD);
     await typeIn(page, 4);
     // the address no longer names the puzzle from before, which a reload would reopen over the entry
     expect(new URL(page.url()).pathname).toBe('/');
@@ -3986,7 +3986,7 @@ test.describe('feedback', () => {
   const openEasy = async (page: Page) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/#p=${EASY}`);
-    await gameOnBoard(page);
+    await gameOnBoard(page, EASY);
   };
   const dialogOf = (page: Page, name: string) => page.getByRole('dialog', { name });
   /** presses Send and returns what went to the route and how the preview server's copy of the Worker answered */

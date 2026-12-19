@@ -20,10 +20,18 @@
  *
  * The game is on the board once the top bar names its level (App.tsx draws
  * the level with a game and never without one), and from then on keys act.
+ *
+ * Since 1.2.1 a puzzle an address names (#p=, /p/, #s=) is rated in the
+ * worker before it opens (docs/import.md), some tens to hundreds of
+ * milliseconds after the board is drawn, where it was within a frame: a
+ * tap or a key on the board in between finds no game, or the one saved
+ * before, which the board shows meanwhile. A test that opens such an
+ * address names its puzzle (`puzzle`) and waits until it is the game.
  */
 import { expect, Page } from '@playwright/test';
 
-export async function gameOnBoard(page: Page): Promise<void> {
+export async function gameOnBoard(page: Page, puzzle?: string): Promise<void> {
   await expect(page.locator('svg.board')).toBeVisible();
   await expect(page.locator('.topbar .game-meta .level-badge')).toBeVisible();
+  if (puzzle) await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.puzzle ?? null)).toBe(puzzle.replace(/0/g, '.'));
 }

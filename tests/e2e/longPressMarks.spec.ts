@@ -24,7 +24,7 @@ async function open(page: Page, settings: Record<string, unknown>) {
     { frameHighlights: true, ...settings }
   );
   await page.goto(`/#p=${EASY}`);
-  await gameOnBoard(page);
+  await gameOnBoard(page, EASY);
 }
 
 const cellAt = async (page: Page, cell: number) => {

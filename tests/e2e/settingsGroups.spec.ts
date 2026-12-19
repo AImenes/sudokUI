@@ -11,6 +11,7 @@
  * one zoomed to 200% (160 px), in each language, with every row showing.
  */
 import { test, expect, Page } from '@playwright/test';
+import { gameOnBoard } from './ready';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -38,7 +39,7 @@ async function openSettings(page: Page, lang: Lang = 'en', settings: Record<stri
   }, { lang, theme: 'dark', themePicked: true, digitTints: true, setTracker: true, ...settings });
   await page.clock.install({ time: SEASON });
   await page.goto(`${lang === 'en' ? '/' : `/${lang}/`}#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page);
   await page.getByRole('button', { name: SETTINGS[lang], exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: SETTINGS[lang] });
   await expect(dialog).toBeVisible();

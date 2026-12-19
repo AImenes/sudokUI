@@ -22,6 +22,7 @@
  * Run with `npm run test:e2e` after `npm run build`.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
+import { gameOnBoard } from './ready';
 
 type Lang = 'en' | 'nb' | 'es' | 'de' | 'fr';
 const LANGS: Lang[] = ['en', 'nb', 'es', 'de', 'fr'];
@@ -59,7 +60,7 @@ async function game(page: Page, lang: Lang = 'en', theme?: string) {
   }, theme);
   await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
   await page.goto(`${ROOT[lang]}#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
 }
 
 /** Learn from the menu row: Practice */

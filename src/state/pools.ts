@@ -289,22 +289,30 @@ export function justifyMove(
 }
 
 /**
- * The rating Load puzzle would show for a puzzle pasted into Import
- * (worker.ts, previewRating), worked out by the background worker: checking and
- * rating a puzzle can take seconds, and the dialog must not wait. Null
- * where Load would refuse the puzzle; undefined where no worker answered
- * (there is none, or it died; the next request has a fresh one), so the
- * caller may ask again.
+ * The rating Load puzzle would show for a puzzle (worker.ts,
+ * previewRating), worked out off the main thread: checking and rating a
+ * puzzle can take seconds, and the page must not wait. Asked through the
+ * page's cache (rateOff.ts) by Import's preview and by every load, a
+ * player waiting on each: so by the urgent worker, which a waiting player's
+ * requests have to themselves (`urgent`), not the background one, where a
+ * rating queued behind the credit checks of the moves just played (a
+ * practice's, seconds on a busy machine). Null where Load would refuse the
+ * puzzle; undefined where no worker answered (there is none, or it died;
+ * the next request has a fresh one), so the caller may ask again.
  */
-export function previewOff(puzzle: string): Promise<Previewed | null | undefined> {
-  return askWorker({ kind: 'preview', puzzle }, 'previewed').then((msg) => msg && msg.preview);
+export function previewOff(puzzle: string, urgent = false): Promise<Previewed | null | undefined> {
+  return askWorker({ kind: 'preview', puzzle }, 'previewed', urgent).then((msg) => msg && msg.preview);
 }
 
-/** a rating asked of the background worker: its answer, or undefined where none came */
-function askWorker<T extends 'previewed'>(req: Omit<Extract<RateRequest, { kind: 'preview' }>, 'id'>, type: T): Promise<Extract<WorkerResponse, { type: T }> | undefined> {
+/** a rating asked of a worker: its answer, or undefined where none came */
+function askWorker<T extends 'previewed'>(
+  req: Omit<Extract<RateRequest, { kind: 'preview' }>, 'id'>,
+  type: T,
+  urgent: boolean
+): Promise<Extract<WorkerResponse, { type: T }> | undefined> {
   let w: Worker;
   try {
-    w = getWorker(false);
+    w = getWorker(urgent);
   } catch {
     return Promise.resolve(undefined);
   }

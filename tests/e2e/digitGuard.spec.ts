@@ -13,6 +13,7 @@
  * keys it says to hold (src/ui/toastPlace.ts).
  */
 import { test, expect, Page } from '@playwright/test';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** r5c4, r5c5 and r5c6, empty in EASY, one row of box 5; they take 5, 6 and 4 */
@@ -26,7 +27,7 @@ const KEYS = "These cells share a row, column or box, so one digit can't go in a
 async function open(page: Page) {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
 }
 
 const cellBox = async (page: Page, cell: number) => {

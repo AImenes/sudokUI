@@ -46,7 +46,7 @@ async function open(page: Page, path: string) {
     localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme: 'light' }, version: 0 }));
   });
   await page.goto(`${path}#p=${EASY}`);
-  await gameOnBoard(page);
+  await gameOnBoard(page, EASY);
   await expect(page.locator('.assist-zone .action-row button').first()).toBeVisible();
 }
 

@@ -6,6 +6,7 @@
  * a new player starts in the device's language and is never told.
  */
 import { test, expect, Page } from '@playwright/test';
+import { gameOnBoard } from './ready';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -18,7 +19,7 @@ async function returning(page: Page) {
     if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { lang: 'en', theme: 'dark', themePicked: true }, version: 2 }));
   });
   await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
 }
 
 test.describe('on a German device', () => {
@@ -53,7 +54,7 @@ test.describe('on a German device', () => {
   test('a new player starts in German and is not told', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await expect(page.getByRole('dialog', { name: 'sudokUI gibt es jetzt auf Deutsch' })).toHaveCount(0);
   });
