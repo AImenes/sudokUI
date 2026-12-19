@@ -107,7 +107,10 @@ function markup(cells: PictureCell[], keep: boolean, select: number | null, more
     console.error = error;
   }
 }
-const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+// Compare to the original SVG byte for byte except for the new font hook
+// on full-size digits. Keep every candidate attribute and old hash intact.
+const hash = (s: string) =>
+  createHash('sha256').update(s.replaceAll(' class="board-digit" font-size="58"', ' font-size="58"')).digest('hex').slice(0, 16);
 
 /** a piece of text the board draws in an empty cell, in the cell's own units */
 interface Text {
