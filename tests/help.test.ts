@@ -387,7 +387,7 @@ describe('the rest of the help is eight parts that open', () => {
     expect(points['Entry modes']).toEqual([
       'Digit places big numbers: the digit goes into every selected cell you can write in, but if two of those share a row, column or box, nothing goes in.',
       'Corner and Centre are two places to write pencil marks.',
-      "Corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “Corner marks keep their place” on in Settings, stand in two rows, each at a spot of its own).",
+      "Corner marks sit at each digit's fixed spot in a 3×3 layout, and move round the edge in a cell that also has centre marks; under “Corner marks” in Settings they can stand in the corners first, or in two rows, in every cell.",
       'Centre marks are listed in the middle of the cell.',
       'Use either or both; what they mean is yours to decide.',
       'Colour paints cells from a nine-colour palette (a cell can hold several colours).'

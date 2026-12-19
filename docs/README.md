@@ -91,11 +91,12 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   one rule for where a list of candidates goes, and what was left; and the
   armed digit that would not let go on a phone (4 November).
 - [pencil-marks.md](pencil-marks.md): how a cell's marks are laid out,
-  on the board and in its picture, and "Corner marks keep their place"
-  (the owner's decision of 10 December 2026, off by default; two rows
-  since 14 December): beside centre marks the corner marks in two rows,
-  each at its digit's own spot, the spots and sizes as measured in the
-  browser, and the edge layout's known overlap.
+  on the board and in its picture, and "Corner marks", a choice of three
+  (the owner's decision of 19 December 2026): 3×3, the default; Corners
+  first; and Two rows, once the switch "Corner marks keep their place"
+  (10 December, two rows since 14 December), each digit at its own spot,
+  the spots and sizes as measured in the browser, and the edge layout's
+  known overlap.
 - [controls.md](controls.md): the edit row of five equal buttons (Undo,
   Redo, Erase, Swap, Hide marks) as measured from a zoomed 320 px phone
   to a desk, Swap's icon and name, Hide marks (what it hides, what shows

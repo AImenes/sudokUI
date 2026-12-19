@@ -25,7 +25,7 @@ import type { PictureCell } from '../src/content/boardImage';
 import { candidateLists } from '../src/content/textGrid';
 import { PALETTE } from '../src/content/playerColours';
 import { frameMarks } from '../src/content/hintMarks';
-import { keptSpot, LINE_Y } from '../src/content/pencilLayout';
+import { keptSpot, LINE_Y, PERIMETER, CORNER_STYLES, type CornerStyle } from '../src/content/pencilLayout';
 import { walkFrames, drawnLinks } from '../src/engine/hintFrames';
 import { TECHS, type Tech } from '../src/engine/ratings';
 import { parseGrid, bit, emptyGrid, setValue } from '../src/engine/board';
@@ -273,34 +273,51 @@ describe('a picture of the board', () => {
     expect(layoutOf(picture, grid)).toEqual(layoutOf(boardTexts(cells), 0.23));
   });
 
-  it('follows the player’s “Corner marks keep their place”: a cell of both layers with its corner marks in two rows, each in its own spot, as the board draws it', () => {
+  it('follows the player’s “Corner marks”, each of the three choices: every cell with corner marks laid out as the board lays it out', () => {
     const cells = laidOut();
-    const keep = (on: boolean) => {
-      useSettings.setState({ keepCorners: on });
+    const choose = (style: CornerStyle) => {
+      useSettings.setState({ cornerStyle: style });
       // a server render reads the store's initial state
       Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
     };
-    keep(true);
+    const off = pictureTexts(positionSvg({ cells, autoCandidates: false }));
+    // the scale: a corner mark's size on the 3×3 grid, in the picture with 3×3
+    const grid = off.find((t) => t.cell === LAYOUTS.grid.cell)!.size;
+    const spots = (list: Placed[]) => list.map((t) => [t.x, t.y].map((v) => Math.round(v * 1000)));
+    const tenth = (ps: (readonly [number, number])[]) => ps.map((p) => p.map((v) => Math.round(v * 10)));
     try {
-      const svg = positionSvg({ cells, autoCandidates: false, keepCorners: true });
-      const picture = pictureTexts(svg);
-      const at = (k: keyof typeof LAYOUTS) => picture.filter((t) => t.cell === LAYOUTS[k].cell);
-      const grid = picture.find((t) => t.cell === LAYOUTS.grid.cell)!.size;
-      const off = pictureTexts(positionSvg({ cells, autoCandidates: false }));
-      // both layers: 2 in the top row, 7 in the bottom one, and between them the line as it is with the setting off
-      expect(at('edge').map((t) => t.text)).toEqual(['2', '7', '78']);
-      expect(at('edge').map((t) => [t.x, t.y].map((v) => Math.round(v * 1000)))).toEqual([keptSpot(2), keptSpot(7), [50, LINE_Y]].map((p) => p.map((v) => Math.round(v * 10))));
-      expect(at('edgeList').map((t) => t.text)).toEqual(['1', '5', '234578']);
-      expect(at('edgeList')[1].y).toBeLessThan(at('edgeList')[2].y - at('edgeList')[2].size * 0.75);
-      for (const k of ['edge', 'edgeList'] as const) expect(at(k).at(-1)).toEqual(off.filter((t) => t.cell === LAYOUTS[k].cell).at(-1));
-      // the other layouts as they were
-      for (const k of ['grid', 'line', 'list', 'none'] as const) expect(at(k)).toEqual(off.filter((t) => t.cell === LAYOUTS[k].cell));
-      // and every place, size and weight is the board's own with the setting on, scaled to the picture's cell
-      expect(layoutOf(picture, grid)).toEqual(layoutOf(boardTexts(cells), 0.23));
-      // with auto candidates on, the auto candidates, as before
-      expect(positionSvg({ cells, autoCandidates: true, keepCorners: true })).toBe(positionSvg({ cells, autoCandidates: true }));
+      for (const style of CORNER_STYLES) {
+        choose(style);
+        const svg = positionSvg({ cells, autoCandidates: false, cornerStyle: style });
+        const picture = pictureTexts(svg);
+        const at = (k: keyof typeof LAYOUTS) => picture.filter((t) => t.cell === LAYOUTS[k].cell);
+        const was = (k: keyof typeof LAYOUTS) => off.filter((t) => t.cell === LAYOUTS[k].cell);
+        if (style === 'grid') expect(svg).toBe(positionSvg({ cells, autoCandidates: false }));
+        if (style === 'twoRows') {
+          // corner marks alone, and beside centre marks: each in its own spot, in its row, and the line as it is with 3×3
+          expect(at('grid').map((t) => t.text)).toEqual(['2', '4', '5']);
+          expect(spots(at('grid'))).toEqual(tenth([keptSpot(2), keptSpot(4), keptSpot(5)]));
+          expect(at('edge').map((t) => t.text)).toEqual(['2', '7', '78']);
+          expect(spots(at('edge'))).toEqual(tenth([keptSpot(2), keptSpot(7), [50, LINE_Y]]));
+          expect(at('edgeList').map((t) => t.text)).toEqual(['1', '5', '234578']);
+          expect(at('edgeList')[1].y).toBeLessThan(at('edgeList')[2].y - at('edgeList')[2].size * 0.75);
+          for (const k of ['edge', 'edgeList'] as const) expect(at(k).at(-1)).toEqual(was(k).at(-1));
+        }
+        if (style === 'cornersFirst') {
+          // corner marks alone round the edge, the corners first, as beside centre marks, where 3×3 has them already
+          expect(at('grid').map((t) => t.text)).toEqual(['2', '4', '5']);
+          expect(spots(at('grid'))).toEqual(tenth([PERIMETER[0], PERIMETER[1], PERIMETER[2]]));
+          for (const k of ['edge', 'edgeList'] as const) expect(at(k)).toEqual(was(k));
+        }
+        // the other layouts as they were
+        for (const k of ['line', 'list', 'none'] as const) expect(at(k)).toEqual(was(k));
+        // and every place, size and weight is the board's own with the same choice, scaled to the picture's cell
+        expect(layoutOf(picture, grid)).toEqual(layoutOf(boardTexts(cells), 0.23));
+        // with auto candidates on, the auto candidates, whatever the choice
+        expect(positionSvg({ cells, autoCandidates: true, cornerStyle: style })).toBe(positionSvg({ cells, autoCandidates: true }));
+      }
     } finally {
-      keep(false);
+      choose('grid');
     }
   });
 

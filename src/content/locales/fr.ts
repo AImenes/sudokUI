@@ -1081,7 +1081,7 @@ const fr: LearnLocale = {
       "aka": [
         "Coin"
       ],
-      "definition": "Une note placée à l’endroit fixe de son chiffre dans une disposition de trois sur trois ; quand des notes au centre partagent la case, les notes en coin font le tour de son bord dans l’ordre des chiffres ou, si « Les notes en coin gardent leur place » est activé dans les Paramètres, se rangent sur deux rangs, chacune à sa propre place. Le coin est une position, pas une signification, même si la notation Snyder y va d’ordinaire."
+      "definition": "Une note placée à l’endroit fixe de son chiffre dans une disposition de trois sur trois ; quand des notes au centre partagent la case, les notes en coin font le tour de son bord dans l’ordre des chiffres. Avec « Notes en coin » réglé sur Coins d’abord ou Deux rangées dans les Paramètres, elles occupent d’abord les coins, ou deux rangées, dans chaque case. Le coin est une position, pas une signification, même si la notation Snyder y va d’ordinaire."
     },
     "centre-mark": {
       "term": "note au centre",

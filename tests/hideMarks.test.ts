@@ -85,7 +85,7 @@ const frames = (html: string) => html.match(/<rect [^>]*fill="none" stroke="var\
 
 describe('Hide marks on the board', () => {
   it('draws no pencil mark of any layout, no frame and no ring, and erases nothing: off again, the board is drawn as it was', () => {
-    for (const more of [{}, { keepCorners: true }, { highlightBivalue: true }, { frameHighlights: false }])
+    for (const more of [{}, { cornerStyle: 'twoRows' }, { cornerStyle: 'cornersFirst' }, { highlightBivalue: true }, { frameHighlights: false }])
       for (const select of [null, given(2), given(7)]) {
         const game = { selection: select === null ? [] : [select], markContract: 'exhaustive' };
         const shown = markup(MARKED, { ...more, hideMarks: false }, game);
@@ -405,12 +405,12 @@ describe('the setting', () => {
   const KEY = 'sudokui-settings-v1';
   it('is off by default, and off for settings stored before it came, with no migration', async () => {
     expect(DEFAULTS.hideMarks).toBe(false);
-    expect(useSettings.persist.getOptions().version).toBe(2);
+    expect(useSettings.persist.getOptions().version).toBe(3);
     useSettings.setState(DEFAULTS);
     storage.set(KEY, JSON.stringify({ state: { theme: 'light', themePicked: true, keepCorners: true }, version: 2 }));
     await useSettings.persist.rehydrate();
     expect(useSettings.getState().hideMarks).toBe(false);
-    expect(useSettings.getState().keepCorners).toBe(true);
+    expect(useSettings.getState().cornerStyle).toBe('twoRows');
     // and from the oldest stored settings, through every migration
     useSettings.setState(DEFAULTS);
     storage.set(KEY, JSON.stringify({ state: { showTimer: false }, version: 0 }));

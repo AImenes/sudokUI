@@ -12,8 +12,8 @@ December 2026, below):
 | --- | --- |
 | Language | the language choice |
 | Look | Theme, Doors wear the Christmas look (in its season, or with a door on the board), Board typeface, Nutella the poodle, Celebrate a solved puzzle |
-| Highlights | Highlight row, column and box; Highlight matching digits; Frame highlighted pencil marks; Highlight cells with two candidates; Tint digits by value, and Tint strength while it is on; Show conflicts |
-| Pencil marks | Corner marks keep their place; Candidates go in; Keep candidates when Auto is switched off |
+| Highlights | Highlight row, column and box; Highlight matching digits, and under it, indented as a part of it, Frame highlighted pencil marks (which a long press on a digit uses too, highlighting.md); Highlight cells with two candidates; Tint digits by value, and Tint strength while it is on; Show conflicts |
+| Pencil marks | Corner marks (3×3, Corners first or Two rows; until 19 December 2026 the switch Corner marks keep their place, pencil-marks.md); Candidates go in; Keep candidates when Auto is switched off |
 | Playing | Show timer; Hide difficulty while playing; Scroll by swiping over the board; Track two sets of cells, and The two colours while it is on |
 | Engine and Hints | Hints and Steps use (HoDoKu's techniques first, or All of sudokUI's techniques); Use uniqueness in hints; Ask before the first assist |
 | Practice | Jump to the technique |

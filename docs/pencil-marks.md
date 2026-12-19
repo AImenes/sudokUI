@@ -8,33 +8,108 @@ hint geometry reads the same rule to keep its heads and dots off what a
 cell shows (`digitShown`). All sizes and places here are in the board's
 units: a cell is 100.
 
+Where corner marks stand is the player's choice, **Corner marks** in
+Settings under Pencil marks (`cornerStyle` in `src/state/settings.ts`;
+[Corner marks: a choice of three](#corner-marks-a-choice-of-three)). With
+3×3, the default:
+
 | The cell holds | Drawn |
 | --- | --- |
 | corner marks alone | each digit at its place on the 3×3 grid (23, a little bold) |
 | up to four centre marks alone | a line in the middle (26) |
 | five or more centre marks alone | each digit at its place on the 3×3 grid, at a candidate's weight |
-| both | the corner marks round the edge in digit order, the centre marks a line in the middle (26 up to four digits, smaller from five): up to six at the cell's corners and the middle of its top and its bottom (21), seven or more in two rows along the top and the bottom (19; [Seven or more](#seven-or-more-corner-marks-beside-centre-marks)); or, with **Corner marks keep their place** on, the corner marks in two rows, each at its digit's own spot (19), above and below the same line (below) |
+| both | the corner marks round the edge in digit order, the centre marks a line in the middle (26 up to four digits, smaller from five): up to six at the cell's corners and the middle of its top and its bottom (21), seven or more in two rows along the top and the bottom (19; [Seven or more](#seven-or-more-corner-marks-beside-centre-marks)) |
 | a hint marks the cell | both layers and the hint's digits on the 3×3 grid |
+
+With Corners first, corner marks alone stand as they do beside centre
+marks: round the edge, the corners first. With Two rows, corner marks,
+alone or beside centre marks, stand in two rows, each at its digit's own
+spot (19), above and below the line if there is one. Centre marks are
+drawn the same in all three, and so is a cell a hint marks: while the
+hint shows, both layers and the hint's digits stand on the 3×3 grid,
+whatever the choice, so the hint's circles sit on the digits.
 
 With auto candidates on, the board draws the engine's candidates on the
 3×3 grid instead, and none of this applies. With "Hide marks" on, the
 board draws no mark or candidate at all but the digits a hint marks
 ([controls.md](controls.md)).
 
-## Corner marks keep their place
+## Corner marks: a choice of three
+
+The owner's decision of 19 December 2026, on a player's ask ("Could you
+make an option, where I can have the corner marks always in the position,
+where they are at when center marks are present? Sometimes I find myself
+wondering if the 5 is a corner mark or center mark"): "Build both fixes.
+But remember that I prefer 3×3 as corner marks and another friend prefers
+the standard corner marks filling the four corners first". So one setting
+with three choices, for every cell with corner marks
+(`pencilLayout(corner, center, style)`):
+
+| Choice | Corner marks alone | Beside centre marks |
+| --- | --- | --- |
+| **3×3** (the default, the owner's) | each at its digit's place on the 3×3 grid: a 5 in the middle | round the edge in digit order ('edge', seven or more 'rows'), as before |
+| **Corners first** (the usual convention) | the same slots as beside centre marks: the four corners in digit order, then the middle of the top and of the bottom (`PERIMETER`), seven or more in two rows in order (`rowSpot`) | the same |
+| **Two rows** (the player's) | 1 2 3 4 5 along the top, 6 7 8 9 along the bottom, each digit at its own spot (`keptSpot`) | the same, the line between the rows |
+
+With Corners first and Two rows a corner mark is never in the middle of
+its cell, where the 5 stands on the 3×3 and the centre marks go, and no
+corner mark moves when a centre mark comes or goes. With 3×3 the board is
+drawn exactly as before the choice came (`tests/keepCorners.test.ts` pins
+its markup and its picture to main's). The hint geometry keeps its heads
+and dots off every place of a cell whose corner marks stand round the edge
+or in rows (`digitShown`), as it did beside centre marks. The frame and
+the light of a held digit's pencil marks are drawn in all three
+(`markFrame` in the rows, the edge's own frame round the edge).
+
+The choice took the place of the switch **Corner marks keep their place**
+(`keepCorners`, below, which drew the two rows only beside centre marks):
+the stored settings' version 3 reads a player who had it on as Two rows,
+and anyone else as 3×3, so no board changes on the day but a Two rows
+player's cells of corner marks alone, which now stand in their rows as
+the player asked.
+
+In Settings the choice is a row of three equal buttons in the Pencil
+marks card, by the New game menu's hand ([new-game.md](new-game.md#one-hand)):
+each holds a small cell drawn by the board's own `renderMarks`, with the
+corner marks 1, 3, 5 and 8 alone (where the three differ; beside a centre
+line 3×3 and Corners first look alike), and its name, "3×3", "Corners
+first", "Two rows". Each is 44 px or more under a finger, one radius and
+one edge; the chosen one wears a heavier edge in the text's own ink, never
+a colour alone and never a size of its own, and says so with
+`aria-pressed`, as the theme's choice does; Tab reaches each, Enter and
+Space choose. One quiet line under the name says what the three do. The
+picture a player shares draws by the same choice (`cornerStyle` in
+`positionSvg`).
+
+**Tests.** `tests/cornerStyle.test.ts`: the rule for the three choices;
+every set of corner marks (511) drawn by the board alone and beside four
+centre sets in each choice, at its places, with Corners first and Two
+rows never in the middle and the same with the centre marks gone (3×3
+puts the 5 in the middle in 256 of them, as it did); the places a hint's
+heads keep off; a cell a hint marks on the 3×3 grid in every choice, on
+the board and in its picture; the choice in Settings, its three options
+and their drawings. `tests/keepCorners.test.ts`: Two rows in detail, the
+stored switch read as the choice, the words in five languages.
+`tests/boardImage.test.ts`: the picture in each choice as the board draws
+it. `tests/e2e/cornerStyle.spec.ts`: the choice in a browser, by keys,
+kept across a reload; the board in each choice, a hint over a cell in
+each drawing the 3×3, and the shared picture following the choice.
+
+## Two rows (until 19 December 2026, "Corner marks keep their place")
 
 The owner's decision of 10 December 2026, from a player's request: a
 setting, off by default, in Settings under Pencil marks (`keepCorners`
-in `src/state/settings.ts`). Off, nothing changes.
-On, a cell with both corner and centre marks draws its corner marks in two
+in `src/state/settings.ts`, now the choice Two rows). Off, nothing changed.
+On, a cell with both corner and centre marks drew its corner marks in two
 rows, each at one spot of its own, by digit: 1 2 3 4 5 along the top and
 6 7 8 9 along the bottom, with the centre marks between them, the line
 exactly as it is with the setting off. While the cell holds both kinds of
 marks, no corner mark moves when a corner or centre mark comes or goes;
-the line centres itself on what it holds. When a cell with corner marks
-alone gets its first centre mark, or loses its last, its corner marks move
-once, between the 3×3 grid (23, rows at 30, 58 and 86) and these spots: the
-switch's help says so.
+the line centres itself on what it holds. Until 19 December 2026, when a
+cell with corner marks alone got its first centre mark, or lost its last,
+its corner marks moved once, between the 3×3 grid and these spots; with
+Two rows they now stand there alone too. Below, "the setting on" is Two
+rows, and "off" 3×3.
 
 ```
  1  2  3  4  5     top row, baseline 27, at 14, 32, 50, 68 and 86

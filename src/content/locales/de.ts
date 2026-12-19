@@ -1171,7 +1171,7 @@ const de: LearnLocale = {
         "Ecke",
         "Eckmarkierung"
       ],
-      "definition": "Eine Notiz an der festen Stelle ihrer Ziffer in einem Raster aus drei mal drei; sind auch Mittelnotizen im Feld, laufen die Ecknotizen in Ziffernfolge um seinen Rand, oder sie stehen, wenn „Ecknotizen behalten ihren Platz“ in den Einstellungen eingeschaltet ist, in zwei Reihen, jede an einem eigenen Platz. Ecke ist eine Position, keine Bedeutung, auch wenn die Snyder-Notation meist dort steht."
+      "definition": "Eine Notiz an der festen Stelle ihrer Ziffer in einem Raster aus drei mal drei; sind auch Mittelnotizen im Feld, laufen die Ecknotizen in Ziffernfolge um seinen Rand. Steht „Ecknotizen“ in den Einstellungen auf Ecken zuerst oder Zwei Reihen, stehen sie in jedem Feld zuerst in den Ecken oder in zwei Reihen. Ecke ist eine Position, keine Bedeutung, auch wenn die Snyder-Notation meist dort steht."
     },
     "centre-mark": {
       "term": "Mittelnotiz",

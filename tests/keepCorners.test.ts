@@ -1,13 +1,14 @@
 /**
- * "Corner marks keep their place" (Settings; src/state/settings.ts
- * keepCorners; src/content/pencilLayout.ts, docs/pencil-marks.md): in a cell
- * with both corner and centre marks, the corner marks in two rows, each
- * digit at one spot of its own (1 2 3 4 5 along the top, 6 7 8 9 along the
- * bottom), and the centre line between them exactly as with the setting
- * off, so while the cell holds both kinds of marks no corner mark moves as
- * marks come and go (its first centre mark, or its last, moves them between
- * the 3×3 grid and these spots). Off, the default, the board and the
- * picture of it are drawn exactly as before. Here: the layout's rule, each
+ * Two rows, a choice of "Corner marks" in Settings (src/state/settings.ts
+ * cornerStyle; until 19 December 2026 the switch "Corner marks keep their
+ * place", for cells with both layers alone; src/content/pencilLayout.ts,
+ * docs/pencil-marks.md): in every cell with corner marks, the corner marks
+ * in two rows, each digit at one spot of its own (1 2 3 4 5 along the top,
+ * 6 7 8 9 along the bottom), and beside centre marks the centre line
+ * between them exactly as with 3×3, so no corner mark moves as marks come
+ * and go. With 3×3, the default, the board and the picture of it are drawn
+ * exactly as before. ("The setting on" below is Two rows, "off" 3×3;
+ * tests/cornerStyle.test.ts holds Corners first and the three together.) Here: the layout's rule, each
  * digit's spot whatever else the cell holds, the line the setting leaves
  * alone, no two boxes of a cell overlapping for any combination of marks,
  * the frames on their own digits, the board and its picture with the
@@ -90,7 +91,7 @@ const given = (d: number) => [...EASY].indexOf(String(d));
 
 /** the app's board as a server render draws it, with these settings and the given digit `select`ed (its marks lit and framed), and a hint's `step` in its full view */
 function markup(cells: PictureCell[], keep: boolean, select: number | null, more: Record<string, unknown> = {}, step: Step | null = null, game: Record<string, unknown> = {}): string {
-  useSettings.setState({ keepCorners: keep, frameHighlights: true, highlightSameDigit: true, highlightBivalue: false, ...more });
+  useSettings.setState({ cornerStyle: keep ? 'twoRows' : 'grid', frameHighlights: true, highlightSameDigit: true, highlightBivalue: false, ...more });
   // a server render reads the stores' initial state: give it the one set here (as tests/gridDrawing.test.ts does)
   Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
   useGame.setState({ cells: cells.map((c) => ({ ...c, colors: [...c.colors] })), autoCandidates: false, hint: step, hintStage: step ? 'full' : 'hidden', walkIndex: 0, paused: false, won: false, chain: null, selection: select === null ? [] : [select], armedDigit: null, ...game });
@@ -132,12 +133,12 @@ function texts(html: string, empty = (cell: number) => EASY[cell] === '.'): Text
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 describe('the layout of a cell’s marks', () => {
-  it('changes only a cell with both layers: their corner marks keep their spots with the setting on, round the edge off', () => {
+  it('changes every cell with corner marks: their corner marks keep their spots with the setting on, alone or beside centre marks; off, round the edge beside centre marks', () => {
     for (let corner = 0; corner < 512; corner++)
       for (const center of [0, bitsOf([3]), bitsOf([1, 2, 4, 8]), bitsOf([1, 2, 3, 4, 5]), 0x1ff]) {
         const off = pencilLayout(corner, center);
-        expect(pencilLayout(corner, center, false)).toBe(off);
-        expect(pencilLayout(corner, center, true)).toBe(corner && center ? 'kept' : off);
+        expect(pencilLayout(corner, center, 'grid')).toBe(off);
+        expect(pencilLayout(corner, center, 'twoRows')).toBe(corner ? 'kept' : off);
         // off: round the edge, up to six at its corners and the middle of its top and bottom, seven or
         // more in two rows along them (tests/pencilLayout.test.ts); the rest of the rule as it was
         const edge = digitsOf(corner).length <= 6 ? 'edge' : 'rows';
@@ -561,7 +562,7 @@ describe('a cell a hint marks', () => {
       });
       const marked = frameMarks(ex.step, null, (c) => cells[c].value > 0).cands;
       const [on, off] = [true, false].map((keep) => texts(markup(cells, keep, null, {}, ex.step), (c) => !cells[c].value));
-      const [picOn, picOff] = [true, false].map((keep) => positionSvg({ cells, autoCandidates: false, step: ex.step, keepCorners: keep }));
+      const [picOn, picOff] = [true, false].map((keep) => positionSvg({ cells, autoCandidates: false, step: ex.step, cornerStyle: keep ? 'twoRows' : 'grid' }));
       for (let cell = 0; cell < 81; cell++) {
         if (cells[cell].value || !cells[cell].center) continue;
         const here = (list: Text[]) => list.filter((t) => t.cell === cell);
@@ -600,7 +601,7 @@ describe('with the setting off', () => {
     for (const [name, cells] of Object.entries(SIX)) out[`${name} picture`] = hash(positionSvg({ cells, autoCandidates: false, footer: 'sudokui.app' }));
     expect(out).toEqual(MAIN);
     // and the picture says nothing of the setting: off, as before it came
-    for (const cells of Object.values(BOARDS)) expect(positionSvg({ cells, autoCandidates: false, keepCorners: false })).toBe(positionSvg({ cells, autoCandidates: false }));
+    for (const cells of Object.values(BOARDS)) expect(positionSvg({ cells, autoCandidates: false, cornerStyle: 'grid' })).toBe(positionSvg({ cells, autoCandidates: false }));
   });
 
   it('draws seven, eight and nine corner marks beside centre marks in two rows, every one of them and in digit order, on the board and in its picture', () => {
@@ -676,16 +677,20 @@ describe('with the setting off', () => {
     expect(sixSvg).not.toContain('class="ck"');
   });
 
-  it('draws on, by contrast, only the cells with both layers differently', () => {
+  it('draws on, by contrast, only the cells with corner marks differently, alone or beside centre marks', () => {
     const on = texts(markup(BOARDS.each, true, null));
     const off = texts(markup(BOARDS.each, false, null));
-    const both = (cell: number) => !!(BOARDS.each[cell].corner && BOARDS.each[cell].center);
-    expect(on.filter((t) => !both(t.cell))).toEqual(off.filter((t) => !both(t.cell)));
-    expect(on.filter((t) => both(t.cell))).not.toEqual(off.filter((t) => both(t.cell)));
+    const corner = (cell: number) => !!BOARDS.each[cell].corner;
+    expect(on.filter((t) => !corner(t.cell))).toEqual(off.filter((t) => !corner(t.cell)));
+    for (const alone of [true, false]) {
+      const these = (t: Text) => corner(t.cell) && !BOARDS.each[t.cell].center === alone;
+      expect(on.filter(these).length).toBeGreaterThan(0);
+      expect(on.filter(these)).not.toEqual(off.filter(these));
+    }
     // auto candidates draw the engine's candidates on the 3×3 either way
     useGame.setState({ autoCandidates: true });
     const auto = (keep: boolean) => {
-      useSettings.setState({ keepCorners: keep });
+      useSettings.setState({ cornerStyle: keep ? 'twoRows' : 'grid' });
       Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
       useGame.setState({ cells: BOARDS.each.map((c) => ({ ...c, colors: [] })), autoCandidates: true });
       Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
@@ -707,70 +712,102 @@ describe('what the app sends', () => {
     const step = solvePath(EASY)[0];
     const solution = gridToString(solve(parseGrid(EASY)!)!);
     const sent = (keep: boolean) => {
-      useSettings.setState({ keepCorners: keep });
+      useSettings.setState({ cornerStyle: keep ? 'twoRows' : 'grid' });
       return JSON.stringify([reportBoard({ puzzle: EASY } as never, BOARDS.mixed as never, false), reportHint(step, solution, { useUniqueness: true, techniques: 'hodoku', source: 'hint', markContract: 'unknown' }), encodePosition(BOARDS.mixed as never, false)]);
     };
     expect(sent(true)).toBe(sent(false));
     expect(Object.keys(reportHint(step, solution, { useUniqueness: true, techniques: 'hodoku', source: 'hint', markContract: 'unknown' })).sort()).toEqual(['agrees', 'markContract', 'source', 'tech', 'techniques', 'text', 'useUniqueness']);
-    useSettings.setState({ keepCorners: false });
+    useSettings.setState({ cornerStyle: 'grid' });
   });
 });
 
 describe('the words', () => {
-  it('name the setting by its label wherever they say how corner marks sit beside centre marks: the glossary and the help, in each language', async () => {
+  it('name the choice by its label, and its choices by theirs, wherever they say where corner marks sit: the glossary, the help and the choice’s own line, in each language', async () => {
     const { GLOSSARY } = await import('../src/content/glossary');
-    const locales = { nb: (await import('../src/content/locales/nb')).default, es: (await import('../src/content/locales/es')).default };
-    const ui = { nb: (await import('../src/content/locales/ui.nb')).default, es: (await import('../src/content/locales/ui.es')).default };
-    const label = 'Corner marks keep their place';
-    const help = Object.keys(ui.nb).find((k) => k.includes('in a cell that also has centre marks they move round the edge'))!;
-    // English: the glossary names the switch; the help's sentence holds it as {keep}, filled with the label
-    expect(GLOSSARY.find((e) => e.id === 'corner-mark')!.definition).toContain(`with “${label}” on in Settings, stand in two rows, each at a spot of its own`);
-    expect(help).toContain('with “{keep}” on in Settings, stand in two rows, each at a spot of its own');
-    // and each says what the board draws: two rows, in each language, the switch's own help too
-    const hint = Object.keys(ui.nb).find((k) => k.startsWith('In a cell that also has centre marks, the corner marks stand in two rows'))!;
-    expect(hint).toContain('1 2 3 4 5 along the top and 6 7 8 9 along the bottom');
-    const rows = { nb: 'to rader', es: 'dos filas' };
-    for (const lang of ['nb', 'es'] as const) {
-      expect(locales[lang].glossary['corner-mark'].definition, lang).toContain(`«${ui[lang][label]}»`);
-      expect(ui[lang][help], lang).toContain('«{keep}»');
-      for (const said of [locales[lang].glossary['corner-mark'].definition, ui[lang][help], ui[lang][hint]]) expect(said, lang).toContain(rows[lang]);
-      expect(ui[lang][hint], lang).toContain('1 2 3 4 5');
-      expect(ui[lang][hint], lang).toContain('6 7 8 9');
+    const locales = {
+      nb: (await import('../src/content/locales/nb')).default,
+      es: (await import('../src/content/locales/es')).default,
+      de: (await import('../src/content/locales/de')).default,
+      fr: (await import('../src/content/locales/fr')).default
+    };
+    const ui = {
+      nb: (await import('../src/content/locales/ui.nb')).default,
+      es: (await import('../src/content/locales/ui.es')).default,
+      de: (await import('../src/content/locales/ui.de')).default,
+      fr: (await import('../src/content/locales/ui.fr')).default
+    } as Record<'nb' | 'es' | 'de' | 'fr', Record<string, string>>;
+    const label = 'Corner marks';
+    const help = Object.keys(ui.nb).find((k) => k.startsWith("Corner marks sit at each digit's fixed spot"))!;
+    const line = Object.keys(ui.nb).find((k) => k.startsWith('Corners first and Two rows keep corner marks'))!;
+    // English: the glossary names the choice and two of its choices; the help's sentence holds it as {corners}
+    expect(GLOSSARY.find((e) => e.id === 'corner-mark')!.definition).toContain(`With “${label}” in Settings set to Corners first or Two rows, they stand in the corners first, or in two rows, in every cell`);
+    expect(help).toContain('under “{corners}” in Settings they can stand in the corners first, or in two rows, in every cell');
+    for (const name of ['Corners first', 'Two rows']) expect(line).toContain(name);
+    // one quiet line: a single sentence, the drawings show the rest
+    expect(line.replace(/\.$/, '')).not.toMatch(/[.;!?]/);
+    // nothing names the old switch any more
+    for (const said of [GLOSSARY.find((e) => e.id === 'corner-mark')!.definition, help, line]) expect(said).not.toContain('keep their place');
+    const quoted = { nb: (s: string) => `«${s}»`, es: (s: string) => `«${s}»`, de: (s: string) => `„${s}“`, fr: (s: string) => `«\u202f${s}\u202f»` };
+    for (const lang of ['nb', 'es', 'de', 'fr'] as const) {
+      const definition = locales[lang].glossary['corner-mark'].definition;
+      expect(definition, lang).toContain(quoted[lang](ui[lang][label]));
+      expect(ui[lang][help], lang).toContain(quoted[lang]('{corners}'));
+      for (const name of ['Corners first', 'Two rows']) {
+        expect(definition, `${lang} ${name}`).toContain(ui[lang][name]);
+        expect(ui[lang][line], `${lang} ${name}`).toContain(ui[lang][name]);
+      }
+      expect(ui[lang]['3×3'], lang).toBe('3×3');
+      expect(ui[lang][line], lang).not.toMatch(/[.;!?]/);
+      for (const said of [definition, ui[lang][help], ui[lang][line]]) expect(said, lang).not.toContain(ui.nb['Corner marks keep their place'] ?? '\u0000');
     }
-    // nothing says three rows, or a smaller mark, any more
-    for (const said of [hint, ui.nb[hint], ui.es[hint]]) expect(said).not.toMatch(/4 5 6|smaller|mindre|pequeña/);
-    expect(ui.nb[help]).toContain('slått på i Innstillinger');
+    expect(ui.nb[help]).toContain('i Innstillinger');
   });
 });
 
 describe('the setting', () => {
   const KEY = 'sudokui-settings-v1';
-  it('is off by default, and off for settings stored before it came, with no migration', async () => {
-    expect(DEFAULTS.keepCorners).toBe(false);
-    expect(useSettings.persist.getOptions().version).toBe(2);
-    // a player's settings from before: what they hold is read, and the setting
-    // they lack is the default, as when the app starts
-    useSettings.setState(DEFAULTS);
-    storage.set(KEY, JSON.stringify({ state: { theme: 'light', themePicked: true, frameHighlights: false }, version: 2 }));
-    await useSettings.persist.rehydrate();
-    expect(useSettings.getState().keepCorners).toBe(false);
-    expect(useSettings.getState().frameHighlights).toBe(false);
+  it('is 3×3 by default, and for settings stored without the old switch on; Two rows for a player who had “Corner marks keep their place” on', async () => {
+    expect(DEFAULTS.cornerStyle).toBe('grid');
+    expect('keepCorners' in DEFAULTS).toBe(false);
+    expect(useSettings.persist.getOptions().version).toBe(3);
+    const read = async (state: Record<string, unknown>, version: number) => {
+      useSettings.setState(DEFAULTS);
+      storage.set(KEY, JSON.stringify({ state, version }));
+      await useSettings.persist.rehydrate();
+      return useSettings.getState();
+    };
+    // a player's settings from before: what they hold is read, and the switch becomes the choice
+    let now = await read({ theme: 'light', themePicked: true, frameHighlights: false }, 2);
+    expect(now.cornerStyle).toBe('grid');
+    expect(now.frameHighlights).toBe(false);
+    now = await read({ theme: 'light', themePicked: true, keepCorners: false }, 2);
+    expect(now.cornerStyle).toBe('grid');
+    expect('keepCorners' in now).toBe(false);
+    now = await read({ theme: 'light', themePicked: true, keepCorners: true }, 2);
+    expect(now.cornerStyle).toBe('twoRows');
+    expect(now.theme).toBe('light');
+    expect('keepCorners' in now).toBe(false);
+    expect('keepCorners' in JSON.parse(storage.get(KEY)!).state).toBe(false);
     // and from the oldest stored settings, through every migration
+    expect((await read({ showTimer: false }, 0)).cornerStyle).toBe('grid');
+    expect((await read({ showTimer: false, keepCorners: true }, 0)).cornerStyle).toBe('twoRows');
+    // a choice stored by this build stays as it is
+    for (const style of ['grid', 'cornersFirst', 'twoRows']) expect((await read({ cornerStyle: style }, 3)).cornerStyle).toBe(style);
     useSettings.setState(DEFAULTS);
-    storage.set(KEY, JSON.stringify({ state: { showTimer: false }, version: 0 }));
-    await useSettings.persist.rehydrate();
-    expect(useSettings.getState().keepCorners).toBe(false);
   });
 
-  it('is kept once turned on, and read back', async () => {
+  it('is kept once chosen, and read back, each of the three', async () => {
+    for (const style of ['cornersFirst', 'twoRows', 'grid'] as const) {
+      useSettings.setState(DEFAULTS);
+      useSettings.getState().set({ cornerStyle: style });
+      const kept = storage.get(KEY)!;
+      expect(JSON.parse(kept).state.cornerStyle).toBe(style);
+      // a reload: the store as a new page makes it, read back from what was kept
+      useSettings.setState({ cornerStyle: style === 'grid' ? 'twoRows' : 'grid' });
+      storage.set(KEY, kept);
+      await useSettings.persist.rehydrate();
+      expect(useSettings.getState().cornerStyle).toBe(style);
+    }
     useSettings.setState(DEFAULTS);
-    useSettings.getState().set({ keepCorners: true });
-    expect(JSON.parse(storage.get(KEY)!).state.keepCorners).toBe(true);
-    useSettings.setState({ keepCorners: false });
-    storage.set(KEY, JSON.stringify({ state: { ...JSON.parse(storage.get(KEY)!).state, keepCorners: true }, version: 2 }));
-    await useSettings.persist.rehydrate();
-    expect(useSettings.getState().keepCorners).toBe(true);
-    useSettings.getState().set({ keepCorners: false });
-    expect(JSON.parse(storage.get(KEY)!).state.keepCorners).toBe(false);
   });
 });

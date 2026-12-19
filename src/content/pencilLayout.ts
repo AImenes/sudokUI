@@ -6,27 +6,52 @@
 // units scales these.
 
 /**
+ * Where a player's corner marks stand ("Corner marks" in Settings,
+ * src/state/settings.ts cornerStyle; the owner's call, 19 December 2026,
+ * on a player's ask): one choice of three, for every cell with corner
+ * marks that no hint marks:
+ *
+ * - 'grid' (3×3, the default and the owner's own): corner marks alone at
+ *   their digit's place on the 3×3 grid; beside centre marks round the
+ *   edge in digit order ('edge', then 'rows');
+ * - 'cornersFirst' (Corners first, the usual convention): the corners
+ *   first in digit order, then the middle of the top and of the bottom
+ *   (PERIMETER; seven or more in two rows, rowSpot), with or without
+ *   centre marks, so a corner mark is never in the middle and does not
+ *   move when a centre mark comes or goes;
+ * - 'twoRows' (Two rows): each digit at its own spot, 1 2 3 4 5 along the
+ *   top and 6 7 8 9 along the bottom (keptSpot), with or without centre
+ *   marks.
+ *
+ * A cell a hint marks draws both layers and the hint's digits on the 3×3
+ * grid while the hint shows, whatever the choice.
+ */
+export type CornerStyle = 'grid' | 'cornersFirst' | 'twoRows';
+export const CORNER_STYLES: readonly CornerStyle[] = ['grid', 'cornersFirst', 'twoRows'];
+
+/**
  * How a cell's marks are drawn when no hint marks the cell (one that does
  * puts both layers and the hint's digits on the 3×3 grid). Chosen so
  * nothing ever overlaps:
  *
- * - 'grid': corner marks alone, each digit at its place on the 3×3 grid;
+ * - 'grid': corner marks alone with the choice 3×3, each digit at its
+ *   place on the 3×3 grid;
  * - 'line': up to four centre marks alone, a line in the middle, as a note reads;
  * - 'list': five or more centre marks alone, at their places on the 3×3,
  *   as a full list reads;
- * - 'edge': both layers, up to six corner marks round the edge (PERIMETER)
- *   and the centre marks a line in the middle;
- * - 'rows': both layers, seven or more corner marks: round the edge still,
- *   in digit order, in two rows along the top and the bottom (rowSpot),
- *   and the same line between them. A seventh and an eighth once stood at
- *   the middle of the sides, where a line of three digits or more runs,
- *   and a ninth was not drawn;
- * - 'kept': both layers with "Corner marks keep their place" on (Settings,
- *   src/state/settings.ts keepCorners), the corner marks in two rows, each
- *   at its digit's own spot (keptSpot): 1 2 3 4 5 along the top, 6 7 8 9
- *   along the bottom, and the centre marks the same line in the middle as
- *   in 'edge', so while the cell holds both layers no corner mark moves
- *   when a corner or centre mark comes or goes.
+ * - 'edge': up to six corner marks round the edge (PERIMETER), beside
+ *   centre marks (a line in the middle) with 3×3 or Corners first, or
+ *   alone with Corners first;
+ * - 'rows': seven or more corner marks where 'edge' would stand: round
+ *   the edge still, in digit order, in two rows along the top and the
+ *   bottom (rowSpot), and the centre line, if any, between them. A seventh
+ *   and an eighth once stood at the middle of the sides, where a line of
+ *   three digits or more runs, and a ninth was not drawn;
+ * - 'kept': corner marks with the choice Two rows, alone or beside centre
+ *   marks, in two rows, each at its digit's own spot (keptSpot): 1 2 3 4 5
+ *   along the top, 6 7 8 9 along the bottom, and the centre marks the same
+ *   line in the middle as in 'edge', so no corner mark ever moves when a
+ *   corner or centre mark comes or goes.
  */
 export type PencilLayout = 'none' | 'grid' | 'line' | 'list' | 'edge' | 'rows' | 'kept';
 
@@ -36,9 +61,9 @@ const count = (mask: number) => {
   return n;
 };
 
-/** `keep`: the player's "Corner marks keep their place", which changes only a cell with both layers */
-export function pencilLayout(corner: number, center: number, keep = false): PencilLayout {
-  if (corner && center) return keep ? 'kept' : count(corner) <= PERIMETER.length ? 'edge' : 'rows';
+/** `style`: the player's choice of where corner marks stand (CornerStyle) */
+export function pencilLayout(corner: number, center: number, style: CornerStyle = 'grid'): PencilLayout {
+  if (corner && (center || style !== 'grid')) return style === 'twoRows' ? 'kept' : count(corner) <= PERIMETER.length ? 'edge' : 'rows';
   if (corner) return 'grid';
   if (center) return count(center) <= 4 ? 'line' : 'list';
   return 'none';
@@ -48,8 +73,9 @@ export function pencilLayout(corner: number, center: number, keep = false): Penc
 export const GRID_SIZE = 23;
 
 /** Perimeter slots for up to six corner marks when a cell ALSO holds
- *  centre marks: the corners first, then the middle of the top and of the
- *  bottom, keeping the middle free for the centre line from side to side.
+ *  centre marks, or always with the choice Corners first: the corners
+ *  first, then the middle of the top and of the bottom, keeping the middle
+ *  free for the centre line from side to side.
  *  Filled in digit order; each is a digit's centre across and its
  *  baseline. Seven or more stand in two rows (rowSpot, below): the middle
  *  of the left and of the right side, where a seventh and an eighth
@@ -75,18 +101,19 @@ export const longLineSize = (n: number) => Math.min(22, 118 / n + 4);
 export const LONG_LINE_Y = 57;
 
 /*
- * "Corner marks keep their place": a cell with both layers, as the owner
- * chose it on 14 December 2026 and as measured in the browser
+ * Two rows (once "Corner marks keep their place", for a cell with both
+ * layers alone; since 19 December 2026 for every cell with corner marks),
+ * as the owner chose it on 14 December 2026 and as measured in the browser
  * (docs/pencil-marks.md). The corner marks stand in two rows, each digit at
  * one spot of its own whatever else the cell holds: 1 2 3 4 5 along the
  * top, 6 7 8 9 along the bottom. The centre marks are the line in the
  * middle exactly as with the setting off (LINE_SIZE at LINE_Y up to four
  * digits, longLineSize at LONG_LINE_Y above), and the rows stand clear
  * above and below it, so the line has the cell's whole width in every such
- * cell. While a cell holds both layers, no corner mark moves when a corner
- * or centre mark comes or goes; when a cell gains its first centre mark,
- * or loses its last, its corner marks move between the 3×3 grid and these
- * spots.
+ * cell. No corner mark moves when a corner or centre mark comes or goes:
+ * a cell of corner marks alone draws them at the same spots (until 19
+ * December 2026 they moved to these spots from the 3×3 grid when the cell
+ * gained its first centre mark).
  *
  * The first layout (10 December 2026) was a small 3×3 keypad, the marks at
  * 15 and the line shrunk to 20: a player found it too small, and hard to
@@ -108,15 +135,15 @@ export const KEPT_TOP_Y = 27;
 export const KEPT_BOTTOM_X: readonly number[] = [15, 38.5, 61.5, 85];
 export const KEPT_BOTTOM_Y = 93;
 
-/** a corner digit's own spot, kept beside centre marks: its centre across and its baseline */
+/** a corner digit's own spot in Two rows: its centre across and its baseline */
 export const keptSpot = (digit: number): readonly [number, number] =>
   digit <= 5 ? [KEPT_TOP_X[digit - 1], KEPT_TOP_Y] : [KEPT_BOTTOM_X[digit - 6], KEPT_BOTTOM_Y];
 
 /*
- * Seven, eight or nine corner marks beside centre marks, with "Corner
- * marks keep their place" off: round the edge in digit order as fewer are,
+ * Seven, eight or nine corner marks where 'edge' would stand (3×3 beside
+ * centre marks, or Corners first): round the edge in digit order as fewer are,
  * in the two rows a kept cell has, at its size and with its frames, so the
- * line has the cell's whole width here too and all that is measured of a
+ * line, if any, has the cell's whole width here too and all that is measured of a
  * kept cell holds (tests/pencilLayout.test.ts). The top row takes the
  * first four (of nine, five), the bottom row the rest, each row spread
  * from side to side: four across stand where the kept bottom row's four
@@ -209,21 +236,23 @@ export function keptRingSide(x: number, y: number, right: boolean): string {
  * with auto candidates on (`auto`, the cell's candidates), or in a cell the
  * hint marks (`marks`, which stays on the 3×3 through the walk), its
  * candidates and the digits the hint marks; otherwise the player's own
- * marks as they are laid out above: corner marks alone, or five or more
- * centre marks, at their places; a centre line, or corner marks round the
- * edge with a centre line, runs through the cell, so every place there
- * counts as taken
+ * marks as they are laid out above (`style`, the player's CornerStyle):
+ * corner marks alone with 3×3, or five or more centre marks, at their
+ * places; a centre line, or corner marks round the edge or in two rows,
+ * with or without a centre line, run through the cell's places, so every
+ * place there counts as taken
  */
 export function digitShown(
   c: { value: number; corner: number; center: number },
   digit: number,
   auto: number | null,
-  marks?: { has(digit: number): boolean }
+  marks?: { has(digit: number): boolean },
+  style: CornerStyle = 'grid'
 ): boolean {
   if (c.value) return false;
   const b = 1 << (digit - 1);
   if (auto !== null || marks) return !!marks?.has(digit) || ((auto ?? c.corner | c.center) & b) !== 0;
-  if (c.corner && !c.center) return (c.corner & b) !== 0;
+  if (c.corner && !c.center && style === 'grid') return (c.corner & b) !== 0;
   if (!c.corner && c.center) return count(c.center) >= 5 ? (c.center & b) !== 0 : true;
   return !!(c.corner || c.center);
 }

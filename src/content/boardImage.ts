@@ -16,6 +16,7 @@ import type { BoardPicture } from './boardSvg';
 import { frameMarks } from './hintMarks';
 import { candidateLists } from './textGrid';
 import type { MarkedCell } from './textGrid';
+import type { CornerStyle } from './pencilLayout';
 
 /** a cell as the picture needs it: the store's CellState has all of it */
 export interface PictureCell extends MarkedCell {
@@ -43,8 +44,8 @@ export interface PositionPicture {
   footer?: string;
   /** the picture's accessible name; never a technique's name, which the picture does not print */
   title?: string;
-  /** the player's "Corner marks keep their place" (src/state/settings.ts): their marks laid out as their board lays them out */
-  keepCorners?: boolean;
+  /** the player's "Corner marks" (src/state/settings.ts cornerStyle): their marks laid out as their board lays them out; 3×3 when absent */
+  cornerStyle?: CornerStyle;
   /** the player's "Hide marks" (src/state/settings.ts hideMarks): the picture follows what their board shows, so nothing in the empty cells but the digits a hint marks, whatever `candidates` says */
   hideMarks?: boolean;
 }
@@ -60,9 +61,9 @@ const BARE = { corner: 0, center: 0 };
  * out as the board lays them out (`marks`); and, either way, every digit
  * the hint marks in the frame shown, as the board adds them (a mark with
  * no digit says nothing). With the candidates off, or the player's marks
- * hidden on their board (`hideMarks`), only those digits. A cell with both
- * layers follows the player's "Corner marks keep their place"
- * (`keepCorners`), as their board does
+ * hidden on their board (`hideMarks`), only those digits. A cell with
+ * corner marks follows the player's "Corner marks" (`cornerStyle`), as
+ * their board does
  */
 export function pictureOf(p: PositionPicture): BoardPicture {
   const solved = (cell: number) => p.cells[cell].value > 0;
@@ -81,7 +82,7 @@ export function pictureOf(p: PositionPicture): BoardPicture {
     values: p.cells.map((c) => c.value).join(''),
     cands: shown.map((mask, cell) => (solved(cell) ? 0 : [...(marks.get(cell)?.keys() ?? [])].reduce((m, d) => m | bit(d), mask))),
     ...(own ? { marks: p.cells.map((c) => (c.value ? BARE : { corner: c.corner, center: c.center })) } : {}),
-    ...(own && p.keepCorners ? { keepCorners: true } : {}),
+    ...(own && p.cornerStyle && p.cornerStyle !== 'grid' ? { cornerStyle: p.cornerStyle } : {}),
     step: p.step ?? null
   };
 }

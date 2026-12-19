@@ -6,6 +6,7 @@ import React from 'react';
 import { flushSync } from 'react-dom';
 import { useSettings, MarkLayer, Font } from '../state/settings';
 import type { HintTechniques } from '../engine/hintOrders';
+import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
 import { useGame } from '../state/gameStore';
 import { LANGS, useT, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
@@ -17,7 +18,7 @@ import { useLearnLocale } from './useLearnLocale';
 import { PRIVACY_URL } from '../content/staticRoutes';
 import { WHY } from '../content/why';
 import { YOUTUBERS, CREATORS, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
-import { PALETTE, colourName } from './Grid';
+import { PALETTE, colourName, renderMarks } from './Grid';
 import { useToday } from './useToday';
 import { tellDoorLook } from './theme';
 import { lookAvailable } from '../content/season';
@@ -39,19 +40,22 @@ function Toggle({
   hint,
   value,
   onChange,
-  disabled = false
+  disabled = false,
+  sub = false
 }: {
   label: string;
   hint?: string;
   value: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
+  /** a part of the setting above it, drawn indented under it */
+  sub?: boolean;
 }) {
   // a long word may break at its syllables on a narrow phone; the switch is
   // still named by the plain words, as the label around it would name it
   const broken = !!nameIfBroken(label) || (!!hint && !!nameIfBroken(hint));
   return (
-    <label className={`setting-row ${disabled ? 'disabled' : ''}`}>
+    <label className={['setting-row', sub && 'sub', disabled && 'disabled'].filter(Boolean).join(' ')}>
       <div className="setting-text">
         <span>{softHyphens(label)}</span>
         {hint && <small>{softHyphens(hint)}</small>}
@@ -67,6 +71,47 @@ function Toggle({
         <span className="knob" />
       </button>
     </label>
+  );
+}
+
+/** the corner marks each choice's drawing shows: a few, a 5 among them, which 3×3 puts in the middle */
+const SAMPLE_CORNERS = (1 << 0) | (1 << 2) | (1 << 4) | (1 << 7);
+
+/**
+ * "Corner marks": where corner marks stand, a choice of three (the owner,
+ * 19 December 2026), each a small cell drawn by the board's own hand
+ * (renderMarks) with the corner marks 1, 3, 5 and 8 alone, where the three
+ * differ: 3×3 puts the 5 in the middle, Corners first the four corners,
+ * Two rows 1 3 5 along the top and 8 below. The options are equal, a
+ * button each with the theme's pattern (aria-pressed), the chosen one
+ * marked by a heavier edge in the text's ink, never by its size
+ * (docs/settings.md)
+ */
+function CornerChoice() {
+  const t = useT();
+  const style = useSettings((s) => s.cornerStyle);
+  const set = useSettings((s) => s.set);
+  const names: Record<CornerStyle, string> = { grid: t('3×3'), cornersFirst: t('Corners first'), twoRows: t('Two rows') };
+  return (
+    <div className="setting-row stack corner-row" role="group" aria-label={t('Corner marks')}>
+      <div className="setting-text">
+        <span>{t('Corner marks')}</span>
+        <small>
+          {t('Corners first and Two rows keep corner marks out of the middle, and in place when centre marks come and go')}
+        </small>
+      </div>
+      <div className="corner-choice">
+        {CORNER_STYLES.map((value) => (
+          <button key={value} className={style === value ? 'active' : ''} aria-pressed={style === value} onClick={() => set({ cornerStyle: value })}>
+            <svg viewBox="-2 -2 104 104" className="corner-sample" aria-hidden="true">
+              <rect x={0} y={0} width={100} height={100} rx={6} fill="var(--cell-bg)" />
+              {renderMarks({ corner: SAMPLE_CORNERS, center: 0 }, 0, 0, undefined, 0, false, false, false, value)}
+            </svg>
+            <span>{names[value]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -251,9 +296,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           value={s.highlightSameDigit}
           onChange={(v) => s.set({ highlightSameDigit: v })}
         />
+        {/* part of the highlight of matching digits, and of a long press on a
+            digit, which lights its pencil marks with that setting off too
+            (Grid.tsx trackDigits): never disabled */}
         <Toggle
+          sub
           label={t('Frame highlighted pencil marks')}
-          hint={t('Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss')}
+          hint={t('Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss. A long press on a digit on the board lights them up and frames them, even with matching digits off')}
           value={s.frameHighlights}
           onChange={(v) => s.set({ frameHighlights: v })}
         />
@@ -301,15 +350,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         />
       </Group>
       <Group title={t('Pencil marks')}>
-        {/* the layout of a cell with both kinds of marks (src/content/pencilLayout.ts), on the board and in its picture */}
-        <Toggle
-          label={t('Corner marks keep their place')}
-          hint={t(
-            'In a cell that also has centre marks, the corner marks stand in two rows, each at its digit’s own spot: 1 2 3 4 5 along the top and 6 7 8 9 along the bottom, with the centre marks between them. They move there once, when the cell gets its first centre mark. Off, they go round the edge in order, and shift when one is added or removed'
-          )}
-          value={s.keepCorners}
-          onChange={(v) => s.set({ keepCorners: v })}
-        />
+        {/* where corner marks stand (src/content/pencilLayout.ts CornerStyle), on the board and in its picture */}
+        <CornerChoice />
         {/* one rule for where the app writes a list of candidates (listLayer,
             gameStore.ts): the layer of Corner or Centre mode, else this one */}
         <div className="setting-row stack" role="group" aria-label={t('Candidates go in')}>
@@ -827,9 +869,9 @@ export function InfoDialog({
             <li>
               {rich(
                 t(
-                  "Corner marks sit at each digit's fixed spot in a 3×3 layout (in a cell that also has centre marks they move round the edge, or, with “{keep}” on in Settings, stand in two rows, each at a spot of its own)."
+                  "Corner marks sit at each digit's fixed spot in a 3×3 layout, and move round the edge in a cell that also has centre marks; under “{corners}” in Settings they can stand in the corners first, or in two rows, in every cell."
                 ),
-                { keep: t('Corner marks keep their place') }
+                { corners: t('Corner marks') }
               )}
             </li>
             <li>{t('Centre marks are listed in the middle of the cell.')}</li>
