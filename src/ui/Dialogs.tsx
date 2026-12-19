@@ -61,6 +61,8 @@ import { BAND_LEADS, BAND_NOTES, rangeOf, TABLE_ORDER } from '../content/rating'
 import { calendarOffer } from '../content/season';
 import { DailyDrawing, AdventMotif, AdventDoor } from './TodayArt';
 import { BRAND } from './brand';
+import { LogoPuzzles } from './LogoPuzzles';
+import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
@@ -103,13 +105,10 @@ export async function warmSeededPools() {
   }
 }
 
-/**
- * A puzzle found for the player starts: the answer to New game's "Aim for
- * a rating", or the closest it found (AimForRating.tsx). An ordinary game,
- * its level and rating on show. Nothing opens on a page that does not
- * hold the play (src/state/play.ts).
- */
-export function startFound({ puzzle, score, level }: PoolEntry) {
+type FoundPuzzle = Pick<PoolEntry, 'puzzle' | 'score' | 'level'>;
+
+/** An S puzzle or a rating search result starts like any ordinary game. */
+export function startFound({ puzzle, score, level }: FoundPuzzle) {
   if (!play.acts()) return;
   useGame.getState().startGame(puzzle, score, level, null);
 }
@@ -313,7 +312,7 @@ export function NewGameDialog({
   onAdvent,
   onKept,
   onImport,
-  onAimed,
+  onFound,
   secret
 }: {
   onClose: () => void;
@@ -329,8 +328,7 @@ export function NewGameDialog({
   onKept?: () => void;
   /** the Import dialog, by a way in */
   onImport: (via: ImportWay) => void;
-  /** Aim for a rating found a puzzle, or the player took the closest: it is to be played */
-  onAimed: (entry: PoolEntry) => void;
+  onFound: (entry: FoundPuzzle) => void;
   /** the game on the board keeps its level secret by Surprise me's mark, and the player's own setting does not hide it: the menu says how to see it */
   secret?: boolean;
 }) {
@@ -455,7 +453,13 @@ export function NewGameDialog({
         </div>
       </section>
 
-      <AimSection onPlay={onAimed} />
+      <LogoPuzzles
+        onPlay={(level) => {
+          if (play.acts()) onFound(takeLogoPuzzle(level, useGame.getState().info?.puzzle));
+        }}
+      />
+
+      <AimSection onPlay={onFound} />
 
       <section className="new-section" aria-labelledby={`${id}own`}>
         <h4 className="new-heading" id={`${id}own`}>

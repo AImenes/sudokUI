@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { parseGrid } from '../../src/engine/board';
+import { solve } from '../../src/engine/bruteForce';
 import { PNG } from 'pngjs';
 
 const puzzle = '..9347.1..24......57........4627......75.46......6914........75......89..9.1254..';
@@ -185,19 +187,22 @@ test('a fresh install uses Charcoal and the winter preset gives the other choice
 test('a plain first visit opens the Easy S and a reload preserves an entry', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-03-05T12:00:00Z'));
   await page.goto('/');
-  await expect(page).toHaveTitle('sudokUI | 234');
+  await expect(page.locator('.game-meta .level-badge')).toHaveText('Easy');
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state);
-  expect((await saved()).info).toMatchObject({ puzzle, score: 234, level: 'Easy' });
+  const { info } = await saved();
+  expect(info.puzzle.replace(/[1-9]/g, '#')).toBe(puzzle.replace(/[1-9]/g, '#'));
+  await expect(page).toHaveTitle('sudokUI | ' + info.score);
+  const digit = solve(parseGrid(info.puzzle)!)!.values[0];
   const board = page.locator('svg.board');
   const size = (await board.boundingBox())!.width;
   await board.click({ position: { x: size / 18, y: size / 18 } });
-  await page.keyboard.press('Digit6');
-  await expect.poll(async () => (await saved()).cells[0].value).toBe(6);
+  await page.keyboard.press('Digit' + digit);
+  await expect.poll(async () => (await saved()).cells[0].value).toBe(digit);
   await page.reload();
   // Reloading a started game covers the board until the player resumes.
   await page.locator('.resume-btn').click();
-  await expect(page.locator('.board-digit').first()).toHaveText('6');
-  expect((await saved()).info.puzzle).toBe(puzzle);
+  await expect(page.locator('.board-digit').first()).toHaveText(String(digit));
+  expect((await saved()).info.puzzle).toBe(info.puzzle);
 });
 
 test('visible header drawings line up with the clock on phone, tablet and desktop', async ({ page }) => {

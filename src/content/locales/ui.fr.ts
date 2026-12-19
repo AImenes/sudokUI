@@ -447,6 +447,8 @@ const ui: Dictionary = {
   "Today||the heading over the daily puzzle and the advent calendar": "Aujourd’hui",
   "The same board for everyone today": "La même grille pour tous aujourd’hui",
   "A door a day until Christmas Eve": "Une porte par jour jusqu’à la veille de Noël",
+  "sudokUI puzzles": "Grilles sudokUI",
+  "Five levels · {n} puzzles each": "Cinq niveaux · {n} grilles par niveau",
   "Pick a level": "Choisissez un niveau",
   "HoDoKu’s level": "niveau HoDoKu",
   "sudokUI’s own range": "plage propre à sudokUI",

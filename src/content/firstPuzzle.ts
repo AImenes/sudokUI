@@ -1,5 +1,5 @@
 /**
- * An ordinary Easy game. Its givens draw the S in the artwork.
+ * One of the Easy opening puzzles. Its givens draw the S in the artwork.
  * Check the score and uniqueness in the test suite so opening the app
  * doesn't need to wait for generation or ask the worker for a rating.
  */

@@ -450,6 +450,8 @@ const ui: Dictionary = {
   "Today||the heading over the daily puzzle and the advent calendar": "I dag",
   "The same board for everyone today": "Samme brett for alle i dag",
   "A door a day until Christmas Eve": "Én luke hver dag til julaften",
+  "sudokUI puzzles": "sudokUI-oppgaver",
+  "Five levels · {n} puzzles each": "Fem nivåer · {n} oppgaver per nivå",
   "Pick a level": "Velg et nivå",
   "HoDoKu’s level": "HoDoKus nivå",
   "sudokUI’s own range": "sudokUIs eget område",

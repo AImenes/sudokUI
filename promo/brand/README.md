@@ -16,8 +16,9 @@ gold for an active digit or a small detail.
 
 [Control drawings](../../src/ui/icons/) and the [winter landscape](../../src/ui/identity/winter.svg)
 are reusable vectors. See [Settings](../../docs/settings.md) for the
-preset combinations. The [opening puzzle](../../src/content/firstPuzzle.ts)
-supplies the grid for the artwork and the game.
+preset combinations. The [puzzle in the artwork](../../src/content/firstPuzzle.ts)
+is Easy 234, one of the 50 Easy opening boards in the
+[sudokUI collection](../../docs/new-game.md#sudokui-puzzles).
 
 ## Pick an asset
 

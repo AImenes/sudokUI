@@ -8,7 +8,7 @@ import { useGame, rateImport, stillAsked, Proof, listLayer, useResting, useRatin
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
-import { FIRST_PUZZLE } from '../content/firstPuzzle';
+import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { lookAvailable, calendarOpen } from '../content/season';
 import { useShownTheme, applyTheme, tellDoorLook } from './theme';
 import { useToday } from './useToday';
@@ -721,10 +721,10 @@ export default function App() {
       if (!empty()) return;
       if (home && (await startTodaysDoor())) return;
       if (!empty()) return;
-      // Only a plain visit gets the opening puzzle. A refused link, a
+      // Only a plain visit draws an Easy S. A refused link, a
       // lesson and every later New game keep their normal generator.
       if (home && !learn && !practice && !window.location.hash) {
-        const { puzzle, score, level } = FIRST_PUZZLE;
+        const { puzzle, score, level } = takeLogoPuzzle('Easy');
         useGame.getState().startGame(puzzle, score, level);
       } else {
         await start({ kind: 'level', level: 'Easy' });
@@ -1683,8 +1683,8 @@ export default function App() {
             secret={!!info?.secret && !won && !ownHideRating}
             onAdvent={() => setDialog('advent')}
             onImport={openImport}
-            // Aim for a rating: the puzzle it found, or the closest the player took, an ordinary game
-            onAimed={(entry) => {
+            // An S puzzle or a rating search result starts an ordinary game.
+            onFound={(entry) => {
               setDialog('none');
               startFound(entry);
             }}
