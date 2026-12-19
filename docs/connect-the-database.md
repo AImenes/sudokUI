@@ -35,7 +35,8 @@ as before.
   does it on its own: you do it by hand, with the command below.
 - **What players get once the tables exist.** When someone finishes the
   daily, the win screen shows how many have solved it without help and,
-  once ten have, their median time rounded to the minute. After an
+  once ten have, a rounded median (the average of the middle two fifths of
+  the times, to five minutes until thirty are in, then to the minute). After an
   unassisted solve, the button "Send my time" sends the player's time;
   nobody is shown a single time or where one stands. A solve that used anything from the
   Assist box (a hint, Check, Steps, auto candidates...) offers no button:

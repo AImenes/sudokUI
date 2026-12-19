@@ -59,8 +59,11 @@ describe('the daily statistics store', () => {
     // a median below ten (a server before these rules) is not kept, nor a histogram
     answers = [json({ no: 7, count: 4, median: 552, histogram: [[36, 4]] })];
     expect(await useDailyStats.getState().fetchStats(7)).toEqual({ no: 7, count: 4, median: null });
+    // below thirty to five minutes, from thirty to the minute
+    answers = [json({ no: 8, count: 30, median: 552, histogram: [[36, 30]] })];
+    expect(await useDailyStats.getState().fetchStats(8)).toEqual({ no: 8, count: 30, median: 540 });
     answers = [json({ no: 7, count: 12, median: 552, histogram: [[36, 12]] })];
-    expect(await useDailyStats.getState().fetchStats(7)).toEqual({ no: 7, count: 12, median: 540 });
+    expect(await useDailyStats.getState().fetchStats(7)).toEqual({ no: 7, count: 12, median: 600 });
     expect(Object.keys(useDailyStats.getState().stats[7]).sort()).toEqual(['count', 'median', 'no']);
     // no answer at all, or one without a count: unavailable, the kept one stays
     for (const body of [{ error: 'gone' }, { count: 'many' }, { count: -1 }, null]) {
@@ -69,7 +72,7 @@ describe('the daily statistics store', () => {
     }
     answers = [json({ error: 'gone' }, 410)];
     expect(await useDailyStats.getState().fetchStats(7)).toBeNull();
-    expect(useDailyStats.getState().stats[7]).toEqual({ no: 7, count: 12, median: 540 });
+    expect(useDailyStats.getState().stats[7]).toEqual({ no: 7, count: 12, median: 600 });
     // a count-only answer to a send is a definite answer
     answers = [json({ ok: true, accepted: true, stats: { no: 7, count: 13 } })];
     expect(await useDailyStats.getState().submit(result)).toBe('accepted');

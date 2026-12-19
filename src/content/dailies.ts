@@ -277,14 +277,61 @@ export function statsFromHistogram(no: number, rows: HistogramRow[]): DailyStats
 export const PUBLIC_FROM = 10;
 
 /**
- * A median as it is shown: to the whole minute under 20 minutes, to five
- * minutes from there (and never under a minute). Coarse on purpose: with
- * ten or a few more times in, the middle one is somebody's, and a minute
- * (a five-minute step for the slow, where the times spread wider) says
- * how long the day's puzzle takes without saying how long one solver took.
+ * The share of a day's unassisted times left out at each end of the
+ * published median (publishedMedian): three tenths, so it is the average
+ * of the middle two fifths, at least four of the first ten.
  */
-export function coarseMedian(seconds: number): number {
-  const step = seconds < 20 * 60 ? 60 : 5 * 60;
+export const MIDDLE_TRIM = 0.3;
+
+/**
+ * The day's median as it is published (worker/daily.ts, its snapshot):
+ * the average of the middle two fifths of the unassisted times (each its
+ * 15-second step's midpoint), three tenths of them left out at each end.
+ * Not the one time in the middle: with ten in, someone who sent nine of
+ * them (forged, a day early) would read the tenth from a median that is
+ * that time. Averaged over at least four, one time moves it by a quarter
+ * of its distance from the others at most, and coarseMedian rounds that
+ * away. Null while there is no unassisted time.
+ */
+export function publishedMedian(rows: HistogramRow[]): number | null {
+  const sorted = rows
+    .filter((r) => r.n_unassisted > 0)
+    .map((r) => ({ bucket: r.bucket, n: r.n_unassisted }))
+    .sort((a, b) => a.bucket - b.bucket);
+  const count = sorted.reduce((sum, r) => sum + r.n, 0);
+  if (count === 0) return null;
+  const trim = Math.floor(count * MIDDLE_TRIM);
+  const from = trim;
+  const to = count - trim;
+  let seen = 0;
+  let sum = 0;
+  for (const r of sorted) {
+    const lo = Math.max(seen, from);
+    const hi = Math.min(seen + r.n, to);
+    if (hi > lo) sum += (hi - lo) * bucketMidpoint(r.bucket);
+    seen += r.n;
+  }
+  return Math.round(sum / (to - from));
+}
+
+/** the number of unassisted times from which the published median is rounded finer (coarseMedian) */
+export const FINE_FROM = 30;
+
+/**
+ * A median as it is shown, for a day with `count` unassisted times: to
+ * five minutes while there are fewer than FINE_FROM (thirty), then to the
+ * whole minute under 20 minutes and to five minutes from there (and never
+ * under a minute). Coarse on purpose: with ten or twenty times in, someone
+ * who sent all the others could otherwise narrow the last one down from
+ * the published median; the five-minute step and the average of
+ * publishedMedian leave them a range of twenty minutes or more. From
+ * thirty, a minute says how long the day's puzzle takes without saying
+ * how long one solver took; slow times spread wider, so the five-minute
+ * step costs little there. A value once made coarse stays as it is, at
+ * the same count or any higher one.
+ */
+export function coarseMedian(seconds: number, count: number): number {
+  const step = count < FINE_FROM || seconds >= 20 * 60 ? 5 * 60 : 60;
   return Math.max(60, Math.round(seconds / step) * step);
 }
 
@@ -307,7 +354,7 @@ export function asPublicStats(body: unknown, no: number): PublicStats | null {
   const b = body as Partial<PublicStats> | null;
   if (!b || typeof b !== 'object' || typeof b.count !== 'number' || !Number.isFinite(b.count) || b.count < 0) return null;
   const count = Math.floor(b.count);
-  const median = count >= PUBLIC_FROM && typeof b.median === 'number' && Number.isFinite(b.median) && b.median > 0 ? coarseMedian(b.median) : null;
+  const median = count >= PUBLIC_FROM && typeof b.median === 'number' && Number.isFinite(b.median) && b.median > 0 ? coarseMedian(b.median, count) : null;
   return { no, count, median };
 }
 

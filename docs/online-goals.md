@@ -286,9 +286,15 @@ every page view would burn the whole daily read budget and, since
 **Daily privacy** (December 2026). The histogram and every time stay on
 the server, at any count: no answer carries buckets, a place, a tie or a
 share beaten. Below ten unassisted times an answer says the count alone.
-From ten, it adds the median, rounded to the minute under 20 minutes and
-to five minutes from there (`coarseMedian`, src/content/dailies.ts),
-read from the day's snapshot: one row of `daily_snapshot`
+From ten, it adds the published median: the average of the middle two
+fifths of the unassisted times (`publishedMedian`, src/content/dailies.ts;
+three tenths left out at each end), not the one time in the middle, so
+that someone who sent nine forged times a day early cannot read the
+tenth, real one from it; rounded to five minutes until thirty times are
+in, then to the minute under 20 minutes and to five minutes from there
+(`coarseMedian`). With all but one time forged, one published median
+still stands for twenty minutes or more of the real time
+(tests/dailyPrivacy.test.ts). It is read from the day's snapshot: one row of `daily_snapshot`
 (migrations/0004_daily_snapshot.sql) with only the count it was taken at
 and the coarse median it published. The snapshot is taken afresh when
 the unassisted count reaches the published count plus ten (a new day at

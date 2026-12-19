@@ -50,8 +50,8 @@ const MINE = 40 * 15 + 5;
 /** what the server answers for a day (worker/daily.ts): the count, and from ten a coarse median */
 const field = (count: number, median: number | null = null) => ({ no: 9, count, median });
 const BELOW = field(3);
-/** twelve in, the snapshot's median 7 minutes */
-const ABOVE = field(12, 420);
+/** twelve in, the snapshot's median 10 minutes (to five minutes below thirty) */
+const ABOVE = field(12, 600);
 
 describe('what the win screen says of the day’s times', () => {
   it('is the count alone below ten, and from ten the count and the coarse median, never a place, in every language', () => {
@@ -61,35 +61,35 @@ describe('what the win screen says of the day’s times', () => {
       'Solved unassisted by 1 so far',
       'Solved unassisted by 3 so far',
       'Solved unassisted by 9 so far',
-      'Solved unassisted by 12 so far, median about 7 min',
+      'Solved unassisted by 12 so far, median about 10 min',
       'Solved unassisted by 25 so far, median about 25 min'
     ]);
     expect(say('nb')).toEqual([
       'Løst uten hjelp av 1 så langt',
       'Løst uten hjelp av 3 så langt',
       'Løst uten hjelp av 9 så langt',
-      'Løst uten hjelp av 12 så langt, median omtrent 7 min',
+      'Løst uten hjelp av 12 så langt, median omtrent 10 min',
       'Løst uten hjelp av 25 så langt, median omtrent 25 min'
     ]);
     expect(say('es')).toEqual([
       'Resuelto sin ayuda por 1 hasta ahora',
       'Resuelto sin ayuda por 3 hasta ahora',
       'Resuelto sin ayuda por 9 hasta ahora',
-      'Resuelto sin ayuda por 12 hasta ahora, mediana de unos 7 min',
+      'Resuelto sin ayuda por 12 hasta ahora, mediana de unos 10 min',
       'Resuelto sin ayuda por 25 hasta ahora, mediana de unos 25 min'
     ]);
     expect(say('de')).toEqual([
       'Bisher von 1 ohne Hilfe gelöst',
       'Bisher von 3 ohne Hilfe gelöst',
       'Bisher von 9 ohne Hilfe gelöst',
-      'Bisher von 12 ohne Hilfe gelöst, Median etwa 7 Min.',
+      'Bisher von 12 ohne Hilfe gelöst, Median etwa 10 Min.',
       'Bisher von 25 ohne Hilfe gelöst, Median etwa 25 Min.'
     ]);
     expect(say('fr')).toEqual([
       'Résolue sans aide 1 fois jusqu’ici',
       'Résolue sans aide 3 fois jusqu’ici',
       'Résolue sans aide 9 fois jusqu’ici',
-      'Résolue sans aide 12 fois jusqu’ici, médiane d’environ 7 min',
+      'Résolue sans aide 12 fois jusqu’ici, médiane d’environ 10 min',
       'Résolue sans aide 25 fois jusqu’ici, médiane d’environ 25 min'
     ]);
     // nobody yet: the screen's own line, not this one
@@ -127,11 +127,11 @@ describe('the daily’s share line', () => {
     const lead = { en: `sudokUI Daily #${no} · Hard (1100) · 10:05 · unassisted`, nb: `Dagens sudokUI #${no} · ${T.nb.level('Hard')} (1100) · 10:05 · uten hjelp`, es: `sudokUI diario n.º ${no} · ${T.es.level('Hard')} (1100) · 10:05 · sin ayuda`, de: `sudokUI · Sudoku des Tages #${no} · ${T.de.level('Hard')} (1100) · 10:05 · ohne Hilfe`, fr: `Grille du jour sudokUI n°\u00a0${no} · ${T.fr.level('Hard')} (1100) · 10:05 · sans aide` };
     const below = { en: '3 unassisted solves so far', nb: '3 løsninger uten hjelp så langt', es: '3 resoluciones sin ayuda hasta ahora', de: 'bisher 3 Lösungen ohne Hilfe', fr: '3 résolutions sans aide jusqu’ici' };
     const above = {
-      en: '12 unassisted solves so far, median about 7 min',
-      nb: '12 løsninger uten hjelp så langt, median omtrent 7 min',
-      es: '12 resoluciones sin ayuda hasta ahora, mediana de unos 7 min',
-      de: 'bisher 12 Lösungen ohne Hilfe, Median etwa 7 Min.',
-      fr: '12 résolutions sans aide jusqu’ici, médiane d’environ 7 min'
+      en: '12 unassisted solves so far, median about 10 min',
+      nb: '12 løsninger uten hjelp så langt, median omtrent 10 min',
+      es: '12 resoluciones sin ayuda hasta ahora, mediana de unos 10 min',
+      de: 'bisher 12 Lösungen ohne Hilfe, Median etwa 10 Min.',
+      fr: '12 résolutions sans aide jusqu’ici, médiane d’environ 10 min'
     };
     const one = { en: '1 unassisted solve so far', nb: '1 løsning uten hjelp så langt', es: '1 resolución sin ayuda hasta ahora', de: 'bisher 1 Lösung ohne Hilfe', fr: '1 résolution sans aide jusqu’ici' };
     for (const lang of LANGS) {
@@ -160,19 +160,19 @@ describe('a door’s share line', () => {
       `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · 3 unassisted solves so far · https://sudokui.app/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.en, door, played, ABOVE, MINE)).toBe(
-      `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · 12 unassisted solves so far, median about 7 min · https://sudokui.app/advent/2026/5?vs=${MINE}`
+      `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · 12 unassisted solves so far, median about 10 min · https://sudokui.app/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.nb, door, played, BELOW, MINE)).toBe(
       `Jeg åpnet luke 5 i julekalenderen i sudokUI på 10:05 · ${T.nb.level('Easy')} (258) · uten hjelp · 3 løsninger uten hjelp så langt · https://sudokui.app/nb/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.es, door, played, ABOVE, MINE)).toBe(
-      `Abrí la casilla 5 del calendario de adviento de sudokUI en 10:05 · ${T.es.level('Easy')} (258) · sin ayuda · 12 resoluciones sin ayuda hasta ahora, mediana de unos 7 min · https://sudokui.app/es/advent/2026/5?vs=${MINE}`
+      `Abrí la casilla 5 del calendario de adviento de sudokUI en 10:05 · ${T.es.level('Easy')} (258) · sin ayuda · 12 resoluciones sin ayuda hasta ahora, mediana de unos 10 min · https://sudokui.app/es/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.de, door, played, BELOW, MINE)).toBe(
       `Ich habe Türchen 5 des sudokUI-Adventskalenders in 10:05 geöffnet · ${T.de.level('Easy')} (258) · ohne Hilfe · bisher 3 Lösungen ohne Hilfe · https://sudokui.app/de/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.fr, door, played, ABOVE, MINE)).toBe(
-      `J’ai ouvert la porte 5 du calendrier de l’Avent de sudokUI en 10:05 · ${T.fr.level('Easy')} (258) · sans aide · 12 résolutions sans aide jusqu’ici, médiane d’environ 7 min · https://sudokui.app/fr/advent/2026/5?vs=${MINE}`
+      `J’ai ouvert la porte 5 du calendrier de l’Avent de sudokUI en 10:05 · ${T.fr.level('Easy')} (258) · sans aide · 12 résolutions sans aide jusqu’ici, médiane d’environ 10 min · https://sudokui.app/fr/advent/2026/5?vs=${MINE}`
     );
     // not sent: no count
     expect(doorLine(T.en, door, played, BELOW, undefined)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · https://sudokui.app/advent/2026/5?vs=${MINE}`);

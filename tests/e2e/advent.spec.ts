@@ -264,7 +264,7 @@ test.describe('the advent calendar', () => {
 
   for (const [n, median, said, phrase] of [
     [3, null, 'Solved unassisted by 3 so far', '3 unassisted solves so far'],
-    [12, 420, 'Solved unassisted by 12 so far, median about 7 min', '12 unassisted solves so far, median about 7 min']
+    [12, 600, 'Solved unassisted by 12 so far, median about 10 min', '12 unassisted solves so far, median about 10 min']
   ] as const)
     test(`a door’s win screen, its share line and the Share dialog’s say the door’s count${median ? ' and, from ten, the coarse median' : ' alone'}, never a place: ${n} in`, async ({ page }) => {
       // the counted lines, as the Worker would take them: a door's share says it is a door's, and which
@@ -319,11 +319,11 @@ test.describe('the advent calendar', () => {
     });
 
   const SAID: Record<string, [string, string]> = {
-    en: ['Solved unassisted by 3 so far', 'Solved unassisted by 12 so far, median about 7 min'],
-    nb: ['Løst uten hjelp av 3 så langt', 'Løst uten hjelp av 12 så langt, median omtrent 7 min'],
-    es: ['Resuelto sin ayuda por 3 hasta ahora', 'Resuelto sin ayuda por 12 hasta ahora, mediana de unos 7 min'],
-    de: ['Bisher von 3 ohne Hilfe gelöst', 'Bisher von 12 ohne Hilfe gelöst, Median etwa 7 Min.'],
-    fr: ['Résolue sans aide 3 fois jusqu’ici', 'Résolue sans aide 12 fois jusqu’ici, médiane d’environ 7 min']
+    en: ['Solved unassisted by 3 so far', 'Solved unassisted by 12 so far, median about 10 min'],
+    nb: ['Løst uten hjelp av 3 så langt', 'Løst uten hjelp av 12 så langt, median omtrent 10 min'],
+    es: ['Resuelto sin ayuda por 3 hasta ahora', 'Resuelto sin ayuda por 12 hasta ahora, mediana de unos 10 min'],
+    de: ['Bisher von 3 ohne Hilfe gelöst', 'Bisher von 12 ohne Hilfe gelöst, Median etwa 10 Min.'],
+    fr: ['Résolue sans aide 3 fois jusqu’ici', 'Résolue sans aide 12 fois jusqu’ici, médiane d’environ 10 min']
   };
   for (const lang of Object.keys(SAID))
     test(`a door’s win screen says the count alone at 3 and the coarse median at 12, in ${lang}`, async ({ page }) => {
@@ -335,7 +335,7 @@ test.describe('the advent calendar', () => {
       const record = page.locator('[role=dialog] .daily-stats .solve-record');
       await expect(record).toHaveText(SAID[lang][0]);
       // the day has grown: the screen opened again asks afresh
-      reply = { no: 302605, count: 12, median: 420 };
+      reply = { no: 302605, count: 12, median: 600 };
       await page.reload();
       await expect(record).toHaveText(SAID[lang][1]);
     });

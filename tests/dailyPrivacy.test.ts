@@ -15,8 +15,8 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import dailies from '../src/content/dailies.json';
-import { Daily, dailyNumber, PUBLIC_FROM, coarseMedian, statsFromHistogram, bucketOf } from '../src/content/dailies';
-import { handleDailyApi, memoryStore, d1Store, DailyStore, snapshotDue, D1Like } from '../worker/daily';
+import { Daily, dailyNumber, PUBLIC_FROM, coarseMedian, publishedMedian, bucketOf, HistogramRow } from '../src/content/dailies';
+import { handleDailyApi, memoryStore, d1Store, DailyStore, snapshotDue, snapshotOf, D1Like } from '../worker/daily';
 import { useDailyStats, DailyResult } from '../src/state/dailyStats';
 import { sqliteD1, SqliteD1 } from './sqliteD1';
 import { parseGrid, gridToString } from '../src/engine/board';
@@ -81,14 +81,9 @@ const told = (text: string) => expect(text).not.toMatch(/histogram|bucket|place|
 
 /** the n-th time sent: each slower than the one before, so the day's median moves with every other new time */
 const secondsOf = (i: number) => 240 + 70 * i;
-/** the coarse median of the first n of those */
+/** the published median, made coarse, of the first n of those */
 const medianOfFirst = (n: number) =>
-  coarseMedian(
-    statsFromHistogram(
-      NO,
-      Array.from({ length: n }, (_, i) => ({ bucket: bucketOf(secondsOf(i + 1)), n: 1, n_unassisted: 1 }))
-    ).median!
-  );
+  coarseMedian(publishedMedian(Array.from({ length: n }, (_, i) => ({ bucket: bucketOf(secondsOf(i + 1)), n: 1, n_unassisted: 1 })))!, n);
 
 describe('the snapshot’s rule', () => {
   it('is due at the published count plus ten, at ten for a day without one, and looks at counts alone', () => {
@@ -136,7 +131,7 @@ for (const [kind, make] of Object.entries(KINDS)) {
         if (n < PUBLIC_FROM) expect(median, `n = ${n}`).toBeNull();
         else {
           expect(median, `n = ${n}`).toBe(medianOfFirst(n < 20 ? 10 : 20));
-          expect(coarseMedian(median)).toBe(median);
+          expect(coarseMedian(median, n)).toBe(median);
         }
         if (checkpoints.has(n)) expect(u.snapshot(), `n = ${n}`).toEqual(n < 10 ? null : { count: n < 20 ? 10 : 20, median: medianOfFirst(n < 20 ? 10 : 20) });
       }
@@ -192,6 +187,74 @@ for (const [kind, make] of Object.entries(KINDS)) {
 function minSecondsOf() {
   return Math.ceil(0.4 * (DAILY.puzzle.match(/[.0]/g) ?? []).length);
 }
+
+/**
+ * Someone who sends all a day's times but one, forged (the day's solution
+ * is anyone's to work out, the token is the client's, and a day is taken
+ * one day early), knows every time in the snapshot but the real one. The
+ * published median must still not give that one away: whatever the forged
+ * times, each median it can publish stands for a range of twenty minutes
+ * or more of the real time (a quarter of its distance from the others,
+ * rounded to five minutes), not one time to the minute.
+ */
+describe('a snapshot all but one of whose times were forged', () => {
+  const rowsOf = (times: number[]): HistogramRow[] => {
+    const n = new Map<number, number>();
+    for (const t of times) n.set(bucketOf(t), (n.get(bucketOf(t)) ?? 0) + 1);
+    return [...n].map(([bucket, k]) => ({ bucket, n: k, n_unassisted: k }));
+  };
+  /** the real times scanned: a minute to an hour, in 15-second steps */
+  const REAL = Array.from({ length: 237 }, (_, i) => 60 + 15 * i);
+  /** the shortest range of real times one published median stands for, the scan's two ends left out (cut short there) */
+  const narrowest = (forged: number[]) => {
+    const seen = new Map<number, { lo: number; hi: number }>();
+    for (const v of REAL) {
+      const m = snapshotOf(NO, rowsOf([...forged, v])).median;
+      const r = seen.get(m);
+      seen.set(m, r ? { lo: Math.min(r.lo, v), hi: Math.max(r.hi, v) } : { lo: v, hi: v });
+    }
+    const inner = [...seen.values()].filter((r) => r.lo > REAL[0] && r.hi < REAL[REAL.length - 1]);
+    return Math.min(Infinity, ...inner.map((r) => r.hi - r.lo));
+  };
+
+  for (const forgedCount of [9, 19]) {
+    it(`leaves the last real time a range of twenty minutes or more when ${forgedCount} of ${forgedCount + 1} are forged`, () => {
+      // the forged times at three places: as fast as can be, two hours, and one time anywhere in between
+      for (const at of [300, 420, 600, 900, 1200, 1800]) {
+        for (let fast = 0; fast <= forgedCount; fast++) {
+          for (let slow = 0; fast + slow <= forgedCount; slow++) {
+            const forged = [
+              ...Array<number>(fast).fill(minSecondsOf()),
+              ...Array<number>(slow).fill(7000),
+              ...Array<number>(forgedCount - fast - slow).fill(at)
+            ];
+            expect(narrowest(forged), `${fast} fast, ${slow} slow, the rest at ${at}`).toBeGreaterThanOrEqual(20 * 60 - 15);
+          }
+        }
+      }
+    });
+  }
+
+  it('through the routes: nine forged a day early, from one address, and the tenth real time is not read back from the first median', async () => {
+    const dayBefore = () => new Date(NOW().getTime() - 24 * 3600 * 1000);
+    const published: number[] = [];
+    for (const real of [300, 437, 720]) {
+      const store = memoryStore();
+      const forged = [...Array<number>(5).fill(minSecondsOf()), ...Array<number>(4).fill(7000)];
+      for (const [i, s] of forged.entries()) {
+        const res = (await handleDailyApi(post('send', body(500 + i, s)), store, { now: dayBefore }))!;
+        expect((await res.json()).stats.median).toBeNull();
+      }
+      const res = (await handleDailyApi(post('send', body(1, real)), store, { now: NOW }))!;
+      const { stats } = await res.json();
+      expect(stats.count).toBe(10);
+      published.push(stats.median);
+    }
+    // five minutes, 7 min 17 s and twelve minutes: one median for all three
+    expect(published[1]).toBe(published[0]);
+    expect(published[2]).toBe(published[0]);
+  });
+});
 
 describe('the first snapshot of a day with rows from before', () => {
   it('is the same whatever order the rows came in: nothing is ordered to take it', async () => {
@@ -361,14 +424,14 @@ describe('a time an older build queued, sent after the update', () => {
 });
 
 describe('the privacy page', () => {
-  it('says in five languages what is public, the count and from ten a rounded median, and that the times stay on the server', () => {
+  it('says in five languages what is public, the count and from ten a rounded median of the middle times, and that the times stay on the server', () => {
     const tables = { nb: nb.ui, es: es.ui, de: de.ui, fr: fr.ui } as Record<string, Record<string, string>>;
     const says = {
-      en: ['once ten have, their median, rounded to the minute', 'renewed only when ten more are in', 'The times themselves stay on the server'],
-      nb: ['når ti har gjort det, medianen av tidene, avrundet til hele minutter', 'fornyet bare når ti til har kommet inn', 'Selve tidene blir på tjeneren'],
-      es: ['cuando ya son diez, su mediana, redondeada al minuto', 'renovada solo cuando han llegado diez más', 'Los tiempos en sí se quedan en el servidor'],
-      de: ['sobald es zehn sind, ihren Median, auf die Minute gerundet', 'erst erneuert, wenn zehn weitere eingegangen sind', 'Die Zeiten selbst bleiben auf dem Server'],
-      fr: ['dès qu’elles sont dix, leur médiane, arrondie à la minute', 'renouvelée seulement quand dix de plus sont arrivés', 'Les temps eux-mêmes restent sur le serveur']
+      en: ['once ten have, their median, worked out as the average of the middle two fifths of their times so that no one time decides it, rounded to five minutes until thirty are in (then to the minute, and to five minutes from 20 minutes up)', 'renewed only when ten more are in', 'The times themselves stay on the server'],
+      nb: ['når ti har gjort det, medianen av tidene, regnet ut som gjennomsnittet av de midterste to femtedelene av tidene slik at ingen enkelttid avgjør den, avrundet til fem minutter til tretti har kommet inn (deretter til hele minutter, og til fem minutter fra 20 minutter og opp)', 'fornyet bare når ti til har kommet inn', 'Selve tidene blir på tjeneren'],
+      es: ['cuando ya son diez, su mediana, calculada como la media de los dos quintos centrales de sus tiempos para que ningún tiempo la decida por sí solo, redondeada a cinco minutos hasta que hay treinta (después al minuto, y a cinco minutos a partir de 20 minutos)', 'renovada solo cuando han llegado diez más', 'Los tiempos en sí se quedan en el servidor'],
+      de: ['sobald es zehn sind, ihren Median, berechnet als Durchschnitt der mittleren zwei Fünftel ihrer Zeiten, damit keine einzelne Zeit ihn bestimmt, auf fünf Minuten gerundet, bis dreißig eingegangen sind (danach auf die Minute, ab 20 Minuten auf fünf Minuten)', 'erst erneuert, wenn zehn weitere eingegangen sind', 'Die Zeiten selbst bleiben auf dem Server'],
+      fr: ['dès qu’elles sont dix, leur médiane, calculée comme la moyenne des deux cinquièmes centraux de leurs temps pour qu’aucun temps ne la décide à lui seul, arrondie à cinq minutes jusqu’à ce que trente soient arrivés (ensuite à la minute, et à cinq minutes à partir de 20\u00a0minutes)', 'renouvelée seulement quand dix de plus sont arrivés', 'Les temps eux-mêmes restent sur le serveur']
     };
     for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
       const page = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');

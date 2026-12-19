@@ -12,7 +12,9 @@
  * The times stay on the server, at any count: no answer carries the
  * histogram, a place or a share beaten. Below PUBLIC_FROM (ten) unassisted
  * times an answer says the count alone; from there, the count and the
- * day's published median, rounded (dailies.ts, coarseMedian).
+ * day's published median: the average of the middle two fifths of the
+ * times (dailies.ts, publishedMedian), so that no one time decides it,
+ * rounded to five minutes until thirty are in (coarseMedian).
  *
  * The published median is the day's snapshot, a row of daily_snapshot
  * (migrations/0004_daily_snapshot.sql) holding only two numbers: the
@@ -23,8 +25,8 @@
  * from its histogram as it stands at the next request, and the next at
  * 23. Nothing is ordered to take it: not by token, not by the day a row
  * arrived (rounded to midnight), not by anything that would pretend to
- * know who came first; it is the histogram's median at the moment the
- * count reaches the mark. So the median shown moves only when ten more
+ * know who came first; it is the histogram's published median at the
+ * moment the count reaches the mark. So the median shown moves only when ten more
  * times are in: two answers either side of one new time, a GET or a
  * POST, a first send or a repeat, differ by the count alone, and no time
  * can be told from them. The count is exact: it says someone sent a time,
@@ -86,6 +88,7 @@ import {
   findDaily,
   minSeconds,
   coarseMedian,
+  publishedMedian,
   statsFromHistogram
 } from '../src/content/dailies';
 
@@ -121,10 +124,10 @@ export interface DailyStore {
  */
 export const snapshotDue = (count: number, snapshot: Snapshot | null) => count >= (snapshot?.count ?? 0) + PUBLIC_FROM;
 
-/** a snapshot of a day's histogram as it stands: its unassisted count, and its median made coarse */
+/** a snapshot of a day's histogram as it stands: its unassisted count, and its published median (the middle two fifths' average) made coarse */
 export function snapshotOf(no: number, rows: HistogramRow[]): Snapshot {
-  const { count, median } = statsFromHistogram(no, rows);
-  return { count, median: coarseMedian(median ?? 0) };
+  const { count } = statsFromHistogram(no, rows);
+  return { count, median: coarseMedian(publishedMedian(rows) ?? 0, count) };
 }
 
 /** what any answer says of a day: the count, and from PUBLIC_FROM the snapshot's median */
