@@ -102,11 +102,11 @@ describe('generation worker', () => {
   });
 
   it('does not count seeds as attempts', () => {
-    // no generation allowed: the seed of the wrong band is tried and
-    // pooled, and the request fails with no attempt counted
+    // With generation off, every off-target seed still reaches the pool,
+    // even if the first seed uses the whole time slice.
     const wrong = generateFor({ kind: 'level', level: 'Beginner' }, 100)!.puzzle;
-    const out = run({ id: 5, kind: 'level', level: 'Nightmare', urgent: true, seeds: [wrong], maxAttempts: 0 });
-    expect(candidates(out)).toHaveLength(1);
+    const out = run({ id: 5, kind: 'level', level: 'Nightmare', urgent: true, seeds: [wrong, FIRST_PUZZLE.puzzle], maxAttempts: 0 });
+    expect(candidates(out)).toHaveLength(2);
     expect(out[out.length - 1]).toEqual({ id: 5, type: 'failed', attempts: 0 });
   });
 

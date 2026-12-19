@@ -220,6 +220,9 @@ export function serve(
     const entries: PoolEntry[] = [];
     const flush = () => entries.length && post({ id: req.id, type: 'candidates', entries });
     do {
+      // A zero generation budget still permits every supplied seed, even
+      // when trying them takes more than one slice.
+      if (!seeds.length && attempts >= maxAttempts) break;
       const seeded = seeds.length > 0;
       const started = req.profile ? performance.now() : undefined;
       const result = next();
@@ -232,9 +235,9 @@ export function serve(
         return;
       }
       entries.push(entry);
-    } while (attempts < maxAttempts && performance.now() < end);
+    } while (performance.now() < end);
     flush();
-    if (attempts >= maxAttempts) {
+    if (!seeds.length && attempts >= maxAttempts) {
       post({ id: req.id, type: 'failed', attempts });
       return;
     }
