@@ -274,7 +274,11 @@ const ratingForm = (lt: LearnText, script: string) => {
   const words = pageWords(lt.lang, APP_TABLES[lt.lang]);
   const json = JSON.stringify(words).replace(/</g, '\\u003c');
   return `      <form class="rate" id="rate">
-        <label for="puzzle">${keepWhole(esc(lt.s("Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a puzzle's link from the other sites sudokUI can import from")))}</label>
+        <details class="rate-formats">
+          <summary>${esc(lt.s('Input formats'))}</summary>
+          <p>${keepWhole(esc(lt.s("Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a puzzle's link from the other sites sudokUI can import from")))}</p>
+        </details>
+        <label for="puzzle">${esc(lt.s('Paste a puzzle or link'))}</label>
         <textarea id="puzzle" rows="3" autocomplete="off" spellcheck="false"></textarea>
         <button type="submit" class="cta">${esc(lt.s('Rate this puzzle'))}</button>
         <p id="rate-error" role="alert"></p>
@@ -314,27 +318,45 @@ ${noscript(lt)}
               throw err;
             });
           };
+          var request = 0;
+          var waiting = null;
           document.getElementById('puzzle').addEventListener('input', function () {
+            request++;
+            clearTimeout(waiting);
             error.textContent = '';
+            if (waiting && result.querySelector('.rated-wait')) {
+              result.replaceChildren();
+              result.hidden = true;
+              result.removeAttribute('aria-busy');
+            }
           });
           form.addEventListener('submit', function (e) {
             e.preventDefault();
             error.textContent = '';
-            var slow = setTimeout(function () {
+            var turn = ++request;
+            clearTimeout(waiting);
+            waiting = setTimeout(function () {
               var wait = document.createElement('p');
               wait.className = 'rated-wait';
               wait.textContent = ${shownWord(appWord(lt.lang, 'Rating…'))};
+              wait.setAttribute('role', 'status');
+              result.setAttribute('aria-busy', 'true');
               result.replaceChildren(wait);
               result.hidden = false;
             }, 200);
             loading = loading || load();
             loading.then(
               function (m) {
-                clearTimeout(slow);
+                if (turn !== request) return;
+                clearTimeout(waiting);
+                waiting = null;
                 m.rate(form, words);
               },
               function () {
-                clearTimeout(slow);
+                if (turn !== request) return;
+                clearTimeout(waiting);
+                waiting = null;
+                result.removeAttribute('aria-busy');
                 result.replaceChildren();
                 result.hidden = true;
                 // the loads that failed although the site answered for the
@@ -356,28 +378,75 @@ const keepWhole = (html: string) => html.replace(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+
 
 /** the rating page's own rules: the result under the box, in the page's light and dark */
 const RATED_STYLE = `
-.rated{margin:2px 0 20px}
-.rated-wait{color:var(--muted);margin:0}
-.rated-gauge svg{display:block;width:min(100%,300px);height:auto}
-/* the needle and the hub in the page's text colour, as the app's top bar draws them, over the picture's outline */
+main{padding-top:20px}
+h1{letter-spacing:-.025em;text-wrap:balance}
+main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+#rate-your-puzzle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+#rate label{grid-area:1/1;margin:0;font-size:15px;line-height:1.35}
+.rate-formats{grid-area:1/2;font-size:14px;line-height:1.5;color:var(--muted)}
+.rate-formats summary{padding:12px 0;cursor:pointer;text-align:right}
+.rate-formats[open]{grid-area:1/1/2/-1}
+#rate:has(details[open]) label{grid-row:2;margin-bottom:8px;grid-column:1/-1}
+#rate textarea,#rate-error,#rate noscript{grid-column:1/-1}
+#rate textarea{font-size:16px;background:var(--panel);resize:vertical;min-height:76px;margin:4px 0 12px}
+#rate .cta{grid-column:1/-1;justify-self:start;font-size:16px;min-height:46px;padding:9px 18px;margin:0}
+#rate-error{min-height:0;font-size:15px}
+#rate-error:not(:empty){margin-top:10px}
+#rate:has(+.rated:not([hidden])) .cta{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+#rate-result{margin:18px 0 0;padding:16px 0;border-top:1px solid var(--line)}
+#rate-result:not([hidden]){display:grid;grid-template-columns: minmax(0,30%) minmax(0,1fr);gap:8px 20px;align-items:center}
+.checker-note{border-top:1px solid var(--line);padding-top:16px;font-size:15px;color:var(--muted);line-height:1.55}
+.rated-wait,.rated-day,.rated-more,.rated-actions,.rated-crux{grid-column:1/-1;margin:0}
+.rated-wait{color:var(--muted)}
+.rated-gauge svg{display:block;width:100%;height:auto}
 .rated-gauge .needle{stroke:var(--text)}
 .rated-gauge .hub{fill:var(--text)}
-.rated-line{font-size:22px;line-height:1.3;font-weight:700;margin:6px 0 6px}
-.rated-actions,.rated-more{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 6px;font-size:15px}
-.rated-save{background:none;border:none;padding:6px 0;margin:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.rated-line{font-size:clamp(18px,4.9vw,25px);line-height:1.25;font-weight:680;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.rated-more,.rated-actions{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:15px}
+.rated-save,.rated-site,.rated-play,.rated-reveal{min-height:44px}
+.rated-save{background:none;border:none;padding:6px 0;margin:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:.18em;cursor:pointer;text-align:left}
 .rated-save[aria-disabled]{opacity:.6;cursor:default}
-.rated-site{display:inline-flex;align-items:center;gap:6px;padding:6px 0;color:var(--muted);cursor:pointer}
+.rated-site{display:inline-flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer}
 .rated-site input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
-.rated-reveal{margin:0;padding:7px 14px;font:inherit;font-size:15px;cursor:pointer;border-radius:10px}
-.rated-play{padding:6px 0}
-.rated-crux{margin:8px 0 0;font-size:16px}
+.rated-play,.rated-reveal{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:9px 14px;font:inherit;font-weight:600;line-height:1.35;text-decoration:none;text-align:center;cursor:pointer;border-radius:10px;max-width:100%}
+.rated-play{background:var(--text);color:var(--bg)}
+.rated-reveal.cta.ghost{background:var(--panel)}
+.rated-crux{font-size:16px}
 .rated-crux:focus{outline:none}
 .rated-crux:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
-.rated-day{margin:0 0 6px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.rate label .whole{white-space:nowrap}
-/* a 320 px phone at 200% (under 200 px wide), in a wide typeface: in Norwegian the level "Urettferdig" is wider than the column in the line's 22 px bold, "Vis nøkkeltrinnet" in Reveal the crux's padding, and in the box's label "oppgavelenke", and "sudokUI-lenke" kept whole; a smaller line and label, a slimmer padding, and the hyphenated word free to break at its hyphen keep them all inside (the picture's link breaks its long word at a syllable, ratePage.ts) */
-@media (max-width:199.98px){.rated-line{font-size:18px}.rated-reveal{padding-left:8px;padding-right:8px}.rate label{font-size:15px}.rate label .whole{white-space:normal}}
+.rate-formats .whole{white-space:nowrap}
+@media(min-width:680px){
+ .rated-gauge{grid-row:1/3;align-self:center}
+ .rated-line{align-self:end}
+ .rated-gauge~.rated-more{grid-column:2;align-self:start}
+ .rated-gauge~.rated-actions{grid-column:2}
+}
+@media(max-width:679px){
+ main{padding:18px 16px 42px}
+ .crumbs{display:none}
+ h1{margin-top:0;font-size:clamp(23px,6.7vw,30px)}
+ #rate-result:not([hidden]){gap:12px 16px;grid-template-columns: minmax(0,32%) minmax(0,1fr)}
+ .rated-more,.rated-actions{gap:6px 10px;justify-content:space-between;font-size:14px}
+ .rated-play,.rated-reveal{flex:1 1 auto;padding-inline:10px}
+ .rated-site{margin-left:auto}
+}
+@media(max-width:359px){
+ #rate{grid-template-columns:1fr}
+ #rate label,#rate:has(details[open]) label{grid-area:1/1}
+ .rate-formats,.rate-formats[open]{grid-area:2/1}
+ .rate-formats summary{padding:6px 0;text-align:left}
+ .rated-more{flex-direction:column;align-items:stretch}
+ .rated-actions{gap:2px 8px}
+ #rate-result:not([hidden]){gap:8px 12px}
+}
+@media(max-width:279px){
+ #rate-result:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .rate-formats .whole{white-space:normal}
+ .rated-reveal,.rated-play,#rate .cta{padding-inline:5px}
+ .rated-site{margin-left:0}
+}
 `.trim();
 
 const techUrl = (tech: Tech, lang: Lang = 'en') => at(lang, `/learn/${techSlug(tech)}/`);
@@ -400,18 +469,31 @@ const withLinks = (text: string, links: Record<string, string>) =>
 // headingHtml), so it breaks at a syllable, and only where it is wider
 // than the line
 const STYLE = `
-:root{--bg:#14161f;--soft:#1c1f2b;--panel:#222636;--text:#e8eaf2;--muted:#a8b0c2;--accent:#8ab6f7;--line:rgba(128,128,160,.28)}
-@media (prefers-color-scheme:light){:root{--bg:#f2f4f9;--soft:#e8ebf3;--panel:#fff;--text:#23293a;--muted:#555d70;--accent:#2a5aad}}
+:root{color-scheme:dark;--bg:#222422;--soft:#2a2c2a;--panel:#303330;--text:#e4e3dc;--muted:#b7bbb3;--accent:#e4e3dc;--line:#50534d}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f5ef;--soft:#eeeee7;--panel:#fffefa;--text:#292c29;--muted:#565c54;--accent:#30382f;--line:#cdcec6}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 html{-webkit-hyphens:none;hyphens:none}
 @media (max-width:359.98px){html{-webkit-hyphens:manual;hyphens:manual}}
 @media (max-width:479.98px){h1{-webkit-hyphens:manual;hyphens:manual}}
-a{color:var(--accent)}
-.site{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:12px 20px;background:var(--soft);border-bottom:1px solid var(--line)}
+a{color:var(--accent);text-underline-offset:.18em}
+.site{display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;padding:7px max(20px,calc(50% - 360px));border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700;font-size:20px}
 .mark{width:31px;height:31px;background:currentColor;-webkit-mask:url(/icon.svg) center/contain no-repeat;mask:url(/icon.svg) center/contain no-repeat;forced-color-adjust:none}
-.site nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin-left:auto;font-size:15px}
+.site nav{display:flex;gap:0 15px;flex-wrap:wrap;margin-left:auto;font-size:14px;line-height:1.3}
+.site nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}
+.site nav a:nth-last-child(-n+2){color:var(--text);font-weight:600}
+.site nav a:is(:hover,:focus-visible){text-decoration:underline}
+@media(max-width:759px){
+  .site nav a:nth-child(2),.site nav a:nth-child(3){display:none}
+  .site nav{gap:0 12px}
+  .brand{gap:6px;font-size:18px}
+}
+@media(max-width:479px){
+  .site{padding:6px 16px}
+  .site nav{font-size:13px;justify-content:space-between}
+  .site:has(+main #rate-your-puzzle) nav a[href*="/sudoku-difficulty-rating/"]{display:none}
+}
 main{max-width:760px;margin:0 auto;padding:26px 20px 56px}
 h1{font-size:32px;line-height:1.2;margin:10px 0 8px}
 h2{font-size:21px;line-height:1.3;margin:34px 0 8px}
@@ -425,7 +507,7 @@ p{margin:0 0 14px}
 .lead{font-size:19px}
 .badge{display:inline-block;padding:1px 10px;border-radius:20px;font-size:13px;font-weight:700;background:rgba(128,128,160,.22);color:var(--text)}
 tr.pick td:first-child{padding-left:1.2em}
-.cta{display:inline-block;margin:6px 10px 6px 0;padding:11px 18px;border-radius:10px;background:#2f68bd;color:#fff;text-decoration:none;font-weight:600}
+.cta{display:inline-block;margin:6px 10px 6px 0;padding:11px 18px;border-radius:10px;background:var(--text);color:var(--bg);text-decoration:none;font-weight:600}
 .cta.ghost{background:none;border:1px solid var(--line);color:var(--text)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
 .card p:last-child{margin-bottom:0}
@@ -546,7 +628,7 @@ function layout(opts: {
         <a href="${at(opts.lang, '/learn/')}">${esc(lt.s('Techniques'))}</a>
         <a href="${at(opts.lang, INTUITION_URL)}">${esc(lt.s('Intuition'))}</a>
         <a href="${glossaryUrl(opts.lang)}">${esc(lt.s('Glossary'))}</a>
-        <a href="${at(opts.lang, RATING_URL)}">${esc(lt.s('Difficulty rating'))}</a>
+        <a href="${at(opts.lang, RATING_URL)}">${esc(lt.s('Check difficulty'))}</a>
         <a href="${home}">${esc(lt.s('Play'))}</a>
       </nav>
     </header>
@@ -583,8 +665,8 @@ ${opts.body}
     ${alternates}
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8ebf3" />
-    <meta name="theme-color" content="#1c1f2b" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eeeee7" />
+    <meta name="theme-color" content="#2a2c2a" />
     <meta property="og:site_name" content="sudokUI" />
     <meta property="og:type" content="${opts.ogType ?? 'article'}" />
     <meta property="og:locale" content="${OG_LOCALE[opts.lang]}" />
@@ -1048,14 +1130,16 @@ ${techs
   // the box is named by the table's heading, and focusable where nothing
   // inside it is, so a keyboard can scroll it too
   const body = `      <h1>${esc(h1)}</h1>
-      <p class="lead">${esc(lt.s('Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.'))}</p>
+      <p class="lead">${esc(lt.s('See the level and HoDoKu score. Save the gauge or play the puzzle.'))}</p>
       <h2 id="rate-your-puzzle">${esc(lt.s('Rate your own sudoku'))}</h2>
 ${ratingForm(lt, rateScript)}
-      <p>${withLinks(
+      <p class="checker-note">${withLinks(
         lt.s(
-          'The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.'
+          'Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}. To enter digits by hand, {open} and choose {new} → {type}. Learn {hodoku}.'
         ),
         {
+          new: esc(appWord(lang, 'New')),
+          type: esc(appWord(lang, 'Type it in')),
           privacy: `<a href="${at(lang, PRIVACY_URL)}">${esc(lt.s('privacy page'))}</a>`,
           open: `<a href="${app(lang)}">${esc(lt.s('Open sudokUI'))}</a>`,
           hodoku: `<a href="${at(lang, '/hodoku/')}">${esc(lt.s('how this compares with HoDoKu'))}</a>`

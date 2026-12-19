@@ -983,6 +983,7 @@ const ui: Dictionary = {
   "Share rating as PNG": "Partager la difficulté en PNG",
   "Put sudokui.app on the picture": "Mettre sudokui.app sur l’image",
   "Reveal the crux": "Voir l’étape clé",
+  "Play this puzzle": "Jouer cette grille",
   "Play this puzzle in sudokUI": "Jouer cette grille dans sudokUI",
   "The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.": "L’étape clé : {tech} ({level}, {score}), l’étape la plus coûteuse de tout le chemin de résolution de HoDoKu.",
   "This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.": "Ce lien mène à la grille d’un jour plutôt qu’à une grille précise. Ouvrez-le dans sudokUI pour voir sa difficulté.",

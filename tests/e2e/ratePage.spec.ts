@@ -85,7 +85,7 @@ const said = (page: Page) => page.locator('#rate-said');
 const saveLink = (page: Page, lang: Lang = 'en') => result(page).getByRole('button', { name: say(lang, 'Save rating as PNG') });
 const tick = (page: Page, lang: Lang = 'en') => result(page).getByRole('checkbox', { name: say(lang, 'Put sudokui.app on the picture') });
 const revealCrux = (page: Page, lang: Lang = 'en') => result(page).getByRole('button', { name: say(lang, 'Reveal the crux') });
-const playLink = (page: Page, lang: Lang = 'en') => result(page).getByRole('link', { name: say(lang, 'Play this puzzle in sudokUI') });
+const playLink = (page: Page, lang: Lang = 'en') => result(page).locator('a.rated-play');
 const crux = (page: Page) => page.locator('.rated-crux');
 /**
  * the link once its picture is made. Waited for up to 15 s, as the Import
@@ -440,7 +440,13 @@ async function watchCruxClicks(page: Page) {
 }
 
 /** Reveal the crux at the foot of the screen, its crux below it: pressed, the page scrolls itself to show the crux */
-const toFoot = (button: Locator) => button.evaluate((b) => window.scrollBy(0, b.getBoundingClientRect().bottom - innerHeight + 4));
+const toFoot = (button: Locator) => button.evaluate((b) => {
+  // The compact form can now fit the entire result above the fold.
+  // Expand its resizable field to exercise the same scroll hazard.
+  const box = document.querySelector<HTMLTextAreaElement>('#puzzle')!;
+  box.style.height = innerHeight + 'px';
+  window.scrollBy(0, b.getBoundingClientRect().bottom - innerHeight + 4);
+});
 
 /**
  * Once the page has scrolled itself to show the crux: what is now at
@@ -537,7 +543,7 @@ test('a double click on Reveal the crux stays on the page: on a busy computer, j
     const from = await page.evaluate(() => scrollY);
     await page.mouse.click(x, y);
     await crux(page).waitFor();
-    // where the second click lands: on Play, which took Reveal's place; or,
+    // where the second click lands: on the neighbouring Play action or,
     // where the page scrolled itself as the crux showed, at the same spot,
     // on what the scroll slid under the pointer: a link of the page's own
     // there, or put there (linkUnder)
@@ -944,6 +950,14 @@ test('the keyboard reaches all of it in order, and the result is announced once'
   // the focus stays on Rate, never on the page
   await expect(rateButton(page)).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(playLink(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(revealCrux(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(crux(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(crux(page).getByRole('link')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(saveLink(page)).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(tick(page)).toBeFocused();
@@ -951,16 +965,6 @@ test('the keyboard reaches all of it in order, and the result is announced once'
   await expect(tick(page)).not.toBeChecked();
   await page.keyboard.press('Space');
   await expect(tick(page)).toBeChecked();
-  await page.keyboard.press('Tab');
-  await expect(revealCrux(page)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(playLink(page)).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await expect(revealCrux(page)).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(crux(page)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(crux(page).getByRole('link')).toBeFocused();
   // a save from the keyboard, once the picture is made again for the tick
   await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   await saveLink(page).focus();
@@ -1062,13 +1066,16 @@ for (const lang of ['en', 'nb', 'es'] as const) {
         expect(fit.sideways, `${when}: nothing sideways`).toBe(false);
         expect(fit.labelBroken, `${when}: the label's words whole`).toBe(0);
       }
-      // the gauge as wide as the column allows, up to its own size, and the line under it
+      // The gauge and score share one line, except at very high zoom.
       const gauge = (await result(page).locator('.rated-gauge svg').boundingBox())!;
-      expect(gauge.width).toBeLessThanOrEqual(300.5);
-      expect(gauge.width).toBeGreaterThan(Math.min(300, width - 40) - 1);
       const lineBox = (await figure(page).boundingBox())!;
-      expect(lineBox.y).toBeGreaterThanOrEqual(gauge.y + gauge.height - 0.5);
+      expect(gauge.width).toBeGreaterThanOrEqual(80);
+      if (width >= 280) {
+        expect(lineBox.x).toBeGreaterThan(gauge.x + gauge.width);
+        expect(lineBox.y).toBeLessThan(gauge.y + gauge.height);
+      } else expect(lineBox.y).toBeGreaterThanOrEqual(gauge.y + gauge.height - 0.5);
       // "✓ Saved" moves nothing beside it
+      await saveLink(page, lang).scrollIntoViewIfNeeded();
       const tickAt = await tick(page, lang).boundingBox();
       const revealAt = await crux(page).boundingBox();
       await Promise.all([page.waitForEvent('download'), saveLink(page, lang).click()]);
@@ -1119,4 +1126,60 @@ test.describe('without JavaScript', () => {
       await expect(note.first().getByRole('link')).toHaveAttribute('href', L[lang].app);
     }
   });
+});
+
+test('a new paste while the module loads must wait for its own Rate press', async ({ page }) => {
+  const { lines } = await watchApi(page);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(/\/assets\/ratePage-[\w-]+\.js/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await open(page);
+  await box(page).fill(HARD);
+  await rateButton(page).click();
+  await expect(result(page).locator('.rated-wait')).toBeVisible();
+  await box(page).fill(EASY);
+  const loaded = page.waitForResponse(/\/assets\/ratePage-[\w-]+\.js/);
+  release();
+  await loaded;
+  await expect(result(page)).toBeHidden();
+  await expect.poll(() => lines.length).toBe(0);
+  await rateButton(page).click();
+  await expect(figure(page)).toHaveText('Easy · HoDoKu 196', { timeout: 15_000 });
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
+  await box(page).fill(HARD);
+  await expect(saveLink(page)).toHaveCount(0);
+  await rateButton(page).click();
+  await expect(ready(page)).toBeVisible({ timeout: 15_000 });
+  const [file] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
+  expect(file.suggestedFilename()).toBe('sudokui-rating-hard-1148.png');
+});
+
+test.describe('the compact public checker', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  for (const lang of ['en', 'es', 'nb', 'de', 'fr']) {
+    test(`a single tap brings the answer, play and export into view in ${lang}`, async ({ page }) => {
+      await watchApi(page);
+      for (const [width, height] of [[390, 844], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        const path = (lang === 'en' ? '' : '/' + lang) + '/sudoku-difficulty-rating/';
+        await page.goto(path);
+        await box(page).fill(HARD);
+        const press = page.locator('#rate button[type=submit]');
+        await expect(press).toBeInViewport({ ratio: 1 });
+        const r = (await press.boundingBox())!;
+        const tap = () => page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        await tap();
+        await expect(figure(page)).toContainText('1148', { timeout: 15_000 });
+        if (width === 390) expect(await page.evaluate(() => scrollY)).toBe(0);
+        for (const target of ['.rated-line', '.rated-play', '.rated-reveal', '.rated-save']) {
+          await expect(page.locator(target)).toBeInViewport({ ratio: 0.99 });
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        expect(new URL(page.url()).pathname).toBe(path);
+      }
+    });
+  }
 });

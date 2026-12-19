@@ -183,9 +183,34 @@ const cruxPress: Press = { at: -Infinity, count: 0 };
  * visitor scrolls the page again, what lies there is what the page itself
  * slid under the pointer or the finger. Null where the page did not move.
  */
-let cruxSpot: { left: number; top: number; right: number; bottom: number; x: number; y: number } | null = null;
+type MovedSpot = { left: number; top: number; right: number; bottom: number; x: number; y: number };
+let cruxSpot: MovedSpot | null = null;
+let rateSpot: MovedSpot | null = null;
+const ratePress: Press = { at: -Infinity, count: 0 };
 /** how far, in px, around where Reveal the crux was a press still counts as on it: a second tap lands a little off the first; the picture's link and the tick above it have gone up with the page */
 const NEAR = 16;
+function atMovedSpot(spot: MovedSpot | null, e: MouseEvent) {
+  return e.detail > 0 && !!spot && scrollX === spot.x && scrollY === spot.y &&
+    e.clientX >= spot.left - NEAR && e.clientX <= spot.right + NEAR &&
+    e.clientY >= spot.top - NEAR && e.clientY <= spot.bottom + NEAR;
+}
+
+/** Show the answer on a short screen. Leave focus on Rate and never
+ * pull someone back from the article after a slow calculation. */
+function showAnswer(p: Places) {
+  const button = p.box.form?.querySelector('button[type=submit]');
+  if (!button) return;
+  const was = button.getBoundingClientRect();
+  const bottom = window.visualViewport?.height ?? innerHeight;
+  if (was.bottom <= 0 || was.top >= bottom || p.result.getBoundingClientRect().bottom <= bottom) return;
+  const y = scrollY;
+  p.result.scrollIntoView({ block: 'nearest' });
+  if (scrollY !== y) {
+    rateSpot = { left: was.left, top: was.top, right: was.right, bottom: was.bottom, x: scrollX, y: scrollY };
+    ratePress.at = performance.now();
+    ratePress.count = 0;
+  }
+}
 /** the puzzle whose result shows, or is being worked out; '' for none */
 let shown = '';
 let watching = false;
@@ -247,6 +272,7 @@ function showDay(p: Places, t: PageTranslator, words: PageWords): void {
   p.result.hidden = false;
   // said once, as a rating is
   p.said.textContent = why;
+  showAnswer(p);
 }
 
 /**
@@ -268,37 +294,15 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
         clear(p);
       }
     });
-    // Reveal the crux gives way, and Play this puzzle slides into its
-    // place (the crux's sentence, with its link, opens under it, and where
-    // that is below the screen the page scrolls to it, sliding the page's
-    // own links under the pointer or the finger): the second click of a
-    // double click, or the second tap of a double tap, does nothing a
-    // moment later, rather than leave the page before the crux is read: in
-    // Play's row and the crux, any press; and where the page scrolled
-    // itself, a pointer's press on or near where Reveal was on the screen
-    // (cruxSpot), whether Reveal was pressed there or by a key, and a
-    // second tap a little off the first. A press elsewhere, the picture's
-    // link and the tick among them, or after the visitor has scrolled the
-    // page themselves, is meant, and answers at once. Judged by when the
-    // browser took each press, so a busy phone that handles the second
-    // late is not fooled, and the rest of a double click the visitor's
-    // system counts as one does nothing too
+    // A second tap must not activate an action that was scrolled into
+    // the place of Rate or Reveal. Keyboard presses keep their own focus.
     document.addEventListener(
       'click',
       (e) => {
         const inPlace = e.target instanceof Element && !!e.target.closest('.rated-more, .rated-crux');
-        const spot = cruxSpot;
-        const slidUnder =
-          e.detail > 0 &&
-          !!spot &&
-          scrollX === spot.x &&
-          scrollY === spot.y &&
-          e.clientX >= spot.left - NEAR &&
-          e.clientX <= spot.right + NEAR &&
-          e.clientY >= spot.top - NEAR &&
-          e.clientY <= spot.bottom + NEAR;
-        if (!inPlace && !slidUnder) return;
-        if (!secondHalf(cruxPress, e)) return;
+        const afterRate = atMovedSpot(rateSpot, e) && secondHalf(ratePress, e);
+        const afterReveal = (inPlace || atMovedSpot(cruxSpot, e)) && secondHalf(cruxPress, e);
+        if (!afterRate && !afterReveal) return;
         e.preventDefault();
         e.stopPropagation();
       },
@@ -326,7 +330,9 @@ export function rate(form: HTMLFormElement, words: PageWords): void {
   // "Rating…", only once the engine is slow enough for it to be read
   const slow = setTimeout(() => {
     if (n !== latest) return;
-    p.result.replaceChildren(el('p', 'rated-wait', softHyphens(t('Rating…'))));
+    const wait = el('p', 'rated-wait', softHyphens(t('Rating…')));
+    wait.setAttribute('role', 'status');
+    p.result.replaceChildren(wait);
     p.result.setAttribute('aria-busy', 'true');
     p.result.hidden = false;
   }, RATING_SAY);
@@ -436,7 +442,7 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
     timer = setTimeout(ready, SAVED_FOR);
   };
   save.addEventListener('click', () => {
-    if (held || !made || made.site !== tick.checked) return;
+    if (!save.isConnected || held || !made || made.site !== tick.checked || !shown || keyOf(p.box.value) !== shown) return;
     if (!sheet) return after(saveFile(made.file));
     held = true;
     void sendFile(made.file).then((outcome) => {
@@ -468,20 +474,22 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
       crux.replaceChildren(before, link, after);
       crux.hidden = false;
       reveal.remove();
-      crux.focus();
+      crux.focus({ preventScroll: true });
+      crux.scrollIntoView({ block: 'nearest' });
       cruxSpot =
         scrollX !== from.x || scrollY !== from.y ? { left: was.left, top: was.top, right: was.right, bottom: was.bottom, x: scrollX, y: scrollY } : null;
     });
     more.append(reveal, ' ');
   }
-  const play = el('a', 'rated-play', t('Play this puzzle in sudokUI'));
+  const play = el('a', 'rated-play', t('Play this puzzle'));
   play.href = `${words.app}#p=${puzzle}`;
-  more.append(play);
+  more.prepend(play);
 
-  p.result.replaceChildren(gauge, figure, actions, more, crux);
+  p.result.replaceChildren(gauge, figure, more, crux, actions);
   p.result.hidden = false;
   // said once, from the page's quiet region
   p.said.textContent = line;
+  showAnswer(p);
   countRated(puzzle, level);
 }
 
