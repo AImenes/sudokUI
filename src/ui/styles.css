@@ -8048,7 +8048,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   flex: none;
 }
 
-/* a new version waiting, or a crash: never a blank page */
+/* a new version waiting, or a crash: never a blank page. Only a question
+   stands here (App.tsx, UpdateBar); "ready to play offline" is the toast's */
 .update-bar {
   position: fixed;
   left: 50%;
@@ -8065,6 +8066,10 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   font-size: 13.5px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   z-index: 61;
+  /* as wide as its words need, up to the cap, as the toast is: centred by
+     translate, its width would otherwise shrink to the room right of the
+     middle, and on a 320 px phone stand as a 160 px column */
+  width: max-content;
   max-width: min(92vw, 560px);
 }
 

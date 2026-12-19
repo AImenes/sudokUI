@@ -3620,15 +3620,15 @@ test.describe('a first visit', () => {
     await expect(won.getByRole('button', { name: 'Today’s daily' })).toHaveCount(0);
   });
 
-  test('"ready to play offline" waits while a dialog is open, and shows once it is closed', async ({ page }) => {
-    // on a 320 px phone the bar covered the win screen's buttons
+  test('"ready to play offline" waits while a dialog is open, and the toast says it once it is closed', async ({ page }) => {
+    // on a 320 px phone the update bar it once stood in covered the win screen's buttons
     await page.setViewportSize({ width: 320, height: 640 });
-    // whether the bar was ever on the page while a dialog was
+    // whether the line was ever on the page while a dialog was
     await page.addInitScript(() => {
-      (window as any).__barOverDialog = false;
+      (window as any).__lineOverDialog = false;
       new MutationObserver(() => {
-        if (document.querySelector('.update-bar') && document.querySelector('[role=dialog]')) (window as any).__barOverDialog = true;
-      }).observe(document, { subtree: true, childList: true });
+        if (document.querySelector('.toast')?.textContent?.includes('ready to play offline') && document.querySelector('[role=dialog]')) (window as any).__lineOverDialog = true;
+      }).observe(document, { subtree: true, childList: true, characterData: true });
     });
     await page.clock.install({ time: new Date('2026-10-15T12:00:00') });
     await page.goto('/');
@@ -3639,11 +3639,21 @@ test.describe('a first visit', () => {
     // the service worker is in: the app is ready offline, and says nothing over the dialog
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await page.waitForTimeout(1500);
-    expect(await page.locator('.update-bar').count()).toBe(0);
+    await expect(page.locator('.toast')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(settings).toHaveCount(0);
-    await expect(page.locator('.update-bar')).toContainText('sudokUI is ready to play offline.');
-    expect(await page.evaluate(() => (window as any).__barOverDialog)).toBe(false);
+    // the toast says it, in the live region that is always there, and never as a bar that takes a touch
+    const toast = page.locator('.toast');
+    await expect(toast).toHaveText('sudokUI is ready to play offline.');
+    await expect(toast).toHaveAttribute('aria-live', 'polite');
+    await expect(toast).toHaveCSS('pointer-events', 'none');
+    await expect(page.locator('.update-bar')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__lineOverDialog)).toBe(false);
+    // said for its time, it goes, and is not said again
+    await page.clock.runFor(4000);
+    await expect(toast).toHaveCount(0);
+    await page.clock.runFor(10_000);
+    await expect(page.locator('.toast')).toHaveCount(0);
   });
 
   test('a returning player, with scrolling over the board on only because it was the default, gets it off once', async ({ page }) => {

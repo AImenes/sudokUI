@@ -514,7 +514,9 @@ from `src/main.tsx`, so a deploy never replaces a running tab until the
 player reloads), a lazily loaded file that cannot be fetched (Vite's
 `vite:preloadError`: a deploy took it, or a first visit, which no service
 worker controls yet, went offline), offline readiness. The update bar in
-App shows it. Its Reload (`reloadIntoLatest`) saves the game, clock
+App shows the two that need an answer, a new build and a file that could
+not load; offline readiness, which needs none, the toast says (below).
+Its Reload (`reloadIntoLatest`) saves the game, clock
 included (from the page that plays; a view writes nothing), then asks a
 waiting worker to take over and reloads once it has,
 or reloads at once when none is waiting. Every page that offered the
@@ -783,8 +785,20 @@ none of the player's work.
   again, so the same words said again (Back to it pressed twice) are
   heard again. It is empty while the page is hidden and fades only once
   it can be seen, so a notice that came while hidden is told when the
-  page is shown. While the update bar is up the toast stands above it, so
-  neither covers the other. A toast that would cover a number key the
+  page is shown. A first visit's "ready to play offline" (the service
+  worker installed, `appStatus.offlineReady`) is said by the toast too,
+  once, for a toast's time (`offlineUp` in App): play comes first, so it
+  waits while a notice of the game is up (in December the door's, which
+  a first visit opens with), a dialog is open, a new build asks for a
+  reload or the page is hidden, and a notice or dialog that comes while
+  it is up takes its place, the line coming back after for its full
+  time. Until 1.2.1 it stood in the update bar, which takes touches: on
+  a 320 x 568 phone it lay over the lower part of the digits 3 to 7 (in
+  Spanish and French their centres) and over Redo, Erase and Swap, and a
+  tap there was lost (an outside review found it;
+  tests/e2e/offlineLine.spec.ts). While the update bar is up the toast
+  stands above it, so neither covers the other; the bar is as wide as its
+  words need, up to its cap, as the toast is. A toast that would cover a number key the
   player can see (on a short phone the keys stand at the foot of the
   screen, where the toast does) moves above the keys, or below them where
   only there is room, and keeps clear as the page scrolls

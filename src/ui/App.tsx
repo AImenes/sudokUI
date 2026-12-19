@@ -140,16 +140,14 @@ function proofText(p: Proof, t: Translator): string {
 
 /** a new version waiting, or a file that could not load (offline in a
  *  first visit, or a deploy took it): the player decides when to reload;
- *  the game is saved either way. The first visit's "ready to play
- *  offline" waits while a toast is up (`toastUp`): the two stacked at the
- *  foot of a laptop's screen put the toast over the board's last row, and
- *  a first visit in December opens with the door's toast. It waits too
- *  while a dialog is open (`dialogUp`): on a 320 px phone it covered the
- *  win screen's buttons */
-function UpdateBar({ toastUp = false, dialogUp = false }: { toastUp?: boolean; dialogUp?: boolean }) {
+ *  the game is saved either way. Only a question that needs an answer
+ *  stands here: the first visit's "ready to play offline", which needs
+ *  none, is said by the toast (App, `offlineUp`), which lets every touch
+ *  through to the keys under it. Until 1.2.1 it stood here, and a tap on
+ *  a number key under it was lost */
+function UpdateBar() {
   const updateReady = useAppStatus((s) => s.updateReady);
   const reason = useAppStatus((s) => s.reason);
-  const offlineReady = useAppStatus((s) => s.offlineReady);
   const reload = useAppStatus((s) => s.reload);
   const dismiss = useAppStatus((s) => s.dismiss);
   const t = useT();
@@ -157,12 +155,10 @@ function UpdateBar({ toastUp = false, dialogUp = false }: { toastUp?: boolean; d
   // up, the toast stands above it (styles.css, --update-bar-h), so a line
   // saying which game went is never under it
   const bar = useRef<HTMLDivElement>(null);
-  const held = offlineReady && !updateReady && (toastUp || dialogUp);
-  const shown = updateReady || (offlineReady && !held);
   useLayoutEffect(() => {
     const el = bar.current;
     const root = document.documentElement.style;
-    if (!shown || !el) return void root.removeProperty('--update-bar-h');
+    if (!updateReady || !el) return void root.removeProperty('--update-bar-h');
     const measure = () => root.setProperty('--update-bar-h', `${el.offsetHeight}px`);
     measure();
     const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
@@ -171,41 +167,23 @@ function UpdateBar({ toastUp = false, dialogUp = false }: { toastUp?: boolean; d
       seen?.disconnect();
       root.removeProperty('--update-bar-h');
     };
-  }, [shown, updateReady]);
-  // the offline note is good news, not a decision: it goes by itself
-  useEffect(() => {
-    if (!offlineReady || updateReady || held) return;
-    const id = setTimeout(dismiss, 6000);
-    return () => clearTimeout(id);
-  }, [offlineReady, updateReady, held, dismiss]);
-  if (updateReady) {
-    return (
-      <div className="update-bar" role="status" ref={bar}>
-        <span>
-          {t(
-            reason === 'chunk'
-              ? 'A part of sudokUI could not load. Reload to continue; your game is saved.'
-              : 'A new version of sudokUI is ready. Reload when it suits you; your game is saved.'
-          )}
-        </span>
-        <button onClick={reload}>{t('Reload')}</button>
-        <button className="ghost" onClick={dismiss}>
-          {t('Later')}
-        </button>
-      </div>
-    );
-  }
-  if (offlineReady && !held) {
-    return (
-      <div className="update-bar" role="status" ref={bar}>
-        <span>{t('sudokUI is ready to play offline.')}</span>
-        <button className="ghost" onClick={dismiss}>
-          OK
-        </button>
-      </div>
-    );
-  }
-  return null;
+  }, [updateReady]);
+  if (!updateReady) return null;
+  return (
+    <div className="update-bar" role="status" ref={bar}>
+      <span>
+        {t(
+          reason === 'chunk'
+            ? 'A part of sudokUI could not load. Reload to continue; your game is saved.'
+            : 'A new version of sudokUI is ready. Reload when it suits you; your game is saved.'
+        )}
+      </span>
+      <button onClick={reload}>{t('Reload')}</button>
+      <button className="ghost" onClick={dismiss}>
+        {t('Later')}
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -944,13 +922,32 @@ export default function App() {
   // toasts fade a few seconds after they can be seen: one that came while
   // the page was hidden waits until it is shown. Each notice is timed from
   // when it came (noticeId), the same words said again too
-  const toast = [notice, letGo].filter(Boolean).join(' ');
+  const gameToast = [notice, letGo].filter(Boolean).join(' ');
   useEffect(() => {
-    if (!toast || away) return;
+    if (!gameToast || away) return;
     // long notices stay long enough to be read
-    const id = setTimeout(clearNotice, Math.max(3500, toast.length * 70));
+    const id = setTimeout(clearNotice, Math.max(3500, gameToast.length * 70));
     return () => clearTimeout(id);
-  }, [toast, noticeId, away, clearNotice]);
+  }, [gameToast, noticeId, away, clearNotice]);
+
+  // a first visit's "ready to play offline" (the service worker's, main.tsx)
+  // is said once by the toast, as any notice is: it lets every touch through
+  // and stands clear of the keys. Play comes first: it waits while a notice
+  // of the game is up (in December the door's, which a first visit opens
+  // with), a dialog is open, a new version asks for a reload, or the page is
+  // hidden, and a notice or dialog that comes while it is up takes its place
+  // and it comes back after, as the update bar's line did. Said for its
+  // time, it is done
+  const dialogUp =
+    (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!contractPrompt && !resting);
+  const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !gameToast && !away && !dialogUp;
+  const offlineLine = t('sudokUI is ready to play offline.');
+  const toast = gameToast || (offlineUp ? offlineLine : '');
+  useEffect(() => {
+    if (!offlineUp) return;
+    const id = setTimeout(useAppStatus.getState().offlineSaid, Math.max(3500, offlineLine.length * 70));
+    return () => clearTimeout(id);
+  }, [offlineUp, offlineLine]);
 
   // a toast never hides a number key the player can see: on a short phone
   // the keys stand at the foot of the screen, where the toast does, and
@@ -1877,10 +1874,7 @@ export default function App() {
         )}
         {/* once, for a player whose device speaks German or French and who plays in another language (src/ui/LangNews.tsx) */}
         <LangNews blocked={dialog !== 'none' || !!genState || (won && !victoryDismissed) || !!contractPrompt} />
-        <UpdateBar
-          toastUp={!!toast && !away}
-          dialogUp={(dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!contractPrompt && !resting)}
-        />
+        <UpdateBar />
         {/* one live region, always there, so a screen reader hears each
             notice as its words come in; empty while the page is hidden, so
             what came then is said when it is shown. Its words are drawn
@@ -1888,10 +1882,10 @@ export default function App() {
             said again (Back to it pressed twice) are heard again */}
         <div ref={toastBox} className={toast && !away ? 'toast' : 'toast-idle'} role="status" aria-live="polite">
           {toast && !away && (
-            <React.Fragment key={noticeId}>
+            <React.Fragment key={gameToast ? noticeId : 'offline'}>
               {/* a notice and the let-go line are two sentences, each
                   ended, so a screen reader reads them as two */}
-              {notice && letGo ? ended(notice) : notice}
+              {gameToast ? (notice && letGo ? ended(notice) : notice) : toast}
               {notice && letGo ? ' ' : null}
               {letGo && <span className={notice ? 'toast-line' : undefined}>{notice ? ended(letGo) : letGo}</span>}
             </React.Fragment>

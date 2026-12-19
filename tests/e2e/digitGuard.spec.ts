@@ -155,9 +155,7 @@ for (const [width, height, name] of [
   [360, 560, 'a small Android phone in its browser']
 ] as const)
   test.describe(`${name}, ${width} x ${height}`, () => {
-    // no service worker: its "ready to play offline" bar would take the
-    // foot of the screen, over the keys, once the toast had gone
-    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 
     test('the notice stands clear of the number keys it says to hold, and of the cells selected, and keeps clear as the page scrolls', async ({ page }) => {
       await open(page);

@@ -24,10 +24,6 @@ async function open(page: Page, path = '/') {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`${path}#p=${EASY}`);
   await expect(page.locator('svg.board')).toBeVisible();
-  // "ready to play offline" lies over the foot of a phone's screen for its seconds: put away, as a player does
-  const ok = page.locator('.update-bar button');
-  if (await ok.isVisible().catch(() => false)) await ok.click();
-  await expect(page.locator('.update-bar')).toHaveCount(0);
 }
 
 const cellBox = async (page: Page, cell: number) => {
