@@ -95,6 +95,9 @@ stocks the Easy pool it stumbled over. An urgent request, from a waiting
 player, has a worker of its own, rates only as far as its target and
 serves seeds first. A search for a rating (New game's "Aim for a
 rating", docs/new-game.md) runs there too, its candidates rated in full.
+A puzzle to be rated (Import's preview and every load that needs a fresh
+rating: docs/import.md, Load and the worker) has a third worker, which
+does nothing else, so New game never waits behind a rating.
 
 ## State (`src/state/`) — zustand stores
 
