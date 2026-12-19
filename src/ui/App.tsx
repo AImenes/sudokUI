@@ -1408,7 +1408,19 @@ export default function App() {
           </div>
         </header>
 
-        <main className="layout">
+        <main
+          className="layout"
+          onTouchEnd={(e) => {
+            // Pointerup can solve the board before the browser synthesizes
+            // its click. That click can land on a brand new result button
+            // (including Share). Cancel only the finishing touch, whether
+            // a digit key or a cell with a digit armed. The result dialog
+            // sits outside main, so its own first tap works immediately.
+            if (e.cancelable && useGame.getState().won && e.target instanceof Element && e.target.closest('.num-btn, svg.board')) {
+              e.preventDefault();
+            }
+          }}
+        >
           <div className="board-col">
             <Grid cursor={selection === keySelection && selection.length > 1 ? selection[selection.length - 1] : undefined} />
             <SetTracker />
