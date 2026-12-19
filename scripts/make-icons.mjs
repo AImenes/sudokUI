@@ -2,6 +2,7 @@
 // The two SVGs also serve as the masks in the app. Everything else is an export.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { iconStudies, iconSurface } from './brandIcons.mjs';
 import { PNG } from 'pngjs';
 import { chromium } from '@playwright/test';
 
@@ -77,6 +78,15 @@ try {
     save(`${root}/svg/app-${colour}.svg`, tile);
     await png(`${root}/png/app-${colour}.png`, tile, 1024);
     await png(`${root}/png/avatar-${colour}.png`, icon(bg, fg, { scale: 0.66 }), 800);
+  }
+  // Alternate launcher and editorial icons never enter the game bundle.
+  for (const entry of iconStudies(mark)) {
+    const dir = `${root}/icons/${entry.id}`;
+    for (const [kind, widths] of [['app', [1024, 180, 64]], ['maskable', [512]], ['small', [32, 16]]]) {
+      const master = svg(100, 100, iconSurface(entry, kind));
+      save(`${dir}/${kind}.svg`, master);
+      for (const width of widths) await png(`${dir}/${kind}-${width}.png`, master, width);
+    }
   }
 } finally {
   await browser.close();

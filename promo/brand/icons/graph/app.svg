@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="sudokUI">
+<rect width="100" height="100" fill="#d5decf"/>
+<path stroke="#576959" stroke-opacity="0.26" stroke-width="0.32" d="M0 11.11111111111111H100M11.11111111111111 0V100"/>
+<path stroke="#576959" stroke-opacity="0.26" stroke-width="0.32" d="M0 22.22222222222222H100M22.22222222222222 0V100"/>
+<path stroke="#576959" stroke-opacity="0.44" stroke-width="0.64" d="M0 33.333333333333336H100M33.333333333333336 0V100"/>
+<path stroke="#576959" stroke-opacity="0.26" stroke-width="0.32" d="M0 44.44444444444444H100M44.44444444444444 0V100"/>
+<path stroke="#576959" stroke-opacity="0.26" stroke-width="0.32" d="M0 55.55555555555556H100M55.55555555555556 0V100"/>
+<path stroke="#576959" stroke-opacity="0.44" stroke-width="0.64" d="M0 66.66666666666667H100M66.66666666666667 0V100"/>
+<path stroke="#576959" stroke-opacity="0.26" stroke-width="0.32" d="M0 77.77777777777777H100M77.77777777777777 0V100"/>
+<path stroke="#576959" stroke-opacity="0.26" stroke-width="0.32" d="M0 88.88888888888889H100M88.88888888888889 0V100"/>
+<g transform="translate(14.000000000000002 14.000000000000002) scale(0.72)"><g transform="translate(-18.235 -18.235) scale(1.3647)" fill="#254638">
+    <path d="M60 16H36C9 16 9 58 36 58H39L55 42H36C29 42 29 32 36 32H60Z"/>
+    <path transform="rotate(180 50 50)" d="M60 16H36C9 16 9 58 36 58H39L55 42H36C29 42 29 32 36 32H60Z"/>
+    <rect x="68" y="16" width="16" height="16" rx="4"/>
+    <rect x="16" y="68" width="16" height="16" rx="4"/>
+  </g></g>
+</svg>

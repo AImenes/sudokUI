@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="sudokUI">
+<rect width="100" height="100" fill="#36474d"/>
+
+<g transform="translate(22.499999999999996 22.499999999999996) scale(0.55)"><g transform="translate(-18.235 -18.235) scale(1.3647)" fill="none" stroke="#e1e6dd" stroke-linejoin="round" stroke-width="2.5">
+    <path d="M60 16H36C9 16 9 58 36 58H39L55 42H36C29 42 29 32 36 32H60Z"/>
+    <path transform="rotate(180 50 50)" d="M60 16H36C9 16 9 58 36 58H39L55 42H36C29 42 29 32 36 32H60Z"/>
+    <rect fill="#e6c382" stroke="none" x="68" y="16" width="16" height="16" rx="4"/>
+    <rect fill="#e6c382" stroke="none" x="16" y="68" width="16" height="16" rx="4"/>
+  </g></g>
+</svg>

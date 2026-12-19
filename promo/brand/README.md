@@ -19,12 +19,28 @@ The [vector set](svg) has five single-colour versions of the mark, name, horizon
 
 The 30 clues form the S. Normal Sudoku rules apply. The poster QR opens [that puzzle](https://sudokui.app/p/..9347.1..24......57........4627......75.46......6914........75......89..9.1254../) in the poster's language. Leave the white space around the code intact.
 
+## Home screens and tabs
+
+![Six icon treatments at launcher, desktop and tab sizes](art/icons.png)
+
+| Drawing | Where to use it |
+| --- | --- |
+| [Charcoal](icons/charcoal) | The installed app and everyday product artwork |
+| [Ivory](icons/ivory) | Reversed launcher on dark desktops |
+| [Graph](icons/graph) | Pencil and paper work, with a nine by nine grid |
+| [Terminal](icons/terminal) | A hand-drawn pixel version for developers |
+| [Press](icons/press) | Two offset inks for posters and stickers |
+| [Draft](icons/draft) | A technical outline for diagrams and video titles |
+
+Use the square `app` master for platforms that apply their own corner radius. Use `maskable` for circular or adaptive crops. The `small` files simplify the fine details. Each folder includes editable SVGs and PNG exports from 16 to 1024 pixels. These are media assets. The installed app always uses the core Charcoal drawing. The browser tab uses a separate transparent mark that follows the browser's colour scheme.
+
 ## Rebuild
 
 From the repository root after `npm ci`, use Playwright's Chromium or set `PW_CHROMIUM` to a local Chromium executable.
 
 ```sh
 node scripts/make-icons.mjs
+node scripts/icon-sheet.mjs
 npx vite-node scripts/og-card.ts
 npx vite-node scripts/og-share-cards.ts
 ```
