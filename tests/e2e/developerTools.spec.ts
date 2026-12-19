@@ -1,0 +1,112 @@
+import { expect, test, type Page } from '@playwright/test';
+import { FIRST_PUZZLE } from '../../src/content/firstPuzzle';
+import { gameOnBoard } from './ready';
+
+async function open(page: Page, prefs: Record<string, boolean> = {}) {
+  await page.addInitScript((settings) => {
+    localStorage.setItem('sudokui-welcomed', '1');
+    if (!localStorage.getItem('sudokui-settings-v1')) {
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { lang: 'en', dontCount: true, ...settings }, version: 3 }));
+    }
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (data: any, ...args: any[]) {
+      if (data.kind === 'developerRating') sessionStorage.setItem('compared', data.puzzle);
+      if (data.profile) sessionStorage.setItem('profiled', 'yes');
+      return Reflect.apply(send, this, [data, ...args]);
+    };
+  }, prefs);
+  await page.goto('/#p=' + FIRST_PUZZLE.puzzle);
+  await gameOnBoard(page, FIRST_PUZZLE.puzzle);
+}
+
+async function advanced(page: Page) {
+  await page.locator('.topbar .gear').click();
+  await page.locator('[data-section="data"]').click();
+  const dev = page.locator('.dev-tools');
+  await expect(dev).not.toHaveAttribute('open');
+  await dev.locator('summary').click();
+  return dev.getByRole('switch');
+}
+
+test('developer mode and the comparison are separate opt-ins, remembered locally and gated together', async ({ page }) => {
+  await open(page);
+  const dev = page.locator('.dev-button');
+  const compared = () => page.evaluate(() => sessionStorage.getItem('compared'));
+  await expect(dev).toHaveCount(0);
+  expect(await compared()).toBeNull();
+  const switches = await advanced(page);
+  await expect(switches).toHaveCount(1);
+  await switches.first().click();
+  await expect(switches).toHaveCount(2);
+  await page.locator('.pref-done').click();
+  await dev.click();
+  await expect(page.locator('.dev-dialog')).toContainText('30 / 81');
+  await expect(page.locator('.dev-dialog')).toContainText('Not measured');
+  await expect(page.locator('.dev-comparison')).toHaveCount(0);
+  expect(await compared()).toBeNull();
+  await page.keyboard.press('Escape');
+
+  await (await advanced(page)).nth(1).click();
+  await page.locator('.pref-done').click();
+  await expect(dev).toContainText('sudokUI 214 (dev)');
+  expect(await compared()).toBe(FIRST_PUZZLE.puzzle);
+  await expect(page.locator('.topbar .score-btn strong')).toHaveText('234');
+  await dev.click();
+  await expect(page.locator('.dev-delta b')).toHaveText('-20');
+  await expect(page.locator('.dev-dialog dd').nth(2)).toHaveText('51');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(dev).toContainText('214');
+  await (await advanced(page)).first().click();
+  await expect(switches).toHaveCount(1);
+  await page.locator('.pref-done').click();
+  await expect(dev).toHaveCount(0);
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await gameOnBoard(page);
+  await page.locator('.topbar .level-chip').click();
+  await page.locator('.level-row[data-level="Easy"]').click();
+  await expect(page.locator('.new-dialog')).toHaveCount(0);
+  await expect(dev).toHaveCount(0);
+  expect(await compared()).toBeNull();
+  expect(await page.evaluate(() => sessionStorage.getItem('profiled'))).toBeNull();
+});
+
+test('developer details stay out of hidden and Surprise games', async ({ page }) => {
+  await open(page, { developerMode: true, showDevRating: true, hideRating: true });
+  const dev = page.locator('.dev-button');
+  await expect(page.locator('.topbar .hidden-rating')).toBeVisible();
+  await expect(dev).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem('compared'))).toBeNull();
+  await page.locator('.topbar .gear').click();
+  await page.locator('[data-section="playing"]').click();
+  await page.getByRole('switch', { name: /^Hide difficulty while playing/ }).click();
+  await page.locator('.pref-done').click();
+  await expect(dev).toContainText('214');
+  await page.locator('.topbar .level-chip').click();
+  await page.evaluate(() => {
+    sessionStorage.removeItem('compared');
+    const random = Math.random;
+    Math.random = () => { Math.random = random; return 0; };
+  });
+  await page.getByRole('button', { name: 'Surprise me' }).click();
+  await expect(page.locator('.topbar .hidden-rating')).toBeVisible({ timeout: 20000 });
+  await expect(dev).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem('compared'))).toBeNull();
+});
+
+test('developer header fits on a phone and shows worker time only for a measured board', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, { developerMode: true, showDevRating: true });
+  const dev = page.locator('.dev-button');
+  await expect(dev).toContainText('214');
+  await page.locator('.topbar .level-chip').click();
+  await page.locator('.level-row[data-level="Easy"]').click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info.generation?.ms),
+    { timeout: 20000 }).toBeGreaterThanOrEqual(0);
+  await dev.click();
+  await expect(page.locator('.dev-dialog dd').nth(1)).toHaveText(/[\d.]+ ms/);
+  for (const selector of ['.topbar', '.game-meta', '.dev-dialog']) {
+    expect(await page.locator(selector).evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});

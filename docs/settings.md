@@ -83,6 +83,28 @@ determines the pattern, including for hidden difficulties once revealed.
 Smoothened uses smaller sparks and a quieter palette. The finish card and
 all its controls work throughout the animation.
 
+## Developer tools
+
+At the bottom of **Data and Privacy**, open **Advanced** and turn on
+**Developer mode**. A code button in the game header shows the original
+given count and any local timing for this puzzle. **Show sudokUI rating**
+is a separate switch inside Developer mode. Both switches start off.
+Turning off Developer mode hides the tools and stops comparisons.
+Hidden difficulty, Surprise games and manual entry also hide the button.
+
+The experimental number comes from the full sudokUI solve of the original
+givens, independent of pencil marks, player entries and hint preferences.
+The difference is sudokUI minus HoDoKu. A dash means the worker could
+not return a complete logical solve. HoDoKu still determines difficulty,
+records, shares and exports. No diagnostic data is sent.
+
+Generation time covers the worker making and rating this one candidate.
+It excludes rejected attempts, waiting in the pool and drawing the board.
+A transformed seed has its own label. The local pool and saved game retain
+this timing when available. An import, a published puzzle or an older
+entry without a measurement shows **Not measured**. The separate sudokUI
+rating time measures a new comparison in its own worker.
+
 ## Project links
 
 **Install app** is the first item in Settings and is also available in Help.

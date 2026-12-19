@@ -32,6 +32,7 @@ import type { CellDigit } from '../engine/steps';
 import { Level, Tech, TECHS, SOLVE_ORDER, hintOrder, asLevel } from '../engine/ratings';
 import { useSettings } from './settings';
 import type { MarkLayer } from './settings';
+import type { GenerationTiming } from '../engine/worker';
 import { useStats } from './stats';
 import type { GameTally } from './stats';
 import { useTelemetry, type PlayKind } from './telemetry';
@@ -555,6 +556,8 @@ export function shownRating(info: Pick<GameInfo, 'score' | 'level'>): ShownRatin
 }
 
 export interface GameInfo {
+  /** Worker time when measured locally in Developer mode. */
+  generation?: GenerationTiming;
   puzzle: string;
   solution: string;
   score: number;
@@ -1144,7 +1147,7 @@ interface GameStore {
    *  trainer is closed. Each history step keeps it (Snapshot), and the
    *  save too, so a reload closes the trainer as Done does */
   chainHandover: ChainHandover | null;
-  startGame: (puzzle: string, score: number, level: Level, practiceTech?: Tech | null, dailyKey?: string) => void;
+  startGame: (puzzle: string, score: number, level: Level, practiceTech?: Tech | null, dailyKey?: string, generation?: GenerationTiming) => void;
   /**
    * A position pasted as text (src/content/textGrid.ts): the puzzle is its
    * givens, checked and rated as every import is; digits the text marks as
@@ -1567,7 +1570,7 @@ export const useGame = create<GameStore>()(
       chainGoal: null,
       chainSuggest: false,
       chainHandover: null,
-      startGame: (puzzle, score, level, practiceTech = null, dailyKey) => {
+      startGame: (puzzle, score, level, practiceTech = null, dailyKey, generation) => {
         // a puzzle string may write its empty cells as zeros; the app
         // writes dots, everywhere, so the same puzzle always compares equal
         puzzle = puzzle.replace(/0/g, '.');
@@ -1625,6 +1628,7 @@ export const useGame = create<GameStore>()(
             level,
             practiceTech,
             ...(dailyKey ? { dailyKey } : {}),
+            ...(generation && useSettings.getState().developerMode ? { generation } : {}),
             // the app's own digits, strikes and candidates are not the
             // player's work: only what differs from them is (workOf)
             ...(fastForward ? { opening: encodePosition(cells, true) } : {})
@@ -1708,7 +1712,7 @@ export const useGame = create<GameStore>()(
         }
         if (!s.info) return;
         const { challenge, dailyNo, fromLink, pastDailyHidden, adventYear, adventDoor, secret } = s.info;
-        get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey);
+        get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation);
         const t = translator();
         // a challenger's time (a share link's ?vs=) is still the one to
         // beat, a published daily is still that daily, and a puzzle from a

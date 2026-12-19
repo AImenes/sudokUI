@@ -6,6 +6,7 @@ import type { Move, Budget } from '../engine/justify';
 import type { Step } from '../engine/steps';
 import type { PoolEntry, Previewed, RateRequest, WorkerRequest, WorkerResponse } from '../engine/worker';
 import { play } from './play';
+import { useSettings } from './settings';
 import { Aim, gapOf } from '../engine/aim';
 
 // v13: the AIC filed with the Nice Loops (docs/rating-chains.md), which
@@ -231,7 +232,8 @@ export function requestPuzzle(
     };
     w.addEventListener('message', listener);
     forget = onDeath(w, () => settle(null));
-    w.postMessage((req.kind === 'aim' ? { id, ...req } : { id, urgent: !!opts.urgent, ...req }) satisfies WorkerRequest);
+    const profile = useSettings.getState().developerMode ? { profile: true } : {};
+    w.postMessage((req.kind === 'aim' ? { id, ...profile, ...req } : { id, urgent: !!opts.urgent, ...profile, ...req }) satisfies WorkerRequest);
     cancelFn = () => {
       if (settled) return;
       try {

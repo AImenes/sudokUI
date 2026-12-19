@@ -7,7 +7,8 @@
  * target holds; seeds do not count as attempts.
  */
 import { describe, it, expect } from 'vitest';
-import { serve, serveJustify, WorkerResponse, PoolEntry } from '../src/engine/worker';
+import { developerRating, serve, serveJustify, WorkerResponse, PoolEntry } from '../src/engine/worker';
+import { FIRST_PUZZLE } from '../src/content/firstPuzzle';
 import { parseGrid } from '../src/engine/board';
 import { singleAt } from '../src/engine/justify';
 import { ratePuzzle } from '../src/engine/humanSolver';
@@ -32,6 +33,28 @@ const answer = (out: WorkerResponse[]): PoolEntry => {
 };
 
 describe('generation worker', () => {
+  it('returns only the full sudokUI score, step count and elapsed time when requested', () => {
+    const result = developerRating(FIRST_PUZZLE.puzzle)!;
+    expect(Object.keys(result).sort()).toEqual(['ms', 'score', 'steps']);
+    expect(result.score).toBe(214);
+    expect(result.steps).toBeGreaterThan(0);
+    expect(result.ms).toBeGreaterThanOrEqual(0);
+    expect(FIRST_PUZZLE.score).toBe(234);
+    expect(developerRating('1'.repeat(81))).toBeNull();
+  });
+
+  it('keeps timing opt-in and distinguishes transformed seeds from generated boards', () => {
+    const req = { id: 101, kind: 'level', level: 'Easy', urgent: true } as const;
+    const seeded = { ...req, seeds: [FIRST_PUZZLE.puzzle] };
+    expect(answer(run(seeded))).not.toHaveProperty('generation');
+    const transformed = answer(run({ ...seeded, profile: true }));
+    expect(transformed.generation?.seeded).toBe(true);
+    expect(transformed.generation?.ms).toBeGreaterThanOrEqual(0);
+    const fresh = answer(run({ ...req, profile: true }));
+    expect(fresh.generation?.seeded).toBe(false);
+    expect(fresh.generation?.ms).toBeGreaterThanOrEqual(0);
+  });
+
   it('reports the answer once, as done, and the rest as candidates', () => {
     const out = run({ id: 1, kind: 'level', level: 'Medium', urgent: true, maxAttempts: 400 });
     const entry = answer(out);

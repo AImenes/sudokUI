@@ -208,6 +208,9 @@ interface Settings extends ThemeState, Appearance {
    *  season, or the device's light or dark (shownTheme gives the look) */
   theme: ThemeChoice;
   showGauge: boolean;
+  /** Local diagnostics. The solver comparison also needs its own opt-in. */
+  developerMode: boolean;
+  showDevRating: boolean;
   /** The non-seasonal choices to restore after applying a seasonal preset. */
   beforeWinter: Appearance | null;
   customAppearance: Profile | null;
@@ -351,6 +354,8 @@ export const useSettings = create<Settings>()(
       themeAutoYear: null,
       themeSeason: null,
       showGauge: false,
+      developerMode: false,
+      showDevRating: false,
       beforeWinter: null,
       customAppearance: null,
       winterCustom: null,

@@ -105,12 +105,12 @@ export async function warmSeededPools() {
   }
 }
 
-type FoundPuzzle = Pick<PoolEntry, 'puzzle' | 'score' | 'level'>;
+type FoundPuzzle = Pick<PoolEntry, 'puzzle' | 'score' | 'level' | 'generation'>;
 
 /** An S puzzle or a rating search result starts like any ordinary game. */
-export function startFound({ puzzle, score, level }: FoundPuzzle) {
+export function startFound({ puzzle, score, level, generation }: FoundPuzzle) {
   if (!play.acts()) return;
-  useGame.getState().startGame(puzzle, score, level, null);
+  useGame.getState().startGame(puzzle, score, level, null, undefined, generation);
 }
 
 export function useNewGame() {
@@ -130,9 +130,9 @@ export function useNewGame() {
     const key = poolKeyOf(req);
     // named in the player's language where it is shown (GeneratingDialog)
     const label: GenRequest = req;
-    const begin = ({ puzzle, score, level }: PoolEntry) => {
+    const begin = ({ puzzle, score, level, generation }: PoolEntry) => {
       const go = () => {
-        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null);
+        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null, undefined, generation);
         if (secret) useGame.getState().keepSecret();
       };
       if (setAside) useGame.getState().openOver(() => (go(), true));

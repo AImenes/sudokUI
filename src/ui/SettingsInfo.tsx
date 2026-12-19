@@ -169,6 +169,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   // December, the dialog open): the focus goes to the theme now chosen,
   // inside the dialog, not to the page behind it
   const [showHintOrder, setShowHintOrder] = React.useState(false);
+  const [advanced, setAdvanced] = React.useState(false);
   const choices = React.useRef<HTMLDivElement>(null);
   const hadChristmas = React.useRef(christmas);
   React.useLayoutEffect(() => {
@@ -619,6 +620,28 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
             {t('What is sent, exactly')}
           </a>
         </p>
+        <details className="pref-marks dev-tools" onToggle={e => setAdvanced(e.currentTarget.open)}>
+          <summary>{t('Advanced')}</summary>
+          {advanced && (
+            <>
+              <Toggle
+                label={t('Developer mode')}
+                hint={t('Show a button for local puzzle details and measure generation time.')}
+                value={s.developerMode}
+                onChange={v => s.set({ developerMode: v })}
+              />
+              {s.developerMode && (
+                <Toggle
+                  sub
+                  label={t('Show sudokUI rating')}
+                  hint={t('The comparison uses the original givens. HoDoKu remains the official rating.')}
+                  value={s.showDevRating}
+                  onChange={v => s.set({ showDevRating: v })}
+                />
+              )}
+            </>
+          )}
+        </details>
       </Group>
     </SettingsFrame>
   );

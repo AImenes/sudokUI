@@ -24,6 +24,7 @@ import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
 import { RatingGauge, useRatingFit } from './RatingGauge';
+import { DeveloperButton, DeveloperDialog, useDeveloperRating } from './DeveloperTools';
 import { useShownRating } from '../state/playerRating';
 import {
   useNewGame,
@@ -552,6 +553,8 @@ export default function App() {
   const { showGauge, showTimer, showPoodle, hideMarks, lang } = settings;
   // the difficulty is hidden by the setting, or for this game by its own mark (Surprise me: gameStore.ts, ratingHidden)
   const hideRating = useRatingHidden();
+  const devInfo = settings.developerMode && !hideRating && !custom ? info : null;
+  const devRating = useDeveloperRating(devInfo && settings.showDevRating ? devInfo.puzzle : undefined);
   // the player's own setting, apart from a game's own mark (Surprise me)
   const ownHideRating = useSettings((s) => s.hideRating);
   const t = useT();
@@ -608,8 +611,12 @@ export default function App() {
   const [dialog, setDialog] = useState<
     // Learn's two parts: the practice list ('practice', or 'record' to open
     // it at the record) and the guide ('learn')
-    'none' | 'new' | 'advent' | 'practice' | 'record' | 'io' | 'share' | 'shareHint' | 'settings' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
+    'none' | 'new' | 'advent' | 'practice' | 'record' | 'io' | 'share' | 'shareHint' | 'settings' | 'developer' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
   >('none');
+  // A settings change in another tab can disable a panel that is open here.
+  useEffect(() => {
+    if (dialog === 'developer' && !devInfo) setDialog('none');
+  }, [dialog, devInfo]);
   // the Import dialog, opened by a way in (Dialogs.tsx, ImportWay): New's
   // Paste tile says `paste`, and the clipboard is read here, on that very
   // press, since a browser hands it over only while it still counts the
@@ -1063,7 +1070,7 @@ export default function App() {
   /** the top bar's rating group: how much of the rating it has room for (RatingGauge.tsx) */
   const metaRef = useRef<HTMLDivElement>(null);
   // (a practice's state stands in the bar too, and is longer or shorter as it changes)
-  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, practiceStanding, practiceFinds, hideRating, showGauge, won, lang]);
+  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, practiceStanding, practiceFinds, hideRating, showGauge, won, lang, !!devInfo]);
 
   /** where a pointer landed on the page's empty space, until it lifts (emptySpace.ts) */
   const pageTap = useRef<Landing | null>(null);
@@ -1402,6 +1409,9 @@ export default function App() {
                   this bar is the one place always in sight */}
               {info.practiceTech && !custom && <PracticeState key={info.puzzle} standing={practiceStanding} finds={practiceFinds} className="practice-top" />}
             </div>
+          )}
+          {devInfo && (
+            <DeveloperButton rating={devRating} compare={settings.showDevRating} onOpen={() => setDialog('developer')} />
           )}
           <div className="topbar-right">
             {showTimer && <Timer />}
@@ -1813,6 +1823,9 @@ export default function App() {
               setDialog('none');
             }}
           />
+        )}
+        {dialog === 'developer' && devInfo && (
+          <DeveloperDialog info={devInfo} rating={devRating} compare={settings.showDevRating} onClose={() => setDialog('none')} />
         )}
         {dialog === 'settings' && (
           <SettingsDialog
