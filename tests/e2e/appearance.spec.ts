@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PNG } from 'pngjs';
 
 const puzzle = '..9347.1..24......57........4627......75.46......6914........75......89..9.1254..';
 
@@ -171,4 +172,38 @@ test('a fresh install uses Charcoal and the winter preset gives the other choice
   await expect(page.locator('.pref-presets').getByText('Winter')).toHaveCount(0);
   await page.locator('.pref-marks summary').click();
   await expect(page.locator('.pref-marks button[aria-pressed=true]')).toHaveText('Terminal');
+});
+
+test('visible header drawings line up with the clock on phone, tablet and desktop', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-03-05T12:00:00Z'));
+  await page.goto(`/#p=${puzzle}`);
+  await expect(page.locator('.score-btn strong')).toHaveText('234');
+  await page.evaluate(() => document.fonts.ready);
+  // The button boxes were centered even when the drawings were 4px high.
+  // Check the ink on the plain Charcoal bar, including its fallback text.
+  const inkCenter = (image: PNG) => {
+    let first = image.height;
+    let last = -1;
+    for (let i = 0; i < image.data.length; i += 4) {
+      if (image.data[i] + image.data[i + 1] + image.data[i + 2] < 300) continue;
+      const y = Math.floor(i / (image.width * 4));
+      first = Math.min(first, y);
+      last = Math.max(last, y);
+    }
+    expect(last).toBeGreaterThanOrEqual(first);
+    return (first + last + 1) / 2;
+  };
+  for (const width of [320, 390, 768, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    const inkY = async (selector: string) => {
+      const item = page.locator(selector);
+      const pixels = PNG.sync.read(await item.screenshot({ scale: 'css' }));
+      return Math.floor((await item.boundingBox())!.y) + inkCenter(pixels);
+    };
+    const timer = await inkY('.topbar-right .timer');
+    for (const icon of ['pause', 'help', 'settings', ...(width > 560 ? ['moon'] : [])]) {
+      const y = await inkY(`.topbar-right [data-sign="${icon}"]`);
+      expect(Math.abs(y - timer), `${icon} at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  }
 });

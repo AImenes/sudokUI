@@ -45,7 +45,16 @@
       -webkit-mask: var(--drawing) center / contain no-repeat;
       mask: var(--drawing) center / contain no-repeat;
     }
-    [data-buttons="smooth"] .icon-btn[data-sign]::before { width: 20px; height: 20px; }
+    /* The fallback text is still a grid item even at font-size zero.
+       Center the drawing on the whole target, independent of that item. */
+    [data-buttons="smooth"] .icon-btn[data-sign] { position: relative; }
+    [data-buttons="smooth"] .icon-btn[data-sign]::before {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 20px;
+      height: 20px;
+    }
     [data-buttons="smooth"] .candidate-row [data-sign]::before { width: 16px; height: 16px; }
   }
 }
