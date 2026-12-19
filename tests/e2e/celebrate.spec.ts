@@ -57,6 +57,7 @@ test('a solved puzzle is celebrated: the show plays behind the dialog, whose but
   await expect.poll(() => painted(page), { timeout: 5000 }).toBeGreaterThan(500);
   // and it ends by itself, the canvas clear again
   await expect.poll(() => painted(page), { timeout: 15000 }).toBe(0);
+  await win.locator('.win-toggle').click();
   await win.getByRole('button', { name: 'Replay fireworks' }).click();
   await expect.poll(() => painted(page), { timeout: 5000 }).toBeGreaterThan(500);
   await expect(win).toHaveCSS('z-index', '1');

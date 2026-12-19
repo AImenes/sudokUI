@@ -91,6 +91,7 @@ test.describe('a time that counts, or not', () => {
     expect(text).toBe(`https://sudokui.app/p/${REPORT}?b=easy&s=438`);
     expect(text).not.toContain('vs=');
     // the record: a finish, no timed best
+    await won.locator('.win-toggle').click();
     await won.getByRole('button', { name: /Your record/ }).click();
     const row = page.locator('.practice-record tr[data-level="Easy"]');
     await expect(row.locator('td').nth(1)).toHaveText('1');

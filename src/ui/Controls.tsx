@@ -178,6 +178,8 @@ export function Controls({
   // them in one tap (the switch gives it half its place; nothing else in
   // the row moves)
   const selected = useGame((s) => s.selection.length);
+  // A selection of only clues or completed cells must never fill the board.
+  const canFill = useGame((s) => !s.selection.length || s.selection.some(i => !s.cells[i].value));
   const select = useGame((s) => s.select);
   const counting = multiSelect && selected > 0;
   const multiSwitch = useRef<HTMLButtonElement>(null);
@@ -686,7 +688,7 @@ export function Controls({
             <button
               className="fill-once"
               onClick={guarded('Fill once', fillCandidates)}
-              disabled={won}
+              disabled={won || !canFill}
               title={t(
                 autoCandidates
                   ? FILL_UNDER_AUTO_TITLE

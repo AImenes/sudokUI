@@ -1309,7 +1309,7 @@ function checkWin(cells: CellState[], solution: string): boolean {
 }
 
 /** practice: the player's own move did what the target technique does */
-function foundNotice(tech: Tech): string {
+export function foundNotice(tech: Tech): string {
   const t = translator();
   return t('You found the {name} 🎯', { name: t.tech(tech) });
 }
@@ -2500,9 +2500,9 @@ export const useGame = create<GameStore>()(
       /**
        * Fill candidates into one layer of marks (listLayer: the Corner or
        * Centre mode's, else, in Digit or Colour mode, the one set in
-       * Settings). With any empty cell selected, only the selected empty
-       * cells are filled — handy when your own logic is already underway
-       * elsewhere. Wrong marks are corrected and reported. With auto
+       * Settings). With a selection, fill only its empty cells. A selection
+       * of digits alone never expands to the whole board. With no selection,
+       * fill every empty cell. Wrong marks are corrected and reported. With auto
        * candidates on it changes nothing and says why: the app draws the
        * candidates, and the player's marks are hidden.
        */
@@ -2510,6 +2510,8 @@ export const useGame = create<GameStore>()(
         const s = get();
         // a puzzle being typed in is no game yet
         if (s.won || s.paused || !s.info) return;
+        const scope = s.selection.filter((i) => !s.cells[i].given && !s.cells[i].value);
+        if (s.selection.length && !scope.length) return;
         if (s.autoCandidates) {
           // the notice says every cell shows its candidates: so it does
           showMarks();
@@ -2519,7 +2521,6 @@ export const useGame = create<GameStore>()(
         const g = engineGrid(s.cells);
         const cells = cloneCells(s.cells);
         const layer = listLayer(s.tempMode ?? s.mode);
-        const scope = s.selection.filter((i) => !cells[i].given && !cells[i].value);
         const partial = scope.length >= 1;
         const targets = partial
           ? scope

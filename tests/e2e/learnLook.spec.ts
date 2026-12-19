@@ -268,7 +268,7 @@ for (const width of [412, 1280]) {
         const table = r(m.querySelector('.practice-record')!);
         const last = r(sections[sections.length - 1].querySelector('.practice-rows')!);
         const pad = parseFloat(getComputedStyle(m).paddingLeft);
-        const left = r(m).left + pad;
+        const left = r(m).left + m.clientLeft + pad;
         return {
           underHub: round(h0.top - (jump ? r(jump).bottom : hub.bottom)),
           heading: round(h0.height),

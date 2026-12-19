@@ -266,7 +266,8 @@ for (const lang of LANGS) {
       }
       const win = page.locator('.modal.victory');
       await expect(win).toBeVisible();
-      await win.getByRole('button', { name: `📈 ${lang.record}` }).click();
+      await win.locator('.win-toggle').click();
+      await win.getByRole('button', { name: lang.record }).click();
       const dialog = page.getByRole('dialog', { name: lang.learn });
       await selected(dialog, lang.tabs[0]);
       await expect(dialog.locator('.practice-row')).toHaveCount(62);

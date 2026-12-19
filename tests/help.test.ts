@@ -406,9 +406,9 @@ describe('the rest of the help is eight parts that open', () => {
     ]);
     // the rating: its summary a point to a sentence, the link to the whole of it, and the levels' table
     expect(points['HoDoKu rating']).toEqual([
-      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
-      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
-      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.',
+      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The score and the hardest technique determine the level.',
+      'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full'
     ]);
     expect(parts[3].html).toContain('<button class="learn-link">How the HoDoKu rating works, in full</button>');
@@ -425,7 +425,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Hint first names the next technique, then shows and explains it on the board, then applies it if you want.',
       'Steps lists a complete solution path with its crux, and Scan lists every technique available in the exact current position, not just the easiest, so you can hunt the pattern you prefer.',
       'Practice generates a puzzle that genuinely requires a chosen technique and skips you to the position where it applies (optional, see Settings); press N for the next one.',
-      'In a practice puzzle, found 🎯 means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.',
+      'In a practice puzzle, ✓ found means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.',
       'An unassisted solve means finishing without anything from the Assist box: no hint, check, steps, scan, chain, auto candidates or fill.',
       'Hints name cells by row and column: r2c3 is row 2, column 3, counted from the top left.',
       'A missing pencil mark can mean "eliminated" or just "not written yet", and only you know which, so the first time Hint or Scan meets your manual marks it asks once, and remembers for the rest of the puzzle.',

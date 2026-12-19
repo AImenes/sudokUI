@@ -6,7 +6,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { describe } from '../engine/hintFrames';
 import { engineLang } from '../engine/text';
 import type { Step } from '../engine/steps';
-import { Modal } from './Dialogs';
+import { LearnModal, CurrentRating } from './Dialogs';
 import { BandTable } from './BandTable';
 import { TECHS, ALL_TECHS, SOLVE_ORDER, Tech } from '../engine/ratings';
 import { techStatus, techniquesByFamily } from '../content/categories';
@@ -397,6 +397,7 @@ export function RatingExplainer() {
   const { rating } = lt.loc;
   return (
     <>
+      <CurrentRating />
       <p className="learn-lead">{softHyphens(rating.summary)}</p>
       <dl className="learn-points">
         {rating.points.map((p) => (
@@ -642,10 +643,10 @@ function TechniqueList({
                     +{info.score}
                   </span>
                   <EngineChips tech={tech} />
-                  {lt.kinLine(tech) && <span className="learn-kin">{lt.kinLine(tech)}</span>}
                   <span className="learn-what">
                     <Linked text={doc.what} onTerm={onTerm} lt={lt} />
                   </span>
+                  {lt.kinLine(tech) && <span className="learn-kin">{lt.kinLine(tech)}</span>}
                   {sort !== 'family' && (
                     <span className="learn-freq">{needed ? lt.s('Needed in {freq}', { freq: needed }) : lt.s('Never needed')}</span>
                   )}
@@ -1081,7 +1082,7 @@ export function LearnDialog({
   const tabRow = useTabRow(tabs, tab, switchTab);
   const tabsRule = useTabsInSight(tab);
   return (
-    <Modal
+    <LearnModal
       title={t('Learn')}
       onClose={onClose}
       onEscape={() => {
@@ -1149,6 +1150,6 @@ export function LearnDialog({
         </UnderHub>
       </div>
       </TermPeekContext.Provider>
-    </Modal>
+    </LearnModal>
   );
 }

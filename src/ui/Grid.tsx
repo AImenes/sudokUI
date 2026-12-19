@@ -29,6 +29,18 @@ import type { TouchIntent, ScrollRoom } from './touchIntent';
 import { PALETTE, PALETTE_OPACITY } from '../content/playerColours';
 import { BRAND, SITE_HOST } from './brand';
 
+// Draw the cell divisions first, then the box seams and the continuous
+// frame. Each path is static and shared by every position on the board.
+const SPAN = SIZE * 9;
+function divisions(indices: number[]) {
+  return indices.map((i) => {
+    const pos = M + i * SIZE;
+    return `M${pos} ${M}v${SPAN} M${M} ${pos}h${SPAN}`;
+  }).join(' ');
+}
+const CELL_LINES = divisions([1, 2, 4, 5, 7, 8]);
+const BOX_LINES = divisions([3, 6]);
+
 /** the tip that names multi-select has been shown once this session */
 let dragTipShown = false;
 
@@ -1755,30 +1767,11 @@ export function Grid({ cursor }: { cursor?: number }) {
             />
           ))}
 
-        {/* grid lines: the boxes' own, and the thin ones inside a box, which
-            a look may draw quieter (--line-thin, the Christmas look's) */}
-        {Array.from({ length: 10 }, (_, k) => (
-          <React.Fragment key={k}>
-            <line
-              x1={M + k * SIZE}
-              y1={M}
-              x2={M + k * SIZE}
-              y2={M + 9 * SIZE}
-              stroke={k % 3 === 0 ? 'var(--line)' : 'var(--line-thin, var(--line))'}
-              strokeWidth={k % 3 === 0 ? 6 : 1.5}
-              strokeLinecap="round"
-            />
-            <line
-              x1={M}
-              y1={M + k * SIZE}
-              x2={M + 9 * SIZE}
-              y2={M + k * SIZE}
-              stroke={k % 3 === 0 ? 'var(--line)' : 'var(--line-thin, var(--line))'}
-              strokeWidth={k % 3 === 0 ? 6 : 1.5}
-              strokeLinecap="round"
-            />
-          </React.Fragment>
-        ))}
+        <g fill="none" stroke="var(--line)" strokeWidth={6} pointerEvents="none">
+          <path d={CELL_LINES} stroke="var(--line-thin, var(--line))" strokeWidth={1.5} />
+          <path d={BOX_LINES} />
+          <rect x={M} y={M} width={SPAN} height={SPAN} rx={11} />
+        </g>
 
         {/* a hint's arrows (G11): over the grid lines and the marks, under
             the digits, with every digit cut out of them (the mask holds the

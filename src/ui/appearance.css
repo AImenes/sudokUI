@@ -71,7 +71,7 @@
 }
 
 @media (min-width: 731px) {
-  .game-meta { padding-left: 16px; border-left: 1px solid var(--edge, #87898f59); }
+  .topbar:not([data-brand]) .game-meta { padding-left: 16px; border-left: 1px solid var(--edge, #87898f59); }
   .game-meta .rating-gauge { width: 39px; height: 23px; }
 }
 
@@ -442,3 +442,10 @@
 .pref-presets .personal-preset:nth-child(6) > span:last-child { flex-wrap: wrap; justify-content: center; }
 .pref-presets .preset-art[data-type='thin'] { font-weight: 280; }
 .pref-presets .preset-art[data-type='thin'] b { font-weight: 220; }
+
+/* A quieter version of the checker dial at toolbar size. */
+:root[data-theme="charcoal"] .gauge-arc.level-easy { color: #479174; }
+:root[data-theme="charcoal"] .gauge-arc.level-medium { color: #a0b05f; }
+:root[data-theme="charcoal"] .gauge-arc.level-hard { color: #d9ac4d; }
+:root[data-theme="charcoal"] .gauge-arc.level-unfair { color: #d78246; }
+:root[data-theme="charcoal"] .gauge-arc.level-extreme { color: #b95a51; }

@@ -3661,6 +3661,7 @@ test.describe('a first visit', () => {
     await solveSaved(page);
     const won = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(won).toBeVisible();
+    await won.locator('.win-toggle').click();
     await won.getByRole('button', { name: 'Why sudokUI?' }).click();
     await expect(page.getByRole('dialog', { name: 'Why sudokUI?' })).toContainText('What stays true');
   });
@@ -3673,6 +3674,7 @@ test.describe('a first visit', () => {
     await solveSaved(page);
     const won = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(won).toBeVisible();
+    await won.locator('.win-toggle').click();
     await won.getByRole('button', { name: 'Today’s daily' }).click();
     await expect(won).toHaveCount(0);
     const daily = dailies.find((d) => d.date === '2026-10-15')!;

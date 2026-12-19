@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
+import { useGame, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -413,6 +413,27 @@ function usePracticeStanding(tech: Tech | null | undefined): PracticeStanding {
   return solved && !creditsDue ? 'over' : 'goal';
 }
 
+/** A prepared exercise already names its technique. Show the move on
+ * request, without applying it. If the player has changed the position
+ * and another step comes first, start with that step’s ordinary hint. */
+function PracticeCoach({ ready, hidden }: { ready: boolean; hidden: boolean }) {
+  const t = useT();
+  const open = useGame(s => s.hintStage !== 'hidden');
+  const show = () => {
+    const g = useGame.getState();
+    if (g.hintStage !== 'hidden') return g.dismissHint();
+    if (!g.assisted && useSettings.getState().confirmAssist) return g.askAssist('Hint');
+    g.requestHint();
+    const next = useGame.getState();
+    if (ready && next.hintStage === 'tech' && next.hint?.tech === next.info?.practiceTech) next.revealHint();
+  };
+  return (
+    <button type="button" className={`practice-coach quiet${hidden ? ' gone' : ''}`} disabled={hidden} onClick={show} aria-expanded={open}>
+      {open ? t('Close') : ready ? t('Show me||reveal the practice technique') : t('Hint')}
+    </button>
+  );
+}
+
 /**
  * A practice's state in words, after the technique's name: on its bar,
  * and beside the top bar's practice label where the board has the
@@ -437,6 +458,7 @@ function usePracticeStanding(tech: Tech | null | undefined): PracticeStanding {
 function PracticeState({ standing, finds, className = 'practice-state' }: { standing: PracticeStanding; finds: number; className?: string }) {
   const t = useT();
   const found = standing === 'found';
+  const goal = t('find any one||the goal of a practice puzzle');
   // a game found before its finds were kept shows the mark alone
   const n = Math.max(1, finds);
   // the count the bar was first drawn with, which takes no pulse; none
@@ -445,18 +467,18 @@ function PracticeState({ standing, finds, className = 'practice-state' }: { stan
   if (!found) drawn.current = 0;
   if (!found)
     return (
-      <span className={className}>
-        {standing === 'hint'
+      <span className={className} data-goal={standing === 'goal' ? undefined : goal}>
+        <span>{standing === 'hint'
           ? t('a hint played it||a practice puzzle whose technique a hint has played')
           : standing === 'over'
             ? t('not found||a practice puzzle solved without its technique')
-            : t('find any one||the goal of a practice puzzle')}
+            : goal}</span>
       </span>
     );
   return (
-    <span className={className}>
+    <span className={className} data-goal={goal}>
       <span className="practice-found" aria-hidden="true">
-        {t('found||the technique being practised')} 🎯
+        {t('found||the technique being practised')}
         {n > 1 && (
           <span key={n} className={`practice-count${n !== drawn.current ? ' tick' : ''}`}>
             {' '}
@@ -987,8 +1009,19 @@ export default function App() {
     const box = toastBox.current;
     if (!box) return;
     box.style.bottom = '';
+    box.removeAttribute('data-inline');
     if (!toast || away) return;
-    const place = () => placeToast(box, document.querySelectorAll<HTMLElement>('.numpad .num-btn, .multi-switch.on'));
+    // If the player can see the check, announce the find once without
+    // covering the controls. Keep other notices and the trainer's feedback.
+    const find = !letGo && practiceStanding === 'found' && info?.practiceTech && toast === foundNotice(info.practiceTech);
+    const place = () => {
+      const visible = find && Array.from(document.querySelectorAll('.practice-found')).some((mark) => {
+        const r = mark.getBoundingClientRect();
+        return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
+      });
+      box.toggleAttribute('data-inline', !!visible);
+      if (!visible) placeToast(box, document.querySelectorAll<HTMLElement>('.numpad .num-btn, .multi-switch.on'));
+    };
     place();
     let frame = 0;
     const later = () => {
@@ -1005,7 +1038,7 @@ export default function App() {
       window.removeEventListener('scroll', later, { capture: true });
       window.removeEventListener('resize', later);
     };
-  }, [toast, noticeId, away]);
+  }, [toast, noticeId, away, letGo, practiceStanding, info?.practiceTech]);
 
   // hold-modifier temporary modes: Shift = corner, Ctrl/Alt = centre,
   // Shift together with Ctrl/Alt = colour; release returns to the base mode
@@ -1530,6 +1563,7 @@ export default function App() {
                   })}
                 </span>
                 <PracticeState key={info.puzzle} standing={practiceStanding} finds={practiceFinds} />
+                <PracticeCoach ready={!!info.opening && !!practiceTarget} hidden={practiceStanding !== 'goal' || !!chain} />
                 <div className="practice-actions">
                   {practiceTarget && buildable(practiceTarget) && (
                     <button
@@ -1541,8 +1575,13 @@ export default function App() {
                       {t('Build it yourself')}
                     </button>
                   )}
-                  <button className={practiceStanding === 'goal' ? 'quiet' : undefined} onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}>
-                    {t('Next puzzle (N)')}
+                  <button
+                    className={practiceStanding === 'goal' ? 'quiet' : undefined}
+                    aria-label={t('Next puzzle (N)')}
+                    onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}
+                  >
+                    <span className="practice-next">{t('Next puzzle (N)')}</span>
+                    <span className="practice-next-short">{t('Next||another practice puzzle')}</span>
                   </button>
                 </div>
               </div>

@@ -4,6 +4,16 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
+  "In Digit or Colour mode, Fill once, turning Auto off and Shift+S use this position. Corner and Centre modes use their own.": "Im Ziffern- und Farbmodus gilt diese Position beim einmaligen Füllen, beim Abschalten der Automatik und bei Umschalt+S. Ecke und Mitte nutzen ihre eigene Position.",
+  "More options": "Weitere Optionen",
+  "Check another puzzle": "Anderes Sudoku prüfen",
+  "Check difficulty": "Schwierigkeit prüfen",
+  "Paste a puzzle or link": "Sudoku oder Link einfügen",
+  "Paste a puzzle to check its difficulty, save a PNG or play.": "Sudoku einfügen, Schwierigkeit prüfen, PNG speichern oder spielen.",
+  "Back to Learn": "Zurück zu Lernen",
+  "How these choices affect hints": "So ändern sich die Hinweise",
+  "Current puzzle": "Aktuelles Sudoku",
+  "Paste the puzzle itself to check its difficulty.": "Füge das Sudoku selbst ein, um die Schwierigkeit zu prüfen.",
   "Winter night": "Winternacht",
   "Thin||light strokes on board digits": "Dünn",
   "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Vorlagen kombinieren Design, Tasten, Schriften und Logo. Deine Änderungen unten werden als Individuell gespeichert.",
@@ -221,6 +231,8 @@ const ui: Dictionary = {
   "found, {n} times||the technique being practised": "{n}-mal gefunden",
   "Open the chain trainer with this technique's removal as the goal": "Den Kettentrainer mit der Streichung dieser Technik als Ziel öffnen",
   "Build it yourself": "Selbst bauen",
+  "Show me||reveal the practice technique": "Zeig mir",
+  "Next||another practice puzzle": "Weiter",
   "Next puzzle (N)": "Nächstes Sudoku (N)",
   "Custom puzzle": "Eigenes Sudoku",
   "The scanned grid, as the scanner saw it": "Das gescannte Spielfeld, so wie der Scanner es gesehen hat",
@@ -1079,7 +1091,6 @@ const ui: Dictionary = {
   "Snyder-style or still filling: a missing digit means nothing yet. The text lists every candidate still open in each empty cell instead, and leaves your marks out.": "Snyder-Stil oder noch unvollständig: Eine fehlende Ziffer bedeutet noch nichts. Der Text führt stattdessen in jedem leeren Feld jeden noch möglichen Kandidaten auf und lässt deine Notizen weg.",
   "You said your pencil marks are partial notes, so the text leaves them out and lists every candidate still open in each empty cell.": "Du hast gesagt, dass deine Notizen unvollständig sind, daher lässt der Text sie weg und führt in jedem leeren Feld jeden noch möglichen Kandidaten auf.",
   "How should Auto candidates read your corner marks?": "Wie sollen „Auto-Kandidaten“ deine Ecknotizen lesen?",
-  "Where Fill once, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it": "Wohin „Einmal füllen“, das Ausschalten der Auto-Kandidaten und Shift+S im Modus Ziffer oder Farbe eine Liste schreiben; die Modi Ecke und Mitte nutzen ihre eigene. Mitte: eine kompakte Liste in der Mitte des Feldes. Ecke: jede Ziffer an ihrem festen Platz, wo Hinweise sie hervorheben",
   "Gather the marks (selection, or the whole board) into one layer: in Corner or Centre mode that mode’s, else the one set in Settings": "Sammle die Notizen (Auswahl oder ganzes Spielfeld) in einer Ebene: im Modus Ecke oder Mitte in der dieses Modus, sonst in der in den Einstellungen gewählten",
   "{fill} writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).": "{fill} schreibt alle Kandidaten in die leeren Felder oder nur in die ausgewählten leeren Felder: im Modus Ecke oder Mitte als Notizen dieses Modus, im Modus Ziffer oder Farbe in die Ebene, die in den Einstellungen gewählt ist (Ebene für Kandidaten).",
   "{auto} computes and maintains candidates for you; when you turn it on, the eliminations in your candidate lists are kept (your centre marks, and corner marks in a cell without centre marks once your marks are declared complete; it asks, if you have not said), and pencil input strikes candidates through while it's active.": "{auto} berechnen die Kandidaten und halten sie für dich aktuell; wenn du sie einschaltest, bleiben die Streichungen in deinen Kandidatenlisten erhalten (deine Mittelnotizen, und Ecknotizen in einem Feld ohne Mittelnotizen, sobald deine Notizen als vollständig erklärt sind; hast du das nicht gesagt, wird nachgefragt), und solange sie an sind, streichen Notizeingaben Kandidaten durch.",

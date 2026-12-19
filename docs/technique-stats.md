@@ -321,25 +321,17 @@ the technique's name, which opens its guide, then its state:
 
 | When | English | Norsk | Español | Next puzzle |
 | --- | --- | --- | --- | --- |
-| Not found | find any one | finn én, uansett hvilken | basta uno cualquiera | quiet |
-| Not found, a hint has played the technique | a hint played it | et hint spilte den | lo jugó una pista | filled |
-| Not found, the board solved | not found | ikke funnet | no encontrado | filled |
-| Found | found 🎯 | funnet 🎯 | encontrado 🎯 | filled |
-| Found more than once | found 🎯 ×2, ×3 ... | funnet 🎯 ×2 | encontrado 🎯 ×2 | filled |
+| Not found | find any one | finn én, uansett hvilken | basta con uno | quiet |
+| A hint played the technique | a hint played it | et hint spilte den | lo jugó una pista | filled |
+| Solved without a find | not found | ikke funnet | no encontrado | filled |
+| Found | ✓ found | ✓ funnet | ✓ encontrado | filled |
+| Found more than once | ✓ found ×2 | ✓ funnet ×2 | ✓ encontrado ×2 | filled |
 
-- **The goal** says that one is enough and that any one on the board
-  counts, in words nobody reads as "find them all" or "find the one we
-  chose": "one" with "any" in English, "én" (the numeral, with its
-  accent) and "uansett hvilken" in Norwegian, "basta uno cualquiera" in
-  Spanish, which answers the question as it was asked ("one, or all of
-  them?": one is enough, whichever). The Spanish is the short form on
-  purpose: "encuentra uno cualquiera" took two lines beside the button on
-  a 360 px phone and made the bar taller before the find than after.
-- **At the find** the bar turns to the mark in the look's colour, the
-  one notice is said as before, and Next puzzle becomes the bar's filled
-  button: the next thing to do. Until then it is a skip, and quiet, and
-  so is Build it yourself. The button keeps its place and its size: its
-  edge is drawn in both states.
+One example is enough. The first find fills Next puzzle and replaces the
+goal with a check. The live region announces the first find. When the
+check is in view, the floating copy of that announcement stays hidden
+to leave the controls clear.
+
 - **Further finds** are counted beside the mark. No notice and no
   pop-up: the number changes, with one pulse of 0.45 s drawn over its
   place, and none under `prefers-reduced-motion`, nor when the bar is
@@ -379,72 +371,24 @@ the technique's name, which opens its guide, then its state:
   itself beside the button, its lines centred, and the bar was 80 px
   with "Practicing" alone on the first.
 
-Where it stands, and how tall:
+### Practice controls
 
-- **In one column** (a phone, 860 px and under) the bar stands right
-  under the board, over the modes, 8 px from the row under it. Under the
-  whole column, where it was, it lay below the fold of every phone but
-  the tallest (793 to 849 px down on a 360 by 640 screen), so "found" was
-  said by a toast and then by nothing in sight. The name and under it the
-  state stand left, the button beside them at its own width, 44 px under
-  a finger: 60 px in English and Norwegian and 64 in Spanish (the name
-  takes two lines beside the longer button), in every state, and the
-  keys and the edit row still end over the fold of a 360 by 640 phone
-  (the edit row's foot at 635, 632 and 636 px). That is with a name that
-  fits its line beside the button (Naked Single, X-Wing); a longer one
-  takes a line more: with the longest (Locked Candidates (Pointing), Låste
-  kandidater (hevdende), Candidatos bloqueados (reclamante)) the bar is
-  64 px in English and Norwegian, the edit row's foot at 639 and 636,
-  and 80 in Spanish, three lines beside its button, the foot at 652
-  (64 again from 375 px). A wider typeface than the phone's own (the
-  DejaVu Sans of a Linux desktop, which the tests on GitHub draw with)
-  breaks sooner: 64, 80 and 96 px. Under 360 px the name has the bar's
-  width and the state stands beside the button under it, 80 px; zoomed
-  to 200% (160 px) the name, the state and the buttons each take a row.
-- **Beside the board** it stays at the foot of the 300 px column, under
-  the block that ends where the board does, and is 68 px tall as it was:
-  the name on a line, then the state beside the button in a row two
-  lines of words high, which the Norwegian and the Spanish state need
-  there. Nothing is taken from the room the page has left there (2 px in
-  a window that fits the board).
-- **A technique the chain trainer can build** has two buttons until it
-  is found, and they need the bar's width: the name on a line, the state
-  on its own under it, the buttons under both. 96 px on a phone, 80
-  beside the board, in every state. The state shared the name's line at
-  first, where the two fitted: but the goal's words are longer than
-  "found", so with a long name, a wide typeface or a narrow bar the bar
-  lost a line as the technique was found (104 to 84 px at 320 px in
-  Norwegian with the wide typeface), and Next puzzle moved up with it.
-  Build it yourself goes when the technique is found and while the
-  trainer is open, and keeps its place: not drawn, not reached by Tab,
-  not read out. So Next puzzle stays where it was and the bar as tall,
-  also where the two buttons stand one over the other (zoomed, and in
-  Spanish with the wide typeface in the 300 px column and at 320 px),
-  where the row under Next puzzle is then empty. The price is 16 px on a
-  phone and 12 beside the board over the bar that shared its first line.
+On a phone the bar sits between the grid and the mode keys. The name
+gets its own line at narrow widths. The next row holds the goal, Show me
+and Next. The short Next label still names the full action to assistive
+technology. After a find the check can use the space left by Show me.
+The goal's measured height keeps the next button in place even where a
+translation wraps. At high zoom the controls stack.
 
-**Beside the board the top bar says it too.** There the bar is at the
-foot of the column, and under the fold more often than in sight: in a
-short window in any language (a laptop 768 px tall shows about 657 of
-them, and the bar starts at 708; at 900 by 700 the same), in Norwegian
-and Spanish in taller ones (at 1280 by 720 it starts at 716), where the
-controls are longer than the board and the keys cannot give enough
-(`src/ui/keysGive.ts`), and in any window while a hint leads the column
-and pushes the rest down. So from 861 px the state stands after the top
-bar's practice label, in the same words and by the same component
-("Practice: Naked Single · found 🎯 ×2"; `.practice-top`): the one place
-that is always in sight, at no cost to the column. Leading the column
-with the bar was the other way, and was not taken: it pushes the Assist
-box off the board's foot, which the column is built to meet, and Hint
-under the fold of the very windows it is for. The state is never cut
-short there: the label before it gives way first, after the gauge and
-the rating's words (`useRatingFit`). In one column the bar stands under
-the board, in sight, and the top bar (which has no room for the label
-on a phone) says nothing of it.
+On a desktop the bar leads the side column. The title and state get the
+full width, then the buttons share a row. The header also shows the state
+while the player scrolls. The N shortcut starts the next puzzle.
 
-Left as it was: beside the board Next puzzle is where the bar is, so in
-those windows it is reached by scrolling the column, by N, or from the
-win screen.
+Show me opens the prepared technique when the next logical step matches.
+The player still makes the move or chooses Apply step. Practice from the
+start offers Hint with the usual assistance prompt. The chain trainer
+keeps its separate Build it yourself action and reserves its space
+once the player has found the chain.
 
 Two settings of the credit matter here:
 

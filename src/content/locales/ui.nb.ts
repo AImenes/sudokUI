@@ -7,6 +7,16 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
+  "In Digit or Colour mode, Fill once, turning Auto off and Shift+S use this position. Corner and Centre modes use their own.": "Når du bruker Siffer eller Farge, gjelder dette valget for Fyll én gang, når du slår av Auto og for Shift+S. Hjørne og Midt bruker sin egen plassering.",
+  "More options": "Flere valg",
+  "Check another puzzle": "Sjekk en annen oppgave",
+  "Check difficulty": "Sjekk vanskelighetsgrad",
+  "Paste a puzzle or link": "Lim inn en oppgave eller lenke",
+  "Paste a puzzle to check its difficulty, save a PNG or play.": "Lim inn en oppgave for å sjekke nivået, lagre en PNG eller spille.",
+  "Back to Learn": "Tilbake til Lær",
+  "How these choices affect hints": "Slik påvirker valgene hintene",
+  "Current puzzle": "Oppgaven du spiller",
+  "Paste the puzzle itself to check its difficulty.": "Lim inn selve oppgaven for å se nivået.",
   "Winter night": "Vinternatt",
   "Thin||light strokes on board digits": "Tynn",
   "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Forhåndsvalg kombinerer tema, knapper, skrifttyper og logo. Endringene du gjør nedenfor, lagres som Egendefinert.",
@@ -224,6 +234,8 @@ const ui: Dictionary = {
   "found, {n} times||the technique being practised": "funnet, {n} ganger",
   "Open the chain trainer with this technique's removal as the goal": "Åpne kjedetreningen med denne teknikkens eliminering som mål",
   "Build it yourself": "Bygg den selv",
+  "Show me||reveal the practice technique": "Vis meg",
+  "Next||another practice puzzle": "Neste",
   "Next puzzle (N)": "Neste oppgave (N)",
   "Custom puzzle": "Egendefinert oppgave",
   "The scanned grid, as the scanner saw it": "Det skannede brettet, slik skanneren så det",
@@ -1082,7 +1094,6 @@ const ui: Dictionary = {
   "Snyder-style or still filling: a missing digit means nothing yet. The text lists every candidate still open in each empty cell instead, and leaves your marks out.": "Snyder-notasjon eller ikke ferdig utfylt: et tall som mangler, betyr ingenting ennå. Teksten fører i stedet opp alle kandidater som fortsatt er mulige, i hver tom rute, og tar ikke med notatene dine.",
   "You said your pencil marks are partial notes, so the text leaves them out and lists every candidate still open in each empty cell.": "Du har sagt at notatene dine er ufullstendige, så teksten tar dem ikke med og fører opp alle kandidater som fortsatt er mulige, i hver tom rute.",
   "How should Auto candidates read your corner marks?": "Hvordan skal «Autokandidater» lese hjørnenotatene dine?",
-  "Where Fill once, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it": "Hvor «Fyll én gang», «Autokandidater» slått av og Shift+S legger en liste i Siffer- eller Farge-modus; Hjørne- og Midten-modus bruker sitt eget. Midten: en kompakt liste midt i ruten. Hjørne: hvert tall på sin faste plass, der hint fremhever det",
   "Gather the marks (selection, or the whole board) into one layer: in Corner or Centre mode that mode’s, else the one set in Settings": "Samle notatene (utvalget, eller hele brettet) i ett lag: i Hjørne- eller Midten-modus den modusens, ellers det som er valgt i Innstillinger",
   "{fill} writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).": "{fill} skriver alle kandidatene inn i de tomme rutene, eller bare i de tomme rutene som er valgt: i Hjørne- eller Midten-modus i den modusens notater, i Siffer- eller Farge-modus i laget som er valgt i Innstillinger («Kandidatene legges i»).",
   "{auto} computes and maintains candidates for you; when you turn it on, the eliminations in your candidate lists are kept (your centre marks, and corner marks in a cell without centre marks once your marks are declared complete; it asks, if you have not said), and pencil input strikes candidates through while it's active.": "{auto} regner ut kandidatene og holder dem oppdatert for deg; når du slår det på, tas elimineringene i kandidatlistene dine med (midtnotatene dine, og hjørnenotatene i en rute uten midtnotater når notatene dine er erklært komplette; har du ikke sagt det, spør det), og mens det er på, stryker du over kandidater når du skriver notater.",

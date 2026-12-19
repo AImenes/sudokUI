@@ -79,6 +79,16 @@ function Toggle({
 /** the corner marks each choice's drawing shows: a few, a 5 among them, which 3×3 puts in the middle */
 const SAMPLE_CORNERS = (1 << 0) | (1 << 2) | (1 << 4) | (1 << 7);
 
+function MarkSample({ style, center = false }: { style: CornerStyle; center?: boolean }) {
+  const marks = center ? { corner: 0, center: SAMPLE_CORNERS } : { corner: SAMPLE_CORNERS, center: 0 };
+  return (
+    <svg viewBox="-2 -2 104 104" className="corner-sample" aria-hidden="true">
+      <rect x={0} y={0} width={100} height={100} rx={6} fill="var(--cell-bg)" />
+      {renderMarks(marks, 0, 0, undefined, 0, false, false, false, style)}
+    </svg>
+  );
+}
+
 /**
  * "Corner marks": where corner marks stand, a choice of three (the owner,
  * 19 December 2026), each a small cell drawn by the board's own hand
@@ -105,10 +115,7 @@ function CornerChoice() {
       <div className="corner-choice">
         {CORNER_STYLES.map((value) => (
           <button key={value} className={style === value ? 'active' : ''} aria-pressed={style === value} onClick={() => set({ cornerStyle: value })}>
-            <svg viewBox="-2 -2 104 104" className="corner-sample" aria-hidden="true">
-              <rect x={0} y={0} width={100} height={100} rx={6} fill="var(--cell-bg)" />
-              {renderMarks({ corner: SAMPLE_CORNERS, center: 0 }, 0, 0, undefined, 0, false, false, false, value)}
-            </svg>
+            <MarkSample style={value} />
             <span>{names[value]}</span>
           </button>
         ))}
@@ -469,16 +476,16 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         <CornerChoice />
         {/* one rule for where the app writes a list of candidates (listLayer,
             gameStore.ts): the layer of Corner or Centre mode, else this one */}
-        <div className="setting-row stack" role="group" aria-label={t('Candidates go in')}>
+        <div className="setting-row stack corner-row" role="group" aria-label={t('Candidates go in')}>
           <div className="setting-text">
             <span>{t('Candidates go in')}</span>
             <small>
               {t(
-                'Where Fill once, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it'
+                'In Digit or Colour mode, Fill once, turning Auto off and Shift+S use this position. Corner and Centre modes use their own.'
               )}
             </small>
           </div>
-          <div className="segmented">
+          <div className="layer-choice">
             {(['center', 'corner'] as MarkLayer[]).map((layer) => (
               <button
                 key={layer}
@@ -486,7 +493,8 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
                 aria-pressed={s.materializeLayer === layer}
                 onClick={() => s.set({ materializeLayer: layer })}
               >
-                {t(layer === 'center' ? 'Centre' : 'Corner')}
+                <MarkSample style={s.cornerStyle} center={layer === 'center'} />
+                <span>{t(layer === 'center' ? 'Centre' : 'Corner')}</span>
               </button>
             ))}
           </div>
@@ -506,11 +514,6 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         <div className="setting-row stack choice-row" role="group" aria-label={t('Hints and Steps use')}>
           <div className="setting-text">
             <span>{t('Hints and Steps use')}</span>
-            <small>
-              {t(
-                "HoDoKu's techniques first: hints and Steps go the way the HoDoKu rating counts, turning to sudokUI's own techniques only where HoDoKu's find nothing, and a hint says when sudokUI also sees one of its own. All of sudokUI's: every technique it knows. The rating is HoDoKu's either way; Practice and Scan always use every technique"
-              )}
-            </small>
           </div>
           <div className="segmented choices">
             {(['hodoku', 'all'] as HintTechniques[]).map((choice) => (
@@ -524,6 +527,14 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
               </button>
             ))}
           </div>
+          <details className="hint-engine-note">
+            <summary>{t('How these choices affect hints')}</summary>
+            <small>
+              {t(
+                "HoDoKu's techniques first: hints and Steps go the way the HoDoKu rating counts, turning to sudokUI's own techniques only where HoDoKu's find nothing, and a hint says when sudokUI also sees one of its own. All of sudokUI's: every technique it knows. The rating is HoDoKu's either way; Practice and Scan always use every technique"
+              )}
+            </small>
+          </details>
         </div>
         <Toggle
           label={t('Use uniqueness in hints')}
@@ -1012,7 +1023,7 @@ export function InfoDialog({
                 t(
                   'In a practice puzzle, {found} means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.'
                 ),
-                { found: <em>{t('found||the technique being practised')} 🎯</em> }
+                { found: <em>✓ {t('found||the technique being practised')}</em> }
               )}
             </li>
             <li>

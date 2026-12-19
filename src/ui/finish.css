@@ -69,7 +69,30 @@
   .win-more button:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 .victory .count-note { border-top: 1px solid var(--rule); text-align: left; padding-top: 12px; }
-.victory .why-link { margin-bottom: 0; }
+/* A single gold action lets the result keep the spotlight. */
+[data-theme="charcoal"] .victory .win-main button:not(.ghost) {
+  background: #e9c582;
+  color: #282319;
+  border-color: transparent;
+}
+.win-options[hidden] { display: none; }
+.win-options { border-top: 1px solid var(--rule); margin-top: 0; padding-top: 5px; }
+.win-options button { color: var(--muted); }
+.win-toggle::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 9px;
+  vertical-align: 3px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.win-toggle[aria-expanded="true"]::after { transform: rotate(225deg); vertical-align: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .win-options:not([hidden]) { animation: menu-arrive 90ms ease-out; }
+}
 [data-buttons="smooth"] .victory.party,
 [data-buttons="smooth"] .victory.party h3 { animation: none; }
 @media (max-width: 400px), (max-height: 670px) {

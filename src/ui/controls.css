@@ -217,10 +217,127 @@ html[data-buttons="smooth"] .assist-zone:not(.folded) .zone-note { flex-basis: a
        of the width for the grid even if the menu must scroll. */
     --board: min(96vw, max(82vw, 100vh - 312px));
   }
-  [data-buttons="smooth"] .side:has(.controls[data-fit]) { gap: 5px; }
+  [data-buttons="smooth"] .layout:has(.controls[data-fit]):has(.practice-bar) {
+    --board: min(96vw, max(82vw, 100vh - 335px));
+  }
+  [data-buttons="smooth"] .side:has(.controls[data-fit]):not(:has(> .practice-bar)) { gap: 5px; }
   [data-buttons="smooth"] .controls[data-fit] { gap: 3px; }
   [data-buttons="smooth"] .controls[data-fit] .assist-zone.folded { padding-block: 2px; }
 }
 @media (pointer: coarse) and (min-width: 320px) and (max-width: 560px) and (orientation: portrait) {
   html[lang="de"] .menu-row button:last-child { white-space: nowrap; }
+}
+
+/* A prompt in the practice bar keeps the next step within reach.
+   Leave its slot in place when a find makes Next the primary action. */
+.side > .practice-bar:not(.two-rows) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'name name name' 'state coach acts';
+  column-gap: 6px;
+}
+.practice-bar .practice-coach { grid-area: coach; }
+.practice-next-short { display: none; }
+.practice-bar .practice-state {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+}
+/* A translated goal can take more lines than the check. Keep its
+   measured space without adding another screen reader announcement. */
+.practice-state[data-goal]::before {
+  content: attr(data-goal);
+  visibility: hidden;
+}
+.practice-state::before, .practice-state > span:not(.sr-only) { grid-area: 1 / 1; }
+.practice-found { display: inline-flex; gap: 4px; align-items: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .practice-bar .practice-found::before { animation: practice-check .16s ease-out; }
+}
+@keyframes practice-check {
+  from { opacity: .3; transform: scale(.75); }
+}
+.practice-found::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  flex: none;
+  mask: url('./icons/check.svg') center / contain no-repeat;
+  background-color: currentColor;
+}
+[data-theme="charcoal"] .practice-found { color: #efcf91; }
+[data-theme="charcoal"] .practice-actions button:not(.quiet) {
+  background: #e7c686;
+  border-color: #e7c686;
+  color: #24231f;
+}
+.practice-bar .practice-coach.quiet { color: var(--accent-text); font-weight: 600; }
+[data-theme="charcoal"] .practice-bar .practice-coach.quiet { color: #edd096; }
+.side > .practice-bar.two-rows {
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-areas: 'name coach' 'state coach' 'acts acts';
+}
+.practice-bar .practice-state, .practice-bar .practice-label { overflow-wrap: anywhere; }
+.practice-bar .practice-coach, .practice-bar .practice-actions button { padding-inline: 8px; }
+/* On a phone the technique has the full line. The state can use the
+   coach's reserved spot once the player's own find has replaced it. */
+@media (max-width: 860px) {
+  :root .side:has(> .practice-bar) { gap: 8px; }
+}
+@media (min-width: 320px) and (max-width: 480px) {
+  .side > .practice-bar:not(.two-rows) {
+    grid-template-columns: minmax(0, 1fr) repeat(2, clamp(80px, 24%, 96px));
+    grid-template-rows: auto minmax(44px, auto);
+    padding: 12px;
+    gap: 10px 8px;
+  }
+  .practice-bar:not(.two-rows) .practice-state { align-self: center; }
+  .practice-bar:not(.two-rows) button {
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 5px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .practice-bar:not(.two-rows) .practice-state:has(.practice-found) { grid-column: 1 / 3; }
+  .practice-bar .practice-label { text-wrap: pretty; }
+}
+@media (max-width: 480px) {
+  .practice-next { display: none; }
+  .practice-next-short { display: inline; }
+  .practice-actions button:last-child { min-width: 64px; }
+}
+@media (min-width: 481px) and (max-width: 860px) {
+  .side > .practice-bar:not(.two-rows) {
+    grid-template-areas: 'name coach acts' 'state coach acts';
+    grid-template-rows: auto auto;
+    row-gap: 0;
+  }
+}
+/* At the desk the side rail is just 300px. The two buttons get their
+   own line so the words above them keep the full measure. */
+@media (min-width: 861px) {
+  .side > .practice-bar { order: -4; padding: 12px; }
+  .side > .practice-bar:not(.two-rows) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'name name' 'state state' 'coach acts';
+    grid-template-rows: auto auto auto;
+    row-gap: 2px;
+  }
+  .practice-bar:not(.two-rows) .practice-actions { align-self: stretch; }
+  .practice-bar:not(.two-rows) .practice-coach { align-self: stretch; }
+  .practice-bar:not(.two-rows) button {
+    margin-top: 8px;
+    width: 100%;
+    min-height: 36px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 319px) {
+  .side > .practice-bar:not(.two-rows), .side > .practice-bar.two-rows {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(32px,auto) auto auto;
+    grid-template-areas: 'name' 'state' 'coach' 'acts';
+  }
+  .practice-bar .practice-coach { white-space: normal; }
 }

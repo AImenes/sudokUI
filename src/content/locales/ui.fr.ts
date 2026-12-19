@@ -4,6 +4,16 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
+  "In Digit or Colour mode, Fill once, turning Auto off and Shift+S use this position. Corner and Centre modes use their own.": "En mode Chiffre ou Couleur, ce choix s’applique au remplissage ponctuel, à la désactivation du mode auto et à Maj+S. Coin et Centre gardent leur propre position.",
+  "More options": "Plus d’options",
+  "Check another puzzle": "Évaluer une autre grille",
+  "Check difficulty": "Évaluer la difficulté",
+  "Paste a puzzle or link": "Collez une grille ou un lien",
+  "Paste a puzzle to check its difficulty, save a PNG or play.": "Collez une grille pour voir sa difficulté, enregistrer un PNG ou jouer.",
+  "Back to Learn": "Retour à Apprendre",
+  "How these choices affect hints": "Effet de ces choix sur les indices",
+  "Current puzzle": "Grille en cours",
+  "Paste the puzzle itself to check its difficulty.": "Collez la grille elle-même pour voir sa difficulté.",
   "Winter night": "Nuit d’hiver",
   "Thin||light strokes on board digits": "Fine",
   "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Chaque préréglage combine thème, boutons, polices et logo. Vos modifications ci-dessous sont enregistrées dans Personnalisé.",
@@ -221,6 +231,8 @@ const ui: Dictionary = {
   "found, {n} times||the technique being practised": "trouvé {n} fois",
   "Open the chain trainer with this technique's removal as the goal": "Ouvrir l’atelier de chaînes avec l’élimination de cette technique comme objectif",
   "Build it yourself": "Construire soi-même",
+  "Show me||reveal the practice technique": "Montrer",
+  "Next||another practice puzzle": "Suivant",
   "Next puzzle (N)": "Grille suivante (N)",
   "Custom puzzle": "Grille personnalisée",
   "The scanned grid, as the scanner saw it": "La grille scannée, telle que le scanner l’a vue",
@@ -1079,7 +1091,6 @@ const ui: Dictionary = {
   "Snyder-style or still filling: a missing digit means nothing yet. The text lists every candidate still open in each empty cell instead, and leaves your marks out.": "Style Snyder ou remplissage en cours : un chiffre absent ne signifie encore rien. Le texte donne plutôt tous les candidats encore possibles dans chaque case vide, et laisse vos notes de côté.",
   "You said your pencil marks are partial notes, so the text leaves them out and lists every candidate still open in each empty cell.": "Vous avez indiqué que vos notes sont partielles, donc le texte les laisse de côté et donne tous les candidats encore possibles dans chaque case vide.",
   "How should Auto candidates read your corner marks?": "Comment les candidats automatiques doivent-ils lire vos notes en coin ?",
-  "Where Fill once, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it": "Où Remplir une fois, Candidats auto désactivé et Shift+S écrivent une liste en mode Chiffre ou Couleur ; les modes Coin et Centre utilisent la leur. Centre : une liste compacte au milieu de la case. Coin : chaque chiffre à sa place fixe, là où les indices le mettent en évidence",
   "Gather the marks (selection, or the whole board) into one layer: in Corner or Centre mode that mode’s, else the one set in Settings": "Regrouper les notes (la sélection, ou toute la grille) dans une seule couche : en mode Coin ou Centre, celle de ce mode, sinon celle choisie dans Paramètres",
   "{fill} writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).": "{fill} écrit tous les candidats dans les cases vides, ou seulement dans les cases vides sélectionnées : en mode Coin ou Centre dans les notes de ce mode, en mode Chiffre ou Couleur dans la couche choisie dans Paramètres (Candidats écrits en).",
   "{auto} computes and maintains candidates for you; when you turn it on, the eliminations in your candidate lists are kept (your centre marks, and corner marks in a cell without centre marks once your marks are declared complete; it asks, if you have not said), and pencil input strikes candidates through while it's active.": "{auto} calcule et tient à jour les candidats pour vous ; quand vous l’activez, les éliminations de vos listes de candidats sont conservées (vos notes au centre, et les notes en coin d’une case sans notes au centre une fois vos notes déclarées complètes ; il vous le demande si vous ne l’avez pas dit), et la saisie de notes barre des candidats tant qu’il est actif.",

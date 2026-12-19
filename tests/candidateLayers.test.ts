@@ -931,6 +931,19 @@ describe('M: one rule for where a candidate list goes', () => {
     expect(listLayer('digit')).toBe('center');
   });
 
+  it('Fill never expands a selection of givens to the whole board', () => {
+    g().setMode('center');
+    g().select([2], false);
+    const before = g().cells;
+    g().fillCandidates();
+    expect(g().cells).toBe(before);
+    expect(g().assisted).toBe(false);
+    g().select([2, R1C1], false);
+    g().fillCandidates();
+    expect(g().cells[R1C1].center).toBe(bits(4, 5));
+    expect(g().cells[R1C2].center).toBe(0);
+  });
+
   it('Fill in Digit mode follows the setting; in a tab, the tab', () => {
     useSettings.getState().set({ materializeLayer: 'corner' });
     g().setMode('digit');

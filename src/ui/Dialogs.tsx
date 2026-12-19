@@ -47,7 +47,7 @@ import { play } from '../state/play';
 import { sendText, copyText, canShareText, readClipboard, sendFile, saveFile, secondHalf } from './send';
 import { ShareImage, Said, readChoice, keepFooter, canSharePicture } from './ShareImage';
 import { svgToPng } from './boardPng';
-import { gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
+import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
 import type { PictureCell } from '../content/boardImage';
 import { walkFrames } from '../engine/hintFrames';
 import type { Sent, Press } from './send';
@@ -1064,9 +1064,6 @@ function OwnDoors({
   );
 }
 
-/** the puzzle the box shows while it is empty: what 81 characters look like */
-const EXAMPLE_TEXT = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-
 /** the kinds of text the box reads, as its chips name them */
 const FORMATS = [msg('81 characters'), msg('Pencil-mark grid'), msg('sudokUI link'), msg('Another site’s link')];
 
@@ -1105,10 +1102,13 @@ export function ImportDialog({
 }: {
   onClose: () => void;
   /** Type it in: the empty board to type a puzzle on, as the New game menu's tile opens it */
-  onCustom: () => void;
+  onCustom?: () => void;
   /** the clipboard's text, being read by the press that opened the dialog (ImportWay `paste`, New game's Paste tile); none for the menu row's Import */
   pasted?: Promise<string | null>;
 }) {
+  // Learn offers only the local preview. No Load, scan or grid entry can
+  // replace a running game from this route.
+  const checker = !onCustom;
   const importPuzzle = useGame((s) => s.importPuzzle);
   const importText = useGame((s) => s.importText);
   const id = React.useId();
@@ -1149,6 +1149,7 @@ export function ImportDialog({
         return;
       }
       setPasteHere(0);
+      if (checker) setRevealed(false);
       setText(got);
       setError('');
     });
@@ -1226,9 +1227,6 @@ export function ImportDialog({
       if (by > 0) modal.scrollTop -= by;
     }
   }, [said, refusals, pasteHere]);
-  // the line naming sudokui.app on the gauge's picture: the board picture's
-  // footer tick, one remembered switch for both pictures (ShareImage.tsx)
-  const [site, setSite] = useState(() => readChoice().footer);
   // the figure, for a puzzle Load would take: none in the place of Load's refusal, or of the line that says to paste by hand
   const ready = !said && !ratingHidden ? rating : null;
   const figure = ready?.state === 'rated' ? ready.figure.shown : null;
@@ -1237,7 +1235,7 @@ export function ImportDialog({
   // the level shown and nothing of the puzzle (importRating.ts): the puzzle
   // the figure is of, which Load opens; a rating worked out and never
   // revealed counts nothing
-  const shownLevel = revealed && figure ? figure.level : undefined;
+  const shownLevel = !checker && revealed && figure ? figure.level : undefined;
   const ratedPuzzle = ready?.state === 'rated' ? ready.puzzle : '';
   useEffect(() => {
     if (shownLevel) countRatingCheck(ratedPuzzle, shownLevel);
@@ -1275,6 +1273,11 @@ export function ImportDialog({
   }, [text]);
 
   const doImport = async () => {
+    if (checker) return;
+    if (!text.trim()) {
+      box.current?.focus();
+      return;
+    }
     if (loadPending.current && loadPending.current === loadAsked.current) return;
     const mine = ++loadAsked.current;
     const asked = text;
@@ -1336,7 +1339,7 @@ export function ImportDialog({
   // that saves the gauge's picture and its sudokui.app tick, for each
   // puzzle pasted until the dialog closes (RatingStack)
   const side = !board || !ready ? null : !revealed ? (
-    ready.state === 'rated' && (
+    checker && ready.state === 'rating' ? <span className="import-figure">{t('Rating…')}</span> : ready.state === 'rated' && (
       <button
         type="button"
         className="import-reveal"
@@ -1348,18 +1351,14 @@ export function ImportDialog({
           setRevealed(true);
         }}
       >
-        {t('Reveal rating')}
+        {checker ? t('Check difficulty') : t('Reveal rating')}
       </button>
     )
   ) : ready.state === 'none' ? null : (
     <RatingStack
+      preview={ratedPuzzle}
       busy={ready.state === 'rating'}
       figure={figure && ratedLine ? { level: figure.level, score: figure.score, line: ratedLine } : null}
-      site={site}
-      onSite={(on) => {
-        setSite(on);
-        keepFooter(on);
-      }}
       focusWish={focusWish}
       byKey={revealedByKey}
       revealPress={revealPress}
@@ -1368,18 +1367,22 @@ export function ImportDialog({
   // the words in the preview's place: Load's refusal, or, before Load is
   // pressed, why the text reads as no puzzle; and, while the box is empty
   // and nothing was refused, what it reads
-  const words = said || unread;
+  const words = said || unread || (checker && board && ready?.state === 'none' ? t('The puzzle could not be rated.') : '');
   const formats = !read && !said;
   const waiting = loading && showLoading && board && !words && !side && !day;
 
   return (
-    <Modal title={t('Import a puzzle')} onClose={onClose} icon="⇅" className="import-dialog" keepTop>
-      <div className="new-section">
-        <OwnDoors typeLast onType={onCustom} onPaste={() => paste(readClipboard())} onDone={onClose} />
-      </div>
+    <Modal title={checker ? t('Check difficulty') : t('Import a puzzle')} onClose={onClose}
+      icon={checker ? undefined : '⇅'} className={checker ? 'import-dialog learn-checker' : 'import-dialog'} keepTop>
+      {onCustom && (
+        <div className="new-section">
+          <OwnDoors typeLast onType={onCustom} onPaste={() => paste(readClipboard())} onDone={onClose} />
+        </div>
+      )}
       <section className="new-section import-text" aria-labelledby={`${id}text`}>
         <h4 className="new-heading" id={`${id}text`}>
           <label htmlFor={`${id}box`}>{t('Text or link')}</label>
+          {checker && <button type="button" className="learn-link" onClick={() => paste(readClipboard())}>{t('Paste')}</button>}
         </h4>
         <textarea
           id={`${id}box`}
@@ -1387,11 +1390,14 @@ export function ImportDialog({
           rows={3}
           value={text}
           onChange={(e) => {
+            if (checker) setRevealed(false);
             setText(e.target.value);
             setError('');
             setPasteHere(0);
           }}
-          placeholder={pasteHere > 0 ? t('Nothing came from the clipboard. Paste here') : EXAMPLE_TEXT}
+          placeholder={pasteHere > 0 ? t('Nothing came from the clipboard. Paste here')
+            : ratingHidden || checker ? t('Paste a puzzle or link')
+            : t('Paste a puzzle to check its difficulty, save a PNG or play.')}
           aria-describedby={formats ? `${id}reads` : undefined}
         />
         {/* the one place over Load: what the box reads, the board the text
@@ -1412,7 +1418,7 @@ export function ImportDialog({
                 <p className="new-note">{t('Dots or zeros for empty cells. A grid comes with its candidates')}</p>
               </div>
             )}
-            {day && <p className="new-note import-day">{t('This link names a day’s puzzle, which shows once it is loaded')}</p>}
+            {day && <p className="new-note import-day">{checker ? t('Paste the puzzle itself to check its difficulty.') : t('This link names a day’s puzzle, which shows once it is loaded')}</p>}
             {side}
             <span className="import-wait" role="status">
               {waiting && <span>{t('Loading…')}</span>}
@@ -1427,17 +1433,69 @@ export function ImportDialog({
             {spoken}
           </span>
         )}
-        <button
-          ref={loadButton}
-          type="button"
-          className={`aim-find import-load${loading ? ' busy' : ''}${waiting ? ' with-status' : ''}`}
-          aria-busy={loading || undefined}
-          onClick={() => void doImport()}
-        >
-          {t('Load puzzle')}
-        </button>
+        {checker ? (
+          <button type="button" className="aim-find import-load" onClick={onClose}>{t('Back to Learn')}</button>
+        ) : (
+          <button
+            ref={loadButton}
+            type="button"
+            className={`aim-find import-load${loading ? ' busy' : ''}${waiting ? ' with-status' : ''}`}
+            aria-busy={loading || undefined}
+            aria-disabled={!text.trim() || undefined}
+            onClick={() => void doImport()}
+          >
+            {t('Load puzzle')}
+          </button>
+        )}
       </section>
     </Modal>
+  );
+}
+
+// Both pictures in Learn share the same tick, including when storage
+// is unavailable. Standalone Import owns it for the life of that dialog.
+type FooterChoice = [boolean, (value: boolean) => void];
+const LearnChecker = React.createContext<{ footer: FooterChoice; check: () => void } | null>(null);
+
+function useRatingFooter(): FooterChoice {
+  const shared = React.useContext(LearnChecker)?.footer;
+  const [site, setSite] = useState(() => shared?.[0] ?? readChoice().footer);
+  return shared ?? [site, (on) => {
+    setSite(on);
+    keepFooter(on);
+  }];
+}
+
+/** Learn uses the visible board's stored figure, without re-rating a
+ * puzzle, reading the clipboard or recording another rating check. */
+export function CurrentRating() {
+  const shown = useShownRating();
+  const hidden = useRatingHidden();
+  const custom = useGame((s) => s.custom);
+  const t = useT();
+  const focusWish = useRef<FocusWish>('none');
+  const byKey = useRef(false);
+  const revealPress = useRef<Press>({ at: -Infinity, count: 0 });
+  const check = React.useContext(LearnChecker)?.check;
+  if (custom || !shown || hidden) return null;
+  const { level, score } = shown;
+  const line = t('{level} · HoDoKu {score}', { level: t.level(level), score });
+  return (
+    <section className="current-rating" aria-label={t('Current puzzle')}>
+      <span className="learn-label">{t('Current puzzle')}</span>
+      <span className="sr-only">{line}</span>
+      <RatingStack busy={false} figure={{ level, score, line }}
+        focusWish={focusWish} byKey={byKey} revealPress={revealPress} />
+      {check && (
+        <button className="learn-check" type="button" onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); check(); }}>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 18v-2a9 9 0 1 1 18 0v2M12 16l4-6M6.5 12l1 1M12 8v1" />
+            <circle cx="12" cy="16" r="1" />
+          </svg>
+          {softHyphens(t('Check another puzzle'))}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -1486,26 +1544,26 @@ const REFUSAL_CLEAR = 12;
  * and is brought into view only for a key's press.
  */
 function RatingStack({
+  preview,
   busy,
   figure,
-  site,
-  onSite,
   focusWish,
   byKey,
   revealPress
 }: {
+  /** Identifies the preview even when the next puzzle has the same score. */
+  preview?: string;
   /** the rating is being worked out, slowly enough to say so */
   busy: boolean;
   /** the figure shown and its words; null while it is worked out */
   figure: { level: Level; score: number; line: string } | null;
-  site: boolean;
-  onSite: (on: boolean) => void;
   focusWish: React.MutableRefObject<FocusWish>;
   /** Reveal was pressed by a key: the focus it moves is brought into view */
   byKey: React.MutableRefObject<boolean>;
   /** the press on Reveal, as the browser took it */
   revealPress: React.MutableRefObject<Press>;
 }) {
+  const [site, onSite] = useRatingFooter();
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const link = useRef<HTMLButtonElement>(null);
@@ -1635,6 +1693,12 @@ function RatingStack({
   const words = done ? `✓ ${t('Saved')}` : sheet ? t('Share rating as PNG') : t('Save rating as PNG');
   return (
     <div className="import-stack" ref={box} tabIndex={-1} onClickCapture={judge}>
+      {/* The same instrument as the public checker. Only fixed paths and
+          numbers from the local rater enter the SVG, never the paste. */}
+      {preview && figure && (
+        <div className="rated-gauge" key={preview} aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: dialSvg(figure.level, figure.score) }} />
+      )}
       {/* the figure, for the eye: the dialog's region speaks it (ImportDialog, spoken) */}
       <span className="import-figure" aria-hidden="true">
         {figure ? (
@@ -2185,6 +2249,8 @@ export function VictoryDialog({
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const celebrate = useSettings((s) => s.celebrate) && !reduced;
   const [replay, setReplay] = useState(0);
+  const [more, setMore] = useState(false);
+  const moreId = React.useId();
   const practiceFound = useGame((s) => s.practiceFound);
   const game = useStats((s) => s.game);
   // moves of the solve still being credited in the worker (stats.ts)
@@ -2528,18 +2594,24 @@ export function VictoryDialog({
         )}
         <div className="hint-actions win-main">
           <button className="ghost" onClick={onClose}>{t('Admire the grid')}</button>
-          <button onClick={onNewGame}>{t('New game')}</button>
+          {info.practiceTech && onAnother
+            ? <button onClick={onAnother}>{t('Another {name}', { name: practiceName })}</button>
+            : <button onClick={onNewGame}>{t('New game')}</button>}
         </div>
         <div className="win-more">
-          {info.practiceTech && onAnother && (
-            <button onClick={onAnother}>{t('Another {name}', { name: practiceName })}</button>
-          )}
+          <button onClick={shareResult}>{copied ? t('Copied') : share.puzzleOnly ? t('Share puzzle') : t('Challenge a friend')}</button>
+          <button className="win-toggle" aria-expanded={more} aria-controls={moreId} onClick={() => setMore(!more)}>
+            {t('More options')}
+          </button>
+        </div>
+        <div className="win-more win-options" id={moreId} hidden={!more}>
+          {info.practiceTech && onAnother && <button onClick={onNewGame}>{t('New game')}</button>}
           {onDaily && !info.practiceTech && info.dailyKey !== today && !todaySolved && (
             <button onClick={onDaily}>{t('Today’s daily')}</button>
           )}
-          <button onClick={shareResult}>{copied ? t('Copied') : share.puzzleOnly ? t('Share puzzle') : t('Challenge a friend')}</button>
           {onRecord && <button onClick={onRecord}>{t('Your record')}</button>}
           {celebrate && <button onClick={() => setReplay(n => n + 1)}>{t('Replay fireworks')}</button>}
+          {onWhy && <button onClick={onWhy}>{WHY[t.lang].name}</button>}
         </div>
         {askCount && !countPlays && (
           <p className="dialog-note count-note">
@@ -2559,13 +2631,6 @@ export function VictoryDialog({
             <a href={`${t.lang === 'en' ? '' : `/${t.lang}`}${PRIVACY_URL}`} target="_blank" rel="noreferrer">
               {t('What is sent')}
             </a>
-          </p>
-        )}
-        {onWhy && (
-          <p className="dialog-note why-link">
-            <button className="learn-link" onClick={onWhy}>
-              {WHY[t.lang].name}
-            </button>
           </p>
         )}
       </div>
@@ -2634,9 +2699,25 @@ function useDialog(onClose: () => void, onEscape?: () => boolean) {
   return { ref, onTab };
 }
 
+/** Keep the rating explanation mounted behind the checker so scrolling
+ * and keyboard focus survive the round trip. */
+export function LearnModal(props: React.ComponentProps<typeof Modal>) {
+  const footer = useRatingFooter();
+  const hidden = useRatingHidden();
+  const [checking, setChecking] = useState(false);
+  const open = checking && !hidden;
+  return (
+    <LearnChecker.Provider value={{ footer, check: () => setChecking(true) }}>
+      <Modal {...props} suspended={open} />
+      {open && <ImportDialog onClose={() => setChecking(false)} />}
+    </LearnChecker.Provider>
+  );
+}
+
 export function Modal({
   title,
   header,
+  suspended,
   icon,
   children,
   onClose,
@@ -2647,6 +2728,7 @@ export function Modal({
 }: {
   title: string;
   header?: React.ReactNode;
+  suspended?: boolean;
   icon?: string;
   children: React.ReactNode;
   onClose: () => void;
@@ -2688,7 +2770,7 @@ export function Modal({
   }, [keepTop, ref]);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" inert={suspended ? '' : undefined} style={suspended ? { visibility: 'hidden' } : undefined} onClick={onClose}>
       <div
         ref={ref}
         tabIndex={-1}

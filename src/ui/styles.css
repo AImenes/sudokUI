@@ -489,8 +489,19 @@ button {
 
 /* a bar short of room for the level and the number, even without the
    gauge and the words (useRatingFit), keeps only the brand's mark */
-.topbar[data-brand='mark'] .brand h1 {
+.topbar[data-brand] .brand h1 {
   display: none;
+}
+
+/* Give the Split S equal space on both sides, measured from the safe
+   edge of the window. Drop the separator before clipping the rating. */
+.topbar[data-brand='mark'] .brand:has(+ .game-meta)::after {
+  content: '';
+  width: 1px;
+  height: 19px;
+  background: currentColor;
+  opacity: .3;
+  margin-inline: 10px 2px;
 }
 
 
@@ -1260,8 +1271,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0 -8px;
-  padding: 8px 8px 10px;
+  margin: 0;
+  padding: 8px 7px 10px;
   border-radius: 12px;
   border: 1px solid rgba(128, 128, 160, 0.22);
 }
@@ -2174,8 +2185,9 @@ html .assist-zone .zone-note.gone {
 }
 .engine-chip {
   font-size: 11px;
-  line-height: 1.5;
-  padding: 0 6px;
+  font-weight: 550;
+  line-height: 16px;
+  padding: 2px 8px;
   border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
   border-radius: 9px;
   color: var(--muted);
@@ -2183,7 +2195,6 @@ html .assist-zone .zone-note.gone {
 }
 .engine-chip.off {
   border-style: dashed;
-  opacity: 0.6;
 }
 
 /* the full engine's own step beside a hint found HoDoKu's techniques first:
@@ -6198,13 +6209,16 @@ button.legend-name:focus-visible::after,
 
 .copy-meta {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 2px;
+  gap: 4px 6px;
   max-width: 100%;
 }
 
 .copy-meta .level-badge {
+  padding: 3px 7px;
+  line-height: 16px;
   font-size: 12px;
   max-width: 100%;
   overflow: hidden;
@@ -6212,7 +6226,12 @@ button.legend-name:focus-visible::after,
 }
 
 .copy-meta .score-btn {
-  padding: 0 4px;
+  padding: 0;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  line-height: 18px;
+  gap: 3px;
   font-size: 13px;
 }
 
@@ -6941,15 +6960,16 @@ html:not([lang='en']) .copy-btn {
   align-items: stretch;
   gap: 8px;
 }
-.corner-choice {
+.layer-choice, .corner-choice {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+.layer-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* each from its top: a name that wraps to two lines (Coins d’abord) does
    not move its own drawing, the three drawings stand on one line and the
    three names start on one line under them */
-.corner-choice button {
+.corner-choice button, .layer-choice button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6968,7 +6988,7 @@ html:not([lang='en']) .copy-btn {
   text-wrap: balance;
   cursor: pointer;
 }
-.corner-choice button.active {
+.corner-choice button.active, .layer-choice button.active {
   border-color: var(--text);
   box-shadow: inset 0 0 0 1px var(--text);
   background: var(--panel);
@@ -6988,7 +7008,7 @@ html:not([lang='en']) .copy-btn {
 /* a screen too narrow for three side by side (a 320 px phone zoomed to
    200%): one under another, each the card's width */
 @media (max-width: 300px) {
-  .corner-choice {
+  .corner-choice, .layer-choice {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -7394,8 +7414,12 @@ kbd {
   bottom: calc(26px + env(safe-area-inset-bottom) + var(--update-bar-h, 56px) + 10px);
 }
 
-/* the toast's live region while there is nothing to say */
-.toast-idle {
+/* Keep the live region available even when the bar already shows the find. */
+.toast-idle,
+.toast[data-inline] {
+  animation: none;
+  padding: 0;
+  border: 0;
   position: fixed;
   width: 1px;
   height: 1px;
@@ -7488,6 +7512,15 @@ kbd {
     padding-top: max(5px, env(safe-area-inset-top));
     padding-left: max(10px, env(safe-area-inset-left));
     padding-right: max(10px, env(safe-area-inset-right));
+  }
+
+  .topbar:not([data-brand='compact']) .brand:has(+ .game-meta)::after {
+    content: '';
+    width: 1px;
+    height: 19px;
+    background: currentColor;
+    opacity: .3;
+    margin-inline: 2px;
   }
 
   .brand h1 {
@@ -7884,7 +7917,6 @@ kbd {
      end over the fold of a 360 by 640 phone */
   .side > .practice-bar {
     order: -3;
-    margin-bottom: -8px;
     grid-template-areas:
       'name acts'
       'state acts';
@@ -8167,13 +8199,10 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   }
 }
 
-/* In narrow control columns, lend the French menu the same side
-   margins as Assist. All five labels fit on one line in the bundled
-   fonts. Keep normal wrapping available for larger system type. */
+/* In narrow control columns, keep the French menu aligned with the keys. Keep normal wrapping available for larger system type. */
 @media (min-width: 861px), (max-width: 379px), (max-height: 520px) and (orientation: landscape) {
   html[lang='fr'] .menu-row {
-    margin-inline: -8px;
-    gap: 4px;
+    gap: 2px;
   }
 
   html:is([lang='fr'], [lang='es']) .menu-row button {
@@ -8442,7 +8471,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
      name's size, runs to about 75 characters a line) */
   width: min(600px, calc(100vw - 24px));
   height: 88vh;
-  scrollbar-gutter: stable;
+  scrollbar-gutter: stable both-edges;
 }
 
 /* which part: the Share dialog's switch, one box with the hand's edge and
@@ -8893,9 +8922,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   margin-top: 2px;
 }
 
-/* the open card: under the row, from the name's left edge */
+/* The open article and worked example share one centred column. */
 .learn-body {
-  padding: 0 var(--gap-3) var(--gap-3) 36px;
+  padding: 0 var(--gap-3) var(--gap-4);
   border-top: 1px solid rgba(128, 128, 160, 0.2);
 }
 
@@ -8986,7 +9015,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 .learn-example img {
   display: block;
   width: 100%;
-  max-width: 420px;
+  max-width: 458px;
+  margin-inline: auto;
   height: auto;
   border-radius: 6px;
 }
@@ -9407,7 +9437,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
      beside the name on a phone they squeezed it to a word a line and took
      the row to three lines, so a small phone showed four rows, not five.
      Theory shows them at every width */
-  .practice-head .engine-chips {
+  .practice-row > .engine-chips {
     position: absolute;
     top: 0;
     left: 0;
@@ -9431,14 +9461,25 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 /* needed in fewer than 1 puzzle in 100: said, not hidden */
 .practice-rare {
   display: inline-block;
-  margin-left: 6px;
-  padding: 0 5px;
-  border: 1px solid rgba(128, 128, 160, 0.45);
-  border-radius: 999px;
+  margin-inline-start: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  color: var(--text);
   font-size: var(--size-label);
-  font-weight: 600;
+  font-weight: 550;
   line-height: 16px;
   vertical-align: 1px;
+}
+
+/* The engine names and Practice share a centre line. A long technique
+   can wrap without pushing the tags away from their column. */
+@media (min-width: 584px) {
+  .practice-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'head engines go' 'freq engines go';
+  }
+  .practice-row > .engine-chips { grid-area: engines; justify-self: end; margin-inline-end: 4px; }
 }
 
 /* the act: the menu's quiet pill (Surprise me's), 32 px high in a target
