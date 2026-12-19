@@ -128,7 +128,8 @@ Beside what a hint draws, the board tints and rings things for the
 player, and none of it counts as help: it looks at the board and at the
 player's own marks, never at the solution. The row, column and box of the
 selected cell; every cell holding the selected digit, and its pencil
-occurrences; a digit that repeats within a house, in red; and, on request
+occurrences (framed with "Frame highlighted pencil marks" on); a digit
+that repeats within a house, in red; and, on request
 (Settings, or B), a dashed ring around every unsolved cell left with
 exactly two candidates, where XY-Wings, chains, remote pairs and unique
 rectangles begin and what a stuck player scans for. The ring wears the
@@ -141,6 +142,30 @@ candidates. It shows only where the hints would read the marks
 (`src/state/bivalue.ts`): under auto candidates, or marks declared
 complete, and then the marks as the player wrote them; and it steps aside
 while a hint is drawn.
+
+**A long press lights the digit's pencil marks (19 December 2026).** A
+player wrote: "When 'Highlight matching digits' is off, then 'Frame
+highlighted pencil marks' does not have any effect. And when I long press
+a digit, it only highlights the solved digits, not the pencil marks."
+The pencil marks of a digit lit only while "Highlight matching digits" was
+on or a digit was armed. A long press on a placed digit, and the double
+click that does the same, now asks for that digit as plainly as arming it
+does: its pencil marks light up, framed with "Frame highlighted pencil
+marks" on, whatever "Highlight matching digits" says, until the selection
+changes. The board remembers the ask with the selection the gesture made
+(`askedDigit` in `src/ui/Grid.tsx`, a state of the board alone, never
+stored or sent): any change of the selection is a new one, and the light
+goes. With the setting on nothing changed. In Settings the frame's switch
+stands indented under "Highlight matching digits", as a part of it, and
+its line says a long press lights and frames too; it is never disabled.
+The double click had not reached the board with a mouse since the
+selection drew its highlight under the pointer: the second press took the
+selection, and with it the element it had landed on, away, and the
+browser sends no click then, so no double click. The highlights that come
+and go with the selection now take no pointer (`styles.css`, `.board
+rect[fill=...]`), so the press lands on the cell's own background.
+`tests/e2e/longPressMarks.spec.ts` holds the long press and the double
+click, with the setting off and on.
 
 ## The rules
 

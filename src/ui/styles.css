@@ -728,6 +728,17 @@ button {
   font-family: var(--font);
 }
 
+/* the highlights that come and go with the selection (Grid.tsx) take no
+   pointer either: a press that changes the selection would take away the
+   element it landed on, and the browser then sends no click, so no double
+   click (the one that selects every cell of a digit, as a long press does).
+   The press lands on the cell's own background, which stays */
+.board rect[fill='var(--sel-bg)'],
+.board rect[fill='var(--peer-bg)'],
+.board rect[fill='var(--same-bg)'] {
+  pointer-events: none;
+}
+
 /* the digits, black and thickened, in the mask that cuts them out of a
    hint's arrows (Grid.tsx; docs/hint-drawing.md G11): a digit an arrow
    crosses stays whole, the line stopping just short of it */
@@ -6393,6 +6404,14 @@ html:not([lang='en']) .copy-btn {
   cursor: pointer;
 }
 
+/* a part of the setting above it ("Frame highlighted pencil marks" under
+   "Highlight matching digits"): indented under it, a thin rule at its left */
+.setting-row.sub {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--edge, rgba(128, 128, 160, 0.3));
+}
+
 /* a slider row: text, the slider, and its value in figures */
 .setting-slider {
   cursor: default;
@@ -6632,7 +6651,7 @@ html:not([lang='en']) .copy-btn {
   font-size: 13px;
   line-height: 1.2;
   text-align: center;
-  overflow-wrap: anywhere;
+  text-wrap: balance;
   cursor: pointer;
 }
 .corner-choice button.active {

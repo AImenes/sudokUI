@@ -727,7 +727,7 @@ const ui: Dictionary = {
   "Highlight cells with two candidates on or off": "Activer ou désactiver la surbrillance des cases à deux candidats",
   "Your marks are notes for now, so the rings read your centre marks alone, as each cell’s candidates; corner marks do not count": "Vos notes sont de simples annotations pour l’instant, donc les anneaux ne lisent que vos notes au centre, comme candidats de chaque case ; les notes en coin ne comptent pas",
   "How should the board read your pencil marks?": "Comment la grille doit-elle lire vos notes ?",
-  "Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss": "Dessiner aussi un fin cadre autour des candidats allumés, car la couleur et le gras seuls passent facilement inaperçus",
+  "Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss. A long press on a digit on the board lights them up and frames them, even with matching digits off": "Dessiner aussi un fin cadre autour des candidats allumés, car la couleur et le gras seuls passent facilement inaperçus. Maintenir appuyé un chiffre de la grille les allume et les encadre, même sans surligner les chiffres identiques",
   "3×3": "3×3",
   "Corners first": "Coins d’abord",
   "Two rows": "Deux rangées",

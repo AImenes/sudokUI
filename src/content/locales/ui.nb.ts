@@ -730,7 +730,7 @@ const ui: Dictionary = {
   "Highlight cells with two candidates on or off": "Fremheving av ruter med to kandidater på eller av",
   "Your marks are notes for now, so the rings read your centre marks alone, as each cell’s candidates; corner marks do not count": "Notatene dine er foreløpig delvise, så ringene leser bare midtnotatene dine, som rutens kandidater; hjørnenotater teller ikke",
   "How should the board read your pencil marks?": "Hvordan skal brettet lese notatene dine?",
-  "Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss": "Tegner også en tynn ramme rundt de opplyste kandidatene, siden farge og fet skrift alene er lette å overse",
+  "Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss. A long press on a digit on the board lights them up and frames them, even with matching digits off": "Tegner også en tynn ramme rundt de opplyste kandidatene, siden farge og fet skrift alene er lette å overse. Hold inne et tall på brettet, så lyser de opp og får ramme, også når like tall ikke fremheves",
   "3×3": "3×3",
   "Corners first": "Hjørnene først",
   "Two rows": "To rader",

@@ -233,4 +233,20 @@ describe('the choice in Settings', () => {
     useSettings.setState({ cornerStyle: 'grid' });
   });
 
+  it('draws the frame setting as part of the highlight of matching digits, under it, and never disables it', () => {
+    for (const highlightSameDigit of [true, false]) {
+      useSettings.setState({ highlightSameDigit, lang: 'en' });
+      const html = render(React.createElement(SettingsDialog, { onClose: () => {} }));
+      const matching = html.indexOf('<span>Highlight matching digits</span>');
+      const frame = html.indexOf('<span>Frame highlighted pencil marks</span>');
+      expect(matching).toBeGreaterThan(0);
+      expect(frame).toBeGreaterThan(matching);
+      const row = html.slice(html.lastIndexOf('<label', frame), frame);
+      expect(row).toContain('class="setting-row sub"');
+      expect(row).not.toContain('disabled');
+      expect(html.slice(frame, html.indexOf('</label>', frame))).toContain('A long press on a digit on the board lights them up and frames them, even with matching digits off');
+      expect(html.slice(frame, html.indexOf('</label>', frame))).not.toContain('disabled');
+    }
+    useSettings.setState({ highlightSameDigit: true });
+  });
 });

@@ -651,6 +651,8 @@ export function Grid() {
   const away = useGame((s) => s.away);
   const togglePause = useGame((s) => s.togglePause);
   const armedDigit = useGame((s) => s.armedDigit);
+  // the digit a long press or a double click asked for, and the selection it made (see trackDigits)
+  const [askedDigit, setAskedDigit] = useState<{ digit: number; selection: number[] } | null>(null);
   const input = useGame((s) => s.input);
   const chainTap = useGame((s) => s.chainTap);
   const multiSelect = useGame((s) => s.multiSelect);
@@ -731,7 +733,13 @@ export function Grid() {
     : new Set(selection.map((i) => cells[i].value).filter((v) => v > 0));
   // while a hint draws, the peer and same-digit tints step aside, as the
   // bivalue rings do: the gold same-digit tint would read as a hint's band
-  const trackDigits = !showHint && (highlightSameDigit || armedDigit !== null);
+  // a long press on a placed digit, or the double click that does the same,
+  // asks for that digit as plainly as arming it does: its pencil marks light
+  // up (framed with "Frame highlighted pencil marks" on) whatever "Highlight
+  // matching digits" says, until the selection changes (the selection the
+  // gesture made, kept by its identity: any change is a new array)
+  const asked = askedDigit !== null && askedDigit.selection === selection;
+  const trackDigits = !showHint && (highlightSameDigit || armedDigit !== null || asked);
   // the digit being tracked (one distinct value selected — a click on a
   // placed digit, or the hold/double-click select-all gesture): its pencil
   // occurrences light up too, wherever the player has actually marked them
@@ -995,6 +1003,7 @@ export function Grid() {
   const selectDigit = (v: number) => {
     if (useGame.getState().multiSelect) select(cells.map((c, i) => (c.value === v ? i : -1)).filter((i) => i >= 0), true);
     else selectAllOf(v);
+    setAskedDigit({ digit: v, selection: useGame.getState().selection });
   };
 
   const startLongPress = (cell: number) => {
@@ -1468,6 +1477,8 @@ export function Grid() {
                   opacity={PALETTE_OPACITY}
                 />
               ))}
+              {/* the highlights that come and go with the selection take no
+                  pointer (styles.css, .board rect[fill=...]) */}
               {samePeer && (
                 <rect x={x} y={y} width={SIZE} height={SIZE} fill="var(--peer-bg)" />
               )}

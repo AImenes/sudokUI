@@ -39,19 +39,22 @@ function Toggle({
   hint,
   value,
   onChange,
-  disabled = false
+  disabled = false,
+  sub = false
 }: {
   label: string;
   hint?: string;
   value: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
+  /** a part of the setting above it, drawn indented under it */
+  sub?: boolean;
 }) {
   // a long word may break at its syllables on a narrow phone; the switch is
   // still named by the plain words, as the label around it would name it
   const broken = !!nameIfBroken(label) || (!!hint && !!nameIfBroken(hint));
   return (
-    <label className={`setting-row ${disabled ? 'disabled' : ''}`}>
+    <label className={['setting-row', sub && 'sub', disabled && 'disabled'].filter(Boolean).join(' ')}>
       <div className="setting-text">
         <span>{softHyphens(label)}</span>
         {hint && <small>{softHyphens(hint)}</small>}
@@ -294,9 +297,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           value={s.highlightSameDigit}
           onChange={(v) => s.set({ highlightSameDigit: v })}
         />
+        {/* part of the highlight of matching digits, and of a long press on a
+            digit, which lights its pencil marks with that setting off too
+            (Grid.tsx trackDigits): never disabled */}
         <Toggle
+          sub
           label={t('Frame highlighted pencil marks')}
-          hint={t('Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss')}
+          hint={t('Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss. A long press on a digit on the board lights them up and frames them, even with matching digits off')}
           value={s.frameHighlights}
           onChange={(v) => s.set({ frameHighlights: v })}
         />

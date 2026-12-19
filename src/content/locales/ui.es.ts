@@ -727,7 +727,7 @@ const ui: Dictionary = {
   "Highlight cells with two candidates on or off": "Resaltado de las casillas con dos candidatos activado o desactivado",
   "Your marks are notes for now, so the rings read your centre marks alone, as each cell’s candidates; corner marks do not count": "Por ahora tus anotaciones son apuntes, así que los anillos leen solo tus notas centrales, como los candidatos de cada casilla; las notas de esquina no cuentan",
   "How should the board read your pencil marks?": "¿Cómo debe leer el tablero tus anotaciones?",
-  "Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss": "Dibuja también un recuadro fino alrededor de los candidatos iluminados, porque el color y la negrita por sí solos se pasan por alto con facilidad",
+  "Draw a thin box around the lit-up candidates too, since colour and bold alone are easy to miss. A long press on a digit on the board lights them up and frames them, even with matching digits off": "Dibuja también un recuadro fino alrededor de los candidatos iluminados, porque el color y la negrita por sí solos se pasan por alto con facilidad. Mantener pulsado un número del tablero los ilumina y los enmarca, aunque los números iguales no se resalten",
   "3×3": "3×3",
   "Corners first": "Esquinas primero",
   "Two rows": "Dos filas",
