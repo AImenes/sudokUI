@@ -22,6 +22,7 @@ for (const [width, height, prefix, browser] of [
       await expect(guide).toHaveCount(0);
       for (const trigger of ['.topbar .gear', '.topbar .gear', '.topbar button:has(+ .gear)']) {
         await page.locator(trigger).tap();
+        if (trigger !== '.topbar .gear') await page.locator('.help-chip').last().tap();
         await expect(guide.locator('summary')).toBeInViewport();
         if (trigger === '.topbar .gear') {
           await expect(page.locator('.pref-index > .home-screen-help:first-child')).toBeVisible();

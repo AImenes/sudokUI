@@ -14,7 +14,7 @@ Done closes Settings from either place. Each choice takes effect immediately.
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
 | Engine and Hints | Technique order, uniqueness and confirmation before a first assist |
 | Practice | Whether to jump to the target technique |
-| Data and Privacy | Daily time submission, anonymous play counts, excluding a device |
+| Data and Privacy | Daily time submission, anonymous play counts, excluding a device, advanced developer tools |
 
 ## Presets
 
@@ -107,9 +107,11 @@ rating time measures a new comparison in its own worker.
 
 ## Project links
 
-**Install app** is the first item in Settings and is also available in Help.
+**Install app** is the first item in Settings and also appears in
+**Help → Offline and install**.
 It starts closed. Open it for both the iPhone and iPad instructions in Safari
 and the Android instructions in Chrome. Android devices see Chrome first.
+On a computer it also explains installation from Chrome or Edge.
 Installed apps hide this guide.
 
 **Guides and tools** opens the public technique index in the current

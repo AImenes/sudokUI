@@ -519,7 +519,6 @@ describe('the rest of the help is eight parts that open', () => {
     expect(Object.keys(Object.fromEntries(keys))).toHaveLength(29);
     expect(points['Offline and install']).toEqual([
       'Everything works offline once the app has loaded.',
-      'Install it from your browser menu (on iPhone: Share → Add to Home Screen) for a full-screen experience.',
       'sudokUI is open source at github.com/AImenes/sudokUI. Found a problem, or have an idea? Send feedback, or open an issue there.'
     ]);
     expect(parts[7].html).toContain('<a href="https://github.com/AImenes/sudokUI" target="_blank" rel="noreferrer">github.com/AImenes/sudokUI</a>');

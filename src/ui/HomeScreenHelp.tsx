@@ -33,6 +33,7 @@ export function HomeScreenHelp() {
     </div>
   );
   const androidFirst = /Android/i.test(nav.userAgent);
+  const appleMobile = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
   return (
     <details className="home-screen-help">
       <summary>
@@ -41,6 +42,12 @@ export function HomeScreenHelp() {
         </svg>
         {t('Install app')}
       </summary>
+      {!androidFirst && !appleMobile && (
+        <div>
+          <strong>{t('Computer')}</strong>
+          <p>{t('In Chrome or Edge, select the install icon in the address bar if available.')}</p>
+        </div>
+      )}
       {androidFirst ? android : ios}
       {androidFirst ? ios : android}
     </details>

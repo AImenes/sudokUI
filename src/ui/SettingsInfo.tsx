@@ -921,7 +921,6 @@ export function InfoDialog({
   };
   return (
     <Modal title={t('How to play sudokUI')} onClose={onClose} icon="ⓘ" className="info-dialog">
-      <HomeScreenHelp />
       {/* where the explanations are: the eight parts stand under some
           thirty controls, several screens down on a phone, so each has a
           chip here that goes to it */}
@@ -1151,9 +1150,9 @@ export function InfoDialog({
         </Part>
 
         <Part id="offline" parts={parts}>
+          <HomeScreenHelp />
           <ul className="help-points">
             <li>{t('Everything works offline once the app has loaded.')}</li>
-            <li>{t('Install it from your browser menu (on iPhone: Share → Add to Home Screen) for a full-screen experience.')}</li>
             <li>
               {rich(t('sudokUI is open source at {link}. Found a problem, or have an idea? {feedback}, or open an issue there.'), {
                 link: (
