@@ -463,3 +463,36 @@ for (const [theme, width, height, path] of [['night', 320, 568, '/de/'], ['chris
     await expect(calendar).toHaveCount(0);
   });
 }
+
+test.describe('touch menu alignment', () => {
+  test.use({ hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  for (const style of ['regular', 'smooth']) {
+    test(`the French menu fits and mode labels are centred with ${style} controls`, async ({ page }) => {
+      await page.addInitScript((buttonStyle) => {
+        localStorage.setItem('sudokui-settings-v1', JSON.stringify({
+          state: { buttonStyle, appFont: buttonStyle === 'regular' ? 'classic' : 'dm', theme: 'charcoal', themePicked: true, lang: 'fr', langNewsSeen: true },
+          version: 3
+        }));
+      }, style);
+      await open(page, '/fr/');
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, height] of [[320, 568], [390, 844], [568, 320], [1180, 820]]) {
+        await page.setViewportSize({ width, height });
+        const menu = page.locator('.menu-row button');
+        await expect(menu.last()).toHaveText(/Recommencer$/);
+        const positions = await menu.evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect()));
+        expect(new Set(positions.map((r) => r.top)).size, String(width)).toBe(1);
+        expect(positions.every((r) => r.left >= 0 && r.right <= width + 0.5 && r.width >= 44 && r.height >= 44)).toBe(true);
+        const offsets = await page.locator('.mode-row > .mode-btn').evaluateAll((modes) => modes.map((mode) => {
+          const range = document.createRange();
+          range.selectNodeContents(mode.firstChild!);
+          const label = range.getBoundingClientRect();
+          const box = mode.getBoundingClientRect();
+          return Math.abs((box.top + box.bottom - label.top - label.bottom) / 2);
+        }));
+        expect(offsets).toHaveLength(4);
+        expect(Math.max(...offsets)).toBeLessThanOrEqual(2);
+      }
+    });
+  }
+});

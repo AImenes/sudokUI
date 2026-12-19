@@ -213,3 +213,12 @@
   .logo-toggle { grid-template-columns: minmax(0, 1fr) auto; }
   .logo-toggle, .logo-level { gap: 5px; padding-inline: 7px; }
 }
+
+/* The dialog is already interactive on the first frame. No moving targets. */
+@media (prefers-reduced-motion: no-preference) {
+  .modal-backdrop > .modal:not(.victory) { animation: menu-arrive 110ms ease-out; }
+}
+@keyframes menu-arrive {
+  from { opacity: .82; }
+  to { opacity: 1; }
+}

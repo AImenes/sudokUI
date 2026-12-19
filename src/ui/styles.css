@@ -1925,6 +1925,10 @@ html .assist-zone .zone-note.gone {
   .key-hint {
     display: none;
   }
+  /* Centre the single line of text, leaving the Multi switch alone. */
+  .mode-row > .mode-btn {
+    justify-content: center;
+  }
 }
 
 .numpad {
@@ -8163,6 +8167,20 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   }
 }
 
+/* In narrow control columns, lend the French menu the same side
+   margins as Assist. All five labels fit on one line in the bundled
+   fonts. Keep normal wrapping available for larger system type. */
+@media (min-width: 861px), (max-width: 379px), (max-height: 520px) and (orientation: landscape) {
+  html[lang='fr'] .menu-row {
+    margin-inline: -8px;
+    gap: 4px;
+  }
+
+  html:is([lang='fr'], [lang='es']) .menu-row button {
+    padding-inline: 0;
+    letter-spacing: 0;
+  }
+}
 /* a 320 px screen zoomed to 200% (160 px across): five icons need the
    whole column, so the gaps and the buttons' side padding give way and
    the five stay equal, the widest glyph (Erase's, in a wide font) whole */
@@ -8199,6 +8217,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 @media (max-width: 600px) and (max-height: 520px) and (orientation: landscape) {
   html:not([lang='en']) .menu-row {
     gap: 4px;
+  }
+  html[lang='fr'] .menu-row {
+    gap: 2px;
   }
 }
 
