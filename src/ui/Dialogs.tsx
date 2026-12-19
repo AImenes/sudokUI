@@ -37,8 +37,8 @@ import { readImportText, useImportRating, countRatingCheck } from './importRatin
 import { PreviewBoard } from './ImportPreview';
 import { openAppLink, lockedLine, linkLock } from './links';
 import { useToday } from './useToday';
-import { dailyNumber, localDateKey, dailyClosed, standingOf } from '../content/dailies';
-import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLine';
+import { dailyNumber, localDateKey, dailyClosed, PUBLIC_FROM } from '../content/dailies';
+import { dailyLine, doorLine, fieldLine } from '../content/dailyLine';
 import { resultShare } from '../content/resultShare';
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
@@ -1834,8 +1834,8 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   const doorNo = door ? adventNo(door.year, door.door) : null;
   const resultNo = doorNo && played[doorNo] ? doorNo : known?.dailyNo && played[known.dailyNo] ? known.dailyNo : todayNo && played[todayNo] ? todayNo : null;
   const resultDoor = resultNo !== null && resultNo === doorNo ? door : undefined;
-  // where the time stands changes as others play: the line says it only
-  // from the day's numbers asked for now, as the win screen asks for them
+  // the day's count changes as others play: the line says it only from
+  // the day's numbers asked for now, as the win screen asks for them
   // (nothing about the player in that request), and not from older ones
   const [freshNo, setFreshNo] = useState<number | null>(null);
   useEffect(() => {
@@ -2232,14 +2232,11 @@ export function VictoryDialog({
         ? t('Challenge tied: {theirs} to beat, you took {time}', challengeVars)
         : t('Challenge missed: {theirs} to beat, you took {time}', challengeVars);
 
-  // where this time stands among the day's, once it is in among them:
-  // its place while few have played, the share it beat from twenty up
-  const standing = submittedSecs !== undefined && stats ? standingOf(stats, submittedSecs) : null;
-  const standingLine = !standing
-    ? null
-    : standing.kind === 'percentile'
-      ? t('You were faster than {pct}% of them', { pct: standing.pct })
-      : asLine(standingPhrase(t, standing, counted?.date === localDateKey()));
+  // this time once it is in among the day's: the screen says so, and
+  // nothing of where it stands, at any count (the times stay on the
+  // server, worker/daily.ts; the day's count and, from ten, its coarse
+  // median are the line above)
+  const timeIn = submittedSecs !== undefined && !!stats;
   // the server takes a time for a day up to a week on; after that the day
   // is closed and the win screen does not offer what would be refused (a
   // door: on its day and up to a week late, until 31 December). A copy of
@@ -2366,24 +2363,23 @@ export function VictoryDialog({
           <div className="daily-stats">
             <p className="solve-record">
               {stats
-                ? stats.count > 0
-                  ? t('Solved unassisted by {count} so far, median {median}', { count: t.num(stats.count), median: clockOf(stats.median ?? 0) })
-                  : door
+                ? (fieldLine(t, stats) ??
+                  (door
                     ? t('Nobody has sent in a time for this door yet')
-                    : t('Nobody has sent in a time for this daily yet')
+                    : t('Nobody has sent in a time for this daily yet')))
                 : statsFailed
                   ? t('Global times are unavailable right now')
                   : t('Fetching everyone’s times…')}
             </p>
-            {standingLine ? (
+            {timeIn ? (
               <>
                 {/* a daily solved again: the results hold the time sent first */}
                 {submittedSecs !== undefined && submittedSecs !== secs && (
                   <p className="dialog-note">{t('The time in the results is the first one you sent, {time}.', { time: clockOf(submittedSecs) })}</p>
                 )}
-                <p className="solve-clean">🌍 {standingLine}</p>
-                {standing?.kind === 'place' && standing.tied && (
-                  <p className="dialog-note">{t('Times are kept in 15-second steps, so times in the same step count as a tie')}</p>
+                <p className="solve-clean">🌍 {t('Your time is in')}</p>
+                {stats && stats.count < PUBLIC_FROM && (
+                  <p className="dialog-note">{t('A rounded median shows once ten times are in. No single time is shown, yours included')}</p>
                 )}
                 {/* one tap of consent, then automatic: off until the player
                     turns it on, here or in Settings (src/state/settings.ts);
@@ -2419,7 +2415,7 @@ export function VictoryDialog({
                     : t('You solved this daily before, in {time}. That time is the one that goes in.', { time: clockOf(before.seconds) })}
                 </p>
                 <button className="daily-send" onClick={sendDaily}>
-                  🌍 {t('Send my time and compare')}
+                  🌍 {t('Send my time')}
                 </button>
               </>
             ) : before ? (
@@ -2436,7 +2432,7 @@ export function VictoryDialog({
               <p className="solve-assisted">{t('{opens}. Its time can be sent then.', { opens: lockedLine(counted.date, today, door?.door) })}</p>
             ) : (
               <button className="daily-send" onClick={sendDaily}>
-                🌍 {t('Send my time and compare')}
+                🌍 {t('Send my time')}
               </button>
             )}
           </div>

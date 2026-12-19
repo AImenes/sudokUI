@@ -5,10 +5,11 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { useDailyStats, DailyResult, migrateKept } from '../src/state/dailyStats';
-import type { DailyStats } from '../src/content/dailies';
+import type { PublicStats } from '../src/content/dailies';
 
 const result: DailyResult = { no: 7, grid: '1'.repeat(81), seconds: 552, hints: 0, unassisted: true };
-const stats = (count: number): DailyStats => ({ no: 7, count, median: count ? 552 : null, histogram: count ? [[36, count]] : [] });
+/** what the server answers (worker/daily.ts): the count, and from ten a coarse median */
+const stats = (count: number): PublicStats => ({ no: 7, count, median: count >= 10 ? 540 : null });
 
 /** the next answers fetch gives, in order; a function throws as a network error */
 let answers: (Response | (() => never))[] = [];
@@ -41,7 +42,7 @@ describe('the daily statistics store', () => {
   it('fetches a day’s statistics, and never lets a cached answer shrink them', async () => {
     answers = [json(stats(3))];
     expect(await useDailyStats.getState().fetchStats(7)).toEqual(stats(3));
-    expect(calls[0].url).toBe('/api/daily/7/stats');
+    expect(calls[0].url).toBe('/api/daily/7/summary');
     // a minute-old answer from a cache, after the player's own result went in
     answers = [json(stats(2))];
     expect(await useDailyStats.getState().fetchStats(7)).toEqual(stats(3));
@@ -52,11 +53,35 @@ describe('the daily statistics store', () => {
     expect(useDailyStats.getState().stats[7]).toEqual(stats(3));
   });
 
+  it('takes a count-only answer, and of any answer only the count and, from ten, the median made coarse', async () => {
+    answers = [json({ no: 7, count: 3 })];
+    expect(await useDailyStats.getState().fetchStats(7)).toEqual({ no: 7, count: 3, median: null });
+    // a median below ten (a server before these rules) is not kept, nor a histogram
+    answers = [json({ no: 7, count: 4, median: 552, histogram: [[36, 4]] })];
+    expect(await useDailyStats.getState().fetchStats(7)).toEqual({ no: 7, count: 4, median: null });
+    answers = [json({ no: 7, count: 12, median: 552, histogram: [[36, 12]] })];
+    expect(await useDailyStats.getState().fetchStats(7)).toEqual({ no: 7, count: 12, median: 540 });
+    expect(Object.keys(useDailyStats.getState().stats[7]).sort()).toEqual(['count', 'median', 'no']);
+    // no answer at all, or one without a count: unavailable, the kept one stays
+    for (const body of [{ error: 'gone' }, { count: 'many' }, { count: -1 }, null]) {
+      answers = [json(body)];
+      expect(await useDailyStats.getState().fetchStats(7)).toBeNull();
+    }
+    answers = [json({ error: 'gone' }, 410)];
+    expect(await useDailyStats.getState().fetchStats(7)).toBeNull();
+    expect(useDailyStats.getState().stats[7]).toEqual({ no: 7, count: 12, median: 540 });
+    // a count-only answer to a send is a definite answer
+    answers = [json({ ok: true, accepted: true, stats: { no: 7, count: 13 } })];
+    expect(await useDailyStats.getState().submit(result)).toBe('accepted');
+    expect(useDailyStats.getState().stats[7]).toEqual({ no: 7, count: 13, median: null });
+    expect(useDailyStats.getState().pending).toEqual({});
+  });
+
   it('sends a result with a token it keeps, and records what the server took', async () => {
     answers = [json({ ok: true, accepted: true, stats: stats(1) })];
     expect(await useDailyStats.getState().submit(result)).toBe('accepted');
     const sent = JSON.parse(String(calls[0].init?.body));
-    expect(calls[0].url).toBe('/api/daily/7/result');
+    expect(calls[0].url).toBe('/api/daily/7/send');
     expect(calls[0].init?.method).toBe('POST');
     expect(sent.token).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
     expect(sent).toMatchObject({ no: 7, seconds: 552, hints: 0, unassisted: true });
@@ -150,8 +175,11 @@ describe('the daily statistics store', () => {
       stats: { 3: { no: 3, count: 1, unassisted: 0, median: 593, histogram: [[39, 1]] } }
     };
     expect(migrateKept(kept, 0)).toEqual({ ...kept, stats: {} });
+    // version 1 kept the day's histogram and an exact median: they go too, the rest stays
+    const one = { ...kept, stats: { 3: { no: 3, count: 4, median: 593, histogram: [[39, 4]] } } };
+    expect(migrateKept(one, 1)).toEqual({ ...kept, stats: {} });
     const current = { ...kept, stats: { 3: { ...stats(1), no: 3 } } };
-    expect(migrateKept(current, 1)).toEqual(current);
+    expect(migrateKept(current, 2)).toEqual(current);
   });
 
   it('does not send while offline, and waits for the next open instead', async () => {

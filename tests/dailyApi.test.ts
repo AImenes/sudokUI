@@ -2,7 +2,8 @@
  * The daily's API in the Worker (worker/daily.ts), over the store in
  * memory: the statistics of a day, a result checked and counted once, and
  * every way a result is refused. The D1 store's SQL is read for its
- * shape; the queries themselves run only against the real database.
+ * shape here, and run on SQLite in tests/dailyPrivacy.test.ts, with what
+ * the answers may say at every count.
  */
 import { describe, it, expect } from 'vitest';
 import dailies from '../src/content/dailies.json';
@@ -33,17 +34,17 @@ const good = (over: Record<string, unknown> = {}) => ({
 });
 
 const post = (no: number, body: unknown, headers: Record<string, string> = {}) =>
-  new Request(`${SITE}/api/daily/${no}/result`, {
+  new Request(`${SITE}/api/daily/${no}/send`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body)
   });
-const get = (no: number) => new Request(`${SITE}/api/daily/${no}/stats`);
+const get = (no: number) => new Request(`${SITE}/api/daily/${no}/summary`);
 
 describe('the daily API', () => {
   it('answers nothing for other addresses', async () => {
     const store = memoryStore();
-    for (const path of ['/api/daily/', '/api/daily/5', '/api/daily/5/other', '/p/x', '/api/daily/5/stats/'])
+    for (const path of ['/api/daily/', '/api/daily/5', '/api/daily/5/other', '/p/x', '/api/daily/5/stats/', '/api/daily/5/summary/', '/api/daily/5/histogram'])
       expect(await handleDailyApi(new Request(SITE + path), store, { now: NOW }), path).toBeNull();
   });
 
@@ -59,7 +60,7 @@ describe('the daily API', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
     expect(res.headers.get('cache-control')).toBe('public, max-age=60');
-    expect(await res.json()).toEqual({ no: NO, count: 0, median: null, histogram: [] });
+    expect(await res.json()).toEqual({ no: NO, count: 0, median: null });
     const head = (await handleDailyApi(new Request(get(NO).url, { method: 'HEAD' }), store, { now: NOW }))!;
     expect(head.status).toBe(200);
     expect(await head.text()).toBe('');
@@ -75,22 +76,19 @@ describe('the daily API', () => {
     const body = await first.json();
     expect(body.ok).toBe(true);
     expect(body.accepted).toBe(true);
-    expect(body.stats).toEqual({ no: NO, count: 1, median: bucketOf(552) * 15 + 8, histogram: [[bucketOf(552), 1]] });
+    // the count alone below ten: no histogram, no median
+    expect(body.stats).toEqual({ no: NO, count: 1, median: null });
 
     const again = (await handleDailyApi(post(NO, good({ seconds: 600 })), store, { now: NOW }))!;
     const repeat = await again.json();
     expect(repeat.accepted).toBe(false);
-    expect(repeat.stats.count).toBe(1);
+    expect(repeat.stats).toEqual({ no: NO, count: 1, median: null });
 
     // a build from 21 October 2026 on sends no source at all
     const other = (await handleDailyApi(post(NO, good({ token: 'another-token-of-sixteen-plus', seconds: 1200, source: undefined })), store, { now: NOW }))!;
     const two = await other.json();
     expect(two.accepted).toBe(true);
-    expect(two.stats.count).toBe(2);
-    expect(two.stats.histogram).toEqual([
-      [bucketOf(552), 1],
-      [bucketOf(1200), 1]
-    ]);
+    expect(two).toEqual({ ok: true, accepted: true, stats: { no: NO, count: 2, median: null } });
     expect(store.results).toHaveLength(2);
     // kept no finer than the privacy page says: the 15-second step, the
     // day, and not where the app ran (an older build still sends that)
@@ -170,9 +168,9 @@ describe('the daily API', () => {
     const store = memoryStore();
     // a run through Steps, sent before the server refused assisted solves
     store.results.push({ no: NO, token: 'assisted-token-from-before', seconds: 590, unassisted: false, hints: 0, createdAt: 1 });
-    expect(await (await handleDailyApi(get(NO), store, { now: NOW }))!.json()).toEqual({ no: NO, count: 0, median: null, histogram: [] });
+    expect(await (await handleDailyApi(get(NO), store, { now: NOW }))!.json()).toEqual({ no: NO, count: 0, median: null });
     const body = await (await handleDailyApi(post(NO, good()), store, { now: NOW }))!.json();
-    expect(body.stats).toEqual({ no: NO, count: 1, median: bucketOf(552) * 15 + 8, histogram: [[bucketOf(552), 1]] });
+    expect(body.stats).toEqual({ no: NO, count: 1, median: null });
   });
 
   it('checks the solution by its published hash', async () => {
@@ -190,7 +188,10 @@ describe('the daily API', () => {
     const result = (await handleDailyApi(post(NO, good()), null, { now: NOW }))!;
     expect(result.status).toBe(503);
     // a store that fails (D1 over its cap, a table missing) is the same to the player
-    const broken = { histogram: async () => { throw new Error('no such table'); }, record: async () => { throw new Error('D1_ERROR'); } };
+    const broken = { summary: async () => { throw new Error('no such table'); }, record: async () => { throw new Error('D1_ERROR'); } };
+    // and so is one whose snapshot table is not there yet, after the time was counted
+    const unmigrated = { summary: async () => { throw new Error('no such table: daily_snapshot'); }, record: async () => true };
+    expect((await handleDailyApi(post(NO, good()), unmigrated, { now: NOW }))!.status).toBe(503);
     expect((await handleDailyApi(get(NO), broken, { now: NOW }))!.status).toBe(503);
     expect((await handleDailyApi(post(NO, good()), broken, { now: NOW }))!.status).toBe(503);
   });
@@ -268,35 +269,52 @@ describe('the daily API', () => {
 });
 
 describe('the D1 store', () => {
-  it('runs two statements per result in one batch, and reads the histogram by its key', async () => {
+  it('reads the histogram and the snapshot by their key in one batch, and runs two statements per result in another', async () => {
     const calls: { sql: string; values: unknown[] }[] = [];
     const statement = (sql: string): D1StatementLike => {
-      const s: D1StatementLike & { values: unknown[] } = {
+      const s: D1StatementLike & { values: unknown[]; sql: string } = {
+        sql,
         values: [],
         bind(...values) {
           s.values = values;
           calls.push({ sql, values });
           return s;
         },
-        all: async <T,>() => ({ results: [{ bucket: 36, n: 2, n_unassisted: 1 } as unknown as T], meta: { rows_read: 1 } })
+        all: async () => ({ results: [] })
       };
       return s;
     };
+    const batches: string[][] = [];
     const db: D1Like = {
       prepare: statement,
-      batch: async (stmts) => stmts.map((_, i) => ({ meta: { changes: i === 1 ? 1 : 0 } }))
+      batch: async (stmts) => {
+        batches.push(stmts.map((x) => (x as unknown as { sql: string }).sql));
+        return stmts.map((x, i) => {
+          const sql = (x as unknown as { sql: string }).sql;
+          if (sql.startsWith('SELECT bucket')) return { results: [{ bucket: 36, n: 2, n_unassisted: 1 }] };
+          if (sql.startsWith('SELECT count')) return { results: [] };
+          return { meta: { changes: i === 1 ? 1 : 0 } };
+        });
+      }
     };
     const store = d1Store(db);
-    expect(await store.histogram(NO)).toEqual([{ bucket: 36, n: 2, n_unassisted: 1 }]);
+    // one unassisted time: no snapshot is due, nothing is written
+    expect(await store.summary(NO)).toEqual({ count: 1, snapshot: null });
+    expect(batches).toHaveLength(1);
     expect(calls[0].sql).toMatch(/^SELECT bucket, n, n_unassisted FROM daily_hist WHERE puzzle_no = \?1$/);
+    expect(calls[1].sql).toMatch(/^SELECT count, median FROM daily_snapshot WHERE puzzle_no = \?1$/);
     expect(calls[0].values).toEqual([NO]);
+    expect(calls[1].values).toEqual([NO]);
+    // nothing anywhere orders the results, or reads them at all
+    expect(calls.map((c) => c.sql).join(' ')).not.toMatch(/ORDER BY|daily_result|token|created_at|rowid/i);
     const accepted = await store.record({ no: NO, token: TOKEN, seconds: 540, unassisted: true, hints: 0, createdAt: 1 });
     expect(accepted).toBe(true);
-    expect(calls[1].sql).toMatch(/INSERT INTO daily_hist .* WHERE NOT EXISTS \(SELECT 1 FROM daily_result WHERE puzzle_no = \?1 AND token = \?4\) ON CONFLICT \(puzzle_no, bucket\) DO UPDATE SET n = n \+ 1/);
-    expect(calls[1].values).toEqual([NO, bucketOf(540), 1, TOKEN]);
-    expect(calls[2].sql).toMatch(/^INSERT OR IGNORE INTO daily_result/);
-    expect(calls[2].sql).not.toMatch(/source/);
-    expect(calls[2].values).toEqual([NO, TOKEN, 540, 1, 0, 1]);
+    expect(batches[1]).toHaveLength(2);
+    expect(calls[2].sql).toMatch(/INSERT INTO daily_hist .* WHERE NOT EXISTS \(SELECT 1 FROM daily_result WHERE puzzle_no = \?1 AND token = \?4\) ON CONFLICT \(puzzle_no, bucket\) DO UPDATE SET n = n \+ 1/);
+    expect(calls[2].values).toEqual([NO, bucketOf(540), 1, TOKEN]);
+    expect(calls[3].sql).toMatch(/^INSERT OR IGNORE INTO daily_result/);
+    expect(calls[3].sql).not.toMatch(/source/);
+    expect(calls[3].values).toEqual([NO, TOKEN, 540, 1, 0, 1]);
   });
 });
 

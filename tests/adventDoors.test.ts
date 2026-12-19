@@ -118,7 +118,7 @@ describe('the doors’ numbers', () => {
         seen.add(no);
         expect(adventOfNo(no)).toEqual({ year, door });
         // the daily's routes take it (worker/daily.ts)
-        expect(API_PATH.test(`/api/daily/${no}/stats`), String(no)).toBe(true);
+        for (const route of ['summary', 'send']) expect(API_PATH.test(`/api/daily/${no}/${route}`), String(no)).toBe(true);
       }
     }
     expect(adventOfNo(adventNo(2026, 25))).toBeNull();

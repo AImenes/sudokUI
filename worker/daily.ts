@@ -3,9 +3,44 @@
  * two JSON routes in the Worker, both keyed by the daily's number
  * (src/content/dailies.ts).
  *
- *   GET  /api/daily/<n>/stats    how many have played, the median, the
- *                                histogram; cached a minute at the edge
- *   POST /api/daily/<n>/result   one player's time, checked and counted
+ *   GET  /api/daily/<n>/summary  how many solved it unassisted, and from
+ *                                ten of them a coarse median; cached a
+ *                                minute at the edge
+ *   POST /api/daily/<n>/send     one player's time, checked and counted;
+ *                                answers with the same summary
+ *
+ * The times stay on the server, at any count: no answer carries the
+ * histogram, a place or a share beaten. Below PUBLIC_FROM (ten) unassisted
+ * times an answer says the count alone; from there, the count and the
+ * day's published median, rounded (dailies.ts, coarseMedian).
+ *
+ * The published median is the day's snapshot, a row of daily_snapshot
+ * (migrations/0004_daily_snapshot.sql) holding only two numbers: the
+ * unassisted count it was taken at and the coarse median it published.
+ * It is taken afresh only when the day's unassisted count has reached the
+ * published count plus PUBLIC_FROM (snapshotDue): a new day at 10, 20,
+ * 30; a day that had 13 before there were snapshots takes its first, once,
+ * from its histogram as it stands at the next request, and the next at
+ * 23. Nothing is ordered to take it: not by token, not by the day a row
+ * arrived (rounded to midnight), not by anything that would pretend to
+ * know who came first; it is the histogram's median at the moment the
+ * count reaches the mark. So the median shown moves only when ten more
+ * times are in: two answers either side of one new time, a GET or a
+ * POST, a first send or a repeat, differ by the count alone, and no time
+ * can be told from them. The count is exact: it says someone sent a time,
+ * never what.
+ *
+ * Builds before these routes asked GET /api/daily/<n>/stats and POST
+ * /api/daily/<n>/result, and placed a time by the histogram in the
+ * answer. No histogram goes out any more, and an empty one would place
+ * every time first, so neither route answers them with statistics. The
+ * first answers 410: such a build shows the statistics it kept from
+ * before, or "Global times are unavailable right now". The second still
+ * checks and counts the time but answers without statistics, which such
+ * a build takes as not yet answered: it says the time goes in the next
+ * time the app opens online and keeps it, sending it again with the same
+ * token (a repeat, counted once) on each open until it is updated, and
+ * the update sends it here, where it is a repeat too.
  *
  * D1 holds results only. A result is accepted when the solve was
  * unassisted (an assisted time compares with nothing, so only unassisted
@@ -14,12 +49,13 @@
  * cells, the day is recent, and the token (a random value the client
  * keeps for the day) has not submitted before. Two writes per accepted
  * result, as one batch: the histogram bucket, then the result row, each
- * on its primary key. Everything read is one bounded histogram. Nothing
- * identifies the player: no IP, no cookie, no account; the rate limit per
- * address lives in this isolate's memory only.
+ * on its primary key. Everything read is the day's histogram (bounded)
+ * and its snapshot (one row), and the snapshot is written only when it
+ * is due. Nothing identifies the player: no IP, no cookie, no account;
+ * the rate limit per address lives in this isolate's memory only.
  *
  * The doors of the advent calendar (src/content/advent.ts) have their
- * results on the same two tables and the same routes, each door under a
+ * results on the same tables and the same routes, each door under a
  * number no daily reaches (adventNo, 100000 + year x 100 + door): a door's
  * time is checked as a daily's is, against its own published solution,
  * and taken on the door's day (with the same day of grace ahead) and up
@@ -37,8 +73,9 @@ import { calendarEnd } from '../src/content/season';
 import type { AdventDoor } from '../src/content/advent';
 import {
   Daily,
-  DailyStats,
+  PublicStats,
   HistogramRow,
+  PUBLIC_FROM,
   EARLY_DAYS,
   LATE_DAYS,
   BEHIND_DAYS,
@@ -48,6 +85,7 @@ import {
   dailyNumber,
   findDaily,
   minSeconds,
+  coarseMedian,
   statsFromHistogram
 } from '../src/content/dailies';
 
@@ -55,13 +93,46 @@ export { EARLY_DAYS, LATE_DAYS, BEHIND_DAYS };
 
 // ---- the store ----------------------------------------------------------------
 
+/** a day's snapshot: what was last published of it (daily_snapshot) */
+export interface Snapshot {
+  /** the unassisted count it was taken at */
+  count: number;
+  /** the coarse median it published, in seconds (dailies.ts, coarseMedian) */
+  median: number;
+}
+
 /** what the Worker asks of the database */
 export interface DailyStore {
-  /** the day's histogram rows, any order */
-  histogram(no: number): Promise<HistogramRow[]>;
+  /**
+   * what may be said of a day: its unassisted count as it stands, and its
+   * snapshot, taken afresh first when snapshotDue says so (null while the
+   * day has fewer than PUBLIC_FROM). The histogram it reads stays here
+   */
+  summary(no: number): Promise<{ count: number; snapshot: Snapshot | null }>;
   /** counts a result; false when this token had already submitted for the day */
   record(result: StoredResult): Promise<boolean>;
 }
+
+/**
+ * Whether a day's snapshot is taken afresh: when its unassisted count has
+ * reached the snapshot's plus PUBLIC_FROM (none yet: PUBLIC_FROM itself).
+ * The counts are all it looks at: no order of arrival, which the results
+ * do not keep (their rows have no rowid and a day, not a time, of arrival)
+ */
+export const snapshotDue = (count: number, snapshot: Snapshot | null) => count >= (snapshot?.count ?? 0) + PUBLIC_FROM;
+
+/** a snapshot of a day's histogram as it stands: its unassisted count, and its median made coarse */
+export function snapshotOf(no: number, rows: HistogramRow[]): Snapshot {
+  const { count, median } = statsFromHistogram(no, rows);
+  return { count, median: coarseMedian(median ?? 0) };
+}
+
+/** what any answer says of a day: the count, and from PUBLIC_FROM the snapshot's median */
+export const publicStats = (no: number, count: number, snapshot: Snapshot | null): PublicStats => ({
+  no,
+  count,
+  median: count >= PUBLIC_FROM && snapshot ? snapshot.median : null
+});
 
 export interface StoredResult {
   no: number;
@@ -88,12 +159,41 @@ export interface D1ResultLike<T = unknown> {
   meta?: { changes?: number; rows_read?: number; rows_written?: number };
 }
 
-/** the production store: two tables in D1 (migrations/0001_daily.sql) */
+/** a snapshot row as D1 gives it, or null when the day has none */
+const snapshotRow = (out: D1ResultLike): Snapshot | null => {
+  const row = (out.results ?? [])[0] as Snapshot | undefined;
+  return row ? { count: Number(row.count), median: Number(row.median) } : null;
+};
+
+/** the production store: daily_result and daily_hist (migrations/0001_daily.sql), and daily_snapshot (0004) */
 export function d1Store(db: D1Like): DailyStore {
   return {
-    async histogram(no) {
-      const out = await db.prepare('SELECT bucket, n, n_unassisted FROM daily_hist WHERE puzzle_no = ?1').bind(no).all<HistogramRow>();
-      return out.results ?? [];
+    async summary(no) {
+      // one batch, so the two are read as of the same moment
+      const [hist, snap] = await db.batch([
+        db.prepare('SELECT bucket, n, n_unassisted FROM daily_hist WHERE puzzle_no = ?1').bind(no),
+        db.prepare('SELECT count, median FROM daily_snapshot WHERE puzzle_no = ?1').bind(no)
+      ]);
+      const rows = ((hist.results ?? []) as HistogramRow[]).map((r) => ({ bucket: Number(r.bucket), n: Number(r.n), n_unassisted: Number(r.n_unassisted) }));
+      const count = statsFromHistogram(no, rows).count;
+      let snapshot = snapshotRow(snap);
+      if (snapshotDue(count, snapshot)) {
+        // taken afresh; written only while it is still due, so of two
+        // requests at once the second changes nothing, and read back
+        const next = snapshotOf(no, rows);
+        const [, kept] = await db.batch([
+          db
+            .prepare(
+              'INSERT INTO daily_snapshot (puzzle_no, count, median) VALUES (?1, ?2, ?3) ' +
+                'ON CONFLICT (puzzle_no) DO UPDATE SET count = excluded.count, median = excluded.median ' +
+                'WHERE excluded.count >= daily_snapshot.count + ?4'
+            )
+            .bind(no, next.count, next.median, PUBLIC_FROM),
+          db.prepare('SELECT count, median FROM daily_snapshot WHERE puzzle_no = ?1').bind(no)
+        ]);
+        snapshot = snapshotRow(kept);
+      }
+      return { count, snapshot };
     },
     async record(r) {
       const bucket = bucketOf(r.seconds);
@@ -120,22 +220,31 @@ export function d1Store(db: D1Like): DailyStore {
   };
 }
 
-/** a store in memory: the tests, and the dev and preview servers */
-export function memoryStore(): DailyStore & { results: StoredResult[] } {
+/** a store in memory: the tests, and the dev and preview servers; the same rules as d1Store */
+export function memoryStore(): DailyStore & { results: StoredResult[]; snapshots: Map<number, Snapshot> } {
   const results: StoredResult[] = [];
+  const snapshots = new Map<number, Snapshot>();
+  const histogram = (no: number): HistogramRow[] => {
+    const rows = new Map<number, HistogramRow>();
+    for (const r of results) {
+      if (r.no !== no) continue;
+      const bucket = bucketOf(r.seconds);
+      const row = rows.get(bucket) ?? { bucket, n: 0, n_unassisted: 0 };
+      row.n++;
+      if (r.unassisted) row.n_unassisted++;
+      rows.set(bucket, row);
+    }
+    return [...rows.values()];
+  };
   return {
     results,
-    async histogram(no) {
-      const rows = new Map<number, HistogramRow>();
-      for (const r of results) {
-        if (r.no !== no) continue;
-        const bucket = bucketOf(r.seconds);
-        const row = rows.get(bucket) ?? { bucket, n: 0, n_unassisted: 0 };
-        row.n++;
-        if (r.unassisted) row.n_unassisted++;
-        rows.set(bucket, row);
-      }
-      return [...rows.values()];
+    snapshots,
+    async summary(no) {
+      const rows = histogram(no);
+      const count = statsFromHistogram(no, rows).count;
+      if (snapshotDue(count, snapshots.get(no) ?? null)) snapshots.set(no, snapshotOf(no, rows));
+      const snapshot = snapshots.get(no);
+      return { count, snapshot: snapshot ? { ...snapshot } : null };
     },
     async record(r) {
       if (results.some((x) => x.no === r.no && x.token === r.token)) return false;
@@ -307,7 +416,8 @@ export const rateLimited = makeRateLimiter(RATE_LIMIT);
 
 // ---- the routes -----------------------------------------------------------------
 
-export const API_PATH = /^\/api\/daily\/(\d{1,6})\/(stats|result)$/;
+/** the routes: summary and send, and the two older builds still ask (stats, result) */
+export const API_PATH = /^\/api\/daily\/(\d{1,6})\/(summary|send|stats|result)$/;
 
 /** how long a stats answer may be reused, at the edge and in the browser */
 const STATS_MAX_AGE = 60;
@@ -350,7 +460,13 @@ export async function handleDailyApi(request: Request, store: DailyStore | null,
     : findDaily(list, dailyDate(no));
   if (!daily) return json({ error: 'no such daily' }, 404);
 
-  if (route === 'stats') {
+  // the route older builds asked, with the histogram in its answer: gone,
+  // and not cached. Such a build keeps what it showed before, or says
+  // "unavailable": nothing new it could misread (an empty histogram would
+  // place every time first)
+  if (route === 'stats') return json({ error: 'gone: the app has a newer version' }, 410);
+
+  if (route === 'summary') {
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method' }, 405, { allow: 'GET, HEAD' });
     // one cache entry per day, whatever query string a caller adds
     const cacheKey = url.origin + url.pathname;
@@ -359,9 +475,10 @@ export async function handleDailyApi(request: Request, store: DailyStore | null,
       if (hit) return hit;
     }
     if (!store) return json({ error: 'unavailable' }, 503, { 'retry-after': '600' });
-    let stats: DailyStats;
+    let stats: PublicStats;
     try {
-      stats = statsFromHistogram(no, await store.histogram(no));
+      const { count, snapshot } = await store.summary(no);
+      stats = publicStats(no, count, snapshot);
     } catch {
       return json({ error: 'unavailable' }, 503, { 'retry-after': '600' });
     }
@@ -374,7 +491,7 @@ export async function handleDailyApi(request: Request, store: DailyStore | null,
     return request.method === 'HEAD' ? new Response(null, { status: 200, headers: response.headers }) : response;
   }
 
-  // the result
+  // the result: send, or result from an older build
   if (request.method !== 'POST') return json({ error: 'method' }, 405, { allow: 'POST' });
   if (rateLimited(request.headers.get('cf-connecting-ip'), now.getTime())) return json({ error: 'too many' }, 429, { 'retry-after': '600' });
   // a result is a few hundred bytes; nothing bigger is read at all
@@ -393,8 +510,12 @@ export async function handleDailyApi(request: Request, store: DailyStore | null,
   if (!store) return json({ error: 'unavailable' }, 503, { 'retry-after': '600' });
   try {
     const accepted = await store.record(check.result);
-    const stats = statsFromHistogram(no, await store.histogram(no));
-    return json({ ok: true, accepted, stats });
+    // an older build's send is counted, and answered without statistics:
+    // it keeps the time to send again (a repeat), and its update sends it here
+    if (route === 'result') return json({ ok: true, accepted });
+    // the same summary a GET gives, never the histogram: a repeat as much as a first send
+    const { count, snapshot } = await store.summary(no);
+    return json({ ok: true, accepted, stats: publicStats(no, count, snapshot) });
   } catch {
     return json({ error: 'unavailable' }, 503, { 'retry-after': '600' });
   }

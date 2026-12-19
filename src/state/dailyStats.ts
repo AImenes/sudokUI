@@ -1,6 +1,7 @@
 // The daily's global statistics on this device (docs/online-goals.md,
-// phase 2): what the server knows about a day (how many played, the
-// median, the histogram), fetched when the win screen opens; and the
+// phase 2): what the server tells about a day (how many solved it
+// unassisted, and from ten of them a coarse median; never the times
+// themselves), fetched when the win screen opens; and the
 // player's own result, sent only when the player asks, with a random
 // token kept here so a second send is a no-op. A result that cannot be
 // sent (offline, the server down or over its cap) waits and goes on the
@@ -18,12 +19,12 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { play } from './play';
-import type { DailyStats } from '../content/dailies';
+import type { PublicStats } from '../content/dailies';
 import type { Level } from '../engine/ratings';
 import { useSettings } from './settings';
 import { ADVENT_BASE, adventOfNo } from '../content/advent';
 import { doorCounts, doorDate } from '../content/season';
-import { localDateKey, dailyDate, dayToCome } from '../content/dailies';
+import { localDateKey, dailyDate, dayToCome, asPublicStats } from '../content/dailies';
 import { withoutPlayMarker, withPlayMarker } from '../content/googlePlay';
 
 /** one player's result for a daily, as the server takes it */
@@ -63,12 +64,12 @@ const DOORS_KEPT = 48;
 interface DailyStatsState {
   /** the random value that stands for this device in a day's results, by number */
   tokens: Record<string, string>;
-  /** the seconds this device has submitted, by number: the panel shows the percentile from then on */
+  /** the seconds this device has submitted, by number: the win screen and the share line say the day's count from then on */
   submitted: Record<string, number>;
   /** results that could not be sent, or whose answer has not come yet, by number, sent on the next open */
   pending: Record<string, DailyResult>;
   /** the latest statistics seen, by number; a fetch never replaces a fuller answer with an emptier one */
-  stats: Record<string, DailyStats>;
+  stats: Record<string, PublicStats>;
   /** the dailies solved on this device, by number: the first solve of each, or a later unassisted one in place of one with help (gameStore.ts, recordDaily); never sent */
   played: Record<string, PlayedDaily>;
   /** the numbers whose result is on its way right now; not kept */
@@ -76,7 +77,7 @@ interface DailyStatsState {
   /** keeps a daily's solve for its share line */
   recordPlayed(no: number, played: PlayedDaily): void;
   /** the day's statistics, fresh from the server; null when they cannot be had right now */
-  fetchStats(no: number): Promise<DailyStats | null>;
+  fetchStats(no: number): Promise<PublicStats | null>;
   /** sends the player's result; what came of it */
   submit(result: DailyResult): Promise<SubmitOutcome>;
   /** sends the results that were waiting, if any */
@@ -92,7 +93,8 @@ function makeToken(): string {
   return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const api = (no: number, route: 'stats' | 'result') => `/api/daily/${no}/${route}`;
+/** the routes (worker/daily.ts): the day's summary, and a time sent */
+const api = (no: number, route: 'summary' | 'send') => `/api/daily/${no}/${route}`;
 
 /** where a page plays: sudokUI's app from Google Play, the app installed from the browser, or a browser tab */
 export type PlayedFrom = 'play' | 'pwa' | 'tab';
@@ -156,7 +158,7 @@ export const playedFrom = (): PlayedFrom =>
   fromPlay ? 'play' : typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches ? 'pwa' : 'tab';
 
 /** the server's count only grows: an answer from a cache a minute old never wins over a newer one */
-const fuller = (prev: DailyStats | undefined, next: DailyStats) => (prev && prev.count > next.count ? prev : next);
+const fuller = (prev: PublicStats | undefined, next: PublicStats) => (prev && prev.count > next.count ? prev : next);
 
 const without = <T>(record: Record<string, T>, key: string): Record<string, T> => {
   const { [key]: _gone, ...rest } = record;
@@ -167,8 +169,8 @@ const without = <T>(record: Record<string, T>, key: string): Record<string, T> =
 type Kept = Pick<DailyStatsState, 'tokens' | 'submitted' | 'pending' | 'stats' | 'played'>;
 
 /**
- * What the device kept, brought up to version 1, when the statistics came
- * to count unassisted solves only. A day's statistics kept from before
+ * What the device kept, brought up to version 2. Version 1 came when the
+ * statistics came to count unassisted solves only. A day's statistics kept from before
  * counted assisted times too, and a fetch never lets a smaller count
  * replace a kept one, so they would stick: they go, and the next fetch
  * brings the day back. The tokens, the times sent and what waits to be
@@ -176,7 +178,9 @@ type Kept = Pick<DailyStatsState, 'tokens' | 'submitted' | 'pending' | 'stats' |
  */
 export function migrateKept(persisted: unknown, version: number): Kept {
   const s = persisted as Kept;
-  return version < 1 ? { ...s, stats: {} } : s;
+  // version 2: the statistics kept from before held the day's histogram
+  // and an exact median, which no answer carries any more; they go too
+  return version < 2 ? { ...s, stats: {} } : s;
 }
 
 export const useDailyStats = create<DailyStatsState>()(
@@ -203,10 +207,10 @@ export const useDailyStats = create<DailyStatsState>()(
 
       fetchStats: async (no) => {
         try {
-          const res = await fetch(api(no, 'stats'), { headers: { accept: 'application/json' } });
+          const res = await fetch(api(no, 'summary'), { headers: { accept: 'application/json' } });
           if (!res.ok) return null;
-          const stats = (await res.json()) as DailyStats;
-          if (typeof stats?.count !== 'number') return null;
+          const stats = asPublicStats(await res.json(), no);
+          if (!stats) return null;
           set((s) => ({ stats: { ...s.stats, [no]: fuller(s.stats[no], stats) } }));
           return get().stats[no];
         } catch {
@@ -232,7 +236,7 @@ export const useDailyStats = create<DailyStatsState>()(
         try {
           let res: Response;
           try {
-            res = await fetch(api(result.no, 'result'), {
+            res = await fetch(api(result.no, 'send'), {
               method: 'POST',
               headers: { 'content-type': 'application/json', accept: 'application/json' },
               // the fields by name: a result an older build kept also carries
@@ -252,17 +256,18 @@ export const useDailyStats = create<DailyStatsState>()(
             set((s) => ({ pending: { ...s.pending, [key]: result } }));
             return 'unavailable';
           }
-          let body: { accepted?: boolean; stats?: DailyStats };
+          let body: { accepted?: unknown; stats?: unknown };
           try {
-            body = (await res.json()) as { accepted?: boolean; stats?: DailyStats };
+            body = (await res.json()) as { accepted?: unknown; stats?: unknown };
           } catch {
             body = {};
           }
-          if (typeof body.accepted !== 'boolean' || typeof body.stats?.count !== 'number') {
+          const stats = asPublicStats(body?.stats, result.no);
+          if (typeof body?.accepted !== 'boolean' || !stats) {
             set((s) => ({ pending: { ...s.pending, [key]: result } }));
             return 'unavailable';
           }
-          const { accepted, stats } = body;
+          const accepted = body.accepted;
           set((s) => ({
             // the time the server holds is the first one it took
             submitted: { ...s.submitted, [key]: accepted ? result.seconds : (s.submitted[key] ?? result.seconds) },
@@ -298,7 +303,7 @@ export const useDailyStats = create<DailyStatsState>()(
     }),
     {
       name: 'sudokui-daily-v1',
-      version: 1,
+      version: 2,
       // written only by the page that holds the play (src/state/play.ts)
       storage: createJSONStorage(() => play.storage()),
       migrate: migrateKept,

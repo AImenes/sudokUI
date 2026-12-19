@@ -24,14 +24,20 @@ as before.
   `game_days`, where the dashboard keeps each closed day's games begun
   and completed, everyone's together, past Analytics Engine's three
   months (`worker/gameDays.ts`); the Worker makes that one itself too, so
-  it works before the migration is applied.
+  it works before the migration is applied. A fourth,
+  `migrations/0004_daily_snapshot.sql` (December 2026), makes
+  `daily_snapshot`, one row per day holding only the count and the
+  rounded median last published (worker/daily.ts). The Worker does NOT
+  make this one: apply it before deploying the Worker that reads it, or
+  the daily's statistics answer "unavailable" until you do (times sent
+  meanwhile are counted, and the app sends them again as repeats).
   Running them is called "applying the migrations", and a deploy never
   does it on its own: you do it by hand, with the command below.
 - **What players get once the tables exist.** When someone finishes the
-  daily, the win screen shows how many have solved it without help and
-  their median time. After an unassisted solve, the button "Send my time
-  and compare" sends the player's time and tells them the share of those
-  solvers they were faster than. A solve that used anything from the
+  daily, the win screen shows how many have solved it without help and,
+  once ten have, their median time rounded to the minute. After an
+  unassisted solve, the button "Send my time" sends the player's time;
+  nobody is shown a single time or where one stands. A solve that used anything from the
   Assist box (a hint, Check, Steps, auto candidates...) offers no button:
   its time says nothing about the player, so only unassisted times count.
   No account, no cookie: a random token per day is all the server ever
@@ -74,24 +80,28 @@ npx wrangler d1 migrations apply sudokui-db --remote
 
 `--remote` means the real database on Cloudflare, not a local copy.
 Wrangler lists the migrations it is about to apply (`0001_daily.sql`,
-`0002_daily_steps.sql` and `0003_game_days.sql`) and asks you to
+`0002_daily_steps.sql`, `0003_game_days.sql` and
+`0004_daily_snapshot.sql`) and asks you to
 confirm. Answer **y**. The output ends with a table saying each was
 applied, something like:
 
 ```
-┌──────────────────────┬────────┐
-│ name                 │ status │
-├──────────────────────┼────────┤
-│ 0001_daily.sql       │ ✅     │
-│ 0002_daily_steps.sql │ ✅     │
-│ 0003_game_days.sql   │ ✅     │
-└──────────────────────┴────────┘
+┌─────────────────────────┬────────┐
+│ name                    │ status │
+├─────────────────────────┼────────┤
+│ 0001_daily.sql          │ ✅     │
+│ 0002_daily_steps.sql    │ ✅     │
+│ 0003_game_days.sql      │ ✅     │
+│ 0004_daily_snapshot.sql │ ✅     │
+└─────────────────────────┴────────┘
 ```
 
 If you applied the first two before December 2026, the same command now
 lists only `0003_game_days.sql`. Answer **y**. It changes nothing if the
 Worker has already made the table: it is `CREATE TABLE IF NOT EXISTS`,
-the same statement the Worker runs.
+the same statement the Worker runs. Applied before December 2026's
+daily privacy change, it lists `0004_daily_snapshot.sql` too (or only
+that one): answer **y** before that Worker is deployed.
 
 If you already did this step before 21 October 2026, run the same
 command once more, after the change of that date is live (the Info
@@ -109,19 +119,19 @@ Cloudflare dashboard.
 In a browser, open this address (any computer, any network):
 
 ```
-https://sudokui.app/api/daily/2/stats
+https://sudokui.app/api/daily/2/summary
 ```
 
 - Before step 2 it shows `{"error":"unavailable"}`.
-- After step 2 it shows `{"no":2,"count":0,"median":null,"histogram":[]}`:
-  the second daily, with no times yet.
+- After step 2 it shows `{"no":2,"count":0,"median":null}`: the second
+  daily, with no times yet (`median` stays `null` until ten are in).
 
 The number in the address is the daily's: 7 October 2026 is #1, so 9
 October is #3. Then the real test: open `https://sudokui.app`, choose
 **New** → **Daily puzzle**, finish it without anything from the Assist
-box, and tap **Send my time and compare**. The win screen should say
-"Your time is the first one in" (or a percentile, if someone got there
-first). Open the address again with today's number in it, and `count`
+box, and tap **Send my time**. The win screen should say "Your time is
+in" and "Solved unassisted by 1 so far" (or the count, if someone got
+there first). Open the address again with today's number in it, and `count`
 has gone up by one.
 
 ## If something goes wrong
@@ -135,7 +145,7 @@ has gone up by one.
   active.
 - **"No migrations to apply"**: the tables already exist (you, or someone,
   applied them before). That is fine; go to step 3.
-- **The win screen has no "Send my time and compare" button**: the solve
+- **The win screen has no "Send my time" button**: the solve
   used something from the Assist box (it says "Solved with assistance").
   Only unassisted solves are sent. Restart the puzzle and solve it
   without help.

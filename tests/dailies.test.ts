@@ -2,7 +2,7 @@
  * The published dailies (src/content/dailies.ts, dailies.json): one pinned
  * puzzle per calendar day from the epoch on, each a proper puzzle of its
  * band with the hash of its solution; the day's key, number and address;
- * and the arithmetic over a day's histogram that the win screen shows.
+ * and the arithmetic over a day's histogram the server keeps to itself.
  */
 import { describe, it, expect } from 'vitest';
 import dailies from '../src/content/dailies.json';
@@ -20,7 +20,7 @@ import {
   dailyNumber,
   dailyPath,
   dateOfKey,
-  fasterThan,
+  coarseMedian,
   findDaily,
   localDateKey,
   minSeconds,
@@ -173,7 +173,7 @@ describe('the day’s statistics', () => {
     expect(minSeconds('1'.repeat(81))).toBe(0);
   });
 
-  it('take the median from the histogram, and the share of slower solvers', () => {
+  it('take the median from the histogram (on the server only)', () => {
     expect(statsFromHistogram(5, [])).toEqual({ no: 5, count: 0, median: null, histogram: [] });
     const rows = [
       { bucket: 40, n: 3, n_unassisted: 3 },
@@ -190,18 +190,13 @@ describe('the day’s statistics', () => {
       [36, 4],
       [40, 3]
     ]);
-    // a time in bucket 20 beats the three in 40 and the four in 36, and half of the one already in 20
-    expect(fasterThan(s, 300)).toBe((7 + 1 / 2) / 8);
-    // a time faster than everyone: every result is slower
-    expect(fasterThan(s, 100)).toBe(1);
-    // in bucket 36, with half of its own bucket counted as slower
-    expect(fasterThan(s, 552)).toBe((3 + 4 / 2) / 8);
-    // the player's own result is one of the four in bucket 36: it counts as neither
-    expect(fasterThan(s, 552, true)).toBe((3 + 3 / 2) / 7);
-    // slower than everyone
-    expect(fasterThan(s, 7000)).toBe(0);
-    // alone
-    expect(fasterThan(statsFromHistogram(5, [{ bucket: 36, n: 1, n_unassisted: 1 }]), 552, true)).toBe(0);
+  });
+
+  it('make a median coarse: to the whole minute under 20 minutes, to five minutes from there, never under a minute', () => {
+    expect([0, 29, 30, 89, 90, 437, 552, 1169, 1170, 1199].map(coarseMedian)).toEqual([60, 60, 60, 60, 120, 420, 540, 1140, 1200, 1200]);
+    expect([1200, 1349, 1350, 1500, 3000, 7207].map(coarseMedian)).toEqual([1200, 1200, 1500, 1500, 3000, 7200]);
+    // and once coarse it stays as it is: the app may make the server's coarse again
+    for (const m of [60, 420, 1140, 1200, 1500, 7200]) expect(coarseMedian(m)).toBe(m);
   });
 
   it('count unassisted solves only, leaving out an assisted time sent before the server refused them', () => {

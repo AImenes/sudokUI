@@ -281,8 +281,10 @@ npx wrangler d1 execute sudokui-db --remote --command "SELECT puzzle_no, SUM(n) 
 
 Budget rules the code keeps ([online-goals.md](online-goals.md)): every
 query is on a primary key, a day's histogram is at most 481 rows (15-second
-buckets, two hours and up together), statistics are edge-cached a minute,
-and a result costs two writes in one batch. Watch `rows_written` in the D1
+buckets, two hours and up together), statistics are edge-cached a minute (a
+count and a coarse median only, read from the one-row `daily_snapshot`),
+and a result costs two writes in one batch (the snapshot, one row, is
+written again only at each tenth time more). Watch `rows_written` in the D1
 metrics; past the free cap the routes answer 503 until midnight UTC and
 the app keeps playing.
 

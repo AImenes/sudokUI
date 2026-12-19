@@ -14,7 +14,8 @@
  *   shell, whose head describes the puzzle so a chat app or a crawler
  *   unfurls a proper preview; the app then boots from the path as it does
  *   from the home page;
- * - the daily's API, /api/daily/<n>/stats and /api/daily/<n>/result
+ * - the daily's API, /api/daily/<n>/summary and /api/daily/<n>/send
+ *   (and the routes of older builds, /stats and /result)
  *   (worker/daily.ts), over D1 when it is bound and its tables exist, and
  *   answering 503 otherwise, so play is never affected;
  * - the telemetry route, POST /api/t (worker/telemetry.ts): the app's
