@@ -528,7 +528,7 @@ test.describe('one page plays at a time', () => {
       if (day) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ no: Number(day[1]), count: count++, median: null }) });
       return route.fulfill({ status: 204, body: '' });
     });
-    const numbers = (p: Page) => p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('sudokui-daily-v1') ?? '{}').state?.stats ?? null));
+    const numbers = (p: Page) => p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('sudokui-daily-v1') ?? '{}').state?.summaries ?? null));
     const a = await context.newPage();
     await open(a, '/#daily');
     const left = await a.evaluate(() => (JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.cells as { value: number }[]).filter((c) => !c.value).length);
