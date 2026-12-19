@@ -20,6 +20,8 @@ import {
 import { findAllSteps } from '../engine/humanSolver';
 import { Step } from '../engine/steps';
 import { Level, LevelPick, LEVELS, PICKS, pickLevel, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE, Tech, TECHS, SOLVE_ORDER, hintOrder } from '../engine/ratings';
+import { stepsOrder } from '../engine/hintOrders';
+import { hodokuTechs } from '../engine/published';
 import { requestPuzzle, takePoolEntry, levelKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
 import type { PoolEntry } from '../engine/worker';
 import { useStats, gameSummary, dailyStreak } from '../state/stats';
@@ -499,16 +501,20 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const t = useT();
-  // the path follows the player's choice on uniqueness, as hints do
+  // the path follows the player's choices, as hints do: HoDoKu's techniques
+  // first or all of sudokUI's, with uniqueness or without (stepsOrder; the
+  // same order as jumpToStep, so a row lands on the position it lists)
   const useUniqueness = useSettings((s) => s.useUniqueness);
+  const hintTechniques = useSettings((s) => s.hintTechniques);
+  const practice = !!info?.practiceTech;
 
   useEffect(() => {
     if (!info) return;
     markAssisted(); // seeing the path (even its shape) is assistance
     // defer the (possibly slow) rating so the dialog paints first
-    const timer = setTimeout(() => setSteps(solvePath(info.puzzle, hintOrder(useUniqueness))), 30);
+    const timer = setTimeout(() => setSteps(solvePath(info.puzzle, stepsOrder(hintTechniques, useUniqueness, practice))), 30);
     return () => clearTimeout(timer);
-  }, [info?.puzzle, useUniqueness]);
+  }, [info?.puzzle, useUniqueness, hintTechniques, practice]);
 
   if (!info) return null;
 
@@ -1614,7 +1620,8 @@ function RatingStack({
 
 /**
  * The techniques a share link names when the sender asks for them
- * (src/content/share.ts), from the puzzle's solve path. The rater takes up
+ * (src/content/share.ts), from HoDoKu's own path, the one the rating beside
+ * them comes from (the owner's rule, 19 December 2026). The rater takes up
  * to a second over the hardest bands, so they are worked out once the box
  * is ticked and the dialog has settled rather than on the click, and on
  * the click only when they have not arrived yet. No puzzle, no rating: the
@@ -1623,7 +1630,7 @@ function RatingStack({
 function useShareTechs(puzzle: string | undefined): () => Tech[] {
   const [ready, setReady] = useState<{ puzzle: string; techs: Tech[] } | null>(null);
   // the puzzle's own techniques, by HoDoKu's path, whatever the player's hint setting
-  const compute = (p: string) => techsWorthNaming(solvePath(p).map((s) => s.tech));
+  const compute = (p: string) => techsWorthNaming(hodokuTechs(p));
   useEffect(() => {
     if (!puzzle) return;
     const id = setTimeout(() => setReady({ puzzle, techs: compute(puzzle) }), 1200);

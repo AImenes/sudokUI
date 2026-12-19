@@ -231,7 +231,7 @@ const ui: Dictionary = {
   "sudokUI is open source at {link}. Found a problem, or have an idea? {feedback}, or open an issue there.": "sudokUI har åpen kildekode på {link}. Har du funnet en feil, eller har du en idé? {feedback}, eller opprett en sak der.",
   "Help count plays, including offline ones": "Hjelp til å telle spill, også uten nett",
   "Leave this device out of the counts": "Hold denne enheten utenfor tellingen",
-  "Nothing is sent from this browser to count plays or shares, online or offline: for the developer’s and testers’ own devices, or if you would rather not be counted. An app added to a home screen may keep its own settings. Daily times are not counted plays: they go as you choose under Daily puzzle": "Ingenting sendes fra denne nettleseren for å telle spill eller delinger, verken på nett eller uten: for utviklerens og testernes egne enheter, eller hvis du helst ikke vil telles. En app lagt til på en hjemskjerm kan ha egne innstillinger. Tidene på dagens sudoku er ikke talte spill: de sendes slik du velger under Dagens oppgave",
+  "Nothing is sent from this browser to count plays or shares, online or offline: for the developer’s and testers’ own devices, or if you would rather not be counted. An app added to a home screen may keep its own settings. Daily times are not counted plays: they go as you choose above": "Ingenting sendes fra denne nettleseren for å telle spill eller delinger, verken på nett eller uten: for utviklerens og testernes egne enheter, eller hvis du helst ikke vil telles. En app lagt til på en hjemskjerm kan ha egne innstillinger. Tidene på dagens sudoku er ikke talte spill: de sendes slik du velger ovenfor",
   "Anonymous totals, no ID, never your address. On, the app keeps plays made offline on this device and sends them when it is back online; off, nothing is kept": "Anonyme tall, ingen ID, aldri adressen din. På: appen beholder spill uten nett på denne enheten og sender dem når den er på nett igjen; av: ingenting beholdes",
   "What is sent, exactly": "Hva som sendes, nøyaktig",
   "Plays are counted without identifying anyone, online only. To count yours offline too, turn on “{setting}” in {settings}.": "Spill telles uten å identifisere noen, bare på nett. For å telle dine uten nett også, slå på «{setting}» i {settings}.",
@@ -1138,7 +1138,17 @@ const ui: Dictionary = {
   "Tap, drag and hold: selecting and writing with a finger.": "Trykk, dra og hold inne: velg og skriv med fingeren.",
   "Every key and what it does, in one table.": "Alle tastene og hva de gjør, i én tabell.",
   "Play without a connection, install the app, send feedback.": "Spill uten nett, installer appen, send tilbakemelding.",
-  "The parts of this page": "Delene av denne siden"
+  "The parts of this page": "Delene av denne siden",
+  "Engine and Hints": "Motor og hint",
+  "Practice||a part of Settings": "Øving",
+  "Data and Privacy": "Data og personvern",
+  "Hints and Steps use": "Hint og Steg bruker",
+  "HoDoKu's techniques first: hints and Steps go the way the HoDoKu rating counts, turning to sudokUI's own techniques only where HoDoKu's find nothing, and a hint says when sudokUI also sees one of its own. All of sudokUI's: every technique it knows. The rating is HoDoKu's either way; Practice and Scan always use every technique": "HoDoKus teknikker først: hint og Steg går den veien HoDoKu-vanskelighetsgraden teller, og tar sudokUIs egne teknikker bare der HoDoKus ikke finner noe, og et hint sier fra når sudokUI også ser en av sine egne. Alle sudokUIs: alle teknikkene den kan. Vanskelighetsgraden er HoDoKus uansett; Øving og Skann bruker alltid alle teknikkene",
+  "HoDoKu's techniques first": "HoDoKus teknikker først",
+  "All of sudokUI's techniques": "Alle sudokUIs teknikker",
+  "sudokUI also sees a step with {name} here.": "sudokUI ser også et steg med {name} her.",
+  "Show it||the step sudokUI also sees, beside a hint": "Vis det",
+  "{level}-class technique of sudokUI's own. HoDoKu's rating does not use it; its cost of {score} is sudokUI's choice": "Teknikk i klassen {level}, en av sudokUIs egne. HoDoKu-vanskelighetsgraden bruker den ikke; kostnaden på {score} er sudokUIs eget valg"
 };
 
 export default ui;

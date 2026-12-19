@@ -708,10 +708,10 @@ describe('what the app sends', () => {
     const solution = gridToString(solve(parseGrid(EASY)!)!);
     const sent = (keep: boolean) => {
       useSettings.setState({ keepCorners: keep });
-      return JSON.stringify([reportBoard({ puzzle: EASY } as never, BOARDS.mixed as never, false), reportHint(step, solution, true, 'unknown'), encodePosition(BOARDS.mixed as never, false)]);
+      return JSON.stringify([reportBoard({ puzzle: EASY } as never, BOARDS.mixed as never, false), reportHint(step, solution, { useUniqueness: true, techniques: 'hodoku', source: 'hint', markContract: 'unknown' }), encodePosition(BOARDS.mixed as never, false)]);
     };
     expect(sent(true)).toBe(sent(false));
-    expect(Object.keys(reportHint(step, solution, true, 'unknown')).sort()).toEqual(['agrees', 'markContract', 'tech', 'text', 'useUniqueness']);
+    expect(Object.keys(reportHint(step, solution, { useUniqueness: true, techniques: 'hodoku', source: 'hint', markContract: 'unknown' })).sort()).toEqual(['agrees', 'markContract', 'source', 'tech', 'techniques', 'text', 'useUniqueness']);
     useSettings.setState({ keepCorners: false });
   });
 });

@@ -5,6 +5,7 @@
 import React from 'react';
 import { flushSync } from 'react-dom';
 import { useSettings, MarkLayer, Font } from '../state/settings';
+import type { HintTechniques } from '../engine/hintOrders';
 import { useGame } from '../state/gameStore';
 import { LANGS, useT, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
@@ -407,13 +408,33 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </Group>
-      <Group title={t('Hints & practice')}>
-        <Toggle
-          label={t('Ask before the first assist')}
-          hint={t('Says what the button does, and protects an unassisted solve from a stray tap')}
-          value={s.confirmAssist}
-          onChange={(v) => s.set({ confirmAssist: v })}
-        />
+      {/* the engine behind hints and Steps, and what counts as help
+          (docs/hodoku-rater.md, 3.76; the owner's decisions of 19 December
+          2026): the techniques they take and the uniqueness setting, side
+          by side, which work together; the rating is HoDoKu's either way */}
+      <Group title={t('Engine and Hints')}>
+        <div className="setting-row stack" role="group" aria-label={t('Hints and Steps use')}>
+          <div className="setting-text">
+            <span>{t('Hints and Steps use')}</span>
+            <small>
+              {t(
+                "HoDoKu's techniques first: hints and Steps go the way the HoDoKu rating counts, turning to sudokUI's own techniques only where HoDoKu's find nothing, and a hint says when sudokUI also sees one of its own. All of sudokUI's: every technique it knows. The rating is HoDoKu's either way; Practice and Scan always use every technique"
+              )}
+            </small>
+          </div>
+          <div className="segmented choices">
+            {(['hodoku', 'all'] as HintTechniques[]).map((choice) => (
+              <button
+                key={choice}
+                className={s.hintTechniques === choice ? 'active' : ''}
+                aria-pressed={s.hintTechniques === choice}
+                onClick={() => s.set({ hintTechniques: choice })}
+              >
+                {t(choice === 'hodoku' ? "HoDoKu's techniques first" : "All of sudokUI's techniques")}
+              </button>
+            ))}
+          </div>
+        </div>
         <Toggle
           label={t('Use uniqueness in hints')}
           hint={t(
@@ -423,6 +444,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onChange={(v) => s.set({ useUniqueness: v })}
         />
         <Toggle
+          label={t('Ask before the first assist')}
+          hint={t('Says what the button does, and protects an unassisted solve from a stray tap')}
+          value={s.confirmAssist}
+          onChange={(v) => s.set({ confirmAssist: v })}
+        />
+      </Group>
+      <Group title={t('Practice||a part of Settings')}>
+        <Toggle
           label={t('Jump to the technique')}
           hint={t(
             'Practice puzzles skip the steps the standard solver plays first, uniqueness included, and start where the chosen technique applies; off = play from the very beginning'
@@ -431,11 +460,15 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onChange={(v) => s.set({ practiceFastForward: v })}
         />
       </Group>
-      {/* the daily's times (src/state/dailyStats.ts): sent when the player
-          taps Send on the win screen, or, once this is on, by themselves
-          after each unassisted daily (gameStore.ts, recordDaily). Off until
-          the player turns it on */}
-      <Group title={t('Daily puzzle')}>
+      {/* what leaves the device, and what does not: the daily's times
+          (src/state/dailyStats.ts), sent when the player taps Send on the
+          win screen, or, once this is on, by themselves after each
+          unassisted daily (gameStore.ts, recordDaily), off until the player
+          turns it on; and the plays counted (src/state/telemetry.ts): off,
+          nothing is kept on the device. The privacy page says what is sent
+          either way. The owner's call of 19 December 2026: the daily's own
+          part of Settings goes, its one row comes here */}
+      <Group title={t('Data and Privacy')}>
         <Toggle
           label={t('Send my daily times automatically')}
           hint={t(
@@ -444,10 +477,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           value={s.autoSendDaily}
           onChange={(v) => s.set({ autoSendDaily: v })}
         />
-      </Group>
-      {/* the plays counted (src/state/telemetry.ts): off, nothing is kept on
-          the device; the privacy page says what is sent either way */}
-      <Group title={t('Privacy')}>
         <Toggle
           label={t('Help count plays, including offline ones')}
           hint={t(
@@ -460,7 +489,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         <Toggle
           label={t('Leave this device out of the counts')}
           hint={t(
-            'Nothing is sent from this browser to count plays or shares, online or offline: for the developer’s and testers’ own devices, or if you would rather not be counted. An app added to a home screen may keep its own settings. Daily times are not counted plays: they go as you choose under Daily puzzle'
+            'Nothing is sent from this browser to count plays or shares, online or offline: for the developer’s and testers’ own devices, or if you would rather not be counted. An app added to a home screen may keep its own settings. Daily times are not counted plays: they go as you choose above'
           )}
           value={s.dontCount}
           onChange={(v) => s.set(v ? { dontCount: true, countPlays: false } : { dontCount: false })}

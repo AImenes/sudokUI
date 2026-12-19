@@ -21,7 +21,8 @@ import { solve } from '../engine/bruteForce';
 import { puzzleFault } from '../engine/validity';
 import type { PuzzleFault } from '../engine/validity';
 import { findNextStep, applyStep, ratePuzzle } from '../engine/humanSolver';
-import { hodokuFigure } from '../engine/published';
+import { hodokuFigure, sudokuiOwn } from '../engine/published';
+import { stepsOrder, type HintTechniques } from '../engine/hintOrders';
 import { Step } from '../engine/steps';
 import { walkFrames } from '../engine/hintFrames';
 import { justify, Move, Budget, DEFAULT_BUDGET } from '../engine/justify';
@@ -191,6 +192,9 @@ export function giveBack(cells: CellState[], i: number, own = true) {
  *   reasons from all canonical possibilities, as if unmarked.
  * - 'unknown': not yet asked.
  */
+/** where a hint on screen came from: the hint button, the full engine's own step it offered, Scan, Check's proof */
+export type HintSource = 'hint' | 'offer' | 'scan' | 'proof';
+
 export type MarkContract = 'unknown' | 'exhaustive' | 'open';
 
 /** what asked the mark question (contractFor): Position as text (the Share dialog) is 'text' */
@@ -315,6 +319,7 @@ const freshSession = (): Partial<GameStore> => ({
   pendingAssist: null,
   hint: null,
   hintWith: null,
+  hintAlso: null,
   hintStage: 'hidden',
   walkIndex: 0,
   contractPrompt: false,
@@ -1049,7 +1054,13 @@ interface GameStore {
    *  digits alone less what the steps played to it removed, which the
    *  line under the hint reads in place of the board's (HintPanel.tsx);
    *  in memory only, never sent or kept */
-  hintWith: { useUniqueness: boolean; markContract: MarkContract; cands?: number[] } | null;
+  hintWith: { useUniqueness: boolean; techniques: HintTechniques; source: HintSource; markContract: MarkContract; cands?: number[] } | null;
+  /** the step sudokUI's full engine takes here, one of its own techniques,
+   *  beside a hint found HoDoKu's techniques first (`for`): the hint offers
+   *  it ("sudokUI also sees a 3D Medusa here", HintPanel.tsx) once the hint
+   *  is shown in full. Shown only while `for` is the hint on screen, so no
+   *  action that clears the hint needs to clear it; in memory only */
+  hintAlso: { for: Step; step: Step } | null;
   /** tech: the name only; full: the drawing and the explanation; walk: the
    *  drawing revealed one frame at a time (src/engine/hintFrames.ts) */
   hintStage: 'hidden' | 'tech' | 'full' | 'walk';
@@ -1229,6 +1240,8 @@ interface GameStore {
   markAssisted: () => void;
   /** display an arbitrary step as the current full hint (used by Scan) */
   showStep: (step: Step) => void;
+  /** show the step the hint offers beside it (hintAlso) in its place, in full */
+  showAlso: () => void;
   /** set the board to the position just before solve-path step `k` —
    *  study aid; marks the game assisted and turns auto candidates on */
   jumpToStep: (k: number) => void;
@@ -1500,6 +1513,7 @@ export const useGame = create<GameStore>()(
       assisted: false,
       hint: null,
       hintWith: null,
+      hintAlso: null,
       hintStage: 'hidden' as const,
       walkIndex: 0,
       markContract: 'unknown' as MarkContract,
@@ -2647,14 +2661,32 @@ export const useGame = create<GameStore>()(
             return;
           }
         }
-        // the techniques the player uses: without uniqueness, if so set
-        const useUniqueness = useSettings.getState().useUniqueness;
+        // the techniques the player uses: HoDoKu's first or all of
+        // sudokUI's, without uniqueness if so set; a practice game takes the
+        // full engine, so its hints can show the technique it practises
+        const { useUniqueness, hintTechniques } = useSettings.getState();
+        const practice = !!s.info.practiceTech;
         const position = contractGrid(s.cells, s.autoCandidates, s.markContract);
-        const step = findNextStep(position, hintOrder(useUniqueness));
+        const step = findNextStep(position, stepsOrder(hintTechniques, useUniqueness, practice));
         if (step && stepMatchesSolution(step, sol)) {
+          // HoDoKu's techniques first: the full engine's own step here, if it
+          // takes one of sudokUI's own techniques, is offered beside the hint.
+          // The two orders run the same finders in the same relative order,
+          // so they part only where an own technique fires first
+          let also: Step | null = null;
+          if (!practice && hintTechniques === 'hodoku' && !sudokuiOwn(step.tech)) {
+            const full = findNextStep(position, hintOrder(useUniqueness));
+            if (full && full.tech !== step.tech && sudokuiOwn(full.tech) && stepMatchesSolution(full, sol)) also = full;
+          }
           // even the technique's name is information — the solve is no
           // longer clean
-          set({ hint: step, hintStage: 'tech', assisted: true });
+          set({
+            hint: step,
+            hintWith: { useUniqueness, techniques: hintTechniques, source: 'hint', markContract: s.markContract },
+            hintAlso: also && { for: step, step: also },
+            hintStage: 'tech',
+            assisted: true
+          });
         } else if (step) {
           // a technique fired from the declared marks but contradicts the
           // solution — the marks misled it; never show an unsound hint
@@ -3103,7 +3135,13 @@ export const useGame = create<GameStore>()(
           hint: last,
           // found when Check ran, from the digits alone (less what the
           // steps played to it removed), under the setting of that moment
-          hintWith: { useUniqueness: proof.useUniqueness, markContract: s.markContract, cands: provenFrom(cells, path) },
+          hintWith: {
+            useUniqueness: proof.useUniqueness,
+            techniques: useSettings.getState().hintTechniques,
+            source: 'proof',
+            markContract: s.markContract,
+            cands: provenFrom(cells, path)
+          },
           hintStage: 'full',
           walkIndex: 0,
           assisted: true,
@@ -3243,14 +3281,30 @@ export const useGame = create<GameStore>()(
       },
 
       showStep: (step) => {
-        if (!resting(get())) set({ hint: step, hintStage: 'full', ...(get().won ? {} : { assisted: true }) });
+        if (resting(get())) return;
+        const { useUniqueness, hintTechniques } = useSettings.getState();
+        set({
+          hint: step,
+          // Scan's: found by the full engine, whatever the hint setting
+          hintWith: { useUniqueness, techniques: hintTechniques, source: 'scan', markContract: get().markContract },
+          hintStage: 'full',
+          ...(get().won ? {} : { assisted: true })
+        });
+      },
+
+      showAlso: () => {
+        const s = get();
+        if (resting(s) || !s.hintAlso || s.hintAlso.for !== s.hint || !s.hintWith) return;
+        // the full engine's own step, in full, in the hint's place
+        set({ hint: s.hintAlso.step, hintWith: { ...s.hintWith, source: 'offer' }, hintStage: 'full', walkIndex: 0 });
       },
 
       jumpToStep: (k) => {
         const s = get();
         if (!s.info || resting(s)) return;
-        // the path the Steps dialog listed: without uniqueness, if so set
-        const steps = solvePath(s.info.puzzle, hintOrder(useSettings.getState().useUniqueness));
+        // the path the Steps dialog listed, by the same order (stepsOrder)
+        const { useUniqueness, hintTechniques } = useSettings.getState();
+        const steps = solvePath(s.info.puzzle, stepsOrder(hintTechniques, useUniqueness, !!s.info.practiceTech));
         const cells = Array.from({ length: 81 }, (_, i) => {
           const cell = emptyCell();
           const ch = s.info!.puzzle[i];
@@ -3618,6 +3672,7 @@ function boardOf(back: SetAside): Partial<GameStore> {
     future: [],
     hint: null,
     hintWith: null,
+    hintAlso: null,
     hintStage: 'hidden',
     // (a question asked of the game that goes, Use Hint? among them, goes with it)
     pendingAssist: null,
@@ -3755,7 +3810,8 @@ export const useResting = () => useGame(resting);
 // action that showed it already did (Check's proof, found earlier)
 useGame.subscribe((s, prev) => {
   if (s.hint && s.hint !== prev.hint && s.hintWith === prev.hintWith) {
-    useGame.setState({ hintWith: { useUniqueness: useSettings.getState().useUniqueness, markContract: s.markContract } });
+    const { useUniqueness, hintTechniques } = useSettings.getState();
+    useGame.setState({ hintWith: { useUniqueness, techniques: hintTechniques, source: 'hint', markContract: s.markContract } });
   }
 });
 

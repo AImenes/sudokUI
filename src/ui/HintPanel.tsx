@@ -5,6 +5,7 @@
 // primary/secondary/fin/elimination data.
 import React, { useEffect, useRef, useState } from 'react';
 import { useGame, useResting, contractGrid, decodePosition } from '../state/gameStore';
+import { sudokuiOwn } from '../engine/published';
 import { TECHS, Tech } from '../engine/ratings';
 import type { Step } from '../engine/steps';
 import { TECH_DOCS } from '../content/techniqueDocs';
@@ -347,6 +348,10 @@ export function HintPanel({
   const markContract = useGame((s) => s.markContract);
   const opening = useGame((s) => s.info?.opening);
   const hintWith = useGame((s) => s.hintWith);
+  // the full engine's own step beside a hint found HoDoKu's techniques first
+  // (gameStore.ts, hintAlso), offered once the hint is shown in full
+  const hintAlso = useGame((s) => s.hintAlso);
+  const showAlso = useGame((s) => s.showAlso);
   const resting = useResting();
   const t = useT();
   const techWhat = useTechWhat();
@@ -432,6 +437,9 @@ export function HintPanel({
   const swatch = (role: Role) =>
     `swatch-${role}${legend.onValue.has(role) ? ' on-value' : legend.onBand.has(role) ? ' on-band' : ''}`;
 
+  // shown only beside the hint it was found for
+  const also = hintAlso && hintAlso.for === hint ? hintAlso.step : null;
+
   return (
     <div className="hint-panel" ref={panel} role="region" aria-label={t('Hint')} aria-live="polite" inert={resting ? '' : undefined}>
       <div className="hint-head">
@@ -445,7 +453,13 @@ export function HintPanel({
         </button>
         <span
           className="hint-score"
-          title={t("{level}-class technique. Each use adds {score} to a puzzle's HoDoKu rating", { level, score: info.score })}
+          title={
+            // a technique of sudokUI's own adds nothing to HoDoKu's rating,
+            // and its cost is sudokUI's own choice (the owner, 19 December 2026)
+            sudokuiOwn(hint.tech)
+              ? t("{level}-class technique of sudokUI's own. HoDoKu's rating does not use it; its cost of {score} is sudokUI's choice", { level, score: info.score })
+              : t("{level}-class technique. Each use adds {score} to a puzzle's HoDoKu rating", { level, score: info.score })
+          }
         >
           {t('{level} · cost {score}', { level, score: info.score })}
         </span>
@@ -496,6 +510,14 @@ export function HintPanel({
             <p className="hint-key">{t('r2c3 means row 2, column 3, counted from the top left.')}</p>
           )}
           {relies && <p className="hint-relies">{relies}</p>}
+          {also && (
+            <p className="hint-also">
+              {rich(t('sudokUI also sees a step with {name} here.'), { name: <strong>{t.tech(also.tech)}</strong> })}{' '}
+              <button className="learn-link" onClick={showAlso}>
+                {t('Show it||the step sudokUI also sees, beside a hint')}
+              </button>
+            </p>
+          )}
           {parity ? (
             <ul className="hint-legend">
               {parity.map((e) => (

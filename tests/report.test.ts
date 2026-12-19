@@ -41,11 +41,11 @@ describe('the report', () => {
     const cell = EASY.indexOf('.');
     const right = Number(SOLUTION[cell]);
     const place = (digit: number) => ({ tech: 'NAKED_SINGLE', placements: [{ cell, digit }], eliminations: [] }) as unknown as Step;
-    expect(reportHint(place(right), SOLUTION, true, 'unknown')).toMatchObject({ tech: 'NAKED_SINGLE', agrees: true, useUniqueness: true, markContract: 'unknown' });
-    expect(reportHint(place(right === 9 ? 1 : right + 1), SOLUTION, false, 'open').agrees).toBe(false);
+    expect(reportHint(place(right), SOLUTION, { useUniqueness: true, techniques: 'hodoku', source: 'hint', markContract: 'unknown' })).toMatchObject({ tech: 'NAKED_SINGLE', agrees: true, useUniqueness: true, techniques: 'hodoku', source: 'hint', markContract: 'unknown' });
+    expect(reportHint(place(right === 9 ? 1 : right + 1), SOLUTION, { useUniqueness: false, techniques: 'hodoku', source: 'hint', markContract: 'open' }).agrees).toBe(false);
     // removing the solution's own digit is as wrong as placing another
     const removes = { tech: 'X_WING', placements: [], eliminations: [{ cell, digit: right }] } as unknown as Step;
-    expect(reportHint(removes, SOLUTION, true, 'exhaustive').agrees).toBe(false);
+    expect(reportHint(removes, SOLUTION, { useUniqueness: true, techniques: 'hodoku', source: 'hint', markContract: 'exhaustive' }).agrees).toBe(false);
   });
 
   it('reads each answer of the route', async () => {

@@ -25,7 +25,7 @@ describe('a hint and the settings it was found under', () => {
     useGame.getState().requestHint();
     const first = useGame.getState().hint;
     expect(first).not.toBeNull();
-    expect(useGame.getState().hintWith).toEqual({ useUniqueness: true, markContract: useGame.getState().markContract });
+    expect(useGame.getState().hintWith).toEqual({ useUniqueness: true, techniques: 'hodoku', source: 'hint', markContract: useGame.getState().markContract });
     // the player turns uniqueness off with the hint still on the board
     useSettings.setState({ useUniqueness: false });
     expect(useGame.getState().hintWith?.useUniqueness).toBe(true);

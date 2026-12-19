@@ -2068,6 +2068,13 @@ html .assist-zone .zone-note.gone {
   margin-top: -4px;
 }
 
+/* the full engine's own step beside a hint found HoDoKu's techniques first:
+   one quiet line with its link (gameStore.ts, hintAlso) */
+.hint-body p.hint-also {
+  font-size: 13px;
+  color: var(--muted);
+}
+
 /* which highlight colour means what, for the colours in this step */
 /* the walk: one idea at a time, with its own navigation */
 .hint-walk-text {
@@ -6601,6 +6608,28 @@ html:not([lang='en']) .copy-btn {
   flex: 1 0 auto;
 }
 
+/* two choices too long to stand side by side in every language (Hints and
+   Steps use): one to a line, the words wrapping where they must, at every
+   width (SettingsInfo.tsx) */
+.segmented.choices,
+.setting-row.stack .segmented.choices {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 260px;
+}
+.segmented.choices button,
+.setting-row.stack .segmented.choices button {
+  flex: none;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.segmented.choices button + button {
+  border-top: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
+}
+
 .shortcut-table {
   width: 100%;
   border-collapse: collapse;
@@ -7152,6 +7181,11 @@ kbd {
 
   .setting-row.stack .segmented {
     align-self: flex-start;
+  }
+
+  .setting-row.stack .segmented.choices {
+    align-self: stretch;
+    max-width: none;
   }
 
   /* a slider needs room for a thumb: its text above, the slider below */

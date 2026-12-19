@@ -23,6 +23,44 @@ export function hodokuFigure(puzzle: string, maxLevel?: Level): { level: Level; 
 const PRICE = new Map(HODOKU_STEPS.map((c) => [c.type, c.price]));
 
 /**
+ * sudokUI techniques HoDoKu files under one of its own: AIC and X-Cycles
+ * are HoDoKu's Nice Loops (the AIC was filed with them, docs/rating-chains.md),
+ * their grouped kinds its Grouped Nice Loops, and sudokUI's four forcing
+ * chains its one Forcing Chain. The owner's crux comparison of 19 December
+ * 2026 counts them so (docs/hodoku-rater.md, 3.76).
+ */
+export const HODOKU_KIND: Partial<Record<Tech, Tech>> = {
+  X_CYCLES: 'NICE_LOOP',
+  AIC: 'NICE_LOOP',
+  GROUPED_X_CYCLES: 'GROUPED_NICE_LOOP',
+  AIC_GROUPED: 'GROUPED_NICE_LOOP',
+  DIGIT_FORCING_CHAIN: 'FORCING_CHAIN',
+  NISHIO_FORCING_CHAIN: 'FORCING_CHAIN',
+  CELL_FORCING_CHAIN: 'FORCING_CHAIN',
+  UNIT_FORCING_CHAIN: 'FORCING_CHAIN'
+};
+
+/**
+ * HoDoKu's techniques in sudokUI's catalogue: every technique HoDoKu rates
+ * with by default (all of them sudokUI's too, with the same level and
+ * score), and the kinds of them sudokUI names apart (HODOKU_KIND). The rest
+ * of the catalogue is sudokUI's own: WXYZ-Wing, 3D Medusa, Death Blossom,
+ * which HoDoKu has but leaves off by default, and the like.
+ */
+export const HODOKU_TECHS: ReadonlySet<Tech> = new Set([
+  ...HODOKU_STEPS.map((c) => c.type as Tech),
+  ...(Object.keys(HODOKU_KIND) as Tech[])
+]);
+
+/** whether a technique is sudokUI's own, one HoDoKu's rating does not use */
+export const sudokuiOwn = (tech: Tech): boolean => !HODOKU_TECHS.has(tech);
+
+/** the techniques of HoDoKu's own path for a puzzle, in its order: what is named beside its rating; [] where it has none */
+export function hodokuTechs(puzzle: string): Tech[] {
+  return rateHodoku(puzzle)?.steps.map((s) => s.type as Tech) ?? [];
+}
+
+/**
  * HoDoKu's level and score with the crux of HoDoKu's own path, so the two
  * always agree (the rating page, src/ratePage/; the owner, 19 December
  * 2026): the technique of its priciest step, the first of them where

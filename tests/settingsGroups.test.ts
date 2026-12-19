@@ -49,10 +49,16 @@ const PARTS: [heading: string, rows: string[]][] = [
   ],
   ['Pencil marks', ['Corner marks keep their place', 'Candidates go in', 'Keep candidates when Auto is switched off']],
   ['Playing', ['Show timer', 'Hide difficulty while playing', 'Scroll by swiping over the board', 'Track two sets of cells', 'The two colours']],
-  ['Hints & practice', ['Ask before the first assist', 'Use uniqueness in hints', 'Jump to the technique']],
-  ['Daily puzzle', ['Send my daily times automatically']],
-  ['Privacy', ['Help count plays, including offline ones', 'Leave this device out of the counts']]
+  // the owner's regrouping of 19 December 2026 (docs/hodoku-rater.md): the
+  // engine behind hints and Steps beside uniqueness; Practice a part of its
+  // own; the daily's part gone, its row in Data and Privacy
+  ['Engine and Hints', ['Hints and Steps use', 'Use uniqueness in hints', 'Ask before the first assist']],
+  ['Practice', ['Jump to the technique']],
+  ['Data and Privacy', ['Send my daily times automatically', 'Help count plays, including offline ones', 'Leave this device out of the counts']]
 ];
+
+/** the rows added since main's dialog: the techniques hints and Steps take (19 December 2026) */
+const ADDED = ['Hints and Steps use'];
 
 /**
  * Every row of the dialog on main before the sorting (c8e9513), in the
@@ -156,8 +162,8 @@ describe('Settings in parts', () => {
 
   it('every row main had is still there exactly once, and no other', () => {
     const rows = full().cards.flatMap((c) => c.rows);
-    for (const label of ON_MAIN) expect(rows.filter((r) => r === label), label).toHaveLength(1);
-    expect([...rows].sort()).toEqual([...ON_MAIN].sort());
+    for (const label of [...ON_MAIN, ...ADDED]) expect(rows.filter((r) => r === label), label).toHaveLength(1);
+    expect([...rows].sort()).toEqual([...ON_MAIN, ...ADDED].sort());
     // the language choice is its card: the word is shown once, as the heading
     expect(full().html.split('>Language<').length - 1).toBe(1);
   });
@@ -165,7 +171,8 @@ describe('Settings in parts', () => {
   it('the old headings are gone, and none of the rows changed its words', () => {
     const { cards, html } = full();
     const headings = cards.map((c) => c.heading);
-    for (const old of ['Appearance', 'Assist', 'Practice', 'Candidates', 'Counting plays']) expect(headings, old).not.toContain(old);
+    // (Practice is a part again since 19 December 2026, the owner's call; the daily's part and Privacy alone are gone)
+    for (const old of ['Appearance', 'Assist', 'Candidates', 'Counting plays', 'Hints & practice', 'Daily puzzle', 'Privacy']) expect(headings, old).not.toContain(old);
     expect(html).not.toContain('>Appearance<');
     expect(html).not.toContain('>Counting plays<');
   });
@@ -194,10 +201,10 @@ describe('Settings in parts', () => {
     expect(rowsOf(dialog([2027, 1, 2]).cards)).not.toContain('Doors wear the Christmas look');
   });
 
-  it('the privacy page’s link is the last line of Privacy, and Privacy the last card', () => {
+  it('the privacy page’s link is the last line of Data and Privacy, and Data and Privacy the last card', () => {
     const { cards } = full();
     const last = cards[cards.length - 1];
-    expect(last.heading).toBe('Privacy');
+    expect(last.heading).toBe('Data and Privacy');
     expect(last.html).toContain('<p class="dialog-note"><a href="/privacy/" target="_blank" rel="noreferrer">What is sent, exactly</a></p>');
     expect(cards.filter((c) => c.html.includes('What is sent, exactly'))).toHaveLength(1);
     // after both of its switches
@@ -205,9 +212,10 @@ describe('Settings in parts', () => {
   });
 
   it('the headings in Norwegian and Spanish', () => {
-    const headings = PARTS.map(([h]) => h);
-    expect(headings.map((h) => (nb as Record<string, string>)[h])).toEqual(['Språk', 'Utseende', 'Fremheving', 'Notater', 'Under spillet', 'Hint og øving', 'Dagens oppgave', 'Personvern']);
-    expect(headings.map((h) => (es as Record<string, string>)[h])).toEqual(['Idioma', 'Aspecto', 'Resaltado', 'Anotaciones', 'Durante la partida', 'Pistas y práctica', 'Sudoku del día', 'Privacidad']);
+    // (Practice's key carries its context, apart from the Practice button's)
+    const headings = PARTS.map(([h]) => (h === 'Practice' ? 'Practice||a part of Settings' : h));
+    expect(headings.map((h) => (nb as Record<string, string>)[h])).toEqual(['Språk', 'Utseende', 'Fremheving', 'Notater', 'Under spillet', 'Motor og hint', 'Øving', 'Data og personvern']);
+    expect(headings.map((h) => (es as Record<string, string>)[h])).toEqual(['Idioma', 'Aspecto', 'Resaltado', 'Anotaciones', 'Durante la partida', 'Motor y pistas', 'Práctica', 'Datos y privacidad']);
     // the headings that went are in neither table
     for (const table of [nb, es] as Record<string, string>[]) {
       for (const old of ['Appearance', 'Counting plays', 'Practice||the settings heading']) expect(table[old], old).toBeUndefined();

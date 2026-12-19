@@ -228,7 +228,7 @@ const ui: Dictionary = {
   "sudokUI is open source at {link}. Found a problem, or have an idea? {feedback}, or open an issue there.": "sudokUI est open source, sur {link}. Un problème ou une idée ? {feedback}, ou ouvrir un ticket là-bas.",
   "Help count plays, including offline ones": "Aider à compter les parties, y compris hors ligne",
   "Leave this device out of the counts": "Exclure cet appareil des comptages",
-  "Nothing is sent from this browser to count plays or shares, online or offline: for the developer’s and testers’ own devices, or if you would rather not be counted. An app added to a home screen may keep its own settings. Daily times are not counted plays: they go as you choose under Daily puzzle": "Rien n’est envoyé depuis ce navigateur pour compter les parties ou les partages, en ligne ou hors ligne : pour les appareils du développeur et des testeurs, ou si vous préférez ne pas être compté. Une app ajoutée à l’écran d’accueil peut garder ses propres réglages. Les temps de la grille du jour ne sont pas des parties comptées : ils sont envoyés selon votre choix sous « Grille du jour »",
+  "Nothing is sent from this browser to count plays or shares, online or offline: for the developer’s and testers’ own devices, or if you would rather not be counted. An app added to a home screen may keep its own settings. Daily times are not counted plays: they go as you choose above": "Rien n’est envoyé depuis ce navigateur pour compter les parties ou les partages, en ligne ou hors ligne : pour les appareils du développeur et des testeurs, ou si vous préférez ne pas être compté. Une app ajoutée à l’écran d’accueil peut garder ses propres réglages. Les temps de la grille du jour ne sont pas des parties comptées : ils sont envoyés selon votre choix ci-dessus",
   "Anonymous totals, no ID, never your address. On, the app keeps plays made offline on this device and sends them when it is back online; off, nothing is kept": "Des totaux anonymes, sans identifiant, jamais votre adresse. Activé, l’app garde sur cet appareil les parties jouées hors ligne et les envoie une fois de retour en ligne ; désactivé, rien n’est gardé",
   "What is sent, exactly": "Ce qui est envoyé, exactement",
   "Plays are counted without identifying anyone, online only. To count yours offline too, turn on “{setting}” in {settings}.": "Les parties sont comptées sans identifier personne, en ligne uniquement. Pour compter aussi les vôtres hors ligne, activez « {setting} » dans {settings}.",
@@ -1135,7 +1135,17 @@ const ui: Dictionary = {
   "Tap, drag and hold: selecting and writing with a finger.": "Toucher, glisser et maintenir : sélectionner et écrire du doigt.",
   "Every key and what it does, in one table.": "Chaque touche et ce qu’elle fait, dans un seul tableau.",
   "Play without a connection, install the app, send feedback.": "Jouer sans connexion, installer l’application, envoyer un avis.",
-  "The parts of this page": "Les parties de cette page"
+  "The parts of this page": "Les parties de cette page",
+  "Engine and Hints": "Moteur et indices",
+  "Practice||a part of Settings": "Entraînement",
+  "Data and Privacy": "Données et confidentialité",
+  "Hints and Steps use": "Les indices et les Étapes utilisent",
+  "HoDoKu's techniques first: hints and Steps go the way the HoDoKu rating counts, turning to sudokUI's own techniques only where HoDoKu's find nothing, and a hint says when sudokUI also sees one of its own. All of sudokUI's: every technique it knows. The rating is HoDoKu's either way; Practice and Scan always use every technique": "D’abord les techniques de HoDoKu : les indices et les Étapes suivent le chemin que compte la difficulté HoDoKu, et ne passent aux techniques propres à sudokUI que là où celles de HoDoKu ne trouvent rien ; un indice signale quand sudokUI voit aussi l’une des siennes. Toutes celles de sudokUI : toutes les techniques qu’il connaît. La difficulté reste celle de HoDoKu dans les deux cas ; S’entraîner et Analyser utilisent toujours toutes les techniques",
+  "HoDoKu's techniques first": "D’abord les techniques de HoDoKu",
+  "All of sudokUI's techniques": "Toutes les techniques de sudokUI",
+  "sudokUI also sees a step with {name} here.": "sudokUI voit aussi ici une étape avec {name}.",
+  "Show it||the step sudokUI also sees, beside a hint": "La montrer",
+  "{level}-class technique of sudokUI's own. HoDoKu's rating does not use it; its cost of {score} is sudokUI's choice": "Technique de niveau {level}, l’une des techniques propres à sudokUI. La difficulté HoDoKu ne l’utilise pas ; son coût de {score} est un choix de sudokUI"
 };
 
 export default ui;

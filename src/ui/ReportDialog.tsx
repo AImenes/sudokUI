@@ -69,10 +69,11 @@ export function ReportDialog({ kind: initial, hint, onClose }: { kind: ReportKin
   // with the settings it was found under
   const about = useMemo(() => {
     const g = useGame.getState();
-    const found = g.hintWith ?? { useUniqueness: useSettings.getState().useUniqueness, markContract: g.markContract };
+    const { useUniqueness, hintTechniques } = useSettings.getState();
+    const found = g.hintWith ?? { useUniqueness, techniques: hintTechniques, source: 'hint' as const, markContract: g.markContract };
     return {
       board: reportBoard(g.info, g.cells, g.autoCandidates),
-      hint: hint && g.info ? reportHint(hint, g.info.solution, found.useUniqueness, found.markContract) : undefined
+      hint: hint && g.info ? reportHint(hint, g.info.solution, found) : undefined
     };
   }, [hint]);
   const isHint = kind === 'hint' && !!about.hint;

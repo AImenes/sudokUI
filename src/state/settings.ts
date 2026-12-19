@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { lookAvailable, lookAuto, seasonYear } from '../content/season';
 import { localDateKey } from '../content/dailies';
+import type { HintTechniques } from '../engine/hintOrders';
 
 export type MarkLayer = 'center' | 'corner';
 
@@ -236,6 +237,14 @@ interface Settings extends ThemeState {
    *  they find another way, as many solvers prefer: uniqueness leans on the
    *  puzzle having exactly one solution. The rating is HoDoKu's either way */
   useUniqueness: boolean;
+  /** the techniques hints and Steps take (src/engine/ratings.ts, stepsOrder;
+   *  docs/hodoku-rater.md, 3.76): 'hodoku', HoDoKu's techniques first, as
+   *  HoDoKu's rating counts them, with sudokUI's own only where those find
+   *  nothing, so the steps shown are the rating's own kind; 'all', every
+   *  technique of sudokUI's engine. Practice, Scan, the why-not proofs and
+   *  the credit of a move use the full engine either way, and the rating is
+   *  HoDoKu's either way. Works together with useUniqueness */
+  hintTechniques: HintTechniques;
   /** give each digit 1 to 9 a slight colour of its own on the board */
   digitTints: boolean;
   /** how much of the digit's own hue is mixed in, in percent */
@@ -301,6 +310,9 @@ export const useSettings = create<Settings>()(
       scrollOverBoard: false,
       confirmAssist: true,
       useUniqueness: true,
+      // HoDoKu's techniques first: the default path belongs to the rating's
+      // own system (the owner's rule, 19 December 2026)
+      hintTechniques: 'hodoku',
       digitTints: false,
       tintStrength: 50,
       countPlays: false,

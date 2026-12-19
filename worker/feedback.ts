@@ -56,7 +56,7 @@ export interface FeedbackBody {
   /** the board, when the player leaves it ticked */
   board?: { puzzle: string; position: string };
   /** the hint the player thinks is wrong */
-  hint?: { tech: string; text: string; useUniqueness: boolean; markContract: string; agrees: boolean };
+  hint?: { tech: string; text: string; useUniqueness: boolean; techniques?: string; source?: string; markContract: string; agrees: boolean };
   /** the browser's user agent, when the player leaves it ticked */
   browser?: string;
 }
@@ -86,6 +86,12 @@ const VERSION = /^[0-9A-Za-z.+-]{1,40}$/;
 const TECH = /^[A-Z0-9_]{1,40}$/;
 const LANGS = ['en', 'nb', 'es', 'de', 'fr'];
 const CONTRACTS = ['unknown', 'exhaustive', 'open'];
+/** the hint setting (src/engine/hintOrders.ts) and where a hint came from (src/state/gameStore.ts, HintSource) */
+const TECHNIQUES = ['hodoku', 'all'] as const;
+const SOURCES = ['hint', 'offer', 'scan', 'proof'] as const;
+/** the two, as the e-mail says them */
+const TECHNIQUE_WORDS: Record<string, string> = { hodoku: "HoDoKu's first", all: "all of sudokUI's" };
+const SOURCE_WORDS: Record<string, string> = { hint: 'the hint button', offer: "the offer beside a hint (sudokUI's own technique)", scan: 'Scan', proof: "Check's proof" };
 /** control characters other than a line break and a tab: a pasted one becomes a space */
 const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F]/g;
 
@@ -129,11 +135,23 @@ export function checkFeedback(body: unknown): FeedbackCheck {
       typeof v.useUniqueness !== 'boolean' ||
       typeof v.markContract !== 'string' ||
       !CONTRACTS.includes(v.markContract) ||
-      typeof v.agrees !== 'boolean'
+      typeof v.agrees !== 'boolean' ||
+      // the hint setting and the hint's source (19 December 2026): an
+      // older app sends neither, which is fine; a value it does send must be one we know
+      (v.techniques !== undefined && !(TECHNIQUES as readonly unknown[]).includes(v.techniques)) ||
+      (v.source !== undefined && !(SOURCES as readonly unknown[]).includes(v.source))
     ) {
       return refuse('hint');
     }
-    hint = { tech: v.tech, text: clean(v.text as string), useUniqueness: v.useUniqueness, markContract: v.markContract, agrees: v.agrees };
+    hint = {
+      tech: v.tech,
+      text: clean(v.text as string),
+      useUniqueness: v.useUniqueness,
+      ...(v.techniques !== undefined ? { techniques: v.techniques as string } : {}),
+      ...(v.source !== undefined ? { source: v.source as string } : {}),
+      markContract: v.markContract,
+      agrees: v.agrees
+    };
   }
   if (b.kind === 'hint' && !hint) return refuse('hint: a hint report carries the hint');
   if (b.browser !== undefined && !isText(b.browser, 400)) return refuse('browser');
@@ -191,7 +209,7 @@ export function textOf(report: FeedbackBody): string {
       '',
       `The hint: ${report.hint.tech}`,
       report.hint.text,
-      `Uniqueness ${report.hint.useUniqueness ? 'on' : 'off'} · marks ${report.hint.markContract}`,
+      `Uniqueness ${report.hint.useUniqueness ? 'on' : 'off'} · techniques ${TECHNIQUE_WORDS[report.hint.techniques ?? ''] ?? 'not given (an older app)'} · from ${SOURCE_WORDS[report.hint.source ?? ''] ?? 'not given (an older app)'} · marks ${report.hint.markContract}`,
       `The app found the step ${report.hint.agrees ? 'agrees' : 'DISAGREES'} with the puzzle's solution.`
     );
   }

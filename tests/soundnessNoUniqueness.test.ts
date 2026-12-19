@@ -44,6 +44,7 @@ import { justify } from '../src/engine/justify';
 import { serveJustify, WorkerResponse } from '../src/engine/worker';
 import { Step } from '../src/engine/steps';
 import { TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER, hintOrder, Tech } from '../src/engine/ratings';
+import { HODOKU_FIRST_NO_UNIQUENESS_ORDER } from '../src/engine/hintOrders';
 import { TECH_DOCS } from '../src/content/techniqueDocs';
 import { proveWrong, contractGrid, useGame, type CellState } from '../src/state/gameStore';
 import { useSettings } from '../src/state/settings';
@@ -835,9 +836,14 @@ describe('the credit of a move and the why-not proofs, without uniqueness', () =
 });
 
 describe('hints in the game, without uniqueness, from the player\'s own marks', () => {
-  it('every hint is true and none from the family, from the start to the end of a puzzle that needs uniqueness in the engine\'s order', () => {
+  // with either hint setting: HoDoKu's techniques first (the default since 19
+  // December 2026) or all of sudokUI's (src/engine/hintOrders.ts)
+  it.each([
+    ['all', NO_UNIQUENESS_ORDER],
+    ['hodoku', HODOKU_FIRST_NO_UNIQUENESS_ORDER]
+  ] as const)('every hint is true and none from the family, from the start to the end of a puzzle that needs uniqueness in the engine\'s order (%s)', (techniques, order) => {
     // a device left out of the counts sends nothing (src/state/telemetry.ts)
-    useSettings.getState().set({ dontCount: true });
+    useSettings.getState().set({ dontCount: true, hintTechniques: techniques });
     for (const p of [UNIQUENESS_PUZZLES[1], UNIQUENESS_PUZZLES[10]]) {
       const truth = truthAt(parseGrid(p)!)!;
       expect(allSolutions(parseGrid(p)!.values, undefined, CAP)?.length).toBe(truth.count);
@@ -851,7 +857,7 @@ describe('hints in the game, without uniqueness, from the player\'s own marks', 
       for (let i = 0; i < 200 && !useGame.getState().won; i++) {
         const s = useGame.getState();
         const position = contractGrid(s.cells, s.autoCandidates, s.markContract);
-        const expected = findNextStep(position, NO_UNIQUENESS_ORDER);
+        const expected = findNextStep(position, order);
         s.requestHint();
         const hint = useGame.getState().hint;
         // the guard against unsound hints (stepMatchesSolution) never had to hide one
@@ -864,8 +870,9 @@ describe('hints in the game, without uniqueness, from the player\'s own marks', 
       }
       // to the end, where the solver can go without uniqueness
       expect(hints).toBeGreaterThan(0);
-      expect(useGame.getState().won, p).toBe(ratePuzzle(p, NO_UNIQUENESS_ORDER)!.solvable);
+      expect(useGame.getState().won, p).toBe(ratePuzzle(p, order)!.solvable);
     }
+    useSettings.getState().set({ hintTechniques: 'hodoku' });
   });
 });
 
