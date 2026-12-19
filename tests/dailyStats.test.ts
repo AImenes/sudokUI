@@ -174,11 +174,13 @@ describe('the daily statistics store', () => {
       // the old answer's count included an assisted time
       stats: { 3: { no: 3, count: 1, unassisted: 0, median: 593, histogram: [[39, 1]] } }
     };
-    expect(migrateKept(kept, 0)).toEqual({ ...kept, stats: {} });
+    const { stats: _s, ...rest } = kept;
+    expect(migrateKept(kept, 0)).toEqual(rest);
     // version 1 kept the day's histogram and an exact median: they go too, the rest stays
     const one = { ...kept, stats: { 3: { no: 3, count: 4, median: 593, histogram: [[39, 4]] } } };
-    expect(migrateKept(one, 1)).toEqual({ ...kept, stats: {} });
-    const current = { ...kept, stats: { 3: { ...stats(1), no: 3 } } };
+    expect(migrateKept(one, 1)).toEqual(rest);
+    // version 2 keeps its numbers under summaries, never under stats, which a build before reads
+    const current = { ...rest, summaries: { 3: { ...stats(1), no: 3 } } };
     expect(migrateKept(current, 2)).toEqual(current);
   });
 

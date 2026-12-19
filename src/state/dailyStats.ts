@@ -165,22 +165,35 @@ const without = <T>(record: Record<string, T>, key: string): Record<string, T> =
   return rest;
 };
 
-/** what the store keeps on the device */
-type Kept = Pick<DailyStatsState, 'tokens' | 'submitted' | 'pending' | 'stats' | 'played'>;
+/**
+ * What the store keeps on the device. The day's numbers are kept under
+ * `summaries`, not under `stats` as builds before version 2 kept theirs:
+ * such a build, still open in another tab, reads this save when it takes
+ * the play (src/state/play.ts) and would take a summary for statistics
+ * with a histogram, and its win screen would place a time by a histogram
+ * that is not there. Finding no `stats`, it keeps the ones it had.
+ */
+type Kept = Pick<DailyStatsState, 'tokens' | 'submitted' | 'pending' | 'played'> & { summaries?: DailyStatsState['stats'] };
 
 /**
  * What the device kept, brought up to version 2. Version 1 came when the
- * statistics came to count unassisted solves only. A day's statistics kept from before
- * counted assisted times too, and a fetch never lets a smaller count
- * replace a kept one, so they would stick: they go, and the next fetch
- * brings the day back. The tokens, the times sent and what waits to be
- * sent all stay.
+ * statistics came to count unassisted solves only, version 2 when the
+ * times came to stay on the server: the statistics kept before either
+ * (a count with assisted times in it; a histogram and an exact median,
+ * which no answer carries any more) go, and the next fetch brings the day
+ * back; read while this page has numbers in memory (an older build in
+ * another tab wrote the save), it leaves those. The tokens, the times sent
+ * and what waits to be sent all stay.
  */
 export function migrateKept(persisted: unknown, version: number): Kept {
-  const s = persisted as Kept;
-  // version 2: the statistics kept from before held the day's histogram
-  // and an exact median, which no answer carries any more; they go too
-  return version < 2 ? { ...s, stats: {} } : s;
+  const { stats: _old, summaries, ...s } = persisted as Kept & { stats?: unknown };
+  return version < 2 || !summaries ? s : { ...s, summaries };
+}
+
+/** a save read back: the day's numbers from `summaries`; a save without them leaves the ones in memory */
+export function mergeKept(persisted: unknown, current: DailyStatsState): DailyStatsState {
+  const { stats: _old, summaries, ...s } = (persisted ?? {}) as Partial<Kept> & { stats?: unknown };
+  return { ...current, ...s, stats: summaries ?? current.stats };
 }
 
 export const useDailyStats = create<DailyStatsState>()(
@@ -307,7 +320,8 @@ export const useDailyStats = create<DailyStatsState>()(
       // written only by the page that holds the play (src/state/play.ts)
       storage: createJSONStorage(() => play.storage()),
       migrate: migrateKept,
-      partialize: (s): Kept => ({ tokens: s.tokens, submitted: s.submitted, pending: s.pending, stats: s.stats, played: s.played })
+      merge: mergeKept,
+      partialize: (s): Kept => ({ tokens: s.tokens, submitted: s.submitted, pending: s.pending, summaries: s.stats, played: s.played })
     }
   )
 );

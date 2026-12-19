@@ -17,7 +17,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import dailies from '../src/content/dailies.json';
 import { Daily, dailyNumber, PUBLIC_FROM, coarseMedian, statsFromHistogram, bucketOf } from '../src/content/dailies';
 import { handleDailyApi, memoryStore, d1Store, DailyStore, snapshotDue, D1Like } from '../worker/daily';
-import { useDailyStats, migrateKept, DailyResult } from '../src/state/dailyStats';
+import { useDailyStats, DailyResult } from '../src/state/dailyStats';
 import { sqliteD1, SqliteD1 } from './sqliteD1';
 import { parseGrid, gridToString } from '../src/engine/board';
 import { solve } from '../src/engine/bruteForce';
@@ -297,9 +297,17 @@ describe('a time an older build queued, sent after the update', () => {
     stats: { [NO]: { no: NO, count: 4, median: 593, histogram: [[39, 4]] } },
     played: {}
   });
+  const KEY = 'sudokui-daily-v1';
+  const storage = new Map<string, string>();
   let u: Under;
   let urls: string[];
   beforeEach(() => {
+    storage.clear();
+    (globalThis as { localStorage?: unknown }).localStorage = {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => void storage.set(k, v),
+      removeItem: (k: string) => void storage.delete(k)
+    };
     u = KINDS['D1 over SQLite']();
     urls = [];
     globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
@@ -314,8 +322,13 @@ describe('a time an older build queued, sent after the update', () => {
   ] as const)
     it(`goes to the new route once, is counted once, and the numbers kept from before go: ${how}`, async () => {
       if (sentBefore) await handleDailyApi(post('result', { ...result, token: token(1) }), u.store, { now: NOW });
-      // the update: the kept state brought up to version 2
-      useDailyStats.setState({ ...migrateKept(keptByOld(), 1), inFlight: {} });
+      // the update: the new build reads what the old one saved
+      // (a fresh page: nothing in memory; setting it writes, so before the old save is put back)
+      useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, inFlight: {} });
+      storage.set(KEY, JSON.stringify({ state: keptByOld(), version: 1 }));
+      await useDailyStats.persist.rehydrate();
+      expect(useDailyStats.getState().pending[NO]).toEqual(result);
+      expect(useDailyStats.getState().tokens[NO]).toBe(token(1));
       expect(useDailyStats.getState().stats).toEqual({});
       await useDailyStats.getState().flushPending();
       expect(urls).toEqual([`/api/daily/${NO}/send`]);
@@ -328,6 +341,22 @@ describe('a time an older build queued, sent after the update', () => {
       // and the numbers the win screen asks for are the new ones
       expect(await useDailyStats.getState().fetchStats(NO)).toEqual({ no: NO, count: 1, median: null });
       expect(urls[1]).toBe(`/api/daily/${NO}/summary`);
+      // the save keeps them under summaries, with no stats at all: the old
+      // build, still open in another tab, keeps its own when it reads it
+      // (its merge is a shallow one; its migrate keeps a version 2 save as
+      // it is), and never takes a summary for statistics with a histogram
+      const saved = JSON.parse(storage.get(KEY)!);
+      expect(saved.version).toBe(2);
+      expect(saved.state.stats).toBeUndefined();
+      expect(saved.state.summaries).toEqual({ [NO]: { no: NO, count: 1, median: null } });
+      const oldInMemory = { stats: { [NO]: { no: NO, count: 4, median: 593, histogram: [[39, 4]] } } };
+      const oldMigrate = (p: Record<string, unknown>, version: number) => (version < 1 ? { ...p, stats: {} } : p);
+      expect({ ...oldInMemory, ...oldMigrate(saved.state, saved.version) }.stats).toEqual(oldInMemory.stats);
+      // and a save the old tab writes meanwhile brings its histogram nowhere
+      storage.set(KEY, JSON.stringify({ state: keptByOld(), version: 1 }));
+      await useDailyStats.persist.rehydrate();
+      expect(useDailyStats.getState().stats[NO]).toEqual({ no: NO, count: 1, median: null });
+      expect(JSON.stringify(useDailyStats.getState())).not.toMatch(/histogram/);
     });
 });
 
