@@ -98,6 +98,7 @@ import {
   moreBlocks,
   levelsQuery,
   timesQuery,
+  TIME_COLUMNS,
   countriesQuery,
   versionsQuery,
   hoursQuery,
@@ -725,7 +726,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         aboutTitle: 'What a kind and a language are'
       }),
       block(ratingChecksBlock(m.today, w)),
-      ...(more ? [block(more.help), block(more.levels), block(more.practice)] : [])
+      ...(more ? [block(more.help), block(more.levels), block(more.times), block(more.practice)] : [])
     ]
       .filter(Boolean)
       .join('\n')
@@ -1402,7 +1403,7 @@ export function dashboardChecks(now: Date): QueryCheck[] {
         : `The page runs it from ${adventLandingsFrom(year)}; here it runs over the last ${DAYS_SHOWN} days, so it meets real data first: the calendar's page's landings and the doors' shares from 25 November 2026, and any door played early.`
     },
     more('Help used and levels', levelsQuery(), ['day', 'event', 'band', 'kind', 'help']),
-    more('Median times', timesQuery(), ['band', 'help', 'bucket']),
+    more('Solve times by level, an estimate', timesQuery(), TIME_COLUMNS),
     more('Countries', countriesQuery(), ['country', 'event']),
     more('App versions', versionsQuery(), ['version', 'source']),
     more('When games begin', hoursQuery(), ['hour']),

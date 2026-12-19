@@ -216,6 +216,30 @@ const asNow = (text: string) =>
       "mostly a first visit. sudokUI's app from Google Play opening the site is none, as a click inside the site is none, and so is a share or daily link tapped in another app on a phone with the Play app, which the phone opens in it: its address carries from=play, and the browser may name the app, android-app://app.sudokui, as the referrer; either is enough. Such a link's word (chat, mail) is lost; the app's browser mostly holds sudokUI already, which counts none either. "
     );
 
+/**
+ * What the solve times changed on purpose (19 December 2026): the
+ * levels' table keeps the solves counted and no time, and the times are
+ * an estimate in a table of their own (adminMore.ts), each median by the
+ * win screen's rule and only from 10 times. The levels' note and long
+ * note as the page says them now; and a levels' row without its two times
+ */
+const timesNow = (text: string) =>
+  text
+    .replace(
+      'Every kind of game together, whole UTC days before today; the median times take in today’s solves too.',
+      'Every kind of game together, whole UTC days before today. Solved is every solve; the times are an estimate of their own, below.'
+    )
+    .replace(
+      'Every kind of game together. With help is of the solves that say. A time is the middle solve’s, in 15-second steps, today’s solves included; the clock stops while the app is hidden or paused.',
+      'Every kind of game together. Solved counts every solve, whatever its kind and whatever help was used: the total of completions. With help is of the solves that say. The solve times are not read from these rows: they are an estimate, in the table below, from part of them.'
+    )
+    .replace(
+      'A time is the middle solve’s, in 15-second steps, today’s solves included; the clock stops while the app is hidden or paused.',
+      'The clock stops while the app is hidden or paused; a time of two hours or more shows as 2:00:00+.'
+    );
+const LEVEL_TIMES = /^((?:Level|Easy|Medium|Hard|Unfair|Extreme)(?: \| [^|]+){4}) \| (?:Median time|\d+:\d\d(?::\d\d\+)?|—) \| (?:Median time, no help|\d+:\d\d(?::\d\d\+)?|—)$/;
+const rowNow = (row: string) => row.replace(LEVEL_TIMES, '$1');
+
 describe('the page keeps everything it had', () => {
   const pages = (before as unknown as { pages: Record<string, PageParts> }).pages;
 
@@ -225,12 +249,12 @@ describe('the page keeps everything it had', () => {
       const now = partsOf(html, PLAY_COLUMNS);
       const text = textOf(html);
       expect(old.explanations.length).toBeGreaterThan(30);
-      for (const note of old.explanations) for (const s of sentences(note)) expect(text, note.slice(0, 80)).toContain(asNow(s));
+      for (const note of old.explanations) for (const s of sentences(note)) expect(text, note.slice(0, 80)).toContain(timesNow(asNow(s)));
       // every note is still one paragraph but these, split between a line in view and a folded note, or between two sections,
       // or moved: the goal's (its chart's legend in view), the foot of the page's (the landings' words went to the landings),
       // practice's (the days it covers before it), the versions' and the hours' (now the line of their closed box, said once),
       // the calendar's (where it stands in view)
-      const split = old.explanations.filter((n) => !now.explanations.includes(asNow(n))).map((n) => n.split(/[:.]/)[0]);
+      const split = old.explanations.filter((n) => !now.explanations.includes(timesNow(asNow(n)))).map((n) => n.split(/[:.]/)[0]);
       expect(split).toEqual([
         'Games begun',
         "Today's row is the day so far",
@@ -242,7 +266,11 @@ describe('the page keeps everything it had', () => {
       const tiles = new Set(now.tiles.map(([label, value]) => `${label}: ${value}`));
       for (const [label, value] of old.tiles) expect(tiles, label).toContain(`${label}: ${value}`);
       const rows = new Set(now.rows);
-      for (const row of old.rows) expect(rows, row).toContain(row);
+      for (const row of old.rows) expect(rows, row).toContain(rowNow(row));
+      // the levels' rows lost their two times, and only those
+      const changed = old.rows.filter((r) => rowNow(r) !== r);
+      expect(changed.length).toBe(6);
+      expect(changed[0]).toBe('Level | Begun | Solved | Completion | With help | Median time | Median time, no help');
     });
   }
 
@@ -258,8 +286,8 @@ describe('the page keeps everything it had', () => {
       expect(html).not.toContain(`<summary><h3>${title}</h3>`);
       expect(inView).toContain(`<h3>${title}</h3>`);
     }
-    // three of the four tables above (the fourth is the database's), and help, levels, practice and countries
-    expect(inView.match(/could not be read for this table/g)).toHaveLength(7);
+    // three of the four tables above (the fourth is the database's), and help, levels, the solve times, practice and countries
+    expect(inView.match(/could not be read for this table/g)).toHaveLength(8);
     expect(inView).toContain('The database could not be read.');
   });
 
