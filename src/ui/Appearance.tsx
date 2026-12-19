@@ -1,3 +1,4 @@
+import { controlArt } from './controlArt';
 import React, { useLayoutEffect } from 'react';
 import { useT } from '../content/i18n';
 import { availablePresets, presetName, useSettings, type Mark, type Theme, type ThemeChoice } from '../state/settings';
@@ -95,7 +96,11 @@ export function ButtonChoice() {
         {(['regular', 'smooth'] as const).map(style => (
           <button key={style} className={style === s.buttonStyle ? 'active' : ''} aria-pressed={style === s.buttonStyle}
             onClick={() => s.set({ buttonStyle: style })}>
-            <span aria-hidden="true" data-icons={style}><i data-sign="sun">☀️</i><i data-sign="learn">🎓</i><i data-sign="import">⇅</i></span>
+            <span aria-hidden="true" data-icons={style}>
+              <i {...controlArt('⌫', style)} />
+              <i {...controlArt('🎓', style)} />
+              <i {...controlArt('💡', style)} />
+            </span>
             {style === 'regular' ? t('Regular') : t('Smoothened')}
           </button>
         ))}

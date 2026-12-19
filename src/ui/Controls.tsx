@@ -1,6 +1,7 @@
 // The control panel: mode switcher (digit/corner/centre/colour), number pad
 // (doubles as the colour palette in colour mode), undo/redo/erase and the
 // candidate tools (hint, check, auto candidates, fill, convert).
+import { controlArt } from './controlArt';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
 import { textOf, SwapIcon, EyeIcon, GatherIcon, MODES } from './buttonHelp';
@@ -461,15 +462,15 @@ export function Controls({
           Assist box's are, so the rows of five line up */}
       <div ref={editRow} className={`action-row edit-row${editIcons ? ' icons' : ''}`}>
         <button onClick={undo} disabled={!canUndo} title={t('Undo (Ctrl+Z)')}>
-          <span className="edit-icon" aria-hidden="true" data-sign="undo">↩</span>
+          <span className="edit-icon" aria-hidden="true" {...controlArt('↩')} />
           <span className="edit-word">{t('Undo')}</span>
         </button>
         <button onClick={redo} disabled={!canRedo} title={t('Redo (Ctrl+Y)')}>
-          <span className="edit-icon" aria-hidden="true" data-sign="redo">↪</span>
+          <span className="edit-icon" aria-hidden="true" {...controlArt('↪')} />
           <span className="edit-word">{t('Redo')}</span>
         </button>
         <button onClick={erase} title={eraseTitle(t, effectiveMode, autoCandidates)}>
-          <span className="edit-icon" aria-hidden="true" data-sign="erase">⌫</span>
+          <span className="edit-icon" aria-hidden="true" {...controlArt('⌫')} />
           <span className="edit-word">{t('Erase')}</span>
         </button>
         {/* a tap swaps; held in Corner or Centre mode it arms Gather,
@@ -559,7 +560,7 @@ export function Controls({
           {/* folded, the box keeps the assist used most */}
           {folded && (
             <button className="zone-hint" onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
-              <span className="btn-icon" aria-hidden="true" data-sign="hint">💡</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('💡')} />
               <span>{t('Hint')}</span>
             </button>
           )}
@@ -582,11 +583,11 @@ export function Controls({
           <span className={smooth ? 'sr-only' : 'row-sub'}>{t('Reveals logic')}</span>
           <div className="action-row">
             <button onClick={guarded('Check', check)} title={t('Check values and candidate lists against the solution')}>
-              <span className="btn-icon" aria-hidden="true" data-sign="check">✓</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('✓')} />
               <span>{t('Check')}</span>
             </button>
             <button onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
-              <span className="btn-icon" aria-hidden="true" data-sign="hint">💡</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('💡')} />
               <span>{t('Hint')}</span>
             </button>
             {onScan && (
@@ -598,7 +599,7 @@ export function Controls({
                     : t('List every technique available in this exact position, not just the easiest. Counts as assistance')
                 }
               >
-                <span className="btn-icon" aria-hidden="true" data-sign="scan">🔎</span><span>{t('Scan')}</span>
+                <span className="btn-icon" aria-hidden="true" {...controlArt('🔎')} /><span>{t('Scan')}</span>
               </button>
             )}
             {onShowSteps && (
@@ -610,7 +611,7 @@ export function Controls({
                     : t('Show every step of one complete solution and jump to any point. Counts as assistance')
                 }
               >
-                <span className="btn-icon" aria-hidden="true" data-sign="steps">≡</span><span>{t('Steps')}</span>
+                <span className="btn-icon" aria-hidden="true" {...controlArt('≡')} /><span>{t('Steps')}</span>
               </button>
             )}
             <button
@@ -618,7 +619,7 @@ export function Controls({
               disabled={won}
               title={t('Build a chain yourself, candidate by candidate; the engine checks each link and says what it proves. Counts as assistance')}
             >
-              <span className="btn-icon" aria-hidden="true" data-sign="chain">⛓</span><span>{t('Chain')}</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('⛓')} /><span>{t('Chain')}</span>
             </button>
           </div>
 
@@ -641,7 +642,7 @@ export function Controls({
                         : 'Turn off. The candidates are written into your centre marks, and Ctrl+Z reverts'
               )}
             >
-              <span className="btn-icon" aria-hidden="true" data-sign="auto">⌗</span><span>{t('Auto candidates')}</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('⌗')} /><span>{t('Auto candidates')}</span>
             </button>
             <button
               className="fill-once"
@@ -655,7 +656,7 @@ export function Controls({
                     : 'Fill centre marks with all candidates. With empty cells selected, only those are filled'
               )}
             >
-              <span className="btn-icon" aria-hidden="true" data-sign="fill">✎</span><span>{t('Fill once')}</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('✎')} /><span>{t('Fill once')}</span>
             </button>
           </div>
         </div>

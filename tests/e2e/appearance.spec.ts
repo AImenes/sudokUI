@@ -364,3 +364,47 @@ test('Smoothened groups all seven tools under one visible warning and keeps both
   await expect(page.locator('.assist-zone .zone-note')).toHaveText('everything in this box counts as help');
   await expect(tools.locator('.row-sub')).toHaveText(['Reveals logic', 'Writes marks for you']);
 });
+
+test('Regular and Smoothened draw the same actions on the board, in Help and in the style preview', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 850 });
+  await open(page);
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-buttons', 'regular');
+  const signs = [
+    'pause', 'presets', 'help', 'settings', 'new', 'learn', 'import', 'share', 'restart',
+    'undo', 'redo', 'erase', 'check', 'hint', 'scan', 'steps', 'chain', 'auto', 'fill'
+  ];
+  const gameIcons = page.locator('.topbar .painted, .side .painted');
+  expect(await gameIcons.evaluateAll(icons => icons.map(i => i.parentElement!.dataset.sign).sort())).toEqual([...signs].sort());
+  const erase = page.locator('.edit-row [data-sign="erase"]');
+  const eye = page.locator('.edit-row .eye-icon');
+  await expect(erase.locator('path').first()).toHaveCSS('fill', 'rgb(233, 150, 156)');
+  await expect(eye.locator('circle')).toHaveCSS('fill', 'rgb(135, 185, 232)');
+  await expect(page.locator('.edit-row .swap-icon')).toBeVisible();
+  await page.locator('.hide-btn').click();
+  await expect(eye.locator('path')).toHaveCount(2);
+  await expect(eye.locator('circle')).toHaveCSS('fill', 'none');
+  await page.keyboard.press('e');
+  await expect(eye.locator('path')).toHaveCount(1);
+  await page.locator('.topbar [data-sign="help"]').click();
+  const help = page.locator('.info-dialog');
+  await expect(help.locator('[data-sign="erase"] .painted')).toBeVisible();
+  await expect(help.locator('.eye-icon circle')).toHaveCSS('fill', 'rgb(135, 185, 232)');
+  await page.keyboard.press('Escape');
+  await page.locator('.gear').click();
+  await page.locator('.button-choice button').last().click();
+  await expect(page.locator('[data-icons="regular"] .painted')).toHaveCount(3);
+  await expect(page.locator('[data-icons="smooth"] .painted')).toHaveCount(0);
+  await page.locator('.pref-done').click();
+  await expect(gameIcons).toHaveCount(0);
+  expect(await erase.evaluate(el => getComputedStyle(el, '::before').maskImage)).not.toBe('none');
+  await expect(page.locator('.edit-row .swap-icon')).toBeVisible();
+  await expect(eye).toBeVisible();
+  await page.locator('.gear').click();
+  await page.locator('.button-choice button').first().click();
+  await page.locator('.pref-done').click();
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(erase.locator('svg')).toBeHidden();
+  await expect(erase).toHaveText('⌫');
+  await expect(erase).not.toHaveCSS('font-size', '0px');
+});

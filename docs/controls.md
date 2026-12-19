@@ -6,6 +6,16 @@ The owner's decisions of 14 December 2026, built in `src/ui/Controls.tsx`,
 The pencil marks' own layout, the two rows of "Corner marks keep their
 place" among it, is in [pencil-marks.md](pencil-marks.md).
 
+## Button styles
+
+Regular gives each key an edge and uses the coloured drawings in
+`src/ui/controlArt.tsx`, from the grid with a plus for New to the red Erase
+key and the blue eye. Smoothened uses grouped buttons and line drawings.
+The keyboard, touch targets, Help copies and two-cell Swap are shared.
+Hide crosses out the eye and fills the key in both styles. A press still
+changes the accessible pressed state. In forced colours, the text
+symbols stand in for the coloured drawings.
+
 ## Assist in 2.0
 
 Smoothened keeps a single warning, “Each tool counts as help”. A divider

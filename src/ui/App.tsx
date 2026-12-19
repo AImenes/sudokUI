@@ -1,6 +1,7 @@
 // App shell: top bar (brand, difficulty/score, timer, quick toggles), the
 // board + side panel layout, global keyboard handling, dialog routing,
 // toast display and the first-visit bootstrap game.
+import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
 import { useGame, rateImport, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
@@ -1346,42 +1347,34 @@ export default function App() {
               className="icon-btn"
               onClick={togglePause}
               disabled={won}
-              data-sign={paused && !won ? "resume" : "pause"}
+              {...controlArt(pauseIcon(paused, won))}
               title={t('Pause (P)')}
               aria-label={t(paused && !won ? 'Resume game' : 'Pause game')}
-            >
-              {pauseIcon(paused, won)}
-            </button>
+            />
             <button
               className="icon-btn theme-btn"
-              data-sign="presets"
+              {...controlArt('🎨')}
               onClick={() => {
                 settings.choosePreset(next, today);
                 tellDoorLook();
               }}
               title={switchPreset}
               aria-label={switchPreset}
-            >
-              🎨
-            </button>
+            />
             <button
               className="icon-btn"
               onClick={() => setDialog('info')}
-              data-sign="help"
+              {...controlArt('ⓘ')}
               title={t('How to play, modes & shortcuts')}
               aria-label={t('How to play, modes and shortcuts')}
-            >
-              ⓘ
-            </button>
+            />
             <button
               className="icon-btn gear"
               onClick={() => setDialog('settings')}
-              data-sign="settings"
+              {...controlArt('⚙')}
               title={t('Settings')}
               aria-label={t('Settings')}
-            >
-              ⚙
-            </button>
+            />
           </div>
         </header>
 
@@ -1414,7 +1407,7 @@ export default function App() {
             <div className="side-main" ref={sideMain}>
               <div className="menu-row">
                 <button onClick={() => setDialog('new')}>
-                  <span className="menu-icon" data-sign="new">▦</span>{t('New')}
+                  <span className="menu-icon" {...controlArt('▦')} />{t('New')}
                 </button>
                 <button
                   className={info?.practiceTech ? 'active' : ''}
@@ -1424,10 +1417,10 @@ export default function App() {
                   }}
                   title={t('Practice and the theory of every technique')}
                 >
-                  <span className="menu-icon" data-sign="learn">🎓</span>{t('Learn')}
+                  <span className="menu-icon" {...controlArt('🎓')} />{t('Learn')}
                 </button>
                 <button onClick={() => openImport()}>
-                  <span className="menu-icon" data-sign="import">⇅</span>{t('Import')}
+                  <span className="menu-icon" {...controlArt('⇅')} />{t('Import')}
                 </button>
                 {/* a puzzle being typed in has no link yet: the tap says so */}
                 <button
@@ -1438,10 +1431,10 @@ export default function App() {
                       : setDialog('share')
                   }
                 >
-                  <span className="menu-icon" data-sign="share">🔗</span>{t('Share')}
+                  <span className="menu-icon" {...controlArt('🔗')} />{t('Share')}
                 </button>
                 <button onClick={() => setDialog('restart')} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
-                  <span className="menu-icon" data-sign="restart">↺</span>{t('Restart')}
+                  <span className="menu-icon" {...controlArt('↺')} />{t('Restart')}
                 </button>
               </div>
               <Controls

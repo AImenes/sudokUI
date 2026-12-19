@@ -77,7 +77,7 @@
   border-radius: 9px;
   font-weight: 500;
 }
-[data-buttons="smooth"] :is(.menu-row, .action-row) { gap: 5px; }
+[data-buttons="smooth"] :is(.menu-row, .mode-row, .action-row) { gap: 5px; }
 [data-buttons="smooth"] :is(.menu-icon,.btn-icon,.edit-icon) { display: grid; place-items: center; }
 [data-buttons="smooth"] :is(.menu-row button,.edit-row button,.assist-zone .action-row button) {
   padding-block: 4px;
@@ -118,4 +118,92 @@ html[data-buttons="smooth"] .assist-zone:not(.folded) .zone-note { flex-basis: a
   [data-buttons="smooth"] .assist-zone { gap: 3px; padding-block: 5px; }
   [data-buttons="smooth"] .assist-body { gap: 4px; }
   [data-buttons="smooth"] .numpad .num-btn { border-radius: 8px; }
+}
+
+/* Regular uses the colours from the Charcoal study. The words retain the
+   theme's normal text contrast. Selected switches use their button's ink. */
+:root {
+  --ink-gold: #ecc474;
+  --ink-sky: #87b9e8;
+  --ink-leaf: #91ca95;
+  --ink-mint: #76c7be;
+  --ink-steel: #b7c9d0;
+  --ink-violet: #baa1e7;
+  --ink-pink: #e9969c;
+  --ink-cut: #222422;
+}
+:root:is([data-theme='light'], [data-theme='rose']) {
+  --ink-gold: #aa6108;
+  --ink-sky: #326cad;
+  --ink-leaf: #228151;
+  --ink-mint: #117973;
+  --ink-steel: #4f6679;
+  --ink-violet: #7852b9;
+  --ink-pink: #b84962;
+  --ink-cut: #fff;
+}
+:root[data-theme='rose'] {
+  --ink-gold: #ab5a20;
+  --ink-violet: #995e9b;
+  --ink-steel: #75586e;
+  --ink-sky: #5b65ab;
+}
+:root[data-theme='forest'] {
+  --ink-leaf: #91c986;
+  --ink-mint: #73c8a9;
+  --ink-steel: #bec8aa;
+  --ink-gold: #e4b962;
+}
+:root[data-theme='christmas'] {
+  --ink-pink: #f58189;
+  --ink-sky: #97d6ec;
+  --ink-leaf: #89d6a9;
+  --ink-gold: #f2c75c;
+  --ink-steel: #c9e2d7;
+}
+:root[data-theme='night'] {
+  --ink-sky: #9ecde5;
+  --ink-gold: #e2bd83;
+  --ink-steel: #c3d5dd;
+}
+
+.painted { pointer-events: none; }
+@media (forced-colors: active) {
+  [data-sign] svg.painted { display: none; }
+}
+@media (forced-colors: none) {
+  :is([data-buttons="regular"] :not([data-icons="smooth"]), [data-icons="regular"]) > [data-sign] {
+    font-size: 0;
+    line-height: 0;
+  }
+  [data-buttons="regular"] :is(.menu-icon, .btn-icon, .edit-icon) {
+    display: grid;
+    place-items: center;
+    min-height: 19px;
+  }
+  [data-buttons="regular"] .icon-btn[data-sign] { position: relative; }
+  .icon-btn .painted {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 21px;
+    height: 21px;
+  }
+  [data-buttons="regular"] :is(.candidate-row, .zone-hint, .copy-btn) .painted {
+    width: 16px;
+    height: 16px;
+  }
+  [data-buttons="regular"] .edit-icon .eye-icon { width: 19px; height: 19px; }
+  [data-buttons="regular"] :not(.toggled) > .edit-icon .eye-icon { color: var(--ink-steel); }
+  [data-buttons="regular"] :not(.toggled) > .edit-icon .eye-icon circle {
+    fill: var(--ink-sky);
+    stroke: none;
+  }
+  [data-buttons="regular"] .candidate-row .toggled { --ink-mint: currentColor; }
+  .button-choice [data-icons="regular"] {
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 3px 5px;
+  }
+  .button-choice .painted { width: 16px; height: 16px; display: block; }
 }

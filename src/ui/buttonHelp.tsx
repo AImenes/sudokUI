@@ -4,6 +4,7 @@
 // about it a tap away. A touch screen has no hover, so a tooltip alone
 // explains nothing there. The assists' lines are also the question asked
 // before the first one (Controls.tsx).
+import { controlArt } from './controlArt';
 import React from 'react';
 import { msg, Translator } from '../content/i18n';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
@@ -313,15 +314,9 @@ const wordOf = (word: string): React.ReactNode =>
   );
 
 /** a button of the edit row, the Assist box or the menu row, drawn: its icon over its word */
-const signs: Record<string, string> = {
-  '▦': 'new', '🎓': 'learn', '⇅': 'import', '🔗': 'share', '↺': 'restart',
-  '↩': 'undo', '↪': 'redo', '⌫': 'erase', '💡': 'hint', '✓': 'check',
-  '🔎': 'scan', '≡': 'steps', '⛓': 'chain', '⌗': 'auto', '✎': 'fill'
-};
-
 const keyCopy = (kind: 'edit' | 'assist' | 'menu', icon: React.ReactNode, word: string, variant?: string) => (
   <span className={`copy-btn ${kind}${variant ? ' ' + variant : ''}`}>
-    <span className={kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'} data-sign={typeof icon === 'string' ? signs[icon] : undefined}>{icon}</span>
+    <span className={kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'} {...controlArt(icon)} />
     <span>{wordOf(word)}</span>
   </span>
 );
@@ -392,7 +387,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
       copy: (
         <>
           {showTimer && <span className="timer">{clock}</span>}
-          <span className="icon-btn" data-sign={paused && !won ? "resume" : "pause"}>{pauseIcon(paused, won)}</span>
+          <span className="icon-btn" {...controlArt(pauseIcon(paused, won))} />
         </>
       ),
       line: msg('Pause stops the clock and covers the board.'),
@@ -402,13 +397,13 @@ export function ButtonHelp({ t }: { t: Translator }) {
       ? [
           {
             name: msg('Presets'),
-            copy: <span className="icon-btn" data-sign="presets">🎨</span>,
+            copy: <span className="icon-btn" {...controlArt('🎨')} />,
             line: msg('Cycle through appearance presets, including your saved custom settings.')
           }
         ]
       : []),
-    { name: msg('How to play'), copy: <span className="icon-btn" data-sign="help">ⓘ</span>, line: msg('Opens this page.') },
-    { name: msg('Settings'), copy: <span className="icon-btn gear" data-sign="settings">⚙</span>, line: msg('Language, look, highlights, pencil marks and more.') }
+    { name: msg('How to play'), copy: <span className="icon-btn" {...controlArt('ⓘ')} />, line: msg('Opens this page.') },
+    { name: msg('Settings'), copy: <span className="icon-btn gear" {...controlArt('⚙')} />, line: msg('Language, look, highlights, pencil marks and more.') }
   ];
 
   const modes: Drawn[] = [
