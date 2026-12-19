@@ -553,7 +553,7 @@ puzzles.
 | Part | What | State |
 |---|---|---|
 | 3.1 | What changes for the stored puzzles if they take the rater's level and score (`scripts/hodoku-rater-impact.ts`) | done, 19 December |
-| 3.2 | The owner's decisions on the dailies, advent door 24, the seeds and the practice puzzles (below) | waiting for the owner |
+| 3.2 | The owner's decisions on the dailies, advent door 24, the seeds and the practice puzzles (below) | decided, 19 December |
 | 3.3 | The rater in the generator and the worker: an early stop once a puzzle is past the level asked for (it changes no rating), the generator's aim and picks by the rater's level and score, its speed measured; the pools re-keyed | to do |
 | 3.4 | The stored puzzles re-rated as decided (dailies, advent, seeds, practice), their tests | to do |
 | 3.5 | Imported and pasted puzzles rated by the rater in the worker | to do |
@@ -612,7 +612,24 @@ own rating (`ratePuzzle`), one core: Easy 13 ms against 29 in all, Medium
 4.4 s against 10.9. The rater is never slower, so generating puzzles by
 its rating will not be slower than today.
 
-### 3.2: decisions for the owner
+### 3.2: the owner's decisions (19 December 2026)
+
+The owner took the recommendations below, and added two things: the 2027
+advent calendar is to be made with the new rater, and the search for a
+target rating (New game, "a rating") is to go by the new rater too. So:
+
+- Past dailies keep their puzzles and show HoDoKu's level.
+- The 31 dailies ahead that leave their band get fresh puzzles in their
+  band by HoDoKu's rating; from the switch on, every day keeps its puzzle.
+- The 2026 advent calendar keeps its puzzles; door 24 shows Hard 1018.
+- `scripts/build-advent.ts` rates with the new rater from the 2027
+  calendar on.
+- Seeds move to the band HoDoKu's rating puts them in, and the bands are
+  topped up.
+- Practice puzzles show HoDoKu's level.
+- New game's levels and its search for a rating both go by the rater.
+
+The recommendations as they were put to the owner:
 
 1. **Past dailies whose level changes (4).** Recommended: keep the puzzles
    (they were played) and show HoDoKu's level for them, like every other
