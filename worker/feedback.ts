@@ -209,7 +209,10 @@ export function textOf(report: FeedbackBody): string {
       '',
       `The hint: ${report.hint.tech}`,
       report.hint.text,
-      `Uniqueness ${report.hint.useUniqueness ? 'on' : 'off'} · techniques ${TECHNIQUE_WORDS[report.hint.techniques ?? ''] ?? 'not given (an older app)'} · from ${SOURCE_WORDS[report.hint.source ?? ''] ?? 'not given (an older app)'} · marks ${report.hint.markContract}`,
+      `Uniqueness ${report.hint.useUniqueness ? 'on' : 'off'} · marks ${report.hint.markContract}`,
+      report.hint.techniques === undefined && report.hint.source === undefined
+        ? 'Techniques and source: not sent (an app from before 19 December 2026)'
+        : `Techniques: ${TECHNIQUE_WORDS[report.hint.techniques ?? ''] ?? 'not sent'} · source: ${SOURCE_WORDS[report.hint.source ?? ''] ?? 'not sent'}`,
       `The app found the step ${report.hint.agrees ? 'agrees' : 'DISAGREES'} with the puzzle's solution.`
     );
   }

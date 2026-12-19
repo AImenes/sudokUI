@@ -149,11 +149,24 @@ describe('the e-mail', () => {
     expect(text).toContain('Æ, ø og å: this X-Wing removes the solution digit.');
     expect(text).toContain('X-Wing: 4 r19c28 => r5c2<>4');
     expect(text).toContain('Uniqueness off · marks exhaustive');
+    expect(text).toContain('Techniques and source: not sent (an app from before 19 December 2026)');
     expect(text).toContain("The app found the step DISAGREES with the puzzle's solution.");
     expect(text).toContain(`The board: https://sudokui.app/p/${EASY}#s=BAAAAAAAAA-_xyz`);
     expect(text).toContain('Browser: Mozilla/5.0 (iPhone');
     expect(text).toContain('Answer to: player@example.org');
     expect(text).toContain('at most 12 months');
+  });
+
+  it("names the hint setting and where the step came from, when the app sent them (19 December 2026)", () => {
+    const hint = { tech: 'MEDUSA_3D', text: '3D Medusa', useUniqueness: true, markContract: 'open', agrees: true };
+    const text = (h: object) => {
+      const c = checkFeedback(hintReport({ hint: { ...hint, ...h } }));
+      if (!c.ok) throw new Error(c.reason);
+      return textOf(rawMessage(c.report, TO, NOW(), 'id-1'));
+    };
+    expect(text({ techniques: 'hodoku', source: 'offer' })).toContain("Techniques: HoDoKu's first · source: the offer beside a hint (sudokUI's own technique)");
+    expect(text({ techniques: 'all', source: 'hint' })).toContain("Techniques: all of sudokUI's · source: the hint button");
+    expect(text({ techniques: 'hodoku' })).toContain("Techniques: HoDoKu's first · source: not sent");
   });
 
   it('has no Reply-To, board or browser when the report has none', () => {
