@@ -734,7 +734,7 @@ const ui: Dictionary = {
   "3×3": "3×3",
   "Corners first": "Hjørnene først",
   "Two rows": "To rader",
-  "3×3 puts each digit at its own place, and moves them round the edge in a cell that also has centre marks. Corners first and Two rows keep them out of the middle, and in the same place when centre marks come and go": "3×3 setter hvert tall på sin egen plass, og flytter dem rundt kanten i en rute som også har midtnotater. Hjørnene først og To rader holder dem unna midten, og på samme plass når midtnotater kommer og går",
+  "Corners first and Two rows keep corner marks out of the middle, and in place when centre marks come and go": "Hjørnene først og To rader holder hjørnenotatene unna midten, og på plass når midtnotater kommer og går",
   "Show conflicts": "Vis konflikter",
   "Show a digit in red while it repeats within its row, column or box. A rule check on the board alone, never a look at the solution, so it does not count as help": "Viser et tall i rødt så lenge det går igjen i raden, kolonnen eller boksen sin. Bare en regelsjekk av selve brettet, aldri et blikk på løsningen, så det teller ikke som hjelp",
   "Tint digits by value": "Gi hvert tall sitt fargeskjær",

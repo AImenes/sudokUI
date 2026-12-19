@@ -738,11 +738,13 @@ describe('the words', () => {
     } as Record<'nb' | 'es' | 'de' | 'fr', Record<string, string>>;
     const label = 'Corner marks';
     const help = Object.keys(ui.nb).find((k) => k.startsWith("Corner marks sit at each digit's fixed spot"))!;
-    const line = Object.keys(ui.nb).find((k) => k.startsWith('3×3 puts each digit at its own place'))!;
+    const line = Object.keys(ui.nb).find((k) => k.startsWith('Corners first and Two rows keep corner marks'))!;
     // English: the glossary names the choice and two of its choices; the help's sentence holds it as {corners}
     expect(GLOSSARY.find((e) => e.id === 'corner-mark')!.definition).toContain(`With “${label}” in Settings set to Corners first or Two rows, they stand in the corners first, or in two rows, in every cell`);
     expect(help).toContain('under “{corners}” in Settings they can stand in the corners first, or in two rows, in every cell');
-    for (const name of ['3×3', 'Corners first', 'Two rows']) expect(line).toContain(name);
+    for (const name of ['Corners first', 'Two rows']) expect(line).toContain(name);
+    // one quiet line: a single sentence, the drawings show the rest
+    expect(line.replace(/\.$/, '')).not.toMatch(/[.;!?]/);
     // nothing names the old switch any more
     for (const said of [GLOSSARY.find((e) => e.id === 'corner-mark')!.definition, help, line]) expect(said).not.toContain('keep their place');
     const quoted = { nb: (s: string) => `«${s}»`, es: (s: string) => `«${s}»`, de: (s: string) => `„${s}“`, fr: (s: string) => `«\u202f${s}\u202f»` };
@@ -755,7 +757,7 @@ describe('the words', () => {
         expect(ui[lang][line], `${lang} ${name}`).toContain(ui[lang][name]);
       }
       expect(ui[lang]['3×3'], lang).toBe('3×3');
-      expect(ui[lang][line], lang).toContain('3×3');
+      expect(ui[lang][line], lang).not.toMatch(/[.;!?]/);
       for (const said of [definition, ui[lang][help], ui[lang][line]]) expect(said, lang).not.toContain(ui.nb['Corner marks keep their place'] ?? '\u0000');
     }
     expect(ui.nb[help]).toContain('i Innstillinger');

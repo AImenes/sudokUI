@@ -731,7 +731,7 @@ const ui: Dictionary = {
   "3×3": "3×3",
   "Corners first": "Esquinas primero",
   "Two rows": "Dos filas",
-  "3×3 puts each digit at its own place, and moves them round the edge in a cell that also has centre marks. Corners first and Two rows keep them out of the middle, and in the same place when centre marks come and go": "3×3 pone cada número en su propio lugar y los lleva alrededor del borde en una casilla que también tiene notas centrales. Esquinas primero y Dos filas los mantienen fuera del centro, y en el mismo lugar cuando las notas centrales van y vienen",
+  "Corners first and Two rows keep corner marks out of the middle, and in place when centre marks come and go": "Esquinas primero y Dos filas mantienen las notas de esquina fuera del centro, y en su lugar cuando las notas centrales van y vienen",
   "Show conflicts": "Mostrar conflictos",
   "Show a digit in red while it repeats within its row, column or box. A rule check on the board alone, never a look at the solution, so it does not count as help": "Muestra un número en rojo mientras se repita en su fila, columna o caja. Solo comprueba las reglas en el propio tablero, nunca mira la solución, así que no cuenta como ayuda",
   "Tint digits by value": "Teñir los números según su valor",

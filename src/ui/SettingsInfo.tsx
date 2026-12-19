@@ -96,9 +96,7 @@ function CornerChoice() {
       <div className="setting-text">
         <span>{t('Corner marks')}</span>
         <small>
-          {t(
-            '3×3 puts each digit at its own place, and moves them round the edge in a cell that also has centre marks. Corners first and Two rows keep them out of the middle, and in the same place when centre marks come and go'
-          )}
+          {t('Corners first and Two rows keep corner marks out of the middle, and in place when centre marks come and go')}
         </small>
       </div>
       <div className="corner-choice">
