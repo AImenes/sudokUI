@@ -557,10 +557,11 @@ puzzles.
 | 3.3 | The rater in the generator and the worker: an early stop once a puzzle is past the level asked for (it changes no rating), the generator's aim and picks by the rater's level and score, its speed measured; the pools re-keyed | done, 19 December (below) |
 | 3.4 | The stored puzzles re-rated as decided (dailies, advent, seeds, practice), their tests | to do |
 | 3.5 | Imported and pasted puzzles rated by the rater in the worker | done with 3.3: Load, Import's figure before loading, the rating page |
-| 3.6 | The header: HoDoKu's level and score, named as HoDoKu's; a tap shows where sudokUI's path is easier than HoDoKu's; five languages; docs/architecture.md | the header already says "HoDoKu rating"; the rating page's crux is HoDoKu's (3.75); whether to show sudokUI's own figure beside HoDoKu's is the owner's to decide |
+| 3.6 | The header: HoDoKu's level and score, named as HoDoKu's; a tap shows where sudokUI's path is easier than HoDoKu's; five languages; docs/architecture.md | decided on the evening of 19 December 2026 (below): one number, HoDoKu's; the rating page's crux is HoDoKu's (3.75); the tap on the rating comes after 1.2.0 |
 | 3.75 | The owner's ask of 19 December 2026: the words say the rating is HoDoKu's, that it does not always match sudokUI's steps, and that sudokUI's own rating will come; links shared before the switch still work | done (below) |
+| 3.76 | A setting for hints and Steps: HoDoKu's techniques (the default) or all of sudokUI's; the rating unchanged (the owner's decisions of 19 December 2026, evening, below) | to do |
 | 3.7 | Saved games and solve-time stats: games keep the rating they were started with; the stats by pick go on | done: a game begun before keeps its figure (tests/e2e/linksAcrossRating.spec.ts); a record stays under the level it was won at |
-| 3.8 | Check, merge, live check | on hold (the owner, 19 December 2026: "Hold until decided"): no merge to main until the owner has decided whether the app shows one number or two (HoDoKu's, and sudokUI's own that its Steps add up to) and which figures the 2026 advent doors show, and not before Christmas |
+| 3.8 | Check, merge, live check | on hold until the work decided on the evening of 19 December 2026 (below) is done and the owner says to merge; before Christmas is fine |
 | 3.9 | Release 1.2.0 (the owner's call, 19 December 2026): `package.json` and `package-lock.json` to 1.2.0 (the version Settings shows and clients report to the admin view); an annotated tag `v1.2.0` on the merge commit; a GitHub release with notes on everything since 1.1.0 (German and French): the engine's new finders of step 1, the rating the same for every player, HoDoKu's rating. 1.1.0 was never tagged. The Android app wraps the site (a trusted web activity), so it takes 1.2.0 with no new Play build | on hold, with 3.8 |
 
 ### 3.1: what changes for the stored puzzles (19 December 2026)
@@ -864,3 +865,87 @@ the old figure. A daily keeps its puzzle and shows HoDoKu's figure (11
 December 2026: Extreme 1946, Hard 1386 when played); an advent door
 likewise (door 24 on its day: Hard 1018). A game begun before keeps the
 figure it began with.
+
+### The owner's decisions of 19 December 2026, evening
+
+Recorded as the owner gave them, after parts 3.3 to 3.75.
+
+**The direction.** HoDoKu's rating is today's standard because anyone can
+check it. It is not our goal. HoDoKu is becoming legacy, and its score is
+not a complete view of difficulty. We intend to outclass it with a rating
+of our own.
+
+Rule: the rating in the header and the default solving path belong to the
+same system. Today that is HoDoKu. When our own rating takes over, the
+default path moves to sudokUI's full engine with it.
+
+**Decided.**
+
+1. One number in the header: HoDoKu's, the same for every player. No
+   second sudokUI figure next to it.
+2. The 2026 advent doors show HoDoKu's figures. The sentence "every door
+   is rated higher than the one before" is corrected in all five
+   languages.
+
+**To build before 1.2.0: a setting for hints and Steps.**
+
+- Two choices: HoDoKu's techniques (the default), or all of sudokUI's.
+- It changes hints and Steps only, never the rating. It is independent of
+  the uniqueness setting and works together with it, and sits beside the
+  uniqueness setting in Settings.
+- With HoDoKu's techniques, sudokUI's own are used only where HoDoKu's
+  find nothing.
+- Where sudokUI's engine also sees one of its own techniques, the hint
+  offers it: "sudokUI also sees a 3D Medusa here". It is not called
+  easier: the prices of our own techniques are our choice, not evidence.
+- The full engine stays for practice, Scan, why-not proofs and move
+  credit (justify), generation, pools, stored puzzles and Learn's
+  frequencies. Every caller of `hintOrder` is checked. A player's valid
+  Medusa move must still count.
+- Techniques named beside the HoDoKu rating come from the same path as
+  the rating; the share and challenge texts are checked too.
+- A hint report records the new setting.
+
+Why: the owner compared the crux on both paths (the priciest step's
+technique, with AIC counted as Nice Loop and sudokUI's four forcing chains
+as Forcing Chain), on the held-out `generated:<level>` puzzles that pass
+`fitForLevel`, and on the 451 dailies:
+
+| | now | HoDoKu's techniques only |
+| --- | --- | --- |
+| Hard | 78% | 99.5% |
+| Unfair | 43% | 99% |
+| Extreme | 64% | 97% |
+| Dailies | 89% | 100% |
+
+This is to be reproduced by a script in the repository. It covers full
+solves from the start only, so hints from mid-game positions are measured
+too. Step prices still will not always add up to the rating, so the text
+that says so stays.
+
+**After 1.2.0.**
+
+1. A tap on the rating shows the givens, the HoDoKu score, "harder than X%
+   of the puzzles sudokUI generates", and the crux, hidden until asked
+   for. Nothing pops up when a game starts.
+2. A design document for sudokUI's own rating, with no code yet. It must
+   cover:
+   - what HoDoKu's score leaves out, such as how many useful moves are
+     available at each point and where a solver gets stuck;
+   - symmetry: a turned or relabelled puzzle must get the same rating (in
+     HoDoKu, forty versions of the Washington Post puzzle rated 1946 to
+     3386);
+   - the bar for taking over the header: it predicts solve times better
+     than HoDoKu's score and Sudoku Explainer's, on puzzles not used to
+     build it, and the data is published; HoDoKu's score then stays one
+     tap away;
+   - data: ordinary games record the level, a 15-second time bucket and
+     whether help was used, but not the score or the puzzle; dailies store
+     time and hints per puzzle. It proposes the least that needs adding,
+     and what the privacy page must say. The owner approves before
+     anything is collected.
+
+**Release.** The hold stays. The work starts now; the branch is merged to
+main when the work is finished and the owner says so. Before Christmas is
+fine: the advent calendar has 1 to 3 plays a day. Correctness comes
+first, as always. Public texts never speak badly of HoDoKu.
