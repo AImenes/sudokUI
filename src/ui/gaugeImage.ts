@@ -167,17 +167,42 @@ ${p.site ? `${site(`fill="${INK}" stroke="${INK}" stroke-width="${f(SITE_SIZE * 
 `;
 }
 
-/**
- * The dial alone, as the picture draws it, without its words: the rating
- * page's gauge (src/ratePage/ratePage.ts), whose level and score stand
- * under it as text. Decoration, hidden from assistive technology: the
- * words say it all
- */
+/** Fine divisions on the checker dial. The five colour bands each cover
+ * one level, so the divisions are relative to a band, not a linear score. */
+function divisions(major: boolean): string {
+  const count = LEVELS.length * 8;
+  const marks = [];
+  for (let i = 0; i <= count; i++) {
+    if ((i % 4 === 0) !== major) continue;
+    const a = (180 * i) / count;
+    marks.push(`M${at(a, R_OUT + 13)}L${at(a, R_OUT + (major ? 36 : 23))}`);
+  }
+  return marks.join('');
+}
+
+/** The larger on-page instrument shares the export's angles and bands.
+ * Keep the final angle on the needle itself. CSS can sweep the outer
+ * group into place without changing the reading or the exported image. */
 export function dialSvg(level: Level, score: number): string {
-  const height = Math.ceil(CY + HUB + OUTLINE + PAD);
-  const edge = R_OUT + OUTLINE + PAD;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CX - edge} 0 ${2 * edge} ${height}" aria-hidden="true" focusable="false">
-${dialShapes(dialAngle(level, score))}
+  const angle = Math.round(dialAngle(level, score) * 1000) / 1000;
+  const inner = R_IN - 16;
+  const turn = `rotate(${angle} ${CX} ${CY})`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GAUGE_WIDTH} ${CY + 78}" aria-hidden="true" focusable="false">
+<g transform="translate(0 32)">
+<g fill="none" stroke="currentColor" stroke-linecap="round">
+  <path stroke-width="6" opacity=".7" d="${divisions(true)}"/>
+  <path stroke-width="4" opacity=".46" d="${divisions(false)}"/>
+  <path stroke-width="3" opacity=".25" d="M${at(0, inner)}A${inner} ${inner} 0 0 1 ${at(180, inner)}"/>
+</g>
+${LEVELS.map((l, i) => `<path class="arc level-${l.toLowerCase()}" d="${band(i)}" fill="${ARC_COLOURS[l]}"/>`).join('\n')}
+<g style="transform-origin:${CX}px ${CY}px;--start:-${angle}deg" class="rotor">
+  <path d="M${CX - NEEDLE - 28} ${CY} L${CX} ${CY - 13} v26 Z" transform="${turn}" fill="currentColor"/>
+  <line class="needle" x1="${CX}" y1="${CY}" x2="${CX - NEEDLE}" y2="${CY}" transform="${turn}" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+</g>
+<circle cx="${CX}" cy="${CY}" r="${HUB}" fill="currentColor"/>
+<circle class="hub" cx="${CX}" cy="${CY}" r="17"/>
+<circle cx="${CX}" cy="${CY}" r="7" fill="currentColor"/>
+</g>
 </svg>`;
 }
 

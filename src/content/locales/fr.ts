@@ -726,7 +726,7 @@ const fr: LearnLocale = {
     "Nightmare": "réseaux forcés et Exocet"
   },
   "rating": {
-    "summary": "La difficulté est celle de HoDoKu, calculée par une copie fidèle de son solveur. À chaque étape, le solveur prend la technique la plus facile qui fait avancer, dans l’ordre de HoDoKu, et ajoute les points de cette technique. Le total est la difficulté HoDoKu, le nombre que donne HoDoKu lui-même ; vos indices peuvent suivre un autre chemin.",
+    "summary": "sudokUI additionne les points de chaque étape de la solution de HoDoKu. Le score et la technique la plus difficile déterminent le niveau. Vos indices peuvent suivre un autre chemin.",
     "points": [
       {
         "title": "La technique la plus facile d’abord",
@@ -734,7 +734,7 @@ const fr: LearnLocale = {
       },
       {
         "title": "Le nombre de HoDoKu lui-même",
-        "text": "La difficulté vient d’une copie du solveur de HoDoKu 2.2, l’analyseur de sudoku de référence, transposée étape par étape et laissée telle quelle : les mêmes techniques, le même ordre et les mêmes points. Un singleton nu coûte 4, un X-Wing 140, un réseau forcé 700. Comparée à HoDoKu lui-même sur 12 472 grilles, elle donne pour chacune le même niveau, le même score et le même chemin de résolution, et aucune modification du solveur de sudokUI ne la change."
+        "text": "sudokUI utilise le solveur de HoDoKu 2.2 pour évaluer la difficulté. Un singleton nu coûte 4 points, un X-Wing 140 et un réseau forcé 700. Sur les 12 472 grilles générées par sudokUI pour le test, sudokUI et HoDoKu ont donné le même niveau, le même score exact et les mêmes étapes de résolution."
       },
       {
         "title": "Pas le chemin de vos indices",
@@ -854,7 +854,7 @@ const fr: LearnLocale = {
         {
           "heading": "Entrez votre grille",
           "paragraphs": [
-            "Choisissez Importer et collez la grille sous forme de 81 caractères (des chiffres, avec des points ou des zéros pour les cases vides), ou choisissez Nouveau, puis Grille personnalisée, et saisissez les chiffres donnés sur la grille. sudokUI vérifie que la grille a exactement une solution avant de commencer."
+            "Choisissez Importer et collez la grille sous forme de 81 caractères (des chiffres, avec des points ou des zéros pour les cases vides), ou choisissez Nouveau, puis Saisir, et saisissez les chiffres donnés sur la grille. sudokUI vérifie que la grille a exactement une solution avant de commencer."
           ]
         },
         {
@@ -905,7 +905,7 @@ const fr: LearnLocale = {
         {
           "heading": "Ce que sudokUI partage avec lui",
           "paragraphs": [
-            "sudokUI évalue chaque grille avec une copie du solveur de HoDoKu 2.2, transposée étape par étape : les techniques, l’ordre de recherche et les points de HoDoKu, et sa façon d’évaluer, qui résout la grille en prenant à chaque étape la première technique qui fonctionne et additionne les points. Comparée à HoDoKu lui-même sur 12 472 grilles, elle donne pour chacune la même difficulté, le même niveau et le même chemin de résolution.",
+            "sudokUI suit l’ordre des techniques et le barème de HoDoKu 2.2. Sur les 12 472 grilles générées par sudokUI pour le test, sudokUI et HoDoKu ont donné le même niveau, le même score exact et les mêmes étapes de résolution.",
             "Les cinq niveaux de difficulté sont aussi ceux de HoDoKu, avec les limites de HoDoKu : Facile (800), Moyen (1 000), Difficile (1 600), Diabolique (1 800) et Extrême, sans limite. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé tant que sa difficulté dépasse la limite, comme dans HoDoKu."
           ]
         },
@@ -2154,10 +2154,12 @@ const fr: LearnLocale = {
     "This box needs JavaScript. You can also {open} and choose Import.": "Ce champ nécessite JavaScript. Vous pouvez aussi {open} et choisir Importer.",
     "open sudokUI": "ouvrir sudokUI",
     "A puzzle needs exactly 81 cells. This one has {n}.": "Une grille doit avoir exactement 81 cases. Celle-ci en a {n}.",
-    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}. To enter digits by hand, {open} and choose {new} → {type}. Learn {hodoku}.": "Votre grille reste sur votre appareil. Nous comptons les évaluations affichées et les images enregistrées ou partagées. Consultez la {privacy}. Pour saisir les chiffres, {open} et choisissez {new} → {type}. Découvrez {hodoku}.",
+    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.": "Votre grille reste sur votre appareil. Nous comptons les évaluations affichées et les images enregistrées ou partagées. Consultez la {privacy}.",
+    "{open} and choose {new} → {type} to enter digits by hand.": "{open} et choisissez {new} → {type} pour saisir les chiffres à la main.",
     "privacy page": "page de confidentialité",
     "Open sudokUI": "Ouvrez sudokUI",
-    "how this compares with HoDoKu": "la comparaison avec HoDoKu",
+    "Test method and replay instructions": "Méthode et instructions pour reproduire le test",
+    "About HoDoKu": "À propos de HoDoKu",
     "The five levels and two picks": "Les cinq niveaux et deux choix plus resserrés",
     "Level": "Niveau",
     "Total score": "Difficulté HoDoKu",

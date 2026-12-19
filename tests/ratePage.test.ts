@@ -323,7 +323,10 @@ describe('the page', () => {
     expect(page('/nb/sudoku-difficulty-rating/')).toContain('Se <a href="/nb/privacy/">personvernsiden</a>');
     expect(page('/es/sudoku-difficulty-rating/')).toContain('Consulta la <a href="/es/privacy/">página de privacidad</a>');
     for (const [lang, path] of [['', 'New → Type it in'], ['nb/', 'Ny → Skriv den inn'], ['es/', 'Nuevo → Escribirlo'], ['de/', 'Neu → Eintippen'], ['fr/', 'Nouveau → Saisir']]) {
-      expect(page('/' + lang + 'sudoku-difficulty-rating/')).toContain(path);
+      const html = page('/' + lang + 'sudoku-difficulty-rating/');
+      expect(html).toContain(path);
+      expect(html).toMatch(/12[,.\s]472/);
+      expect(page('/' + lang + 'sudoku-solver/')).toContain(path.split(' → ')[1]);
     }
     for (const html of pages.map((p) => p.html)) expect(html).not.toContain('The puzzle opens in sudokUI with its HoDoKu rating');
   });
@@ -490,7 +493,7 @@ describe('the page in a search result', () => {
       const html = page(c.url);
       // the page as a crawler that runs no script reads it
       const text = withoutScripts(html);
-      const order = ['<h1>', '<p class="lead">', '<h2 id="rate-your-puzzle">', '<form class="rate" id="rate">', '<label for="puzzle">', '<textarea id="puzzle"', '<button type="submit" class="cta">', '/privacy/">', '<h2 id="how-it-works">', '<h2 id="bands">', '<h2 id="scores">'];
+      const order = ['<h1>', '<p class="lead">', '<h2 id="rate-your-puzzle">', '<form class="rate" id="rate">', '<label for="puzzle">', '<textarea id="puzzle"', '<button type="submit" class="cta">', '<h2 id="how-it-works">', 'docs/hodoku-rater.md', '<h2 id="bands">', '<h2 id="scores">', 'id="checker-privacy"', '/privacy/">'];
       const at = order.map((s) => text.indexOf(s));
       for (const [i, s] of order.entries()) expect(at[i], `${c.lang}: ${s}`).toBeGreaterThan(-1);
       expect([...at].sort((a, b) => a - b), c.lang).toEqual(at);

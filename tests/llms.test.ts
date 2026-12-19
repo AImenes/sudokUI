@@ -51,7 +51,12 @@ describe('llms.txt', () => {
     ])
       expect(text, words).toContain(words);
     const allowed = [COUNTS.implemented, COUNTS.practice, COUNTS.catalogued].map(String);
-    for (const n of text.match(/\d+/g) ?? []) expect(allowed, n).toContain(n);
+    expect(text).toContain('12,472 sudokUI-generated test puzzles');
+    expect(text).toContain('December 1 to 24');
+    expect(text).toContain('15-second intervals');
+    expect(text).not.toMatch(/harder each day|up to Medium/);
+    const catalogue = text.replace('12,472 sudokUI-generated', '').replace('December 1 to 24', '').replace('15-second intervals', '');
+    for (const n of catalogue.match(/\d+/g) ?? []) expect(allowed, n).toContain(n);
   });
 
   it('links to pages that exist: the home pages, Why, the Learn pages and the privacy page', () => {

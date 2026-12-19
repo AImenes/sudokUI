@@ -712,7 +712,7 @@ const nb: LearnLocale = {
     "Nightmare": "forcing nets og Exocet"
   },
   "rating": {
-    "summary": "Vanskelighetsgraden er HoDoKus egen, regnet ut av en tro kopi av HoDoKus løser. I hvert steg tar løseren i bruk den letteste teknikken som gir framgang, i HoDoKus rekkefølge, og legger til teknikkens poeng. Summen er HoDoKu-vanskelighetsgraden, det samme tallet HoDoKu selv gir; hintene dine kan gå en annen vei.",
+    "summary": "sudokUI legger sammen poengene for hvert steg i løsningen til HoDoKu. Poengsummen og den vanskeligste teknikken avgjør nivået. Hintene dine kan følge en annen vei.",
     "points": [
       {
         "title": "Letteste teknikk først",
@@ -720,7 +720,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "HoDoKus eget tall",
-        "text": "Vanskelighetsgraden kommer fra en kopi av løseren i HoDoKu 2.2, referanseverktøyet for sudokuanalyse, overført steg for steg og latt være som den er: de samme teknikkene, den samme rekkefølgen og de samme poengene. En naken singel koster 4, en X-Wing 140 og en Forcing Net 700. Sjekket mot HoDoKu selv på 12 472 oppgaver gir den samme nivå, samme poengsum og samme løsningssti for hver eneste en, og ingen endring i sudokUIs egen løser flytter den."
+        "text": "sudokUI bruker løseren fra HoDoKu 2.2 til å vurdere oppgavene. En naken singel koster 4 poeng, en X-Wing 140 og en Forcing Net 700. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme poengsum og samme løsningsvei."
       },
       {
         "title": "Ikke stien hintene går",
@@ -840,7 +840,7 @@ const nb: LearnLocale = {
         {
           "heading": "Legg inn oppgaven",
           "paragraphs": [
-            "Velg Importer og lim inn oppgaven som 81 tegn (tall, med punktum eller nuller for tomme ruter), eller velg Ny og så Egendefinert, og skriv de gitte tallene inn på brettet. sudokUI sjekker at oppgaven har nøyaktig én løsning før den begynner."
+            "Velg Importer og lim inn oppgaven som 81 tegn (tall, med punktum eller nuller for tomme ruter), eller velg Ny og så Skriv den inn, og skriv de gitte tallene inn på brettet. sudokUI sjekker at oppgaven har nøyaktig én løsning før den begynner."
           ]
         },
         {
@@ -891,7 +891,7 @@ const nb: LearnLocale = {
         {
           "heading": "Hva sudokUI har felles med HoDoKu",
           "paragraphs": [
-            "sudokUI vurderer hver oppgave med en kopi av løseren i HoDoKu 2.2, overført steg for steg: HoDoKus teknikker, søkerekkefølge og poeng, og HoDoKus måte å vurdere på, som løser oppgaven med den første teknikken som virker i hvert steg og legger sammen poengene. Sjekket mot HoDoKu selv på 12 472 oppgaver gir den samme vanskelighetsgrad, samme nivå og samme løsningssti for hver eneste en.",
+            "sudokUI følger teknikkrekkefølgen og poengreglene i HoDoKu 2.2. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme poengsum og samme løsningsvei.",
             "De fem nivåene er også HoDoKus, med HoDoKus grenser: Lett (800), Middels (1000), Vanskelig (1600), Urettferdig (1800) og Ekstrem uten grense. En oppgaves nivå er det høyeste nivået blant teknikkene i løsningsstien, hevet så lenge HoDoKu-vanskelighetsgraden er over grensen, som i HoDoKu."
           ]
         },
@@ -2115,10 +2115,12 @@ const nb: LearnLocale = {
     "This box needs JavaScript. You can also {open} and choose Import.": "Dette feltet krever JavaScript. Du kan også {open} og velge Importer.",
     "open sudokUI": "åpne sudokUI",
     "A puzzle needs exactly 81 cells. This one has {n}.": "En oppgave må ha nøyaktig 81 ruter. Denne har {n}.",
-    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}. To enter digits by hand, {open} and choose {new} → {type}. Learn {hodoku}.": "Oppgaven blir på enheten din. Vi teller viste vurderinger og bilder som lagres eller deles. Se {privacy}. For å skrive inn tallene selv, {open} og velg {new} → {type}. Se {hodoku}.",
+    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.": "Oppgaven blir på enheten din. Vi teller viste vurderinger og bilder som lagres eller deles. Se {privacy}.",
+    "{open} and choose {new} → {type} to enter digits by hand.": "{open} og velg {new} → {type} for å skrive inn tallene selv.",
     "privacy page": "personvernsiden",
     "Open sudokUI": "Åpne sudokUI",
-    "how this compares with HoDoKu": "sammenligningen med HoDoKu",
+    "Test method and replay instructions": "Testmetode og veiledning for å gjenta testen",
+    "About HoDoKu": "Om HoDoKu",
     "The five levels and two picks": "De fem nivåene og to smalere valg",
     "Level": "Nivå",
     "Total score": "HoDoKu-vanskelighetsgrad",

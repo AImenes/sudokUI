@@ -35,14 +35,14 @@ const WORDS: Record<Lang, { head: string; sub: string; chips: string[]; xmas: [s
     sub: 'Stuck? The hint draws the technique on your own board and says why it works.',
     chips: ['Free', 'No ads', 'Open source', 'Works offline'],
     xmas: ['Sudoku advent calendar', '1–24 December'],
-    xmasLine: 'A door a day, a little harder each day. Free.'
+    xmasLine: 'A free puzzle a day from 1 to 24 December.'
   },
   nb: {
     head: 'Sudokuhint du lærer av',
     sub: 'Står du fast? Hintet tegner teknikken på ditt eget brett og sier hvorfor den virker.',
     chips: ['Gratis', 'Ingen reklame', 'Åpen kildekode', 'Virker uten nett'],
     xmas: ['Sudoku-julekalender', '1.–24. desember'],
-    xmasLine: 'Én luke hver dag, litt vanskeligere for hver dag. Gratis.'
+    xmasLine: 'Én gratis oppgave om dagen fra 1. til 24. desember.'
   }
 };
 

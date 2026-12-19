@@ -814,7 +814,7 @@ const de: LearnLocale = {
     "Nightmare": "Forcing Nets und Exocets"
   },
   "rating": {
-    "summary": "Die Bewertung ist die von HoDoKu, berechnet mit einer getreuen Kopie des Lösers von HoDoKu. Bei jedem Schritt nimmt der Löser die leichteste Technik, die weiterhilft, in der Reihenfolge von HoDoKu, und addiert deren Punkte. Die Summe ist die HoDoKu-Bewertung, dieselbe Zahl, die HoDoKu selbst angibt; deine Hinweise können einen anderen Weg gehen.",
+    "summary": "sudokUI addiert die Punkte für jeden Schritt der HoDoKu-Lösung. Die Punktzahl und die schwierigste Technik bestimmen die Stufe. Deine Hinweise können einem anderen Lösungsweg folgen.",
     "points": [
       {
         "title": "Die leichteste Technik zuerst",
@@ -822,7 +822,7 @@ const de: LearnLocale = {
       },
       {
         "title": "HoDoKus eigene Zahl",
-        "text": "Die Bewertung stammt aus einer Kopie des Lösers von HoDoKu 2.2, dem maßgeblichen Programm zur Sudoku-Analyse, Schritt für Schritt übertragen und unverändert gelassen: dieselben Techniken, dieselbe Reihenfolge und dieselben Punkte. Ein Nackter Single kostet 4, ein X-Wing 140, ein Forcing Net 700. An 12.472 Sudokus mit HoDoKu selbst verglichen, ergibt sie bei jedem dieselbe Stufe, dieselbe Punktzahl und denselben Lösungsweg, und keine Änderung am eigenen Löser von sudokUI verschiebt sie."
+        "text": "sudokUI bewertet mit dem Löser von HoDoKu 2.2. Ein Nackter Single kostet 4 Punkte, ein X-Wing 140 und ein Forcing Net 700. Bei allen 12.472 von sudokUI für den Test erzeugten Sudokus stimmten Stufe, genaue Punktzahl und jeder Lösungsschritt mit HoDoKu überein."
       },
       {
         "title": "Nicht der Weg deiner Hinweise",
@@ -942,7 +942,7 @@ const de: LearnLocale = {
         {
           "heading": "Gib dein Sudoku ein",
           "paragraphs": [
-            "Wähle Importieren und füge das Sudoku als 81 Zeichen ein (Ziffern, mit Punkten oder Nullen für leere Felder), oder wähle Neu, dann Eigenes Sudoku, und tippe die Vorgaben auf das Spielfeld. sudokUI prüft, ob das Sudoku genau eine Lösung hat, bevor es beginnt."
+            "Wähle Importieren und füge das Sudoku als 81 Zeichen ein (Ziffern, mit Punkten oder Nullen für leere Felder), oder wähle Neu, dann Eintippen, und tippe die Vorgaben auf das Spielfeld. sudokUI prüft, ob das Sudoku genau eine Lösung hat, bevor es beginnt."
           ]
         },
         {
@@ -993,7 +993,7 @@ const de: LearnLocale = {
         {
           "heading": "Was sudokUI mit HoDoKu gemeinsam hat",
           "paragraphs": [
-            "sudokUI bewertet jedes Sudoku mit einer Kopie des Lösers von HoDoKu 2.2, Schritt für Schritt übertragen: die Techniken, die Suchreihenfolge und die Punkte von HoDoKu und seine Art zu bewerten, die das Sudoku bei jedem Schritt mit der ersten Technik löst, die funktioniert, und die Punkte zusammenzählt. An 12.472 Sudokus mit HoDoKu selbst verglichen, ergibt sie bei jedem dieselbe Bewertung, dieselbe Stufe und denselben Lösungsweg.",
+            "sudokUI verwendet die Reihenfolge der Techniken und die Punktregeln von HoDoKu 2.2. Bei allen 12.472 von sudokUI für den Test erzeugten Sudokus stimmten Stufe, genaue Punktzahl und jeder Lösungsschritt mit HoDoKu überein.",
             "Auch die fünf Schwierigkeitsstufen sind die von HoDoKu, mit den Grenzen von HoDoKu: Leicht (800), Mittel (1.000), Schwer (1.600), Unfair (1.800) und Extrem ohne Grenze. Die Stufe eines Sudokus ist die höchste Stufe aller Techniken auf seinem Lösungsweg, angehoben, solange seine Bewertung über der Grenze liegt, wie in HoDoKu."
           ]
         },
@@ -2267,10 +2267,12 @@ const de: LearnLocale = {
     "This box needs JavaScript. You can also {open} and choose Import.": "Dieses Eingabefeld braucht JavaScript. Du kannst auch {open} und Importieren wählen.",
     "open sudokUI": "sudokUI öffnen",
     "A puzzle needs exactly 81 cells. This one has {n}.": "Ein Sudoku braucht genau 81 Felder. Dieses hat {n}.",
-    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}. To enter digits by hand, {open} and choose {new} → {type}. Learn {hodoku}.": "Dein Sudoku bleibt auf deinem Gerät. Wir zählen angezeigte Bewertungen sowie gespeicherte oder geteilte Bilder. Mehr dazu unter {privacy}. Zur manuellen Eingabe {open} und {new} → {type} wählen. Erfahre, {hodoku}.",
+    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.": "Dein Sudoku bleibt auf deinem Gerät. Wir zählen angezeigte Bewertungen sowie gespeicherte oder geteilte Bilder. Mehr dazu unter {privacy}.",
+    "{open} and choose {new} → {type} to enter digits by hand.": "{open} und wähle {new} → {type}, um die Ziffern von Hand einzugeben.",
     "privacy page": "Datenschutzseite",
     "Open sudokUI": "Öffne sudokUI",
-    "how this compares with HoDoKu": "den Vergleich mit HoDoKu",
+    "Test method and replay instructions": "Testverfahren und Anleitung zum Nachprüfen",
+    "About HoDoKu": "Über HoDoKu",
     "The five levels and two picks": "Die fünf Stufen und zwei Untergruppen",
     "Level": "Stufe",
     "Total score": "Bewertung",

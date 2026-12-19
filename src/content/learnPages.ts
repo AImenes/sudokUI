@@ -277,6 +277,11 @@ const ratingForm = (lt: LearnText, script: string) => {
         <details class="rate-formats">
           <summary>${esc(lt.s('Input formats'))}</summary>
           <p>${keepWhole(esc(lt.s("Paste a puzzle: 81 characters (0 or . for empty cells) on one line or nine, a pencil-mark grid, a sudokUI link, or a puzzle's link from the other sites sudokUI can import from")))}</p>
+          <p>${withLinks(lt.s('{open} and choose {new} → {type} to enter digits by hand.'), {
+            open: `<a href="${app(lt.lang)}">${esc(lt.s('Open sudokUI'))}</a>`,
+            new: esc(appWord(lt.lang, 'New')),
+            type: esc(appWord(lt.lang, 'Type it in'))
+          })}</p>
         </details>
         <label for="puzzle">${esc(lt.s('Paste a puzzle or link'))}</label>
         <textarea id="puzzle" rows="3" autocomplete="off" spellcheck="false"></textarea>
@@ -379,7 +384,15 @@ const keepWhole = (html: string) => html.replace(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+
 /** the rating page's own rules: the result under the box, in the page's light and dark */
 const RATED_STYLE = `
 main{padding-top:20px}
-h1{letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(32px,5.5vw,44px)}
+#rate textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+#rate .cta:after{content:"";display:inline-block;width:16px;height:9px;border-radius:12px 12px 0 0;border:2px solid currentColor;border-bottom:0;margin-left:12px;background:linear-gradient(125deg,transparent 50%,currentColor 51% 60%,transparent 61%);box-sizing:border-box}
+#how-it-works{border-top:1px solid var(--line);padding-top:26px;font:700 clamp(24px,4vw,30px)/1.18 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+.method-links{font-size:15px}
+#rate-result:has(.rated-gauge){background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px 12px;box-shadow:0 4px 10px #191b1210}
+@media(prefers-color-scheme:light){
+ #rate-result:has(.rated-gauge){--panel:#e7ecdf;--accent:#1c5544;--muted:#40594d;--line:#b6c4b4}
+}
 main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 #rate-your-puzzle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #rate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
@@ -393,16 +406,26 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 #rate .cta{grid-column:1/-1;justify-self:start;font-size:16px;min-height:46px;padding:9px 18px;margin:0}
 #rate-error{min-height:0;font-size:15px}
 #rate-error:not(:empty){margin-top:10px}
-#rate:has(+.rated:not([hidden])) .cta{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+#rate:has(+.rated:not([hidden])) .cta{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
 #rate-result{margin:18px 0 0;padding:16px 0;border-top:1px solid var(--line)}
-#rate-result:not([hidden]){display:grid;grid-template-columns: minmax(0,30%) minmax(0,1fr);gap:8px 20px;align-items:center}
+#rate-result:not([hidden]){display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:6px 28px;align-items:center}
 .checker-note{border-top:1px solid var(--line);padding-top:16px;font-size:15px;color:var(--muted);line-height:1.55}
 .rated-wait,.rated-day,.rated-more,.rated-actions,.rated-crux{grid-column:1/-1;margin:0}
 .rated-wait{color:var(--muted)}
 .rated-gauge svg{display:block;width:100%;height:auto}
-.rated-gauge .needle{stroke:var(--text)}
-.rated-gauge .hub{fill:var(--text)}
-.rated-line{font-size:clamp(18px,4.9vw,25px);line-height:1.25;font-weight:680;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.rated-gauge .hub{fill:var(--panel)}
+.rated-gauge .level-easy{fill:#479174}
+.rated-gauge .level-medium{fill:#a0b05f}
+.rated-gauge .level-hard{fill:#d9ac4d}
+.rated-gauge .level-unfair{fill:#d78246}
+.rated-gauge .level-extreme{fill:#b95a51}
+@media(prefers-reduced-motion:no-preference){
+ .rated-gauge .rotor{animation:read-dial .58s cubic-bezier(.23,.73,.17,1)}
+ @keyframes read-dial{from{transform:rotate(var(--start))}to{transform:rotate(0deg)}}
+}
+.rated-line{font-size:clamp(15px,3.9vw,19px);line-height:1.25;font-weight:550;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.rated-level{font-size:clamp(19px,5.5vw,30px);font-weight:750}
+.rated-score{font-size:1.3em;font-weight:700;font-variant-numeric:tabular-nums}
 .rated-more,.rated-actions{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:15px}
 .rated-save,.rated-site,.rated-play,.rated-reveal{min-height:44px}
 .rated-save{background:none;border:none;padding:6px 0;margin:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:.18em;cursor:pointer;text-align:left}
@@ -410,15 +433,15 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 .rated-site{display:inline-flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer}
 .rated-site input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
 .rated-play,.rated-reveal{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:9px 14px;font:inherit;font-weight:600;line-height:1.35;text-decoration:none;text-align:center;cursor:pointer;border-radius:10px;max-width:100%}
-.rated-play{background:var(--text);color:var(--bg)}
-.rated-reveal.cta.ghost{background:var(--panel)}
+.rated-play{background:var(--ink);color:var(--paper)}
+.rated-reveal.cta.ghost{background:transparent}
 .rated-crux{font-size:16px}
 .rated-crux:focus{outline:none}
 .rated-crux:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .rate-formats .whole{white-space:nowrap}
 @media(min-width:680px){
- .rated-gauge{grid-row:1/3;align-self:center}
+ .rated-gauge{grid-row:1/4;align-self:center}
  .rated-line{align-self:end}
  .rated-gauge~.rated-more{grid-column:2;align-self:start}
  .rated-gauge~.rated-actions{grid-column:2}
@@ -426,23 +449,31 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 @media(max-width:679px){
  main{padding:18px 16px 42px}
  .crumbs{display:none}
- h1{margin-top:0;font-size:clamp(23px,6.7vw,30px)}
- #rate-result:not([hidden]){gap:12px 16px;grid-template-columns: minmax(0,32%) minmax(0,1fr)}
+ h1{margin-top:0;font-size:clamp(25px,7.55vw,34px)}
+ #rate-result:has(.rated-gauge){padding:17px 13px 7px}
+ #rate-result:not([hidden]){gap:10px 14px;grid-template-columns:minmax(0,41%) minmax(0,1fr)}
+ .rated-line{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;justify-content:center}
+ .rated-dot{display:none}
+ .rated-level{width:100%;text-align:center;font-size:clamp(20px,6.5vw,28px)}
  .rated-more,.rated-actions{gap:6px 10px;justify-content:space-between;font-size:14px}
  .rated-play,.rated-reveal{flex:1 1 auto;padding-inline:10px}
  .rated-site{margin-left:auto}
+ .rated-actions{border-top:1px solid var(--line);padding-top:2px}
 }
 @media(max-width:359px){
  #rate{grid-template-columns:1fr}
  #rate label,#rate:has(details[open]) label{grid-area:1/1}
  .rate-formats,.rate-formats[open]{grid-area:2/1}
  .rate-formats summary{padding:6px 0;text-align:left}
+ #rate-result:has(.rated-gauge){padding:12px 10px 6px}
  .rated-more{flex-direction:column;align-items:stretch}
  .rated-actions{gap:2px 8px}
  #rate-result:not([hidden]){gap:8px 12px}
 }
 @media(max-width:279px){
  #rate-result:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #rate-result:has(.rated-gauge){padding-inline:0;border:0;box-shadow:none;background:transparent}
+ #rate-result:has(.rated-gauge) .hub{fill:var(--bg)}
  .rate-formats .whole{white-space:normal}
  .rated-reveal,.rated-play,#rate .cta{padding-inline:5px}
  .rated-site{margin-left:0}
@@ -469,21 +500,26 @@ const withLinks = (text: string, links: Record<string, string>) =>
 // headingHtml), so it breaks at a syllable, and only where it is wider
 // than the line
 const STYLE = `
-:root{color-scheme:dark;--bg:#222422;--soft:#2a2c2a;--panel:#303330;--text:#e4e3dc;--muted:#b7bbb3;--accent:#e4e3dc;--line:#50534d}
-@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f5ef;--soft:#eeeee7;--panel:#fffefa;--text:#292c29;--muted:#565c54;--accent:#30382f;--line:#cdcec6}}
+:root{color-scheme:dark;--bg:#202320;--soft:#292d29;--panel:#303630;--text:#f0ede1;--muted:#b9bfb5;--accent:#edd091;--line:#485148;--ink:#eacd90;--paper:#20271f;--rule:#c6a76c}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f7f3e9;--soft:#eee8d9;--panel:#fffdf7;--text:#1a2d28;--muted:#515e54;--accent:#185644;--line:#d3cfbf;--ink:#214b3f;--paper:#fffdf4;--rule:#aa7833}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 html{-webkit-hyphens:none;hyphens:none}
 @media (max-width:359.98px){html{-webkit-hyphens:manual;hyphens:manual}}
 @media (max-width:479.98px){h1{-webkit-hyphens:manual;hyphens:manual}}
-a{color:var(--accent);text-underline-offset:.18em}
-.site{display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;padding:7px max(20px,calc(50% - 360px));border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700;font-size:20px}
+a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:#edd196;color:#232820}
+.site{background:var(--soft);display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;padding:7px max(20px,calc(50% - 360px));border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:750;font-size:21px;letter-spacing:-.035em}
 .mark{width:31px;height:31px;background:currentColor;-webkit-mask:url(/icon.svg) center/contain no-repeat;mask:url(/icon.svg) center/contain no-repeat;forced-color-adjust:none}
 .site nav{display:flex;gap:0 15px;flex-wrap:wrap;margin-left:auto;font-size:14px;line-height:1.3}
 .site nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}
 .site nav a:nth-last-child(-n+2){color:var(--text);font-weight:600}
-.site nav a:is(:hover,:focus-visible){text-decoration:underline}
+.site nav a:last-child{color:var(--accent);gap:7px}
+.site nav a:last-child:after{content:"";border:5px solid transparent;border-right:0;border-left:7px solid currentColor}
+.site nav a:is(:hover,:focus-visible){text-decoration:underline;text-decoration-color:var(--rule)}
 @media(max-width:759px){
   .site nav a:nth-child(2),.site nav a:nth-child(3){display:none}
   .site nav{gap:0 12px}
@@ -495,24 +531,30 @@ a{color:var(--accent);text-underline-offset:.18em}
   .site:has(+main #rate-your-puzzle) nav a[href*="/sudoku-difficulty-rating/"]{display:none}
 }
 main{max-width:760px;margin:0 auto;padding:26px 20px 56px}
-h1{font-size:32px;line-height:1.2;margin:10px 0 8px}
-h2{font-size:21px;line-height:1.3;margin:34px 0 8px}
+h1{font:700 clamp(29px,5vw,40px)/1.13 Georgia,"Iowan Old Style","Palatino Linotype",serif;letter-spacing:-.035em;text-wrap:balance;margin:13px 0 11px}
+h2{font-size:22px;letter-spacing:-.025em;line-height:1.3;margin:32px 0 9px;text-wrap:balance}
 @media (max-width:359.98px){h1{font-size:clamp(20px,8vw,32px)}h2{font-size:clamp(18px,6.5vw,21px)}}
 .lw{display:inline-block;max-width:100%}
 a .lw{text-decoration:inherit}
 p{margin:0 0 14px}
-.crumbs{font-size:14px;color:var(--muted);margin:0}
+.crumbs{font-size:14px;color:var(--muted);margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px}.crumbs:before{content:"";height:2px;width:22px;background:var(--rule)}
 .crumbs a{color:var(--muted)}
 .meta{color:var(--muted);font-size:15px}
-.lead{font-size:19px}
-.badge{display:inline-block;padding:1px 10px;border-radius:20px;font-size:13px;font-weight:700;background:rgba(128,128,160,.22);color:var(--text)}
+.lead{font-size:18px;color:var(--muted);line-height:1.55;text-wrap:pretty}
+.badge{display:inline-block;padding:1px 10px;border-radius:20px;font-size:13px;font-weight:700;background:var(--soft);color:var(--ink)}
 tr.pick td:first-child{padding-left:1.2em}
-.cta{display:inline-block;margin:6px 10px 6px 0;padding:11px 18px;border-radius:10px;background:var(--text);color:var(--bg);text-decoration:none;font-weight:600}
+.cta{display:inline-block;margin:6px 10px 6px 0;padding:11px 18px;border-radius:10px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:650}
 .cta.ghost{background:none;border:1px solid var(--line);color:var(--text)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
 .card p:last-child{margin-bottom:0}
 table{border-collapse:collapse;width:100%;font-size:15px}
 .table-scroll{overflow-x:auto}
+th{background:var(--soft)}
+tr:has(td):hover{background:var(--panel)}
+@media(prefers-reduced-motion:no-preference){
+ .cta,.rated-play{transition:filter .12s ease}
+ .cta:not(.ghost):hover,.rated-play:hover{filter:brightness(1.09)}
+}
 td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .techs{list-style:none;padding:0;margin:0}
@@ -665,8 +707,8 @@ ${opts.body}
     ${alternates}
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eeeee7" />
-    <meta name="theme-color" content="#2a2c2a" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eee8d9" />
+    <meta name="theme-color" content="#292d29" />
     <meta property="og:site_name" content="sudokUI" />
     <meta property="og:type" content="${opts.ogType ?? 'article'}" />
     <meta property="og:locale" content="${OG_LOCALE[opts.lang]}" />
@@ -1133,21 +1175,10 @@ ${techs
       <p class="lead">${esc(lt.s('See the level and HoDoKu score. Save the gauge or play the puzzle.'))}</p>
       <h2 id="rate-your-puzzle">${esc(lt.s('Rate your own sudoku'))}</h2>
 ${ratingForm(lt, rateScript)}
-      <p class="checker-note">${withLinks(
-        lt.s(
-          'Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}. To enter digits by hand, {open} and choose {new} → {type}. Learn {hodoku}.'
-        ),
-        {
-          new: esc(appWord(lang, 'New')),
-          type: esc(appWord(lang, 'Type it in')),
-          privacy: `<a href="${at(lang, PRIVACY_URL)}">${esc(lt.s('privacy page'))}</a>`,
-          open: `<a href="${app(lang)}">${esc(lt.s('Open sudokUI'))}</a>`,
-          hodoku: `<a href="${at(lang, '/hodoku/')}">${esc(lt.s('how this compares with HoDoKu'))}</a>`
-        }
-      )}</p>
       <h2 id="how-it-works">${esc(lt.s('How the HoDoKu rating works'))}</h2>
       <p>${esc(rating.summary)}</p>
-${rating.points.map((p) => `      <h2>${esc(p.title)}</h2>\n      <p>${esc(p.text)}</p>`).join('\n')}
+${rating.points.map((p, i) => `      <h2>${esc(p.title)}</h2>\n      <p>${esc(p.text)}</p>${i === 1 ? `
+      <p class="method-links"><a href="https://github.com/AImenes/sudokUI/blob/main/docs/hodoku-rater.md">${esc(lt.s('Test method and replay instructions'))}</a> · <a href="${at(lang, '/hodoku/')}">${esc(lt.s('About HoDoKu'))}</a></p>` : ''}`).join('\n')}
       <h2 id="bands">${esc(lt.s('The five levels and two picks'))}</h2>
       <div class="table-scroll" role="region" aria-label="${esc(lt.s('The five levels and two picks'))}" tabindex="0">
       <table>
@@ -1162,7 +1193,11 @@ ${bands}
         <tr><th>${esc(lt.s('Technique'))}</th><th>${esc(lt.s('Class'))}</th><th class="n">${esc(lt.s('Score'))}</th><th>${esc(lt.s('Needed in'))}</th></tr>
 ${scores}
       </table>
-      </div>`;
+      </div>
+      <p class="checker-note" id="checker-privacy">${withLinks(
+        lt.s('Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.'),
+        { privacy: `<a href="${at(lang, PRIVACY_URL)}">${esc(lt.s('privacy page'))}</a>` }
+      )}</p>`;
   return {
     path: `${url.slice(1)}index.html`,
     url,

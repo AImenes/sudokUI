@@ -4,17 +4,21 @@ Step 2 of the plan in [hodoku-comparison-2026-12.md](hodoku-comparison-2026-12.m
 ("The owner's decision of 17 December 2026"): a rater that gives HoDoKu's
 level and score for a puzzle, frozen once it matches HoDoKu, and never used
 for hints. Its gate: HoDoKu's level for at least 99% of puzzles and HoDoKu's
-exact score for at least 95%, on the 2,472-puzzle batch and on the held-out
+exact score for at least 95%, on the 2,472-puzzle batch and on a second batch of
 10,000.
 
 ## Where we are, what's next
 
 **Step 2 is done (18 December 2026).** The rater, `rateHodoku` in
 `src/rater/rate.ts`, gives HoDoKu's level, HoDoKu's exact score and
-HoDoKu's very solve path for every one of the owner's 12,472 HoDoKu-rated
-puzzles:
+HoDoKu's very solve path for every one of the 12,472 puzzles in the two batches.
 
-| | 2,472 batch | held-out 10,000 | gate |
+sudokUI generated both batches. We checked the larger batch throughout
+development, as the progress table below shows. These figures measure
+compatibility with the archived HoDoKu output on those puzzles. They do
+not establish agreement on every possible puzzle or predict solve times.
+
+| | 2,472 batch | second 10,000 | gate |
 |---|---|---|---|
 | HoDoKu's level | 100% | 100% | 99% |
 | HoDoKu's exact score | 100% | 100% | 95% |
@@ -65,6 +69,7 @@ the 10,000, on four cores):
 
 ```bash
 npx vite-node scripts/hodoku-rater-compare.ts -- tests/fixtures/hodoku-batch-2026-12.txt.out.txt.gz --workers 4
+npx vite-node scripts/hodoku-rater-compare.ts -- tests/fixtures/hodoku-batch-2026-12-18-10k.txt.out.txt.gz --workers 4
 ```
 
 Scope, as agreed with the owner on 18 December: only the rater. It lives
@@ -79,7 +84,7 @@ one of its inputs.
 puzzle and asks, at every position, singles included, what sudokUI's
 finders in HoDoKu's order (`HODOKU_ORDER`) would take there.
 
-| | 2,472 batch | held-out 10,000 |
+| | 2,472 batch | second 10,000 |
 |---|---|---|
 | Positions | 153,747 | 619,227 |
 | HoDoKu's technique, HoDoKu's very step | 109,576 (71.3%) | 442,126 (71.4%) |
@@ -149,7 +154,7 @@ sudokUI's finders can read the rater's state.
 `scripts/hodoku-rater-singles.ts` replays HoDoKu's paths through it and
 asks, at every step, which single the rater would take:
 
-| | 2,472 batch | held-out 10,000 |
+| | 2,472 batch | second 10,000 |
 |---|---|---|
 | Positions where the rater's single is not HoDoKu's | 112 of 153,747 (0.07%) | 221 of 619,227 (0.04%) |
 | Puzzles with such a position | 39 (1.6%) | 118 (1.2%) |
@@ -209,7 +214,7 @@ finders at every position, in HoDoKu's order, as HoDoKu's solver asks them.
 Up to HoDoKu's own technique each must find nothing. HoDoKu's own
 technique, where ported, must find HoDoKu's very step:
 
-| | 2,472 batch | held-out 10,000 |
+| | 2,472 batch | second 10,000 |
 |---|---|---|
 | Ported steps checked | 144,035 | 580,488 |
 | Not HoDoKu's | 8, all singles | 10, all singles |
@@ -341,7 +346,7 @@ At every position of HoDoKu's paths the port finds HoDoKu's very step: 254
 grouped steps on the 2,472, 539 on the 10,000. It never finds a loop where
 HoDoKu found none.
 
-With this the held-out 10,000 passes both gates (level 99.7%, exact score
+With this the second batch of 10,000 passes both gates (level 99.7%, exact score
 95.3%). The 2,472 does not yet (92.8%). What remains, first parting on the
 10,000 (718 puzzles): XY-Wing 143, Multi Colors missed 102, Skyscraper 79,
 Sue de Coq 75, W-Wing 58, Hidden Rectangle 55, Forcing Chain 30 and
@@ -523,7 +528,7 @@ and `src/rater/tablingSolver.ts` (`forcingChain`) collects the conclusions
 without rebuilding the chains.
 
 At every position of HoDoKu's paths it finds HoDoKu's very conclusion: 138
-Forcing Chain steps on the 2,472. The held-out 10,000 replays with no step
+Forcing Chain steps on the 2,472. The second batch of 10,000 replays with no step
 differing in 619,214. The only positions not checked are HoDoKu's Forcing
 Nets: 19 on the 2,472, 13 on the 10,000.
 
@@ -617,7 +622,7 @@ Nightmare), Nightmare 39 of 46 (7 Extreme).
 **The practice puzzles** are picked by the technique sudokUI's path needs,
 which does not change; 31 would show another level.
 
-**Speed.** On 500 of the held-out puzzles, the rater against the engine's
+**Speed.** On 500 of the puzzles in the second batch, the rater against the engine's
 own rating (`ratePuzzle`), one core: Easy 13 ms against 29 in all, Medium
 16 against 43, Hard 407 against 409, Unfair 1.4 s against 2.1, Extreme
 4.4 s against 10.9. The rater is never slower, so generating puzzles by
@@ -1035,7 +1040,7 @@ which parts of the app follow the setting.
   caught it). Theory shows them at every width.
 
 **The owner's table, reproduced.** `scripts/hint-crux-agreement.ts`
-measures it on the held-out batch (`tests/fixtures/hodoku-batch-2026-12-18-10k.json`,
+measures it on the second batch (`tests/fixtures/hodoku-batch-2026-12-18-10k.json`,
 the `generated:<level>` puzzles fit for their level) and the 451 dailies:
 the crux of each path (its priciest step's technique, the first of them,
 with AIC counted as Nice Loop and sudokUI's four forcing chains as Forcing
@@ -1066,6 +1071,6 @@ npx vite-node scripts/hint-crux-agreement.ts --sample 200
 with the same code (`scripts/cruxAgreement.ts`): the first 150 dailies,
 whose crux with HoDoKu's techniques first must be HoDoKu's on every one,
 with mid-game hints 98% or more; and every 25th Unfair or Extreme puzzle
-of the held-out batch, grouped by HoDoKu's level, at 95% or more for the
+of the second batch, grouped by HoDoKu's level, at 95% or more for the
 crux and 98% or more mid-game. In both the full engine must stay plainly
 lower, so the test would notice the two orders becoming one.

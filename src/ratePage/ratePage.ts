@@ -7,7 +7,7 @@
 // by the app's own engine in its own worker (src/engine/worker.ts,
 // explainRating), HoDoKu's figure with the uniqueness techniques on, as
 // HoDoKu rates and as the app shows a new puzzle. The result: the gauge,
-// drawn as the picture of it draws it (src/ui/gaugeImage.ts, dialSvg),
+// with the same scale as the saved picture (src/ui/gaugeImage.ts, dialSvg),
 // the level and the rating in words, then small actions: the gauge as a
 // PNG (the Import dialog's picture, with its sudokui.app tick, the same
 // remembered switch, src/ui/imageChoice.ts), Reveal the crux, and Play
@@ -366,7 +366,15 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
 
   const gauge = el('div', 'rated-gauge');
   gauge.innerHTML = dialSvg(level, score);
-  const figure = el('p', 'rated-line', line);
+  const figure = el('p', 'rated-line');
+  const name = t.level(level);
+  // Leave the complete translated line in reading order, even at high zoom.
+  if (line.startsWith(name) && line.endsWith(String(score))) {
+    const parts = line.slice(name.length, -String(score).length).split('·');
+    figure.append(el('span', 'rated-level', name));
+    if (parts.length === 2) figure.append(el('span', 'rated-dot', parts[0] + '·'));
+    figure.append(parts[parts.length - 1], el('strong', 'rated-score', String(score)));
+  } else figure.textContent = line;
 
   // the picture: made at once, so a tap hands it on before anything is awaited (as the Import dialog's)
   const sheet = canSharePicture();

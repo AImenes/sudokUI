@@ -1183,3 +1183,30 @@ test.describe('the compact public checker', () => {
     });
   }
 });
+
+test('the dial turns once about its hub and stays still with reduced motion', async ({ page }) => {
+  await watchApi(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  // Freeze at halfway so a busy test machine cannot miss the sweep.
+  await page.addStyleTag({ content: '.rotor{animation-play-state:paused!important;animation-delay:-.29s!important}' });
+  await rate(page, HARD);
+  const rotor = page.locator('.rated-gauge .rotor');
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1148');
+  const half = await rotor.evaluate((r) => {
+    const needle = r.querySelector('line')!;
+    const pivot = r.parentElement!.querySelector<SVGCircleElement>('.hub')!;
+    const a = new DOMPoint(needle.x1.baseVal.value, needle.y1.baseVal.value).matrixTransform(needle.getScreenCTM()!);
+    const b = new DOMPoint(pivot.cx.baseVal.value, pivot.cy.baseVal.value).matrixTransform(pivot.getScreenCTM()!);
+    return { centreError: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(needle.getCTM()!.b, needle.getCTM()!.a) * 180 / Math.PI };
+  });
+  expect(half.centreError).toBeLessThan(0.5);
+  expect(half.angle).toBeGreaterThan(0);
+  expect(half.angle).toBeLessThan(await needleAngle(page));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(rotor).toHaveCSS('animation-name', 'none');
+  await expect(rotor).toHaveCSS('transform', 'none');
+  await rate(page, EASY);
+  await expect(figure(page)).toHaveText('Easy · HoDoKu 196');
+  await expect(rotor).toHaveCSS('animation-name', 'none');
+});
