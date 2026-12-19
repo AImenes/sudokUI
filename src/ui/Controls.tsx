@@ -477,7 +477,7 @@ export function Controls({
             its name says it whole: the word under the icon is short */}
         <button
           className={`swap-btn${gatherArmed ? ' gather-armed' : ''}`}
-          aria-label={gatherArmed ? undefined : t('Swap corner and centre marks')}
+          aria-label={gatherArmed ? t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre') : t('Swap corner and centre marks')}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             pressSwap();
@@ -498,27 +498,15 @@ export function Controls({
           }}
           title={t('Swap corner and centre marks (S), in the selected cells or the whole board. Held in Corner or Centre mode it gathers those marks into that mode’s layer; Shift+S gathers into the layer Fill uses. Pure notation, never counts as help')}
         >
-          {gatherArmed ? (
-            editIcons ? (
-              // where the row shows its icons alone the button is a third as wide as the words: Gather is
-              // an icon too, the arrow and the cell the marks go into, and the words stay its name
-              <>
-                <span className="edit-icon" aria-hidden="true">
-                  <GatherIcon into={gatherArmed} />
-                </span>
-                <span className="edit-word">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>
-              </>
-            ) : (
-              // where the marks will go: the arrow stands over the word where the button is narrow
-              <span className="gather-label">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>
-            )
-          ) : (
-            <>
-              <span className="edit-icon" aria-hidden="true">
-                <SwapIcon />
-              </span>
-              <span className="edit-word">{t('Swap')}</span>
-            </>
+          {/* Retain the dimensions of the normal icon and translated word
+              throughout a hold. Either can set this grid column's width. */}
+          <span className="edit-icon" aria-hidden="true"><SwapIcon /></span>
+          <span className="edit-word">{t('Swap')}</span>
+          {gatherArmed && (
+            <span className="gather-overlay" aria-hidden="true">
+              {editIcons ? <GatherIcon into={gatherArmed} /> :
+                <span className="gather-label">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>}
+            </span>
           )}
         </button>
         {/* pressed, every mark and candidate is out of sight; again, or

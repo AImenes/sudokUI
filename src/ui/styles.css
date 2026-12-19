@@ -1627,9 +1627,21 @@ html .assist-zone .zone-note.gone {
   line-height: 1.15;
 }
 
-.controls .action-row.edit-row button.gather-armed {
-  padding-top: 2px;
-  padding-bottom: 2px;
+.gather-armed > .edit-word, .gather-armed > .edit-icon {
+  visibility: hidden;
+}
+
+.edit-row .gather-overlay {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gather-overlay svg {
+  max-width: 100%;
+  height: auto;
 }
 
 .action-row button.gather-armed {
