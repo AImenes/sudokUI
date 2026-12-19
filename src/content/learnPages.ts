@@ -65,6 +65,7 @@ import * as namesFr from './locales/names.fr';
 import { pageWords } from '../ratePage/words';
 import type { PageTables } from '../ratePage/words';
 import { msg } from './i18n';
+import { enginesOf, hodokuPrice, HODOKU_KIND } from '../engine/published';
 
 export const SITE = 'https://sudokui.app';
 
@@ -685,6 +686,25 @@ ${before}      <p>${esc(text)}</p>
 `;
 }
 
+
+/**
+ * What a technique adds to the HoDoKu rating, in a sentence (the owner, 19
+ * December 2026): HoDoKu's price where its rating takes the technique, by
+ * the kind it files it under where sudokUI names it apart (a Cell Forcing
+ * Chain is its Forcing Chain, 500); for one of sudokUI's own, that HoDoKu's
+ * rating does not take it and that its cost is sudokUI's choice
+ */
+function ratingLine(lt: LearnText, tech: Tech, name: string, level: string): string {
+  const info = TECHS[tech];
+  const kind = HODOKU_KIND[tech];
+  if (enginesOf(tech) !== 'both') {
+    const own = lt.s("{name} is one of sudokUI's own techniques: HoDoKu's rating does not use it. In sudokUI's engine it costs {score}, a price sudokUI chose. Its class is {level}.", { name, score: info.score, level });
+    return enginesOf(tech) === 'off' ? `${own} ${lt.s('HoDoKu has it too, but leaves it out of its rating by default.')}` : own;
+  }
+  if (kind) return lt.s("HoDoKu counts {name} as its {kind}: each time the solver needs it, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.", { name, kind: lt.techName(kind), score: hodokuPrice(tech)!, level });
+  return lt.s("Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.", { name, score: info.score, level });
+}
+
 function techniquePage(lang: Lang, tech: Tech, prev?: Tech, next?: Tech): Page {
   const lt = TEXT[lang];
   const info = TECHS[tech];
@@ -728,8 +748,8 @@ ${workedExample(lt, tech)}      <div class="card">
         <p><a class="cta" href="${app(lang, `#practice=${tech}`)}">${esc(lt.s('Practice {name}', { name }))}</a><a class="cta ghost" href="${app(lang, `#learn=${tech}`)}">${esc(lt.s("Open in the app's guide"))}</a></p>`
         }
       </div>
-      <h2>${esc(lt.s("In a puzzle's HoDoKu rating"))}</h2>
-      <p>${esc(lt.s("Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.", { name, score: info.score, level }))}${
+      <h2>${esc(lt.s(enginesOf(tech) === 'both' ? "In a puzzle's HoDoKu rating" : "In sudokUI's engine"))}</h2>
+      <p>${esc(ratingLine(lt, tech, name, level))}${
         freq ? ` ${esc(lt.s('It is needed in {freq} that sudokUI generates.', { freq }))}` : ''
       } <a href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a>.</p>
 ${

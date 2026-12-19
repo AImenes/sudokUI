@@ -88,10 +88,10 @@ const LANGS = ['en', 'nb', 'es', 'de', 'fr'];
 const CONTRACTS = ['unknown', 'exhaustive', 'open'];
 /** the hint setting (src/engine/hintOrders.ts) and where a hint came from (src/state/gameStore.ts, HintSource) */
 const TECHNIQUES = ['hodoku', 'all'] as const;
-const SOURCES = ['hint', 'offer', 'scan', 'proof'] as const;
+const SOURCES = ['hint', 'practice', 'offer', 'scan', 'proof'] as const;
 /** the two, as the e-mail says them */
 const TECHNIQUE_WORDS: Record<string, string> = { hodoku: "HoDoKu's first", all: "all of sudokUI's" };
-const SOURCE_WORDS: Record<string, string> = { hint: 'the hint button', offer: "the offer beside a hint (sudokUI's own technique)", scan: 'Scan', proof: "Check's proof" };
+const SOURCE_WORDS: Record<string, string> = { hint: 'the hint button', practice: 'the hint button in a practice game (every technique)', offer: "the offer beside a hint (sudokUI's own technique)", scan: 'Scan', proof: "Check's proof" };
 /** control characters other than a line break and a tab: a pasted one becomes a space */
 const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F]/g;
 

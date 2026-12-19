@@ -2200,6 +2200,12 @@ const es: LearnLocale = {
     "Score": "Puntuación",
     "Needed in": "Se necesita en",
     "Every technique explained": "Todas las técnicas explicadas",
+    "sudokUI's own price for this technique: HoDoKu's rating does not use it": "Precio propio de sudokUI para esta técnica: la dificultad HoDoKu no la usa",
+    "HoDoKu counts it as its {kind}, adding {score} to a puzzle's HoDoKu rating": "HoDoKu la cuenta como su {kind} y suma {score} a la dificultad HoDoKu de un sudoku",
+    "In sudokUI's engine": "En el motor de sudokUI",
+    "HoDoKu counts {name} as its {kind}: each time the solver needs it, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "HoDoKu cuenta {name} como su {kind}: cada vez que el resolvedor la necesita, la dificultad HoDoKu del sudoku sube {score}. Su clase es {level}.",
+    "{name} is one of sudokUI's own techniques: HoDoKu's rating does not use it. In sudokUI's engine it costs {score}, a price sudokUI chose. Its class is {level}.": "{name} es una de las técnicas propias de sudokUI: la dificultad HoDoKu no la usa. En el motor de sudokUI cuesta {score}, un precio que eligió sudokUI. Su clase es {level}.",
+    "HoDoKu has it too, but leaves it out of its rating by default.": "HoDoKu también la tiene, pero por defecto la deja fuera de su dificultad."
   }
 };
 

@@ -23,7 +23,7 @@ const { TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER, hintOrder } = await import('../
 type Tech = import('../src/engine/ratings').Tech;
 type Step = import('../src/engine/steps').Step;
 const { HODOKU_FIRST_ORDER, HODOKU_FIRST_NO_UNIQUENESS_ORDER, stepsOrder } = await import('../src/engine/hintOrders');
-const { HODOKU_TECHS, HODOKU_KIND, sudokuiOwn, hodokuFigure } = await import('../src/engine/published');
+const { HODOKU_TECHS, HODOKU_KIND, sudokuiOwn, enginesOf, hodokuPrice, hodokuFigure } = await import('../src/engine/published');
 const { serveJustify } = await import('../src/engine/worker');
 type WorkerRequest = import('../src/engine/worker').WorkerRequest;
 const { useGame, solvePath, contractGrid } = await import('../src/state/gameStore');
@@ -67,11 +67,23 @@ describe('the orders', () => {
     }
   });
 
-  it("counts AIC and X-Cycles as HoDoKu's Nice Loops and the four forcing chains as its Forcing Chain; WXYZ-Wing, 3D Medusa and Death Blossom are sudokUI's own", () => {
-    for (const t of ['AIC', 'X_CYCLES', 'AIC_GROUPED', 'GROUPED_X_CYCLES', 'DIGIT_FORCING_CHAIN', 'NISHIO_FORCING_CHAIN', 'CELL_FORCING_CHAIN', 'UNIT_FORCING_CHAIN'] as Tech[]) {
+  it("counts AIC as HoDoKu's Nice Loop and the four forcing chains as its Forcing Chain; X-Cycles, which the solver tries before XY-Chain, stay sudokUI's in the order; WXYZ-Wing, 3D Medusa and Death Blossom are sudokUI's own", () => {
+    for (const t of ['AIC', 'AIC_GROUPED', 'DIGIT_FORCING_CHAIN', 'NISHIO_FORCING_CHAIN', 'CELL_FORCING_CHAIN', 'UNIT_FORCING_CHAIN'] as Tech[]) {
       expect(sudokuiOwn(t), t).toBe(false);
       expect(HODOKU_TECHS.has(HODOKU_KIND[t]!), t).toBe(true);
     }
+    // HoDoKu finds X-Cycles' loops as Nice Loops, but only after XY-Chain:
+    // in the order they are sudokUI's; in Learn's labels, both engines'
+    for (const t of ['X_CYCLES', 'GROUPED_X_CYCLES'] as Tech[]) {
+      expect(sudokuiOwn(t), t).toBe(true);
+      expect(enginesOf(t), t).toBe('both');
+    }
+    expect(enginesOf('DEATH_BLOSSOM')).toBe('off');
+    expect(enginesOf('MEDUSA_3D')).toBe('own');
+    expect(enginesOf('X_WING')).toBe('both');
+    // HoDoKu's price for a kind: a Cell Forcing Chain is its Forcing Chain, 500, where sudokUI asks 550
+    expect([hodokuPrice('CELL_FORCING_CHAIN'), TECHS.CELL_FORCING_CHAIN.score]).toEqual([500, 550]);
+    expect(hodokuPrice('MEDUSA_3D')).toBeNull();
     for (const t of ['WXYZ_WING', 'MEDUSA_3D', 'DEATH_BLOSSOM', 'AIC_ALS', 'CHUTE_REMOTE_PAIR', 'FIREWORKS', 'EXOCET'] as Tech[]) expect(sudokuiOwn(t), t).toBe(true);
     // every technique HoDoKu's rating takes is one of sudokUI's, with its level and score
     for (const t of HODOKU_TECHS) expect(TECHS[t], t).toBeDefined();
@@ -139,6 +151,8 @@ describe('hints and Steps follow the setting', () => {
     useGame.getState().requestHint();
     expect(useGame.getState().info?.practiceTech).toBe('DEATH_BLOSSOM');
     expect(useGame.getState().hint?.tech).toBe('DEATH_BLOSSOM');
+    // and a report of it says it came from a practice game's hint, the full engine's
+    expect(useGame.getState().hintWith).toMatchObject({ techniques: 'hodoku', source: 'practice' });
   });
 });
 
@@ -231,5 +245,39 @@ describe('the full engine stays where it was', () => {
     }
     expect(credited.hodoku).toEqual(credited.all);
     expect(Object.keys(credited.hodoku)).toEqual(['WXYZ_WING']);
+  });
+
+  it("a player's own 3D Medusa move counts as the 3D Medusa with HoDoKu's techniques first (the owner's example)", async () => {
+    stillClock();
+    vi.stubGlobal('Worker', StandInWorker);
+    useSettings.getState().set({ dontCount: true });
+    // the first puzzle among the stored ones whose full path takes a 3D Medusa
+    // that a stroke of its first removal is credited to
+    const { justify } = await import('../src/engine/justify');
+    let found: { puzzle: string; k: number; path: Step[] } | null = null;
+    for (const list of Object.values(practice)) {
+      for (const { puzzle } of list) {
+        const path = solvePath(puzzle, SOLVE_ORDER);
+        const k = path.findIndex((s) => s.tech === 'MEDUSA_3D');
+        if (k < 0) continue;
+        const g = replayed(puzzle, path, k);
+        const { cell, digit } = path[k].eliminations[0];
+        if (justify(g, { cell, digit, placed: false }, undefined, SOLVE_ORDER).tech === 'MEDUSA_3D') found = { puzzle, k, path };
+        if (found) break;
+      }
+      if (found) break;
+    }
+    expect(found).not.toBeNull();
+    const { puzzle, k, path } = found!;
+    useSettings.getState().set({ hintTechniques: 'all' });
+    useGame.getState().startGame(puzzle, 0, 'Unfair');
+    useGame.getState().jumpToStep(k);
+    expect(sameBoard(shown(), replayed(puzzle, path, k))).toBe(true);
+    useSettings.getState().set({ hintTechniques: 'hodoku' });
+    const { cell, digit } = path[k].eliminations[0];
+    useGame.getState().select([cell], false);
+    useGame.getState().input(digit, 'corner');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(useStats.getState().game.unaided).toEqual({ MEDUSA_3D: 1 });
   });
 });

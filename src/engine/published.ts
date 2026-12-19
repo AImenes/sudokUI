@@ -2,9 +2,11 @@
 // the owner's decisions of 18 and 19 December 2026): HoDoKu's level and
 // score, from the HoDoKu-compatible rater (src/rater/), the same for every
 // player, whatever their uniqueness setting. Beside it stays sudokUI's own
-// solving path, for what the engine does: the techniques worth naming and
-// practising, the filters a puzzle passes to be served for its level
-// (generator.ts, fitForLevel), the crux the Steps panel marks.
+// solving path, for what the engine does: the techniques worth practising
+// and the filters a puzzle passes to be served for its level (generator.ts,
+// fitForLevel). What is named beside the rating comes from HoDoKu's own
+// path (hodokuTechs, hodokuCrux), and which techniques HoDoKu rates with is
+// here too (HODOKU_TECHS), for the hints and Steps that take them first.
 //
 // This is the one module of the app that reads the rater.
 import { ratePuzzle, Rating, RatingLimit } from './humanSolver';
@@ -41,19 +43,50 @@ export const HODOKU_KIND: Partial<Record<Tech, Tech>> = {
 };
 
 /**
- * HoDoKu's techniques in sudokUI's catalogue: every technique HoDoKu rates
- * with by default (all of them sudokUI's too, with the same level and
- * score), and the kinds of them sudokUI names apart (HODOKU_KIND). The rest
- * of the catalogue is sudokUI's own: WXYZ-Wing, 3D Medusa, Death Blossom,
- * which HoDoKu has but leaves off by default, and the like.
+ * HoDoKu's techniques in sudokUI's catalogue, as hints and Steps take them
+ * first (src/engine/hintOrders.ts): every technique HoDoKu rates with by
+ * default (all of them sudokUI's too, with the same level and score), with
+ * AIC and grouped AIC as its Nice Loops and the four forcing chains as its
+ * Forcing Chain, as the owner's crux comparison counts them. X-Cycles and
+ * Grouped X-Cycles are left out, though HoDoKu finds those loops too: the
+ * solver tries them before XY-Chain, where HoDoKu reaches them only as Nice
+ * Loops after it, so counting them HoDoKu's would put them ahead of HoDoKu's
+ * own order (the crux then agrees on 94.6% of Extreme puzzles rather than
+ * 97%; the review of 19 December 2026, scripts/hint-crux-agreement.ts).
+ * The rest of the catalogue is sudokUI's own: WXYZ-Wing, 3D Medusa, Death
+ * Blossom, which HoDoKu has but leaves off by default, and the like.
  */
 export const HODOKU_TECHS: ReadonlySet<Tech> = new Set([
   ...HODOKU_STEPS.map((c) => c.type as Tech),
-  ...(Object.keys(HODOKU_KIND) as Tech[])
+  ...(Object.keys(HODOKU_KIND) as Tech[]).filter((t) => t !== 'X_CYCLES' && t !== 'GROUPED_X_CYCLES')
 ]);
 
 /** whether a technique is sudokUI's own, one HoDoKu's rating does not use */
 export const sudokuiOwn = (tech: Tech): boolean => !HODOKU_TECHS.has(tech);
+
+/**
+ * Techniques HoDoKu has but leaves out of its rating by default
+ * (docs/hodoku-comparison-2026-12.md, "The two technique sets"): the three
+ * biggest basic fish, Death Blossom, and Pattern Overlay, which HoDoKu has
+ * as Template Set and Template Delete
+ */
+export const HODOKU_OFF: ReadonlySet<Tech> = new Set(['SQUIRMBAG', 'WHALE', 'LEVIATHAN', 'DEATH_BLOSSOM', 'PATTERN_OVERLAY'] as Tech[]);
+
+/**
+ * Which engines have a technique, for the labels in Learn (the owner, 19
+ * December 2026): 'both', in HoDoKu's rating and sudokUI's engine; 'off',
+ * sudokUI's, and HoDoKu's too but off in its rating by default; 'own',
+ * sudokUI's alone. Every technique of the catalogue is sudokUI's.
+ */
+export function enginesOf(tech: Tech): 'both' | 'off' | 'own' {
+  // (X-Cycles too: HoDoKu finds the same loops, as Nice Loops)
+  return HODOKU_TECHS.has(tech) || HODOKU_KIND[tech] ? 'both' : HODOKU_OFF.has(tech) ? 'off' : 'own';
+}
+
+/** HoDoKu's price for a technique its rating takes, by the kind it files it under (HODOKU_KIND): a Cell Forcing Chain is its Forcing Chain, at 500; null for one it does not take */
+export function hodokuPrice(tech: Tech): number | null {
+  return PRICE.get(HODOKU_KIND[tech] ?? tech) ?? null;
+}
 
 /** the techniques of HoDoKu's own path for a puzzle, in its order: what is named beside its rating; [] where it has none */
 export function hodokuTechs(puzzle: string): Tech[] {

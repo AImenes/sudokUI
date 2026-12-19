@@ -159,7 +159,7 @@ const cruxOf = (puzzle: string): Tech => {
   const top = Math.max(...steps.map((t) => TECHS[t].score));
   return steps.find((t) => TECHS[t].score === top)!;
 };
-/** HoDoKu's Hard 1410: the XYZ-Wing (180) of HoDoKu's path costs the most, but Unique Rectangle Types 1 and 3 (100 each) come later in its order; sudokUI's own path, which Steps shows, takes a WXYZ-Wing (200) */
+/** HoDoKu's Hard 1410: the XYZ-Wing (180) of HoDoKu's path costs the most, but Unique Rectangle Types 1 and 3 (100 each) come later in its order; sudokUI's full engine takes a WXYZ-Wing (200) instead, which Steps shows only with all of sudokUI's techniques */
 const UR3 = '.8.5.6........817..3.9...8..71...2....9...5....3...84..6...5.1..926........3.4.9.';
 
 for (const lang of ['en', 'nb', 'es'] as const) {
@@ -331,7 +331,7 @@ for (const lang of ['en', 'nb'] as const) {
   });
 }
 
-test('the crux is the single most expensive step of HoDoKu’s path, not the technique HoDoKu tries last; the Steps panel marks its own path’s; a path of singles alone has none', async ({ page }) => {
+test('the crux is the single most expensive step of HoDoKu’s path, not the technique HoDoKu tries last, the one the Steps panel marks with HoDoKu’s techniques first; a path of singles alone has none', async ({ page }) => {
   await watchApi(page);
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await open(page);
@@ -340,8 +340,10 @@ test('the crux is the single most expensive step of HoDoKu’s path, not the tec
   expect(cruxOf(UR3)).toBe('XYZ_WING');
   await revealCrux(page).click();
   await expect(crux(page)).toHaveText('The crux: XYZ-Wing (Hard, 180), the single most expensive step of HoDoKu’s solving path.');
-  // the app's Steps panel marks its own path's crux, sudokUI's, another
-  // step here (Play, once a double click on Reveal could no longer reach it)
+  // the app's Steps panel marks the same step: with HoDoKu's techniques
+  // first, the default, its path is HoDoKu's kind (with all of sudokUI's it
+  // would take a WXYZ-Wing; Play, once a double click on Reveal could no
+  // longer reach it)
   await page.waitForTimeout(SETTLE_MS);
   await playLink(page).click();
   await expect(page.locator('svg.board')).toBeVisible();
@@ -349,8 +351,9 @@ test('the crux is the single most expensive step of HoDoKu’s path, not the tec
   await page.getByRole('button', { name: 'Use Steps' }).click();
   const marked = page.getByRole('dialog', { name: 'Solution path' }).locator('.path-row.path-crux');
   await expect(marked).toHaveCount(1, { timeout: 20_000 });
-  await expect(marked).toContainText('WXYZ-Wing');
-  await expect(marked.locator('.path-score')).toHaveText('+200');
+  await expect(marked).toContainText('XYZ-Wing');
+  await expect(marked).not.toContainText('WXYZ-Wing');
+  await expect(marked.locator('.path-score')).toHaveText('+180');
   // a puzzle solved by singles alone: nothing to reveal
   await open(page);
   await rate(page, EASY);

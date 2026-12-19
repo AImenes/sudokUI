@@ -2068,6 +2068,29 @@ html .assist-zone .zone-note.gone {
   margin-top: -4px;
 }
 
+/* which engines have a technique, beside it in Learn and Practice
+   (EngineChips.tsx): two quiet names, HoDoKu dimmed where it leaves the
+   technique off by default */
+.engine-chips {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+  flex-wrap: wrap;
+}
+.engine-chip {
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 0 6px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
+  border-radius: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.engine-chip.off {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
 /* the full engine's own step beside a hint found HoDoKu's techniques first:
    one quiet line with its link (gameStore.ts, hintAlso) */
 .hint-body p.hint-also {

@@ -18,7 +18,7 @@
  * breaks: practice that jumps to its technique gets there through the
  * engine's own order, uniqueness included, whatever the setting.
  */
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 const storage = new Map<string, string>();
 (globalThis as any).localStorage = {
@@ -50,10 +50,17 @@ const CTC = '1...........6......6.935.....234..6.3....1..2.......84.5..6......1.
 /** the clock justify reads stands still: only its step budget bounds it (tests/soundnessNoUniqueness.test.ts) */
 const stillClock = () => vi.spyOn(performance, 'now').mockReturnValue(0);
 
+// the uniqueness setting's wiring, on the full engine's orders the tests
+// compare with (SOLVE_ORDER, NO_UNIQUENESS_ORDER): all of sudokUI's
+// techniques; with HoDoKu's first, tests/hintTechniques.test.ts
+beforeEach(() => {
+  useSettings.getState().set({ hintTechniques: 'all' });
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  useSettings.getState().set({ useUniqueness: true, practiceFastForward: true, dontCount: false });
+  useSettings.getState().set({ useUniqueness: true, hintTechniques: 'hodoku', practiceFastForward: true, dontCount: false });
 });
 
 /** the board the store shows, as the engine reads it (auto candidates on) */

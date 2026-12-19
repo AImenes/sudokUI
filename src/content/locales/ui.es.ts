@@ -1145,7 +1145,11 @@ const ui: Dictionary = {
   "All of sudokUI's techniques": "Todas las técnicas de sudokUI",
   "sudokUI also sees a step with {name} here.": "sudokUI también ve aquí un paso con {name}.",
   "Show it||the step sudokUI also sees, beside a hint": "Mostrarlo",
-  "{level}-class technique of sudokUI's own. HoDoKu's rating does not use it; its cost of {score} is sudokUI's choice": "Técnica de nivel {level}, una de las propias de sudokUI. La dificultad HoDoKu no la usa; su coste de {score} lo elige sudokUI"
+  "{level}-class technique of sudokUI's own. HoDoKu's rating does not use it; its cost of {score} is sudokUI's choice": "Técnica de nivel {level}, una de las propias de sudokUI. La dificultad HoDoKu no la usa; su coste de {score} lo elige sudokUI",
+  "In HoDoKu's rating": "En la dificultad HoDoKu",
+  "In HoDoKu, but off in its rating by default": "En HoDoKu, pero fuera de su dificultad por defecto",
+  "(off by default)||HoDoKu leaves the technique out of its rating": "(desactivada por defecto)",
+  "In sudokUI's engine": "En el motor de sudokUI"
 };
 
 export default ui;

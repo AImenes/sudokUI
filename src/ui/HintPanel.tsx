@@ -5,7 +5,7 @@
 // primary/secondary/fin/elimination data.
 import React, { useEffect, useRef, useState } from 'react';
 import { useGame, useResting, contractGrid, decodePosition } from '../state/gameStore';
-import { sudokuiOwn } from '../engine/published';
+import { enginesOf, hodokuPrice } from '../engine/published';
 import { TECHS, Tech } from '../engine/ratings';
 import type { Step } from '../engine/steps';
 import { TECH_DOCS } from '../content/techniqueDocs';
@@ -456,9 +456,11 @@ export function HintPanel({
           title={
             // a technique of sudokUI's own adds nothing to HoDoKu's rating,
             // and its cost is sudokUI's own choice (the owner, 19 December 2026)
-            sudokuiOwn(hint.tech)
+            // and one HoDoKu files under a kind of its own adds HoDoKu's price
+            // for it (a Cell Forcing Chain is its Forcing Chain, 500)
+            enginesOf(hint.tech) !== 'both'
               ? t("{level}-class technique of sudokUI's own. HoDoKu's rating does not use it; its cost of {score} is sudokUI's choice", { level, score: info.score })
-              : t("{level}-class technique. Each use adds {score} to a puzzle's HoDoKu rating", { level, score: info.score })
+              : t("{level}-class technique. Each use adds {score} to a puzzle's HoDoKu rating", { level, score: hodokuPrice(hint.tech) ?? info.score })
           }
         >
           {t('{level} · cost {score}', { level, score: info.score })}

@@ -2137,6 +2137,12 @@ const nb: LearnLocale = {
     "Score": "Poeng",
     "Needed in": "Trengs i",
     "Every technique explained": "Alle teknikkene forklart",
+    "sudokUI's own price for this technique: HoDoKu's rating does not use it": "sudokUIs egen pris for denne teknikken: HoDoKu-vanskelighetsgraden bruker den ikke",
+    "HoDoKu counts it as its {kind}, adding {score} to a puzzle's HoDoKu rating": "HoDoKu regner den som sin {kind} og legger {score} til oppgavens HoDoKu-vanskelighetsgrad",
+    "In sudokUI's engine": "I sudokUIs motor",
+    "HoDoKu counts {name} as its {kind}: each time the solver needs it, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "HoDoKu regner {name} som sin {kind}: hver gang løseren trenger den, øker oppgavens HoDoKu-vanskelighetsgrad med {score}. Klassen er {level}.",
+    "{name} is one of sudokUI's own techniques: HoDoKu's rating does not use it. In sudokUI's engine it costs {score}, a price sudokUI chose. Its class is {level}.": "{name} er en av sudokUIs egne teknikker: HoDoKu-vanskelighetsgraden bruker den ikke. I sudokUIs motor koster den {score}, en pris sudokUI har valgt. Klassen er {level}.",
+    "HoDoKu has it too, but leaves it out of its rating by default.": "HoDoKu har den også, men holder den utenfor vanskelighetsgraden som standard."
   }
 };
 

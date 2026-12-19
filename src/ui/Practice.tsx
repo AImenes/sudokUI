@@ -17,6 +17,7 @@ import { useT, rich, msg, Translator } from '../content/i18n';
 import { HubTabs } from './HubTabs';
 import { useBandWords } from './BandTable';
 import type { LearnTarget } from './Learn';
+import { EngineChips } from './EngineChips';
 
 /**
  * "34% of puzzles", "1 in 120 puzzles", or '' for a technique the solver
@@ -186,6 +187,7 @@ export function PracticeDialog({
                 <li key={r.tech} className={`practice-row${r.learned ? ' learned' : ''}${touched ? '' : ' untouched'}`}>
                   <span className="practice-head">
                     <span className="practice-name">{theory(r.tech)}</span>
+                    <EngineChips tech={r.tech} />
                     {/* the player's standing with it, a tag at the end of the name's line; a technique never met has none */}
                     {touched && (
                       <span className="practice-play">

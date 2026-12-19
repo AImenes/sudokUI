@@ -15,11 +15,12 @@ import { test, expect, Page } from '@playwright/test';
 test.use({ serviceWorkers: 'block' });
 
 const HEADINGS = {
-  en: ['Language', 'Look', 'Highlights', 'Pencil marks', 'Playing', 'Hints & practice', 'Daily puzzle', 'Privacy'],
-  nb: ['Språk', 'Utseende', 'Fremheving', 'Notater', 'Under spillet', 'Hint og øving', 'Dagens oppgave', 'Personvern'],
-  es: ['Idioma', 'Aspecto', 'Resaltado', 'Anotaciones', 'Durante la partida', 'Pistas y práctica', 'Sudoku del día', 'Privacidad'],
-  de: ['Sprache', 'Aussehen', 'Hervorhebungen', 'Notizen', 'Beim Spielen', 'Hinweise & Übung', 'Sudoku des Tages', 'Datenschutz'],
-  fr: ['Langue', 'Apparence', 'Surbrillance', 'Notes', 'En jeu', 'Indices et entraînement', 'Grille du jour', 'Confidentialité']
+  // the owner's regrouping of 19 December 2026: Engine and Hints, Practice, Data and Privacy
+  en: ['Language', 'Look', 'Highlights', 'Pencil marks', 'Playing', 'Engine and Hints', 'Practice', 'Data and Privacy'],
+  nb: ['Språk', 'Utseende', 'Fremheving', 'Notater', 'Under spillet', 'Motor og hint', 'Øving', 'Data og personvern'],
+  es: ['Idioma', 'Aspecto', 'Resaltado', 'Anotaciones', 'Durante la partida', 'Motor y pistas', 'Práctica', 'Datos y privacidad'],
+  de: ['Sprache', 'Aussehen', 'Hervorhebungen', 'Notizen', 'Beim Spielen', 'Engine und Hinweise', 'Üben', 'Daten und Datenschutz'],
+  fr: ['Langue', 'Apparence', 'Surbrillance', 'Notes', 'En jeu', 'Moteur et indices', 'Entraînement', 'Données et confidentialité']
 };
 const SETTINGS = { en: 'Settings', nb: 'Innstillinger', es: 'Ajustes', de: 'Einstellungen', fr: 'Paramètres' };
 type Lang = keyof typeof HEADINGS;
@@ -87,7 +88,7 @@ test.describe('Settings in parts', () => {
     for (const name of HEADINGS.en) await expect(dialog.getByRole('group', { name, exact: true })).toHaveCount(1);
     await expect(dialog.getByRole('group', { name: 'Language', exact: true }).getByRole('button')).toHaveText(['English', 'Norsk', 'Español', 'Deutsch', 'Français']);
     await expect(dialog.getByRole('group', { name: 'Look', exact: true }).getByRole('group', { name: 'Theme' })).toBeVisible();
-    await expect(dialog.getByRole('group', { name: 'Privacy', exact: true }).getByRole('link', { name: 'What is sent, exactly' })).toHaveAttribute('href', '/privacy/');
+    await expect(dialog.getByRole('group', { name: 'Data and Privacy', exact: true }).getByRole('link', { name: 'What is sent, exactly' })).toHaveAttribute('href', '/privacy/');
   });
 
   // the five looks, and Match device on a light and on a dark device

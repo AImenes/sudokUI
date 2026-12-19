@@ -30,6 +30,22 @@ import { HubTabs } from './HubTabs';
 import { useTabRow } from './tabRow';
 import { headingWords } from './headingWords';
 import { useLearnText } from './useLearnText';
+import { EngineChips } from './EngineChips';
+import { enginesOf, hodokuPrice, HODOKU_KIND } from '../engine/published';
+
+/**
+ * What a technique's score in the list means (the owner, 19 December 2026):
+ * what it adds to HoDoKu's rating, at HoDoKu's price where HoDoKu files it
+ * under a kind of its own (a Cell Forcing Chain is its Forcing Chain, 500);
+ * for one of sudokUI's own, sudokUI's price, which HoDoKu's rating does not
+ * count
+ */
+function scoreTitle(lt: LearnText, tech: Tech): string {
+  if (enginesOf(tech) !== 'both') return lt.s("sudokUI's own price for this technique: HoDoKu's rating does not use it");
+  const kind = HODOKU_KIND[tech];
+  if (kind && hodokuPrice(tech) !== TECHS[tech].score) return lt.s("HoDoKu counts it as its {kind}, adding {score} to a puzzle's HoDoKu rating", { kind: lt.techName(kind), score: hodokuPrice(tech)! });
+  return lt.s("Added to a puzzle's HoDoKu rating each time the solver needs this technique");
+}
 
 type Examples = Partial<Record<Tech, Example>>;
 
@@ -667,9 +683,10 @@ function TechniqueList({
                     {lt.techName(tech)}
                   </span>
                   <span className={`level-badge level-${info.level.toLowerCase()}`}>{lt.level(info.level)}</span>
-                  <span className="learn-score" title={lt.s("Added to a puzzle's HoDoKu rating each time the solver needs this technique")}>
+                  <span className="learn-score" title={scoreTitle(lt, tech)}>
                     +{info.score}
                   </span>
+                  <EngineChips tech={tech} />
                   {lt.kinLine(tech) && <span className="learn-kin">{lt.kinLine(tech)}</span>}
                   <span className="learn-what">
                     <Linked text={doc.what} onTerm={onTerm} lt={lt} />

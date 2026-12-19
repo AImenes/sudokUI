@@ -209,7 +209,8 @@ export const shareUrl = (p: ShareParams, origin = SITE) => origin + sharePath(p)
 
 /**
  * The techniques a link names, given those the puzzle's solve path plays
- * (solvePath in gameStore.ts): the hardest three, singles (the Easy class)
+ * (HoDoKu's own path, the one its rating comes from: hodokuTechs,
+ * src/engine/published.ts): the hardest three, singles (the Easy class)
  * left out (every puzzle needs them), and brute force
  * left out too: a puzzle the catalogue cannot finish needs no technique
  * by that name

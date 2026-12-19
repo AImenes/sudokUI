@@ -20,6 +20,11 @@
 // at every position where HoDoKu takes more than a single, whether the hint
 // from that position (each order) takes the technique HoDoKu takes there.
 //
+// The held-out batch's puzzles generated for a level (tests/fixtures/
+// hodoku-batch-2026-12-18-10k.json, 'generated:<level>') go by HoDoKu's
+// level and count where fit to be served for it (fitForLevel), as in the
+// owner's comparison; the dailies, all 451, by themselves.
+//
 //   npx vite-node scripts/hint-crux-agreement.ts                 the held-out batch and the dailies, every core
 //   npx vite-node scripts/hint-crux-agreement.ts --sample 200    200 puzzles of each group
 //   npx vite-node scripts/hint-crux-agreement.ts --strict-kind
@@ -78,16 +83,20 @@ interface Row {
   mid: { positions: number } & Record<Path, number>;
 }
 
-function measure(puzzle: string, group: string, level: Level | null): Row | null {
+function measure(puzzle: string, group: string | null, level: Level | null): Row | null {
   const rater = rateHodoku(puzzle);
   if (!rater) return null;
+  // the batch's puzzles go by HoDoKu's level, the one the rating shows (their
+  // labels are the level sudokUI's engine gave them when the batch was made)
+  group ??= rater.level;
+  level ??= rater.level;
   const cruxes = {} as Record<Path, Tech | null>;
   for (const [name, order] of Object.entries(ORDERS) as [Path, Tech[]][]) {
     const path = ratePuzzle(puzzle, order);
     cruxes[name] = path ? crux(path.steps.map((s) => s.tech)) : null;
   }
   const published = publishedRating(puzzle);
-  const fit = !!published && (!level || fitForLevel(puzzle, published));
+  const fit = !!published && (group === 'Dailies' || fitForLevel(puzzle, published));
   // the middle of a game: HoDoKu's own path walked, each order asked for a hint at each position
   const mid = { positions: 0, full: 0, only: 0, first: 0 };
   const s = HodokuSudoku.fromString(puzzle);
@@ -110,7 +119,7 @@ function measure(puzzle: string, group: string, level: Level | null): Row | null
 const workerAt = args.indexOf('--worker');
 if (workerAt >= 0) {
   const [file, from, to, out] = args.slice(workerAt + 1);
-  const items: { puzzle: string; group: string; level: Level | null }[] = JSON.parse(readFileSync(file, 'utf8'));
+  const items: { puzzle: string; group: string | null; level: Level | null }[] = JSON.parse(readFileSync(file, 'utf8'));
   const rows: Row[] = [];
   for (const it of items.slice(Number(from), Number(to))) {
     const r = measure(it.puzzle, it.group, it.level);
@@ -118,16 +127,15 @@ if (workerAt >= 0) {
   }
   writeFileSync(out, JSON.stringify(rows));
 } else {
-  // the held-out batch's levels and the dailies
+  // the held-out batch's puzzles generated for a level, grouped by HoDoKu's
+  // level (measure), and the dailies
   const sample = Number(value('--sample') ?? Infinity);
   const batch: { puzzle: string; sources: string[] }[] = JSON.parse(readFileSync('tests/fixtures/hodoku-batch-2026-12-18-10k.json', 'utf8'));
-  const items: { puzzle: string; group: string; level: Level | null }[] = [];
-  for (const level of ['Hard', 'Unfair', 'Extreme'] as Level[]) {
-    const of = batch.filter((b) => b.sources.includes(`generated:${level}`)).slice(0, sample);
-    for (const b of of) items.push({ puzzle: b.puzzle, group: level, level });
-  }
+  const items: { puzzle: string; group: string | null; level: Level | null }[] = [];
+  const generated = batch.filter((b) => b.sources.some((src) => /^generated:(Easy|Medium|Hard|Unfair|Extreme)$/.test(src)));
+  for (const b of generated.slice(0, sample * 5)) items.push({ puzzle: b.puzzle, group: null, level: null });
   const dailies: { puzzle: string }[] = JSON.parse(readFileSync('src/content/dailies.json', 'utf8'));
-  for (const d of dailies.slice(0, sample)) items.push({ puzzle: d.puzzle, group: 'Dailies', level: null });
+  for (const d of dailies.slice(0, sample)) items.push({ puzzle: d.puzzle, group: 'Dailies', level: 'Hard' });
 
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });

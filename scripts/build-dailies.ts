@@ -15,9 +15,10 @@
  * checked to have one solution and to rate in its band today, and stored
  * with its band, score, the techniques worth naming and the SHA-256 of
  * its solution, never the solution itself. A day's level and score are the
- * app's rating, HoDoKu's (src/engine/published.ts, from 19 December 2026);
- * the techniques and the gentle Hard's one Hard-class step are read on
- * sudokUI's path.
+ * app's rating, HoDoKu's (src/engine/published.ts, from 19 December 2026),
+ * and so are the techniques worth naming beside it, from HoDoKu's own path
+ * (the owner's rule: what is named beside the rating comes from its path);
+ * the gentle Hard's one Hard-class step is counted on sudokUI's path.
  *
  * Once, for the switch to HoDoKu's rating (docs/hodoku-rater.md, 3.4, the
  * owner's decision of 19 December 2026):
@@ -33,7 +34,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { generateFor, hasSymmetry } from '../src/engine/generator';
-import { publishedRating, hodokuFigure } from '../src/engine/published';
+import { publishedRating, hodokuFigure, hodokuTechs } from '../src/engine/published';
 import { parseGrid, gridToString } from '../src/engine/board';
 import { solve, countSolutions } from '../src/engine/bruteForce';
 import { techsWorthNaming } from '../src/content/share';
@@ -86,7 +87,7 @@ function makeDaily(date: string, no: number): Daily {
       puzzle: g.puzzle,
       level,
       score: rating.score,
-      techs: techsWorthNaming(rating.steps.map((s) => s.tech)),
+      techs: techsWorthNaming(hodokuTechs(g.puzzle)),
       solutionHash: sha256(solution)
     };
   }
@@ -110,10 +111,12 @@ if (keptUntil !== null) {
       continue;
     }
     const figure = hodokuFigure(day.puzzle)!;
-    if (figure.level !== day.level || figure.score !== day.score) relabelled++;
-    byDate.set(date, { ...day, level: figure.level, score: figure.score });
+    // the techniques beside the rating, from its own path too (the puzzle, its hash and its day stay)
+    const techs = techsWorthNaming(hodokuTechs(day.puzzle));
+    if (figure.level !== day.level || figure.score !== day.score || techs.join() !== day.techs.join()) relabelled++;
+    byDate.set(date, { ...day, level: figure.level, score: figure.score, techs });
   }
-  console.log(`--rerate: ${relabelled} days relabelled with HoDoKu's figure, ${replaced} out of their band after ${keptUntil} replaced`);
+  console.log(`--rerate: ${relabelled} days relabelled with HoDoKu's figure and techniques, ${replaced} out of their band after ${keptUntil} replaced`);
 }
 for (let no = 1; no <= lastNo; no++) {
   const date = dailyDate(no);

@@ -192,8 +192,8 @@ export function giveBack(cells: CellState[], i: number, own = true) {
  *   reasons from all canonical possibilities, as if unmarked.
  * - 'unknown': not yet asked.
  */
-/** where a hint on screen came from: the hint button, the full engine's own step it offered, Scan, Check's proof */
-export type HintSource = 'hint' | 'offer' | 'scan' | 'proof';
+/** where a hint on screen came from: the hint button, the hint button in a practice game (the full engine, whatever the setting), the full engine's own step a hint offered, Scan, Check's proof */
+export type HintSource = 'hint' | 'practice' | 'offer' | 'scan' | 'proof';
 
 export type MarkContract = 'unknown' | 'exhaustive' | 'open';
 
@@ -2673,16 +2673,21 @@ export const useGame = create<GameStore>()(
           // takes one of sudokUI's own techniques, is offered beside the hint.
           // The two orders run the same finders in the same relative order,
           // so they part only where an own technique fires first
+          // The full engine's step here is the first firing technique of
+          // the two kinds in the solver's order; HoDoKu's before the hint's
+          // found nothing, so it is either the hint or one of sudokUI's own
+          // ordered before it: only those are asked
           let also: Step | null = null;
           if (!practice && hintTechniques === 'hodoku' && !sudokuiOwn(step.tech)) {
-            const full = findNextStep(position, hintOrder(useUniqueness));
-            if (full && full.tech !== step.tech && sudokuiOwn(full.tech) && stepMatchesSolution(full, sol)) also = full;
+            const before = hintOrder(useUniqueness).filter((t) => sudokuiOwn(t) && TECHS[t].index < TECHS[step.tech].index);
+            const own = before.length ? findNextStep(position, before) : null;
+            if (own && stepMatchesSolution(own, sol)) also = own;
           }
           // even the technique's name is information — the solve is no
           // longer clean
           set({
             hint: step,
-            hintWith: { useUniqueness, techniques: hintTechniques, source: 'hint', markContract: s.markContract },
+            hintWith: { useUniqueness, techniques: hintTechniques, source: practice ? 'practice' : 'hint', markContract: s.markContract },
             hintAlso: also && { for: step, step: also },
             hintStage: 'tech',
             assisted: true
@@ -3837,14 +3842,16 @@ function countStart() {
 
 // the full solve path of the current puzzle, cached — rating a hard puzzle
 // can take a few hundred milliseconds and the path never changes — one per
-// order, since Steps follows the player's choice on uniqueness while the
-// share link's techniques and practice follow HoDoKu's
+// order array, since Steps follows the player's two settings (stepsOrder,
+// src/engine/hintOrders.ts) while practice takes the full engine's; the
+// orders are constants, so a call never misses for a fresh array
 const pathCache = new Map<Tech[], { puzzle: string; steps: Step[] }>();
 
 /**
- * Ordered list of solver steps from the puzzle's start to its solution.
- * `order` is HoDoKu's by default (what the rating, the share link's
- * techniques and practice use); Steps passes the player's (hintOrder).
+ * Ordered list of solver steps from the puzzle's start to its solution, by
+ * sudokUI's engine. `order` is the full engine's by default (practice);
+ * Steps passes the player's (stepsOrder). The rating and the techniques
+ * named beside it are HoDoKu's own path's (src/engine/published.ts).
  */
 export function solvePath(puzzle: string, order: Tech[] = SOLVE_ORDER): Step[] {
   const hit = pathCache.get(order);
