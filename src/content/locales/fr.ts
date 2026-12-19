@@ -738,7 +738,7 @@ const fr: LearnLocale = {
       },
       {
         "title": "Pas le chemin de vos indices",
-        "text": "Les indices, les Étapes et l’entraînement utilisent le solveur propre à sudokUI, qui connaît des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair et la Medusa 3D, et qui peut prendre un chemin plus court ou plus facile dans la même grille. Les étapes que vous voyez ne donnent donc pas toujours la difficulté affichée. Avec l’unicité désactivée dans les Paramètres, vos indices évitent ces techniques ; la difficulté reste celle de HoDoKu, la même pour tous."
+        "text": "Par défaut, les indices et les Étapes utilisent d’abord les techniques de HoDoKu, et ne passent aux techniques que connaît le solveur propre à sudokUI et que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair et la Medusa 3D, que là où celles de HoDoKu ne trouvent rien. Dans les Paramètres, ils peuvent utiliser à la place toutes les techniques de sudokUI, comme le font toujours l’entraînement et Analyser. Là où une technique s’applique à plusieurs endroits, un indice peut aussi en choisir un autre que HoDoKu, si bien que les étapes que vous voyez ne donnent pas toujours la difficulté affichée. Avec l’unicité désactivée dans les Paramètres, vos indices évitent les techniques d’unicité ; la difficulté reste celle de HoDoKu, la même pour tous."
       },
       {
         "title": "Plus tard, une difficulté propre à sudokUI",

@@ -776,7 +776,7 @@ const es: LearnLocale = {
       },
       {
         "title": "No es la ruta de tus pistas",
-        "text": "Las pistas, los Pasos y la práctica usan el resolvedor propio de sudokUI, que conoce técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa, y que puede seguir una ruta más corta o más fácil por el mismo sudoku. Por eso los pasos que ves no siempre suman la dificultad. Con la unicidad desactivada en Ajustes, tus pistas evitan esas técnicas; la dificultad sigue siendo la de HoDoKu, la misma para todos."
+        "text": "De forma predeterminada, las pistas y los Pasos usan primero las técnicas de HoDoKu, y solo donde estas no encuentran nada recurren a las técnicas que conoce el resolvedor propio de sudokUI y que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa. En Ajustes pueden usar en su lugar todas las técnicas de sudokUI, como hacen siempre la práctica y Explorar. Donde una técnica sirve en varios sitios, una pista también puede elegir otro distinto del que elegiría HoDoKu, así que los pasos que ves no siempre suman la dificultad. Con la unicidad desactivada en Ajustes, tus pistas evitan las técnicas de unicidad; la dificultad sigue siendo la de HoDoKu, la misma para todos."
       },
       {
         "title": "Más adelante, una dificultad propia",

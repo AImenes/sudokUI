@@ -118,7 +118,7 @@ test.describe('Settings in parts', () => {
             const words = row.querySelector('.setting-text');
             const name = (row.querySelector('.setting-text span') ?? row.closest('.setting-card')!.querySelector('h4'))!.textContent;
             const controls = [...row.querySelectorAll('button, input, select, output')];
-            const choices = row.querySelector('.segmented');
+            const choices = row.querySelector('.segmented, .corner-choice');
             // the words as wide as they would be on one line, or half the card, whichever is less: short words are not squeezed words
             let natural = 0;
             if (words instanceof HTMLElement) {

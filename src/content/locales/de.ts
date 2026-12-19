@@ -826,7 +826,7 @@ const de: LearnLocale = {
       },
       {
         "title": "Nicht der Weg deiner Hinweise",
-        "text": "Hinweise, Schritte und Üben nutzen den eigenen Löser von sudokUI, der Techniken kennt, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair und 3D Medusa, und der durch dasselbe Sudoku einen kürzeren oder leichteren Weg nehmen kann. Die Schritte, die du siehst, ergeben deshalb nicht immer die Bewertung. Mit ausgeschalteter Eindeutigkeit in den Einstellungen meiden deine Hinweise diese Techniken; die Bewertung bleibt die von HoDoKu, für alle gleich."
+        "text": "Standardmäßig nutzen Hinweise und Schritte zuerst die Techniken von HoDoKu und greifen nur dort, wo diese nichts finden, zu den Techniken, die der eigene Löser von sudokUI kennt und HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair und 3D Medusa. In den Einstellungen können sie stattdessen alle Techniken von sudokUI nutzen, wie es Üben und Analyse immer tun. Wo eine Technik an mehreren Stellen greift, kann ein Hinweis auch eine andere Stelle wählen als HoDoKu, deshalb ergeben die Schritte, die du siehst, nicht immer die Bewertung. Mit ausgeschalteter Eindeutigkeit in den Einstellungen meiden deine Hinweise die Eindeutigkeitstechniken; die Bewertung bleibt die von HoDoKu, für alle gleich."
       },
       {
         "title": "Später eine eigene Bewertung",

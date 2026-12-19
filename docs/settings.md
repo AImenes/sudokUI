@@ -99,20 +99,23 @@ phone) go on to a second line where the card is narrower.
 
 A row whose choices are many or long puts them under its words at every
 width: the theme, the language, the board's typeface and "Hints and Steps
-use" (`.choice-row`, as the theme row already did). On a wide screen these
+use" (`.choice-row`, as the theme row already did), and Corner marks with
+its three drawings (`.corner-row`). On a wide screen these
 rows used to set their choices beside their words, so the words were
 squeezed to a word a line, the five languages ran past the card's edge,
 and the two long choices of "Hints and Steps use" were squeezed to a
 letter a line. The owner saw the language row; screenshots for the merge
 showed the rest. The two short choices of "Candidates go in" still sit
-beside their words. The long choices are one to a line, at most 340 px
+beside their words. The long choices are one to a line, at most 260 px
 wide on a wide screen and the card's width on a phone.
 
 ## Tests
 
 - `tests/settingsGroups.test.ts`: the parts, their order and each part's
   rows by label; every row the dialog had on main before the sorting
-  (c8e9513) still there exactly once, and no other; the rows that show on
+  (c8e9513) still there exactly once (Corner marks keep their place as its
+  successor, Corner marks), with the added Hints and Steps use, and no
+  other; the rows that show on
   a condition showing on it, right after the row they belong to; every row
   and heading inside a card, each card a group named by its own heading;
   the privacy link last in Data and Privacy, and that card last; the

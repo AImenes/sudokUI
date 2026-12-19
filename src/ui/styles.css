@@ -6671,8 +6671,8 @@ html:not([lang='en']) .copy-btn {
   flex: 1 0 auto;
 }
 .setting-row.choice-row .segmented.choices {
+  /* (at most 260 px on a wide screen, the card's width on a phone: below) */
   width: 100%;
-  max-width: 340px;
 }
 
 /* two choices too long to stand side by side in every language (Hints and

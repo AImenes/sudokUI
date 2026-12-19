@@ -6,7 +6,7 @@
 // with its path, its head and where its walk number goes. Each board paints
 // the result in its own colours.
 //
-// The rules, in HoDoKu's spirit and with its legacy flaws fixed:
+// The rules, in the spirit of HoDoKu's drawings, with what we changed noted:
 // - an arrow is straight, from just outside its start mark to just outside
 //   its target, with a head at the target only (G9);
 // - it bends only when another mark of the same hint lies on its line, into

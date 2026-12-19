@@ -724,7 +724,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "Ikke stien hintene går",
-        "text": "Hint, Steg og øving bruker sudokUIs egen løser, som kjenner teknikker HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa, og som kan finne en kortere eller lettere vei gjennom den samme oppgaven. Stegene du ser, summerer seg derfor ikke alltid til vanskelighetsgraden. Med entydighet slått av i Innstillinger unngår hintene dine disse teknikkene; vanskelighetsgraden er fortsatt HoDoKus, den samme for alle spillere."
+        "text": "Som standard tar hint og Steg HoDoKus teknikker først, og går bare der de ikke finner noe videre til teknikkene sudokUIs egen løser kjenner og HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa. I Innstillinger kan de bruke alle sudokUIs teknikker i stedet, slik øving og Skann alltid gjør. Der en teknikk passer flere steder, kan et hint også velge et annet sted enn HoDoKu ville, så stegene du ser, summerer seg ikke alltid til vanskelighetsgraden. Med entydighet slått av i Innstillinger unngår hintene dine entydighetsteknikkene; vanskelighetsgraden er fortsatt HoDoKus, den samme for alle spillere."
       },
       {
         "title": "En egen vanskelighetsgrad, senere",

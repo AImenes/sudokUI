@@ -20,7 +20,7 @@ export const RATING_POINTS: { title: string; text: string }[] = [
   },
   {
     title: 'Not the path of your hints',
-    text: 'Hints, Steps and practice use sudokUI’s own solver, which knows techniques HoDoKu does not, such as WXYZ-Wing, Chute Remote Pair and 3D Medusa, and may take a shorter or easier way through the same puzzle. So the steps you see do not always add up to the rating. With uniqueness off in Settings, your hints avoid those techniques; the rating stays HoDoKu’s, the same for every player.'
+    text: 'By default, hints and Steps take HoDoKu’s techniques first, and turn only where those find nothing to the techniques sudokUI’s own solver knows and HoDoKu does not, such as WXYZ-Wing, Chute Remote Pair and 3D Medusa. In Settings they can use all of sudokUI’s techniques instead, as practice and Scan always do. Where a technique applies in several places, a hint may also pick another one than HoDoKu would, so the steps you see do not always add up to the rating. With uniqueness off in Settings, your hints avoid the uniqueness techniques; the rating stays HoDoKu’s, the same for every player.'
   },
   {
     title: 'A rating of our own, later',
