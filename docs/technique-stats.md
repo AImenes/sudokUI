@@ -321,7 +321,7 @@ the technique's name, which opens its guide, then its state:
 
 | When | English | Norsk | Español | Next puzzle |
 | --- | --- | --- | --- | --- |
-| Not found | find any one | finn én, uansett hvilken | basta con uno | quiet |
+| Not found | find any one | én er nok | basta con uno | quiet |
 | A hint played the technique | a hint played it | et hint spilte den | lo jugó una pista | filled |
 | Solved without a find | not found | ikke funnet | no encontrado | filled |
 | Found | ✓ found | ✓ funnet | ✓ encontrado | filled |

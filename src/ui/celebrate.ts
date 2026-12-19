@@ -1,22 +1,27 @@
-/**
- * The win screen's show (src/ui/Fireworks.tsx, behind the victory dialog):
- * Regular has three volleys of confetti, falling paper and nine rockets.
- * Smoothened has one small volley and three bursts to either side. The owner's asking
- * of 17 November 2026: "when one finishes a puzzle, can you make the
- * celebration more crazy?", with a setting to switch it off (settings.ts,
- * celebrate).
- *
- * One canvas, drawn by hand: no library, nothing fetched, nothing stored.
- * It ends by itself about six seconds in, clears the canvas and asks for
- * no more frames. It never runs under prefers-reduced-motion (Fireworks.tsx
- * does not start it and the stylesheet hides the canvas).
- */
+import type { Level } from '../engine/ratings';
 
-/** how long new pieces are made, in seconds; the last ones fall for a little after */
-export const SHOW_SECONDS = 4;
-/** when the corners fire and when a rocket leaves, in seconds from the start */
-export const VOLLEYS_AT = [0, 0.9, 2.2];
-export const ROCKETS_AT = [0.15, 0.6, 1.05, 1.5, 2.0, 2.5, 3.0, 3.5, 3.9];
+// One canvas behind the card, with a finite score for each of the five
+// published levels. Cues specify seconds from the win and a horizontal
+// position. Matching times form a fan. Later pairs form a second wave.
+type Cue = readonly [time: number, x: number];
+const flights: Record<Level, readonly Cue[]> = {
+  Easy: [[0, 0.50]],
+  Medium: [[0, 0.21], [0.38, 0.79]],
+  Hard: [[0, 0.16], [0, 0.84], [0.28, 0.50]],
+  Unfair: [[0, 0.50], [0.23, 0.18], [0.23, 0.82], [0.86, 0.30], [0.86, 0.70]],
+  Extreme: [[0, 0.16], [0.15, 0.84], [0.50, 0.30], [0.65, 0.70], [1.20, 0.12], [1.20, 0.88], [1.38, 0.50]]
+};
+
+export function showPlan(level: Level, smooth: boolean) {
+  const launches = flights[level];
+  const finale = level === 'Extreme';
+  const trails = finale || level === 'Unfair';
+  const volleys = smooth ? (trails ? [0] : []) :
+    finale ? [0, 0.64, 1.38] : trails ? [0, 0.86] : level === 'Easy' ? [] : [0];
+  const rainUntil = smooth || !trails ? 0 : finale ? 1.55 : 0.92;
+  return { launches, volleys, trails, rainUntil };
+}
+
 /** no piece lives longer than this, so the show always ends */
 export const BIT_SECONDS = 6;
 
@@ -40,9 +45,6 @@ interface Bit {
   kind: number;
   x: number;
   y: number;
-  /** where it was a frame ago: a spark and a rocket draw a line from there */
-  px: number;
-  py: number;
   vx: number;
   vy: number;
   age: number;
@@ -64,7 +66,7 @@ export interface Show {
 const ended: Show = { stop() {}, running: () => false };
 
 /** starts the show on a canvas that fills what it should cover; `random` is Math.random unless a test says otherwise */
-export function startShow(canvas: HTMLCanvasElement, palette: string[], random: () => number = Math.random, smooth = false): Show {
+export function startShow(canvas: HTMLCanvasElement, palette: string[], random: () => number = Math.random, smooth = false, level: Level = 'Extreme'): Show {
   let ctx: CanvasRenderingContext2D | null = null;
   try {
     ctx = canvas.getContext('2d');
@@ -95,17 +97,16 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
   const crowd = Math.min(1, Math.max(0.45, (w * h) / (900 * 700)));
   // how hard things are thrown, by the height they have to cross
   const reach = Math.sqrt(h / 700);
-  // Three compact bursts at the margins. Regular keeps the full show.
-  const volleysAt = smooth ? [0] : VOLLEYS_AT;
-  const rocketsAt = smooth ? [0, 0.48, 1.05] : ROCKETS_AT;
-  const duration = smooth ? 1.2 : SHOW_SECONDS;
+  const { launches, volleys: volleysAt, trails, rainUntil } = showPlan(level, smooth);
+  const easy = level === 'Easy';
+  const gold = '#f2c776';
+  // Keep the flight time similar on a phone and a tall desktop.
+  const gravity = 2 * h / (0.66 * 0.66);
   const bits: Bit[] = [];
   const bit = (kind: number, x: number, y: number, vx: number, vy: number, life: number, size: number, color: string): Bit => ({
     kind,
     x,
     y,
-    px: x,
-    py: y,
     vx,
     vy,
     age: 0,
@@ -129,23 +130,28 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
     }
   };
 
-  /** a rocket from the floor to a peak in the upper half */
-  const rocket = () => {
-    const peak = (smooth ? between(0.08, w < 700 ? 0.14 : 0.37) : between(0.14, 0.45)) * h;
-    const side = smooth ? between(0.11, 0.24) : 0;
-    const x = smooth ? (rockets % 2 ? 1 - side : side) : between(0.15, 0.85);
-    const vy = -Math.sqrt(2 * 600 * (h - peak));
-    bits.push(bit(ROCKET, x * w, h, smooth ? between(-18, 18) : between(-30, 30), vy, -vy / 600, smooth ? 1.5 : 3, pick()));
+  // Stagger heights around the card. On narrow screens most of the
+  // free space is above it, so even the outer pair burst near the top.
+  const rocket = (target: number) => {
+    const side = Math.abs(0.5 - target) * 2;
+    const peak = h * (0.085 + side * (w < 740 ? 0.055 : 0.23));
+    const vy = -Math.sqrt(2 * gravity * (h - peak));
+    const life = -vy / gravity;
+    const start = w * (0.5 + (target - 0.5) * 0.62);
+    const vx = (w * target - start) / life;
+    bits.push(bit(ROCKET, start, h, vx, vy, life, smooth ? 1.8 : 3, easy ? gold : pick()));
   };
 
-  /** a rocket's burst: sparks of one colour, with a few of a second */
   const burst = (x: number, y: number, color: string) => {
-    const other = pick();
-    const n = Math.round(72 * crowd);
+    const other = easy ? '#fff1c8' : pick();
+    const n = Math.round((smooth ? 56 : 72) * crowd);
+    const radius = Math.min(1.3, Math.max(0.68, Math.min(w, h) / 700));
     for (let i = 0; i < n; i++) {
-      const angle = smooth ? (i + random() * 0.45) * 2 * Math.PI / n : between(0, Math.PI * 2);
-      const speed = (smooth ? between(130, 300) : between(110, 430)) * Math.max(0.75, reach);
-      bits.push(bit(SPARK, x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, between(0.9, 1.5), smooth ? between(1, 2.1) : between(2.2, 3.6), i % 5 === 0 ? other : color));
+      const angle = (i + random() * (smooth ? 0.45 : 0.9)) * 2 * Math.PI / n;
+      const speed = (smooth ? between(150, 305) : between(140, 430)) * radius * (easy ? 0.8 : 1);
+      const life = trails && i % 3 === 0 ? between(1.35, 1.65) : between(0.78, 1.15);
+      bits.push(bit(SPARK, x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, life,
+        smooth ? between(1.25, 2.25) : between(2.2, 3.6), i % 5 === 0 ? other : color));
     }
   };
 
@@ -177,11 +183,11 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
       volley();
       volleys++;
     }
-    while (rockets < rocketsAt.length && t >= rocketsAt[rockets]) {
-      rocket();
+    while (rockets < launches.length && t >= launches[rockets][0]) {
+      rocket(launches[rockets][1]);
       rockets++;
     }
-    if (!smooth && t < duration) {
+    if (t < rainUntil) {
       rain += 60 * crowd * dt;
       while (rain >= 1) {
         rain--;
@@ -193,8 +199,6 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
     for (let i = bits.length - 1; i >= 0; i--) {
       const b = bits[i];
       b.age += dt;
-      b.px = b.x;
-      b.py = b.y;
       if (b.kind === CONFETTI) {
         b.vy += 900 * dt;
         b.vx *= 1 - Math.min(1, 1.2 * dt);
@@ -205,7 +209,9 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
         b.vx *= 1 - Math.min(1, 1.6 * dt);
         b.vy *= 1 - Math.min(1, 1.6 * dt);
       } else {
-        b.vy += 600 * dt;
+        // Integrate the launch arc at the midpoint of each interval.
+        b.y -= 0.5 * gravity * dt * dt;
+        b.vy += gravity * dt;
       }
       b.x += b.vx * dt;
       b.y += b.vy * dt;
@@ -228,14 +234,16 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
         g.lineWidth = b.size;
         g.lineCap = 'round';
         g.beginPath();
-        g.moveTo(b.px, b.py);
+        // Anchor streak length to velocity, so it also reads at 120 Hz.
+        const tail = b.kind === ROCKET ? 0.045 : trails ? 0.065 : 0.035;
+        g.moveTo(b.x - b.vx * tail, b.y - b.vy * tail);
         g.lineTo(b.x, b.y);
         g.stroke();
       }
     }
     g.globalAlpha = 1;
 
-    if (t >= duration && rockets >= rocketsAt.length && bits.length === 0) {
+    if (t >= rainUntil && rockets >= launches.length && volleys >= volleysAt.length && bits.length === 0) {
       stop();
       return;
     }

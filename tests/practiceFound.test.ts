@@ -1044,7 +1044,7 @@ describe('the words', () => {
     const goal = 'find any one||the goal of a practice puzzle';
     const source = (await import('node:fs')).readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8');
     for (const key of [goal, 'found, {n} times||the technique being practised']) expect(source).toContain(`'${key}'`);
-    expect(ui.nb[goal]).toBe('finn én, uansett hvilken');
+    expect(ui.nb[goal]).toBe('én er nok');
     expect(ui.es[goal]).toBe('basta con uno');
     for (const words of [ui.nb[goal], ui.es[goal]]) expect(words).not.toMatch(/\b(alle|todos|todas|den ene|el único)\b/i);
   });

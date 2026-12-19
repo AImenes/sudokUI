@@ -334,7 +334,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         />
         <Toggle
           label={t('Celebrate a solved puzzle')}
-          hint={t('Fireworks and confetti on the win screen. Off, it opens quietly.')}
+          hint={t('Fireworks build with difficulty, from one gold burst to a finale on Extreme. Turn this off for a quiet finish.')}
           value={s.celebrate}
           onChange={(v) => s.set({ celebrate: v })}
         />

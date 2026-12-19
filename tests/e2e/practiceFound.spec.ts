@@ -205,7 +205,7 @@ const WORDS = [
   },
   {
     path: '/nb/',
-    goal: 'finn én, uansett hvilken',
+    goal: 'én er nok',
     found: 'funnet',
     once: 'funnet',
     times: (n: number) => `funnet, ${n} ganger`,

@@ -2444,8 +2444,8 @@ export function VictoryDialog({
 
   return (
     <div className="modal-backdrop solved-backdrop">
-      {celebrate && <Fireworks key={replay} smooth={smooth} />}
-      {celebrate && !smooth && (
+      {celebrate && <Fireworks key={replay} smooth={smooth} level={shown.level} />}
+      {celebrate && !smooth && (shown.level === 'Unfair' || shown.level === 'Extreme') && (
         <div className="confetti" key={`paper-${replay}`} aria-hidden="true">
           {Array.from({ length: 24 }, (_, i) => (
             <i key={i} style={{ '--n': i } as React.CSSProperties} />
@@ -2470,7 +2470,7 @@ export function VictoryDialog({
             <path fill="currentColor" d="M12 3Q13 11 21 12 13 13 12 21 11 13 3 12 11 11 12 3ZM51 41Q52 48 59 49 52 50 51 57 50 50 43 49 50 48 51 41Z" />
           </svg>
         )}
-        <h3>{t('Solved!')}{!smooth && ' 🎉'}</h3>
+        <h3>{t('Solved!')}{celebrate && !smooth && ' 🎉'}</h3>
         <p className="solve-result" data-untimed={why || undefined}>
           {rich(softHyphens(t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score })), {
             time: <strong>{mm}:{ss}</strong>

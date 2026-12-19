@@ -65,10 +65,34 @@ normal weight. Rounded includes Nunito as a fallback.
 The wordmark keeps its own lettering. Logo changes affect the page and
 the tab. The installed launcher keeps its Charcoal artwork.
 
+## Celebrations
+
+In Appearance, **Celebrate a solved puzzle** switches fireworks, confetti,
+motion, vibration and replay on or off together. The device’s reduced motion
+preference also switches them off. When enabled, the level on the result
+determines the pattern, including for hidden difficulties once revealed.
+
+| Level | Fireworks |
+| --- | --- |
+| Easy | A single gold burst |
+| Medium | A pair in succession |
+| Hard | A fan of three |
+| Unfair | Two waves of trailing sparks |
+| Extreme | Seven bursts with a three-part finale |
+
+Smoothened uses smaller sparks and a quieter palette. The finish card and
+all its controls work throughout the animation.
+
 ## Project links
 
-Settings opens with Send feedback, GitHub Issues (public), Privacy and
-Why sudokUI. The Android tester invitation still follows its existing
+In a browser tab on iPhone or iPad, **Add to Home Screen** opens a short
+Safari guide in Settings and Help. Installed apps hide this guide.
+
+**Guides and tools** opens the public technique index in the current
+language. The sun or moon in the page header changes the reading theme.
+Choosing Match device removes the saved preference. Other links include
+Why sudokUI, Send feedback, Privacy, GitHub Issues and Star on GitHub.
+The star opens the repository. The Android tester invitation follows its existing
 eligibility and expiry rules. Find it near the end of Settings.
 
 The version and short commit hash appear together in Settings and at the

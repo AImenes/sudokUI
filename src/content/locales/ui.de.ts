@@ -117,7 +117,7 @@ const ui: Dictionary = {
   "Language": "Sprache",
   "Show timer": "Timer anzeigen",
   "Celebrate a solved puzzle": "Gelöstes Sudoku feiern",
-  "Fireworks and confetti on the win screen. Off, it opens quietly.": "Feuerwerk und Konfetti auf dem Siegesbildschirm. Ausgeschaltet öffnet er sich ruhig.",
+  "Fireworks build with difficulty, from one gold burst to a finale on Extreme. Turn this off for a quiet finish.": "Das Feuerwerk wächst mit der Schwierigkeit, von einem goldenen Funkenregen bis zum Finale auf Extrem. Schalte es für einen ruhigen Abschluss aus.",
   "Learn": "Lernen",
   "Theory": "Theorie",
   "Techniques": "Techniken",

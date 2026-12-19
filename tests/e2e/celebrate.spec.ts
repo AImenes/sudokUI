@@ -49,6 +49,7 @@ test('a solved puzzle is celebrated: the show plays behind the dialog, whose but
   await expect(win).toHaveClass(/\bparty\b/);
   const canvas = page.locator('canvas.fireworks');
   await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute('data-level', 'Easy');
   // the canvas covers the page and takes no click
   const size = await canvas.evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight, view: [innerWidth, innerHeight], events: getComputedStyle(c).pointerEvents }));
   expect([size.w, size.h]).toEqual(size.view);

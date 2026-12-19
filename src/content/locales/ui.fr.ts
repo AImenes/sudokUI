@@ -117,7 +117,7 @@ const ui: Dictionary = {
   "Language": "Langue",
   "Show timer": "Afficher le chrono",
   "Celebrate a solved puzzle": "Fêter une grille résolue",
-  "Fireworks and confetti on the win screen. Off, it opens quietly.": "Feux d’artifice et confettis sur l’écran de victoire. Désactivé, il s’ouvre sobrement.",
+  "Fireworks build with difficulty, from one gold burst to a finale on Extreme. Turn this off for a quiet finish.": "Le feu d’artifice grandit avec la difficulté, d’une gerbe dorée au bouquet final en mode Extrême. Désactivez cette option pour finir dans le calme.",
   "Learn": "Apprendre",
   "Theory": "Théorie",
   "Techniques": "Techniques",

@@ -5686,7 +5686,7 @@ textarea {
   height: 12px;
   background: hsl(calc(var(--n) * 60), 85%, 62%);
   opacity: 0;
-  animation: confetti-fall 3.2s ease-in calc(var(--n) * 0.09s) 2;
+  animation: confetti-fall 2.1s ease-in calc(var(--n) * 0.055s) 1;
 }
 
 @keyframes confetti-fall {
