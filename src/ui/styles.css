@@ -2819,37 +2819,26 @@ html .assist-zone .zone-note.gone {
 }
 
 /* a press whose puzzle the worker is rating (Import's Load, Check & play
-   on a puzzle typed in): busy, a ring turning after its words, and a
-   second press does nothing (Dialogs.tsx, App.tsx). The button keeps its
-   place and its size, and the focus */
+   on a puzzle typed in): busy, the button breathing, and a second press
+   does nothing (Dialogs.tsx, App.tsx). Nothing about it takes room: the
+   button keeps its place, its size and its words' lines (a ring after the
+   words wrapped them on a phone zoomed to 160 px, and moved what stands
+   under Load), and the focus */
 button.busy {
   cursor: progress;
+  animation: busy-breathe 0.9s ease-in-out infinite alternate;
 }
 
-button.busy::after {
-  content: '';
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.5em;
-  vertical-align: -0.1em;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: busy-turn 0.8s linear infinite;
-}
-
-@keyframes busy-turn {
+@keyframes busy-breathe {
   to {
-    transform: rotate(360deg);
+    opacity: 0.55;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button.busy::after {
+  button.busy {
     animation: none;
-    border-right-color: currentColor;
-    opacity: 0.5;
+    opacity: 0.7;
   }
 }
 

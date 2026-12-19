@@ -201,8 +201,9 @@ the worker a moment before, was thrown away.
 - **The game already on the board** goes on where it was left before
   anything is rated (until 1.2.1 it was rated first, a second and more for
   nothing), and again after, as the wait may have changed what is kept.
-- **The wait.** Load shows it is busy (a ring after its words, and
-  `aria-busy`) and a second press does nothing. The page paints and takes
+- **The wait.** Load shows it is busy (it breathes, fading and back,
+  still where reduced motion is asked, and `aria-busy`; nothing about it
+  takes room, so its words keep their lines) and a second press does nothing. The page paints and takes
   touches meanwhile. A new text in the box, the dialog closed, another
   game on the board, another address or the play gone drop the press:
   nothing opens and nothing is said, late answers and refusals included.
