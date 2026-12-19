@@ -1,7 +1,7 @@
 /**
  * The win screen's show in a real browser (the owner's asking of 17
- * November 2026): fireworks and confetti on a canvas over the dialog,
- * which springs in, with every button under it still working; Settings'
+ * November 2026): fireworks and confetti behind the dialog,
+ * with every button still working; Settings'
  * "Celebrate a solved puzzle" takes all of it away, and so does a device
  * that asks for less motion.
  */
@@ -40,7 +40,7 @@ const painted = (page: Page) =>
     return n;
   });
 
-test('a solved puzzle is celebrated: the show plays over the dialog, whose buttons still work, and then ends', async ({ page }) => {
+test('a solved puzzle is celebrated: the show plays behind the dialog, whose buttons still work, and then ends', async ({ page }) => {
   await open(page);
   await solveBoard(page);
   const win = page.getByRole('dialog', { name: 'Puzzle solved' });
@@ -56,7 +56,14 @@ test('a solved puzzle is celebrated: the show plays over the dialog, whose butto
   await expect.poll(() => painted(page), { timeout: 5000 }).toBeGreaterThan(500);
   // and it ends by itself, the canvas clear again
   await expect.poll(() => painted(page), { timeout: 15000 }).toBe(0);
-  // a button under the canvas works
+  await win.getByRole('button', { name: 'Replay fireworks' }).click();
+  await expect.poll(() => painted(page), { timeout: 5000 }).toBeGreaterThan(500);
+  await expect(win).toHaveCSS('z-index', '1');
+  await expect(canvas).toHaveCSS('z-index', 'auto');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(canvas).toHaveCount(0);
+  await expect(win.getByRole('button', { name: 'Replay fireworks' })).toHaveCount(0);
+  // The dialog keeps working after a mid-show settings change.
   await win.getByRole('button', { name: 'Admire the grid' }).click();
   await expect(win).toBeHidden();
   await expect(canvas).toHaveCount(0);
@@ -81,6 +88,7 @@ test('Settings can switch the celebration off: the win screen then opens with no
   await expect(win).not.toHaveClass(/\bparty\b/);
   await expect(page.locator('canvas.fireworks')).toHaveCount(0);
   await expect(page.locator('.confetti')).toHaveCount(0);
+  await expect(win.getByRole('button', { name: 'Replay fireworks' })).toHaveCount(0);
 });
 
 test('a device that asks for less motion gets no show: the canvas is hidden and nothing is drawn on it', async ({ page }) => {
@@ -93,4 +101,29 @@ test('a device that asks for less motion gets no show: the canvas is hidden and 
   expect(await win.evaluate((d) => getComputedStyle(d).animationName)).toBe('none');
   await page.waitForTimeout(600);
   expect(await painted(page)).toBeLessThanOrEqual(0);
+});
+
+test.describe('completion on a small touch screen', () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
+  test('the entire close target stays inside the dialog and details are optional', async ({ page }) => {
+    await open(page);
+    await solveBoard(page);
+    const win = page.getByRole('dialog', { name: 'Puzzle solved' });
+    await expect(win).toBeVisible();
+    const close = win.locator('.close-btn');
+    const box = (await win.boundingBox())!;
+    const target = (await close.boundingBox())!;
+    expect(target.x + target.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(target.y).toBeGreaterThanOrEqual(box.y);
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+    expect(await win.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    const moves = win.locator('.solve-summary');
+    await expect(moves).toBeHidden();
+    await win.locator('.solve-details summary').tap();
+    await expect(moves).toBeVisible();
+    await close.tap();
+    await expect(win).toHaveCount(0);
+  });
 });

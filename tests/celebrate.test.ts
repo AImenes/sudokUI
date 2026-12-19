@@ -122,3 +122,21 @@ describe('the win screen’s show', () => {
     expect(paletteOf('light')).toEqual(paletteOf(undefined));
   });
 });
+
+it('uses a short, lighter show on Smoothened Charcoal and stops asking for frames', () => {
+  const f = frames();
+  const { canvas, drawn } = fakeCanvas();
+  const palette = paletteOf('charcoal', true);
+  const show = startShow(canvas, palette, seeded(), true);
+  f.run(0);
+  expect(drawn.rects).toBe(40);
+  const firstFrame = drawn.rects;
+  f.run(16);
+  expect(drawn.rects - firstFrame).toBe(40);
+  for (let frame = 2; frame <= 300 && show.running(); frame++) f.run(frame * 1000 / 60);
+  expect(drawn.lines).toBeGreaterThan(50);
+  expect(drawn.colors.has('#f2c776')).toBe(true);
+  expect([...drawn.colors].every(colour => palette.includes(colour))).toBe(true);
+  expect(show.running()).toBe(false);
+  expect(f.pending()).toBe(false);
+});

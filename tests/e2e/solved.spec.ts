@@ -246,6 +246,8 @@ test.describe('a solved game', () => {
     const result = await dialog.locator('p').first().innerText();
     // the moves of the player's own, once every one has been credited:
     // each digit typed is one
+    await dialog.locator('.solve-details summary').click();
+    await expect(dialog.locator('.solve-summary')).toBeVisible();
     const moves = await settled(dialog.locator('.solve-summary'));
     expect(moves).toMatch(new RegExp(`^${empties(daily.puzzle).length} moves of your own`));
     await dialog.getByRole('button', { name: 'Admire the grid' }).click();
@@ -285,6 +287,7 @@ test.describe('a solved game', () => {
     await solveBoard(page, EASY);
     const dialog = winScreen(page);
     await expect(dialog).toBeVisible();
+    await dialog.locator('.solve-details summary').click();
     const line = dialog.locator('.solve-summary');
     const moves = empties(EASY).length;
     await expect.poll(() => credits.held(page)).toBe(moves);
@@ -296,6 +299,7 @@ test.describe('a solved game', () => {
     // the last two come in after the win: the line counts every move
     await credits.release(page, 2);
     await expect(line).toHaveText(new RegExp(`^${moves} moves of your own`));
+    await expect(line).toBeVisible();
     const whole = await line.innerText();
     // the board back in play by a Steps jump and solved again: its moves are no new work
     await dialog.getByRole('button', { name: 'Admire the grid' }).click();

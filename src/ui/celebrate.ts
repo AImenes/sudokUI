@@ -1,7 +1,7 @@
 /**
- * The win screen's show (src/ui/Fireworks.tsx, over the victory dialog):
- * confetti shot from both lower corners in three volleys, confetti raining
- * from the top, and nine rockets that rise and burst. The owner's asking
+ * The win screen's show (src/ui/Fireworks.tsx, behind the victory dialog):
+ * Regular has three volleys of confetti, falling paper and nine rockets.
+ * Smoothened has one small volley and three bursts to either side. The owner's asking
  * of 17 November 2026: "when one finishes a puzzle, can you make the
  * celebration more crazy?", with a setting to switch it off (settings.ts,
  * celebrate).
@@ -20,10 +20,15 @@ export const ROCKETS_AT = [0.15, 0.6, 1.05, 1.5, 2.0, 2.5, 3.0, 3.5, 3.9];
 /** no piece lives longer than this, so the show always ends */
 export const BIT_SECONDS = 6;
 
-/** the pieces' colours for a look: snow, candle gold, berries and spruce at Christmas, a rainbow otherwise */
-export function paletteOf(theme: string | undefined): string[] {
+/** Winter looks have their own palettes. Smoothened uses muted inks. */
+export function paletteOf(theme: string | undefined, smooth = false): string[] {
   if (theme === 'night') return ['#f5f2e9', '#e2bd83', '#9cbfcf', '#b7d5cb'];
   if (theme === 'christmas') return ['#e6eeea', '#f2c75c', '#d4455f', '#4fa37d'];
+  if (smooth) {
+    if (theme === 'rose') return ['#ffdbd8', '#ecb3c9', '#f5ce80', '#f4eef6'];
+    if (theme === 'light') return ['#fdedc7', '#9bc6bc', '#e3b56c', '#e6f1f1'];
+    return ['#f2c776', '#fff1c8', '#bfd1b8', '#e4e3dc'];
+  }
   return ['#ff5d6c', '#ffb02e', '#ffe14d', '#4fd08a', '#3fb6ff', '#8f7bff', '#ff7ad9'];
 }
 
@@ -59,7 +64,7 @@ export interface Show {
 const ended: Show = { stop() {}, running: () => false };
 
 /** starts the show on a canvas that fills what it should cover; `random` is Math.random unless a test says otherwise */
-export function startShow(canvas: HTMLCanvasElement, palette: string[], random: () => number = Math.random): Show {
+export function startShow(canvas: HTMLCanvasElement, palette: string[], random: () => number = Math.random, smooth = false): Show {
   let ctx: CanvasRenderingContext2D | null = null;
   try {
     ctx = canvas.getContext('2d');
@@ -90,6 +95,10 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
   const crowd = Math.min(1, Math.max(0.45, (w * h) / (900 * 700)));
   // how hard things are thrown, by the height they have to cross
   const reach = Math.sqrt(h / 700);
+  // Three compact bursts at the margins. Regular keeps the full show.
+  const volleysAt = smooth ? [0] : VOLLEYS_AT;
+  const rocketsAt = smooth ? [0, 0.48, 1.05] : ROCKETS_AT;
+  const duration = smooth ? 1.2 : SHOW_SECONDS;
   const bits: Bit[] = [];
   const bit = (kind: number, x: number, y: number, vx: number, vy: number, life: number, size: number, color: string): Bit => ({
     kind,
@@ -109,22 +118,24 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
 
   /** both lower corners fire up and inwards */
   const volley = () => {
-    const n = Math.round(70 * crowd);
+    const n = Math.round((smooth ? 20 : 70) * crowd);
     for (const side of [0, 1]) {
       for (let i = 0; i < n; i++) {
         const angle = between(0.87, 1.4); // 50 to 80 degrees up from the floor
         const speed = between(600, 1150) * reach;
         const vx = Math.cos(angle) * speed * (side ? -1 : 1);
-        bits.push(bit(CONFETTI, side ? w : 0, h, vx, -Math.sin(angle) * speed, BIT_SECONDS, between(6, 11), pick()));
+        bits.push(bit(CONFETTI, side ? w : 0, h, vx, -Math.sin(angle) * speed, BIT_SECONDS, smooth ? between(3, 6) : between(6, 11), pick()));
       }
     }
   };
 
   /** a rocket from the floor to a peak in the upper half */
   const rocket = () => {
-    const peak = between(0.14, 0.45) * h;
+    const peak = (smooth ? between(0.08, w < 700 ? 0.14 : 0.37) : between(0.14, 0.45)) * h;
+    const side = smooth ? between(0.11, 0.24) : 0;
+    const x = smooth ? (rockets % 2 ? 1 - side : side) : between(0.15, 0.85);
     const vy = -Math.sqrt(2 * 600 * (h - peak));
-    bits.push(bit(ROCKET, between(0.15, 0.85) * w, h, between(-30, 30), vy, -vy / 600, 3, pick()));
+    bits.push(bit(ROCKET, x * w, h, smooth ? between(-18, 18) : between(-30, 30), vy, -vy / 600, smooth ? 1.5 : 3, pick()));
   };
 
   /** a rocket's burst: sparks of one colour, with a few of a second */
@@ -132,9 +143,9 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
     const other = pick();
     const n = Math.round(72 * crowd);
     for (let i = 0; i < n; i++) {
-      const angle = between(0, Math.PI * 2);
-      const speed = between(110, 430) * Math.max(0.75, reach);
-      bits.push(bit(SPARK, x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, between(0.9, 1.5), between(2.2, 3.6), i % 5 === 0 ? other : color));
+      const angle = smooth ? (i + random() * 0.45) * 2 * Math.PI / n : between(0, Math.PI * 2);
+      const speed = (smooth ? between(130, 300) : between(110, 430)) * Math.max(0.75, reach);
+      bits.push(bit(SPARK, x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, between(0.9, 1.5), smooth ? between(1, 2.1) : between(2.2, 3.6), i % 5 === 0 ? other : color));
     }
   };
 
@@ -157,20 +168,20 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
 
   const tick = (now: number) => {
     if (!live) return;
-    // a tab left and come back to plays on from where it was, a frame at a time
+    // Cap a long frame so a burst cannot jump across the screen.
     const dt = last === null ? 0 : Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     t += dt;
 
-    while (volleys < VOLLEYS_AT.length && t >= VOLLEYS_AT[volleys]) {
+    while (volleys < volleysAt.length && t >= volleysAt[volleys]) {
       volley();
       volleys++;
     }
-    while (rockets < ROCKETS_AT.length && t >= ROCKETS_AT[rockets]) {
+    while (rockets < rocketsAt.length && t >= rocketsAt[rockets]) {
       rocket();
       rockets++;
     }
-    if (t < SHOW_SECONDS) {
+    if (!smooth && t < duration) {
       rain += 60 * crowd * dt;
       while (rain >= 1) {
         rain--;
@@ -224,7 +235,7 @@ export function startShow(canvas: HTMLCanvasElement, palette: string[], random: 
     }
     g.globalAlpha = 1;
 
-    if (t >= SHOW_SECONDS && rockets >= ROCKETS_AT.length && bits.length === 0) {
+    if (t >= duration && rockets >= rocketsAt.length && bits.length === 0) {
       stop();
       return;
     }

@@ -1,0 +1,86 @@
+/* The whole card sits above both layers of the celebration. */
+.solved-backdrop .victory {
+  --rule: var(--edge, #88899e59);
+  position: relative;
+  z-index: 1;
+  width: min(448px, calc(100vw - 24px));
+  max-height: calc(100% - 32px);
+  padding: 22px;
+  border: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  line-height: 1.45;
+}
+.victory .close-btn {
+  position: absolute;
+  margin: 0;
+  right: 6px;
+  top: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.solved-seal { display: block; width: 59px; margin: 0 auto 6px; color: var(--accent-text); }
+[data-theme="charcoal"] .victory :is(.solved-seal, .solve-clean) { color: #f2c776; }
+.victory h3 { padding: 0 26px; font-size: 30px; line-height: 1.16; letter-spacing: -.04em; }
+.victory > p { margin-block: 9px; text-wrap: pretty; }
+.victory .solve-result { font-size: 15px; font-weight: 500; }
+.solve-result strong { font-size: 1.32em; font-variant-numeric: tabular-nums; }
+.victory .solve-verdict { color: var(--muted); }
+.victory .solve-clean, .victory .solve-assisted { font-size: 14px; }
+.solve-details {
+  margin: 16px 0;
+  border-block: 1px solid var(--rule);
+  font-size: 14px;
+  text-align: left;
+}
+.solve-details summary { cursor: pointer; min-height: 44px; padding: 12px 2px; font-weight: 550; }
+.solve-details .solve-summary { margin: 0 2px 12px; line-height: 1.6; }
+.victory .win-main { margin-top: 16px; }
+.victory .win-main button {
+  flex: 1 1 120px;
+  min-height: 48px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 650;
+  padding-inline: 8px;
+}
+.victory .win-main button.ghost { border-color: var(--edge, #88899e80); }
+.win-more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  column-gap: 8px;
+  margin-top: 6px;
+}
+.win-more button {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 5px;
+  cursor: pointer;
+}
+.win-more button:last-child:nth-child(odd) { grid-column: 1/-1; }
+@media (hover: hover) {
+  .win-more button:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+.victory .count-note { border-top: 1px solid var(--rule); text-align: left; padding-top: 12px; }
+.victory .why-link { margin-bottom: 0; }
+[data-buttons="smooth"] .victory.party,
+[data-buttons="smooth"] .victory.party h3 { animation: none; }
+@media (max-width: 400px), (max-height: 670px) {
+  .solved-backdrop .victory { padding: 16px; max-height: calc(100% - 16px); }
+  .victory h3 { font-size: 26px; }
+  .solved-seal { width: 48px; }
+}
+@media (max-height: 450px) {
+  .solved-seal { display: none; }
+}
+@media (max-width: 300px) {
+  .win-more { grid-template-columns: minmax(0,1fr); }
+  .victory h3 { padding: 24px 0 0; }
+}

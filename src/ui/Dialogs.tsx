@@ -65,6 +65,7 @@ import { useShownRating } from '../state/playerRating';
 import { softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
+import { useMedia } from './useMedia';
 import type { Lang } from '../state/settings';
 
 /** what is being generated: a puzzle of a level or a narrower pick, or a technique's practice puzzle */
@@ -2114,7 +2115,10 @@ export function VictoryDialog({
   const elapsedMs = useGame((s) => s.elapsedMs);
   const autoCandidates = useGame((s) => s.autoCandidates);
   // fireworks and confetti, unless Settings switched them off (settings.ts, celebrate)
-  const celebrate = useSettings((s) => s.celebrate);
+  const smooth = useSettings((s) => s.buttonStyle === 'smooth');
+  const reduced = useMedia('(prefers-reduced-motion: reduce)');
+  const celebrate = useSettings((s) => s.celebrate) && !reduced;
+  const [replay, setReplay] = useState(0);
   // the solve's own: a Steps jump since switched them on (gameStore.ts, recordWin)
   const solvedAuto = useGame((s) => s.solvedAuto);
   const practiceFound = useGame((s) => s.practiceFound);
@@ -2320,9 +2324,10 @@ export function VictoryDialog({
   };
 
   return (
-    <div className="modal-backdrop">
-      {celebrate && (
-        <div className="confetti" aria-hidden="true">
+    <div className="modal-backdrop solved-backdrop">
+      {celebrate && <Fireworks key={replay} smooth={smooth} />}
+      {celebrate && !smooth && (
+        <div className="confetti" key={`paper-${replay}`} aria-hidden="true">
           {Array.from({ length: 24 }, (_, i) => (
             <i key={i} style={{ '--n': i } as React.CSSProperties} />
           ))}
@@ -2338,9 +2343,19 @@ export function VictoryDialog({
         aria-describedby={summaryId}
         onKeyDown={onTab}
       >
-        <h3>{t('Solved!')} 🎉</h3>
-        <p>
-          {softHyphens(summaryLine)}
+        <button className="close-btn" type="button" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
+        {smooth && (
+          <svg className="solved-seal" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="21" stroke="currentColor" strokeWidth="1.5" fill="none" />
+            <path d="M21 32l8 8 15-17" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <path fill="currentColor" d="M12 3Q13 11 21 12 13 13 12 21 11 13 3 12 11 11 12 3ZM51 41Q52 48 59 49 52 50 51 57 50 50 43 49 50 48 51 41Z" />
+          </svg>
+        )}
+        <h3>{t('Solved!')}{!smooth && ' 🎉'}</h3>
+        <p className="solve-result">
+          {rich(softHyphens(t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score })), {
+            time: <strong>{mm}:{ss}</strong>
+          })}
         </p>
         {/* what a screen reader says as the dialog opens: the same line,
             with the word whole rather than with its soft hyphens */}
@@ -2372,14 +2387,19 @@ export function VictoryDialog({
                   setting: t('Jump to the technique')
                 })
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
-            : `✨ ${t('Unassisted solve: no help, every mark your own')}`}
+            : t('Unassisted solve: no help, every mark your own')}
         </p>
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}
         {challengeLine && <p className={challengeBeaten ? 'solve-clean' : 'solve-assisted'}>{challengeLine}</p>}
-        {summary && (
-          <p className="solve-summary" title={t('Every move of your own is credited with the easiest technique that justifies it')}>
-            {summary}
-          </p>
+        {(summary || creditsDue) && (
+          <details className="solve-details">
+            <summary>{t('Solve details')}</summary>
+            {summary ? (
+              <p className="solve-summary" title={t('Every move of your own is credited with the easiest technique that justifies it')}>
+                {summary}
+              </p>
+            ) : <span role="status">{t('Loading…')}</span>}
+          </details>
         )}
         {band && band.solves > 1 && (
           <p className="solve-record">
@@ -2472,6 +2492,21 @@ export function VictoryDialog({
             )}
           </div>
         )}
+        <div className="hint-actions win-main">
+          <button className="ghost" onClick={onClose}>{t('Admire the grid')}</button>
+          <button onClick={onNewGame}>{t('New game')}</button>
+        </div>
+        <div className="win-more">
+          {info.practiceTech && onAnother && (
+            <button onClick={onAnother}>{t('Another {name}', { name: practiceName })}</button>
+          )}
+          {onDaily && !info.practiceTech && info.dailyKey !== today && !todaySolved && (
+            <button onClick={onDaily}>{t('Today’s daily')}</button>
+          )}
+          <button onClick={shareResult}>{copied ? t('Copied') : t('Challenge a friend')}</button>
+          {onRecord && <button onClick={onRecord}>{t('Your record')}</button>}
+          {celebrate && <button onClick={() => setReplay(n => n + 1)}>{t('Replay fireworks')}</button>}
+        </div>
         {askCount && !countPlays && (
           <p className="dialog-note count-note">
             {rich(
@@ -2492,22 +2527,6 @@ export function VictoryDialog({
             </a>
           </p>
         )}
-        <div className="hint-actions">
-          {info.practiceTech && onAnother && (
-            <button onClick={onAnother}>{t('Another {name}', { name: practiceName })}</button>
-          )}
-          {onDaily && !info.practiceTech && info.dailyKey !== today && !todaySolved && (
-            <button onClick={onDaily}>📅 {t('Today’s daily')}</button>
-          )}
-          <button onClick={onNewGame}>{t('New game')}</button>
-          <button onClick={shareResult}>{copied ? `✓ ${t('Copied')}` : `🔗 ${t('Challenge a friend')}`}</button>
-          {onRecord && (
-            <button className="ghost" onClick={onRecord}>
-              📈 {t('Your record')}
-            </button>
-          )}
-          <button className="ghost" onClick={onClose}>{t('Admire the grid')}</button>
-        </div>
         {onWhy && (
           <p className="dialog-note why-link">
             <button className="learn-link" onClick={onWhy}>
@@ -2516,8 +2535,6 @@ export function VictoryDialog({
           </p>
         )}
       </div>
-      {/* over the dialog, taking no click: the buttons under it work while the pieces fly */}
-      {celebrate && <Fireworks />}
     </div>
   );
 }

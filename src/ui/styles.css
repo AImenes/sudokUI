@@ -5645,7 +5645,7 @@ textarea {
 }
 
 /* the show over the win screen (src/ui/celebrate.ts): a canvas across the
-   backdrop, above the dialog, that takes no click; the dialog springs in
+   backdrop, behind the dialog, that takes no click; the dialog springs in
    and its heading rocks while it plays. Settings' "Celebrate a solved
    puzzle" takes all of it away, and so does prefers-reduced-motion */
 .fireworks {
