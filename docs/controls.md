@@ -10,7 +10,7 @@ place" among it, is in [pencil-marks.md](pencil-marks.md).
 
 Undo, Redo, Erase, Swap and Hide marks, on a phone and at a desk. Each
 button is its icon over one short word, as the menu row's (New, Learn,
-Import, Share, Restart) and the Assist box's (Hint, Check, Steps, Scan,
+Import, Share, Restart) and the Assist box's (Check, Hint, Scan, Steps,
 Chain) buttons are, and the row is a grid of equal columns with the gap
 those rows have, so the three rows of five stand in line, and on a touch
 screen the five modes above them too.

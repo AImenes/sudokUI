@@ -193,13 +193,13 @@ test.describe('desktop, 1280 x 800', () => {
       'Erase',
       'Swap',
       'Hide marks',
-      'Hint counts as help',
       'Check counts as help',
-      'Steps counts as help',
+      'Hint counts as help',
       'Scan counts as help',
+      'Steps counts as help',
       'Chain counts as help',
       'Auto candidates counts as help',
-      'Fill candidates counts as help'
+      'Fill once counts as help'
     ];
     const entries = await list.locator('.legend-entry').evaluateAll((all) =>
       all.map((e) => ({
@@ -211,7 +211,7 @@ test.describe('desktop, 1280 x 800', () => {
     );
     const listed = entries.filter((e) => WAS.includes(e.name));
     expect(listed.map((e) => e.name)).toEqual(WAS);
-    expect(listed.map((e) => e.icon)).toEqual(['', '↩', '↪', '⌫', '', '', '💡', '✓', '≡', '🔎', '⛓', '⌗', '✎']);
+    expect(listed.map((e) => e.icon)).toEqual(['', '↩', '↪', '⌫', '', '', '✓', '💡', '🔎', '≡', '⛓', '⌗', '✎']);
     for (const e of listed) expect(e.line.trim().length, e.name).toBeGreaterThan(20);
     const entry = (name: string) => list.locator('.legend-entry', { has: page.locator('.legend-name', { hasText: new RegExp(`^${name}$`) }) });
     await expect(entry('Undo').locator('dd')).toHaveText('Takes back your last action.');
@@ -587,7 +587,7 @@ test.describe('desktop, 1280 x 800', () => {
     );
     await open(page);
     const erase = page.locator('.action-row button', { hasText: 'Erase' });
-    const fill = page.getByRole('button', { name: 'Fill candidates', exact: true });
+    const fill = page.getByRole('button', { name: 'Fill once', exact: true });
     await expect(erase).toHaveAttribute('title', 'Erase value, then marks, then colours (Backspace) · W wipes everything');
     await page.getByRole('button', { name: /Auto candidates/ }).first().click();
     await page.getByRole('button', { name: 'Use Auto candidates' }).click();
@@ -1202,7 +1202,7 @@ test.describe('the position scan', () => {
     expect(jump.x + jump.width).toBeLessThanOrEqual(label.x + 1);
   });
 
-  test('the assist buttons stack their icon above the word', async ({ page }) => {
+  test('the logic buttons stack their icon above the word', async ({ page }) => {
     await open(page);
     const icon = (await page.locator('.assist-zone .btn-icon').first().boundingBox())!;
     const word = (await page.locator('.assist-zone .btn-icon + span').first().boundingBox())!;
@@ -2195,7 +2195,7 @@ test.describe('phone, 390 x 844', () => {
     await expect(help.getByRole('heading', { level: 4 }).first()).toHaveText('What the buttons do');
     // the row's five in a group of their own, named by where the row is, and all thirteen the "?" listed are there
     await expect(help.getByRole('group', { name: 'Under the number keys', exact: true }).locator('.legend-name')).toHaveText(['Undo', 'Redo', 'Erase', 'Swap', 'Hide marks']);
-    for (const name of ['Number keys', 'Undo', 'Redo', 'Erase', 'Swap', 'Hide marks', 'Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates'])
+    for (const name of ['Number keys', 'Undo', 'Redo', 'Erase', 'Swap', 'Hide marks', 'Check', 'Hint', 'Scan', 'Steps', 'Chain', 'Auto candidates', 'Fill once'])
       await expect(help.locator('.legend-name', { hasText: new RegExp(`^${name}$`) }), name).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);

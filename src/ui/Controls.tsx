@@ -292,13 +292,13 @@ export function Controls({
   // what each named assist runs once the question is answered; the keyboard
   // asks through the store (H for a hint), so the answer must find its action here
   const actions: Record<string, (() => void) | undefined> = {
-    Hint: requestHint,
     Check: check,
-    Steps: onShowSteps,
+    Hint: requestHint,
     Scan: onScan,
+    Steps: onShowSteps,
     Chain: startChain,
     'Auto candidates': onAutoToggle,
-    'Fill candidates': fillCandidates
+    'Fill once': fillCandidates
   };
   const use = (stopAsking: boolean) => {
     if (stopAsking) useSettings.getState().set({ confirmAssist: false });
@@ -592,26 +592,14 @@ export function Controls({
         <div className="assist-body" id="assist-buttons" hidden={folded}>
           <span className="row-sub">{t('Reveals logic')}</span>
           <div className="action-row">
-            <button onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
-              <span className="btn-icon" aria-hidden="true">💡</span>
-              <span>{t('Hint')}</span>
-            </button>
             <button onClick={guarded('Check', check)} title={t('Check values and candidate lists against the solution')}>
               <span className="btn-icon" aria-hidden="true">✓</span>
               <span>{t('Check')}</span>
             </button>
-            {onShowSteps && (
-              <button
-                onClick={guarded('Steps', onShowSteps)}
-                title={
-                  won
-                    ? t('Show every step of one complete solution and jump to any point')
-                    : t('Show every step of one complete solution and jump to any point. Counts as assistance')
-                }
-              >
-                <span className="btn-icon" aria-hidden="true">≡</span><span>{t('Steps')}</span>
-              </button>
-            )}
+            <button onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
+              <span className="btn-icon" aria-hidden="true">💡</span>
+              <span>{t('Hint')}</span>
+            </button>
             {onScan && (
               <button
                 onClick={guarded('Scan', onScan)}
@@ -624,6 +612,18 @@ export function Controls({
                 <span className="btn-icon" aria-hidden="true">🔎</span><span>{t('Scan')}</span>
               </button>
             )}
+            {onShowSteps && (
+              <button
+                onClick={guarded('Steps', onShowSteps)}
+                title={
+                  won
+                    ? t('Show every step of one complete solution and jump to any point')
+                    : t('Show every step of one complete solution and jump to any point. Counts as assistance')
+                }
+              >
+                <span className="btn-icon" aria-hidden="true">≡</span><span>{t('Steps')}</span>
+              </button>
+            )}
             <button
               onClick={guarded('Chain', startChain)}
               disabled={won}
@@ -634,7 +634,7 @@ export function Controls({
           </div>
 
           <span className="row-sub">{t('Writes marks for you')}</span>
-          <div className="action-row">
+          <div className="action-row candidate-row">
             <button
               className={autoCandidates ? 'toggled' : ''}
               aria-pressed={autoCandidates}
@@ -655,7 +655,8 @@ export function Controls({
               <span className="btn-icon" aria-hidden="true">⌗</span><span>{t('Auto candidates')}</span>
             </button>
             <button
-              onClick={guarded('Fill candidates', fillCandidates)}
+              className="fill-once"
+              onClick={guarded('Fill once', fillCandidates)}
               disabled={won}
               title={t(
                 autoCandidates
@@ -665,7 +666,7 @@ export function Controls({
                     : 'Fill centre marks with all candidates. With empty cells selected, only those are filled'
               )}
             >
-              <span className="btn-icon" aria-hidden="true">✎</span><span>{t('Fill candidates')}</span>
+              <span className="btn-icon" aria-hidden="true">✎</span><span>{t('Fill once')}</span>
             </button>
           </div>
         </div>

@@ -160,7 +160,7 @@ describe('the help opens on the controls', () => {
       ['Digit', 'Corner', 'Centre', 'Colour'],
       ['Number keys'],
       ['Undo', 'Redo', 'Erase', 'Swap', 'Hide marks'],
-      ['Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates']
+      ['Check', 'Hint', 'Scan', 'Steps', 'Chain', 'Auto candidates', 'Fill once']
     ]);
     // the legend comes before every part
     expect(html.indexOf('class="legend-group"')).toBeLessThan(html.indexOf('class="help-part"'));
@@ -210,13 +210,13 @@ describe('the help opens on the controls', () => {
         'Press it again and they are back.',
         'Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.'
       ],
-      Hint: ['Names the technique for the next step.', 'It shows the step itself only if you ask.'],
       Check: ['Marks wrong digits, and pencil marks that have lost the true digit.'],
-      Steps: ['Lists every step of one complete solution.', 'You can jump to any of them.'],
+      Hint: ['Names the technique for the next step.', 'It shows the step itself only if you ask.'],
       Scan: ['Lists every technique that works in this exact position, not only the easiest.'],
+      Steps: ['Lists every step of one complete solution.', 'You can jump to any of them.'],
       Chain: ['You build a chain on the board, candidate by candidate.', 'The engine checks each link and says what the chain proves.'],
       'Auto candidates': ['Works out the candidates of every cell and keeps them up to date as you play.'],
-      'Fill candidates': ['Writes every candidate into the empty cells as pencil marks, once.']
+      'Fill once': ['Writes every candidate into the empty cells as pencil marks, once.']
     });
     for (const e of entries) {
       // one line: a sentence, not a paragraph
@@ -225,7 +225,7 @@ describe('the help opens on the controls', () => {
       expect(e.opens, e.name).toBe(e.more.length > 0);
     }
     expect(entries.filter((e) => e.note !== null).map((e) => [e.name, e.note])).toEqual(
-      ['Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates'].map((n) => [n, 'counts as help'])
+      ['Check', 'Hint', 'Scan', 'Steps', 'Chain', 'Auto candidates', 'Fill once'].map((n) => [n, 'counts as help'])
     );
   });
 
@@ -257,8 +257,8 @@ describe('the help opens on the controls', () => {
     // a number key, and one whose nine are all placed: the dot is the key's own (styles.css, .num-btn.all-placed)
     expect(copy['Number keys']).toBe('<span class="num-btn">4</span><span class="num-btn all-placed">5</span>');
     // the rows' buttons: the icon over the word, the icon the button itself wears
-    const row = (kind: string, icon: string, word: string) =>
-      `<span class="copy-btn ${kind}"><span class="${kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'}">${icon}</span><span>${word}</span></span>`;
+    const row = (kind: string, icon: string, word: string, variant = '') =>
+      `<span class="copy-btn ${kind}${variant}"><span class="${kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'}">${icon}</span><span>${word}</span></span>`;
     expect(copy.Undo).toBe(row('edit', '↩', 'Undo'));
     expect(copy.Redo).toBe(row('edit', '↪', 'Redo'));
     expect(copy.Erase).toBe(row('edit', '⌫', 'Erase'));
@@ -266,13 +266,13 @@ describe('the help opens on the controls', () => {
     // Hide marks' button says Hide, under the eye
     expect(copy['Hide marks']).toMatch(/^<span class="copy-btn edit"><span class="edit-icon"><svg class="eye-icon".*<\/svg><\/span><span>Hide<\/span><\/span>$/);
     expect(BUTTONS.filter((b) => b.assist).map((b) => copy[b.name])).toEqual([
-      row('assist', '💡', 'Hint'),
       row('assist', '✓', 'Check'),
-      row('assist', '≡', 'Steps'),
+      row('assist', '💡', 'Hint'),
       row('assist', '🔎', 'Scan'),
+      row('assist', '≡', 'Steps'),
       row('assist', '⛓', 'Chain'),
-      row('assist', '⌗', 'Auto candidates'),
-      row('assist', '✎', 'Fill candidates')
+      row('assist', '⌗', 'Auto candidates', ' auto-candidates'),
+      row('assist', '✎', 'Fill once', ' fill-once')
     ]);
     expect(MENU.map((m) => copy[m.name])).toEqual([row('menu', '▦', 'New'), row('menu', '🎓', 'Learn'), row('menu', '⇅', 'Import'), row('menu', '🔗', 'Share'), row('menu', '↺', 'Restart')]);
   });
@@ -393,7 +393,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Colour paints cells from a nine-colour palette (a cell can hold several colours).'
     ]);
     expect(points.Candidates).toEqual([
-      'Fill writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).',
+      'Fill once writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).',
       "Auto computes and maintains candidates for you; when you turn it on, the eliminations in your candidate lists are kept (your centre marks, and corner marks in a cell without centre marks once your marks are declared complete; it asks, if you have not said), and pencil input strikes candidates through while it's active.",
       'Turning it off can hand the state back as marks, in the layer Fill uses (see Settings); otherwise its strikes go with it.',
       'New games start with Auto off, so switching it on is a per-game choice and the daily is a fair race.',
@@ -538,13 +538,13 @@ describe('the question before the first assist', () => {
   it('reads an assist’s line and the rest of it from the help’s list, as one text, in each language', () => {
     const en = makeTranslator('en', undefined);
     expect(BUTTONS.filter((b) => b.assist).map((b) => [b.name, textOf(en, b.name)])).toEqual([
-      ['Hint', 'Names the technique for the next step. It shows the step itself only if you ask.'],
       ['Check', 'Marks wrong digits, and pencil marks that have lost the true digit.'],
-      ['Steps', 'Lists every step of one complete solution. You can jump to any of them.'],
+      ['Hint', 'Names the technique for the next step. It shows the step itself only if you ask.'],
       ['Scan', 'Lists every technique that works in this exact position, not only the easiest.'],
+      ['Steps', 'Lists every step of one complete solution. You can jump to any of them.'],
       ['Chain', 'You build a chain on the board, candidate by candidate. The engine checks each link and says what the chain proves.'],
       ['Auto candidates', 'Works out the candidates of every cell and keeps them up to date as you play.'],
-      ['Fill candidates', 'Writes every candidate into the empty cells as pencil marks, once.']
+      ['Fill once', 'Writes every candidate into the empty cells as pencil marks, once.']
     ]);
     // the words as they were reviewed, a sentence each
     expect(nb['Names the technique for the next step.'] + ' ' + nb['It shows the step itself only if you ask.']).toBe('Nevner teknikken for neste steg. Selve steget vises bare hvis du ber om det.');

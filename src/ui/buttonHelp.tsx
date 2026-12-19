@@ -158,10 +158,10 @@ export const BUTTONS: (HelpEntry & { icon: React.ReactNode; word?: string; assis
       msg('Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.')
     ]
   },
-  { name: msg('Hint'), icon: '💡', line: msg('Names the technique for the next step.'), more: [msg('It shows the step itself only if you ask.')], assist: true },
   { name: msg('Check'), icon: '✓', line: msg('Marks wrong digits, and pencil marks that have lost the true digit.'), assist: true },
-  { name: msg('Steps'), icon: '≡', line: msg('Lists every step of one complete solution.'), more: [msg('You can jump to any of them.')], assist: true },
+  { name: msg('Hint'), icon: '💡', line: msg('Names the technique for the next step.'), more: [msg('It shows the step itself only if you ask.')], assist: true },
   { name: msg('Scan'), icon: '🔎', line: msg('Lists every technique that works in this exact position, not only the easiest.'), assist: true },
+  { name: msg('Steps'), icon: '≡', line: msg('Lists every step of one complete solution.'), more: [msg('You can jump to any of them.')], assist: true },
   {
     name: msg('Chain'),
     icon: '⛓',
@@ -170,7 +170,7 @@ export const BUTTONS: (HelpEntry & { icon: React.ReactNode; word?: string; assis
     assist: true
   },
   { name: msg('Auto candidates'), icon: '⌗', line: msg('Works out the candidates of every cell and keeps them up to date as you play.'), assist: true },
-  { name: msg('Fill candidates'), icon: '✎', line: msg('Writes every candidate into the empty cells as pencil marks, once.'), assist: true }
+  { name: msg('Fill once'), icon: '✎', line: msg('Writes every candidate into the empty cells as pencil marks, once.'), assist: true }
 ];
 
 /** the menu row: New, Learn, Import, Share and Restart, with the icons App.tsx gives them */
@@ -320,8 +320,8 @@ const wordOf = (word: string): React.ReactNode =>
   );
 
 /** a button of the edit row, the Assist box or the menu row, drawn: its icon over its word */
-const keyCopy = (kind: 'edit' | 'assist' | 'menu', icon: React.ReactNode, word: string) => (
-  <span className={`copy-btn ${kind}`}>
+const keyCopy = (kind: 'edit' | 'assist' | 'menu', icon: React.ReactNode, word: string, variant?: string) => (
+  <span className={`copy-btn ${kind}${variant ? ' ' + variant : ''}`}>
     <span className={kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'}>{icon}</span>
     <span>{wordOf(word)}</span>
   </span>
@@ -451,7 +451,10 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const [keys, ...rest] = BUTTONS;
   const drawn = (b: (typeof BUTTONS)[number]): Drawn => ({
     ...b,
-    copy: keyCopy(b.assist ? 'assist' : 'edit', b.icon, t(b.word ?? b.name)),
+    copy: keyCopy(
+      b.assist ? 'assist' : 'edit', b.icon, t(b.word ?? b.name),
+      b.name === 'Fill once' ? 'fill-once' : b.name === 'Auto candidates' ? 'auto-candidates' : undefined
+    ),
     note: b.assist ? t('counts as help') : undefined
   });
   const menu = {

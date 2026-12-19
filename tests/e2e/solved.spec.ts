@@ -219,7 +219,7 @@ test.describe('a solved game', () => {
     await expect(page.getByRole('button', { name: 'Pause game' })).toBeDisabled();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // and what has nothing left to do on a solved board is greyed out
-    for (const name of ['Hint', 'Chain', 'Auto candidates', 'Fill candidates']) {
+    for (const name of ['Hint', 'Chain', 'Auto candidates', 'Fill once']) {
       await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
     }
     await page.reload();

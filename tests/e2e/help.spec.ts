@@ -348,8 +348,8 @@ test.describe('the help at a desk', () => {
     const pairs: [name: string, real: Locator, copy: Locator][] = [
       ['Undo', page.locator('.edit-row button').first(), entryOf(dialog, 'Undo').locator('.copy-btn')],
       ['Hide marks', page.locator('.edit-row .hide-btn'), entryOf(dialog, 'Hide marks').locator('.copy-btn')],
-      ['Hint', page.locator('#assist-buttons button').first(), entryOf(dialog, 'Hint').locator('.copy-btn')],
-      ['Fill candidates', page.locator('#assist-buttons button').last(), entryOf(dialog, 'Fill candidates').locator('.copy-btn')],
+      ['Check', page.locator('#assist-buttons button').first(), entryOf(dialog, 'Check').locator('.copy-btn')],
+      ['Fill once', page.locator('#assist-buttons button').last(), entryOf(dialog, 'Fill once').locator('.copy-btn')],
       ['New', page.locator('.menu-row button').first(), entryOf(dialog, 'New').locator('.copy-btn')],
       ['Restart', page.locator('.menu-row button').last(), entryOf(dialog, 'Restart').locator('.copy-btn')],
       // the mode in use, filled, and one that is not

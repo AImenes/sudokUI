@@ -409,7 +409,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
             <span>{t('Candidates go in')}</span>
             <small>
               {t(
-                'Where Fill candidates, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it'
+                'Where Fill once, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it'
               )}
             </small>
           </div>
@@ -939,7 +939,7 @@ export function InfoDialog({
                 t(
                   '{fill} writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).'
                 ),
-                { fill: <em>{t('Fill||the Fill candidates button, in the help')}</em> }
+                { fill: <em>{t('Fill once')}</em> }
               )}
             </li>
             <li>

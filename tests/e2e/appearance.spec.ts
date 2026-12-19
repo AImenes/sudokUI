@@ -81,3 +81,32 @@ test('app and board typefaces can be chosen independently offline and survive a 
     return faces.every(list => list.length > 0 && list.every(f => f.status === 'loaded'));
   })).toBe(true);
 });
+
+for (const [root, label] of [
+  ['/', 'Fill once'], ['/nb/', 'Fyll én gang'], ['/es/', 'Rellenar una vez'],
+  ['/de/', 'Einmal füllen'], ['/fr/', 'Remplir une fois']
+]) {
+  test(`both candidate actions fit and have distinct touch targets in ${root}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, root);
+    const row = page.locator('#assist-buttons .candidate-row');
+    const fill = row.getByRole('button', { name: label, exact: true });
+    await fill.scrollIntoViewIfNeeded();
+    const a = (await row.locator('button[aria-pressed]').boundingBox())!;
+    const f = (await fill.boundingBox())!;
+    expect(f.y).toBeCloseTo(a.y, 0);
+    expect(f.width).toBeGreaterThanOrEqual(44);
+    expect(f.height).toBeGreaterThanOrEqual(44);
+    expect(a.width).toBeGreaterThan(f.width);
+    expect(a.x + a.width).toBeLessThan(f.x);
+    expect(f.x + f.width).toBeLessThanOrEqual(320);
+    expect(await row.locator('button').evaluateAll(buttons => buttons.every(b => b.scrollWidth <= b.clientWidth + 1))).toBe(true);
+    if (root === '/') {
+      const order = page.locator('#assist-buttons .action-row').first().locator('button > span:last-child');
+      await expect(order).toHaveText(['Check', 'Hint', 'Scan', 'Steps', 'Chain']);
+      await fill.click();
+      await page.getByRole('button', { name: 'Use Fill once' }).click();
+      await expect(row.locator('button[aria-pressed]')).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+}

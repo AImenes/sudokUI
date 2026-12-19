@@ -53,7 +53,6 @@ test.describe('a scrollbar that takes room, beside the board', () => {
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
     await expect(page.locator('svg.board')).toBeVisible();
-    let scrolled = 0;
     for (const [width, height] of [
       [980, 800],
       [1000, 800],
@@ -64,12 +63,18 @@ test.describe('a scrollbar that takes room, beside the board', () => {
       const e = await edges(page);
       // the test means something only where the scrollbar takes room
       expect(e.bar, `${width} x ${height}`).toBeGreaterThan(0);
-      if (e.scrolls) scrolled++;
+      // The shorter footer can now fit at all four sizes. Make room
+      // for a long note below the controls to exercise both states.
+      expect(e.scrolls, JSON.stringify(e)).toBe(false);
+      const extra = await page.addStyleTag({ content: '.side::after { content: ""; flex: 0 0 450px }' });
+      const scrolled = await edges(page);
+      expect(scrolled.scrolls).toBe(true);
+      expect(Math.abs(scrolled.boardX - e.boardX)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(scrolled.foot), JSON.stringify(scrolled)).toBeLessThanOrEqual(1);
+      await extra.evaluate(node => { node.parentNode!.removeChild(node); });
       expect(Math.abs(e.top), `${width} x ${height}: ${JSON.stringify(e)}`).toBeLessThanOrEqual(1);
       expect(Math.abs(e.foot), `${width} x ${height}: ${JSON.stringify(e)}`).toBeLessThanOrEqual(1);
     }
-    // with the footer under the column, the narrower windows scroll
-    expect(scrolled).toBeGreaterThan(0);
   });
 
   test('in Norwegian, with another day’s daily’s note under the Assist box', async ({ page }) => {

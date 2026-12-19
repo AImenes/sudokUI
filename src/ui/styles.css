@@ -7922,6 +7922,39 @@ kbd {
   line-height: 1;
 }
 
+/* A distinct one-time action next to the persistent switch. Keep both
+   targets full height even if one translated label needs two lines. */
+.assist-zone .candidate-row button,
+.copy-btn.assist.auto-candidates,
+.copy-btn.assist.fill-once {
+  flex-direction: row;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+}
+
+.assist-zone .candidate-row button:not(.toggled):first-child,
+.copy-btn.assist.auto-candidates {
+  background: var(--panel);
+}
+
+.assist-zone .candidate-row .fill-once {
+  flex: 0 1 auto;
+  min-width: 78px;
+  max-width: 44%;
+}
+
+.assist-zone .candidate-row .fill-once,
+.copy-btn.assist.fill-once {
+  color: var(--muted);
+  border-color: transparent;
+}
+
+.assist-zone .candidate-row .fill-once:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg-soft);
+}
+
 .assist-zone .action-row button.toggled {
   background: var(--accent-fill);
   font-weight: 600;

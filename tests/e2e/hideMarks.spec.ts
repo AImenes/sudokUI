@@ -243,7 +243,7 @@ test.describe('Hide marks, the key and a hint', () => {
     const WHY = 'The chain trainer is open: a chain is built on the candidates, so they stay on the board until you press Done.';
     // Fill, hidden, then Chain: every candidate is on the board to be tapped
     await page.getByRole('button', { name: /Fill/ }).first().click();
-    await page.getByRole('button', { name: 'Use Fill candidates' }).click();
+    await page.getByRole('button', { name: 'Use Fill once' }).click();
     const filled = (await marksDrawn(page)).length;
     expect(filled).toBeGreaterThan(60);
     await page.keyboard.press('KeyE');
@@ -400,7 +400,7 @@ for (const size of [
         const widths = r.buttons.map((b) => b.width);
         const spread = Math.max(...widths) - Math.min(...widths);
         expect(spread, `${what}: widths ${widths.map((w) => w.toFixed(1)).join(' ')}`).toBeLessThanOrEqual(path === '/' || r.icons ? 0.5 : 6);
-        // lined up with the rows of five: Hint, Check, Steps, Scan and Chain below (inside the Assist box's own
+        // lined up with the rows of five: Check, Hint, Scan, Steps and Chain below (inside the Assist box's own
         // 1 px border), and on a touch screen the five modes above; wherever that row's own buttons are equal
         // (a long word in a wide font takes room from its neighbours there too)
         const even = (boxes: { top: number; width: number }[]) =>
@@ -493,7 +493,7 @@ for (const size of [
       await context.close();
     });
 
-    test('in English the five line up with Hint, Check, Steps, Scan and Chain, and pressed, the eye changes nothing of the row', async ({ page }) => {
+    test('in English the five line up with Check, Hint, Scan, Steps and Chain, and pressed, the eye changes nothing of the row', async ({ page }) => {
       await open(page);
       await page.evaluate(() => document.fonts.ready);
       const before = await rowOf(page);
