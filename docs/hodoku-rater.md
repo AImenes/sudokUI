@@ -559,9 +559,9 @@ puzzles.
 | 3.5 | Imported and pasted puzzles rated by the rater in the worker | done with 3.3: Load, Import's figure before loading, the rating page |
 | 3.6 | The header: HoDoKu's level and score, named as HoDoKu's; a tap shows where sudokUI's path is easier than HoDoKu's; five languages; docs/architecture.md | the header already says "HoDoKu rating"; the rating page's crux is HoDoKu's (3.75); whether to show sudokUI's own figure beside HoDoKu's is the owner's to decide |
 | 3.75 | The owner's ask of 19 December 2026: the words say the rating is HoDoKu's, that it does not always match sudokUI's steps, and that sudokUI's own rating will come; links shared before the switch still work | done (below) |
-| 3.7 | Saved games and solve-time stats: games keep the rating they were started with; the stats by pick go on | to do |
-| 3.8 | Check, merge, live check | to do |
-| 3.9 | Release 1.2.0 (the owner's call, 19 December 2026): `package.json` and `package-lock.json` to 1.2.0 (the version Settings shows and clients report to the admin view); an annotated tag `v1.2.0` on the merge commit; a GitHub release with notes on everything since 1.1.0 (German and French): the engine's new finders of step 1, the rating the same for every player, HoDoKu's rating. 1.1.0 was never tagged. The Android app wraps the site (a trusted web activity), so it takes 1.2.0 with no new Play build | to do |
+| 3.7 | Saved games and solve-time stats: games keep the rating they were started with; the stats by pick go on | done: a game begun before keeps its figure (tests/e2e/linksAcrossRating.spec.ts); a record stays under the level it was won at |
+| 3.8 | Check, merge, live check | on hold (the owner, 19 December 2026: "Hold until decided"): no merge to main until the owner has decided whether the app shows one number or two (HoDoKu's, and sudokUI's own that its Steps add up to) and which figures the 2026 advent doors show, and not before Christmas |
+| 3.9 | Release 1.2.0 (the owner's call, 19 December 2026): `package.json` and `package-lock.json` to 1.2.0 (the version Settings shows and clients report to the admin view); an annotated tag `v1.2.0` on the merge commit; a GitHub release with notes on everything since 1.1.0 (German and French): the engine's new finders of step 1, the rating the same for every player, HoDoKu's rating. 1.1.0 was never tagged. The Android app wraps the site (a trusted web activity), so it takes 1.2.0 with no new Play build | on hold, with 3.8 |
 
 ### 3.1: what changes for the stored puzzles (19 December 2026)
 
