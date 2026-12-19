@@ -20,7 +20,7 @@ Each language folder holds the same seven files. The app runs in a phone viewpor
 | `phone-2-walk.png` | 1080 × 1920 | **Walkthrough.** The third of four steps explaining a Skyscraper on the 6s in the daily for 11 October 2026. Paper preset |
 | `phone-3-practice.png` | 1080 × 1920 | **Practice.** The Learn heading, Practice and Theory tabs, technique search and the first eight entries with their frequencies. Charcoal preset |
 | `phone-4-marks.png` | 1080 × 1920 | **A game under way.** The daily for 17 October 2026 with 44 digits placed, both kinds of marks and a naked pair highlighted. Paper preset |
-| `phone-5-daily.png` | 1080 × 1920 | **Daily result for internal review.** The script solves the 15 October 2026 puzzle with a simulated time of 11:23. No time is submitted. Refresh after changes to timing and comparisons. |
+| `phone-5-daily.png` | 1080 × 1920 | **Daily result for internal review.** The script solves the 15 October 2026 puzzle with a simulated time of 11:23. No time is submitted. The result offers an optional daily comparison and shows no estimated percentile. |
 | `phone-6-learn.png` | 1080 × 1920 | **Learn.** The X-Wing guide explains why the technique works and how to spot it in a worked example. Paper preset |
 | `feature-graphic.png` | 1024 × 500 | The Charcoal wordmark, a local explanation of hints, the site address and the board from the English X-Chain screenshot. |
 
