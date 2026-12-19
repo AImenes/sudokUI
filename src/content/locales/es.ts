@@ -764,19 +764,23 @@ const es: LearnLocale = {
     "Nightmare": "redes forzadas y Exocets"
   },
   "rating": {
-    "summary": "sudokUI calcula la dificultad de un sudoku resolviéndolo como lo haría una persona. En cada paso usa la técnica más fácil que permite avanzar y suma los puntos de esa técnica. El total es la dificultad HoDoKu del sudoku.",
+    "summary": "La dificultad es la del propio HoDoKu, calculada con una copia fiel de su resolvedor. En cada paso usa la técnica más fácil que permite avanzar, en el orden de HoDoKu, y suma los puntos de esa técnica. El total es la dificultad HoDoKu, el mismo número que da HoDoKu; tus pistas pueden seguir otra ruta.",
     "points": [
       {
         "title": "La técnica más fácil, primero",
-        "text": "Las técnicas se prueban en un orden fijo, desde los únicos hasta las redes forzadas, y se aplica la primera que funciona. Por eso la dificultad mide una ruta hecha con los pasos más fáciles disponibles, no la ruta más ingeniosa."
+        "text": "Las técnicas se prueban en el orden fijo de HoDoKu, desde los únicos hasta las redes forzadas, y se aplica la primera que funciona. Por eso la dificultad mide una ruta hecha con los pasos más fáciles disponibles, no la ruta más ingeniosa."
       },
       {
-        "title": "Puntos compatibles con HoDoKu",
-        "text": "Los puntos y el orden de búsqueda son los predeterminados de HoDoKu para todas las técnicas que ambos comparten; HoDoKu es el analizador de sudokus de referencia. Un Único desnudo cuesta 4; un X-Wing, 140; una Forcing Net, 700. El resolvedor de sudokUI también conoce técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa, con puntos cercanos a los de sus parientes más próximos. Usa Death Blossom, que HoDoKu tiene desactivada por defecto. Así, la dificultad HoDoKu sigue la escala y las reglas de HoDoKu, pero en muchos sudokus no es el número que da el propio HoDoKu, y a veces tampoco el nivel."
+        "title": "El número del propio HoDoKu",
+        "text": "La dificultad sale de una copia del resolvedor de HoDoKu 2.2, el analizador de sudokus de referencia, trasladada paso a paso y sin cambios: las mismas técnicas, el mismo orden y los mismos puntos. Un Único desnudo cuesta 4; un X-Wing, 140; una Forcing Net, 700. Comparada con el propio HoDoKu en 12 472 sudokus, da para cada uno el mismo nivel, la misma puntuación y la misma ruta de resolución, y ningún cambio en el resolvedor propio de sudokUI la mueve."
       },
       {
-        "title": "Por qué el número puede diferir del de HoDoKu",
-        "text": "La dificultad es la suma de los puntos de los pasos de la única ruta que sigue el resolvedor. Donde varios pasos valen los mismos puntos, el resolvedor puede tomar uno que hace más, como un bucle que coloca un número en lugar de uno que solo elimina candidatos, y un paso que hace más puede acortar la ruta. Así, el mismo sudoku puede tener aquí una dificultad más baja que en el propio HoDoKu. La dificultad que se muestra también sigue tu ajuste de unicidad: con las técnicas de unicidad desactivadas, se calcula sin ellas, tal como juegas tú."
+        "title": "No es la ruta de tus pistas",
+        "text": "Las pistas, los Pasos y la práctica usan el resolvedor propio de sudokUI, que conoce técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa, y que puede seguir una ruta más corta o más fácil por el mismo sudoku. Por eso los pasos que ves no siempre suman la dificultad. Con la unicidad desactivada en Ajustes, tus pistas evitan esas técnicas; la dificultad sigue siendo la de HoDoKu, la misma para todos."
+      },
+      {
+        "title": "Más adelante, una dificultad propia",
+        "text": "sudokUI tendrá una dificultad propia, calculada a partir del tiempo que tardan los jugadores en resolver sus sudokus, con la puntuación de HoDoKu como uno de sus datos. Hasta entonces, la dificultad HoDoKu es la referencia, y puedes comprobarla en el propio HoDoKu."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -932,9 +936,9 @@ const es: LearnLocale = {
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "Sudoku: dificultad como en HoDoKu, en tu navegador | sudokUI",
-      "description": "sudokUI mide la dificultad de cada sudoku y lo explica con los puntos y el orden de HoDoKu, en cualquier navegador: móvil, tableta, Mac o PC, sin conexión.",
+      "description": "sudokUI da a cada sudoku la dificultad del propio HoDoKu, con una copia de su resolvedor, en cualquier navegador: móvil, tableta, Mac o PC, sin conexión.",
       "h1": "Dificultad compatible con HoDoKu, en tu navegador",
-      "lead": "sudokUI mide la dificultad de los sudokus y los explica como lo hace HoDoKu, sin instalar nada. Funciona en cualquier navegador, en el móvil, la tableta o el ordenador, y sigue funcionando sin conexión.",
+      "lead": "sudokUI mide la dificultad de los sudokus exactamente como lo hace HoDoKu, sin instalar nada. Funciona en cualquier navegador, en el móvil, la tableta o el ordenador, y sigue funcionando sin conexión.",
       "sections": [
         {
           "heading": "Qué es HoDoKu",
@@ -945,7 +949,7 @@ const es: LearnLocale = {
         {
           "heading": "Qué comparte sudokUI con HoDoKu",
           "paragraphs": [
-            "sudokUI usa los puntos y el orden de búsqueda predeterminados de HoDoKu para todas las técnicas que ambos comparten, y calcula la dificultad de un sudoku de la misma manera: lo resuelve con la primera técnica que funciona en cada paso y suma los puntos. El total es la dificultad HoDoKu.",
+            "sudokUI evalúa cada sudoku con una copia del resolvedor de HoDoKu 2.2, trasladada paso a paso: las técnicas, el orden de búsqueda y los puntos de HoDoKu, y su manera de medir la dificultad, que resuelve el sudoku con la primera técnica que funciona en cada paso y suma los puntos. Comparada con el propio HoDoKu en 12 472 sudokus, da para cada uno la misma dificultad, el mismo nivel y la misma ruta de resolución.",
             "Los cinco niveles también son los de HoDoKu, con sus mismos límites: Fácil (800), Medio (1000), Difícil (1600), Injusto (1800) y Extremo sin límite. El nivel de un sudoku es el más alto entre los de las técnicas de su ruta de resolución, subido mientras su dificultad HoDoKu supere el límite, como en HoDoKu."
           ]
         },
@@ -953,14 +957,15 @@ const es: LearnLocale = {
           "heading": "En qué se diferencian",
           "paragraphs": [
             "sudokUI es un proyecto independiente y no tiene relación con HoDoKu.",
-            "Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, con puntos cercanos a los de sus parientes más próximos, y deja fuera algunas de HoDoKu, como los peces mutantes y los peces Kraken, y usa Death Blossom, que HoDoKu tiene desactivada por defecto. En muchos sudokus entra en juego algo de esto, y entonces la ruta, la dificultad y a veces el nivel pueden ser distintos de los de HoDoKu.",
+            "Para las pistas, los Pasos y la práctica, sudokUI usa un resolvedor propio. Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, y deja fuera algunas de HoDoKu, como los peces mutantes y los peces Kraken. Por eso la ruta de sus pistas puede diferir de la de HoDoKu, y los puntos de sus pasos no siempre suman la dificultad.",
+            "sudokUI tendrá una dificultad propia, calculada a partir del tiempo que tardan los jugadores en resolver sus sudokus, con la puntuación de HoDoKu como uno de sus datos. La dificultad HoDoKu se queda: es la referencia que cualquiera puede comprobar en el propio HoDoKu.",
             "Nueva partida también ofrece dos opciones más acotadas que HoDoKu no tiene: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. El nivel de un sudoku siempre es uno de los cinco de HoDoKu."
           ]
         },
         {
           "heading": "El mismo sudoku en los dos",
           "paragraphs": [
-            "Un sudoku escrito como 81 caracteres funciona en los dos programas. Pégalo en la ventana Importar de sudokUI para ver su dificultad, su ruta de resolución completa y todas las técnicas disponibles en cualquier posición."
+            "Un sudoku escrito como 81 caracteres funciona en los dos programas y tiene la misma dificultad en los dos, siempre que esté escrito en la misma orientación: HoDoKu busca casilla por casilla, así que un sudoku girado o con los números intercambiados puede tener otra dificultad, también en HoDoKu. Pégalo en la ventana Importar de sudokUI para ver su dificultad, la ruta de resolución de sudokUI y todas las técnicas disponibles en cualquier posición."
           ]
         }
       ],
@@ -1749,7 +1754,7 @@ const es: LearnLocale = {
         "dificultad",
         "dificultad del sudoku"
       ],
-      "definition": "La dificultad de un sudoku expresada como número, llamada dificultad HoDoKu: la suma de las puntuaciones de técnica de cada paso de la ruta de resolución. Las puntuaciones y el orden de resolución siguen a HoDoKu, pero el resolvedor de sudokUI conoce algunas técnicas que HoDoKu no tiene, así que en muchos sudokus el número es distinto del que da el propio HoDoKu."
+      "definition": "La dificultad de un sudoku expresada como número, llamada dificultad HoDoKu: la suma de las puntuaciones de técnica de cada paso de la ruta de resolución del propio HoDoKu, calculada con una copia fiel de su resolvedor, así que es el mismo número que da HoDoKu. Los Pasos de sudokUI siguen su propio resolvedor, que puede tomar otra ruta, así que sus puntuaciones no siempre suman la dificultad. sudokUI tendrá más adelante una dificultad propia."
     },
     "difficulty-band": {
       "term": "nivel de dificultad",
@@ -1770,7 +1775,7 @@ const es: LearnLocale = {
     "hodoku": {
       "term": "HoDoKu",
       "aka": [],
-      "definition": "Un programa de sudoku gratuito y de código abierto (GPLv3) escrito en Java por Bernhard Hobiger, conocido por su resolvedor, su guía de técnicas y su forma de medir la dificultad. sudokUI toma de HoDoKu las puntuaciones de las técnicas, el orden de resolución y los cinco niveles de dificultad. Su resolvedor también conoce técnicas que HoDoKu no tiene, así que su dificultad HoDoKu sigue la escala de HoDoKu, pero no siempre es el número de HoDoKu."
+      "definition": "Un programa de sudoku gratuito y de código abierto (GPLv3) escrito en Java por Bernhard Hobiger, conocido por su resolvedor, su guía de técnicas y su forma de medir la dificultad. sudokUI evalúa cada sudoku con una copia fiel del resolvedor de HoDoKu 2.2, así que su dificultad HoDoKu y su nivel son los del propio HoDoKu. Las pistas y los Pasos usan el resolvedor propio de sudokUI, que también conoce técnicas que HoDoKu no tiene."
     }
   },
   "intuition": {

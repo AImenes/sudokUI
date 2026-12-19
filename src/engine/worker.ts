@@ -11,15 +11,14 @@ import {
   attemptFor,
   attemptInFull,
   cleanTechniques,
-  cruxIndex,
   fitForLevel,
   hits,
   limitFor,
   GeneratedPuzzle,
   Target
 } from './generator';
-import { ratePuzzle, Rating } from './humanSolver';
-import { publishedRating, hodokuFigure } from './published';
+import type { Rating } from './humanSolver';
+import { publishedRating, hodokuFigure, hodokuCrux } from './published';
 import { transformPuzzle } from './transform';
 import { parseGrid } from './board';
 import { justify, Move, Budget } from './justify';
@@ -106,13 +105,14 @@ export function previewRating(puzzle: string): Previewed | null {
  * What the rating page (src/ratePage/ratePage.ts) gets back for a pasted
  * puzzle: why Load would refuse it (src/engine/validity.ts; `unrated`, the
  * one solution found but no rating), or its published rating, HoDoKu's
- * figure with the uniqueness techniques on, as Load rates it
- * (gameStore.ts, validatePuzzle) and as HoDoKu rates, and the technique of
- * its crux: the single most expensive step of the solving path, the one
- * whose technique scores highest, as the Steps panel marks it
- * (generator.ts, cruxIndex); null for a path of singles alone, which has
- * no crux. The page keeps the crux to itself until the visitor asks for
- * it. Nothing else of the path, and nothing of the solution.
+ * figure, as Load rates it (gameStore.ts, validatePuzzle) and as HoDoKu
+ * rates, and the technique of its crux: the single most expensive step of
+ * HoDoKu's solving path, the one whose technique scores highest
+ * (published.ts, hodokuCrux), so the crux and the figure come from the one
+ * path; null for a path of singles alone, which has no crux. Until 19
+ * December 2026 the crux was taken on sudokUI's path, which can differ. The
+ * page keeps the crux to itself until the visitor asks for it. Nothing
+ * else of the path, and nothing of the solution.
  */
 export type Explained =
   | { fault: PuzzleFault }
@@ -122,12 +122,10 @@ export type Explained =
 export function explainRating(puzzle: string): Explained {
   const fault = puzzleFault(puzzle);
   if (fault) return { fault };
-  const figure = hodokuFigure(puzzle);
-  const path = figure && ratePuzzle(puzzle, SOLVE_ORDER);
-  if (!figure || !path) return { unrated: true };
-  // the figure is HoDoKu's; the crux is on sudokUI's path, as the Steps panel marks it
-  const at = cruxIndex(path.steps);
-  return { score: figure.score, level: figure.level, crux: at >= 0 ? path.steps[at].tech : null };
+  // the figure and the crux both HoDoKu's, from its one path, so the crux
+  // revealed is the step the rating shown is about
+  const rated = hodokuCrux(puzzle);
+  return rated ? { score: rated.score, level: rated.level, crux: rated.crux } : { unrated: true };
 }
 
 /** Serve a justify request: the position rebuilt from the message, the verdict posted. */

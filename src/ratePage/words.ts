@@ -28,7 +28,7 @@ export const PAGE_KEYS: readonly string[] = [
   'Put sudokui.app on the picture',
   'Reveal the crux',
   'Play this puzzle in sudokUI',
-  'The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.',
+  'The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.',
   'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.',
   'The rating could not be worked out here. Check your connection and try again.',
   // why Load refuses what was pasted (importWords.ts), and the notice's names for where a link came from

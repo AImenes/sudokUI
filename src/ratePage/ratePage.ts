@@ -14,9 +14,10 @@
 // this puzzle in sudokUI, the page's old way, now second.
 //
 // "Never spoil the hardest technique unasked": the worker names the
-// crux, the single most expensive step of the solving path (as the Steps
-// panel marks it, generator.ts cruxIndex: the technique that scores
-// highest, none for a path of singles alone), but nothing of it is on the
+// crux, the single most expensive step of HoDoKu's solving path, the one
+// the figure comes from (src/engine/published.ts, hodokuCrux: the technique
+// that scores highest, none for a path of singles alone; sudokUI's Steps
+// panel marks its own path's, which can differ), but nothing of it is on the
 // page until Reveal the crux is pressed, and a new puzzle hides it again.
 //
 // The page loads none of this until the visitor first presses Rate: its
@@ -460,7 +461,7 @@ function showRated(p: Places, t: PageTranslator, words: PageWords, puzzle: strin
       const info = TECHS[tech];
       const link = el('a', undefined, words.techs[tech] ?? info.name);
       link.href = `${words.learn}${techSlug(tech)}/`;
-      const [before, after = ''] = t('The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.', {
+      const [before, after = ''] = t('The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.', {
         level: t.level(info.level),
         score: info.score
       }).split('{tech}');

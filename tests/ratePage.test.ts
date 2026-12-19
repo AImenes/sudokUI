@@ -22,7 +22,9 @@ import { refusalText, unreadText, faultReason, SOURCE_NAMES } from '../src/conte
 import { explainRating } from '../src/engine/worker';
 import { ratePuzzle } from '../src/engine/humanSolver';
 import { hodokuFigure } from '../src/engine/published';
+import { rateHodoku } from '../src/rater/rate';
 import { SOLVE_ORDER, TECHS } from '../src/engine/ratings';
+import type { Tech } from '../src/engine/ratings';
 import { encodePosition } from '../src/state/positionCode';
 import { parseGrid } from '../src/engine/board';
 import { formatPencilGrid } from '../src/content/textGrid';
@@ -61,7 +63,7 @@ const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
 /** the Washington Post puzzle of November 2026: HoDoKu's Extreme 3376; sudokUI's engine rated it Unfair 1322 */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
-/** HoDoKu's Hard 1410 (sudokUI's engine: Unfair 1606); the priciest step of sudokUI's path (a WXYZ-Wing) is not the technique latest in solver order (BUG+1) */
+/** HoDoKu's Hard 1410 (sudokUI's engine: Unfair 1606); the priciest step of HoDoKu's path (an XYZ-Wing) is not the technique latest in its order (Unique Rectangle Type 3) */
 const UR3 = '.8.5.6........817..3.9...8..71...2....9...5....3...84..6...5.1..926........3.4.9.';
 
 const cellsOf = (puzzle: string) => {
@@ -193,12 +195,12 @@ describe('a day’s address sent to the app', () => {
 });
 
 describe('the engine’s answer for the page', () => {
-  it('is the rating Load gives the puzzle, HoDoKu’s, and its crux: the single most expensive step of sudokUI’s path', () => {
-    /** the crux as the glossary defines it, worked out here rather than by the engine's own helper: the first step whose technique scores highest; none for a path of singles alone */
+  it('is the rating Load gives the puzzle, HoDoKu’s, and its crux: the single most expensive step of HoDoKu’s path, the one the figure comes from', () => {
+    /** the crux as the glossary defines it, worked out here rather than by the app's own helper: the first step of HoDoKu's path whose technique scores highest; none for a path of singles alone */
     const priciest = (puzzle: string) => {
-      const steps = ratePuzzle(puzzle, SOLVE_ORDER)!.steps;
-      const top = Math.max(...steps.map((s) => TECHS[s.tech].score));
-      const tech = steps.find((s) => TECHS[s.tech].score === top)!.tech;
+      const steps = rateHodoku(puzzle)!.steps.map((s) => s.type as Tech);
+      const top = Math.max(...steps.map((t) => TECHS[t].score));
+      const tech = steps.find((t) => TECHS[t].score === top)!;
       return TECHS[tech].category === 'Singles' ? null : tech;
     };
     for (const puzzle of [EASY, HARD, WAPO]) {
@@ -209,9 +211,11 @@ describe('the engine’s answer for the page', () => {
     // a path of singles alone has no crux to reveal
     expect(explainRating(EASY)).toMatchObject({ level: 'Easy', crux: null });
     // where solver order and score disagree, the score decides: this
-    // path's WXYZ-Wing (200) comes before Unique Rectangle Type 3 and BUG+1
+    // path's XYZ-Wing (180) comes before Unique Rectangle Types 1 and 3
     // (100 each), which HoDoKu tries later
-    expect(explainRating(UR3)).toEqual({ score: 1410, level: 'Hard', crux: 'WXYZ_WING' });
+    expect(explainRating(UR3)).toEqual({ score: 1410, level: 'Hard', crux: 'XYZ_WING' });
+    // sudokUI's own path, which the Steps panel shows, has another: a WXYZ-Wing
+    expect(ratePuzzle(UR3, SOLVE_ORDER)!.steps.some((s) => s.tech === 'WXYZ_WING')).toBe(true);
   });
 
   it('says why Load would refuse a puzzle, and nothing more', () => {

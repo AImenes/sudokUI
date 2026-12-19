@@ -404,9 +404,9 @@ describe('the rest of the help is eight parts that open', () => {
     ]);
     // the rating: its summary a point to a sentence, the link to the whole of it, and the levels' table
     expect(points['HoDoKu rating']).toEqual([
-      'sudokUI rates a puzzle by solving it the way a person would.',
-      'At every step it takes the easiest technique that makes progress and adds that technique’s score.',
-      'The total is the HoDoKu rating.',
+      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
+      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
+      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.',
       'How the HoDoKu rating works, in full'
     ]);
     expect(parts[3].html).toContain('<button class="learn-link">How the HoDoKu rating works, in full</button>');

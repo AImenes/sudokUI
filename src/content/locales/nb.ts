@@ -712,19 +712,23 @@ const nb: LearnLocale = {
     "Nightmare": "forcing nets og Exocet"
   },
   "rating": {
-    "summary": "sudokUI vurderer en oppgave ved å løse den slik et menneske ville gjort. I hvert steg tar sudokUI i bruk den letteste teknikken som gir framgang, og legger til teknikkens poeng. Summen er oppgavens HoDoKu-vanskelighetsgrad.",
+    "summary": "Vanskelighetsgraden er HoDoKus egen, regnet ut av en tro kopi av HoDoKus løser. I hvert steg tar løseren i bruk den letteste teknikken som gir framgang, i HoDoKus rekkefølge, og legger til teknikkens poeng. Summen er HoDoKu-vanskelighetsgraden, det samme tallet HoDoKu selv gir; hintene dine kan gå en annen vei.",
     "points": [
       {
         "title": "Letteste teknikk først",
-        "text": "Teknikkene prøves i fast rekkefølge, fra singler opp til forcing nets, og den første som virker, blir brukt. Vanskelighetsgraden måler derfor en løsningssti bygd av de letteste stegene som finnes, ikke den smarteste stien."
+        "text": "Teknikkene prøves i HoDoKus faste rekkefølge, fra singler opp til forcing nets, og den første som virker, blir brukt. Vanskelighetsgraden måler derfor en løsningssti bygd av de letteste stegene som finnes, ikke den smarteste stien."
       },
       {
-        "title": "Poeng som stemmer med HoDoKu",
-        "text": "Poengene og søkerekkefølgen er HoDoKus standardverdier for alle teknikkene de to har felles; HoDoKu er referanseverktøyet for sudokuanalyse. En naken singel koster 4, en X-Wing 140 og en Forcing Net 700. Løseren i sudokUI kjenner også teknikker HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa, plassert på poengskalaen like ved sine nærmeste slektninger. Den bruker Death Blossom, som HoDoKu har slått av som standard. HoDoKu-vanskelighetsgraden følger derfor HoDoKus skala og regler, men for mange oppgaver er den ikke tallet HoDoKu selv gir, og noen ganger ikke nivået."
+        "title": "HoDoKus eget tall",
+        "text": "Vanskelighetsgraden kommer fra en kopi av løseren i HoDoKu 2.2, referanseverktøyet for sudokuanalyse, overført steg for steg og latt være som den er: de samme teknikkene, den samme rekkefølgen og de samme poengene. En naken singel koster 4, en X-Wing 140 og en Forcing Net 700. Sjekket mot HoDoKu selv på 12 472 oppgaver gir den samme nivå, samme poengsum og samme løsningssti for hver eneste en, og ingen endring i sudokUIs egen løser flytter den."
       },
       {
-        "title": "Hvorfor tallet kan avvike fra HoDoKus",
-        "text": "Vanskelighetsgraden er summen av poengene for stegene i den ene løsningsstien løseren går. Der flere steg er verdt like mange poeng, kan løseren ta et som gjør mer, for eksempel en sløyfe som plasserer et tall i stedet for en som bare fjerner kandidater, og et steg som gjør mer, kan gjøre stien kortere. Samme oppgave kan derfor få lavere vanskelighetsgrad her enn i HoDoKu selv. Vanskelighetsgraden som vises, følger også innstillingen din for entydighet: med entydighetsteknikker slått av vurderes oppgaven uten dem, slik du spiller den."
+        "title": "Ikke stien hintene går",
+        "text": "Hint, Steg og øving bruker sudokUIs egen løser, som kjenner teknikker HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa, og som kan finne en kortere eller lettere vei gjennom den samme oppgaven. Stegene du ser, summerer seg derfor ikke alltid til vanskelighetsgraden. Med entydighet slått av i Innstillinger unngår hintene dine disse teknikkene; vanskelighetsgraden er fortsatt HoDoKus, den samme for alle spillere."
+      },
+      {
+        "title": "En egen vanskelighetsgrad, senere",
+        "text": "sudokUI skal få en vanskelighetsgrad av sin egen, regnet ut fra hvor lang tid spillere bruker på oppgavene, med HoDoKus poengsum som én av faktorene. Til da er HoDoKu-vanskelighetsgraden standarden, en du kan sjekke i HoDoKu selv."
       },
       {
         "title": "HoDoKus fem nivåer",
@@ -880,9 +884,9 @@ const nb: LearnLocale = {
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "Sudoku vurdert som i HoDoKu, rett i nettleseren | sudokUI",
-      "description": "sudokUI vurderer og forklarer sudoku med HoDoKus poeng og søkerekkefølge, i alle nettlesere: mobil, nettbrett, Mac og PC. Ingen installasjon, virker uten nett.",
+      "description": "sudokUI gir hver sudoku HoDoKus egen vanskelighetsgrad, fra en kopi av HoDoKus løser, i alle nettlesere: mobil, nettbrett, Mac og PC. Virker uten nett.",
       "h1": "HoDoKu-kompatibel vanskelighetsgrad, i nettleseren",
-      "lead": "sudokUI vurderer og forklarer sudoku slik HoDoKu gjør, uten at du må installere noe. Den kjører i alle nettlesere, på mobil, nettbrett eller datamaskin, og virker videre uten nett.",
+      "lead": "sudokUI vurderer sudoku nøyaktig slik HoDoKu gjør, uten at du må installere noe. Den kjører i alle nettlesere, på mobil, nettbrett eller datamaskin, og virker videre uten nett.",
       "sections": [
         {
           "heading": "Hva HoDoKu er",
@@ -893,7 +897,7 @@ const nb: LearnLocale = {
         {
           "heading": "Hva sudokUI har felles med HoDoKu",
           "paragraphs": [
-            "sudokUI bruker HoDoKus standardpoeng og standard søkerekkefølge for alle teknikkene de to har felles, og vurderer en oppgave på samme måte: løs den med den første teknikken som virker i hvert steg, og legg sammen poengene. Summen er HoDoKu-vanskelighetsgraden.",
+            "sudokUI vurderer hver oppgave med en kopi av løseren i HoDoKu 2.2, overført steg for steg: HoDoKus teknikker, søkerekkefølge og poeng, og HoDoKus måte å vurdere på, som løser oppgaven med den første teknikken som virker i hvert steg og legger sammen poengene. Sjekket mot HoDoKu selv på 12 472 oppgaver gir den samme vanskelighetsgrad, samme nivå og samme løsningssti for hver eneste en.",
             "De fem nivåene er også HoDoKus, med HoDoKus grenser: Lett (800), Middels (1000), Vanskelig (1600), Urettferdig (1800) og Ekstrem uten grense. En oppgaves nivå er det høyeste nivået blant teknikkene i løsningsstien, hevet så lenge HoDoKu-vanskelighetsgraden er over grensen, som i HoDoKu."
           ]
         },
@@ -901,14 +905,15 @@ const nb: LearnLocale = {
           "heading": "Hvor de skiller seg",
           "paragraphs": [
             "sudokUI er et uavhengig prosjekt og har ingen tilknytning til HoDoKu.",
-            "Det legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, plassert på poengskalaen like ved sine nærmeste slektninger, og det utelater noen av HoDoKus, som mutantfisk og Kraken-fisk, og det bruker Death Blossom, som HoDoKu har slått av som standard. I mange oppgaver spiller noe av dette inn, og da kan løsningsstien, vanskelighetsgraden og noen ganger nivået bli et annet enn i HoDoKu.",
+            "Til hint, Steg og øving bruker sudokUI en løser av sin egen. Den legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, og den utelater noen av HoDoKus, som mutantfisk og Kraken-fisk. Stien hintene går, kan derfor avvike fra HoDoKus, og poengene for stegene summerer seg ikke alltid til vanskelighetsgraden.",
+            "sudokUI skal få en vanskelighetsgrad av sin egen, regnet ut fra hvor lang tid spillere bruker på oppgavene, med HoDoKus poengsum som én av faktorene. HoDoKu-vanskelighetsgraden blir værende: den er standarden alle kan sjekke i HoDoKu selv.",
             "Nytt spill har også to smalere valg som HoDoKu ikke har: Nybegynner, oppgavene på Lett med vanskelighetsgrad 400 eller lavere, og Mareritt, oppgavene på Ekstrem med vanskelighetsgrad over 3000. En oppgaves nivå er alltid ett av HoDoKus fem."
           ]
         },
         {
           "heading": "Samme oppgave i begge",
           "paragraphs": [
-            "En oppgave skrevet som 81 tegn virker i begge programmene. Lim den inn i Importer-dialogen i sudokUI for å se vanskelighetsgraden, hele løsningsstien og alle teknikker som kan brukes i en hvilken som helst stilling."
+            "En oppgave skrevet som 81 tegn virker i begge programmene og får samme vanskelighetsgrad i begge, så lenge den er skrevet samme vei: HoDoKu leter rute for rute, så en oppgave som er snudd eller har byttet om tallene, kan få en annen vanskelighetsgrad, også i HoDoKu. Lim den inn i Importer-dialogen i sudokUI for å se vanskelighetsgraden, løsningsstien til sudokUI og alle teknikker som kan brukes i en hvilken som helst stilling."
           ]
         }
       ],
@@ -1686,7 +1691,7 @@ const nb: LearnLocale = {
         "vanskelighetsgrad",
         "vurdering"
       ],
-      "definition": "En oppgaves vanskelighet som et tall, kalt HoDoKu-vanskelighetsgraden: summen av teknikkpoengene for hvert steg i løsningsstien. Poengene og løsningsrekkefølgen følger HoDoKu, men løseren i sudokUI kjenner noen teknikker HoDoKu ikke har, så for mange oppgaver blir tallet et annet enn det HoDoKu selv gir."
+      "definition": "En oppgaves vanskelighet som et tall, kalt HoDoKu-vanskelighetsgraden: summen av teknikkpoengene for hvert steg i HoDoKus egen løsningssti, regnet ut av en tro kopi av HoDoKus løser, så den er det samme tallet HoDoKu selv gir. Steg i sudokUI følger sudokUIs egen løser, som kan gå en annen vei, så poengene der summerer seg ikke alltid til vanskelighetsgraden. En egen vanskelighetsgrad fra sudokUI kommer senere."
     },
     "difficulty-band": {
       "term": "vanskelighetsnivå",
@@ -1707,7 +1712,7 @@ const nb: LearnLocale = {
     "hodoku": {
       "term": "HoDoKu",
       "aka": [],
-      "definition": "Et gratis sudokuprogram med åpen kildekode (GPLv3), skrevet i Java av Bernhard Hobiger, kjent for løseren, teknikkguiden og vanskelighetsgradene. sudokUI henter teknikkpoeng, løsningsrekkefølge og de fem vanskelighetsnivåene fra HoDoKu. Løseren kjenner også teknikker HoDoKu ikke har, så HoDoKu-vanskelighetsgraden i sudokUI følger HoDoKus skala, men er ikke alltid HoDoKus tall."
+      "definition": "Et gratis sudokuprogram med åpen kildekode (GPLv3), skrevet i Java av Bernhard Hobiger, kjent for løseren, teknikkguiden og vanskelighetsgradene. sudokUI vurderer hver oppgave med en tro kopi av løseren i HoDoKu 2.2, så HoDoKu-vanskelighetsgraden og nivået er HoDoKus egne. Hintene og Steg bruker sudokUIs egen løser, som også kjenner teknikker HoDoKu ikke har."
     }
   },
   "intuition": {

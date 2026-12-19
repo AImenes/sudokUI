@@ -814,19 +814,23 @@ const de: LearnLocale = {
     "Nightmare": "Forcing Nets und Exocets"
   },
   "rating": {
-    "summary": "sudokUI bewertet ein Sudoku, indem es das Sudoku so löst, wie ein Mensch es tun würde. Bei jedem Schritt nimmt es die leichteste Technik, die weiterhilft, und addiert deren Punkte. Die Summe ist die HoDoKu-Bewertung.",
+    "summary": "Die Bewertung ist die von HoDoKu, berechnet mit einer getreuen Kopie des Lösers von HoDoKu. Bei jedem Schritt nimmt der Löser die leichteste Technik, die weiterhilft, in der Reihenfolge von HoDoKu, und addiert deren Punkte. Die Summe ist die HoDoKu-Bewertung, dieselbe Zahl, die HoDoKu selbst angibt; deine Hinweise können einen anderen Weg gehen.",
     "points": [
       {
         "title": "Die leichteste Technik zuerst",
-        "text": "Die Techniken werden in einer festen Reihenfolge probiert, von den Singles bis zu den Forcing Nets, und die erste, die funktioniert, wird angewendet. Die Bewertung misst daher einen Weg aus den leichtesten verfügbaren Schritten, nicht den raffiniertesten."
+        "text": "Die Techniken werden in der festen Reihenfolge von HoDoKu probiert, von den Singles bis zu den Forcing Nets, und die erste, die funktioniert, wird angewendet. Die Bewertung misst daher einen Weg aus den leichtesten verfügbaren Schritten, nicht den raffiniertesten."
       },
       {
-        "title": "Mit HoDoKu kompatible Punkte",
-        "text": "Punkte und Suchreihenfolge sind die Standardwerte von HoDoKu für jede Technik, die beide Programme kennen; HoDoKu ist das maßgebliche Programm zur Sudoku-Analyse. Ein Nackter Single kostet 4, ein X-Wing 140, ein Forcing Net 700. Der Löser von sudokUI kennt auch Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair und 3D Medusa, mit Punkten nahe bei ihren engsten Verwandten; er nutzt die Death Blossom, die bei HoDoKu standardmäßig ausgeschaltet ist. Die HoDoKu-Bewertung folgt also der Skala und den Regeln von HoDoKu, ist aber bei vielen Sudokus nicht die Zahl, die HoDoKu selbst ausgibt, und manchmal auch nicht die Stufe."
+        "title": "HoDoKus eigene Zahl",
+        "text": "Die Bewertung stammt aus einer Kopie des Lösers von HoDoKu 2.2, dem maßgeblichen Programm zur Sudoku-Analyse, Schritt für Schritt übertragen und unverändert gelassen: dieselben Techniken, dieselbe Reihenfolge und dieselben Punkte. Ein Nackter Single kostet 4, ein X-Wing 140, ein Forcing Net 700. An 12.472 Sudokus mit HoDoKu selbst verglichen, ergibt sie bei jedem dieselbe Stufe, dieselbe Punktzahl und denselben Lösungsweg, und keine Änderung am eigenen Löser von sudokUI verschiebt sie."
       },
       {
-        "title": "Warum die Zahl von der in HoDoKu abweichen kann",
-        "text": "Die Bewertung zählt die Schritte des einen Wegs zusammen, den der Löser nimmt. Wo mehrere Schritte gleich viele Punkte wert sind, kann der Löser einen nehmen, der mehr bewirkt, etwa eine Schleife, die eine Ziffer setzt, statt einer, die nur Kandidaten streicht, und ein Schritt, der mehr bewirkt, kann den Weg verkürzen. Dasselbe Sudoku kann hier also niedriger bewertet werden als in HoDoKu selbst. Die angezeigte Bewertung folgt auch deiner Einstellung zur Eindeutigkeit: Sind die Eindeutigkeitstechniken ausgeschaltet, wird ein Sudoku ohne sie bewertet, so wie du es spielst."
+        "title": "Nicht der Weg deiner Hinweise",
+        "text": "Hinweise, Schritte und Üben nutzen den eigenen Löser von sudokUI, der Techniken kennt, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair und 3D Medusa, und der durch dasselbe Sudoku einen kürzeren oder leichteren Weg nehmen kann. Die Schritte, die du siehst, ergeben deshalb nicht immer die Bewertung. Mit ausgeschalteter Eindeutigkeit in den Einstellungen meiden deine Hinweise diese Techniken; die Bewertung bleibt die von HoDoKu, für alle gleich."
+      },
+      {
+        "title": "Später eine eigene Bewertung",
+        "text": "sudokUI bekommt eine eigene Bewertung, berechnet aus der Zeit, die Spieler für seine Sudokus brauchen, mit der Punktzahl von HoDoKu als einer ihrer Größen. Bis dahin ist die HoDoKu-Bewertung der Maßstab, einer, den du in HoDoKu selbst prüfen kannst."
       },
       {
         "title": "Die fünf Stufen von HoDoKu",
@@ -982,9 +986,9 @@ const de: LearnLocale = {
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "HoDoKu-kompatible Sudoku-Bewertung im Browser | sudokUI",
-      "description": "sudokUI bewertet und erklärt Sudokus mit HoDoKus Technikpunkten und Suchreihenfolge, in jedem Browser: Handy, Tablet, Mac oder PC. Ohne Installation, offline.",
+      "description": "sudokUI gibt jedem Sudoku die eigene Bewertung von HoDoKu, aus einer Kopie seines Lösers, in jedem Browser: Handy, Tablet, Mac oder PC. Ohne Installation.",
       "h1": "HoDoKu-kompatible Bewertungen, in deinem Browser",
-      "lead": "sudokUI bewertet und erklärt Sudokus so wie HoDoKu, ohne dass du etwas installieren musst. Es läuft in jedem Browser, auf Handy, Tablet oder Computer, und funktioniert auch offline weiter.",
+      "lead": "sudokUI bewertet Sudokus genau so wie HoDoKu, ohne dass du etwas installieren musst. Es läuft in jedem Browser, auf Handy, Tablet oder Computer, und funktioniert auch offline weiter.",
       "sections": [
         {
           "heading": "Was HoDoKu ist",
@@ -995,7 +999,7 @@ const de: LearnLocale = {
         {
           "heading": "Was sudokUI mit HoDoKu gemeinsam hat",
           "paragraphs": [
-            "sudokUI verwendet die Standardpunkte und die Suchreihenfolge von HoDoKu für jede Technik, die beide kennen, und bewertet ein Sudoku auf dieselbe Weise: Es löst das Sudoku bei jedem Schritt mit der ersten Technik, die funktioniert, und zählt die Punkte zusammen. Die Summe ist die HoDoKu-Bewertung.",
+            "sudokUI bewertet jedes Sudoku mit einer Kopie des Lösers von HoDoKu 2.2, Schritt für Schritt übertragen: die Techniken, die Suchreihenfolge und die Punkte von HoDoKu und seine Art zu bewerten, die das Sudoku bei jedem Schritt mit der ersten Technik löst, die funktioniert, und die Punkte zusammenzählt. An 12.472 Sudokus mit HoDoKu selbst verglichen, ergibt sie bei jedem dieselbe Bewertung, dieselbe Stufe und denselben Lösungsweg.",
             "Auch die fünf Schwierigkeitsstufen sind die von HoDoKu, mit den Grenzen von HoDoKu: Leicht (800), Mittel (1.000), Schwer (1.600), Unfair (1.800) und Extrem ohne Grenze. Die Stufe eines Sudokus ist die höchste Stufe aller Techniken auf seinem Lösungsweg, angehoben, solange seine Bewertung über der Grenze liegt, wie in HoDoKu."
           ]
         },
@@ -1003,14 +1007,15 @@ const de: LearnLocale = {
           "heading": "Wo sie sich unterscheiden",
           "paragraphs": [
             "sudokUI ist ein unabhängiges Projekt und steht in keiner Verbindung zu HoDoKu.",
-            "Es ergänzt Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon und Exocet, mit Punkten nahe bei ihren engsten Verwandten, lässt einige Techniken von HoDoKu weg, etwa Mutant- und Kraken-Fische, und nutzt die Death Blossom, die bei HoDoKu standardmäßig ausgeschaltet ist. Bei vielen Sudokus kommt etwas davon ins Spiel, und dann können der Lösungsweg, die Bewertung und manchmal auch die Stufe von denen in HoDoKu abweichen.",
+            "Für Hinweise, Schritte und Üben nutzt sudokUI einen eigenen Löser. Er ergänzt Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon und Exocet, und lässt einige Techniken von HoDoKu weg, etwa Mutant- und Kraken-Fische. Der Weg seiner Hinweise kann deshalb von dem von HoDoKu abweichen, und die Punkte seiner Schritte ergeben nicht immer die Bewertung.",
+            "sudokUI bekommt eine eigene Bewertung, berechnet aus der Zeit, die Spieler für seine Sudokus brauchen, mit der Punktzahl von HoDoKu als einer ihrer Größen. Die HoDoKu-Bewertung bleibt: Sie ist der Maßstab, den jeder in HoDoKu selbst prüfen kann.",
             "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen, die HoDoKu nicht hat: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3.000. Die Stufe eines Sudokus ist immer eine der fünf von HoDoKu."
           ]
         },
         {
           "heading": "Dasselbe Sudoku in beiden",
           "paragraphs": [
-            "Ein Sudoku, das als 81 Zeichen geschrieben ist, funktioniert in beiden Programmen. Füge es in sudokUI unter Importieren ein, um seine Bewertung, seinen vollständigen Lösungsweg und jede Technik zu sehen, die in irgendeiner Position zur Verfügung steht."
+            "Ein Sudoku, das als 81 Zeichen geschrieben ist, funktioniert in beiden Programmen und bekommt in beiden dieselbe Bewertung, solange es gleich herum geschrieben ist: HoDoKu sucht Feld für Feld, deshalb kann ein gedrehtes Sudoku oder eines mit vertauschten Ziffern anders bewertet werden, auch in HoDoKu. Füge es in sudokUI unter Importieren ein, um seine Bewertung, den Lösungsweg von sudokUI und jede Technik zu sehen, die in irgendeiner Position zur Verfügung steht."
           ]
         }
       ],
@@ -1836,7 +1841,7 @@ const de: LearnLocale = {
         "HoDoKu-Bewertung",
         "Schwierigkeitsbewertung"
       ],
-      "definition": "Die Schwierigkeit eines Sudokus als Zahl, HoDoKu-Bewertung genannt: die Summe der Technikpunkte aller Schritte entlang des Lösungswegs. Punkte und Lösungsreihenfolge folgen HoDoKu, aber der Löser von sudokUI kennt einige Techniken, die HoDoKu nicht kennt, deshalb weicht die Zahl bei vielen Sudokus von der ab, die HoDoKu selbst angibt."
+      "definition": "Die Schwierigkeit eines Sudokus als Zahl, HoDoKu-Bewertung genannt: die Summe der Technikpunkte aller Schritte auf dem Lösungsweg von HoDoKu selbst, berechnet mit einer getreuen Kopie des Lösers von HoDoKu, also dieselbe Zahl, die HoDoKu angibt. Die Schritte in sudokUI folgen dem eigenen Löser von sudokUI, der einen anderen Weg nehmen kann, deshalb ergeben ihre Punkte nicht immer die Bewertung. Eine eigene Bewertung von sudokUI kommt später."
     },
     "difficulty-band": {
       "term": "Schwierigkeitsstufe",
@@ -1859,7 +1864,7 @@ const de: LearnLocale = {
     "hodoku": {
       "term": "HoDoKu",
       "aka": [],
-      "definition": "Ein kostenloses Open-Source-Sudokuprogramm (GPLv3) in Java von Bernhard Hobiger, bekannt für seinen Löser, seinen Technikleitfaden und seine Schwierigkeitspunkte. sudokUI übernimmt von HoDoKu die Technikpunkte, die Lösungsreihenfolge und die fünf Schwierigkeitsstufen; der Löser von sudokUI kennt auch Techniken, die HoDoKu fehlen, deshalb folgt seine HoDoKu-Bewertung der Skala von HoDoKu, ist aber nicht immer die Zahl, die HoDoKu selbst ermittelt."
+      "definition": "Ein kostenloses Open-Source-Sudokuprogramm (GPLv3) in Java von Bernhard Hobiger, bekannt für seinen Löser, seinen Technikleitfaden und seine Schwierigkeitspunkte. sudokUI bewertet jedes Sudoku mit einer getreuen Kopie des Lösers von HoDoKu 2.2, deshalb sind seine HoDoKu-Bewertung und seine Stufe die von HoDoKu selbst. Hinweise und Schritte nutzen den eigenen Löser von sudokUI, der auch Techniken kennt, die HoDoKu fehlen."
     }
   },
   "intuition": {

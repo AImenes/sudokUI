@@ -953,7 +953,7 @@ const ui: Dictionary = {
   "Put sudokui.app on the picture": "Mettre sudokui.app sur l’image",
   "Reveal the crux": "Voir l’étape clé",
   "Play this puzzle in sudokUI": "Jouer cette grille dans sudokUI",
-  "The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.": "L’étape clé : {tech} ({level}, {score}), l’étape la plus coûteuse de tout le chemin de résolution.",
+  "The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.": "L’étape clé : {tech} ({level}, {score}), l’étape la plus coûteuse de tout le chemin de résolution de HoDoKu.",
   "This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.": "Ce lien mène à la grille d’un jour plutôt qu’à une grille précise. Ouvrez-le dans sudokUI pour voir sa difficulté.",
   "The rating could not be worked out here. Check your connection and try again.": "La difficulté n’a pas pu être calculée ici. Vérifiez votre connexion et réessayez.",
   "The rating could not be worked out here. Reload the page and try again.": "La difficulté n’a pas pu être calculée ici. Rechargez la page et réessayez.",

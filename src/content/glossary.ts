@@ -953,7 +953,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'rating',
     term: 'rating',
-    definition: "A puzzle's difficulty as a number, called the HoDoKu rating: the sum of the technique scores of every step along the solve path. Scores and solving order follow HoDoKu, but sudokUI's solver knows some techniques HoDoKu does not, so on many puzzles the number differs from the one HoDoKu itself gives.",
+    definition: "A puzzle's difficulty as a number, called the HoDoKu rating: the sum of the technique scores of every step on HoDoKu's own solve path, worked out by a faithful copy of HoDoKu's solver, so it is HoDoKu's own number. The Steps of sudokUI follow its own solver, which can take another path, so their scores do not always add up to it. A rating of sudokUI's own is to come.",
     aka: ['HoDoKu rating', 'difficulty rating', 'puzzle score'],
     see: ['solve-path', 'technique-score', 'difficulty-band', 'hodoku'],
     group: 'Solving and rating'
@@ -978,7 +978,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'hodoku',
     term: 'HoDoKu',
-    definition: "A free, open source (GPLv3) sudoku program in Java by Bernhard Hobiger, known for its solver, technique guide and difficulty scores. sudokUI takes its technique scores, solving order and five difficulty levels from HoDoKu; its solver also knows techniques HoDoKu does not, so its HoDoKu rating follows HoDoKu's scale but is not always HoDoKu's number.",
+    definition: "A free, open source (GPLv3) sudoku program in Java by Bernhard Hobiger, known for its solver, technique guide and difficulty scores. sudokUI rates every puzzle with a faithful copy of the solver of HoDoKu 2.2, so its HoDoKu rating and level are HoDoKu's own. Its hints and Steps use sudokUI's own solver, which also knows techniques HoDoKu does not.",
     aka: [],
     see: ['rating', 'difficulty-band', 'technique'],
     group: 'Solving and rating'

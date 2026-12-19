@@ -557,7 +557,8 @@ puzzles.
 | 3.3 | The rater in the generator and the worker: an early stop once a puzzle is past the level asked for (it changes no rating), the generator's aim and picks by the rater's level and score, its speed measured; the pools re-keyed | done, 19 December (below) |
 | 3.4 | The stored puzzles re-rated as decided (dailies, advent, seeds, practice), their tests | to do |
 | 3.5 | Imported and pasted puzzles rated by the rater in the worker | done with 3.3: Load, Import's figure before loading, the rating page |
-| 3.6 | The header: HoDoKu's level and score, named as HoDoKu's; a tap shows where sudokUI's path is easier than HoDoKu's; five languages; docs/architecture.md | to do |
+| 3.6 | The header: HoDoKu's level and score, named as HoDoKu's; a tap shows where sudokUI's path is easier than HoDoKu's; five languages; docs/architecture.md | the header already says "HoDoKu rating"; the rating page's crux is HoDoKu's (3.75); whether to show sudokUI's own figure beside HoDoKu's is the owner's to decide |
+| 3.75 | The owner's ask of 19 December 2026: the words say the rating is HoDoKu's, that it does not always match sudokUI's steps, and that sudokUI's own rating will come; links shared before the switch still work | done (below) |
 | 3.7 | Saved games and solve-time stats: games keep the rating they were started with; the stats by pick go on | to do |
 | 3.8 | Check, merge, live check | to do |
 | 3.9 | Release 1.2.0 (the owner's call, 19 December 2026): `package.json` and `package-lock.json` to 1.2.0 (the version Settings shows and clients report to the admin view); an annotated tag `v1.2.0` on the merge commit; a GitHub release with notes on everything since 1.1.0 (German and French): the engine's new finders of step 1, the rating the same for every player, HoDoKu's rating. 1.1.0 was never tagged. The Android app wraps the site (a trusted web activity), so it takes 1.2.0 with no new Play build | to do |
@@ -781,6 +782,20 @@ by (`doorRating`): sudokUI's engine's for 2026 (`ENGINE_RATED_UNTIL`), so
 `tests/adventDoors.test.ts` still makes doors 1 to 3 of 2026 again exactly,
 and HoDoKu's from 2027, whose doors climb by HoDoKu's figures.
 
+**The 2027 calendar is not built yet, and must not be before its
+season.** The public advent page shows the latest calendar in
+`advent.json` (`pageCalendar`), so adding 2027 now would put next year's
+locked doors in place of this month's. A trial run by HoDoKu's rating
+(19 December 2026, not written) made doors 1 to 16 within their tolerance,
+door 17 8 points over its aim (640 for 632, the tolerance 6), and then
+stopped: `door 18: no Easy puzzle rated above 640 found`. A puzzle of
+singles alone reaches about 640 on HoDoKu's scale as on the engine's
+(`SINGLES_REACH`), and door 17's overshoot left door 18 no room. Before
+the build in October or November 2027 the last Easy doors' aims
+(`doorAim`) want room under HoDoKu's reach, measured again by HoDoKu's
+rating, or the climb must not overshoot a door's aim by more than the
+next door can take.
+
 **The seeds** (`SEEDS_BEFORE=… npx vite-node scripts/rerate-stored.ts`,
 then `scripts/build-seeds.ts 12 3`). Each seed went to the band HoDoKu's
 rating puts it in, if fit for it, and the bands were topped up to 48 and
@@ -800,3 +815,52 @@ whose Arial this container does not have, so they are left as they were:
 re-render them on the owner's machine with
 `npx vite-node scripts/og-share-cards.ts`. A card shows a level's name and
 an example board, never a figure.
+
+### 3.75: the words, the crux, and links shared before (19 December 2026)
+
+The owner: "go over the texts and say that the rating is HoDoKu's and
+doesn't match our steps, and that we will make our own rating system in
+the future. You should also verify that now that ratings change, URLs
+still work from shares."
+
+**The words**, in all five languages:
+
+- How the rating works (the ⓘ by the score: `src/content/rating.ts` and
+  each locale's `rating`): the rating is HoDoKu's own, from a faithful copy
+  of HoDoKu 2.2's solver, checked on 12,472 puzzles; hints, Steps and
+  practice use sudokUI's own solver, which can take another way, so the
+  steps shown do not always add up to the rating; the uniqueness setting
+  changes the hints, not the rating; and sudokUI will get a rating of its
+  own, from how long players take, with HoDoKu's score as one input. The
+  summary stays three sentences, which the help splits into its points.
+- The glossary's "rating" and "HoDoKu" entries say the same.
+- The /hodoku/ page no longer says sudokUI's rating can differ from
+  HoDoKu's; it says the path of the hints can, and that HoDoKu's search
+  goes cell by cell, so a puzzle turned or relabelled can rate differently,
+  in HoDoKu too.
+- The home page's "HoDoKu-compatible scores" stays: it is still true.
+- The advent page's "every door is rated higher than the one before" is
+  untrue of 2026 under HoDoKu's figures; it waits on the owner's call on
+  the 2026 doors (3.4).
+
+**The crux on the rating page is HoDoKu's.** It was the priciest step of
+sudokUI's path, shown beside HoDoKu's figure: the UR3 test puzzle showed
+HoDoKu's Hard 1410 with sudokUI's WXYZ-Wing. It is now the priciest step of
+HoDoKu's own path (`hodokuCrux`, src/engine/published.ts), an XYZ-Wing
+there, and the sentence says "of HoDoKu's solving path". The page also no
+longer runs sudokUI's solver at all: AI Escargot takes the rater's 1.6 s,
+not 1.6 s and 3.6 s. The Steps panel in the game still marks the crux of
+sudokUI's path, the one it shows, so the two can name different steps.
+HoDoKu's step names are all sudokUI's technique names, with the same
+levels and scores, so the page names and links them as before.
+
+**Links shared before the switch** (`tests/e2e/linksAcrossRating.spec.ts`):
+a puzzle's address carries the figure it had when shared (`?b=unfair&s=1322`),
+which only a chat app's preview reads (src/content/share.ts); the app
+rates the puzzle again on opening, shows HoDoKu's figure and writes it
+into the address, in all five languages, with a challenger's
+time and techniques too. A preview a chat app has already fetched keeps
+the old figure. A daily keeps its puzzle and shows HoDoKu's figure (11
+December 2026: Extreme 1946, Hard 1386 when played); an advent door
+likewise (door 24 on its day: Hard 1018). A game begun before keeps the
+figure it began with.

@@ -726,19 +726,23 @@ const fr: LearnLocale = {
     "Nightmare": "réseaux forcés et Exocet"
   },
   "rating": {
-    "summary": "sudokUI évalue une grille en la résolvant comme le ferait une personne. À chaque étape, il prend la technique la plus facile qui fait avancer et ajoute les points de cette technique. Le total est la difficulté HoDoKu.",
+    "summary": "La difficulté est celle de HoDoKu, calculée par une copie fidèle de son solveur. À chaque étape, le solveur prend la technique la plus facile qui fait avancer, dans l’ordre de HoDoKu, et ajoute les points de cette technique. Le total est la difficulté HoDoKu, le nombre que donne HoDoKu lui-même ; vos indices peuvent suivre un autre chemin.",
     "points": [
       {
         "title": "La technique la plus facile d’abord",
-        "text": "Les techniques sont essayées dans un ordre fixe, des singletons aux réseaux forcés, et la première qui fonctionne est appliquée. La difficulté mesure donc un chemin construit avec les étapes les plus faciles disponibles, et non le chemin le plus astucieux."
+        "text": "Les techniques sont essayées dans l’ordre fixe de HoDoKu, des singletons aux réseaux forcés, et la première qui fonctionne est appliquée. La difficulté mesure donc un chemin construit avec les étapes les plus faciles disponibles, et non le chemin le plus astucieux."
       },
       {
-        "title": "Des points compatibles avec HoDoKu",
-        "text": "Les points et l’ordre de recherche sont ceux de HoDoKu par défaut pour toutes les techniques que les deux partagent ; HoDoKu est l’analyseur de sudoku de référence. Un singleton nu coûte 4, un X-Wing 140, un réseau forcé 700. Le solveur de sudokUI connaît aussi des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair et la Medusa 3D, notées à côté de leurs plus proches parentes ; il utilise le Death Blossom, que HoDoKu désactive par défaut. La difficulté HoDoKu suit donc l’échelle et les règles de HoDoKu, mais sur beaucoup de grilles ce n’est pas la valeur que donne HoDoKu lui-même, et parfois pas le niveau non plus."
+        "title": "Le nombre de HoDoKu lui-même",
+        "text": "La difficulté vient d’une copie du solveur de HoDoKu 2.2, l’analyseur de sudoku de référence, transposée étape par étape et laissée telle quelle : les mêmes techniques, le même ordre et les mêmes points. Un singleton nu coûte 4, un X-Wing 140, un réseau forcé 700. Comparée à HoDoKu lui-même sur 12 472 grilles, elle donne pour chacune le même niveau, le même score et le même chemin de résolution, et aucune modification du solveur de sudokUI ne la change."
       },
       {
-        "title": "Pourquoi la valeur peut différer de celle de HoDoKu",
-        "text": "La difficulté additionne les étapes de l’unique chemin que suit le solveur. Quand plusieurs étapes valent les mêmes points, le solveur peut prendre celle qui en fait davantage, comme une boucle qui place un chiffre plutôt qu’une boucle qui ne fait qu’éliminer des candidats, et une étape qui en fait davantage peut raccourcir le chemin. La même grille peut donc avoir ici une difficulté plus basse que dans HoDoKu lui-même. La difficulté affichée suit aussi votre paramètre d’unicité : avec les techniques d’unicité désactivées, une grille est évaluée sans elles, comme vous la jouez."
+        "title": "Pas le chemin de vos indices",
+        "text": "Les indices, les Étapes et l’entraînement utilisent le solveur propre à sudokUI, qui connaît des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair et la Medusa 3D, et qui peut prendre un chemin plus court ou plus facile dans la même grille. Les étapes que vous voyez ne donnent donc pas toujours la difficulté affichée. Avec l’unicité désactivée dans les Paramètres, vos indices évitent ces techniques ; la difficulté reste celle de HoDoKu, la même pour tous."
+      },
+      {
+        "title": "Plus tard, une difficulté propre à sudokUI",
+        "text": "sudokUI aura sa propre difficulté, calculée à partir du temps que mettent les joueurs à résoudre ses grilles, avec le score de HoDoKu parmi ses données. D’ici là, la difficulté HoDoKu est la référence, et vous pouvez la vérifier dans HoDoKu lui-même."
       },
       {
         "title": "Les cinq niveaux de HoDoKu",
@@ -894,9 +898,9 @@ const fr: LearnLocale = {
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "Difficulté HoDoKu d’un sudoku, en ligne et gratuit | sudokUI",
-      "description": "sudokUI évalue et explique les sudokus avec les points et l’ordre de HoDoKu, dans le navigateur : téléphone, tablette, Mac ou PC. Rien à installer, hors ligne.",
+      "description": "sudokUI donne à chaque sudoku la difficulté de HoDoKu lui-même, par une copie de son solveur, dans le navigateur : téléphone, tablette, Mac ou PC, hors ligne.",
       "h1": "Une difficulté compatible HoDoKu, dans votre navigateur",
-      "lead": "sudokUI évalue et explique les sudokus comme le fait HoDoKu, sans rien à installer. Il fonctionne dans n’importe quel navigateur, sur téléphone, tablette ou ordinateur, et continue de fonctionner hors ligne.",
+      "lead": "sudokUI évalue les sudokus exactement comme le fait HoDoKu, sans rien à installer. Il fonctionne dans n’importe quel navigateur, sur téléphone, tablette ou ordinateur, et continue de fonctionner hors ligne.",
       "sections": [
         {
           "heading": "Ce qu’est HoDoKu",
@@ -907,7 +911,7 @@ const fr: LearnLocale = {
         {
           "heading": "Ce que sudokUI partage avec lui",
           "paragraphs": [
-            "sudokUI reprend les points par défaut et l’ordre de recherche de HoDoKu pour toutes les techniques que les deux partagent, et évalue une grille de la même façon : la résoudre en prenant à chaque étape la première technique qui fonctionne, et additionner les points. Le total est la difficulté HoDoKu.",
+            "sudokUI évalue chaque grille avec une copie du solveur de HoDoKu 2.2, transposée étape par étape : les techniques, l’ordre de recherche et les points de HoDoKu, et sa façon d’évaluer, qui résout la grille en prenant à chaque étape la première technique qui fonctionne et additionne les points. Comparée à HoDoKu lui-même sur 12 472 grilles, elle donne pour chacune la même difficulté, le même niveau et le même chemin de résolution.",
             "Les cinq niveaux de difficulté sont aussi ceux de HoDoKu, avec les limites de HoDoKu : Facile (800), Moyen (1 000), Difficile (1 600), Diabolique (1 800) et Extrême, sans limite. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé tant que sa difficulté dépasse la limite, comme dans HoDoKu."
           ]
         },
@@ -915,14 +919,15 @@ const fr: LearnLocale = {
           "heading": "Où ils diffèrent",
           "paragraphs": [
             "sudokUI est un projet indépendant, sans lien avec HoDoKu.",
-            "Il ajoute des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair, la Medusa 3D, Fireworks, Tridagon et l’Exocet, notées à côté de leurs plus proches parentes ; il laisse de côté quelques-unes de celles de HoDoKu, comme les poissons Mutant et Kraken ; et il utilise le Death Blossom, que HoDoKu désactive par défaut. Sur beaucoup de grilles, l’une d’elles entre en jeu, et le chemin de résolution, la difficulté et parfois le niveau peuvent alors différer de ceux de HoDoKu.",
+            "Pour les indices, les Étapes et l’entraînement, sudokUI utilise son propre solveur. Il ajoute des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair, la Medusa 3D, Fireworks, Tridagon et l’Exocet, et laisse de côté quelques-unes de celles de HoDoKu, comme les poissons Mutant et Kraken. Le chemin de ses indices peut donc différer de celui de HoDoKu, et les points de ses étapes ne donnent pas toujours la difficulté affichée.",
+            "sudokUI aura sa propre difficulté, calculée à partir du temps que mettent les joueurs à résoudre ses grilles, avec le score de HoDoKu parmi ses données. La difficulté HoDoKu reste : c’est la référence que chacun peut vérifier dans HoDoKu lui-même.",
             "Nouvelle partie propose aussi deux choix plus resserrés que HoDoKu n’a pas : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3 000. Le niveau d’une grille est toujours l’un des cinq de HoDoKu."
           ]
         },
         {
           "heading": "La même grille dans les deux",
           "paragraphs": [
-            "Une grille écrite sous forme de 81 caractères fonctionne dans les deux programmes. Collez-la dans la fenêtre Importer de sudokUI pour voir sa difficulté, son chemin de résolution complet et toutes les techniques disponibles dans n’importe quelle position."
+            "Une grille écrite sous forme de 81 caractères fonctionne dans les deux programmes et a la même difficulté dans les deux, à condition d’être écrite dans le même sens : HoDoKu cherche case par case, si bien qu’une grille tournée ou aux chiffres échangés peut avoir une autre difficulté, dans HoDoKu aussi. Collez-la dans la fenêtre Importer de sudokUI pour voir sa difficulté, le chemin de résolution de sudokUI et toutes les techniques disponibles dans n’importe quelle position."
           ]
         }
       ],
@@ -1725,7 +1730,7 @@ const fr: LearnLocale = {
         "difficulté",
         "difficulté de la grille"
       ],
-      "definition": "La difficulté d’une grille exprimée par un nombre, appelée difficulté HoDoKu : la somme des points de technique de toutes les étapes du chemin de résolution. Les points et l’ordre de résolution suivent HoDoKu, mais le solveur de sudokUI connaît des techniques que HoDoKu ignore, si bien que sur beaucoup de grilles le nombre diffère de celui que donne HoDoKu lui-même."
+      "definition": "La difficulté d’une grille exprimée par un nombre, appelée difficulté HoDoKu : la somme des points de technique de toutes les étapes du chemin de résolution de HoDoKu lui-même, calculée par une copie fidèle de son solveur, si bien que c’est le nombre que donne HoDoKu. Les Étapes de sudokUI suivent son propre solveur, qui peut prendre un autre chemin, si bien que leurs points ne font pas toujours la difficulté. Une difficulté propre à sudokUI viendra plus tard."
     },
     "difficulty-band": {
       "term": "niveau de difficulté",
@@ -1746,7 +1751,7 @@ const fr: LearnLocale = {
     "hodoku": {
       "term": "HoDoKu",
       "aka": [],
-      "definition": "Un programme de sudoku gratuit et libre (GPLv3) écrit en Java par Bernhard Hobiger, connu pour son solveur, son guide des techniques et ses points de difficulté. sudokUI lui emprunte les points des techniques, l’ordre de résolution et les cinq niveaux de difficulté ; son solveur connaît aussi des techniques que HoDoKu ignore, si bien que sa difficulté HoDoKu suit l’échelle de HoDoKu sans toujours donner le nombre de HoDoKu."
+      "definition": "Un programme de sudoku gratuit et libre (GPLv3) écrit en Java par Bernhard Hobiger, connu pour son solveur, son guide des techniques et ses points de difficulté. sudokUI évalue chaque grille avec une copie fidèle du solveur de HoDoKu 2.2, si bien que sa difficulté HoDoKu et son niveau sont ceux de HoDoKu lui-même. Les indices et les Étapes utilisent le solveur propre à sudokUI, qui connaît aussi des techniques que HoDoKu ignore."
     }
   },
   "intuition": {

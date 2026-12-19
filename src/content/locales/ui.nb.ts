@@ -956,7 +956,7 @@ const ui: Dictionary = {
   "Put sudokui.app on the picture": "Ta med sudokui.app på bildet",
   "Reveal the crux": "Vis nøkkeltrinnet",
   "Play this puzzle in sudokUI": "Spill denne oppgaven i sudokUI",
-  "The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.": "Nøkkeltrinnet: {tech} ({level}, {score}), det aller dyreste steget i løsningsstien.",
+  "The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.": "Nøkkeltrinnet: {tech} ({level}, {score}), det aller dyreste steget i HoDoKus løsningssti.",
   "This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.": "Denne lenken går til en dags oppgave, ikke til selve oppgaven. Åpne den i sudokUI for å se vanskelighetsgraden.",
   "The rating could not be worked out here. Check your connection and try again.": "Vanskelighetsgraden kunne ikke regnes ut her. Sjekk tilkoblingen og prøv igjen.",
   "The rating could not be worked out here. Reload the page and try again.": "Vanskelighetsgraden kunne ikke regnes ut her. Last inn siden på nytt og prøv igjen.",

@@ -118,9 +118,9 @@ export const LANDING_PAGES: LandingPage[] = [
     name: 'HoDoKu',
     title: 'HoDoKu-compatible sudoku ratings in your browser | sudokUI',
     description:
-      'sudokUI rates and explains sudoku with HoDoKu’s technique scores and search order, in any browser: phone, tablet, Mac or PC. Nothing to install, works offline.',
+      'sudokUI gives every sudoku HoDoKu’s own rating, from a copy of HoDoKu’s solver, in any browser: phone, tablet, Mac or PC. Nothing to install, works offline.',
     h1: 'HoDoKu-compatible ratings, in your browser',
-    lead: 'sudokUI rates and explains sudoku the way HoDoKu does, with nothing to install. It runs in any browser, on a phone, tablet or computer, and keeps working offline.',
+    lead: 'sudokUI rates sudoku exactly as HoDoKu does, with nothing to install. It runs in any browser, on a phone, tablet or computer, and keeps working offline.',
     sections: [
       {
         heading: 'What HoDoKu is',
@@ -131,7 +131,7 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: 'What sudokUI shares with it',
         paragraphs: [
-          'sudokUI uses HoDoKu’s default score and search order for every technique the two share, and rates a puzzle the same way: solve it with the first technique that works at every step, and add up the scores. The total is the HoDoKu rating.',
+          'sudokUI rates every puzzle with a copy of the solver in HoDoKu 2.2, ported step by step: HoDoKu’s techniques, search order and scores, and its way of rating, which solves the puzzle with the first technique that works at every step and adds up the scores. Checked against HoDoKu itself on 12,472 puzzles, it gives the same rating, level and solve path for every one.',
           'The five difficulty levels are HoDoKu’s as well, with HoDoKu’s limits: Easy (800), Medium (1000), Hard (1600), Unfair (1800) and Extreme with no limit. A puzzle’s level is the highest level of any technique on its solve path, raised while its score is above the limit, as in HoDoKu.'
         ]
       },
@@ -139,14 +139,15 @@ export const LANDING_PAGES: LandingPage[] = [
         heading: 'Where they differ',
         paragraphs: [
           'sudokUI is an independent project and is not affiliated with HoDoKu.',
-          'It adds techniques HoDoKu does not have, such as WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon and Exocet, scored next to their closest relatives, and it leaves out a few of HoDoKu’s, such as Mutant and Kraken Fish, and it uses Death Blossom, which HoDoKu leaves off by default. On many puzzles one of these comes into play, and then the solve path, the rating and sometimes the level can differ from HoDoKu’s.',
+          'For hints, Steps and practice sudokUI uses a solver of its own. It adds techniques HoDoKu does not have, such as WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon and Exocet, and it leaves out a few of HoDoKu’s, such as Mutant and Kraken Fish. So the path its hints take can differ from HoDoKu’s, and the scores of its steps do not always add up to the rating.',
+          'sudokUI will add a rating of its own, worked out from how long players take to solve its puzzles, with HoDoKu’s score as one of its inputs. The HoDoKu rating stays: it is the standard anyone can check in HoDoKu itself.',
           'New game also offers two narrower picks HoDoKu does not have: Beginner, the Easy puzzles scoring 400 or less, and Nightmare, the Extreme puzzles scoring over 3000. A puzzle’s level is always one of HoDoKu’s five.'
         ]
       },
       {
         heading: 'The same puzzle in both',
         paragraphs: [
-          'A puzzle written as 81 characters works in both programs. Paste it into sudokUI’s Import dialog to see its rating, its full solution path and every technique available in any position.'
+          'A puzzle written as 81 characters works in both programs and gets the same rating in both, as long as it is written the same way round: HoDoKu’s searches go cell by cell, so a puzzle turned or with its digits swapped can rate differently, in HoDoKu too. Paste it into sudokUI’s Import dialog to see its rating, sudokUI’s solution path and every technique available in any position.'
         ]
       }
     ],

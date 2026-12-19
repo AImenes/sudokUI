@@ -20,8 +20,8 @@
 import { test, expect, Page, Download, Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { ratePuzzle } from '../../src/engine/humanSolver';
-import { TECHS, SOLVE_ORDER } from '../../src/engine/ratings';
+import { rateHodoku } from '../../src/rater/rate';
+import { TECHS } from '../../src/engine/ratings';
 import type { Tech } from '../../src/engine/ratings';
 import { techSlug } from '../../src/content/slugs';
 import { dialAngle } from '../../src/ui/dial';
@@ -150,15 +150,16 @@ const sizeOf = (level: 'Hard' | 'Extreme', score: number, text: string, site: bo
 
 /**
  * the crux the page should reveal for a puzzle, as the glossary defines it
- * and worked out here, not by the engine's helper: the first step of the
- * path whose technique scores highest (src/content/glossary.ts, crux)
+ * and worked out here, not by the app's helper: the first step of HoDoKu's
+ * path, the one the figure comes from, whose technique scores highest
+ * (src/content/glossary.ts, crux)
  */
 const cruxOf = (puzzle: string): Tech => {
-  const steps = ratePuzzle(puzzle, SOLVE_ORDER)!.steps;
-  const top = Math.max(...steps.map((s) => TECHS[s.tech].score));
-  return steps.find((s) => TECHS[s.tech].score === top)!.tech;
+  const steps = rateHodoku(puzzle)!.steps.map((s) => s.type as Tech);
+  const top = Math.max(...steps.map((t) => TECHS[t].score));
+  return steps.find((t) => TECHS[t].score === top)!;
 };
-/** HoDoKu's Hard 1410: the WXYZ-Wing (200) of sudokUI's path costs the most, but Unique Rectangle Type 3 and BUG+1 (100 each) come later in HoDoKu's order */
+/** HoDoKu's Hard 1410: the XYZ-Wing (180) of HoDoKu's path costs the most, but Unique Rectangle Types 1 and 3 (100 each) come later in its order; sudokUI's own path, which Steps shows, takes a WXYZ-Wing (200) */
 const UR3 = '.8.5.6........817..3.9...8..71...2....9...5....3...84..6...5.1..926........3.4.9.';
 
 for (const lang of ['en', 'nb', 'es'] as const) {
@@ -297,7 +298,7 @@ for (const lang of ['en', 'nb'] as const) {
     expect(await said(page).textContent()).not.toContain(name);
     await expect.poll(() => lines.length).toBe(1);
     await revealCrux(page, lang).click();
-    const sentence = say(lang, 'The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.', {
+    const sentence = say(lang, 'The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.', {
       tech: name,
       level: levelName(lang, TECHS[tech].level),
       score: TECHS[tech].score
@@ -330,16 +331,17 @@ for (const lang of ['en', 'nb'] as const) {
   });
 }
 
-test('the crux is the single most expensive step, the one the Steps panel marks, not the technique HoDoKu tries last; a path of singles alone has none', async ({ page }) => {
+test('the crux is the single most expensive step of HoDoKu’s path, not the technique HoDoKu tries last; the Steps panel marks its own path’s; a path of singles alone has none', async ({ page }) => {
   await watchApi(page);
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await open(page);
   await rate(page, UR3);
   await expect(figure(page)).toHaveText(line('en', 'Hard', 1410));
-  expect(cruxOf(UR3)).toBe('WXYZ_WING');
+  expect(cruxOf(UR3)).toBe('XYZ_WING');
   await revealCrux(page).click();
-  await expect(crux(page)).toHaveText('The crux: WXYZ-Wing (Hard, 200), the single most expensive step of the solving path.');
-  // the app's Steps panel marks the same step (Play, once a double click on Reveal could no longer reach it)
+  await expect(crux(page)).toHaveText('The crux: XYZ-Wing (Hard, 180), the single most expensive step of HoDoKu’s solving path.');
+  // the app's Steps panel marks its own path's crux, sudokUI's, another
+  // step here (Play, once a double click on Reveal could no longer reach it)
   await page.waitForTimeout(SETTLE_MS);
   await playLink(page).click();
   await expect(page.locator('svg.board')).toBeVisible();

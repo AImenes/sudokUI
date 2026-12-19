@@ -56,9 +56,9 @@ describe('patterns an older Safari refuses', () => {
       for (const s of sentences(text)) expect(s, lang).toMatch(/^\S.*[.!?]$/);
     }
     expect(sentences(RATING_SUMMARY)).toEqual([
-      'sudokUI rates a puzzle by solving it the way a person would.',
-      'At every step it takes the easiest technique that makes progress and adds that technique’s score.',
-      'The total is the HoDoKu rating.'
+      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
+      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
+      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.'
     ]);
     // a question, an exclamation and a Spanish opening mark end and start a sentence too; an abbreviation's stop before a small letter does not
     expect(sentences('Is it hard? ¡Mucho! It says approx. so. «Bien».')).toEqual(['Is it hard?', '¡Mucho!', 'It says approx. so.', '«Bien».']);

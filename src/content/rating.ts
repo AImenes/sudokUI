@@ -1,23 +1,30 @@
 // How the difficulty rating works, in words. One source for the in-app
-// Learn dialog and the static /learn/rating/ page. Every claim here mirrors
-// ratePuzzle() in engine/humanSolver.ts and the tables in engine/ratings.ts.
+// Learn dialog and the static /learn/rating/ page. The rating is HoDoKu's,
+// from the rater in src/rater/ (src/engine/published.ts; docs/hodoku-rater.md):
+// every claim here mirrors it and the tables in engine/ratings.ts. The
+// owner, 19 December 2026: say that the rating is HoDoKu's, that it does not
+// always match sudokUI's own steps, and that sudokUI's own rating will come.
 import { LEVELS, LEVEL_MAX_SCORE, Level, LevelPick, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE } from '../engine/ratings';
 
 export const RATING_SUMMARY =
-  'sudokUI rates a puzzle by solving it the way a person would. At every step it takes the easiest technique that makes progress and adds that technique’s score. The total is the HoDoKu rating.';
+  'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver. At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score. The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.';
 
 export const RATING_POINTS: { title: string; text: string }[] = [
   {
     title: 'Easiest technique first',
-    text: 'Techniques are tried in a fixed order, from singles up to forcing nets, and the first one that works is applied. The rating therefore measures a path built from the easiest steps available, not the cleverest one.'
+    text: 'Techniques are tried in HoDoKu’s fixed order, from singles up to forcing nets, and the first one that works is applied. The rating therefore measures a path built from the easiest steps available, not the cleverest one.'
   },
   {
-    title: 'Scores compatible with HoDoKu',
-    text: 'Scores and search order are HoDoKu’s defaults for every technique the two share; HoDoKu is the reference sudoku analyser. A Naked Single costs 4, an X-Wing 140, a Forcing Net 700. sudokUI’s solver also knows techniques HoDoKu does not, such as WXYZ-Wing, Chute Remote Pair and 3D Medusa, scored next to their closest relatives; it uses Death Blossom, which HoDoKu leaves off by default. So the HoDoKu rating follows HoDoKu’s scale and rules, but on many puzzles it is not the number HoDoKu itself gives, and sometimes not the level.'
+    title: 'HoDoKu’s own number',
+    text: 'The rating comes from a copy of the solver in HoDoKu 2.2, the reference sudoku analyser, ported step by step and left as it is: the same techniques, the same order and the same scores. A Naked Single costs 4, an X-Wing 140, a Forcing Net 700. Checked against HoDoKu itself on 12,472 puzzles, it gives the same level, score and solve path for every one, and no change to sudokUI’s own solver moves it.'
   },
   {
-    title: 'Why the number can differ from HoDoKu’s',
-    text: 'The rating adds up the steps of the one path the solver takes. Where several steps are worth the same points, the solver may take one that does more, such as a loop that places a digit rather than one that only removes candidates, and a step that does more can make the path shorter. So the same puzzle can rate lower here than in HoDoKu itself. The rating shown also follows your uniqueness setting: with uniqueness techniques off, a puzzle is rated without them, as you play it.'
+    title: 'Not the path of your hints',
+    text: 'Hints, Steps and practice use sudokUI’s own solver, which knows techniques HoDoKu does not, such as WXYZ-Wing, Chute Remote Pair and 3D Medusa, and may take a shorter or easier way through the same puzzle. So the steps you see do not always add up to the rating. With uniqueness off in Settings, your hints avoid those techniques; the rating stays HoDoKu’s, the same for every player.'
+  },
+  {
+    title: 'A rating of our own, later',
+    text: 'sudokUI will get a rating of its own, worked out from how long players take to solve its puzzles, with HoDoKu’s score as one of its inputs. Until then the HoDoKu rating is the standard, one you can check in HoDoKu itself.'
   },
   {
     title: 'HoDoKu’s five levels',

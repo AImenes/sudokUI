@@ -953,7 +953,7 @@ const ui: Dictionary = {
   "Put sudokui.app on the picture": "sudokui.app im Bild zeigen",
   "Reveal the crux": "Knackpunkt zeigen",
   "Play this puzzle in sudokUI": "Dieses Sudoku in sudokUI spielen",
-  "The crux: {tech} ({level}, {score}), the single most expensive step of the solving path.": "Der Knackpunkt: {tech} ({level}, {score}), der teuerste Einzelschritt des ganzen Lösungswegs.",
+  "The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.": "Der Knackpunkt: {tech} ({level}, {score}), der teuerste Einzelschritt des ganzen Lösungswegs von HoDoKu.",
   "This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.": "Dieser Link führt zum Sudoku eines Tages, nicht zu einem Sudoku selbst. Öffne ihn in sudokUI, um seine Bewertung zu sehen.",
   "The rating could not be worked out here. Check your connection and try again.": "Die Bewertung konnte hier nicht berechnet werden. Prüfe deine Verbindung und versuche es noch einmal.",
   "The rating could not be worked out here. Reload the page and try again.": "Die Bewertung konnte hier nicht berechnet werden. Lade die Seite neu und versuche es noch einmal.",

@@ -9,13 +9,39 @@
 // This is the one module of the app that reads the rater.
 import { ratePuzzle, Rating, RatingLimit } from './humanSolver';
 import { gridToString, type Grid } from './board';
-import { SOLVE_ORDER, type Level } from './ratings';
+import { SOLVE_ORDER, TECHS, type Level, type Tech } from './ratings';
 import { rateHodoku } from '../rater/rate';
+import { HODOKU_STEPS } from '../rater/hodokuSteps';
 
 /** HoDoKu's level and score for a puzzle; null where it has not one solution, or (maxLevel) is past that level */
 export function hodokuFigure(puzzle: string, maxLevel?: Level): { level: Level; score: number } | null {
   const r = rateHodoku(puzzle, maxLevel ? { maxLevel } : {});
   return r && { level: r.level, score: r.score };
+}
+
+/** HoDoKu's price of a step of its path, by the technique's name */
+const PRICE = new Map(HODOKU_STEPS.map((c) => [c.type, c.price]));
+
+/**
+ * HoDoKu's level and score with the crux of HoDoKu's own path, so the two
+ * always agree (the rating page, src/ratePage/; the owner, 19 December
+ * 2026): the technique of its priciest step, the first of them where
+ * several cost the same; null for a path of singles alone, which has none.
+ * The Steps panel's crux is on sudokUI's path, which is the one it shows.
+ */
+export function hodokuCrux(puzzle: string): { level: Level; score: number; crux: Tech | null } | null {
+  const r = rateHodoku(puzzle);
+  if (!r) return null;
+  let top = -1;
+  let crux: Tech | null = null;
+  for (const step of r.steps) {
+    const price = PRICE.get(step.type) ?? 0;
+    if (price > top) {
+      top = price;
+      crux = step.type as Tech;
+    }
+  }
+  return { level: r.level, score: r.score, crux: crux && TECHS[crux].category !== 'Singles' ? crux : null };
 }
 
 /**

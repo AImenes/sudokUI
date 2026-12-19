@@ -467,9 +467,9 @@ test.describe('the help at a desk', () => {
     const dialog = await openHelp(page);
     await partOf(dialog, 'HoDoKu rating').getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(partOf(dialog, 'HoDoKu rating').locator('.help-points li')).toHaveText([
-      'sudokUI rates a puzzle by solving it the way a person would.',
-      'At every step it takes the easiest technique that makes progress and adds that technique’s score.',
-      'The total is the HoDoKu rating.',
+      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
+      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
+      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.',
       'How the HoDoKu rating works, in full'
     ]);
     await expect(page.locator('svg.board')).toBeVisible();
@@ -583,9 +583,9 @@ test.describe('the help at a desk', () => {
     const rating = partOf(dialog, 'HoDoKu rating');
     await rating.getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(rating.locator('.help-points li')).toHaveText([
-      'sudokUI rates a puzzle by solving it the way a person would.',
-      'At every step it takes the easiest technique that makes progress and adds that technique’s score.',
-      'The total is the HoDoKu rating.',
+      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
+      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
+      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.',
       'How the HoDoKu rating works, in full'
     ]);
     await expect(rating.locator('table.band-table tr')).toHaveCount(7);
