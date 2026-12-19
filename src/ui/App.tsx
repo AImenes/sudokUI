@@ -6,7 +6,7 @@ import { landing, lifted, type Landing } from './emptySpace';
 import { useGame, rateImport, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
-import { useSettings, applySeason } from '../state/settings';
+import { useSettings, applySeason, nextPreset } from '../state/settings';
 import { FIRST_PUZZLE } from '../content/firstPuzzle';
 import { lookAvailable, calendarOpen } from '../content/season';
 import { useShownTheme, applyTheme, tellDoorLook } from './theme';
@@ -18,7 +18,7 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
-import { EyeIcon, pauseIcon, themeIcon, themeSign } from './buttonHelp';
+import { EyeIcon, pauseIcon } from './buttonHelp';
 import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
@@ -543,7 +543,8 @@ export default function App() {
   const givenCount = useGame((s) =>
     s.custom ? s.cells.filter((c) => c.value > 0).length : 0
   );
-  const { showGauge, toggleTheme, showTimer, showPoodle, hideMarks, lang } = useSettings();
+  const settings = useSettings();
+  const { showGauge, showTimer, showPoodle, hideMarks, lang } = settings;
   // the difficulty is hidden by the setting, or for this game by its own mark (Surprise me: gameStore.ts, ratingHidden)
   const hideRating = useRatingHidden();
   // the player's own setting, apart from a game's own mark (Surprise me)
@@ -654,6 +655,10 @@ export default function App() {
   // and again when the day changes with the page open
   useLayoutEffect(() => applySeason(today), [today]);
   const christmas = lookAvailable(today);
+  const next = nextPreset(settings, christmas);
+  const switchPreset = t('Switch to {preset}', {
+    preset: next === 'Custom' ? t('Custom||a combination of appearance settings') : next
+  });
 
   // before the first paint, so the app never shows a frame in the wrong look;
   // under Match device the look follows the device while the app is open
@@ -1347,29 +1352,17 @@ export default function App() {
             >
               {pauseIcon(paused, won)}
             </button>
-            {/* Christmas comes after Forest while the season has it (src/content/season.ts) */}
             <button
               className="icon-btn theme-btn"
-              data-sign={themeSign(shown, christmas)}
+              data-sign="presets"
               onClick={() => {
-                toggleTheme(today);
-                // on a door in the Christmas look the press shows nothing: the toast says why
+                settings.choosePreset(next, today);
                 tellDoorLook();
               }}
-              title={christmas ? t('Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas') : t('Cycle theme: charcoal → dark → daylight → rosé → forest')}
-              aria-label={t(
-                shown === 'dark'
-                  ? 'Switch to daylight theme'
-                  : shown === 'light'
-                    ? 'Switch to rosé theme'
-                    : shown === 'rose'
-                      ? 'Switch to forest theme'
-                      : shown === 'forest' && christmas
-                        ? 'Switch to Christmas theme'
-                        : shown === 'charcoal' ? 'Switch to dark theme' : 'Switch to charcoal theme'
-              )}
+              title={switchPreset}
+              aria-label={switchPreset}
             >
-              {themeIcon(shown, christmas)}
+              🎨
             </button>
             <button
               className="icon-btn"

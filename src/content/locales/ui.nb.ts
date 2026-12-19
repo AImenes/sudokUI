@@ -7,7 +7,10 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
-  "Each preset combines a theme, button style, fonts and logo. You can change any of them below.": "Hvert forhåndsvalg kombinerer tema, knappestil, skrifttyper og logo. Du kan endre hver del nedenfor.",
+  "Thin||light strokes on board digits": "Tynn",
+  "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Forhåndsvalg kombinerer tema, knapper, skrifttyper og logo. Endringene du gjør nedenfor, lagres som Egendefinert.",
+  "Switch to {preset}": "Bytt til {preset}",
+  "Cycle through appearance presets, including your saved custom settings.": "Bla gjennom forhåndsvalgene, også ditt eget oppsett.",
   "Personal touches": "Personlig preg",
   "Customize": "Tilpass",
   "Custom||a combination of appearance settings": "Egendefinert",
@@ -29,7 +32,6 @@ const ui: Dictionary = {
   "About themes": "Om temaer",
   "Show rating gauge": "Vis måler for vanskelighetsgrad",
   "Appears after the rating when there is room": "Vises etter poengtallet når det er plass",
-  "Switch to charcoal theme": "Bytt til Kull",
   "New": "Ny",
   "Practice": "Øv",
   "Import": "Importer",
@@ -186,13 +188,6 @@ const ui: Dictionary = {
   "Pause (P)": "Pause (P)",
   "Resume game": "Fortsett spillet",
   "Pause game": "Sett spillet på pause",
-  "Cycle theme: charcoal → dark → daylight → rosé → forest": "Bytt tema: kull → mørk → dagslys → rosé → skog",
-  "Switch to daylight theme": "Bytt til dagslystema",
-  "Switch to rosé theme": "Bytt til rosétema",
-  "Switch to forest theme": "Bytt til skogtema",
-  "Switch to dark theme": "Bytt til mørkt tema",
-  "Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas": "Bytt tema: kull → mørk → dagslys → rosé → skog → jul",
-  "Switch to Christmas theme": "Bytt til jultema",
   "How to play, modes & shortcuts": "Slik spiller du, moduser og hurtigtaster",
   "How to play, modes and shortcuts": "Slik spiller du, moduser og hurtigtaster",
   "Settings": "Innstillinger",

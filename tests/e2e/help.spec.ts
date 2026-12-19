@@ -312,7 +312,7 @@ test.describe('the help at a desk', () => {
       'Under the number keys',
       'The Assist box'
     ]);
-    await expect(dialog.getByRole('group', { name: 'At the top of the screen', exact: true }).locator('.legend-name')).toHaveText(['Level and rating', 'Timer and pause', 'Theme', 'How to play', 'Settings']);
+    await expect(dialog.getByRole('group', { name: 'At the top of the screen', exact: true }).locator('.legend-name')).toHaveText(['Level and rating', 'Timer and pause', 'Presets', 'How to play', 'Settings']);
     await expect(dialog.getByRole('group', { name: 'Entry modes, over the number keys', exact: true }).locator('.legend-name')).toHaveText(['Digit', 'Corner', 'Centre', 'Colour']);
     const screen = await page.evaluate(() => {
       const top = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().top;
@@ -370,7 +370,7 @@ test.describe('the help at a desk', () => {
     await expect(entryOf(dialog, 'Level and rating').locator('.score-btn strong')).toHaveText('196');
     await expect(page.locator('.topbar .score-btn strong')).toHaveText('196');
     await expect(entryOf(dialog, 'Timer and pause').locator('.timer')).toHaveText(/^\d+:\d\d$/);
-    for (const [name, sign] of [['Timer and pause', '⏸'], ['Theme', '☀️'], ['How to play', 'ⓘ'], ['Settings', '⚙']] as const) {
+    for (const [name, sign] of [['Timer and pause', '⏸'], ['Presets', '🎨'], ['How to play', 'ⓘ'], ['Settings', '⚙']] as const) {
       const copy = entryOf(dialog, name).locator('.icon-btn');
       await expect(copy).toHaveText(sign);
       const real = page.locator('.topbar .icon-btn', { hasText: sign });
@@ -597,7 +597,7 @@ test.describe('the help at a desk', () => {
     await expect(dialog.locator('.version-note')).toHaveText(/^sudokUI v\S+ · what's new$/);
   });
 
-  test('a hidden difficulty is not told by the legend, and the Christmas look is in the theme’s round in its season', async ({ page }) => {
+  test('a hidden difficulty is not told by the legend, and the preset button is explained in season', async ({ page }) => {
     const dialog = await openHelp(page, 'en', { hideRating: true, theme: 'forest' }, new Date(2026, 11, 2, 12));
     const level = entryOf(dialog, 'Level and rating');
     await expect(level.locator('.key-copy')).toHaveText('🎲 hidden');
@@ -606,9 +606,9 @@ test.describe('the help at a desk', () => {
     await level.getByRole('button', { name: 'Level and rating' }).click();
     // (the 🎲 opens New game as the level's badge does, and the help says so first)
     await expect(level.locator('.legend-more p')).toHaveText(['Tap the level to open New game.', 'Difficulty is hidden until you solve the puzzle. Change this in Settings']);
-    await expect(entryOf(dialog, 'Theme').locator('.key-copy')).toHaveText('🎄');
-    await expect(page.locator('.topbar .theme-btn')).toHaveText('🎄');
-    await expect(entryOf(dialog, 'Theme').locator('.legend-line')).toHaveText('Cycle theme: dark → daylight → rosé → forest → Christmas');
+    await expect(entryOf(dialog, 'Presets').locator('.key-copy')).toHaveText('🎨');
+    await expect(page.locator('.topbar .theme-btn')).toHaveText('🎨');
+    await expect(entryOf(dialog, 'Presets').locator('.legend-line')).toHaveText('Cycle through appearance presets, including your saved custom settings.');
   });
 
   // the Christmas bar is deep pine and draws its words in inks of its own, the levels' badges among them: a copy of one of its controls wears them too

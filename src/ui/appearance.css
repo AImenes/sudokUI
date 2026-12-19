@@ -394,3 +394,27 @@
 :root[data-theme='christmas'] .mode-btn.active .key-hint { color: var(--on-accent); }
 :root[data-theme='christmas'][data-buttons='smooth'] .level-easy { color: #c7e0ca; background: #314f43; }
 :root[data-theme='christmas'][data-buttons='smooth'] .assist-zone { border-color: #405c51; }
+
+/* The saved combination follows the built-ins, with room for the full
+   translated name even when the seasonal preset occupies a sixth slot. */
+.pref-presets .pref-grid .personal-preset:nth-child(n+7) {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.personal-preset:nth-child(n+7) .preset-art { width: 86px; min-height: 35px; }
+.personal-preset:nth-child(n+7) > span:last-child { flex: 1; }
+[data-sample="device"] { --paper: #f5f3eb; --ink: #233632; --entry: #187068; }
+@media (prefers-color-scheme: dark) {
+  [data-sample="device"] { --paper: #1c202e; --ink: #eef1f8; --entry: #7fb0f5; }
+}
+
+@media (min-width: 300px) {
+  .pref-panel .font-options.board-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.pref-presets .personal-preset:nth-child(6) > span:last-child { flex-wrap: wrap; justify-content: center; }
+.pref-presets .preset-art[data-type='thin'] { font-weight: 280; }
+.pref-presets .preset-art[data-type='thin'] b { font-weight: 220; }

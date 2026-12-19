@@ -1,6 +1,6 @@
 import React, { useLayoutEffect } from 'react';
 import { useT } from '../content/i18n';
-import { CHARCOAL, useSettings, type Appearance, type Mark, type Theme } from '../state/settings';
+import { availablePresets, presetName, useSettings, type Mark, type Theme } from '../state/settings';
 import { tellDoorLook } from './theme';
 import { RatingGauge } from './RatingGauge';
 
@@ -29,15 +29,6 @@ export function useAppearance(winter: boolean) {
 
 const marks = ['adaptive', 'charcoal', 'ivory', 'graph', 'terminal', 'press', 'draft', 'winter'] as const;
 const names = { charcoal: 'Charcoal', ivory: 'Ivory', graph: 'Graph', terminal: 'Terminal', press: 'Press', draft: 'Draft', winter: 'Winter' };
-const presets: Record<string, Appearance & { theme: Theme }> = {
-  Charcoal: CHARCOAL,
-  Paper: { theme: 'light', mark: 'adaptive', font: 'bitter', appFont: 'dm', buttonStyle: 'smooth' },
-  Terminal: { theme: 'forest', mark: 'terminal', font: 'mono', appFont: 'classic', buttonStyle: 'smooth' },
-  Petal: { theme: 'rose', mark: 'adaptive', font: 'rounded', appFont: 'dm', buttonStyle: 'smooth' },
-  Original: { theme: 'dark', mark: 'adaptive', font: 'classic', appFont: 'classic', buttonStyle: 'regular' },
-  Winter: { theme: 'christmas', mark: 'winter', font: 'hand', appFont: 'dm', buttonStyle: 'smooth' }
-};
-
 export function Preview({ theme }: { theme: Theme }) {
   return (
     <span className="pref-sample" data-sample={theme} aria-hidden="true">
@@ -49,32 +40,34 @@ export function Preview({ theme }: { theme: Theme }) {
 export function Presets({ winter }: { winter: boolean }) {
   const s = useSettings();
   const t = useT();
-  const available = Object.entries(presets).filter(([, preset]) => winter || preset.theme !== 'christmas');
-  const current = available.find(([, preset]) =>
-    (Object.keys(preset) as (keyof typeof preset)[]).every(key => s[key] === preset[key])
-  )?.[0];
+  const available = availablePresets(s, winter);
+  const current = presetName(s);
+  const custom = t('Custom||a combination of appearance settings');
   return (
     <div className="setting-row stack pref-presets" role="group" aria-label={t('Presets')}>
       <div className="setting-text">
         <span>{t('Presets')}</span>
-        <output>{current ?? t('Custom||a combination of appearance settings')}</output>
-        <small>{t('Each preset combines a theme, button style, fonts and logo. You can change any of them below.')}</small>
+        <output>{current === 'Custom' ? custom : current}</output>
+        <small>{t('Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.')}</small>
       </div>
       <div className="pref-grid">
         {available.map(([name, preset]) => {
           const selected = name === current;
           return (
-            <button key={name} aria-pressed={selected} onClick={() => {
-              const { font, mark, appFont, buttonStyle } = s;
-              const beforeWinter = preset.theme === 'christmas' ? s.beforeWinter ?? { font, mark, appFont, buttonStyle } : null;
-              s.set({ ...preset, beforeWinter });
-              tellDoorLook();
-            }}>
-              <span className="preset-art" data-sample={preset.theme} aria-hidden="true" style={{fontFamily: `var(--font-${preset.font})`}}>
+            <button
+              key={name}
+              className={name === 'Custom' ? 'personal-preset' : undefined}
+              aria-pressed={selected}
+              onClick={() => {
+                s.choosePreset(name);
+                tellDoorLook();
+              }}
+            >
+              <span className="preset-art" data-type={preset.font} data-sample={preset.theme} aria-hidden="true" style={{fontFamily: `var(--font-${preset.font})`}}>
                 {preset.mark === 'adaptive' ? <i className="sample-mark" /> : <img src={icon(preset.mark)} alt="" />}
                 <span>2<b>4</b>7</span>
               </span>
-              <span>{name}</span>
+              <span>{name === 'Custom' ? custom : name}</span>
             </button>
           );
         })}

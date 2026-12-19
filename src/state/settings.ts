@@ -47,18 +47,6 @@ export function onDeviceScheme(fn: () => void): () => void {
 export const shownTheme = (choice: ThemeChoice, deviceLight: boolean): Theme =>
   choice === 'device' ? (deviceLight ? 'light' : 'dark') : choice;
 
-/** the top bar's theme button: the look after the one shown, in the order
- *  charcoal, dark, daylight, rosé, forest, and Christmas while the season has it
- *  (`christmas`: src/content/season.ts, lookAvailable). From Match device
- *  it starts at what the device shows, so every press changes what the
- *  player sees */
-export const nextTheme = (shown: Theme, christmas = false): Theme =>
-  shown === 'charcoal' ? 'dark' :
-  shown === 'dark' ? 'light' :
-  shown === 'light' ? 'rose' :
-  shown === 'rose' ? 'forest' :
-  shown === 'forest' && christmas ? 'christmas' : 'charcoal';
-
 /** what the settings hold of the theme: the choice, and what the season's rules read and keep */
 export interface ThemeState {
   theme: ThemeChoice;
@@ -121,8 +109,8 @@ export function seasonTheme(s: ThemeState, today: string): Partial<ThemeState> |
   return back;
 }
 
-/** Three system stacks and four local families, all available offline. */
-export type Font = 'classic' | 'rounded' | 'serif' | 'mono' | 'hand' | 'dm' | 'bitter';
+/** Four system stacks and four local families, all available offline. */
+export type Font = 'classic' | 'rounded' | 'serif' | 'mono' | 'hand' | 'dm' | 'bitter' | 'kalam' | 'thin';
 export type AppFont = 'classic' | 'dm';
 export type Mark = 'adaptive' | 'charcoal' | 'ivory' | 'graph' | 'terminal' | 'press' | 'draft' | 'winter';
 export type ButtonStyle = 'regular' | 'smooth';
@@ -134,9 +122,59 @@ export interface Appearance {
   buttonStyle: ButtonStyle;
 }
 
-export const CHARCOAL: Appearance & { theme: Theme } = {
+type Profile = Appearance & { theme: ThemeChoice };
+
+export const CHARCOAL: Profile = {
   theme: 'charcoal', buttonStyle: 'smooth', font: 'dm', appFont: 'dm', mark: 'adaptive'
 };
+
+// Settings, the quick switch in the header and its accessible label all
+// follow this one order. A preset is a shortcut, never a separate mode.
+export const PRESETS = {
+  Charcoal: CHARCOAL,
+  Original: { theme: 'dark', mark: 'adaptive', font: 'classic', appFont: 'classic', buttonStyle: 'regular' },
+  Paper: { theme: 'light', mark: 'adaptive', font: 'bitter', appFont: 'dm', buttonStyle: 'smooth' },
+  Petal: { theme: 'rose', mark: 'adaptive', font: 'rounded', appFont: 'dm', buttonStyle: 'smooth' },
+  Terminal: { theme: 'forest', mark: 'terminal', font: 'mono', appFont: 'classic', buttonStyle: 'smooth' },
+  Winter: { theme: 'christmas', mark: 'winter', font: 'hand', appFont: 'dm', buttonStyle: 'smooth' }
+} as const satisfies Record<string, Profile>;
+
+type BuiltIn = keyof typeof PRESETS;
+export type PresetName = BuiltIn | 'Custom';
+const builtIns = Object.keys(PRESETS) as BuiltIn[];
+const fields = ['theme', 'mark', 'font', 'appFont', 'buttonStyle'] as const;
+
+export function presetName(s: Profile): PresetName {
+  return builtIns.find(name => fields.every(key => PRESETS[name][key] === s[key])) ?? 'Custom';
+}
+
+function profile({ theme, mark, font, appFont, buttonStyle }: Profile): Profile {
+  return { theme, mark, font, appFont, buttonStyle };
+}
+
+// A custom seasonal combination must not replace the one the player
+// can use all year. Neither profile contains the game or other switches.
+function remember(s: Profile): Partial<Settings> {
+  if (presetName(s) !== 'Custom') return {};
+  if (s.theme === 'christmas' || s.mark === 'winter') return { winterCustom: profile(s) };
+  return { customAppearance: profile(s), winterCustom: null };
+}
+
+export function availablePresets(s: Settings, winter: boolean): [PresetName, Profile][] {
+  const available: [PresetName, Profile][] = builtIns
+    .filter(name => winter || name !== 'Winter')
+    .map(name => [name, PRESETS[name]]);
+  const personal = (winter && s.winterCustom) || s.customAppearance;
+  if (personal && presetName(personal) === 'Custom') available.push(['Custom', personal]);
+  return available;
+}
+
+export function nextPreset(s: Settings, winter: boolean): PresetName {
+  const list = availablePresets(s, winter);
+  const current = presetName(s);
+  const index = list.findIndex(([name]) => name === current);
+  return list[(index + 1) % list.length][0];
+}
 
 /** the app's language: the interface, the hints and every other sentence the
  *  engine writes, and the Learn section (docs/translations.md) */
@@ -169,6 +207,8 @@ interface Settings extends ThemeState, Appearance {
   showGauge: boolean;
   /** The non-seasonal choices to restore after applying the Winter preset. */
   beforeWinter: Appearance | null;
+  customAppearance: Profile | null;
+  winterCustom: Profile | null;
   /** tint the row/column/box of a single selected cell */
   highlightPeers: boolean;
   /** tint all cells holding the same digit as the selection */
@@ -277,10 +317,9 @@ interface Settings extends ThemeState, Appearance {
    *  screen once a time has been sent, and here in Settings */
   autoSendDaily: boolean;
 
-  /** the top bar's theme button: the next look (nextTheme), Christmas among them on a day of its season */
-  toggleTheme: (today?: string) => void;
+  choosePreset: (name: PresetName, today?: string) => void;
   /** a theme in the change is the player's pick (pickedTheme) */
-  set: (p: Partial<Omit<Settings, 'toggleTheme' | 'set'>>) => void;
+  set: (p: Partial<Omit<Settings, 'choosePreset' | 'set'>>) => void;
 }
 
 // Restore each part of the Winter preset unless the player has changed
@@ -314,6 +353,8 @@ export const useSettings = create<Settings>()(
       themeSeason: null,
       showGauge: false,
       beforeWinter: null,
+      customAppearance: null,
+      winterCustom: null,
       highlightPeers: true,
       highlightSameDigit: true,
       showConflicts: true,
@@ -347,21 +388,36 @@ export const useSettings = create<Settings>()(
       countPlaysAsked: false,
       dontCount: false,
       autoSendDaily: false,
-      toggleTheme: (today = localDateKey()) =>
-        set((s) => {
-          const theme = nextTheme(shownTheme(s.theme, deviceIsLight()), lookAvailable(today));
-          return { ...leaveWinter(s, theme), ...pickedTheme(s, theme, today) };
-        }),
-      set: (p) => set((s) => p.theme === undefined ? p :
-        { ...leaveWinter(s, p.theme), ...p, ...pickedTheme(s, p.theme) })
+      choosePreset: (name, today = localDateKey()) => set(s => {
+        const preset = availablePresets(s, lookAvailable(today)).find(([n]) => n === name)?.[1];
+        if (!preset) return s;
+        const { font, mark, appFont, buttonStyle } = s;
+        const beforeWinter = preset.theme === 'christmas' ? s.beforeWinter ?? { font, mark, appFont, buttonStyle } : null;
+        return { ...preset, beforeWinter, ...pickedTheme(s, preset.theme, today) };
+      }),
+      set: p => set(s => {
+        if (!fields.some(key => p[key] !== undefined)) return p;
+        const change = p.theme === undefined ? p : { ...leaveWinter(s, p.theme), ...p, ...pickedTheme(s, p.theme) };
+        return { ...change, ...remember({ ...s, ...change }) };
+      })
     }),
     {
       name: 'sudokui-settings-v1',
       // No old preference? Use the new identity. For an existing player
       // fill only missing keys with the familiar settings from 1.x.
-      merge: (stored, current) => !stored ? current : {
-        ...current, theme: 'dark', font: 'classic', appFont: 'classic',
-        buttonStyle: 'regular', ...stored as Partial<Settings>
+      merge: (stored, current) => {
+        if (!stored) return current;
+        const prior = stored as Partial<Settings>;
+        const merged: Settings = {
+          ...current, theme: 'dark', font: 'classic', appFont: 'classic',
+          buttonStyle: 'regular', ...prior
+        };
+        // A returning player's existing mix is their first Custom slot.
+        if (prior.customAppearance === undefined) {
+          const theme = !merged.themePicked && merged.theme === 'christmas' ? merged.themeBefore ?? 'dark' : merged.theme;
+          return { ...merged, ...remember({ ...merged, theme }) };
+        }
+        return merged;
       },
       // version 1 (2 November 2026): scrolling over the board went off by
       // default. Every player kept it on only because it was the default,

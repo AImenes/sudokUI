@@ -585,7 +585,7 @@ test.describe('a theme chosen on a door, on a laptop', () => {
     await opened(page, EASY);
     await expect.poll(shown).toBe('rose');
     await page.locator('.theme-btn').click();
-    await expect.poll(shown).toBe('forest');
+    await expect.poll(shown).toBe('charcoal');
     await expect(toast(page).filter({ hasText: 'Christmas look' })).toHaveCount(0);
   });
 });

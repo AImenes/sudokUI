@@ -18,7 +18,7 @@ const storage = new Map<string, string>();
   removeItem: (k: string) => void storage.delete(k)
 };
 const { useGame } = await import('../src/state/gameStore');
-const { useSettings } = await import('../src/state/settings');
+const { useSettings, nextPreset, PRESETS } = await import('../src/state/settings');
 const { loadLocale } = await import('../src/content/i18n');
 const { tellDoorLook } = await import('../src/ui/theme');
 /** the settings a new player starts with, before any test changes them */
@@ -39,14 +39,14 @@ function play(door: boolean) {
 const notice = () => useGame.getState().notice;
 
 beforeEach(() => {
-  useSettings.setState({ ...DEFAULTS, lang: 'en', theme: 'dark', themePicked: true });
+  useSettings.setState({ ...DEFAULTS, lang: 'en', ...PRESETS.Original, themePicked: true });
 });
 
 describe('a theme chosen on a door in the Christmas look', () => {
   it('says why it does not show, with the top bar’s button and in Settings, and is kept', () => {
     play(true);
     // the top bar's button: Dark goes on to Daylight
-    useSettings.getState().toggleTheme(DAY);
+    useSettings.getState().choosePreset(nextPreset(useSettings.getState(), true), DAY);
     tellDoorLook();
     expect(notice()).toBe(WHY);
     expect(useSettings.getState()).toMatchObject({ theme: 'light', themePicked: true, doorChristmas: true });
@@ -72,7 +72,7 @@ describe('a theme chosen on a door in the Christmas look', () => {
   it('says nothing with "Doors wear the Christmas look" off: the theme shows', () => {
     play(true);
     useSettings.getState().set({ doorChristmas: false });
-    useSettings.getState().toggleTheme(DAY);
+    useSettings.getState().choosePreset(nextPreset(useSettings.getState(), true), DAY);
     tellDoorLook();
     expect(notice()).toBeNull();
     expect(useSettings.getState().theme).toBe('light');
@@ -80,7 +80,7 @@ describe('a theme chosen on a door in the Christmas look', () => {
 
   it('says nothing in a game that is no door', () => {
     play(false);
-    useSettings.getState().toggleTheme(DAY);
+    useSettings.getState().choosePreset(nextPreset(useSettings.getState(), true), DAY);
     tellDoorLook();
     expect(notice()).toBeNull();
   });

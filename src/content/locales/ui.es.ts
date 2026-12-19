@@ -4,7 +4,10 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
-  "Each preset combines a theme, button style, fonts and logo. You can change any of them below.": "Cada preajuste combina un tema, un estilo de botones, tipografías y un logotipo. Puedes cambiar cada elemento más abajo.",
+  "Thin||light strokes on board digits": "Fina",
+  "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Los preajustes combinan tema, botones, tipografías y logotipo. Tus cambios se guardan en Personalizado.",
+  "Switch to {preset}": "Cambiar a {preset}",
+  "Cycle through appearance presets, including your saved custom settings.": "Recorre los preajustes de apariencia, incluidos tus ajustes personalizados.",
   "Personal touches": "Toques personales",
   "Customize": "Personalizar",
   "Custom||a combination of appearance settings": "Personalizado",
@@ -26,7 +29,6 @@ const ui: Dictionary = {
   "About themes": "Acerca de los temas",
   "Show rating gauge": "Mostrar el indicador de dificultad",
   "Appears after the rating when there is room": "Aparece tras la puntuación si hay espacio",
-  "Switch to charcoal theme": "Cambiar al tema Carbón",
   "New": "Nuevo",
   "Practice": "Practicar",
   "Import": "Importar",
@@ -183,13 +185,6 @@ const ui: Dictionary = {
   "Pause (P)": "Pausa (P)",
   "Resume game": "Reanudar la partida",
   "Pause game": "Pausar la partida",
-  "Cycle theme: charcoal → dark → daylight → rosé → forest": "Cambiar de tema: carbón → oscuro → claro → rosé → bosque",
-  "Switch to daylight theme": "Cambiar al tema claro",
-  "Switch to rosé theme": "Cambiar al tema rosé",
-  "Switch to forest theme": "Cambiar al tema bosque",
-  "Switch to dark theme": "Cambiar al tema oscuro",
-  "Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas": "Cambiar de tema: carbón → oscuro → claro → rosé → bosque → Navidad",
-  "Switch to Christmas theme": "Cambiar al tema de Navidad",
   "How to play, modes & shortcuts": "Cómo jugar, modos y atajos",
   "How to play, modes and shortcuts": "Cómo jugar, modos y atajos",
   "Settings": "Ajustes",

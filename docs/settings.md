@@ -21,15 +21,25 @@ Done closes Settings from either place. Each choice takes effect immediately.
 Each preset sets the same five fields the player can change separately.
 The current label is calculated from those fields. Changing one gives
 **Custom** unless all five match a different preset. Restoring the
-combination restores its name. No preset flag or extra layer is saved.
+combination restores its name. The palette button on larger screens cycles
+through the same choices in the same order. Its tooltip names the next
+preset. The individual theme picker still changes colours alone.
+
+Custom is saved on this device when the player makes a combination
+that differs from the built-ins. Choosing a preset leaves the saved mix
+available in Settings and at the end of the cycle. An earlier player's
+existing mix is picked up on upgrade. Match device remembers the choice
+to follow the device even when its current colours change. A custom
+Christmas look is kept separately so seasonal choices cannot carry into
+January or displace the player's year-round settings.
 
 | Preset | Theme | Buttons | Board | App | Logo |
 | --- | --- | --- | --- | --- | --- |
 | Charcoal | Charcoal | Smoothened | DM Sans | DM Sans | Match theme |
-| Paper | Daylight | Smoothened | Bitter | DM Sans | Match theme |
-| Terminal | Forest | Smoothened | Mono | Classic | Terminal |
-| Petal | Rosé | Smoothened | Rounded | DM Sans | Match theme |
 | Original | Dark | Regular | Classic | Classic | Match theme |
+| Paper | Daylight | Smoothened | Bitter | DM Sans | Match theme |
+| Petal | Rosé | Smoothened | Rounded | DM Sans | Match theme |
+| Terminal | Forest | Smoothened | Mono | Classic | Terminal |
 | Winter | Christmas | Smoothened | Hand | DM Sans | Winter |
 
 Fresh installations start with Charcoal. An older save keeps its
@@ -44,7 +54,10 @@ is space and disappears along with a hidden rating.
 
 The board and interface use separate `font` and `appFont` preferences.
 [Local fonts](../src/ui/fonts/) work offline. Hand uses the device’s original
-cursive fonts for both digits and pencil marks. Rounded includes Nunito as a fallback.
+cursive fonts for both digits and pencil marks. Kalam is a second,
+independent handwriting choice, with DM Sans for small marks. Thin uses
+DM Sans at 280 for clues and 220 for entries. Its pencil marks keep their
+normal weight. Rounded includes Nunito as a fallback.
 The wordmark keeps its own lettering. Logo changes affect the page and
 the tab. The installed launcher keeps its Charcoal artwork.
 

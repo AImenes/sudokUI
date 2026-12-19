@@ -37,7 +37,7 @@ const deviceTurns = (to: 'light' | 'dark') => {
   for (const fn of [...listeners]) fn();
 };
 
-const { useSettings, shownTheme, nextTheme, deviceIsLight, onDeviceScheme, DEVICE_LIGHT, applySeason, seasonTheme, pickedTheme } = await import('../src/state/settings');
+const { useSettings, shownTheme, nextPreset, availablePresets, PRESETS, presetName, deviceIsLight, onDeviceScheme, DEVICE_LIGHT, applySeason, seasonTheme, pickedTheme } = await import('../src/state/settings');
 const KEY = 'sudokui-settings-v1';
 
 beforeEach(() => deviceTurns('dark'));
@@ -88,22 +88,21 @@ describe('Match device', () => {
     expect(shownTheme(useSettings.getState().theme, deviceIsLight())).toBe('rose');
   });
 
-  it('the top bar’s theme button goes on from the look shown, so every press changes what the player sees', () => {
-    // a day outside the Christmas season: the four looks
-    const october = '2026-10-15';
-    expect(['charcoal', 'dark', 'light', 'rose', 'forest'].map((t) => nextTheme(t as never))).toEqual(['dark', 'light', 'rose', 'forest', 'charcoal']);
-    useSettings.getState().set({ theme: 'device' });
-    deviceTurns('dark');
-    useSettings.getState().toggleTheme(october);
-    expect(useSettings.getState().theme).toBe('light');
-    useSettings.getState().set({ theme: 'device' });
-    deviceTurns('light');
-    useSettings.getState().toggleTheme(october);
-    expect(useSettings.getState().theme).toBe('rose');
-    useSettings.getState().toggleTheme(october);
-    expect(useSettings.getState().theme).toBe('forest');
-    useSettings.getState().toggleTheme(october);
-    expect(useSettings.getState().theme).toBe('charcoal');
+  it('cycles once through each available preset and a saved Match device combination', () => {
+    const state = useSettings.getState;
+    useSettings.setState({ ...useSettings.getInitialState() });
+    expect(availablePresets(state(), false).map(([name]) => name)).toEqual(['Charcoal', 'Original', 'Paper', 'Petal', 'Terminal']);
+    state().set({ theme: 'device', font: 'mono', appFont: 'dm', mark: 'ivory', buttonStyle: 'regular' });
+    const saved = state().customAppearance!;
+    for (const name of ['Charcoal', 'Original', 'Paper', 'Petal', 'Terminal', 'Custom'] as const) {
+      expect(nextPreset(state(), false)).toBe(name);
+      state().choosePreset(name, '2027-10-15');
+      expect(state()).toMatchObject(name === 'Custom' ? saved : PRESETS[name]);
+      expect(state().customAppearance).toEqual(saved);
+    }
+    expect(state().theme).toBe('device');
+    expect(presetName(state())).toBe('Custom');
+    expect(nextPreset(state(), false)).toBe('Charcoal');
   });
 
   it('a returning player keeps their theme, from before Match device and from before the last migration', async () => {
@@ -256,19 +255,25 @@ describe('the Christmas season', () => {
     expect(s()).toMatchObject({ theme: 'dark', themeBefore: null });
   });
 
-  it('is in the top bar’s turn after Forest only in its season', () => {
-    expect(nextTheme('forest', true)).toBe('christmas');
-    expect(nextTheme('christmas', true)).toBe('charcoal');
-    expect(nextTheme('christmas', false)).toBe('charcoal');
-    expect(nextTheme('forest', false)).toBe('charcoal');
-    s().set({ theme: 'forest' });
-    s().toggleTheme('2026-11-12');
-    expect(s()).toMatchObject({ theme: 'christmas', themeBefore: 'forest', themePicked: true });
-    s().toggleTheme('2026-11-12');
-    expect(s()).toMatchObject({ theme: 'charcoal', themeBefore: null });
-    s().set({ theme: 'forest' });
-    s().toggleTheme('2027-01-05');
-    expect(s().theme).toBe('charcoal');
+  it('offers Winter only in season and keeps the ordinary custom combination through January', () => {
+    s().set({ theme: 'device', font: 'mono' });
+    const saved = s().customAppearance!;
+    s().choosePreset('Terminal');
+    expect(nextPreset(s(), false)).toBe('Custom');
+    expect(nextPreset(s(), true)).toBe('Winter');
+    s().choosePreset('Winter', '2026-11-12');
+    expect(s()).toMatchObject({ ...PRESETS.Winter, themeBefore: 'forest' });
+    expect(nextPreset(s(), true)).toBe('Custom');
+    s().set({ font: 'bitter' });
+    expect(s().winterCustom).toMatchObject({ theme: 'christmas', font: 'bitter' });
+    s().choosePreset('Paper', '2026-11-12');
+    s().choosePreset('Custom', '2026-11-12');
+    expect(s()).toMatchObject({ theme: 'christmas', font: 'bitter' });
+    applySeason('2027-01-05');
+    s().choosePreset('Custom', '2027-01-05');
+    expect(s()).toMatchObject(saved);
+    s().choosePreset('Winter', '2027-01-05');
+    expect(s()).toMatchObject(saved);
   });
 
   it('changes nothing for a theme of the player’s own outside the season, and tidies a kept theme', () => {

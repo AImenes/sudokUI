@@ -1,4 +1,5 @@
 /* The same line drawings on the controls and their copies in Help. */
+[data-sign="presets"] { --drawing: url('./icons/presets.svg'); }
 [data-sign="pause"] { --drawing: url('./icons/pause.svg'); }
 [data-sign="sun"] { --drawing: url('./icons/sun.svg'); }
 [data-sign="moon"] { --drawing: url('./icons/moon.svg'); }

@@ -67,7 +67,7 @@ test('app and board typefaces can be chosen independently offline and survive a 
   const original = await ui.evaluate(el => getComputedStyle(el).fontFamily);
   await page.locator('.topbar .gear').click();
   const options = page.locator('.settings-dialog .font-options');
-  await expect(options.first().locator('button')).toHaveCount(7);
+  await expect(options.first().locator('button')).toHaveCount(9);
   await options.first().getByRole('button', { name: 'Bitter' }).click();
   await expect(boardDigit).toHaveCSS('font-family', /Bitter/);
   await expect(ui).toHaveCSS('font-family', original);
@@ -120,7 +120,7 @@ test('a preset is the combination of the five controls below it, with no change 
   const presets = settings.locator('.pref-presets');
   const current = presets.locator('output');
   const snapshot = () => page.evaluate(() => {
-    const { theme, mark, themePicked, themeBefore, themeSeason, buttonStyle, beforeWinter, font, appFont, ...play } =
+    const { theme, mark, themePicked, themeBefore, themeSeason, buttonStyle, beforeWinter, customAppearance, winterCustom, font, appFont, ...play } =
       JSON.parse(localStorage.getItem('sudokui-settings-v1')!).state;
     return play;
   });
@@ -136,7 +136,7 @@ test('a preset is the combination of the five controls below it, with no change 
   await expect(page.locator('link[rel=icon][type="image/svg+xml"]')).toHaveAttribute('href', /^data:image\/svg\+xml/);
   await settings.locator('.button-choice').getByText('Regular').click();
   await expect(current).toHaveText('Custom');
-  await expect(presets.locator('[aria-pressed=true]')).toHaveCount(0);
+  await expect(presets.locator('[aria-pressed=true]')).toHaveText(/Custom/);
   await settings.locator('.button-choice').getByText('Smoothened').click();
   await expect(current).toHaveText('Terminal');
   await presets.getByRole('button', { name: 'Charcoal', exact: true }).click();
@@ -219,7 +219,7 @@ test('visible header drawings line up with the clock on phone, tablet and deskto
       return Math.floor((await item.boundingBox())!.y) + inkCenter(pixels);
     };
     const timer = await inkY('.topbar-right .timer');
-    for (const icon of ['pause', 'help', 'settings', ...(width > 560 ? ['moon'] : [])]) {
+    for (const icon of ['pause', 'help', 'settings', ...(width > 560 ? ['presets'] : [])]) {
       const y = await inkY(`.topbar-right [data-sign="${icon}"]`);
       expect(Math.abs(y - timer), `${icon} at ${width}px`).toBeLessThanOrEqual(1);
     }
@@ -265,4 +265,75 @@ test.describe('optional poodle below the grid', () => {
       expect(Math.abs(newPet.x - newBoard.x - 0.49 * (newBoard.width - newPet.width))).toBeLessThan(2);
     });
   }
+});
+
+test('the header and Settings both return to the same personal combination after reload', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-04-17T12:00:00Z'));
+  await page.goto('/');
+  const html = page.locator('html');
+  const cycle = page.locator('.topbar .theme-btn');
+  const gear = page.locator('.topbar .gear');
+  const custom = page.locator('.pref-presets').getByRole('button', { name: 'Custom' });
+  await expect(cycle).toHaveAccessibleName('Switch to Original');
+  await gear.click();
+  await expect(custom).toHaveCount(0);
+  await page.locator('.theme-choice').getByText('Match device').click();
+  await page.locator('.font-options').first().getByText('Bitter').click();
+  await page.locator('.font-options').last().getByText('Classic').click();
+  await page.locator('.button-choice').getByText('Regular').click();
+  await page.locator('.pref-marks summary').click();
+  await page.locator('.pref-marks').getByText('Graph').click();
+  await expect(custom).toHaveAttribute('aria-pressed', 'true');
+  const icon = page.locator('link[rel=icon][type="image/svg+xml"]');
+  const savedTab = await icon.getAttribute('href');
+  await page.locator('.pref-done').click();
+  for (const next of ['Charcoal', 'Original', 'Paper', 'Petal', 'Terminal']) {
+    await expect(cycle).toHaveAccessibleName('Switch to ' + next);
+    await cycle.click();
+  }
+  await page.reload();
+  await expect(cycle).toHaveAccessibleName('Switch to Custom');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await cycle.click();
+  const restored = async () => {
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(html).toHaveAttribute('data-font', 'bitter');
+    await expect(html).toHaveAttribute('data-app-font', 'classic');
+    await expect(html).toHaveAttribute('data-buttons', 'regular');
+    expect(await icon.getAttribute('href')).toBe(savedTab);
+  };
+  await restored();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await cycle.click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await gear.click();
+  await page.locator('[data-section="appearance"]').click();
+  await custom.click();
+  await restored();
+});
+
+test('Hand keeps its system fonts, Kalam and Thin are separate board choices', async ({ page }) => {
+  await open(page);
+  const html = page.locator('html');
+  const gear = page.locator('.topbar .gear');
+  const digit = page.locator('svg.board .board-digit').first();
+  const faces = page.locator('.board-faces');
+  await gear.click();
+  await faces.getByRole('button', { name: 'Hand', exact: true }).click();
+  await expect(digit).toHaveCSS('font-family', /Noteworthy.*Bradley Hand.*Segoe Print/);
+  await faces.getByText('Kalam').click();
+  await expect(digit).toHaveCSS('font-family', /^Kalam/);
+  await faces.getByText('Thin').click();
+  await expect(html).toHaveAttribute('data-font', 'thin');
+  await expect(html).toHaveAttribute('data-app-font', 'classic');
+  await expect(digit).toHaveCSS('font-weight', '280');
+  await page.locator('.pref-done').click();
+  await page.locator('svg.board').click({ position: { x: 20, y: 20 } });
+  await page.keyboard.press('Digit6');
+  await expect(page.locator('svg.board .board-digit').first()).toHaveCSS('font-weight', '220');
+  await page.locator('.candidate-row button').first().click();
+  await page.getByRole('button', { name: 'Use Auto candidates' }).click();
+  await expect(page.locator('svg.board text[font-size="23"]').first()).toHaveCSS('font-weight', '400');
 });

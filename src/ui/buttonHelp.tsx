@@ -9,11 +9,8 @@ import { msg, Translator } from '../content/i18n';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { useGame, useRatingHidden, type EntryMode } from '../state/gameStore';
-import { useSettings, type Theme } from '../state/settings';
+import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
-import { lookAvailable } from '../content/season';
-import { useShownTheme } from './theme';
-import { useToday } from './useToday';
 import { useMedia } from './useMedia';
 
 /**
@@ -193,14 +190,6 @@ export function textOf(t: Translator, name: string): string {
   return [b.line, ...(b.more ?? [])].map((s) => t(s)).join(' ');
 }
 
-/** the top bar's theme button: the look a press goes to (App.tsx wears it, the help draws it) */
-export const themeSign = (shown: Theme, christmas: boolean): string =>
-  shown === 'dark' ? 'sun' : shown === 'light' ? 'petal' : shown === 'rose' ? 'tree' :
-    shown === 'forest' && christmas ? 'winter' : shown === 'charcoal' ? 'moon' : 'coal';
-
-export const themeIcon = (shown: Theme, christmas: boolean): string =>
-  shown === 'dark' ? '☀️' : shown === 'light' ? '🌸' : shown === 'rose' ? '🌲' : shown === 'forest' && christmas ? '🎄' : shown === 'charcoal' ? '🌙' : '◩';
-
 /** the top bar's pause button: what a press does, to rest or to go on (App.tsx wears it, the help draws it) */
 export const pauseIcon = (paused: boolean, won: boolean): string => (paused && !won ? '⏵' : '⏸');
 
@@ -362,9 +351,6 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const rating = useShownRating();
   const hideRating = useRatingHidden();
   const showTimer = useSettings((s) => s.showTimer);
-  const shown = useShownTheme();
-  // the Christmas look is in the button's round in its season (App.tsx)
-  const christmas = lookAvailable(useToday());
   // the clock as it stood when the help opened
   const [clock] = React.useState(() => {
     const secs = Math.floor(useGame.getState().elapsedMs() / 1000);
@@ -415,9 +401,9 @@ export function ButtonHelp({ t }: { t: Translator }) {
     ...(themeButton
       ? [
           {
-            name: msg('Theme'),
-            copy: <span className="icon-btn" data-sign={themeSign(shown, christmas)}>{themeIcon(shown, christmas)}</span>,
-            line: christmas ? msg('Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas') : msg('Cycle theme: charcoal → dark → daylight → rosé → forest')
+            name: msg('Presets'),
+            copy: <span className="icon-btn" data-sign="presets">🎨</span>,
+            line: msg('Cycle through appearance presets, including your saved custom settings.')
           }
         ]
       : []),

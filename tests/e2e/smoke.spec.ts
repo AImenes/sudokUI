@@ -3709,11 +3709,11 @@ test.describe('Match device', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await open(page);
     const html = page.locator('html');
-    // a new player starts dark, whatever the device says (the owner's choice)
-    await expect(html).toHaveAttribute('data-theme', 'dark');
-    const dark = await bars(page);
-    expect(dark.count).toBe(1);
-    expect(dark.meta).toBe(dark.top);
+    // A new player starts on Charcoal whatever the device says.
+    await expect(html).toHaveAttribute('data-theme', 'charcoal');
+    const initialBar = await bars(page);
+    expect(initialBar.count).toBe(1);
+    expect(initialBar.meta).toBe(initialBar.top);
     const chosen = await picture(page);
 
     await page.getByRole('button', { name: 'Settings' }).click();
@@ -3728,11 +3728,13 @@ test.describe('Match device', () => {
     await expect(html).toHaveAttribute('data-theme', 'light');
     const day = await bars(page);
     expect(day.meta).toBe(day.top);
-    expect(day.meta).not.toBe(dark.meta);
+    expect(day.meta).not.toBe(initialBar.meta);
     // the device turns dark with the app open, and light again: the look follows at once
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(html).toHaveAttribute('data-theme', 'dark');
-    expect(await bars(page)).toEqual(dark);
+    const dark = await bars(page);
+    expect(dark.meta).toBe(dark.top);
+    expect(dark.meta).not.toBe(day.meta);
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(html).toHaveAttribute('data-theme', 'light');
     expect(await bars(page)).toEqual(day);
@@ -3752,14 +3754,14 @@ test.describe('Match device', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(html).toHaveAttribute('data-theme', 'light');
 
-    // the top bar's theme button goes on from the look shown (Daylight here) and leaves Match device
-    await page.getByRole('button', { name: 'Switch to rosé theme' }).click();
-    await expect(html).toHaveAttribute('data-theme', 'rose');
-    const rose = await bars(page);
-    expect(rose.meta).toBe(rose.top);
+    // Match device is saved to Custom. Cycling out of it starts at Charcoal.
+    await page.getByRole('button', { name: 'Switch to Charcoal' }).click();
+    await expect(html).toHaveAttribute('data-theme', 'charcoal');
+    const charcoal = await bars(page);
+    expect(charcoal.meta).toBe(charcoal.top);
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.waitForTimeout(200);
-    await expect(html).toHaveAttribute('data-theme', 'rose');
+    await expect(html).toHaveAttribute('data-theme', 'charcoal');
 
     // and a theme chosen in Settings holds whatever the device does
     await page.getByRole('button', { name: 'Settings' }).click();

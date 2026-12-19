@@ -155,7 +155,7 @@ describe('the help opens on the controls', () => {
     for (const g of groups) expect(g.named, g.caption).toBe(true);
     expect(groups.map((g) => g.note)).toEqual([null, null, null, null, null, 'everything in this box counts as help']);
     expect(groups.map((g) => g.entries.map((e) => e.name))).toEqual([
-      ['Level and rating', 'Timer and pause', 'Theme', 'How to play', 'Settings'],
+      ['Level and rating', 'Timer and pause', 'Presets', 'How to play', 'Settings'],
       ['New', 'Learn', 'Import', 'Share', 'Restart'],
       ['Digit', 'Corner', 'Centre', 'Colour'],
       ['Number keys'],
@@ -174,7 +174,7 @@ describe('the help opens on the controls', () => {
       // the level's badge opens New game (App.tsx, .level-chip), and the help says so at both ends
       'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the level to open New game.', 'Tap the number to see how the rating is calculated.'],
       'Timer and pause': ['Pause stops the clock and covers the board.', 'Press it again, or P, to go on.'],
-      Theme: ['Cycle theme: charcoal → dark → daylight → rosé → forest'],
+      Presets: ['Cycle through appearance presets, including your saved custom settings.'],
       'How to play': ['Opens this page.'],
       Settings: ['Language, look, highlights, pencil marks and more.'],
       New: ['Another puzzle: the daily one, or a level you choose.', 'The level at the top of the screen opens it too.', 'There, "Aim for a rating" finds a puzzle of the level and the rating you set.'],
@@ -244,7 +244,7 @@ describe('the help opens on the controls', () => {
       '<span class="copy-meta"><span class="level-badge level-hard">Hard</span><span class="score-btn"><strong>1348</strong> <span class="mini-i">ⓘ</span></span></span>'
     );
     expect(copy['Timer and pause']).toBe('<span class="timer">0:00</span><span class="icon-btn">⏸</span>');
-    expect(copy.Theme).toBe('<span class="icon-btn">☀️</span>');
+    expect(copy.Presets).toBe('<span class="icon-btn">🎨</span>');
     expect(copy['How to play']).toBe('<span class="icon-btn">ⓘ</span>');
     expect(copy.Settings).toBe('<span class="icon-btn gear">⚙</span>');
     // the modes with their keys, the one in use filled
@@ -277,7 +277,7 @@ describe('the help opens on the controls', () => {
     expect(MENU.map((m) => copy[m.name])).toEqual([row('menu', '▦', 'New'), row('menu', '🎓', 'Learn'), row('menu', '⇅', 'Import'), row('menu', '🔗', 'Share'), row('menu', '↺', 'Restart')]);
   });
 
-  it('follows the screen it is opened over: a hidden difficulty stays hidden, a clock switched off is not drawn, the Christmas look is in the theme’s round in its season', () => {
+  it('follows the screen it is opened over: a hidden difficulty stays hidden, a clock switched off is not drawn, the preset button is explained in season', () => {
     const hidden = help({ hideRating: true }).groups[0].entries[0];
     expect(hidden.copy).toBe('<span class="copy-meta"><span class="level-badge level-hidden">🎲 hidden</span></span>');
     expect(hidden.copy).not.toContain('1348');
@@ -298,13 +298,13 @@ describe('the help opens on the controls', () => {
     expect(help({}, { ...GAME, paused: true, won: true }).groups[0].entries[1].copy).toBe('<span class="timer">0:00</span><span class="icon-btn">⏸</span>');
     expect(pauseIcon(false, false) + pauseIcon(true, false) + pauseIcon(true, true) + pauseIcon(false, true)).toBe('⏸⏵⏸⏸');
     // no game on the board, no level in the bar
-    expect(help({}, {}).groups[0].entries.map((e) => e.name)).toEqual(['Timer and pause', 'Theme', 'How to play', 'Settings']);
+    expect(help({}, {}).groups[0].entries.map((e) => e.name)).toEqual(['Timer and pause', 'Presets', 'How to play', 'Settings']);
     // the look a press goes to, as the top bar's button shows it
-    expect(help({ theme: 'light' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🌸</span>');
-    expect(help({ theme: 'forest' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">◩</span>');
-    // in its season the Christmas look comes after Forest, and the button's line says so
+    expect(help({ theme: 'light' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🎨</span>');
+    expect(help({ theme: 'forest' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🎨</span>');
+    // the help text is stable through December
     const season = help({ theme: 'forest' }, GAME, [2026, 12, 2]).groups[0].entries[2];
-    expect([season.copy, season.line]).toEqual(['<span class="icon-btn">🎄</span>', 'Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas']);
+    expect([season.copy, season.line]).toEqual(['<span class="icon-btn">🎨</span>', 'Cycle through appearance presets, including your saved custom settings.']);
   });
 });
 

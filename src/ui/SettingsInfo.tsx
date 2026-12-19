@@ -256,7 +256,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
             <span>{t('Board typeface')}</span>
             <small>{t('For the digits and pencil marks on the board')}</small>
           </div>
-          <div className="font-options">
+          <div className="font-options board-faces">
             {(
               [
                 ['classic', t('Classic')],
@@ -265,7 +265,9 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
                 ['mono', t('Mono')],
                 ['hand', t('Hand')],
                 ['dm', DM_SANS],
-                ['bitter', 'Bitter']
+                ['bitter', 'Bitter'],
+                ['kalam', 'Kalam'],
+                ['thin', t('Thin||light strokes on board digits')]
               ] as [Font, string][]
             ).map(([value, label]) => (
               <button
@@ -273,7 +275,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
                 aria-pressed={s.font === value}
                 onClick={() => s.set({ font: value })}
               >
-                <span aria-hidden="true" style={{ fontFamily: `var(--font-${value})` }}>1478</span>
+                <span aria-hidden="true" data-type={value} style={{ fontFamily: `var(--font-${value})` }}>1478</span>
                 {label}
               </button>
             ))}

@@ -131,7 +131,7 @@ const openSettings = async (page: Page) => {
 test.describe('the Christmas look', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('is offered from 1 November, in Settings and after Forest on the top bar, and not before', async ({ page }) => {
+  test('is offered from 1 November, in Settings and after Terminal on the top bar, and not before', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.clock.install({ time: noon('2026-10-31') });
     await page.goto('/');
@@ -139,18 +139,18 @@ test.describe('the Christmas look', () => {
     expect(await theme(page)).toEqual({ shown: 'charcoal', stored: 'charcoal' });
     let themes = await openSettings(page);
     await expect(themes.locator('button > span:last-child')).toHaveText(['Charcoal', 'Dark', 'Daylight', 'Rosé', 'Forest', 'Match device']);
-    await themes.getByRole('button', { name: 'Forest' }).click();
+    await page.locator('.pref-presets').getByRole('button', { name: 'Terminal' }).click();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Switch to charcoal theme' })).toHaveAttribute('title', 'Cycle theme: charcoal → dark → daylight → rosé → forest');
+    await expect(page.locator('.theme-btn')).toHaveAttribute('title', 'Switch to Charcoal');
 
     await page.clock.setFixedTime(noon('2026-11-01'));
     await page.reload();
     await expect(page.locator('svg.board')).toBeVisible();
     // the player picked Forest: November leaves it be
     expect(await theme(page)).toEqual({ shown: 'forest', stored: 'forest' });
-    const button = page.getByRole('button', { name: 'Switch to Christmas theme' });
-    await expect(button).toHaveAttribute('title', 'Cycle theme: charcoal → dark → daylight → rosé → forest → Christmas');
-    await expect(button).toHaveText('🎄');
+    const button = page.getByRole('button', { name: 'Switch to Winter' });
+    await expect(button).toHaveAttribute('title', 'Switch to Winter');
+    await expect(button).toHaveText('🎨');
     await button.click();
     await expect.poll(() => theme(page)).toEqual({ shown: 'christmas', stored: 'christmas' });
     // the browser's bar wears the top bar's pine
@@ -169,7 +169,7 @@ test.describe('the Christmas look', () => {
     await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Christmas can be chosen from 1 November to 31 December');
     await page.keyboard.press('Escape');
     // the top bar goes on to Charcoal after it
-    await page.getByRole('button', { name: 'Switch to charcoal theme' }).click();
+    await page.getByRole('button', { name: 'Switch to Charcoal' }).click();
     await expect.poll(() => theme(page)).toEqual({ shown: 'charcoal', stored: 'charcoal' });
   });
 

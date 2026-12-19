@@ -278,6 +278,21 @@ html {
   font-display: swap;
   unicode-range: U+0030-0039;
 }
+@font-face {
+  font-family: Kalam;
+  src: url('./fonts/kalam-400-digits.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: Kalam;
+  src: url('./fonts/kalam-700-digits.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
 :root {
   --font-classic: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-rounded: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito',
@@ -289,6 +304,8 @@ html {
     'Comic Sans MS', casual, cursive;
   --font-dm: 'DM Sans', var(--font-classic);
   --font-bitter: Bitter, var(--font-serif);
+  --font-kalam: Kalam, var(--font-hand);
+  --font-thin: var(--font-dm);
   --font: var(--font-classic);
   --app-font: var(--font-classic);
 
@@ -337,6 +354,26 @@ html {
 }
 :root[data-font='hand'] {
   --font: var(--font-hand);
+}
+
+:root[data-font='kalam'] {
+  --font: var(--font-kalam);
+}
+:root[data-font='kalam'] .board text:not(.board-digit) {
+  font-family: var(--font-dm);
+}
+
+/* Thin uses the same variable face as DM Sans. Leave small marks and
+   hint labels at their existing weights so they stay clear on phones. */
+:root[data-font='thin'] {
+  --font: var(--font-thin);
+}
+:root[data-font='thin'] .board .board-digit,
+.font-options button [data-type='thin'] {
+  font-weight: 280;
+}
+:root[data-font='thin'] .board .board-digit[font-weight='500'] {
+  font-weight: 220;
 }
 
 :root[data-font='rounded'] {
