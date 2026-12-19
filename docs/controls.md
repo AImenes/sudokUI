@@ -22,8 +22,19 @@ Smoothened keeps a single warning, “Each tool counts as help”. A divider
 separates Check, Hint, Scan, Steps and Chain from Auto candidates and
 Fill once. The two captions remain available to screen readers. Regular
 keeps the visible captions. Both styles keep the first-use confirmation,
-the folded Hint shortcut and the solved-board exception. The phone
-measurements below describe Regular.
+the folded Hint shortcut and the solved-board exception.
+
+On a new phone installation the app measures whether the open box leaves
+the full menu row visible. If space runs out, Assist starts folded with
+Hint still available. Opening or folding the box saves the choice either
+way. Turning the phone sideways into the wide layout keeps that choice for
+portrait. Existing installations without a fold preference stay open
+because earlier versions cleared the preference on opening the box.
+
+Smoothened uses closer spacing on short phones and can reduce the board
+width while keeping full-height keys. The footer and extra content such
+as practice instructions may still require scrolling. The measurements
+below describe the older Regular layout.
 
 ## Desktop selection
 

@@ -145,6 +145,9 @@ async function expectControlsFit(page: Page, width: number, height: number) {
   for (const path of ['/', '/nb/', '/es/']) {
     await page.goto(`${path}#p=${EASY}`);
     await gameOnBoard(page, EASY);
+    // Short phones may start folded. Exercise both states in the same order.
+    const closed = page.locator('.zone-fold[aria-expanded="false"]');
+    if (await closed.count()) await closed.click();
     expect(await controlMisfits(page), `${path} at ${width} x ${height}`).toEqual([]);
     const fold = page.locator('.zone-fold');
     if (await fold.count()) {

@@ -41,26 +41,21 @@ function eraseTitle(t: Translator, mode: EntryMode, auto: boolean): string {
  *  (fillCandidates), true whatever the "Keep candidates" setting */
 const FILL_UNDER_AUTO_TITLE = msg('Auto candidates are on: every empty cell already shows its candidates, so there is nothing to fill.');
 
-/**
- * The Assist box folded into one row, on a phone held upright, as left on
- * this device: folded, the buttons under the box (New, Import, Share ...)
- * come into view without scrolling. Storage that cannot be read leaves the
- * box open, as it is the first time.
- */
+// Preserve both manual choices, even when a later board would fit.
 const FOLD_KEY = 'sudokui-assist-folded';
-function readFolded(): boolean {
+function readFolded(): boolean | null {
   try {
-    return localStorage.getItem(FOLD_KEY) === '1';
+    const saved = localStorage.getItem(FOLD_KEY);
+    return saved === '1' ? true : saved === '0' ? false : null;
   } catch {
-    return false;
+    return null;
   }
 }
 function keepFolded(folded: boolean): void {
   try {
-    if (folded) localStorage.setItem(FOLD_KEY, '1');
-    else localStorage.removeItem(FOLD_KEY);
+    localStorage.setItem(FOLD_KEY, folded ? '1' : '0');
   } catch {
-    // private browsing or full storage: the box stays as it is until a reload
+    // Private browsing or full storage. The choice holds for this page.
   }
 }
 
@@ -208,7 +203,37 @@ export function Controls({
   // a phone turned on its side opens it (the choice is kept for upright)
   const phone = useMedia(PHONE);
   const [foldChoice, setFoldChoice] = useState(readFolded);
-  const folded = phone && foldChoice;
+  const fitAssist = useSettings((s) => s.fitAssist);
+  const assist = useRef<HTMLDivElement>(null);
+  const openHeight = useRef(0);
+  const [compact, setCompact] = useState(false);
+  const folded = phone && (foldChoice ?? (fitAssist && compact));
+  // Measure the open controls, including the translated menu. Measure
+  // once per layout, before the player starts using the buttons. Never
+  // fold in response to scrolling, opening a hint or pressing a key.
+  useLayoutEffect(() => {
+    if (!phone || !fitAssist || foldChoice !== null || custom) {
+      setCompact(false);
+      return;
+    }
+    const zone = assist.current;
+    const layout = zone?.closest<HTMLElement>('.layout');
+    const menu = zone?.closest('.side')?.querySelector<HTMLElement>('.menu-row');
+    if (!layout || !menu || !zone) return;
+    const fit = () => {
+      if (!zone.classList.contains('folded')) openHeight.current = zone.offsetHeight;
+      const bottom = menu.getBoundingClientRect().bottom + layout.scrollTop + openHeight.current - zone.offsetHeight;
+      setCompact(bottom > layout.getBoundingClientRect().bottom);
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    if (observer) {
+      observer.observe(layout);
+      observer.observe(menu);
+      const board = layout.querySelector('.board-col');
+      if (board) observer.observe(board);
+    } else fit();
+    return () => observer?.disconnect();
+  }, [phone, fitAssist, foldChoice, custom, boardGame?.practiceTech, boardGame?.dailyKey]);
   const toggleFold = () => {
     setFoldChoice(!folded);
     keepFolded(!folded);
@@ -353,7 +378,7 @@ export function Controls({
     };
   }, [t.lang]);
   return (
-    <div className="controls" inert={resting ? '' : undefined}>
+    <div className="controls" data-fit={(phone && fitAssist) || undefined} inert={resting ? '' : undefined}>
       <div className="mode-row">
         {MODES.map((m) => (
           <button
@@ -546,7 +571,7 @@ export function Controls({
           Not while a puzzle is typed in: there is no game to help with,
           and the one Cancel brings back must come back as it was */}
       {!custom && (
-      <div className={`assist-zone${folded ? ' folded' : ''}`}>
+      <div ref={assist} className={`assist-zone${folded ? ' folded' : ''}`}>
         <div className="row-caption zone-head">
           {/* folded, one line that names the box and says what it costs;
               where the line has no room for the note, it drops the note

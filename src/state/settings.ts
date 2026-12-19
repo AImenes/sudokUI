@@ -285,6 +285,9 @@ interface Settings extends ThemeState, Appearance {
    *  board reads each touch, src/ui/touchIntent.ts); off, every move on the
    *  board selects, as on a tablet, and the page scrolls from beside it */
   scrollOverBoard: boolean;
+  /** Old versions used the same absent storage key for an open choice and
+   * no choice. Keep that open default for returning players. */
+  fitAssist: boolean;
   /** the first assist in a clean game asks first: it says what the button
    *  does (touch screens have no hover) and guards against a stray tap */
   confirmAssist: boolean;
@@ -373,6 +376,7 @@ export const useSettings = create<Settings>()(
       // off: the board takes every touch, which plays better on a phone or a
       // tablet; the page scrolls from beside it (the owner's call, 2 November 2026)
       scrollOverBoard: false,
+      fitAssist: true,
       confirmAssist: true,
       useUniqueness: true,
       // HoDoKu's techniques first: the default path belongs to the rating's
@@ -415,7 +419,7 @@ export const useSettings = create<Settings>()(
         const prior = stored as Partial<Settings>;
         const merged: Settings = {
           ...current, theme: 'dark', font: 'classic', appFont: 'classic',
-          buttonStyle: 'regular', ...prior
+          buttonStyle: 'regular', fitAssist: false, ...prior
         };
         // A returning player's existing mix is their first Custom slot.
         if (prior.customAppearance === undefined) {
