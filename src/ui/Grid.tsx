@@ -636,7 +636,7 @@ export function describeSelection(
   return t('Row {row}, column {col}: empty.', where);
 }
 
-export function Grid() {
+export function Grid({ cursor }: { cursor?: number }) {
   const cells = useGame((s) => s.cells);
   const selection = useGame((s) => s.selection);
   const select = useGame((s) => s.select);
@@ -1045,12 +1045,15 @@ export function Grid() {
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
+    // A modifier key can switch the browser to :focus-visible after a
+    // click. Only an actual focus change should light the whole board.
+    svgRef.current?.setAttribute('data-pointer-focus', '');
     fingerDown.current = e.pointerType !== 'mouse';
     const g = useGame.getState();
     // multi-select makes every plain press additive; with a digit armed
     // the press still enters the digit, as number-first entry promises
     const multi = g.multiSelect && !g.armedDigit;
-    const add = e.ctrlKey || e.metaKey || e.shiftKey || multi;
+    const add = e.ctrlKey || e.metaKey || multi;
     // a second finger is a pinch (touch-action allows the zoom): the
     // browser's gesture from here on. A highlight the first finger lit
     // goes back; a drag it had committed keeps its cells and lets go of
@@ -1139,7 +1142,7 @@ export function Grid() {
     additive.current = add;
     anchor.current = cell;
     reached.current = undefined;
-    // with Ctrl/Cmd or Shift held as well, the rectangle adds to what was
+    // with Ctrl/Cmd held as well, the rectangle adds to what was
     // selected already
     before.current = add ? was : [];
     capturePointer(e.pointerId);
@@ -1422,7 +1425,11 @@ export function Grid() {
 
   // what a screen reader hears: the selected cell and what is in it, read
   // out as the selection moves (the arrow keys move it; digits enter)
-  const announced = describeSelection(cells, selection, autoCandidates, t, hideMarks);
+  const announced = cursor === undefined
+    ? describeSelection(cells, selection, autoCandidates, t, hideMarks)
+    : t('Row {row}, column {col}. {n} cells selected.', {
+        row: Math.floor(cursor / 9) + 1, col: cursor % 9 + 1, n: selection.length
+      });
   // the status line starts empty and is filled a moment after the page
   // comes up: a live region that has its words from the start is not read
   // out, and a game brought back behind the pause card (a reload, the app
@@ -1440,6 +1447,7 @@ export function Grid() {
         className="board"
         viewBox={`0 0 ${SIZE * 9 + M * 2} ${SIZE * 9 + M * 2}`}
         onPointerDown={onPointerDown}
+        onBlur={(e) => e.currentTarget.removeAttribute('data-pointer-focus')}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
@@ -1496,6 +1504,13 @@ export function Grid() {
                   stroke="var(--sel-border)"
                   strokeWidth={5}
                   opacity={0.9}
+                />
+              )}
+              {i === cursor && (!paused || won) && (
+                <path
+                  className="selection-cursor"
+                  d={`M${x + 7} ${y + 24}v-17h17 M${x + 76} ${y + 7}h17v17 M${x + 93} ${y + 76}v17h-17 M${x + 24} ${y + 93}h-17v-17`}
+                  stroke="var(--text)" strokeWidth={5} fill="none" pointerEvents="none"
                 />
               )}
               {/* a dashed ring in the pair's two colours, the digit tints,

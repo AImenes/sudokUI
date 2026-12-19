@@ -530,6 +530,9 @@ export default function App() {
   const startChain = useGame((s) => s.startChain);
   const requestHint = useGame((s) => s.requestHint);
   const selection = useGame((s) => s.selection);
+  // Only the selection created by the last arrow move has a keyboard
+  // cursor. A pointer gesture or a new board supplies its own selection.
+  const [keySelection, setKeySelection] = useState<number[] | null>(null);
   const select = useGame((s) => s.select);
   const custom = useGame((s) => s.custom);
   const kept = useGame((s) => !!s.setAside);
@@ -1236,21 +1239,29 @@ export default function App() {
         case 'ArrowLeft':
         case 'ArrowRight': {
           e.preventDefault();
-          const cur = selection.length ? selection[selection.length - 1] : 40;
+          // A held arrow may repeat before React has painted the last move.
+          const selected = useGame.getState().selection;
+          const cur = selected.length ? selected[selected.length - 1] : 40;
           let r = Math.floor(cur / 9);
           let c = cur % 9;
           if (e.code === 'ArrowUp') r = (r + 8) % 9;
           if (e.code === 'ArrowDown') r = (r + 1) % 9;
           if (e.code === 'ArrowLeft') c = (c + 8) % 9;
           if (e.code === 'ArrowRight') c = (c + 1) % 9;
-          select([r * 9 + c], e.shiftKey || e.metaKey || e.ctrlKey);
+          const next = r * 9 + c;
+          // Keep the cursor last even on a revisit. A set union alone
+          // leaves it stuck at the last *new* cell.
+          const extend = e.shiftKey || e.metaKey || e.ctrlKey;
+          const moved = extend ? [...selected.filter(cell => cell !== next), next] : [next];
+          select(moved, false);
+          setKeySelection(moved);
           break;
         }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [numberKey, erase, wipe, undo, redo, setMode, requestHint, select, selection, togglePause, convertMarks, start]);
+  }, [numberKey, erase, wipe, undo, redo, setMode, requestHint, select, togglePause, convertMarks, start]);
 
   return (
     <>
@@ -1380,7 +1391,7 @@ export default function App() {
 
         <main className="layout">
           <div className="board-col">
-            <Grid />
+            <Grid cursor={selection === keySelection && selection.length > 1 ? selection[selection.length - 1] : undefined} />
             <SetTracker />
             {/* "Hide marks" is on: said under the board, so a board without
                 a mark is never a puzzle to the player. It takes no room

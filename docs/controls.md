@@ -25,6 +25,19 @@ keeps the visible captions. Both styles keep the first-use confirmation,
 the folded Hint shortcut and the solved-board exception. The phone
 measurements below describe Regular.
 
+## Desktop selection
+
+Shift switches to corner marks. Shift and the arrow keys extend the
+selection, including through cells already selected. Four small corners
+mark the keyboard cursor. Each move announces its row and column and the
+selected count. Releasing Shift keeps the cells selected. A plain arrow
+starts over from the cursor.
+
+With a pointer, Ctrl (Command on Mac) and click adds or removes a cell.
+Use the same modifier with a drag to extend, or M to latch Multi.
+Alt and drag still selects a rectangle. Tab to the board to see its
+focus ring. After a click, using a modifier leaves the board edge alone.
+
 ## The edit row: five equal buttons
 
 Undo, Redo, Erase, Swap and Hide marks, on a phone and at a desk. Each

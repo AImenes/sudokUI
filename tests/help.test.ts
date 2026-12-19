@@ -464,6 +464,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Touch: hold a number',
       'Alt + drag',
       'Ctrl/Cmd + click',
+      'Ctrl/Cmd + drag',
       'M',
       'B',
       'E',
@@ -478,8 +479,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Shift + S',
       'N',
       'P',
-      'D or Escape',
-      'Shift + click'
+      'D or Escape'
     ]);
     expect(Object.fromEntries(keys)).toMatchObject({
       '1–9': 'Enter digit / mark / colour, depending on the mode',
@@ -496,7 +496,8 @@ describe('the rest of the help is eight parts that open', () => {
         'Select a run of cells (with Scroll by swiping over the board on, in Settings, a vertical swipe on a phone scrolls the page: rest a moment first to drag in any direction)',
       'Touch: hold a number': 'In Digit mode, enter it as a corner mark in the selected cells (not while a digit is armed)',
       'Alt + drag': 'Select a rectangle, from the first cell to the one under the pointer (Option on a Mac)',
-      'Ctrl/Cmd + click': 'Add cells to the selection',
+      'Ctrl/Cmd + click': 'Add a cell to the selection, or remove one that is already selected',
+      'Ctrl/Cmd + drag': 'Add cells to the selection',
       M: 'Multi-select on or off: a tap adds or removes a cell, a drag paints',
       B: 'Highlight cells with two candidates on or off',
       E: 'Hide every pencil mark and candidate, or show them again (nothing is erased)',
@@ -511,8 +512,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Shift + S': 'Gather the marks (selection, or the whole board) into one layer: in Corner or Centre mode that mode’s, else the one set in Settings',
       N: 'Next practice puzzle (in practice mode)',
       P: 'Pause',
-      'D or Escape': 'Clear the selection (D works in fullscreen, where Escape leaves fullscreen)',
-      'Shift + click': 'Add a cell to the selection, or remove one that is already selected'
+      'D or Escape': 'Clear the selection (D works in fullscreen, where Escape leaves fullscreen)'
     });
     expect(Object.keys(Object.fromEntries(keys))).toHaveLength(29);
     expect(points['Offline and install']).toEqual([

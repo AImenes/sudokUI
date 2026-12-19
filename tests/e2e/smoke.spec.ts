@@ -310,7 +310,50 @@ test.describe('desktop, 1280 x 800', () => {
     void value;
   });
 
-  test('the mouse selects as before, and M turns multi-select on without a button', async ({ page }) => {
+  test('Shift enters corner marks without the board outline and arrows can cross a selected square', async ({ page }) => {
+    await open(page);
+    const board = page.locator('svg.board');
+    const status = page.locator('#board-status');
+    const click = async (index: number) => {
+      const { x, y } = await cellBox(page, index);
+      await page.mouse.click(x, y);
+    };
+    const keys = page.keyboard;
+    await click(0);
+    await keys.down('Shift');
+    await expect(board).toHaveCSS('outline-style', 'none');
+    await expect(board).not.toHaveAttribute('data-multiselect', 'true');
+    await keys.press('Digit4');
+    await expect(status).toContainText('corner marks 4');
+    await click(10);
+    await expect(status).toContainText('Row 2, column 2:');
+    const move = async (...directions: string[]) => {
+      for (const direction of directions) await keys.press('Arrow' + direction);
+    };
+    await move('Right', 'Right', 'Down', 'Down', 'Left', 'Left', 'Up', 'Up');
+    await expect(status).toHaveText('Row 2, column 2. 8 cells selected.');
+    await expect(board.locator('.selection-cursor')).toHaveCount(1);
+    await move('Right', 'Down');
+    await expect(status).toHaveText('Row 3, column 3. 9 cells selected.');
+    await move('Down', 'Down');
+    await expect(status).toHaveText('Row 5, column 3. 10 cells selected.');
+    await expect(board.locator('rect[fill="var(--sel-bg)"]')).toHaveCount(10);
+    await expect(board).toHaveCSS('outline-style', 'none');
+    await keys.up('Shift');
+    await move('Right');
+    await expect(status).toContainText('Row 5, column 4:');
+    await expect(board.locator('.selection-cursor')).toHaveCount(0);
+    await keys.press('m');
+    await expect(board).toHaveCSS('outline-style', 'dashed');
+    await keys.press('Escape');
+    await keys.press('Tab');
+    await keys.press('Shift+Tab');
+    await expect(board).toBeFocused();
+    await expect(board).toHaveCSS('outline-style', 'solid');
+  });
+
+
+  test('Ctrl extends a mouse selection and M turns multi-select on without a button', async ({ page }) => {
     await open(page);
     const status = page.locator('#board-status');
     const board = page.locator('svg.board');
@@ -325,14 +368,16 @@ test.describe('desktop, 1280 x 800', () => {
     // a drag along a row, sampled at its ends only: every cell between
     await drag(9, 17);
     await expect(status).toHaveText('9 cells selected.');
-    // Shift-click adds a cell, and takes it out again
+    // Ctrl-click adds a cell, and takes it out again
     const far = await cellBox(page, 80);
-    await page.keyboard.down('Shift');
+    await page.keyboard.down('Control');
     await page.mouse.click(far.x, far.y);
     await expect(status).toHaveText('10 cells selected.');
     await page.mouse.click(far.x, far.y);
     await expect(status).toHaveText('9 cells selected.');
-    await page.keyboard.up('Shift');
+    await drag(0, 2);
+    await expect(status).toHaveText('12 cells selected.');
+    await page.keyboard.up('Control');
     // Alt + drag is a rectangle, r1c1 to r4c2: eight cells, a count the
     // nine of the row could not leave behind
     await page.keyboard.down('Alt');

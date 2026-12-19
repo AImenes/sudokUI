@@ -8312,6 +8312,10 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   border: 0;
 }
 
+.board[data-pointer-focus]:not([data-multiselect]) {
+  outline: none;
+}
+
 .board:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -8335,7 +8339,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 /* focus while multi-select is on: the dashed mode ring stays, and a solid
    ring inside it says the board has the keyboard */
-.board[data-multiselect]:focus-visible {
+.board[data-multiselect]:not([data-pointer-focus]):focus-visible {
   box-shadow: 0 0 0 3px var(--accent);
 }
 
