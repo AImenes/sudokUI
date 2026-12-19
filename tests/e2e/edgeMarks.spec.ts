@@ -39,6 +39,14 @@ async function open(page: Page, pairs: typeof PAIRS, frames: boolean) {
   await gameOnBoard(page);
   await expect(page.locator('.topbar .game-meta .level-badge')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
+  // the second board is the same puzzle, opened by its hash in the same page: the first board's
+  // game stays on until the position's puzzle is rated (docs/import.md), so wait for its marks
+  await expect
+    .poll(async () => {
+      const c = await closest(page, EMPTY[0]);
+      return c.boxes - c.frames;
+    })
+    .toBe(pairs[0].corner + pairs[0].centre);
 }
 
 /** the pairs whose cell draws two things closer than `least` board units (a cell is 100), with how close */
