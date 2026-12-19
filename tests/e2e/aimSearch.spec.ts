@@ -17,7 +17,7 @@
  * to keep the worker's own search from hitting while a test looks on.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
-import { ratePuzzle } from '../../src/engine/humanSolver';
+import { publishedRating } from '../../src/engine/published';
 import { toEntry } from '../../src/engine/worker';
 import type { PoolEntry } from '../../src/engine/worker';
 import { EASY, openApp, openAim, field, rating, level, standInSearch, aimsAsked } from './aimMenu';
@@ -25,8 +25,10 @@ import { EASY, openApp, openAim, field, rating, level, standInSearch, aimsAsked 
 test.use({ serviceWorkers: 'block' });
 
 // puzzles the generator made, rated here as the app rates them: a Hard one
-// near 700, an Extreme one far under 4000 (2682) and one nearer it (3132; 3416 before the chains
-// were searched breadth first, 18 December 2026, and 3776 before the general Sue de Coq of 17
+// near 700 (704), an Extreme one far under 4000 (2722) and one nearer it
+// (3210). HoDoKu's figures since 19 December 2026; sudokUI's engine rated
+// them 704, 2682 and 3132 (3416 before the chains were searched breadth
+// first, 18 December 2026, and 3776 before the general Sue de Coq of 17
 // December 2026)
 const HARD = '34.....67..87..3.5.......2..9.872....7.1.9.8....563.9..2.......4.9..56..73.....14';
 const EXTREME = '.2..8...3....3.7..5.97..8..4..2..97.9.......5.87..9..6..4..23.7..5.9....2...6..4.';
@@ -35,14 +37,14 @@ const NEARER = '7...54..3..2.6..........7653.1..6....8.....46.7...9.......8.91..
 const NB = '\u00a0';
 
 /** a puzzle as the pools keep it */
-const pooled = (puzzle: string): PoolEntry => toEntry({ puzzle, rating: ratePuzzle(puzzle)! });
+const pooled = (puzzle: string): PoolEntry => toEntry({ puzzle, rating: publishedRating(puzzle)! });
 
 
 /** the game and the pools as they are saved */
 const saved = (page: Page) =>
   page.evaluate(() => {
     const game = JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state ?? {};
-    const pools = JSON.parse(localStorage.getItem('sudokui-pools-v14') ?? '{}') as Record<string, { puzzle: string }[]>;
+    const pools = JSON.parse(localStorage.getItem('sudokui-pools-v15') ?? '{}') as Record<string, { puzzle: string }[]>;
     return {
       puzzle: (game.info?.puzzle ?? null) as string | null,
       level: (game.info?.level ?? null) as string | null,
@@ -109,7 +111,7 @@ test.describe('Find a puzzle', () => {
     expect(game.level).toBe('Easy');
     expect(Math.abs(game.score! - 320)).toBeLessThanOrEqual(10);
     // as a rating of it confirms
-    const rated = ratePuzzle(game.puzzle!)!;
+    const rated = publishedRating(game.puzzle!)!;
     expect({ level: rated.level, score: rated.score }).toEqual({ level: game.level, score: game.score });
     expect(await shown(page)).toEqual({ level: 'Easy', score: game.score });
     expect(game.pooled).not.toContain(game.puzzle);
@@ -124,7 +126,7 @@ test.describe('Find a puzzle', () => {
     const game = await saved(page);
     expect(game.puzzle).not.toBe(EASY);
     expect(Math.abs(game.score! - 1000)).toBeLessThanOrEqual(20);
-    const rated = ratePuzzle(game.puzzle!)!;
+    const rated = publishedRating(game.puzzle!)!;
     expect({ level: rated.level, score: rated.score }).toEqual({ level: game.level, score: game.score });
     expect(await shown(page)).toEqual({ level: rated.level, score: game.score });
     expect(game.pooled).not.toContain(game.puzzle);
@@ -145,7 +147,7 @@ test.describe('Find a puzzle', () => {
    */
   async function searching(page: Page, { nearer = [] as PoolEntry[], wait = 0 } = {}) {
     const extreme = pooled(EXTREME);
-    expect(extreme).toMatchObject({ level: 'Extreme', score: 2682 });
+    expect(extreme).toMatchObject({ level: 'Extreme', score: 2722 });
     await standInSearch(page, { nearer, wait });
     await openApp(page, { pools: READY(extreme) });
     const { dialog, aim } = await openAim(page);
@@ -164,7 +166,7 @@ test.describe('Find a puzzle', () => {
 
   test('while it runs it says how many it has tried and the closest so far; stopped, the closest is played', async ({ page }) => {
     const nearer = pooled(NEARER);
-    expect(nearer).toMatchObject({ level: 'Extreme', score: 3132, fit: true });
+    expect(nearer).toMatchObject({ level: 'Extreme', score: 3210, fit: true });
     const { dialog, aim, status, extreme } = await searching(page, { nearer: [nearer], wait: 12 });
     // the pool's own puzzle is the closest from the start
     expect(await status.evaluate((el) => el.textContent)).toBe(`Closest so far: Extreme${NB}·${NB}${extreme.score}`);
@@ -364,9 +366,9 @@ test.describe('Find a puzzle', () => {
     // the search was told to stop, and nothing more arrives
     expect(await aimsAsked(page)).toMatchObject({ cancelled: 1, running: 0 });
     await page.waitForTimeout(400);
-    const rest = await page.evaluate(() => localStorage.getItem('sudokui-pools-v14'));
+    const rest = await page.evaluate(() => localStorage.getItem('sudokui-pools-v15'));
     await page.waitForTimeout(1200);
-    expect(await page.evaluate(() => localStorage.getItem('sudokui-pools-v14'))).toBe(rest);
+    expect(await page.evaluate(() => localStorage.getItem('sudokui-pools-v15'))).toBe(rest);
     expect((await saved(page)).puzzle).toBe(EASY);
     const again = await openAim(page);
     await expect(level(again.aim, 'Extreme')).toBeChecked();
@@ -396,9 +398,9 @@ test.describe('Find a puzzle', () => {
           extreme: 'Ekstrem',
           find: 'Finn en oppgave',
           stop: 'Stopp',
-          closest: 'Nærmest så langt: Ekstrem · 2682',
-          stopped: 'Stoppet. Den nærmeste: Ekstrem · 2682',
-          timeout: 'Ingenting innenfor 79 fra 3990 etter ett minutt. Den nærmeste: Ekstrem · 2682',
+          closest: 'Nærmest så langt: Ekstrem · 2722',
+          stopped: 'Stoppet. Den nærmeste: Ekstrem · 2722',
+          timeout: 'Ingenting innenfor 79 fra 3990 etter ett minutt. Den nærmeste: Ekstrem · 2722',
           play: 'Spill denne',
           line: 'Ekstrem: sikte fra 1800 til 4000+',
           slider: 'Vanskelighetsgrad å sikte mot',
@@ -409,9 +411,9 @@ test.describe('Find a puzzle', () => {
           extreme: 'Extremo',
           find: 'Buscar un sudoku',
           stop: 'Detener',
-          closest: 'El más cercano hasta ahora: Extremo · 2682',
-          stopped: 'Búsqueda detenida. El más cercano: Extremo · 2682',
-          timeout: 'Nada a 79 o menos de 3990 tras un minuto. El más cercano: Extremo · 2682',
+          closest: 'El más cercano hasta ahora: Extremo · 2722',
+          stopped: 'Búsqueda detenida. El más cercano: Extremo · 2722',
+          timeout: 'Nada a 79 o menos de 3990 tras un minuto. El más cercano: Extremo · 2722',
           play: 'Jugar este',
           line: 'Extremo: objetivo de 1800 a 4000+',
           slider: 'Dificultad a la que apuntar',
@@ -434,7 +436,7 @@ test.describe('Find a puzzle', () => {
       const status = aim.locator('.aim-status [role="status"]');
       await expect(status).toHaveText(words.closest);
       // the level and its rating never part at a line's end, in any language
-      expect(await status.evaluate((el) => el.textContent)).toContain(`${words.extreme}${NB}·${NB}2682`);
+      expect(await status.evaluate((el) => el.textContent)).toContain(`${words.extreme}${NB}·${NB}2722`);
       // (a press on Stop counts once the press on the button it took the place of has settled)
       await page.waitForTimeout(600);
       await aim.getByRole('button', { name: words.stop, exact: true }).tap();

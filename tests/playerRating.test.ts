@@ -7,7 +7,8 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { serve, WorkerResponse, PoolEntry, toEntry } from '../src/engine/worker';
-import { ratePuzzle } from '../src/engine/humanSolver';
+import { publishedRating, hodokuFigure } from '../src/engine/published';
+import { pickOf } from '../src/engine/ratings';
 import { shownRating, withoutUniqueness, GameInfo } from '../src/state/gameStore';
 import { filePoolEntries, takePoolEntry, poolSize, levelKey } from '../src/state/pools';
 
@@ -64,10 +65,16 @@ describe('the same puzzles for every player', () => {
   });
 
   it('an entry carries one rating, and a level request has no setting to pass', () => {
-    const r = ratePuzzle(WAPO)!;
+    const r = publishedRating(WAPO)!;
     expect(Object.keys(toEntry({ puzzle: WAPO, rating: r })).sort()).toEqual(['fit', 'level', 'puzzle', 'score', 'techs']);
-    const entry = answer(run({ id: 1, kind: 'level', level: r.level, urgent: true, seeds: [WAPO], maxAttempts: 0 }));
-    expect([entry.level, entry.score]).toEqual([r.level, r.score]);
+    const pick = pickOf(r.level, r.score);
+    // served as an isomorph, rated afresh: HoDoKu's path, and so its score,
+    // can change under an isomorphism (this one's isomorphs rate 1946 to
+    // 3386, a Nightmare in about half of them); the pick holds or the next
+    // seed is tried
+    const entry = answer(run({ id: 1, kind: 'level', level: pick, urgent: true, seeds: Array(16).fill(WAPO), maxAttempts: 0 }));
+    expect(hodokuFigure(entry.puzzle)).toEqual({ level: entry.level, score: entry.score });
+    expect(pickOf(entry.level, entry.score)).toBe(pick);
   }, 120_000);
 
   it('a level has one pool, which a puzzle leaves once played', () => {

@@ -15,8 +15,11 @@ import { Aim, gapOf } from '../engine/aim';
 // v14: a level's pool for a player without uniqueness holds only puzzles of
 // that level both ways (18 December 2026); the v13 ones were filed by the
 // level without it
-const STORAGE_KEY = 'sudokui-pools-v14';
-const OLD_KEYS = ['sudokui-pools-v13', 'sudokui-pools-v12', 'sudokui-pools-v11'];
+// v15: rated by HoDoKu's rating (src/engine/published.ts, 19 December
+// 2026), one pool per level for every player; the v14 ones were rated by
+// sudokUI's engine
+const STORAGE_KEY = 'sudokui-pools-v15';
+const OLD_KEYS = ['sudokui-pools-v14', 'sudokui-pools-v13', 'sudokui-pools-v12', 'sudokui-pools-v11'];
 const POOL_CAP = 8;
 
 type Pools = Record<string, PoolEntry[]>;

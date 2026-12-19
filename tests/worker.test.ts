@@ -11,6 +11,7 @@ import { serve, serveJustify, WorkerResponse, PoolEntry } from '../src/engine/wo
 import { parseGrid } from '../src/engine/board';
 import { singleAt } from '../src/engine/justify';
 import { ratePuzzle } from '../src/engine/humanSolver';
+import { hodokuFigure } from '../src/engine/published';
 import { generateFor, cleanTechniques, clueCount } from '../src/engine/generator';
 
 /** run a request to the end, slices back to back */
@@ -46,7 +47,7 @@ describe('generation worker', () => {
     const out = run({ id: 2, kind: 'level', level: 'Beginner', maxAttempts: 400 });
     answer(out);
     // nothing is capped, so candidates carry whatever level they are
-    for (const c of candidates(out)) expect(ratePuzzle(c.puzzle)!.level).toBe(c.level);
+    for (const c of candidates(out)) expect(hodokuFigure(c.puzzle)).toEqual({ level: c.level, score: c.score });
     // and the answer is a Beginner: an Easy puzzle scoring 400 or less
     const entry = answer(out);
     expect(entry.level).toBe('Easy');

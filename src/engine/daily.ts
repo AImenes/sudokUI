@@ -4,12 +4,18 @@
  * which has no global statistics. The date key seeds a PRNG that
  * temporarily stands in for Math.random while the ordinary generator runs,
  * so two devices derive an identical grid from the same key, as long as
- * the generator and the rater do not change. Aimed at the comfortable
+ * the generator and the engine do not change. Aimed at the comfortable
  * middle bands (Medium–Hard): approachable for a shared ritual, meaty
  * enough to talk about.
+ *
+ * The day's puzzle is picked by sudokUI's own path, as it always was, so no
+ * day's puzzle moved when the app took HoDoKu's rating (docs/hodoku-rater.md,
+ * step 3, the owner's decision of 19 December 2026: a daily keeps its
+ * puzzle); the figure shown is HoDoKu's, as everywhere.
  */
 import { generatePuzzle } from './generator';
 import { ratePuzzle } from './humanSolver';
+import { hodokuFigure } from './published';
 import { gridToString } from './board';
 import { Level } from './ratings';
 
@@ -44,20 +50,20 @@ export function dailyPuzzle(date = new Date()): DailyPuzzle {
   const original = Math.random;
   Math.random = rng;
   try {
-    let fallback: DailyPuzzle | null = null;
+    const shown = (puzzle: string): DailyPuzzle => ({ puzzle, ...hodokuFigure(puzzle)!, dateKey });
+    let fallback: string | null = null;
     for (let i = 0; i < 60; i++) {
       const p = generatePuzzle(i % 2 ? 'rotational' : 'none');
       const r = ratePuzzle(p);
       if (!r) continue;
-      const candidate = { puzzle: gridToString(p), score: r.score, level: r.level, dateKey };
       // HoDoKu's Medium and Hard hold exactly the puzzles of the three bands
       // this aimed at before (Medium, Tricky, Hard), so no day's puzzle moved
-      if (r.solvable && ['Medium', 'Hard'].includes(r.level)) return candidate;
-      fallback = fallback ?? candidate;
+      if (r.solvable && ['Medium', 'Hard'].includes(r.level)) return shown(gridToString(p));
+      fallback = fallback ?? gridToString(p);
     }
     // 60 straight misses of the target bands is astronomically unlikely, but
     // determinism must never fail: the first rated puzzle stands in
-    return fallback!;
+    return shown(fallback!);
   } finally {
     Math.random = original;
   }

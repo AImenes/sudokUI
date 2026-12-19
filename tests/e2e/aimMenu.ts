@@ -22,7 +22,7 @@ export async function openApp(page: Page, { lang = 'en' as Lang, settings = {} a
       // once: a reload keeps what the test changed since
       if (localStorage.getItem('sudokui-settings-v1')) return;
       localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state, version: 2 }));
-      localStorage.setItem('sudokui-pools-v14', JSON.stringify(pools));
+      localStorage.setItem('sudokui-pools-v15', JSON.stringify(pools));
     },
     { state: { lang, theme: 'dark', themePicked: true, ...settings }, pools }
   );

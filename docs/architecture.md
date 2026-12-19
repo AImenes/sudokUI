@@ -42,9 +42,19 @@ i.e. always the cheapest applicable technique, which is how HoDoKu rates.
 into the final score and difficulty band (brute-force placements as last
 resort mark the puzzle "not human-solvable").
 
+**The published rating** ([published.ts](../src/engine/published.ts), from
+19 December 2026). The level and the score the app shows, and serves
+puzzles by, are HoDoKu's, from the HoDoKu-compatible rater
+([src/rater/](../src/rater/), [hodoku-rater.md](hodoku-rater.md)), which is
+frozen: a better engine does not move them. `publishedRating` puts them on
+sudokUI's own path (`ratePuzzle`), which still gives the techniques, the
+filters a level's game must pass and the crux; `hodokuFigure` is the
+figure alone (Load, Import, the rating page). It is the one module of the
+app that reads the rater.
+
 **Generator** ([generator.ts](../src/engine/generator.ts)). Random full grid
 → dig holes (optionally symmetrically) while the solution stays unique, so
-the result is minimal (as pairs, with symmetry) → rate. `generateFor` retries until a puzzle hits a
+the result is minimal (as pairs, with symmetry) → rate (the published rating). `generateFor` retries until a puzzle hits a
 `Target`: a band (in the band, and its hardest technique on a live board) or a technique
 (needed before anything harder). The rating is capped at the target, so a
 puzzle past it costs nothing more. [transform.ts](../src/engine/transform.ts)

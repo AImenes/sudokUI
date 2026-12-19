@@ -166,9 +166,9 @@ test.describe('the rating page’s words from its script, in Norwegian', () => {
   });
 
   test('at 160 px the rating keeps inside the page’s column: the picture’s link breaks the word only at a hyphen and is named by its plain words, the level and Reveal the crux whole', async ({ page }) => {
-    // the Washington Post puzzle of November 2026: Urettferdig, the longest level
+    // an Unfair puzzle: Urettferdig, the longest level
     await page.goto('/nb/sudoku-difficulty-rating/');
-    await page.locator('#puzzle').fill('.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7');
+    await page.locator('#puzzle').fill('..79..1..5...8..7..6.2.1...1..5.....7.4...5.3.....7..8...3.6.4..7..2...5..5..83..');
     await page.locator('#rate button[type=submit]').click();
     const save = page.locator('#rate-result .rated-save:not([aria-disabled])');
     await expect(save).toBeVisible({ timeout: 15_000 });
@@ -178,7 +178,7 @@ test.describe('the rating page’s words from its script, in Norwegian', () => {
       return main.getBoundingClientRect().right - parseFloat(cs.paddingRight);
     });
     const line = page.locator('#rate-result .rated-line');
-    await expect(line).toHaveText('Urettferdig · HoDoKu 1322');
+    await expect(line).toHaveText('Urettferdig · HoDoKu 1800');
     for (const [what, el] of [
       ['the link', save],
       ['the level', line],

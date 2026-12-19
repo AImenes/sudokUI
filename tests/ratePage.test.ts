@@ -21,6 +21,7 @@ import { readForPage, readImportText, targetOf } from '../src/content/importRead
 import { refusalText, unreadText, faultReason, SOURCE_NAMES } from '../src/content/importWords';
 import { explainRating } from '../src/engine/worker';
 import { ratePuzzle } from '../src/engine/humanSolver';
+import { hodokuFigure } from '../src/engine/published';
 import { SOLVE_ORDER, TECHS } from '../src/engine/ratings';
 import { encodePosition } from '../src/state/positionCode';
 import { parseGrid } from '../src/engine/board';
@@ -56,11 +57,11 @@ const namedSites = (text: string) => [...text.matchAll(OTHER_SITES)].map((m) => 
 /** a file of the repository as text */
 const text = (file: string) => new TextDecoder().decode(readFileSync(file));
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-/** a Hard puzzle: 1348 */
+/** HoDoKu's Unfair 1398; sudokUI's engine rated it Hard 1348 */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
-/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness */
+/** the Washington Post puzzle of November 2026: HoDoKu's Extreme 3376; sudokUI's engine rated it Unfair 1322 */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
-/** Unfair 1606, whose priciest step (a WXYZ-Wing) is not the technique latest in solver order (BUG+1) */
+/** HoDoKu's Hard 1410 (sudokUI's engine: Unfair 1606); the priciest step of sudokUI's path (a WXYZ-Wing) is not the technique latest in solver order (BUG+1) */
 const UR3 = '.8.5.6........817..3.9...8..71...2....9...5....3...84..6...5.1..926........3.4.9.';
 
 const cellsOf = (puzzle: string) => {
@@ -192,7 +193,7 @@ describe('a day’s address sent to the app', () => {
 });
 
 describe('the engine’s answer for the page', () => {
-  it('is the rating Load gives the puzzle, HoDoKu’s with uniqueness on, and its crux: the single most expensive step', () => {
+  it('is the rating Load gives the puzzle, HoDoKu’s, and its crux: the single most expensive step of sudokUI’s path', () => {
     /** the crux as the glossary defines it, worked out here rather than by the engine's own helper: the first step whose technique scores highest; none for a path of singles alone */
     const priciest = (puzzle: string) => {
       const steps = ratePuzzle(puzzle, SOLVE_ORDER)!.steps;
@@ -201,18 +202,16 @@ describe('the engine’s answer for the page', () => {
       return TECHS[tech].category === 'Singles' ? null : tech;
     };
     for (const puzzle of [EASY, HARD, WAPO]) {
-      const answer = explainRating(puzzle);
-      const rating = ratePuzzle(puzzle, SOLVE_ORDER)!;
-      expect(answer).toEqual({ score: rating.score, level: rating.level, crux: priciest(puzzle) });
+      expect(explainRating(puzzle)).toEqual({ ...hodokuFigure(puzzle), crux: priciest(puzzle) });
     }
-    expect(explainRating(HARD)).toEqual({ score: 1348, level: 'Hard', crux: expect.any(String) });
-    expect(explainRating(WAPO)).toMatchObject({ score: 1322, level: 'Unfair' });
+    expect(explainRating(HARD)).toEqual({ score: 1398, level: 'Unfair', crux: expect.any(String) });
+    expect(explainRating(WAPO)).toMatchObject({ score: 3376, level: 'Extreme' });
     // a path of singles alone has no crux to reveal
     expect(explainRating(EASY)).toMatchObject({ level: 'Easy', crux: null });
     // where solver order and score disagree, the score decides: this
     // path's WXYZ-Wing (200) comes before Unique Rectangle Type 3 and BUG+1
     // (100 each), which HoDoKu tries later
-    expect(explainRating(UR3)).toEqual({ score: 1606, level: 'Unfair', crux: 'WXYZ_WING' });
+    expect(explainRating(UR3)).toEqual({ score: 1410, level: 'Hard', crux: 'WXYZ_WING' });
   });
 
   it('says why Load would refuse a puzzle, and nothing more', () => {

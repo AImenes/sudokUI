@@ -1,6 +1,8 @@
 // Measures where each level's ratings lie (src/content/ratingSpread.json,
 // docs/new-game.md): puzzles generated as the app's generator makes them,
-// each rated in full, HoDoKu's way, and for each of the five levels the
+// each rated in full as the app rates it (HoDoKu's level and score from the
+// rater, sudokUI's path for the filters: src/engine/published.ts, from 19
+// December 2026), and for each of the five levels the
 // spread of the ratings of the puzzles fit to be served for it
 // (fitForLevel): how many, a histogram, the lowest and the highest, and the
 // percentiles. New game's "Aim for a rating" reads the file: a level's
@@ -20,7 +22,7 @@ import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { generatePuzzle, fitForLevel } from '../src/engine/generator';
 import { gridToString } from '../src/engine/board';
-import { ratePuzzle } from '../src/engine/humanSolver';
+import { publishedRating } from '../src/engine/published';
 import { LEVELS, Level } from '../src/engine/ratings';
 import { SPREAD_BIN, SPREAD_PERCENTILES, percentileOf } from '../src/content/ratingSpread';
 import type { RatingSpread, LevelSpread } from '../src/content/ratingSpread';
@@ -40,7 +42,7 @@ if (workerAt >= 0) {
   let lines: string[] = [];
   for (let i = 0; i < count; i++) {
     const puzzle = gridToString(generatePuzzle(Math.random() < 0.7 ? 'rotational' : 'none'));
-    const rating = ratePuzzle(puzzle);
+    const rating = publishedRating(puzzle);
     lines.push(rating && rating.solvable ? `${LEVELS.indexOf(rating.level)} ${rating.score} ${fitForLevel(puzzle, rating) ? 1 : 0}` : 'x');
     if (lines.length === 200 || i === count - 1) {
       appendFileSync(file, lines.join('\n') + '\n');

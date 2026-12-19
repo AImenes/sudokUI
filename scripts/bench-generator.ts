@@ -1,11 +1,13 @@
 // Measures the generator (docs/generator.md): what one attempt costs, how
 // often each band comes up, how long a player waits for each band with the
 // rating capped, and how a seed served through a random isomorphism fares.
+// A rating is the app's: HoDoKu's level and score with sudokUI's path
+// (src/engine/published.ts), from 19 December 2026.
 //
 //   npx vite-node scripts/bench-generator.ts          # 20 puzzles per band
 //   npx vite-node scripts/bench-generator.ts 50       # 50 per band
 import { generatePuzzle, generateFor, attemptFor, hits, clueCount, hardestEmpties } from '../src/engine/generator';
-import { ratePuzzle } from '../src/engine/humanSolver';
+import { publishedRating } from '../src/engine/published';
 import { gridToString } from '../src/engine/board';
 import { PICKS, LevelPick, inPick, pickLevel } from '../src/engine/ratings';
 import { transformPuzzle } from '../src/engine/transform';
@@ -30,7 +32,7 @@ const stats = (xs: number[]) => {
     const a = performance.now();
     const g = generatePuzzle(Math.random() < 0.7 ? 'rotational' : 'none');
     const b = performance.now();
-    const r = ratePuzzle(g);
+    const r = publishedRating(g);
     const c = performance.now();
     dig += b - a;
     rate += c - b;
@@ -88,7 +90,7 @@ for (const level of PICKS) {
     for (let k = 0; k < 5; k++) {
       const q = transformPuzzle(seed);
       const a = performance.now();
-      const r = ratePuzzle(q, undefined, { maxLevel: pickLevel(level) });
+      const r = publishedRating(q, { maxLevel: pickLevel(level) });
       times.push(performance.now() - a);
       tries++;
       if (r && hits({ kind: 'level', level }, q, r)) held++;

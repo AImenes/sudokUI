@@ -19,6 +19,7 @@ import {
   Target
 } from './generator';
 import { ratePuzzle, Rating } from './humanSolver';
+import { publishedRating, hodokuFigure } from './published';
 import { transformPuzzle } from './transform';
 import { parseGrid } from './board';
 import { justify, Move, Budget } from './justify';
@@ -98,8 +99,7 @@ export interface Previewed {
  */
 export function previewRating(puzzle: string): Previewed | null {
   if (puzzleFault(puzzle)) return null;
-  const hodoku = ratePuzzle(puzzle, SOLVE_ORDER);
-  return hodoku && { score: hodoku.score, level: hodoku.level };
+  return hodokuFigure(puzzle);
 }
 
 /**
@@ -122,10 +122,12 @@ export type Explained =
 export function explainRating(puzzle: string): Explained {
   const fault = puzzleFault(puzzle);
   if (fault) return { fault };
-  const rating = ratePuzzle(puzzle, SOLVE_ORDER);
-  if (!rating) return { unrated: true };
-  const at = cruxIndex(rating.steps);
-  return { score: rating.score, level: rating.level, crux: at >= 0 ? rating.steps[at].tech : null };
+  const figure = hodokuFigure(puzzle);
+  const path = figure && ratePuzzle(puzzle, SOLVE_ORDER);
+  if (!figure || !path) return { unrated: true };
+  // the figure is HoDoKu's; the crux is on sudokUI's path, as the Steps panel marks it
+  const at = cruxIndex(path.steps);
+  return { score: figure.score, level: figure.level, crux: at >= 0 ? path.steps[at].tech : null };
 }
 
 /** Serve a justify request: the position rebuilt from the message, the verdict posted. */
@@ -185,7 +187,7 @@ export function serve(
       return attemptFor(target, !!req.urgent);
     }
     const puzzle = transformPuzzle(seed);
-    const rating = ratePuzzle(puzzle, SOLVE_ORDER, limit);
+    const rating = publishedRating(puzzle, limit);
     return rating ? { puzzle, rating } : null;
   };
 

@@ -157,8 +157,9 @@ One list (`ul.level-rows`), a row a level: a dot in the level's colour
 (the top bar's badge colours; in the light looks the gauge's mid tones),
 the name, the range at the right, and under the name the one line the
 rows always had (`levelDescription`: what the level asks, then the
-techniques behind it; a player without uniqueness is not promised unique
-rectangles).
+techniques behind it, the same for every player: Hard names unique
+rectangles, which a player who does not use uniqueness meets too, solved
+another way by their hints).
 
 Beginner and Nightmare are sudokUI's own ranges inside HoDoKu's Easy and
 Extreme, and are drawn so: each in a list inside its level's item, drawn
@@ -268,8 +269,23 @@ Which pairs of level and rating exist was measured, not assumed.
 generator makes them, rates each in full on every core, and writes
 `src/content/ratingSpread.json`: for each level the puzzles fit to be
 served for it (`fitForLevel`), a histogram in bins of 20, the lowest and
-the highest rating and eleven percentiles. The sample of 15 December
-2026, 100,000 puzzles, none the catalogue does not solve:
+the highest rating and eleven percentiles. The sample of 19 December
+2026, 100,000 puzzles rated as the app rates them since that day
+(HoDoKu's level and score, src/engine/published.ts), none the catalogue
+does not solve:
+
+| Level | Puzzles | Share | Not fit | Lowest | 0.5% | 10% | Median | 90% | 99.5% | Highest | Allowed stretch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Easy | 59167 | 59.2% | 108 | 188 | 204 | 222 | 320 | 408 | 492 | 572 | 200 to 500 |
+| Medium | 12573 | 12.6% | 43 | 244 | 300 | 370 | 480 | 662 | 888 | 1000 | 300 to 890 |
+| Hard | 13293 | 13.3% | 1662 | 318 | 428 | 576 | 832 | 1246 | 1568 | 1600 | 420 to 1570 |
+| Unfair | 6263 | 6.3% | 42 | 492 | 620 | 920 | 1360 | 1710 | 1796 | 1800 | 700 to 1800 |
+| Extreme | 6849 | 6.8% | 0 | 1758 | 1806 | 1912 | 2578 | 4882 | 9534 | 17254 | 1800 to 4000+ |
+
+HoDoKu rates more puzzles Unfair than sudokUI's engine did (6.3% of all
+rather than 4.7%) and fewer Hard, so Unfair's stretch opens at 700 rather
+than 760; Medium's opens at 300 rather than 290. The sample of 15
+December 2026, by sudokUI's engine:
 
 | Level | Puzzles | Share | Not fit | Lowest | 0.5% | 10% | Median | 90% | 99.5% | Highest | Allowed stretch |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -288,7 +304,7 @@ drawn in at an end, and only there, where a search would not reach
 ([What a search reaches](#what-a-search-reaches)): as measured, at the low
 end of Unfair alone. So a Hard puzzle rated 700 can be asked for, and a
 Medium one up to 890; a Medium rated 900 exists (the highest met was
-996), but is rarer than one in two hundred Medium puzzles and is not
+1000), but is rarer than one in three hundred Medium puzzles and is not
 offered. `tests/ratingSpread.test.ts` pins the file's shape, that the
 stretches derive from it, the rule, and these figures: a new measurement
 changes the file, that test's last part and this table.
@@ -319,24 +335,26 @@ file:
   sample's were, the answers counted off the histogram (`answersTo`). An
   end of the percentile stretch is drawn in to the first aim from which
   every aim on to the level's median has an even chance or better. One
-  rule for all five levels; it moves one end, Unfair's low one, from 610
-  to 760, since Unfair's rare easy puzzles are one in ten thousand of
-  what the generator makes (3% of Unfair's own are rated under 760).
+  rule for all five levels; it moves one end, Unfair's low one, from 620
+  to 700, since Unfair's rare easy puzzles are one in some six thousand
+  of what the generator makes (1.5% of Unfair's own are rated under 700;
+  by sudokUI's engine, 15 December, it moved it from 610 to 760).
 - **With Any the scale opens where the lowest level's stretch opens**
   (`scaleStart`), at 200, not at the one lowest puzzle met (184): within
   10 of 180 lay one puzzle in 1,500.
 
-The chance of a hit in the minute, at each stretch's ends, as reckoned:
+The chance of a hit in the minute, at each stretch's ends, as reckoned
+from the sample of 19 December 2026:
 
 | Aim | Window | One generated puzzle in | A hit in the minute |
 | --- | --- | --- | --- |
-| Easy 200, 500 | 10 | 38, 355 | 100%, 100% |
-| Medium 290, 890 | 10, 17 | 1,682, 2,509 | 76%, 62% |
-| Hard 420, 1570 | 10, 31 | 2,448, 520 | 62%, 99% |
-| Unfair 760, 1800 | 15, 36 | 3,215, 375 | 53%, 100% |
-| Unfair 610 (no longer offered) | 12 | 9,709 | 22% |
-| Extreme 1800, 3990, 4000+ | 36, 79, 80 | 446, 720, 77 | 100%, 96%, 100% |
-| Any, the worst (3990) | 79 | 720 | 96% |
+| Easy 200, 500 | 10 | 36, 455 | 100%, 99% |
+| Medium 300, 890 | 10, 17 | 1,036, 2,439 | 90%, 63% |
+| Hard 420, 1570 | 10, 31 | 2,759, 885 | 58%, 93% |
+| Unfair 700, 1800 | 14, 36 | 3,257, 416 | 52%, 100% |
+| Unfair 620 (not offered) | 12 | 5,865 | 34% |
+| Extreme 1800, 3990, 4000+ | 36, 79, 80 | 426, 806, 79 | 100%, 95%, 100% |
+| Any, the worst (3990) | 79 | 806 | 95% |
 
 An even chance at an end is not a promise: a search there still ends with
 the closest about every second time, a few points off, and says so. The
@@ -418,7 +436,7 @@ wider.
   aim at the level runs from and to ("Hard: an aim from 420 to 1570"),
   says why: "1900 is outside Hard: an aim there runs from 420 to 1570".
   (The line speaks of the aim, not of how the level's puzzles are rated:
-  Unfair puzzles are rated from 470, and an aim at them starts at 760.)
+  Unfair puzzles are rated from 492, and an aim at them starts at 700.)
   At the scale's end the field shows 4000 with a + beside it.
 
 No impossible combination can be asked for: every way to set the rating
@@ -467,10 +485,9 @@ the level chosen, fit for it as a level's game must be (`fitForLevel`), or
 of any level with Any (fit for its own), rated within 10 of the aim, or
 within 2% of it above 500 (`hitsAim`, `aimWithin`, `src/engine/aim.ts`;
 [What a search reaches](#what-a-search-reaches)); at the scale's end,
-rated 3920 or anything above. A player who does not use uniqueness is served by the
-puzzle's rating, and only puzzles whose level is the same without it, as a
-level's game is (docs/architecture.md, "The rating is the puzzle's; the
-uniqueness setting changes the hints").
+rated 3920 or anything above. Every player is served by the puzzle's one
+rating, whatever their uniqueness setting (docs/architecture.md, "The
+rating is the puzzle's; the uniqueness setting changes the hints").
 
 1. The pools of ready puzzles are looked in first (`nearestPooled`,
    `src/state/pools.ts`): a hit starts at once, and the nearest of them
@@ -502,7 +519,20 @@ show, counted as any new game is; nothing new is sent.
 
 How long it takes (`npx vite-node scripts/bench-aim.ts`; one core each on
 a laptop-class machine, three benches side by side; a phone is slower).
-The ends the review changed, with the window as it is now:
+With HoDoKu's rating (19 December 2026; docs/hodoku-rater.md, "3.3 and
+3.5"), four searches an aim:
+
+| Aim | Found in a minute | Time to a hit, median | Longest | Closest when none |
+| --- | --- | --- | --- | --- |
+| Any 200 | 4 of 4 | 2.2 s | 4.1 s | |
+| Medium 890 | 4 of 4 | 15.0 s | 22.0 s | |
+| Hard 1570 | 3 of 4 | 7.1 s | 8.7 s | 46 off |
+| Unfair 760 | 3 of 4 | 32.7 s | 43.9 s | 20 off |
+| Extreme 3000 | 4 of 4 | 4.3 s | 24.2 s | |
+| Extreme 3990 | 4 of 4 | 9.3 s | 24.1 s | |
+
+With sudokUI's own rating, the ends the review changed, with the window
+as it was then:
 
 | Aim | Window | Found in a minute | Time to a hit, median | Longest | Closest when none |
 | --- | --- | --- | --- | --- | --- |
@@ -753,7 +783,8 @@ a Safari before 14.1 does not know.
   product's minute is not made shorter) with the window in its line, a
   double click, a double tap and a triple click on Find a puzzle, the
   part holding still as the closest comes, another aim and the dialog
-  closing ending it, a player without uniqueness, the words in Norwegian
+  closing ending it, a player without uniqueness served from the same
+  pools, the words in Norwegian
   and Spanish. The searches that must go on without a hit are a search of
   the test's own in the worker's place (`standInSearch`,
   `tests/e2e/aimMenu.ts`): no aim the menu allows is rare enough any more

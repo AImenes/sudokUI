@@ -47,7 +47,11 @@ const { TECHS } = await import('../src/engine/ratings');
 const seeds = (await import('../src/content/seeds.json')).default as Record<string, { puzzle: string }[]>;
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness, Extreme 2222 without (2226 until the chains were also searched breadth first, 18 December 2026) */
+/**
+ * the Washington Post puzzle of November 2026: HoDoKu's Extreme 3376, the
+ * app's figure since it took HoDoKu's rating (19 December 2026); sudokUI's
+ * engine rated it Unfair 1322, the figure a game begun before keeps
+ */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
 const HOST = 'localhost:4173';
 
@@ -176,7 +180,7 @@ describe('the rating before loading', () => {
   for (const uses of [true, false]) {
     for (const p of [EASY, WAPO]) {
       for (const [name, text] of formats(p)) {
-        it(`is the level and score the board shows after Load, from ${name} (${p === EASY ? 'an Easy' : 'an Unfair'} puzzle, uniqueness ${uses ? 'on' : 'off'})`, async () => {
+        it(`is the level and score the board shows after Load, from ${name} (${p === EASY ? 'an Easy' : 'an Extreme'} puzzle, uniqueness ${uses ? 'on' : 'off'})`, async () => {
           useSettings.setState({ useUniqueness: uses });
           const before = preview(text);
           expect(before).not.toBeNull();
@@ -194,7 +198,7 @@ describe('the rating before loading', () => {
   it("is the puzzle's figure whatever the setting: the Washington Post puzzle with uniqueness on and off (the owner's decision of 18 December 2026)", () => {
     for (const useUniqueness of [true, false]) {
       useSettings.setState({ useUniqueness });
-      expect(preview(WAPO)).toEqual({ level: 'Unfair', score: 1322 });
+      expect(preview(WAPO)).toEqual({ level: 'Extreme', score: 3376 });
     }
   });
 
@@ -211,7 +215,7 @@ describe('the rating before loading', () => {
     {
       let posted: unknown = null;
       serveRate({ id: 7, kind: 'preview', puzzle: WAPO }, (msg) => (posted = msg));
-      expect(posted).toEqual({ id: 7, type: 'previewed', preview: { score: 1322, level: 'Unfair' } });
+      expect(posted).toEqual({ id: 7, type: 'previewed', preview: { score: 3376, level: 'Extreme' } });
       const text = JSON.stringify(posted);
       const solution = gridToString(solve(parseGrid(WAPO)!)!);
       expect(text).not.toContain(solution);
@@ -270,7 +274,7 @@ describe('a game the page holds', () => {
   });
 
   it('not when it is solved, a practice, or the link is a position, which Load opens afresh', async () => {
-    const fresh = { score: 1322, level: 'Unfair' };
+    const fresh = { score: 3376, level: 'Extreme' };
     g().startGame(WAPO, 999, 'Hard');
     useGame.setState({ won: true });
     expect(keptGame(g(), WAPO)).toBeNull();

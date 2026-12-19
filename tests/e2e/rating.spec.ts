@@ -5,8 +5,9 @@
  * changes the hints"): a player who turns uniqueness off is shown each
  * puzzle's rating as everyone is, switching the setting mid-game changes
  * nothing of it, and a daily shows its published rating, with no note. The
- * Washington Post puzzle of November 2026 rates Unfair 1322; the daily of
- * 27 October 2026 Hard 1088.
+ * Washington Post puzzle of November 2026 rates Extreme 3376, HoDoKu's
+ * figure (sudokUI's engine rated it Unfair 1322 until 19 December 2026);
+ * the daily of 27 October 2026 Hard 1088.
  */
 
 import { test, expect, Page } from '@playwright/test';
@@ -39,8 +40,8 @@ test("a player without uniqueness sees the puzzle's rating, and switching the se
   await page.goto(`/p/${WAPO}`);
   await expect(page.locator('svg.board')).toBeVisible();
   const same = async () => {
-    await expect(badge(page)).toHaveText('Unfair');
-    await expect(score(page)).toHaveText('1322');
+    await expect(badge(page)).toHaveText('Extreme');
+    await expect(score(page)).toHaveText('3376');
     await expect(page.locator('.game-meta .score-btn')).toHaveAttribute('title', 'How this rating is calculated');
   };
   await same();
@@ -49,7 +50,7 @@ test("a player without uniqueness sees the puzzle's rating, and switching the se
   await setUniqueness(page, false);
   await same();
   // the address names the puzzle by its rating, whoever opened it
-  await expect.poll(() => page.evaluate(() => location.search)).toBe('?b=unfair&s=1322');
+  await expect.poll(() => page.evaluate(() => location.search)).toBe('?b=extreme&s=3376');
 });
 
 test('a daily shows its published rating to a player without uniqueness, with no note', async ({ page }) => {
@@ -79,20 +80,20 @@ test("the record line after a win counts and names the puzzle's level, uniquenes
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(withoutUniqueness);
   const win = page.getByRole('dialog', { name: 'Puzzle solved' });
-  // Hard 1218 (Extreme without uniqueness, as this player's hints would play it)
+  // HoDoKu's Hard 1148 (sudokUI's engine: Hard 1218)
   const HARD = '1.2...6....5..1.7.6.4..7.51...3..1...6..9..3...3..6...38.2..7.5.2.5..4....6...2.8';
   await page.goto(`/p/${HARD}`);
   await expect(badge(page)).toHaveText('Hard');
-  await expect(score(page)).toHaveText('1218');
+  await expect(score(page)).toHaveText('1148');
   await solveBoard(page, HARD);
   await expect(win).toBeVisible();
-  await expect(win).toContainText('Hard · HoDoKu rating 1218');
-  // the Washington Post puzzle, Unfair 1322, then: its own level's first
+  await expect(win).toContainText('Hard · HoDoKu rating 1148');
+  // the Washington Post puzzle, Extreme 3376, then: its own level's first
   await page.goto(`/p/${WAPO}`);
-  await expect(badge(page)).toHaveText('Unfair');
+  await expect(badge(page)).toHaveText('Extreme');
   await solveBoard(page, WAPO);
   await expect(win).toBeVisible();
-  await expect(win).toContainText('Unfair · HoDoKu rating 1322');
+  await expect(win).toContainText('Extreme · HoDoKu rating 3376');
   await expect(win.locator('.solve-record')).toHaveCount(0);
 });
 

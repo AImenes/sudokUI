@@ -60,8 +60,8 @@ npx vite-node scripts/hodoku-rater-compare.ts -- tests/fixtures/hodoku-batch-202
 ```
 
 Scope, as agreed with the owner on 18 December: only the rater. It lives
-in its own module, `src/rater/`, which the app does not import until step
-3 is decided. The engine's finders, the hints and the UI were not changed
+in its own module, `src/rater/`, which the app reads through one module
+only, `src/engine/published.ts`, since step 3. The engine's finders, the hints and the UI were not changed
 by this work. Later, step 4's own rating can take this rater's score as
 one of its inputs.
 
@@ -554,9 +554,9 @@ puzzles.
 |---|---|---|
 | 3.1 | What changes for the stored puzzles if they take the rater's level and score (`scripts/hodoku-rater-impact.ts`) | done, 19 December |
 | 3.2 | The owner's decisions on the dailies, advent door 24, the seeds and the practice puzzles (below) | decided, 19 December |
-| 3.3 | The rater in the generator and the worker: an early stop once a puzzle is past the level asked for (it changes no rating), the generator's aim and picks by the rater's level and score, its speed measured; the pools re-keyed | to do |
+| 3.3 | The rater in the generator and the worker: an early stop once a puzzle is past the level asked for (it changes no rating), the generator's aim and picks by the rater's level and score, its speed measured; the pools re-keyed | done, 19 December (below) |
 | 3.4 | The stored puzzles re-rated as decided (dailies, advent, seeds, practice), their tests | to do |
-| 3.5 | Imported and pasted puzzles rated by the rater in the worker | to do |
+| 3.5 | Imported and pasted puzzles rated by the rater in the worker | done with 3.3: Load, Import's figure before loading, the rating page |
 | 3.6 | The header: HoDoKu's level and score, named as HoDoKu's; a tap shows where sudokUI's path is easier than HoDoKu's; five languages; docs/architecture.md | to do |
 | 3.7 | Saved games and solve-time stats: games keep the rating they were started with; the stats by pick go on | to do |
 | 3.8 | Check, merge, live check | to do |
@@ -647,3 +647,99 @@ The recommendations as they were put to the owner:
 5. **Practice puzzles.** Recommended: show HoDoKu's level; they stay
    chosen by technique.
 
+
+### 3.3 and 3.5: the app rates with the rater (19 December 2026)
+
+`src/engine/published.ts` is the one module of the app that reads the
+rater (`tests/raterReplay.test.ts` holds it so). `hodokuFigure` is HoDoKu's
+level and score; `publishedRating` puts them on sudokUI's own path
+(`ratePuzzle`), which still gives what the engine is for: the techniques
+worth naming and practising, the filters a puzzle passes to be served for
+its level (`fitForLevel`), the crux. Everything that gives a puzzle its
+level and number goes through it:
+
+- the generator and the worker: New game's levels, the background top-ups,
+  the seeds served through an isomorphism, practice, and the search for a
+  rating (`attemptFor`, `attemptInFull`, `generateWhere`, `serve`,
+  `serveAim`); a player waiting for a level has the rater stop as soon as
+  the puzzle is past it (`maxLevel`, which changes no rating), and a
+  practice candidate is checked on sudokUI's path for its technique first,
+  the refusal that comes soonest;
+- Load (`validatePuzzle`), Import's figure before loading
+  (`previewRating`) and the rating page (`explainRating`; its crux stays on
+  sudokUI's path for now, part 3.6);
+- the pools: one per pick and one per technique for every player, the
+  store renamed `sudokui-pools-v15` so no puzzle rated by the engine is
+  served under HoDoKu's name.
+
+**The daily derived from the date** (`src/engine/daily.ts`, the fallback
+for a day the published list does not cover) still picks its puzzle by
+sudokUI's path, so no day's puzzle moved, and shows HoDoKu's figure, as the
+owner decided for the dailies already played. Of the four dates
+`tests/daily.test.ts` pins, two keep their figures (Hard 844 and 784);
+25 December 2026 shows Medium 448 (468 before) and 1 March 2027 Extreme
+2728 (Hard 1448), though the list serves both of those days.
+
+**HoDoKu's rating is the grid's, not the puzzle's up to symmetry.** HoDoKu
+looks for each technique cell by cell and takes the first it finds, so a
+puzzle turned, mirrored or relabelled can take another path and get
+another score. The Washington Post puzzle rates Extreme 3376; forty random
+isomorphs of it rated from 1946 to 3386, a Nightmare (over 3000) in 23.
+sudokUI's engine varies too, less. Nothing in the app assumed otherwise:
+a seed is served as a random isomorph rated afresh, and only if it is
+still of the band asked for (else the next seed is tried), and a shared
+puzzle is the grid itself. The seeds in `src/content/seeds.json`, an
+isomorph each, measured in this state (before 3.4 re-bands them): Unfair
+94% in band, Extreme 73%, Nightmare 64%; bench-generator's own fresh
+seeds, rated by HoDoKu from the start, hold 100%, 96% and 99%.
+
+**The Washington Post puzzle: 3376, not the 3356 noted in November.**
+`docs/rating-chains.md` notes HoDoKu's figure as 3356; the rater gives
+3376, Extreme either way. The rater gives HoDoKu's exact score for all
+12,472 puzzles of the owner's two batches, and this puzzle was in
+neither. The note may come from HoDoKu's window, whose settings can
+differ from the batch run's defaults. To settle it, the owner can run the
+puzzle through the batch as before (one line).
+
+**Speed** (`scripts/bench-generator.ts 20`, `scripts/bench-aim.ts 4`, the
+same machine, main at ece2a42 and this branch run side by side, one core
+each, so both are a little slow; a phone is two to three times slower):
+
+| | main (sudokUI's engine) | HoDoKu's rating |
+| --- | --- | --- |
+| One attempt rated in full, mean | 13 ms | 21 ms |
+| Waiting for Medium, mean | 23 ms | 45 ms |
+| Waiting for Hard, mean | 35 ms | 49 ms |
+| Waiting for Unfair, mean | 197 ms | 194 ms |
+| Waiting for Extreme, mean (p90) | 252 ms (762 ms) | 459 ms (1.5 s) |
+| Waiting for Nightmare, mean (p90) | 782 ms (2.6 s) | 1.3 s (3.1 s) |
+| A seed's isomorph rated: Unfair, Extreme, Nightmare | 19 ms, 182 ms, 472 ms | 52 ms, 408 ms, 1.0 s |
+| Practice X-Wing, mean | 85 ms | 315 ms |
+| Practice Swordfish, mean | 428 ms | 678 ms |
+| Practice ALS-XZ, mean | 5.5 s | 9.0 s |
+
+Most of the time is sudokUI's path, which every candidate still needs for
+the filters and the techniques; it grew with step 1's finders. On
+generated Extreme puzzles the rater takes 106 ms on average (54 ms median;
+a Forcing Chain or Net puzzle, 2 in 40, up to a second), sudokUI's path
+258 ms. The rare bands are served from the seeds and from pools stocked in
+the background, and the rarest techniques from the saved practice
+puzzles, so a waiting player meets these times only on a cold start. On
+the rating page AI Escargot (Extreme 24894) takes the rater 1.6 s and
+sudokUI's path, for its crux, 3.6 s.
+
+The search for a rating (New game, "a rating"), four searches an aim
+within a minute:
+
+| Aim | Found | Time to a hit, median | Longest | Closest when none |
+| --- | --- | --- | --- | --- |
+| Any 200 | 4 of 4 | 2.2 s | 4.1 s | |
+| Medium 890 | 4 of 4 | 15.0 s | 22.0 s | |
+| Hard 1570 | 3 of 4 | 7.1 s | 8.7 s | 46 off |
+| Unfair 760 | 3 of 4 | 32.7 s | 43.9 s | 20 off |
+| Extreme 3000 | 4 of 4 | 4.3 s | 24.2 s | |
+| Extreme 3990 | 4 of 4 | 9.3 s | 24.1 s | |
+
+The window a level allows an aim comes from where its puzzles' ratings
+lie (`src/content/ratingSpread.json`), measured again with HoDoKu's rating
+for this part.

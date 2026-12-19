@@ -29,7 +29,7 @@ const store = new Map<string, string>();
 
 const { serveAim, toEntry } = await import('../src/engine/worker');
 const { aimGap, gapOf, hitsAim, nearerOf, judged, aimWithin, AIM_WITHIN, AIM_WITHIN_PER_CENT, AIM_TOP } = await import('../src/engine/aim');
-const { ratePuzzle } = await import('../src/engine/humanSolver');
+const { publishedRating, hodokuFigure } = await import('../src/engine/published');
 const { filePoolEntries, nearestPooled, dropPooled, poolSize, levelKey, techKey } = await import('../src/state/pools');
 const { searchAim, AIM_SEARCH_MS } = await import('../src/state/aimSearch');
 type AimSearchState = import('../src/state/aimSearch').AimSearchState;
@@ -236,14 +236,14 @@ describe('the worker’s search', () => {
     const done = out.filter((m) => m.type === 'done') as Extract<WorkerResponse, { type: 'done' }>[];
     expect(done).toHaveLength(1);
     const { entry: found } = done[0];
-    const rating = ratePuzzle(found.puzzle)!;
+    const rating = publishedRating(found.puzzle)!;
     expect(rating.level).toBe('Easy');
     expect(found.level).toBe('Easy');
     expect(found.score).toBe(rating.score);
     expect(Math.abs(rating.score - 320)).toBeLessThanOrEqual(10);
     expect(found.fit).toBe(true);
     // every candidate on the way was rated in full, whatever its level
-    for (const c of out.flatMap((m) => (m.type === 'candidates' ? m.entries : [])).slice(0, 5)) expect(ratePuzzle(c.puzzle)!.score).toBe(c.score);
+    for (const c of out.flatMap((m) => (m.type === 'candidates' ? m.entries : [])).slice(0, 5)) expect(hodokuFigure(c.puzzle)!.score).toBe(c.score);
     expect(toEntry({ puzzle: found.puzzle, rating })).toEqual(found);
   }, 30_000);
 });

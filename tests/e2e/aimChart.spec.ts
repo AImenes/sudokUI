@@ -61,9 +61,9 @@ test.describe('the chart behind the ⓘ', () => {
     const rows = await drawn(aim);
     expect(rows.map((r) => r.name)).toEqual(['Easy', 'Medium', 'Hard', 'Unfair', 'Extreme']);
     // the figures of the measurement, as the data file has them
-    expect(rows.map((r) => r.nums)).toEqual(['median 322 · 200 to 500', 'median 482 · 290 to 890', 'median 850 · 420 to 1570', 'median 1424 · 760 to 1800', 'median 2644 · 1800 to 4000+']);
-    const stretches = [[200, 500], [290, 890], [420, 1570], [760, 1800], [1800, 4000]];
-    const medians = [322, 482, 850, 1424, 2644];
+    expect(rows.map((r) => r.nums)).toEqual(['median 320 · 200 to 500', 'median 480 · 300 to 890', 'median 832 · 420 to 1570', 'median 1360 · 700 to 1800', 'median 2578 · 1800 to 4000+']);
+    const stretches = [[200, 500], [300, 890], [420, 1570], [700, 1800], [1800, 4000]];
+    const medians = [320, 480, 832, 1360, 2578];
     rows.forEach((r, i) => {
       expect(Math.abs(r.stretch[0] - placeOf(stretches[i][0])), `${r.name}: the stretch starts`).toBeLessThan(0.005);
       expect(Math.abs(r.stretch[1] - placeOf(stretches[i][1])), `${r.name}: the stretch ends`).toBeLessThan(0.005);
@@ -248,11 +248,11 @@ test.describe('the chart behind the ⓘ', () => {
     const chart = aim.getByRole('figure');
     await expect(chart.locator('.spread')).toHaveAttribute('aria-hidden', 'true');
     await expect(chart.getByRole('listitem')).toHaveText([
-      'Easy: most puzzles are rated 222 to 412, half of them under 322. The aim can be set from 200 to 500',
-      'Medium: most puzzles are rated 372 to 666, half of them under 482. The aim can be set from 290 to 890',
-      'Hard: most puzzles are rated 580 to 1278, half of them under 850. The aim can be set from 420 to 1570',
-      'Unfair: most puzzles are rated 948 to 1732, half of them under 1424. The aim can be set from 760 to 1800',
-      'Extreme: most puzzles are rated 1910 to 4830, half of them under 2644. The aim can be set from 1800 to 4000 or above'
+      'Easy: most puzzles are rated 222 to 408, half of them under 320. The aim can be set from 200 to 500',
+      'Medium: most puzzles are rated 370 to 662, half of them under 480. The aim can be set from 300 to 890',
+      'Hard: most puzzles are rated 576 to 1246, half of them under 832. The aim can be set from 420 to 1570',
+      'Unfair: most puzzles are rated 920 to 1710, half of them under 1360. The aim can be set from 700 to 1800',
+      'Extreme: most puzzles are rated 1912 to 4882, half of them under 2578. The aim can be set from 1800 to 4000 or above'
     ]);
     // nothing of the drawing is in the tree a screen reader walks
     await expect(chart.getByText('what the dial lights')).toHaveCount(1);

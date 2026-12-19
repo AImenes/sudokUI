@@ -84,9 +84,10 @@ describe('the rater stands apart', () => {
         expect([file, from]).toEqual([file, expect.stringMatching(/^\.\.\/engine\/(board|bruteForce)$/)]);
   });
 
-  it('is not used by the app until step 3 is decided', () => {
+  it('reaches the app through one module only, src/engine/published.ts', () => {
+    const published = join('src', 'engine', 'published.ts');
     for (const file of sources('src').filter((f) => !f.startsWith(join('src', 'rater'))))
-      expect([file, /from '[^']*\/rater\//.test(readFileSync(file, 'utf8'))]).toEqual([file, false]);
+      expect([file, /from '[^']*\/rater\//.test(readFileSync(file, 'utf8'))]).toEqual([file, file === published]);
   });
 });
 

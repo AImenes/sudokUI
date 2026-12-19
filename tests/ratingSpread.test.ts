@@ -205,26 +205,28 @@ describe('a level’s allowed stretch', () => {
     expect(stretchOf('Hard', even)).toEqual(percentileStretch('Hard', even));
   });
 
-  // the figures of the measurement of 15 December 2026 (100,000 puzzles):
-  // docs/new-game.md has the table, and a new measurement changes both
+  // the figures of the measurement of 19 December 2026 (100,000 puzzles,
+  // HoDoKu's rating): docs/new-game.md has the table, and a new measurement
+  // changes both. That of 15 December, by sudokUI's engine, drew Unfair in
+  // to 760 and opened Medium at 290
   it('as measured: only the low end of Unfair is drawn in', () => {
     expect(Object.fromEntries(LEVELS.map((l) => [l, percentileStretch(l)]))).toEqual({
       Easy: [200, 500],
-      Medium: [290, 890],
+      Medium: [300, 890],
       Hard: [420, 1570],
-      Unfair: [610, 1800],
+      Unfair: [620, 1800],
       Extreme: [1800, 4000]
     });
     expect(Object.fromEntries(LEVELS.map((l) => [l, stretchOf(l)]))).toEqual({
       Easy: [200, 500],
-      Medium: [290, 890],
+      Medium: [300, 890],
       Hard: [420, 1570],
-      Unfair: [760, 1800],
+      Unfair: [700, 1800],
       Extreme: [1800, 4000]
     });
-    // at Unfair's old end one generated puzzle in some 10,000 answered: one search in five found one
-    expect(SPREAD.sample / answersTo('Unfair', 610)).toBeGreaterThan(9000);
-    expect(reachOf('Unfair', 610)).toBeLessThan(0.25);
+    // at Unfair's percentile end one generated puzzle in some 6,000 answers: one search in three finds one
+    expect(SPREAD.sample / answersTo('Unfair', 620)).toBeGreaterThan(5000);
+    expect(reachOf('Unfair', 620)).toBeLessThan(0.4);
     // all through Extreme under the scale's end, where within ten found one search in three: better than nine in ten
     for (let aim = 3000; aim < AIM_TOP; aim += AIM_STEP) expect(reachOf('Extreme', aim), `Extreme ${aim}`).toBeGreaterThan(0.9);
   });
@@ -242,7 +244,8 @@ describe('a level’s allowed stretch', () => {
   it('as measured, the levels overlap: a rating may be a puzzle of two or three levels', () => {
     const inside = (rating: number) => LEVELS.filter((l) => stretchOf(l)[0] <= rating && rating <= stretchOf(l)[1]);
     expect(inside(450)).toEqual(['Easy', 'Medium', 'Hard']);
-    expect(inside(700)).toEqual(['Medium', 'Hard']);
+    expect(inside(690)).toEqual(['Medium', 'Hard']);
+    expect(inside(700)).toEqual(['Medium', 'Hard', 'Unfair']);
     expect(inside(800)).toEqual(['Medium', 'Hard', 'Unfair']);
     expect(inside(1700)).toEqual(['Unfair']);
     expect(inside(3000)).toEqual(['Extreme']);

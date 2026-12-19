@@ -21,6 +21,7 @@ import { solve } from '../engine/bruteForce';
 import { puzzleFault } from '../engine/validity';
 import type { PuzzleFault } from '../engine/validity';
 import { findNextStep, applyStep, ratePuzzle } from '../engine/humanSolver';
+import { hodokuFigure } from '../engine/published';
 import { Step } from '../engine/steps';
 import { walkFrames } from '../engine/hintFrames';
 import { justify, Move, Budget, DEFAULT_BUDGET } from '../engine/justify';
@@ -3818,7 +3819,8 @@ export function validatePuzzle(puzzle: string): PuzzleValidation {
   const t = translator();
   const fault = puzzleFault(puzzle);
   if (fault) return { ok: false, reason: faultReason(t, fault) };
-  const rating = ratePuzzle(parseGrid(puzzle)!);
+  // the published rating: HoDoKu's level and score (src/engine/published.ts)
+  const rating = hodokuFigure(puzzle);
   if (!rating) return { ok: false, reason: unratedText(t) };
   return { ok: true, score: rating.score, level: rating.level };
 }

@@ -124,7 +124,7 @@ describe('what a level allows', () => {
     for (const level of LEVELS) expect(aimRange(level)).toEqual(stretchOf(level));
     expect(aimRange(null)).toEqual([AIM_LOW, AIM_TOP]);
     expect(aimRange('Hard')).toEqual([420, 1570]);
-    expect(aimRange('Unfair')).toEqual([760, 1800]);
+    expect(aimRange('Unfair')).toEqual([700, 1800]);
     expect(aimRange(null)).toEqual([200, 4000]);
   });
 
@@ -136,23 +136,23 @@ describe('what a level allows', () => {
     expect(clampAim(100, 'Hard')).toBe(420);
     expect(clampAim(0, null)).toBe(200);
     expect(clampAim(190, null)).toBe(200);
-    expect(clampAim(610, 'Unfair')).toBe(760);
+    expect(clampAim(610, 'Unfair')).toBe(700);
     expect(clampAim(5000, null)).toBe(4000);
     expect(clampAim(5000, 'Extreme')).toBe(4000);
-    expect(clampAim(NaN, 'Medium')).toBe(290);
-    expect(clampAim(Infinity, 'Medium')).toBe(290);
+    expect(clampAim(NaN, 'Medium')).toBe(300);
+    expect(clampAim(Infinity, 'Medium')).toBe(300);
   });
 
   it('a change of level keeps the rating where the new level allows it, and moves it to the nearest allowed where it does not', () => {
     // 800 is a rating of Medium, Hard and Unfair puzzles
     expect(levelsAt(800)).toEqual(['Medium', 'Hard', 'Unfair']);
     for (const level of ['Medium', 'Hard', 'Unfair'] as Level[]) expect(clampAim(800, level)).toBe(800);
-    // 700 of Medium and Hard: Unfair's own begin where a search finds them
-    expect(levelsAt(700)).toEqual(['Medium', 'Hard']);
-    expect(clampAim(700, 'Unfair')).toBe(760);
-    expect(clampAim(700, 'Easy')).toBe(500);
-    expect(clampAim(700, 'Extreme')).toBe(1800);
-    expect(clampAim(700, null)).toBe(700);
+    // 690 of Medium and Hard: Unfair's own begin where a search finds them, at 700
+    expect(levelsAt(690)).toEqual(['Medium', 'Hard']);
+    expect(clampAim(690, 'Unfair')).toBe(700);
+    expect(clampAim(690, 'Easy')).toBe(500);
+    expect(clampAim(690, 'Extreme')).toBe(1800);
+    expect(clampAim(690, null)).toBe(690);
     expect(clampAim(3000, 'Unfair')).toBe(1800);
   });
 

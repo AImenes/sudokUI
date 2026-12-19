@@ -18,8 +18,11 @@ const PINNED = [
   { date: '2026-07-15', puzzle: '......9.29..326.1...54.1.6.......67...78.35...91.......1.5.47...5.167..47.3......', score: 844, level: 'Hard' },
   // pinned as Tricky, which lies inside HoDoKu's Hard: the board and the score did not move
   { date: '2026-10-02', puzzle: '.8.6.73............94..5....2.1..9....1.6..24..5.23.7.....1.59.......43.6.9......', score: 784, level: 'Hard' },
-  { date: '2026-12-25', puzzle: '....6.7....1....327...8.4....4...5.3.....8....3.....2...8.4.65..5...9.8.92..7....', score: 468, level: 'Medium' },
-  { date: '2027-03-01', puzzle: '..1..8.7..7.......2..4..1537.95.2....5..4..2....8.65.9824..3..7.......6..6.7..2..', score: 1448, level: 'Hard' }
+  // the figures of the last two are HoDoKu's since the app took its rating
+  // (19 December 2026): sudokUI's engine rated them Medium 468 and Hard
+  // 1448, and picked the boards, which did not move
+  { date: '2026-12-25', puzzle: '....6.7....1....327...8.4....4...5.3.....8....3.....2...8.4.65..5...9.8.92..7....', score: 448, level: 'Medium' },
+  { date: '2027-03-01', puzzle: '..1..8.7..7.......2..4..1537.95.2....5..4..2....8.65.9824..3..7.......6..6.7..2..', score: 2728, level: 'Extreme' }
 ];
 
 describe('daily puzzle', () => {

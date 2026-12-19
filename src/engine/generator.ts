@@ -5,7 +5,8 @@
  */
 import { Grid, emptyGrid, cloneGrid, setValue, gridToString, gridFromValues, digitsOf, bit } from './board';
 import { solve } from './bruteForce';
-import { ratePuzzle, Rating, RatingLimit } from './humanSolver';
+import { Rating, RatingLimit } from './humanSolver';
+import { publishedRating } from './published';
 import { Step } from './steps';
 import { Level, LEVELS, LevelPick, Tech, TECHS, SOLVE_ORDER, practiceCeiling, pickLevel, inPick } from './ratings';
 
@@ -159,7 +160,7 @@ export function generateWhere(
 ): GeneratedPuzzle | null {
   for (let i = 0; i < maxAttempts; i++) {
     const puzzle = generatePuzzle(Math.random() < 0.7 ? 'rotational' : 'none');
-    const rating = ratePuzzle(puzzle);
+    const rating = publishedRating(puzzle);
     if (!rating) continue;
     const result = { puzzle: gridToString(puzzle), rating };
     onCandidate?.(result);
@@ -290,17 +291,16 @@ export function hits(target: Target, puzzle: string, rating: Rating): boolean {
 }
 
 /**
- * One generation attempt for a target: a fresh puzzle, rated. With `limit`
- * the rating stops as soon as the puzzle is past the target (null then),
- * which is most of the cost when a player is waiting; without it every
- * puzzle is rated in full so the pools of every band and technique can
- * keep what the attempt turned up. `order` is the solve order the rating
- * follows: HoDoKu's, or without the uniqueness techniques for a player who
- * does not use them (worker.ts).
+ * One generation attempt for a target: a fresh puzzle, rated as sudokUI
+ * publishes ratings (published.ts: HoDoKu's level and score, sudokUI's
+ * path). With `limit` the rating stops as soon as the puzzle is past the
+ * target (null then), which is most of the cost when a player is waiting;
+ * without it every puzzle is rated in full so the pools of every band and
+ * technique can keep what the attempt turned up.
  */
-export function attemptFor(target: Target, limit = true, order: Tech[] = SOLVE_ORDER): GeneratedPuzzle | null {
+export function attemptFor(target: Target, limit = true): GeneratedPuzzle | null {
   const grid = generatePuzzle(Math.random() < 0.7 ? 'rotational' : 'none');
-  const rating = ratePuzzle(grid, order, limit ? limitFor(target) : undefined);
+  const rating = publishedRating(grid, limit ? limitFor(target) : undefined);
   return rating ? { puzzle: gridToString(grid), rating } : null;
 }
 
@@ -309,9 +309,9 @@ export function attemptFor(target: Target, limit = true, order: Tech[] = SOLVE_O
  * the search for a rating makes (worker.ts, serveAim), as a background
  * top-up does, so the pools of every band and technique can keep it.
  */
-export function attemptInFull(order: Tech[] = SOLVE_ORDER): GeneratedPuzzle | null {
+export function attemptInFull(): GeneratedPuzzle | null {
   const grid = generatePuzzle(Math.random() < 0.7 ? 'rotational' : 'none');
-  const rating = ratePuzzle(grid, order);
+  const rating = publishedRating(grid);
   return rating ? { puzzle: gridToString(grid), rating } : null;
 }
 

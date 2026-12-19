@@ -66,8 +66,8 @@ async function openHelp(page: Page, lang: Lang = 'en', settings: Record<string, 
   return pressHelp(page, lang);
 }
 
-/** a puzzle rated Unfair (1322), whose badge the Christmas bar draws in an ink of its own */
-const UNFAIR = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
+/** a puzzle rated Unfair (1800), whose badge the Christmas bar draws in an ink of its own */
+const UNFAIR = '..79..1..5...8..7..6.2.1...1..5.....7.4...5.3.....7..8...3.6.4..7..2...5..5..83..';
 
 const entryOf = (dialog: Locator, name: string) => dialog.locator('.legend-entry', { has: dialog.page().locator('.legend-name', { hasText: new RegExp(`^${name}$`) }) });
 const partOf = (dialog: Locator, heading: string) => dialog.locator('.help-part', { has: dialog.page().getByRole('heading', { name: heading, exact: true }) });

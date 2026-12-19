@@ -21,6 +21,7 @@ import {
   hits,
   HARDEST_MIN_EMPTIES, practiceCeiling, limitFor } from '../src/engine/generator';
 import { ratePuzzle } from '../src/engine/humanSolver';
+import { publishedRating } from '../src/engine/published';
 import { LEVELS, TECHS, Tech, pickLevel, inPick } from '../src/engine/ratings';
 import { applyIsomorphism, randomIsomorphism, transformPuzzle, IDENTITY } from '../src/engine/transform';
 
@@ -202,8 +203,8 @@ describe('filters and targets', () => {
       expect(inPick(level, res!.rating.level, res!.rating.score)).toBe(true);
       expect(fitForLevel(res!.puzzle, res!.rating)).toBe(true);
       expect(hardestEmpties(res!.rating, clueCount(res!.puzzle))).toBeGreaterThanOrEqual(HARDEST_MIN_EMPTIES);
-      // and the rating reproduces from the string, uncapped
-      const again = ratePuzzle(res!.puzzle)!;
+      // and the rating, HoDoKu's, reproduces from the string, uncapped
+      const again = publishedRating(res!.puzzle)!;
       expect(again.score).toBe(res!.rating.score);
       expect(again.level).toBe(pickLevel(level));
     }

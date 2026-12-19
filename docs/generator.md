@@ -59,6 +59,15 @@ is the one expensive thing here.
 
 ## Where the time goes
 
+Since 19 December 2026 a candidate is rated twice: HoDoKu's level and
+score from the rater, and sudokUI's path for the filters and the
+techniques (src/engine/published.ts). What that costs, against sudokUI's
+engine alone on the same machine, is in docs/hodoku-rater.md ("3.3 and
+3.5"): a mean attempt 21 ms rather than 13, a waiting player's Extreme
+459 ms rather than 252 and Nightmare 1.3 s rather than 0.8, Beginner to
+Hard still within a tenth of a second. The tables below are the first
+build's.
+
 Measured on the development machine with `scripts/bench-generator.ts`,
 on an idle worker. A phone is slower, two to three times on a cheap one,
 and the budget leaves room for that.
@@ -158,16 +167,13 @@ stumbles over, and the pools fill with fresh puzzles rather than seeds.
 Candidates travel to the main thread once per slice and are filed in one
 write.
 
-A player who does not use uniqueness (Settings) asks for a level that
-must hold with it and without it alike (`noUniqueness`;
+Every request goes by one rating, the same for every player whatever
+their uniqueness setting (the owner's decision of 19 December 2026;
 docs/architecture.md, "The rating is the puzzle's; the uniqueness setting
-changes the hints"). Their waiting request rates its candidates and seeds
-without the uniqueness techniques first, capped at the band, and rates
-the answer HoDoKu's way as well, which must be of the band too; their top-ups rate
-HoDoKu's way in full and again without uniqueness where a path takes a
-uniqueness step. Every pool entry whose path takes none carries its own
-rating as the one without uniqueness, so the pools serve both kinds of
-player from the same generation.
+changes the hints"), so a candidate is rated once and the pools serve
+everyone from the same generation. From 18 to 19 December a player who
+did not use uniqueness asked for levels that held without it too
+(`noUniqueness`), from pools of their own; that is gone.
 
 A third kind of request aims for a rating (New game's "Aim for a rating",
 docs/new-game.md): `serveAim` rates every candidate in full, as a top-up

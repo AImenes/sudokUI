@@ -5,7 +5,7 @@
  * of showing the rating". Now Rate this puzzle rates it on the page: what
  * Import takes, refused in Import's words where Import refuses it; under
  * the button the gauge, its needle at the puzzle's place, "Hard · HoDoKu
- * 1348" as Import shows it, the picture Import saves, its sudokui.app tick
+ * 1148" as Import shows it, the picture Import saves, its sudokui.app tick
  * (the board picture's footer tick), Reveal the crux, and Play this puzzle
  * in sudokUI, which opens the app with the puzzle as the button once did.
  * Nothing of the crux before it is asked for, and a new puzzle hides it.
@@ -46,11 +46,11 @@ test.use({ serviceWorkers: 'block' });
 
 const SHOTS = process.env.RATE_SHOTS;
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-/** a Hard puzzle: 1348 */
-const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
-/** the Washington Post puzzle of November 2026: Unfair 1322 with uniqueness on, as the page rates */
+/** a Hard puzzle: HoDoKu's 1148 (until 19 December 2026 this was a puzzle sudokUI's engine rated Hard 1348, which HoDoKu rates Unfair 1398) */
+const HARD = '1.2...6....5..1.7.6.4..7.51...3..1...6..9..3...3..6...38.2..7.5.2.5..4....6...2.8';
+/** the Washington Post puzzle of November 2026: HoDoKu's Extreme 3376, as the page rates (sudokUI's engine rated it Unfair 1322) */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
-/** AI Escargot: the engine takes about a second over it */
+/** AI Escargot: HoDoKu's Extreme 24894; the worker takes a few seconds over it */
 const ESCARGOT = '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..';
 /** givens taken away from EASY until a second solution appears */
 const SEVERAL = (() => {
@@ -143,7 +143,7 @@ async function pixels(download: Download) {
   const png = PNG.sync.read(readFileSync((await download.path())!));
   return { width: png.width, height: png.height, data: png.data };
 }
-const sizeOf = (level: 'Hard' | 'Unfair', score: number, text: string, site: boolean) => {
+const sizeOf = (level: 'Hard' | 'Extreme', score: number, text: string, site: boolean) => {
   const { width, height } = svgSize(gaugeSvg({ level, score, line: text, site }));
   return { width: Math.round(width * GAUGE_SCALE), height: Math.round(height * GAUGE_SCALE) };
 };
@@ -158,7 +158,7 @@ const cruxOf = (puzzle: string): Tech => {
   const top = Math.max(...steps.map((s) => TECHS[s.tech].score));
   return steps.find((s) => TECHS[s.tech].score === top)!.tech;
 };
-/** Unfair 1606: its WXYZ-Wing (200) costs the most, but Unique Rectangle Type 3 and BUG+1 (100 each) come later in HoDoKu's order */
+/** HoDoKu's Hard 1410: the WXYZ-Wing (200) of sudokUI's path costs the most, but Unique Rectangle Type 3 and BUG+1 (100 each) come later in HoDoKu's order */
 const UR3 = '.8.5.6........817..3.9...8..71...2....9...5....3...84..6...5.1..926........3.4.9.';
 
 for (const lang of ['en', 'nb', 'es'] as const) {
@@ -173,8 +173,8 @@ for (const lang of ['en', 'nb', 'es'] as const) {
     await rate(page, HARD, lang);
     // still the page, not the app
     expect(new URL(page.url()).pathname).toBe(L[lang].path);
-    await expect(figure(page)).toHaveText(line(lang, 'Hard', 1348));
-    expect(await needleAngle(page)).toBeCloseTo(dialAngle('Hard', 1348), 2);
+    await expect(figure(page)).toHaveText(line(lang, 'Hard', 1148));
+    expect(await needleAngle(page)).toBeCloseTo(dialAngle('Hard', 1148), 2);
     await expect(result(page).locator('.rated-gauge svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(ready(page)).toBeVisible({ timeout: 15_000 });
     await expect(saveLink(page, lang)).toBeVisible();
@@ -183,7 +183,7 @@ for (const lang of ['en', 'nb', 'es'] as const) {
     await expect(revealCrux(page, lang)).toBeVisible();
     await expect(revealCrux(page, lang)).toHaveClass(/ghost/);
     await expect(playLink(page, lang)).toHaveAttribute('href', `${L[lang].app}#p=${HARD}`);
-    await expect(said(page)).toHaveText(line(lang, 'Hard', 1348));
+    await expect(said(page)).toHaveText(line(lang, 'Hard', 1148));
     // fetched on the press: the page's script and the app's own worker
     expect(assets.some((a) => /\/assets\/ratePage-[\w-]+\.js$/.test(a))).toBe(true);
     expect(assets.some((a) => /\/assets\/worker-[\w-]+\.js$/.test(a))).toBe(true);
@@ -214,7 +214,7 @@ test('reads every form Import takes: the 81 characters with dots or zeros, nine 
   ];
   for (const text of texts) {
     await rate(page, text);
-    await expect(figure(page), text).toHaveText('Hard · HoDoKu 1348');
+    await expect(figure(page), text).toHaveText('Hard · HoDoKu 1148');
     await expect(error(page)).toBeEmpty();
     await expect(playLink(page)).toHaveAttribute('href', `/#p=${HARD}`);
   }
@@ -273,8 +273,8 @@ test('the gauge and the line are the ones the app’s Import shows for the same 
   await open(page);
   await rate(page, WAPO);
   await expect(figure(page)).toHaveText(imported);
-  expect(imported).toBe('Unfair · HoDoKu 1322');
-  expect(await needleAngle(page)).toBeCloseTo(dialAngle('Unfair', 1322), 2);
+  expect(imported).toBe('Extreme · HoDoKu 3376');
+  expect(await needleAngle(page)).toBeCloseTo(dialAngle('Extreme', 3376), 2);
   await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const [fromPage] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
   expect(fromPage.suggestedFilename()).toBe(fromImport.suggestedFilename());
@@ -313,7 +313,7 @@ for (const lang of ['en', 'nb'] as const) {
     expect(lines).toHaveLength(1);
     // a new puzzle hides it again
     await rate(page, WAPO, lang);
-    await expect(figure(page)).toHaveText(line(lang, 'Unfair', 1322));
+    await expect(figure(page)).toHaveText(line(lang, 'Extreme', 3376));
     await expect(crux(page)).toBeHidden();
     await expect(revealCrux(page, lang)).toBeVisible();
     expect(await result(page).innerHTML()).not.toContain(techSlug(cruxOf(WAPO)));
@@ -335,7 +335,7 @@ test('the crux is the single most expensive step, the one the Steps panel marks,
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await open(page);
   await rate(page, UR3);
-  await expect(figure(page)).toHaveText(line('en', 'Unfair', 1606));
+  await expect(figure(page)).toHaveText(line('en', 'Hard', 1410));
   expect(cruxOf(UR3)).toBe('WXYZ_WING');
   await revealCrux(page).click();
   await expect(crux(page)).toHaveText('The crux: WXYZ-Wing (Hard, 200), the single most expensive step of the solving path.');
@@ -388,7 +388,7 @@ for (const { name, use, how } of [
         await page.waitForTimeout(800);
         expect(new URL(page.url()).pathname, lang).toBe(L[lang].path);
         await expect(crux(page)).toBeVisible();
-        await expect(figure(page)).toHaveText(line(lang, 'Unfair', 1322));
+        await expect(figure(page)).toHaveText(line(lang, 'Extreme', 3376));
       }
       // and Play, pressed when meant, opens the app
       await playLink(page, 'es').click();
@@ -406,7 +406,7 @@ for (const { name, use, how } of [
       await pressTwice(page, (await saveLink(page).boundingBox())!, how);
       await expect(result(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
       await page.waitForTimeout(1000);
-      expect(downloads).toEqual(['sudokui-rating-hard-1348.png']);
+      expect(downloads).toEqual(['sudokui-rating-hard-1148.png']);
       expect(lines.filter((l) => l.event === 'shared')).toHaveLength(1);
       // once "✓ Saved" has gone, the link saves again
       await expect(saveLink(page)).toBeVisible({ timeout: 4_000 });
@@ -592,9 +592,9 @@ test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board
   await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const room = (await saveLink(page).boundingBox())!;
   const [first] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(first.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
+  expect(first.suggestedFilename()).toBe('sudokui-rating-hard-1148.png');
   const withSite = await pixels(first);
-  expect({ width: withSite.width, height: withSite.height }).toEqual(sizeOf('Hard', 1348, 'Hard · HoDoKu 1348', true));
+  expect({ width: withSite.width, height: withSite.height }).toEqual(sizeOf('Hard', 1148, 'Hard · HoDoKu 1148', true));
   const done = result(page).getByRole('button', { name: '✓ Saved' });
   await expect(done).toBeVisible();
   const kept = (await done.boundingBox())!;
@@ -607,7 +607,7 @@ test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board
   await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const [second] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
   const without = await pixels(second);
-  expect({ width: without.width, height: without.height }).toEqual(sizeOf('Hard', 1348, 'Hard · HoDoKu 1348', false));
+  expect({ width: without.width, height: without.height }).toEqual(sizeOf('Hard', 1148, 'Hard · HoDoKu 1148', false));
   expect(without.height).toBeLessThan(withSite.height);
   // two saves, two shares of kind gauge, with the level and nothing else
   await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(2);
@@ -615,7 +615,7 @@ test('the picture: saved as the gauge’s PNG; the sudokui.app tick is the board
     { event: 'shared', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'tab', what: 'gauge', via: 'save' },
     { event: 'shared', band: 'Hard', bucket: 0, standalone: false, version: expect.any(String), source: 'tab', what: 'gauge', via: 'save' }
   ]);
-  for (const what of [HARD, '1348', 'png', 'crux']) expect(JSON.stringify(lines)).not.toContain(what);
+  for (const what of [HARD, '1148', 'png', 'crux']) expect(JSON.stringify(lines)).not.toContain(what);
   // the next visit, and the Share dialog's footer, read it back: unticked
   await page.reload();
   await rate(page, EASY);
@@ -635,7 +635,7 @@ for (const lang of ['en', 'nb'] as const) {
     await expect(page.locator('svg.board')).toBeVisible();
     expect(new URL(page.url()).pathname.startsWith(L[lang].app)).toBe(true);
     await expect(page.locator('.game-meta .level-badge')).toHaveText(levelName(lang, 'Hard'));
-    await expect(page.locator('.game-meta .score-btn strong')).toHaveText('1348');
+    await expect(page.locator('.game-meta .score-btn strong')).toHaveText('1148');
   });
 }
 
@@ -656,7 +656,7 @@ test('a rating shown sends one line from the page, once per puzzle; the crux and
   expect(lines).toEqual([pageLine('Hard')]);
   // another puzzle: one more
   await rate(page, WAPO);
-  await expect.poll(() => lines).toEqual([pageLine('Hard'), pageLine('Unfair')]);
+  await expect.poll(() => lines).toEqual([pageLine('Hard'), pageLine('Extreme')]);
   expect(calls.every((c) => c === '/api/t')).toBe(true);
   // a reload counts afresh, nothing being kept
   await page.reload();
@@ -671,7 +671,7 @@ test('a device the app leaves out of the counts sends nothing from the page', as
   await rate(page, HARD);
   await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
+  expect(download.suggestedFilename()).toBe('sudokui-rating-hard-1148.png');
   await rate(page, WAPO);
   await page.waitForTimeout(1500);
   expect(calls).toEqual([]);
@@ -692,10 +692,10 @@ test('offline: a rating shows and the picture saves, and nothing is sent or kept
   // offline with the engine here: the rating and the picture, and no line
   await context.setOffline(true);
   await rate(page, WAPO);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
   await page.waitForTimeout(1500);
   await context.setOffline(false);
   await page.waitForTimeout(1500);
@@ -746,7 +746,7 @@ test('pressed offline, in a browser that keeps a failed script failed: back onli
   await expect(error(page)).toHaveText(AGAIN, { timeout: 15_000 });
   await context.setOffline(false);
   await rate(page, HARD);
-  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1148');
   await expect.poll(() => lines).toEqual([pageLine('Hard')]);
   // each press its own address for the script, the same file: never the one that failed asked for again
   const entries = entryOf(asked);
@@ -775,7 +775,7 @@ test('where every request for the script fails while the device says it is onlin
   // the network answers again: the next press, by an address of its own, rates
   down = false;
   await rate(page, HARD);
-  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1148');
   await expect.poll(() => lines).toEqual([pageLine('Hard')]);
   expect(entryOf(asked).map((u) => new URL(u).search)).toEqual(['', '?r=1', '?r=2', '?r=3']);
 });
@@ -810,7 +810,7 @@ test('where a piece the script shares with the app failed to load once: in a bro
   const askedAgain = asked.filter((u) => u === dropped).length > 1;
   test.info().annotations.push({ type: 'browser', description: askedAgain ? 'asks for a failed piece again' : 'keeps a failed piece failed' });
   if (askedAgain) {
-    await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+    await expect(figure(page)).toHaveText('Hard · HoDoKu 1148');
     await expect(error(page)).toBeEmpty();
     await expect.poll(() => lines).toEqual([pageLine('Hard')]);
     return;
@@ -821,7 +821,7 @@ test('where a piece the script shares with the app failed to load once: in a bro
   expect(lines).toEqual([]);
   await page.reload();
   await rate(page, HARD);
-  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1148');
   await expect.poll(() => lines).toEqual([pageLine('Hard')]);
 });
 
@@ -852,7 +852,7 @@ test('where a piece the script shares with the app failed to load, and the brows
   forget();
   await page.reload();
   await rate(page, HARD);
-  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1148');
   await expect.poll(() => lines).toEqual([pageLine('Hard')]);
 });
 
@@ -870,11 +870,11 @@ test('a later press always ends on its own puzzle; an edit to another puzzle emp
   await rateButton(page).click();
   await box(page).fill(HARD);
   await rateButton(page).click();
-  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348', { timeout: 15_000 });
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1148', { timeout: 15_000 });
   await page.waitForTimeout(2500);
-  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1148');
   const seen = (await page.evaluate(() => (window as any).__seen as string[])).filter(Boolean);
-  expect(new Set(seen)).toEqual(new Set(['Hard · HoDoKu 1348']));
+  expect(new Set(seen)).toEqual(new Set(['Hard · HoDoKu 1148']));
   // the slow one alone: "Rating…" while it is worked out; then an edit to another puzzle empties the place, and its rating never comes
   await box(page).fill(ESCARGOT);
   await rateButton(page).click();
@@ -887,7 +887,7 @@ test('a later press always ends on its own puzzle; an edit to another puzzle emp
   // an edit that keeps the puzzle keeps the result
   await rate(page, HARD);
   await box(page).fill(HARD.replace(/\./g, '0'));
-  await expect(figure(page)).toHaveText('Hard · HoDoKu 1348');
+  await expect(figure(page)).toHaveText('Hard · HoDoKu 1148');
   await box(page).fill('');
   await expect(result(page)).toBeHidden();
   await page.waitForTimeout(1200);
@@ -958,9 +958,9 @@ test('the keyboard reaches all of it in order, and the result is announced once'
   await expect(ready(page)).toBeVisible({ timeout: 15_000 });
   await saveLink(page).focus();
   const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-hard-1348.png');
+  expect(download.suggestedFilename()).toBe('sudokui-rating-hard-1148.png');
   // said once, from the page's quiet region, which stays in place
-  expect(await page.evaluate(() => (window as any).__heard)).toEqual(['Hard · HoDoKu 1348']);
+  expect(await page.evaluate(() => (window as any).__heard)).toEqual(['Hard · HoDoKu 1148']);
   await expect(said(page)).toHaveAttribute('aria-live', 'polite');
   await expect(error(page)).toHaveAttribute('role', 'alert');
 });

@@ -53,11 +53,11 @@ import { TECHS } from '../../src/engine/ratings';
 import { SETTLE_MS } from '../../src/ui/send';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-/** a Hard puzzle (rated 1348 when written) */
+/** a puzzle rated Hard 1348 when written, by sudokUI's engine; HoDoKu's Unfair 1398 since 19 December 2026 */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
-/** the Washington Post puzzle of November 2026: Unfair 1322, for every player */
+/** the Washington Post puzzle of November 2026: HoDoKu's Extreme 3376, for every player (sudokUI's engine rated it Unfair 1322) */
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
-/** AI Escargot: the worker takes about a second over it */
+/** AI Escargot: HoDoKu's Extreme 24894; the worker takes a second or two over it */
 const ESCARGOT = '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..';
 /** givens taken away from EASY until a second solution appears: Load refuses it */
 const SEVERAL = (() => {
@@ -96,7 +96,7 @@ const L = {
     saved: '✓ Saved',
     tick: 'Put sudokui.app on the picture',
     rating: 'Rating…',
-    unfair: 'Unfair · HoDoKu 1322'
+    wapo: 'Extreme · HoDoKu 3376'
   },
   nb: {
     root: '/nb/',
@@ -109,7 +109,7 @@ const L = {
     saved: '✓ Lagret',
     tick: 'Ta med sudokui.app på bildet',
     rating: 'Regner ut vanskelighetsgraden…',
-    unfair: 'Urettferdig · HoDoKu 1322'
+    wapo: 'Ekstrem · HoDoKu 3376'
   },
   es: {
     root: '/es/',
@@ -122,7 +122,7 @@ const L = {
     saved: '✓ Guardada',
     tick: 'Poner sudokui.app en la imagen',
     rating: 'Calculando la dificultad…',
-    unfair: 'Injusto · HoDoKu 1322'
+    wapo: 'Extremo · HoDoKu 3376'
   }
 } as const;
 type Lang = keyof typeof L;
@@ -282,8 +282,8 @@ test('a paste shows and sends nothing; Reveal rating shows the level and rating 
     await expect(score(page)).toHaveText(value);
   }
   // the Washington Post's, as the board has it with uniqueness
-  await expect(badge(page)).toHaveText('Unfair');
-  await expect(score(page)).toHaveText('1322');
+  await expect(badge(page)).toHaveText('Extreme');
+  await expect(score(page)).toHaveText('3376');
 });
 
 test("for a player without uniqueness, the puzzle's figure as for everyone, unmarked, spoken alone, and the picture says the same (the owner's decision of 18 December 2026)", async ({ page }) => {
@@ -291,17 +291,17 @@ test("for a player without uniqueness, the puzzle's figure as for everyone, unma
   await start(page, { settings: { useUniqueness: false } });
   await openImport(page);
   await reveal(page, WAPO);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   await expect(figure(page)).not.toHaveAttribute('title');
-  await expect(spoken(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(spoken(page)).toHaveText('Extreme · HoDoKu 3376');
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
   const png = await pngOf(download);
-  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true }));
+  expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true }));
   await loadButton(page).click();
   await expect(dialog(page)).toBeHidden();
-  await expect(badge(page)).toHaveText('Unfair');
-  await expect(score(page)).toHaveText('1322');
+  await expect(badge(page)).toHaveText('Extreme');
+  await expect(score(page)).toHaveText('3376');
 });
 
 test('Reveal rating comes only for a puzzle Load would take, once it is known to be one', async ({ page }) => {
@@ -362,12 +362,12 @@ test('once revealed, each puzzle pasted shows its rating at once until the dialo
   await start(page);
   await openImport(page);
   await reveal(page, WAPO);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   const seen = await watchSide(page);
   // another puzzle: its rating in the stack, with no button in between
   await box(page).fill(HARD);
   await expect(figure(page)).toHaveText(RATED, { timeout: 15_000 });
-  await expect(figure(page)).not.toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).not.toHaveText('Extreme · HoDoKu 3376');
   await expect(ready(page)).toBeVisible();
   const hard = (await figure(page).textContent())!;
   // a refused one, then an empty box: no rating shows, and no button comes
@@ -378,11 +378,11 @@ test('once revealed, each puzzle pasted shows its rating at once until the dialo
   await expect(spoken(page)).toBeEmpty();
   // and a puzzle again: its rating, still without asking
   await box(page).fill(WAPO);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376', { timeout: 15_000 });
   expect((await seen()).some((s) => s.button)).toBe(false);
   // each puzzle shown counted once
   await expect.poll(() => ratedOnly(lines).length).toBe(2);
-  expect(ratedOnly(lines)).toEqual([ratedLine('Unfair'), ratedLine(hard.split(' · ')[0])]);
+  expect(ratedOnly(lines)).toEqual([ratedLine('Extreme'), ratedLine(hard.split(' · ')[0])]);
   // closed and opened again: the button again, and nothing shown until it is pressed
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
@@ -415,7 +415,7 @@ test('A then B: whenever the stack shows a rating it is the one of what the box 
   const link = fpuzzlesLink(HARD);
   await reveal(page, link);
   const hard = (await figure(page).textContent())!;
-  const wapo = 'Unfair · HoDoKu 1322';
+  const wapo = 'Extreme · HoDoKu 3376';
   expect(hard).not.toBe(wapo);
   // nothing in the dialog names a technique, or says more than the level and the figure
   const words = await dialog(page).innerText();
@@ -449,7 +449,7 @@ test('A then B: whenever the stack shows a rating it is the one of what the box 
   // a moment for anything that would go: a start line waits a second for company
   await page.waitForTimeout(1500);
   expect(calls.slice(sent).every((c) => c === '/api/t')).toBe(true);
-  expect(lines.slice(linesBefore)).toEqual([ratedLine(hard.split(' · ')[0]), ratedLine('Unfair'), ratedLine(escargot)]);
+  expect(lines.slice(linesBefore)).toEqual([ratedLine(hard.split(' · ')[0]), ratedLine('Extreme'), ratedLine(escargot)]);
   for (const what of [EASY, HARD, WAPO, ESCARGOT, 'HoDoKu', 'score', 'f-puzzles', 'puzzle']) expect(JSON.stringify(lines.slice(linesBefore))).not.toContain(what);
   expect(lines.filter((l) => l.event === 'started')).toHaveLength(1);
   expect(await savedGame(page)).toBe(before);
@@ -469,7 +469,7 @@ test('closing the dialog, or loading the puzzle, while its rating is worked out 
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   await page.waitForTimeout(2500);
-  expect(ratedOnly(lines)).toEqual([ratedLine('Unfair')]);
+  expect(ratedOnly(lines)).toEqual([ratedLine('Extreme')]);
   // again, Load pressed while it is worked out: the puzzle loads, and nothing is counted for its rating
   await openImport(page);
   await reveal(page, WAPO);
@@ -478,7 +478,7 @@ test('closing the dialog, or loading the puzzle, while its rating is worked out 
   await loadButton(page).click();
   await expect(dialog(page)).toBeHidden();
   await page.waitForTimeout(2500);
-  expect(ratedOnly(lines)).toEqual([ratedLine('Unfair')]);
+  expect(ratedOnly(lines)).toEqual([ratedLine('Extreme')]);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.puzzle)).toBe(ESCARGOT);
 });
 
@@ -529,7 +529,7 @@ test('keyboard: the box, Reveal rating, then Load, as they stand; Enter or Space
     await expect(saveLink(page)).toBeFocused({ timeout: 5_000 });
     expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
     // spoken once: one live region holds the figure, and the figure the eye reads is not read again
-    await expect(spoken(page)).toHaveText('Unfair · HoDoKu 1322');
+    await expect(spoken(page)).toHaveText('Extreme · HoDoKu 3376');
     await expect(spoken(page)).toHaveAttribute('aria-live', 'polite');
     const regions = await dialog(page).evaluate((m) => [...m.querySelectorAll('[aria-live]')].filter((el) => el.textContent?.includes('HoDoKu')).length);
     expect(regions).toBe(1);
@@ -544,7 +544,7 @@ test('keyboard: the box, Reveal rating, then Load, as they stand; Enter or Space
     await expect(saveLink(page)).toBeFocused();
     // the link works from the keyboard too
     const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press(key)]);
-    expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+    expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toBeHidden();
     expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
@@ -653,7 +653,7 @@ for (const { name, use, how } of DOUBLES) {
         await pressTwice(page, revealButton(page, lang), how);
         await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
         await page.waitForTimeout(1200);
-        await expect(figure(page, lang)).toHaveText(L[lang].unfair);
+        await expect(figure(page, lang)).toHaveText(L[lang].wapo);
         await expect(dialog(page, lang).getByRole('button', { name: L[lang].saved })).toHaveCount(0);
         await expect(tick(page, lang)).toBeChecked();
         expect(downloads, lang).toEqual([]);
@@ -726,7 +726,7 @@ for (const { name, use, how } of DOUBLES) {
       await pressTwice(page, saveLink(page), how);
       await expect(dialog(page).getByRole('button', { name: L.en.saved })).toBeVisible();
       await page.waitForTimeout(1000);
-      expect(downloads).toEqual(['sudokui-rating-unfair-1322.png']);
+      expect(downloads).toEqual(['sudokui-rating-extreme-3376.png']);
       expect(lines.filter((l) => l.event === 'shared')).toHaveLength(1);
       // once "✓ Saved" has gone, the link saves again
       await expect(saveLink(page)).toBeVisible({ timeout: 4_000 });
@@ -862,7 +862,7 @@ test('keyboard: Enter pressed twice on Reveal rating, or held, reveals and saves
   await page.keyboard.press('Shift+Tab');
   await expect(saveLink(page)).toBeFocused();
   await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
-  expect(downloads).toEqual(['sudokui-rating-unfair-1322.png']);
+  expect(downloads).toEqual(['sudokui-rating-extreme-3376.png']);
   await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
 });
 
@@ -974,7 +974,7 @@ for (const change of ['lang', 'useUniqueness'] as const) {
     }, change);
     const lang: Lang = change === 'lang' ? 'nb' : 'en';
     // the setting changes nothing of the figure, the puzzle's for every player
-    await expect(figure(page, lang)).toHaveText(change === 'lang' ? L.nb.unfair : L.en.unfair, { timeout: 15_000 });
+    await expect(figure(page, lang)).toHaveText(change === 'lang' ? L.nb.wapo : L.en.wapo, { timeout: 15_000 });
     await expect(ready(page, lang)).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(2100);
     expect([...new Set(await page.evaluate(() => (window as any).__focus as string[]))]).toEqual(['dialog']);
@@ -989,16 +989,16 @@ test('the picture: a PNG made on the device, its sudokui.app bigger and whole, c
   const [chipLevel, chipScore] = [await badge(page).textContent(), await score(page).textContent()];
   await openImport(page);
   await reveal(page, WAPO);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   await expect.poll(() => lines.length).toBe(1);
-  expect(lines).toEqual([ratedLine('Unfair')]);
+  expect(lines).toEqual([ratedLine('Extreme')]);
   const room = (await saveLink(page).boundingBox())!;
   const tickAt = await tick(page).boundingBox();
   const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
-  expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+  expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
   const png = await pngOf(download);
   // the size the app makes it, at least 1200 pixels wide; transparent round the gauge, nothing cut at any edge
-  const withSite = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
+  const withSite = sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true });
   expect({ width: png.width, height: png.height }).toEqual(withSite);
   expect(png.width).toBeGreaterThanOrEqual(1200);
   expect(png.corners).toEqual([0, 0, 0, 0]);
@@ -1018,8 +1018,8 @@ test('the picture: a PNG made on the device, its sudokui.app bigger and whole, c
   // one share line, of its own kind, saved, with the level: nothing else, then nothing more
   await expect.poll(() => lines.length).toBe(2);
   await page.waitForTimeout(1500);
-  expect(lines).toEqual([ratedLine('Unfair'), { ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'save' }]);
-  for (const what of [WAPO, '1322', 'png', 'svg', 'HoDoKu']) expect(JSON.stringify(lines)).not.toContain(what);
+  expect(lines).toEqual([ratedLine('Extreme'), { ...ratedLine('Extreme'), event: 'shared', what: 'gauge', via: 'save' }]);
+  for (const what of [WAPO, '3376', 'png', 'svg', 'HoDoKu']) expect(JSON.stringify(lines)).not.toContain(what);
   expect(calls.every((c) => c === '/api/t')).toBe(true);
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
@@ -1039,8 +1039,8 @@ test("the sudokui.app tick is the board picture's footer tick, both ways: untick
   });
   await page.goto(`/#p=${EASY}`);
   await expect(page.locator('svg.board')).toBeVisible();
-  const withSite = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
-  const without = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: false });
+  const withSite = sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true });
+  const without = sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: false });
   expect(without.width).toBe(withSite.width);
   expect(without.height).toBeLessThan(withSite.height);
   const saved = async () => {
@@ -1107,25 +1107,25 @@ test('counts a rating shown once per puzzle while the page is open, and only onc
   await page.waitForTimeout(1200);
   expect(ratedOnly(lines)).toEqual([]);
   await reveal(page, WAPO);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   await expect.poll(() => lines.length).toBe(1);
   // a space after the paste; the same puzzle with zeros for its empty cells; the same as an f-puzzles link
   await box(page).press('End');
   await box(page).pressSequentially(' ');
   await box(page).fill(WAPO.replace(/\./g, '0'));
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376', { timeout: 15_000 });
   await box(page).fill(fpuzzlesLink(WAPO));
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376', { timeout: 15_000 });
   // the dialog closed and opened again, the same puzzle revealed again
   await page.keyboard.press('Escape');
   await openImport(page);
   await reveal(page, WAPO);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   // a puzzle Load refuses shows no rating and counts nothing
   await box(page).fill(SEVERAL);
   await page.waitForTimeout(1500);
   await expect(stack(page)).toHaveCount(0);
-  expect(lines).toEqual([ratedLine('Unfair')]);
+  expect(lines).toEqual([ratedLine('Extreme')]);
   // another puzzle, shown, counts once
   await box(page).fill(HARD);
   await expect(figure(page)).toHaveText(RATED, { timeout: 15_000 });
@@ -1137,7 +1137,7 @@ test('counts a rating shown once per puzzle while the page is open, and only onc
   await openImport(page);
   await reveal(page, WAPO);
   await expect.poll(() => lines.length).toBe(3);
-  expect(lines[2]).toEqual(ratedLine('Unfair'));
+  expect(lines[2]).toEqual(ratedLine('Extreme'));
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(WAPO);
 });
 
@@ -1148,7 +1148,7 @@ test("an edit that leaves the same puzzle keeps the stack as it is, and Load's r
   const load = loadButton(page);
   const at = await load.boundingBox();
   await reveal(page, WAPO);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   // a space and a line break after the paste: the same puzzle, so the stack stays as it is, never blank, never "Rating…"
   const shown = await watchSide(page);
   await box(page).press('End');
@@ -1156,7 +1156,7 @@ test("an edit that leaves the same puzzle keeps the stack as it is, and Load's r
   await box(page).press('Enter');
   await page.waitForTimeout(800);
   expect(await shown()).toEqual([]);
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   // Load's reason for a puzzle it refuses, under the box; nothing on the right
   await box(page).fill(SEVERAL);
   await load.click();
@@ -1167,7 +1167,7 @@ test("an edit that leaves the same puzzle keeps the stack as it is, and Load's r
   // the box changed: the reason goes, and the rating comes back for the puzzle, still revealed
   await box(page).fill(WAPO);
   await expect(refusal(page)).toBeEmpty();
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322', { timeout: 15_000 });
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376', { timeout: 15_000 });
   expect(await load.boundingBox()).toEqual(at);
 });
 
@@ -1192,10 +1192,10 @@ test.describe('offline', () => {
     await context.setOffline(true);
     await openImport(page);
     await reveal(page, WAPO);
-    await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+    await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
     const [download] = await Promise.all([page.waitForEvent('download'), saveLink(page).click()]);
     const png = await pngOf(download);
-    expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true }));
+    expect({ width: png.width, height: png.height }).toEqual(sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true }));
     await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
     await page.waitForTimeout(1500);
     expect(await page.evaluate(() => (window as any).__asked)).toEqual([]);
@@ -1222,14 +1222,14 @@ test('where the browser cannot make the picture, there is no link and no tick: t
   await box(page).fill(WAPO);
   await expect(revealButton(page)).toBeVisible({ timeout: 15_000 });
   await revealButton(page).click();
-  await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+  await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
   await page.waitForTimeout(1500);
   await expect(dialog(page).locator('.import-save')).toHaveCount(0);
   await expect(dialog(page).locator('.import-site')).toHaveCount(0);
   await expect(dialog(page).locator('.dialog-error')).toHaveCount(0);
   await expect(stack(page)).toBeFocused();
   expect(await load.boundingBox()).toEqual(at);
-  expect(lines).toEqual([ratedLine('Unfair')]);
+  expect(lines).toEqual([ratedLine('Extreme')]);
 });
 
 test.describe('on a phone whose share sheet takes files', () => {
@@ -1268,10 +1268,10 @@ test.describe('on a phone whose share sheet takes files', () => {
     const downloads: Download[] = [];
     page.on('download', (d) => downloads.push(d));
     await share.tap();
-    const size = sizeOf({ level: 'Unfair', score: 1322, line: 'Unfair · HoDoKu 1322', site: true });
-    await expect.poll(() => page.evaluate(() => (window as any).__shared)).toEqual([{ name: 'sudokui-rating-unfair-1322.png', type: 'image/png', ...size }]);
+    const size = sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true });
+    await expect.poll(() => page.evaluate(() => (window as any).__shared)).toEqual([{ name: 'sudokui-rating-extreme-3376.png', type: 'image/png', ...size }]);
     await expect.poll(() => lines.length).toBe(2);
-    expect(lines).toEqual([ratedLine('Unfair'), { ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'sheet' }]);
+    expect(lines).toEqual([ratedLine('Extreme'), { ...ratedLine('Extreme'), event: 'shared', what: 'gauge', via: 'sheet' }]);
     // the sheet closed without a choice: nothing saved behind the player's back, nothing counted
     await page.evaluate(() => ((window as any).__closeSheet = true));
     await share.tap();
@@ -1327,15 +1327,15 @@ for (const { name, use } of [
       }
       await page.waitForTimeout(1500);
       expect(downloads).toEqual([]);
-      expect(lines).toEqual([ratedLine('Unfair')]);
+      expect(lines).toEqual([ratedLine('Extreme')]);
       await expect(tick(page)).toBeChecked();
       await expect(dialog(page)).toBeVisible();
-      await expect(figure(page)).toHaveText('Unfair · HoDoKu 1322');
+      await expect(figure(page)).toHaveText('Extreme · HoDoKu 3376');
       // the link's own words save, once
       const [download] = await Promise.all([page.waitForEvent('download'), use.hasTouch ? saveLink(page).tap() : saveLink(page).click()]);
-      expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+      expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
       await expect.poll(() => lines.length).toBe(2);
-      expect(lines[1]).toEqual({ ...ratedLine('Unfair'), event: 'shared', what: 'gauge', via: 'save' });
+      expect(lines[1]).toEqual({ ...ratedLine('Extreme'), event: 'shared', what: 'gauge', via: 'save' });
     });
   });
 }
@@ -1749,7 +1749,7 @@ async function walk(page: Page, lang: Lang, { sheet = false, zoomed = false } = 
   const label = sheet ? L[lang].share : L[lang].save;
   const link = modal.getByRole('button', { name: label });
   await expect(link).toBeVisible({ timeout: 15_000 });
-  await expect(figure(page, lang)).toHaveText(L[lang].unfair);
+  await expect(figure(page, lang)).toHaveText(L[lang].wapo);
   await expect(link).toBeFocused();
   // a press there now is one of its own, not the second half of a double press on Reveal
   await page.waitForTimeout(SETTLE_MS);
@@ -1770,7 +1770,7 @@ async function walk(page: Page, lang: Lang, { sheet = false, zoomed = false } = 
   const linkAt = (await link.boundingBox())!;
   if (!sheet) {
     const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
-    expect(download.suggestedFilename()).toBe('sudokui-rating-unfair-1322.png');
+    expect(download.suggestedFilename()).toBe('sudokui-rating-extreme-3376.png');
     const done = modal.getByRole('button', { name: L[lang].saved });
     await expect(done).toBeVisible();
     expect(await loadAt(modal)).toEqual(load0);

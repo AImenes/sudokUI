@@ -110,9 +110,9 @@ test.describe('the controls', () => {
     await level(aim, 'Unfair').check();
     expect(await rating(aim)).toBe(1800);
     // Unfair's stretch opens where a minute's search still finds its puzzles, not at its rarest
-    await expect(slider(aim)).toHaveAttribute('min', '760');
-    await expect(aim.locator('.aim-line')).toHaveText('Unfair: an aim from 760 to 1800');
-    expect(await ends()).toEqual([760, 1800]);
+    await expect(slider(aim)).toHaveAttribute('min', '700');
+    await expect(aim.locator('.aim-line')).toHaveText('Unfair: an aim from 700 to 1800');
+    expect(await ends()).toEqual([700, 1800]);
     await level(aim, 'Medium').check();
     expect(await rating(aim)).toBe(890);
     await level(aim, 'Any').check();
@@ -407,8 +407,8 @@ test.describe('by the keyboard', () => {
     await level(aim, 'Unfair').check();
     await field(aim).fill('610');
     await field(aim).press('Enter');
-    expect(await rating(aim)).toBe(760);
-    await expect(line).toHaveText('610 is outside Unfair: an aim there runs from 760 to 1800');
+    expect(await rating(aim)).toBe(700);
+    await expect(line).toHaveText('610 is outside Unfair: an aim there runs from 700 to 1800');
   });
 
   test('− and + step by ten and stop at the ends of the stretch', async ({ page }) => {
