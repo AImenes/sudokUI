@@ -7,14 +7,14 @@ const EXAMPLES: typeof Examples = JSON.parse(readFileSync('src/content/examples.
 
 // A reader can inspect the position before the answer even with scripts
 // disabled. Neither attempt starts a game or requests a fresh puzzle.
-test.use({ javaScriptEnabled: false, serviceWorkers: 'block' });
+test.use({ javaScriptEnabled: false, hasTouch: true, serviceWorkers: 'block' });
 
 for (const lang of ['en', 'nb', 'es', 'de', 'fr']) {
   const root = lang === 'en' ? '/' : `/${lang}/`;
   for (const width of [320, 1440]) {
     test(`${lang} at ${width}px reveals the saved step in place and can hide it again`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
-      for (const tech of ['X_WING', 'XY_WING', 'SKYSCRAPER'] as const) {
+      for (const tech of ['X_WING', 'XY_WING', 'SKYSCRAPER', 'MEDUSA_3D', 'UNIQUENESS_4', 'TURBOT_FISH'] as const) {
         const ex = EXAMPLES[tech]!;
         const slug = techSlug(tech);
         const path = `${root}learn/${slug}/#try-it`;
@@ -28,7 +28,14 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr']) {
         await expect(answer).toBeHidden();
         await expect(trial.locator('details > p').last()).toBeHidden();
         await expect(trial.getByRole('row')).toHaveCount(10);
-        if (tech === 'XY_WING') await expect(trial.getByRole('row').nth(7).getByRole('cell').nth(6)).toHaveText(/7, 9$/);
+        // The table must be exactly the position in the fixture, including
+        // every elimination made on earlier steps, in every translation.
+        const expected = Array.from({ length: 81 }, (_, i) => Number(ex.values[i])
+          ? [Number(ex.values[i])]
+          : [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => ex.cands[i] & (1 << (d - 1))));
+        const cells = await trial.locator('tbody td').allTextContents();
+        expect(cells.map((text) => text.match(/[1-9]/g)?.map(Number))).toEqual(expected);
+        await expect(trial.getByRole('img')).toHaveCount(1);
         await summary.focus();
         const before = await plain.boundingBox();
         await summary.press('Enter');
@@ -43,6 +50,12 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr']) {
         await summary.press('Space');
         await expect(answer).toBeHidden();
         await expect(plain).toBeVisible();
+        if (width === 320) {
+          await summary.tap();
+          await expect(answer).toBeVisible();
+          await summary.tap();
+          await expect(plain).toBeVisible();
+        }
         await expect(page).toHaveURL(path);
         await expect(page.locator(`a[href="${root}#practice=${tech}"]`)).toHaveCount(1);
         await expect(page.locator(`a[href="${root}#p=${ex.puzzle}"]`)).toHaveCount(1);

@@ -126,9 +126,9 @@ export interface Asset {
 
 const diagramUrl = (tech: Tech) => `/learn/img/${techSlug(tech)}.svg`;
 
-// Only these three articles invite the reader to try the worked step first.
+// These six articles invite the reader to try the worked step first.
 // A trial uses the exact saved candidates, including earlier eliminations.
-const TRIALS: readonly Tech[] = ['X_WING', 'XY_WING', 'SKYSCRAPER'];
+const TRIALS: readonly Tech[] = ['X_WING', 'XY_WING', 'SKYSCRAPER', 'MEDUSA_3D', 'UNIQUENESS_4', 'TURBOT_FISH'];
 const trialUrl = (tech: Tech) => `/learn/img/${techSlug(tech)}-position.svg`;
 
 /** what a technique's diagram shows, for its alt text and caption */

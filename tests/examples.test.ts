@@ -42,7 +42,7 @@ describe('worked examples', () => {
   it('cover most of the catalogue', () => {
     // rare patterns may never turn up in a hunt; the common ones must
     expect(techs.length).toBeGreaterThanOrEqual(40);
-    for (const must of ['NAKED_SINGLE', 'HIDDEN_SINGLE', 'NAKED_PAIR', 'X_WING', 'XY_WING', 'SKYSCRAPER'] as Tech[]) {
+    for (const must of ['NAKED_SINGLE', 'HIDDEN_SINGLE', 'NAKED_PAIR', 'X_WING', 'XY_WING', 'SKYSCRAPER', 'MEDUSA_3D', 'UNIQUENESS_4', 'TURBOT_FISH'] as Tech[]) {
       expect(techs, must).toContain(must);
     }
   });
@@ -400,10 +400,10 @@ describe('worked examples', () => {
     for (const a of assets) expect(a.path).toMatch(/^learn\/img\/[a-z0-9-]+\.svg$/);
   });
 
-  it('offers the exact position without the answer on the three trial pages', () => {
+  it('offers the exact position without the answer on all six trial pages', () => {
     const trial = buildLearnAssets().filter((a) => a.path.endsWith('-position.svg'));
-    expect(trial).toHaveLength(3);
-    for (const tech of ['X_WING', 'XY_WING', 'SKYSCRAPER'] as const) {
+    expect(trial).toHaveLength(6);
+    for (const tech of ['X_WING', 'XY_WING', 'SKYSCRAPER', 'MEDUSA_3D', 'UNIQUENESS_4', 'TURBOT_FISH'] as const) {
       const example = EXAMPLES[tech]!;
       const asset = trial.find((a) => a.path === `learn/img/${techSlug(tech)}-position.svg`)!;
       expect(asset.content).toBe(boardSvg({ ...example, step: null, earlier: undefined }, `${TECHS[tech].name} example on a sudoku board`));
