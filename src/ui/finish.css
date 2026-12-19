@@ -28,6 +28,7 @@
 .victory > p { margin-block: 9px; text-wrap: pretty; }
 .victory .solve-result { font-size: 15px; font-weight: 500; }
 .solve-result strong { font-size: 1.32em; font-variant-numeric: tabular-nums; }
+.solve-result[data-untimed] strong { font-size: 1em; font-weight: 500; color: var(--muted); }
 .victory .solve-clean, .victory .solve-assisted { font-size: 14px; }
 .solve-details {
   margin: 16px 0;
@@ -75,6 +76,14 @@
   .solved-backdrop .victory { padding: 16px; max-height: calc(100% - 16px); }
   .victory h3 { font-size: 26px; }
   .solved-seal { width: 48px; }
+}
+@media (max-height: 610px) {
+  .solved-backdrop .victory { padding-block: 12px; }
+  .solved-seal { width: 38px; margin-bottom: 2px; }
+  .victory > p { margin-block: 6px; }
+  .solve-details { margin-block: 10px; }
+  .victory .win-main { margin-top: 10px; }
+  .win-more { margin-top: 2px; }
 }
 @media (max-height: 450px) {
   .solved-seal { display: none; }

@@ -32,6 +32,12 @@ export function useKeysGive(main: RefObject<HTMLElement>) {
     if (!el) return;
     const layout = el.closest<HTMLElement>('.layout');
     const decide = () => {
+      // Below the side-by-side breakpoint there is no column to measure.
+      // Avoid forcing a style recalculation at startup on phones.
+      if (typeof matchMedia === 'function' && !matchMedia('(min-width: 861px)').matches) {
+        el.removeAttribute('data-give');
+        return;
+      }
       const key = el.querySelector('.num-btn');
       // in one column the block is no box (display: contents), and a
       // puzzle being typed in has no Assist box to line up

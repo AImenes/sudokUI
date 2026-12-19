@@ -9,6 +9,7 @@
 import { test, expect, Page, Request } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
+import { encodePosition } from '../../src/state/positionCode';
 import { gameOnBoard } from './ready';
 import { readFileSync } from 'node:fs';
 import { localDateKey } from '../../src/content/dailies';
@@ -79,6 +80,7 @@ test.describe('a time that counts, or not', () => {
     await enter(page, left[0], solutionOf(REPORT)[left[0]]);
     const won = winScreen(page);
     await expect(won).toBeVisible();
+    await expect(page.locator('.toast')).toHaveCount(0);
     await expect(won).toContainText('Untimed: the solution was shown during play');
     await expect(won).not.toContainText(/World class|faster than|new best/);
     await expect(won.getByRole('button', { name: /Challenge a friend/ })).toHaveCount(0);
@@ -96,6 +98,21 @@ test.describe('a time that counts, or not', () => {
     await expect(page.getByText('Best and Average count timed solves only.')).toBeVisible();
     // nothing went out but what any game sends
     expect(requests.filter((r) => r.method() === 'POST' && /\/api\/daily\//.test(r.url()))).toEqual([]);
+  });
+
+  test('a shared position explains why the time is excluded and cannot be sent as a challenge', async ({ page }) => {
+    const solution = solutionOf(REPORT);
+    const cells = [...REPORT].map((digit, i) => ({
+      given: digit !== '.', value: i === 0 ? 0 : Number(solution[i]), corner: 0, center: 0, excluded: 0, colors: []
+    }));
+    await open(page, `/#s=${encodePosition(cells, false)}`);
+    await enter(page, 0, solution[0]);
+    const won = winScreen(page);
+    await expect(won).toContainText('You started partway through this puzzle.');
+    await expect(won).not.toContainText(/Unassisted solve|new best/);
+    await won.getByRole('button', { name: 'Share puzzle' }).click();
+    await expect.poll(() => copied(page)).toHaveLength(1);
+    expect((await copied(page))[0]).not.toContain('vs=');
   });
 
   test('Cancel on the warning leaves the time counting: an unassisted solve, a challenge to send', async ({ page }) => {

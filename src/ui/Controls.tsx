@@ -336,15 +336,19 @@ export function Controls({
     const measure = () => {
       if (!row.querySelector('.gather-armed')) setEditIcons(!editWordsFit(row));
     };
-    measure();
-    // a phone turned, a window resized; a browser without the observer
-    // keeps the first reading
+    // The first ResizeObserver delivery already has the row's dimensions.
+    // Reading scrollWidth here forces layout before App applies the fonts
+    // and theme, making a cold start lay out the whole board twice.
     const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
-    seen?.observe(row);
+    if (seen) seen.observe(row);
+    else measure();
     let live = true;
-    document.fonts?.ready.then(() => live && measure());
+    const fonts = document.fonts;
+    const refit = () => { if (live) measure(); };
+    fonts?.addEventListener?.('loadingdone', refit);
     return () => {
       live = false;
+      fonts?.removeEventListener?.('loadingdone', refit);
       seen?.disconnect();
     };
   }, [t.lang]);

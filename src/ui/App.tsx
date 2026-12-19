@@ -515,6 +515,7 @@ export default function App() {
   const custom = useGame((s) => s.custom);
   const kept = useGame((s) => !!s.setAside);
   const contractPrompt = useGame((s) => s.contractPrompt);
+  const pendingAssist = useGame((s) => s.pendingAssist);
   const contractFor = useGame((s) => s.contractFor);
   const answerContract = useGame((s) => s.answerContract);
   const dismissContractPrompt = useGame((s) => s.dismissContractPrompt);
@@ -940,6 +941,12 @@ export default function App() {
   // toasts fade a few seconds after they can be seen: one that came while
   // the page was hidden waits until it is shown. Each notice is timed from
   // when it came (noticeId), the same words said again too
+  // A last-step jump can be followed by a win before its Undo tip
+  // expires. Retire that board feedback as the result takes focus.
+  // Keep any message about a saved game that was let go.
+  useLayoutEffect(() => {
+    if (won && !useGame.getState().letGo && useGame.getState().notice) clearNotice();
+  }, [won, clearNotice]);
   const gameToast = [notice, letGo].filter(Boolean).join(' ');
   useEffect(() => {
     if (!gameToast || away) return;
@@ -957,7 +964,7 @@ export default function App() {
   // and it comes back after, as the update bar's line did. Said for its
   // time, it is done
   const dialogUp =
-    (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!contractPrompt && !resting);
+    (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!(contractPrompt || pendingAssist) && !resting);
   const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !gameToast && !away && !dialogUp;
   const offlineLine = t('sudokUI is ready to play offline.');
   const toast = gameToast || (offlineUp ? offlineLine : '');
@@ -1864,7 +1871,7 @@ export default function App() {
             what came then is said when it is shown. Its words are drawn
             anew with each notice (keyed by noticeId), so the same words
             said again (Back to it pressed twice) are heard again */}
-        <div ref={toastBox} className={toast && !away ? 'toast' : 'toast-idle'} role="status" aria-live="polite">
+        <div ref={toastBox} className={toast && !away ? 'toast' : 'toast-idle'} data-offline={offlineUp || undefined} role="status" aria-live="polite">
           {toast && !away && (
             <React.Fragment key={gameToast ? noticeId : 'offline'}>
               {/* a notice and the let-go line are two sentences, each

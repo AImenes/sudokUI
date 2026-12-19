@@ -2377,7 +2377,7 @@ export function VictoryDialog({
           </svg>
         )}
         <h3>{t('Solved!')}{!smooth && ' 🎉'}</h3>
-        <p className="solve-result">
+        <p className="solve-result" data-untimed={why || undefined}>
           {rich(softHyphens(t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score })), {
             time: <strong>{mm}:{ss}</strong>
           })}
@@ -2387,10 +2387,12 @@ export function VictoryDialog({
         <span id={summaryId} hidden>
           {summaryLine}
         </span>
-        <p className={assisted ? 'solve-assisted' : 'solve-clean'}>
+        <p className={assisted || why === 'partWay' ? 'solve-assisted' : 'solve-clean'}>
           {why === 'solution'
             ? // the finish reason: the solution was handed over during play
               t('Untimed: the solution was shown during play, so this time is kept out of records and challenges. Restart the puzzle for a timed run')
+            : why === 'partWay'
+            ? t('You started partway through this puzzle. Your finish counts, but the time stays out of records and challenges.')
             : assisted
             ? info.practiceTech && useSettings.getState().practiceFastForward
               ? t("Solved with assistance: a practice puzzle that jumps to its technique counts as help. For an unassisted run, switch off '{setting}' in Settings", {

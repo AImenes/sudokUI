@@ -7332,6 +7332,18 @@ kbd {
   line-height: 1.4;
 }
 
+/* On a short phone, the first-install line fits below the editing
+   controls. Keep their labels visible without moving any touch target. */
+@media (max-width: 560px) {
+  .toast[data-offline] {
+    bottom: calc(5px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 16px);
+    padding: 6px 12px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
 .toast-line {
   display: block;
   margin-top: 4px;

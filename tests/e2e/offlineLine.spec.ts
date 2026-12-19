@@ -92,7 +92,7 @@ test.describe('"ready to play offline" on a 320 x 568 phone', () => {
       await expect(toast).toHaveAttribute('aria-live', 'polite');
       // it stands clear of the number keys, above or below them (toastPlace.ts)
       const line$ = (await toast.boundingBox())!;
-      for (const key of await page.locator('.numpad .num-btn').evaluateAll((keys) => keys.map((k) => k.getBoundingClientRect().toJSON() as DOMRect)))
+      for (const key of await page.locator('.numpad .num-btn, .edit-row button').evaluateAll((keys) => keys.map((k) => k.getBoundingClientRect().toJSON() as DOMRect)))
         expect(line$.y + line$.height <= key.top + 0.5 || line$.y >= key.bottom - 0.5, `the line clear of the key at ${key.top}`).toBe(true);
 
       const solution = gridToString(solve(parseGrid(EASY)!)!);
@@ -142,6 +142,24 @@ test.describe('"ready to play offline" on a 320 x 568 phone', () => {
       await expect(toast).toHaveCount(0);
       expect(changes(last, await board(page))).toEqual([]);
     });
+
+  test('the offline line waits behind the Steps warning and resumes on Cancel', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-10-20T11:59:00') });
+    await page.clock.pauseAt(new Date('2026-10-20T12:00:00'));
+    await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.goto(`/#p=${EASY}`);
+    const toast = page.locator('.toast');
+    await expect(toast).toHaveText(LANGS.en.line, { timeout: 15_000 });
+    await page.getByRole('button', { name: 'Steps', exact: true }).click();
+    const warning = page.getByRole('dialog', { name: 'View the solution?' });
+    await expect(warning).toBeVisible();
+    await expect(toast).toHaveCount(0);
+    await page.clock.fastForward(10_000);
+    await warning.getByRole('button', { name: 'Cancel' }).click();
+    await expect(toast).toHaveText(LANGS.en.line);
+    await page.clock.fastForward(3501);
+    await expect(toast).toHaveCount(0);
+  });
 
   test('in December the door’s line comes first, then the offline line, and a touch under either is one change', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-19T10:00:00') });
