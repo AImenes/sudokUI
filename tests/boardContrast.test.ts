@@ -19,7 +19,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { contrast, over, de2000, linToLab, toLinear, worstDE, seen, luminance } from './colourScience';
 
-const css = new TextDecoder().decode(readFileSync('src/ui/styles.css')).replace(/\r\n/g, '\n');
+const css = ['styles', 'appearance'].map(file => readFileSync(`src/ui/${file}.css`, 'utf8')).join('\n').replace(/\r\n/g, '\n');
 
 /** the declarations of the rule whose selector starts a line as given (the nth such rule) */
 function block(selectorStart: string, nth = 0): Record<string, string> {
@@ -34,6 +34,7 @@ const dark = block(":root[data-theme='dark'] {");
 const light = block(":root[data-theme='light'],");
 const THEMES: Record<string, Record<string, string>> = {
   dark,
+  charcoal: { ...dark, ...block(":root[data-theme='charcoal'] {") },
   light,
   rose: { ...light, ...block(":root[data-theme='rose'] {", 1) },
   forest: { ...dark, ...block(":root[data-theme='forest'] {") },

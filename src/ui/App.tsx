@@ -7,6 +7,7 @@ import { useGame, rateImport, Proof, listLayer, useResting, useRatingHidden, rat
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason } from '../state/settings';
+import { FIRST_PUZZLE } from '../content/firstPuzzle';
 import { lookAvailable, calendarOpen } from '../content/season';
 import { useShownTheme, applyTheme, tellDoorLook } from './theme';
 import { useToday } from './useToday';
@@ -709,15 +710,23 @@ export default function App() {
     // today's door of the advent calendar, with its toast (links.ts,
     // startTodaysDoor), when the address named nothing; otherwise, and on
     // any other day, an easy puzzle
-    const fallBack = async (door = false) => {
+    const fallBack = async (home = false) => {
       const empty = () => {
         const now = useGame.getState();
         // (a link whose day's list came once the play had gone opened nothing: a view starts nothing either)
         return !now.info && !now.custom && play.acts();
       };
       if (!empty()) return;
-      if (door && (await startTodaysDoor())) return;
-      if (empty()) await start({ kind: 'level', level: 'Easy' });
+      if (home && (await startTodaysDoor())) return;
+      if (!empty()) return;
+      // Only a plain visit gets the opening puzzle. A refused link, a
+      // lesson and every later New game keep their normal generator.
+      if (home && !learn && !practice && !window.location.hash) {
+        const { puzzle, score, level } = FIRST_PUZZLE;
+        useGame.getState().startGame(puzzle, score, level);
+      } else {
+        await start({ kind: 'level', level: 'Easy' });
+      }
     };
     const link = readAppLink(window.location);
     if (backForward) {
@@ -1398,7 +1407,7 @@ export default function App() {
               </p>
             )}
             {/* while paused, Nutella moves onto the pause card instead */}
-            {showPoodle && (!paused || won) && <Poodle />}
+            {showPoodle && <Poodle paused={paused && !won} />}
           </div>
           {/* behind the pause card the controls rest: dimmed, and inert, so
               Tab and a screen reader reach only the notes and the menu row

@@ -69,21 +69,21 @@
 
 :root[data-theme='light'],
 :root[data-theme='rose'] {
-  --bg: #f2f4f9;
-  --bg-soft: #e8ebf3;
+  --bg: #f5f3eb;
+  --bg-soft: #eae8de;
   --panel: #ffffff;
-  --text: #23293a;
-  --muted: #5d6577;
-  --accent: #3467c0;
+  --text: #283832;
+  --muted: #56645e;
+  --accent: #266558;
   --cell-bg: #ffffff;
-  --line: #3a4152;
-  --given: #1b2233;
-  --entered: #2f6fd0;
+  --line: #465952;
+  --given: #233632;
+  --entered: #187068;
   /* 5.1:1 on the cell (4.5:1 is the rule for these small digits) */
   --cand: #656e82;
-  --sel-bg: rgba(52, 103, 192, 0.18);
-  --sel-border: #3467c0;
-  --peer-bg: rgba(52, 103, 192, 0.07);
+  --sel-bg: rgba(38, 101, 88, 0.18);
+  --sel-border: #266558;
+  --peer-bg: rgba(38, 101, 88, 0.07);
   --same-bg: rgba(212, 168, 32, 0.22);
   --hint-primary: #498de5;
   --hint-primary-ink: #175bb7;
@@ -119,36 +119,32 @@
   --hint-in-ring: #1b2233;
   --hint-ring-tint: 0.1;
   --hint-band-alpha: 0.07;
-  --accent-fill: #3467c0;
+  --accent-fill: #266558;
   --on-accent: #ffffff;
-  --accent-text: #3467c0;
+  --accent-text: #266558;
   --danger-text: #b3263a;
 }
 
-/* Rosé: daylight's contrast rules with a pink wash and red digits.
-   Candidates and hint colours stay untouched so highlights, chains and
-   solutions read exactly the same. */
+/* A plum ink on pale rose. Keep the vermilion conflict mark and the
+   same candidate and hint colours as Daylight. */
 :root[data-theme='rose'] {
-  --bg: #fbeef3;
-  --bg-soft: #f6e2ea;
+  --bg: #f7eff0;
+  --bg-soft: #efe3e7;
   --panel: #fff7fa;
-  --text: #3a2733;
-  --muted: #725a67;
-  --accent: #d4568a;
-  --accent-fill: #b93a70;
-  --accent-text: #b5366c;
+  --text: #432f3c;
+  --muted: #705866;
+  --accent: #973c64;
+  --accent-fill: #913959;
+  --accent-text: #893457;
   --cell-bg: #fffbfd;
-  --line: #57414d;
-  --given: #a81d47;
-  /* deep enough for 4.5:1 on the cell, still lighter than the given */
-  --entered: #c93a68;
-  /* errors, and a repeated digit on the board, in a vermilion well apart
-     from the raspberry of Rosé's own digits (daylight's crimson read as a
-     thin given): 5.6:1 on the cell, 4.6:1 on the selected cell */
+  --line: #624953;
+  --given: #512940;
+  --entered: #a23b69;
   --danger-text: #b93a0e;
-  --sel-bg: rgba(212, 86, 138, 0.18);
-  --sel-border: #d4568a;
-  --peer-bg: rgba(212, 86, 138, 0.07);
+  --sel-bg: rgba(165, 73, 114, 0.16);
+  --sel-border: #973c64;
+  --peer-bg: rgba(165, 73, 114, 0.065);
+  --same-bg: rgba(175, 88, 75, 0.13);
 }
 
 /* Forest: rosé's counterpart — deep pine greens with brass digits, built on
@@ -195,8 +191,8 @@
   --text: #eef3f0;
   --muted: #9fb2a9;
   --accent: #f3c655;
-  --accent-fill: #cb3a54;
-  --on-accent: #ffffff;
+  --accent-fill: #e6c085;
+  --on-accent: #12201e;
   --accent-text: #f3c655;
   --cell-bg: #121c18;
   --line: #5d766a;
@@ -260,7 +256,7 @@ html {
   max-width: 100%;
 }
 
-/* The installed app caches both faces. Keep system fonts as the defaults. */
+/* Self-hosted fonts. Only DM Sans needs lettering outside the grid. */
 @font-face {
   font-family: 'DM Sans';
   src: url('./fonts/dm-sans.woff2') format('woff2');
@@ -275,14 +271,36 @@ html {
   unicode-range: U+0030-0039;
 }
 
+@font-face {
+  font-family: Nunito;
+  src: url('./fonts/nunito-digits.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: Kalam;
+  src: url('./fonts/kalam-400-digits.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: Kalam;
+  src: url('./fonts/kalam-700-digits.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
 :root {
   --font-classic: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-rounded: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito',
+  --font-rounded: 'Nunito', ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold',
     'Varela Round', system-ui, sans-serif;
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia,
     serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-  --font-hand: 'Noteworthy', 'Bradley Hand', 'Segoe Print', 'Ink Free', 'Chalkboard SE',
+  --font-hand: Kalam, 'Noteworthy', 'Bradley Hand', 'Segoe Print', 'Ink Free', 'Chalkboard SE',
     'Comic Sans MS', casual, cursive;
   --font-dm: 'DM Sans', var(--font-classic);
   --font-bitter: Bitter, var(--font-serif);
@@ -334,6 +352,11 @@ html {
 }
 :root[data-font='hand'] {
   --font: var(--font-hand);
+}
+
+/* Handwritten givens and entries, with the same small print as Charcoal. */
+:root[data-font='hand'] .board text:not(.board-digit) {
+  font-family: var(--font-dm);
 }
 
 :root[data-font='rounded'] {
@@ -3644,32 +3667,58 @@ textarea {
   height: 12px;
 }
 
-/* Nutella sits just below the board's right corner, watching the solve */
+/* An optional row underneath the board. The native slider handles touch,
+   pointer capture, keyboard movement and the accessible position. */
 .poodle-wrap {
-  align-self: flex-end;
-  margin: 14px 10px 0 0;
+  --pet-size: 72px;
+  flex: none;
+  width: 100%;
+  height: var(--pet-size);
   position: relative;
-  display: inline-block;
+  margin-top: 5px;
 }
-
-.poodle {
+.marks-hidden + .poodle-wrap { margin-top: 14px; }
+.poodle-wrap input {
+  appearance: none;
   display: block;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
   cursor: grab;
-  touch-action: none; /* horizontal drags must not scroll the page */
-  user-select: none;
+  touch-action: pan-y;
 }
-
-.poodle:active {
-  cursor: grabbing;
+.poodle-wrap input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--pet-size);
+  height: var(--pet-size);
 }
-
-/* one-time "you can drag her" bubble */
-.poodle-tip {
+.poodle-wrap input::-moz-range-thumb {
+  width: var(--pet-size);
+  height: var(--pet-size);
+  border: none;
+}
+.poodle-wrap input:active { cursor: grabbing; }
+.poodle {
   position: absolute;
-  right: 100%;
-  top: 10px;
-  margin-right: 8px;
+  top: 0;
+  width: var(--pet-size);
+  height: var(--pet-size);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+.poodle-wrap input:focus-visible + .poodle {
+  border-radius: 10px;
+  outline: 2px solid var(--accent-text);
+}
+.poodle-tip {
+  pointer-events: none;
+  position: absolute;
+  right: calc(var(--pet-size) + 4px);
+  top: calc(50% - 14px);
   padding: 5px 10px;
   border-radius: 10px;
   background: var(--panel);
@@ -7719,19 +7768,7 @@ kbd {
     position: relative;
   }
 
-  /* phones: Nutella shrinks and perches on the board's corner instead of
-     occupying a whole row between the board and the controls — she costs
-     no vertical space, and a drag nudges her off any cell she shades */
-  .poodle-wrap {
-    position: absolute;
-    right: 4px;
-    bottom: -22px;
-    margin: 0;
-  }
-
-  .poodle {
-    width: 46px;
-  }
+  .poodle-wrap { --pet-size: 44px; margin-top: 0; }
 
   .side {
     width: 100%;
@@ -8136,9 +8173,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
     font-size: 18px;
   }
 
-  .poodle-wrap {
-    display: none;
-  }
+  .poodle-wrap { --pet-size: 44px; margin-top: 0; }
 }
 
 /* the learner's loop (docs/technique-stats.md): the game summed up, the
@@ -10020,9 +10055,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   left: 0;
   right: 0;
   bottom: 1px;
-  height: 8px;
+  height: 5px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='9' viewBox='0 0 96 9'%3E%3Cpath d='M0 1.5Q12 6 24 1.5T48 1.5T72 1.5T96 1.5' fill='none' stroke='%23497f64' stroke-width='.8'/%3E%3Cg fill='%234f8a6c'%3E%3Crect x='11' y='3.1' width='2' height='1.6'/%3E%3Crect x='35' y='3.1' width='2' height='1.6'/%3E%3Crect x='59' y='3.1' width='2' height='1.6'/%3E%3Crect x='83' y='3.1' width='2' height='1.6'/%3E%3C/g%3E%3Ccircle cx='12' cy='6.2' r='2.6' fill='%23d9566a'/%3E%3Ccircle cx='36' cy='6.2' r='2.6' fill='%23e3bd5c'/%3E%3Ccircle cx='60' cy='6.2' r='2.6' fill='%23dfe8e2'/%3E%3Ccircle cx='84' cy='6.2' r='2.6' fill='%2366c09d'/%3E%3C/svg%3E")
-    left bottom / auto 100% repeat-x;
+    left bottom / 96px 100% repeat-x;
   pointer-events: none;
   animation: lights-on 1.5s ease-out 1 both;
 }
@@ -10058,8 +10093,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 /* Multi's switch in the mode row (touch screens) is Settings' in small,
    with no box of its own, so its track is its edge: off, it stands off
-   the page at 3:1 as Settings' does. On, it is the red of the mode in
-   use, 3:1 off the page too, and the white knob stands off both */
+   the page at 3:1 as Settings' does. On, it takes the active mode’s gold
+   with a dark knob */
 :root[data-theme='christmas'] .multi-switch:not(.on) .multi-track,
 :root[data-theme='christmas'] .copy-multi .multi-track {
   background: #63796e;
@@ -10130,91 +10165,4 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
         left 6vw bottom 70px / 44px 44px no-repeat fixed,
       var(--bg);
   }
-}
-
-/* ---- the knit (the owner's asking of 23 November 2026: "make the theme
-   even more in the knitted theme", after the advent doors' pictures).
-   The pine of the bar and the night of the page are stocking stitch, a
-   pattern band runs along the bar's foot where the lights hung, across
-   the win screen's top and, on a board with room, the pause card's top
-   and foot; the wide margins hold knitted eight-petalled roses where the
-   snowflakes were; and the pause card's button is a sewn-on patch, as the
-   doors' numbers are. Nothing sits on the board or under a word that is
-   read: the stitch is a few hundredths of the ground it lies on. */
-
-/* stocking stitch on the bar's pine */
-:root[data-theme='christmas'] .topbar {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 1.5L5 6.5L9 1.5' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
-/* the pattern band along the bar's foot, in the lights' own place and
-   coming on as they did (lights-on, once, and not under reduced motion) */
-:root[data-theme='christmas'] .topbar::after {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 6.4L6 1.6L11 6.4M13 6.4L18 1.6L23 6.4' fill='none' stroke='%23e6eeea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.9'/%3E%3Ccircle cx='12' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='0' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='24' cy='2.2' r='1' fill='%23f2c75c'/%3E%3C/svg%3E")
-    left bottom / auto 100% repeat-x;
-}
-
-/* the night of the page, knitted: two faint diagonals, no picture to load
-   (and none in the body's background on a phone, where the margins' roses
-   are not) */
-:root[data-theme='christmas'] body {
-  background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.022) 0 3px, transparent 3px 6px),
-    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.1) 0 3px, transparent 3px 6px),
-    var(--bg);
-}
-
-/* knitted roses in the wide margins, where the snowflakes were, as faint */
-@media (min-width: 1240px) and (min-height: 600px) {
-  :root[data-theme='christmas'] body {
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32.0 27.5L37.0 16.0L32.0 3.0L27.0 16.0ZM35.2 28.8L46.8 24.2L52.5 11.5L39.8 17.2ZM36.5 32.0L48.0 37.0L61.0 32.0L48.0 27.0ZM35.2 35.2L39.8 46.8L52.5 52.5L46.8 39.8ZM32.0 36.5L27.0 48.0L32.0 61.0L37.0 48.0ZM28.8 35.2L17.2 39.8L11.5 52.5L24.2 46.8ZM27.5 32.0L16.0 27.0L3.0 32.0L16.0 37.0ZM28.8 28.8L24.2 17.2L11.5 11.5L17.2 24.2Z' fill='%2324352e'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%2324352e'/%3E%3C/svg%3E")
-        left 3vw top 130px / 84px 84px no-repeat fixed,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32.0 27.5L37.0 16.0L32.0 3.0L27.0 16.0ZM35.2 28.8L46.8 24.2L52.5 11.5L39.8 17.2ZM36.5 32.0L48.0 37.0L61.0 32.0L48.0 27.0ZM35.2 35.2L39.8 46.8L52.5 52.5L46.8 39.8ZM32.0 36.5L27.0 48.0L32.0 61.0L37.0 48.0ZM28.8 35.2L17.2 39.8L11.5 52.5L24.2 46.8ZM27.5 32.0L16.0 27.0L3.0 32.0L16.0 37.0ZM28.8 28.8L24.2 17.2L11.5 11.5L17.2 24.2Z' fill='%2324352e'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%2324352e'/%3E%3C/svg%3E")
-        right 3.5vw top 200px / 56px 56px no-repeat fixed,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32.0 27.5L37.0 16.0L32.0 3.0L27.0 16.0ZM35.2 28.8L46.8 24.2L52.5 11.5L39.8 17.2ZM36.5 32.0L48.0 37.0L61.0 32.0L48.0 27.0ZM35.2 35.2L39.8 46.8L52.5 52.5L46.8 39.8ZM32.0 36.5L27.0 48.0L32.0 61.0L37.0 48.0ZM28.8 35.2L17.2 39.8L11.5 52.5L24.2 46.8ZM27.5 32.0L16.0 27.0L3.0 32.0L16.0 37.0ZM28.8 28.8L24.2 17.2L11.5 11.5L17.2 24.2Z' fill='%2324352e'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%2324352e'/%3E%3C/svg%3E")
-        left 6vw bottom 70px / 44px 44px no-repeat fixed,
-      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.022) 0 3px, transparent 3px 6px),
-      repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.1) 0 3px, transparent 3px 6px),
-      var(--bg);
-  }
-}
-
-/* the pause card's button: a patch sewn on, a running stitch inside its edge */
-:root[data-theme='christmas'] .resume-btn {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect x='4' y='12' width='92' height='76' rx='4' ry='15' fill='none' stroke='%23f6e7c8' stroke-opacity='.85' stroke-width='1.5' stroke-dasharray='5 4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-
-/* the pause card on a board with room: a pattern band at its top and foot,
-   over the frost and under the card's words; a phone's card has no room */
-@media (min-width: 431px) {
-  :root[data-theme='christmas'] .pause-card::after {
-    content: '';
-    position: absolute;
-    inset: 14px 10px;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.6;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 6.4L6 1.6L11 6.4M13 6.4L18 1.6L23 6.4' fill='none' stroke='%23e6eeea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.9'/%3E%3Ccircle cx='12' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='0' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='24' cy='2.2' r='1' fill='%23f2c75c'/%3E%3C/svg%3E") left top / auto 8px repeat-x,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 6.4L6 1.6L11 6.4M13 6.4L18 1.6L23 6.4' fill='none' stroke='%23e6eeea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.9'/%3E%3Ccircle cx='12' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='0' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='24' cy='2.2' r='1' fill='%23f2c75c'/%3E%3C/svg%3E") left bottom / auto 8px repeat-x;
-  }
-}
-
-/* the win screen: under its cranberry ribbon, a pattern band */
-:root[data-theme='christmas'] .victory {
-  background:
-    linear-gradient(#cb3a54, #cb3a54) top / 100% 5px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 6.4L6 1.6L11 6.4M13 6.4L18 1.6L23 6.4' fill='none' stroke='%23e6eeea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.9'/%3E%3Ccircle cx='12' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='0' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='24' cy='2.2' r='1' fill='%23f2c75c'/%3E%3C/svg%3E") left 6px top 10px / auto 7px repeat-x,
-    var(--panel);
-}
-
-/* the number keys: patches too, a faint running stitch inside each edge
-   (not in Colour mode, where a key shows its colour) */
-:root[data-theme='christmas'] .num-btn:not(.color-btn) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect x='7' y='7' width='86' height='86' rx='11' ry='11' fill='none' stroke='%23f6e7c8' stroke-opacity='.34' stroke-width='1.3' stroke-dasharray='4 4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
 }

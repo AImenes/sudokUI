@@ -18,10 +18,10 @@
   --given: #e4e3dc;
   --entered: #bdd3ba;
   --cand: #cfd2ca;
-  --sel-bg: #e4e3dc25;
-  --sel-border: #e4e3dc;
-  --peer-bg: #e4e3dc11;
-  --same-bg: #e4e3dc20;
+  --sel-bg: rgba(242, 199, 118, 0.18);
+  --sel-border: #f2c776;
+  --peer-bg: rgba(228, 227, 220, 0.046);
+  --same-bg: rgba(242, 199, 118, 0.13);
   --error-bg: #a54a43;
 }
 
@@ -231,11 +231,15 @@
   box-shadow: inset 0 0 0 1px currentColor;
 }
 .pref-grid button[aria-pressed='true'] > span:last-child::after { content: '✓' / ''; font-size: 12px; }
+/* Both previews use the same paper, digit and active-button colours.
+   All samples are inert. The buttons' names are the visible captions. */
+[data-sample="charcoal"] { --paper: #303330; --ink: #e4e3dc; --selected: #e4e3dc; --digit: #222422; --entry: #f2c776; }
+[data-sample="dark"] { --paper: #1c202e; --ink: #eef1f8; --selected: #4173c8; --digit: white; --entry: #7fb0f5; }
+[data-sample="light"] { --paper: #f5f3eb; --ink: #233632; --selected: #266558; --digit: white; --entry: #187068; }
+[data-sample="rose"] { --paper: #efe3e7; --ink: #512940; --selected: #913959; --digit: white; --entry: #a23b69; }
+[data-sample="forest"] { --paper: #16241a; --ink: #f2ecd9; --selected: #c9963d; --digit: #0f1b14; --entry: #dfb15e; }
+[data-sample="christmas"] { --paper: #182822; --ink: #f4f8f5; --selected: #e6c085; --digit: #12201e; --entry: #f5cb50; }
 .pref-sample {
-  --paper: #303330;
-  --ink: #e4e3dc;
-  --selected: #e4e3dc;
-  --digit: #222422;
   border-radius: 4px;
   color: var(--ink);
   background: var(--paper);
@@ -246,11 +250,6 @@
   align-items: center;
   text-align: center;
 }
-.pref-sample[data-sample="dark"] { --paper: #1c202e; --ink: #eef1f8; --selected: #4173c8; --digit: white; }
-.pref-sample[data-sample="light"] { --paper: #fff; --ink: #1b2233; --selected: #3467c0; --digit: white; }
-.pref-sample[data-sample="rose"] { --paper: #fffafb; --ink: #472536; --selected: #b63466; --digit: white; }
-.pref-sample[data-sample="forest"] { --paper: #16241a; --ink: #f2ecd9; --selected: #c9963d; --digit: #0f1b14; }
-.pref-sample[data-sample="christmas"] { --paper: #192a36; --ink: #f1f5f3; --selected: #e6c085; --digit: #192a36; }
 .pref-sample > span, .pref-sample > b {
   flex: 1;
   line-height: 32px;
@@ -259,10 +258,22 @@
 .pref-sample > b { background: var(--selected); color: var(--digit); }
 .sample-mark { display: block; background: currentColor; mask: url('./identity/mark.svg') center / 78% no-repeat; }
 .pref-presets .pref-grid { grid-template-columns: repeat(auto-fit, minmax(min(93px, 100%), 1fr)); }
-.pref-presets .preset-art { display: flex; gap: 7px; align-items: center; font-size: 17px; font-weight: 600; }
-.pref-presets .preset-art :is(img,i) { width: 30px; height: 30px; border-radius: 6px; }
-.settings-dialog .pref-presets .pref-grid button { font-size: 12.5px; padding: 7px; }
-.pref-presets .pref-grid button[aria-pressed='true'] > span:last-child::after { content: none; }
+.pref-presets .preset-art {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: 42px;
+  gap: 3px;
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(15px, 4.5vw, 19px);
+  font-weight: 700;
+}
+.pref-presets .preset-art b { color: var(--entry); font-weight: 500; }
+.pref-presets .preset-art :is(img,i) { width: 26px; height: 26px; border-radius: 4px; }
+.settings-dialog .pref-presets .pref-grid button { font-size: 13px; padding: 5px; }
+.pref-presets .pref-grid button > span:last-child { padding: 0 3px; }
 .pref-panel .setting-row.choice-row .button-choice { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
 .pref-panel .setting-row.choice-row .button-choice button { min-width: 0; padding: 5px; }
 
@@ -371,3 +382,15 @@
   .pref-presets .setting-text { display: block; }
   .pref-presets .setting-text output { display: block; }
 }
+
+/* The little landscape is always below both links, outside the playing surface. */
+:root[data-theme='christmas'] .app-footer::after {
+  content: "";
+  flex-basis: 100%;
+  height: 64px;
+  background: url('./identity/winter.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+:root[data-theme='christmas'] .mode-btn.active .key-hint { color: var(--on-accent); }
+:root[data-theme='christmas'][data-buttons='smooth'] .level-easy { color: #c7e0ca; background: #314f43; }
+:root[data-theme='christmas'][data-buttons='smooth'] .assist-zone { border-color: #405c51; }

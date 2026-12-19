@@ -121,7 +121,7 @@ export function seasonTheme(s: ThemeState, today: string): Partial<ThemeState> |
   return back;
 }
 
-/** Five system stacks and two self-hosted families, all available offline. */
+/** Three system stacks and four local families, all available offline. */
 export type Font = 'classic' | 'rounded' | 'serif' | 'mono' | 'hand' | 'dm' | 'bitter';
 export type AppFont = 'classic' | 'dm';
 export type Mark = 'adaptive' | 'charcoal' | 'ivory' | 'graph' | 'terminal' | 'press' | 'draft' | 'winter';

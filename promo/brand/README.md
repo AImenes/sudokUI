@@ -2,6 +2,23 @@
 
 ![Sudoku at your pace. The givens on the board form an S.](art/banner.png)
 
+Charcoal and the ivory Split S are the main identity. The everyday app
+uses DM Sans with a warm ivory foreground on charcoal. Reserve the pale
+gold for an active digit or a small detail.
+
+| Role | Colour |
+| --- | --- |
+| Page | `#222422` |
+| Grid | `#303330` |
+| Logo and text | `#e4e3dc` |
+| Secondary text | `#b7bbb3` |
+| Candidate highlight | `#f2c776` |
+
+[Control drawings](../../src/ui/icons/) and the [winter landscape](../../src/ui/identity/winter.svg)
+are reusable vectors. See [Settings](../../docs/settings.md) for the
+preset combinations. The [opening puzzle](../../src/content/firstPuzzle.ts)
+supplies the grid for the artwork and the game.
+
 ## Pick an asset
 
 | Use | File |

@@ -1315,6 +1315,7 @@ export function Grid() {
                     x={x + SIZE / 2}
                     y={y + SIZE / 2 + 21}
                     textAnchor="middle"
+                    className="board-digit"
                     fontSize={58}
                     fontWeight={cell.given ? 700 : 500}
                     fill={

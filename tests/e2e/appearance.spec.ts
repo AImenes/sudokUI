@@ -131,13 +131,13 @@ test('a preset is the combination of the five controls below it, with no change 
   await expect(html).toHaveAttribute('data-theme', 'forest');
   await expect(html).toHaveAttribute('data-font', 'mono');
   await expect(html).toHaveAttribute('data-app-font', 'classic');
-  await expect(html).toHaveAttribute('data-buttons', 'regular');
+  await expect(html).toHaveAttribute('data-buttons', 'smooth');
   await expect(html).toHaveClass(/custom-mark/);
   await expect(page.locator('link[rel=icon][type="image/svg+xml"]')).toHaveAttribute('href', /^data:image\/svg\+xml/);
-  await settings.locator('.button-choice').getByText('Smoothened').click();
+  await settings.locator('.button-choice').getByText('Regular').click();
   await expect(current).toHaveText('Custom');
   await expect(presets.locator('[aria-pressed=true]')).toHaveCount(0);
-  await settings.locator('.button-choice').getByText('Regular').click();
+  await settings.locator('.button-choice').getByText('Smoothened').click();
   await expect(current).toHaveText('Terminal');
   await presets.getByRole('button', { name: 'Charcoal', exact: true }).click();
   await expect(current).toHaveText('Charcoal');
@@ -165,13 +165,31 @@ test('a fresh install uses Charcoal and the winter preset gives the other choice
   await page.clock.setFixedTime(new Date('2028-01-01T12:00:00Z'));
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'forest');
-  await expect(html).toHaveAttribute('data-buttons', 'regular');
+  await expect(html).toHaveAttribute('data-buttons', 'smooth');
   await expect(html).toHaveAttribute('data-font', 'bitter');
   await expect(html).toHaveAttribute('data-app-font', 'classic');
   await page.locator('.topbar .gear').click();
   await expect(page.locator('.pref-presets').getByText('Winter')).toHaveCount(0);
   await page.locator('.pref-marks summary').click();
   await expect(page.locator('.pref-marks button[aria-pressed=true]')).toHaveText('Terminal');
+});
+
+test('a plain first visit opens the Easy S and a reload preserves an entry', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-03-05T12:00:00Z'));
+  await page.goto('/');
+  await expect(page).toHaveTitle('sudokUI | 234');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state);
+  expect((await saved()).info).toMatchObject({ puzzle, score: 234, level: 'Easy' });
+  const board = page.locator('svg.board');
+  const size = (await board.boundingBox())!.width;
+  await board.click({ position: { x: size / 18, y: size / 18 } });
+  await page.keyboard.press('Digit6');
+  await expect.poll(async () => (await saved()).cells[0].value).toBe(6);
+  await page.reload();
+  // Reloading a started game covers the board until the player resumes.
+  await page.locator('.resume-btn').click();
+  await expect(page.locator('.board-digit').first()).toHaveText('6');
+  expect((await saved()).info.puzzle).toBe(puzzle);
 });
 
 test('visible header drawings line up with the clock on phone, tablet and desktop', async ({ page }) => {
@@ -181,7 +199,7 @@ test('visible header drawings line up with the clock on phone, tablet and deskto
   await page.evaluate(() => document.fonts.ready);
   // The button boxes were centered even when the drawings were 4px high.
   // Check the ink on the plain Charcoal bar, including its fallback text.
-  const inkCenter = (image: PNG) => {
+  const inkCenter = (image: ReturnType<typeof PNG.sync.read>) => {
     let first = image.height;
     let last = -1;
     for (let i = 0; i < image.data.length; i += 4) {
@@ -205,5 +223,46 @@ test('visible header drawings line up with the clock on phone, tablet and deskto
       const y = await inkY(`.topbar-right [data-sign="${icon}"]`);
       expect(Math.abs(y - timer), `${icon} at ${width}px`).toBeLessThanOrEqual(1);
     }
+  }
+});
+
+test.describe('optional poodle below the grid', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  for (const width of [320, 390, 1366]) {
+    test(`all nine bottom cells receive a single touch and the poodle keeps her position at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+      await page.clock.setFixedTime(new Date('2027-03-05T12:00:00Z'));
+      await page.addInitScript(() => localStorage.setItem('sudokui-settings-v1', JSON.stringify({
+        state: { theme: 'charcoal', buttonStyle: 'smooth', font: 'dm', appFont: 'dm', showPoodle: true }, version: 3
+      })));
+      await page.goto('/');
+      const slider = page.getByRole('slider', { name: 'Nutella the poodle' });
+      const poodle = page.locator('img.poodle');
+      await expect(poodle).toBeVisible();
+      const board = (await page.locator('svg.board').boundingBox())!;
+      const pet = (await poodle.boundingBox())!;
+      expect(pet.y).toBeGreaterThanOrEqual(board.y + board.height);
+      for (let col = 0; col < 9; col++) {
+        await page.touchscreen.tap(board.x + board.width * (col + 0.5) / 9, board.y + board.height * 8.5 / 9);
+        await expect(page.locator('#board-status')).toContainText(`Row 9, column ${col + 1}:`);
+      }
+      const y = pet.y + pet.height / 2;
+      await page.mouse.move(pet.x + pet.width / 2, y);
+      await page.mouse.down();
+      await page.mouse.move(board.x + board.width / 2, y, { steps: 5 });
+      await page.mouse.up();
+      await expect(slider).toHaveValue('50');
+      await slider.press('ArrowLeft');
+      await expect(slider).toHaveValue('49');
+      await expect(page.locator('#board-status')).toContainText('Row 9, column 9:');
+      await page.getByRole('button', { name: 'Pause game' }).click();
+      await expect(poodle).toBeHidden();
+      await page.locator('.resume-btn').click();
+      await expect(slider).toHaveValue('49');
+      await page.setViewportSize({ width: width === 320 ? 768 : 320, height: 700 });
+      const newBoard = (await page.locator('svg.board').boundingBox())!;
+      const newPet = (await poodle.boundingBox())!;
+      expect(Math.abs(newPet.x - newBoard.x - 0.49 * (newBoard.width - newPet.width))).toBeLessThan(2);
+    });
   }
 });

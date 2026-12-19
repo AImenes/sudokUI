@@ -2,7 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { chromium, type Page } from '@playwright/test';
 
-export const START = '..9347.1..24......57........4627......75.46......6914........75......89..9.1254..';
+import { FIRST_PUZZLE } from '../src/content/firstPuzzle';
+
+export const START = FIRST_PUZZLE.puzzle;
 export const ink = '#222422';
 export const ivory = '#e4e3dc';
 export const muted = '#b7bbb3';
@@ -28,7 +30,7 @@ export function label(x: number, y: number, text: string, size: number, colour =
 
 // Standard grid throughout. On the campaign artwork the givens draw an S.
 // Paper uses a pale background so someone can fill the actual grid in pencil.
-export function board(x: number, y: number, side: number, grid = START, style: 'pattern' | 'plain' | 'paper' = 'pattern') {
+export function board(x: number, y: number, side: number, grid: string = START, style: 'pattern' | 'plain' | 'paper' = 'pattern') {
   const paper = style === 'paper';
   const base = paper ? '#e4e8dc' : '#303330';
   const cell = style === 'pattern' ? ivory : base;

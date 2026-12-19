@@ -31,10 +31,10 @@ const marks = ['adaptive', 'charcoal', 'ivory', 'graph', 'terminal', 'press', 'd
 const names = { charcoal: 'Charcoal', ivory: 'Ivory', graph: 'Graph', terminal: 'Terminal', press: 'Press', draft: 'Draft', winter: 'Winter' };
 const presets: Record<string, Appearance & { theme: Theme }> = {
   Charcoal: CHARCOAL,
-  'Graph Paper': { theme: 'light', mark: 'graph', font: 'bitter', appFont: 'dm', buttonStyle: 'smooth' },
-  Terminal: { theme: 'forest', mark: 'terminal', font: 'mono', appFont: 'classic', buttonStyle: 'regular' },
-  Press: { theme: 'rose', mark: 'press', font: 'serif', appFont: 'dm', buttonStyle: 'regular' },
-  Draft: { theme: 'dark', mark: 'draft', font: 'rounded', appFont: 'dm', buttonStyle: 'smooth' },
+  Paper: { theme: 'light', mark: 'adaptive', font: 'bitter', appFont: 'dm', buttonStyle: 'smooth' },
+  Terminal: { theme: 'forest', mark: 'terminal', font: 'mono', appFont: 'classic', buttonStyle: 'smooth' },
+  Petal: { theme: 'rose', mark: 'adaptive', font: 'rounded', appFont: 'dm', buttonStyle: 'smooth' },
+  Original: { theme: 'dark', mark: 'adaptive', font: 'classic', appFont: 'classic', buttonStyle: 'regular' },
   Winter: { theme: 'christmas', mark: 'winter', font: 'hand', appFont: 'dm', buttonStyle: 'smooth' }
 };
 
@@ -70,9 +70,9 @@ export function Presets({ winter }: { winter: boolean }) {
               s.set({ ...preset, beforeWinter });
               tellDoorLook();
             }}>
-              <span className="preset-art" aria-hidden="true" style={{fontFamily: `var(--font-${preset.font})`}}>
+              <span className="preset-art" data-sample={preset.theme} aria-hidden="true" style={{fontFamily: `var(--font-${preset.font})`}}>
                 {preset.mark === 'adaptive' ? <i className="sample-mark" /> : <img src={icon(preset.mark)} alt="" />}
-                <span>247</span>
+                <span>2<b>4</b>7</span>
               </span>
               <span>{name}</span>
             </button>

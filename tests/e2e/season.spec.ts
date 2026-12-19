@@ -578,8 +578,17 @@ test.describe('the Christmas look, a winter night: its words, its controls and i
           if (Math.min(offPage, knob) < 3) bad.push(`${(el.textContent ?? '').trim().slice(0, 30)}: track ${offPage.toFixed(2)}, knob ${knob.toFixed(2)}`);
           continue;
         }
-        // a wash under a word is no edge
-        if (!edged && byFill < 1.5) continue;
+        // For an unboxed button the icon or label is the control.
+        // Measure that ink instead of counting only filled keys.
+        if (!edged && byFill < 1.5) {
+          if (el.tagName !== 'BUTTON') continue;
+          const icon = el.querySelector('[data-sign]') ?? el;
+          const ink = parse(getComputedStyle(icon).color);
+          const contrast = ratio(mix(ink, own), own);
+          measured++;
+          if (contrast < 3) bad.push(`${el.getAttribute('aria-label') ?? el.textContent}: glyph ${contrast.toFixed(2)}`);
+          continue;
+        }
         measured++;
         const best = Math.max(byBorder, byFill);
         if (best < 3) bad.push(`${(el.getAttribute('aria-label') ?? el.textContent ?? el.tagName).trim().slice(0, 30)}: ${best.toFixed(2)}`);
