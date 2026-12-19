@@ -30,7 +30,9 @@ change it. It is frozen: it is meant to be HoDoKu, not to be improved.
 **Step 3 started on 19 December 2026**, on the owner's go-ahead (branch
 `claude/hodoku-step3`): the app's level and number come from this rater,
 under HoDoKu's name, one rating for everyone, with no setting for it; hints,
-Steps, Scan and practice stay on sudokUI's engine. The owner's reasons
+Steps, Scan and practice stay on sudokUI's engine, and since part 3.76 the
+hints and Steps take HoDoKu's techniques first unless the player chooses
+all of sudokUI's ([engines.md](engines.md)). The owner's reasons
 (18 December): HoDoKu's rating is a standard serious players can check
 against HoDoKu itself; it is frozen, so a better engine no longer moves a
 puzzle's level, and a "Hard" stays a "Hard" as the user base grows; and
@@ -555,11 +557,11 @@ puzzles.
 | 3.1 | What changes for the stored puzzles if they take the rater's level and score (`scripts/hodoku-rater-impact.ts`) | done, 19 December |
 | 3.2 | The owner's decisions on the dailies, advent door 24, the seeds and the practice puzzles (below) | decided, 19 December |
 | 3.3 | The rater in the generator and the worker: an early stop once a puzzle is past the level asked for (it changes no rating), the generator's aim and picks by the rater's level and score, its speed measured; the pools re-keyed | done, 19 December (below) |
-| 3.4 | The stored puzzles re-rated as decided (dailies, advent, seeds, practice), their tests | to do |
+| 3.4 | The stored puzzles re-rated as decided (dailies, advent, seeds, practice), their tests | done, 19 December (below) |
 | 3.5 | Imported and pasted puzzles rated by the rater in the worker | done with 3.3: Load, Import's figure before loading, the rating page |
 | 3.6 | The header: HoDoKu's level and score, named as HoDoKu's; a tap shows where sudokUI's path is easier than HoDoKu's; five languages; docs/architecture.md | decided on the evening of 19 December 2026 (below): one number, HoDoKu's; the rating page's crux is HoDoKu's (3.75); the tap on the rating comes after 1.2.0 |
 | 3.75 | The owner's ask of 19 December 2026: the words say the rating is HoDoKu's, that it does not always match sudokUI's steps, and that sudokUI's own rating will come; links shared before the switch still work | done (below) |
-| 3.76 | A setting for hints and Steps: HoDoKu's techniques (the default) or all of sudokUI's; the rating unchanged (the owner's decisions of 19 December 2026, evening, below) | to do |
+| 3.76 | A setting for hints and Steps: HoDoKu's techniques first (the default) or all of sudokUI's; the rating unchanged (the owner's decisions of 19 December 2026, evening, below) | done, 19 December (below); docs/engines.md explains it |
 | 3.7 | Saved games and solve-time stats: games keep the rating they were started with; the stats by pick go on | done: a game begun before keeps its figure (tests/e2e/linksAcrossRating.spec.ts); a record stays under the level it was won at |
 | 3.8 | Check, merge, live check | on hold until the work decided on the evening of 19 December 2026 (below) is done and the owner says to merge; before Christmas is fine |
 | 3.9 | Release 1.2.0 (the owner's call, 19 December 2026): `package.json` and `package-lock.json` to 1.2.0 (the version Settings shows and clients report to the admin view); an annotated tag `v1.2.0` on the merge commit; a GitHub release with notes on everything since 1.1.0 (German and French): the engine's new finders of step 1, the rating the same for every player, HoDoKu's rating. 1.1.0 was never tagged. The Android app wraps the site (a trusted web activity), so it takes 1.2.0 with no new Play build | on hold, with 3.8 |
@@ -978,3 +980,80 @@ first, as always. Public texts never speak badly of HoDoKu.
   ships.
 - The crux comparison becomes a test with floors, so a change to
   sudokUI's engine that pulls the default path away from HoDoKu's fails.
+
+### 3.76: the setting for hints and Steps, as decided (19 December 2026)
+
+Built as the owner decided that evening; [engines.md](engines.md) explains
+the whole of it for a reader new to it, and docs/architecture.md says
+which parts of the app follow the setting.
+
+- **The setting.** Settings, Engine and Hints: "Hints and Steps use",
+  "HoDoKu's techniques first" (the default) or "All of sudokUI's
+  techniques" (`settings.hintTechniques`, `'hodoku'` or `'all'`), beside
+  the uniqueness setting, which works with either. The rating does not
+  change with it; its hint says so.
+- **The order.** With HoDoKu's techniques first, the hints and Steps try
+  the techniques HoDoKu's rating uses, then sudokUI's own, each in the
+  solver's order (`HODOKU_FIRST_ORDER`, src/engine/hintOrders.ts). Both
+  orders run the same finders in the same relative order, so a hint parts
+  from the full engine's only where one of sudokUI's own would have come
+  first. X-Cycles is left among sudokUI's own there, though Theory labels
+  it HoDoKu's too (HoDoKu finds every X-Cycle as a Nice Loop): taken
+  among HoDoKu's, the crux agreed less (on the Extreme puzzles 94.6%
+  rather than 96.9%).
+- **The offer.** Where a hint with HoDoKu's techniques passes over one of
+  sudokUI's own that sees a step earlier in the solver's order, the hint
+  says "sudokUI also sees a step with {name} here." and "Show it", which
+  shows that step in its place. It is not called easier. Only the own
+  finders before the hint's are asked, so the offer costs little.
+- **What keeps the full engine.** Practice, Scan, why-not proofs, the
+  credit of a move (`justify`), generation, the pools, the stored puzzles
+  and Learn's frequencies: every caller of `hintOrder` was checked. A
+  player's valid 3D Medusa move still counts (tests/hintTechniques.test.ts).
+- **The techniques beside the rating** come from HoDoKu's path, like the
+  rating: the share and challenge texts (`hodokuTechs`), and the dailies'
+  `techs` in src/content/dailies.json, which `scripts/build-dailies.ts`
+  now names from HoDoKu's path (82 days changed their techniques; no
+  puzzle and no figure changed).
+- **A hint report** carries the setting and where the step came from
+  (docs/online-goals.md, Feedback).
+- **Theory and Practice** label each technique "HoDoKu" where HoDoKu's
+  rating uses it (dimmed, and read out as off by default, where HoDoKu
+  has it but leaves it off) and "sudokUI" on every one
+  (`src/ui/EngineChips.tsx`). The labels rank neither engine.
+
+**The owner's table, reproduced.** `scripts/hint-crux-agreement.ts`
+measures it on the held-out batch (`tests/fixtures/hodoku-batch-2026-12-18-10k.json`,
+the `generated:<level>` puzzles fit for their level) and the 451 dailies:
+the crux of each path (its priciest step's technique, the first of them,
+with AIC counted as Nice Loop and sudokUI's four forcing chains as Forcing
+Chain), and, from the middle of a game, how often each path's hint is of
+the kind HoDoKu takes there (every position along HoDoKu's own path where
+HoDoKu takes more than a single, with HoDoKu's candidates):
+
+| Group | Puzzles | full (before) | HoDoKu's only | HoDoKu's first | Mid-game hints: full | only | first |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hard | 1,088 | 77.8% | 99.5% | 99.5% | 90.7% | 99.4% | 99.4% |
+| Unfair | 1,103 | 43.2% | 99.1% | 99.1% | 81.5% | 99.7% | 99.7% |
+| Extreme | 1,086 | 63.7% | 96.9% | 96.9% | 77.9% | 98.8% | 98.8% |
+| Dailies | 451 | 88.7% | 100% | 100% | 93.5% | 99.9% | 99.9% |
+
+5,931 puzzles rated, 151 of the batch's left out as not fit for their
+level. "HoDoKu's first" and "HoDoKu's only" agree on every puzzle: on
+none of them did HoDoKu's techniques find nothing, so sudokUI's own never
+had to step in. What is left over is the choice within a technique (HoDoKu
+collects every instance and takes the one that removes most; sudokUI's
+finders take the first they find), not the order of techniques.
+
+```bash
+npx vite-node scripts/hint-crux-agreement.ts            # the whole batch and the dailies
+npx vite-node scripts/hint-crux-agreement.ts --sample 200
+```
+
+**Drift fails a test.** `tests/hintCrux.test.ts` measures a fixed sample
+with the same code (`scripts/cruxAgreement.ts`): the first 150 dailies,
+whose crux with HoDoKu's techniques first must be HoDoKu's on every one,
+with mid-game hints 98% or more; and every 25th Unfair or Extreme puzzle
+of the held-out batch, grouped by HoDoKu's level, at 95% or more for the
+crux and 98% or more mid-game. In both the full engine must stay plainly
+lower, so the test would notice the two orders becoming one.

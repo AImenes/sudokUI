@@ -52,6 +52,32 @@ filters a level's game must pass and the crux; `hodokuFigure` is the
 figure alone (Load, Import, the rating page). It is the one module of the
 app that reads the rater.
 
+**Hints and Steps: which techniques** ([hintOrders.ts](../src/engine/hintOrders.ts),
+from 19 December 2026; [engines.md](engines.md) explains it in full). The
+setting "Hints and Steps use" (`settings.hintTechniques`) is HoDoKu's
+techniques first (`'hodoku'`, the default) or all of sudokUI's (`'all'`).
+`stepsOrder(techniques, useUniqueness, practice)` gives the order: with
+HoDoKu's first, the techniques HoDoKu's rating uses (`HODOKU_TECHS`,
+published.ts), then sudokUI's own, each in the solver's order
+(`HODOKU_FIRST_ORDER`); with all, or in a practice puzzle, `hintOrder`,
+the solver's own. Both run the same finders in the same relative order,
+so they part only where one of sudokUI's own techniques would come first.
+What follows the setting: the Hint button (`requestHint`), the Steps
+panel, a jump to a step (`jumpToStep`). Where a hint from HoDoKu's
+techniques passes over one of sudokUI's own that sees a step earlier in
+the solver's order, the hint offers it ("sudokUI also sees a step with
+{name} here", `hintAlso`, `showAlso`), asking only the own finders before
+the hint's. What does not: practice, Scan, why-not proofs and the credit
+of a move (`justify`), generation, the pools, the stored puzzles and
+Learn's frequencies, all on `hintOrder`, so a player's valid Medusa move
+still counts. The techniques named beside the rating (the share and
+challenge texts, the dailies) come from HoDoKu's own path
+(`hodokuTechs`), like the rating. A hint report records the setting and
+where the step came from (online-goals.md, Feedback).
+`tests/hintTechniques.test.ts` holds the wiring, and
+`tests/hintCrux.test.ts` floors how often the default path's crux is
+HoDoKu's, so a change to the engine that pulls it away fails.
+
 **Generator** ([generator.ts](../src/engine/generator.ts)). Random full grid
 → dig holes (optionally symmetrically) while the solution stays unique, so
 the result is minimal (as pairs, with symmetry) → rate (the published rating). `generateFor` retries until a puzzle hits a

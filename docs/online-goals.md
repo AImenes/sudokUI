@@ -575,10 +575,16 @@ GitHub account:
   closed format and e-mails the report through Cloudflare Email Routing
   from feedback@sudokui.app to the owner's inbox (the `FEEDBACK_TO`
   secret). Nothing is stored. A hint report carries the hint's line of
-  notation, the uniqueness and marks settings, whether the app found the
-  step agrees with the solution, and, with the player's tick, the board as
-  a position link: a wrong hint teaches something false, so these are the
-  reports worth most. Robots: a hidden field, a two-second floor, five per
+  notation, the uniqueness and marks settings, the techniques the hints
+  use ("HoDoKu's techniques first" or "All of sudokUI's techniques",
+  `techniques`: `hodoku` or `all`, from 19 December 2026) and where the
+  step came from (`source`: the Hint button, a practice puzzle's hint,
+  the offer of sudokUI's own technique, Scan or a why-not proof),
+  whether the app found the step agrees with the solution, and, with the
+  player's tick, the board as a position link: a wrong hint teaches
+  something false, so these are the reports worth most. An app from
+  before 19 December sends neither of the two new fields; the worker
+  takes the report without them and the e-mail says so. Robots: a hidden field, a two-second floor, five per
   address in ten minutes and thirty an hour per isolate; no third-party
   script, no cookie.
 - **feedback@sudokui.app** forwards to the same inbox, and the crash

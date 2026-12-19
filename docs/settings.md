@@ -5,7 +5,8 @@ random list of stuff. Sort them into more logical parts." The dialog
 (`SettingsDialog`, `src/ui/SettingsInfo.tsx`) had the language choice, one
 long "Appearance" list of unrelated rows, and then Assist, Practice,
 Candidates, Daily puzzle and Counting plays. It now has eight parts, in
-the owner's order, with the rows in the owner's order:
+the owner's order, with the rows in the owner's order (as regrouped on 19
+December 2026, below):
 
 | Part | Rows |
 | --- | --- |
@@ -14,20 +15,63 @@ the owner's order, with the rows in the owner's order:
 | Highlights | Highlight row, column and box; Highlight matching digits; Frame highlighted pencil marks; Highlight cells with two candidates; Tint digits by value, and Tint strength while it is on; Show conflicts |
 | Pencil marks | Corner marks keep their place; Candidates go in; Keep candidates when Auto is switched off |
 | Playing | Show timer; Hide difficulty while playing; Scroll by swiping over the board; Track two sets of cells, and The two colours while it is on |
-| Hints & practice | Ask before the first assist; Use uniqueness in hints; Jump to the technique |
-| Daily puzzle | Send my daily times automatically |
-| Privacy | Help count plays, including offline ones; Leave this device out of the counts; the link "What is sent, exactly" |
+| Engine and Hints | Hints and Steps use (HoDoKu's techniques first, or All of sudokUI's techniques); Use uniqueness in hints; Ask before the first assist |
+| Practice | Jump to the technique |
+| Data and Privacy | Send my daily times automatically; Help count plays, including offline ones; Leave this device out of the counts; the link "What is sent, exactly" |
 
 Nothing about a setting changed with the move: what it does, the key it is
 stored under, its label, its hint and when it shows. (Since the New game
 menu's change, new-game.md: "Hide difficulty while playing" also shows as
 on while the game on the board keeps its level secret by its own mark, a
 Surprise me game; switching it off there shows that game's level and
-rating and leaves the stored setting off. Its hint says so.) Privacy is what was
-"Counting plays". The headings are Språk, Utseende, Fremheving, Notater,
-Under spillet, Hint og øving, Dagens oppgave, Personvern and Idioma,
-Aspecto, Resaltado, Anotaciones, Durante la partida, Pistas y práctica,
-Sudoku del día, Privacidad.
+rating and leaves the stored setting off. Its hint says so.)
+
+## Engine and Hints, Practice, Data and Privacy (19 December 2026)
+
+The owner, on the evening of 19 December 2026: "We should make a section
+in settings called Engine and Hints, and put all of that stuff there. Let
+practice be its own section. Also remove the daily puzzle section and move
+the automatic sending of times into Privacy section and rename it to Data
+and Privacy."
+
+- **Engine and Hints** holds what decides the hints and Steps: the new
+  choice "Hints and Steps use" (docs/engines.md; docs/hodoku-rater.md,
+  part 3.76), the uniqueness setting beside it, since the two work
+  together, and "Ask before the first assist". The choice is a row of two
+  buttons stacked one under the other (`.segmented.choices`), since the
+  two labels do not fit side by side on a phone in German or French. It
+  is stored as `hintTechniques`, `'hodoku'` (the default) or `'all'`; a
+  player who never opens Settings gets HoDoKu's techniques first. Neither
+  row here changes the rating: the hints say so.
+- **Practice** keeps its one row, "Jump to the technique". Practice
+  always uses every technique sudokUI knows, whatever the choice above:
+  a practice puzzle is about a technique that may be sudokUI's own.
+- **Data and Privacy** is what was Privacy (and before that "Counting
+  plays"), with the daily's one row, "Send my daily times automatically",
+  moved in at the top. The "Daily puzzle" part is gone. What the row does
+  is unchanged: it sends the daily's time only. Sending the time of every
+  unassisted solve waits on the owner's approval of what is sent (docs/
+  hodoku-rater.md, "Later the same evening").
+
+The headings, in the dialog's order:
+
+| English | Norsk | Español | Deutsch | Français |
+| --- | --- | --- | --- | --- |
+| Language | Språk | Idioma | Sprache | Langue |
+| Look | Utseende | Aspecto | Aussehen | Apparence |
+| Highlights | Fremheving | Resaltado | Hervorhebungen | Surbrillance |
+| Pencil marks | Notater | Anotaciones | Notizen | Notes |
+| Playing | Under spillet | Durante la partida | Beim Spielen | En jeu |
+| Engine and Hints | Motor og hint | Motor y pistas | Engine und Hinweise | Moteur et indices |
+| Practice | Øving | Práctica | Üben | Entraînement |
+| Data and Privacy | Data og personvern | Datos y privacidad | Daten und Datenschutz | Données et confidentialité |
+
+The two choices read "HoDoKus teknikker først" and "Alle sudokUIs
+teknikker", "Primero las técnicas de HoDoKu" and "Todas las técnicas de
+sudokUI", "Zuerst die Techniken von HoDoKu" and "Alle Techniken von
+sudokUI", "D’abord les techniques de HoDoKu" and "Toutes les techniques de
+sudokUI". "Practice" carries a context (`Practice||a part of Settings`),
+since the same English word is a tab elsewhere.
 
 ## A part is a card
 
@@ -58,8 +102,10 @@ phone) go on to a second line where the card is narrower.
   (c8e9513) still there exactly once, and no other; the rows that show on
   a condition showing on it, right after the row they belong to; every row
   and heading inside a card, each card a group named by its own heading;
-  the privacy link last in Privacy; the headings in Norwegian and Spanish,
-  and the old ones gone from the tables.
+  the privacy link last in Data and Privacy, and that card last; the
+  headings in Norwegian and Spanish, and the old ones gone from the tables.
+- `tests/hintTechniques.test.ts`: the choice's default, and what each
+  choice gives the hints and Steps (docs/engines.md).
 - `tests/e2e/settingsGroups.spec.ts`: each card holds its heading and its
   rows, the cards one under another in order, 10 px or more apart; in the
   five looks and in Match device on a light and a dark device, the card's
