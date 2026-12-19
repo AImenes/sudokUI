@@ -260,10 +260,21 @@ html {
   max-width: 100%;
 }
 
-/* typefaces for the board: only ones already on the device, so nothing is
-   downloaded and the choice works offline. Each falls back gracefully.
-   The choice changes the board alone: menus, hints and explanations always
-   keep the face made for reading. */
+/* The installed app caches both faces. Keep system fonts as the defaults. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./fonts/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Bitter;
+  src: url('./fonts/bitter-digits.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
 :root {
   --font-classic: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-rounded: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito',
@@ -273,7 +284,10 @@ html {
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --font-hand: 'Noteworthy', 'Bradley Hand', 'Segoe Print', 'Ink Free', 'Chalkboard SE',
     'Comic Sans MS', casual, cursive;
+  --font-dm: 'DM Sans', var(--font-classic);
+  --font-bitter: Bitter, var(--font-serif);
   --font: var(--font-classic);
+  --app-font: var(--font-classic);
 
   /* the top bar's background, which the browser's bar and an installed
      app's status bar wear too (src/ui/theme.ts): the soft background, but
@@ -309,6 +323,15 @@ html {
   --tint-9: #c02a3c;
 }
 
+:root[data-app-font='dm'] {
+  --app-font: var(--font-dm);
+}
+:root[data-font='dm'] {
+  --font: var(--font-dm);
+}
+:root[data-font='bitter'] {
+  --font: var(--font-bitter);
+}
 :root[data-font='hand'] {
   --font: var(--font-hand);
 }
@@ -328,7 +351,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-classic);
+  font-family: var(--app-font);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -5596,6 +5619,34 @@ textarea {
   }
 }
 
+.build-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.build-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.build-links a:last-child:not(:only-child) {
+  font-family: var(--font-mono);
+}
+
+.build-links a:hover, .build-links a:focus-visible {
+  color: var(--text);
+}
+
 .version-note {
   color: var(--muted);
   font-size: 12px;
@@ -6680,6 +6731,43 @@ html:not([lang='en']) .copy-btn {
   width: 100%;
 }
 
+/* A real digit sample, with the name in normal interface text. Each row
+   wraps independently of the device fonts available to this browser. */
+.font-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
+  gap: 6px;
+}
+
+.font-options button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  gap: 3px;
+  padding: 7px 3px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
+  border-radius: 9px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.font-options button span {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.font-options button[aria-pressed='true'] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 700;
+  color: var(--text);
+}
+
 /* two choices too long to stand side by side in every language (Hints and
    Steps use): one to a line, the words wrapping where they must, at every
    width (SettingsInfo.tsx) */
@@ -6790,77 +6878,74 @@ kbd {
   font-size: 12px;
 }
 
+/* A single quiet line under the controls. Leave the board's height alone. */
 .app-footer {
-  text-align: center;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding: 0 4px 8px;
   color: var(--muted);
-  padding: 4px 0 8px;
-  /* if a line ever has to wrap, split it evenly: no lone last word */
-  text-wrap: balance;
-  /* the pairs below go by the footer's own width */
-  container-type: inline-size;
 }
 
-/* the links go in pairs, and a pair wraps as one: where the four of a
-   line do not all fit (the desktop's 300 px column, a phone), each pair
-   takes a line of its own and the dot between the pairs goes, so no line
-   starts or ends with a dot. Every pair fits 300 px, the narrowest the
-   column gets, in each language, in DejaVu Sans too (291 px at most, in
-   Norwegian); a whole line fits from 400 px in English (392 px at most)
-   and from 520 px in Norwegian and Spanish (484 px) */
-.footer-pair {
-  display: inline-block;
+.app-footer .dedication {
+  margin: 0 0 0 auto;
 }
 
-@container (max-width: 519.98px) {
-  html:not([lang='en']) .footer-pair {
-    display: block;
-  }
-
-  html:not([lang='en']) .footer-sep {
-    display: none;
-  }
+.project-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+  margin-bottom: 12px;
 }
 
-@container (max-width: 399.98px) {
-  .footer-pair {
-    display: block;
-  }
-
-  .footer-sep {
-    display: none;
-  }
-}
-
-.app-footer a {
-  white-space: nowrap;
-}
-
-/* narrower than a pair (a 320 px phone at 200%, 160 px), a link wraps at
-   its spaces and hyphens rather than run past the footer's edge:
-   "HoDoKu-" over "vanskelighetsgrad", "Open source" over "on GitHub",
-   each word whole */
-@container (max-width: 199.98px) {
-  .app-footer a {
-    white-space: normal;
-  }
-}
-
-.app-footer a {
-  color: var(--accent-text);
+.project-links > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding: 5px;
+  font-size: 13px;
+  text-align: left;
   text-decoration: none;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  cursor: pointer;
 }
 
-.app-footer a:hover {
-  text-decoration: underline;
+.project-links svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.project-links > :hover, .project-links > :focus-visible {
+  background: var(--bg-soft);
+}
+
+@media (max-width: 310px) {
+  .project-links { grid-template-columns: minmax(0, 1fr); }
+}
+
+.settings-dialog .dialog-note a {
+  color: var(--text);
+  text-underline-offset: 3px;
 }
 
 .dialog-note a {
   color: var(--accent-text);
 }
 
-/* a button that reads as a link: "Send feedback" in the footer and in the
-   Info dialog's sentence */
+/* Inline feedback button in the Info dialog. */
 .link-button {
   background: none;
   border: 0;
@@ -6953,24 +7038,16 @@ kbd {
   cursor: pointer;
 }
 
-.footer-learn {
-  font-size: 13px;
-  margin-bottom: 6px;
-}
-
-/* the call for testers of the app from Google Play, until 1 March 2027
-   (src/ui/testersNote.tsx): the footer's small print, first, with a
-   hairline under it to keep it apart from the links that are always there */
+/* Android browser tabs only, until March 2027. */
 .testers-note {
-  margin: 0 auto 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--edge, rgba(128, 128, 160, 0.25));
-  max-width: 36em;
+  margin: 12px 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
-
-/* its link sits inside a sentence, so it is underlined, not told apart by
-   colour alone (as .dialog-note .link-button) */
-.app-footer .testers-note a {
+.testers-note a {
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
 }

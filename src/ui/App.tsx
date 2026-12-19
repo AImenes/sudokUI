@@ -39,7 +39,6 @@ import {
 } from './Dialogs';
 import { readClipboard } from './send';
 import { SettingsDialog, InfoDialog, WhyDialog } from './SettingsInfo';
-import { WHY, WHY_URL } from '../content/why';
 import { ReportDialog } from './ReportDialog';
 import type { ReportKind } from './report';
 import type { Step } from '../engine/steps';
@@ -48,7 +47,7 @@ import { PracticeDialog } from './Practice';
 import { Modal } from './Dialogs';
 import type { LearnTarget } from './Learn';
 import { partOrStandIn } from './lazyPart';
-import { TestersNote } from './testersNote';
+import { BuildLinks } from './BuildLinks';
 import { LangNews } from './LangNews';
 
 type GuideProps = React.ComponentProps<typeof import('./Learn').LearnDialog>;
@@ -79,7 +78,6 @@ import { adventPath } from '../content/advent';
 import { AdventDialog } from './Advent';
 import { useDailyStats } from '../state/dailyStats';
 import { useTelemetry } from '../state/telemetry';
-import { RATING_URL, PRIVACY_URL } from '../content/staticRoutes';
 import { BRAND } from './brand';
 import { shortcutKey, followKeyFocus } from './shortcutKeys';
 
@@ -543,7 +541,7 @@ export default function App() {
   const givenCount = useGame((s) =>
     s.custom ? s.cells.filter((c) => c.value > 0).length : 0
   );
-  const { font, toggleTheme, showTimer, showPoodle, hideMarks, lang } = useSettings();
+  const { font, appFont, toggleTheme, showTimer, showPoodle, hideMarks, lang } = useSettings();
   // the difficulty is hidden by the setting, or for this game by its own mark (Surprise me: gameStore.ts, ratingHidden)
   const hideRating = useRatingHidden();
   // the player's own setting, apart from a game's own mark (Surprise me)
@@ -634,13 +632,6 @@ export default function App() {
     setLearnTarget(target);
     setDialog('learn');
   };
-  // footer links are real URLs (crawlable, and they open the static page in
-  // a new tab on a modified click); a plain click opens the in-app dialog
-  const learnLink = (target: LearnTarget) => (e: React.MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    openLearn(target);
-  };
   const restart = useGame((s) => s.restart);
   const [victoryDismissed, setVictoryDismissed] = useState(false);
   const [customError, setCustomError] = useState<string | null>(null);
@@ -667,9 +658,10 @@ export default function App() {
   const shown = useShownTheme();
   useLayoutEffect(() => applyTheme(shown), [shown]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.font = font;
-  }, [font]);
+    document.documentElement.dataset.appFont = appFont;
+  }, [font, appFont]);
 
   // boot: a link of the app's own opens first (src/ui/links.ts): #s=
   // carries a full position (entries, marks, colours), /p/<puzzle> and #p=
@@ -1284,7 +1276,7 @@ export default function App() {
       >
         <header className="topbar">
           <div className="brand">
-            {/* the tile is a picture of the name beside it: a screen reader
+            {/* the Split S is decorative: a screen reader
                 hears the name once, "sudokUI", as on the static pages */}
             <span className="brand-mark" aria-hidden="true">{BRAND[1]}</span>
             <h1>
@@ -1615,59 +1607,7 @@ export default function App() {
               </div>
             )}
             <footer className="app-footer" inert={resting ? '' : undefined}>
-              {/* until 1 March 2027, in a browser tab on Android only (src/ui/testersNote.tsx) */}
-              <TestersNote />
-              {/* the static pages exist in every language: /learn/, /nb/learn/, /es/learn/ */}
-              {/* the links go in pairs: a line too narrow for all of them
-                  takes a pair a line, with no dot left at a line's end
-                  (styles.css, .footer-pair) */}
-              <nav className="footer-learn" aria-label={t('Learn sudoku')}>
-                <span className="footer-pair">
-                  <span>{t('Learn:')} </span>
-                  <a href={`${langRoot(t.lang)}learn/`} onClick={learnLink({ tab: 'techniques' })}>
-                    {t('Techniques')}
-                  </a>
-                  <span aria-hidden="true"> · </span>
-                  <a href={`${langRoot(t.lang)}learn/intuition/`} onClick={learnLink({ tab: 'intuition' })}>
-                    {t('Intuition')}
-                  </a>
-                </span>
-                <span className="footer-sep" aria-hidden="true"> · </span>
-                <span className="footer-pair">
-                  <a href={`${langRoot(t.lang)}learn/glossary/`} onClick={learnLink({ tab: 'glossary' })}>
-                    {t('Glossary')}
-                  </a>
-                  <span aria-hidden="true"> · </span>
-                  <a href={`${langRoot(t.lang)}${RATING_URL.slice(1)}`} onClick={learnLink({ tab: 'rating' })}>
-                    {t('HoDoKu rating')}
-                  </a>
-                </span>
-              </nav>
-              <span className="footer-pair">
-                <a href="https://github.com/AImenes/sudokUI" target="_blank" rel="noreferrer">
-                  {t('Open source on GitHub')}
-                </a>
-                <span aria-hidden="true"> · </span>
-                <button className="link-button" onClick={() => setReport({ kind: 'problem' })}>
-                  {t('Send feedback')}
-                </button>
-              </span>
-              <span className="footer-sep" aria-hidden="true"> · </span>
-              <span className="footer-pair">
-                {/* what the app sends, exactly: a static page in the app's language */}
-                <a href={`${langRoot(t.lang)}${PRIVACY_URL.slice(1)}`}>{t('Privacy')}</a>
-                <span aria-hidden="true"> · </span>
-                {/* what sudokUI is for: a static page for search engines, the same words as a dialog here */}
-                <a
-                  href={`${langRoot(t.lang)}${WHY_URL.slice(1)}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setDialog('why');
-                  }}
-                >
-                  {WHY[t.lang].name}
-                </a>
-              </span>
+              <BuildLinks />
               <span className="dedication">{t('for thth ♥')}</span>
             </footer>
           </aside>
@@ -1784,7 +1724,16 @@ export default function App() {
             }}
           />
         )}
-        {dialog === 'settings' && <SettingsDialog onClose={() => setDialog('none')} />}
+        {dialog === 'settings' && (
+          <SettingsDialog
+            onClose={() => setDialog('none')}
+            onWhy={() => setDialog('why')}
+            onFeedback={() => {
+              setDialog('none');
+              setReport({ kind: 'problem' });
+            }}
+          />
+        )}
         {dialog === 'info' && (
           <InfoDialog
             onClose={() => setDialog('none')}

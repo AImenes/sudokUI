@@ -125,8 +125,9 @@ export function seasonTheme(s: ThemeState, today: string): Partial<ThemeState> |
   return back;
 }
 
-/** typefaces already on the device: nothing to download, works offline */
-export type Font = 'classic' | 'rounded' | 'serif' | 'mono' | 'hand';
+/** Five system stacks and two self-hosted families, all available offline. */
+export type Font = 'classic' | 'rounded' | 'serif' | 'mono' | 'hand' | 'dm' | 'bitter';
+export type AppFont = 'classic' | 'dm';
 
 /** the app's language: the interface, the hints and every other sentence the
  *  engine writes, and the Learn section (docs/translations.md) */
@@ -156,9 +157,9 @@ interface Settings extends ThemeState {
   /** the theme chosen: dark, daylight, rosé, forest, Christmas in its
    *  season, or the device's light or dark (shownTheme gives the look) */
   theme: ThemeChoice;
-  /** typeface of the board (digits and pencil marks); all other text
-   *  keeps the face made for reading */
+  /** Keep the original board preference independent of interface type. */
   font: Font;
+  appFont: AppFont;
   /** tint the row/column/box of a single selected cell */
   highlightPeers: boolean;
   /** tint all cells holding the same digit as the selection */
@@ -289,6 +290,7 @@ export const useSettings = create<Settings>()(
       themeAutoYear: null,
       themeSeason: null,
       font: 'classic',
+      appFont: 'classic',
       highlightPeers: true,
       highlightSameDigit: true,
       showConflicts: true,

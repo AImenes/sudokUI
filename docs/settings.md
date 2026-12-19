@@ -11,7 +11,7 @@ December 2026, below):
 | Part | Rows |
 | --- | --- |
 | Language | the language choice |
-| Look | Theme, Doors wear the Christmas look (in its season, or with a door on the board), Board typeface, Nutella the poodle, Celebrate a solved puzzle |
+| Look | Theme, Doors wear the Christmas look (in its season, or with a door on the board), Board typeface, App typeface, Nutella the poodle, Celebrate a solved puzzle |
 | Highlights | Highlight row, column and box; Highlight matching digits, and under it, indented as a part of it, Frame highlighted pencil marks (which a long press on a digit uses too, highlighting.md); Highlight cells with two candidates; Tint digits by value, and Tint strength while it is on; Show conflicts |
 | Pencil marks | Corner marks (3×3, Corners first or Two rows; until 19 December 2026 the switch Corner marks keep their place, pencil-marks.md); Candidates go in; Keep candidates when Auto is switched off |
 | Playing | Show timer; Hide difficulty while playing; Scroll by swiping over the board; Track two sets of cells, and The two colours while it is on |
@@ -25,6 +25,24 @@ menu's change, new-game.md: "Hide difficulty while playing" also shows as
 on while the game on the board keeps its level secret by its own mark, a
 Surprise me game; switching it off there shows that game's level and
 rating and leaves the stored setting off. Its hint says so.)
+
+## Independent typefaces and project links
+
+The board keeps its existing `font` preference. DM Sans and Bitter are
+available alongside the five system choices. The separate `appFont` key
+controls the interface, with Classic as the fallback on old saves. Both
+[local typefaces](../src/ui/fonts/) work offline. The logo uses its own
+lettering regardless of the player's choices.
+
+Settings opens with Send feedback, GitHub Issues (public), Privacy and
+Why sudokUI. The Android tester invitation still follows its existing
+eligibility and expiry rules. Find it near the end of Settings.
+
+The release and the short commit are together in Settings and at the
+left below the playing controls. Each points to its own source on GitHub.
+An offline install keeps the revision it was built from. A build without
+Git or CI metadata shows only the version. The dedication stays at the
+right. The Learn button and its keyboard shortcut still open the guides.
 
 ## Engine and Hints, Practice, Data and Privacy (19 December 2026)
 

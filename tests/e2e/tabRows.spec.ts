@@ -285,7 +285,8 @@ test('the guide slow to arrive: a Right on Practice still ends with the focus on
 });
 
 test('Why sudokUI?: its two tabs answer to the same keys, side by side and stacked on a zoomed phone', async ({ page }) => {
-  await page.locator('footer.app-footer a', { hasText: 'Why sudokUI?' }).click();
+  await page.locator('.gear').click();
+  await page.locator('.project-links a', { hasText: 'Why sudokUI?' }).click();
   const dialog = page.getByRole('dialog', { name: 'Why sudokUI?' });
   const row = dialog.getByRole('tablist', { name: 'Why sudokUI?' });
   const names = ['Why sudokUI?', 'YouTubers'];

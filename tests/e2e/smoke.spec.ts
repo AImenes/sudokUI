@@ -3254,10 +3254,11 @@ test.describe('counting plays', () => {
     await expect(settings.getByRole('switch', { name: 'Help count plays, including offline ones' })).toBeDisabled();
   });
 
-  test('the privacy page exists in three languages, and the footer links to it', async ({ page }) => {
+  test('the privacy page exists in three languages, and Settings links to it', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await open(page);
-    await expect(page.locator('.app-footer a', { hasText: 'Privacy' })).toHaveAttribute('href', '/privacy/');
+    await page.locator('.gear').click();
+    await expect(page.locator('.project-links a', { hasText: 'Privacy' })).toHaveAttribute('href', '/privacy/');
     for (const [path, h1] of [
       ['/privacy/', 'What sudokUI sends, and what it keeps'],
       ['/nb/privacy/', 'Hva sudokUI sender, og hva appen beholder'],
@@ -3793,9 +3794,10 @@ test.describe('Match device', () => {
 });
 
 test.describe('Why sudokUI?', () => {
-  test('the footer links the page search engines read, and in the app opens the same words', async ({ page }) => {
+  test('Settings links the page search engines read, and in the app opens the same words', async ({ page }) => {
     await open(page);
-    const link = page.locator('footer.app-footer a', { hasText: 'Why sudokUI?' });
+    await page.locator('.gear').click();
+    const link = page.locator('.project-links a', { hasText: 'Why sudokUI?' });
     await expect(link).toHaveAttribute('href', '/why/');
     await link.click();
     const dialog = page.getByRole('dialog', { name: 'Why sudokUI?' });
@@ -3990,9 +3992,10 @@ test.describe('feedback', () => {
     return { body: JSON.parse(request.postData() ?? '{}'), status: response.status() };
   };
 
-  test('the footer opens it; a report goes with the board and the browser, and the route takes it', async ({ page }) => {
+  test('Settings opens it; a report goes with the board and the browser, and the route takes it', async ({ page }) => {
     await openEasy(page);
-    await page.locator('.app-footer').getByRole('button', { name: 'Send feedback' }).click();
+    await page.locator('.gear').click();
+    await page.locator('.project-links').getByRole('button', { name: 'Send feedback' }).click();
     const dialog = dialogOf(page, 'Send feedback');
     await expect(dialog).toContainText('Anders Imenes');
     const send = dialog.getByRole('button', { name: 'Send', exact: true });
@@ -4027,7 +4030,8 @@ test.describe('feedback', () => {
 
   test('without the ticks, a report carries neither the board nor the browser', async ({ page }) => {
     await openEasy(page);
-    await page.locator('.app-footer').getByRole('button', { name: 'Send feedback' }).click();
+    await page.locator('.gear').click();
+    await page.locator('.project-links').getByRole('button', { name: 'Send feedback' }).click();
     const dialog = dialogOf(page, 'Send feedback');
     await dialog.getByRole('radio', { name: 'An idea' }).check();
     await dialog.getByRole('textbox').first().fill('A daily for each band, please.');
@@ -4066,7 +4070,8 @@ test.describe('feedback', () => {
   test('when the route cannot take it, the letter and GitHub are offered, with the report in the letter', async ({ page }) => {
     await page.route('**/api/feedback', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"unavailable"}' }));
     await openEasy(page);
-    await page.locator('.app-footer').getByRole('button', { name: 'Send feedback' }).click();
+    await page.locator('.gear').click();
+    await page.locator('.project-links').getByRole('button', { name: 'Send feedback' }).click();
     const dialog = dialogOf(page, 'Send feedback');
     await dialog.getByRole('textbox').first().fill('The board froze.');
     await dialog.getByRole('button', { name: 'Send', exact: true }).click();
@@ -4085,7 +4090,8 @@ test.describe('feedback', () => {
       return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await openEasy(page);
-    await page.locator('.app-footer').getByRole('button', { name: 'Send feedback' }).click();
+    await page.locator('.gear').click();
+    await page.locator('.project-links').getByRole('button', { name: 'Send feedback' }).click();
     const dialog = dialogOf(page, 'Send feedback');
     await dialog.getByRole('textbox').first().fill('The timer froze.');
     await dialog.getByRole('button', { name: 'Send', exact: true }).click();

@@ -1,12 +1,12 @@
 /**
- * A quiet line at the top of the footer asking for testers of sudokUI's
+ * A quiet line in Settings asking for testers of sudokUI's
  * app on Google Play (docs/play-store-plan.md): Google lets a new personal
  * developer account publish only after a closed test with at least 12
  * testers opted in for 14 days, and the test's tester list is a Google
  * Group that anyone may join (promo/play/testers.md).
  *
  * REMOVE THIS FILE when the app is in production on Google Play, with the
- * line in src/ui/App.tsx that shows it, its strings in
+ * line in src/ui/SettingsInfo.tsx that shows it, its strings in
  * src/content/locales/ui.nb.ts and ui.es.ts (tests/i18n.test.ts names
  * them once the source no longer asks for them), its rules in
  * src/ui/styles.css (.testers-note), the paragraph about it in
@@ -36,8 +36,7 @@
  * userAgentData platform, where the browser has one), where the page plays
  * (the marker in memory, and whether it runs as an installed app) and the
  * local date. None of it is sent or kept, and the line keeps nothing
- * either: it sits in the footer's small print, below the board and the
- * keys, never over them, so it has no button to put it away. The link
+ * either. It sits at the end of Settings. The link
  * is a plain link to Google Groups in a new tab, with no referrer, so
  * Google is not told which page sent the visitor, and a tap on it sends
  * nothing to sudokui.app. The privacy page says so.

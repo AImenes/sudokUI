@@ -458,7 +458,7 @@ describe('Surprise me keeps the level secret, for that game only', () => {
   const hideSwitch = () => {
     Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
     Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
-    const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {} }));
+    const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {}, onWhy: () => {}, onFeedback: () => {} }));
     const row = html.slice(html.indexOf('Hide difficulty while playing'));
     return /^.*?<button role="switch"[^>]*aria-checked="(true|false)"/.exec(row)![1] === 'true';
   };

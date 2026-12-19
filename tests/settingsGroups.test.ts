@@ -34,7 +34,7 @@ const NO_GAME = { ...useGame.getState() };
 /** the parts in their order, each with its rows in theirs: every row the dialog can show */
 const PARTS: [heading: string, rows: string[]][] = [
   ['Language', ['Language']],
-  ['Look', ['Theme', 'Doors wear the Christmas look', 'Board typeface', 'Nutella the poodle', 'Celebrate a solved puzzle']],
+  ['Look', ['Theme', 'Doors wear the Christmas look', 'Board typeface', 'App typeface', 'Nutella the poodle', 'Celebrate a solved puzzle']],
   [
     'Highlights',
     [
@@ -58,7 +58,7 @@ const PARTS: [heading: string, rows: string[]][] = [
 ];
 
 /** the rows added since main's dialog: the techniques hints and Steps take (19 December 2026) */
-const ADDED = ['Hints and Steps use'];
+const ADDED = ['Hints and Steps use', 'App typeface'];
 
 /**
  * Every row of the dialog on main before the sorting (c8e9513), in the
@@ -124,7 +124,7 @@ function dialog(today: [number, number, number], settings: Record<string, unknow
   Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
   useGame.setState({ ...NO_GAME, info: door ? ({ adventYear: 2026, adventDoor: 5 } as never) : null });
   Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
-  const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {} }));
+  const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {}, onWhy: () => {}, onFeedback: () => {} }));
   const [before, ...parts] = html.split('<div class="setting-card"');
   const cards = parts.map((part) => {
     const head = /^ role="group" aria-labelledby="([^"]+)"><h4 class="setting-group" id="([^"]+)">(.*?)<\/h4>/.exec(part);

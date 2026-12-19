@@ -8,15 +8,17 @@ import { useSettings, MarkLayer, Font } from '../state/settings';
 import type { HintTechniques } from '../engine/hintOrders';
 import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
 import { useGame } from '../state/gameStore';
-import { LANGS, useT, msg, rich, type Translator } from '../content/i18n';
+import { LANGS, useT, langRoot, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
+import { BuildLinks } from './BuildLinks';
+import { TestersNote } from './testersNote';
 import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
 import type { LearnTarget } from './Learn';
 import { BandTable } from './BandTable';
 import { RATING_SUMMARY } from '../content/rating';
 import { useLearnLocale } from './useLearnLocale';
 import { PRIVACY_URL } from '../content/staticRoutes';
-import { WHY } from '../content/why';
+import { WHY, WHY_URL } from '../content/why';
 import { YOUTUBERS, CREATORS, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
 import { PALETTE, colourName, renderMarks } from './Grid';
 import { useToday } from './useToday';
@@ -137,7 +139,14 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export function SettingsDialog({ onClose }: { onClose: () => void }) {
+// Family names are the same in every language. Both controls share DM Sans.
+const DM_SANS = 'DM Sans';
+
+export function SettingsDialog({ onClose, onWhy, onFeedback }: {
+  onClose: () => void;
+  onWhy: () => void;
+  onFeedback: () => void;
+}) {
   const s = useSettings();
   // the Christmas look can be chosen in its season, and is shown while it is the theme
   const christmas = lookAvailable(useToday()) || s.theme === 'christmas';
@@ -165,6 +174,28 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title={t('Settings')} onClose={onClose} className="settings-dialog">
+      <nav className="project-links" aria-label="sudokUI">
+        <button onClick={onFeedback}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2ZM8 9h8m-8 4h5" /></svg>
+          {t('Send feedback')}
+        </button>
+        <a href={`https://${REPO}/issues`} target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5M13 3h8v8m0-8L10 14" /></svg>
+          {t('GitHub Issues (public)')}
+        </a>
+        <a href={`${langRoot(t.lang)}${PRIVACY_URL.slice(1)}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 12l2 2 4-5" /></svg>
+          {t('Privacy')}
+        </a>
+        <a href={`${langRoot(t.lang)}${WHY_URL.slice(1)}`} onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          onWhy();
+        }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.3" /></svg>
+          {WHY[t.lang].name}
+        </a>
+      </nav>
       {/* the language choice is the whole of its card, so the card's heading
           is its label: the word is shown once, and names the group */}
       <Group title={t('Language')}>
@@ -246,24 +277,43 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             <span>{t('Board typeface')}</span>
             <small>{t('For the digits and pencil marks on the board')}</small>
           </div>
-          <div className="segmented">
+          <div className="font-options">
             {(
               [
                 ['classic', t('Classic')],
                 ['rounded', t('Rounded')],
                 ['serif', t('Serif')],
                 ['mono', t('Mono')],
-                ['hand', t('Hand')]
+                ['hand', t('Hand')],
+                ['dm', DM_SANS],
+                ['bitter', 'Bitter']
               ] as [Font, string][]
             ).map(([value, label]) => (
               <button
                 key={value}
-                className={s.font === value ? 'active' : ''}
                 aria-pressed={s.font === value}
-                style={{ fontFamily: `var(--font-${value})` }}
                 onClick={() => s.set({ font: value })}
               >
+                <span aria-hidden="true" style={{ fontFamily: `var(--font-${value})` }}>1478</span>
                 {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="setting-row stack choice-row" role="group" aria-label={t('App typeface')}>
+          <div className="setting-text">
+            <span>{t('App typeface')}</span>
+            <small>{t('For menus, hints and explanations')}</small>
+          </div>
+          <div className="font-options">
+            {(['classic', 'dm'] as const).map((value) => (
+              <button
+                key={value}
+                aria-pressed={s.appFont === value}
+                onClick={() => s.set({ appFont: value })}
+                style={{ fontFamily: `var(--font-${value})` }}
+              >
+                {value === 'classic' ? t('Classic') : DM_SANS}
               </button>
             ))}
           </div>
@@ -542,6 +592,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </a>
         </p>
       </Group>
+      <TestersNote />
+      <BuildLinks />
     </Modal>
   );
 }
@@ -595,7 +647,7 @@ type WhyTab = 'why' | 'youtubers';
 
 /**
  * Why sudokUI? (src/content/why.ts): what the app is for and promises, the
- * same copy the static page /why/ shows. Opened from the footer and the win
+ * same copy the static page /why/ shows. Opened from Settings and the win
  * screen, never on its own. Its second tab, YouTubers
  * (src/content/youtubers.ts), is the page /why/youtubers/: the tabs are
  * Learn's, the static pages have the same two

@@ -1,5 +1,5 @@
 /**
- * The footer's call for testers of the app from Google Play, on the
+ * The Settings invitation for testers of the app from Google Play, on the
  * production build (src/ui/testersNote.tsx): an Android phone in a browser
  * tab sees it, with a plain link to the testers' group on Google Groups
  * that opens in a new tab, tells Google nothing of the page and sends
@@ -17,7 +17,7 @@ import { test, expect, Page } from '@playwright/test';
 const TESTERS_GROUP = 'https://groups.google.com/g/sudokui-testers';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36';
-const NOTE = 'footer.app-footer .testers-note';
+const NOTE = '.settings-dialog .testers-note';
 /** noon on a day, as the clock reads it */
 const noon = (day: string) => new Date(`${day}T12:00:00`);
 
@@ -38,12 +38,15 @@ async function open(page: Page, path = '/', theme: 'dark' | 'light' = 'dark') {
   }, theme);
   await page.goto(`${path}#p=${EASY}`);
   await expect(page.locator('svg.board')).toBeVisible();
+  await expect(page.locator('footer.app-footer .testers-note')).toHaveCount(0);
+  await page.locator('.gear').click();
+  await expect(page.locator('.settings-dialog')).toBeVisible();
 }
 
 test.describe('an Android phone in a browser tab', () => {
   test.use({ viewport: { width: 412, height: 915 }, userAgent: ANDROID, hasTouch: true, isMobile: true });
 
-  test('sees the call in the footer, its link a plain one to the group in a new tab that tells Google nothing and sends nothing here', async ({ page, context }) => {
+  test('sees the call in Settings, its link a plain one to the group in a new tab that tells Google nothing and sends nothing here', async ({ page, context }) => {
     const sent = await lines(page);
     await page.clock.setFixedTime(noon('2026-12-08'));
     await open(page);
@@ -55,8 +58,7 @@ test.describe('an Android phone in a browser tab', () => {
     await expect(link).toHaveAttribute('href', TESTERS_GROUP);
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    // a line of the footer: the first, and nothing in it to press but the link
-    expect(await page.locator('footer.app-footer > *').first().getAttribute('class')).toBe('testers-note');
+    // The invitation has a single plain link.
     await expect(note.locator('a, button')).toHaveCount(1);
 
     // followed, it opens Google Groups in a tab of its own, with no referrer and no way back to this page
@@ -90,7 +92,9 @@ test.describe('an Android phone in a browser tab', () => {
     await page.clock.setFixedTime(noon('2027-03-01'));
     await page.reload();
     await expect(page.locator('svg.board')).toBeVisible();
-    await expect(page.locator('footer.app-footer')).toBeAttached();
+    await expect(page.locator('footer.app-footer .testers-note')).toHaveCount(0);
+    await page.locator('.gear').click();
+    await expect(page.locator('.settings-dialog')).toBeVisible();
     await expect(page.locator(NOTE)).toHaveCount(0);
   });
 
@@ -98,12 +102,14 @@ test.describe('an Android phone in a browser tab', () => {
     await page.clock.setFixedTime(noon('2026-12-08'));
     await open(page, '/?from=play');
     expect(page.url()).not.toContain('from=play');
-    await expect(page.locator('footer.app-footer')).toBeAttached();
+    await expect(page.locator('.settings-dialog')).toBeVisible();
     await expect(page.locator(NOTE)).toHaveCount(0);
     // the Norwegian home page with the marker, as a link opened in the app would come
     await page.goto('/nb/?from=play');
     await expect(page.locator('svg.board')).toBeVisible();
-    await expect(page.locator('footer.app-footer')).toBeAttached();
+    await expect(page.locator('footer.app-footer .testers-note')).toHaveCount(0);
+    await page.locator('.gear').click();
+    await expect(page.locator('.settings-dialog')).toBeVisible();
     await expect(page.locator(NOTE)).toHaveCount(0);
   });
 
@@ -115,7 +121,7 @@ test.describe('an Android phone in a browser tab', () => {
         query === '(display-mode: standalone)' ? Object.defineProperty(own(query), 'matches', { value: true }) : own(query);
     });
     await open(page);
-    await expect(page.locator('footer.app-footer')).toBeAttached();
+    await expect(page.locator('.settings-dialog')).toBeVisible();
     await expect(page.locator(NOTE)).toHaveCount(0);
   });
 });
@@ -131,26 +137,20 @@ for (const [name, use] of [
     test('never sees it', async ({ page }) => {
       await page.clock.setFixedTime(noon('2026-12-08'));
       await open(page);
-      await expect(page.locator('footer.app-footer')).toBeAttached();
+      await expect(page.locator('.settings-dialog')).toBeVisible();
       await expect(page.locator(NOTE)).toHaveCount(0);
     });
   });
 }
 
-/**
- * The line where it shows: inside the footer and on screen, the page not
- * scrolling sideways, its text and its link readable against the footer's
- * background, the link underlined (it sits inside a sentence, so it is not
- * told apart by colour alone), and the footer's dots where they were
- * without it. Gives the dots found at a line's end, which should be none.
- */
-async function expectNoteFits(page: Page, label: string): Promise<string[]> {
+/** The invitation and its link fit inside Settings and have readable contrast. */
+async function expectNoteFits(page: Page, label: string) {
   const note = page.locator(NOTE);
   await note.scrollIntoViewIfNeeded();
   await expect(note.locator('a')).toBeVisible();
   const fit = await page.evaluate((selector) => {
     const el = document.querySelector(selector)!;
-    const footer = document.querySelector('footer.app-footer')!.getBoundingClientRect();
+    const dialog = document.querySelector('.settings-dialog')!.getBoundingClientRect();
     const box = el.getBoundingClientRect();
     const parts = [el, ...el.querySelectorAll('*')].map((p) => p.getBoundingClientRect());
     /** WCAG's contrast of a colour against the first solid background behind the note */
@@ -171,7 +171,7 @@ async function expectNoteFits(page: Page, label: string): Promise<string[]> {
     };
     const link = el.querySelector('a')!;
     return {
-      inside: parts.every((p) => p.left >= footer.left - 0.5 && p.right <= footer.right + 0.5),
+      inside: parts.every((p) => p.left >= dialog.left - 0.5 && p.right <= dialog.right + 0.5),
       onScreen: box.left >= 0 && box.right <= window.innerWidth,
       pageWide: document.documentElement.scrollWidth <= window.innerWidth && document.querySelector('.layout')!.scrollWidth <= window.innerWidth,
       underlined: getComputedStyle(link).textDecorationLine.includes('underline'),
@@ -183,59 +183,19 @@ async function expectNoteFits(page: Page, label: string): Promise<string[]> {
   expect(fit, label).toMatchObject({ inside: true, onScreen: true, pageWide: true, underlined: true, found: true });
   expect(fit.text, `${label} text`).toBeGreaterThanOrEqual(4.5);
   expect(fit.link, `${label} link`).toBeGreaterThanOrEqual(4.5);
-  const stray = await page.evaluate((selector) => {
-    const strays = () => {
-      const bad: string[] = [];
-      const mid = (el: Element) => (el.getBoundingClientRect().top + el.getBoundingClientRect().bottom) / 2;
-      for (const dot of document.querySelectorAll<HTMLElement>('.app-footer [aria-hidden="true"]')) {
-        if (!dot.getClientRects().length || dot.textContent!.trim() !== '·') continue;
-        for (const side of [dot.previousElementSibling, dot.nextElementSibling]) {
-          if (!side) continue;
-          const r = side.getBoundingClientRect();
-          if (mid(dot) < r.top || mid(dot) > r.bottom) bad.push((side as HTMLElement).innerText.trim());
-        }
-      }
-      return bad;
-    };
+  // Showing this prompt never changes the playing surface underneath.
+  const layout = await page.evaluate((selector) => {
     const note = document.querySelector<HTMLElement>(selector)!;
-    const withLine = strays();
-    note.style.display = 'none';
-    const without = strays();
-    note.style.display = '';
-    return { withLine, without };
+    const parts = [...document.querySelectorAll('svg.board, .num-btn, .mode-btn, .edit-row > button, .assist-zone, .menu-row button')];
+    const boxes = () => parts.map((el) => el.getBoundingClientRect().toJSON());
+    const before = boxes();
+    note.hidden = true;
+    const after = boxes();
+    note.hidden = false;
+    return { before, after };
   }, NOTE);
-  // the line leaves the footer's links as they were
-  expect(stray.withLine, label).toEqual(stray.without);
-  return stray.without;
-}
-
-/**
- * The board, the keys and the buttons beside or under it sit exactly where
- * they sit without the line, which touches none of them: measured with the
- * page at its top, then again with the line taken out of the layout.
- */
-async function expectNothingMoved(page: Page, label: string) {
-  const moved = await page.evaluate((selector) => {
-    window.scrollTo(0, 0);
-    for (const el of document.querySelectorAll('*')) if (el.scrollTop) el.scrollTop = 0;
-    const note = document.querySelector<HTMLElement>(selector)!;
-    const parts = [...document.querySelectorAll<HTMLElement>('svg.board, .num-btn, .mode-btn, .edit-row > button, .assist-zone, .menu-row button')];
-    const boxes = () => parts.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.top, r.width, r.height].map((v) => Math.round(v)).join(' '));
-    const line = note.getBoundingClientRect();
-    const touched = parts
-      .filter((el) => {
-        const r = el.getBoundingClientRect();
-        return r.width && r.right > line.left && r.left < line.right && r.bottom > line.top && r.top < line.bottom;
-      })
-      .map((el) => el.getAttribute('class'));
-    const withLine = boxes();
-    note.style.display = 'none';
-    const without = boxes();
-    note.style.display = '';
-    return { count: parts.length, touched, moved: parts.filter((_, i) => withLine[i] !== without[i]).map((el) => el.innerText?.trim() || el.getAttribute('class')) };
-  }, NOTE);
-  expect(moved.count, label).toBeGreaterThan(9);
-  expect(moved, label).toMatchObject({ touched: [], moved: [] });
+  expect(layout.before.length).toBeGreaterThan(9);
+  expect(layout.before, label).toEqual(layout.after);
 }
 
 const LANGS = [
@@ -254,9 +214,7 @@ test.describe('a 320 px Android phone', () => {
         await open(page, path, theme);
         expect(await page.evaluate(() => document.documentElement.dataset.theme), path).toBe(theme);
         await expect(page.locator(NOTE).getByRole('link', { name: link })).toBeAttached();
-        await expectNothingMoved(page, `${path} ${theme}`);
-        // and no dot at a line's end, with the line or without
-        expect(await expectNoteFits(page, `${path} ${theme}`), `${path} ${theme}`).toEqual([]);
+        await expectNoteFits(page, `${path} ${theme}`);
       }
     });
   }
@@ -265,10 +223,6 @@ test.describe('a 320 px Android phone', () => {
 /** an Android tablet's Chrome asking for the mobile site: Android named, without "Mobile" */
 const ANDROID_TABLET = 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
 
-// held sideways the line sits at the foot of the column beside the board,
-// and a tablet upright has room for the whole footer on one line: the
-// layout guards in smoke.spec.ts run with a computer's user agent and never
-// see the line, so these see it there
 for (const [name, use] of [
   ['an Android phone on its side, 844 x 390', { viewport: { width: 844, height: 390 }, userAgent: ANDROID }],
   ['a small Android phone on its side, 568 x 320', { viewport: { width: 568, height: 320 }, userAgent: ANDROID }],
@@ -278,18 +232,11 @@ for (const [name, use] of [
   test.describe(name, () => {
     test.use({ ...use, hasTouch: true, isMobile: true });
 
-    test('shows the line in the footer in every language, moving neither the board nor a key, the page never scrolling sideways', async ({ page }) => {
+    test('shows the line in Settings in every language, moving neither the board nor a key, the page never scrolling sideways', async ({ page }) => {
       await page.clock.setFixedTime(noon('2026-12-08'));
       for (const [path, link] of LANGS) {
         await open(page, path);
         await expect(page.locator(NOTE).getByRole('link', { name: link })).toBeAttached();
-        await expectNothingMoved(page, path);
-        // the dots are compared with the footer without the line, not with
-        // none: on a 320 px phone on its side the column is 288 px, under
-        // the 300 px the footer's pairs are made for (styles.css,
-        // .footer-pair), and in DejaVu Sans, as on CI, the Norwegian
-        // "Åpen kildekode på GitHub · Send tilbakemelding" (291 px) wraps
-        // and leaves its dot at a line's end, with the line or without it
         await expectNoteFits(page, path);
       }
     });

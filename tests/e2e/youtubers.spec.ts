@@ -197,11 +197,12 @@ test.describe('the app’s Why dialog', () => {
   });
 
   for (const l of LANGS) {
-    test(`${l.lang}: the footer opens it on Why sudokUI?, and its YouTubers tab shows the list and the invitation, nothing loaded from another site, every word inside at 320 and 160 px`, async ({ page, baseURL }) => {
+    test(`${l.lang}: Settings opens it on Why sudokUI?, and its YouTubers tab shows the list and the invitation, nothing loaded from another site, every word inside at 320 and 160 px`, async ({ page, baseURL }) => {
       const far = farRequests(page, baseURL);
       await page.goto(l.root);
       await expect(page.locator('svg.board')).toBeVisible();
-      await page.locator('footer.app-footer a', { hasText: l.why }).click();
+      await page.locator('.gear').click();
+      await page.locator('.project-links a', { hasText: l.why }).click();
       const dialog = page.getByRole('dialog', { name: l.why });
       await expect(dialog).toBeVisible();
       const tabs = dialog.getByRole('tablist', { name: l.why });
@@ -265,7 +266,8 @@ for (const [name, use] of [
       test(`${l.lang}: changing tab leaves the tabs where they were, and a second click on the first tab selects it`, async ({ page }) => {
         await page.goto(l.root);
         await expect(page.locator('svg.board')).toBeVisible();
-        await page.locator('footer.app-footer a', { hasText: l.why }).click();
+        await page.locator('.gear').click();
+        await page.locator('.project-links a', { hasText: l.why }).click();
         const dialog = page.getByRole('dialog', { name: l.why });
         await expect(dialog).toBeVisible();
         const tabs = dialog.getByRole('tablist', { name: l.why });

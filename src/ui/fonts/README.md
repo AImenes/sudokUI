@@ -1,0 +1,12 @@
+# Local typefaces
+
+Both families use the SIL Open Font License 1.1. The copyright notices and license terms are included alongside each font. Source packages are from [Fontsource](https://fontsource.org/), version 5.3.1. No font service is contacted.
+
+- [DM Sans](https://github.com/googlefonts/dm-fonts) is the unmodified `files/dm-sans-latin-wght-normal.woff2` from `@fontsource-variable/dm-sans`. It serves both the interface and the board. [License](DM-Sans-OFL.txt)
+- [Bitter](https://github.com/solmatas/BitterPro) is a digits-only subset of `files/bitter-latin-wght-normal.woff2` from `@fontsource-variable/bitter`. [License](Bitter-OFL.txt)
+
+To reproduce the second file with fontTools and Brotli from the unpacked package, run
+
+```sh
+pyftsubset files/bitter-latin-wght-normal.woff2 --unicodes=0030-0039 --flavor=woff2 --output-file=bitter-digits.woff2
+```
