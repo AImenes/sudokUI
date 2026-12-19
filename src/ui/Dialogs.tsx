@@ -1106,7 +1106,7 @@ export function ImportDialog({
   const importText = useGame((s) => s.importText);
   const id = React.useId();
   const box = useRef<HTMLTextAreaElement>(null);
-  const load = useRef<HTMLButtonElement>(null);
+  const loadButton = useRef<HTMLButtonElement>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   // Paste got nothing from the clipboard: the dialog says to paste in the
@@ -1202,7 +1202,7 @@ export function ImportDialog({
   useLayoutEffect(() => {
     const el = refusal.current;
     const modal = el?.closest<HTMLElement>('.modal');
-    const button = load.current;
+    const button = loadButton.current;
     if (!said || !el || !modal || !button) return;
     const m = modal.getBoundingClientRect();
     const top = Math.max(m.top + modal.clientTop, 0);
@@ -1239,13 +1239,46 @@ export function ImportDialog({
   // puzzle, from a region that stays in place (the stack comes and goes)
   const spoken = revealed && ratedLine ? ratedLine : '';
 
+  // Load rates its puzzle in the worker (gameStore.ts, validatePuzzleOff),
+  // which for the hardest takes a second or two: meanwhile the button is
+  // busy and a second press does nothing, and the page goes on painting
+  // and taking touches. A new text in the box (typed or pasted) or the
+  // dialog closing drops the press: what it would have opened, or said,
+  // never comes. The worker's answer is kept for the puzzle all the same
+  // (rateOff.ts), so Load of it again opens at once
+  const [loading, setLoading] = useState(false);
+  const loadAsked = useRef(0);
+  const loadPending = useRef(0);
+  const textNow = useRef(text);
+  textNow.current = text;
+  useEffect(() => {
+    loadAsked.current++;
+    setLoading(false);
+  }, [text]);
+
   const doImport = async () => {
+    if (loadPending.current && loadPending.current === loadAsked.current) return;
+    const mine = ++loadAsked.current;
+    const asked = text;
+    const still = () => open.current && mine === loadAsked.current && textNow.current === asked;
+    loadPending.current = mine;
+    setLoading(true);
+    try {
+      await load(still);
+    } finally {
+      if (loadPending.current === mine) loadPending.current = 0;
+      if (open.current && mine === loadAsked.current) setLoading(false);
+    }
+  };
+
+  const load = async (still: () => boolean) => {
     const read = readImportText(text, window.location.host);
     // a position drawn as text (src/content/textGrid.ts): a pencil-mark
     // grid, a HoDoKu library string, or the 81 characters with their
     // candidates; its candidates come along as centre marks
     if (read.kind === 'grid') {
-      const reason = importText(read.position);
+      const reason = await importText(read.position, still);
+      if (reason === undefined || !still()) return;
       if (reason) refuse(reason);
       else onClose();
       return;
@@ -1255,9 +1288,12 @@ export function ImportDialog({
     // position with its entries and marks, a challenger's time, a day's
     // daily; its dialog says why one cannot be opened
     if (read.kind === 'app') {
-      const { opened, refused } = await openAppLink(read.link, 'import');
-      if (opened) onClose();
-      else refuse(refused ?? '');
+      const { opened, refused, dropped } = await openAppLink(read.link, 'import', still);
+      if (dropped) return;
+      // (a day's daily, which nothing rates, opens whatever the box holds by then)
+      if (opened) {
+        if (open.current) onClose();
+      } else if (still()) refuse(refused ?? '');
       return;
     }
     // a link from SudokuPad, f-puzzles, Sudoku Exchange or sudoku.coach, or
@@ -1271,7 +1307,8 @@ export function ImportDialog({
       refuse(refusalText(link, t));
       return;
     }
-    const reason = importPuzzle(link.puzzle, link.source && t(SOURCE_NAMES[link.source]));
+    const reason = await importPuzzle(link.puzzle, link.source && t(SOURCE_NAMES[link.source]), still);
+    if (reason === undefined || !still()) return;
     if (reason) refuse(reason);
     else onClose();
   };
@@ -1368,7 +1405,13 @@ export function ImportDialog({
             {spoken}
           </span>
         )}
-        <button ref={load} type="button" className="aim-find import-load" onClick={() => void doImport()}>
+        <button
+          ref={loadButton}
+          type="button"
+          className={loading ? 'aim-find import-load busy' : 'aim-find import-load'}
+          aria-busy={loading || undefined}
+          onClick={() => void doImport()}
+        >
           {t('Load puzzle')}
         </button>
       </section>

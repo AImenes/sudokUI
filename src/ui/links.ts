@@ -8,7 +8,7 @@
 // Daily button that asks for the very game on the board, the one set
 // aside, or the one behind a puzzle being typed in, brings it back where
 // it was left. Only Restart starts a game under way again.
-import { useGame, validatePuzzle, whereLeft } from '../state/gameStore';
+import { useGame, validatePuzzleOff, stillAsked, whereLeft } from '../state/gameStore';
 import type { PositionRefusal, GameInfo } from '../state/gameStore';
 import { dailyPuzzle } from '../engine/daily';
 import { translator } from '../content/i18n';
@@ -279,12 +279,13 @@ export async function startTodaysDoor(today = localDateKey()): Promise<boolean> 
   return false;
 }
 
-/** a position link's board, over a game under way set aside: true, or why it could not be loaded */
-function openPosition(payload: string): true | PositionRefusal {
-  let result: true | PositionRefusal = 'unreadable';
-  useGame.getState().openOver(() => (result = useGame.getState().loadPosition(payload)) === true);
-  return result;
+/** a position link's board, over a game under way set aside (loadPosition): true, why it could not be loaded, or undefined where the address was left while its puzzle was rated */
+function openPosition(payload: string, still: () => boolean): Promise<true | PositionRefusal | undefined> {
+  return useGame.getState().loadPosition(payload, still);
 }
+
+/** the number of the latest address asked to open: one asked before it is no longer wanted */
+let linkAsked = 0;
 
 /**
  * Where an address came from: the app's own start-up (a reload of the
@@ -297,6 +298,8 @@ export type LinkFrom = 'boot' | 'tab' | 'import';
 export interface LinkOpened {
   opened: boolean;
   refused?: string;
+  /** no longer wanted when its puzzle had been rated (another address since, the caller's `still`, the play gone, another game on the board): nothing opened and nothing was said, and the caller does nothing more */
+  dropped?: true;
 }
 
 /**
@@ -309,9 +312,15 @@ export interface LinkOpened {
  * link short, most likely) leaves the puzzle under it to open from the
  * start, and the player is told why the marks are not there.
  */
-export async function openAppLink(link: AppLink, from: LinkFrom): Promise<LinkOpened> {
+export async function openAppLink(link: AppLink, from: LinkFrom, still: () => boolean = () => true): Promise<LinkOpened> {
   const t = translator();
   const game = useGame.getState;
+  // a puzzle is rated in the worker, which can take a second or two; an
+  // address asked for since (the player went on to another), or the
+  // caller's own word (Import's dialog closed, its box changed), drops it:
+  // nothing opens, and nothing is said
+  const mine = ++linkAsked;
+  const wanted = () => mine === linkAsked && still();
   // a daily or a door whose day has not come opens nothing, nor does a
   // door of a calendar that has closed which this page does not hold, not
   // even a position shared on its address (/daily/<date>#s=…): before
@@ -327,7 +336,8 @@ export async function openAppLink(link: AppLink, from: LinkFrom): Promise<LinkOp
     useGame.setState({ notice: lock });
     return { opened: false };
   }
-  const position = link.position ? openPosition(link.position) : null;
+  const position = link.position ? await openPosition(link.position, wanted) : null;
+  if (position === undefined) return { opened: false, dropped: true };
   if (position === true) return { opened: true };
   const refusal = position ? positionRefusalText(position, t) : null;
   const positionRefused = () => {
@@ -401,7 +411,12 @@ export async function openAppLink(link: AppLink, from: LinkFrom): Promise<LinkOp
       positionRefused();
       return { opened: true };
     }
-    const v = validatePuzzle(cells);
+    const asked = stillAsked(game, wanted);
+    const v = await validatePuzzleOff(cells);
+    // the address left while its puzzle was rated, the play gone, or
+    // another game on the board since (New, a door): it opens nothing, and
+    // says nothing
+    if (!asked()) return { opened: false, dropped: true };
     if (v.ok) {
       // a share address is someone's link; a bare #p= is mostly the Learn
       // pages' own (their examples and their paste box), so its game is

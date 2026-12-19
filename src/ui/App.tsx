@@ -3,7 +3,7 @@
 // toast display and the first-visit bootstrap game.
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, rateImport, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
+import { useGame, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason } from '../state/settings';
@@ -215,8 +215,8 @@ function boardAddress(): string | null {
  * it again over the game it opened
  */
 async function openHashLink(link: AppLink) {
-  await openAppLink(link, 'tab');
-  if (!play.acts()) return;
+  const { dropped } = await openAppLink(link, 'tab');
+  if (dropped || !play.acts()) return;
   try {
     window.history.replaceState(entryState(), '', boardAddress() ?? window.location.pathname + window.location.search);
   } catch {
@@ -599,6 +599,15 @@ export default function App() {
     startCustomEntry();
   };
   const [learnTarget, setLearnTarget] = useState<LearnTarget>({ tab: 'techniques' });
+  // the dialog open now, for a press whose puzzle is rated in the worker
+  // (a Learn example): it opens only while its dialog is still open
+  const dialogNow = useRef(dialog);
+  dialogNow.current = dialog;
+  // the latest Learn example asked for: a press before it is no longer wanted
+  const exampleAsked = useRef(0);
+  // Check & play while the typed puzzle is rated: its button busy, a second press nothing
+  const [checking, setChecking] = useState(false);
+  const checkingNow = useRef(false);
   // how far the practice list was scrolled when the player left it for
   // Theory (a technique's name, or the Theory tab), kept for the visit:
   // Theory's Practice tab opens the list there again, so someone reading
@@ -713,8 +722,9 @@ export default function App() {
       return void fallBack();
     }
     if (!link) return void fallBack(true);
-    void openAppLink(link, 'boot').then(async ({ opened, refused }) => {
-      if (opened) return;
+    void openAppLink(link, 'boot').then(async ({ opened, refused, dropped }) => {
+      // (dropped: another address, or a game the player started, came first)
+      if (opened || dropped) return;
       // a share page promised a puzzle the app cannot play: say so, then
       // go on as with no link
       if (refused !== undefined && link.puzzle?.share) {
@@ -1554,7 +1564,21 @@ export default function App() {
                   {customError && <p className="dialog-error">{customError}</p>}
                   <div className="hint-actions">
                     <button
-                      onClick={() => setCustomError(finishCustomEntry())}
+                      className={checking ? 'busy' : undefined}
+                      aria-busy={checking || undefined}
+                      onClick={async () => {
+                        if (checkingNow.current) return;
+                        checkingNow.current = true;
+                        setChecking(true);
+                        try {
+                          // rated in the worker; typing on, or Cancel, drops it (gameStore.ts)
+                          const why = await finishCustomEntry();
+                          if (why !== undefined) setCustomError(why);
+                        } finally {
+                          checkingNow.current = false;
+                          setChecking(false);
+                        }
+                      }}
                     >
                       ✓ {t('Check & play')}
                     </button>
@@ -1759,10 +1783,13 @@ export default function App() {
               onExample={async (tech) => {
                 // the example's own puzzle, started as practice of its technique:
                 // with "Jump to the technique" on, that is the pictured position
+                // (rated in the worker: a press since, or the dialog closed, drops it)
+                const mine = ++exampleAsked.current;
+                const asked = stillAsked(useGame.getState, () => mine === exampleAsked.current && dialogNow.current === 'learn');
                 const EXAMPLES = await import('../content/examples').then((m) => m.EXAMPLES).catch(() => null);
                 const example = EXAMPLES?.[tech];
-                const rating = example && rateImport(example.puzzle);
-                if (!example || !rating) return;
+                const rating = example && (await rateImport(example.puzzle));
+                if (!example || !rating || !asked()) return;
                 setDialog('none');
                 useGame.getState().startGame(example.puzzle, rating.score, rating.level, tech);
               }}

@@ -81,14 +81,14 @@ describe('position links', () => {
     expect(readPosition(short.slice(0, -1))).toEqual({ refused: 'cut' });
   });
 
-  it('opens nothing from a cut link, and says why', () => {
+  it('opens nothing from a cut link, and says why', async () => {
     useGame.getState().startGame(EASY, 196, 'Easy');
     const good = encodePosition(fuzzedCells(42), false);
-    expect(useGame.getState().loadPosition(good.slice(0, -1))).toBe('cut');
-    expect(useGame.getState().loadPosition(good.slice(0, -5))).toBe('cut');
-    expect(useGame.getState().loadPosition('not!valid')).toBe('unreadable');
+    expect(await useGame.getState().loadPosition(good.slice(0, -1))).toBe('cut');
+    expect(await useGame.getState().loadPosition(good.slice(0, -5))).toBe('cut');
+    expect(await useGame.getState().loadPosition('not!valid')).toBe('unreadable');
     expect(useGame.getState().info?.fromPosition).toBeUndefined();
-    expect(useGame.getState().loadPosition(good)).toBe(true);
+    expect(await useGame.getState().loadPosition(good)).toBe(true);
   });
 });
 
@@ -109,10 +109,10 @@ describe('what a game remembers for its share link', () => {
     expect(useGame.getState().info?.challenge).toBeUndefined();
   });
 
-  it('marks a game opened from a position link as begun part-way, until it restarts', () => {
+  it('marks a game opened from a position link as begun part-way, until it restarts', async () => {
     useGame.getState().startGame(EASY, 196, 'Easy');
     const encoded = encodePosition(fuzzedCells(3), true);
-    expect(useGame.getState().loadPosition(encoded)).toBe(true);
+    expect(await useGame.getState().loadPosition(encoded)).toBe(true);
     expect(useGame.getState().info?.fromPosition).toBe(true);
     useGame.getState().restart();
     expect(useGame.getState().info?.fromPosition).toBeUndefined();

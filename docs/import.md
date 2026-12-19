@@ -170,6 +170,57 @@ Load shows whole as the dialog opens on a 375x548, a 360x560 and a
 What Load replaces is said as before, after the load: a game under way
 goes aside and its note says so.
 
+### Load and the worker (1.2.1)
+
+Load rates its puzzle in the background worker, never on the main thread
+(`validatePuzzleOff` in `src/state/gameStore.ts`). Until 1.2.1 it rated
+there, HoDoKu's way, in the press itself: AI Escargot froze the page for
+about a second on a desktop (1.2 s with the difficulty hidden; an outside
+review measured up to 2.6 s, and a phone takes longer), with nothing
+painted and every tap waiting, and the preview's answer, worked out in
+the worker a moment before, was thrown away.
+
+- **One answer per puzzle.** The worker's answers are kept for the page's
+  life, by the puzzle's givens with a dot for every empty cell, whatever
+  the text had there (`src/state/rateOff.ts`, up to 64 puzzles, the
+  oldest going first). The preview and Load ask through it: Load after
+  the preview has its answer opens at once; Load while the preview waits
+  joins that request; Load with no preview asked (pressed at once, or the
+  difficulty hidden, which asks none) asks the worker at once, without
+  the preview's 300 ms wait. A worker that could not answer leaves
+  nothing kept: it is asked once more, a fresh one, and where none can
+  answer (no Worker, or it failed again) the main thread rates as before.
+- **What is checked here.** The checks before the rating (one solution,
+  no clash, enough givens: `src/engine/validity.ts`) run on the main
+  thread, under a millisecond, so a refusal is said in the player's own
+  words as before; the worker's "no rating" is only ever "no rating".
+- **The game already on the board** goes on where it was left before
+  anything is rated (until 1.2.1 it was rated first, a second and more for
+  nothing), and again after, as the wait may have changed what is kept.
+- **The wait.** Load shows it is busy (a ring after its words, and
+  `aria-busy`) and a second press does nothing. The page paints and takes
+  touches meanwhile. A new text in the box, the dialog closed, another
+  game on the board, another address or the play gone drop the press:
+  nothing opens and nothing is said, late answers and refusals included.
+  The worker is left to finish what it does (one call, a second or two),
+  its answer kept for the puzzle.
+- **What it opens** is decided at once when the rating comes, as before:
+  the resume checks, the game set aside (`openOver`), the notice.
+- **A rating hidden** stays hidden: the game holds the figure, as it
+  always did, and shows or counts it only by the player's setting; the
+  worker's working it out shows and counts nothing.
+- **The same way** go a link the app opens (`#p=`, a position `#s=`:
+  `src/ui/links.ts`), a grid as text, a puzzle typed in (Check & play, busy
+  as Load is) and a Learn example. A saved game, a published daily and a
+  door keep the figure they have and rate nothing. A daily made on the
+  device, for a day before the published list, is still rated where it is
+  made: a Medium or Hard puzzle, rated in under 15 ms.
+- **Left on the main thread:** a Learn example opens as a practice, which
+  walks sudokUI's own solver to the technique before play (`startGame`);
+  for the hardest examples that walk is the long part (Aligned Pair
+  Exclusion about 2.5 s in Node, Nishio about 3.6 s), and it is not a
+  rating. Moving it off the main thread is for a later version.
+
 ### On a phone zoomed in
 
 Under 320 px (a 320 px phone at 150% or more) the board and its rating
@@ -228,6 +279,15 @@ The menu row's icon for Import is unchanged ([Open](#open)).
   320, 360, 412 and 1280 px and zoomed to 160, 180 and 240 px, in the
   three languages; a tap that just misses Load, under the link and under
   the tick, at 360, 390 and 412 px and a click on a computer.
+- `tests/rateOff.test.ts`: the cache (an answer kept, a request joined,
+  the givens as the key, a failure not kept) and every load through it:
+  resumed with nothing rated, a refusal in the player's words, the main
+  thread where no worker answers, a press dropped, a hidden rating.
+- `tests/e2e/loadWorker.spec.ts`: AI Escargot at 390x844 loaded at once,
+  with the preview done and under way, with the difficulty hidden, from a
+  `#p=` link, typed in and from Learn: Extreme 24894, no task over 200 ms
+  on the main thread, and a tap taken during the wait; a new paste, Close
+  and a second press while it waits.
 - `tests/e2e/newGame.spec.ts`: the menu's own tiles.
 - `tests/importRead.test.ts`: `previewOf`, text by text.
 - `tests/telemetry.test.ts`: the privacy page's words on the camera and

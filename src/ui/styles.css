@@ -2818,6 +2818,41 @@ html .assist-zone .zone-note.gone {
   margin-top: var(--gap-3);
 }
 
+/* a press whose puzzle the worker is rating (Import's Load, Check & play
+   on a puzzle typed in): busy, a ring turning after its words, and a
+   second press does nothing (Dialogs.tsx, App.tsx). The button keeps its
+   place and its size, and the focus */
+button.busy {
+  cursor: progress;
+}
+
+button.busy::after {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.5em;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: busy-turn 0.8s linear infinite;
+}
+
+@keyframes busy-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.busy::after {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.5;
+  }
+}
+
 /* a quiet "Reveal rating" beside the board, once the box holds a puzzle
    Load would take: an edge and no fill, as wide as its room */
 .import-reveal {
