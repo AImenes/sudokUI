@@ -308,7 +308,10 @@ apart from the last snapshot. The app keeps the answers in its save under
 `summaries` (src/state/dailyStats.ts, version 2) and drops the
 statistics with histograms an older build kept: an older build still
 open in another tab reads that save and finds no `stats` it would take
-for its own.
+for its own. The one page that shows more is the owner's private admin
+page (worker/admin.ts): it reads the histogram and shows each advent
+door's count and its median as `statsFromHistogram` works it out, not
+the published one; the privacy page says so.
 
 **Server checks**, all under a millisecond: the final grid equals the
 published solution, elapsed time is at least a floor (for example 0.4 s per

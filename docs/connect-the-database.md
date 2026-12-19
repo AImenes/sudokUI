@@ -38,7 +38,9 @@ as before.
   once ten have, a rounded median (the average of the middle two fifths of
   the times, to five minutes until thirty are in, then to the minute). After an
   unassisted solve, the button "Send my time" sends the player's time;
-  nobody is shown a single time or where one stands. A solve that used anything from the
+  no answer to the app, and no page but the owner's private admin page
+  (worker/admin.ts, each door's count and median), shows a single time
+  or where one stands. A solve that used anything from the
   Assist box (a hint, Check, Steps, auto candidates...) offers no button:
   its time says nothing about the player, so only unassisted times count.
   No account, no cookie: a random token per day is all the server ever
