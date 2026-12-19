@@ -21,7 +21,7 @@ section{display:flex;align-items:center;gap:20px}
 footer{display:flex;align-items:center;justify-content:space-between;color:#b7bbb3;border-top:1px solid #434640;padding-top:26px;font-size:20px}
 </style>
 <header><img src="svg/horizontal-ivory.svg" alt="sudokUI"><h1>App icons</h1></header>
-<main>${iconStudies('').map(({ id }) => {
+<main>${iconStudies('').filter(item => item.id !== 'winter').map(({ id }) => {
   const img = (name, size, style = '') => `<img class="icon ${style}" src="icons/${id}/${name}.png" width="${size}" alt="">`;
   return `<article>${img('app-1024', 196)}<aside><div class="name">${id}</div>
     <section>${img('app-64',64)}${img('maskable-512',64,'circle')}</section>

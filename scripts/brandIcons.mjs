@@ -26,6 +26,10 @@ export function iconStudies(mark) {
   const lead = '#343128';
   const clay = '#bb5836';
   const light = '#e8e4d9';
+  const star = Array.from({ length: 8 }, (_, i) =>
+    `<g transform="rotate(${45 * i})"><path fill="#ebca86" d="M0 0L-2.3 -5.55L0 -11Z"/><path fill="#b69558" d="M0 0L2.3 -5.55L0 -11Z"/></g>`
+  ).join('');
+  const winter = (drawing) => paint(mark, '#ece8d9').replace(/<rect x="68"[^>]*\/>/, drawing);
   const drafting = paint(mark, 'none').replace('fill="none"', 'fill="none" stroke="#e1e6dd" stroke-linejoin="round" stroke-width="2.5"')
     .replaceAll('<rect ', '<rect fill="#e6c382" stroke="none" ');
   return [
@@ -39,7 +43,11 @@ export function iconStudies(mark) {
 <g transform="translate(-2.4 -2.4)">${paint(mark, lead)}</g>`,
       small: paint(mark, lead)
     },
-    { id: 'draft', bg: '#36474d', ink: drafting, small: paint(mark, light), scale: 0.70 }
+    { id: 'draft', bg: '#36474d', ink: drafting, small: paint(mark, light), scale: 0.70 },
+    { id: 'winter', bg: '#1c312b', scale: 0.68,
+      ink: winter(`<g transform="translate(76 24)">${star}</g>`),
+      small: winter('<path fill="#ebca86" d="M76 13L79 21L87 24L79 27L76 35L73 27L65 24L73 21Z"/>')
+    }
   ];
 }
 

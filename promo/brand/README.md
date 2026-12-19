@@ -31,6 +31,7 @@ The 30 clues form the S. Normal Sudoku rules apply. The poster QR opens [that pu
 | [Terminal](icons/terminal) | A hand-drawn pixel version for developers |
 | [Press](icons/press) | Two offset inks for posters and stickers |
 | [Draft](icons/draft) | A technical outline for diagrams and video titles |
+| [Winter](icons/winter) | An eight-point paper star for November and December |
 
 Use the square `app` master for platforms that apply their own corner radius. Use `maskable` for circular or adaptive crops. The `small` files simplify the fine details. Each folder includes editable SVGs and PNG exports from 16 to 1024 pixels. These are media assets. The installed app always uses the core Charcoal drawing. The browser tab uses a separate transparent mark that follows the browser's colour scheme.
 
