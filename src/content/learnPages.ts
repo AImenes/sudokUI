@@ -126,6 +126,11 @@ export interface Asset {
 
 const diagramUrl = (tech: Tech) => `/learn/img/${techSlug(tech)}.svg`;
 
+// Only these three articles invite the reader to try the worked step first.
+// A trial uses the exact saved candidates, including earlier eliminations.
+const TRIALS: readonly Tech[] = ['X_WING', 'XY_WING', 'SKYSCRAPER'];
+const trialUrl = (tech: Tech) => `/learn/img/${techSlug(tech)}-position.svg`;
+
 /** what a technique's diagram shows, for its alt text and caption */
 const diagramTitle = (tech: Tech, lt: LearnText = TEXT.en) =>
   lt.s('{name} example on a sudoku board', { name: lt.techName(tech) });
@@ -136,6 +141,12 @@ export function buildLearnAssets(): Asset[] {
     ...ALL_TECHS.filter((tech) => EXAMPLES[tech]).map((tech) => ({
       path: diagramUrl(tech).slice(1),
       content: boardSvg(EXAMPLES[tech]!, diagramTitle(tech))
+    })),
+    ...TRIALS.map((tech) => ({
+      path: trialUrl(tech).slice(1),
+      // The faint strike-throughs on the annotated board can give away
+      // the pivot. Omit those clues without adding any candidates back.
+      content: boardSvg({ ...EXAMPLES[tech]!, step: null, earlier: undefined }, diagramTitle(tech))
     })),
     ...LEARN_LANGS.flatMap((lang) =>
       DIAGRAM_IDS.map((id) => ({ path: intuitionDiagramUrl(id, lang).slice(1), content: intuitionDiagram(id, TEXT[lang].s) }))
@@ -640,6 +651,53 @@ function checkerApp(lang: Lang, url: string, name: string, description: string):
   };
 }
 
+// No app, scripts or state changes. With the summary above both images,
+// the same square stays under the reader's eye on reveal and on retry.
+const TRIAL_STYLE = `
+.try-step{max-width:520px;margin:18px 0}
+.try-step>details>summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;list-style:none;cursor:pointer;min-height:44px;font-size:15px;font-weight:600;color:var(--muted)}
+.try-step>details>summary::-webkit-details-marker{display:none}
+.try-step>details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.try-step .reveal{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;border:1px solid var(--line);padding:8px 14px;min-height:44px;background:var(--panel);border-radius:10px;color:var(--text)}
+.try-step .reveal span{grid-area:1/1;text-align:center}
+.try-step .reveal::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.try-step>details[open] .reveal::after{transform:translateY(2px) rotate(225deg)}
+.try-step>details[open] .show,.try-step>details:not([open]) .hide{visibility:hidden}
+.try-step>details[open]+figure{display:none}
+.try-step figure{margin:12px 0}
+.try-step .board-text{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+@media(hover:hover){.try-step summary:hover .reveal{border-color:var(--muted)}}
+`;
+
+/** An unmarked diagram has no explanation to read in place of its
+ *  digits. Offer the same rows, columns and candidates as a native table. */
+function trialBoard(lt: LearnText, tech: Tech, answer: string): string {
+  const example = EXAMPLES[tech]!;
+  const name = lt.techName(tech);
+  const step = lt.s('Step {n}', { n: example.stepIndex + 1 });
+  const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const rows = digits.map((row) => {
+    const cells = digits.map((col) => {
+      const i = (row - 1) * 9 + col - 1;
+      const value = Number(example.values[i]);
+      const marks = digits.filter((d) => example.cands[i] & (1 << (d - 1)));
+      return `<td>${value || esc(lt.s('Candidates {digits}', { digits: marks.join(', ') }))}</td>`;
+    });
+    return `<tr><th scope="row">${row}</th>${cells.join('')}</tr>`;
+  });
+  return `      <p>${esc(lt.s('Find the {name}. Which candidates can you remove?', { name }))}</p>
+      <div class="try-step">
+        <details>
+          <summary>${esc(step)}<span class="reveal"><span class="show">${esc(lt.s('Show solution'))}</span><span class="hide">${esc(lt.s('Hide solution'))}</span></span></summary>
+${answer}        </details>
+        <figure>
+          <img src="${trialUrl(tech)}" width="${BOARD_SIZE}" height="${BOARD_SIZE}" alt="${esc(diagramTitle(tech, lt))}" />
+          <figcaption class="board-text"><table aria-label="${esc(step)}"><thead><tr><td></td>${digits.map((d) => `<th scope="col">${d}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></figcaption>
+        </figure>
+      </div>
+`;
+}
+
 /**
  * A real position where the technique applies, drawn and explained by the
  * engine itself: the explanation is the hint sudokUI gives at this step,
@@ -669,13 +727,15 @@ ${
     : ''
 }`
     : '';
-  return `      <h2>${esc(lt.s('Worked example'))}</h2>
-      <figure>
+  const answer = `      <figure>
         <img src="${diagramUrl(tech)}" width="${BOARD_SIZE}" height="${BOARD_SIZE}" alt="${esc(`${diagramTitle(tech, lt)}. ${text}`)}" />
         <figcaption>${legend}</figcaption>
       </figure>
 ${before}      <p>${esc(text)}</p>
-      <p class="meta">${esc(lt.s("Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.", { n: example.stepIndex + 1 }))}${
+`;
+  const trial = TRIALS.includes(tech);
+  return `      <h2${trial ? ' id="try-it"' : ''}>${esc(lt.s('Worked example'))}</h2>
+${trial ? trialBoard(lt, tech, answer) : answer}      <p class="meta">${esc(lt.s("Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.", { n: example.stepIndex + 1 }))}${
         example.credit ? ` ${esc(creditLine(lt, example.credit))}` : ''
       }${
         example.afterHarder ? ` ${esc(lt.s('In this puzzle the position comes after steps harder than the technique itself.'))}` : ''
@@ -787,6 +847,7 @@ ${
           }
         }
       ],
+      style: TRIALS.includes(tech) ? TRIAL_STYLE : undefined,
       body
     })
   };

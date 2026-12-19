@@ -38,6 +38,11 @@ export const LEARN_STRINGS = [
   'Is it on my board?',
   'Open as a page ↗',
   'Worked example',
+  'Find the {name}. Which candidates can you remove?',
+  'Step {n}',
+  'Show solution',
+  'Hide solution',
+  'Candidates {digits}',
   '{name} example on a sudoku board',
   'Puzzle: {credit}.',
   // the credit of a worked example from another sudoku site (learnLocale.ts, creditLine)

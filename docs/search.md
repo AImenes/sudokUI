@@ -15,6 +15,7 @@ into `dist/`:
 | `/learn/` | every technique, grouped by family |
 | `/learn/<technique>/` | one page per technique (80) |
 | `/learn/img/<technique>.svg` | the board diagram of its worked example |
+| `/learn/img/<technique>-position.svg` | the board before revealing an X-Wing, XY-Wing or Skyscraper |
 | `/learn/intuition/` | how the techniques fit together: the ideas behind the families, each also explained "like I'm 12", and where the names came from |
 | `/learn/img/intuition-<diagram>.svg` | the Intuition guide's schematic diagrams |
 | `/learn/glossary/` | the glossary |
@@ -185,6 +186,19 @@ so above the explanation ("Earlier steps already removed 8 from r7c7
 (W-Wing)."), grouped by technique, the rest folded away when there are
 more than three, and draw those candidates faintly struck through
 (`src/content/earlier.ts`, `boardSvg.ts`).
+
+The X-Wing, XY-Wing and Skyscraper articles in all five languages have a
+`#try-it` link target. The reader can inspect the exact position before
+revealing the answer. The first board and its accessible table use the
+saved candidate masks. Earlier eliminations stay removed. Their crossed-out
+digits and the explanation appear only with the answer, since the missing
+8 would otherwise give away the pivot. A native `details` element switches
+between the two views in place, even with scripts off.
+
+The separate `#p=` link opens the original givens. The `#practice=` link
+starts a fresh practice puzzle. Trying the step on the page leaves the app,
+its timing and its saved game untouched. See `tests/e2e/tryExample.spec.ts`
+and `tests/examples.test.ts`.
 
 Random generation almost never produces the rarest patterns, so the hunt
 starts from a list of published puzzles known to need them (`SEEDS` in the

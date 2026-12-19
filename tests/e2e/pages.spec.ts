@@ -53,7 +53,8 @@ test('a worked example’s legend wraps inside its column, each swatch beside it
   // the longest legends: an X-Wing's cover columns, a WXYZ-Wing's lettered cells in Norwegian
   for (const url of ['/learn/x-wing/', '/nb/learn/wxyz-wing/', '/es/learn/als-xz/']) {
     await page.goto(url);
-    const misfits = await page.locator('figcaption').evaluate((cap) => {
+    if (url === '/learn/x-wing/') await page.locator('.try-step summary').click();
+    const misfits = await page.locator('figcaption:visible').evaluate((cap) => {
       const box = cap.getBoundingClientRect();
       const wrong: string[] = [];
       const keys = [...cap.querySelectorAll<HTMLElement>('.key')];
@@ -148,10 +149,12 @@ test('the brand link is named “sudokUI”, and the language line is a named li
     const header = page.locator('header.site');
     await expect(header.getByRole('link', { name: 'sudokUI', exact: true }), url).toBeVisible();
     expect(await header.ariaSnapshot(), url).not.toContain('UI sudokUI');
-    // the anchor text a search engine reads, and the tile still showing UI
+    // Keep one accessible name. The Split S is a decoration using the site icon.
     const brand = header.locator('a.brand');
     await expect(brand).toHaveText('sudokUI');
-    expect(await brand.locator('.mark').evaluate((el) => getComputedStyle(el, '::before').content)).toBe('"UI"');
+    const mark = brand.locator('.mark');
+    await expect(mark).toHaveAttribute('aria-hidden', 'true');
+    await expect(mark).toHaveCSS('mask-image', /\/icon\.svg/);
     const langs = page.getByRole('navigation', { name: language, exact: true });
     await expect(langs, url).toBeVisible();
     for (const name of others) await expect(langs.getByRole('link', { name }), `${url} ${name}`).toBeVisible();

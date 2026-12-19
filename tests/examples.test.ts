@@ -24,6 +24,7 @@ import { EXAMPLES } from '../src/content/examples';
 import { boardSvg } from '../src/content/boardSvg';
 import { frameMarks } from '../src/content/hintMarks';
 import { deriveTruth } from '../src/engine/truth';
+import { techSlug } from '../src/content/slugs';
 import { buildLearnAssets } from '../src/content/learnPages';
 import { exampleGrid, exampleStep } from '../src/content/learnLocale';
 import engineNb from '../src/content/locales/engine.nb';
@@ -394,8 +395,22 @@ describe('worked examples', () => {
   it('ship one diagram per example', () => {
     // the Intuition guide's schematic diagrams ship alongside (tests/intuition.test.ts)
     const assets = buildLearnAssets().filter((a) => !a.path.startsWith('learn/img/intuition-'));
-    expect(assets).toHaveLength(techs.length);
+    const diagrams = assets.filter((a) => !a.path.endsWith('-position.svg'));
+    expect(diagrams.map((a) => a.path).sort()).toEqual(techs.map((tech) => `learn/img/${techSlug(tech)}.svg`).sort());
     for (const a of assets) expect(a.path).toMatch(/^learn\/img\/[a-z0-9-]+\.svg$/);
+  });
+
+  it('offers the exact position without the answer on the three trial pages', () => {
+    const trial = buildLearnAssets().filter((a) => a.path.endsWith('-position.svg'));
+    expect(trial).toHaveLength(3);
+    for (const tech of ['X_WING', 'XY_WING', 'SKYSCRAPER'] as const) {
+      const example = EXAMPLES[tech]!;
+      const asset = trial.find((a) => a.path === `learn/img/${techSlug(tech)}-position.svg`)!;
+      expect(asset.content).toBe(boardSvg({ ...example, step: null, earlier: undefined }, `${TECHS[tech].name} example on a sudoku board`));
+      expect(asset.content).not.toContain('class="gh"');
+    }
+    // r7c7 is 7/9. Restoring the 8 here would break the XY-Wing.
+    expect(EXAMPLES.XY_WING!.cands[60]).toBe(bit(7) | bit(9));
   });
 });
 
