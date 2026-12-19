@@ -1020,7 +1020,12 @@ which parts of the app follow the setting.
 - **Theory and Practice** label each technique "HoDoKu" where HoDoKu's
   rating uses it (dimmed, and read out as off by default, where HoDoKu
   has it but leaves it off) and "sudokUI" on every one
-  (`src/ui/EngineChips.tsx`). The labels rank neither engine.
+  (`src/ui/EngineChips.tsx`). The labels rank neither engine. In
+  Practice's list on a screen under 584 px they are read out but not
+  shown, as the tag's words are: beside the name they squeezed it to a
+  word a line and took each row to three lines, so a small phone showed
+  four rows rather than the five tuned for (tests/e2e/learnLook.spec.ts
+  caught it). Theory shows them at every width.
 
 **The owner's table, reproduced.** `scripts/hint-crux-agreement.ts`
 measures it on the held-out batch (`tests/fixtures/hodoku-batch-2026-12-18-10k.json`,

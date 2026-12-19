@@ -95,6 +95,19 @@ edge; a word wider than the card breaks rather than leave it; and under
 side by side. The nine swatches of a set's colour (318 px of them on a
 phone) go on to a second line where the card is narrower.
 
+## Choices under their words (19 December 2026)
+
+A row whose choices are many or long puts them under its words at every
+width: the theme, the language, the board's typeface and "Hints and Steps
+use" (`.choice-row`, as the theme row already did). On a wide screen these
+rows used to set their choices beside their words, so the words were
+squeezed to a word a line, the five languages ran past the card's edge,
+and the two long choices of "Hints and Steps use" were squeezed to a
+letter a line. The owner saw the language row; screenshots for the merge
+showed the rest. The two short choices of "Candidates go in" still sit
+beside their words. The long choices are one to a line, at most 340 px
+wide on a wide screen and the card's width on a phone.
+
 ## Tests
 
 - `tests/settingsGroups.test.ts`: the parts, their order and each part's
@@ -104,6 +117,11 @@ phone) go on to a second line where the card is narrower.
   and heading inside a card, each card a group named by its own heading;
   the privacy link last in Data and Privacy, and that card last; the
   headings in Norwegian and Spanish, and the old ones gone from the tables.
+- `tests/e2e/settingsGroups.spec.ts`, also: on a desktop (1366 px) and a
+  phone (360 px), in the five languages, every row's words take half its
+  card or more, no control reaches past the card, a row of three choices
+  or more or of long choices has them under its words, and each long
+  choice is 200 px or wider with its label on one line.
 - `tests/hintTechniques.test.ts`: the choice's default, and what each
   choice gives the hints and Steps (docs/engines.md).
 - `tests/e2e/settingsGroups.spec.ts`: each card holds its heading and its

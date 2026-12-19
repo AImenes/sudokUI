@@ -6631,17 +6631,27 @@ html:not([lang='en']) .copy-btn {
   flex: 1 0 auto;
 }
 
-/* the row of two long choices (Hints and Steps use): its words are a
-   paragraph, so the choices go under them at every width, as the theme
-   row's do; beside them, on a wide screen, the words took the row and the
-   choices were squeezed to a letter a line */
+/* a row whose choices are many (the language, the board's typeface) or
+   long (Hints and Steps use): the choices go under its words at every
+   width, as the theme row's do. Beside them on a wide screen, the words
+   were squeezed to a word a line, the five languages ran past the card's
+   edge, and the two long choices were squeezed to a letter a line. Two
+   short choices (Candidates go in) still sit beside their words */
 .setting-row.choice-row {
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
 }
-.setting-row.choice-row .segmented.choices {
+.setting-row.choice-row .segmented {
   align-self: flex-start;
+  flex-wrap: wrap;
+  flex-shrink: 1;
+  max-width: 100%;
+}
+.setting-row.choice-row .segmented:not(.choices) button {
+  flex: 1 0 auto;
+}
+.setting-row.choice-row .segmented.choices {
   width: 100%;
   max-width: 340px;
 }
@@ -9106,7 +9116,12 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
    the words are spoken, not seen (what the figures are is said once, under
    the list) */
 @media (max-width: 583.98px) {
-  .practice-words {
+  .practice-words,
+  /* and so are the engines that have the technique (EngineChips.tsx):
+     beside the name on a phone they squeezed it to a word a line and took
+     the row to three lines, so a small phone showed four rows, not five.
+     Theory shows them at every width */
+  .practice-head .engine-chips {
     position: absolute;
     top: 0;
     left: 0;

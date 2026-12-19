@@ -123,7 +123,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       {/* the language choice is the whole of its card, so the card's heading
           is its label: the word is shown once, and names the group */}
       <Group title={t('Language')}>
-        <div className="setting-row stack">
+        <div className="setting-row stack choice-row">
           <div className="setting-text">
             <small>{t('The whole app, including hints and everything under Learn')}</small>
           </div>
@@ -196,7 +196,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             onChange={(v) => s.set({ doorChristmas: v })}
           />
         )}
-        <div className="setting-row stack" role="group" aria-label={t('Board typeface')}>
+        <div className="setting-row stack choice-row" role="group" aria-label={t('Board typeface')}>
           <div className="setting-text">
             <span>{t('Board typeface')}</span>
             <small>{t('For the digits and pencil marks on the board')}</small>

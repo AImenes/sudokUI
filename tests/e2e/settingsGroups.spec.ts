@@ -91,38 +91,64 @@ test.describe('Settings in parts', () => {
     await expect(dialog.getByRole('group', { name: 'Data and Privacy', exact: true }).getByRole('link', { name: 'What is sent, exactly' })).toHaveAttribute('href', '/privacy/');
   });
 
-  // Hints and Steps use (19 December 2026): its words are a paragraph, so
-  // its two choices go under them, at every width; beside them, on a wide
-  // screen, the words took the row and the choices were squeezed to a letter
-  // a line, which only a screenshot caught
+  // on a wide screen as on a phone (19 December 2026): a row's words are
+  // never squeezed by its choices (they are as wide as on one line, or half
+  // the card), and nothing runs past its card. Beside
+  // their words on a desktop, the five languages ran past the card's edge
+  // and squeezed their words to a word a line, the typefaces did the same,
+  // and the two long choices of Hints and Steps use were squeezed to a
+  // letter a line; only screenshots caught it. Those rows put their choices
+  // under their words at every width; two short choices may sit beside
   const WIDTHS = [['desktop', { width: 1366, height: 900 }], ['phone', { width: 360, height: 740 }]] as const;
   for (const [kind, viewport] of WIDTHS) {
     for (const lang of Object.keys(HEADINGS) as Lang[]) {
-      test(`Hints and Steps use: the two choices under its words, each on one line, in the card: ${kind}, ${lang}`, async ({ page }) => {
+      test(`no row's words squeezed, nothing past its card, the many and the long choices under their words: ${kind}, ${lang}`, async ({ page }) => {
         await page.setViewportSize(viewport);
         const dialog = await openSettings(page, lang);
-        const drawn = await dialog.locator('.choice-row').evaluate((row) => {
+        const drawn = await dialog.evaluate((d) => {
           const box = (e: Element) => e.getBoundingClientRect();
-          const card = box(row.closest('.setting-card')!);
-          const words = box(row.querySelector('.setting-text')!);
-          return [...row.querySelectorAll('.segmented.choices button')].map((b) => {
+          const lines = (e: Element) => {
             const range = document.createRange();
-            range.selectNodeContents(b);
-            const r = box(b);
+            range.selectNodeContents(e);
+            return new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size;
+          };
+          return [...d.querySelectorAll('.setting-card .setting-row')].map((row) => {
+            const card = box(row.closest('.setting-card')!);
+            const inner = card.width - 2 * parseFloat(getComputedStyle(row.closest('.setting-card')!).paddingLeft);
+            const words = row.querySelector('.setting-text');
+            const name = (row.querySelector('.setting-text span') ?? row.closest('.setting-card')!.querySelector('h4'))!.textContent;
+            const controls = [...row.querySelectorAll('button, input, select, output')];
+            const choices = row.querySelector('.segmented');
+            // the words as wide as they would be on one line, or half the card, whichever is less: short words are not squeezed words
+            let natural = 0;
+            if (words instanceof HTMLElement) {
+              const was = words.style.width;
+              words.style.width = 'max-content';
+              natural = box(words).width;
+              words.style.width = was;
+            }
             return {
-              label: b.textContent,
-              under: r.top >= words.bottom - 0.5,
-              inCard: r.left >= card.left - 0.5 && r.right <= card.right + 0.5,
-              width: Math.round(r.width),
-              lines: new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size
+              name,
+              words: words ? box(words).width / Math.min(natural, 0.5 * inner) : 1,
+              // no control past the card's edge
+              inCard: controls.every((c) => box(c).left >= card.left - 0.5 && box(c).right <= card.right + 0.5),
+              // where the row has three choices or more, or long ones, they are under its words
+              under: !choices || !words || (choices.querySelectorAll('button').length < 3 && !choices.classList.contains('choices')) || box(choices).top >= box(words).bottom - 0.5,
+              // the long choices: each wide enough for its label, on one line
+              long: choices?.classList.contains('choices') ? [...choices.querySelectorAll('button')].map((b) => ({ width: Math.round(box(b).width), lines: lines(b) })) : null
             };
           });
         });
-        expect(drawn).toHaveLength(2);
-        for (const b of drawn) {
-          expect(b, b.label!).toMatchObject({ under: true, inCard: true, lines: 1 });
-          expect(b.width, b.label!).toBeGreaterThanOrEqual(200);
+        expect(drawn.length).toBeGreaterThan(15);
+        for (const row of drawn) {
+          expect(row, row.name!).toMatchObject({ inCard: true, under: true });
+          expect(row.words, `${row.name}: its words' width against one line's or half the card's`).toBeGreaterThanOrEqual(0.99);
+          for (const b of row.long ?? []) {
+            expect(b.lines, `${row.name}: a choice on one line`).toBe(1);
+            expect(b.width, `${row.name}: a choice's width`).toBeGreaterThanOrEqual(200);
+          }
         }
+        expect(drawn.filter((r) => r.long).length).toBe(1);
       });
     }
   }
