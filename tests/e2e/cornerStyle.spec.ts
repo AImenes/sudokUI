@@ -126,6 +126,28 @@ test.describe('the choice in Settings, on a phone', () => {
     await expect(options(page).nth(2)).toHaveAttribute('aria-pressed', 'true');
     await expect(options(page).nth(0)).toHaveAttribute('aria-pressed', 'false');
   });
+
+  // a name that wraps to two lines (Coins d’abord at 360 px, Corners first
+  // at 320) does not push its own drawing up or down: the three drawings
+  // stand on one top line, and so do the names under them
+  const NAMED = { en: 'Settings', nb: 'Innstillinger', es: 'Ajustes', de: 'Einstellungen', fr: 'Paramètres' } as const;
+  for (const [lang, width] of [['fr', 360], ['nb', 360], ['es', 360], ['de', 360], ['en', 320]] as const) {
+    test(`the three drawings, and the three names, each on one line, in ${lang} at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 780 });
+      await open(page, `#p=${EASY}`, { lang });
+      await page.getByRole('button', { name: NAMED[lang] }).first().click();
+      const choice = page.getByRole('dialog', { name: NAMED[lang] }).locator('.corner-choice');
+      await choice.scrollIntoViewIfNeeded();
+      const tops = async (sel: string) => Promise.all([0, 1, 2].map(async (k) => (await choice.locator(sel).nth(k).boundingBox())!.y));
+      const drawings = await tops('svg.corner-sample');
+      const names = await tops('button > span');
+      for (const y of [...drawings.slice(1)]) expect(Math.abs(y - drawings[0]), lang).toBeLessThanOrEqual(1);
+      for (const y of [...names.slice(1)]) expect(Math.abs(y - names[0]), lang).toBeLessThanOrEqual(1);
+      // and at least one name here does wrap, or this would hold nothing
+      const lines = await choice.locator('button > span').evaluateAll((spans) => spans.map((s) => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight))));
+      expect(Math.max(...lines), lang).toBeGreaterThan(1);
+    });
+  }
 });
 
 test.describe('the board in each choice', () => {
