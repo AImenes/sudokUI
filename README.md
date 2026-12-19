@@ -25,8 +25,8 @@ No ads. No account. Works offline after the first load.
 | **Android** | Open [sudokui.app](https://sudokui.app/) in **Chrome**. Tap **⋮** → **Add to Home screen** → **Install**. **Google Play is coming soon.** |
 | **Computer** | Open [sudokui.app](https://sudokui.app/) in Chrome or Edge. Choose the install icon in the address bar when available. |
 
-On iPhone and iPad, the Home Screen icon opens the web app directly. You can find the
-steps again in **Settings** or **Help** while playing in Safari.
+On iPhone and iPad, the Home Screen icon opens the web app directly.
+For both mobile guides, open **Settings → Install app** in your browser.
 
 [English](https://sudokui.app/) · [Norsk](https://sudokui.app/nb/) · [Español](https://sudokui.app/es/) · [Deutsch](https://sudokui.app/de/) · [Français](https://sudokui.app/fr/)
 

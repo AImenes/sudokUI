@@ -450,7 +450,7 @@
 :root[data-theme="charcoal"] .gauge-arc.level-unfair { color: #d78246; }
 :root[data-theme="charcoal"] .gauge-arc.level-extreme { color: #b95a51; }
 
-/* An optional Safari walkthrough, in Settings and Help only. */
+/* The install guide opens only on request, in Settings and Help. */
 .home-screen-help {
   margin: 0 0 12px;
   border-bottom: 1px solid var(--rule, var(--edge));
@@ -490,7 +490,15 @@
   transform: rotate(45deg);
 }
 .home-screen-help[open] summary::after { transform: rotate(225deg); margin-top: 6px; }
-.home-screen-help ol { margin: 0 0 14px; padding-left: 26px; color: var(--muted); }
+.pref-index .home-screen-help { margin: 0 0 6px; }
+.pref-index .home-screen-help summary { padding-inline: 12px; gap: 13px; font-size: 15px; }
+.home-screen-help > div { padding: 4px 6px; }
+.home-screen-help strong { font-size: 14px; font-weight: 650; }
+@media (max-width: 730px) {
+  .pref-index .home-screen-help summary { padding-inline: 0; min-height: 56px; font-size: 16px; }
+}
+.home-screen-help ol { margin: 6px 0 12px; padding-left: 26px; color: var(--muted); }
+.home-screen-help li { text-wrap: pretty; }
 .home-screen-help li + li { margin-top: 7px; }
 .home-screen-help li::marker { color: var(--accent-text); }
 [data-theme="charcoal"] .home-screen-help summary svg { color: #e9c582; }

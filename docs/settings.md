@@ -85,8 +85,10 @@ all its controls work throughout the animation.
 
 ## Project links
 
-In a browser tab on iPhone or iPad, **Add to Home Screen** opens a short
-Safari guide in Settings and Help. Installed apps hide this guide.
+**Install app** is the first item in Settings and is also available in Help.
+It starts closed. Open it for both the iPhone and iPad instructions in Safari
+and the Android instructions in Chrome. Android devices see Chrome first.
+Installed apps hide this guide.
 
 **Guides and tools** opens the public technique index in the current
 language. The sun or moon in the page header changes the reading theme.
