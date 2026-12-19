@@ -91,6 +91,42 @@ test.describe('Settings in parts', () => {
     await expect(dialog.getByRole('group', { name: 'Data and Privacy', exact: true }).getByRole('link', { name: 'What is sent, exactly' })).toHaveAttribute('href', '/privacy/');
   });
 
+  // Hints and Steps use (19 December 2026): its words are a paragraph, so
+  // its two choices go under them, at every width; beside them, on a wide
+  // screen, the words took the row and the choices were squeezed to a letter
+  // a line, which only a screenshot caught
+  const WIDTHS = [['desktop', { width: 1366, height: 900 }], ['phone', { width: 360, height: 740 }]] as const;
+  for (const [kind, viewport] of WIDTHS) {
+    for (const lang of Object.keys(HEADINGS) as Lang[]) {
+      test(`Hints and Steps use: the two choices under its words, each on one line, in the card: ${kind}, ${lang}`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        const dialog = await openSettings(page, lang);
+        const drawn = await dialog.locator('.choice-row').evaluate((row) => {
+          const box = (e: Element) => e.getBoundingClientRect();
+          const card = box(row.closest('.setting-card')!);
+          const words = box(row.querySelector('.setting-text')!);
+          return [...row.querySelectorAll('.segmented.choices button')].map((b) => {
+            const range = document.createRange();
+            range.selectNodeContents(b);
+            const r = box(b);
+            return {
+              label: b.textContent,
+              under: r.top >= words.bottom - 0.5,
+              inCard: r.left >= card.left - 0.5 && r.right <= card.right + 0.5,
+              width: Math.round(r.width),
+              lines: new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size
+            };
+          });
+        });
+        expect(drawn).toHaveLength(2);
+        for (const b of drawn) {
+          expect(b, b.label!).toMatchObject({ under: true, inCard: true, lines: 1 });
+          expect(b.width, b.label!).toBeGreaterThanOrEqual(200);
+        }
+      });
+    }
+  }
+
   // the five looks, and Match device on a light and on a dark device
   const LOOKS: [name: string, theme: string, scheme: 'light' | 'dark', shown: string][] = [
     ['dark', 'dark', 'light', 'dark'],

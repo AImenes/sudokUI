@@ -413,7 +413,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           2026): the techniques they take and the uniqueness setting, side
           by side, which work together; the rating is HoDoKu's either way */}
       <Group title={t('Engine and Hints')}>
-        <div className="setting-row stack" role="group" aria-label={t('Hints and Steps use')}>
+        <div className="setting-row stack choice-row" role="group" aria-label={t('Hints and Steps use')}>
           <div className="setting-text">
             <span>{t('Hints and Steps use')}</span>
             <small>

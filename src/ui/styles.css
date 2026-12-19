@@ -6631,6 +6631,21 @@ html:not([lang='en']) .copy-btn {
   flex: 1 0 auto;
 }
 
+/* the row of two long choices (Hints and Steps use): its words are a
+   paragraph, so the choices go under them at every width, as the theme
+   row's do; beside them, on a wide screen, the words took the row and the
+   choices were squeezed to a letter a line */
+.setting-row.choice-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.setting-row.choice-row .segmented.choices {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 340px;
+}
+
 /* two choices too long to stand side by side in every language (Hints and
    Steps use): one to a line, the words wrapping where they must, at every
    width (SettingsInfo.tsx) */
