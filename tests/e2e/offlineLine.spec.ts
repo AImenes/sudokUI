@@ -79,7 +79,10 @@ test.describe('"ready to play offline" on a 320 x 568 phone', () => {
 
   for (const [lang, { root, line }] of Object.entries(LANGS))
     test(`${lang}: while the line shows, one touch on a digit, Redo, Erase or Swap is one change, at its centre and at its lower edge`, async ({ page }) => {
-      await page.clock.install({ time: new Date('2026-10-20T12:00:00') });
+      // The individual taps need a visible line. Hold the app clock while
+      // the browser sends them, then advance through its real expiry below.
+      await page.clock.install({ time: new Date('2026-10-20T11:59:00') });
+      await page.clock.pauseAt(new Date('2026-10-20T12:00:00'));
       await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
       await page.goto(`${root}#p=${EASY}`);
       const toast = page.locator('.toast');
@@ -125,6 +128,13 @@ test.describe('"ready to play offline" on a 320 x 568 phone', () => {
         const mark = (await board(page)).corner[cell];
         await expect(toast).toHaveText(line);
         await once(page, () => tapKey(page, page.locator('.edit-row button.swap-btn'), where), [`corner ${cell}: ${mark} -> 0`, `center ${cell}: 0 -> ${mark}`], `Swap at its ${where}`);
+        // Swap has its own notice. The installation message waits for
+        // that one to expire, then starts its full display time again.
+        await expect(toast).not.toHaveText(line);
+        const swap = await toast.innerText();
+        expect(swap).toBeTruthy();
+        await page.clock.fastForward(Math.max(3500, swap.length * 70) + 1);
+        await expect(toast).toHaveText(line);
       }
       // the line goes in its time, and nothing comes after it
       const last = await board(page);

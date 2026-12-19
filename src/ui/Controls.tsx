@@ -8,6 +8,7 @@ import { textOf, SwapIcon, EyeIcon, GatherIcon, MODES } from './buttonHelp';
 import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../state/gameStore';
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
+import { stepsWarns } from '../state/timing';
 import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
@@ -290,6 +291,15 @@ export function Controls({
     if (assisted || won || !useSettings.getState().confirmAssist) return run();
     askAssist(name);
   };
+  // Steps shows the whole solution: opened during a game whose time still
+  // counts, it ends that (src/state/timing.ts). So it always asks first,
+  // after earlier help too and with the question switched off, and its
+  // question says what is at stake; once is enough. A solve already
+  // recorded is studied, and a time that counts for nothing already is
+  // asked about as any other help
+  const stepsAt = useGame(stepsWarns);
+  const stepsGuarded = (run: () => void) => (stepsAt ? () => askAssist('Steps') : guarded('Steps', run));
+  const stepsQuestion = pending === 'Steps' && stepsAt;
   // what each named assist runs once the question is answered; the keyboard
   // asks through the store (H for a hint), so the answer must find its action here
   const actions: Record<string, (() => void) | undefined> = {
@@ -604,7 +614,7 @@ export function Controls({
             )}
             {onShowSteps && (
               <button
-                onClick={guarded('Steps', onShowSteps)}
+                onClick={stepsGuarded(onShowSteps)}
                 title={
                   won
                     ? t('Show every step of one complete solution and jump to any point')
@@ -663,7 +673,20 @@ export function Controls({
       </div>
       )}
 
-      {pending && !resting && (
+      {stepsQuestion && !resting && (
+        <Modal className="steps-warning" icon="≡" title={t('View the solution?')} onClose={() => askAssist(null)}>
+          <p className="dialog-note">{textOf(t, 'Steps')}</p>
+          <p className="dialog-note">{t('Viewing the solution will exclude this time from records and challenges.')}</p>
+          <div className="hint-actions">
+            <button onClick={() => use(false)}>{t('View steps')}</button>
+            <button className="ghost" onClick={() => askAssist(null)}>
+              {t('Cancel')}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {pending && !stepsQuestion && !resting && (
         <Modal title={t('Use {name}?', { name: t(pending) })} onClose={() => askAssist(null)}>
           <p className="dialog-note">{textOf(t, pending)}</p>
           <p className="dialog-note">

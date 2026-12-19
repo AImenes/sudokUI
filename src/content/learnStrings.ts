@@ -65,17 +65,9 @@ export const LEARN_STRINGS = [
   "Explain it like I'm 12",
   'In the catalogue',
   // the rating
-  'How fast is fast?',
-  'Slow',
-  'Typical',
-  'Fast',
-  'Expert',
-  'World class',
   'above {n}',
   'up to {n}',
   'no limit',
-  'Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.',
-  'The app says where each of your solves lands.',
   // frequencies
   'fewer than 1 in {n} puzzles',
   'every puzzle',

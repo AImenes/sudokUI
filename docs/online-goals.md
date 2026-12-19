@@ -102,11 +102,15 @@ Facts a prompt can rely on, with the files that hold them:
   (`src/content/learnPages.ts`), on purpose: fragments are never fetched,
   so a crawler following eighty pages of puzzle links costs no Worker
   invocations.
-- **"Faster than N%" is modelled, not measured.** `src/content/solveTimes.ts`
-  holds a hand-set median per band and one log-normal spread, calibrated
-  to published online-solver figures and championship times. The share
-  text already carries this percentile. Crowd data can replace the model
-  band by band once there is enough of it.
+- **No estimated comparisons.** Until 2.0.0 a hand-set model
+  (`src/content/solveTimes.ts`: a median per band, one log-normal spread)
+  gave every solve a "faster than N%" and a word from Slow to World class,
+  on the win screen, in the share text and as a table on Learn and
+  `/sudoku-difficulty-rating/`. The owner retired all three in December
+  2026: the estimates were too far off, and a Steps jump to the last step
+  earned "World class, 99.9%". What a player is compared with now is
+  measured: the daily's and the door's own results, from unassisted
+  solves. Whether a time counts at all is one rule, `src/state/timing.ts`.
 - **The service worker answers only the app's own addresses with the
   shell.** `vite.config.ts` allows navigation fallback for `APP_NAVIGATION`
   (`src/content/home.ts`: `/`, `/nb/`, `/es/` and the share addresses) and
@@ -156,7 +160,7 @@ recommended a v1 of three. Where each one stands, in the research's order:
 | 2 | Path-based share links with OG previews (`/p/…`, `/daily/…`) | **Built** (phase 1), with the "challenge a friend" time (`?vs=`) from the research's note h | `src/content/share.ts`, `worker/index.ts`, `public/og/` |
 | 3 | ID-less telemetry to WAE, opt-in offline counter, private `/admin` | **Built** (phase 3). Two lines per game while online, nothing stored by default; the opt-in keeps offline lines; landings counted from the share route and, since November 2026, the home pages; the dashboard reads WAE; the secrets and Access are hand steps | `src/state/telemetry.ts`, `worker/telemetry.ts`, `worker/admin.ts`, `src/content/privacy.ts` |
 | 4 | Daily archive pages | **Not built.** Phase 4, after data. `/daily/<date>` today is the app with a preview, `noindex`, not an indexable page | — |
-| 5 | Crowd-calibrated solve times per band | **Not built.** Phase 4. The daily results that would feed it are being collected from the first accepted result on | `src/content/solveTimes.ts` keeps the model |
+| 5 | Crowd-calibrated solve times per band | **Not built.** Phase 4. The daily results that would feed it are being collected from the first accepted result on. The estimated model was retired in 2.0.0; see "Crowd-calibrated solve times" below before publishing anything | — |
 | 6 | Anonymous daily leaderboard | **Not built**, by decision: the place (below twenty times) or the percentile on the win screen and in the share line carries the competitive pull | — |
 | 7 | Sync code | **Not built**, not planned | — |
 | 8 | Indexable page per generated puzzle | **Will not be built** (scaled-content risk) | — |
@@ -797,11 +801,22 @@ Christmas, November 2026 (the owner's decisions of 12 November;
   are the cleanest sample (same puzzle, known band), roll them up weekly
   into a `band_calibration (band, week, n, median_s)` table, and publish
   "median human time per band, n = …" on `/sudoku-difficulty-rating/`.
-  Then let the measured median replace the hand-set one in
-  `src/content/solveTimes.ts` band by band, with the model kept as the
-  fallback where n is small. This is the most distinctive thing the data
-  can produce for the HoDoKu and enjoysudoku audience; its value is
-  credibility and forum discussion more than traffic.
+  There is no model to fall back on (retired in 2.0.0): where n is small,
+  say nothing. This is the most distinctive thing the data can produce for
+  the HoDoKu and enjoysudoku audience; its value is credibility and forum
+  discussion more than traffic. Before publishing (the Steps handoff of
+  19 December 2026):
+  - Start with the question the data can answer. Anonymous completions
+    describe *solves*, and one person may solve many puzzles: say "compared
+    with N eligible completions", with the date window, the rating band and
+    the exclusions, and withhold a comparison for a thin sample.
+  - The `completed` event carries a band, the kind of game, the help flag
+    and a 15-second bucket capped at two hours. It cannot tell a clean run
+    with Auto candidates from a Steps jump by the help flag alone, and has
+    no paper solving and no exact score: no pooled figures per candidate
+    mode, per sub-band, or for a 99.9th percentile.
+  - Review repeat plays, starts never finished, assists, sampling and the
+    cap first, and keep the privacy choices as they are.
 - **A launch moment.** A Show HN or enjoysudoku post built around that
   data, once the daily and the previews are live.
 - **An RSS or Atom feed of dailies.** One static file; forum regulars use

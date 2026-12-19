@@ -349,7 +349,8 @@ test('the crux is the single most expensive step of HoDoKu’s path, not the tec
   await playLink(page).click();
   await expect(page.locator('svg.board')).toBeVisible();
   await page.getByRole('button', { name: /Steps/ }).first().click();
-  await page.getByRole('button', { name: 'Use Steps' }).click();
+  // during play Steps warns that the time will no longer count (src/state/timing.ts)
+  await page.getByRole('button', { name: 'View steps' }).click();
   const marked = page.getByRole('dialog', { name: 'Solution path' }).locator('.path-row.path-crux');
   await expect(marked).toHaveCount(1, { timeout: 20_000 });
   await expect(marked).toContainText('XYZ-Wing');

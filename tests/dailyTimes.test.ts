@@ -133,8 +133,8 @@ describe('the daily’s share line', () => {
     expect(dailyLine(T.en, no, played, stats, undefined)).toBe(`sudokUI Daily #${no} · Hard (1100) · 10:05 · unassisted · ${link}`);
     // a later solve of the same day is not the time the server holds
     expect(dailyLine(T.en, no, { ...played, seconds: MINE - 100 }, stats, MINE)).not.toContain('fastest');
-    // an assisted solve is in nobody's statistics
-    expect(dailyLine(T.en, no, { ...played, assisted: true }, stats, MINE)).toBe(`sudokUI Daily #${no} · Hard (1100) · 10:05 · ${link}`);
+    // an assisted solve is in nobody's statistics, and says it had help
+    expect(dailyLine(T.en, no, { ...played, assisted: true }, stats, MINE)).toBe(`sudokUI Daily #${no} · Hard (1100) · 10:05 · assisted · ${link}`);
     // the only time in
     expect(dailyLine(T.en, no, played, day([]), MINE)).toContain(' · unassisted · the only time sent today · ');
     // the percentile from twenty up, as before
@@ -162,8 +162,8 @@ describe('a door’s share line', () => {
     expect(doorLine(T.en, door, played, stats, undefined)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · https://sudokui.app/advent/2026/5?vs=${MINE}`);
     // a later solve of the same door is not the time the server holds
     expect(doorLine(T.en, door, { ...played, seconds: MINE - 100 }, stats, MINE)).not.toContain('fastest');
-    // an assisted solve is in nobody's statistics, and says nothing of help
-    expect(doorLine(T.en, door, { ...played, assisted: true }, stats, MINE)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · https://sudokui.app/advent/2026/5?vs=${MINE}`);
+    // an assisted solve is in nobody's statistics, and says it had help
+    expect(doorLine(T.en, door, { ...played, assisted: true }, stats, MINE)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · assisted · https://sudokui.app/advent/2026/5?vs=${MINE}`);
     // the only time in, and the percentile from twenty up
     expect(doorLine(T.en, door, played, day([]), MINE)).toContain(' · unassisted · the only time sent today · ');
     expect(doorLine(T.en, door, played, secondOf(20), MINE)).toContain(' · unassisted · faster than 95% today · ');

@@ -7977,16 +7977,6 @@ kbd {
   margin-top: -4px;
 }
 
-.solve-verdict {
-  margin: -6px 0 10px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.solve-verdict strong {
-  color: var(--text);
-}
-
 /* inside the assist box: the two kinds of help, named */
 .row-sub {
   margin: 2px 2px -4px;
@@ -9088,9 +9078,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   line-height: 20px;
 }
 
-/* the levels and their limits, and the solve times: the hand's box, a row each */
-.learn-panel .band-table,
-.learn-panel .time-table {
+/* the levels and their limits: the hand's box, a row each */
+.learn-panel .band-table {
   width: 100%;
   margin: var(--gap-5) 0 0;
   overflow: hidden;
@@ -9110,76 +9099,12 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   padding-left: 0;
 }
 
-.learn-panel .band-table tr + tr td,
-.learn-panel .time-table tbody tr + tr td {
+.learn-panel .band-table tr + tr td {
   border-top: 1px solid rgba(128, 128, 160, 0.2);
 }
 
 .learn-panel .band-table tr.band-pick td:first-child {
   padding-left: var(--gap-5);
-}
-
-.learn-panel .time-table {
-  margin-top: var(--gap-3);
-  table-layout: fixed;
-}
-
-.time-table th,
-.time-table td {
-  padding: var(--gap-2) var(--gap-1) var(--gap-2) 0;
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-  vertical-align: middle;
-}
-
-.time-table th:first-child,
-.time-table td:first-child {
-  width: 22%;
-  padding-left: var(--gap-3);
-}
-
-/* the columns' names: the label's size, in their own letters (six columns
-   on a phone have no room for capitals) */
-.time-table thead th {
-  color: var(--muted);
-  font-size: var(--size-label);
-  font-weight: 700;
-  line-height: 16px;
-}
-
-/* with or without pencil marks: the menu's heading, over its rows */
-.time-table .time-mode th {
-  padding-top: var(--gap-3);
-  border-top: 1px solid rgba(128, 128, 160, 0.2);
-  color: var(--muted);
-  font-size: var(--size-label);
-  font-weight: 700;
-  line-height: 16px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.time-table .level-badge {
-  padding: 1px var(--gap-2);
-  font-size: var(--size-label);
-  font-weight: 700;
-  line-height: 16px;
-}
-
-@media (max-width: 480px) {
-  .time-table td {
-    font-size: var(--size-label);
-  }
-
-  .time-table th:first-child,
-  .time-table td:first-child {
-    width: 27%;
-    padding-left: var(--gap-2);
-  }
-
-  .time-table .level-badge {
-    padding: 1px 6px;
-  }
 }
 
 /* the Intuition guide: ideas, each explained twice. An idea is a part
@@ -9624,6 +9549,14 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   margin-right: var(--gap-2);
 }
 
+/* the best kept before timed records (stats.ts, TIMED_SINCE), under the timed one */
+.practice-record .record-earlier {
+  display: block;
+  color: var(--muted);
+  font-size: var(--size-label);
+  line-height: 16px;
+}
+
 /* the record's five columns do not fit a phone (a level's name and a word
    like Unassisted, in a wider font than Inter, are more than 320 px
    leaves): a row of the box per level, its name on a line of its own and
@@ -9844,63 +9777,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
   .learn-panel .band-table tr + tr {
     border-top: 1px solid rgba(128, 128, 160, 0.2);
-  }
-
-  /* the solve times' six columns: a block per level there, its badge on a
-     line and its five times under it, each with its column's name. The
-     header row stays for screen readers only */
-  .time-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .learn-panel .time-table,
-  .time-table tbody,
-  .time-table tr,
-  .time-table th,
-  .time-table td {
-    display: block;
-  }
-
-  .time-table td,
-  .time-table td:first-child,
-  .time-table th:first-child {
-    width: auto;
-    padding: 0 var(--gap-2);
-    font-size: var(--size-line);
-  }
-
-  .learn-panel .time-table tbody tr + tr td {
-    border-top: 0;
-  }
-
-  .time-table tbody tr {
-    padding: var(--gap-2) 0;
-  }
-
-  .time-table tbody tr + tr {
-    border-top: 1px solid rgba(128, 128, 160, 0.2);
-  }
-
-  .time-table td:first-child {
-    padding-bottom: var(--gap-1);
-  }
-
-  .time-table td[data-label]::before {
-    content: attr(data-label);
-    margin-right: 6px;
-    color: var(--muted);
-  }
-
-  .time-table .time-mode th {
-    padding-top: 0;
-    border-top: 0;
-    letter-spacing: 0.03em;
-    overflow-wrap: anywhere;
   }
 }
 

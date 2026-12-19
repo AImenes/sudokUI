@@ -35,6 +35,7 @@ import type { MarkLayer } from './settings';
 import { useStats } from './stats';
 import type { GameTally } from './stats';
 import { useTelemetry, type PlayKind } from './telemetry';
+import { isTimed } from './timing';
 import { useDailyStats } from './dailyStats';
 import type { DailyResult, PlayedDaily } from './dailyStats';
 import { dailyClosed, dailyLocked, localDateKey } from '../content/dailies';
@@ -351,7 +352,9 @@ const winClock = (s: GameStore) => ({
   paused: true,
   // and with the help it was recorded with: a Steps jump or a hint since is
   // no help with the solve that was already made
-  ...(s.solved && s.solvedAssisted !== null ? { assisted: s.solvedAssisted } : {})
+  ...(s.solved && s.solvedAssisted !== null ? { assisted: s.solvedAssisted } : {}),
+  // and timed as it was: study after the solve hands over nothing of it
+  ...(s.solved ? { untimed: !!s.solvedUntimed } : {})
 });
 
 /** the chain trainer runs on auto candidates: an Undo, a Redo or a jump
@@ -950,6 +953,10 @@ interface GameBackup {
   solvedAssisted?: boolean | null;
   solvedAuto?: boolean | null;
   dailyKept?: boolean;
+  /** the solution was handed over (untimed), and the solve recorded so
+   *  (solvedUntimed). Absent in older saves: timed */
+  untimed?: boolean;
+  solvedUntimed?: boolean | null;
   practiceTarget?: Step | null;
   practiceFound?: boolean;
   /** each find of a practice (absent in older saves: findsOf) */
@@ -1047,6 +1054,17 @@ interface GameStore {
    *  stays false; swapping corner↔centre marks never sets it. Reset by
    *  restart/new. */
   assisted: boolean;
+  /** true once the solution itself was handed over during play: the
+   *  Steps dialog opened, a Steps jump, or a Check proof that played
+   *  steps (src/state/timing.ts). The game still finishes, but its time
+   *  counts for no record, challenge or time to beat. Undo never clears
+   *  it; a solved board studied afterwards never sets it. Saved with the
+   *  game; reset by restart/new */
+  untimed: boolean;
+  /** whether the solve was recorded untimed (recordWin): the board solved
+   *  again after a Steps jump is still that solve (winClock). Null before
+   *  the solve; a save from before it existed reads as timed */
+  solvedUntimed: boolean | null;
   hint: Step | null;
   /** the settings the hint on screen was found under, taken when it
    *  appeared (below the store): what a report of it says, even if a
@@ -1244,6 +1262,8 @@ interface GameStore {
    *  corrupt, or its givens not a proper puzzle); undefined where the
    *  request was no longer current when its rating came (as importText) */
   loadPosition: (encoded: string, still?: () => boolean) => Promise<true | PositionRefusal | undefined>;
+  /** the Steps dialog opened: assisted and, during play, untimed (timing.ts) */
+  viewSolution: () => void;
   /** flag the game as assisted (e.g. the solution path was viewed) */
   markAssisted: () => void;
   /** display an arbitrary step as the current full hint (used by Scan) */
@@ -1304,9 +1324,10 @@ function foundNotice(tech: Tech): string {
  *  game (startGame), and its solve counts again */
 function recordWin(s: GameStore) {
   if (!s.info || s.solved) return;
-  useGame.setState({ solved: true, solvedMs: s.elapsedMs(), solvedAssisted: s.assisted, solvedAuto: s.autoCandidates });
-  // timed under the puzzle's level, the one every player sees (shownRating)
-  if (!s.info.practiceTech) useStats.getState().recordSolve(s.info.level, s.elapsedMs(), !s.assisted, s.info.dailyKey);
+  useGame.setState({ solved: true, solvedMs: s.elapsedMs(), solvedAssisted: s.assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
+  // timed under the puzzle's level, the one every player sees (shownRating);
+  // a completion always, a timed one only when its time counts (timing.ts)
+  if (!s.info.practiceTech) useStats.getState().recordSolve(s.info.level, s.elapsedMs(), !s.assisted, s.info.dailyKey, isTimed(s.info, s.untimed));
   useTelemetry.getState().track('completed', s.info.level, Math.floor(s.elapsedMs() / 1000), kindOf(s.info), s.info.adventDoor, s.assisted);
   recordDaily(s);
 }
@@ -1417,7 +1438,7 @@ function recordDaily(s: GameStore) {
   const stands = !kept || (kept.assisted && result.unassisted);
   // the win screen says which solve stands by this (VictoryDialog)
   useGame.setState({ dailyKept: stands });
-  if (stands) daily.recordPlayed(result.no, { date: counted.date, level: s.info.level, score: s.info.score, seconds: result.seconds, assisted: s.assisted });
+  if (stands) daily.recordPlayed(result.no, { date: counted.date, level: s.info.level, score: s.info.score, seconds: result.seconds, assisted: s.assisted, ...(s.untimed ? { untimed: true } : {}) });
   // the switch is the player's word for daily times: a door's goes only
   // when the player taps Send on its win screen
   if (counted.door) return;
@@ -1518,7 +1539,9 @@ export const useGame = create<GameStore>()(
       solvedMs: null,
       solvedAssisted: null,
       solvedAuto: null,
+      solvedUntimed: null,
       assisted: false,
+      untimed: false,
       hint: null,
       hintWith: null,
       hintAlso: null,
@@ -1631,10 +1654,13 @@ export const useGame = create<GameStore>()(
           solvedMs: null,
           solvedAssisted: null,
           solvedAuto: null,
+          solvedUntimed: null,
           dailyKept: false,
           // fast-forwarded practice switches auto candidates on for you,
           // which under the house rules already counts as assistance
           assisted: !!fastForward,
+          // a fresh game's time counts, whatever the last one's did
+          untimed: false,
           hint: null,
           hintStage: 'hidden',
           // a fresh game means fresh marks — the contract question is asked
@@ -1796,8 +1822,9 @@ export const useGame = create<GameStore>()(
                 elapsedBefore: s.elapsedMs(),
                 won: s.won,
                 assisted: s.assisted,
+                untimed: s.untimed,
                 markContract: s.markContract,
-                ...(s.solved ? { solved: true, solvedMs: s.solvedMs, solvedAssisted: s.solvedAssisted, solvedAuto: s.solvedAuto, dailyKept: s.dailyKept } : {}),
+                ...(s.solved ? { solved: true, solvedMs: s.solvedMs, solvedAssisted: s.solvedAssisted, solvedAuto: s.solvedAuto, solvedUntimed: s.solvedUntimed, dailyKept: s.dailyKept } : {}),
                 practiceTarget: s.practiceTarget,
                 practiceFound: s.practiceFound,
                 practiceFinds: s.practiceFinds
@@ -1876,10 +1903,18 @@ export const useGame = create<GameStore>()(
           // the game as it was: nothing pressed while the puzzle was typed
           // in reaches it (a save from before these were kept leaves them)
           ...(b?.assisted !== undefined ? { assisted: b.assisted } : {}),
+          ...(b ? { untimed: !!b.untimed } : {}),
           ...(b?.markContract !== undefined ? { markContract: b.markContract } : {}),
           // its solve, if it was solved, and its practice target
           ...(b?.solved !== undefined
-            ? { solved: b.solved, solvedMs: b.solvedMs ?? null, solvedAssisted: b.solvedAssisted ?? null, solvedAuto: b.solvedAuto ?? null, dailyKept: b.dailyKept }
+            ? {
+                solved: b.solved,
+                solvedMs: b.solvedMs ?? null,
+                solvedAssisted: b.solvedAssisted ?? null,
+                solvedAuto: b.solvedAuto ?? null,
+                solvedUntimed: b.solvedUntimed ?? (b.solved ? !!b.untimed : null),
+                dailyKept: b.dailyKept
+              }
             : {}),
           ...(b && 'practiceTarget' in b ? { practiceTarget: b.practiceTarget ?? null, practiceFound: !!b.practiceFound, practiceFinds: findsOf(b) } : {}),
           contractPrompt: false,
@@ -3172,6 +3207,10 @@ export const useGame = create<GameStore>()(
           hintStage: 'full',
           walkIndex: 0,
           assisted: true,
+          // easier steps played for the player hand over part of the
+          // solution: the time no longer counts (timing.ts). A proof that
+          // plays nothing only shows why, as Check does
+          ...(path.length && !s.solved ? { untimed: true } : {}),
           autoCandidates,
           // a proof shown while the chain trainer is open keeps the trainer's
           // handover when auto was already on (the trainer switched it on),
@@ -3324,6 +3363,16 @@ export const useGame = create<GameStore>()(
         if (!get().won && !resting(get())) set({ assisted: true });
       },
 
+      // the Steps dialog open during play shows the whole route: help, and
+      // the solution handed over, so the time no longer counts (timing.ts).
+      // On a board whose solve is recorded (solved, even after an Undo) it
+      // is study, and changes nothing of that solve
+      viewSolution: () => {
+        const s = get();
+        if (s.won || resting(s)) return;
+        set({ assisted: true, ...(s.solved ? {} : { untimed: true }) });
+      },
+
       showStep: (step) => {
         if (resting(get())) return;
         const { useUniqueness, hintTechniques } = useSettings.getState();
@@ -3380,6 +3429,10 @@ export const useGame = create<GameStore>()(
           history: [...s.history, s.won ? { ...snap(s), assisted: s.assisted } : snap(s)],
           future: [],
           assisted: true,
+          // the solution's own steps played for the player: during play,
+          // the time no longer counts (timing.ts); a jump off a solve
+          // already recorded changes nothing of it (winClock)
+          ...(s.solved ? {} : { untimed: true }),
           autoCandidates: true,
           // a board set anew: Done leaves auto candidates on
           chainHandover: null,
@@ -3460,8 +3513,11 @@ export const useGame = create<GameStore>()(
         solvedMs: s.solvedMs,
         solvedAssisted: s.solvedAssisted,
         solvedAuto: s.solvedAuto,
+        solvedUntimed: s.solvedUntimed,
         dailyKept: s.dailyKept,
         assisted: s.assisted,
+        // the solution handed over survives a reload, as Undo leaves it
+        untimed: s.untimed,
         // the declared meaning of the marks survives a reload with them
         markContract: s.markContract,
         // the chain trainer is not kept, but the auto candidates it switched
@@ -3489,7 +3545,8 @@ export const useGame = create<GameStore>()(
         // (the solve's time and whether it is the day's own start unknown
         // where a save from before they were kept lacks them, not as this
         // page had them)
-        return { ...current, ...freshSession(), solvedMs: null, solvedAssisted: null, solvedAuto: null, dailyKept: undefined, ...p, counted: true };
+        // (a save from before the solution's hand-over was kept is timed)
+        return { ...current, ...freshSession(), solvedMs: null, solvedAssisted: null, solvedAuto: null, solvedUntimed: null, untimed: false, dailyKept: undefined, ...p, counted: true };
       },
       onRehydrateStorage: () => (state) => {
         if (state) {
@@ -3703,9 +3760,11 @@ function boardOf(back: SetAside): Partial<GameStore> {
     solvedMs: back.solvedMs ?? (back.won ? back.elapsedBefore : null),
     solvedAssisted: back.solvedAssisted ?? (back.won ? (back.assisted ?? false) : null),
     solvedAuto: back.solvedAuto ?? (back.won ? back.autoCandidates : null),
+    solvedUntimed: back.solvedUntimed ?? (back.won || back.solved ? !!back.untimed : null),
     dailyKept: back.dailyKept,
     counted: !!g.info && !useSettings.getState().dontCount && playedOn(g),
     assisted: back.assisted ?? false,
+    untimed: !!back.untimed,
     markContract: back.markContract ?? 'unknown',
     practiceTarget: back.practiceTarget ?? null,
     practiceFound: !!back.practiceFound,
@@ -3741,10 +3800,11 @@ function boardOf(back: SetAside): Partial<GameStore> {
 export type SavedGame = Pick<
   GameStore,
   'info' | 'cells' | 'autoCandidates' | 'chainHandover' | 'markContract' | 'won' | 'paused' | 'solved' | 'solvedMs' | 'solvedAssisted' | 'solvedAuto' | 'elapsedBefore' | 'assisted'
->;
+> &
+  Partial<Pick<GameStore, 'untimed' | 'solvedUntimed'>>;
 
 /** what reading a save changes of it (asRead) */
-function readFields(s: SavedGame): Pick<SavedGame, 'paused' | 'solved' | 'solvedMs' | 'solvedAssisted' | 'solvedAuto' | 'cells' | 'autoCandidates' | 'chainHandover'> {
+function readFields(s: SavedGame): Pick<SavedGame, 'paused' | 'solved' | 'solvedMs' | 'solvedAssisted' | 'solvedAuto' | 'solvedUntimed' | 'cells' | 'autoCandidates' | 'chainHandover'> {
   const won = !!s.won;
   // the chain trainer, open when the page went, does not come back: it
   // closes as Done closes it, so the auto candidates it switched on go off
@@ -3761,6 +3821,8 @@ function readFields(s: SavedGame): Pick<SavedGame, 'paused' | 'solved' | 'solved
     solvedMs: s.solvedMs == null && won ? s.elapsedBefore : s.solvedMs,
     solvedAssisted: s.solvedAssisted == null && won ? s.assisted : s.solvedAssisted,
     solvedAuto: s.solvedAuto == null && won ? s.autoCandidates : s.solvedAuto,
+    // (absent before it was kept: as the board's flag, which was absent too)
+    solvedUntimed: s.solvedUntimed == null && won ? !!s.untimed : (s.solvedUntimed ?? null),
     // a save from before strikes went with auto candidates off may hold a
     // struck true digit the board cannot show: it goes
     cells: s.info && !board.autoCandidates ? dropHiddenSlips(board.cells, s.info.solution) : board.cells,
@@ -3800,8 +3862,9 @@ function asideOf(s: GameStore): SetAside {
     elapsedBefore: s.elapsedMs(),
     won: s.won,
     solved: s.solved,
-    ...(s.solved ? { solvedMs: s.solvedMs, solvedAssisted: s.solvedAssisted, solvedAuto: s.solvedAuto, dailyKept: s.dailyKept } : {}),
+    ...(s.solved ? { solvedMs: s.solvedMs, solvedAssisted: s.solvedAssisted, solvedAuto: s.solvedAuto, solvedUntimed: s.solvedUntimed, dailyKept: s.dailyKept } : {}),
     assisted: s.assisted,
+    untimed: s.untimed,
     markContract: s.markContract,
     practiceTarget: s.practiceTarget,
     practiceFound: s.practiceFound,

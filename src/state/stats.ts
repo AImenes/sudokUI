@@ -27,12 +27,44 @@ export interface GameTally {
   beyond: number;
 }
 
-export interface BandStat {
+/**
+ * The version from which the band record keeps timed solves apart
+ * (BandStat.timed): the best kept before it is shown as "Best before" this.
+ */
+export const TIMED_SINCE = '2.0.0';
+
+/** the finished games of a level whose time counts (src/state/timing.ts) */
+export interface TimedStat {
   solves: number;
-  unassisted: number;
   bestMs: number;
   totalMs: number;
 }
+
+/**
+ * A level's record. Every finished game is a completion; only those whose
+ * time counts (src/state/timing.ts) are timed. Records from before
+ * TIMED_SINCE have no per-solve history, so a Steps jump's time among them
+ * cannot be told from a clean one: their best and total are left exactly
+ * as they were, written by no build since, and the timed figures start
+ * empty beside them. Nothing is rewritten, so reading a record any number
+ * of times changes nothing.
+ */
+export interface BandStat {
+  /** every finished game, timed or not, since the record began */
+  solves: number;
+  /** of them, those solved without help */
+  unassisted: number;
+  /** the best and the total time as kept before TIMED_SINCE, of every
+   *  finished game then, solution walkthroughs among them; 0 for a level
+   *  first finished since. Frozen */
+  bestMs: number;
+  totalMs: number;
+  /** the timed games since TIMED_SINCE (absent: none yet) */
+  timed?: TimedStat;
+}
+
+/** the record of a level's timed games, none when there is none */
+export const timedOf = (b: BandStat | undefined): TimedStat => b?.timed ?? { solves: 0, bestMs: 0, totalMs: 0 };
 
 export interface Stats {
   techs: Partial<Record<Tech, TechStat>>;
@@ -58,7 +90,8 @@ export interface Stats {
   recordUnaided: (tech: Tech | null) => void;
   recordHinted: (tech: Tech) => void;
   recordError: () => void;
-  recordSolve: (level: Level, ms: number, unassisted: boolean, dailyKey?: string) => void;
+  /** a finished game: a completion, and a timed one when `timed` (src/state/timing.ts) */
+  recordSolve: (level: Level, ms: number, unassisted: boolean, dailyKey?: string, timed?: boolean) => void;
 }
 
 const emptyGame = (): GameTally => ({ unaided: {}, hinted: {}, errors: 0, beyond: 0 });
@@ -126,16 +159,18 @@ export const useStats = create<Stats>()(
 
       recordError: () => set((s) => ({ game: { ...s.game, errors: s.game.errors + 1 } })),
 
-      recordSolve: (level, ms, unassisted, dailyKey) =>
+      recordSolve: (level, ms, unassisted, dailyKey, timed = true) =>
         set((s) => {
           const b = s.bands[level] ?? { solves: 0, unassisted: 0, bestMs: 0, totalMs: 0 };
+          const t = timedOf(b);
           const bands = {
             ...s.bands,
             [level]: {
+              // the figures from before TIMED_SINCE stay as they were
+              ...b,
               solves: b.solves + 1,
               unassisted: b.unassisted + (unassisted ? 1 : 0),
-              bestMs: b.bestMs ? Math.min(b.bestMs, ms) : ms,
-              totalMs: b.totalMs + ms
+              ...(timed ? { timed: { solves: t.solves + 1, bestMs: t.bestMs ? Math.min(t.bestMs, ms) : ms, totalMs: t.totalMs + ms } } : {})
             }
           };
           const dailyDays = dailyKey && !s.dailyDays.includes(dailyKey) ? [...s.dailyDays, dailyKey] : s.dailyDays;
@@ -178,13 +213,19 @@ export function foldBands(bands: Record<string, BandStat | undefined>): Partial<
       ? {
           solves: a.solves + b.solves,
           unassisted: a.unassisted + b.unassisted,
-          bestMs: a.bestMs && b.bestMs ? Math.min(a.bestMs, b.bestMs) : a.bestMs || b.bestMs,
-          totalMs: a.totalMs + b.totalMs
+          bestMs: minMs(a.bestMs, b.bestMs),
+          totalMs: a.totalMs + b.totalMs,
+          ...(a.timed || b.timed ? { timed: foldTimed(timedOf(a), timedOf(b)) } : {})
         }
       : b;
   }
   return out;
 }
+
+/** the faster of two bests, where 0 is none */
+const minMs = (a: number, b: number) => (a && b ? Math.min(a, b) : a || b);
+
+const foldTimed = (a: TimedStat, b: TimedStat): TimedStat => ({ solves: a.solves + b.solves, bestMs: minMs(a.bestMs, b.bestMs), totalMs: a.totalMs + b.totalMs });
 
 /**
  * Days in a row ending today or yesterday on which the daily was solved.

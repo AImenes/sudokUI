@@ -81,7 +81,14 @@ into neither the game's tally nor the record.
 - per technique: `{ unaided, hinted, lastUsed }`;
 - the running game's tally: unaided and hinted per technique, errors,
   moves beyond the catalogue;
-- per band: solves, unassisted solves, best and total time;
+- per band: solves (every finished game), unassisted solves, and the
+  timed games apart (`timed`: solves, best, total), since 2.0.0. A game's
+  time counts unless the solution was handed over during play (Steps
+  opened or jumped, or a Check proof that played steps) or it started
+  part-way through (`src/state/timing.ts`). The best and total kept
+  before 2.0.0 had no such rule and no per-solve history, so they are
+  left as they were, shown as "Best before 2.0.0", and never compared
+  with;
 - the days the daily puzzle was solved, for the streak.
 
 Nothing leaves the device.
@@ -89,7 +96,8 @@ Nothing leaves the device.
 ## Surfaces
 
 - **The win dialog**: the game summed up in a sentence; the player's
-  record in the band ("Your 5th Hard solve, a new best"); the daily
+  record in the band ("Your 5th Hard solve, a new best", from timed games
+  only); an untimed finish says why, and shares the puzzle alone; the daily
   streak; for practice, whether the technique was found, hinted or
   bypassed.
 - **Practice**: the bar says "found", and a toast says so, when a move
@@ -100,7 +108,9 @@ Nothing leaves the device.
   cell (or, failing that, places the right digit), found by `justify`
   from the position with the wrong digits taken off. "Show me" removes
   the wrong digits, plays any easier steps on the way, and shows the
-  proving step as a hint; Ctrl+Z goes back.
+  proving step as a hint; Ctrl+Z goes back. Easier steps played for the
+  player leave the game untimed; a proof that plays nothing stays Check's
+  help.
 - **The guide**: each technique's row carries "Your play: n unaided, h
   from hints", and a fifth order, "Learn next": worth (frequency weighted
   by cost) divided by one plus the unaided uses, so a technique the

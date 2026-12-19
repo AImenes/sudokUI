@@ -28,7 +28,6 @@
 .victory > p { margin-block: 9px; text-wrap: pretty; }
 .victory .solve-result { font-size: 15px; font-weight: 500; }
 .solve-result strong { font-size: 1.32em; font-variant-numeric: tabular-nums; }
-.victory .solve-verdict { color: var(--muted); }
 .victory .solve-clean, .victory .solve-assisted { font-size: 14px; }
 .solve-details {
   margin: 16px 0;

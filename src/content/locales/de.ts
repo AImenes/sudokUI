@@ -844,13 +844,7 @@ const de: LearnLocale = {
         "title": "Jedes Sudoku bewerten",
         "text": "Importiere ein Sudoku aus 81 Zeichen oder tippe eines von Hand ein. sudokUI prüft zuerst, ob es genau eine Lösung hat, und bewertet es dann, bevor du spielst."
       }
-    ],
-    "solveTimeNote": "Grobe Richtwerte aus den typischen Zeiten, die Spieler online angeben, so verteilt, wie Lösungszeiten sich verteilen: die meisten nahe der Mitte, dahinter ein langer Ausläufer. Die Marke für Weltklasse setzen Meisterschaftsspieler. Eigene Notizen zu schreiben dauert länger als mit Auto-Kandidaten, und auf Papier noch länger, deshalb hat jede Art zu lösen eine eigene Tabelle. Sudokus der Stufen Anfänger und Albtraum haben eigene Tabellenzeilen, die Zeilen für Leicht und Extrem gelten also für den Rest dieser Stufen. Ein Sudoku am oberen Ende seiner Stufe dauert länger als eines am unteren Ende.",
-    "modes": {
-      "auto": "mit Auto-Kandidaten",
-      "marks": "mit eigenen Notizen",
-      "paper": "auf Papier"
-    }
+    ]
   },
   "method": {
     "name": "So lösen die Besten",
@@ -2182,17 +2176,9 @@ const de: LearnLocale = {
     "Ideas on this page": "Ideen auf dieser Seite",
     "Explain it like I'm 12": "Erklär es mir, als wäre ich 12",
     "In the catalogue": "Im Katalog",
-    "How fast is fast?": "Wie schnell ist schnell?",
-    "Slow": "Langsam",
-    "Typical": "Typisch",
-    "Fast": "Schnell",
-    "Expert": "Experte",
-    "World class": "Weltklasse",
     "above {n}": "über {n}",
     "up to {n}": "bis {n}",
     "no limit": "ohne Grenze",
-    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Langsam ist, wo das langsamste Fünftel beginnt. Typisch ist der Median aller Spieler. Schnell ist schneller als vier von fünf Spielern, Experte schneller als 99 von 100, Weltklasse schneller als 999 von 1.000.",
-    "The app says where each of your solves lands.": "Die App sagt dir, wo jede deiner Lösungszeiten liegt.",
     "fewer than 1 in {n} puzzles": "weniger als 1 von {n} Sudokus",
     "every puzzle": "allen Sudokus",
     "{p}% of puzzles": "{p}\u00a0% der Sudokus",

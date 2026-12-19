@@ -135,7 +135,7 @@ test('Learn’s tabs: Left and Right choose the neighbour, around the ends, Home
   await expect(row.getByRole('tab')).toHaveText(names);
   const panel = await panelOf(row);
   // what each tab shows, in the panel
-  const first: Record<string, string> = { Techniques: '.learn-search', Intuition: 'h4', 'How to solve': 'h4', Glossary: 'h4', 'HoDoKu rating': 'h4' };
+  const first: Record<string, string> = { Techniques: '.learn-search', Intuition: 'h4', 'How to solve': 'h4', Glossary: 'h4', 'HoDoKu rating': '.learn-points dt' };
   const texts: string[] = [];
   await walk(page, row, names, async (name) => {
     await expect(panel.locator(first[name]).first()).toBeVisible();

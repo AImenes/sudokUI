@@ -1,7 +1,7 @@
 /* Give the common game dialogs the same heading and exit as Settings.
    The button's extra hit area fits in the padding around the title. */
 .modal { overscroll-behavior: contain; }
-.modal:is(.new-dialog,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.advent-dialog) {
+.modal:is(.new-dialog,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.steps-warning,.advent-dialog) {
   --menu-rule: var(--edge, #88899e59);
   box-shadow: inset 0 0 0 1px var(--menu-rule), 0 14px 48px #0004;
 }
@@ -76,10 +76,10 @@
 @media (max-width: 279px) {
   .modal-head .close-btn { margin-right: -6px; }
 }
-.restart-dialog { width: min(410px, calc(100vw - 24px)); }
-.restart-dialog .dialog-note { font-size: 15px; line-height: 1.5; margin-block: 18px; }
-.restart-dialog .hint-actions { gap: 8px; }
-.restart-dialog .hint-actions button {
+:is(.restart-dialog, .steps-warning) { width: min(410px, calc(100vw - 24px)); }
+:is(.restart-dialog, .steps-warning) .dialog-note { font-size: 15px; line-height: 1.5; margin-block: 18px; }
+:is(.restart-dialog, .steps-warning) .hint-actions { gap: 8px; }
+:is(.restart-dialog, .steps-warning) .hint-actions button {
   min-height: 46px;
   flex: 1 1 120px;
   padding-inline: 8px;
@@ -87,15 +87,17 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.restart-dialog .hint-actions button:first-child {
+:is(.restart-dialog, .steps-warning) .hint-actions button:first-child {
   background: transparent;
   border: 1px solid var(--menu-rule);
   color: var(--danger-text);
 }
-.restart-dialog .hint-actions button.ghost {
+:is(.restart-dialog, .steps-warning) .hint-actions button.ghost {
   color: var(--on-accent);
   background: var(--accent-fill);
 }
+.steps-warning .hint-actions button:first-child { color: var(--text); }
+.steps-warning .dialog-note + .dialog-note { color: var(--text); }
 .pause-card::before { opacity: 1; backdrop-filter: none; }
 .pause-card h3 { letter-spacing: -.025em; }
 .pause-card .resume-btn { font-size: 17px; box-shadow: none; min-height: 48px; }

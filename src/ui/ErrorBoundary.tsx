@@ -46,7 +46,7 @@ export function boardCleared(saved: string | null, record: string | null = null)
     const own = (b: Record<string, unknown>) =>
       'solved' in b || !state.solved
         ? b
-        : { ...b, solved: true, solvedMs: state.solvedMs ?? null, solvedAssisted: state.solvedAssisted ?? null, solvedAuto: state.solvedAuto ?? null, dailyKept: state.dailyKept };
+        : { ...b, solved: true, solvedMs: state.solvedMs ?? null, solvedAssisted: state.solvedAssisted ?? null, solvedAuto: state.solvedAuto ?? null, solvedUntimed: state.solvedUntimed ?? null, dailyKept: state.dailyKept };
     const withTarget = (b: Record<string, unknown>) =>
       'practiceTarget' in b
         ? b

@@ -572,7 +572,7 @@ test.describe('the reading pages on a wide window', () => {
         const groups = [...m.querySelectorAll('.learn-panel .learn-group')];
         const prose = [...m.querySelectorAll('.learn-lead, .learn-prose, .learn-points dd, .intuition-eli12 p')];
         const lines13 = [...m.querySelectorAll('.learn-glossary dd, .learn-cat-note, .intuition-figure figcaption, .new-note')];
-        const boxes = [...m.querySelectorAll('.learn-glossary, .intuition-eli12, .intuition-timeline, .learn-panel .band-table, .learn-panel .time-table')];
+        const boxes = [...m.querySelectorAll('.learn-glossary, .intuition-eli12, .intuition-timeline, .learn-panel .band-table')];
         const headings = [...m.querySelectorAll('.learn-panel .learn-heading, .learn-panel .new-heading, .learn-points dt')];
         return {
           parts: [...new Set(groups.map((g) => s(g).marginTop))],
@@ -609,7 +609,7 @@ test.describe('the reading pages on a wide window', () => {
     expect(page1.longest13).toBeLessThanOrEqual(80);
     expect(await look(dialog.locator('.learn-glossary dt').first(), NAME)).toEqual({ 'font-size': '15px', 'font-weight': '700', 'line-height': '20px' });
     expect(await look(dialog.locator('.learn-glossary dd').first(), ['font-size', 'line-height'])).toEqual({ 'font-size': '13px', 'line-height': '20px' });
-    // the rating: points under a name each, the two tables in the hand's box
+    // the rating: points under a name each, the level table in the hand's box
     await tab(dialog, 4).click();
     await expect(dialog.locator('.learn-points').first()).toBeVisible();
     page1 = await read();
@@ -679,7 +679,7 @@ for (const theme of ['light', 'dark', 'rose', 'forest', 'christmas']) {
       for (const k of [1, 2, 3, 4]) {
         await tab(dialog, k).click();
         await expect(tab(dialog, k)).toHaveAttribute('aria-selected', 'true');
-        for (const sel of [['.learn-lead', '.learn-heading', '.learn-prose', '.intuition-eli12 p', '.learn-label'], ['.learn-lead', '.learn-heading', '.learn-prose'], ['.learn-about', '.learn-glossary dt', '.learn-glossary dd', '.learn-see'], ['.learn-lead', '.learn-points dt', '.learn-points dd', '.time-table thead th', '.time-table td']][k - 1])
+        for (const sel of [['.learn-lead', '.learn-heading', '.learn-prose', '.intuition-eli12 p', '.learn-label'], ['.learn-lead', '.learn-heading', '.learn-prose'], ['.learn-about', '.learn-glossary dt', '.learn-glossary dd', '.learn-see'], ['.learn-lead', '.learn-points dt', '.learn-points dd', '.band-table td']][k - 1])
           await words(sel);
       }
     });

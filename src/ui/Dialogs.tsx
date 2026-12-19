@@ -25,11 +25,11 @@ import { stepsOrder } from '../engine/hintOrders';
 import { hodokuTechs } from '../engine/published';
 import { requestPuzzle, takePoolEntry, levelKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
 import type { PoolEntry } from '../engine/worker';
-import { useStats, gameSummary, dailyStreak } from '../state/stats';
+import { useStats, gameSummary, dailyStreak, timedOf } from '../state/stats';
+import { untimedWhy } from '../state/timing';
 import { practiceSeeds } from '../content/practicePuzzles';
 import { seedPuzzles, SEEDED_LEVELS } from '../content/seeds';
 import { cruxIndex } from '../engine/generator';
-import { timeVerdict, timeBand, percentileText, MODE_LABEL, SolveMode } from '../content/solveTimes';
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
 import { SOURCE_NAMES, refusalText, unreadText, readRefusalText } from '../content/importWords';
@@ -40,6 +40,7 @@ import { openAppLink, lockedLine, linkLock } from './links';
 import { useToday } from './useToday';
 import { dailyNumber, localDateKey, dailyClosed, standingOf } from '../content/dailies';
 import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLine';
+import { resultShare } from '../content/resultShare';
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
@@ -205,11 +206,6 @@ export function useNewGame() {
 /** what a level asks of you, in plain words, then the techniques behind it */
 const levelDescription = (loc: LearnLocale | undefined, level: LevelPick) =>
   `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${(loc?.bandNotes ?? BAND_NOTES)[level]}`;
-
-// the ways of solving of solveTimes.ts's MODE_LABEL, in the Learn
-// section's words, so the verdict after a solve is one language at once
-const MODE_LABELS = new Set([msg('with automatic candidates'), msg('with your own marks'), msg('on paper')]);
-const modeLabel = (t: Translator, mode: SolveMode) => (MODE_LABELS.has(MODE_LABEL[mode]) ? t(MODE_LABEL[mode]) : MODE_LABEL[mode]);
 
 /** the scores a row of the menu covers; a pick's row is drawn under its level, so it says its own range alone: "up to 400" */
 const rowRange = (pick: LevelPick, t: Translator) => {
@@ -497,9 +493,11 @@ type PathRow = { kind: 'single'; index: number; step: Step } | { kind: 'group'; 
  */
 export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
   const info = useGame((s) => s.info);
-  const won = useGame((s) => s.won);
+  // a board whose solve is recorded (won, or undone since) is studied:
+  // its solve stays as it was played
+  const studying = useGame((s) => s.won || s.solved);
   const jumpToStep = useGame((s) => s.jumpToStep);
-  const markAssisted = useGame((s) => s.markAssisted);
+  const viewSolution = useGame((s) => s.viewSolution);
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const t = useT();
@@ -512,7 +510,10 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     if (!info) return;
-    markAssisted(); // seeing the path (even its shape) is assistance
+    // seeing the path (even its shape) is assistance, and during play it
+    // hands over the solution: the time no longer counts (timing.ts). The
+    // control panel warned before opening it (Controls.tsx)
+    viewSolution();
     // defer the (possibly slow) rating so the dialog paints first
     const timer = setTimeout(() => setSteps(solvePath(info.puzzle, stepsOrder(hintTechniques, useUniqueness, practice))), 30);
     return () => clearTimeout(timer);
@@ -551,9 +552,9 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={t('Solution path')} onClose={onClose}>
       <p className="dialog-note">
-        {won
+        {studying
           ? t('Every step of one complete solution, easiest technique first. Click a step to set the board to the position just before it. The crux, the single most expensive step, is highlighted.')
-          : t('Every step of one complete solution, easiest technique first. Click a step to set the board to the position just before it. The crux, the single most expensive step, is highlighted. Viewing this counts as assistance.')}
+          : t('Every step of one complete solution, easiest technique first. Click a step to set the board to the position just before it. The crux, the single most expensive step, is highlighted. This solve is now untimed: its time is kept out of records and challenges.')}
       </p>
       {!steps ? (
         <div className="spinner" />
@@ -2156,15 +2157,15 @@ export function VictoryDialog({
 }) {
   const info = useGame((s) => s.info);
   const assisted = useGame((s) => s.assisted);
+  // the solution handed over during play: the solve's own, as recorded
+  // (gameStore.ts, winClock), whatever was studied since
+  const untimed = useGame((s) => s.untimed);
   const elapsedMs = useGame((s) => s.elapsedMs);
-  const autoCandidates = useGame((s) => s.autoCandidates);
   // fireworks and confetti, unless Settings switched them off (settings.ts, celebrate)
   const smooth = useSettings((s) => s.buttonStyle === 'smooth');
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const celebrate = useSettings((s) => s.celebrate) && !reduced;
   const [replay, setReplay] = useState(0);
-  // the solve's own: a Steps jump since switched them on (gameStore.ts, recordWin)
-  const solvedAuto = useGame((s) => s.solvedAuto);
   const practiceFound = useGame((s) => s.practiceFound);
   const game = useStats((s) => s.game);
   // moves of the solve still being credited in the worker (stats.ts)
@@ -2231,22 +2232,20 @@ export function VictoryDialog({
   const mm = Math.floor(secs / 60);
   const ss = String(secs % 60).padStart(2, '0');
   const summaryLine = t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` });
-  // a practice game, or one opened from a position link, starts part-way
-  // through, so its time compares with nothing
-  const partWay = !!info.practiceTech || !!info.fromPosition;
-  // judged as the solve was made: a board solved again after a Steps jump,
-  // which switched auto candidates on, is still that solve
-  const mode = (solvedAuto ?? autoCandidates) ? 'auto' : 'marks';
-  // Beginner and Nightmare puzzles are timed against their own (solveTimes.ts)
-  // (by the player's own figure, the level the solve was timed under in the record too)
-  const timedAs = timeBand(shown.level, shown.score);
-  const verdict = partWay ? null : timeVerdict(timedAs, secs, mode);
+  // whether this time counts (src/state/timing.ts): not for a practice
+  // game or one opened part-way through, which compare with nothing, nor
+  // for a solve the solution was handed over for. Every one is a finish
+  const why = untimedWhy(info, untimed);
+  const timedSolve = why === null;
   // what the player did, technique by technique (docs/technique-stats.md),
   // once every move of the solve is credited: the line is then the
   // solve's whole tally, the same on every win screen of that solve
   const summary = creditsDue ? '' : gameSummary(game);
   const band = info.practiceTech ? null : bands[shown.level];
-  const newBest = !!band && band.solves > 1 && band.bestMs === elapsedMs();
+  // the timed record alone (stats.ts): a best kept before it, which may be
+  // a walkthrough's, is never beaten or matched here
+  const timedBand = timedOf(band ?? undefined);
+  const newBest = timedSolve && timedBand.solves > 1 && timedBand.bestMs === elapsedMs();
   const streak = info.dailyKey ? dailyStreak(dailyDays) : 0;
   const practiceName = info.practiceTech ? t.tech(info.practiceTech) : '';
   // found, hinted or passed by. While a move of the solve is still being
@@ -2267,12 +2266,15 @@ export function VictoryDialog({
     : null;
 
   // a game opened from a challenge link (?vs=, src/content/share.ts): how
-  // this time stands against the challenger's, to the second
+  // this time stands against the challenger's, to the second. A time that
+  // does not count settles nothing
   const challengeVars = info.challenge ? { theirs: clockOf(info.challenge), time: `${mm}:${ss}` } : null;
-  const challengeBeaten = !!info.challenge && secs < info.challenge;
+  const challengeBeaten = timedSolve && !!info.challenge && secs < info.challenge;
   const challengeLine = !challengeVars
     ? null
-    : challengeBeaten
+    : !timedSolve
+      ? t('Challenge not counted: {theirs} to beat, and this solve is untimed', challengeVars)
+      : challengeBeaten
       ? `🏆 ${t('Challenge beaten: {theirs} to beat, you took {time}', challengeVars)}`
       : secs === info.challenge
         ? t('Challenge tied: {theirs} to beat, you took {time}', challengeVars)
@@ -2312,50 +2314,29 @@ export function VictoryDialog({
     setSent(await useDailyStats.getState().submit(result));
   };
 
-  // same-puzzle challenge: the share text carries the share address of
-  // this grid, which previews in a chat and names the band and the score,
-  // with this time as the one to beat. Never the techniques: a challenge
-  // is about the time, and their names would tell the challenged what to
-  // look for (the Share dialog names them only when asked). A daily's text
-  // is the spoiler-free line of docs/online-goals.md (dailyLine), where the
-  // time stands once it is in
+  // same-puzzle challenge (src/content/resultShare.ts): the share address
+  // of this grid, which previews in a chat and names the band and the
+  // score, with this time as the one to beat and the help said in words.
+  // Never the techniques: a challenge is about the time, and their names
+  // would tell the challenged what to look for (the Share dialog names
+  // them only when asked). A daily's or a door's text is the spoiler-free
+  // line of docs/online-goals.md (dailyLine), from the result the device
+  // keeps (for a daily solved again, the first solve). A time that does
+  // not count (timing.ts) shares the puzzle alone: the button says Share
+  // puzzle
+  const keptOrThis = kept ?? (counted ? { date: counted.date, level: info.level, score: info.score, seconds: secs, assisted, ...(untimed ? { untimed: true } : {}) } : undefined);
+  const share = resultShare(t, {
+    info,
+    secs,
+    assisted,
+    untimed,
+    kept: keptOrThis,
+    door: door && counted ? { ...door, date: counted.date } : undefined,
+    stats,
+    submitted: submittedSecs
+  });
   const shareResult = () => {
-    const link = shareUrl({
-      lang: t.lang,
-      puzzle: info.puzzle,
-      level: info.level,
-      score: info.score,
-      daily: info.dailyNo && info.dailyKey ? { no: info.dailyNo, date: info.dailyKey } : undefined,
-      advent: door && counted ? { ...door, date: counted.date, open: true } : undefined,
-      // a game that started part-way through sets no time to beat for
-      // anyone solving from the start
-      vs: partWay ? undefined : secs
-    });
-    const vars = {
-      level: t.level(info.level),
-      score: info.score,
-      time: `${mm}:${ss}`,
-      standing: verdict ? percentileText(verdict.percentile) : '',
-      link
-    };
-    const text =
-      door && counted
-        ? // the door's result as the device keeps it, as for the daily
-          doorLine(t, door, kept ?? { date: counted.date, level: info.level, score: info.score, seconds: secs, assisted }, stats, submittedSecs)
-        : info.dailyNo && info.dailyKey
-        ? // the day's result as the device keeps it, as the Share dialog
-          // shares it: for a daily solved again, the first solve
-          dailyLine(t, info.dailyNo, kept ?? { date: info.dailyKey, level: info.level, score: info.score, seconds: secs, assisted }, stats, submittedSecs)
-        : verdict
-      ? assisted
-        ? t('I solved a {level} sudoku (HoDoKu rating {score}) in {time}, {standing} on sudokUI. Can you beat that? {link}', vars)
-        : t(
-            'I solved a {level} sudoku (HoDoKu rating {score}) in {time}, {standing}, no assists, every mark my own on sudokUI. Can you beat that? {link}',
-            vars
-          )
-      : assisted
-        ? t('I solved a {level} sudoku (HoDoKu rating {score}) in {time} on sudokUI. Can you beat that? {link}', vars)
-        : t('I solved a {level} sudoku (HoDoKu rating {score}) in {time}, no assists, every mark my own on sudokUI. Can you beat that? {link}', vars);
+    const text = share.text;
     // to a friend: a phone's share sheet, else the clipboard (src/ui/send.ts)
     void sendText(text).then((outcome) => {
       // a door's line is a door's share, with its door
@@ -2406,26 +2387,11 @@ export function VictoryDialog({
         <span id={summaryId} hidden>
           {summaryLine}
         </span>
-        {verdict && (
-          <p
-            className="solve-verdict"
-            title={t('Against typical times of online solvers of this band. See {learn}, {rating}', {
-              learn: t('Learn'),
-              rating: t('HoDoKu rating')
-            })}
-          >
-            {rich(
-              t('{verdict}: {standing} of {level} puzzles {mode}', {
-                standing: percentileText(verdict.percentile),
-                level: t.level(timedAs),
-                mode: modeLabel(t, mode)
-              }),
-              { verdict: <strong>{verdict.label}</strong> }
-            )}
-          </p>
-        )}
         <p className={assisted ? 'solve-assisted' : 'solve-clean'}>
-          {assisted
+          {why === 'solution'
+            ? // the finish reason: the solution was handed over during play
+              t('Untimed: the solution was shown during play, so this time is kept out of records and challenges. Restart the puzzle for a timed run')
+            : assisted
             ? info.practiceTech && useSettings.getState().practiceFastForward
               ? t("Solved with assistance: a practice puzzle that jumps to its technique counts as help. For an unassisted run, switch off '{setting}' in Settings", {
                   setting: t('Jump to the technique')
@@ -2449,11 +2415,14 @@ export function VictoryDialog({
           <p className="solve-record">
             {newBest
               ? t('Your {nth} {level} solve, a new best', { nth: ordinal(band.solves, t.lang), level: t.level(shown.level) })
-              : t('Your {nth} {level} solve; best {time}', {
-                  nth: ordinal(band.solves, t.lang),
-                  level: t.level(shown.level),
-                  time: clock(band.bestMs)
-                })}
+              : timedSolve && timedBand.solves > 1
+                ? t('Your {nth} {level} solve; best {time}', {
+                    nth: ordinal(band.solves, t.lang),
+                    level: t.level(shown.level),
+                    time: clock(timedBand.bestMs)
+                  })
+                : // no timed best to stand against: the finish alone
+                  t('Your {nth} {level} solve', { nth: ordinal(band.solves, t.lang), level: t.level(shown.level) })}
           </p>
         )}
         {streak > 1 && <p className="solve-record">🔥 {t('Daily streak: {n} days', { n: streak })}</p>}
@@ -2547,7 +2516,7 @@ export function VictoryDialog({
           {onDaily && !info.practiceTech && info.dailyKey !== today && !todaySolved && (
             <button onClick={onDaily}>{t('Today’s daily')}</button>
           )}
-          <button onClick={shareResult}>{copied ? t('Copied') : t('Challenge a friend')}</button>
+          <button onClick={shareResult}>{copied ? t('Copied') : share.puzzleOnly ? t('Share puzzle') : t('Challenge a friend')}</button>
           {onRecord && <button onClick={onRecord}>{t('Your record')}</button>}
           {celebrate && <button onClick={() => setReplay(n => n + 1)}>{t('Replay fireworks')}</button>}
         </div>

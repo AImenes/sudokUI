@@ -8,7 +8,7 @@
 // its headings over one box of rows (docs/learn.md, "Practice").
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Modal } from './Dialogs';
-import { useStats, dailyStreak } from '../state/stats';
+import { useStats, dailyStreak, timedOf, TIMED_SINCE } from '../state/stats';
 import { practiceSections, unpractisable, LEARNED_AT, Unpractisable } from '../content/practiceList';
 import { LEVELS, TECHS, Tech, Level } from '../engine/ratings';
 import { frequencyParts } from '../content/frequency';
@@ -121,6 +121,9 @@ export function PracticeDialog({
   const unlisted = unpractisable().filter(matches);
   const streak = dailyStreak(dailyDays);
   const played = LEVELS.filter((l) => bands[l]);
+  // a best kept before the record kept timed solves apart (stats.ts,
+  // TIMED_SINCE): shown under its own name, never as the timed best
+  const earlier = played.some((l) => bands[l]!.bestMs > 0);
   const record = useRef<HTMLHeadingElement>(null);
   /** the dialog, which is what scrolls */
   const scroller = () => search.current?.closest<HTMLElement>('.modal') ?? null;
@@ -308,6 +311,10 @@ export function PracticeDialog({
               <tbody role="rowgroup">
                 {played.map((l) => {
                   const b = bands[l]!;
+                  // the timed games alone (src/state/timing.ts): none yet is a
+                  // dash, not a time of zero
+                  const timed = timedOf(b);
+                  const none = t('No timed solve yet');
                   return (
                     <tr key={l} role="row" data-level={l}>
                       <td role="cell">
@@ -317,13 +324,22 @@ export function PracticeDialog({
                       {/* each figure carries its column's name, which a phone shows beside it */}
                       <td role="cell" data-label={t('Solves')}>{b.solves}</td>
                       <td role="cell" data-label={t('Unassisted')}>{b.unassisted}</td>
-                      <td role="cell" data-label={t('Best')}>{clock(b.bestMs)}</td>
-                      <td role="cell" data-label={t('Average')}>{clock(b.totalMs / b.solves)}</td>
+                      <td role="cell" data-label={t('Best')}>
+                        {timed.solves ? clock(timed.bestMs) : <span title={none} aria-label={none}>–</span>}
+                        {b.bestMs > 0 && (
+                          <span className="record-earlier">{t('Best before {version}: {time}', { version: TIMED_SINCE, time: clock(b.bestMs) })}</span>
+                        )}
+                      </td>
+                      <td role="cell" data-label={t('Average')}>
+                        {timed.solves ? clock(timed.totalMs / timed.solves) : <span title={none} aria-label={none}>–</span>}
+                      </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+            <p className="new-note">{t('Best and Average count timed solves only. Viewing Steps during play leaves a solve untimed.')}</p>
+            {earlier && <p className="new-note">{t('Earlier records may include solution walkthroughs.')}</p>}
           </>
         )}
         <div className="new-foot">

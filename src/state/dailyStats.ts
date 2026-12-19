@@ -50,6 +50,9 @@ export interface PlayedDaily {
   seconds: number;
   /** something from the Assist box was used */
   assisted: boolean;
+  /** the solution was handed over during play (src/state/timing.ts): a
+   *  finish whose time is shared with nobody. Absent: timed */
+  untimed?: boolean;
 }
 
 /** how many days of solves the device keeps for their share line */
