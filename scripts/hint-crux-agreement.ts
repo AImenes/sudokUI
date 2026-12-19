@@ -33,14 +33,8 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { ratePuzzle } from '../src/engine/humanSolver';
-import { fitForLevel } from '../src/engine/generator';
-import { HODOKU_KIND, HODOKU_TECHS, publishedRating } from '../src/engine/published';
-import { HODOKU_FIRST_ORDER } from '../src/engine/hintOrders';
-import { rateHodoku, applyRaterStep } from '../src/rater/rate';
-import { HodokuSudoku } from '../src/rater/hodokuSudoku';
-import { findNextStep } from '../src/engine/humanSolver';
-import { SOLVE_ORDER, TECHS, type Tech, type Level } from '../src/engine/ratings';
+import { measure, kindOf, type Row, type Path } from './cruxAgreement';
+import type { Level } from '../src/engine/ratings';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(name);
@@ -48,81 +42,13 @@ const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) +
 const STRICT = flag('--strict-kind');
 const OUT = join(process.cwd(), 'node_modules/.cache/crux-agreement');
 
-const ONLY_ORDER: Tech[] = SOLVE_ORDER.filter((t) => HODOKU_TECHS.has(t));
-const ORDERS = { full: SOLVE_ORDER, only: ONLY_ORDER, first: HODOKU_FIRST_ORDER } as const;
-type Path = keyof typeof ORDERS;
-
-/** the kind HoDoKu files a technique under; with --strict-kind, only AIC and the four forcing chains */
-const kind = (t: Tech | null): Tech | null => {
-  if (!t) return null;
-  const k = HODOKU_KIND[t];
-  if (!k) return t;
-  if (STRICT && (t === 'X_CYCLES' || t === 'GROUPED_X_CYCLES')) return t;
-  return k;
-};
-
-/** the crux of a path of techniques: the first of the priciest, none for singles alone */
-function crux(techs: Tech[]): Tech | null {
-  let top = -1;
-  let best: Tech | null = null;
-  for (const t of techs) {
-    if (TECHS[t].score > top) {
-      top = TECHS[t].score;
-      best = t;
-    }
-  }
-  return best && TECHS[best].category !== 'Singles' ? best : null;
-}
-
-interface Row {
-  group: string;
-  fit: boolean;
-  hodoku: Tech | null;
-  cruxes: Record<Path, Tech | null>;
-  /** mid-game: positions where HoDoKu takes more than a single, and how many of them each order's hint takes the same kind */
-  mid: { positions: number } & Record<Path, number>;
-}
-
-function measure(puzzle: string, group: string | null, level: Level | null): Row | null {
-  const rater = rateHodoku(puzzle);
-  if (!rater) return null;
-  // the batch's puzzles go by HoDoKu's level, the one the rating shows (their
-  // labels are the level sudokUI's engine gave them when the batch was made)
-  group ??= rater.level;
-  level ??= rater.level;
-  const cruxes = {} as Record<Path, Tech | null>;
-  for (const [name, order] of Object.entries(ORDERS) as [Path, Tech[]][]) {
-    const path = ratePuzzle(puzzle, order);
-    cruxes[name] = path ? crux(path.steps.map((s) => s.tech)) : null;
-  }
-  const published = publishedRating(puzzle);
-  const fit = !!published && (group === 'Dailies' || fitForLevel(puzzle, published));
-  // the middle of a game: HoDoKu's own path walked, each order asked for a hint at each position
-  const mid = { positions: 0, full: 0, only: 0, first: 0 };
-  const s = HodokuSudoku.fromString(puzzle);
-  for (const step of rater.steps) {
-    const t = step.type as Tech;
-    if (TECHS[t].category !== 'Singles') {
-      // the position as HoDoKu has it: its candidates, not the digits alone (a copy: the finders only read)
-      const g = { values: s.values.slice(), cands: s.cells.slice(), given: s.given.slice() };
-      mid.positions++;
-      for (const [name, order] of Object.entries(ORDERS) as [Path, Tech[]][]) {
-        const hint = findNextStep(g, order);
-        if (hint && kind(hint.tech) === kind(t)) mid[name]++;
-      }
-    }
-    applyRaterStep(s, step);
-  }
-  return { group, fit, hodoku: crux(rater.steps.map((x) => x.type as Tech)), cruxes, mid };
-}
-
 const workerAt = args.indexOf('--worker');
 if (workerAt >= 0) {
   const [file, from, to, out] = args.slice(workerAt + 1);
   const items: { puzzle: string; group: string | null; level: Level | null }[] = JSON.parse(readFileSync(file, 'utf8'));
   const rows: Row[] = [];
   for (const it of items.slice(Number(from), Number(to))) {
-    const r = measure(it.puzzle, it.group, it.level);
+    const r = measure(it.puzzle, it.group, it.level, STRICT);
     if (r) rows.push(r);
   }
   writeFileSync(out, JSON.stringify(rows));
@@ -162,7 +88,7 @@ if (workerAt >= 0) {
   console.log('| --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const group of ['Hard', 'Unfair', 'Extreme', 'Dailies']) {
     const of = rows.filter((r) => r.group === group && r.fit);
-    const same = (p: Path) => of.filter((r) => kind(r.cruxes[p]) === kind(r.hodoku)).length;
+    const same = (p: Path) => of.filter((r) => kindOf(r.cruxes[p], STRICT) === kindOf(r.hodoku, STRICT)).length;
     const positions = of.reduce((n, r) => n + r.mid.positions, 0);
     const mid = (p: Path) => of.reduce((n, r) => n + r.mid[p], 0);
     console.log(`| ${group} | ${of.length} | ${pct(same('full'), of.length)} | ${pct(same('only'), of.length)} | ${pct(same('first'), of.length)} | ${pct(mid('full'), positions)} | ${pct(mid('only'), positions)} | ${pct(mid('first'), positions)} |`);
