@@ -56,7 +56,7 @@ const GREY_DIR = resolve('.vite/print-grey');
 const FRAME_MM = 0.5;
 
 const uri = (path: string, type: string) => `data:${type};base64,${readFileSync(resolve(path)).toString('base64')}`;
-const ICON = uri('public/icon.svg', 'image/svg+xml');
+const ICON = uri('promo/brand/svg/horizontal-charcoal.svg', 'image/svg+xml');
 const door = (n: number) => uri(`public/og/advent/${doorName(n)}.png`, 'image/png');
 
 // ---------------------------------------------------------------- the words
@@ -181,7 +181,7 @@ function face(lang: PrintLang, s: Size, qrMm: number): string {
   const inner = s.w - 2 * s.pad;
   return `<section class="face" style="width:${s.w}mm;height:${s.h}mm;padding:${s.pad}mm;gap:${s.gap}mm">
   ${knitBand(inner, s.stitch, 'stars', false)}
-  <header class="brand" style="font-size:${s.brand}mm"><img src="${ICON}" alt=""><span>sudok<b>UI</b></span><span class="site">sudokui.app</span></header>
+  <header class="brand" style="font-size:${s.brand}mm"><img src="${ICON}" alt="sudokUI"><span class="site">sudokui.app</span></header>
   <div class="heading">
     <h1 class="fit" style="font-size:${s.title}mm">${t.title}</h1>
     <p class="days" style="font-size:${s.days}mm">${t.days} · ${t.free}</p>
@@ -213,8 +213,7 @@ body{font-family:${FONT};color:${INK};-webkit-print-color-adjust:exact;print-col
 .face{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;flex:none}
 .band{display:block;width:100%;height:auto;flex:none}
 .brand{display:flex;align-items:center;gap:.4em;font-weight:800;letter-spacing:-.01em;color:${INK}}
-.brand img{width:1.5em;height:1.5em;display:block}
-.brand b{color:#6a55d0}
+.brand img{width:6.135em;height:1.5em;display:block}
 .brand .site{margin-left:auto;font-weight:700;color:${PINE};font-size:.8em}
 .heading{text-align:center}
 h1{font-weight:800;letter-spacing:-.025em;line-height:1.02;color:${PINE};white-space:nowrap}

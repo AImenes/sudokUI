@@ -43,6 +43,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { logo } from './brandArt';
 import { chromium, type Page } from '@playwright/test';
 import { BOX, GOLD, GROUNDS, SNOW, type GroundName, type Motif, feltOf, hardShadow, mix, n1 } from './advent-doors/felt';
 import { BANDS, DOORS, H, MAX_BYTES, W, doorName, type BandName } from './advent-doors/doors';
@@ -219,10 +220,6 @@ export function picture(door: number, motif: Motif | null, ink: Ink, guides = fa
       <rect width="${S}" height="${S}" fill="${g.gap}"/>
       <path d="${stitch(0, 0)}${stitch(0, -1)}" fill="${g.stitch}"/>
     </pattern>
-    <linearGradient id="${id}-mark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7c8cf8"/>
-      <stop offset="1" stop-color="#a06ef5"/>
-    </linearGradient>
     ${hardShadow(`${id}-cut`, g.deep, W, H)}
   </defs>
   <rect width="${W}" height="${H}" fill="url(#${id}-knit)"/>
@@ -243,9 +240,7 @@ export function picture(door: number, motif: Motif | null, ink: Ink, guides = fa
   <g transform="translate(40,484)">
     <rect width="210" height="58" rx="9" fill="#0f261d"/>
     <path d="M7,13v34M203,13v34" stroke="#6f8579" stroke-width="2" stroke-dasharray="4 4"/>
-    <rect x="17" y="9" width="40" height="40" rx="9.5" fill="url(#${id}-mark)"/>
-    <text x="37" y="36" font-family="${FONT}" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle">UI</text>
-    <text x="66" y="39.5" font-family="${FONT}" font-size="30" font-weight="800" fill="${SNOW}">sudok<tspan fill="#a99cf9">UI</tspan></text>
+    ${logo(23, 9, 164, SNOW)}
   </g>
   <text x="${W - 145}" y="523" font-family="${FONT}" font-size="27" font-weight="700" fill="${GOLD}" text-anchor="middle">sudokui.app</text>
   ${guide}

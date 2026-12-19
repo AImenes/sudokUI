@@ -61,8 +61,8 @@ export const WEB_MANIFEST = {
   lang: 'en',
   dir: 'ltr',
   categories: ['games', 'education'],
-  theme_color: '#1a1d29',
-  background_color: '#1a1d29',
+  theme_color: '#222422',
+  background_color: '#222422',
   display: 'standalone',
   icons: [
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

@@ -26,13 +26,13 @@ def twaManifest = [
     launchUrl: '/?from=play', // The start path for the TWA. Must be relative to the domain.
     name: 'sudokUI', // The application name.
     launcherName: 'sudokUI', // The name shown on the Android Launcher.
-    themeColor: '#1A1D29', // The color used for the status bar.
-    themeColorDark: '#1A1D29', // The color used for the dark status bar.
-    navigationColor: '#1A1D29', // The color used for the navigation bar.
-    navigationColorDark: '#1A1D29', // The color used for the dark navbar.
-    navigationDividerColor: '#1A1D29', // The navbar divider color.
-    navigationDividerColorDark: '#1A1D29', // The dark navbar divider color.
-    backgroundColor: '#1A1D29', // The color used for the splash screen background.
+    themeColor: '#222422', // The color used for the status bar.
+    themeColorDark: '#222422', // The color used for the dark status bar.
+    navigationColor: '#222422', // The color used for the navigation bar.
+    navigationColorDark: '#222422', // The color used for the dark navbar.
+    navigationDividerColor: '#222422', // The navbar divider color.
+    navigationDividerColorDark: '#222422', // The dark navbar divider color.
+    backgroundColor: '#222422', // The color used for the splash screen background.
     enableNotifications: false, // Set to true to enable notification delegation.
     // Every shortcut must include the following fields:
     // - name: String that will show up in the shortcut.

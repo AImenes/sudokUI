@@ -9,7 +9,7 @@
  *
  * It serves dist/ with `vite preview` on SHOT_PORT (5815 by default),
  * opens a Medium puzzle with a hint drawn on the board,
- * in English, in the default dark look, on a date outside the Christmas
+ * in English, in Charcoal, on a date outside the Christmas
  * season (the pictures are kept all year), with service workers blocked
  * so no "ready to play offline" line is in the picture, and writes
  * public/screenshots/narrow.png and wide.png. A browser of your own can
@@ -33,7 +33,7 @@ const PUZZLE = (dailies as Daily[]).find((d) => d.level === 'Medium')!.puzzle;
 
 async function serve() {
   // vite itself, not through npx, so stopping it stops the server
-  const server = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+  const server = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'ignore' });
   for (let i = 0; i < 100; i++) {
     try {
       if ((await fetch(`${BASE}/`)).ok) return server;

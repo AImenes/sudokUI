@@ -19,6 +19,7 @@
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { logo } from './brandArt';
 import { chromium } from '@playwright/test';
 import advent from '../src/content/advent.json';
 import type { AdventDoor } from '../src/content/advent';
@@ -72,31 +73,9 @@ function card(lang: Lang, year: number): string {
     .join('\n  ');
   const below = 232 + (words.title.length - 1) * 66;
   return `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0f261d"/>
-      <stop offset="1" stop-color="#173d2e"/>
-    </linearGradient>
-    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7c8cf8"/>
-      <stop offset="1" stop-color="#a06ef5"/>
-    </linearGradient>
-    <pattern id="ribbon" width="48" height="10" patternUnits="userSpaceOnUse">
-      <rect width="18" height="10" fill="#e06b78"/>
-      <rect x="18" width="6" height="10" fill="#e7c26a"/>
-      <rect x="24" width="18" height="10" fill="#2f7a5a"/>
-      <rect x="42" width="6" height="10" fill="#e7c26a"/>
-    </pattern>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect width="1200" height="10" fill="url(#ribbon)"/>
+  <rect width="1200" height="630" fill="#172d26"/>
   ${snow}
-
-  <g transform="translate(90,120)">
-    <rect x="0" y="-48" width="64" height="64" rx="15" fill="url(#mark)"/>
-    <text x="32" y="-4" font-family="${FONT}" font-size="30" font-weight="800" fill="#ffffff" text-anchor="middle">UI</text>
-    <text x="80" y="-2" font-family="${FONT}" font-size="46" font-weight="800" fill="#f3efe2">sudok<tspan fill="#a99cf9">UI</tspan></text>
-  </g>
+  ${logo(90, 72, 246, '#f3efe2')}
   ${title}
   <text x="90" y="${below + 96}" font-family="${FONT}" font-size="92" font-weight="800" fill="#f3d27a">${year}</text>
   <text x="90" y="${below + 156}" font-family="${FONT}" font-size="26" fill="#cfe0d6">${esc(words.lines[0])}</text>

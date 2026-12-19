@@ -69,6 +69,15 @@ try {
   const app = icon(ink, ivory, { rounded: true });
   for (const size of [192, 512]) await png(`public/icon-${size}.png`, app, size);
   const safe = icon(ink, ivory, { scale: 0.59 });
+  // Keep the packaged launcher and splash in step with the web app.
+  // Android's splash canvas is 300 dp, including the transparent margin.
+  const res = 'android/app/src/main/res';
+  const splash = svg(100, 100, group(33, 33, .34, mark.replaceAll('currentColor', ivory)));
+  for (const [density, factor] of Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) {
+    await png(`${res}/mipmap-${density}/ic_launcher.png`, app, 48 * factor);
+    await png(`${res}/mipmap-${density}/ic_maskable.png`, safe, 82 * factor);
+    await png(`${res}/drawable-${density}/splash.png`, splash, 300 * factor);
+  }
   save(`${root}/svg/maskable.svg`, safe);
   await png('public/icon-maskable-512.png', safe, 512);
   await png('promo/play/icon-512.png', icon(ink, ivory), 512);
