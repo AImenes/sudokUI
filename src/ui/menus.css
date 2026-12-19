@@ -1,0 +1,153 @@
+/* Give the common game dialogs the same heading and exit as Settings.
+   The button's extra hit area fits in the padding around the title. */
+.modal { overscroll-behavior: contain; }
+.modal:is(.new-dialog,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.advent-dialog) {
+  --menu-rule: var(--edge, #88899e59);
+  box-shadow: inset 0 0 0 1px var(--menu-rule), 0 14px 48px #0004;
+}
+.dialog-symbol {
+  display: grid;
+  flex: none;
+  place-items: center;
+  margin-inline-end: 9px;
+  color: var(--accent-text);
+}
+.dialog-symbol + h3, .advent-dialog .modal-head h3 {
+  min-width: 0;
+  font-weight: 680;
+  font-size: 21px;
+  letter-spacing: -.025em;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  margin-inline-end: auto;
+}
+.modal-head .close-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 2px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+@media (hover: hover) {
+  .modal-head .close-btn:hover { background: var(--bg-soft); color: var(--text); }
+}
+[data-buttons="smooth"] :is(.hub-tabs button[aria-selected='true'], .share-half input:checked + .share-half-face, .share-way input:checked + .own-tile) {
+  background: var(--bg);
+  border-color: var(--text);
+  box-shadow: none;
+}
+[data-buttons="smooth"] .share-dialog input[type="checkbox"] { accent-color: var(--accent-fill); }
+[data-buttons="smooth"] .import-dialog textarea::placeholder { color: var(--muted); opacity: 1; }
+.import-dialog textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+
+/* The title names Learn, the switch chooses a section, and only then
+   does the field filter the techniques in Practice. */
+.modal.learn-dialog .modal-head { margin-bottom: var(--gap-4); }
+.practice-filter { position: relative; margin-top: var(--gap-3); }
+.practice-search { display: block; width: 100%; color-scheme: dark; }
+:root:is([data-theme="light"],[data-theme="rose"]) .practice-search { color-scheme: light; }
+@supports (mask-image: none) {
+  .practice-filter::before {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--muted);
+    mask: url('./icons/scan.svg') center / contain no-repeat;
+    pointer-events: none;
+  }
+  .practice-search { padding-left: 40px; }
+}
+.practice-search::placeholder { font-size: 15px; }
+.practice-search:focus-visible { outline-color: var(--accent-text); }
+.practice-search::-webkit-search-cancel-button { cursor: pointer; }
+.practice-filter + .practice-section { margin-top: var(--gap-2); }
+.practice-empty { margin-block: 22px; text-align: center; overflow-wrap: anywhere; }
+@media (max-width: 359px) {
+  .dialog-symbol { display: none; }
+  .dialog-symbol + h3, .advent-dialog .modal-head h3 { font-size: 18px; }
+}
+@media (max-width: 279px) {
+  .modal-head .close-btn { margin-right: -6px; }
+}
+.restart-dialog { width: min(410px, calc(100vw - 24px)); }
+.restart-dialog .dialog-note { font-size: 15px; line-height: 1.5; margin-block: 18px; }
+.restart-dialog .hint-actions { gap: 8px; }
+.restart-dialog .hint-actions button {
+  min-height: 46px;
+  flex: 1 1 120px;
+  padding-inline: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.restart-dialog .hint-actions button:first-child {
+  background: transparent;
+  border: 1px solid var(--menu-rule);
+  color: var(--danger-text);
+}
+.restart-dialog .hint-actions button.ghost {
+  color: var(--on-accent);
+  background: var(--accent-fill);
+}
+.pause-card::before { opacity: 1; backdrop-filter: none; }
+.pause-card h3 { letter-spacing: -.025em; }
+.pause-card .resume-btn { font-size: 17px; box-shadow: none; min-height: 48px; }
+.pause-card .pause-brand .brand-mark { width: 26px; height: 26px; }
+.pause-card .pause-site { font-size: 20px; letter-spacing: -.02em; }
+.pause-card .pause-brand { gap: 7px; }
+.pause-card .pause-foot { margin-top: 5px; }
+@media (max-width: 350px), (max-height: 420px) {
+  .pause-card { gap: 7px; }
+  .pause-card .pause-foot { margin: 0; gap: 9px; }
+  .pause-card .pause-poodle { width: 52px; }
+  .pause-card .resume-btn { padding: 9px 18px; margin-top: 2px; }
+}
+@media (max-width: 255px), (max-height: 270px) {
+  .pause-card .pause-foot, .pause-card .pause-tip { display: none; }
+}
+
+/* The desktop help topics form two equal rows, even when one of the
+   translated labels needs another line. Phone labels keep their flow. */
+@media (min-width: 700px) {
+  .help-chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-block: 16px 20px;
+  }
+  .help-chip { gap: 8px; padding: 2px 8px; border-radius: 10px; }
+  .help-chip-icon { display: flex; flex: none; font-size: 16px; }
+}
+.help-part-icon svg { vertical-align: middle; }
+[data-buttons="regular"] :is(.help-chip-icon,.help-part-icon) { color: var(--accent-text); }
+
+/* Long lists need an exit without scrolling back up. Leave the header
+   in the flow on very short screens and at high zoom. */
+.modal.new-dialog { max-height: min(90vh, calc(100% - 32px)); }
+@media (min-width: 320px) and (min-height: 480px) {
+  .modal:is(.new-dialog,.learn-dialog) { padding-top: 0; scroll-padding-top: 66px; }
+  .modal:is(.new-dialog,.learn-dialog) .modal-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding-block: 20px 16px;
+    margin-bottom: 0;
+    background: var(--panel);
+  }
+  .modal.new-dialog .modal-head { padding-bottom: 10px; }
+}
+
+/* Keep five whole rows on a 360 by 640 phone without shrinking any
+   target. Trim the white space around the first label only. */
+@media (min-width: 320px) and (min-height: 480px) and (max-height: 700px) {
+  .modal.learn-dialog .modal-head { padding-block: 16px 12px; }
+  .practice-filter { margin-top: var(--gap-2); }
+  .practice-filter + .practice-section .practice-level { padding-block: 0; margin-bottom: 6px; }
+}

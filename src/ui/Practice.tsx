@@ -6,11 +6,11 @@
 // course: nothing is "next", nothing is held back. The record is kept on
 // the device only. Drawn by the New game menu's hand: a level is one of
 // its headings over one box of rows (docs/learn.md, "Practice").
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Modal } from './Dialogs';
 import { useStats, dailyStreak } from '../state/stats';
 import { practiceSections, unpractisable, LEARNED_AT, Unpractisable } from '../content/practiceList';
-import { LEVELS, Tech, Level } from '../engine/ratings';
+import { LEVELS, TECHS, Tech, Level } from '../engine/ratings';
 import { frequencyParts } from '../content/frequency';
 import { techKey, poolSize } from '../state/pools';
 import { useT, rich, msg, Translator } from '../content/i18n';
@@ -74,6 +74,16 @@ function unpractisableLine(t: Translator, u: Unpractisable): string {
   }
 }
 
+export interface PracticePosition {
+  scrollTop: number;
+  query: string;
+}
+
+// The translated and English technique names are already available on the
+// board. Keep the Theory guide lazy. "xwing", "X-Wing" and "x wing" agree.
+const searchKey = (text: string) =>
+  text.normalize('NFD').toLowerCase().replace(/[^\p{Letter}\p{Number}]/gu, '');
+
 export function PracticeDialog({
   onClose,
   onLearn,
@@ -85,14 +95,14 @@ export function PracticeDialog({
    * a technique's page in Theory, or Theory itself, with how far the list
    * was scrolled, so Theory's Practice tab can bring the player back there
    */
-  onLearn: (target: LearnTarget, scrollTop: number) => void;
+  onLearn: (target: LearnTarget, position: PracticePosition) => void;
   /** start a practice puzzle of the technique */
   onPractice: (tech: Tech) => void;
   /**
    * where to open: at the record (the win screen's Your record), scrolled
    * as far as it was (back from Theory), or at the top (undefined)
    */
-  at?: 'record' | number;
+  at?: 'record' | PracticePosition;
 }) {
   const techs = useStats((s) => s.techs);
   const bands = useStats((s) => s.bands);
@@ -100,22 +110,29 @@ export function PracticeDialog({
   const t = useT();
   // each band's lead, in the words the guide uses
   const bandWords = useBandWords();
-  const sections = practiceSections(techs);
-  const unlisted = unpractisable();
+  const search = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState(typeof at === 'object' ? at.query : '');
+  const q = searchKey(query);
+  const matches = ({ tech }: { tech: Tech }) =>
+    !q || searchKey(t.tech(tech)).includes(q) || searchKey(TECHS[tech].name).includes(q);
+  const sections = practiceSections(techs)
+    .map(section => ({ ...section, rows: section.rows.filter(matches) }))
+    .filter(section => section.rows.length);
+  const unlisted = unpractisable().filter(matches);
   const streak = dailyStreak(dailyDays);
   const played = LEVELS.filter((l) => bands[l]);
   const record = useRef<HTMLHeadingElement>(null);
   /** the dialog, which is what scrolls */
-  const scroller = () => record.current?.closest<HTMLElement>('.modal') ?? null;
+  const scroller = () => search.current?.closest<HTMLElement>('.modal') ?? null;
   const toRecord = () => record.current?.scrollIntoView({ block: 'start' });
   useLayoutEffect(() => {
     if (at === 'record') toRecord();
-    else if (typeof at === 'number') {
+    else if (typeof at === 'object') {
       const el = scroller();
-      if (el) el.scrollTop = at;
+      if (el) el.scrollTop = at.scrollTop;
     }
   }, [at]);
-  const learn = (target: LearnTarget) => onLearn(target, scroller()?.scrollTop ?? 0);
+  const learn = (target: LearnTarget) => onLearn(target, { scrollTop: scroller()?.scrollTop ?? 0, query });
   const theory = (tech: Tech) => (
     <button className="learn-link" onClick={() => learn({ tab: 'techniques', tech })}>
       {t.tech(tech)}
@@ -151,12 +168,36 @@ export function PracticeDialog({
       );
 
   return (
-    <Modal title={t('Learn')} onClose={onClose} wide className="learn-dialog">
+    <Modal
+      title={t('Learn')}
+      onClose={onClose}
+      onEscape={() => {
+        if (!query) return false;
+        setQuery('');
+        search.current?.focus();
+        return true;
+      }}
+      wide
+      icon="🎓"
+      className="learn-dialog"
+    >
       <HubTabs active="practice" onTheory={() => learn({ tab: 'techniques' })}>
+      <div className="practice-filter">
+        <input
+          ref={search}
+          type="search"
+          className="practice-search"
+          aria-label={t('Search techniques')}
+          placeholder={t('Search techniques')}
+          autoComplete="off"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+        />
+      </div>
       {/* the record is what brings a player back, and it is 62 rows down:
           one quiet way to it from the top, with the streak once it is two
           days or more (as the win screen says it) */}
-      {(played.length > 0 || streak > 0) && (
+      {!q && (played.length > 0 || streak > 0) && (
         <p className="practice-jump">
           {streak > 1 && <>🔥 {t('Daily streak: {n} days', { n: streak })} · </>}
           <button
@@ -222,8 +263,11 @@ export function PracticeDialog({
           </ul>
         </section>
       ))}
+      {q && !sections.length && !unlisted.length && (
+        <p className="dialog-note practice-empty" role="status">{t('No technique matches “{q}”.', { q: query.trim() })}</p>
+      )}
       {/* what the list is, under it, as the menu's notes stand under its list of levels */}
-      <div className="new-foot">
+      {!q && <div className="new-foot">
         <p className="new-note">
           {t('Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. One find is enough, and any example on the board counts.')}
         </p>
@@ -232,74 +276,76 @@ export function PracticeDialog({
             n: LEARNED_AT
           })}
         </p>
-      </div>
-      <details className="practice-unlisted">
+      </div>}
+      {!!unlisted.length && <details className="practice-unlisted" key={q ? 'matches' : 'all'} open={!!q}>
         <summary>{t('Not practisable, and why')}</summary>
         <ul>
           {unlisted.map((u) => (
             <li key={u.tech}>{rich(unpractisableLine(t, u), { name: theory(u.tech) })}</li>
           ))}
         </ul>
-      </details>
-      <h4 className="new-heading practice-record-head" ref={record} tabIndex={-1}>
-        {t('Your record')}
-      </h4>
-      {played.length === 0 && !streak ? (
-        <p className="new-note practice-none">{t('No finished games yet. Your solves by level, best times and the daily streak will show here.')}</p>
-      ) : (
-        <>
-          {/* the roles spelled out: on a phone the table is laid out as blocks
-              (styles.css), and some browsers then drop a table's own roles */}
-          <table className="practice-record" role="table">
-            <thead role="rowgroup">
-              <tr role="row">
-                <th role="columnheader">{t('Level')}</th>
-                <th role="columnheader">{t('Solves')}</th>
-                <th role="columnheader">{t('Unassisted')}</th>
-                <th role="columnheader">{t('Best')}</th>
-                <th role="columnheader">{t('Average')}</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {played.map((l) => {
-                const b = bands[l]!;
-                return (
-                  <tr key={l} role="row" data-level={l}>
-                    <td role="cell">
-                      <span className="level-dot" aria-hidden="true" />
-                      {t.level(l)}
-                    </td>
-                    {/* each figure carries its column's name, which a phone shows beside it */}
-                    <td role="cell" data-label={t('Solves')}>{b.solves}</td>
-                    <td role="cell" data-label={t('Unassisted')}>{b.unassisted}</td>
-                    <td role="cell" data-label={t('Best')}>{clock(b.bestMs)}</td>
-                    <td role="cell" data-label={t('Average')}>{clock(b.totalMs / b.solves)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </>
-      )}
-      <div className="new-foot">
-        {(played.length > 0 || streak > 0) && (
-          <p className="new-note">
-            🔥{' '}
-            {/* each count agrees its own word, so four whole sentences */}
-            {t(
-              streak === 1
-                ? dailyDays.length === 1
-                  ? 'Daily streak: {n} day · {solved} daily puzzle solved'
-                  : 'Daily streak: {n} day · {solved} daily puzzles solved'
-                : dailyDays.length === 1
-                  ? 'Daily streak: {n} days · {solved} daily puzzle solved'
-                  : 'Daily streak: {n} days · {solved} daily puzzles solved',
-              { n: streak, solved: dailyDays.length }
-            )}
-          </p>
+      </details>}
+      {!q && <>
+        <h4 className="new-heading practice-record-head" ref={record} tabIndex={-1}>
+          {t('Your record')}
+        </h4>
+        {played.length === 0 && !streak ? (
+          <p className="new-note practice-none">{t('No finished games yet. Your solves by level, best times and the daily streak will show here.')}</p>
+        ) : (
+          <>
+            {/* the roles spelled out: on a phone the table is laid out as blocks
+                (styles.css), and some browsers then drop a table's own roles */}
+            <table className="practice-record" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">{t('Level')}</th>
+                  <th role="columnheader">{t('Solves')}</th>
+                  <th role="columnheader">{t('Unassisted')}</th>
+                  <th role="columnheader">{t('Best')}</th>
+                  <th role="columnheader">{t('Average')}</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {played.map((l) => {
+                  const b = bands[l]!;
+                  return (
+                    <tr key={l} role="row" data-level={l}>
+                      <td role="cell">
+                        <span className="level-dot" aria-hidden="true" />
+                        {t.level(l)}
+                      </td>
+                      {/* each figure carries its column's name, which a phone shows beside it */}
+                      <td role="cell" data-label={t('Solves')}>{b.solves}</td>
+                      <td role="cell" data-label={t('Unassisted')}>{b.unassisted}</td>
+                      <td role="cell" data-label={t('Best')}>{clock(b.bestMs)}</td>
+                      <td role="cell" data-label={t('Average')}>{clock(b.totalMs / b.solves)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </>
         )}
-        <p className="new-note">{t('This record is kept only on this device.')}</p>
-      </div>
+        <div className="new-foot">
+          {(played.length > 0 || streak > 0) && (
+            <p className="new-note">
+              🔥{' '}
+              {/* each count agrees its own word, so four whole sentences */}
+              {t(
+                streak === 1
+                  ? dailyDays.length === 1
+                    ? 'Daily streak: {n} day · {solved} daily puzzle solved'
+                    : 'Daily streak: {n} day · {solved} daily puzzles solved'
+                  : dailyDays.length === 1
+                    ? 'Daily streak: {n} days · {solved} daily puzzle solved'
+                    : 'Daily streak: {n} days · {solved} daily puzzles solved',
+                { n: streak, solved: dailyDays.length }
+              )}
+            </p>
+          )}
+          <p className="new-note">{t('This record is kept only on this device.')}</p>
+        </div>
+      </>}
       </HubTabs>
     </Modal>
   );

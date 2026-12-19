@@ -1135,6 +1135,7 @@ export function LearnDialog({
         return true;
       }}
       wide
+      icon="🎓"
       className="learn-dialog"
     >
       <TermPeekContext.Provider value={{ ...peekApi, activeAnchor: peek?.anchor, cardId: peekCardId }}>

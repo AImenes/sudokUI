@@ -70,3 +70,89 @@
   :root:is([data-theme='christmas'], [data-theme='night']) .app-footer::after { content: none; }
   :root:is([data-theme='christmas'], [data-theme='night']) .layout { background-image: none; }
 }
+
+/* A complete last row at every size. Keep dates, ratings and states as
+   real text and the date order as the keyboard order. */
+.modal.advent-dialog {
+  width: min(596px, calc(100vw - 24px));
+  max-height: calc(100% - 32px);
+  --calendar-pad: clamp(14px, 4vw, 22px);
+  padding: 0 var(--calendar-pad) var(--calendar-pad);
+  scroll-padding-block: calc(36px + 2 * var(--calendar-pad)) 12px;
+}
+/* A notice from the board fades behind the calendar. Keep the exit
+   available even when the last week is several screens down. */
+.modal-backdrop:has(> .advent-dialog) { z-index: 61; }
+.advent-dialog .modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding-block: var(--calendar-pad);
+  margin: 0;
+}
+.advent-dialog .dialog-note { font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+.advent-dialog .dialog-note:last-child { margin-bottom: 0; color: var(--muted); }
+.advent-year {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  margin: 0 0 14px;
+  color: var(--accent-text);
+  background: var(--bg-soft);
+  border-radius: 10px;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: .045em;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme='night'] .advent-year {
+  color: #e2bd83;
+  background: #14202b url('./identity/winter.svg') center bottom / contain no-repeat;
+}
+[data-theme='christmas'] .advent-year {
+  color: #efd09a;
+  background: url('./identity/paper-star.svg') left -19px / auto 98px no-repeat,
+              url('./identity/paper-pair.svg') right -14px / auto 94px no-repeat, #102520;
+}
+.advent-dialog .advent-doors {
+  margin: 16px 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.advent-dialog .advent-door {
+  min-width: 0;
+  padding: 7px 2px;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.advent-dialog .advent-door strong { font-size: 21px; letter-spacing: -.03em; }
+.advent-dialog .advent-door.locked svg { color: var(--muted); margin-top: 3px; }
+.advent-dialog .advent-rating span:last-child { color: var(--text); font-weight: 650; font-size: 12px; }
+.advent-dialog .advent-door.today {
+  border: 2px solid var(--accent-text);
+  background: var(--bg);
+}
+.advent-dialog .advent-door.today strong { color: var(--accent-text); }
+[data-theme='christmas'] .advent-dialog .advent-door.today {
+  border-color: #eabf71;
+  background: #102520;
+}
+[data-theme='christmas'] .advent-dialog .advent-door.today strong { color: #eabf71; }
+@media (max-width: 553px) {
+  .advent-dialog .advent-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  /* A day number and its full accessibility label already identify an
+     open door. Keep the short date on locked doors, where it explains
+     when they will open. */
+  .advent-door:not(.locked) > .advent-date { display: none; }
+  .advent-dialog .advent-door { padding-block: 4px; gap: 1px; line-height: 1.15; }
+  .advent-dialog .advent-door strong { font-size: 19px; line-height: 1.1; }
+}
+@media (max-width: 349px) {
+  .advent-dialog .advent-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .advent-year { font-size: 22px; }
+}
+@media (max-width: 279px) {
+  .advent-dialog .advent-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advent-dialog .advent-year { background-image: none; }
+}

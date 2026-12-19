@@ -430,7 +430,10 @@ test.describe('the help at a desk', () => {
     const row = dialog.getByRole('navigation', { name: 'The parts of this page' });
     // at a desk the chips wear their parts' icons, and stand in two lines at the most
     expect((await shown(dialog)).chips).toEqual({ lines: 2, lowest: 36, loose: [] });
-    await expect(row.locator('.help-chip-icon')).toHaveText(['🔢', '✏️', '📝', '📊', '🎯', '👆', '⌨️', '📲']);
+    const paths = (icons: Locator) => icons.locator('svg path').evaluateAll(nodes => nodes.map(n => n.getAttribute('d')));
+    const drawings = await paths(row.locator('.help-chip-icon'));
+    expect(new Set(drawings).size).toBe(8);
+    expect(drawings).toEqual(await paths(dialog.locator('.help-part-icon')));
     for (const [name, key] of [['Candidates', 'Enter'], ['Entry modes', 'Space']] as const) {
       await row.getByRole('button', { name, exact: true }).focus();
       await page.keyboard.press(key);
@@ -618,6 +621,8 @@ test.describe('the help at a desk', () => {
   ] as const) {
     test(`in the Christmas look a copy of the top bar’s wears the bar’s own inks: ${what}`, async ({ page }) => {
       await openGame(page, 'en', { theme: 'christmas', ...settings }, new Date(2026, 11, 2, 12), puzzle);
+      // Help samples the clock on open. Stop it before comparing with the live timer.
+      await page.clock.pauseAt(new Date(2026, 11, 2, 12, 1));
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
       // (a pasted puzzle's level comes a moment after its board)
       await expect(page.locator('.topbar .level-badge')).toHaveText(badge);
@@ -631,7 +636,7 @@ test.describe('the help at a desk', () => {
       const pairs: [what: string, real: Locator, copy: Locator][] = [
         ['the level', page.locator('.topbar .level-badge'), top.locator('.key-copy .level-badge')],
         ['the clock', page.locator('.topbar .timer'), top.locator('.key-copy .timer')],
-        ...(['⏸', '🌙', 'ⓘ', '⚙'] as const).map((sign): [string, Locator, Locator] => [sign, page.locator('.topbar .icon-btn', { hasText: sign }), top.locator('.key-copy .icon-btn', { hasText: sign })]),
+        ...(['⏸', '🎨', 'ⓘ', '⚙'] as const).map((sign): [string, Locator, Locator] => [sign, page.locator('.topbar .icon-btn', { hasText: sign }), top.locator('.key-copy .icon-btn', { hasText: sign })]),
         ...(badge === 'Unfair'
           ? ([
               ['the rating', page.locator('.topbar .score-btn strong'), top.locator('.key-copy .score-btn strong')],

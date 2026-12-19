@@ -1,6 +1,7 @@
 // Game dialogs: new game, import/export,
 // generation progress and victory — plus useNewGame, the hook that ties the
 // puzzle pools, the generation worker and the game store together.
+import { controlArt } from './controlArt';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
   useGame,
@@ -366,7 +367,7 @@ export function NewGameDialog({
   const surpriseLine = t('{surprise}: any level, kept secret', { surprise: t('Surprise me') });
 
   return (
-    <Modal title={t('New game')} onClose={onClose} className="new-dialog">
+    <Modal title={t('New game')} onClose={onClose} icon="▦" className="new-dialog">
       {secret && (
         <p className="new-note new-secret">
           {softHyphens(
@@ -1318,7 +1319,7 @@ export function ImportDialog({
   const formats = !read && !said;
 
   return (
-    <Modal title={t('Import a puzzle')} onClose={onClose} className="import-dialog" keepTop>
+    <Modal title={t('Import a puzzle')} onClose={onClose} icon="⇅" className="import-dialog" keepTop>
       <div className="new-section">
         <OwnDoors typeLast onType={onCustom} onPaste={() => paste(readClipboard())} onDone={onClose} />
       </div>
@@ -1923,7 +1924,7 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   return (
     <>
       {/* while the question is up, Escape closes the question alone */}
-      <Modal title={hint ? t('Share this hint') : t('Share this puzzle')} onClose={asking ? () => {} : onClose} className="share-dialog" keepTop>
+      <Modal title={hint ? t('Share this hint') : t('Share this puzzle')} onClose={asking ? () => {} : onClose} icon="🔗" className="share-dialog" keepTop>
         {resultNo && (
           <button type="button" className="own-tile share-result" onClick={shareDailyResult}>
             <FlagIcon />
@@ -2603,6 +2604,7 @@ function useDialog(onClose: () => void, onEscape?: () => boolean) {
 export function Modal({
   title,
   header,
+  icon,
   children,
   onClose,
   onEscape,
@@ -2612,6 +2614,7 @@ export function Modal({
 }: {
   title: string;
   header?: React.ReactNode;
+  icon?: string;
   children: React.ReactNode;
   onClose: () => void;
   /** return true when Escape was handled inside the dialog */
@@ -2666,6 +2669,7 @@ export function Modal({
         <div className="modal-head">
           {/* the title's long word may break at a syllable on a zoomed phone; the dialog is named by its plain words (aria-label, above) */}
           {header ?? <>
+            {icon && <span className="dialog-symbol" aria-hidden="true" {...controlArt(icon)} />}
             <h3>{headingWords(title)}</h3>
             <button className="close-btn" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
           </>}

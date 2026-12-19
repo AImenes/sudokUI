@@ -699,6 +699,25 @@ export function Grid({ cursor }: { cursor?: number }) {
   }, [cells, showConflicts]);
 
   const svgRef = useRef<SVGSVGElement>(null);
+  // The phone header stays in view while the board scrolls away. Bring
+  // the pause card back under it, then restore the playing position unless
+  // the player scrolled, resized the window or changed games in between.
+  useLayoutEffect(() => {
+    if (!paused || won) return;
+    const board = svgRef.current;
+    const layout = board?.closest<HTMLElement>('.layout');
+    if (!board || !layout || layout.scrollTop <= 0) return;
+    const top = layout.getBoundingClientRect().top;
+    if (board.getBoundingClientRect().top >= top) return;
+    const { scrollTop, clientHeight, clientWidth } = layout;
+    const puzzle = useGame.getState().info?.puzzle;
+    layout.scrollTop = 0;
+    return () => {
+      if (layout.scrollTop || clientHeight !== layout.clientHeight || clientWidth !== layout.clientWidth) return;
+      if (useGame.getState().info?.puzzle !== puzzle || document.activeElement === board) return;
+      layout.scrollTop = scrollTop;
+    };
+  }, [paused, won]);
   const dragging = useRef(false);
   const additive = useRef(false);
 

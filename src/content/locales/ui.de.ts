@@ -20,6 +20,8 @@ const ui: Dictionary = {
   "Where a practice puzzle starts": "Einstieg in Übungsrätsel",
   "Daily times and anonymous play counts": "Tageszeiten und anonyme Spielzahlen",
   "Presets": "Voreinstellungen",
+  "Search techniques": "Techniken durchsuchen",
+  "No technique matches “{q}”.": "Keine Technik passt zu „{q}“.",
   "Button style": "Tastenstil",
   "Regular": "Klassisch",
   "Smoothened": "Dezent",

@@ -14,6 +14,7 @@ import './ui/appearance.css';
 import './ui/controls.css';
 import './ui/season.css';
 import './ui/finish.css';
+import './ui/menus.css';
 import { useGame, asRead } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';

@@ -755,16 +755,24 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
  * dialog's title name them too, and go to them.
  */
 const PARTS = [
-  { id: 'basics', icon: '🔢', title: msg('The basics'), teaser: msg('The one rule, and where every word is explained.') },
-  { id: 'modes', icon: '✏️', title: msg('Entry modes'), teaser: msg('Big digits, two kinds of pencil marks, and colours.') },
-  { id: 'candidates', icon: '📝', title: msg('Candidates'), teaser: msg('Filling in, updating, swapping and checking pencil marks.') },
-  { id: 'rating', icon: '📊', title: msg('HoDoKu rating'), teaser: msg('How a puzzle gets its number, and the levels.') },
-  { id: 'hints', icon: '🎯', title: msg('Hints & practice'), teaser: msg('What a hint shows, and what counts as help.') },
-  { id: 'touch', icon: '👆', title: msg('Touch'), teaser: msg('Tap, drag and hold: selecting and writing with a finger.') },
-  { id: 'keyboard', icon: '⌨️', title: msg('Keyboard'), teaser: msg('Every key and what it does, in one table.') },
-  { id: 'offline', icon: '📲', title: msg('Offline and install'), teaser: msg('Play without a connection, install the app, send feedback.') }
+  { id: 'basics', icon: 'M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21', title: msg('The basics'), teaser: msg('The one rule, and where every word is explained.') },
+  { id: 'modes', icon: 'M4 15L16.5 2.5L21.5 7.5L9 20L3 21ZM13.5 5.5L18.5 10.5', title: msg('Entry modes'), teaser: msg('Big digits, two kinds of pencil marks, and colours.') },
+  { id: 'candidates', icon: 'M4 3H20V21H4ZM8 8H9M15 8H16M8 16H9M15 16H16', title: msg('Candidates'), teaser: msg('Filling in, updating, swapping and checking pencil marks.') },
+  { id: 'rating', icon: 'M3 19V16a9 9 0 1 1 18 0V19ZM12 16l4-6M6.5 12l1 1M12 8V9', title: msg('HoDoKu rating'), teaser: msg('How a puzzle gets its number, and the levels.') },
+  { id: 'hints', icon: 'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4', title: msg('Hints & practice'), teaser: msg('What a hint shows, and what counts as help.') },
+  { id: 'touch', icon: 'M8 12V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v3a2 2 0 0 1 4 0v4l-2 5H9l-5-7a2 2 0 0 1 3-2l1 1Z', title: msg('Touch'), teaser: msg('Tap, drag and hold: selecting and writing with a finger.') },
+  { id: 'keyboard', icon: 'M2 5H22V19H2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8', title: msg('Keyboard'), teaser: msg('Every key and what it does, in one table.') },
+  { id: 'offline', icon: 'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5', title: msg('Offline and install'), teaser: msg('Play without a connection, install the app, send feedback.') }
 ] as const;
 type PartId = (typeof PARTS)[number]['id'];
+
+function HelpSymbol({ path }: { path: string }) {
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={path} />
+    </svg>
+  );
+}
 
 /** what the dialog hands each of its parts: which are open, how one opens and closes, and where its heading's button is kept */
 interface Parts {
@@ -792,7 +800,7 @@ function Part({ id: part, parts, children }: { id: PartId; parts: Parts; childre
     <section className={`help-part${open ? ' open' : ''}`}>
       <div className="help-part-row">
         <span className="help-part-icon" aria-hidden="true">
-          {icon}
+          <HelpSymbol path={icon} />
         </span>
         <h4 className="help-part-title">
           <button
@@ -859,7 +867,7 @@ export function InfoDialog({
     button.focus({ preventScroll: true });
   };
   return (
-    <Modal title={t('How to play sudokUI')} onClose={onClose} className="info-dialog">
+    <Modal title={t('How to play sudokUI')} onClose={onClose} icon="ⓘ" className="info-dialog">
       {/* where the explanations are: the eight parts stand under some
           thirty controls, several screens down on a phone, so each has a
           chip here that goes to it */}
@@ -867,7 +875,7 @@ export function InfoDialog({
         {PARTS.map((p) => (
           <button key={p.id} className="help-chip" aria-label={nameIfBroken(t(p.title))} onClick={() => goTo(p.id)}>
             <span className="help-chip-icon" aria-hidden="true">
-              {p.icon}
+              <HelpSymbol path={p.icon} />
             </span>
             {softHyphens(t(p.title))}
           </button>

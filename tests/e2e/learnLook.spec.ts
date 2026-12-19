@@ -400,7 +400,7 @@ test.describe('Practice on a small phone', () => {
   test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
 
   for (const lang of LANGS) {
-    test(`${lang}: the first screen holds five whole rows (four before), the first of them under the switch and one heading`, async ({ page }) => {
+    test(`${lang}: the first screen holds five whole rows (four before), the first of them under the switch, search and one heading`, async ({ page }) => {
       await game(page, lang);
       const dialog = await practice(page, lang);
       const seen = await dialog.evaluate((m) => {
@@ -408,13 +408,17 @@ test.describe('Practice on a small phone', () => {
         const rows = [...m.querySelectorAll('.practice-row')].map((r) => r.getBoundingClientRect());
         return {
           whole: rows.filter((r) => r.top >= box.top && r.bottom <= box.bottom).length,
-          // nothing to read before the first heading: the switch, then the level
-          before: [...m.querySelectorAll('.hub-panel > *')].indexOf(m.querySelector('.practice-section')!),
+          filterFirst: !!m.querySelector('.hub-panel > .practice-filter:first-child + .practice-section'),
+          aligned: ['.hub-tabs', '.practice-search'].every(sel => {
+            const field = m.querySelector(sel)!.getBoundingClientRect();
+            return Math.abs(field.left - rows[0].left) <= 1 && Math.abs(field.right - rows[0].right) <= 1 && field.height >= 44;
+          }),
           firstRow: Math.round(rows[0].top - box.top)
         };
       });
       expect(seen.whole).toBe(5);
-      expect(seen.before).toBe(0);
+      expect(seen.filterFirst).toBe(true);
+      expect(seen.aligned).toBe(true);
       expect(seen.firstRow).toBeLessThanOrEqual(180);
     });
   }
@@ -680,3 +684,42 @@ for (const theme of ['light', 'dark', 'rose', 'forest', 'christmas']) {
     });
   });
 }
+
+test('the Practice search accepts names without punctuation and survives reading the matching theory', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await game(page);
+  const dialog = await practice(page);
+  const find = dialog.getByRole('searchbox', { name: 'Search techniques' });
+  const rows = dialog.locator('.practice-row');
+  const all = await rows.count();
+  await find.fill('x wing');
+  await expect(rows.first().locator('.practice-name')).toHaveText('X-Wing');
+  const count = await rows.count();
+  expect(count).toBeLessThan(all);
+  await rows.first().locator('.practice-name button').click();
+  await expect(dialog.locator('.learn-tabs')).toBeVisible();
+  await dialog.locator('.hub-tabs button').first().click();
+  await expect(find).toHaveValue('x wing');
+  await expect(rows).toHaveCount(count);
+  await find.fill('zzzz');
+  await expect(dialog.getByRole('status')).toHaveText('No technique matches “zzzz”.');
+  await find.press('Escape');
+  await expect(find).toHaveValue('');
+  await expect(rows).toHaveCount(all);
+  await find.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await practice(page);
+  await expect(find).toHaveValue('');
+});
+
+test('a translated Practice list can be searched by either local or English name', async ({ page }) => {
+  await game(page, 'fr');
+  const dialog = await practice(page, 'fr');
+  const search = dialog.locator('.practice-search');
+  const names = dialog.locator('.practice-name button');
+  const first = (await names.first().innerText()).trim();
+  await search.fill(first);
+  await expect(names.first()).toHaveText(first);
+  await search.fill('fullhouse');
+  await expect(names.first()).toHaveText(first);
+});

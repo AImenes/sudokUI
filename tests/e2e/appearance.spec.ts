@@ -408,3 +408,53 @@ test('Regular and Smoothened draw the same actions on the board, in Help and in 
   await expect(erase).toHaveText('⌫');
   await expect(erase).not.toHaveCSS('font-size', '0px');
 });
+
+test.describe('Pause from below the board', () => {
+  test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  test('Resume is reachable and gives a short phone its place back', async ({ page }) => {
+    await open(page);
+    const layout = page.locator('.layout');
+    const pause = page.locator('.topbar [data-sign="pause"]');
+    const y = await layout.evaluate(el => {
+      el.scrollTop = el.scrollHeight;
+      return el.scrollTop;
+    });
+    expect(y).toBeGreaterThan(120);
+    await pause.tap();
+    const resume = page.locator('.pause-card .resume-btn');
+    await expect(resume).toBeInViewport({ ratio: 1 });
+    await resume.tap();
+    await expect.poll(() => layout.evaluate(el => el.scrollTop)).toBe(y);
+    await pause.tap();
+    await layout.evaluate(el => el.scrollTop = 70);
+    await page.locator('.topbar [data-sign="resume"]').tap();
+    await expect.poll(() => layout.evaluate(el => el.scrollTop)).toBe(70);
+  });
+});
+
+for (const [theme, width, height, path] of [['night', 320, 568, '/de/'], ['christmas', 390, 844, '/']] as const) {
+  test(`the calendar keeps the current door and exit in reach in ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.clock.setFixedTime(new Date('2026-12-24T12:00:00Z'));
+    await page.addInitScript(theme => {
+      localStorage.setItem('sudokui-welcomed', '1');
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({
+        state: { theme, themePicked: true, langNewsSeen: true, buttonStyle: 'smooth' }, version: 3
+      }));
+    }, theme);
+    await page.goto(path);
+    await page.locator('.menu-row button').first().click();
+    await page.locator('.today-card.advent').click();
+    const calendar = page.locator('.advent-dialog');
+    await expect(calendar.locator('.advent-door')).toHaveCount(24);
+    const current = calendar.locator('[aria-current="date"]');
+    await expect(current.locator('.advent-rating')).toBeVisible();
+    await expect(current).toBeInViewport({ ratio: 1 });
+    expect(await calendar.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    await calendar.evaluate(node => node.scrollTop = node.scrollHeight);
+    const close = calendar.locator('.close-btn');
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await close.click();
+    await expect(calendar).toHaveCount(0);
+  });
+}

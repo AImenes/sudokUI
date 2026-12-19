@@ -309,40 +309,42 @@ describe('the help opens on the controls', () => {
 });
 
 describe('the rest of the help is eight parts that open', () => {
-  /** the parts in their order: icon, heading and the line on what is inside */
-  const PARTS: [icon: string, heading: string, teaser: string][] = [
-    ['🔢', 'The basics', 'The one rule, and where every word is explained.'],
-    ['✏️', 'Entry modes', 'Big digits, two kinds of pencil marks, and colours.'],
-    ['📝', 'Candidates', 'Filling in, updating, swapping and checking pencil marks.'],
-    ['📊', 'HoDoKu rating', 'How a puzzle gets its number, and the levels.'],
-    ['🎯', 'Hints & practice', 'What a hint shows, and what counts as help.'],
-    ['👆', 'Touch', 'Tap, drag and hold: selecting and writing with a finger.'],
-    ['⌨️', 'Keyboard', 'Every key and what it does, in one table.'],
-    ['📲', 'Offline and install', 'Play without a connection, install the app, send feedback.']
+  /** the parts in their order, each with its heading and explanation */
+  const PARTS: [heading: string, teaser: string][] = [
+    ['The basics', 'The one rule, and where every word is explained.'],
+    ['Entry modes', 'Big digits, two kinds of pencil marks, and colours.'],
+    ['Candidates', 'Filling in, updating, swapping and checking pencil marks.'],
+    ['HoDoKu rating', 'How a puzzle gets its number, and the levels.'],
+    ['Hints & practice', 'What a hint shows, and what counts as help.'],
+    ['Touch', 'Tap, drag and hold: selecting and writing with a finger.'],
+    ['Keyboard', 'Every key and what it does, in one table.'],
+    ['Offline and install', 'Play without a connection, install the app, send feedback.']
   ];
 
   it('each is a row with its heading, a small icon and a line on what is inside, closed at first; the heading stays a heading and holds the button', () => {
     const { parts, html } = help();
-    expect(parts.map((p) => [p.icon, p.heading, p.teaser])).toEqual(PARTS);
+    expect(parts.map((p) => [p.heading, p.teaser])).toEqual(PARTS);
+    expect(new Set(parts.map(p => p.icon)).size).toBe(8);
+    for (const part of parts) expect(part.icon).toMatch(/^<svg .*<path d="M/);
     for (const p of parts) expect(p.closed, p.heading).toBe(true);
     // one heading's word is wider than its column on a zoomed phone in a wide typeface, and may break there at a syllable
     expect(parts.filter((p) => p.broken).map((p) => p.heading)).toEqual(['Candidates']);
     expect(html).toContain('aria-label="Candidates"><span class="lw">Can\u00ADdi\u00ADdates</span></button>');
     // the dialog's level-4 headings: the legend's, then the eight parts', as before
-    expect([...html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g)].map((m) => plain(m[1]).split('\u00AD').join(''))).toEqual(['What the buttons do', ...PARTS.map((p) => p[1])]);
+    expect([...html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g)].map((m) => plain(m[1]).split('\u00AD').join(''))).toEqual(['What the buttons do', ...PARTS.map((p) => p[0])]);
     // the version and its link stay in sight, under the parts
     expect(plain(html.slice(html.lastIndexOf('</section>')))).toMatch(/^sudokUI v\S+ · what's new$/);
     expect(html).toContain('<a href="https://github.com/AImenes/sudokUI/commits/main/" target="_blank" rel="noreferrer">what&#x27;s new</a>');
   });
 
   it('a teaser is a line of 60 letters at the most, in English too', () => {
-    for (const [, heading, teaser] of PARTS) expect(teaser.length, heading).toBeLessThanOrEqual(60);
+    for (const [heading, teaser] of PARTS) expect(teaser.length, heading).toBeLessThanOrEqual(60);
   });
 
   it('under the title, before the legend, a chip to each part: the part’s own heading and icon, in the parts’ order, in a row with a name', () => {
     const { chips, parts, head } = help();
     expect(chips.name).toBe('The parts of this page');
-    expect(chips.chips).toEqual(PARTS.map(([icon, word]) => ({ icon, word })));
+    expect(chips.chips.map(c => c.word)).toEqual(PARTS.map(([heading]) => heading));
     expect(chips.chips.map((c) => [c.icon, c.word])).toEqual(parts.map((p) => [p.icon, p.heading]));
     // the row holds its eight chips and nothing else: no new wording
     expect(chips.row.replace(/<button class="help-chip">.*?<\/button>/g, '')).toBe('');
@@ -360,7 +362,7 @@ describe('the rest of the help is eight parts that open', () => {
 
   it('a teaser and a caption are in Norwegian and Spanish, each a line', () => {
     for (const [lang, table] of [['nb', nb], ['es', es]] as const) {
-      for (const [, , teaser] of PARTS) {
+      for (const [, teaser] of PARTS) {
         expect(table[teaser], `${lang}: ${teaser}`).toBeTruthy();
         // short enough for two lines of a 360 px phone's row (measured there: tests/e2e/help.spec.ts)
         expect(table[teaser].length, `${lang}: ${teaser}`).toBeLessThanOrEqual(56);

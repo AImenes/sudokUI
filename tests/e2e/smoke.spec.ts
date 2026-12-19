@@ -239,6 +239,8 @@ test.describe('desktop, 1280 x 800', () => {
   });
 
   test('the top bar’s name is read once: the Split S is decorative', async ({ page }) => {
+    // Test the everyday mark independently of the December artwork.
+    await page.clock.setFixedTime(new Date('2027-10-15T12:00:00'));
     await open(page);
     const brand = page.locator('header.topbar .brand');
     await expect(brand.locator('.brand-mark')).toHaveCSS('mask-image', /url\(.*svg/);
@@ -248,6 +250,8 @@ test.describe('desktop, 1280 x 800', () => {
   });
 
   test('the pause card shows the app’s mark and address, inside the board', async ({ page }) => {
+    // Test the everyday mark independently of the December artwork.
+    await page.clock.setFixedTime(new Date('2027-10-15T12:00:00'));
     await open(page);
     await page.keyboard.press('KeyP');
     const card = page.locator('.pause-card');
@@ -1961,6 +1965,8 @@ test.describe('phone, 390 x 844', () => {
   });
 
   test('the pause card shows the app’s mark and address, inside the board', async ({ page }) => {
+    // Test the everyday mark independently of the December artwork.
+    await page.clock.setFixedTime(new Date('2027-10-15T12:00:00'));
     await open(page);
     await page.getByRole('button', { name: 'Pause game' }).tap();
     const card = page.locator('.pause-card');

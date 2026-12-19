@@ -23,6 +23,8 @@ const ui: Dictionary = {
   "Where a practice puzzle starts": "Hvor en øvingsoppgave starter",
   "Daily times and anonymous play counts": "Daglige tider og anonym telling",
   "Presets": "Forhåndsvalg",
+  "Search techniques": "Søk blant teknikkene",
+  "No technique matches “{q}”.": "Ingen teknikk passer til «{q}».",
   "Button style": "Knappestil",
   "Regular": "Vanlig",
   "Smoothened": "Dempet",

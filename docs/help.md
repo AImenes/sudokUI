@@ -24,6 +24,10 @@ the focus on the heading's button, so a keyboard and a screen reader go
 on from there. A chip only opens: the chip of an open part goes to it and
 leaves it open.
 
+From 700 px wide, the shortcuts form two rows of four. Their line
+drawings are the same as those on the topic headings. Narrower screens
+keep the labels alone and let them wrap according to the language.
+
 Measured, with the system's typeface and with the wider one the CI
 runner has (`tests/e2e/ci-fonts.conf`):
 

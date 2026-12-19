@@ -45,7 +45,7 @@ import { ReportDialog } from './ReportDialog';
 import type { ReportKind } from './report';
 import type { Step } from '../engine/steps';
 import { buildable } from '../engine/chainTrainer';
-import { PracticeDialog } from './Practice';
+import { PracticeDialog, type PracticePosition } from './Practice';
 import { Modal } from './Dialogs';
 import type { LearnTarget } from './Learn';
 import { partOrStandIn } from './lazyPart';
@@ -631,14 +631,19 @@ export default function App() {
   // Theory's Practice tab opens the list there again, so someone reading
   // up on the harder techniques does not scroll back past fifty rows. The
   // menu's Learn opens it at the top, as always
-  const practiceScroll = useRef(0);
-  const [practiceBack, setPracticeBack] = useState<number | undefined>(undefined);
+  const practicePosition = useRef<PracticePosition>();
+  const [practiceBack, setPracticeBack] = useState<PracticePosition>();
   // a technique the guide asked Scan to look for on the board
   const [scanFor, setScanFor] = useState<Tech | null>(null);
   const openLearn = (target: LearnTarget = { tab: 'techniques' }) => {
     setLearnTarget(target);
     setDialog('learn');
   };
+  useEffect(() => {
+    if (dialog !== 'learn' && dialog !== 'practice' && dialog !== 'record') {
+      practicePosition.current = undefined;
+    }
+  }, [dialog]);
   const restart = useGame((s) => s.restart);
   const [victoryDismissed, setVictoryDismissed] = useState(false);
   const [customError, setCustomError] = useState<string | null>(null);
@@ -1669,8 +1674,8 @@ export default function App() {
           <PracticeDialog
             at={dialog === 'record' ? 'record' : practiceBack}
             onClose={() => setDialog('none')}
-            onLearn={(target, scrollTop) => {
-              practiceScroll.current = scrollTop;
+            onLearn={(target, position) => {
+              practicePosition.current = position;
               openLearn(target);
             }}
             onPractice={(tech) => {
@@ -1690,7 +1695,7 @@ export default function App() {
               }}
               hub={{
                 onPractice: () => {
-                  setPracticeBack(practiceScroll.current);
+                  setPracticeBack(practicePosition.current);
                   setDialog('practice');
                 }
               }}
@@ -1758,7 +1763,7 @@ export default function App() {
         )}
         {report && <ReportDialog kind={report.kind} hint={report.hint} onClose={() => setReport(null)} />}
         {dialog === 'restart' && (
-          <Modal title={custom ? t('Clear the board?') : t('Restart puzzle?')} onClose={() => setDialog('none')}>
+          <Modal icon="↺" className="restart-dialog" title={custom ? t('Clear the board?') : t('Restart puzzle?')} onClose={() => setDialog('none')}>
             <p className="dialog-note">
               {custom
                 ? t('Every digit on the board is cleared.')

@@ -8487,8 +8487,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* (16 px: a phone's browser zooms the page for a field under that) */
-.learn-search {
-  flex: 1 1 0;
+.learn-search { flex: 1 1 0; }
+.learn-search, .practice-search {
   min-width: 0;
   height: 44px;
   padding: 0 var(--gap-3);
@@ -8500,12 +8500,12 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   font-size: 16px;
 }
 
-.learn-search::placeholder {
+.learn-search::placeholder, .practice-search::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
-.learn-search:focus-visible {
+.learn-search:focus-visible, .practice-search:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
