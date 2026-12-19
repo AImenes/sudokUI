@@ -66,10 +66,10 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     name: 'Advent calendar',
     title: 'Sudoku advent calendar {year}: a little harder each day',
     description:
-      'A sudoku behind each of 24 doors, one opening each day from 1 to 24 December. Very easy at first, a little harder each day, up to Medium. Free, no account.',
+      'A sudoku behind each of 24 doors, one opening each day from 1 to 24 December. Very easy at first, then harder through the month. Free, no account.',
     h1: 'Sudoku advent calendar {year}',
     lead:
-      '24 doors, one for each day from 1 to 24 December, and a sudoku behind each. Door 1 is very easy, and each door is a little harder than the one before; the last ones are a good Medium. Everyone gets the same puzzle behind the same door.',
+      '24 doors, one for each day from 1 to 24 December, and a sudoku behind each. Door 1 is very easy, and the doors get harder through the month; the last ones ask for more than singles. Everyone gets the same puzzle behind the same door.',
     statusStatic: 'Door 1 opens on 1 December {year}, and door 24 on 24 December.',
     status: {
       before: 'The calendar opens on 1 December {year}. Until then every door is locked.',
@@ -84,7 +84,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     howHeading: 'How it works',
     how: [
       'A door opens on its day, at midnight by your own clock, and stays open until 31 December, so a day you missed can be caught up. A door whose day has not come is locked: no link or address opens it early.',
-      'Behind door 1 is a puzzle rated about 100 on HoDoKu’s scale, behind door 24 one rated about {top}, and every door is rated higher than the one before. Doors 1 to {easy} are Easy: singles only. Doors {medium} to 24 are Medium: they also take locked candidates, pairs or triples. Every door shows its level and rating, so you know what is coming.',
+      'Behind door 1 is a puzzle rated about 100 on HoDoKu’s scale, behind door 24 one rated about {top}, and the ratings climb across the month. Doors 1 to {easy} are Easy: singles only. Doors {medium} to 24 also take locked candidates, pairs or triples. Every door shows its level and rating, so you know what is coming.',
       'Solve a door without anything from the Assist box, such as hints, checks or automatic candidates, and you can send your time from the win screen and see where it stands among everyone’s, on the door’s day and up to a week late.',
       'From 1 January the calendar is closed. A door you have started stays in the app, and you can finish it.'
     ],
@@ -98,10 +98,10 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     name: 'Julekalender',
     title: 'Sudoku-julekalender {year}: litt vanskeligere hver dag',
     description:
-      'En sudoku bak hver av 24 luker, én åpner hver dag fra 1. til 24. desember. Veldig lett først, litt vanskeligere hver dag, opp til Middels. Gratis, uten konto.',
+      'En sudoku bak hver av 24 luker, én åpner hver dag fra 1. til 24. desember. Veldig lett først, så vanskeligere utover måneden. Gratis, uten konto.',
     h1: 'Sudoku-julekalender {year}',
     lead:
-      '24 luker, én for hver dag fra 1. til 24. desember, og en sudoku bak hver. Luke 1 er veldig lett, og hver luke er litt vanskeligere enn den forrige; de siste er på nivået Middels. Alle får den samme oppgaven bak den samme luken.',
+      '24 luker, én for hver dag fra 1. til 24. desember, og en sudoku bak hver. Luke 1 er veldig lett, og lukene blir vanskeligere utover måneden; de siste krever mer enn singler. Alle får den samme oppgaven bak den samme luken.',
     statusStatic: 'Luke 1 åpner 1. desember {year}, og luke 24 den 24. desember.',
     status: {
       before: 'Kalenderen åpner 1. desember {year}. Til da er alle lukene låst.',
@@ -116,7 +116,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     howHeading: 'Slik virker den',
     how: [
       'En luke åpner på dagen sin, ved midnatt etter din egen klokke, og står åpen til 31. desember, så en dag du gikk glipp av, kan tas igjen. En luke som ikke har fått dagen sin ennå, er låst: ingen lenke eller adresse åpner den før tiden.',
-      'Bak luke 1 er en oppgave med HoDoKu-vanskelighetsgrad rundt 100, bak luke 24 en med rundt {top}, og hver luke har høyere vanskelighetsgrad enn den forrige. Luke 1 til {easy} er Lett: bare singler. Luke {medium} til 24 er Middels: der trengs også låste kandidater, par eller tripler. Hver luke viser nivået og vanskelighetsgraden sin, så du vet hva som kommer.',
+      'Bak luke 1 er en oppgave med HoDoKu-vanskelighetsgrad rundt 100, bak luke 24 en med rundt {top}, og vanskelighetsgraden stiger utover måneden. Luke 1 til {easy} er Lett: bare singler. Luke {medium} til 24 trenger også låste kandidater, par eller tripler. Hver luke viser nivået og vanskelighetsgraden sin, så du vet hva som kommer.',
       'Løser du en luke uten noe fra Hjelp-boksen, som hint, sjekk eller autokandidater, kan du sende inn tiden din fra seiersskjermen og se hvor den står blant alles, på lukens dag og opptil en uke etter.',
       'Fra 1. januar er kalenderen stengt. En luke du har begynt på, blir værende i appen, og du kan fullføre den.'
     ],
@@ -130,10 +130,10 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     name: 'Calendario de adviento',
     title: 'Calendario de adviento de sudoku {year}: de menos a más',
     description:
-      '24 casillas con un sudoku en cada una, del 1 al 24 de diciembre. Muy fácil al principio, algo más difícil cada día, hasta el nivel Medio. Gratis, sin cuenta.',
+      '24 casillas con un sudoku en cada una, del 1 al 24 de diciembre. Muy fácil al principio y más difícil a lo largo del mes. Gratis, sin cuenta.',
     h1: 'Calendario de adviento de sudoku {year}',
     lead:
-      '24 casillas, una para cada día del 1 al 24 de diciembre, con un sudoku en cada una. La casilla 1 es muy fácil, y cada casilla es algo más difícil que la anterior; las últimas son de nivel Medio. Todo el mundo recibe el mismo sudoku en la misma casilla.',
+      '24 casillas, una para cada día del 1 al 24 de diciembre, con un sudoku en cada una. La casilla 1 es muy fácil, y las casillas se vuelven más difíciles a lo largo del mes; las últimas piden más que únicos. Todo el mundo recibe el mismo sudoku en la misma casilla.',
     statusStatic: 'La casilla 1 se abre el 1 de diciembre de {year}, y la casilla 24 el 24 de diciembre.',
     status: {
       before: 'El calendario se abre el 1 de diciembre de {year}. Hasta entonces todas las casillas están bloqueadas.',
@@ -148,7 +148,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     howHeading: 'Cómo funciona',
     how: [
       'Una casilla se abre en su día, a medianoche según tu propio reloj, y sigue abierta hasta el 31 de diciembre, así que puedes recuperar un día que te hayas saltado. Una casilla cuyo día no ha llegado está bloqueada: ningún enlace ni dirección la abre antes de tiempo.',
-      'En la casilla 1 hay un sudoku con una dificultad HoDoKu de unos 100, y en la casilla 24 uno de unos {top}; cada casilla tiene una dificultad más alta que la anterior. Las casillas 1 a {easy} son de nivel Fácil: solo únicos. Las casillas {medium} a 24 son de nivel Medio: piden además candidatos bloqueados, parejas o ternas. Cada casilla muestra su nivel y su dificultad, así que sabes lo que viene.',
+      'En la casilla 1 hay un sudoku con una dificultad HoDoKu de unos 100, y en la casilla 24 uno de unos {top}; la dificultad sube a lo largo del mes. Las casillas 1 a {easy} son de nivel Fácil: solo únicos. Las casillas {medium} a 24 piden además candidatos bloqueados, parejas o ternas. Cada casilla muestra su nivel y su dificultad, así que sabes lo que viene.',
       'Si resuelves una casilla sin usar nada del cuadro Ayuda, como las pistas, las revisiones o los candidatos automáticos, puedes enviar tu tiempo desde la pantalla de victoria y ver qué lugar ocupa entre los de todos, el día de su casilla y hasta una semana después.',
       'A partir del 1 de enero el calendario está cerrado. Una casilla que hayas empezado se queda en la app, y puedes terminarla.'
     ],
@@ -162,10 +162,10 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     name: 'Adventskalender',
     title: 'Sudoku-Adventskalender {year}: jeden Tag etwas schwieriger',
     description:
-      '24 Türchen, hinter jedem ein Sudoku, eines pro Tag vom 1. bis 24. Dezember. Anfangs sehr leicht, täglich etwas schwieriger, bis Mittel. Kostenlos, ohne Konto.',
+      '24 Türchen, hinter jedem ein Sudoku, eines pro Tag vom 1. bis 24. Dezember. Anfangs sehr leicht, im Lauf des Monats schwieriger. Kostenlos, ohne Konto.',
     h1: 'Sudoku-Adventskalender {year}',
     lead:
-      '24 Türchen, eines für jeden Tag vom 1. bis 24. Dezember, und hinter jedem ein Sudoku. Türchen 1 ist sehr leicht, und jedes Türchen ist etwas schwieriger als das vorige; die letzten sind solide auf der Stufe Mittel. Alle bekommen dasselbe Sudoku hinter demselben Türchen.',
+      '24 Türchen, eines für jeden Tag vom 1. bis 24. Dezember, und hinter jedem ein Sudoku. Türchen 1 ist sehr leicht, und die Türchen werden im Lauf des Monats schwieriger; die letzten verlangen mehr als Singles. Alle bekommen dasselbe Sudoku hinter demselben Türchen.',
     statusStatic: 'Türchen 1 öffnet sich am 1. Dezember {year}, Türchen 24 am 24. Dezember.',
     status: {
       before: 'Der Kalender öffnet sich am 1. Dezember {year}. Bis dahin sind alle Türchen gesperrt.',
@@ -180,7 +180,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     howHeading: 'So funktioniert es',
     how: [
       'Ein Türchen öffnet sich an seinem Tag, um Mitternacht nach deiner eigenen Uhr, und bleibt bis zum 31. Dezember offen, sodass du einen verpassten Tag nachholen kannst. Ein Türchen, dessen Tag noch nicht gekommen ist, ist gesperrt: Kein Link und keine Adresse öffnet es früher.',
-      'Hinter Türchen 1 steckt ein Sudoku mit einer HoDoKu-Bewertung von etwa 100, hinter Türchen 24 eines mit etwa {top}, und jedes Türchen ist höher bewertet als das vorige. Die Türchen 1 bis {easy} haben die Stufe Leicht: nur Singles. Die Türchen {medium} bis 24 haben die Stufe Mittel: Hier kommen Locked Candidates, Paare oder Dreier dazu. Jedes Türchen zeigt seine Stufe und Bewertung, damit du weißt, was kommt.',
+      'Hinter Türchen 1 steckt ein Sudoku mit einer HoDoKu-Bewertung von etwa 100, hinter Türchen 24 eines mit etwa {top}, und die Bewertungen steigen im Lauf des Monats. Die Türchen 1 bis {easy} haben die Stufe Leicht: nur Singles. Bei den Türchen {medium} bis 24 kommen Locked Candidates, Paare oder Dreier dazu. Jedes Türchen zeigt seine Stufe und Bewertung, damit du weißt, was kommt.',
       'Löst du ein Türchen ohne etwas aus den Hilfen, etwa Hinweise, Prüfen oder Auto-Kandidaten, kannst du deine Zeit auf dem Siegesbildschirm einsenden und sehen, wo sie unter den Zeiten aller steht, am Tag des Türchens und bis zu einer Woche danach.',
       'Ab dem 1. Januar ist der Kalender geschlossen. Ein Türchen, das du angefangen hast, bleibt in der App, und du kannst es zu Ende spielen.'
     ],
@@ -194,10 +194,10 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     name: 'Calendrier de l’Avent',
     title: 'Calendrier de l’Avent sudoku {year} : plus dur chaque jour',
     description:
-      '24 portes, une grille par jour du 1er au 24 décembre. Très facile au début, un peu plus difficile chaque jour, jusqu’au niveau Moyen. Gratuit, sans compte.',
+      '24 portes, une grille par jour du 1er au 24 décembre. Très facile au début, puis plus difficile au fil du mois. Gratuit, sans compte.',
     h1: 'Calendrier de l’Avent sudoku {year}',
     lead:
-      '24 portes, une pour chaque jour du 1er au 24 décembre, et une grille derrière chacune. La porte 1 est très facile, et chaque porte est un peu plus difficile que la précédente ; les dernières sont d’un bon niveau Moyen. Tout le monde a la même grille derrière la même porte.',
+      '24 portes, une pour chaque jour du 1er au 24 décembre, et une grille derrière chacune. La porte 1 est très facile, et les portes deviennent plus difficiles au fil du mois ; les dernières demandent plus que des singletons. Tout le monde a la même grille derrière la même porte.',
     statusStatic: 'La porte 1 s’ouvre le 1er décembre {year}, et la porte 24 le 24 décembre.',
     status: {
       before: 'Le calendrier s’ouvre le 1er décembre {year}. D’ici là, toutes les portes sont verrouillées.',
@@ -212,7 +212,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     howHeading: 'Comment ça marche',
     how: [
       'Une porte s’ouvre le jour venu, à minuit selon votre propre horloge, et reste ouverte jusqu’au 31 décembre : vous pouvez donc rattraper un jour manqué. Une porte dont le jour n’est pas encore venu est verrouillée : aucun lien ni aucune adresse ne l’ouvre avant l’heure.',
-      'Derrière la porte 1 se trouve une grille d’une difficulté HoDoKu d’environ 100, derrière la porte 24 une grille d’environ {top}, et chaque porte a une difficulté plus élevée que la précédente. Les portes 1 à {easy} sont de niveau Facile : uniquement des singletons. Les portes {medium} à 24 sont de niveau Moyen : elles demandent aussi des candidats verrouillés, des paires ou des triplets. Chaque porte affiche son niveau et sa difficulté : vous savez ce qui vous attend.',
+      'Derrière la porte 1 se trouve une grille d’une difficulté HoDoKu d’environ 100, derrière la porte 24 une grille d’environ {top}, et les difficultés montent au fil du mois. Les portes 1 à {easy} sont de niveau Facile : uniquement des singletons. Les portes {medium} à 24 demandent aussi des candidats verrouillés, des paires ou des triplets. Chaque porte affiche son niveau et sa difficulté : vous savez ce qui vous attend.',
       'Résolvez la grille d’une porte sans rien utiliser des Aides, comme les indices, les vérifications ou les candidats automatiques, et vous pourrez envoyer votre temps depuis l’écran de victoire et voir où il se situe parmi ceux de tous les joueurs, le jour de la porte et jusqu’à une semaine plus tard.',
       'À partir du 1er janvier, le calendrier est fermé. Une grille que vous avez commencée reste dans l’app, et vous pouvez la terminer.'
     ],

@@ -21,7 +21,7 @@ import { solve } from '../../src/engine/bruteForce';
 import { localDateKey } from '../../src/content/dailies';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-/** a Hard puzzle (rated 1348 when written) */
+/** a puzzle rated Hard 1348 when written, by sudokUI's engine; HoDoKu's Unfair 1398 since 19 December 2026 */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
 const SAVES = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1'];
 /** the cover's line, which names its dialog */
@@ -412,7 +412,7 @@ test.describe('one page plays at a time', () => {
     // the player looks at the second first: its practice opens, and its toast says which game went
     await look(c);
     await expect(c.locator('.practice-bar')).toBeVisible();
-    await expect(c.locator('.toast')).toContainText('Only one game in progress is kept at a time: your Easy game is gone, your Hard game is kept');
+    await expect(c.locator('.toast')).toContainText('Only one game in progress is kept at a time: your Easy game is gone, your Unfair game is kept');
     await expect.poll(() => saved(c)).toMatchObject({ aside: { puzzle: HARD, entries: 2 } });
     // then at the first: it takes the play back with no reload and opens its daily, told in its own toast
     await shown(c, false);

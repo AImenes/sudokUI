@@ -1739,7 +1739,7 @@ describe('the dashboard', () => {
     expect(html.indexOf('<h2>Christmas')).toBeLessThan(html.indexOf('<h2>All the tables</h2>'));
     expect(html.indexOf('<h3>When games begin')).toBeGreaterThan(html.indexOf('<h2>All the tables</h2>'));
     expect(html).toContain('The 2026 calendar opens on 1 December');
-    expect(html).toContain('<tr><td>24</td><td>24 Dec</td><td>Medium 998</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>');
+    expect(html).toContain('<tr><td>24</td><td>24 Dec</td><td>Hard 1018</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>');
     expect(html.indexOf('<h2>Christmas')).toBeGreaterThan(html.indexOf('<h2>The week'));
     expect(html.indexOf('<h2>Christmas')).toBeLessThan(html.indexOf('</body>'));
     expect(html).toContain('<a href="#christmas">Christmas</a><a href="#tables">All the tables</a>');
@@ -1767,7 +1767,7 @@ describe('the dashboard', () => {
     expect(calls[1].init?.body).toBe(adventQuery(DEC(), 2026));
     expect((calls[1].init?.headers as Record<string, string>).authorization).toBe(`Bearer ${secrets.ADMIN_TOKEN}`);
     const html = await res.text();
-    expect(html).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 258</td><td>4</td><td>1</td><td>25%</td><td>—</td><td>—</td><td>2</td><td>3</td></tr>');
+    expect(html).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 238</td><td>4</td><td>1</td><td>25%</td><td>—</td><td>—</td><td>2</td><td>3</td></tr>');
     expect(html).toContain("<dt>Landings on a door's address</dt><dd>2</dd>");
     expect(html).toContain("<dt>Landings on the calendar's page</dt><dd>6</dd>");
     expect(html).toContain("<dt>Shares of a door game</dt><dd>3</dd><small>2 of them a door's line; from the app of 25 November 2026 on</small>");
@@ -1782,7 +1782,7 @@ describe('the dashboard', () => {
     const page = await kept.text();
     expect(page).toContain('The analytics API could not be read for the calendar');
     expect(page).toContain('<dt>Completed, total estimate</dt>');
-    expect(page).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 258</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>');
+    expect(page).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 238</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>');
   });
 
   it('says what the API said when it fails, without the secrets', async () => {
@@ -2535,12 +2535,12 @@ describe("the admin page's Christmas section", () => {
     const m = adventOf(2026, at('2026-12-06T12:00:00Z'), ROWS, 'read', TIMES);
     expect(m).toMatchObject({ year: 2026, phase: 'open', counted: 'read', database: true });
     expect(m.doors).toHaveLength(24);
-    expect(m.doors[4]).toEqual({ door: 5, date: '2026-12-05', level: 'Easy', score: 258, started: 10, completed: 4, completionRate: 0.4, times: 3, median: 278, landings: 6, shares: 6, sharesLine: 4 });
+    expect(m.doors[4]).toEqual({ door: 5, date: '2026-12-05', level: 'Easy', score: 238, started: 10, completed: 4, completionRate: 0.4, times: 3, median: 278, landings: 6, shares: 6, sharesLine: 4 });
     expect(m.doors[0]).toMatchObject({ door: 1, started: 3, completed: 3, completionRate: 1, times: 2, median: 98, landings: 2, shares: 1, sharesLine: 0 });
     expect(m.shares).toBe(7);
     expect(m.sharesLine).toBe(4);
     expect(m.doors[1]).toMatchObject({ door: 2, level: 'Easy', score: 144, started: 0, completed: 0, completionRate: null, times: 0, median: null });
-    expect(m.doors[23]).toMatchObject({ door: 24, date: '2026-12-24', level: 'Medium', score: 998 });
+    expect(m.doors[23]).toMatchObject({ door: 24, date: '2026-12-24', level: 'Hard', score: 1018 });
     expect(m.started).toBe(13);
     expect(m.completed).toBe(7);
     expect(m.completionRate).toBeCloseTo(7 / 13);
@@ -2640,7 +2640,7 @@ describe("the admin page's Christmas section", () => {
     expect(html).toContain("The landings are counted from 2026-11-01, the doors' games and shares from 2026-11-30, when a player a day ahead of UTC opens door 1, to 2027-01-31, UTC days, so far.");
     // each door's landings and shares beside its games and times
     expect(html).toContain('<th>Median time</th><th>Landings</th><th>Shares</th>');
-    expect(html).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 258</td><td>10</td><td>4</td><td>40%</td><td>3</td><td>4:38</td><td>6</td><td>6</td></tr>');
+    expect(html).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 238</td><td>10</td><td>4</td><td>40%</td><td>3</td><td>4:38</td><td>6</td><td>6</td></tr>');
     expect(html).toContain('<tr><td>1</td><td>1 Dec</td><td>Easy 104</td><td>3</td><td>3</td><td>100%</td><td>2</td><td>1:38</td><td>2</td><td>1</td></tr>');
     expect(html).toContain('<tr><td>All</td><td></td><td></td><td>13</td><td>7</td><td>54%</td><td>5</td><td></td><td>8</td><td>7</td></tr>');
     expect(html).toContain("<dt>Shares of a door game</dt><dd>7</dd>");
@@ -2661,7 +2661,7 @@ describe("the admin page's Christmas section", () => {
     const past = adventSection(adventOf(2026, at('2027-03-01T12:00:00Z'), null, 'past', new Map()));
     expect(past).toContain('The 2026 calendar closed on 31 December');
     expect(past).toContain('are not read now');
-    expect(past).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 258</td><td>0</td><td>0</td><td>—</td><td>0</td><td>—</td><td>0</td><td>0</td></tr>');
+    expect(past).toContain('<tr><td>5</td><td>5 Dec</td><td>Easy 238</td><td>0</td><td>0</td><td>—</td><td>0</td><td>—</td><td>0</td><td>0</td></tr>');
   });
 
   it('shows the posters’ landings as a row of their own, Paper, on the calendar’s page and on the main table', () => {

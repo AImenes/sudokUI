@@ -253,7 +253,10 @@ export function holdPathDigest(shard: number) {
         expect([...Object.keys(then.paths)].sort()).toEqual([...PUZZLES].sort());
         for (const ex of Object.values(EXAMPLES)) expect(PUZZLES).toContain(ex!.puzzle);
         expect(Object.keys(then.sets)).toEqual(POOLED);
-        // 524 and 468 until the bigger almost locked sets (18 December 2026), which
+        // 514 and 459 until the stored puzzles took HoDoKu's rating (19 December
+        // 2026), which dropped four practice puzzles past their technique's
+        // ceiling and moved, dropped and topped up seeds (no path of a puzzle
+        // kept moved); 524 and 468 until the bigger almost locked sets (18 December 2026), which
         // dropped pool puzzles and examples and moved seeds; 528 and 471 until
         // rectangles with a missing candidate (18 December 2026)
         // dropped two pool puzzles and two seeds and moved one in; 530 and 473 until
@@ -261,8 +264,8 @@ export function holdPathDigest(shard: number) {
         // December 2026), which dropped and replaced pool puzzles and seeds; 526 and 469 until the Finned Franken Swordfish's practice pool (18
         // December 2026), four of its six puzzles new to the pools; 470 pooled until the
         // general Sue de Coq (17 December 2026) took a seed out of its band
-        expect(PUZZLES.length).toBe(514);
-        expect(POOLED.length).toBe(459);
+        expect(PUZZLES.length).toBe(513);
+        expect(POOLED.length).toBe(458);
         for (const puzzle of HARD) expect(PUZZLES).toContain(puzzle);
       });
     }

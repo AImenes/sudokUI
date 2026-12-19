@@ -310,7 +310,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
       'Door {door} of the sudokUI advent calendar, {date}: {a} {level} sudoku with a HoDoKu rating of {score}. One board for everyone. Play it free.',
     titleAdventLocked: 'Door {door} of the advent calendar opens on {date} | sudokUI',
     descriptionAdventLocked:
-      'Door {door} of the sudokUI advent calendar opens on {date}. A sudoku a day from 1 to 24 December, each a little harder than the one before.',
+      'Door {door} of the sudokUI advent calendar opens on {date}. A sudoku a day from 1 to 24 December, harder as the month goes on.',
     needing: ', needing {list}',
     vs: 'Solved in {time} on sudokUI: can you beat it?',
     and: 'and',
@@ -345,7 +345,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
       'Luke {door} i julekalenderen i sudokUI, {date}: {a} sudoku på nivået {level} med HoDoKu-vanskelighetsgrad {score}. Det samme brettet for alle. Spill den gratis.',
     titleAdventLocked: 'Luke {door} i julekalenderen åpner {date} | sudokUI',
     descriptionAdventLocked:
-      'Luke {door} i julekalenderen i sudokUI åpner {date}. En sudoku hver dag fra 1. til 24. desember, hver litt vanskeligere enn den forrige.',
+      'Luke {door} i julekalenderen i sudokUI åpner {date}. En sudoku hver dag fra 1. til 24. desember, vanskeligere utover måneden.',
     needing: ' som krever {list}',
     vs: 'Løst på {time} i sudokUI: klarer du å slå det?',
     and: 'og',
@@ -380,7 +380,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
       'Casilla {door}, {date}: {a} sudoku de nivel {level} con dificultad HoDoKu {score}. El mismo tablero para todos. Juégalo gratis en sudokUI.',
     titleAdventLocked: 'Calendario de adviento, casilla {door}: se abre el {date} | sudokUI',
     descriptionAdventLocked:
-      'La casilla {door} del calendario de adviento se abre el {date}. Un sudoku al día del 1 al 24 de diciembre, cada uno algo más difícil que el anterior.',
+      'La casilla {door} del calendario de adviento se abre el {date}. Un sudoku al día del 1 al 24 de diciembre, más difícil a lo largo del mes.',
     needing: ' que requiere {list}',
     vs: 'Resuelto en {time} en sudokUI: ¿puedes superarlo?',
     and: 'y',
@@ -415,7 +415,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
       'Türchen {door} des sudokUI-Adventskalenders, {date}. {a} Sudoku der Stufe {level} mit HoDoKu-Bewertung {score}. Dasselbe Spielfeld für alle. Spiele es kostenlos.',
     titleAdventLocked: 'Adventskalender: Türchen {door} öffnet sich am {date} | sudokUI',
     descriptionAdventLocked:
-      'Türchen {door} des sudokUI-Adventskalenders öffnet sich am {date}. Ein Sudoku pro Tag vom 1. bis 24. Dezember, jedes etwas schwieriger als das vorige.',
+      'Türchen {door} des sudokUI-Adventskalenders öffnet sich am {date}. Ein Sudoku pro Tag vom 1. bis 24. Dezember, im Lauf des Monats schwieriger.',
     needing: ', Techniken: {list}',
     vs: 'Lösungszeit auf sudokUI: {time}. Schaffst du es schneller?',
     and: 'und',
@@ -450,7 +450,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
       'Porte {door} du calendrier de l’Avent de sudokUI, {date}. {a} grille de niveau {level}, difficulté HoDoKu {score}. La même grille pour tous. Jouez gratuitement.',
     titleAdventLocked: 'La porte {door} du calendrier de l’Avent s’ouvre le {date} | sudokUI',
     descriptionAdventLocked:
-      'La porte {door} du calendrier de l’Avent de sudokUI s’ouvre le {date}. Une grille par jour du 1er au 24 décembre, chacune un peu plus difficile.',
+      'La porte {door} du calendrier de l’Avent de sudokUI s’ouvre le {date}. Une grille par jour du 1er au 24 décembre, plus difficile au fil du mois.',
     needing: ', techniques : {list}',
     vs: 'Résolue en {time} sur sudokUI : ferez-vous mieux ?',
     and: 'et',

@@ -184,7 +184,7 @@ describe('a door’s address in the Worker', () => {
     const now = () => Date.parse('2026-11-20T12:00:00Z');
     const en = await (await handleRequest(visit('/advent/2026/5'), env, undefined, undefined, now)).text();
     expect(meta(en, 'og:title')).toBe('Door 5 · sudokUI advent calendar');
-    expect(meta(en, 'og:description')).toBe('Door 5 of the sudokUI advent calendar opens on 5 December. A sudoku a day from 1 to 24 December, each a little harder than the one before.');
+    expect(meta(en, 'og:description')).toBe('Door 5 of the sudokUI advent calendar opens on 5 December. A sudoku a day from 1 to 24 December, harder as the month goes on.');
     // the calendar's own card, not the site's and not the door's picture
     expect(meta(en, 'og:image')).toBe(`${SITE}/og-advent-2026.png`);
     expect(meta(en, 'og:image:alt')).toBe('The sudokUI advent calendar 2026: 24 doors, a little harder each day.');

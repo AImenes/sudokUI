@@ -131,8 +131,8 @@ describe('the whole page as text', () => {
       expect(lines.slice(at + 1, at + 3)).toEqual(['', `Left out, 0 or — on every row: ${quiet.map((i) => head[i]).join(', ')}.`]);
     }
     expect(quietTables).toBeGreaterThanOrEqual(1);
-    expect(text).toContain('|Door|Day|Rating|\n|-|-|-|\n|8|8 Dec|Easy 370|');
-    expect(text).toContain('|24|24 Dec|Medium 998|\n\nLeft out, 0 or — on every row: Begun, Completed, Completion, Times sent, Median time, Landings, Shares.');
+    expect(text).toContain('|Door|Day|Rating|\n|-|-|-|\n|8|8 Dec|Easy 330|');
+    expect(text).toContain('|24|24 Dec|Hard 1018|\n\nLeft out, 0 or — on every row: Begun, Completed, Completion, Times sent, Median time, Landings, Shares.');
     // the made-up month has games from the Play app since 2 December (adminSample.ts, PLAY_FROM): its column, among the others
     expect(lines).toContain('|Day|Starts|Completed|Offline|In installed app|In Play app|Shares|Landings|On a home page|New|Returning|');
     expect(lines[lines.indexOf('|Day|Starts|Completed|Offline|In installed app|In Play app|Shares|Landings|On a home page|New|Returning|') + 1]).toBe('|-|-|-|-|-|-|-|-|-|-|-|');

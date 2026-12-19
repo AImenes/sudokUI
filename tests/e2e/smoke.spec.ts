@@ -4113,12 +4113,12 @@ test.describe('feedback', () => {
 
 
 test.describe('the HoDoKu rating in the top bar', () => {
-  /** a Nightmare of the seed library (src/content/seeds.json): Extreme, rated 3020, a four-figure rating */
+  /** an Extreme puzzle with a four-figure rating: HoDoKu's 2800 (a Nightmare of the seed library rated 3020 by sudokUI's engine, until 19 December 2026) */
   const NIGHTMARE = '......1.3.91......7..1...492.5.6.....7.9.5.8.....4.5.142...3..6......81.6.9......';
   /** an Unfair seed rated 1800, the widest level name (Urettferdig) with a four-figure rating */
   const UNFAIR = '..79..1..5...8..7..6.2.1...1..5.....7.4...5.3.....7..8...3.6.4..7..2...5..5..83..';
   /**
-   * a Fireworks practice puzzle, rated 2322. It was Extreme by its technique alone, rated only 1722
+   * a Fireworks practice puzzle, rated 2904 by HoDoKu (2322 by sudokUI's engine until 19 December 2026). It was Extreme by its technique alone, rated only 1722
    * (1752 before the general Sue de Coq of 17 December 2026), until the bigger almost locked sets of
    * 18 December 2026 took it another way; no stored or batch puzzle is Extreme by its technique alone now
    */
@@ -4209,8 +4209,8 @@ test.describe('the HoDoKu rating in the top bar', () => {
   for (const { path, word } of LANGS) {
     test(`fits every width from 320 to 1440 px, with the words and the gauge where there is room (${path})`, async ({ page }) => {
       const errors = errorsOf(page);
-      await openPuzzle(page, path, 1440, NIGHTMARE, '3020');
-      await sweep(page, `${path} Extreme 3020`);
+      await openPuzzle(page, path, 1440, NIGHTMARE, '2800');
+      await sweep(page, `${path} Extreme 2800`);
       await page.setViewportSize({ width: 1280, height: 800 });
       await expect(page.locator('.rating-word')).toHaveText(new RegExp(`^${word}`));
       expect(errors).toEqual([]);
@@ -4250,8 +4250,8 @@ test.describe('the HoDoKu rating in the top bar', () => {
     });
 
   for (const { name, puzzle, score, level } of [
-    { name: 'a Nightmare rated 3020', puzzle: NIGHTMARE, score: 3020, level: 'Extreme' as const },
-    { name: 'a Fireworks practice puzzle rated 2322', puzzle: FIREWORKS, score: 2322, level: 'Extreme' as const }
+    { name: 'an Extreme puzzle rated 2800', puzzle: NIGHTMARE, score: 2800, level: 'Extreme' as const },
+    { name: 'a Fireworks practice puzzle rated 2904', puzzle: FIREWORKS, score: 2904, level: 'Extreme' as const }
   ]) {
     test(`the gauge sweeps up into its level and hovers there, never past its place (${name})`, async ({ page }) => {
       const errors = errorsOf(page);
@@ -4287,8 +4287,8 @@ test.describe('the HoDoKu rating in the top bar', () => {
 
   test('with reduced motion the needle stands at its place', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openPuzzle(page, '/', 1280, NIGHTMARE, '3020');
-    const target = dialAngle('Extreme', 3020);
+    await openPuzzle(page, '/', 1280, NIGHTMARE, '2800');
+    const target = dialAngle('Extreme', 2800);
     await page.waitForTimeout(300);
     const first = await drawnAngle(page);
     expect(first).toBeCloseTo(target, 3);

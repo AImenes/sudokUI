@@ -1,7 +1,9 @@
 // The advent calendar (docs/advent-calendar.md): 24 doors, 1 to 24
-// December, door n opening on n December in the player's local date, its
-// puzzle a little harder than the one before, from about 100 on HoDoKu's
-// scale behind door 1 to about 1000 behind door 24 (doorTarget), the same
+// December, door n opening on n December in the player's local date, the
+// puzzles harder through the month, from about 100 on HoDoKu's scale behind
+// door 1 to about 1000 behind door 24 (doorTarget; built to climb at every
+// door, which the 2026 doors do by sudokUI's engine but not by HoDoKu's
+// figures, which they show since 19 December 2026), the same
 // puzzle for everyone. This module holds what the app, the build script
 // (scripts/build-advent.ts) and the Worker (worker/daily.ts,
 // worker/index.ts) agree on: the door's number for the results, its

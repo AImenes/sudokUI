@@ -18,7 +18,7 @@ import { test, expect, Page, Locator, BrowserContext, Browser } from '@playwrigh
 import { localDateKey } from '../../src/content/dailies';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-/** a Hard puzzle (rated 1348 when written) */
+/** a puzzle rated Hard 1348 when written, by sudokUI's engine; HoDoKu's Unfair 1398 since 19 December 2026 */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
 
 const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
@@ -733,7 +733,7 @@ test.describe('links and Import, laptop', () => {
     // two friends' games: each named apart from the other by its rating
     await expect
       .poll(() => page.evaluate(() => (window as any).__heard as string[]))
-      .toEqual(['Back to your game on a shared puzzle (HoDoKu rating 196), where you left it', 'Back to your game on a shared puzzle (HoDoKu rating 1348), where you left it']);
+      .toEqual(['Back to your game on a shared puzzle (HoDoKu rating 196), where you left it', 'Back to your game on a shared puzzle (HoDoKu rating 1398), where you left it']);
     expect(await saved(page)).toMatchObject({ puzzle: HARD, entries: 2, aside: { puzzle: EASY, entries: 3 } });
     // put away from the keyboard: the note goes, the focus stays on the board, the game stays kept
     await note(page).getByRole('button', { name: 'Hide this note' }).focus();

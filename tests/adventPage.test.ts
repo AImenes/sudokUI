@@ -379,19 +379,24 @@ describe('the advent calendar’s pages', () => {
     expect(css).not.toMatch(/\.door[^{]*\{[^}]*opacity/);
   });
 
-  it('say the climb as the doors have it: about 100 to about 1000, a little harder each day, Easy to door 18 and Medium from door 19', () => {
-    // the doors the words are about
+  it('say the climb as the doors have it: about 100 to about 1000, harder through the month, Easy to door 18 and more than singles from door 19', () => {
+    // the doors the words are about: since 19 December 2026 the 2026 doors
+    // show HoDoKu's figures, which climb across the month but not at every
+    // door, and door 24, Medium by its techniques, is Hard by its score
+    // (1018, over Medium's 1000); the owner had "every door is rated higher
+    // than the one before" corrected
     expect(doors.filter((d) => d.level === 'Easy').map((d) => d.door)).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
-    expect(doors.filter((d) => d.level === 'Medium').map((d) => d.door)).toEqual([19, 20, 21, 22, 23, 24]);
+    expect(doors.findIndex((d) => d.level !== 'Easy') + 1).toBe(19);
     expect(Math.abs(doors[0].score - 100)).toBeLessThanOrEqual(10);
-    expect(Math.abs(doors[23].score - 1000)).toBeLessThanOrEqual(10);
-    for (let i = 1; i < doors.length; i++) expect(doors[i].score, `door ${i + 1}`).toBeGreaterThan(doors[i - 1].score);
+    expect(Math.abs(doors[23].score - 1000)).toBeLessThanOrEqual(20);
+    // across the month, if not at every door: each week's last door above the week before's
+    for (const [a, b] of [[7, 14], [14, 21], [21, 24]]) expect(doors[b - 1].score, `door ${b}`).toBeGreaterThan(doors[a - 1].score);
     const climb: Record<Lang, RegExp[]> = {
-      en: [/rated about 100 on HoDoKu’s scale, behind door 24 one rated about 1,000, and every door is rated higher than the one before/, /Doors 1 to 18 are Easy: singles only\. Doors 19 to 24 are Medium/],
-      nb: [/rundt 100, bak luke 24 en med rundt 1\s000, og hver luke har høyere vanskelighetsgrad enn den forrige/, /Luke 1 til 18 er Lett: bare singler\. Luke 19 til 24 er Middels/],
-      es: [/de unos 100, y en la casilla 24 uno de unos 1000; cada casilla tiene una dificultad más alta que la anterior/, /Las casillas 1 a 18 son de nivel Fácil: solo únicos\. Las casillas 19 a 24 son de nivel Medio/],
-      de: [/HoDoKu-Bewertung von etwa 100, hinter Türchen 24 eines mit etwa 1\.000, und jedes Türchen ist höher bewertet als das vorige/, /Die Türchen 1 bis 18 haben die Stufe Leicht: nur Singles\. Die Türchen 19 bis 24 haben die Stufe Mittel/],
-      fr: [/d’environ 100, derrière la porte 24 une grille d’environ 1\s000, et chaque porte a une difficulté plus élevée que la précédente/, /Les portes 1 à 18 sont de niveau Facile\s: uniquement des singletons\. Les portes 19 à 24 sont de niveau Moyen/]
+      en: [/rated about 100 on HoDoKu’s scale, behind door 24 one rated about 1,000, and the ratings climb across the month/, /Doors 1 to 18 are Easy: singles only\. Doors 19 to 24 also take locked candidates/],
+      nb: [/rundt 100, bak luke 24 en med rundt 1\s000, og vanskelighetsgraden stiger utover måneden/, /Luke 1 til 18 er Lett: bare singler\. Luke 19 til 24 trenger også låste kandidater/],
+      es: [/de unos 100, y en la casilla 24 uno de unos 1000; la dificultad sube a lo largo del mes/, /Las casillas 1 a 18 son de nivel Fácil: solo únicos\. Las casillas 19 a 24 piden además candidatos bloqueados/],
+      de: [/HoDoKu-Bewertung von etwa 100, hinter Türchen 24 eines mit etwa 1\.000, und die Bewertungen steigen im Lauf des Monats/, /Die Türchen 1 bis 18 haben die Stufe Leicht: nur Singles\. Bei den Türchen 19 bis 24 kommen Locked Candidates/],
+      fr: [/d’environ 100, derrière la porte 24 une grille d’environ 1\s000, et les difficultés montent au fil du mois/, /Les portes 1 à 18 sont de niveau Facile\s: uniquement des singletons\. Les portes 19 à 24 demandent aussi des candidats verrouillés/]
     };
     for (const lang of LEARN_LANGS) {
       const { html } = PAGE[lang];
@@ -403,8 +408,10 @@ describe('the advent calendar’s pages', () => {
       expect(text).not.toMatch(/\{\w+\}/);
       // each door shows the rating the file gives it
       for (const d of doors) expect(html).toContain(`<span class="sc">${d.score}</span>`);
-      // and nothing of the page, its title, its description or its card's words, speaks of a level above Medium
-      expect(text, lang).not.toMatch(/Extreme|Ekstrem|Extremo|extreme|ekstrem|extremo|Unfair|Urettferdig|Injusto|\bHard\b|Vanskelig\b|Difícil\b|2[.,\s]?400/);
+      // and no word of the page's own, its title, its description, its lead or how it works, says every door is harder than the one before
+      const c = ADVENT_PAGE[lang];
+      const words = [c.title, c.description, c.lead, ...c.how].join(' ');
+      expect(words, lang).not.toMatch(/higher than the one before|høyere vanskelighetsgrad enn den forrige|más alta que la anterior|höher bewertet als das vorige|plus élevée que la précédente|harder than the one before|vanskeligere enn den forrige|más difícil que la anterior|schwieriger als das vorige|plus difficile que la précédente/);
     }
   });
 

@@ -43,26 +43,26 @@ test('in November every door is locked, with its day, and the page says when the
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
-test('the page shows the gentle climb: every door with its level and rating, Easy to door 18 and Medium from door 19, and says so', async ({ page }) => {
+test('the page shows the climb: every door with its level and rating, Easy to door 18 and more than singles from door 19, and says so', async ({ page }) => {
   await on(page, '2026-11-20');
   await page.goto('/advent/');
   await expect(page).toHaveTitle('Sudoku advent calendar 2026: a little harder each day');
-  await expect(page.locator('p.lead')).toContainText('Door 1 is very easy, and each door is a little harder than the one before; the last ones are a good Medium.');
-  await expect(page.getByText('Doors 1 to 18 are Easy: singles only. Doors 19 to 24 are Medium: they also take locked candidates, pairs or triples.')).toBeVisible();
+  await expect(page.locator('p.lead')).toContainText('Door 1 is very easy, and the doors get harder through the month; the last ones ask for more than singles.');
+  await expect(page.getByText('Doors 1 to 18 are Easy: singles only. Doors 19 to 24 also take locked candidates, pairs or triples.')).toBeVisible();
   const shown = await page.locator('#advent-doors a.door').evaluateAll((all) =>
     all.map((a) => ({ door: Number(a.getAttribute('data-door')), level: a.querySelector('.lv')?.textContent ?? '', score: Number(a.querySelector('.sc')?.textContent) }))
   );
   expect(shown).toEqual(published.filter((d) => d.date.startsWith('2026-')).map((d) => ({ door: d.door, level: d.level, score: d.score })));
-  expect(shown.map((d) => d.level)).toEqual([...Array(18).fill('Easy'), ...Array(6).fill('Medium')]);
-  for (let i = 1; i < shown.length; i++) expect(shown[i].score, `door ${i + 1}`).toBeGreaterThan(shown[i - 1].score);
-  expect(shown[23].score).toBeLessThanOrEqual(1000);
+  // HoDoKu's figures since 19 December 2026: door 24, Medium by its techniques, is Hard by its score (1018)
+  expect(shown.map((d) => d.level)).toEqual([...Array(18).fill('Easy'), ...Array(5).fill('Medium'), 'Hard']);
+  expect(shown[23].score).toBe(1018);
   // and in Norwegian and Spanish, in their own words
   await page.goto('/nb/julekalender/');
   await expect(page).toHaveTitle('Sudoku-julekalender 2026: litt vanskeligere hver dag');
-  await expect(page.locator('#advent-doors a.door .lv')).toHaveText([...Array(18).fill('Lett'), ...Array(6).fill('Middels')]);
+  await expect(page.locator('#advent-doors a.door .lv')).toHaveText([...Array(18).fill('Lett'), ...Array(5).fill('Middels'), 'Vanskelig']);
   await page.goto('/es/calendario-de-adviento/');
   await expect(page).toHaveTitle('Calendario de adviento de sudoku 2026: de menos a más');
-  await expect(page.locator('#advent-doors a.door .lv')).toHaveText([...Array(18).fill('Fácil'), ...Array(6).fill('Medio')]);
+  await expect(page.locator('#advent-doors a.door .lv')).toHaveText([...Array(18).fill('Fácil'), ...Array(5).fill('Medio'), 'Difícil']);
 });
 
 test('on 5 December doors 1 to 5 open into the app, door 5 is today’s, and a door opens its game', async ({ page }) => {

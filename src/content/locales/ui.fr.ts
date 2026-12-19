@@ -1080,7 +1080,7 @@ const ui: Dictionary = {
   "Door {door} of the advent calendar could not be loaded. Check the connection and try again": "La porte {door} du calendrier de l’Avent n’a pas pu être chargée. Vérifiez la connexion et réessayez",
   "Door {door} of the advent calendar. Everyone gets this same board": "Porte {door} du calendrier de l’Avent. Tout le monde reçoit cette même grille",
   "Advent calendar": "Calendrier de l’Avent",
-  "A door a day from 1 to 24 December, the same puzzle for everyone. Door 1 is very easy, and each door is a little harder than the one before; the last ones are a good Medium.": "Une porte par jour du 1er au 24 décembre, la même grille pour tous. La porte 1 est très facile, et chaque porte est un peu plus difficile que la précédente ; les dernières sont d’un bon niveau Moyen.",
+  "A door a day from 1 to 24 December, the same puzzle for everyone. Door 1 is very easy, and the doors get harder through the month; the last ones ask for more than singles.": "Une porte par jour du 1er au 24 décembre, la même grille pour tous. La porte 1 est très facile, et les portes deviennent plus difficiles au fil du mois ; les dernières demandent plus que des singletons.",
   "Door {door}, opens on {date}": "Porte {door}, s’ouvre le {date}",
   "solved||a door of the advent calendar": "résolue",
   "in progress||a door of the advent calendar": "en cours",
