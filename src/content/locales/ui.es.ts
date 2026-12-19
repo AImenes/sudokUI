@@ -4,6 +4,7 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
+  "Winter night": "Noche de invierno",
   "Thin||light strokes on board digits": "Fina",
   "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Los preajustes combinan tema, botones, tipografías y logotipo. Tus cambios se guardan en Personalizado.",
   "Switch to {preset}": "Cambiar a {preset}",
@@ -679,9 +680,9 @@ const ui: Dictionary = {
   "Rosé": "Rosé",
   "Forest": "Bosque",
   "Christmas": "Navidad",
-  "Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back": "Navidad se puede elegir del 1 de noviembre al 31 de diciembre, y conserva los colores de las pistas de Oscuro. El 1 de enero vuelve el tema que tenías antes",
+  "Christmas and Winter night are available from 1 November to 31 December. Your previous theme returns on 1 January.": "Navidad y Noche de invierno están disponibles del 1 de noviembre al 31 de diciembre. El 1 de enero vuelve tu tema anterior.",
   "Doors wear the Christmas look": "Las casillas llevan el aspecto de Navidad",
-  "A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme": "Una casilla del calendario de adviento se juega con el aspecto de Navidad, sea cual sea el tema que elegiste. Desactivado, una casilla muestra tu propio tema",
+  "Advent doors use Christmas unless you choose Winter night. Turn this off to use any theme.": "Las casillas de Adviento usan Navidad, salvo si eliges Noche de invierno. Desactiva esta opción para usar cualquier tema.",
   "Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “{setting}” in Settings to see it now": "Las casillas del calendario de adviento se juegan con el aspecto de Navidad. Tu tema se guarda para después de la casilla: desactiva «{setting}» en Ajustes para verlo ahora",
   "Match device": "Automático",
   "“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode": "«Automático» muestra Claro mientras tu dispositivo está en modo claro, y Oscuro mientras está en modo oscuro",

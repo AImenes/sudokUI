@@ -183,7 +183,7 @@
    theme's, on a cell and a panel measured to hold its figures
    (tests/hintPalette.test.ts); the rest is held by
    tests/boardContrast.test.ts and tests/e2e/season.spec.ts. The pine top
-   bar, its lights and the other decorations are at the end of this file */
+   bar and the holly on the pause card are at the end of this file */
 :root[data-theme='christmas'] {
   --bg: #0c1512;
   --bg-soft: #111d19;
@@ -191,8 +191,8 @@
   --text: #eef3f0;
   --muted: #9fb2a9;
   --accent: #f3c655;
-  --accent-fill: #e6c085;
-  --on-accent: #12201e;
+  --accent-fill: #c14150;
+  --on-accent: #ffffff;
   --accent-text: #f3c655;
   --cell-bg: #121c18;
   --line: #5d766a;
@@ -6766,7 +6766,7 @@ html:not([lang='en']) .copy-btn {
   color: var(--on-accent);
 }
 
-/* the theme row: six looks in the Christmas season, so at every width its
+/* the theme row: seven looks in the Christmas season, so at every width its
    choices go under its words and wrap rather than run past the dialog's
    edge (each line then filling the width) */
 .setting-row.theme-row {
@@ -10026,16 +10026,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* ---------- the Christmas look ---------- */
-/* The season's look (src/content/season.ts) beyond its colours, which sit
-   with the other themes' at the top of this file: a winter night, and the
-   board comes before the decoration. Quiet decorations, all drawn here
-   (CSS and inline SVG: nothing to fetch, so offline they cost nothing),
-   none over the board, a digit or a control, each dim enough for the dark
-   ground, and none that moves for long: the lights come on once, in a
-   second and a half, and under reduced motion not at all, and the win
-   screen's snow falls as its confetti does, twice, and never under
-   reduced motion. */
-
+/* The two seasonal landscapes and Winter Night's colours are in season.css. */
 /* the top bar in deep pine over the pine-black page, its own words in
    snow: the tokens the bar's parts read, redefined for the bar alone, and
    the level badges whose inks the pine takes a step lighter */
@@ -10063,42 +10054,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 :root[data-theme='christmas'] .topbar .level-hidden,
 :root[data-theme='christmas'] .bar-copy .level-hidden { background: rgba(196, 214, 202, 0.16); color: var(--muted); }
 
-/* a string of lights along the bar's foot, inside its padding, under no
-   button (pointer-events: none), their bulbs a step dimmer than on the
-   light bar they first hung on: lit, not glaring, beside a dark board */
-:root[data-theme='christmas'] .topbar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 1px;
-  height: 5px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='9' viewBox='0 0 96 9'%3E%3Cpath d='M0 1.5Q12 6 24 1.5T48 1.5T72 1.5T96 1.5' fill='none' stroke='%23497f64' stroke-width='.8'/%3E%3Cg fill='%234f8a6c'%3E%3Crect x='11' y='3.1' width='2' height='1.6'/%3E%3Crect x='35' y='3.1' width='2' height='1.6'/%3E%3Crect x='59' y='3.1' width='2' height='1.6'/%3E%3Crect x='83' y='3.1' width='2' height='1.6'/%3E%3C/g%3E%3Ccircle cx='12' cy='6.2' r='2.6' fill='%23d9566a'/%3E%3Ccircle cx='36' cy='6.2' r='2.6' fill='%23e3bd5c'/%3E%3Ccircle cx='60' cy='6.2' r='2.6' fill='%23dfe8e2'/%3E%3Ccircle cx='84' cy='6.2' r='2.6' fill='%2366c09d'/%3E%3C/svg%3E")
-    left bottom / 96px 100% repeat-x;
-  pointer-events: none;
-  animation: lights-on 1.5s ease-out 1 both;
-}
-@keyframes lights-on {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-/* a phone's bar has 5 px under its buttons: the lights shrink to fit there */
-@media (max-width: 560px) {
-  :root[data-theme='christmas'] .topbar::after {
-    bottom: 0;
-    height: 5px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :root[data-theme='christmas'] .topbar::after {
-    animation: none;
-  }
-}
-
 /* a switch: its track stands off the panel at 3:1 off and on, and the
    white knob off the track (gold, the accent, would leave the knob 1.6:1) */
 :root[data-theme='christmas'] .switch:not(.on) {
@@ -10110,8 +10065,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 /* Multi's switch in the mode row (touch screens) is Settings' in small,
    with no box of its own, so its track is its edge: off, it stands off
-   the page at 3:1 as Settings' does. On, it takes the active mode’s gold
-   with a dark knob */
+   the page at 3:1 as Settings' does. On, it takes the active mode’s colour */
 :root[data-theme='christmas'] .multi-switch:not(.on) .multi-track,
 :root[data-theme='christmas'] .copy-multi .multi-track {
   background: #63796e;
@@ -10164,22 +10118,4 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 :root[data-theme='christmas'] .confetti i:nth-child(4n + 3) {
   background: #d4455f;
-}
-
-/* on a wide screen, three faint snowflakes in the page's margins, held
-   still behind everything, where the board and its controls never are:
-   from 1240 px wide, the first width where the margin beside the board
-   holds the largest one (an iPad on its side, 1180 px, has none). On the
-   night they are barely there: 1.4:1 on the page */
-@media (min-width: 1240px) and (min-height: 600px) {
-  :root[data-theme='christmas'] body {
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2324352e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a' d='M32 5V59M25 11L32 17L39 11M25 53L32 47L39 53'/%3E%3Cuse href='%23a' transform='rotate(60 32 32)'/%3E%3Cuse href='%23a' transform='rotate(120 32 32)'/%3E%3C/g%3E%3C/svg%3E")
-        left 3vw top 130px / 84px 84px no-repeat fixed,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2324352e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a' d='M32 5V59M25 11L32 17L39 11M25 53L32 47L39 53'/%3E%3Cuse href='%23a' transform='rotate(60 32 32)'/%3E%3Cuse href='%23a' transform='rotate(120 32 32)'/%3E%3C/g%3E%3C/svg%3E")
-        right 3.5vw top 200px / 56px 56px no-repeat fixed,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2324352e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a' d='M32 5V59M25 11L32 17L39 11M25 53L32 47L39 53'/%3E%3Cuse href='%23a' transform='rotate(60 32 32)'/%3E%3Cuse href='%23a' transform='rotate(120 32 32)'/%3E%3C/g%3E%3C/svg%3E")
-        left 6vw bottom 70px / 44px 44px no-repeat fixed,
-      var(--bg);
-  }
 }

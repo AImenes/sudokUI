@@ -7,6 +7,7 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
+  "Winter night": "Vinternatt",
   "Thin||light strokes on board digits": "Tynn",
   "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Forhåndsvalg kombinerer tema, knapper, skrifttyper og logo. Endringene du gjør nedenfor, lagres som Egendefinert.",
   "Switch to {preset}": "Bytt til {preset}",
@@ -682,9 +683,9 @@ const ui: Dictionary = {
   "Rosé": "Rosé",
   "Forest": "Skog",
   "Christmas": "Jul",
-  "Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back": "Jul kan velges fra 1. november til 31. desember, og beholder hintfargene fra Mørk. 1. januar kommer temaet du hadde før, tilbake",
+  "Christmas and Winter night are available from 1 November to 31 December. Your previous theme returns on 1 January.": "Jul og Vinternatt er tilgjengelige fra 1. november til 31. desember. 1. januar får du tilbake det forrige temaet ditt.",
   "Doors wear the Christmas look": "Lukene får juleutseendet",
-  "A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme": "En luke i julekalenderen spilles i juleutseendet, uansett hvilket tema du har valgt. Slått av viser en luke ditt eget tema",
+  "Advent doors use Christmas unless you choose Winter night. Turn this off to use any theme.": "Adventslukene bruker Jul med mindre du velger Vinternatt. Slå av for å bruke et valgfritt tema.",
   "Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “{setting}” in Settings to see it now": "Lukene i julekalenderen spilles i juleutseendet. Temaet ditt er tatt vare på til etter luken: slå av «{setting}» i Innstillinger for å se det nå",
   "Match device": "Som enheten",
   "“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode": "«Som enheten» viser Dagslys mens enheten din er i lys modus, og Mørk mens den er i mørk modus",

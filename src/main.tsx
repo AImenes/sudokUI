@@ -12,6 +12,7 @@ import { ErrorBoundary } from './ui/ErrorBoundary';
 import './ui/styles.css';
 import './ui/appearance.css';
 import './ui/controls.css';
+import './ui/season.css';
 import { useGame, asRead } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';

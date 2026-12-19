@@ -40,16 +40,20 @@ January or displace the player's year-round settings.
 | Paper | Daylight | Smoothened | Bitter | DM Sans | Match theme |
 | Petal | Rosé | Smoothened | Rounded | DM Sans | Match theme |
 | Terminal | Forest | Smoothened | Mono | Classic | Terminal |
-| Winter | Christmas | Smoothened | Hand | DM Sans | Winter |
+| Christmas Eve | Christmas | Smoothened | Hand | DM Sans | Winter |
+| Winter Night | Winter night | Smoothened | DM Sans | DM Sans | Match theme |
 
 Fresh installations start with Charcoal. An older save keeps its
 preferences and gets the 1.x defaults for missing appearance fields.
-Winter is offered from 1 November through 31 December each year. The
-app remembers the player's earlier choices when applying Winter and
-restores them on leaving it, keeping individual changes made in the
-meantime. A December automatic theme or Advent door changes the theme
-alone. The preset leaves play preferences, personal touches and saved
-games alone. The optional rating gauge follows the score where there
+Christmas Eve and Winter Night are offered from 1 November through
+31 December each year. Switching between them preserves the same return
+point. January restores the earlier look, keeping individual changes made
+in the meantime. Both themes are also available separately. With Match
+theme, Christmas uses a green star icon. Explicit logo choices take priority.
+A player without a theme preference still gets Christmas in December.
+Advent doors respect either winter theme. The door switch lets players
+use any other theme too. These changes leave play preferences, personal
+touches and saved games alone. The optional rating gauge follows the score where there
 is space and disappears along with a hidden rating.
 
 The board and interface use separate `font` and `appFont` preferences.

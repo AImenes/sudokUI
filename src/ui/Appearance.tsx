@@ -1,6 +1,6 @@
 import React, { useLayoutEffect } from 'react';
 import { useT } from '../content/i18n';
-import { availablePresets, presetName, useSettings, type Mark, type Theme } from '../state/settings';
+import { availablePresets, presetName, useSettings, type Mark, type Theme, type ThemeChoice } from '../state/settings';
 import { tellDoorLook } from './theme';
 import { RatingGauge } from './RatingGauge';
 
@@ -10,10 +10,19 @@ const artwork = import.meta.glob('../../promo/brand/icons/*/app.svg', {
 }) as Record<string, string>;
 
 const icon = (mark: Mark) => artwork[`../../promo/brand/icons/${mark}/app.svg`];
+const markFor = (mark: Mark, theme: ThemeChoice) => mark === 'adaptive' && theme === 'christmas' ? 'winter' : mark;
 
-export function useAppearance(winter: boolean) {
+function SampleMark({ mark, theme }: { mark: Mark, theme: ThemeChoice }) {
+  const chosen = markFor(mark, theme);
+  return chosen === 'adaptive' ? <i className="sample-mark" /> : <img src={icon(chosen)} alt="" />;
+}
+
+export function useAppearance(winter: boolean, shown: Theme) {
   const { mark, buttonStyle, font, appFont } = useSettings();
-  const image = mark === 'winter' && !winter ? undefined : icon(mark);
+  // The star follows the green theme when the player chose Match theme.
+  // A specific year-round logo always wins, including on an Advent door.
+  const active = markFor(mark, shown);
+  const image = active === 'winter' && !winter ? undefined : icon(active);
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.font = font;
@@ -50,7 +59,7 @@ export function Presets({ winter }: { winter: boolean }) {
         <output>{current === 'Custom' ? custom : current}</output>
         <small>{t('Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.')}</small>
       </div>
-      <div className="pref-grid">
+      <div className={winter ? 'pref-grid in-season' : 'pref-grid'}>
         {available.map(([name, preset]) => {
           const selected = name === current;
           return (
@@ -64,7 +73,7 @@ export function Presets({ winter }: { winter: boolean }) {
               }}
             >
               <span className="preset-art" data-type={preset.font} data-sample={preset.theme} aria-hidden="true" style={{fontFamily: `var(--font-${preset.font})`}}>
-                {preset.mark === 'adaptive' ? <i className="sample-mark" /> : <img src={icon(preset.mark)} alt="" />}
+                <SampleMark mark={preset.mark} theme={preset.theme} />
                 <span>2<b>4</b>7</span>
               </span>
               <span>{name === 'Custom' ? custom : name}</span>
@@ -106,7 +115,7 @@ export function MarkChoice({ winter }: { winter: boolean }) {
         {marks.map(mark => (!winter && mark === 'winter') ? null :
           <button key={mark} aria-pressed={mark === (s.mark === 'winter' && !winter ? 'adaptive' : s.mark)}
             onClick={() => s.set({ mark })}>
-            {mark === 'adaptive' ? <i className="sample-mark" /> : <img alt="" src={icon(mark)} />}
+            <SampleMark mark={mark} theme={s.theme} />
             <span>{mark === 'adaptive' ? t('Match theme') : names[mark]}</span>
           </button>)}
       </div>

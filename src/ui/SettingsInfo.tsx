@@ -4,7 +4,7 @@
 // a row that opens (docs/help.md).
 import React from 'react';
 import { flushSync } from 'react-dom';
-import { useSettings, MarkLayer, Font } from '../state/settings';
+import { useSettings, MarkLayer, Font, seasonalTheme } from '../state/settings';
 import type { HintTechniques } from '../engine/hintOrders';
 import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
 import { useGame } from '../state/gameStore';
@@ -149,7 +149,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
 }) {
   const s = useSettings();
   // the Christmas look can be chosen in its season, and is shown while it is the theme
-  const christmas = lookAvailable(useToday()) || s.theme === 'christmas';
+  const christmas = lookAvailable(useToday()) || seasonalTheme(s.theme);
   // the switch for a door's look: in the look's season, and while a door is
   // on the board after it (a door game under way in January)
   const door = useGame((g) => !!g.info?.adventDoor);
@@ -204,7 +204,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           <div className="setting-text">
             <span>{t('Theme')}</span>
           </div>
-          <div className="pref-grid theme-choice" ref={choices}>
+          <div className={christmas ? 'pref-grid theme-choice in-season' : 'pref-grid theme-choice'} ref={choices}>
             {(
               [
                 ['charcoal', t('Charcoal')],
@@ -213,7 +213,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
                 ['rose', t('Rosé')],
                 ['forest', t('Forest')],
                 // the season's look, only in its season (src/content/season.ts)
-                ...(christmas ? ([['christmas', t('Christmas')]] as const) : []),
+                ...(christmas ? ([['christmas', t('Christmas')], ['night', t('Winter night')]] as const) : []),
                 // the device's light or dark, followed live (src/ui/theme.ts)
                 ['device', t('Match device')]
               ] as const
@@ -245,7 +245,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
             </small>
             {christmas && (
               <small>
-                {t('Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back')}
+                {t('Christmas and Winter night are available from 1 November to 31 December. Your previous theme returns on 1 January.')}
               </small>
             )}
           </details>
@@ -304,7 +304,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         {(christmas || door) && (
           <Toggle
             label={t('Doors wear the Christmas look')}
-            hint={t('A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme')}
+            hint={t('Advent doors use Christmas unless you choose Winter night. Turn this off to use any theme.')}
             value={s.doorChristmas}
             onChange={(v) => s.set({ doorChristmas: v })}
           />

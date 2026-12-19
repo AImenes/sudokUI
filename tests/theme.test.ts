@@ -260,10 +260,14 @@ describe('the Christmas season', () => {
     const saved = s().customAppearance!;
     s().choosePreset('Terminal');
     expect(nextPreset(s(), false)).toBe('Custom');
-    expect(nextPreset(s(), true)).toBe('Winter');
-    s().choosePreset('Winter', '2026-11-12');
-    expect(s()).toMatchObject({ ...PRESETS.Winter, themeBefore: 'forest' });
+    expect(nextPreset(s(), true)).toBe('Christmas Eve');
+    s().choosePreset('Christmas Eve', '2026-11-12');
+    expect(s()).toMatchObject({ ...PRESETS['Christmas Eve'], themeBefore: 'forest' });
+    expect(nextPreset(s(), true)).toBe('Winter Night');
+    s().choosePreset('Winter Night', '2026-12-01');
+    expect(s()).toMatchObject({ ...PRESETS['Winter Night'], themeBefore: 'forest' });
     expect(nextPreset(s(), true)).toBe('Custom');
+    s().choosePreset('Christmas Eve', '2026-12-02');
     s().set({ font: 'bitter' });
     expect(s().winterCustom).toMatchObject({ theme: 'christmas', font: 'bitter' });
     s().choosePreset('Paper', '2026-11-12');
@@ -272,7 +276,7 @@ describe('the Christmas season', () => {
     applySeason('2027-01-05');
     s().choosePreset('Custom', '2027-01-05');
     expect(s()).toMatchObject(saved);
-    s().choosePreset('Winter', '2027-01-05');
+    s().choosePreset('Christmas Eve', '2027-01-05');
     expect(s()).toMatchObject(saved);
   });
 

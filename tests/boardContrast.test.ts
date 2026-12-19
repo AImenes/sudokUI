@@ -19,7 +19,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { contrast, over, de2000, linToLab, toLinear, worstDE, seen, luminance } from './colourScience';
 
-const css = ['styles', 'appearance'].map(file => readFileSync(`src/ui/${file}.css`, 'utf8')).join('\n').replace(/\r\n/g, '\n');
+const css = ['styles', 'appearance', 'season'].map(file => readFileSync(`src/ui/${file}.css`, 'utf8')).join('\n').replace(/\r\n/g, '\n');
 
 /** the declarations of the rule whose selector starts a line as given (the nth such rule) */
 function block(selectorStart: string, nth = 0): Record<string, string> {
@@ -38,6 +38,7 @@ const THEMES: Record<string, Record<string, string>> = {
   light,
   rose: { ...light, ...block(":root[data-theme='rose'] {", 1) },
   forest: { ...dark, ...block(":root[data-theme='forest'] {") },
+  night: { ...dark, ...block(":root[data-theme='night'] {") },
   // of the dark family since 15 November 2026: what it does not set is Dark's
   christmas: { ...dark, ...block(":root[data-theme='christmas'] {") }
 };
@@ -238,18 +239,16 @@ describe('the Christmas look, a winter night', () => {
     expect(css).not.toMatch(/\.practice-[\w.\s-]*\{[^}]*opacity/);
   });
 
-  it('dims its decorations for the night: the snowflakes barely there, the lights no brighter than the bar’s words', () => {
-    const flakes = [...css.matchAll(/stroke='%23([0-9a-f]{6})' stroke-width='[\d.]+' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a'/g)].map((m) => `#${m[1]}`);
-    expect(flakes).toHaveLength(3);
-    for (const flake of flakes) {
-      expect(contrast(flake, v['--bg'])).toBeLessThanOrEqual(1.5);
-      expect(contrast(flake, v['--bg'])).toBeGreaterThanOrEqual(1.15);
+  it('keeps the paper stars and moon dimmer than either theme’s givens', () => {
+    for (const file of ['paper-star', 'paper-pair', 'moon', 'sky', 'spruce', 'cabin']) {
+      const art = readFileSync(`src/ui/identity/${file}.svg`, 'utf8');
+      expect(art).not.toMatch(/<animate|<image|href="[^#]/);
+      const colours = [...art.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/g)];
+      expect(colours.length).toBeGreaterThan(0);
+      for (const [,colour] of colours) {
+        expect(luminance(colour), file).toBeLessThan(Math.min(luminance(v['--given']), luminance(THEMES.night['--given'])));
+      }
     }
-    const lights = css.slice(css.indexOf(":root[data-theme='christmas'] .topbar::after {"));
-    const bulbs = [...lights.slice(0, lights.indexOf('}')).matchAll(/circle cx='\d+' cy='[\d.]+' r='[\d.]+' fill='%23([0-9a-f]{6})'/g)].map((m) => `#${m[1]}`);
-    expect(bulbs).toHaveLength(4);
-    const bar = block(":root[data-theme='christmas'] .topbar {");
-    for (const bulb of bulbs) expect(luminance(bulb), bulb).toBeLessThan(luminance(bar['--text']));
   });
 });
 

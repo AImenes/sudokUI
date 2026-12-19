@@ -126,7 +126,7 @@ test('a preset is the combination of the five controls below it, with no change 
   });
   const before = await snapshot();
   await expect(current).toHaveText('Custom');
-  await expect(presets.getByText('Winter')).toHaveCount(0);
+  await expect(presets.getByText(/Winter Night|Christmas Eve/)).toHaveCount(0);
   await presets.getByText('Terminal').click();
   await expect(html).toHaveAttribute('data-theme', 'forest');
   await expect(html).toHaveAttribute('data-font', 'mono');
@@ -158,9 +158,17 @@ test('a fresh install uses Charcoal and the winter preset gives the other choice
   await expect(page.locator('.topbar .rating-gauge')).toHaveCount(0);
   await page.locator('.topbar .gear').click();
   await page.locator('.pref-presets').getByText('Terminal').click();
-  await page.locator('.pref-presets').getByText('Winter').click();
+  await page.locator('.pref-presets').getByText('Christmas Eve').click();
   await expect(html).toHaveAttribute('data-theme', 'christmas');
   await expect(html).toHaveAttribute('data-font', 'hand');
+  await expect(html).toHaveClass(/custom-mark/);
+  const winter = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href');
+  await page.locator('.pref-presets').getByText('Winter Night').click();
+  await expect(html).toHaveAttribute('data-theme', 'night');
+  await expect(html).not.toHaveClass(/custom-mark/);
+  await page.locator('.theme-choice').getByRole('button', { name: 'Christmas', exact: true }).click();
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', winter!);
+  await page.locator('.pref-presets').getByText('Christmas Eve').click();
   await page.locator('.font-options').first().getByText('Bitter').click();
   await page.clock.setFixedTime(new Date('2028-01-01T12:00:00Z'));
   await page.reload();
@@ -169,7 +177,7 @@ test('a fresh install uses Charcoal and the winter preset gives the other choice
   await expect(html).toHaveAttribute('data-font', 'bitter');
   await expect(html).toHaveAttribute('data-app-font', 'classic');
   await page.locator('.topbar .gear').click();
-  await expect(page.locator('.pref-presets').getByText('Winter')).toHaveCount(0);
+  await expect(page.locator('.pref-presets').getByText(/Winter Night|Christmas Eve/)).toHaveCount(0);
   await page.locator('.pref-marks summary').click();
   await expect(page.locator('.pref-marks button[aria-pressed=true]')).toHaveText('Terminal');
 });

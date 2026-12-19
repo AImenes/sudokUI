@@ -665,7 +665,7 @@ export default function App() {
   const shown = useShownTheme();
   useLayoutEffect(() => applyTheme(shown), [shown]);
 
-  useAppearance(christmas);
+  useAppearance(christmas, shown);
 
   // boot: a link of the app's own opens first (src/ui/links.ts): #s=
   // carries a full position (entries, marks, colours), /p/<puzzle> and #p=

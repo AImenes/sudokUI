@@ -104,7 +104,7 @@ test.describe('Settings in parts', () => {
     }
   }
 
-  // the six looks, and Match device on a light and on a dark device
+  // the seven looks, and Match device on a light and on a dark device
   const LOOKS: [name: string, theme: string, scheme: 'light' | 'dark', shown: string][] = [
     ['charcoal', 'charcoal', 'dark', 'charcoal'],
     ['dark', 'dark', 'light', 'dark'],
@@ -112,6 +112,7 @@ test.describe('Settings in parts', () => {
     ['rose', 'rose', 'dark', 'rose'],
     ['forest', 'forest', 'light', 'forest'],
     ['christmas', 'christmas', 'light', 'christmas'],
+    ['night', 'night', 'light', 'night'],
     ['device, light', 'device', 'light', 'light'],
     ['device, dark', 'device', 'dark', 'dark']
   ];

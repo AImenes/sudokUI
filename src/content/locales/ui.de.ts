@@ -4,6 +4,7 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
+  "Winter night": "Winternacht",
   "Thin||light strokes on board digits": "Dünn",
   "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Vorlagen kombinieren Design, Tasten, Schriften und Logo. Deine Änderungen unten werden als Individuell gespeichert.",
   "Switch to {preset}": "Zu {preset} wechseln",
@@ -679,9 +680,9 @@ const ui: Dictionary = {
   "Rosé": "Rosé",
   "Forest": "Wald",
   "Christmas": "Weihnachten",
-  "Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back": "Weihnachten ist vom 1. November bis 31. Dezember wählbar und behält die Hinweisfarben von Dunkel. Am 1. Januar kommt das Design zurück, das du vorher hattest",
+  "Christmas and Winter night are available from 1 November to 31 December. Your previous theme returns on 1 January.": "Weihnachten und Winternacht sind vom 1. November bis 31. Dezember verfügbar. Am 1. Januar kehrt dein vorheriges Design zurück.",
   "Doors wear the Christmas look": "Türchen im Weihnachts-Design",
-  "A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme": "Ein Türchen des Adventskalenders wird im Weihnachts-Design gespielt, egal welches Design du gewählt hast. Ausgeschaltet zeigt ein Türchen dein eigenes Design",
+  "Advent doors use Christmas unless you choose Winter night. Turn this off to use any theme.": "Adventstürchen verwenden Weihnachten, außer du wählst Winternacht. Schalte dies aus, um jedes Design zuzulassen.",
   "Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “{setting}” in Settings to see it now": "Adventstürchen werden im Weihnachts-Design gespielt. Dein Design bleibt für die Zeit nach dem Türchen erhalten: Schalte „{setting}“ in den Einstellungen aus, um es jetzt zu sehen",
   "Match device": "Automatisch",
   "“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode": "„Automatisch“ zeigt Tageslicht, solange dein Gerät im hellen Modus ist, und Dunkel, solange es im dunklen Modus ist",

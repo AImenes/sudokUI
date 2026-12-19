@@ -22,6 +22,7 @@ export const BIT_SECONDS = 6;
 
 /** the pieces' colours for a look: snow, candle gold, berries and spruce at Christmas, a rainbow otherwise */
 export function paletteOf(theme: string | undefined): string[] {
+  if (theme === 'night') return ['#f5f2e9', '#e2bd83', '#9cbfcf', '#b7d5cb'];
   if (theme === 'christmas') return ['#e6eeea', '#f2c75c', '#d4455f', '#4fa37d'];
   return ['#ff5d6c', '#ffb02e', '#ffe14d', '#4fd08a', '#3fb6ff', '#8f7bff', '#ff7ad9'];
 }

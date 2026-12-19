@@ -13,8 +13,7 @@
  * a theme, and kept off once switched off; gone on 1 January with the
  * theme from before back; a page left open across midnight follows. Its
  * decorations sit under no control on a 320 px phone, a 390 px phone held
- * either way and a laptop; the lights move once and not at all under
- * reduced motion; the shared picture stays light.
+ * either way and a laptop; all scenery stays still; the shared picture stays light.
  *
  * The look is a winter night since 15 November 2026 (the owner: "a more
  * readable layout for christmas mode. I would like it darker"), and what
@@ -148,8 +147,8 @@ test.describe('the Christmas look', () => {
     await expect(page.locator('svg.board')).toBeVisible();
     // the player picked Forest: November leaves it be
     expect(await theme(page)).toEqual({ shown: 'forest', stored: 'forest' });
-    const button = page.getByRole('button', { name: 'Switch to Winter' });
-    await expect(button).toHaveAttribute('title', 'Switch to Winter');
+    const button = page.getByRole('button', { name: 'Switch to Christmas Eve' });
+    await expect(button).toHaveAttribute('title', 'Switch to Christmas Eve');
     await expect(button).toHaveText('🎨');
     await button.click();
     await expect.poll(() => theme(page)).toEqual({ shown: 'christmas', stored: 'christmas' });
@@ -164,11 +163,13 @@ test.describe('the Christmas look', () => {
     });
     expect(bars).toEqual({ meta: 'rgb(23, 61, 46)', top: 'rgb(23, 61, 46)' });
     themes = await openSettings(page);
-    await expect(themes.locator('button > span:last-child')).toHaveText(['Charcoal', 'Dark', 'Daylight', 'Rosé', 'Forest', 'Christmas', 'Match device']);
+    await expect(themes.locator('button > span:last-child')).toHaveText(['Charcoal', 'Dark', 'Daylight', 'Rosé', 'Forest', 'Christmas', 'Winter night', 'Match device']);
     await expect(themes.getByRole('button', { name: 'Christmas' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Christmas can be chosen from 1 November to 31 December');
+    await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Christmas and Winter night are available from 1 November to 31 December');
     await page.keyboard.press('Escape');
-    // the top bar goes on to Charcoal after it
+    await page.getByRole('button', { name: 'Switch to Winter Night' }).click();
+    await expect.poll(() => theme(page)).toEqual({ shown: 'night', stored: 'night' });
+    // The top bar goes on to Charcoal after the second holiday preset.
     await page.getByRole('button', { name: 'Switch to Charcoal' }).click();
     await expect.poll(() => theme(page)).toEqual({ shown: 'charcoal', stored: 'charcoal' });
   });
@@ -299,33 +300,33 @@ test.describe('the Christmas look', () => {
   });
 });
 
-/** what of the season's decorations sits over a control or the board: the bar's lights under a button, a snowflake under the board, a button or a word */
+// The board, the whole side column and every control stay between the
+// two strips. On smaller screens the illustration follows the footer.
 const covered = (page: Page) =>
   page.evaluate(() => {
     const wrong: string[] = [];
-    const bar = document.querySelector('.topbar')!.getBoundingClientRect();
-    const lights = getComputedStyle(document.querySelector('.topbar')!, '::after');
-    const strip = { top: bar.bottom - parseFloat(lights.bottom) - parseFloat(lights.height), bottom: bar.bottom - parseFloat(lights.bottom) };
-    for (const el of document.querySelectorAll<HTMLElement>('.topbar button, .topbar .level-badge, .topbar .timer, .topbar .brand-mark')) {
-      const r = el.getBoundingClientRect();
-      if (r.width && r.bottom > strip.top + 0.5) wrong.push(`the lights under ${el.className || el.tagName} (${r.bottom} > ${strip.top})`);
-    }
-    if (strip.top < bar.top) wrong.push('the lights above the bar');
-    // the snowflakes of a wide screen, where the stylesheet puts them
-    const bg = getComputedStyle(document.body).backgroundImage;
-    if (bg.includes('url(')) {
-      const W = innerWidth;
-      const H = innerHeight;
-      const flakes = [
-        { x: 0.03 * W, y: 130, s: 84 },
-        { x: W - 0.035 * W - 56, y: 200, s: 56 },
-        { x: 0.06 * W, y: H - 70 - 44, s: 44 }
-      ];
-      for (const el of document.querySelectorAll<Element>('svg.board, button, a, input, .layout p, .layout span, .layout h2, .layout h3')) {
+    const layout = document.querySelector<HTMLElement>('.layout')!;
+    const layoutStyle = getComputedStyle(layout);
+    const compact = getComputedStyle(document.querySelector('.app-footer')!, '::after');
+    if (innerWidth >= 1120 && innerHeight >= 560) {
+      if (!layoutStyle.backgroundImage.includes('url(') || compact.content !== 'none') wrong.push('missing or duplicate scenery');
+      // Resolve the actual background-size calculation, including its
+      // percentage (of the layout’s padding box), as a length.
+      const box = document.createElement('div');
+      const strip = document.createElement('div');
+      box.style.cssText = 'position:fixed;visibility:hidden;width:' + layout.clientWidth + 'px';
+      strip.style.width = layoutStyle.getPropertyValue('--scenery');
+      box.append(strip);
+      document.body.append(box);
+      const width = strip.getBoundingClientRect().width;
+      box.remove();
+      if (width <= 0) wrong.push('empty margin');
+      for (const el of layout.querySelectorAll('svg.board, .side, button, a, input')) {
         const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) continue;
-        for (const f of flakes) if (r.left < f.x + f.s && f.x < r.right && r.top < f.y + f.s && f.y < r.bottom) wrong.push(`a snowflake under ${el.tagName}.${el.getAttribute('class') ?? ''}`);
+        if (r.width && (r.left < width || r.right > layout.clientWidth - width)) wrong.push('scenery behind ' + el.tagName);
       }
+    } else if (layoutStyle.backgroundImage !== 'none' || compact.content === 'none' || compact.pointerEvents !== 'none') {
+      wrong.push('compact illustration');
     }
     if (document.documentElement.scrollWidth > innerWidth) wrong.push('the page scrolls sideways');
     return wrong;
@@ -337,14 +338,14 @@ for (const [name, use] of [
   ['a phone on its side', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }],
   ['an iPad on its side', { viewport: { width: 1180, height: 820 }, hasTouch: true }],
   ['a 1200 px screen', { viewport: { width: 1200, height: 900 } }],
-  ['the narrowest screen with snowflakes', { viewport: { width: 1240, height: 800 } }],
+  ['the narrowest screen with scenery', { viewport: { width: 1120, height: 560 } }],
   ['a laptop', { viewport: { width: 1280, height: 800 } }],
   ['a wide screen', { viewport: { width: 1920, height: 1080 } }]
 ] as const) {
   test.describe(`the Christmas look on ${name}`, () => {
     test.use(use);
 
-    test('decorates nothing a player needs: no light under a button, no snow over a word or the board', async ({ page }) => {
+    test('decorates nothing a player needs in either seasonal theme', async ({ page }) => {
       await page.addInitScript(welcomed);
       await page.clock.install({ time: noon('2026-12-10') });
       await page.goto('/');
@@ -353,6 +354,16 @@ for (const [name, use] of [
       // the first game is on the board (a new player's starts a moment after the page)
       await expect.poll(() => saved(page).then((s) => s.puzzle)).not.toBeNull();
       await expect.poll(() => covered(page)).toEqual([]);
+      await page.locator('.gear').click();
+      await page.locator('[data-section="appearance"]').click();
+      await page.locator('.pref-presets').getByText('Winter Night').click();
+      await page.locator('.pref-done').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+      await expect.poll(() => covered(page)).toEqual([]);
+      await page.locator('.gear').click();
+      await page.locator('[data-section="appearance"]').click();
+      await page.locator('.pref-presets').getByText('Christmas Eve').click();
+      await page.locator('.pref-done').click();
       // paused, the holly sits beside its word, inside the board
       await page.getByRole('button', { name: 'Pause game' }).click();
       const card = page.locator('.pause-card');
@@ -371,7 +382,7 @@ for (const [name, use] of [
       expect(await page.locator('.pause-card h3').evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toContain('data:image/svg+xml');
     });
 
-    test('the six looks and Match device fit Settings: every choice inside the dialog, its words a full line', async ({ page }) => {
+    test('the seven looks and Match device fit Settings: every choice inside the dialog, its words a full line', async ({ page }) => {
       await page.addInitScript(welcomed);
       await page.clock.install({ time: noon('2026-12-02') });
       await page.goto('/');
@@ -389,7 +400,7 @@ for (const [name, use] of [
             wordsFill: words.width > modal.width * 0.75
           };
         });
-      await expect.poll(fit).toEqual({ choices: 7, outside: 0, wordsFill: true });
+      await expect.poll(fit).toEqual({ choices: 8, outside: 0, wordsFill: true });
     });
   });
 }
@@ -832,17 +843,17 @@ test.describe('the Christmas look, a winter night: its words, its controls and i
 test.describe('the Christmas look, its motion and its languages', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('turns its lights on once, and not at all under reduced motion', async ({ page }) => {
+  test('keeps the stars still, including under reduced motion', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.clock.install({ time: noon('2026-12-10') });
     await page.goto('/');
     await expect.poll(() => theme(page).then((t) => t.shown)).toBe('christmas');
     const motion = () =>
       page.evaluate(() => {
-        const s = getComputedStyle(document.querySelector('.topbar')!, '::after');
+        const s = getComputedStyle(document.querySelector('.app-footer')!, '::after');
         return { name: s.animationName, count: s.animationIterationCount };
       });
-    expect(await motion()).toEqual({ name: 'lights-on', count: '1' });
+    expect(await motion()).toEqual({ name: 'none', count: '1' });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await motion()).toEqual({ name: 'none', count: '1' });
   });

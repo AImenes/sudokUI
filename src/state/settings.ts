@@ -10,15 +10,17 @@ import type { CornerStyle } from '../content/pencilLayout';
 export type MarkLayer = 'center' | 'corner';
 
 /** a look the app is shown in: what the page's data-theme says and the
- *  colours of src/ui/styles.css are keyed by. Christmas is the season's
- *  look, there to choose from 1 November to 31 December only
+ *  colours of src/ui/styles.css are keyed by. Christmas and Winter night
+ *  can be chosen from 1 November to 31 December only
  *  (src/content/season.ts; seasonTheme, below) */
-export type Theme = 'charcoal' | 'dark' | 'light' | 'rose' | 'forest' | 'christmas';
+export type Theme = 'charcoal' | 'dark' | 'light' | 'rose' | 'forest' | 'christmas' | 'night';
 
 /** what the player chooses in Settings: one of the looks, or 'device',
  *  which shows Daylight while the device is set to light and Dark while it
  *  is set to dark, and changes the moment the device does (src/ui/theme.ts) */
 export type ThemeChoice = Theme | 'device';
+
+export const seasonalTheme = (choice: ThemeChoice) => choice === 'christmas' || choice === 'night';
 
 /** the device asks for a light look. A device that says nothing either way
  *  gets dark, the app's default */
@@ -70,9 +72,9 @@ export function pickedTheme(s: ThemeState, theme: ThemeChoice, today = localDate
   return {
     theme,
     themePicked: true,
-    themeBefore: theme !== 'christmas' ? null : s.theme === 'christmas' ? s.themeBefore : s.theme,
+    themeBefore: !seasonalTheme(theme) ? null : seasonalTheme(s.theme) ? s.themeBefore : s.theme,
     themeAutoYear: s.themeAutoYear,
-    themeSeason: theme === 'christmas' ? seasonYear(today) : null
+    themeSeason: seasonalTheme(theme) ? seasonYear(today) : null
   };
 }
 
@@ -94,16 +96,16 @@ export function seasonTheme(s: ThemeState, today: string): Partial<ThemeState> |
   // the look's own season is over: outside the season, or a later one (an
   // unknown season, kept by no deployed build, counts as this one). A kept
   // Christmas, which no choice writes, would only bring the look back
-  const over = s.theme === 'christmas' && (!inSeason || (s.themeSeason != null && s.themeSeason !== year));
+  const over = seasonalTheme(s.theme) && (!inSeason || (s.themeSeason != null && s.themeSeason !== year));
   const back: Partial<ThemeState> | null = over
-    ? { theme: s.themeBefore && s.themeBefore !== 'christmas' ? s.themeBefore : 'dark', themeBefore: null, themeSeason: null }
+    ? { theme: s.themeBefore && !seasonalTheme(s.themeBefore) ? s.themeBefore : 'dark', themeBefore: null, themeSeason: null }
     : !inSeason && (s.themeBefore !== null || s.themeSeason != null)
       ? { themeBefore: null, themeSeason: null }
       : null;
   if (!inSeason) return back;
   const now = back ? { ...s, ...back } : s;
   // December: on by itself, once a season, for a player who never picked
-  if (lookAuto(today) && !now.themePicked && now.theme !== 'christmas' && now.themeAutoYear !== year) {
+  if (lookAuto(today) && !now.themePicked && !seasonalTheme(now.theme) && now.themeAutoYear !== year) {
     return { ...(back ?? {}), theme: 'christmas', themeBefore: now.theme, themeAutoYear: year, themeSeason: year };
   }
   return back;
@@ -136,7 +138,8 @@ export const PRESETS = {
   Paper: { theme: 'light', mark: 'adaptive', font: 'bitter', appFont: 'dm', buttonStyle: 'smooth' },
   Petal: { theme: 'rose', mark: 'adaptive', font: 'rounded', appFont: 'dm', buttonStyle: 'smooth' },
   Terminal: { theme: 'forest', mark: 'terminal', font: 'mono', appFont: 'classic', buttonStyle: 'smooth' },
-  Winter: { theme: 'christmas', mark: 'winter', font: 'hand', appFont: 'dm', buttonStyle: 'smooth' }
+  'Christmas Eve': { theme: 'christmas', mark: 'winter', font: 'hand', appFont: 'dm', buttonStyle: 'smooth' },
+  'Winter Night': { theme: 'night', mark: 'adaptive', font: 'dm', appFont: 'dm', buttonStyle: 'smooth' }
 } as const satisfies Record<string, Profile>;
 
 type BuiltIn = keyof typeof PRESETS;
@@ -156,13 +159,13 @@ function profile({ theme, mark, font, appFont, buttonStyle }: Profile): Profile 
 // can use all year. Neither profile contains the game or other switches.
 function remember(s: Profile): Partial<Settings> {
   if (presetName(s) !== 'Custom') return {};
-  if (s.theme === 'christmas' || s.mark === 'winter') return { winterCustom: profile(s) };
+  if (seasonalTheme(s.theme) || s.mark === 'winter') return { winterCustom: profile(s) };
   return { customAppearance: profile(s), winterCustom: null };
 }
 
 export function availablePresets(s: Settings, winter: boolean): [PresetName, Profile][] {
   const available: [PresetName, Profile][] = builtIns
-    .filter(name => winter || name !== 'Winter')
+    .filter(name => winter || !seasonalTheme(PRESETS[name].theme))
     .map(name => [name, PRESETS[name]]);
   const personal = (winter && s.winterCustom) || s.customAppearance;
   if (personal && presetName(personal) === 'Custom') available.push(['Custom', personal]);
@@ -205,7 +208,7 @@ interface Settings extends ThemeState, Appearance {
    *  season, or the device's light or dark (shownTheme gives the look) */
   theme: ThemeChoice;
   showGauge: boolean;
-  /** The non-seasonal choices to restore after applying the Winter preset. */
+  /** The non-seasonal choices to restore after applying a seasonal preset. */
   beforeWinter: Appearance | null;
   customAppearance: Profile | null;
   winterCustom: Profile | null;
@@ -322,18 +325,11 @@ interface Settings extends ThemeState, Appearance {
   set: (p: Partial<Omit<Settings, 'choosePreset' | 'set'>>) => void;
 }
 
-// Restore each part of the Winter preset unless the player has changed
-// that part individually. A different preset can then override all four.
+// Switching between the two scenes keeps the same return point.
+// A manual adjustment made in a scene follows the player out of it.
 function leaveWinter(s: Settings, theme: ThemeChoice): Partial<Settings> {
-  const prior = s.beforeWinter;
-  if (!prior || theme === 'christmas') return {};
-  return {
-    beforeWinter: null,
-    font: s.font === 'hand' ? prior.font : s.font,
-    appFont: s.appFont === 'dm' ? prior.appFont : s.appFont,
-    buttonStyle: s.buttonStyle === 'smooth' ? prior.buttonStyle : s.buttonStyle,
-    mark: s.mark === 'winter' ? prior.mark : s.mark
-  };
+  if (!s.beforeWinter || seasonalTheme(theme)) return {};
+  return { ...s.beforeWinter, beforeWinter: null };
 }
 
 export const useSettings = create<Settings>()(
@@ -392,13 +388,22 @@ export const useSettings = create<Settings>()(
         const preset = availablePresets(s, lookAvailable(today)).find(([n]) => n === name)?.[1];
         if (!preset) return s;
         const { font, mark, appFont, buttonStyle } = s;
-        const beforeWinter = preset.theme === 'christmas' ? s.beforeWinter ?? { font, mark, appFont, buttonStyle } : null;
+        const beforeWinter = seasonalTheme(preset.theme) ? s.beforeWinter ?? { font, mark, appFont, buttonStyle } : null;
         return { ...preset, beforeWinter, ...pickedTheme(s, preset.theme, today) };
       }),
       set: p => set(s => {
         if (!fields.some(key => p[key] !== undefined)) return p;
         const change = p.theme === undefined ? p : { ...leaveWinter(s, p.theme), ...p, ...pickedTheme(s, p.theme) };
-        return { ...change, ...remember({ ...s, ...change }) };
+        const updated = { ...s, ...change };
+        if (updated.beforeWinter) {
+          const before = { ...updated.beforeWinter };
+          if (p.font) before.font = p.font;
+          if (p.appFont) before.appFont = p.appFont;
+          if (p.buttonStyle) before.buttonStyle = p.buttonStyle;
+          if (p.mark && p.mark !== 'winter') before.mark = p.mark;
+          return { ...change, beforeWinter: before, ...remember(updated) };
+        }
+        return { ...change, ...remember(updated) };
       })
     }),
     {
@@ -463,6 +468,11 @@ export function applySeason(today = localDateKey()) {
   const s = useSettings.getState();
   const change = seasonTheme(s, today);
   if (change) useSettings.setState({ ...leaveWinter(s, change.theme ?? s.theme), ...change });
+  const current = useSettings.getState();
+  if (!lookAvailable(today) && (current.mark === 'winter' || current.winterCustom)) {
+    // A star selected by itself is seasonal too.
+    useSettings.setState({ mark: current.mark === 'winter' ? 'adaptive' : current.mark, winterCustom: null });
+  }
 }
 
 // A setting changed in another tab, or in the installed app's window, is

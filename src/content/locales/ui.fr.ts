@@ -4,6 +4,7 @@
 import type { Dictionary } from '../i18n';
 
 const ui: Dictionary = {
+  "Winter night": "Nuit d’hiver",
   "Thin||light strokes on board digits": "Fine",
   "Presets combine the theme, buttons, fonts and logo. Changes below are saved as Custom.": "Chaque préréglage combine thème, boutons, polices et logo. Vos modifications ci-dessous sont enregistrées dans Personnalisé.",
   "Switch to {preset}": "Passer à {preset}",
@@ -679,9 +680,9 @@ const ui: Dictionary = {
   "Rosé": "Rosé",
   "Forest": "Forêt",
   "Christmas": "Noël",
-  "Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back": "Noël peut être choisi du 1er novembre au 31 décembre et conserve les couleurs d’indice de Sombre. Le 1er janvier, votre thème précédent revient",
+  "Christmas and Winter night are available from 1 November to 31 December. Your previous theme returns on 1 January.": "Noël et Nuit d’hiver sont disponibles du 1er novembre au 31 décembre. Le 1er janvier, vous retrouvez votre thème précédent.",
   "Doors wear the Christmas look": "Portes de l’Avent aux couleurs de Noël",
-  "A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme": "Une porte du calendrier de l’Avent se joue aux couleurs de Noël, quel que soit le thème choisi. Désactivé, une porte affiche votre propre thème",
+  "Advent doors use Christmas unless you choose Winter night. Turn this off to use any theme.": "Les portes de l’Avent utilisent le thème Noël, sauf si vous choisissez Nuit d’hiver. Désactivez cette option pour utiliser le thème de votre choix.",
   "Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “{setting}” in Settings to see it now": "Les portes de l’Avent se jouent aux couleurs de Noël. Votre thème est conservé pour après la porte : désactivez « {setting} » dans Paramètres pour le voir maintenant",
   "Match device": "Automatique",
   "“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode": "« Automatique » affiche Clair quand votre appareil est en mode clair, et Sombre quand il est en mode sombre",

@@ -424,7 +424,7 @@ test.describe('the advent calendar', () => {
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
-    await expect(settings.getByText('A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme')).toBeVisible();
+    await expect(settings.getByText('Advent doors use Christmas unless you choose Winter night. Turn this off to use any theme.')).toBeVisible();
     await expect(settings.getByRole('switch', { name: 'Doors wear the Christmas look' })).toHaveAttribute('aria-checked', 'true');
     await expect(settings.getByRole('radio', { name: 'Dark', exact: true }).or(settings.getByRole('button', { name: 'Dark', exact: true })).first()).toBeVisible();
     await page.keyboard.press('Escape');
