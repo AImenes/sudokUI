@@ -492,8 +492,13 @@ Where the numbers come from, each read kept bounded:
 - **Times and the median** come from D1 (`adventTimes`), as the daily's
   times table does: one read of `daily_hist` on the primary key's range of
   the year's 24 door numbers (`adventNo(year, 1)` to `adventNo(year, 24)`),
-  at most 481 rows a door, and the median as the win screen reads it
-  (`statsFromHistogram`). Without a database bound, no times; one that
+  at most 481 rows a door, and the median by the win screen's rule (the
+  15-second step the middle time sits in, at its midpoint; mirrored in
+  `worker/adminMore.ts`, `medianSeconds`, the rule of every median on the
+  admin page). Since 19 December 2026 the median shows only from 10 times
+  (`MEDIAN_FROM`): below, the door's row shows the count of Times sent
+  beside a dash, so a door few have solved shows no one player's time.
+  Without a database bound, no times; one that
   fails says so. The daily's own table of times sent (`dailySent`) leaves
   the doors' numbers out (`puzzle_no < ADVENT_BASE`): a door's time is
   counted here only, so the daily's Sent share never counts a door's.

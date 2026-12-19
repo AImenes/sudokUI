@@ -221,7 +221,8 @@ const asNow = (text: string) =>
  * levels' table keeps the solves counted and no time, and the times are
  * an estimate in a table of their own (adminMore.ts), each median by the
  * win screen's rule and only from 10 times. The levels' note and long
- * note as the page says them now; and a levels' row without its two times
+ * note, and the calendar's sentence on its median, as the page says them
+ * now; and a levels' row without its two times
  */
 const timesNow = (text: string) =>
   text
@@ -236,6 +237,10 @@ const timesNow = (text: string) =>
     .replace(
       'A time is the middle solve’s, in 15-second steps, today’s solves included; the clock stops while the app is hidden or paused.',
       'The clock stops while the app is hidden or paused; a time of two hours or more shows as 2:00:00+.'
+    )
+    .replace(
+      '; the median is the one the win screen shows.',
+      ". The median is taken by the win screen's rule (the 15-second step the middle time sits in, at its midpoint), the rule of every median on this page, and shows from 10 times: below, — beside the count of Times sent, so a door few have solved shows no one player's time."
     );
 const LEVEL_TIMES = /^((?:Level|Easy|Medium|Hard|Unfair|Extreme)(?: \| [^|]+){4}) \| (?:Median time|\d+:\d\d(?::\d\d\+)?|—) \| (?:Median time, no help|\d+:\d\d(?::\d\d\+)?|—)$/;
 const rowNow = (row: string) => row.replace(LEVEL_TIMES, '$1');

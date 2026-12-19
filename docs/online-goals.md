@@ -771,7 +771,8 @@ Christmas, November 2026 (the owner's decisions of 12 November;
 - **The dashboard** ends with a Christmas section for the advent calendar
   in season: each door's games begun and completed (the door rides on its
   play lines as a seventh blob), its completion rate, its unassisted
-  times and their median from D1's histogram, and the landings on the
+  times and their median from D1's histogram (from 10 times; below, the
+  count alone), and the landings on the
   doors' addresses (`advent` in the source slot) and on the calendar's
   public page (`calendar`), by referrer word. Before
   1 December it says when the calendar opens, and the doors' games show
