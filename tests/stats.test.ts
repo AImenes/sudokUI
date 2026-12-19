@@ -73,7 +73,9 @@ describe('stats', () => {
     s.recordSolve('Hard', 400_000, true, '2026-10-02');
     s.recordSolve('Hard', 500_000, true, '2026-10-02');
     const b = useStats.getState().bands.Hard!;
-    expect(b).toEqual({ solves: 3, unassisted: 2, bestMs: 400_000, totalMs: 1_500_000 });
+    // every solve is timed unless said otherwise; the figures from before
+    // timed records (bestMs, totalMs) are no build's to write any more
+    expect(b).toEqual({ solves: 3, unassisted: 2, bestMs: 0, totalMs: 0, timed: { solves: 3, bestMs: 400_000, totalMs: 1_500_000 } });
     expect(useStats.getState().dailyDays).toEqual(['2026-10-02']);
   });
 
@@ -169,7 +171,9 @@ describe('band records from before HoDoKu\'s five levels', () => {
     expect(s.techs.X_WING?.unaided).toBe(2);
     expect(s.dailyDays).toEqual(['2026-10-02']);
     s.recordSolve('Hard', 600_000, true);
-    expect(useStats.getState().bands.Hard).toEqual({ solves: 4, unassisted: 3, bestMs: 600_000, totalMs: 2_900_000 });
+    // a completion for the level; the old best and total stay as they were,
+    // and the timed record starts with this solve
+    expect(useStats.getState().bands.Hard).toEqual({ solves: 4, unassisted: 3, bestMs: 700_000, totalMs: 2_300_000, timed: { solves: 1, bestMs: 600_000, totalMs: 600_000 } });
     // and the device keeps the five from then on
     expect(Object.keys(JSON.parse(store.get('sudokui-stats-v1')!).state.bands)).toEqual(['Hard']);
   });

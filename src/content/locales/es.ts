@@ -794,13 +794,7 @@ const es: LearnLocale = {
         "title": "Evalúa cualquier sudoku",
         "text": "Importa un sudoku de 81 caracteres o escríbelo a mano. sudokUI comprueba primero que tiene exactamente una solución y después calcula su dificultad, antes de que empieces a jugar."
       }
-    ],
-    "solveTimeNote": "Referencias aproximadas a partir de los tiempos típicos que comunican los jugadores en línea, repartidas como se reparten los tiempos de resolución: la mayoría cerca del centro y una larga cola detrás. La marca de Clase mundial la fijan los jugadores de campeonato. Escribir tus propias anotaciones lleva más tiempo que usar candidatos automáticos, y el papel, más todavía, así que cada forma de resolver tiene su propia tabla. Los sudokus de Principiante y de Pesadilla tienen filas propias, así que las filas de Fácil y de Extremo son para el resto de esos niveles. Un sudoku en lo más alto de su nivel lleva más tiempo que uno en lo más bajo.",
-    "modes": {
-      "auto": "con candidatos automáticos",
-      "marks": "con tus propias anotaciones",
-      "paper": "en papel"
-    }
+    ]
   },
   "method": {
     "name": "Cómo resuelven los mejores",
@@ -2093,17 +2087,9 @@ const es: LearnLocale = {
     "Ideas on this page": "Ideas de esta página",
     "Explain it like I'm 12": "Explícamelo como si tuviera 12 años",
     "In the catalogue": "En el catálogo",
-    "How fast is fast?": "¿Qué se considera rápido?",
-    "Slow": "Lento",
-    "Typical": "Típico",
-    "Fast": "Rápido",
-    "Expert": "Experto",
-    "World class": "Clase mundial",
     "above {n}": "más de {n}",
     "up to {n}": "hasta {n}",
     "no limit": "sin límite",
-    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Lento marca dónde empieza la quinta parte más lenta. Típico es la mediana de los jugadores. Rápido es más rápido que cuatro de cada cinco jugadores; Experto, más rápido que 99 de cada 100; Clase mundial, más rápido que 999 de cada 1000.",
-    "The app says where each of your solves lands.": "La app te dice dónde queda cada uno de tus tiempos.",
     "fewer than 1 in {n} puzzles": "menos de 1 de cada {n} sudokus",
     "every puzzle": "todos los sudokus",
     "{p}% of puzzles": "el {p}% de los sudokus",

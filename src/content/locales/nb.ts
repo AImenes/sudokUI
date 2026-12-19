@@ -742,13 +742,7 @@ const nb: LearnLocale = {
         "title": "Vurder hvilken som helst oppgave",
         "text": "Importer en oppgave på 81 tegn, eller skriv den inn for hånd. sudokUI sjekker først at den har nøyaktig én løsning, og vurderer den så før du spiller."
       }
-    ],
-    "solveTimeNote": "Grove referansetider, hentet fra de typiske tidene som løsere på nettet oppgir, og fordelt slik løsetider fordeler seg: de fleste nær midten, med en lang hale bak. Grensen for verdensklasse er satt av løsere på mesterskapsnivå. Å skrive egne notater tar lengre tid enn autokandidater, og papir enda lengre, så hver måte å løse på har sin egen tabell. Oppgaver på Nybegynner og Mareritt har egne rader, så radene for Lett og Ekstrem gjelder resten av disse nivåene. En oppgave øverst på sitt nivå tar lengre tid enn en nederst.",
-    "modes": {
-      "auto": "med autokandidater",
-      "marks": "med egne notater",
-      "paper": "på papir"
-    }
+    ]
   },
   "method": {
     "name": "Slik løser de beste",
@@ -2030,17 +2024,9 @@ const nb: LearnLocale = {
     "Ideas on this page": "Ideer på denne siden",
     "Explain it like I'm 12": "Forklar det som om jeg var 12",
     "In the catalogue": "I katalogen",
-    "How fast is fast?": "Hvor raskt er raskt?",
-    "Slow": "Langsom",
-    "Typical": "Typisk",
-    "Fast": "Rask",
-    "Expert": "Ekspert",
-    "World class": "Verdensklasse",
     "above {n}": "over {n}",
     "up to {n}": "opptil {n}",
     "no limit": "ingen grense",
-    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Langsom er der den tregeste femtedelen begynner. Typisk er medianløseren. Rask er raskere enn fire av fem løsere, Ekspert raskere enn 99 av 100, Verdensklasse raskere enn 999 av 1 000.",
-    "The app says where each of your solves lands.": "Appen viser hvor hver av løsetidene dine havner.",
     "fewer than 1 in {n} puzzles": "færre enn 1 av {n} oppgaver",
     "every puzzle": "alle oppgaver",
     "{p}% of puzzles": "{p} % av oppgavene",

@@ -34,7 +34,6 @@ import { boardSvg, legendOf, swatchCss, BOARD_SIZE } from './boardSvg';
 import { earlierLine } from './earlier';
 import type { Piece } from './earlier';
 import { FREQUENCY, byWorth } from './frequency';
-import { solveTimeTables } from './solveTimes';
 import { ogCard, HOME } from './home';
 import { INTUITION, INTUITION_URL } from './intuition';
 import advent from './advent.json';
@@ -1013,24 +1012,6 @@ ${rating.points.map((p) => `      <h2>${esc(p.title)}</h2>\n      <p>${esc(p.tex
 ${bands}
       </table>
       </div>
-      <h2 id="solve-times">${esc(lt.s('How fast is fast?'))}</h2>
-      <p>${esc(rating.solveTimeNote)}</p>
-      <div class="table-scroll" role="region" aria-label="${esc(lt.s('How fast is fast?'))}" tabindex="0">
-      <table>
-        <tr><th>${esc(lt.s('Level'))}</th><th class="n">${esc(lt.s('Slow'))}</th><th class="n">${esc(lt.s('Typical'))}</th><th class="n">${esc(lt.s('Fast'))}</th><th class="n">${esc(lt.s('Expert'))}</th><th class="n">${esc(lt.s('World class'))}</th></tr>
-${solveTimeTables(lang).map((t) => {
-  const label = rating.modes[t.mode];
-  return `        <tr><th colspan="6">${esc(label[0].toUpperCase() + label.slice(1))}</th></tr>
-${t.rows
-  .map(
-    (r) =>
-      `        <tr><td><span class="badge">${esc(lt.level(r.level))}</span></td><td class="n">${r.slow}</td><td class="n">${r.typical}</td><td class="n">${r.fast}</td><td class="n">${r.expert}</td><td class="n">${r.worldClass}</td></tr>`
-  )
-  .join('\n')}`;
-}).join('\n')}
-      </table>
-      </div>
-      <p>${esc(lt.s('Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.'))} ${esc(lt.s('The app says where each of your solves lands.'))}</p>
       <h2 id="scores">${esc(lt.s('Score of every technique'))}</h2>
       <p>${esc(lt.s("The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).", { sample: lt.num(FREQUENCY.sample) }))}</p>
       <div class="table-scroll" role="region" aria-label="${esc(lt.s('Score of every technique'))}">

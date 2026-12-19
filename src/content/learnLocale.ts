@@ -21,8 +21,6 @@ import { TECH_DOCS } from './techniqueDocs';
 import { KIN } from './kin';
 import { CATEGORY_NOTES, categoryLabel } from './categories';
 import { BAND_LEADS, BAND_NOTES, RATING_POINTS, RATING_SUMMARY } from './rating';
-import { SOLVE_TIME_NOTE, MODE_LABEL } from './solveTimes';
-import type { SolveMode } from './solveTimes';
 import { GLOSSARY, GLOSSARY_GROUPS, GlossaryGroup, GlossaryText } from './glossary';
 import { INTUITION, INTUITION_LEAD } from './intuition';
 import { LANDING_PAGES } from './landing';
@@ -78,8 +76,6 @@ export interface LearnLocale {
   rating: {
     summary: string;
     points: { title: string; text: string }[];
-    solveTimeNote: string;
-    modes: Record<SolveMode, string>;
   };
   method: MethodText;
   /** the other landing pages, by their English address: /daily-sudoku/, /sudoku-solver/, /hodoku/ */
@@ -111,7 +107,7 @@ export const EN: LearnLocale = {
   levels: Object.fromEntries(PICKS.map((l) => [l, l])) as Record<LevelPick, string>,
   bandLeads: BAND_LEADS,
   bandNotes: BAND_NOTES,
-  rating: { summary: RATING_SUMMARY, points: RATING_POINTS, solveTimeNote: SOLVE_TIME_NOTE, modes: MODE_LABEL },
+  rating: { summary: RATING_SUMMARY, points: RATING_POINTS },
   method: {
     name: METHOD.name,
     title: METHOD.title,

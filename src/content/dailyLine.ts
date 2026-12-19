@@ -46,13 +46,14 @@ export const asLine = (phrase: string) => phrase.charAt(0).toLocaleUpperCase() +
 
 /**
  * A daily's share line, the spoiler-free line of docs/online-goals.md:
- * the day's number, band, score and time, unassisted or not, and where the
- * time stands once that very time is among the day's (an assisted time is
- * in nobody's statistics, and a later solve's time is not the one the
+ * the day's number, band, score and time, assisted or unassisted, and where
+ * the time stands once that very time is among the day's (an assisted time
+ * is in nobody's statistics, and a later solve's time is not the one the
  * server holds). Built from the solve as the device keeps it
  * (src/state/dailyStats.ts, played), so the win screen and the Share
  * dialog say the same. The link is the day's address, with the time to
- * beat.
+ * beat. A solve the solution was handed over for has no time to share
+ * (src/state/timing.ts): its line is the day's puzzle alone.
  */
 export function dailyLine(t: Translator, no: number, played: PlayedDaily, stats: DailyStats | undefined, submitted: number | undefined): string {
   const standing = !played.assisted && stats && submitted === played.seconds ? standingOf(stats, submitted) : null;
@@ -62,9 +63,10 @@ export function dailyLine(t: Translator, no: number, played: PlayedDaily, stats:
     score: played.score,
     time: clockOf(played.seconds),
     standing: standing ? standingPhrase(t, standing, played.date === localDateKey()) : '',
-    link: SITE + dailyPath(t.lang, played.date, played.seconds)
+    link: SITE + dailyPath(t.lang, played.date, played.untimed ? undefined : played.seconds)
   };
-  if (played.assisted) return t('sudokUI Daily #{no} · {level} ({score}) · {time} · {link}', vars);
+  if (played.untimed) return t('sudokUI Daily #{no} · {level} ({score}) · {link}', vars);
+  if (played.assisted) return t('sudokUI Daily #{no} · {level} ({score}) · {time} · assisted · {link}', vars);
   return standing
     ? t('sudokUI Daily #{no} · {level} ({score}) · {time} · unassisted · {standing} · {link}', vars)
     : t('sudokUI Daily #{no} · {level} ({score}) · {time} · unassisted · {link}', vars);
@@ -72,9 +74,10 @@ export function dailyLine(t: Translator, no: number, played: PlayedDaily, stats:
 
 /**
  * A door of the advent calendar's share line, spoiler-free as the daily's:
- * the door, the time, the band and the rating, unassisted or not, and
+ * the door, the time, the band and the rating, assisted or unassisted, and
  * where the time stands once that very time is among the door's. The link
- * is the door's address, with the time to beat.
+ * is the door's address, with the time to beat; a solve the solution was
+ * handed over for shares the door alone.
  */
 export function doorLine(
   t: Translator,
@@ -90,9 +93,10 @@ export function doorLine(
     score: played.score,
     time: clockOf(played.seconds),
     standing: standing ? standingPhrase(t, standing, played.date === localDateKey()) : '',
-    link: SITE + adventPath(t.lang, door.year, door.door, played.seconds)
+    link: SITE + adventPath(t.lang, door.year, door.door, played.untimed ? undefined : played.seconds)
   };
-  if (played.assisted) return t('I opened door {door} of the sudokUI advent calendar in {time} · {level} ({score}) · {link}', vars);
+  if (played.untimed) return t('I opened door {door} of the sudokUI advent calendar · {level} ({score}) · {link}', vars);
+  if (played.assisted) return t('I opened door {door} of the sudokUI advent calendar in {time} · {level} ({score}) · assisted · {link}', vars);
   return standing
     ? t('I opened door {door} of the sudokUI advent calendar in {time} · {level} ({score}) · unassisted · {standing} · {link}', vars)
     : t('I opened door {door} of the sudokUI advent calendar in {time} · {level} ({score}) · unassisted · {link}', vars);

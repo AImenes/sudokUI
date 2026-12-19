@@ -756,13 +756,7 @@ const fr: LearnLocale = {
         "title": "Évaluez n’importe quelle grille",
         "text": "Importez une grille de 81 caractères ou saisissez-la à la main. sudokUI vérifie d’abord qu’elle a exactement une solution, puis l’évalue avant que vous ne jouiez."
       }
-    ],
-    "solveTimeNote": "Des repères approximatifs, tirés des temps typiques que rapportent les joueurs en ligne, répartis comme se répartissent les temps de résolution : la plupart près du milieu, une longue traîne derrière. Le seuil Classe mondiale est fixé par des joueurs de championnat. Écrire vos propres notes prend plus de temps que les candidats automatiques, et le papier plus encore, si bien que chaque façon de résoudre a son propre tableau. Les grilles Débutant et Cauchemar ont leurs propres lignes dans le tableau, donc les lignes Facile et Extrême concernent le reste de ces niveaux. Une grille en haut de son niveau prend plus de temps qu’une grille en bas.",
-    "modes": {
-      "auto": "avec candidats automatiques",
-      "marks": "avec vos propres notes",
-      "paper": "sur papier"
-    }
+    ]
   },
   "method": {
     "name": "Comment résolvent les meilleurs",
@@ -2069,17 +2063,9 @@ const fr: LearnLocale = {
     "Ideas on this page": "Idées de cette page",
     "Explain it like I'm 12": "Expliquez-moi comme si j’avais 12 ans",
     "In the catalogue": "Dans le catalogue",
-    "How fast is fast?": "Rapide, c’est combien ?",
-    "Slow": "Lent",
-    "Typical": "Typique",
-    "Fast": "Rapide",
-    "Expert": "Expert",
-    "World class": "Classe mondiale",
     "above {n}": "au-delà de {n}",
     "up to {n}": "jusqu’à {n}",
     "no limit": "sans limite",
-    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Lent marque le début du cinquième le plus lent. Typique correspond au joueur médian. Rapide est plus rapide que quatre joueurs sur cinq, Expert plus rapide que 99 sur 100, Classe mondiale plus rapide que 999 sur 1 000.",
-    "The app says where each of your solves lands.": "L’application indique où se situe chacune de vos résolutions.",
     "fewer than 1 in {n} puzzles": "moins de 1 grille sur {n}",
     "every puzzle": "toutes les grilles",
     "{p}% of puzzles": "{p} % des grilles",

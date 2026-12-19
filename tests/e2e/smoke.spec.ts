@@ -2784,6 +2784,8 @@ test.describe('the daily', () => {
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     expect(text).toMatch(/^sudokUI Daily #\d+ · /);
+    // the help said in words, and no standing: an assisted time is in nobody's times
+    expect(text).toContain(' · assisted · ');
     expect(text).not.toMatch(/unassisted|faster than/);
   });
 });

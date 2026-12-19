@@ -188,7 +188,6 @@ test.describe('a solved game', () => {
     const send = dialog.getByRole('button', { name: /Send my time and compare/ });
     await expect(send).toBeVisible();
     await expect(dialog).toContainText('Unassisted solve: no help, every mark your own');
-    await expect(dialog).toContainText('with your own marks');
     const result = await dialog.locator('p').first().innerText();
     await dialog.getByRole('button', { name: 'Admire the grid' }).click();
     // to look at the solved board is no help with its solve: nothing asks,
@@ -225,7 +224,6 @@ test.describe('a solved game', () => {
     await page.reload();
     const again = winScreen(page);
     await expect(again).toContainText('Unassisted solve: no help, every mark your own');
-    await expect(again).toContainText('with your own marks');
     await expect(again.getByRole('button', { name: /Send my time and compare/ })).toBeVisible();
     // the same solve, its own time, and no solve before it
     await expect(again.locator('p').first()).toHaveText(result);
@@ -242,7 +240,6 @@ test.describe('a solved game', () => {
     await solveBoard(page, daily.puzzle);
     const dialog = winScreen(page);
     await expect(dialog.getByRole('button', { name: /Send my time and compare/ })).toBeVisible();
-    await expect(dialog).toContainText('with your own marks');
     const result = await dialog.locator('p').first().innerText();
     // the moves of the player's own, once every one has been credited:
     // each digit typed is one
@@ -271,10 +268,10 @@ test.describe('a solved game', () => {
     await expect(again).not.toContainText('Solved with assistance');
     await expect(again.getByRole('button', { name: /Send my time and compare/ })).toBeVisible();
     await expect(again.locator('p').first()).toHaveText(result);
-    // judged as it was solved, with the player's own marks, though the jump
-    // switched auto candidates on; and the moves are the solve's, not twice
-    await expect(again).toContainText('with your own marks');
-    await expect(again).not.toContainText('with automatic candidates');
+    // the jump on the solved board handed over nothing of the solve: its
+    // time still counts, and the moves are the solve's, not twice
+    await expect(again).not.toContainText('Untimed');
+    await expect(again.getByRole('button', { name: /Challenge a friend/ })).toBeVisible();
     await expect(again.locator('.solve-summary')).toHaveText(moves);
   });
 

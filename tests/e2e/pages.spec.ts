@@ -112,27 +112,29 @@ test('a worked example’s earlier-steps line wraps inside its column, each brac
   }
 });
 
-test('the rating page’s tables scroll in boxes of their own, each named by its heading', async ({ page }) => {
-  for (const [url, bands, times] of [
-    ['/sudoku-difficulty-rating/', 'The five levels and two picks', 'How fast is fast?'],
-    ['/nb/sudoku-difficulty-rating/', 'De fem nivåene og to smalere valg', 'Hvor raskt er raskt?'],
-    ['/es/sudoku-difficulty-rating/', 'Los cinco niveles y dos opciones más acotadas', '¿Qué se considera rápido?']
+test('the rating page’s level table scrolls in a box of its own, named by its heading; the retired speed table is gone', async ({ page }) => {
+  for (const [url, bands] of [
+    ['/sudoku-difficulty-rating/', 'The five levels and two picks'],
+    ['/nb/sudoku-difficulty-rating/', 'De fem nivåene og to smalere valg'],
+    ['/es/sudoku-difficulty-rating/', 'Los cinco niveles y dos opciones más acotadas']
   ]) {
     await page.goto(url);
     expect(await tooWide(page, 320), url).toBeNull();
-    for (const heading of [bands, times]) {
-      const box = page.getByRole('region', { name: heading, exact: true });
-      await expect(box, `${url} ${heading}`).toBeVisible();
-      // nothing inside it takes the focus, so the box does: a keyboard can scroll it
-      await expect(box, `${url} ${heading}`).toHaveAttribute('tabindex', '0');
-    }
-    // the six-column solve times are wider than a phone: their box scrolls, the page does not
-    const solveTimes = page.getByRole('region', { name: times, exact: true });
-    await expect(solveTimes.locator('th', { hasText: /World class|Verdensklasse|Clase mundial/ })).toBeAttached();
-    expect(await solveTimes.evaluate((el) => el.scrollWidth > el.clientWidth), url).toBe(true);
-    await solveTimes.evaluate((el) => (el.scrollLeft = el.scrollWidth));
-    expect(await solveTimes.evaluate((el) => el.scrollLeft), url).toBeGreaterThan(0);
+    const box = page.getByRole('region', { name: bands, exact: true });
+    await expect(box, `${url} ${bands}`).toBeVisible();
+    // nothing inside it takes the focus, so the box does: a keyboard can scroll it
+    await expect(box, `${url} ${bands}`).toHaveAttribute('tabindex', '0');
     expect(await page.evaluate(() => window.scrollX), url).toBe(0);
+  }
+  // the estimated solve times (retired 19 December 2026): no heading, no
+  // anchor, no table, in any of the five languages
+  for (const lang of ['', '/nb', '/es', '/de', '/fr']) {
+    const url = `${lang}/sudoku-difficulty-rating/`;
+    await page.goto(url);
+    await expect(page.locator('#solve-times'), url).toHaveCount(0);
+    await expect(page.locator('main'), url).not.toContainText(
+      /How fast is fast|Hvor raskt er raskt|Qué se considera rápido|Wie schnell ist schnell|Rapide, c’est combien|World class|Verdensklasse|Clase mundial|Weltklasse|Classe mondiale/
+    );
   }
 });
 
