@@ -949,3 +949,32 @@ that says so stays.
 main when the work is finished and the owner says so. Before Christmas is
 fine: the advent calendar has 1 to 3 plays a day. Correctness comes
 first, as always. Public texts never speak badly of HoDoKu.
+
+**Later the same evening.**
+
+- The setting's two choices read "HoDoKu's techniques first" and "All of
+  sudokUI's techniques" ("only" would overclaim: sudokUI's own step in
+  where HoDoKu's find nothing, and the hint says what sudokUI also sees).
+- Settings are regrouped: a section "Engine and Hints" holds the hint
+  settings, the uniqueness setting and the new one among them; Practice
+  has a section of its own; the "Daily puzzle" section goes, and its
+  sending of times moves to the Privacy section, renamed "Data and
+  Privacy". Screenshots of Settings before the merge.
+- That sending of times becomes general: when on, every solve without
+  help sends its time, not only a daily's. The payload is proposed to the
+  owner first (the puzzle, the seconds, the input mode and the app
+  version; nothing that names a player or a device; the server checks the
+  solve against the puzzle), with the privacy page's words in five
+  languages, and nothing is collected before the owner approves it.
+- Theory and Practice label each technique by engine: "HoDoKu" where
+  HoDoKu's rating uses it, "sudokUI" on every technique (Death Blossom,
+  which HoDoKu has but leaves off by default, says so). The labels rank
+  neither engine.
+- `docs/engines.md` explains, for the owner and others, how sudokUI's
+  engine and the HoDoKu rater work together: what each does and does not
+  do, where each is used, the setting, the small offset between them and
+  how drift is tested, and how the header moves to sudokUI's own rating
+  later. It is written once the setting is built, so it describes what
+  ships.
+- The crux comparison becomes a test with floors, so a change to
+  sudokUI's engine that pulls the default path away from HoDoKu's fails.
