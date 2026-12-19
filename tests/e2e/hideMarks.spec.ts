@@ -21,7 +21,7 @@ async function open(page: Page, path = '/') {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`${path}#p=${EASY}`);
   // the board, and the game on it: a key pressed before the game is there acts on nothing (ready.ts)
-  await gameOnBoard(page);
+  await gameOnBoard(page, EASY);
 }
 
 /** the middle of a cell, on the page */
@@ -416,9 +416,7 @@ for (const size of [
     });
 
     test('Swap held in Corner or Centre mode says where the marks go inside its own button: in words, or as an icon where the row shows icons alone, in every language', async ({ browser }) => {
-      // no service worker: its "ready to play offline" bar comes up in its own time, and on a 160 px screen
-      // it stands over the edit row, where it would take the held press from the button
-      const context = await browser.newContext({ ...size.use, serviceWorkers: 'block' });
+      const context = await browser.newContext({ ...size.use });
       const page = await context.newPage();
       for (const path of ['/', '/nb/', '/es/'])
         for (const [key, into] of [['KeyX', 'corner'], ['KeyC', 'center']] as const) {

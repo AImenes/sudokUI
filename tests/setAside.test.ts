@@ -657,12 +657,12 @@ describe('custom entry', () => {
       g().input(Number(ch));
     });
 
-  it('Check & play keeps the game it was typed over in the slot, as a link would, and its own puzzle typed in brings it back', () => {
+  it('Check & play keeps the game it was typed over in the slot, as a link would, and its own puzzle typed in brings it back', async () => {
     g().startGame(HARD, 1348, 'Hard');
     play(3);
     g().startCustomEntry();
     typeIn(EASY);
-    expect(g().finishCustomEntry()).toBeNull();
+    expect(await g().finishCustomEntry()).toBeNull();
     expect(g().info?.puzzle).toBe(EASY);
     expect(g().setAside).toMatchObject({ info: { puzzle: HARD } });
     expect(entries(g().setAside!.cells)).toBe(3);
@@ -675,7 +675,7 @@ describe('custom entry', () => {
     // the same puzzle typed in again: that game, where it was left
     g().startCustomEntry();
     typeIn(HARD);
-    expect(g().finishCustomEntry()).toBeNull();
+    expect(await g().finishCustomEntry()).toBeNull();
     expect(g().custom).toBe(false);
     expect(g().info?.puzzle).toBe(HARD);
     expect(entries()).toBe(3);
@@ -684,17 +684,17 @@ describe('custom entry', () => {
     // and the game the entry was opened over takes the slot; none goes
     g().startCustomEntry();
     typeIn(EASY);
-    expect(g().finishCustomEntry()).toBeNull();
+    expect(await g().finishCustomEntry()).toBeNull();
     play(2);
     g().startCustomEntry();
     typeIn(HARD);
-    expect(g().finishCustomEntry()).toBeNull();
+    expect(await g().finishCustomEntry()).toBeNull();
     expect(g()).toMatchObject({ custom: false, info: { puzzle: HARD }, setAside: { info: { puzzle: EASY } }, letGo: null });
     expect(entries()).toBe(3);
     expect(entries(g().setAside!.cells)).toBe(2);
     g().startCustomEntry();
     typeIn(EASY);
-    expect(g().finishCustomEntry()).toBeNull();
+    expect(await g().finishCustomEntry()).toBeNull();
     expect(g()).toMatchObject({ custom: false, info: { puzzle: EASY }, setAside: { info: { puzzle: HARD } }, letGo: null });
     expect(entries()).toBe(2);
     expect(g().notice).toBe('Back to your Easy game, where you left it');
@@ -703,7 +703,7 @@ describe('custom entry', () => {
     g().startGame(HARD, 1348, 'Hard');
     g().startCustomEntry();
     typeIn(EASY);
-    expect(g().finishCustomEntry()).toBeNull();
+    expect(await g().finishCustomEntry()).toBeNull();
     expect(g().setAside).toBeNull();
   });
 });
@@ -942,13 +942,13 @@ describe('Import', () => {
     expect(isAppAddress(new URL('https://notsudokui.app/p/x'), 'localhost:5173')).toBe(false);
   });
 
-  it('a puzzle string sets a game under way aside, and the puzzle set aside comes back where it was left', () => {
+  it('a puzzle string sets a game under way aside, and the puzzle set aside comes back where it was left', async () => {
     g().startGame(HARD, 1348, 'Hard');
     play(3);
-    expect(g().importPuzzle(EASY)).toBeNull();
+    expect(await g().importPuzzle(EASY)).toBeNull();
     expect(g().info?.puzzle).toBe(EASY);
     expect(g().setAside?.info?.puzzle).toBe(HARD);
-    expect(g().importPuzzle(HARD)).toBeNull();
+    expect(await g().importPuzzle(HARD)).toBeNull();
     expect(g().info?.puzzle).toBe(HARD);
     expect(entries()).toBe(3);
   });

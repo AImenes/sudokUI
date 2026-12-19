@@ -106,8 +106,8 @@ function preview(text: string) {
   return f && { score: f.shown.score, level: f.shown.level };
 }
 
-/** Load puzzle, as the dialog's doImport does it: the refusal it shows, or null once the game is on the board */
-async function load(text: string): Promise<string | null> {
+/** Load puzzle, as the dialog's doImport does it: the refusal it shows, or null once the game is on the board (undefined, a request dropped, is never one here: nothing else is asked meanwhile) */
+async function load(text: string): Promise<string | null | undefined> {
   const read = readImportText(text, HOST);
   if (read.kind === 'grid') return g().importText(read.position);
   if (read.kind === 'app') {

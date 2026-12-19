@@ -2898,6 +2898,30 @@ html .assist-zone .zone-note.gone {
   margin-top: var(--gap-3);
 }
 
+/* a press whose puzzle the worker is rating (Import's Load, Check & play
+   on a puzzle typed in): busy, the button breathing, and a second press
+   does nothing (Dialogs.tsx, App.tsx). Nothing about it takes room: the
+   button keeps its place, its size and its words' lines (a ring after the
+   words wrapped them on a phone zoomed to 160 px, and moved what stands
+   under Load), and the focus */
+button.busy {
+  cursor: progress;
+  animation: busy-breathe 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes busy-breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.busy {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
 /* a quiet "Reveal rating" beside the board, once the box holds a puzzle
    Load would take: an edge and no fill, as wide as its room */
 .import-reveal {
@@ -8227,7 +8251,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   flex: none;
 }
 
-/* a new version waiting, or a crash: never a blank page */
+/* a new version waiting, or a crash: never a blank page. Only a question
+   stands here (App.tsx, UpdateBar); "ready to play offline" is the toast's */
 .update-bar {
   position: fixed;
   left: 50%;
@@ -8244,6 +8269,10 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   font-size: 13.5px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   z-index: 61;
+  /* as wide as its words need, up to the cap, as the toast is: centred by
+     translate, its width would otherwise shrink to the room right of the
+     middle, and on a 320 px phone stand as a 160 px column */
+  width: max-content;
   max-width: min(92vw, 560px);
 }
 

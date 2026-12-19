@@ -16,6 +16,7 @@ import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import type { Daily } from '../../src/content/dailies';
 import { escapeRe } from '../../src/content/escapeRe';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const SOLUTION = gridToString(solve(parseGrid(EASY)!)!);
@@ -65,7 +66,7 @@ test.describe('the app from Google Play', () => {
     const sent = await lines(page);
     await atStart(page);
     await page.goto(`/?from=play#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     // taken out before the start-up read the address: the hash link as it was, the entry's mark kept, no entry added
     const start = await page.evaluate(() => (window as any).__atStart);
     expect(start.address).toBe(`/#p=${EASY}`);
@@ -84,7 +85,7 @@ test.describe('the app from Google Play', () => {
 
     // a page opened again without the marker plays as a tab does: it was in memory only
     await page.goto(`/p/${HARD}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, HARD);
     await firstMove(page, HARD);
     await expect.poll(() => sent.filter((e) => e.event === 'started').length).toBe(2);
     expect(sent.filter((e) => e.event === 'started')[1]).toMatchObject({ source: 'tab', standalone: false });
@@ -100,7 +101,7 @@ test.describe('the app from Google Play', () => {
 
     // only the marker goes: the band and a challenger's time stay for the start-up to read
     await page.goto(`/p/${EASY}?b=easy&from=play&vs=300`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     expect((await page.evaluate(() => (window as any).__atStart)).address).toBe(`/p/${EASY}?b=easy&vs=300`);
     expect(page.url()).not.toContain('from=play');
 
@@ -117,7 +118,7 @@ test.describe('the app from Google Play', () => {
     const sent = await lines(page);
     await atStart(page);
     await page.goto(`/?from=play#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     expect(page.url()).not.toContain('from=play');
     // a file this version needs could not load (a deploy moved on): the update bar offers the reload (src/main.tsx)
     await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
@@ -148,7 +149,7 @@ test.describe('the app from Google Play', () => {
       localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { countPlays: true, countPlaysAsked: true }, version: 0 }));
     });
     await page.goto(`/?from=play#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     await context.setOffline(true);
     await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
     await firstMove(page, EASY);
@@ -169,7 +170,7 @@ test.describe('the app from Google Play', () => {
   test('the service worker answers the start address offline, and the game plays on', async ({ page, context }) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await context.setOffline(true);
     const again = await context.newPage();

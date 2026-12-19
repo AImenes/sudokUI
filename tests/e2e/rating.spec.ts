@@ -13,6 +13,7 @@
 import { test, expect, Page } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
+import { gameOnBoard } from './ready';
 
 const WAPO = '.4......1...7.5...9...3.........15.6.....2..8.79......4.2....3...53..8...9..4...7';
 
@@ -39,7 +40,7 @@ async function setUniqueness(page: Page, on: boolean) {
 test("a player without uniqueness sees the puzzle's rating, and switching the setting mid-game changes nothing of it", async ({ page }) => {
   await page.addInitScript(withoutUniqueness);
   await page.goto(`/p/${WAPO}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, WAPO);
   const same = async () => {
     await expect(badge(page)).toHaveText('Extreme');
     await expect(score(page)).toHaveText('3376');
@@ -102,7 +103,7 @@ test("the New dialog tells a player without uniqueness what a Hard puzzle is, th
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(withoutUniqueness);
   await page.goto(`/p/${WAPO}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, WAPO);
   await page.getByRole('button', { name: /New/ }).first().click();
   const hard = page.getByRole('dialog', { name: 'New game' }).locator('.level-row[data-level="Hard"]');
   await expect(hard).toContainText('fish, wings, kites and unique rectangles');

@@ -50,6 +50,7 @@ import { allowedBy } from '../content/earlier';
 import { encodePosition, decodePosition, readPosition } from './positionCode';
 import type { PositionRefusal } from './positionCode';
 import { faultReason, unratedText } from '../content/importWords';
+import { rateOff } from './rateOff';
 
 export type EntryMode = 'digit' | 'corner' | 'center' | 'color';
 
@@ -1130,23 +1131,28 @@ interface GameStore {
    * A position pasted as text (src/content/textGrid.ts): the puzzle is its
    * givens, checked and rated as every import is; digits the text marks as
    * placed become entries, and its candidates the centre marks under the
-   * exhaustive contract, so hints continue from them. Returns why the
-   * puzzle was refused, or null once it is on the board.
+   * exhaustive contract, so hints continue from them. Rated off the main
+   * thread (validatePuzzleOff); resolves to why the puzzle was refused,
+   * null once it is on the board, or undefined where the request was no
+   * longer current when its rating came (`still`, or the game on the board
+   * or the play changed meanwhile: stillAsked), and nothing changed.
    */
-  importText: (position: TextPosition) => string | null;
+  importText: (position: TextPosition, still?: () => boolean) => Promise<string | null | undefined>;
   /**
    * A puzzle from a link or a string (src/content/importLinks.ts), checked
    * and rated as every import is; when the site it came from is named, the
-   * notice says so. Returns why the puzzle was refused, or null once it is
-   * on the board.
+   * notice says so. The puzzle already under way goes on where it was
+   * left, before anything is rated. Resolves as importText does.
    */
-  importPuzzle: (puzzle: string, site?: string | null) => string | null;
+  importPuzzle: (puzzle: string, site?: string | null, still?: () => boolean) => Promise<string | null | undefined>;
   /** blank board the user types givens onto; the running game is backed up */
   startCustomEntry: () => void;
   cancelCustomEntry: () => void;
-  /** validate + rate the entered givens and start playing; returns an error
-   *  message instead when the puzzle is not a proper sudoku */
-  finishCustomEntry: () => string | null;
+  /** validate + rate the entered givens (off the main thread) and start
+   *  playing; resolves to an error message instead when the puzzle is not
+   *  a proper sudoku, or undefined where the givens, the entry or `still`
+   *  changed while it was rated, and nothing changed */
+  finishCustomEntry: (still?: () => boolean) => Promise<string | null | undefined>;
   /** reset the current puzzle to its starting position, timer included */
   restart: () => void;
   /** puts away the note that the daily on the board is another day's, for this game (src/ui/App.tsx, PastDailyNote) */
@@ -1233,9 +1239,11 @@ interface GameStore {
   applyHint: () => void;
   dismissHint: () => void;
   check: () => void;
-  /** restore a full shared position from an `#s=` link payload: true, or
-   *  why not (cut short; or corrupt, or its givens not a proper puzzle) */
-  loadPosition: (encoded: string) => true | PositionRefusal;
+  /** restore a full shared position from an `#s=` link payload, a game
+   *  under way set aside first (openOver): true, or why not (cut short; or
+   *  corrupt, or its givens not a proper puzzle); undefined where the
+   *  request was no longer current when its rating came (as importText) */
+  loadPosition: (encoded: string, still?: () => boolean) => Promise<true | PositionRefusal | undefined>;
   /** flag the game as assisted (e.g. the solution path was viewed) */
   markAssisted: () => void;
   /** display an arbitrary step as the current full hint (used by Scan) */
@@ -1889,34 +1897,48 @@ export const useGame = create<GameStore>()(
         countStart();
       },
 
-      finishCustomEntry: () => {
-        const s = get();
-        const puzzle = s.cells.map((c) => (c.value ? String(c.value) : '.')).join('');
-        const v = validatePuzzle(puzzle);
-        if (!v.ok) return v.reason;
-        const t = translator();
+      finishCustomEntry: async (still = () => true) => {
+        const typed = (s: GameStore) => s.cells.map((c) => (c.value ? String(c.value) : '.')).join('');
+        const puzzle = typed(get());
         // the game the puzzle was typed over, if under way, is never lost
         // silently: it goes into the slot as a link would put it there
         // (openOver), its tally with it; typed in again, its own puzzle
-        // brings it back where it was left, as its link would
+        // brings it back where it was left, as its link would. Looked at
+        // before the puzzle is rated, which a game brought back needs not,
+        // and again once it is, as the wait may have changed the slot
+        const resumed = () => {
+          const s = get();
+          const behind = s.customBackup;
+          const kept = behind?.info && underWay({ ...behind, custom: false }) ? behind : null;
+          if (kept && kept.info!.puzzle === puzzle && !kept.info!.dailyKey && !kept.info!.adventDoor && !kept.info!.practiceTech) {
+            get().cancelCustomEntry();
+            set({ notice: whereLeft() });
+            return true;
+          }
+          // the puzzle of the game in the slot, typed in: that game comes
+          // back where it was left, as Import of it brings it, and the game
+          // the entry was opened over takes the slot in its place, so
+          // nothing is let go (the typed givens are that game's own)
+          const aside = s.setAside;
+          if (aside?.info && !aside.custom && !aside.won && aside.info.puzzle === puzzle && !aside.info.dailyKey && !aside.info.adventDoor && !aside.info.practiceTech) {
+            get().cancelCustomEntry();
+            get().backToSetAside();
+            set({ notice: whereLeft() });
+            return true;
+          }
+          return false;
+        };
+        if (resumed()) return null;
+        const asked = stillAsked(get, still);
+        const v = await validatePuzzleOff(puzzle);
+        // the givens typed on since, the entry left, or another game on
+        if (!asked() || !get().custom || typed(get()) !== puzzle) return undefined;
+        if (!v.ok) return v.reason;
+        if (resumed()) return null;
+        const t = translator();
+        const s = get();
         const behind = s.customBackup;
         const kept = behind?.info && underWay({ ...behind, custom: false }) ? { ...behind, tally: useStats.getState().game } : null;
-        if (kept && kept.info!.puzzle === puzzle && !kept.info!.dailyKey && !kept.info!.adventDoor && !kept.info!.practiceTech) {
-          get().cancelCustomEntry();
-          set({ notice: whereLeft() });
-          return null;
-        }
-        // the puzzle of the game in the slot, typed in: that game comes
-        // back where it was left, as Import of it brings it, and the game
-        // the entry was opened over takes the slot in its place, so
-        // nothing is let go (the typed givens are that game's own)
-        const aside = s.setAside;
-        if (aside?.info && !aside.custom && !aside.won && aside.info.puzzle === puzzle && !aside.info.dailyKey && !aside.info.adventDoor && !aside.info.practiceTech) {
-          get().cancelCustomEntry();
-          get().backToSetAside();
-          set({ notice: whereLeft() });
-          return null;
-        }
         set({ custom: false, customBackup: null, scanPreview: null, scanDoubts: [] });
         get().startGame(puzzle, v.score, v.level);
         const { slot, dropped } = oneSlot(kept, get().setAside);
@@ -3184,9 +3206,11 @@ export const useGame = create<GameStore>()(
         });
       },
 
-      importText: (position) => {
+      importText: async (position, still = () => true) => {
         const givens = givensOf(position);
-        const v = validatePuzzle(givens);
+        const asked = stillAsked(get, still);
+        const v = await validatePuzzleOff(givens);
+        if (!asked()) return undefined;
         if (!v.ok) return v.reason;
         // a game under way goes aside first (openOver), as for a link
         get().openOver(() => (get().startGame(givens, v.score, v.level), true));
@@ -3219,27 +3243,36 @@ export const useGame = create<GameStore>()(
         return null;
       },
 
-      importPuzzle: (puzzle, site) => {
-        const v = validatePuzzle(puzzle);
-        if (!v.ok) return v.reason;
+      importPuzzle: async (puzzle, site, still = () => true) => {
         // the puzzle already under way, on the board, set aside or behind
         // a puzzle being typed in, goes on where it was left (Restart
         // starts it again), unless that is its practice, which is another
         // game; any other opens with a game under way set aside first, as
-        // for a link
+        // for a link. Looked at before the puzzle is rated (a game brought
+        // back keeps its own rating, so rating it was a wait for nothing),
+        // and again once it is, as the wait may have changed what is kept
         const p = puzzle.replace(/0/g, '.');
-        const s = get();
         const same = (info: GameInfo | null) => info?.puzzle === p && !info.practiceTech;
-        if (same(s.info) && !s.custom && !s.won) {
-          const t = translator();
-          set({ notice: t('Your game on this puzzle, where you left it') });
-          return null;
-        }
-        // kept, it comes back, named as Back to it names it
-        if (get().resumeSetAside((info, won) => same(info) && !won)) {
-          set({ notice: whereLeft() });
-          return null;
-        }
+        const resumed = () => {
+          const s = get();
+          if (same(s.info) && !s.custom && !s.won) {
+            const t = translator();
+            set({ notice: t('Your game on this puzzle, where you left it') });
+            return true;
+          }
+          // kept, it comes back, named as Back to it names it
+          if (get().resumeSetAside((info, won) => same(info) && !won)) {
+            set({ notice: whereLeft() });
+            return true;
+          }
+          return false;
+        };
+        if (resumed()) return null;
+        const asked = stillAsked(get, still);
+        const v = await validatePuzzleOff(puzzle);
+        if (!asked()) return undefined;
+        if (!v.ok) return v.reason;
+        if (resumed()) return null;
         get().openOver(() => (get().startGame(puzzle, v.score, v.level), true));
         if (site) {
           const t = translator();
@@ -3248,33 +3281,39 @@ export const useGame = create<GameStore>()(
         return null;
       },
 
-      loadPosition: (encoded) => {
+      loadPosition: async (encoded, still = () => true) => {
         const decoded = readPosition(encoded);
         if ('refused' in decoded) return decoded.refused;
         const givens = decoded.cells
           .map((c) => (c.given ? String(c.value) : '.'))
           .join('');
-        const v = validatePuzzle(givens);
+        const asked = stillAsked(get, still);
+        const v = await validatePuzzleOff(givens);
+        if (!asked()) return undefined;
         if (!v.ok) return 'unreadable';
-        // start the underlying game (computes the solution), then overlay
-        // the shared progress: entries, marks, exclusions and colours
-        get().startGame(givens, v.score, v.level);
-        const t = translator();
-        set((s) => {
-          // with auto candidates off, a struck true digit the board cannot
-          // show (a link made before strikes went with auto off) goes
-          const cells = !decoded.autoCandidates && s.info ? dropHiddenSlips(decoded.cells, s.info.solution) : decoded.cells;
-          return {
-            // a position link is someone's share, counted as one when it
-            // opens with moves on it, in this same change; what it opened
-            // with is the sender's work, not the player's (workOf)
-            info: s.info && { ...s.info, fromPosition: true, fromLink: true, opening: encodePosition(cells, decoded.autoCandidates) },
-            cells,
-            autoCandidates: decoded.autoCandidates,
-            // auto candidates count as help, whoever switched them on
-            ...(decoded.autoCandidates ? { assisted: true } : {}),
-            notice: t('Shared position loaded, with entries, marks and colours')
-          };
+        // a game under way goes aside first (openOver); then the underlying
+        // game starts (computes the solution), and the shared progress goes
+        // over it: entries, marks, exclusions and colours
+        get().openOver(() => {
+          get().startGame(givens, v.score, v.level);
+          const t = translator();
+          set((s) => {
+            // with auto candidates off, a struck true digit the board cannot
+            // show (a link made before strikes went with auto off) goes
+            const cells = !decoded.autoCandidates && s.info ? dropHiddenSlips(decoded.cells, s.info.solution) : decoded.cells;
+            return {
+              // a position link is someone's share, counted as one when it
+              // opens with moves on it, in this same change; what it opened
+              // with is the sender's work, not the player's (workOf)
+              info: s.info && { ...s.info, fromPosition: true, fromLink: true, opening: encodePosition(cells, decoded.autoCandidates) },
+              cells,
+              autoCandidates: decoded.autoCandidates,
+              // auto candidates count as help, whoever switched them on
+              ...(decoded.autoCandidates ? { assisted: true } : {}),
+              notice: t('Shared position loaded, with entries, marks and colours')
+            };
+          });
+          return true;
         });
         return true;
       },
@@ -3871,11 +3910,14 @@ export type PuzzleValidation =
 
 /**
  * Full pre-play validation of a puzzle string: well-formed, no conflicting
- * givens, exactly one solution (brute-force counted), then rated. Shared by
- * the import dialog, custom entry and URL seeding. Synchronous — rating a
- * hard puzzle can take a few hundred milliseconds. The checks before the
- * rating are src/engine/validity.ts's, which the Import dialog's preview
- * runs in the worker.
+ * givens, exactly one solution (brute-force counted), then rated. On the
+ * main thread, all of it: the checks take under a millisecond, but rating
+ * a hard puzzle HoDoKu's way takes one to two seconds (AI Escargot about
+ * 1.5 s, more on a slow phone), and the page can neither paint nor take a
+ * touch meanwhile. A puzzle to be played is therefore checked by
+ * validatePuzzleOff, which rates it in the worker; this is what it falls
+ * back on where there is no worker. The checks before the rating are
+ * src/engine/validity.ts's, which the worker runs too.
  */
 export function validatePuzzle(puzzle: string): PuzzleValidation {
   // the reason is shown to the player, in their language
@@ -3888,11 +3930,69 @@ export function validatePuzzle(puzzle: string): PuzzleValidation {
   return { ok: true, score: rating.score, level: rating.level };
 }
 
-/** Rate an imported puzzle; null unless it is a proper unique-solution
- *  sudoku. Thin wrapper around `validatePuzzle` for the URL seeding path. */
-export function rateImport(puzzle: string): { score: number; level: Level } | null {
-  const v = validatePuzzle(puzzle);
+/**
+ * validatePuzzle with the rating worked out off the main thread, for every
+ * puzzle that opens to be played with a fresh rating: Import's Load (a
+ * string, a link, a grid as text), a link the app opens (#p=, #s=), a
+ * puzzle typed in, a Learn example. The checks run here, where they cost
+ * under a millisecond and say in the player's language why a puzzle is
+ * refused; the rating comes from the rating worker through the page's
+ * cache (rateOff.ts: an answer the Import dialog's preview already has is
+ * used as it is, one it awaits is joined). A worker that could not answer
+ * is asked once more, a fresh one; where none can (no Worker here, or it
+ * failed again), the main thread rates as before. The figure is the one
+ * the main thread gives, so the game holds the same rating whichever
+ * worked it out, and shows it or not by the player's setting, as ever.
+ */
+export async function validatePuzzleOff(puzzle: string, rate = rateOff): Promise<PuzzleValidation> {
+  const fault = puzzleFault(puzzle);
+  if (fault) return { ok: false, reason: faultReason(translator(), fault) };
+  let answer = await rate(puzzle);
+  if (answer === undefined) answer = await rate(puzzle);
+  if (answer === undefined) return validatePuzzle(puzzle);
+  if (!answer) return { ok: false, reason: unratedText(translator()) };
+  return { ok: true, score: answer.score, level: answer.level };
+}
+
+/** Rate an imported puzzle off the main thread (validatePuzzleOff); null
+ *  unless it is a proper unique-solution sudoku. For a Learn example. */
+export async function rateImport(puzzle: string): Promise<{ score: number; level: Level } | null> {
+  const v = await validatePuzzleOff(puzzle);
   return v.ok ? { score: v.score, level: v.level } : null;
+}
+
+/** the game on the board as a waiting import looks at it: which game, not where it stands */
+const gameOnBoard = (s: Pick<GameStore, 'info' | 'custom'>): string =>
+  [s.info?.puzzle ?? '', s.info?.dailyKey ?? '', s.info?.adventDoor ?? '', s.info?.practiceTech ?? '', s.custom ? 'custom' : ''].join('|');
+
+/** the number of the latest load asked for, whatever asked it: one asked before it is no longer wanted */
+let loadTurn = 0;
+
+/**
+ * A turn for a load that waits (on a rating, a day's list): true while no
+ * load has been asked since, by whatever (Import's Load, Check & play, a
+ * Learn example, an address, a day's daily or a door by its link). The
+ * newest asked is the one that opens: an older one whose wait ends first
+ * is dropped before it can open over it.
+ */
+export function takeLoadTurn(): () => boolean {
+  const mine = ++loadTurn;
+  return () => mine === loadTurn;
+}
+
+/**
+ * Whether a puzzle being rated for an import may still open when its
+ * rating comes: no load asked since (takeLoadTurn, taken here), the
+ * caller's own check (`still`: the dialog open, the box holding the same
+ * text, the address the same), this page still holding the play
+ * (play.ts), and the same game on the board as when it was asked (none
+ * started meanwhile, by New, a link or a door). The rating is the slow
+ * part and waits; what it opens is decided after, at once.
+ */
+export function stillAsked(get: () => GameStore, still: () => boolean): () => boolean {
+  const turn = takeLoadTurn();
+  const on = gameOnBoard(get());
+  return () => turn() && still() && play.acts() && gameOnBoard(get()) === on;
 }
 
 /** a game the page holds, as far as keptGame looks at it */

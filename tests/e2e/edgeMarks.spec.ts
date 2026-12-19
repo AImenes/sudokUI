@@ -14,6 +14,7 @@ import { test, expect, Page } from '@playwright/test';
 import { encodePosition } from '../../src/state/positionCode';
 import type { CellState } from '../../src/state/gameStore';
 import { closest } from './cellInk';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const EMPTY = [...EASY].flatMap((c, i) => (c === '.' ? [i] : []));
@@ -35,9 +36,17 @@ async function open(page: Page, pairs: typeof PAIRS, frames: boolean) {
     localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { keepCorners: false, frameHighlights: frames }, version: 2 }));
   }, frames);
   await page.goto(`/#s=${encodePosition(cells, false)}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page);
   await expect(page.locator('.topbar .game-meta .level-badge')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
+  // the second board is the same puzzle, opened by its hash in the same page: the first board's
+  // game stays on until the position's puzzle is rated (docs/import.md), so wait for its marks
+  await expect
+    .poll(async () => {
+      const c = await closest(page, EMPTY[0]);
+      return c.boxes - c.frames;
+    })
+    .toBe(pairs[0].corner + pairs[0].centre);
 }
 
 /** the pairs whose cell draws two things closer than `least` board units (a cell is 100), with how close */

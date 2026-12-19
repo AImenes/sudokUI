@@ -28,6 +28,7 @@ import { test, expect, Page, Locator } from '@playwright/test';
 import { formatPencilGrid, candidateLists } from '../../src/content/textGrid';
 import { encodePosition } from '../../src/state/positionCode';
 import { compressToBase64 } from '../../src/content/lzString';
+import { gameOnBoard } from './ready';
 
 type Lang = 'en' | 'nb' | 'es';
 
@@ -115,7 +116,7 @@ async function start(page: Page, { lang = 'en' as Lang, settings }: { lang?: Lan
     if (settings && !localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: settings, version: 2 }));
   }, settings ?? null);
   await page.goto(`${L[lang].root}#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
   await expect(page.locator('.topbar .game-meta .level-badge')).toBeVisible();
 }
 

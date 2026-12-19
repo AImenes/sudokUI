@@ -13,6 +13,7 @@
  * bar) says what the dot is.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const SOLUTION = '483921657967345821251876493548132976729564138136798245372689514814253769695417382';
@@ -26,7 +27,7 @@ const DONE2 = [...EASY].map((c, i) => (TWOS.includes(i) ? '2' : c)).join('');
 async function open(page: Page, puzzle = EASY) {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`/#p=${puzzle}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, puzzle);
 }
 
 /** a press on the board's cell, a tap on a touch screen */

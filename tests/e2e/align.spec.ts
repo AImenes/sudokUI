@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import type { Daily } from '../../src/content/dailies';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const dailies: Daily[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/dailies.json')));
@@ -150,7 +151,7 @@ test.describe('the controls beside the board', () => {
       test.setTimeout(60_000);
       await page.addInitScript(welcomed);
       await page.goto(`${path}#p=${EASY}`);
-      await expect(page.locator('svg.board')).toBeVisible();
+      await gameOnBoard(page, EASY);
       const wrong: string[] = [];
       let flush = 0;
       for (const [width, height] of SIZES) {
@@ -177,7 +178,7 @@ test.describe('the controls beside the board', () => {
     await page.setViewportSize({ width: 1366, height: 620 });
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     const short = await edges(page);
     expect(reaches(short), JSON.stringify(short)).toBe(false);
     expect(misaligned(short, '1366 x 620')).toEqual([]);
@@ -201,7 +202,7 @@ test.describe('the controls beside the board', () => {
       await page.setViewportSize({ width, height });
       await page.addInitScript(welcomed);
       await page.goto(`/#p=${EASY}`);
-      await expect(page.locator('svg.board')).toBeVisible();
+      await gameOnBoard(page, EASY);
       const before = await edges(page);
       await openHint(page);
       const hinted = await edges(page);
@@ -269,7 +270,7 @@ test.describe('the win, beside the board', () => {
     test.setTimeout(60_000);
     await page.addInitScript(welcomed);
     await page.goto(`/nb/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     const before = await edges(page);
     expect(misaligned(before, 'before the win')).toEqual([]);
     await solveBoard(page, EASY);
@@ -293,7 +294,7 @@ test.describe('an iPad on its side, 1180 x 820', () => {
   test('its taller touch controls line up with the board, and on a 1024 x 768 iPad too', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     for (const [width, height] of [
       [1180, 820],
       [1024, 768]
@@ -341,7 +342,7 @@ for (const [name, use] of [
       await page.addInitScript(welcomed);
       for (const path of ['/', '/nb/', '/es/']) {
         await page.goto(`${path}#p=${EASY}`);
-        await expect(page.locator('svg.board')).toBeVisible();
+        await gameOnBoard(page, EASY);
         expect(await strayDots(page), path).toEqual([]);
       }
     });
@@ -354,7 +355,7 @@ test.describe('a tablet held upright, 768 x 1024', () => {
   test('the controls under the board are no wider than the board', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     const board = (await page.locator('svg.board').boundingBox())!;
     const pad = (await page.locator('.numpad').boundingBox())!;
     expect(pad.x).toBeGreaterThanOrEqual(board.x - 0.5);

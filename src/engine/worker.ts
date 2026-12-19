@@ -94,7 +94,8 @@ export interface Previewed {
 /**
  * The rating a puzzle opened by Load puzzle would show, or null where
  * Load would refuse it: checked as Load checks it (validity.ts) and rated
- * HoDoKu's way, as Load rates it (gameStore.ts, validatePuzzle).
+ * HoDoKu's way, as Load rates it (gameStore.ts, validatePuzzleOff, which
+ * asks this very function through src/state/rateOff.ts).
  */
 export function previewRating(puzzle: string): Previewed | null {
   if (puzzleFault(puzzle)) return null;

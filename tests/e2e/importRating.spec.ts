@@ -51,6 +51,7 @@ import { solve, countSolutions } from '../../src/engine/bruteForce';
 import { compressToBase64 } from '../../src/content/lzString';
 import { TECHS } from '../../src/engine/ratings';
 import { SETTLE_MS } from '../../src/ui/send';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a puzzle rated Hard 1348 when written, by sudokUI's engine; HoDoKu's Unfair 1398 since 19 December 2026 */
@@ -210,7 +211,7 @@ async function start(page: Page, { lang = 'en', settings }: { lang?: Lang; setti
     if (settings && !localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: settings, version: 2 }));
   }, settings ?? null);
   await page.goto(`${L[lang].root}#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
 }
 
 /** paste, wait for Reveal rating, press it, and wait for the figure and the link, and for a press there to count as one of its own (SETTLE_MS) */
@@ -470,16 +471,19 @@ test('closing the dialog, or loading the puzzle, while its rating is worked out 
   await expect(dialog(page)).toBeHidden();
   await page.waitForTimeout(2500);
   expect(ratedOnly(lines)).toEqual([ratedLine('Extreme')]);
-  // again, Load pressed while it is worked out: the puzzle loads, and nothing is counted for its rating
+  // again, Load pressed while it is worked out: the puzzle loads, and nothing is counted for its rating. A
+  // puzzle not rated before on this page (its digits renamed): the worker's answer for AI Escargot is kept
+  // since it came (src/state/rateOff.ts), and would show at once
+  const again = ESCARGOT.replace(/[1-9]/g, (d) => String((Number(d) % 9) + 1));
   await openImport(page);
   await reveal(page, WAPO);
-  await box(page).fill(ESCARGOT);
+  await box(page).fill(again);
   await expect(figure(page)).toHaveText('Rating…', { timeout: 5_000 });
   await loadButton(page).click();
-  await expect(dialog(page)).toBeHidden();
+  await expect(dialog(page)).toBeHidden({ timeout: 10_000 });
   await page.waitForTimeout(2500);
   expect(ratedOnly(lines)).toEqual([ratedLine('Extreme')]);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.puzzle)).toBe(ESCARGOT);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1') ?? '{}').state?.info?.puzzle)).toBe(again);
 });
 
 test('a language switched while a rating is worked out: the stack says it in the new language', async ({ page }) => {
@@ -1038,7 +1042,7 @@ test("the sudokui.app tick is the board picture's footer tick, both ways: untick
     if (!localStorage.getItem('sudokui-image-v1')) localStorage.setItem('sudokui-image-v1', JSON.stringify({ candidates: false, colours: true, footer: true }));
   });
   await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
   const withSite = sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: true });
   const without = sizeOf({ level: 'Extreme', score: 3376, line: 'Extreme · HoDoKu 3376', site: false });
   expect(without.width).toBe(withSite.width);
@@ -1215,7 +1219,7 @@ test('where the browser cannot make the picture, there is no link and no tick: t
     };
   });
   await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
   await openImport(page);
   const load = loadButton(page);
   const at = await load.boundingBox();
@@ -1255,7 +1259,7 @@ test.describe('on a phone whose share sheet takes files', () => {
       });
     });
     await page.goto(`/#p=${EASY}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
     await openImport(page);
     await box(page).fill(WAPO);

@@ -13,6 +13,7 @@
  * keys it says to hold (src/ui/toastPlace.ts).
  */
 import { test, expect, Page } from '@playwright/test';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** r5c4, r5c5 and r5c6, empty in EASY, one row of box 5; they take 5, 6 and 4 */
@@ -26,7 +27,7 @@ const KEYS = "These cells share a row, column or box, so one digit can't go in a
 async function open(page: Page) {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
 }
 
 const cellBox = async (page: Page, cell: number) => {
@@ -155,9 +156,7 @@ for (const [width, height, name] of [
   [360, 560, 'a small Android phone in its browser']
 ] as const)
   test.describe(`${name}, ${width} x ${height}`, () => {
-    // no service worker: its "ready to play offline" bar would take the
-    // foot of the screen, over the keys, once the toast had gone
-    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
 
     test('the notice stands clear of the number keys it says to hold, and of the cells selected, and keeps clear as the page scrolls', async ({ page }) => {
       await open(page);

@@ -15,7 +15,7 @@
 // the user to get the rating", and it must never outweigh the import).
 //
 // Nothing is loaded or kept: the game on the board stays as it is, and
-// the rating is worked out on the device, by the background worker,
+// the rating is worked out on the device, by the rating worker,
 // once the box has been still for a moment, so typing and pasting never
 // wait for it, and a press of Reveal shows it at once. The rating belongs
 // to the puzzle the text would open, not to the text: an edit that leaves
@@ -38,7 +38,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, keptGame, shownRating, useRatingHidden } from '../state/gameStore';
 import type { ShownRating } from '../state/gameStore';
-import { previewOff } from '../state/pools';
+import { rateOff } from '../state/rateOff';
 import type { Previewed } from '../engine/worker';
 import { readImportText, targetOf } from '../content/importRead';
 import type { ImportTarget } from '../content/importRead';
@@ -93,7 +93,9 @@ export function previewAsk(target: ImportTarget, game: GameView): PreviewAsk {
   const kept = target.resumes ? keptGame(game, puzzle) : null;
   // a game Load brings back shows its own figure, which an older build or a
   // published daily may have given it; a new game holds the figure Load
-  // works out (validatePuzzle), which the worker works out here
+  // works out (validatePuzzleOff), which the worker works out here, the one
+  // answer kept for both (rateOff.ts): a Load pressed while this is asked
+  // waits on the same request, and one pressed after takes its answer
   if (kept) return { puzzle, known: { shown: shownRating(kept) }, settle: () => ({ shown: shownRating(kept) }), fallback };
   return { puzzle, known: null, settle: (a) => ({ shown: shownRating(a) }), fallback };
 }
@@ -249,7 +251,7 @@ export function useImportRating(text: string): RatingLine {
     if (hidden) return;
     const p = ratingPreview({
       ask: (k) => previewAsk(JSON.parse(k) as ImportTarget, useGame.getState()),
-      rate: previewOff,
+      rate: rateOff,
       show: (k, l) => setLine({ key: k, line: l })
     });
     preview.current = p;

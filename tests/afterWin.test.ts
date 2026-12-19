@@ -601,7 +601,7 @@ describe('the clock', () => {
     for (const cell of EMPTY.slice(0, 5)) play(cell, Number(solution()[cell]));
     const payload = encodePosition(useGame.getState().cells, false);
     useGame.getState().startGame(OTHER_PUZZLE, 1000, 'Medium');
-    expect(useGame.getState().loadPosition(payload)).toBe(true);
+    expect(await useGame.getState().loadPosition(payload)).toBe(true);
     expect(underWay(useGame.getState())).toBe(false);
     expect(awayAndBack()).toEqual({ paused: false, ran: 2000 });
     // and across a reload, as the page left

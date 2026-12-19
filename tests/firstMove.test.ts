@@ -171,7 +171,7 @@ describe('a game begun', () => {
     cells[EMPTY[0]].value = Number(sol[EMPTY[0]]);
     const encoded = encodePosition(cells, false);
     useGame.setState({ info: null, counted: false, history: [] });
-    expect(useGame.getState().loadPosition(encoded)).toBe(true);
+    expect(await useGame.getState().loadPosition(encoded)).toBe(true);
     expect(tracked).toEqual(['started']);
     await reload();
     expect(useGame.getState().counted).toBe(true);
@@ -180,9 +180,9 @@ describe('a game begun', () => {
     expect(tracked).toEqual(['started', 'completed']);
   });
 
-  it('counts a pasted pencil-mark grid when it opens', () => {
+  it('counts a pasted pencil-mark grid when it opens', async () => {
     const values = [...EASY].map((ch) => (ch === '.' ? 0 : Number(ch)));
-    expect(useGame.getState().importText({ values, given: values.map(Boolean), cands: values.map((v) => (v ? 0 : 0x1ff)) })).toBeNull();
+    expect(await useGame.getState().importText({ values, given: values.map(Boolean), cands: values.map((v) => (v ? 0 : 0x1ff)) })).toBeNull();
     expect(tracked).toEqual(['started']);
     play(EMPTY[0], Number(solution()[EMPTY[0]]));
     expect(tracked).toEqual(['started']);
@@ -206,7 +206,7 @@ describe('a game begun', () => {
     // the app's own moves are on the board, so it is taken as begun: one
     // gap, the other way from the rest (gameStore.ts, onRehydrateStorage)
     expect(useGame.getState().counted).toBe(true);
-    expect(useGame.getState().importPuzzle(EASY)).toBeNull();
+    expect(await useGame.getState().importPuzzle(EASY)).toBeNull();
     expect(useGame.getState().counted).toBe(false);
     play(EMPTY[0], Number(solution()[EMPTY[0]]));
     expect(tracked).toEqual(['started']);
@@ -240,13 +240,13 @@ describe('a game begun', () => {
     expect(tracked).toEqual(['started', 'completed']);
   });
 
-  it('counts a shared position that opens with only a colour on it when it opens', () => {
+  it('counts a shared position that opens with only a colour on it when it opens', async () => {
     useGame.getState().startGame(EASY, 196, 'Easy');
     const cells = useGame.getState().cells.map((c) => ({ ...c, colors: [...c.colors] }));
     cells[EMPTY[0]].colors = [2];
     const encoded = encodePosition(cells, false);
     useGame.setState({ info: null, counted: false, history: [] });
-    expect(useGame.getState().loadPosition(encoded)).toBe(true);
+    expect(await useGame.getState().loadPosition(encoded)).toBe(true);
     expect(tracked).toEqual(['started']);
   });
 
@@ -508,19 +508,19 @@ describe('the kind of game a start and a solve say', () => {
     expect(kindOf({ ...info, fromPosition: true })).toBe('new');
   });
 
-  it('says daily for the daily, new for a puzzle begun in the app, shared for a position link, on the start and the solve alike', () => {
+  it('says daily for the daily, new for a puzzle begun in the app, shared for a position link, on the start and the solve alike', async () => {
     useGame.getState().startGame(EASY, 196, 'Easy', null, '2026-11-02');
     for (const cell of EMPTY) play(cell, Number(solution()[cell]));
     expect(kinds).toEqual(['daily', 'daily']);
     kinds = [];
-    expect(useGame.getState().importPuzzle(EASY)).toBeNull();
+    expect(await useGame.getState().importPuzzle(EASY)).toBeNull();
     play(EMPTY[0], Number(solution()[EMPTY[0]]));
     expect(kinds).toEqual(['new']);
     kinds = [];
     // a position link, with a digit on it: counted as it opens, as a share link's game
     const cells = useGame.getState().cells.map((c) => ({ ...c, colors: [...c.colors] }));
     useGame.setState({ info: null, counted: false, history: [] });
-    expect(useGame.getState().loadPosition(encodePosition(cells, false))).toBe(true);
+    expect(await useGame.getState().loadPosition(encodePosition(cells, false))).toBe(true);
     expect(kinds).toEqual(['shared']);
     for (const cell of EMPTY.slice(1)) play(cell, Number(solution()[cell]));
     expect(kinds).toEqual(['shared', 'shared']);

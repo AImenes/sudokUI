@@ -32,6 +32,7 @@ import { readFileSync } from 'node:fs';
 import type { Daily } from '../../src/content/dailies';
 import { DARK, CSS_VARS } from '../../src/content/hintPalette';
 import { contrast, de2000, seen, worstDE } from '../colourScience';
+import { gameOnBoard } from './ready';
 
 const dailies: Daily[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/dailies.json')));
 const byDate = (date: string) => dailies.find((d) => d.date === date)!;
@@ -179,7 +180,7 @@ test.describe('the Christmas look', () => {
     await page.clock.install({ time: noon('2026-12-01') });
     // a game of its own, not a first visit's door: a door wears the Christmas look whatever the theme (advent.spec.ts)
     await page.goto(`/#p=${byDate('2026-11-12').puzzle}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page);
     await expect.poll(() => theme(page)).toEqual({ shown: 'christmas', stored: 'christmas' });
     const themes = await openSettings(page);
     await themes.getByRole('button', { name: 'Dark' }).click();
@@ -198,7 +199,7 @@ test.describe('the Christmas look', () => {
     await page.clock.install({ time: noon('2026-12-05') });
     // a game of its own, not a first visit's door: a door wears the Christmas look whatever the theme (advent.spec.ts)
     await page.goto(`/#p=${byDate('2026-11-12').puzzle}`);
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page);
     await page.waitForTimeout(300);
     expect(await theme(page)).toEqual({ shown: 'rose', stored: 'rose' });
   });

@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import type { AdventDoor } from '../../src/content/advent';
+import { gameOnBoard } from './ready';
 
 /** the published doors, read as a file: Playwright's loader takes no JSON import without an attribute */
 const doors: AdventDoor[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/advent.json')));
@@ -629,22 +630,21 @@ test.describe('a first visit in December', () => {
     await page.goto(`/#p=${EASY}`);
     await opened(page, EASY);
     await page.goto('/');
-    await expect(page.locator('svg.board')).toBeVisible();
+    await gameOnBoard(page, EASY);
     await page.waitForTimeout(500);
     expect(await firstGame(page)).toMatchObject({ puzzle: EASY, door: null });
   });
 
-  test('on a laptop the door’s toast keeps off the board, and "ready to play offline" waits until it has gone', async ({ page }) => {
+  test('on a laptop the door’s toast keeps off the board, and "ready to play offline" waits until it has gone, then is the toast', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await firstVisit(page, '2026-12-05');
     await expect(toast(page)).toContainText('Door 5 of the advent calendar. Everyone gets this same board');
     const board = (await page.locator('svg.board').boundingBox())!;
     const line = (await toast(page).boundingBox())!;
     expect(line.y, 'the toast starts below the board').toBeGreaterThanOrEqual(board.y + board.height);
+    // the door's line goes first; then the toast says the app is ready offline (the service worker is in by then)
+    await expect(toast(page)).toHaveText('sudokUI is ready to play offline.', { timeout: 10_000 });
     await expect(page.locator('.update-bar')).toHaveCount(0);
-    // the toast goes, and the bar takes the foot of the screen (the service worker is in by then)
-    await expect(toast(page)).toHaveCount(0, { timeout: 10_000 });
-    await expect(page.locator('.update-bar')).toContainText('sudokUI is ready to play offline.');
   });
 
   for (const day of ['2026-11-30', '2026-12-25'])

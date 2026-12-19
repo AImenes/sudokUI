@@ -16,6 +16,7 @@ import { solve } from '../../src/engine/bruteForce';
 import { readFileSync } from 'node:fs';
 import { localDateKey } from '../../src/content/dailies';
 import type { Daily } from '../../src/content/dailies';
+import { gameOnBoard } from './ready';
 
 /** the published dailies, read as a file: Playwright's loader takes no JSON import without an attribute */
 const dailies: Daily[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/dailies.json')));
@@ -25,7 +26,7 @@ const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..
 async function open(page: Page, path = `/#p=${EASY}`) {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(path);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page);
 }
 
 const cellBox = async (page: Page, cell: number) => {

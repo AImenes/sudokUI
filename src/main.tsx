@@ -23,7 +23,8 @@ import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
 import { useSettings, applySeason } from './state/settings';
 import { startLocales, langOfPath, langRoot } from './content/i18n';
-import { reloadMark, cameBack, entryState } from './ui/links';
+import { reloadMark, cameBack, entryState, rateAhead } from './ui/links';
+import { readAppLink } from './content/share';
 
 // sudokUI's app from Google Play opens /?from=play: the marker is read
 // first, kept in memory for this page's lines, and taken out of the
@@ -276,6 +277,9 @@ play.hooks = {
 // moment even offline), and for the play (a moment, or the holder's wait
 // when it does not answer); if the tables cannot be fetched the app starts
 // in English
+// a puzzle the address names is rated in the worker while the page takes
+// the play and loads its language (src/ui/links.ts, rateAhead)
+rateAhead(readAppLink(window.location));
 const claimed = Promise.race([startPlay(!!reloadMark.again, !!reloadMark.here), new Promise<void>((done) => setTimeout(done, 4000))])
   .catch(() => {})
   // (a page the browser refused a lock plays alone: its link's language now)

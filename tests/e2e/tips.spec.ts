@@ -9,6 +9,7 @@ import { test, expect } from '@playwright/test';
 import { TIPS, tipsFor } from '../../src/ui/tips';
 import nb from '../../src/content/locales/ui.nb';
 import es from '../../src/content/locales/ui.es';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const said = (table: Record<string, string>, tip: string) => table['Did you know? {tip}'].replace('{tip}', table[tip]);
@@ -21,7 +22,7 @@ test('on a 320 px phone every tip, in en, nb and es, keeps the pause card inside
     localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { showPoodle: true }, version: 1 }));
   });
   await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
   const box = (await page.locator('svg.board').boundingBox())!;
   await page.touchscreen.tap(box.x + box.width / 18, box.y + box.height / 18);
   await page.getByRole('button', { name: '4', exact: true }).tap();

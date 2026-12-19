@@ -17,6 +17,7 @@ import { PNG } from 'pngjs';
 import { encodePosition } from '../../src/state/positionCode';
 import type { CellState } from '../../src/state/gameStore';
 import { closest } from './cellInk';
+import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** an empty cell of EASY, r1c1 */
@@ -25,7 +26,7 @@ const CELL = 0;
 async function open(page: Page, hash = `#p=${EASY}`) {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`/${hash}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page);
 }
 
 /** the middle of a cell, on the page */

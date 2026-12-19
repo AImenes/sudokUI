@@ -19,6 +19,7 @@ import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
 import { techNames as nbNames } from '../../src/content/locales/names.nb';
 import { techNames as esNames } from '../../src/content/locales/names.es';
+import { gameOnBoard } from './ready';
 
 /** read as a file: Playwright's loader takes no JSON import without an attribute */
 const frequency = JSON.parse(new TextDecoder().decode(readFileSync('src/content/frequency.json'))) as { sample: number; counts: Partial<Record<Tech, number>> };
@@ -88,7 +89,7 @@ const unlisted = ALL_TECHS.filter((t) => !PRACTICE_TECHS.includes(t));
 async function open(page: Page, path = '/', hash = `#p=${EASY}`) {
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`${path}${hash}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page);
 }
 
 /** Learn from the menu row: it opens at Practice */

@@ -41,6 +41,7 @@ import nbLearn from '../../src/content/locales/nb';
 import esLearn from '../../src/content/locales/es';
 import * as namesNb from '../../src/content/locales/names.nb';
 import * as namesEs from '../../src/content/locales/names.es';
+import { gameOnBoard } from './ready';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -259,7 +260,7 @@ test('the gauge and the line are the ones the app’s Import shows for the same 
   // the app: Import, Reveal rating, the figure and its picture
   await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
   await page.goto(`/#p=${EASY}`);
-  await expect(page.locator('svg.board')).toBeVisible();
+  await gameOnBoard(page, EASY);
   await page.locator('.menu-row button', { hasText: 'Import' }).click();
   const modal = page.getByRole('dialog', { name: 'Import a puzzle' });
   await modal.locator('textarea').fill(WAPO);
