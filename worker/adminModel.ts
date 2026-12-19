@@ -160,7 +160,7 @@ export interface AdventDoorRow {
   started: number;
   completed: number;
   completionRate: number | null;
-  /** unassisted times that reached the database and their median in seconds (daily_hist, by the win screen's rule), the median only from MEDIAN_FROM times (adminMore.ts); null without a database or when it failed */
+  /** unassisted times that reached the database and their median in seconds (daily_hist, by the raw histogram rule), the median only from MEDIAN_FROM times (adminMore.ts); null without a database or when it failed */
   times: number | null;
   median: number | null;
   /** landings on the door's address that say their door (telemetry.ts, countLanding: from 25 November 2026) */

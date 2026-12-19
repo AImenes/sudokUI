@@ -123,7 +123,7 @@ describe("the dashboard's further tables", () => {
     expect(html.match(/could not be read for this table/g)).toHaveLength(3);
   });
 
-  it("takes a median by the win screen's rule: the middle one's step, (count + 1) / 2, at its midpoint", () => {
+  it("takes a median by the raw histogram rule: the middle one's step, (count + 1) / 2, at its midpoint", () => {
     expect(medianSeconds(new Map())).toBeNull();
     expect(medianSeconds(new Map([[3, 0]]))).toBeNull();
     // one time: its step's midpoint, 60 to 75 seconds read as 68 (67.5 rounded)
@@ -190,7 +190,7 @@ describe("the dashboard's further tables", () => {
     expect(b.note).toContain('An estimate, not the players&rsquo; timed records');
     expect(b.note).toContain('whole UTC days before today. A median from 10 solves; below, the count alone.');
     const about = [b.about].flat().join(' ');
-    for (const said of ['says nothing of whether its time counts', 'a Steps jump and a Check proof that plays steps are help', 'in the builds where opening Steps ends the time&rsquo;s counting, is Steps opened during play', 'imported or typed with entries already on it', 'Restart', 'lines from earlier builds, where opening Steps during play without a jump was not help', 'at its midpoint', 'Below 10 solves it shows as — beside the count'])
+    for (const said of ['says nothing of whether its time counts', 'a Steps jump and a Check proof that plays steps are help', 'in the builds where opening Steps ends the time&rsquo;s counting, is Steps opened during play', 'imported or typed with entries already on it', 'Restart', 'lines from earlier builds, where opening Steps during play without a jump was not help', 'raw median uses the midpoint of the 15-second bucket containing the middle solve', 'Below 10 solves it shows as — beside the count'])
       expect(about, said).toContain(said);
     // the levels' table keeps the solves counted, every one, and no time
     const levels = moreSection(moreOf(NOW, [play('2026-11-19', 'completed', 'Easy', 'shared', HELPED, 7)], null, null, null, null));

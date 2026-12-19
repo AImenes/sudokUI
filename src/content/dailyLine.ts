@@ -1,6 +1,6 @@
 // What the daily's win screen and its share line say about the day's
 // times (docs/online-goals.md, phase 2): how many solved it unassisted,
-// and from ten of them a coarse median, never where one time stands (the
+// and from ten of them a rounded typical time, never where one time stands (the
 // server keeps the times to itself: worker/daily.ts); and the
 // spoiler-free line a player sends to friends. One copy for the win
 // screen and for the Share dialog, which offers the line again after the
@@ -13,13 +13,13 @@ import { clockOf } from './share';
 import { SITE } from './home';
 import { adventPath } from './advent';
 
-/** the median as it is said: in whole minutes, all its rounding keeps (dailies.ts, coarseMedian) */
+/** the typical time as it is said: in whole minutes, all its rounding keeps (dailies.ts, coarseMedian) */
 const minutesOf = (t: Translator, seconds: number) => t.num(Math.round(seconds / 60));
 
 /**
  * What the win screen says of the day's times: how many solved it
  * unassisted, and from ten of them (dailies.ts, PUBLIC_FROM: the server
- * sends a median only then) the coarse median. Never where a time stands.
+ * sends a median only then) the rounded typical time. Never where a time stands.
  * Null while nobody has sent a time.
  */
 export function fieldLine(t: Translator, stats: PublicStats): string | null {
@@ -27,25 +27,25 @@ export function fieldLine(t: Translator, stats: PublicStats): string | null {
   const count = t.num(stats.count);
   return stats.median === null || stats.count < PUBLIC_FROM
     ? t('Solved unassisted by {count} so far', { count })
-    : t('Solved unassisted by {count} so far, median about {minutes} min', { count, minutes: minutesOf(t, stats.median) });
+    : t('Solved unassisted by {count} so far, typical time about {minutes} min', { count, minutes: minutesOf(t, stats.median) });
 }
 
 /**
  * The same as the share line says it, after the time and "unassisted":
- * the count of unassisted solves, and from ten the coarse median. Null
+ * the count of unassisted solves, and from ten the rounded typical time. Null
  * while nobody has sent a time.
  */
 export function fieldPhrase(t: Translator, stats: PublicStats): string | null {
   if (stats.count <= 0) return null;
   const count = t.num(stats.count);
-  if (stats.median !== null && stats.count >= PUBLIC_FROM) return t('{count} unassisted solves so far, median about {minutes} min', { count, minutes: minutesOf(t, stats.median) });
+  if (stats.median !== null && stats.count >= PUBLIC_FROM) return t('{count} unassisted solves so far, typical time about {minutes} min', { count, minutes: minutesOf(t, stats.median) });
   return stats.count === 1 ? t('{count} unassisted solve so far', { count }) : t('{count} unassisted solves so far', { count });
 }
 
 /**
  * A daily's share line, the spoiler-free line of docs/online-goals.md:
  * the day's number, band, score and time, assisted or unassisted, and the
- * day's count (from ten times, with the coarse median) once that very time
+ * day's count (from ten times, with the rounded typical time) once that very time
  * is among the day's (an assisted time is in nobody's statistics, and a
  * later solve's time is not the one the server holds). Built from the solve as the device keeps it
  * (src/state/dailyStats.ts, played), so the win screen and the Share
@@ -73,7 +73,7 @@ export function dailyLine(t: Translator, no: number, played: PlayedDaily, stats:
 /**
  * A door of the advent calendar's share line, spoiler-free as the daily's:
  * the door, the time, the band and the rating, assisted or unassisted, and
- * the door's count (from ten times, with the coarse median) once that very
+ * the door's count (from ten times, with the rounded typical time) once that very
  * time is among the door's. The link
  * is the door's address, with the time to beat; a solve the solution was
  * handed over for shares the door alone.

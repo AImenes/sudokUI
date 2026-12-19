@@ -2368,7 +2368,7 @@ export function VictoryDialog({
   // this time once it is in among the day's: the screen says so, and
   // nothing of where it stands, at any count (the times stay on the
   // server, worker/daily.ts; the day's count and, from ten, its coarse
-  // median are the line above)
+  // typical time are the line above)
   const timeIn = submittedSecs !== undefined && !!stats;
   // the server takes a time for a day up to a week on; after that the day
   // is closed and the win screen does not offer what would be refused (a
@@ -2396,12 +2396,12 @@ export function VictoryDialog({
     setSent(await useDailyStats.getState().submit(result));
   };
 
-  const compareTime = (
+  const sendTimeButton = (
     <button className="daily-send" onClick={sendDaily}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 19v-5h3v5zM10.5 19V5h3v14zM17 19V9h3v10z" />
       </svg>
-      {t('Send my time and compare')}
+      {t('Send my time')}
     </button>
   );
 
@@ -2539,7 +2539,7 @@ export function VictoryDialog({
                 )}
                 <p className="solve-clean">🌍 {t('Your time is in')}</p>
                 {stats && stats.count < PUBLIC_FROM && (
-                  <p className="dialog-note">{t('A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included')}</p>
+                  <p className="dialog-note">{t('A typical time appears after ten submissions and updates every ten more. Individual times stay private')}</p>
                 )}
                 {/* one tap of consent, then automatic: off until the player
                     turns it on, here or in Settings (src/state/settings.ts);
@@ -2574,7 +2574,7 @@ export function VictoryDialog({
                     ? t('You solved this door before, in {time}. That time is the one that goes in.', { time: clockOf(before.seconds) })
                     : t('You solved this daily before, in {time}. That time is the one that goes in.', { time: clockOf(before.seconds) })}
                 </p>
-                {compareTime}
+                {sendTimeButton}
               </>
             ) : before ? (
               <p className="solve-assisted">
@@ -2588,7 +2588,7 @@ export function VictoryDialog({
               <p className="solve-assisted">{t('Only unassisted solves are counted in everyone’s times')}</p>
             ) : when === 'soon' && counted ? (
               <p className="solve-assisted">{t('{opens}. Its time can be sent then.', { opens: lockedLine(counted.date, today, door?.door) })}</p>
-            ) : compareTime}
+            ) : sendTimeButton}
           </div>
         )}
         <div className="hint-actions win-main">

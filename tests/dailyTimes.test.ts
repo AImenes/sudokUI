@@ -2,7 +2,7 @@
  * The daily's times, as the owner decided on 19 December 2026
  * (docs/online-goals.md, "Daily privacy"): the win screen and the share
  * line say how many solved the day unassisted, and from ten of them
- * (PUBLIC_FROM) a coarse median, never where a time stands: no place, no
+ * (PUBLIC_FROM) a rounded typical time, never where a time stands: no place, no
  * tie, no percentile (the words in src/content/dailyLine.ts), in all
  * five languages; the share line is built
  * from the solve the device keeps, so it can be sent again after the win
@@ -47,50 +47,50 @@ const T = { en: makeTranslator('en'), nb: makeTranslator('nb', nb), es: makeTran
 const LANGS = ['en', 'nb', 'es', 'de', 'fr'] as const;
 
 const MINE = 40 * 15 + 5;
-/** what the server answers for a day (worker/daily.ts): the count, and from ten a coarse median */
+/** what the server answers for a day (worker/daily.ts): the count, and from ten a rounded typical time */
 const field = (count: number, median: number | null = null) => ({ no: 9, count, median });
 const BELOW = field(3);
 /** twelve in, the snapshot's median 10 minutes (to five minutes below thirty) */
 const ABOVE = field(12, 600);
 
 describe('what the win screen says of the day’s times', () => {
-  it('is the count alone below ten, and from ten the count and the coarse median, never a place, in every language', () => {
+  it('is the count alone below ten, and from ten the count and the rounded typical time, never a place, in every language', () => {
     expect(PUBLIC_FROM).toBe(10);
     const say = (lang: (typeof LANGS)[number]) => [field(1), BELOW, field(9), ABOVE, field(25, 1500)].map((f) => fieldLine(T[lang], f));
     expect(say('en')).toEqual([
       'Solved unassisted by 1 so far',
       'Solved unassisted by 3 so far',
       'Solved unassisted by 9 so far',
-      'Solved unassisted by 12 so far, median about 10 min',
-      'Solved unassisted by 25 so far, median about 25 min'
+      'Solved unassisted by 12 so far, typical time about 10 min',
+      'Solved unassisted by 25 so far, typical time about 25 min'
     ]);
     expect(say('nb')).toEqual([
       'Løst uten hjelp av 1 så langt',
       'Løst uten hjelp av 3 så langt',
       'Løst uten hjelp av 9 så langt',
-      'Løst uten hjelp av 12 så langt, median omtrent 10 min',
-      'Løst uten hjelp av 25 så langt, median omtrent 25 min'
+      'Løst uten hjelp av 12 så langt, typisk tid rundt 10 min',
+      'Løst uten hjelp av 25 så langt, typisk tid rundt 25 min'
     ]);
     expect(say('es')).toEqual([
       'Resuelto sin ayuda por 1 hasta ahora',
       'Resuelto sin ayuda por 3 hasta ahora',
       'Resuelto sin ayuda por 9 hasta ahora',
-      'Resuelto sin ayuda por 12 hasta ahora, mediana de unos 10 min',
-      'Resuelto sin ayuda por 25 hasta ahora, mediana de unos 25 min'
+      'Resuelto sin ayuda por 12 hasta ahora, tiempo típico de unos 10 min',
+      'Resuelto sin ayuda por 25 hasta ahora, tiempo típico de unos 25 min'
     ]);
     expect(say('de')).toEqual([
       'Bisher von 1 ohne Hilfe gelöst',
       'Bisher von 3 ohne Hilfe gelöst',
       'Bisher von 9 ohne Hilfe gelöst',
-      'Bisher von 12 ohne Hilfe gelöst, Median etwa 10 Min.',
-      'Bisher von 25 ohne Hilfe gelöst, Median etwa 25 Min.'
+      'Bisher von 12 ohne Hilfe gelöst, typische Zeit etwa 10 Min.',
+      'Bisher von 25 ohne Hilfe gelöst, typische Zeit etwa 25 Min.'
     ]);
     expect(say('fr')).toEqual([
       'Résolue sans aide 1 fois jusqu’ici',
       'Résolue sans aide 3 fois jusqu’ici',
       'Résolue sans aide 9 fois jusqu’ici',
-      'Résolue sans aide 12 fois jusqu’ici, médiane d’environ 10 min',
-      'Résolue sans aide 25 fois jusqu’ici, médiane d’environ 25 min'
+      'Résolue sans aide 12 fois jusqu’ici, temps habituel d’environ 10 min',
+      'Résolue sans aide 25 fois jusqu’ici, temps habituel d’environ 25 min'
     ]);
     // nobody yet: the screen's own line, not this one
     for (const lang of LANGS) expect(fieldLine(T[lang], field(0))).toBeNull();
@@ -103,7 +103,7 @@ describe('what the win screen says of the day’s times', () => {
     for (const lang of ['nb', 'es', 'de', 'fr'] as const)
       for (const key of [
         'Your time is in',
-        'A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included',
+        'A typical time appears after ten submissions and updates every ten more. Individual times stay private',
         'Send my time',
         'Nobody has sent in a time for this door yet',
         'Nobody has sent in a time for this daily yet'
@@ -115,7 +115,7 @@ describe('what the win screen says of the day’s times', () => {
     for (const table of [nb.ui, es.ui, de.ui, fr.ui])
       for (const key of Object.keys(table)) expect(key).not.toMatch(/fastest of|faster than \{pct\}|tied for|count as a tie|and compare|where a daily time stands/);
     // the note under the player's own time says it is the day's numbers that show no single time, not the screen
-    const NOTE = 'A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included';
+    const NOTE = 'A typical time appears after ten submissions and updates every ten more. Individual times stay private';
     const numbers = { nb: 'Dagens tall viser aldri én enkelt tid', es: 'Las cifras del día nunca muestran', de: 'Die Zahlen des Tages zeigen nie', fr: 'Les chiffres du jour ne montrent jamais' };
     for (const [lang, words] of Object.entries(numbers)) expect(T[lang as keyof typeof numbers](NOTE), lang).toContain(words);
     for (const table of [nb.ui, es.ui, de.ui, fr.ui]) expect(Object.keys(table)).not.toContain('A rounded median shows once ten times are in. No single time is shown, yours included');
@@ -127,16 +127,16 @@ describe('the daily’s share line', () => {
   const no = dailyNumber(today)!;
   const played = { date: today, level: 'Hard' as const, score: 1100, seconds: MINE, assisted: false };
 
-  it('says the day’s count once that very time is in, the coarse median from ten, never a place, and nothing otherwise', () => {
+  it('says the day’s count once that very time is in, the rounded typical time from ten, never a place, and nothing otherwise', () => {
     const link = `https://sudokui.app/daily/${today}?vs=${MINE}`;
     const lead = { en: `sudokUI Daily #${no} · Hard (1100) · 10:05 · unassisted`, nb: `Dagens sudokUI #${no} · ${T.nb.level('Hard')} (1100) · 10:05 · uten hjelp`, es: `sudokUI diario n.º ${no} · ${T.es.level('Hard')} (1100) · 10:05 · sin ayuda`, de: `sudokUI · Sudoku des Tages #${no} · ${T.de.level('Hard')} (1100) · 10:05 · ohne Hilfe`, fr: `Grille du jour sudokUI n°\u00a0${no} · ${T.fr.level('Hard')} (1100) · 10:05 · sans aide` };
     const below = { en: '3 unassisted solves so far', nb: '3 løsninger uten hjelp så langt', es: '3 resoluciones sin ayuda hasta ahora', de: 'bisher 3 Lösungen ohne Hilfe', fr: '3 résolutions sans aide jusqu’ici' };
     const above = {
-      en: '12 unassisted solves so far, median about 10 min',
-      nb: '12 løsninger uten hjelp så langt, median omtrent 10 min',
-      es: '12 resoluciones sin ayuda hasta ahora, mediana de unos 10 min',
-      de: 'bisher 12 Lösungen ohne Hilfe, Median etwa 10 Min.',
-      fr: '12 résolutions sans aide jusqu’ici, médiane d’environ 10 min'
+      en: '12 unassisted solves so far, typical time about 10 min',
+      nb: '12 løsninger uten hjelp så langt, typisk tid rundt 10 min',
+      es: '12 resoluciones sin ayuda hasta ahora, tiempo típico de unos 10 min',
+      de: 'bisher 12 Lösungen ohne Hilfe, typische Zeit etwa 10 Min.',
+      fr: '12 résolutions sans aide jusqu’ici, temps habituel d’environ 10 min'
     };
     const one = { en: '1 unassisted solve so far', nb: '1 løsning uten hjelp så langt', es: '1 resolución sin ayuda hasta ahora', de: 'bisher 1 Lösung ohne Hilfe', fr: '1 résolution sans aide jusqu’ici' };
     for (const lang of LANGS) {
@@ -160,24 +160,24 @@ describe('a door’s share line', () => {
   const door = { year: 2026, door: 5 };
   const played = { date: today, level: 'Easy' as const, score: 258, seconds: MINE, assisted: false };
 
-  it('says, as the daily’s does, the door’s count once that very time is among the door’s, from ten the coarse median, in every language', () => {
+  it('says, as the daily’s does, the door’s count once that very time is among the door’s, from ten the rounded typical time, in every language', () => {
     expect(doorLine(T.en, door, played, BELOW, MINE)).toBe(
       `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · 3 unassisted solves so far · https://sudokui.app/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.en, door, played, ABOVE, MINE)).toBe(
-      `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · 12 unassisted solves so far, median about 10 min · https://sudokui.app/advent/2026/5?vs=${MINE}`
+      `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · 12 unassisted solves so far, typical time about 10 min · https://sudokui.app/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.nb, door, played, BELOW, MINE)).toBe(
       `Jeg åpnet luke 5 i julekalenderen i sudokUI på 10:05 · ${T.nb.level('Easy')} (258) · uten hjelp · 3 løsninger uten hjelp så langt · https://sudokui.app/nb/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.es, door, played, ABOVE, MINE)).toBe(
-      `Abrí la casilla 5 del calendario de adviento de sudokUI en 10:05 · ${T.es.level('Easy')} (258) · sin ayuda · 12 resoluciones sin ayuda hasta ahora, mediana de unos 10 min · https://sudokui.app/es/advent/2026/5?vs=${MINE}`
+      `Abrí la casilla 5 del calendario de adviento de sudokUI en 10:05 · ${T.es.level('Easy')} (258) · sin ayuda · 12 resoluciones sin ayuda hasta ahora, tiempo típico de unos 10 min · https://sudokui.app/es/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.de, door, played, BELOW, MINE)).toBe(
       `Ich habe Türchen 5 des sudokUI-Adventskalenders in 10:05 geöffnet · ${T.de.level('Easy')} (258) · ohne Hilfe · bisher 3 Lösungen ohne Hilfe · https://sudokui.app/de/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.fr, door, played, ABOVE, MINE)).toBe(
-      `J’ai ouvert la porte 5 du calendrier de l’Avent de sudokUI en 10:05 · ${T.fr.level('Easy')} (258) · sans aide · 12 résolutions sans aide jusqu’ici, médiane d’environ 10 min · https://sudokui.app/fr/advent/2026/5?vs=${MINE}`
+      `J’ai ouvert la porte 5 du calendrier de l’Avent de sudokUI en 10:05 · ${T.fr.level('Easy')} (258) · sans aide · 12 résolutions sans aide jusqu’ici, temps habituel d’environ 10 min · https://sudokui.app/fr/advent/2026/5?vs=${MINE}`
     );
     // not sent: no count
     expect(doorLine(T.en, door, played, BELOW, undefined)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · https://sudokui.app/advent/2026/5?vs=${MINE}`);
@@ -191,7 +191,7 @@ describe('a door’s share line', () => {
     for (const t of [T.nb, T.es, T.de, T.fr]) {
       expect(t('Solved unassisted by {count} so far', { count: '3' })).not.toBe('Solved unassisted by 3 so far');
       expect(t('Solved unassisted by {count} so far', { count: '3' })).toMatch(/3/);
-      expect(t('Solved unassisted by {count} so far, median about {minutes} min', { count: '12', minutes: '7' })).toMatch(/12.*7/);
+      expect(t('Solved unassisted by {count} so far, typical time about {minutes} min', { count: '12', minutes: '7' })).toMatch(/12.*7/);
       expect(t('Nobody has sent in a time for this door yet')).not.toBe('Nobody has sent in a time for this door yet');
     }
   });

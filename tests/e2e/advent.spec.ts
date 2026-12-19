@@ -238,7 +238,7 @@ test.describe('the advent calendar', () => {
       await fill(page, door(1).puzzle);
       const win = page.getByRole('dialog', { name: 'Puzzle solved' });
       await expect(win).toBeVisible();
-      const send = win.getByRole('button', { name: /^🌍 Send my time$/ });
+      const send = win.getByRole('button', { name: /^Send my time$/ });
       if (offered) {
         await expect(send).toBeVisible();
         await send.click();
@@ -265,9 +265,9 @@ test.describe('the advent calendar', () => {
 
   for (const [n, median, said, phrase] of [
     [3, null, 'Solved unassisted by 3 so far', '3 unassisted solves so far'],
-    [12, 600, 'Solved unassisted by 12 so far, median about 10 min', '12 unassisted solves so far, median about 10 min']
+    [12, 600, 'Solved unassisted by 12 so far, typical time about 10 min', '12 unassisted solves so far, typical time about 10 min']
   ] as const)
-    test(`a door’s win screen, its share line and the Share dialog’s say the door’s count${median ? ' and, from ten, the coarse median' : ' alone'}, never a place: ${n} in`, async ({ page }) => {
+    test(`a door’s win screen, its share line and the Share dialog’s say the door’s count${median ? ' and, from ten, the rounded typical time' : ' alone'}, never a place: ${n} in`, async ({ page }) => {
       // the counted lines, as the Worker would take them: a door's share says it is a door's, and which
       const lines: Record<string, unknown>[] = [];
       await page.route('**/api/t', async (route) => {
@@ -292,11 +292,11 @@ test.describe('the advent calendar', () => {
       await expect(win).toBeVisible();
       await expect(win.locator('.daily-stats .solve-record')).toHaveText(median && n - 1 >= 10 ? said.replace(String(n), String(n - 1)) : `Solved unassisted by ${n - 1} so far`);
       expect(asked).toEqual(['GET']);
-      await win.getByRole('button', { name: /^🌍 Send my time$/ }).click();
+      await win.getByRole('button', { name: /^Send my time$/ }).click();
       // in among them: the count grows, the time is in, and nothing says where it stands
       await expect(win.locator('.daily-stats .solve-record')).toHaveText(said);
       await expect(win.getByText('🌍 Your time is in', { exact: true })).toBeVisible();
-      const note = win.getByText('A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included');
+      const note = win.getByText('A typical time appears after ten submissions and updates every ten more. Individual times stay private');
       if (median) await expect(note).toHaveCount(0);
       else await expect(note).toBeVisible();
       await expect(win).not.toContainText(/fastest|faster than|tied|place|\d+%|\d+:\d\d (?:median|today)/i);
@@ -320,14 +320,14 @@ test.describe('the advent calendar', () => {
     });
 
   const SAID: Record<string, [string, string]> = {
-    en: ['Solved unassisted by 3 so far', 'Solved unassisted by 12 so far, median about 10 min'],
-    nb: ['Løst uten hjelp av 3 så langt', 'Løst uten hjelp av 12 så langt, median omtrent 10 min'],
-    es: ['Resuelto sin ayuda por 3 hasta ahora', 'Resuelto sin ayuda por 12 hasta ahora, mediana de unos 10 min'],
-    de: ['Bisher von 3 ohne Hilfe gelöst', 'Bisher von 12 ohne Hilfe gelöst, Median etwa 10 Min.'],
-    fr: ['Résolue sans aide 3 fois jusqu’ici', 'Résolue sans aide 12 fois jusqu’ici, médiane d’environ 10 min']
+    en: ['Solved unassisted by 3 so far', 'Solved unassisted by 12 so far, typical time about 10 min'],
+    nb: ['Løst uten hjelp av 3 så langt', 'Løst uten hjelp av 12 så langt, typisk tid rundt 10 min'],
+    es: ['Resuelto sin ayuda por 3 hasta ahora', 'Resuelto sin ayuda por 12 hasta ahora, tiempo típico de unos 10 min'],
+    de: ['Bisher von 3 ohne Hilfe gelöst', 'Bisher von 12 ohne Hilfe gelöst, typische Zeit etwa 10 Min.'],
+    fr: ['Résolue sans aide 3 fois jusqu’ici', 'Résolue sans aide 12 fois jusqu’ici, temps habituel d’environ 10 min']
   };
   for (const lang of Object.keys(SAID))
-    test(`a door’s win screen says the count alone at 3 and the coarse median at 12, in ${lang}`, async ({ page }) => {
+    test(`a door’s win screen says the count alone at 3 and the rounded typical time at 12, in ${lang}`, async ({ page }) => {
       await open(page, '2026-12-05', `${lang === 'en' ? '' : '/' + lang}/advent/2026/5`);
       await opened(page, door(5).puzzle);
       let reply: { no: number; count: number; median: number | null } = { no: 302605, count: 3, median: null };
@@ -380,7 +380,7 @@ test.describe('the advent calendar', () => {
     const win = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(win).toBeVisible();
     await expect(win.getByText('Door 5 of the advent calendar opens at midnight. Its time can be sent then.')).toBeVisible();
-    const send = win.getByRole('button', { name: /^🌍 Send my time$/ });
+    const send = win.getByRole('button', { name: /^Send my time$/ });
     await expect(send).toHaveCount(0);
     // its day comes with the screen open: Send is offered, and sends
     await on(page, '2026-12-05');

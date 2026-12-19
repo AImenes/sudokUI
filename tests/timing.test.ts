@@ -32,7 +32,7 @@ let posts: any[] = [];
   const body = init?.body ? JSON.parse(String(init.body)) : undefined;
   requests.push({ method: init?.method ?? 'GET', url: String(url) });
   if (init?.method === 'POST') posts.push(body);
-  const stats = { no: body?.no ?? 0, count: 3, median: 600, histogram: [[40, 3]] };
+  const stats = { no: body?.no ?? 0, count: 3, median: null };
   return new Response(JSON.stringify({ ok: true, accepted: true, stats }), { status: 200, headers: { 'content-type': 'application/json' } });
 };
 

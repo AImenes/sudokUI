@@ -138,7 +138,7 @@ Worker still refuses a time for a door whose day has not come anywhere
   address from the network instead of answering it offline
   (tests/advent.test.ts and tests/adventPage.test.ts check it).
 - **Its win screen.** As the daily's: the door's numbers fetched when it
-  opens ("Solved unassisted by 3 so far", from ten times with "median
+  opens ("Solved unassisted by 3 so far", from ten times with "typical time
   about 6 min", or "Nobody has sent in a time for this door yet"), "Your
   time is in" once its time is, the same count in its share line, and
   never a place among them (December 2026: the times stay on the server;
@@ -193,9 +193,9 @@ Worker still refuses a time for a door whose day has not come anywhere
   `adventNo(year, door) = 100000 + year x 100 + door` (door 5 of 2026 is
   302605), a range no daily reaches (the daily's count of days passes
   100000 in the year 2300). The server stores it on the same two D1
-  tables, and its published median in `daily_snapshot` under the same
+  tables, and its published typical time in `daily_snapshot` under the same
   number. Its statistics come from `GET /api/daily/<n>/summary`: the
-  count, and from ten times a coarse median, as a daily's.
+  count, and from ten times a rounded typical time, as a daily's.
 - **The Worker's window** (worker/daily.ts, `checkResult`): the door's day
   by the UTC date, with the daily's `EARLY_DAYS` (1) of grace ahead for a
   player a day ahead of UTC, and up to `LATE_DAYS` (7) behind; never after
@@ -494,7 +494,7 @@ Where the numbers come from, each read kept bounded:
 - **Times and the median** come from D1 (`adventTimes`), as the daily's
   times table does: one read of `daily_hist` on the primary key's range of
   the year's 24 door numbers (`adventNo(year, 1)` to `adventNo(year, 24)`),
-  at most 481 rows a door, and the median by the win screen's rule (the
+  at most 481 rows a door, and the median by the raw histogram rule (the
   15-second step the middle time sits in, at its midpoint; mirrored in
   `worker/adminMore.ts`, `medianSeconds`, the rule of every median on the
   admin page). Since 19 December 2026 the median shows only from 10 times

@@ -4,7 +4,7 @@
 //
 // - a daily's or a door's result as the device keeps it (dailyLine,
 //   doorLine): its time, assisted or unassisted, the day's count (from
-//   ten times, with a coarse median) once it is among the day's, and the
+//   ten times, with a rounded typical time) once it is among the day's, and the
 //   day's address with that time to beat; a
 //   kept result the solution was handed over for is the day's puzzle alone
 // - another game whose time counts: its time, assisted or not said in

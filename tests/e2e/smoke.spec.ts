@@ -2709,8 +2709,8 @@ test.describe('the daily', () => {
     }
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, median about \d+ min)?|Nobody has sent in a time for this daily yet/);
-    await dialog.getByRole('button', { name: /^🌍 Send my time$/ }).click();
+    await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, typical time about \d+ min)?|Nobody has sent in a time for this daily yet/);
+    await dialog.getByRole('button', { name: /^Send my time$/ }).click();
     // in among the day's: the screen says so and the count, never where the time stands
     await expect(dialog).toContainText('Your time is in');
     await expect(dialog).toContainText(/Solved unassisted by \d+ so far/);
@@ -2720,7 +2720,7 @@ test.describe('the daily', () => {
     const no = dailies.indexOf(daily) + 1;
     expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (${daily.score}) · `)).toBe(true);
     expect(text).toContain(' · unassisted · ');
-    const [, time, link] = /· (\d+:\d\d) · unassisted · \d+ unassisted solves? so far(?:, median about \d+ min)? · (https:\S+)$/.exec(text) ?? [];
+    const [, time, link] = /· (\d+:\d\d) · unassisted · \d+ unassisted solves? so far(?:, typical time about \d+ min)? · (https:\S+)$/.exec(text) ?? [];
     expect(time).toMatch(/^\d+:\d\d$/);
     expect(link).toMatch(/^https:\/\/sudokui\.app\/daily\/\d{4}-\d{2}-\d{2}\?vs=\d+$/);
     expect(link).toContain(`/daily/${today}?vs=`);
@@ -2794,7 +2794,7 @@ test.describe('the daily', () => {
     const auto = dialog.getByRole('switch', { name: /Send my daily times automatically/ });
     await expect(auto).toHaveCount(0);
     expect(results).toEqual([]);
-    await dialog.getByRole('button', { name: /^🌍 Send my time$/ }).click();
+    await dialog.getByRole('button', { name: /^Send my time$/ }).click();
     await expect(dialog).toContainText('Your time is in');
     expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/send`]);
     // then the switch, unticked until the player ticks it
@@ -2810,7 +2810,7 @@ test.describe('the daily', () => {
     await expect(second).toBeVisible();
     await expect(second).toContainText('Your time is in');
     await expect(second).not.toContainText(/fastest|faster than|\d+%/i);
-    await expect(second.getByRole('button', { name: /^🌍 Send my time$/ })).toHaveCount(0);
+    await expect(second.getByRole('button', { name: /^Send my time$/ })).toHaveCount(0);
     expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/send`, `/api/daily/${dailies.indexOf(next) + 1}/send`]);
     // and Settings turns it off
     await second.getByRole('button', { name: 'Admire the grid' }).click();
@@ -2843,9 +2843,9 @@ test.describe('the daily', () => {
     }
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, median about \d+ min)?|Nobody has sent in a time for this daily yet/);
+    await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, typical time about \d+ min)?|Nobody has sent in a time for this daily yet/);
     await expect(dialog).toContainText('Only unassisted solves are counted in everyone’s times');
-    await expect(dialog.getByRole('button', { name: /^🌍 Send my time$/ })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: /^Send my time$/ })).toHaveCount(0);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     expect(text).toMatch(/^sudokUI Daily #\d+ · /);

@@ -165,8 +165,8 @@ function add(p: Plays, r: MoreRow): void {
 }
 
 /**
- * The middle time in seconds, from counts per 15-second step, by the win
- * screen's rule (statsFromHistogram in src/content/dailies.ts, mirrored
+ * The middle time in seconds, from counts per 15-second step, by the raw
+ * histogram rule (statsFromHistogram in src/content/dailies.ts, mirrored
  * here so the page keeps one rule whatever the public stats show): the
  * step the middle one sits in, (count + 1) / 2 counted from the quickest,
  * at its midpoint, rounded to a second. Null without a time
@@ -381,7 +381,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
         about: [
           `A solve&rsquo;s line says nothing of whether its time counts (in the app a time counts unless the game started part-way or the solution was handed over), so these figures are read from what a line does say, and are an estimate. Read: the solves that say no help was used, of the kinds New, Daily and Advent calendar, over the same whole UTC days as Solved above. Left out: every solve with help (a Steps jump and a Check proof that plays steps are help, and so, in the builds where opening Steps ends the time&rsquo;s counting, is Steps opened during play: a solve whose solution was handed over is out wherever its line says so), practice, a share link&rsquo;s games (a position link cannot be told from a puzzle link), and a line that says no kind or nothing of help (builds before 17 November 2026).`,
           `What may still be in: a puzzle imported or typed with entries already on it, which starts part-way and whose time does not count, but whose line says New; a Restart&rsquo;s new go at a puzzle already seen, which counts in the app too but is quicker for it; and lines from earlier builds, where opening Steps during play without a jump was not help, so a solve that saw the whole route there may say no help. Solves read is how many solves the median is taken over.`,
-          `A median is the middle solve&rsquo;s time by the win screen&rsquo;s rule: the 15-second step the middle solve sits in, at its midpoint. Below ${MEDIAN_FROM} solves it shows as — beside the count, so no one player&rsquo;s time can be read off the page. The clock stops while the app is hidden or paused; a time of two hours or more shows as 2:00:00+.`
+          `The raw median uses the midpoint of the 15-second bucket containing the middle solve. Below ${MEDIAN_FROM} solves it shows as — beside the count, so no one player&rsquo;s time can be read off the page. The clock stops while the app is hidden or paused; a time of two hours or more shows as 2:00:00+.`
         ],
         aboutTitle: 'What the solve times read'
       }

@@ -240,7 +240,7 @@ const timesNow = (text: string) =>
     )
     .replace(
       '; the median is the one the win screen shows.',
-      ". The median is taken by the win screen's rule (the 15-second step the middle time sits in, at its midpoint), the rule of every median on this page, and shows from 10 times: below, — beside the count of Times sent, so a door few have solved shows no one player's time."
+      ". The raw median uses the midpoint of the middle 15-second bucket. It appears from 10 times. Below that, Times sent shows the count and the median column shows a dash. Players see a rounded typical time instead."
     );
 const LEVEL_TIMES = /^((?:Level|Easy|Medium|Hard|Unfair|Extreme)(?: \| [^|]+){4}) \| (?:Median time|\d+:\d\d(?::\d\d\+)?|—) \| (?:Median time, no help|\d+:\d\d(?::\d\d\+)?|—)$/;
 const rowNow = (row: string) => row.replace(LEVEL_TIMES, '$1');

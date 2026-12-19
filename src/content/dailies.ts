@@ -284,14 +284,9 @@ export const PUBLIC_FROM = 10;
 export const MIDDLE_TRIM = 0.3;
 
 /**
- * The day's median as it is published (worker/daily.ts, its snapshot):
- * the average of the middle two fifths of the unassisted times (each its
- * 15-second step's midpoint), three tenths of them left out at each end.
- * Not the one time in the middle: with ten in, someone who sent nine of
- * them (forged, a day early) would read the tenth from a median that is
- * that time. Averaged over at least four, one time moves it by a quarter
- * of its distance from the others at most, and coarseMedian rounds that
- * away. Null while there is no unassisted time.
+ * Typical time, stored under the wire name median. Discard the lowest
+ * and highest 30% (floor), then average the remaining bucket midpoints.
+ * This reduces the influence of a single submission. Null if empty.
  */
 export function publishedMedian(rows: HistogramRow[]): number | null {
   const sorted = rows
@@ -318,29 +313,21 @@ export function publishedMedian(rows: HistogramRow[]): number | null {
 export const FINE_FROM = 30;
 
 /**
- * A median as it is shown, for a day with `count` unassisted times: to
- * five minutes while there are fewer than FINE_FROM (thirty), then to the
- * whole minute under 20 minutes and to five minutes from there (and never
- * under a minute). Coarse on purpose: with ten or twenty times in, someone
- * who sent all the others could otherwise narrow the last one down from
- * the published median; the five-minute step and the average of
- * publishedMedian leave them a range of twenty minutes or more. From
- * thirty, a minute says how long the day's puzzle takes without saying
- * how long one solver took; slow times spread wider, so the five-minute
- * step costs little there. A value once made coarse stays as it is, at
- * the same count or any higher one.
+ * Round the typical time to five minutes, or to one minute for shorter
+ * solves once there are at least FINE_FROM submissions. Rounding reduces
+ * precision but cannot guarantee a minimum range of possible times.
  */
 export function coarseMedian(seconds: number, count: number): number {
   const step = count < FINE_FROM || seconds >= 20 * 60 ? 5 * 60 : 60;
   return Math.max(60, Math.round(seconds / step) * step);
 }
 
-/** what any public answer says about a day: the count, and from PUBLIC_FROM a coarse median */
+/** what any public answer says about a day: the count, and from PUBLIC_FROM a rounded typical time */
 export interface PublicStats {
   no: number;
   /** unassisted solves sent in */
   count: number;
-  /** the day's published median (worker/daily.ts, its snapshot), coarseMedian, in seconds; null below PUBLIC_FROM */
+  /** the rounded typical time (a trimmed mean), from the published snapshot, in seconds; null below PUBLIC_FROM */
   median: number | null;
 }
 
