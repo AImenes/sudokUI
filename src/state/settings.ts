@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { lookAvailable, lookAuto, seasonYear } from '../content/season';
 import { localDateKey } from '../content/dailies';
+import type { CornerStyle } from '../content/pencilLayout';
 
 export type MarkLayer = 'center' | 'corner';
 
@@ -192,16 +193,18 @@ interface Settings extends ThemeState {
   /** draw a thin frame around highlighted candidates (the held digit's
    *  pencil occurrences) — bold + colour alone can be hard to spot */
   frameHighlights: boolean;
-  /** "Corner marks keep their place": in a cell that also holds centre
-   *  marks, the corner marks stand in two rows, each at its digit's own
-   *  spot (1 2 3 4 5 along the top, 6 7 8 9 along the bottom), above and
-   *  below the centre line, rather than moving round the edge in order as
-   *  marks come and go (src/content/pencilLayout.ts). The board and the
-   *  picture a player shares of it both draw by it. Off by default (the
-   *  owner's call, 10 December 2026), and off for a player whose settings
-   *  were stored before it came: the setting persisted without it reads
-   *  the default, so no board changes until the player turns it on */
-  keepCorners: boolean;
+  /** "Corner marks": where the player's corner marks stand, one choice
+   *  of three for every cell with corner marks (src/content/pencilLayout.ts
+   *  CornerStyle): 3×3, each digit at its place on the 3×3 grid when the
+   *  cell holds no centre marks (the default, the owner's own); Corners
+   *  first, the corners in digit order, then the middle of the top and of
+   *  the bottom, with or without centre marks; Two rows, 1 2 3 4 5 along
+   *  the top and 6 7 8 9 along the bottom, with or without centre marks.
+   *  The board and the picture a player shares of it both draw by it. It
+   *  took the place of "Corner marks keep their place" (keepCorners) on
+   *  19 December 2026: a player who had that on gets Two rows, anyone else
+   *  3×3 (the migration below) */
+  cornerStyle: CornerStyle;
   /** "Hide marks" (the eye in the edit row, or E): every pencil mark and
    *  candidate is out of sight, the player's corner and centre marks and
    *  the auto candidates, and nothing is erased; off again, they are back.
@@ -290,7 +293,7 @@ export const useSettings = create<Settings>()(
       hideRating: false,
       showPoodle: false,
       frameHighlights: true,
-      keepCorners: false,
+      cornerStyle: 'grid',
       hideMarks: false,
       highlightBivalue: false,
       setTracker: false,
@@ -324,12 +327,21 @@ export const useSettings = create<Settings>()(
       // it counts as one; a stored dark cannot be told from the default,
       // and counts as none (that player can switch the look off, a pick).
       // A flag already there (written by this build, then by an older one)
-      // stays as it is
-      version: 2,
+      // stays as it is.
+      // Version 3 (19 December 2026): "Corner marks keep their place"
+      // (keepCorners) became the choice of three, "Corner marks"
+      // (cornerStyle): on, Two rows, its own drawing now for every cell;
+      // off or never stored, 3×3, the board as it was. A choice already
+      // there stays as it is
+      version: 3,
       migrate: (stored, version) => {
         let state = (stored ?? {}) as Partial<Settings>;
         if (version < 1) state = { ...state, scrollOverBoard: false };
         if (version < 2 && state.themePicked === undefined) state = { ...state, themePicked: !!state.theme && state.theme !== 'dark' };
+        if (version < 3) {
+          const { keepCorners, ...rest } = state as Partial<Settings> & { keepCorners?: unknown };
+          state = { ...rest, cornerStyle: rest.cornerStyle ?? (keepCorners === true ? 'twoRows' : 'grid') };
+        }
         return state as Settings;
       }
     }

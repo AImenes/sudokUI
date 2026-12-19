@@ -1,6 +1,6 @@
 /**
- * The layout of a cell's corner marks beside its centre marks with "Corner
- * marks keep their place" off, the default (src/content/pencilLayout.ts,
+ * The layout of a cell's corner marks beside its centre marks with the
+ * choice 3×3 (the default; with Corners first, alone too) (src/content/pencilLayout.ts,
  * docs/pencil-marks.md): up to six corner marks round the edge, at the
  * cell's corners and the middle of its top and its bottom, and seven or
  * more in two rows along the top and the bottom, in digit order, with the
@@ -10,7 +10,7 @@
  * place, and for every count of corner marks with every count of centre
  * marks nothing a cell draws over anything else of it, the frames of a
  * lit digit included, in the widest digits the board's typefaces draw.
- * (tests/keepCorners.test.ts holds the same for the setting on, and what
+ * (tests/keepCorners.test.ts holds the same for Two rows, and what
  * the board and its picture draw; tests/e2e/edgeMarks.spec.ts measures the
  * boxes in a browser.)
  */
@@ -44,16 +44,18 @@ const CORNERS = Array.from({ length: 511 }, (_, k) => digitsOf(k + 1));
 const WINDOWS: number[][] = [];
 for (let n = 1; n <= 9; n++) for (let s = 1; s + n - 1 <= 9; s++) WINDOWS.push(Array.from({ length: n }, (_, k) => s + k));
 
-describe('the rule, with the setting off', () => {
+describe('the rule, with 3×3', () => {
   it('puts up to six corner marks round the edge beside centre marks and seven or more in two rows, and changes no other cell', () => {
     for (let corner = 0; corner < 512; corner++)
       for (let center = 0; center < 512; center++) {
         const n = digitsOf(corner).length;
         const off = pencilLayout(corner, center);
-        expect(pencilLayout(corner, center, false)).toBe(off);
+        expect(pencilLayout(corner, center, 'grid')).toBe(off);
         expect(off).toBe(corner && center ? (n <= 6 ? 'edge' : 'rows') : corner ? 'grid' : center ? (digitsOf(center).length <= 4 ? 'line' : 'list') : 'none');
-        // the setting on: every cell with both layers in its kept rows, as before
-        expect(pencilLayout(corner, center, true)).toBe(corner && center ? 'kept' : off);
+        // Two rows: every cell with corner marks in its kept rows, alone or beside centre marks
+        expect(pencilLayout(corner, center, 'twoRows')).toBe(corner ? 'kept' : off);
+        // Corners first: every cell with corner marks as 3×3 draws them beside centre marks
+        expect(pencilLayout(corner, center, 'cornersFirst')).toBe(corner ? (n <= 6 ? 'edge' : 'rows') : off);
         expect(inRows(off)).toBe(!!center && n >= 7);
       }
     expect(PERIMETER).toHaveLength(6);

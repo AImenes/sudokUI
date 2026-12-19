@@ -6601,6 +6601,58 @@ html:not([lang='en']) .copy-btn {
   flex: 1 0 auto;
 }
 
+/* "Corner marks": three equal choices under the words, each a small cell
+   drawn by the board's hand and its name, by the New game menu's hand
+   (docs/new-game.md, One hand): 44 px and more under a finger, one radius
+   and one edge, the chosen one a heavier edge in the text's own ink, never
+   a colour alone and never a size of its own */
+.setting-row.corner-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.corner-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.corner-choice button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.3));
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.corner-choice button.active {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+  background: var(--panel);
+}
+.corner-sample {
+  width: 52px;
+  height: 52px;
+  display: block;
+}
+.corner-sample rect {
+  stroke: var(--edge, rgba(128, 128, 160, 0.3));
+  stroke-width: 2;
+}
+.corner-sample text {
+  font-family: var(--font);
+}
+
 .shortcut-table {
   width: 100%;
   border-collapse: collapse;

@@ -75,7 +75,7 @@ export function ShareImage({
   // the marks laid out as the player's board lays them out, and out of
   // sight while "Hide marks" hides them there: the picture is of the
   // board as the player sees it, so the tick has nothing to offer then
-  const keepCorners = useSettings((s) => s.keepCorners);
+  const cornerStyle = useSettings((s) => s.cornerStyle);
   const hideMarks = useSettings((s) => s.hideMarks);
   const marked = !hideMarks && hasMarksToDraw(cells, autoCandidates);
   const svg = useMemo(
@@ -89,10 +89,10 @@ export function ShareImage({
         frame,
         footer: choice.footer ? footer : undefined,
         title: t('Picture of a sudoku board'),
-        keepCorners,
+        cornerStyle,
         hideMarks
       }),
-    [cells, autoCandidates, choice, coloured, step, frame, footer, t, keepCorners, hideMarks]
+    [cells, autoCandidates, choice, coloured, step, frame, footer, t, cornerStyle, hideMarks]
   );
   const preview = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, [svg]);
   // the PNG, made as soon as the picture changes, so a tap has it at hand

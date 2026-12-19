@@ -17,7 +17,7 @@ import { walkFrames, drawnLinks } from '../engine/hintFrames';
 import { tilesIn, pointsOf, SIZES } from '../content/hintGeometry';
 import type { ArrowShape, HintDrawing } from '../content/hintGeometry';
 import { SIZE, M, candX, candY, boardDrawing } from './boardLayout';
-import { pencilLayout, inRows, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, rowSpot, markFrame, keptRingSide, KEPT_RING_DASH_OFFSET } from '../content/pencilLayout';
+import { pencilLayout, inRows, type CornerStyle, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, rowSpot, markFrame, keptRingSide, KEPT_RING_DASH_OFFSET } from '../content/pencilLayout';
 import { MARK } from '../content/hintPalette';
 import { frameMarks, isShade } from '../content/hintMarks';
 import type { BarStyle } from '../content/hintMarks';
@@ -369,18 +369,18 @@ function HintMark({ x, y, kind, inside, part }: { x: number; y: number; kind: st
  * - hint highlights on the cell → everything promotes to the 3×3 grid so the
  *   highlight circles sit exactly on the digits (corner-sourced digits stay
  *   bold, centre-sourced regular);
- * - corner marks only → digit-bound 3×3 positions;
  * - centre marks only → a centred line while it reads like a note (≤4
  *   digits), the 3×3 grid once it is an exhaustive list (5+);
- * - both layers → corner marks retreat to the cell perimeter and the centre
- *   line keeps the middle: up to six at its corners and the middle of its
- *   top and bottom, seven or more in two rows along the top and the
- *   bottom, in digit order; with "Corner marks keep their place" on, the
- *   corner marks stand in two rows whatever their number, each at its
- *   digit's own spot (1 2 3 4 5 along the top, 6 7 8 9 along the bottom),
- *   above and below the same line, so while the cell holds both layers no
- *   corner mark moves as marks come and go (its first centre mark, or its
- *   last, moves them between the 3×3 grid and those spots).
+ * - corner marks, by the player's "Corner marks" (Settings): with 3×3, the
+ *   default, alone at their digit-bound 3×3 positions, and beside centre
+ *   marks round the cell's perimeter while the centre line keeps the
+ *   middle: up to six at its corners and the middle of its top and bottom,
+ *   seven or more in two rows along the top and the bottom, in digit
+ *   order; with Corners first, round the perimeter so whether or not the
+ *   cell holds centre marks; with Two rows, in two rows whatever their
+ *   number, each at its digit's own spot (1 2 3 4 5 along the top, 6 7 8 9
+ *   along the bottom), above and below the line if any. With Corners first
+ *   and Two rows no corner mark moves when a centre mark comes or goes.
  */
 /**
  * A line of centre marks. With "Frame highlighted digits" on, the held or
@@ -465,7 +465,7 @@ function CentreLine({
 /** a cell's marks as "Hide marks" has them drawn: none */
 const NO_MARKS = { corner: 0, center: 0 };
 
-function renderMarks(
+export function renderMarks(
   cell: { corner: number; center: number },
   x: number,
   y: number,
@@ -476,8 +476,8 @@ function renderMarks(
   pair = false,
   /** the hint marks the cell in its full view: its digits stay on the 3×3 grid through every frame of the walk */
   promote = false,
-  /** "Corner marks keep their place" (Settings): beside centre marks, each corner mark at its own spot */
-  keep = false
+  /** "Corner marks" (Settings): where the corner marks stand (src/content/pencilLayout.ts CornerStyle) */
+  style: CornerStyle = 'grid'
 ): React.ReactNode {
   const cornerDs = digitsOf(cell.corner);
   const centerDs = digitsOf(cell.center);
@@ -531,10 +531,10 @@ function renderMarks(
   // beside corner marks, the line of up to four as it is alone, a longer one smaller: the same
   // round the edge and between the two kept rows
   const lineBeside = () =>
-    centerLine ?? <CentreLine key="cl2" x={x + SIZE / 2} y={y + LONG_LINE_Y} fontSize={longLineSize(centerDs.length)} ds={centerDs} hlDigit={lineHl} frame={frame} />;
+    !centerDs.length ? null : centerLine ?? <CentreLine key="cl2" x={x + SIZE / 2} y={y + LONG_LINE_Y} fontSize={longLineSize(centerDs.length)} ds={centerDs} hlDigit={lineHl} frame={frame} />;
 
   // the layout the picture a player shares draws by too (src/content/pencilLayout.ts)
-  const layout = pencilLayout(cell.corner, cell.center, keep);
+  const layout = pencilLayout(cell.corner, cell.center, style);
   switch (layout) {
     // two rows: each digit at its own spot, or seven or more in digit order
     case 'kept':
@@ -661,7 +661,7 @@ export function Grid() {
     showConflicts,
     showPoodle,
     frameHighlights,
-    keepCorners,
+    cornerStyle,
     hideMarks,
     highlightBivalue,
     digitTints,
@@ -779,9 +779,9 @@ export function Grid() {
   const drawing = React.useMemo(
     (): Drawing | null =>
       showHint && hint.links?.length
-        ? boardDrawing(hint, hideMarks ? (c) => ({ ...cells[c], ...NO_MARKS }) : (c) => cells[c], canonical ? (c) => (hideMarks ? 0 : canonical.cands[c]) : null)
+        ? boardDrawing(hint, hideMarks ? (c) => ({ ...cells[c], ...NO_MARKS }) : (c) => cells[c], canonical ? (c) => (hideMarks ? 0 : canonical.cands[c]) : null, cornerStyle)
         : null,
-    [showHint, hint, cells, canonical, hideMarks]
+    [showHint, hint, cells, canonical, hideMarks, cornerStyle]
   );
   // the links the frame draws, or the full view's (src/engine/hintFrames.ts)
   const drawnSet = showHint ? drawnLinks(hint, frame) : new Set<number>();
@@ -1367,7 +1367,7 @@ export function Grid() {
                   </React.Fragment>
                 ))
               ) : autoCandidates ? null /* every candidate struck: an empty cell, as the status says; the player's own marks stay hidden */ : (
-                renderMarks(hideMarks ? NO_MARKS : cell, x, y, marks, hlDigit, frameHighlights, pairs.has(i), promoted.has(i), keepCorners)
+                renderMarks(hideMarks ? NO_MARKS : cell, x, y, marks, hlDigit, frameHighlights, pairs.has(i), promoted.has(i), cornerStyle)
               )}
             </g>
           );
@@ -1453,7 +1453,7 @@ export function Grid() {
           const sameDigit = trackDigits && !isSel && cell.value > 0 && selectedValues.has(cell.value);
           // the cell's own marks are drawn in two rows round a centre line (renderMarks, 'kept' and 'rows'): a
           // ring there is its two sides alone (a ringed cell is empty, and none is ringed while a hint shows)
-          const keptRing = !autoCandidates && inRows(pencilLayout(cell.corner, cell.center, keepCorners));
+          const keptRing = !autoCandidates && inRows(pencilLayout(cell.corner, cell.center, cornerStyle));
           return (
             <g key={i}>
               <rect x={x} y={y} width={SIZE} height={SIZE} fill="var(--cell-bg)" />
@@ -1492,8 +1492,8 @@ export function Grid() {
                   or a W-Wing shows from across the board. A thin dashed
                   stroke, so it is never read as a hint's colour or the
                   player's own, which fill cells and ring candidates. A
-                  cell drawn with its corner marks in two rows ("Corner
-                  marks keep their place", or seven or more of them)
+                  cell drawn with its corner marks in two rows (the choice
+                  Two rows, or seven or more of them round the edge)
                   wears the ring's two sides alone, between the rows,
                   which the whole ring would run through
                   (src/content/pencilLayout.ts keptRingSide) */}

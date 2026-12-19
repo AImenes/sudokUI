@@ -47,7 +47,7 @@ const PARTS: [heading: string, rows: string[]][] = [
       'Show conflicts'
     ]
   ],
-  ['Pencil marks', ['Corner marks keep their place', 'Candidates go in', 'Keep candidates when Auto is switched off']],
+  ['Pencil marks', ['Corner marks', 'Candidates go in', 'Keep candidates when Auto is switched off']],
   ['Playing', ['Show timer', 'Hide difficulty while playing', 'Scroll by swiping over the board', 'Track two sets of cells', 'The two colours']],
   ['Hints & practice', ['Ask before the first assist', 'Use uniqueness in hints', 'Jump to the technique']],
   ['Daily puzzle', ['Send my daily times automatically']],
@@ -88,6 +88,14 @@ const ON_MAIN = [
   'Help count plays, including offline ones',
   'Leave this device out of the counts'
 ];
+
+/**
+ * A row since renamed, by what it became: "Corner marks keep their place",
+ * a switch, became the choice of three "Corner marks" (19 December 2026),
+ * in the same card
+ */
+const RENAMED: Record<string, string> = { 'Corner marks keep their place': 'Corner marks' };
+const NOW_ON_MAIN = ON_MAIN.map((row) => RENAMED[row] ?? row);
 
 /** the rows that show on a condition, and the row each stands right after */
 const CONDITIONAL = { 'Doors wear the Christmas look': 'Theme', 'Tint strength': 'Tint digits by value', 'The two colours': 'Track two sets of cells' };
@@ -156,8 +164,8 @@ describe('Settings in parts', () => {
 
   it('every row main had is still there exactly once, and no other', () => {
     const rows = full().cards.flatMap((c) => c.rows);
-    for (const label of ON_MAIN) expect(rows.filter((r) => r === label), label).toHaveLength(1);
-    expect([...rows].sort()).toEqual([...ON_MAIN].sort());
+    for (const label of NOW_ON_MAIN) expect(rows.filter((r) => r === label), label).toHaveLength(1);
+    expect([...rows].sort()).toEqual([...NOW_ON_MAIN].sort());
     // the language choice is its card: the word is shown once, as the heading
     expect(full().html.split('>Language<').length - 1).toBe(1);
   });

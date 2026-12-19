@@ -12,7 +12,7 @@ the owner's order, with the rows in the owner's order:
 | Language | the language choice |
 | Look | Theme, Doors wear the Christmas look (in its season, or with a door on the board), Board typeface, Nutella the poodle, Celebrate a solved puzzle |
 | Highlights | Highlight row, column and box; Highlight matching digits; Frame highlighted pencil marks; Highlight cells with two candidates; Tint digits by value, and Tint strength while it is on; Show conflicts |
-| Pencil marks | Corner marks keep their place; Candidates go in; Keep candidates when Auto is switched off |
+| Pencil marks | Corner marks (3×3, Corners first or Two rows; until 19 December 2026 the switch Corner marks keep their place, pencil-marks.md); Candidates go in; Keep candidates when Auto is switched off |
 | Playing | Show timer; Hide difficulty while playing; Scroll by swiping over the board; Track two sets of cells, and The two colours while it is on |
 | Hints & practice | Ask before the first assist; Use uniqueness in hints; Jump to the technique |
 | Daily puzzle | Send my daily times automatically |

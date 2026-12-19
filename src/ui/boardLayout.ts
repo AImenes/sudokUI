@@ -8,7 +8,7 @@ import { MARK } from '../content/hintPalette';
 import { frameMarks, markedCandidates, placedKeys, squareKeys } from '../content/hintMarks';
 import type { HintMarks } from '../content/hintMarks';
 import type { CellDigit, Step } from '../engine/steps';
-import { digitShown } from '../content/pencilLayout';
+import { digitShown, type CornerStyle } from '../content/pencilLayout';
 
 export const SIZE = 100;
 export const M = 4; // outer margin
@@ -81,18 +81,20 @@ export interface BoardDrawing extends HintDrawing {
  * square any frame draws further than a disc at its corners
  * (docs/hint-drawing-sets.md, decision 4); a head, a dot and a number keep
  * off the digits the board shows. `cellOf` a cell's digit and the player's
- * own marks, `auto` a cell's candidates when the board shows them all
+ * own marks, `auto` a cell's candidates when the board shows them all,
+ * `style` the player's choice of where corner marks stand
  */
 export function boardDrawing(
   step: Step,
   cellOf: (cell: number) => { value: number; corner: number; center: number },
-  auto: ((cell: number) => number) | null
+  auto: ((cell: number) => number) | null,
+  style: CornerStyle = 'grid'
 ): BoardDrawing {
   const solved = (cell: number) => cellOf(cell).value > 0;
   const full = frameMarks(step, null, solved);
   const marks = markedCandidates(full);
   // a cell the hint marks shows its digits at their places on the 3×3
-  const shown = (cd: CellDigit) => digitShown(cellOf(cd.cell), cd.digit, auto ? auto(cd.cell) : null, full.cands.get(cd.cell));
+  const shown = (cd: CellDigit) => digitShown(cellOf(cd.cell), cd.digit, auto ? auto(cd.cell) : null, full.cands.get(cd.cell), style);
   const layout = boardLayout(placedKeys(full), shown, solved, squareKeys(step, solved));
   // the groups' bars and the sets' tiles and tabs first: the arrows, dots and numbers keep off them
   return { ...hintDrawing(step, layout, marks), full, marks, shown, layout };
