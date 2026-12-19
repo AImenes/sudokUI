@@ -264,6 +264,50 @@ test.describe('a Load that waits can be dropped', () => {
     expect(Math.max(0, ...(await longSince(page, from)))).toBeLessThan(200);
     expect(await rated(page)).toBe(1);
   });
+
+  test('an address opened while Load waits: the address opens, and Load\'s puzzle never does', async ({ page }) => {
+    await open(page);
+    const { dialog, box, load } = await importBox(page);
+    await box.fill(ESCARGOT);
+    await load.click();
+    await expect(load).toHaveAttribute('aria-busy', 'true');
+    // Escargot's rating, asked first of the same worker, comes first
+    await page.evaluate((other) => (location.hash = `#p=${other}`), OTHER);
+    await expect.poll(async () => (await saved(page))?.puzzle, { timeout: 15_000 }).toBe(OTHER);
+    await expect(page).not.toHaveURL(/#/);
+    const there = page.url();
+    // long enough for Escargot's rating to have come, and gone unused
+    await expect.poll(() => answers(page).then((a) => a.length), { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+    await page.waitForTimeout(500);
+    expect((await saved(page))?.puzzle).toBe(OTHER);
+    expect(page.url()).toBe(there);
+    expect(there).not.toContain('24894');
+    await expect(meta(page)).not.toContainText('Extreme');
+    // the address took the page to its game, and the dialog with it: no refusal waits there
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.toast', { hasText: 'Imported' })).toHaveCount(0);
+    const aside = await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.setAside?.info?.puzzle ?? null);
+    expect(aside).not.toBe(ESCARGOT);
+  });
+
+  test('Load pressed while a link\'s puzzle is still being rated: Load\'s puzzle opens, and the link does not open over it', async ({ page }) => {
+    await open(page);
+    // the page opened afresh on AI Escargot's link: its rating takes a second and more
+    await page.goto(`/#p=${ESCARGOT}`);
+    const { dialog, box, load } = await importBox(page);
+    await box.fill(OTHER);
+    const pressed = await now(page);
+    await load.click();
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
+    expect((await saved(page))?.puzzle).toBe(OTHER);
+    // the link's rating was still to come when Load was pressed, and has come since
+    await expect.poll(() => answers(page).then((a) => a.length), { timeout: 15_000 }).toBeGreaterThanOrEqual(1);
+    expect((await answers(page))[0]).toBeGreaterThan(pressed);
+    await page.waitForTimeout(500);
+    expect((await saved(page))?.puzzle).toBe(OTHER);
+    await expect(meta(page)).not.toContainText('Extreme');
+    await expect(page.locator('.toast', { hasText: 'Imported' })).toHaveCount(0);
+  });
 });
 
 test.describe('ratings have a worker of their own', () => {

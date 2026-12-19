@@ -8,7 +8,7 @@
 // Daily button that asks for the very game on the board, the one set
 // aside, or the one behind a puzzle being typed in, brings it back where
 // it was left. Only Restart starts a game under way again.
-import { useGame, validatePuzzleOff, stillAsked, whereLeft, readPosition } from '../state/gameStore';
+import { useGame, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition } from '../state/gameStore';
 import { rateOff } from '../state/rateOff';
 import type { PositionRefusal, GameInfo } from '../state/gameStore';
 import { dailyPuzzle } from '../engine/daily';
@@ -104,7 +104,7 @@ export type DailyOpened = 'resumed' | 'started' | 'unavailable' | 'dropped' | 'l
  * whatever asked for it: the board stays, and the player is told when it
  * opens (lockedLine).
  */
-export async function startDaily(date = localDateKey()): Promise<DailyOpened> {
+export async function startDaily(date = localDateKey(), still: () => boolean = () => true): Promise<DailyOpened> {
   const t = translator();
   const now = localDateKey();
   if (dailyLocked(date, now)) {
@@ -122,8 +122,9 @@ export async function startDaily(date = localDateKey()): Promise<DailyOpened> {
   const list = await loadDailies();
   // the play went while the list came (the player switched to another
   // tab, which plays now): a view opens nothing, as it writes nothing, so
-  // the game another page carries on is the one this page comes back to
-  if (!play.acts()) return 'dropped';
+  // the game another page carries on is the one this page comes back to;
+  // nor does one no longer wanted (the caller's `still`: a load asked since)
+  if (!play.acts() || !still()) return 'dropped';
   const no = dailyNumber(date);
   if (!list && no) {
     useGame.setState({ notice: unavailable(date) });
@@ -219,7 +220,7 @@ export type DoorOpened = 'resumed' | 'started' | 'locked' | 'unavailable' | 'dro
  * under way set aside (openOver). Without the published list (offline
  * before the app could keep it) the board stays and the player is told.
  */
-export async function startDoor(year: number, door: number): Promise<DoorOpened> {
+export async function startDoor(year: number, door: number, still: () => boolean = () => true): Promise<DoorOpened> {
   const t = translator();
   const named = isTheDoor(year, door);
   const locked = doorLocked(year, door);
@@ -236,8 +237,9 @@ export async function startDoor(year: number, door: number): Promise<DoorOpened>
     return 'resumed';
   }
   const list = await loadAdvent();
-  // the play went while the list came: a view opens nothing (startDaily)
-  if (!play.acts()) return 'dropped';
+  // the play went while the list came, or the caller's `still` no longer
+  // holds: nothing opens (startDaily)
+  if (!play.acts() || !still()) return 'dropped';
   // a December whose doors this build does not have (its file is from an
   // earlier year): said plainly, not as a lost connection
   if (list && !calendarYears(list).includes(year)) {
@@ -322,6 +324,11 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
   // nothing opens, and nothing is said
   const mine = ++linkAsked;
   const wanted = () => mine === linkAsked && still();
+  // and a load asked before it that still waits (Import's Load, Check &
+  // play, a Learn example) is no longer wanted: the address is the newer
+  // ask, whatever it opens, even the game already on the board
+  // (takeLoadTurn; each wait below takes a turn of its own as it starts)
+  takeLoadTurn();
   // a daily or a door whose day has not come opens nothing, nor does a
   // door of a calendar that has closed which this page does not hold, not
   // even a position shared on its address (/daily/<date>#s=…): before
@@ -352,8 +359,11 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
       positionRefused();
       return { opened: true };
     }
-    const opened = await startDaily(date);
-    if (opened === 'dropped') return { opened: false };
+    // a load asked since (Import's Load, another address) while the day's
+    // list came: this one opens nothing (takeLoadTurn)
+    const turn = takeLoadTurn();
+    const opened = await startDaily(date, () => turn() && wanted());
+    if (opened === 'dropped') return { opened: false, dropped: true };
     if (opened === 'unavailable') {
       // Import says it in its own dialog
       if (from === 'import') useGame.setState({ notice: null });
@@ -371,8 +381,9 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
       positionRefused();
       return { opened: true };
     }
-    const opened = await startDoor(year, door);
-    if (opened === 'dropped') return { opened: false };
+    const turn = takeLoadTurn();
+    const opened = await startDoor(year, door, () => turn() && wanted());
+    if (opened === 'dropped') return { opened: false, dropped: true };
     if (opened === 'locked' || opened === 'unavailable') {
       // Import says it in its own dialog; anywhere else the notice stands
       // (locked: the day turned since the check above)

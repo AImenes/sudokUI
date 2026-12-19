@@ -1290,7 +1290,7 @@ export function ImportDialog({
     if (read.kind === 'app') {
       const { opened, refused, dropped } = await openAppLink(read.link, 'import', still);
       if (dropped) return;
-      // (a day's daily, which nothing rates, opens whatever the box holds by then)
+      // (a day's daily, which nothing rates, waits only on the day's list, and is dropped as a rated puzzle is)
       if (opened) {
         if (open.current) onClose();
       } else if (still()) refuse(refused ?? '');

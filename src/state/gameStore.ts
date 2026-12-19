@@ -3965,17 +3965,34 @@ export async function rateImport(puzzle: string): Promise<{ score: number; level
 const gameOnBoard = (s: Pick<GameStore, 'info' | 'custom'>): string =>
   [s.info?.puzzle ?? '', s.info?.dailyKey ?? '', s.info?.adventDoor ?? '', s.info?.practiceTech ?? '', s.custom ? 'custom' : ''].join('|');
 
+/** the number of the latest load asked for, whatever asked it: one asked before it is no longer wanted */
+let loadTurn = 0;
+
+/**
+ * A turn for a load that waits (on a rating, a day's list): true while no
+ * load has been asked since, by whatever (Import's Load, Check & play, a
+ * Learn example, an address, a day's daily or a door by its link). The
+ * newest asked is the one that opens: an older one whose wait ends first
+ * is dropped before it can open over it.
+ */
+export function takeLoadTurn(): () => boolean {
+  const mine = ++loadTurn;
+  return () => mine === loadTurn;
+}
+
 /**
  * Whether a puzzle being rated for an import may still open when its
- * rating comes: the caller's own check (`still`: the dialog open, the box
- * holding the same text, the address the same), this page still holding
- * the play (play.ts), and the same game on the board as when it was asked
- * (none started meanwhile, by New, a link or a door). The rating is the
- * slow part and waits; what it opens is decided after, at once.
+ * rating comes: no load asked since (takeLoadTurn, taken here), the
+ * caller's own check (`still`: the dialog open, the box holding the same
+ * text, the address the same), this page still holding the play
+ * (play.ts), and the same game on the board as when it was asked (none
+ * started meanwhile, by New, a link or a door). The rating is the slow
+ * part and waits; what it opens is decided after, at once.
  */
 export function stillAsked(get: () => GameStore, still: () => boolean): () => boolean {
+  const turn = takeLoadTurn();
   const on = gameOnBoard(get());
-  return () => still() && play.acts() && gameOnBoard(get()) === on;
+  return () => turn() && still() && play.acts() && gameOnBoard(get()) === on;
 }
 
 /** a game the page holds, as far as keptGame looks at it */

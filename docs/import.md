@@ -209,6 +209,14 @@ the worker a moment before, was thrown away.
   touches meanwhile. A new text in the box, the dialog closed, another
   game on the board, another address or the play gone drop the press:
   nothing opens and nothing is said, late answers and refusals included.
+  The newest load asked wins, whatever asked it: each takes a turn
+  (`takeLoadTurn` in `src/state/gameStore.ts`) as it starts to wait, and
+  an older one is dropped before it can open, though its rating (asked
+  first, of the same worker) comes first. So an address opened while Load
+  waits opens, and Load's puzzle never does; Load pressed while a link's
+  puzzle is still being rated opens, and the link does not open over it;
+  a day's daily or a door by its address (which waits on the day's list)
+  takes its turn the same way.
   The worker is left to finish what it does (one call, a second or two),
   its answer kept for the puzzle.
 - **What it opens** is decided at once when the rating comes, as before:

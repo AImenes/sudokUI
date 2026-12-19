@@ -243,6 +243,47 @@ describe('every load rates in the worker, through the cache', () => {
     expect(g().info?.puzzle).toBe(EASY);
   });
 
+  it('the newest load asked wins, though an older one’s rating comes first: Load, a link, Check & play', async () => {
+    const before = fresh();
+    expect(await g().importPuzzle(before)).toBeNull();
+    useGame.setState({ notice: null });
+    const answers = new Map<string, ReturnType<typeof later<Answer>>>();
+    worker.answer = (p) => {
+      const w = later<Answer>();
+      answers.set(p, w);
+      return w.promise;
+    };
+    // Load of A waits; an address for B is opened meanwhile; A's rating comes first
+    const a = fresh();
+    const b = fresh();
+    const loadA = g().importPuzzle(a);
+    const linkB = openAppLink({ puzzle: { cells: b, share: false } }, 'tab');
+    answers.get(a)!.settle({ score: 4242, level: 'Hard' });
+    expect(await loadA).toBeUndefined();
+    expect(g().info?.puzzle).toBe(before);
+    answers.get(b)!.settle({ score: 4242, level: 'Hard' });
+    expect(await linkB).toEqual({ opened: true });
+    expect(g().info?.puzzle).toBe(b);
+    // a link's puzzle waits; Load of D is pressed meanwhile; the link's rating comes first
+    const c = fresh();
+    const d = fresh();
+    const linkC = openAppLink({ puzzle: { cells: c, share: false } }, 'boot');
+    const loadD = g().importPuzzle(d);
+    answers.get(c)!.settle({ score: 4242, level: 'Hard' });
+    expect(await linkC).toEqual({ opened: false, dropped: true });
+    expect(g().info?.puzzle).toBe(b);
+    answers.get(d)!.settle({ score: 4242, level: 'Hard' });
+    expect(await loadD).toBeNull();
+    expect(g().info?.puzzle).toBe(d);
+    // and an address that opens the game already on the board is still the newer ask
+    const e = fresh();
+    const loadE = g().importPuzzle(e);
+    expect(await openAppLink({ puzzle: { cells: d, share: false } }, 'tab')).toEqual({ opened: true });
+    answers.get(e)!.settle({ score: 4242, level: 'Hard' });
+    expect(await loadE).toBeUndefined();
+    expect(g().info?.puzzle).toBe(d);
+  });
+
   it('a rating worked out while the difficulty is hidden is neither counted nor shown by its working out', async () => {
     useSettings.setState({ hideRating: true });
     const rated = vi.fn(() => true);
