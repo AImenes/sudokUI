@@ -27,22 +27,16 @@ rater uses none of sudokUI's finders, so a change to the engine cannot
 change it. It is frozen: it is meant to be HoDoKu, not to be improved.
 `tests/raterReplay.test.ts` holds it there.
 
-**Next is the owner's decision, step 3** of the plan
-([hodoku-comparison-2026-12.md](hodoku-comparison-2026-12.md)): whether
-and how the app's level and number come from this rater, under HoDoKu's
-name, with hints staying on sudokUI's engine. Until then the app does not
-import `src/rater/`, and a test holds it so. Things to know for step 3:
-
-- **Speed** (measured on 500 of the held-out puzzles, one core, in Node):
-  Easy to Hard under 10 ms, Unfair 10 ms (median; at most 31), Extreme 27
-  ms (median; 90% under 135). A puzzle that needs HoDoKu's Forcing Chain
-  takes about a quarter of a second, one that needs its Forcing Net 0.7 to
-  2 seconds. The app would rate in its worker, or store the rating with the
-  puzzle.
-- **Stored puzzles and dailies** would be re-rated, and those whose level
-  changes dealt with (the plan's step 3).
-- **Step 4** (a sudokUI rating calibrated on solve times) can take this
-  rater's score as one of its inputs.
+**Step 3 started on 19 December 2026**, on the owner's go-ahead (branch
+`claude/hodoku-step3`): the app's level and number come from this rater,
+under HoDoKu's name, one rating for everyone, with no setting for it; hints,
+Steps, Scan and practice stay on sudokUI's engine. The owner's reasons
+(18 December): HoDoKu's rating is a standard serious players can check
+against HoDoKu itself; it is frozen, so a better engine no longer moves a
+puzzle's level, and a "Hard" stays a "Hard" as the user base grows; and
+sudokUI's own ambition goes into its hints and into step 4, a rating of its
+own calibrated on solve times, in which HoDoKu's score is one input. See
+"Step 3: the switch" below for the parts and where they stand.
 
 How it went, part by part:
 
@@ -551,4 +545,87 @@ conclusion: the 19 Forcing Nets of the 2,472 and the 13 of the 10,000. With
 it, both batches replay with no step differing anywhere, and the rater,
 run on its own, gives HoDoKu's level, score and path for all 12,472
 puzzles.
+
+## Step 3: the switch (from 19 December 2026)
+
+### Parts
+
+| Part | What | State |
+|---|---|---|
+| 3.1 | What changes for the stored puzzles if they take the rater's level and score (`scripts/hodoku-rater-impact.ts`) | done, 19 December |
+| 3.2 | The owner's decisions on the dailies, advent door 24, the seeds and the practice puzzles (below) | waiting for the owner |
+| 3.3 | The rater in the generator and the worker: an early stop once a puzzle is past the level asked for (it changes no rating), the generator's aim and picks by the rater's level and score, its speed measured; the pools re-keyed | to do |
+| 3.4 | The stored puzzles re-rated as decided (dailies, advent, seeds, practice), their tests | to do |
+| 3.5 | Imported and pasted puzzles rated by the rater in the worker | to do |
+| 3.6 | The header: HoDoKu's level and score, named as HoDoKu's; a tap shows where sudokUI's path is easier than HoDoKu's; five languages; docs/architecture.md | to do |
+| 3.7 | Saved games and solve-time stats: games keep the rating they were started with; the stats by pick go on | to do |
+| 3.8 | Check, merge, live check | to do |
+
+### 3.1: what changes for the stored puzzles (19 December 2026)
+
+Every stored puzzle rated by the rater, against the level and score stored
+with it (rated by sudokUI's engine when it was made). Today is 19 December
+2026; the dailies run from 7 October 2026 to the end of 2027.
+
+| Set | Puzzles | Same level | Other level | Same pick | Same score |
+|---|---|---|---|---|---|
+| Dailies, past | 73 | 69 | 4 | 69 | 27 |
+| Dailies, today and later | 378 | 347 | 31 | 347 | 163 |
+| Advent doors | 24 | 23 | 1 | 22 | 8 |
+| Seeds | 141 | 115 | 26 | 105 | 11 |
+| Practice puzzles | 320 | 289 | 31 | 278 | 56 |
+
+Of the 93 level changes, 50 are Hard → Unfair: sudokUI's own techniques
+(WXYZ-Wing, 3D Medusa, X-Cycles, AIC with ALSs and others HoDoKu does not
+rate with) solve them where HoDoKu needs a chain. The others: Unfair →
+Extreme 16, Extreme → Unfair 11, Unfair → Hard 8, Hard → Extreme 4, Extreme
+→ Hard 3, Medium → Hard 1. The slowest puzzle to rate took 0.8 seconds.
+
+**The dailies.** Every change is a Hard daily that HoDoKu rates Unfair or
+Extreme, out of the dailies' bands (Medium, a gentle Hard, Hard). The
+server does not store or use a daily's level, so its label is the app's
+alone.
+
+- Past (played): 14 October (Hard 812 → Unfair 1192), 1 November (Hard 572
+  → Unfair 742), 11 November (Hard 1424 → Unfair 1754), 11 December (Hard
+  1386 → Extreme 1946).
+- Ahead: 31 days, 28 to Unfair and 3 to Extreme (25 January, 18 February
+  and 16 October 2027). The others: 1 January; 15 February; 2, 8, 11 and
+  19 March; 1, 7, 10 and 25 April; 13 May; 12, 15 and 18 June; 8 July; 7,
+  16 and 22 September; 10 and 19 October; 24 and 27 November; 5, 6, 9, 18,
+  24 and 30 December 2027.
+
+**Advent door 24** (24 December, not yet open): Medium 998 → Hard 1018.
+HoDoKu's score passes Medium's limit of 1000 by 18.
+
+**The seeds** (the generator's starting puzzles, by band): Unfair keeps 33
+of 48 (8 would be Extreme, 7 Hard), Extreme 33 of 47 (8 Unfair, 3 Hard, 3
+Nightmare), Nightmare 39 of 46 (7 Extreme).
+
+**The practice puzzles** are picked by the technique sudokUI's path needs,
+which does not change; 31 would show another level.
+
+**Speed.** On 500 of the held-out puzzles, the rater against the engine's
+own rating (`ratePuzzle`), one core: Easy 13 ms against 29 in all, Medium
+16 against 43, Hard 407 against 409, Unfair 1.4 s against 2.1, Extreme
+4.4 s against 10.9. The rater is never slower, so generating puzzles by
+its rating will not be slower than today.
+
+### 3.2: decisions for the owner
+
+1. **Past dailies whose level changes (4).** Recommended: keep the puzzles
+   (they were played) and show HoDoKu's level for them, like every other
+   puzzle, so the archive reads the same as the rest of the app.
+2. **Dailies ahead that leave their band (31).** "A published daily is a
+   promise" (scripts/build-dailies.ts) was written so a rating change
+   would not move a puzzle people may have played. Nobody has played these
+   yet. Recommended: give those 31 days fresh puzzles that are in their
+   band by HoDoKu's rating, so every daily stays Medium to Hard, and keep
+   the promise from here on for every day as it stands after the switch.
+   The other way: keep them and let 31 dailies show Unfair or Extreme.
+3. **Advent door 24.** Recommended: keep the puzzle and show Hard 1018.
+4. **Seeds.** Recommended: move each seed to the band HoDoKu's rating puts
+   it in, and top the bands up with `scripts/build-seeds.ts`.
+5. **Practice puzzles.** Recommended: show HoDoKu's level; they stay
+   chosen by technique.
 
