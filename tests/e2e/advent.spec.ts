@@ -295,7 +295,7 @@ test.describe('the advent calendar', () => {
       // in among them: the count grows, the time is in, and nothing says where it stands
       await expect(win.locator('.daily-stats .solve-record')).toHaveText(said);
       await expect(win.getByText('🌍 Your time is in', { exact: true })).toBeVisible();
-      const note = win.getByText('A rounded median shows once ten times are in. No single time is shown, yours included');
+      const note = win.getByText('A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included');
       if (median) await expect(note).toHaveCount(0);
       else await expect(note).toBeVisible();
       await expect(win).not.toContainText(/fastest|faster than|tied|place|\d+%|\d+:\d\d (?:median|today)/i);

@@ -142,7 +142,7 @@ const ui: Dictionary = {
   "{count} unassisted solves so far": "bisher {count} Lösungen ohne Hilfe",
   "{count} unassisted solves so far, median about {minutes} min": "bisher {count} Lösungen ohne Hilfe, Median etwa {minutes} Min.",
   "Your time is in": "Deine Zeit ist eingegangen",
-  "A rounded median shows once ten times are in. No single time is shown, yours included": "Sobald zehn Zeiten eingegangen sind, wird ein gerundeter Median angezeigt. Keine einzelne Zeit wird gezeigt, auch deine nicht",
+  "A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included": "Sobald zehn Zeiten eingegangen sind, wird ein gerundeter Median angezeigt. Die Zahlen des Tages zeigen nie eine einzelne Zeit, auch deine nicht",
   "Send my time": "Meine Zeit senden",
   "This daily is closed for new times": "Für dieses Sudoku des Tages werden keine neuen Zeiten mehr angenommen",
   "Only unassisted solves are counted in everyone’s times": "In die Zeiten aller zählen nur Spiele, die ohne Hilfe gelöst wurden",

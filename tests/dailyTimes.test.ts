@@ -103,7 +103,7 @@ describe('what the win screen says of the day’s times', () => {
     for (const lang of ['nb', 'es', 'de', 'fr'] as const)
       for (const key of [
         'Your time is in',
-        'A rounded median shows once ten times are in. No single time is shown, yours included',
+        'A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included',
         'Send my time',
         'Nobody has sent in a time for this door yet',
         'Nobody has sent in a time for this daily yet'
@@ -114,6 +114,11 @@ describe('what the win screen says of the day’s times', () => {
     // the words of a place, a tie or a share beaten are gone from every table
     for (const table of [nb.ui, es.ui, de.ui, fr.ui])
       for (const key of Object.keys(table)) expect(key).not.toMatch(/fastest of|faster than \{pct\}|tied for|count as a tie|and compare|where a daily time stands/);
+    // the note under the player's own time says it is the day's numbers that show no single time, not the screen
+    const NOTE = 'A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included';
+    const numbers = { nb: 'Dagens tall viser aldri én enkelt tid', es: 'Las cifras del día nunca muestran', de: 'Die Zahlen des Tages zeigen nie', fr: 'Les chiffres du jour ne montrent jamais' };
+    for (const [lang, words] of Object.entries(numbers)) expect(T[lang as keyof typeof numbers](NOTE), lang).toContain(words);
+    for (const table of [nb.ui, es.ui, de.ui, fr.ui]) expect(Object.keys(table)).not.toContain('A rounded median shows once ten times are in. No single time is shown, yours included');
   });
 });
 

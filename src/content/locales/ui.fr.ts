@@ -142,7 +142,7 @@ const ui: Dictionary = {
   "{count} unassisted solves so far": "{count} résolutions sans aide jusqu’ici",
   "{count} unassisted solves so far, median about {minutes} min": "{count} résolutions sans aide jusqu’ici, médiane d’environ {minutes} min",
   "Your time is in": "Votre temps est enregistré",
-  "A rounded median shows once ten times are in. No single time is shown, yours included": "Une médiane arrondie s’affiche dès que dix temps sont enregistrés. Aucun temps n’est montré, pas même le vôtre",
+  "A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included": "Une médiane arrondie s’affiche dès que dix temps sont enregistrés. Les chiffres du jour ne montrent jamais un temps isolé, pas même le vôtre",
   "Send my time": "Envoyer mon temps",
   "This daily is closed for new times": "Cette grille du jour n’accepte plus de nouveaux temps",
   "Only unassisted solves are counted in everyone’s times": "Seules les résolutions sans aide comptent dans les temps de tous",

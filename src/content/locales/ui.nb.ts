@@ -145,7 +145,7 @@ const ui: Dictionary = {
   "{count} unassisted solves so far": "{count} løsninger uten hjelp så langt",
   "{count} unassisted solves so far, median about {minutes} min": "{count} løsninger uten hjelp så langt, median omtrent {minutes} min",
   "Your time is in": "Tiden din er sendt inn",
-  "A rounded median shows once ten times are in. No single time is shown, yours included": "En avrundet median vises når ti tider er sendt inn. Ingen enkelttid vises, heller ikke din",
+  "A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included": "En avrundet median vises når ti tider er sendt inn. Dagens tall viser aldri én enkelt tid, heller ikke din",
   "Send my time": "Send inn tiden min",
   "This daily is closed for new times": "Dagens oppgave for denne dagen tar ikke imot flere tider",
   "Only unassisted solves are counted in everyone’s times": "Bare de som løser uten hjelp, telles med i alles tider",

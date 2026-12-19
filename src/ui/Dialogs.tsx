@@ -2379,7 +2379,7 @@ export function VictoryDialog({
                 )}
                 <p className="solve-clean">🌍 {t('Your time is in')}</p>
                 {stats && stats.count < PUBLIC_FROM && (
-                  <p className="dialog-note">{t('A rounded median shows once ten times are in. No single time is shown, yours included')}</p>
+                  <p className="dialog-note">{t('A rounded median shows once ten times are in. The day’s numbers never show a single time, yours included')}</p>
                 )}
                 {/* one tap of consent, then automatic: off until the player
                     turns it on, here or in Settings (src/state/settings.ts);
