@@ -430,7 +430,7 @@ function PracticeCoach({ ready, hidden }: { ready: boolean; hidden: boolean }) {
   };
   return (
     <button type="button" className={`practice-coach quiet${hidden ? ' gone' : ''}`} disabled={hidden} onClick={show} aria-expanded={open}>
-      {open ? t('Close') : ready ? t('Show me||reveal the practice technique') : t('Hint')}
+      {open ? t('Close') : ready ? t('Show me||reveal the practice technique') : t('Hint for this move')}
     </button>
   );
 }
@@ -448,8 +448,8 @@ function usePracticeGoal(compact: boolean) {
   // needn't match the one the player sees first.
   if (!jumped && mixedLoop(step.tech))
     return t('Place one digit or remove one candidate');
-  if (step.placements.length) return jumped ? t('Place one digit') : t('When possible, place one digit');
-  return !jumped ? t('When possible, remove one candidate')
+  if (step.placements.length) return jumped ? t('Place one digit') : t('Play until you can place a digit with this technique');
+  return !jumped ? t('Play until you can remove a candidate with this technique')
     : buildable(step) ? t('Remove one candidate or build the chain') : t('Remove one candidate');
 }
 
@@ -461,8 +461,8 @@ function PracticeMarkHelp() {
   return (
     <details className="practice-mark-help">
       <summary>{t('How do removals count?')}</summary>
-      <p>{t('Use “{auto}” or “{fill}” with no cells selected to get a full list. Both count as help. Removing a note alone doesn’t count.',
-        { auto: t('Auto candidates'), fill: t('Fill once') })}</p>
+      <p>{t('Open {assist}. Use “{auto}” or deselect all cells and use “{fill}”. Both count as help. Removing a note alone doesn’t count.',
+        { assist: t('Assist'), auto: t('Auto candidates'), fill: t('Fill once') })}</p>
     </details>
   );
 }
@@ -514,6 +514,12 @@ function PracticeState({ standing, finds, className = 'practice-state' }: { stan
   const t = useT();
   const found = standing === 'found';
   const goal = usePracticeGoal(className === 'practice-top');
+  // Auto accepts either pencil mode. Give one concrete path on screen.
+  // With manual lists the layer depends on where the player wrote the mark.
+  const showInput = useGame(s => s.autoCandidates && !!s.info?.opening &&
+    !!s.practiceTarget?.eliminations.length && !buildable(s.practiceTarget));
+  const input = className === 'practice-state' && showInput ? t('Cell → {corner} → digit', { corner: t('Corner') }) : '';
+  const reserved = input ? goal + '\n' + input : goal;
   // a game found before its finds were kept shows the mark alone
   const n = Math.max(1, finds);
   // the count the bar was first drawn with, which takes no pulse; none
@@ -522,16 +528,16 @@ function PracticeState({ standing, finds, className = 'practice-state' }: { stan
   if (!found) drawn.current = 0;
   if (!found)
     return (
-      <span className={className} data-goal={standing === 'goal' ? undefined : goal}>
+      <span className={className} data-goal={standing === 'goal' && !input ? undefined : reserved}>
         <span>{standing === 'hint'
           ? t('a hint played it||a practice puzzle whose technique a hint has played')
           : standing === 'over'
             ? t('not found||a practice puzzle solved without its technique')
-            : goal}</span>
+            : <>{goal}{input && <small className="practice-input">{input}</small>}</>}</span>
       </span>
     );
   return (
-    <span className={className} data-goal={goal}>
+    <span className={className} data-goal={reserved}>
       <span className="practice-outcome">
         <span className="practice-found" aria-hidden="true">
           {t('found||the technique being practised')}
@@ -1027,6 +1033,13 @@ export default function App() {
     };
   }, [playing]);
 
+  // On a short screen Next puzzle can be pressed well below row one.
+  // Reveal the new grid without moving the page on a find or a redraw.
+  const layout = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (info?.practiceTech && layout.current) layout.current.scrollTop = 0;
+  }, [info?.practiceTech, info?.puzzle]);
+
   // toasts fade a few seconds after they can be seen: one that came while
   // the page was hidden waits until it is shown. Each notice is timed from
   // when it came (noticeId), the same words said again too
@@ -1513,6 +1526,7 @@ export default function App() {
         </header>
 
         <main
+          ref={layout}
           className="layout"
           onTouchEnd={(e) => {
             // Pointerup can solve the board before the browser synthesizes
@@ -1656,7 +1670,7 @@ export default function App() {
                     onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}
                   >
                     <span className="practice-next">{t('Next puzzle (N)')}</span>
-                    <span className="practice-next-short">{t('Next||another practice puzzle')}</span>
+                    <span className="practice-next-short">{t('Next puzzle||another practice puzzle')}</span>
                   </button>
                 </div>
                 {practiceStanding === 'goal' && !chain && !joinedHint && <PracticeMarkHelp key={`marks-${info.puzzle}`} />}
@@ -1746,7 +1760,12 @@ export default function App() {
                         <li key={p.cell}>
                           <span>{proofText(p, t)}</span>
                           {(p.conflict !== null || p.steps.length > 0) && (
-                            <button className="ghost" onClick={() => showProof(k)}>
+                            <button className="ghost" onClick={() => {
+                              // A proof has its own drawing and Apply action. A conflict
+                              // only posts a notice, so it can leave the chain intact.
+                              if (chain && p.conflict === null) useGame.getState().endChain();
+                              showProof(k);
+                            }}>
                               {t('Show me')}
                             </button>
                           )}
@@ -1856,7 +1875,7 @@ export default function App() {
                 }
               }}
               onScan={
-                info && !custom
+                info && !custom && !chain
                   ? (tech) => {
                       setScanFor(tech);
                       setDialog('scan');

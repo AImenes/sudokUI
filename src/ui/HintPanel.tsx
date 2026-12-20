@@ -175,7 +175,7 @@ function reliesLine(t: Translator, cds: readonly CellDigit[]): string | null {
     : t('This step relies on candidates already removed from your board: {list}.', { list });
 }
 
-// For a practice chain the count and Done take the places of Show me
+// For a practice chain the count and Close take the places of Show me
 // and Build. A standalone chain keeps both in the trainer's header.
 export function ChainCount({ n }: { n: number }) {
   const t = useT();
@@ -185,7 +185,7 @@ export function ChainCount({ n }: { n: number }) {
 export function EndChain() {
   const t = useT();
   const endChain = useGame(s => s.endChain);
-  return <button className="chain-done quiet" onClick={endChain} title={t('Leave the trainer (Escape)')}>{t('Done')}</button>;
+  return <button className="chain-done quiet" onClick={endChain} title={t('Leave the trainer (Escape)')}>{t('Close')}</button>;
 }
 
 /** the chain trainer's panel: what each tap did, what the chain proves */
@@ -249,6 +249,28 @@ export function ChainPanel({ joined = false }: { joined?: boolean }) {
       </div>}
       <div className="hint-body">
         <p className="chain-note"><HintText>{note ?? ''}</HintText></p>
+        <div className="hint-actions">
+          {elims.length > 0 && (
+            <button onClick={chainApply}>{t('Apply: remove {n}', { n: elims.length })}</button>
+          )}
+          {n > 0 && !chain.closed && (
+            <button className="ghost" onClick={chainToggleSuggest} title={t('Mark every candidate linked to the last one')}>
+              {chainSuggest ? t('Hide links') : t('Show links')}
+            </button>
+          )}
+          {chain.links.length > 0 && frames.length > 1 && (
+            <button className="ghost" onClick={walking ? revealHint : () => walkHint()}
+              title={walking ? undefined : t('Read your chain one link at a time (← and →)')}>
+              {walking ? t('Show all') : t('Walk through it')}
+            </button>
+          )}
+          <button className="ghost" onClick={chainUndo} disabled={!n} title={t('Take the last candidate off (Backspace)')}>
+            {t('Undo last')}
+          </button>
+          <button className="ghost" onClick={chainClear} disabled={!n}>
+            {t('Clear||the chain')}
+          </button>
+        </div>
         {frame ? (
           <div className="hint-walk" aria-live="polite">
             <div className="hint-walk-nav">
@@ -291,28 +313,6 @@ export function ChainPanel({ joined = false }: { joined?: boolean }) {
             )}
           </ul>
         )}
-        <div className="hint-actions">
-          {elims.length > 0 && (
-            <button onClick={chainApply}>{t('Apply: remove {n}', { n: elims.length })}</button>
-          )}
-          {n > 0 && !chain.closed && (
-            <button className="ghost" onClick={chainToggleSuggest} title={t('Mark every candidate linked to the last one')}>
-              {chainSuggest ? t('Hide links') : t('Show links')}
-            </button>
-          )}
-          {chain.links.length > 0 && frames.length > 1 && (
-            <button className="ghost" onClick={walking ? revealHint : () => walkHint()}
-              title={walking ? undefined : t('Read your chain one link at a time (← and →)')}>
-              {walking ? t('Show all') : t('Walk through it')}
-            </button>
-          )}
-          <button className="ghost" onClick={chainUndo} disabled={!n} title={t('Take the last candidate off (Backspace)')}>
-            {t('Undo last')}
-          </button>
-          <button className="ghost" onClick={chainClear} disabled={!n}>
-            {t('Clear||the chain')}
-          </button>
-        </div>
       </div>
     </div>
   );
@@ -438,6 +438,20 @@ export function HintPanel({
   const swatch = (role: Role) =>
     `swatch-${role}${legend.onValue.has(role) ? ' on-value' : legend.onBand.has(role) ? ' on-band' : ''}`;
 
+  // While practising, keep the walkthrough within reach under the board.
+  // In ordinary play, read the explanation before deciding to apply it.
+  const actions = (
+    <div className="hint-actions">
+      {frames.length > 1 && (
+        <button className="ghost" onClick={walking ? revealHint : () => walkHint()}
+          title={walking ? t('Show the whole drawing and the explanation') : t('Reveal the drawing one idea at a time (← and → step through it)')}>
+          {walking ? t('Show all') : t('Walk through it')}
+        </button>
+      )}
+      <button onClick={applyHint}>{t('Apply step')}</button>
+    </div>
+  );
+
   // shown only beside the hint it was found for
   const also = hintAlso && hintAlso.for === hint ? hintAlso.step : null;
 
@@ -478,6 +492,7 @@ export function HintPanel({
         </div>
       ) : (
         <div className="hint-body">
+          {joined && actions}
           {frame ? (
             <div className="hint-walk" aria-live="polite">
               <div className="hint-walk-nav">
@@ -639,15 +654,7 @@ export function HintPanel({
               )}
             </ul>
           )}
-          <div className="hint-actions">
-            {frames.length > 1 && (
-              <button className="ghost" onClick={walking ? revealHint : () => walkHint()}
-                title={walking ? t('Show the whole drawing and the explanation') : t('Reveal the drawing one idea at a time (← and → step through it)')}>
-                {walking ? t('Show all') : t('Walk through it')}
-              </button>
-            )}
-            <button onClick={applyHint}>{t('Apply step')}</button>
-          </div>
+          {!joined && actions}
           <div className="hint-tools">
             <button
               aria-label={copied ? t('Copied') : t('Copy step')}

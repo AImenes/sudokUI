@@ -290,7 +290,7 @@ describe('Hide marks and the game', () => {
   });
 
   it('the chain trainer is played on the candidates: opening it shows them, and while it is open the eye hides nothing and says why', () => {
-    const NOTICE = 'The chain trainer is open: a chain is built on the candidates, so they stay on the board until you press Done.';
+    const NOTICE = 'Candidates stay visible while you build a chain. Close the trainer to hide them.';
     // the eye and E press this: on and off, with nothing said
     g().toggleHideMarks();
     expect(hidden()).toBe(true);

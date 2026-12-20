@@ -113,7 +113,7 @@ const cloneCells = (cells: CellState[]): CellState[] =>
  *  explicit exclusions (left in, for the candidates the placed digits
  *  alone allow). With auto candidates off, the only exclusions left are
  *  eliminations the app applied and checked against the solution (an
- *  applied hint or chain) and strikes the chain trainer's Done keeps,
+ *  applied hint or chain) and strikes the chain trainer's Close keeps,
  *  never a true digit: switching auto off clears the strikes, in every
  *  cell, so nothing the board does not show can steer a hint, a fill or a
  *  check. */
@@ -275,7 +275,7 @@ function showMarks(): void {
   if (settings.hideMarks) settings.set({ hideMarks: false });
 }
 
-/** the chain trainer's switch to auto candidates, which Done undoes
+/** the chain trainer's switch to auto candidates, which Close undoes
  *  (startChain, endChain): each cell's exclusions from before it opened,
  *  and right after (the handover's strikes) */
 export interface ChainHandover {
@@ -289,7 +289,7 @@ export interface ChainHandover {
  * handover), so Undo and Redo put back the view with the marks: Ctrl+Z after
  * Auto off turns Auto on again, after a whole-board Fill the marks are notes
  * again if they were, and a step taken while the trainer had switched auto
- * on still has Done switch it off.
+ * on still has Close switch it off.
  */
 export interface Snapshot {
   cells: CellState[];
@@ -361,15 +361,42 @@ const winClock = (s: GameStore) => ({
   ...(s.solved ? { untimed: !!s.solvedUntimed } : {})
 });
 
-/** the chain trainer runs on auto candidates: an Undo, a Redo or a jump
- *  back that leaves them off closes it, with no handover left for Done,
- *  and the board stays as the step says. One that keeps them on keeps it
- *  open, with the step's handover (none if auto was the player's then);
- *  with the trainer closed there is none */
-const trainerAfter = (open: boolean, x: Snapshot) =>
-  open && !x.auto
-    ? { chain: null, chainNote: '', chainGoal: null, chainHandover: null }
-    : { chainHandover: open ? x.handover : null };
+// The endpoints can both survive an edit while their link stops being
+// strong. Replay only the open trainer's links, never crediting a move.
+// A valid drawing follows the new board. A broken one cannot be applied.
+function afterEdit(s: GameStore, cells: CellState[]) {
+  const hidden = { hint: null, hintStage: 'hidden' as const };
+  if (!s.chain) return hidden;
+  const reset = { ...hidden, chain: EMPTY_CHAIN, chainNote: translator()(CHAIN_INTRO) };
+  if (!s.chain.nodes.length) return reset;
+  const g = engineGrid(cells);
+  let chain = EMPTY_CHAIN;
+  let chainNote = '';
+  for (const node of s.chain.nodes) {
+    const link = extend(g, chain, node);
+    if (!link.ok) return reset;
+    chain = link.chain;
+    chainNote = link.message;
+  }
+  if (!chain.links.length && !s.chainSuggest) return { ...hidden, chain, chainNote };
+  return {
+    chain, chainNote,
+    hint: chainStep(g, chain, { suggest: s.chainSuggest, goal: s.chainGoal ?? undefined }),
+    hintStage: 'full' as const, walkIndex: 0
+  };
+}
+
+// Undo past the trainer's switch to auto closes it. When it stays
+// open, recover the handover from the same snapshot as the candidates.
+function trainerAfter(s: GameStore, x: Snapshot) {
+  if (s.chain && !x.auto)
+    return { chain: null, chainNote: '', chainGoal: null, chainHandover: null, hint: null, hintStage: 'hidden' as const };
+  return { ...afterEdit(s, x.cells), chainHandover: s.chain ? x.handover : null };
+}
+
+function removesTrueDigit(solution: string, removals: CellDigit[]) {
+  return removals.some(e => Number(solution[e.cell]) === e.digit);
+}
 
 /** the player's answer to the mark question holds for the whole puzzle: the
  *  steps taken before it was asked read the marks the same way, so Undo
@@ -395,7 +422,7 @@ function dropHiddenSlips(cells: CellState[], solution: string): CellState[] {
 }
 
 /**
- * The chain trainer closes on the auto candidates it switched on (Done, or
+ * The chain trainer closes on the auto candidates it switched on (Close, or
  * a reload while it was open): they go off again, and what comes back is
  * read from the board as it is now, not from a list kept of what was
  * applied. Each empty cell keeps the player's own marks, hidden meanwhile
@@ -651,7 +678,7 @@ export interface Proof {
 const MULTI_ON = msg('Multi-select on: tap cells to add or remove them, drag to paint. The same again, or Escape, turns it off');
 
 /** what the eye (or E) says while the chain trainer is open, where it hides nothing (toggleHideMarks) */
-const HIDE_UNDER_CHAIN = msg('The chain trainer is open: a chain is built on the candidates, so they stay on the board until you press Done.');
+const HIDE_UNDER_CHAIN = msg('Candidates stay visible while you build a chain. Close the trainer to hide them.');
 
 /** the chain trainer's opening note; translated where it is shown: t(CHAIN_INTRO) */
 const CHAIN_INTRO = msg(
@@ -1214,13 +1241,13 @@ interface GameStore {
   /** candidates the chain should remove (practice), and whether the board marks where to go next */
   chainGoal: CellDigit[] | null;
   chainSuggest: boolean;
-  /** the trainer switched auto candidates on, and Done switches them off
+  /** the trainer switched auto candidates on, and Close switches them off
    *  again (startChain, endChain): each cell's exclusions from before it
-   *  opened, and right after (the handover's strikes), against which Done
+   *  opened, and right after (the handover's strikes), against which Close
    *  reads what was struck while it was open. Null when auto was on
    *  already, or the player has switched it since, and whenever the
    *  trainer is closed. Each history step keeps it (Snapshot), and the
-   *  save too, so a reload closes the trainer as Done does */
+   *  save too, so a reload closes the trainer as Close does */
   chainHandover: ChainHandover | null;
   startGame: (puzzle: string, score: number, level: Level, practiceTech?: Tech | null, dailyKey?: string, generation?: GenerationTiming) => void;
   /**
@@ -1754,7 +1781,7 @@ export const useGame = create<GameStore>()(
           // the chain trainer belongs to the puzzle it was opened on: its
           // goal and its taps mean nothing on another (or on this one
           // started again). The board marking the way stays the player's
-          // preference, as Done keeps it
+          // preference, as Close keeps it
           chain: null,
           chainNote: '',
           chainGoal: null,
@@ -1887,7 +1914,7 @@ export const useGame = create<GameStore>()(
       hideSetAside: () => set((s) => (s.setAside ? { setAside: { ...s.setAside, hidden: true } } : {})),
 
       startCustomEntry: () => {
-        // the chain trainer closes first, as Done closes it: a tap on the
+        // the chain trainer closes first, as Close closes it: a tap on the
         // entry board selects a cell for a given, and the game comes back
         // on Cancel as the trainer would have left it
         if (get().chain) get().endChain();
@@ -2136,6 +2163,7 @@ export const useGame = create<GameStore>()(
       numberKey: (digit, via) => {
         const s = get();
         if (s.won || s.paused) return;
+        if (s.chain && (s.tempMode ?? s.mode) !== 'color') return s.chainKey(digit);
         if (s.armedDigit !== null) {
           set({ armedDigit: s.armedDigit === digit ? null : digit });
           return;
@@ -2295,8 +2323,7 @@ export const useGame = create<GameStore>()(
           history,
           future: [],
           won,
-          hint: null,
-          hintStage: 'hidden',
+          ...afterEdit(s, cells),
           errors: [],
           ...(found ? withFind(s, findOf(s.practiceTarget!)) : {}),
           ...(won ? winClock(get()) : {})
@@ -2388,8 +2415,7 @@ export const useGame = create<GameStore>()(
           cells,
           history: [...s.history, snap(s)],
           future: [],
-          hint: null,
-          hintStage: 'hidden',
+          ...afterEdit(s, cells),
           errors: []
         });
       },
@@ -2432,8 +2458,7 @@ export const useGame = create<GameStore>()(
           cells,
           history: [...s.history, snap(s)],
           future: [],
-          hint: null,
-          hintStage: 'hidden',
+          ...afterEdit(s, cells),
           errors: []
         });
       },
@@ -2454,7 +2479,7 @@ export const useGame = create<GameStore>()(
         const across = stepAcross(s, prev);
         set({
           ...restore(prev),
-          ...trainerAfter(!!s.chain, prev),
+          ...trainerAfter(s, prev),
           ...across.flag,
           history: s.history.slice(0, -1),
           future: [across.mine, ...s.future],
@@ -2463,8 +2488,6 @@ export const useGame = create<GameStore>()(
           // comes back to play, the clock going on from the winning time
           ...(s.won ? { paused: false, startedAt: Date.now() } : {}),
           ...(won ? winClock(get()) : {}),
-          hint: null,
-          hintStage: 'hidden',
           errors: []
         });
         if (won) recordWin(get());
@@ -2480,12 +2503,10 @@ export const useGame = create<GameStore>()(
         const across = stepAcross(s, next);
         set({
           ...restore(next),
-          ...trainerAfter(!!s.chain, next),
+          ...trainerAfter(s, next),
           ...across.flag,
           future: rest,
           history: [...s.history, across.mine],
-          hint: null,
-          hintStage: 'hidden',
           errors: [],
           won,
           // off the solved board (Redo of a Steps jump made on it), as
@@ -2563,23 +2584,6 @@ export const useGame = create<GameStore>()(
             if (!materialized) delete cell.practiceStrikes;
           }
         }
-        // a hint shown was found and drawn for the candidates the board
-        // showed before; the board now shows others. The chain trainer's
-        // drawing is the player's own chain: it stays while every node is
-        // still a candidate (switching auto off changes none of them),
-        // drawn anew over the candidates as they now are, and starts over
-        // if one has gone
-        const g = engineGrid(cells);
-        const chainHolds = !!s.chain && s.chain.nodes.every((n) => !g.values[n.cell] && (g.cands[n.cell] & bit(n.digit)) !== 0);
-        // (drawn by the trainer's own rule, as chainTap draws it)
-        const drawn = !!s.chain && (s.chain.links.length > 0 || (s.chainSuggest && s.chain.nodes.length > 0));
-        const shown = !s.chain
-          ? { hint: null, hintStage: 'hidden' as const }
-          : chainHolds && drawn
-            ? { hint: chainStep(g, s.chain, { suggest: s.chainSuggest, goal: s.chainGoal ?? undefined }), hintStage: s.hintStage === 'walk' ? ('walk' as const) : ('full' as const) }
-            : chainHolds
-              ? { hint: null, hintStage: 'hidden' as const }
-              : { chain: EMPTY_CHAIN, chainNote: t(CHAIN_INTRO), hint: null, hintStage: 'hidden' as const };
         // candidates switched on are there to be seen, and so are the marks
         // they were written into on the way out: Hide marks goes off
         if (!s.autoCandidates || materialized) showMarks();
@@ -2594,9 +2598,9 @@ export const useGame = create<GameStore>()(
           // marks the machine just wrote ARE the remaining candidates — the
           // contract question answers itself
           ...(materialized ? { markContract: 'exhaustive' as MarkContract } : {}),
-          // the player has switched auto themselves: Done leaves it as it is
+          // the player has switched auto themselves: Close leaves it as it is
           chainHandover: null,
-          ...shown,
+          ...afterEdit(s, cells),
           notice
         });
       },
@@ -3072,14 +3076,12 @@ export const useGame = create<GameStore>()(
         const t = translator();
         set({
           ...restore(s.history[s.revertIndex]),
-          ...trainerAfter(!!s.chain, s.history[s.revertIndex]),
+          ...trainerAfter(s, s.history[s.revertIndex]),
           history: [...s.history, snap(s)],
           future: [],
           errors: [],
           revertIndex: null,
           proofs: [],
-          hint: null,
-          hintStage: 'hidden',
           notice: t('Back to the last correct position (Ctrl+Z restores your entries)')
         });
       },
@@ -3095,14 +3097,14 @@ export const useGame = create<GameStore>()(
         // the engine checks every link, and the trainer taps candidates, so
         // they must be on the board: switched on here through the Auto
         // button's own handover (the eliminations in the player's lists
-        // kept, one step for Ctrl+Z), and off again at Done
+        // kept, one step for Ctrl+Z), and off again at Close
         const handover = !s.autoCandidates;
         const cells = handover ? cloneCells(s.cells) : s.cells;
         const notice = handover ? autoOn(cells, s.markContract) : null;
         // and seen: the trainer is played on them, so Hide marks goes off
         showMarks();
         // pressed again while the trainer is open, on the auto candidates
-        // it switched on: the handover stands, and Done still switches them off
+        // it switched on: the handover stands, and Close still switches them off
         set({
           chain: EMPTY_CHAIN,
           chainGoal: goal?.length ? goal : null,
@@ -3128,7 +3130,7 @@ export const useGame = create<GameStore>()(
       },
 
       /**
-       * Done: the trainer closes. When it switched auto candidates on, they
+       * Close: the trainer closes. When it switched auto candidates on, they
        * go off again, with the marks read from the board as it is now
        * (handBack). One step for Ctrl+Z.
        */
@@ -3163,7 +3165,11 @@ export const useGame = create<GameStore>()(
         // practice: the goal is met once the chain removes one of its candidates
         const removed = r.ok ? conclusions(g, r.chain) : [];
         // (the goal is the prepared step's removal: one find with that step's own move)
-        const met = !!s.chainGoal && !s.solved && !targetFound(s) && s.chainGoal.some((c) => removed.some((e) => e.cell === c.cell && e.digit === c.digit));
+        // The same test guards Apply. A mistaken earlier strike can
+        // produce a chain that hits the goal and a true digit together.
+        const met = !!s.chainGoal && !!s.info && !s.solved && !targetFound(s) &&
+          s.chainGoal.some(c => removed.some(e => e.cell === c.cell && e.digit === c.digit)) &&
+          !removesTrueDigit(s.info.solution, removed);
         const t = translator();
         set({
           chain: r.chain,
@@ -3215,13 +3221,13 @@ export const useGame = create<GameStore>()(
         // sound by construction, from the candidates on the board; a true
         // candidate struck out earlier could still mislead it, so never let
         // a chain damage the board
-        if (elims.some((e) => Number(s.info!.solution[e.cell]) === e.digit)) {
+        if (removesTrueDigit(s.info.solution, elims)) {
           set({ chainNote: t('This chain would remove a true digit, so a candidate on the board is wrong. Run Check to find it.') });
           return;
         }
         const cells = cloneCells(s.cells);
         if (s.info.practiceTech && !s.solved) practiceStrikes(cells, g, elims);
-        // struck, and so kept when Done switches auto candidates off again
+        // struck, and so kept when Close switches auto candidates off again
         // while they are still struck (endChain reads the board)
         for (const { cell, digit } of elims) {
           cells[cell].excluded |= bit(digit);
@@ -3234,12 +3240,12 @@ export const useGame = create<GameStore>()(
           future: [],
           errors: [],
           chain: EMPTY_CHAIN,
-          // {button}: the trainer's Done button, by its own label
+          // {button}: the trainer's Close button, by its own label
           chainNote: t(
             elims.length > 1
               ? 'Applied: your chain removed {n} candidates. Build another, or {button}.'
               : 'Applied: your chain removed {n} candidate. Build another, or {button}.',
-            { n: elims.length, button: t('Done') }
+            { n: elims.length, button: t('Close') }
           ),
           hint: null,
           hintStage: 'hidden'
@@ -3301,6 +3307,9 @@ export const useGame = create<GameStore>()(
           errors: [],
           revertIndex: null,
           proofs: [],
+          // A proof may change both digits and candidates. Keep the
+          // mark handover, but retire the old chain before showing it.
+          ...(s.chain ? { chain: EMPTY_CHAIN, chainNote: t(CHAIN_INTRO) } : {}),
           hint: last,
           // found when Check ran, from the digits alone (less what the
           // steps played to it removed), under the setting of that moment
@@ -3321,7 +3330,7 @@ export const useGame = create<GameStore>()(
           autoCandidates,
           // a proof shown while the chain trainer is open keeps the trainer's
           // handover when auto was already on (the trainer switched it on),
-          // so Done still gives the player's marks back
+          // so Close still gives the player's marks back
           chainHandover: s.autoCandidates ? s.chainHandover : null,
           notice: path.length
             ? path.length > 1
@@ -3481,7 +3490,8 @@ export const useGame = create<GameStore>()(
       },
 
       showStep: (step) => {
-        if (resting(get())) return;
+        // The trainer owns the drawing and its Apply action until closed.
+        if (get().chain || resting(get())) return;
         const { useUniqueness, hintTechniques } = useSettings.getState();
         set({
           hint: step,
@@ -3541,7 +3551,7 @@ export const useGame = create<GameStore>()(
           // already recorded changes nothing of it (winClock)
           ...(s.solved ? {} : { untimed: true }),
           autoCandidates: true,
-          // a board set anew: Done leaves auto candidates on
+          // a board set anew: Close leaves auto candidates on
           chainHandover: null,
           won: false,
           // off a solved board, as Undo: back to play, the clock going on
@@ -3573,7 +3583,7 @@ export const useGame = create<GameStore>()(
       // page does too. A game not yet played on only stands still while
       // away, and runs on when shown again: a shared position or a
       // fast-forwarded practice nobody touched among them, and a board whose
-      // only change is the chain trainer's own auto candidates, which Done
+      // only change is the chain trainer's own auto candidates, which Close
       // and a reload take off again (doneBoard)
       setAway: (away) => {
         const s = get();
@@ -3628,7 +3638,7 @@ export const useGame = create<GameStore>()(
         // the declared meaning of the marks survives a reload with them
         markContract: s.markContract,
         // the chain trainer is not kept, but the auto candidates it switched
-        // on are: its handover lets a reload switch them off as Done would
+        // on are: its handover lets a reload switch them off as Close would
         chainHandover: s.chainHandover,
         practiceTarget: s.practiceTarget,
         practiceFound: s.practiceFound,
@@ -3672,7 +3682,7 @@ export const useGame = create<GameStore>()(
           const g = state.custom && state.customBackup ? state.customBackup : state;
           state.counted = !!g.info && !useSettings.getState().dontCount && playedOn(g);
           // then the save as a page reading it takes it in: solved and its
-          // time for an old save, the chain trainer closed as Done closes
+          // time for an old save, the chain trainer closed as Close closes
           // it (after the count above, which its auto candidates were part
           // of), no struck true digit the board cannot show (asRead)
           Object.assign(state, readFields(state));
@@ -3927,7 +3937,7 @@ export type SavedGame = Pick<
 function readFields(s: SavedGame): Pick<SavedGame, 'paused' | 'solved' | 'solvedMs' | 'solvedAssisted' | 'solvedAuto' | 'solvedUntimed' | 'cells' | 'autoCandidates' | 'chainHandover'> {
   const won = !!s.won;
   // the chain trainer, open when the page went, does not come back: it
-  // closes as Done closes it, so the auto candidates it switched on go off
+  // closes as Close closes it, so the auto candidates it switched on go off
   // with the player's marks back. A save from before the handover was kept
   // has none, and keeps auto as it was
   const board = doneBoard(s);
@@ -3954,7 +3964,7 @@ function readFields(s: SavedGame): Pick<SavedGame, 'paused' | 'solved' | 'solved
 /**
  * A game's save as a page that reads it takes it in (onRehydrateStorage):
  * a won game stopped, a solve's time and help for a save from before they
- * were kept, the chain trainer open when it was written closed as Done
+ * were kept, the chain trainer open when it was written closed as Close
  * closes it (its auto candidates off again, the player's marks back), and
  * no struck true digit the board cannot show. A page that takes the play
  * back reads its own last write and the save this way (src/main.tsx,
@@ -3966,13 +3976,13 @@ export function asRead<T extends SavedGame>(s: T): T {
   return { ...s, ...readFields(s) };
 }
 
-/** the board as Done (and a reload) would leave it with the chain trainer open: the auto candidates it switched on off again, the player's marks back (handBack) */
+/** the board as Close (and a reload) would leave it with the chain trainer open: the auto candidates it switched on off again, the player's marks back (handBack) */
 function doneBoard(s: Pick<GameStore, 'info' | 'cells' | 'autoCandidates' | 'chainHandover' | 'markContract'>): { cells: CellState[]; autoCandidates: boolean } {
   const handover = s.chainHandover && s.autoCandidates && s.info ? s.chainHandover : null;
   return handover ? { cells: handBack(s.cells, handover, s.info!.solution, s.markContract), autoCandidates: false } : { cells: s.cells, autoCandidates: s.autoCandidates };
 }
 
-/** the game on the board, as the set-aside slot keeps it: with the chain trainer open, as Done (and a reload) would leave it */
+/** the game on the board, as the set-aside slot keeps it: with the chain trainer open, as Close (and a reload) would leave it */
 function asideOf(s: GameStore): SetAside {
   const done = doneBoard(s);
   return {

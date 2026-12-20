@@ -1125,7 +1125,7 @@ test.describe('the chain trainer', () => {
     // nothing went onto the board
     await expect(status).toContainText('Row 1, column 1: empty, candidates 4 5.');
     await page.keyboard.press('Shift+Tab');
-    const done = panel.getByRole('button', { name: 'Done' });
+    const done = panel.getByRole('button', { name: 'Close' });
     for (let i = 0; i < 10 && !(await done.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
     await expect(panel).toHaveCount(0);
@@ -1148,7 +1148,7 @@ test.describe('the chain trainer', () => {
     await page.keyboard.press('Enter');
     await expect(panel).toBeFocused();
     // In a drill Done takes Build's place beside Next.
-    await page.locator('.practice-bar').getByRole('button', { name: 'Done' }).focus();
+    await page.locator('.practice-bar').getByRole('button', { name: 'Close' }).focus();
     await page.keyboard.press('Enter');
     await expect(panel).toHaveCount(0);
     await expect(build).toBeFocused();

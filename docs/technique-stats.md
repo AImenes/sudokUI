@@ -334,6 +334,16 @@ the technique's name, which opens its guide, then its state:
 | Found | ✓ found | ✓ funnet | ✓ encontrado | filled |
 | Found more than once | ✓ found ×2 | ✓ funnet ×2 | ✓ encontrado ×2 | filled |
 
+With automatic candidates, a prepared elimination shows one input sequence,
+“Cell → Corner → digit”. Centre works too. A chain exercise offers a second
+route through the trainer. With manual candidates, remove the digit from
+the layer where it is written. The expandable instructions explain how to
+get a full list. Starting from scratch keeps the ordinary next-move hint
+until the player reaches the technique.
+
+The walkthrough arrows change the explanation. Next puzzle starts another
+exercise. The button keeps its full meaning on phones as well as desktops.
+
 One example is enough. The first find fills Next puzzle and replaces the
 goal with a check. The live region announces the first find. When the
 check is in view, the floating copy of that announcement stays hidden

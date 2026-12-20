@@ -31,6 +31,15 @@ beforeEach(() => {
 });
 
 describe('the chain trainer takes typed digits', () => {
+  it('a number pad tap builds the same link as a typed digit', () => {
+    const before = board();
+    g().select([R1C1], false);
+    g().numberKey(4, 'screen');
+    g().numberKey(5, 'screen');
+    expect(g().chain!.links).toEqual(['strong']);
+    expect(board()).toBe(before);
+  });
+
   it('a digit typed on the selected cell is its candidate in the chain; the board and the history stay as they were', () => {
     const before = board();
     const history = g().history.length;

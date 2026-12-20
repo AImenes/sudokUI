@@ -256,7 +256,13 @@ html[data-buttons="smooth"] .assist-zone:not(.folded) .zone-note { flex-basis: a
   align-self: center;
   text-wrap: pretty;
 }
+.practice-input {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
 .practice-state[data-goal]::before {
+  white-space: pre-line;
   content: attr(data-goal);
   visibility: hidden;
 }
@@ -291,7 +297,8 @@ html[data-buttons="smooth"] .assist-zone:not(.folded) .zone-note { flex-basis: a
   min-height: 38px;
   min-width: 0;
   align-self: stretch;
-  padding-inline: 5px;
+  padding: 4px 5px;
+  line-height: 1.23;
   white-space: normal;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -585,7 +592,9 @@ html[data-buttons="smooth"] .assist-zone:not(.folded) .zone-note { flex-basis: a
   border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent);
 }
 [data-joined] :is(.hint-tech, .hint-close) { display: none; }
-[data-joined] .hint-body > p:first-child {
+[data-explanation="chain"] .hint-actions,
+[data-joined] .hint-body > .hint-actions:first-child { margin-bottom: 10px; }
+[data-joined] .hint-body > :is(p,.hint-actions):first-child {
   border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent);
   padding-top: 10px;
 }

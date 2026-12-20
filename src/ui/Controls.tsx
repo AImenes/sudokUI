@@ -113,7 +113,7 @@ export function Controls({
     keyTaps.down(d);
     const hold = { digit: d, timer: 0 };
     const g = useGame.getState();
-    if ((g.tempMode ?? g.mode) === 'digit' && g.armedDigit === null && g.selection.length > 0)
+    if (!g.chain && (g.tempMode ?? g.mode) === 'digit' && g.armedDigit === null && g.selection.length > 0)
       hold.timer = window.setTimeout(() => {
         if (keyHold.current !== hold || keyTaps.pressing !== d) return;
         keyTaps.spend();
@@ -405,8 +405,7 @@ export function Controls({
             only): a tap adds a cell or takes it out, a drag paints, and the
             board keeps every touch so the drag goes any way (Grid.tsx). It
             is a switch, on or off beside whichever mode is in use, not a
-            fifth mode, and looks it: no box of its own, a line between it
-            and the four, a track with a knob under its word, and never
+            fifth mode, and looks it: no box of its own, a track with a knob under its word, and never
             filled as the mode in use is. On, it wears the board's dashed
             ring. The label is one short word: five places share a phone's
             width. On with cells selected, it says how many, with a ✕ that
@@ -451,7 +450,7 @@ export function Controls({
             aria-pressed={armedDigit === d}
             // a Colour key shows no digit: its name is its colour's
             aria-label={effectiveMode === 'color' ? colourName(t, d - 1) : allPlaced(d) ? t('{d}, all nine placed', { d }) : undefined}
-            title={t(
+            title={training && effectiveMode !== 'color' ? t('Select one cell with the arrow keys, then type one of its candidates.') : t(
               armedDigit === d
                 ? '{d} is armed: tap a cell to enter it. Tap {d} again to put it down, whatever is selected'
                 : armedDigit !== null
@@ -641,8 +640,9 @@ export function Controls({
             {onScan && (
               <button
                 onClick={guarded('Scan', onScan)}
+                disabled={training}
                 title={
-                  won
+                  training ? t('Close the chain trainer to use {scan}', { scan: t('Scan') }) : won
                     ? t('Show one example for each technique found here')
                     : t('Show one example for each technique found here. Counts as assistance')
                 }

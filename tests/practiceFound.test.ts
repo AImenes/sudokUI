@@ -1026,17 +1026,58 @@ describe('practice: every find is counted, each instance once', () => {
       });
     };
 
+    it('a chain rejected by Apply earns no practice find even if it includes the goal', () => {
+      const target = trainer();
+      strike('r8c8', 4);
+      g().startChain(target.eliminations);
+      for (const cell of ['r7c8', 'r3c8', 'r3c2', 'r7c2']) g().chainTap(cellOf(cell), 4);
+      expect(g().hint?.eliminations).toEqual(expect.arrayContaining([at('r7c3', 4), at('r7c5', 4)]));
+      expect(finds()).toBe(0);
+      expect(g().practiceFound).toBe(false);
+      const before = g().cells;
+      g().chainApply();
+      expect(g().chainNote).toContain('remove a true digit');
+      expect(g().cells).toBe(before);
+      expect(finds()).toBe(0);
+    });
+
+    for (const action of ['undo', 'wipe', 'erase'] as const) {
+      it(action + ' restores a third candidate and invalidates a formerly strong link', () => {
+        const target = trainer();
+        strike('r3c3', 4);
+        g().startChain(target.eliminations);
+        g().chainTap(cellOf('r3c2'), 4);
+        g().chainTap(cellOf('r1c3'), 4);
+        expect(g().chain?.links).toEqual(['strong']);
+        g().select([cellOf('r3c3')], false);
+        g().setMode('corner');
+        g()[action]();
+        expect(g().cells[cellOf('r3c3')].excluded & bit(4)).toBe(0);
+        expect(g().chain?.nodes).toHaveLength(0);
+        expect(g().chainGoal).toEqual(target.eliminations);
+        g().chainToggleSuggest();
+        expect(g().hint).toBeNull();
+        g().chainApply();
+        expect(g().cells[cellOf('r3c3')].excluded & bit(4)).toBe(0);
+      });
+    }
+
     it('Hint cannot replace or apply a training chain. Its own Apply still works.', () => {
       const target = trainer();
       build(target, 0);
       const drawn = g().hint;
       const before = g().cells;
       g().requestHint();
+      g().showStep({ ...target, description: 'a Scan result' });
       g().applyHint();
       expect(g().cells).toBe(before);
       expect(g().hint).toBe(drawn);
       expect(useStats.getState().game.hinted).toEqual({});
       g().chainApply();
+      expect(g().chainNote).toContain('or Close');
+      g().undo();
+      expect(g().chainNote).not.toContain('Applied');
+      g().redo();
       expect(g().cells[cellOf('r7c5')].practiceStrikes?.[4]).toBeGreaterThan(0);
       expect(g().practiceFinds).toHaveLength(1);
       expect(useStats.getState().game.hinted).toEqual({});

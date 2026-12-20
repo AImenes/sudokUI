@@ -12,7 +12,7 @@ player write them.
 every link). Auto candidates come on, because the player taps
 candidates, not cells: through the Auto button's own handover (the
 eliminations in the player's candidate lists kept, one step for Ctrl+Z),
-and Done switches them off again, when the trainer switched them on, with
+and Close switches them off again, when the trainer switched them on, with
 the player's own marks less what an applied chain or a strike removed
 meanwhile, and with what the player restored meanwhile; a reload while it
 is open does the same. A new game, the next practice puzzle and Restart
@@ -50,7 +50,15 @@ rounds 2 and 3).
   bar opens the trainer with the technique's removal as the goal (purple);
   a chain that removes it counts as found, like the move itself would.
 - Backspace takes the last candidate off, Clear starts over, Escape or
-  Done leaves.
+  Close leaves the trainer. Apply makes the removal on the board.
+  While the trainer is open, number pad digits and typed digits both
+  extend the chain at the selected cell. Scan and ordinary hints are
+  unavailable until the trainer closes. Choosing a proof from Check
+  closes the trainer before showing the proof.
+- When a board edit restores candidates, both endpoints can remain
+  visible while the link between them loses its strength. The trainer
+  checks each link again, keeps a valid chain and clears a broken one.
+  An elimination that removes a solution digit can never earn a find.
 - From the keyboard (November 2026): focus moves into the panel when the
   trainer opens, and back to the button that opened it when it closes
   from the panel: Chain, or on a practice puzzle the practice bar's first
