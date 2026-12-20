@@ -29,7 +29,7 @@ import { readerControl, READER_SCRIPT, READER_STYLE } from './readerTheme';
 import { HODOKU_CREDIT, LANDING_PAGES, LandingPage, RATING_URL } from './landing';
 import { PRIVACY, PRIVACY_URL } from './privacy';
 import { WHY, WHY_URL } from './why';
-import { YOUTUBERS, YOUTUBERS_URL, CREATORS, CONTACT, creatorLine, mailto, nameParts } from './youtubers';
+import { YOUTUBERS, YOUTUBERS_URL, CREATORS, DEVELOPER_CHANNEL, CONTACT, creatorLine, mailto, nameParts } from './youtubers';
 import { EXAMPLES } from './examples';
 import { boardSvg, legendOf, swatchCss, BOARD_SIZE } from './boardSvg';
 import { earlierLine } from './earlier';
@@ -1482,6 +1482,7 @@ function youtubersPage(lang: Lang): Page {
   const url = at(lang, YOUTUBERS_URL);
   // the address may break after its @, and a channel's name after its underscores, on a narrow phone
   const mail = `<a href="${esc(mailto(lang))}">${esc(CONTACT).replace('@', '@<wbr>')}</a>`;
+  const developer = `<a href="${esc(DEVELOPER_CHANNEL.channel)}" rel="noopener">${esc(DEVELOPER_CHANNEL.name)}</a>`;
   const creators = CREATORS.map(
     (creator) => `        <li><a class="name" href="${esc(creator.channel)}" rel="noopener">${nameParts(creator.name).map(esc).join('<wbr>')}</a>${
       creator.first ? `\n          <span class="first">${esc(c.first)}</span>` : ''
@@ -1495,6 +1496,8 @@ function youtubersPage(lang: Lang): Page {
       <ul class="creators">
 ${creators}
       </ul>
+      <h2>${esc(c.developerHeading)}</h2>
+      <p>${esc(c.developerTour).replace('{channel}', developer)}</p>
       <h2>${esc(c.inviteHeading)}</h2>
       <p>${esc(c.invite).replace('{mail}', mail)}</p>
       <p>${esc(c.leave)}</p>`;

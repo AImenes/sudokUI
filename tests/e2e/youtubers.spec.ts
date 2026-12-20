@@ -1,6 +1,6 @@
 /**
  * Why sudokUI?'s two tabs, Why sudokUI? and YouTubers (src/content/
- * youtubers.ts), in a real browser, in English, Norwegian and Spanish: on
+ * youtubers.ts), in a real browser, in all five languages: on
  * the static pages /why/ and /why/youtubers/, a row of two links, each
  * its own page, the one shown marked as the current page; in the app's
  * Why dialog, Learn's row of tabs. The list links the channel and the
@@ -16,12 +16,15 @@ import { test, expect, Page, Locator } from '@playwright/test';
 test.use({ serviceWorkers: 'block' });
 
 const LANGS = [
-  { lang: 'en', root: '/', why: 'Why sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers who make videos with sudokUI', invite: 'Are you a YouTuber?' },
-  { lang: 'nb', root: '/nb/', why: 'Hvorfor sudokUI?', youtubers: 'YouTubere', heading: 'YouTubere som lager videoer med sudokUI', invite: 'Er du YouTuber?' },
-  { lang: 'es', root: '/es/', why: '¿Por qué sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers que hacen vídeos con sudokUI', invite: '¿Eres YouTuber?' }
+  { lang: 'en', root: '/', why: 'Why sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers who make videos with sudokUI', developer: 'From the developers', invite: 'Are you a YouTuber?' },
+  { lang: 'nb', root: '/nb/', why: 'Hvorfor sudokUI?', youtubers: 'YouTubere', heading: 'YouTubere som lager videoer med sudokUI', developer: 'Fra utviklerne', invite: 'Er du YouTuber?' },
+  { lang: 'es', root: '/es/', why: '¿Por qué sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers que hacen vídeos con sudokUI', developer: 'Del equipo de desarrollo', invite: '¿Eres YouTuber?' },
+  { lang: 'de', root: '/de/', why: 'Warum sudokUI?', youtubers: 'YouTuber', heading: 'YouTuber, die Videos mit sudokUI machen', developer: 'Vom Entwicklerteam', invite: 'Bist du YouTuber?' },
+  { lang: 'fr', root: '/fr/', why: 'Pourquoi sudokUI ?', youtubers: 'YouTubeurs', heading: 'YouTubeurs qui font des vidéos avec sudokUI', developer: 'Du côté de l’équipe de développement', invite: 'Vous faites des vidéos sur YouTube ?' }
 ] as const;
 
 const CHANNEL = 'https://www.youtube.com/@Sudoku_Dude_YT';
+const GNIST = 'https://www.youtube.com/channel/UC5AZyUMKjQLsBa-2juFaNqA';
 const MAIL = /^mailto:feedback@sudokui\.app\?subject=[^&]+$/;
 /** a 320 px phone, and the same zoomed to 200% */
 const WIDTHS = [320, 160];
@@ -116,6 +119,8 @@ test.describe('the static pages', () => {
       const channel = page.locator('.creators').getByRole('link', { name: 'Sudoku_Dude_YT', exact: true });
       await expect(channel).toHaveAttribute('href', CHANNEL);
       await expect(page.locator('.creators li')).toHaveCount(1);
+      await expect(page.getByRole('heading', { level: 2, name: l.developer })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Gnist Tools', exact: true })).toHaveAttribute('href', GNIST);
       // the invitation, after the list: a mail to the site's one address
       await expect(page.getByRole('heading', { level: 2, name: l.invite })).toBeVisible();
       const mail = page.getByRole('link', { name: 'feedback@sudokui.app', exact: true });
@@ -156,8 +161,8 @@ test.describe('the static pages', () => {
       }
   });
 
-  test('the tab row is as tall on one page as on the other at every phone width, so changing tab moves nothing under it', async ({ page }) => {
-    for (const l of LANGS) {
+  for (const l of LANGS) {
+    test(`${l.lang}: the tab row stays the same height on both pages at every phone width`, async ({ page }) => {
       const heights: Record<string, number[]> = {};
       for (const path of ['why/', 'why/youtubers/']) {
         await page.setViewportSize({ width: 300, height: 740 });
@@ -172,8 +177,8 @@ test.describe('the static pages', () => {
         }
       }
       expect(heights['why/youtubers/'], l.lang).toEqual(heights['why/']);
-    }
-  });
+    });
+  }
 
   test('the YouTubers page loads nothing from another site, in any language, on a phone', async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 412, height: 915 });
@@ -220,6 +225,12 @@ test.describe('the app’s Why dialog', () => {
       const channel = dialog.getByRole('link', { name: 'Sudoku_Dude_YT', exact: true });
       await expect(channel).toHaveAttribute('href', CHANNEL);
       await expect(channel).toHaveAttribute('target', '_blank');
+      await expect(dialog.locator('.creators')).not.toContainText('Gnist Tools');
+      await expect(dialog.getByRole('heading', { name: l.developer })).toBeVisible();
+      const developer = dialog.getByRole('link', { name: 'Gnist Tools', exact: true });
+      await expect(developer).toHaveAttribute('href', GNIST);
+      await expect(developer).toHaveAttribute('target', '_blank');
+      await expect(developer).toHaveAttribute('rel', 'noreferrer');
       await expect(dialog.getByRole('heading', { name: l.invite })).toBeVisible();
       await expect(dialog.getByRole('link', { name: 'feedback@sudokui.app', exact: true })).toHaveAttribute('href', MAIL);
 

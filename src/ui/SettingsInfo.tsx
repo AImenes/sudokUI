@@ -21,7 +21,7 @@ import { RATING_SUMMARY } from '../content/rating';
 import { useLearnLocale } from './useLearnLocale';
 import { PRIVACY_URL } from '../content/staticRoutes';
 import { WHY, WHY_URL } from '../content/why';
-import { YOUTUBERS, CREATORS, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
+import { YOUTUBERS, CREATORS, DEVELOPER_CHANNEL, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
 import { PALETTE, colourName, renderMarks } from './Grid';
 import { useToday } from './useToday';
 import { tellDoorLook } from './theme';
@@ -834,6 +834,16 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
                 </li>
               ))}
             </ul>
+            <h4 className="setting-group">{y.developerHeading}</h4>
+            <p className="dialog-note">
+              {rich(y.developerTour, {
+                channel: (
+                  <a href={DEVELOPER_CHANNEL.channel} target="_blank" rel="noreferrer">
+                    {DEVELOPER_CHANNEL.name}
+                  </a>
+                )
+              })}
+            </p>
             <h4 className="setting-group">{y.inviteHeading}</h4>
             <p className="dialog-note">
               {rich(y.invite, {

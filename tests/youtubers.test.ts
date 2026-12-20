@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { READER_SCRIPT } from '../src/content/readerTheme';
-import { YOUTUBERS, YOUTUBERS_URL, CREATORS, CONTACT, creatorLine, mailto, monthName, nameParts } from '../src/content/youtubers';
+import { YOUTUBERS, YOUTUBERS_URL, CREATORS, DEVELOPER_CHANNEL, CONTACT, creatorLine, mailto, monthName, nameParts } from '../src/content/youtubers';
 import { WHY, WHY_URL } from '../src/content/why';
 import { STATIC_ROUTES } from '../src/content/staticRoutes';
 import { buildLearnPages, buildSitemap, SITE } from '../src/content/learnPages';
@@ -118,8 +118,7 @@ describe('the YouTubers page', () => {
       expect(html).not.toMatch(/\bsrc="https?:/);
       expect(html).not.toMatch(/<link\b[^>]*href="https?:\/\/(?!sudokui\.app\/)/);
       expect(html.replace(READER_SCRIPT, '')).not.toMatch(/<script\b(?![^>]*type="application\/ld\+json")/);
-      // the only way to YouTube is the channel's own link
-      expect([...html.matchAll(/youtube\.com[^"]*/g)].map((m) => m[0])).toEqual(CREATORS.map((c) => c.channel.replace('https://www.', '')));
+      expect([...html.matchAll(/youtube\.com[^"]*/g)].map((m) => m[0])).toEqual([...CREATORS, DEVELOPER_CHANNEL].map((c) => c.channel.replace('https://www.', '')));
     }
   });
 });
@@ -163,22 +162,22 @@ describe('the list', () => {
     };
     expect(read('en')).toEqual({
       heading: 'YouTubers who make videos with sudokUI',
-      lead: 'These players use sudokUI in their videos. Watching someone solve and explain each step out loud is one of the best ways to learn.',
-      description: 'Watch Sudoku_Dude_YT play sudoku with sudokUI. Do you make videos with the app? Ask to be on the list.',
+      lead: 'Solve along at your own pace. Pause the video and see if you can spot the next move.',
+      description: 'Watch Sudoku_Dude_YT solve puzzles step by step or take a tour of sudokUI with the developers on Gnist Tools.',
       leave: 'On the list and want to come off? Write to the same address at any time.',
       subject: 'The sudokUI YouTubers list'
     });
     expect(read('nb')).toEqual({
       heading: 'YouTubere som lager videoer med sudokUI',
-      lead: 'Disse spillerne bruker sudokUI i videoene sine. Å se noen løse og forklare hvert steg er en av de beste måtene å lære på.',
-      description: 'Se Sudoku_Dude_YT løse sudoku med sudokUI. Lager du også videoer med sudokUI? Be om å komme på listen.',
+      lead: 'Løs oppgaven i ditt eget tempo. Sett videoen på pause og se om du finner neste trekk.',
+      description: 'Se Sudoku_Dude_YT løse sudoku steg for steg, eller bli med utviklerne på en omvisning i sudokUI på Gnist Tools.',
       leave: 'Står du på listen og vil bli fjernet? Skriv til samme adresse når som helst.',
       subject: 'YouTuber-listen på sudokUI'
     });
     expect(read('es')).toEqual({
       heading: 'YouTubers que hacen vídeos con sudokUI',
-      lead: 'Estos jugadores usan sudokUI en sus vídeos. Ver a alguien resolver y explicar cada paso en voz alta es una de las mejores formas de aprender.',
-      description: 'Mira cómo Sudoku_Dude_YT resuelve sudokus con sudokUI. ¿También haces vídeos con sudokUI? Pide estar en la lista.',
+      lead: 'Resuelve el sudoku a tu ritmo. Pausa el vídeo e intenta encontrar el siguiente paso.',
+      description: 'Mira cómo Sudoku_Dude_YT resuelve sudokus paso a paso o descubre sudokUI de la mano de sus desarrolladores en Gnist Tools.',
       leave: '¿Estás en la lista y quieres salir? Escribe a la misma dirección cuando quieras.',
       subject: 'La lista de YouTubers de sudokUI'
     });
@@ -222,6 +221,19 @@ describe('the list', () => {
       }
       expect(html).toContain(`<span class="first">${YOUTUBERS[lang].first}</span>`);
       expect(nameParts('Sudoku_Dude_YT')).toEqual(['Sudoku_', 'Dude_', 'YT']);
+    }
+  });
+
+  it('credits Gnist Tools separately after the player list and before the invitation', () => {
+    const link = '<a href="https://www.youtube.com/channel/UC5AZyUMKjQLsBa-2juFaNqA" rel="noopener">Gnist Tools</a>';
+    for (const lang of LANGS) {
+      const c = YOUTUBERS[lang];
+      const html = main(pageAt(at(lang, YOUTUBERS_URL)).html);
+      const section = html.slice(html.indexOf('</ul>'), html.indexOf(`<h2>${c.inviteHeading}</h2>`));
+      expect(section).toContain(`<h2>${c.developerHeading}</h2>`);
+      expect(section).toContain(link);
+      expect(section).toContain(`<p>${c.developerTour.replace('{channel}', link)}</p>`);
+      expect(c.description).toContain('Gnist Tools');
     }
   });
 
