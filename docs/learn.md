@@ -66,8 +66,9 @@ scrolls into sight. On a phone zoomed to 150% or more (under 280 px) a
 tab is at most as wide as the row and its long word breaks at a syllable,
 the one place a tab's name takes two lines.
 
-Practice and Theory share one frame up to 656 px wide and 88% of the
-window high (`.modal.learn-dialog`). The switch stays in place when the
+Practice and Theory share one frame 88% of the window high
+(`.modal.learn-dialog`). It grows to 656 px wide in English and Norwegian
+and 736 px in French, Spanish and German. The switch stays in place when the
 player changes tabs or a translation arrives. The extra desktop width
 leaves room for the record and both engine labels beside a technique.
 
@@ -158,7 +159,7 @@ Intuition, How to solve, Glossary and HoDoKu rating keep one rhythm:
 | Prose | The name's size at the regular weight, 15 px on 24: the leads, the guides' paragraphs, the rating's points, "like I'm 12". Paragraphs are 12 px apart |
 | Lines | 13 px on 20: a definition, a caption, a note, a card's words, the tables |
 | Boxes | The hand's radius and edge wherever a thing is boxed: a group of the glossary (one box, an entry a row: its word in the name's size, what it means in the line's), "like I'm 12", the dates of the history, the levels' table |
-| Measure | The dialog is at most 656 px wide. Prose and definitions stay within 34 em, about 75 characters per line. |
+| Measure | Prose and definitions stay within 34 em, about 75 characters per line. |
 | Pictures | 6 px, the Import board's: the worked examples and the Intuition guide's diagrams |
 
 ## One hand

@@ -539,6 +539,32 @@ for (const width of [320, 160]) {
   }
 }
 
+for (const lang of LANGS) {
+  test(`desktop Practice keeps the record, engines and action centred in ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await withRecord(page);
+    await game(page, lang, 'charcoal');
+    const dialog = await practice(page, lang);
+    await page.evaluate(() => document.fonts.ready);
+    const rows = dialog.locator('.practice-section').first().locator('.practice-row:has(.practice-play)');
+    await expect(rows).toHaveCount(2);
+    for (const row of await rows.all()) {
+      const centres = await row.evaluate(el => {
+        const middle = (selector: string) => {
+          const r = el.querySelector(selector)!.getBoundingClientRect();
+          return r.top + r.height / 2;
+        };
+        return ['.practice-description', '.practice-play', '.engine-chips', '.practice-go-face'].map(middle);
+      });
+      expect(Math.max(...centres) - Math.min(...centres)).toBeLessThanOrEqual(0.5);
+      expect(await row.evaluate(el => el.clientHeight)).toBe(58);
+    }
+    const before = await top(dialog);
+    await theory(page, dialog, lang);
+    expect(await top(dialog)).toEqual(before);
+  });
+}
+
 test.describe('the reading pages on a wide window', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 

@@ -8476,9 +8476,15 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 .modal.learn-dialog {
   /* Leave room for the record, both engine names and the action next
      to short technique names. Reading text keeps its own 34em measure. */
-  width: min(656px, calc(100vw - 24px));
+  width: min(var(--learn-width, 656px), calc(100vw - 24px));
   height: 88vh;
   scrollbar-gutter: stable both-edges;
+}
+
+/* The translated record and Practice button take up to 80px more.
+   Keep the header and tabs fixed when switching between the two views. */
+.modal.learn-dialog:is(:lang(de), :lang(es), :lang(fr)) {
+  --learn-width: 736px;
 }
 
 /* which part: the Share dialog's switch, one box with the hand's edge and
