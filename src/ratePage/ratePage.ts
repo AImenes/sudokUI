@@ -38,6 +38,9 @@
 import { readForPage } from '../content/importRead';
 import type { ImportTarget, ReadRefusal } from '../content/importRead';
 import { findUrl } from '../content/importLinks';
+import { dailyPath, parseDailyUrl } from '../content/dailies';
+import { adventPath, parseAdventUrl } from '../content/advent';
+import { homeLangOfPath, homePath } from '../content/home';
 import { refusalText, unreadText, positionRefusalText, faultReason, unratedText } from '../content/importWords';
 import type { Explained, WorkerRequest, WorkerResponse } from '../engine/worker';
 import { TECHS } from '../engine/ratings';
@@ -242,23 +245,30 @@ function refusedWords(why: ReadRefusal, t: PageTranslator): string {
 }
 
 /**
- * A pasted address of the app's own as an address on this site: its path,
- * query and hash, whatever host it named. A path that starts with "//"
- * would be read as another site's address, so its slashes are made one;
- * '' where it would still lead elsewhere.
+ * Build a local app route from a recognised day or door. The old #daily
+ * shortcut belongs on the home page, even if pasted after an unrelated path.
+ * Keep the challenge and position separate from the navigation target.
  */
 export function onThisSite(url: { pathname: string; search: string; hash: string }, origin: string): string {
   try {
-    const here = new URL(`/${url.pathname.replace(/^[/\\]+/, '')}${url.search}${url.hash}`, origin);
-    return here.origin === origin ? here.pathname + here.search + here.hash : '';
+    const here = new URL('/', origin);
+    const daily = parseDailyUrl(url);
+    const door = parseAdventUrl(url);
+    if (daily) here.pathname = dailyPath(daily.lang, daily.date);
+    else if (door) here.pathname = adventPath(door.lang, door.year, door.door);
+    else if (new URLSearchParams(url.hash.slice(1)).has('daily')) here.pathname = homePath(homeLangOfPath(url.pathname) ?? 'en');
+    else return '';
+    here.search = url.search;
+    here.hash = url.hash;
+    return here.pathname + here.search + here.hash;
   } catch {
     return '';
   }
 }
 
 /** a day's address: no rating here, and the way to it in the app, on this site */
-function showDay(p: Places, t: PageTranslator, words: PageWords): void {
-  const url = findUrl(p.box.value.trim());
+function showDay(p: Places, t: PageTranslator, words: PageWords, submitted: string): void {
+  const url = findUrl(submitted.trim());
   const play = el('a', 'rated-play', t('Play this puzzle in sudokUI'));
   play.href = (url && onThisSite(url, location.origin)) || words.app;
   const why = t('This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.');
@@ -315,7 +325,8 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
   const n = ++latest;
   p.error.textContent = '';
   shown = '';
-  const read = readForPage(p.box.value, location.host);
+  const submitted = p.box.value;
+  const read = readForPage(submitted, location.host);
   // "Rating…" said already while this script came (learnPages.ts, ratingForm) stays as it is
   if (read.kind !== 'puzzle' || !p.result.querySelector('.rated-wait')) clear(p);
   if (read.kind === 'refused') {
@@ -326,7 +337,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
   if (read.kind === 'day') {
     // an edit empties it, as it does a rating (no puzzle reads as 'day')
     shown = 'day';
-    showDay(p, t, words);
+    showDay(p, t, words, submitted);
     return;
   }
   shown = JSON.stringify(read.target);
@@ -355,7 +366,7 @@ export function rate(form: HTMLFormElement, words: PageWords, submittedAt: numbe
         return;
       }
       shown = '';
-      if (read.day) return showDay(p, t, words);
+      if (read.day) return showDay(p, t, words, submitted);
       p.error.textContent = softHyphens(read.position ? positionRefusalText('unreadable', t) : 'fault' in answer ? faultReason(t, answer.fault) : unratedText(t));
     });
   };

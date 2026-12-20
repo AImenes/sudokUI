@@ -92,6 +92,11 @@ export const tagsOf = (html: string): string[] => tagSpans(html).map(([from, to]
 /** the text with every tag replaced by `by`: '<' to the next '>' */
 export const withoutTags = (html: string, by = ''): string => cut(html, tagSpans(html), by);
 
+/** Read a React text node or attribute once. Literal "&quot;" is rendered as "&amp;quot;". */
+const reactEntities: Record<string, string> = { '&amp;': '&', '&quot;': '"', '&#x27;': "'", '&lt;': '<', '&gt;': '>' };
+export const decodeReactText = (text: string): string =>
+  text.replace(/&(?:amp|quot|#x27|lt|gt);/g, (entity) => reactEntities[entity]);
+
 /** every element that `which` picks, in order, from its start tag to the end tag that closes it; none is looked for inside one found */
 export function elementsOf(html: string, which: Which): Element[] {
   const found: Element[] = [];

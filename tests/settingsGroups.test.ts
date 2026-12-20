@@ -15,6 +15,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
+import { decodeReactText } from './htmlText';
 import nb from '../src/content/locales/ui.nb';
 import es from '../src/content/locales/ui.es';
 
@@ -104,8 +105,6 @@ const NOW_ON_MAIN = ON_MAIN.map((row) => RENAMED[row] ?? row);
 /** the rows that show on a condition, and the row each stands right after */
 const CONDITIONAL = { 'Doors wear the Christmas look': 'App typeface', 'Tint strength': 'Tint digits by value', 'The two colours': 'Track two sets of cells' };
 
-const plain = (html: string) => html.replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
-
 interface Card {
   heading: string;
   /** the card is a group, and its name is its heading's words */
@@ -126,12 +125,15 @@ function dialog(today: [number, number, number], settings: Record<string, unknow
   const [before, ...parts] = html.split('<div class="setting-card"');
   const cards = parts.map((part) => {
     const head = /^ role="group" aria-labelledby="([^"]+)"><h4 class="setting-group" id="([^"]+)">(.*?)<\/h4>/.exec(part);
-    const heading = plain(head?.[3] ?? '');
+    const heading = decodeReactText(head?.[3] ?? '');
     // a row with no label of its own is the whole of its card, named by the card's heading (the language choice)
     const rows = part
       .split(/class="setting-row[ "]/)
       .slice(1)
-      .map((row) => plain(/^[^>]*><div class="setting-text(?: [^"]+)?"><span>(.*?)<\/span>/.exec(row)?.[1] ?? heading));
+      .map((row) => {
+        const label = /^[^>]*><div class="setting-text(?: [^"]+)?"><span>(.*?)<\/span>/.exec(row);
+        return label ? decodeReactText(label[1]) : heading;
+      });
     return { heading, named: !!head && head[1] === head[2], rows, html: part };
   });
   return { cards, before, html };

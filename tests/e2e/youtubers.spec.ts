@@ -19,8 +19,8 @@ const LANGS = [
   { lang: 'en', root: '/', why: 'Why sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers who make videos with sudokUI', developer: 'From the developers', invite: 'Are you a YouTuber?' },
   { lang: 'nb', root: '/nb/', why: 'Hvorfor sudokUI?', youtubers: 'YouTubere', heading: 'YouTubere som lager videoer med sudokUI', developer: 'Fra utviklerne', invite: 'Er du YouTuber?' },
   { lang: 'es', root: '/es/', why: '¿Por qué sudokUI?', youtubers: 'YouTubers', heading: 'YouTubers que hacen vídeos con sudokUI', developer: 'Del equipo de desarrollo', invite: '¿Eres YouTuber?' },
-  { lang: 'de', root: '/de/', why: 'Warum sudokUI?', youtubers: 'YouTuber', heading: 'YouTuber, die Videos mit sudokUI machen', developer: 'Vom Entwicklerteam', invite: 'Bist du YouTuber?' },
-  { lang: 'fr', root: '/fr/', why: 'Pourquoi sudokUI ?', youtubers: 'YouTubeurs', heading: 'YouTubeurs qui font des vidéos avec sudokUI', developer: 'Du côté de l’équipe de développement', invite: 'Vous faites des vidéos sur YouTube ?' }
+  { lang: 'de', root: '/de/', why: 'Warum sudokUI?', youtubers: 'YouTuber', heading: 'YouTuber, die Videos mit sudokUI machen', developer: 'Vom sudokUI-Team', invite: 'Bist du YouTuber?' },
+  { lang: 'fr', root: '/fr/', why: 'Pourquoi sudokUI ?', youtubers: 'YouTubeurs', heading: 'YouTubeurs qui font des vidéos avec sudokUI', developer: 'L’équipe de sudokUI', invite: 'Vous faites des vidéos sur YouTube ?' }
 ] as const;
 
 const CHANNEL = 'https://www.youtube.com/@Sudoku_Dude_YT';

@@ -4,9 +4,14 @@
  * tests' patterns read it before, a script's end tag as a browser finds it.
  */
 import { describe, it, expect } from 'vitest';
-import { elementsOf, named, scriptsOf, tagsOf, withoutElements, withoutScripts, withoutTags } from './htmlText';
+import { decodeReactText, elementsOf, named, scriptsOf, tagsOf, withoutElements, withoutScripts, withoutTags } from './htmlText';
 
 describe('reading the site’s HTML in the tests', () => {
+  it('reads React text exactly once, preserving literal entities and tag-shaped text', () => {
+    const html = '<b>&lt;span&gt; &amp; &quot;&#x27;</b> &amp;quot; &amp;#x27; &amp;lt; &amp;amp;';
+    expect(decodeReactText(withoutTags(html))).toBe('<span> & "\' &quot; &#x27; &lt; &amp;');
+  });
+
   it('takes each tag out, a "<" to the next ">", and leaves the text between as it is', () => {
     expect(withoutTags('<p>a <em>b</em> &lt; c</p>')).toBe('a b &lt; c');
     expect(withoutTags('<p>a</p><p>b</p>', ' ')).toBe(' a  b ');

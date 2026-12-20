@@ -21,6 +21,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
+import { decodeReactText, withoutTags } from './htmlText';
 import nb from '../src/content/locales/ui.nb';
 import es from '../src/content/locales/ui.es';
 
@@ -40,13 +41,7 @@ const NO_GAME = { ...useGame.getState() };
 /** a game on the board: a Hard puzzle rated 1348, played in Corner mode */
 const GAME = { info: { puzzle: '.'.repeat(81), score: 1348, level: 'Hard' } as never, mode: 'corner' as const };
 
-const plain = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&#x27;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&gt;/g, '>');
+const plain = (html: string) => decodeReactText(withoutTags(html));
 
 interface Entry {
   name: string;
@@ -117,8 +112,14 @@ function help(settings: Record<string, unknown> = {}, game: Record<string, unkno
     const heading = plain(m[5]).split('\u00AD').join('');
     if (m[4] === undefined) expect(m[5], heading).not.toMatch(/\u00AD|<span/);
     else {
-      expect(plain(m[4])).toBe(heading);
-      expect(m[5], heading).toMatch(/^(?:[^<\u00AD]*<span class="lw">[^<]*\u00AD[^<]*<\/span>)+[^<\u00AD]*$/);
+      expect(decodeReactText(m[4])).toBe(heading);
+      // Captures at odd indices are the wrapped words. Every other piece must be plain text.
+      const parts = m[5].split(/<span class="lw">([^<]*)<\/span>/);
+      expect(parts.length, heading).toBeGreaterThan(1);
+      parts.forEach((part, i) => {
+        if (i % 2) expect(part, heading).toContain('\u00AD');
+        else expect(part, heading).not.toMatch(/[<\u00AD]/);
+      });
     }
     return { icon: m[1], heading, broken: m[4] !== undefined, teaser: plain(m[7]), closed: !!m[9], points: [...p.matchAll(/<li>(.*?)<\/li>/g)].map((li) => plain(li[1])), html: p };
   });

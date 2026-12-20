@@ -344,7 +344,8 @@ test.describe('the two steps', () => {
     await button(page, 'Copy link').click();
     await expect.poll(async () => (await copied(page)).length).toBe(1);
     const link = (await copied(page))[0];
-    expect(link).toMatch(new RegExp(`^http://localhost:\\d+/p/${EASY.replace(/\./g, '\\.')}\\?b=easy&s=\\d+$`));
+    expect(link).toMatch(/^http:\/\/localhost:\d+\/p\/[0-9.]{81}\?b=easy&s=\d+$/);
+    expect(new URL(link).pathname).toBe(`/p/${EASY}`);
     await radio(page, 'Text').check();
     await button(page, 'Copy text').click();
     await expect.poll(async () => (await copied(page))[1]).toBe(EASY);

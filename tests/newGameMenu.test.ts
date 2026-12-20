@@ -21,6 +21,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
+import { decodeReactText, withoutTags } from './htmlText';
 
 const storage = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {
@@ -57,12 +58,8 @@ const tables = async (lang: 'nb' | 'es') => {
 };
 
 const plain = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, ' ')
+  decodeReactText(withoutTags(html, ' '))
     .replace(/\u00ad/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&#x27;/g, "'")
-    .replace(/&quot;/g, '"')
     .replace(/\s+/g, ' ')
     .trim();
 

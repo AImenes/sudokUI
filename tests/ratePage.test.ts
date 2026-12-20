@@ -185,11 +185,17 @@ describe('a day’s address sent to the app', () => {
     const at = (text: string) => onThisSite(new URL(text), here);
     expect(at('https://sudokui.app/nb/daily/2026-12-08')).toBe('/nb/daily/2026-12-08');
     expect(at('https://sudokui.app/advent/2026/3?x=1#s=abc')).toBe('/advent/2026/3?x=1#s=abc');
+    expect(at('https://sudokui.app/fr/advent/2026/03/?vs=123#s=abc')).toBe('/fr/advent/2026/3?vs=123#s=abc');
+    expect(at('https://sudokui.app/es/#daily')).toBe('/es/#daily');
+    expect(at('https://sudokui.app/de/daily/2026-02-30')).toBe('');
+    expect(at('https://sudokui.app/advent/2026/25')).toBe('');
+    expect(at('https://sudokui.app/unrelated')).toBe('');
     // a path that starts with "//" (or "/\\", which a browser reads the same) would name another site
     for (const crafted of ['https://sudokui.app//example.org/#daily', 'https://sudokui.app/\\\\example.org/#daily', 'https://sudokui.app///example.org/x#daily']) {
       const to = at(crafted);
       expect(new URL(to, here).origin, crafted).toBe(here);
       expect(to.startsWith('//'), crafted).toBe(false);
+      expect(to, crafted).toBe('/#daily');
     }
   });
 });
