@@ -42,7 +42,9 @@ For both mobile guides, open **Settings → Install app** in your browser.
 
 **Try the board in the banner.** The 30 clues spell an S. It’s a regular Sudoku.
 [Play Easy 234](https://sudokui.app/p/..9347.1..24......57........4627......75.46......6914........75......89..9.1254..)
-or open **New → sudokUI puzzles** for 250 boards with that same shape, from Easy to Extreme.
+or open **New → sudokUI puzzles** for 250 different boards, 50 per level from
+Easy to Extreme. Pick a number, continue with **Next unsolved** or draw one at
+random. Your progress and best unaided time for each board stay in this browser.
 
 **Learn to see an X-Wing.** [Try the worked example](https://sudokui.app/learn/x-wing/#try-it),
 then [practise on a fresh board](https://sudokui.app/#practice=X_WING). Look for the

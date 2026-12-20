@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom';
 import { useSettings, MarkLayer, Font, seasonalTheme } from '../state/settings';
 import type { HintTechniques } from '../engine/hintOrders';
 import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
+import { eraseHistory } from '../state/eraseHistory';
 import { useGame } from '../state/gameStore';
 import { LANGS, useT, langRoot, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
@@ -149,6 +150,57 @@ function Group({ title, children }: { section: Section; title: string; children:
 
 // Family names are the same in every language. Both controls share DM Sans.
 const DM_SANS = 'DM Sans';
+
+function HelpQuestion({ label, expanded, controls, onClick }: {
+  label: string; expanded: boolean; controls: string; onClick: () => void;
+}) {
+  return (
+    <button type="button" className="hint-order-help" aria-label={label}
+      aria-expanded={expanded} aria-controls={controls} onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.3M12 16.5v.1" />
+      </svg>
+    </button>
+  );
+}
+
+function EraseHistory() {
+  const t = useT();
+  const [help, setHelp] = React.useState(false);
+  const [ask, setAsk] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const box = React.useRef<HTMLDivElement>(null);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const cancel = React.useRef<HTMLButtonElement>(null);
+  const prompt = t('Erase play history');
+  React.useLayoutEffect(() => {
+    if (ask) cancel.current?.focus({ preventScroll: true });
+    if (ask || help) box.current?.scrollIntoView({ block: 'nearest' });
+  }, [ask, help]);
+  return (
+    <div ref={box} className="erase-history">
+      <div className="erase-title">
+        <button ref={trigger} className="erase-open" type="button" aria-expanded={ask} aria-controls="erase-confirm"
+          onClick={() => { setAsk(!ask); setFailed(false); }}>{prompt}</button>
+        <HelpQuestion label={t('What does erasing play history remove?')} expanded={help}
+          controls="erase-note" onClick={() => setHelp(!help)} />
+      </div>
+      <p id="erase-note" hidden={!help}>{t('Your games and personal records live in this browser. Erasing them keeps your settings, privacy choices and offline access. Other devices are unaffected.')}</p>
+      {(help || ask) && <p id="erase-server">{t('Daily and Advent times already sent and anonymous counts stay on the server.')}</p>}
+      <div id="erase-confirm" hidden={!ask}>
+        <strong>{t('Erase play history in this browser?')}</strong>
+        <p id="erase-loss">{t('This permanently removes current and saved games, practice records, streaks, S puzzle progress, best times and unsent results. The app will reopen with a fresh puzzle.')}</p>
+        {failed && <p role="alert">{t('Could not erase history. Check that this tab can play and use browser storage.')}</p>}
+        <div className="erase-buttons">
+          <button type="button" ref={cancel} onClick={() => { setAsk(false); trigger.current?.focus(); }}>{t('Cancel')}</button>
+          <button className="erase-accept" type="button" aria-describedby="erase-loss erase-server"
+            onClick={() => { if (!eraseHistory()) setFailed(true); }}>{t('Erase history')}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   onClose: () => void;
@@ -525,13 +577,8 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         <div className="setting-row stack choice-row" role="group" aria-label={t('Hints and Steps use')}>
           <div className="setting-text hint-order-heading">
             <span>{t('Hints and Steps use')}</span>
-            <button type="button" className="hint-order-help" aria-label={t('How these choices affect hints')}
-              aria-expanded={showHintOrder} aria-controls="hint-order-note" onClick={() => setShowHintOrder(!showHintOrder)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.3M12 16.5v.1" />
-              </svg>
-            </button>
+            <HelpQuestion label={t('How these choices affect hints')} expanded={showHintOrder}
+              controls="hint-order-note" onClick={() => setShowHintOrder(!showHintOrder)} />
           </div>
           <div className="segmented choices">
             {(['hodoku', 'all'] as HintTechniques[]).map((choice) => (
@@ -615,6 +662,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           value={s.dontCount}
           onChange={(v) => s.set(v ? { dontCount: true, countPlays: false } : { dontCount: false })}
         />
+        <EraseHistory />
         <p className="dialog-note">
           <a href={`${t.lang === 'en' ? '' : `/${t.lang}`}${PRIVACY_URL}`} target="_blank" rel="noreferrer">
             {t('What is sent, exactly')}

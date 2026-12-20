@@ -1,6 +1,7 @@
 import type { Level } from '../engine/ratings';
 import { LOGO_COUNT, logoPuzzle } from '../content/logoPuzzles';
 
+export const logoDrawKey = (level: Level) => 'sudokui-logo-v1-' + level;
 const indices = Array.from({ length: LOGO_COUNT }, (_, i) => i);
 const inMemory = new Map<Level, number[]>();
 
@@ -18,7 +19,7 @@ function drawn(level: Level, key: string): number[] {
 /** Deal without replacement within each level, including the first visit.
  * At the start of a new round, also skip the last board of the previous one. */
 export function takeLogoPuzzle(level: Level, current?: string) {
-  const key = `sudokui-logo-v1-${level}`;
+  const key = logoDrawKey(level);
   const previous = drawn(level, key);
   const used = previous.length === LOGO_COUNT ? [] : previous;
   const choices = indices.filter((i) => !used.includes(i) && i !== previous.at(-1));

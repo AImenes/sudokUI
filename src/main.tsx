@@ -19,6 +19,7 @@ import { useGame, asRead } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
 import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
+import { historyErasedElsewhere } from './state/eraseHistory';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
 import { useSettings, applySeason } from './state/settings';
@@ -30,6 +31,7 @@ import { readAppLink } from './content/share';
 // first, kept in memory for this page's lines, and taken out of the
 // address before anything else reads it (src/state/dailyStats.ts)
 takePlayMarker();
+window.addEventListener('storage', historyErasedElsewhere);
 
 // /nb/, /es/, /de/ and /fr/ are the app in Norwegian, Spanish, German and
 // French, the addresses search

@@ -291,7 +291,7 @@ export const useTelemetry = create<TelemetryState>()((set, get) => ({
         if (!(await deliver(chunk))) break;
         // the switch went off while the batch travelled: what it kept is
         // gone already, and must not be written back
-        if (!optedIn()) break;
+        if (!optedIn() || !get().queue.length) break;
         const queue = keptNow(get()).queue.slice(chunk.length);
         set({ queue });
         keep({ queue, firstSeen: get().firstSeen });

@@ -304,6 +304,8 @@ export const useDailyStats = create<DailyStatsState>()(
         const auto = useSettings.getState().autoSendDaily;
         const today = localDateKey();
         for (const result of Object.values(get().pending)) {
+          // The player may have erased the queue while a previous send was in flight.
+          if (get().pending[String(result.no)] !== result) continue;
           // (one on its way from this page already is not sent twice)
           if (get().inFlight[String(result.no)]) continue;
           const door = adventOfNo(result.no);

@@ -14,7 +14,23 @@ Done closes Settings from either place. Each choice takes effect immediately.
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
 | Engine and Hints | Technique order, uniqueness and confirmation before a first assist |
 | Practice | Whether to jump to the target technique |
-| Data and Privacy | Daily time submission, anonymous play counts, excluding a device, advanced developer tools |
+| Data and Privacy | Daily time submission, anonymous play counts, excluding a device, erasing local history, advanced developer tools |
+
+## Erase play history
+
+**Data and Privacy → Erase play history** asks for confirmation and focuses
+Cancel. Its question mark explains the scope. Confirming clears this
+browser’s current and saved games, technique and level records, streaks,
+S puzzle draws and personal bests, Daily and Advent history and unsent
+results, including queued play counts. Settings, privacy choices and
+offline files remain. Clearing history does not retract requests already
+sent, remove server counts or change another browser’s data.
+
+Only the tab holding the play can erase. It signals other open tabs using
+a temporary storage key, stops writes and reloads at the language home
+page. A direct puzzle link in the address bar would otherwise open that
+same board again. See `src/state/eraseHistory.ts` and
+`tests/e2e/eraseHistory.spec.ts`.
 
 ## Presets
 

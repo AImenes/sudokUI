@@ -374,8 +374,8 @@ export class Play {
   }
 
   /** this page reloads: it writes nothing more, and the lock goes with it */
-  leave() {
-    if (this.role === 'solo') return;
+  leave(erasingHistory = false) {
+    if (this.role === 'solo' && !erasingHistory) return;
     this.become('leaving');
   }
 

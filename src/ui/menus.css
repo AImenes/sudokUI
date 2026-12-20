@@ -595,3 +595,44 @@
 /* Keep the title off the source buttons, even as their text wraps. */
 .modal.import-dialog:not(.learn-checker) .modal-head { margin-bottom: 22px; }
 .current-rating { font-size: var(--size-name); }
+
+/* Erasing history takes a separate confirmation. Cancel receives focus. */
+.erase-history {
+  margin-block: 12px;
+  padding-block: 8px;
+  border-block: 1px solid var(--edge);
+  scroll-margin-block: 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.erase-title, .erase-buttons { display: flex; align-items: center; gap: 8px; }
+.erase-title { justify-content: space-between; }
+.erase-history p { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
+.erase-open, .erase-buttons button {
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+  color: var(--danger-text);
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+}
+.erase-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+#erase-confirm { padding-block: 8px; }
+.erase-buttons button {
+  flex: 1;
+  text-align: center;
+  border: 1px solid var(--muted);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.erase-buttons .erase-accept {
+  color: var(--danger-text);
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--danger-text) 6%, transparent);
+}
+.erase-buttons button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }

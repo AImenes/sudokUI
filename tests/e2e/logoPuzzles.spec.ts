@@ -112,9 +112,11 @@ test('the collection resumes an open S and remembers each numbered result across
     await page.locator('.logo-toggle').click();
     await page.locator('.logo-level[data-level="Easy"]').click();
   };
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('KeyZ');
+  const board = (await page.locator('svg.board').boundingBox())!;
+  await page.mouse.click(board.x + board.width / 18, board.y + board.height / 18);
+  await page.keyboard.press('Digit1');
   const current = await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state);
+  expect(current.cells[0].value).toBe(1);
   await open();
   await page.locator('.logo-cell[aria-current]').click();
   await expect(page.locator('.new-dialog')).toHaveCount(0);
@@ -123,6 +125,7 @@ test('the collection resumes an open S and remembers each numbered result across
 
   await page.evaluate(() => {
     const logoRecords = Object.fromEntries(Array.from({ length: 25 }, (_, i) => ['s1-Easy-' + (i + 1), i === 0 ? null : 19_800_000]));
+    for (let n = 1; n <= 50; n++) logoRecords['s1-Hard-' + n] = 500000;
     localStorage.setItem('sudokui-stats-v1', JSON.stringify({ version: 0, state: { logoRecords } }));
   });
   await page.reload();
@@ -136,6 +139,10 @@ test('the collection resumes an open S and remembers each numbered result across
   await expect(page.locator('.logo-cell').nth(1)).toContainText('330:00');
   await page.locator('.logo-level').first().click();
   await expect(page.locator('.logo-grid')).toHaveCount(0);
+  await page.locator('.logo-level[data-level="Hard"]').click();
+  await expect(page.locator('.logo-actions')).toContainText('All solved!');
+  await expect(page.locator('.logo-next')).toHaveCount(0);
+  await expect(page.locator('.logo-cell')).toHaveCount(25);
   await page.locator('.logo-level').first().click();
   await page.locator('.logo-next').click();
   await gameOnBoard(page, '..5349.1..42......16........8613......32.84......9735........43......58..5.7139..');
