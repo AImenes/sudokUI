@@ -9,7 +9,7 @@ import {
   cellName,
   cellNames
 } from '../board';
-import { Step, CellDigit, alternatingLinks } from '../steps';
+import { Step, type AcceptEliminations, CellDigit, alternatingLinks } from '../steps';
 import { aDigit, listAnd, tr, unitName } from '../text';
 
 type LinkType = 'row' | 'col' | 'box';
@@ -48,7 +48,8 @@ const linkUnit = (l: StrongLink) =>
  */
 export function findTurbotFamily(
   g: Grid,
-  variant: 'SKYSCRAPER' | 'TWO_STRING_KITE' | 'TURBOT_FISH'
+  variant: 'SKYSCRAPER' | 'TWO_STRING_KITE' | 'TURBOT_FISH',
+  accept?: AcceptEliminations
 ): Step | null {
   for (let d = 1; d <= 9; d++) {
     const links = strongLinks(g, d);
@@ -89,7 +90,7 @@ export function findTurbotFamily(
               if (!(g.cands[c] & bit(d))) continue;
               if (sees(c, a) && sees(c, b)) elims.push({ cell: c, digit: d });
             }
-            if (!elims.length) continue;
+            if (!elims.length || (accept && !accept(elims))) continue;
             // the names stay English in every language (docs/translations.md)
             const names: Record<typeof variant, string> = {
               SKYSCRAPER: tr`Skyscraper`,
@@ -125,7 +126,7 @@ export function findTurbotFamily(
  * Empty Rectangle: in a box all candidates of a digit lie on one row+column
  * cross; combined with a conjugate pair in a line, one candidate falls.
  */
-export function findEmptyRectangle(g: Grid): Step | null {
+export function findEmptyRectangle(g: Grid, accept?: AcceptEliminations): Step | null {
   for (let d = 1; d <= 9; d++) {
     const mask = bit(d);
     for (let b = 0; b < 9; b++) {
@@ -155,6 +156,7 @@ export function findEmptyRectangle(g: Grid): Step | null {
             if (Math.floor(rowOf(other) / 3) === Math.floor(b / 3)) continue;
             const target = rowOf(other) * 9 + erCol;
             if (g.values[target] === 0 && g.cands[target] & mask) {
+              if (accept && !accept([{ cell: target, digit: d }])) continue;
               return erStep(g, d, b, boxCells, [inErRow, other], target, 'col');
             }
           }
@@ -169,6 +171,7 @@ export function findEmptyRectangle(g: Grid): Step | null {
             if (Math.floor(colOf(other) / 3) === b % 3) continue;
             const target = erRow * 9 + colOf(other);
             if (g.values[target] === 0 && g.cands[target] & mask) {
+              if (accept && !accept([{ cell: target, digit: d }])) continue;
               return erStep(g, d, b, boxCells, [inErCol, other], target, 'row');
             }
           }

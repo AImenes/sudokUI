@@ -170,7 +170,10 @@ Two things say it:
   prepared for (`practiceTarget`, the one Hint shows). A move that does
   what that step does (its placement, one of its removals, or a digit
   placed where its removals leave only it) is found with the move
-  (`matchesTarget`), with no worker asked.
+  (`matchesTarget`). This shortcut requires the prepared position. Its
+  placements must still stand and its removed candidates must stay out.
+  A single must still be that kind of single. The usual worker credit
+  for the move tally runs independently.
 - **Any other instance, by the move's credit.** Every correct move of
   the player's own is credited anyway with the easiest technique that
   justifies it (above). When that credit comes back and names the
@@ -195,14 +198,23 @@ single on the board as it stood (`justify`'s `direct`; `uses` in
 that is a naked single and a hidden single at once is the easier one's,
 as in the solver.
 
-Every other technique keeps the path. Its removals are never a single on
-the board, and a digit that follows from them needed the technique: in a
-Unique Rectangle practice the digit placed where the rectangle's
-removals leave one place for it is found. The credit is the easiest
-known justification, not the player's reasoning, here as in the record:
-a move the player made with the technique in mind does not count once
-something easier explains it (a candidate that Pointing removed a moment
-ago and a hidden single now removes too).
+**Starting from the givens.** With Jump off, the prepared target is a
+prediction. A proof can reach the right move dozens of steps before
+the pattern is available to the player. In that case the worker checks
+the step against the candidates on the board before granting a find.
+For subsets, intersections, basic and finned fish, common wings and
+single-digit patterns, the finder can keep looking past an unrelated
+instance until it finds the matching removals. Other finders return one
+step, so they can miss a second simultaneous instance. The same check
+applies after a rewind behind the prepared position. It changes neither
+the ordinary move tally nor a puzzle's rating.
+
+On a prepared board a placement can also demonstrate a technique. A
+player practising Unique Rectangles might place the digit left with only
+one possible cell after the rectangle's eliminations. The worker credits
+the easiest explanation it can establish. If a new Hidden Single now
+explains a move previously available through Pointing, the worker credits
+the single. The app cannot tell which argument the player saw.
 
 **Chains and almost locked sets: the board is asked turned as well.** A
 finder returns the instance it comes to first, and for most techniques
@@ -316,12 +328,13 @@ its kind and whether it was assisted (`recordWin`).
 Two questions are answered on the screen at every moment of a practice
 puzzle, without opening anything: what there is to do, and whether it is
 done (`PracticeState` and `usePracticeStanding` in `src/ui/App.tsx`,
-`.practice-bar` in `src/ui/styles.css`). The bar reads "Practicing" and
+`.practice-bar` in `src/ui/controls.css`). The bar reads "Practicing" and
 the technique's name, which opens its guide, then its state:
 
 | When | English | Norsk | Español | Next puzzle |
 | --- | --- | --- | --- | --- |
-| Not found | find any one | én er nok | basta con uno | quiet |
+| Placement | Place one digit | Sett inn ett tall | Coloca un dígito | quiet |
+| Elimination | Remove one candidate | Fjern én kandidat | Elimina un candidato | quiet |
 | A hint played the technique | a hint played it | et hint spilte den | lo jugó una pista | filled |
 | Solved without a find | not found | ikke funnet | no encontrado | filled |
 | Found | ✓ found | ✓ funnet | ✓ encontrado | filled |
@@ -331,6 +344,16 @@ One example is enough. The first find fills Next puzzle and replaces the
 goal with a check. The live region announces the first find. When the
 check is in view, the floating copy of that announcement stays hidden
 to leave the controls clear.
+
+If a pattern removes several candidates, the bar can show “1 of 3
+removed” and later “3 of 3 removed”. The first qualifying move already
+earned the find. Finishing the removals is optional. The count follows
+the pattern most recently worked on, even if two worker replies arrive
+out of order. Undo can take the count back while the find stands. If a
+placement or an applied hint removes a remaining candidate, the counter
+steps aside. Only the player's own strikes count. These marks live in
+the local game and its undo history. The server receives no find or
+removal events.
 
 - **Further finds** are counted beside the mark. No notice and no
   pop-up: the number changes, with one pulse of 0.45 s drawn over its
@@ -387,8 +410,22 @@ while the player scrolls. The N shortcut starts the next puzzle.
 Show me opens the prepared technique when the next logical step matches.
 The player still makes the move or chooses Apply step. Practice from the
 start offers Hint with the usual assistance prompt. The chain trainer
-keeps its separate Build it yourself action and reserves its space
-once the player has found the chain.
+offers Build it yourself when it can demonstrate a target removal.
+During training the candidate count and Done take the places of
+Show me and Build.
+
+The player can earn a chain find by removing a candidate or by building
+a chain that proves the target. Hint and H are unavailable during
+training. A board started from the givens leaves the chain's target
+hidden. A Nice Loop may either place or eliminate, so the prompt
+mentions both possibilities on these boards.
+
+The matching Practice hint and its controls share one card. Walking
+through a step keeps Back and Next above the changing explanation.
+Press a cell reference such as `r1c7` to outline that square for 3.5
+seconds. Press it again to clear the outline. The highlight is temporary
+and leaves selection, pencil marks, the timer and the move tally alone.
+Grouped notation such as `r1c78` stays plain text.
 
 Two settings of the credit matter here:
 

@@ -198,6 +198,8 @@ const WORDS = [
   {
     path: '/',
     goal: 'find any one',
+    place: 'Place one digit',
+    chain: 'Remove one candidate or build the chain',
     found: 'found',
     once: 'found',
     times: (n: number) => `found, ${n} times`,
@@ -209,6 +211,8 @@ const WORDS = [
   {
     path: '/nb/',
     goal: 'én er nok',
+    place: 'Sett inn ett tall',
+    chain: 'Fjern én kandidat eller bygg kjeden',
     found: 'funnet',
     once: 'funnet',
     times: (n: number) => `funnet, ${n} ganger`,
@@ -220,12 +224,14 @@ const WORDS = [
   {
     path: '/es/',
     goal: 'basta con uno',
+    place: 'Coloca un dígito',
+    chain: 'Elimina un candidato o construye la cadena',
     found: 'encontrado',
     once: 'encontrado',
     times: (n: number) => `encontrado, ${n} veces`,
     notice: 'Has encontrado Único desnudo 🎯',
     next: 'Otro sudoku (N)',
-    build: 'Constrúyelo tú',
+    build: 'Constrúyela tú',
     names: esNames as Record<string, string>
   }
 ];
@@ -245,7 +251,7 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
       const said = toast(page, lang.notice);
 
       // before the find: the goal, in words of one and any, and Next puzzle the quiet button (a skip)
-      await expect(state).toHaveText(lang.goal);
+      await expect(state).toHaveText(lang.place);
       await expect(mark).toHaveCount(0);
       await expect(next).toHaveClass('quiet');
       const before = await bar(page);
@@ -408,7 +414,7 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     await expect(page.locator('.practice-bar .practice-found')).toHaveText('found');
     await page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true }).tap();
     await expect.poll(() => game(page).then((s) => s.info?.puzzle), { timeout: 20_000 }).not.toBe(SINGLES.puzzle);
-    await expect(page.locator('.practice-bar .practice-state')).toHaveText('find any one');
+    await expect(page.locator('.practice-bar .practice-state')).toHaveText('Place one digit');
     await expect(page.locator('.practice-bar .practice-found')).toHaveCount(0);
     await expect(page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true })).toHaveClass('quiet');
     const fresh = await game(page);
@@ -423,11 +429,11 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     const mark = page.locator('.practice-bar .practice-found');
     /** the game's tally of the player's own moves by technique, as it is saved once a move's credit is back */
     const tally = () => page.evaluate(() => (JSON.parse(localStorage.getItem('sudokui-stats-v1') ?? '{}').state?.game?.unaided ?? {}) as Record<string, number>);
-    await expect(state).toHaveText('find any one');
+    await expect(state).toHaveText('When possible, place one digit');
     // r4c7 holds one candidate, 5: a naked single, the easier technique
     await place(page, cellOf('r4c7'), 5);
     await expect.poll(tally, { timeout: 15_000 }).toEqual({ NAKED_SINGLE: 1 });
-    await expect(state).toHaveText('find any one');
+    await expect(state).toHaveText('When possible, place one digit');
     await expect(mark).toHaveCount(0);
     expect((await game(page)).found).toBe(false);
     // r6c3 is the only place for 4 in its box: a hidden single, and the first find
@@ -446,14 +452,14 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     await practise(page, 'NAKED_SINGLE', SINGLES);
     const state = page.locator('.practice-bar .practice-state');
     const next = page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true });
-    await expect(state).toHaveText('find any one');
+    await expect(state).toHaveText('Place one digit');
     const before = await bar(page);
     await page.getByRole('button', { name: /Hint/ }).first().tap();
     const use = page.getByRole('button', { name: 'Use Hint' });
     if (await use.count()) await use.tap();
     // the hint shows the technique: the goal stands, the move is still the player's to make
     await page.getByRole('button', { name: 'Show me' }).tap();
-    await expect(state).toHaveText('find any one');
+    await expect(state).toHaveText('Place one digit');
     await expect(next).toHaveClass('quiet');
     await page.getByRole('button', { name: 'Apply step' }).tap();
     // the hint made the move: not the player's own, and no goal either. Once the prepared step is played most boards hold no other instance to find, so the bar asks for none
@@ -488,7 +494,7 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     await practise(page, 'HIDDEN_SINGLE', SINGLES);
     const state = page.locator('.practice-bar .practice-state');
     const next = page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true });
-    await expect(state).toHaveText('find any one');
+    await expect(state).toHaveText('Place one digit');
     const before = await bar(page);
     // the game as saved, solved but for three cells, each the last of its row, column and box: a full house, the easier single, and no find
     const last = ['r1c1', 'r5c5', 'r9c9'].map(cellOf);
@@ -503,11 +509,11 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     }, last);
     await page.goto('/');
     await expect.poll(() => game(page).then((s) => s.values.filter((v) => !v).length)).toBe(3);
-    await expect(state).toHaveText('find any one');
+    await expect(state).toHaveText('Place one digit');
     const solution = (await game(page)).solution;
     for (const cell of last.slice(0, 2)) await place(page, cell, Number(solution[cell]));
     // not solved yet: the goal stands
-    await expect(state).toHaveText('find any one');
+    await expect(state).toHaveText('Place one digit');
     await expect(next).toHaveClass('quiet');
     await place(page, last[2], Number(solution[last[2]]));
     // the win screen says it was passed by, once the moves are credited
@@ -554,7 +560,7 @@ test.describe('practice of a technique the chain trainer can build: the bar keep
       const state = page.locator('.practice-bar .practice-state');
       const next = page.locator('.practice-bar').getByRole('button', { name: lang.next, exact: true });
       const build = page.locator('.practice-bar').getByRole('button', { name: lang.build, exact: true });
-      await expect(state).toHaveText(lang.goal);
+      await expect(state).toHaveText(lang.chain);
       await expect(build).toBeVisible();
       await expect(next).toHaveClass('quiet');
       const before = await sweep(page, `${lang.path} before the find`);
@@ -612,7 +618,8 @@ test.describe('practice of a technique the chain trainer can build: the bar keep
     }
     await expect(page.locator('.practice-bar .practice-found')).toHaveText('found');
     await expect(toast(page, 'You built the X-Chain yourself 🎯')).toBeVisible();
-    await panel.getByRole('button', { name: 'Done' }).focus();
+    await expect(page.locator('.practice-bar .hint-level')).toHaveText(XCHAIN_NODES.length + ' candidates');
+    await page.locator('.practice-bar').getByRole('button', { name: 'Done' }).focus();
     await page.keyboard.press('Enter');
     await expect(panel).toHaveCount(0);
     await expect(next).toBeFocused();
@@ -650,7 +657,7 @@ test.describe('practice beside the board: the top bar says what the bar at the c
       const own = page.locator('.practice-bar .practice-state');
       // before the find: the goal, as on the bar
       await expect(state).toHaveText(lang.goal);
-      await expect(own).toHaveText(lang.goal);
+      await expect(own).toHaveText(lang.place);
       expect((await top(page)).misfits).toEqual([]);
       // the first find: the prepared naked single, by a click and a key
       const start = await game(page);
@@ -693,5 +700,157 @@ test.describe('practice beside the board: the top bar says what the bar at the c
       await expect(page.locator('.topbar .practice-top')).toBeHidden();
       await expect(page.locator('.practice-bar .practice-state')).toBeVisible();
     }
+  });
+});
+
+const TWO_FOURS = {
+  puzzle: '.24.9.....3.6.7.8.5........2...3....6....5.92.8....6...18......9..36.8..3....9.7.',
+  score: 1534, level: 'Hard', techs: ['X_WING']
+};
+const RECTANGLE = {
+  puzzle: '8...57.3....2.8....4.....2..............9.6.4.1.....5.52..19.78.3..7.2...74.8.51.',
+  score: 1206, level: 'Hard', techs: ['UNIQUENESS_4']
+};
+
+test.describe('practice explanations and optional follow-up', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  for (const [path, width, height] of [
+    ['/', 1440, 1280], ['/es/', 320, 568], ['/de/', 568, 320], ['/fr/', 390, 844], ['/nb/', 768, 1024]
+  ] as const) {
+    test(path + ' ' + width + '×' + height + ' points at the right cell without making a move and keeps walk controls still', async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await practise(page, 'UNIQUENESS_4', RECTANGLE, path);
+      await page.evaluate(() => document.fonts.ready);
+      await select(page, 'r1c2');
+      await page.locator('.practice-coach').click();
+      const panel = page.locator('.hint-panel[data-joined]');
+      await expect(panel).toBeVisible();
+      await expect(panel.locator('.hint-close')).toBeHidden();
+      await expect(panel.locator('.hint-actions button')).toHaveCount(2);
+      await expect(panel.locator('.hint-tools button')).toHaveCount(3);
+      const position = () => page.evaluate(() => {
+        const { cells, practiceFinds, assisted } = JSON.parse(localStorage.getItem('sudokui-game-v1')!).state;
+        return { cells, practiceFinds, assisted, selection: document.querySelector('#board-status')!.textContent };
+      });
+      await expect(page.locator('#board-status')).not.toBeEmpty();
+      const before = await position();
+      const first = panel.locator('.hint-cell').filter({ hasText: 'r2c9' }).first();
+      const second = panel.locator('.hint-cell').filter({ hasText: 'r3c9' }).first();
+      const outline = page.locator('svg.board .hint-outline');
+      await first.click();
+      await expect(outline).toHaveCount(1);
+      await expect(first).toHaveAttribute('aria-pressed', 'true');
+      await expect(outline.locator('rect').last()).toHaveAttribute('x', '808');
+      await expect(outline.locator('rect').last()).toHaveAttribute('y', '108');
+      await expect(outline).toBeInViewport();
+      await second.click();
+      await expect(first).toHaveAttribute('aria-pressed', 'false');
+      await expect(outline.locator('rect').last()).toHaveAttribute('y', '208');
+      await second.click();
+      await expect(outline).toHaveCount(0);
+      expect(await position()).toEqual(before);
+      const walk = panel.locator('.hint-actions button').first();
+      await walk.focus();
+      await page.keyboard.press('Enter');
+      await expect(walk).toBeFocused();
+      const nav = panel.locator('.hint-walk-nav');
+      const forward = nav.locator('button').last();
+      await expect(forward).toBeVisible();
+      await expect(panel.locator('.hint-walk-text')).toBeInViewport();
+      const anchor = await forward.boundingBox();
+      await forward.click();
+      await expect(nav.locator('button').first()).toBeEnabled();
+      expect(await forward.boundingBox()).toEqual(anchor);
+      expect(await position()).toEqual(before);
+      await page.locator('.practice-coach').click();
+      await expect(panel).toHaveCount(0);
+      await expect(outline).toHaveCount(0);
+    });
+  }
+
+  test('a touch highlights only a reference and changing the frame or closing the hint clears it', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+    try {
+      await practise(page, 'UNIQUENESS_4', RECTANGLE);
+      await page.locator('.practice-coach').tap();
+      const text = page.locator('.hint-cell').first();
+      await text.tap();
+      await expect(page.locator('.hint-outline')).toHaveCount(1);
+      await page.getByRole('button', { name: 'Walk through it' }).tap();
+      await expect(page.locator('.hint-outline')).toHaveCount(0);
+      await text.tap();
+      await expect(page.locator('.hint-outline')).toHaveCount(1);
+      await page.keyboard.press('ArrowRight');
+      await expect(page.locator('.hint-outline')).toHaveCount(0);
+      await text.tap();
+      await expect(page.locator('.hint-outline')).toHaveCount(1);
+      await page.locator('.practice-coach').tap();
+      await expect(page.locator('.hint-outline')).toHaveCount(0);
+      expect((await game(page)).found).toBe(false);
+    } finally {
+      await page.close();
+    }
+  });
+
+  for (const [path, width, height] of [
+    ['/', 1366, 768], ['/de/', 320, 568], ['/es/', 512, 384], ['/fr/', 568, 320], ['/nb/', 375, 667]
+  ] as const) {
+    test(path + ' ' + width + '×' + height + ' an X-Wing earns Next immediately, two strikes and a reload keep one find', async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await practise(page, 'X_WING', TWO_FOURS, path);
+      await page.evaluate(() => document.fonts.ready);
+      const before = await bar(page);
+      const progress = page.locator('.practice-progress');
+      await expect(progress).toHaveCount(0);
+      for (const [cell, count] of [['r4c8', 1], ['r9c9', 2]] as const) {
+        await select(page, cell);
+        await page.keyboard.press('Shift+Digit4');
+        await expect(progress.locator('.filled')).toHaveCount(count);
+        await expect(progress).toContainText(String(count));
+        await expect(page.locator('.practice-actions button').last()).not.toHaveClass(/quiet/);
+        expect((await game(page)).finds).toHaveLength(1);
+        const now = await bar(page);
+        expect(now.misfits).toEqual([]);
+        expect(now.next).toEqual(before.next);
+      }
+      await expect(progress).toHaveAttribute('data-complete', 'true');
+      await page.keyboard.press('Control+z');
+      await expect(progress.locator('.filled')).toHaveCount(1);
+      await page.reload();
+      await expect(progress.locator('.filled')).toHaveCount(1);
+      expect((await game(page)).finds).toHaveLength(1);
+    });
+  }
+
+  test('a placement-only Nice Loop leaves no empty goal in the trainer', async ({ page }) => {
+    await practise(page, 'NICE_LOOP', {
+      puzzle: '..27....1....587....8..159..4....9..3...6...4..9....5..762..4....514....2....53..',
+      score: 1700, level: 'Unfair', techs: ['NICE_LOOP']
+    });
+    expect((await game(page)).target?.placements).toEqual([{ cell: cellOf('r1c6'), digit: 6 }]);
+    await expect(page.locator('.practice-bar .practice-state')).toHaveText('Place one digit');
+    await expect(page.getByRole('button', { name: 'Build it yourself' })).toHaveCount(0);
+  });
+
+  test('H never applies a training chain and a hint that already played the goal retires Build', async ({ page }) => {
+    await practise(page, 'X_CHAIN', XCHAIN);
+    await page.locator('.practice-actions button').first().click();
+    const board = (await page.locator('svg.board').boundingBox())!;
+    const at = candidateAt(XCHAIN_DIGIT);
+    for (const name of XCHAIN_NODES.slice(0, 2)) {
+      const i = cellOf(name);
+      await page.mouse.click(board.x + (i % 9 + at.x) * board.width / 9, board.y + (Math.floor(i / 9) + at.y) * board.height / 9);
+    }
+    const note = await page.locator('.chain-note').innerText();
+    await page.keyboard.press('h');
+    await expect(page.locator('.chain-note')).toHaveText(note);
+    await expect(page.locator('svg.board .chain-shaft')).toHaveCount(1);
+    await page.locator('.chain-done').click();
+    await page.locator('.practice-coach').click();
+    await page.getByRole('button', { name: 'Apply step' }).click();
+    await expect(page.locator('.practice-state')).toHaveText('a hint played it');
+    await expect(page.locator('.practice-actions button').first()).toBeDisabled();
+    expect((await game(page)).finds).toEqual([]);
   });
 });

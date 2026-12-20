@@ -25,7 +25,7 @@ import { hodokuFigure, sudokuiOwn } from '../engine/published';
 import { stepsOrder, type HintTechniques } from '../engine/hintOrders';
 import { Step } from '../engine/steps';
 import { walkFrames } from '../engine/hintFrames';
-import { justify, Move, Budget, DEFAULT_BUDGET } from '../engine/justify';
+import { justify, Move, Budget, DEFAULT_BUDGET, singleAt } from '../engine/justify';
 import { contradictionStep } from '../engine/techniques/forcing';
 import { Chain, EMPTY_CHAIN, extend, chainStep, conclusions } from '../engine/chainTrainer';
 import type { CellDigit } from '../engine/steps';
@@ -73,6 +73,9 @@ export interface CellState {
   corner: number; // 9-bit candidate mask
   center: number; // 9-bit candidate mask
   excluded: number; // candidates removed from the auto-candidate view
+  /** Practice only. Map a player-struck digit to its order among strikes.
+   * Replace rather than mutate this object, as undo snapshots share it. */
+  practiceStrikes?: Readonly<Record<number, number>>;
   colors: number[]; // palette indices 0..8
   /** what placing this cell's digit took away (placeDigit): given back when
    *  the digit goes (giveBack). Absent in saves from before it was kept,
@@ -747,21 +750,23 @@ function credit(before: Grid, moves: Move[]) {
   // board turned where the solver passed the technique by (turnedToo).
   // The same for every move of the game, found or not: a second find is
   // counted by the rule that made the first
-  const practising: Practising | null = info?.practiceTech ? { puzzle: info.puzzle, tech: info.practiceTech } : null;
+  const practising: Practising | null = info?.practiceTech && moves.length
+    ? { puzzle: info.puzzle, tech: info.practiceTech, fromStart: !stillPrepared(info, before) }
+    : null;
   for (const move of moves) {
     const ticket = useStats.getState().creditAsked();
     const came = (j: Credit | null) => {
       const mine = useStats.getState().creditCame(ticket, j ? j.tech : undefined);
       if (mine && practising && j && uses(j, practising.tech)) practised(practising, before, move, j);
     };
-    const asked = justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness);
+    const asked = justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness, practising?.fromStart ? practising.tech : undefined);
     const whole = practising ? asked.then((j) => turnedToo(j, practising, before, move, noUniqueness)) : asked;
     whole.then(came, () => came(null));
   }
 }
 
 /** a practice game, by its puzzle and its technique */
-type Practising = { puzzle: string; tech: Tech };
+type Practising = { puzzle: string; tech: Tech; fromStart: boolean };
 
 /**
  * The board turned two ways that keep every rule (src/engine/transform.ts):
@@ -810,7 +815,7 @@ function turnedToo(first: Credit | null, practising: Practising, before: Grid, m
   if (s.info?.puzzle !== practising.puzzle || s.info.practiceTech !== practising.tech) return first;
   const back = (to: readonly number[], at: CellDigit[]) => at.map(({ cell, digit }) => ({ cell: to[cell], digit }));
   const again = TURNS.map((to) =>
-    justifyMove(turned(before, to), { ...move, cell: to[move.cell] }, PRACTICE_BUDGET, noUniqueness).then(
+    justifyMove(turned(before, to), { ...move, cell: to[move.cell] }, PRACTICE_BUDGET, noUniqueness, practising.fromStart ? practising.tech : undefined).then(
       (j) => j && { ...j, did: j.did?.map((f) => ({ placements: back(to, f.placements), eliminations: back(to, f.eliminations) })) }
     )
   );
@@ -877,12 +882,71 @@ function practised(practising: Practising, before: Grid, move: Move, credit: Cre
   if (!play.acts()) return;
   const s = useGame.getState();
   if (s.info?.puzzle !== practising.puzzle || s.info.practiceTech !== practising.tech) return;
-  const find = newFind(s, before, move, credit.did ?? []);
+  // A path can justify the move by reaching the technique later, even
+  // though it could not be used yet. The worker returns no present step.
+  if (practising.fromStart && credit.did?.length === 0) return;
+  const find = newFind({ practiceFinds: s.practiceFinds, practiceTarget: practising.fromStart ? null : s.practiceTarget }, before, move, credit.did ?? []);
   if (find) useGame.setState(withFind(s, find));
 }
 
 /** what one instance of a technique does, as its step has it: the digits it places and the candidates it removes */
 export type Find = Pick<Step, 'placements' | 'eliminations'>;
+
+/** A find is earned once. Its optional follow-up is about the actual marks
+ * on the board. Never infer a player's removal from an absent candidate:
+ * it could have gone in a hint, a placement or the prepared opening. */
+export function practiceProgress(s: Pick<GameStore, 'cells' | 'practiceFinds' | 'autoCandidates' | 'markContract' | 'solved'>) {
+  if (s.solved || !s.practiceFinds.length) return null;
+  // Two patterns can be worked on in alternating moves. Use strike order,
+  // independent of the order in which the worker returned their proofs.
+  let current: Find | undefined;
+  let latest = 0;
+  for (const find of s.practiceFinds) {
+    for (const { cell, digit } of find.eliminations) {
+      const rank = s.cells[cell].practiceStrikes?.[digit];
+      if (rank && rank >= latest) {
+        latest = rank;
+        current = find;
+      }
+    }
+  }
+  if (!current || current.eliminations.length < 2) return null;
+  const { cands } = contractGrid(s.cells, s.autoCandidates, s.markContract);
+  let removed = 0;
+  for (const { cell, digit } of current.eliminations) {
+    if (cands[cell] & bit(digit)) continue;
+    if (!s.cells[cell].practiceStrikes?.[digit]) return null;
+    removed++;
+  }
+  return removed ? { removed, total: current.eliminations.length } : null;
+}
+
+function practiceStrikes(cells: CellState[], before: Grid, moves: readonly (CellDigit & { placed?: boolean })[]) {
+  if (!moves.some(m => !m.placed)) return;
+  let last = 0;
+  for (const c of cells) if (c.practiceStrikes) last = Math.max(last, ...Object.values(c.practiceStrikes));
+  for (const { cell, digit, placed } of moves) {
+    if (placed || !(before.cands[cell] & bit(digit))) continue;
+    const c = cells[cell];
+    c.practiceStrikes = { ...c.practiceStrikes, [digit]: ++last };
+  }
+}
+
+function restorePracticeMark(c: CellState, mask: number) {
+  if (!c.practiceStrikes) return;
+  const keep = { ...c.practiceStrikes };
+  for (const digit of Object.keys(keep)) if (mask & bit(+digit)) delete keep[+digit];
+  if (Object.keys(keep).length) c.practiceStrikes = keep;
+  else delete c.practiceStrikes;
+}
+
+/** A jump backwards in Steps, or erasing one of the opening's entries,
+ * can take the player behind the position the target was prepared for. */
+function stillPrepared(info: GameInfo, before: Grid) {
+  const opening = openingOf(info);
+  return !!opening && opening.cells.every((c, i) =>
+    c.value ? c.value === before.values[i] : !(c.excluded & before.cands[i]));
+}
 
 const findOf = (step: Find): Find => ({ placements: step.placements, eliminations: step.eliminations });
 
@@ -921,6 +985,17 @@ function newFind(s: Pick<GameStore, 'practiceTarget' | 'practiceFinds'>, before:
 
 /** the game with one more find: the first says so (foundNotice, or the chain trainer's own words), a later one only counts */
 function withFind(s: Pick<GameStore, 'info' | 'practiceFound' | 'practiceFinds'>, find: Find, notice = foundNotice(s.info!.practiceTech!)): Partial<GameStore> {
+  // A slower proof can return last, after a second strike has been
+  // credited with the same pattern's remaining removals. Keep it whole.
+  if (find.eliminations.length > 1) {
+    const earlier = s.practiceFinds.findIndex(f => f.eliminations.length > 0 &&
+      f.eliminations.length < find.eliminations.length && within(f, find));
+    if (earlier >= 0) {
+      const practiceFinds = [...s.practiceFinds];
+      practiceFinds[earlier] = find;
+      return { practiceFinds };
+    }
+  }
   return { practiceFound: true, practiceFinds: [...s.practiceFinds, find], ...(s.practiceFound ? {} : { notice }) };
 }
 
@@ -2145,7 +2220,10 @@ export const useGame = create<GameStore>()(
               relevant.length > 0 &&
               relevant.every((i) => cells[i].excluded & bit(digit));
             for (const i of relevant) {
-              if (allExcluded) cells[i].excluded &= ~bit(digit);
+              if (allExcluded) {
+                cells[i].excluded &= ~bit(digit);
+                restorePracticeMark(cells[i], bit(digit));
+              }
               else {
                 cells[i].excluded |= bit(digit);
                 // a candidate struck out is a move: a removal, or a mistake
@@ -2175,6 +2253,7 @@ export const useGame = create<GameStore>()(
                 // elimination of it, which the board no longer shows, must
                 // not steer a hint
                 cells[i].excluded &= ~bit(digit);
+                restorePracticeMark(cells[i], bit(digit));
               }
               changed = true;
             }
@@ -2189,6 +2268,7 @@ export const useGame = create<GameStore>()(
           }
         }
         if (!changed) return;
+        if (s.info?.practiceTech && !s.solved && before) practiceStrikes(cells, before, moves);
         // a mark written, or a candidate struck or given back, is seen: Hide marks goes off
         if (mode === 'corner' || mode === 'center') showMarks();
         const won = s.info ? checkWin(cells, s.info.solution) : false;
@@ -2200,10 +2280,16 @@ export const useGame = create<GameStore>()(
         // many of its moves are played, and whichever came first
         const found =
           !s.solved &&
+          // From scratch the target is a prediction of a future step.
+          // Only credit from the actual position can establish that find.
+          !!s.info?.opening &&
           !!s.practiceTarget &&
           !targetFound(s) &&
           !!before &&
-          moves.some((m) => matchesTarget(s.practiceTarget!, before, m));
+          moves.some(m => (before.cands[m.cell] & bit(m.digit)) && matchesTarget(s.practiceTarget!, before, m) &&
+            (TECHS[s.practiceTarget!.tech].category !== 'Singles' ||
+              (m.placed && singleAt(before, m.cell, m.digit)?.tech === s.practiceTarget!.tech))) &&
+          stillPrepared(s.info, before);
         set({
           cells,
           history,
@@ -2251,6 +2337,7 @@ export const useGame = create<GameStore>()(
             for (const i of targets) {
               if (cells[i].excluded) {
                 cells[i].excluded = 0;
+                delete cells[i].practiceStrikes;
                 changed = marks = true;
               }
             }
@@ -2259,6 +2346,7 @@ export const useGame = create<GameStore>()(
             for (const i of targets) {
               if (cells[i][key]) {
                 cells[i][key] = 0;
+                if (!(cells[i].corner | cells[i].center)) delete cells[i].practiceStrikes;
                 changed = marks = true;
               }
             }
@@ -2275,6 +2363,7 @@ export const useGame = create<GameStore>()(
               if (!s.autoCandidates) cells[i].excluded = 0;
               changed = true;
             } else if (s.autoCandidates ? cells[i].excluded : cells[i].corner || cells[i].center) {
+              delete cells[i].practiceStrikes;
               if (s.autoCandidates) cells[i].excluded = 0;
               else {
                 cells[i].corner = 0;
@@ -2330,6 +2419,7 @@ export const useGame = create<GameStore>()(
               c.corner = 0;
               c.center = 0;
               c.excluded = 0;
+              delete c.practiceStrikes;
             }
             c.colors = [];
             changed = true;
@@ -2468,7 +2558,10 @@ export const useGame = create<GameStore>()(
           // would steer Hint, Scan and Fill by candidates the board no
           // longer shows, which Check cannot see; so in a cell holding a
           // digit too, where they would be hidden once the digit goes
-          for (let i = 0; i < 81; i++) if (!cells[i].given) cells[i].excluded = 0;
+          for (const cell of cells) if (!cell.given) {
+            cell.excluded = 0;
+            if (!materialized) delete cell.practiceStrikes;
+          }
         }
         // a hint shown was found and drawn for the candidates the board
         // showed before; the board now shows others. The chain trainer's
@@ -2542,6 +2635,7 @@ export const useGame = create<GameStore>()(
         for (const i of targets) {
           if (cells[i][layer] && cells[i][layer] !== g.cands[i]) corrected++;
           cells[i][layer] = g.cands[i];
+          restorePracticeMark(cells[i], g.cands[i]);
         }
         const t = translator();
         const corner = layer === 'corner';
@@ -2695,7 +2789,7 @@ export const useGame = create<GameStore>()(
 
       requestHint: () => {
         const s = get();
-        if (!s.info || s.won || resting(s)) return;
+        if (!s.info || s.won || s.chain || resting(s)) return;
         // manual marks whose meaning was never declared: ask the one-time
         // contract question first (the answer re-enters this action)
         if (!s.autoCandidates && s.markContract === 'unknown' && hasManualMarks(s.cells)) {
@@ -2876,7 +2970,7 @@ export const useGame = create<GameStore>()(
       applyHint: () => {
         const s = get();
         const step = s.hint;
-        if (!step || resting(s)) return;
+        if (!step || s.chain || resting(s)) return;
         const cells = cloneCells(s.cells);
         for (const { cell, digit } of step.eliminations) {
           cells[cell].excluded |= bit(digit);
@@ -3126,6 +3220,7 @@ export const useGame = create<GameStore>()(
           return;
         }
         const cells = cloneCells(s.cells);
+        if (s.info.practiceTech && !s.solved) practiceStrikes(cells, g, elims);
         // struck, and so kept when Done switches auto candidates off again
         // while they are still struck (endChain reads the board)
         for (const { cell, digit } of elims) {

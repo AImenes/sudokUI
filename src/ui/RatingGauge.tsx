@@ -62,11 +62,17 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     };
     fit();
     if (typeof ResizeObserver === 'undefined') return;
-    const watch = new ResizeObserver(fit);
+    // Changing the header fit can resize the observed children. Let the
+    // current delivery finish before measuring the next layout.
+    let frame = 0;
+    const watch = new ResizeObserver(() => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; fit(); });
+    });
     watch.observe(el);
     for (const child of Array.from(el.children)) watch.observe(child);
     return () => {
       watch.disconnect();
+      cancelAnimationFrame(frame);
       if (bar) delete bar.dataset.brand;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

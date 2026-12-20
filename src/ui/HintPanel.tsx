@@ -31,7 +31,16 @@ import type { RemovalWords } from '../content/earlier';
 import type { CellDigit } from '../engine/steps';
 import { bit } from '../engine/board';
 import { useT, rich, Translator } from '../content/i18n';
+import { HintText } from './HintLocator';
 import { useLearnLocale } from './useLearnLocale';
+
+function Arrow({ back = false }: { back?: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+      <path d={back ? 'M13 3l-7 7 7 7' : 'M7 3l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 const KEY_SEEN = 'sudokui-cellkey-seen';
 
@@ -180,12 +189,24 @@ function reliesLine(t: Translator, cds: readonly CellDigit[]): string | null {
     : t('This step relies on candidates already removed from your board: {list}.', { list });
 }
 
+// For a practice chain the count and Done take the places of Show me
+// and Build. A standalone chain keeps both in the trainer's header.
+export function ChainCount({ n }: { n: number }) {
+  const t = useT();
+  return <span className="hint-level">{n ? t(n === 1 ? '{n} candidate' : '{n} candidates', { n }) : t('your move')}</span>;
+}
+
+export function EndChain() {
+  const t = useT();
+  const endChain = useGame(s => s.endChain);
+  return <button className="chain-done quiet" onClick={endChain} title={t('Leave the trainer (Escape)')}>{t('Done')}</button>;
+}
+
 /** the chain trainer's panel: what each tap did, what the chain proves */
-export function ChainPanel() {
+export function ChainPanel({ joined = false }: { joined?: boolean }) {
   const chain = useGame((s) => s.chain);
   const note = useGame((s) => s.chainNote);
   const hint = useGame((s) => s.hint);
-  const endChain = useGame((s) => s.endChain);
   const chainUndo = useGame((s) => s.chainUndo);
   const chainClear = useGame((s) => s.chainClear);
   const chainApply = useGame((s) => s.chainApply);
@@ -234,30 +255,31 @@ export function ChainPanel() {
   const legend = hint ? legendKinds(hint, frameMarks(hint, frame, (c) => cells[c].value > 0)) : null;
   const words = truthWords(t, { assumed: false, kind: 'candidate' });
   return (
-    <div ref={box} tabIndex={-1} className="hint-panel" role="region" aria-label={t('Build a chain')} aria-live="polite" inert={resting ? '' : undefined}>
-      <div className="hint-head">
+    <div ref={box} tabIndex={-1} className="hint-panel" data-explanation="chain" data-joined={joined || undefined} role="region" aria-label={t('Build a chain')} aria-live="polite" inert={resting ? '' : undefined}>
+      {!joined && <div className="hint-head">
         <strong>{t('Build a chain')}</strong>
-        <span className="hint-level">{n ? t(n === 1 ? '{n} candidate' : '{n} candidates', { n }) : t('your move')}</span>
-      </div>
+        <EndChain />
+        <ChainCount n={n} />
+      </div>}
       <div className="hint-body">
-        <p className="chain-note">{note}</p>
+        <p className="chain-note"><HintText>{note ?? ''}</HintText></p>
         {frame ? (
           <div className="hint-walk" aria-live="polite">
-            <p className="hint-walk-text">{frame.text}</p>
             <div className="hint-walk-nav">
               <button className="ghost" onClick={() => walkHint(-1)} disabled={walkIndex === 0} aria-label={t('Previous')}>
-                ◀
+                <Arrow back />
               </button>
               <span className="hint-walk-count">
                 {t('{i} of {n}', { i: Math.min(walkIndex, frames.length - 1) + 1, n: frames.length })}
               </span>
               <button className="ghost" onClick={() => walkHint(1)} disabled={walkIndex >= frames.length - 1} aria-label={t('Next')}>
-                ▶
+                <Arrow />
               </button>
             </div>
+            <p className="hint-walk-text"><HintText>{frame.text}</HintText></p>
           </div>
         ) : (
-          hint && <p>{hint.description}</p>
+          hint && <p><HintText>{hint.description}</HintText></p>
         )}
         {n > 1 && (
           <ul className="hint-legend">
@@ -292,14 +314,10 @@ export function ChainPanel() {
               {chainSuggest ? t('Hide links') : t('Show links')}
             </button>
           )}
-          {chain.links.length > 0 && frames.length > 1 && !walking && (
-            <button className="ghost" onClick={() => walkHint()} title={t('Read your chain one link at a time (← and →)')}>
-              {t('Walk through it')}
-            </button>
-          )}
-          {walking && (
-            <button className="ghost" onClick={revealHint}>
-              {t('Show all')}
+          {chain.links.length > 0 && frames.length > 1 && (
+            <button className="ghost" onClick={walking ? revealHint : () => walkHint()}
+              title={walking ? undefined : t('Read your chain one link at a time (← and →)')}>
+              {walking ? t('Show all') : t('Walk through it')}
             </button>
           )}
           <button className="ghost" onClick={chainUndo} disabled={!n} title={t('Take the last candidate off (Backspace)')}>
@@ -307,9 +325,6 @@ export function ChainPanel() {
           </button>
           <button className="ghost" onClick={chainClear} disabled={!n}>
             {t('Clear||the chain')}
-          </button>
-          <button className="ghost" onClick={endChain} title={t('Leave the trainer (Escape)')}>
-            {t('Done')}
           </button>
         </div>
       </div>
@@ -327,10 +342,13 @@ function keySeen(): number {
 }
 
 export function HintPanel({
+  joined = false,
   onLearn,
   onReport,
   onShare
 }: {
+  /** Practice already supplies the technique guide and a Close button. */
+  joined?: boolean;
   onLearn: (tech: Tech) => void;
   onReport?: (hint: Step) => void;
   /** opens the Share dialog with this hint drawn on the picture, as the board shows it now */
@@ -383,14 +401,10 @@ export function HintPanel({
     });
   };
 
-  // stacked layouts (phone, tablet) and desktop windows up to 1200 px
-  // tall: the panel moves to the top of the column (styles.css), so bring
-  // the page back to the top where the board and the panel can be seen
-  // together
+  // The explanation always sits next to the board, including tall windows.
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!hint || stage === 'hidden') return;
-    if (!window.matchMedia('(max-width: 860px), (max-height: 1200px)').matches) return;
     // at once where the player asked for reduced motion
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     panel.current?.closest('.layout')?.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
@@ -442,15 +456,14 @@ export function HintPanel({
   const also = hintAlso && hintAlso.for === hint ? hintAlso.step : null;
 
   return (
-    <div className="hint-panel" ref={panel} role="region" aria-label={t('Hint')} aria-live="polite" inert={resting ? '' : undefined}>
+    <div className="hint-panel" data-explanation={stage} data-joined={joined || undefined} ref={panel} role="region" aria-label={t('Hint')} aria-live="polite" inert={resting ? '' : undefined}>
       <div className="hint-head">
         <button
           className="hint-tech"
           onClick={() => onLearn(hint.tech)}
           title={t('What is {name}? Open the technique guide', { name })}
         >
-          <strong>{name}</strong>
-          <span className="mini-i" aria-hidden="true">ⓘ</span>
+          <strong>{name}<span className="mini-i" aria-hidden="true">{' '}ⓘ</span></strong>
         </button>
         <span
           className="hint-score"
@@ -466,6 +479,11 @@ export function HintPanel({
         >
           {t('{level} · cost {score}', { level, score })}
         </span>
+        <button type="button" className="hint-close" aria-label={t('Close')} title={t('Close')} onClick={dismissHint}>
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </button>
       </div>
       {stage === 'tech' ? (
         <div className="hint-body">
@@ -474,14 +492,12 @@ export function HintPanel({
           {needed && <p className="hint-freq">{needed}</p>}
           <div className="hint-actions">
             <button onClick={revealHint}>{t('Show me')}</button>
-            <button className="ghost hint-close" onClick={dismissHint}>{t('Close')}</button>
           </div>
         </div>
       ) : (
         <div className="hint-body">
           {frame ? (
             <div className="hint-walk" aria-live="polite">
-              <p className="hint-walk-text">{frame.text}</p>
               <div className="hint-walk-nav">
                 <button
                   className="ghost"
@@ -490,7 +506,7 @@ export function HintPanel({
                   aria-label={t('Previous step of the explanation (left arrow)')}
                   title={t('Previous (←)')}
                 >
-                  ◀
+                  <Arrow back />
                 </button>
                 <span className="hint-walk-count">
                   {t('{i} of {n}', { i: Math.min(walkIndex, frames.length - 1) + 1, n: frames.length })}
@@ -502,17 +518,18 @@ export function HintPanel({
                   aria-label={t('Next step of the explanation (right arrow)')}
                   title={t('Next (→)')}
                 >
-                  ▶
+                  <Arrow />
                 </button>
               </div>
+              <p className="hint-walk-text"><HintText>{frame.text}</HintText></p>
             </div>
           ) : (
-            <p>{panelExplanation(hint, name)}</p>
+            <p><HintText>{panelExplanation(hint, name)}</HintText></p>
           )}
           {!frame && showKey && /r\dc\d/.test(hint.description) && (
-            <p className="hint-key">{t('r2c3 means row 2, column 3, counted from the top left.')}</p>
+            <p className="hint-key"><HintText>{t('r2c3 means row 2, column 3, counted from the top left.')}</HintText></p>
           )}
-          {relies && <p className="hint-relies">{relies}</p>}
+          {relies && <p className="hint-relies"><HintText>{relies}</HintText></p>}
           {also && (
             <p className="hint-also">
               {rich(t('sudokUI also sees a step with {name} here.'), { name: <strong>{t.tech(also.tech)}</strong> })}{' '}
@@ -526,7 +543,7 @@ export function HintPanel({
               {parity.map((e) => (
                 <li key={`${e.kind}${e.cluster ?? ''}:${e.label}`}>
                   <i className={paritySwatch(e)} />
-                  {e.label}
+                  <HintText>{e.label}</HintText>
                 </li>
               ))}
             </ul>
@@ -535,13 +552,13 @@ export function HintPanel({
               {legend.shown.has('place') && (
                 <li>
                   <i className="swatch-place" />
-                  {[t('place'), ...lent(legend.intoPlace)].join(': ')}
+                  <HintText>{[t('place'), ...lent(legend.intoPlace)].join(': ')}</HintText>
                 </li>
               )}
               {legend.shown.has('elim') && (
                 <li>
                   <i className="swatch-elim" />
-                  {legend.removeWords ?? [t('remove'), ...lent(legend.intoRemove)].join(': ')}
+                  <HintText>{legend.removeWords ?? [t('remove'), ...lent(legend.intoRemove)].join(': ')}</HintText>
                 </li>
               )}
               {premise && legend.shown.has('true') && (
@@ -579,29 +596,29 @@ export function HintPanel({
                 <li>
                   <i className={swatch('primary')} />
                   {/* a Death Blossom's blue before every petal's z is drawn: a petal's, by its own branch */}
-                  {petalsPart(hint, marks)
+                  <HintText>{petalsPart(hint, marks)
                     ? t("{z} in a petal: if the stem takes that petal's digit, the petal holds {aDigit}", { z: blueDigit, aDigit: t(blueDigit === 8 ? 'an {d}' : 'a {d}', { d: blueDigit }) })
-                    : (clashWords(hint) ?? labels?.primary ?? t('the pattern'))}
+                    : (clashWords(hint) ?? labels?.primary ?? t('the pattern'))}</HintText>
                 </li>
               )}
               {legend.shown.has('secondary') && (
                 <li>
                   <i className={swatch('secondary')} />
                   {/* a Death Blossom's gold before any petal's digit is drawn: the stem's candidates alone */}
-                  {stemAlone(hint, marks) ? t("the stem's candidates") : (labels?.secondary ?? t('supporting cells'))}
+                  <HintText>{stemAlone(hint, marks) ? t("the stem's candidates") : (labels?.secondary ?? t('supporting cells'))}</HintText>
                 </li>
               )}
               {legend.shown.has('fin') && (
                 <li>
                   <i className={swatch('fin')} />
-                  {labels?.fins ?? t('fin')}
+                  <HintText>{labels?.fins ?? t('fin')}</HintText>
                 </li>
               )}
               {/* a finned fish's fins' box: a small band, dotted, in the fins' colour */}
               {legend.finBox && hint.labels?.finBox && (
                 <li>
                   <i className="swatch-fin on-band fin-box" />
-                  {hint.labels.finBox}
+                  <HintText>{hint.labels.finBox}</HintText>
                 </li>
               )}
               {/* a bar in the pattern's ink (a proof-only view) or the removal's: what a bar is, its swatch in the ink drawn, or one bar in each where both are */}
@@ -641,37 +658,34 @@ export function HintPanel({
             </ul>
           )}
           <div className="hint-actions">
-            {frames.length > 1 && !walking && (
-              <button className="ghost" onClick={() => walkHint()} title={t('Reveal the drawing one idea at a time (← and → step through it)')}>
-                {t('Walk through it')}
-              </button>
-            )}
-            {walking && (
-              <button className="ghost" onClick={revealHint} title={t('Show the whole drawing and the explanation')}>
-                {t('Show all')}
+            {frames.length > 1 && (
+              <button className="ghost" onClick={walking ? revealHint : () => walkHint()}
+                title={walking ? t('Show the whole drawing and the explanation') : t('Reveal the drawing one idea at a time (← and → step through it)')}>
+                {walking ? t('Show all') : t('Walk through it')}
               </button>
             )}
             <button onClick={applyHint}>{t('Apply step')}</button>
+          </div>
+          <div className="hint-tools">
             <button
-              className="ghost"
+              aria-label={copied ? t('Copied') : t('Copy step')}
               onClick={copyStep}
               title={t('Copy this step as one line of notation (Eureka for a chain), the way the forums write it')}
             >
-              {copied ? `✓ ${t('Copied')}` : t('Copy step')}
+              {copied ? `✓ ${t('Copied')}` : t('Copy||copy a hint')}
             </button>
             {/* a picture of the board with the hint drawn as shown now, the walk's frame or all of it; no technique named */}
             {onShare && (
-              <button className="ghost" onClick={onShare} title={t('Share a picture of your board with this hint drawn, without the name of the technique')}>
-                {t('Share this hint')}
+              <button aria-label={t('Share this hint')} onClick={onShare} title={t('Share a picture of your board with this hint drawn, without the name of the technique')}>
+                {t('Share')}
               </button>
             )}
             {/* a wrong hint teaches something false: the report carries it, the board and the settings it was found under */}
             {onReport && (
-              <button className="ghost" onClick={() => onReport(hint)} title={t('Tell the developer this hint looks wrong; it goes with the board')}>
+              <button onClick={() => onReport(hint)} title={t('Tell the developer this hint looks wrong; it goes with the board')}>
                 {t('Looks wrong?')}
               </button>
             )}
-            <button className="ghost hint-close" onClick={dismissHint}>{t('Close')}</button>
           </div>
         </div>
       )}

@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -22,7 +22,7 @@ import { Controls } from './Controls';
 import { EyeIcon, pauseIcon } from './buttonHelp';
 import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
-import { HintPanel, ChainPanel } from './HintPanel';
+import { HintPanel, ChainPanel, ChainCount, EndChain } from './HintPanel';
 import { RatingGauge, useRatingFit } from './RatingGauge';
 import { DeveloperButton, DeveloperDialog, useDeveloperRating } from './DeveloperTools';
 import { useShownRating } from '../state/playerRating';
@@ -374,8 +374,8 @@ function Timer() {
   const mm = Math.floor(secs / 60);
   const ss = String(secs % 60).padStart(2, '0');
   return (
-    <span className={`timer ${paused ? 'paused' : ''}`}>
-      {mm}:{ss}
+    <span className={`timer ${paused ? 'paused' : ''}`} data-width={`${'0'.repeat(String(mm).length)}:00`}>
+      <span>{mm}:{ss}</span>
     </span>
   );
 }
@@ -435,6 +435,60 @@ function PracticeCoach({ ready, hidden }: { ready: boolean; hidden: boolean }) {
   );
 }
 
+function mixedLoop(tech?: Tech) {
+  return tech === 'NICE_LOOP' || tech === 'GROUPED_NICE_LOOP';
+}
+
+function usePracticeGoal(compact: boolean) {
+  const t = useT();
+  const step = useGame(s => s.practiceTarget);
+  const jumped = useGame(s => !!s.info?.opening);
+  if (compact || !step) return t('find any one||the goal of a practice puzzle');
+  // Nice Loops may place or eliminate. The result of a future loop
+  // needn't match the one the player sees first.
+  if (!jumped && mixedLoop(step.tech))
+    return t('Place one digit or remove one candidate');
+  if (step.placements.length) return jumped ? t('Place one digit') : t('When possible, place one digit');
+  return !jumped ? t('When possible, remove one candidate')
+    : buildable(step) ? t('Remove one candidate or build the chain') : t('Remove one candidate');
+}
+
+function PracticeMarkHelp() {
+  const t = useT();
+  const needed = useGame(s => !s.autoCandidates && s.markContract !== 'exhaustive' &&
+    (!!s.practiceTarget?.eliminations.length || (!s.info?.opening && mixedLoop(s.practiceTarget?.tech))));
+  if (!needed) return null;
+  return (
+    <details className="practice-mark-help">
+      <summary>{t('How do removals count?')}</summary>
+      <p>{t('Use “{auto}” or “{fill}” with no cells selected to get a full list. Both count as help. Removing a note alone doesn’t count.',
+        { auto: t('Auto candidates'), fill: t('Fill once') })}</p>
+    </details>
+  );
+}
+
+function PracticeProgress() {
+  const t = useT();
+  const cells = useGame(s => s.cells);
+  const practiceFinds = useGame(s => s.practiceFinds);
+  const autoCandidates = useGame(s => s.autoCandidates);
+  const markContract = useGame(s => s.markContract);
+  const solved = useGame(s => s.solved);
+  const progress = React.useMemo(() => practiceProgress({ cells, practiceFinds, autoCandidates, markContract, solved }),
+    [cells, practiceFinds, autoCandidates, markContract, solved]);
+  if (!progress) return null;
+  const { removed, total } = progress;
+  const done = removed === total;
+  return (
+    <span className="practice-progress" data-complete={done || undefined}>
+      {total <= 6 && <span className="practice-dots" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => <i key={i} className={i < removed ? 'filled' : ''} />)}
+      </span>}
+      {t('{n} of {total} removed', { n: removed, total })}
+    </span>
+  );
+}
+
 /**
  * A practice's state in words, after the technique's name: on its bar,
  * and beside the top bar's practice label where the board has the
@@ -459,7 +513,7 @@ function PracticeCoach({ ready, hidden }: { ready: boolean; hidden: boolean }) {
 function PracticeState({ standing, finds, className = 'practice-state' }: { standing: PracticeStanding; finds: number; className?: string }) {
   const t = useT();
   const found = standing === 'found';
-  const goal = t('find any one||the goal of a practice puzzle');
+  const goal = usePracticeGoal(className === 'practice-top');
   // a game found before its finds were kept shows the mark alone
   const n = Math.max(1, finds);
   // the count the bar was first drawn with, which takes no pulse; none
@@ -478,16 +532,19 @@ function PracticeState({ standing, finds, className = 'practice-state' }: { stan
     );
   return (
     <span className={className} data-goal={goal}>
-      <span className="practice-found" aria-hidden="true">
-        {t('found||the technique being practised')}
-        {n > 1 && (
-          <span key={n} className={`practice-count${n !== drawn.current ? ' tick' : ''}`}>
-            {' '}
-            ×{n}
-          </span>
-        )}
+      <span className="practice-outcome">
+        <span className="practice-found" aria-hidden="true">
+          {t('found||the technique being practised')}
+          {n > 1 && (
+            <span key={n} className={`practice-count${n !== drawn.current ? ' tick' : ''}`}>
+              {' '}
+              ×{n}
+            </span>
+          )}
+        </span>
+        <span className="sr-only">{n > 1 ? t('found, {n} times||the technique being practised', { n }) : t('found||the technique being practised')}</span>
+        {className === 'practice-state' && <PracticeProgress />}
       </span>
-      <span className="sr-only">{n > 1 ? t('found, {n} times||the technique being practised', { n }) : t('found||the technique being practised')}</span>
     </span>
   );
 }
@@ -528,6 +585,9 @@ export default function App() {
   const scanPreview = useGame((s) => s.scanPreview);
   const scanDoubts = useGame((s) => s.scanDoubts);
   const practiceTarget = useGame((s) => s.practiceTarget);
+  const chainTarget = info?.opening && practiceTarget?.eliminations.length && buildable(practiceTarget) ? practiceTarget : null;
+  const coachingChain = useGame(s => !!s.chainGoal) && !!chainTarget && !!chain;
+  const joinedHint = useGame(s => !!s.info?.practiceTech && s.hint?.tech === s.info.practiceTech && s.hintStage !== 'hidden' && !s.chain);
   const startChain = useGame((s) => s.startChain);
   const requestHint = useGame((s) => s.requestHint);
   const selection = useGame((s) => s.selection);
@@ -1234,6 +1294,7 @@ export default function App() {
           // H walks the hint: ask, then reveal, then apply; the first
           // assist of a clean game asks the same question the button does
           const g = useGame.getState();
+          if (g.chain) break;
           if (g.hintStage === 'tech') g.revealHint();
           else if (g.hintStage === 'full' || g.hintStage === 'walk') g.applyHint();
           // (a solved board has no hint to give, and no question to ask)
@@ -1547,7 +1608,8 @@ export default function App() {
                 trainer open), so Next puzzle keeps its own and the bar
                 its height, also where the two stand one over the other */}
             {info?.practiceTech && !custom && (
-              <div className={`practice-bar${practiceTarget && buildable(practiceTarget) ? ' two-rows' : ''}`} inert={resting ? '' : undefined}>
+              <div className={`practice-bar${chainTarget ? ' two-rows' : ''}`}
+                data-scratch={!info.opening || undefined} inert={resting ? '' : undefined}>
                 <span className="practice-label">
                   {rich(t('Practicing {tech}'), {
                     tech: (
@@ -1574,15 +1636,18 @@ export default function App() {
                 </span>
                 <PracticeState key={info.puzzle} standing={practiceStanding} finds={practiceFinds} />
                 <PracticeCoach ready={!!info.opening && !!practiceTarget} hidden={practiceStanding !== 'goal' || !!chain} />
+                {coachingChain && <ChainCount n={chain.nodes.length} />}
                 <div className="practice-actions">
-                  {practiceTarget && buildable(practiceTarget) && (
+                  {coachingChain ? <EndChain /> : chainTarget && (
                     <button
-                      className={practiceStanding === 'found' || chain ? 'quiet gone' : 'quiet'}
-                      disabled={practiceStanding === 'found' || !!chain}
-                      onClick={() => startChain(practiceTarget.eliminations)}
+                      className={practiceStanding !== 'goal' || chain ? 'quiet gone' : 'quiet'}
+                      disabled={practiceStanding !== 'goal' || !!chain}
+                      aria-label={t('Build it yourself')}
+                      onClick={() => startChain(chainTarget.eliminations)}
                       title={t("Open the chain trainer with this technique's removal as the goal")}
                     >
-                      {t('Build it yourself')}
+                      <span className="practice-build">{t('Build it yourself')}</span>
+                      <span className="practice-build-short">{t('Build||build the chain')}</span>
                     </button>
                   )}
                   <button
@@ -1594,12 +1659,14 @@ export default function App() {
                     <span className="practice-next-short">{t('Next||another practice puzzle')}</span>
                   </button>
                 </div>
+                {practiceStanding === 'goal' && !chain && !joinedHint && <PracticeMarkHelp key={`marks-${info.puzzle}`} />}
               </div>
             )}
             {chain ? (
-              <ChainPanel />
+              <ChainPanel joined={coachingChain} />
             ) : (
               <HintPanel
+                joined={joinedHint && practiceStanding === 'goal'}
                 onLearn={(tech) => openLearn({ tab: 'techniques', tech })}
                 onReport={(hint) => setReport({ kind: 'hint', hint })}
                 onShare={() => setDialog('shareHint')}

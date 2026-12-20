@@ -70,7 +70,7 @@ class StandInWorker {
 }
 (globalThis as any).Worker = StandInWorker;
 
-const { useGame, PRACTICE_BUDGET } = await import('../src/state/gameStore');
+const { useGame, practiceProgress, PRACTICE_BUDGET } = await import('../src/state/gameStore');
 const { useSettings } = await import('../src/state/settings');
 const { useStats } = await import('../src/state/stats');
 const { useTelemetry } = await import('../src/state/telemetry');
@@ -186,6 +186,161 @@ beforeEach(() => {
 
 afterEach(() => {
   play.role = 'solo';
+});
+
+describe('drill progress counts only the player’s actual eliminations', () => {
+  const start = () => g().startGame(XWING, 1534, 'Hard', 'LOCKED_CANDIDATES_1');
+  const progress = () => practiceProgress(g());
+  const half = { removed: 1, total: 2 };
+  const done = { removed: 2, total: 2 };
+
+  it('reveals no count before the find, survives saving and restores the count with Undo and Redo', () => {
+    start();
+    expect(progress()).toBeNull();
+    strike('r3c8', 6);
+    expect(progress()).toEqual(half);
+    expect(practiceProgress(saved())).toEqual(half);
+    strike('r3c9', 6);
+    expect(progress()).toEqual(done);
+    g().undo();
+    expect(progress()).toEqual(half);
+    g().undo();
+    expect(progress()).toBeNull();
+    expect(g().practiceFound).toBe(true);
+    g().redo();
+    g().redo();
+    expect(progress()).toEqual(done);
+    g().input(6, 'center'); // write it back
+    expect(progress()).toEqual(half);
+    expect(g().practiceFinds).toHaveLength(1);
+    start();
+    expect(progress()).toBeNull();
+    expect(g().cells.some(c => c.practiceStrikes)).toBe(false);
+  });
+
+  it('counts a multi-selection once and retains explicit manual strikes after materialising and swapping', () => {
+    start();
+    g().select([cellOf('r3c8'), cellOf('r3c9')], false);
+    g().input(6, 'center');
+    expect(progress()).toEqual(done);
+    expect(g().practiceFinds).toHaveLength(1);
+    useSettings.getState().set({ autoOffMaterialize: true });
+    g().toggleAutoCandidates('corner');
+    expect(progress()).toEqual(done);
+    g().convertMarks();
+    expect(progress()).toEqual(done);
+    g().select([cellOf('r3c9')], false);
+    g().fillCandidates();
+    expect(progress()).toEqual(half);
+    g().input(6, 'center');
+    expect(progress()).toEqual(done);
+    g().undo();
+    expect(progress()).toEqual(half);
+  });
+
+  it('keeps an earned find, without counting a hint, a placement or a stale save as the remaining strike', () => {
+    start();
+    strike('r3c8', 6);
+    expect(progress()).toEqual(half);
+    const old = saved();
+    for (const c of old.cells) delete c.practiceStrikes;
+    expect(practiceProgress(old)).toBeNull();
+    g().requestHint();
+    expect(g().hint?.eliminations).toContainEqual({ cell: cellOf('r3c9'), digit: 6 });
+    g().applyHint();
+    expect(progress()).toBeNull();
+    expect(g().practiceFinds).toHaveLength(1);
+    g().undo();
+    expect(progress()).toEqual(half);
+    place('r3c9', Number(g().info!.solution[cellOf('r3c9')]));
+    expect(progress()).toBeNull();
+  });
+
+  it('follows the last pattern worked on, including when alternating two finds', async () => {
+    start();
+    strike('r3c8', 6);
+    await answer();
+    strike('r3c7', 7);
+    await answer();
+    expect(g().practiceFinds).toHaveLength(2);
+    expect(progress()).toEqual(half);
+    strike('r3c9', 6);
+    expect(progress()).toEqual(done);
+    expect(practiceProgress(saved())).toEqual(done);
+    g().undo();
+    g().undo();
+    expect(progress()).toEqual(half);
+  });
+
+  it('merges a remaining strike credited first into the whole pattern when its proof arrives later', async () => {
+    start();
+    strike('r3c7', 7);
+    strike('r3c9', 7);
+    StandInWorker.asked.reverse();
+    await answer();
+    await answer();
+    expect(g().practiceFinds).toHaveLength(1);
+    expect(progress()).toEqual(done);
+  });
+
+  it('never presents a single elimination as more work, including a chain solved without drawing links', () => {
+    g().startGame(XCHAIN, 1122, 'Unfair', 'X_CHAIN');
+    strike('r7c5', 4);
+    expect(g().practiceFound).toBe(true);
+    expect(progress()).toBeNull();
+  });
+
+  it('rejects a guessed future rectangle or future X-Wing even when another X-Wing is available', async () => {
+    useSettings.getState().set({ practiceFastForward: false });
+    for (const [board, tech, cell] of [[RECTANGLE, 'UNIQUENESS_2', 'r2c4'], [XWING, 'X_WING', 'r4c8']] as const) {
+      g().startGame(board, 1000, 'Hard', tech);
+      g().toggleAutoCandidates();
+      strike(cell, 4);
+      expect(g().practiceFound).toBe(false);
+      expect(await answer()).toBe(tech);
+      expect(g().practiceFound).toBe(false);
+      expect(progress()).toBeNull();
+    }
+  });
+
+  it('credits an available pointing triple even if the proof later uses just two of its cells', async () => {
+    useSettings.getState().set({ practiceFastForward: false });
+    g().startGame('.8.........4.1.7832...7.....4.5..3....8..71.9.3.29..7.9......64............128...', 1000, 'Hard', 'LOCKED_CANDIDATES_1');
+    g().jumpToStep(26);
+    strike('r1c7', 4);
+    expect(await answer()).toBe('LOCKED_CANDIDATES_1');
+    expect(g().practiceFound).toBe(true);
+  });
+
+  it('recognises the second available pattern even if a different one comes first on the path', async () => {
+    useSettings.getState().set({ practiceFastForward: false });
+    for (const [tech, puzzle, step, cell, digit] of [
+      ['TWO_STRING_KITE', '..691.8.3......65.2...3......2...37...78....5...12..8.74..9..6..........6.175.9..', 20, 'r8c8', 4],
+      ['W_WING', '...653.....6...38..35..4.9....14..7...8...6...9..86....6.9..23..13...9.....435...', 32, 'r9c1', 7],
+      ['EMPTY_RECTANGLE', '...41...8.49.3....5...2.....6.............3.5..478..16.....3.6..732.15.4....4...1', 13, 'r8c1', 9],
+      ['NAKED_PAIR', '....2.8.4.3.........97.8.1..9..4.6...2..3..5.........7...2......1387....754..1...', 23, 'r6c7', 3],
+      ['LOCKED_PAIR', '..9.....2.5.6...3.1....9....6..8...7.1.46....5.4...1..683.4...1...29.8..........4', 4, 'r8c3', 7]
+    ] as const) {
+      g().startGame(puzzle, 1000, 'Hard', tech);
+      g().jumpToStep(step);
+      strike(cell, digit);
+      expect(await answer()).toBe(tech);
+      expect(g().practiceFound).toBe(true);
+      expect(g().practiceFinds).toHaveLength(1);
+    }
+  });
+
+  it('an earlier puzzle position cannot award a predicted Full House for an actual Hidden Single', async () => {
+    for (const jump of [false, true]) {
+      useSettings.getState().set({ practiceFastForward: jump });
+      g().startGame(SINGLES, 400, 'Easy', 'FULL_HOUSE');
+      if (jump) g().jumpToStep(0);
+      place('r4c4', 7);
+      expect(g().practiceFound).toBe(false);
+      expect(await answer()).toBe('HIDDEN_SINGLE');
+      expect(g().practiceFound).toBe(false);
+    }
+  });
 });
 
 describe('practice: another instance of the technique is found when the credit of the move names it', () => {
@@ -870,6 +1025,22 @@ describe('practice: every find is counted, each instance once', () => {
         g().chainTap(l.to[0].cell, l.to[0].digit);
       });
     };
+
+    it('Hint cannot replace or apply a training chain. Its own Apply still works.', () => {
+      const target = trainer();
+      build(target, 0);
+      const drawn = g().hint;
+      const before = g().cells;
+      g().requestHint();
+      g().applyHint();
+      expect(g().cells).toBe(before);
+      expect(g().hint).toBe(drawn);
+      expect(useStats.getState().game.hinted).toEqual({});
+      g().chainApply();
+      expect(g().cells[cellOf('r7c5')].practiceStrikes?.[4]).toBeGreaterThan(0);
+      expect(g().practiceFinds).toHaveLength(1);
+      expect(useStats.getState().game.hinted).toEqual({});
+    });
 
     it("built, the technique is found: one find, the prepared step, with the trainer's own notice; its removal struck out by hand after adds none", async () => {
       const target = trainer();

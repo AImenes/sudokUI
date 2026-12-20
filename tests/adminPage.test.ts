@@ -243,7 +243,8 @@ const timesNow = (text: string) =>
       ". The raw median uses the midpoint of the middle 15-second bucket. It appears from 10 times. Below that, Times sent shows the count and the median column shows a dash. Players see a rounded typical time instead."
     );
 const LEVEL_TIMES = /^((?:Level|Easy|Medium|Hard|Unfair|Extreme)(?: \| [^|]+){4}) \| (?:Median time|\d+:\d\d(?::\d\d\+)?|—) \| (?:Median time, no help|\d+:\d\d(?::\d\d\+)?|—)$/;
-const rowNow = (row: string) => row.replace(LEVEL_TIMES, '$1');
+const rowNow = (row: string) => row.replace(LEVEL_TIMES, '$1')
+  .replace('Solves that say | With help | Share', 'Help status known | With help | Help share');
 
 describe('the page keeps everything it had', () => {
   const pages = (before as unknown as { pages: Record<string, PageParts> }).pages;
@@ -275,7 +276,7 @@ describe('the page keeps everything it had', () => {
       const rows = new Set(now.rows);
       for (const row of old.rows) expect(rows, row).toContain(rowNow(row));
       // the levels' rows lost their two times, and only those
-      const changed = old.rows.filter((r) => rowNow(r) !== r);
+      const changed = old.rows.filter((r) => LEVEL_TIMES.test(r));
       expect(changed.length).toBe(6);
       expect(changed[0]).toBe('Level | Begun | Solved | Completion | With help | Median time | Median time, no help');
     });

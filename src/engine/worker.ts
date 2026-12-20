@@ -17,12 +17,12 @@ import {
   GeneratedPuzzle,
   Target
 } from './generator';
-import { ratePuzzle, type Rating } from './humanSolver';
+import { findStep, ratePuzzle, type Rating } from './humanSolver';
 import { publishedRating, hodokuFigure, hodokuCrux } from './published';
 import { transformPuzzle } from './transform';
-import { parseGrid } from './board';
+import { parseGrid, type Grid } from './board';
 import { justify, Move, Budget } from './justify';
-import type { Step } from './steps';
+import type { Step, CellDigit } from './steps';
 import { Level, LevelPick, Tech, TECHS, SOLVE_ORDER, NO_UNIQUENESS_ORDER } from './ratings';
 import { puzzleFault } from './validity';
 import type { PuzzleFault } from './validity';
@@ -53,7 +53,7 @@ export type WorkerRequest =
   | { id: number; kind: 'aim'; level: Level | null; rating: number; profile?: boolean }
   /** what justifies a move in a position: the values as 81 characters and
    *  the candidates of the empty cells as masks (src/engine/justify.ts) */
-  | { id: number; kind: 'justify'; values: string; cands: number[]; move: Move; budget?: Budget; noUniqueness?: boolean }
+  | { id: number; kind: 'justify'; values: string; cands: number[]; move: Move; budget?: Budget; noUniqueness?: boolean; fromStart?: Tech }
   /** the rating the Import dialog shows before a puzzle is loaded: checked as Load checks it first (previewRating) */
   | { id: number; kind: 'preview'; puzzle: string }
   /** the rating page's rating of a pasted puzzle, with its crux, or why Load would refuse it (explainRating) */
@@ -153,6 +153,17 @@ export function explainRating(puzzle: string): Explained {
   return rated ? { score: rated.score, level: rated.level, crux: rated.crux } : { unrated: true };
 }
 
+/** The ordinary move tally accepts a proof that reaches a technique later.
+ * A drill begun at the givens needs a step already available on this board.
+ * This extra check runs only for a matching credit, in the worker. */
+function practiceStep(g: Grid, proof: Step) {
+  const covers = (elims: CellDigit[]) => proof.eliminations.every(p =>
+    elims.some(c => c.cell === p.cell && c.digit === p.digit));
+  const now = findStep(proof.tech, g, covers);
+  return now && proof.placements.every(p =>
+    now.placements.some(c => c.cell === p.cell && c.digit === p.digit)) ? now : null;
+}
+
 /** Serve a justify request: the position rebuilt from the message, the verdict posted. */
 export function serveJustify(req: JustifyRequest, post: (msg: WorkerResponse) => void): void {
   const g = parseGrid(req.values);
@@ -162,7 +173,14 @@ export function serveJustify(req: JustifyRequest, post: (msg: WorkerResponse) =>
   }
   for (let i = 0; i < 81; i++) if (!g.values[i] && req.cands[i]) g.cands[i] &= req.cands[i];
   const j = justify(g, req.move, req.budget, req.noUniqueness ? NO_UNIQUENESS_ORDER : SOLVE_ORDER);
-  const did = j.steps.filter((s) => s.tech === j.tech).map((s) => ({ placements: s.placements, eliminations: s.eliminations }));
+  const steps = j.steps.filter((s) => s.tech === j.tech);
+  let did = steps.map((s) => ({ placements: s.placements, eliminations: s.eliminations }));
+  if (j.tech && req.fromStart === j.tech && TECHS[j.tech].category !== 'Singles' && steps.length) {
+    const proof = steps.find(s => (req.move.placed ? s.placements : s.eliminations)
+      .some(p => p.cell === req.move.cell && p.digit === req.move.digit)) ?? steps[steps.length - 1];
+    const active = proof === j.steps[0] ? proof : practiceStep(g, proof);
+    did = active ? [{ placements: active.placements, eliminations: active.eliminations }] : [];
+  }
   post({ id: req.id, type: 'justified', tech: j.tech, direct: j.direct, steps: j.steps.length, did });
 }
 

@@ -8,6 +8,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './ui/App';
+import { HintLocator } from './ui/HintLocator';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import './ui/styles.css';
 import './ui/appearance.css';
@@ -292,7 +293,7 @@ Promise.all([startLocales().catch(() => {}), claimed]).finally(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <ErrorBoundary>
-        <App />
+        <HintLocator><App /></HintLocator>
       </ErrorBoundary>
     </React.StrictMode>
   );

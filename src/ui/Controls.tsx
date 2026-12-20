@@ -144,6 +144,7 @@ export function Controls({
   const toggleAutoCandidates = useGame((s) => s.toggleAutoCandidates);
   const fillCandidates = useGame((s) => s.fillCandidates);
   const convertMarks = useGame((s) => s.convertMarks);
+  const training = useGame(s => !!s.chain);
   const requestHint = useGame((s) => s.requestHint);
   const check = useGame((s) => s.check);
   const [autoOffPrompt, setAutoOffPrompt] = useState(false);
@@ -366,7 +367,12 @@ export function Controls({
     // The first ResizeObserver delivery already has the row's dimensions.
     // Reading scrollWidth here forces layout before App applies the fonts
     // and theme, making a cold start lay out the whole board twice.
-    const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    // Trying the translated labels can briefly add a scrollbar and
+    // resize the layout observed by Assist. Finish this delivery first.
+    let frame = 0;
+    const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); });
+    }) : null;
     if (seen) seen.observe(row);
     else measure();
     let live = true;
@@ -377,6 +383,7 @@ export function Controls({
       live = false;
       fonts?.removeEventListener?.('loadingdone', refit);
       seen?.disconnect();
+      cancelAnimationFrame(frame);
     };
   }, [t.lang]);
   return (
@@ -600,7 +607,7 @@ export function Controls({
           </span>
           {/* folded, the box keeps the assist used most */}
           {folded && (
-            <button className="zone-hint" onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
+            <button className="zone-hint" onClick={guarded('Hint', requestHint)} disabled={won || training} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
               <span className="btn-icon" aria-hidden="true" {...controlArt('💡')} />
               <span>{t('Hint')}</span>
             </button>
@@ -627,7 +634,7 @@ export function Controls({
               <span className="btn-icon" aria-hidden="true" {...controlArt('✓')} />
               <span>{t('Check')}</span>
             </button>
-            <button onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
+            <button onClick={guarded('Hint', requestHint)} disabled={won || training} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
               <span className="btn-icon" aria-hidden="true" {...controlArt('💡')} />
               <span>{t('Hint')}</span>
             </button>

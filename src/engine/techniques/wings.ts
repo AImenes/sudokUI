@@ -1,5 +1,5 @@
 import { Grid, PEERS, bit, digitsOf, popcount, sees, cellName } from '../board';
-import { Step, CellDigit, alternatingLinks } from '../steps';
+import { Step, type AcceptEliminations, CellDigit, alternatingLinks } from '../steps';
 import { strongLinks } from './singleDigit';
 import { tr, listAnd } from '../text';
 
@@ -41,7 +41,7 @@ function collectZElims(
   return elims;
 }
 
-export function findXYWing(g: Grid): Step | null {
+export function findXYWing(g: Grid, accept?: AcceptEliminations): Step | null {
   const bivalue: number[] = [];
   for (let c = 0; c < 81; c++) {
     if (g.values[c] === 0 && popcount(g.cands[c]) === 2) bivalue.push(c);
@@ -57,7 +57,7 @@ export function findXYWing(g: Grid): Step | null {
         if (w2 === w1) continue;
         if (g.cands[w2] !== (bit(y) | bit(z))) continue;
         const elims = collectZElims(g, z, [w1, w2], [pivot, w1, w2]);
-        if (!elims.length) continue;
+        if (!elims.length || (accept && !accept(elims))) continue;
         const out = removed(elims);
         // coloured by what each digit does (the readability report's M3): the
         // pivot's digits and the one each pincer shares with it, which tie
@@ -93,7 +93,7 @@ export function findXYWing(g: Grid): Step | null {
   return null;
 }
 
-export function findXYZWing(g: Grid): Step | null {
+export function findXYZWing(g: Grid, accept?: AcceptEliminations): Step | null {
   for (let pivot = 0; pivot < 81; pivot++) {
     if (g.values[pivot] !== 0 || popcount(g.cands[pivot]) !== 3) continue;
     const pivotMask = g.cands[pivot];
@@ -110,7 +110,7 @@ export function findXYZWing(g: Grid): Step | null {
         if ((g.cands[wings[i]] | g.cands[wings[j]]) !== pivotMask) continue;
         const z = digitsOf(shared)[0];
         const elims = collectZElims(g, z, [pivot, wings[i], wings[j]], [pivot, wings[i], wings[j]]);
-        if (!elims.length) continue;
+        if (!elims.length || (accept && !accept(elims))) continue;
         const out = removed(elims);
         // the pivot's other two digits, each with the pincer that shares it,
         // in the order of the digits
@@ -159,7 +159,7 @@ export function findXYZWing(g: Grid): Step | null {
   return null;
 }
 
-export function findWWing(g: Grid): Step | null {
+export function findWWing(g: Grid, accept?: AcceptEliminations): Step | null {
   const bivalue: number[] = [];
   for (let c = 0; c < 81; c++) {
     if (g.values[c] === 0 && popcount(g.cands[c]) === 2) bivalue.push(c);
@@ -182,7 +182,7 @@ export function findWWing(g: Grid): Step | null {
             (sees(e1, A) && sees(e2, B)) || (sees(e1, B) && sees(e2, A));
           if (!connects) continue;
           const elims = collectZElims(g, elimDigit, [A, B], [A, B, e1, e2]);
-          if (!elims.length) continue;
+          if (!elims.length || (accept && !accept(elims))) continue;
           return {
             tech: 'W_WING',
             truth: 'derived',

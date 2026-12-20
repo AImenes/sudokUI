@@ -259,7 +259,8 @@ export function justifyMove(
   move: Move,
   budget?: Budget,
   /** the player does not use uniqueness (settings.useUniqueness): no credit from it */
-  noUniqueness = false
+  noUniqueness = false,
+  fromStart?: Tech
 ): Promise<{ tech: Tech | null; direct: boolean; steps: number; did?: Pick<Step, 'placements' | 'eliminations'>[] } | null> {
   let w: Worker;
   try {
@@ -288,7 +289,7 @@ export function justifyMove(
       w.removeEventListener('message', listener);
       resolve(null);
     });
-    w.postMessage({ id, kind: 'justify', values, cands, move, budget, noUniqueness } satisfies WorkerRequest);
+    w.postMessage({ id, kind: 'justify', values, cands, move, budget, noUniqueness, fromStart } satisfies WorkerRequest);
   });
 }
 

@@ -185,6 +185,8 @@ describe('the whole page as text', () => {
       '### Solve times by level, last 30 days: an estimate\nAn estimate, not the players’ timed records: the solves with no help of a new game, the daily and the doors, whole UTC days before today. A median from 10 solves; below, the count alone.\n\n|Level|Solves read|Median time|',
       '|Extreme|4|—|',
       '### Practice boards\n',
+      'Jumping to the technique turns on Auto candidates and counts as help.',
+      '|Help status known|With help|Help share|',
       '|Activity|Recent|Prior|Today|',
       '### Practice by level, last 30 days\nFirst moves, full grids solved and help used by board difficulty.\nWhole UTC days before today. Begun counts first moves. Solved counts whole grids.',
       '### All time',

@@ -7,7 +7,7 @@ import {
   popcount,
   cellName
 } from '../board';
-import { Step, CellDigit } from '../steps';
+import { Step, type AcceptEliminations, CellDigit } from '../steps';
 import { Tech } from '../ratings';
 import { countWord, joinAnd, joinClauses, listAnd, tr, unitName } from '../text';
 
@@ -63,7 +63,7 @@ function sharedUnits(cells: number[]): number[] {
  * box/line intersection and eliminates in both units) — HoDoKu rates those
  * separately and earlier.
  */
-export function findNakedSubset(g: Grid, size: number, locked: boolean): Step | null {
+export function findNakedSubset(g: Grid, size: number, locked: boolean, accept?: AcceptEliminations): Step | null {
   for (let u = 0; u < 27; u++) {
     const empty = UNITS[u].filter(
       (c) => g.values[c] === 0 && popcount(g.cands[c]) <= size
@@ -96,6 +96,7 @@ export function findNakedSubset(g: Grid, size: number, locked: boolean): Step | 
       if (!elims.length) continue;
       const isLocked = units.length >= 2 && unitsWithElims.size >= 2 && size <= 3;
       if (isLocked !== locked) continue;
+      if (accept && !accept(elims)) continue;
       const tech: Tech = locked
         ? size === 2
           ? 'LOCKED_PAIR'
@@ -155,7 +156,7 @@ export function findNakedSubset(g: Grid, size: number, locked: boolean): Step | 
   return null;
 }
 
-export function findHiddenSubset(g: Grid, size: number): Step | null {
+export function findHiddenSubset(g: Grid, size: number, accept?: AcceptEliminations): Step | null {
   for (let u = 0; u < 27; u++) {
     const empty = UNITS[u].filter((c) => g.values[c] === 0);
     if (empty.length <= size) continue; // otherwise it's a naked subset too
@@ -175,6 +176,7 @@ export function findHiddenSubset(g: Grid, size: number): Step | null {
         for (const d of digitsOf(g.cands[c] & ~dmask)) elims.push({ cell: c, digit: d });
       }
       if (!elims.length) continue;
+      if (accept && !accept(elims)) continue;
       const tech = `HIDDEN_${['', '', 'PAIR', 'TRIPLE', 'QUADRUPLE'][size]}` as Tech;
       const house = unitName(u);
       const digits = listAnd(digitCombo);
