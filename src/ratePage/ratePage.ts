@@ -244,6 +244,13 @@ function refusedWords(why: ReadRefusal, t: PageTranslator): string {
   return positionRefusalText(why.position, t);
 }
 
+/** Encode each component once, leaving only the separators we add and the bare #daily flag. */
+function dayParams(params: URLSearchParams): string {
+  return Array.from(params, ([key, value]) =>
+    key === 'daily' && !value ? 'daily' : `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+  ).join('&');
+}
+
 /**
  * Build a local app route from a recognised day or door. The old #daily
  * shortcut belongs on the home page, even if pasted after an unrelated path.
@@ -254,12 +261,13 @@ export function onThisSite(url: { pathname: string; search: string; hash: string
     const here = new URL('/', origin);
     const daily = parseDailyUrl(url);
     const door = parseAdventUrl(url);
+    const fragment = new URLSearchParams(url.hash.slice(1));
     if (daily) here.pathname = dailyPath(daily.lang, daily.date);
     else if (door) here.pathname = adventPath(door.lang, door.year, door.door);
-    else if (new URLSearchParams(url.hash.slice(1)).has('daily')) here.pathname = homePath(homeLangOfPath(url.pathname) ?? 'en');
+    else if (fragment.has('daily')) here.pathname = homePath(homeLangOfPath(url.pathname) ?? 'en');
     else return '';
-    here.search = url.search;
-    here.hash = url.hash;
+    here.search = dayParams(new URLSearchParams(url.search));
+    here.hash = dayParams(fragment);
     return here.pathname + here.search + here.hash;
   } catch {
     return '';
