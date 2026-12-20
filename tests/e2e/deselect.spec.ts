@@ -233,7 +233,9 @@ test.describe('laptop, 1280 x 800: deselecting', () => {
       ['the margin', { x: board.x / 2, y: board.y + board.height / 2 }, 'main.layout'],
       ['the gap between the modes and the number keys', { x: modes.x + modes.width / 2, y: (modes.y + modes.height + pad.y) / 2 }, 'div.controls'],
       ['the gap between two number keys', { x: (four.x + four.width + five.x) / 2, y: four.y + four.height / 2 }, 'div.numpad'],
-      ['the Assist box’s background', { x: zone.x + 4, y: zone.y + zone.height / 2 }, 'div.assist-zone']
+      // Sample the inset above the title. The tool buttons now extend
+      // to the sides of the box to line up with the edit controls.
+      ['the Assist box’s background', { x: zone.x + zone.width / 2, y: zone.y + 4 }, 'div.assist-zone']
     ] as const) {
       await select();
       expect(await under(page, at), what).toEqual({ is, control: false });
