@@ -18,6 +18,7 @@ import { HubTabs } from './HubTabs';
 import { useBandWords } from './BandTable';
 import type { LearnTarget } from './Learn';
 import { EngineChips } from './EngineChips';
+import { searchKey } from './techniqueSearch';
 
 const clock = (ms: number) => {
   const secs = Math.floor(ms / 1000);
@@ -50,11 +51,6 @@ export interface PracticePosition {
   scrollTop: number;
   query: string;
 }
-
-// The translated and English technique names are already available on the
-// board. Keep the Theory guide lazy. "xwing", "X-Wing" and "x wing" agree.
-const searchKey = (text: string) =>
-  text.normalize('NFD').toLowerCase().replace(/[^\p{Letter}\p{Number}]/gu, '');
 
 export function PracticeDialog({
   onClose,

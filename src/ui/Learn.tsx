@@ -32,6 +32,7 @@ import { headingWords } from './headingWords';
 import { useLearnText } from './useLearnText';
 import { EngineChips } from './EngineChips';
 import { hodokuPrice } from '../engine/published';
+import { searchKey } from './techniqueSearch';
 
 type Examples = Partial<Record<Tech, Example>>;
 
@@ -109,9 +110,11 @@ function WorkedExample({
       </a>
     );
   return (
-    <figure className="learn-example">
+    <figure className="learn-example" aria-label={lt.s('Worked example')}>
       <span className="learn-label">{lt.s('Worked example')}</span>
-      <img src={src} alt={`${title}. ${text}`} />
+      {/* The move is readable below. Keep it as the fallback when an
+          image fails, without making a screen reader repeat the full move. */}
+      <img src={src} alt={`${title}. ${text}`} aria-label={title} />
       <figcaption>
         <span className="learn-legend">
           {legendOf(step, example.values).map((l) => (
@@ -452,7 +455,6 @@ interface Group {
 
 function TechniqueList({
   focus,
-  restored,
   query,
   setQuery,
   sort,
@@ -467,8 +469,6 @@ function TechniqueList({
   lt
 }: {
   focus?: Tech;
-  /** the list was open before: keep its scroll position instead of jumping to `focus` */
-  restored: boolean;
   query: string;
   setQuery: (q: string) => void;
   sort: LearnSort;
@@ -505,8 +505,8 @@ function TechniqueList({
   const techs = useStats((s) => s.techs);
   const sorts = useMemo(() => sortOptions(lt), [lt]);
 
+  const q = searchKey(query);
   const groups = useMemo((): Group[] => {
-    const q = query.trim().toLowerCase();
     // a search matches the name, family, aliases and kin line in the
     // reader's language and in English
     const visible = ALL_TECHS.filter((tech) => {
@@ -521,7 +521,7 @@ function TechniqueList({
         ...lt.kin(tech),
         ...(KIN[tech] ?? [])
       ];
-      return words.some((w) => w.toLowerCase().includes(q));
+      return words.some((w) => searchKey(w).includes(q));
     });
     if (sort === 'family') {
       return techniquesByFamily(visible).map(([cat, techs]) => ({
@@ -542,13 +542,9 @@ function TechniqueList({
             : byIndex;
     const { label, note } = sorts.find((s) => s.value === sort)!;
     return [{ key: sort, title: label, note: note ?? '', techs: [...visible].sort(order) }];
-  }, [query, sort, lt, sorts, techs]);
+  }, [q, sort, lt, sorts, techs]);
   const matches = groups.reduce((n, g) => n + g.techs.length, 0);
-
-  useEffect(() => {
-    if (!focus || restored) return;
-    document.getElementById(`learn-${focus}`)?.scrollIntoView({ block: 'start' });
-  }, [focus, restored]);
+  const expandMatches = !!q && matches <= 3;
 
   const toggle = (tech: Tech, isOpen: boolean) =>
     setOpen((prev) => {
@@ -591,7 +587,7 @@ function TechniqueList({
           </select>
         </span>
       </div>
-      {!query && sort === 'family' && (
+      {!q && sort === 'family' && (
         <ChipRow label={lt.s('Technique families')}>
           {groups.map((g) => (
             <button
@@ -620,7 +616,7 @@ function TechniqueList({
                 key={tech}
                 id={`learn-${tech}`}
                 className={`learn-tech ${focus === tech ? 'focus' : ''}`}
-                open={open.has(tech) || (!!query && matches <= 3)}
+                open={open.has(tech) || expandMatches}
                 onToggle={(e) => toggle(tech, (e.target as HTMLDetailsElement).open)}
               >
                 <summary>
@@ -655,10 +651,11 @@ function TechniqueList({
                     <span className="learn-label">{lt.s('How to spot it')}</span>
                     <Linked text={doc.spot} exclude={techniqueExclusion(tech)} onTerm={onTerm} lt={lt} />
                   </p>
-                  {examples[tech] && (open.has(tech) || (!!query && matches <= 3)) && (
+                  {price !== info.score && <p className="learn-aka">{rating}</p>}
+                  {examples[tech] && (open.has(tech) || expandMatches) && (
                     <WorkedExample tech={tech} example={examples[tech]!} onOpen={onExample} onTech={onTech} lt={lt} />
                   )}
-                  <p className="learn-aka">{rating}</p>
+                  {price === info.score && <p className="learn-aka">{rating}</p>}
                   <p className="learn-aka">{lt.frequencySummary(tech)}</p>
                   {aka.length > 0 && <p className="learn-aka">{lt.s('Also called {list}.', { list: aka.join(', ') })}</p>}
                   {status && <p className="learn-aka">{lt.s(status.note)}</p>}
@@ -1034,6 +1031,16 @@ export function LearnDialog({
     if (saved !== undefined && el) el.scrollTop = saved;
   }, [tab]);
 
+  // Run after Modal has focused the dialog. A jump to a technique should
+  // put the next Tab inside that card. Returning to the list keeps its place.
+  const jumpTech = tab === 'techniques' && scrolls.current.techniques === undefined ? focusTech : undefined;
+  useEffect(() => {
+    if (!jumpTech) return;
+    const card = body.current?.querySelector(`#learn-${jumpTech}`);
+    card?.scrollIntoView({ block: 'start' });
+    card?.querySelector('summary')?.focus({ preventScroll: true });
+  }, [jumpTech]);
+
   // the term popover: one for the whole dialog, opened by whichever term the mouse rests on
   const [peek, setPeek] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const peekCardId = React.useId();
@@ -1121,7 +1128,6 @@ export function LearnDialog({
         {tab === 'techniques' && (
           <TechniqueList
             focus={focusTech}
-            restored={scrolls.current.techniques !== undefined}
             query={query}
             setQuery={setQuery}
             sort={sort}
