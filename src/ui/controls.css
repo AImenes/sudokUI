@@ -260,6 +260,9 @@ html[data-buttons="smooth"] .assist-zone:not(.folded) .zone-note { flex-basis: a
   display: block;
   font-size: 12px;
   color: var(--muted);
+  /* WebKit's pretty wrapping can give the Spanish keypad cue an extra
+     line, shrinking Next puzzle as soon as the first removal lands. */
+  text-wrap: wrap;
 }
 .practice-state[data-goal]::before {
   white-space: pre-line;

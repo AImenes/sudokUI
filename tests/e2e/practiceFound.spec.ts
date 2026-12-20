@@ -863,7 +863,7 @@ test.describe('practice explanations and optional follow-up', () => {
   });
 
   for (const [path, width, height] of [
-    ['/', 1366, 768], ['/de/', 320, 568], ['/es/', 512, 384], ['/fr/', 568, 320], ['/nb/', 375, 667]
+    ['/', 1366, 768], ['/de/', 320, 568], ['/es/', 320, 568], ['/es/', 512, 384], ['/fr/', 568, 320], ['/nb/', 375, 667]
   ] as const) {
     test(path + ' ' + width + '×' + height + ' an X-Wing earns Next immediately, two strikes and a reload keep one find', async ({ page }) => {
       await page.setViewportSize({ width, height });
