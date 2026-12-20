@@ -464,6 +464,7 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
  #rate-result:not([hidden]){gap:8px 12px}
 }
 @media(max-width:279px){
+ #how-it-works{font-size:clamp(18px,9vw,24px)}
  #rate-result:not([hidden]){grid-template-columns:minmax(0,1fr)}
  #rate-result:has(.rated-gauge){padding-inline:0;border:0;box-shadow:none;background:transparent}
  #rate-result:has(.rated-gauge) .hub{fill:var(--bg)}
