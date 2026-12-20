@@ -199,13 +199,16 @@ export function PracticeDialog({
             {rows.map((r) => {
               const ready = poolSize(techKey(r.tech)) > 0;
               const touched = r.unaided > 0 || r.hinted > 0;
+              // Keep the sample qualifier beside a record, even on narrow
+              // rows. Only an exact full count can display 100%.
+              const fullSample = FREQUENCY.sample > 0 && FREQUENCY.counts[r.tech] === FREQUENCY.sample;
               return (
                 <li key={r.tech} className={`practice-row${r.learned ? ' learned' : ''}${touched ? '' : ' untouched'}`}>
                   <span className="practice-head">
                     <span className="practice-description">
                       <span className="practice-name">{theory(r.tech)}</span>
                       <span className="practice-freq">
-                        {frequencyLabel(r.tech, FREQUENCY, t, t.num)}
+                        {fullSample ? t('100% of sample') : frequencyLabel(r.tech, FREQUENCY, t, t.num)}
                         {r.rare && <span className="practice-rare">{t('rare||a technique few puzzles need')}</span>}
                       </span>
                     </span>

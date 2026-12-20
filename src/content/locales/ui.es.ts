@@ -451,6 +451,7 @@ const ui: Dictionary = {
   "This record is kept only on this device.": "Este historial se guarda solo en este dispositivo.",
   "Practice {tech}||the practice list button, read out": "Practicar {tech}",
   "{count} of {sample} puzzles": "{count} de {sample} sudokus",
+  "100% of sample": "100 % de la muestra",
   "all puzzles in this sample": "todos los sudokus de esta muestra",
   "{p}% of puzzles": "el {p} % de los sudokus",
   "1 in {n} puzzles": "1 de cada {n} sudokus",

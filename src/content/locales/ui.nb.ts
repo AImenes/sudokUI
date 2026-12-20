@@ -454,6 +454,7 @@ const ui: Dictionary = {
   "This record is kept only on this device.": "Disse resultatene lagres bare på denne enheten.",
   "Practice {tech}||the practice list button, read out": "Øv på {tech}",
   "{count} of {sample} puzzles": "{count} av {sample} oppgaver",
+  "100% of sample": "100 % av utvalget",
   "all puzzles in this sample": "alle oppgavene i dette utvalget",
   "{p}% of puzzles": "{p} % av oppgavene",
   "1 in {n} puzzles": "1 av {n} oppgaver",
