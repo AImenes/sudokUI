@@ -1455,7 +1455,10 @@ feedback@sudokui.app with their channel. Kept on a branch until the creator said
   address, the month of the first video with sudokUI, the language of
   the videos and one line about the channel in each language, and
   `first` for the one credited as the first. Adding a creator is one
-  entry there; the page, the dialog and the tests follow.
+  entry there. The page, the dialog and the tests follow.
+- **Developer channel.** Both views link to Gnist Tools under a separate
+  heading after the player list. `DEVELOPER_CHANNEL` in the same file
+  keeps the team’s videos separate from player credits.
 - **Only with their OK, off on request.** A creator is listed only once
   they have said yes, and taken off whenever they ask, at the same
   address; the tab says how to come off. The OK is noted beside the

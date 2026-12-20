@@ -48,8 +48,10 @@ export const readerControl = (word: (key: string) => string) => `<label class="r
         </select>
       </label>`;
 
+// WebKit includes the transparent option text in the page width. Clip it at the
+// label so the focus outline on the label itself remains visible.
 export const READER_STYLE = `
-.reader{position:relative;width:44px;height:44px;place-items:center;display:none;color:var(--muted);border-radius:9px}
+.reader{position:relative;width:44px;height:44px;overflow:clip;place-items:center;display:none;color:var(--muted);border-radius:9px}
 [data-reader] .reader{display:grid}
 .reader:focus-within{outline:2px solid var(--accent)}
 .reader:hover{color:var(--text);background:var(--panel)}

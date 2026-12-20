@@ -9,6 +9,8 @@ for (const prefix of ['/', '/nb/', '/es/', '/de/', '/fr/']) {
     const root = page.locator('html');
     await expect(reader).toHaveAccessibleName(/.+/);
     await expect(reader).toHaveValue('system');
+    // Check before interacting. WebKit can let the hidden select extend beyond the header.
+    expect(await page.locator('header.site').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(root).toHaveCSS('color-scheme', 'light');
     const credit = page.locator('main .credit');
     await expect(credit).toContainText('Bernhard Hobiger');
