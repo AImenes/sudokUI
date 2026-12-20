@@ -152,7 +152,10 @@ async function clickPlace(page: Page, cell: number, digit: number) {
 
 /** where the bar and its parts stand, and what of it does not fit (the name, the state or a button out of the bar or over another, the page scrolling sideways) */
 const bar = (page: Page) =>
-  page.locator('.practice-bar').evaluate((el) => {
+  page.evaluate(() => {
+    // practise() already waited for the bar. Measure it and its neighbours
+    // in one read, without resolving Playwright locators at every width.
+    const el = document.querySelector('.practice-bar')!;
     const box = (e: Element) => {
       const r = e.getBoundingClientRect();
       return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10, height: Math.round(r.height * 10) / 10 };
@@ -336,7 +339,7 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
             expect(at.own.bottom, where).toBeLessThanOrEqual(at.modes.top);
             // on a phone as served: the whole bar over the fold, whatever the language
             if (tech === served && width >= 360) expect(at.own.bottom, where).toBeLessThanOrEqual(height);
-            seen[`${width}, ${tech}`] = { height: at.own.height, next: at.next.height };
+            seen[`${width}x${height}, ${tech}`] = { height: at.own.height, next: at.next.height };
           }
         }
         await page.setViewportSize({ width: 360, height: 640 });
@@ -535,10 +538,11 @@ test.describe('practice of a technique the chain trainer can build: the bar keep
   const sweep = async (page: Page, where: string) => {
     const seen: Record<string, { height: number; nextDown: number; nextHeight: number }> = {};
     for (const [width, height] of [...PHONES, [320, 568], [160, 320], [1280, 800]] as const) {
-      await page.setViewportSize({ width, height });
+      const size = page.viewportSize()!;
+      if (size.width !== width || size.height !== height) await page.setViewportSize({ width, height });
       const at = await bar(page);
       expect(at.misfits, `${where} at ${width} x ${height}`).toEqual([]);
-      seen[`${width}`] = { height: at.own.height, nextDown: Math.round((at.next.top - at.own.top) * 10) / 10, nextHeight: at.next.height };
+      seen[`${width}x${height}`] = { height: at.own.height, nextDown: Math.round((at.next.top - at.own.top) * 10) / 10, nextHeight: at.next.height };
     }
     await page.setViewportSize({ width: 360, height: 640 });
     return seen;

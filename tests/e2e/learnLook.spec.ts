@@ -632,15 +632,19 @@ const ratio = (a: string, b: string) => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 
-/** an element's ink and what lies behind it (its own fill, or the nearest one behind) */
-const inks = (target: Locator) =>
-  target.evaluate((el) => {
-    let behind = el as HTMLElement;
-    while (getComputedStyle(behind).backgroundColor === 'rgba(0, 0, 0, 0)') behind = behind.parentElement!;
-    let outside = el.parentElement!;
-    while (getComputedStyle(outside).backgroundColor === 'rgba(0, 0, 0, 0)') outside = outside.parentElement!;
-    return { ink: getComputedStyle(el).color, edge: getComputedStyle(el).borderTopColor, behind: getComputedStyle(behind).backgroundColor, outside: getComputedStyle(outside).backgroundColor, words: (el.textContent ?? '').trim().slice(0, 24) };
-  });
+/** Sample one view in a single round trip, so the browser spends the
+ * test measuring contrast instead of resolving the dialog for every word. */
+const inks = (dialog: Locator, selectors: string[]) =>
+  dialog.evaluate((root, selectors) => selectors.map(sel => ({
+    sel,
+    samples: [...root.querySelectorAll(sel)].slice(0, 6).map(el => {
+      let behind = el as HTMLElement;
+      while (getComputedStyle(behind).backgroundColor === 'rgba(0, 0, 0, 0)') behind = behind.parentElement!;
+      let outside = el.parentElement!;
+      while (getComputedStyle(outside).backgroundColor === 'rgba(0, 0, 0, 0)') outside = outside.parentElement!;
+      return { ink: getComputedStyle(el).color, edge: getComputedStyle(el).borderTopColor, behind: getComputedStyle(behind).backgroundColor, outside: getComputedStyle(outside).backgroundColor, words: (el.textContent ?? '').trim().slice(0, 24) };
+    })
+  })), selectors);
 
 for (const theme of ['light', 'dark', 'rose', 'forest', 'christmas']) {
   test.describe(`the inks, ${theme}`, () => {
@@ -653,34 +657,32 @@ for (const theme of ['light', 'dark', 'rose', 'forest', 'christmas']) {
       await game(page, 'en', theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const dialog = await practice(page);
-      const words = async (sel: string) => {
-        const parts = await dialog.locator(sel).all();
-        expect(parts.length, sel).toBeGreaterThan(0);
-        for (const part of parts.slice(0, 6)) {
-          const c = await inks(part);
-          expect(ratio(c.ink, c.behind), `${sel} "${c.words}": ${c.ink} on ${c.behind}`).toBeGreaterThanOrEqual(4.5);
+      const words = async (selectors: string[]) => {
+        for (const { sel, samples } of await inks(dialog, selectors)) {
+          expect(samples.length, sel).toBeGreaterThan(0);
+          for (const c of samples)
+            expect(ratio(c.ink, c.behind), `${sel} "${c.words}": ${c.ink} on ${c.behind}`).toBeGreaterThanOrEqual(4.5);
         }
       };
-      for (const sel of ['.hub-tabs button', '.practice-jump', '.practice-level-name', '.practice-lead', '.practice-name .learn-link', '.practice-freq', '.practice-rare', '.practice-play', '.practice-mark', '.practice-go-face', '.new-note', '.practice-unlisted summary', '.practice-record td'])
-        await words(sel);
+      await words(['.hub-tabs button', '.practice-jump', '.practice-level-name', '.practice-lead', '.practice-name .learn-link', '.practice-freq', '.practice-rare', '.practice-play', '.practice-mark', '.practice-go-face', '.new-note', '.practice-unlisted summary', '.practice-record td']);
       await theory(page, dialog);
       await dialog.locator('.learn-tech .learn-name').first().click();
-      for (const sel of ['.learn-tabs button', '.learn-chips button span', '.learn-group h4', '.learn-cat-note', '.learn-name', '.learn-kin', '.learn-what', '.learn-score', '.learn-label', '.learn-body p', '.learn-act'])
-        await words(sel);
+      await words(['.learn-tabs button', '.learn-chips button span', '.learn-group h4', '.learn-cat-note', '.learn-name', '.learn-kin', '.learn-what', '.learn-score', '.learn-label', '.learn-body p', '.learn-act']);
       // the field's hint
       const field = dialog.locator('.learn-search');
       const hint = await field.evaluate((f) => ({ ink: getComputedStyle(f, '::placeholder').color, behind: getComputedStyle(f).backgroundColor }));
       expect(ratio(hint.ink, hint.behind), `the hint: ${hint.ink} on ${hint.behind}`).toBeGreaterThanOrEqual(4.5);
       // the chosen half and the chosen tab: an edge in the text's ink, 3:1 on the dialog
-      const half = await inks(dialog.locator('.hub-tabs [aria-selected=true]'));
+      const [{ samples: halves }] = await inks(dialog, ['.hub-tabs [aria-selected=true]']);
+      expect(halves).toHaveLength(1);
+      const half = halves[0];
       expect(ratio(half.edge, half.outside), `the chosen half's edge: ${half.edge} on ${half.outside}`).toBeGreaterThanOrEqual(3);
       const chosen = await dialog.locator('.learn-tabs [aria-selected=true]').evaluate((t) => ({ edge: getComputedStyle(t).borderBottomColor, behind: getComputedStyle(t.closest('.modal')!).backgroundColor }));
       expect(ratio(chosen.edge, chosen.behind), `the chosen tab's edge: ${chosen.edge} on ${chosen.behind}`).toBeGreaterThanOrEqual(3);
       for (const k of [1, 2, 3, 4]) {
         await tab(dialog, k).click();
         await expect(tab(dialog, k)).toHaveAttribute('aria-selected', 'true');
-        for (const sel of [['.learn-lead', '.learn-heading', '.learn-prose', '.intuition-eli12 p', '.learn-label'], ['.learn-lead', '.learn-heading', '.learn-prose'], ['.learn-about', '.learn-glossary dt', '.learn-glossary dd', '.learn-see'], ['.learn-lead', '.learn-points dt', '.learn-points dd', '.band-table td']][k - 1])
-          await words(sel);
+        await words([['.learn-lead', '.learn-heading', '.learn-prose', '.intuition-eli12 p', '.learn-label'], ['.learn-lead', '.learn-heading', '.learn-prose'], ['.learn-about', '.learn-glossary dt', '.learn-glossary dd', '.learn-see'], ['.learn-lead', '.learn-points dt', '.learn-points dd', '.band-table td']][k - 1]);
       }
     });
   });
