@@ -478,7 +478,12 @@ function boardColours() {
       return [{ el: t as Element, text: own }, ...[...t.querySelectorAll('tspan')].map((el) => ({ el: el as Element, text: el.textContent ?? '' }))].filter((m) => m.text);
     })
     .map((m) => ({ fill: css(m.el).fill, weight: Number(css(m.el).fontWeight) }));
-  const lines = [...board.querySelectorAll(':scope > line')].map((l) => ({ stroke: css(l).stroke, width: parseFloat(css(l).strokeWidth) }));
+  // The two paths share a group with the outer frame. Read computed
+  // strokes so the inherited box and frame colours are included.
+  const grid = board.querySelector(':scope > g[stroke="var(--line)"]')!;
+  const lines = [...grid.children].map((l) => ({
+    shape: l.tagName, stroke: css(l).stroke, width: parseFloat(css(l).strokeWidth)
+  }));
   const bars = [...board.querySelectorAll('.conflict-mark')].map((r) => ({ fill: css(r).fill, h: Number(r.getAttribute('height')) }));
   const frames = board.querySelectorAll('rect[fill="none"]').length;
   return { cells, digits, marks, lines, bars, frames, unit: board.getBoundingClientRect().width / 908 };
@@ -808,8 +813,15 @@ test.describe('the Christmas look, a winter night: its words, its controls and i
         for (const ground of [plain, peer, same, selected]) expect(contrast(border, ground), `the selection's border ${border} on ${ground}`).toBeGreaterThanOrEqual(3);
         expect(sel.strokeWidth * b.unit, "the border's width, in CSS px").toBeGreaterThanOrEqual(1.5);
         // the grid: box lines at 3:1, the thin lines there and quieter
-        const box = hex(b.lines.find((l) => l.width > 3)!.stroke);
-        const thin = hex(b.lines.find((l) => l.width < 3)!.stroke);
+        // The frame is painted last so no division can sit on top of it.
+        expect(b.lines.map(l => l.shape)).toEqual(['path', 'path', 'rect']);
+        const [cells, boxes, frame] = b.lines;
+        expect(cells.width).toBeLessThan(3);
+        expect(boxes.width).toBeGreaterThan(3);
+        expect(frame.stroke).toBe(boxes.stroke);
+        expect(frame.width).toBe(boxes.width);
+        const box = hex(boxes.stroke);
+        const thin = hex(cells.stroke);
         expect(contrast(box, plain)).toBeGreaterThanOrEqual(3);
         expect(contrast(thin, plain)).toBeGreaterThanOrEqual(1.5);
         expect(contrast(thin, plain)).toBeLessThan(contrast(box, plain) / 1.5);
