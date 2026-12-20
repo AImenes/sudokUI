@@ -88,7 +88,7 @@ const HEADING_WORDS = `
   zif·fern·tas·ten
 
   ap·pli·ca·tion ar·ti·cu·lent au·to·ma·ti·que·ment com·men·cez con·fi·den·tia·li·té en·traî·ne·ment
-  ins·tal·la·tion na·vi·ga·teur pa·ra·mètres qua·dru·plet ré·cla·ma·tion re·con·nais·sance si·gna·le·ments
+  ins·tal·la·tion na·vi·ga·teur pa·ra·mètres qua·dru·plet ré·cla·ma·tion re·com·men·cer re·con·nais·sance si·gna·le·ments
   sur·bril·lance ver·rouil·lée ver·rouil·lés you·tu·beurs
 `;
 
