@@ -750,6 +750,28 @@ test.describe('first practice on a small touchscreen', () => {
     await expect(page.locator('.hint-walk-count')).toHaveText(/^2 of /);
     expect((await game(page)).info?.puzzle).toBe(RECTANGLE.puzzle);
   });
+
+  for (const path of ['/', '/nb/', '/es/', '/de/', '/fr/']) {
+    test(`${path} a short phone keeps the grid and the first explanation together`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript(() => localStorage.setItem('sudokui-settings-v1', JSON.stringify({
+        state: { theme: 'charcoal', themePicked: true, appFont: 'dm', buttonStyle: 'smooth', fitAssist: true }, version: 3
+      })));
+      await practise(page, 'UNIQUENESS_4', RECTANGLE, path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator('.practice-coach').tap();
+      const walk = page.locator('.hint-actions button').first();
+      await walk.tap();
+      await expect(page.locator('.hint-walk-nav')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.hint-walk-text')).toBeInViewport();
+      await expect(page.locator('svg.board')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.practice-label')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.practice-input')).toBeHidden();
+      await walk.tap();
+      await expect(page.locator('.practice-input')).toBeVisible();
+    });
+  }
 });
 
 test.describe('practice explanations and optional follow-up', () => {

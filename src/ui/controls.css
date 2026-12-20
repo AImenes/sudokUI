@@ -617,6 +617,33 @@ html[data-buttons="smooth"] .assist-zone:not(.folded) .zone-note { flex-basis: a
 @media (max-width: 360px) {
   [data-explanation] .hint-body p.hint-walk-text { font-size: 13px; }
 }
+/* On short phones, give the space for the input reminder to the walk.
+   Keep the technique, Close and Next puzzle in a single row. The
+   reminder returns with the full hint. Chains keep their extra button. */
+@media (min-width: 320px) and (max-width: 480px) and (max-height: 700px) and (orientation: portrait) {
+  .side:has(> [data-joined][data-explanation="walk"]) > .practice-bar:not(.two-rows, [data-scratch]) {
+    --practice-action: clamp(76px, 23vw, 92px);
+    column-gap: 6px;
+    grid-template-areas: 'name coach acts';
+    grid-template-rows: auto;
+    padding-block: 8px;
+  }
+  .side:has(> [data-joined][data-explanation="walk"]) > .practice-bar:not(.two-rows, [data-scratch]) button {
+    padding-inline: 3px;
+  }
+  .side:has(> [data-joined][data-explanation="walk"]) > .practice-bar:not(.two-rows, [data-scratch]) .practice-label {
+    font-size: 12.5px;
+    line-height: 1.21;
+    align-self: center;
+  }
+  .side:has(> [data-joined][data-explanation="walk"]) > .practice-bar:not(.two-rows, [data-scratch]) .practice-state {
+    display: none;
+  }
+  [data-joined][data-explanation="walk"] .hint-body > .hint-actions:first-child {
+    padding-top: 8px;
+    margin-bottom: 8px;
+  }
+}
 @media (min-width: 861px), (max-height: 520px) and (orientation: landscape) {
   .layout:has(.side > :is([data-explanation], .practice-bar)) .board-col {
     position: sticky;
