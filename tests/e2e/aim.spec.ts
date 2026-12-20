@@ -1,5 +1,5 @@
 /**
- * "Aim for a rating", the third part of the New game menu, in a real
+ * "Aim for a rating", in the New game menu, in a real
  * browser on the production build (src/ui/AimForRating.tsx,
  * docs/new-game.md; the owner, December 2026: "a desired rating function
  * that lets you set a difficulty wish and rating", "an interactive way on
@@ -34,7 +34,10 @@ test.describe('the controls', () => {
   test('are a radio group of levels, Any first, a slider and a number field with its steps, each named', async ({ page }) => {
     await openApp(page);
     const { dialog, aim } = await openAim(page);
-    await expect(dialog.getByRole('heading', { level: 4 })).toHaveText(['Today', 'Pick a level', 'Aim for a rating', 'Your own puzzle']);
+    const headings = dialog.getByRole('heading', { level: 4 });
+    const sections = ['Today', 'Pick a level', 'sudokUI puzzles', 'Aim for a rating', 'Your own puzzle'];
+    await expect(headings).toHaveCount(sections.length);
+    for (const [index, name] of sections.entries()) await expect(headings.nth(index)).toHaveAccessibleName(name);
     const group = aim.getByRole('radiogroup', { name: 'Level' });
     await expect(group.getByRole('radio')).toHaveCount(6);
     expect(await group.locator('label').allInnerTexts()).toEqual(['Any', 'Easy', 'Medium', 'Hard', 'Unfair', 'Extreme']);
