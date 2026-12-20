@@ -796,8 +796,14 @@ test.describe('practice explanations and optional follow-up', () => {
       await expect(walk).toBeFocused();
       const nav = panel.locator('.hint-walk-nav');
       const forward = nav.locator('button').last();
-      await expect(forward).toBeVisible();
-      await expect(panel.locator('.hint-walk-text')).toBeInViewport();
+      await expect(forward).toBeInViewport({ ratio: 1 });
+      const opening = panel.locator('.hint-walk-text');
+      await expect(opening).toBeInViewport();
+      expect(await opening.evaluate(text => {
+        const rect = text.getBoundingClientRect();
+        const lines = Math.min(rect.height, 3 * parseFloat(getComputedStyle(text).lineHeight));
+        return rect.top + lines <= text.closest('.layout')!.getBoundingClientRect().bottom;
+      })).toBe(true);
       const anchor = await forward.boundingBox();
       await forward.click();
       await expect(nav.locator('button').first()).toBeEnabled();
@@ -806,6 +812,7 @@ test.describe('practice explanations and optional follow-up', () => {
       await page.locator('.practice-coach').click();
       await expect(panel).toHaveCount(0);
       await expect(outline).toHaveCount(0);
+      await expect(page.locator('svg.board')).toBeInViewport({ ratio: 1 });
     });
   }
 

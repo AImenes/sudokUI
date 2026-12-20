@@ -100,6 +100,35 @@ describe('a rating', () => {
   });
 });
 
+describe('practice feedback', () => {
+  it('answers successive finds while a pool top-up is still busy, and recovers independently', async () => {
+    const grid = parseGrid('.'.repeat(81))!;
+    const topUp = requestPuzzle({ kind: 'tech', tech: 'HIDDEN_SINGLE' });
+    const proof = { budget: { steps: 60, ms: 4000 }, fromStart: 'HIDDEN_SINGLE' as const };
+    const ask = (cell: number) => justifyMove(grid, { cell, digit: 1, placed: true }, proof);
+    const count = FakeWorker.made.length;
+    const first = ask(0);
+    const second = ask(1);
+    expect(FakeWorker.made).toHaveLength(count + 1);
+    const worker = FakeWorker.made[count];
+    expect(worker.posted).toHaveLength(2);
+    expect(worker.posted[0]).toMatchObject({ kind: 'justify', ...proof });
+    const { id } = worker.posted[0] as { id: number };
+    worker.dispatchEvent(new MessageEvent('message', {
+      data: { id, type: 'justified', tech: proof.fromStart, direct: true, steps: 1 }
+    }));
+    expect((await first)?.tech).toBe(proof.fromStart);
+    worker.die();
+    expect(await second).toBeNull();
+    const next = ask(2);
+    expect(FakeWorker.made).toHaveLength(count + 2);
+    FakeWorker.made[count + 1].die();
+    expect(await next).toBeNull();
+    topUp.handle.cancel();
+    expect(await topUp.promise).toBeNull();
+  });
+});
+
 describe('files that cannot be fetched', () => {
   it('seeds: none, so the generator searches instead', async () => {
     vi.doMock('../src/content/seeds.json', () => {

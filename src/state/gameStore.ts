@@ -786,7 +786,7 @@ function credit(before: Grid, moves: Move[]) {
       const mine = useStats.getState().creditCame(ticket, j ? j.tech : undefined);
       if (mine && practising && j && uses(j, practising.tech)) practised(practising, before, move, j);
     };
-    const asked = justifyMove(before, move, practising ? PRACTICE_BUDGET : undefined, noUniqueness, practising?.fromStart ? practising.tech : undefined);
+    const asked = justifyMove(before, move, practising ? practiceProof(practising) : undefined, noUniqueness);
     const whole = practising ? asked.then((j) => turnedToo(j, practising, before, move, noUniqueness)) : asked;
     whole.then(came, () => came(null));
   }
@@ -794,6 +794,10 @@ function credit(before: Grid, moves: Move[]) {
 
 /** a practice game, by its puzzle and its technique */
 type Practising = { puzzle: string; tech: Tech; fromStart: boolean };
+
+function practiceProof({ tech, fromStart }: Practising) {
+  return { budget: PRACTICE_BUDGET, fromStart: fromStart ? tech : undefined };
+}
 
 /**
  * The board turned two ways that keep every rule (src/engine/transform.ts):
@@ -842,7 +846,7 @@ function turnedToo(first: Credit | null, practising: Practising, before: Grid, m
   if (s.info?.puzzle !== practising.puzzle || s.info.practiceTech !== practising.tech) return first;
   const back = (to: readonly number[], at: CellDigit[]) => at.map(({ cell, digit }) => ({ cell: to[cell], digit }));
   const again = TURNS.map((to) =>
-    justifyMove(turned(before, to), { ...move, cell: to[move.cell] }, PRACTICE_BUDGET, noUniqueness, practising.fromStart ? practising.tech : undefined).then(
+    justifyMove(turned(before, to), { ...move, cell: to[move.cell] }, practiceProof(practising), noUniqueness).then(
       (j) => j && { ...j, did: j.did?.map((f) => ({ placements: back(to, f.placements), eliminations: back(to, f.eliminations) })) }
     )
   );

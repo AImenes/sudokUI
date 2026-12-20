@@ -179,6 +179,11 @@ Two things say it:
   current board, some finders can search for a matching instance
   as described below.
 
+Practice starts a worker on its first move that needs a credit. It reuses
+that worker for later proofs, including rotated positions. This lets a
+find reach the screen even while the generator rates the next puzzle.
+Ordinary games still use the background worker for their move tally.
+
 **A single is found only as the board's own single.** The credit is the
 hardest technique on the solver's way to the move, so a digit placed six
 singles ahead of the board is credited Hidden Single, and so is a

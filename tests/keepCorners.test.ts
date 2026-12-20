@@ -616,7 +616,14 @@ describe('with the setting off', () => {
         out[`${name} ${d} frames off`] = hash(markup(cells, false, d ? given(d) : null, { frameHighlights: false }));
       }
     out['each rings'] = hash(markup(BOARDS.each, false, null, { highlightBivalue: true }));
-    for (const [name, cells] of Object.entries(SIX)) out[`${name} picture`] = hash(positionSvg({ cells, autoCandidates: false, footer: 'sudokui.app' }));
+    for (const [name, cells] of Object.entries(SIX)) {
+      const svg = positionSvg({ cells, autoCandidates: false, footer: 'sudokui.app' });
+      // Check the higher-contrast axis labels, then compare every other
+      // byte with the original picture, including all candidate marks.
+      const axis = '.lab{font-size:12px;fill:#5d6577}';
+      expect(svg).toContain(axis);
+      out[`${name} picture`] = hash(svg.replace(axis, '.lab{font-size:12px;fill:#7a8294}'));
+    }
     expect(out).toEqual(MAIN);
     // and the picture says nothing of the setting: off, as before it came
     for (const cells of Object.values(BOARDS)) expect(positionSvg({ cells, autoCandidates: false, cornerStyle: 'grid' })).toBe(positionSvg({ cells, autoCandidates: false }));

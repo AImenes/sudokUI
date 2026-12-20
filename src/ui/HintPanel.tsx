@@ -3,7 +3,7 @@
 // board highlights (stage 'full'), then one click applies the step. The
 // highlights themselves are rendered by Grid from the Step's
 // primary/secondary/fin/elimination data.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGame, useResting, contractGrid, decodePosition } from '../state/gameStore';
 import { hodokuPrice } from '../engine/published';
 import { TECHS, Tech } from '../engine/ratings';
@@ -188,6 +188,24 @@ export function EndChain() {
   return <button className="chain-done quiet" onClick={endChain} title={t('Leave the trainer (Escape)')}>{t('Close')}</button>;
 }
 
+// A walkthrough can start below the fold. Make room for the arrows
+// and up to three lines on entry. Changing frames must not move the
+// arrows. Closing the walkthrough brings the whole grid back into view.
+const usePositionEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+function useWalkPosition(panel: React.RefObject<HTMLElement>, walking: boolean) {
+  usePositionEffect(() => {
+    if (!walking) return;
+    const layout = panel.current?.closest<HTMLElement>('.layout');
+    const text = panel.current?.querySelector('.hint-walk-text');
+    if (!layout || !text) return;
+    const rect = text.getBoundingClientRect();
+    const lines = Math.min(rect.height, 3 * parseFloat(getComputedStyle(text).lineHeight));
+    const shift = rect.top + lines + 8 - layout.getBoundingClientRect().bottom;
+    layout.scrollTop = Math.max(0, Math.ceil(layout.scrollTop + shift));
+    return () => { layout.scrollTop = 0; };
+  }, [panel, walking]);
+}
+
 /** the chain trainer's panel: what each tap did, what the chain proves */
 export function ChainPanel({ joined = false }: { joined?: boolean }) {
   const chain = useGame((s) => s.chain);
@@ -216,6 +234,7 @@ export function ChainPanel({ joined = false }: { joined?: boolean }) {
   // technique is found
   const open = !!chain;
   const box = useRef<HTMLDivElement>(null);
+  useWalkPosition(box, stage === 'walk' && open);
   useEffect(() => {
     if (!open) return;
     const at = document.activeElement;
@@ -389,9 +408,9 @@ export function HintPanel({
 
   // The explanation always sits next to the board, including tall windows.
   const panel = useRef<HTMLDivElement>(null);
+  useWalkPosition(panel, stage === 'walk');
   useEffect(() => {
-    if (!hint || stage === 'hidden') return;
-    // at once where the player asked for reduced motion
+    if (!hint || stage === 'hidden' || stage === 'walk') return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     panel.current?.closest('.layout')?.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   }, [hint, stage]);
