@@ -154,3 +154,18 @@ test.describe('Settings in parts', () => {
   }
 
 });
+
+test('the set tracker keeps its explanation separate from its switch', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const dialog = await openSettings(page, 'en', { setTracker: false });
+  await dialog.locator('[data-section="playing"]').click();
+  const toggle = dialog.getByRole('switch', { name: /Track two sets of cells/ });
+  const help = dialog.locator('.tracker-help');
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(help.locator('small')).toBeHidden();
+  await help.locator('summary').click();
+  await expect(help.locator('small')).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await toggle.click();
+  await expect(dialog.getByRole('radiogroup', { name: 'First set' })).toBeVisible();
+});

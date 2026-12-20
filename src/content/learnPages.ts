@@ -451,7 +451,6 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
  .rated-level{width:100%;text-align:center;font-size:clamp(20px,6.5vw,28px)}
  .rated-more,.rated-actions{gap:6px 10px;justify-content:space-between;font-size:14px}
  .rated-play,.rated-reveal{flex:1 1 auto;padding-inline:10px}
- .rated-site{margin-left:auto}
  .rated-actions{border-top:1px solid var(--line);padding-top:2px}
 }
 @media(max-width:359px){
@@ -470,7 +469,6 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
  #rate-result:has(.rated-gauge) .hub{fill:var(--bg)}
  .rate-formats .whole{white-space:normal}
  .rated-reveal,.rated-play,#rate .cta{padding-inline:5px}
- .rated-site{margin-left:0}
 }
 `.trim();
 
