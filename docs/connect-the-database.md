@@ -27,7 +27,7 @@ as before.
   it works before the migration is applied. A fourth,
   `migrations/0004_daily_snapshot.sql` (December 2026), makes
   `daily_snapshot`, one row per day holding only the count and the
-  rounded median last published (worker/daily.ts). The Worker does NOT
+  rounded typical time last published (worker/daily.ts). The Worker does NOT
   make this one: apply it before deploying the Worker that reads it, or
   the daily's statistics answer "unavailable" until you do (times sent
   meanwhile are counted, and the app sends them again as repeats).
@@ -35,12 +35,13 @@ as before.
   does it on its own: you do it by hand, with the command below.
 - **What players get once the tables exist.** When someone finishes the
   daily, the win screen shows how many have solved it without help and,
-  once ten have, a rounded median (the average of the middle two fifths of
-  the times, to five minutes until thirty are in, then to the minute). After an
-  unassisted solve, the button "Send my time" sends the player's time;
-  no answer to the app, and no page but the owner's private admin page
-  (worker/admin.ts, each door's count and median), shows a single time
-  or where one stands. A solve that used anything from the
+  after ten submissions, a rounded typical time. The public API calls
+  this estimate `median` for compatibility. It is a trimmed mean, rounded
+  to five minutes until thirty submissions, then to the minute for times
+  under 20 minutes and to five minutes for longer times. After an
+  unassisted solve, “Send my time” sends the player's time. The public
+  summary shows no rank or individual time. The private admin page shows
+  each door’s count and, from ten times, the raw bucket median. A solve that used anything from the
   Assist box (a hint, Check, Steps, auto candidates...) offers no button:
   its time says nothing about the player, so only unassisted times count.
   No account, no cookie: a random token per day is all the server ever
