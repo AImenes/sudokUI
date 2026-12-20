@@ -134,7 +134,9 @@
    in the flow on very short screens and at high zoom. */
 .modal.new-dialog { max-height: min(90vh, calc(100% - 32px)); }
 @media (min-width: 320px) and (min-height: 480px) {
-  .modal:is(.new-dialog,.learn-dialog) { padding-top: 0; scroll-padding-top: 66px; }
+  .modal:is(.new-dialog,.learn-dialog) { padding-top: 0; }
+  /* 24px title + 30px padding. The selected S row adds 6px of clearance. */
+  .modal.new-dialog { scroll-padding-top: 54px; }
   .modal:is(.new-dialog,.learn-dialog) .modal-head {
     position: sticky;
     top: 0;
