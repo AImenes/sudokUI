@@ -27,6 +27,7 @@ const score = (page: Page) => page.locator('.game-meta .score-btn strong');
 
 async function setUniqueness(page: Page, on: boolean) {
   await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('[data-section="hints"]').click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   const toggle = settings.locator('label.setting-row', { hasText: 'Use uniqueness in hints' }).getByRole('switch');
   await expect(toggle).toHaveAttribute('aria-checked', String(!on));

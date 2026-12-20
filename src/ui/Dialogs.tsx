@@ -1,6 +1,7 @@
 // Game dialogs: new game, import/export,
 // generation progress and victory — plus useNewGame, the hook that ties the
 // puzzle pools, the generation worker and the game store together.
+import { controlArt } from './controlArt';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
   useGame,
@@ -24,11 +25,11 @@ import { stepsOrder } from '../engine/hintOrders';
 import { hodokuTechs } from '../engine/published';
 import { requestPuzzle, takePoolEntry, levelKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
 import type { PoolEntry } from '../engine/worker';
-import { useStats, gameSummary, dailyStreak } from '../state/stats';
+import { useStats, gameSummary, dailyStreak, timedOf } from '../state/stats';
+import { untimedWhy } from '../state/timing';
 import { practiceSeeds } from '../content/practicePuzzles';
 import { seedPuzzles, SEEDED_LEVELS } from '../content/seeds';
 import { cruxIndex } from '../engine/generator';
-import { timeVerdict, timeBand, percentileText, MODE_LABEL, SolveMode } from '../content/solveTimes';
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
 import { SOURCE_NAMES, refusalText, unreadText, readRefusalText } from '../content/importWords';
@@ -37,15 +38,16 @@ import { readImportText, useImportRating, countRatingCheck } from './importRatin
 import { PreviewBoard } from './ImportPreview';
 import { openAppLink, lockedLine, linkLock } from './links';
 import { useToday } from './useToday';
-import { dailyNumber, localDateKey, dailyClosed, standingOf } from '../content/dailies';
-import { dailyLine, doorLine, standingPhrase, asLine } from '../content/dailyLine';
+import { dailyNumber, localDateKey, dailyClosed, PUBLIC_FROM } from '../content/dailies';
+import { dailyLine, doorLine, fieldLine } from '../content/dailyLine';
+import { resultShare } from '../content/resultShare';
 import { adventNo } from '../content/advent';
 import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
 import { sendText, copyText, canShareText, readClipboard, sendFile, saveFile, secondHalf } from './send';
 import { ShareImage, Said, readChoice, keepFooter, canSharePicture } from './ShareImage';
 import { svgToPng } from './boardPng';
-import { gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
+import { dialSvg, gaugeSvg, gaugeFileName, GAUGE_SCALE, SITE } from './gaugeImage';
 import type { PictureCell } from '../content/boardImage';
 import { walkFrames } from '../engine/hintFrames';
 import type { Sent, Press } from './send';
@@ -59,12 +61,16 @@ import { BAND_LEADS, BAND_NOTES, rangeOf, TABLE_ORDER } from '../content/rating'
 import { calendarOffer } from '../content/season';
 import { DailyDrawing, AdventMotif, AdventDoor } from './TodayArt';
 import { BRAND } from './brand';
+import { LogoPuzzles } from './LogoPuzzles';
+import { numberedLogoPuzzle } from '../content/logoPuzzles';
+import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
 import { softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
+import { useMedia } from './useMedia';
 import type { Lang } from '../state/settings';
 
 /** what is being generated: a puzzle of a level or a narrower pick, or a technique's practice puzzle */
@@ -100,15 +106,12 @@ export async function warmSeededPools() {
   }
 }
 
-/**
- * A puzzle found for the player starts: the answer to New game's "Aim for
- * a rating", or the closest it found (AimForRating.tsx). An ordinary game,
- * its level and rating on show. Nothing opens on a page that does not
- * hold the play (src/state/play.ts).
- */
-export function startFound({ puzzle, score, level }: PoolEntry) {
+type FoundPuzzle = Pick<PoolEntry, 'puzzle' | 'score' | 'level' | 'generation'>;
+
+/** An S puzzle or a rating search result starts like any ordinary game. */
+export function startFound({ puzzle, score, level, generation }: FoundPuzzle) {
   if (!play.acts()) return;
-  useGame.getState().startGame(puzzle, score, level, null);
+  useGame.getState().startGame(puzzle, score, level, null, undefined, generation);
 }
 
 export function useNewGame() {
@@ -128,9 +131,9 @@ export function useNewGame() {
     const key = poolKeyOf(req);
     // named in the player's language where it is shown (GeneratingDialog)
     const label: GenRequest = req;
-    const begin = ({ puzzle, score, level }: PoolEntry) => {
+    const begin = ({ puzzle, score, level, generation }: PoolEntry) => {
       const go = () => {
-        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null);
+        startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null, undefined, generation);
         if (secret) useGame.getState().keepSecret();
       };
       if (setAside) useGame.getState().openOver(() => (go(), true));
@@ -203,11 +206,6 @@ export function useNewGame() {
 /** what a level asks of you, in plain words, then the techniques behind it */
 const levelDescription = (loc: LearnLocale | undefined, level: LevelPick) =>
   `${(loc?.bandLeads ?? BAND_LEADS)[level]}: ${(loc?.bandNotes ?? BAND_NOTES)[level]}`;
-
-// the ways of solving of solveTimes.ts's MODE_LABEL, in the Learn
-// section's words, so the verdict after a solve is one language at once
-const MODE_LABELS = new Set([msg('with automatic candidates'), msg('with your own marks'), msg('on paper')]);
-const modeLabel = (t: Translator, mode: SolveMode) => (MODE_LABELS.has(MODE_LABEL[mode]) ? t(MODE_LABEL[mode]) : MODE_LABEL[mode]);
 
 /** the scores a row of the menu covers; a pick's row is drawn under its level, so it says its own range alone: "up to 400" */
 const rowRange = (pick: LevelPick, t: Translator) => {
@@ -315,7 +313,7 @@ export function NewGameDialog({
   onAdvent,
   onKept,
   onImport,
-  onAimed,
+  onFound,
   secret
 }: {
   onClose: () => void;
@@ -331,8 +329,7 @@ export function NewGameDialog({
   onKept?: () => void;
   /** the Import dialog, by a way in */
   onImport: (via: ImportWay) => void;
-  /** Aim for a rating found a puzzle, or the player took the closest: it is to be played */
-  onAimed: (entry: PoolEntry) => void;
+  onFound: (entry: FoundPuzzle) => void;
   /** the game on the board keeps its level secret by Surprise me's mark, and the player's own setting does not hide it: the menu says how to see it */
   secret?: boolean;
 }) {
@@ -365,7 +362,7 @@ export function NewGameDialog({
   const surpriseLine = t('{surprise}: any level, kept secret', { surprise: t('Surprise me') });
 
   return (
-    <Modal title={t('New game')} onClose={onClose} className="new-dialog">
+    <Modal title={t('New game')} onClose={onClose} icon="▦" className="new-dialog">
       {secret && (
         <p className="new-note new-secret">
           {softHyphens(
@@ -457,7 +454,17 @@ export function NewGameDialog({
         </div>
       </section>
 
-      <AimSection onPlay={onAimed} />
+      <LogoPuzzles
+        onPlay={(level, number) => {
+          if (!play.acts()) return;
+          const { info, solved, custom } = useGame.getState();
+          const entry = number ? numberedLogoPuzzle(level, number) : takeLogoPuzzle(level, info?.puzzle);
+          if (!solved && !custom && info?.puzzle === entry.puzzle && !info.fromPosition && !info.practiceTech) onClose();
+          else onFound(entry);
+        }}
+      />
+
+      <AimSection onPlay={onFound} />
 
       <section className="new-section" aria-labelledby={`${id}own`}>
         <h4 className="new-heading" id={`${id}own`}>
@@ -495,9 +502,11 @@ type PathRow = { kind: 'single'; index: number; step: Step } | { kind: 'group'; 
  */
 export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
   const info = useGame((s) => s.info);
-  const won = useGame((s) => s.won);
+  // a board whose solve is recorded (won, or undone since) is studied:
+  // its solve stays as it was played
+  const studying = useGame((s) => s.won || s.solved);
   const jumpToStep = useGame((s) => s.jumpToStep);
-  const markAssisted = useGame((s) => s.markAssisted);
+  const viewSolution = useGame((s) => s.viewSolution);
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const t = useT();
@@ -510,7 +519,10 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     if (!info) return;
-    markAssisted(); // seeing the path (even its shape) is assistance
+    // seeing the path (even its shape) is assistance, and during play it
+    // hands over the solution: the time no longer counts (timing.ts). The
+    // control panel warned before opening it (Controls.tsx)
+    viewSolution();
     // defer the (possibly slow) rating so the dialog paints first
     const timer = setTimeout(() => setSteps(solvePath(info.puzzle, stepsOrder(hintTechniques, useUniqueness, practice))), 30);
     return () => clearTimeout(timer);
@@ -549,9 +561,9 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={t('Solution path')} onClose={onClose}>
       <p className="dialog-note">
-        {won
+        {studying
           ? t('Every step of one complete solution, easiest technique first. Click a step to set the board to the position just before it. The crux, the single most expensive step, is highlighted.')
-          : t('Every step of one complete solution, easiest technique first. Click a step to set the board to the position just before it. The crux, the single most expensive step, is highlighted. Viewing this counts as assistance.')}
+          : t('Every step of one complete solution, easiest technique first. Click a step to set the board to the position just before it. The crux, the single most expensive step, is highlighted. This solve is now untimed: its time is kept out of records and challenges.')}
       </p>
       {!steps ? (
         <div className="spinner" />
@@ -1057,9 +1069,6 @@ function OwnDoors({
   );
 }
 
-/** the puzzle the box shows while it is empty: what 81 characters look like */
-const EXAMPLE_TEXT = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
-
 /** the kinds of text the box reads, as its chips name them */
 const FORMATS = [msg('81 characters'), msg('Pencil-mark grid'), msg('sudokUI link'), msg('Another site’s link')];
 
@@ -1098,10 +1107,13 @@ export function ImportDialog({
 }: {
   onClose: () => void;
   /** Type it in: the empty board to type a puzzle on, as the New game menu's tile opens it */
-  onCustom: () => void;
+  onCustom?: () => void;
   /** the clipboard's text, being read by the press that opened the dialog (ImportWay `paste`, New game's Paste tile); none for the menu row's Import */
   pasted?: Promise<string | null>;
 }) {
+  // Learn offers only the local preview. No Load, scan or grid entry can
+  // replace a running game from this route.
+  const checker = !onCustom;
   const importPuzzle = useGame((s) => s.importPuzzle);
   const importText = useGame((s) => s.importText);
   const id = React.useId();
@@ -1142,6 +1154,7 @@ export function ImportDialog({
         return;
       }
       setPasteHere(0);
+      if (checker) setRevealed(false);
       setText(got);
       setError('');
     });
@@ -1219,9 +1232,6 @@ export function ImportDialog({
       if (by > 0) modal.scrollTop -= by;
     }
   }, [said, refusals, pasteHere]);
-  // the line naming sudokui.app on the gauge's picture: the board picture's
-  // footer tick, one remembered switch for both pictures (ShareImage.tsx)
-  const [site, setSite] = useState(() => readChoice().footer);
   // the figure, for a puzzle Load would take: none in the place of Load's refusal, or of the line that says to paste by hand
   const ready = !said && !ratingHidden ? rating : null;
   const figure = ready?.state === 'rated' ? ready.figure.shown : null;
@@ -1230,7 +1240,7 @@ export function ImportDialog({
   // the level shown and nothing of the puzzle (importRating.ts): the puzzle
   // the figure is of, which Load opens; a rating worked out and never
   // revealed counts nothing
-  const shownLevel = revealed && figure ? figure.level : undefined;
+  const shownLevel = !checker && revealed && figure ? figure.level : undefined;
   const ratedPuzzle = ready?.state === 'rated' ? ready.puzzle : '';
   useEffect(() => {
     if (shownLevel) countRatingCheck(ratedPuzzle, shownLevel);
@@ -1247,6 +1257,17 @@ export function ImportDialog({
   // never comes. The worker's answer is kept for the puzzle all the same
   // (rateOff.ts), so Load of it again opens at once
   const [loading, setLoading] = useState(false);
+  // Fast imports need no interim message. For a longer wait, keep the
+  // action still and name what is happening beside the preview board.
+  const [showLoading, setShowLoading] = useState(false);
+  useEffect(() => {
+    if (!loading) {
+      setShowLoading(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowLoading(true), 200);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
   const loadAsked = useRef(0);
   const loadPending = useRef(0);
   const textNow = useRef(text);
@@ -1257,6 +1278,11 @@ export function ImportDialog({
   }, [text]);
 
   const doImport = async () => {
+    if (checker) return;
+    if (!text.trim()) {
+      box.current?.focus();
+      return;
+    }
     if (loadPending.current && loadPending.current === loadAsked.current) return;
     const mine = ++loadAsked.current;
     const asked = text;
@@ -1318,7 +1344,7 @@ export function ImportDialog({
   // that saves the gauge's picture and its sudokui.app tick, for each
   // puzzle pasted until the dialog closes (RatingStack)
   const side = !board || !ready ? null : !revealed ? (
-    ready.state === 'rated' && (
+    checker && ready.state === 'rating' ? <span className="import-figure">{t('Rating…')}</span> : ready.state === 'rated' && (
       <button
         type="button"
         className="import-reveal"
@@ -1330,18 +1356,14 @@ export function ImportDialog({
           setRevealed(true);
         }}
       >
-        {t('Reveal rating')}
+        {checker ? t('Check difficulty') : t('Reveal rating')}
       </button>
     )
   ) : ready.state === 'none' ? null : (
     <RatingStack
+      preview={ratedPuzzle}
       busy={ready.state === 'rating'}
       figure={figure && ratedLine ? { level: figure.level, score: figure.score, line: ratedLine } : null}
-      site={site}
-      onSite={(on) => {
-        setSite(on);
-        keepFooter(on);
-      }}
       focusWish={focusWish}
       byKey={revealedByKey}
       revealPress={revealPress}
@@ -1350,17 +1372,22 @@ export function ImportDialog({
   // the words in the preview's place: Load's refusal, or, before Load is
   // pressed, why the text reads as no puzzle; and, while the box is empty
   // and nothing was refused, what it reads
-  const words = said || unread;
+  const words = said || unread || (checker && board && ready?.state === 'none' ? t('The puzzle could not be rated.') : '');
   const formats = !read && !said;
+  const waiting = loading && showLoading && board && !words && !side && !day;
 
   return (
-    <Modal title={t('Import a puzzle')} onClose={onClose} className="import-dialog" keepTop>
-      <div className="new-section">
-        <OwnDoors typeLast onType={onCustom} onPaste={() => paste(readClipboard())} onDone={onClose} />
-      </div>
+    <Modal title={checker ? t('Check difficulty') : t('Import a puzzle')} onClose={onClose}
+      icon={checker ? undefined : '⇅'} className={checker ? 'import-dialog learn-checker' : 'import-dialog'} keepTop>
+      {onCustom && (
+        <div className="new-section">
+          <OwnDoors typeLast onType={onCustom} onPaste={() => paste(readClipboard())} onDone={onClose} />
+        </div>
+      )}
       <section className="new-section import-text" aria-labelledby={`${id}text`}>
         <h4 className="new-heading" id={`${id}text`}>
           <label htmlFor={`${id}box`}>{t('Text or link')}</label>
+          {checker && <button type="button" className="learn-link" onClick={() => paste(readClipboard())}>{t('Paste')}</button>}
         </h4>
         <textarea
           id={`${id}box`}
@@ -1368,11 +1395,14 @@ export function ImportDialog({
           rows={3}
           value={text}
           onChange={(e) => {
+            if (checker) setRevealed(false);
             setText(e.target.value);
             setError('');
             setPasteHere(0);
           }}
-          placeholder={pasteHere > 0 ? t('Nothing came from the clipboard. Paste here') : EXAMPLE_TEXT}
+          placeholder={pasteHere > 0 ? t('Nothing came from the clipboard. Paste here')
+            : ratingHidden || checker ? t('Paste a puzzle or link')
+            : t('Paste a puzzle to check its difficulty, save a PNG or play.')}
           aria-describedby={formats ? `${id}reads` : undefined}
         />
         {/* the one place over Load: what the box reads, the board the text
@@ -1393,8 +1423,11 @@ export function ImportDialog({
                 <p className="new-note">{t('Dots or zeros for empty cells. A grid comes with its candidates')}</p>
               </div>
             )}
-            {day && <p className="new-note import-day">{t('This link names a day’s puzzle, which shows once it is loaded')}</p>}
+            {day && <p className="new-note import-day">{checker ? t('Paste the puzzle itself to check its difficulty.') : t('This link names a day’s puzzle, which shows once it is loaded')}</p>}
             {side}
+            <span className="import-wait" role="status">
+              {waiting && <span>{t('Loading…')}</span>}
+            </span>
             <p ref={refusal} className={error ? 'import-refusal dialog-error' : 'import-refusal'} aria-live="polite">
               {words && <span key={error ? refusals : pasteLine ? `paste${pasteHere}` : 'read'}>{words}</span>}
             </p>
@@ -1405,17 +1438,69 @@ export function ImportDialog({
             {spoken}
           </span>
         )}
-        <button
-          ref={loadButton}
-          type="button"
-          className={loading ? 'aim-find import-load busy' : 'aim-find import-load'}
-          aria-busy={loading || undefined}
-          onClick={() => void doImport()}
-        >
-          {t('Load puzzle')}
-        </button>
+        {checker ? (
+          <button type="button" className="aim-find import-load" onClick={onClose}>{t('Back to Learn')}</button>
+        ) : (
+          <button
+            ref={loadButton}
+            type="button"
+            className={`aim-find import-load${loading ? ' busy' : ''}${waiting ? ' with-status' : ''}`}
+            aria-busy={loading || undefined}
+            aria-disabled={!text.trim() || undefined}
+            onClick={() => void doImport()}
+          >
+            {t('Load puzzle')}
+          </button>
+        )}
       </section>
     </Modal>
+  );
+}
+
+// Both pictures in Learn share the same tick, including when storage
+// is unavailable. Standalone Import owns it for the life of that dialog.
+type FooterChoice = [boolean, (value: boolean) => void];
+const LearnChecker = React.createContext<{ footer: FooterChoice; check: () => void } | null>(null);
+
+function useRatingFooter(): FooterChoice {
+  const shared = React.useContext(LearnChecker)?.footer;
+  const [site, setSite] = useState(() => shared?.[0] ?? readChoice().footer);
+  return shared ?? [site, (on) => {
+    setSite(on);
+    keepFooter(on);
+  }];
+}
+
+/** Learn uses the visible board's stored figure, without re-rating a
+ * puzzle, reading the clipboard or recording another rating check. */
+export function CurrentRating() {
+  const shown = useShownRating();
+  const hidden = useRatingHidden();
+  const custom = useGame((s) => s.custom);
+  const t = useT();
+  const focusWish = useRef<FocusWish>('none');
+  const byKey = useRef(false);
+  const revealPress = useRef<Press>({ at: -Infinity, count: 0 });
+  const check = React.useContext(LearnChecker)?.check;
+  if (custom || !shown || hidden) return null;
+  const { level, score } = shown;
+  const line = t('{level} · HoDoKu {score}', { level: t.level(level), score });
+  return (
+    <section className="current-rating" aria-label={t('Current puzzle')}>
+      <span className="learn-label">{t('Current puzzle')}</span>
+      <span className="sr-only">{line}</span>
+      <RatingStack busy={false} figure={{ level, score, line }}
+        focusWish={focusWish} byKey={byKey} revealPress={revealPress} />
+      {check && (
+        <button className="learn-check" type="button" onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); check(); }}>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 18v-2a9 9 0 1 1 18 0v2M12 16l4-6M6.5 12l1 1M12 8v1" />
+            <circle cx="12" cy="16" r="1" />
+          </svg>
+          {softHyphens(t('Check another puzzle'))}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -1464,26 +1549,26 @@ const REFUSAL_CLEAR = 12;
  * and is brought into view only for a key's press.
  */
 function RatingStack({
+  preview,
   busy,
   figure,
-  site,
-  onSite,
   focusWish,
   byKey,
   revealPress
 }: {
+  /** Identifies the preview even when the next puzzle has the same score. */
+  preview?: string;
   /** the rating is being worked out, slowly enough to say so */
   busy: boolean;
   /** the figure shown and its words; null while it is worked out */
   figure: { level: Level; score: number; line: string } | null;
-  site: boolean;
-  onSite: (on: boolean) => void;
   focusWish: React.MutableRefObject<FocusWish>;
   /** Reveal was pressed by a key: the focus it moves is brought into view */
   byKey: React.MutableRefObject<boolean>;
   /** the press on Reveal, as the browser took it */
   revealPress: React.MutableRefObject<Press>;
 }) {
+  const [site, onSite] = useRatingFooter();
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const link = useRef<HTMLButtonElement>(null);
@@ -1613,6 +1698,12 @@ function RatingStack({
   const words = done ? `✓ ${t('Saved')}` : sheet ? t('Share rating as PNG') : t('Save rating as PNG');
   return (
     <div className="import-stack" ref={box} tabIndex={-1} onClickCapture={judge}>
+      {/* The same instrument as the public checker. Only fixed paths and
+          numbers from the local rater enter the SVG, never the paste. */}
+      {preview && figure && (
+        <div className="rated-gauge" key={preview} aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: dialSvg(figure.level, figure.score) }} />
+      )}
       {/* the figure, for the eye: the dialog's region speaks it (ImportDialog, spoken) */}
       <span className="import-figure" aria-hidden="true">
         {figure ? (
@@ -1876,8 +1967,8 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   const doorNo = door ? adventNo(door.year, door.door) : null;
   const resultNo = doorNo && played[doorNo] ? doorNo : known?.dailyNo && played[known.dailyNo] ? known.dailyNo : todayNo && played[todayNo] ? todayNo : null;
   const resultDoor = resultNo !== null && resultNo === doorNo ? door : undefined;
-  // where the time stands changes as others play: the line says it only
-  // from the day's numbers asked for now, as the win screen asks for them
+  // the day's count changes as others play: the line says it only from
+  // the day's numbers asked for now, as the win screen asks for them
   // (nothing about the player in that request), and not from older ones
   const [freshNo, setFreshNo] = useState<number | null>(null);
   useEffect(() => {
@@ -1965,7 +2056,7 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   return (
     <>
       {/* while the question is up, Escape closes the question alone */}
-      <Modal title={hint ? t('Share this hint') : t('Share this puzzle')} onClose={asking ? () => {} : onClose} className="share-dialog" keepTop>
+      <Modal title={hint ? t('Share this hint') : t('Share this puzzle')} onClose={asking ? () => {} : onClose} icon="🔗" className="share-dialog" keepTop>
         {resultNo && (
           <button type="button" className="own-tile share-result" onClick={shareDailyResult}>
             <FlagIcon />
@@ -2154,12 +2245,17 @@ export function VictoryDialog({
 }) {
   const info = useGame((s) => s.info);
   const assisted = useGame((s) => s.assisted);
+  // the solution handed over during play: the solve's own, as recorded
+  // (gameStore.ts, winClock), whatever was studied since
+  const untimed = useGame((s) => s.untimed);
   const elapsedMs = useGame((s) => s.elapsedMs);
-  const autoCandidates = useGame((s) => s.autoCandidates);
   // fireworks and confetti, unless Settings switched them off (settings.ts, celebrate)
-  const celebrate = useSettings((s) => s.celebrate);
-  // the solve's own: a Steps jump since switched them on (gameStore.ts, recordWin)
-  const solvedAuto = useGame((s) => s.solvedAuto);
+  const smooth = useSettings((s) => s.buttonStyle === 'smooth');
+  const reduced = useMedia('(prefers-reduced-motion: reduce)');
+  const celebrate = useSettings((s) => s.celebrate) && !reduced;
+  const [replay, setReplay] = useState(0);
+  const [more, setMore] = useState(false);
+  const moreId = React.useId();
   const practiceFound = useGame((s) => s.practiceFound);
   const game = useStats((s) => s.game);
   // moves of the solve still being credited in the worker (stats.ts)
@@ -2226,22 +2322,20 @@ export function VictoryDialog({
   const mm = Math.floor(secs / 60);
   const ss = String(secs % 60).padStart(2, '0');
   const summaryLine = t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` });
-  // a practice game, or one opened from a position link, starts part-way
-  // through, so its time compares with nothing
-  const partWay = !!info.practiceTech || !!info.fromPosition;
-  // judged as the solve was made: a board solved again after a Steps jump,
-  // which switched auto candidates on, is still that solve
-  const mode = (solvedAuto ?? autoCandidates) ? 'auto' : 'marks';
-  // Beginner and Nightmare puzzles are timed against their own (solveTimes.ts)
-  // (by the player's own figure, the level the solve was timed under in the record too)
-  const timedAs = timeBand(shown.level, shown.score);
-  const verdict = partWay ? null : timeVerdict(timedAs, secs, mode);
+  // whether this time counts (src/state/timing.ts): not for a practice
+  // game or one opened part-way through, which compare with nothing, nor
+  // for a solve the solution was handed over for. Every one is a finish
+  const why = untimedWhy(info, untimed);
+  const timedSolve = why === null;
   // what the player did, technique by technique (docs/technique-stats.md),
   // once every move of the solve is credited: the line is then the
   // solve's whole tally, the same on every win screen of that solve
   const summary = creditsDue ? '' : gameSummary(game);
   const band = info.practiceTech ? null : bands[shown.level];
-  const newBest = !!band && band.solves > 1 && band.bestMs === elapsedMs();
+  // the timed record alone (stats.ts): a best kept before it, which may be
+  // a walkthrough's, is never beaten or matched here
+  const timedBand = timedOf(band ?? undefined);
+  const newBest = timedSolve && timedBand.solves > 1 && timedBand.bestMs === elapsedMs();
   const streak = info.dailyKey ? dailyStreak(dailyDays) : 0;
   const practiceName = info.practiceTech ? t.tech(info.practiceTech) : '';
   // found, hinted or passed by. While a move of the solve is still being
@@ -2262,25 +2356,25 @@ export function VictoryDialog({
     : null;
 
   // a game opened from a challenge link (?vs=, src/content/share.ts): how
-  // this time stands against the challenger's, to the second
+  // this time stands against the challenger's, to the second. A time that
+  // does not count settles nothing
   const challengeVars = info.challenge ? { theirs: clockOf(info.challenge), time: `${mm}:${ss}` } : null;
-  const challengeBeaten = !!info.challenge && secs < info.challenge;
+  const challengeBeaten = timedSolve && !!info.challenge && secs < info.challenge;
   const challengeLine = !challengeVars
     ? null
-    : challengeBeaten
+    : !timedSolve
+      ? t('Challenge not counted: {theirs} to beat, and this solve is untimed', challengeVars)
+      : challengeBeaten
       ? `🏆 ${t('Challenge beaten: {theirs} to beat, you took {time}', challengeVars)}`
       : secs === info.challenge
         ? t('Challenge tied: {theirs} to beat, you took {time}', challengeVars)
         : t('Challenge missed: {theirs} to beat, you took {time}', challengeVars);
 
-  // where this time stands among the day's, once it is in among them:
-  // its place while few have played, the share it beat from twenty up
-  const standing = submittedSecs !== undefined && stats ? standingOf(stats, submittedSecs) : null;
-  const standingLine = !standing
-    ? null
-    : standing.kind === 'percentile'
-      ? t('You were faster than {pct}% of them', { pct: standing.pct })
-      : asLine(standingPhrase(t, standing, counted?.date === localDateKey()));
+  // this time once it is in among the day's: the screen says so, and
+  // nothing of where it stands, at any count (the times stay on the
+  // server, worker/daily.ts; the day's count and, from ten, its coarse
+  // typical time are the line above)
+  const timeIn = submittedSecs !== undefined && !!stats;
   // the server takes a time for a day up to a week on; after that the day
   // is closed and the win screen does not offer what would be refused (a
   // door: on its day and up to a week late, until 31 December). A copy of
@@ -2307,50 +2401,38 @@ export function VictoryDialog({
     setSent(await useDailyStats.getState().submit(result));
   };
 
-  // same-puzzle challenge: the share text carries the share address of
-  // this grid, which previews in a chat and names the band and the score,
-  // with this time as the one to beat. Never the techniques: a challenge
-  // is about the time, and their names would tell the challenged what to
-  // look for (the Share dialog names them only when asked). A daily's text
-  // is the spoiler-free line of docs/online-goals.md (dailyLine), where the
-  // time stands once it is in
+  const sendTimeButton = (
+    <button className="daily-send" onClick={sendDaily}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 19v-5h3v5zM10.5 19V5h3v14zM17 19V9h3v10z" />
+      </svg>
+      {t('Send my time')}
+    </button>
+  );
+
+  // same-puzzle challenge (src/content/resultShare.ts): the share address
+  // of this grid, which previews in a chat and names the band and the
+  // score, with this time as the one to beat and the help said in words.
+  // Never the techniques: a challenge is about the time, and their names
+  // would tell the challenged what to look for (the Share dialog names
+  // them only when asked). A daily's or a door's text is the spoiler-free
+  // line of docs/online-goals.md (dailyLine), from the result the device
+  // keeps (for a daily solved again, the first solve). A time that does
+  // not count (timing.ts) shares the puzzle alone: the button says Share
+  // puzzle
+  const keptOrThis = kept ?? (counted ? { date: counted.date, level: info.level, score: info.score, seconds: secs, assisted, ...(untimed ? { untimed: true } : {}) } : undefined);
+  const share = resultShare(t, {
+    info,
+    secs,
+    assisted,
+    untimed,
+    kept: keptOrThis,
+    door: door && counted ? { ...door, date: counted.date } : undefined,
+    stats,
+    submitted: submittedSecs
+  });
   const shareResult = () => {
-    const link = shareUrl({
-      lang: t.lang,
-      puzzle: info.puzzle,
-      level: info.level,
-      score: info.score,
-      daily: info.dailyNo && info.dailyKey ? { no: info.dailyNo, date: info.dailyKey } : undefined,
-      advent: door && counted ? { ...door, date: counted.date, open: true } : undefined,
-      // a game that started part-way through sets no time to beat for
-      // anyone solving from the start
-      vs: partWay ? undefined : secs
-    });
-    const vars = {
-      level: t.level(info.level),
-      score: info.score,
-      time: `${mm}:${ss}`,
-      standing: verdict ? percentileText(verdict.percentile) : '',
-      link
-    };
-    const text =
-      door && counted
-        ? // the door's result as the device keeps it, as for the daily
-          doorLine(t, door, kept ?? { date: counted.date, level: info.level, score: info.score, seconds: secs, assisted }, stats, submittedSecs)
-        : info.dailyNo && info.dailyKey
-        ? // the day's result as the device keeps it, as the Share dialog
-          // shares it: for a daily solved again, the first solve
-          dailyLine(t, info.dailyNo, kept ?? { date: info.dailyKey, level: info.level, score: info.score, seconds: secs, assisted }, stats, submittedSecs)
-        : verdict
-      ? assisted
-        ? t('I solved a {level} sudoku (HoDoKu rating {score}) in {time}, {standing} on sudokUI. Can you beat that? {link}', vars)
-        : t(
-            'I solved a {level} sudoku (HoDoKu rating {score}) in {time}, {standing}, no assists, every mark my own on sudokUI. Can you beat that? {link}',
-            vars
-          )
-      : assisted
-        ? t('I solved a {level} sudoku (HoDoKu rating {score}) in {time} on sudokUI. Can you beat that? {link}', vars)
-        : t('I solved a {level} sudoku (HoDoKu rating {score}) in {time}, no assists, every mark my own on sudokUI. Can you beat that? {link}', vars);
+    const text = share.text;
     // to a friend: a phone's share sheet, else the clipboard (src/ui/send.ts)
     void sendText(text).then((outcome) => {
       // a door's line is a door's share, with its door
@@ -2363,9 +2445,10 @@ export function VictoryDialog({
   };
 
   return (
-    <div className="modal-backdrop">
-      {celebrate && (
-        <div className="confetti" aria-hidden="true">
+    <div className="modal-backdrop solved-backdrop">
+      {celebrate && <Fireworks key={replay} smooth={smooth} level={shown.level} />}
+      {celebrate && !smooth && (shown.level === 'Unfair' || shown.level === 'Extreme') && (
+        <div className="confetti" key={`paper-${replay}`} aria-hidden="true">
           {Array.from({ length: 24 }, (_, i) => (
             <i key={i} style={{ '--n': i } as React.CSSProperties} />
           ))}
@@ -2381,58 +2464,63 @@ export function VictoryDialog({
         aria-describedby={summaryId}
         onKeyDown={onTab}
       >
-        <h3>{t('Solved!')} 🎉</h3>
-        <p>
-          {softHyphens(summaryLine)}
+        <button className="close-btn" type="button" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
+        {smooth && (
+          <svg className="solved-seal" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="21" stroke="currentColor" strokeWidth="1.5" fill="none" />
+            <path d="M21 32l8 8 15-17" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <path fill="currentColor" d="M12 3Q13 11 21 12 13 13 12 21 11 13 3 12 11 11 12 3ZM51 41Q52 48 59 49 52 50 51 57 50 50 43 49 50 48 51 41Z" />
+          </svg>
+        )}
+        <h3>{t('Solved!')}{celebrate && !smooth && ' 🎉'}</h3>
+        <p className="solve-result" data-untimed={why || undefined}>
+          {rich(softHyphens(t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score })), {
+            time: <strong>{mm}:{ss}</strong>
+          })}
         </p>
         {/* what a screen reader says as the dialog opens: the same line,
             with the word whole rather than with its soft hyphens */}
         <span id={summaryId} hidden>
           {summaryLine}
         </span>
-        {verdict && (
-          <p
-            className="solve-verdict"
-            title={t('Against typical times of online solvers of this band. See {learn}, {rating}', {
-              learn: t('Learn'),
-              rating: t('HoDoKu rating')
-            })}
-          >
-            {rich(
-              t('{verdict}: {standing} of {level} puzzles {mode}', {
-                standing: percentileText(verdict.percentile),
-                level: t.level(timedAs),
-                mode: modeLabel(t, mode)
-              }),
-              { verdict: <strong>{verdict.label}</strong> }
-            )}
-          </p>
-        )}
-        <p className={assisted ? 'solve-assisted' : 'solve-clean'}>
-          {assisted
+        <p className={assisted || why === 'partWay' ? 'solve-assisted' : 'solve-clean'}>
+          {why === 'solution'
+            ? // the finish reason: the solution was handed over during play
+              t('Untimed: the solution was shown during play, so this time is kept out of records and challenges. Restart the puzzle for a timed run')
+            : why === 'partWay'
+            ? t('You started partway through this puzzle. Your finish counts, but the time stays out of records and challenges.')
+            : assisted
             ? info.practiceTech && useSettings.getState().practiceFastForward
               ? t("Solved with assistance: a practice puzzle that jumps to its technique counts as help. For an unassisted run, switch off '{setting}' in Settings", {
                   setting: t('Jump to the technique')
                 })
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
-            : `✨ ${t('Unassisted solve: no help, every mark your own')}`}
+            : t('Unassisted solve: no help, every mark your own')}
         </p>
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}
         {challengeLine && <p className={challengeBeaten ? 'solve-clean' : 'solve-assisted'}>{challengeLine}</p>}
-        {summary && (
-          <p className="solve-summary" title={t('Every move of your own is credited with the easiest technique that justifies it')}>
-            {summary}
-          </p>
+        {(summary || creditsDue) && (
+          <details className="solve-details">
+            <summary>{t('Solve details')}</summary>
+            {summary ? (
+              <p className="solve-summary" title={t('Every move of your own is credited with the easiest technique that justifies it')}>
+                {summary}
+              </p>
+            ) : <span role="status">{t('Loading…')}</span>}
+          </details>
         )}
         {band && band.solves > 1 && (
           <p className="solve-record">
             {newBest
               ? t('Your {nth} {level} solve, a new best', { nth: ordinal(band.solves, t.lang), level: t.level(shown.level) })
-              : t('Your {nth} {level} solve; best {time}', {
-                  nth: ordinal(band.solves, t.lang),
-                  level: t.level(shown.level),
-                  time: clock(band.bestMs)
-                })}
+              : timedSolve && timedBand.solves > 1
+                ? t('Your {nth} {level} solve; best {time}', {
+                    nth: ordinal(band.solves, t.lang),
+                    level: t.level(shown.level),
+                    time: clock(timedBand.bestMs)
+                  })
+                : // no timed best to stand against: the finish alone
+                  t('Your {nth} {level} solve', { nth: ordinal(band.solves, t.lang), level: t.level(shown.level) })}
           </p>
         )}
         {streak > 1 && <p className="solve-record">🔥 {t('Daily streak: {n} days', { n: streak })}</p>}
@@ -2440,24 +2528,23 @@ export function VictoryDialog({
           <div className="daily-stats">
             <p className="solve-record">
               {stats
-                ? stats.count > 0
-                  ? t('Solved unassisted by {count} so far, median {median}', { count: t.num(stats.count), median: clockOf(stats.median ?? 0) })
-                  : door
+                ? (fieldLine(t, stats) ??
+                  (door
                     ? t('Nobody has sent in a time for this door yet')
-                    : t('Nobody has sent in a time for this daily yet')
+                    : t('Nobody has sent in a time for this daily yet')))
                 : statsFailed
                   ? t('Global times are unavailable right now')
                   : t('Fetching everyone’s times…')}
             </p>
-            {standingLine ? (
+            {timeIn ? (
               <>
                 {/* a daily solved again: the results hold the time sent first */}
                 {submittedSecs !== undefined && submittedSecs !== secs && (
                   <p className="dialog-note">{t('The time in the results is the first one you sent, {time}.', { time: clockOf(submittedSecs) })}</p>
                 )}
-                <p className="solve-clean">🌍 {standingLine}</p>
-                {standing?.kind === 'place' && standing.tied && (
-                  <p className="dialog-note">{t('Times are kept in 15-second steps, so times in the same step count as a tie')}</p>
+                <p className="solve-clean">🌍 {t('Your time is in')}</p>
+                {stats && stats.count < PUBLIC_FROM && (
+                  <p className="dialog-note">{t('A typical time appears after ten submissions and updates every ten more. Individual times stay private')}</p>
                 )}
                 {/* one tap of consent, then automatic: off until the player
                     turns it on, here or in Settings (src/state/settings.ts);
@@ -2492,9 +2579,7 @@ export function VictoryDialog({
                     ? t('You solved this door before, in {time}. That time is the one that goes in.', { time: clockOf(before.seconds) })
                     : t('You solved this daily before, in {time}. That time is the one that goes in.', { time: clockOf(before.seconds) })}
                 </p>
-                <button className="daily-send" onClick={sendDaily}>
-                  🌍 {t('Send my time and compare')}
-                </button>
+                {sendTimeButton}
               </>
             ) : before ? (
               <p className="solve-assisted">
@@ -2508,13 +2593,30 @@ export function VictoryDialog({
               <p className="solve-assisted">{t('Only unassisted solves are counted in everyone’s times')}</p>
             ) : when === 'soon' && counted ? (
               <p className="solve-assisted">{t('{opens}. Its time can be sent then.', { opens: lockedLine(counted.date, today, door?.door) })}</p>
-            ) : (
-              <button className="daily-send" onClick={sendDaily}>
-                🌍 {t('Send my time and compare')}
-              </button>
-            )}
+            ) : sendTimeButton}
           </div>
         )}
+        <div className="hint-actions win-main">
+          <button className="ghost" onClick={onClose}>{t('Admire the grid')}</button>
+          {info.practiceTech && onAnother
+            ? <button onClick={onAnother}>{t('Another {name}', { name: practiceName })}</button>
+            : <button onClick={onNewGame}>{t('New game')}</button>}
+        </div>
+        <div className="win-more">
+          <button onClick={shareResult}>{copied ? t('Copied') : share.puzzleOnly ? t('Share puzzle') : t('Challenge a friend')}</button>
+          <button className="win-toggle" aria-expanded={more} aria-controls={moreId} onClick={() => setMore(!more)}>
+            {t('More options')}
+          </button>
+        </div>
+        <div className="win-more win-options" id={moreId} hidden={!more}>
+          {info.practiceTech && onAnother && <button onClick={onNewGame}>{t('New game')}</button>}
+          {onDaily && !info.practiceTech && info.dailyKey !== today && !todaySolved && (
+            <button onClick={onDaily}>{t('Today’s daily')}</button>
+          )}
+          {onRecord && <button onClick={onRecord}>{t('Your record')}</button>}
+          {celebrate && <button onClick={() => setReplay(n => n + 1)}>{t('Replay fireworks')}</button>}
+          {onWhy && <button onClick={onWhy}>{WHY[t.lang].name}</button>}
+        </div>
         {askCount && !countPlays && (
           <p className="dialog-note count-note">
             {rich(
@@ -2535,32 +2637,7 @@ export function VictoryDialog({
             </a>
           </p>
         )}
-        <div className="hint-actions">
-          {info.practiceTech && onAnother && (
-            <button onClick={onAnother}>{t('Another {name}', { name: practiceName })}</button>
-          )}
-          {onDaily && !info.practiceTech && info.dailyKey !== today && !todaySolved && (
-            <button onClick={onDaily}>📅 {t('Today’s daily')}</button>
-          )}
-          <button onClick={onNewGame}>{t('New game')}</button>
-          <button onClick={shareResult}>{copied ? `✓ ${t('Copied')}` : `🔗 ${t('Challenge a friend')}`}</button>
-          {onRecord && (
-            <button className="ghost" onClick={onRecord}>
-              📈 {t('Your record')}
-            </button>
-          )}
-          <button className="ghost" onClick={onClose}>{t('Admire the grid')}</button>
-        </div>
-        {onWhy && (
-          <p className="dialog-note why-link">
-            <button className="learn-link" onClick={onWhy}>
-              {WHY[t.lang].name}
-            </button>
-          </p>
-        )}
       </div>
-      {/* over the dialog, taking no click: the buttons under it work while the pieces fly */}
-      {celebrate && <Fireworks />}
     </div>
   );
 }
@@ -2626,8 +2703,26 @@ function useDialog(onClose: () => void, onEscape?: () => boolean) {
   return { ref, onTab };
 }
 
+/** Keep the rating explanation mounted behind the checker so scrolling
+ * and keyboard focus survive the round trip. */
+export function LearnModal(props: React.ComponentProps<typeof Modal>) {
+  const footer = useRatingFooter();
+  const hidden = useRatingHidden();
+  const [checking, setChecking] = useState(false);
+  const open = checking && !hidden;
+  return (
+    <LearnChecker.Provider value={{ footer, check: () => setChecking(true) }}>
+      <Modal {...props} suspended={open} />
+      {open && <ImportDialog onClose={() => setChecking(false)} />}
+    </LearnChecker.Provider>
+  );
+}
+
 export function Modal({
   title,
+  header,
+  suspended,
+  icon,
   children,
   onClose,
   onEscape,
@@ -2636,6 +2731,9 @@ export function Modal({
   keepTop = false
 }: {
   title: string;
+  header?: React.ReactNode;
+  suspended?: boolean;
+  icon?: string;
   children: React.ReactNode;
   onClose: () => void;
   /** return true when Escape was handled inside the dialog */
@@ -2676,7 +2774,7 @@ export function Modal({
   }, [keepTop, ref]);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" inert={suspended ? '' : undefined} style={suspended ? { visibility: 'hidden' } : undefined} onClick={onClose}>
       <div
         ref={ref}
         tabIndex={-1}
@@ -2689,8 +2787,11 @@ export function Modal({
       >
         <div className="modal-head">
           {/* the title's long word may break at a syllable on a zoomed phone; the dialog is named by its plain words (aria-label, above) */}
-          <h3>{headingWords(title)}</h3>
-          <button className="close-btn" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
+          {header ?? <>
+            {icon && <span className="dialog-symbol" aria-hidden="true" {...controlArt(icon)} />}
+            <h3>{headingWords(title)}</h3>
+            <button className="close-btn" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
+          </>}
         </div>
         {children}
       </div>

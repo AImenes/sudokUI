@@ -7,7 +7,7 @@
 // (every door in November) with the day it opens. A door opens through
 // src/ui/links.ts (startDoor), which never loses a game under way. From
 // 1 January nothing of it shows (App.tsx).
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Modal } from './Dialogs';
 import { useT } from '../content/i18n';
 import { useGame } from '../state/gameStore';
@@ -32,6 +32,16 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
       live = false;
     };
   }, []);
+  const current = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    // Wait for the ratings to size the rows. Leave the introduction in
+    // view whenever today's door already fits, and respect manual scroll.
+    const button = current.current;
+    const dialog = button?.closest('.advent-dialog');
+    if (doors === undefined || !button || !dialog || dialog.scrollTop) return;
+    const below = button.getBoundingClientRect().bottom - dialog.getBoundingClientRect().bottom;
+    if (below > 0) dialog.scrollTop = below + 12;
+  }, [doors, today]);
   const played = useDailyStats((s) => s.played);
   // a door game on the board, in the slot, or behind a puzzle being typed in
   const held = useGame((s) =>
@@ -46,7 +56,8 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
   const unpublished = !!doors && !calendarYears(doors).includes(year);
 
   return (
-    <Modal title={t('Advent calendar')} onClose={onClose}>
+    <Modal title={t('Advent calendar')} onClose={onClose} className="advent-dialog">
+      <div className="advent-year">{year}</div>
       <p className="dialog-note">
         {t('A door a day from 1 to 24 December, the same puzzle for everyone. Door 1 is very easy, and the doors get harder through the month; the last ones ask for more than singles.')}
       </p>
@@ -65,8 +76,11 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
               <li key={door}>
                 <button className="advent-door locked" aria-disabled="true" aria-label={label}>
                   <strong>{door}</strong>
-                  <span>{short}</span>
-                  <span aria-hidden="true">🔒</span>
+                  <span className="advent-date">{short}</span>
+                  <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+                    <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
+                  </svg>
                 </button>
               </li>
             );
@@ -81,6 +95,8 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
             <li key={door}>
               <button
                 className={`advent-door${solved ? ' solved' : ''}${date === today ? ' today' : ''}`}
+                ref={date === today ? current : undefined}
+                aria-current={date === today ? 'date' : undefined}
                 onClick={() => onDoor(year, door)}
                 aria-label={[t('Door {door}, {date}', { door, date: day }), rating, state].filter(Boolean).join(', ')}
               >
@@ -88,7 +104,7 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
                   {door}
                   {solved ? ' ✓' : ''}
                 </strong>
-                <span>{short}</span>
+                <span className="advent-date">{short}</span>
                 {found && (
                   <span className="advent-rating">
                     <span>{t.level(found.level)}</span>

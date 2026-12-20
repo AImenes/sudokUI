@@ -4,7 +4,7 @@ The owner's decision of December 2026: "The New menu is not so pretty now.
 Just a random list. Can this get a natural facelift that is easier to
 read?" The dialog (`NewGameDialog`, `src/ui/Dialogs.tsx`) was one flat
 list: the game kept aside, Daily, Advent, Surprise me, seven level rows,
-Custom, and a heading over the scan's two buttons. It is now four parts
+Custom, and a heading over the scan's two buttons. It is now five parts
 under small headings, read from top to bottom, each a region named by its
 heading (an `h4`; the dialog's title is the `h3`):
 
@@ -12,6 +12,7 @@ heading (an `h4`; the dialog's title is the `h3`):
 | --- | --- |
 | Today | "Back to your game in progress", first, when a game is kept aside; the daily and, in its season, the advent calendar: two cards side by side, each its name and one short line over its drawing |
 | Pick a level | Surprise me, a small button in the heading's row; HoDoKu's five levels in one list, Beginner under Easy and Nightmare under Extreme, each row tagged with whose it is, "HoDoKu" or "sudokUI"; under the list the part's foot, one line on where sudokUI's two lie and one on what Surprise me does |
+| sudokUI puzzles | The S drawn by the starting digits. Expand to pick one of five levels, each with 50 different puzzles |
 | Aim for a rating | A level, a rating on a dial, and Find a puzzle; the ⓘ in its heading opens a chart of where each level's ratings lie |
 | Your own puzzle | Four tiles, each an icon and a name: Type it in, Paste, Photo or file, Camera; one line on what becomes of a puzzle brought in |
 
@@ -789,3 +790,40 @@ a Safari before 14.1 does not know.
   the test's own in the worker's place (`standInSearch`,
   `tests/e2e/aimMenu.ts`): no aim the menu allows is rare enough any more
   to keep the worker's own search from hitting while a test looks on.
+
+## sudokUI puzzles
+
+A plain first visit draws a random Easy puzzle from the collection.
+Opening a saved game, a shared position, a daily puzzle or a practice
+link takes precedence. The first visit from 1 to 24 December still opens
+the day’s Advent door. The standard level list still uses the generator.
+
+All 250 puzzles use the same 30 clue positions. Easy 234 from the artwork
+is one of them. The boards were selected from unique puzzles generated
+with that fixed pattern. The tests in `tests/logoPuzzles.test.ts` check
+for duplicate patterns under digit renaming or a half-turn, a unique
+solution, the published rating and the generator’s quality checks.
+
+The app stores just the clue digits and score per board in
+`src/content/logoPuzzles.json`. Starting one works offline and needs no
+generation or rating request. Each level has an independent random order.
+The browser remembers the indices already drawn in local storage under
+`sudokui-logo-v1-<level>`. Once all 50 have appeared a new round starts.
+If storage is unavailable the order lasts until the page closes. Changing
+the order of the source data requires a new storage key.
+
+The collection opens one level at a time, with two pages of 25 puzzles.
+Numbers 1–50 follow the original HoDoKu scores from low to high, with ties
+in source order. The fixed order in `src/content/logoPuzzles.ts` keeps
+each number attached to its givens. Random uses the original draw history.
+Picking a number or Next unsolved leaves that history alone. Picking the
+current puzzle resumes it.
+
+The local stats save keeps one record per eligible solve under
+`logoRecords`, keyed by edition, level and number (for example
+`s1-Easy-9`). Missing means unsolved. A null value means solved only
+with help. A number is the fastest unaided time in milliseconds. Later
+help never overrides a best. The same givens on a plain first visit or a
+full puzzle link count too. Walkthroughs, part-way starts, practice,
+Daily and Advent games do not earn collection progress. There is no
+backfill from random draws and no per-puzzle reporting to the server.

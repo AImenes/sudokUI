@@ -19,7 +19,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { contrast, over, de2000, linToLab, toLinear, worstDE, seen, luminance } from './colourScience';
 
-const css = new TextDecoder().decode(readFileSync('src/ui/styles.css')).replace(/\r\n/g, '\n');
+const css = ['styles', 'appearance', 'season'].map(file => readFileSync(`src/ui/${file}.css`, 'utf8')).join('\n').replace(/\r\n/g, '\n');
 
 /** the declarations of the rule whose selector starts a line as given (the nth such rule) */
 function block(selectorStart: string, nth = 0): Record<string, string> {
@@ -34,9 +34,11 @@ const dark = block(":root[data-theme='dark'] {");
 const light = block(":root[data-theme='light'],");
 const THEMES: Record<string, Record<string, string>> = {
   dark,
+  charcoal: { ...dark, ...block(":root[data-theme='charcoal'] {") },
   light,
   rose: { ...light, ...block(":root[data-theme='rose'] {", 1) },
   forest: { ...dark, ...block(":root[data-theme='forest'] {") },
+  night: { ...dark, ...block(":root[data-theme='night'] {") },
   // of the dark family since 15 November 2026: what it does not set is Dark's
   christmas: { ...dark, ...block(":root[data-theme='christmas'] {") }
 };
@@ -192,7 +194,10 @@ describe('the Christmas look, a winter night', () => {
     expect(thin).toBeLessThan(contrast(v['--line'], cell) / 1.5);
     // the board draws its inner lines with the thin token, where a look has one
     const grid = new TextDecoder().decode(readFileSync('src/ui/Grid.tsx'));
-    expect(grid.match(/stroke=\{k % 3 === 0 \? 'var\(--line\)' : 'var\(--line-thin, var\(--line\)\)'\}/g)).toHaveLength(2);
+    // Both axes now share a path. Thick box lines and the frame paint last.
+    expect(grid).toContain('const CELL_LINES = divisions([1, 2, 4, 5, 7, 8])');
+    expect(grid).toContain('const BOX_LINES = divisions([3, 6])');
+    expect(grid).toMatch(/<g fill="none" stroke="var\(--line\)"[^>]*>\s*<path d=\{CELL_LINES\} stroke="var\(--line-thin, var\(--line\)\)"[^>]*\/>\s*<path d=\{BOX_LINES\} \/>\s*<rect /);
     for (const theme of ['dark', 'light', 'rose', 'forest']) expect(THEMES[theme]['--line-thin'], theme).toBeUndefined();
   });
 
@@ -237,18 +242,16 @@ describe('the Christmas look, a winter night', () => {
     expect(css).not.toMatch(/\.practice-[\w.\s-]*\{[^}]*opacity/);
   });
 
-  it('dims its decorations for the night: the snowflakes barely there, the lights no brighter than the bar’s words', () => {
-    const flakes = [...css.matchAll(/stroke='%23([0-9a-f]{6})' stroke-width='[\d.]+' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a'/g)].map((m) => `#${m[1]}`);
-    expect(flakes).toHaveLength(3);
-    for (const flake of flakes) {
-      expect(contrast(flake, v['--bg'])).toBeLessThanOrEqual(1.5);
-      expect(contrast(flake, v['--bg'])).toBeGreaterThanOrEqual(1.15);
+  it('keeps the paper stars and moon dimmer than either theme’s givens', () => {
+    for (const file of ['paper-star', 'paper-pair', 'moon', 'sky', 'spruce', 'cabin']) {
+      const art = readFileSync(`src/ui/identity/${file}.svg`, 'utf8');
+      expect(art).not.toMatch(/<animate|<image|href="[^#]/);
+      const colours = [...art.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/g)];
+      expect(colours.length).toBeGreaterThan(0);
+      for (const [,colour] of colours) {
+        expect(luminance(colour), file).toBeLessThan(Math.min(luminance(v['--given']), luminance(THEMES.night['--given'])));
+      }
     }
-    const lights = css.slice(css.indexOf(":root[data-theme='christmas'] .topbar::after {"));
-    const bulbs = [...lights.slice(0, lights.indexOf('}')).matchAll(/circle cx='\d+' cy='[\d.]+' r='[\d.]+' fill='%23([0-9a-f]{6})'/g)].map((m) => `#${m[1]}`);
-    expect(bulbs).toHaveLength(4);
-    const bar = block(":root[data-theme='christmas'] .topbar {");
-    for (const bulb of bulbs) expect(luminance(bulb), bulb).toBeLessThan(luminance(bar['--text']));
   });
 });
 
@@ -257,3 +260,15 @@ function tintOn(value: string, under: string): string {
   const { hex, alpha } = rgba(value);
   return over(hex, alpha, under);
 }
+
+describe('Charcoal difficulty labels', () => {
+  for (const level of ['beginner', 'easy', 'medium', 'hard', 'unfair', 'extreme', 'nightmare']) {
+    it(`${level} has a distinct muted pair, with legible text in both styles`, () => {
+      const matches = [...css.matchAll(new RegExp(`\\.level-badge\\.level-${level} \\{ background: (#[a-f0-9]{6}); color: (#[a-f0-9]{6});`, 'g'))];
+      expect(matches).toHaveLength(2);
+      const chroma = (ink: string) => Math.hypot(...linToLab(toLinear(ink)).slice(1));
+      for (const [, paper, ink] of matches) expect(contrast(ink, paper)).toBeGreaterThanOrEqual(4.5);
+      expect(chroma(matches[1][2])).toBeLessThan(chroma(matches[0][2]));
+    });
+  }
+});

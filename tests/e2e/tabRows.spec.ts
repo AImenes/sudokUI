@@ -135,7 +135,7 @@ test('Learn’s tabs: Left and Right choose the neighbour, around the ends, Home
   await expect(row.getByRole('tab')).toHaveText(names);
   const panel = await panelOf(row);
   // what each tab shows, in the panel
-  const first: Record<string, string> = { Techniques: '.learn-search', Intuition: 'h4', 'How to solve': 'h4', Glossary: 'h4', 'HoDoKu rating': 'h4' };
+  const first: Record<string, string> = { Techniques: '.learn-search', Intuition: 'h4', 'How to solve': 'h4', Glossary: 'h4', 'HoDoKu rating': '.learn-points dt' };
   const texts: string[] = [];
   await walk(page, row, names, async (name) => {
     await expect(panel.locator(first[name]).first()).toBeVisible();
@@ -285,7 +285,8 @@ test('the guide slow to arrive: a Right on Practice still ends with the focus on
 });
 
 test('Why sudokUI?: its two tabs answer to the same keys, side by side and stacked on a zoomed phone', async ({ page }) => {
-  await page.locator('footer.app-footer a', { hasText: 'Why sudokUI?' }).click();
+  await page.locator('.gear').click();
+  await page.locator('.project-links a', { hasText: 'Why sudokUI?' }).click();
   const dialog = page.getByRole('dialog', { name: 'Why sudokUI?' });
   const row = dialog.getByRole('tablist', { name: 'Why sudokUI?' });
   const names = ['Why sudokUI?', 'YouTubers'];

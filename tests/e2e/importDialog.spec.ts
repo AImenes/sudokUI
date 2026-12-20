@@ -47,6 +47,7 @@ const L = {
     label: 'Text or link',
     chips: ['81 characters', 'Pencil-mark grid', 'sudokUI link', 'Another site’s link'],
     line: 'Dots or zeros for empty cells. A grid comes with its candidates',
+    placeholder: "Paste a puzzle to check its difficulty, save a PNG or play.",
     pasteHere: 'Nothing came from the clipboard. Paste here',
     pasteInBox: 'Nothing came from the clipboard. Paste in the box',
     board: 'The board this text gives',
@@ -64,6 +65,7 @@ const L = {
     label: 'Tekst eller lenke',
     chips: ['81 tegn', 'Rutenett med kandidater', 'sudokUI-lenke', 'Lenke fra en annen side'],
     line: 'Punktum eller nuller for tomme ruter. Et rutenett har med kandidatene sine',
+    placeholder: "Lim inn en oppgave for å sjekke nivået, lagre en PNG eller spille.",
     pasteHere: 'Utklippstavlen ga ingenting. Lim inn her',
     pasteInBox: 'Utklippstavlen ga ingenting. Lim inn i feltet',
     board: 'Brettet denne teksten gir',
@@ -81,6 +83,7 @@ const L = {
     label: 'Texto o enlace',
     chips: ['81 caracteres', 'Cuadrícula de candidatos', 'Enlace de sudokUI', 'Enlace de otra web'],
     line: 'Puntos o ceros para las casillas vacías. Una cuadrícula trae sus candidatos',
+    placeholder: "Pega un sudoku para ver su dificultad, guardar un PNG o jugar.",
     pasteHere: 'No llegó nada del portapapeles. Pega aquí',
     pasteInBox: 'No llegó nada del portapapeles. Pega en el cuadro',
     board: 'El tablero que da este texto',
@@ -396,7 +399,7 @@ test.describe('Paste, where the browser hands the clipboard over', () => {
     await expect(board(page)).toBeVisible();
     expect(await drawn(board(page))).toEqual(givensOf(WAPO));
     await expect(door(page, 0)).toBeFocused();
-    await expect(box(page)).toHaveAttribute('placeholder', EASY);
+    await expect(box(page)).toHaveAttribute('placeholder', L.en.placeholder);
     // another puzzle copied: Paste puts it in place of the first
     await copy(page, `  ${HARD}\n`);
     await door(page, 0).tap();
@@ -452,7 +455,7 @@ for (const [how, lang] of [
       await noClipboard(page, how);
       await start(page, { lang });
       await openImport(page, lang);
-      await expect(box(page, lang)).toHaveAttribute('placeholder', EASY);
+      await expect(box(page, lang)).toHaveAttribute('placeholder', L[lang].placeholder);
       await door(page, 0, lang).tap();
       await expect(box(page, lang)).toBeFocused();
       await expect(box(page, lang)).toHaveAttribute('placeholder', L[lang].pasteHere);
@@ -478,7 +481,7 @@ for (const [how, lang] of [
       expect(await drawn(board(page, lang))).toEqual(givensOf(WAPO));
       // emptied again, the box shows what a puzzle looks like, as before
       await box(page, lang).fill('');
-      await expect(box(page, lang)).toHaveAttribute('placeholder', EASY);
+      await expect(box(page, lang)).toHaveAttribute('placeholder', L[lang].placeholder);
     });
   });
 }
@@ -841,8 +844,8 @@ for (const { width, height } of SCREENS) {
         expect(empty.lefts, 'one left edge').toEqual([0, 0, 0, 0]);
         expect(empty.rights, 'one right edge').toEqual([0, 0, 0, 0]);
         expect(empty.margins[0]).toBe(empty.margins[1]);
-        // the hand's spaces: 24 between the two parts, the heading's row of 32 and 8 under it, 8 from the box to its place, 12 to Load
-        expect([empty.tilesToHeading, empty.heading, empty.headingToBox, empty.boxToPlace, empty.placeToLoad]).toEqual([24, 32, 8, 8, 12]);
+        // the hand's spaces: 16 between the two parts, the heading's row of 24 and 8 under it, 8 from the box to its place, 12 to Load
+        expect([empty.tilesToHeading, empty.heading, empty.headingToBox, empty.boxToPlace, empty.placeToLoad]).toEqual([height <= 620 ? 10 : 16, 24, 8, 8, 12]);
         // the hand's three sizes; the box alone is 16 px, so a phone's browser does not zoom the page for it
         for (const size of empty.sizes) expect([11, 13, 15, 16], `a text of ${size} px`).toContain(size);
         expect(empty.box).toBe(16);

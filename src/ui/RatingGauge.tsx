@@ -38,22 +38,23 @@ export function useRatingFit(ref: React.RefObject<HTMLElement>, deps: unknown[])
     if (!el) return;
     const fits = () =>
       el.scrollWidth <= el.clientWidth &&
-      Array.from(el.querySelectorAll<HTMLElement>('.practice-badge')).every((b) => b.scrollWidth <= b.clientWidth);
+      Array.from(el.querySelectorAll<HTMLElement>('.practice-badge, .level-badge')).every((b) => b.scrollWidth <= b.clientWidth);
     // the gauge goes first, then the words; then, where even the level and
     // the number are short of room (a wide system font: DejaVu Sans, which
     // a Linux desktop without the app's faces falls back to, needs 3 px more
     // at 580 px than the bar has), the brand's name beside its mark steps
-    // aside, as it does on a phone
+    // aside, as it does on a phone. Finally, give the divider's space
+    // back to the score before shortening any words.
     const bar = el.closest<HTMLElement>('.topbar');
     const step = (f: number) => {
       el.dataset.fit = String(Math.min(f, 2));
       if (!bar) return;
-      if (f > 2) bar.dataset.brand = 'mark';
+      if (f > 2) bar.dataset.brand = f === 3 ? 'mark' : 'compact';
       else delete bar.dataset.brand;
     };
     const fit = () => {
       let f = 0;
-      for (; f < 3; f++) {
+      for (; f < 4; f++) {
         step(f);
         if (fits()) break;
       }
@@ -176,6 +177,7 @@ export function RatingGauge({ level, score, puzzle }: { level: Level; score: num
 
   return (
     <svg ref={svg} className="rating-gauge" viewBox="0 0 100 56" aria-hidden="true" focusable="false">
+      <path className="gauge-scale" d="M2 50a48 48 0 0 1 96 0" pathLength="90" strokeDasharray="1 4" fill="none" stroke="currentColor" strokeWidth="3" opacity=".8" />
       {LEVELS.map((l, i) => (
         <path key={l} className={`gauge-arc level-${l.toLowerCase()}`} d={arc(i)} />
       ))}

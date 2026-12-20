@@ -102,7 +102,7 @@ function help(settings: Record<string, unknown> = {}, game: Record<string, unkno
         // the button says which box it opens: the entry's own
         if (opens) expect(m[5]).toBe(m[8]);
         expect(m[1].trim()).toBe(opens ? 'opens' : '');
-        return { name: plain(m[6]), opens, note: m[7] ? plain(m[7]) : null, line: plain(m[9]), more: [...(m[10] ?? '').matchAll(/<p>(.*?)<\/p>/g)].map((p) => plain(p[1])), copy: m[3], bar: !!m[2] };
+        return { name: plain(m[6]), opens, note: m[7] ? plain(m[7]) : null, line: plain(m[9]), more: [...(m[10] ?? '').matchAll(/<p>(.*?)<\/p>/g)].map((p) => plain(p[1])), copy: m[3].replace(/ data-sign="[^"]+"/g, ''), bar: !!m[2] };
       });
     return { caption: plain(cap?.[3] ?? ''), named: !!cap && cap[1] === cap[2], note: cap?.[4] ? plain(cap[4]) : null, entries };
   });
@@ -155,12 +155,12 @@ describe('the help opens on the controls', () => {
     for (const g of groups) expect(g.named, g.caption).toBe(true);
     expect(groups.map((g) => g.note)).toEqual([null, null, null, null, null, 'everything in this box counts as help']);
     expect(groups.map((g) => g.entries.map((e) => e.name))).toEqual([
-      ['Level and rating', 'Timer and pause', 'Theme', 'How to play', 'Settings'],
+      ['Level and rating', 'Timer and pause', 'Presets', 'How to play', 'Settings'],
       ['New', 'Learn', 'Import', 'Share', 'Restart'],
       ['Digit', 'Corner', 'Centre', 'Colour'],
       ['Number keys'],
       ['Undo', 'Redo', 'Erase', 'Swap', 'Hide marks'],
-      ['Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates']
+      ['Check', 'Hint', 'Scan', 'Steps', 'Chain', 'Auto candidates', 'Fill once']
     ]);
     // the legend comes before every part
     expect(html.indexOf('class="legend-group"')).toBeLessThan(html.indexOf('class="help-part"'));
@@ -174,7 +174,7 @@ describe('the help opens on the controls', () => {
       // the level's badge opens New game (App.tsx, .level-chip), and the help says so at both ends
       'Level and rating': ['The puzzle’s level and its HoDoKu rating.', 'Tap the level to open New game.', 'Tap the number to see how the rating is calculated.'],
       'Timer and pause': ['Pause stops the clock and covers the board.', 'Press it again, or P, to go on.'],
-      Theme: ['Cycle theme: dark → daylight → rosé → forest'],
+      Presets: ['Cycle through appearance presets, including your saved custom settings.'],
       'How to play': ['Opens this page.'],
       Settings: ['Language, look, highlights, pencil marks and more.'],
       New: ['Another puzzle: the daily one, or a level you choose.', 'The level at the top of the screen opens it too.', 'There, "Aim for a rating" finds a puzzle of the level and the rating you set.'],
@@ -210,13 +210,13 @@ describe('the help opens on the controls', () => {
         'Press it again and they are back.',
         'Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.'
       ],
-      Hint: ['Names the technique for the next step.', 'It shows the step itself only if you ask.'],
       Check: ['Marks wrong digits, and pencil marks that have lost the true digit.'],
-      Steps: ['Lists every step of one complete solution.', 'You can jump to any of them.'],
+      Hint: ['Names the technique for the next step.', 'It shows the step itself only if you ask.'],
       Scan: ['Lists every technique that works in this exact position, not only the easiest.'],
+      Steps: ['Lists every step of one complete solution.', 'You can jump to any of them.'],
       Chain: ['You build a chain on the board, candidate by candidate.', 'The engine checks each link and says what the chain proves.'],
       'Auto candidates': ['Works out the candidates of every cell and keeps them up to date as you play.'],
-      'Fill candidates': ['Writes every candidate into the empty cells as pencil marks, once.']
+      'Fill once': ['Writes every candidate into the empty cells as pencil marks, once.']
     });
     for (const e of entries) {
       // one line: a sentence, not a paragraph
@@ -225,7 +225,7 @@ describe('the help opens on the controls', () => {
       expect(e.opens, e.name).toBe(e.more.length > 0);
     }
     expect(entries.filter((e) => e.note !== null).map((e) => [e.name, e.note])).toEqual(
-      ['Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates'].map((n) => [n, 'counts as help'])
+      ['Check', 'Hint', 'Scan', 'Steps', 'Chain', 'Auto candidates', 'Fill once'].map((n) => [n, 'counts as help'])
     );
   });
 
@@ -244,7 +244,7 @@ describe('the help opens on the controls', () => {
       '<span class="copy-meta"><span class="level-badge level-hard">Hard</span><span class="score-btn"><strong>1348</strong> <span class="mini-i">ⓘ</span></span></span>'
     );
     expect(copy['Timer and pause']).toBe('<span class="timer">0:00</span><span class="icon-btn">⏸</span>');
-    expect(copy.Theme).toBe('<span class="icon-btn">☀️</span>');
+    expect(copy.Presets).toBe('<span class="icon-btn">🎨</span>');
     expect(copy['How to play']).toBe('<span class="icon-btn">ⓘ</span>');
     expect(copy.Settings).toBe('<span class="icon-btn gear">⚙</span>');
     // the modes with their keys, the one in use filled
@@ -257,8 +257,8 @@ describe('the help opens on the controls', () => {
     // a number key, and one whose nine are all placed: the dot is the key's own (styles.css, .num-btn.all-placed)
     expect(copy['Number keys']).toBe('<span class="num-btn">4</span><span class="num-btn all-placed">5</span>');
     // the rows' buttons: the icon over the word, the icon the button itself wears
-    const row = (kind: string, icon: string, word: string) =>
-      `<span class="copy-btn ${kind}"><span class="${kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'}">${icon}</span><span>${word}</span></span>`;
+    const row = (kind: string, icon: string, word: string, variant = '') =>
+      `<span class="copy-btn ${kind}${variant}"><span class="${kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'}">${icon}</span><span>${word}</span></span>`;
     expect(copy.Undo).toBe(row('edit', '↩', 'Undo'));
     expect(copy.Redo).toBe(row('edit', '↪', 'Redo'));
     expect(copy.Erase).toBe(row('edit', '⌫', 'Erase'));
@@ -266,18 +266,18 @@ describe('the help opens on the controls', () => {
     // Hide marks' button says Hide, under the eye
     expect(copy['Hide marks']).toMatch(/^<span class="copy-btn edit"><span class="edit-icon"><svg class="eye-icon".*<\/svg><\/span><span>Hide<\/span><\/span>$/);
     expect(BUTTONS.filter((b) => b.assist).map((b) => copy[b.name])).toEqual([
-      row('assist', '💡', 'Hint'),
       row('assist', '✓', 'Check'),
-      row('assist', '≡', 'Steps'),
+      row('assist', '💡', 'Hint'),
       row('assist', '🔎', 'Scan'),
+      row('assist', '≡', 'Steps'),
       row('assist', '⛓', 'Chain'),
-      row('assist', '⌗', 'Auto candidates'),
-      row('assist', '✎', 'Fill candidates')
+      row('assist', '⌗', 'Auto candidates', ' auto-candidates'),
+      row('assist', '✎', 'Fill once', ' fill-once')
     ]);
     expect(MENU.map((m) => copy[m.name])).toEqual([row('menu', '▦', 'New'), row('menu', '🎓', 'Learn'), row('menu', '⇅', 'Import'), row('menu', '🔗', 'Share'), row('menu', '↺', 'Restart')]);
   });
 
-  it('follows the screen it is opened over: a hidden difficulty stays hidden, a clock switched off is not drawn, the Christmas look is in the theme’s round in its season', () => {
+  it('follows the screen it is opened over: a hidden difficulty stays hidden, a clock switched off is not drawn, the preset button is explained in season', () => {
     const hidden = help({ hideRating: true }).groups[0].entries[0];
     expect(hidden.copy).toBe('<span class="copy-meta"><span class="level-badge level-hidden">🎲 hidden</span></span>');
     expect(hidden.copy).not.toContain('1348');
@@ -298,51 +298,53 @@ describe('the help opens on the controls', () => {
     expect(help({}, { ...GAME, paused: true, won: true }).groups[0].entries[1].copy).toBe('<span class="timer">0:00</span><span class="icon-btn">⏸</span>');
     expect(pauseIcon(false, false) + pauseIcon(true, false) + pauseIcon(true, true) + pauseIcon(false, true)).toBe('⏸⏵⏸⏸');
     // no game on the board, no level in the bar
-    expect(help({}, {}).groups[0].entries.map((e) => e.name)).toEqual(['Timer and pause', 'Theme', 'How to play', 'Settings']);
+    expect(help({}, {}).groups[0].entries.map((e) => e.name)).toEqual(['Timer and pause', 'Presets', 'How to play', 'Settings']);
     // the look a press goes to, as the top bar's button shows it
-    expect(help({ theme: 'light' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🌸</span>');
-    expect(help({ theme: 'forest' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🌙</span>');
-    // in its season the Christmas look comes after Forest, and the button's line says so
+    expect(help({ theme: 'light' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🎨</span>');
+    expect(help({ theme: 'forest' }).groups[0].entries[2].copy).toBe('<span class="icon-btn">🎨</span>');
+    // the help text is stable through December
     const season = help({ theme: 'forest' }, GAME, [2026, 12, 2]).groups[0].entries[2];
-    expect([season.copy, season.line]).toEqual(['<span class="icon-btn">🎄</span>', 'Cycle theme: dark → daylight → rosé → forest → Christmas']);
+    expect([season.copy, season.line]).toEqual(['<span class="icon-btn">🎨</span>', 'Cycle through appearance presets, including your saved custom settings.']);
   });
 });
 
 describe('the rest of the help is eight parts that open', () => {
-  /** the parts in their order: icon, heading and the line on what is inside */
-  const PARTS: [icon: string, heading: string, teaser: string][] = [
-    ['🔢', 'The basics', 'The one rule, and where every word is explained.'],
-    ['✏️', 'Entry modes', 'Big digits, two kinds of pencil marks, and colours.'],
-    ['📝', 'Candidates', 'Filling in, updating, swapping and checking pencil marks.'],
-    ['📊', 'HoDoKu rating', 'How a puzzle gets its number, and the levels.'],
-    ['🎯', 'Hints & practice', 'What a hint shows, and what counts as help.'],
-    ['👆', 'Touch', 'Tap, drag and hold: selecting and writing with a finger.'],
-    ['⌨️', 'Keyboard', 'Every key and what it does, in one table.'],
-    ['📲', 'Offline and install', 'Play without a connection, install the app, send feedback.']
+  /** the parts in their order, each with its heading and explanation */
+  const PARTS: [heading: string, teaser: string][] = [
+    ['The basics', 'The one rule, and where every word is explained.'],
+    ['Entry modes', 'Big digits, two kinds of pencil marks, and colours.'],
+    ['Candidates', 'Filling in, updating, swapping and checking pencil marks.'],
+    ['HoDoKu rating', 'How a puzzle gets its number, and the levels.'],
+    ['Hints & practice', 'What a hint shows, and what counts as help.'],
+    ['Touch', 'Tap, drag and hold: selecting and writing with a finger.'],
+    ['Keyboard', 'Every key and what it does, in one table.'],
+    ['Offline and install', 'Play without a connection, install the app, send feedback.']
   ];
 
   it('each is a row with its heading, a small icon and a line on what is inside, closed at first; the heading stays a heading and holds the button', () => {
     const { parts, html } = help();
-    expect(parts.map((p) => [p.icon, p.heading, p.teaser])).toEqual(PARTS);
+    expect(parts.map((p) => [p.heading, p.teaser])).toEqual(PARTS);
+    expect(new Set(parts.map(p => p.icon)).size).toBe(8);
+    for (const part of parts) expect(part.icon).toMatch(/^<svg .*<path d="M/);
     for (const p of parts) expect(p.closed, p.heading).toBe(true);
     // one heading's word is wider than its column on a zoomed phone in a wide typeface, and may break there at a syllable
     expect(parts.filter((p) => p.broken).map((p) => p.heading)).toEqual(['Candidates']);
     expect(html).toContain('aria-label="Candidates"><span class="lw">Can\u00ADdi\u00ADdates</span></button>');
     // the dialog's level-4 headings: the legend's, then the eight parts', as before
-    expect([...html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g)].map((m) => plain(m[1]).split('\u00AD').join(''))).toEqual(['What the buttons do', ...PARTS.map((p) => p[1])]);
+    expect([...html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g)].map((m) => plain(m[1]).split('\u00AD').join(''))).toEqual(['What the buttons do', ...PARTS.map((p) => p[0])]);
     // the version and its link stay in sight, under the parts
     expect(plain(html.slice(html.lastIndexOf('</section>')))).toMatch(/^sudokUI v\S+ · what's new$/);
     expect(html).toContain('<a href="https://github.com/AImenes/sudokUI/commits/main/" target="_blank" rel="noreferrer">what&#x27;s new</a>');
   });
 
   it('a teaser is a line of 60 letters at the most, in English too', () => {
-    for (const [, heading, teaser] of PARTS) expect(teaser.length, heading).toBeLessThanOrEqual(60);
+    for (const [heading, teaser] of PARTS) expect(teaser.length, heading).toBeLessThanOrEqual(60);
   });
 
   it('under the title, before the legend, a chip to each part: the part’s own heading and icon, in the parts’ order, in a row with a name', () => {
     const { chips, parts, head } = help();
     expect(chips.name).toBe('The parts of this page');
-    expect(chips.chips).toEqual(PARTS.map(([icon, word]) => ({ icon, word })));
+    expect(chips.chips.map(c => c.word)).toEqual(PARTS.map(([heading]) => heading));
     expect(chips.chips.map((c) => [c.icon, c.word])).toEqual(parts.map((p) => [p.icon, p.heading]));
     // the row holds its eight chips and nothing else: no new wording
     expect(chips.row.replace(/<button class="help-chip">.*?<\/button>/g, '')).toBe('');
@@ -360,7 +362,7 @@ describe('the rest of the help is eight parts that open', () => {
 
   it('a teaser and a caption are in Norwegian and Spanish, each a line', () => {
     for (const [lang, table] of [['nb', nb], ['es', es]] as const) {
-      for (const [, , teaser] of PARTS) {
+      for (const [, teaser] of PARTS) {
         expect(table[teaser], `${lang}: ${teaser}`).toBeTruthy();
         // short enough for two lines of a 360 px phone's row (measured there: tests/e2e/help.spec.ts)
         expect(table[teaser].length, `${lang}: ${teaser}`).toBeLessThanOrEqual(56);
@@ -393,7 +395,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Colour paints cells from a nine-colour palette (a cell can hold several colours).'
     ]);
     expect(points.Candidates).toEqual([
-      'Fill writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).',
+      'Fill once writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).',
       "Auto computes and maintains candidates for you; when you turn it on, the eliminations in your candidate lists are kept (your centre marks, and corner marks in a cell without centre marks once your marks are declared complete; it asks, if you have not said), and pencil input strikes candidates through while it's active.",
       'Turning it off can hand the state back as marks, in the layer Fill uses (see Settings); otherwise its strikes go with it.',
       'New games start with Auto off, so switching it on is a per-game choice and the daily is a fair race.',
@@ -404,9 +406,9 @@ describe('the rest of the help is eight parts that open', () => {
     ]);
     // the rating: its summary a point to a sentence, the link to the whole of it, and the levels' table
     expect(points['HoDoKu rating']).toEqual([
-      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
-      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
-      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.',
+      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The score and the hardest technique determine the level.',
+      'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full'
     ]);
     expect(parts[3].html).toContain('<button class="learn-link">How the HoDoKu rating works, in full</button>');
@@ -423,7 +425,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Hint first names the next technique, then shows and explains it on the board, then applies it if you want.',
       'Steps lists a complete solution path with its crux, and Scan lists every technique available in the exact current position, not just the easiest, so you can hunt the pattern you prefer.',
       'Practice generates a puzzle that genuinely requires a chosen technique and skips you to the position where it applies (optional, see Settings); press N for the next one.',
-      'In a practice puzzle, found 🎯 means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.',
+      'In a practice puzzle, ✓ found means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.',
       'An unassisted solve means finishing without anything from the Assist box: no hint, check, steps, scan, chain, auto candidates or fill.',
       'Hints name cells by row and column: r2c3 is row 2, column 3, counted from the top left.',
       'A missing pencil mark can mean "eliminated" or just "not written yet", and only you know which, so the first time Hint or Scan meets your manual marks it asks once, and remembers for the rest of the puzzle.',
@@ -464,6 +466,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Touch: hold a number',
       'Alt + drag',
       'Ctrl/Cmd + click',
+      'Ctrl/Cmd + drag',
       'M',
       'B',
       'E',
@@ -478,8 +481,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Shift + S',
       'N',
       'P',
-      'D or Escape',
-      'Shift + click'
+      'D or Escape'
     ]);
     expect(Object.fromEntries(keys)).toMatchObject({
       '1–9': 'Enter digit / mark / colour, depending on the mode',
@@ -496,7 +498,8 @@ describe('the rest of the help is eight parts that open', () => {
         'Select a run of cells (with Scroll by swiping over the board on, in Settings, a vertical swipe on a phone scrolls the page: rest a moment first to drag in any direction)',
       'Touch: hold a number': 'In Digit mode, enter it as a corner mark in the selected cells (not while a digit is armed)',
       'Alt + drag': 'Select a rectangle, from the first cell to the one under the pointer (Option on a Mac)',
-      'Ctrl/Cmd + click': 'Add cells to the selection',
+      'Ctrl/Cmd + click': 'Add a cell to the selection, or remove one that is already selected',
+      'Ctrl/Cmd + drag': 'Add cells to the selection',
       M: 'Multi-select on or off: a tap adds or removes a cell, a drag paints',
       B: 'Highlight cells with two candidates on or off',
       E: 'Hide every pencil mark and candidate, or show them again (nothing is erased)',
@@ -511,13 +514,11 @@ describe('the rest of the help is eight parts that open', () => {
       'Shift + S': 'Gather the marks (selection, or the whole board) into one layer: in Corner or Centre mode that mode’s, else the one set in Settings',
       N: 'Next practice puzzle (in practice mode)',
       P: 'Pause',
-      'D or Escape': 'Clear the selection (D works in fullscreen, where Escape leaves fullscreen)',
-      'Shift + click': 'Add a cell to the selection, or remove one that is already selected'
+      'D or Escape': 'Clear the selection (D works in fullscreen, where Escape leaves fullscreen)'
     });
     expect(Object.keys(Object.fromEntries(keys))).toHaveLength(29);
     expect(points['Offline and install']).toEqual([
       'Everything works offline once the app has loaded.',
-      'Install it from your browser menu (on iPhone: Share → Add to Home Screen) for a full-screen experience.',
       'sudokUI is open source at github.com/AImenes/sudokUI. Found a problem, or have an idea? Send feedback, or open an issue there.'
     ]);
     expect(parts[7].html).toContain('<a href="https://github.com/AImenes/sudokUI" target="_blank" rel="noreferrer">github.com/AImenes/sudokUI</a>');
@@ -538,13 +539,13 @@ describe('the question before the first assist', () => {
   it('reads an assist’s line and the rest of it from the help’s list, as one text, in each language', () => {
     const en = makeTranslator('en', undefined);
     expect(BUTTONS.filter((b) => b.assist).map((b) => [b.name, textOf(en, b.name)])).toEqual([
-      ['Hint', 'Names the technique for the next step. It shows the step itself only if you ask.'],
       ['Check', 'Marks wrong digits, and pencil marks that have lost the true digit.'],
-      ['Steps', 'Lists every step of one complete solution. You can jump to any of them.'],
+      ['Hint', 'Names the technique for the next step. It shows the step itself only if you ask.'],
       ['Scan', 'Lists every technique that works in this exact position, not only the easiest.'],
+      ['Steps', 'Lists every step of one complete solution. You can jump to any of them.'],
       ['Chain', 'You build a chain on the board, candidate by candidate. The engine checks each link and says what the chain proves.'],
       ['Auto candidates', 'Works out the candidates of every cell and keeps them up to date as you play.'],
-      ['Fill candidates', 'Writes every candidate into the empty cells as pencil marks, once.']
+      ['Fill once', 'Writes every candidate into the empty cells as pencil marks, once.']
     ]);
     // the words as they were reviewed, a sentence each
     expect(nb['Names the technique for the next step.'] + ' ' + nb['It shows the step itself only if you ask.']).toBe('Nevner teknikken for neste steg. Selve steget vises bare hvis du ber om det.');

@@ -310,7 +310,7 @@ describe('the page', () => {
       const html = page(url);
       // what a reader and a search engine read: the page without its scripts
       const shown = withoutScripts(html);
-      const text = withoutTags(/<label for="puzzle">([\s\S]*?)<\/label>/.exec(shown)![1]);
+      const text = withoutTags(/<details class="rate-formats">([\s\S]*?)<\/details>/.exec(shown)![1]);
       expect(text, url).toContain(label);
       for (const site of ['SudokuPad', 'f-puzzles', 'Sudoku Exchange', 'sudoku.coach', 'sudokuwiki']) expect(shown, `${url} ${site}`).not.toContain(site);
       // nor do Load's refusals, which the page carries for its script
@@ -319,11 +319,15 @@ describe('the page', () => {
   });
 
   it('says the puzzle is rated on the device and never sent, and what is counted, linking the privacy page', () => {
-    expect(page('/sudoku-difficulty-rating/')).toContain(
-      'The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the <a href="/privacy/">privacy page</a> explains.'
-    );
-    expect(page('/nb/sudoku-difficulty-rating/')).toContain('slik <a href="/nb/privacy/">personvernsiden</a> forklarer');
-    expect(page('/es/sudoku-difficulty-rating/')).toContain('como explica la <a href="/es/privacy/">página de privacidad</a>');
+    expect(page('/sudoku-difficulty-rating/')).toContain('Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our <a href="/privacy/">privacy page</a>');
+    expect(page('/nb/sudoku-difficulty-rating/')).toContain('Se <a href="/nb/privacy/">personvernsiden</a>');
+    expect(page('/es/sudoku-difficulty-rating/')).toContain('Consulta la <a href="/es/privacy/">página de privacidad</a>');
+    for (const [lang, path] of [['', 'New → Type it in'], ['nb/', 'Ny → Skriv den inn'], ['es/', 'Nuevo → Escribirlo'], ['de/', 'Neu → Eintippen'], ['fr/', 'Nouveau → Saisir']]) {
+      const html = page('/' + lang + 'sudoku-difficulty-rating/');
+      expect(html).toContain(path);
+      expect(html).toMatch(/12[,.\s]472/);
+      expect(page('/' + lang + 'sudoku-solver/')).toContain(path.split(' → ')[1]);
+    }
     for (const html of pages.map((p) => p.html)) expect(html).not.toContain('The puzzle opens in sudokUI with its HoDoKu rating');
   });
 
@@ -410,7 +414,7 @@ describe('the page in a search result', () => {
       title: 'Sudoku difficulty rating checker: how hard is your puzzle?',
       description: 'Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.',
       h1: 'Sudoku difficulty checker',
-      nav: 'Difficulty rating',
+      nav: 'Check difficulty',
       home: 'Sudoku difficulty checker: rate any puzzle'
     },
     {
@@ -419,7 +423,7 @@ describe('the page in a search result', () => {
       title: 'Vanskelighetsgrad i sudoku: sjekk hvor vanskelig din er',
       description: 'Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, og lagre måleren som bilde.',
       h1: 'Sjekk vanskelighetsgraden til en sudoku',
-      nav: 'Vanskelighetsgrad',
+      nav: 'Sjekk vanskelighetsgrad',
       home: 'Sjekk vanskelighetsgraden til en sudoku'
     },
     {
@@ -428,7 +432,7 @@ describe('the page in a search result', () => {
       title: 'Dificultad del sudoku: comprueba qué nivel tiene el tuyo',
       description: 'Calcula gratis la dificultad de un sudoku: pega cualquiera y mira su nivel, de Fácil a Extremo, y su dificultad HoDoKu, y guarda el indicador como imagen.',
       h1: 'Calcula la dificultad de un sudoku',
-      nav: 'Dificultad',
+      nav: 'Comprobar dificultad',
       home: 'Calcula la dificultad de un sudoku'
     }
   ] as const;
@@ -458,7 +462,7 @@ describe('the page in a search result', () => {
     // every promise of the description is on the page: a box for any
     // puzzle, the level and the rating, and the picture of the gauge
     const en = page('/sudoku-difficulty-rating/');
-    expect(en).toContain('<p class="lead">Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.</p>');
+    expect(en).toContain('<p class="lead">See the level and HoDoKu score. Save the gauge or play the puzzle.</p>');
   });
 
   it('describes the checker as a free web application, and nothing the page does not show', () => {
@@ -489,7 +493,7 @@ describe('the page in a search result', () => {
       const html = page(c.url);
       // the page as a crawler that runs no script reads it
       const text = withoutScripts(html);
-      const order = ['<h1>', '<p class="lead">', '<h2 id="rate-your-puzzle">', '<form class="rate" id="rate">', '<label for="puzzle">', '<textarea id="puzzle"', '<button type="submit" class="cta">', '/privacy/">', '<h2 id="how-it-works">', '<h2 id="bands">', '<h2 id="scores">'];
+      const order = ['<h1>', '<p class="lead">', '<h2 id="rate-your-puzzle">', '<form class="rate" id="rate">', '<label for="puzzle">', '<textarea id="puzzle"', '<button type="submit" class="cta">', '<h2 id="how-it-works">', 'docs/hodoku-rater.md', '<h2 id="bands">', '<h2 id="scores">', 'id="checker-privacy"', '/privacy/">'];
       const at = order.map((s) => text.indexOf(s));
       for (const [i, s] of order.entries()) expect(at[i], `${c.lang}: ${s}`).toBeGreaterThan(-1);
       expect([...at].sort((a, b) => a - b), c.lang).toEqual(at);

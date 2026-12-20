@@ -1,7 +1,7 @@
 /**
  * Settings in parts (src/ui/SettingsInfo.tsx, SettingsDialog; the owner,
  * December 2026: "Now the settings are just a random list of stuff. Sort
- * them into more logical parts"). Eight cards, each a group named by its
+ * them into more logical parts"). Seven sections, each a group named by its
  * heading, in the order and with the rows the owner approved.
  *
  * Here: the parts, their order and each part's rows by label; every row
@@ -33,8 +33,8 @@ const NO_GAME = { ...useGame.getState() };
 
 /** the parts in their order, each with its rows in theirs: every row the dialog can show */
 const PARTS: [heading: string, rows: string[]][] = [
-  ['Language', ['Language']],
-  ['Look', ['Theme', 'Doors wear the Christmas look', 'Board typeface', 'Nutella the poodle', 'Celebrate a solved puzzle']],
+  ['Appearance', ['Presets', 'Theme', 'Button style', 'Board typeface', 'App typeface', 'Doors wear the Christmas look', 'Nutella the poodle', 'Celebrate a solved puzzle']],
+  ['Playing', ['Show timer', 'Show rating gauge', 'Hide difficulty while playing', 'Scroll by swiping over the board', 'Track two sets of cells', 'The two colours']],
   [
     'Highlights',
     [
@@ -48,7 +48,6 @@ const PARTS: [heading: string, rows: string[]][] = [
     ]
   ],
   ['Pencil marks', ['Corner marks', 'Candidates go in', 'Keep candidates when Auto is switched off']],
-  ['Playing', ['Show timer', 'Hide difficulty while playing', 'Scroll by swiping over the board', 'Track two sets of cells', 'The two colours']],
   // the owner's regrouping of 19 December 2026 (docs/hodoku-rater.md): the
   // engine behind hints and Steps beside uniqueness; Practice a part of its
   // own; the daily's part gone, its row in Data and Privacy
@@ -58,7 +57,7 @@ const PARTS: [heading: string, rows: string[]][] = [
 ];
 
 /** the rows added since main's dialog: the techniques hints and Steps take (19 December 2026) */
-const ADDED = ['Hints and Steps use'];
+const ADDED = ['Hints and Steps use', 'App typeface', 'Show rating gauge', 'Button style', 'Presets'];
 
 /**
  * Every row of the dialog on main before the sorting (c8e9513), in the
@@ -66,7 +65,6 @@ const ADDED = ['Hints and Steps use'];
  * set tracker and the digit tints on, so with every row it could show.
  */
 const ON_MAIN = [
-  'Language',
   'Theme',
   'Doors wear the Christmas look',
   'Board typeface',
@@ -104,7 +102,7 @@ const RENAMED: Record<string, string> = { 'Corner marks keep their place': 'Corn
 const NOW_ON_MAIN = ON_MAIN.map((row) => RENAMED[row] ?? row);
 
 /** the rows that show on a condition, and the row each stands right after */
-const CONDITIONAL = { 'Doors wear the Christmas look': 'Theme', 'Tint strength': 'Tint digits by value', 'The two colours': 'Track two sets of cells' };
+const CONDITIONAL = { 'Doors wear the Christmas look': 'App typeface', 'Tint strength': 'Tint digits by value', 'The two colours': 'Track two sets of cells' };
 
 const plain = (html: string) => html.replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
 
@@ -124,7 +122,7 @@ function dialog(today: [number, number, number], settings: Record<string, unknow
   Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
   useGame.setState({ ...NO_GAME, info: door ? ({ adventYear: 2026, adventDoor: 5 } as never) : null });
   Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
-  const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {} }));
+  const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {}, onWhy: () => {}, onFeedback: () => {} }));
   const [before, ...parts] = html.split('<div class="setting-card"');
   const cards = parts.map((part) => {
     const head = /^ role="group" aria-labelledby="([^"]+)"><h4 class="setting-group" id="([^"]+)">(.*?)<\/h4>/.exec(part);
@@ -133,7 +131,7 @@ function dialog(today: [number, number, number], settings: Record<string, unknow
     const rows = part
       .split(/class="setting-row[ "]/)
       .slice(1)
-      .map((row) => plain(/^[^>]*>(?:<div class="setting-text">)<span>(.*?)<\/span>/.exec(row)?.[1] ?? heading));
+      .map((row) => plain(/^[^>]*><div class="setting-text(?: [^"]+)?"><span>(.*?)<\/span>/.exec(row)?.[1] ?? heading));
     return { heading, named: !!head && head[1] === head[2], rows, html: part };
   });
   return { cards, before, html };
@@ -153,7 +151,7 @@ afterEach(() => {
 });
 
 describe('Settings in parts', () => {
-  it('eight parts in the owner’s order, each with its rows in theirs', () => {
+  it('seven sections in the owner’s order, each with its rows in theirs', () => {
     const { cards } = full();
     expect(cards.map((c) => [c.heading, c.rows])).toEqual(PARTS);
   });
@@ -172,16 +170,16 @@ describe('Settings in parts', () => {
     const rows = full().cards.flatMap((c) => c.rows);
     for (const label of [...NOW_ON_MAIN, ...ADDED]) expect(rows.filter((r) => r === label), label).toHaveLength(1);
     expect([...rows].sort()).toEqual([...NOW_ON_MAIN, ...ADDED].sort());
-    // the language choice is its card: the word is shown once, as the heading
-    expect(full().html.split('>Language<').length - 1).toBe(1);
+    // the language choice stays available once in the Settings header
+    expect(full().html.match(/<select aria-label="Language"/g)).toHaveLength(1);
   });
 
   it('the old headings are gone, and none of the rows changed its words', () => {
     const { cards, html } = full();
     const headings = cards.map((c) => c.heading);
     // (Practice is a part again since 19 December 2026, the owner's call; the daily's part and Privacy alone are gone)
-    for (const old of ['Appearance', 'Assist', 'Candidates', 'Counting plays', 'Hints & practice', 'Daily puzzle', 'Privacy']) expect(headings, old).not.toContain(old);
-    expect(html).not.toContain('>Appearance<');
+    for (const old of ['Look', 'Assist', 'Candidates', 'Counting plays', 'Hints & practice', 'Daily puzzle', 'Privacy']) expect(headings, old).not.toContain(old);
+    expect(html).not.toContain('>Look<');
     expect(html).not.toContain('>Counting plays<');
   });
 
@@ -204,7 +202,7 @@ describe('Settings in parts', () => {
     // the doors' switch: in the look's season, while Christmas is the theme, and while a door is on the board
     for (const cards of [dialog([2026, 11, 1]).cards, dialog([2026, 12, 31]).cards, dialog([2027, 1, 2], { theme: 'christmas' }).cards, dialog([2027, 1, 2], {}, true).cards]) {
       expect(rowsOf(cards).filter((r) => r in CONDITIONAL)).toEqual(['Doors wear the Christmas look']);
-      expect(after(cards, 'Doors wear the Christmas look')).toBe('Theme');
+      expect(after(cards, 'Doors wear the Christmas look')).toBe('App typeface');
     }
     expect(rowsOf(dialog([2027, 1, 2]).cards)).not.toContain('Doors wear the Christmas look');
   });
@@ -222,11 +220,11 @@ describe('Settings in parts', () => {
   it('the headings in Norwegian and Spanish', () => {
     // (Practice's key carries its context, apart from the Practice button's)
     const headings = PARTS.map(([h]) => (h === 'Practice' ? 'Practice||a part of Settings' : h));
-    expect(headings.map((h) => (nb as Record<string, string>)[h])).toEqual(['Språk', 'Utseende', 'Fremheving', 'Notater', 'Under spillet', 'Motor og hint', 'Øving', 'Data og personvern']);
-    expect(headings.map((h) => (es as Record<string, string>)[h])).toEqual(['Idioma', 'Aspecto', 'Resaltado', 'Anotaciones', 'Durante la partida', 'Motor y pistas', 'Práctica', 'Datos y privacidad']);
+    expect(headings.map((h) => (nb as Record<string, string>)[h])).toEqual(['Utseende', 'Under spillet', 'Fremheving', 'Notater', 'Motor og hint', 'Øving', 'Data og personvern']);
+    expect(headings.map((h) => (es as Record<string, string>)[h])).toEqual(['Aspecto', 'Durante la partida', 'Resaltado', 'Anotaciones', 'Motor y pistas', 'Práctica', 'Datos y privacidad']);
     // the headings that went are in neither table
     for (const table of [nb, es] as Record<string, string>[]) {
-      for (const old of ['Appearance', 'Counting plays', 'Practice||the settings heading']) expect(table[old], old).toBeUndefined();
+      for (const old of ['Look', 'Counting plays', 'Practice||the settings heading']) expect(table[old], old).toBeUndefined();
     }
   });
 });

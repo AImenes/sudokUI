@@ -312,7 +312,7 @@ test.describe('the help at a desk', () => {
       'Under the number keys',
       'The Assist box'
     ]);
-    await expect(dialog.getByRole('group', { name: 'At the top of the screen', exact: true }).locator('.legend-name')).toHaveText(['Level and rating', 'Timer and pause', 'Theme', 'How to play', 'Settings']);
+    await expect(dialog.getByRole('group', { name: 'At the top of the screen', exact: true }).locator('.legend-name')).toHaveText(['Level and rating', 'Timer and pause', 'Presets', 'How to play', 'Settings']);
     await expect(dialog.getByRole('group', { name: 'Entry modes, over the number keys', exact: true }).locator('.legend-name')).toHaveText(['Digit', 'Corner', 'Centre', 'Colour']);
     const screen = await page.evaluate(() => {
       const top = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().top;
@@ -348,8 +348,8 @@ test.describe('the help at a desk', () => {
     const pairs: [name: string, real: Locator, copy: Locator][] = [
       ['Undo', page.locator('.edit-row button').first(), entryOf(dialog, 'Undo').locator('.copy-btn')],
       ['Hide marks', page.locator('.edit-row .hide-btn'), entryOf(dialog, 'Hide marks').locator('.copy-btn')],
-      ['Hint', page.locator('#assist-buttons button').first(), entryOf(dialog, 'Hint').locator('.copy-btn')],
-      ['Fill candidates', page.locator('#assist-buttons button').last(), entryOf(dialog, 'Fill candidates').locator('.copy-btn')],
+      ['Check', page.locator('#assist-buttons button').first(), entryOf(dialog, 'Check').locator('.copy-btn')],
+      ['Fill once', page.locator('#assist-buttons button').last(), entryOf(dialog, 'Fill once').locator('.copy-btn')],
       ['New', page.locator('.menu-row button').first(), entryOf(dialog, 'New').locator('.copy-btn')],
       ['Restart', page.locator('.menu-row button').last(), entryOf(dialog, 'Restart').locator('.copy-btn')],
       // the mode in use, filled, and one that is not
@@ -370,7 +370,7 @@ test.describe('the help at a desk', () => {
     await expect(entryOf(dialog, 'Level and rating').locator('.score-btn strong')).toHaveText('196');
     await expect(page.locator('.topbar .score-btn strong')).toHaveText('196');
     await expect(entryOf(dialog, 'Timer and pause').locator('.timer')).toHaveText(/^\d+:\d\d$/);
-    for (const [name, sign] of [['Timer and pause', '⏸'], ['Theme', '☀️'], ['How to play', 'ⓘ'], ['Settings', '⚙']] as const) {
+    for (const [name, sign] of [['Timer and pause', '⏸'], ['Presets', '🎨'], ['How to play', 'ⓘ'], ['Settings', '⚙']] as const) {
       const copy = entryOf(dialog, name).locator('.icon-btn');
       await expect(copy).toHaveText(sign);
       const real = page.locator('.topbar .icon-btn', { hasText: sign });
@@ -430,7 +430,10 @@ test.describe('the help at a desk', () => {
     const row = dialog.getByRole('navigation', { name: 'The parts of this page' });
     // at a desk the chips wear their parts' icons, and stand in two lines at the most
     expect((await shown(dialog)).chips).toEqual({ lines: 2, lowest: 36, loose: [] });
-    await expect(row.locator('.help-chip-icon')).toHaveText(['🔢', '✏️', '📝', '📊', '🎯', '👆', '⌨️', '📲']);
+    const paths = (icons: Locator) => icons.locator('svg path').evaluateAll(nodes => nodes.map(n => n.getAttribute('d')));
+    const drawings = await paths(row.locator('.help-chip-icon'));
+    expect(new Set(drawings).size).toBe(8);
+    expect(drawings).toEqual(await paths(dialog.locator('.help-part-icon')));
     for (const [name, key] of [['Candidates', 'Enter'], ['Entry modes', 'Space']] as const) {
       await row.getByRole('button', { name, exact: true }).focus();
       await page.keyboard.press(key);
@@ -467,9 +470,9 @@ test.describe('the help at a desk', () => {
     const dialog = await openHelp(page);
     await partOf(dialog, 'HoDoKu rating').getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(partOf(dialog, 'HoDoKu rating').locator('.help-points li')).toHaveText([
-      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
-      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
-      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.',
+      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The score and the hardest technique determine the level.',
+      'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full'
     ]);
     await expect(page.locator('svg.board')).toBeVisible();
@@ -583,9 +586,9 @@ test.describe('the help at a desk', () => {
     const rating = partOf(dialog, 'HoDoKu rating');
     await rating.getByRole('button', { name: 'HoDoKu rating', exact: true }).click();
     await expect(rating.locator('.help-points li')).toHaveText([
-      'The rating is HoDoKu’s own, worked out by a faithful copy of HoDoKu’s solver.',
-      'At every step it takes the easiest technique that makes progress, in HoDoKu’s order, and adds that technique’s score.',
-      'The total is the HoDoKu rating, the number HoDoKu itself gives; your hints may take another way.',
+      'sudokUI adds up the points for each step in HoDoKu’s solution.',
+      'The score and the hardest technique determine the level.',
+      'Your hints may follow a different path.',
       'How the HoDoKu rating works, in full'
     ]);
     await expect(rating.locator('table.band-table tr')).toHaveCount(7);
@@ -597,7 +600,7 @@ test.describe('the help at a desk', () => {
     await expect(dialog.locator('.version-note')).toHaveText(/^sudokUI v\S+ · what's new$/);
   });
 
-  test('a hidden difficulty is not told by the legend, and the Christmas look is in the theme’s round in its season', async ({ page }) => {
+  test('a hidden difficulty is not told by the legend, and the preset button is explained in season', async ({ page }) => {
     const dialog = await openHelp(page, 'en', { hideRating: true, theme: 'forest' }, new Date(2026, 11, 2, 12));
     const level = entryOf(dialog, 'Level and rating');
     await expect(level.locator('.key-copy')).toHaveText('🎲 hidden');
@@ -606,9 +609,9 @@ test.describe('the help at a desk', () => {
     await level.getByRole('button', { name: 'Level and rating' }).click();
     // (the 🎲 opens New game as the level's badge does, and the help says so first)
     await expect(level.locator('.legend-more p')).toHaveText(['Tap the level to open New game.', 'Difficulty is hidden until you solve the puzzle. Change this in Settings']);
-    await expect(entryOf(dialog, 'Theme').locator('.key-copy')).toHaveText('🎄');
-    await expect(page.locator('.topbar .theme-btn')).toHaveText('🎄');
-    await expect(entryOf(dialog, 'Theme').locator('.legend-line')).toHaveText('Cycle theme: dark → daylight → rosé → forest → Christmas');
+    await expect(entryOf(dialog, 'Presets').locator('.key-copy')).toHaveText('🎨');
+    await expect(page.locator('.topbar .theme-btn')).toHaveText('🎨');
+    await expect(entryOf(dialog, 'Presets').locator('.legend-line')).toHaveText('Cycle through appearance presets, including your saved custom settings.');
   });
 
   // the Christmas bar is deep pine and draws its words in inks of its own, the levels' badges among them: a copy of one of its controls wears them too
@@ -618,6 +621,8 @@ test.describe('the help at a desk', () => {
   ] as const) {
     test(`in the Christmas look a copy of the top bar’s wears the bar’s own inks: ${what}`, async ({ page }) => {
       await openGame(page, 'en', { theme: 'christmas', ...settings }, new Date(2026, 11, 2, 12), puzzle);
+      // Help samples the clock on open. Stop it before comparing with the live timer.
+      await page.clock.pauseAt(new Date(2026, 11, 2, 12, 1));
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
       // (a pasted puzzle's level comes a moment after its board)
       await expect(page.locator('.topbar .level-badge')).toHaveText(badge);
@@ -631,7 +636,7 @@ test.describe('the help at a desk', () => {
       const pairs: [what: string, real: Locator, copy: Locator][] = [
         ['the level', page.locator('.topbar .level-badge'), top.locator('.key-copy .level-badge')],
         ['the clock', page.locator('.topbar .timer'), top.locator('.key-copy .timer')],
-        ...(['⏸', '🌙', 'ⓘ', '⚙'] as const).map((sign): [string, Locator, Locator] => [sign, page.locator('.topbar .icon-btn', { hasText: sign }), top.locator('.key-copy .icon-btn', { hasText: sign })]),
+        ...(['⏸', '🎨', 'ⓘ', '⚙'] as const).map((sign): [string, Locator, Locator] => [sign, page.locator('.topbar .icon-btn', { hasText: sign }), top.locator('.key-copy .icon-btn', { hasText: sign })]),
         ...(badge === 'Unfair'
           ? ([
               ['the rating', page.locator('.topbar .score-btn strong'), top.locator('.key-copy .score-btn strong')],

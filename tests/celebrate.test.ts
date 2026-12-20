@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BIT_SECONDS, ROCKETS_AT, SHOW_SECONDS, VOLLEYS_AT, paletteOf, startShow } from '../src/ui/celebrate';
+import { BIT_SECONDS, showPlan, paletteOf, startShow } from '../src/ui/celebrate';
 
 /** a canvas as the show uses one: its size, and a context that counts what is drawn */
 function fakeCanvas(width = 900, height = 700, context = true) {
@@ -62,6 +62,7 @@ describe('the win screen’s show', () => {
     const f = frames();
     const { canvas, drawn } = fakeCanvas();
     const palette = paletteOf('dark');
+    const { launches, volleys, rainUntil } = showPlan('Extreme', false);
     const show = startShow(canvas, palette, seeded());
     expect(show.running()).toBe(true);
     expect(canvas.width).toBe(900);
@@ -69,7 +70,7 @@ describe('the win screen’s show', () => {
     let peak = 0;
     let sparks = 0;
     // sixty frames a second until it stops; it must, well inside the longest a piece may live
-    for (; show.running() && t < (SHOW_SECONDS + BIT_SECONDS + 2) * 60; t++) {
+    for (; show.running() && t < (rainUntil + BIT_SECONDS + 2) * 60; t++) {
       const before = { rects: drawn.rects, lines: drawn.lines };
       f.run((t * 1000) / 60);
       peak = Math.max(peak, drawn.rects - before.rects);
@@ -78,12 +79,12 @@ describe('the win screen’s show', () => {
     expect(show.running()).toBe(false);
     expect(f.pending()).toBe(false);
     // it lasted past its last rocket, and not past what a piece may live
-    expect(t / 60).toBeGreaterThan(ROCKETS_AT[ROCKETS_AT.length - 1]);
-    expect(t / 60).toBeLessThan(SHOW_SECONDS + BIT_SECONDS + 1);
+    expect(t / 60).toBeGreaterThan(launches[launches.length - 1][0]);
+    expect(t / 60).toBeLessThan(rainUntil + BIT_SECONDS + 1);
     // confetti by the hundred at once, and a burst's sparks as lines
     expect(peak).toBeGreaterThan(200);
     expect(sparks).toBeGreaterThan(50);
-    expect(VOLLEYS_AT).toHaveLength(3);
+    expect(volleys).toHaveLength(3);
     // only the look's colours
     for (const c of drawn.colors) expect(palette).toContain(c);
     expect(drawn.colors.size).toBeGreaterThan(3);
@@ -116,9 +117,54 @@ describe('the win screen’s show', () => {
     expect(startShow(fakeCanvas().canvas, paletteOf('dark')).running()).toBe(false);
   });
 
+  for (const smooth of [true, false]) {
+    it(`plays five different rhythms and leaves no pending frames (smooth = ${smooth})`, () => {
+      const f = frames();
+      const levels = ['Easy', 'Medium', 'Hard', 'Unfair', 'Extreme'] as const;
+      const counts = [];
+      for (const level of levels) {
+        const { launches, rainUntil, volleys } = showPlan(level, smooth);
+        counts.push(launches.length);
+        const { canvas, drawn } = fakeCanvas(390, 844);
+        const show = startShow(canvas, paletteOf('charcoal', smooth), seeded(), smooth, level);
+        let frame = 0;
+        for (; frame < 360 && show.running(); frame++) f.run(frame * 1000 / 60);
+        expect(drawn.lines).toBeGreaterThan(launches.length * 100);
+        expect(frame / 60).toBeGreaterThan(launches[launches.length - 1][0] + 0.65);
+        expect(show.running()).toBe(false);
+        expect(f.pending()).toBe(false);
+        if (smooth) expect(rainUntil).toBe(0);
+        if (level === 'Easy') {
+          expect(volleys).toHaveLength(0);
+          expect(drawn.rects).toBe(0);
+          expect(drawn.colors).toEqual(new Set(['#f2c776', '#fff1c8']));
+        }
+      }
+      expect(counts).toEqual([1, 2, 3, 5, 7]);
+    });
+  }
+
   it('wears snow, gold, berries and spruce at Christmas and a rainbow otherwise', () => {
     expect(paletteOf('christmas')).toEqual(['#e6eeea', '#f2c75c', '#d4455f', '#4fa37d']);
     expect(paletteOf('dark')).toHaveLength(7);
     expect(paletteOf('light')).toEqual(paletteOf(undefined));
   });
+});
+
+it('uses a short, lighter show on Smoothened Charcoal and stops asking for frames', () => {
+  const f = frames();
+  const { canvas, drawn } = fakeCanvas();
+  const palette = paletteOf('charcoal', true);
+  const show = startShow(canvas, palette, seeded(), true);
+  f.run(0);
+  expect(drawn.rects).toBe(40);
+  const firstFrame = drawn.rects;
+  f.run(16);
+  expect(drawn.rects - firstFrame).toBe(40);
+  for (let frame = 2; frame <= 300 && show.running(); frame++) f.run(frame * 1000 / 60);
+  expect(drawn.lines).toBeGreaterThan(50);
+  expect(drawn.colors.has('#f2c776')).toBe(true);
+  expect([...drawn.colors].every(colour => palette.includes(colour))).toBe(true);
+  expect(show.running()).toBe(false);
+  expect(f.pending()).toBe(false);
 });

@@ -814,7 +814,7 @@ const de: LearnLocale = {
     "Nightmare": "Forcing Nets und Exocets"
   },
   "rating": {
-    "summary": "Die Bewertung ist die von HoDoKu, berechnet mit einer getreuen Kopie des Lösers von HoDoKu. Bei jedem Schritt nimmt der Löser die leichteste Technik, die weiterhilft, in der Reihenfolge von HoDoKu, und addiert deren Punkte. Die Summe ist die HoDoKu-Bewertung, dieselbe Zahl, die HoDoKu selbst angibt; deine Hinweise können einen anderen Weg gehen.",
+    "summary": "sudokUI addiert die Punkte für jeden Schritt der HoDoKu-Lösung. Die Punktzahl und die schwierigste Technik bestimmen die Stufe. Deine Hinweise können einem anderen Lösungsweg folgen.",
     "points": [
       {
         "title": "Die leichteste Technik zuerst",
@@ -822,7 +822,7 @@ const de: LearnLocale = {
       },
       {
         "title": "HoDoKus eigene Zahl",
-        "text": "Die Bewertung stammt aus einer Kopie des Lösers von HoDoKu 2.2, dem maßgeblichen Programm zur Sudoku-Analyse, Schritt für Schritt übertragen und unverändert gelassen: dieselben Techniken, dieselbe Reihenfolge und dieselben Punkte. Ein Nackter Single kostet 4, ein X-Wing 140, ein Forcing Net 700. An 12.472 Sudokus mit HoDoKu selbst verglichen, ergibt sie bei jedem dieselbe Stufe, dieselbe Punktzahl und denselben Lösungsweg, und keine Änderung am eigenen Löser von sudokUI verschiebt sie."
+        "text": "sudokUI bewertet mit dem Löser von HoDoKu 2.2. Ein Nackter Single kostet 4 Punkte, ein X-Wing 140 und ein Forcing Net 700. Bei allen 12.472 von sudokUI für den Test erzeugten Sudokus stimmten Stufe, genaue Punktzahl und jeder Lösungsschritt mit HoDoKu überein."
       },
       {
         "title": "Nicht der Weg deiner Hinweise",
@@ -844,13 +844,7 @@ const de: LearnLocale = {
         "title": "Jedes Sudoku bewerten",
         "text": "Importiere ein Sudoku aus 81 Zeichen oder tippe eines von Hand ein. sudokUI prüft zuerst, ob es genau eine Lösung hat, und bewertet es dann, bevor du spielst."
       }
-    ],
-    "solveTimeNote": "Grobe Richtwerte aus den typischen Zeiten, die Spieler online angeben, so verteilt, wie Lösungszeiten sich verteilen: die meisten nahe der Mitte, dahinter ein langer Ausläufer. Die Marke für Weltklasse setzen Meisterschaftsspieler. Eigene Notizen zu schreiben dauert länger als mit Auto-Kandidaten, und auf Papier noch länger, deshalb hat jede Art zu lösen eine eigene Tabelle. Sudokus der Stufen Anfänger und Albtraum haben eigene Tabellenzeilen, die Zeilen für Leicht und Extrem gelten also für den Rest dieser Stufen. Ein Sudoku am oberen Ende seiner Stufe dauert länger als eines am unteren Ende.",
-    "modes": {
-      "auto": "mit Auto-Kandidaten",
-      "marks": "mit eigenen Notizen",
-      "paper": "auf Papier"
-    }
+    ]
   },
   "method": {
     "name": "So lösen die Besten",
@@ -948,7 +942,7 @@ const de: LearnLocale = {
         {
           "heading": "Gib dein Sudoku ein",
           "paragraphs": [
-            "Wähle Importieren und füge das Sudoku als 81 Zeichen ein (Ziffern, mit Punkten oder Nullen für leere Felder), oder wähle Neu, dann Eigenes Sudoku, und tippe die Vorgaben auf das Spielfeld. sudokUI prüft, ob das Sudoku genau eine Lösung hat, bevor es beginnt."
+            "Wähle Importieren und füge das Sudoku als 81 Zeichen ein (Ziffern, mit Punkten oder Nullen für leere Felder), oder wähle Neu, dann Eintippen, und tippe die Vorgaben auf das Spielfeld. sudokUI prüft, ob das Sudoku genau eine Lösung hat, bevor es beginnt."
           ]
         },
         {
@@ -999,7 +993,7 @@ const de: LearnLocale = {
         {
           "heading": "Was sudokUI mit HoDoKu gemeinsam hat",
           "paragraphs": [
-            "sudokUI bewertet jedes Sudoku mit einer Kopie des Lösers von HoDoKu 2.2, Schritt für Schritt übertragen: die Techniken, die Suchreihenfolge und die Punkte von HoDoKu und seine Art zu bewerten, die das Sudoku bei jedem Schritt mit der ersten Technik löst, die funktioniert, und die Punkte zusammenzählt. An 12.472 Sudokus mit HoDoKu selbst verglichen, ergibt sie bei jedem dieselbe Bewertung, dieselbe Stufe und denselben Lösungsweg.",
+            "sudokUI verwendet die Reihenfolge der Techniken und die Punktregeln von HoDoKu 2.2. Bei allen 12.472 von sudokUI für den Test erzeugten Sudokus stimmten Stufe, genaue Punktzahl und jeder Lösungsschritt mit HoDoKu überein.",
             "Auch die fünf Schwierigkeitsstufen sind die von HoDoKu, mit den Grenzen von HoDoKu: Leicht (800), Mittel (1.000), Schwer (1.600), Unfair (1.800) und Extrem ohne Grenze. Die Stufe eines Sudokus ist die höchste Stufe aller Techniken auf seinem Lösungsweg, angehoben, solange seine Bewertung über der Grenze liegt, wie in HoDoKu."
           ]
         },
@@ -2160,6 +2154,11 @@ const de: LearnLocale = {
     "Is it on my board?": "Ist sie auf meinem Spielfeld?",
     "Open as a page ↗": "Als Seite öffnen ↗",
     "Worked example": "Gelöstes Beispiel",
+    "Find the {name}. Which candidates can you remove?": "Finde das Muster „{name}“. Welche Kandidaten kannst du streichen?",
+    "Step {n}": "Schritt {n}",
+    "Show solution": "Lösung zeigen",
+    "Hide solution": "Lösung ausblenden",
+    "Candidates {digits}": "Kandidaten {digits}",
     "{name} example on a sudoku board": "Beispiel für {name} auf einem Sudoku-Spielfeld",
     "Puzzle: {credit}.": "Sudoku: {credit}.",
     "a published example": "ein veröffentlichtes Beispiel",
@@ -2182,17 +2181,9 @@ const de: LearnLocale = {
     "Ideas on this page": "Ideen auf dieser Seite",
     "Explain it like I'm 12": "Erklär es mir, als wäre ich 12",
     "In the catalogue": "Im Katalog",
-    "How fast is fast?": "Wie schnell ist schnell?",
-    "Slow": "Langsam",
-    "Typical": "Typisch",
-    "Fast": "Schnell",
-    "Expert": "Experte",
-    "World class": "Weltklasse",
     "above {n}": "über {n}",
     "up to {n}": "bis {n}",
     "no limit": "ohne Grenze",
-    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Langsam ist, wo das langsamste Fünftel beginnt. Typisch ist der Median aller Spieler. Schnell ist schneller als vier von fünf Spielern, Experte schneller als 99 von 100, Weltklasse schneller als 999 von 1.000.",
-    "The app says where each of your solves lands.": "Die App sagt dir, wo jede deiner Lösungszeiten liegt.",
     "fewer than 1 in {n} puzzles": "weniger als 1 von {n} Sudokus",
     "every puzzle": "allen Sudokus",
     "{p}% of puzzles": "{p}\u00a0% der Sudokus",
@@ -2212,7 +2203,7 @@ const de: LearnLocale = {
     "Techniques": "Techniken",
     "Intuition": "Intuition",
     "Glossary": "Glossar",
-    "Difficulty rating": "Schwierigkeit",
+    "Check difficulty": "Schwierigkeit prüfen",
     "Play": "Spielen",
     "Learn": "Lernen",
     "Language": "Sprache",
@@ -2266,7 +2257,9 @@ const de: LearnLocale = {
     "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Prüfe kostenlos, wie schwer ein Sudoku ist: Füge es ein, sieh seine Stufe von Leicht bis Extrem und seine HoDoKu-Bewertung und speichere die Anzeige als Bild.",
     "Sudoku difficulty rating": "Sudoku-Schwierigkeit",
     "Sudoku difficulty checker": "Sudoku-Schwierigkeit prüfen",
-    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Füge ein beliebiges Sudoku ein und sieh, wie schwer es ist: seine Stufe, von Leicht bis Extrem, und seine HoDoKu-Bewertung, auf einer Anzeige, die du als Bild speichern kannst. Es ist kostenlos, und nichts wird installiert.",
+    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Sieh dir Stufe und HoDoKu-Wert an. Speichere die Anzeige oder spiele das Sudoku.",
+    "Paste a puzzle or link": "Sudoku oder Link einfügen",
+    "Input formats": "Formate",
     "Rate your own sudoku": "Bewerte dein eigenes Sudoku",
     "Rate this puzzle": "Dieses Sudoku bewerten",
     "Paste a puzzle: 81 characters, with 0 or . for empty cells": "Füge ein Sudoku ein: 81 Zeichen, mit 0 oder . für leere Felder",
@@ -2274,10 +2267,12 @@ const de: LearnLocale = {
     "This box needs JavaScript. You can also {open} and choose Import.": "Dieses Eingabefeld braucht JavaScript. Du kannst auch {open} und Importieren wählen.",
     "open sudokUI": "sudokUI öffnen",
     "A puzzle needs exactly 81 cells. This one has {n}.": "Ein Sudoku braucht genau 81 Felder. Dieses hat {n}.",
-    "The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.": "Das Sudoku wird hier bewertet, auf deinem eigenen Gerät, vom selben Löser wie in der App, und nie irgendwohin gesendet: Nur eine Zählung, dass eine Bewertung angezeigt oder ihr Bild gespeichert oder geteilt wurde, geht an sudokUI, wie die {privacy} erklärt. Kein Text zur Hand? {open}, wähle Neu, dann Eigenes Sudoku, und tippe das Sudoku auf das Spielfeld. Siehe auch {hodoku}.",
+    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.": "Dein Sudoku bleibt auf deinem Gerät. Wir zählen angezeigte Bewertungen sowie gespeicherte oder geteilte Bilder. Mehr dazu unter {privacy}.",
+    "{open} and choose {new} → {type} to enter digits by hand.": "{open} und wähle {new} → {type}, um die Ziffern von Hand einzugeben.",
     "privacy page": "Datenschutzseite",
     "Open sudokUI": "Öffne sudokUI",
-    "how this compares with HoDoKu": "den Vergleich mit HoDoKu",
+    "Test method and replay instructions": "Testverfahren und Anleitung zum Nachprüfen",
+    "About HoDoKu": "Über HoDoKu",
     "The five levels and two picks": "Die fünf Stufen und zwei Untergruppen",
     "Level": "Stufe",
     "Total score": "Bewertung",

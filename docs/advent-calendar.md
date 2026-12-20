@@ -138,11 +138,12 @@ Worker still refuses a time for a door whose day has not come anywhere
   address from the network instead of answering it offline
   (tests/advent.test.ts and tests/adventPage.test.ts check it).
 - **Its win screen.** As the daily's: the door's numbers fetched when it
-  opens ("Solved unassisted by 3 so far, median 4:07", or "Nobody has
-  sent in a time for this door yet"), its place among them once its time
-  is in ("Fastest of 4 today"), the same place in its share line
-  (checked on 25 November 2026: it was already so; tests/e2e/advent.spec.ts
-  and tests/dailyTimes.test.ts now hold it), and "Send my time and compare" for an unassisted solve while the
+  opens ("Solved unassisted by 3 so far", from ten times with "typical time
+  about 6 min", or "Nobody has sent in a time for this door yet"), "Your
+  time is in" once its time is, the same count in its share line, and
+  never a place among them (December 2026: the times stay on the server;
+  tests/e2e/advent.spec.ts and tests/dailyTimes.test.ts hold it), and
+  "Send my time" for an unassisted solve while the
   door's time can still count (`doorCounts`: its day and up to
   `LATE_DAYS`, 7, late, within its December), "This door is closed for new
   times" after that. A copy of a door whose day has not come (a clock
@@ -188,12 +189,13 @@ Worker still refuses a time for a door whose day has not come anywhere
 ## What is sent, and what is kept
 
 - **A door's time** goes as the daily's does, to the same route,
-  `POST /api/daily/<n>/result`, under the door's own number,
+  `POST /api/daily/<n>/send`, under the door's own number,
   `adventNo(year, door) = 100000 + year x 100 + door` (door 5 of 2026 is
   302605), a range no daily reaches (the daily's count of days passes
   100000 in the year 2300). The server stores it on the same two D1
-  tables, with no schema change. Its statistics come from
-  `GET /api/daily/<n>/stats`.
+  tables, and its published typical time in `daily_snapshot` under the same
+  number. Its statistics come from `GET /api/daily/<n>/summary`: the
+  count, and from ten times a rounded typical time, as a daily's.
 - **The Worker's window** (worker/daily.ts, `checkResult`): the door's day
   by the UTC date, with the daily's `EARLY_DAYS` (1) of grace ahead for a
   player a day ahead of UTC, and up to `LATE_DAYS` (7) behind; never after
@@ -492,8 +494,13 @@ Where the numbers come from, each read kept bounded:
 - **Times and the median** come from D1 (`adventTimes`), as the daily's
   times table does: one read of `daily_hist` on the primary key's range of
   the year's 24 door numbers (`adventNo(year, 1)` to `adventNo(year, 24)`),
-  at most 481 rows a door, and the median as the win screen reads it
-  (`statsFromHistogram`). Without a database bound, no times; one that
+  at most 481 rows a door, and the median by the raw histogram rule (the
+  15-second step the middle time sits in, at its midpoint; mirrored in
+  `worker/adminMore.ts`, `medianSeconds`, the rule of every median on the
+  admin page). Since 19 December 2026 the median shows only from 10 times
+  (`MEDIAN_FROM`): below, the door's row shows the count of Times sent
+  beside a dash, so a door few have solved shows no one player's time.
+  Without a database bound, no times; one that
   fails says so. The daily's own table of times sent (`dailySent`) leaves
   the doors' numbers out (`puzzle_no < ADVENT_BASE`): a door's time is
   counted here only, so the daily's Sent share never counts a door's.

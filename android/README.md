@@ -24,7 +24,7 @@ the testers' invitation are in [promo/play/](../promo/play/README.md).
 | `packageId` | `app.sudokui`. Permanent: Play never lets it change |
 | `host`, `startUrl` | `sudokui.app`, `/?from=play`: the fixed marker the app reads at start-up to tell a Play game from a browser's (kept in memory only); it is `PLAY_START` in src/content/googlePlay.ts, and the two must stay the same. The app puts the same marker on a sudokui.app link it opens from another app ("The one hand edit", below) |
 | `name`, `launcherName` | `sudokUI` |
-| colours | `#1A1D29` everywhere, the web manifest's `theme_color` and `background_color` |
+| colours | `#222422` everywhere, the web manifest's `theme_color` and `background_color` |
 | `iconUrl`, `maskableIconUrl` | https://sudokui.app/icon-512.png and https://sudokui.app/icon-maskable-512.png (scripts/make-icons.mjs) |
 | `display`, `orientation` | `standalone`, `default` |
 | `enableNotifications`, `features` | `false`, none: no notifications, location, billing or anything else, so no Android permission |

@@ -111,11 +111,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   eight sections as rows that open on a tap, and a chip to each under
   the title; what a tap opens, what find-in-page still reaches, and how
   it fits a phone (the owner's decision of December 2026).
-- [settings.md](settings.md): Settings in eight parts, each a card with
-  its heading and its rows (Language, Look, Highlights, Pencil marks,
-  Playing, Hints & practice, Daily puzzle, Privacy), which rows each
-  holds, how a card is drawn and what it gives way to on a narrow or
-  zoomed phone (the owner's decision of December 2026).
+- [Settings](settings.md) covers the seven sections, presets, accessibility,
+  privacy choices and erasing local play history.
 - [import.md](import.md): the Import dialog, drawn by the New game menu's
   hand: the doors it shares with the menu, Paste and the clipboard, the
   chips for what its box reads, the board it draws before Load, where the
@@ -126,15 +123,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   picture), what stands under each tile, Share beside Copy where the
   device has a share sheet, what is counted, and where each line it
   dropped is still told.
-- [new-game.md](new-game.md): the New game menu in four parts under
-  headings (Today, Pick a level, Aim for a rating, Your own puzzle): the
-  measured spread of each level's ratings, the dial, its chart and the
-  search of Aim for a rating, the daily's and the
-  advent calendar's large buttons with their drawings and how the day
-  chooses them, the levels' list with sudokUI's two ranges under their
-  levels, the four tiles and the one door into Import, Surprise me's
-  secret kept by a mark on the game, and the level in the top bar that
-  opens the menu (the owner's decisions of December 2026).
+- [New game](new-game.md) covers the daily and seasonal doors, generated
+  levels, the numbered S collection, aiming for a rating and importing a puzzle.
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen

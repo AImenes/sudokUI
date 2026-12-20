@@ -1,8 +1,8 @@
 /**
  * The New game menu (src/ui/Dialogs.tsx, NewGameDialog; the owner,
  * December 2026: "The New menu is not so pretty now. Just a random list.
- * Can this get a natural facelift that is easier to read?"): four parts
- * under small headings, Today, Pick a level, Aim for a rating and Your
+ * Can this get a natural facelift that is easier to read?"): five parts
+ * under small headings, Today, Pick a level, sudokUI puzzles, Aim for a rating and Your
  * own puzzle, read from top to bottom.
  *
  * Here, the menu as it is drawn: its parts and their order; the season,
@@ -80,7 +80,7 @@ function menu(today: string, { kept = false, secret = false, settings = {} as Re
       onAdvent: nothing,
       onKept: kept ? nothing : undefined,
       onImport: nothing,
-      onAimed: nothing,
+      onFound: nothing,
       secret
     })
   );
@@ -108,18 +108,20 @@ afterEach(() => {
 });
 
 describe('the menu’s parts', () => {
-  it('are four, each a region named by its heading, in the order they are read: Today, Pick a level, Aim for a rating, Your own puzzle', () => {
+  it('are five, each a region named by its heading, in the order they are read: Today, Pick a level, sudokUI puzzles, Aim for a rating, Your own puzzle', () => {
     const html = menu('2026-12-15');
     const sections = [...html.matchAll(/<section class="new-section" aria-labelledby="([^"]+)">/g)].map((m) => m[1]);
-    const headings = [...html.matchAll(/<h4 class="new-heading" id="([^"]+)">(.*?)<\/h4>/g)].map((m) => [m[1], plain(m[2])]);
-    expect(headings.map((h) => h[1])).toEqual(['Today', 'Pick a level', 'Aim for a rating', 'Your own puzzle']);
+    const headings = [...html.matchAll(/<h4 (?:class="new-heading" id|aria-labelledby)="([^"]+)">(.*?)<\/h4>/g)].map((m) => [
+      m[1], plain(m[2].replace(/<small.*?<\/small>/, ''))
+    ]);
+    expect(headings.map((h) => h[1])).toEqual(['Today', 'Pick a level', 'sudokUI puzzles', 'Aim for a rating', 'Your own puzzle']);
     expect(sections).toEqual(headings.map((h) => h[0]));
-    expect(new Set(sections).size).toBe(4);
+    expect(new Set(sections).size).toBe(5);
     // and no part that is not a region under a heading
-    expect(html.match(/<section\b/g)).toHaveLength(4);
+    expect(html.match(/<section\b/g)).toHaveLength(5);
   });
 
-  it('every control in the order of the screen, top to bottom: the daily, the calendar, Surprise me, the seven levels, the aim’s ⓘ, its lower and higher and Find a puzzle, the four tiles', () => {
+  it('every control in the order of the screen, top to bottom: the daily, the calendar, Surprise me, the seven levels, the S collection, the aim’s ⓘ, its lower and higher and Find a puzzle, the four tiles', () => {
     Object.defineProperty(globalThis.navigator, 'mediaDevices', { value: { getUserMedia: () => {} }, configurable: true });
     const html = menu('2026-12-15', { kept: true });
     const buttons = [...html.matchAll(/<button class="([\w -]+)"[^>]*>(.*?)<\/button>/g)].map((m) => [m[1].split(' ')[0], plain(m[2].replace(/<svg.*?<\/svg>/g, ''))]);
@@ -130,6 +132,7 @@ describe('the menu’s parts', () => {
       'today-card',
       'surprise-btn',
       ...Array(7).fill('level-row'),
+      'logo-toggle',
       'aim-info',
       'aim-step',
       'aim-step',
@@ -355,7 +358,7 @@ describe('Pick a level', () => {
     expect(plain(note(html)!)).toBe('This game’s level is secret. Switch off "Hide difficulty while playing" in Settings to see it');
     // over every part: the first thing read after the dialog's title
     expect(html.indexOf('new-secret')).toBeLessThan(html.indexOf('<section'));
-    expect(html.match(/<section\b/g)).toHaveLength(4);
+    expect(html.match(/<section\b/g)).toHaveLength(5);
     await tables('nb');
     const nb = note(menu('2026-12-15', { secret: true, settings: { lang: 'nb' } }))!;
     // its long word may break at its syllables on a narrow phone
@@ -371,17 +374,17 @@ describe('Pick a level', () => {
     // the aim's heading has the long word too: broken at its syllables for the eye, and the part named by its plain words
     expect([...html.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['I dag', 'Velg et nivå', 'Sikt mot en <span class="lw">vanske­lig­hets­grad</span>', 'Din egen oppgave']);
     expect(html).toContain('<section class="new-section" aria-label="Sikt mot en vanskelighetsgrad">');
-    expect(html.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(3);
+    expect(html.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(4);
     await tables('es');
     const es = menu('2026-12-15', { settings: { lang: 'es' } });
     expect([...es.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Hoy', 'Elige un nivel', 'Apunta a una <span class="lw">di­fi­cul­tad</span>', 'Tu propio sudoku']);
     // (Spanish "dificultad" is a hair wider than the heading's room beside the ⓘ on a zoomed phone, in a wide typeface: the same there)
     expect(es).toContain('<section class="new-section" aria-label="Apunta a una dificultad">');
-    expect(es.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(3);
+    expect(es.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(4);
     // and in English, whose heading has no such word, the part is named by its heading
     const en = menu('2026-12-15');
     expect([...en.matchAll(/<h4 class="new-heading" id="[^"]+">(.*?)<\/h4>/g)].map((m) => m[1])).toEqual(['Today', 'Pick a level', 'Aim for a rating', 'Your own puzzle']);
-    expect(en.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(4);
+    expect(en.match(/<section class="new-section" aria-labelledby=/g)).toHaveLength(5);
   });
 });
 
@@ -458,7 +461,7 @@ describe('Surprise me keeps the level secret, for that game only', () => {
   const hideSwitch = () => {
     Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
     Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
-    const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {} }));
+    const html = renderToStaticMarkup(createElement(SettingsDialog, { onClose: () => {}, onWhy: () => {}, onFeedback: () => {} }));
     const row = html.slice(html.indexOf('Hide difficulty while playing'));
     return /^.*?<button role="switch"[^>]*aria-checked="(true|false)"/.exec(row)![1] === 'true';
   };

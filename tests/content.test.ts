@@ -432,7 +432,7 @@ describe('static pages', () => {
       expect(description.length, 'description length').toBeGreaterThanOrEqual(50);
       expect(description.length, `description length: ${description}`).toBeLessThanOrEqual(160);
 
-      // the brand link is named and indexed "sudokUI": its UI tile is drawn, not written
+      // the brand link reads "sudokUI" once, alongside the decorative Split S
       expect(html).toContain(`<a class="brand" href="${home(page.lang)}"><span class="mark" aria-hidden="true"></span>sudokUI</a>`);
 
       // structured data must parse

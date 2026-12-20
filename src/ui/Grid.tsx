@@ -29,6 +29,18 @@ import type { TouchIntent, ScrollRoom } from './touchIntent';
 import { PALETTE, PALETTE_OPACITY } from '../content/playerColours';
 import { BRAND, SITE_HOST } from './brand';
 
+// Draw the cell divisions first, then the box seams and the continuous
+// frame. Each path is static and shared by every position on the board.
+const SPAN = SIZE * 9;
+function divisions(indices: number[]) {
+  return indices.map((i) => {
+    const pos = M + i * SIZE;
+    return `M${pos} ${M}v${SPAN} M${M} ${pos}h${SPAN}`;
+  }).join(' ');
+}
+const CELL_LINES = divisions([1, 2, 4, 5, 7, 8]);
+const BOX_LINES = divisions([3, 6]);
+
 /** the tip that names multi-select has been shown once this session */
 let dragTipShown = false;
 
@@ -636,7 +648,7 @@ export function describeSelection(
   return t('Row {row}, column {col}: empty.', where);
 }
 
-export function Grid() {
+export function Grid({ cursor }: { cursor?: number }) {
   const cells = useGame((s) => s.cells);
   const selection = useGame((s) => s.selection);
   const select = useGame((s) => s.select);
@@ -699,6 +711,25 @@ export function Grid() {
   }, [cells, showConflicts]);
 
   const svgRef = useRef<SVGSVGElement>(null);
+  // The phone header stays in view while the board scrolls away. Bring
+  // the pause card back under it, then restore the playing position unless
+  // the player scrolled, resized the window or changed games in between.
+  useLayoutEffect(() => {
+    if (!paused || won) return;
+    const board = svgRef.current;
+    const layout = board?.closest<HTMLElement>('.layout');
+    if (!board || !layout || layout.scrollTop <= 0) return;
+    const top = layout.getBoundingClientRect().top;
+    if (board.getBoundingClientRect().top >= top) return;
+    const { scrollTop, clientHeight, clientWidth } = layout;
+    const puzzle = useGame.getState().info?.puzzle;
+    layout.scrollTop = 0;
+    return () => {
+      if (layout.scrollTop || clientHeight !== layout.clientHeight || clientWidth !== layout.clientWidth) return;
+      if (useGame.getState().info?.puzzle !== puzzle || document.activeElement === board) return;
+      layout.scrollTop = scrollTop;
+    };
+  }, [paused, won]);
   const dragging = useRef(false);
   const additive = useRef(false);
 
@@ -1045,12 +1076,15 @@ export function Grid() {
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
+    // A modifier key can switch the browser to :focus-visible after a
+    // click. Only an actual focus change should light the whole board.
+    svgRef.current?.setAttribute('data-pointer-focus', '');
     fingerDown.current = e.pointerType !== 'mouse';
     const g = useGame.getState();
     // multi-select makes every plain press additive; with a digit armed
     // the press still enters the digit, as number-first entry promises
     const multi = g.multiSelect && !g.armedDigit;
-    const add = e.ctrlKey || e.metaKey || e.shiftKey || multi;
+    const add = e.ctrlKey || e.metaKey || multi;
     // a second finger is a pinch (touch-action allows the zoom): the
     // browser's gesture from here on. A highlight the first finger lit
     // goes back; a drag it had committed keeps its cells and lets go of
@@ -1139,7 +1173,7 @@ export function Grid() {
     additive.current = add;
     anchor.current = cell;
     reached.current = undefined;
-    // with Ctrl/Cmd or Shift held as well, the rectangle adds to what was
+    // with Ctrl/Cmd held as well, the rectangle adds to what was
     // selected already
     before.current = add ? was : [];
     capturePointer(e.pointerId);
@@ -1315,6 +1349,7 @@ export function Grid() {
                     x={x + SIZE / 2}
                     y={y + SIZE / 2 + 21}
                     textAnchor="middle"
+                    className="board-digit"
                     fontSize={58}
                     fontWeight={cell.given ? 700 : 500}
                     fill={
@@ -1421,7 +1456,11 @@ export function Grid() {
 
   // what a screen reader hears: the selected cell and what is in it, read
   // out as the selection moves (the arrow keys move it; digits enter)
-  const announced = describeSelection(cells, selection, autoCandidates, t, hideMarks);
+  const announced = cursor === undefined
+    ? describeSelection(cells, selection, autoCandidates, t, hideMarks)
+    : t('Row {row}, column {col}. {n} cells selected.', {
+        row: Math.floor(cursor / 9) + 1, col: cursor % 9 + 1, n: selection.length
+      });
   // the status line starts empty and is filled a moment after the page
   // comes up: a live region that has its words from the start is not read
   // out, and a game brought back behind the pause card (a reload, the app
@@ -1439,6 +1478,7 @@ export function Grid() {
         className="board"
         viewBox={`0 0 ${SIZE * 9 + M * 2} ${SIZE * 9 + M * 2}`}
         onPointerDown={onPointerDown}
+        onBlur={(e) => e.currentTarget.removeAttribute('data-pointer-focus')}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
@@ -1495,6 +1535,13 @@ export function Grid() {
                   stroke="var(--sel-border)"
                   strokeWidth={5}
                   opacity={0.9}
+                />
+              )}
+              {i === cursor && (!paused || won) && (
+                <path
+                  className="selection-cursor"
+                  d={`M${x + 7} ${y + 24}v-17h17 M${x + 76} ${y + 7}h17v17 M${x + 93} ${y + 76}v17h-17 M${x + 24} ${y + 93}h-17v-17`}
+                  stroke="var(--text)" strokeWidth={5} fill="none" pointerEvents="none"
                 />
               )}
               {/* a dashed ring in the pair's two colours, the digit tints,
@@ -1720,30 +1767,11 @@ export function Grid() {
             />
           ))}
 
-        {/* grid lines: the boxes' own, and the thin ones inside a box, which
-            a look may draw quieter (--line-thin, the Christmas look's) */}
-        {Array.from({ length: 10 }, (_, k) => (
-          <React.Fragment key={k}>
-            <line
-              x1={M + k * SIZE}
-              y1={M}
-              x2={M + k * SIZE}
-              y2={M + 9 * SIZE}
-              stroke={k % 3 === 0 ? 'var(--line)' : 'var(--line-thin, var(--line))'}
-              strokeWidth={k % 3 === 0 ? 6 : 1.5}
-              strokeLinecap="round"
-            />
-            <line
-              x1={M}
-              y1={M + k * SIZE}
-              x2={M + 9 * SIZE}
-              y2={M + k * SIZE}
-              stroke={k % 3 === 0 ? 'var(--line)' : 'var(--line-thin, var(--line))'}
-              strokeWidth={k % 3 === 0 ? 6 : 1.5}
-              strokeLinecap="round"
-            />
-          </React.Fragment>
-        ))}
+        <g fill="none" stroke="var(--line)" strokeWidth={6} pointerEvents="none">
+          <path d={CELL_LINES} stroke="var(--line-thin, var(--line))" strokeWidth={1.5} />
+          <path d={BOX_LINES} />
+          <rect x={M} y={M} width={SPAN} height={SPAN} rx={11} />
+        </g>
 
         {/* a hint's arrows (G11): over the grid lines and the marks, under
             the digits, with every digit cut out of them (the mask holds the

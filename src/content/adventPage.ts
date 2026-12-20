@@ -64,7 +64,7 @@ export interface AdventPageCopy {
 export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
   en: {
     name: 'Advent calendar',
-    title: 'Sudoku advent calendar {year}: a little harder each day',
+    title: 'Sudoku advent calendar {year}: 24 free puzzles for December',
     description:
       'A sudoku behind each of 24 doors, one opening each day from 1 to 24 December. Very easy at first, then harder through the month. Free, no account.',
     h1: 'Sudoku advent calendar {year}',
@@ -91,12 +91,12 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     play: 'Open sudokUI',
     daily: 'Play today’s daily',
     inApp: 'From 1 November the calendar is in sudokUI itself too, under New. Its doors open from 1 December.',
-    imageAlt: 'The sudokUI advent calendar {year}: 24 doors, a little harder each day.',
+    imageAlt: 'The sudokUI advent calendar {year}: 24 doors, one puzzle a day.',
     item: 'Door {door}, {date}: {level}, HoDoKu rating {score}'
   },
   nb: {
     name: 'Julekalender',
-    title: 'Sudoku-julekalender {year}: litt vanskeligere hver dag',
+    title: 'Sudoku-julekalender {year}: 24 gratis oppgaver i desember',
     description:
       'En sudoku bak hver av 24 luker, én åpner hver dag fra 1. til 24. desember. Veldig lett først, så vanskeligere utover måneden. Gratis, uten konto.',
     h1: 'Sudoku-julekalender {year}',
@@ -123,12 +123,12 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     play: 'Åpne sudokUI',
     daily: 'Spill dagens sudoku',
     inApp: 'Fra 1. november finner du kalenderen også i selve sudokUI, under Ny. Lukene åpner fra 1. desember.',
-    imageAlt: 'Julekalenderen {year} i sudokUI: 24 luker, litt vanskeligere hver dag.',
+    imageAlt: 'Julekalenderen {year} i sudokUI: 24 luker, én oppgave om dagen.',
     item: 'Luke {door}, {date}: {level}, HoDoKu-vanskelighetsgrad {score}'
   },
   es: {
     name: 'Calendario de adviento',
-    title: 'Calendario de adviento de sudoku {year}: de menos a más',
+    title: 'Calendario de adviento de sudoku {year}: 24 sudokus gratis',
     description:
       '24 casillas con un sudoku en cada una, del 1 al 24 de diciembre. Muy fácil al principio y más difícil a lo largo del mes. Gratis, sin cuenta.',
     h1: 'Calendario de adviento de sudoku {year}',
@@ -155,12 +155,12 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     play: 'Abre sudokUI',
     daily: 'Juega al sudoku del día',
     inApp: 'A partir del 1 de noviembre, el calendario también está en sudokUI, en Nuevo. Sus casillas se abren a partir del 1 de diciembre.',
-    imageAlt: 'El calendario de adviento {year} de sudokUI: 24 casillas, algo más difícil cada día.',
+    imageAlt: 'El calendario de adviento {year} de sudokUI: 24 casillas, un sudoku al día.',
     item: 'Casilla {door}, {date}: {level}, dificultad HoDoKu {score}'
   },
   de: {
     name: 'Adventskalender',
-    title: 'Sudoku-Adventskalender {year}: jeden Tag etwas schwieriger',
+    title: 'Sudoku-Adventskalender {year}: 24 Gratisrätsel im Dezember',
     description:
       '24 Türchen, hinter jedem ein Sudoku, eines pro Tag vom 1. bis 24. Dezember. Anfangs sehr leicht, im Lauf des Monats schwieriger. Kostenlos, ohne Konto.',
     h1: 'Sudoku-Adventskalender {year}',
@@ -187,12 +187,12 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     play: 'sudokUI öffnen',
     daily: 'Sudoku des Tages spielen',
     inApp: 'Ab dem 1. November ist der Kalender auch in sudokUI selbst, unter Neu. Seine Türchen öffnen sich ab dem 1. Dezember.',
-    imageAlt: 'Der sudokUI-Adventskalender {year}: 24 Türchen, jeden Tag etwas schwieriger.',
+    imageAlt: 'Der sudokUI-Adventskalender {year}: 24 Türchen, jeden Tag ein Sudoku.',
     item: 'Türchen {door}, {date}: {level}, HoDoKu-Bewertung {score}'
   },
   fr: {
     name: 'Calendrier de l’Avent',
-    title: 'Calendrier de l’Avent sudoku {year} : plus dur chaque jour',
+    title: 'Calendrier de l’Avent sudoku {year} : 24 grilles gratuites',
     description:
       '24 portes, une grille par jour du 1er au 24 décembre. Très facile au début, puis plus difficile au fil du mois. Gratuit, sans compte.',
     h1: 'Calendrier de l’Avent sudoku {year}',
@@ -219,7 +219,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     play: 'Ouvrir sudokUI',
     daily: 'Jouer la grille du jour',
     inApp: 'Dès le 1er novembre, le calendrier est aussi dans sudokUI, sous Nouveau. Ses portes s’ouvrent à partir du 1er décembre.',
-    imageAlt: 'Le calendrier de l’Avent {year} de sudokUI : 24 portes, un peu plus difficiles chaque jour.',
+    imageAlt: 'Le calendrier de l’Avent {year} de sudokUI : 24 portes, une grille par jour.',
     item: 'Porte {door}, {date} : {level}, difficulté HoDoKu {score}'
   }
 };

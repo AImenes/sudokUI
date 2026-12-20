@@ -93,7 +93,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ogTitle: 'sudokUI: free sudoku, technique trainer and difficulty rating',
     ogDescription:
       'Play sudoku, rate the difficulty of any puzzle with HoDoKu-compatible scores, and practise 62 solving techniques with hints that explain every step. Free, works offline, no ads.',
-    ogImageAlt: 'sudokUI: play, practise and rate sudoku. A board with an X-Wing pattern highlighted.',
+    ogImageAlt: 'Sudoku at your pace. The starting digits form an S on the sudokUI grid.',
     appDescription:
       'Free open-source sudoku app that rates the difficulty of any puzzle with HoDoKu-compatible scores and teaches 62 named solving techniques with hints that explain every step.',
     requirements: 'Requires JavaScript',
@@ -127,7 +127,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ogTitle: 'sudokUI: gratis sudoku, teknikktrening og vanskelighetsgrad',
     ogDescription:
       'Spill sudoku, finn HoDoKu-vanskelighetsgraden til enhver oppgave, og øv på 62 løsningsteknikker med hint som forklarer hvert steg. Gratis, virker uten nett, ingen reklame.',
-    ogImageAlt: 'sudokUI: spill, øv på og vurder sudoku. Et brett der et X-Wing-mønster er uthevet.',
+    ogImageAlt: 'Sudoku i ditt tempo. De oppgitte tallene danner en S på sudokUI-brettet.',
     appDescription:
       'Gratis sudokuapp med åpen kildekode som finner HoDoKu-vanskelighetsgraden til enhver oppgave, og som lærer deg 62 navngitte løsningsteknikker med hint som forklarer hvert steg.',
     requirements: 'Krever JavaScript',
@@ -161,7 +161,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ogTitle: 'sudokUI: sudoku gratis, entrenador de técnicas y cálculo de dificultad',
     ogDescription:
       'Juega al sudoku, mide la dificultad HoDoKu de cualquier sudoku y practica 62 técnicas de resolución con pistas que explican cada paso. Gratis, sin anuncios y funciona sin conexión.',
-    ogImageAlt: 'sudokUI: juega, practica y evalúa sudokus. Un tablero con un patrón de X-Wing resaltado.',
+    ogImageAlt: 'Sudoku a tu ritmo. Las pistas iniciales forman una S en el tablero de sudokUI.',
     appDescription:
       'App de sudoku gratuita y de código abierto que mide la dificultad HoDoKu de cualquier sudoku y enseña 62 técnicas de resolución con nombre propio, con pistas que explican cada paso.',
     requirements: 'Requiere JavaScript',
@@ -195,7 +195,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ogTitle: 'sudokUI: kostenloses Sudoku, Techniktrainer und Schwierigkeitsbewertung',
     ogDescription:
       'Spiele Sudoku, bewerte die Schwierigkeit jedes Sudokus HoDoKu-kompatibel und übe 62 Lösungstechniken mit Hinweisen, die jeden Schritt erklären. Kostenlos, funktioniert ohne Internet, ohne Werbung.',
-    ogImageAlt: 'sudokUI: Sudoku spielen, üben und bewerten. Ein Spielfeld mit hervorgehobenem X-Wing-Muster.',
+    ogImageAlt: 'Sudoku in deinem Tempo. Die vorgegebenen Ziffern bilden ein S im Raster von sudokUI.',
     appDescription:
       'Kostenlose, quelloffene Sudoku-App, die die Schwierigkeit jedes Sudokus HoDoKu-kompatibel bewertet und 62 benannte Lösungstechniken lehrt, mit Hinweisen, die jeden Schritt erklären.',
     requirements: 'Erfordert JavaScript',
@@ -229,7 +229,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ogTitle: 'sudokUI\u00a0: sudoku gratuit, entraînement aux techniques et mesure de la difficulté',
     ogDescription:
       'Jouez au sudoku, mesurez la difficulté HoDoKu de n’importe quelle grille et entraînez-vous à 62 techniques de résolution avec des indices qui expliquent chaque étape. Gratuit, fonctionne hors ligne, sans publicité.',
-    ogImageAlt: 'sudokUI\u00a0: jouer au sudoku, vous exercer et évaluer des grilles. Une grille avec un X-Wing mis en évidence.',
+    ogImageAlt: 'Sudoku à votre rythme. Les chiffres de départ forment un S sur la grille de sudokUI.',
     appDescription:
       'Application de sudoku gratuite et libre qui mesure la difficulté HoDoKu de n’importe quelle grille et enseigne 62 techniques de résolution nommées, avec des indices qui expliquent chaque étape.',
     requirements: 'Nécessite JavaScript',

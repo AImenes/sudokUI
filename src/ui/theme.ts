@@ -9,14 +9,14 @@
  * light whatever is shown (src/content/boardImage.ts).
  */
 import { useSyncExternalStore } from 'react';
-import { useSettings, deviceIsLight, onDeviceScheme, shownTheme, type Theme } from '../state/settings';
+import { useSettings, deviceIsLight, onDeviceScheme, shownTheme, seasonalTheme, type Theme } from '../state/settings';
 import { useGame } from '../state/gameStore';
 import { translator } from '../content/i18n';
 
 /**
  * The look shown now: the chosen theme, or the device's light or dark.
- * A door of the advent calendar is played in the Christmas look, whatever
- * is chosen and whatever the day (the owner's asking of 23 November 2026),
+ * A door of the advent calendar uses the chosen seasonal theme, falling
+ * back to Christmas for a year-round choice, whatever the day,
  * while Settings' "Doors wear the Christmas look" is on, as it is by
  * default; off, a door shows the chosen look, for a player who needs a
  * light one. The choice itself is left as it is either way, and comes
@@ -27,7 +27,7 @@ export function useShownTheme(): Theme {
   const doorLook = useSettings((s) => s.doorChristmas);
   const light = useSyncExternalStore(onDeviceScheme, deviceIsLight, () => false);
   const door = useGame((s) => !!s.info?.adventDoor);
-  return door && doorLook ? 'christmas' : shownTheme(choice, light);
+  return door && doorLook && !seasonalTheme(choice) ? 'christmas' : shownTheme(choice, light);
 }
 
 /**
@@ -37,12 +37,12 @@ export function useShownTheme(): Theme {
  * made (the top bar's button, Settings), which is kept all the same, for
  * after the door. Nothing is said where the choice shows: with "Doors
  * wear the Christmas look" off, in a game that is no door, or when the
- * look chosen is the Christmas one itself.
+ * player has picked a seasonal theme.
  */
 export function tellDoorLook(): void {
   const { theme, doorChristmas } = useSettings.getState();
   if (!useGame.getState().info?.adventDoor || !doorChristmas) return;
-  if (shownTheme(theme, deviceIsLight()) === 'christmas') return;
+  if (seasonalTheme(theme)) return;
   const t = translator();
   useGame.setState({
     notice: t('Advent doors are played in the Christmas look. Your theme is kept for after the door: turn off “{setting}” in Settings to see it now', {

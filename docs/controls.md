@@ -6,11 +6,54 @@ The owner's decisions of 14 December 2026, built in `src/ui/Controls.tsx`,
 The pencil marks' own layout, the two rows of "Corner marks keep their
 place" among it, is in [pencil-marks.md](pencil-marks.md).
 
+## Button styles
+
+Regular gives each key an edge and uses the coloured drawings in
+`src/ui/controlArt.tsx`, from the grid with a plus for New to the red Erase
+key and the blue eye. Smoothened uses grouped buttons and line drawings.
+The keyboard, touch targets, Help copies and two-cell Swap are shared.
+Hide crosses out the eye and fills the key in both styles. A press still
+changes the accessible pressed state. In forced colours, the text
+symbols stand in for the coloured drawings.
+
+## Assist in 2.0
+
+Smoothened keeps a single warning, “Each tool counts as help”. A divider
+separates Check, Hint, Scan, Steps and Chain from Auto candidates and
+Fill once. The two captions remain available to screen readers. Regular
+keeps the visible captions. Both styles keep the first-use confirmation,
+the folded Hint shortcut and the solved-board exception.
+
+On a new phone installation the app measures whether the open box leaves
+the full menu row visible. If space runs out, Assist starts folded with
+Hint still available. Opening or folding the box saves the choice either
+way. Turning the phone sideways into the wide layout keeps that choice for
+portrait. Existing installations without a fold preference stay open
+because earlier versions cleared the preference on opening the box.
+
+Smoothened uses closer spacing on short phones and can reduce the board
+width while keeping full-height keys. The footer and extra content such
+as practice instructions may still require scrolling. The measurements
+below describe the older Regular layout.
+
+## Desktop selection
+
+Shift switches to corner marks. Shift and the arrow keys extend the
+selection, including through cells already selected. Four small corners
+mark the keyboard cursor. Each move announces its row and column and the
+selected count. Releasing Shift keeps the cells selected. A plain arrow
+starts over from the cursor.
+
+With a pointer, Ctrl (Command on Mac) and click adds or removes a cell.
+Use the same modifier with a drag to extend, or M to latch Multi.
+Alt and drag still selects a rectangle. Tab to the board to see its
+focus ring. After a click, using a modifier leaves the board edge alone.
+
 ## The edit row: five equal buttons
 
 Undo, Redo, Erase, Swap and Hide marks, on a phone and at a desk. Each
 button is its icon over one short word, as the menu row's (New, Learn,
-Import, Share, Restart) and the Assist box's (Hint, Check, Steps, Scan,
+Import, Share, Restart) and the Assist box's (Check, Hint, Scan, Steps,
 Chain) buttons are, and the row is a grid of equal columns with the gap
 those rows have, so the three rows of five stand in line, and on a touch
 screen the five modes above them too.

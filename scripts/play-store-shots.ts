@@ -9,8 +9,8 @@
  * `vite preview --bypass-lock` on the first free port from SHOT_PORT (5880
  * by default), and stops that server by its process when done, failed or
  * not. In each language, English, Norwegian and Spanish, it opens the app
- * in a phone's viewport, 432 x 768 CSS pixels at 2.5 device pixels to the
- * pixel, and photographs six screens at exactly 1080 x 1920 (9:16, as Play
+ * in a phone's viewport and photographs six screens at exactly
+ * 1080 x 1920 (9:16, as Play
  * asks for its phone screenshots), to promo/play/<lang>/:
  *
  *   phone-1-hint.png      a hint drawn on the board: an X-Chain, link by
@@ -83,6 +83,7 @@ import { TECHS } from '../src/engine/ratings';
 import type { Tech } from '../src/engine/ratings';
 import { solve } from '../src/engine/bruteForce';
 import { findNextStep, applyStep } from '../src/engine/humanSolver';
+import { PRESETS } from '../src/state/settings';
 import { encodePosition } from '../src/state/gameStore';
 import type { CellState } from '../src/state/gameStore';
 import uiNb from '../src/content/locales/ui.nb';
@@ -106,6 +107,9 @@ const NAMES: Record<Lang, Partial<Record<Tech, string>>> = { en: {}, nb: namesNb
 
 /** a phone: 432 x 768 CSS pixels at 2.5, which is 1080 x 1920 */
 const PHONE = { width: 432, height: 768, scale: 2.5 };
+// Fit eight complete Practice rows below the tabs in all three languages.
+// A slight scroll here would tuck the switch behind Learn's sticky title.
+const PRACTICE_PHONE = { width: 477, height: 848, scale: 1080 / 477 };
 const SHOT = { width: 1080, height: 1920 };
 const FEATURE = { width: 1024, height: 500 };
 
@@ -187,17 +191,18 @@ async function shoot(page: Page, lang: Lang, name: string) {
  * hints, which explain r2c3 under them. Math.random is seeded,
  * so what the page draws at random is drawn the same each run.
  */
-async function phone(browser: Browser, lang: Lang, theme: Theme) {
+async function phone(browser: Browser, lang: Lang, theme: Theme, size = PHONE) {
   const context = await browser.newContext({
-    viewport: { width: PHONE.width, height: PHONE.height },
-    deviceScaleFactor: PHONE.scale,
+    viewport: { width: size.width, height: size.height },
+    deviceScaleFactor: size.scale,
     isMobile: true,
     hasTouch: true,
     locale: LOCALE[lang],
     colorScheme: theme,
     serviceWorkers: 'block'
   });
-  const settings = { lang, theme, themePicked: true, dontCount: true, confirmAssist: false, celebrate: false };
+  const preset = theme === 'dark' ? PRESETS.Charcoal : PRESETS.Paper;
+  const settings = { ...preset, lang, themePicked: true, dontCount: true, confirmAssist: false, celebrate: false };
   await context.addInitScript((stored: string) => {
     localStorage.setItem('sudokui-welcomed', '1');
     if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', stored);
@@ -211,7 +216,7 @@ async function phone(browser: Browser, lang: Lang, theme: Theme) {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-  }, JSON.stringify({ state: settings, version: 2 }));
+  }, JSON.stringify({ state: settings, version: 3 }));
   const page = await context.newPage();
   page.on('pageerror', (e) => console.error(`page error (${lang}): ${e.message}`));
   await page.clock.setFixedTime(T0);
@@ -259,8 +264,11 @@ async function cleanEdges(page: Page, name: string, within = '.layout', most = 6
   const { by: shift, cut } = await page.evaluate(
     ([sel, most, gap]) => {
       const box = document.querySelector<HTMLElement>(sel)!;
-      const top = box.getBoundingClientRect().top + box.clientTop;
-      const bottom = top + box.clientHeight;
+      const start = box.getBoundingClientRect().top + box.clientTop;
+      const bottom = start + box.clientHeight;
+      const head = box.querySelector<HTMLElement>(':scope > .modal-head');
+      const sticky = head && getComputedStyle(head).position === 'sticky' ? head : null;
+      const top = sticky?.getBoundingClientRect().bottom ?? start;
       const room = box.scrollHeight - box.clientHeight - box.scrollTop;
       // each line of text in view, as its top and bottom
       const lines: [number, number, string][] = [];
@@ -269,7 +277,12 @@ async function cleanEdges(page: Page, name: string, within = '.layout', most = 6
         if (!n.textContent?.trim()) continue;
         // text an SVG mask or definition holds is never drawn, and one hidden is not seen
         const holder = n.parentElement;
-        if (!holder || holder.closest('mask, defs, clipPath, symbol, pattern, marker') || getComputedStyle(holder).visibility === 'hidden') continue;
+        if (!holder || holder.closest('mask, defs, clipPath, symbol, pattern, marker, .sr-only') || getComputedStyle(holder).visibility === 'hidden') continue;
+        // Ranges in a collapsed details body can return rectangles even
+        // though only the summary is painted. The pinned title stays put.
+        if (sticky?.contains(holder) || holder.closest('details:not([open]) > :not(summary)')) continue;
+        const engines = holder.closest('.engine-chips');
+        if (engines && getComputedStyle(engines).clipPath !== 'none') continue;
         const range = document.createRange();
         range.selectNodeContents(n);
         const where = n.parentElement?.closest('[class]')?.getAttribute('class') ?? '';
@@ -492,23 +505,22 @@ const dataUri = (buf: Uint8Array, type: string) => `data:${type};base64,${Buffer
 
 function featureHtml(lang: Lang, board: string): string {
   const w = FEATURE_WORDS[lang];
-  const icon = dataUri(readFileSync(resolve('public/icon.svg')), 'image/svg+xml');
+  const icon = dataUri(readFileSync(resolve('promo/brand/svg/horizontal-ivory.svg')), 'image/svg+xml');
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
 html,body{width:${FEATURE.width}px;height:${FEATURE.height}px;overflow:hidden}
-body{font-family:Inter,'Helvetica Neue',Arial,sans-serif;color:#e8ecf6;background:linear-gradient(135deg,#151827 0%,#1e2233 100%);display:flex;align-items:center;gap:44px;padding:0 40px 0 64px}
+@font-face{font-family:DM;src:url(${dataUri(readFileSync(resolve('src/ui/fonts/dm-sans.woff2')), 'font/woff2')});font-weight:100 1000}
+body{font-family:DM,'Helvetica Neue',Arial,sans-serif;color:#e4e3dc;background:#222422;display:flex;align-items:center;gap:44px;padding:0 40px 0 64px}
 .words{flex:1;display:flex;flex-direction:column;gap:22px}
-.brand{display:flex;align-items:center;gap:18px;font-size:64px;font-weight:800;letter-spacing:-.01em}
-.brand img{width:80px;height:80px}
-.brand b{color:#8f7ef7}
-.line{font-size:35px;font-weight:700;line-height:1.22;letter-spacing:-.01em}
-.sub{font-size:25px;line-height:1.3;color:#aab3cb}
-.site{font-size:24px;font-weight:700;color:#8f9df8;margin-top:6px}
-.board{width:420px;height:420px;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);flex:none}
+.brand{display:block;width:246px;height:auto}
+.line{text-wrap:balance;font-size:35px;font-weight:700;line-height:1.22;letter-spacing:-.01em}
+.sub{text-wrap:balance;font-size:25px;line-height:1.3;color:#b7bbb3}
+.site{font-size:24px;font-weight:700;color:#f2c776;margin-top:6px}
+.board{width:420px;height:420px;border-radius:5px;overflow:hidden;flex:none}
 .board img{width:100%;height:100%;display:block}
 </style></head><body>
 <div class="words">
-  <div class="brand"><img src="${icon}" alt=""><span>sudok<b>UI</b></span></div>
+  <img class="brand" src="${icon}" alt="sudokUI">
   <p class="line">${w.line}</p>
   <p class="sub">${w.sub}</p>
   <p class="site">sudokui.app</p>
@@ -567,9 +579,10 @@ try {
     for (const lang of LANGS) {
       mkdirSync(resolve(OUT, lang), { recursive: true });
       for (const scene of scenes) {
-        const { context, page } = await phone(browser, lang, scene.theme);
+        const practice = scene.name === 'phone-3-practice';
+        const { context, page } = await phone(browser, lang, scene.theme, practice ? PRACTICE_PHONE : PHONE);
         await scene.run(page, base, lang);
-        const by = await cleanEdges(page, `${lang}/${scene.name}`, scene.within);
+        const by = await cleanEdges(page, `${lang}/${scene.name}`, scene.within, practice ? 0 : 60);
         if (by) console.log(`${lang}/${scene.name}: scrolled ${by} px, so the edges cut no word`);
         await shoot(page, lang, scene.name);
         // the board of the first screen, as the app drew it, for the feature graphic (the same puzzle in every language)

@@ -24,8 +24,8 @@
  * begun and completed (the play lines' door, a second query, run only
  * from 1 November to 31 January and kept to the calendar's own lines;
  * the doors' games and shares from 30 November), its completion rate,
- * its unassisted times and their median (the database's histogram, one
- * read on the range of the year's 24 door numbers), and the landings on
+ * its unassisted times and their median from 10 times (the database's
+ * histogram, one read on the range of the year's 24 door numbers), and the landings on
  * the doors' addresses and on the calendar's public page, by referrer
  * word, from 1 November, so the posts that announce the calendar before
  * it opens can be read. Before 1 December it says when the calendar
@@ -87,7 +87,7 @@ import { PLAY_KINDS, PLAY_LANGS, SHARE_KINDS, type LandingFrom, type PlayKind, t
 import advent from '../src/content/advent.json';
 import { ADVENT_BASE, ADVENT_DOORS, adventNo, calendarYears, daysBetween, findDoor, type AdventDoor } from '../src/content/advent';
 import { doorDate, calendarEnd, seasonYear } from '../src/content/season';
-import { statsFromHistogram, type HistogramRow } from '../src/content/dailies';
+import type { HistogramRow } from '../src/content/dailies';
 import { LEVELS } from '../src/engine/ratings';
 
 export { DAYS_SHOWN, DATASET };
@@ -98,6 +98,9 @@ import {
   moreBlocks,
   levelsQuery,
   timesQuery,
+  timesOf,
+  MEDIAN_FROM,
+  TIME_COLUMNS,
   countriesQuery,
   versionsQuery,
   hoursQuery,
@@ -725,7 +728,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         aboutTitle: 'What a kind and a language are'
       }),
       block(ratingChecksBlock(m.today, w)),
-      ...(more ? [block(more.help), block(more.levels), block(more.practice)] : [])
+      ...(more ? [block(more.help), block(more.levels), block(more.times), block(more.practice)] : [])
     ]
       .filter(Boolean)
       .join('\n')
@@ -976,7 +979,7 @@ export function adventRowsOf(answer: unknown): AdventRow[] {
   });
 }
 
-/** a door's times as the database holds them: how many unassisted, and their median in seconds */
+/** a door's times as the database holds them: how many unassisted, and their median in seconds, null below MEDIAN_FROM (adminMore.ts) */
 export interface DoorTimes {
   count: number;
   median: number | null;
@@ -984,10 +987,13 @@ export interface DoorTimes {
 
 /**
  * Each door's unassisted times that reached the database, and their
- * median, from the histogram the win screen reads (daily_hist, keyed by
+ * median, from the server histogram (daily_hist, keyed by
  * the door's number, adventNo): one read on the primary key's range of
- * the year's 24 numbers, at most 481 rows a door. Undefined with no
- * database, null when it fails.
+ * the year's 24 numbers, at most 481 rows a door. The median by the raw
+ * histogram rule, the one the whole page keeps (adminMore.ts,
+ * medianSeconds), and only from MEDIAN_FROM times: below, the count
+ * alone, so a door few have solved shows no one player's time.
+ * Undefined with no database, null when it fails.
  */
 export async function adventTimes(db: D1Like | undefined, year: number): Promise<Map<number, DoorTimes> | null | undefined> {
   if (!db) return undefined;
@@ -996,16 +1002,21 @@ export async function adventTimes(db: D1Like | undefined, year: number): Promise
       .prepare('SELECT puzzle_no, bucket, n, n_unassisted FROM daily_hist WHERE puzzle_no BETWEEN ?1 AND ?2')
       .bind(adventNo(year, 1), adventNo(year, ADVENT_DOORS))
       .all<HistogramRow & { puzzle_no: number }>();
-    const byDoor = new Map<number, HistogramRow[]>();
+    // each door's unassisted times per 15-second step
+    const byDoor = new Map<number, Map<number, number>>();
     for (const r of out.results ?? []) {
       const door = Number(r.puzzle_no) - adventNo(year, 0);
       if (door < 1 || door > ADVENT_DOORS) continue;
-      byDoor.set(door, [...(byDoor.get(door) ?? []), { bucket: Number(r.bucket), n: Number(r.n), n_unassisted: Number(r.n_unassisted) }]);
+      const steps = byDoor.get(door) ?? new Map<number, number>();
+      const bucket = Number(r.bucket);
+      const n = Number(r.n_unassisted);
+      if (Number.isFinite(bucket) && n > 0) steps.set(bucket, (steps.get(bucket) ?? 0) + n);
+      byDoor.set(door, steps);
     }
     const times = new Map<number, DoorTimes>();
-    for (const [door, rows] of byDoor) {
-      const stats = statsFromHistogram(adventNo(year, door), rows);
-      times.set(door, { count: stats.count, median: stats.median });
+    for (const [door, steps] of byDoor) {
+      const t = timesOf(steps);
+      times.set(door, { count: t.n, median: t.median });
     }
     return times;
   } catch {
@@ -1081,7 +1092,8 @@ export function adventOf(
       completed: c,
       completionRate: ratio(c, s),
       times: t ? t.count : null,
-      median: t ? t.median : null,
+      // a median below MEDIAN_FROM times is held back however it came
+      median: t && t.count >= MEDIAN_FROM ? t.median : null,
       landings: landed.get(door) ?? 0,
       shares: shared.get(door) ?? 0,
       sharesLine: lines.get(door) ?? 0
@@ -1217,7 +1229,7 @@ ${fromRows || '      <tr><td>No landings</td><td>0</td><td>0</td><td>0</td><td>â
       </tbody>
     </table></div>`
     }),
-    about([...(inView ? [] : [esc(counts)]), `Begun and Completed are the door games' play lines (kind Advent calendar), each with its door, over the calendar's days; a door begun on one day and solved on another counts on each. Times sent are the unassisted times the win screen sent for each door, on its day and up to a week late, until 31 December; the median is the one the win screen shows. A landing on a door's address is a person opening /advent/${m.year}/&lt;door&gt; (or under /nb/, /es/, /de/, /fr/) from outside the site; the door row's Landings are those that say their door (from 25 November 2026), so the number above, every door's landing, may hold more. Shares are a door game's shares that say their door, from the app of 25 November 2026 on: its line from the win screen or the Share dialog, and a puzzle link, a position link or a picture of it; an older app's door line counts as a challenge, with no door, and is in no row. A landing on the calendar's page is a person opening /advent/, /nb/julekalender/, /es/calendario-de-adviento/, /de/adventskalender/ or /fr/calendrier-de-l-avent/ from outside the site, counted as the home pages are (since 25 November 2026), and read from 1 November, before the doors open; the app never answers that page, so a returning player's visit from a post counts too, which a home page's does not. These landings are counted here only, not among the landings at the top of the page; the launch log's reading at the top names them apart, as the calendar page's. The QR code of the calendar's posters and flyers (promo/print/) opens the calendar's page with the poster tag, so their landings show here as Paper. Nothing counts the Christmas look: no line says which theme a player uses.`], 'How the calendar is counted')
+    about([...(inView ? [] : [esc(counts)]), `Begun and Completed are the door games' play lines (kind Advent calendar), each with its door, over the calendar's days; a door begun on one day and solved on another counts on each. Times sent are the unassisted times the win screen sent for each door, on its day and up to a week late, until 31 December. The raw median uses the midpoint of the middle 15-second bucket. It appears from 10 times. Below that, Times sent shows the count and the median column shows a dash. Players see a rounded typical time instead. A landing on a door's address is a person opening /advent/${m.year}/&lt;door&gt; (or under /nb/, /es/, /de/, /fr/) from outside the site; the door row's Landings are those that say their door (from 25 November 2026), so the number above, every door's landing, may hold more. Shares are a door game's shares that say their door, from the app of 25 November 2026 on: its line from the win screen or the Share dialog, and a puzzle link, a position link or a picture of it; an older app's door line counts as a challenge, with no door, and is in no row. A landing on the calendar's page is a person opening /advent/, /nb/julekalender/, /es/calendario-de-adviento/, /de/adventskalender/ or /fr/calendrier-de-l-avent/ from outside the site, counted as the home pages are (since 25 November 2026), and read from 1 November, before the doors open; the app never answers that page, so a returning player's visit from a post counts too, which a home page's does not. These landings are counted here only, not among the landings at the top of the page; the launch log's reading at the top names them apart, as the calendar page's. The QR code of the calendar's posters and flyers (promo/print/) opens the calendar's page with the poster tag, so their landings show here as Paper. Nothing counts the Christmas look: no line says which theme a player uses.`], 'How the calendar is counted')
   ].join('\n');
 }
 
@@ -1402,7 +1414,7 @@ export function dashboardChecks(now: Date): QueryCheck[] {
         : `The page runs it from ${adventLandingsFrom(year)}; here it runs over the last ${DAYS_SHOWN} days, so it meets real data first: the calendar's page's landings and the doors' shares from 25 November 2026, and any door played early.`
     },
     more('Help used and levels', levelsQuery(), ['day', 'event', 'band', 'kind', 'help']),
-    more('Median times', timesQuery(), ['band', 'help', 'bucket']),
+    more('Solve times by level, an estimate', timesQuery(), TIME_COLUMNS),
     more('Countries', countriesQuery(), ['country', 'event']),
     more('App versions', versionsQuery(), ['version', 'source']),
     more('When games begin', hoursQuery(), ['hour']),

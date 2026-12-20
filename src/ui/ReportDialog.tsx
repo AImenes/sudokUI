@@ -1,4 +1,4 @@
-// The report dialog: "Send feedback" from the footer and the Info dialog,
+// The report dialog: "Send feedback" from Settings and the Info dialog,
 // and "Looks wrong?" from the hint panel, which brings the hint along.
 // What it sends is in src/ui/report.ts and, word for word, on the privacy
 // page (src/content/privacy.ts); the Worker e-mails it to the person who

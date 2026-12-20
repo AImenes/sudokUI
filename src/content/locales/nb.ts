@@ -712,7 +712,7 @@ const nb: LearnLocale = {
     "Nightmare": "forcing nets og Exocet"
   },
   "rating": {
-    "summary": "Vanskelighetsgraden er HoDoKus egen, regnet ut av en tro kopi av HoDoKus løser. I hvert steg tar løseren i bruk den letteste teknikken som gir framgang, i HoDoKus rekkefølge, og legger til teknikkens poeng. Summen er HoDoKu-vanskelighetsgraden, det samme tallet HoDoKu selv gir; hintene dine kan gå en annen vei.",
+    "summary": "sudokUI legger sammen poengene for hvert steg i løsningen til HoDoKu. Poengsummen og den vanskeligste teknikken avgjør nivået. Hintene dine kan følge en annen vei.",
     "points": [
       {
         "title": "Letteste teknikk først",
@@ -720,7 +720,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "HoDoKus eget tall",
-        "text": "Vanskelighetsgraden kommer fra en kopi av løseren i HoDoKu 2.2, referanseverktøyet for sudokuanalyse, overført steg for steg og latt være som den er: de samme teknikkene, den samme rekkefølgen og de samme poengene. En naken singel koster 4, en X-Wing 140 og en Forcing Net 700. Sjekket mot HoDoKu selv på 12 472 oppgaver gir den samme nivå, samme poengsum og samme løsningssti for hver eneste en, og ingen endring i sudokUIs egen løser flytter den."
+        "text": "sudokUI bruker løseren fra HoDoKu 2.2 til å vurdere oppgavene. En naken singel koster 4 poeng, en X-Wing 140 og en Forcing Net 700. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme poengsum og samme løsningsvei."
       },
       {
         "title": "Ikke stien hintene går",
@@ -742,13 +742,7 @@ const nb: LearnLocale = {
         "title": "Vurder hvilken som helst oppgave",
         "text": "Importer en oppgave på 81 tegn, eller skriv den inn for hånd. sudokUI sjekker først at den har nøyaktig én løsning, og vurderer den så før du spiller."
       }
-    ],
-    "solveTimeNote": "Grove referansetider, hentet fra de typiske tidene som løsere på nettet oppgir, og fordelt slik løsetider fordeler seg: de fleste nær midten, med en lang hale bak. Grensen for verdensklasse er satt av løsere på mesterskapsnivå. Å skrive egne notater tar lengre tid enn autokandidater, og papir enda lengre, så hver måte å løse på har sin egen tabell. Oppgaver på Nybegynner og Mareritt har egne rader, så radene for Lett og Ekstrem gjelder resten av disse nivåene. En oppgave øverst på sitt nivå tar lengre tid enn en nederst.",
-    "modes": {
-      "auto": "med autokandidater",
-      "marks": "med egne notater",
-      "paper": "på papir"
-    }
+    ]
   },
   "method": {
     "name": "Slik løser de beste",
@@ -846,7 +840,7 @@ const nb: LearnLocale = {
         {
           "heading": "Legg inn oppgaven",
           "paragraphs": [
-            "Velg Importer og lim inn oppgaven som 81 tegn (tall, med punktum eller nuller for tomme ruter), eller velg Ny og så Egendefinert, og skriv de gitte tallene inn på brettet. sudokUI sjekker at oppgaven har nøyaktig én løsning før den begynner."
+            "Velg Importer og lim inn oppgaven som 81 tegn (tall, med punktum eller nuller for tomme ruter), eller velg Ny og så Skriv den inn, og skriv de gitte tallene inn på brettet. sudokUI sjekker at oppgaven har nøyaktig én løsning før den begynner."
           ]
         },
         {
@@ -897,7 +891,7 @@ const nb: LearnLocale = {
         {
           "heading": "Hva sudokUI har felles med HoDoKu",
           "paragraphs": [
-            "sudokUI vurderer hver oppgave med en kopi av løseren i HoDoKu 2.2, overført steg for steg: HoDoKus teknikker, søkerekkefølge og poeng, og HoDoKus måte å vurdere på, som løser oppgaven med den første teknikken som virker i hvert steg og legger sammen poengene. Sjekket mot HoDoKu selv på 12 472 oppgaver gir den samme vanskelighetsgrad, samme nivå og samme løsningssti for hver eneste en.",
+            "sudokUI følger teknikkrekkefølgen og poengreglene i HoDoKu 2.2. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme poengsum og samme løsningsvei.",
             "De fem nivåene er også HoDoKus, med HoDoKus grenser: Lett (800), Middels (1000), Vanskelig (1600), Urettferdig (1800) og Ekstrem uten grense. En oppgaves nivå er det høyeste nivået blant teknikkene i løsningsstien, hevet så lenge HoDoKu-vanskelighetsgraden er over grensen, som i HoDoKu."
           ]
         },
@@ -2008,6 +2002,11 @@ const nb: LearnLocale = {
     "Is it on my board?": "Finnes den på brettet mitt?",
     "Open as a page ↗": "Åpne som egen side ↗",
     "Worked example": "Gjennomgått eksempel",
+    "Find the {name}. Which candidates can you remove?": "Finn mønsteret «{name}». Hvilke kandidater kan du stryke?",
+    "Step {n}": "Steg {n}",
+    "Show solution": "Vis løsning",
+    "Hide solution": "Skjul løsning",
+    "Candidates {digits}": "Kandidater {digits}",
     "{name} example on a sudoku board": "Eksempel på {name} på et sudokubrett",
     "Puzzle: {credit}.": "Oppgave: {credit}.",
     "a published example": "et publisert eksempel",
@@ -2030,17 +2029,9 @@ const nb: LearnLocale = {
     "Ideas on this page": "Ideer på denne siden",
     "Explain it like I'm 12": "Forklar det som om jeg var 12",
     "In the catalogue": "I katalogen",
-    "How fast is fast?": "Hvor raskt er raskt?",
-    "Slow": "Langsom",
-    "Typical": "Typisk",
-    "Fast": "Rask",
-    "Expert": "Ekspert",
-    "World class": "Verdensklasse",
     "above {n}": "over {n}",
     "up to {n}": "opptil {n}",
     "no limit": "ingen grense",
-    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Langsom er der den tregeste femtedelen begynner. Typisk er medianløseren. Rask er raskere enn fire av fem løsere, Ekspert raskere enn 99 av 100, Verdensklasse raskere enn 999 av 1 000.",
-    "The app says where each of your solves lands.": "Appen viser hvor hver av løsetidene dine havner.",
     "fewer than 1 in {n} puzzles": "færre enn 1 av {n} oppgaver",
     "every puzzle": "alle oppgaver",
     "{p}% of puzzles": "{p} % av oppgavene",
@@ -2060,7 +2051,7 @@ const nb: LearnLocale = {
     "Techniques": "Teknikker",
     "Intuition": "Intuisjon",
     "Glossary": "Ordliste",
-    "Difficulty rating": "Vanskelighetsgrad",
+    "Check difficulty": "Sjekk vanskelighetsgrad",
     "Play": "Spill",
     "Learn": "Lær",
     "Language": "Språk",
@@ -2114,7 +2105,9 @@ const nb: LearnLocale = {
     "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, og lagre måleren som bilde.",
     "Sudoku difficulty rating": "Vanskelighetsgrad i sudoku",
     "Sudoku difficulty checker": "Sjekk vanskelighetsgraden til en sudoku",
-    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Lim inn en sudoku og se hvor vanskelig den er: nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, på en måler du kan lagre som bilde. Det er gratis, og ingenting må installeres.",
+    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Se nivå og HoDoKu-poeng. Lagre måleren eller spill oppgaven.",
+    "Paste a puzzle or link": "Lim inn en oppgave eller lenke",
+    "Input formats": "Formater",
     "Rate your own sudoku": "Vurder din egen sudoku",
     "Rate this puzzle": "Vurder denne oppgaven",
     "Paste a puzzle: 81 characters, with 0 or . for empty cells": "Lim inn en oppgave: 81 tegn, med 0 eller . for tomme ruter",
@@ -2122,10 +2115,12 @@ const nb: LearnLocale = {
     "This box needs JavaScript. You can also {open} and choose Import.": "Dette feltet krever JavaScript. Du kan også {open} og velge Importer.",
     "open sudokUI": "åpne sudokUI",
     "A puzzle needs exactly 81 cells. This one has {n}.": "En oppgave må ha nøyaktig 81 ruter. Denne har {n}.",
-    "The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.": "Vanskelighetsgraden regnes ut her, på din egen enhet, av den samme motoren som appen bruker, og oppgaven sendes aldri noe sted: bare en telling av at en vanskelighetsgrad ble vist, eller at bildet av den ble lagret eller delt, går til sudokUI, slik {privacy} forklarer. Har du ingen tegnstreng for hånden? {open}, velg Ny og så Egendefinert, og skriv oppgaven inn på brettet. Se også {hodoku}.",
+    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.": "Oppgaven blir på enheten din. Vi teller viste vurderinger og bilder som lagres eller deles. Se {privacy}.",
+    "{open} and choose {new} → {type} to enter digits by hand.": "{open} og velg {new} → {type} for å skrive inn tallene selv.",
     "privacy page": "personvernsiden",
     "Open sudokUI": "Åpne sudokUI",
-    "how this compares with HoDoKu": "sammenligningen med HoDoKu",
+    "Test method and replay instructions": "Testmetode og veiledning for å gjenta testen",
+    "About HoDoKu": "Om HoDoKu",
     "The five levels and two picks": "De fem nivåene og to smalere valg",
     "Level": "Nivå",
     "Total score": "HoDoKu-vanskelighetsgrad",

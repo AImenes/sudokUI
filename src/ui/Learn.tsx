@@ -6,7 +6,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { describe } from '../engine/hintFrames';
 import { engineLang } from '../engine/text';
 import type { Step } from '../engine/steps';
-import { Modal } from './Dialogs';
+import { LearnModal, CurrentRating } from './Dialogs';
 import { BandTable } from './BandTable';
 import { TECHS, ALL_TECHS, SOLVE_ORDER, Tech } from '../engine/ratings';
 import { techStatus, techniquesByFamily } from '../content/categories';
@@ -21,7 +21,6 @@ import { earlierLine } from '../content/earlier';
 import type { Piece } from '../content/earlier';
 import { share, worth } from '../content/frequency';
 import { useStats, learnNextScore } from '../state/stats';
-import { solveTimeTables } from '../content/solveTimes';
 import { LearnText, langPrefix, exampleStep, creditLine } from '../content/learnLocale';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import type { LearnString } from '../content/learnStrings';
@@ -392,12 +391,13 @@ export function glossaryId(term: string | undefined): string | undefined {
   return GLOSSARY.find((e) => e.id === t || e.term.toLowerCase() === t || slugify(e.term) === slugify(term))?.id;
 }
 
-/** how the HoDoKu rating works: the five levels with their score limits, the two picks inside them, and the solve times */
+/** how the HoDoKu rating works: the five levels with their score limits and the two picks inside them */
 export function RatingExplainer() {
   const lt = useLearnText();
   const { rating } = lt.loc;
   return (
     <>
+      <CurrentRating />
       <p className="learn-lead">{softHyphens(rating.summary)}</p>
       <dl className="learn-points">
         {rating.points.map((p) => (
@@ -414,50 +414,6 @@ export function RatingExplainer() {
         above={(n) => lt.s('above {n}', { n })}
         noLimit={lt.s('no limit')}
       />
-      <section className="learn-group">
-        <h4 className="learn-heading">{headingWords(lt.s('How fast is fast?'))}</h4>
-        <p className="learn-prose">{softHyphens(rating.solveTimeNote)}</p>
-        <table className="shortcut-table band-table time-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>{lt.s('Slow')}</th>
-              <th>{lt.s('Typical')}</th>
-              <th>{lt.s('Fast')}</th>
-              <th>{lt.s('Expert')}</th>
-              <th>{lt.s('World class')}</th>
-            </tr>
-          </thead>
-          {solveTimeTables(lt.lang).map((t) => {
-            const label = rating.modes[t.mode];
-            return (
-              <tbody key={t.mode}>
-                <tr className="time-mode">
-                  <th colSpan={6}>{label[0].toUpperCase() + label.slice(1)}</th>
-                </tr>
-                {t.rows.map((r) => (
-                  <tr key={r.level}>
-                    <td>
-                      <span className={`level-badge level-${r.level.toLowerCase()}`}>{lt.level(r.level)}</span>
-                    </td>
-                    {/* each time carries its column's name, which a zoomed phone shows beside it (styles.css) */}
-                    <td data-label={lt.s('Slow')}>{r.slow}</td>
-                    <td data-label={lt.s('Typical')}>{r.typical}</td>
-                    <td data-label={lt.s('Fast')}>{r.fast}</td>
-                    <td data-label={lt.s('Expert')}>{r.expert}</td>
-                    <td data-label={lt.s('World class')}>{r.worldClass}</td>
-                  </tr>
-                ))}
-              </tbody>
-            );
-          })}
-        </table>
-        <p className="new-note">
-          {lt.s(
-            'Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.'
-          )}
-        </p>
-      </section>
     </>
   );
 }
@@ -687,10 +643,10 @@ function TechniqueList({
                     +{info.score}
                   </span>
                   <EngineChips tech={tech} />
-                  {lt.kinLine(tech) && <span className="learn-kin">{lt.kinLine(tech)}</span>}
                   <span className="learn-what">
                     <Linked text={doc.what} onTerm={onTerm} lt={lt} />
                   </span>
+                  {lt.kinLine(tech) && <span className="learn-kin">{lt.kinLine(tech)}</span>}
                   {sort !== 'family' && (
                     <span className="learn-freq">{needed ? lt.s('Needed in {freq}', { freq: needed }) : lt.s('Never needed')}</span>
                   )}
@@ -1034,6 +990,16 @@ export function LearnDialog({
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<LearnSort>('family');
   const [open, setOpen] = useState<Set<Tech>>(() => new Set(target.tech ? [target.tech] : []));
+  // A player comparing two techniques can tell their tabs apart. On
+  // close, restore the board title only if the tab still belongs to us.
+  useEffect(() => {
+    const tech = tab === 'techniques' ? Array.from(open)[open.size - 1] : undefined;
+    if (!tech) return;
+    const prior = document.title;
+    const title = `sudokUI | ${t.tech(tech)}`;
+    document.title = title;
+    return () => { if (document.title === title) document.title = prior; };
+  }, [open, tab, t]);
   // ...and how far down each tab was scrolled (the dialog is the scroller)
   const body = useRef<HTMLDivElement>(null);
   const scrolls = useRef<Partial<Record<LearnTab, number>>>({});
@@ -1116,7 +1082,7 @@ export function LearnDialog({
   const tabRow = useTabRow(tabs, tab, switchTab);
   const tabsRule = useTabsInSight(tab);
   return (
-    <Modal
+    <LearnModal
       title={t('Learn')}
       onClose={onClose}
       onEscape={() => {
@@ -1125,6 +1091,7 @@ export function LearnDialog({
         return true;
       }}
       wide
+      icon="🎓"
       className="learn-dialog"
     >
       <TermPeekContext.Provider value={{ ...peekApi, activeAnchor: peek?.anchor, cardId: peekCardId }}>
@@ -1183,6 +1150,6 @@ export function LearnDialog({
         </UnderHub>
       </div>
       </TermPeekContext.Provider>
-    </Modal>
+    </LearnModal>
   );
 }

@@ -63,7 +63,7 @@ test.describe('a part whose file cannot be fetched', () => {
     await open(page);
     // the deploy moved on: this tab's copy of the guide is gone
     await page.route(GUIDE_FILE, (route) => route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' }));
-    await page.locator('footer.app-footer').getByRole('link', { name: 'Techniques' }).click();
+    await page.keyboard.press('KeyL');
     const bar = page.locator('.update-bar');
     await expect(bar).toContainText('A part of sudokUI could not load. Reload to continue; your game is saved.');
     await expect(bar.getByRole('button', { name: 'Reload' })).toBeVisible();
@@ -83,7 +83,7 @@ test.describe('Reload', () => {
     expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(false);
     await playTheCell(page);
     await page.route(GUIDE_FILE, (route) => route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' }));
-    await page.locator('footer.app-footer').getByRole('link', { name: 'Techniques' }).click();
+    await page.keyboard.press('KeyL');
     const reload = page.locator('.update-bar').getByRole('button', { name: 'Reload' });
     await expect(reload).toBeVisible();
     await page.unroute(GUIDE_FILE);
@@ -104,7 +104,7 @@ test.describe('Reload', () => {
     const size = box.width / 9;
     await page.mouse.click(box.x + ((CELL % 9) + 0.5) * size, box.y + (Math.floor(CELL / 9) + 0.5) * size);
     await expect(page.locator('#board-status')).toContainText(`Row 5, column 5: ${SOLUTION[CELL]}`);
-    await page.locator('footer.app-footer').getByRole('link', { name: 'Techniques' }).click();
+    await page.keyboard.press('KeyL');
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 });
@@ -122,12 +122,13 @@ test.describe('offline', () => {
     await expect.poll(() => poodle.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(320);
   });
 
-  test("the footer's Privacy link opens the privacy page, in each language", async ({ page, context }) => {
+  test("the Settings privacy link opens the privacy page, in each language", async ({ page, context }) => {
     await open(page);
     await installed(page);
     const again = await relaunchOffline(context);
     await expect(again.locator('svg.board')).toBeVisible();
-    const link = again.locator('footer.app-footer').getByRole('link', { name: 'Privacy' });
+    await again.locator('.gear').click();
+    const link = again.locator('.project-links').getByRole('link', { name: 'Privacy' });
     // a real address for search engines, opened in place
     await expect(link).toHaveAttribute('href', '/privacy/');
     await link.click();

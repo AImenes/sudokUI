@@ -1,9 +1,10 @@
 /**
  * More of the dashboard (admin.ts), added on 17 November 2026 at the
  * owner's asking: how many solves took help (by kind of game, practice
- * among them), the levels (begun, solved, completion, help, the median
- * time), practice by level, the countries, the app's versions, and the
- * hours and weekdays games begin.
+ * among them), the levels (begun, solved, completion, help), an estimate
+ * of the solve times by level (since 19 December 2026 a table of its own,
+ * apart from the solves counted), practice by level, the countries, the
+ * app's versions, and the hours and weekdays games begin.
  *
  * Only "help used" needed something new from the app: a solve's line now
  * says yes or no (telemetry.ts, HELPED and ALONE in the eighth blob). The
@@ -39,14 +40,30 @@ export const levelsQuery = () =>
     'GROUP BY day, event, band, kind, help ORDER BY day FORMAT JSON'
   ].join(' ');
 
-/** solves per level, help and 15-second step of the time, for the medians */
+/**
+ * The kinds of game whose solves the solve times read: a new game, the
+ * daily and a door. Practice starts part-way, and a share link's game may
+ * be a position link, which its line cannot tell from a puzzle link
+ */
+export const TIMED_KINDS = ['new', 'daily', 'advent'] as const satisfies readonly PlayKind[];
+
+/**
+ * Solves per UTC day, level and 15-second step of the time, for the
+ * estimate of the solve times: only the solves that say no help was used
+ * (Steps opened during play is help in the builds where it ends the time's counting), of TIMED_KINDS. A line carries no
+ * word for whether its time counts (src/state/timing.ts, isTimed), so
+ * this is the nearest the lines allow, and no more than an estimate
+ */
 export const timesQuery = () =>
   [
-    `SELECT blob1 AS band, blob8 AS help, double1 AS bucket, ${N}`,
+    `SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, blob1 AS band, double1 AS bucket, ${N}`,
     `FROM ${DATASET}`,
-    `WHERE timestamp > NOW() - INTERVAL '${MORE_DAYS}' DAY AND index1 = 'completed'`,
-    'GROUP BY band, help, bucket FORMAT JSON'
+    `WHERE timestamp > NOW() - INTERVAL '${MORE_DAYS + 1}' DAY AND index1 = 'completed' AND blob8 = '${ALONE}' AND (${TIMED_KINDS.map((k) => `blob5 = '${k}'`).join(' OR ')})`,
+    'GROUP BY day, band, bucket ORDER BY day FORMAT JSON'
   ].join(' ');
+
+/** the columns of timesQuery's answer the page reads */
+export const TIME_COLUMNS = ['day', 'band', 'bucket'];
 
 /** landings, starts and solves per country */
 export const countriesQuery = () =>
@@ -98,16 +115,29 @@ const noPlays = (): Plays => ({ begun: 0, solved: 0, said: 0, helped: 0 });
 
 export interface LevelRow extends Plays {
   level: Level;
-  /** the median solve time in seconds, of all solves and of those that said no help was used; null without one */
+}
+
+/** a median is shown from this many times, the threshold the owner set on 19 December 2026 for the public daily and door stats; below, the count alone */
+export const MEDIAN_FROM = 10;
+
+/** how many times were read, and their median in seconds: null below MEDIAN_FROM */
+export interface Times {
+  n: number;
   median: number | null;
-  medianAlone: number | null;
+}
+
+/** one level's solve times, an estimate (timesQuery) */
+export interface LevelTimes extends Times {
+  level: Level;
 }
 
 export interface MoreMetrics {
   /** per kind of game, the 7 and the MORE_DAYS days before today; null when the query failed */
   kinds: { kind: PlayKind | ''; week: Plays; month: Plays }[] | null;
-  /** every kind together, per level, MORE_DAYS days */
+  /** every kind together, per level, MORE_DAYS days: every solve, whatever its kind and help */
   levels: LevelRow[] | null;
+  /** the estimate of the solve times per level, the same MORE_DAYS whole days; null when the query failed */
+  times: LevelTimes[] | null;
   /** practice alone, per level, MORE_DAYS days */
   practice: (Plays & { level: Level })[] | null;
   countries: { country: string; landings: number; begun: number; solved: number }[] | null;
@@ -134,16 +164,31 @@ function add(p: Plays, r: MoreRow): void {
   }
 }
 
-/** the middle solve's time in seconds, from counts per 15-second step; null without a solve */
+/**
+ * The middle time in seconds, from counts per 15-second step, by the raw
+ * histogram rule (statsFromHistogram in src/content/dailies.ts, mirrored
+ * here so the page keeps one rule whatever the public stats show): the
+ * step the middle one sits in, (count + 1) / 2 counted from the quickest,
+ * at its midpoint, rounded to a second. Null without a time
+ */
 export function medianSeconds(steps: Map<number, number>): number | null {
-  const total = [...steps.values()].reduce((a, b) => a + b, 0);
+  const total = [...steps.values()].reduce((a, b) => a + (b > 0 ? b : 0), 0);
   if (total <= 0) return null;
+  const half = (total + 1) / 2;
   let seen = 0;
   for (const bucket of [...steps.keys()].sort((a, b) => a - b)) {
-    seen += steps.get(bucket)!;
-    if (seen * 2 >= total) return bucket * BUCKET_SECONDS;
+    const n = steps.get(bucket)!;
+    if (n <= 0) continue;
+    seen += n;
+    if (seen >= half) return Math.round(bucket * BUCKET_SECONDS + BUCKET_SECONDS / 2);
   }
   return null;
+}
+
+/** the count of the times and their median, the median only from MEDIAN_FROM: below it the page shows the count alone */
+export function timesOf(steps: Map<number, number>): Times {
+  const n = [...steps.values()].reduce((a, b) => a + (b > 0 ? b : 0), 0);
+  return { n, median: n >= MEDIAN_FROM ? medianSeconds(steps) : null };
 }
 
 /** the tables' numbers from the five answers' rows; a null answer leaves its tables null */
@@ -161,6 +206,7 @@ export function moreOf(
 
   let kinds: MoreMetrics['kinds'] = null;
   let levels: MoreMetrics['levels'] = null;
+  let times: MoreMetrics['times'] = null;
   let practice: MoreMetrics['practice'] = null;
   if (levelRows) {
     const byKind = new Map<string, { week: Plays; month: Plays }>([...PLAY_KINDS, ''].map((k) => [k, { week: noPlays(), month: noPlays() }]));
@@ -179,21 +225,20 @@ export function moreOf(
       if (p) add(p, r);
     }
     kinds = [...byKind].map(([kind, v]) => ({ kind: kind as PlayKind | '', ...v }));
-    const steps = (help: (h: string) => boolean, level: string) => {
-      const m = new Map<number, number>();
-      for (const r of timeRows ?? []) {
-        const b = Number(r.bucket);
-        if (r.band === level && help(r.help) && Number.isInteger(b) && b >= 0 && b <= BUCKET_MAX) m.set(b, (m.get(b) ?? 0) + r.n);
-      }
-      return m;
-    };
-    levels = LEVELS.map((level) => ({
-      level,
-      ...byLevel.get(level)!,
-      median: timeRows ? medianSeconds(steps(() => true, level)) : null,
-      medianAlone: timeRows ? medianSeconds(steps((h) => h === ALONE, level)) : null
-    }));
+    levels = LEVELS.map((level) => ({ level, ...byLevel.get(level)! }));
     practice = LEVELS.map((level) => ({ level, ...practiceBy.get(level)! }));
+  }
+  if (timeRows) {
+    const steps = new Map<string, Map<number, number>>(LEVELS.map((l) => [l, new Map()]));
+    for (const r of timeRows) {
+      const day = r.day.slice(0, 10);
+      // the same whole UTC days as Solved: today's are still coming in
+      if (day >= today || day < monthFrom) continue;
+      const m = steps.get(r.band);
+      const b = Number(r.bucket);
+      if (m && Number.isInteger(b) && b >= 0 && b <= BUCKET_MAX && r.n > 0) m.set(b, (m.get(b) ?? 0) + r.n);
+    }
+    times = LEVELS.map((level) => ({ level, ...timesOf(steps.get(level)!) }));
   }
 
   let countries: MoreMetrics['countries'] = null;
@@ -242,7 +287,7 @@ export function moreOf(
       (byDayHour[at.toISOString().slice(0, 10)] ??= Array.from({ length: 24 }, () => 0))[at.getUTCHours()] += r.n;
     }
   }
-  return { kinds, levels, practice, countries, countryCount, versions, hours, weekdays, byDayHour };
+  return { kinds, levels, times, practice, countries, countryCount, versions, hours, weekdays, byDayHour };
 }
 
 // ---- the tables ---------------------------------------------------------------------
@@ -274,10 +319,11 @@ const table = (head: string[], rows: string[], cueAs = head.length, inBox = fals
 const tr = (cells: (string | number)[]) => `      <tr>${cells.map((c) => `<td>${typeof c === 'number' ? num(c) : esc(c)}</td>`).join('')}</tr>`;
 const helpCells = (p: Plays) => [p.said, p.helped, share(p.helped, p.said)];
 
-/** the six tables, each a block the page puts where its subject is (admin.ts, renderAdmin) */
+/** the seven tables, each a block the page puts where its subject is (admin.ts, renderAdmin) */
 export interface MoreBlocks {
   help: Block;
   levels: Block;
+  times: Block;
   practice: Block;
   countries: Block;
   versions: Block;
@@ -313,15 +359,33 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
     ? {
         title: `By level, last ${MORE_DAYS} days`,
         body: table(
-          ['Level', 'Begun', 'Solved', 'Completion', 'With help', 'Median time', 'Median time, no help'],
-          m.levels.map((l) => tr([l.level, l.begun, l.solved, share(l.solved, l.begun), share(l.helped, l.said), clock(l.median), clock(l.medianAlone)]))
+          ['Level', 'Begun', 'Solved', 'Completion', 'With help'],
+          m.levels.map((l) => tr([l.level, l.begun, l.solved, share(l.solved, l.begun), share(l.helped, l.said)]))
         ),
-        note: 'Every kind of game together, whole UTC days before today; the median times take in today&rsquo;s solves too.',
+        note: 'Every kind of game together, whole UTC days before today. Solved is every solve; the times are an estimate of their own, below.',
         about:
-          'Every kind of game together. With help is of the solves that say. A time is the middle solve&rsquo;s, in 15-second steps, today&rsquo;s solves included; the clock stops while the app is hidden or paused.',
-        aboutTitle: 'How levels and times are counted'
+          'Every kind of game together. Solved counts every solve, whatever its kind and whatever help was used: the total of completions. With help is of the solves that say. The solve times are not read from these rows: they are an estimate, in the table below, from part of them.',
+        aboutTitle: 'How levels are counted'
       }
     : down(`By level, last ${MORE_DAYS} days`);
+
+  const timesTitle = `Solve times by level, last ${MORE_DAYS} days: an estimate`;
+  const times: Block = m.times
+    ? {
+        title: timesTitle,
+        body: table(
+          ['Level', 'Solves read', 'Median time'],
+          m.times.map((t) => tr([t.level, t.n, clock(t.median)]))
+        ),
+        note: `An estimate, not the players&rsquo; timed records: the solves with no help of a new game, the daily and the doors, whole UTC days before today. A median from ${MEDIAN_FROM} solves; below, the count alone.`,
+        about: [
+          `A solve&rsquo;s line says nothing of whether its time counts (in the app a time counts unless the game started part-way or the solution was handed over), so these figures are read from what a line does say, and are an estimate. Read: the solves that say no help was used, of the kinds New, Daily and Advent calendar, over the same whole UTC days as Solved above. Left out: every solve with help (a Steps jump and a Check proof that plays steps are help, and so, in the builds where opening Steps ends the time&rsquo;s counting, is Steps opened during play: a solve whose solution was handed over is out wherever its line says so), practice, a share link&rsquo;s games (a position link cannot be told from a puzzle link), and a line that says no kind or nothing of help (builds before 17 November 2026).`,
+          `What may still be in: a puzzle imported or typed with entries already on it, which starts part-way and whose time does not count, but whose line says New; a Restart&rsquo;s new go at a puzzle already seen, which counts in the app too but is quicker for it; and lines from earlier builds, where opening Steps during play without a jump was not help, so a solve that saw the whole route there may say no help. Solves read is how many solves the median is taken over.`,
+          `The raw median uses the midpoint of the 15-second bucket containing the middle solve. Below ${MEDIAN_FROM} solves it shows as — beside the count, so no one player&rsquo;s time can be read off the page. The clock stops while the app is hidden or paused; a time of two hours or more shows as 2:00:00+.`
+        ],
+        aboutTitle: 'What the solve times read'
+      }
+    : down(timesTitle);
 
   const practice: Block = m.practice
     ? {
@@ -368,13 +432,13 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
         }
       : down(`When games begin, last ${HOUR_DAYS} days`);
 
-  return { help, levels, practice, countries, versions, hours };
+  return { help, levels, times, practice, countries, versions, hours };
 }
 
-/** the six tables in the open, one after another, as HTML */
+/** the seven tables in the open, one after another, as HTML */
 export function moreSection(m: MoreMetrics): string {
   const b = moreBlocks(m);
-  return [b.help, b.levels, b.practice, b.countries, b.versions, b.hours].map(block).join('\n');
+  return [b.help, b.levels, b.times, b.practice, b.countries, b.versions, b.hours].map(block).join('\n');
 }
 
 /** what the section needs of the admin's environment */
@@ -400,7 +464,7 @@ export async function moreFor(env: MoreEnv, now: Date, doFetch: typeof fetch, ap
   };
   const [levels, times, countries, versions, hours] = await Promise.all([
     ask(levelsQuery(), ['day', 'event', 'band', 'kind', 'help']),
-    ask(timesQuery(), ['band', 'help', 'bucket']),
+    ask(timesQuery(), TIME_COLUMNS),
     ask(countriesQuery(), ['country', 'event']),
     ask(versionsQuery(), ['version', 'source']),
     ask(hoursQuery(), ['hour'])

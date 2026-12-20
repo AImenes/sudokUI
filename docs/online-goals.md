@@ -20,7 +20,8 @@ before each phase ships.
 ## The one-paragraph version
 
 Build three things, in this order: path-based share URLs that unfurl with a
-proper preview, a shared daily with anonymous global stats and a
+proper preview, a shared daily with anonymous global stats (a count, and
+from ten times a rounded typical time; never a time) and a
 spoiler-free share line, and ID-less telemetry to Workers Analytics Engine
 so the first two can be measured. Most of the reach comes from the daily
 plus share loop and from fixing link previews, and very little of it needs
@@ -102,11 +103,15 @@ Facts a prompt can rely on, with the files that hold them:
   (`src/content/learnPages.ts`), on purpose: fragments are never fetched,
   so a crawler following eighty pages of puzzle links costs no Worker
   invocations.
-- **"Faster than N%" is modelled, not measured.** `src/content/solveTimes.ts`
-  holds a hand-set median per band and one log-normal spread, calibrated
-  to published online-solver figures and championship times. The share
-  text already carries this percentile. Crowd data can replace the model
-  band by band once there is enough of it.
+- **No estimated comparisons.** Until 2.0.0 a hand-set model
+  (`src/content/solveTimes.ts`: a median per band, one log-normal spread)
+  gave every solve a "faster than N%" and a word from Slow to World class,
+  on the win screen, in the share text and as a table on Learn and
+  `/sudoku-difficulty-rating/`. The owner retired all three in December
+  2026: the estimates were too far off, and a Steps jump to the last step
+  earned "World class, 99.9%". What a player is compared with now is
+  measured: the daily's and the door's own results, from unassisted
+  solves. Whether a time counts at all is one rule, `src/state/timing.ts`.
 - **The service worker answers only the app's own addresses with the
   shell.** `vite.config.ts` allows navigation fallback for `APP_NAVIGATION`
   (`src/content/home.ts`: `/`, `/nb/`, `/es/` and the share addresses) and
@@ -156,8 +161,8 @@ recommended a v1 of three. Where each one stands, in the research's order:
 | 2 | Path-based share links with OG previews (`/p/…`, `/daily/…`) | **Built** (phase 1), with the "challenge a friend" time (`?vs=`) from the research's note h | `src/content/share.ts`, `worker/index.ts`, `public/og/` |
 | 3 | ID-less telemetry to WAE, opt-in offline counter, private `/admin` | **Built** (phase 3). Two lines per game while online, nothing stored by default; the opt-in keeps offline lines; landings counted from the share route and, since November 2026, the home pages; the dashboard reads WAE; the secrets and Access are hand steps | `src/state/telemetry.ts`, `worker/telemetry.ts`, `worker/admin.ts`, `src/content/privacy.ts` |
 | 4 | Daily archive pages | **Not built.** Phase 4, after data. `/daily/<date>` today is the app with a preview, `noindex`, not an indexable page | — |
-| 5 | Crowd-calibrated solve times per band | **Not built.** Phase 4. The daily results that would feed it are being collected from the first accepted result on | `src/content/solveTimes.ts` keeps the model |
-| 6 | Anonymous daily leaderboard | **Not built**, by decision: the place (below twenty times) or the percentile on the win screen and in the share line carries the competitive pull | — |
+| 5 | Crowd-calibrated solve times per band | **Not built.** Phase 4. The daily results that would feed it are being collected from the first accepted result on. The estimated model was retired in 2.0.0; see "Crowd-calibrated solve times" below before publishing anything | — |
+| 6 | Anonymous daily leaderboard | **Not built**, by decision, and since December 2026 no place or percentile either: the times stay on the server, and the win screen and the share line say only the count and, from ten times, a rounded typical time ("Daily privacy" below) | — |
 | 7 | Sync code | **Not built**, not planned | — |
 | 8 | Indexable page per generated puzzle | **Will not be built** (scaled-content risk) | — |
 
@@ -266,20 +271,57 @@ every page view would burn the whole daily read budget and, since
 
 **Endpoints**, all JSON, all cacheable:
 
-- `GET /api/daily/:n/stats`: count, median, histogram. Edge-cached 60 s
-  through the Cache API.
-- `POST /api/daily/:n/result`: validated, two D1 writes.
+- `GET /api/daily/:n/summary`: `{no, count, median}`, the count of
+  unassisted times and, from ten of them, the published rounded typical time
+  (`null` below ten). Edge-cached 60 s through the Cache API.
+- `POST /api/daily/:n/send`: validated, two D1 writes; answers
+  `{ok, accepted, stats}` with the same summary, a repeat as much as a
+  first send.
+- `GET /api/daily/:n/stats` and `POST /api/daily/:n/result`, the routes of
+  builds before December 2026: the first answers 410; the second checks
+  and counts the time but answers `{ok, accepted}` without statistics
+  (such a build keeps the time and sends it again, a repeat, until it is
+  updated). See "Daily privacy" below.
+
+**Daily privacy** (December 2026). The histogram and every time stay on
+the server, at any count: no answer carries buckets, a place, a tie or a
+share beaten. Below ten unassisted times an answer says the count alone.
+From ten, the API field `median` carries the **typical time**, a trimmed
+mean. `publishedMedian` removes the fastest and slowest 30% (rounded
+down on each side) and averages the remaining 15-second bucket midpoints.
+`coarseMedian` rounds that to five minutes for fewer than 30 submissions,
+then to one minute under 20 minutes and to five minutes above that.
+This limits the effect of a single time. It gives no fixed privacy
+guarantee against fabricated submissions. The server reads the estimate
+from the day's snapshot, one row of `daily_snapshot`
+(migrations/0004_daily_snapshot.sql) with only the count it was taken at
+and the rounded typical time it published. The snapshot is taken afresh when
+the unassisted count reaches the published count plus ten (a new day at
+10, 20, 30; a day that already had 13 takes its first at the next
+request, once, and its next at 23), from the histogram as it then
+stands, never from an order of arrival (the results keep none worth the
+name: no rowid, and a day of arrival rounded to midnight). So two
+answers either side of one new time differ by the count alone. No final
+estimate at the day's close: it would publish fewer than ten new times
+apart from the last snapshot. The app keeps the answers in its save under
+`summaries` (src/state/dailyStats.ts, version 2) and drops the
+statistics with histograms an older build kept: an older build still
+open in another tab reads that save and finds no `stats` it would take
+for its own. The one page that shows more is the owner's private admin
+page (worker/admin.ts): it reads the histogram and shows each advent
+door's count and, from ten times, its raw bucket median. The privacy
+page explains both measures.
 
 **Server checks**, all under a millisecond: the final grid equals the
 published solution, elapsed time is at least a floor (for example 0.4 s per
 empty cell), the hint count matches the unassisted flag, one submission
 per token, rate limit per IP in memory without storing the IP. Full
 logical replay is not worth it; a cheater can solve elsewhere and replay
-plausible timings, and no cheap scheme stops that. The headline is the
-median and the percentile, which a few cheats cannot move.
+plausible timings, and no cheap scheme stops that. The published figure is an estimate.
 
-**The win screen** gains an optional, lazy-loaded panel: "4,212 solved
-today, median 9:12, you were faster than 71%". Offline it says "available
+**The win screen** gains an optional, lazy-loaded panel: "Solved
+unassisted by 4,212 so far, typical time about 9 min" (below ten times, the
+count alone; no place or percentile since December 2026). Offline it says "available
 when online" and the submission is retried on the next open.
 
 **The share line** is text plus a path URL, never an emoji grid that leaks
@@ -336,13 +378,8 @@ Built, October 2026, with these decisions:
   says so. The day's own solve is kept on the device (31 days at most) so
   the Share dialog can offer its share line again after the win screen
   has closed.
-- **The place before the percentile.** Below twenty times for a day, the
-  win screen and the share line give the player's place ("2nd fastest of
-  5 today", "tied for", "the only time sent"); from twenty up, the
-  percentile as before (`src/content/dailies.ts`, `standingOf`; the words
-  in `src/content/dailyLine.ts`). The server keeps times in 15-second
-  steps, so two times in one step are a tie. "Today" only for today's
-  daily; another day's says "so far".
+- **Public times.** Since 2.0 the results and Share panels show the
+  count and, from ten submissions, the typical time described above.
 - **Unassisted solves only.** A time counts only when nothing from the
   Assist box was used (hint, Check, Steps, Scan, chain trainer, auto
   candidates, Fill): an assisted time measures the help, not the player,
@@ -767,7 +804,8 @@ Christmas, November 2026 (the owner's decisions of 12 November;
 - **The dashboard** ends with a Christmas section for the advent calendar
   in season: each door's games begun and completed (the door rides on its
   play lines as a seventh blob), its completion rate, its unassisted
-  times and their median from D1's histogram, and the landings on the
+  times and their median from D1's histogram (from 10 times; below, the
+  count alone), and the landings on the
   doors' addresses (`advent` in the source slot) and on the calendar's
   public page (`calendar`), by referrer word. Before
   1 December it says when the calendar opens, and the doors' games show
@@ -797,11 +835,22 @@ Christmas, November 2026 (the owner's decisions of 12 November;
   are the cleanest sample (same puzzle, known band), roll them up weekly
   into a `band_calibration (band, week, n, median_s)` table, and publish
   "median human time per band, n = …" on `/sudoku-difficulty-rating/`.
-  Then let the measured median replace the hand-set one in
-  `src/content/solveTimes.ts` band by band, with the model kept as the
-  fallback where n is small. This is the most distinctive thing the data
-  can produce for the HoDoKu and enjoysudoku audience; its value is
-  credibility and forum discussion more than traffic.
+  There is no model to fall back on (retired in 2.0.0): where n is small,
+  say nothing. This is the most distinctive thing the data can produce for
+  the HoDoKu and enjoysudoku audience; its value is credibility and forum
+  discussion more than traffic. Before publishing (the Steps handoff of
+  19 December 2026):
+  - Start with the question the data can answer. Anonymous completions
+    describe *solves*, and one person may solve many puzzles: say "compared
+    with N eligible completions", with the date window, the rating band and
+    the exclusions, and withhold a comparison for a thin sample.
+  - The `completed` event carries a band, the kind of game, the help flag
+    and a 15-second bucket capped at two hours. It cannot tell a clean run
+    with Auto candidates from a Steps jump by the help flag alone, and has
+    no paper solving and no exact score: no pooled figures per candidate
+    mode, per sub-band, or for a 99.9th percentile.
+  - Review repeat plays, starts never finished, assists, sampling and the
+    cap first, and keep the privacy choices as they are.
 - **A launch moment.** A Show HN or enjoysudoku post built around that
   data, once the daily and the previews are live.
 - **An RSS or Atom feed of dailies.** One static file; forum regulars use
@@ -963,9 +1012,27 @@ versions and hours among the closed tables at the end):
 - **Help used in solved games**, by kind of game (practice among them),
   over the 7 and the 30 whole UTC days before today. Only solves from
   builds that say are counted, so the first days hold few.
-- **By level**, 30 days: begun, solved, completion, the share with help,
-  and the median time of all solves and of those without help (the middle
-  solve, in 15-second steps).
+- **By level**, 30 days: begun, solved (every solve, whatever its kind
+  and help: the total of completions), completion and the share with help.
+- **Solve times by level**, 30 days, labelled an estimate and kept apart
+  from the solves counted (since 19 December 2026; before, the levels'
+  table carried a median of all solves and one of those without help,
+  over a rolling 30 days with today's solves, at the lower edge of the
+  middle step). A solve's line says nothing of whether its time counts in
+  the app (`src/state/timing.ts`, `isTimed`), so the times read the
+  nearest the lines allow: the solves that say no help was used (a Steps
+  jump and a Check proof that plays steps are help, and so is Steps
+  opened during play in the builds where it ends the time's counting), of a new game, the daily and the doors, over
+  the same whole UTC days as Solved. A puzzle imported or typed with
+  entries on it (its line says new), a Restart's new go, and lines from
+  earlier builds (where opening Steps without a jump said no help) may
+  still be in. Each
+  level shows how many solves were read and their median by the raw
+  histogram rule (the middle one's 15-second step, `(count + 1) / 2` from
+  the quickest, at its midpoint), only from 10 solves, the threshold the
+  owner set for the public daily and door stats: below, the count beside
+  a dash. No new telemetry: the same
+  lines, read differently.
 - **Practice by level**, 30 days. Which technique was practised is not
   sent, only the puzzle's level.
 - **Countries**, 30 days: the fifteen with the most games begun and

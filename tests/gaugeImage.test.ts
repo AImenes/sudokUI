@@ -1,33 +1,21 @@
-/**
- * The rating gauge as a picture for a video's thumbnail (src/ui/gaugeImage.ts),
- * saved from the Import dialog: the app's gauge, its five arcs in the app's
- * geometry and colours, the needle standing where the top bar's gauge
- * stands for the level and the score (dialAngle), under it the level and
- * the score as the Import dialog's line says them in each language, with
- * the line's mark where it has one, and, smaller, sudokui.app unless the
- * tick is off (22: the owner asked for it very small, then a little
- * bigger once the tick could leave it out, then bigger again; about three
- * eighths of the level line, smaller than the line at its smallest, and
- * nothing of it cut off, for every level, the mark and all three
- * languages); nothing else (no technique, no step, no puzzle); a
- * transparent ground, an outline that holds it on any ground, and a size
- * that stays sharp at half a 1280 by 720 thumbnail. Nothing a canvas would
- * refuse to export: no link, no image, no foreign object, nothing fetched.
- */
+/** The exported PNG shares its dial with the checker and uses the same
+ * rating scale as the header. Check that it is legible, self-contained,
+ * transparent and never includes the puzzle or information about it. */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { gaugeSvg, gaugeFileName, lineSize, ARC_COLOURS, GAUGE_WIDTH, GAUGE_SCALE, LINE_SIZE, SITE_SIZE, INK, LIGHT, type GaugePicture } from '../src/ui/gaugeImage';
+import { dialSvg, gaugeSvg, gaugeFileName, lineSize, ARC_COLOURS, GAUGE_WIDTH, GAUGE_SCALE, LINE_SIZE, SITE_SIZE, INK, LIGHT, type GaugePicture } from '../src/ui/gaugeImage';
 import { dialAngle, arcRange, DIAL, SEG, GAP } from '../src/ui/RatingGauge';
 import { svgSize } from '../src/content/boardImage';
 import { LEVELS, LEVEL_MAX_SCORE, TECHS, type Level } from '../src/engine/ratings';
 import { makeTranslator, type Translator } from '../src/content/i18n';
 import app from '../src/content/locales/app.nb';
 import appEs from '../src/content/locales/app.es';
+import appDe from '../src/content/locales/app.de';
+import appFr from '../src/content/locales/app.fr';
 import { techNames as nbNames } from '../src/content/locales/names.nb';
 import { techNames as esNames } from '../src/content/locales/names.es';
 import { withoutTags } from './htmlText';
 
-const T: Record<'en' | 'nb' | 'es', Translator> = { en: makeTranslator('en'), nb: makeTranslator('nb', app), es: makeTranslator('es', appEs) };
+const T: Record<'en' | 'nb' | 'es' | 'de' | 'fr', Translator> = { en: makeTranslator('en'), nb: makeTranslator('nb', app), es: makeTranslator('es', appEs), de: makeTranslator('de', appDe), fr: makeTranslator('fr', appFr) };
 /** the line as the Import dialog says it (Dialogs.tsx, ImportDialog) */
 const lineOf = (t: Translator, level: Level, score: number) => t('{level} · HoDoKu {score}', { level: t.level(level), score });
 const picture = (over: Partial<GaugePicture> = {}): GaugePicture => ({ level: 'Hard', score: 773, line: 'Hard · HoDoKu 773', site: true, ...over });
@@ -50,21 +38,29 @@ describe('the picture of the rating gauge', () => {
         expect(angle).toBeGreaterThanOrEqual(lo - 0.01);
         expect(angle).toBeLessThanOrEqual(hi + 0.01);
         // its outline turns with it, and nothing in the picture moves: no animation, no transition
-        expect(svg.match(new RegExp(`rotate\\(${angle} `, 'g'))).toHaveLength(2);
+        expect(svg.match(new RegExp(`rotate\\(${angle} `, 'g'))).toHaveLength(3);
         expect(svg).not.toMatch(/<animate|transition|@keyframes/);
       }
     }
   });
 
-  it('draws the app’s dial: its five arcs in their order and the light themes’ colours, the needle and the hub, scaled', () => {
+  it('draws the app’s dial: the checker’s ticks, arcs, tapered needle and ringed hub', () => {
     const svg = gaugeSvg(picture());
     const arcs = [...svg.matchAll(/<path class="arc level-(\w+)" d="([^"]+)" fill="(#[0-9a-f]{6})"\/>/g)];
     expect(arcs.map((m) => m[1])).toEqual(LEVELS.map((l) => l.toLowerCase()));
     expect(arcs.map((m) => m[3])).toEqual(LEVELS.map((l) => ARC_COLOURS[l]));
-    // the colours are the app's own: the light themes' arcs in styles.css
-    const css = readFileSync('src/ui/styles.css', 'utf8');
-    for (const level of LEVELS) expect(css, level).toContain(`.gauge-arc.level-${level.toLowerCase()} { color: ${ARC_COLOURS[level]}; }`);
-    // each arc spans its level's sixth of the half circle, less the gaps, at the app's radius and band, six times as large
+    // Compare the actual paths, including the taper and both tick lengths.
+    const checker = dialSvg('Hard', 773);
+    const paths = (markup: string) => [...markup.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
+    const shown = paths(checker);
+    expect(shown).toHaveLength(LEVELS.length + 4);
+    expect(shown[0].match(/M/g)).toHaveLength(11);
+    expect(shown[1].match(/M/g)).toHaveLength(30);
+    expect(paths(svg.slice(svg.indexOf('</g>')))).toEqual(shown);
+    expect(needleAngle(svg)).toBe(needleAngle(checker));
+    for (const [, name, path, colour] of arcs) {
+      expect(checker).toContain(`class="arc level-${name}" d="${path}" fill="${colour}"`);
+    }
     const k = 6;
     const cx = GAUGE_WIDTH / 2;
     for (const [i, m] of arcs.entries()) {
@@ -78,9 +74,11 @@ describe('the picture of the rating gauge', () => {
       expect(x0).toBeCloseTo(cx + radius * Math.cos(t), 1);
       expect(y0).toBeLessThan(Number(/cy="([\d.]+)"/.exec(svg)![1]));
     }
-    expect(svg).toContain(`stroke="${LIGHT}" stroke-width="${DIAL.needleWidth * k}" stroke-linecap="round"`);
+    expect(svg).toContain(`stroke="${LIGHT}" stroke-width="6" stroke-linecap="round"`);
     expect(svg).toMatch(new RegExp(`<line class="needle" x1="${cx}" y1="[\\d.]+" x2="${cx - DIAL.needle * k}"`));
     expect(svg).toContain(`r="${DIAL.hub * k}" fill="${LIGHT}"`);
+    expect(svg).toContain(`r="17" fill="${INK}"`);
+    expect(svg).toContain(`r="7" fill="${LIGHT}"`);
   });
 
   it('prints the level and the score as the Import dialog’s line says them, in each language, and the mark where the line has it', () => {
@@ -112,16 +110,13 @@ describe('the picture of the rating gauge', () => {
       for (const level of LEVELS) {
         const line = lineOf(t, level, level === 'Extreme' ? 4000 : 1800);
         const svg = gaugeSvg(picture({ level, line, mark: true }));
-        // large even for the longest words (Urettferdig · HoDoKu 1800*): over half its full size, three times the site's name
+        // large even for the longest words (Urettferdig · HoDoKu 1800*): over half its full size
         expect(size(svg), `${lang} ${line}`).toBeGreaterThanOrEqual(36);
         expect(size(svg)).toBe(lineSize(line, true));
       }
-    // the site's name: 22 (the owner: "increase the text size of sudokui.app
-    // in the png"; it was 16, and 12 before that), about three eighths of
-    // the line's full size, and under two thirds of the line's size in
-    // every language and level, the mark too
-    expect(SITE_SIZE).toBe(22);
-    expect(SITE_SIZE / LINE_SIZE).toBeCloseTo(0.37, 1);
+    // At a 320px display width the optional address is 15px tall.
+    expect(SITE_SIZE).toBe(30);
+    expect(SITE_SIZE / LINE_SIZE).toBe(0.5);
     let smallest = LINE_SIZE;
     for (const [, t] of Object.entries(T))
       for (const level of LEVELS)
@@ -131,7 +126,7 @@ describe('the picture of the rating gauge', () => {
           expect(site).toEqual([SITE_SIZE, SITE_SIZE]);
           smallest = Math.min(smallest, size(svg));
         }
-    expect(SITE_SIZE).toBeLessThan((smallest * 2) / 3);
+    expect(SITE_SIZE).toBeLessThan(smallest);
   });
 
   it('cuts nothing off: the line naming sudokui.app sits under the level line with room to spare, its descenders inside the picture, for every level, the mark and each language', () => {
@@ -186,8 +181,8 @@ describe('the picture of the rating gauge', () => {
     expect(Number(outline[1])).toBeLessThan(1);
     expect(svg.indexOf('<g class="outline"')).toBeLessThan(svg.indexOf('<path class="arc'));
     const group = svg.slice(svg.indexOf('<g class="outline"'), svg.indexOf('</g>'));
-    expect(group.match(/<path /g)).toHaveLength(LEVELS.length);
-    expect(group).toContain('<line ');
+    expect(group.match(/<path /g)).toHaveLength(LEVELS.length + 4);
+    expect(group).toContain('transform="rotate(');
     expect(group).toContain('<circle ');
     // each word twice: dark and stroked first, then light on it
     const words = [...svg.matchAll(/<text [^>]*>/g)].map((m) => m[0]);

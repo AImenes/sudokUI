@@ -161,7 +161,6 @@ for (const [lang, loc] of LOCALES) {
         faithful(p.title, loc.rating.points[i].title, `rating.points[${i}].title`);
         faithful(p.text, loc.rating.points[i].text, `rating.points[${i}].text`);
       });
-      faithful(EN.rating.solveTimeNote, loc.rating.solveTimeNote, 'rating.solveTimeNote');
       const m = loc.method;
       for (const k of ['name', 'h1', 'lead'] as const) faithful(EN.method[k], m[k], `method.${k}`);
       expect(m.title.length, 'method.title').toBeLessThanOrEqual(60);

@@ -45,6 +45,8 @@ describe('the web manifest', () => {
     for (const icon of WEB_MANIFEST.icons) expect(pngSize(`public/${icon.src}`)).toBe(icon.sizes);
     // the web icons keep their see-through rounded corners; the maskable one is opaque edge to edge
     expect(opaque(`public/icon-512.png`).corner).toBe(false);
+    expect(pngSize('public/apple-touch-icon.png')).toBe('180x180');
+    expect(opaque('public/apple-touch-icon.png').all).toBe(true);
     expect(opaque(`public/${MASKABLE_ICON}`).all).toBe(true);
   });
 
@@ -56,8 +58,8 @@ describe('the web manifest', () => {
     for (let y = 0; y < png.height; y++) {
       for (let x = 0; x < png.width; x++) {
         const i = (y * png.width + x) * 4;
-        // the mark is white or nearly; the gradient behind it never is
-        const mark = png.data[i] > 0xb0 && png.data[i + 1] > 0xb0 && png.data[i + 2] > 0xe8;
+        // Compare with the corner colour to include the anti-aliased edge of the ivory mark.
+        const mark = png.data[i] !== png.data[0] || png.data[i + 1] !== png.data[1] || png.data[i + 2] !== png.data[2];
         const r = Math.hypot(x + 0.5 - mid, y + 0.5 - mid) / png.width;
         if (mark && r > 0.4) outside++;
         if (mark && r <= 0.4) markInside++;

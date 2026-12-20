@@ -1,70 +1,44 @@
-/**
- * Nutella, the resident black poodle — an optional companion sitting beneath
- * the board (Settings → Look). She can be dragged back and forth along
- * the board's bottom edge (mouse or touch) for restless thinking moments;
- * a small bubble points that out every time she is switched on.
- * Purely decorative, hidden from screen readers; artwork in public/poodle.png.
- */
-import { useEffect, useRef, useState } from 'react';
-import { useSettings } from '../state/settings';
+import React, { useEffect, useState } from 'react';
 import { useT } from '../content/i18n';
 
-// The tip shows once per ACTIVATION of the setting, not per mount: the
-// component also remounts on pause/resume, which should stay silent. The
-// flag arms when the setting turns off, so the next appearance re-tips.
-let tipArmed = true;
-useSettings.subscribe((s) => {
-  if (!s.showPoodle) tipArmed = true;
-});
-
-export function Poodle() {
-  // horizontal offset from her home at the board's right edge (always ≤ 0)
-  const [x, setX] = useState(0);
-  const [tip, setTip] = useState(false);
-  const wrap = useRef<HTMLSpanElement>(null);
-  const drag = useRef<{ pointerX: number; baseX: number } | null>(null);
+/** The real range control puts its thumb and Nutella at the same fraction
+ * of the board width. Drag, tap anywhere in her row or use the arrow keys.
+ * Hiding the row during pause keeps her place and avoids repeating the tip. */
+export function Poodle({ paused }: { paused: boolean }) {
   const t = useT();
+  const [position, setPosition] = useState(100);
+  const [tip, setTip] = useState(true);
 
   useEffect(() => {
-    if (!tipArmed) return;
-    tipArmed = false;
-    setTip(true);
-    const t = setTimeout(() => setTip(false), 3500);
-    return () => clearTimeout(t);
-  }, []);
-
-  const clamp = (v: number) => {
-    const row = wrap.current?.parentElement;
-    const min = row ? -(row.clientWidth - (wrap.current?.clientWidth ?? 88) - 14) : 0;
-    return Math.min(0, Math.max(min, v));
-  };
+    if (!tip || paused) return;
+    const timeout = window.setTimeout(() => setTip(false), 3500);
+    return () => window.clearTimeout(timeout);
+  }, [tip, paused]);
 
   return (
-    <span
-      ref={wrap}
-      className="poodle-wrap"
-      style={{ transform: `translateX(${x}px)` }}
-      aria-hidden="true"
-    >
-      {tip && <span className="poodle-tip">{t('drag me')} 🐾</span>}
+    <div className="poodle-wrap" hidden={paused}>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={position}
+        aria-label={t('Nutella the poodle')}
+        onChange={e => {
+          setTip(false);
+          setPosition(e.currentTarget.valueAsNumber);
+        }}
+        onPointerDown={() => setTip(false)}
+      />
       <img
         className="poodle"
         src="/poodle.png"
-        width="88"
         alt=""
+        width="88"
+        height="88"
         draggable={false}
-        onPointerDown={(e) => {
-          setTip(false);
-          drag.current = { pointerX: e.clientX, baseX: x };
-          (e.target as Element).setPointerCapture?.(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          if (!drag.current) return;
-          setX(clamp(drag.current.baseX + (e.clientX - drag.current.pointerX)));
-        }}
-        onPointerUp={() => (drag.current = null)}
-        onPointerCancel={() => (drag.current = null)}
+        style={{ left: `${position}%`, transform: `translateX(-${position}%)` }}
       />
-    </span>
+      {tip && <span className="poodle-tip" aria-hidden="true">{t('drag me')} 🐾</span>}
+    </div>
   );
 }

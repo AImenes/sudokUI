@@ -1,12 +1,14 @@
 // The control panel: mode switcher (digit/corner/centre/colour), number pad
 // (doubles as the colour palette in colour mode), undo/redo/erase and the
 // candidate tools (hint, check, auto candidates, fill, convert).
+import { controlArt } from './controlArt';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT, msg, Translator } from '../content/i18n';
 import { textOf, SwapIcon, EyeIcon, GatherIcon, MODES } from './buttonHelp';
 import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../state/gameStore';
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
+import { stepsWarns } from '../state/timing';
 import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
@@ -39,26 +41,21 @@ function eraseTitle(t: Translator, mode: EntryMode, auto: boolean): string {
  *  (fillCandidates), true whatever the "Keep candidates" setting */
 const FILL_UNDER_AUTO_TITLE = msg('Auto candidates are on: every empty cell already shows its candidates, so there is nothing to fill.');
 
-/**
- * The Assist box folded into one row, on a phone held upright, as left on
- * this device: folded, the buttons under the box (New, Import, Share ...)
- * come into view without scrolling. Storage that cannot be read leaves the
- * box open, as it is the first time.
- */
+// Preserve both manual choices, even when a later board would fit.
 const FOLD_KEY = 'sudokui-assist-folded';
-function readFolded(): boolean {
+function readFolded(): boolean | null {
   try {
-    return localStorage.getItem(FOLD_KEY) === '1';
+    const saved = localStorage.getItem(FOLD_KEY);
+    return saved === '1' ? true : saved === '0' ? false : null;
   } catch {
-    return false;
+    return null;
   }
 }
 function keepFolded(folded: boolean): void {
   try {
-    if (folded) localStorage.setItem(FOLD_KEY, '1');
-    else localStorage.removeItem(FOLD_KEY);
+    localStorage.setItem(FOLD_KEY, folded ? '1' : '0');
   } catch {
-    // private browsing or full storage: the box stays as it is until a reload
+    // Private browsing or full storage. The choice holds for this page.
   }
 }
 
@@ -181,6 +178,8 @@ export function Controls({
   // them in one tap (the switch gives it half its place; nothing else in
   // the row moves)
   const selected = useGame((s) => s.selection.length);
+  // A selection of only clues or completed cells must never fill the board.
+  const canFill = useGame((s) => !s.selection.length || s.selection.some(i => !s.cells[i].value));
   const select = useGame((s) => s.select);
   const counting = multiSelect && selected > 0;
   const multiSwitch = useRef<HTMLButtonElement>(null);
@@ -206,7 +205,37 @@ export function Controls({
   // a phone turned on its side opens it (the choice is kept for upright)
   const phone = useMedia(PHONE);
   const [foldChoice, setFoldChoice] = useState(readFolded);
-  const folded = phone && foldChoice;
+  const fitAssist = useSettings((s) => s.fitAssist);
+  const assist = useRef<HTMLDivElement>(null);
+  const openHeight = useRef(0);
+  const [compact, setCompact] = useState(false);
+  const folded = phone && (foldChoice ?? (fitAssist && compact));
+  // Measure the open controls, including the translated menu. Measure
+  // once per layout, before the player starts using the buttons. Never
+  // fold in response to scrolling, opening a hint or pressing a key.
+  useLayoutEffect(() => {
+    if (!phone || !fitAssist || foldChoice !== null || custom) {
+      setCompact(false);
+      return;
+    }
+    const zone = assist.current;
+    const layout = zone?.closest<HTMLElement>('.layout');
+    const menu = zone?.closest('.side')?.querySelector<HTMLElement>('.menu-row');
+    if (!layout || !menu || !zone) return;
+    const fit = () => {
+      if (!zone.classList.contains('folded')) openHeight.current = zone.offsetHeight;
+      const bottom = menu.getBoundingClientRect().bottom + layout.scrollTop + openHeight.current - zone.offsetHeight;
+      setCompact(bottom > layout.getBoundingClientRect().bottom);
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    if (observer) {
+      observer.observe(layout);
+      observer.observe(menu);
+      const board = layout.querySelector('.board-col');
+      if (board) observer.observe(board);
+    } else fit();
+    return () => observer?.disconnect();
+  }, [phone, fitAssist, foldChoice, custom, boardGame?.practiceTech, boardGame?.dailyKey]);
   const toggleFold = () => {
     setFoldChoice(!folded);
     keepFolded(!folded);
@@ -289,16 +318,25 @@ export function Controls({
     if (assisted || won || !useSettings.getState().confirmAssist) return run();
     askAssist(name);
   };
+  // Steps shows the whole solution: opened during a game whose time still
+  // counts, it ends that (src/state/timing.ts). So it always asks first,
+  // after earlier help too and with the question switched off, and its
+  // question says what is at stake; once is enough. A solve already
+  // recorded is studied, and a time that counts for nothing already is
+  // asked about as any other help
+  const stepsAt = useGame(stepsWarns);
+  const stepsGuarded = (run: () => void) => (stepsAt ? () => askAssist('Steps') : guarded('Steps', run));
+  const stepsQuestion = pending === 'Steps' && stepsAt;
   // what each named assist runs once the question is answered; the keyboard
   // asks through the store (H for a hint), so the answer must find its action here
   const actions: Record<string, (() => void) | undefined> = {
-    Hint: requestHint,
     Check: check,
-    Steps: onShowSteps,
+    Hint: requestHint,
     Scan: onScan,
+    Steps: onShowSteps,
     Chain: startChain,
     'Auto candidates': onAutoToggle,
-    'Fill candidates': fillCandidates
+    'Fill once': fillCandidates
   };
   const use = (stopAsking: boolean) => {
     if (stopAsking) useSettings.getState().set({ confirmAssist: false });
@@ -315,6 +353,7 @@ export function Controls({
   const keepCandidates = useSettings((s) => s.autoOffMaterialize);
   // "Hide marks": every pencil mark and candidate out of sight, nothing
   // erased (src/state/settings.ts hideMarks; the board draws by it)
+  const smooth = useSettings((s) => s.buttonStyle === 'smooth');
   const hideMarks = useSettings((s) => s.hideMarks);
   const autoOffPromptDone = useSettings((s) => s.autoOffPromptDone);
   useLayoutEffect(() => {
@@ -324,20 +363,24 @@ export function Controls({
     const measure = () => {
       if (!row.querySelector('.gather-armed')) setEditIcons(!editWordsFit(row));
     };
-    measure();
-    // a phone turned, a window resized; a browser without the observer
-    // keeps the first reading
+    // The first ResizeObserver delivery already has the row's dimensions.
+    // Reading scrollWidth here forces layout before App applies the fonts
+    // and theme, making a cold start lay out the whole board twice.
     const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
-    seen?.observe(row);
+    if (seen) seen.observe(row);
+    else measure();
     let live = true;
-    document.fonts?.ready.then(() => live && measure());
+    const fonts = document.fonts;
+    const refit = () => { if (live) measure(); };
+    fonts?.addEventListener?.('loadingdone', refit);
     return () => {
       live = false;
+      fonts?.removeEventListener?.('loadingdone', refit);
       seen?.disconnect();
     };
   }, [t.lang]);
   return (
-    <div className="controls" inert={resting ? '' : undefined}>
+    <div className="controls" data-fit={(phone && fitAssist) || undefined} inert={resting ? '' : undefined}>
       <div className="mode-row">
         {MODES.map((m) => (
           <button
@@ -460,15 +503,15 @@ export function Controls({
           Assist box's are, so the rows of five line up */}
       <div ref={editRow} className={`action-row edit-row${editIcons ? ' icons' : ''}`}>
         <button onClick={undo} disabled={!canUndo} title={t('Undo (Ctrl+Z)')}>
-          <span className="edit-icon" aria-hidden="true">↩</span>
+          <span className="edit-icon" aria-hidden="true" {...controlArt('↩')} />
           <span className="edit-word">{t('Undo')}</span>
         </button>
         <button onClick={redo} disabled={!canRedo} title={t('Redo (Ctrl+Y)')}>
-          <span className="edit-icon" aria-hidden="true">↪</span>
+          <span className="edit-icon" aria-hidden="true" {...controlArt('↪')} />
           <span className="edit-word">{t('Redo')}</span>
         </button>
         <button onClick={erase} title={eraseTitle(t, effectiveMode, autoCandidates)}>
-          <span className="edit-icon" aria-hidden="true">⌫</span>
+          <span className="edit-icon" aria-hidden="true" {...controlArt('⌫')} />
           <span className="edit-word">{t('Erase')}</span>
         </button>
         {/* a tap swaps; held in Corner or Centre mode it arms Gather,
@@ -477,7 +520,7 @@ export function Controls({
             its name says it whole: the word under the icon is short */}
         <button
           className={`swap-btn${gatherArmed ? ' gather-armed' : ''}`}
-          aria-label={gatherArmed ? undefined : t('Swap corner and centre marks')}
+          aria-label={gatherArmed ? t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre') : t('Swap corner and centre marks')}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             pressSwap();
@@ -498,27 +541,15 @@ export function Controls({
           }}
           title={t('Swap corner and centre marks (S), in the selected cells or the whole board. Held in Corner or Centre mode it gathers those marks into that mode’s layer; Shift+S gathers into the layer Fill uses. Pure notation, never counts as help')}
         >
-          {gatherArmed ? (
-            editIcons ? (
-              // where the row shows its icons alone the button is a third as wide as the words: Gather is
-              // an icon too, the arrow and the cell the marks go into, and the words stay its name
-              <>
-                <span className="edit-icon" aria-hidden="true">
-                  <GatherIcon into={gatherArmed} />
-                </span>
-                <span className="edit-word">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>
-              </>
-            ) : (
-              // where the marks will go: the arrow stands over the word where the button is narrow
-              <span className="gather-label">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>
-            )
-          ) : (
-            <>
-              <span className="edit-icon" aria-hidden="true">
-                <SwapIcon />
-              </span>
-              <span className="edit-word">{t('Swap')}</span>
-            </>
+          {/* Retain the dimensions of the normal icon and translated word
+              throughout a hold. Either can set this grid column's width. */}
+          <span className="edit-icon" aria-hidden="true"><SwapIcon /></span>
+          <span className="edit-word">{t('Swap')}</span>
+          {gatherArmed && (
+            <span className="gather-overlay" aria-hidden="true">
+              {editIcons ? <GatherIcon into={gatherArmed} /> :
+                <span className="gather-label">{t(gatherArmed === 'corner' ? '→ Corner' : '→ Centre')}</span>}
+            </span>
           )}
         </button>
         {/* pressed, every mark and candidate is out of sight; again, or
@@ -542,7 +573,7 @@ export function Controls({
           Not while a puzzle is typed in: there is no game to help with,
           and the one Cancel brings back must come back as it was */}
       {!custom && (
-      <div className={`assist-zone${folded ? ' folded' : ''}`}>
+      <div ref={assist} className={`assist-zone${folded ? ' folded' : ''}`}>
         <div className="row-caption zone-head">
           {/* folded, one line that names the box and says what it costs;
               where the line has no room for the note, it drops the note
@@ -563,14 +594,14 @@ export function Controls({
               )
             ) : (
               <span className={`zone-note${won ? ' gone' : ''}`} aria-hidden={won || undefined}>
-                {t('everything in this box counts as help')}
+                {smooth ? t('Each tool counts as help') : t('everything in this box counts as help')}
               </span>
             )}
           </span>
           {/* folded, the box keeps the assist used most */}
           {folded && (
             <button className="zone-hint" onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
-              <span className="btn-icon" aria-hidden="true">💡</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('💡')} />
               <span>{t('Hint')}</span>
             </button>
           )}
@@ -590,28 +621,16 @@ export function Controls({
           )}
         </div>
         <div className="assist-body" id="assist-buttons" hidden={folded}>
-          <span className="row-sub">{t('Reveals logic')}</span>
+          <span className={smooth ? 'sr-only' : 'row-sub'}>{t('Reveals logic')}</span>
           <div className="action-row">
-            <button onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
-              <span className="btn-icon" aria-hidden="true">💡</span>
-              <span>{t('Hint')}</span>
-            </button>
             <button onClick={guarded('Check', check)} title={t('Check values and candidate lists against the solution')}>
-              <span className="btn-icon" aria-hidden="true">✓</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('✓')} />
               <span>{t('Check')}</span>
             </button>
-            {onShowSteps && (
-              <button
-                onClick={guarded('Steps', onShowSteps)}
-                title={
-                  won
-                    ? t('Show every step of one complete solution and jump to any point')
-                    : t('Show every step of one complete solution and jump to any point. Counts as assistance')
-                }
-              >
-                <span className="btn-icon" aria-hidden="true">≡</span><span>{t('Steps')}</span>
-              </button>
-            )}
+            <button onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('💡')} />
+              <span>{t('Hint')}</span>
+            </button>
             {onScan && (
               <button
                 onClick={guarded('Scan', onScan)}
@@ -621,7 +640,19 @@ export function Controls({
                     : t('List every technique available in this exact position, not just the easiest. Counts as assistance')
                 }
               >
-                <span className="btn-icon" aria-hidden="true">🔎</span><span>{t('Scan')}</span>
+                <span className="btn-icon" aria-hidden="true" {...controlArt('🔎')} /><span>{t('Scan')}</span>
+              </button>
+            )}
+            {onShowSteps && (
+              <button
+                onClick={stepsGuarded(onShowSteps)}
+                title={
+                  won
+                    ? t('Show every step of one complete solution and jump to any point')
+                    : t('Show every step of one complete solution and jump to any point. Counts as assistance')
+                }
+              >
+                <span className="btn-icon" aria-hidden="true" {...controlArt('≡')} /><span>{t('Steps')}</span>
               </button>
             )}
             <button
@@ -629,12 +660,12 @@ export function Controls({
               disabled={won}
               title={t('Build a chain yourself, candidate by candidate; the engine checks each link and says what it proves. Counts as assistance')}
             >
-              <span className="btn-icon" aria-hidden="true">⛓</span><span>{t('Chain')}</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('⛓')} /><span>{t('Chain')}</span>
             </button>
           </div>
 
-          <span className="row-sub">{t('Writes marks for you')}</span>
-          <div className="action-row">
+          <span className={smooth ? 'sr-only' : 'row-sub'}>{t('Writes marks for you')}</span>
+          <div className="action-row candidate-row">
             <button
               className={autoCandidates ? 'toggled' : ''}
               aria-pressed={autoCandidates}
@@ -652,11 +683,12 @@ export function Controls({
                         : 'Turn off. The candidates are written into your centre marks, and Ctrl+Z reverts'
               )}
             >
-              <span className="btn-icon" aria-hidden="true">⌗</span><span>{t('Auto candidates')}</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('⌗')} /><span>{t('Auto candidates')}</span>
             </button>
             <button
-              onClick={guarded('Fill candidates', fillCandidates)}
-              disabled={won}
+              className="fill-once"
+              onClick={guarded('Fill once', fillCandidates)}
+              disabled={won || !canFill}
               title={t(
                 autoCandidates
                   ? FILL_UNDER_AUTO_TITLE
@@ -665,14 +697,27 @@ export function Controls({
                     : 'Fill centre marks with all candidates. With empty cells selected, only those are filled'
               )}
             >
-              <span className="btn-icon" aria-hidden="true">✎</span><span>{t('Fill candidates')}</span>
+              <span className="btn-icon" aria-hidden="true" {...controlArt('✎')} /><span>{t('Fill once')}</span>
             </button>
           </div>
         </div>
       </div>
       )}
 
-      {pending && !resting && (
+      {stepsQuestion && !resting && (
+        <Modal className="steps-warning" icon="≡" title={t('View the solution?')} onClose={() => askAssist(null)}>
+          <p className="dialog-note">{textOf(t, 'Steps')}</p>
+          <p className="dialog-note">{t('Viewing the solution will exclude this time from records and challenges.')}</p>
+          <div className="hint-actions">
+            <button onClick={() => use(false)}>{t('View steps')}</button>
+            <button className="ghost" onClick={() => askAssist(null)}>
+              {t('Cancel')}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {pending && !stepsQuestion && !resting && (
         <Modal title={t('Use {name}?', { name: t(pending) })} onClose={() => askAssist(null)}>
           <p className="dialog-note">{textOf(t, pending)}</p>
           <p className="dialog-note">

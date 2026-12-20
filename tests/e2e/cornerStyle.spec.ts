@@ -67,6 +67,7 @@ const options = (page: Page) =>
 
 async function choose(page: Page, name: string) {
   await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('[data-section="pencil"]').click();
   const option = options(page).filter({ hasText: name });
   await option.click();
   await expect(option).toHaveAttribute('aria-pressed', 'true');
@@ -87,6 +88,7 @@ test.describe('the choice in Settings, on a phone', () => {
   test('three equal options of 44 px and more, 3×3 chosen at first, the chosen one marked without changing its size, chosen by keys and kept across a reload', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="pencil"]').click();
     const all = options(page);
     await expect(all.locator('span')).toHaveText(['3×3', 'Corners first', 'Two rows']);
     await expect(all.nth(0)).toHaveAttribute('aria-pressed', 'true');
@@ -123,6 +125,7 @@ test.describe('the choice in Settings, on a phone', () => {
     await page.reload();
     await gameOnBoard(page);
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="pencil"]').click();
     await expect(options(page).nth(2)).toHaveAttribute('aria-pressed', 'true');
     await expect(options(page).nth(0)).toHaveAttribute('aria-pressed', 'false');
   });
@@ -136,6 +139,7 @@ test.describe('the choice in Settings, on a phone', () => {
       await page.setViewportSize({ width, height: 780 });
       await open(page, `#p=${EASY}`, { lang });
       await page.getByRole('button', { name: NAMED[lang] }).first().click();
+      await page.locator('[data-section="pencil"]').click();
       const choice = page.getByRole('dialog', { name: NAMED[lang] }).locator('.corner-choice');
       await choice.scrollIntoViewIfNeeded();
       const tops = async (sel: string) => Promise.all([0, 1, 2].map(async (k) => (await choice.locator(sel).nth(k).boundingBox())!.y));
@@ -143,7 +147,13 @@ test.describe('the choice in Settings, on a phone', () => {
       const names = await tops('button > span');
       for (const y of [...drawings.slice(1)]) expect(Math.abs(y - drawings[0]), lang).toBeLessThanOrEqual(1);
       for (const y of [...names.slice(1)]) expect(Math.abs(y - names[0]), lang).toBeLessThanOrEqual(1);
-      // and at least one name here does wrap, or this would hold nothing
+      // The new full-width panel can fit all labels. Also exercise a
+      // narrow label column so the alignment is checked with wrapping.
+      await page.addStyleTag({ content: '.corner-choice button > span {max-width: 5em}' });
+      for (const sel of ['svg.corner-sample', 'button > span']) {
+        const y = await tops(sel);
+        expect(Math.max(...y) - Math.min(...y), lang).toBeLessThanOrEqual(1);
+      }
       const lines = await choice.locator('button > span').evaluateAll((spans) => spans.map((s) => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight))));
       expect(Math.max(...lines), lang).toBeGreaterThan(1);
     });
@@ -202,6 +212,7 @@ test.describe('the board in each choice', () => {
     const by: Record<string, Record<number, { text: string; x: number; y: number; size: number }[]>> = {};
     for (const name of ['3×3', 'Corners first', 'Two rows']) {
       await page.getByRole('button', { name: 'Settings' }).click();
+      await page.locator('[data-section="pencil"]').click();
       await options(page).filter({ hasText: name }).click();
       await page.keyboard.press('Escape');
       await expect(page.locator('.hint-panel')).toBeVisible();

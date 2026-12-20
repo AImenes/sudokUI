@@ -57,12 +57,12 @@ const texts = (c: HomeCopy): [string, string][] =>
 const words = (text: string) => text.toLowerCase().match(/\p{L}[\p{L}\d'-]*/gu) ?? [];
 
 /**
- * Words a translation may share with the English: the brand, HoDoKu,
+ * Words a translation may share with the English: the brand, its S on the card, HoDoKu,
  * technique names (X-Wing, Exocet, Death Blossom), and words the language itself writes the same way
  * (Norwegian "hint", "for"; Spanish "app", "online", "paso a paso"; French
- * "page", "techniques").
+ * "page", "techniques"; German "in").
  */
-const SHARED = new Set(['sudokui', 'sudoku', 'hodoku', 'x-wing', 'exocet', 'death', 'blossom', 'javascript', 'app', 'hint', 'online', 'for', 'a', 'page', 'techniques']);
+const SHARED = new Set(['sudokui', 'sudoku', 'hodoku', 's', 'in', 'x-wing', 'exocet', 'death', 'blossom', 'javascript', 'app', 'hint', 'online', 'for', 'a', 'page', 'techniques']);
 const englishLeft = (english: string[], translated: string[]) => {
   const vocabulary = new Set(english.flatMap(words));
   return [...new Set(translated.flatMap(words))].filter((w) => vocabulary.has(w) && !SHARED.has(w));
@@ -117,7 +117,7 @@ describe('the home page', () => {
       expect(meta(html, 'og:locale:alternate')).toEqual(HOME_LANGS.filter((l) => l !== lang).map((l) => OG_LOCALE[l]));
       expect(meta(html, 'og:title')).toHaveLength(1);
       expect(meta(html, 'og:description')).toHaveLength(1);
-      expect(meta(html, 'og:image:alt')).toHaveLength(1);
+      expect(meta(html, 'og:image:alt')).toEqual([HOME[lang].ogImageAlt]);
       expect(meta(html, 'description')).toHaveLength(1);
     }
   });

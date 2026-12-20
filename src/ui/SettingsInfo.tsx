@@ -4,19 +4,23 @@
 // a row that opens (docs/help.md).
 import React from 'react';
 import { flushSync } from 'react-dom';
-import { useSettings, MarkLayer, Font } from '../state/settings';
+import { useSettings, MarkLayer, Font, seasonalTheme } from '../state/settings';
 import type { HintTechniques } from '../engine/hintOrders';
 import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
+import { eraseHistory } from '../state/eraseHistory';
 import { useGame } from '../state/gameStore';
-import { LANGS, useT, msg, rich, type Translator } from '../content/i18n';
+import { LANGS, useT, langRoot, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
+import { HomeScreenHelp } from './HomeScreenHelp';
+import { SettingsFrame, type Section } from './SettingsFrame';
+import { Presets, Preview, MarkChoice, ButtonChoice, HeaderSample } from './Appearance';
 import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
 import type { LearnTarget } from './Learn';
 import { BandTable } from './BandTable';
 import { RATING_SUMMARY } from '../content/rating';
 import { useLearnLocale } from './useLearnLocale';
 import { PRIVACY_URL } from '../content/staticRoutes';
-import { WHY } from '../content/why';
+import { WHY, WHY_URL } from '../content/why';
 import { YOUTUBERS, CREATORS, CONTACT, creatorLine, mailto, nameParts } from '../content/youtubers';
 import { PALETTE, colourName, renderMarks } from './Grid';
 import { useToday } from './useToday';
@@ -77,6 +81,16 @@ function Toggle({
 /** the corner marks each choice's drawing shows: a few, a 5 among them, which 3×3 puts in the middle */
 const SAMPLE_CORNERS = (1 << 0) | (1 << 2) | (1 << 4) | (1 << 7);
 
+function MarkSample({ style, center = false }: { style: CornerStyle; center?: boolean }) {
+  const marks = center ? { corner: 0, center: SAMPLE_CORNERS } : { corner: SAMPLE_CORNERS, center: 0 };
+  return (
+    <svg viewBox="-2 -2 104 104" className="corner-sample" aria-hidden="true">
+      <rect x={0} y={0} width={100} height={100} rx={6} fill="var(--cell-bg)" />
+      {renderMarks(marks, 0, 0, undefined, 0, false, false, false, style)}
+    </svg>
+  );
+}
+
 /**
  * "Corner marks": where corner marks stand, a choice of three (the owner,
  * 19 December 2026), each a small cell drawn by the board's own hand
@@ -103,10 +117,7 @@ function CornerChoice() {
       <div className="corner-choice">
         {CORNER_STYLES.map((value) => (
           <button key={value} className={style === value ? 'active' : ''} aria-pressed={style === value} onClick={() => set({ cornerStyle: value })}>
-            <svg viewBox="-2 -2 104 104" className="corner-sample" aria-hidden="true">
-              <rect x={0} y={0} width={100} height={100} rx={6} fill="var(--cell-bg)" />
-              {renderMarks({ corner: SAMPLE_CORNERS, center: 0 }, 0, 0, undefined, 0, false, false, false, value)}
-            </svg>
+            <MarkSample style={value} />
             <span>{names[value]}</span>
           </button>
         ))}
@@ -122,7 +133,7 @@ function CornerChoice() {
  * as for the eye. tests/settingsGroups.test.ts holds the parts, their order
  * and each one's rows.
  */
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, children }: { section: Section; title: string; children: React.ReactNode }) {
   const id = React.useId();
   // the card is named by its heading, and the heading by its plain words
   // where its long word (Hervorhebungen, Confidentialité) may break at a
@@ -137,10 +148,68 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export function SettingsDialog({ onClose }: { onClose: () => void }) {
+// Family names are the same in every language. Both controls share DM Sans.
+const DM_SANS = 'DM Sans';
+
+function HelpQuestion({ label, expanded, controls, onClick }: {
+  label: string; expanded: boolean; controls: string; onClick: () => void;
+}) {
+  return (
+    <button type="button" className="hint-order-help" aria-label={label}
+      aria-expanded={expanded} aria-controls={controls} onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.3M12 16.5v.1" />
+      </svg>
+    </button>
+  );
+}
+
+function EraseHistory() {
+  const t = useT();
+  const [help, setHelp] = React.useState(false);
+  const [ask, setAsk] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const box = React.useRef<HTMLDivElement>(null);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const cancel = React.useRef<HTMLButtonElement>(null);
+  const prompt = t('Erase play history');
+  React.useLayoutEffect(() => {
+    if (ask) cancel.current?.focus({ preventScroll: true });
+    if (ask || help) box.current?.scrollIntoView({ block: 'nearest' });
+  }, [ask, help]);
+  return (
+    <div ref={box} className="erase-history">
+      <div className="erase-title">
+        <button ref={trigger} className="erase-open" type="button" aria-expanded={ask} aria-controls="erase-confirm"
+          onClick={() => { setAsk(!ask); setFailed(false); }}>{prompt}</button>
+        <HelpQuestion label={t('What does erasing play history remove?')} expanded={help}
+          controls="erase-note" onClick={() => setHelp(!help)} />
+      </div>
+      <p id="erase-note" hidden={!help}>{t('Your games and personal records live in this browser. Erasing them keeps your settings, privacy choices and offline access. Other devices are unaffected.')}</p>
+      {(help || ask) && <p id="erase-server">{t('Daily and Advent times already sent and anonymous counts stay on the server.')}</p>}
+      <div id="erase-confirm" hidden={!ask}>
+        <strong>{t('Erase play history in this browser?')}</strong>
+        <p id="erase-loss">{t('This permanently removes current and saved games, practice records, streaks, S puzzle progress, best times and unsent results. The app will reopen with a fresh puzzle.')}</p>
+        {failed && <p role="alert">{t('Could not erase history. Check that this tab can play and use browser storage.')}</p>}
+        <div className="erase-buttons">
+          <button type="button" ref={cancel} onClick={() => { setAsk(false); trigger.current?.focus(); }}>{t('Cancel')}</button>
+          <button className="erase-accept" type="button" aria-describedby="erase-loss erase-server"
+            onClick={() => { if (!eraseHistory()) setFailed(true); }}>{t('Erase history')}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SettingsDialog({ onClose, onWhy, onFeedback }: {
+  onClose: () => void;
+  onWhy: () => void;
+  onFeedback: () => void;
+}) {
   const s = useSettings();
   // the Christmas look can be chosen in its season, and is shown while it is the theme
-  const christmas = lookAvailable(useToday()) || s.theme === 'christmas';
+  const christmas = lookAvailable(useToday()) || seasonalTheme(s.theme);
   // the switch for a door's look: in the look's season, and while a door is
   // on the board after it (a door game under way in January)
   const door = useGame((g) => !!g.info?.adventDoor);
@@ -151,6 +220,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   // the Christmas choice gone with the focus on it (midnight on 31
   // December, the dialog open): the focus goes to the theme now chosen,
   // inside the dialog, not to the page behind it
+  const [showHintOrder, setShowHintOrder] = React.useState(false);
+  const [advanced, setAdvanced] = React.useState(false);
   const choices = React.useRef<HTMLDivElement>(null);
   const hadChristmas = React.useRef(christmas);
   React.useLayoutEffect(() => {
@@ -164,56 +235,55 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   }, [christmas]);
 
   return (
-    <Modal title={t('Settings')} onClose={onClose} className="settings-dialog">
-      {/* the language choice is the whole of its card, so the card's heading
-          is its label: the word is shown once, and names the group */}
-      <Group title={t('Language')}>
-        <div className="setting-row stack choice-row">
-          <div className="setting-text">
-            <small>{t('The whole app, including hints and everything under Learn')}</small>
-          </div>
-          <div className="segmented">
-            {LANGS.map((l) => (
-              <button
-                key={l.value}
-                lang={l.tag}
-                className={s.lang === l.value ? 'active' : ''}
-                aria-pressed={s.lang === l.value}
-                onClick={() => s.set({ lang: l.value })}
-              >
-                {l.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      </Group>
-      <Group title={t('Look')}>
+    <SettingsFrame onClose={onClose} links={
+      <nav className="project-links" aria-label="sudokUI">
+        <a href={`${langRoot(t.lang)}learn/`} target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" /></svg>
+          {t('Guides and tools')}
+        </a>
+        <a href={`${langRoot(t.lang)}${WHY_URL.slice(1)}`} onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          onWhy();
+        }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.3" /></svg>
+          {WHY[t.lang].name}
+        </a>
+        <button onClick={onFeedback}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2ZM8 9h8m-8 4h5" /></svg>
+          {t('Send feedback')}
+        </button>
+        <a href={`${langRoot(t.lang)}${PRIVACY_URL.slice(1)}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 12l2 2 4-5" /></svg>
+          {t('Privacy')}
+        </a>
+        <a href={`https://${REPO}/issues`} target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5M13 3h8v8m0-8L10 14" /></svg>
+          {t('GitHub Issues (public)')}
+        </a>
+        <a href={`https://${REPO}`} target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 .9 7-6-3.3-6 3.3.9-7-5.1-5 7.1-1Z" /></svg>
+          {t('Star on GitHub')}
+        </a>
+      </nav>
+    }>
+      <Group section="appearance" title={t('Appearance')}>
+        <Presets winter={christmas} />
+        <h5 className="pref-subhead">{t('Customize')}</h5>
         <div className="setting-row stack theme-row" role="group" aria-label={t('Theme')}>
           <div className="setting-text">
             <span>{t('Theme')}</span>
-            <small>
-              {t(
-                'Rosé and Forest keep candidate and hint colours unchanged, so nothing about solving reads differently'
-              )}
-            </small>
-            <small>
-              {t('“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode')}
-            </small>
-            {christmas && (
-              <small>
-                {t('Christmas can be chosen from 1 November to 31 December, and keeps Dark’s hint colours. On 1 January the theme you had before comes back')}
-              </small>
-            )}
           </div>
-          <div className="segmented theme-choice" ref={choices}>
+          <div className={christmas ? 'pref-grid theme-choice in-season' : 'pref-grid theme-choice'} ref={choices}>
             {(
               [
+                ['charcoal', t('Charcoal')],
                 ['dark', t('Dark')],
                 ['light', t('Daylight')],
                 ['rose', t('Rosé')],
                 ['forest', t('Forest')],
                 // the season's look, only in its season (src/content/season.ts)
-                ...(christmas ? ([['christmas', t('Christmas')]] as const) : []),
+                ...(christmas ? ([['christmas', t('Christmas')], ['night', t('Winter night')]] as const) : []),
                 // the device's light or dark, followed live (src/ui/theme.ts)
                 ['device', t('Match device')]
               ] as const
@@ -228,46 +298,87 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   tellDoorLook();
                 }}
               >
-                {label}
+                {value !== 'device' && <Preview theme={value} />}
+                <span>{label}</span>
               </button>
             ))}
           </div>
+          <details className="theme-help">
+            <summary>{t('About themes')}</summary>
+            <small>
+              {t(
+                'Rosé and Forest keep candidate and hint colours unchanged, so nothing about solving reads differently'
+              )}
+            </small>
+            <small>
+              {t('“Match device” shows Daylight while your device is in light mode, and Dark while it is in dark mode')}
+            </small>
+            {christmas && (
+              <small>
+                {t('Christmas and Winter night are available from 1 November to 31 December. Your previous theme returns on 1 January.')}
+              </small>
+            )}
+          </details>
         </div>
-        {(christmas || door) && (
-          <Toggle
-            label={t('Doors wear the Christmas look')}
-            hint={t('A door of the advent calendar is played in the Christmas look, whatever theme you chose. Off, a door shows your own theme')}
-            value={s.doorChristmas}
-            onChange={(v) => s.set({ doorChristmas: v })}
-          />
-        )}
+        <ButtonChoice />
         <div className="setting-row stack choice-row" role="group" aria-label={t('Board typeface')}>
           <div className="setting-text">
             <span>{t('Board typeface')}</span>
             <small>{t('For the digits and pencil marks on the board')}</small>
           </div>
-          <div className="segmented">
+          <div className="font-options board-faces">
             {(
               [
                 ['classic', t('Classic')],
                 ['rounded', t('Rounded')],
                 ['serif', t('Serif')],
                 ['mono', t('Mono')],
-                ['hand', t('Hand')]
+                ['hand', t('Hand')],
+                ['dm', DM_SANS],
+                ['bitter', 'Bitter'],
+                ['kalam', 'Kalam'],
+                ['thin', t('Thin||light strokes on board digits')]
               ] as [Font, string][]
             ).map(([value, label]) => (
               <button
                 key={value}
-                className={s.font === value ? 'active' : ''}
                 aria-pressed={s.font === value}
-                style={{ fontFamily: `var(--font-${value})` }}
                 onClick={() => s.set({ font: value })}
               >
+                <span aria-hidden="true" data-type={value} style={{ fontFamily: `var(--font-${value})` }}>1478</span>
                 {label}
               </button>
             ))}
           </div>
         </div>
+        <div className="setting-row stack choice-row" role="group" aria-label={t('App typeface')}>
+          <div className="setting-text">
+            <span>{t('App typeface')}</span>
+            <small>{t('For menus, hints and explanations')}</small>
+          </div>
+          <div className="font-options">
+            {(['classic', 'dm'] as const).map((value) => (
+              <button
+                key={value}
+                aria-pressed={s.appFont === value}
+                onClick={() => s.set({ appFont: value })}
+                style={{ fontFamily: `var(--font-${value})` }}
+              >
+                {value === 'classic' ? t('Classic') : DM_SANS}
+              </button>
+            ))}
+          </div>
+        </div>
+        <MarkChoice winter={christmas} />
+        <h5 className="pref-subhead">{t('Personal touches')}</h5>
+        {(christmas || door) && (
+          <Toggle
+            label={t('Doors wear the Christmas look')}
+            hint={t('Advent doors use Christmas unless you choose Winter night. Turn this off to use any theme.')}
+            value={s.doorChristmas}
+            onChange={(v) => s.set({ doorChristmas: v })}
+          />
+        )}
         <Toggle
           label={t('Nutella the poodle')}
           hint={t('A small companion below the board')}
@@ -276,12 +387,86 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         />
         <Toggle
           label={t('Celebrate a solved puzzle')}
-          hint={t('Fireworks and confetti on the win screen. Off, it opens quietly.')}
+          hint={t('Fireworks build with difficulty, from one gold burst to a finale on Extreme. Turn this off for a quiet finish.')}
           value={s.celebrate}
           onChange={(v) => s.set({ celebrate: v })}
         />
       </Group>
-      <Group title={t('Highlights')}>
+      <Group section="playing" title={t('Playing')}>
+        <HeaderSample hidden={s.hideRating || secret} />
+        <Toggle
+          label={t('Show timer')}
+          value={s.showTimer}
+          onChange={(v) => s.set({ showTimer: v })}
+        />
+        <Toggle
+          label={t('Show rating gauge')}
+          hint={t('Appears after the rating when there is room')}
+          value={s.showGauge}
+          onChange={(v) => s.set({ showGauge: v })}
+        />
+        <Toggle
+          label={t('Hide difficulty while playing')}
+          hint={t(
+            "No badge and no HoDoKu rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
+            { surprise: t('Surprise me'), newGame: t('New game') }
+          )}
+          // on for a game whose level Surprise me keeps secret too: off
+          // then shows that game's level and rating and leaves the
+          // player's own setting off, as it was
+          value={s.hideRating || secret}
+          onChange={(v) => {
+            s.set({ hideRating: v });
+            if (!v) revealRating();
+          }}
+        />
+        <Toggle
+          label={t('Scroll by swiping over the board')}
+          hint={t(
+            'On a phone, a swipe up or down over the board scrolls the page and a sideways or resting drag selects. Off, every drag on the board selects, and you scroll from below or beside the board'
+          )}
+          value={s.scrollOverBoard}
+          onChange={(v) => s.set({ scrollOverBoard: v })}
+        />
+        <Toggle
+          label={t('Track two sets of cells')}
+          hint={t(
+            'Paint two groups of cells in two colours (Colour mode), and a line under the board counts the cells and the placed digits in each, says which digits placed in one the other still needs, and tells you whether they must hold the same digits, proved by counting rows, columns and boxes the way Phistomefel’s ring is proved. Only placed digits count, not corner or centre marks. A cell in both colours counts in neither and shows no colour, so four rows against four columns needs no cleanup. It reads only your own board, never the solution, so it does not count as help'
+          )}
+          value={s.setTracker}
+          onChange={(v) => s.set({ setTracker: v })}
+        />
+        {s.setTracker && (
+          <div className="setting-row set-colours">
+            <div className="setting-text">
+              <span>{t('The two colours')}</span>
+              <small>{t('Paint the sets with these in Colour mode: keys {a} and {b}', { a: s.setColors[0] + 1, b: s.setColors[1] + 1 })}</small>
+            </div>
+            {([0, 1] as const).map((side) => (
+              <div key={side} className="swatch-row" role="radiogroup" aria-label={side === 0 ? t('First set') : t('Second set')}>
+                {PALETTE.map((colour, k) => (
+                  <button
+                    key={k}
+                    role="radio"
+                    aria-checked={s.setColors[side] === k}
+                    aria-label={colourName(t, k)}
+                    className={`swatch${s.setColors[side] === k ? ' on' : ''}`}
+                    style={{ background: colour }}
+                    onClick={() => {
+                      const next: [number, number] = [...s.setColors];
+                      // the other set's colour: the two swap
+                      if (next[1 - side] === k) next[1 - side] = next[side];
+                      next[side] = k;
+                      s.set({ setColors: next });
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </Group>
+      <Group section="highlights" title={t('Highlights')}>
         <Toggle
           label={t('Highlight row, column and box')}
           hint={t('Shows which cells share a row, column or box with the selected cell')}
@@ -349,21 +534,21 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onChange={(v) => s.set({ showConflicts: v })}
         />
       </Group>
-      <Group title={t('Pencil marks')}>
+      <Group section="pencil" title={t('Pencil marks')}>
         {/* where corner marks stand (src/content/pencilLayout.ts CornerStyle), on the board and in its picture */}
         <CornerChoice />
         {/* one rule for where the app writes a list of candidates (listLayer,
             gameStore.ts): the layer of Corner or Centre mode, else this one */}
-        <div className="setting-row stack" role="group" aria-label={t('Candidates go in')}>
+        <div className="setting-row stack corner-row" role="group" aria-label={t('Candidates go in')}>
           <div className="setting-text">
             <span>{t('Candidates go in')}</span>
             <small>
               {t(
-                'Where Fill candidates, Auto switched off and Shift+S put a list in Digit or Colour mode; Corner and Centre mode use their own. Centre: a compact list mid-cell. Corner: each digit in its fixed spot, where hints highlight it'
+                'In Digit or Colour mode, Fill once, turning Auto off and Shift+S use this position. Corner and Centre modes use their own.'
               )}
             </small>
           </div>
-          <div className="segmented">
+          <div className="layer-choice">
             {(['center', 'corner'] as MarkLayer[]).map((layer) => (
               <button
                 key={layer}
@@ -371,7 +556,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 aria-pressed={s.materializeLayer === layer}
                 onClick={() => s.set({ materializeLayer: layer })}
               >
-                {t(layer === 'center' ? 'Centre' : 'Corner')}
+                <MarkSample style={s.cornerStyle} center={layer === 'center'} />
+                <span>{t(layer === 'center' ? 'Centre' : 'Corner')}</span>
               </button>
             ))}
           </div>
@@ -383,86 +569,16 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onChange={(v) => s.set({ autoOffMaterialize: v })}
         />
       </Group>
-      <Group title={t('Playing')}>
-        <Toggle
-          label={t('Show timer')}
-          value={s.showTimer}
-          onChange={(v) => s.set({ showTimer: v })}
-        />
-        <Toggle
-          label={t('Hide difficulty while playing')}
-          hint={t(
-            "No badge and no HoDoKu rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
-            { surprise: t('Surprise me'), newGame: t('New game') }
-          )}
-          // on for a game whose level Surprise me keeps secret too: off
-          // then shows that game's level and rating and leaves the
-          // player's own setting off, as it was
-          value={s.hideRating || secret}
-          onChange={(v) => {
-            s.set({ hideRating: v });
-            if (!v) revealRating();
-          }}
-        />
-        <Toggle
-          label={t('Scroll by swiping over the board')}
-          hint={t(
-            'On a phone, a swipe up or down over the board scrolls the page and a sideways or resting drag selects. Off, every drag on the board selects, and you scroll from below or beside the board'
-          )}
-          value={s.scrollOverBoard}
-          onChange={(v) => s.set({ scrollOverBoard: v })}
-        />
-        <Toggle
-          label={t('Track two sets of cells')}
-          hint={t(
-            'Paint two groups of cells in two colours (Colour mode), and a line under the board counts the cells and the placed digits in each, says which digits placed in one the other still needs, and tells you whether they must hold the same digits, proved by counting rows, columns and boxes the way Phistomefel’s ring is proved. Only placed digits count, not corner or centre marks. A cell in both colours counts in neither and shows no colour, so four rows against four columns needs no cleanup. It reads only your own board, never the solution, so it does not count as help'
-          )}
-          value={s.setTracker}
-          onChange={(v) => s.set({ setTracker: v })}
-        />
-        {s.setTracker && (
-          <div className="setting-row set-colours">
-            <div className="setting-text">
-              <span>{t('The two colours')}</span>
-              <small>{t('Paint the sets with these in Colour mode: keys {a} and {b}', { a: s.setColors[0] + 1, b: s.setColors[1] + 1 })}</small>
-            </div>
-            {([0, 1] as const).map((side) => (
-              <div key={side} className="swatch-row" role="radiogroup" aria-label={side === 0 ? t('First set') : t('Second set')}>
-                {PALETTE.map((colour, k) => (
-                  <button
-                    key={k}
-                    role="radio"
-                    aria-checked={s.setColors[side] === k}
-                    aria-label={colourName(t, k)}
-                    className={`swatch${s.setColors[side] === k ? ' on' : ''}`}
-                    style={{ background: colour }}
-                    onClick={() => {
-                      const next: [number, number] = [...s.setColors];
-                      // the other set's colour: the two swap
-                      if (next[1 - side] === k) next[1 - side] = next[side];
-                      next[side] = k;
-                      s.set({ setColors: next });
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-      </Group>
       {/* the engine behind hints and Steps, and what counts as help
           (docs/hodoku-rater.md, 3.76; the owner's decisions of 19 December
           2026): the techniques they take and the uniqueness setting, side
           by side, which work together; the rating is HoDoKu's either way */}
-      <Group title={t('Engine and Hints')}>
+      <Group section="hints" title={t('Engine and Hints')}>
         <div className="setting-row stack choice-row" role="group" aria-label={t('Hints and Steps use')}>
-          <div className="setting-text">
+          <div className="setting-text hint-order-heading">
             <span>{t('Hints and Steps use')}</span>
-            <small>
-              {t(
-                "HoDoKu's techniques first: hints and Steps go the way the HoDoKu rating counts, turning to sudokUI's own techniques only where HoDoKu's find nothing, and a hint says when sudokUI also sees one of its own. All of sudokUI's: every technique it knows. The rating is HoDoKu's either way; Practice and Scan always use every technique"
-              )}
-            </small>
+            <HelpQuestion label={t('How these choices affect hints')} expanded={showHintOrder}
+              controls="hint-order-note" onClick={() => setShowHintOrder(!showHintOrder)} />
           </div>
           <div className="segmented choices">
             {(['hodoku', 'all'] as HintTechniques[]).map((choice) => (
@@ -475,6 +591,16 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 {t(choice === 'hodoku' ? "HoDoKu's techniques first" : "All of sudokUI's techniques")}
               </button>
             ))}
+          </div>
+          <div id="hint-order-note" className="hint-engine-note" hidden={!showHintOrder}>
+            <dl>
+              <dt>{t("HoDoKu's techniques first")}</dt>
+              <dd>{t('Try the techniques used for the rating first. Only use other techniques if none of those work.')}</dd>
+              <dt>{t("All of sudokUI's techniques")}</dt>
+              <dd>{t('Consider every technique from the start. An earlier move can change the rest of the solution.')}</dd>
+            </dl>
+            <p>{t('Either way, Steps can take a different path from the one HoDoKu used for the rating. Its crux, the step worth the most points, can change too.')}</p>
+            <p>{t('This choice leaves the rating, Practice and Scan unchanged.')}</p>
           </div>
         </div>
         <Toggle
@@ -492,7 +618,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onChange={(v) => s.set({ confirmAssist: v })}
         />
       </Group>
-      <Group title={t('Practice||a part of Settings')}>
+      <Group section="practice" title={t('Practice||a part of Settings')}>
         <Toggle
           label={t('Jump to the technique')}
           hint={t(
@@ -510,11 +636,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           nothing is kept on the device. The privacy page says what is sent
           either way. The owner's call of 19 December 2026: the daily's own
           part of Settings goes, its one row comes here */}
-      <Group title={t('Data and Privacy')}>
+      <Group section="data" title={t('Data and Privacy')}>
         <Toggle
           label={t('Send my daily times automatically')}
           hint={t(
-            'After each unassisted solve of the daily, your time goes in by itself, as if you had tapped Send, and the win screen shows where your time stands at once. Off, a time goes only when you tap Send'
+            'Automatically send your time when you solve the daily without help. When off, you choose whether to send it after each solve'
           )}
           value={s.autoSendDaily}
           onChange={(v) => s.set({ autoSendDaily: v })}
@@ -536,13 +662,36 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           value={s.dontCount}
           onChange={(v) => s.set(v ? { dontCount: true, countPlays: false } : { dontCount: false })}
         />
+        <EraseHistory />
         <p className="dialog-note">
           <a href={`${t.lang === 'en' ? '' : `/${t.lang}`}${PRIVACY_URL}`} target="_blank" rel="noreferrer">
             {t('What is sent, exactly')}
           </a>
         </p>
+        <details className="pref-marks dev-tools" onToggle={e => setAdvanced(e.currentTarget.open)}>
+          <summary>{t('Advanced')}</summary>
+          {advanced && (
+            <>
+              <Toggle
+                label={t('Developer mode')}
+                hint={t('Show a button for local puzzle details and measure generation time.')}
+                value={s.developerMode}
+                onChange={v => s.set({ developerMode: v })}
+              />
+              {s.developerMode && (
+                <Toggle
+                  sub
+                  label={t('Show sudokUI rating')}
+                  hint={t('The comparison uses the original givens. HoDoKu remains the official rating.')}
+                  value={s.showDevRating}
+                  onChange={v => s.set({ showDevRating: v })}
+                />
+              )}
+            </>
+          )}
+        </details>
       </Group>
-    </Modal>
+    </SettingsFrame>
   );
 }
 
@@ -567,7 +716,8 @@ const SHORTCUTS: [string, string][] = [
   [msg('Touch: drag'), msg('Select a run of cells (with Scroll by swiping over the board on, in Settings, a vertical swipe on a phone scrolls the page: rest a moment first to drag in any direction)')],
   [msg('Touch: hold a number'), msg('In Digit mode, enter it as a corner mark in the selected cells (not while a digit is armed)')],
   [msg('Alt + drag'), msg('Select a rectangle, from the first cell to the one under the pointer (Option on a Mac)')],
-  [msg('Ctrl/Cmd + click'), msg('Add cells to the selection')],
+  [msg('Ctrl/Cmd + click'), msg('Add a cell to the selection, or remove one that is already selected')],
+  [msg('Ctrl/Cmd + drag'), msg('Add cells to the selection')],
   ['M', msg('Multi-select on or off: a tap adds or removes a cell, a drag paints')],
   ['B', msg('Highlight cells with two candidates on or off')],
   ['E', msg('Hide every pencil mark and candidate, or show them again (nothing is erased)')],
@@ -585,8 +735,7 @@ const SHORTCUTS: [string, string][] = [
   ],
   ['N', msg('Next practice puzzle (in practice mode)')],
   ['P', msg('Pause')],
-  [msg('D or Escape'), msg('Clear the selection (D works in fullscreen, where Escape leaves fullscreen)')],
-  [msg('Shift + click'), msg('Add a cell to the selection, or remove one that is already selected')]
+  [msg('D or Escape'), msg('Clear the selection (D works in fullscreen, where Escape leaves fullscreen)')]
 ];
 
 const REPO = 'github.com/AImenes/sudokUI';
@@ -595,7 +744,7 @@ type WhyTab = 'why' | 'youtubers';
 
 /**
  * Why sudokUI? (src/content/why.ts): what the app is for and promises, the
- * same copy the static page /why/ shows. Opened from the footer and the win
+ * same copy the static page /why/ shows. Opened from Settings and the win
  * screen, never on its own. Its second tab, YouTubers
  * (src/content/youtubers.ts), is the page /why/youtubers/: the tabs are
  * Learn's, the static pages have the same two
@@ -707,16 +856,24 @@ export function WhyDialog({ onClose, onFeedback }: { onClose: () => void; onFeed
  * dialog's title name them too, and go to them.
  */
 const PARTS = [
-  { id: 'basics', icon: '🔢', title: msg('The basics'), teaser: msg('The one rule, and where every word is explained.') },
-  { id: 'modes', icon: '✏️', title: msg('Entry modes'), teaser: msg('Big digits, two kinds of pencil marks, and colours.') },
-  { id: 'candidates', icon: '📝', title: msg('Candidates'), teaser: msg('Filling in, updating, swapping and checking pencil marks.') },
-  { id: 'rating', icon: '📊', title: msg('HoDoKu rating'), teaser: msg('How a puzzle gets its number, and the levels.') },
-  { id: 'hints', icon: '🎯', title: msg('Hints & practice'), teaser: msg('What a hint shows, and what counts as help.') },
-  { id: 'touch', icon: '👆', title: msg('Touch'), teaser: msg('Tap, drag and hold: selecting and writing with a finger.') },
-  { id: 'keyboard', icon: '⌨️', title: msg('Keyboard'), teaser: msg('Every key and what it does, in one table.') },
-  { id: 'offline', icon: '📲', title: msg('Offline and install'), teaser: msg('Play without a connection, install the app, send feedback.') }
+  { id: 'basics', icon: 'M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21', title: msg('The basics'), teaser: msg('The one rule, and where every word is explained.') },
+  { id: 'modes', icon: 'M4 15L16.5 2.5L21.5 7.5L9 20L3 21ZM13.5 5.5L18.5 10.5', title: msg('Entry modes'), teaser: msg('Big digits, two kinds of pencil marks, and colours.') },
+  { id: 'candidates', icon: 'M4 3H20V21H4ZM8 8H9M15 8H16M8 16H9M15 16H16', title: msg('Candidates'), teaser: msg('Filling in, updating, swapping and checking pencil marks.') },
+  { id: 'rating', icon: 'M3 19V16a9 9 0 1 1 18 0V19ZM12 16l4-6M6.5 12l1 1M12 8V9', title: msg('HoDoKu rating'), teaser: msg('How a puzzle gets its number, and the levels.') },
+  { id: 'hints', icon: 'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4', title: msg('Hints & practice'), teaser: msg('What a hint shows, and what counts as help.') },
+  { id: 'touch', icon: 'M8 12V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v3a2 2 0 0 1 4 0v4l-2 5H9l-5-7a2 2 0 0 1 3-2l1 1Z', title: msg('Touch'), teaser: msg('Tap, drag and hold: selecting and writing with a finger.') },
+  { id: 'keyboard', icon: 'M2 5H22V19H2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8', title: msg('Keyboard'), teaser: msg('Every key and what it does, in one table.') },
+  { id: 'offline', icon: 'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5', title: msg('Offline and install'), teaser: msg('Play without a connection, install the app, send feedback.') }
 ] as const;
 type PartId = (typeof PARTS)[number]['id'];
+
+function HelpSymbol({ path }: { path: string }) {
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={path} />
+    </svg>
+  );
+}
 
 /** what the dialog hands each of its parts: which are open, how one opens and closes, and where its heading's button is kept */
 interface Parts {
@@ -744,7 +901,7 @@ function Part({ id: part, parts, children }: { id: PartId; parts: Parts; childre
     <section className={`help-part${open ? ' open' : ''}`}>
       <div className="help-part-row">
         <span className="help-part-icon" aria-hidden="true">
-          {icon}
+          <HelpSymbol path={icon} />
         </span>
         <h4 className="help-part-title">
           <button
@@ -811,7 +968,7 @@ export function InfoDialog({
     button.focus({ preventScroll: true });
   };
   return (
-    <Modal title={t('How to play sudokUI')} onClose={onClose} className="info-dialog">
+    <Modal title={t('How to play sudokUI')} onClose={onClose} icon="ⓘ" className="info-dialog">
       {/* where the explanations are: the eight parts stand under some
           thirty controls, several screens down on a phone, so each has a
           chip here that goes to it */}
@@ -819,7 +976,7 @@ export function InfoDialog({
         {PARTS.map((p) => (
           <button key={p.id} className="help-chip" aria-label={nameIfBroken(t(p.title))} onClick={() => goTo(p.id)}>
             <span className="help-chip-icon" aria-hidden="true">
-              {p.icon}
+              <HelpSymbol path={p.icon} />
             </span>
             {softHyphens(t(p.title))}
           </button>
@@ -887,7 +1044,7 @@ export function InfoDialog({
                 t(
                   '{fill} writes every candidate into the empty cells, or only the empty cells selected: in Corner or Centre mode into that mode’s marks, in Digit or Colour mode into the layer set in Settings (Candidates go in).'
                 ),
-                { fill: <em>{t('Fill||the Fill candidates button, in the help')}</em> }
+                { fill: <em>{t('Fill once')}</em> }
               )}
             </li>
             <li>
@@ -956,7 +1113,7 @@ export function InfoDialog({
                 t(
                   'In a practice puzzle, {found} means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.'
                 ),
-                { found: <em>{t('found||the technique being practised')} 🎯</em> }
+                { found: <em>✓ {t('found||the technique being practised')}</em> }
               )}
             </li>
             <li>
@@ -1041,9 +1198,9 @@ export function InfoDialog({
         </Part>
 
         <Part id="offline" parts={parts}>
+          <HomeScreenHelp />
           <ul className="help-points">
             <li>{t('Everything works offline once the app has loaded.')}</li>
-            <li>{t('Install it from your browser menu (on iPhone: Share → Add to Home Screen) for a full-screen experience.')}</li>
             <li>
               {rich(t('sudokUI is open source at {link}. Found a problem, or have an idea? {feedback}, or open an issue there.'), {
                 link: (

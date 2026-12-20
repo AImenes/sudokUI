@@ -99,7 +99,7 @@ test.describe('practice: any instance of the technique is found', () => {
     await select(page, 'r1c1');
     await page.keyboard.press('1');
     // the worker's first answer waits for the worker itself to start
-    await expect(page.locator('.practice-bar .practice-found')).toHaveText(/found 🎯/, { timeout: 15_000 });
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText(/found/, { timeout: 15_000 });
     await expect(toast(page, 'You found the Hidden Single 🎯')).toBeVisible();
     const after = await game(page);
     expect(after.found).toBe(true);
@@ -108,7 +108,7 @@ test.describe('practice: any instance of the technique is found', () => {
     expect(after.values[cellOf('r2c5')]).toBe(0);
     // and found stays found on a reload
     await page.reload();
-    await expect(page.locator('.practice-bar .practice-found')).toHaveText(/found 🎯/);
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText(/found/);
   });
 });
 
@@ -157,7 +157,7 @@ const bar = (page: Page) =>
       const r = e.getBoundingClientRect();
       return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10, height: Math.round(r.height * 10) / 10 };
     };
-    const parts = [...el.querySelectorAll<HTMLElement>('.practice-label, .practice-state, .practice-actions button')];
+    const parts = [...el.querySelectorAll<HTMLElement>('.practice-label, .practice-state, .practice-coach:not(.gone), .practice-actions button')];
     const rects = parts.map(box);
     const own = box(el);
     const misfits: string[] = [];
@@ -195,7 +195,7 @@ const WORDS = [
   {
     path: '/',
     goal: 'find any one',
-    found: 'found 🎯',
+    found: 'found',
     once: 'found',
     times: (n: number) => `found, ${n} times`,
     notice: 'You found the Naked Single 🎯',
@@ -205,8 +205,8 @@ const WORDS = [
   },
   {
     path: '/nb/',
-    goal: 'finn én, uansett hvilken',
-    found: 'funnet 🎯',
+    goal: 'én er nok',
+    found: 'funnet',
     once: 'funnet',
     times: (n: number) => `funnet, ${n} ganger`,
     notice: 'Du fant Naken singel 🎯',
@@ -216,12 +216,12 @@ const WORDS = [
   },
   {
     path: '/es/',
-    goal: 'basta uno cualquiera',
-    found: 'encontrado 🎯',
+    goal: 'basta con uno',
+    found: 'encontrado',
     once: 'encontrado',
     times: (n: number) => `encontrado, ${n} veces`,
     notice: 'Has encontrado Único desnudo 🎯',
-    next: 'Siguiente sudoku (N)',
+    next: 'Otro sudoku (N)',
     build: 'Constrúyelo tú',
     names: esNames as Record<string, string>
   }
@@ -352,11 +352,57 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     });
   }
 
+  test('a long Spanish name and a player’s own elimination keep the next button steady', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await practise(page, 'LOCKED_CANDIDATES_2', {
+      puzzle: '.74...6.8..67...9.5...91.........2.9...514...4.7.........27...6.5...69..6.2...43.',
+      level: 'Hard', score: 926, techs: ['LOCKED_CANDIDATES_2']
+    }, '/es/');
+    const coach = page.locator('.practice-coach');
+    await expect(coach).toHaveText('Ver cómo');
+    await expect(page.locator('.practice-label')).toContainText('Candidatos bloqueados (reclamante)');
+    await page.evaluate(() => document.fonts.ready);
+    const before = await bar(page);
+    expect(before.misfits).toEqual([]);
+    const c = (await coach.boundingBox())!;
+    expect(c.width).toBeCloseTo(before.next.right - before.next.left, 0);
+    expect(c.height).toBe(before.next.height);
+    expect(before.own.right - before.next.right).toBe(12);
+    expect(before.own.bottom - before.next.bottom).toBe(12);
+    // Strike 1 at r7c1, without opening the hint.
+    await page.locator('.mode-btn').nth(2).tap();
+    await select(page, 'r7c1');
+    await page.locator('.num-btn').first().tap();
+    const mark = page.locator('.practice-bar .practice-found');
+    await expect(mark).toHaveText('encontrado');
+    await expect(coach).toBeHidden();
+    await expect(toast(page, 'Has encontrado Candidatos bloqueados (reclamante) 🎯')).toHaveAttribute('data-inline', '');
+    const after = await bar(page);
+    expect(after.misfits).toEqual([]);
+    expect(after.next).toEqual(before.next);
+    expect(after.own).toEqual(before.own);
+    expect((await mark.boundingBox())!.height).toBeLessThanOrEqual(18);
+  });
+
+  test('Show me explains the prepared step without playing it or claiming a find', async ({ page }) => {
+    await practise(page, 'NAKED_SINGLE', SINGLES);
+    const coach = page.locator('.practice-coach');
+    const before = await game(page);
+    await expect(coach).toHaveText('Show me');
+    await coach.tap();
+    await expect(page.locator('.hint-panel').getByRole('button', { name: 'Apply step' })).toBeVisible();
+    await expect(coach).toHaveAttribute('aria-expanded', 'true');
+    await coach.tap();
+    await expect(page.locator('.hint-panel')).toHaveCount(0);
+    expect((await game(page)).values).toEqual(before.values);
+    expect((await game(page)).found).toBe(false);
+  });
+
   test('Next puzzle starts from none: the goal again, and no mark', async ({ page }) => {
     await practise(page, 'NAKED_SINGLE', SINGLES);
     const target = (await game(page)).target!.placements[0];
     await place(page, target.cell, target.digit);
-    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found 🎯');
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found');
     await page.locator('.practice-bar').getByRole('button', { name: 'Next puzzle (N)', exact: true }).tap();
     await expect.poll(() => game(page).then((s) => s.info?.puzzle), { timeout: 20_000 }).not.toBe(SINGLES.puzzle);
     await expect(page.locator('.practice-bar .practice-state')).toHaveText('find any one');
@@ -383,11 +429,11 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     expect((await game(page)).found).toBe(false);
     // r6c3 is the only place for 4 in its box: a hidden single, and the first find
     await place(page, cellOf('r6c3'), 4);
-    await expect(mark).toHaveText('found 🎯', { timeout: 15_000 });
+    await expect(mark).toHaveText('found', { timeout: 15_000 });
     // r4c9 holds one candidate now, 9: a naked single again, and the count stays
     await place(page, cellOf('r4c9'), 9);
     await expect.poll(tally, { timeout: 15_000 }).toEqual({ NAKED_SINGLE: 2, HIDDEN_SINGLE: 1 });
-    await expect(mark).toHaveText('found 🎯');
+    await expect(mark).toHaveText('found');
     await expect(page.locator('.practice-bar .practice-count')).toHaveCount(0);
     const after = await game(page);
     expect(after.finds).toEqual([{ placements: [{ cell: cellOf('r6c3'), digit: 4 }], eliminations: [] }]);
@@ -431,7 +477,7 @@ test.describe('practice on a phone: what there is to do, and whether it is done'
     const own = nakedSingles(hinted.values);
     expect(own.length).toBeGreaterThan(0);
     await place(page, own[0].cell, own[0].digit);
-    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found 🎯', { timeout: 15_000 });
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found', { timeout: 15_000 });
     await expect(next).not.toHaveClass(/quiet/);
   });
 
@@ -560,7 +606,7 @@ test.describe('practice of a technique the chain trainer can build: the bar keep
       const at = candidateAt(XCHAIN_DIGIT);
       await page.touchscreen.tap(box.x + ((cell % 9) + at.x) * size, box.y + (Math.floor(cell / 9) + at.y) * size);
     }
-    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found 🎯');
+    await expect(page.locator('.practice-bar .practice-found')).toHaveText('found');
     await expect(toast(page, 'You built the X-Chain yourself 🎯')).toBeVisible();
     await panel.getByRole('button', { name: 'Done' }).focus();
     await page.keyboard.press('Enter');

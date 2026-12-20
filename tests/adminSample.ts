@@ -275,16 +275,24 @@ export function sampleData(now: Date, seed = 7): Sample {
   }
   for (const r of out.main) if (r.event === 'started' || r.event === 'completed') game(r.day.slice(0, 10), r.event, r.kind, r.n, r.offline);
   out.gameDays = [...games.values()].sort((a, b) => a.day.localeCompare(b.day));
-  // the solve times, by level and help, in 15-second steps
-  ['Easy', 'Medium', 'Hard', 'Unfair', 'Extreme'].forEach((band, i) => {
-    const middle = [22, 40, 66, 110, 190][i];
-    for (const help of [ALONE, HELPED, '']) {
-      for (let k = -6; k <= 10; k++) {
-        const bucket = middle + k * (3 + i) + (help === HELPED ? 8 : 0);
-        out.times.push({ band, help, bucket, n: around(Math.max(0.2, 9 - Math.abs(k)) * (help === '' ? 0.3 : 1)) });
+  // the solve times the estimate reads (no help; new, daily and door
+  // games), by UTC day and level, in 15-second steps: a few days of the
+  // month, and today's, which the page leaves out; Extreme has too few
+  // for a median, so the page shows its count alone
+  for (const back of [0, 1, 2, 5, 12]) {
+    const day = apiDay(dayKey(todayMs - back * DAY_MS));
+    ['Easy', 'Medium', 'Hard', 'Unfair', 'Extreme'].forEach((band, i) => {
+      const middle = [22, 40, 66, 110, 190][i];
+      if (band === 'Extreme') {
+        if (back === 1 || back === 5) out.times.push({ day, band, bucket: middle + back, n: 2 });
+        return;
       }
-    }
-  });
+      for (let k = -6; k <= 10; k++) {
+        const n = around(Math.max(0.2, 9 - Math.abs(k)) * (i === 3 ? 0.3 : 1));
+        if (n) out.times.push({ day, band, bucket: middle + k * (3 + i), n });
+      }
+    });
+  }
   // the countries, the versions
   const countries: [string, number, number][] = [
     ['NO', 520, 640],

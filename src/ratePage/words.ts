@@ -27,6 +27,7 @@ export const PAGE_KEYS: readonly string[] = [
   'Saved',
   'Put sudokui.app on the picture',
   'Reveal the crux',
+  'Play this puzzle',
   'Play this puzzle in sudokUI',
   'The crux: {tech} ({level}, {score}), the single most expensive step of HoDoKu’s solving path.',
   'This link is to a day’s puzzle rather than a puzzle itself. Open it in sudokUI to see its rating.',

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 228">
+  <defs>
+    <g id="point">
+      <path d="M0 0 -7 17 0 46Z" fill="#dcbb7e"/>
+      <path d="M0 0 7 17 0 46Z" fill="#896842"/>
+      <path d="M0 0 7 17 1 14Z" fill="#f0d794"/>
+    </g>
+    <g id="star">
+      <use href="#point" transform="rotate(0)"/>
+      <use href="#point" transform="rotate(45)"/>
+      <use href="#point" transform="rotate(90)"/>
+      <use href="#point" transform="rotate(135)"/>
+      <use href="#point" transform="rotate(180)"/>
+      <use href="#point" transform="rotate(225)"/>
+      <use href="#point" transform="rotate(270)"/>
+      <use href="#point" transform="rotate(315)"/>
+    </g>
+  </defs>
+  <path d="M90 0V147" stroke="#cbb180" opacity=".52"/>
+  <use href="#star" transform="translate(90 147) scale(1)"/>
+  <path d="M134 76l2 4 -2 4 -2 -4Z" fill="#cbac75"/>
+  <path d="M45 199l2 4 -2 4 -2 -4Z" fill="#cbac75"/>
+</svg>

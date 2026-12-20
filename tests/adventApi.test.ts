@@ -45,8 +45,8 @@ const good = (over: Record<string, unknown> = {}) => ({
   ...over
 });
 const post = (no: number, body: unknown) =>
-  new Request(`${SITE}/api/daily/${no}/result`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-const get = (no: number) => new Request(`${SITE}/api/daily/${no}/stats`);
+  new Request(`${SITE}/api/daily/${no}/send`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const get = (no: number) => new Request(`${SITE}/api/daily/${no}/summary`);
 
 describe('a door’s time', () => {
   it('is taken on the daily’s tables under the door’s own number, on its day', async () => {
@@ -54,7 +54,7 @@ describe('a door’s time', () => {
     const res = (await handleDailyApi(post(NO, good()), store, { now: at(DOOR.date) }))!;
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toMatchObject({ ok: true, accepted: true, stats: { no: NO, count: 1 } });
+    expect(body).toEqual({ ok: true, accepted: true, stats: { no: NO, count: 1, median: null } });
     expect(store.results).toEqual([expect.objectContaining({ no: NO, seconds: 300, unassisted: true })]);
     const stats = (await handleDailyApi(get(NO), store, { now: at(DOOR.date) }))!;
     expect((await stats.json()).count).toBe(1);
@@ -187,7 +187,7 @@ describe('a door’s address in the Worker', () => {
     expect(meta(en, 'og:description')).toBe('Door 5 of the sudokUI advent calendar opens on 5 December. A sudoku a day from 1 to 24 December, harder as the month goes on.');
     // the calendar's own card, not the site's and not the door's picture
     expect(meta(en, 'og:image')).toBe(`${SITE}/og-advent-2026.png`);
-    expect(meta(en, 'og:image:alt')).toBe('The sudokUI advent calendar 2026: 24 doors, a little harder each day.');
+    expect(meta(en, 'og:image:alt')).toBe('The sudokUI advent calendar 2026: 24 doors, one puzzle a day.');
     expect(en).not.toContain('/og/advent/');
     expect(en).not.toContain(String(DOOR.score));
     expect(en).not.toContain(DOOR.puzzle);
@@ -213,9 +213,9 @@ describe('a door’s address in the Worker', () => {
     '/es': 'La imagen tras la casilla 12 del calendario de adviento de sudokUI'
   } as const;
   const CARD = {
-    '': ['/og-advent-2026.png', 'The sudokUI advent calendar 2026: 24 doors, a little harder each day.'],
-    '/nb': ['/og-advent-2026.nb.png', 'Julekalenderen 2026 i sudokUI: 24 luker, litt vanskeligere hver dag.'],
-    '/es': ['/og-advent-2026.es.png', 'El calendario de adviento 2026 de sudokUI: 24 casillas, algo más difícil cada día.']
+    '': ['/og-advent-2026.png', 'The sudokUI advent calendar 2026: 24 doors, one puzzle a day.'],
+    '/nb': ['/og-advent-2026.nb.png', 'Julekalenderen 2026 i sudokUI: 24 luker, én oppgave om dagen.'],
+    '/es': ['/og-advent-2026.es.png', 'El calendario de adviento 2026 de sudokUI: 24 casillas, un sudoku al día.']
   } as const;
 
   it('shows an open door’s own picture, the same in each language, with its alt in the link’s language, 1200 x 630, as a large card', async () => {

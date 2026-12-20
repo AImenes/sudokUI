@@ -12,17 +12,17 @@ Everything to upload and paste for sudokUI's store listing on Google Play (packa
 
 ## The pictures
 
-Each language folder holds the same seven files. The screenshots are the real app, built and served, on a phone's screen (432 × 768 CSS pixels at 2.5 device pixels to the pixel), in that language: every word in them is the app's own. Play forbids price, ranking and "download now" words on its pictures, so none are added.
+Each language folder holds the same seven files. The app runs in a phone viewport of 432 × 768 CSS pixels. Practice uses 477 × 848 so the tabs and eight complete rows fit. Each capture is 1080 × 1920 pixels in its original language. Play forbids price, ranking and "download now" words on its pictures, so none are added.
 
 | File | Size | What it shows |
 |---|---|---|
-| `phone-1-hint.png` | 1080 × 1920, about 250 KB | **The core.** An Unfair puzzle (rated 1748, the chain scene of the app's own demo) played to the move where an X-Chain is next; the hint draws the chain on the 7s, link by link, with its explanation under it: one end must be 7, so 7 goes from r6c9. As a player past their first eight hints sees it, without the line that explains r2c3. Dark theme |
-| `phone-2-walk.png` | 1080 × 1920, about 215 KB | **A hint walked through.** The Hard daily of 11 October 2026 (622) at its Skyscraper on the 6s, step 3 of 4 of "Walk through it": the numbered links drawn so far and the step's sentence. Daylight theme |
-| `phone-3-practice.png` | 1080 × 1920, about 225 KB | **Practice.** Learn as its button opens it: the Practice tab, the sentence that says what it does (pick a technique, get a puzzle that needs it, taken to the move), and the first techniques with how often puzzles need them. Dark theme |
-| `phone-4-marks.png` | 1080 × 1920, about 175 KB | **A game under way.** The Hard daily of 17 October 2026 (730) with 44 of 81 digits placed, the pairs written in the middle of their cells, a digit with two places left in its box in the corners, and a naked pair (4 and 6) coloured blue; the keys 8 and 9 wear the dot that says all nine are placed. The timer at 9:41. Daylight theme |
-| `phone-5-daily.png` | 1080 × 1920, about 230 KB | **The daily.** The daily of 15 October 2026 (Hard, 602) solved without help in 11:23: the win screen with the moves made, "Send my time and compare" and "Challenge a friend", before any time is sent. Dark theme |
-| `phone-6-learn.png` | 1080 × 1920, about 290 KB | **Learn.** The guide at the X-Wing: what it is, why it works, how to spot it, and the start of its worked example. Daylight theme |
-| `feature-graphic.png` | 1024 × 500, about 215 KB | The app's mark and name, the sentence a player would repeat, shortened ("When you're stuck, sudokUI draws the technique on your own grid. And teaches you to spot it next time."; in Norwegian and Spanish the same), `sudokui.app`, and the board of the English `phone-1-hint.png` as the app drew it |
+| `phone-1-hint.png` | 1080 × 1920 | **The core.** An X-Chain on the 7s in an Unfair puzzle rated 1728. The explanation shows why 7 can be removed from r6c9. Charcoal preset |
+| `phone-2-walk.png` | 1080 × 1920 | **Walkthrough.** The third of four steps explaining a Skyscraper on the 6s in the daily for 11 October 2026. Paper preset |
+| `phone-3-practice.png` | 1080 × 1920 | **Practice.** The Learn heading, Practice and Theory tabs, technique search and the first eight entries with their frequencies. Charcoal preset |
+| `phone-4-marks.png` | 1080 × 1920 | **A game under way.** The daily for 17 October 2026 with 44 digits placed, both kinds of marks and a naked pair highlighted. Paper preset |
+| `phone-5-daily.png` | 1080 × 1920 | **Daily result for internal review.** The script solves the 15 October 2026 puzzle with a simulated time of 11:23. No time is submitted. The result offers an optional daily comparison and shows no estimated percentile. |
+| `phone-6-learn.png` | 1080 × 1920 | **Learn.** The X-Wing guide explains why the technique works and how to spot it in a worked example. Paper preset |
+| `feature-graphic.png` | 1024 × 500 | The Charcoal wordmark, a local explanation of hints, the site address and the board from the English X-Chain screenshot. |
 
 All are PNG with no transparency (24-bit RGB), checked as they are written. Play's rules for these, as the plan read them: phone screenshots 2 to 8, PNG or JPEG, each side 320 to 3,840 pixels, 16:9 or 9:16; the feature graphic exactly 1024 × 500, JPEG or 24-bit PNG.
 

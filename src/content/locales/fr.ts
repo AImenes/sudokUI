@@ -726,7 +726,7 @@ const fr: LearnLocale = {
     "Nightmare": "réseaux forcés et Exocet"
   },
   "rating": {
-    "summary": "La difficulté est celle de HoDoKu, calculée par une copie fidèle de son solveur. À chaque étape, le solveur prend la technique la plus facile qui fait avancer, dans l’ordre de HoDoKu, et ajoute les points de cette technique. Le total est la difficulté HoDoKu, le nombre que donne HoDoKu lui-même ; vos indices peuvent suivre un autre chemin.",
+    "summary": "sudokUI additionne les points de chaque étape de la solution de HoDoKu. Le score et la technique la plus difficile déterminent le niveau. Vos indices peuvent suivre un autre chemin.",
     "points": [
       {
         "title": "La technique la plus facile d’abord",
@@ -734,7 +734,7 @@ const fr: LearnLocale = {
       },
       {
         "title": "Le nombre de HoDoKu lui-même",
-        "text": "La difficulté vient d’une copie du solveur de HoDoKu 2.2, l’analyseur de sudoku de référence, transposée étape par étape et laissée telle quelle : les mêmes techniques, le même ordre et les mêmes points. Un singleton nu coûte 4, un X-Wing 140, un réseau forcé 700. Comparée à HoDoKu lui-même sur 12 472 grilles, elle donne pour chacune le même niveau, le même score et le même chemin de résolution, et aucune modification du solveur de sudokUI ne la change."
+        "text": "sudokUI utilise le solveur de HoDoKu 2.2 pour évaluer la difficulté. Un singleton nu coûte 4 points, un X-Wing 140 et un réseau forcé 700. Sur les 12 472 grilles générées par sudokUI pour le test, sudokUI et HoDoKu ont donné le même niveau, le même score exact et les mêmes étapes de résolution."
       },
       {
         "title": "Pas le chemin de vos indices",
@@ -756,13 +756,7 @@ const fr: LearnLocale = {
         "title": "Évaluez n’importe quelle grille",
         "text": "Importez une grille de 81 caractères ou saisissez-la à la main. sudokUI vérifie d’abord qu’elle a exactement une solution, puis l’évalue avant que vous ne jouiez."
       }
-    ],
-    "solveTimeNote": "Des repères approximatifs, tirés des temps typiques que rapportent les joueurs en ligne, répartis comme se répartissent les temps de résolution : la plupart près du milieu, une longue traîne derrière. Le seuil Classe mondiale est fixé par des joueurs de championnat. Écrire vos propres notes prend plus de temps que les candidats automatiques, et le papier plus encore, si bien que chaque façon de résoudre a son propre tableau. Les grilles Débutant et Cauchemar ont leurs propres lignes dans le tableau, donc les lignes Facile et Extrême concernent le reste de ces niveaux. Une grille en haut de son niveau prend plus de temps qu’une grille en bas.",
-    "modes": {
-      "auto": "avec candidats automatiques",
-      "marks": "avec vos propres notes",
-      "paper": "sur papier"
-    }
+    ]
   },
   "method": {
     "name": "Comment résolvent les meilleurs",
@@ -860,7 +854,7 @@ const fr: LearnLocale = {
         {
           "heading": "Entrez votre grille",
           "paragraphs": [
-            "Choisissez Importer et collez la grille sous forme de 81 caractères (des chiffres, avec des points ou des zéros pour les cases vides), ou choisissez Nouveau, puis Grille personnalisée, et saisissez les chiffres donnés sur la grille. sudokUI vérifie que la grille a exactement une solution avant de commencer."
+            "Choisissez Importer et collez la grille sous forme de 81 caractères (des chiffres, avec des points ou des zéros pour les cases vides), ou choisissez Nouveau, puis Saisir, et saisissez les chiffres donnés sur la grille. sudokUI vérifie que la grille a exactement une solution avant de commencer."
           ]
         },
         {
@@ -911,7 +905,7 @@ const fr: LearnLocale = {
         {
           "heading": "Ce que sudokUI partage avec lui",
           "paragraphs": [
-            "sudokUI évalue chaque grille avec une copie du solveur de HoDoKu 2.2, transposée étape par étape : les techniques, l’ordre de recherche et les points de HoDoKu, et sa façon d’évaluer, qui résout la grille en prenant à chaque étape la première technique qui fonctionne et additionne les points. Comparée à HoDoKu lui-même sur 12 472 grilles, elle donne pour chacune la même difficulté, le même niveau et le même chemin de résolution.",
+            "sudokUI suit l’ordre des techniques et le barème de HoDoKu 2.2. Sur les 12 472 grilles générées par sudokUI pour le test, sudokUI et HoDoKu ont donné le même niveau, le même score exact et les mêmes étapes de résolution.",
             "Les cinq niveaux de difficulté sont aussi ceux de HoDoKu, avec les limites de HoDoKu : Facile (800), Moyen (1 000), Difficile (1 600), Diabolique (1 800) et Extrême, sans limite. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé tant que sa difficulté dépasse la limite, comme dans HoDoKu."
           ]
         },
@@ -2047,6 +2041,11 @@ const fr: LearnLocale = {
     "Is it on my board?": "Est-elle sur ma grille ?",
     "Open as a page ↗": "Ouvrir comme page ↗",
     "Worked example": "Exemple commenté",
+    "Find the {name}. Which candidates can you remove?": "Repérez la figure « {name} ». Quels candidats pouvez-vous éliminer ?",
+    "Step {n}": "Étape {n}",
+    "Show solution": "Voir la solution",
+    "Hide solution": "Masquer la solution",
+    "Candidates {digits}": "Candidats {digits}",
     "{name} example on a sudoku board": "Exemple de {name} sur une grille de sudoku",
     "Puzzle: {credit}.": "Grille : {credit}.",
     "a published example": "un exemple publié",
@@ -2069,17 +2068,9 @@ const fr: LearnLocale = {
     "Ideas on this page": "Idées de cette page",
     "Explain it like I'm 12": "Expliquez-moi comme si j’avais 12 ans",
     "In the catalogue": "Dans le catalogue",
-    "How fast is fast?": "Rapide, c’est combien ?",
-    "Slow": "Lent",
-    "Typical": "Typique",
-    "Fast": "Rapide",
-    "Expert": "Expert",
-    "World class": "Classe mondiale",
     "above {n}": "au-delà de {n}",
     "up to {n}": "jusqu’à {n}",
     "no limit": "sans limite",
-    "Slow is where the slowest fifth begins. Typical is the median solver. Fast is faster than four solvers in five, Expert faster than 99 in 100, World class faster than 999 in 1,000.": "Lent marque le début du cinquième le plus lent. Typique correspond au joueur médian. Rapide est plus rapide que quatre joueurs sur cinq, Expert plus rapide que 99 sur 100, Classe mondiale plus rapide que 999 sur 1 000.",
-    "The app says where each of your solves lands.": "L’application indique où se situe chacune de vos résolutions.",
     "fewer than 1 in {n} puzzles": "moins de 1 grille sur {n}",
     "every puzzle": "toutes les grilles",
     "{p}% of puzzles": "{p} % des grilles",
@@ -2099,7 +2090,7 @@ const fr: LearnLocale = {
     "Techniques": "Techniques",
     "Intuition": "Intuition",
     "Glossary": "Glossaire",
-    "Difficulty rating": "Difficulté",
+    "Check difficulty": "Évaluer la difficulté",
     "Play": "Jouer",
     "Learn": "Apprendre",
     "Language": "Langue",
@@ -2153,7 +2144,9 @@ const fr: LearnLocale = {
     "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Testez gratuitement la difficulté d’un sudoku : collez une grille pour voir son niveau, de Facile à Extrême, sa difficulté HoDoKu, et gardez la jauge en image.",
     "Sudoku difficulty rating": "Difficulté d’un sudoku",
     "Sudoku difficulty checker": "Testez la difficulté d’un sudoku",
-    "Paste any sudoku to see how hard it is: its level, from Easy to Extreme, and its HoDoKu rating, on a gauge you can save as a picture. It is free, and nothing is installed.": "Collez n’importe quel sudoku pour voir sa difficulté : son niveau, de Facile à Extrême, et sa difficulté HoDoKu, sur une jauge que vous pouvez enregistrer en image. C’est gratuit, et rien n’est installé.",
+    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Consultez le niveau et le score HoDoKu. Enregistrez la jauge ou jouez la grille.",
+    "Paste a puzzle or link": "Collez une grille ou un lien",
+    "Input formats": "Formats",
     "Rate your own sudoku": "Évaluez votre propre sudoku",
     "Rate this puzzle": "Évaluer cette grille",
     "Paste a puzzle: 81 characters, with 0 or . for empty cells": "Collez une grille : 81 caractères, avec 0 ou . pour les cases vides",
@@ -2161,10 +2154,12 @@ const fr: LearnLocale = {
     "This box needs JavaScript. You can also {open} and choose Import.": "Ce champ nécessite JavaScript. Vous pouvez aussi {open} et choisir Importer.",
     "open sudokUI": "ouvrir sudokUI",
     "A puzzle needs exactly 81 cells. This one has {n}.": "Une grille doit avoir exactement 81 cases. Celle-ci en a {n}.",
-    "The puzzle is rated here, on your own device, by the same engine as the app, and is never sent anywhere: only a count that a rating was shown, or that its picture was saved or shared, goes to sudokUI, as the {privacy} explains. No string at hand? {open}, choose New, then Custom, and type the puzzle onto the board. See also {hodoku}.": "La grille est évaluée ici, sur votre propre appareil, par le même moteur que l’application, et n’est jamais envoyée nulle part : seul un décompte indiquant qu’une difficulté a été affichée, ou que son image a été enregistrée ou partagée, parvient à sudokUI, comme l’explique la {privacy}. Vous n’avez pas la grille sous forme de texte ? {open}, choisissez Nouveau, puis Grille personnalisée, et saisissez la grille case par case. Voir aussi {hodoku}.",
+    "Your puzzle stays on this device. We count ratings shown and pictures saved or shared. See our {privacy}.": "Votre grille reste sur votre appareil. Nous comptons les évaluations affichées et les images enregistrées ou partagées. Consultez la {privacy}.",
+    "{open} and choose {new} → {type} to enter digits by hand.": "{open} et choisissez {new} → {type} pour saisir les chiffres à la main.",
     "privacy page": "page de confidentialité",
     "Open sudokUI": "Ouvrez sudokUI",
-    "how this compares with HoDoKu": "la comparaison avec HoDoKu",
+    "Test method and replay instructions": "Méthode et instructions pour reproduire le test",
+    "About HoDoKu": "À propos de HoDoKu",
     "The five levels and two picks": "Les cinq niveaux et deux choix plus resserrés",
     "Level": "Niveau",
     "Total score": "Difficulté HoDoKu",

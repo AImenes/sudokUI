@@ -22,9 +22,9 @@ import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const OUT = resolve('promo');
-const FONT = "Inter, 'Helvetica Neue', Arial, sans-serif";
+const FONT = "DM, 'Helvetica Neue', Arial, sans-serif";
 const uri = (path: string, type: string) => `data:${type};base64,${readFileSync(resolve(path)).toString('base64')}`;
-const ICON = uri('public/icon.svg', 'image/svg+xml');
+const ICON = uri('promo/brand/svg/horizontal-ivory.svg', 'image/svg+xml');
 const BOARD = uri('dist/learn/img/x-chain.svg', 'image/svg+xml');
 const door = (n: number) => uri(`public/og/advent/door-${String(n).padStart(2, '0')}.png`, 'image/png');
 
@@ -33,28 +33,27 @@ const WORDS: Record<Lang, { head: string; sub: string; chips: string[]; xmas: [s
   en: {
     head: 'Sudoku hints that teach',
     sub: 'Stuck? The hint draws the technique on your own board and says why it works.',
-    chips: ['Free', 'No ads', 'No account', 'Works offline'],
+    chips: ['Free', 'No ads', 'Open source', 'Works offline'],
     xmas: ['Sudoku advent calendar', '1–24 December'],
-    xmasLine: 'A door a day, a little harder each day. Free.'
+    xmasLine: 'A free puzzle a day from 1 to 24 December.'
   },
   nb: {
     head: 'Sudokuhint du lærer av',
     sub: 'Står du fast? Hintet tegner teknikken på ditt eget brett og sier hvorfor den virker.',
-    chips: ['Gratis', 'Ingen reklame', 'Ingen konto', 'Virker uten nett'],
+    chips: ['Gratis', 'Ingen reklame', 'Åpen kildekode', 'Virker uten nett'],
     xmas: ['Sudoku-julekalender', '1.–24. desember'],
-    xmasLine: 'Én luke hver dag, litt vanskeligere for hver dag. Gratis.'
+    xmasLine: 'Én gratis oppgave om dagen fra 1. til 24. desember.'
   }
 };
 
-const brand = (size: number, ink = '#ffffff') =>
-  `<div class="brand" style="font-size:${size}px;color:${ink}"><img src="${ICON}" style="width:${size * 1.5}px;height:${size * 1.5}px"><span>sudok<b>UI</b></span></div>`;
+const brand = (size: number) =>
+  `<img src="${ICON}" alt="sudokUI" style="width:${size * 6.135}px;height:${size * 1.5}px">`;
 
 const base = (w: number, h: number, body: string, css: string) => `<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
 html,body{width:${w}px;height:${h}px}
 body{font-family:${FONT};overflow:hidden;display:flex;flex-direction:column;align-items:center}
-.brand{display:flex;align-items:center;gap:.45em;font-weight:800;letter-spacing:-.01em}
-.brand b{background:linear-gradient(90deg,#7aa6f0,#b08ae8);-webkit-background-clip:text;color:transparent}
+@font-face{font-family:DM;src:url(${uri('src/ui/fonts/dm-sans.woff2','font/woff2')});font-weight:100 1000}
 ${css}</style></head><body>${body}</body></html>`;
 
 function regular(lang: Lang, story: boolean): string {
@@ -70,14 +69,14 @@ function regular(lang: Lang, story: boolean): string {
      <div class="card"><img src="${BOARD}"></div>
      <div class="chips">${t.chips.map((c) => `<span>${c}</span>`).join('')}</div>
      <div class="site">sudokui.app</div>`,
-    `body{background:radial-gradient(120% 90% at 50% 0%,#232a4a 0%,#12162a 55%,#0b0e1c 100%);color:#fff;justify-content:space-between;padding:${story ? '120px 70px 130px' : '54px 60px 50px'}}
-     h1{font-size:${story ? 112 : 76}px;font-weight:800;letter-spacing:-.03em;line-height:1.04;text-align:center;margin-top:${story ? 30 : 6}px}
-     .sub{font-size:${story ? 40 : 28}px;line-height:1.35;color:#b9c2de;text-align:center;max-width:${story ? 900 : 880}px}
-     .card{width:${board}px;height:${board}px;background:#fff;border-radius:${story ? 36 : 26}px;padding:${story ? 22 : 14}px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+    `body{background:#222422;color:#e4e3dc;justify-content:space-between;padding:${story ? '120px 70px 130px' : '54px 60px 50px'}}
+     h1{font-size:${story ? 112 : 76}px;font-weight:650;letter-spacing:-.03em;line-height:1.04;text-align:center;margin-top:${story ? 30 : 6}px}
+     .sub{font-size:${story ? 40 : 28}px;line-height:1.35;color:#b7bbb3;text-align:center;max-width:${story ? 900 : 880}px}
+     .card{width:${board}px;height:${board}px;background:#fff;border-radius:${story ? 36 : 26}px;padding:${story ? 22 : 14}px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
      .card img{width:100%;height:100%;display:block}
      .chips{display:flex;gap:${story ? 18 : 12}px;flex-wrap:wrap;justify-content:center}
-     .chips span{font-size:${story ? 34 : 24}px;font-weight:600;color:#dfe6fb;border:2px solid rgba(160,180,240,.35);border-radius:999px;padding:${story ? '12px 26px' : '7px 18px'}}
-     .site{font-size:${story ? 64 : 44}px;font-weight:800;letter-spacing:.01em;color:#fff}`
+     .chips span{font-size:${story ? 34 : 24}px;font-weight:600;color:#e4e3dc;border:2px solid rgba(228,227,220,.28);border-radius:999px;padding:${story ? '12px 26px' : '7px 18px'}}
+     .site{font-size:${story ? 64 : 44}px;font-weight:800;letter-spacing:.01em;color:#f2c776}`
   );
 }
 
@@ -85,7 +84,7 @@ function christmas(lang: Lang, story: boolean): string {
   const t = WORDS[lang];
   const [w, h] = story ? [1080, 1920] : [1080, 1080];
   const tile = (n: number) => `<div class="tile"><img src="${door(n)}"></div>`;
-  const title = `<div class="tile title">${brand(story ? 44 : 26, '#f6efe0')}<h1>${t.xmas[0]}</h1><p class="days">${t.xmas[1]}</p>${story ? `<p class="line">${t.xmasLine}</p>` : ''}<p class="site">sudokui.app</p></div>`;
+  const title = `<div class="tile title">${brand(story ? 44 : 26)}<h1>${t.xmas[0]}</h1><p class="days">${t.xmas[1]}</p>${story ? `<p class="line">${t.xmasLine}</p>` : ''}<p class="site">sudokui.app</p></div>`;
   const body = story
     ? `${title}<div class="grid">${[1, 7, 12, 15, 20, 24].map(tile).join('')}</div>`
     : `<div class="grid">${[1, 3, 7, 12].map(tile).join('')}${title}${[15, 20, 22, 24].map(tile).join('')}</div>`;

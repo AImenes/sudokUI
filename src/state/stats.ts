@@ -9,6 +9,7 @@ import { play } from './play';
 import { Tech, Level, TECHS, asLevel } from '../engine/ratings';
 import { worth } from '../content/frequency';
 import { translator } from '../content/i18n';
+import { logoKey, logoNumber } from '../content/logoPuzzles';
 import { localDateKey } from '../content/dailies';
 
 export interface TechStat {
@@ -27,14 +28,57 @@ export interface GameTally {
   beyond: number;
 }
 
-export interface BandStat {
+/**
+ * The version from which the band record keeps timed solves apart
+ * (BandStat.timed): the best kept before it is shown as "Best before" this.
+ */
+export const TIMED_SINCE = '2.0.0';
+
+/** the finished games of a level whose time counts (src/state/timing.ts) */
+export interface TimedStat {
   solves: number;
-  unassisted: number;
   bestMs: number;
   totalMs: number;
 }
 
+/**
+ * A level's record. Every finished game is a completion; only those whose
+ * time counts (src/state/timing.ts) are timed. Records from before
+ * TIMED_SINCE have no per-solve history, so a Steps jump's time among them
+ * cannot be told from a clean one: their best and total are left exactly
+ * as they were, written by no build since, and the timed figures start
+ * empty beside them. Nothing is rewritten, so reading a record any number
+ * of times changes nothing.
+ */
+export interface BandStat {
+  /** every finished game, timed or not, since the record began */
+  solves: number;
+  /** of them, those solved without help */
+  unassisted: number;
+  /** the best and the total time as kept before TIMED_SINCE, of every
+   *  finished game then, solution walkthroughs among them; 0 for a level
+   *  first finished since. Frozen */
+  bestMs: number;
+  totalMs: number;
+  /** the timed games since TIMED_SINCE (absent: none yet) */
+  timed?: TimedStat;
+}
+
+/** the record of a level's timed games, none when there is none */
+export const timedOf = (b: BandStat | undefined): TimedStat => b?.timed ?? { solves: 0, bestMs: 0, totalMs: 0 };
+
+// Absent means unsolved, null means solved with help only, and a number
+// is the best unassisted time in milliseconds. Draw history is separate.
+export type LogoRecords = Partial<Record<string, number | null>>;
+
+function readLogoRecords(records?: LogoRecords): LogoRecords {
+  return Object.fromEntries(Object.entries(records ?? {}).filter(([key, ms]) =>
+    /^s1-(Easy|Medium|Hard|Unfair|Extreme)-([1-9]|[1-4][0-9]|50)$/.test(key) &&
+    (ms === null || (typeof ms === 'number' && Number.isFinite(ms) && ms >= 0))));
+}
+
 export interface Stats {
+  logoRecords: LogoRecords;
   techs: Partial<Record<Tech, TechStat>>;
   game: GameTally;
   bands: Partial<Record<Level, BandStat>>;
@@ -58,7 +102,8 @@ export interface Stats {
   recordUnaided: (tech: Tech | null) => void;
   recordHinted: (tech: Tech) => void;
   recordError: () => void;
-  recordSolve: (level: Level, ms: number, unassisted: boolean, dailyKey?: string) => void;
+  /** a finished game: a completion, and a timed one when `timed` (src/state/timing.ts) */
+  recordSolve: (level: Level, ms: number, unassisted: boolean, dailyKey?: string, timed?: boolean, puzzle?: string) => void;
 }
 
 const emptyGame = (): GameTally => ({ unaided: {}, hinted: {}, errors: 0, beyond: 0 });
@@ -84,6 +129,7 @@ export const useStats = create<Stats>()(
   persist(
     (set) => ({
       techs: {},
+      logoRecords: {},
       game: emptyGame(),
       bands: {},
       dailyDays: [],
@@ -126,20 +172,27 @@ export const useStats = create<Stats>()(
 
       recordError: () => set((s) => ({ game: { ...s.game, errors: s.game.errors + 1 } })),
 
-      recordSolve: (level, ms, unassisted, dailyKey) =>
+      recordSolve: (level, ms, unassisted, dailyKey, timed = true, puzzle) =>
         set((s) => {
           const b = s.bands[level] ?? { solves: 0, unassisted: 0, bestMs: 0, totalMs: 0 };
+          const t = timedOf(b);
           const bands = {
             ...s.bands,
             [level]: {
+              // the figures from before TIMED_SINCE stay as they were
+              ...b,
               solves: b.solves + 1,
               unassisted: b.unassisted + (unassisted ? 1 : 0),
-              bestMs: b.bestMs ? Math.min(b.bestMs, ms) : ms,
-              totalMs: b.totalMs + ms
+              ...(timed ? { timed: { solves: t.solves + 1, bestMs: t.bestMs ? Math.min(t.bestMs, ms) : ms, totalMs: t.totalMs + ms } } : {})
             }
           };
           const dailyDays = dailyKey && !s.dailyDays.includes(dailyKey) ? [...s.dailyDays, dailyKey] : s.dailyDays;
-          return { bands, dailyDays };
+          const number = timed && puzzle && !dailyKey ? logoNumber(level, puzzle) : undefined;
+          if (!number) return { bands, dailyDays };
+          const key = logoKey(level, number);
+          const best = s.logoRecords[key];
+          const record = unassisted ? Math.min(best ?? ms, ms) : best ?? null;
+          return { bands, dailyDays, logoRecords: { ...s.logoRecords, [key]: record } };
         })
     }),
     {
@@ -147,13 +200,13 @@ export const useStats = create<Stats>()(
       // written only by the page that holds the play (src/state/play.ts)
       storage: createJSONStorage(() => play.storage()),
       // the credits on their way are this page's own, in its memory
-      partialize: (s) => ({ techs: s.techs, game: s.game, bands: s.bands, dailyDays: s.dailyDays }),
+      partialize: (s) => ({ techs: s.techs, game: s.game, bands: s.bands, dailyDays: s.dailyDays, logoRecords: s.logoRecords }),
       // records kept under the band names from before HoDoKu's five levels
       // are read as their level's (foldBands); the five names are also old
       // bands', so a record written now still reads in an older build
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Stats>;
-        return { ...current, ...p, bands: foldBands(p.bands ?? {}), pending: current.pending };
+        return { ...current, ...p, logoRecords: readLogoRecords(p.logoRecords), bands: foldBands(p.bands ?? {}), pending: current.pending };
       }
     }
   )
@@ -178,13 +231,19 @@ export function foldBands(bands: Record<string, BandStat | undefined>): Partial<
       ? {
           solves: a.solves + b.solves,
           unassisted: a.unassisted + b.unassisted,
-          bestMs: a.bestMs && b.bestMs ? Math.min(a.bestMs, b.bestMs) : a.bestMs || b.bestMs,
-          totalMs: a.totalMs + b.totalMs
+          bestMs: minMs(a.bestMs, b.bestMs),
+          totalMs: a.totalMs + b.totalMs,
+          ...(a.timed || b.timed ? { timed: foldTimed(timedOf(a), timedOf(b)) } : {})
         }
       : b;
   }
   return out;
 }
+
+/** the faster of two bests, where 0 is none */
+const minMs = (a: number, b: number) => (a && b ? Math.min(a, b) : a || b);
+
+const foldTimed = (a: TimedStat, b: TimedStat): TimedStat => ({ solves: a.solves + b.solves, bestMs: minMs(a.bestMs, b.bestMs), totalMs: a.totalMs + b.totalMs });
 
 /**
  * Days in a row ending today or yesterday on which the daily was solved.

@@ -2,7 +2,7 @@
  * The published dailies (src/content/dailies.ts, dailies.json): one pinned
  * puzzle per calendar day from the epoch on, each a proper puzzle of its
  * band with the hash of its solution; the day's key, number and address;
- * and the arithmetic over a day's histogram that the win screen shows.
+ * and the arithmetic over a day's histogram the server keeps to itself.
  */
 import { describe, it, expect } from 'vitest';
 import dailies from '../src/content/dailies.json';
@@ -20,7 +20,10 @@ import {
   dailyNumber,
   dailyPath,
   dateOfKey,
-  fasterThan,
+  coarseMedian,
+  publishedMedian,
+  MIDDLE_TRIM,
+  FINE_FROM,
   findDaily,
   localDateKey,
   minSeconds,
@@ -173,7 +176,7 @@ describe('the day’s statistics', () => {
     expect(minSeconds('1'.repeat(81))).toBe(0);
   });
 
-  it('take the median from the histogram, and the share of slower solvers', () => {
+  it('take the median from the histogram (on the server only)', () => {
     expect(statsFromHistogram(5, [])).toEqual({ no: 5, count: 0, median: null, histogram: [] });
     const rows = [
       { bucket: 40, n: 3, n_unassisted: 3 },
@@ -190,18 +193,43 @@ describe('the day’s statistics', () => {
       [36, 4],
       [40, 3]
     ]);
-    // a time in bucket 20 beats the three in 40 and the four in 36, and half of the one already in 20
-    expect(fasterThan(s, 300)).toBe((7 + 1 / 2) / 8);
-    // a time faster than everyone: every result is slower
-    expect(fasterThan(s, 100)).toBe(1);
-    // in bucket 36, with half of its own bucket counted as slower
-    expect(fasterThan(s, 552)).toBe((3 + 4 / 2) / 8);
-    // the player's own result is one of the four in bucket 36: it counts as neither
-    expect(fasterThan(s, 552, true)).toBe((3 + 3 / 2) / 7);
-    // slower than everyone
-    expect(fasterThan(s, 7000)).toBe(0);
-    // alone
-    expect(fasterThan(statsFromHistogram(5, [{ bucket: 36, n: 1, n_unassisted: 1 }]), 552, true)).toBe(0);
+  });
+
+  it('make a median coarse: to five minutes below thirty times; from thirty to the whole minute under 20 minutes, to five minutes from there; never under a minute', () => {
+    expect(FINE_FROM).toBe(30);
+    const fine = (s: number) => coarseMedian(s, 30);
+    expect([0, 29, 30, 89, 90, 437, 552, 1169, 1170, 1199].map(fine)).toEqual([60, 60, 60, 60, 120, 420, 540, 1140, 1200, 1200]);
+    expect([1200, 1349, 1350, 1500, 3000, 7207].map(fine)).toEqual([1200, 1200, 1500, 1500, 3000, 7200]);
+    for (const count of [10, 13, 20, 29]) {
+      const coarse = (s: number) => coarseMedian(s, count);
+      expect([0, 149, 150, 437, 449, 450, 1169, 1199, 1349, 1350, 7207].map(coarse), `${count}`).toEqual([60, 60, 300, 300, 300, 600, 1200, 1200, 1200, 1500, 7200]);
+    }
+    // once coarse it stays as it is, at its count and any higher one: the app may make the server's coarse again
+    for (const [m, count] of [[60, 30], [420, 30], [1140, 31], [1200, 30], [1500, 30], [7200, 30], [300, 10], [600, 29], [600, 30], [1500, 12]] as const) {
+      for (const later of [count, count + 1, count + 10, 1000]) expect(coarseMedian(m, later), `${m} at ${count}, ${later}`).toBe(m);
+    }
+  });
+
+  it('publish as the median the average of the middle two fifths of the unassisted times, three tenths left out at each end', () => {
+    expect(MIDDLE_TRIM).toBe(0.3);
+    expect(publishedMedian([])).toBeNull();
+    expect(publishedMedian([{ bucket: 4, n: 2, n_unassisted: 0 }])).toBeNull();
+    const one = (bucket: number) => ({ bucket, n: 1, n_unassisted: 1 });
+    const mid = (bucket: number) => bucket * 15 + 7.5;
+    // ten times in buckets 1..10: the 4th to the 7th
+    expect(publishedMedian([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(one))).toBe(Math.round((mid(4) + mid(5) + mid(6) + mid(7)) / 4));
+    // eight, in any order, an assisted time left out: two left out at each end, a bucket of several split across the edge of the middle
+    expect(publishedMedian([{ bucket: 9, n: 3, n_unassisted: 3 }, one(1), { bucket: 50, n: 1, n_unassisted: 0 }, { bucket: 2, n: 4, n_unassisted: 4 }])).toBe(
+      Math.round((3 * mid(2) + mid(9)) / 4)
+    );
+    // thirteen: three left out at each end, seven averaged
+    expect(publishedMedian(Array.from({ length: 13 }, (_, i) => one(i + 1)))).toBe(Math.round(mid(7)));
+    // one time moves it by a quarter of its distance at most: nine the same, the tenth anywhere in the middle
+    const nine = [one(0), one(0), one(0), one(40), one(40), one(40), one(480), one(480), one(480)];
+    for (const v of [1, 20, 40, 60, 400]) {
+      const got = publishedMedian([...nine, one(v)])!;
+      expect(Math.abs(got - mid(40)), `${v}`).toBeLessThanOrEqual(Math.abs(mid(v) - mid(40)) / 4 + 1);
+    }
   });
 
   it('count unassisted solves only, leaving out an assisted time sent before the server refused them', () => {

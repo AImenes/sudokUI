@@ -74,6 +74,13 @@ the same boxes.
 
 ## Practice
 
+The search below the Practice and Theory tabs filters both practice rows and the explanations
+for techniques that cannot be practised. A localized name or its English
+equivalent works, ignoring accents, spaces and punctuation. Escape clears a
+query first. A second Escape closes the dialog. Opening Theory from a
+result and going back to Practice restores the query and the position in
+the list. The unfiltered view keeps the player's record.
+
 A level is a part as the menu's are: one of its headings (a row 32 px
 high: the level's dot in the level's colour as the menu's levels have
 it, the level in the text's ink, what it asks after it in the heading's

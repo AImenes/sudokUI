@@ -69,21 +69,21 @@
 
 :root[data-theme='light'],
 :root[data-theme='rose'] {
-  --bg: #f2f4f9;
-  --bg-soft: #e8ebf3;
+  --bg: #f5f3eb;
+  --bg-soft: #eae8de;
   --panel: #ffffff;
-  --text: #23293a;
-  --muted: #5d6577;
-  --accent: #3467c0;
+  --text: #283832;
+  --muted: #56645e;
+  --accent: #266558;
   --cell-bg: #ffffff;
-  --line: #3a4152;
-  --given: #1b2233;
-  --entered: #2f6fd0;
+  --line: #465952;
+  --given: #233632;
+  --entered: #187068;
   /* 5.1:1 on the cell (4.5:1 is the rule for these small digits) */
   --cand: #656e82;
-  --sel-bg: rgba(52, 103, 192, 0.18);
-  --sel-border: #3467c0;
-  --peer-bg: rgba(52, 103, 192, 0.07);
+  --sel-bg: rgba(38, 101, 88, 0.18);
+  --sel-border: #266558;
+  --peer-bg: rgba(38, 101, 88, 0.07);
   --same-bg: rgba(212, 168, 32, 0.22);
   --hint-primary: #498de5;
   --hint-primary-ink: #175bb7;
@@ -119,36 +119,32 @@
   --hint-in-ring: #1b2233;
   --hint-ring-tint: 0.1;
   --hint-band-alpha: 0.07;
-  --accent-fill: #3467c0;
+  --accent-fill: #266558;
   --on-accent: #ffffff;
-  --accent-text: #3467c0;
+  --accent-text: #266558;
   --danger-text: #b3263a;
 }
 
-/* Rosé: daylight's contrast rules with a pink wash and red digits.
-   Candidates and hint colours stay untouched so highlights, chains and
-   solutions read exactly the same. */
+/* A plum ink on pale rose. Keep the vermilion conflict mark and the
+   same candidate and hint colours as Daylight. */
 :root[data-theme='rose'] {
-  --bg: #fbeef3;
-  --bg-soft: #f6e2ea;
+  --bg: #f7eff0;
+  --bg-soft: #efe3e7;
   --panel: #fff7fa;
-  --text: #3a2733;
-  --muted: #725a67;
-  --accent: #d4568a;
-  --accent-fill: #b93a70;
-  --accent-text: #b5366c;
+  --text: #432f3c;
+  --muted: #705866;
+  --accent: #973c64;
+  --accent-fill: #913959;
+  --accent-text: #893457;
   --cell-bg: #fffbfd;
-  --line: #57414d;
-  --given: #a81d47;
-  /* deep enough for 4.5:1 on the cell, still lighter than the given */
-  --entered: #c93a68;
-  /* errors, and a repeated digit on the board, in a vermilion well apart
-     from the raspberry of Rosé's own digits (daylight's crimson read as a
-     thin given): 5.6:1 on the cell, 4.6:1 on the selected cell */
+  --line: #624953;
+  --given: #512940;
+  --entered: #a23b69;
   --danger-text: #b93a0e;
-  --sel-bg: rgba(212, 86, 138, 0.18);
-  --sel-border: #d4568a;
-  --peer-bg: rgba(212, 86, 138, 0.07);
+  --sel-bg: rgba(165, 73, 114, 0.16);
+  --sel-border: #973c64;
+  --peer-bg: rgba(165, 73, 114, 0.065);
+  --same-bg: rgba(175, 88, 75, 0.13);
 }
 
 /* Forest: rosé's counterpart — deep pine greens with brass digits, built on
@@ -187,7 +183,7 @@
    theme's, on a cell and a panel measured to hold its figures
    (tests/hintPalette.test.ts); the rest is held by
    tests/boardContrast.test.ts and tests/e2e/season.spec.ts. The pine top
-   bar, its lights and the other decorations are at the end of this file */
+   bar and the holly on the pause card are at the end of this file */
 :root[data-theme='christmas'] {
   --bg: #0c1512;
   --bg-soft: #111d19;
@@ -195,7 +191,7 @@
   --text: #eef3f0;
   --muted: #9fb2a9;
   --accent: #f3c655;
-  --accent-fill: #cb3a54;
+  --accent-fill: #c14150;
   --on-accent: #ffffff;
   --accent-text: #f3c655;
   --cell-bg: #121c18;
@@ -260,10 +256,43 @@ html {
   max-width: 100%;
 }
 
-/* typefaces for the board: only ones already on the device, so nothing is
-   downloaded and the choice works offline. Each falls back gracefully.
-   The choice changes the board alone: menus, hints and explanations always
-   keep the face made for reading. */
+/* Self-hosted fonts. Only DM Sans needs lettering outside the grid. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./fonts/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Bitter;
+  src: url('./fonts/bitter-digits.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+@font-face {
+  font-family: Nunito;
+  src: url('./fonts/nunito-digits.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: Kalam;
+  src: url('./fonts/kalam-400-digits.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: Kalam;
+  src: url('./fonts/kalam-700-digits.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
 :root {
   --font-classic: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-rounded: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito',
@@ -273,7 +302,12 @@ html {
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --font-hand: 'Noteworthy', 'Bradley Hand', 'Segoe Print', 'Ink Free', 'Chalkboard SE',
     'Comic Sans MS', casual, cursive;
+  --font-dm: 'DM Sans', var(--font-classic);
+  --font-bitter: Bitter, var(--font-serif);
+  --font-kalam: Kalam, var(--font-hand);
+  --font-thin: var(--font-dm);
   --font: var(--font-classic);
+  --app-font: var(--font-classic);
 
   /* the top bar's background, which the browser's bar and an installed
      app's status bar wear too (src/ui/theme.ts): the soft background, but
@@ -309,8 +343,37 @@ html {
   --tint-9: #c02a3c;
 }
 
+:root[data-app-font='dm'] {
+  --app-font: var(--font-dm);
+}
+:root[data-font='dm'] {
+  --font: var(--font-dm);
+}
+:root[data-font='bitter'] {
+  --font: var(--font-bitter);
+}
 :root[data-font='hand'] {
   --font: var(--font-hand);
+}
+
+:root[data-font='kalam'] {
+  --font: var(--font-kalam);
+}
+:root[data-font='kalam'] .board text:not(.board-digit) {
+  font-family: var(--font-dm);
+}
+
+/* Thin uses the same variable face as DM Sans. Leave small marks and
+   hint labels at their existing weights so they stay clear on phones. */
+:root[data-font='thin'] {
+  --font: var(--font-thin);
+}
+:root[data-font='thin'] .board .board-digit,
+.font-options button [data-type='thin'] {
+  font-weight: 280;
+}
+:root[data-font='thin'] .board .board-digit[font-weight='500'] {
+  font-weight: 220;
 }
 
 :root[data-font='rounded'] {
@@ -328,7 +391,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-classic);
+  font-family: var(--app-font);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -386,41 +449,62 @@ button {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #5b8fe0, #9b74d8);
-  color: white;
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: 0.5px;
+  display: block;
+  width: 31px;
+  height: 31px;
 }
 
 .brand h1 {
-  font-size: 20px;
   margin: 0;
-  letter-spacing: 0.5px;
+  font-size: 20px;
+}
+
+/* The two paths use the current theme's ink. Keep the real heading and
+   the short text fallback for readers, forced colours and older browsers. */
+@supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+  @media (forced-colors: none) {
+    .brand-mark, .brand h1 {
+      font-size: 0;
+      letter-spacing: 0;
+    }
+    .brand-mark, .brand h1::before {
+      background-color: currentColor;
+      -webkit-mask: url('./identity/mark.svg') center / contain no-repeat;
+      mask: url('./identity/mark.svg') center / contain no-repeat;
+    }
+    .brand h1::before {
+      content: '';
+      display: block;
+      width: 92px;
+      height: 20px;
+      -webkit-mask-image: url('./identity/name.svg');
+      mask-image: url('./identity/name.svg');
+    }
+  }
 }
 
 /* a bar short of room for the level and the number, even without the
    gauge and the words (useRatingFit), keeps only the brand's mark */
-.topbar[data-brand='mark'] .brand h1 {
+.topbar[data-brand] .brand h1 {
   display: none;
 }
 
-.brand-ui {
-  background: linear-gradient(135deg, #5b8fe0, #9b74d8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-weight: 800;
+/* Give the Split S equal space on both sides, measured from the safe
+   edge of the window. Drop the separator before clipping the rating. */
+.topbar .brand:has(+ .game-meta)::after {
+  content: var(--divider, none);
+  width: 1px;
+  height: 19px;
+  background: currentColor;
+  opacity: .3;
+  margin-inline: 10px 2px;
 }
+.topbar[data-brand='mark'] .brand { --divider: ''; }
+
 
 .game-meta {
   display: flex;
@@ -1070,8 +1154,6 @@ button {
 .pause-brand .brand-mark {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  font-size: 17px;
 }
 
 .pause-site {
@@ -1090,8 +1172,6 @@ button {
   .pause-brand .brand-mark {
     width: 28px;
     height: 28px;
-    border-radius: 7px;
-    font-size: 12px;
   }
   .pause-site {
     font-size: 15px;
@@ -1192,8 +1272,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0 -8px;
-  padding: 8px 8px 10px;
+  margin: 0;
+  padding: 8px 7px 10px;
   border-radius: 12px;
   border: 1px solid rgba(128, 128, 160, 0.22);
 }
@@ -1599,9 +1679,21 @@ html .assist-zone .zone-note.gone {
   line-height: 1.15;
 }
 
-.controls .action-row.edit-row button.gather-armed {
-  padding-top: 2px;
-  padding-bottom: 2px;
+.gather-armed > .edit-word, .gather-armed > .edit-icon {
+  visibility: hidden;
+}
+
+.edit-row .gather-overlay {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gather-overlay svg {
+  max-width: 100%;
+  height: auto;
 }
 
 .action-row button.gather-armed {
@@ -1844,6 +1936,10 @@ html .assist-zone .zone-note.gone {
 @media (hover: none) and (pointer: coarse) {
   .key-hint {
     display: none;
+  }
+  /* Centre the single line of text, leaving the Multi switch alone. */
+  .mode-row > .mode-btn {
+    justify-content: center;
   }
 }
 
@@ -2090,8 +2186,9 @@ html .assist-zone .zone-note.gone {
 }
 .engine-chip {
   font-size: 11px;
-  line-height: 1.5;
-  padding: 0 6px;
+  font-weight: 550;
+  line-height: 16px;
+  padding: 2px 8px;
   border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
   border-radius: 9px;
   color: var(--muted);
@@ -2099,7 +2196,6 @@ html .assist-zone .zone-note.gone {
 }
 .engine-chip.off {
   border-style: dashed;
-  opacity: 0.6;
 }
 
 /* the full engine's own step beside a hint found HoDoKu's techniques first:
@@ -2809,7 +2905,7 @@ html .assist-zone .zone-note.gone {
   display: none;
 }
 
-.import-day + .import-refusal {
+.import-day ~ .import-refusal {
   margin-top: var(--gap-1);
 }
 
@@ -2840,6 +2936,41 @@ button.busy {
     animation: none;
     opacity: 0.7;
   }
+}
+
+/* Leave the button in place and the rating private during the wait.
+   Reserve no space before a slow load needs the status. */
+.import-load.with-status {
+  animation: none;
+  opacity: 1;
+}
+
+.import-wait > span {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  min-height: 36px;
+  color: var(--muted);
+  font-size: var(--size-line);
+  overflow-wrap: anywhere;
+}
+
+.import-wait > span::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .import-wait > span::before { animation: import-turn 900ms linear infinite; }
+}
+
+@keyframes import-turn {
+  to { transform: rotate(1turn); }
 }
 
 /* a quiet "Reveal rating" beside the board, once the box holds a puzzle
@@ -3573,19 +3704,6 @@ textarea {
 .daily-stats p {
   margin: 0;
 }
-/* sending the time is what the daily's win screen is for: its main button,
-   larger than the row under it */
-.daily-stats button.daily-send {
-  margin-top: 4px;
-  padding: 11px 22px;
-  border-radius: 10px;
-  border: none;
-  background: var(--accent-fill);
-  color: var(--on-accent);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
 /* the switch that sends the next dailies by themselves, under the place */
 .daily-stats .daily-auto {
   width: 100%;
@@ -3628,32 +3746,58 @@ textarea {
   height: 12px;
 }
 
-/* Nutella sits just below the board's right corner, watching the solve */
+/* An optional row underneath the board. The native slider handles touch,
+   pointer capture, keyboard movement and the accessible position. */
 .poodle-wrap {
-  align-self: flex-end;
-  margin: 14px 10px 0 0;
+  --pet-size: 72px;
+  flex: none;
+  width: 100%;
+  height: var(--pet-size);
   position: relative;
-  display: inline-block;
+  margin-top: 5px;
 }
-
-.poodle {
+.marks-hidden + .poodle-wrap { margin-top: 14px; }
+.poodle-wrap input {
+  appearance: none;
   display: block;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
   cursor: grab;
-  touch-action: none; /* horizontal drags must not scroll the page */
-  user-select: none;
+  touch-action: pan-y;
 }
-
-.poodle:active {
-  cursor: grabbing;
+.poodle-wrap input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--pet-size);
+  height: var(--pet-size);
 }
-
-/* one-time "you can drag her" bubble */
-.poodle-tip {
+.poodle-wrap input::-moz-range-thumb {
+  width: var(--pet-size);
+  height: var(--pet-size);
+  border: none;
+}
+.poodle-wrap input:active { cursor: grabbing; }
+.poodle {
   position: absolute;
-  right: 100%;
-  top: 10px;
-  margin-right: 8px;
+  top: 0;
+  width: var(--pet-size);
+  height: var(--pet-size);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+.poodle-wrap input:focus-visible + .poodle {
+  border-radius: 10px;
+  outline: 2px solid var(--accent-text);
+}
+.poodle-tip {
+  pointer-events: none;
+  position: absolute;
+  right: calc(var(--pet-size) + 4px);
+  top: calc(50% - 14px);
   padding: 5px 10px;
   border-radius: 10px;
   background: var(--panel);
@@ -5542,7 +5686,7 @@ textarea {
   height: 12px;
   background: hsl(calc(var(--n) * 60), 85%, 62%);
   opacity: 0;
-  animation: confetti-fall 3.2s ease-in calc(var(--n) * 0.09s) 2;
+  animation: confetti-fall 2.1s ease-in calc(var(--n) * 0.055s) 1;
 }
 
 @keyframes confetti-fall {
@@ -5563,7 +5707,7 @@ textarea {
 }
 
 /* the show over the win screen (src/ui/celebrate.ts): a canvas across the
-   backdrop, above the dialog, that takes no click; the dialog springs in
+   backdrop, behind the dialog, that takes no click; the dialog springs in
    and its heading rocks while it plays. Settings' "Celebrate a solved
    puzzle" takes all of it away, and so does prefers-reduced-motion */
 .fireworks {
@@ -5613,6 +5757,34 @@ textarea {
   .victory.party h3 {
     animation: none;
   }
+}
+
+.build-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.build-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.build-links a:last-child:not(:only-child) {
+  font-family: var(--font-mono);
+}
+
+.build-links a:hover, .build-links a:focus-visible {
+  color: var(--text);
 }
 
 .version-note {
@@ -6025,13 +6197,16 @@ button.legend-name:focus-visible::after,
 
 .copy-meta {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 2px;
+  gap: 4px 6px;
   max-width: 100%;
 }
 
 .copy-meta .level-badge {
+  padding: 3px 7px;
+  line-height: 16px;
   font-size: 12px;
   max-width: 100%;
   overflow: hidden;
@@ -6039,7 +6214,12 @@ button.legend-name:focus-visible::after,
 }
 
 .copy-meta .score-btn {
-  padding: 0 4px;
+  padding: 0;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  line-height: 18px;
+  gap: 3px;
   font-size: 13px;
 }
 
@@ -6656,7 +6836,7 @@ html:not([lang='en']) .copy-btn {
   color: var(--on-accent);
 }
 
-/* the theme row: six looks in the Christmas season, so at every width its
+/* the theme row: seven looks in the Christmas season, so at every width its
    choices go under its words and wrap rather than run past the dialog's
    edge (each line then filling the width) */
 .setting-row.theme-row {
@@ -6699,6 +6879,43 @@ html:not([lang='en']) .copy-btn {
   width: 100%;
 }
 
+/* A real digit sample, with the name in normal interface text. Each row
+   wraps independently of the device fonts available to this browser. */
+.font-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
+  gap: 6px;
+}
+
+.font-options button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  gap: 3px;
+  padding: 7px 3px;
+  border: 1px solid var(--edge, rgba(128, 128, 160, 0.35));
+  border-radius: 9px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.font-options button span {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.font-options button[aria-pressed='true'] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 700;
+  color: var(--text);
+}
+
 /* two choices too long to stand side by side in every language (Hints and
    Steps use): one to a line, the words wrapping where they must, at every
    width (SettingsInfo.tsx) */
@@ -6731,15 +6948,16 @@ html:not([lang='en']) .copy-btn {
   align-items: stretch;
   gap: 8px;
 }
-.corner-choice {
+.layer-choice, .corner-choice {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+.layer-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* each from its top: a name that wraps to two lines (Coins d’abord) does
    not move its own drawing, the three drawings stand on one line and the
    three names start on one line under them */
-.corner-choice button {
+.corner-choice button, .layer-choice button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6758,7 +6976,7 @@ html:not([lang='en']) .copy-btn {
   text-wrap: balance;
   cursor: pointer;
 }
-.corner-choice button.active {
+.corner-choice button.active, .layer-choice button.active {
   border-color: var(--text);
   box-shadow: inset 0 0 0 1px var(--text);
   background: var(--panel);
@@ -6778,7 +6996,7 @@ html:not([lang='en']) .copy-btn {
 /* a screen too narrow for three side by side (a 320 px phone zoomed to
    200%): one under another, each the card's width */
 @media (max-width: 300px) {
-  .corner-choice {
+  .corner-choice, .layer-choice {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -6809,77 +7027,74 @@ kbd {
   font-size: 12px;
 }
 
+/* A single quiet line under the controls. Leave the board's height alone. */
 .app-footer {
-  text-align: center;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding: 0 4px 8px;
   color: var(--muted);
-  padding: 4px 0 8px;
-  /* if a line ever has to wrap, split it evenly: no lone last word */
-  text-wrap: balance;
-  /* the pairs below go by the footer's own width */
-  container-type: inline-size;
 }
 
-/* the links go in pairs, and a pair wraps as one: where the four of a
-   line do not all fit (the desktop's 300 px column, a phone), each pair
-   takes a line of its own and the dot between the pairs goes, so no line
-   starts or ends with a dot. Every pair fits 300 px, the narrowest the
-   column gets, in each language, in DejaVu Sans too (291 px at most, in
-   Norwegian); a whole line fits from 400 px in English (392 px at most)
-   and from 520 px in Norwegian and Spanish (484 px) */
-.footer-pair {
-  display: inline-block;
+.app-footer .dedication {
+  margin: 0 0 0 auto;
 }
 
-@container (max-width: 519.98px) {
-  html:not([lang='en']) .footer-pair {
-    display: block;
-  }
-
-  html:not([lang='en']) .footer-sep {
-    display: none;
-  }
+.project-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+  margin-bottom: 12px;
 }
 
-@container (max-width: 399.98px) {
-  .footer-pair {
-    display: block;
-  }
-
-  .footer-sep {
-    display: none;
-  }
-}
-
-.app-footer a {
-  white-space: nowrap;
-}
-
-/* narrower than a pair (a 320 px phone at 200%, 160 px), a link wraps at
-   its spaces and hyphens rather than run past the footer's edge:
-   "HoDoKu-" over "vanskelighetsgrad", "Open source" over "on GitHub",
-   each word whole */
-@container (max-width: 199.98px) {
-  .app-footer a {
-    white-space: normal;
-  }
-}
-
-.app-footer a {
-  color: var(--accent-text);
+.project-links > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding: 5px;
+  font-size: 13px;
+  text-align: left;
   text-decoration: none;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  cursor: pointer;
 }
 
-.app-footer a:hover {
-  text-decoration: underline;
+.project-links svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.project-links > :hover, .project-links > :focus-visible {
+  background: var(--bg-soft);
+}
+
+@media (max-width: 310px) {
+  .project-links { grid-template-columns: minmax(0, 1fr); }
+}
+
+.settings-dialog .dialog-note a {
+  color: var(--text);
+  text-underline-offset: 3px;
 }
 
 .dialog-note a {
   color: var(--accent-text);
 }
 
-/* a button that reads as a link: "Send feedback" in the footer and in the
-   Info dialog's sentence */
+/* Inline feedback button in the Info dialog. */
 .link-button {
   background: none;
   border: 0;
@@ -6972,24 +7187,16 @@ kbd {
   cursor: pointer;
 }
 
-.footer-learn {
-  font-size: 13px;
-  margin-bottom: 6px;
-}
-
-/* the call for testers of the app from Google Play, until 1 March 2027
-   (src/ui/testersNote.tsx): the footer's small print, first, with a
-   hairline under it to keep it apart from the links that are always there */
+/* Android browser tabs only, until March 2027. */
 .testers-note {
-  margin: 0 auto 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--edge, rgba(128, 128, 160, 0.25));
-  max-width: 36em;
+  margin: 12px 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
-
-/* its link sits inside a sentence, so it is underlined, not told apart by
-   colour alone (as .dialog-note .link-button) */
-.app-footer .testers-note a {
+.testers-note a {
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -7172,6 +7379,18 @@ kbd {
   line-height: 1.4;
 }
 
+/* On a short phone, the first-install line fits below the editing
+   controls. Keep their labels visible without moving any touch target. */
+@media (max-width: 560px) {
+  .toast[data-offline] {
+    bottom: calc(5px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 16px);
+    padding: 6px 12px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
 .toast-line {
   display: block;
   margin-top: 4px;
@@ -7183,8 +7402,12 @@ kbd {
   bottom: calc(26px + env(safe-area-inset-bottom) + var(--update-bar-h, 56px) + 10px);
 }
 
-/* the toast's live region while there is nothing to say */
-.toast-idle {
+/* Keep the live region available even when the bar already shows the find. */
+.toast-idle,
+.toast[data-inline] {
+  animation: none;
+  padding: 0;
+  border: 0;
   position: fixed;
   width: 1px;
   height: 1px;
@@ -7268,6 +7491,11 @@ kbd {
   .topbar .score-btn {
     padding: 3px 2px;
   }
+  /* Give long timers and level names priority over decorative gaps. */
+  .topbar[data-brand='compact'] .topbar-right { gap: 0; }
+  .topbar[data-brand='compact'] .timer { font-size: 13px; }
+  .topbar[data-brand='compact'] .score-btn { font-size: 12px; }
+  .topbar[data-brand='compact'] .game-meta .level-badge { padding-inline: 4px; }
 }
 
 @media (max-width: 560px) {
@@ -7279,8 +7507,11 @@ kbd {
     padding-right: max(10px, env(safe-area-inset-right));
   }
 
+  .topbar:not([data-brand='compact']) .brand { --divider: ''; }
+  .topbar .brand:has(+ .game-meta)::after { margin-inline: 2px; }
+
   .brand h1 {
-    display: none; /* the UI mark carries the brand on phones */
+    display: none; /* the Split S carries the brand on phones */
   }
 
   .game-meta {
@@ -7649,19 +7880,7 @@ kbd {
     position: relative;
   }
 
-  /* phones: Nutella shrinks and perches on the board's corner instead of
-     occupying a whole row between the board and the controls — she costs
-     no vertical space, and a drag nudges her off any cell she shades */
-  .poodle-wrap {
-    position: absolute;
-    right: 4px;
-    bottom: -22px;
-    margin: 0;
-  }
-
-  .poodle {
-    width: 46px;
-  }
+  .poodle-wrap { --pet-size: 44px; margin-top: 0; }
 
   .side {
     width: 100%;
@@ -7685,7 +7904,6 @@ kbd {
      end over the fold of a 360 by 640 phone */
   .side > .practice-bar {
     order: -3;
-    margin-bottom: -8px;
     grid-template-areas:
       'name acts'
       'state acts';
@@ -7829,16 +8047,6 @@ kbd {
   margin-top: -4px;
 }
 
-.solve-verdict {
-  margin: -6px 0 10px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.solve-verdict strong {
-  color: var(--text);
-}
-
 /* inside the assist box: the two kinds of help, named */
 .row-sub {
   margin: 2px 2px -4px;
@@ -7862,6 +8070,39 @@ kbd {
 .assist-zone .btn-icon {
   font-size: 16px;
   line-height: 1;
+}
+
+/* A distinct one-time action next to the persistent switch. Keep both
+   targets full height even if one translated label needs two lines. */
+.assist-zone .candidate-row button,
+.copy-btn.assist.auto-candidates,
+.copy-btn.assist.fill-once {
+  flex-direction: row;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+}
+
+.assist-zone .candidate-row button:not(.toggled):first-child,
+.copy-btn.assist.auto-candidates {
+  background: var(--panel);
+}
+
+.assist-zone .candidate-row .fill-once {
+  flex: 0 1 auto;
+  min-width: 78px;
+  max-width: 44%;
+}
+
+.assist-zone .candidate-row .fill-once,
+.copy-btn.assist.fill-once {
+  color: var(--muted);
+  border-color: transparent;
+}
+
+.assist-zone .candidate-row .fill-once:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg-soft);
 }
 
 .assist-zone .action-row button.toggled {
@@ -7945,6 +8186,17 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   }
 }
 
+/* In narrow control columns, keep the French menu aligned with the keys. Keep normal wrapping available for larger system type. */
+@media (min-width: 861px), (max-width: 379px), (max-height: 520px) and (orientation: landscape) {
+  html[lang='fr'] .menu-row {
+    gap: 2px;
+  }
+
+  html:is([lang='fr'], [lang='es']) .menu-row button {
+    padding-inline: 0;
+    letter-spacing: 0;
+  }
+}
 /* a 320 px screen zoomed to 200% (160 px across): five icons need the
    whole column, so the gaps and the buttons' side padding give way and
    the five stay equal, the widest glyph (Erase's, in a wide font) whole */
@@ -7981,6 +8233,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 @media (max-width: 600px) and (max-height: 520px) and (orientation: landscape) {
   html:not([lang='en']) .menu-row {
     gap: 4px;
+  }
+  html[lang='fr'] .menu-row {
+    gap: 2px;
   }
 }
 
@@ -8033,9 +8288,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
     font-size: 18px;
   }
 
-  .poodle-wrap {
-    display: none;
-  }
+  .poodle-wrap { --pet-size: 44px; margin-top: 0; }
 }
 
 /* the learner's loop (docs/technique-stats.md): the game summed up, the
@@ -8162,6 +8415,10 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   border: 0;
 }
 
+.board[data-pointer-focus]:not([data-multiselect]) {
+  outline: none;
+}
+
 .board:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -8185,7 +8442,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 /* focus while multi-select is on: the dashed mode ring stays, and a solid
    ring inside it says the board has the keyboard */
-.board[data-multiselect]:focus-visible {
+.board[data-multiselect]:not([data-pointer-focus]):focus-visible {
   box-shadow: 0 0 0 3px var(--accent);
 }
 
@@ -8201,7 +8458,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
      name's size, runs to about 75 characters a line) */
   width: min(600px, calc(100vw - 24px));
   height: 88vh;
-  scrollbar-gutter: stable;
+  scrollbar-gutter: stable both-edges;
 }
 
 /* which part: the Share dialog's switch, one box with the hand's edge and
@@ -8333,8 +8590,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* (16 px: a phone's browser zooms the page for a field under that) */
-.learn-search {
-  flex: 1 1 0;
+.learn-search { flex: 1 1 0; }
+.learn-search, .practice-search {
   min-width: 0;
   height: 44px;
   padding: 0 var(--gap-3);
@@ -8346,12 +8603,12 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   font-size: 16px;
 }
 
-.learn-search::placeholder {
+.learn-search::placeholder, .practice-search::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
-.learn-search:focus-visible {
+.learn-search:focus-visible, .practice-search:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -8652,9 +8909,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   margin-top: 2px;
 }
 
-/* the open card: under the row, from the name's left edge */
+/* The open article and worked example share one centred column. */
 .learn-body {
-  padding: 0 var(--gap-3) var(--gap-3) 36px;
+  padding: 0 var(--gap-3) var(--gap-4);
   border-top: 1px solid rgba(128, 128, 160, 0.2);
 }
 
@@ -8745,7 +9002,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 .learn-example img {
   display: block;
   width: 100%;
-  max-width: 420px;
+  max-width: 458px;
+  margin-inline: auto;
   height: auto;
   border-radius: 6px;
 }
@@ -8905,9 +9163,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   line-height: 20px;
 }
 
-/* the levels and their limits, and the solve times: the hand's box, a row each */
-.learn-panel .band-table,
-.learn-panel .time-table {
+/* the levels and their limits: the hand's box, a row each */
+.learn-panel .band-table {
   width: 100%;
   margin: var(--gap-5) 0 0;
   overflow: hidden;
@@ -8927,76 +9184,12 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   padding-left: 0;
 }
 
-.learn-panel .band-table tr + tr td,
-.learn-panel .time-table tbody tr + tr td {
+.learn-panel .band-table tr + tr td {
   border-top: 1px solid rgba(128, 128, 160, 0.2);
 }
 
 .learn-panel .band-table tr.band-pick td:first-child {
   padding-left: var(--gap-5);
-}
-
-.learn-panel .time-table {
-  margin-top: var(--gap-3);
-  table-layout: fixed;
-}
-
-.time-table th,
-.time-table td {
-  padding: var(--gap-2) var(--gap-1) var(--gap-2) 0;
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-  vertical-align: middle;
-}
-
-.time-table th:first-child,
-.time-table td:first-child {
-  width: 22%;
-  padding-left: var(--gap-3);
-}
-
-/* the columns' names: the label's size, in their own letters (six columns
-   on a phone have no room for capitals) */
-.time-table thead th {
-  color: var(--muted);
-  font-size: var(--size-label);
-  font-weight: 700;
-  line-height: 16px;
-}
-
-/* with or without pencil marks: the menu's heading, over its rows */
-.time-table .time-mode th {
-  padding-top: var(--gap-3);
-  border-top: 1px solid rgba(128, 128, 160, 0.2);
-  color: var(--muted);
-  font-size: var(--size-label);
-  font-weight: 700;
-  line-height: 16px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.time-table .level-badge {
-  padding: 1px var(--gap-2);
-  font-size: var(--size-label);
-  font-weight: 700;
-  line-height: 16px;
-}
-
-@media (max-width: 480px) {
-  .time-table td {
-    font-size: var(--size-label);
-  }
-
-  .time-table th:first-child,
-  .time-table td:first-child {
-    width: 27%;
-    padding-left: var(--gap-2);
-  }
-
-  .time-table .level-badge {
-    padding: 1px 6px;
-  }
 }
 
 /* the Intuition guide: ideas, each explained twice. An idea is a part
@@ -9136,39 +9329,33 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 /* (the list is not a scroller of its own: inside the scrolling dialog it
    would be a scroll inside a scroll, and a thumb reaching for the harder
    techniques would stall in the easier ones) */
-/* a row by the menu's measures: the name, and under it one line, how often
-   puzzles need it; the player's standing with it a tag at the end of the
-   name's line; the act at the right, over both lines. The row is as high
-   as its words (58 px): the act's 44 px reach past them into its padding */
+/* Treat the technique name and frequency as one block. Its centre
+   aligns with the player's counts, engine labels and action. */
 .practice-row {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'head go'
-    'freq go';
+  grid-template-areas: 'head go';
   align-items: center;
   column-gap: var(--gap-2);
   min-height: 48px;
   padding: 10px var(--gap-3);
 }
-
-/* the name's line: the name takes the room and wraps as words do, the tag
-   stands at its end; where the name's longest word and the tag have no
-   room side by side (a long count on a narrow phone), the tag goes under
-   the name rather than into it */
 .practice-head {
   grid-area: head;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 2px var(--gap-2);
+  align-items: center;
+  gap: 4px var(--gap-2);
   min-width: 0;
 }
-
-.practice-name {
+.practice-description {
   flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
   min-width: min-content;
+}
+.practice-name {
   font-size: var(--size-name);
   line-height: 20px;
 }
@@ -9202,9 +9389,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   display: inline-flex;
   align-items: center;
   gap: var(--gap-1);
-  /* (the menu's tag's height, whatever the ✓ is drawn in) */
-  height: 18px;
-  margin-top: 1px;
+  /* Match the engine labels' 16px line plus padding and border. */
+  min-height: 22px;
   padding: 0 6px;
   border: 1px solid rgba(128, 128, 160, 0.45);
   border-radius: 999px;
@@ -9231,7 +9417,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
      beside the name on a phone they squeezed it to a word a line and took
      the row to three lines, so a small phone showed four rows, not five.
      Theory shows them at every width */
-  .practice-head .engine-chips {
+  .practice-row > .engine-chips {
     position: absolute;
     top: 0;
     left: 0;
@@ -9244,7 +9430,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .practice-freq {
-  grid-area: freq;
   min-width: 0;
   color: var(--muted);
   font-size: var(--size-line);
@@ -9255,14 +9440,25 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 /* needed in fewer than 1 puzzle in 100: said, not hidden */
 .practice-rare {
   display: inline-block;
-  margin-left: 6px;
-  padding: 0 5px;
-  border: 1px solid rgba(128, 128, 160, 0.45);
-  border-radius: 999px;
+  margin-inline-start: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  color: var(--text);
   font-size: var(--size-label);
-  font-weight: 600;
+  font-weight: 550;
   line-height: 16px;
   vertical-align: 1px;
+}
+
+/* The engine names and Practice share a centre line. A long technique
+   can wrap without pushing the tags away from their column. */
+@media (min-width: 584px) {
+  .practice-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'head engines go';
+  }
+  .practice-row > .engine-chips { grid-area: engines; justify-self: end; margin-inline-end: 4px; }
 }
 
 /* the act: the menu's quiet pill (Surprise me's), 32 px high in a target
@@ -9441,6 +9637,14 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   margin-right: var(--gap-2);
 }
 
+/* the best kept before timed records (stats.ts, TIMED_SINCE), under the timed one */
+.practice-record .record-earlier {
+  display: block;
+  color: var(--muted);
+  font-size: var(--size-label);
+  line-height: 16px;
+}
+
 /* the record's five columns do not fit a phone (a level's name and a word
    like Unassisted, in a wider font than Inter, are more than 320 px
    leaves): a row of the box per level, its name on a line of its own and
@@ -9531,15 +9735,15 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'head'
-      'freq'
       'go';
     row-gap: var(--gap-1);
     padding-left: var(--gap-2);
     padding-right: var(--gap-2);
   }
 
-  .practice-name {
+  .practice-description {
     min-width: 0;
+    flex-basis: 100%;
   }
 
   .practice-play {
@@ -9661,63 +9865,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
   .learn-panel .band-table tr + tr {
     border-top: 1px solid rgba(128, 128, 160, 0.2);
-  }
-
-  /* the solve times' six columns: a block per level there, its badge on a
-     line and its five times under it, each with its column's name. The
-     header row stays for screen readers only */
-  .time-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .learn-panel .time-table,
-  .time-table tbody,
-  .time-table tr,
-  .time-table th,
-  .time-table td {
-    display: block;
-  }
-
-  .time-table td,
-  .time-table td:first-child,
-  .time-table th:first-child {
-    width: auto;
-    padding: 0 var(--gap-2);
-    font-size: var(--size-line);
-  }
-
-  .learn-panel .time-table tbody tr + tr td {
-    border-top: 0;
-  }
-
-  .time-table tbody tr {
-    padding: var(--gap-2) 0;
-  }
-
-  .time-table tbody tr + tr {
-    border-top: 1px solid rgba(128, 128, 160, 0.2);
-  }
-
-  .time-table td:first-child {
-    padding-bottom: var(--gap-1);
-  }
-
-  .time-table td[data-label]::before {
-    content: attr(data-label);
-    margin-right: 6px;
-    color: var(--muted);
-  }
-
-  .time-table .time-mode th {
-    padding-top: 0;
-    border-top: 0;
-    letter-spacing: 0.03em;
-    overflow-wrap: anywhere;
   }
 }
 
@@ -9876,16 +10023,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 /* ---------- the Christmas look ---------- */
-/* The season's look (src/content/season.ts) beyond its colours, which sit
-   with the other themes' at the top of this file: a winter night, and the
-   board comes before the decoration. Quiet decorations, all drawn here
-   (CSS and inline SVG: nothing to fetch, so offline they cost nothing),
-   none over the board, a digit or a control, each dim enough for the dark
-   ground, and none that moves for long: the lights come on once, in a
-   second and a half, and under reduced motion not at all, and the win
-   screen's snow falls as its confetti does, twice, and never under
-   reduced motion. */
-
+/* The two seasonal landscapes and Winter Night's colours are in season.css. */
 /* the top bar in deep pine over the pine-black page, its own words in
    snow: the tokens the bar's parts read, redefined for the bar alone, and
    the level badges whose inks the pine takes a step lighter */
@@ -9913,65 +10051,6 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 :root[data-theme='christmas'] .topbar .level-hidden,
 :root[data-theme='christmas'] .bar-copy .level-hidden { background: rgba(196, 214, 202, 0.16); color: var(--muted); }
 
-/* the name's UI in gold to holly-berry pink, on the pine */
-:root[data-theme='christmas'] .topbar .brand-ui {
-  background-image: linear-gradient(135deg, #f2c75c, #f4b1bd);
-}
-
-/* the mark: a cranberry tile with snow on its top, in the bar and on the
-   pause card; the snow stays above the letters */
-:root[data-theme='christmas'] .brand-mark {
-  position: relative;
-  background: linear-gradient(135deg, #c8344f, #8f1c33);
-}
-:root[data-theme='christmas'] .brand-mark::after {
-  content: '';
-  position: absolute;
-  left: -3px;
-  right: -3px;
-  top: -4px;
-  height: 31%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.2C1.5 2.4 5.6 0.6 10 1.6C14 0.2 18 0.6 21 1.4C25 0.1 31 0.5 34.2 1.7C37.4 1.6 39.2 3.8 38.6 6.4C38 8.6 35.4 8.2 34.4 6.9C33 9.7 29.4 9.8 28.4 7.1C27 8.3 24.6 8.1 24 6.7C22.2 10.6 17.8 10.7 16.6 7.3C15 8.5 12.6 8.1 12 6.7C10.4 9.1 7 9.3 6.2 7.1C4.4 8.9 1.5 8.7 1.5 6.2Z' fill='%23eef4f0' stroke='%23173d2e' stroke-opacity='.22' stroke-width='.7'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-  pointer-events: none;
-}
-
-/* a string of lights along the bar's foot, inside its padding, under no
-   button (pointer-events: none), their bulbs a step dimmer than on the
-   light bar they first hung on: lit, not glaring, beside a dark board */
-:root[data-theme='christmas'] .topbar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 1px;
-  height: 8px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='9' viewBox='0 0 96 9'%3E%3Cpath d='M0 1.5Q12 6 24 1.5T48 1.5T72 1.5T96 1.5' fill='none' stroke='%23497f64' stroke-width='.8'/%3E%3Cg fill='%234f8a6c'%3E%3Crect x='11' y='3.1' width='2' height='1.6'/%3E%3Crect x='35' y='3.1' width='2' height='1.6'/%3E%3Crect x='59' y='3.1' width='2' height='1.6'/%3E%3Crect x='83' y='3.1' width='2' height='1.6'/%3E%3C/g%3E%3Ccircle cx='12' cy='6.2' r='2.6' fill='%23d9566a'/%3E%3Ccircle cx='36' cy='6.2' r='2.6' fill='%23e3bd5c'/%3E%3Ccircle cx='60' cy='6.2' r='2.6' fill='%23dfe8e2'/%3E%3Ccircle cx='84' cy='6.2' r='2.6' fill='%2366c09d'/%3E%3C/svg%3E")
-    left bottom / auto 100% repeat-x;
-  pointer-events: none;
-  animation: lights-on 1.5s ease-out 1 both;
-}
-@keyframes lights-on {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-/* a phone's bar has 5 px under its buttons: the lights shrink to fit there */
-@media (max-width: 560px) {
-  :root[data-theme='christmas'] .topbar::after {
-    bottom: 0;
-    height: 5px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :root[data-theme='christmas'] .topbar::after {
-    animation: none;
-  }
-}
-
 /* a switch: its track stands off the panel at 3:1 off and on, and the
    white knob off the track (gold, the accent, would leave the knob 1.6:1) */
 :root[data-theme='christmas'] .switch:not(.on) {
@@ -9983,8 +10062,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 
 /* Multi's switch in the mode row (touch screens) is Settings' in small,
    with no box of its own, so its track is its edge: off, it stands off
-   the page at 3:1 as Settings' does. On, it is the red of the mode in
-   use, 3:1 off the page too, and the white knob stands off both */
+   the page at 3:1 as Settings' does. On, it takes the active mode’s colour */
 :root[data-theme='christmas'] .multi-switch:not(.on) .multi-track,
 :root[data-theme='christmas'] .copy-multi .multi-track {
   background: #63796e;
@@ -10037,109 +10115,4 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 :root[data-theme='christmas'] .confetti i:nth-child(4n + 3) {
   background: #d4455f;
-}
-
-/* on a wide screen, three faint snowflakes in the page's margins, held
-   still behind everything, where the board and its controls never are:
-   from 1240 px wide, the first width where the margin beside the board
-   holds the largest one (an iPad on its side, 1180 px, has none). On the
-   night they are barely there: 1.4:1 on the page */
-@media (min-width: 1240px) and (min-height: 600px) {
-  :root[data-theme='christmas'] body {
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2324352e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a' d='M32 5V59M25 11L32 17L39 11M25 53L32 47L39 53'/%3E%3Cuse href='%23a' transform='rotate(60 32 32)'/%3E%3Cuse href='%23a' transform='rotate(120 32 32)'/%3E%3C/g%3E%3C/svg%3E")
-        left 3vw top 130px / 84px 84px no-repeat fixed,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2324352e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a' d='M32 5V59M25 11L32 17L39 11M25 53L32 47L39 53'/%3E%3Cuse href='%23a' transform='rotate(60 32 32)'/%3E%3Cuse href='%23a' transform='rotate(120 32 32)'/%3E%3C/g%3E%3C/svg%3E")
-        right 3.5vw top 200px / 56px 56px no-repeat fixed,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2324352e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a' d='M32 5V59M25 11L32 17L39 11M25 53L32 47L39 53'/%3E%3Cuse href='%23a' transform='rotate(60 32 32)'/%3E%3Cuse href='%23a' transform='rotate(120 32 32)'/%3E%3C/g%3E%3C/svg%3E")
-        left 6vw bottom 70px / 44px 44px no-repeat fixed,
-      var(--bg);
-  }
-}
-
-/* ---- the knit (the owner's asking of 23 November 2026: "make the theme
-   even more in the knitted theme", after the advent doors' pictures).
-   The pine of the bar and the night of the page are stocking stitch, a
-   pattern band runs along the bar's foot where the lights hung, across
-   the win screen's top and, on a board with room, the pause card's top
-   and foot; the wide margins hold knitted eight-petalled roses where the
-   snowflakes were; and the pause card's button is a sewn-on patch, as the
-   doors' numbers are. Nothing sits on the board or under a word that is
-   read: the stitch is a few hundredths of the ground it lies on. */
-
-/* stocking stitch on the bar's pine */
-:root[data-theme='christmas'] .topbar {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 1.5L5 6.5L9 1.5' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
-/* the pattern band along the bar's foot, in the lights' own place and
-   coming on as they did (lights-on, once, and not under reduced motion) */
-:root[data-theme='christmas'] .topbar::after {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 6.4L6 1.6L11 6.4M13 6.4L18 1.6L23 6.4' fill='none' stroke='%23e6eeea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.9'/%3E%3Ccircle cx='12' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='0' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='24' cy='2.2' r='1' fill='%23f2c75c'/%3E%3C/svg%3E")
-    left bottom / auto 100% repeat-x;
-}
-
-/* the night of the page, knitted: two faint diagonals, no picture to load
-   (and none in the body's background on a phone, where the margins' roses
-   are not) */
-:root[data-theme='christmas'] body {
-  background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.022) 0 3px, transparent 3px 6px),
-    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.1) 0 3px, transparent 3px 6px),
-    var(--bg);
-}
-
-/* knitted roses in the wide margins, where the snowflakes were, as faint */
-@media (min-width: 1240px) and (min-height: 600px) {
-  :root[data-theme='christmas'] body {
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32.0 27.5L37.0 16.0L32.0 3.0L27.0 16.0ZM35.2 28.8L46.8 24.2L52.5 11.5L39.8 17.2ZM36.5 32.0L48.0 37.0L61.0 32.0L48.0 27.0ZM35.2 35.2L39.8 46.8L52.5 52.5L46.8 39.8ZM32.0 36.5L27.0 48.0L32.0 61.0L37.0 48.0ZM28.8 35.2L17.2 39.8L11.5 52.5L24.2 46.8ZM27.5 32.0L16.0 27.0L3.0 32.0L16.0 37.0ZM28.8 28.8L24.2 17.2L11.5 11.5L17.2 24.2Z' fill='%2324352e'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%2324352e'/%3E%3C/svg%3E")
-        left 3vw top 130px / 84px 84px no-repeat fixed,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32.0 27.5L37.0 16.0L32.0 3.0L27.0 16.0ZM35.2 28.8L46.8 24.2L52.5 11.5L39.8 17.2ZM36.5 32.0L48.0 37.0L61.0 32.0L48.0 27.0ZM35.2 35.2L39.8 46.8L52.5 52.5L46.8 39.8ZM32.0 36.5L27.0 48.0L32.0 61.0L37.0 48.0ZM28.8 35.2L17.2 39.8L11.5 52.5L24.2 46.8ZM27.5 32.0L16.0 27.0L3.0 32.0L16.0 37.0ZM28.8 28.8L24.2 17.2L11.5 11.5L17.2 24.2Z' fill='%2324352e'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%2324352e'/%3E%3C/svg%3E")
-        right 3.5vw top 200px / 56px 56px no-repeat fixed,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32.0 27.5L37.0 16.0L32.0 3.0L27.0 16.0ZM35.2 28.8L46.8 24.2L52.5 11.5L39.8 17.2ZM36.5 32.0L48.0 37.0L61.0 32.0L48.0 27.0ZM35.2 35.2L39.8 46.8L52.5 52.5L46.8 39.8ZM32.0 36.5L27.0 48.0L32.0 61.0L37.0 48.0ZM28.8 35.2L17.2 39.8L11.5 52.5L24.2 46.8ZM27.5 32.0L16.0 27.0L3.0 32.0L16.0 37.0ZM28.8 28.8L24.2 17.2L11.5 11.5L17.2 24.2Z' fill='%2324352e'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%2324352e'/%3E%3C/svg%3E")
-        left 6vw bottom 70px / 44px 44px no-repeat fixed,
-      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.022) 0 3px, transparent 3px 6px),
-      repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.1) 0 3px, transparent 3px 6px),
-      var(--bg);
-  }
-}
-
-/* the pause card's button: a patch sewn on, a running stitch inside its edge */
-:root[data-theme='christmas'] .resume-btn {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect x='4' y='12' width='92' height='76' rx='4' ry='15' fill='none' stroke='%23f6e7c8' stroke-opacity='.85' stroke-width='1.5' stroke-dasharray='5 4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-
-/* the pause card on a board with room: a pattern band at its top and foot,
-   over the frost and under the card's words; a phone's card has no room */
-@media (min-width: 431px) {
-  :root[data-theme='christmas'] .pause-card::after {
-    content: '';
-    position: absolute;
-    inset: 14px 10px;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.6;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 6.4L6 1.6L11 6.4M13 6.4L18 1.6L23 6.4' fill='none' stroke='%23e6eeea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.9'/%3E%3Ccircle cx='12' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='0' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='24' cy='2.2' r='1' fill='%23f2c75c'/%3E%3C/svg%3E") left top / auto 8px repeat-x,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 6.4L6 1.6L11 6.4M13 6.4L18 1.6L23 6.4' fill='none' stroke='%23e6eeea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.9'/%3E%3Ccircle cx='12' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='0' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='24' cy='2.2' r='1' fill='%23f2c75c'/%3E%3C/svg%3E") left bottom / auto 8px repeat-x;
-  }
-}
-
-/* the win screen: under its cranberry ribbon, a pattern band */
-:root[data-theme='christmas'] .victory {
-  background:
-    linear-gradient(#cb3a54, #cb3a54) top / 100% 5px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 6.4L6 1.6L11 6.4M13 6.4L18 1.6L23 6.4' fill='none' stroke='%23e6eeea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.9'/%3E%3Ccircle cx='12' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='0' cy='2.2' r='1' fill='%23f2c75c'/%3E%3Ccircle cx='24' cy='2.2' r='1' fill='%23f2c75c'/%3E%3C/svg%3E") left 6px top 10px / auto 7px repeat-x,
-    var(--panel);
-}
-
-/* the number keys: patches too, a faint running stitch inside each edge
-   (not in Colour mode, where a key shows its colour) */
-:root[data-theme='christmas'] .num-btn:not(.color-btn) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect x='7' y='7' width='86' height='86' rx='11' ry='11' fill='none' stroke='%23f6e7c8' stroke-opacity='.34' stroke-width='1.3' stroke-dasharray='4 4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
 }

@@ -15,15 +15,17 @@ import { execSync } from 'node:child_process';
  */
 function buildCommit(): string {
   const fromCi = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA;
-  if (fromCi) return fromCi.slice(0, 7);
+  if (fromCi) return fromCi;
   try {
-    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   } catch {
     return '';
   }
 }
-const COMMIT = buildCommit();
-const BUILD_VERSION = /^[0-9a-f]{7}$/.test(COMMIT) ? `${version}+${COMMIT}` : version;
+const revision = buildCommit();
+const FULL_COMMIT = /^[0-9a-f]{7,40}$/.test(revision) ? revision : '';
+const COMMIT = FULL_COMMIT.slice(0, 7);
+const BUILD_VERSION = COMMIT ? `${version}+${COMMIT}` : version;
 /** a build with no commit to name it by: its time instead, so nothing it precaches is taken for an older copy */
 const BUILD_STAMP = String(Date.now());
 import type { Plugin } from 'vite';
@@ -209,7 +211,8 @@ function homePages(): Plugin[] {
 
 export default defineConfig({
   define: {
-    __APP_VERSION__: JSON.stringify(BUILD_VERSION)
+    __APP_VERSION__: JSON.stringify(BUILD_VERSION),
+    __APP_COMMIT__: JSON.stringify(FULL_COMMIT)
   },
   // the browsers Vite 5 built for, by default. Vite 7 moved its default to
   // the newer "baseline widely available" set (Safari 16, Chrome 107),
@@ -262,8 +265,10 @@ export default defineConfig({
         // who presses Rate there: no player of the app needs it, so no
         // install downloads it (what it shares with the app, the engine's
         // worker above all, is the app's and is precached as before).
+        // The two local faces stay available on the first offline visit to Settings.
+        globPatterns: ['**/*.{js,wasm,css,html,woff2}'],
         globIgnores: ['learn/**', '**/404.html', 'og/**', 'assets/ratePage-*.js', SCREENSHOTS_GLOB],
-        // all but the privacy page, which the footer opens in place: it
+        // all but the privacy page, which Settings opens in place: it
         // reads offline too (src/content/staticRoutes.ts, OFFLINE_PAGES).
         // scripts/build-learn.ts writes it after this step, so it is named
         // here, with the commit for its revision: each new build fetches it

@@ -1010,9 +1010,9 @@ test('the picture: a PNG made on the device, its sudokui.app bigger and whole, c
   expect(png.clear).toBeGreaterThanOrEqual(12);
   expect(png.drawn).toBeGreaterThan(0.1);
   expect(png.drawn).toBeLessThan(0.6);
-  // sudokui.app, larger than the 16 it was: its band of the picture, from the top of its d to the foot of its p with the outline, as tall as 22 units set it (16 made about 40 px)
-  expect(png.band).toBeGreaterThanOrEqual(46);
-  expect(png.band).toBeLessThanOrEqual(60);
+  // The optional site line is now 30 units at 2x, plus its outline.
+  expect(png.band).toBeGreaterThanOrEqual(60);
+  expect(png.band).toBeLessThanOrEqual(76);
   // "✓ Saved", in the room the link's words had, and the tick where it was
   await expect(dialog(page).getByRole('button', { name: '✓ Saved' })).toBeVisible();
   const done = (await dialog(page).getByRole('button', { name: '✓ Saved' }).boundingBox())!;

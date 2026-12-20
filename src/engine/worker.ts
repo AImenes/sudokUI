@@ -17,7 +17,7 @@ import {
   GeneratedPuzzle,
   Target
 } from './generator';
-import type { Rating } from './humanSolver';
+import { ratePuzzle, type Rating } from './humanSolver';
 import { publishedRating, hodokuFigure, hodokuCrux } from './published';
 import { transformPuzzle } from './transform';
 import { parseGrid } from './board';
@@ -28,7 +28,15 @@ import { puzzleFault } from './validity';
 import type { PuzzleFault } from './validity';
 import { Aim, gapOf, aimWithin } from './aim';
 
+/** Local developer measurement of this candidate alone, including its rating.
+ * A transformed seed is timed separately from a freshly generated puzzle. */
+export interface GenerationTiming {
+  ms: number;
+  seeded: boolean;
+}
+
 export interface PoolEntry {
+  generation?: GenerationTiming;
   puzzle: string;
   score: number;
   level: Level;
@@ -39,10 +47,10 @@ export interface PoolEntry {
 
 export type WorkerRequest =
   /** a puzzle of a level, the same for every player: the uniqueness setting changes the hints only */
-  | { id: number; kind: 'level'; level: LevelPick; maxAttempts?: number; urgent?: boolean; seeds?: string[] }
-  | { id: number; kind: 'tech'; tech: Tech; maxAttempts?: number; urgent?: boolean; seeds?: string[] }
+  | { id: number; kind: 'level'; level: LevelPick; maxAttempts?: number; urgent?: boolean; seeds?: string[]; profile?: boolean }
+  | { id: number; kind: 'tech'; tech: Tech; maxAttempts?: number; urgent?: boolean; seeds?: string[]; profile?: boolean }
   /** a puzzle of a level, or of any (null), rated within a rating's window (src/engine/aim.ts, aimWithin) */
-  | { id: number; kind: 'aim'; level: Level | null; rating: number }
+  | { id: number; kind: 'aim'; level: Level | null; rating: number; profile?: boolean }
   /** what justifies a move in a position: the values as 81 characters and
    *  the candidates of the empty cells as masks (src/engine/justify.ts) */
   | { id: number; kind: 'justify'; values: string; cands: number[]; move: Move; budget?: Budget; noUniqueness?: boolean }
@@ -50,6 +58,7 @@ export type WorkerRequest =
   | { id: number; kind: 'preview'; puzzle: string }
   /** the rating page's rating of a pasted puzzle, with its crux, or why Load would refuse it (explainRating) */
   | { id: number; kind: 'explain'; puzzle: string }
+  | { id: number; kind: 'developerRating'; puzzle: string }
   | { id: number; kind: 'cancel' };
 
 export type WorkerResponse =
@@ -63,9 +72,24 @@ export type WorkerResponse =
   | { id: number; type: 'justified'; tech: Tech | null; direct: boolean; steps: number; did?: Pick<Step, 'placements' | 'eliminations'>[] }
   /** null where Load would refuse the puzzle */
   | { id: number; type: 'previewed'; preview: Previewed | null }
+  | { id: number; type: 'developerRating'; result: DeveloperRating | null }
   | { id: number; type: 'explained'; answer: Explained };
 
-export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'preview' | 'explain' | 'aim' }>;
+export interface DeveloperRating {
+  score: number;
+  steps: number;
+  ms: number;
+}
+
+/** From the original givens with the full sudokUI order. Keep solutions
+ * and technique names out of the developer panel while playing. */
+export function developerRating(puzzle: string): DeveloperRating | null {
+  const started = performance.now();
+  const path = ratePuzzle(puzzle);
+  return path?.solvable ? { score: path.score, steps: path.steps.length, ms: performance.now() - started } : null;
+}
+
+export type GenerationRequest = Exclude<WorkerRequest, { kind: 'cancel' | 'justify' | 'preview' | 'explain' | 'developerRating' | 'aim' }>;
 export type AimRequest = Extract<WorkerRequest, { kind: 'aim' }>;
 export type JustifyRequest = Extract<WorkerRequest, { kind: 'justify' }>;
 export type RateRequest = Extract<WorkerRequest, { kind: 'preview' | 'explain' }>;
@@ -196,17 +220,24 @@ export function serve(
     const entries: PoolEntry[] = [];
     const flush = () => entries.length && post({ id: req.id, type: 'candidates', entries });
     do {
+      // A zero generation budget still permits every supplied seed, even
+      // when trying them takes more than one slice.
+      if (!seeds.length && attempts >= maxAttempts) break;
+      const seeded = seeds.length > 0;
+      const started = req.profile ? performance.now() : undefined;
       const result = next();
       if (!result) continue;
+      const entry = toEntry(result);
+      if (started !== undefined) entry.generation = { ms: performance.now() - started, seeded };
       if (hits(target, result.puzzle, result.rating)) {
         flush();
-        post({ id: req.id, type: 'done', entry: toEntry(result) });
+        post({ id: req.id, type: 'done', entry });
         return;
       }
-      entries.push(toEntry(result));
-    } while (attempts < maxAttempts && performance.now() < end);
+      entries.push(entry);
+    } while (performance.now() < end);
     flush();
-    if (attempts >= maxAttempts) {
+    if (!seeds.length && attempts >= maxAttempts) {
       post({ id: req.id, type: 'failed', attempts });
       return;
     }
@@ -247,9 +278,11 @@ export function serveAim(
     const flush = () => entries.length && post({ id: req.id, type: 'candidates', entries });
     do {
       attempts++;
+      const started = req.profile ? performance.now() : undefined;
       const result = attempt();
       if (!result) continue;
       const entry = toEntry(result);
+      if (started !== undefined) entry.generation = { ms: performance.now() - started, seeded: false };
       const gap = gapOf(aim, entry);
       if (gap !== null && gap <= within) {
         flush();
@@ -278,6 +311,10 @@ if (typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined') {
     const req = e.data;
     if (req.kind === 'cancel') {
       cancelled.add(req.id);
+      return;
+    }
+    if (req.kind === 'developerRating') {
+      postMessage({ id: req.id, type: 'developerRating', result: developerRating(req.puzzle) } satisfies WorkerResponse);
       return;
     }
     if (req.kind === 'justify') {

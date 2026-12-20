@@ -147,6 +147,34 @@ test.describe('Load rates in the worker', () => {
     expect(await rated(page)).toBe(1);
   });
 
+  test('a slow hidden import has a quiet status, cancelled by a new paste, and never moves Load', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, { hideRating: true });
+    // Hold just the next rating so this does not depend on machine speed.
+    await page.evaluate(() => {
+      const send = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function (this: Worker, message: unknown, ...args: unknown[]) {
+        if ((message as { kind?: string })?.kind !== 'preview')
+          return (send as (...a: unknown[]) => void).call(this, message, ...args);
+      } as typeof send;
+    });
+    const { dialog, box, load } = await importBox(page);
+    await box.fill(ESCARGOT);
+    await load.scrollIntoViewIfNeeded();
+    const before = await load.boundingBox();
+    await load.click();
+    const status = dialog.locator('.import-wait');
+    await expect(status).toHaveText('Loading…');
+    expect(await load.boundingBox()).toEqual(before);
+    await expect(dialog).not.toContainText(/24894|Extreme|Reveal rating/);
+    expect(await status.locator('span').evaluate((el) => getComputedStyle(el, '::before').animationName)).toBe('none');
+    await box.fill(OTHER);
+    await expect(status).toBeEmpty();
+    await expect(load).not.toHaveAttribute('aria-busy', 'true');
+    expect((await saved(page))?.puzzle).toBe(EASY);
+  });
+
   test('a #p= link opens rated by the worker, with no long task on the way', async ({ page }) => {
     await watch(page);
     await page.goto(`/#p=${ESCARGOT}`);

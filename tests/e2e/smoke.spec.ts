@@ -72,7 +72,7 @@ const practiceBarMisfits = (page: Page) =>
     const misfits: string[] = [];
     if (box.left < column.left - 0.5 || box.right > column.right + 0.5) misfits.push('the bar leaves its column');
     if (document.documentElement.scrollWidth > window.innerWidth) misfits.push('the page scrolls sideways');
-    const parts = [...bar.querySelectorAll<HTMLElement>('.practice-label, .practice-state, .practice-actions button')];
+    const parts = [...bar.querySelectorAll<HTMLElement>('.practice-label, .practice-state, .practice-coach:not(.gone), .practice-actions button')];
     if (parts.length < 3) misfits.push('the bar lacks its name, its state or its button');
     const rects = parts.map((el) => el.getBoundingClientRect());
     const name = (i: number) => parts[i].innerText.replace(/\s+/g, ' ');
@@ -145,6 +145,9 @@ async function expectControlsFit(page: Page, width: number, height: number) {
   for (const path of ['/', '/nb/', '/es/']) {
     await page.goto(`${path}#p=${EASY}`);
     await gameOnBoard(page, EASY);
+    // Short phones may start folded. Exercise both states in the same order.
+    const closed = page.locator('.zone-fold[aria-expanded="false"]');
+    if (await closed.count()) await closed.click();
     expect(await controlMisfits(page), `${path} at ${width} x ${height}`).toEqual([]);
     const fold = page.locator('.zone-fold');
     if (await fold.count()) {
@@ -168,7 +171,7 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(page.locator('.zone-fold')).toHaveCount(0);
     await expect(page.locator('.assist-zone')).not.toHaveClass(/folded/);
     await expect(page.locator('#assist-buttons').getByRole('button', { name: 'Steps' })).toBeVisible();
-    await expect(page.locator('.assist-zone')).toContainText('everything in this box counts as help');
+    await expect(page.locator('.assist-zone')).toContainText('Each tool counts as help');
     // no "?" in the box's head or in the edit row: what the buttons do is in the help
     await expect(page.locator('.zone-help')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'What the buttons do' })).toHaveCount(0);
@@ -193,13 +196,13 @@ test.describe('desktop, 1280 x 800', () => {
       'Erase',
       'Swap',
       'Hide marks',
-      'Hint counts as help',
       'Check counts as help',
-      'Steps counts as help',
+      'Hint counts as help',
       'Scan counts as help',
+      'Steps counts as help',
       'Chain counts as help',
       'Auto candidates counts as help',
-      'Fill candidates counts as help'
+      'Fill once counts as help'
     ];
     const entries = await list.locator('.legend-entry').evaluateAll((all) =>
       all.map((e) => ({
@@ -211,7 +214,7 @@ test.describe('desktop, 1280 x 800', () => {
     );
     const listed = entries.filter((e) => WAS.includes(e.name));
     expect(listed.map((e) => e.name)).toEqual(WAS);
-    expect(listed.map((e) => e.icon)).toEqual(['', '↩', '↪', '⌫', '', '', '💡', '✓', '≡', '🔎', '⛓', '⌗', '✎']);
+    expect(listed.map((e) => e.icon)).toEqual(['', '↩', '↪', '⌫', '', '', '✓', '💡', '🔎', '≡', '⛓', '⌗', '✎']);
     for (const e of listed) expect(e.line.trim().length, e.name).toBeGreaterThan(20);
     const entry = (name: string) => list.locator('.legend-entry', { has: page.locator('.legend-name', { hasText: new RegExp(`^${name}$`) }) });
     await expect(entry('Undo').locator('dd')).toHaveText('Takes back your last action.');
@@ -238,20 +241,25 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(entry('Hide marks').locator('.key-copy svg.eye-icon')).toBeVisible();
   });
 
-  test('the top bar’s name is read once: its UI tile is a picture of the name beside it', async ({ page }) => {
+  test('the top bar’s name is read once: the Split S is decorative', async ({ page }) => {
+    // Test the everyday mark independently of the December artwork.
+    await page.clock.setFixedTime(new Date('2027-10-15T12:00:00'));
     await open(page);
     const brand = page.locator('header.topbar .brand');
-    await expect(brand.locator('.brand-mark')).toHaveText('UI');
+    await expect(brand.locator('.brand-mark')).toHaveCSS('mask-image', /url\(.*svg/);
+    await expect(brand.locator('.brand-mark')).toHaveAttribute('aria-hidden', 'true');
     await expect(brand).toMatchAriaSnapshot('- heading "sudokUI" [level=1]');
     expect(await brand.ariaSnapshot()).not.toContain('text: UI');
   });
 
   test('the pause card shows the app’s mark and address, inside the board', async ({ page }) => {
+    // Test the everyday mark independently of the December artwork.
+    await page.clock.setFixedTime(new Date('2027-10-15T12:00:00'));
     await open(page);
     await page.keyboard.press('KeyP');
     const card = page.locator('.pause-card');
-    // the tile shows UI; a screen reader hears the address alone
-    await expect(card.locator('.pause-brand .brand-mark')).toHaveText('UI');
+    // the Split S is decorative. A screen reader hears the address alone
+    await expect(card.locator('.pause-brand .brand-mark')).toHaveCSS('mask-image', /url\(.*svg/);
     await expect(card.locator('.pause-brand')).toMatchAriaSnapshot('- paragraph: sudokui.app');
     const board = (await page.locator('svg.board').boundingBox())!;
     const brand = (await card.locator('.pause-brand').boundingBox())!;
@@ -309,7 +317,50 @@ test.describe('desktop, 1280 x 800', () => {
     void value;
   });
 
-  test('the mouse selects as before, and M turns multi-select on without a button', async ({ page }) => {
+  test('Shift enters corner marks without the board outline and arrows can cross a selected square', async ({ page }) => {
+    await open(page);
+    const board = page.locator('svg.board');
+    const status = page.locator('#board-status');
+    const click = async (index: number) => {
+      const { x, y } = await cellBox(page, index);
+      await page.mouse.click(x, y);
+    };
+    const keys = page.keyboard;
+    await click(0);
+    await keys.down('Shift');
+    await expect(board).toHaveCSS('outline-style', 'none');
+    await expect(board).not.toHaveAttribute('data-multiselect', 'true');
+    await keys.press('Digit4');
+    await expect(status).toContainText('corner marks 4');
+    await click(10);
+    await expect(status).toContainText('Row 2, column 2:');
+    const move = async (...directions: string[]) => {
+      for (const direction of directions) await keys.press('Arrow' + direction);
+    };
+    await move('Right', 'Right', 'Down', 'Down', 'Left', 'Left', 'Up', 'Up');
+    await expect(status).toHaveText('Row 2, column 2. 8 cells selected.');
+    await expect(board.locator('.selection-cursor')).toHaveCount(1);
+    await move('Right', 'Down');
+    await expect(status).toHaveText('Row 3, column 3. 9 cells selected.');
+    await move('Down', 'Down');
+    await expect(status).toHaveText('Row 5, column 3. 10 cells selected.');
+    await expect(board.locator('rect[fill="var(--sel-bg)"]')).toHaveCount(10);
+    await expect(board).toHaveCSS('outline-style', 'none');
+    await keys.up('Shift');
+    await move('Right');
+    await expect(status).toContainText('Row 5, column 4:');
+    await expect(board.locator('.selection-cursor')).toHaveCount(0);
+    await keys.press('m');
+    await expect(board).toHaveCSS('outline-style', 'dashed');
+    await keys.press('Escape');
+    await keys.press('Tab');
+    await keys.press('Shift+Tab');
+    await expect(board).toBeFocused();
+    await expect(board).toHaveCSS('outline-style', 'solid');
+  });
+
+
+  test('Ctrl extends a mouse selection and M turns multi-select on without a button', async ({ page }) => {
     await open(page);
     const status = page.locator('#board-status');
     const board = page.locator('svg.board');
@@ -324,14 +375,16 @@ test.describe('desktop, 1280 x 800', () => {
     // a drag along a row, sampled at its ends only: every cell between
     await drag(9, 17);
     await expect(status).toHaveText('9 cells selected.');
-    // Shift-click adds a cell, and takes it out again
+    // Ctrl-click adds a cell, and takes it out again
     const far = await cellBox(page, 80);
-    await page.keyboard.down('Shift');
+    await page.keyboard.down('Control');
     await page.mouse.click(far.x, far.y);
     await expect(status).toHaveText('10 cells selected.');
     await page.mouse.click(far.x, far.y);
     await expect(status).toHaveText('9 cells selected.');
-    await page.keyboard.up('Shift');
+    await drag(0, 2);
+    await expect(status).toHaveText('12 cells selected.');
+    await page.keyboard.up('Control');
     // Alt + drag is a rectangle, r1c1 to r4c2: eight cells, a count the
     // nine of the row could not leave behind
     await page.keyboard.down('Alt');
@@ -394,7 +447,8 @@ test.describe('desktop, 1280 x 800', () => {
     await open(page, `#p=${UNIQ}`);
     // Steps, uniqueness on: the path takes a unique rectangle
     await page.getByRole('button', { name: /Steps/ }).first().click();
-    await page.getByRole('button', { name: 'Use Steps' }).click();
+    // during play Steps warns that the time will no longer count (src/state/timing.ts)
+    await page.getByRole('button', { name: 'View steps' }).click();
     let path = page.getByRole('dialog', { name: 'Solution path' });
     const ur = path.locator('.path-row', { hasText: 'Unique Rectangle Type 3' });
     await expect(ur).toBeVisible({ timeout: 20_000 });
@@ -414,6 +468,7 @@ test.describe('desktop, 1280 x 800', () => {
     await expect(scan).toHaveCount(0);
     // uniqueness off in Settings: the same position gives another technique
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="hints"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     const toggle = settings.getByRole('switch', { name: 'Use uniqueness in hints' });
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
@@ -586,7 +641,7 @@ test.describe('desktop, 1280 x 800', () => {
     );
     await open(page);
     const erase = page.locator('.action-row button', { hasText: 'Erase' });
-    const fill = page.getByRole('button', { name: 'Fill candidates', exact: true });
+    const fill = page.getByRole('button', { name: 'Fill once', exact: true });
     await expect(erase).toHaveAttribute('title', 'Erase value, then marks, then colours (Backspace) · W wipes everything');
     await page.getByRole('button', { name: /Auto candidates/ }).first().click();
     await page.getByRole('button', { name: 'Use Auto candidates' }).click();
@@ -903,6 +958,7 @@ test.describe('reachable by keyboard and screen reader', () => {
     await page.keyboard.press('Digit4');
     await page.keyboard.press('Digit5');
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="highlights"]').click();
     const ring = page.getByRole('switch', { name: /Highlight cells with two candidates/ });
     await ring.click();
     const question = page.getByRole('dialog', { name: 'How should the board read your pencil marks?' });
@@ -1201,7 +1257,7 @@ test.describe('the position scan', () => {
     expect(jump.x + jump.width).toBeLessThanOrEqual(label.x + 1);
   });
 
-  test('the assist buttons stack their icon above the word', async ({ page }) => {
+  test('the logic buttons stack their icon above the word', async ({ page }) => {
     await open(page);
     const icon = (await page.locator('.assist-zone .btn-icon').first().boundingBox())!;
     const word = (await page.locator('.assist-zone .btn-icon + span').first().boundingBox())!;
@@ -1913,11 +1969,13 @@ test.describe('phone, 390 x 844', () => {
   });
 
   test('the pause card shows the app’s mark and address, inside the board', async ({ page }) => {
+    // Test the everyday mark independently of the December artwork.
+    await page.clock.setFixedTime(new Date('2027-10-15T12:00:00'));
     await open(page);
     await page.getByRole('button', { name: 'Pause game' }).tap();
     const card = page.locator('.pause-card');
     await expect(card).toBeVisible();
-    await expect(card.locator('.pause-brand .brand-mark')).toHaveText('UI');
+    await expect(card.locator('.pause-brand .brand-mark')).toHaveCSS('mask-image', /url\(.*svg/);
     await expect(card.locator('.pause-brand')).toMatchAriaSnapshot('- paragraph: sudokui.app');
     await expect(card.locator('.pause-site')).toHaveText('sudokui.app');
     const board = (await page.locator('svg.board').boundingBox())!;
@@ -1999,7 +2057,7 @@ test.describe('phone, 390 x 844', () => {
     const cdp = await page.context().newCDPSession(page);
     // held: the button says where the marks will go, and lifting does it
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-    await expect(swap).toHaveText('→ Centre');
+    await expect(swap.locator('.gather-label')).toHaveText('→ Centre');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect(swap).toHaveText('Swap');
     await expect(page.locator('.toast, [role=status]').filter({ hasText: 'Gathered into centre marks in 2 cells' })).toBeVisible();
@@ -2008,7 +2066,7 @@ test.describe('phone, 390 x 844', () => {
     await page.locator('.action-row button', { hasText: 'Undo' }).tap();
     expect((await cellsOf()).slice(40, 42)).toEqual([[marks.corner[0], 0], [marks.corner[1], 0]]);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-    await expect(swap).toHaveText('→ Centre');
+    await expect(swap.locator('.gather-label')).toHaveText('→ Centre');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x, y: at.y - 200 }] });
     await expect(swap).toHaveText('Swap');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -2194,7 +2252,7 @@ test.describe('phone, 390 x 844', () => {
     await expect(help.getByRole('heading', { level: 4 }).first()).toHaveText('What the buttons do');
     // the row's five in a group of their own, named by where the row is, and all thirteen the "?" listed are there
     await expect(help.getByRole('group', { name: 'Under the number keys', exact: true }).locator('.legend-name')).toHaveText(['Undo', 'Redo', 'Erase', 'Swap', 'Hide marks']);
-    for (const name of ['Number keys', 'Undo', 'Redo', 'Erase', 'Swap', 'Hide marks', 'Hint', 'Check', 'Steps', 'Scan', 'Chain', 'Auto candidates', 'Fill candidates'])
+    for (const name of ['Number keys', 'Undo', 'Redo', 'Erase', 'Swap', 'Hide marks', 'Check', 'Hint', 'Scan', 'Steps', 'Chain', 'Auto candidates', 'Fill once'])
       await expect(help.locator('.legend-name', { hasText: new RegExp(`^${name}$`) }), name).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -2213,7 +2271,7 @@ test.describe('phone, 390 x 844', () => {
     const before = (await swap.boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: before.x + before.width / 2, y: before.y + before.height / 2 }] });
-    await expect(swap).toHaveText('→ Esquina');
+    await expect(swap.locator('.gather-label')).toHaveText('→ Esquina');
     const held = (await swap.boundingBox())!;
     expect([held.x, held.width, held.height]).toEqual([before.x, before.width, before.height]);
     expect(await swap.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
@@ -2457,7 +2515,8 @@ test.describe('the app in Norwegian and Spanish', () => {
       await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
       const response = await page.goto(`${l.path}#p=${EASY}`);
       expect(await response!.text()).toContain(`<html lang="${l.lang}"`);
-      await expect(page).toHaveTitle(l.title);
+      expect((await response!.text()).match(/<title>([^<]*)<\/title>/)?.[1]).toMatch(l.title);
+      await expect(page).toHaveTitle('sudokUI | 196');
       await gameOnBoard(page, EASY);
       await expect(page.locator('html')).toHaveAttribute('lang', l.lang);
       await expect(page.getByText(l.caption)).toBeVisible();
@@ -2650,24 +2709,28 @@ test.describe('the daily', () => {
     }
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(/Solved unassisted by \d+ so far, median \d+:\d\d|Nobody has sent in a time for this daily yet/);
-    await dialog.getByRole('button', { name: /Send my time and compare/ }).click();
-    // where the time stands: its place while few have played, the percentile from twenty up
-    const standing = /The only time sent today|Fastest of \d+ today|\d+(?:st|nd|rd|th) fastest of \d+ today|Tied for (?:\d+(?:st|nd|rd|th) )?fastest of \d+ today|You were faster than \d+% of them/;
-    await expect(dialog).toContainText(standing);
+    await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, typical time about \d+ min)?|Nobody has sent in a time for this daily yet/);
+    await dialog.getByRole('button', { name: /^Send my time$/ }).click();
+    // in among the day's: the screen says so and the count, never where the time stands
+    await expect(dialog).toContainText('Your time is in');
+    await expect(dialog).toContainText(/Solved unassisted by \d+ so far/);
+    await expect(dialog).not.toContainText(/fastest|faster than|tied|place|\d+%/i);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     const no = dailies.indexOf(daily) + 1;
     expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (${daily.score}) · `)).toBe(true);
     expect(text).toContain(' · unassisted · ');
-    const [, time, link] = /· (\d+:\d\d) · unassisted · (?:[^·]+ today · )?(https:\S+)$/.exec(text) ?? [];
+    const [, time, link] = /· (\d+:\d\d) · unassisted · \d+ unassisted solves? so far(?:, typical time about \d+ min)? · (https:\S+)$/.exec(text) ?? [];
     expect(time).toMatch(/^\d+:\d\d$/);
     expect(link).toMatch(/^https:\/\/sudokui\.app\/daily\/\d{4}-\d{2}-\d{2}\?vs=\d+$/);
     expect(link).toContain(`/daily/${today}?vs=`);
     // the day's statistics now count this result (asked afresh: the win
     // screen's own read a moment ago is still in the browser's cache)
-    const stats = await page.evaluate(async (n) => (await fetch(`/api/daily/${n}/stats`, { cache: 'no-store' })).json(), no);
+    const stats = await page.evaluate(async (n) => (await fetch(`/api/daily/${n}/summary`, { cache: 'no-store' })).json(), no);
     expect(stats.count).toBeGreaterThanOrEqual(1);
+    // the count, and a median only from ten: never the times
+    expect(Object.keys(stats).sort()).toEqual(['count', 'median', 'no']);
+    if (stats.count < 10) expect(stats.median).toBeNull();
 
     // after the win screen has closed, the Share dialog offers the same
     // line again, and no position: a solved board's would be the solution
@@ -2731,26 +2794,28 @@ test.describe('the daily', () => {
     const auto = dialog.getByRole('switch', { name: /Send my daily times automatically/ });
     await expect(auto).toHaveCount(0);
     expect(results).toEqual([]);
-    await dialog.getByRole('button', { name: /Send my time and compare/ }).click();
-    await expect(dialog).toContainText(/so far|You were faster than/);
-    expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/result`]);
+    await dialog.getByRole('button', { name: /^Send my time$/ }).click();
+    await expect(dialog).toContainText('Your time is in');
+    expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/send`]);
     // then the switch, unticked until the player ticks it
     await expect(auto).toHaveAttribute('aria-checked', 'false');
     await auto.click();
     await expect(auto).toHaveAttribute('aria-checked', 'true');
-    // the next daily goes in by itself, and its place shows at once
+    // the next daily goes in by itself, and says so at once
     await page.goto(`/daily/${today}`);
     await expect(page.locator('svg.board')).toBeVisible();
     await onBoard(today);
     await solveDaily(next);
     const second = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(second).toBeVisible();
-    await expect(second).toContainText(/The only time sent today|fastest of \d+ today|You were faster than \d+% of them/i);
-    await expect(second.getByRole('button', { name: /Send my time and compare/ })).toHaveCount(0);
-    expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/result`, `/api/daily/${dailies.indexOf(next) + 1}/result`]);
+    await expect(second).toContainText('Your time is in');
+    await expect(second).not.toContainText(/fastest|faster than|\d+%/i);
+    await expect(second.getByRole('button', { name: /^Send my time$/ })).toHaveCount(0);
+    expect(results).toEqual([`/api/daily/${dailies.indexOf(first) + 1}/send`, `/api/daily/${dailies.indexOf(next) + 1}/send`]);
     // and Settings turns it off
     await second.getByRole('button', { name: 'Admire the grid' }).click();
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="data"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     const inSettings = settings.getByRole('switch', { name: /Send my daily times automatically/ });
     await expect(inSettings).toHaveAttribute('aria-checked', 'true');
@@ -2778,13 +2843,15 @@ test.describe('the daily', () => {
     }
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(/Solved unassisted by \d+ so far, median \d+:\d\d|Nobody has sent in a time for this daily yet/);
+    await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, typical time about \d+ min)?|Nobody has sent in a time for this daily yet/);
     await expect(dialog).toContainText('Only unassisted solves are counted in everyone’s times');
-    await expect(dialog.getByRole('button', { name: /Send my time and compare/ })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: /^Send my time$/ })).toHaveCount(0);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     expect(text).toMatch(/^sudokUI Daily #\d+ · /);
-    expect(text).not.toMatch(/unassisted|faster than/);
+    // the help said in words, and no standing: an assisted time is in nobody's times
+    expect(text).toContain(' · assisted · ');
+    expect(text).not.toMatch(/unassisted|faster than|so far/);
   });
 });
 
@@ -3145,6 +3212,7 @@ test.describe('counting plays', () => {
     await expect(dialog).toContainText('Plays are counted without identifying anyone');
     await expect(dialog.getByRole('link', { name: 'What is sent' })).toHaveAttribute('href', '/privacy/');
     await dialog.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="data"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings.getByRole('switch', { name: 'Help count plays, including offline ones' })).toHaveAttribute('aria-checked', 'false');
   });
@@ -3224,6 +3292,7 @@ test.describe('counting plays', () => {
     // the switch off takes the rest with it
     await page.getByRole('dialog', { name: 'Puzzle solved' }).getByRole('button', { name: 'Admire the grid' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.locator('[data-section="data"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await settings.getByRole('switch', { name: 'Help count plays, including offline ones' }).click();
     expect(await page.evaluate(() => localStorage.getItem('sudokui-telemetry-v1'))).toBeNull();
@@ -3248,15 +3317,17 @@ test.describe('counting plays', () => {
     await expect(dialog).not.toContainText('Plays are counted without identifying anyone');
     await dialog.getByRole('button', { name: 'Admire the grid' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.locator('[data-section="data"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings.getByRole('switch', { name: 'Leave this device out of the counts' })).toHaveAttribute('aria-checked', 'true');
     await expect(settings.getByRole('switch', { name: 'Help count plays, including offline ones' })).toBeDisabled();
   });
 
-  test('the privacy page exists in three languages, and the footer links to it', async ({ page }) => {
+  test('the privacy page exists in three languages, and Settings links to it', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
     await open(page);
-    await expect(page.locator('.app-footer a', { hasText: 'Privacy' })).toHaveAttribute('href', '/privacy/');
+    await page.locator('.gear').click();
+    await expect(page.locator('.project-links a', { hasText: 'Privacy' })).toHaveAttribute('href', '/privacy/');
     for (const [path, h1] of [
       ['/privacy/', 'What sudokUI sends, and what it keeps'],
       ['/nb/privacy/', 'Hva sudokUI sender, og hva appen beholder'],
@@ -3595,6 +3666,7 @@ test.describe('a first visit', () => {
     await solveSaved(page);
     const won = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(won).toBeVisible();
+    await won.locator('.win-toggle').click();
     await won.getByRole('button', { name: 'Why sudokUI?' }).click();
     await expect(page.getByRole('dialog', { name: 'Why sudokUI?' })).toContainText('What stays true');
   });
@@ -3607,6 +3679,7 @@ test.describe('a first visit', () => {
     await solveSaved(page);
     const won = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(won).toBeVisible();
+    await won.locator('.win-toggle').click();
     await won.getByRole('button', { name: 'Today’s daily' }).click();
     await expect(won).toHaveCount(0);
     const daily = dailies.find((d) => d.date === '2026-10-15')!;
@@ -3710,14 +3783,15 @@ test.describe('Match device', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await open(page);
     const html = page.locator('html');
-    // a new player starts dark, whatever the device says (the owner's choice)
-    await expect(html).toHaveAttribute('data-theme', 'dark');
-    const dark = await bars(page);
-    expect(dark.count).toBe(1);
-    expect(dark.meta).toBe(dark.top);
+    // A new player starts on Charcoal whatever the device says.
+    await expect(html).toHaveAttribute('data-theme', 'charcoal');
+    const initialBar = await bars(page);
+    expect(initialBar.count).toBe(1);
+    expect(initialBar.meta).toBe(initialBar.top);
     const chosen = await picture(page);
 
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     const themes = settings.getByRole('group', { name: 'Theme' });
     await themes.getByRole('button', { name: 'Match device' }).click();
@@ -3728,11 +3802,13 @@ test.describe('Match device', () => {
     await expect(html).toHaveAttribute('data-theme', 'light');
     const day = await bars(page);
     expect(day.meta).toBe(day.top);
-    expect(day.meta).not.toBe(dark.meta);
+    expect(day.meta).not.toBe(initialBar.meta);
     // the device turns dark with the app open, and light again: the look follows at once
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(html).toHaveAttribute('data-theme', 'dark');
-    expect(await bars(page)).toEqual(dark);
+    const dark = await bars(page);
+    expect(dark.meta).toBe(dark.top);
+    expect(dark.meta).not.toBe(day.meta);
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(html).toHaveAttribute('data-theme', 'light');
     expect(await bars(page)).toEqual(day);
@@ -3752,17 +3828,18 @@ test.describe('Match device', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(html).toHaveAttribute('data-theme', 'light');
 
-    // the top bar's theme button goes on from the look shown (Daylight here) and leaves Match device
-    await page.getByRole('button', { name: 'Switch to rosé theme' }).click();
-    await expect(html).toHaveAttribute('data-theme', 'rose');
-    const rose = await bars(page);
-    expect(rose.meta).toBe(rose.top);
+    // Match device is saved to Custom. Cycling out of it starts at Charcoal.
+    await page.getByRole('button', { name: 'Switch to Charcoal' }).click();
+    await expect(html).toHaveAttribute('data-theme', 'charcoal');
+    const charcoal = await bars(page);
+    expect(charcoal.meta).toBe(charcoal.top);
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.waitForTimeout(200);
-    await expect(html).toHaveAttribute('data-theme', 'rose');
+    await expect(html).toHaveAttribute('data-theme', 'charcoal');
 
     // and a theme chosen in Settings holds whatever the device does
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-section="appearance"]').click();
     await themes.getByRole('button', { name: 'Forest' }).click();
     await expect(themes.getByRole('button', { name: 'Match device' })).toHaveAttribute('aria-pressed', 'false');
     await expect(html).toHaveAttribute('data-theme', 'forest');
@@ -3785,6 +3862,7 @@ test.describe('Match device', () => {
       await page.goto(path);
       await expect(page.locator('svg.board')).toBeVisible();
       await page.locator('button.gear').click();
+      await page.locator('[data-section="appearance"]').click();
       const row = page.locator('.modal .theme-choice');
       await expect(row.getByRole('button', { name: device })).toBeVisible();
       const misfits = await row.evaluate((seg) => {
@@ -3802,9 +3880,10 @@ test.describe('Match device', () => {
 });
 
 test.describe('Why sudokUI?', () => {
-  test('the footer links the page search engines read, and in the app opens the same words', async ({ page }) => {
+  test('Settings links the page search engines read, and in the app opens the same words', async ({ page }) => {
     await open(page);
-    const link = page.locator('footer.app-footer a', { hasText: 'Why sudokUI?' });
+    await page.locator('.gear').click();
+    const link = page.locator('.project-links a', { hasText: 'Why sudokUI?' });
     await expect(link).toHaveAttribute('href', '/why/');
     await link.click();
     const dialog = page.getByRole('dialog', { name: 'Why sudokUI?' });
@@ -3999,9 +4078,10 @@ test.describe('feedback', () => {
     return { body: JSON.parse(request.postData() ?? '{}'), status: response.status() };
   };
 
-  test('the footer opens it; a report goes with the board and the browser, and the route takes it', async ({ page }) => {
+  test('Settings opens it; a report goes with the board and the browser, and the route takes it', async ({ page }) => {
     await openEasy(page);
-    await page.locator('.app-footer').getByRole('button', { name: 'Send feedback' }).click();
+    await page.locator('.gear').click();
+    await page.locator('.project-links').getByRole('button', { name: 'Send feedback' }).click();
     const dialog = dialogOf(page, 'Send feedback');
     await expect(dialog).toContainText('Anders Imenes');
     const send = dialog.getByRole('button', { name: 'Send', exact: true });
@@ -4036,7 +4116,8 @@ test.describe('feedback', () => {
 
   test('without the ticks, a report carries neither the board nor the browser', async ({ page }) => {
     await openEasy(page);
-    await page.locator('.app-footer').getByRole('button', { name: 'Send feedback' }).click();
+    await page.locator('.gear').click();
+    await page.locator('.project-links').getByRole('button', { name: 'Send feedback' }).click();
     const dialog = dialogOf(page, 'Send feedback');
     await dialog.getByRole('radio', { name: 'An idea' }).check();
     await dialog.getByRole('textbox').first().fill('A daily for each band, please.');
@@ -4075,7 +4156,8 @@ test.describe('feedback', () => {
   test('when the route cannot take it, the letter and GitHub are offered, with the report in the letter', async ({ page }) => {
     await page.route('**/api/feedback', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"unavailable"}' }));
     await openEasy(page);
-    await page.locator('.app-footer').getByRole('button', { name: 'Send feedback' }).click();
+    await page.locator('.gear').click();
+    await page.locator('.project-links').getByRole('button', { name: 'Send feedback' }).click();
     const dialog = dialogOf(page, 'Send feedback');
     await dialog.getByRole('textbox').first().fill('The board froze.');
     await dialog.getByRole('button', { name: 'Send', exact: true }).click();
@@ -4094,7 +4176,8 @@ test.describe('feedback', () => {
       return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await openEasy(page);
-    await page.locator('.app-footer').getByRole('button', { name: 'Send feedback' }).click();
+    await page.locator('.gear').click();
+    await page.locator('.project-links').getByRole('button', { name: 'Send feedback' }).click();
     const dialog = dialogOf(page, 'Send feedback');
     await dialog.getByRole('textbox').first().fill('The timer froze.');
     await dialog.getByRole('button', { name: 'Send', exact: true }).click();
@@ -4149,6 +4232,8 @@ test.describe('the HoDoKu rating in the top bar', () => {
 
   async function openPuzzle(page: Page, path: string, width: number, puzzle: string, score: string) {
     await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.addInitScript(() => localStorage.setItem('sudokui-settings-v1',
+      JSON.stringify({ state: { showGauge: true }, version: 3 })));
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`${path}#p=${puzzle}`);
     await expect(page.locator('.score-btn strong')).toHaveText(score, { timeout: 15_000 });
@@ -4233,6 +4318,29 @@ test.describe('the HoDoKu rating in the top bar', () => {
     await expect(page.locator('.game-meta .level-badge')).toHaveText('Urettferdig');
     await sweep(page, '/nb/ Unfair 1800');
     expect(errors).toEqual([]);
+  });
+
+  test('the phone divider yields to a five hour timer and the Norwegian level name', async ({ page }) => {
+    const start = new Date('2027-03-05T12:00:00Z');
+    await page.clock.setFixedTime(start);
+    await openPuzzle(page, '/nb/', 390, UNFAIR, '1800');
+    const divider = () => page.locator('.topbar .brand').evaluate(e => getComputedStyle(e, '::after').content);
+    await page.evaluate(() => document.fonts.ready);
+    await twoFrames(page);
+    expect(await divider()).toBe('""');
+    const gaps = await page.locator('.brand-mark').evaluate(mark => {
+      const r = mark.getBoundingClientRect();
+      const badge = document.querySelector('.level-badge')!.getBoundingClientRect();
+      return [r.left, badge.left - r.right];
+    });
+    expect(gaps).toEqual([10, 21]);
+    await page.clock.setFixedTime(new Date(start.getTime() + 5 * 3600_000));
+    await expect(page.locator('.timer')).toHaveText('300:00');
+    await page.setViewportSize({ width: 320, height: 568 });
+    await twoFrames(page);
+    expect(await divider()).toBe('none');
+    expect(await misfits(page)).toEqual([]);
+    await expect(page.locator('.score-btn strong')).toHaveText('1800');
   });
 
   test('gives a practice badge its room before the gauge and the words', async ({ page }) => {

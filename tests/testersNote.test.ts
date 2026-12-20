@@ -1,5 +1,5 @@
 /**
- * The footer's line asking for testers of the app from Google Play
+ * The Settings prompt asking for testers of the app from Google Play
  * (src/ui/testersNote.tsx): who sees it, worked out on the device from the
  * user agent, where the page plays and the date; its link, a plain one to
  * the testers' group on Google Groups that tells Google nothing of the page;
@@ -145,7 +145,7 @@ describe('the privacy page', () => {
       heading: 'The app from Google Play',
       marker: 'and so that it suggests neither installing sudokUI from the browser nor testing the app (below)',
       words: [
-        'Until 1 March 2027, sudokui.app shows a line in its footer with a link to the testers’ group on Google Groups',
+        'Until 1 March 2027, sudokui.app shows a line in Settings with a link to the testers’ group on Google Groups',
         'when it is opened in a browser that says it runs on Android, but not in the app from Google Play or in sudokUI installed from the browser',
         'Whether to show it is worked out on your device, from the browser’s user agent, whether sudokUI runs as an app and the date',
         'nothing is sent or kept for it, the link does not tell Google which page you came from',
@@ -156,7 +156,7 @@ describe('the privacy page', () => {
       heading: 'Appen fra Google Play',
       marker: 'og for at den verken skal foreslå å installere sudokUI fra nettleseren eller å teste appen (se under)',
       words: [
-        'Fram til 1. mars 2027 viser sudokui.app en linje i bunnteksten med en lenke til testgruppen på Google Grupper',
+        'Fram til 1. mars 2027 viser sudokui.app en linje i Innstillinger med en lenke til testgruppen på Google Grupper',
         'når siden er åpnet i en nettleser som oppgir at den kjører på Android, men ikke i appen fra Google Play eller i sudokUI installert fra nettleseren',
         'Om den skal vises, avgjøres på enheten din ut fra nettleserens brukeragent, om sudokUI kjører som app, og datoen',
         'ingenting sendes eller lagres for den, lenken forteller ikke Google hvilken side du kom fra',
@@ -167,7 +167,7 @@ describe('the privacy page', () => {
       heading: 'La app de Google Play',
       marker: 'y para no sugerir que instales sudokUI desde el navegador ni que pruebes la app (más abajo)',
       words: [
-        'Hasta el 1 de marzo de 2027, sudokui.app muestra en su pie de página una línea con un enlace al grupo de pruebas en Grupos de Google',
+        'Hasta el 1 de marzo de 2027, sudokui.app muestra en Ajustes una línea con un enlace al grupo de pruebas en Grupos de Google',
         'cuando se abre en un navegador que dice funcionar en Android, pero no en la app de Google Play ni en sudokUI instalado desde el navegador',
         'Si se muestra o no se decide en tu dispositivo, a partir del agente de usuario del navegador, de si sudokUI funciona como app y de la fecha',
         'no se envía ni se guarda nada por ella, el enlace no le dice a Google desde qué página llegaste',

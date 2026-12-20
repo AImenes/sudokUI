@@ -64,6 +64,7 @@ const spotOf = (marks: { text: string; x: number; y: number }[], text: string) =
 /** the choice in Settings: its three options, by their names */
 async function cornerChoice(page: Page) {
   await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('[data-section="pencil"]').click();
   const group = page.getByRole('dialog', { name: 'Settings' }).getByRole('group', { name: 'Corner marks', exact: true });
   return (name: string) => group.getByRole('button', { name, exact: true });
 }

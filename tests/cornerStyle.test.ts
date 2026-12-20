@@ -214,10 +214,10 @@ describe('the choice in Settings', () => {
     for (const style of CORNER_STYLES) {
       useSettings.setState({ cornerStyle: style, lang: 'en' });
       useGame.setState({ info: null });
-      const html = render(React.createElement(SettingsDialog, { onClose: () => {} }));
+      const html = render(React.createElement(SettingsDialog, { onClose: () => {}, onWhy: () => {}, onFeedback: () => {} }));
       const row = /<div class="setting-row stack corner-row" role="group" aria-label="Corner marks">([\s\S]*?)<\/div><\/div>/.exec(html);
       expect(row, style).not.toBeNull();
-      const options = [...html.matchAll(/<button class="([^"]*)" aria-pressed="(true|false)"><svg viewBox="-2 -2 104 104" class="corner-sample" aria-hidden="true">([\s\S]*?)<\/svg><span>([^<]*)<\/span><\/button>/g)];
+      const options = [...row![1].matchAll(/<button class="([^"]*)" aria-pressed="(true|false)"><svg viewBox="-2 -2 104 104" class="corner-sample" aria-hidden="true">([\s\S]*?)<\/svg><span>([^<]*)<\/span><\/button>/g)];
       expect(options.map((m) => m[4])).toEqual(['3×3', 'Corners first', 'Two rows']);
       expect(options.map((m) => m[2] === 'true')).toEqual(CORNER_STYLES.map((s) => s === style));
       expect(options.map((m) => m[1] === 'active')).toEqual(CORNER_STYLES.map((s) => s === style));
@@ -236,7 +236,7 @@ describe('the choice in Settings', () => {
   it('draws the frame setting as part of the highlight of matching digits, under it, and never disables it', () => {
     for (const highlightSameDigit of [true, false]) {
       useSettings.setState({ highlightSameDigit, lang: 'en' });
-      const html = render(React.createElement(SettingsDialog, { onClose: () => {} }));
+      const html = render(React.createElement(SettingsDialog, { onClose: () => {}, onWhy: () => {}, onFeedback: () => {} }));
       const matching = html.indexOf('<span>Highlight matching digits</span>');
       const frame = html.indexOf('<span>Frame highlighted pencil marks</span>');
       expect(matching).toBeGreaterThan(0);

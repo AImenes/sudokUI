@@ -4,16 +4,14 @@
 // about it a tap away. A touch screen has no hover, so a tooltip alone
 // explains nothing there. The assists' lines are also the question asked
 // before the first one (Controls.tsx).
+import { controlArt } from './controlArt';
 import React from 'react';
 import { msg, Translator } from '../content/i18n';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { useGame, useRatingHidden, type EntryMode } from '../state/gameStore';
-import { useSettings, type Theme } from '../state/settings';
+import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
-import { lookAvailable } from '../content/season';
-import { useShownTheme } from './theme';
-import { useToday } from './useToday';
 import { useMedia } from './useMedia';
 
 /**
@@ -158,10 +156,10 @@ export const BUTTONS: (HelpEntry & { icon: React.ReactNode; word?: string; assis
       msg('Writing or erasing a mark, Fill, switching Auto on, Swap or opening Chain shows them again, and a hint still shows the digits it points at.')
     ]
   },
-  { name: msg('Hint'), icon: '💡', line: msg('Names the technique for the next step.'), more: [msg('It shows the step itself only if you ask.')], assist: true },
   { name: msg('Check'), icon: '✓', line: msg('Marks wrong digits, and pencil marks that have lost the true digit.'), assist: true },
-  { name: msg('Steps'), icon: '≡', line: msg('Lists every step of one complete solution.'), more: [msg('You can jump to any of them.')], assist: true },
+  { name: msg('Hint'), icon: '💡', line: msg('Names the technique for the next step.'), more: [msg('It shows the step itself only if you ask.')], assist: true },
   { name: msg('Scan'), icon: '🔎', line: msg('Lists every technique that works in this exact position, not only the easiest.'), assist: true },
+  { name: msg('Steps'), icon: '≡', line: msg('Lists every step of one complete solution.'), more: [msg('You can jump to any of them.')], assist: true },
   {
     name: msg('Chain'),
     icon: '⛓',
@@ -170,7 +168,7 @@ export const BUTTONS: (HelpEntry & { icon: React.ReactNode; word?: string; assis
     assist: true
   },
   { name: msg('Auto candidates'), icon: '⌗', line: msg('Works out the candidates of every cell and keeps them up to date as you play.'), assist: true },
-  { name: msg('Fill candidates'), icon: '✎', line: msg('Writes every candidate into the empty cells as pencil marks, once.'), assist: true }
+  { name: msg('Fill once'), icon: '✎', line: msg('Writes every candidate into the empty cells as pencil marks, once.'), assist: true }
 ];
 
 /** the menu row: New, Learn, Import, Share and Restart, with the icons App.tsx gives them */
@@ -192,10 +190,6 @@ export function textOf(t: Translator, name: string): string {
   const b = BUTTONS.find((x) => x.name === name)!;
   return [b.line, ...(b.more ?? [])].map((s) => t(s)).join(' ');
 }
-
-/** the top bar's theme button: the look a press goes to (App.tsx wears it, the help draws it) */
-export const themeIcon = (shown: Theme, christmas: boolean): string =>
-  shown === 'dark' ? '☀️' : shown === 'light' ? '🌸' : shown === 'rose' ? '🌲' : shown === 'forest' && christmas ? '🎄' : '🌙';
 
 /** the top bar's pause button: what a press does, to rest or to go on (App.tsx wears it, the help draws it) */
 export const pauseIcon = (paused: boolean, won: boolean): string => (paused && !won ? '⏵' : '⏸');
@@ -320,9 +314,9 @@ const wordOf = (word: string): React.ReactNode =>
   );
 
 /** a button of the edit row, the Assist box or the menu row, drawn: its icon over its word */
-const keyCopy = (kind: 'edit' | 'assist' | 'menu', icon: React.ReactNode, word: string) => (
-  <span className={`copy-btn ${kind}`}>
-    <span className={kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'}>{icon}</span>
+const keyCopy = (kind: 'edit' | 'assist' | 'menu', icon: React.ReactNode, word: string, variant?: string) => (
+  <span className={`copy-btn ${kind}${variant ? ' ' + variant : ''}`}>
+    <span className={kind === 'edit' ? 'edit-icon' : kind === 'assist' ? 'btn-icon' : 'menu-icon'} {...controlArt(icon)} />
     <span>{wordOf(word)}</span>
   </span>
 );
@@ -352,9 +346,6 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const rating = useShownRating();
   const hideRating = useRatingHidden();
   const showTimer = useSettings((s) => s.showTimer);
-  const shown = useShownTheme();
-  // the Christmas look is in the button's round in its season (App.tsx)
-  const christmas = lookAvailable(useToday());
   // the clock as it stood when the help opened
   const [clock] = React.useState(() => {
     const secs = Math.floor(useGame.getState().elapsedMs() / 1000);
@@ -396,7 +387,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
       copy: (
         <>
           {showTimer && <span className="timer">{clock}</span>}
-          <span className="icon-btn">{pauseIcon(paused, won)}</span>
+          <span className="icon-btn" {...controlArt(pauseIcon(paused, won))} />
         </>
       ),
       line: msg('Pause stops the clock and covers the board.'),
@@ -405,14 +396,14 @@ export function ButtonHelp({ t }: { t: Translator }) {
     ...(themeButton
       ? [
           {
-            name: msg('Theme'),
-            copy: <span className="icon-btn">{themeIcon(shown, christmas)}</span>,
-            line: christmas ? msg('Cycle theme: dark → daylight → rosé → forest → Christmas') : msg('Cycle theme: dark → daylight → rosé → forest')
+            name: msg('Presets'),
+            copy: <span className="icon-btn" {...controlArt('🎨')} />,
+            line: msg('Cycle through appearance presets, including your saved custom settings.')
           }
         ]
       : []),
-    { name: msg('How to play'), copy: <span className="icon-btn">ⓘ</span>, line: msg('Opens this page.') },
-    { name: msg('Settings'), copy: <span className="icon-btn gear">⚙</span>, line: msg('Language, look, highlights, pencil marks and more.') }
+    { name: msg('How to play'), copy: <span className="icon-btn" {...controlArt('ⓘ')} />, line: msg('Opens this page.') },
+    { name: msg('Settings'), copy: <span className="icon-btn gear" {...controlArt('⚙')} />, line: msg('Language, look, highlights, pencil marks and more.') }
   ];
 
   const modes: Drawn[] = [
@@ -451,7 +442,10 @@ export function ButtonHelp({ t }: { t: Translator }) {
   const [keys, ...rest] = BUTTONS;
   const drawn = (b: (typeof BUTTONS)[number]): Drawn => ({
     ...b,
-    copy: keyCopy(b.assist ? 'assist' : 'edit', b.icon, t(b.word ?? b.name)),
+    copy: keyCopy(
+      b.assist ? 'assist' : 'edit', b.icon, t(b.word ?? b.name),
+      b.name === 'Fill once' ? 'fill-once' : b.name === 'Auto candidates' ? 'auto-candidates' : undefined
+    ),
     note: b.assist ? t('counts as help') : undefined
   });
   const menu = {

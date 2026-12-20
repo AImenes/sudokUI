@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 287 61" aria-label="sudokUI" role="img">
+  <g fill="none" stroke="currentColor" stroke-width="8.2" stroke-linejoin="round">
+    <path transform="translate(3 5)" d="M30 19C26 16 23 15 18 15C10 15 6 18 6 23Q6 29 18 31C27 33 31 34 31 40Q31 48 17 48Q9 48 4 43"/>
+    <path transform="translate(44 5)" d="M5 12V34Q5 48 18 48Q32 48 32 34V12"/>
+    <path transform="translate(87 5)" d="M34 0V48M34 31C34 10 4 9 4 31C4 54 34 53 34 31Z"/>
+    <path transform="translate(132 5)" d="M4 31C4 9 36 9 36 31C36 54 4 54 4 31Z"/>
+    <path transform="translate(178 5)" d="M5 0V51M6 36L31 14M15 28L33 49"/>
+    <path d="M225 6V35C225 59 259 59 259 35V6M279 6V56"/>
+  </g>
+</svg>

@@ -7,7 +7,7 @@
  * the Assist box be flush with the border of the board?"). Where the board
  * is a little the shorter (768 px tall, or 730 on a 1080p screen at 125%),
  * the keys give up to 60 px of their height to end there all the same
- * (src/ui/keysGive.ts); where it is much the shorter (690 px tall), the
+ * (src/ui/keysGive.ts); where it is much the shorter (620 px tall), the
  * controls keep their own size and run on below the board by more than
  * that, never a near miss. The keys' height follows the board alone: a
  * hint panel opening, the pause, another day's daily's note, the win
@@ -172,19 +172,21 @@ test.describe('the controls beside the board', () => {
     });
   }
 
-  test('a window that grows from 690 to 768 px tall lines the box up, and shrinking back lets it run on', async ({ page }) => {
+  test('a window that grows from 620 to 768 px tall lines the box up, and shrinking back lets it run on', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.setViewportSize({ width: 1366, height: 690 });
+    await page.setViewportSize({ width: 1366, height: 620 });
     await page.addInitScript(welcomed);
     await page.goto(`/#p=${EASY}`);
     await gameOnBoard(page, EASY);
     const short = await edges(page);
     expect(reaches(short), JSON.stringify(short)).toBe(false);
-    expect(misaligned(short, '1366 x 690')).toEqual([]);
-    for (const height of [720, 740, 768, 730, 700, 690, 768]) {
+    expect(misaligned(short, '1366 x 620')).toEqual([]);
+    for (const height of [690, 720, 740, 768, 730, 700, 690, 620, 768]) {
       await page.setViewportSize({ width: 1366, height });
-      expect(misaligned(await edges(page), `1366 x ${height}`)).toEqual([]);
+      const measured = await edges(page);
+      expect(misaligned(measured, `1366 x ${height}`)).toEqual([]);
+      if (height === 690) expect(reaches(measured)).toBe(true);
     }
     const tall = await edges(page);
     expect(reaches(tall)).toBe(true);

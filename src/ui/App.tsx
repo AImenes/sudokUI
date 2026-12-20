@@ -1,12 +1,14 @@
 // App shell: top bar (brand, difficulty/score, timer, quick toggles), the
 // board + side panel layout, global keyboard handling, dialog routing,
 // toast display and the first-visit bootstrap game.
+import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
+import { useGame, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
-import { useSettings, applySeason } from '../state/settings';
+import { useSettings, applySeason, nextPreset } from '../state/settings';
+import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { lookAvailable, calendarOpen } from '../content/season';
 import { useShownTheme, applyTheme, tellDoorLook } from './theme';
 import { useToday } from './useToday';
@@ -17,11 +19,12 @@ import { Grid } from './Grid';
 import { SetTracker } from './SetTracker';
 import { Poodle } from './Poodle';
 import { Controls } from './Controls';
-import { EyeIcon, pauseIcon, themeIcon } from './buttonHelp';
+import { EyeIcon, pauseIcon } from './buttonHelp';
 import { placeToast } from './toastPlace';
 import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel } from './HintPanel';
 import { RatingGauge, useRatingFit } from './RatingGauge';
+import { DeveloperButton, DeveloperDialog, useDeveloperRating } from './DeveloperTools';
 import { useShownRating } from '../state/playerRating';
 import {
   useNewGame,
@@ -39,16 +42,16 @@ import {
 } from './Dialogs';
 import { readClipboard } from './send';
 import { SettingsDialog, InfoDialog, WhyDialog } from './SettingsInfo';
-import { WHY, WHY_URL } from '../content/why';
 import { ReportDialog } from './ReportDialog';
 import type { ReportKind } from './report';
 import type { Step } from '../engine/steps';
 import { buildable } from '../engine/chainTrainer';
-import { PracticeDialog } from './Practice';
+import { PracticeDialog, type PracticePosition } from './Practice';
 import { Modal } from './Dialogs';
 import type { LearnTarget } from './Learn';
 import { partOrStandIn } from './lazyPart';
-import { TestersNote } from './testersNote';
+import { useAppearance } from './Appearance';
+import { BuildLinks } from './BuildLinks';
 import { LangNews } from './LangNews';
 
 type GuideProps = React.ComponentProps<typeof import('./Learn').LearnDialog>;
@@ -79,7 +82,6 @@ import { adventPath } from '../content/advent';
 import { AdventDialog } from './Advent';
 import { useDailyStats } from '../state/dailyStats';
 import { useTelemetry } from '../state/telemetry';
-import { RATING_URL, PRIVACY_URL } from '../content/staticRoutes';
 import { BRAND } from './brand';
 import { shortcutKey, followKeyFocus } from './shortcutKeys';
 
@@ -412,6 +414,27 @@ function usePracticeStanding(tech: Tech | null | undefined): PracticeStanding {
   return solved && !creditsDue ? 'over' : 'goal';
 }
 
+/** A prepared exercise already names its technique. Show the move on
+ * request, without applying it. If the player has changed the position
+ * and another step comes first, start with that step’s ordinary hint. */
+function PracticeCoach({ ready, hidden }: { ready: boolean; hidden: boolean }) {
+  const t = useT();
+  const open = useGame(s => s.hintStage !== 'hidden');
+  const show = () => {
+    const g = useGame.getState();
+    if (g.hintStage !== 'hidden') return g.dismissHint();
+    if (!g.assisted && useSettings.getState().confirmAssist) return g.askAssist('Hint');
+    g.requestHint();
+    const next = useGame.getState();
+    if (ready && next.hintStage === 'tech' && next.hint?.tech === next.info?.practiceTech) next.revealHint();
+  };
+  return (
+    <button type="button" className={`practice-coach quiet${hidden ? ' gone' : ''}`} disabled={hidden} onClick={show} aria-expanded={open}>
+      {open ? t('Close') : ready ? t('Show me||reveal the practice technique') : t('Hint')}
+    </button>
+  );
+}
+
 /**
  * A practice's state in words, after the technique's name: on its bar,
  * and beside the top bar's practice label where the board has the
@@ -436,6 +459,7 @@ function usePracticeStanding(tech: Tech | null | undefined): PracticeStanding {
 function PracticeState({ standing, finds, className = 'practice-state' }: { standing: PracticeStanding; finds: number; className?: string }) {
   const t = useT();
   const found = standing === 'found';
+  const goal = t('find any one||the goal of a practice puzzle');
   // a game found before its finds were kept shows the mark alone
   const n = Math.max(1, finds);
   // the count the bar was first drawn with, which takes no pulse; none
@@ -444,18 +468,18 @@ function PracticeState({ standing, finds, className = 'practice-state' }: { stan
   if (!found) drawn.current = 0;
   if (!found)
     return (
-      <span className={className}>
-        {standing === 'hint'
+      <span className={className} data-goal={standing === 'goal' ? undefined : goal}>
+        <span>{standing === 'hint'
           ? t('a hint played it||a practice puzzle whose technique a hint has played')
           : standing === 'over'
             ? t('not found||a practice puzzle solved without its technique')
-            : t('find any one||the goal of a practice puzzle')}
+            : goal}</span>
       </span>
     );
   return (
-    <span className={className}>
+    <span className={className} data-goal={goal}>
       <span className="practice-found" aria-hidden="true">
-        {t('found||the technique being practised')} 🎯
+        {t('found||the technique being practised')}
         {n > 1 && (
           <span key={n} className={`practice-count${n !== drawn.current ? ' tick' : ''}`}>
             {' '}
@@ -507,10 +531,14 @@ export default function App() {
   const startChain = useGame((s) => s.startChain);
   const requestHint = useGame((s) => s.requestHint);
   const selection = useGame((s) => s.selection);
+  // Only the selection created by the last arrow move has a keyboard
+  // cursor. A pointer gesture or a new board supplies its own selection.
+  const [keySelection, setKeySelection] = useState<number[] | null>(null);
   const select = useGame((s) => s.select);
   const custom = useGame((s) => s.custom);
   const kept = useGame((s) => !!s.setAside);
   const contractPrompt = useGame((s) => s.contractPrompt);
+  const pendingAssist = useGame((s) => s.pendingAssist);
   const contractFor = useGame((s) => s.contractFor);
   const answerContract = useGame((s) => s.answerContract);
   const dismissContractPrompt = useGame((s) => s.dismissContractPrompt);
@@ -521,9 +549,12 @@ export default function App() {
   const givenCount = useGame((s) =>
     s.custom ? s.cells.filter((c) => c.value > 0).length : 0
   );
-  const { font, toggleTheme, showTimer, showPoodle, hideMarks, lang } = useSettings();
+  const settings = useSettings();
+  const { showGauge, showTimer, showPoodle, hideMarks, lang } = settings;
   // the difficulty is hidden by the setting, or for this game by its own mark (Surprise me: gameStore.ts, ratingHidden)
   const hideRating = useRatingHidden();
+  const devInfo = settings.developerMode && !hideRating && !custom ? info : null;
+  const devRating = useDeveloperRating(devInfo && settings.showDevRating ? devInfo.puzzle : undefined);
   // the player's own setting, apart from a game's own mark (Surprise me)
   const ownHideRating = useSettings((s) => s.hideRating);
   const t = useT();
@@ -580,8 +611,12 @@ export default function App() {
   const [dialog, setDialog] = useState<
     // Learn's two parts: the practice list ('practice', or 'record' to open
     // it at the record) and the guide ('learn')
-    'none' | 'new' | 'advent' | 'practice' | 'record' | 'io' | 'share' | 'shareHint' | 'settings' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
+    'none' | 'new' | 'advent' | 'practice' | 'record' | 'io' | 'share' | 'shareHint' | 'settings' | 'developer' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
   >('none');
+  // A settings change in another tab can disable a panel that is open here.
+  useEffect(() => {
+    if (dialog === 'developer' && !devInfo) setDialog('none');
+  }, [dialog, devInfo]);
   // the Import dialog, opened by a way in (Dialogs.tsx, ImportWay): New's
   // Paste tile says `paste`, and the clipboard is read here, on that very
   // press, since a browser hands it over only while it still counts the
@@ -613,21 +648,19 @@ export default function App() {
   // Theory's Practice tab opens the list there again, so someone reading
   // up on the harder techniques does not scroll back past fifty rows. The
   // menu's Learn opens it at the top, as always
-  const practiceScroll = useRef(0);
-  const [practiceBack, setPracticeBack] = useState<number | undefined>(undefined);
+  const practicePosition = useRef<PracticePosition>();
+  const [practiceBack, setPracticeBack] = useState<PracticePosition>();
   // a technique the guide asked Scan to look for on the board
   const [scanFor, setScanFor] = useState<Tech | null>(null);
   const openLearn = (target: LearnTarget = { tab: 'techniques' }) => {
     setLearnTarget(target);
     setDialog('learn');
   };
-  // footer links are real URLs (crawlable, and they open the static page in
-  // a new tab on a modified click); a plain click opens the in-app dialog
-  const learnLink = (target: LearnTarget) => (e: React.MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    openLearn(target);
-  };
+  useEffect(() => {
+    if (dialog !== 'learn' && dialog !== 'practice' && dialog !== 'record') {
+      practicePosition.current = undefined;
+    }
+  }, [dialog]);
   const restart = useGame((s) => s.restart);
   const [victoryDismissed, setVictoryDismissed] = useState(false);
   const [customError, setCustomError] = useState<string | null>(null);
@@ -648,15 +681,17 @@ export default function App() {
   // and again when the day changes with the page open
   useLayoutEffect(() => applySeason(today), [today]);
   const christmas = lookAvailable(today);
+  const next = nextPreset(settings, christmas);
+  const switchPreset = t('Switch to {preset}', {
+    preset: next === 'Custom' ? t('Custom||a combination of appearance settings') : next
+  });
 
   // before the first paint, so the app never shows a frame in the wrong look;
   // under Match device the look follows the device while the app is open
   const shown = useShownTheme();
   useLayoutEffect(() => applyTheme(shown), [shown]);
 
-  useEffect(() => {
-    document.documentElement.dataset.font = font;
-  }, [font]);
+  useAppearance(christmas, shown);
 
   // boot: a link of the app's own opens first (src/ui/links.ts): #s=
   // carries a full position (entries, marks, colours), /p/<puzzle> and #p=
@@ -706,15 +741,23 @@ export default function App() {
     // today's door of the advent calendar, with its toast (links.ts,
     // startTodaysDoor), when the address named nothing; otherwise, and on
     // any other day, an easy puzzle
-    const fallBack = async (door = false) => {
+    const fallBack = async (home = false) => {
       const empty = () => {
         const now = useGame.getState();
         // (a link whose day's list came once the play had gone opened nothing: a view starts nothing either)
         return !now.info && !now.custom && play.acts();
       };
       if (!empty()) return;
-      if (door && (await startTodaysDoor())) return;
-      if (empty()) await start({ kind: 'level', level: 'Easy' });
+      if (home && (await startTodaysDoor())) return;
+      if (!empty()) return;
+      // Only a plain visit draws an Easy S. A refused link, a
+      // lesson and every later New game keep their normal generator.
+      if (home && !learn && !practice && !window.location.hash) {
+        const { puzzle, score, level } = takeLogoPuzzle('Easy');
+        useGame.getState().startGame(puzzle, score, level);
+      } else {
+        await start({ kind: 'level', level: 'Easy' });
+      }
     };
     const link = readAppLink(window.location);
     if (backForward) {
@@ -844,12 +887,9 @@ export default function App() {
     // this page is a view, which carries the home address, src/main.tsx,
     // until the play comes back)
     if (!booted || !playing) return;
-    const homeTitle = () =>
-      import('../content/home')
-        .then((m) => {
-          document.title = m.HOME[lang].title;
-        })
-        .catch(() => {});
+    // Keep the static search title in the HTML and name an open tab
+    // with the same information as the visible header.
+    document.title = !custom && rating && (!hideRating || won) ? `sudokUI | ${rating.score}` : 'sudokUI';
     if (custom) {
       try {
         window.history.replaceState(entryState(), '', langRoot(lang));
@@ -858,7 +898,6 @@ export default function App() {
         // least the old puzzle's hash goes, so a reload does not reopen it
         window.history.replaceState(entryState(), '', window.location.pathname);
       }
-      homeTitle();
       return;
     }
     if (!info?.puzzle) return;
@@ -870,8 +909,7 @@ export default function App() {
       // hash link still names the puzzle, and the app still reads it
       window.history.replaceState(entryState(), '', `#p=${info.puzzle}`);
     }
-    homeTitle();
-  }, [booted, playing, custom, info?.puzzle, info?.level, info?.score, info?.dailyNo, info?.dailyKey, info?.adventYear, info?.adventDoor, lang, hideRating, won]);
+  }, [booted, playing, custom, info?.puzzle, info?.level, info?.score, info?.dailyNo, info?.dailyKey, info?.adventYear, info?.adventDoor, lang, hideRating, rating?.score, won]);
 
   // a daily result that could not be sent goes on the next open, and when
   // the connection comes back (src/state/dailyStats.ts): from the page that
@@ -932,6 +970,12 @@ export default function App() {
   // toasts fade a few seconds after they can be seen: one that came while
   // the page was hidden waits until it is shown. Each notice is timed from
   // when it came (noticeId), the same words said again too
+  // A last-step jump can be followed by a win before its Undo tip
+  // expires. Retire that board feedback as the result takes focus.
+  // Keep any message about a saved game that was let go.
+  useLayoutEffect(() => {
+    if (won && !useGame.getState().letGo && useGame.getState().notice) clearNotice();
+  }, [won, clearNotice]);
   const gameToast = [notice, letGo].filter(Boolean).join(' ');
   useEffect(() => {
     if (!gameToast || away) return;
@@ -949,7 +993,7 @@ export default function App() {
   // and it comes back after, as the update bar's line did. Said for its
   // time, it is done
   const dialogUp =
-    (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!contractPrompt && !resting);
+    (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!(contractPrompt || pendingAssist) && !resting);
   const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !gameToast && !away && !dialogUp;
   const offlineLine = t('sudokUI is ready to play offline.');
   const toast = gameToast || (offlineUp ? offlineLine : '');
@@ -972,8 +1016,19 @@ export default function App() {
     const box = toastBox.current;
     if (!box) return;
     box.style.bottom = '';
+    box.removeAttribute('data-inline');
     if (!toast || away) return;
-    const place = () => placeToast(box, document.querySelectorAll<HTMLElement>('.numpad .num-btn, .multi-switch.on'));
+    // If the player can see the check, announce the find once without
+    // covering the controls. Keep other notices and the trainer's feedback.
+    const find = !letGo && practiceStanding === 'found' && info?.practiceTech && toast === foundNotice(info.practiceTech);
+    const place = () => {
+      const visible = find && Array.from(document.querySelectorAll('.practice-found')).some((mark) => {
+        const r = mark.getBoundingClientRect();
+        return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
+      });
+      box.toggleAttribute('data-inline', !!visible);
+      if (!visible) placeToast(box, document.querySelectorAll<HTMLElement>('.numpad .num-btn, .multi-switch.on'));
+    };
     place();
     let frame = 0;
     const later = () => {
@@ -990,7 +1045,7 @@ export default function App() {
       window.removeEventListener('scroll', later, { capture: true });
       window.removeEventListener('resize', later);
     };
-  }, [toast, noticeId, away]);
+  }, [toast, noticeId, away, letGo, practiceStanding, info?.practiceTech]);
 
   // hold-modifier temporary modes: Shift = corner, Ctrl/Alt = centre,
   // Shift together with Ctrl/Alt = colour; release returns to the base mode
@@ -1015,7 +1070,7 @@ export default function App() {
   /** the top bar's rating group: how much of the rating it has room for (RatingGauge.tsx) */
   const metaRef = useRef<HTMLDivElement>(null);
   // (a practice's state stands in the bar too, and is longer or shorter as it changes)
-  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, practiceStanding, practiceFinds, hideRating, won, lang]);
+  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, practiceStanding, practiceFinds, hideRating, showGauge, won, lang, !!devInfo]);
 
   /** where a pointer landed on the page's empty space, until it lifts (emptySpace.ts) */
   const pageTap = useRef<Landing | null>(null);
@@ -1243,21 +1298,29 @@ export default function App() {
         case 'ArrowLeft':
         case 'ArrowRight': {
           e.preventDefault();
-          const cur = selection.length ? selection[selection.length - 1] : 40;
+          // A held arrow may repeat before React has painted the last move.
+          const selected = useGame.getState().selection;
+          const cur = selected.length ? selected[selected.length - 1] : 40;
           let r = Math.floor(cur / 9);
           let c = cur % 9;
           if (e.code === 'ArrowUp') r = (r + 8) % 9;
           if (e.code === 'ArrowDown') r = (r + 1) % 9;
           if (e.code === 'ArrowLeft') c = (c + 8) % 9;
           if (e.code === 'ArrowRight') c = (c + 1) % 9;
-          select([r * 9 + c], e.shiftKey || e.metaKey || e.ctrlKey);
+          const next = r * 9 + c;
+          // Keep the cursor last even on a revisit. A set union alone
+          // leaves it stuck at the last *new* cell.
+          const extend = e.shiftKey || e.metaKey || e.ctrlKey;
+          const moved = extend ? [...selected.filter(cell => cell !== next), next] : [next];
+          select(moved, false);
+          setKeySelection(moved);
           break;
         }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [numberKey, erase, wipe, undo, redo, setMode, requestHint, select, selection, togglePause, convertMarks, start]);
+  }, [numberKey, erase, wipe, undo, redo, setMode, requestHint, select, togglePause, convertMarks, start]);
 
   return (
     <>
@@ -1291,7 +1354,7 @@ export default function App() {
       >
         <header className="topbar">
           <div className="brand">
-            {/* the tile is a picture of the name beside it: a screen reader
+            {/* the Split S is decorative: a screen reader
                 hears the name once, "sudokUI", as on the static pages */}
             <span className="brand-mark" aria-hidden="true">{BRAND[1]}</span>
             <h1>
@@ -1316,7 +1379,6 @@ export default function App() {
                 </button>
               ) : rating && (
                 <>
-                  <RatingGauge level={rating.level} score={rating.score} puzzle={info.puzzle} />
                   {/* (the title names the level in full where a narrow phone shortens it) */}
                   <button
                     className="level-chip"
@@ -1334,6 +1396,7 @@ export default function App() {
                   >
                     <span className="rating-word">{t("HoDoKu rating||the puzzle's score, before the number")}{NBSP}</span><strong>{rating.score}</strong> <span className="mini-i">ⓘ</span>
                   </button>
+                  {showGauge && <RatingGauge level={rating.level} score={rating.score} puzzle={info.puzzle} />}
                 </>
               )}
               {info.practiceTech && (
@@ -1347,6 +1410,9 @@ export default function App() {
               {info.practiceTech && !custom && <PracticeState key={info.puzzle} standing={practiceStanding} finds={practiceFinds} className="practice-top" />}
             </div>
           )}
+          {devInfo && (
+            <DeveloperButton rating={devRating} compare={settings.showDevRating} onOpen={() => setDialog('developer')} />
+          )}
           <div className="topbar-right">
             {showTimer && <Timer />}
             {/* a solved game's clock has stopped for good: nothing to pause or resume */}
@@ -1354,56 +1420,52 @@ export default function App() {
               className="icon-btn"
               onClick={togglePause}
               disabled={won}
+              {...controlArt(pauseIcon(paused, won))}
               title={t('Pause (P)')}
               aria-label={t(paused && !won ? 'Resume game' : 'Pause game')}
-            >
-              {pauseIcon(paused, won)}
-            </button>
-            {/* Christmas comes after Forest while the season has it (src/content/season.ts) */}
+            />
             <button
               className="icon-btn theme-btn"
+              {...controlArt('🎨')}
               onClick={() => {
-                toggleTheme(today);
-                // on a door in the Christmas look the press shows nothing: the toast says why
+                settings.choosePreset(next, today);
                 tellDoorLook();
               }}
-              title={christmas ? t('Cycle theme: dark → daylight → rosé → forest → Christmas') : t('Cycle theme: dark → daylight → rosé → forest')}
-              aria-label={t(
-                shown === 'dark'
-                  ? 'Switch to daylight theme'
-                  : shown === 'light'
-                    ? 'Switch to rosé theme'
-                    : shown === 'rose'
-                      ? 'Switch to forest theme'
-                      : shown === 'forest' && christmas
-                        ? 'Switch to Christmas theme'
-                        : 'Switch to dark theme'
-              )}
-            >
-              {themeIcon(shown, christmas)}
-            </button>
+              title={switchPreset}
+              aria-label={switchPreset}
+            />
             <button
               className="icon-btn"
               onClick={() => setDialog('info')}
+              {...controlArt('ⓘ')}
               title={t('How to play, modes & shortcuts')}
               aria-label={t('How to play, modes and shortcuts')}
-            >
-              ⓘ
-            </button>
+            />
             <button
               className="icon-btn gear"
               onClick={() => setDialog('settings')}
+              {...controlArt('⚙')}
               title={t('Settings')}
               aria-label={t('Settings')}
-            >
-              ⚙
-            </button>
+            />
           </div>
         </header>
 
-        <main className="layout">
+        <main
+          className="layout"
+          onTouchEnd={(e) => {
+            // Pointerup can solve the board before the browser synthesizes
+            // its click. That click can land on a brand new result button
+            // (including Share). Cancel only the finishing touch, whether
+            // a digit key or a cell with a digit armed. The result dialog
+            // sits outside main, so its own first tap works immediately.
+            if (e.cancelable && useGame.getState().won && e.target instanceof Element && e.target.closest('.num-btn, svg.board')) {
+              e.preventDefault();
+            }
+          }}
+        >
           <div className="board-col">
-            <Grid />
+            <Grid cursor={selection === keySelection && selection.length > 1 ? selection[selection.length - 1] : undefined} />
             <SetTracker />
             {/* "Hide marks" is on: said under the board, so a board without
                 a mark is never a puzzle to the player. It takes no room
@@ -1416,7 +1478,7 @@ export default function App() {
               </p>
             )}
             {/* while paused, Nutella moves onto the pause card instead */}
-            {showPoodle && (!paused || won) && <Poodle />}
+            {showPoodle && <Poodle paused={paused && !won} />}
           </div>
           {/* behind the pause card the controls rest: dimmed, and inert, so
               Tab and a screen reader reach only the notes and the menu row
@@ -1430,7 +1492,7 @@ export default function App() {
             <div className="side-main" ref={sideMain}>
               <div className="menu-row">
                 <button onClick={() => setDialog('new')}>
-                  <span className="menu-icon">▦</span>{t('New')}
+                  <span className="menu-icon" {...controlArt('▦')} />{t('New')}
                 </button>
                 <button
                   className={info?.practiceTech ? 'active' : ''}
@@ -1440,10 +1502,10 @@ export default function App() {
                   }}
                   title={t('Practice and the theory of every technique')}
                 >
-                  <span className="menu-icon">🎓</span>{t('Learn')}
+                  <span className="menu-icon" {...controlArt('🎓')} />{t('Learn')}
                 </button>
                 <button onClick={() => openImport()}>
-                  <span className="menu-icon">⇅</span>{t('Import')}
+                  <span className="menu-icon" {...controlArt('⇅')} />{t('Import')}
                 </button>
                 {/* a puzzle being typed in has no link yet: the tap says so */}
                 <button
@@ -1454,10 +1516,10 @@ export default function App() {
                       : setDialog('share')
                   }
                 >
-                  <span className="menu-icon">🔗</span>{t('Share')}
+                  <span className="menu-icon" {...controlArt('🔗')} />{t('Share')}
                 </button>
                 <button onClick={() => setDialog('restart')} title={custom ? t('Clear the board') : t('Reset this puzzle and the timer')}>
-                  <span className="menu-icon">↺</span>{t('Restart')}
+                  <span className="menu-icon" {...controlArt('↺')} />{t('Restart')}
                 </button>
               </div>
               <Controls
@@ -1511,6 +1573,7 @@ export default function App() {
                   })}
                 </span>
                 <PracticeState key={info.puzzle} standing={practiceStanding} finds={practiceFinds} />
+                <PracticeCoach ready={!!info.opening && !!practiceTarget} hidden={practiceStanding !== 'goal' || !!chain} />
                 <div className="practice-actions">
                   {practiceTarget && buildable(practiceTarget) && (
                     <button
@@ -1522,8 +1585,13 @@ export default function App() {
                       {t('Build it yourself')}
                     </button>
                   )}
-                  <button className={practiceStanding === 'goal' ? 'quiet' : undefined} onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}>
-                    {t('Next puzzle (N)')}
+                  <button
+                    className={practiceStanding === 'goal' ? 'quiet' : undefined}
+                    aria-label={t('Next puzzle (N)')}
+                    onClick={() => start({ kind: 'tech', tech: info.practiceTech! })}
+                  >
+                    <span className="practice-next">{t('Next puzzle (N)')}</span>
+                    <span className="practice-next-short">{t('Next||another practice puzzle')}</span>
                   </button>
                 </div>
               </div>
@@ -1636,59 +1704,7 @@ export default function App() {
               </div>
             )}
             <footer className="app-footer" inert={resting ? '' : undefined}>
-              {/* until 1 March 2027, in a browser tab on Android only (src/ui/testersNote.tsx) */}
-              <TestersNote />
-              {/* the static pages exist in every language: /learn/, /nb/learn/, /es/learn/ */}
-              {/* the links go in pairs: a line too narrow for all of them
-                  takes a pair a line, with no dot left at a line's end
-                  (styles.css, .footer-pair) */}
-              <nav className="footer-learn" aria-label={t('Learn sudoku')}>
-                <span className="footer-pair">
-                  <span>{t('Learn:')} </span>
-                  <a href={`${langRoot(t.lang)}learn/`} onClick={learnLink({ tab: 'techniques' })}>
-                    {t('Techniques')}
-                  </a>
-                  <span aria-hidden="true"> · </span>
-                  <a href={`${langRoot(t.lang)}learn/intuition/`} onClick={learnLink({ tab: 'intuition' })}>
-                    {t('Intuition')}
-                  </a>
-                </span>
-                <span className="footer-sep" aria-hidden="true"> · </span>
-                <span className="footer-pair">
-                  <a href={`${langRoot(t.lang)}learn/glossary/`} onClick={learnLink({ tab: 'glossary' })}>
-                    {t('Glossary')}
-                  </a>
-                  <span aria-hidden="true"> · </span>
-                  <a href={`${langRoot(t.lang)}${RATING_URL.slice(1)}`} onClick={learnLink({ tab: 'rating' })}>
-                    {t('HoDoKu rating')}
-                  </a>
-                </span>
-              </nav>
-              <span className="footer-pair">
-                <a href="https://github.com/AImenes/sudokUI" target="_blank" rel="noreferrer">
-                  {t('Open source on GitHub')}
-                </a>
-                <span aria-hidden="true"> · </span>
-                <button className="link-button" onClick={() => setReport({ kind: 'problem' })}>
-                  {t('Send feedback')}
-                </button>
-              </span>
-              <span className="footer-sep" aria-hidden="true"> · </span>
-              <span className="footer-pair">
-                {/* what the app sends, exactly: a static page in the app's language */}
-                <a href={`${langRoot(t.lang)}${PRIVACY_URL.slice(1)}`}>{t('Privacy')}</a>
-                <span aria-hidden="true"> · </span>
-                {/* what sudokUI is for: a static page for search engines, the same words as a dialog here */}
-                <a
-                  href={`${langRoot(t.lang)}${WHY_URL.slice(1)}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setDialog('why');
-                  }}
-                >
-                  {WHY[t.lang].name}
-                </a>
-              </span>
+              <BuildLinks />
               <span className="dedication">{t('for thth ♥')}</span>
             </footer>
           </aside>
@@ -1716,8 +1732,8 @@ export default function App() {
             secret={!!info?.secret && !won && !ownHideRating}
             onAdvent={() => setDialog('advent')}
             onImport={openImport}
-            // Aim for a rating: the puzzle it found, or the closest the player took, an ordinary game
-            onAimed={(entry) => {
+            // An S puzzle or a rating search result starts an ordinary game.
+            onFound={(entry) => {
               setDialog('none');
               startFound(entry);
             }}
@@ -1747,8 +1763,8 @@ export default function App() {
           <PracticeDialog
             at={dialog === 'record' ? 'record' : practiceBack}
             onClose={() => setDialog('none')}
-            onLearn={(target, scrollTop) => {
-              practiceScroll.current = scrollTop;
+            onLearn={(target, position) => {
+              practicePosition.current = position;
               openLearn(target);
             }}
             onPractice={(tech) => {
@@ -1768,7 +1784,7 @@ export default function App() {
               }}
               hub={{
                 onPractice: () => {
-                  setPracticeBack(practiceScroll.current);
+                  setPracticeBack(practicePosition.current);
                   setDialog('practice');
                 }
               }}
@@ -1808,7 +1824,19 @@ export default function App() {
             }}
           />
         )}
-        {dialog === 'settings' && <SettingsDialog onClose={() => setDialog('none')} />}
+        {dialog === 'developer' && devInfo && (
+          <DeveloperDialog info={devInfo} rating={devRating} compare={settings.showDevRating} onClose={() => setDialog('none')} />
+        )}
+        {dialog === 'settings' && (
+          <SettingsDialog
+            onClose={() => setDialog('none')}
+            onWhy={() => setDialog('why')}
+            onFeedback={() => {
+              setDialog('none');
+              setReport({ kind: 'problem' });
+            }}
+          />
+        )}
         {dialog === 'info' && (
           <InfoDialog
             onClose={() => setDialog('none')}
@@ -1830,7 +1858,7 @@ export default function App() {
         )}
         {report && <ReportDialog kind={report.kind} hint={report.hint} onClose={() => setReport(null)} />}
         {dialog === 'restart' && (
-          <Modal title={custom ? t('Clear the board?') : t('Restart puzzle?')} onClose={() => setDialog('none')}>
+          <Modal icon="↺" className="restart-dialog" title={custom ? t('Clear the board?') : t('Restart puzzle?')} onClose={() => setDialog('none')}>
             <p className="dialog-note">
               {custom
                 ? t('Every digit on the board is cleared.')
@@ -1907,7 +1935,7 @@ export default function App() {
             what came then is said when it is shown. Its words are drawn
             anew with each notice (keyed by noticeId), so the same words
             said again (Back to it pressed twice) are heard again */}
-        <div ref={toastBox} className={toast && !away ? 'toast' : 'toast-idle'} role="status" aria-live="polite">
+        <div ref={toastBox} className={toast && !away ? 'toast' : 'toast-idle'} data-offline={offlineUp || undefined} role="status" aria-live="polite">
           {toast && !away && (
             <React.Fragment key={gameToast ? noticeId : 'offline'}>
               {/* a notice and the let-go line are two sentences, each

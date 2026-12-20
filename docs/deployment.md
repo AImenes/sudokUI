@@ -264,11 +264,19 @@ with [`0002_daily_steps.sql`](../migrations/0002_daily_steps.sql) (the
 times rounded to their 15-second steps) and
 [`0003_game_days.sql`](../migrations/0003_game_days.sql) (each closed
 day's games kept for `/admin`, past Analytics Engine's three months; the
-Worker makes this one itself too, `worker/gameDays.ts`):
+Worker makes this one itself too, `worker/gameDays.ts`). For 2.0.0, apply
+[`0004_daily_snapshot.sql`](../migrations/0004_daily_snapshot.sql) **before
+pushing to main**. It adds the table that stores the public Daily and
+Advent time estimates. Check the pending list from the release checkout
+first. On an up-to-date 1.2.1 database only 0004 should be pending. If
+older migrations are listed, review [the database guide](connect-the-database.md)
+before applying them.
 
 ```bash
 npx wrangler login
+npx wrangler d1 migrations list sudokui-db --remote
 npx wrangler d1 migrations apply sudokui-db --remote
+npx wrangler d1 migrations list sudokui-db --remote
 ```
 
 Until that has run, the Worker answers the daily's API with 503, the win
@@ -281,8 +289,10 @@ npx wrangler d1 execute sudokui-db --remote --command "SELECT puzzle_no, SUM(n) 
 
 Budget rules the code keeps ([online-goals.md](online-goals.md)): every
 query is on a primary key, a day's histogram is at most 481 rows (15-second
-buckets, two hours and up together), statistics are edge-cached a minute,
-and a result costs two writes in one batch. Watch `rows_written` in the D1
+buckets, two hours and up together), statistics are edge-cached a minute (a
+count and a rounded typical time only, read from the one-row `daily_snapshot`),
+and a result costs two writes in one batch (the snapshot, one row, is
+written again only at each tenth time more). Watch `rows_written` in the D1
 metrics; past the free cap the routes answer 503 until midnight UTC and
 the app keeps playing.
 

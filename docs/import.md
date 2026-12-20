@@ -21,9 +21,10 @@ paste puzzles often).
 | The doors | The four tiles of the menu's "Your own puzzle", the same component (`OwnDoors`): Paste, Photo or file, Camera, Type it in |
 | Text or link | The box; under it one place of one height that says what the box holds; under that Load puzzle, the one filled button |
 
-There are two parts, 24 px apart. The doors stand under the dialog's own
-title; the second part has the menu's heading row, which is the box's
-label.
+The title has 22 px of space above the four buttons. The text field
+section follows the buttons after 16 px, or 10 px on a short phone.
+The rating gauge sits alongside the preview, with the export controls
+on a separate row. Space for the result is reserved before typing.
 
 ### The doors
 
@@ -64,7 +65,7 @@ clipboard, the player or the browser said no, or the clipboard holds no
 text), the caret goes into the box and one line says so, true in all
 three cases, until the box changes:
 
-- **The box is empty:** its own line, in place of the example puzzle,
+- **The box is empty:** its own line, in place of the instructions,
   says "Nothing came from the clipboard. Paste here".
 - **The box holds text,** which hides that line: what it holds is
   selected, so the paste by hand replaces what the button would have
@@ -117,8 +118,8 @@ name: "81 characters", "Pencil-mark grid", "sudokUI link", "Another
 site's link". They are labels, not buttons (no fill, the label's size,
 the quiet ink, 24 px high): a chip that showed an example when pressed
 would have had none to show for another site's link, since the app names
-no other puzzle site. So the examples stay as words: the box shows an
-example puzzle while it is empty, and the line under the chips says "Dots
+no other puzzle site. The empty field describes what the player can do with a puzzle.
+The line under the chips says "Dots
 or zeros for empty cells. A grid comes with its candidates". The chips'
 two columns are as wide as their names need and share what is left, so
 they reach both edges and stand under each other in every language.
@@ -319,3 +320,13 @@ The menu row's icon for Import is unchanged ([Open](#open)).
   "bring in" more plainly, but the one at hand is an emoji whose drawing
   differs from phone to phone, and the row's other plain glyphs are not
   emoji: not plainly clearer, so it stays.
+
+
+## Checking a puzzle from Learn
+
+Learn’s HoDoKu rating page also opens the local rating preview. This route
+has no Load action. Closing it returns to the rating explanation. Only the Import route counts a revealed rating. Learn uses the rating already on the
+board for the current game's picture. Both pictures use the same footer
+choice, shared with Import and Share. Hidden and surprise games omit the
+checker and the current rating. The general HoDoKu explanation remains
+available.

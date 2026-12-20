@@ -19,6 +19,7 @@
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { logo } from './brandArt';
 import { chromium } from '@playwright/test';
 import advent from '../src/content/advent.json';
 import type { AdventDoor } from '../src/content/advent';
@@ -29,11 +30,11 @@ import type { Lang } from '../src/state/settings';
 
 /** the card's words per language: the calendar's name on one or two lines, and two lines under the year */
 const WORDS: Record<Lang, { title: string[]; lines: [string, string] }> = {
-  en: { title: ['Sudoku advent', 'calendar'], lines: ['A door a day, 1 to 24 December,', 'a little harder each day. Free.'] },
-  nb: { title: ['Sudoku-', 'julekalender'], lines: ['Én luke hver dag, 1. til 24. desember,', 'litt vanskeligere for hver dag. Gratis.'] },
-  es: { title: ['Calendario de', 'adviento de sudoku'], lines: ['Una casilla al día, del 1 al 24 de diciembre,', 'un poco más difícil cada día. Gratis.'] },
-  de: { title: ['Sudoku-', 'Adventskalender'], lines: ['Ein Türchen pro Tag, 1. bis 24. Dezember,', 'jeden Tag etwas schwerer. Kostenlos.'] },
-  fr: { title: ['Calendrier de l’Avent', 'du sudoku'], lines: ['Une porte par jour, du 1er au 24 décembre,', 'un peu plus difficile chaque jour. Gratuit.'] }
+  en: { title: ['Sudoku advent', 'calendar'], lines: ['A door a day, 1 to 24 December.', 'Free to play, no account needed.'] },
+  nb: { title: ['Sudoku-', 'julekalender'], lines: ['Én luke hver dag, 1. til 24. desember.', 'Gratis, uten konto.'] },
+  es: { title: ['Calendario de', 'adviento de sudoku'], lines: ['Una casilla al día, del 1 al 24 de diciembre.', 'Gratis y sin cuenta.'] },
+  de: { title: ['Sudoku-', 'Adventskalender'], lines: ['Ein Türchen pro Tag, 1. bis 24. Dezember.', 'Kostenlos und ohne Konto.'] },
+  fr: { title: ['Calendrier de l’Avent', 'du sudoku'], lines: ['Une porte par jour, du 1er au 24 décembre.', 'Gratuit, sans inscription.'] }
 };
 
 /** the doors' places on the card, out of order as on a paper calendar: six a row, four rows */
@@ -72,31 +73,9 @@ function card(lang: Lang, year: number): string {
     .join('\n  ');
   const below = 232 + (words.title.length - 1) * 66;
   return `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0f261d"/>
-      <stop offset="1" stop-color="#173d2e"/>
-    </linearGradient>
-    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7c8cf8"/>
-      <stop offset="1" stop-color="#a06ef5"/>
-    </linearGradient>
-    <pattern id="ribbon" width="48" height="10" patternUnits="userSpaceOnUse">
-      <rect width="18" height="10" fill="#e06b78"/>
-      <rect x="18" width="6" height="10" fill="#e7c26a"/>
-      <rect x="24" width="18" height="10" fill="#2f7a5a"/>
-      <rect x="42" width="6" height="10" fill="#e7c26a"/>
-    </pattern>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect width="1200" height="10" fill="url(#ribbon)"/>
+  <rect width="1200" height="630" fill="#172d26"/>
   ${snow}
-
-  <g transform="translate(90,120)">
-    <rect x="0" y="-48" width="64" height="64" rx="15" fill="url(#mark)"/>
-    <text x="32" y="-4" font-family="${FONT}" font-size="30" font-weight="800" fill="#ffffff" text-anchor="middle">UI</text>
-    <text x="80" y="-2" font-family="${FONT}" font-size="46" font-weight="800" fill="#f3efe2">sudok<tspan fill="#a99cf9">UI</tspan></text>
-  </g>
+  ${logo(90, 72, 246, '#f3efe2')}
   ${title}
   <text x="90" y="${below + 96}" font-family="${FONT}" font-size="92" font-weight="800" fill="#f3d27a">${year}</text>
   <text x="90" y="${below + 156}" font-family="${FONT}" font-size="26" fill="#cfe0d6">${esc(words.lines[0])}</text>

@@ -55,7 +55,7 @@ export const TIPS: Tip[] = [
   { text: msg("Settings can hide the difficulty until the puzzle is solved") },
   { text: msg("Settings has several looks to choose from") },
   { text: msg("Auto candidates keeps every pencil mark up to date (it counts as help)") },
-  { text: msg("Fill candidates writes every pencil mark in one go (it counts as help)") },
+  { text: msg("Fill once writes every pencil mark in one go (it counts as help)") },
   { text: msg("Swap turns corner marks into centre marks, and back") },
   { text: msg("Colour mode paints cells: handy for following a chain by hand") },
   { text: msg("Import opens a puzzle you paste in as text") },

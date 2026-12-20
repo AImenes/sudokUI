@@ -24,6 +24,10 @@ the focus on the heading's button, so a keyboard and a screen reader go
 on from there. A chip only opens: the chip of an open part goes to it and
 leaves it open.
 
+From 700 px wide, the shortcuts form two rows of four. Their line
+drawings are the same as those on the topic headings. Narrower screens
+keep the labels alone and let them wrap according to the language.
+
 Measured, with the system's typeface and with the wider one the CI
 runner has (`tests/e2e/ci-fonts.conf`):
 
@@ -58,7 +62,7 @@ button is found by its place:
 | Entry modes, over the number keys | Digit, Corner, Centre, Colour; Multi |
 | Number keys | Number keys: a key, and one with the all-placed dot |
 | Under the number keys | Undo, Redo, Erase, Swap, Hide marks |
-| The Assist box ("everything in this box counts as help") | Hint, Check, Steps, Scan, Chain, Auto candidates, Fill candidates, each marked "counts as help" |
+| The Assist box ("everything in this box counts as help") | Check, Hint, Scan, Steps, Chain, Auto candidates, Fill once, each marked "counts as help" |
 | The last row, under the Assist box | New, Learn, Import, Share, Restart |
 
 The legend follows the screen it is opened over, by the stylesheet's own
