@@ -13,6 +13,8 @@ import { GLOSSARY, GLOSSARY_GROUPS } from '../src/content/glossary';
 import { INTUITION_SECTIONS, INTUITION } from '../src/content/intuition';
 import { KIN } from '../src/content/kin';
 import { LANDING_PAGES } from '../src/content/landing';
+import { ADVENT_PAGE } from '../src/content/adventPage';
+import { PUBLIC_FROM } from '../src/content/dailies';
 import { linkGlossary } from '../src/content/glossaryLinks';
 import nb from '../src/content/locales/nb';
 import es from '../src/content/locales/es';
@@ -58,6 +60,27 @@ function faithful(english: string, text: string, where: string) {
   expect(numbers(text, false), `${where}: numbers`).toBe(numbers(english, true));
   expect(/\br\d+c\d+\b/.test(text), `${where}: cell names`).toBe(/\br\d+c\d+\b/.test(english));
 }
+
+it('describes the same public summary on Daily and Advent pages as on the finish screen', () => {
+  const terms = {
+    en: ['typical time', /median|faster than|where it stands/],
+    nb: ['typisk tid', /mediantid|raskere enn|hvor den står/],
+    es: ['tiempo típico', /mediana|has superado|qué lugar ocupa/],
+    de: ['typische Zeit', /Median|langsamer waren|wo sie unter/],
+    fr: ['temps habituel', /médiane|vous avez devancés|où il se situe/]
+  } as const;
+  for (const [lang, locale] of Object.entries({ en: EN, nb, es, de, fr })) {
+    const [typical, obsolete] = terms[lang as keyof typeof terms];
+    const daily = locale.landings['/daily-sudoku/'].sections.flatMap(s => s.paragraphs);
+    const advent = ADVENT_PAGE[lang as keyof typeof ADVENT_PAGE].how;
+    for (const paragraphs of [daily, advent]) {
+      const text = paragraphs.join(' ');
+      expect(text, lang).toContain(typical);
+      expect(text, lang).toContain(String(PUBLIC_FROM));
+      expect(text, lang).not.toMatch(obsolete);
+    }
+  }
+});
 
 describe('glossary links in Norwegian and Spanish', () => {
   const linkedIn = (text: string, lang: 'nb' | 'es', loc: LearnLocale) =>

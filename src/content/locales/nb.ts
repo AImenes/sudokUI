@@ -720,7 +720,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "HoDoKus eget tall",
-        "text": "sudokUI bruker løseren fra HoDoKu 2.2 til å vurdere oppgavene. En naken singel koster 4 poeng, en X-Wing 140 og en Forcing Net 700. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme poengsum og samme løsningsvei."
+        "text": "sudokUI bruker løseren fra HoDoKu 2.2 til å vurdere oppgavene. En naken singel koster 4 poeng, en X-Wing 140 og en Forcing Net 700. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme vanskelighetsgrad og samme løsningsvei."
       },
       {
         "title": "Ikke stien hintene går",
@@ -728,7 +728,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "En egen vanskelighetsgrad, senere",
-        "text": "sudokUI skal få en vanskelighetsgrad av sin egen, regnet ut fra hvor lang tid spillere bruker på oppgavene, med HoDoKus poengsum som én av faktorene. Til da er HoDoKu-vanskelighetsgraden standarden, en du kan sjekke i HoDoKu selv."
+        "text": "sudokUI skal få en vanskelighetsgrad av sin egen, regnet ut fra hvor lang tid spillere bruker på oppgavene, med HoDoKu-vanskelighetsgraden som én av faktorene. Til da er HoDoKu-vanskelighetsgraden standarden, en du kan sjekke i HoDoKu selv."
       },
       {
         "title": "HoDoKus fem nivåer",
@@ -807,7 +807,7 @@ const nb: LearnLocale = {
         {
           "heading": "Slik virker det",
           "paragraphs": [
-            "Det publiseres én oppgave for hver dag, det samme brettet for alle, uten noen konto. En ny åpner ved midnatt, din lokale tid. Når du er ferdig, kan du sende inn tiden din og se hvordan du ligger an mot alle andre som har spilt den: hvor mange som løste den, mediantiden, og hvor stor andel du var raskere enn."
+            "En ny oppgave åpner ved midnatt der du er. Løser du den uten hjelp, kan du sende inn tiden din. Resultatene viser antall innsendte tider uten hjelp. Etter 10 innsendte tider vises også en avrundet, typisk tid. Den oppdateres når det har kommet inn 10 nye tider."
           ]
         },
         {
@@ -820,7 +820,7 @@ const nb: LearnLocale = {
           "heading": "Et rettferdig kappløp",
           "paragraphs": [
             "Dagens oppgave starter med autokandidater slått av for alle. Fullfør uten noe fra Hjelp-boksen, som hint, sjekk eller autokandidater, så teller resultatet som løst uten hjelp.",
-            "Når du er ferdig, åpner knappen «Utfordre en venn» delingsmenyen på mobilen eller nettbrettet med en melding med tiden din og en lenke til dagens oppgave; på en datamaskin, eller der det ikke finnes noen delingsmeny, kopieres meldingen så du kan lime den inn."
+            "Når tiden teller, kan du velge «Utfordre en venn» for å dele tiden og en lenke til oppgaven. Hvis enheten mangler en delingsmeny, kopierer appen meldingen. Når tiden ikke teller, kan du velge «Del oppgaven» for å dele den uten tid."
           ]
         }
       ],
@@ -878,20 +878,20 @@ const nb: LearnLocale = {
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "Sudoku vurdert som i HoDoKu, rett i nettleseren | sudokUI",
-      "description": "sudokUI gir hver sudoku HoDoKus egen vanskelighetsgrad, fra en kopi av HoDoKus løser, i alle nettlesere: mobil, nettbrett, Mac og PC. Virker uten nett.",
+      "description": "Sjekk vanskelighetsgraden til en sudoku i nettleseren med reglene fra HoDoKu. Bruk sudokUI på mobil, nettbrett, Mac eller PC, også uten nett.",
       "h1": "HoDoKu-kompatibel vanskelighetsgrad, i nettleseren",
-      "lead": "sudokUI vurderer sudoku nøyaktig slik HoDoKu gjør, uten at du må installere noe. Den kjører i alle nettlesere, på mobil, nettbrett eller datamaskin, og virker videre uten nett.",
+      "lead": "sudokUI bruker reglene til HoDoKu for å beregne vanskelighetsgraden i nettleseren. Spill på mobil, nettbrett eller datamaskin uten å installere noe. Når appen er lastet inn, virker den også uten nett.",
       "sections": [
         {
           "heading": "Hva HoDoKu er",
           "paragraphs": [
-            "HoDoKu er et gratis program av Bernhard Hobiger for å lage, løse, øve på og analysere sudoku, skrevet i Java og utgitt under GPLv3. Katalogen over teknikker og poengene i HoDoKu ble en vanlig referanse for å vurdere hvor vanskelig en sudoku er. Den siste utgaven, versjon 2.2, er fra 2012."
+            "HoDoKu er et gratis program av Bernhard Hobiger for å lage, løse, øve på og analysere sudoku, skrevet i Java og utgitt under GPLv3. Katalogen over teknikker og poengene i HoDoKu ble en vanlig referanse for å vurdere hvor vanskelig en sudoku er. Bernhard Hobiger ga ut versjon 2.2 i 2012."
           ]
         },
         {
           "heading": "Hva sudokUI har felles med HoDoKu",
           "paragraphs": [
-            "sudokUI følger teknikkrekkefølgen og poengreglene i HoDoKu 2.2. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme poengsum og samme løsningsvei.",
+            "sudokUI følger teknikkrekkefølgen og poengreglene i HoDoKu 2.2. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme vanskelighetsgrad og samme løsningsvei.",
             "De fem nivåene er også HoDoKus, med HoDoKus grenser: Lett (800), Middels (1000), Vanskelig (1600), Urettferdig (1800) og Ekstrem uten grense. En oppgaves nivå er det høyeste nivået blant teknikkene i løsningsstien, hevet så lenge HoDoKu-vanskelighetsgraden er over grensen, som i HoDoKu."
           ]
         },
@@ -900,14 +900,14 @@ const nb: LearnLocale = {
           "paragraphs": [
             "sudokUI er et uavhengig prosjekt og har ingen tilknytning til HoDoKu.",
             "Til hint, Steg og øving bruker sudokUI en løser av sin egen. Den legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, og den utelater noen av HoDoKus, som mutantfisk og Kraken-fisk. Stien hintene går, kan derfor avvike fra HoDoKus, og poengene for stegene summerer seg ikke alltid til vanskelighetsgraden.",
-            "sudokUI skal få en vanskelighetsgrad av sin egen, regnet ut fra hvor lang tid spillere bruker på oppgavene, med HoDoKus poengsum som én av faktorene. HoDoKu-vanskelighetsgraden blir værende: den er standarden alle kan sjekke i HoDoKu selv.",
+            "sudokUI skal få en vanskelighetsgrad av sin egen, regnet ut fra hvor lang tid spillere bruker på oppgavene, med HoDoKu-vanskelighetsgraden som én av faktorene. HoDoKu-vanskelighetsgraden blir værende: den er standarden alle kan sjekke i HoDoKu selv.",
             "Nytt spill har også to smalere valg som HoDoKu ikke har: Nybegynner, oppgavene på Lett med vanskelighetsgrad 400 eller lavere, og Mareritt, oppgavene på Ekstrem med vanskelighetsgrad over 3000. En oppgaves nivå er alltid ett av HoDoKus fem."
           ]
         },
         {
           "heading": "Samme oppgave i begge",
           "paragraphs": [
-            "En oppgave skrevet som 81 tegn virker i begge programmene og får samme vanskelighetsgrad i begge, så lenge den er skrevet samme vei: HoDoKu leter rute for rute, så en oppgave som er snudd eller har byttet om tallene, kan få en annen vanskelighetsgrad, også i HoDoKu. Lim den inn i Importer-dialogen i sudokUI for å se vanskelighetsgraden, løsningsstien til sudokUI og alle teknikker som kan brukes i en hvilken som helst stilling."
+            "Lim inn de samme 81 tegnene i begge programmene for å sammenligne vanskelighetsgraden. HoDoKu søker rute for rute, så å snu brettet eller bytte om tall kan endre vanskelighetsgraden. I sudokUI limer du inn oppgaven under «Importer» og velger «Vis vanskelighetsgrad». Last inn oppgaven for å se løsningsveien i «Steg» eller hvilke teknikker du kan bruke nå i «Skann»."
           ]
         }
       ],
@@ -2105,7 +2105,7 @@ const nb: LearnLocale = {
     "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Sjekk gratis hvor vanskelig en sudoku er: lim den inn og se nivået, fra Lett til Ekstrem, og HoDoKu-vanskelighetsgraden, og lagre måleren som bilde.",
     "Sudoku difficulty rating": "Vanskelighetsgrad i sudoku",
     "Sudoku difficulty checker": "Sjekk vanskelighetsgraden til en sudoku",
-    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Se nivå og HoDoKu-poeng. Lagre måleren eller spill oppgaven.",
+    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Se nivå og HoDoKu-vanskelighetsgrad. Lagre måleren eller spill oppgaven.",
     "Paste a puzzle or link": "Lim inn en oppgave eller lenke",
     "Input formats": "Formater",
     "Rate your own sudoku": "Vurder din egen sudoku",
@@ -2126,7 +2126,7 @@ const nb: LearnLocale = {
     "Total score": "HoDoKu-vanskelighetsgrad",
     "Typical techniques": "Typiske teknikker",
     "Score of every technique": "Poeng for hver teknikk",
-    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Poengene som legges til en oppgaves HoDoKu-vanskelighetsgrad hver gang løseren trenger teknikken, og hvor mange av oppgavene sudokUI lager som trenger den minst én gang (målt på {sample} oppgaver).",
+    "HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.": "HoDoKu legger til disse poengene hver gang en teknikk brukes. En strek betyr at teknikken ikke inngår i HoDoKus standardberegning av vanskelighetsgrad. Hyppigheten er målt på sudokUIs egne løsningsveier for {sample} genererte oppgaver.",
     "Technique": "Teknikk",
     "Class": "Klasse",
     "Score": "Poeng",

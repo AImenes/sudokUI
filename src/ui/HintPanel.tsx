@@ -400,6 +400,7 @@ export function HintPanel({
   const info = TECHS[hint.tech];
   const name = t.tech(hint.tech);
   const level = t.level(info.level);
+  const score = hodokuPrice(hint.tech) ?? info.score;
   const needed = neededIn(t, hint.tech);
   const frames = walkFrames(hint);
   const walking = stage === 'walk';
@@ -460,10 +461,10 @@ export function HintPanel({
             // for it (a Cell Forcing Chain is its Forcing Chain, 500)
             enginesOf(hint.tech) !== 'both'
               ? t("{level}-class technique of sudokUI's own. HoDoKu's rating does not use it; its cost of {score} is sudokUI's choice", { level, score: info.score })
-              : t("{level}-class technique. Each use adds {score} to a puzzle's HoDoKu rating", { level, score: hodokuPrice(hint.tech) ?? info.score })
+              : t("{level}-class technique. Each use adds {score} to a puzzle's HoDoKu rating", { level, score })
           }
         >
-          {t('{level} · cost {score}', { level, score: info.score })}
+          {t('{level} · cost {score}', { level, score })}
         </span>
       </div>
       {stage === 'tech' ? (

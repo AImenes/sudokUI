@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import indexHtml from '../index.html?raw';
 import { renderHome } from '../src/content/home';
 import { TECHS, ALL_TECHS, PRACTICE_TECHS, Tech } from '../src/engine/ratings';
+import { hodokuPrice } from '../src/engine/published';
 import { TECH_DOCS } from '../src/content/techniqueDocs';
 import { GLOSSARY, GLOSSARY_GROUPS } from '../src/content/glossary';
 import { CATEGORY_NOTES, techStatus } from '../src/content/categories';
@@ -263,7 +264,8 @@ describe('static pages', () => {
   const pages = buildLearnPages();
   const urls = new Set(pages.map((p) => p.url));
   const byUrl = new Map(pages.map((p) => [p.url, p]));
-  /** the app itself in a language: /, /nb/, /es/ */
+  const anchors = new Map(pages.map((p) => [p.url, [...p.html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])]));
+  /** the app itself in a language */
   const home = (lang: string) => (lang === 'en' ? '/' : `/${lang}/`);
 
   it('builds one page per technique plus the hubs and landing pages, in every language', () => {
@@ -446,8 +448,15 @@ describe('static pages', () => {
         if (HOME_URLS.includes(target) || /\.(svg|png|xml)$/.test(target)) continue;
         expect(urls.has(target), `${url} links to missing ${target}`).toBe(true);
       }
+      // A link to a definition or section should land on exactly one element.
+      const ids = anchors.get(url)!;
+      expect(new Set(ids).size, url).toBe(ids.length);
+      for (const [, path, id] of html.matchAll(/href="([^"#]*)#([^"]+)"/g)) {
+        const target = anchors.get(path || url);
+        if (target) expect(target, `${url} -> ${path}#${id}`).toContain(id);
+      }
       // deep links into the app name real techniques
-      for (const m of html.matchAll(/href="(?:\/nb|\/es)?\/#(practice|learn)=([A-Z0-9_]+)"/g)) {
+      for (const m of html.matchAll(/href="(?:\/(?:nb|es|de|fr))?\/#(practice|learn)=([A-Z0-9_]+)"/g)) {
         expect(m[2] in TECHS, m[2]).toBe(true);
         if (m[1] === 'practice') expect(PRACTICE_TECHS).toContain(m[2] as Tech);
       }
@@ -492,12 +501,33 @@ describe('static pages', () => {
     }
   });
 
-  it('anchors every glossary link on the glossary page', () => {
-    const glossary = pages.find((p) => p.url === '/learn/glossary/')!.html;
-    const ids = new Set([...glossary.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
-    for (const page of pages) {
-      for (const m of page.html.matchAll(/href="(?:\/(?:nb|es|de|fr))?\/learn\/glossary\/#([^"]+)"/g)) {
-        expect(ids.has(m[1]), `${page.url} -> #${m[1]}`).toBe(true);
+  it('keeps the definition anchors on the terms in every language', () => {
+    for (const lang of LEARN_LANGS) {
+      const glossary = byUrl.get(`${home(lang)}learn/glossary/`)!.html;
+      const terms = [...glossary.matchAll(/<dt id="([^"]+)"/g)].map((m) => m[1]);
+      expect(terms.sort(), lang).toEqual(GLOSSARY.map((e) => e.id).sort());
+    }
+  });
+
+  it('shows only HoDoKu prices in the checker and labels other costs as sudokUI’s own', () => {
+    for (const lang of LEARN_LANGS) {
+      const rating = `${home(lang)}sudoku-difficulty-rating/`;
+      const table = byUrl.get(rating)!.html.split('<h2 id="scores">')[1];
+      const rows = new Map([...table.matchAll(/<tr><td><a href="([^"]+)">.*?<td class="n">([^<]+)<\/td>/g)].map((m) => [m[1], m[2]]));
+      expect(rows.size, lang).toBe(ALL_TECHS.length);
+      for (const tech of ALL_TECHS) {
+        const url = `${home(lang)}learn/${techSlug(tech)}/`;
+        const price = hodokuPrice(tech);
+        expect(rows.get(url), url).toBe(String(price ?? '&mdash;'));
+        const html = byUrl.get(url)!.html;
+        const href = price === null ? '#sudokui-score' : `${rating}#scores`;
+        const label = html.split(`<a href="${href}">`)[1]?.split('</a>')[0];
+        expect(label, url).toContain(String(price ?? TECHS[tech].score));
+        if (price === null) expect(label, url).toContain('sudokUI');
+        if (tech === 'CELL_FORCING_CHAIN' || tech === 'UNIT_FORCING_CHAIN') {
+          expect(rows.get(url)).toBe('500');
+          expect(html.match(/<meta name="description" content="([^"]*)"/)![1]).not.toContain('550');
+        }
       }
     }
   });

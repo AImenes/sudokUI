@@ -179,7 +179,7 @@ export const LEARN_STRINGS = [
   'Total score',
   'Typical techniques',
   'Score of every technique',
-  "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).",
+  "HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.",
   'Technique',
   'Class',
   'Score',

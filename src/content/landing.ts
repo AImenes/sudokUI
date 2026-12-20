@@ -53,7 +53,7 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: 'How it works',
         paragraphs: [
-          'One puzzle is published for every day, the same board for everyone, without any account. A new one opens at midnight, your local time. When you finish, you can submit your time and see how you compare with everyone else who played it: how many solved it, the median, and the share you were faster than.'
+          'A new puzzle opens at midnight in your time zone. If you solve it without help, you can send your time. The results show the number of times submitted for unassisted solves. A rounded typical time appears after 10 submissions and updates every 10 more.'
         ]
       },
       {
@@ -66,7 +66,7 @@ export const LANDING_PAGES: LandingPage[] = [
         heading: 'A fair race',
         paragraphs: [
           'The daily starts with automatic candidates off for everyone. Finish without anything from the Assist box, such as hints, checks or automatic candidates, and the result counts as an unassisted solve.',
-          'When you finish, Challenge a friend opens the share menu of your phone or tablet with a message carrying your time and a link to the day’s puzzle; on a computer, or where there is no share menu, it copies the message for you to paste.'
+          'For a timed solve, “Challenge a friend” shares your time and a link to the puzzle. If your device has no share menu, the app copies the message. For an untimed solve, use “Share puzzle” to send the puzzle without a time.'
         ]
       }
     ],
@@ -128,14 +128,14 @@ export const LANDING_PAGES: LandingPage[] = [
     name: 'HoDoKu',
     title: 'HoDoKu-compatible sudoku ratings in your browser | sudokUI',
     description:
-      'sudokUI gives every sudoku HoDoKu’s own rating, from a copy of HoDoKu’s solver, in any browser: phone, tablet, Mac or PC. Nothing to install, works offline.',
+      'Check a sudoku’s difficulty in your browser using HoDoKu’s rating rules. Use sudokUI on a phone, tablet, Mac or PC, even offline.',
     h1: 'HoDoKu-compatible ratings, in your browser',
-    lead: 'sudokUI rates sudoku exactly as HoDoKu does, with nothing to install. It runs in any browser, on a phone, tablet or computer, and keeps working offline.',
+    lead: 'sudokUI uses HoDoKu’s rating rules in your browser. Play on a phone, tablet or computer with nothing to install. Once loaded, the app also works offline.',
     sections: [
       {
         heading: 'What HoDoKu is',
         paragraphs: [
-          'HoDoKu is a free sudoku generator, solver, trainer and analyser by Bernhard Hobiger, written in Java and released under the GPLv3. Its technique catalogue and scores became a common reference for rating sudoku difficulty. The latest release, version 2.2, dates from 2012.'
+          'HoDoKu is a free sudoku generator, solver, trainer and analyser by Bernhard Hobiger, written in Java and released under the GPLv3. Its technique catalogue and scores became a common reference for rating sudoku difficulty. Bernhard Hobiger released version 2.2 in 2012.'
         ]
       },
       {
@@ -157,7 +157,7 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: 'The same puzzle in both',
         paragraphs: [
-          'A puzzle written as 81 characters works in both programs and gets the same rating in both, as long as it is written the same way round: HoDoKu’s searches go cell by cell, so a puzzle turned or with its digits swapped can rate differently, in HoDoKu too. Paste it into sudokUI’s Import dialog to see its rating, sudokUI’s solution path and every technique available in any position.'
+          'To compare ratings, paste the same 81 characters into both programs. HoDoKu searches cell by cell, so rotating the grid or swapping digits can change the rating. In sudokUI, paste the puzzle into Import and choose Reveal rating. Load the puzzle to see the solution path in Steps or the techniques available now in Scan.'
         ]
       }
     ],

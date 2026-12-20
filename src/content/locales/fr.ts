@@ -821,7 +821,7 @@ const fr: LearnLocale = {
         {
           "heading": "Comment ça marche",
           "paragraphs": [
-            "Une grille est publiée pour chaque jour, la même pour tout le monde, sans aucun compte. Une nouvelle s’ouvre à minuit, à votre heure locale. Quand vous avez terminé, vous pouvez envoyer votre temps et voir où vous vous situez par rapport à tous ceux qui l’ont jouée : combien l’ont résolue, la médiane, et la part des joueurs que vous avez devancés."
+            "Une nouvelle grille s’ouvre à minuit, heure locale. Si vous la résolvez sans aide, vous pouvez envoyer votre temps. Les résultats indiquent le nombre de temps reçus pour les résolutions sans aide. Un temps habituel arrondi s’affiche dès 10 envois, puis se met à jour tous les 10 envois."
           ]
         },
         {
@@ -834,7 +834,7 @@ const fr: LearnLocale = {
           "heading": "Une course équitable",
           "paragraphs": [
             "La grille du jour commence avec les candidats automatiques désactivés pour tout le monde. Terminez sans rien utiliser du cadre Aides, comme les indices, les vérifications ou les candidats automatiques, et la partie compte comme une résolution sans aide.",
-            "Quand vous avez terminé, Défier un ami ouvre le menu de partage de votre téléphone ou de votre tablette avec un message contenant votre temps et un lien vers la grille du jour ; sur un ordinateur, ou là où il n’y a pas de menu de partage, le message est copié pour que vous le colliez."
+            "Si votre temps compte, « Défier un ami » permet de le partager avec un lien vers la grille. Si votre appareil n’a pas de menu de partage, l’application copie le message. Si le temps ne compte pas, « Partager la grille » envoie la grille sans votre temps."
           ]
         }
       ],
@@ -892,14 +892,14 @@ const fr: LearnLocale = {
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "Difficulté HoDoKu d’un sudoku, en ligne et gratuit | sudokUI",
-      "description": "sudokUI donne à chaque sudoku la difficulté de HoDoKu lui-même, par une copie de son solveur, dans le navigateur : téléphone, tablette, Mac ou PC, hors ligne.",
+      "description": "Évaluez la difficulté d’un sudoku dans votre navigateur selon les règles de HoDoKu. Utilisez sudokUI sur téléphone, tablette, Mac ou PC, même hors ligne.",
       "h1": "Une difficulté compatible HoDoKu, dans votre navigateur",
-      "lead": "sudokUI évalue les sudokus exactement comme le fait HoDoKu, sans rien à installer. Il fonctionne dans n’importe quel navigateur, sur téléphone, tablette ou ordinateur, et continue de fonctionner hors ligne.",
+      "lead": "sudokUI évalue la difficulté selon les règles de HoDoKu dans votre navigateur. Jouez sur téléphone, tablette ou ordinateur sans rien installer. Une fois chargée, l’application fonctionne aussi hors ligne.",
       "sections": [
         {
           "heading": "Ce qu’est HoDoKu",
           "paragraphs": [
-            "HoDoKu est un générateur, solveur, entraîneur et analyseur de sudoku gratuit, créé par Bernhard Hobiger, écrit en Java et publié sous licence GPLv3. Son catalogue de techniques et ses points sont devenus une référence commune pour évaluer la difficulté d’un sudoku. La dernière version, la 2.2, date de 2012."
+            "HoDoKu est un générateur, solveur, entraîneur et analyseur de sudoku gratuit, créé par Bernhard Hobiger, écrit en Java et publié sous licence GPLv3. Son catalogue de techniques et ses points sont devenus une référence commune pour évaluer la difficulté d’un sudoku. Bernhard Hobiger a publié la version 2.2 en 2012."
           ]
         },
         {
@@ -921,7 +921,7 @@ const fr: LearnLocale = {
         {
           "heading": "La même grille dans les deux",
           "paragraphs": [
-            "Une grille écrite sous forme de 81 caractères fonctionne dans les deux programmes et a la même difficulté dans les deux, à condition d’être écrite dans le même sens : HoDoKu cherche case par case, si bien qu’une grille tournée ou aux chiffres échangés peut avoir une autre difficulté, dans HoDoKu aussi. Collez-la dans la fenêtre Importer de sudokUI pour voir sa difficulté, le chemin de résolution de sudokUI et toutes les techniques disponibles dans n’importe quelle position."
+            "Pour comparer les difficultés, collez les mêmes 81 caractères dans les deux programmes. HoDoKu parcourt la grille case par case. Faire pivoter la grille ou permuter des chiffres peut changer la difficulté. Dans sudokUI, collez la grille dans « Importer » et choisissez « Voir la difficulté ». Chargez la grille pour voir le chemin de résolution dans « Étapes » ou les techniques applicables à la position actuelle dans « Analyser »."
           ]
         }
       ],
@@ -2144,7 +2144,7 @@ const fr: LearnLocale = {
     "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Testez gratuitement la difficulté d’un sudoku : collez une grille pour voir son niveau, de Facile à Extrême, sa difficulté HoDoKu, et gardez la jauge en image.",
     "Sudoku difficulty rating": "Difficulté d’un sudoku",
     "Sudoku difficulty checker": "Testez la difficulté d’un sudoku",
-    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Consultez le niveau et le score HoDoKu. Enregistrez la jauge ou jouez la grille.",
+    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Consultez le niveau et la difficulté HoDoKu. Enregistrez la jauge ou jouez la grille.",
     "Paste a puzzle or link": "Collez une grille ou un lien",
     "Input formats": "Formats",
     "Rate your own sudoku": "Évaluez votre propre sudoku",
@@ -2165,7 +2165,7 @@ const fr: LearnLocale = {
     "Total score": "Difficulté HoDoKu",
     "Typical techniques": "Techniques typiques",
     "Score of every technique": "Points de chaque technique",
-    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Le coût ajouté à la difficulté HoDoKu d’une grille chaque fois que le solveur a besoin de la technique, et la part des grilles générées par sudokUI qui en ont besoin au moins une fois (mesurée sur {sample} grilles).",
+    "HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.": "HoDoKu ajoute ces points à chaque utilisation d’une technique. Un tiret indique que HoDoKu exclut cette technique de son calcul de difficulté par défaut. Les fréquences proviennent des solutions trouvées par sudokUI pour {sample} grilles générées.",
     "Technique": "Technique",
     "Class": "Niveau",
     "Score": "Points",

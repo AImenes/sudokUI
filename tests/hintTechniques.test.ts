@@ -8,6 +8,8 @@
  * offers it; a hint report records the setting and where the step came from.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 const storage = new Map<string, string>();
 (globalThis as any).localStorage = {
@@ -97,6 +99,31 @@ describe('the orders', () => {
     expect(stepsOrder('hodoku', true, true)).toBe(SOLVE_ORDER);
     expect(stepsOrder('hodoku', false, true)).toBe(NO_UNIQUENESS_ORDER);
   });
+});
+
+it('shows the HoDoKu price named by the tooltip in both Learn and Hint', async () => {
+  const { LearnDialog } = await import('../src/ui/Learn');
+  const { HintPanel } = await import('../src/ui/HintPanel');
+  const learn = renderToStaticMarkup(createElement(LearnDialog, {
+    target: { tab: 'techniques' }, onClose() {}, onPractice() {}, onExample() {}
+  }));
+  // A server render reads the store's initial snapshot.
+  const initial = useGame.getInitialState();
+  const previous = { hint: initial.hint, hintStage: initial.hintStage };
+  try {
+    for (const tech of ['CELL_FORCING_CHAIN', 'UNIT_FORCING_CHAIN', 'DEATH_BLOSSOM'] as const) {
+      const price = tech === 'DEATH_BLOSSOM' ? TECHS[tech].score : 500;
+      const card = learn.split(`id="learn-${tech}"`)[1].split('</summary>')[0];
+      expect(card).toContain(`>+${price}</span>`);
+      const hint: Step = { tech, placements: [], eliminations: [], description: '' };
+      Object.assign(initial, { hint, hintStage: 'tech' });
+      const panel = renderToStaticMarkup(createElement(HintPanel, { onLearn() {} }));
+      expect(panel).toContain(`· cost ${price}</span>`);
+      expect(panel.match(/class="hint-score" title="([^"]+)"/)?.[1]).toContain(String(price));
+    }
+  } finally {
+    Object.assign(initial, previous);
+  }
 });
 
 describe('hints and Steps follow the setting', () => {
