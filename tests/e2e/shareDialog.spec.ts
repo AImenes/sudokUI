@@ -306,6 +306,28 @@ test.describe('the two steps', () => {
     }
   });
 
+  test('difficulty stays hidden in the picture and both links, even when naming techniques explicitly', async ({ page }) => {
+    const hard = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
+    await device(page, 'none', { hideRating: true });
+    await start(page, 'en', '#p=' + hard);
+    await expect(page.locator('.level-hidden')).toBeVisible();
+    await openShare(page);
+    await button(page, 'Copy link').click();
+    await expect.poll(async () => (await copied(page)).length).toBe(1);
+    expect((await copied(page))[0]).toBe(new URL('/p/' + hard + '/', page.url()).href);
+    await radio(page, 'My position').check();
+    await dialog(page).getByRole('checkbox', { name: /Say what it needs/ }).check();
+    await button(page, 'Copy link').click();
+    await expect.poll(async () => (await copied(page)).length).toBe(2);
+    const named = new URL((await copied(page))[1]);
+    expect([...named.searchParams.keys()]).toEqual(['t']);
+    expect(named.hash).toMatch(/^#s=/);
+    await radio(page, 'Picture').check();
+    const picture = await pictureOf(dialog(page));
+    expect(picture).toContain('sudokui.app');
+    expect(picture).not.toMatch(/Hard|Unfair|HoDoKu/);
+  });
+
   test('each way under each choice, on a computer: the link, the text and the picture of the puzzle, then of the position; a link and a picture counted by kind and way, text not', async ({ page }) => {
     const count = await counting(page);
     await device(page, 'none');
