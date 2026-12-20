@@ -6,8 +6,8 @@
  * tests/newGameMenu.test.ts; here, how it is drawn and pressed:
  *
  * - Today through the season, on the days it turns: the daily and the
- *   calendar side by side from 1 November to 31 December, the daily alone
- *   across the row before and after, a button with its drawing at both
+ *   calendar side by side from 1 November to 31 December, the daily and the
+ *   S collection for the rest of the year, a button with its drawing at both
  *   widths; each card as high as its words and no higher (the owner,
  *   December 2026: "make the buttons a little less tall, and it is OK for
  *   some of the text to go over the icon underneath"), its drawing a
@@ -149,7 +149,7 @@ const cards = (dialog: Locator) =>
         const b = el.getBoundingClientRect();
         return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
       };
-      const art = (c.querySelector('.daily-art') ?? c.querySelector('.advent-door-art'))!;
+      const art = c.querySelector('.daily-art, .advent-door-art, .logo-puzzle-mark')!;
       const style = getComputedStyle(art);
       const line = c.querySelector('.today-text span')!;
       const name = c.querySelector('.today-text strong')!;
@@ -234,7 +234,7 @@ test.describe('Today, through the season', () => {
     ['2026-12-31', 'open', 'all'],
     ['2027-01-01', null, null]
   ] as const) {
-    test(`${date}: ${offer ? `the daily and the calendar side by side, the calendar ${offer === 'soon' ? 'with its first door locked' : 'open'}` : 'the daily alone, across the whole row'}`, async ({ page }) => {
+    test(`${date}: ${offer ? `the daily and the calendar side by side, the calendar ${offer === 'soon' ? 'with its first door locked' : 'open'}` : 'the S collection beside the daily, with no duplicate row'}`, async ({ page }) => {
       await openApp(page, { date });
       const dialog = await openMenu(page);
       const today = dialog.getByRole('region', { name: 'Today' });
@@ -246,46 +246,26 @@ test.describe('Today, through the season', () => {
       const [, month, day] = date.split('-').map(Number);
       await expect(daily.locator('.daily-art .art-day')).toHaveText(String(day));
       await expect(daily.locator('.daily-art .art-band')).toHaveText(['', 'JAN', '', '', '', '', '', '', '', '', 'OCT', 'NOV', 'DEC'][month]);
-      if (!offer) {
-        await expect(advent).toHaveCount(0);
-        await expect(today.getByRole('button')).toHaveCount(1);
-        // the whole row is the daily's, as wide as the list of levels under it
-        expect(Math.abs(d.x - row.x)).toBeLessThanOrEqual(0.5);
-        expect(Math.abs(d.width - row.width)).toBeLessThanOrEqual(0.5);
-        const levels = await box(dialog.locator('.level-rows'));
-        expect(Math.abs(d.width - levels.width)).toBeLessThanOrEqual(0.5);
-        // a wide button: its words at the left, the calendar whole at the right, clear of them
-        const words = await box(daily.locator('.today-text'));
-        const art = await box(daily.locator('.daily-art'));
-        expect(words.x + words.width).toBeLessThanOrEqual(art.x);
-        expect(art.x + art.width).toBeLessThanOrEqual(d.x + d.width);
-        expect(art.y).toBeGreaterThanOrEqual(d.y - 0.5);
-        expect(art.y + art.height).toBeLessThanOrEqual(d.y + d.height + 0.5);
-        // words and drawing balanced: the card as high as the higher of the two needs and no higher, both in the middle of its height
-        const [alone] = await cards(dialog);
-        expect(Math.abs(alone.card.height - Math.max(CARD_MIN, alone.words.height + 2 * CARD_PAD))).toBeLessThanOrEqual(1);
-        expect(Math.abs(alone.words.top + alone.words.height / 2 - (alone.card.top + alone.card.height / 2))).toBeLessThanOrEqual(1);
-        expect(Math.abs(alone.art.top + alone.art.height / 2 - (alone.card.top + alone.card.height / 2))).toBeLessThanOrEqual(1);
-        // its name and one short line (one row of words in the phone's own typeface, two at the most in a wider one)
-        expect([alone.parts, alone.nameLines]).toEqual([['STRONG', 'SPAN'], 1]);
-        expect(alone.lineLines).toBeLessThanOrEqual(2);
-        await expect(daily).toContainText('The same board for everyone today');
-        // whole and plain: no watermark where no word crosses the drawing
-        expect([alone.mask, alone.opacity]).toEqual(['none', 0.4]);
-        return;
-      }
       await expect(today.getByRole('button')).toHaveCount(2);
-      const a = await box(advent);
+      const logos = dialog.getByRole('button', { name: 'sudokUI puzzles', exact: true });
+      await expect(logos).toHaveCount(1);
+      const a = await box(offer ? advent : logos);
       // side by side: one row, the same size, the daily first
       expect(Math.abs(a.y - d.y)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(a.height - d.height)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(a.width - d.width)).toBeLessThanOrEqual(0.5);
       expect(d.x + d.width).toBeLessThan(a.x);
       expect(Math.abs(a.x + a.width - (row.x + row.width))).toBeLessThanOrEqual(0.5);
-      await expect(advent.locator('.advent-door-art')).toHaveAttribute('data-door', door!);
-      // each says its name and one short line
       await expect(daily.locator('.today-text')).toHaveText('Daily puzzleThe same board for everyone today');
-      await expect(advent.locator('.today-text')).toHaveText(`Advent calendar${offer === 'soon' ? 'Its doors open on 1 December' : 'A door a day until Christmas Eve'}`);
+      if (offer) {
+        await expect(advent.locator('.advent-door-art')).toHaveAttribute('data-door', door!);
+        await expect(advent.locator('.today-text')).toHaveText(`Advent calendar${offer === 'soon' ? 'Its doors open on 1 December' : 'A door a day until Christmas Eve'}`);
+        expect((await box(logos)).y).toBeGreaterThan((await box(dialog.locator('.level-rows'))).y);
+      } else {
+        await expect(advent).toHaveCount(0);
+        await expect(today.locator('.logo-toggle')).toHaveCount(1);
+        await expect(logos).toHaveAccessibleDescription(/^250 puzzles\s+50 per level$/);
+      }
       // a card is as high as the words of the higher of the two need and no higher: no band left empty under them for the drawing
       const pair = await cards(dialog);
       expect(pair).toHaveLength(2);
@@ -298,6 +278,11 @@ test.describe('Today, through the season', () => {
         expect(c.lineLines).toBeLessThanOrEqual(3);
         // the drawing is the card's background and no more: a watermark far larger than the words, bleeding off
         // the card's lower right corner, faint, and fainter the nearer it comes to where the lines begin
+        if (!offer && c === pair[1]) {
+          expect(c.opacity).toBeLessThanOrEqual(0.14);
+          expect(c.mask).toContain('linear-gradient');
+          continue;
+        }
         expect(c.art.height).toBeGreaterThan(c.card.height);
         expect(c.art.right).toBeGreaterThan(c.card.right + 12);
         expect(c.art.bottom).toBeGreaterThan(c.card.bottom + 12);
@@ -308,6 +293,17 @@ test.describe('Today, through the season', () => {
       }
       // the daily's calendar wears its number on every day; the calendar's door on its own day, and the locked first door its 1
       expect(pair[0].day).not.toBeNull();
+      if (!offer) {
+        const height = await dialog.evaluate(d => d.scrollHeight);
+        await logos.tap();
+        await expect(today.locator('.logo-level')).toHaveCount(5);
+        const expanded = await box(today.locator('.logo-puzzles'));
+        expect(Math.abs(expanded.width - row.width)).toBeLessThanOrEqual(1);
+        await logos.tap();
+        await expect(today.locator('.logo-level')).toHaveCount(0);
+        expect(await dialog.evaluate(d => d.scrollHeight)).toBe(height);
+        return;
+      }
       expect(pair[1].day === null).toBe(door === 'all');
       // (the words stay readable over it: "the words over the drawings", below)
       // and it still opens the calendar, its doors locked in November
@@ -319,14 +315,56 @@ test.describe('Today, through the season', () => {
     });
   }
 
-  test('alone, the daily is a button with its drawing on a laptop too', async ({ page }) => {
+  test('the German Advent title fits between the card edges at phone widths', async ({ page }) => {
+    await page.clock.setFixedTime(noon('2027-11-01'));
+    await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.goto('/de/');
+    await gameOnBoard(page);
+    await page.locator('.menu-row button').first().click();
+    const advent = page.getByRole('button', { name: /^Adventskalender / });
+    await expect(advent).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [280, 340, 360, 375, 393, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      expect(await advent.locator('strong').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('an open New menu follows the local year and season without leaving a second S entry', async ({ page }) => {
+    await openApp(page, { date: '2027-10-31' });
+    const dialog = await openMenu(page);
+    const logos = dialog.locator('.logo-toggle');
+    const compact = await dialog.evaluate(d => d.scrollHeight);
+    for (const date of ['2027-11-01', '2027-12-31', '2028-01-01', '2028-11-01', '2029-01-01']) {
+      const winter = !date.endsWith('-01-01');
+      await page.clock.setSystemTime(noon(date));
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await expect(dialog.locator('.today-card.advent')).toHaveCount(winter ? 1 : 0);
+      await expect(dialog.locator('.today-card.collection')).toHaveCount(winter ? 0 : 1);
+      await expect(logos).toHaveCount(1);
+      const height = await dialog.evaluate(d => d.scrollHeight);
+      if (winter) expect(height).toBeGreaterThan(compact);
+      else expect(height).toBe(compact);
+      await logos.click();
+      await expect(dialog.locator('.logo-level')).toHaveCount(5);
+      await logos.click();
+    }
+  });
+
+  test('on a laptop the daily and the S collection have room for their drawings', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openApp(page, { date: '2027-02-03' });
     const dialog = await openMenu(page);
     const daily = dialog.getByRole('button', { name: /^Daily puzzle/ });
     const d = await box(daily);
     const row = await box(dialog.locator('.today-cards'));
-    expect(Math.abs(d.width - row.width)).toBeLessThanOrEqual(0.5);
+    const s = await box(dialog.locator('.today-card.collection'));
+    expect(Math.abs(d.width - s.width)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(s.x + s.width - row.x - row.width)).toBeLessThanOrEqual(0.5);
+    const mark = await box(dialog.locator('.logo-puzzle-mark'));
+    const label = await box(dialog.locator('.collection .today-text'));
+    expect(label.x + label.width).toBeLessThanOrEqual(mark.x);
+    expect(mark.x + mark.width).toBeLessThanOrEqual(s.x + s.width);
     const words = await box(daily.locator('.today-text'));
     const art = await box(daily.locator('.daily-art'));
     expect(words.x + words.width).toBeLessThanOrEqual(art.x);

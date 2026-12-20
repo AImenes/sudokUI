@@ -95,7 +95,7 @@ function LevelGrid({ level, records, onPlay }: {
   );
 }
 
-export function LogoPuzzles({ onPlay }: { onPlay: PlayLogo }) {
+export function LogoPuzzles({ card, onPlay }: { card: boolean; onPlay: PlayLogo }) {
   const t = useT();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -123,49 +123,73 @@ export function LogoPuzzles({ onPlay }: { onPlay: PlayLogo }) {
     target.scrollIntoView({ block: el.offsetHeight > room ? 'start' : 'nearest' });
   }, [open, selected]);
 
+  const title = t('sudokUI puzzles');
+  const count = t('{total} puzzles · {n} per level', { total: LEVELS.length * LOGO_COUNT, n: LOGO_COUNT });
+  const toggle = {
+    'aria-labelledby': id, 'aria-describedby': `${id}count`, 'aria-controls': `${id}levels`,
+    'aria-expanded': open, onClick: () => setOpen(!open)
+  };
+  const levels = open && (
+    <>
+      <div className="logo-intro">
+        <strong>{t('Welcome to the logo-shaped puzzles!')}</strong>
+        {t('The S stays the same. Each puzzle has different starting digits and its own solution.')}
+      </div>
+      <div className="logo-levels">
+        {LEVELS.map((level) => {
+          const times = numbers.map((n) => records[logoKey(level, n)]);
+          const solved = times.filter((v) => v !== undefined).length;
+          const unaided = times.filter((v) => typeof v === 'number').length;
+          const active = selected === level;
+          return (
+            <Fragment key={level}>
+              <button className="logo-level" data-level={level} aria-expanded={active}
+                onClick={() => select(active ? null : level)}>
+                <span className="level-dot" aria-hidden="true" />
+                <span className="logo-name">{t.level(level)}</span>
+                <small>{t('{solved}/{total} solved · {unaided} unaided', { solved, total: LOGO_COUNT, unaided })}</small>
+                <Chevron />
+              </button>
+              {active && <LevelGrid level={level} records={times} onPlay={onPlay} />}
+            </Fragment>
+          );
+        })}
+      </div>
+      <div className="logo-local">{t('Progress and personal bests stay on this device.')}</div>
+    </>
+  );
+
+  // A sibling of the daily button, followed in tab order by the full-width
+  // level picker. A closed picker takes up no row or gap in the grid.
+  if (card) return (
+    <>
+      <button className="today-card collection logo-toggle" {...toggle}>
+        <PuzzleMark />
+        <span className="today-text">
+          <strong id={id}>{title}</strong>
+          <span id={`${id}count`}>{count.replace(' · ', '\n')}</span>
+        </span>
+      </button>
+      <div ref={box} className="logo-puzzles" role="region" aria-labelledby={id} id={`${id}levels`} hidden={!open}>
+        {levels}
+      </div>
+    </>
+  );
+
   return (
     <section className="new-section" aria-labelledby={id}>
       <div className="logo-puzzles" ref={box}>
         <h4 aria-labelledby={id}>
-          <button className="logo-toggle" aria-labelledby={id} aria-describedby={`${id}count`}
-            aria-expanded={open} aria-controls={`${id}levels`} onClick={() => setOpen(!open)}>
+          <button className="logo-toggle" {...toggle}>
             <PuzzleMark />
             <span>
-              <strong id={id}>{t('sudokUI puzzles')}</strong>
-              <small id={`${id}count`}>{t('{total} puzzles · {n} per level', { total: LEVELS.length * LOGO_COUNT, n: LOGO_COUNT })}</small>
+              <strong id={id}>{title}</strong>
+              <small id={`${id}count`}>{count}</small>
             </span>
             <Chevron />
           </button>
         </h4>
-        <div id={`${id}levels`} hidden={!open}>
-          {open && <>
-            <div className="logo-intro">
-              <strong>{t('Welcome to the logo-shaped puzzles!')}</strong>
-              {t('The S stays the same. Each puzzle has different starting digits and its own solution.')}
-            </div>
-            <div className="logo-levels">
-              {LEVELS.map((level) => {
-                const times = numbers.map((n) => records[logoKey(level, n)]);
-                const solved = times.filter((v) => v !== undefined).length;
-                const unaided = times.filter((v) => typeof v === 'number').length;
-                const active = selected === level;
-                return (
-                  <Fragment key={level}>
-                    <button className="logo-level" data-level={level} aria-expanded={active}
-                      onClick={() => select(active ? null : level)}>
-                      <span className="level-dot" aria-hidden="true" />
-                      <span className="logo-name">{t.level(level)}</span>
-                      <small>{t('{solved}/{total} solved · {unaided} unaided', { solved, total: LOGO_COUNT, unaided })}</small>
-                      <Chevron />
-                    </button>
-                    {active && <LevelGrid level={level} records={times} onPlay={onPlay} />}
-                  </Fragment>
-                );
-              })}
-            </div>
-            <div className="logo-local">{t('Progress and personal bests stay on this device.')}</div>
-          </>}
-        </div>
+        <div id={`${id}levels`} hidden={!open}>{levels}</div>
       </div>
     </section>
   );

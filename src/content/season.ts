@@ -65,7 +65,7 @@ export function calendarOpen(date: string): boolean {
  * The calendar as the New game menu offers it on a day (src/ui/Dialogs.tsx,
  * NewGameDialog): `soon` in November, there to see with every door locked;
  * `open` from 1 December to 31 December; nothing from 1 January, when the
- * daily's button has the row to itself.
+ * S collection takes its place beside the daily.
  */
 export function calendarOffer(date: string): 'open' | 'soon' | null {
   const year = seasonYear(date);

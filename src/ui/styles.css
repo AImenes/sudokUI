@@ -1738,8 +1738,8 @@ html .assist-zone .zone-note.gone {
 /* multi-select is for fingers: a mouse has Ctrl-click and a drag that
    selects at once, and the key M works everywhere. It is a switch, on or
    off beside whichever mode is in use, not a fifth mode (Controls.tsx):
-   the fifth place of the row, with no box of its own, a line between it
-   and the four modes, and under its word a track with a knob, Settings'
+   the fifth place of the row, with no box of its own. Under its word
+   sits a track with a knob, Settings'
    switch in small. It is never filled as the mode in use is: on, the
    knob is across, the track takes the accent, and the place wears the
    dashed ring the board wears while Multi is on, so the two are seen to
@@ -1767,26 +1767,6 @@ html .assist-zone .zone-note.gone {
 @media (any-pointer: coarse) {
   .multi-switch {
     display: grid;
-  }
-}
-
-/* the line between the modes and the switch, in the middle of the row's gap */
-.multi-switch::before {
-  content: '';
-  position: absolute;
-  left: -4.5px;
-  top: 7px;
-  bottom: 7px;
-  width: 1px;
-  background: var(--edge, rgba(128, 128, 160, 0.35));
-  pointer-events: none;
-}
-
-/* a screen too narrow for five places wraps the row, and the switch
-   stands on a line of its own: no line before it there */
-@media (max-width: 319.98px) {
-  .multi-switch::before {
-    display: none;
   }
 }
 
@@ -4040,8 +4020,7 @@ textarea {
   text-wrap: pretty;
 }
 
-/* Today's two cards, side by side; out of the calendar's season the daily
-   has the row to itself (.alone). A card is as high as its words, a name
+/* Today's two cards sit side by side. A card is as high as its words, a name
    and one short line, and its drawing (TodayArt.tsx) is its background:
    the words lie over it. On a narrow card, where the words fill the card,
    the drawing is a watermark and nothing more: far larger than the words,
@@ -4056,10 +4035,6 @@ textarea {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--gap-2);
-}
-
-.today-cards.alone {
-  grid-template-columns: 1fr;
 }
 
 .today-card {
@@ -4137,6 +4112,9 @@ textarea {
 }
 
 .today-text strong {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+  overflow-wrap: anywhere;
   font-size: var(--size-name);
   line-height: 20px;
 }
@@ -4258,30 +4236,6 @@ textarea {
 .art-snow { fill: var(--snow); color: var(--snow); }
 /* a stroke alone: the wire the lights hang on */
 .art-line { fill: none; }
-
-/* a wide card (the daily alone; either card where they stand one under
-   the other, or side by side on a desk): its words at the left, in the
-   middle of its height, and its drawing whole at the right, clear of them */
-.today-cards.alone .today-card {
-  align-items: center;
-  padding-right: 88px;
-  --art-fade: none;
-  --art-daily: 0.4;
-  --art-door: 1;
-}
-
-.today-cards.alone .daily-art {
-  right: var(--gap-3);
-  top: 50%;
-  bottom: auto;
-  width: 64px;
-  height: 64px;
-  margin-top: -32px;
-}
-
-.today-cards.alone .art-fold {
-  display: inline;
-}
 
 /* "Surprise me": a button a finger high, and in it a pill as high as the
    heading's row, which carries a whisper of every difficulty colour */
@@ -5424,7 +5378,7 @@ textarea {
 }
 
 /* a narrow phone, and any phone zoomed: the two cards one under the
-   other, each a wide card as the daily alone is */
+   other, each a wide card */
 @media (max-width: 339.98px) {
   .today-cards {
     grid-template-columns: 1fr;
@@ -5484,8 +5438,7 @@ textarea {
     padding: 16px 12px;
   }
 
-  .today-card,
-  .today-cards.alone .today-card {
+  .today-card {
     align-items: flex-start;
     padding: var(--gap-2);
     --art-fade: linear-gradient(125deg, rgba(0, 0, 0, 0.3) 20%, #000 85%);
@@ -5506,8 +5459,7 @@ textarea {
     --motif-fade: linear-gradient(to top, #000 4px, rgba(0, 0, 0, 0.15) 14px);
   }
 
-  .daily-art,
-  .today-cards.alone .daily-art {
+  .daily-art {
     right: -40px;
     top: auto;
     bottom: -44px;
@@ -5525,8 +5477,7 @@ textarea {
     margin: 0;
   }
 
-  .art-fold,
-  .today-cards.alone .art-fold {
+  .art-fold {
     display: none;
   }
 
@@ -7527,6 +7478,16 @@ kbd {
   .topbar[data-brand='compact'] .timer { font-size: 13px; }
   .topbar[data-brand='compact'] .score-btn { font-size: 12px; }
   .topbar[data-brand='compact'] .game-meta .level-badge { padding-inline: 4px; }
+}
+
+/* On iOS the Home Screen status bar fades into the first few lines of
+   the viewport. Keep the mark and timer clear of it. Leave short screens
+   with their full set of controls, and keep the board and tap sizes. */
+@media (max-width: 560px) and (orientation: portrait) and (min-height: 660px) {
+  :root[data-ios-standalone] .topbar {
+    padding-top: calc(max(5px, env(safe-area-inset-top)) + clamp(0px, 100vh - 660px, 24px));
+  }
+  :root[data-ios-standalone] .side { gap: 8px; }
 }
 
 @media (max-width: 560px) {

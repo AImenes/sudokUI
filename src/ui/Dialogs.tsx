@@ -67,7 +67,7 @@ import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
-import { softHyphens } from '../content/softHyphens';
+import { headingHyphens, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
 import { useMedia } from './useMedia';
@@ -281,11 +281,10 @@ const CameraIcon = () =>
  * easier to read?"), in parts under small headings, read from top to
  * bottom:
  *
- * - Today: the game kept aside, when there is one, then the daily and, in
- *   its season, the advent calendar, two cards side by side, each its
- *   name and one short line over its own drawing with the day on it
- *   (TodayArt.tsx). Out of season the daily has the row to itself
- *   (src/content/season.ts, calendarOffer).
+ * - Today: the game kept aside, when there is one, then the daily and a second
+ *   card. The S collection sits beside the daily except in November and
+ *   December, when Advent takes its place and the collection moves below
+ *   the levels (src/content/season.ts, calendarOffer).
  * - Pick a level: HoDoKu's five levels in one list, Beginner and
  *   Nightmare, sudokUI's own ranges, under the levels they lie in, every
  *   row tagged with whose it is; Surprise me in the heading's row, whose
@@ -338,6 +337,23 @@ export function NewGameDialog({
   const offer = calendarOffer(today);
   const id = React.useId();
 
+  const adventTitle = t('Advent calendar');
+  // Prefer the compound boundary over a final two-letter fragment.
+  const adventHeading = adventTitle === 'Adventskalender' ? 'Advents\u00adkalender' : headingHyphens(adventTitle);
+  const adventLine = offer === 'open' ? t('A door a day until Christmas Eve') : t('Its doors open on 1 December');
+  const logos = (
+    <LogoPuzzles
+      card={!offer}
+      onPlay={(level, number) => {
+        if (!play.acts()) return;
+        const { info, solved, custom } = useGame.getState();
+        const entry = number ? numberedLogoPuzzle(level, number) : takeLogoPuzzle(level, info?.puzzle);
+        if (!solved && !custom && info?.puzzle === entry.puzzle && !info.fromPosition && !info.practiceTech) onClose();
+        else onFound(entry);
+      }}
+    />
+  );
+
   const row = (level: LevelPick, nested = false) => (
     <button className={`level-row${nested ? ' nested' : ''}`} data-level={level} onClick={() => onStart(level)}>
       <span className="level-dot" aria-hidden="true" />
@@ -383,7 +399,7 @@ export function NewGameDialog({
             <span>{t('Kept as you left it when another game opened over it')}</span>
           </button>
         )}
-        <div className={`today-cards${offer ? '' : ' alone'}`}>
+        <div className="today-cards">
           <button className="today-card daily" onClick={onDaily}>
             <DailyDrawing date={today} locale={t.locale} />
             <span className="today-text">
@@ -391,16 +407,16 @@ export function NewGameDialog({
               <span>{t('The same board for everyone today')}</span>
             </span>
           </button>
-          {offer && (
-            <button className="today-card advent" onClick={onAdvent}>
+          {offer ? (
+            <button className="today-card advent" onClick={onAdvent} aria-label={`${adventTitle} ${adventLine}`}>
               <AdventMotif date={today} />
               <AdventDoor date={today} locale={t.locale} />
               <span className="today-text">
-                <strong>{t('Advent calendar')}</strong>
-                <span>{offer === 'open' ? t('A door a day until Christmas Eve') : t('Its doors open on 1 December')}</span>
+                <strong>{adventHeading}</strong>
+                <span>{adventLine}</span>
               </span>
             </button>
-          )}
+          ) : logos}
         </div>
       </section>
 
@@ -454,15 +470,7 @@ export function NewGameDialog({
         </div>
       </section>
 
-      <LogoPuzzles
-        onPlay={(level, number) => {
-          if (!play.acts()) return;
-          const { info, solved, custom } = useGame.getState();
-          const entry = number ? numberedLogoPuzzle(level, number) : takeLogoPuzzle(level, info?.puzzle);
-          if (!solved && !custom && info?.puzzle === entry.puzzle && !info.fromPosition && !info.practiceTech) onClose();
-          else onFound(entry);
-        }}
-      />
+      {offer && logos}
 
       <AimSection onPlay={onFound} />
 

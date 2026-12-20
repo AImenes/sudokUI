@@ -32,6 +32,9 @@ import { readAppLink } from './content/share';
 // first, kept in memory for this page's lines, and taken out of the
 // address before anything else reads it (src/state/dailyStats.ts)
 takePlayMarker();
+// iOS sets this for Home Screen launches. Browser tabs and installed
+// Android apps keep the usual header spacing.
+if ((navigator as Navigator & { standalone?: boolean }).standalone) document.documentElement.dataset.iosStandalone = '';
 window.addEventListener('storage', historyErasedElsewhere);
 
 // /nb/, /es/, /de/ and /fr/ are the app in Norwegian, Spanish, German and

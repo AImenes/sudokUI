@@ -144,6 +144,8 @@
     padding-block: 20px 16px;
     margin-bottom: 0;
     background: var(--panel);
+    /* The opaque sticky title would otherwise cover the inset top edge. */
+    box-shadow: inset 0 1px var(--menu-rule);
   }
   .modal.new-dialog .modal-head { padding-bottom: 10px; }
   /* Match the sticky title. Each technique adds its own 8px gap.
@@ -160,6 +162,33 @@
   .practice-filter + .practice-section .practice-level { padding-block: 0; margin-bottom: 6px; }
 }
 
+/* The S uses the same givens as the boards in the collection. Show
+   the whole mark wherever a daily card shows its whole calendar. */
+.today-card.collection { --card-tint: var(--accent-text); }
+.today-card.collection[aria-expanded="true"] { border-color: var(--accent-text); }
+.today-card.collection .today-text span { white-space: pre-line; }
+.today-card .logo-puzzle-mark {
+  position: absolute;
+  z-index: -1;
+  width: 78px;
+  height: 78px;
+  right: 6px;
+  bottom: 4px;
+  opacity: var(--art-daily);
+  mask-image: var(--art-fade);
+}
+@media (min-width: 600px), (min-width: 280px) and (max-width: 339.98px) {
+  .today-card .logo-puzzle-mark {
+    width: 52px;
+    height: 52px;
+    right: 18px;
+    bottom: calc(50% - 26px);
+    opacity: .8;
+  }
+}
+.today-cards > .logo-puzzles { grid-column: 1 / -1; }
+.today-cards .logo-intro { padding-top: 14px; }
+
 /* A compact disclosure keeps the five S levels separate from the generator. */
 .logo-puzzles {
   border: 1px solid var(--box-edge);
@@ -169,7 +198,7 @@
   scroll-margin-block: var(--gap-3);
 }
 .logo-puzzles h4 { margin: 0; }
-.logo-toggle, .logo-level {
+:where(.logo-puzzles) .logo-toggle, .logo-level {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -348,8 +377,8 @@
 }
 @media (max-width: 239px) {
   .logo-puzzle-mark { display: none; }
-  .logo-toggle { grid-template-columns: minmax(0, 1fr) auto; }
-  .logo-toggle, .logo-level { gap: 5px; padding-inline: 7px; }
+  .logo-puzzles .logo-toggle { grid-template-columns: minmax(0, 1fr) auto; }
+  :where(.logo-puzzles) .logo-toggle, .logo-level { gap: 5px; padding-inline: 7px; }
 }
 
 /* The dialog is already interactive on the first frame. No moving targets. */
