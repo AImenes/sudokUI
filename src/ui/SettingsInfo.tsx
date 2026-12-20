@@ -1095,7 +1095,7 @@ export function InfoDialog({
             <li>
               {rich(
                 t(
-                  '{steps} lists a complete solution path with its crux, and {scan} lists every technique available in the exact current position, not just the easiest, so you can hunt the pattern you prefer.'
+                  '{steps} shows one solution path, and {scan} shows one example of each technique it finds in your current position.'
                 ),
                 { steps: <em>{t('Steps')}</em>, scan: <em>{t('Scan')}</em> }
               )}
@@ -1103,7 +1103,7 @@ export function InfoDialog({
             <li>
               {rich(
                 t(
-                  '{practice} generates a puzzle that genuinely requires a chosen technique and skips you to the position where it applies (optional, see Settings); press N for the next one.'
+                  'By default, {practice} opens a puzzle where you can use the chosen technique right away. To play from the beginning, turn off “Jump to the technique” in Settings. Press N for the next puzzle.'
                 ),
                 { practice: <em>{t('Practice')}</em> }
               )}
@@ -1158,7 +1158,7 @@ export function InfoDialog({
             <li>{t('A whole-board Fill answers the question automatically, and so does switching Auto off with its candidates kept as your marks.')}</li>
             <li>
               {t(
-                'Every hint is verified against the true solution before it is shown, so a stray mark can point you to Check but can never produce a wrong hint.'
+                'Before showing a hint, sudokUI checks its placements and eliminations against the solution.'
               )}
             </li>
           </ul>

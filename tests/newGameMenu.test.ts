@@ -296,8 +296,8 @@ describe('Pick a level', () => {
         name: 'Extreme',
         ...HODOKU,
         range: 'no limit',
-        line: 'Expert and long: long chains, colouring and nets',
-        under: [{ level: 'Nightmare', name: 'Nightmare', ...OWN, range: 'above 3000', line: 'The hardest there is: forcing nets and Exocets' }]
+        line: 'Expert and long: forcing chains, forcing nets or a total above 1,800',
+        under: [{ level: 'Nightmare', name: 'Nightmare', ...OWN, range: 'above 3000', line: 'The hardest there is: no specific technique required' }]
       }
     ]);
     // seven rows, seven tags, and no row without one
@@ -312,7 +312,7 @@ describe('Pick a level', () => {
     const read = (html: string, level: string) => plain(new RegExp(`<button class="level-row[^"]*" data-level="${level}">(.*?)</button>`).exec(html)![1].replace(/<span aria-hidden="true">.*?<\/span>/g, ''));
     const en = menu('2026-12-15');
     expect(read(en, 'Easy')).toBe('Easy HoDoKu’s level up to 800 Relaxed: singles only');
-    expect(read(en, 'Nightmare')).toBe('Nightmare sudokUI’s own range above 3000 The hardest there is: forcing nets and Exocets');
+    expect(read(en, 'Nightmare')).toBe('Nightmare sudokUI’s own range above 3000 The hardest there is: no specific technique required');
     await tables('nb');
     const nb = menu('2026-12-15', { settings: { lang: 'nb' } });
     expect(read(nb, 'Hard')).toContain('Vanskelig HoDoKus nivå opptil 1600');

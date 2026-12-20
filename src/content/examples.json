@@ -3148,7 +3148,7 @@
       ]
      }
     ],
-    "lead": "Without the 3 in r5c6, every unsolved cell would hold two candidates, each found twice in its row, column and box. That is a deadly pattern: every cell could take its other candidate at once, and the puzzle would have two solutions."
+    "lead": "Without the 3 in r5c6, every unsolved cell would hold two candidates, each found twice in its row, column and box. That is a deadly pattern: every cell could take its other candidate at once, and the puzzle would have at least two solutions."
    },
    "description": "BUG+1: every unsolved cell but r5c6 holds exactly two candidates. Without its 3, r5c6 would too, and each candidate would be found twice in its row, column and box: a deadly pattern, which cannot have just one solution. So r5c6 must be 3."
   }
@@ -4799,7 +4799,7 @@
       ]
      }
     ],
-    "lead": "If r4c8 were 5 or 8, all four corners would hold only 5 and 8; they could swap, and the puzzle would have two solutions."
+    "lead": "If r4c8 were 5 or 8, all four corners would hold only 5 and 8; they could swap, and the puzzle would have at least two solutions."
    },
    "description": "Unique Rectangle Type 1: r4c1, r4c8, r5c1, r5c8 would form a deadly pattern on 5/8; r4c8 cannot be 5 or 8."
   }
@@ -4975,7 +4975,7 @@
       ]
      }
     ],
-    "lead": "If neither r5c4 nor r6c4 were 6, all four corners would hold only 4 and 7; they could swap, and the puzzle would have two solutions. One of them must therefore be 6, and r4c4 sees both."
+    "lead": "If neither r5c4 nor r6c4 were 6, all four corners would hold only 4 and 7; they could swap, and the puzzle would have at least two solutions. One of them must therefore be 6, and r4c4 sees both."
    },
    "description": "Unique Rectangle Type 2: to avoid the deadly pattern on 4/7, one of r5c4/r6c4 must be 6, so 6 is removed from cells seeing both."
   }
@@ -5217,7 +5217,7 @@
       ]
      }
     ],
-    "lead": "If neither roof cell took one of its extras, all four corners would hold only 7 and 8; they could swap, and the puzzle would have two solutions. A roof cell must therefore take one of its extras, and r7c6 holds only 1 and 6, so 1 and 6 go in the roof and r7c6, and nowhere else in row 7."
+    "lead": "If neither roof cell took one of its extras, all four corners would hold only 7 and 8; they could swap, and the puzzle would have at least two solutions. A roof cell must therefore take one of its extras, and r7c6 holds only 1 and 6, so 1 and 6 go in the roof and r7c6, and nowhere else in row 7."
    },
    "description": "Unique Rectangle Type 3: r3c4, r3c5, r7c4, r7c5 would form a deadly pattern on 7/8, so one of the roof cells r7c4, r7c5 must take one of the roof's extras (1 and 6), and r7c6 holds only 1 and 6. So 1 and 6 go in the roof and r7c6, and nowhere else in row 7."
   }
@@ -5413,7 +5413,7 @@
       ]
      }
     ],
-    "lead": "If r2c9 or r8c9 were 4, the other would be 6, and all four corners would hold only 4 and 6; they could swap, and the puzzle would have two solutions."
+    "lead": "If r2c9 or r8c9 were 4, the other would be 6, and all four corners would hold only 4 and 6; they could swap, and the puzzle would have at least two solutions."
    },
    "description": "Unique Rectangle Type 4: 6 is locked into r2c9/r8c9; keeping 4 there would force the deadly pattern, so 4 is removed from r2c9 and r8c9."
   }
@@ -5603,7 +5603,7 @@
       ]
      }
     ],
-    "lead": "If none of r5c9, r8c8 and r8c9 were 5, all four corners would hold only 4 and 8; they could swap, and the puzzle would have two solutions. One of them must therefore be 5, and r9c9 sees all of them."
+    "lead": "If none of r5c9, r8c8 and r8c9 were 5, all four corners would hold only 4 and 8; they could swap, and the puzzle would have at least two solutions. One of them must therefore be 5, and r9c9 sees all of them."
    },
    "description": "Unique Rectangle Type 5: one of r5c9, r8c8, r8c9 must be 5 to avoid the deadly pattern, so 5 is removed from cells seeing all of them."
   }
@@ -5805,7 +5805,7 @@
       ]
      }
     ],
-    "lead": "If r5c9 or r6c6 were 6, both would be, and r5c6 and r6c9 would both be 5: all four corners would hold only 5 and 6; they could swap, and the puzzle would have two solutions."
+    "lead": "If r5c9 or r6c6 were 6, both would be, and r5c6 and r6c9 would both be 5: all four corners would hold only 5 and 6; they could swap, and the puzzle would have at least two solutions."
    },
    "description": "Unique Rectangle Type 6: 6 is confined to the rectangle in both rows; placing it in a roof corner would force the deadly pattern, so 6 is removed from r5c9, r6c6."
   }
@@ -5983,7 +5983,7 @@
       ]
      }
     ],
-    "lead": "If r6c5 were 3, row 6 would have its 5 in r6c6 and column 5 its 5 in r9c5, so r9c6, which sees both, would be 3: all four corners would hold only 3 and 5; they could swap, and the puzzle would have two solutions."
+    "lead": "If r6c5 were 3, row 6 would have its 5 in r6c6 and column 5 its 5 in r9c5, so r9c6, which sees both, would be 3: all four corners would hold only 3 and 5; they could swap, and the puzzle would have at least two solutions."
    },
    "description": "Hidden Rectangle: r9c6 holds only 3/5, and 5 is confined to the rectangle in r6c5's row and column; r6c5 cannot be 3 or the deadly pattern appears."
   }
@@ -6123,7 +6123,7 @@
       ]
      }
     ],
-    "lead": "If r2c9 were 2, all four corners would hold only 2 and 3, none of them a given; they could swap, and the puzzle would have two solutions."
+    "lead": "If r2c9 were 2, all four corners would hold only 2 and 3, none of them a given; they could swap, and the puzzle would have at least two solutions."
    },
    "description": "Avoidable Rectangle Type 1: setting r2c9 to 2 would complete an interchangeable rectangle of solved (non-given) cells, contradicting the puzzle's unique solution."
   }
@@ -6271,7 +6271,7 @@
       ]
      }
     ],
-    "lead": "If neither r6c2 nor r9c2 were 3, they would be 4 and 5, and all four corners would hold only 4 and 5, none of them a given; they could swap, and the puzzle would have two solutions. One of them must therefore be 3, and r7c2 sees both."
+    "lead": "If neither r6c2 nor r9c2 were 3, they would be 4 and 5, and all four corners would hold only 4 and 5, none of them a given; they could swap, and the puzzle would have at least two solutions. One of them must therefore be 3, and r7c2 sees both."
    },
    "description": "Avoidable Rectangle Type 2: to avoid an interchangeable rectangle with the solved cells r6c3, r9c3, one of r6c2/r9c2 must be 3, so 3 is removed from cells seeing both."
   }
@@ -13130,7 +13130,7 @@
      "letter": "A"
     }
    ],
-   "description": "AIC with ALS: 6@r2c1 → 4@r2c1 → 4@r2c4 → 4@[r1c5, r2c5, r3c5] → 4@r5c5 → 6@[r5c5, r5c8]; at least one end is true, so candidates conflicting with both ends are removed."
+   "description": "AIC with an ALS: 6@r2c1 → 4@r2c1 → 4@r2c4 → 4@[r1c5, r2c5, r3c5] → 4@r5c5 → 6@[r5c5, r5c8]. At least one end is true, so candidates conflicting with both ends are removed."
   }
  },
  "DEATH_BLOSSOM": {
@@ -14549,9 +14549,9 @@
       ]
      }
     ],
-    "lead": "If the fin is not 5, the base sets put their 5s in row 2, row 5, row 7, one in each: no other cell of those can be 5, nor a base cell lying in two of them. If the fin is 5, no cell that sees it can be 5. Either way, 5 goes wherever it sees the fin: r7c2."
+    "lead": "If the fin is not 5, the bases place their 5s in row 2, row 5, row 7, one per cover. This rules out 5 in cover cells outside the bases and in base cells in two covers. If the fin is 5, every cell seeing it loses 5. The plain fish excludes 5 at r7c2, and each target sees the fin."
    },
-   "description": "Finned Franken Swordfish on 5: the 5s of column 3, column 7, box 4, but for the fin r4c2, lie in row 2, row 5, row 7. If the fin is not 5, the base fills those with 5; if it is, every cell that sees it loses 5. So 5 goes wherever it sees the fin: r7c2."
+   "description": "Finned Franken Swordfish on 5. The 5s in the bases (column 3, column 7, box 4) lie in the covers (row 2, row 5, row 7) apart from the fin (r4c2). If the fin is not 5, the bases fill each cover with 5. If the fin is true, every cell seeing it loses 5. The plain fish excludes 5 at r7c2, and each target sees the fin."
   }
  },
  "EXOCET": {

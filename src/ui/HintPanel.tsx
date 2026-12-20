@@ -5,11 +5,11 @@
 // primary/secondary/fin/elimination data.
 import React, { useEffect, useRef, useState } from 'react';
 import { useGame, useResting, contractGrid, decodePosition } from '../state/gameStore';
-import { enginesOf, hodokuPrice } from '../engine/published';
+import { hodokuPrice } from '../engine/published';
 import { TECHS, Tech } from '../engine/ratings';
 import type { Step } from '../engine/steps';
 import { TECH_DOCS } from '../content/techniqueDocs';
-import { frequencyParts } from '../content/frequency';
+import { frequencySummary } from '../content/frequency';
 import { walkFrames, labelsAt } from '../engine/hintFrames';
 import { panelExplanation } from '../content/panelText';
 import { stepText } from '../content/eureka';
@@ -133,20 +133,6 @@ const paritySwatch = (e: ParityEntry): string =>
     : e.kind === 'weakTie'
       ? 'swatch-weak-tie'
       : `swatch-${e.kind}`;
-
-/**
- * "Needed in 34% of puzzles that sudokUI generates.", or null for a
- * technique the solver never uses: one whole sentence per kind, so each
- * language words it its own way (the English is frequencyLabel's)
- */
-function neededIn(t: Translator, tech: Tech): string | null {
-  const p = frequencyParts(tech);
-  if (!p) return null;
-  if (p.kind === 'fewer') return t('Needed in fewer than 1 in {n} puzzles that sudokUI generates.', { n: t.num(p.n) });
-  if (p.kind === 'every') return t('Needed in every puzzle that sudokUI generates.');
-  if (p.kind === 'share') return t('Needed in {p}% of puzzles that sudokUI generates.', { p: p.percent });
-  return t('Needed in 1 in {n} puzzles that sudokUI generates.', { n: t.num(p.n) });
-}
 
 /**
  * Of the candidates a step relies on, those the board already lacked when
@@ -414,8 +400,8 @@ export function HintPanel({
   const info = TECHS[hint.tech];
   const name = t.tech(hint.tech);
   const level = t.level(info.level);
-  const score = hodokuPrice(hint.tech) ?? info.score;
-  const needed = neededIn(t, hint.tech);
+  const price = hodokuPrice(hint.tech);
+  const score = t.num(price ?? info.score);
   const frames = walkFrames(hint);
   const walking = stage === 'walk';
   const frame = walking ? frames[Math.min(walkIndex, frames.length - 1)] : null;
@@ -463,21 +449,17 @@ export function HintPanel({
           onClick={() => onLearn(hint.tech)}
           title={t('What is {name}? Open the technique guide', { name })}
         >
-          <strong>{name}<span className="mini-i" aria-hidden="true">{' '}ⓘ</span></strong>
+          <span><strong>{name}</strong><span className="mini-i" aria-hidden="true">{' '}ⓘ</span></span>
         </button>
         <span
           className="hint-score"
           title={
-            // a technique of sudokUI's own adds nothing to HoDoKu's rating,
-            // and its cost is sudokUI's own choice (the owner, 19 December 2026)
-            // and one HoDoKu files under a kind of its own adds HoDoKu's price
-            // for it (a Cell Forcing Chain is its Forcing Chain, 500)
-            enginesOf(hint.tech) !== 'both'
-              ? t("{level}-class technique of sudokUI's own. HoDoKu's rating does not use it; its cost of {score} is sudokUI's choice", { level, score: info.score })
-              : t("{level}-class technique. Each use adds {score} to a puzzle's HoDoKu rating", { level, score })
+            price === null
+              ? t('sudokUI values this step at {score} points. HoDoKu’s default rating excludes it.', { score })
+              : t('HoDoKu awards {score} points each time this step occurs on its rating path.', { score })
           }
         >
-          {t('{level} · cost {score}', { level, score })}
+          {t('{level} · {system} {score}', { level, system: price === null ? 'sudokUI' : 'HoDoKu', score })}
         </span>
         <button type="button" className="hint-close" aria-label={t('Close')} title={t('Close')} onClick={dismissHint}>
           <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
@@ -489,7 +471,7 @@ export function HintPanel({
         <div className="hint-body">
           <p>{rich(t('The next step uses {name}.'), { name: <strong>{name}</strong> })}</p>
           <p className="hint-what">{techWhat(hint.tech)}</p>
-          {needed && <p className="hint-freq">{needed}</p>}
+          <p className="hint-freq">{frequencySummary(hint.tech, t, t.num)}</p>
           <div className="hint-actions">
             <button onClick={revealHint}>{t('Show me')}</button>
           </div>

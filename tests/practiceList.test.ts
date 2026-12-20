@@ -8,6 +8,8 @@
 import { describe, it, expect } from 'vitest';
 import { practiceSections, unpractisable, isRare, LEARNED_AT, RARE_BELOW } from '../src/content/practiceList';
 import { PRACTICE_TECHS, SOLVE_ORDER, ALL_TECHS, TECHS, LEVELS, NOT_PRACTISABLE } from '../src/engine/ratings';
+import { SCAN_TECHS } from '../src/engine/humanSolver';
+import { techStatus } from '../src/content/categories';
 import { share, frequencyParts } from '../src/content/frequency';
 
 describe('the practice list', () => {
@@ -28,12 +30,12 @@ describe('the practice list', () => {
     expect(listed.slice(0, 3)).toEqual(['FULL_HOUSE', 'NAKED_SINGLE', 'HIDDEN_SINGLE']);
   });
 
-  it('marks a technique rare when fewer than 1 puzzle in 100 needs it, and keeps it in the list', () => {
+  it('marks a technique rare when used in fewer than 1 puzzle in 100, and keeps it in the list', () => {
     const rows = practiceSections().flatMap((s) => s.rows);
     // rare by the figure the row shows: "1 in N" with N over 100, or none met
     for (const r of rows) {
       const p = frequencyParts(r.tech)!;
-      expect(r.rare, r.tech).toBe(p.kind === 'fewer' || (p.kind === 'oneIn' && p.n > 100));
+      expect(r.rare, r.tech).toBe((p.kind === 'count' && p.count / p.sample < RARE_BELOW) || (p.kind === 'oneIn' && p.n > 100));
       // and that is the share's own line, but for a share that rounds to 1 in 100
       if (!(p.kind === 'oneIn' && p.n === 100)) expect(r.rare, r.tech).toBe(share(r.tech) < RARE_BELOW);
     }
@@ -58,7 +60,9 @@ describe('the practice list', () => {
     // 1 in 99 and 1 in 10 are not; none in the sample is
     expect(at(1010)).toEqual([{ kind: 'oneIn', n: 99 }, false]);
     expect(at(10_000)).toEqual([{ kind: 'share', percent: 10 }, false]);
-    expect(at(0)).toEqual([{ kind: 'fewer', n: 100_000 }, true]);
+    expect(at(0)).toEqual([{ kind: 'count', sample: 100_000, count: 0 }, true]);
+    expect(at(1)).toEqual([{ kind: 'count', sample: 100_000, count: 1 }, true]);
+    expect(isRare('SK_LOOP')).toBe(false);
   });
 
   it('a fresh player: nothing marked, nothing touched, and nothing is next', () => {
@@ -89,19 +93,38 @@ describe('the practice list', () => {
     expect(list.length + PRACTICE_TECHS.length).toBe(ALL_TECHS.length);
     expect(list.map((u) => u.tech)).toEqual(ALL_TECHS.filter((t) => !PRACTICE_TECHS.includes(t)));
     const kind = Object.fromEntries(list.map((u) => [u.tech, u.kind]));
-    expect(kind).toMatchObject({
-      BRUTE_FORCE: 'no-pattern',
-      DIGIT_FORCING_CHAIN: 'no-pattern',
-      PATTERN_OVERLAY: 'no-pattern',
-      EXOCET: 'too-rare',
-      X_CYCLES: 'not-practisable',
-      TRIDAGON: 'not-practisable',
-      FINNED_FRANKEN_X_WING: 'not-practisable',
-      SQUIRMBAG: 'redundant',
-      DOUBLE_EXOCET: 'redundant',
-      SK_LOOP: 'not-implemented',
-      FORCING_CHAIN: 'not-implemented'
+    expect(kind).toEqual({
+      BRUTE_FORCE: 'fallback',
+      DIGIT_FORCING_CHAIN: 'forcing',
+      NISHIO_FORCING_CHAIN: 'forcing',
+      CELL_FORCING_CHAIN: 'forcing',
+      UNIT_FORCING_CHAIN: 'forcing',
+      FORCING_NET: 'forcing',
+      PATTERN_OVERLAY: 'overlay',
+      EXOCET: 'rare',
+      X_CYCLES: 'no-puzzles',
+      TRIDAGON: 'no-puzzles',
+      FRANKEN_X_WING: 'no-puzzles',
+      FRANKEN_SWORDFISH: 'no-puzzles',
+      FINNED_FRANKEN_X_WING: 'no-puzzles',
+      SQUIRMBAG: 'disabled',
+      WHALE: 'disabled',
+      LEVIATHAN: 'disabled',
+      DOUBLE_EXOCET: 'disabled',
+      SK_LOOP: 'guide-only',
+      TWINNED_XY_CHAIN: 'guide-only',
+      FORCING_CHAIN: 'family'
     });
-    for (const u of list.filter((u) => u.kind === 'not-practisable')) expect(u.reason).toBe(NOT_PRACTISABLE[u.tech]);
+    for (const tech of ALL_TECHS) {
+      expect(techStatus(tech) === null, tech).toBe(PRACTICE_TECHS.includes(tech));
+      expect(kind[tech] === 'no-puzzles', tech).toBe(!!NOT_PRACTISABLE[tech]);
+      expect(kind[tech] === 'disabled', tech).toBe(!TECHS[tech].enabled);
+    }
+  });
+
+  it('offers Scan for each enabled finder, including techniques without practice puzzles', () => {
+    expect(SCAN_TECHS).toEqual(SOLVE_ORDER.filter((tech) => tech !== 'BRUTE_FORCE'));
+    expect(SCAN_TECHS).toHaveLength(74);
+    for (const tech of PRACTICE_TECHS) expect(SCAN_TECHS, tech).toContain(tech);
   });
 });

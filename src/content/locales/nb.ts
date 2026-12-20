@@ -33,7 +33,7 @@ const nb: LearnLocale = {
     "LOCKED_TRIPLE": {
       "what": "Tre tomme ruter i én boks som også deler en rad eller kolonne, har til sammen bare kandidatene X, Y og Z, selv om ingen rute trenger å ha alle tre.",
       "why": "Tre ruter som alle ser hverandre, trenger tre ulike tall, og bare X, Y og Z er tilgjengelige, så alle tre brukes der. X, Y og Z elimineres fra alle andre ruter i boksen og i den raden eller kolonnen.",
-      "spot": "Sjekk de tre rutene der en boks krysser en rad eller kolonne: alle må være tomme og til sammen ha bare tre ulike kandidater."
+      "spot": "Sjekk de tre rutene der en boks krysser en rad eller kolonne: alle må være tomme og til sammen ha bare tre ulike tall som kandidater."
     },
     "LOCKED_CANDIDATES_1": {
       "what": "Innenfor én boks ligger alle kandidatene for et tall X i samme rad eller samme kolonne, i to eller tre ruter.",
@@ -118,7 +118,7 @@ const nb: LearnLocale = {
     "BUG_PLUS_1": {
       "what": "Alle uløste ruter er toverdiruter, unntatt én med tre kandidater, og i hver enhet forekommer hver kandidat nøyaktig to ganger, unntatt X, som forekommer tre ganger i hver av den rutens enheter.",
       "why": "Uten X i den ruten ville rutenettet bestå av bare toverdiruter med hver kandidat to ganger per enhet, så enhver løsning ville ha en tvilling der hver rute bruker sin andre kandidat. Forutsatt at oppgaven har nøyaktig én løsning, plasseres X i den ruten.",
-      "spot": "Når alle uløste ruter unntatt én er toverdiruter, finner du ruten med tre kandidater: den kandidaten som forekommer tre ganger i rutens rad, er X."
+      "spot": "Se for deg at du fjerner X der, og sjekk at hver uløst rute har to kandidater og hvert manglende tall har to plasser i hver rad, kolonne og boks."
     },
     "SKYSCRAPER": {
       "what": "To rader (eller kolonner) har hver et konjugert par for tallet X; én ende av hvert par deler kolonne (eller rad), og de andre endene ser ikke hverandre.",
@@ -136,9 +136,9 @@ const nb: LearnLocale = {
       "spot": "Skyscraper og 2-String Kite er spesialtilfeller; ellers ser du etter former der minst ett av de konjugerte parene ligger i en boks."
     },
     "EMPTY_RECTANGLE": {
-      "what": "X-kandidatene i en boks ligger alle i én rad og én kolonne; en kolonne (eller rad) utenfor boksen har bare to plasser for X, én i den raden (eller kolonnen).",
-      "why": "Én av de to plassene er X; er det den i boksens rad, ligger boksens X i boksens kolonne. Uansett ser ruten utenfor boksen der den kolonnen krysser raden til den andre plassen, en X, så X fjernes fra den.",
-      "spot": "Se etter en boks der fire ruter som danner et rektangel, ikke har kandidaten X, så X står igjen langs én rad og én kolonne."
+      "what": "Alle X-kandidatene i en boks ligger i rad R eller kolonne C, og en kolonne utenfor boksen har et konjugert par for X med én rute i R.",
+      "why": "Hvis paret plasserer X i R, må boksens X stå i C. Ellers står X i den andre ruten i paret, så uansett kan du fjerne X der raden til den andre ruten krysser C utenfor boksen.",
+      "spot": "Se etter X på begge armene av krysset og bytt om rader og kolonner i hele resonnementet hvis det konjugerte paret ligger i en rad."
     },
     "W_WING": {
       "what": "To toverdiruter, begge med kandidatene X og Z, ser ikke hverandre; et konjugert par for X har én ende som ser den første ruten og én som ser den andre.",
@@ -158,7 +158,7 @@ const nb: LearnLocale = {
     "WXYZ_WING": {
       "what": "Tre ruter i én enhet har til sammen nøyaktig kandidatene W, X, Y og Z; en fjerde rute, en toverdirute med X og Z, ser hver av dem som har X.",
       "why": "Er toverdiruten X, mister de tre rutene X og må dele W, Y og Z mellom seg, så én av dem er Z; ellers er toverdiruten Z. Z elimineres fra alle andre ruter som ser alle rutene i mønsteret som har kandidaten Z.",
-      "spot": "Se etter tre ruter i en enhet med fire kandidater til sammen, og deretter etter en fjerde rute i nærheten, en toverdirute med to av de tallene."
+      "spot": "Se etter tre ruter i en enhet med fire ulike tall som kandidater til sammen, og deretter etter en fjerde rute i nærheten, en toverdirute med to av de tallene."
     },
     "UNIQUENESS_1": {
       "what": "Fire ruter som danner et rektangel i nøyaktig to bokser, der tre har bare X og Y, og den fjerde har X, Y og minst én annen kandidat.",
@@ -168,7 +168,7 @@ const nb: LearnLocale = {
     "UNIQUENESS_2": {
       "what": "Et rektangel i nøyaktig to bokser der to hjørner har bare X og Y, og de to andre har nøyaktig X, Y og Z hver.",
       "why": "Hvis ingen av disse to hjørnene var Z, ville rektangelet bare ha X og Y, og å bytte dem om ville gi en løsning til. Forutsatt at oppgaven har nøyaktig én løsning, er minst ett av dem Z, så Z fjernes fra alle andre ruter som ser begge.",
-      "spot": "Finn to toverdiruter med samme par i et rektangel, og sjekk om begge de andre hjørnene har én og samme ekstra kandidat i tillegg."
+      "spot": "Se etter nøyaktig to hjørner med samme ene ekstrakandidat, også når de ligger diagonalt overfor hverandre, en variant HoDoKu kaller type 5."
     },
     "UNIQUENESS_3": {
       "what": "Et rektangel i nøyaktig to bokser: to hjørner har bare X og Y, de andre deler en enhet, og ekstrakandidatene deres og kandidatene i K andre ruter der utgjør til sammen K+1 tall.",
@@ -183,7 +183,7 @@ const nb: LearnLocale = {
     "UNIQUENESS_5": {
       "what": "Et rektangel i nøyaktig to bokser der ett hjørne har bare X og Y, og de tre andre har nøyaktig X, Y og Z hver.",
       "why": "Hvis ingen av de tre var Z, ville rektangelet bare ha X og Y, og å bytte dem om ville gi en løsning til. Forutsatt at oppgaven har nøyaktig én løsning, er minst ett av dem Z, så Z fjernes fra andre ruter som ser alle tre.",
-      "spot": "Start i en toverdirute og se etter et rektangel der de tre andre hjørnene hver viser samme par pluss én felles ekstra kandidat."
+      "spot": "Se etter samme ene ekstrakandidat i tre hjørner. Varianten med to diagonalt motsatte hjørner med ekstrakandidaten kalles type 2 i sudokUI."
     },
     "UNIQUENESS_6": {
       "what": "Et rektangel i nøyaktig to bokser: to diagonalt motsatte hjørner har bare X og Y, de andre har også ekstrakandidater, og rektangelets to rader, eller to kolonner, har ingen annen X.",
@@ -193,7 +193,7 @@ const nb: LearnLocale = {
     "HIDDEN_RECTANGLE": {
       "what": "Et rektangel i nøyaktig to bokser med X og Y i alle hjørner, der ett hjørne ikke har noe annet, og der X i raden og kolonnen til hjørnet overfor bare har plass i rektangelets hjørner.",
       "why": "Hvis hjørnet overfor var Y, ville X bli tvunget inn i de to tilstøtende hjørnene og Y inn i toverdiruten, så X og Y kunne byttes om og gi en løsning til. Forutsatt at oppgaven har nøyaktig én løsning, fjernes Y fra hjørnet overfor.",
-      "spot": "Ta utgangspunkt i en toverdirute og sjekk hjørnet overfor: ett av de to tallene må danne et konjugert par både i raden og i kolonnen til det hjørnet."
+      "spot": "Start i et hjørne med to kandidater og se etter to konjugerte par på samme tall som møtes i det diagonalt motsatte hjørnet."
     },
     "AVOIDABLE_RECTANGLE_1": {
       "what": "Et rektangel i nøyaktig to bokser med tre løste hjørner, ingen av dem gitte tall: de to som ser det uløste hjørnet, er begge Y, og det overfor er X.",
@@ -207,8 +207,8 @@ const nb: LearnLocale = {
     },
     "EXTENDED_RECTANGLE": {
       "what": "Seks uløste ruter der to rader krysser tre kolonner, eller to kolonner krysser tre rader, i nøyaktig tre bokser, med tre tall pluss ekstrakandidater i én rute eller ett ekstra tall.",
-      "why": "Uten ekstrakandidater kunne de to rutene i hver boks bytte verdier, og det ville gi en løsning til. Forutsatt at oppgaven har nøyaktig én løsning, mister ruten med ekstrakandidater de tre tallene, eller det ekstra tallet fjernes fra ruter utenfor mønsteret som ser alle mønsterrutene som har det.",
-      "spot": "Se etter tre tall som går igjen i to rader eller to kolonner gjennom de samme tre boksene, med to ruter i hver boks."
+      "why": "Uten ekstrakandidater kan du bytte om tallene i alle tre parene samtidig uten å endre tallene i noen enhet, og få en ny løsning. Har oppgaven bare én løsning, fjerner du de tre tallene fra den eneste ruten med ekstrakandidater eller det felles ekstratallet fra ruter utenfor som ser alle plassene det kan ha i mønsteret.",
+      "spot": "I varianten med to rader sjekker du at hver rad beholder sine tre tall og hver valgt kolonne og boks sitt par når du bytter."
     },
     "FINNED_X_WING": {
       "what": "To rader (eller kolonner) har kandidaten X i alle fire hjørnene av et rektangel, og de eneste andre kandidatene deres for X, finnene, ligger alle i boksen til ett av hjørnene.",
@@ -241,8 +241,8 @@ const nb: LearnLocale = {
       "spot": "Finn fire rader som passer i fire kolonner, der én rad har én enkelt kandidat som ikke er finne og de ekstra kandidatene ligger i én boks som en annen kolonne krysser."
     },
     "SUE_DE_COQ": {
-      "what": "To eller tre ruter i en boks, i samme rad eller kolonne, har til sammen to kandidater mer enn antallet ruter; to toverdiruter, én et annet sted i hver av de to enhetene, deler fire av disse kandidatene mellom seg.",
-      "why": "Med like mange ruter som kandidater plasserer mønsteret hver kandidat én gang. Kandidatene i toverdiruten i boksen fjernes fra resten av boksen, kandidatene i den andre toverdiruten fra resten av raden eller kolonnen, og eventuelle øvrige kandidater fra begge.",
+      "what": "To eller tre ruter der en boks og en linje møtes, har to flere ulike kandidattall enn ruter, og to toverdiruter utenfor, én i hver enhet, har hvert sitt par av disse tallene.",
+      "why": "Rutene i skjæringen ser hverandre og begge rutene utenfor, som ikke har noe tall til felles, så hvert tall brukes én gang. Fjern hvert par fra resten av sin enhet og et eventuelt femte tall fra resten av begge enhetene.",
       "spot": "Se etter ruter med mange kandidater der en boks møter en rad eller kolonne; toverdiruter, eller større grupper, et annet sted i hver enhet kan fullføre tellingen."
     },
     "SIMPLE_COLORS": {
@@ -272,7 +272,7 @@ const nb: LearnLocale = {
     },
     "GROUPED_X_CYCLES": {
       "what": "En X-Cycles-sløyfe der en gruppe på to eller tre X-kandidater i én boks og én rad eller kolonne virker som én rute, og gruppen er sann hvis minst én av dem er X.",
-      "why": "Å se en gruppe betyr å se alle medlemmene. En sløyfe som veksler hele veien, fjerner X fra ruter utenfor som ser begge endene av en svak lenke; en node der to sterke lenker møtes, er sann, så ruter som ser den, mister X, og en node der to svake lenker møtes, mister X.",
+      "why": "Når lenkene veksler hele veien, fjerner du X fra ruter utenfor som ser alle rutene i begge ender av en svak lenke. Der to sterke lenker møtes, må én av rutene i noden være X. Der to svake lenker møtes, fjerner du X fra alle rutene i noden.",
       "spot": "Se etter en enhet der alle X-kandidatene ligger i en gruppe pluss én annen rute eller gruppe: de to endene er sterkt lenket."
     },
     "XY_CHAIN": {
@@ -281,23 +281,23 @@ const nb: LearnLocale = {
       "spot": "Start i en toverdirute, anta at den ikke er Z, følg de tvungne tallene gjennom toverdiruter, og stopp når én av dem blir Z."
     },
     "TWINNED_XY_CHAIN": {
-      "what": "Seks ruter der to rader krysser tre kolonner, eller omvendt, som til sammen har nøyaktig seks ulike tall som kandidater, og der mønsterrutene for hvert tall alle ser hverandre.",
+      "what": "Seks toverdiruter der to rader krysser tre kolonner, eller omvendt, har til sammen seks ulike kandidattall, og for hvert tall ser alle rutene med denne kandidaten i mønsteret hverandre.",
       "why": "Hvert tall kan fylle høyst én mønsterrute, men seks ruter trenger seks tall, så hvert tall brukes nøyaktig én gang. Hvert av de seks tallene, X, fjernes fra hver rute utenfor mønsteret som ser alle mønsterrutene som har X.",
       "spot": "Finn tre toverdiruter i én rad eller kolonne som deler et tall, og let så i en parallell rad eller kolonne etter de tre andre rutene."
     },
     "NICE_LOOP": {
       "what": "En sløyfe av kandidater der lenkene veksler mellom sterke og svake, enten feilfritt hele veien rundt eller overalt unntatt i én kandidat der to sterke eller to svake lenker møtes.",
-      "why": "Med feilfri veksling er én ende av hver svak lenke sann: deler endene en rute, fjernes rutens andre kandidater, ellers fjernes tallet deres fra ruter som ser begge. En kandidat der to sterke lenker møtes, plasseres, og en der to svake lenker møtes, elimineres.",
+      "why": "Når lenkene veksler hele veien, er nøyaktig én ende av hver svak lenke sann, så du kan fjerne kandidater som er i konflikt med begge endene. Plasser kandidaten der to sterke lenker møtes. Fjern kandidaten der to svake lenker møtes.",
       "spot": "Følg vekslende lenker ut fra en toverdirute eller et konjugert par, og følg med på om kjeden vender tilbake og lenker seg til kandidaten den startet fra."
     },
     "GROUPED_NICE_LOOP": {
       "what": "En Nice Loop med minst én gruppenode: to eller tre ruter med kandidaten X i én boks og én rad eller kolonne, sann hvis minst én av dem blir X.",
-      "why": "Med feilfri veksling er én ende av hver svak lenke sann, så enhver kandidat som er svakt lenket til begge endene, elimineres. En node der to sterke lenker møtes, er sann: en kandidat plasseres, og en gruppe fjerner X fra ruter utenfor som ser alle rutene i gruppen.",
+      "why": "Når lenkene veksler hele veien, fjerner du kandidater som er i konflikt med begge ender av en svak lenke. Der to sterke lenker møtes, er noden sann, uten at du nødvendigvis vet hvilken rute i gruppen som har tallet. Der to svake lenker møtes, fjerner du kandidaten fra hele noden.",
       "spot": "Der de eneste plassene for X i en enhet er en gruppe pluss én annen rute eller gruppe, kan du bruke den sterke lenken til å forlenge en sløyfe."
     },
     "ALS_XZ": {
       "what": "To nesten låste mengder, hver innenfor én enhet og uten felles ruter, inneholder begge de to tallene X og Z, og hver X i den ene ser hver X i den andre.",
-      "why": "X kan ikke plasseres i begge mengdene, så minst én av dem står igjen med like mange kandidater som ruter og må inneholde Z. Derfor fjernes Z fra hver rute utenfor begge mengdene som ser hver Z i begge mengdene.",
+      "why": "X kan ikke plasseres i begge mengdene, så minst én av dem står igjen med like mange ulike tall som ruter og må inneholde Z. Derfor fjernes Z fra hver rute utenfor begge mengdene som ser hver Z i begge mengdene.",
       "spot": "Begynn med små mengder som toverdiruter, finn to som deler to tall, og sjekk så om rutene med det ene tallet alle ser hverandre."
     },
     "ALS_XY_WING": {
@@ -321,9 +321,9 @@ const nb: LearnLocale = {
       "spot": "Når en kjede stopper opp i en enhet med tre plasser for X, sjekk om to av dem danner en gruppe, så du får en sterk lenke igjen."
     },
     "AIC_ALS": {
-      "what": "En AIC som bruker en ALS som sterk lenke mellom to av tallene i ALS-en: står X ingen steder i ALS-en, må Y stå et sted i den.",
-      "why": "Uten X har ALS-en N kandidater for N ruter, så alle plasseres, også Y. Minst én ende er sann, så kandidater som er svakt lenket til begge, elimineres: et tall i ALS-en er svakt lenket til samme tall i ruter utenfor som ser alle ALS-rutene som har det.",
-      "spot": "En toverdirute gir allerede en sterk lenke, så se deretter på to ruter i én enhet som har tre kandidater til sammen."
+      "what": "En AIC kan bruke en sterk lenke mellom to tall i en ALS fordi Y må være med hvis X mangler.",
+      "why": "Uten X har ALS-en N ulike tall for N ruter, så alle plasseres, også Y. Minst én ende er sann, så kandidater som er svakt lenket til begge, elimineres: et tall i ALS-en er svakt lenket til samme tall i ruter utenfor som ser alle ALS-rutene som har det.",
+      "spot": "Prøv to ruter i samme enhet med kandidatene {1,2} og {2,3}, der minst ett av tallene 1 og 3 må være med, og begge er mulige samtidig."
     },
     "DEATH_BLOSSOM": {
       "what": "Hver kandidat i en stammerute har sitt eget kronblad, en nesten låst mengde der den kandidaten bare finnes i ruter som ser stammen; hvert kronblad har Z, som stammen mangler.",
@@ -371,9 +371,9 @@ const nb: LearnLocale = {
       "spot": "Velg to ruter i samme enhet med få kandidater, og se så etter toverdiruter eller små ALS-er som begge rutene ser."
     },
     "EXOCET": {
-      "what": "Langs én rad eller kolonne har to basisruter i én boks til sammen tre eller fire kandidater; de to andre boksene som linjen går gjennom, har hver en målrute som verken ser basen eller den andre målruten.",
-      "why": "Når hvert basistall som plasseres i en basisrute, også tvinges inn i en målrute, får målrutene de samme to tallene som basen. Målrutene mister alle kandidater som ikke er basistall, og basistall som ikke finnes i noen av målrutene, fjernes fra begge basisrutene.",
-      "spot": "Start med to ruter i samme boks og samme rad eller kolonne som har tre eller fire kandidater, og følg så hvert tall for seg fra basen til målrutene."
+      "what": "To ruter i samme boks og på samme linje kan danne basen i en Exocet hvis de til sammen har tre eller fire ulike kandidater.",
+      "why": "Sjekk for hvert basistall at alle maler som plasserer tallet i en av basisrutene, også plasserer det i en målrute. Da får målrutene de samme to tallene som basen, så fjern andre kandidater fra målrutene og tall som mangler i begge målrutene, fra basen.",
+      "spot": "Velg én målrute i hver av de to andre boksene i boksrekken, én på hver av de to andre linjene."
     },
     "DOUBLE_EXOCET": {
       "what": "To gyldige Exocet-mønstre der basisparene ligger i ulike bokser i samme rad eller kolonne, og der hvert par har de samme fire kandidatene til sammen i sine to ruter.",
@@ -669,7 +669,7 @@ const nb: LearnLocale = {
     },
     "Uniqueness": {
       "label": categoryLabels["Uniqueness"],
-      "note": "Mønstre som ville gi oppgaven to løsninger, og som derfor ikke kan forekomme i en oppgave som har nøyaktig én. Noen løsere lar dem ligge, siden de bygger på at oppgaven har én løsning; en innstilling holder dem utenfor hintene."
+      "note": "Bruk disse teknikkene bare når du vet eller antar at oppgaven har nøyaktig én løsning. De utelukker mønstre som ville gitt minst to løsninger. Du kan slå dem av for hint i Innstillinger."
     },
     "Chains and Loops": {
       "label": categoryLabels["Chains and Loops"],
@@ -689,7 +689,7 @@ const nb: LearnLocale = {
     },
     "Last Resort": {
       "label": categoryLabels["Last Resort"],
-      "note": "Metoder som bygger på prøving, for stillinger der det ikke er noe mønster igjen å finne."
+      "note": "Her finner du sjeldne mønstre, tester av mulige plasseringer og et siste søk etter en løsning."
     }
   },
   "levels": levels,
@@ -708,23 +708,23 @@ const nb: LearnLocale = {
     "Medium": "låste kandidater og delmengder",
     "Hard": "fisk, wings, kites og unike rektangler",
     "Unfair": "kjeder, ALS og fisk med finner",
-    "Extreme": "lange kjeder, fargelegging og forcing nets",
-    "Nightmare": "forcing nets og Exocet"
+    "Extreme": "forcing chains, forcing nets eller en poengsum over 1 800",
+    "Nightmare": "ingen bestemt teknikk kreves"
   },
   "rating": {
     "summary": "sudokUI legger sammen poengene for hvert steg i løsningen til HoDoKu. Poengsummen og den vanskeligste teknikken avgjør nivået. Hintene dine kan følge en annen vei.",
     "points": [
       {
-        "title": "Letteste teknikk først",
-        "text": "Teknikkene prøves i HoDoKus faste rekkefølge, fra singler opp til forcing nets, og den første som virker, blir brukt. Vanskelighetsgraden måler derfor en løsningssti bygd av de letteste stegene som finnes, ikke den smarteste stien."
+        "title": "Søkerekkefølgen i HoDoKu",
+        "text": "Ved vurdering prøver sudokUI teknikkene i HoDoKus faste rekkefølge og bruker den første som passer. Et annet steg kan gi færre poeng. Hvis ingen logisk teknikk passer, bruker sudokUI brute force."
       },
       {
         "title": "HoDoKus eget tall",
         "text": "sudokUI bruker løseren fra HoDoKu 2.2 til å vurdere oppgavene. En naken singel koster 4 poeng, en X-Wing 140 og en Forcing Net 700. På alle de 12 472 oppgavene som sudokUI laget til testen, ga sudokUI og HoDoKu samme nivå, nøyaktig samme vanskelighetsgrad og samme løsningsvei."
       },
       {
-        "title": "Ikke stien hintene går",
-        "text": "Som standard tar hint og Steg HoDoKus teknikker først, og går bare der de ikke finner noe videre til teknikkene sudokUIs egen løser kjenner og HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair og 3D Medusa. I Innstillinger kan de bruke alle sudokUIs teknikker i stedet, slik øving og Skann alltid gjør. Der en teknikk passer flere steder, kan et hint også velge et annet sted enn HoDoKu ville, så stegene du ser, summerer seg ikke alltid til vanskelighetsgraden. Med entydighet slått av i Innstillinger unngår hintene dine entydighetsteknikkene; vanskelighetsgraden er fortsatt HoDoKus, den samme for alle spillere."
+        "title": "Slik velger Hint og Steg neste trekk",
+        "text": "Som standard prøver Hint og Steg først teknikkene HoDoKu bruker for å beregne poengsummen. Hvis ingen passer, prøver de resten av teknikkene i sudokUI. De kan finne samme mønster et annet sted på brettet. Derfor kan løsningen din avvike fra den som bestemmer poengsummen. I Innstillinger kan du velge den fulle søkerekkefølgen i sudokUI, som Øving og Skann allerede bruker. Slår du av entydighet, hopper Hint og Steg over teknikker som forutsetter én løsning. Poengsummen er den samme."
       },
       {
         "title": "En egen vanskelighetsgrad, senere",
@@ -745,53 +745,55 @@ const nb: LearnLocale = {
     ]
   },
   "method": {
-    "name": "Slik løser de beste",
-    "title": "Hvordan løse sudoku som de beste | sudokUI",
-    "description": "Sudokumestere fyller ikke inn kandidater først. De ser etter singler, merker bare sikre par og bruker tyngre teknikker i fast rekkefølge. Slik øver du på det.",
-    "h1": "Slik spiller de beste sudokuløserne",
-    "lead": "De raskeste løserne skriver nesten ingenting ned. De skanner brettet, merker bare det som er sikkert, og tyr til notater og vanskeligere teknikker bare når oppgaven tvinger dem til det. Rekkefølgen de jobber i, er rekkefølgen sudokUI lærer bort.",
+    "name": "Løs sudoku raskere",
+    "title": "Slik løser du sudoku raskere | sudokUI",
+    "description": "Øv på å løse sudoku raskere. Let etter singler, prøv Snyder-notasjon og lær når det lønner seg å skrive inn kandidater, på papir eller i sudokUI.",
+    "h1": "Slik løser du sudoku raskere",
+    "lead": "Se over brettet før du skriver inn alle kandidatene. Bruk notater når du trenger dem. Her er en framgangsmåte du kan øve på både på papir og i sudokUI.",
     "sections": [
       {
-        "heading": "Begynn uten å skrive noe",
+        "heading": "Se over brettet først",
         "paragraphs": [
-          "Konkurranseløsere har plassert de ti første tallene før en nybegynner er ferdig med å skrive kandidater. De tar ett tall om gangen og leter etter det over hele rutenettet: der radene og kolonnene som allerede har tallet, bare lar én ledig rute stå igjen i en boks, er det en skjult singel, og tallet skrives inn der. Så neste tall. Dette kryssøket (cross-hatching på engelsk) finner det meste av en lett oppgave på egen hånd, og det virker på papir, på mobilen, overalt.",
-          "Et fullt kandidatrutenett er det motsatte. Det tar minutter å skrive, det gjemmer de få notatene som betyr noe blant dusinvis som ikke gjør det, og hver plassering betyr at noe må viskes ut. De beste løserne begynner aldri der.",
-          "En plassering avslutter ikke et søk, men starter et mindre. Hvert tall som plasseres, endrer sin rad, sin kolonne og sin boks, så den raske løseren ser der først: er tallet nå en singel i en naboboks, og har ruten som ble fylt, etterlatt en singel et sted i raden eller kolonnen sin? Først da fortsetter søket med neste tall. Det er først en hel runde fra 1 til 9 uten en eneste plassering som viser at singlene er brukt opp."
+          "Velg et tall og finn en boks som mangler det. Sjekk hver rad og kolonne som går gjennom boksen. Står tallet der fra før, kan du utelukke alle rutene i boksen på den linjen.",
+          "Er det bare én mulig rute igjen i boksen, setter du inn tallet der. Da har du funnet en skjult singel ved hjelp av kryssøk. Prøv det samme tallet i de andre boksene før du går videre til neste tall.",
+          "Når du har lett etter tallene fra 1 til 9 i boksene, ser du etter skjulte singler i hver rad og kolonne. Har et tall som mangler, bare én mulig plass? Se så etter nakne singler i hver tomme rute. Passer bare ett tall? Hver gang du setter inn et tall, sjekker du raden, kolonnen og boksen på nytt før du tar en ny runde."
         ]
       },
       {
-        "heading": "Merk bare par: Snyder-notasjon",
+        "heading": "Snyder-notasjon",
         "paragraphs": [
-          "Når et tall har nøyaktig to plasser igjen i en boks, og ikke flere, skriver de det smått i hjørnet av begge rutene. Ingenting annet blir merket. Disse hjørneparene, oppkalt etter mesteren Thomas Snyder, som gjorde vanen kjent, er råmaterialet for neste fase: to hjørnenotater i én rad i en boks er et pekende par, to tall som deler de samme to rutene, er et skjult par, og to bokser der parene ligger på linje, er starten på en X-Wing.",
-          "I sudokUI er modusen Hjørne laget for dette: hvert notat er knyttet til sitt tall, paret er fortsatt synlig når ruten er valgt, og hint resonnerer ut fra notatene dine, ikke fra et kandidatrutenett du aldri skrev."
+          "Med Snyder-notasjon, oppkalt etter Thomas Snyder, merker du et tall i en boks bare når det har nøyaktig to mulige plasser. Bruk Hjørne til å merke begge rutene. Hvis to tall bare kan stå i de samme to rutene, danner de et skjult par.",
+          "Anta at 6 bare kan stå i r4c1 og r5c1 i den midterste boksen til venstre. Begge rutene ligger i kolonne 1, så du kan stryke 6 i resten av kolonnen. Dette er et pekende par."
         ]
       },
       {
-        "heading": "Rekkefølgen oppgaven krever",
+        "heading": "En rekkefølge du kan øve på",
         "paragraphs": [
-          "Singler først, til det ikke er flere igjen. Så boksparene: pekende og hevdende, som ikke koster noe når hjørnenotatene først er på plass. Så nakne og skjulte par og tripler i linjene. Først når alt dette er brukt opp, fyller de beste løserne inn de gjenværende kandidatene, og da for hele rutenettet på en gang, aldri rute for rute.",
-          "Med kandidatene på plass blir søket bredere: X-Wing, Skyscraper og kite på ett tall, så XY-Wing og W-Wing på toverdiruter, og deretter kjeder. Dette er den samme rekkefølgen som løseren i sudokUI følger når den vurderer en oppgave. Derfor er teknikkguiden sortert slik, og derfor nevner et hint den letteste teknikken som virker, aldri en vanskeligere.",
-          "Rekkefølgen er en stige du klatrer opp fra bunnen hver gang, ikke en rekke du går gjennom én gang. Etter hvert gjennombrudd på et høyere trinn, enten det er et pekende par, et skjult par eller en X-Wing, går du rett tilbake til singlene: én eliminering frigjør ofte en singel, og den singelen frigjør tre til. Ingen fortsetter å lete etter X-Wing mens det finnes en singel. Løseren gjør det på samme måte og begynner fra den letteste teknikken igjen etter hvert steg."
+          "Etter singlene ser du etter låste kandidater, både pekende og hevdende. For å finne hevdende kandidater må du sjekke hele raden eller kolonnen. Hvis alle mulige plasser for et tall som mangler, ligger i samme boks, kan du stryke tallet i resten av boksen. Se så etter nakne og skjulte par og tripler. Fyll inn hele kandidatlister ved behov.",
+          "Prøv X-Wing, Skyscraper og 2-String Kite på ett tall, så XY-Wing og W-Wing på toverdiruter og til slutt kjeder. Guiden grupperer teknikkene etter familie. For å beregne poengsummen følger sudokUI HoDoKus faste rekkefølge og bruker brute force om nødvendig. Hint og Steg bruker det første trekket de finner med innstillingene dine.",
+          "Se etter singler igjen hver gang du fjerner en kandidat. Et tall kan ha bare én mulig plass igjen, eller en rute kan ha bare ett mulig tall."
         ]
       },
       {
         "heading": "Ekspertoppgaver: kandidater, så lenker",
         "paragraphs": [
-          "I oppgavene som nettsteder for eksperter publiserer, er åpningen den samme, men kort: singlene tar slutt tidlig. Derfra tenker de sterkeste løserne i lenker heller enn i navngitte mønstre. Et tall med to plasser i en enhet er en sterk lenke, og en toverdirute er en sterk lenke mellom to tall. Kjeder av sterke og svake lenker beviser elimineringer, og de navngitte teknikkene fra X-Wing og opp til den vekslende slutningskjeden (AIC) er alle spesialtilfeller av én og samme kjede. Fargelegging er samme idé, med maling i stedet for piler.",
-          "Entydighetsmønstre er den andre snarveien for eksperter: en publisert oppgave har én løsning, så ethvert oppsett som ville tillate to, er utelukket, og familien av unike rektangler gjør det om til elimineringer på sekunder."
+          "Når du går tom for singler, se etter et tall med bare to plasser igjen i en enhet eller en rute med bare to kandidater. I begge tilfeller stemmer nøyaktig én av mulighetene. Følg konsekvensene av hvert valg. Hvis begge veier utelukker samme kandidat, kan du fjerne den. Fargelegging hjelper deg å holde orden på de to mulighetene.",
+          "Bruk entydighet bare når du vet eller antar at oppgaven har nøyaktig én løsning. Hvis de samme to tallene fylte alle fire hjørnene i et unikt rektangel, kunne du byttet dem om og fått en løsning til. Minst ett hjørne må derfor ha et annet tall."
         ]
       },
       {
-        "heading": "Fart er gjenkjenning",
+        "heading": "Øv på ett mønster om gangen",
         "paragraphs": [
-          "Den raskeste løseren på en gitt vanskelighetsgrad er ikke den som skriver raskest, men den som ser mønsteret først. Mestere forteller at de ser en X-Wing slik en leser ser et ord, uten å stave seg gjennom det. Det kommer av repetisjon på akkurat det mønsteret, og det er det øvingsmodusen er til for: velg en teknikk, få en oppgave som trenger den uten noe vanskeligere i veien, og møt mønsteret som det aller neste trekket, igjen og igjen.",
-          "To vaner holder tiden nede. Ikke ødelegg godt arbeid ved å fylle inn kandidater for tidlig, og ikke let etter en vanskelig teknikk mens en lett teknikk fortsatt er tilgjengelig. Sorteringen etter læringsverdi i guiden viser hvilke teknikker det lønner seg mest å øve på: de som trengs ofte, vektet etter hvor mye de koster."
+          "Velg en teknikk i Lær. Som standard åpner Øving en oppgave der du kan bruke teknikken med én gang. Vil du løse oppgaven fra starten, slår du av «Hopp til teknikken» under Øving i Innstillinger.",
+          "Velg «De som er mest verdt å lære, først» i guiden for å få forslag til hva du kan øve på. Rangeringen bygger på et utvalg oppgaver laget av sudokUI. Poengverdien til hver teknikk i sudokUI ganges med andelen oppgaver der den fulle løseren brukte teknikken minst én gang."
         ]
       },
       {
-        "heading": "Slik trener du på det her",
+        "heading": "Slik leser Hint og Skann notatene dine",
         "paragraphs": [
-          "Nye spill starter med autokandidater slått av, slik en mester ville begynt; unntaket er en øvingsoppgave som hopper rett til teknikken sin. Bruk hjørnenotater til Snyder-par og la resten stå tomt. Når du står fast, viser Skann alle teknikker som virker i akkurat denne stillingen med dine egne notater, så du lærer hva du gikk glipp av, ikke hva et kandidatrutenett ville ha vist. Skann teller som hjelp, slik alt annet i Hjelp-boksen gjør: fullfør uten noe av det, så teller resultatet som løst uten hjelp."
+          "Nye spill starter med Autokandidater av. Når du hopper rett til teknikken i en øvingsoppgave, er de slått på.",
+          "Snyder-notater er ufullstendige. Velg «De er ufullstendige notater» når du blir spurt. Hint og Skann bruker tallene som står på brettet, og tar hensyn til elimineringer som allerede er utført. Et tall kan fortsatt passe selv om du ikke har notert det.",
+          "Velg «De er mine gjenværende kandidater» bare hvis du har notert alle gjenværende kandidater i hver rute med notater. Da leser Hint og Skann hjørne- og midtnotatene i hver rute som én liste. Begge verktøyene teller som hjelp."
         ]
       }
     ]
@@ -807,13 +809,13 @@ const nb: LearnLocale = {
         {
           "heading": "Slik virker det",
           "paragraphs": [
-            "En ny oppgave åpner ved midnatt der du er. Løser du den uten hjelp, kan du sende inn tiden din. Resultatene viser antall innsendte tider uten hjelp. Etter 10 innsendte tider vises også en avrundet, typisk tid. Den oppdateres når det har kommet inn 10 nye tider."
+            "En ny oppgave åpner ved midnatt der du er. Løser du den uten hjelp, kan du sende inn tiden din den dagen oppgaven åpner eller opptil 7 dager senere. Resultatene viser antall innsendte tider for løsninger uten hjelp. Etter 10 innsendte tider vises også en avrundet, typisk tid. Den oppdateres når det har kommet inn 10 nye tider."
           ]
         },
         {
           "heading": "Hvor vanskelig er den?",
           "paragraphs": [
-            "Dagens oppgave er vanligvis Middels eller Vanskelig. Nivået og HoDoKu-vanskelighetsgraden vises i topplinjen, som for alle andre oppgaver."
+            "Dagens oppgave har vanligvis nivået Middels eller Vanskelig. Som standard viser topplinjen nivået og HoDoKu-vanskelighetsgraden. Slå på «Skjul vanskelighetsgraden under spillet» i Innstillinger for å skjule begge til du er ferdig."
           ]
         },
         {
@@ -833,9 +835,9 @@ const nb: LearnLocale = {
     "/sudoku-solver/": {
       "name": "Sudokuløser",
       "title": "Gratis sudokuløser som forklarer hvert steg | sudokUI",
-      "description": "Skriv inn en sudoku og se den løst steg for steg: hver teknikk navngitt, tegnet på brettet og forklart. Gratis og privat, og virker uten nett.",
+      "description": "Legg inn en sudoku med nøyaktig én løsning. Følg en løsningsvei steg for steg, med forklaringer på brettet og brute force ved behov.",
       "h1": "En sudokuløser som forklarer hvert steg",
-      "lead": "Skriv inn en hvilken som helst sudoku, så løser sudokUI den slik et menneske ville gjort: én navngitt teknikk om gangen, tegnet på brettet og forklart med ord.",
+      "lead": "Legg inn en gyldig sudoku med nøyaktig én løsning. sudokUI forklarer hvert trekk på brettet. Hvis ingen logiske steg blir funnet med innstillingene dine, kan Steg bruke brute force til å sette inn et tall og fortsette.",
       "sections": [
         {
           "heading": "Legg inn oppgaven",
@@ -846,25 +848,25 @@ const nb: LearnLocale = {
         {
           "heading": "Se hele løsningsstien",
           "paragraphs": [
-            "Steg viser alle stegene i én fullstendig løsning, letteste teknikk først, med det dyreste steget markert som nøkkeltrinnet. Klikk på et steg for å sette brettet til stillingen rett før det."
+            "Steg viser én fullstendig løsningsvei. I hver stilling brukes det første trekket som passer med innstillingene dine. Steget som gir flest poeng i sudokUI, merkes som nøkkeltrinn hvis løsningsveien inneholder mer enn singler. Velg et steg for å se brettet rett før trekket."
           ]
         },
         {
           "heading": "Eller ta ett steg om gangen",
           "paragraphs": [
-            "Hint nevner først neste teknikk, viser den så på brettet med en forklaring, og bruker den til slutt hvis du vil. Skann viser alle teknikker som virker i stillingen akkurat nå, ikke bare den letteste, og Sjekk markerer feil tall."
+            "Hint gir deg navnet på teknikken og kan vise deg trekket før du bruker det. Skann viser ett eksempel på hver aktivert teknikk som blir funnet i stillingen. Sjekk markerer feil tall."
           ]
         },
         {
-          "heading": `${COUNTS.implemented} teknikker, maskinkontrollert`,
+          "heading": `Utforsk ${COUNTS.catalogued} teknikker`,
           "paragraphs": [
-            `Løseren kjenner ${COUNTS.implemented} teknikker, fra Naken singel til Exocet og Forcing Net. Hvert hint kontrolleres mot oppgavens riktige løsning før det vises.`
+            `Veiledningen forklarer ${COUNTS.catalogued} teknikker. Du kan øve på ${COUNTS.practice} av dem i ekte oppgaver. Før du får et hint, sjekker sudokUI tallene og strykningene i trekket mot løsningen.`
           ]
         },
         {
-          "heading": "Privat og uten nett",
+          "heading": "Løs på enheten din",
           "paragraphs": [
-            "Alt kjører på enheten din. Det er ingen konto, ingen reklame og ingen opplasting, og appen virker videre uten nettforbindelse når den først er lastet inn."
+            "Løseren kjører på enheten din uten konto eller reklame. Når den er lastet inn, virker den også uten nett. Når du spiller på nett, melder appen som standard fra om spill som startes og fullføres, uten spiller-ID. Du kan slå av tellingen i Innstillinger."
           ]
         }
       ],
@@ -1071,7 +1073,7 @@ const nb: LearnLocale = {
       "aka": [
         "Snyder-merking"
       ],
-      "definition": "En merkemetode oppkalt etter Thomas Snyder: i hver boks merkes et tall bare hvis det har nøyaktig to mulige plasser der, selv om noen løsere også merker tre. Merkingen er ufullstendig, så et notat som mangler, betyr ikke at tallet er eliminert."
+      "definition": "Med denne metoden, oppkalt etter Thomas Snyder, merker du et tall i en boks bare når det har nøyaktig to mulige plasser, selv om noen også merker tre. Et tall kan fortsatt passe selv om du ikke har notert det. Velg «De er ufullstendige notater» når sudokUI spør om notatene dine."
     },
     "cell-name": {
       "term": "rutenavn",
@@ -1143,14 +1145,14 @@ const nb: LearnLocale = {
       "aka": [
         "nakne"
       ],
-      "definition": "Beskriver et mønster i rutene: N ruter i én enhet har til sammen bare N kandidater. En naken singel er en rute med én kandidat; et naket par fjerner sine to tall fra enhetens andre ruter."
+      "definition": "Beskriver et mønster i rutene: N ruter i én enhet har til sammen bare N ulike tall som kandidater. En naken singel er en rute med én kandidat; et naket par fjerner sine to tall fra enhetens andre ruter."
     },
     "hidden": {
       "term": "skjult",
       "aka": [
         "skjulte"
       ],
-      "definition": "Beskriver et mønster i tallene: N tall i én enhet har bare N ruter å stå i. En skjult singel er et tall med én mulig rute; et skjult par fjerner alle andre kandidater fra sine to ruter."
+      "definition": "Beskriver et mønster i tallene: N ulike tall i én enhet har bare N ruter å stå i. En skjult singel er et tall med én mulig rute; et skjult par fjerner alle andre kandidater fra sine to ruter."
     },
     "subset": {
       "term": "delmengde",
@@ -1159,14 +1161,14 @@ const nb: LearnLocale = {
         "trippel",
         "kvartett"
       ],
-      "definition": "N ruter i én enhet som til sammen må inneholde N tall, funnet som et naket eller et skjult mønster. Størrelsene to, tre og fire kalles par, trippel og kvartett."
+      "definition": "N ruter i én enhet som til sammen må inneholde N ulike tall, funnet som et naket eller et skjult mønster. Størrelsene to, tre og fire kalles par, trippel og kvartett."
     },
     "locked-set": {
       "term": "låst mengde",
       "aka": [
         "naken delmengde"
       ],
-      "definition": "N uløste ruter i én enhet som til sammen har nøyaktig N kandidater. Disse tallene må fylle disse rutene, så de fjernes fra alle andre ruter i enheten. Låst par og Låst trippel fra HoDoKu er spesialtilfellet der mengden også ligger i én skjæring."
+      "definition": "N uløste ruter i én enhet som til sammen har nøyaktig N ulike tall som kandidater. Disse tallene må fylle disse rutene, så de fjernes fra alle andre ruter i enheten. Låst par og Låst trippel fra HoDoKu er spesialtilfellet der mengden også ligger i én skjæring."
     },
     "locked-candidates": {
       "term": "låste kandidater",
@@ -1212,7 +1214,7 @@ const nb: LearnLocale = {
       "aka": [
         "kobling"
       ],
-      "definition": "En logisk forbindelse mellom to kandidater, eller mellom noder, som en kjede kan bruke. Lenker er sterke eller svake, og en sterk lenke kan også brukes som en svak."
+      "definition": "En sterk lenke betyr at minst ett av to utsagn er sant, mens en svak lenke betyr at høyst ett er sant. Både et konjugert par og de to kandidatene i en toverdirute gir begge typer lenker. For andre noder må du sjekke hvert vilkår for seg."
     },
     "strong-link": {
       "term": "sterk lenke",
@@ -1301,7 +1303,7 @@ const nb: LearnLocale = {
       "aka": [
         "XY-kjede"
       ],
-      "definition": "En AIC som bare består av toverdiruter, med svake lenker mellom rutene på et felles tall. Hvis begge endene har tallet Z, fjernes Z fra alle ruter som ser begge endene."
+      "definition": "En AIC av toverdiruter som er knyttet sammen via felles tall. Gå inn i hver mellomliggende rute på det ene tallet og ut på det andre, slik at begge ender har samme ubrukte kandidat Z. Minst én av endene må da være Z, så fjern Z fra alle ruter utenfor kjeden som ser begge endene."
     },
     "remote-pair": {
       "term": "remote pair",
@@ -1363,12 +1365,12 @@ const nb: LearnLocale = {
         "Whale",
         "Leviathan"
       ],
-      "definition": "Et mønster på ett tall: N basismengder der alle kandidatene for tallet ligger innenfor N dekkmengder. Hver kandidat for tallet i dekkmengdene som ikke ligger i en basismengde, elimineres. Størrelse 2 til 7 heter X-Wing, Swordfish, Jellyfish, Squirmbag, Whale og Leviathan."
+      "definition": "Et mønster for ett tall. I en fisk uten finner har N basismengder ingen felles kandidater for tallet, og N dekkmengder rommer alle disse kandidatene, så tallet kan fjernes fra dekkmengdene utenfor basismengdene. Størrelse 2 til 7 heter X-Wing, Swordfish, Jellyfish, Squirmbag, Whale og Leviathan."
     },
     "x-wing": {
       "term": "X-Wing",
       "aka": [],
-      "definition": "Den minste fisken: i to rader (eller kolonner) har et tall plass bare i de samme to kolonnene (eller radene), så det fjernes fra resten av disse. Til tross for navnet er det en fisk, ikke en wing."
+      "definition": "Den minste grunnformen for fisk i denne katalogen. Et tall har nøyaktig to mulige plasser i hver av to rader, i de samme to kolonnene, så fjern tallet fra resten av de to kolonnene. Rader og kolonner kan bytte roller."
     },
     "swordfish": {
       "term": "Swordfish",
@@ -1386,7 +1388,7 @@ const nb: LearnLocale = {
         "basisenhet",
         "basissektor"
       ],
-      "definition": "En av de N enhetene som definerer en fisk. Ingen kandidat for tallet får ligge i to basismengder, selv om enhetene selv kan overlappe; en kandidat som gjør det, behandles som en endofinne. Hver basismengde må ha tallet nøyaktig én gang, og det gir N sanne ruter til sammen."
+      "definition": "En av de N enhetene i en fisk der tallet må stå én gang i hver. Enhetene kan overlappe, men når vi ser bort fra finnene, kan ingen av de gjenværende kandidatene for tallet tilhøre mer enn én basismengde. Hvis alle finnene er usanne, må tallet derfor stå i N ulike ruter i basismengdene."
     },
     "cover-set": {
       "term": "dekkmengde",
@@ -1394,14 +1396,12 @@ const nb: LearnLocale = {
         "dekkenhet",
         "dekksektor"
       ],
-      "definition": "En av de N enhetene som til sammen inneholder alle kandidatene i fiskens basismengder. Basismengdene trenger N sanne ruter, og hver dekkmengde tar bare én, så kandidatene for tallet i dekkmengdene som ligger utenfor basismengdene, elimineres."
+      "definition": "En av de N enhetene som til sammen dekker alle basiskandidatene i en fisk, med mulig unntak av finnene. Hvis ingen finne er sann, bruker basismengdene N ulike ruter, én i hver dekkmengde, så tallet har ikke plass andre steder i dekkmengdene."
     },
     "fin": {
       "term": "finne",
-      "aka": [
-        "eksofinne"
-      ],
-      "definition": "En basiskandidat i en fisk som ligger utenfor alle dekkmengder. Enten er én av finnene sann, eller så gjelder den vanlige fisken, så en fisk med finner eliminerer bare de kandidatene i dekkmengdene, utenfor basismengdene, som også ser alle finnene."
+      "aka": [],
+      "definition": "En basiskandidat vi ser bort fra når vi prøver en fisk. En eksofinne ligger utenfor alle dekkmengdene, og en endofinne tilhører mer enn én basismengde. Enten er en finne sann, eller så gjelder den vanlige fisken, så en direkte eliminasjon fra den vanlige fisken gjelder fortsatt hvis målruten ser alle finnene."
     },
     "finned-fish": {
       "term": "fisk med finner",
@@ -1415,7 +1415,7 @@ const nb: LearnLocale = {
     "endo-fin": {
       "term": "endofinne",
       "aka": [],
-      "definition": "En basiskandidat som ligger i to basismengder, noe som bare er mulig i franken- og mutantfisk. Den behandles som en finne, for hvis den var sann, ville basismengdene ha færre enn N sanne ruter."
+      "definition": "En kandidat som tilhører mer enn én basismengde i en frankenfisk eller mutantfisk. Hvis den er sann, får flere basismengder tallet samtidig, så basismengdene trenger færre enn N ulike ruter."
     },
     "cannibalism": {
       "term": "kannibalisme",
@@ -1479,7 +1479,7 @@ const nb: LearnLocale = {
         "ER",
         "tomt rektangel"
       ],
-      "definition": "En boks der alle kandidatene for et tall ligger i én rad og én kolonne i boksen, kombinert med et konjugert par utenfor. Sammen virker de som en kjede som fjerner tallet fra én rute."
+      "definition": "En boks der alle kandidatene for et tall ligger på et kryss dannet av én rad og én kolonne. Har en kolonne utenfor et konjugert par med én rute i denne raden, fjerner du tallet der raden til den andre ruten krysser kolonnen i krysset utenfor boksen. Rader og kolonner kan bytte roller."
     },
     "wing": {
       "term": "wing",
@@ -1531,7 +1531,7 @@ const nb: LearnLocale = {
       "aka": [
         "ALS"
       ],
-      "definition": "N uløste ruter i én enhet som til sammen har nøyaktig N+1 kandidater. Fjernes ett av disse tallene fra alle rutene, blir de en låst mengde av de N tallene som er igjen. En toverdirute er den minste ALS-en."
+      "definition": "N uløste ruter i én enhet med til sammen nøyaktig N+1 ulike tall som kandidater. To ruter med {1,2} og {2,3} har fire notater, men bare tre ulike tall. Hvis ett av tallene forsvinner fra hele mengden, danner de N gjenværende tallene en låst mengde."
     },
     "restricted-common-candidate": {
       "term": "begrenset felles kandidat",
@@ -1561,7 +1561,7 @@ const nb: LearnLocale = {
     "sue-de-coq": {
       "term": "Sue de Coq",
       "aka": [],
-      "definition": "To eller tre ruter i én skjæring der kandidatene fordeles mellom en mengde i resten av boksen og en mengde i resten av linjen. Hver del er låst, så tallene i hver del fjernes fra resten av enheten sin."
+      "definition": "I grunnformen har to eller tre ruter der en boks og en linje møtes, to flere ulike tall som kandidater enn det er ruter. En toverdirute et annet sted i hver av enhetene har et par av disse tallene, og parene har ingen tall felles. Hvert par er låst i sin enhet og et eventuelt femte tall i begge."
     },
     "template": {
       "term": "mal",
@@ -1578,14 +1578,14 @@ const nb: LearnLocale = {
         "Junior Exocet",
         "JE"
       ],
-      "definition": "To basisruter i én skjæring, med tre eller fire kandidater til sammen, og to målruter som ikke ser dem, i de to andre boksene i boksrekken. Når hvert basistall er begrenset til høyst to linjer i resten av boksrekken, må målrutene få de samme to tallene som basen, så målrutene mister alle kandidater som basisrutene ikke har."
+      "definition": "To basisruter i samme boks og på samme linje har til sammen tre eller fire ulike kandidater. Velg én målrute i hver av de to andre boksene i boksrekken, én på hver av de to andre linjene. Før du fjerner andre kandidater fra målrutene, må du bevise for hvert basistall at hvis det står i en av basisrutene, må det også stå i en av disse målrutene."
     },
     "uniqueness": {
       "term": "entydighet",
       "aka": [
         "entydighetsteknikk"
       ],
-      "definition": "At en gyldig oppgave har nøyaktig én løsning, brukt som argument når du løser. Enhver kandidat som ville etterlate et dødelig mønster, og dermed to løsninger, er usann."
+      "definition": "Bruk entydighet bare når du vet eller antar at oppgaven har nøyaktig én løsning. Da kan du utelukke enhver kandidat som ville tvunget fram et dødelig mønster."
     },
     "unique-solution": {
       "term": "entydig løsning",
@@ -1595,7 +1595,7 @@ const nb: LearnLocale = {
     "deadly-pattern": {
       "term": "dødelig mønster",
       "aka": [],
-      "definition": "En mengde ruter, ingen av dem gitte tall, der tallene kunne byttes om innbyrdes uten å bryte noen regel. Det ville gi to løsninger, så løsningen på en gyldig oppgave inneholder aldri et slikt mønster."
+      "definition": "Et sett med ruter uten gitte tall der tallene kunne byttes om i det ferdige brettet uten å bryte noen regel. Det ville gitt minst to løsninger, så mønsteret er umulig i en oppgave med én eneste løsning."
     },
     "unique-rectangle": {
       "term": "unikt rektangel",
@@ -1603,41 +1603,41 @@ const nb: LearnLocale = {
         "UR",
         "entydighetstest"
       ],
-      "definition": "Fire ruter, ingen av dem gitte tall, i to rader, to kolonner og to bokser, med de samme to kandidatene. Med bare disse to tallene i alle fire ville det vært et dødelig mønster, så minst én ekstra kandidat i rektangelet er sann. Et hjørne som allerede har mistet ett av de to tallene i et tidligere steg, teller likevel: byttet om ville brettet fortsatt vært en gyldig løsning."
+      "definition": "Fire ruter uten gitte tall danner et rektangel i to rader, to kolonner og to bokser. I standardformen har alle hjørnene det samme kandidatparet, men et tidligere steg kan ha fjernet en kandidat som de plasserte tallene fortsatt tillater. Hvis oppgaven har én eneste løsning, må minst ett hjørne få et annet tall, ellers kunne paret byttet plass og gitt en løsning til."
     },
     "corner": {
       "term": "hjørne",
       "aka": ["hjørner"],
-      "definition": "Én av de fire rutene i et rektangelmønster, der de to radene og de to kolonnene krysser hverandre. I et unikt rektangel holder to hjørner bare paret, gulvet, og to holder noe mer, taket."
+      "definition": "Én av de fire rutene der de to radene og de to kolonnene i et rektangel krysser hverandre. I en vanlig variant av et unikt rektangel har to hjørner bare paret, mens to har ekstrakandidater. I andre varianter fordeler hjørnene seg annerledes."
     },
     "floor": {
       "term": "gulv",
       "aka": ["gulvruter"],
-      "definition": "De to hjørnene i et unikt rektangel som bare holder paret. Uansett hva som skjer kan de bare bli disse to tallene, og det er det som gjør rektangelet farlig; de to andre hjørnene er taket."
+      "definition": "Hjørnene i et unikt rektangel som bare har selve paret. Gulvet har ofte to ruter, men i type 1 har det tre og i sudokUIs type 5 bare én."
     },
     "roof": {
       "term": "tak",
       "aka": ["takruter"],
-      "definition": "De to hjørnene i et unikt rektangel som holder en kandidat i tillegg til paret. Minst én av disse ekstrakandidatene må være sann, ellers ville de fire hjørnene vært et dødelig mønster, og hver entydighetstest er en måte å bruke det på."
+      "definition": "Hjørnene i et unikt rektangel med kandidater i tillegg til paret. Taket har én rute i type 1, to i type 2 og tre i sudokUIs type 5."
     },
     "extra-candidate": {
       "term": "ekstrakandidat",
       "aka": ["ekstra", "ekstrakandidater"],
-      "definition": "I et unikt rektangel: en kandidat i et hjørne utover rektangelets eget par. Ekstrakandidatene bor i taket, og minst én av dem er sann."
+      "definition": "En kandidat utenom paret i et hvilket som helst hjørne av et unikt rektangel. Hvis oppgaven har én eneste løsning, må minst ett hjørne få en ekstrakandidat for å unngå et dødelig mønster."
     },
     "hidden-rectangle": {
       "term": "skjult rektangel",
       "aka": [
         "HR"
       ],
-      "definition": "Et unikt rektangel som finnes gjennom konjugerte par på de to tallene, ikke gjennom toverdiruter. Det fjerner ett av de to tallene fra hjørnet overfor de konjugerte parene."
+      "definition": "Finn et rektangel i nøyaktig to bokser med X og Y i alle hjørner, og start i et hjørne med bare X og Y. Gå til det diagonalt motsatte hjørnet og sjekk at X bare kan stå i rektangelet både i raden og i kolonnen til dette hjørnet. Hvis oppgaven har én eneste løsning, kan du fjerne Y der de to konjugerte parene på X møtes."
     },
     "avoidable-rectangle": {
       "term": "unngåelig rektangel",
       "aka": [
         "AR"
       ],
-      "definition": "Et rektangel der noen ruter allerede er løst av deg, ikke gitt, og resten kunne fullført et dødelig mønster. Kandidaten som ville fullført det, er usann."
+      "definition": "Et rektangel der noen hjørner har tall du har plassert selv, og resten kan fullføre et dødelig mønster. Hvis løsningen er entydig, kan du utelukke en kandidat som ville fullført mønsteret."
     },
     "bug": {
       "term": "BUG",
@@ -1649,21 +1649,21 @@ const nb: LearnLocale = {
     "bug-plus-one": {
       "term": "BUG+1",
       "aka": [],
-      "definition": "En BUG med én ekstra kandidat i én rute. Den kandidaten, den som forekommer tre ganger i sine enheter, må være sann."
+      "definition": "En BUG med én ekstra kandidat i én rute. Hvis løsningen er entydig, må denne kandidaten, den som forekommer tre ganger i hver av enhetene sine, være sann."
     },
     "technique": {
       "term": "teknikk",
       "aka": [
         "strategi"
       ],
-      "definition": "Et navngitt logisk mønster som begrunner en plassering eller en eliminering, for eksempel en skjult singel eller en X-Wing. Hver teknikk har teknikkpoeng som teller med i vanskelighetsgraden."
+      "definition": "Et logisk mønster med eget navn som begrunner en plassering eller en eliminering, for eksempel en skjult singel eller en X-Wing. Bare teknikkene i løsningen HoDoKu bruker til vurderingen, teller med i den publiserte poengsummen."
     },
     "technique-score": {
       "term": "teknikkpoeng",
       "aka": [
         "stegpoeng"
       ],
-      "definition": "Det faste antallet poeng en teknikk legger til hver gang den brukes. sudokUI bruker HoDoKus standardpoeng, fra 4 for en naken singel til 10 000 for prøving og feiling. Teknikker som HoDoKu ikke har, får poeng tett ved sine nærmeste slektninger."
+      "definition": "Poengverdien for én bruk av en teknikk. HoDoKu summerer poengene for stegene i løsningen det bruker til vurderingen, fra 4 for en naken singel til 10 000 for prøving og feiling. Guiden viser også sudokUIs egne verdier. Løseren i sudokUI kan velge en annen vei."
     },
     "solve-path": {
       "term": "løsningssti",
@@ -1735,7 +1735,7 @@ const nb: LearnLocale = {
       "unique": {
         "nav": "Én løsning",
         "heading": "Løftet: én løsning",
-        "intro": "En sidegren med sin egen logikk. En gyldig oppgave har nøyaktig én løsning, og selve det løftet er en ledetråd."
+        "intro": "Bruk entydighet bare når du vet eller antar at oppgaven har nøyaktig én løsning."
       },
       "sets": {
         "nav": "Under alt",
@@ -1744,8 +1744,8 @@ const nb: LearnLocale = {
       },
       "names": {
         "nav": "Navn og historie",
-        "heading": "Hvorfor navnene er et rot",
-        "intro": "Mange av disse navnene kommer fra nettforumer rundt 2005, før noen hadde samlet teknikkene i én teori. De festet seg fordi de var lette å huske og mye brukt, ikke fordi de var systematiske."
+        "heading": "Hvor navnene kommer fra",
+        "intro": "Allerede i 2005 diskuterte spillere navn på teknikker på nettfora. Datoene her viser til diskusjoner vi kan spore. Mønstrene kan ha vært kjent lenge før noen skrev om dem."
       },
       "fast": {
         "nav": "Bli rask",
@@ -1758,7 +1758,7 @@ const nb: LearnLocale = {
         "heading": "To fakta i én regel",
         "paragraphs": [
           "Nøyaktig én gang er to løfter. Minst én gang: har et tall bare to plasser igjen i en enhet, må det stå på en av dem. Høyst én gang: to kandidater for samme tall i ruter som ser hverandre, fordi de deler rad, kolonne eller boks, kan ikke begge være sanne. En rute gir de samme to løftene: den har minst ett tall, og høyst ett.",
-          "Når nøyaktig to muligheter er igjen, to plasser for et tall i en enhet eller to kandidater i en rute, kaller løsere det første faktumet, minst én, for en sterk lenke, og det andre, høyst én, for en svak lenke. Nesten alle teknikkene på dette nettstedet, fra skjult singel til Forcing Net, kombinerer disse to faktaene til en kandidat er utelukket eller et tall er tvunget. Bare entydighetsteknikkene, lenger ned, legger til et eget faktum.",
+          "En sterk lenke betyr at minst ett av to utsagn er sant. En svak lenke betyr at høyst ett er sant. Begge deler gjelder når et tall bare har to plasser igjen i en enhet, og når en rute bare har to kandidater igjen. Nesten alle teknikkene på dette nettstedet, fra skjult singel til Forcing Net, kombinerer disse to faktaene til en kandidat er utelukket eller et tall er tvunget. Bare entydighetsteknikkene, lenger ned, legger til et eget faktum.",
           "Spørsmålet kan stilles på to måter. Spør en rute hvilke tall den fortsatt kan ha, eller spør et tall hvor det fortsatt kan stå i en enhet. Den første måten finner de nakne mønstrene, den andre de skjulte, og gode løsere veksler mellom dem uten å tenke over det."
         ],
         "eli12": "Tenk deg at en rad er et lag med ni spillere med draktnumrene 1 til 9, og at ingen to spillere har samme nummer. Hvis bare to spillere i det hele tatt kan ha nummer 7, har en av dem det. Og hvis én spiller har nummer 7, kan ingen andre på laget ha det. Det er hele spillet. Nesten alle smarte triks er disse to tankene, lenket sammen."
@@ -1791,7 +1791,7 @@ const nb: LearnLocale = {
         "heading": "Fisk: ett tall, mange rader",
         "paragraphs": [
           "Følg nå ett tall over hele rutenettet. Hvis tallet i to rader bare kan stå i de samme to kolonnene, bruker de to radene opp de to kolonnene, én hver, så ingen andre ruter i de kolonnene kan ha det tallet: en X-Wing. Tre rader i tre kolonner er en Swordfish, fire i fire en Jellyfish. I en Swordfish kan en rad ha to eller tre plasser; det som teller, er at alle plassene ligger i de samme tre kolonnene.",
-          "Krymp en X-Wing til én rad og én kolonne, så får du en skjult singel: en rad der tallet bare passer i én kolonne. En skjult singel er altså egentlig en 1-fisk, en X-Wing en 2-fisk og en Swordfish en 3-fisk, og rader og kolonner kan bytte roller. Låste kandidater, pekende og hevdende, er også 1-fisk, med en boks på den ene siden. En fisk som er større enn fire, trengs aldri, fordi en fisk i fem rader alltid kommer sammen med en mindre fisk i kolonnene, akkurat som en naken kvintett kommer sammen med en skjult delmengde på fire eller færre."
+          "Krymp en X-Wing til én rad og én kolonne, så får du en skjult singel. I denne videre betydningen er en skjult singel en 1-fisk, en X-Wing en 2-fisk og en Swordfish en 3-fisk. Låste kandidater, pekende og hevdende, er også 1-fisk, med en boks på den ene siden. For vanlige fisk uten finner som bare bruker rader og kolonner, trenger du aldri en fisk større enn fire. Bruker fem rader bare fem kolonner, må de fire andre kolonnene ha tallet i de fire andre radene, og det gir de samme eliminasjonene."
         ],
         "eli12": "To rader trenger hver sin 5-er. I begge radene kan 5-eren bare stå i kolonne nummer to eller kolonne nummer åtte. Uansett hvordan det går, tar den ene raden kolonne to og den andre kolonne åtte, fordi en kolonne ikke kan ha to 5-ere. Begge kolonnene får altså 5-eren sin fra disse to radene, og alle de andre rutene i dem kan glemme 5."
       },
@@ -1807,15 +1807,15 @@ const nb: LearnLocale = {
       "fins": {
         "heading": "Finner, og fisk med bokser",
         "paragraphs": [
-          "En fisk med finner er en fisk med noen få ekstra kandidater, kalt finnen, samlet i én boks. Enten er fisken ekte, eller så har finnen tallet, så en rute i fiskens kolonner, utenfor radene dens, som ser hver eneste finnerute, mister tallet uansett. En Sashimi-fisk er en fisk med finner der raden med finnen, uten finnen, bare ville hatt én plass igjen. Franken-fisk lar bokser ta plassen til rader eller kolonner.",
+          "Begynn med en vanlig fisk i rader og kolonner. Tenk deg at det er noen flere kandidater for tallet i fiskens rader, utenfor kolonnene. Dette er finner. Enten er ingen av dem sanne og den vanlige fisken gjelder, eller så står tallet i en av finnene. En rute i en dekkolonne utenfor basisradene mister derfor fortsatt tallet hvis den ser alle finnene. I en Sashimi-fisk har én rad bare én plass igjen når vi ser bort fra finnene. I frankenfisk kan bokser erstatte rader eller kolonner.",
           "Enten dette eller det: slik tenker kjeder, og de kommer senere. En fisk med finner er det første stedet på denne siden der en låst mengde og en kjede møtes."
         ],
-        "eli12": "En fisk med finner er en X-Wing med ett rotete hjørne: én rad har en eller to ekstra plasser for 5-eren, alle i samme boks som et av hjørnene i den raden. Enten er den ryddige X-Wingen ekte, eller så står 5-eren på en av de ekstra plassene. En rute mister 5-eren sin på ordentlig bare hvis den mister den i begge historiene: den står i en av X-Wingens kolonner, utenfor de to radene, og ser hver eneste ekstra plass."
+        "eli12": "Se for deg en X-Wing med finner. I den ene raden har 5-eren en eller to ekstra plasser i samme boks som et av hjørnene. Enten gjelder den vanlige X-Wingen, eller så står 5-eren på en av de ekstra plassene. Du kan stryke en 5-er hvis den faller bort i begge tilfeller. Ruten må ligge i en av kolonnene til X-Wingen, utenfor de to radene, og se hver eneste ekstra plass."
       },
       "als": {
         "heading": "Nesten låste mengder",
         "paragraphs": [
-          "En nesten låst mengde er N ruter i én enhet som til sammen har N+1 tall. Ta bort ett hvilket som helst av disse tallene, så blir rutene låst til resten. Den minste er en enkelt toverdirute: én rute, to kandidater.",
+          "En nesten låst mengde er N ruter i én enhet som til sammen har N+1 ulike tall som kandidater. Ta bort ett hvilket som helst av disse tallene, så blir rutene låst til resten. Den minste er en enkelt toverdirute: én rute, to kandidater.",
           "Det gjør hver nesten låst mengde til en bryter. Viser ett av tallene seg å være umulig, blir mengden låst og plasserer alle de andre."
         ],
         "eli12": "Fire venner som sitter sammen, velger hver sin godbit fra en liste med fem, og alle velger forskjellig. Hvis det blir tomt for én av de fem, må de fire vennene ta de fire andre, én hver, så hver eneste av de fire godbitene blir valgt."
@@ -1874,7 +1874,8 @@ const nb: LearnLocale = {
       "pairs": {
         "heading": "Kjeder av par",
         "paragraphs": [
-          "En toverdirute er en sterk lenke inne i en rute: er den ikke det ene tallet, er den det andre. Hopp fra en toverdirute til en annen toverdirute som ser den, gjennom et tall de har felles, og gå ut av hver rute med det andre tallet sitt: det er en XY-Chain. Versjonen med tre ruter er igjen XY-Wing, og slik kan ett mønster være en wing, en bøyd delmengde, to nesten låste mengder og en kjede på samme tid. En Remote Pair er en XY-Chain der alle rutene har de samme to tallene."
+          "I en XY-Chain kobler du sammen toverdiruter som ser hverandre, via et tall de har felles. Gå inn i hver mellomliggende rute på det ene tallet og ut på det andre. Sjekk at den ubrukte kandidaten er den samme i begge ender. Hvis den første ruten får tallet som knytter den til den neste, tvinger kjeden den siste ruten til å ta den ubrukte kandidaten. Uansett kan du fjerne denne kandidaten fra alle ruter utenfor kjeden som ser begge endene.",
+          "Versjonen med tre ruter er igjen XY-Wing, og slik kan ett mønster være en wing, en bøyd delmengde, to nesten låste mengder og en kjede på samme tid. En Remote Pair er en XY-Chain med et partall ruter som alle har de samme to tallene."
         ],
         "eli12": "En rekke dominobrikker har to tall hver, men viser bare det ene. Hver brikke har ett tall felles med brikken før og det andre tallet sitt felles med brikken etter, og naboer står i samme rad, kolonne eller boks, så de kan ikke begge vise tallet de har felles. Hvis den første skjuler det ytre tallet sitt, viser den det felles tallet, så den neste viser det andre tallet sitt, og slik fortsetter det nedover rekken. Altså vises ett av de ytre tallene, og hvis de to er like, er en rute som ser begge endene, ikke det tallet."
       },
@@ -1889,11 +1890,11 @@ const nb: LearnLocale = {
       "deadly": {
         "heading": "Dødelige mønstre",
         "paragraphs": [
-          "Fire ruter i to rader, to kolonner og to bokser som bare kunne ha de samme to tallene, ville vært en felle: de to tallene kunne byttet plass, og begge versjonene ville passet. Det gir to løsninger, så en oppgave med én løsning havner aldri der. Hvis tre hjørner i rektangelet bare har 1 og 2 og det fjerde har 1, 2 og 5, må det fjerde være 5. Det er et unikt rektangel. BUG+1 bruker det samme løftet på en felle som dekker hele rutenettet, og de unngåelige rektanglene bruker det på rektangler der det blant hjørnene er tall du har plassert selv.",
-          "Disse teknikkene er bare gyldige når oppgaven virkelig har én løsning. sudokUI godtar bare oppgaver som har det, så her er de alltid trygge."
+          "Tenk deg fire tomme ruter som danner et rektangel i to rader, to kolonner og nøyaktig to bokser. Hvis de samme to tallene fylte alle fire hjørnene, kunne du byttet dem om uten å bryte noen regel. Det ville gitt minst to løsninger. Anta at løsningen er entydig. Hvis tre hjørner bare har 1 og 2 og det fjerde har 1, 2 og 5, må det fjerde være 5. Det er et unikt rektangel.",
+          "BUG+1 bruker den samme antakelsen på hele brettet. Unngåelige rektangler bruker den når noen hjørner har tall du selv har plassert. sudokUI sjekker at importerte oppgaver har én eneste løsning, men dine egne plasseringer og elimineringer må fortsatt være riktige."
         ],
-        "eli12": "Fire tomme ruter ligger i hjørnene av et rektangel, i to rader, to kolonner og bare to bokser. Tre av dem kan bare være 1 eller 2. Hvis den fjerde også var 1 eller 2, kunne du byttet om alle 1-ere og 2-ere i de fire hjørnene, og oppgaven ville fortsatt gått opp: to svar. En god oppgave har bare ett, så det fjerde hjørnet er verken 1 eller 2.",
-        "caption": "Et unikt rektangel. Tre blå hjørner har bare 1 og 2. Hvis det fjerde hjørnet også var 1 eller 2, kunne 1-erne og 2-erne bytte plass, og oppgaven ville hatt to løsninger. Derfor fjernes 1 og 2 der, og hjørnet er 5."
+        "eli12": "Anta at oppgaven bare har ett svar. Fire tomme ruter danner et rektangel i to rader, to kolonner og bare to bokser. Tre av hjørnene kan bare være 1 eller 2. Hvis det fjerde også var 1 eller 2, kunne du byttet om alle 1-erne og 2-erne i hjørnene og fått et annet svar. Det fjerde hjørnet trenger altså et annet tall.",
+        "caption": "Tre blå hjørner har bare 1 og 2. Hvis det fjerde hjørnet også var 1 eller 2, kunne 1-erne og 2-erne byttet plass og gitt minst to løsninger. Hvis løsningen er entydig, kan du fjerne 1 og 2 i det hjørnet, så bare 5 står igjen."
       },
       "truths": {
         "heading": "Sannheter og lenker",
@@ -1904,35 +1905,35 @@ const nb: LearnLocale = {
         "eli12": "Tre jobber trenger nøyaktig én hjelper hver, og bare tre hjelpere kan gjøre noen av dem i det hele tatt. Ingen hjelper kan ta to jobber. Derfor blir alle de tre hjelperne opptatt med disse jobbene, og ingen av dem er ledig for noe annet på listene sine."
       },
       "x-wing-first": {
-        "heading": "X-Wing kom først",
+        "heading": "Hvorfor X-Wing er en fisk",
         "paragraphs": [
-          "Allerede i juni 2005 regnet en fast forumdeltaker X-Wing og Swordfish blant de få navnene som de fleste spillere var enige om, og ingen i den tråden kunne si hvem som hadde funnet på dem. Fisken med to rader var kjent og hadde fått navn før spillerne så at tre eller fire rader også virker, så familien ble navngitt rundt den: Swordfish, Jellyfish, og så Squirmbag, Whale og Leviathan for størrelser ingen trenger. Derfor er X-Wing en fisk og ikke en wing.",
-          "Squirmbag var upopulært, og mot slutten av 2005 foreslo spillere Starfish i stedet. X-en står mest sannsynlig for den diagonale formen som de fire hjørnene danner. Star Wars-jageren og dobbeltdekkeren Fairey Swordfish er populære historier uten kjent kilde, så regn dem som folklore."
+          "I juni 2005 nevnte forumbrukeren scrose X-Wing og Swordfish som navn mange spillere allerede kjente. Jellyfish og Squirmbag dukket opp i samme diskusjon. Det som binder dem sammen, er måten vi teller rader og kolonner på. X-Wing er den minste av disse fiskene, med to rader og to kolonner.",
+          "Mot slutten av 2005 foreslo noen spillere Starfish i stedet for Squirmbag. Du kan huske X-en i X-Wing ved å tegne de to mulige diagonalene mellom de fire hjørnene."
         ]
       },
       "letters": {
         "heading": "Bokstaver som teller tall",
         "paragraphs": [
-          "I wingene teller bokstavene nesten antallet tall. XYZ-Wing, WXYZ-Wing og VWXYZ-Wing bruker tre, fire og fem tall, så som bøyde delmengder er de en trippel, en kvartett og en kvintett. XY-Wing bruker også tre tall og er en bøyd trippel, som XYZ-Wing, men bokstavene navngir bare de to tallene i pivoten. Y-Wing er ikke en annen eller nyere teknikk. Navnet oppsto i 2005 som en kortform for XY-Wing på forumene, og begge navnene er fortsatt i bruk. De større wingene, fra VWXYZ og oppover, har også navn, men de blir funnet som ALS-XZ, regelen de kommer fra, og noen guider bruker nå bare det navnet.",
+          "XYZ-Wing, WXYZ-Wing og VWXYZ-Wing bruker tre, fire og fem tall. En XY-Wing bruker også tre tall, men bokstavene viser til de to kandidatene i midtruten. Y-Wing er et annet navn på samme mønster. Større varianter med denne formen finner du under ALS-XZ i sudokUI.",
           "W-Wing bryter mønsteret: den er en kjede, og W-en teller ingenting."
         ]
       },
       "shape-names": {
         "heading": "Navn som lærer bort",
         "paragraphs": [
-          "Den 26. desember 2005 la en forumbruker ved navn Havard ut Skyscraper og 2-String Kite, og innrømmet samtidig at begge var Turbot Fish. En annen fast deltaker spurte hvorfor en teknikk som allerede fantes, trengte nye navn, og listet opp ti navn som allerede var i bruk for den samme familien. Havard svarte at navnene hjelper folk å huske mønsteret. Navnene som beskriver formen, vant, fordi de lærer bort bedre.",
-          "Sue de Coq sies vanligvis å være oppkalt etter forumnavnet til spilleren som først la den ut, da under navnet Two-Sector Disjoint Subsets. Bob Hanson ga selv 3D Medusa navnet: en tredimensjonal visning fikk ham til å tenke på Medusa og håret hennes."
+          "Den 26. desember 2005 beskrev forumbrukeren Havard Skyscraper og 2-String Kite som to former for Turbot Fish. Hvorfor gi dem egne navn? Navnene beskriver formen. De gjør det lettere å huske mønsteret.",
+          "Sue de Coq går også under det beskrivende navnet Two-Sector Disjoint Subsets. Bob Hanson brukte navnet 3D Medusa om en teknikk som knytter kandidater for ulike tall sammen ved hjelp av farger."
         ]
       },
       "history": {
-        "heading": "Hvordan sudokuløsing endret seg",
+        "heading": "Løseteknikkenes historie i korte trekk",
         "paragraphs": [
-          "Teknikkene kom som separate triks med separate navn, og teorien som binder dem sammen, kom senere. Den rekkefølgen er grunnen til at katalogen minner om en dyrehage."
+          "Diskusjonene viser hvordan spillere sammenlignet lignende mønstre og lette etter regler som kunne forklare flere på én gang."
         ],
         "points": [
           {
             "when": "Midten av 2005",
-            "what": "X-Wing og Swordfish er allerede standardnavn, og fisk på opptil fem rader har navn på et programmererforum."
+            "what": "En forumdiskusjon nevner X-Wing, Swordfish, Jellyfish og Squirmbag som navn på fisk av økende størrelse."
           },
           {
             "when": "Høsten 2005",
@@ -1944,11 +1945,11 @@ const nb: LearnLocale = {
           },
           {
             "when": "Desember 2005",
-            "what": "Skyscraper og 2-String Kite får navnene sine. 3D Medusa, Bob Hansons fargelegging på tvers av alle tallene, er allerede et av navnene som er i bruk."
+            "what": "Havard beskriver Skyscraper og 2-String Kite. Spillerne diskuterer også 3D Medusa, en fargeleggingsteknikk som omfatter flere tall."
           },
           {
-            "when": "Januar 2006",
-            "what": "En fast forumdeltaker oppsummerer det spillerne har lagt merke til: XY-Wing er bare en kort forcing chain, og X-Wing og Turbot Fish er X-Cycles."
+            "when": "Mønstre som kjeder",
+            "what": "Spillere knyttet XY-Wing til en kort forcing chain, X-Wing til en sløyfe med vekselvis sterke og svake lenker og Turbot Fish til en kort, åpen X-Chain."
           },
           {
             "when": "Rundt 2006 og 2007",
@@ -1956,16 +1957,16 @@ const nb: LearnLocale = {
           },
           {
             "when": "Siden da",
-            "what": "Samlende ideer tar over: nesten låste mengder viser at de bøyde wingene er én regel, mengdelogikk viser at fisk, delmengder og kjeder er én telleidé, og ett programs vurderingsskala blir den felles målestokken for vanskelighet."
+            "what": "Spillere bruker nesten låste mengder til å forklare flere wing-mønstre. Mengdelogikk knytter fisk, delmengder og kjeder sammen ved hjelp av telling."
           }
         ]
       },
       "see": {
-        "heading": "Vanskelig å se er ikke vanskelig å forstå",
+        "heading": "Hvor vanskelig er det å se et mønster?",
         "paragraphs": [
-          "En mye brukt vurderingsskala setter naket par til 3,0, X-Wing til 3,2 og skjult par til 3,4, selv om alle tre, i en rad eller kolonne, er ett og samme mønster sett fra ulike sider. Der får Turbot Fish 6,6, men andre guider, blant dem HoDoKu, lærer den bort tidlig. Slike vurderinger måler hvor vanskelig et mønster er å få øye på, ikke hvor dypt det er. Når du kjenner ideen, slutter et nytt mønster å være noe du må pugge, og blir noe kjent på et nytt sted.",
+          "Den klassiske SE-skalaen gir naket par 3,0, X-Wing 3,2, skjult par 3,4 og Turbot Fish 6,6. Desimaltallene gjelder enkeltteknikker på den skalaen. HoDoKu-vanskelighetsgraden i sudokUI er summen av heltallspoengene for hvert steg i løsningen HoDoKu finner. Hva du selv synes er vanskelig, kan avvike fra begge skalaene.",
           "Let derfor etter ideer, ikke navn. Tell først: singler. Se så etter låste mengder: par og tripler i en enhet, et tall som er begrenset til skjæringen mellom en boks og en linje, ett tall som havner i de samme kolonnene i flere rader. Se deretter etter nesten låste mengder: en toverdirute er den minste nesten låste mengden og starten på hver wing og hver XY-Chain. Følg til slutt lenkene: et tall med to plasser i en enhet er en sterk lenke som venter på å bli en del av en kjede.",
-          "Fanen Slik løser du viser hvordan de beste løserne ordner dette i praksis, og øvingsmodusen gir deg de fleste teknikkene, én om gangen, som det aller neste trekket."
+          "Fanen Slik løser du foreslår en rekkefølge du kan øve i. Velg én teknikk om gangen. Som standard åpnes oppgaven der du kan bruke teknikken med én gang."
         ],
         "eli12": "Du lærer ikke dusinvis av triks. Du lærer tre ideer og ett løfte: ting som må passe, ting som nesten passer, hvis ikke dette så det, og løftet om bare ett svar. Alt annet er de samme tingene i andre klær."
       }
@@ -1978,26 +1979,25 @@ const nb: LearnLocale = {
     "Technique families": "Teknikkfamilier",
     "No technique matches “{q}”.": "Ingen teknikk passer til «{q}».",
     "By family": "Etter familie",
-    "Easiest first": "Letteste først",
-    "Most often needed": "Trengs oftest",
-    "Most often needed first": "De som trengs oftest, først",
+    "Catalogue order": "Katalogrekkefølge",
+    "Most often used": "Mest brukt",
+    "Most often used first": "Mest brukt først",
     "Most worth learning": "Mest verdt å lære",
     "Most worth learning first": "De som er mest verdt å lære, først",
-    "In the order the solver tries them: a technique is only needed once everything above it has run dry.": "I rekkefølgen løseren prøver dem i: en teknikk trengs først når alt over den er brukt opp.",
-    "The techniques that turn up in the most puzzles sudokUI generates, whatever their difficulty.": "Teknikkene som dukker opp i flest av oppgavene sudokUI lager, uansett vanskelighetsgrad.",
-    "How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.": "Hvor ofte en teknikk trengs, vektet etter poengverdien. Vanskelighet og hyppighet er to forskjellige ting: en vanskelig teknikk som dukker opp ofte, er verdt innsatsen det koster å lære den, og slike teknikker kommer først.",
+    "The catalogue follows sudokUI’s full search order and also lists techniques outside that order.": "Katalogen følger den fulle søkerekkefølgen i sudokUI og viser også teknikker utenfor denne rekkefølgen.",
+    "In a sample of {sample} generated puzzles, we counted each technique once per puzzle where sudokUI’s full solver used it. Other solutions may use different techniques.": "For hver av {sample} genererte oppgaver talte vi hver teknikk én gang hvis sudokUI brukte den i den fulle løsningsrekkefølgen. Andre løsninger kan bruke andre teknikker.",
+    "For each technique, we measured the share of {sample} generated puzzles in which sudokUI’s full solver used it at least once. The ranking multiplies this share by the technique’s sudokUI point value.": "For hver teknikk fant vi andelen av {sample} genererte oppgaver der sudokUI brukte den minst én gang i den fulle løsningsrekkefølgen. Vi ganget andelen med poengverdien i sudokUI og rangerte teknikkene etter resultatet.",
     "Learn next": "Lær dette neste",
     "Learn next first": "Det du bør lære neste, først",
     "The techniques most worth learning that you have used least on your own. Every move you make is credited with the easiest technique that justifies it, and a technique you have played unaided moves down the list. Your play stays on this device.": "Teknikkene som er mest verdt å lære, og som du har brukt minst på egen hånd. Hvert trekk du gjør, godskrives den letteste teknikken som begrunner det, og en teknikk du har spilt uten hjelp, rykker ned på listen. Spillingen din blir på denne enheten.",
     "Your play: {n} unaided, {h} from hints": "Din spilling: {n} på egen hånd, {h} fra hint",
-    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Legges til en oppgaves HoDoKu-vanskelighetsgrad hver gang løseren trenger denne teknikken",
-    "Needed in {freq}": "Trengs i {freq}",
-    "Never needed": "Trengs aldri",
     "Why it works": "Hvorfor den virker",
     "How to spot it": "Slik finner du den",
-    "Needed in {freq} that sudokUI generates.": "Trengs i {freq} som sudokUI lager.",
+    "With its full technique order, sudokUI used this technique in {count} of {sample} generated puzzles (about {freq}).": "Med full søkerekkefølge brukte sudokUI denne teknikken i {count} av {sample} genererte oppgaver (omtrent {freq}).",
+    "With its full technique order, sudokUI used this technique in {count} of {sample} generated puzzles.": "Med full søkerekkefølge brukte sudokUI denne teknikken i {count} av {sample} genererte oppgaver.",
+    "With its full technique order, sudokUI used this technique in all {sample} puzzles in the sample.": "Med full søkerekkefølge brukte sudokUI denne teknikken i alle de {sample} oppgavene i utvalget.",
     "Also called {list}.": "Kalles også {list}.",
-    "Practice this technique": "Øv på denne teknikken",
+    "Practise this technique": "Øv på denne teknikken",
     "Scan the running game for this technique (counts as assistance)": "Skann spillet du er i gang med etter denne teknikken (teller som hjelp)",
     "Is it on my board?": "Finnes den på brettet mitt?",
     "Open as a page ↗": "Åpne som egen side ↗",
@@ -2010,18 +2010,26 @@ const nb: LearnLocale = {
     "{name} example on a sudoku board": "Eksempel på {name} på et sudokubrett",
     "Puzzle: {credit}.": "Oppgave: {credit}.",
     "a published example": "et publisert eksempel",
+    "Puzzle source": "Kilde til oppgaven (engelsk)",
+    "Timeline sources": "Kilder til tidslinjen (engelsk)",
+    "Rating reference": "Kilde til vurderingene (engelsk)",
     "In this puzzle the position comes after harder steps.": "I denne oppgaven kommer stillingen etter vanskeligere steg.",
     "Earlier steps already removed {list}.": "Tidligere steg har allerede fjernet {list}.",
     "{d} from {cells}": "{d} fra {cells}",
     "{digits} from {cells}": "{digits} fra {cells}",
     "{list} and {last}": "{list} og {last}",
     "and {n} more": "og {n} til",
+    "How to follow this path": "Slik følger du disse stegene",
+    "In {settings} → {engine}, select “{all}” and turn on “{unique}”. Open the puzzle below and choose {steps}. Expand grouped singles if needed. Viewing the solution excludes this time from your records.": "Under {settings} → {engine} velger du «{all}» og slår på «{unique}». Åpne oppgaven nedenfor og velg {steps}. Utvid grupper med singler om nødvendig. Når du ser løsningen, teller ikke tiden i rekordene dine.",
     "Open this position on the board": "Åpne denne stillingen på brettet",
-    "The solver uses this on the hardest puzzles. It has no pattern to spot, so it is not offered in practice.": "Løseren bruker denne på de vanskeligste oppgavene. Den har ikke noe mønster å se etter, så den tilbys ikke i øvingsmodus.",
-    "The solver uses this on the hardest puzzles. So few puzzles need it that it is not offered in practice.": "Løseren bruker denne på de vanskeligste oppgavene. Så få oppgaver trenger den at den ikke tilbys i øvingsmodus.",
-    "Implemented, but never needed: an easier technique always reaches the same result first.": "Implementert, men trengs aldri: en lettere teknikk kommer alltid fram til det samme resultatet først.",
-    "Only ever needed in puzzles made by hand for it: none can be generated, so it is not offered in practice.": "Trengs bare i oppgaver laget for hånd for den: ingen kan genereres, så den tilbys ikke som øvelse.",
-    "Not implemented in sudokUI: the chain engines already find everything it can.": "Ikke implementert i sudokUI: kjedemotorene finner allerede alt den kan finne.",
+    "The solver can find this technique. We haven’t found suitable practice puzzles yet.": "Løseren kan finne denne teknikken. Vi har ennå ikke funnet egnede øvingsoppgaver.",
+    "This technique is disabled by default in sudokUI and has no dedicated practice puzzles.": "Teknikken er slått av som standard i sudokUI og har ingen egne øvingsoppgaver.",
+    "The guide covers this technique. The solver has no separate search for it, and there are no practice puzzles for it.": "Teknikken er beskrevet i guiden. Løseren søker ikke etter den separat, og den har ingen egne øvingsoppgaver.",
+    "The solver distinguishes four variants (Digit, Nishio, Cell and Unit). They have no dedicated practice puzzles.": "Løseren skiller mellom fire varianter (Digit, Nishio, Cell og Unit). De har ingen egne øvingsoppgaver.",
+    "This pattern appears too rarely in generated puzzles for regular practice. Try the worked example in the guide.": "Mønsteret dukker for sjelden opp i genererte oppgaver til at vi kan tilby jevnlig øving. Prøv eksemplet i guiden.",
+    "The solver compares complete placements of one digit. This technique has no dedicated practice puzzles.": "Løseren sammenligner alle måtene ett tall kan plasseres på i hele brettet. Teknikken har ingen egne øvingsoppgaver.",
+    "The solver tests assumptions and follows their consequences. This technique has no dedicated practice puzzles.": "Løseren tester antakelser og følger konsekvensene av dem. Teknikken har ingen egne øvingsoppgaver.",
+    "The solver uses this as a last resort when it finds no other step. It is unavailable in Scan and Practice.": "Løseren bruker denne metoden som siste utvei når den ikke finner andre steg. Den er ikke tilgjengelig i Skann eller Øving.",
     "Glossary: {term}": "Ordliste: {term}",
     "The words sudoku solvers use, and that the hints in sudokUI use, each defined once.": "Ordene sudokuløsere bruker, og som hintene i sudokUI også bruker, definert én gang hver.",
     "See": "Se",
@@ -2032,8 +2040,9 @@ const nb: LearnLocale = {
     "above {n}": "over {n}",
     "up to {n}": "opptil {n}",
     "no limit": "ingen grense",
-    "fewer than 1 in {n} puzzles": "færre enn 1 av {n} oppgaver",
-    "every puzzle": "alle oppgaver",
+    "Not measured": "Ikke målt",
+    "{count} of {sample} puzzles": "{count} av {sample} oppgaver",
+    "all puzzles in this sample": "alle oppgavene i dette utvalget",
     "{p}% of puzzles": "{p} % av oppgavene",
     "1 in {n} puzzles": "1 av {n} oppgaver",
     "Where 5 can go": "Hvor 5 kan stå",
@@ -2061,22 +2070,22 @@ const nb: LearnLocale = {
     "Sudoku techniques": "Sudokuteknikker",
     "{name}: sudoku technique explained": "{name} i sudoku: teknikken forklart",
     "{what} Why it works, how to spot it, and a puzzle to practise on.": "{what} Hvorfor den virker, hvordan du finner den, og en oppgave å øve på.",
-    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "Slik virker {name} i sudoku: mønsteret, hvorfor det holder, og hvordan du finner det. Teknikk på nivået {level}, {score} poeng.",
+    "Learn the {name} technique in sudoku. See how to spot the pattern and why it works.": "Lær teknikken «{name}» i sudoku. Se hvordan du kjenner igjen mønsteret og hvorfor det virker.",
     "{name} in sudoku": "{name} i sudoku",
-    "rating cost {score}": "koster {score} poeng",
+    "sudokUI catalogue value {score}": "Katalogverdi i sudokUI {score}",
+    "HoDoKu score {score}": "HoDoKu-poeng {score}",
     "also called {list}": "også kalt {list}",
     "how it fits": "hvordan den passer inn",
-    "Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.": "Steg {n} i løsningen av denne oppgaven, funnet og kontrollert av motoren i sudokUI. Rutene navngis etter rad og kolonne: r2c3 er rad 2, kolonne 3.",
+    "Step {n} on sudokUI’s full path with uniqueness enabled. Your Steps list may differ. In the diagram, r2c3 means row 2, column 3.": "Steg {n} når sudokUI bruker alle teknikker og antar én løsning. Stegene dine kan være annerledes. I diagrammet betyr r2c3 rad 2, kolonne 3.",
     "In this puzzle the position comes after steps harder than the technique itself.": "I denne oppgaven kommer stillingen etter steg som er vanskeligere enn selve teknikken.",
     "Play this puzzle from the start": "Spill denne oppgaven fra starten",
     "Open the guide in sudokUI": "Åpne guiden i sudokUI",
     "Practise it on a real puzzle.": "Øv på den i en ekte oppgave.",
-    "sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.": "sudokUI lager en oppgave som trenger {name}, og tar deg rett til stillingen der teknikken kan brukes. Hint tegner mønsteret på brettet og forklarer steget.",
-    "Practice {name}": "Øv på {name}",
+    "sudokUI opens a puzzle where you can use this technique. By default you start at that move. To play from the beginning, turn off “Jump to the technique” in Settings → Practice. Hints show the pattern and explain the step.": "sudokUI åpner en oppgave der du kan bruke denne teknikken. Som standard starter du ved det trekket. Vil du løse oppgaven fra starten, slår du av «Hopp til teknikken» under Innstillinger → Øving. Hint viser mønsteret og forklarer steget.",
+    "Practise {name}": "Øv på {name}",
     "Open in the app's guide": "Åpne i appens guide",
-    "In a puzzle's HoDoKu rating": "I en oppgaves HoDoKu-vanskelighetsgrad",
-    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Hver gang løseren trenger {name}, øker oppgavens HoDoKu-vanskelighetsgrad med {score}. Det er en teknikk i klassen {level}.",
-    "It is needed in {freq} that sudokUI generates.": "Den trengs i {freq} som sudokUI lager.",
+    "On HoDoKu’s rating path": "Når HoDoKu beregner poengsummen",
+    "HoDoKu awards {score} points each time it uses {name} on its rating path.": "Teknikken «{name}» gir {score} poeng hver gang HoDoKu bruker den i løsningen som bestemmer poengsummen.",
     "How the HoDoKu rating works": "Slik regnes HoDoKu-vanskelighetsgraden ut",
     "More {family}": "Flere teknikker: {family}",
     "Sudoku solving techniques: all {n} explained": "Teknikker for å løse sudoku: alle {n} forklart",
@@ -2086,8 +2095,7 @@ const nb: LearnLocale = {
     "Play sudokUI": "Spill sudokUI",
     "How they fit together": "Slik henger de sammen",
     "Worth learning first": "Verdt å lære først",
-    "How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.": "Hvor ofte en teknikk trengs, vektet etter poengverdien, i de {sample} oppgavene sudokUI har laget og vurdert. Vanskelighet og hyppighet er to forskjellige ting: en vanskelig teknikk som dukker opp ofte, er verdt innsatsen det koster å lære den.",
-    "{level}, needed in {freq}": "{level}, trengs i {freq}",
+    "{level} · {freq}": "{level} · {freq}",
     "Sudoku glossary: every solving term explained": "Ordliste for sudoku: alle fagordene forklart",
     "Plain-English definitions of sudoku solving terms: candidates, strong and weak links, conjugate pairs, almost locked sets, fins, deadly patterns and more.": "Fagordene i sudoku forklart på enkel norsk: kandidater, sterke og svake lenker, konjugerte par, nesten låste mengder, finner, dødelige mønstre og mer.",
     "Sudoku glossary": "Ordliste for sudoku",
@@ -2126,18 +2134,17 @@ const nb: LearnLocale = {
     "Total score": "HoDoKu-vanskelighetsgrad",
     "Typical techniques": "Typiske teknikker",
     "Score of every technique": "Poeng for hver teknikk",
-    "HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.": "HoDoKu legger til disse poengene hver gang en teknikk brukes. En strek betyr at teknikken ikke inngår i HoDoKus standardberegning av vanskelighetsgrad. Hyppigheten er målt på sudokUIs egne løsningsveier for {sample} genererte oppgaver.",
+    "Only steps on HoDoKu’s rating path add to the published score. A dash marks a technique outside its default rating.": "Bare stegene i løsningen HoDoKu bruker til å vurdere oppgaven, teller med i poengsummen. En strek markerer en teknikk som ikke inngår i standardvurderingen.",
     "Technique": "Teknikk",
     "Class": "Klasse",
     "Score": "Poeng",
-    "Needed in": "Trengs i",
+    "Used in sample": "Brukt i utvalget",
     "Every technique explained": "Alle teknikkene forklart",
-    "sudokUI's own price for this technique: HoDoKu's rating does not use it": "sudokUIs egen pris for denne teknikken: HoDoKu-vanskelighetsgraden bruker den ikke",
-    "HoDoKu counts it as its {kind}, adding {score} to a puzzle's HoDoKu rating": "HoDoKu regner den som sin {kind} og legger {score} til oppgavens HoDoKu-vanskelighetsgrad",
-    "In sudokUI's engine": "I sudokUIs motor",
-    "HoDoKu counts {name} as its {kind}: each time the solver needs it, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "HoDoKu regner {name} som sin {kind}: hver gang løseren trenger den, øker oppgavens HoDoKu-vanskelighetsgrad med {score}. Klassen er {level}.",
-    "{name} is one of sudokUI's own techniques: HoDoKu's rating does not use it. In sudokUI's engine it costs {score}, a price sudokUI chose. Its class is {level}.": "{name} er en av sudokUIs egne teknikker: HoDoKu-vanskelighetsgraden bruker den ikke. I sudokUIs motor koster den {score}, en pris sudokUI har valgt. Klassen er {level}.",
-    "HoDoKu has it too, but leaves it out of its rating by default.": "HoDoKu har den også, men holder den utenfor vanskelighetsgraden som standard."
+    "In sudokUI’s catalogue": "I katalogen til sudokUI",
+    "HoDoKu groups this technique under “{kind}” and awards {score} points each time it occurs on its rating path.": "HoDoKu regner denne teknikken som «{kind}» og gir {score} poeng hver gang den inngår i løsningen som bestemmer poengsummen.",
+    "The same step is worth {score} points in sudokUI’s solver.": "I sudokUIs egen løsning er det samme steget verdt {score} poeng.",
+    "The sudokUI catalogue value is {score} points. This technique is outside HoDoKu’s default rating.": "Katalogverdien i sudokUI er {score} poeng. Teknikken inngår ikke i HoDoKus standardvurdering.",
+    "HoDoKu also supports this technique as an option.": "Teknikken finnes også som et tilvalg i HoDoKu.",
   }
 };
 

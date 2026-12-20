@@ -239,6 +239,8 @@ function searchFrom(g: Grid, mode: 'chain' | 'loop', maxNodes: number, withAls: 
   const chainStep = (path: number[], elims: CellDigit[], alsInPath: boolean): Step => {
     const chain = path.map(label).join(' → ');
     const { ends, sets, setOf } = chainOf(g, nodes, path, alses);
+    // A bivalue cell can be a one-cell ALS even when it has no drawn set.
+    const multipleAls = alsInPath && new Set(path.map(p => nodes[p].als).filter(a => a !== undefined)).size > 1;
     return {
       tech: alsInPath ? 'AIC_ALS' : 'AIC_GROUPED',
       truth: 'derived',
@@ -250,7 +252,9 @@ function searchFrom(g: Grid, mode: 'chain' | 'loop', maxNodes: number, withAls: 
       links: alternatingLinks(ends, undefined, setOf),
       ...(sets.length > 0 && { sets }),
       description: alsInPath
-        ? tr`AIC with ALS: ${chain}; at least one end is true, so candidates conflicting with both ends are removed.`
+        ? multipleAls
+          ? tr`AIC with ALSs: ${chain}. At least one end is true, so candidates conflicting with both ends are removed.`
+          : tr`AIC with an ALS: ${chain}. At least one end is true, so candidates conflicting with both ends are removed.`
         : tr`Grouped AIC: ${chain}; at least one end is true, so candidates conflicting with both ends are removed.`
     };
   };

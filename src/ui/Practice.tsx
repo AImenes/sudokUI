@@ -1,5 +1,5 @@
 // Learn → Practice: every technique that can be practised, by level and in
-// the order puzzles need them, each with how often puzzles need it, the
+// solver order, each with its frequency on the sampled paths, the
 // player's own record of it and a Practice button; then the techniques
 // that cannot be practised, and why; then the player's record by level and
 // the daily streak (src/content/practiceList.ts, src/state/stats.ts). No
@@ -11,66 +11,38 @@ import { Modal } from './Dialogs';
 import { useStats, dailyStreak, timedOf, TIMED_SINCE } from '../state/stats';
 import { practiceSections, unpractisable, LEARNED_AT, Unpractisable } from '../content/practiceList';
 import { LEVELS, TECHS, Tech, Level } from '../engine/ratings';
-import { frequencyParts } from '../content/frequency';
+import { frequencyLabel, FREQUENCY } from '../content/frequency';
 import { techKey, poolSize } from '../state/pools';
-import { useT, rich, msg, Translator } from '../content/i18n';
+import { useT, rich, Translator } from '../content/i18n';
 import { HubTabs } from './HubTabs';
 import { useBandWords } from './BandTable';
 import type { LearnTarget } from './Learn';
 import { EngineChips } from './EngineChips';
-
-/**
- * "34% of puzzles", "1 in 120 puzzles", or '' for a technique the solver
- * never uses: frequencyLabel's English, one whole phrase per kind. Not
- * through useLearnText, which would pull the guide into the main chunk.
- */
-function frequencyText(t: Translator, tech: Tech): string {
-  const p = frequencyParts(tech);
-  if (!p) return '';
-  if (p.kind === 'fewer') return t('fewer than 1 in {n} puzzles', { n: t.num(p.n) });
-  if (p.kind === 'every') return t('every puzzle');
-  if (p.kind === 'share') return t('{p}% of puzzles', { p: p.percent });
-  return t('1 in {n} puzzles', { n: t.num(p.n) });
-}
 
 const clock = (ms: number) => {
   const secs = Math.floor(ms / 1000);
   return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
 };
 
-// engine/ratings.ts imports no translation, so the reasons of its
-// NOT_PRACTISABLE are matched here, word for word, to a line of the list;
-// a reason changed there shows in English until it is matched again
-const NOT_PRACTISABLE_LINES: Record<string, string> = {
-  'never needed in practice: X-Chains, which run first, find the same loops': msg(
-    '{name}: never needed. X-Chains, which the solver tries first, find the same loops.'
-  ),
-  'never needed in practice: basic and finned fish, which run first, find what it finds': msg(
-    '{name}: never needed. Basic and finned fish, which the solver tries first, find what it finds.'
-  ),
-  'never needed in the puzzles measured: the techniques that run first find what it finds': msg(
-    '{name}: never needed in the puzzles measured. The techniques the solver tries first find what it finds.'
-  ),
-  'only ever needed in specially constructed puzzles; none can be generated': msg(
-    '{name}: needed only in puzzles made by hand for it, and none can be generated.'
-  )
-};
-
-/** why a technique cannot be practised, in one line with its name in it */
+/** Shorter than the guide notes, without pulling the guide into the game. */
 function unpractisableLine(t: Translator, u: Unpractisable): string {
   switch (u.kind) {
-    case 'no-pattern':
-      // not "pattern" (Pattern Overlay is one of these) nor "trial and
-      // error" (Brute Force's other name in Norwegian)
-      return t('{name}: the solver uses it on the hardest puzzles, but there is nothing on the board to spot: it tries digits and sees where they lead.');
-    case 'too-rare':
-      return t('{name}: the solver uses it on the hardest puzzles, but so few puzzles need it that none can be made to practise on.');
-    case 'redundant':
-      return t('{name}: never needed. Easier techniques always find what it finds first.');
-    case 'not-implemented':
-      return t('{name}: left out of sudokUI on purpose. The chain techniques already find everything it can.');
-    case 'not-practisable':
-      return NOT_PRACTISABLE_LINES[u.reason!] ? t(NOT_PRACTISABLE_LINES[u.reason!]) : `{name}: ${u.reason}`;
+    case 'no-puzzles':
+      return t('{name} · We haven’t found suitable practice puzzles yet.');
+    case 'disabled':
+      return t('{name} · Disabled by default in the sudokUI solver.');
+    case 'guide-only':
+      return t('{name} · Covered in the guide. The solver has no separate search for it.');
+    case 'family':
+      return t('{name} · A family of four variants (Digit, Nishio, Cell and Unit).');
+    case 'rare':
+      return t('{name} · Too rare for regular practice. Try the example in the guide.');
+    case 'overlay':
+      return t('{name} · The solver compares complete placements of one digit.');
+    case 'forcing':
+      return t('{name} · The solver tests assumptions and follows their consequences.');
+    case 'fallback':
+      return t('{name} · A last resort when the solver finds no other step.');
   }
 }
 
@@ -233,7 +205,7 @@ export function PracticeDialog({
                     <span className="practice-description">
                       <span className="practice-name">{theory(r.tech)}</span>
                       <span className="practice-freq">
-                        {frequencyText(t, r.tech)}
+                        {frequencyLabel(r.tech, FREQUENCY, t, t.num)}
                         {r.rare && <span className="practice-rare">{t('rare||a technique few puzzles need')}</span>}
                       </span>
                     </span>
@@ -273,7 +245,10 @@ export function PracticeDialog({
       {/* what the list is, under it, as the menu's notes stand under its list of levels */}
       {!q && <div className="new-foot">
         <p className="new-note">
-          {t('Pick any technique to practise: sudokUI builds a puzzle that needs it and takes you to the move. One find is enough, and any example on the board counts.')}
+          {t('Pick any technique to practise. By default the puzzle opens where you can use it. To play from the beginning, turn off “Jump to the technique” in Settings → Practice. One find is enough, and any example on the board counts.')}
+        </p>
+        <p className="new-note">
+          {t('In a sample of {sample} generated puzzles, we counted each technique once per puzzle where sudokUI’s full solver used it. Other solutions may use different techniques.', { sample: t.num(FREQUENCY.sample) })}
         </p>
         <p className="new-note">
           {t('The figures by a name are your finds of it, on your own · from a hint; ✓ marks the ones you have used on your own at least {n} times.', {
@@ -282,7 +257,7 @@ export function PracticeDialog({
         </p>
       </div>}
       {!!unlisted.length && <details className="practice-unlisted" key={q ? 'matches' : 'all'} open={!!q}>
-        <summary>{t('Not practisable, and why')}</summary>
+        <summary>{t('Techniques without practice puzzles')}</summary>
         <ul>
           {unlisted.map((u) => (
             <li key={u.tech}>{rich(unpractisableLine(t, u), { name: theory(u.tech) })}</li>

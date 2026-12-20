@@ -21,7 +21,7 @@ export function EngineChips({ tech }: { tech: Tech }) {
           {engines === 'off' && <span className="sr-only"> {t('(off by default)||HoDoKu leaves the technique out of its rating')}</span>}
         </span>
       )}
-      <span className="engine-chip sudokui" title={t("In sudokUI's engine")}>
+      <span className="engine-chip sudokui" title={t('Listed in the sudokUI guide')}>
         sudokUI
       </span>
     </span>

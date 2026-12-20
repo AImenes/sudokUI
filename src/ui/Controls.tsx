@@ -643,8 +643,8 @@ export function Controls({
                 onClick={guarded('Scan', onScan)}
                 title={
                   won
-                    ? t('List every technique available in this exact position, not just the easiest')
-                    : t('List every technique available in this exact position, not just the easiest. Counts as assistance')
+                    ? t('Show one example for each technique found here')
+                    : t('Show one example for each technique found here. Counts as assistance')
                 }
               >
                 <span className="btn-icon" aria-hidden="true" {...controlArt('🔎')} /><span>{t('Scan')}</span>

@@ -9,6 +9,17 @@ import indexHtml from '../index.html?raw';
 import { renderHome } from '../src/content/home';
 import { TECHS, ALL_TECHS, PRACTICE_TECHS, Tech } from '../src/engine/ratings';
 import { hodokuPrice } from '../src/engine/published';
+import { learnText, EN } from '../src/content/learnLocale';
+import { makeTranslator } from '../src/content/i18n';
+import { FREQUENCY, frequencyLabel, frequencySummary } from '../src/content/frequency';
+import nb from '../src/content/locales/nb';
+import es from '../src/content/locales/es';
+import de from '../src/content/locales/de';
+import fr from '../src/content/locales/fr';
+import appNb from '../src/content/locales/app.nb';
+import appEs from '../src/content/locales/app.es';
+import appDe from '../src/content/locales/app.de';
+import appFr from '../src/content/locales/app.fr';
 import { TECH_DOCS } from '../src/content/techniqueDocs';
 import { GLOSSARY, GLOSSARY_GROUPS } from '../src/content/glossary';
 import { CATEGORY_NOTES, techStatus } from '../src/content/categories';
@@ -44,7 +55,12 @@ describe('technique reference', () => {
       expect(words(doc.what), 'what: at most 30 words').toBeLessThanOrEqual(30);
       expect(sentences(doc.what), 'what: one sentence').toBe(1);
       expect(words(doc.why), 'why: at most 45 words').toBeLessThanOrEqual(45);
-      expect(sentences(doc.why), 'why: one or two sentences').toBeLessThanOrEqual(2);
+      // Give the continuous loop and each kind of discontinuity its own sentence.
+      if (['NICE_LOOP', 'GROUPED_NICE_LOOP', 'GROUPED_X_CYCLES'].includes(tech)) {
+        expect(sentences(doc.why), 'why: one sentence per loop rule').toBe(3);
+      } else {
+        expect(sentences(doc.why), 'why: one or two sentences').toBeLessThanOrEqual(2);
+      }
       expect(words(doc.spot), 'spot: at most 25 words').toBeLessThanOrEqual(25);
       expect(sentences(doc.spot), 'spot: one sentence').toBe(1);
       for (const field of ['what', 'why', 'spot'] as const) {
@@ -146,7 +162,7 @@ describe('supporting copy', () => {
     // the English home page (index.html, filled in by src/content/home.ts)
     // quotes both numbers, and its title says what a searcher types
     const home = renderHome(indexHtml, 'en');
-    expect(home).toContain(`${COUNTS.implemented} `);
+    expect(home).toContain(`${COUNTS.catalogued} `);
     expect(home).toContain(`${COUNTS.practice} `);
     expect(home).toContain('<title>Free sudoku online: play and learn the techniques | sudokUI</title>');
   });
@@ -488,16 +504,29 @@ describe('static pages', () => {
     }
   });
 
-  it('gives Exocet, a pattern too rare to practise, a reason that is true of it', () => {
-    // it has a "How to spot it": the note under it must not say there is nothing to spot
-    expect(techStatus('EXOCET')!.note).not.toMatch(/no pattern/);
-    expect(techStatus('EXOCET')!.note).toMatch(/So few puzzles need it/);
+  it('distinguishes rare examples, guide entries, disabled techniques and solver fallbacks in every language', () => {
+    expect(techStatus('EXOCET')!.note).toContain('worked example');
+    expect(techStatus('PATTERN_OVERLAY')!.note).toContain('complete placements of one digit');
+    expect(techStatus('FORCING_CHAIN')!.note).toContain('Digit, Nishio, Cell and Unit');
+    expect(techStatus('BRUTE_FORCE')!.note).toContain('last resort');
+    expect(techStatus('SK_LOOP')!.note).toContain('no separate search');
+    expect(techStatus('DOUBLE_EXOCET')!.note).toContain('disabled by default');
+    expect(techStatus('TRIDAGON')!.note).toContain('suitable practice puzzles');
     for (const lang of LEARN_LANGS) {
-      const page = byUrl.get(`${lang === 'en' ? '' : `/${lang}`}/learn/exocet/`)!.html;
-      const forcing = byUrl.get(`${lang === 'en' ? '' : `/${lang}`}/learn/forcing-net/`)!.html;
-      // the trial-based last resorts keep theirs, and Exocet's differs from it
-      const note = (html: string) => html.match(/<div class="card">\s*<p>([^<]*)<\/p>/)![1];
-      expect(note(page), lang).not.toBe(note(forcing));
+      const lt = learnText(lang, { en: EN, nb, es, de, fr }[lang]);
+      const notes = new Set<string>();
+      for (const tech of ALL_TECHS) {
+        const status = techStatus(tech);
+        if (!status) continue;
+        const page = byUrl.get(`${home(lang)}learn/${techSlug(tech)}/`)!.html;
+        const note = unescapeHtml(page.match(/<div class="card">\s*<p>([^<]*)<\/p>/)![1]);
+        expect(note, `${lang} ${tech}`).toBe(lt.s(status.note));
+        if (lang !== 'en') expect(note, `${lang} ${tech}`).not.toBe(status.note);
+        expect(note).not.toMatch(/never needed|always reaches|no pattern|none can be generated|find everything/i);
+        expect(page).not.toContain('#practice=');
+        notes.add(note);
+      }
+      expect(notes.size, lang).toBe(8);
     }
   });
 
@@ -511,21 +540,41 @@ describe('static pages', () => {
 
   it('shows only HoDoKu prices in the checker and labels other costs as sudokUI’s own', () => {
     for (const lang of LEARN_LANGS) {
+      const lt = learnText(lang, { en: EN, nb, es, de, fr }[lang]);
+      const app = makeTranslator(lang, { en: undefined, nb: appNb, es: appEs, de: appDe, fr: appFr }[lang]);
       const rating = `${home(lang)}sudoku-difficulty-rating/`;
       const table = byUrl.get(rating)!.html.split('<h2 id="scores">')[1];
       const rows = new Map([...table.matchAll(/<tr><td><a href="([^"]+)">.*?<td class="n">([^<]+)<\/td>/g)].map((m) => [m[1], m[2]]));
       expect(rows.size, lang).toBe(ALL_TECHS.length);
+      expect(table).toContain(lt.sampleNote());
+      expect(table).toContain(lt.s('Used in sample'));
       for (const tech of ALL_TECHS) {
         const url = `${home(lang)}learn/${techSlug(tech)}/`;
         const price = hodokuPrice(tech);
-        expect(rows.get(url), url).toBe(String(price ?? '&mdash;'));
+        expect(rows.get(url), url).toBe(price === null ? '&mdash;' : app.num(price));
         const html = byUrl.get(url)!.html;
+        const frequency = frequencyLabel(tech, FREQUENCY, app, app.num);
+        const row = table.split(`<tr><td><a href="${url}">`)[1].split('</tr>')[0];
+        expect(row, url).toContain(`<td>${frequency}</td>`);
+        expect(unescapeHtml(html).replaceAll('\u00ad', ''), url).toContain(`<p>${lt.ratingLine(tech)} <a href="${rating}"`);
+        expect(html, url).toContain(`<p>${frequencySummary(tech, app, app.num)}</p>`);
+        if (PRACTICE_TECHS.includes(tech)) {
+          const card = html.split('<div class="card">')[1].split('</div>')[0];
+          expect(card, url).toContain(app('Jump to the technique'));
+          expect(card, url).toContain(`${app('Settings')} → ${app('Practice||a part of Settings')}`);
+          expect(card, url).toContain(lt.s('Practise {name}', { name: lt.techName(tech) }));
+        }
         const href = price === null ? '#sudokui-score' : `${rating}#scores`;
         const label = html.split(`<a href="${href}">`)[1]?.split('</a>')[0];
-        expect(label, url).toContain(String(price ?? TECHS[tech].score));
-        if (price === null) expect(label, url).toContain('sudokUI');
+        expect(label, url).toContain(app.num(price ?? TECHS[tech].score));
+        expect(label, url).toContain(price === null ? 'sudokUI' : 'HoDoKu');
+        if (price === null) {
+          const description = html.match(/<meta name="description" content="([^"]*)"/)![1];
+          expect(description, url).not.toContain(String(TECHS[tech].score));
+        }
         if (tech === 'CELL_FORCING_CHAIN' || tech === 'UNIT_FORCING_CHAIN') {
           expect(rows.get(url)).toBe('500');
+          expect(lt.ratingLine(tech), url).toContain('550');
           expect(html.match(/<meta name="description" content="([^"]*)"/)![1]).not.toContain('550');
         }
       }
@@ -568,7 +617,6 @@ describe('glossary links in running text', () => {
 
 describe('technique frequencies', () => {
   it('are measured on a real sample and cover the whole solve order', async () => {
-    const { FREQUENCY } = await import('../src/content/frequency');
     const { SOLVE_ORDER } = await import('../src/engine/ratings');
     expect(FREQUENCY.sample).toBeGreaterThanOrEqual(10_000);
     expect(Object.keys(FREQUENCY.counts).sort()).toEqual([...SOLVE_ORDER].sort());
@@ -576,23 +624,41 @@ describe('technique frequencies', () => {
       expect(count, tech).toBeGreaterThanOrEqual(0);
       expect(count, tech).toBeLessThanOrEqual(FREQUENCY.sample);
     }
-    // every puzzle needs singles, and no generated puzzle may need guessing
+    // Hidden singles were common in this sample. No path reached brute force.
     expect(FREQUENCY.counts.HIDDEN_SINGLE! / FREQUENCY.sample).toBeGreaterThan(0.9);
     expect(FREQUENCY.counts.BRUTE_FORCE).toBe(0);
   });
 
-  it('read as plain statements', async () => {
-    const { frequencyLabel } = await import('../src/content/frequency');
+  it('distinguish observed counts, rounded shares, exact coverage and missing data', () => {
     const f = {
       sample: 50_000,
       counts: { NAKED_SINGLE: 50_000, NAKED_PAIR: 17_000, X_WING: 1_234, EXOCET: 3, TRIDAGON: 0 }
     };
-    expect(frequencyLabel('NAKED_SINGLE', f)).toBe('every puzzle');
+    expect(frequencyLabel('NAKED_SINGLE', f)).toBe('all puzzles in this sample');
     expect(frequencyLabel('NAKED_PAIR', f)).toBe('34% of puzzles');
     expect(frequencyLabel('X_WING', f)).toBe('1 in 41 puzzles');
     expect(frequencyLabel('EXOCET', f)).toBe('1 in 17,000 puzzles');
-    expect(frequencyLabel('TRIDAGON', f)).toBe('fewer than 1 in 50,000 puzzles');
-    // a technique the solver never uses has no frequency at all
-    expect(frequencyLabel('SK_LOOP', f)).toBeNull();
+    expect(frequencyLabel('TRIDAGON', f)).toBe('0 of 50,000 puzzles');
+    expect(frequencyLabel('SK_LOOP', f)).toBe('Not measured');
+    expect(frequencyLabel('TRIDAGON', { ...f, sample: 0 })).toBe('Not measured');
+    expect(frequencyLabel('EXOCET', { ...f, counts: { EXOCET: 1 } })).toBe('1 of 50,000 puzzles');
+    expect(frequencyLabel('X_WING', { ...f, counts: { X_WING: 49_999 } })).toBe('49,999 of 50,000 puzzles');
+  });
+
+  it('renders sample extremes and percentages in all five languages', () => {
+    for (const lang of LEARN_LANGS) {
+      const lt = learnText(lang, { en: EN, nb, es, de, fr }[lang]);
+      const n = lt.num(FREQUENCY.sample);
+      expect(lt.frequency('SK_LOOP')).toBe(lt.s('Not measured'));
+      expect(lt.frequency('FULL_HOUSE')).toBe(lt.s('all puzzles in this sample'));
+      expect(lt.frequencySummary('FULL_HOUSE')).toContain(n);
+      for (const [tech, count] of [['TRIDAGON', 0], ['FIREWORKS', 1], ['EXOCET', 1]] as const) {
+        expect(lt.frequency(tech)).toBe(lt.s('{count} of {sample} puzzles', { count, sample: n }));
+        expect(lt.frequencySummary(tech)).toContain(n);
+      }
+      expect(lt.frequencySummary('X_WING')).toContain(lt.num(FREQUENCY.counts.X_WING!));
+      expect(lt.frequencySummary('X_WING')).toContain(lt.frequency('X_WING'));
+      expect(lt.frequency('NAKED_PAIR')).toContain(lang === 'en' ? '14%' : '14 %');
+    }
   });
 });

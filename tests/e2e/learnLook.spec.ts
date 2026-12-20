@@ -318,6 +318,10 @@ for (const width of [412, 1280]) {
           // the level's tag and the score, each at one right edge in every card
           levels: [...new Set(all.map((c) => round(r(c).right - r(c.querySelector('.level-badge')!).right)))],
           scores: [...new Set(all.map((c) => round(r(c).right - r(c.querySelector('.learn-score')!).right)))],
+          scoresFit: all.every(c => {
+            const score = c.querySelector('.learn-score')!;
+            return score.scrollWidth <= score.clientWidth;
+          }),
           scoreWidths: [...new Set(all.map((c) => round(r(c.querySelector('.learn-score')!).width)))],
           oneLine: all.every((c) => Math.abs(r(c.querySelector('.level-badge')!).top - r(c.querySelector('.learn-score')!).top) < 1),
           between: [...new Set(inGroup.slice(1).map((q, i) => round(q.top - inGroup[i].bottom)))],
@@ -327,7 +331,7 @@ for (const width of [412, 1280]) {
           toolbarHeight: round(r(m.querySelector('.learn-search')!).height)
         };
       });
-      expect(cards).toEqual({ count: 82, levels: [61], scores: [13], scoreWidths: [40], oneLine: true, between: [8], parts: 24, underHeading: 4, toolbar: 1, toolbarHeight: 44 });
+      expect(cards).toEqual({ count: 82, levels: [73], scores: [13], scoresFit: true, scoreWidths: [52], oneLine: true, between: [8], parts: 24, underHeading: 4, toolbar: 1, toolbarHeight: 44 });
       // open: the labels in the label's capitals, the acts one look, and one row where the width allows
       await card.locator('.learn-name').click();
       await expect(card.locator('.learn-example img')).toBeVisible();
@@ -361,7 +365,7 @@ for (const width of [412, 1280]) {
         };
       });
       expect(acts).toMatchObject({
-        names: ['Open this position on the board', 'Practice this technique', 'Is it on my board?', 'Open as a page ↗'],
+        names: ['Open this position on the board', 'Practise this technique', 'Is it on my board?', 'Open as a page ↗'],
         looks: 1,
         heights: [44],
         left: 0,

@@ -102,7 +102,12 @@ export function doorDay(date: string, locale: string, month: 'long' | 'short' = 
   const d = dateOfKey(date);
   if (!d) return date;
   // the key is the day itself, held as its UTC midnight
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month, timeZone: 'UTC' }).format(d);
+  const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month, timeZone: 'UTC' });
+  // French uses an ordinal on the first of each month, including in Daily previews.
+  if (d.getUTCDate() === 1 && /^fr(?:-|$)/i.test(locale)) {
+    return format.formatToParts(d).map(part => part.type === 'day' ? '1er' : part.value).join('');
+  }
+  return format.format(d);
 }
 
 /** the door out of a published list */

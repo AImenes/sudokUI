@@ -360,13 +360,14 @@ describe('the privacy page on the daily’s times', () => {
     const label = { en: 'Send my daily times automatically', nb: nb.ui['Send my daily times automatically'], es: es.ui['Send my daily times automatically'] };
     const sendLabel = { en: 'Send my time', nb: nb.ui['Send my time'], es: es.ui['Send my time'] };
     const off = { en: 'It is off until you turn it on.', nb: 'Den er av til du slår den på.', es: 'Está apagado hasta que lo enciendes.' };
-    const never = { en: 'never an assisted solve', nb: 'aldri en løsning der du har fått hjelp', es: 'nunca una partida en la que hayas usado ayuda' };
+    const never = { en: 'It skips assisted solves', nb: 'aldri en løsning der du har fått hjelp', es: 'nunca una partida en la que hayas usado ayuda' };
     for (const lang of ['en', 'nb', 'es'] as const) {
       const section = PRIVACY[lang].sections[3];
       expect(section.heading).toBe(PRIVACY[lang].sections.find((s) => s.paragraphs.join(' ').includes(sendLabel[lang]))!.heading);
-      expect(section.paragraphs).toHaveLength(2);
-      const [asked, automatic] = section.paragraphs;
-      expect(asked).toContain(sendLabel[lang]);
+      const automaticStart = section.paragraphs.findIndex((p) => p.includes(label[lang]));
+      expect(automaticStart).toBeGreaterThan(0);
+      const automatic = section.paragraphs.slice(automaticStart).join(' ');
+      expect(section.paragraphs[0]).toContain(sendLabel[lang]);
       expect(automatic).toContain(label[lang]);
       expect(automatic).toContain(off[lang]);
       expect(automatic).toContain(never[lang]);

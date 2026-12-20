@@ -8,7 +8,7 @@
  *   the pattern is made of;
  * - frame 2 what the roof adds, the key digit gold (G5);
  * - the conclusion, opening with why: with only the pair in the corners
- *   they could swap and the puzzle would have two solutions (the Avoidable
+ *   they could swap and the puzzle would have at least two solutions (the Avoidable
  *   Rectangles' solved corners, none a given; the Extended Rectangle's six
  *   cells, pair by pair; BUG+1's whole grid, every cell its other
  *   candidate).
@@ -57,7 +57,7 @@ const uniq = <T>(a: T[]) => [...new Set(a)];
 const and = (xs: (string | number)[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 const named = (cells: number[]) => and(cells.map(cellName));
 const house = (u: number) => (u < 9 ? `row ${u + 1}` : u < 18 ? `column ${u - 8}` : `box ${u - 17}`);
-const SWAP = 'they could swap, and the puzzle would have two solutions.';
+const SWAP = 'they could swap, and the puzzle would have at least two solutions.';
 
 /** the candidates of digit d in house u */
 const holders = (g: Grid, u: number, d: number) => UNITS[u].filter((c) => g.values[c] === 0 && g.cands[c] & bit(d));
@@ -321,7 +321,7 @@ function oracle(g: Grid, s: Step, at: string): string[] {
       return [
         `Every unsolved cell but ${cellName(cell)} holds exactly two candidates; ${cellName(cell)} holds three.`,
         `In ${row}, ${col} and ${box}, which meet at ${cellName(cell)}, ${d} is a candidate in three cells each.`,
-        `Without the ${d} in ${cellName(cell)}, every unsolved cell would hold two candidates, each found twice in its row, column and box. That is a deadly pattern: every cell could take its other candidate at once, and the puzzle would have two solutions.`
+        `Without the ${d} in ${cellName(cell)}, every unsolved cell would hold two candidates, each found twice in its row, column and box. That is a deadly pattern: every cell could take its other candidate at once, and the puzzle would have at least two solutions.`
       ];
     }
   }
@@ -349,47 +349,47 @@ describe('the uniqueness family and BUG+1 walk with their why (H1)', () => {
       UNIQUENESS_1: [
         'Three corners of a rectangle, r4c1, r5c1 and r5c8, hold only 5 and 8.',
         'The fourth corner, r4c8, holds 5 and 8 as well, and other digits too.',
-        'If r4c8 were 5 or 8, all four corners would hold only 5 and 8; they could swap, and the puzzle would have two solutions. So 5 and 8 are removed from r4c8.'
+        'If r4c8 were 5 or 8, all four corners would hold only 5 and 8; they could swap, and the puzzle would have at least two solutions. So 5 and 8 are removed from r4c8.'
       ],
       UNIQUENESS_2: [
         '4 and 7 are candidates in all four corners of the rectangle: the floor, r5c2 and r6c2, holds only these two, and the roof, r5c4 and r6c4, holds other digits too.',
         'Each of r5c4 and r6c4 holds just one other digit, the same one: 6.',
-        'If neither r5c4 nor r6c4 were 6, all four corners would hold only 4 and 7; they could swap, and the puzzle would have two solutions. One of them must therefore be 6, and r4c4 sees both. So 6 is removed from r4c4.'
+        'If neither r5c4 nor r6c4 were 6, all four corners would hold only 4 and 7; they could swap, and the puzzle would have at least two solutions. One of them must therefore be 6, and r4c4 sees both. So 6 is removed from r4c4.'
       ],
       UNIQUENESS_3: [
         '7 and 8 are candidates in all four corners of the rectangle: the floor, r3c4 and r3c5, holds only these two, and the roof, r7c4 and r7c5, holds other digits too.',
         "The roof's extras are 1 and 6, and r7c6, also in row 7, holds only 1 and 6.",
-        'If neither roof cell took one of its extras, all four corners would hold only 7 and 8; they could swap, and the puzzle would have two solutions. A roof cell must therefore take one of its extras, and r7c6 holds only 1 and 6, so 1 and 6 go in the roof and r7c6, and nowhere else in row 7. So 6 is removed from r7c7.'
+        'If neither roof cell took one of its extras, all four corners would hold only 7 and 8; they could swap, and the puzzle would have at least two solutions. A roof cell must therefore take one of its extras, and r7c6 holds only 1 and 6, so 1 and 6 go in the roof and r7c6, and nowhere else in row 7. So 6 is removed from r7c7.'
       ],
       UNIQUENESS_4: [
         '4 and 6 are candidates in all four corners of the rectangle: the floor, r2c7 and r8c7, holds only these two, and the roof, r2c9 and r8c9, holds other digits too.',
         'In column 9, 6 is a candidate only in the roof, so r2c9 or r8c9 is 6.',
-        'If r2c9 or r8c9 were 4, the other would be 6, and all four corners would hold only 4 and 6; they could swap, and the puzzle would have two solutions. So 4 is removed from r2c9, r8c9.'
+        'If r2c9 or r8c9 were 4, the other would be 6, and all four corners would hold only 4 and 6; they could swap, and the puzzle would have at least two solutions. So 4 is removed from r2c9, r8c9.'
       ],
       UNIQUENESS_5: [
         '4 and 8 are candidates in all four corners of the rectangle: r5c8 holds only these two, and r5c9, r8c8 and r8c9 hold other digits too.',
         'Each of r5c9, r8c8 and r8c9 holds just one other digit, the same one: 5.',
-        'If none of r5c9, r8c8 and r8c9 were 5, all four corners would hold only 4 and 8; they could swap, and the puzzle would have two solutions. One of them must therefore be 5, and r9c9 sees all of them. So 5 is removed from r9c9.'
+        'If none of r5c9, r8c8 and r8c9 were 5, all four corners would hold only 4 and 8; they could swap, and the puzzle would have at least two solutions. One of them must therefore be 5, and r9c9 sees all of them. So 5 is removed from r9c9.'
       ],
       UNIQUENESS_6: [
         '5 and 6 are candidates in all four corners of the rectangle: the floor, r5c6 and r6c9, holds only these two, and the roof, r5c9 and r6c6, holds other digits too.',
         'Rows 5 and 6 have 6 only in the rectangle, so their two 6s lie on the same diagonal.',
-        'If r5c9 or r6c6 were 6, both would be, and r5c6 and r6c9 would both be 5: all four corners would hold only 5 and 6; they could swap, and the puzzle would have two solutions. So 6 is removed from r5c9, r6c6.'
+        'If r5c9 or r6c6 were 6, both would be, and r5c6 and r6c9 would both be 5: all four corners would hold only 5 and 6; they could swap, and the puzzle would have at least two solutions. So 6 is removed from r5c9, r6c6.'
       ],
       HIDDEN_RECTANGLE: [
         '3 and 5 are candidates in all four corners of the rectangle, and r9c6 holds only these two.',
         'In row 6 and in column 5, which cross at r6c5, 5 is a candidate only in the rectangle.',
-        'If r6c5 were 3, row 6 would have its 5 in r6c6 and column 5 its 5 in r9c5, so r9c6, which sees both, would be 3: all four corners would hold only 3 and 5; they could swap, and the puzzle would have two solutions. So 3 is removed from r6c5.'
+        'If r6c5 were 3, row 6 would have its 5 in r6c6 and column 5 its 5 in r9c5, so r9c6, which sees both, would be 3: all four corners would hold only 3 and 5; they could swap, and the puzzle would have at least two solutions. So 3 is removed from r6c5.'
       ],
       AVOIDABLE_RECTANGLE_1: [
         'Three corners of a rectangle are solved, none of them a given: r2c7 and r7c9 are 3, and r7c7 is 2.',
         'The fourth corner, r2c9, still has 2 as a candidate.',
-        'If r2c9 were 2, all four corners would hold only 2 and 3, none of them a given; they could swap, and the puzzle would have two solutions. So 2 is removed from r2c9.'
+        'If r2c9 were 2, all four corners would hold only 2 and 3, none of them a given; they could swap, and the puzzle would have at least two solutions. So 2 is removed from r2c9.'
       ],
       AVOIDABLE_RECTANGLE_2: [
         'Two corners of a rectangle are solved, neither of them a given: r6c3 is 5 and r9c3 is 4; of the other two, r6c2 could be 4 and r9c2 could be 5.',
         'Each of r6c2 and r9c2 holds just one other digit, the same one: 3.',
-        'If neither r6c2 nor r9c2 were 3, they would be 4 and 5, and all four corners would hold only 4 and 5, none of them a given; they could swap, and the puzzle would have two solutions. One of them must therefore be 3, and r7c2 sees both. So 3 is removed from r7c2.'
+        'If neither r6c2 nor r9c2 were 3, they would be 4 and 5, and all four corners would hold only 4 and 5, none of them a given; they could swap, and the puzzle would have at least two solutions. One of them must therefore be 3, and r7c2 sees both. So 3 is removed from r7c2.'
       ],
       EXTENDED_RECTANGLE: [
         'In rows 8 and 9, across three boxes, r8c1, r9c1, r8c5, r8c9 and r9c9 hold only 2, 4 and 9.',
@@ -399,7 +399,7 @@ describe('the uniqueness family and BUG+1 walk with their why (H1)', () => {
       BUG_PLUS_1: [
         'Every unsolved cell but r5c6 holds exactly two candidates; r5c6 holds three.',
         'In row 5, column 6 and box 5, which meet at r5c6, 3 is a candidate in three cells each.',
-        'Without the 3 in r5c6, every unsolved cell would hold two candidates, each found twice in its row, column and box. That is a deadly pattern: every cell could take its other candidate at once, and the puzzle would have two solutions. So r5c6 must be 3.'
+        'Without the 3 in r5c6, every unsolved cell would hold two candidates, each found twice in its row, column and box. That is a deadly pattern: every cell could take its other candidate at once, and the puzzle would have at least two solutions. So r5c6 must be 3.'
       ]
     };
     for (const tech of FAMILY) {

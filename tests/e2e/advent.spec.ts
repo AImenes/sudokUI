@@ -161,7 +161,7 @@ test.describe('the advent calendar', () => {
     const share = page.getByRole('dialog', { name: 'Share this puzzle' });
     // no box to name the techniques with the link: a door's preview names none
     await expect(share.getByRole('radio', { name: 'Link' })).toBeChecked();
-    await expect(share.getByText('Say what it needs')).toHaveCount(0);
+    await expect(share.getByText('Include techniques')).toHaveCount(0);
     await share.getByRole('button', { name: 'Copy link' }).click();
     await expect.poll(() => page.evaluate(() => (window as any).__shared[0] as string | undefined)).toBe(`${new URL(page.url()).origin}/advent/2026/1`);
     await share.getByRole('radio', { name: 'Picture' }).check();

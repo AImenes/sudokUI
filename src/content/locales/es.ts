@@ -33,7 +33,7 @@ const es: LearnLocale = {
     "LOCKED_TRIPLE": {
       "what": "Tres casillas vacías de una caja que además comparten fila o columna contienen entre ellas solo los candidatos X, Y y Z, aunque ninguna casilla necesita tener los tres.",
       "why": "Tres casillas que se ven todas entre sí necesitan tres números distintos, y solo están disponibles X, Y y Z, así que los tres se usan ahí. X, Y y Z se eliminan de todas las demás casillas de la caja y de esa fila o columna.",
-      "spot": "Mira las tres casillas donde una caja cruza una fila o columna: todas deben estar vacías y tener entre ellas solo tres candidatos distintos."
+      "spot": "Mira las tres casillas donde una caja cruza una fila o columna: todas deben estar vacías y tener entre ellas solo tres números distintos como candidatos."
     },
     "LOCKED_CANDIDATES_1": {
       "what": "Dentro de una caja, todos los candidatos de un número X están en la misma fila o en la misma columna, en dos o tres casillas.",
@@ -82,27 +82,27 @@ const es: LearnLocale = {
     },
     "SWORDFISH": {
       "what": "El número X tiene dos o tres candidatos en cada una de tres filas, todos en las mismas tres columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las tres filas coloca X en una columna distinta de las tres, así que las tres columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
+      "why": "Cada fila coloca la X en una de esas tres columnas. Como dos filas no pueden usar la misma columna, las tres quedan ocupadas y puedes eliminar la X del resto de esas columnas, o de las filas si intercambias filas y columnas.",
       "spot": "Filtra por un número y encuentra tres filas cuyos candidatos, juntos, ocupen solo tres columnas: una fila puede usar solo dos de ellas."
     },
     "JELLYFISH": {
       "what": "El número X tiene de dos a cuatro candidatos en cada una de cuatro filas, todos en las mismas cuatro columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las cuatro filas coloca X en una columna distinta de las cuatro, así que las cuatro columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
+      "why": "Cada fila coloca la X en una de esas cuatro columnas. Como dos filas no pueden usar la misma columna, las cuatro quedan ocupadas y puedes eliminar la X del resto de esas columnas, o de las filas si intercambias filas y columnas.",
       "spot": "Filtra por un número y encuentra cuatro filas cuyos candidatos, juntos, ocupen solo cuatro columnas: una fila puede usar solo dos de ellas."
     },
     "SQUIRMBAG": {
       "what": "El número X tiene de dos a cinco candidatos en cada una de cinco filas, todos en las mismas cinco columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las cinco filas coloca X en una columna distinta de las cinco, así que las cinco columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
+      "why": "Cada fila coloca la X en una de esas cinco columnas. Como dos filas no pueden usar la misma columna, las cinco quedan ocupadas y puedes eliminar la X del resto de esas columnas, o de las filas si intercambias filas y columnas.",
       "spot": "Mira las columnas fuera del patrón: como mucho cuatro necesitan aún X, y forman peces más pequeños o únicos que dan las mismas eliminaciones."
     },
     "WHALE": {
       "what": "El número X tiene de dos a seis candidatos en cada una de seis filas, todos en las mismas seis columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las seis filas coloca X en una columna distinta de las seis, así que las seis columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
+      "why": "Cada fila coloca la X en una de esas seis columnas. Como dos filas no pueden usar la misma columna, las seis quedan ocupadas y puedes eliminar la X del resto de esas columnas, o de las filas si intercambias filas y columnas.",
       "spot": "Mira las columnas fuera del patrón: como mucho tres necesitan aún X, y forman peces más pequeños o únicos que dan las mismas eliminaciones."
     },
     "LEVIATHAN": {
       "what": "El número X tiene de dos a siete candidatos en cada una de siete filas, todos en las mismas siete columnas, o lo mismo con filas y columnas intercambiadas.",
-      "why": "Cada una de las siete filas coloca X en una columna distinta de las siete, así que las siete columnas obtienen su X de estas filas. Elimina X de todas las demás casillas de esas columnas, o de esas filas en la forma intercambiada.",
+      "why": "Cada fila coloca la X en una de esas siete columnas. Como dos filas no pueden usar la misma columna, las siete quedan ocupadas y puedes eliminar la X del resto de esas columnas, o de las filas si intercambias filas y columnas.",
       "spot": "Mira las columnas fuera del patrón: como mucho dos necesitan aún X, y forman un X-Wing o únicos que dan las mismas eliminaciones."
     },
     "REMOTE_PAIR": {
@@ -118,7 +118,7 @@ const es: LearnLocale = {
     "BUG_PLUS_1": {
       "what": "Todas las casillas sin resolver son casillas bivalor salvo una con tres candidatos, y en cada unidad cada candidato aparece exactamente dos veces, salvo X, que aparece tres veces en cada una de las unidades de esa casilla.",
       "why": "Sin X en esa casilla, la cuadrícula solo tendría casillas bivalor, con cada candidato dos veces por unidad, así que cualquier solución tendría una gemela que usa el otro candidato de cada casilla. Suponiendo que el sudoku tenga exactamente una solución, X se coloca en esa casilla.",
-      "spot": "Cuando todas las casillas sin resolver menos una son bivalor, busca la casilla con tres candidatos: el que aparece tres veces en su fila es X."
+      "spot": "Descarta mentalmente X en esa casilla y comprueba que quedan dos candidatos por casilla sin resolver y dos posiciones por número ausente en cada fila, columna y caja."
     },
     "SKYSCRAPER": {
       "what": "Dos filas (o columnas) tienen cada una un par conjugado del número X; un extremo de cada par está en la misma columna (o fila), y los otros extremos no se ven entre sí.",
@@ -136,9 +136,9 @@ const es: LearnLocale = {
       "spot": "Skyscraper y 2-String Kite son casos particulares; si no, busca formas en las que al menos uno de los pares conjugados esté en una caja."
     },
     "EMPTY_RECTANGLE": {
-      "what": "Los candidatos de X de una caja están en una fila y una columna; una columna (o fila) fuera de ella solo tiene dos sitios para X, uno en esa fila (o columna).",
-      "why": "Uno de los dos sitios es X; si es el de la fila de la caja, el X de la caja está en su columna. En cualquier caso, la casilla fuera de la caja donde esa columna cruza la fila del otro sitio ve un X y lo pierde.",
-      "spot": "Busca una caja donde cuatro casillas que forman un rectángulo no tengan el candidato X, de modo que X quede solo en una fila y una columna."
+      "what": "Todos los candidatos X de una caja están en la unión de la fila R y la columna C, y una columna externa contiene un par conjugado de X con un extremo en R.",
+      "why": "Si el par coloca X en R, la caja necesita X en C. En caso contrario, X ocupa el otro extremo del par, así que en ambos casos puedes eliminar X donde la fila de ese otro extremo cruza C fuera de la caja.",
+      "spot": "Busca X en los dos brazos de la cruz y, si el par conjugado está en una fila, intercambia filas y columnas en todo el razonamiento."
     },
     "W_WING": {
       "what": "Dos casillas bivalor, ambas con los candidatos X y Z, no se ven; un par conjugado de X tiene un extremo que ve la primera y otro que ve la segunda.",
@@ -158,7 +158,7 @@ const es: LearnLocale = {
     "WXYZ_WING": {
       "what": "Tres casillas de una unidad tienen entre ellas exactamente los candidatos W, X, Y y Z; una cuarta casilla, bivalor con X y Z, ve todas las que tienen X.",
       "why": "Si la casilla bivalor es X, las tres casillas pierden X y deben repartirse W, Y y Z, así que una de ellas es Z; si no, la casilla bivalor es Z. Z se elimina de todas las demás casillas que ven todas las casillas del patrón con el candidato Z.",
-      "spot": "Busca tres casillas de una unidad con cuatro candidatos entre ellas y, después, una cuarta casilla cercana, bivalor, formada por dos de esos números."
+      "spot": "Busca tres casillas de una unidad con cuatro números distintos como candidatos entre ellas y, después, una cuarta casilla cercana, bivalor, formada por dos de esos números."
     },
     "UNIQUENESS_1": {
       "what": "Cuatro casillas que forman un rectángulo en exactamente dos cajas, donde tres contienen solo X e Y y la cuarta contiene X, Y y al menos otro candidato.",
@@ -168,7 +168,7 @@ const es: LearnLocale = {
     "UNIQUENESS_2": {
       "what": "Un rectángulo en exactamente dos cajas donde dos esquinas contienen solo X e Y y las otras dos contienen cada una exactamente X, Y y Z.",
       "why": "Si ninguna de esas dos esquinas fuera Z, el rectángulo contendría solo X e Y, e intercambiarlos daría una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, al menos una es Z, así que Z se elimina de todas las demás casillas que ven ambas.",
-      "spot": "Encuentra dos casillas bivalor con el mismo par en un rectángulo y comprueba si las dos esquinas restantes añaden un solo candidato extra, el mismo en ambas."
+      "spot": "Busca exactamente dos esquinas con el mismo y único candidato extra, incluido el caso en diagonal que HoDoKu llama tipo 5."
     },
     "UNIQUENESS_3": {
       "what": "Un rectángulo en exactamente dos cajas: dos esquinas contienen solo X e Y, las otras comparten una unidad, y sus extras junto con los candidatos de otras K casillas de esa unidad reúnen K+1 números en total.",
@@ -183,7 +183,7 @@ const es: LearnLocale = {
     "UNIQUENESS_5": {
       "what": "Un rectángulo en exactamente dos cajas donde una esquina contiene solo X e Y y las otras tres contienen cada una exactamente X, Y y Z.",
       "why": "Si ninguna de las tres fuera Z, el rectángulo contendría solo X e Y, e intercambiarlos daría una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, al menos una es Z, así que Z se elimina de las demás casillas que ven las tres.",
-      "spot": "Parte de una casilla bivalor y busca un rectángulo cuyas otras tres esquinas muestren cada una el mismo par más un candidato extra común."
+      "spot": "Busca el mismo y único candidato extra en tres esquinas. En sudokUI, el caso de dos esquinas diagonalmente opuestas con ese candidato extra se llama tipo 2."
     },
     "UNIQUENESS_6": {
       "what": "Un rectángulo en exactamente dos cajas: dos esquinas opuestas contienen solo X e Y, las otras también tienen extras, y sus dos filas, o sus dos columnas, no tienen ningún otro X.",
@@ -193,7 +193,7 @@ const es: LearnLocale = {
     "HIDDEN_RECTANGLE": {
       "what": "Un rectángulo en exactamente dos cajas con X e Y en cada esquina, una de ellas sin otros candidatos, y X limitado a esquinas del rectángulo en la fila y la columna de la esquina opuesta.",
       "why": "Si la esquina opuesta fuera Y, X quedaría forzado en las dos esquinas contiguas e Y en la casilla bivalor, y X e Y podrían intercambiarse para dar una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, se elimina Y de la esquina opuesta.",
-      "spot": "Desde una casilla bivalor, mira la esquina opuesta: uno de los dos números debe formar un par conjugado tanto en la fila como en la columna de esa esquina."
+      "spot": "Empieza por una esquina bivalor y busca dos pares conjugados del mismo número que se crucen en la esquina diagonalmente opuesta."
     },
     "AVOIDABLE_RECTANGLE_1": {
       "what": "Un rectángulo en exactamente dos cajas con tres esquinas resueltas, ninguna de ellas número dado: las dos que ven la esquina sin resolver son ambas Y, y la opuesta a ella es X.",
@@ -207,8 +207,8 @@ const es: LearnLocale = {
     },
     "EXTENDED_RECTANGLE": {
       "what": "Seis casillas sin resolver donde dos filas cruzan tres columnas, o dos columnas cruzan tres filas, en exactamente tres cajas, con tres números más los extras de una casilla o un número extra.",
-      "why": "Sin extras, las dos casillas de cada caja podrían intercambiar sus números y dar una segunda solución. Suponiendo que el sudoku tenga exactamente una solución, la casilla con extras pierde los tres números, o el número extra se elimina de las casillas externas que ven todas las casillas del patrón que lo contienen.",
-      "spot": "Busca tres números que se repitan en dos filas o columnas que atraviesan las mismas tres cajas, con un par de casillas por caja."
+      "why": "Sin extras, intercambiar los tres pares a la vez conserva los números de cada unidad y da otra solución. Suponiendo una solución única, elimina el trío de la única casilla con extras o el número extra compartido de las casillas externas que ven todas sus posiciones posibles en el patrón.",
+      "spot": "En la variante de dos filas, comprueba que al hacer el intercambio cada fila conserve sus tres números y cada columna y caja elegidas conserven su par."
     },
     "FINNED_X_WING": {
       "what": "Dos filas (o columnas) tienen el candidato X en las cuatro esquinas de un rectángulo, y sus demás candidatos para X, las aletas, están todos en la caja de una de las esquinas.",
@@ -241,8 +241,8 @@ const es: LearnLocale = {
       "spot": "Busca cuatro filas que encajen en cuatro columnas, donde una fila tenga un solo candidato que no es aleta y sus extras estén en una caja atravesada por otra columna."
     },
     "SUE_DE_COQ": {
-      "what": "Dos o tres casillas de una caja, en una misma fila o columna, tienen dos candidatos más que casillas; dos casillas bivalor, una en otra parte de cada unidad, se reparten cuatro de esos candidatos.",
-      "why": "Con tantas casillas como candidatos, el patrón coloca cada candidato una vez. Los candidatos de la casilla bivalor de la caja se eliminan del resto de la caja; los de la otra casilla bivalor, del resto de la fila o columna; y cualquier candidato restante, del resto de ambas.",
+      "what": "Dos o tres casillas en la intersección de una caja y una línea tienen dos números distintos más que casillas, entre ellos dos pares sin números comunes en dos casillas bivalor externas, una por unidad.",
+      "why": "Las casillas de la intersección se ven entre sí y ven las dos externas, que no comparten ningún número, así que cada número se usa una vez. Elimina cada par del resto de su unidad y, si hay un quinto número, elimínalo del resto de ambas unidades.",
       "spot": "Busca casillas con muchos candidatos donde una caja se cruza con una fila o columna; casillas bivalor, o grupos mayores, en otra parte de cada unidad pueden completar la cuenta."
     },
     "SIMPLE_COLORS": {
@@ -272,7 +272,7 @@ const es: LearnLocale = {
     },
     "GROUPED_X_CYCLES": {
       "what": "Un bucle X-Cycle en el que un grupo de dos o tres candidatos X, en una caja y en una fila o columna, actúa como una sola casilla: es verdadero si cualquiera de sus miembros es X.",
-      "why": "Ver un grupo significa ver todos sus miembros. Un bucle que alterna por completo elimina X de las casillas de fuera que ven ambos extremos de un enlace débil; un nodo donde se juntan dos enlaces fuertes es verdadero, así que las casillas que lo ven pierden X; y uno donde se juntan dos enlaces débiles pierde X.",
+      "why": "Si los enlaces alternan sin interrupción, elimina X de las casillas externas que ven todas las casillas de ambos extremos de un enlace débil. Donde se juntan dos enlaces fuertes, una de las casillas del nodo debe contener X. Donde se juntan dos débiles, elimina X de todas las casillas del nodo.",
       "spot": "Busca una unidad cuyos candidatos X estén todos en un grupo más otra casilla u otro grupo: esos dos extremos tienen un enlace fuerte."
     },
     "XY_CHAIN": {
@@ -281,23 +281,23 @@ const es: LearnLocale = {
       "spot": "Empieza en una casilla bivalor, supón que no es Z, sigue los números forzados por las casillas bivalor y detente cuando una sea Z."
     },
     "TWINNED_XY_CHAIN": {
-      "what": "Seis casillas donde dos filas cruzan tres columnas, o al revés, que tienen entre todas exactamente seis números distintos como candidatos, y en las que, para cada número, las casillas que lo contienen se ven todas entre sí.",
+      "what": "Seis casillas bivalor donde dos filas cruzan tres columnas, o al revés, tienen en total seis números distintos como candidatos, y para cada número las casillas del patrón que lo contienen se ven entre sí.",
       "why": "Cada número puede ocupar como mucho una casilla del patrón, pero seis casillas necesitan seis números, así que cada número se usa exactamente una vez. Cualquiera de los seis números, X, se elimina de todas las casillas fuera del patrón que ven todas las casillas del patrón que contienen X.",
       "spot": "Busca tres casillas bivalor en una fila o columna que compartan un número y luego comprueba si una fila o columna paralela contiene las otras tres casillas."
     },
     "NICE_LOOP": {
       "what": "Un bucle de candidatos cuyos enlaces alternan entre fuertes y débiles, o bien perfectamente en toda la vuelta, o bien en todas partes salvo en un candidato donde se juntan dos enlaces fuertes o dos débiles.",
-      "why": "Con alternancia perfecta, un extremo de cada enlace débil es verdadero: si ambos extremos comparten casilla, se eliminan los demás candidatos de esa casilla; si no, su número se elimina de las casillas que ven ambos. Un candidato donde se juntan dos enlaces fuertes se coloca, y uno donde se juntan dos débiles se elimina.",
+      "why": "Si los enlaces alternan sin interrupción, solo un extremo de cada enlace débil es verdadero, así que puedes eliminar los candidatos incompatibles con ambos extremos. Coloca el candidato donde se juntan dos enlaces fuertes. Elimina el candidato donde se juntan dos enlaces débiles.",
       "spot": "Sigue enlaces alternos desde una casilla bivalor o un par conjugado y fíjate en si la cadena vuelve para enlazarse con su candidato de partida."
     },
     "GROUPED_NICE_LOOP": {
       "what": "Un Nice Loop con al menos un nodo agrupado, formado por dos o tres casillas con el candidato X en una caja y en una fila o columna, que es verdadero si cualquiera de ellas es X.",
-      "why": "Con alternancia perfecta, un extremo de cada enlace débil es verdadero, lo que elimina cualquier candidato enlazado débilmente con sus dos extremos. Un nodo donde se juntan dos enlaces fuertes es verdadero: si es un candidato, se coloca; si es un grupo, elimina X de las casillas de fuera que ven todas sus casillas.",
+      "why": "Si los enlaces alternan sin interrupción, elimina los candidatos incompatibles con ambos extremos de un enlace débil. Donde se juntan dos enlaces fuertes, el nodo es verdadero, aunque no se sepa qué casilla del grupo contiene el número. Donde se juntan dos débiles, elimina el candidato de todas las casillas del nodo.",
       "spot": "Cuando las únicas posiciones de X en una unidad sean un grupo más otra casilla u otro grupo, usa ese enlace fuerte para alargar un bucle."
     },
     "ALS_XZ": {
       "what": "Dos conjuntos casi bloqueados, cada uno dentro de una unidad y sin casillas en común, contienen ambos dos números, X y Z, y cada X de uno ve cada X del otro.",
-      "why": "X no puede ir en los dos conjuntos a la vez, así que al menos a uno le quedan tantos candidatos como casillas y debe contener Z. Por eso Z se elimina de todas las casillas fuera de ambos conjuntos que ven todos los Z de los dos conjuntos.",
+      "why": "X no puede ir en los dos conjuntos a la vez, así que al menos a uno le quedan tantos números distintos como casillas y debe contener Z. Por eso Z se elimina de todas las casillas fuera de ambos conjuntos que ven todos los Z de los dos conjuntos.",
       "spot": "Empieza con conjuntos pequeños, como las casillas bivalor, encuentra dos que compartan dos números y luego comprueba si las casillas de uno de esos números se ven todas entre sí."
     },
     "ALS_XY_WING": {
@@ -321,9 +321,9 @@ const es: LearnLocale = {
       "spot": "Cuando una cadena se atasque en una unidad con tres posiciones para X, comprueba si dos de ellas forman un grupo, lo que recupera un enlace fuerte."
     },
     "AIC_ALS": {
-      "what": "Una AIC que usa un ALS como enlace fuerte entre dos de sus números: si X no está en ningún lugar del ALS, Y tiene que estar en alguna parte de él.",
-      "why": "Sin X, el ALS tiene N candidatos para N casillas, así que se colocan todos, Y incluido. Al menos un extremo es verdadero, lo que elimina los candidatos enlazados débilmente con ambos: un número del ALS tiene un enlace débil con ese número en las casillas de fuera que ven todas las casillas del ALS que lo contienen.",
-      "spot": "Una casilla bivalor ya da un enlace fuerte, así que fíjate después en dos casillas de una unidad que tengan entre las dos tres candidatos."
+      "what": "Una AIC puede usar un enlace fuerte entre dos números de un ALS porque, si falta X, tiene que aparecer Y.",
+      "why": "Sin X, el ALS tiene N números distintos para N casillas, así que se colocan todos, Y incluido. Al menos un extremo es verdadero, lo que elimina los candidatos enlazados débilmente con ambos: un número del ALS tiene un enlace débil con ese número en las casillas de fuera que ven todas las casillas del ALS que lo contienen.",
+      "spot": "Prueba con dos casillas de una unidad con los candidatos {1,2} y {2,3}, donde debe aparecer al menos uno de los números 1 y 3 y pueden aparecer ambos."
     },
     "DEATH_BLOSSOM": {
       "what": "Cada candidato de una casilla tallo tiene su propio pétalo, un conjunto casi bloqueado que solo contiene ese candidato en casillas que ven el tallo; cada pétalo contiene Z, que el tallo no tiene.",
@@ -371,9 +371,9 @@ const es: LearnLocale = {
       "spot": "Elige dos casillas de la misma unidad con pocos candidatos y luego busca casillas bivalor o ALS pequeños que ambas casillas vean."
     },
     "EXOCET": {
-      "what": "En una fila o columna, dos casillas base de una misma caja tienen entre ambas tres o cuatro candidatos; cada una de sus otras dos cajas tiene una casilla objetivo que no ve ninguna casilla base ni el otro objetivo.",
-      "why": "Cuando cada número base, una vez colocado en una casilla base, queda forzado también en un objetivo, los objetivos contienen los dos números de la base. Los objetivos pierden todo candidato que no sea un número base, y los números base que no aparecen en ninguno de los dos objetivos se eliminan de las dos casillas base.",
-      "spot": "Empieza por dos casillas de una misma caja y fila o columna con tres o cuatro candidatos, y luego sigue cada número por separado desde la base hasta los objetivos."
+      "what": "Dos casillas de la misma caja y línea forman una posible base de Exocet si tienen entre ambas tres o cuatro candidatos distintos.",
+      "why": "Comprueba, para cada número base, que toda plantilla que lo coloca en cualquiera de las casillas base también lo coloca en un objetivo. Los objetivos llevan entonces los dos números de la base, así que elimina los demás de los objetivos y descarta de la base todo número ausente de ambos objetivos.",
+      "spot": "Elige una casilla objetivo en cada una de las otras dos cajas de la franja, una en cada línea restante."
     },
     "DOUBLE_EXOCET": {
       "what": "Dos Exocets válidos cuyas parejas base están en cajas distintas de la misma fila o columna, y cada pareja tiene entre sus dos casillas los mismos cuatro candidatos.",
@@ -721,7 +721,7 @@ const es: LearnLocale = {
     },
     "Uniqueness": {
       "label": categoryLabels["Uniqueness"],
-      "note": "Patrones que darían al sudoku dos soluciones y que, por eso, no pueden aparecer en un sudoku que tiene exactamente una. Algunos jugadores los dejan de lado, porque se apoyan en que el sudoku tenga una sola solución; un ajuste los deja fuera de las pistas."
+      "note": "Usa estas técnicas solo si sabes o supones que el sudoku tiene una única solución. Descarta así los patrones que darían al menos dos soluciones. Puedes desactivar estas técnicas para las pistas en Ajustes."
     },
     "Chains and Loops": {
       "label": categoryLabels["Chains and Loops"],
@@ -741,7 +741,7 @@ const es: LearnLocale = {
     },
     "Last Resort": {
       "label": categoryLabels["Last Resort"],
-      "note": "Métodos basados en probar, para posiciones en las que ya no queda ningún patrón que encontrar."
+      "note": "Estos métodos incluyen patrones poco frecuentes, pruebas de posibles ubicaciones y una búsqueda final de la solución."
     }
   },
   "levels": levels,
@@ -760,23 +760,23 @@ const es: LearnLocale = {
     "Medium": "candidatos bloqueados y subconjuntos",
     "Hard": "peces, wings, kites y rectángulos únicos",
     "Unfair": "cadenas, ALS y peces con aletas",
-    "Extreme": "cadenas largas, coloreado y redes",
-    "Nightmare": "redes forzadas y Exocets"
+    "Extreme": "cadenas forzadas, redes forzadas o más de 1800 puntos",
+    "Nightmare": "no se exige ninguna técnica concreta"
   },
   "rating": {
     "summary": "sudokUI suma los puntos de cada paso de la solución de HoDoKu. La puntuación y la técnica más difícil determinan el nivel. Las pistas pueden seguir otro camino.",
     "points": [
       {
-        "title": "La técnica más fácil, primero",
-        "text": "Las técnicas se prueban en el orden fijo de HoDoKu, desde los únicos hasta las redes forzadas, y se aplica la primera que funciona. Por eso la dificultad mide una ruta hecha con los pasos más fáciles disponibles, no la ruta más ingeniosa."
+        "title": "El orden de búsqueda de HoDoKu",
+        "text": "Para calcular la dificultad, sudokUI prueba las técnicas en el orden fijo de HoDoKu y aplica la primera que funciona. Puede haber otro paso de menor coste. Si ninguna técnica lógica funciona, recurre a la fuerza bruta."
       },
       {
         "title": "El número del propio HoDoKu",
         "text": "sudokUI calcula la dificultad con el resolvedor de HoDoKu 2.2. Un Único desnudo cuesta 4 puntos, un X-Wing 140 y una Forcing Net 700. En los 12 472 sudokus generados por sudokUI para la prueba, sudokUI y HoDoKu coincidieron en el nivel, la dificultad exacta y cada paso de la solución."
       },
       {
-        "title": "No es la ruta de tus pistas",
-        "text": "De forma predeterminada, las pistas y los Pasos usan primero las técnicas de HoDoKu, y solo donde estas no encuentran nada recurren a las técnicas que conoce el resolvedor propio de sudokUI y que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair y 3D Medusa. En Ajustes pueden usar en su lugar todas las técnicas de sudokUI, como hacen siempre la práctica y Explorar. Donde una técnica sirve en varios sitios, una pista también puede elegir otro distinto del que elegiría HoDoKu, así que los pasos que ves no siempre suman la dificultad. Con la unicidad desactivada en Ajustes, tus pistas evitan las técnicas de unicidad; la dificultad sigue siendo la de HoDoKu, la misma para todos."
+        "title": "Cómo eligen la jugada Pista y Pasos",
+        "text": "Por defecto, Pista y Pasos prueban primero las técnicas de HoDoKu. Si ninguna funciona, prueban las demás técnicas de sudokUI. Pueden encontrar el mismo patrón en otra parte del tablero y seguir un camino distinto del que se usó para calcular la dificultad. En Ajustes puedes elegir el orden de búsqueda completo de sudokUI, que ya usan Práctica y Explorar. Si desactivas la unicidad, Pista y Pasos omiten las técnicas que dependen de ella. La puntuación se mantiene."
       },
       {
         "title": "Más adelante, una dificultad propia",
@@ -797,53 +797,55 @@ const es: LearnLocale = {
     ]
   },
   "method": {
-    "name": "Cómo resuelven los mejores",
-    "title": "Cómo resolver un sudoku como los mejores | sudokUI",
-    "description": "Los campeones de sudoku no empiezan rellenando candidatos: buscan únicos, anotan solo pares seguros y suben de dificultad en orden fijo. Cómo entrenarlo.",
-    "h1": "Cómo resuelven el sudoku los mejores jugadores",
-    "lead": "Los jugadores más rápidos casi no escriben nada. Recorren la cuadrícula con la vista, anotan solo lo que es seguro y recurren a las anotaciones y a técnicas más difíciles solo cuando el sudoku los obliga. El orden en que trabajan es el orden que enseña sudokUI.",
+    "name": "Resolver más rápido",
+    "title": "Cómo resolver un sudoku más rápido | sudokUI",
+    "description": "Practica cómo resolver un sudoku más rápido. Busca únicos, prueba la notación Snyder y aprende cuándo anotar candidatos, en papel o en sudokUI.",
+    "h1": "Cómo resolver un sudoku más rápido",
+    "lead": "Prueba a recorrer la cuadrícula antes de anotar todos los candidatos. Añade notas cuando te hagan falta. Puedes practicar esta rutina en papel o en sudokUI.",
     "sections": [
       {
-        "heading": "Empieza sin escribir nada",
+        "heading": "Empieza con un barrido",
         "paragraphs": [
-          "Un jugador de competición coloca los diez primeros números antes de que un principiante haya terminado de escribir los candidatos. Toma un número cada vez y recorre la cuadrícula buscándolo: allí donde las filas y columnas en las que ya está dejan una sola casilla libre en una caja, hay un único oculto, y ahí lo coloca. Luego, el siguiente número. Este barrido cruzado resuelve por sí solo la mayor parte de un sudoku fácil, y funciona en papel, en el móvil, en cualquier sitio.",
-          "Una cuadrícula completa de candidatos es justo lo contrario. Cuesta minutos escribirla, esconde las pocas anotaciones que importan entre docenas que no importan, y cada colocación obliga a borrar. Los mejores jugadores nunca empiezan por ahí.",
-          "Una colocación no es el final de un barrido, sino el comienzo de otro más pequeño. Cada número colocado cambia su fila, su columna y su caja, así que el jugador rápido mira ahí primero: ¿ese número es ahora un único en una caja vecina? ¿La casilla que acaba de ocupar ha dejado un único en alguna de sus líneas? Solo entonces sigue el barrido con el siguiente número. Solo una pasada completa del 1 al 9 sin colocar nada indica que se han acabado los únicos."
+          "Elige un número y busca una caja donde falte. Revisa cada fila y columna que cruce la caja. Si el número ya está en esa fila o columna, descarta las casillas de la caja que pertenecen a ella.",
+          "Si solo queda una casilla vacía posible en la caja, coloca el número allí. Has encontrado un único oculto mediante el barrido cruzado. Prueba el mismo número en las demás cajas antes de pasar al siguiente.",
+          "Tras buscar los números del 1 al 9 en las cajas, busca únicos ocultos en cada fila y columna. ¿Hay algún número que falte y solo tenga un sitio posible? Luego busca únicos desnudos en cada casilla vacía. ¿Cabe un solo número? Cada vez que coloques uno, revisa su fila, su columna y su caja y repite el barrido."
         ]
       },
       {
-        "heading": "Anota solo los pares: la notación Snyder",
+        "heading": "La notación Snyder",
         "paragraphs": [
-          "Cuando a un número le quedan exactamente dos sitios en una caja, ni uno más, lo escriben pequeño en la esquina de las dos casillas. No se anota nada más. Estos pares de esquina, que llevan el nombre del campeón Thomas Snyder, quien hizo famosa la costumbre, son la materia prima de la siguiente etapa: dos notas de esquina en una misma fila de una caja forman un par puntero, dos números que comparten las mismas dos casillas forman un par oculto, y dos cajas cuyos pares se alinean son el comienzo de un X-Wing.",
-          "En sudokUI, el modo Esquina está pensado para esto: cada nota va en el sitio fijo de su número, el par sigue visible cuando seleccionas la casilla, y las pistas razonan a partir de tus anotaciones, no de una cuadrícula de candidatos que nunca escribiste."
+          "Con la notación Snyder, que debe su nombre a Thomas Snyder, solo anotas un número en una caja si tiene exactamente dos posiciones posibles. Usa el modo Esquina para marcar ambas casillas. Si dos números solo pueden ocupar esas mismas dos casillas, forman un par oculto.",
+          "Supón que en la caja central de la izquierda el 6 solo puede ir en r4c1 y r5c1. Ambas casillas están en la columna 1, así que puedes descartar el 6 en el resto de esa columna. Es un par puntero."
         ]
       },
       {
-        "heading": "El orden que pide el sudoku",
+        "heading": "Un orden para practicar",
         "paragraphs": [
-          "Primero los únicos, hasta que no quede ninguno. Después los pares de caja, punteros y reclamantes, que no cuestan nada una vez puestas las notas de esquina. Luego los pares y tríos desnudos y ocultos en las líneas. Solo cuando todo eso se ha agotado rellenan los mejores jugadores los candidatos que faltan, y los rellenan en toda la cuadrícula a la vez, nunca casilla por casilla.",
-          "Con los candidatos puestos, la búsqueda se amplía: X-Wings, Skyscrapers y kites sobre un solo número; después, XY-Wings y W-Wings sobre casillas bivalor; después, cadenas. Es el mismo orden que sigue el resolvedor de sudokUI cuando calcula la dificultad de un sudoku, y por eso la guía de técnicas está ordenada así y una pista nombra la técnica más fácil que funciona, nunca una más difícil.",
-          "El orden es una escalera que se sube desde abajo cada vez, no una secuencia que se recorre una sola vez. Tras cualquier éxito en un peldaño más alto, sea un par puntero, un par oculto o un X-Wing, vuelve directamente a los únicos: una eliminación suele liberar un único, y ese único libera tres más. Nadie sigue buscando X-Wings mientras hay un único disponible. El resolvedor trabaja igual: después de cada paso vuelve a empezar por la técnica más fácil."
+          "Después de los únicos, busca candidatos bloqueados, tanto punteros como reclamantes. Para aplicar la técnica del reclamante, revisa toda la fila o columna. Si todas las posiciones posibles de un número que falta están en una misma caja, descártalo en el resto de esa caja. Luego busca pares y tríos desnudos y ocultos. Completa las listas de candidatos cuando te haga falta.",
+          "Prueba con X-Wing, Skyscraper y 2-String Kite para un solo número, luego con XY-Wing y W-Wing en casillas bivalor y después con cadenas. La guía agrupa las técnicas por familias. Para calcular la dificultad, sudokUI sigue el orden fijo de HoDoKu y recurre a la fuerza bruta si hace falta. Pista y Pasos usan la primera jugada que encuentran según tus ajustes.",
+          "Vuelve a buscar únicos después de cada eliminación. Al descartar un candidato, puede quedar un solo lugar posible para un número o un solo número posible para una casilla."
         ]
       },
       {
         "heading": "Sudokus para expertos: candidatos y después enlaces",
         "paragraphs": [
-          "En los sudokus que publican las webs para expertos, la apertura es la misma, pero corta: los únicos se acaban pronto. A partir de ahí, los jugadores más fuertes piensan en enlaces más que en patrones con nombre. Un número con dos sitios en una unidad es un enlace fuerte; una casilla bivalor es un enlace fuerte entre dos números. Las cadenas de enlaces fuertes y débiles demuestran eliminaciones, y las técnicas con nombre, desde el X-Wing hasta la cadena de inferencias alternas, son todas casos particulares de una misma cadena. El coloreado es la misma idea, con pintura en lugar de flechas.",
-          "Los patrones de unicidad son el otro atajo de los expertos: un sudoku publicado tiene una sola solución, así que cualquier disposición que permitiera dos está prohibida, y la familia del rectángulo único convierte eso en eliminaciones en cuestión de segundos."
+          "Cuando se acaben los únicos, busca un número con solo dos sitios posibles en una unidad o una casilla con solo dos candidatos. En ambos casos, exactamente una de las dos opciones es cierta. Sigue las consecuencias de cada elección. Si ambos caminos descartan el mismo candidato, puedes eliminarlo. El coloreado ayuda a seguir las dos posibilidades.",
+          "Usa las deducciones por unicidad solo si sabes o supones que el sudoku tiene una única solución. Si los mismos dos números ocuparan las cuatro esquinas de un Rectángulo único, podrías intercambiarlos y obtener otra solución. Por eso al menos una esquina debe llevar un número distinto."
         ]
       },
       {
-        "heading": "La velocidad es reconocimiento",
+        "heading": "Practica un patrón cada vez",
         "paragraphs": [
-          "El jugador más rápido en una dificultad dada no es el que escribe más deprisa, sino el que ve antes el patrón. Los campeones cuentan que ven un X-Wing como un lector ve una palabra, sin deletrearla. Eso se consigue repitiendo ese patrón concreto, y para eso está el modo de práctica: elige una técnica, recibe un sudoku que la necesita sin nada más difícil por medio, y encuentra el patrón como tu siguiente jugada, una y otra vez.",
-          "Dos hábitos mantienen bajos los tiempos. No deshagas el buen trabajo rellenando candidatos demasiado pronto, y no busques una técnica difícil mientras todavía haya una fácil disponible. En la guía, el orden «Las que más vale aprender» muestra qué técnicas compensa más practicar: las que se necesitan a menudo, ponderadas por lo que cuestan."
+          "Elige una técnica en Aprender. Por defecto, Práctica abre un sudoku en el punto donde puedes aplicarla. Para resolverlo desde el principio, desactiva «Saltar a la técnica» en el apartado Práctica de Ajustes.",
+          "Para decidir qué practicar, elige «Primero las que más vale aprender» en la guía. La clasificación se basa en una muestra de sudokus generados por sudokUI. El valor en puntos de cada técnica en sudokUI se multiplica por la proporción de sudokus en los que el solucionador completo la usó al menos una vez."
         ]
       },
       {
-        "heading": "Cómo entrenarlo aquí",
+        "heading": "Cómo interpretan tus notas Pista y Explorar",
         "paragraphs": [
-          "Las partidas nuevas empiezan con los candidatos automáticos desactivados, como empezaría un campeón; la excepción es un sudoku de práctica que salta directamente a su técnica. Usa las notas de esquina para los pares Snyder y deja el resto en blanco. Cuando te atasques, Explorar muestra todas las técnicas que funcionan en esa posición exacta con tus propias anotaciones, así que aprendes lo que se te pasó y no lo que habría mostrado una cuadrícula de candidatos. Explorar cuenta como ayuda, igual que todo lo demás del cuadro Ayuda: si terminas sin usar nada de ello, la partida cuenta como resuelta sin ayuda."
+          "Las partidas nuevas empiezan con la opción «Autocandidatos» desactivada. En la práctica, se activa al saltar directamente a la técnica.",
+          "Las notas Snyder son parciales. Cuando la aplicación te pregunte, elige «Son anotaciones parciales». Pista y Explorar se basan en los números colocados y las eliminaciones ya aplicadas. Un número puede seguir siendo posible aunque no lo hayas anotado.",
+          "Elige «Son mis candidatos restantes» solo si cada casilla con notas incluye todos los candidatos que quedan en ella. En ese caso, Pista y Explorar combinan las notas de esquina y las centrales de cada casilla. Ambas herramientas cuentan como ayuda."
         ]
       }
     ]
@@ -859,13 +861,13 @@ const es: LearnLocale = {
         {
           "heading": "Cómo funciona",
           "paragraphs": [
-            "A medianoche, hora local, se abre un nuevo sudoku. Si lo resuelves sin ayuda, puedes enviar tu tiempo. Los resultados muestran cuántos tiempos se han recibido de quienes resolvieron el sudoku sin ayuda. A partir de 10 envíos aparece también un tiempo típico redondeado, que se actualiza cada 10 envíos más."
+            "A medianoche, hora local, se abre un nuevo sudoku. Si lo resuelves sin ayuda, puedes enviar tu tiempo el día de la publicación o hasta 7 días después. Los resultados muestran cuántas soluciones sin ayuda se han registrado. A partir de 10 envíos aparece un tiempo típico redondeado, que se actualiza cada 10 envíos más."
           ]
         },
         {
           "heading": "¿Qué dificultad tiene?",
           "paragraphs": [
-            "El sudoku del día suele ser Medio o Difícil. Su nivel y su dificultad HoDoKu se muestran en la barra superior, como en cualquier otro sudoku."
+            "El sudoku diario suele ser de nivel Medio o Difícil. Por defecto, la barra superior muestra el nivel y la dificultad HoDoKu. Para ocultar ambos hasta terminar, activa «Ocultar la dificultad durante la partida» en Ajustes."
           ]
         },
         {
@@ -885,9 +887,9 @@ const es: LearnLocale = {
     "/sudoku-solver/": {
       "name": "Resolvedor de sudokus",
       "title": "Resolver sudoku paso a paso, con explicaciones | sudokUI",
-      "description": "Introduce cualquier sudoku y míralo resuelto paso a paso: cada técnica con su nombre, dibujada en el tablero y explicada. Gratis, privado y sin conexión.",
+      "description": "Introduce un sudoku con una única solución. Sigue una ruta paso a paso, con explicaciones en el tablero y fuerza bruta como último recurso.",
       "h1": "Un resolvedor de sudokus que explica cada paso",
-      "lead": "Introduce cualquier sudoku y sudokUI lo resuelve como lo haría una persona: una técnica cada vez, con su nombre, dibujada en el tablero y explicada con palabras.",
+      "lead": "Introduce un sudoku válido con una única solución. sudokUI explica cada jugada en el tablero. Si con tus ajustes no encuentra ningún paso lógico, Pasos puede colocar un número por fuerza bruta y continuar.",
       "sections": [
         {
           "heading": "Introduce tu sudoku",
@@ -898,25 +900,25 @@ const es: LearnLocale = {
         {
           "heading": "Mira la ruta de resolución completa",
           "paragraphs": [
-            "Pasos muestra todos los pasos de una solución completa, con la técnica más fácil primero, y marca el paso más costoso como paso clave. Haz clic en cualquier paso para llevar el tablero a la posición justo anterior."
+            "Pasos muestra una ruta completa. En cada posición usa la primera jugada que encuentra según tus ajustes. Marca como paso clave el que más puntos vale en sudokUI, salvo si toda la ruta se resuelve con únicos. Selecciona un paso para ver el tablero justo antes de la jugada."
           ]
         },
         {
           "heading": "O avanza paso a paso",
           "paragraphs": [
-            "Pista nombra primero la siguiente técnica, después la muestra en el tablero con una explicación y, por último, la aplica si quieres. Explorar muestra todas las técnicas que funcionan en la posición actual, no solo la más fácil, y Revisar marca los números incorrectos."
+            "Pista indica la técnica y puede mostrar la jugada antes de aplicarla. Explorar muestra un ejemplo de cada técnica activa que encuentra en esta posición. Revisar señala los dígitos incorrectos."
           ]
         },
         {
-          "heading": `${COUNTS.implemented} técnicas, verificadas automáticamente`,
+          "heading": `Explora ${COUNTS.catalogued} técnicas`,
           "paragraphs": [
-            `El resolvedor conoce ${COUNTS.implemented} técnicas, desde el Único desnudo hasta el Exocet y las Forcing Nets. Cada pista se comprueba con la solución real del sudoku antes de mostrarse.`
+            `La guía explica ${COUNTS.catalogued} técnicas. Puedes practicar ${COUNTS.practice} de ellas en sudokus reales. Antes de mostrar una pista, sudokUI contrasta con la solución los dígitos que propone colocar y los candidatos que propone eliminar.`
           ]
         },
         {
-          "heading": "Privado y sin conexión",
+          "heading": "Resuelve en tu dispositivo",
           "paragraphs": [
-            "Todo funciona en tu dispositivo. No hay cuenta ni publicidad, no se sube nada, y la app sigue funcionando sin conexión una vez cargada."
+            "El resolvedor funciona en tu dispositivo sin cuenta ni publicidad. Una vez cargado, funciona sin conexión. Por defecto, cuando juegas en línea, la aplicación informa del inicio y del final de las partidas sin un identificador de jugador. Puedes desactivar el recuento en Ajustes."
           ]
         }
       ],
@@ -1129,7 +1131,7 @@ const es: LearnLocale = {
       "aka": [
         "notas Snyder"
       ],
-      "definition": "Un método de anotación que debe su nombre a Thomas Snyder: en cada caja solo se anota un número si tiene exactamente dos posiciones posibles en ella, aunque algunos jugadores también anotan los que tienen tres. Las anotaciones son parciales, así que la falta de una anotación no significa que el número esté eliminado."
+      "definition": "Con este método, que debe su nombre a Thomas Snyder, solo anotas un número en una caja si tiene exactamente dos posiciones posibles, aunque algunos jugadores también lo anotan si tiene tres. Aunque no hayas anotado un número, aún puede encajar. Cuando sudokUI te pregunte por las notas, elige «Son anotaciones parciales»."
     },
     "cell-name": {
       "term": "nombre de casilla",
@@ -1202,12 +1204,12 @@ const es: LearnLocale = {
     "naked": {
       "term": "desnudo",
       "aka": [],
-      "definition": "Describe un patrón que se encuentra en las casillas: N casillas de una unidad tienen entre todas solo N candidatos. Un único desnudo es una casilla con un solo candidato; un par desnudo elimina sus dos números de las demás casillas de la unidad."
+      "definition": "Describe un patrón que se encuentra en las casillas: N casillas de una unidad tienen entre todas solo N números distintos como candidatos. Un único desnudo es una casilla con un solo candidato; un par desnudo elimina sus dos números de las demás casillas de la unidad."
     },
     "hidden": {
       "term": "oculto",
       "aka": [],
-      "definition": "Describe un patrón que se encuentra en los números: N números de una unidad solo tienen N casillas donde ir. Un único oculto es un número con una sola casilla posible; un par oculto elimina todos los demás candidatos de sus dos casillas."
+      "definition": "Describe un patrón que se encuentra en los números: N números distintos de una unidad solo tienen N casillas donde ir. Un único oculto es un número con una sola casilla posible; un par oculto elimina todos los demás candidatos de sus dos casillas."
     },
     "subset": {
       "term": "subconjunto",
@@ -1217,14 +1219,14 @@ const es: LearnLocale = {
         "trío",
         "cuarteto"
       ],
-      "definition": "N casillas de una unidad que deben contener entre todas N números, y que se encuentran como un patrón desnudo o uno oculto. Los tamaños dos, tres y cuatro se llaman par, trío y cuarteto."
+      "definition": "N casillas de una unidad que deben contener entre todas N números distintos, y que se encuentran como un patrón desnudo o uno oculto. Los tamaños dos, tres y cuatro se llaman par, trío y cuarteto."
     },
     "locked-set": {
       "term": "conjunto bloqueado",
       "aka": [
         "subconjunto desnudo"
       ],
-      "definition": "N casillas sin resolver de una unidad que tienen entre todas exactamente N candidatos. Esos números deben ocupar esas casillas, así que se eliminan de todas las demás casillas de la unidad. El Par bloqueado y el Trío bloqueado de HoDoKu (Locked Pair y Locked Triple) son el caso particular que además está dentro de una sola intersección."
+      "definition": "N casillas sin resolver de una unidad que tienen entre todas exactamente N números distintos como candidatos. Esos números deben ocupar esas casillas, así que se eliminan de todas las demás casillas de la unidad. El Par bloqueado y el Trío bloqueado de HoDoKu (Locked Pair y Locked Triple) son el caso particular que además está dentro de una sola intersección."
     },
     "locked-candidates": {
       "term": "candidatos bloqueados",
@@ -1270,7 +1272,7 @@ const es: LearnLocale = {
       "aka": [
         "vínculo"
       ],
-      "definition": "Una relación lógica entre dos candidatos, o entre nodos, que una cadena puede usar. Los enlaces son fuertes o débiles, y un enlace fuerte también puede usarse como débil."
+      "definition": "Un enlace fuerte significa que al menos una de dos afirmaciones es cierta, y un enlace débil, que como mucho una es cierta. Tanto un par conjugado como los dos candidatos de una casilla bivalor dan ambos tipos de enlace. Para otros nodos, comprueba cada condición por separado."
     },
     "strong-link": {
       "term": "enlace fuerte",
@@ -1357,7 +1359,7 @@ const es: LearnLocale = {
       "aka": [
         "cadena XY"
       ],
-      "definition": "Una AIC formada solo por casillas bivalor, con enlaces débiles entre casillas sobre un número que comparten. Si ambos extremos tienen el número Z, Z se elimina de todas las casillas que ven ambos extremos."
+      "definition": "Una AIC de casillas bivalor unidas por números comunes. Entra en cada casilla intermedia por un número y sal por el otro, de modo que quede el mismo candidato Z sin usar en ambos extremos. Al menos uno de los extremos tiene que ser Z, así que elimina Z de toda casilla fuera de la cadena que vea ambos extremos."
     },
     "remote-pair": {
       "term": "remote pair",
@@ -1422,14 +1424,14 @@ const es: LearnLocale = {
         "Whale",
         "Leviathan"
       ],
-      "definition": "Un patrón de un solo número: N conjuntos base cuyos candidatos de ese número están todos dentro de N conjuntos de cobertura. Se elimina todo candidato del número que esté en los conjuntos de cobertura pero no en un conjunto base. Los tamaños 2 a 7 son X-Wing, Swordfish, Jellyfish, Squirmbag, Whale y Leviathan."
+      "definition": "Un patrón para un solo número. En un pez sin aletas, N conjuntos base no comparten ningún candidato de ese número y N conjuntos de cobertura contienen todos esos candidatos, por lo que el número se elimina de las coberturas fuera de las bases. Los tamaños del 2 al 7 se llaman X-Wing, Swordfish, Jellyfish, Squirmbag, Whale y Leviathan."
     },
     "x-wing": {
       "term": "X-Wing",
       "aka": [
         "ala X"
       ],
-      "definition": "El pez más pequeño: en dos filas (o columnas) un número solo tiene sitio en las mismas dos columnas (o filas), así que se elimina del resto de esas columnas (o filas). A pesar del nombre es un pez, no un wing."
+      "definition": "El pez básico más pequeño de este catálogo. Un número tiene exactamente dos posiciones posibles en cada una de dos filas, en las mismas dos columnas, así que elimínalo del resto de esas columnas. Puedes intercambiar filas y columnas."
     },
     "swordfish": {
       "term": "Swordfish",
@@ -1449,7 +1451,7 @@ const es: LearnLocale = {
         "unidad base",
         "sector base"
       ],
-      "definition": "Una de las N unidades que definen un pez. Ningún candidato del número puede estar en dos conjuntos base, aunque las unidades sí pueden solaparse; un candidato que lo esté se trata como aleta interna. Cada conjunto base debe contener el número exactamente una vez, lo que da N casillas verdaderas en total."
+      "definition": "Una de las N unidades de un pez que necesitan el número una vez cada una. Las unidades pueden solaparse, pero al dejar de lado las aletas, ningún candidato restante de ese número puede pertenecer a más de un conjunto base. Si todas las aletas son falsas, las bases deben colocar el número en N casillas distintas."
     },
     "cover-set": {
       "term": "conjunto de cobertura",
@@ -1457,15 +1459,12 @@ const es: LearnLocale = {
         "unidad de cobertura",
         "sector de cobertura"
       ],
-      "definition": "Una de las N unidades que juntas contienen todos los candidatos de los conjuntos base de un pez. Los conjuntos base necesitan N casillas verdaderas y cada conjunto de cobertura solo puede tener una, así que los candidatos de cobertura que están fuera de los conjuntos base pierden el número."
+      "definition": "Una de las N unidades que en conjunto cubren todos los candidatos base de un pez, salvo quizá las aletas. Si ninguna aleta es verdadera, las bases ocupan N casillas distintas, una por conjunto de cobertura, y el número ya no cabe en el resto de las coberturas."
     },
     "fin": {
       "term": "aleta",
-      "aka": [
-        "aleta externa",
-        "exo fin"
-      ],
-      "definition": "Un candidato base de un pez que está fuera de todos los conjuntos de cobertura. O una de las aletas es verdadera o se cumple el pez simple, así que un pez con aletas solo elimina los candidatos de cobertura de fuera de los conjuntos base que además ven todas las aletas."
+      "aka": [],
+      "definition": "Un candidato base que se deja aparte al comprobar un pez. Una aleta externa está fuera de todos los conjuntos de cobertura y una aleta interna pertenece a más de un conjunto base. O bien una aleta es verdadera o bien se cumple el pez simple, así que una eliminación directa del pez simple sigue siendo válida si la casilla afectada ve todas las aletas."
     },
     "finned-fish": {
       "term": "pez con aletas",
@@ -1481,7 +1480,7 @@ const es: LearnLocale = {
       "aka": [
         "endo fin"
       ],
-      "definition": "Un candidato base que está en dos conjuntos base, algo posible solo en peces Franken y mutantes. Se trata como una aleta, porque si fuera verdadero los conjuntos base tendrían menos de N casillas verdaderas."
+      "definition": "Un candidato que pertenece a más de un conjunto base en un pez Franken o mutante. Si es verdadero, aporta el número a varias bases a la vez, así que las bases necesitan menos de N casillas distintas."
     },
     "cannibalism": {
       "term": "canibalismo",
@@ -1544,7 +1543,7 @@ const es: LearnLocale = {
         "rectángulo vacío",
         "ER"
       ],
-      "definition": "Una caja cuyos candidatos de un número están todos en una fila y una columna de la caja, combinada con un par conjugado fuera de ella. Juntos actúan como una cadena que elimina el número de una casilla."
+      "definition": "Una caja donde todos los candidatos de un número están en una cruz formada por una fila y una columna. Si una columna externa tiene un par conjugado con un extremo en esa fila, elimina el número donde la fila del otro extremo corta la columna de la cruz fuera de la caja. Puedes intercambiar filas y columnas."
     },
     "wing": {
       "term": "wing",
@@ -1596,7 +1595,7 @@ const es: LearnLocale = {
       "aka": [
         "ALS"
       ],
-      "definition": "N casillas sin resolver de una unidad que tienen entre todas exactamente N+1 candidatos. Si uno cualquiera de esos números se elimina de todas las casillas, se convierten en un conjunto bloqueado de los N números restantes. Una casilla bivalor es el ALS más pequeño."
+      "definition": "N casillas sin resolver de una unidad con exactamente N+1 números distintos como candidatos entre todas. Dos casillas con {1,2} y {2,3} tienen cuatro anotaciones, pero solo tres números distintos. Si uno de los números desaparece de todo el conjunto, los N números restantes forman un conjunto bloqueado."
     },
     "restricted-common-candidate": {
       "term": "candidato común restringido",
@@ -1624,7 +1623,7 @@ const es: LearnLocale = {
     "sue-de-coq": {
       "term": "Sue de Coq",
       "aka": [],
-      "definition": "Dos o tres casillas de una intersección cuyos candidatos se reparten entre un conjunto en el resto de la caja y otro en el resto de la línea. Cada parte queda bloqueada, así que sus números se eliminan del resto de su unidad."
+      "definition": "En la forma básica, dos o tres casillas en la intersección de una caja y una línea tienen dos números candidatos distintos más que casillas. En cada unidad, otra casilla bivalor tiene un par de esos números y los dos pares no tienen ningún número en común. Cada par queda bloqueado en su unidad y, si hay un quinto número, queda bloqueado en ambas."
     },
     "template": {
       "term": "plantilla",
@@ -1641,14 +1640,14 @@ const es: LearnLocale = {
         "Junior Exocet",
         "JE"
       ],
-      "definition": "Dos casillas base en una intersección, con tres o cuatro candidatos entre ellas, y dos casillas objetivo en las otras dos cajas de su franja que no las ven. Cuando cada número base está limitado a como mucho dos líneas en el resto de la franja, las casillas objetivo deben tomar los mismos dos números que la base, así que pierden todos los candidatos que no tienen las casillas base."
+      "definition": "Dos casillas base de la misma caja y línea tienen en total tres o cuatro candidatos distintos. Elige una casilla objetivo en cada una de las otras dos cajas de la franja, una en cada línea restante. Antes de quitar de los objetivos los candidatos ajenos a la base, demuestra para cada número base que colocarlo en cualquiera de las casillas base lo obliga a aparecer en uno de esos objetivos."
     },
     "uniqueness": {
       "term": "unicidad",
       "aka": [
         "técnica de unicidad"
       ],
-      "definition": "El hecho de que un sudoku válido tenga exactamente una solución, usado como argumento de resolución. Cualquier candidato que dejaría un patrón mortal, y por tanto dos soluciones, es falso."
+      "definition": "Usa las deducciones por unicidad solo si sabes o supones que el sudoku tiene una única solución. En ese caso puedes descartar todo candidato que obligue a formar un patrón mortal."
     },
     "unique-solution": {
       "term": "solución única",
@@ -1658,7 +1657,7 @@ const es: LearnLocale = {
     "deadly-pattern": {
       "term": "patrón mortal",
       "aka": [],
-      "definition": "Un conjunto de casillas, ninguna de ellas con un número dado, cuyos números podrían intercambiarse entre sí sin romper ninguna regla. Eso daría dos soluciones, así que la solución de un sudoku válido nunca contiene un patrón así."
+      "definition": "Un conjunto de casillas sin números dados cuyos números podrían intercambiarse en la cuadrícula completa sin romper ninguna regla. Ese cambio daría al menos dos soluciones, algo imposible en un sudoku de solución única."
     },
     "unique-rectangle": {
       "term": "rectángulo único",
@@ -1666,41 +1665,41 @@ const es: LearnLocale = {
         "UR",
         "prueba de unicidad"
       ],
-      "definition": "Cuatro casillas, ninguna de ellas con un número dado, en dos filas, dos columnas y dos cajas, que comparten los mismos dos candidatos. Con solo esos dos números en las cuatro sería un patrón mortal, así que al menos un candidato extra del rectángulo es verdadero. Una esquina que ya ha perdido uno de los dos en un paso anterior sigue contando: con los números intercambiados, el tablero seguiría siendo una solución válida."
+      "definition": "Cuatro casillas sin números dados forman un rectángulo en dos filas, dos columnas y dos cajas. En la forma habitual, las cuatro esquinas comparten el mismo par de candidatos, aunque un paso anterior puede haber eliminado alguno que los números colocados aún permiten. Si la solución es única, al menos una esquina debe tomar un número extra, ya que intercambiar los dos números del par daría otra solución."
     },
     "corner": {
       "term": "esquina",
       "aka": ["esquinas"],
-      "definition": "Una de las cuatro casillas de un patrón rectangular, donde se cruzan sus dos filas y sus dos columnas. En un rectángulo único, dos esquinas tienen solo el par, el suelo, y dos tienen algo más, el techo."
+      "definition": "Una de las cuatro casillas donde se cruzan las dos filas y las dos columnas de un rectángulo. En una variante habitual del rectángulo único, dos esquinas contienen solo el par y dos tienen candidatos extra. En otras variantes cambia el reparto."
     },
     "floor": {
       "term": "suelo",
       "aka": ["casillas del suelo"],
-      "definition": "Las dos esquinas de un rectángulo único que tienen solo su par. Pase lo que pase, solo pueden ser esos dos números, y eso es lo que hace peligroso al rectángulo; las otras dos esquinas son el techo."
+      "definition": "Las esquinas de un rectángulo único que solo contienen el par. El suelo suele tener dos casillas, pero en el tipo 1 tiene tres y en el tipo 5 de sudokUI, solo una."
     },
     "roof": {
       "term": "techo",
       "aka": ["casillas del techo"],
-      "definition": "Las dos esquinas de un rectángulo único que tienen un candidato además de su par. Al menos uno de esos candidatos extra debe ser cierto, o las cuatro esquinas serían un patrón mortal, y cada prueba de unicidad es una forma de usarlo."
+      "definition": "Las esquinas de un rectángulo único que tienen candidatos además del par. El techo tiene una casilla en el tipo 1, dos en el tipo 2 y tres en el tipo 5 de sudokUI."
     },
     "extra-candidate": {
       "term": "candidato extra",
       "aka": ["extras", "candidatos extra"],
-      "definition": "En un rectángulo único, un candidato en una esquina más allá del par del rectángulo. Los extras viven en el techo, y al menos uno de ellos es cierto."
+      "definition": "Cualquier candidato ajeno al par en una de las esquinas de un rectángulo único. Si la solución es única, al menos una esquina debe tomar un candidato extra para evitar un patrón mortal."
     },
     "hidden-rectangle": {
       "term": "rectángulo oculto",
       "aka": [
         "HR"
       ],
-      "definition": "Un rectángulo único que se encuentra mediante pares conjugados en sus dos números y no mediante casillas bivalor. Elimina uno de los dos números de la esquina opuesta a los pares conjugados."
+      "definition": "En un rectángulo que abarca exactamente dos cajas con X e Y en cada esquina, empieza por una esquina con solo X e Y. Comprueba que tanto en la fila como en la columna de la esquina diagonalmente opuesta, X solo puede estar dentro del rectángulo. Si el sudoku tiene una única solución, elimina Y donde se cruzan los dos pares conjugados de X."
     },
     "avoidable-rectangle": {
       "term": "rectángulo evitable",
       "aka": [
         "AR"
       ],
-      "definition": "Un rectángulo en el que algunas casillas ya las has resuelto tú, no son números dados, y el resto podría completar un patrón mortal. El candidato que lo completaría es falso."
+      "definition": "Un rectángulo en el que algunas esquinas contienen números que has colocado tú y las demás podrían completar un patrón mortal. Si la solución es única, puedes descartar un candidato que lo completaría."
     },
     "bug": {
       "term": "BUG",
@@ -1712,21 +1711,21 @@ const es: LearnLocale = {
     "bug-plus-one": {
       "term": "BUG+1",
       "aka": [],
-      "definition": "Un BUG con un candidato extra en una casilla. Ese candidato, el que aparece tres veces en sus unidades, debe ser verdadero."
+      "definition": "Un BUG con un candidato extra en una casilla. Si la solución es única, ese candidato, el que aparece tres veces en cada una de sus unidades, debe ser verdadero."
     },
     "technique": {
       "term": "técnica",
       "aka": [
         "estrategia"
       ],
-      "definition": "Un patrón lógico con nombre que justifica una colocación o una eliminación, como un único oculto o un X-Wing. Cada técnica tiene una puntuación que cuenta para la dificultad del sudoku."
+      "definition": "Un patrón lógico con nombre propio que justifica una colocación o una eliminación, como un único oculto o un X-Wing. Solo las técnicas utilizadas en la ruta de evaluación de HoDoKu cuentan para la puntuación publicada."
     },
     "technique-score": {
       "term": "puntuación de técnica",
       "aka": [
         "puntuación de paso"
       ],
-      "definition": "El número fijo de puntos que suma una técnica cada vez que se usa. sudokUI usa las puntuaciones por defecto de HoDoKu, desde 4 para un único desnudo hasta 10000 para la fuerza bruta, y a las técnicas que HoDoKu no tiene les da una puntuación cercana a la de sus técnicas más afines."
+      "definition": "Los puntos que vale cada uso de una técnica. HoDoKu suma los puntos de cada paso de su ruta de evaluación, desde 4 por un único desnudo hasta 10.000 por fuerza bruta. La guía también muestra los valores propios de sudokUI. Su resolvedor puede seguir otra ruta."
     },
     "solve-path": {
       "term": "ruta de resolución",
@@ -1798,7 +1797,7 @@ const es: LearnLocale = {
       "unique": {
         "nav": "Una solución",
         "heading": "La promesa: una sola solución",
-        "intro": "Una rama aparte, con su propia lógica. Un sudoku válido tiene exactamente una solución, y esa promesa es en sí misma un indicio."
+        "intro": "Usa las deducciones por unicidad solo si sabes o supones que el sudoku tiene una única solución."
       },
       "sets": {
         "nav": "En el fondo",
@@ -1807,8 +1806,8 @@ const es: LearnLocale = {
       },
       "names": {
         "nav": "Nombres e historia",
-        "heading": "Por qué los nombres son un lío",
-        "intro": "Muchos de estos nombres vienen de foros de internet de hacia 2005, antes de que nadie uniera las técnicas en una sola teoría. Se quedaron porque eran fáciles de recordar y se usaban mucho, no porque fueran sistemáticos."
+        "heading": "De dónde vienen los nombres",
+        "intro": "En 2005 los jugadores ya debatían en foros cómo llamar a las técnicas. Las fechas que siguen corresponden a debates documentados. Un patrón podía conocerse mucho antes de que alguien escribiera sobre él."
       },
       "fast": {
         "nav": "Ganar velocidad",
@@ -1821,7 +1820,7 @@ const es: LearnLocale = {
         "heading": "Dos hechos en una regla",
         "paragraphs": [
           "Exactamente una vez son dos promesas. Al menos una vez: si a un número solo le quedan dos sitios en una unidad, va en uno de ellos. Como mucho una vez: dos candidatos del mismo número en casillas que se ven, porque comparten fila, columna o caja, no pueden ser verdaderos los dos. Una casilla hace las mismas dos promesas: contiene al menos un número, y como mucho uno.",
-          "Cuando quedan exactamente dos opciones, dos sitios para un número en una unidad o dos candidatos en una casilla, al primer tipo de hecho, el de al menos una vez, se le llama enlace fuerte; el segundo tipo, el de como mucho una vez, es un enlace débil. Casi todas las técnicas de este sitio, desde el Único oculto hasta la Forcing Net, combinan estos dos hechos hasta descartar un candidato o forzar un número. Solo las técnicas de unicidad añaden un hecho propio, como verás más abajo.",
+          "Un enlace fuerte significa que al menos una de dos afirmaciones es cierta. Un enlace débil significa que como mucho una es cierta. Ambas cosas se cumplen cuando solo quedan dos sitios para un número en una unidad y cuando solo quedan dos candidatos en una casilla. Casi todas las técnicas de este sitio, desde el Único oculto hasta la Forcing Net, combinan estos dos hechos hasta descartar un candidato o forzar un número. Solo las técnicas de unicidad añaden un hecho propio, como verás más abajo.",
           "Hay dos maneras de hacer la pregunta. Pregúntale a una casilla qué números puede contener todavía, o pregúntale a un número dónde puede ir todavía dentro de una unidad. La primera manera encuentra los patrones desnudos; la segunda, los ocultos, y los buenos jugadores pasan de una a otra sin pensarlo."
         ],
         "eli12": "Imagina que una fila es un equipo de nueve jugadores con las camisetas del 1 al 9, y que no hay dos jugadores con la misma camiseta. Si solo dos jugadores pueden llevar la camiseta del 7, uno de ellos la lleva. Además, si un jugador lleva la camiseta del 7, nadie más del equipo puede llevarla. En eso consiste todo el juego. Casi todos los trucos ingeniosos son esas dos ideas, encadenadas una tras otra."
@@ -1854,7 +1853,7 @@ const es: LearnLocale = {
         "heading": "Peces: un número, muchas filas",
         "paragraphs": [
           "Ahora sigue un solo número por toda la cuadrícula. Si en dos filas el número solo puede ir en las mismas dos columnas, las dos filas se repartirán esas dos columnas, una cada una, así que ninguna otra casilla de esas columnas puede ser ese número: es un X-Wing. Tres filas en tres columnas es un Swordfish, y cuatro en cuatro, un Jellyfish. En un Swordfish una fila puede tener dos sitios o tres; lo que importa es que todos caigan en las mismas tres columnas.",
-          "Reduce un X-Wing a una fila y una columna y obtienes un Único oculto: una fila donde el número solo cabe en una columna. Así que un Único oculto es en realidad un pez de tamaño 1, un X-Wing un pez de tamaño 2 y un Swordfish un pez de tamaño 3, y las filas y las columnas pueden intercambiar los papeles. Los Candidatos bloqueados, puntero y reclamante, también son peces de tamaño 1, con una caja en uno de los lados. Nunca hace falta un pez de más de cuatro, porque un pez en cinco filas siempre viene acompañado de otro más pequeño en las columnas, igual que un quinteto desnudo viene con un subconjunto oculto de cuatro o menos."
+          "Reduce un X-Wing a una fila y una columna y obtienes un único oculto. En este sentido amplio, un único oculto es un pez de tamaño 1, un X-Wing de tamaño 2 y un Swordfish de tamaño 3. Los candidatos bloqueados de ambos tipos también son peces de tamaño 1, con una caja en un lado. Para peces simples sin aletas, formados solo por filas y columnas, basta con llegar al tamaño cuatro. Si cinco filas solo usan cinco columnas, las otras cuatro columnas deben colocar el número en las otras cuatro filas, lo que permite las mismas eliminaciones."
         ],
         "eli12": "Dos filas necesitan un 5 cada una. En las dos filas, el 5 solo puede ir en la segunda columna o en la octava. Salga como salga, una fila se queda con la segunda columna y la otra con la octava, porque una columna no puede tener dos 5. Así que las dos columnas reciben su 5 de estas dos filas, y todas las demás casillas de esas columnas pueden olvidarse del 5."
       },
@@ -1870,15 +1869,15 @@ const es: LearnLocale = {
       "fins": {
         "heading": "Aletas, y peces con cajas",
         "paragraphs": [
-          "Un pez con aletas es un pez con unos pocos candidatos de más, la aleta, agrupados en una sola caja. O el pez es real o la aleta tiene el número, así que una casilla de las columnas del pez, fuera de sus filas, que vea todas las casillas de la aleta pierde el número en cualquier caso. Un pez Sashimi es un pez con aletas en el que a la fila de la aleta, sin su aleta, solo le quedaría un sitio. Los peces Franken permiten que las cajas hagan de filas o de columnas.",
+          "Empieza con un pez básico de filas y columnas. Imagina que hay algunos candidatos más para el número en sus filas, fuera de sus columnas. Son las aletas. O bien ninguna es verdadera y se cumple el pez simple, o bien el número está en una de ellas. Por eso una casilla de una columna de cobertura, fuera de las filas base, sigue perdiendo el número si ve todas las aletas. En un pez Sashimi, al apartar las aletas queda una sola posición en una fila. En los peces Franken, las cajas pueden sustituir a filas o columnas.",
           "O esto o aquello: así piensan las cadenas, y las cadenas vienen más adelante. Un pez con aletas es el primer sitio de esta página donde se encuentran un conjunto bloqueado y una cadena."
         ],
-        "eli12": "Un pez con aletas es un X-Wing con una esquina desordenada: una fila tiene uno o dos sitios de más para el 5, todos en la misma caja que una de las esquinas de esa fila. O el X-Wing ordenado es de verdad, o el 5 está en esos sitios de más. Una casilla pierde su 5 con seguridad solo si lo pierde en las dos historias: está en una de las columnas del X-Wing, fuera de sus dos filas, y ve todos los sitios de más."
+        "eli12": "Imagina un X-Wing con aletas. En una de las filas, el 5 tiene uno o dos sitios de más en la misma caja que una esquina. O se cumple el X-Wing normal o el 5 está en uno de esos sitios. Puedes tachar un 5 si lo descartas en ambos casos. Su casilla debe estar en una de las columnas del X-Wing, fuera de las dos filas, y ver todos los sitios de más."
       },
       "als": {
         "heading": "Conjuntos casi bloqueados",
         "paragraphs": [
-          "Un conjunto casi bloqueado son N casillas de una unidad que tienen entre todas N+1 números. Quita cualquiera de esos números y las casillas forman un conjunto bloqueado con los restantes. El más pequeño es una sola casilla bivalor: una casilla, dos candidatos.",
+          "Un conjunto casi bloqueado son N casillas de una unidad que tienen entre todas N+1 números distintos como candidatos. Quita cualquiera de esos números y las casillas forman un conjunto bloqueado con los restantes. El más pequeño es una sola casilla bivalor: una casilla, dos candidatos.",
           "Eso convierte cada conjunto casi bloqueado en un interruptor. Si uno de sus números resulta imposible, el conjunto queda bloqueado y coloca todos los demás."
         ],
         "eli12": "Cuatro amigos sentados juntos eligen cada uno un snack distinto de una lista de cinco. Si se acaba uno de los cinco, los cuatro amigos tienen que quedarse con los otros cuatro, uno cada uno, así que esos cuatro snacks se eligen todos."
@@ -1937,7 +1936,8 @@ const es: LearnLocale = {
       "pairs": {
         "heading": "Cadenas de pares",
         "paragraphs": [
-          "Una casilla bivalor es un enlace fuerte dentro de una casilla: si no es un número, es el otro. Salta de una casilla bivalor a otra casilla bivalor que la vea, a través de un número que compartan, y sal de cada casilla por su otro número: eso es una XY-Chain. Su versión de tres casillas vuelve a ser el XY-Wing, y así un mismo patrón puede ser a la vez un wing, un subconjunto doblado, un par de conjuntos casi bloqueados y una cadena. Un Remote Pair es una XY-Chain cuyas casillas tienen todas los mismos dos números."
+          "En una XY-Chain, une las casillas bivalor que se ven entre sí mediante un número que comparten. Entra en cada casilla intermedia por un número y sal por el otro. Comprueba que quede el mismo candidato sin usar en ambos extremos. Si la primera casilla toma el número que la une a la siguiente, la cadena obliga a la última a tomar ese candidato sin usar. En cualquier caso, puedes eliminarlo de toda casilla fuera de la cadena que vea ambos extremos.",
+          "La versión de tres casillas vuelve a ser el XY-Wing, y así un mismo patrón puede ser a la vez un wing, un subconjunto doblado, un par de conjuntos casi bloqueados y una cadena. Un Remote Pair es una XY-Chain con un número par de casillas que contienen los mismos dos números."
         ],
         "eli12": "Imagina una hilera de fichas de dominó: cada una tiene dos números y solo enseña uno. Cada ficha comparte un número con la anterior y el otro con la siguiente, y las vecinas están en la misma fila, columna o caja, así que no pueden enseñar las dos el número que comparten. Si la primera esconde su número exterior, enseña el compartido, así que la segunda enseña su otro número, y así hasta el final de la hilera. Así que uno de los dos números exteriores se ve, y si los dos coinciden, una casilla que vea los dos extremos no es ese número."
       },
@@ -1952,11 +1952,11 @@ const es: LearnLocale = {
       "deadly": {
         "heading": "Patrones mortales",
         "paragraphs": [
-          "Cuatro casillas en dos filas, dos columnas y dos cajas que solo pudieran contener los mismos dos números serían una trampa: los dos números podrían intercambiar sus posiciones y las dos versiones encajarían. Eso son dos soluciones, así que un sudoku con una sola solución nunca acaba así. Si tres esquinas del rectángulo solo contienen 1 y 2 y la cuarta contiene 1, 2 y 5, la cuarta tiene que ser 5. Eso es un Rectángulo único. El BUG+1 usa la misma promesa con una trampa que cubre toda la cuadrícula, y los Rectángulos evitables, con rectángulos cuyas esquinas incluyen números que has colocado tú.",
-          "Estas técnicas solo son válidas cuando el sudoku tiene de verdad una sola solución. sudokUI solo acepta sudokus que la tienen, así que aquí siempre son seguras."
+          "Imagina un rectángulo de cuatro casillas vacías en dos filas, dos columnas y exactamente dos cajas. Si los mismos dos números ocuparan las cuatro esquinas, podrías intercambiarlos sin romper ninguna regla. Eso daría al menos dos soluciones. Supón que la solución es única. Si tres esquinas solo contienen 1 y 2 y la cuarta tiene 1, 2 y 5, la cuarta debe ser 5. Eso es un Rectángulo único.",
+          "El BUG+1 usa el mismo supuesto en toda la cuadrícula. Los Rectángulos evitables lo usan cuando algunas esquinas contienen números que has colocado tú. sudokUI comprueba que cada sudoku importado tenga una única solución, pero tus propias colocaciones y eliminaciones deben ser correctas."
         ],
-        "eli12": "Cuatro casillas vacías ocupan las esquinas de un rectángulo, en dos filas, dos columnas y solo dos cajas. Tres de ellas solo pueden ser un 1 o un 2. Si la cuarta también fuera un 1 o un 2, podrías intercambiar los 1 y los 2 de las cuatro esquinas y el sudoku seguiría funcionando: dos respuestas. Un buen sudoku solo tiene una, así que la cuarta esquina no es ni un 1 ni un 2.",
-        "caption": "Un Rectángulo único. Tres esquinas azules solo contienen 1 y 2. Si la cuarta esquina también fuera 1 o 2, los 1 y los 2 podrían intercambiarse y el sudoku tendría dos soluciones. Así que su 1 y su 2 se eliminan, y es 5."
+        "eli12": "Supón que el sudoku solo tiene una respuesta. Cuatro casillas vacías forman un rectángulo en dos filas, dos columnas y solo dos cajas. Tres esquinas solo pueden ser un 1 o un 2. Si la cuarta también fuera un 1 o un 2, podrías intercambiar los 1 y los 2 de esas esquinas y obtener otra respuesta. Así que la cuarta esquina necesita otro número.",
+        "caption": "Tres esquinas azules solo contienen 1 y 2. Si la cuarta también fuera 1 o 2, intercambiar los 1 y los 2 daría al menos dos soluciones. Si la solución es única, elimina el 1 y el 2 de esa esquina, donde solo queda el 5."
       },
       "truths": {
         "heading": "Verdades y enlaces",
@@ -1967,35 +1967,35 @@ const es: LearnLocale = {
         "eli12": "Tres tareas necesitan exactamente un ayudante cada una, y solo hay tres ayudantes capaces de hacer alguna de ellas. Ningún ayudante puede encargarse de dos tareas. Así que los tres ayudantes acaban ocupados con estas tareas, y ninguno queda libre para nada más de su lista."
       },
       "x-wing-first": {
-        "heading": "Primero fue el X-Wing",
+        "heading": "Por qué el X-Wing es un pez",
         "paragraphs": [
-          "Ya en junio de 2005, un habitual de un foro contaba X-Wing y Swordfish entre los pocos nombres en los que estaban de acuerdo la mayoría de los jugadores, y nadie en aquel hilo sabía decir quién los había acuñado. El pez de dos filas ya se conocía y tenía nombre antes de que los jugadores vieran que con tres o cuatro filas también funciona, así que la familia se bautizó a partir de él: Swordfish, Jellyfish, y después Squirmbag, Whale y Leviathan para tamaños que nadie necesita. Por eso el X-Wing es un pez y no un wing.",
-          "Squirmbag no gustaba, y hacia finales de 2005 los jugadores proponían Starfish en su lugar. Lo más probable es que la X represente la forma diagonal de las cuatro esquinas. El caza de Star Wars y el biplano Fairey Swordfish son historias populares sin una fuente conocida, así que tómalas como folclore."
+          "En junio de 2005, un participante del foro llamado scrose mencionó X-Wing y Swordfish como nombres que muchos jugadores ya conocían. En el mismo debate aparecían Jellyfish y Squirmbag. Lo que tienen en común es la forma de contar filas y columnas. El X-Wing es el más pequeño de estos peces, con dos filas y dos columnas.",
+          "A finales de 2005 algunos jugadores proponían Starfish en lugar de Squirmbag. Para recordar la X de X-Wing, traza las dos diagonales posibles entre sus cuatro esquinas."
         ]
       },
       "letters": {
         "heading": "Letras que cuentan números",
         "paragraphs": [
-          "En los wings, las letras casi cuentan números. El XYZ-Wing, el WXYZ-Wing y el VWXYZ-Wing usan tres, cuatro y cinco números, así que como subconjuntos doblados son un trío, un cuarteto y un quinteto. El XY-Wing también usa tres números, un trío doblado como el XYZ-Wing, pero sus letras solo nombran los dos de su pivote. El Y-Wing no es una técnica distinta ni más nueva. Nació en 2005 como abreviatura de XY-Wing en los foros, y los dos nombres se siguen usando. Los wings más grandes, de VWXYZ en adelante, también tienen nombre, pero se encuentran como ALS-XZ, la regla de la que vienen, y algunas guías ya solo usan ese nombre.",
+          "El XYZ-Wing, el WXYZ-Wing y el VWXYZ-Wing usan tres, cuatro y cinco números. El XY-Wing también usa tres, pero sus letras indican los dos candidatos del pivote. Y-Wing es otro nombre del mismo patrón. En sudokUI encontrarás los wings más grandes de esta forma bajo ALS-XZ.",
           "El W-Wing se sale de la norma: es una cadena, y su W no cuenta nada."
         ]
       },
       "shape-names": {
         "heading": "Nombres que enseñan",
         "paragraphs": [
-          "El 26 de diciembre de 2005, un usuario llamado Havard publicó en un foro el Skyscraper y el 2-String Kite, aunque admitía que los dos eran Turbot Fish. Otro habitual preguntó por qué una técnica que ya existía necesitaba nombres nuevos, y enumeró diez nombres que ya se usaban para la misma familia. Havard respondió que los nombres ayudan a recordar el patrón. Ganaron los nombres que describen formas, porque enseñan mejor.",
-          "Se suele decir que el Sue de Coq debe su nombre al apodo en el foro del jugador que lo publicó por primera vez, como Two-Sector Disjoint Subsets. A 3D Medusa le puso el nombre el propio Bob Hanson: una vista tridimensional le hizo pensar en Medusa y su cabellera."
+          "El 26 de diciembre de 2005, un participante del foro llamado Havard describió el Skyscraper y el 2-String Kite como dos formas de Turbot Fish. ¿Por qué darles nombres distintos? Una imagen puede ayudarte a recordar qué buscar.",
+          "Sue de Coq también se conoce por el nombre descriptivo de Two-Sector Disjoint Subsets. Bob Hanson usó el nombre 3D Medusa para una técnica de coloreado que conecta candidatos de distintos números."
         ]
       },
       "history": {
-        "heading": "Cómo cambió la forma de resolver",
+        "heading": "Breve historia de las técnicas de resolución",
         "paragraphs": [
-          "Las técnicas llegaron como trucos sueltos con nombres sueltos, y la teoría que las une vino después. Ese orden es la razón de que el catálogo parezca un zoológico."
+          "Estos debates muestran cómo los jugadores comparaban patrones similares y buscaban reglas que explicaran varios a la vez."
         ],
         "points": [
           {
             "when": "Mediados de 2005",
-            "what": "X-Wing y Swordfish ya son nombres habituales, y en un foro de programadores tienen nombre los peces de hasta cinco filas."
+            "what": "Un debate en un foro recoge los nombres X-Wing, Swordfish, Jellyfish y Squirmbag para peces de tamaño creciente."
           },
           {
             "when": "Otoño de 2005",
@@ -2007,11 +2007,11 @@ const es: LearnLocale = {
           },
           {
             "when": "Diciembre de 2005",
-            "what": "El Skyscraper y el 2-String Kite reciben su nombre. 3D Medusa, el coloreado de Bob Hanson a través de todos los números, ya es uno de los nombres en uso."
+            "what": "Havard describe el Skyscraper y el 2-String Kite. Los jugadores también hablan de 3D Medusa, un método de coloreado que abarca varios números."
           },
           {
-            "when": "Enero de 2006",
-            "what": "Un habitual de un foro resume lo que los jugadores venían notando: el XY-Wing no es más que una cadena forzada corta, y el X-Wing y el Turbot Fish son X-Cycles."
+            "when": "Patrones como cadenas",
+            "what": "Los jugadores relacionaron el XY-Wing con una cadena forzada corta, el X-Wing con un bucle de enlaces alternos y el Turbot Fish con una cadena X corta y abierta."
           },
           {
             "when": "Hacia 2006 y 2007",
@@ -2019,16 +2019,16 @@ const es: LearnLocale = {
           },
           {
             "when": "Desde entonces",
-            "what": "Se imponen las ideas que unifican: los conjuntos casi bloqueados muestran que los wings doblados son una sola regla, la lógica de conjuntos muestra que los peces, los subconjuntos y las cadenas son una sola idea de recuento, y la escala de un programa se convierte en la vara de medir común de la dificultad."
+            "what": "Los jugadores emplean conjuntos casi bloqueados para explicar varios wings. La lógica de conjuntos conecta peces, subconjuntos y cadenas a través del recuento."
           }
         ]
       },
       "see": {
-        "heading": "Difícil de ver no es difícil de entender",
+        "heading": "¿Cuánto cuesta detectar un patrón?",
         "paragraphs": [
-          "Una escala de valoración muy extendida da 3,0 al Par desnudo, 3,2 al X-Wing y 3,4 al Par oculto, aunque en una fila o columna los tres son un mismo patrón visto desde lados distintos. Al Turbot Fish le da 6,6, y aun así otras guías, HoDoKu entre ellas, lo enseñan pronto. Las puntuaciones miden lo difícil que es ver un patrón, no lo profundo que es. Cuando conoces la idea, un patrón nuevo deja de ser algo que memorizar y se convierte en algo conocido en un sitio nuevo.",
+          "La escala clásica SE asigna 3,0 al Par desnudo, 3,2 al X-Wing, 3,4 al Par oculto y 6,6 al Turbot Fish. Estos decimales corresponden a técnicas individuales en esa escala. La dificultad HoDoKu que muestra sudokUI suma los puntos enteros de cada paso del recorrido de HoDoKu. Tu experiencia puede diferir de ambas escalas.",
           "Así que recorre la cuadrícula por ideas, no por nombres. Primero cuenta: únicos. Luego busca bloqueos: pares y tríos en una unidad, un número encerrado en la intersección de una caja y una línea, un número que se alinea en las mismas columnas a lo largo de varias filas. Luego busca casi bloqueos: las casillas bivalor son el conjunto casi bloqueado más pequeño y el punto de partida de todo wing y de toda XY-Chain. Luego sigue los enlaces: un número con dos sitios en una unidad es un enlace fuerte esperando a que lo encadenen.",
-          "La pestaña Cómo resolver muestra el orden que siguen en realidad los mejores jugadores, y el modo de práctica te pone delante la mayoría de las técnicas, de una en una, justo como tu siguiente jugada."
+          "La pestaña Cómo resolver propone un orden para practicar. Elige una técnica cada vez. Por defecto, el sudoku se abre en el punto donde puedes aplicarla."
         ],
         "eli12": "No aprendes decenas de trucos. Aprendes tres ideas y una promesa: cosas que tienen que caber, cosas que casi caben, «si no es esto, es aquello» y la promesa de que solo hay una respuesta. Todo lo demás es eso mismo, vestido con otra ropa."
       }
@@ -2041,26 +2041,25 @@ const es: LearnLocale = {
     "Technique families": "Familias de técnicas",
     "No technique matches “{q}”.": "Ninguna técnica coincide con «{q}».",
     "By family": "Por familia",
-    "Easiest first": "Las más fáciles primero",
-    "Most often needed": "Las que más se necesitan",
-    "Most often needed first": "Primero las que más se necesitan",
+    "Catalogue order": "Orden del catálogo",
+    "Most often used": "Más utilizadas",
+    "Most often used first": "Primero las más utilizadas",
     "Most worth learning": "Las que más vale aprender",
     "Most worth learning first": "Primero las que más vale aprender",
-    "In the order the solver tries them: a technique is only needed once everything above it has run dry.": "En el orden en que las prueba el resolvedor: una técnica solo hace falta cuando todas las anteriores ya no dan más de sí.",
-    "The techniques that turn up in the most puzzles sudokUI generates, whatever their difficulty.": "Las técnicas que aparecen con más frecuencia en los sudokus que genera sudokUI, sea cual sea su dificultad.",
-    "How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.": "Con qué frecuencia se necesita una técnica, ponderada por lo que suma a la dificultad. Dificultad y frecuencia son cosas distintas: una técnica difícil que aparece a menudo compensa el esfuerzo de aprenderla, y esas van primero.",
+    "The catalogue follows sudokUI’s full search order and also lists techniques outside that order.": "El catálogo sigue el orden de búsqueda completo de sudokUI e incluye también técnicas que quedan fuera de ese orden.",
+    "In a sample of {sample} generated puzzles, we counted each technique once per puzzle where sudokUI’s full solver used it. Other solutions may use different techniques.": "En cada uno de los {sample} sudokus generados, contamos una vez cada técnica que usó sudokUI en su ruta completa. Otras rutas pueden usar técnicas distintas.",
+    "For each technique, we measured the share of {sample} generated puzzles in which sudokUI’s full solver used it at least once. The ranking multiplies this share by the technique’s sudokUI point value.": "Para ordenar las técnicas, calculamos en qué proporción de {sample} sudokus generados se usó cada una al menos una vez en la ruta completa de sudokUI. Multiplicamos esa proporción por su valor en puntos en sudokUI.",
     "Learn next": "Aprender a continuación",
     "Learn next first": "Primero lo que toca aprender",
     "The techniques most worth learning that you have used least on your own. Every move you make is credited with the easiest technique that justifies it, and a technique you have played unaided moves down the list. Your play stays on this device.": "Las técnicas que más vale aprender y que menos has usado por tu cuenta. Cada movimiento que haces se atribuye a la técnica más fácil que lo justifica, y una técnica que has jugado sin ayuda baja en la lista. Tu juego se queda en este dispositivo.",
     "Your play: {n} unaided, {h} from hints": "Tu juego: {n} por tu cuenta, {h} con pistas",
-    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Se suma a la dificultad HoDoKu de un sudoku cada vez que el resolvedor necesita esta técnica",
-    "Needed in {freq}": "Se necesita en {freq}",
-    "Never needed": "Nunca se necesita",
     "Why it works": "Por qué funciona",
     "How to spot it": "Cómo detectarla",
-    "Needed in {freq} that sudokUI generates.": "Se necesita en {freq} que genera sudokUI.",
+    "With its full technique order, sudokUI used this technique in {count} of {sample} generated puzzles (about {freq}).": "Con el orden de búsqueda completo, sudokUI usó esta técnica en {count} de {sample} sudokus generados (aproximadamente {freq}).",
+    "With its full technique order, sudokUI used this technique in {count} of {sample} generated puzzles.": "Con el orden de búsqueda completo, sudokUI usó esta técnica en {count} de {sample} sudokus generados.",
+    "With its full technique order, sudokUI used this technique in all {sample} puzzles in the sample.": "Con el orden de búsqueda completo, sudokUI usó esta técnica en los {sample} sudokus de la muestra.",
     "Also called {list}.": "Otros nombres: {list}.",
-    "Practice this technique": "Practicar esta técnica",
+    "Practise this technique": "Practica esta técnica",
     "Scan the running game for this technique (counts as assistance)": "Buscar esta técnica en la partida en curso (cuenta como ayuda)",
     "Is it on my board?": "¿Está en mi tablero?",
     "Open as a page ↗": "Abrir como página ↗",
@@ -2073,18 +2072,26 @@ const es: LearnLocale = {
     "{name} example on a sudoku board": "Ejemplo de {name} en un tablero de sudoku",
     "Puzzle: {credit}.": "Sudoku: {credit}.",
     "a published example": "un ejemplo publicado",
+    "Puzzle source": "Fuente del sudoku (en inglés)",
+    "Timeline sources": "Fuentes de la cronología (en inglés)",
+    "Rating reference": "Referencia de la escala (en inglés)",
     "In this puzzle the position comes after harder steps.": "En este sudoku, la posición llega después de pasos más difíciles.",
     "Earlier steps already removed {list}.": "Los pasos anteriores ya eliminaron {list}.",
     "{d} from {cells}": "el {d} de {cells}",
     "{digits} from {cells}": "los candidatos {digits} de {cells}",
     "{list} and {last}": "{list} y {last}",
     "and {n} more": "y {n} más",
+    "How to follow this path": "Cómo seguir estos pasos",
+    "In {settings} → {engine}, select “{all}” and turn on “{unique}”. Open the puzzle below and choose {steps}. Expand grouped singles if needed. Viewing the solution excludes this time from your records.": "En {settings} → {engine}, elige «{all}» y activa «{unique}». Abre el sudoku de abajo y elige {steps}. Despliega los grupos de únicos si hace falta. Si ves la solución, el tiempo no cuenta para tus récords.",
     "Open this position on the board": "Abrir esta posición en el tablero",
-    "The solver uses this on the hardest puzzles. It has no pattern to spot, so it is not offered in practice.": "El resolvedor la usa en los sudokus más difíciles. No tiene ningún patrón que detectar, así que no se ofrece en el modo de práctica.",
-    "The solver uses this on the hardest puzzles. So few puzzles need it that it is not offered in practice.": "El resolvedor la usa en los sudokus más difíciles. La necesitan tan pocos sudokus que no se ofrece en el modo de práctica.",
-    "Implemented, but never needed: an easier technique always reaches the same result first.": "Implementada, pero nunca necesaria: una técnica más fácil siempre llega antes al mismo resultado.",
-    "Only ever needed in puzzles made by hand for it: none can be generated, so it is not offered in practice.": "Solo hace falta en sudokus construidos a mano para ella: no se puede generar ninguno, así que no se ofrece para practicar.",
-    "Not implemented in sudokUI: the chain engines already find everything it can.": "No implementada en sudokUI: los motores de cadenas ya encuentran todo lo que ella podría encontrar.",
+    "The solver can find this technique. We haven’t found suitable practice puzzles yet.": "El resolvedor puede detectar esta técnica. Aún no hemos encontrado sudokus adecuados para practicarla.",
+    "This technique is disabled by default in sudokUI and has no dedicated practice puzzles.": "Esta técnica está desactivada por defecto en sudokUI y no tiene ejercicios propios.",
+    "The guide covers this technique. The solver has no separate search for it, and there are no practice puzzles for it.": "La guía explica esta técnica. El resolvedor no la busca por separado y no hay ejercicios específicos para practicarla.",
+    "The solver distinguishes four variants (Digit, Nishio, Cell and Unit). They have no dedicated practice puzzles.": "El resolvedor distingue cuatro variantes (Digit, Nishio, Cell y Unit). Ninguna tiene ejercicios propios.",
+    "This pattern appears too rarely in generated puzzles for regular practice. Try the worked example in the guide.": "Este patrón aparece muy pocas veces en los sudokus generados para practicarlo con regularidad. Prueba el ejemplo de la guía.",
+    "The solver compares complete placements of one digit. This technique has no dedicated practice puzzles.": "El resolvedor compara las formas de colocar una cifra en toda la cuadrícula. Esta técnica no tiene ejercicios propios.",
+    "The solver tests assumptions and follows their consequences. This technique has no dedicated practice puzzles.": "El resolvedor prueba hipótesis y sigue sus consecuencias. Esta técnica no tiene ejercicios propios.",
+    "The solver uses this as a last resort when it finds no other step. It is unavailable in Scan and Practice.": "El resolvedor recurre a este método cuando no encuentra otro paso. No está disponible en Explorar ni en Práctica.",
     "Glossary: {term}": "Glosario: {term}",
     "The words sudoku solvers use, and that the hints in sudokUI use, each defined once.": "Las palabras que usan los jugadores de sudoku y las pistas de sudokUI, cada una definida una sola vez.",
     "See": "Véase",
@@ -2095,9 +2102,10 @@ const es: LearnLocale = {
     "above {n}": "más de {n}",
     "up to {n}": "hasta {n}",
     "no limit": "sin límite",
-    "fewer than 1 in {n} puzzles": "menos de 1 de cada {n} sudokus",
-    "every puzzle": "todos los sudokus",
-    "{p}% of puzzles": "el {p}% de los sudokus",
+    "Not measured": "Sin medir",
+    "{count} of {sample} puzzles": "{count} de {sample} sudokus",
+    "all puzzles in this sample": "todos los sudokus de esta muestra",
+    "{p}% of puzzles": "el {p} % de los sudokus",
     "1 in {n} puzzles": "1 de cada {n} sudokus",
     "Where 5 can go": "Dónde puede ir el 5",
     "The same, by row": "Lo mismo, por filas",
@@ -2124,22 +2132,22 @@ const es: LearnLocale = {
     "Sudoku techniques": "Técnicas de sudoku",
     "{name}: sudoku technique explained": "{name}: técnica de sudoku explicada",
     "{what} Why it works, how to spot it, and a puzzle to practise on.": "{what} Por qué funciona, cómo detectarla y un sudoku para practicarla.",
-    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "Cómo funciona {name} en el sudoku: el patrón, por qué es válido y cómo detectarlo. Técnica de nivel {level}, {score} puntos.",
+    "Learn the {name} technique in sudoku. See how to spot the pattern and why it works.": "Aprende la técnica «{name}» en sudoku. Descubre cómo reconocer el patrón y por qué funciona.",
     "{name} in sudoku": "{name} en el sudoku",
-    "rating cost {score}": "suma {score} puntos",
+    "sudokUI catalogue value {score}": "Valor en el catálogo de sudokUI {score}",
+    "HoDoKu score {score}": "Puntos de HoDoKu {score}",
     "also called {list}": "otros nombres: {list}",
     "how it fits": "cómo encaja",
-    "Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.": "Paso {n} de la solución de este sudoku, encontrado y verificado por el motor de sudokUI. Las casillas se nombran por fila y columna: r2c3 es la casilla de la fila 2, columna 3.",
+    "Step {n} on sudokUI’s full path with uniqueness enabled. Your Steps list may differ. In the diagram, r2c3 means row 2, column 3.": "Paso {n} con todas las técnicas de sudokUI y la unicidad activada. Tu lista de pasos puede variar. En el diagrama, r2c3 significa fila 2, columna 3.",
     "In this puzzle the position comes after steps harder than the technique itself.": "En este sudoku, la posición llega después de pasos más difíciles que la propia técnica.",
     "Play this puzzle from the start": "Juega este sudoku desde el principio",
     "Open the guide in sudokUI": "Abre la guía en sudokUI",
     "Practise it on a real puzzle.": "Practícala en un sudoku real.",
-    "sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.": "sudokUI genera un sudoku que necesita {name} y te lleva directamente a la posición donde se aplica. Las pistas dibujan el patrón en el tablero y explican el paso.",
-    "Practice {name}": "Practica {name}",
+    "sudokUI opens a puzzle where you can use this technique. By default you start at that move. To play from the beginning, turn off “Jump to the technique” in Settings → Practice. Hints show the pattern and explain the step.": "sudokUI abre un sudoku en el que puedes aplicar esta técnica. Por defecto, empiezas en ese movimiento. Para jugar desde el principio, desactiva «Saltar a la técnica» en Ajustes → Práctica. Las pistas muestran el patrón y explican el paso.",
+    "Practise {name}": "Practica la técnica «{name}»",
     "Open in the app's guide": "Ábrela en la guía de la app",
-    "In a puzzle's HoDoKu rating": "En la dificultad HoDoKu de un sudoku",
-    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Cada vez que el resolvedor necesita {name}, la dificultad HoDoKu del sudoku aumenta en {score}. Es una técnica de nivel {level}.",
-    "It is needed in {freq} that sudokUI generates.": "Se necesita en {freq} que genera sudokUI.",
+    "On HoDoKu’s rating path": "En la ruta de evaluación de HoDoKu",
+    "HoDoKu awards {score} points each time it uses {name} on its rating path.": "HoDoKu suma {score} puntos cada vez que usa la técnica «{name}» en la ruta que determina la puntuación.",
     "How the HoDoKu rating works": "Cómo se calcula la dificultad HoDoKu",
     "More {family}": "Otras técnicas de la familia: {family}",
     "Sudoku solving techniques: all {n} explained": "Técnicas de sudoku: las {n} explicadas una a una",
@@ -2149,8 +2157,7 @@ const es: LearnLocale = {
     "Play sudokUI": "Juega en sudokUI",
     "How they fit together": "Cómo encajan entre sí",
     "Worth learning first": "Qué aprender primero",
-    "How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.": "Con qué frecuencia se necesita cada técnica, ponderada por lo que suma a la dificultad, en los {sample} sudokus que sudokUI ha generado y evaluado. Dificultad y frecuencia son cosas distintas: una técnica difícil que aparece a menudo compensa el esfuerzo de aprenderla.",
-    "{level}, needed in {freq}": "{level}, se necesita en {freq}",
+    "{level} · {freq}": "{level} · {freq}",
     "Sudoku glossary: every solving term explained": "Glosario de sudoku: todos los términos explicados",
     "Plain-English definitions of sudoku solving terms: candidates, strong and weak links, conjugate pairs, almost locked sets, fins, deadly patterns and more.": "Definiciones sencillas de los términos del sudoku: candidatos, enlaces fuertes y débiles, pares conjugados, conjuntos casi bloqueados, aletas y más.",
     "Sudoku glossary": "Glosario de sudoku",
@@ -2189,18 +2196,17 @@ const es: LearnLocale = {
     "Total score": "Dificultad HoDoKu",
     "Typical techniques": "Técnicas típicas",
     "Score of every technique": "Puntuación de cada técnica",
-    "HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.": "HoDoKu suma estos puntos cada vez que usa una técnica. Una raya indica que la técnica queda fuera del cálculo de dificultad predeterminado de HoDoKu. Las frecuencias se basan en los pasos de sudokUI para resolver {sample} sudokus generados.",
+    "Only steps on HoDoKu’s rating path add to the published score. A dash marks a technique outside its default rating.": "Solo los pasos de la ruta de evaluación de HoDoKu suman puntos a la puntuación publicada. Una raya indica que la técnica queda fuera de la evaluación predeterminada.",
     "Technique": "Técnica",
     "Class": "Nivel",
     "Score": "Puntuación",
-    "Needed in": "Se necesita en",
+    "Used in sample": "Uso en la muestra",
     "Every technique explained": "Todas las técnicas explicadas",
-    "sudokUI's own price for this technique: HoDoKu's rating does not use it": "Precio propio de sudokUI para esta técnica: la dificultad HoDoKu no la usa",
-    "HoDoKu counts it as its {kind}, adding {score} to a puzzle's HoDoKu rating": "HoDoKu la cuenta como su {kind} y suma {score} a la dificultad HoDoKu de un sudoku",
-    "In sudokUI's engine": "En el motor de sudokUI",
-    "HoDoKu counts {name} as its {kind}: each time the solver needs it, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "HoDoKu cuenta {name} como su {kind}: cada vez que el resolvedor la necesita, la dificultad HoDoKu del sudoku sube {score}. Su clase es {level}.",
-    "{name} is one of sudokUI's own techniques: HoDoKu's rating does not use it. In sudokUI's engine it costs {score}, a price sudokUI chose. Its class is {level}.": "{name} es una de las técnicas propias de sudokUI: la dificultad HoDoKu no la usa. En el motor de sudokUI cuesta {score}, un precio que eligió sudokUI. Su clase es {level}.",
-    "HoDoKu has it too, but leaves it out of its rating by default.": "HoDoKu también la tiene, pero por defecto la deja fuera de su dificultad."
+    "In sudokUI’s catalogue": "En el catálogo de sudokUI",
+    "HoDoKu groups this technique under “{kind}” and awards {score} points each time it occurs on its rating path.": "HoDoKu clasifica esta técnica en la categoría «{kind}» y suma {score} puntos cada vez que aparece en la ruta de evaluación.",
+    "The same step is worth {score} points in sudokUI’s solver.": "El mismo paso vale {score} puntos en el resolvedor de sudokUI.",
+    "The sudokUI catalogue value is {score} points. This technique is outside HoDoKu’s default rating.": "Su valor en el catálogo de sudokUI es de {score} puntos. Esta técnica queda fuera de la evaluación predeterminada de HoDoKu.",
+    "HoDoKu also supports this technique as an option.": "HoDoKu también permite activar esta técnica.",
   }
 };
 

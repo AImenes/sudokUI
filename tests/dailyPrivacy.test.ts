@@ -424,6 +424,34 @@ describe('a time an older build queued, sent after the update', () => {
 });
 
 describe('the privacy page', () => {
+  it('puts the submission window, fields, retry and retention together in each language', () => {
+    const terms = {
+      en: ['up to a week afterwards', 'only if you tap the button or enable automatic submission', 'confirmation that you solved it without help', 'a hint count of zero', 'Reusing the token', 'It discards the grid', 'drops pending automatic submissions'],
+      nb: ['opptil en uke senere', 'bare hvis du trykker på knappen eller slår på automatisk innsending', 'en bekreftelse på at du løste oppgaven uten hjelp', 'antall hint (null)', 'Det samme merket', 'Brettet slettes', 'fjernes ventende automatiske innsendinger'],
+      es: ['hasta una semana después', 'solo envía el resultado si pulsas el botón o activas el envío automático', 'una indicación de que no usaste ayuda', 'el número de pistas (cero)', 'el mismo identificador', 'Descarta la cuadrícula', 'se cancelan los envíos automáticos pendientes'],
+      de: ['bis zu einer Woche danach', 'nur, wenn du auf die Schaltfläche tippst oder den automatischen Versand aktivierst', 'die Angabe, dass du ohne Hilfe gespielt hast', 'die Anzahl der Hinweise (null)', 'Dasselbe Token', 'verwirft er das Spielfeld', 'ausstehende automatische Übermittlungen verworfen'],
+      fr: ['jusqu’à une semaine après', 'uniquement si vous touchez le bouton ou activez l’envoi automatique', 'la confirmation d’une résolution sans aide', 'le nombre d’indices (zéro)', 'Le même jeton', 'écarte la grille', 'annule les envois automatiques en attente']
+    };
+    for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
+      const [period, consent, help, hints, retry, storage, cancel] = terms[lang];
+      const [ask, fields, retries, kept, local, ...automatic] = PRIVACY[lang].sections[3].paragraphs;
+      expect(ask, lang).toContain(period);
+      expect(ask, lang).toContain(consent);
+      expect(fields, lang).toContain(help);
+      expect(fields, lang).toContain(hints);
+      expect(retries, lang).toContain(retry);
+      expect(kept, lang).toContain(storage);
+      expect(local, lang).toContain({
+        en: 'Erasing play history clears both',
+        nb: 'Begge deler slettes når du sletter spillhistorikken',
+        es: 'Al borrar el historial se eliminan ambos',
+        de: 'Beim Löschen des Spielverlaufs wird beides entfernt',
+        fr: 'Effacer l’historique des parties supprime les deux'
+      }[lang]);
+      expect(automatic.join(' '), lang).toContain(cancel);
+    }
+  });
+
   it('says in five languages what is public, the count and from ten a rounded typical time, how it is updated and which medians the owner sees', () => {
     const tables = { nb: nb.ui, es: es.ui, de: de.ui, fr: fr.ui } as Record<string, Record<string, string>>;
     const says = {

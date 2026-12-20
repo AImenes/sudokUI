@@ -114,11 +114,13 @@ it('shows the HoDoKu price named by the tooltip in both Learn and Hint', async (
     for (const tech of ['CELL_FORCING_CHAIN', 'UNIT_FORCING_CHAIN', 'DEATH_BLOSSOM'] as const) {
       const price = tech === 'DEATH_BLOSSOM' ? TECHS[tech].score : 500;
       const card = learn.split(`id="learn-${tech}"`)[1].split('</summary>')[0];
-      expect(card).toContain(`>+${price}</span>`);
+      const system = tech === 'DEATH_BLOSSOM' ? 'sudokUI' : 'HoDoKu';
+      expect(card).toContain(`>${system === 'HoDoKu' ? '+' : ''}${price}</span>`);
+      expect(card.match(/class="learn-score" title="([^"]+)"/)?.[1]).toContain(system);
       const hint: Step = { tech, placements: [], eliminations: [], description: '' };
       Object.assign(initial, { hint, hintStage: 'tech' });
       const panel = renderToStaticMarkup(createElement(HintPanel, { onLearn() {} }));
-      expect(panel).toContain(`· cost ${price}</span>`);
+      expect(panel).toContain(`· ${system} ${price}</span>`);
       expect(panel.match(/class="hint-score" title="([^"]+)"/)?.[1]).toContain(String(price));
     }
   } finally {

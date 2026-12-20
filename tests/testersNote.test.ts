@@ -181,12 +181,12 @@ describe('the privacy page', () => {
       const said = SAYS[lang];
       const section = PRIVACY[lang].sections.find((s) => s.heading === said.heading)!;
       expect(section, lang).toBeDefined();
-      // the marker's sentence first, then a paragraph of its own
-      expect(section.paragraphs[0], lang).toContain(said.marker);
-      expect(section.paragraphs, lang).toHaveLength(2);
-      for (const words of said.words) expect(section.paragraphs[1], `${lang}: ${words}`).toContain(words);
+      // The marker is covered first. The two sentences about testers now each have their own paragraph.
+      expect(section.paragraphs.slice(0, -2).join(' '), lang).toContain(said.marker);
+      const note = section.paragraphs.slice(-2).join(' ');
+      for (const words of said.words) expect(note, `${lang}: ${words}`).toContain(words);
       // short: two sentences (a full stop before a capital ends one; not the one in «1. mars»)
-      expect(section.paragraphs[1].split(/\.\s+(?=\p{Lu})/u), lang).toHaveLength(2);
+      expect(note.split(/\.\s+(?=\p{Lu})/u), lang).toHaveLength(2);
     }
   });
 });

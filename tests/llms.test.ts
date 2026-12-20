@@ -44,7 +44,7 @@ describe('llms.txt', () => {
       'at their own pace',
       'There is no course to follow',
       'A daily puzzle, the same for everyone',
-      `Hints for ${COUNTS.implemented} solving techniques`,
+      'Hints explain a move on the current grid',
       `Practice for ${COUNTS.practice} named techniques`,
       `all ${COUNTS.catalogued} techniques`,
       `${['', 'one', 'two', 'three', 'four', 'five', 'six'][LEVELS.length]} difficulty levels`

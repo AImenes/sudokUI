@@ -3204,7 +3204,7 @@ button.busy {
   }
 }
 
-/* a tick-box with its one-line hint (the report dialog's; the Share dialog's "Say what it needs", which the dialog's own block draws by its hand) */
+/* a tick-box with its one-line hint (the report dialog's; the Share dialog's "Include techniques", which the dialog's own block draws by its hand) */
 .tick-row {
   display: flex;
   align-items: flex-start;
@@ -3339,9 +3339,9 @@ button.busy {
   outline-offset: 2px;
 }
 
-/* the line of the half chosen: both lines stand in one place, the other
-   unseen, so the place is as high as the higher of the two and nothing
-   moves with the switch. A button's words and its "✓ Copied" stand the
+/* All descriptions occupy the same space. Only the active one is visible,
+   so switching between the link and other formats keeps controls still.
+   A button's words and its "✓ Copied" stand the
    same way (ShareImage.tsx, Said), so the button is as wide as the wider */
 .share-line,
 .share-said {
@@ -3352,6 +3352,10 @@ button.busy {
 .share-said > span {
   grid-area: 1 / 1;
   min-width: 0;
+}
+
+.share-line > span {
+  text-wrap: balance;
 }
 
 .share-line > .unseen,
@@ -8827,7 +8831,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
    name's left edge to the card's right */
 .learn-tech summary {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto 40px;
+  grid-template-columns: 16px minmax(0, 1fr) auto 52px;
   align-items: start;
   gap: 0 var(--gap-2);
   min-height: 48px;
@@ -8891,8 +8895,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   line-height: 16px;
 }
 
-/* the technique's rating cost: the menu's tag, one width in every card, so
-   the level's tag before it ends at one edge too */
+/* Room for a localised +10,000, with the level aligned across cards. */
 .learn-tech summary > .learn-score {
   grid-column: 4;
   grid-row: 1;
@@ -9458,7 +9461,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   text-wrap: pretty;
 }
 
-/* needed in fewer than 1 puzzle in 100: said, not hidden */
+/* Used in fewer than one sampled puzzle in a hundred. */
 .practice-rare {
   display: inline-block;
   margin-inline-start: 8px;

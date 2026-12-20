@@ -139,14 +139,14 @@ describe('the list', () => {
     expect(CREATORS.filter((c) => c.first)).toHaveLength(1);
   });
 
-  it('credits Sudoku_Dude_YT, first on the list, as the first YouTuber to use sudokUI, in December 2026, in German', () => {
+  it('credits Sudoku_Dude_YT, as the first channel featured here, in December 2026, in German', () => {
     const [dude] = CREATORS;
     expect(dude).toMatchObject({ name: 'Sudoku_Dude_YT', channel: 'https://www.youtube.com/@Sudoku_Dude_YT', since: '2026-12', first: true });
     // the month is the first video's, said as that: not "with sudokUI since", which reads as a tie to the app
     expect(creatorLine(dude, 'en')).toBe('First video with sudokUI: December 2026 · Videos in German');
     expect(creatorLine(dude, 'nb')).toBe('Første video med sudokUI: desember 2026 · Videoer på tysk');
     expect(creatorLine(dude, 'es')).toBe('Primer vídeo con sudokUI: diciembre de 2026 · Vídeos en alemán');
-    expect(YOUTUBERS.en.first).toBe('The first YouTuber to use sudokUI in a video');
+    expect(YOUTUBERS.en.first).toBe('First creator featured here');
   });
 
   it('reads as reviewed in Norwegian and Spanish, and says no more than the list holds', () => {
@@ -164,21 +164,21 @@ describe('the list', () => {
     expect(read('en')).toEqual({
       heading: 'YouTubers who make videos with sudokUI',
       lead: 'These players use sudokUI in their videos. Watching someone solve and explain each step out loud is one of the best ways to learn.',
-      description: 'The YouTubers who make sudoku videos with sudokUI, the free sudoku app. The first was Sudoku_Dude_YT. Make videos with it too? Ask to be on the list.',
+      description: 'Watch Sudoku_Dude_YT play sudoku with sudokUI. Do you make videos with the app? Ask to be on the list.',
       leave: 'On the list and want to come off? Write to the same address at any time.',
       subject: 'The sudokUI YouTubers list'
     });
     expect(read('nb')).toEqual({
       heading: 'YouTubere som lager videoer med sudokUI',
       lead: 'Disse spillerne bruker sudokUI i videoene sine. Å se noen løse og forklare hvert steg er en av de beste måtene å lære på.',
-      description: 'YouTuberne som lager sudokuvideoer med sudokUI. Den første var Sudoku_Dude_YT. Lager du også videoer med sudokUI? Be om å komme på listen.',
+      description: 'Se Sudoku_Dude_YT løse sudoku med sudokUI. Lager du også videoer med sudokUI? Be om å komme på listen.',
       leave: 'Står du på listen og vil bli fjernet? Skriv til samme adresse når som helst.',
       subject: 'YouTuber-listen på sudokUI'
     });
     expect(read('es')).toEqual({
       heading: 'YouTubers que hacen vídeos con sudokUI',
       lead: 'Estos jugadores usan sudokUI en sus vídeos. Ver a alguien resolver y explicar cada paso en voz alta es una de las mejores formas de aprender.',
-      description: 'Los YouTubers que hacen vídeos de sudoku con sudokUI. El primer canal fue Sudoku_Dude_YT. ¿Haces vídeos con sudokUI? Pide estar en la lista.',
+      description: 'Mira cómo Sudoku_Dude_YT resuelve sudokus con sudokUI. ¿También haces vídeos con sudokUI? Pide estar en la lista.',
       leave: '¿Estás en la lista y quieres salir? Escribe a la misma dirección cuando quieras.',
       subject: 'La lista de YouTubers de sudokUI'
     });

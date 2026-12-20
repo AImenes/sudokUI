@@ -104,6 +104,11 @@ describe('the calendar’s dates', () => {
     expect(doorDay('2026-12-05', 'en-GB')).toBe('5 December');
     expect(doorDay('2026-12-05', 'nb-NO')).toBe('5. desember');
     expect(doorDay('2026-12-05', 'es-ES')).toBe('5 de diciembre');
+    expect(doorDay('2026-12-01', 'fr-FR')).toBe('1er décembre');
+    expect(doorDay('2026-12-01', 'fr-FR', 'short')).toBe('1er déc.');
+    expect(doorDay('2026-12-11', 'fr-FR')).toBe('11 décembre');
+    expect(doorDay('2027-01-01', 'fr')).toBe('1er janvier');
+    expect(doorDay('2026-12-01', 'en-GB')).toBe('1 December');
   });
 });
 

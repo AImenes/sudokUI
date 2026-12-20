@@ -5,7 +5,7 @@
  * - two steps on one page: What, a two-way switch, The puzzle or My
  *   position, with one line for the half chosen; How, three tiles, Link,
  *   Text and Picture; and what belongs to a way stands under its tile and
- *   only there: "Say what it needs" with the link, what kind of text it is
+ *   only there: "Include techniques" with the link, what kind of text it is
  *   with the text, the preview and its ticks with the picture;
  * - each way of sharing under each choice. Where the device has a share
  *   sheet, Share stands first, the one filled button, and Copy link, Copy
@@ -53,9 +53,10 @@ const L = {
     puzzle: 'The puzzle',
     position: 'My position',
     fresh: 'A fresh copy, from the start',
+    positionLink: 'Anyone with the link sees your entries, marks, colours, excluded candidates and Auto candidates setting.',
     stands: 'As it stands: your entries, marks and colours',
     ways: ['Link', 'Text', 'Picture'],
-    needs: 'Say what it needs',
+    needs: 'Include techniques',
     string: 'Puzzle string: 81 characters, a dot for each empty cell',
     grid: 'Position as text: a pencil-mark grid, the text solvers paste on the forums',
     share: 'Share',
@@ -77,7 +78,7 @@ const L = {
     fresh: 'En ny kopi, fra starten',
     stands: 'Slik den står: tallene, notatene og fargene',
     ways: ['Lenke', 'Tekst', 'Bilde'],
-    needs: 'Si hva den krever',
+    needs: 'Ta med teknikker',
     string: 'Tegnstreng: 81 tegn, med punktum for hver tom rute',
     grid: 'Stillingen som tekst: et rutenett med kandidater, teksten løsere limer inn på forumene',
     share: 'Del',
@@ -99,7 +100,7 @@ const L = {
     fresh: 'Una copia nueva, desde el principio',
     stands: 'Tal como está: números, anotaciones y colores',
     ways: ['Enlace', 'Texto', 'Imagen'],
-    needs: 'Decir qué requiere',
+    needs: 'Incluir técnicas',
     string: 'Sudoku en texto: 81 caracteres, con un punto por cada casilla vacía',
     grid: 'Posición en texto: una cuadrícula de candidatos, el texto que los solucionadores pegan en los foros',
     share: 'Compartir',
@@ -258,10 +259,11 @@ test.describe('the two steps', () => {
     await expect(modal.getByText(L.en.fresh, { exact: true })).toBeVisible();
     await expect(modal.getByText(L.en.stands, { exact: true })).toBeHidden();
     await radio(page, 'My position').check();
-    await expect(modal.getByText(L.en.stands, { exact: true })).toBeVisible();
+    await expect(modal.getByText(L.en.positionLink, { exact: true })).toBeVisible();
+    await expect(modal.getByText(L.en.stands, { exact: true })).toBeHidden();
     await expect(modal.getByText(L.en.fresh, { exact: true })).toBeHidden();
     // the switch is described by its line
-    await expect(what).toHaveAccessibleDescription(L.en.stands);
+    await expect(what).toHaveAccessibleDescription(L.en.positionLink);
     // the arrow keys move a choice, as in any group of radio buttons
     await radio(page, 'My position').focus();
     await page.keyboard.press('ArrowLeft');
@@ -273,14 +275,14 @@ test.describe('the two steps', () => {
     await expect(radio(page, 'Picture')).toBeChecked();
 
     // what stands under each tile, for each half
-    const needs = modal.getByRole('checkbox', { name: 'Say what it needs' });
+    const needs = modal.getByRole('checkbox', { name: 'Include techniques' });
     const preview = modal.getByRole('img', { name: 'The picture as it will be shared' });
     const footer = modal.getByRole('checkbox', { name: 'Footer' });
     for (const half of ['The puzzle', 'My position'] as const) {
       await radio(page, half).check();
       await radio(page, 'Link').check();
       await expect(needs).toBeVisible();
-      await expect(modal).toContainText('Names the techniques the puzzle needs in the preview: a spoiler for the player who opens it');
+      await expect(modal).toContainText('The preview may reveal techniques from HoDoKu’s solution. This can spoil the puzzle for the recipient.');
       await expect(modal.locator('.share-own .new-note')).toHaveCount(0);
       await expect(preview).toHaveCount(0);
       await expect(footer).toHaveCount(0);
@@ -289,12 +291,14 @@ test.describe('the two steps', () => {
       await expect(button(page, 'Copy link')).not.toHaveClass(/quiet/);
 
       await radio(page, 'Text').check();
+      await expect(what).toHaveAccessibleDescription(half === 'My position' ? L.en.stands : L.en.fresh);
       await expect(needs).toHaveCount(0);
       await expect(modal.locator('.share-own .new-note')).toHaveText([half === 'The puzzle' ? L.en.string : L.en.grid]);
       await expect(preview).toHaveCount(0);
       await expect(modal.locator('.share-acts button')).toHaveText(['Copy text✓ Copied']);
 
       await radio(page, 'Picture').check();
+      await expect(what).toHaveAccessibleDescription(half === 'My position' ? L.en.stands : L.en.fresh);
       await expect(needs).toHaveCount(0);
       await expect(modal.locator('.share-own .new-note')).toHaveCount(0);
       await expect(preview).toBeVisible();
@@ -316,7 +320,7 @@ test.describe('the two steps', () => {
     await expect.poll(async () => (await copied(page)).length).toBe(1);
     expect((await copied(page))[0]).toBe(new URL('/p/' + hard + '/', page.url()).href);
     await radio(page, 'My position').check();
-    await dialog(page).getByRole('checkbox', { name: /Say what it needs/ }).check();
+    await dialog(page).getByRole('checkbox', { name: /Include techniques/ }).check();
     await button(page, 'Copy link').click();
     await expect.poll(async () => (await copied(page)).length).toBe(2);
     const named = new URL((await copied(page))[1]);

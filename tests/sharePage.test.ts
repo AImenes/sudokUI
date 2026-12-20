@@ -227,10 +227,10 @@ describe('the words of a share page', () => {
         expect(SHARE[lang][key].trim(), `${lang} ${key}`).not.toBe('');
         expect(placeholders(SHARE[lang][key]), `${lang} ${key}`).toEqual(placeholders(SHARE.en[key]));
       }
-      // "needing …" is glued to the sentence before it, so it brings its own separator
-      expect(SHARE[lang].needing, lang).toMatch(/^[ ,]/);
+      // The optional technique sentence starts after the puzzle details.
+      expect(SHARE[lang].onPath, lang).toMatch(/^\. /);
     }
-    expect(SHARE.en.needing).toMatch(/^[ ,]/);
+    expect(SHARE.en.onPath).toMatch(/^\. /);
   });
 
   it('leave no English in the Norwegian and Spanish copy beyond names', () => {
@@ -243,13 +243,13 @@ describe('the words of a share page', () => {
     expect(c.title).toBe('Hard sudoku, HoDoKu rating 1420 | sudokUI');
     expect(c.ogTitle).toBe('Can you solve this Hard sudoku?');
     expect(c.h1).toBe(c.ogTitle);
-    expect(c.description).toBe('A Hard sudoku with a HoDoKu rating of 1420, needing X-Wing and Skyscraper. Play it free on sudokUI, with hints that explain every step.');
+    expect(c.description).toBe('A Hard sudoku with a HoDoKu rating of 1420. One solution uses X-Wing and Skyscraper. Play it free on sudokUI, with hints that explain every step.');
     expect(c.ogImage).toBe(`${SITE}/og/hard.png`);
     expect(c.ogImageAlt).toBe('A Hard sudoku on sudokUI');
 
     const noScore = shareCopy({ ...full, score: undefined, techs: ['X_WING'] });
     expect(noScore.title).toBe('Hard sudoku | sudokUI');
-    expect(noScore.description).toBe('A Hard sudoku, needing X-Wing. Play it free on sudokUI, with hints that explain every step.');
+    expect(noScore.description).toBe('A Hard sudoku. One solution uses X-Wing. Play it free on sudokUI, with hints that explain every step.');
 
     const bare = shareCopy({ lang: 'en', puzzle: EASY });
     expect(bare.title).toBe('A sudoku to solve | sudokUI');
@@ -273,7 +273,7 @@ describe('the words of a share page', () => {
       'An Easy sudoku with a HoDoKu rating of 600. Play it free on sudokUI, with hints that explain every step.'
     );
     expect(shareCopy({ lang: 'en', puzzle: EASY, level: 'Unfair', techs: ['X_WING'] }).description).toBe(
-      'An Unfair sudoku, needing X-Wing. Play it free on sudokUI, with hints that explain every step.'
+      'An Unfair sudoku. One solution uses X-Wing. Play it free on sudokUI, with hints that explain every step.'
     );
     expect(shareCopy({ lang: 'en', puzzle: EASY, level: 'Extreme' }).ogImageAlt).toBe('An Extreme sudoku on sudokUI');
     expect(shareCopy({ lang: 'en', puzzle: EASY, level: 'Hard' }).ogImageAlt).toBe('A Hard sudoku on sudokUI');
@@ -295,7 +295,7 @@ describe('the words of a share page', () => {
     const c = shareCopy({ ...full, vs: 552 });
     expect(c.ogTitle).toBe('Solved in 9:12. Can you beat it?');
     expect(c.description).toBe(
-      'Solved in 9:12 on sudokUI: can you beat it? A Hard sudoku with a HoDoKu rating of 1420, needing X-Wing and Skyscraper. Play it free on sudokUI, with hints that explain every step.'
+      'Solved in 9:12 on sudokUI: can you beat it? A Hard sudoku with a HoDoKu rating of 1420. One solution uses X-Wing and Skyscraper. Play it free on sudokUI, with hints that explain every step.'
     );
     // the tab and the image stay the puzzle's
     expect(c.title).toBe('Hard sudoku, HoDoKu rating 1420 | sudokUI');
@@ -320,10 +320,10 @@ describe('the words of a share page', () => {
     }
     const nb = shareCopy({ ...full, lang: 'nb' });
     expect(nb.title).toBe('Sudoku på nivået Vanskelig, HoDoKu-vanskelighetsgrad 1420 | sudokUI');
-    expect(nb.description).toContain(' som krever X-Wing og Skyscraper.');
+    expect(nb.description).toContain('. Én løsning bruker X-Wing og Skyscraper.');
     const es = shareCopy({ ...full, lang: 'es', techs: ['HIDDEN_PAIR', 'X_WING', 'SKYSCRAPER'] });
     expect(es.title).toBe('Sudoku de nivel Difícil, dificultad HoDoKu 1420 | sudokUI');
-    expect(es.description).toContain(` que requiere ${techName('HIDDEN_PAIR', 'es')}, X-Wing y Skyscraper.`);
+    expect(es.description).toContain(`. Una solución usa ${techName('HIDDEN_PAIR', 'es')}, X-Wing y Skyscraper.`);
     expect(joinNames([], 'and')).toBe('');
     expect(joinNames(['A'], 'and')).toBe('A');
     expect(joinNames(['A', 'B'], 'og')).toBe('A og B');

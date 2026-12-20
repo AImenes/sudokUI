@@ -158,7 +158,7 @@ export const BUTTONS: (HelpEntry & { icon: React.ReactNode; word?: string; assis
   },
   { name: msg('Check'), icon: '✓', line: msg('Marks wrong digits, and pencil marks that have lost the true digit.'), assist: true },
   { name: msg('Hint'), icon: '💡', line: msg('Names the technique for the next step.'), more: [msg('It shows the step itself only if you ask.')], assist: true },
-  { name: msg('Scan'), icon: '🔎', line: msg('Lists every technique that works in this exact position, not only the easiest.'), assist: true },
+  { name: msg('Scan'), icon: '🔎', line: msg('Shows one example of each technique found in this position.'), assist: true },
   { name: msg('Steps'), icon: '≡', line: msg('Lists every step of one complete solution.'), more: [msg('You can jump to any of them.')], assist: true },
   {
     name: msg('Chain'),

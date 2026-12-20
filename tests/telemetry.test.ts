@@ -1842,8 +1842,8 @@ describe('the privacy page', () => {
       expect(page.html).toContain('IP');
       expect(page.html).toContain('Cloudflare');
     }
-    expect(PRIVACY.en.sections[0].paragraphs[0]).toContain('15-second');
-    expect(PRIVACY.en.sections[0].paragraphs[1]).toContain('Nothing is stored on your device');
+    expect(PRIVACY.en.sections[0].paragraphs.join(' ')).toContain('15-second');
+    expect(PRIVACY.en.sections[0].paragraphs.join(' ')).toContain('Nothing is stored on your device');
     expect(PRIVACY.en.sections[1].paragraphs[0]).toContain('Help count plays, including offline ones');
   });
 
@@ -1946,8 +1946,62 @@ describe('the privacy page', () => {
       for (const old of ['closed list of three', 'bare tre slike', 'lista cerrada de tres', 'utm_source=poster', 'utm_source=chat ']) expect(text, `${lang} ${old}`).not.toContain(old);
     }
     // a practice puzzle is counted now, at the player's own first move
-    expect(PRIVACY.en.sections[0].paragraphs[2]).toContain('A practice puzzle may open part-way through');
-    expect(PRIVACY.en.sections[0].paragraphs[2]).not.toContain('practice puzzle sends nothing');
+    const play = PRIVACY.en.sections[0].paragraphs.join(' ');
+    expect(play).toContain('A practice puzzle may open part-way through');
+    expect(play).not.toContain('practice puzzle sends nothing');
+  });
+
+  it('counts unassisted submissions on the English Daily page', () => {
+    const daily = pages.find((p) => p.url === '/daily-sudoku/')!.html;
+    expect(daily).toContain('the number of unassisted results submitted');
+    expect(daily).not.toContain('the number of times submitted');
+  });
+
+  it('keeps privacy topics readable and separates personal records, timing estimates, opt-outs and shared data', () => {
+    const terms = {
+      en: ['restarts, partly completed imports and results from older versions', 'Leave this device out of the counts', 'Visits from other sites and apps'],
+      nb: ['omstarter, importerte oppgaver som var delvis løst, og resultater fra eldre versjoner', 'Hold denne enheten utenfor tellingen', 'Besøk fra andre nettsteder og apper'],
+      es: ['reinicios, importaciones a medio resolver y resultados de versiones anteriores', 'Dejar este dispositivo fuera del recuento', 'Visitas desde otros sitios y aplicaciones'],
+      de: ['Neustarts, teilweise gelöste Importe und Ergebnisse älterer Versionen', 'Dieses Gerät nicht mitzählen', 'Besuche von anderen Websites und Apps'],
+      fr: ['parties recommencées, des grilles importées en cours de résolution et des résultats de versions antérieures', 'Exclure cet appareil des comptages', 'Visites depuis d’autres sites et applications']
+    };
+    for (const lang of HOME_LANGS) {
+      const [estimate, optOut, visits] = terms[lang];
+      const { sections } = PRIVACY[lang];
+      for (const section of sections) {
+        for (const p of section.paragraphs) expect(p.trim().split(/\s+/u).length, lang + ' ' + section.heading).toBeLessThanOrEqual(90);
+      }
+      expect(sections[0].paragraphs.join(' '), lang).toContain(estimate);
+      expect(sections[2].paragraphs[0], lang).toContain(optOut);
+      const traffic = sections.find((s) => s.heading === visits)!;
+      expect(traffic.paragraphs.join(' '), lang).toContain('utm_source');
+      expect(traffic.paragraphs.join(' '), lang).not.toContain('#s=');
+    }
+  });
+
+  it('explains default online counting, opting out and the extra data in position links in all five languages', () => {
+    const words = {
+      en: ['without a player ID', 'Settings', 'My position', 'excluded candidates', 'Auto candidates', 'feedback'],
+      nb: ['uten spiller-ID', 'Innstillinger', 'Stillingen min', 'utelukkede kandidater', 'Autokandidater', 'tilbakemelding'],
+      es: ['sin un identificador de jugador', 'Ajustes', 'Mi posición', 'candidatos descartados', 'Autocandidatos', 'comentario'],
+      de: ['ohne Spieler-ID', 'Einstellungen', 'Meine Position', 'ausgeschlossene Kandidaten', 'Auto-Kandidaten', 'Feedback'],
+      fr: ['sans identifiant de joueur', 'Paramètres', 'Ma position', 'candidats éliminés', 'Candidats auto', 'commentaire']
+    };
+    for (const lang of HOME_LANGS) {
+      const [noId, settings, ...position] = words[lang];
+      const c = PRIVACY[lang];
+      const links = c.sections.find((s) => s.paragraphs.some((p) => p.includes('#s=')));
+      expect(links, lang).toBeDefined();
+      for (const word of position) expect(links!.paragraphs.join(' '), lang).toContain(word);
+      expect(byLang[lang].html, lang).toContain('#s=');
+      for (const word of [noId, settings]) {
+        expect(c.lead, lang).toContain(word);
+        for (const route of ['/sudoku-solver/', '/why/']) {
+          const url = lang === 'en' ? route : `/${lang}${route}`;
+          expect(pages.find((p) => p.url === url)?.html, url).toContain(word);
+        }
+      }
+    }
   });
 
   it('names a picture of the board among what is shared, saving it among the ways, and says the picture itself is never sent, in every language', () => {
@@ -1955,15 +2009,15 @@ describe('the privacy page', () => {
     expect(SHARE_KINDS).toContain('image');
     expect(SHARE_VIAS).toContain('save');
     const WORDS = {
-      en: ['one per share or rating check', 'a link or a picture you share (below)', 'or a picture of the board: one kind, whether or not a hint is drawn on it, and the line does not say which', 'was copied or was saved', 'not the picture', 'The picture is made on your device and is never sent to sudokui.app', 'is remembered on your device for the next picture'],
-      nb: ['én per deling eller vanskelighetssjekk', 'en lenke eller et bilde du deler (se under)', 'eller et bilde av brettet: én type, enten det er tegnet inn et hint eller ikke, og linjen sier ikke hvilken av delene', 'ble kopiert eller ble lagret', 'ikke bildet', 'Bildet lages på enheten din og sendes aldri til sudokui.app', 'huskes på enheten din til neste bilde'],
-      es: ['una por algo compartido', 'un enlace o una imagen que compartes (más abajo)', 'o una imagen del tablero: un solo tipo, tenga o no una pista dibujada, y la línea no dice si la tiene', 'se copió o se guardó', 'ni la imagen', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app', 'se recuerda en tu dispositivo para la próxima imagen']
+      en: ['share a position', 'a link or a picture you share (below)', 'A hint drawn on the board is never reported', 'was copied or was saved', 'excludes the link, text, picture, destination and recipient', 'The picture is made on your device and is never sent to sudokui.app', 'is remembered on your device for the next picture'],
+      nb: ['deler en stilling', 'en lenke eller et bilde du deler (se under)', 'Meldingen sier ikke om bildet viser et hint', 'ble kopiert eller ble lagret', 'verken lenken, teksten, bildet, delingsstedet eller mottakeren', 'Bildet lages på enheten din og sendes aldri til sudokui.app', 'huskes på enheten din til neste bilde'],
+      es: ['compartir una posición', 'un enlace o una imagen que compartes (más abajo)', 'Nunca indica si la imagen muestra una pista', 'se copió o se guardó', 'Omite el enlace, el texto, la imagen, el destino y el destinatario', 'La imagen se crea en tu dispositivo y nunca se envía a sudokui.app', 'se recuerda en tu dispositivo para la próxima imagen']
     };
     // the section that says so names pictures in its heading
     const HEADINGS = {
-      en: 'Share links and pictures, and visits from other sites',
-      nb: 'Delingslenker og bilder, og besøk fra andre nettsteder',
-      es: 'Enlaces e imágenes para compartir, y visitas desde otros sitios'
+      en: 'Sharing links, text and pictures',
+      nb: 'Deling av lenker, tekst og bilder',
+      es: 'Compartir enlaces, texto e imágenes'
     };
     for (const lang of HAND_CHECKED) {
       const c = PRIVACY[lang];
@@ -2054,8 +2108,8 @@ describe('the privacy page', () => {
       const c = PRIVACY[lang];
       const section = c.sections.find((s) => s.heading === RATED[lang][0]);
       expect(section, lang).toBeDefined();
-      expect(section!.paragraphs, lang).toHaveLength(1);
-      for (const words of RATED[lang].slice(1)) expect(section!.paragraphs[0], `${lang} ${words}`).toContain(words);
+      expect(section!.paragraphs.length, lang).toBeGreaterThan(1);
+      for (const words of RATED[lang].slice(1)) expect(section!.paragraphs.join(' '), `${lang} ${words}`).toContain(words);
       expect(c.sections.flatMap((s) => s.paragraphs).join(' '), lang).toContain(LEFT_OUT[lang]);
     }
     // the button it names is the dialog's own, in each language
@@ -2064,7 +2118,7 @@ describe('the privacy page', () => {
     for (const lang of HAND_CHECKED) {
       const said = BUTTON[lang];
       expect(said.slice(1, -1), lang).toBe(label[lang]);
-      expect(PRIVACY[lang].sections.find((s) => s.heading === RATED[lang][0])!.paragraphs[0], lang).toContain(said);
+      expect(PRIVACY[lang].sections.find((s) => s.heading === RATED[lang][0])!.paragraphs.join(' '), lang).toContain(said);
     }
   });
 
@@ -2105,8 +2159,8 @@ describe('the privacy page', () => {
     for (const lang of HAND_CHECKED) {
       const section = PRIVACY[lang].sections.find((s) => s.heading === PAGE[lang][0]);
       expect(section, lang).toBeDefined();
-      expect(section!.paragraphs, lang).toHaveLength(1);
-      for (const words of PAGE[lang].slice(1)) expect(section!.paragraphs[0], `${lang} ${words}`).toContain(words);
+      expect(section!.paragraphs.length, lang).toBeGreaterThan(1);
+      for (const words of PAGE[lang].slice(1)) expect(section!.paragraphs.join(' '), `${lang} ${words}`).toContain(words);
     }
     // the buttons and the switch it names are the page's and the app's own, in each language
     const BUTTONS = {
@@ -2115,7 +2169,7 @@ describe('the privacy page', () => {
       es: { rate: esLearn.strings['Rate this puzzle'], crux: ES['Reveal the crux'] }
     };
     for (const lang of HAND_CHECKED) {
-      const text = PRIVACY[lang].sections.find((s) => s.heading === PAGE[lang][0])!.paragraphs[0];
+      const text = PRIVACY[lang].sections.find((s) => s.heading === PAGE[lang][0])!.paragraphs.join(' ');
       const [open, close] = lang === 'en' ? ['“', '”'] : ['«', '»'];
       expect(text, lang).toContain(`${open}${BUTTONS[lang].rate}${close}`);
       expect(text, lang).toContain(`${open}${BUTTONS[lang].crux}${close}`);
@@ -2139,9 +2193,9 @@ describe('the privacy page', () => {
   it('says that a door’s share and a door’s landing say which door, and that a door’s line is a kind of its own, in every language', () => {
     expect(SHARE_KINDS).toContain('door');
     const DOOR = {
-      en: ['the daily puzzle’s line, a door of the advent calendar’s line, or a picture of the board', 'for something shared from a door of the advent calendar which door it is, 1 to 24', 'with which door it is and the door’s level once it is open', 'counts as a door’s line, with which door; a puzzle link, a position link or a picture shared from a door says which door too', 'for a door of the advent calendar which door'],
-      nb: ['linjen til dagens sudoku, linjen til en luke i julekalenderen eller et bilde av brettet', 'for noe som deles fra en luke i julekalenderen hvilken luke det er, 1 til 24', 'med hvilken luke det er og lukens nivå når den er åpen', 'teller som linjen til en luke, med hvilken luke; en oppgavelenke, en stillingslenke eller et bilde som deles fra en luke, sier også hvilken luke', 'for en luke i julekalenderen hvilken luke'],
-      es: ['la línea del sudoku del día, la línea de una casilla del calendario de adviento o una imagen del tablero', 'para algo compartido desde una casilla del calendario de adviento qué casilla es, del 1 al 24', 'con qué casilla es y el nivel de la casilla una vez abierta', 'cuenta como la línea de una casilla, con cuál; un enlace al sudoku, un enlace a la posición o una imagen compartidos desde una casilla también dicen cuál', 'para una casilla del calendario de adviento cuál']
+      en: ['a daily result or an Advent result) or picture (the board', 'the Advent door number (1 to 24) if applicable', 'with which door it is and the door’s level once it is open', 'counts as a door’s line, with which door; a puzzle link, a position link or a picture shared from a door says which door too', 'for a door of the advent calendar which door'],
+      nb: ['resultat fra dagens sudoku eller en kalenderluke) eller bilde (brettet', 'eventuelt lukenummer (1 til 24)', 'med hvilken luke det er og lukens nivå når den er åpen', 'teller som linjen til en luke, med hvilken luke; en oppgavelenke, en stillingslenke eller et bilde som deles fra en luke, sier også hvilken luke', 'for en luke i julekalenderen hvilken luke'],
+      es: ['resultado del sudoku diario o del calendario de adviento) o de imagen (el tablero', 'el número de la casilla de adviento (del 1 al 24) si procede', 'con qué casilla es y el nivel de la casilla una vez abierta', 'cuenta como la línea de una casilla, con cuál; un enlace al sudoku, un enlace a la posición o una imagen compartidos desde una casilla también dicen cuál', 'para una casilla del calendario de adviento cuál']
     };
     for (const lang of HAND_CHECKED) {
       const text = PRIVACY[lang].sections.flatMap((s) => s.paragraphs).join(' ');
@@ -2161,8 +2215,8 @@ describe('the privacy page', () => {
     for (const lang of HAND_CHECKED) {
       const section = PRIVACY[lang].sections.find((s) => s.heading === SCAN[lang][0]);
       expect(section, lang).toBeDefined();
-      expect(section!.paragraphs, lang).toHaveLength(1);
-      for (const words of SCAN[lang]) expect(section!.heading + ' ' + section!.paragraphs[0], `${lang} ${words}`).toContain(words);
+      expect(section!.paragraphs.length, lang).toBeGreaterThan(1);
+      for (const words of SCAN[lang]) expect(section!.heading + ' ' + section!.paragraphs.join(' '), `${lang} ${words}`).toContain(words);
     }
     // the buttons it names are the dialog's own, in each language
     expect(NB['Photo or file']).toBe('Bilde eller fil');
@@ -2185,8 +2239,8 @@ describe('the privacy page', () => {
     for (const lang of HAND_CHECKED) {
       const section = PRIVACY[lang].sections.find((s) => s.heading === PASTE[lang][0]);
       expect(section, lang).toBeDefined();
-      expect(section!.paragraphs, lang).toHaveLength(1);
-      for (const words of PASTE[lang]) expect(section!.heading + ' ' + section!.paragraphs[0], `${lang} ${words}`).toContain(words);
+      expect(section!.paragraphs.length, lang).toBeGreaterThan(1);
+      for (const words of PASTE[lang]) expect(section!.heading + ' ' + section!.paragraphs.join(' '), `${lang} ${words}`).toContain(words);
     }
     // the button it names is the tile's own, in each language
     expect([NB.Paste, ES.Paste]).toEqual(['Lim inn', 'Pegar']);
@@ -2199,7 +2253,7 @@ describe('the privacy page', () => {
       es: ['conserva los recuentos durante tres meses en Workers Analytics Engine de Cloudflare. Solo los totales de cada día se conservan más tiempo, sin fecha de fin, en la base de datos de sudokui.app: cuántas partidas se empezaron y cuántas se resolvieron ese día, las de todos juntas, con los sudokus de práctica y las partidas resueltas enviadas tarde contados aparte, y nada más.']
     };
     for (const lang of HAND_CHECKED) {
-      const first = PRIVACY[lang].sections[0].paragraphs[0];
+      const first = PRIVACY[lang].sections[0].paragraphs.join(' ');
       for (const words of KEPT[lang]) expect(first, lang).toContain(words);
     }
     // what the sentence names is what the table holds: the day, games begun and completed, practice's and the late solves apart
@@ -2268,7 +2322,7 @@ describe('the privacy page', () => {
       const p = PLAY[lang];
       const text = c.sections.flatMap((s) => s.paragraphs).join(' ');
       // the play line, the share line and the rating check's line, each once, and the old words nowhere
-      expect(c.sections[0].paragraphs[0], lang).toContain(p.field);
+      expect(c.sections[0].paragraphs.join(' '), lang).toContain(p.field);
       expect(text.split(p.field), lang).toHaveLength(4);
       expect(text, lang).not.toContain(p.old);
       // among the openings that count no landing, pointing at the section, which comes next

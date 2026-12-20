@@ -1,19 +1,19 @@
 # sudokUI
 
-> sudokUI is a free sudoku app that runs in the browser and teaches you to solve. When you are stuck, a hint names the technique that comes next and, if you ask, walks you through it on your own grid, one step at a time, saying why it works. It works offline once loaded, needs no account and shows no ads. In English, Norwegian, Spanish, German and French.
+> sudokUI is a free sudoku app that runs in the browser and teaches you to solve. When you are stuck, a hint names the technique that comes next and, if you ask, walks you through it on your own grid, one step at a time, saying why it works. It works offline once cached, needs no account and shows no ads. In English, Norwegian, Spanish, German and French.
 
 sudokUI is for people who play sudoku and want to get better at it at their own pace: from a beginner meeting their first hidden single to an experienced solver practising X-Wings and chains, or reading up on Exocets. There is no course to follow. You play, look up a technique when you want to, and ask for a hint when you are stuck.
 
 What it does:
 
 - Play sudoku at five difficulty levels, with corner and centre pencil marks, colours, undo, and multi-select on touch screens.
-- Hints for 79 solving techniques. A hint names the technique first and shows the step on your own grid only if you ask, and every hint is checked against the puzzle's solution before it is shown.
-- Practice for 62 named techniques: pick one and get a puzzle whose next step needs it.
-- A solver that names and explains every step of a solution, and a scan that lists every technique that works in the position in front of you.
-- A daily puzzle, the same for everyone in the world. After an unassisted solve you can choose to submit your time.
+- Hints explain a move on the current grid. A hint names the technique first and shows the move on request. The app checks each proposed placement and elimination against the solution.
+- Practice for 62 named techniques. By default a drill opens at the target move. Players can also start from the givens.
+- Steps explains one solution path. Scan shows one example for each enabled technique it finds in the current position.
+- A daily puzzle, the same for everyone in the world. After an unassisted solve you can submit your time on the puzzle date or up to seven days later. Advent submissions also close at the end of December.
 - The difficulty checker uses the techniques, order and scoring rules of HoDoKu by Bernhard Hobiger. It matched the level, exact score and solving path in the archived HoDoKu results for all 12,472 sudokUI-generated test puzzles. The checker links to the method and replay instructions.
-- Type a puzzle in or scan a photo of one; share puzzles and positions as links or pictures.
-- A learning path in the order a solver needs the techniques, showing where you stand from your own games, and a guide to all 82 techniques in plain words.
+- Type a puzzle or scan a photo. Anyone with a full position link can open the entries, notes, exclusions, colours and automatic candidate setting. Optional result submissions include the completed grid.
+- A guide to all 82 techniques, grouped by family, with explanations and a local record of practice.
 - It installs from the browser as an app on a phone, a tablet or a computer, and keeps working with no connection.
 
 What it does not do:
@@ -21,7 +21,7 @@ What it does not do:
 - No account, no sign-up, no ads, no paywall, no purchases.
 - No leaderboards, followers, feeds or streak rewards.
 - No lessons and no course: the guide only suggests what to learn next from your own games; you choose.
-- Your games, pencil marks and statistics stay on your device; they leave it only when you share a link or a picture, send a daily time or send a report. The privacy page describes anonymous counts of starts, finishes, ratings and shares, including solve times grouped into 15-second intervals.
+- Games and notes are saved on your device. By default, online play reports starts and completions without a player ID. You can turn these counts off in Settings. The privacy page explains rating and share counts and solve times grouped into 15-second intervals.
 
 ## Start here
 

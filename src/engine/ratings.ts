@@ -249,19 +249,16 @@ export const NO_UNIQUENESS_ORDER: Tech[] = SOLVE_ORDER.filter((t) => TECHS[t].ca
 export const hintOrder = (useUniqueness: boolean): Tech[] => (useUniqueness ? SOLVE_ORDER : NO_UNIQUENESS_ORDER);
 
 /**
- * Implemented, enabled techniques that practice cannot serve, with the
- * reason the practice picker shows: in 5.5 million generated puzzles none
- * of them was ever the step the solver took (docs/generator.md), so no
- * puzzle could be generated or stored for them.
+ * Enabled finders for which we have no suitable practice puzzles so far
+ * (docs/generator.md and docs/hodoku-comparison-2026-12.md). The reason
+ * is shared by the guide and the practice list, independent of language.
  */
-export const NOT_PRACTISABLE: Partial<Record<Tech, string>> = {
-  X_CYCLES: 'never needed in practice: X-Chains, which run first, find the same loops',
-  FRANKEN_X_WING: 'never needed in practice: basic and finned fish, which run first, find what it finds',
-  FRANKEN_SWORDFISH: 'never needed in practice: basic and finned fish, which run first, find what it finds',
-  TRIDAGON: 'only ever needed in specially constructed puzzles; none can be generated',
-  // none in HoDoKu's 2,472 paths nor in sudokUI's of 3,932 puzzles, the hard ones over-represented
-  // (17 December 2026, docs/hodoku-comparison-2026-12.md)
-  FINNED_FRANKEN_X_WING: 'never needed in the puzzles measured: the techniques that run first find what it finds'
+export const NOT_PRACTISABLE: Partial<Record<Tech, 'no-puzzles'>> = {
+  X_CYCLES: 'no-puzzles',
+  FRANKEN_X_WING: 'no-puzzles',
+  FRANKEN_SWORDFISH: 'no-puzzles',
+  TRIDAGON: 'no-puzzles',
+  FINNED_FRANKEN_X_WING: 'no-puzzles'
 };
 
 /** Techniques offered in practice mode (implemented, excluding last resorts). */

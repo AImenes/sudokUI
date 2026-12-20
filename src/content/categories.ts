@@ -1,6 +1,7 @@
 // One line per technique family, and why some catalogued techniques cannot
 // be practised. Shared by the Learn dialog and the static /learn/ pages.
-import { ALL_TECHS, Category, PRACTICE_TECHS, TECHS, Tech } from '../engine/ratings';
+import { ALL_TECHS, Category, NOT_PRACTISABLE, PRACTICE_TECHS, TECHS, Tech } from '../engine/ratings';
+import type { LearnString } from './learnStrings';
 
 export const CATEGORY_NOTES: Record<Category, string> = {
   Singles:
@@ -19,7 +20,7 @@ export const CATEGORY_NOTES: Record<Category, string> = {
   Wings:
     'A few cells whose candidates guarantee that one of them holds a particular digit, so every cell seeing all of them loses it.',
   Uniqueness:
-    'Patterns that would give the puzzle two solutions, and so cannot occur in a puzzle that has exactly one. Some solvers leave them aside, since they lean on the puzzle having one solution; a setting leaves them out of hints.',
+    'Use these techniques only if you know or assume the puzzle has exactly one solution. They rule out patterns that would allow at least two solutions. You can turn them off for hints in Settings.',
   'Chains and Loops':
     'Inferences passed along strong and weak links until the two ends settle something.',
   Coloring:
@@ -27,7 +28,7 @@ export const CATEGORY_NOTES: Record<Category, string> = {
   'Almost Locked Sets':
     'Groups of cells one candidate away from being locked, played against each other.',
   Miscellaneous: 'Rare patterns that fit no other family.',
-  'Last Resort': 'Trial-based methods for positions where no pattern is left to spot.'
+  'Last Resort': 'These methods include rare patterns, tests of possible placements and a final search for a solution.'
 };
 
 /**
@@ -65,42 +66,58 @@ export function techniquesByFamily(techs: Tech[] = ALL_TECHS): [Category, Tech[]
 export const categoryLabel = (category: Category): string =>
   category === 'Coloring' ? 'Colouring' : category;
 
-/**
- * Last resorts that are patterns, with something to spot, left out of
- * practice only because so few puzzles need them (frequency.json)
- */
-export const TOO_RARE_TO_PRACTISE: Tech[] = ['EXOCET'];
-
-/** why a catalogued technique cannot be practised; null when it can */
-export function techStatus(tech: Tech): { mark: string; note: string } | null {
-  const info = TECHS[tech];
-  if (PRACTICE_TECHS.includes(tech)) return null;
-  if (tech === 'TRIDAGON') {
-    return {
-      mark: '≈',
-      note: 'Only ever needed in puzzles made by hand for it: none can be generated, so it is not offered in practice.'
-    };
-  }
-  if (TOO_RARE_TO_PRACTISE.includes(tech)) {
-    return {
-      mark: '⚙',
-      note: 'The solver uses this on the hardest puzzles. So few puzzles need it that it is not offered in practice.'
-    };
-  }
-  if (info.category === 'Last Resort' && info.implemented && info.enabled) {
-    return {
-      mark: '⚙',
-      note: 'The solver uses this on the hardest puzzles. It has no pattern to spot, so it is not offered in practice.'
-    };
-  }
-  if (info.implemented) {
-    return {
-      mark: '≈',
-      note: 'Implemented, but never needed: an easier technique always reaches the same result first.'
-    };
-  }
-  return {
+// Practice and the guide use the same availability decision. A missing
+// practice puzzle says nothing about which moves the solver can find.
+const STATUS = {
+  'no-puzzles': {
+    mark: '⚙',
+    note: 'The solver can find this technique. We haven’t found suitable practice puzzles yet.'
+  },
+  disabled: {
+    mark: '≈',
+    note: 'This technique is disabled by default in sudokUI and has no dedicated practice puzzles.'
+  },
+  'guide-only': {
     mark: '✗',
-    note: 'Not implemented in sudokUI: the chain engines already find everything it can.'
-  };
+    note: 'The guide covers this technique. The solver has no separate search for it, and there are no practice puzzles for it.'
+  },
+  family: {
+    mark: '≈',
+    note: 'The solver distinguishes four variants (Digit, Nishio, Cell and Unit). They have no dedicated practice puzzles.'
+  },
+  rare: {
+    mark: '⚙',
+    note: 'This pattern appears too rarely in generated puzzles for regular practice. Try the worked example in the guide.'
+  },
+  overlay: {
+    mark: '⚙',
+    note: 'The solver compares complete placements of one digit. This technique has no dedicated practice puzzles.'
+  },
+  forcing: {
+    mark: '⚙',
+    note: 'The solver tests assumptions and follows their consequences. This technique has no dedicated practice puzzles.'
+  },
+  fallback: {
+    mark: '⚙',
+    note: 'The solver uses this as a last resort when it finds no other step. It is unavailable in Scan and Practice.'
+  }
+} satisfies Record<string, { mark: string; note: LearnString }>;
+
+export type PracticeRestriction = keyof typeof STATUS;
+
+export function practiceRestriction(tech: Tech): PracticeRestriction | null {
+  if (PRACTICE_TECHS.includes(tech)) return null;
+  if (tech === 'FORCING_CHAIN') return 'family';
+  if (!TECHS[tech].implemented) return 'guide-only';
+  if (!TECHS[tech].enabled) return 'disabled';
+  if (tech === 'EXOCET') return 'rare';
+  if (tech === 'PATTERN_OVERLAY') return 'overlay';
+  if (tech === 'BRUTE_FORCE') return 'fallback';
+  return NOT_PRACTISABLE[tech] ?? 'forcing';
+}
+
+/** The note and mark shown in the guide, or null for a Practice target. */
+export function techStatus(tech: Tech) {
+  const kind = practiceRestriction(tech);
+  return kind ? STATUS[kind] : null;
 }

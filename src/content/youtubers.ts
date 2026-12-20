@@ -28,7 +28,7 @@ export interface Creator {
   since: string;
   /** the language the videos are in, as each language names it */
   language: Record<Lang, string>;
-  /** credited as the first YouTuber to use sudokUI in a video */
+  /** first channel featured here */
   first?: boolean;
   /** one line about the channel, true to it, in each language, with no pronoun for the creator */
   about: Record<Lang, string>;
@@ -93,10 +93,10 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     name: 'YouTubers',
     title: 'YouTubers who make sudoku videos with sudokUI',
     description:
-      'The YouTubers who make sudoku videos with sudokUI, the free sudoku app. The first was Sudoku_Dude_YT. Make videos with it too? Ask to be on the list.',
+      'Watch Sudoku_Dude_YT play sudoku with sudokUI. Do you make videos with the app? Ask to be on the list.',
     heading: 'YouTubers who make videos with sudokUI',
     lead: 'These players use sudokUI in their videos. Watching someone solve and explain each step out loud is one of the best ways to learn.',
-    first: 'The first YouTuber to use sudokUI in a video',
+    first: 'First creator featured here',
     since: 'First video with sudokUI: {month}',
     videos: 'Videos in {language}',
     inviteHeading: 'Are you a YouTuber?',
@@ -108,10 +108,10 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     name: 'YouTubere',
     title: 'YouTubere som lager sudokuvideoer med sudokUI',
     description:
-      'YouTuberne som lager sudokuvideoer med sudokUI. Den første var Sudoku_Dude_YT. Lager du også videoer med sudokUI? Be om å komme på listen.',
+      'Se Sudoku_Dude_YT løse sudoku med sudokUI. Lager du også videoer med sudokUI? Be om å komme på listen.',
     heading: 'YouTubere som lager videoer med sudokUI',
     lead: 'Disse spillerne bruker sudokUI i videoene sine. Å se noen løse og forklare hvert steg er en av de beste måtene å lære på.',
-    first: 'Den første YouTuberen som brukte sudokUI i en video',
+    first: 'Den første kanalen på denne listen',
     since: 'Første video med sudokUI: {month}',
     videos: 'Videoer på {language}',
     inviteHeading: 'Er du YouTuber?',
@@ -123,10 +123,10 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     name: 'YouTubers',
     title: 'YouTubers que hacen vídeos de sudoku con sudokUI',
     description:
-      'Los YouTubers que hacen vídeos de sudoku con sudokUI. El primer canal fue Sudoku_Dude_YT. ¿Haces vídeos con sudokUI? Pide estar en la lista.',
+      'Mira cómo Sudoku_Dude_YT resuelve sudokus con sudokUI. ¿También haces vídeos con sudokUI? Pide estar en la lista.',
     heading: 'YouTubers que hacen vídeos con sudokUI',
     lead: 'Estos jugadores usan sudokUI en sus vídeos. Ver a alguien resolver y explicar cada paso en voz alta es una de las mejores formas de aprender.',
-    first: 'El primer canal de YouTube que usó sudokUI en un vídeo',
+    first: 'El primer canal de esta lista',
     since: 'Primer vídeo con sudokUI: {month}',
     videos: 'Vídeos en {language}',
     inviteHeading: '¿Eres YouTuber?',
@@ -138,10 +138,10 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     name: 'YouTuber',
     title: 'YouTuber, die Sudoku-Videos mit sudokUI machen',
     description:
-      'YouTuber, die Sudoku-Videos mit sudokUI machen, der kostenlosen Sudoku-App. Den Anfang machte Sudoku_Dude_YT. Du auch? Lass dich auf die Liste setzen.',
+      'Sieh zu, wie Sudoku_Dude_YT mit sudokUI Rätsel löst. Drehst du auch Videos mit sudokUI? Lass dich auf die Liste setzen.',
     heading: 'YouTuber, die Videos mit sudokUI machen',
     lead: 'Diese Spieler nutzen sudokUI in ihren Videos. Jemandem zuzusehen, der löst und jeden Schritt laut erklärt, ist eine der besten Arten zu lernen.',
-    first: 'Der erste YouTube-Kanal, der sudokUI in einem Video genutzt hat',
+    first: 'Der erste Kanal auf dieser Liste',
     since: 'Erstes Video mit sudokUI: {month}',
     videos: 'Videos auf {language}',
     inviteHeading: 'Bist du YouTuber?',
@@ -153,10 +153,10 @@ export const YOUTUBERS: Record<Lang, YoutubersCopy> = {
     name: 'YouTubeurs',
     title: 'Les YouTubeurs qui font des vidéos de sudoku avec sudokUI',
     description:
-      'Les YouTubeurs qui font des vidéos de sudoku avec sudokUI, l’app gratuite. Première chaîne : Sudoku_Dude_YT. Vous aussi ? Demandez à figurer sur la liste.',
+      'Regardez Sudoku_Dude_YT résoudre des grilles avec sudokUI. Vous aussi, vous faites des vidéos avec sudokUI ? Demandez à figurer sur la liste.',
     heading: 'YouTubeurs qui font des vidéos avec sudokUI',
     lead: 'Ces joueurs utilisent sudokUI dans leurs vidéos. Regarder quelqu’un résoudre une grille en expliquant chaque étape à voix haute est l’une des meilleures façons d’apprendre.',
-    first: 'La première chaîne YouTube à utiliser sudokUI dans une vidéo',
+    first: 'Première chaîne de cette liste',
     since: 'Première vidéo avec sudokUI : {month}',
     videos: 'Vidéos en {language}',
     inviteHeading: 'Vous faites des vidéos sur YouTube ?',

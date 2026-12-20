@@ -1536,7 +1536,9 @@ async function scanAt(page: Page, at: { values: string; cands: number[] }, name:
   const dialog = page.getByRole('dialog', { name: 'Import a puzzle' });
   await dialog.locator('textarea').fill(formatPencilGrid(cells, false, 'exhaustive'));
   await dialog.getByRole('button', { name: 'Load puzzle' }).click();
-  await expect(dialog).toBeHidden();
+  // These pencil grids are rated by the import worker before Scan is
+  // available. Use the same readiness budget as importRating.spec.ts.
+  await expect(dialog).toBeHidden({ timeout: 15_000 });
   await page.getByRole('button', { name: /Scan/ }).first().click();
   const use = page.getByRole('button', { name: 'Use Scan' });
   if (await use.count()) await use.click();
@@ -2595,8 +2597,8 @@ test.describe('a share link', () => {
     await copy.click();
     const position = await copied(page);
     expect(position.startsWith(link + '#s=')).toBe(true);
-    // ticking "Say what it needs" names them, in both links
-    const box = dialog.getByRole('checkbox', { name: 'Say what it needs' });
+    // ticking "Include techniques" names them, in both links
+    const box = dialog.getByRole('checkbox', { name: 'Include techniques' });
     await expect(box).not.toBeChecked();
     await box.check();
     await dialog.getByRole('radio', { name: 'The puzzle' }).check();
@@ -2614,7 +2616,7 @@ test.describe('a share link', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await page.locator('.menu-row button', { hasText: 'Share' }).click();
-    await expect(dialog.getByRole('checkbox', { name: 'Say what it needs' })).not.toBeChecked();
+    await expect(dialog.getByRole('checkbox', { name: 'Include techniques' })).not.toBeChecked();
   });
 
   test('a win against a challenge compares the times, and shares this time as the one to beat', async ({ page }) => {
@@ -2684,7 +2686,7 @@ test.describe('the daily', () => {
     await dialog.getByRole('button', { name: 'Copy link' }).click();
     expect(await copied(page)).toBe(`${new URL(page.url()).origin}/daily/${third.date}`);
     // and no box to name the techniques: a daily's preview names none
-    await expect(dialog.getByRole('checkbox', { name: 'Say what it needs' })).toHaveCount(0);
+    await expect(dialog.getByRole('checkbox', { name: 'Include techniques' })).toHaveCount(0);
   });
 
   test('a finished daily sends its time when asked, hears how it compares, and shares the day', async ({ page }) => {

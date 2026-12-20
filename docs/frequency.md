@@ -1,14 +1,14 @@
-# How often each technique is needed
+# How often sudokUI used each technique
 
-`src/content/frequency.json` holds, for every technique in the solve
-order, how many of a sample of generated puzzles need it. It is what the
-Learn pages say as "Needed in 1 in 120 puzzles that sudokUI generates",
-what the practice list (Learn → Practice) shows beside each technique and
-uses for its "rare" label (fewer than 1 puzzle in 100 as the row shows
-it, so "1 in 110" is rare and "1 in 100" is not: `src/content/practiceList.ts`,
-`isRare`), and what the guide's "Learn
-next" order and the index's "worth learning" weigh by cost
-(`src/content/frequency.ts`, `worth`).
+`src/content/frequency.json` records how many sampled puzzles used each
+technique on one solution path. The Learn and Hint panels and the static
+guide show the exact counts. Practice and the rating table use shorter
+labels. A player can often find another move or even follow a path that
+never uses the technique.
+
+`worth` in `src/content/frequency.ts` multiplies the observed share by the
+technique's **sudokUI catalogue value** for the learning order. A puzzle's
+published rating comes from HoDoKu's separate path and prices.
 
 ## What is counted
 
@@ -18,12 +18,20 @@ next" order and the index's "worth learning" weigh by cost
   12.6%, Hard 16.7%, Unfair 4.6%, Extreme 6.8%). Not the puzzles a player
   asks for by level, and not sudoku at large: a collection of hand-picked
   hard puzzles would look very different.
-- **Each puzzle** is rated in full with the default solve order
-  (`ratePuzzle`, uniqueness techniques on), and counts once for every
-  technique its solve path uses, however often it uses it.
-- **The figure** is the count over the sample, shown with two
-  significant digits ("1 in 120"), as a percentage from 10% up, and as
-  "fewer than 1 in N puzzles" for a technique the sample never met.
+- **Each puzzle** is solved with the full sudokUI order
+  (`ratePuzzle`, `SOLVE_ORDER`, uniqueness enabled). Each technique
+  counts once per puzzle, however often the solver used it.
+- **The figure** is the count over the sample. Short labels use two
+  significant digits for ratios such as “1 in 120” and percentages from
+  10% up. Zero and one use get exact counts, as does a partial share
+  that would round to 100%. Only complete coverage is labelled “all
+  puzzles in this sample”. A missing count or empty sample is “Not
+  measured”. Zero observations give no fixed upper bound for future
+  puzzles.
+- **Practice** marks a technique as rare below one sampled puzzle in
+  a hundred as shown to the reader. A result displayed as “1 in 110” is
+  rare, while “1 in 100” is on the boundary (`isRare` in
+  `src/content/practiceList.ts`).
 
 ## The two scripts
 
@@ -58,12 +66,12 @@ the old filing, still put the AIC at 1 in 189 and the ALS-XZ at 1 in 37.
 `refresh-frequency.ts` ran 25 minutes on the 4 cores of the build
 machine: **271,567 puzzles**, which replaced the old counts.
 
-**Precision.** A technique needed in exactly 1 puzzle in 100 would
+**Precision.** A technique used in exactly 1 puzzle in 100 would
 measure between 1 in 96 and 1 in 104 on this sample (95% interval: about
-2,700 puzzles in the sample need it, give or take 4%). Every figure near
+2,700 puzzles in the sample use it, give or take 4%). Every figure near
 the line is that good; a technique much rarer than the line is not: at 1
 in 10,000 the interval runs from about 1 in 7,000 to 1 in 15,000, and a
-technique the sample never met could still be needed in 1 puzzle in
+technique the sample never met could still be used in 1 puzzle in
 70,000. The rare techniques before the chains, which the AIC change
 did not move, were more precise in the old 5.5 million; a long run of
 `measure-frequency.ts` now adds to the new counts, under the filing they
@@ -93,7 +101,7 @@ far.
 are well outside it, about 4 and 4.6 standard errors. Neither can be
 practised, so nothing in the practice list changes with them.)
 
-The AIC is now needed about six times as often. Where an ALS step and an
+The solver now uses AIC in about six times as many puzzles. Where an ALS step and an
 AIC both apply, the solver takes whichever it tries first: the ALS step
 before, the AIC now.
 
