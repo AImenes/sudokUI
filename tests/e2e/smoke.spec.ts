@@ -1147,7 +1147,8 @@ test.describe('the chain trainer', () => {
     await expect(build).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(panel).toBeFocused();
-    await panel.getByRole('button', { name: 'Done' }).focus();
+    // In a drill Done takes Build's place beside Next.
+    await page.locator('.practice-bar').getByRole('button', { name: 'Done' }).focus();
     await page.keyboard.press('Enter');
     await expect(panel).toHaveCount(0);
     await expect(build).toBeFocused();
