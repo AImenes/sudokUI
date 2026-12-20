@@ -390,7 +390,12 @@
   width: 100%;
   gap: 0 6px;
 }
-.pref-presets .setting-text output { font-size: 13px; color: var(--muted); }
+.pref-presets .setting-text output {
+  font-size: 13px;
+  color: var(--muted);
+  /* WebKit can round the auto column just short of the name when the app font changes. */
+  white-space: nowrap;
+}
 .pref-presets .setting-text small { grid-column: 1/-1; }
 .pref-subhead {
   border-top: 1px solid var(--rule);
