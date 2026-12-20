@@ -1043,6 +1043,50 @@ const fitOf = (page: Page) =>
     return { outside, broken, small, labelBroken, sideways: document.documentElement.scrollWidth > window.innerWidth };
   });
 
+test('after a slow rating the crux takes a fresh press where Rate was, but ignores a queued double click', async ({ page }) => {
+  await watchApi(page);
+  await watchCruxClicks(page);
+  await page.setViewportSize({ width: 160, height: 900 });
+  // Hold the first script until after the double-click window. Its load
+  // and the calculation must both count towards the elapsed time.
+  await page.route(/\/assets\/ratePage-[\w-]+\.js/, async route => {
+    await new Promise(resolve => setTimeout(resolve, SETTLE_MS + 100));
+    await route.continue();
+  });
+  await open(page, 'nb');
+  await box(page).fill(WAPO);
+  const submit = rateButton(page, 'nb');
+  await submit.scrollIntoViewIfNeeded();
+  const before = (await submit.boundingBox())!;
+  const [made] = await Promise.all([
+    page.evaluate(() => new Promise<number>(resolve => {
+      addEventListener('submit', e => resolve(performance.timeOrigin + e.timeStamp), { once: true });
+    })),
+    submit.click()
+  ]);
+  const reveal = revealCrux(page, 'nb');
+  await expect(reveal).toBeVisible({ timeout: 15_000 });
+  const after = (await reveal.boundingBox())!;
+  const x = after.x + after.width / 2;
+  const y = after.y + after.height / 2;
+  expect(y).toBeGreaterThan(before.y);
+  expect(y).toBeLessThan(before.y + before.height);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  // Deliver both clicks after the answer, with their actual input times.
+  const cdp = await page.context().newCDPSession(page);
+  const clickAt = async (ms: number) => {
+    const point = { x, y, button: 'left' as const, clickCount: 1 };
+    await cdp.send('Input.dispatchMouseEvent', { ...point, type: 'mousePressed', timestamp: (made + ms - 10) / 1000 });
+    await cdp.send('Input.dispatchMouseEvent', { ...point, type: 'mouseReleased', timestamp: (made + ms) / 1000 });
+  };
+  await clickAt(150);
+  await expect(reveal).toBeVisible();
+  await expect(crux(page)).toBeHidden();
+  await clickAt(SETTLE_MS + 75);
+  await expect(crux(page)).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__clicks.map((c: { on: string }) => c.on))).toEqual(['other', 'reveal', 'reveal']);
+});
+
 // (160 px: a 320 px phone at 200%, where Norwegian's "vanskelighetsgrad"
 // is wider than the column and breaks at a syllable)
 for (const lang of ['en', 'nb', 'es'] as const) {
@@ -1053,6 +1097,9 @@ for (const lang of ['en', 'nb', 'es'] as const) {
       await open(page, lang);
       await rate(page, WAPO, lang);
       await expect(ready(page)).toBeVisible({ timeout: 15_000 });
+      // At high zoom Reveal can land directly under the last press.
+      // The layout check needs a distinct press. The test above covers the boundary.
+      if (width === 160) await page.waitForTimeout(SETTLE_MS);
       // with Reveal the crux, and with the crux in its place
       for (const when of ['before the crux', 'with the crux']) {
         if (when === 'with the crux') {

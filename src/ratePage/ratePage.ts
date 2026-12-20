@@ -207,8 +207,6 @@ function showAnswer(p: Places) {
   p.result.scrollIntoView({ block: 'nearest' });
   if (scrollY !== y) {
     rateSpot = { left: was.left, top: was.top, right: was.right, bottom: was.bottom, x: scrollX, y: scrollY };
-    ratePress.at = performance.now();
-    ratePress.count = 0;
   }
 }
 /** the puzzle whose result shows, or is being worked out; '' for none */
@@ -282,7 +280,12 @@ function showDay(p: Places, t: PageTranslator, words: PageWords): void {
  * empties the result, and a rating still being worked out for the old one
  * is dropped, uncounted.
  */
-export function rate(form: HTMLFormElement, words: PageWords): void {
+export function rate(form: HTMLFormElement, words: PageWords, submittedAt: number): void {
+  // The double-tap window starts at the original press. Loading the
+  // engine and waiting for the rating must never restart that window.
+  rateSpot = null;
+  ratePress.at = submittedAt;
+  ratePress.count = 0;
   const t = translatorOf(words);
   const p = placesOf(form);
   if (!watching) {

@@ -356,7 +356,7 @@ ${noscript(lt)}
                 if (turn !== request) return;
                 clearTimeout(waiting);
                 waiting = null;
-                m.rate(form, words);
+                m.rate(form, words, e.timeStamp);
               },
               function () {
                 if (turn !== request) return;
