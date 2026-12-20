@@ -526,6 +526,9 @@ describe('the query check (worker/adminCheck.ts)', () => {
     const html = renderCheck(results, null, '2026-11-25 10:00 UTC', 'body{}');
     expect(html).toContain("<p>3 of 8 accepted; 1 with rows the page's reader leaves out.</p>");
     expect(html).toContain('<tr><td>Good</td><td>Accepted</td><td>200</td><td>2</td><td>2</td><td>5 ms</td></tr>');
+    expect(html).toContain('<details class="ref"><summary><h3>Good: Accepted</h3>');
+    expect(html).toContain('<details class="ref" open><summary><h3>Short: Accepted, rows not all read</h3>');
+    expect(html).toContain('<details class="ref" open><summary><h3>Refused: Refused</h3>');
     expect(html).toContain('<tr><td>Short</td><td>Accepted, rows not all read</td><td>200</td><td>2</td><td>1</td>');
     expect(html).toContain('<tr><td>Refused</td><td>Refused</td><td>422</td><td>—</td><td>—</td>');
     expect(html).toContain('<tr><td>Unreachable</td><td>Refused</td><td>—</td>');

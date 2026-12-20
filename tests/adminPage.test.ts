@@ -106,7 +106,7 @@ describe('today so far, at the top of the dashboard', () => {
     expect(html).toContain(tile("Landings, the calendar's page", '9', '11', 'facebook 7 · poster 2'));
     expect(html).toContain(tile('Shares', '3', '2'));
     // Oslo first, where the owner lives; the UTC time once, no repeat of it in hours and minutes
-    expect(html).toContain('<p class="lead"><strong>11:00 in Oslo</strong> (10:00 UTC), Tuesday 1 December. Under each number: yesterday\'s whole day.</p>');
+    expect(html).toContain('<p class="lead"><strong>11:00 in Oslo</strong> (10:00 UTC), Tuesday 1 December. Yesterday covers the full UTC day.</p>');
     expect(html).not.toContain(' h 00 min');
     // given no verdict and no hours, neither shows
     expect(html).not.toContain('class="verdict');
@@ -130,14 +130,14 @@ describe('today so far, at the top of the dashboard', () => {
     };
     const soFar = soFarOf(byDayHour, NOW.toISOString(), HOUR_DAYS)!;
     // whole hours only, 00:00 to 10:00: today's and yesterday's; of the 13 whole days' 96 games, 20 by 10:00; the most at 19:00
-    expect(soFar).toEqual({ hour: 10, today: 45, yesterday: 20, share: 20 / 96, days: 13, busiest: 19 });
+    expect(soFar).toEqual({ hour: 10, today: 45, yesterday: 20, median: 0, share: 20 / 96, days: 13, busiest: 19 });
     expect(soFarOf(byDayHour, '2026-12-01T00:40:00.000Z', HOUR_DAYS)).toBeNull();
     expect(soFarOf(null, NOW.toISOString(), HOUR_DAYS)).toBeNull();
-    expect(soFarOf({}, NOW.toISOString(), HOUR_DAYS)).toEqual({ hour: 10, today: 0, yesterday: 0, share: null, days: 13, busiest: null });
+    expect(soFarOf({}, NOW.toISOString(), HOUR_DAYS)).toEqual({ hour: 10, today: 0, yesterday: 0, median: null, share: null, days: 13, busiest: null });
     const verdict = verdictLine(towardOf(m.days, '2026-12-01'), true);
     const html = renderAdmin(m, { verdict, soFar });
     expect(html).toContain(
-      '<div><dt>Begun by 10:00 UTC</dt><dd>45</dd><small class="was">yesterday 20</small><small>practice included; 21% of a day&#39;s games are begun by then, the most at 19:00–20:00</small></div>'.replace('&#39;', "'")
+      '<div><dt>Begun by 10:00 UTC</dt><dd>45</dd><small class="was">yesterday by 10:00, 20</small><small>13-day median 0 · practice included</small><small>21% by then · peak 19:00–20:00 UTC</small></div>'
     );
     // the verdict links to its section, and sits between the time and the tiles
     // (the 999 games of 29 November make a week past the goal)
@@ -269,7 +269,9 @@ describe('the page keeps everything it had', () => {
         `The 2026 calendar ${at < '2026-12' ? 'opens on 1 December, by each player\'s own date' : 'is open'}`
       ]);
       const tiles = new Set(now.tiles.map(([label, value]) => `${label}: ${value}`));
-      for (const [label, value] of old.tiles) expect(tiles, label).toContain(`${label}: ${value}`);
+      // These have always counted opted-in starts, never identified players.
+      const renamed: Record<string, string> = { 'New players': 'First-day starts', 'Returning players': 'Later-day starts' };
+      for (const [label, value] of old.tiles) expect(tiles, label).toContain(`${renamed[label] ?? label}: ${value}`);
       const rows = new Set(now.rows);
       for (const row of old.rows) expect(rows, row).toContain(rowNow(row));
       // the levels' rows lost their two times, and only those
@@ -370,7 +372,7 @@ describe('the page keeps everything it had', () => {
   });
 
   it('runs in order with a contents line: today, toward 100, the week, Christmas in its season, where people come from, what they play, the tables', async () => {
-    const order = ['today', 'goal', 'week', 'christmas', 'sources', 'play', 'tables'];
+    const order = ['overview', 'today', 'goal', 'week', 'christmas', 'sources', 'play', 'tables'];
     for (const at of ['2026-11-20T15:00:00Z', '2026-12-01T10:00:00Z']) {
       const html = await samplePage(new Date(at));
       const sections = [...html.matchAll(/<section id="([a-z]+)">/g)].map((m) => m[1]);
@@ -380,7 +382,7 @@ describe('the page keeps everything it had', () => {
     }
     // out of season the calendar goes after what they play
     const march = await samplePage(new Date('2027-03-01T12:00:00Z'));
-    expect([...march.matchAll(/<section id="([a-z]+)">/g)].map((m) => m[1])).toEqual(['today', 'goal', 'week', 'sources', 'play', 'christmas', 'tables']);
+    expect([...march.matchAll(/<section id="([a-z]+)">/g)].map((m) => m[1])).toEqual(['overview', 'today', 'goal', 'week', 'sources', 'play', 'christmas', 'tables']);
   });
 
   it('asks nothing of another host, and keeps the two copy buttons its only scripts', async () => {

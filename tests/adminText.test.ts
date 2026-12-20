@@ -50,7 +50,8 @@ describe('the whole page as text', () => {
     const top = html.indexOf('<div class="copy"><button type="button" id="copy-page">Copy the whole page as text</button><span id="copy-page-said" class="meta" role="status"></span>');
     expect(top).toBeGreaterThan(html.indexOf('<h1>'));
     expect(top).toBeLessThan(html.indexOf('<nav class="toc"'));
-    expect(html).toMatch(/<details id="page-text-box"><summary>The whole page as text, to select by hand \(1\d(?:\.\d)? KB\)<\/summary>/);
+    const kb = Math.round(new TextEncoder().encode(textIn(html)).length / 100) / 10;
+    expect(html).toContain(`<details id="page-text-box"><summary>The whole page as text, to select by hand (${kb} KB)</summary>`);
     expect(html).not.toMatch(/<details id="page-text-box"[^>]* open/);
     expect(html).toMatch(/<textarea id="page-text" readonly [^>]*>sudokUI \/admin, generated /);
     // the button and the box's line side by side; the box open takes a line of its own; on a touch screen the field's
@@ -112,7 +113,7 @@ describe('the whole page as text', () => {
     const tilesOnPage = [...html.matchAll(/<dt>/g)].length;
     // ("Begun by 10:00 UTC" has a colon of its own)
     expect(lines.filter((l) => /^- .+?: /.test(l))).toHaveLength(tilesOnPage);
-    expect(lines).toContain('- Begun by 10:00 UTC: 16 (yesterday 14; practice included; 24% of a day\'s games are begun by then, the most at 18:00–19:00)');
+    expect(lines).toContain('- Begun by 10:00 UTC: 16 (yesterday by 10:00, 14; 13-day median 16 · practice included; 24% by then · peak 18:00–19:00 UTC)');
     // every table: its header row, the rule, a row per row, unpadded, nothing aligned; a long table's column that is 0 or —
     // on every row named once instead, after the table (the doors still to come, every column but their days and ratings)
     const tables = [...html.matchAll(/<table[\s\S]*?<\/table>/g)];
@@ -183,7 +184,9 @@ describe('the whole page as text', () => {
       // the solve times, an estimate apart from the solves counted: each median with its count, Extreme's few with the count alone
       '### Solve times by level, last 30 days: an estimate\nAn estimate, not the players’ timed records: the solves with no help of a new game, the daily and the doors, whole UTC days before today. A median from 10 solves; below, the count alone.\n\n|Level|Solves read|Median time|',
       '|Extreme|4|—|',
-      '### Practice by level, last 30 days\nWhole UTC days before today.',
+      '### Practice boards\n',
+      '|Activity|Recent|Prior|Today|',
+      '### Practice by level, last 30 days\nFirst moves, full grids solved and help used by board difficulty.\nWhole UTC days before today. Begun counts first moves. Solved counts whole grids.',
       '### All time',
       '### Every day, last 30 days',
       '### Games begun per day, by kind and language',

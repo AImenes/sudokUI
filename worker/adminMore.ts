@@ -268,7 +268,8 @@ export function moreOf(
       by.set(r.version, v);
     }
     const all = (v: { pwa: number; play: number; tab: number }) => v.pwa + v.play + v.tab;
-    versions = [...by.values()].sort((a, b) => all(b) - all(a) || a.version.localeCompare(b.version)).slice(0, TOP_VERSIONS);
+    // Keep the long tail for the version shares. Only the detailed table is capped.
+    versions = [...by.values()].sort((a, b) => all(b) - all(a) || a.version.localeCompare(b.version));
   }
 
   let hours: number[] | null = null;
@@ -394,7 +395,9 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
           ['Level', 'Begun', 'Solved', 'Completion', 'Solves that say', 'With help', 'Share'],
           m.practice.map((l) => tr([l.level, l.begun, l.solved, share(l.solved, l.begun), ...helpCells(l)]))
         ),
-        note: 'Whole UTC days before today. A practice puzzle is one chosen to practise a technique; which technique is not sent, only the puzzle&rsquo;s level.'
+        note: 'Whole UTC days before today. Begun counts first moves. Solved counts whole grids. Completion divides these independent totals, so it cannot measure success at the technique.',
+        about: 'A practice puzzle is one chosen to practise a technique; which technique is not sent, only the puzzle&rsquo;s level. Help refers to the entire solve. A grid can be started and finished in different periods.',
+        aboutTitle: 'How practice is counted'
       }
     : down(`Practice by level, last ${MORE_DAYS} days`);
 
@@ -417,7 +420,7 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
       title: versions.title,
       body: table(
         ['Version', 'Installed app', 'Play app', 'Browser tab', 'All', 'Of these'],
-        m.versions.length ? m.versions.map((v) => tr([v.version, v.pwa, v.play, v.tab, each(v), share(each(v), all)])) : [tr(['None yet', 0, 0, 0, 0, '—'])],
+        m.versions.length ? m.versions.slice(0, TOP_VERSIONS).map((v) => tr([v.version, v.pwa, v.play, v.tab, each(v), share(each(v), all)])) : [tr(['None yet', 0, 0, 0, 0, '—'])],
         6,
         true
       )

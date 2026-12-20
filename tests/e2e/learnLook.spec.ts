@@ -630,6 +630,7 @@ test.describe('the reading pages on a wide window', () => {
     // the glossary: a group is a heading over one box of rows
     await tab(dialog, 3).click();
     await expect(dialog.locator('.learn-glossary').first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     page1 = await read();
     expect(page1).toMatchObject({ parts: ['24px'], underHeadings: ['8px'], headingSizes: ['11px'], boxes: ['1px solid 12px'], lefts: [0], rights: [0] });
     expect(page1.longest13).toBeLessThanOrEqual(80);

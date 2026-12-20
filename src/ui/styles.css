@@ -9171,7 +9171,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .learn-glossary dd {
-  max-width: 34em;
+  /* The smaller definitions fit more characters per em than the prose. */
+  max-width: 31em;
   margin: 2px 0 0;
   font-size: var(--size-line);
   line-height: 20px;

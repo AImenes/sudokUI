@@ -75,6 +75,7 @@ export const decode = (s: string) =>
 
 /** the attributes this reads, each by a pattern of its own */
 const ATTRS = {
+  role: /(?:^|\s)role\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i,
   class: /(?:^|\s)class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i,
   'aria-label': /(?:^|\s)aria-label\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i,
   colspan: /(?:^|\s)colspan\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i
@@ -274,8 +275,10 @@ function blocks(el: El, out: Block[]): void {
       push('list', (items.length ? items.map(tileLine) : [`- ${line(c)}`]).filter((l) => l.length > 2));
     } else if (c.tag === 'ul' || c.tag === 'ol') {
       push('list', c.children.filter(isEl).filter((k) => k.tag === 'li').map((li) => `- ${line(li)}`).filter((l) => l.length > 2));
-    } else if (c.tag === 'svg') {
+    } else if (c.tag === 'svg' || (c.tag === 'div' && attr(c, 'role') === 'img')) {
       push('line', [chart(c)]);
+    } else if (c.tag === 'label') {
+      push('line', [line(c)]);
     } else if (c.tag === 'summary') {
       // a box's summary: a heading in it stays a heading, the rest is a line
       blocks(c, out);
@@ -317,7 +320,7 @@ export function pageText(html: string, head: TextHead): string {
  */
 export function pageTextBlock(text: string): string {
   return `    <div class="copy"><button type="button" id="copy-page">Copy the whole page as text</button><span id="copy-page-said" class="meta" role="status"></span>
-    <details id="page-text-box"><summary>The whole page as text, to select by hand (${Math.round(text.length / 100) / 10} KB)</summary>
+    <details id="page-text-box"><summary>The whole page as text, to select by hand (${Math.round(new TextEncoder().encode(text).length / 100) / 10} KB)</summary>
     <textarea id="page-text" readonly rows="14" spellcheck="false" aria-label="The whole page as text">${esc(text)}</textarea>
     </details></div>
     <script>

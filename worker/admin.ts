@@ -110,7 +110,8 @@ import {
   moreRowsOf,
   HOUR_DAYS,
   LANDING_DAY_COLUMNS,
-  type MoreBlocks
+  type MoreBlocks,
+  type MoreMetrics
 } from './adminMore';
 import { STYLE, about, block, columnsOf, contents, cue, keepDates, refBlock, section, tile, tiles, type Block } from './adminHtml';
 import { readTime, soFarOf, todayOf, todaySection, type SoFar } from './adminToday';
@@ -118,6 +119,7 @@ import { readingOf, towardOf, towardSection, verdictLine } from './adminGoal';
 import { renderCheck, runChecks, runDatabaseChecks, type DatabaseCheck, type QueryCheck } from './adminCheck';
 import { allTimeBlock, allTimeOf, daysToKeep, gameDaysQuery, loadGameDays, readGameDays, storeGameDays, writeGameDays, type AllTimeState, type GameDay } from './gameDays';
 import { pageText, pageTextBlock } from './adminText';
+import { weekOverview, levelFocus, practiceActivity, releaseActivity, sourceComparison } from './adminInsights';
 import { version as BUILD } from '../package.json';
 
 export const ADMIN_PATH = '/admin';
@@ -549,6 +551,7 @@ export interface AdminExtras {
   soFar?: SoFar | null;
   christmas?: { html: string; inSeason: boolean };
   more?: MoreBlocks;
+  breakdowns?: Pick<MoreMetrics, 'levels' | 'practice' | 'times' | 'versions'>;
   landingDays?: Block;
   dailySent?: Block | null;
   /** the all-time numbers, from the days kept in the database, under Today so far (gameDays.ts, allTimeBlock), as HTML */
@@ -634,8 +637,8 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     )
   ];
   const players = [
-    tile('New players', pct(w.newShare), `${num(w.startsNew)} of ${num(w.startsOptin)} opted-in starts, 7 days`),
-    tile('Returning players', pct(w.newShare === null ? null : 1 - w.newShare), `${num(w.startsReturning)} of ${num(w.startsOptin)} opted-in starts on a later day than the device's first`)
+    tile('First-day starts', pct(w.newShare), `${num(w.startsNew)} of ${num(w.startsOptin)} opted-in starts, 7 days`),
+    tile('Later-day starts', pct(w.newShare === null ? null : 1 - w.newShare), `${num(w.startsReturning)} of ${num(w.startsOptin)} opted-in starts on a later day than the device's first`)
   ];
   // the long day tables run newest first, today at the top
   const newest = [...m.days].reverse();
@@ -675,12 +678,13 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
   const week = section(
     'week',
     [
-      "    <h2>The week: the plan's numbers, last 7 days</h2>",
+      '    <h2>The week in detail</h2>',
       '    <h3>Games</h3>',
       tiles(games),
       '    <h3>Landings and shares</h3>',
       tiles(reach),
-      '    <h3>New and returning players</h3>',
+      '    <h3>Starts from opted-in devices</h3>',
+      '    <p class="meta">A device can start many games. These shares describe starts on its first day and on later days.</p>',
       tiles(players),
       block({
         title: `Completed per day, last ${DAYS_SHOWN} days`,
@@ -700,7 +704,8 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     'sources',
     [
       '    <h2>Where people come from</h2>',
-      block({
+      sourceComparison(m.days),
+      refBlock({
         title: 'Where landings came from, last 7 days',
         body: tableOf(
           '<th>From</th><th>Home page</th><th>Share pages</th><th>Landings</th><th>Of all</th>',
@@ -710,7 +715,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
         note: "Home pages and share pages opened from outside the site, by the word the referrer gave; the calendar's page is in the Christmas section.",
         about: LANDING_NOTES,
         aboutTitle: 'How landings are counted'
-      }),
+      }, 'Home and share pages by source, including the share of total landings.'),
       more ? block(more.countries) : ''
     ]
       .filter(Boolean)
@@ -720,15 +725,18 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     'play',
     [
       '    <h2>What they play</h2>',
+      extras.breakdowns ? levelFocus(extras.breakdowns) : '',
+      practiceActivity(m.days),
+      more ? refBlock(more.practice, 'First moves, full grids solved and help used by board difficulty.') : '',
       block({
         title: 'Games by kind and language, last 7 days',
         body: tableOf(`<th>Games</th>${PLAY_HEADS}`, `      <tr><td>Begun</td>${playCells(w.startsBy, w.startsByLang)}</tr>\n      <tr><td>Completed</td>${playCells(w.completedBy, w.completedByLang)}</tr>`),
-        note: "Practice is included here; the plan's numbers above leave it out.",
+        note: 'Practice is included here and excluded from the overview. Each start and finish counts separately.',
         about: KIND_NOTES,
         aboutTitle: 'What a kind and a language are'
       }),
       block(ratingChecksBlock(m.today, w)),
-      ...(more ? [block(more.help), block(more.levels), block(more.times), block(more.practice)] : [])
+      ...(more ? [block(more.help), block(more.levels), block(more.times)] : [])
     ]
       .filter(Boolean)
       .join('\n')
@@ -737,6 +745,7 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
     'tables',
     [
       '    <h2>All the tables</h2>',
+      extras.breakdowns ? releaseActivity(extras.breakdowns.versions, BUILD) : '',
       '    <p class="meta">The long tables, for looking things up: each is closed until you click it.</p>',
       refBlock(
         { title: `Every day, last ${DAYS_SHOWN} days`, body: tableOf('<th>Day</th><th>Starts</th><th>Completed</th><th>Offline</th><th>In installed app</th><th>In Play app</th><th>Shares</th><th>Landings</th><th>On a home page</th><th>New</th><th>Returning</th>', rows) },
@@ -756,22 +765,33 @@ export function renderAdmin(m: Metrics, extras: AdminExtras = {}): string {
       .join('\n')
   );
   const order: [string, string, string][] = [
+    ['overview', 'Overview', weekOverview(m.days)],
     ['today', 'Today', today],
-    ['goal', 'Toward 100', goal],
-    ['week', 'The week', week],
+    ['goal', 'Goal', goal],
+    ['week', 'Week', week],
     ...(christmasFirst ? ([['christmas', 'Christmas', christmas]] as [string, string, string][]) : []),
-    ['sources', 'Where people come from', sources],
-    ['play', 'What they play', play],
+    ['sources', 'Reach', sources],
+    ['play', 'Play', play],
     ...(christmasFirst ? [] : ([['christmas', 'Christmas', christmas]] as [string, string, string][])),
-    ['tables', 'All the tables', reference]
+    ['tables', 'Tables', reference]
   ];
   const shown = order.filter(([, , html]) => html);
   const body = `  <header>
-    <h1>sudokUI: plays, shares, landings, players</h1>
-    <p class="meta">Workers Analytics Engine, ${esc(DATASET)}, UTC days. <span class="no-text">Generated ${esc(m.generatedAt)}. </span>Nothing here names a player.<span class="no-text"> <a href="/admin?check">Check every query against the real data</a>.</span></p>
-${PAGE_TEXT}${contents(shown.map(([id, label]) => [id, label]))}
+    <h1><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+      <path d="M60 16H36C9 16 9 58 36 58H39L55 42H36C29 42 29 32 36 32H60Z"/>
+      <path transform="rotate(180 50 50)" d="M60 16H36C9 16 9 58 36 58H39L55 42H36C29 42 29 32 36 32H60Z"/>
+      <rect x="68" y="16" width="16" height="16" rx="4"/><rect x="16" y="68" width="16" height="16" rx="4"/>
+    </svg>sudokUI <span>Insights</span></h1>
+    <details class="tools">
+      <summary class="no-text">Report tools</summary>
+${PAGE_TEXT}
+      <p class="meta">Workers Analytics Engine, ${esc(DATASET)}, UTC days. <span class="no-text">Generated ${esc(m.generatedAt)}. </span>Nothing here names a player.<span class="no-text"> <a href="/admin?check">Check every query against the real data</a>.</span></p>
+    </details>
   </header>
-${shown.map(([, , html]) => html).join('\n')}`;
+${contents(shown.map(([id, label]) => [id, label]))}
+  <main>
+${shown.map(([, , html]) => html).join('\n')}
+  </main>`;
   // the whole page as text, read from the page itself once it is built, every section and every closed table (adminText.ts)
   const text = pageText(body, { generatedAt: m.generatedAt, oslo: readTime(m.readAt).oslo, build: BUILD });
   return `<!doctype html>
@@ -1323,6 +1343,7 @@ export async function handleAdmin(request: Request, env: AdminEnv, options: Admi
     soFar: soFarOf(moreMetrics.byDayHour, metrics.readAt, HOUR_DAYS),
     christmas,
     more,
+    breakdowns: moreMetrics,
     landingDays,
     dailySent: dailySentBlock(rows, sent),
     allTime

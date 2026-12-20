@@ -150,12 +150,13 @@ export function renderCheck(results: CheckResult[], database: DatabaseResult[] |
     .join('\n');
   const details = results
     .map(
-      (r) => `    <h3>${esc(r.name)}: ${esc(verdict(r))}</h3>
+      (r) => `    <details class="ref"${!r.accepted || r.kept !== r.rows ? ' open' : ''}><summary><h3>${esc(r.name)}: ${esc(verdict(r))}</h3></summary>
     ${r.note ? `<p class="meta">${esc(r.note)}</p>` : ''}
     <pre>${esc(r.sql)}</pre>
     ${r.error ? `<p>Error: <code>${esc(r.error)}</code></p>` : ''}
     ${r.columns.length ? `<p class="meta">Columns: ${esc(r.columns.join(', '))}</p>` : ''}
-    ${r.first ? `<p class="meta">First row: <code>${esc(r.first)}</code></p>` : r.accepted ? '<p class="meta">No rows: the query is accepted, and nothing in its window matched.</p>' : ''}`
+    ${r.first ? `<p class="meta">First row: <code>${esc(r.first)}</code></p>` : r.accepted ? '<p class="meta">No rows: the query is accepted, and nothing in its window matched.</p>' : ''}
+    </details>`
     )
     .join('\n');
   const db =
@@ -176,12 +177,22 @@ ${database.map((d) => `      <tr><td>${esc(d.name)}</td><td>${d.ok ? 'Read' : 'F
     <title>sudokUI admin: query check</title>
     <style>${style}
 pre{white-space:pre-wrap;word-break:break-word;background:var(--panel,#1a1d29);border:1px solid var(--line,#2a2e3f);border-radius:8px;padding:8px 10px;font-size:12px}
-code{word-break:break-word}h3{font-size:15px;margin:22px 0 6px}</style>
+code{word-break:break-word}
+body{padding-top:24px}
+h2{margin-top:28px}
+td:first-child{white-space:normal;min-width:9em;max-width:32ch}
+td:nth-child(2){white-space:normal;min-width:7em}
+td:nth-child(4):last-child{white-space:normal;overflow-wrap:anywhere;min-width:10em;text-align:left}
+details.ref[open]>summary{color:var(--accent)}
+@media(max-width:520px){td:first-child{max-width:10em}}
+</style>
   </head>
   <body>
     <h1>sudokUI admin: query check</h1>
     <p class="meta">Every query the dashboard asks the Analytics Engine SQL API, run once now against the real dataset. Generated ${esc(generatedAt)}. <a href="/admin">Back to the dashboard</a>.</p>
-    <p>${accepted} of ${results.length} accepted${short ? `; ${short} with rows the page's reader leaves out` : ''}.</p>
+    <div class="verdict${short || accepted !== results.length ? ' behind' : ''}">
+      <p>${accepted} of ${results.length} accepted${short ? `; ${short} with rows the page's reader leaves out` : ''}.</p>
+    </div>
     <div class="wide"><table>
       <thead><tr><th>Query</th><th>Answer</th><th>Status</th><th>Rows</th><th>Read by the page</th><th>Time</th></tr></thead>
       <tbody>

@@ -478,7 +478,7 @@ describe('all time, at the top of the page', () => {
     expect(r.status).toBe(200);
     expect(tile(r.html)).toEqual(['—', 'The database could not be read.']);
     // the rest of the page as before
-    expect(r.html).toContain('<h2>The week: the plan&#39;s numbers, last 7 days</h2>'.replace('&#39;', "'"));
+    expect(r.html).toContain('<h2>The week in detail</h2>');
     const refused = await sampleRun(now, { refuse: (sql) => sql === gameDaysQuery() });
     expect(refused.status).toBe(200);
     expect(tile(refused.html)).toEqual(['—', 'The analytics API could not be read for it.']);

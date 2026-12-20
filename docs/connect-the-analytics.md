@@ -8,6 +8,38 @@ as before. It is the companion of
 [connect-the-database.md](connect-the-database.md), for phase 3 of
 [online-goals.md](online-goals.md).
 
+## Reading the private report
+
+Open `/admin` through Cloudflare Access. **Overview** compares the last
+seven complete UTC days with the seven before them. Select a measure to
+see the weekdays and the sources of the change. Look for a difference on
+several days before drawing a conclusion from a small count.
+
+- **Today** compares starts through the last completed UTC hour with
+  yesterday and the median at the same hour over 13 full days. The
+  hourly counts include practice. The main game totals exclude it.
+- **Reach** includes external visits to the home and share pages. A
+  missing referrer may be an app that withheld its name. The Days
+  column distinguishes a one-day mention from sustained traffic.
+- **Play** separates practice from regular games. A practice start is
+  the first move on a board. A solve means completing the entire grid.
+  Finding a technique and moving on can be a successful drill with no
+  solve. The report receives neither openings nor finds for practice.
+  The difficulty table shows how many finishes reported assistance.
+  Each time estimate uses a narrower sample of at least ten solves.
+- **Tables** shows release activity by platform over a rolling 168 hours.
+  The share uses starts and finishes across every build. Several events
+  can come from the same device.
+
+The totals cannot link a visit to a start or a start to a finish.
+A game can span two weeks, so the ratio of finishes to starts can
+exceed 100%. Use **Report tools** to copy all sections or check a query
+that failed. A failed read is distinct from a count of zero.
+
+To review the layout offline after `npm ci`, run
+`npx vite-node scripts/admin-preview.ts /tmp/sudokui-insights.html`
+with a new filename outside the site. The preview uses only test data.
+
 ## What you are connecting, in plain words
 
 - **The counts.** The app sends one short line when a game starts and one
