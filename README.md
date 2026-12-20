@@ -1,7 +1,12 @@
 <p align="center">
-  <a href="https://sudokui.app/p/..9347.1..24......57........4627......75.46......6914........75......89..9.1254..">
-    <img src="promo/brand/art/profile.png" width="100%" alt="sudokUI · Sudoku at your pace. Play the Easy 234 puzzle shown here.">
+  <a href="https://www.youtube.com/watch?v=qcFPhwcDyj0">
+    <img src="promo/brand/art/profile.png" width="100%" alt="sudokUI · Sudoku at your pace. Watch the full video on YouTube.">
   </a>
+</p>
+
+<p align="center">
+  <strong><a href="https://www.youtube.com/watch?v=qcFPhwcDyj0">▶&nbsp;Watch on YouTube</a></strong> &nbsp; · &nbsp;
+  <a href="https://sudokui.app/p/..9347.1..24......57........4627......75.46......6914........75......89..9.1254..">Play the S puzzle</a>
 </p>
 
 <p align="center">
