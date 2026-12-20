@@ -254,6 +254,8 @@ describe('the explanation names what the step removes or places (M21)', () => {
           'EMPTY_RECTANGLE',
           // its sentence ends on what goes, in words (the readability report's L2)
           'EXTENDED_RECTANGLE',
+          // Explicit plain-fish target and digit, before the fin-visibility check.
+          'FINNED_FRANKEN_SWORDFISH',
           'FULL_HOUSE',
           'HIDDEN_RECTANGLE',
           'HIDDEN_SINGLE',

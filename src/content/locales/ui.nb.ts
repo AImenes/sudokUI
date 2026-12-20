@@ -521,7 +521,7 @@ const ui: Dictionary = {
   "what the dial lights||the chart’s key: the bar under a level’s curve": "det skiven lyser opp",
   "your aim||the chart’s key: the line through every level": "siktet ditt",
   "{level}: most puzzles are rated {low} to {high}, half of them under {median}. The aim can be set from {from} to {to}": "{level}: de fleste oppgavene har vanskelighetsgrad fra {low} til {high}, halvparten under {median}. Du kan sikte fra {from} til {to}",
-  "HoDoKu sets the level from the hardest technique it uses and the total score. A {hard} puzzle can score less than a {medium} one.": "HoDoKu bestemmer nivået ut fra den vanskeligste teknikken det bruker, og den samlede poengsummen. En oppgave på nivået {hard} kan ha færre poeng enn en på nivået {medium}.",
+  "HoDoKu sets the level from the hardest technique it uses and the total score. A puzzle rated {hard} can score less than one rated {medium}.": "HoDoKu bestemmer nivået ut fra den vanskeligste teknikken det bruker, og den samlede poengsummen. En oppgave på nivået {hard} kan ha færre poeng enn en på nivået {medium}.",
   "Measured on {n} puzzles from sudokUI’s own generator": "Målt på {n} oppgaver fra sudokUIs egen generator",
   "Your own puzzle": "Din egen oppgave",
   "Type it in": "Skriv den inn",

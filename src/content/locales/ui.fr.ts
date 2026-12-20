@@ -518,7 +518,7 @@ const ui: Dictionary = {
   "what the dial lights||the chart’s key: the bar under a level’s curve": "ce que le cadran éclaire",
   "your aim||the chart’s key: the line through every level": "votre cible",
   "{level}: most puzzles are rated {low} to {high}, half of them under {median}. The aim can be set from {from} to {to}": "{level} : la plupart des grilles ont une difficulté de {low} à {high}, la moitié sous {median}. La cible peut aller de {from} à {to}",
-  "HoDoKu sets the level from the hardest technique it uses and the total score. A {hard} puzzle can score less than a {medium} one.": "HoDoKu détermine le niveau selon la technique la plus difficile qu’il utilise et le score total. Une grille de niveau {hard} peut avoir un score inférieur à celui d’une grille de niveau {medium}.",
+  "HoDoKu sets the level from the hardest technique it uses and the total score. A puzzle rated {hard} can score less than one rated {medium}.": "HoDoKu détermine le niveau selon la technique la plus difficile qu’il utilise et le score total. Une grille de niveau {hard} peut avoir un score inférieur à celui d’une grille de niveau {medium}.",
   "Measured on {n} puzzles from sudokUI’s own generator": "Mesuré sur {n} grilles du générateur de sudokUI",
   "Your own puzzle": "Votre propre grille",
   "Type it in": "Saisir",

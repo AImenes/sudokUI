@@ -135,7 +135,7 @@ export const AimChart = React.forwardRef<HTMLElement, { id: string; title: strin
       </div>
       <p className="new-note">
         {softHyphens(
-          t('HoDoKu sets the level from the hardest technique it uses and the total score. A {hard} puzzle can score less than a {medium} one.', {
+          t('HoDoKu sets the level from the hardest technique it uses and the total score. A puzzle rated {hard} can score less than one rated {medium}.', {
             hard: t.level('Hard'),
             medium: t.level('Medium')
           })

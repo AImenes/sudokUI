@@ -518,7 +518,7 @@ const ui: Dictionary = {
   "what the dial lights||the chart’s key: the bar under a level’s curve": "lo que ilumina el dial",
   "your aim||the chart’s key: the line through every level": "tu objetivo",
   "{level}: most puzzles are rated {low} to {high}, half of them under {median}. The aim can be set from {from} to {to}": "{level}: la mayoría de los sudokus tienen una dificultad de {low} a {high}, la mitad por debajo de {median}. Puedes apuntar de {from} a {to}",
-  "HoDoKu sets the level from the hardest technique it uses and the total score. A {hard} puzzle can score less than a {medium} one.": "HoDoKu fija el nivel según la técnica más difícil que utiliza y la puntuación total. Un sudoku de nivel {hard} puede tener menos puntos que uno de nivel {medium}.",
+  "HoDoKu sets the level from the hardest technique it uses and the total score. A puzzle rated {hard} can score less than one rated {medium}.": "HoDoKu fija el nivel según la técnica más difícil que utiliza y la puntuación total. Un sudoku de nivel {hard} puede tener menos puntos que uno de nivel {medium}.",
   "Measured on {n} puzzles from sudokUI’s own generator": "Medido con {n} sudokus del generador de sudokUI",
   "Your own puzzle": "Tu propio sudoku",
   "Type it in": "Escribirlo",
