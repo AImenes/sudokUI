@@ -1971,8 +1971,9 @@ export const useGame = create<GameStore>()(
           }
           return false;
         };
-        if (resumed()) return null;
+        // A resume is the latest request too, even if it skips the worker.
         const asked = stillAsked(get, still);
+        if (resumed()) return null;
         const v = await validatePuzzleOff(puzzle);
         // the givens typed on since, the entry left, or another game on
         if (!asked() || !get().custom || typed(get()) !== puzzle) return undefined;
@@ -3315,8 +3316,9 @@ export const useGame = create<GameStore>()(
           }
           return false;
         };
-        if (resumed()) return null;
+        // A resume is the latest request too, even if it skips the worker.
         const asked = stillAsked(get, still);
+        if (resumed()) return null;
         const v = await validatePuzzleOff(puzzle);
         if (!asked()) return undefined;
         if (!v.ok) return v.reason;

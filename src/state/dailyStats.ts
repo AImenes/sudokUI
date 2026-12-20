@@ -301,17 +301,19 @@ export const useDailyStats = create<DailyStatsState>()(
       // whose day is still to come (a copy of tomorrow's daily the page
       // held, a clock gone back) waits for its day, kept
       flushPending: async () => {
-        const auto = useSettings.getState().autoSendDaily;
         const today = localDateKey();
         for (const result of Object.values(get().pending)) {
-          // The player may have erased the queue while a previous send was in flight.
+          // Each send awaits a reply. By then another page may hold the
+          // play, the player may have erased the queue, or they may have
+          // switched off automatic sending. A tap is still their own ask.
+          if (!play.acts()) return;
           if (get().pending[String(result.no)] !== result) continue;
           // (one on its way from this page already is not sent twice)
           if (get().inFlight[String(result.no)]) continue;
           const door = adventOfNo(result.no);
           if (dayToCome(door ? doorDate(door.year, door.door) : dailyDate(result.no), today)) continue;
           const late = !!door && !doorCounts(door.year, door.door, today);
-          if ((result.auto && !auto) || late) set((s) => ({ pending: without(s.pending, String(result.no)) }));
+          if ((result.auto && !useSettings.getState().autoSendDaily) || late) set((s) => ({ pending: without(s.pending, String(result.no)) }));
           else await get().submit(result);
         }
       }

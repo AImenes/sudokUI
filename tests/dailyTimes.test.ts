@@ -306,6 +306,43 @@ describe('sending a daily time', () => {
     expect(posts().map((r) => r.body.no)).toEqual([todayNo]);
   });
 
+  it('rechecks automatic sending after each queued result, even if the previous request is still pending when switched off', async () => {
+    const base = { grid: '1'.repeat(81), seconds: 600, hints: 0, unassisted: true, auto: true };
+    useSettings.setState({ autoSendDaily: true });
+    useDailyStats.setState({ pending: {
+      [todayNo - 1]: { no: todayNo - 1, ...base },
+      [todayNo]: { no: todayNo, ...base }
+    } });
+    const sending = useDailyStats.getState().flushPending();
+    expect(posts().map((r) => r.body.no)).toEqual([todayNo - 1]);
+    useSettings.setState({ autoSendDaily: false });
+    await sending;
+    expect(posts().map((r) => r.body.no)).toEqual([todayNo - 1]);
+    expect(useDailyStats.getState().pending).toEqual({});
+  });
+
+  it('leaves the next queued result to the page that took over during the previous send', async () => {
+    const { play } = await import('../src/state/play');
+    const base = { grid: '1'.repeat(81), seconds: 600, hints: 0, unassisted: true };
+    useDailyStats.setState({ pending: {
+      [todayNo - 1]: { no: todayNo - 1, ...base },
+      [todayNo]: { no: todayNo, ...base }
+    } });
+    const role = play.role;
+    try {
+      const sending = useDailyStats.getState().flushPending();
+      play.role = 'view';
+      await sending;
+      expect(posts().map((r) => r.body.no)).toEqual([todayNo - 1]);
+      expect(useDailyStats.getState().pending[todayNo]).toEqual({ no: todayNo, ...base });
+    } finally {
+      play.role = role;
+    }
+    await useDailyStats.getState().flushPending();
+    expect(posts().map((r) => r.body.no)).toEqual([todayNo - 1, todayNo]);
+    expect(useDailyStats.getState().pending).toEqual({});
+  });
+
   it('sends nothing for a game that is no published daily', async () => {
     useSettings.setState({ autoSendDaily: true });
     useGame.getState().startGame(EASY, 196, 'Easy');

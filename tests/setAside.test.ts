@@ -117,6 +117,33 @@ describe('a link opened over a game under way', () => {
     expect(g().setAside).toBeNull();
   });
 
+  it('a challenge on the same board preserves candidate eliminations, help and the elapsed time', async () => {
+    g().startGame(EASY, 196, 'Easy');
+    g().toggleAutoCandidates();
+    g().setMode('center');
+    g().select([0], false);
+    g().input(5);
+    g().setMode('digit');
+    const excluded = g().cells[0].excluded;
+    expect(excluded).toBeGreaterThan(0);
+    useGame.setState({ elapsedBefore: 65_000, startedAt: Date.now() });
+    await open(`https://sudokui.app/p/${EASY}?vs=300`);
+    expect(g().info!.challenge).toBe(300);
+    expect(g().cells[0].excluded).toBe(excluded);
+    expect(g().autoCandidates).toBe(true);
+    expect(g().assisted).toBe(true);
+    expect(g().elapsedMs()).toBeGreaterThanOrEqual(65_000);
+  });
+
+  it('accepting a challenge after opening Steps cannot reset timing eligibility', async () => {
+    g().startGame(EASY, 196, 'Easy');
+    g().viewSolution();
+    expect(g().untimed).toBe(true);
+    await open(`https://sudokui.app/p/${EASY}?vs=300`);
+    expect(g().untimed).toBe(true);
+    expect(g().assisted).toBe(true);
+  });
+
   it('sets nothing aside when the game on the board is untouched or won', async () => {
     g().startGame(HARD, 1348, 'Hard');
     await open(`https://sudokui.app/p/${EASY}/`);
