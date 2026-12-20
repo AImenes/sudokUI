@@ -78,6 +78,28 @@ test.describe('a scrollbar that takes room, beside the board', () => {
     }
   });
 
+  for (const theme of ['christmas', 'night'] as const) {
+    test(`the ${theme} decoration adds no scrollbar to a short laptop`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 10, 12));
+      await page.addInitScript(welcomed);
+      await page.addInitScript(theme => {
+        localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { theme, themePicked: true, themeSeason: 2026 }, version: 3 }));
+      }, theme);
+      await page.goto(`/#p=${EASY}`);
+      await gameOnBoard(page, EASY);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      for (const width of [980, 1000, 1080]) {
+        await page.setViewportSize({ width, height: 800 });
+        const e = await edges(page);
+        expect(e.scrolls, JSON.stringify(e)).toBe(false);
+        expect(Math.abs(e.foot)).toBeLessThanOrEqual(1);
+        const footer = page.locator('.app-footer');
+        await expect(footer.locator('.dedication')).toBeInViewport({ ratio: 1 });
+        expect(await footer.evaluate(el => getComputedStyle(el, '::after').backgroundImage)).toContain('url(');
+      }
+    });
+  }
+
   test('in Norwegian, with another day’s daily’s note under the Assist box', async ({ page }) => {
     await page.setViewportSize({ width: 980, height: 880 });
     await page.addInitScript(welcomed);

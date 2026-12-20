@@ -10,7 +10,7 @@
  * a syllable, with a hyphen, and only where it is wider than the whole
  * line.
  *
- * Here, in a real browser, in English, Norwegian and Spanish: at 160 px no
+ * Here, in a real browser, in all five languages: at 160 px no
  * heading of any page in the sitemap, nor of the app's dialogs, breaks a
  * word anywhere but at a hyphen; a word that fits a line of its own is
  * whole, there and on a 320 px phone; a wider screen never splits one; and
@@ -136,7 +136,7 @@ test.describe('the pages, at 160 px', () => {
     });
   }
 
-  test('a heading’s size steps down with the screen: 20, 18 and 17 px here for the 32, 21 and 18 px of a phone', async ({ page }) => {
+  test('heading sizes step down from a 360 px phone to 320 px and again at double zoom', async ({ page }) => {
     await page.goto('/learn/intuition/', { waitUntil: 'domcontentloaded' });
     const sizes = () => page.evaluate(() => ['h1', 'h2', 'h3'].map((h) => parseFloat(getComputedStyle(document.querySelector(h)!).fontSize)));
     expect(await sizes()).toEqual([20, 18, 17]);
@@ -146,7 +146,7 @@ test.describe('the pages, at 160 px', () => {
     expect(at320[1]).toBeCloseTo(20.8, 1);
     expect(at320[2]).toBeCloseTo(17.92, 1);
     await page.setViewportSize({ width: 360, height: 640 });
-    expect(await sizes()).toEqual([32, 21, 18]);
+    expect(await sizes()).toEqual([29, 22, 18]);
   });
 });
 
@@ -169,7 +169,7 @@ test.describe('the pages, between 160 and 320 px and on a phone', () => {
     expect(found).toEqual([]);
   });
 
-  test('from 360 px no word of a heading is split, whatever its length: the soft hyphens are off (a 32 px h1: from 480 px)', async ({ page }) => {
+  test('from 360 px no word of a heading is split, whatever its length: the soft hyphens are off (h1 from 480 px)', async ({ page }) => {
     const found: string[] = [];
     for (const url of LONG) {
       await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -301,7 +301,7 @@ test.describe('the app’s dialogs on a zoomed phone, drawn', () => {
     expect(await title.evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)))).toBe(3);
   });
 
-  test('Settings in Norwegian: "Innstillinger" stands beside the close button, whole or broken after a soft hyphen, and the dialog is named by the plain word', async ({ page }) => {
+  test('Settings in Norwegian keeps the title above Language and Done, with its plain accessible name', async ({ page }) => {
     await game(page, 'nb');
     await page.locator('.topbar-right .icon-btn:not(.theme-btn)').nth(2).click();
     const dialog = page.getByRole('dialog', { name: 'Innstillinger', exact: true });
@@ -309,11 +309,18 @@ test.describe('the app’s dialogs on a zoomed phone, drawn', () => {
     const title = dialog.locator('.modal-head h3');
     expect(await title.evaluate((h) => h.innerHTML)).toBe('<span class="lw">Inn\u00ADstil\u00ADlin\u00ADger</span>');
     const drawn = await breaksOf(page, '.modal .modal-head h3');
-    // (wider than its 88 px in a wide typeface, not in a narrow one)
-    expect(drawn.lines).toBeLessThanOrEqual(2);
-    for (const start of drawn.starts) expect(start).toMatch(/^\u00AD/);
-    const edges = await title.evaluate((h) => ({ right: h.getBoundingClientRect().right, close: h.parentElement!.querySelector('.close-btn')!.getBoundingClientRect().left }));
-    expect(edges.right).toBeLessThanOrEqual(edges.close + 0.5);
+    expect(drawn.lines).toBe(1);
+    const edges = await title.evaluate((h) => {
+      const head = h.parentElement!;
+      const language = head.querySelector('.pref-language select')!.getBoundingClientRect();
+      const done = head.querySelector('.pref-done')!.getBoundingClientRect();
+      return { bottom: h.getBoundingClientRect().bottom, language: language.toJSON(), done: done.toJSON() };
+    });
+    expect(edges.bottom).toBeLessThanOrEqual(Math.min(edges.language.top, edges.done.top));
+    expect(edges.language.right).toBeLessThanOrEqual(edges.done.left);
+    expect(edges.done.top).toBeCloseTo(edges.language.top, 0);
+    expect(edges.done.right).toBeLessThanOrEqual(ZOOMED.width);
+    expect(Math.min(edges.language.height, edges.done.height)).toBeGreaterThanOrEqual(44);
     const seen = await look(page, APP_HEADINGS);
     expect(wrong(seen, 'Settings')).toEqual([]);
   });

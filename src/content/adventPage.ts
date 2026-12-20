@@ -85,7 +85,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     how: [
       'A door opens on its day, at midnight by your own clock, and stays open until 31 December, so a day you missed can be caught up. A door whose day has not come is locked: no link or address opens it early.',
       'Behind door 1 is a puzzle rated about 100 on HoDoKu’s scale, behind door 24 one rated about {top}, and the ratings climb across the month. Doors 1 to {easy} are Easy: singles only. Doors {medium} to 24 also take locked candidates, pairs or triples. Every door shows its level and rating, so you know what is coming.',
-      'Solve a door without anything from the Assist box, such as hints, checks or automatic candidates, and you can send your time from the win screen and see where it stands among everyone’s, on the door’s day and up to a week late.',
+      'If you solve a door without using Assist, you can send your time from the win screen on the day it opens or up to a week later. The results show how many times were submitted for unassisted solves of that door. After 10 submissions, a rounded typical time appears too.',
       'From 1 January the calendar is closed. A door you have started stays in the app, and you can finish it.'
     ],
     play: 'Open sudokUI',
@@ -117,7 +117,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     how: [
       'En luke åpner på dagen sin, ved midnatt etter din egen klokke, og står åpen til 31. desember, så en dag du gikk glipp av, kan tas igjen. En luke som ikke har fått dagen sin ennå, er låst: ingen lenke eller adresse åpner den før tiden.',
       'Bak luke 1 er en oppgave med HoDoKu-vanskelighetsgrad rundt 100, bak luke 24 en med rundt {top}, og vanskelighetsgraden stiger utover måneden. Luke 1 til {easy} er Lett: bare singler. Luke {medium} til 24 trenger også låste kandidater, par eller tripler. Hver luke viser nivået og vanskelighetsgraden sin, så du vet hva som kommer.',
-      'Løser du en luke uten noe fra Hjelp-boksen, som hint, sjekk eller autokandidater, kan du sende inn tiden din fra seiersskjermen og se hvor den står blant alles, på lukens dag og opptil en uke etter.',
+      'Løser du oppgaven uten å bruke Hjelp, kan du sende inn tiden fra seiersskjermen den dagen luken åpner eller opptil en uke senere. Resultatene viser antall innsendte tider uten hjelp for denne luken. Etter 10 innsendte tider vises også en avrundet, typisk tid.',
       'Fra 1. januar er kalenderen stengt. En luke du har begynt på, blir værende i appen, og du kan fullføre den.'
     ],
     play: 'Åpne sudokUI',
@@ -149,7 +149,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     how: [
       'Una casilla se abre en su día, a medianoche según tu propio reloj, y sigue abierta hasta el 31 de diciembre, así que puedes recuperar un día que te hayas saltado. Una casilla cuyo día no ha llegado está bloqueada: ningún enlace ni dirección la abre antes de tiempo.',
       'En la casilla 1 hay un sudoku con una dificultad HoDoKu de unos 100, y en la casilla 24 uno de unos {top}; la dificultad sube a lo largo del mes. Las casillas 1 a {easy} son de nivel Fácil: solo únicos. Las casillas {medium} a 24 piden además candidatos bloqueados, parejas o ternas. Cada casilla muestra su nivel y su dificultad, así que sabes lo que viene.',
-      'Si resuelves una casilla sin usar nada del cuadro Ayuda, como las pistas, las revisiones o los candidatos automáticos, puedes enviar tu tiempo desde la pantalla de victoria y ver qué lugar ocupa entre los de todos, el día de su casilla y hasta una semana después.',
+      'Si resuelves el sudoku sin usar las opciones de Ayuda, puedes enviar tu tiempo desde la pantalla de victoria el día en que se abre la casilla o hasta una semana después. Los resultados muestran cuántos tiempos se han recibido de quienes resolvieron esa casilla sin ayuda. A partir de 10 envíos aparece también un tiempo típico redondeado.',
       'A partir del 1 de enero el calendario está cerrado. Una casilla que hayas empezado se queda en la app, y puedes terminarla.'
     ],
     play: 'Abre sudokUI',
@@ -181,7 +181,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     how: [
       'Ein Türchen öffnet sich an seinem Tag, um Mitternacht nach deiner eigenen Uhr, und bleibt bis zum 31. Dezember offen, sodass du einen verpassten Tag nachholen kannst. Ein Türchen, dessen Tag noch nicht gekommen ist, ist gesperrt: Kein Link und keine Adresse öffnet es früher.',
       'Hinter Türchen 1 steckt ein Sudoku mit einer HoDoKu-Bewertung von etwa 100, hinter Türchen 24 eines mit etwa {top}, und die Bewertungen steigen im Lauf des Monats. Die Türchen 1 bis {easy} haben die Stufe Leicht: nur Singles. Bei den Türchen {medium} bis 24 kommen Locked Candidates, Paare oder Dreier dazu. Jedes Türchen zeigt seine Stufe und Bewertung, damit du weißt, was kommt.',
-      'Löst du ein Türchen ohne etwas aus den Hilfen, etwa Hinweise, Prüfen oder Auto-Kandidaten, kannst du deine Zeit auf dem Siegesbildschirm einsenden und sehen, wo sie unter den Zeiten aller steht, am Tag des Türchens und bis zu einer Woche danach.',
+      'Löst du das Sudoku ohne Hilfen, kannst du deine Zeit auf dem Siegesbildschirm senden, sobald sich das Türchen öffnet und bis zu einer Woche danach. Du siehst, wie viele Zeiten für Lösungen ohne Hilfe zu diesem Türchen eingegangen sind. Ab 10 Einsendungen erscheint auch eine gerundete typische Zeit.',
       'Ab dem 1. Januar ist der Kalender geschlossen. Ein Türchen, das du angefangen hast, bleibt in der App, und du kannst es zu Ende spielen.'
     ],
     play: 'sudokUI öffnen',
@@ -213,7 +213,7 @@ export const ADVENT_PAGE: Record<Lang, AdventPageCopy> = {
     how: [
       'Une porte s’ouvre le jour venu, à minuit selon votre propre horloge, et reste ouverte jusqu’au 31 décembre : vous pouvez donc rattraper un jour manqué. Une porte dont le jour n’est pas encore venu est verrouillée : aucun lien ni aucune adresse ne l’ouvre avant l’heure.',
       'Derrière la porte 1 se trouve une grille d’une difficulté HoDoKu d’environ 100, derrière la porte 24 une grille d’environ {top}, et les difficultés montent au fil du mois. Les portes 1 à {easy} sont de niveau Facile : uniquement des singletons. Les portes {medium} à 24 demandent aussi des candidats verrouillés, des paires ou des triplets. Chaque porte affiche son niveau et sa difficulté : vous savez ce qui vous attend.',
-      'Résolvez la grille d’une porte sans rien utiliser des Aides, comme les indices, les vérifications ou les candidats automatiques, et vous pourrez envoyer votre temps depuis l’écran de victoire et voir où il se situe parmi ceux de tous les joueurs, le jour de la porte et jusqu’à une semaine plus tard.',
+      'Si vous résolvez la grille sans utiliser les Aides, vous pouvez envoyer votre temps depuis l’écran de victoire le jour de l’ouverture de la porte ou jusqu’à une semaine plus tard. Les résultats indiquent le nombre de temps reçus pour cette grille résolue sans aide. Un temps habituel arrondi s’affiche aussi dès 10 envois.',
       'À partir du 1er janvier, le calendrier est fermé. Une grille que vous avez commencée reste dans l’app, et vous pouvez la terminer.'
     ],
     play: 'Ouvrir sudokUI',

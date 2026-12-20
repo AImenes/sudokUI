@@ -295,7 +295,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogTitleVs: 'Solved in {time}. Can you beat it?',
     description: '{a} {level} sudoku with a HoDoKu rating of {score}{techs}. Play it free on sudokUI, with hints that explain every step.',
     descriptionNoScore: '{a} {level} sudoku{techs}. Play it free on sudokUI, with hints that explain every step.',
-    descriptionUnknown: 'A sudoku shared from sudokUI. Play it free, with hints that explain every step.',
+    descriptionUnknown: 'A sudoku shared from sudokUI{techs}. Play it free, with hints that explain every step.',
     titleDaily: 'Daily #{no}: {level} sudoku, HoDoKu rating {score} | sudokUI',
     ogTitleDaily: 'sudokUI Daily #{no}, {date}: can you solve it?',
     ogTitleDailyVs: 'Daily #{no}: solved in {time}. Can you beat it?',
@@ -330,7 +330,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogTitleVs: 'Løst på {time}. Klarer du å slå det?',
     description: '{a} sudoku på nivået {level} med HoDoKu-vanskelighetsgrad {score}{techs}. Spill den gratis i sudokUI, med hint som forklarer hvert steg.',
     descriptionNoScore: '{a} sudoku på nivået {level}{techs}. Spill den gratis i sudokUI, med hint som forklarer hvert steg.',
-    descriptionUnknown: 'En sudoku delt fra sudokUI. Spill den gratis, med hint som forklarer hvert steg.',
+    descriptionUnknown: 'En sudoku delt fra sudokUI{techs}. Spill den gratis, med hint som forklarer hvert steg.',
     titleDaily: 'Dagens sudoku #{no}: nivået {level}, HoDoKu-vanskelighetsgrad {score} | sudokUI',
     ogTitleDaily: 'Dagens sudoku #{no}, {date}: klarer du den?',
     ogTitleDailyVs: 'Dagens sudoku #{no}: løst på {time}. Klarer du å slå det?',
@@ -365,7 +365,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogTitleVs: 'Resuelto en {time}. ¿Puedes superarlo?',
     description: '{a} sudoku de nivel {level} con dificultad HoDoKu {score}{techs}. Juégalo gratis en sudokUI, con pistas que explican cada paso.',
     descriptionNoScore: '{a} sudoku de nivel {level}{techs}. Juégalo gratis en sudokUI, con pistas que explican cada paso.',
-    descriptionUnknown: 'Un sudoku compartido desde sudokUI. Juégalo gratis, con pistas que explican cada paso.',
+    descriptionUnknown: 'Un sudoku compartido desde sudokUI{techs}. Juégalo gratis, con pistas que explican cada paso.',
     titleDaily: 'Sudoku del día n.º {no}: nivel {level}, dificultad HoDoKu {score} | sudokUI',
     ogTitleDaily: 'Sudoku del día n.º {no}, {date}: ¿puedes resolverlo?',
     ogTitleDailyVs: 'Sudoku del día n.º {no}: resuelto en {time}. ¿Puedes superarlo?',
@@ -400,7 +400,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogTitleVs: 'Lösungszeit: {time}. Schaffst du es schneller?',
     description: '{a} Sudoku der Stufe {level} mit HoDoKu-Bewertung {score}{techs}. Spiele es kostenlos auf sudokUI, mit Hinweisen, die jeden Schritt erklären.',
     descriptionNoScore: '{a} Sudoku der Stufe {level}{techs}. Spiele es kostenlos auf sudokUI, mit Hinweisen, die jeden Schritt erklären.',
-    descriptionUnknown: 'Ein mit sudokUI geteiltes Sudoku. Spiele es kostenlos, mit Hinweisen, die jeden Schritt erklären.',
+    descriptionUnknown: 'Ein mit sudokUI geteiltes Sudoku{techs}. Spiele es kostenlos, mit Hinweisen, die jeden Schritt erklären.',
     titleDaily: 'Sudoku des Tages Nr. {no}: Stufe {level}, HoDoKu-Bewertung {score} | sudokUI',
     ogTitleDaily: 'Sudoku des Tages Nr. {no} von sudokUI, {date}: Kannst du es lösen?',
     ogTitleDailyVs: 'Sudoku des Tages Nr. {no}: Lösungszeit {time}. Schaffst du es schneller?',
@@ -435,7 +435,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogTitleVs: 'Résolue en {time}. Ferez-vous mieux ?',
     description: '{a} grille de niveau {level}, difficulté HoDoKu {score}{techs}. Jouez gratuitement sur sudokUI, avec des indices expliquant chaque étape.',
     descriptionNoScore: '{a} grille de niveau {level}{techs}. Jouez gratuitement sur sudokUI, avec des indices expliquant chaque étape.',
-    descriptionUnknown: 'Une grille partagée depuis sudokUI. Jouez gratuitement, avec des indices expliquant chaque étape.',
+    descriptionUnknown: 'Une grille partagée depuis sudokUI{techs}. Jouez gratuitement, avec des indices expliquant chaque étape.',
     titleDaily: 'Grille du jour n° {no} : niveau {level}, difficulté HoDoKu {score} | sudokUI',
     ogTitleDaily: 'Grille du jour sudokUI n° {no}, {date} : saurez-vous la résoudre ?',
     ogTitleDailyVs: 'Grille du jour n° {no} : résolue en {time}. Ferez-vous mieux ?',
@@ -559,7 +559,7 @@ export function shareCopy(p: ShareParams) {
     ? fill(c.descriptionDaily, vars)
     : p.level
       ? fill(p.score ? c.description : c.descriptionNoScore, vars)
-      : c.descriptionUnknown;
+      : fill(c.descriptionUnknown, vars);
   const headline = daily ? fill(c.ogTitleDaily, vars) : p.level ? fill(c.ogTitle, vars) : c.ogTitleUnknown;
   const time = p.vs ? clockOf(p.vs) : '';
   return {

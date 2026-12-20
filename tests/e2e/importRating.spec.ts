@@ -670,15 +670,17 @@ for (const { name, use, how } of DOUBLES) {
       await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
     });
 
-    test('on Reveal rating, in a browser that hands a click on the tick’s words on uncounted, turns nothing and saves nothing; the words pressed when meant turn the tick', async ({ page }) => {
-      await handOnUncounted(page);
-      const { lines } = await watchApi(page);
-      const downloads = watchDownloads(page);
-      const clicks = await watchClicks(page);
-      const cdp = await page.context().newCDPSession(page);
-      for (const lang of ['en', 'nb', 'es'] as const) {
-        // the second press where the first was (at 1280 px in English and
-        // Spanish, the tick's words come there, as on the CI runner); and
+    // Keep the two presses and the deliberate follow-up in one browser.
+    // Isolate each language so six full navigations and their settle times
+    // don't share one 30-second test budget on a busy runner.
+    for (const lang of ['en', 'nb', 'es'] as const) {
+      test(`${lang}: on Reveal rating, in a browser that hands a click on the tick’s words on uncounted, turns nothing and saves nothing; the words pressed when meant turn the tick`, async ({ page }) => {
+        await handOnUncounted(page);
+        const { lines } = await watchApi(page);
+        const downloads = watchDownloads(page);
+        const clicks = await watchClicks(page);
+        const cdp = await page.context().newCDPSession(page);
+        // the second press where the first was, whatever now sits there, and
         // one that lands on the tick's words wherever the stack puts them,
         // as a second tap a little off the first does on a phone, made
         // 150 ms after the first however late the page gets to it
@@ -709,17 +711,17 @@ for (const { name, use, how } of DOUBLES) {
             expect(second.made - reveal.made, lang).toBeLessThan(SETTLE_MS);
           }
         }
-      }
-      // a press of its own on the words, handed on uncounted, turns the tick, and back
-      const words = dialog(page, 'es').locator('.import-site span');
-      for (const on of [false, true]) {
-        if (how === 'tap') await words.tap();
-        else await words.click();
-        await expect(tick(page, 'es')).toBeChecked({ checked: on });
-      }
-      expect(await page.evaluate(() => (window as any).__uncounted)).toBeGreaterThanOrEqual(2);
-      expect(lines.filter((l) => l.event === 'shared')).toEqual([]);
-    });
+        // a press of its own on the words, handed on uncounted, turns the tick, and back
+        const words = dialog(page, lang).locator('.import-site span');
+        for (const on of [false, true]) {
+          if (how === 'tap') await words.tap();
+          else await words.click();
+          await expect(tick(page, lang)).toBeChecked({ checked: on });
+        }
+        expect(await page.evaluate(() => (window as any).__uncounted)).toBeGreaterThanOrEqual(2);
+        expect(lines.filter((l) => l.event === 'shared')).toEqual([]);
+      });
+    }
 
     test('on the link saves one picture, counted once', async ({ page }) => {
       const { lines } = await watchApi(page);
@@ -740,13 +742,13 @@ for (const { name, use, how } of DOUBLES) {
   });
 }
 
-test('a double click on Reveal rating on a busy computer saves nothing and turns nothing: judged by when each click was made, not by when the page gets to it', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  const { lines } = await watchApi(page);
-  const downloads = watchDownloads(page);
-  const cdp = await page.context().newCDPSession(page);
-  const clicks = await watchClicks(page);
-  for (const lang of ['en', 'nb', 'es'] as const) {
+for (const lang of ['en', 'nb', 'es'] as const) {
+  test(`${lang}: the second press on a busy computer cannot save a rating when delivered late`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { lines } = await watchApi(page);
+    const downloads = watchDownloads(page);
+    const cdp = await page.context().newCDPSession(page);
+    const clicks = await watchClicks(page);
     await start(page, { lang });
     // busy: once the stack shows, the page's thread is held up for 700 ms
     // (as a slow phone's is by whatever it does next), and the second
@@ -757,12 +759,16 @@ test('a double click on Reveal rating on a busy computer saves nothing and turns
     await box(page, lang).fill(WAPO);
     await expect(revealButton(page, lang)).toBeVisible({ timeout: 15_000 });
     const r = (await revealButton(page, lang).boundingBox())!;
-    const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
     await clicks();
-    await page.mouse.click(x, y);
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
     // waited for in the page, at once (expect's polling backs off to half a second)
     await ready(page, lang).waitFor({ timeout: 15_000 });
     const made = await page.evaluate(() => performance.timeOrigin + (window as any).__clicks[0].made + 150);
+    // The dial now takes the old centre of Reveal. Aim the delayed click
+    // at the active export link, so a broken guard really would save a PNG.
+    // The double-press tests above also check the exact original point.
+    const link = (await saveLink(page, lang).boundingBox())!;
+    const [x, y] = [link.x + link.width / 2, link.y + link.height / 2];
     const held = page.evaluate((ms) => {
       const t = performance.now();
       while (performance.now() - t < ms);
@@ -779,12 +785,12 @@ test('a double click on Reveal rating on a busy computer saves nothing and turns
     expect(second.taken - reveal.made, lang).toBeGreaterThan(SETTLE_MS);
     await expect(tick(page, lang), `${lang}, busy`).toBeChecked();
     expect(downloads, `${lang}, busy`).toEqual([]);
-  }
-  expect(lines.filter((l) => l.event === 'shared')).toEqual([]);
-  // and a click of its own then saves
-  await Promise.all([page.waitForEvent('download'), saveLink(page, 'es').click()]);
-  await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
-});
+    expect(lines.filter((l) => l.event === 'shared')).toEqual([]);
+    // and a click of its own then saves
+    await Promise.all([page.waitForEvent('download'), saveLink(page, lang).click()]);
+    await expect.poll(() => lines.filter((l) => l.event === 'shared').length).toBe(1);
+  });
+}
 
 test('a slow double click on Reveal rating, one the player\'s system still counts as one, saves nothing and turns nothing', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });

@@ -65,7 +65,7 @@ const L = {
     label: 'Tekst eller lenke',
     chips: ['81 tegn', 'Rutenett med kandidater', 'sudokUI-lenke', 'Lenke fra en annen side'],
     line: 'Punktum eller nuller for tomme ruter. Et rutenett har med kandidatene sine',
-    placeholder: "Lim inn en oppgave for å sjekke nivået, lagre en PNG eller spille.",
+    placeholder: "Lim inn en oppgave for å se vanskelighetsgraden, lagre et PNG-bilde eller spille.",
     pasteHere: 'Utklippstavlen ga ingenting. Lim inn her',
     pasteInBox: 'Utklippstavlen ga ingenting. Lim inn i feltet',
     board: 'Brettet denne teksten gir',
@@ -941,6 +941,7 @@ for (const { width, height } of SCREENS) {
 for (const { width, height } of [
   { width: 320, height: 568 },
   { width: 360, height: 560 },
+  { width: 360, height: 640 }, // above the compact breakpoint, with a two-line Norwegian title
   { width: 375, height: 548 }
 ]) {
   for (const lang of ['en', 'nb', 'es'] as const) {

@@ -451,7 +451,6 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
  .rated-level{width:100%;text-align:center;font-size:clamp(20px,6.5vw,28px)}
  .rated-more,.rated-actions{gap:6px 10px;justify-content:space-between;font-size:14px}
  .rated-play,.rated-reveal{flex:1 1 auto;padding-inline:10px}
- .rated-site{margin-left:auto}
  .rated-actions{border-top:1px solid var(--line);padding-top:2px}
 }
 @media(max-width:359px){
@@ -465,12 +464,12 @@ main>.lead{font-size:16px;color:var(--muted);line-height:1.5;margin-bottom:14px}
  #rate-result:not([hidden]){gap:8px 12px}
 }
 @media(max-width:279px){
+ #how-it-works{font-size:clamp(18px,9vw,24px)}
  #rate-result:not([hidden]){grid-template-columns:minmax(0,1fr)}
  #rate-result:has(.rated-gauge){padding-inline:0;border:0;box-shadow:none;background:transparent}
  #rate-result:has(.rated-gauge) .hub{fill:var(--bg)}
  .rate-formats .whole{white-space:normal}
  .rated-reveal,.rated-play,#rate .cta{padding-inline:5px}
- .rated-site{margin-left:0}
 }
 `.trim();
 
@@ -901,6 +900,8 @@ function techniquePage(lang: Lang, tech: Tech, prev?: Tech, next?: Tech): Page {
   const status = techStatus(tech);
   const url = techUrl(tech, lang);
   const level = lt.level(info.level);
+  const price = hodokuPrice(tech);
+  const score = price ?? info.score;
   const freq = lt.frequency(tech);
   const siblings = ALL_TECHS.filter((t) => TECHS[t].category === info.category && t !== tech);
   const title = fitTitle(lt.s('{name}: sudoku technique explained', { name }), lt.s('{name} in sudoku', { name }), name);
@@ -910,13 +911,13 @@ function techniquePage(lang: Lang, tech: Tech, prev?: Tech, next?: Tech): Page {
     lt.s('How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.', {
       name,
       level,
-      score: info.score
+      score
     })
   );
   const kin = lt.kinLine(tech);
 
   const body = `      <h1>${esc(lt.s('{name} in sudoku', { name }))}</h1>
-${kin ? `      <p class="kin">${esc(kin)} · <a href="${at(lang, INTUITION_URL)}">${esc(lt.s('how it fits'))}</a></p>\n` : ''}      <p class="meta"><span class="badge">${esc(level)}</span> · <a href="${at(lang, RATING_URL)}#scores">${esc(lt.s('rating cost {score}', { score: info.score }))}</a> · <a href="${categoryAnchor(info.category, lang)}">${esc(lt.category(info.category))}</a>${
+${kin ? `      <p class="kin">${esc(kin)} · <a href="${at(lang, INTUITION_URL)}">${esc(lt.s('how it fits'))}</a></p>\n` : ''}      <p class="meta"><span class="badge">${esc(level)}</span> · <a href="${price === null ? '#sudokui-score' : at(lang, RATING_URL) + '#scores'}">${price === null ? 'sudokUI · ' : ''}${esc(lt.s('rating cost {score}', { score }))}</a> · <a href="${categoryAnchor(info.category, lang)}">${esc(lt.category(info.category))}</a>${
         aka.length ? ` · ${esc(lt.s('also called {list}', { list: aka.join(', ') }))}` : ''
       }</p>
       <p class="lead">${linked(lt, doc.what)}</p>
@@ -935,7 +936,7 @@ ${workedExample(lt, tech)}      <div class="card">
         <p><a class="cta" href="${app(lang, `#practice=${tech}`)}">${esc(lt.s('Practice {name}', { name }))}</a><a class="cta ghost" href="${app(lang, `#learn=${tech}`)}">${esc(lt.s("Open in the app's guide"))}</a></p>`
         }
       </div>
-      <h2>${esc(lt.s(enginesOf(tech) === 'both' ? "In a puzzle's HoDoKu rating" : "In sudokUI's engine"))}</h2>
+      <h2${price === null ? ' id="sudokui-score"' : ''}>${esc(lt.s(price === null ? "In sudokUI's engine" : "In a puzzle's HoDoKu rating"))}</h2>
       <p>${esc(ratingLine(lt, tech, name, level))}${
         freq ? ` ${esc(lt.s('It is needed in {freq} that sudokUI generates.', { freq }))}` : ''
       } <a href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a>.</p>
@@ -1074,8 +1075,11 @@ function glossaryPage(lang: Lang): Page {
     'Plain-English definitions of sudoku solving terms: candidates, strong and weak links, conjugate pairs, almost locked sets, fins, deadly patterns and more.'
   );
   const known = new Set(GLOSSARY.map((e) => e.id));
+  // Keep existing deep links. Fish and Uniqueness each name a group
+  // and a term. A definition link must land on the term itself.
+  const groupId = (slug: string) => known.has(slug) ? `group-${slug}` : slug;
   const sections = GLOSSARY_GROUPS.map(
-    (group) => `      <h2 id="${slugify(group)}">${esc(lt.loc.glossaryGroups[group] ?? group)}</h2>
+    (group) => `      <h2 id="${groupId(slugify(group))}">${esc(lt.loc.glossaryGroups[group] ?? group)}</h2>
       <dl>
 ${GLOSSARY.filter((e) => e.group === group)
   .map((e) => {
@@ -1168,7 +1172,7 @@ function ratingPage(lang: Lang, rateScript: string): Page {
 ${techs
   .map(
     (t) =>
-      `        <tr><td><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a></td><td>${esc(lt.level(TECHS[t].level))}</td><td class="n">${TECHS[t].score}</td><td>${esc(lt.frequency(t) ?? '')}</td></tr>`
+      `        <tr><td><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a></td><td>${esc(lt.level(TECHS[t].level))}</td><td class="n">${hodokuPrice(t) ?? '&mdash;'}</td><td>${esc(lt.frequency(t) ?? '')}</td></tr>`
   )
   .join('\n')}`
     )
@@ -1193,7 +1197,7 @@ ${bands}
       </table>
       </div>
       <h2 id="scores">${esc(lt.s('Score of every technique'))}</h2>
-      <p>${esc(lt.s("The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).", { sample: lt.num(FREQUENCY.sample) }))}</p>
+      <p>${esc(lt.s("HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.", { sample: lt.num(FREQUENCY.sample) }))}</p>
       <div class="table-scroll" role="region" aria-label="${esc(lt.s('Score of every technique'))}">
       <table>
         <tr><th>${esc(lt.s('Technique'))}</th><th>${esc(lt.s('Class'))}</th><th class="n">${esc(lt.s('Score'))}</th><th>${esc(lt.s('Needed in'))}</th></tr>
@@ -1415,7 +1419,8 @@ const WHY_TABS_STYLE = `
 .tabs a+a{border-left:1px solid var(--line)}
 .tabs a:hover{background:var(--soft)}
 .tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-.tabs a[aria-current]{background:#2f68bd;color:#fff}
+.tabs a[aria-current]{background:var(--ink);color:var(--paper)}
+.tabs a[aria-current]:focus-visible{outline-color:var(--paper)}
 @media (max-width:299.98px){.tabs{flex-direction:column}.tabs a{flex:0 0 auto}.tabs a+a{border-left:0;border-top:1px solid var(--line)}}
 `.trim();
 

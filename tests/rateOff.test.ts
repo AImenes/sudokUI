@@ -284,6 +284,33 @@ describe('every load rates in the worker, through the cache', () => {
     expect(g().info?.puzzle).toBe(d);
   });
 
+  it('a paste that resumes the current board cancels an older link still rating in the worker', async () => {
+    g().startGame(EASY, 196, 'Easy');
+    const w = later<Answer>();
+    worker.answer = () => w.promise;
+    const waiting = openAppLink({ puzzle: { cells: fresh(), share: true } }, 'tab');
+    expect(await g().importPuzzle(EASY)).toBeNull();
+    w.settle({ score: 4242, level: 'Hard' });
+    expect(await waiting).toEqual({ opened: false, dropped: true });
+    expect(g().info?.puzzle).toBe(EASY);
+  });
+
+  it('hides level and score in load notices for third-party links, app links, pencil-mark grids and typed puzzles', async () => {
+    useSettings.setState({ hideRating: true });
+    expect(await g().importPuzzle(fresh(), 'another site')).toBeNull();
+    expect(g().notice).toBe('Imported from another site');
+    expect(await openAppLink({ puzzle: { cells: fresh(), share: true } }, 'import')).toEqual({ opened: true });
+    expect(g().notice).toBe('Imported from a sudokUI link');
+    const values = [...fresh()].map(c => c === '.' ? 0 : Number(c));
+    expect(await g().importText({ values, given: values.map(Boolean), cands: values.map(() => 0) })).toBeNull();
+    expect(g().notice).toBe('Pencil-mark grid loaded. Its candidates are your centre marks');
+    const typed = fresh();
+    g().startCustomEntry();
+    useGame.setState((s) => ({ cells: s.cells.map((cell, i) => ({ ...cell, value: typed[i] === '.' ? 0 : Number(typed[i]) })) }));
+    expect(await g().finishCustomEntry()).toBeNull();
+    expect(g().notice).toBe('Puzzle checked. It has a unique solution');
+  });
+
   it('a rating worked out while the difficulty is hidden is neither counted nor shown by its working out', async () => {
     useSettings.setState({ hideRating: true });
     const rated = vi.fn(() => true);

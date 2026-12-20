@@ -909,7 +909,7 @@ const de: LearnLocale = {
         {
           "heading": "So funktioniert es",
           "paragraphs": [
-            "Für jeden Tag erscheint ein Sudoku, dasselbe Spielfeld für alle, ganz ohne Konto. Um Mitternacht deiner Ortszeit wird ein neues freigeschaltet. Wenn du fertig bist, kannst du deine Zeit einreichen und sehen, wie du im Vergleich zu allen anderen abschneidest, die es gespielt haben: wie viele es gelöst haben, den Median und den Anteil der Spieler, die langsamer waren als du."
+            "Um Mitternacht deiner Ortszeit öffnet sich ein neues Sudoku. Löst du es ohne Hilfe, kannst du deine Zeit senden. Die Ergebnisse zeigen, wie viele Zeiten für Lösungen ohne Hilfe eingegangen sind. Ab 10 Einsendungen erscheint auch eine gerundete typische Zeit. Sie wird nach jeweils 10 weiteren Einsendungen aktualisiert."
           ]
         },
         {
@@ -922,7 +922,7 @@ const de: LearnLocale = {
           "heading": "Ein faires Rennen",
           "paragraphs": [
             "Das Sudoku des Tages beginnt für alle mit ausgeschalteten Auto-Kandidaten. Löst du es ohne etwas aus dem Bereich Hilfen, etwa Hinweise, Prüfen oder Auto-Kandidaten, zählt das Ergebnis als ohne Hilfe gelöst.",
-            "Wenn du fertig bist, öffnet die Schaltfläche „Freunde herausfordern“ das Teilen-Menü deines Handys oder Tablets mit einer Nachricht, die deine Zeit und einen Link zum Sudoku des Tages enthält; auf einem Computer, oder wo es kein Teilen-Menü gibt, wird die Nachricht kopiert, damit du sie einfügen kannst."
+            "Wenn deine Zeit zählt, teilst du sie über „Freunde herausfordern“ zusammen mit einem Link zum Sudoku. Hat dein Gerät kein Teilen-Menü, kopiert die App die Nachricht. Wenn die Zeit nicht zählt, teilst du über „Sudoku teilen“ das Sudoku ohne Zeitangabe."
           ]
         }
       ],
@@ -980,14 +980,14 @@ const de: LearnLocale = {
     "/hodoku/": {
       "name": "HoDoKu",
       "title": "HoDoKu-kompatible Sudoku-Bewertung im Browser | sudokUI",
-      "description": "sudokUI gibt jedem Sudoku die eigene Bewertung von HoDoKu, aus einer Kopie seines Lösers, in jedem Browser: Handy, Tablet, Mac oder PC. Ohne Installation.",
+      "description": "Prüfe die Schwierigkeit eines Sudokus im Browser nach den Bewertungsregeln von HoDoKu. Nutze sudokUI auf Handy, Tablet, Mac oder PC, auch offline.",
       "h1": "HoDoKu-kompatible Bewertungen, in deinem Browser",
-      "lead": "sudokUI bewertet Sudokus genau so wie HoDoKu, ohne dass du etwas installieren musst. Es läuft in jedem Browser, auf Handy, Tablet oder Computer, und funktioniert auch offline weiter.",
+      "lead": "sudokUI bewertet Sudokus im Browser nach den Regeln von HoDoKu. Spiele auf dem Handy, Tablet oder Computer ohne Installation. Nach dem Laden funktioniert die App auch offline.",
       "sections": [
         {
           "heading": "Was HoDoKu ist",
           "paragraphs": [
-            "HoDoKu ist ein kostenloses Programm von Bernhard Hobiger zum Erzeugen, Lösen, Üben und Analysieren von Sudokus, geschrieben in Java und veröffentlicht unter der GPLv3. Sein Technikkatalog und seine Punkte wurden zu einer verbreiteten Referenz, um die Schwierigkeit von Sudokus zu bewerten. Die neueste Version, 2.2, stammt aus dem Jahr 2012."
+            "HoDoKu ist ein kostenloses Programm von Bernhard Hobiger zum Erzeugen, Lösen, Üben und Analysieren von Sudokus, geschrieben in Java und veröffentlicht unter der GPLv3. Sein Technikkatalog und seine Punkte wurden zu einer verbreiteten Referenz, um die Schwierigkeit von Sudokus zu bewerten. Bernhard Hobiger veröffentlichte Version 2.2 im Jahr 2012."
           ]
         },
         {
@@ -1009,7 +1009,7 @@ const de: LearnLocale = {
         {
           "heading": "Dasselbe Sudoku in beiden",
           "paragraphs": [
-            "Ein Sudoku, das als 81 Zeichen geschrieben ist, funktioniert in beiden Programmen und bekommt in beiden dieselbe Bewertung, solange es gleich herum geschrieben ist: HoDoKu sucht Feld für Feld, deshalb kann ein gedrehtes Sudoku oder eines mit vertauschten Ziffern anders bewertet werden, auch in HoDoKu. Füge es in sudokUI unter Importieren ein, um seine Bewertung, den Lösungsweg von sudokUI und jede Technik zu sehen, die in irgendeiner Position zur Verfügung steht."
+            "Zum Vergleich der Bewertungen füge dieselben 81 Zeichen in beide Programme ein. HoDoKu sucht Feld für Feld. Drehst du das Gitter oder vertauschst du Ziffern, kann sich die Bewertung ändern. Füge das Sudoku in sudokUI unter „Importieren“ ein und wähle „Bewertung zeigen“. Lade das Sudoku, um unter „Schritte“ den Lösungsweg oder unter „Analyse“ die aktuell möglichen Techniken zu sehen."
           ]
         }
       ],
@@ -2257,7 +2257,7 @@ const de: LearnLocale = {
     "Free sudoku difficulty checker: paste any puzzle to see its level, from Easy to Extreme, and its HoDoKu rating, and save the gauge as a picture.": "Prüfe kostenlos, wie schwer ein Sudoku ist: Füge es ein, sieh seine Stufe von Leicht bis Extrem und seine HoDoKu-Bewertung und speichere die Anzeige als Bild.",
     "Sudoku difficulty rating": "Sudoku-Schwierigkeit",
     "Sudoku difficulty checker": "Sudoku-Schwierigkeit prüfen",
-    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Sieh dir Stufe und HoDoKu-Wert an. Speichere die Anzeige oder spiele das Sudoku.",
+    "See the level and HoDoKu score. Save the gauge or play the puzzle.": "Sieh dir die Stufe und die HoDoKu-Bewertung an. Speichere die Anzeige oder spiele das Sudoku.",
     "Paste a puzzle or link": "Sudoku oder Link einfügen",
     "Input formats": "Formate",
     "Rate your own sudoku": "Bewerte dein eigenes Sudoku",
@@ -2278,7 +2278,7 @@ const de: LearnLocale = {
     "Total score": "Bewertung",
     "Typical techniques": "Typische Techniken",
     "Score of every technique": "Punkte jeder Technik",
-    "The cost added to a puzzle's HoDoKu rating each time the solver needs the technique, and how many of the puzzles sudokUI generates need it at least once (measured on {sample} puzzles).": "Die Punkte, die jedes Mal zur HoDoKu-Bewertung eines Sudokus hinzukommen, wenn der Löser die Technik braucht, und wie viele der Sudokus, die sudokUI erzeugt, sie mindestens einmal brauchen (gemessen an {sample} Sudokus).",
+    "HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.": "HoDoKu zählt diese Punkte bei jeder Anwendung einer Technik. Ein Strich bedeutet, dass HoDoKu die Technik bei der Bewertung standardmäßig auslässt. Die Häufigkeiten beruhen auf den Lösungswegen von sudokUI für {sample} erzeugte Sudokus.",
     "Technique": "Technik",
     "Class": "Stufe",
     "Score": "Punkte",

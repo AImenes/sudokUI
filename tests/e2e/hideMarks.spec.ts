@@ -361,6 +361,12 @@ for (const size of [
   test.describe(`the edit row at ${size.name}`, () => {
     test.use(size.use);
 
+    // Compare both rows on the smallest phones too. A new visitor’s
+    // automatic fold is tested independently in assistFit.spec.ts.
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('sudokui-assist-folded', '0'));
+    });
+
     test('is five equal buttons on one line, lined up with the rows of five, nothing clipped or overflowing, in every language', async ({ page }) => {
       for (const path of ['/', '/nb/', '/es/']) {
         await open(page, path);

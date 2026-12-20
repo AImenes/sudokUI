@@ -8,6 +8,7 @@
  * names a screen reader announces.
  */
 import { test, expect, Page, Locator } from '@playwright/test';
+import { HOME_LANGS, homePath } from '../../src/content/home';
 
 const WIDTHS = [320, 360, 390];
 
@@ -30,24 +31,30 @@ const tooWide = (page: Page, width: number) =>
     return `${de.scrollWidth} px wide at ${width}, widest: ${widest}`;
   }, width);
 
-test('every page in the sitemap fits a phone screen, with nothing to scroll sideways', async ({ page, request }) => {
-  test.setTimeout(240_000);
-  const sitemap = await (await request.get('/sitemap.xml')).text();
-  const urls = [...sitemap.matchAll(/<loc>https:\/\/sudokui\.app([^<]*)<\/loc>/g)].map((m) => m[1]);
-  // the home pages and every static page in three languages
-  expect(urls.length).toBeGreaterThan(250);
-  const wide: string[] = [];
-  for (const url of urls) {
-    await page.setViewportSize({ width: WIDTHS[0], height: 740 });
-    await page.goto(url);
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 740 });
-      const why = await tooWide(page, width);
-      if (why) wide.push(`${url}: ${why}`);
+// A separate run per language keeps each trace small and names the failing
+// language even when a runner reaches the timeout partway through the list.
+for (const lang of HOME_LANGS) {
+  test(`every page in the sitemap fits a phone screen, with nothing to scroll sideways (${lang})`, async ({ page, request }) => {
+    test.setTimeout(240_000);
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    const urls = [...sitemap.matchAll(/<loc>https:\/\/sudokui\.app([^<]*)<\/loc>/g)].map((m) => m[1]);
+    expect(urls.length).toBeGreaterThan(250);
+    // English has no prefix. Localised slugs can differ, as for Advent.
+    const pages = urls.filter(url => (HOME_LANGS.find(l => l !== 'en' && url.startsWith(homePath(l))) ?? 'en') === lang);
+    expect(pages).toHaveLength(urls.length / HOME_LANGS.length);
+    const wide: string[] = [];
+    for (const url of pages) {
+      await page.setViewportSize({ width: WIDTHS[0], height: 740 });
+      await page.goto(url);
+      for (const width of WIDTHS) {
+        if (width !== WIDTHS[0]) await page.setViewportSize({ width, height: 740 });
+        const why = await tooWide(page, width);
+        if (why) wide.push(`${url}: ${why}`);
+      }
     }
-  }
-  expect(wide).toEqual([]);
-});
+    expect(wide).toEqual([]);
+  });
+}
 
 test('a worked example’s legend wraps inside its column, each swatch beside its words', async ({ page }) => {
   // the longest legends: an X-Wing's cover columns, a WXYZ-Wing's lettered cells in Norwegian

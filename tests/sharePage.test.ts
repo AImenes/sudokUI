@@ -255,6 +255,13 @@ describe('the words of a share page', () => {
     expect(bare.title).toBe('A sudoku to solve | sudokUI');
     expect(bare.ogTitle).toBe('Can you solve this sudoku?');
     expect(bare.description).toBe('A sudoku shared from sudokUI. Play it free, with hints that explain every step.');
+    // A player hiding the difficulty can still explicitly name techniques.
+    for (const lang of HOME_LANGS) {
+      const named = shareCopy({ lang, puzzle: EASY, techs: ['X_WING'] });
+      expect(named.title).toBe(shareCopy({ lang, puzzle: EASY }).title);
+      expect(named.description).toContain(techName('X_WING', lang));
+      expect(named.description).not.toMatch(/HoDoKu|\{techs\}/);
+    }
     expect(bare.ogImage).toBe(ogCard('en'));
     expect(bare.ogImageAlt).toBe('A sudoku on sudokUI');
     // a score alone, with no band, is not quoted: the band gives it its meaning

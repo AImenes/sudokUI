@@ -1855,6 +1855,8 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   // a board that is solved, or was until an Undo, is the solution: its
   // position is not shared
   const solvedBoard = useGame((s) => s.won || s.solved);
+  const won = useGame((s) => s.won);
+  const hideDifficulty = useRatingHidden() && !won;
   const played = useDailyStats((s) => s.played);
   const dailyStats = useDailyStats((s) => s.stats);
   const submitted = useDailyStats((s) => s.submitted);
@@ -1915,8 +1917,8 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
       {
         lang: t.lang,
         puzzle: currentAsString(),
-        level: known?.level,
-        score: known?.score,
+        level: hideDifficulty ? undefined : known?.level,
+        score: hideDifficulty ? undefined : known?.score,
         techs: known && nameTechs ? shareTechs() : undefined,
         daily,
         advent
@@ -1949,7 +1951,7 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
   // the line under it names the site and, for a game it knows, the level
   // and the rating, held together by a no-break space so a narrow dialog
   // never parts them (the preview beside its tick and the PNG alike)
-  const footer = !known
+  const footer = !known || hideDifficulty
     ? 'sudokui.app'
     : daily
       ? t('sudokui.app · Daily #{no} · {level} {score}', { no: daily.no, level: t.level(known.level), score: known.score })

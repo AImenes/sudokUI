@@ -46,6 +46,21 @@
               url('./identity/paper-pair.svg') right top / auto 100% no-repeat;
 }
 
+/* On short laptops, use the space between the build and dedication.
+   A separate 64px row can make the whole game scroll by a few pixels. */
+@media (min-width: 861px) and (max-width: 1119.98px) and (min-height: 521px) and (max-height: 860px) {
+  :root:is([data-theme='christmas'], [data-theme='night']) .app-footer::after {
+    flex: 1 1 0;
+    height: 28px;
+  }
+  :root[data-theme='christmas'] .app-footer::after {
+    background: url('./identity/paper-star.svg') center / contain no-repeat;
+  }
+  :root:is([data-theme='christmas'], [data-theme='night']) .app-footer .dedication {
+    order: 1;
+  }
+}
+
 /* In the margins, leave room for the controls (300px), column gap (24px),
    scrollbar and padding. The height cap separates the moon from the cabin
    on wide, short windows. Backgrounds stay in place when the layout scrolls. */

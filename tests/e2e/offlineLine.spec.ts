@@ -150,6 +150,9 @@ test.describe('"ready to play offline" on a 320 x 568 phone', () => {
     await page.goto(`/#p=${EASY}`);
     const toast = page.locator('.toast');
     await expect(toast).toHaveText(LANGS.en.line, { timeout: 15_000 });
+    // A new 320px phone starts with only Hint visible in Assist.
+    const assist = page.getByRole('button', { name: 'Assist buttons' });
+    if (await assist.getAttribute('aria-expanded') === 'false') await assist.click();
     await page.getByRole('button', { name: 'Steps', exact: true }).click();
     const warning = page.getByRole('dialog', { name: 'View the solution?' });
     await expect(warning).toBeVisible();

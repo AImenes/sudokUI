@@ -64,7 +64,7 @@ test('a shared board and the normal New game list leave the S collection alone',
 
 for (const [width, height, lang, heading] of [
   [390, 844, 'en', 'sudokUI puzzles'], [320, 568, 'fr', 'Grilles sudokUI'], [568, 320, 'nb', 'sudokUI-oppgaver'],
-  [768, 1024, 'de', 'sudokUI-Rätsel'], [1366, 768, 'es', 'Sudokus de sudokUI']
+  [320, 568, 'de', 'sudokUI-Rätsel'], [768, 1024, 'de', 'sudokUI-Rätsel'], [1366, 768, 'es', 'Sudokus de sudokUI']
 ] as const) {
   test(`sudokUI puzzles fit at ${width}×${height} in ${lang} and respect hidden difficulty`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -87,6 +87,12 @@ for (const [width, height, lang, heading] of [
     expect(sizes).toEqual(Array(6).fill(true));
     await page.locator('.logo-level[data-level="Extreme"]').click();
     await expect(page.locator('.logo-order span')).toHaveCount(0);
+    if (width === 320) {
+      const gap = await page.locator('.logo-level[aria-expanded="true"]').evaluate(row =>
+        row.getBoundingClientRect().top - document.querySelector('.new-dialog .modal-head')!.getBoundingClientRect().bottom);
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThanOrEqual(8);
+    }
     const cells = page.locator('.logo-cell');
     await expect(cells).toHaveCount(25);
     expect(await cells.evaluateAll((tiles) => tiles.every((tile) => {

@@ -38,7 +38,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: "What's in it",
         paragraphs: [
-          'All the techniques human solvers use, found and rated the way HoDoKu does it (thanks to its author, Bernhard Hobiger). A learning path from your own games, a chain trainer, a daily puzzle and a guide to every technique. In English, Norwegian, Spanish, German and French.'
+          'Explore the technique guide, practise chains and play a daily puzzle. Your own games shape your learning path. Puzzle ratings follow the rules of HoDoKu, created by Bernhard Hobiger. Available in English, Norwegian, Spanish, German and French.'
         ]
       },
       {
@@ -74,7 +74,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Hva du får',
         paragraphs: [
-          'Alle teknikkene menneskelige løsere bruker, funnet og vurdert slik HoDoKu gjør det (takk til forfatteren, Bernhard Hobiger). En læringssti bygget på dine egne spill, en kjedetrener, dagens oppgave og en guide til hver teknikk. På engelsk, norsk, spansk, tysk og fransk.'
+          'Utforsk teknikkguiden, øv på kjeder og løs dagens oppgave. Spillene dine former læringsstien din. Vi beregner vanskelighetsgraden etter reglene i HoDoKu, laget av Bernhard Hobiger. Tilgjengelig på engelsk, norsk, spansk, tysk og fransk.'
         ]
       },
       {
@@ -110,7 +110,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Qué incluye',
         paragraphs: [
-          'Todas las técnicas que usan los resolutores humanos, encontradas y valoradas como lo hace HoDoKu (gracias a su autor, Bernhard Hobiger). Un camino de aprendizaje a partir de tus propias partidas, un entrenador de cadenas, un sudoku diario y una guía de cada técnica. En inglés, noruego, español, alemán y francés.'
+          'Explora la guía de técnicas, practica cadenas y resuelve el sudoku del día. Tus partidas definen tu ruta de aprendizaje. La dificultad se calcula según las reglas de HoDoKu, creado por Bernhard Hobiger. Disponible en inglés, noruego, español, alemán y francés.'
         ]
       },
       {
@@ -146,7 +146,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Was drin ist',
         paragraphs: [
-          'Alle Techniken, mit denen Menschen Sudokus lösen, gefunden und bewertet, wie HoDoKu es tut (danke an seinen Autor, Bernhard Hobiger). Ein Lernpfad aus deinen eigenen Spielen, ein Kettentrainer, ein Sudoku des Tages und eine Anleitung zu jeder Technik. Auf Englisch, Norwegisch, Spanisch, Deutsch und Französisch.'
+          'Entdecke den Technikleitfaden, übe Ketten und löse das Sudoku des Tages. Deine Spiele bestimmen deinen Lernpfad. Für die Bewertung gelten die Regeln von HoDoKu, dem Programm von Bernhard Hobiger. Verfügbar auf Englisch, Norwegisch, Spanisch, Deutsch und Französisch.'
         ]
       },
       {
@@ -182,7 +182,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Ce qu’on y trouve',
         paragraphs: [
-          'Toutes les techniques qu’utilisent les joueurs humains, trouvées et évaluées comme le fait HoDoKu (merci à son auteur, Bernhard Hobiger). Un parcours d’apprentissage tiré de vos propres parties, un entraîneur de chaînes, une grille du jour et un guide de chaque technique. En anglais, en norvégien, en espagnol, en allemand et en français.'
+          'Explorez le guide des techniques, entraînez-vous aux chaînes et résolvez la grille du jour. Vos parties orientent votre parcours d’apprentissage. La difficulté est calculée selon les règles de HoDoKu, créé par Bernhard Hobiger. Disponible en anglais, en norvégien, en espagnol, en allemand et en français.'
         ]
       },
       {

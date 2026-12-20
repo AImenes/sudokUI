@@ -640,7 +640,7 @@ function TechniqueList({
                   </span>
                   <span className={`level-badge level-${info.level.toLowerCase()}`}>{lt.level(info.level)}</span>
                   <span className="learn-score" title={scoreTitle(lt, tech)}>
-                    +{info.score}
+                    +{hodokuPrice(tech) ?? info.score}
                   </span>
                   <EngineChips tech={tech} />
                   <span className="learn-what">

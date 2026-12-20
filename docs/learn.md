@@ -66,11 +66,11 @@ scrolls into sight. On a phone zoomed to 150% or more (under 280 px) a
 tab is at most as wide as the row and its long word breaks at a syllable,
 the one place a tab's name takes two lines.
 
-The top does not move: both dialogs are 600 px wide at the most and 88%
-of the window high whatever they hold (`.modal.learn-dialog`), the
-switch stands at one place in both, the tabs' frame at one place on
-every page, and the guide's texts in Norwegian and Spanish arrive into
-the same boxes.
+Practice and Theory share one frame 88% of the window high
+(`.modal.learn-dialog`). It grows to 656 px wide in English and Norwegian
+and 736 px in French, Spanish and German. The switch stays in place when the
+player changes tabs or a translation arrives. The extra desktop width
+leaves room for the record and both engine labels beside a technique.
 
 ## Practice
 
@@ -96,15 +96,12 @@ A row, by the menu's measures (10 px over and under, 12 at the sides,
   under the name, is the name's alone);
 - one **line** under it, 13 px: how often puzzles need it, and the small
   "rare" tag where fewer than 1 in 100 do;
-- the player's **standing** with it, a tag at the end of the name's line
-  (the menu's tag: 11 px in a round edge): the finds, the player's own
-  and a hint's, with a quiet ✓ before them once the technique is learned
-  (`LEARNED_AT`). Where the row has the width (a window of 584 px or
-  more) the tag says "3 unaided · 1 hinted"; on a phone it is "3 · 1",
-  the words spoken to a screen reader and not seen. A technique never
-  met has no tag. Where the name's longest word and the tag have no room
-  side by side (a count of four figures on a 320 px phone) the tag goes
-  under the name;
+- the player's **standing**, centred alongside the name and frequency,
+  the engine labels and Practice. A ✓ marks a learned technique
+  (`LEARNED_AT`). At 584 px and above the tag reads “3 unaided · 1 hinted”.
+  On narrower screens it shows “3 · 1” with the full text available to
+  screen readers. Very long counts can move below the name. No tag
+  appears until the player has a record for this technique.
 - the **act** at the right, over both lines: the menu's quiet pill
   (Surprise me's), 32 px high in a target of 44 px, the same in every
   row, since the list has no single main act. Its green dot still says
@@ -161,8 +158,8 @@ Intuition, How to solve, Glossary and HoDoKu rating keep one rhythm:
 | Headings | 8 px over what they head. An idea, a family and a group of the glossary have the menu's heading (the label, in capitals, a row 32 px high); a section of prose has a heading in the name's size |
 | Prose | The name's size at the regular weight, 15 px on 24: the leads, the guides' paragraphs, the rating's points, "like I'm 12". Paragraphs are 12 px apart |
 | Lines | 13 px on 20: a definition, a caption, a note, a card's words, the tables |
-| Boxes | The hand's radius and edge wherever a thing is boxed: a group of the glossary (one box, an entry a row: its word in the name's size, what it means in the line's), "like I'm 12", the dates of the history, the levels' table, the solve times |
-| Measure | The dialog is 600 px wide at the most, so a line of prose is about 75 characters; the prose stops at 34 em, and so do the line-sized words in a box |
+| Boxes | The hand's radius and edge wherever a thing is boxed: a group of the glossary (one box, an entry a row: its word in the name's size, what it means in the line's), "like I'm 12", the dates of the history, the levels' table |
+| Measure | Prose and definitions stay within 34 em, about 75 characters per line. |
 | Pictures | 6 px, the Import board's: the worked examples and the Intuition guide's diagrams |
 
 ## One hand
@@ -170,7 +167,7 @@ Intuition, How to solve, Glossary and HoDoKu rating keep one rhythm:
 | What | Here |
 | --- | --- |
 | Spaces | 4, 8, 12, 16 and 24 px: 24 between parts, 8 under a heading and between cards, 12 between paragraphs and inside a box, 16 from the top to the page |
-| Text | The label, 11 px (a heading, a label in a card, a tag, a level's badge, the solve times' figures on a phone); the line, 13 px (a row's and a card's line, a tab, a chip, an act, a note, a definition); the name, 15 px (a half of the switch, a technique, a glossary word, a section's heading, and the prose at the regular weight) |
+| Text | The label, 11 px (a heading, a label in a card, a tag, a level's badge); the line, 13 px (a row's and a card's line, a tab, a chip, an act, a note, a definition); the name, 15 px (a half of the switch, a technique, a glossary word, a section's heading, and the prose at the regular weight) |
 | Boxes | One radius, 12 px, and one edge, 1 px: the switch, a level's rows, the fold, the record, the field, the order, a card, an act, a group of the glossary, the tables, the term's popover. A pill (the act of a row, a chip, a tag) is round |
 | Edges | Every part starts at one left edge and ends at one right edge; the rows that scroll sideways end at it too, fading |
 | Chosen | The chosen half of the switch: the chip's heavier edge in the text's ink, drawn inside. The chosen tab: the text's ink over 2 px of it. Neither changes its size |

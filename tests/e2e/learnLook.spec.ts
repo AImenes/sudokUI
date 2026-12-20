@@ -539,6 +539,32 @@ for (const width of [320, 160]) {
   }
 }
 
+for (const lang of LANGS) {
+  test(`desktop Practice keeps the record, engines and action centred in ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await withRecord(page);
+    await game(page, lang, 'charcoal');
+    const dialog = await practice(page, lang);
+    await page.evaluate(() => document.fonts.ready);
+    const rows = dialog.locator('.practice-section').first().locator('.practice-row:has(.practice-play)');
+    await expect(rows).toHaveCount(2);
+    for (const row of await rows.all()) {
+      const centres = await row.evaluate(el => {
+        const middle = (selector: string) => {
+          const r = el.querySelector(selector)!.getBoundingClientRect();
+          return r.top + r.height / 2;
+        };
+        return ['.practice-description', '.practice-play', '.engine-chips', '.practice-go-face'].map(middle);
+      });
+      expect(Math.max(...centres) - Math.min(...centres)).toBeLessThanOrEqual(0.5);
+      expect(await row.evaluate(el => el.clientHeight)).toBe(58);
+    }
+    const before = await top(dialog);
+    await theory(page, dialog, lang);
+    expect(await top(dialog)).toEqual(before);
+  });
+}
+
 test.describe('the reading pages on a wide window', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -632,17 +658,47 @@ const ratio = (a: string, b: string) => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 
-/** an element's ink and what lies behind it (its own fill, or the nearest one behind) */
-const inks = (target: Locator) =>
-  target.evaluate((el) => {
-    let behind = el as HTMLElement;
-    while (getComputedStyle(behind).backgroundColor === 'rgba(0, 0, 0, 0)') behind = behind.parentElement!;
-    let outside = el.parentElement!;
-    while (getComputedStyle(outside).backgroundColor === 'rgba(0, 0, 0, 0)') outside = outside.parentElement!;
-    return { ink: getComputedStyle(el).color, edge: getComputedStyle(el).borderTopColor, behind: getComputedStyle(behind).backgroundColor, outside: getComputedStyle(outside).backgroundColor, words: (el.textContent ?? '').trim().slice(0, 24) };
-  });
+/** Sample one view in a single round trip, so the browser spends the
+ * test measuring contrast instead of resolving the dialog for every word. */
+const inks = (dialog: Locator, selectors: string[]) =>
+  dialog.evaluate((root, selectors) => {
+    // CSS color-mix() computes to color(srgb ...) with channels in 0..1.
+    // Have the browser composite each translucent badge on its ancestors
+    // before comparing it with its text. The canvas returns 8-bit sRGB.
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    const paint = (color: string) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+    };
+    const pixel = () => {
+      const [r, g, b, alpha] = ctx.getImageData(0, 0, 1, 1).data;
+      if (alpha !== 255) throw Error('Missing opaque background in Learn');
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+    return selectors.map(sel => ({
+      sel,
+      samples: [...root.querySelectorAll(sel)].slice(0, 6).map(el => {
+        const layers: string[] = [];
+        for (let p = el.parentElement; p; p = p.parentElement) {
+          layers.push(getComputedStyle(p).backgroundColor);
+          if (p === root) break;
+        }
+        ctx.clearRect(0, 0, 1, 1);
+        layers.reverse().forEach(paint);
+        const outside = pixel();
+        const style = getComputedStyle(el);
+        paint(style.backgroundColor);
+        const behind = pixel();
+        paint(style.color);
+        const ink = pixel();
+        return { ink, edge: style.borderTopColor, behind, outside, words: (el.textContent ?? '').trim().slice(0, 24) };
+      })
+    }));
+  }, selectors);
 
-for (const theme of ['light', 'dark', 'rose', 'forest', 'christmas']) {
+for (const theme of ['light', 'charcoal', 'dark', 'rose', 'forest', 'christmas', 'night']) {
   test.describe(`the inks, ${theme}`, () => {
     test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
 
@@ -653,34 +709,32 @@ for (const theme of ['light', 'dark', 'rose', 'forest', 'christmas']) {
       await game(page, 'en', theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const dialog = await practice(page);
-      const words = async (sel: string) => {
-        const parts = await dialog.locator(sel).all();
-        expect(parts.length, sel).toBeGreaterThan(0);
-        for (const part of parts.slice(0, 6)) {
-          const c = await inks(part);
-          expect(ratio(c.ink, c.behind), `${sel} "${c.words}": ${c.ink} on ${c.behind}`).toBeGreaterThanOrEqual(4.5);
+      const words = async (selectors: string[]) => {
+        for (const { sel, samples } of await inks(dialog, selectors)) {
+          expect(samples.length, sel).toBeGreaterThan(0);
+          for (const c of samples)
+            expect(ratio(c.ink, c.behind), `${sel} "${c.words}": ${c.ink} on ${c.behind}`).toBeGreaterThanOrEqual(4.5);
         }
       };
-      for (const sel of ['.hub-tabs button', '.practice-jump', '.practice-level-name', '.practice-lead', '.practice-name .learn-link', '.practice-freq', '.practice-rare', '.practice-play', '.practice-mark', '.practice-go-face', '.new-note', '.practice-unlisted summary', '.practice-record td'])
-        await words(sel);
+      await words(['.hub-tabs button', '.practice-jump', '.practice-level-name', '.practice-lead', '.practice-name .learn-link', '.practice-freq', '.practice-rare', '.practice-play', '.practice-mark', '.practice-go-face', '.new-note', '.practice-unlisted summary', '.practice-record td']);
       await theory(page, dialog);
       await dialog.locator('.learn-tech .learn-name').first().click();
-      for (const sel of ['.learn-tabs button', '.learn-chips button span', '.learn-group h4', '.learn-cat-note', '.learn-name', '.learn-kin', '.learn-what', '.learn-score', '.learn-label', '.learn-body p', '.learn-act'])
-        await words(sel);
+      await words(['.learn-tabs button', '.learn-chips button span', '.learn-group h4', '.learn-cat-note', '.learn-name', '.learn-kin', '.learn-what', '.learn-score', '.learn-label', '.learn-body p', '.learn-act']);
       // the field's hint
       const field = dialog.locator('.learn-search');
       const hint = await field.evaluate((f) => ({ ink: getComputedStyle(f, '::placeholder').color, behind: getComputedStyle(f).backgroundColor }));
       expect(ratio(hint.ink, hint.behind), `the hint: ${hint.ink} on ${hint.behind}`).toBeGreaterThanOrEqual(4.5);
       // the chosen half and the chosen tab: an edge in the text's ink, 3:1 on the dialog
-      const half = await inks(dialog.locator('.hub-tabs [aria-selected=true]'));
+      const [{ samples: halves }] = await inks(dialog, ['.hub-tabs [aria-selected=true]']);
+      expect(halves).toHaveLength(1);
+      const half = halves[0];
       expect(ratio(half.edge, half.outside), `the chosen half's edge: ${half.edge} on ${half.outside}`).toBeGreaterThanOrEqual(3);
       const chosen = await dialog.locator('.learn-tabs [aria-selected=true]').evaluate((t) => ({ edge: getComputedStyle(t).borderBottomColor, behind: getComputedStyle(t.closest('.modal')!).backgroundColor }));
       expect(ratio(chosen.edge, chosen.behind), `the chosen tab's edge: ${chosen.edge} on ${chosen.behind}`).toBeGreaterThanOrEqual(3);
       for (const k of [1, 2, 3, 4]) {
         await tab(dialog, k).click();
         await expect(tab(dialog, k)).toHaveAttribute('aria-selected', 'true');
-        for (const sel of [['.learn-lead', '.learn-heading', '.learn-prose', '.intuition-eli12 p', '.learn-label'], ['.learn-lead', '.learn-heading', '.learn-prose'], ['.learn-about', '.learn-glossary dt', '.learn-glossary dd', '.learn-see'], ['.learn-lead', '.learn-points dt', '.learn-points dd', '.band-table td']][k - 1])
-          await words(sel);
+        await words([['.learn-lead', '.learn-heading', '.learn-prose', '.intuition-eli12 p', '.learn-label'], ['.learn-lead', '.learn-heading', '.learn-prose'], ['.learn-about', '.learn-glossary dt', '.learn-glossary dd', '.learn-see'], ['.learn-lead', '.learn-points dt', '.learn-points dd', '.band-table td']][k - 1]);
       }
     });
   });

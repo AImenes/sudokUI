@@ -95,14 +95,16 @@ menu row's Import says none.
 
 ### The place under the box
 
-One place (`.import-read`) stands 8 px under the box and Load 12 px under
-the place. The place is one height whatever it holds, so **Load never
-moves** and nothing in the dialog grows as its contents come and go: 128
-px on a phone, 16 px more than the 112 px board it draws, and 136 px from
-600 px, as high as its board there. Under 360 px the board is 96 px and
-the words beside it (Reveal's and the rating's) the label's size, so they
-take the lines they take on a wider phone and the place is 128 px there
-too:
+The preview area (`.import-read`) starts 8 px below the field. Load
+sits 12 px below the preview. At a fixed viewport, switching from
+instructions to a board and then to a rating keeps Load in place.
+
+From 320 px wide, touch screens reserve the board height plus 74 px.
+The export action and website checkbox share a row below the board.
+A long translation can use two lines inside the action. The checkbox
+keeps its own space, leaving at least 32 px above Load. With a mouse
+at 600 px or wider, a 134 px preview area puts the gauge and export
+controls next to a 112 px board.
 
 | The box holds | The place shows |
 | --- | --- |
@@ -259,16 +261,16 @@ label's size, so "vanskelighetsgrad" stays whole.
 
 | What | Here |
 | --- | --- |
-| Spaces | 24 between the two parts; the heading's row 32 high, 8 under it; 8 from the box to the place; 12 from the place to Load; 8 between tiles and between chips; 12 between the board and what stands beside it |
+| Spaces | 16 between the two parts (10 at heights up to 620). The heading is 24 high with 8 below it. Gaps are 8 above the preview, 12 above Load, 8 between tiles or labels and 12 beside the board. |
 | Text | The label, 11 px (the heading, the chips); the line, 13 px (the chips' line, why a text is no puzzle, Reveal, the rating); the name, 15 px (a tile, Load) |
-| Boxes | One radius, 12 px, and one edge, 1 px: the tiles, the box, Reveal, Load. A chip is round |
+| Boxes | One radius, 12 px, and one edge, 1 px: the tiles, the box, Reveal, Load. Each format label has a check mark |
 | Edges | The tiles, the heading, the box, the place and Load start at one left edge and end at one right edge |
 | Colour | The look's accent on Load, the one filled button; the danger ink on a refusal; the board in its own colours |
 | Outside the three sizes | The dialog's title; the box, 16 px, since a phone's browser zooms the page for a field under 16 px, and Paste may put the caret there |
 
-On a phone 800 px high the whole dialog shows without scrolling, in the
-three languages; at 360 by 640 it does in English, and is 18 px taller
-than the screen shows where a tile's name takes two lines.
+On a phone 800 px high the whole dialog fits without scrolling. At
+360 × 640, compact tile padding and a four-line field keep Load visible
+even when the title and both rows of buttons each use two lines.
 
 The menu row's icon for Import is unchanged ([Open](#open)).
 

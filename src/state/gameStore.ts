@@ -1971,8 +1971,9 @@ export const useGame = create<GameStore>()(
           }
           return false;
         };
-        if (resumed()) return null;
+        // A resume is the latest request too, even if it skips the worker.
         const asked = stillAsked(get, still);
+        if (resumed()) return null;
         const v = await validatePuzzleOff(puzzle);
         // the givens typed on since, the entry left, or another game on
         if (!asked() || !get().custom || typed(get()) !== puzzle) return undefined;
@@ -1987,7 +1988,9 @@ export const useGame = create<GameStore>()(
         const { slot, dropped } = oneSlot(kept, get().setAside);
         set({
           setAside: slot,
-          notice: t('Puzzle checked: unique solution, HoDoKu rating {score} ({level})', { score: v.score, level: t.level(v.level) })
+          notice: ratingHiddenNow()
+            ? t('Puzzle checked. It has a unique solution')
+            : t('Puzzle checked: unique solution, HoDoKu rating {score} ({level})', { score: v.score, level: t.level(v.level) })
         });
         if (dropped) tellLetGo([dropped], slot!);
         return null;
@@ -3280,10 +3283,12 @@ export const useGame = create<GameStore>()(
             ...(position.cands
               ? {
                   markContract: 'exhaustive' as MarkContract,
-                  notice: t('Pencil-mark grid loaded: its candidates are your centre marks, HoDoKu rating {score} ({level})', {
-                    score: v.score,
-                    level: t.level(v.level)
-                  })
+                  notice: ratingHiddenNow()
+                    ? t('Pencil-mark grid loaded. Its candidates are your centre marks')
+                    : t('Pencil-mark grid loaded: its candidates are your centre marks, HoDoKu rating {score} ({level})', {
+                        score: v.score,
+                        level: t.level(v.level)
+                      })
                 }
               : {})
           };
@@ -3315,17 +3320,15 @@ export const useGame = create<GameStore>()(
           }
           return false;
         };
-        if (resumed()) return null;
+        // A resume is the latest request too, even if it skips the worker.
         const asked = stillAsked(get, still);
+        if (resumed()) return null;
         const v = await validatePuzzleOff(puzzle);
         if (!asked()) return undefined;
         if (!v.ok) return v.reason;
         if (resumed()) return null;
         get().openOver(() => (get().startGame(puzzle, v.score, v.level), true));
-        if (site) {
-          const t = translator();
-          set({ notice: t('Imported from {site}, HoDoKu rating {score} ({level})', { site, score: v.score, level: t.level(v.level) }) });
-        }
+        if (site) set({ notice: importedFrom(site, v) });
         return null;
       },
 
@@ -3594,6 +3597,14 @@ export function useRatingHidden(): boolean {
 /** the same, asked outside a component */
 export const ratingHiddenNow = (): boolean => ratingHidden(useSettings.getState().hideRating, useGame.getState().info);
 
+/** A link's success message follows the same visibility rule as the board. */
+export function importedFrom(site: string, rating: Pick<GameInfo, 'level' | 'score'>): string {
+  const t = translator();
+  return ratingHiddenNow()
+    ? t('Imported from {site}', { site })
+    : t('Imported from {site}, HoDoKu rating {score} ({level})', { site, score: rating.score, level: t.level(rating.level) });
+}
+
 /** a saved game's info with its band as one of HoDoKu's five levels; a name that is no band at all is left as it was */
 export function levelled(info: GameInfo): GameInfo {
   const level = asLevel(info.level);
@@ -3684,12 +3695,13 @@ export function gameName(g: { info: GameInfo | null; custom?: boolean; customBac
   if (info.adventDoor) return t('door {door} of the advent calendar', { door: info.adventDoor });
   if (info.practiceTech) return t('your {name} practice', { name: t.tech(info.practiceTech) });
   if (info.fromLink) return t('your game on a shared puzzle');
-  // the level the top bar shows (shownRating)
+  // Use this game's own mark, even if a different game is on the board.
+  if (ratingHidden(useSettings.getState().hideRating, info)) return t('your game');
   return t('your {level} game', { level: t.level(info.level) });
 }
 
 /** a game as gameName names it: its info, and for a puzzle being typed in the game behind it */
-type Named = { info: GameInfo | null; custom?: boolean; customBackup?: GameBackup | null };
+type Named = { info: GameInfo | null; cells?: CellState[]; custom?: boolean; customBackup?: GameBackup | null };
 
 /**
  * A game's name (gameName) among others: with its rating as shown (shownRating) when
@@ -3700,10 +3712,14 @@ type Named = { info: GameInfo | null; custom?: boolean; customBackup?: GameBacku
 export function nameAmong(g: Named, among: Named[]): string {
   const t = translator();
   const plain = gameName(g);
-  // the score the top bar shows, as the level in the name
-  const score = (o: Named) => o.info?.score;
-  const twin = among.some((o) => o !== g && gameName(o) === plain && score(o) !== score(g));
-  return twin && g.info ? t('{game} (HoDoKu rating {score})', { game: plain, score: score(g)! }) : plain;
+  const others = among.filter((o) => o !== g && gameName(o) === plain);
+  if (!g.info || !others.length) return plain;
+  // When difficulty is hidden, distinguish the boards by their progress.
+  if (ratingHidden(useSettings.getState().hideRating, g.info)) {
+    return g.cells ? t('{game} ({n}/81 cells filled)', { game: plain, n: g.cells.filter(c => c.value).length }) : plain;
+  }
+  return others.some(o => o.info?.score !== g.info?.score)
+    ? t('{game} (HoDoKu rating {score})', { game: plain, score: g.info.score }) : plain;
 }
 
 /**

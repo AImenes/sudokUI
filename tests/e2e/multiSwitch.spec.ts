@@ -41,54 +41,68 @@ const under = (page: Page, at: { x: number; y: number }) =>
 test.describe('phone, 390 x 844: the Multi switch', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('looks a switch and not a fifth mode, off and on', async ({ page }) => {
-    await open(page);
-    const multi = page.locator('.mode-btn.multi');
-    const look = (el: Locator) =>
-      el.evaluate((b) => {
-        const s = getComputedStyle(b);
-        return { fill: s.backgroundColor, edge: s.borderTopColor };
-      });
-    const knob = async () => (await box(page.locator('.multi-knob'))).x - (await box(page.locator('.multi-track'))).x;
-    const clear = 'rgba(0, 0, 0, 0)';
-    // off: its word, and under it a track with the knob at the left; no box
-    // of its own, where each mode has one
-    await expect(multi).toBeVisible();
-    await expect(multi).toHaveAttribute('aria-pressed', 'false');
-    await expect(multi.locator('.multi-word')).toHaveText('Multi');
-    await expect(page.locator('.multi-track')).toBeVisible();
-    expect(await look(multi)).toEqual({ fill: clear, edge: clear });
-    for (const k of [0, 1, 2, 3]) expect((await look(page.locator('.mode-row > .mode-btn').nth(k))).edge, `mode ${k + 1}`).not.toBe(clear);
-    expect(await knob()).toBe(2);
-    const trackOff = await page.locator('.multi-track').evaluate((el) => getComputedStyle(el).backgroundColor);
-    // the track stands under the word, inside the row's own height
-    const word = await box(multi.locator('.multi-word'));
-    const track = await box(page.locator('.multi-track'));
-    const row = await box(page.locator('.mode-row'));
-    expect(track.y).toBeGreaterThanOrEqual(word.y + word.height);
-    expect(track.y + track.height).toBeLessThanOrEqual(row.y + row.height);
-    expect(row.height).toBe(40);
-    // on: pressed, the knob across, the track in another colour, the dashed
-    // ring the board wears; still not filled as the mode in use is
-    await multi.tap();
-    await expect(multi).toHaveAttribute('aria-pressed', 'true');
-    expect(await knob()).toBe(14);
-    expect(await page.locator('.multi-track').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(trackOff);
-    expect(await look(multi)).toEqual({ fill: clear, edge: clear });
-    const inUse = await look(page.locator('.mode-row > .mode-btn.active'));
-    expect(inUse.fill).not.toBe(clear);
-    const ring = (el: Locator) => el.evaluate((b) => getComputedStyle(b).outlineStyle);
-    expect(await ring(page.locator('.multi-switch'))).toBe('dashed');
-    expect(await ring(page.locator('svg.board'))).toBe('dashed');
-    // the mode in use is still the one mode in use
-    await expect(page.locator('.mode-row .mode-btn.active')).toHaveCount(1);
-    await expect(page.locator('.mode-row .mode-btn.active')).toHaveText(/Digit/);
-    // off again: the ring goes with it
-    await multi.tap();
-    await expect(multi).toHaveAttribute('aria-pressed', 'false');
-    expect(await ring(page.locator('.multi-switch'))).toBe('none');
-    expect(await knob()).toBe(2);
-  });
+  for (const buttonStyle of ['regular', 'smooth'] as const) {
+    test(`${buttonStyle}: Multi stays distinct from the four modes, off and on`, async ({ page }) => {
+      await page.addInitScript((buttonStyle) => {
+        localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { buttonStyle, theme: 'charcoal', themePicked: true }, version: 3 }));
+      }, buttonStyle);
+      await open(page);
+      await expect(page.locator('html')).toHaveAttribute('data-buttons', buttonStyle);
+      const multi = page.locator('.mode-btn.multi');
+      const look = (el: Locator) =>
+        el.evaluate((b) => {
+          const s = getComputedStyle(b);
+          return { fill: s.backgroundColor, edge: s.borderTopColor };
+        });
+      const knob = async () => (await box(page.locator('.multi-knob'))).x - (await box(page.locator('.multi-track'))).x;
+      const clear = 'rgba(0, 0, 0, 0)';
+      // Off, with its own track and the knob at the left.
+      await expect(multi).toBeVisible();
+      await expect(multi).toHaveAttribute('aria-pressed', 'false');
+      await expect(multi.locator('.multi-word')).toHaveText('Multi');
+      await expect(page.locator('.multi-track')).toBeVisible();
+      expect(await look(multi)).toEqual({ fill: clear, edge: clear });
+      // Regular draws a border around each mode. Smoothened gives them
+      // one shared background and borders only the active mode.
+      const modes = page.locator('.mode-row > .mode-btn');
+      await expect(modes).toHaveCount(4);
+      if (buttonStyle === 'smooth') expect((await look(page.locator('.mode-row'))).fill).not.toBe(clear);
+      for (const k of [0, 1, 2, 3]) {
+        const { edge } = await look(modes.nth(k));
+        if (buttonStyle === 'smooth' && k !== 0) expect(edge, `mode ${k + 1}`).toBe(clear);
+        else expect(edge, `mode ${k + 1}`).not.toBe(clear);
+      }
+      expect(await knob()).toBe(2);
+      const trackOff = await page.locator('.multi-track').evaluate((el) => getComputedStyle(el).backgroundColor);
+      // the track stands under the word, inside the row's own height
+      const word = await box(multi.locator('.multi-word'));
+      const track = await box(page.locator('.multi-track'));
+      const row = await box(page.locator('.mode-row'));
+      expect(track.y).toBeGreaterThanOrEqual(word.y + word.height);
+      expect(track.y + track.height).toBeLessThanOrEqual(row.y + row.height);
+      expect(row.height).toBe(40);
+      // on: pressed, the knob across, the track in another colour, the dashed
+      // ring the board wears; still not filled as the mode in use is
+      await multi.tap();
+      await expect(multi).toHaveAttribute('aria-pressed', 'true');
+      expect(await knob()).toBe(14);
+      expect(await page.locator('.multi-track').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(trackOff);
+      expect(await look(multi)).toEqual({ fill: clear, edge: clear });
+      const inUse = await look(page.locator('.mode-row > .mode-btn.active'));
+      expect(inUse.fill).not.toBe(clear);
+      const ring = (el: Locator) => el.evaluate((b) => getComputedStyle(b).outlineStyle);
+      expect(await ring(page.locator('.multi-switch'))).toBe('dashed');
+      expect(await ring(page.locator('svg.board'))).toBe('dashed');
+      // the mode in use is still the one mode in use
+      await expect(page.locator('.mode-row .mode-btn.active')).toHaveCount(1);
+      await expect(page.locator('.mode-row .mode-btn.active')).toHaveText(/Digit/);
+      // off again: the ring goes with it
+      await multi.tap();
+      await expect(multi).toHaveAttribute('aria-pressed', 'false');
+      expect(await ring(page.locator('.multi-switch'))).toBe('none');
+      expect(await knob()).toBe(2);
+    });
+  }
 
   test('on with cells selected it says how many, and its ✕ clears them in one tap and leaves Multi on', async ({ page }) => {
     await open(page);

@@ -1914,7 +1914,7 @@ test.describe('phone, 390 x 844', () => {
     await expect(page.locator('.num-btn.armed')).toHaveCount(0);
   });
 
-  test('the Assist box folds into one row that keeps Hint, the menu under it then in view, and the phone remembers', async ({ page }) => {
+  test('the menu stays in view with Assist open or folded, Hint stays available and the phone remembers', async ({ page }) => {
     await open(page);
     const fold = page.getByRole('button', { name: 'Assist buttons' });
     const menu = page.locator('.menu-row');
@@ -1924,11 +1924,11 @@ test.describe('phone, 390 x 844', () => {
       return b.y >= 0 && b.y + b.height <= 844;
     };
     const scrolled = () => page.evaluate(() => Math.max(window.scrollY, ...[...document.querySelectorAll('*')].map((el) => el.scrollTop)));
-    // open, as it was: every assist, the menu below the screen's edge
+    // The 2.0 layout fits the menu and every assist on this phone.
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
     await expect(fold).toHaveAttribute('aria-controls', 'assist-buttons');
     await expect(page.locator('#assist-buttons')).toBeVisible();
-    expect(await inView()).toBe(false);
+    expect(await inView()).toBe(true);
     await fold.tap();
     // folded: one row that says it counts as help, Hint in it, and the
     // menu (New, Learn, Import, Share, Restart) in view without a scroll
@@ -1954,7 +1954,7 @@ test.describe('phone, 390 x 844', () => {
     await fold.tap();
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#assist-buttons').getByRole('button', { name: 'Steps' })).toBeVisible();
-    expect(await inView()).toBe(false);
+    expect(await inView()).toBe(true);
     await page.reload();
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
     // in every language the folded row fits the column, down to a 320 px phone
@@ -2507,8 +2507,8 @@ test.describe('the app in Norwegian and Spanish', () => {
   // /nb/ and /es/ are pages of their own (built from src/content/home.ts)
   // and the app starts in their language, whatever the browser's
   const LANGS = [
-    { path: '/nb/', lang: 'nb', title: /på nett/, caption: 'alt i denne boksen teller som hjelp' },
-    { path: '/es/', lang: 'es', title: /online/, caption: 'todo lo de este cuadro cuenta como ayuda' }
+    { path: '/nb/', lang: 'nb', title: /på nett/, caption: 'Alle verktøy teller som hjelp' },
+    { path: '/es/', lang: 'es', title: /online/, caption: 'Cada opción cuenta como ayuda' }
   ];
   for (const l of LANGS) {
     test(`${l.path} serves its own page and starts the app in ${l.lang}`, async ({ page }) => {

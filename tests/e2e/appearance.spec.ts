@@ -179,6 +179,35 @@ test('a preset is the combination of the five controls below it, with no change 
   expect(await snapshot()).toEqual(before);
 });
 
+test.describe('phone preset selection', () => {
+  test.use({ isMobile: true, hasTouch: true });
+
+  for (const width of [320, 390]) {
+    test(`the selected preset stays on one line at ${width}px across font changes`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+      await page.clock.setFixedTime(new Date('2027-11-12T12:00:00Z'));
+      await page.goto(`/#p=${puzzle}`);
+      await page.locator('.topbar .gear').tap();
+      await page.locator('.pref-index [data-section="appearance"]').tap();
+      const presets = page.locator('.pref-presets');
+      const current = presets.locator('output');
+      for (const name of ['Original', 'Paper', 'Petal', 'Terminal', 'Christmas Eve', 'Winter Night', 'Charcoal']) {
+        await presets.getByRole('button', { name, exact: true }).tap();
+        await expect(current).toHaveText(name);
+        // Chromium can fit the name even when WebKit breaks off its last letter.
+        await expect(current).toHaveCSS('white-space', 'nowrap');
+        const fits = await current.evaluate(async el => {
+          await document.fonts.ready;
+          const row = el.parentElement!;
+          return el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+            row.scrollWidth <= row.clientWidth + 1;
+        });
+        expect(fits, name).toBe(true);
+      }
+    });
+  }
+});
+
 test('a fresh install uses Charcoal and the winter preset gives the other choices back in January', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-11-01T12:00:00Z'));
   await page.goto(`/#p=${puzzle}`);
@@ -212,7 +241,7 @@ test('a fresh install uses Charcoal and the winter preset gives the other choice
   const selectedMark = page.locator('.pref-marks button[aria-pressed=true]');
   await expect(selectedMark).toBeVisible();
   await expect(selectedMark).toHaveText('Terminal');
-  await page.locator('.pref-marks summary').click();
+  await page.locator('.pref-marks summary').filter({ hasText: /^Logo and tab icon$/ }).click();
   await expect(selectedMark).toBeHidden();
   await page.locator('.pref-done').click();
   await page.locator('.topbar .gear').click();

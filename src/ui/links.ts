@@ -8,7 +8,7 @@
 // Daily button that asks for the very game on the board, the one set
 // aside, or the one behind a puzzle being typed in, brings it back where
 // it was left. Only Restart starts a game under way again.
-import { useGame, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition } from '../state/gameStore';
+import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition } from '../state/gameStore';
 import { rateOff } from '../state/rateOff';
 import type { PositionRefusal, GameInfo } from '../state/gameStore';
 import { dailyPuzzle } from '../engine/daily';
@@ -30,8 +30,12 @@ export function challenge(vs: number) {
   }));
 }
 
-/** a game nobody has touched: its clock may have run, nothing else has happened */
-const untouched = () => useGame.getState().cells.every((c) => c.given || (!c.value && !c.corner && !c.center && !c.colors.length));
+/** Auto candidates and strikes are work too. Even before a first
+ * entry, checking the board or opening Steps must keep its help flag. */
+const untouched = () => {
+  const s = useGame.getState();
+  return !s.assisted && !s.untimed && !playedOn(s);
+};
 
 /** the game on the board is now the one a share link opened, for the counts (gameStore.ts, kindOf) */
 const fromLink = () => useGame.setState((s) => ({ info: s.info && { ...s.info, fromLink: true } }));
@@ -442,7 +446,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
       if (vs) challenge(vs);
       else if (from === 'import')
         useGame.setState({
-          notice: t('Imported from {site}, HoDoKu rating {score} ({level})', { site: t('a sudokUI link'), score: v.score, level: t.level(v.level) })
+          notice: importedFrom(t('a sudokUI link'), v)
         });
       positionRefused();
       return { opened: true };
