@@ -1067,10 +1067,17 @@ test('after a slow rating the crux takes a fresh press where Rate was, but ignor
   const reveal = revealCrux(page, 'nb');
   await expect(reveal).toBeVisible({ timeout: 15_000 });
   const after = (await reveal.boundingBox())!;
-  const x = after.x + after.width / 2;
-  const y = after.y + after.height / 2;
-  expect(y).toBeGreaterThan(before.y);
-  expect(y).toBeLessThan(before.y + before.height);
+  // The overlapping area survives changes to how the Norwegian labels
+  // wrap. Neither button's centre is guaranteed to be in that area.
+  const left = Math.max(before.x, after.x);
+  const right = Math.min(before.x + before.width, after.x + after.width);
+  const top = Math.max(before.y, after.y);
+  const bottom = Math.min(before.y + before.height, after.y + after.height);
+  expect(right - left).toBeGreaterThan(2);
+  expect(bottom - top).toBeGreaterThan(2);
+  const x = (left + right) / 2;
+  const y = (top + bottom) / 2;
+  expect(await reveal.evaluate((el, point) => el.contains(document.elementFromPoint(point.x, point.y)), { x, y })).toBe(true);
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   // Deliver both clicks after the answer, with their actual input times.
   const cdp = await page.context().newCDPSession(page);
