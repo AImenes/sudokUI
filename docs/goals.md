@@ -23,10 +23,10 @@ uniqueness family and Exocets. That is the ground the app must own.
 
 ## Principles
 
-1. **Easiest first.** The solver takes the cheapest technique at every
-   step, the guide ranks by solver order, practice fast-forwards to the
-   target move. Nothing asks the player for a harder idea than the
-   position needs.
+1. **Easiest first.** Aim to teach the simplest available idea. The
+   solver takes the first move it finds in [search order](engines.md).
+   A later move can cost fewer points. Practice jumps to the target
+   by default, and the player can start from the givens instead.
 2. **Skill, not search.** Forcing chains and nets exist in the engine so
    every puzzle can be rated, but they are never the thing being taught.
    Hints, practice and the learning path stop at what a human can see.
@@ -35,16 +35,17 @@ uniqueness family and Exocets. That is the ground the app must own.
    links. A player who builds chains from scratch solves puzzles that need
    any named pattern. The named techniques are the vocabulary; chain
    building is the fluency.
-4. **Measured, not asserted.** Frequencies come from millions of rated
-   puzzles, examples are re-derived by the engine, and every claim the
-   guide makes is held by a test. The same goes for the player: what they
-   can do is observed from their play, not assumed from a level badge.
+4. **Measure what the solver and player do.** Frequencies describe
+   one solution path per [sampled puzzle](frequency.md). Worked
+   examples can be replayed in the engine. Players build their own
+   record through the moves they make.
 5. **Speed is the output.** The fastest solver is the one who recognises
    the pattern first. Everything the app teaches should end as recognition,
    which is why practice puts the target move next and why the stats will
    measure time to the first non-single move.
-6. **Offline, free, private.** Everything runs on the device. No account,
-   no upload, no ads. Learning data stays with the player.
+6. **Offline, free, private.** Solving runs locally without an account
+   or ads. Technique records stay on the device. The [privacy page](https://sudokui.app/privacy/)
+   explains default online counts, how to opt out and optional submissions.
 
 ## The road, in order
 
@@ -52,9 +53,9 @@ uniqueness family and Exocets. That is the ground the app must own.
    move to the easiest technique that justifies it, keep the counts, and
    let the guide say "learn this next": high worth (frequency weighted by
    cost), low unaided use. Built: [technique-stats.md](technique-stats.md),
-   with the path on top of it: the techniques needed in at least one
-   puzzle in a hundred, in solver order, each learned after three unaided
-   uses, the next one a click from its practice (`src/content/path.ts`).
+   with the optional “Learn next” order in Theory. Practice marks
+   techniques used unaided at least three times. Players can choose
+   any drill from the start.
 2. **Chain trainer.** The player builds a chain on the board link by link;
    the engine checks each link and says what the chain proves so far. The
    reverse of the hint renderer that draws chains today. Built:
@@ -83,19 +84,19 @@ double the engine and teach nothing the mission needs.
 - A generator that serves any band in well under a second, the hardest
   bands and the rarest practice techniques from saved puzzles through
   random isomorphisms, so nothing repeats ([generator.md](generator.md)).
-- 80 techniques catalogued and explained, 77 implemented, each with a
-  worked example where one exists, and frequencies from 2.8 million rated
-  puzzles.
+- The [catalogue](techniques-and-formats.md#technique-library) lists 82
+  entries, 79 marked implemented. The guide has 66 worked examples
+  and frequencies from 346,764 generated puzzles.
 - Progressive hints that reason from the player's own candidates, with the
   assisted and unassisted solve tiers.
-- Practice mode for 61 techniques, with saved puzzles for the rarest,
-  each puzzle within one band of its technique's class, and "you found
-  it" when the player's own move is the target.
+- Practice mode for 62 techniques with saved puzzles for rare patterns.
+  A qualifying placement or removal earns the find. Completing the
+  remaining eliminations is optional.
 - The player's record: every unaided move credited with the easiest
   technique that justifies it, the game summed up at the end, mastery
   per technique in the guide and a "learn next" order, the band records
   and the daily streak. On the device only.
-- Scan: every technique that fires in the position, or one asked for by
-  name.
+- Scan shows one example per matching technique and supports searching
+  by name.
 - The guide sorted by family, difficulty, frequency or worth, with every
   term linked to the glossary.

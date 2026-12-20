@@ -1,9 +1,8 @@
 /**
- * The human-style solver: tries every enabled technique in SOLVE_ORDER
- * (cheapest first) to find the next step, applies steps, and rates whole
- * puzzles by summing per-technique scores along the solve path — the same
- * model HoDoKu uses. This is the single integration point for technique
- * finders; see `ratings.ts` for the catalogue and `techniques/` for finders.
+ * The human-style solver tries finders in the supplied search order
+ * (SOLVE_ORDER by default) and adds catalogue scores along its path.
+ * The published rating comes from a separate path in published.ts.
+ * See ratings.ts for the catalogue and techniques/ for finders.
  */
 import { Grid, cloneGrid, setValue, bit, isSolved, isBroken, cellName, parseGrid } from './board';
 import { solve } from './bruteForce';
@@ -136,7 +135,7 @@ const FINDERS: Partial<Record<Tech, Finder>> = {
 /** The finders Scan can run. Brute Force is a solve-path fallback only. */
 export const SCAN_TECHS = SOLVE_ORDER.filter((tech) => FINDERS[tech]);
 
-/** Find the next step in HoDoKu order. Never returns BRUTE_FORCE. */
+/** Return the first step in the supplied order. Never returns BRUTE_FORCE. */
 export function findNextStep(g: Grid, order: Tech[] = SOLVE_ORDER): Step | null {
   for (const tech of order) {
     const finder = FINDERS[tech];
@@ -159,11 +158,9 @@ export function findStep(tech: Tech, g: Grid, accept?: AcceptEliminations): Step
 }
 
 /**
- * Every technique that fires in this exact position, cheapest first — one
- * step per technique. The solve path always takes the cheapest, but a human
- * may prefer the pattern they are better at spotting; this shows the whole
- * menu. Runs every enabled finder once, so expect ~100–400 ms on hard
- * positions.
+ * Scan runs each finder in the supplied order once. It can return one
+ * example per matching technique even when the board has several.
+ * Expect ~100–400 ms on hard positions.
  */
 export function findAllSteps(g: Grid, order: Tech[] = SOLVE_ORDER): Step[] {
   const out: Step[] = [];
@@ -221,9 +218,9 @@ export function levelOf(techLevel: Level, score: number): Level {
 }
 
 /**
- * Rate a puzzle HoDoKu-style: solve with the cheapest applicable technique
- * each step, sum the scores, and derive the difficulty level. With a
- * `limit`, returns null as soon as the puzzle is past it.
+ * Compute sudokUI's rating using the first applicable step in search
+ * order and summing the scores. With a `limit`, return null as soon
+ * as the puzzle is past it.
  */
 export function ratePuzzle(
   input: Grid | string,

@@ -1,10 +1,7 @@
-// Technique catalog ported from HoDoKu (Options.java DEFAULT_SOLVER_STEPS).
-// Scores are HoDoKu's defaults for every technique the two share, so a
-// rating is on HoDoKu's scale: the HoDoKu rating. Techniques HoDoKu lacks,
-// and Death Blossom on where HoDoKu has it off, mean the number is not
-// always HoDoKu's own (rating.ts). Every technique HoDoKu rates with by
-// default is here, its Finned Franken fish since 17 December 2026
-// (docs/hodoku-comparison-2026-12.md).
+// sudokUI's catalogue started from HoDoKu's DEFAULT_SOLVER_STEPS.
+// The index orders the full search. The score contributes to sudokUI's
+// own total when a step is used. The published HoDoKu rating uses the
+// separate rater's path and prices through published.ts.
 //
 // Difficulty is HoDoKu's five levels, with HoDoKu's own limits and HoDoKu's
 // own rule (solver/SudokuSolver.java): a puzzle's level is the highest
@@ -16,9 +13,9 @@
 // holds the engine to them.
 //
 // The New game list also offers two narrower picks inside them (PICKS):
-// Beginner, the gentlest Easy puzzles, and Nightmare, the monsters of
-// Extreme past 3000 (forcing nets, Exocet territory; ratings of 4000+
-// exist). They choose which puzzles are served; a puzzle's level is
+// Beginner selects Easy up to and including 400. Nightmare selects
+// Extreme above 3000. Neither requires a particular technique.
+// They choose which puzzles are served. A puzzle's level is
 // always one of the five. Before the five were the site's categories it
 // had eight bands of its own, Beginner, Easy, Medium, Tricky, Hard,
 // Unfair, Extreme and Nightmare, each inside one HoDoKu level: those
@@ -231,7 +228,7 @@ export const TECHS = {
 
 export type Tech = keyof typeof TECHS;
 
-/** Techniques in HoDoKu search order (implemented + enabled only). */
+/** sudokUI's full search order, including the Brute Force fallback. */
 export const SOLVE_ORDER: Tech[] = (Object.keys(TECHS) as Tech[])
   .filter((k) => TECHS[k].implemented && TECHS[k].enabled)
   .sort((a, b) => TECHS[a].index - TECHS[b].index);

@@ -29,10 +29,11 @@ justifies it?
 2. A placement that is a full house, a naked single or a hidden single in
    that grid is credited directly, and the step is built for that very
    cell (`singleAt`), so it can be shown as a hint.
-3. Otherwise the player made eliminations in their head first. The solver
-   plays on from the grid, cheapest technique first, until the placement
-   becomes a single or the candidate is gone; the hardest technique on
-   that short path is the credit, and the path is the proof.
+3. Otherwise the solver tries techniques in its configured search order
+   until the placement becomes a single or the candidate is gone.
+   The technique with the highest catalogue index on that short path
+   gets the credit. The path supplies the proof. The index and a step's
+   score are separate quantities.
 4. Past the budget (60 steps or 300 ms), the move is "beyond the
    catalogue": credited to no technique, but counted. A practice game
    that has not found its technique yet gives the worker longer, 60 steps
@@ -91,7 +92,9 @@ into neither the game's tally nor the record.
   with;
 - the days the daily puzzle was solved, for the streak.
 
-Nothing leaves the device.
+The technique record and find counts stay on the device. Separately,
+the app reports first moves and completions by default when online.
+See [Privacy](https://sudokui.app/privacy/) for the fields and settings.
 
 ## Surfaces
 
@@ -116,32 +119,22 @@ Nothing leaves the device.
   by cost) divided by one plus the unaided uses, so a technique the
   player has shown they can do moves down the list.
 
-- **The practice list** (Learn → Practice; the Learn button in the menu
-  row opens it, `src/ui/Practice.tsx`, `src/content/practiceList.ts`):
-  every technique that can be practised (the 61 of `PRACTICE_TECHS`), by
-  level under the level's dot, name and lead, each level's techniques in
-  the order the solver needs them, drawn by the New game menu's hand
-  ([learn.md](learn.md)). A row is the technique's name (a link to its
-  Theory page), how often puzzles need it, the player's own record of it
-  as a tag ("2 unaided · 1 hinted", "2 · 1" on a phone; none for a
-  technique never met) and Practice; a green dot on Practice says a
-  puzzle is ready and starts at once; a screen reader hears "Practice
-  X-Wing", not 61 times "Practice". A technique fewer
-  than 1 puzzle in 100 needs carries a small "rare" label (`RARE_BELOW`):
-  said, never hidden. The label goes by the figure the row shows, so
-  "1 in 100 puzzles" (Unique Rectangle Type 4, 1 in 101 rounded to two
-  digits) has none and "1 in 110" has it. A quiet ✓ marks one used
-  unaided three times (`LEARNED_AT`): information, not a grade. The 19
-  the catalogue has but practice cannot serve sit in one closed fold at
-  the end, "Not practisable, and why", one line each with its reason.
-  Below it, the record: solves, unassisted solves, best and average time
-  per level, and the daily streak, the part that brings a player back,
-  under a heading of its own. It is 61 rows down, so a line under the
-  switch leads to it ("🔥 Daily streak: 5 days · Your record ↓", or just "Your
-  record ↓"; shown once there is a record), and the win screen's "Your
-  record" opens the list there. Back from a technique's Theory page by
-  the Practice tab, the list opens where it was left; from the menu, at
-  the top.
+- **The practice list** in [Learn](learn.md) groups the 62 entries in
+  `PRACTICE_TECHS` by level. Within each level it follows sudokUI's
+  full search order (`src/content/practiceList.ts`). Each row links
+  to Theory and shows how often the solver used the technique in
+  [the sample](frequency.md). A tag shows the player's record once
+  they have one. A green dot on the practice button means a puzzle
+  is ready. The button's accessible name includes the technique.
+  The “rare” label appears when the displayed frequency is below one
+  in 100 (`RARE_BELOW`). For instance, a rounded “1 in 100” gets no
+  label, while “1 in 110” does. A ✓ marks three or more unaided uses
+  (`LEARNED_AT`). An expandable list explains why the remaining 20
+  catalogue entries have no dedicated practice puzzles.
+  Below the list, the record shows solves, unassisted solves, best
+  and average times per level and the daily streak. “Your record”
+  jumps directly there from the top of the list or the win screen.
+  Returning from Theory restores the previous scroll position.
 
   It is not a course (the owner, 1 December 2026: "We are making the
   world's best app where people play at their own pace and practise what
@@ -182,8 +175,9 @@ Two things say it:
   the technique, whichever instance the player saw. A credit that names
   an easier technique (a naked single in a Hidden Single practice, a
   candidate Locked Candidates removes in an X-Wing practice), a harder
-  one, or none, finds nothing. The engine is not asked to list a
-  technique's instances; the finders still return one.
+  one, or none, finds nothing. When a move needs a check on the
+  current board, some finders can search for a matching instance
+  as described below.
 
 **A single is found only as the board's own single.** The credit is the
 hardest technique on the solver's way to the move, so a digit placed six

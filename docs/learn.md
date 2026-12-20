@@ -94,8 +94,9 @@ A row, by the menu's measures (10 px over and under, 12 at the sides,
   and the row around it is too, as a row of the menu is its level's
   button (the link's reach is the whole row; its look, a hair's line
   under the name, is the name's alone);
-- one **line** under it, 13 px: how often puzzles need it, and the small
-  "rare" tag where fewer than 1 in 100 do;
+- one **line** under it, 13 px, showing how often sudokUI used the
+  technique in [the sample](frequency.md). A small “rare” tag appears
+  below a displayed frequency of one in 100.
 - the player's **standing**, centred alongside the name and frequency,
   the engine labels and Practice. A ✓ marks a learned technique
   (`LEARNED_AT`). At 584 px and above the tag reads “3 unaided · 1 hinted”.
