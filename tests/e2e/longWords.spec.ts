@@ -83,7 +83,8 @@ test.describe('the static pages', () => {
 
   test('at 160 px a technique page’s heading and link to the rating break only at a hyphen', async ({ page }) => {
     await page.goto('/nb/learn/x-wing/');
-    const heading = page.locator('h2', { hasText: 'I en oppgaves HoDoKu-' });
+    const heading = page.locator('h2', { hasText: 'Når HoDoKu beregner' });
+    expect((await heading.innerText()).replace(/\u00ad/g, '')).toBe('Når HoDoKu beregner poengsummen');
     expect(await cutMidWord(heading)).toBe(false);
     expect(await cutMidWord(page.locator('p', { has: page.locator('a', { hasText: 'Slik regnes HoDoKu-' }) }))).toBe(false);
   });

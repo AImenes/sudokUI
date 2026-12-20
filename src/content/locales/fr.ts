@@ -713,7 +713,7 @@ const fr: LearnLocale = {
     "Medium": "Les notes aident",
     "Hard": "Une astuce ou plusieurs",
     "Unfair": "Pour experts",
-    "Extreme": "Pour experts, et long",
+    "Extreme": "Très exigeant",
     "Nightmare": "Le plus difficile qui soit"
   },
   "bandNotes": {
@@ -722,7 +722,7 @@ const fr: LearnLocale = {
     "Medium": "candidats verrouillés et sous-ensembles",
     "Hard": "poissons, wings, cerfs-volants et rectangles uniques",
     "Unfair": "chaînes, ALS et poissons à aileron",
-    "Extreme": "chaînes forcées, réseaux forcés ou plus de 1 800 points",
+    "Extreme": "chaînes ou réseaux forcés ou plus de 1 800 points",
     "Nightmare": "aucune technique particulière requise"
   },
   "rating": {

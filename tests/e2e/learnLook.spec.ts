@@ -331,7 +331,8 @@ for (const width of [412, 1280]) {
           toolbarHeight: round(r(m.querySelector('.learn-search')!).height)
         };
       });
-      expect(cards).toEqual({ count: 82, levels: [73], scores: [13], scoresFit: true, scoreWidths: [52], oneLine: true, between: [8], parts: 24, underHeading: 4, toolbar: 1, toolbarHeight: 44 });
+      await expect(dialog.locator('#learn-BRUTE_FORCE .learn-score')).toHaveText('+10,000');
+      expect(cards).toEqual({ count: 82, levels: [81], scores: [13], scoresFit: true, scoreWidths: [60], oneLine: true, between: [8], parts: 24, underHeading: 4, toolbar: 1, toolbarHeight: 44 });
       // open: the labels in the label's capitals, the acts one look, and one row where the width allows
       await card.locator('.learn-name').click();
       await expect(card.locator('.learn-example img')).toBeVisible();

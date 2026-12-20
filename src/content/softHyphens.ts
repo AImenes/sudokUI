@@ -33,6 +33,7 @@ export const SHY = '\u00AD';
  */
 const LONG_WORDS: [RegExp, string][] = [
   [/([Vv]anske)(lig)(hets)(grad)/g, `$1${SHY}$2${SHY}$3${SHY}$4`],
+  [/([Pp]oeng)(sum)(men)/g, `$1${SHY}$2${SHY}$3`],
   [/([Ee]ntydig)(hets)(teknikk)/g, `$1${SHY}$2${SHY}$3`],
   [/([Rr]eferanse)(verktøy)/g, `$1${SHY}$2`],
   [/([Vv]urderings)(skala)/g, `$1${SHY}$2`],
@@ -72,6 +73,7 @@ const HEADING_WORDS = `
   be·rø·rings·skjerm del·mengder delings·lenker ekspert·opp·gaver farge·leg·ging gjen·kjen·ning gjen·nom·gått
   grunn·leg·gende hev·dende inn·stil·lin·ger instal·le·ring jule·kalender jule·kalen·deren kan·di·da·ter
   kom·pa·ti·bel løsnings·stien maskin·kon·trol·lert nett·leseren ny·be·gyn·ner rekke·følgen skrive·moduser
+  løse·tek·nik·ke·nes søke·rekke·følgen
   sudoku·løser sudoku·løserne sudoku·løsing tek·nik·kene utklipps·tavlen
 
   auto·má·ti·ca·mente blo·quea·dos ca·len·da·rio can·di·da·tos com·pa·ti·bles com·pro·barlo di·fi·cul·tad
@@ -79,6 +81,8 @@ const HEADING_WORDS = `
   reco·no·ci·miento re·sol·ve·dor sub·con·jun·tos
 
   ad·vents·ka·len·der ad·vents·ka·len·ders be·wer·tung be·wer·tun·gen be·wer·tungs·sei·te durch·ein·an·der
+  ad·vents·tür·chen be·wer·tungs·weg in·ter·net·ver·bin·dung lö·sungs·tech·ni·ken
+  on·line·spie·len such·rei·hen·fol·ge ta·ges·su·do·kus
   ein·ga·be·mo·di ein·stel·lun·gen grund·le·gen·de her·vor·he·bun·gen im·por·tie·ren lö·sungs·stra·te·gi·en
   rück·mel·dun·gen schnitt·men·gen schwie·rig·keit stan·dard·mä·ßig touch·screen un·ter·grup·pen un·ter·men·gen
   un·ter·schei·den wie·der·er·ken·nen zu·sam·men·hän·gen zwi·schen·ab·la·ge

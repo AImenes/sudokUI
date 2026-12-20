@@ -132,7 +132,13 @@ test.describe('the pages, at 160 px', () => {
       expect(found).toEqual([]);
       expect(headings).toBeGreaterThan(400);
       // the long ones do break, at a syllable: the test has not lost its words
-      expect([...broken].join(' ')).toContain({ en: 'mis·cel·la·neous', nb: 'maskin·kon·trol·lert', es: 'auto·má·ti·ca·mente', de: 'Lö·sungs·stra·te·gi·en', fr: 'au·to·ma·ti·que·ment' }[lang]);
+      expect(broken).toContain({
+        en: 'mis·cel·la·neous',
+        nb: 'Søke·rekke·følgen',
+        es: 'In·ter·sec·cio·nes',
+        de: 'In·ter·net·ver·bin·dung',
+        fr: 'In·ter·sec·tions'
+      }[lang]);
     });
   }
 

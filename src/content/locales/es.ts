@@ -751,7 +751,7 @@ const es: LearnLocale = {
     "Medium": "Las anotaciones ayudan",
     "Hard": "Un truco o varios",
     "Unfair": "Para expertos",
-    "Extreme": "Para expertos, y largo",
+    "Extreme": "Muy exigente",
     "Nightmare": "Lo más difícil que existe"
   },
   "bandNotes": {

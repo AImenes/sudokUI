@@ -699,7 +699,7 @@ const nb: LearnLocale = {
     "Medium": "Notater hjelper",
     "Hard": "Ett triks eller flere",
     "Unfair": "Ekspertnivå",
-    "Extreme": "Ekspertnivå og tidkrevende",
+    "Extreme": "Tidkrevende",
     "Nightmare": "Det vanskeligste som finnes"
   },
   "bandNotes": {
@@ -708,7 +708,7 @@ const nb: LearnLocale = {
     "Medium": "låste kandidater og delmengder",
     "Hard": "fisk, wings, kites og unike rektangler",
     "Unfair": "kjeder, ALS og fisk med finner",
-    "Extreme": "forcing chains, forcing nets eller en poengsum over 1 800",
+    "Extreme": "forcing chains, forcing nets eller over 1 800 poeng",
     "Nightmare": "ingen bestemt teknikk kreves"
   },
   "rating": {

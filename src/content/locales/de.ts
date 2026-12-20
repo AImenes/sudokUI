@@ -801,7 +801,7 @@ const de: LearnLocale = {
     "Medium": "Notizen helfen",
     "Hard": "Ein Trick oder mehrere",
     "Unfair": "Für Experten",
-    "Extreme": "Für Experten, und lang",
+    "Extreme": "Für Profis",
     "Nightmare": "Das Schwerste, was es gibt"
   },
   "bandNotes": {
@@ -810,7 +810,7 @@ const de: LearnLocale = {
     "Medium": "Locked Candidates und Untermengen",
     "Hard": "Fische, Wings, Kites und Unique Rectangles",
     "Unfair": "Ketten, ALS und Fische mit Flossen",
-    "Extreme": "Forcing Chains, Forcing Nets oder mehr als 1.800 Punkte",
+    "Extreme": "Forcing Chains, Forcing Nets oder über 1.800 Punkte",
     "Nightmare": "keine bestimmte Technik erforderlich"
   },
   "rating": {
