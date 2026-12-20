@@ -635,18 +635,44 @@ const ratio = (a: string, b: string) => {
 /** Sample one view in a single round trip, so the browser spends the
  * test measuring contrast instead of resolving the dialog for every word. */
 const inks = (dialog: Locator, selectors: string[]) =>
-  dialog.evaluate((root, selectors) => selectors.map(sel => ({
-    sel,
-    samples: [...root.querySelectorAll(sel)].slice(0, 6).map(el => {
-      let behind = el as HTMLElement;
-      while (getComputedStyle(behind).backgroundColor === 'rgba(0, 0, 0, 0)') behind = behind.parentElement!;
-      let outside = el.parentElement!;
-      while (getComputedStyle(outside).backgroundColor === 'rgba(0, 0, 0, 0)') outside = outside.parentElement!;
-      return { ink: getComputedStyle(el).color, edge: getComputedStyle(el).borderTopColor, behind: getComputedStyle(behind).backgroundColor, outside: getComputedStyle(outside).backgroundColor, words: (el.textContent ?? '').trim().slice(0, 24) };
-    })
-  })), selectors);
+  dialog.evaluate((root, selectors) => {
+    // CSS color-mix() computes to color(srgb ...) with channels in 0..1.
+    // Have the browser composite each translucent badge on its ancestors
+    // before comparing it with its text. The canvas returns 8-bit sRGB.
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    const paint = (color: string) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+    };
+    const pixel = () => {
+      const [r, g, b, alpha] = ctx.getImageData(0, 0, 1, 1).data;
+      if (alpha !== 255) throw Error('Missing opaque background in Learn');
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+    return selectors.map(sel => ({
+      sel,
+      samples: [...root.querySelectorAll(sel)].slice(0, 6).map(el => {
+        const layers: string[] = [];
+        for (let p = el.parentElement; p; p = p.parentElement) {
+          layers.push(getComputedStyle(p).backgroundColor);
+          if (p === root) break;
+        }
+        ctx.clearRect(0, 0, 1, 1);
+        layers.reverse().forEach(paint);
+        const outside = pixel();
+        const style = getComputedStyle(el);
+        paint(style.backgroundColor);
+        const behind = pixel();
+        paint(style.color);
+        const ink = pixel();
+        return { ink, edge: style.borderTopColor, behind, outside, words: (el.textContent ?? '').trim().slice(0, 24) };
+      })
+    }));
+  }, selectors);
 
-for (const theme of ['light', 'dark', 'rose', 'forest', 'christmas']) {
+for (const theme of ['light', 'charcoal', 'dark', 'rose', 'forest', 'christmas', 'night']) {
   test.describe(`the inks, ${theme}`, () => {
     test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
 

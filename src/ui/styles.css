@@ -8474,9 +8474,9 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
    keeps it: the top keeps its place from part to part and from page to
    page, a search that finds nothing included */
 .modal.learn-dialog {
-  /* (600 px on a wide window: the prose of the reading pages, in the
-     name's size, runs to about 75 characters a line) */
-  width: min(600px, calc(100vw - 24px));
+  /* Leave room for the record, both engine names and the action next
+     to short technique names. Reading text keeps its own 34em measure. */
+  width: min(656px, calc(100vw - 24px));
   height: 88vh;
   scrollbar-gutter: stable both-edges;
 }
