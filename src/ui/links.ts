@@ -8,7 +8,7 @@
 // Daily button that asks for the very game on the board, the one set
 // aside, or the one behind a puzzle being typed in, brings it back where
 // it was left. Only Restart starts a game under way again.
-import { useGame, playedOn, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition } from '../state/gameStore';
+import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition } from '../state/gameStore';
 import { rateOff } from '../state/rateOff';
 import type { PositionRefusal, GameInfo } from '../state/gameStore';
 import { dailyPuzzle } from '../engine/daily';
@@ -446,7 +446,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
       if (vs) challenge(vs);
       else if (from === 'import')
         useGame.setState({
-          notice: t('Imported from {site}, HoDoKu rating {score} ({level})', { site: t('a sudokUI link'), score: v.score, level: t.level(v.level) })
+          notice: importedFrom(t('a sudokUI link'), v)
         });
       positionRefused();
       return { opened: true };

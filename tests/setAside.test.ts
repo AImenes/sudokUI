@@ -234,6 +234,30 @@ describe('a link opened over a game under way', () => {
     expect(named()).toBe('the puzzle you were typing in, with your Hard game behind it');
   });
 
+  it('a surprise puzzle and its twin are still secret when brought back from the slot', () => {
+    g().startGame(HARD, 1348, 'Hard');
+    g().keepSecret();
+    play(2);
+    g().openOver(() => {
+      g().startGame(EASY, 196, 'Easy');
+      g().keepSecret();
+      return true;
+    });
+    play(1);
+    backToKept();
+    expect(g().info!.puzzle).toBe(HARD);
+    expect(g().notice).not.toMatch(/Hard|1348|196|Easy/);
+    expect(g().notice).toMatch(/cells filled/);
+    g().revealRating();
+    expect(gameName(g())).toBe('your Hard game');
+    useSettings.setState({ hideRating: true });
+    try {
+      expect(gameName(g())).toBe('your game');
+    } finally {
+      useSettings.setState({ hideRating: false });
+    }
+  });
+
   it('two games of the same name are told apart by their rating, and a rating that tells nothing apart is left out', () => {
     const game = (puzzle: string, score: number, level = 'Hard') =>
       ({ info: { puzzle, solution: '', score, level, practiceTech: null }, cells: [], autoCandidates: false, elapsedBefore: 0, won: false }) as never;
