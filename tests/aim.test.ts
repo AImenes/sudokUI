@@ -114,8 +114,8 @@ describe('the scale', () => {
       expect(at.y - 12).toBeGreaterThanOrEqual(0);
     }
     expect(named.slice(1, -1).map((rating) => figurePlace(rating).anchor)).toEqual(['end', 'end', 'middle', 'start']);
-    // the ends' figures, 12 units high at the most, stay inside the drawing: the keyboard's ring is drawn around it
-    expect(cy + figures + 12).toBeLessThanOrEqual(height);
+    // the larger high-zoom labels need 18 units including descenders: the keyboard's ring is drawn around it
+    expect(cy + figures + 18).toBeLessThanOrEqual(height);
   });
 });
 

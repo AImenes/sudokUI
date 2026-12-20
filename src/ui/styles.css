@@ -5299,6 +5299,11 @@ textarea {
     font-size: 15px;
   }
 
+  /* Clear the tick under the larger 1000, including font descent. */
+  .aim-figure:not(.minor,.end) {
+    transform: translateY(-2px);
+  }
+
   .aim-figure.minor,
   .spread-axis span.minor {
     display: none;
@@ -8054,6 +8059,12 @@ kbd {
   color: var(--muted);
 }
 
+/* Align the five tool centres with the edit row. Keep the title and
+   candidate controls inset, and the 1px border inside the column. */
+.assist-body > .action-row:not(.candidate-row) {
+  margin-inline: -7px;
+}
+
 .assist-zone .action-row button {
   padding: 7px 4px;
   background: none;
@@ -8197,6 +8208,15 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
     letter-spacing: 0;
   }
 }
+/* On platforms without a medium face, 600 selects bold. At this size
+   that puts Recommencer on a row by itself. Keep wrapping for text zoom. */
+@media (min-width: 861px), (max-width: 480px), (max-height: 520px) and (orientation: landscape) {
+  html[lang='fr'][data-buttons='regular'] .menu-row button {
+    font-weight: 500;
+    letter-spacing: -.025em;
+  }
+}
+
 /* a 320 px screen zoomed to 200% (160 px across): five icons need the
    whole column, so the gaps and the buttons' side padding give way and
    the five stay equal, the widest glyph (Erase's, in a wide font) whole */

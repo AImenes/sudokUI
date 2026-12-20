@@ -212,7 +212,7 @@ test('a fresh install uses Charcoal and the winter preset gives the other choice
   const selectedMark = page.locator('.pref-marks button[aria-pressed=true]');
   await expect(selectedMark).toBeVisible();
   await expect(selectedMark).toHaveText('Terminal');
-  await page.locator('.pref-marks summary').click();
+  await page.locator('.pref-marks summary').filter({ hasText: /^Logo and tab icon$/ }).click();
   await expect(selectedMark).toBeHidden();
   await page.locator('.pref-done').click();
   await page.locator('.topbar .gear').click();

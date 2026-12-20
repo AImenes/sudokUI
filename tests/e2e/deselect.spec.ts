@@ -176,17 +176,30 @@ test.describe('phone, 390 x 844: deselecting', () => {
     await page.getByRole('button', { name: 'Settings' }).tap();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings).toBeVisible();
-    // the blank beside the dialog's heading
-    const heading = await box(settings.getByRole('heading', { name: 'Settings' }));
-    const blank = { x: heading.x + heading.width + 20, y: heading.y + heading.height / 2 };
+    // The heading fills the remaining width. Tap between its last
+    // painted letter and the language selector, clear of either control.
+    const blank = await settings.getByRole('heading', { name: 'Settings' }).evaluate((heading) => {
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const text = range.getBoundingClientRect();
+      const language = heading.parentElement!.querySelector('.pref-language')!.getBoundingClientRect();
+      return { x: (text.right + language.left) / 2, y: text.top + text.height / 2 };
+    });
     expect((await under(page, blank)).control).toBe(false);
     await page.touchscreen.tap(blank.x, blank.y);
     await expect(settings).toBeVisible();
-    // the backdrop, which closes the dialog and no more
-    const modal = await box(settings);
+    // Settings fills the phone. Restart has an exposed backdrop,
+    // where a tap should only close the dialog.
+    await settings.getByRole('button', { name: 'Done', exact: true }).tap();
+    await expect(settings).toHaveCount(0);
+    await expect(status(page)).toContainText('Row 5, column 5');
+    await page.locator('.menu-row').getByRole('button', { name: 'Restart' }).tap();
+    const restart = page.getByRole('dialog', { name: 'Restart puzzle?' });
+    await expect(restart).toBeVisible();
+    const modal = await box(restart);
     expect(modal.y, 'room above the dialog for a tap on its backdrop').toBeGreaterThan(8);
     await page.touchscreen.tap(modal.x + modal.width / 2, modal.y / 2);
-    await expect(settings).toHaveCount(0);
+    await expect(restart).toHaveCount(0);
     await expect(status(page)).toContainText('Row 5, column 5');
   });
 });

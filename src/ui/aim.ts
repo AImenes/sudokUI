@@ -95,14 +95,15 @@ export const aimAtAngle = (deg: number, level: Level | null): number => clampAim
 
 /**
  * The dial's geometry, in the SVG's own units (its viewBox is 300 by
- * 176): the centre, the track's radius and its band, the needle's reach,
+ * 180): the centre, the track's radius and its band, the needle's reach,
  * the knob on the track that is dragged, the hub, how far the ticks reach
  * out of the track, and how far from the track every figure stands. In
  * the family of the top bar's gauge (dial.ts, DIAL), three times its size.
  */
 export const AIM_DIAL = {
   width: 300,
-  height: 176,
+  // At high zoom the two end labels use a larger font (styles.css).
+  height: 180,
   cx: 150,
   cy: 146,
   r: 106,
