@@ -168,6 +168,8 @@ export interface SoFar {
   hour: number;
   today: number;
   yesterday: number;
+  /** Median starts by the same cutoff, including days with zero recorded starts. */
+  median: number | null;
   /** of a whole day's games, the share begun by then, over the whole days the hours were read for; null without a game */
   share: number | null;
   days: number;
@@ -194,10 +196,13 @@ export function soFarOf(byDayHour: Record<string, number[]> | null | undefined, 
   const byHour = Array.from({ length: 24 }, (_, h) => days.reduce((a, d) => a + (byDayHour[d]?.[h] ?? 0), 0));
   const all = until(byHour, 24);
   const most = Math.max(...byHour);
+  const previous = days.map(d => until(byDayHour[d])).sort((a, b) => a - b);
+  const middle = Math.floor(previous.length / 2);
   return {
     hour,
     today: until(byDayHour[today]),
     yesterday: until(byDayHour[dayBefore(today, 1)]),
+    median: all === 0 ? null : (previous[middle] + previous[previous.length - 1 - middle]) / 2,
     share: all > 0 ? until(byHour) / all : null,
     days: days.length,
     busiest: all > 0 ? byHour.indexOf(most) : null
@@ -225,9 +230,9 @@ function nowTile(label: string, value: string, was: string, ...notes: string[]):
 /** the tile of today's games by this hour, against yesterday's by the same hour, practice included as the hours table counts */
 export function soFarTile(f: SoFar): string {
   const at = clockHour(f.hour);
-  const usual =
-    f.share === null || f.busiest === null ? '' : `; ${pct(f.share)} of a day's games are begun by then, the most at ${clockHour(f.busiest)}–${clockHour((f.busiest + 1) % 24)}`;
-  return `      <div><dt>Begun by ${at} UTC</dt><dd>${num(f.today)}</dd><small class="was">yesterday ${num(f.yesterday)}</small><small>practice included${esc(usual)}</small></div>`;
+  const usual = f.median === null ? '' : `${f.days}-day median ${f.median.toLocaleString('en-GB')} · `;
+  const activity = f.busiest === null ? '' : `<small>${pct(f.share)} by then · peak ${clockHour(f.busiest)}–${clockHour((f.busiest + 1) % 24)} UTC</small>`;
+  return `      <div><dt>Begun by ${at} UTC</dt><dd>${num(f.today)}</dd><small class="was">yesterday by ${at}, ${num(f.yesterday)}</small><small>${usual}practice included</small>${activity}</div>`;
 }
 
 /** what the section is given besides today's rows: the games begun by this hour, and the week's verdict toward 100 a day, as HTML */
@@ -259,7 +264,7 @@ export function todaySection(t: Today, more: TodayMore = {}): string {
   const when = at.otherDay ? `<strong>${esc(at.oslo)}</strong> (${esc(at.utc)}, ${esc(at.date)})` : `<strong>${esc(at.oslo)}</strong> (${esc(at.utc)}), ${esc(at.date)}`;
   return [
     '    <h2>Today so far</h2>',
-    `    <p class="lead">${when}. Under each number: yesterday's whole day.</p>`,
+    `    <p class="lead">${when}. Yesterday covers the full UTC day${more.soFar ? ' except for the hourly comparison' : ''}.</p>`,
     more.verdict ?? '',
     '    <h3>Games</h3>',
     tiles(games, 'now'),
@@ -274,6 +279,7 @@ export function todaySection(t: Today, more: TodayMore = {}): string {
         `Door games are the advent calendar's, the play lines of kind Advent calendar: they are among the games begun and completed, not more games, so they are the small print under those two. The Christmas section counts only the lines that name their door, so its figures can be lower.`,
         `Landings are people opening a page from outside the site: a home page (/, /nb/, /es/, /de/, /fr/), a share page (a /p/ link, a daily's or a door's address), or the calendar's page, each with its most common words (the words of the launch log; none is no referrer). The calendar's page has a tile of its own here, as in the Christmas section; the week's landings below leave it out. Shares are links and pictures shared from the app.`,
         `Begun by this hour comes from the rows of When games begin (All the tables), which the page already reads: every game begun, practice included, by whole UTC hour, so today and yesterday are set side by side at the same hour; it shows once the day's first whole hour has gone. The share of a day's games begun by then, and the busiest hour, are over the whole days that table reads.`,
+        'The median compares starts up to the same hour across those complete UTC days, including days with zero recorded starts.',
         `The line toward 100 a day is the one at the top of Toward 100 a day: the last 7 whole days' average of games begun against the owner's line, and its change on the 7 days before against the rise needed each week.`
       ],
       'How today is counted'

@@ -1452,8 +1452,8 @@ describe('the dashboard', () => {
     expect(html).toContain('<th>In installed app</th>');
     expect(html).not.toContain('<th>Installed</th>');
     expect(html).toContain('<dt>Landings yesterday</dt><dd>5</dd>');
-    expect(html).toContain('<dt>New players</dt><dd>75%</dd>');
-    expect(html).toContain('<dt>Returning players</dt><dd>25%</dd>');
+    expect(html).toContain('<dt>First-day starts</dt><dd>75%</dd>');
+    expect(html).toContain('<dt>Later-day starts</dt><dd>25%</dd>');
     expect(html).toContain('<dt>Shares, last 7 days</dt><dd>4</dd><small>2 through the share sheet, 2 copied</small>');
     expect(html).toContain('<dt>Landings per share</dt><dd>1.25</dd>');
     // the plan's fifteen numbers, and today's six beside yesterday's: no door games or calendar page in October
@@ -1469,7 +1469,8 @@ describe('the dashboard', () => {
     expect(html.indexOf('Puzzle link (Share)')).toBeLessThan(html.indexOf('Daily line (win screen)'));
     expect(html).toContain('<tr><td>Enjoy Sudoku forum</td><td>0</td><td>3</td><td>3</td><td>60%</td></tr>');
     expect(html).toContain('<tr><td>No referrer: typed, a bookmark, most apps</td><td>0</td><td>2</td><td>2</td><td>40%</td></tr>');
-    expect(html.indexOf('Enjoy Sudoku forum')).toBeLessThan(html.indexOf('No referrer'));
+    const sources = html.split('<section id="sources">')[1].split('</section>')[0];
+    expect(sources).toMatch(/<td>Enjoy Sudoku forum<\/td>[\s\S]+<td>No referrer: typed, a bookmark, most apps<\/td>/);
     // a week without landings says so
     expect(renderAdmin(metricsOf([], NOW()))).toContain('<tr><td>No landings</td><td>0</td><td>0</td><td>0</td><td>—</td></tr>');
   });
@@ -1742,7 +1743,7 @@ describe('the dashboard', () => {
     expect(html).toContain('<tr><td>24</td><td>24 Dec</td><td>Hard 1018</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>');
     expect(html.indexOf('<h2>Christmas')).toBeGreaterThan(html.indexOf('<h2>The week'));
     expect(html.indexOf('<h2>Christmas')).toBeLessThan(html.indexOf('</body>'));
-    expect(html).toContain('<a href="#christmas">Christmas</a><a href="#tables">All the tables</a>');
+    expect(html).toContain('<a href="#christmas">Christmas</a><a href="#tables">Tables</a>');
   });
 
   it('reads the doors’ counts in December with a second query, and keeps the page when that one fails', async () => {

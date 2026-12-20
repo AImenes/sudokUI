@@ -375,6 +375,8 @@ export function sampleDatabase(s: Sample, kept: SqliteD1 = sqliteD1()) {
 
 export interface SampleOptions {
   seed?: number;
+  /** Give the offline preview a mix of current and earlier releases. */
+  release?: string;
   /** the days the database keeps: an empty table by default, as on the first load after it came */
   kept?: SqliteD1;
   /** no database bound at all */
@@ -386,6 +388,11 @@ export interface SampleOptions {
 /** a load of the dashboard at `now`, from the made-up month, through the real handleAdmin: its status, its page, and the queries it asked */
 export async function sampleRun(now: Date, options: SampleOptions = {}): Promise<{ status: number; html: string; asked: string[] }> {
   const s = sampleData(now, options.seed ?? 7);
+  if (options.release) {
+    for (const row of s.versions) {
+      if (row.version === '1.0.0+ac5e4a2') row.version = options.release + '+ac5e4a2';
+    }
+  }
   const answers = sampleAnswers(now, s);
   const asked: string[] = [];
   const doFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
