@@ -26,15 +26,18 @@ test('sudokUI puzzles work offline from the keyboard, with a separate draw at ea
   for (const level of levels) {
     await page.locator('.menu-row button').first().click();
     const folder = page.getByRole('button', { name: 'sudokUI puzzles', exact: true });
-    await expect(folder).toHaveAccessibleDescription('Five levels · 50 puzzles each');
+    await expect(folder).toHaveAccessibleDescription('250 puzzles · 50 per level');
     await expect(folder).toHaveAttribute('aria-expanded', 'false');
     await folder.press('Enter');
     await expect(folder).toHaveAttribute('aria-expanded', 'true');
     const rows = page.getByRole('region', { name: 'sudokUI puzzles' }).locator('.logo-level');
-    await expect(rows).toHaveText(levels);
+    await expect(rows.locator('.logo-name')).toHaveText(levels);
+    await expect(rows.first()).toContainText('0/50 solved');
     for (let i = 0; i <= levels.indexOf(level); i++) await page.keyboard.press('Tab');
     await expect(rows.nth(levels.indexOf(level))).toBeFocused();
     await page.keyboard.press('Space');
+    await expect(page.locator('.logo-cell')).toHaveCount(25);
+    await page.locator('.logo-random').press('Enter');
     await expect(folder).toHaveCount(0);
     await expect(page.locator('.level-badge').first()).toHaveText(level);
     const info = await saved(page);
@@ -60,7 +63,7 @@ test('a shared board and the normal New game list leave the S collection alone',
 });
 
 for (const [width, height, lang, heading] of [
-  [320, 568, 'fr', 'Grilles sudokUI'], [568, 320, 'nb', 'sudokUI-oppgaver'],
+  [390, 844, 'en', 'sudokUI puzzles'], [320, 568, 'fr', 'Grilles sudokUI'], [568, 320, 'nb', 'sudokUI-oppgaver'],
   [768, 1024, 'de', 'sudokUI-Rätsel'], [1366, 768, 'es', 'Sudokus de sudokUI']
 ] as const) {
   test(`sudokUI puzzles fit at ${width}×${height} in ${lang} and respect hidden difficulty`, async ({ page }) => {
@@ -78,14 +81,63 @@ for (const [width, height, lang, heading] of [
       const dialog = document.querySelector('.new-dialog')!.getBoundingClientRect();
       return buttons.map((b) => {
         const r = b.getBoundingClientRect();
-        return r.height >= 44 && r.top >= dialog.top - 1 && r.bottom <= dialog.bottom + 1 && b.scrollWidth <= b.clientWidth + 1;
+        return r.height >= 44 && r.left >= dialog.left && r.right <= dialog.right && b.scrollWidth <= b.clientWidth + 1;
       });
     });
     expect(sizes).toEqual(Array(6).fill(true));
     await page.locator('.logo-level[data-level="Extreme"]').click();
+    await expect(page.locator('.logo-order span')).toHaveCount(0);
+    const cells = page.locator('.logo-cell');
+    await expect(cells).toHaveCount(25);
+    expect(await cells.evaluateAll((tiles) => tiles.every((tile) => {
+      const rect = tile.getBoundingClientRect();
+      return rect.width >= 44 && rect.height >= 44 && tile.scrollWidth <= tile.clientWidth + 1;
+    }))).toBe(true);
+    await page.locator('.logo-pages button').last().click();
+    await expect(cells.last()).toHaveText('50');
+    await cells.last().click();
     await expect(toggle).toHaveCount(0);
+    expect((await saved(page)).puzzle).toBe('..2463.5..65......38........7312......18.63......7912........82......71..4.2186..');
     expect((await saved(page)).level).toBe('Extreme');
     await expect(page.locator('.topbar .score-btn strong')).toHaveCount(0);
     await expect(page).toHaveTitle('sudokUI');
   });
 }
+
+test('the collection resumes an open S and remembers each numbered result across a reload', async ({ page }) => {
+  await page.goto('/#p=' + shared);
+  await gameOnBoard(page, shared);
+  const open = async () => {
+    await page.locator('.menu-row button').first().click();
+    await page.locator('.logo-toggle').click();
+    await page.locator('.logo-level[data-level="Easy"]').click();
+  };
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('KeyZ');
+  const current = await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state);
+  await open();
+  await page.locator('.logo-cell[aria-current]').click();
+  await expect(page.locator('.new-dialog')).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.cells)).toEqual(current.cells);
+  expect(await drawn(page, 'Easy')).toEqual([]);
+
+  await page.evaluate(() => {
+    const logoRecords = Object.fromEntries(Array.from({ length: 25 }, (_, i) => ['s1-Easy-' + (i + 1), i === 0 ? null : 19_800_000]));
+    localStorage.setItem('sudokui-stats-v1', JSON.stringify({ version: 0, state: { logoRecords } }));
+  });
+  await page.reload();
+  await gameOnBoard(page, shared);
+  await open();
+  await expect(page.locator('.logo-level').first()).toContainText('25/50 solved · 24 unaided');
+  await expect(page.locator('.logo-pages button').last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.logo-next')).toHaveText('Next unsolved · 26');
+  await page.locator('.logo-pages button').first().click();
+  await expect(page.locator('.logo-cell').first()).toContainText('Aided');
+  await expect(page.locator('.logo-cell').nth(1)).toContainText('330:00');
+  await page.locator('.logo-level').first().click();
+  await expect(page.locator('.logo-grid')).toHaveCount(0);
+  await page.locator('.logo-level').first().click();
+  await page.locator('.logo-next').click();
+  await gameOnBoard(page, '..5349.1..42......16........8613......32.84......9735........43......58..5.7139..');
+  expect(await drawn(page, 'Easy')).toEqual([]);
+});

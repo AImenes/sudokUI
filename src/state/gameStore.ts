@@ -1327,11 +1327,15 @@ export function foundNotice(tech: Tech): string {
  *  game (startGame), and its solve counts again */
 function recordWin(s: GameStore) {
   if (!s.info || s.solved) return;
-  useGame.setState({ solved: true, solvedMs: s.elapsedMs(), solvedAssisted: s.assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
+  const ms = s.elapsedMs();
+  useGame.setState({ solved: true, solvedMs: ms, solvedAssisted: s.assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
   // timed under the puzzle's level, the one every player sees (shownRating);
   // a completion always, a timed one only when its time counts (timing.ts)
-  if (!s.info.practiceTech) useStats.getState().recordSolve(s.info.level, s.elapsedMs(), !s.assisted, s.info.dailyKey, isTimed(s.info, s.untimed));
-  useTelemetry.getState().track('completed', s.info.level, Math.floor(s.elapsedMs() / 1000), kindOf(s.info), s.info.adventDoor, s.assisted);
+  if (!s.info.practiceTech) {
+    const { level, dailyKey, adventDoor, puzzle } = s.info;
+    useStats.getState().recordSolve(level, ms, !s.assisted, dailyKey, isTimed(s.info, s.untimed), adventDoor ? undefined : puzzle);
+  }
+  useTelemetry.getState().track('completed', s.info.level, Math.floor(ms / 1000), kindOf(s.info), s.info.adventDoor, s.assisted);
   recordDaily(s);
 }
 

@@ -62,6 +62,7 @@ import { calendarOffer } from '../content/season';
 import { DailyDrawing, AdventMotif, AdventDoor } from './TodayArt';
 import { BRAND } from './brand';
 import { LogoPuzzles } from './LogoPuzzles';
+import { numberedLogoPuzzle } from '../content/logoPuzzles';
 import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
@@ -454,8 +455,12 @@ export function NewGameDialog({
       </section>
 
       <LogoPuzzles
-        onPlay={(level) => {
-          if (play.acts()) onFound(takeLogoPuzzle(level, useGame.getState().info?.puzzle));
+        onPlay={(level, number) => {
+          if (!play.acts()) return;
+          const { info, solved, custom } = useGame.getState();
+          const entry = number ? numberedLogoPuzzle(level, number) : takeLogoPuzzle(level, info?.puzzle);
+          if (!solved && !custom && info?.puzzle === entry.puzzle && !info.fromPosition && !info.practiceTech) onClose();
+          else onFound(entry);
         }}
       />
 

@@ -9,6 +9,7 @@ import { play } from './play';
 import { Tech, Level, TECHS, asLevel } from '../engine/ratings';
 import { worth } from '../content/frequency';
 import { translator } from '../content/i18n';
+import { logoKey, logoNumber } from '../content/logoPuzzles';
 import { localDateKey } from '../content/dailies';
 
 export interface TechStat {
@@ -66,7 +67,18 @@ export interface BandStat {
 /** the record of a level's timed games, none when there is none */
 export const timedOf = (b: BandStat | undefined): TimedStat => b?.timed ?? { solves: 0, bestMs: 0, totalMs: 0 };
 
+// Absent means unsolved, null means solved with help only, and a number
+// is the best unassisted time in milliseconds. Draw history is separate.
+export type LogoRecords = Partial<Record<string, number | null>>;
+
+function readLogoRecords(records?: LogoRecords): LogoRecords {
+  return Object.fromEntries(Object.entries(records ?? {}).filter(([key, ms]) =>
+    /^s1-(Easy|Medium|Hard|Unfair|Extreme)-([1-9]|[1-4][0-9]|50)$/.test(key) &&
+    (ms === null || (typeof ms === 'number' && Number.isFinite(ms) && ms >= 0))));
+}
+
 export interface Stats {
+  logoRecords: LogoRecords;
   techs: Partial<Record<Tech, TechStat>>;
   game: GameTally;
   bands: Partial<Record<Level, BandStat>>;
@@ -91,7 +103,7 @@ export interface Stats {
   recordHinted: (tech: Tech) => void;
   recordError: () => void;
   /** a finished game: a completion, and a timed one when `timed` (src/state/timing.ts) */
-  recordSolve: (level: Level, ms: number, unassisted: boolean, dailyKey?: string, timed?: boolean) => void;
+  recordSolve: (level: Level, ms: number, unassisted: boolean, dailyKey?: string, timed?: boolean, puzzle?: string) => void;
 }
 
 const emptyGame = (): GameTally => ({ unaided: {}, hinted: {}, errors: 0, beyond: 0 });
@@ -117,6 +129,7 @@ export const useStats = create<Stats>()(
   persist(
     (set) => ({
       techs: {},
+      logoRecords: {},
       game: emptyGame(),
       bands: {},
       dailyDays: [],
@@ -159,7 +172,7 @@ export const useStats = create<Stats>()(
 
       recordError: () => set((s) => ({ game: { ...s.game, errors: s.game.errors + 1 } })),
 
-      recordSolve: (level, ms, unassisted, dailyKey, timed = true) =>
+      recordSolve: (level, ms, unassisted, dailyKey, timed = true, puzzle) =>
         set((s) => {
           const b = s.bands[level] ?? { solves: 0, unassisted: 0, bestMs: 0, totalMs: 0 };
           const t = timedOf(b);
@@ -174,7 +187,12 @@ export const useStats = create<Stats>()(
             }
           };
           const dailyDays = dailyKey && !s.dailyDays.includes(dailyKey) ? [...s.dailyDays, dailyKey] : s.dailyDays;
-          return { bands, dailyDays };
+          const number = timed && puzzle && !dailyKey ? logoNumber(level, puzzle) : undefined;
+          if (!number) return { bands, dailyDays };
+          const key = logoKey(level, number);
+          const best = s.logoRecords[key];
+          const record = unassisted ? Math.min(best ?? ms, ms) : best ?? null;
+          return { bands, dailyDays, logoRecords: { ...s.logoRecords, [key]: record } };
         })
     }),
     {
@@ -182,13 +200,13 @@ export const useStats = create<Stats>()(
       // written only by the page that holds the play (src/state/play.ts)
       storage: createJSONStorage(() => play.storage()),
       // the credits on their way are this page's own, in its memory
-      partialize: (s) => ({ techs: s.techs, game: s.game, bands: s.bands, dailyDays: s.dailyDays }),
+      partialize: (s) => ({ techs: s.techs, game: s.game, bands: s.bands, dailyDays: s.dailyDays, logoRecords: s.logoRecords }),
       // records kept under the band names from before HoDoKu's five levels
       // are read as their level's (foldBands); the five names are also old
       // bands', so a record written now still reads in an older build
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Stats>;
-        return { ...current, ...p, bands: foldBands(p.bands ?? {}), pending: current.pending };
+        return { ...current, ...p, logoRecords: readLogoRecords(p.logoRecords), bands: foldBands(p.bands ?? {}), pending: current.pending };
       }
     }
   )

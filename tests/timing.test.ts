@@ -39,6 +39,7 @@ let posts: any[] = [];
 const { useGame, solvePath, encodePosition } = await import('../src/state/gameStore');
 const { useDailyStats } = await import('../src/state/dailyStats');
 const { useSettings } = await import('../src/state/settings');
+const { logoKey, numberedLogoPuzzle } = await import('../src/content/logoPuzzles');
 const { useStats, foldBands, timedOf, TIMED_SINCE } = await import('../src/state/stats');
 const { useTelemetry } = await import('../src/state/telemetry');
 const { isTimed, untimedWhy, stepsWarns } = await import('../src/state/timing');
@@ -109,7 +110,7 @@ beforeEach(() => {
   tracked = [];
   useSettings.setState({ autoSendDaily: false, dontCount: true, confirmAssist: true, celebrate: false });
   useTelemetry.setState({ track: (...a: unknown[]) => void tracked.push(a) } as never);
-  useStats.setState({ bands: {}, dailyDays: [] });
+  useStats.setState({ bands: {}, dailyDays: [], logoRecords: {} });
   useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, inFlight: {} });
   useGame.setState({ info: null, counted: false, solved: false, won: false, untimed: false, solvedUntimed: null, paused: false, away: false, history: [], future: [] });
 });
@@ -487,5 +488,62 @@ describe('the record from before timed solves', () => {
       Hard: { solves: 1, unassisted: 1, bestMs: 0, totalMs: 0, timed: { solves: 1, bestMs: 650_000, totalMs: 650_000 } }
     });
     expect(folded.Hard).toEqual({ solves: 3, unassisted: 2, bestMs: 500_000, totalMs: 1_100_000, timed: { solves: 2, bestMs: 650_000, totalMs: 1_350_000 } });
+  });
+});
+
+describe('the numbered S collection on this device', () => {
+  const { level, puzzle, score } = numberedLogoPuzzle('Easy', 26);
+  const key = logoKey(level, 26);
+
+  it('keeps aided credit and only improves the best with a faster unassisted replay', async () => {
+    const start = () => g().startGame(puzzle, score, level);
+    start();
+    g().check();
+    solveAll();
+    expect(useStats.getState().logoRecords).toEqual({ [key]: null });
+    start();
+    vi.advanceTimersByTime(5 * 60 * 60 * 1000);
+    solveAll();
+    const first = g().solvedMs!;
+    expect(first).toBeGreaterThanOrEqual(5 * 60 * 60 * 1000);
+    expect(useStats.getState().logoRecords[key]).toBe(first);
+    start();
+    g().check();
+    solveAll();
+    expect(useStats.getState().logoRecords[key]).toBe(first);
+    start();
+    solveAll();
+    const best = g().solvedMs!;
+    expect(best).toBeLessThan(first);
+    start();
+    vi.advanceTimersByTime(10_000);
+    solveAll();
+    const saved = storage.get('sudokui-stats-v1')!;
+    useStats.setState({ logoRecords: {} });
+    storage.set('sudokui-stats-v1', saved);
+    await useStats.persist.rehydrate();
+    expect(useStats.getState().logoRecords).toEqual({ [key]: best });
+    expect(posts).toHaveLength(0);
+  });
+
+  it('never credits a Steps jump, a part-way position, a daily or an unrelated game', () => {
+    g().startGame(puzzle, score, level);
+    jumpToLast(puzzle);
+    solveAll();
+    g().startGame(puzzle, score, level);
+    useGame.setState({ info: { ...g().info!, fromPosition: true } });
+    solveAll();
+    useStats.getState().recordSolve(level, 123, true, '2026-12-01', true, puzzle);
+    g().startGame(EASY, 196, 'Easy');
+    solveAll();
+    expect(useStats.getState().logoRecords).toEqual({});
+  });
+
+  it('reads an older save without inferring solves and discards invalid records', async () => {
+    for (const state of [{}, { logoRecords: { [key]: -1, 's1-Hard-51': 1000, 's1-Easy-2': '5' } }]) {
+      storage.set('sudokui-stats-v1', JSON.stringify({ state, version: 0 }));
+      await useStats.persist.rehydrate();
+      expect(useStats.getState().logoRecords).toEqual({});
+    }
   });
 });

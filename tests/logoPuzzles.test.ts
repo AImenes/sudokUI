@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { FIRST_PUZZLE } from '../src/content/firstPuzzle';
-import { LOGO_COUNT, logoPuzzle } from '../src/content/logoPuzzles';
+import { LOGO_COUNT, logoNumber, logoPuzzle, numberedLogoPuzzle } from '../src/content/logoPuzzles';
 import puzzles from '../src/content/logoPuzzles.json';
 import { parseGrid } from '../src/engine/board';
 import { countSolutions } from '../src/engine/bruteForce';
@@ -70,4 +70,18 @@ it('tolerates corrupt history, avoids a shared board, and deals even if storage 
   expect(takeLogoPuzzle('Medium', logoPuzzle('Medium', 0).puzzle)).toEqual(logoPuzzle('Medium', 1));
   expect(takeLogoPuzzle('Medium')).toEqual(logoPuzzle('Medium', 0));
   expect(takeLogoPuzzle('Medium')).toEqual(logoPuzzle('Medium', 2));
+});
+
+it('keeps permanent numbers in ascending order without changing the random draw indices', () => {
+  expect(logoNumber('Easy', FIRST_PUZZLE.puzzle)).toBe(9);
+  for (const level of LEVELS) {
+    let score = 0;
+    for (let number = 1; number <= LOGO_COUNT; number++) {
+      const entry = numberedLogoPuzzle(level, number);
+      expect(entry.score).toBeGreaterThanOrEqual(score);
+      expect(logoNumber(level, entry.puzzle)).toBe(number);
+      expect(logoNumber(level, entry.puzzle.split('').reverse().join(''))).toBeUndefined();
+      score = entry.score;
+    }
+  }
 });

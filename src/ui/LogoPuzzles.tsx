@@ -1,6 +1,9 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react';
 import { FIRST_PUZZLE } from '../content/firstPuzzle';
-import { LOGO_COUNT } from '../content/logoPuzzles';
+import { useStats } from '../state/stats';
+import { useGame, useRatingHidden } from '../state/gameStore';
+import { clockOf } from '../content/share';
+import { LOGO_COUNT, logoKey, logoNumber } from '../content/logoPuzzles';
 import { useT } from '../content/i18n';
 import { LEVELS, type Level } from '../engine/ratings';
 
@@ -22,17 +25,103 @@ function Chevron() {
   );
 }
 
-export function LogoPuzzles({ onPlay }: { onPlay: (level: Level) => void }) {
+const PAGE_SIZE = 25;
+const numbers = Array.from({ length: LOGO_COUNT }, (_, i) => i + 1);
+type PlayLogo = (level: Level, number?: number) => void;
+
+function LevelGrid({ level, records, onPlay }: {
+  level: Level;
+  records: (number | null | undefined)[];
+  onPlay: PlayLogo;
+}) {
+  const t = useT();
+  const hidden = useRatingHidden();
+  const current = useGame((s) => s.info?.level === level && !s.solved && !s.custom &&
+    !s.info.fromPosition && !s.info.practiceTech ? logoNumber(level, s.info.puzzle) : undefined);
+  const next = numbers.find((n) => records[n - 1] === undefined);
+  const [offset, setOffset] = useState(next && next > PAGE_SIZE ? PAGE_SIZE : 0);
+  const best = t('Best unaided time');
+  const aided = t('Solved with help');
+  return (
+    <div className="logo-panel">
+      <div className="logo-order">
+        <strong>{t.level(level)}</strong>
+        {!hidden && <span>{t('By HoDoKu rating · Low to high')}</span>}
+      </div>
+      <div className="logo-pages">
+        {[0, PAGE_SIZE].map((start) => {
+          const end = start + PAGE_SIZE;
+          const solved = records.slice(start, end).filter((v) => v !== undefined).length;
+          return (
+            <button key={start} aria-pressed={offset === start} onClick={() => setOffset(start)}>
+              {start + 1}–{end}
+              <small>{solved}/{PAGE_SIZE}</small>
+            </button>
+          );
+        })}
+      </div>
+      <div className="logo-grid">
+        {numbers.slice(offset, offset + PAGE_SIZE).map((n) => {
+          const ms = records[n - 1];
+          const time = typeof ms === 'number' ? clockOf(Math.floor(ms / 1000)) : null;
+          const status = time ? 'best' : ms === null ? 'aided' : n === next ? 'next' : 'open';
+          const line = time ?? (ms === null ? t('Aided') : n === next ? t('Next||short label in the numbered S grid') : null);
+          const label = [t.level(level) + ' ' + n, time ? best + ' ' + time : ms === null ? aided : line,
+            n === current && t('Resume game')].filter(Boolean).join(' · ');
+          return (
+            <button key={n} className="logo-cell" data-state={status} aria-label={label}
+              aria-current={n === current || undefined} onClick={() => onPlay(level, n)}>
+              {n}
+              {line && <small>{line}</small>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="logo-key"><span>{best}</span><span>{aided}</span></div>
+      <div className="logo-actions">
+        {next ? (
+          <button className="logo-next" onClick={() => onPlay(level, next)}>
+            {next === current ? t('Resume game') : t('Next unsolved')} · {next}
+          </button>
+        ) : <strong>{t('All solved!')}</strong>}
+        <button className="logo-random" onClick={() => onPlay(level)}>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 5h1c6 0 7 10 13 10h2m-3-3 3 3-3 3M2 15h1c2 0 3.5-1.2 4.8-3m4.4-4C13.5 6.2 15 5 17 5h1m-3-3 3 3-3 3" />
+          </svg>
+          {t('Random')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function LogoPuzzles({ onPlay }: { onPlay: PlayLogo }) {
   const t = useT();
   const id = useId();
   const [open, setOpen] = useState(false);
+  const [selected, select] = useState<Level | null>(null);
+  const records = useStats((s) => s.logoRecords);
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!open || !box.current) return;
-    const dialog = box.current.closest('.modal');
-    const short = dialog && box.current.offsetHeight > dialog.clientHeight;
-    box.current.scrollIntoView({ block: short ? 'start' : 'nearest' });
-  }, [open]);
+    const el = box.current;
+    const dialog = el.closest('.modal')!;
+    const room = dialog.clientHeight - (parseFloat(getComputedStyle(dialog).scrollPaddingTop) || 0);
+    // On short screens anchor the level above the grid, clear of the sticky heading.
+    const row = el.querySelector('.logo-level[aria-expanded="true"]');
+    const panel = el.querySelector('.logo-panel');
+    let target: Element = el;
+    if (row && panel && el.offsetHeight > room) {
+      const area = panel.getBoundingClientRect();
+      const level = row.getBoundingClientRect();
+      // Keep the introduction if it fits. In two columns, start at the
+      // top of the grid even when the player chooses the very last level.
+      if (area.bottom - el.getBoundingClientRect().top > room - 12) {
+        target = area.left > level.right - 1 ? panel : row;
+      }
+    }
+    target.scrollIntoView({ block: el.offsetHeight > room ? 'start' : 'nearest' });
+  }, [open, selected]);
 
   return (
     <section className="new-section" aria-labelledby={id}>
@@ -43,19 +132,39 @@ export function LogoPuzzles({ onPlay }: { onPlay: (level: Level) => void }) {
             <PuzzleMark />
             <span>
               <strong id={id}>{t('sudokUI puzzles')}</strong>
-              <small id={`${id}count`}>{t('Five levels · {n} puzzles each', { n: LOGO_COUNT })}</small>
+              <small id={`${id}count`}>{t('{total} puzzles · {n} per level', { total: LEVELS.length * LOGO_COUNT, n: LOGO_COUNT })}</small>
             </span>
             <Chevron />
           </button>
         </h4>
         <div id={`${id}levels`} hidden={!open}>
-          {open && LEVELS.map((level) => (
-            <button key={level} className="logo-level" data-level={level} onClick={() => onPlay(level)}>
-              <span className="level-dot" aria-hidden="true" />
-              <span>{t.level(level)}</span>
-              <Chevron />
-            </button>
-          ))}
+          {open && <>
+            <div className="logo-intro">
+              <strong>{t('Welcome to the logo-shaped puzzles!')}</strong>
+              {t('The S stays the same. Each puzzle has different starting digits and its own solution.')}
+            </div>
+            <div className="logo-levels">
+              {LEVELS.map((level) => {
+                const times = numbers.map((n) => records[logoKey(level, n)]);
+                const solved = times.filter((v) => v !== undefined).length;
+                const unaided = times.filter((v) => typeof v === 'number').length;
+                const active = selected === level;
+                return (
+                  <Fragment key={level}>
+                    <button className="logo-level" data-level={level} aria-expanded={active}
+                      onClick={() => select(active ? null : level)}>
+                      <span className="level-dot" aria-hidden="true" />
+                      <span className="logo-name">{t.level(level)}</span>
+                      <small>{t('{solved}/{total} solved · {unaided} unaided', { solved, total: LOGO_COUNT, unaided })}</small>
+                      <Chevron />
+                    </button>
+                    {active && <LevelGrid level={level} records={times} onPlay={onPlay} />}
+                  </Fragment>
+                );
+              })}
+            </div>
+            <div className="logo-local">{t('Progress and personal bests stay on this device.')}</div>
+          </>}
         </div>
       </div>
     </section>

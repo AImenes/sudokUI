@@ -811,3 +811,19 @@ The browser remembers the indices already drawn in local storage under
 `sudokui-logo-v1-<level>`. Once all 50 have appeared a new round starts.
 If storage is unavailable the order lasts until the page closes. Changing
 the order of the source data requires a new storage key.
+
+The collection opens one level at a time, with two pages of 25 puzzles.
+Numbers 1–50 follow the original HoDoKu scores from low to high, with ties
+in source order. The fixed order in `src/content/logoPuzzles.ts` keeps
+each number attached to its givens. Random uses the original draw history.
+Picking a number or Next unsolved leaves that history alone. Picking the
+current puzzle resumes it.
+
+The local stats save keeps one record per eligible solve under
+`logoRecords`, keyed by edition, level and number (for example
+`s1-Easy-9`). Missing means unsolved. A null value means solved only
+with help. A number is the fastest unaided time in milliseconds. Later
+help never overrides a best. The same givens on a plain first visit or a
+full puzzle link count too. Walkthroughs, part-way starts, practice,
+Daily and Advent games do not earn collection progress. There is no
+backfill from random draws and no per-puzzle reporting to the server.
