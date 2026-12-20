@@ -424,7 +424,7 @@ describe("the Learn diagrams after phase 4's first review (docs/hint-drawing-set
   };
   /** the style block every diagram had before phase 4, as main's boardSvg writes it */
   const MAIN_STYLE =
-    '<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}.giv{font-size:34px;font-weight:700;fill:#1b2233}.ent{font-size:34px;font-weight:600;fill:#2f6fd0}.cd{font-size:13px;fill:#5d6577}.mk{font-size:12.5px;font-weight:700;fill:#10131c}.rm{font-size:12.5px;font-weight:700;fill:#1b2233}.lab{font-size:12px;fill:#7a8294}.ko text{fill:#000!important;stroke:#000;stroke-width:max(.12em,2.4px);stroke-linejoin:round}</style>';
+    '<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}.giv{font-size:34px;font-weight:700;fill:#1b2233}.ent{font-size:34px;font-weight:600;fill:#2f6fd0}.cd{font-size:13px;fill:#5d6577}.mk{font-size:12.5px;font-weight:700;fill:#10131c}.rm{font-size:12.5px;font-weight:700;fill:#1b2233}.lab{font-size:12px;fill:#5d6577}.ko text{fill:#000!important;stroke:#000;stroke-width:max(.12em,2.4px);stroke-linejoin:round}</style>';
   const styleOf = (svg: string) => svg.match(/<style>[\s\S]*?<\/style>/)![0];
 
   it("end an arrow at a \"one of these\" square's reach and a gap, further than a disc's off its axes, as the app's board does", async () => {

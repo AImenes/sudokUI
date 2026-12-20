@@ -1,5 +1,5 @@
 import { Grid, bit, boxOf, cellName, cellNames } from '../board';
-import { Step, CellDigit } from '../steps';
+import { Step, type AcceptEliminations, CellDigit } from '../steps';
 import { Tech } from '../ratings';
 import { combinations } from './subsets';
 import { aDigit, listAnd, tr, unitName } from '../text';
@@ -50,7 +50,7 @@ const popcount9 = (m: number): number => bitsOf(m).length;
  */
 const digitHeld = (label: string): string => label.replace(/ (\d)$/, '\u00a0$1');
 
-export function findBasicFish(g: Grid, size: number): Step | null {
+export function findBasicFish(g: Grid, size: number, accept?: AcceptEliminations): Step | null {
   for (const rows of [true, false]) {
     for (let d = 1; d <= 9; d++) {
       const positions = linePositions(g, d, rows);
@@ -72,7 +72,7 @@ export function findBasicFish(g: Grid, size: number): Step | null {
             if (g.values[c] === 0 && g.cands[c] & bit(d)) elims.push({ cell: c, digit: d });
           }
         }
-        if (!elims.length) continue;
+        if (!elims.length || (accept && !accept(elims))) continue;
         const baseCells = baseLines.flatMap((l) =>
           bitsOf(positions[l]).map((p) => cellAt(rows, l, p))
         );
@@ -250,7 +250,7 @@ function finnedWalk(
  * Finned/sashimi basic fish. All fins must share a box; eliminations are
  * restricted to cover cells inside the fin box.
  */
-export function findFinnedFish(g: Grid, size: number, sashimi: boolean): Step | null {
+export function findFinnedFish(g: Grid, size: number, sashimi: boolean, accept?: AcceptEliminations): Step | null {
   for (const rows of [true, false]) {
     for (let d = 1; d <= 9; d++) {
       const positions = linePositions(g, d, rows);
@@ -294,7 +294,7 @@ export function findFinnedFish(g: Grid, size: number, sashimi: boolean): Step | 
               if (g.values[c] === 0 && g.cands[c] & bit(d)) elims.push({ cell: c, digit: d });
             }
           }
-          if (!elims.length) continue;
+          if (!elims.length || (accept && !accept(elims))) continue;
           const baseCells = baseLines.flatMap((l) =>
             bitsOf(positions[l] & cover).map((p) => cellAt(rows, l, p))
           );

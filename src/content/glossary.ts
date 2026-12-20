@@ -213,7 +213,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'snyder-notation',
     term: 'Snyder notation',
-    definition: 'A marking method named after Thomas Snyder: in each box, a digit is marked only if it has exactly two possible places there, though some solvers also mark three. The marks are partial, so a missing mark does not mean the digit is eliminated.',
+    definition: 'In this method named after Thomas Snyder, you mark a digit in a box only when it has exactly two possible places, though some players also mark three. An unmarked digit can still be possible. When sudokUI asks about your marks, choose “They are partial notes”.',
     aka: ['Snyder marks'],
     see: ['pencil-mark', 'corner-mark', 'box'],
     group: 'Notation'
@@ -304,7 +304,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'naked',
     term: 'naked',
-    definition: "Describes a pattern found in the cells: N cells of one unit hold only N candidates between them. A naked single is a cell with one candidate; a naked pair removes its two digits from the unit's other cells.",
+    definition: "Describes a pattern found in the cells: N cells of one unit have only N distinct candidate digits between them. A naked single is a cell with one candidate; a naked pair removes its two digits from the unit's other cells.",
     aka: [],
     see: ['hidden', 'single', 'subset', 'locked-set'],
     group: 'Basic logic'
@@ -312,7 +312,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'hidden',
     term: 'hidden',
-    definition: 'Describes a pattern found in the digits: N digits of one unit have only N cells to go in. A hidden single is a digit with one possible cell; a hidden pair removes all other candidates from its two cells.',
+    definition: 'Describes a pattern found in the digits: N distinct digits of one unit have only N cells to go in. A hidden single is a digit with one possible cell; a hidden pair removes all other candidates from its two cells.',
     aka: [],
     see: ['naked', 'single', 'subset'],
     group: 'Basic logic'
@@ -320,7 +320,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'subset',
     term: 'subset',
-    definition: 'N cells of one unit that must hold N digits between them, found as a naked or a hidden pattern. Sizes two, three and four are called pair, triple and quadruple.',
+    definition: 'N cells of one unit that must hold N distinct digits between them, found as a naked or a hidden pattern. Sizes two, three and four are called pair, triple and quadruple.',
     aka: ['pair', 'triple', 'quadruple', 'quad'],
     see: ['naked', 'hidden', 'locked-set'],
     group: 'Basic logic'
@@ -328,7 +328,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'locked-set',
     term: 'locked set',
-    definition: "N unsolved cells in one unit that hold exactly N candidates between them. Those digits must fill those cells, so they are removed from every other cell of the unit. HoDoKu's Locked Pair and Locked Triple are the special case that also lies in one intersection.",
+    definition: "N unsolved cells in one unit that have exactly N distinct candidate digits between them. Those digits must fill those cells, so they are removed from every other cell of the unit. HoDoKu's Locked Pair and Locked Triple are the special case that also lies in one intersection.",
     aka: ['naked subset'],
     see: ['subset', 'naked', 'almost-locked-set'],
     group: 'Basic logic'
@@ -384,7 +384,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'link',
     term: 'link',
-    definition: 'A logical relation between two candidates, or between nodes, that a chain can use. Links are strong or weak, and a strong link can also be used as a weak one.',
+    definition: 'A strong link means at least one of two statements is true, while a weak link means at most one is true. A conjugate pair and the two candidates in a bivalue cell each give both links. For other nodes, check each condition separately.',
     aka: [],
     see: ['strong-link', 'weak-link', 'inference', 'chain'],
     group: 'Links and chains'
@@ -488,7 +488,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'xy-chain',
     term: 'XY-chain',
-    definition: 'An AIC made only of bivalue cells, with weak links between cells on a shared digit. If both ends hold digit Z, Z is removed from every cell that sees both ends.',
+    definition: 'An AIC of bivalue cells linked on shared digits, entering each middle cell on one digit and leaving on the other. The candidate unused by the link at each end must be the same digit Z. At least one end must then be Z, so remove Z from every cell outside the chain that sees both ends.',
     aka: [],
     see: ['aic', 'bivalue-cell', 'remote-pair', 'xy-wing'],
     group: 'Links and chains'
@@ -512,7 +512,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'multi-colouring',
     term: 'multi-colouring',
-    definition: 'Colouring two separate clusters of one digit. If a colour of one cluster sees both colours of the other, it is false; if one colour of each cluster see each other, a candidate seeing the other two colours is eliminated.',
+    definition: 'Colouring two separate clusters of one digit. A colour that sees both colours of the other cluster is false. If a candidate in one cluster sees a candidate in the other, their colours cannot both be true, so remove that digit from cells seeing both opposite colours.',
     aka: ['Multi Colors'],
     see: ['colouring', 'cluster'],
     group: 'Links and chains'
@@ -560,7 +560,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'fish',
     term: 'fish',
-    definition: 'A pattern on one digit: N base sets whose candidates for the digit all lie inside N cover sets. Every candidate of the digit in the cover sets that is not in a base set is eliminated. Sizes 2 to 7 are X-wing, swordfish, jellyfish, squirmbag, whale and leviathan.',
+    definition: 'A pattern for one digit. In a fish without fins, N base sets have no candidates in common for that digit and N cover sets contain all their candidates, so the digit can be removed from the covers outside the bases. Sizes 2 to 7 are X-wing, swordfish, jellyfish, squirmbag, whale and leviathan.',
     aka: ['squirmbag', 'whale', 'leviathan'],
     see: ['base-set', 'cover-set', 'x-wing', 'fin', 'franken-fish', 'mutant-fish'],
     group: 'Fish'
@@ -568,7 +568,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'x-wing',
     term: 'X-wing',
-    definition: 'The smallest fish: in two rows (or columns) a digit has places only in the same two columns (or rows), so it is removed from the rest of those. Despite the name it is a fish, not a wing.',
+    definition: 'The smallest basic fish in this catalogue. A digit has exactly two possible places in each of two rows, in the same two columns, so remove it from the rest of those columns. Rows and columns can swap roles.',
     aka: [],
     see: ['fish', 'swordfish', 'base-set', 'cover-set'],
     group: 'Fish'
@@ -592,7 +592,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'base-set',
     term: 'base set',
-    definition: 'One of the N units that define a fish. No candidate of the digit may lie in two base sets, though the units themselves may overlap; a candidate that does is treated as an endo fin. Each base set must hold the digit exactly once, which makes N true cells in all.',
+    definition: 'One of the N units that each need the digit once in a fish. The units may overlap, but after setting aside the fins, no remaining candidate of the digit can belong to more than one base set. If all fins are false, the bases must therefore place the digit in N different cells.',
     aka: ['base unit', 'base sector'],
     see: ['fish', 'cover-set', 'fin', 'endo-fin'],
     group: 'Fish'
@@ -600,7 +600,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'cover-set',
     term: 'cover set',
-    definition: "One of the N units that together contain every candidate of a fish's base sets. The base sets need N true cells and each cover set takes only one, so cover candidates outside the base sets lose the digit.",
+    definition: 'One of the N units that together cover every base candidate of a fish except possibly its fins. If no fin is true, the bases use N different cells, one in each cover, leaving no room for the digit elsewhere in the covers.',
     aka: ['cover unit', 'cover sector'],
     see: ['fish', 'base-set', 'fin', 'cannibalism'],
     group: 'Fish'
@@ -608,8 +608,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'fin',
     term: 'fin',
-    definition: 'A base candidate of a fish that lies outside every cover set. Either one of the fins is true or the plain fish holds, so a finned fish eliminates only those cover candidates outside the base sets that also see every fin.',
-    aka: ['exo fin'],
+    definition: 'A base candidate set aside when testing a fish. An exo fin lies outside every cover set and an endo fin belongs to more than one base set. Either a fin is true or the plain fish holds, so a direct elimination by the plain fish still works if the target sees every fin.',
+    aka: [],
     see: ['fish', 'finned-fish', 'endo-fin', 'sashimi'],
     group: 'Fish'
   },
@@ -624,7 +624,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'endo-fin',
     term: 'endo fin',
-    definition: 'A base candidate that lies in two base sets, possible only in franken and mutant fish. It is treated as a fin, because if it were true the base sets would hold fewer than N true cells.',
+    definition: 'A candidate that belongs to more than one base set in a Franken or mutant fish. If true, it supplies the digit to several bases at once, so the bases need fewer than N different cells.',
     aka: [],
     see: ['fin', 'base-set', 'franken-fish'],
     group: 'Fish'
@@ -696,7 +696,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'empty-rectangle',
     term: 'empty rectangle',
-    definition: 'A box whose candidates for a digit all lie in one row and one column of the box, combined with a conjugate pair outside it. Together they act as a chain that removes the digit from one cell.',
+    definition: "A box whose candidates for a digit all lie on a cross formed by one row and one column. If an outside column has a conjugate pair with one end on that row, remove the digit where the other end's row meets the cross's column outside the box. Rows and columns can swap roles.",
     aka: ['ER'],
     see: ['turbot-fish', 'box', 'conjugate-pair'],
     group: 'Wings and other patterns'
@@ -760,7 +760,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'almost-locked-set',
     term: 'almost locked set',
-    definition: 'N unsolved cells in one unit that hold exactly N+1 candidates between them. If any one of those digits is removed from all the cells, they become a locked set of the N digits that remain. A bivalue cell is the smallest ALS.',
+    definition: 'N unsolved cells in one unit with exactly N+1 distinct candidate digits between them. Two cells with {1,2} and {2,3} have four marks but only three different digits. If any one digit disappears from the whole set, the remaining N digits form a locked set.',
     aka: ['ALS'],
     see: ['locked-set', 'restricted-common-candidate', 'als-xz'],
     group: 'Wings and other patterns'
@@ -800,7 +800,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'sue-de-coq',
     term: 'Sue de Coq',
-    definition: 'Two or three cells of one intersection whose candidates split between a set in the rest of the box and a set in the rest of the line. Each part is locked, so its digits are removed from the rest of its unit.',
+    definition: 'In the basic form, two or three cells at a box-line intersection have two more distinct candidate digits than cells. A bivalue cell elsewhere in each unit takes its pair from those digits, with no digit shared by the pairs. Each pair is locked in its own unit and any fifth digit in both.',
     aka: [],
     see: ['intersection', 'almost-locked-set', 'locked-set'],
     group: 'Wings and other patterns'
@@ -816,7 +816,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'exocet',
     term: 'Exocet',
-    definition: 'Two base cells in one intersection, with three or four candidates between them, and two target cells in the other two boxes of their chute that do not see them. When every base digit is confined to at most two lines in the rest of the chute, the targets must take the same two digits as the base, so the targets lose every candidate the base cells lack.',
+    definition: 'Two base cells share a box and a line and have three or four distinct candidates between them. Choose one target in each other box of the same band or stack, one on each remaining line. Remove non-base candidates from the targets only after proving, for every base digit, that placing it in either base cell forces it into one of those targets.',
     aka: ['Junior Exocet', 'JE'],
     see: ['intersection', 'chute', 'template', 'elimination'],
     group: 'Wings and other patterns'
@@ -824,7 +824,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'uniqueness',
     term: 'uniqueness',
-    definition: 'The fact that a proper puzzle has exactly one solution, used as a solving argument. Any candidate that would leave a deadly pattern, and so two solutions, is false.',
+    definition: 'Use uniqueness deductions only if you know or assume the puzzle has exactly one solution. Under that assumption, you can rule out any candidate that would force a deadly pattern.',
     aka: ['uniqueness technique'],
     see: ['unique-solution', 'deadly-pattern', 'unique-rectangle', 'bug'],
     group: 'Uniqueness'
@@ -840,7 +840,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'deadly-pattern',
     term: 'deadly pattern',
-    definition: 'A set of cells, none of them givens, whose digits could be swapped among themselves without breaking any rule. That would mean two solutions, so the solution of a proper puzzle never contains such a pattern.',
+    definition: 'A set of cells, none of them givens, whose digits could be swapped in a completed grid without breaking any rule. Such a swap would give at least two solutions, so it is impossible in a puzzle with a unique solution.',
     aka: [],
     see: ['uniqueness', 'unique-rectangle', 'bug', 'given'],
     group: 'Uniqueness'
@@ -848,7 +848,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'unique-rectangle',
     term: 'unique rectangle',
-    definition: 'Four cells, none of them givens, in two rows, two columns and two boxes, sharing the same two candidates. With only those two digits in all four it would be a deadly pattern, so at least one extra candidate in the rectangle is true. A corner that has already lost one of the two to an earlier step still counts: swapped, the grid would still be a valid solution.',
+    definition: 'Four cells without givens form a rectangle spanning two rows, two columns and two boxes. In the standard form every corner shares the same candidate pair, though an earlier elimination can leave a candidate missing when the placed digits still allow it. Assuming a unique solution, at least one corner must take an extra digit because swapping the pair would otherwise give another solution.',
     aka: ['UR', 'uniqueness test'],
     see: ['deadly-pattern', 'uniqueness', 'hidden-rectangle'],
     group: 'Uniqueness'
@@ -856,7 +856,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'corner',
     term: 'corner',
-    definition: 'One of the four cells of a rectangle pattern, where its two rows and two columns cross. In a unique rectangle, two corners hold only the pair, the floor, and two hold something more, the roof.',
+    definition: 'One of the four cells where the two rows and two columns of a rectangle cross. In a common unique rectangle pattern, two corners hold only the pair and two have extra candidates. Other types split the corners differently.',
     aka: ['corners'],
     see: ['unique-rectangle', 'floor', 'roof'],
     group: 'Uniqueness'
@@ -864,7 +864,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'floor',
     term: 'floor',
-    definition: 'The two corners of a unique rectangle that hold only its pair. Whatever else happens, they can only ever be those two digits, which is what makes the rectangle dangerous; the two other corners are the roof.',
+    definition: 'The corners of a unique rectangle that hold only its pair. A common pattern has two floor cells, but Type 1 has three and sudokUI’s Type 5 has just one.',
     aka: ['floor cells'],
     see: ['roof', 'corner', 'unique-rectangle', 'bivalue-cell'],
     group: 'Uniqueness'
@@ -872,7 +872,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'roof',
     term: 'roof',
-    definition: 'The two corners of a unique rectangle that hold a candidate besides its pair. At least one of those extra candidates must be true, or the four corners would be a deadly pattern, and every uniqueness test is a way of using that.',
+    definition: 'The corners of a unique rectangle with candidates beyond the pair. Type 1 has one roof cell, Type 2 has two and sudokUI’s Type 5 has three.',
     aka: ['roof cells'],
     see: ['floor', 'corner', 'extra-candidate', 'unique-rectangle', 'deadly-pattern'],
     group: 'Uniqueness'
@@ -880,7 +880,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'extra-candidate',
     term: 'extra candidate',
-    definition: 'In a unique rectangle, a candidate in a corner beyond the rectangle\'s own pair. The extras live in the roof, and at least one of them is true.',
+    definition: 'A candidate outside the pair at any corner of a unique rectangle. Assuming a unique solution, at least one corner must take an extra candidate to avoid a deadly pattern.',
     aka: ['extras', 'extra candidates'],
     see: ['roof', 'unique-rectangle'],
     group: 'Uniqueness'
@@ -888,7 +888,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'hidden-rectangle',
     term: 'hidden rectangle',
-    definition: 'A unique rectangle found through conjugate pairs on its two digits rather than through bivalue cells. It removes one of the two digits from the corner opposite the conjugate pairs.',
+    definition: 'In a rectangle spanning exactly two boxes with X and Y in every corner, start at a corner containing only X and Y. At the diagonally opposite corner, check that X is confined to the rectangle in both its row and its column. Assuming a unique solution, remove Y where the two conjugate pairs on X meet.',
     aka: ['HR'],
     see: ['unique-rectangle', 'conjugate-pair'],
     group: 'Uniqueness'
@@ -896,7 +896,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'avoidable-rectangle',
     term: 'avoidable rectangle',
-    definition: 'A rectangle in which some cells are already solved by you, not given, and the rest could complete a deadly pattern. The candidate that would complete it is false.',
+    definition: 'A rectangle where some corners contain digits you placed yourself and the rest could complete a deadly pattern. With a unique solution, you can rule out a candidate that would complete it.',
     aka: ['AR'],
     see: ['unique-rectangle', 'given'],
     group: 'Uniqueness'
@@ -912,7 +912,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'bug-plus-one',
     term: 'BUG+1',
-    definition: 'A BUG with one extra candidate in one cell. That candidate, the one that occurs three times in its units, must be true.',
+    definition: 'A BUG with one extra candidate in one cell. Assuming a unique solution, that candidate, the one that occurs three times in its units, must be true.',
     aka: [],
     see: ['bug', 'bivalue-cell'],
     group: 'Uniqueness'
@@ -920,7 +920,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'technique',
     term: 'technique',
-    definition: 'A named pattern of logic that justifies a placement or an elimination, such as a hidden single or an X-wing. Each technique has a score that counts towards the rating.',
+    definition: 'A named pattern of logic that justifies a placement or an elimination, such as a hidden single or an X-Wing. Only techniques used on HoDoKu’s rating path contribute to the published score.',
     aka: ['strategy'],
     see: ['rating', 'solve-path', 'technique-score'],
     group: 'Solving and rating'
@@ -928,7 +928,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'technique-score',
     term: 'technique score',
-    definition: "The fixed number of points a technique adds each time it is used. sudokUI uses HoDoKu's default scores, from 4 for a naked single up to 10000 for brute force, and scores the techniques HoDoKu lacks next to their closest relatives.",
+    definition: 'The points assigned to one use of a technique. HoDoKu adds the points for each step on its rating path, from 4 for a naked single to 10,000 for brute force. The guide also lists sudokUI’s own values, and its solver can take a different path.',
     aka: ['step score'],
     see: ['technique', 'rating', 'hodoku'],
     group: 'Solving and rating'

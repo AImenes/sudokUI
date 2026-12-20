@@ -33,7 +33,7 @@ export const WHY: Record<Lang, WhyCopy> = {
     description:
       'A free sudoku app whose hints draw each technique on your own grid and explain it. HoDoKu ratings, a learning path, offline play, no ads, no account.',
     lead:
-      "sudokUI is for playing sudoku without the clutter, and for getting better at it. When you're stuck, a hint shows the technique on your own grid, one step at a time, and says why it works. Next time you'll see it yourself. Want to learn something specific? Pick a technique and you get a puzzle that needs it.",
+      "sudokUI is for playing sudoku without the clutter, and for getting better at it. When you're stuck, a hint shows the technique on your own grid, one step at a time, and says why it works. Next time you'll see it yourself. Want to learn something specific? Pick a technique in Practice to open a puzzle where you can use it.",
     sections: [
       {
         heading: "What's in it",
@@ -44,7 +44,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'What stays true',
         paragraphs: [
-          "Free: no ads, no paywall, no account. Your games stay on your device. We count games started and finished, with no ID and nothing that tells you apart ({privacy}). It's a web app you can install, and it works offline: load it once and it keeps working, even through a seven-hour flight. Only the website's articles and the daily's global times need a connection."
+          "Free: no ads, no paywall, no account. Games are saved on your device. By default, when you play online, the app reports game starts and completions without a player ID. You can turn these counts off in Settings ({privacy}). You can install the app or play in your browser. Once the browser has cached the app, you can play offline. Daily and Advent results, sending feedback and most website articles need a connection."
         ]
       },
       {
@@ -69,7 +69,7 @@ export const WHY: Record<Lang, WhyCopy> = {
     description:
       'Gratis sudoku-app: hintene tegner og forklarer teknikken på ditt eget brett. HoDoKu-vanskelighetsgrad, læringssti, virker uten nett, uten reklame og konto.',
     lead:
-      'sudokUI er for å spille sudoku uten rot og fyll, og for å bli bedre til det. Når du står fast, viser et hint teknikken på ditt eget brett, ett steg om gangen, og forklarer hvorfor den virker. Neste gang ser du den selv. Vil du lære noe bestemt? Velg en teknikk, så får du en oppgave som trenger den.',
+      'sudokUI er for å spille sudoku uten rot og fyll, og for å bli bedre til det. Når du står fast, viser et hint teknikken på ditt eget brett, ett steg om gangen, og forklarer hvorfor den virker. Neste gang ser du den selv. Vil du lære noe bestemt? Velg en teknikk under Øving, så får du en oppgave der du kan bruke den.',
     sections: [
       {
         heading: 'Hva du får',
@@ -80,7 +80,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Det som alltid gjelder',
         paragraphs: [
-          'Gratis: ingen reklame, ingen betalingsmur, ingen konto. Spillene dine blir på enheten din. Vi teller spill som startes og fullføres, uten ID og uten noe som skiller deg fra andre ({privacy}). Det er en nettapp du kan installere, og den virker uten nett: last den inn én gang, så fortsetter den å virke, også gjennom en flytur på sju timer. Bare artiklene på nettstedet og de globale tidene for dagens oppgave trenger nett.'
+          'Gratis: ingen reklame, ingen betalingsmur, ingen konto. Spillene dine lagres på enheten din. Når du spiller på nett, melder appen som standard fra om spill som startes og fullføres, uten spiller-ID. Du kan slå av tellingen i Innstillinger ({privacy}). Du kan installere appen eller spille i nettleseren. Når nettleseren har lagret appen, kan du spille uten nett. Du trenger nett for å se resultatene for dagens oppgave og julekalenderen, sende tilbakemeldinger og lese de fleste artiklene på nettstedet.'
         ]
       },
       {
@@ -105,7 +105,7 @@ export const WHY: Record<Lang, WhyCopy> = {
     description:
       'App de sudoku gratis: sus pistas dibujan y explican la técnica en tu tablero. Dificultad HoDoKu, ruta de aprendizaje, sin conexión, sin anuncios ni cuenta.',
     lead:
-      'sudokUI es para jugar al sudoku sin estorbos y para mejorar. Cuando te atascas, una pista muestra la técnica en tu propio tablero, paso a paso, y explica por qué funciona. La próxima vez la verás tú. ¿Quieres aprender algo concreto? Elige una técnica y tendrás un sudoku que la necesita.',
+      'sudokUI es para jugar al sudoku sin estorbos y para mejorar. Cuando te atascas, una pista muestra la técnica en tu propio tablero, paso a paso, y explica por qué funciona. La próxima vez la verás tú. ¿Quieres aprender algo concreto? Elige una técnica en Práctica y tendrás un sudoku en el que podrás aplicarla.',
     sections: [
       {
         heading: 'Qué incluye',
@@ -116,7 +116,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Lo que no cambia',
         paragraphs: [
-          'Gratis: sin anuncios, sin muro de pago, sin cuenta. Tus partidas se quedan en tu dispositivo. Contamos las partidas empezadas y terminadas, sin identificador y sin nada que te distinga ({privacy}). Es una aplicación web que puedes instalar y funciona sin conexión: cárgala una vez y sigue funcionando, incluso durante un vuelo de siete horas. Solo los artículos de la web y los tiempos globales del diario necesitan conexión.'
+          'Gratis: sin anuncios, sin muro de pago, sin cuenta. Tus partidas se guardan en tu dispositivo. Por defecto, cuando juegas en línea, la aplicación informa del inicio y del final de las partidas sin un identificador de jugador. Puedes desactivar el recuento en Ajustes ({privacy}). Puedes instalar la aplicación o jugar en el navegador. Una vez que el navegador la guarda en caché, puedes jugar sin conexión. Necesitas conexión para consultar los resultados del sudoku diario y del calendario de adviento, enviar comentarios y leer la mayoría de los artículos de la web.'
         ]
       },
       {
@@ -141,7 +141,7 @@ export const WHY: Record<Lang, WhyCopy> = {
     description:
       'Kostenlose Sudoku-App: Ihre Hinweise zeigen und erklären jede Technik in deinem eigenen Sudoku. HoDoKu-Bewertung, Lernpfad, offline, werbefrei, ohne Konto.',
     lead:
-      'sudokUI ist dafür da, Sudoku ohne Ballast zu spielen und darin besser zu werden. Wenn du feststeckst, zeigt dir ein Hinweis die Technik auf deinem eigenen Spielfeld, Schritt für Schritt, und sagt, warum sie funktioniert. Beim nächsten Mal siehst du sie selbst. Willst du etwas Bestimmtes lernen? Wähle eine Technik, und du bekommst ein Sudoku, das sie braucht.',
+      'sudokUI ist dafür da, Sudoku ohne Ballast zu spielen und darin besser zu werden. Wenn du feststeckst, zeigt dir ein Hinweis die Technik auf deinem eigenen Spielfeld, Schritt für Schritt, und sagt, warum sie funktioniert. Beim nächsten Mal siehst du sie selbst. Willst du etwas Bestimmtes lernen? Wähle unter „Übung“ eine Technik. Du bekommst ein Sudoku, in dem du sie anwenden kannst.',
     sections: [
       {
         heading: 'Was drin ist',
@@ -152,7 +152,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Was immer gilt',
         paragraphs: [
-          'Kostenlos: keine Werbung, keine Bezahlschranke, kein Konto. Deine Spiele bleiben auf deinem Gerät. Wir zählen begonnene und beendete Spiele, ohne ID und ohne irgendetwas, das dich von anderen unterscheidet ({privacy}). Es ist eine Web-App, die du installieren kannst, und sie funktioniert offline: Einmal geladen, läuft sie weiter, sogar während eines siebenstündigen Flugs. Nur die Artikel der Website und die weltweiten Zeiten des Sudokus des Tages brauchen eine Verbindung.'
+          'Kostenlos: keine Werbung, keine Bezahlschranke, kein Konto. Deine Spiele werden auf deinem Gerät gespeichert. Wenn du online spielst, meldet die App standardmäßig den Beginn und den Abschluss einer Partie ohne Spieler-ID. Du kannst die Zählung in den Einstellungen ausschalten ({privacy}). Du kannst die App installieren oder im Browser spielen. Sobald dein Browser die App zwischengespeichert hat, kannst du offline spielen. Für die Ergebnisse des täglichen Sudokus und des Adventskalenders, für Feedback und für die meisten Artikel auf der Website brauchst du eine Internetverbindung.'
         ]
       },
       {
@@ -177,7 +177,7 @@ export const WHY: Record<Lang, WhyCopy> = {
     description:
       'Sudoku gratuit dont les indices tracent et expliquent chaque technique sur votre grille. Difficulté HoDoKu, parcours guidé, hors ligne, sans pub ni compte.',
     lead:
-      'sudokUI sert à jouer au sudoku sans fioritures, et à progresser. Quand vous bloquez, un indice montre la technique sur votre propre grille, une étape à la fois, et explique pourquoi elle fonctionne. La prochaine fois, vous la verrez vous-même. Vous voulez apprendre quelque chose de précis\u202f? Choisissez une technique et vous obtenez une grille qui en a besoin.',
+      'sudokUI sert à jouer au sudoku sans fioritures, et à progresser. Quand vous bloquez, un indice montre la technique sur votre propre grille, une étape à la fois, et explique pourquoi elle fonctionne. La prochaine fois, vous la verrez vous-même. Vous voulez apprendre quelque chose de précis\u202f? Choisissez une technique dans Entraînement pour ouvrir une grille où vous pouvez l’appliquer.',
     sections: [
       {
         heading: 'Ce qu’on y trouve',
@@ -188,7 +188,7 @@ export const WHY: Record<Lang, WhyCopy> = {
       {
         heading: 'Ce qui ne change pas',
         paragraphs: [
-          'Gratuit\u00a0: pas de publicité, pas de contenu payant, pas de compte. Vos parties restent sur votre appareil. Nous comptons les parties commencées et terminées, sans identifiant et sans rien qui vous distingue ({privacy}). C’est une application web que vous pouvez installer, et elle fonctionne hors ligne\u00a0: chargez-la une fois et elle continue de fonctionner, même pendant un vol de sept heures. Seuls les articles du site et les temps mondiaux de la grille du jour nécessitent une connexion.'
+          'Gratuit\u00a0: pas de publicité, pas de contenu payant, pas de compte. Vos parties sont enregistrées sur votre appareil. Par défaut, quand vous jouez en ligne, l’application signale le début et la fin des parties sans identifiant de joueur. Vous pouvez désactiver le comptage dans les Paramètres ({privacy}). Vous pouvez installer l’application ou jouer dans votre navigateur. Dès que le navigateur a mis l’application en cache, vous pouvez jouer hors ligne. Il faut une connexion pour consulter les résultats du sudoku du jour et du calendrier de l’Avent, envoyer un commentaire ou lire la plupart des articles du site.'
         ]
       },
       {

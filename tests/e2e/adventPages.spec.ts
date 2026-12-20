@@ -48,7 +48,7 @@ test('the page shows the climb: every door with its level and rating, Easy to do
   await page.goto('/advent/');
   await expect(page).toHaveTitle('Sudoku advent calendar 2026: 24 free puzzles for December');
   await expect(page.locator('p.lead')).toContainText('Door 1 is very easy, and the doors get harder through the month; the last ones ask for more than singles.');
-  await expect(page.getByText('Doors 1 to 18 are Easy: singles only. Doors 19 to 24 also take locked candidates, pairs or triples.')).toBeVisible();
+  await expect(page.getByText('Doors 1 to 18 are Easy and can be solved with singles alone. For doors 19 to 24, try locked candidates, pairs or triples as well.')).toBeVisible();
   const shown = await page.locator('#advent-doors a.door').evaluateAll((all) =>
     all.map((a) => ({ door: Number(a.getAttribute('data-door')), level: a.querySelector('.lv')?.textContent ?? '', score: Number(a.querySelector('.sc')?.textContent) }))
   );

@@ -47,7 +47,7 @@ const LANGS = [
     practice: 'Practice',
     practiceTech: (name: string) => `Practice ${name}`,
     rare: 'rare',
-    fold: 'Not practisable, and why',
+    fold: 'Techniques without practice puzzles',
     record: 'Your record',
     notYet: 'not yet',
     // the course that is gone: the counter, the next prompt, the old tab
@@ -61,7 +61,7 @@ const LANGS = [
     practice: 'Øv',
     practiceTech: (name: string) => `Øv på ${name}`,
     rare: 'sjelden',
-    fold: 'Teknikker du ikke kan øve på, og hvorfor',
+    fold: 'Teknikker uten øvingsoppgaver',
     record: 'Dine resultater',
     notYet: 'ikke ennå',
     gone: [/\d+ av \d+ lært/, /neste: /, /Din vei/]
@@ -74,7 +74,7 @@ const LANGS = [
     practice: 'Practicar',
     practiceTech: (name: string) => `Practicar ${name}`,
     rare: 'poco frecuente',
-    fold: 'Técnicas que no se pueden practicar, y por qué',
+    fold: 'Técnicas sin ejercicios propios',
     record: 'Tu historial',
     notYet: 'aún no',
     gone: [/\d+ de \d+ aprendidas/, /siguiente: /, /Tu camino/]
@@ -101,6 +101,29 @@ async function openList(page: Page, lang: (typeof LANGS)[number]) {
 }
 
 const selected = (dialog: Locator, name: string) => expect(dialog.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+
+test('Learn and Scan agree on which techniques can be searched for separately', async ({ page }) => {
+  await open(page);
+  const dialog = await openList(page, LANGS[0]);
+  await dialog.getByRole('tab', { name: 'Theory' }).click();
+  const buttons = dialog.locator('.learn-tech .learn-acts button[title]');
+  await expect(buttons).toHaveCount(74);
+  const unavailable = ALL_TECHS.filter((tech) => !TECHS[tech].implemented || !TECHS[tech].enabled || tech === 'BRUTE_FORCE');
+  for (const tech of unavailable) {
+    await expect(dialog.locator(`#learn-${tech} .learn-acts button[title]`)).toHaveCount(0);
+  }
+  await dialog.locator('#learn-PATTERN_OVERLAY summary').click();
+  await dialog.locator('#learn-PATTERN_OVERLAY .learn-acts button[title]').click();
+  const scan = page.getByRole('dialog', { name: "What's in this position?" });
+  const query = scan.getByRole('searchbox');
+  await expect(query).toHaveValue('Pattern Overlay');
+  for (const tech of unavailable) {
+    const name = TECHS[tech].name;
+    await query.fill(name);
+    await expect(scan).toContainText(`The guide covers ${name}. Scan does not search for it separately.`);
+    await expect(scan).not.toContainText('The pattern may still be there');
+  }
+});
 
 for (const lang of LANGS) {
   test.describe(`the practice list, ${lang.path}`, () => {
@@ -134,7 +157,11 @@ for (const lang of LANGS) {
         const figures = await rows.locator('.practice-freq').evaluateAll((all) =>
           all.map((f) => [...f.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(''))
         );
-        const says = figures.map((f) => /^fewer than/.test(f) || Number((/^1 in ([\d,]+) puzzles$/.exec(f)?.[1] ?? '0').replace(/,/g, '')) > 100);
+        const says = figures.map((f) => {
+          const exact = /^(\d+) of ([\d,]+) puzzles$/.exec(f);
+          if (exact) return Number(exact[1]) / Number(exact[2].replace(/,/g, '')) < 0.01;
+          return Number((/^1 in ([\d,]+) puzzles$/.exec(f)?.[1] ?? '0').replace(/,/g, '')) > 100;
+        });
         expect(says).toEqual(labelled);
       }
       // each row: how often, and a Practice button whose name says which
@@ -177,17 +204,17 @@ for (const lang of LANGS) {
       const said = await lines.allInnerTexts();
       unlisted.forEach((t, i) => {
         const name = nameOf(lang.names, t);
-        expect(said[i].startsWith(`${name}:`), said[i]).toBe(true);
+        expect(said[i].startsWith(`${name} · `), said[i]).toBe(true);
         expect(said[i].length).toBeGreaterThan(name.length + 30);
         // the reason does not explain a technique by its own name (Brute
         // Force is "Prøving og feiling" in Norwegian), nor call Pattern
         // Overlay patternless
-        const reason = said[i].slice(name.length + 1).toLowerCase();
+        const reason = said[i].slice(name.length + 3).toLowerCase();
         expect(reason, said[i]).not.toContain(name.toLowerCase());
         expect(reason, said[i]).not.toMatch(/pattern|mønster|patrón/);
       });
       // in the page's language: none of the English reasons where another is chosen
-      if (lang.path !== '/') for (const line of said) expect(line).not.toMatch(/the solver|never needed|on purpose|made by hand/);
+      if (lang.path !== '/') for (const line of said) expect(line).not.toMatch(/the solver|we haven’t found|disabled by default|covered in the guide|a family of four|too rare|a last resort/i);
       // the record last: after every row and after the fold, the last heading of the dialog
       const head = dialog.locator('.practice-record-head');
       await expect(head).toHaveText(lang.record);

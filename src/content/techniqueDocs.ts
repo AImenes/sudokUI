@@ -51,7 +51,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   LOCKED_TRIPLE: {
     what: 'Three empty cells in one box that also share a row or column contain between them only the candidates X, Y and Z, though no cell needs all three.',
     why: 'Three cells that all see each other need three different digits, and only X, Y and Z are available, so all three are used there. X, Y and Z are eliminated from every other cell of the box and of that row or column.',
-    spot: 'Check the three cells where a box crosses a row or column: all must be empty and hold just three different candidates between them.',
+    spot: 'Check the three cells where a box crosses a row or column: all must be empty and hold just three distinct digits between them.',
     aka: []
   },
   LOCKED_CANDIDATES_1: {
@@ -105,7 +105,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   X_WING: {
     what: 'Digit X has exactly two candidates in each of two rows, all four lying in the same two columns, or likewise with rows and columns swapped.',
     why: 'Each row places X in one of the two columns, and the two rows cannot share a column, so each column gets its X from these four cells. Remove X from all other cells in those columns, or in those rows for the swapped form.',
-    spot: 'Filter on one digit and look for two rows, or two columns, whose only two candidates form the corners of a rectangle.',
+    spot: 'Find two rows where the digit has exactly two places per row in the same two columns, or swap rows and columns.',
     aka: []
   },
   SWORDFISH: {
@@ -153,7 +153,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   BUG_PLUS_1: {
     what: "All unsolved cells are bivalue cells except one with three candidates, and every candidate in a unit appears exactly twice, except X, three times in each of that cell's units.",
     why: "Without X in that cell, the grid would be all bivalue cells with every candidate twice per unit, so any solution would have a twin using each cell's other candidate. Assuming the puzzle has exactly one solution, X is placed in that cell.",
-    spot: 'When all unsolved cells but one are bivalue cells, find the cell with three candidates: the one appearing three times in its row is X.',
+    spot: 'Temporarily exclude X from the three-candidate cell and verify two candidates per unsolved cell and two places per missing digit in every unit.',
     aka: ['Bivalue Universal Grave + 1', 'BUG + 1', 'BUG']
   },
   SKYSCRAPER: {
@@ -175,9 +175,9 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
     aka: []
   },
   EMPTY_RECTANGLE: {
-    what: "A box's X candidates all lie in one row and one column; a column (or row) outside it has only two places for X, one in that row (or column).",
-    why: "One of the two places is X; if it is the one in the box's row, the box's X lies in its column. Either way the cell outside the box where that column meets the other place's row sees an X and loses it.",
-    spot: 'Look for a box where four cells forming a rectangle have no candidate X, leaving X along both one row and one column.',
+    what: 'All X candidates in a box lie in the union of row R and column C, and an outside column has a conjugate pair with one end in R.',
+    why: "If the pair puts X in R, the box needs X in C. Otherwise X occupies the other end of the pair, so either way remove X where that end's row crosses C outside the box.",
+    spot: 'Look for X on both arms of the cross and swap rows and columns throughout if the conjugate pair is in a row.',
     aka: []
   },
   W_WING: {
@@ -201,7 +201,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   WXYZ_WING: {
     what: 'Three cells in one unit hold exactly the candidates W, X, Y and Z between them; a fourth cell, bivalue with X and Z, sees each of those holding X.',
     why: 'If the bivalue cell is X, the three cells lose X and must share W, Y and Z, so one of them is Z; otherwise the bivalue cell is Z. Z is eliminated from every other cell that sees all pattern cells holding candidate Z.',
-    spot: 'Look for three cells in a unit holding four candidates between them, then for a fourth, bivalue cell nearby made of two of those digits.',
+    spot: 'Look for three cells in a unit with four distinct candidate digits between them, then a nearby bivalue cell with two of those digits.',
     aka: ['Bent Quad']
   },
   UNIQUENESS_1: {
@@ -213,7 +213,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   UNIQUENESS_2: {
     what: 'A rectangle in exactly two boxes where two corners hold only X and Y and the other two each hold exactly X, Y and Z.',
     why: 'If neither corner were Z, the rectangle would hold only X and Y, and swapping them would give a second solution. Assuming the puzzle has exactly one solution, at least one is Z, so Z is removed from every other cell that sees both.',
-    spot: 'Find two bivalue cells with the same pair on a rectangle, then check whether both remaining corners add the same single extra candidate.',
+    spot: 'Find exactly two corners with the same single extra candidate, including the diagonal case that HoDoKu calls Type 5.',
     aka: ['Uniqueness Test 2', 'UR Type 2', 'UR2']
   },
   UNIQUENESS_3: {
@@ -231,7 +231,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   UNIQUENESS_5: {
     what: 'A rectangle in exactly two boxes where one corner holds only X and Y and the other three each hold exactly X, Y and Z.',
     why: 'If none of the three were Z, the rectangle would hold only X and Y, and swapping them would give a second solution. Assuming the puzzle has exactly one solution, at least one is Z, so Z is removed from other cells seeing all three.',
-    spot: 'Start from a bivalue cell and look for a rectangle whose other three corners each show the same pair plus one shared extra candidate.',
+    spot: 'Look for the same single extra candidate in three corners, since sudokUI calls the case with two diagonally opposite extras Type 2.',
     aka: ['Uniqueness Test 5', 'UR Type 5', 'UR5']
   },
   UNIQUENESS_6: {
@@ -243,7 +243,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   HIDDEN_RECTANGLE: {
     what: "A rectangle in exactly two boxes with X and Y in every corner, one holding nothing else, and X confined to rectangle corners in the opposite corner's row and column.",
     why: 'If the opposite corner were Y, X would be forced into the two neighbouring corners and Y into the bivalue cell, letting X and Y swap for a second solution. Assuming the puzzle has exactly one solution, Y is removed from the opposite corner.',
-    spot: "From a bivalue cell, check the opposite corner: one of the two digits must form a conjugate pair in both that corner's row and column.",
+    spot: 'Start at a bivalue corner and look for two conjugate pairs on the same digit meeting at the diagonally opposite corner.',
     aka: ['Hidden Unique Rectangle', 'Hidden UR']
   },
   AVOIDABLE_RECTANGLE_1: {
@@ -260,8 +260,8 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   },
   EXTENDED_RECTANGLE: {
     what: "Six unsolved cells where two rows cross three columns, or two columns cross three rows, in exactly three boxes, holding three digits plus one cell's extras or one extra digit.",
-    why: "Without extras, each box's two cells could swap values, giving a second solution. Assuming the puzzle has exactly one solution, the cell with extras loses the three digits, or the extra digit is removed from outside cells seeing every pattern cell holding it.",
-    spot: 'Look for three digits recurring in two rows or columns that run through the same three boxes, one pair of cells per box.',
+    why: 'Without extras, swapping all three pairs simultaneously preserves every unit and gives another solution. Assuming a unique solution, remove the trio from the sole cell with extras or the shared extra from outside cells seeing every possible position for it in the pattern.',
+    spot: 'In the two-row form, check that swapping preserves the three digits in each row and the pair in each selected column and box.',
     aka: ['Extended Unique Rectangle']
   },
   FINNED_X_WING: {
@@ -301,8 +301,8 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
     aka: ['Sashimi Finned Jellyfish', 'Finned Sashimi Jellyfish']
   },
   SUE_DE_COQ: {
-    what: 'Two or three box cells in one row or column hold two more candidates than cells; two bivalue cells, one elsewhere in each unit, split four of those candidates.',
-    why: "With as many cells as candidates, the pattern places every candidate once. The candidates of the box's bivalue cell are removed from the rest of the box, the other bivalue cell's from the rest of the row or column, and any remaining candidate from both.",
+    what: 'Two or three cells at a box-line intersection have two more distinct digits than cells, including disjoint pairs held by two outside bivalue cells, one per unit.',
+    why: 'The intersection cells see each other and both outside cells, whose pairs share no digit, so every digit is used once. Remove each pair elsewhere in its unit and any fifth digit elsewhere in both units.',
     spot: 'Look where a box meets a row or column at crowded cells; bivalue cells, or larger groups, elsewhere in each unit may complete the count.',
     aka: ['Two-Sector Disjoint Subsets', 'SdC']
   },
@@ -338,7 +338,7 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
   },
   GROUPED_X_CYCLES: {
     what: 'An X-Cycle loop where a group of two or three X candidates in one box and one row or column acts as one cell, true if any member is X.',
-    why: 'Seeing a group means seeing every member. A fully alternating loop removes X from outside cells seeing both ends of a weak link, an end joining two strong links is true, so cells seeing it lose X, and one joining two weak links loses X.',
+    why: 'With perfect alternation, remove X from outside cells seeing every cell at both ends of a weak link. Two strong links force X in their shared node, possibly without identifying the cell. Two weak links exclude X from every cell of their shared node.',
     spot: 'Look for a unit whose X candidates all lie in a group plus one other cell or group: those two ends are strongly linked.',
     aka: ['Grouped X-Cycle']
   },
@@ -349,26 +349,26 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
     aka: ['XY-Chains']
   },
   TWINNED_XY_CHAIN: {
-    what: "Six cells where two rows cross three columns, or the reverse, holding exactly six different digits as candidates between them, with each digit's pattern cells all seeing each other.",
+    what: 'Six bivalue cells where two rows cross three columns, or vice versa, have six distinct candidate digits, and all occurrences of each digit in the pattern see one another.',
     why: 'Each digit can fill at most one pattern cell, yet six cells need six digits, so every digit is used exactly once. Any of the six digits, X, is removed from every cell outside the pattern that sees all pattern cells containing X.',
     spot: 'Find three bivalue cells in one row or column that share a digit, then test a parallel row or column for the other three cells.',
     aka: ['Twinned XY-Chain']
   },
   NICE_LOOP: {
     what: 'A loop of candidates whose links alternate strong and weak, either perfectly all the way round or everywhere except at one candidate where two strong or two weak links meet.',
-    why: 'With perfect alternation one end of every weak link is true: if both ends share a cell its other candidates go, otherwise their digit leaves cells seeing both. A candidate where two strong links meet is placed, one where two weak links meet is eliminated.',
+    why: 'With perfect alternation, exactly one end of every weak link is true, eliminating candidates that conflict with both ends. Place the candidate where two strong links meet. Remove the candidate where two weak links meet.',
     spot: 'Follow alternating links out from a bivalue cell or conjugate pair and watch for the chain returning to link with its starting candidate.',
     aka: ['Continuous Nice Loop', 'Discontinuous Nice Loop']
   },
   GROUPED_NICE_LOOP: {
     what: 'A Nice Loop with at least one group node: two or three cells holding candidate X in one box and one row or column, true if any becomes X.',
-    why: 'With perfect alternation one end of every weak link is true, eliminating any candidate weakly linked to both its ends. A node where two strong links meet is true: a candidate is placed, a group removes X from outside cells seeing all its cells.',
+    why: 'With perfect alternation, remove candidates conflicting with both ends of a weak link. Two strong links make their shared node true, possibly without identifying which group member is true. Two weak links rule out the candidate or every member of the group.',
     spot: "Where a unit's only places for X are a group plus one other cell or group, use that strong link to extend a loop.",
     aka: ['Grouped Continuous Nice Loop', 'Grouped Discontinuous Nice Loop']
   },
   ALS_XZ: {
     what: 'Two almost locked sets, each within one unit and sharing no cell, both contain two digits, X and Z, and every X in one sees every X in the other.',
-    why: 'X cannot be placed in both sets, so at least one set is left with as many candidates as cells and must contain Z. So Z is removed from every cell outside both sets that sees every Z in both sets.',
+    why: 'X cannot be placed in both sets, so at least one set is left with as many distinct digits as cells and must contain Z. So Z is removed from every cell outside both sets that sees every Z in both sets.',
     spot: "Start with small sets such as bivalue cells, find two that share two digits, then test whether one digit's cells all see each other.",
     aka: ['ALS-XZ Rule', 'Almost Locked Sets XZ-Rule']
   },
@@ -397,9 +397,9 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
     aka: ['Grouped AIC']
   },
   AIC_ALS: {
-    what: 'An Alternating Inference Chain that uses an ALS as a strong link between two of its digits: if X is nowhere in the ALS, Y must be somewhere in it.',
-    why: 'Without X the ALS has N candidates for N cells, so all are placed, Y included. At least one end is true, eliminating candidates weakly linked to both: an ALS digit weakly links to that digit in outside cells seeing every ALS cell holding it.',
-    spot: 'A bivalue cell already gives a strong link, so look next at two cells in one unit holding three candidates between them.',
+    what: 'An Alternating Inference Chain can use a strong link between two digits in an ALS because the absence of X forces Y to appear.',
+    why: 'Without X the ALS has N distinct digits for N cells and must place Y. At least one end is true, eliminating candidates weakly linked to both: an ALS digit weakly links to that digit in outside cells seeing every ALS cell holding it.',
+    spot: 'Try two cells in one unit with candidates {1,2} and {2,3}, where at least one of 1 and 3 must appear and both can.',
     aka: ['AIC with Almost Locked Sets']
   },
   DEATH_BLOSSOM: {
@@ -457,9 +457,9 @@ export const TECH_DOCS: Record<Tech, TechDoc> = {
     aka: ['APE']
   },
   EXOCET: {
-    what: 'Along one row or column, two base cells in one box together hold three or four candidates; its other two boxes each have a target seeing neither base nor target.',
-    why: "When every base digit, once placed in a base cell, is also forced into a target, the targets hold the base's two digits. Targets lose every candidate that is not a base digit, and base digits absent from both targets leave both base cells.",
-    spot: 'Start from two cells in one box and row or column with three or four candidates, then trace each digit alone from base to targets.',
+    what: 'Two cells in one box and one line form a possible Exocet base when they share a total of three or four distinct candidate digits.',
+    why: 'For each base digit, check that every template through either base cell includes a target. Then the targets take the base pair, excluding other candidates there and excluding from the base any digit missing from both targets.',
+    spot: 'Choose one target in each other box of the same band or stack, one on each remaining line.',
     aka: ['JExocet', 'Junior Exocet']
   },
   DOUBLE_EXOCET: {

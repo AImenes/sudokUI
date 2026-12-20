@@ -38,9 +38,12 @@ buttons.
 `calendarOffer(date)` (`src/content/season.ts`) says what the calendar is
 on a day, and the menu asks nothing else: `soon` from 1 to 30 November
 (the calendar is there, every door locked), `open` from 1 to 31 December,
-nothing from 1 January to 31 October. Out of season the daily's button
-has the row to itself (`.today-cards.alone`), a wide button with its
-words at the left and its calendar whole at the right.
+and closed from 1 January to 31 October. During those ten months the
+sudokUI puzzle collection sits next to the daily. Its button shows the S
+formed by the starting digits and the number of puzzles. The five levels
+expand directly below both cards. Closing them leaves no extra row.
+In November and December Advent takes that spot and the same collection
+appears below Pick a level. The change follows the player's local day.
 
 A card says its name and one short line: "Daily puzzle", "The same board
 for everyone today"; "Advent calendar", "A door a day until Christmas
@@ -94,8 +97,6 @@ at its foot for the drawing and was 140 px at the least:
 | 412 px | 167, 167, 204 | 86, 86, 106 |
 | 430 px | 167, 167, 187 | 86, 86, 106 |
 | 1280 px | 140, 140, 160 | 86, 86, 106 |
-| the daily alone, 360 px | 106, 106, 106 | 86, 72, 86 |
-| the daily alone, 390 px and wider | 104, 104, 104 | 72, 72, 72 |
 
 (Measured in the phone's own typeface. 72 px is a name and one line,
 86 px a line of two rows, 106 px a name of two rows as well: "Advent
@@ -132,13 +133,11 @@ There are two compositions, and the width of the card chooses:
   numbers a little larger than the words and beside the last of them
   ("Christmas Eve 15"), and the motif's dots and flakes stood between
   the words at full strength.
-- **A wide card** (the daily alone; either card from 600 px, where the
+- **A wide card** (either card from 600 px, where the
   two are 246 px each; either card under 340 px, where they stand one
   under the other): the words at the left, in the middle of the card's
   height, and the drawing whole at the right, 64 px (the door 48 by
-  60 px), clear of them and unmasked. Alone on a laptop the card is one
-  row of 72 px across the dialog, its words at one end and its calendar
-  at the other, with the card's wash of colour between them.
+  60 px and the S 52 by 52 px), clear of the text.
 
 On a wide card the motif is whole around the door, at the right, and a
 texture under the words, at the left (the lights hang over both, on the
@@ -698,7 +697,7 @@ on a desk and the screen less 32 px on a phone, with 16 px of padding up
 to 480 px. The first view shows Today and the start of the levels on every
 main phone (360x640, 360x800, 375x667, 390x844, 393x852, 412x915,
 430x932). Under 340 px the two cards go one under the other, each
-a wide card as the daily alone is. Under 280 px (a phone zoomed to 150%
+a wide card. Under 280 px (a phone zoomed to 150%
 or more, as Settings does) the dialog takes the screen less 16 px, a tile
 takes a row, a level's range goes under its name, and a word wider than
 its button breaks rather than leave it. Nothing scrolls sideways at 320 px

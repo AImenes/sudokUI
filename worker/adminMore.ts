@@ -392,10 +392,10 @@ export function moreBlocks(m: MoreMetrics): MoreBlocks {
     ? {
         title: `Practice by level, last ${MORE_DAYS} days`,
         body: table(
-          ['Level', 'Begun', 'Solved', 'Completion', 'Solves that say', 'With help', 'Share'],
+          ['Level', 'Begun', 'Solved', 'Completion', 'Help status known', 'With help', 'Help share'],
           m.practice.map((l) => tr([l.level, l.begun, l.solved, share(l.solved, l.begun), ...helpCells(l)]))
         ),
-        note: 'Whole UTC days before today. Begun counts first moves. Solved counts whole grids. Completion divides these independent totals, so it cannot measure success at the technique.',
+        note: 'Whole UTC days before today. Begun counts first moves. Solved counts whole grids. Completion divides these independent totals, so it cannot measure success at the technique. Jumping to the technique turns on Auto candidates and counts as help. Help share uses only solves with a known help status.',
         about: 'A practice puzzle is one chosen to practise a technique; which technique is not sent, only the puzzle&rsquo;s level. Help refers to the entire solve. A grid can be started and finished in different periods.',
         aboutTitle: 'How practice is counted'
       }

@@ -212,7 +212,7 @@ describe('the help opens on the controls', () => {
       ],
       Check: ['Marks wrong digits, and pencil marks that have lost the true digit.'],
       Hint: ['Names the technique for the next step.', 'It shows the step itself only if you ask.'],
-      Scan: ['Lists every technique that works in this exact position, not only the easiest.'],
+      Scan: ['Shows one example of each technique found in this position.'],
       Steps: ['Lists every step of one complete solution.', 'You can jump to any of them.'],
       Chain: ['You build a chain on the board, candidate by candidate.', 'The engine checks each link and says what the chain proves.'],
       'Auto candidates': ['Works out the candidates of every cell and keeps them up to date as you play.'],
@@ -418,13 +418,13 @@ describe('the rest of the help is eight parts that open', () => {
       'Medium: up to 1000: locked candidates and subsets',
       'Hard: up to 1600: fish, wings, kites and unique rectangles',
       'Unfair: up to 1800: chains, ALS and finned fish',
-      'Extreme: no limit: long chains, colouring and nets',
-      'Nightmare: Extreme, above 3000: forcing nets and Exocets'
+      'Extreme: no limit: forcing chains, forcing nets or a total above 1,800',
+      'Nightmare: Extreme, above 3000: no specific technique required'
     ]);
     expect(points['Hints & practice']).toEqual([
       'Hint first names the next technique, then shows and explains it on the board, then applies it if you want.',
-      'Steps lists a complete solution path with its crux, and Scan lists every technique available in the exact current position, not just the easiest, so you can hunt the pattern you prefer.',
-      'Practice generates a puzzle that genuinely requires a chosen technique and skips you to the position where it applies (optional, see Settings); press N for the next one.',
+      'Steps shows one solution path, and Scan shows one example of each technique it finds in your current position.',
+      'By default, Practice opens a puzzle where you can use the chosen technique right away. To play from the beginning, turn off “Jump to the technique” in Settings. Press N for the next puzzle.',
       'In a practice puzzle, ✓ found means a move of your own needed the technique. One is enough, and any example of it on the board counts; each further one is counted beside the mark (×2, ×3). A move an easier technique explains does not count, nor does a move a hint made.',
       'An unassisted solve means finishing without anything from the Assist box: no hint, check, steps, scan, chain, auto candidates or fill.',
       'Hints name cells by row and column: r2c3 is row 2, column 3, counted from the top left.',
@@ -433,7 +433,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Say your marks are your remaining candidates and hints continue from exactly where you are.',
       'Corner or centre makes no difference, since those are positions, not meanings (Snyder notation is a method: partial corner marks, which is the other answer).',
       'A whole-board Fill answers the question automatically, and so does switching Auto off with its candidates kept as your marks.',
-      'Every hint is verified against the true solution before it is shown, so a stray mark can point you to Check but can never produce a wrong hint.'
+      'Before showing a hint, sudokUI checks its placements and eliminations against the solution.'
     ]);
     // the six points on the player's own marks stand under their lead, in bold
     expect(parts[4].html).toMatch(/<\/ul><p class="help-lead"><strong>Hints follow your own play\.<\/strong><\/p><ul class="help-points"><li>A missing pencil mark/);
@@ -541,7 +541,7 @@ describe('the question before the first assist', () => {
     expect(BUTTONS.filter((b) => b.assist).map((b) => [b.name, textOf(en, b.name)])).toEqual([
       ['Check', 'Marks wrong digits, and pencil marks that have lost the true digit.'],
       ['Hint', 'Names the technique for the next step. It shows the step itself only if you ask.'],
-      ['Scan', 'Lists every technique that works in this exact position, not only the easiest.'],
+      ['Scan', 'Shows one example of each technique found in this position.'],
       ['Steps', 'Lists every step of one complete solution. You can jump to any of them.'],
       ['Chain', 'You build a chain on the board, candidate by candidate. The engine checks each link and says what the chain proves.'],
       ['Auto candidates', 'Works out the candidates of every cell and keeps them up to date as you play.'],

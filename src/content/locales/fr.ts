@@ -34,7 +34,7 @@ const fr: LearnLocale = {
     "LOCKED_TRIPLE": {
       "what": "Trois cases vides d’un bloc, qui partagent aussi une ligne ou une colonne, ne contiennent à elles trois que les candidats X, Y et Z, sans qu’une case doive forcément avoir les trois.",
       "why": "Trois cases qui se voient toutes ont besoin de trois chiffres différents, et seuls X, Y et Z sont disponibles : les trois y sont donc utilisés. X, Y et Z sont éliminés de toutes les autres cases du bloc et de cette ligne ou colonne.",
-      "spot": "Examinez les trois cases où un bloc croise une ligne ou une colonne : toutes doivent être vides et n’avoir à elles trois que trois candidats différents."
+      "spot": "Examinez les trois cases où un bloc croise une ligne ou une colonne : toutes doivent être vides et n’avoir à elles trois que trois chiffres candidats distincts."
     },
     "LOCKED_CANDIDATES_1": {
       "what": "Dans un bloc, tous les candidats d’un chiffre X se trouvent sur la même ligne ou dans la même colonne, dans deux ou trois cases.",
@@ -119,7 +119,7 @@ const fr: LearnLocale = {
     "BUG_PLUS_1": {
       "what": "Toutes les cases non résolues sont bivaluées sauf une, qui a trois candidats, et chaque candidat apparaît exactement deux fois par unité, sauf X, trois fois dans chacune des unités de cette case.",
       "why": "Sans X dans cette case, la grille ne serait faite que de cases bivaluées avec chaque candidat deux fois par unité, et toute solution aurait une jumelle utilisant l’autre candidat de chaque case. Si la grille a une seule solution, X se place donc dans cette case.",
-      "spot": "Quand toutes les cases non résolues sauf une sont bivaluées, trouvez la case à trois candidats : celui qui apparaît trois fois dans sa ligne est X."
+      "spot": "Écartez mentalement X de cette case et vérifiez qu’il reste deux candidats par case non résolue et deux places par chiffre manquant dans chaque ligne, colonne et bloc."
     },
     "SKYSCRAPER": {
       "what": "Deux lignes (ou colonnes) contiennent chacune une paire conjuguée du chiffre X ; une extrémité de chacune se trouve dans la même colonne (ou ligne), et les autres extrémités ne se voient pas.",
@@ -137,9 +137,9 @@ const fr: LearnLocale = {
       "spot": "Le gratte-ciel et le cerf-volant (2-String Kite) en sont des cas particuliers ; sinon, cherchez des formes où au moins une des paires conjuguées est dans un bloc."
     },
     "EMPTY_RECTANGLE": {
-      "what": "Les candidats X d’un bloc sont tous sur une ligne et une colonne ; une colonne (ou ligne) hors du bloc n’a que deux places pour X, dont une sur cette ligne (ou colonne).",
-      "why": "L’une des deux places est X ; si c’est celle de la ligne du bloc, le X du bloc est dans sa colonne. Dans les deux cas, la case hors du bloc où cette colonne croise la ligne de l’autre place voit un X et le perd.",
-      "spot": "Cherchez un bloc où quatre cases formant un rectangle n’ont pas de candidat X, ce qui laisse X sur une ligne et une colonne."
+      "what": "Dans un bloc, tous les candidats X sont sur la ligne R ou dans la colonne C, et une colonne extérieure contient une paire conjuguée de X dont une case est sur R.",
+      "why": "Si la paire place X sur R, le bloc impose X dans C. Sinon, X occupe l’autre case de la paire, donc dans les deux cas retirez X là où la ligne de cette autre case croise C hors du bloc.",
+      "spot": "Cherchez X sur les deux bras de la croix et, si la paire conjuguée est sur une ligne, échangez lignes et colonnes dans tout le raisonnement."
     },
     "W_WING": {
       "what": "Deux cases bivaluées, ayant toutes deux les candidats X et Z, ne se voient pas ; une paire conjuguée de X a une extrémité qui voit la première, l’autre qui voit la seconde.",
@@ -159,7 +159,7 @@ const fr: LearnLocale = {
     "WXYZ_WING": {
       "what": "Trois cases d’une unité contiennent à elles trois exactement les candidats W, X, Y et Z ; une quatrième case, bivaluée avec X et Z, voit chacune de celles qui ont X.",
       "why": "Si la case bivaluée est X, les trois cases perdent X et doivent se partager W, Y et Z, donc l’une d’elles est Z ; sinon, la case bivaluée est Z. Z est éliminé de toute autre case qui voit toutes les cases du motif ayant le candidat Z.",
-      "spot": "Cherchez trois cases d’une unité ayant à elles trois quatre candidats, puis une quatrième case, bivaluée, à proximité, formée de deux de ces chiffres."
+      "spot": "Cherchez trois cases d’une unité ayant à elles trois quatre chiffres candidats distincts, puis une quatrième case, bivaluée, à proximité, formée de deux de ces chiffres."
     },
     "UNIQUENESS_1": {
       "what": "Quatre cases formant un rectangle sur exactement deux blocs, dont trois ne contiennent que X et Y et la quatrième contient X, Y et au moins un autre candidat.",
@@ -169,7 +169,7 @@ const fr: LearnLocale = {
     "UNIQUENESS_2": {
       "what": "Un rectangle sur exactement deux blocs dont deux coins ne contiennent que X et Y et les deux autres contiennent chacun exactement X, Y et Z.",
       "why": "Si aucun de ces deux coins n’était Z, le rectangle ne contiendrait que X et Y, et les échanger donnerait une deuxième solution. Si la grille a une seule solution, au moins l’un est donc Z, et Z est retiré de toute autre case qui voit les deux.",
-      "spot": "Trouvez deux cases bivaluées avec la même paire sur un rectangle, puis vérifiez si les deux coins restants ajoutent le même candidat supplémentaire, et lui seul."
+      "spot": "Cherchez exactement deux coins ayant le même et unique candidat supplémentaire, y compris le cas en diagonale que HoDoKu appelle type 5."
     },
     "UNIQUENESS_3": {
       "what": "Un rectangle sur exactement deux blocs : deux coins ne contiennent que X et Y, les autres partagent une unité, et leurs candidats supplémentaires et ceux de K autres cases de cette unité font K+1 chiffres en tout.",
@@ -184,7 +184,7 @@ const fr: LearnLocale = {
     "UNIQUENESS_5": {
       "what": "Un rectangle sur exactement deux blocs dont un coin ne contient que X et Y et les trois autres contiennent chacun exactement X, Y et Z.",
       "why": "Si aucun des trois n’était Z, le rectangle ne contiendrait que X et Y, et les échanger donnerait une deuxième solution. Si la grille a une seule solution, au moins l’un est donc Z, et Z est retiré des autres cases qui voient les trois.",
-      "spot": "Partez d’une case bivaluée et cherchez un rectangle dont les trois autres coins montrent chacun la même paire plus un même candidat supplémentaire."
+      "spot": "Cherchez trois coins ayant le même et unique candidat supplémentaire. Dans sudokUI, le cas de deux coins diagonalement opposés avec ce candidat supplémentaire porte le nom de type 2."
     },
     "UNIQUENESS_6": {
       "what": "Un rectangle sur exactement deux blocs : deux coins opposés ne contiennent que X et Y, les autres ont aussi des candidats supplémentaires, et ses deux lignes, ou ses deux colonnes, n’ont pas d’autre X.",
@@ -194,7 +194,7 @@ const fr: LearnLocale = {
     "HIDDEN_RECTANGLE": {
       "what": "Un rectangle sur exactement deux blocs avec X et Y dans chaque coin, l’un n’ayant rien d’autre, et X limité aux coins du rectangle dans la ligne et la colonne du coin opposé.",
       "why": "Si le coin opposé était Y, X serait forcé dans les deux coins adjacents et Y dans la case bivaluée, si bien que X et Y pourraient s’échanger pour une deuxième solution. Si la grille a une seule solution, Y est donc retiré du coin opposé.",
-      "spot": "À partir d’une case bivaluée, examinez le coin opposé : l’un des deux chiffres doit former une paire conjuguée à la fois dans la ligne et dans la colonne de ce coin."
+      "spot": "Partez d’un coin bivalué et cherchez deux paires conjuguées du même chiffre qui se croisent au coin diagonalement opposé."
     },
     "AVOIDABLE_RECTANGLE_1": {
       "what": "Un rectangle sur exactement deux blocs avec trois coins résolus, dont aucun n’est un chiffre donné : les deux qui voient le coin non résolu sont Y, et celui qui lui est opposé est X.",
@@ -208,8 +208,8 @@ const fr: LearnLocale = {
     },
     "EXTENDED_RECTANGLE": {
       "what": "Six cases non résolues au croisement de deux lignes et trois colonnes, ou de deux colonnes et trois lignes, sur exactement trois blocs, contenant trois chiffres plus les candidats supplémentaires d’une case ou un chiffre supplémentaire.",
-      "why": "Sans candidats supplémentaires, les deux cases de chaque bloc pourraient échanger leurs valeurs, ce qui donnerait une deuxième solution. Si la grille a une seule solution, la case qui a des candidats supplémentaires perd les trois chiffres, ou le chiffre supplémentaire est retiré des cases extérieures qui voient chaque case du motif qui le contient.",
-      "spot": "Cherchez trois chiffres qui reviennent dans deux lignes ou deux colonnes traversant les trois mêmes blocs, avec une paire de cases par bloc."
+      "why": "Sans candidats supplémentaires, inverser les trois paires simultanément conserve les chiffres de chaque unité et donne une autre solution. Si la solution est unique, retirez le trio de la seule case ayant des candidats supplémentaires ou le chiffre supplémentaire commun des cases extérieures qui voient toutes ses positions possibles dans le motif.",
+      "spot": "Pour la variante à deux lignes, vérifiez que l’échange conserve les trois chiffres de chaque ligne et la paire de chaque colonne et de chaque bloc concernés."
     },
     "FINNED_X_WING": {
       "what": "Deux lignes (ou colonnes) ont le candidat X aux quatre coins d’un rectangle, et leurs seuls autres candidats X, les ailerons, sont tous dans le bloc d’un des coins.",
@@ -242,8 +242,8 @@ const fr: LearnLocale = {
       "spot": "Trouvez quatre lignes qui tiennent dans quatre colonnes, dont une n’a qu’un seul candidat hors aileron, ses candidats en trop étant dans un bloc traversé par une autre colonne."
     },
     "SUE_DE_COQ": {
-      "what": "Deux ou trois cases d’un bloc sur une même ligne ou colonne contiennent deux candidats de plus qu’il n’y a de cases ; deux cases bivaluées, une ailleurs dans chaque unité, se partagent quatre de ces candidats.",
-      "why": "Avec autant de cases que de candidats, le motif place chaque candidat une fois. Les candidats de la case bivaluée du bloc sont retirés du reste du bloc, ceux de l’autre case bivaluée du reste de la ligne ou colonne, et tout candidat restant des deux.",
+      "what": "Deux ou trois cases à l’intersection d’un bloc et d’une rangée ont deux chiffres distincts de plus que de cases, dont deux paires disjointes dans deux cases bivaluées extérieures, une par unité.",
+      "why": "Les cases de l’intersection se voient entre elles et voient les deux cases extérieures, qui n’ont aucun chiffre en commun, donc chaque chiffre sert une fois. Retirez chaque paire du reste de son unité et, le cas échéant, le cinquième chiffre du reste des deux unités.",
       "spot": "Cherchez des cases chargées là où un bloc croise une ligne ou une colonne ; des cases bivaluées, ou des groupes plus grands, ailleurs dans chaque unité peuvent compléter le compte."
     },
     "SIMPLE_COLORS": {
@@ -273,7 +273,7 @@ const fr: LearnLocale = {
     },
     "GROUPED_X_CYCLES": {
       "what": "Une boucle X-Cycle où un groupe de deux ou trois candidats X, dans un même bloc et une même ligne ou colonne, agit comme une seule case, vraie si l’un de ses membres est X.",
-      "why": "Voir un groupe, c’est voir chacun de ses membres. Une boucle qui alterne parfaitement retire X des cases extérieures qui voient les deux extrémités d’un lien faible ; un nœud qui joint deux liens forts est vrai, donc les cases qui le voient perdent X, et un nœud qui joint deux liens faibles perd X.",
+      "why": "Si l’alternance est parfaite, retirez X des cases extérieures qui voient toutes les cases des deux extrémités d’un lien faible. Là où deux liens forts se rejoignent, l’une des cases du nœud contient X. Là où deux liens faibles se rejoignent, retirez X de toutes les cases du nœud.",
       "spot": "Cherchez une unité dont les candidats X sont tous dans un groupe plus une autre case ou un autre groupe : ces deux extrémités sont reliées par un lien fort."
     },
     "XY_CHAIN": {
@@ -282,23 +282,23 @@ const fr: LearnLocale = {
       "spot": "Partez d’une case bivaluée, supposez qu’elle n’est pas Z, suivez les chiffres forcés à travers les cases bivaluées, et arrêtez-vous quand l’une devient Z."
     },
     "TWINNED_XY_CHAIN": {
-      "what": "Six cases au croisement de deux lignes et trois colonnes, ou l’inverse, ayant à elles toutes exactement six chiffres différents comme candidats, les cases du motif qui contiennent un même chiffre se voyant toutes.",
+      "what": "Six cases bivaluées au croisement de deux lignes et trois colonnes, ou l’inverse, ont à elles toutes six chiffres candidats distincts, et pour chaque chiffre, les cases du motif qui le contiennent se voient entre elles.",
       "why": "Chaque chiffre peut remplir au plus une case du motif, or six cases demandent six chiffres : chaque chiffre est donc utilisé exactement une fois. Chacun des six chiffres, X, est retiré de toute case hors du motif qui voit toutes les cases du motif contenant X.",
       "spot": "Trouvez trois cases bivaluées d’une même ligne ou colonne qui partagent un chiffre, puis cherchez les trois autres cases sur une ligne ou une colonne parallèle."
     },
     "NICE_LOOP": {
       "what": "Une boucle de candidats dont les liens alternent fort et faible, soit parfaitement sur tout le tour, soit partout sauf en un candidat où se rejoignent deux liens forts ou deux liens faibles.",
-      "why": "Si l’alternance est parfaite, une extrémité de chaque lien faible est vraie : si les deux extrémités partagent une case, ses autres candidats partent, sinon leur chiffre quitte les cases qui voient les deux. Un candidat où se rejoignent deux liens forts est placé, celui où se rejoignent deux liens faibles est éliminé.",
+      "why": "Si l’alternance est parfaite, une seule extrémité de chaque lien faible est vraie, ce qui élimine les candidats incompatibles avec les deux extrémités. Placez le candidat où deux liens forts se rejoignent. Retirez le candidat où deux liens faibles se rejoignent.",
       "spot": "Suivez des liens alternés à partir d’une case bivaluée ou d’une paire conjuguée, et guettez le moment où la chaîne revient se lier à son candidat de départ."
     },
     "GROUPED_NICE_LOOP": {
       "what": "Un Nice Loop avec au moins un nœud groupé : deux ou trois cases ayant le candidat X dans un même bloc et une même ligne ou colonne, vrai si l’une devient X.",
-      "why": "Si l’alternance est parfaite, une extrémité de chaque lien faible est vraie, ce qui élimine tout candidat lié faiblement à ses deux extrémités. Un nœud où se rejoignent deux liens forts est vrai : un candidat est placé, un groupe retire X des cases extérieures qui voient toutes ses cases.",
+      "why": "Si l’alternance est parfaite, retirez les candidats incompatibles avec les deux extrémités d’un lien faible. Là où deux liens forts se rejoignent, le nœud est vrai, même si la case du groupe qui contient le chiffre reste inconnue. Là où deux liens faibles se rejoignent, retirez le candidat de toutes les cases du nœud.",
       "spot": "Quand les seules places de X dans une unité sont un groupe plus une autre case ou un autre groupe, utilisez ce lien fort pour prolonger une boucle."
     },
     "ALS_XZ": {
       "what": "Deux ALS (ensembles presque verrouillés), chacun dans une unité, sans case commune, contiennent tous les deux les chiffres X et Z, et chaque X de l’un voit chaque X de l’autre.",
-      "why": "X ne peut pas être placé dans les deux ensembles, donc au moins un ensemble se retrouve avec autant de candidats que de cases et doit contenir Z. Z est donc retiré de toute case hors des deux ensembles qui voit chaque Z des deux ensembles.",
+      "why": "X ne peut pas être placé dans les deux ensembles, donc au moins un ensemble se retrouve avec autant de chiffres distincts que de cases et doit contenir Z. Z est donc retiré de toute case hors des deux ensembles qui voit chaque Z des deux ensembles.",
       "spot": "Commencez par de petits ensembles comme les cases bivaluées, trouvez-en deux qui partagent deux chiffres, puis vérifiez si les cases de l’un de ces chiffres se voient toutes."
     },
     "ALS_XY_WING": {
@@ -322,9 +322,9 @@ const fr: LearnLocale = {
       "spot": "Quand une chaîne bloque sur une unité où X a trois places, vérifiez si deux d’entre elles forment un groupe, ce qui rétablit un lien fort."
     },
     "AIC_ALS": {
-      "what": "Une chaîne AIC qui utilise un ALS comme lien fort entre deux de ses chiffres : si X n’est nulle part dans l’ALS, Y doit s’y trouver quelque part.",
-      "why": "Sans X, l’ALS a N candidats pour N cases, donc tous sont placés, Y compris. Au moins une extrémité est vraie, ce qui élimine les candidats liés faiblement aux deux : un chiffre de l’ALS est lié faiblement à ce chiffre dans les cases extérieures qui voient chaque case de l’ALS qui le contient.",
-      "spot": "Une case bivaluée donne déjà un lien fort ; regardez donc ensuite deux cases d’une même unité qui ont à elles deux trois candidats."
+      "what": "Une chaîne AIC peut utiliser un lien fort entre deux chiffres d’un ALS, car l’absence de X impose la présence de Y.",
+      "why": "Sans X, l’ALS a N chiffres distincts pour N cases, donc tous sont placés, Y compris. Au moins une extrémité est vraie, ce qui élimine les candidats liés faiblement aux deux : un chiffre de l’ALS est lié faiblement à ce chiffre dans les cases extérieures qui voient chaque case de l’ALS qui le contient.",
+      "spot": "Examinez deux cases d’une même unité avec les candidats {1,2} et {2,3}, où au moins l’un des chiffres 1 et 3 doit apparaître et où les deux peuvent coexister."
     },
     "DEATH_BLOSSOM": {
       "what": "Chaque candidat d’une case tige a son propre pétale, un ALS (ensemble presque verrouillé) qui n’a ce candidat que dans des cases voyant la tige ; chaque pétale contient Z, que la tige n’a pas.",
@@ -372,9 +372,9 @@ const fr: LearnLocale = {
       "spot": "Choisissez deux cases d’une même unité ayant peu de candidats, puis cherchez des cases bivaluées ou de petits ALS que les deux voient."
     },
     "EXOCET": {
-      "what": "Sur une ligne ou une colonne, deux cases de base d’un même bloc ont à elles deux trois ou quatre candidats ; ses deux autres blocs ont chacun une cible qui ne voit ni la base ni l’autre cible.",
-      "why": "Quand chaque chiffre de base, une fois placé dans une case de base, est aussi forcé dans une cible, les cibles contiennent les deux chiffres de la base. Les cibles perdent tout candidat qui n’est pas un chiffre de base, et les chiffres de base absents des deux cibles quittent les deux cases de base.",
-      "spot": "Partez de deux cases d’un même bloc et d’une même ligne ou colonne ayant trois ou quatre candidats, puis suivez chaque chiffre seul de la base jusqu’aux cibles."
+      "what": "Deux cases du même bloc et de la même rangée forment une base possible d’Exocet si elles ont à elles deux trois ou quatre candidats distincts.",
+      "why": "Pour chaque chiffre de base, vérifiez que tout gabarit qui le place dans une case de base le place aussi dans une cible. Les cibles prennent alors les deux chiffres de la base, donc retirez les autres candidats des cibles et écartez de la base tout chiffre absent des deux cibles.",
+      "spot": "Choisissez une cible dans chacun des deux autres blocs de la même bande ou pile, une sur chaque rangée restante."
     },
     "DOUBLE_EXOCET": {
       "what": "Deux Exocet valides dont les paires de base sont dans des blocs différents de la même ligne ou colonne, chaque paire ayant les quatre mêmes candidats dans ses deux cases.",
@@ -683,7 +683,7 @@ const fr: LearnLocale = {
     },
     "Uniqueness": {
       "label": categoryLabels["Uniqueness"],
-      "note": "Des motifs qui donneraient deux solutions à la grille, et qui ne peuvent donc pas apparaître dans une grille qui en a exactement une. Certains joueurs les laissent de côté, car ils reposent sur l’unicité de la solution ; un paramètre les exclut des indices."
+      "note": "Utilisez ces techniques uniquement si vous savez ou supposez que la grille a une seule solution. Elles écartent les motifs qui permettraient au moins deux solutions. Vous pouvez les désactiver pour les indices dans les paramètres."
     },
     "Chains and Loops": {
       "label": categoryLabels["Chains and Loops"],
@@ -703,7 +703,7 @@ const fr: LearnLocale = {
     },
     "Last Resort": {
       "label": categoryLabels["Last Resort"],
-      "note": "Des méthodes par essai, pour les positions où il ne reste plus aucun motif à repérer."
+      "note": "Ces méthodes comprennent des motifs rares, des tests de placements possibles et une recherche finale de solution."
     }
   },
   "levels": levels,
@@ -713,7 +713,7 @@ const fr: LearnLocale = {
     "Medium": "Les notes aident",
     "Hard": "Une astuce ou plusieurs",
     "Unfair": "Pour experts",
-    "Extreme": "Pour experts, et long",
+    "Extreme": "Très exigeant",
     "Nightmare": "Le plus difficile qui soit"
   },
   "bandNotes": {
@@ -722,23 +722,23 @@ const fr: LearnLocale = {
     "Medium": "candidats verrouillés et sous-ensembles",
     "Hard": "poissons, wings, cerfs-volants et rectangles uniques",
     "Unfair": "chaînes, ALS et poissons à aileron",
-    "Extreme": "longues chaînes, coloriage et réseaux",
-    "Nightmare": "réseaux forcés et Exocet"
+    "Extreme": "chaînes ou réseaux forcés ou plus de 1 800 points",
+    "Nightmare": "aucune technique particulière requise"
   },
   "rating": {
     "summary": "sudokUI additionne les points de chaque étape de la solution de HoDoKu. Le score et la technique la plus difficile déterminent le niveau. Vos indices peuvent suivre un autre chemin.",
     "points": [
       {
-        "title": "La technique la plus facile d’abord",
-        "text": "Les techniques sont essayées dans l’ordre fixe de HoDoKu, des singletons aux réseaux forcés, et la première qui fonctionne est appliquée. La difficulté mesure donc un chemin construit avec les étapes les plus faciles disponibles, et non le chemin le plus astucieux."
+        "title": "L’ordre de recherche de HoDoKu",
+        "text": "Pour évaluer la difficulté, sudokUI essaie les techniques dans l’ordre fixe de HoDoKu et applique la première qui convient. Une autre étape pourrait coûter moins de points. Si aucune technique logique ne convient, sudokUI recourt à la force brute."
       },
       {
         "title": "Le nombre de HoDoKu lui-même",
         "text": "sudokUI utilise le solveur de HoDoKu 2.2 pour évaluer la difficulté. Un singleton nu coûte 4 points, un X-Wing 140 et un réseau forcé 700. Sur les 12 472 grilles générées par sudokUI pour le test, sudokUI et HoDoKu ont donné le même niveau, le même score exact et les mêmes étapes de résolution."
       },
       {
-        "title": "Pas le chemin de vos indices",
-        "text": "Par défaut, les indices et les Étapes utilisent d’abord les techniques de HoDoKu, et ne passent aux techniques que connaît le solveur propre à sudokUI et que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair et la Medusa 3D, que là où celles de HoDoKu ne trouvent rien. Dans les Paramètres, ils peuvent utiliser à la place toutes les techniques de sudokUI, comme le font toujours l’entraînement et Analyser. Là où une technique s’applique à plusieurs endroits, un indice peut aussi en choisir un autre que HoDoKu, si bien que les étapes que vous voyez ne donnent pas toujours la difficulté affichée. Avec l’unicité désactivée dans les Paramètres, vos indices évitent les techniques d’unicité ; la difficulté reste celle de HoDoKu, la même pour tous."
+        "title": "Comment Indice et Étapes choisissent un coup",
+        "text": "Par défaut, Indice et Étapes essaient d’abord les techniques de HoDoKu. Si aucune ne convient, ils essaient les autres techniques de sudokUI. Ils peuvent repérer le même motif ailleurs sur la grille et suivre un chemin différent de celui de l’évaluation. Dans les Paramètres, vous pouvez choisir l’ordre de recherche complet de sudokUI, déjà utilisé par Entraînement et Analyser. Si vous désactivez l’unicité, Indice et Étapes écartent les techniques qui en dépendent. Le score reste le même."
       },
       {
         "title": "Plus tard, une difficulté propre à sudokUI",
@@ -759,53 +759,55 @@ const fr: LearnLocale = {
     ]
   },
   "method": {
-    "name": "Comment résolvent les meilleurs",
-    "title": "Comment résoudre un sudoku comme les champions | sudokUI",
-    "description": "Les champions de sudoku ne commencent jamais par les candidats : singletons d’abord, seules les paires sûres notées, puis un ordre fixe. Comment s’y entraîner.",
-    "h1": "Comment résolvent les meilleurs joueurs de sudoku",
-    "lead": "Les joueurs les plus rapides n’écrivent presque rien. Ils balaient la grille, ne notent que ce qui est certain, et ne recourent aux notes et aux techniques plus difficiles que lorsque la grille les y oblige. L’ordre dans lequel ils travaillent est celui qu’enseigne sudokUI.",
+    "name": "Résoudre plus vite",
+    "title": "Comment résoudre un sudoku plus vite | sudokUI",
+    "description": "Repérez les singletons, essayez la notation Snyder et apprenez quand noter les candidats. Une méthode pour résoudre un sudoku plus vite, sur papier ou en ligne.",
+    "h1": "Comment résoudre un sudoku plus vite",
+    "lead": "Essayez de parcourir la grille avant de noter tous les candidats. Ajoutez des notes quand elles vous aident. Vous pouvez suivre cette méthode sur papier ou dans sudokUI.",
     "sections": [
       {
-        "heading": "Commencez sans rien écrire",
+        "heading": "Commencez par parcourir la grille",
         "paragraphs": [
-          "Un joueur de compétition place les dix premiers chiffres avant qu’un débutant ait fini d’écrire les candidats. Il prend un chiffre à la fois et balaie la grille à sa recherche : partout où les lignes et les colonnes qui le contiennent déjà ne laissent qu’une case libre dans un bloc, c’est un singleton caché, et le chiffre y va. Puis le chiffre suivant. Ce balayage croisé trouve à lui seul l’essentiel d’une grille facile, et il fonctionne sur papier, sur un téléphone, partout.",
-          "Une grille de candidats complète est tout le contraire. Elle demande des minutes d’écriture, elle cache les quelques notes qui comptent parmi des dizaines qui ne comptent pas, et chaque placement oblige à effacer. Les meilleurs joueurs ne commencent jamais par là.",
-          "Un placement n’est pas la fin d’un balayage, mais le début d’un balayage plus petit. Chaque chiffre placé change sa ligne, sa colonne et son bloc, alors le joueur rapide regarde d’abord là : ce chiffre est-il maintenant un singleton dans un bloc voisin, et la case qu’il vient de remplir a-t-elle laissé un singleton quelque part dans ses rangées ? C’est seulement ensuite que le balayage reprend avec le chiffre suivant. C’est un passage complet de 1 à 9 sans aucun placement qui signale que les singletons sont épuisés, et pas avant."
+          "Choisissez un chiffre et un bloc où il manque. Examinez chaque ligne et chaque colonne qui traverse le bloc. Si le chiffre y figure déjà, écartez toutes les cases du bloc situées sur cette ligne ou dans cette colonne.",
+          "S’il ne reste qu’une seule case possible dans le bloc, inscrivez-y le chiffre. Vous avez trouvé un singleton caché par balayage croisé. Cherchez le même chiffre dans les autres blocs avant de passer au suivant.",
+          "Après avoir cherché les chiffres de 1 à 9 dans chaque bloc, cherchez les singletons cachés dans chaque ligne et chaque colonne. Un chiffre manquant a-t-il une seule place possible ? Cherchez ensuite les singletons nus dans chaque case vide. Un seul chiffre peut-il y aller ? Après chaque placement, vérifiez à nouveau la ligne, la colonne et le bloc concernés, puis reprenez le balayage."
         ]
       },
       {
-        "heading": "Ne notez que les paires : la notation Snyder",
+        "heading": "La notation Snyder",
         "paragraphs": [
-          "Quand il ne reste à un chiffre que deux places dans un bloc, exactement deux et pas plus, les joueurs l’écrivent en petit dans le coin des deux cases. Rien d’autre n’est noté. Ces paires en coin, nommées d’après le champion Thomas Snyder qui a rendu l’habitude célèbre, sont la matière première de l’étape suivante : deux notes en coin sur une même ligne d’un bloc forment une paire pointante, deux chiffres qui partagent les deux mêmes cases forment une paire cachée, et deux blocs dont les paires s’alignent sont le début d’un X-Wing.",
-          "Dans sudokUI, le mode Coin est fait pour cela : les notes sont liées à leur chiffre, la paire reste visible quand la case est sélectionnée, et les indices raisonnent à partir de vos notes plutôt que d’une grille de candidats que vous n’avez jamais écrite."
+          "Avec la notation Snyder, du nom de Thomas Snyder, vous ne notez un chiffre dans un bloc que s’il y a exactement deux places possibles. Utilisez le mode Coin pour marquer les deux cases. Si deux chiffres ne peuvent occuper que ces deux mêmes cases, ils forment une paire cachée.",
+          "Supposons que dans le bloc du milieu à gauche, le 6 ne puisse aller qu’en r4c1 et en r5c1. Ces deux cases se trouvent dans la colonne 1. Vous pouvez donc éliminer le 6 du reste de cette colonne. C’est le pointage."
         ]
       },
       {
-        "heading": "L’ordre que demande la grille",
+        "heading": "Un ordre possible pour s’entraîner",
         "paragraphs": [
-          "D’abord les singletons, jusqu’à ce qu’il n’en reste plus. Puis les paires de bloc, pointage et réclamation, qui ne coûtent rien une fois les notes en coin posées. Puis les paires et triplets nus et cachés dans les rangées. Ce n’est que lorsque tout cela est épuisé que les meilleurs joueurs remplissent les candidats restants, et ils les remplissent pour toute la grille d’un coup, jamais case par case.",
-          "Une fois les candidats en place, la recherche s’élargit : X-Wing, gratte-ciel et cerfs-volants sur un chiffre, puis XY-Wing et W-Wing sur des cases bivaluées, puis les chaînes. C’est le même ordre que suit le solveur de sudokUI quand il évalue une grille, et c’est pourquoi le guide des techniques est trié ainsi et pourquoi un indice nomme la technique la plus facile qui fonctionne, jamais une plus difficile.",
-          "L’ordre est une échelle qu’on gravit depuis le bas à chaque fois, pas une séquence parcourue une seule fois. Après chaque succès sur un barreau plus haut (une paire pointante, une paire cachée, un X-Wing), revenez directement aux singletons : une élimination libère souvent un singleton, et ce singleton en libère trois autres. Personne ne continue à chercher des X-Wing tant qu’un singleton est disponible. Le solveur fait de même : il repart de la technique la plus facile après chaque étape."
+          "Après les singletons, cherchez les candidats verrouillés par pointage ou par réclamation. Pour la réclamation, vérifiez toute la ligne ou toute la colonne. Si toutes les places possibles d’un chiffre manquant se trouvent dans le même bloc, éliminez ce chiffre du reste du bloc. Cherchez ensuite les paires et les triplets nus et cachés. Complétez les listes de candidats au besoin.",
+          "Essayez le X-Wing, le gratte-ciel et le cerf-volant (2-String Kite) sur un seul chiffre, puis le XY-Wing et le W-Wing sur des cases bivaluées et enfin les chaînes. Le guide regroupe les techniques par famille. Pour évaluer la difficulté, sudokUI suit l’ordre fixe de HoDoKu et recourt si nécessaire à la force brute. Indice et Étapes utilisent le premier coup qu’ils trouvent avec vos réglages.",
+          "Cherchez de nouveau les singletons après chaque élimination. Quand vous éliminez un candidat, il peut ne rester qu’une place possible pour un chiffre ou qu’un chiffre possible dans une case."
         ]
       },
       {
         "heading": "Grilles expertes : les candidats, puis les liens",
         "paragraphs": [
-          "Sur les grilles que publient les sites pour experts, l’ouverture est la même, mais courte : les singletons s’épuisent vite. Ensuite, les joueurs les plus forts pensent en liens plutôt qu’en motifs nommés. Un chiffre qui a deux places dans une unité est un lien fort ; une case bivaluée est un lien fort entre deux chiffres. Les chaînes de liens forts et faibles prouvent des éliminations, et les techniques nommées, du X-Wing jusqu’à la chaîne d’inférences alternées, sont toutes des cas particuliers d’une même chaîne. Le coloriage est la même idée, avec de la peinture à la place des flèches.",
-          "Les motifs d’unicité sont l’autre raccourci des experts : une grille publiée a une seule solution, donc toute disposition qui en permettrait deux est interdite, et la famille du rectangle unique en tire des éliminations en quelques secondes."
+          "Quand vous ne trouvez plus de singletons, cherchez un chiffre qui n’a plus que deux places dans une unité ou une case qui n’a plus que deux candidats. Dans les deux cas, une seule des deux possibilités est vraie. Suivez les conséquences de chaque choix. Si les deux chemins excluent le même candidat, vous pouvez l’éliminer. Le coloriage aide à suivre les deux possibilités.",
+          "Ne raisonnez par unicité que si vous savez ou supposez que la grille a une seule solution. Si les mêmes deux chiffres occupaient les quatre coins d’un rectangle unique, vous pourriez les échanger et obtenir une autre solution. Au moins un coin doit donc prendre un chiffre différent."
         ]
       },
       {
-        "heading": "La vitesse, c’est la reconnaissance",
+        "heading": "Travaillez un motif à la fois",
         "paragraphs": [
-          "À une difficulté donnée, le joueur le plus rapide n’est pas celui qui écrit le plus vite, mais celui qui voit le motif en premier. Les champions disent voir un X-Wing comme un lecteur voit un mot, sans l’épeler. Cela vient de la répétition sur ce motif précis, et c’est à cela que sert le mode entraînement : choisissez une technique, recevez une grille qui en a besoin sans rien de plus difficile en travers du chemin, et trouvez le motif comme tout prochain coup, encore et encore.",
-          "Deux habitudes font baisser les temps. Ne défaites pas un bon travail en remplissant les candidats trop tôt, et ne cherchez pas une technique difficile tant qu’une facile est encore disponible. Dans le guide, le tri « Les plus utiles à apprendre » montre quelles techniques rapportent le plus à l’entraînement : celles dont on a souvent besoin, pondérées par ce qu’elles coûtent."
+          "Choisissez une technique dans Apprendre. Par défaut, l’entraînement ouvre une grille au moment où vous pouvez appliquer la technique. Pour résoudre la grille depuis le début, désactivez « Aller à la technique » dans la rubrique Entraînement des Paramètres.",
+          "Pour savoir quoi travailler, choisissez « Les plus utiles d’abord » dans le guide. Le classement repose sur un échantillon de grilles générées par sudokUI. Il multiplie la valeur en points de chaque technique dans sudokUI par la proportion de grilles où le solveur complet l’a utilisée au moins une fois."
         ]
       },
       {
-        "heading": "Comment s’entraîner ici",
+        "heading": "Comment Indice et Analyser lisent vos notes",
         "paragraphs": [
-          "Les nouvelles parties commencent avec les candidats automatiques désactivés, comme commencerait un champion ; l’exception est une grille d’entraînement qui saute directement à sa technique. Utilisez les notes en coin pour les paires Snyder et laissez le reste vide. Quand vous êtes bloqué, Analyser montre toutes les techniques qui fonctionnent dans la position exacte avec vos propres notes, et vous apprenez ainsi ce que vous avez manqué plutôt que ce qu’aurait montré une grille de candidats. Analyser compte comme une aide, comme tout le reste du cadre Aides : terminez sans rien en utiliser et la partie compte comme une résolution sans aide."
+          "Les nouvelles parties commencent avec l’option « Candidats auto » désactivée. À l’entraînement, elle s’active quand vous passez directement à la technique.",
+          "Les notes Snyder sont partielles. Quand l’application vous interroge, choisissez « Ce sont des notes partielles ». Les outils Indice et Analyser tiennent compte des chiffres placés et des éliminations déjà appliquées. Un chiffre peut encore convenir même si vous ne l’avez pas noté.",
+          "Choisissez « Ce sont mes candidats restants » seulement si chaque case annotée contient la liste complète des candidats restants. Indice et Analyser regroupent alors les notes en coin et au centre de chaque case. Ces deux outils comptent comme une aide."
         ]
       }
     ]
@@ -821,13 +823,13 @@ const fr: LearnLocale = {
         {
           "heading": "Comment ça marche",
           "paragraphs": [
-            "Une nouvelle grille s’ouvre à minuit, heure locale. Si vous la résolvez sans aide, vous pouvez envoyer votre temps. Les résultats indiquent le nombre de temps reçus pour les résolutions sans aide. Un temps habituel arrondi s’affiche dès 10 envois, puis se met à jour tous les 10 envois."
+            "Une nouvelle grille s’ouvre à minuit, heure locale. Si vous la résolvez sans aide, vous pouvez envoyer votre temps le jour de sa publication ou jusqu’à 7 jours plus tard. Les résultats indiquent le nombre de solutions sans aide reçues. Un temps habituel arrondi apparaît après 10 envois et est mis à jour tous les 10 envois supplémentaires."
           ]
         },
         {
           "heading": "Quelle est sa difficulté ?",
           "paragraphs": [
-            "La grille du jour est généralement de niveau Moyen ou Difficile. Son niveau et sa difficulté HoDoKu s’affichent dans la barre du haut, comme pour toute autre grille."
+            "La grille du jour est généralement de niveau Moyen ou Difficile. Par défaut, la barre du haut affiche le niveau et la difficulté HoDoKu. Pour masquer les deux jusqu’à la fin, activez « Masquer la difficulté pendant la partie » dans les Paramètres."
           ]
         },
         {
@@ -847,9 +849,9 @@ const fr: LearnLocale = {
     "/sudoku-solver/": {
       "name": "Solveur de sudoku",
       "title": "Solveur de sudoku qui explique chaque étape | sudokUI",
-      "description": "Entrez une grille de sudoku et voyez-la résolue étape par étape : chaque technique nommée, dessinée sur la grille et expliquée. Gratuit, privé, hors ligne.",
+      "description": "Saisissez un sudoku à solution unique. Suivez une résolution pas à pas avec des explications sur la grille et la force brute en dernier recours.",
       "h1": "Un solveur de sudoku qui explique chaque étape",
-      "lead": "Entrez n’importe quelle grille et sudokUI la résout comme le ferait une personne : une technique nommée à la fois, dessinée sur la grille et expliquée avec des mots.",
+      "lead": "Saisissez une grille valide qui admet une seule solution. sudokUI explique chaque coup sur la grille. Si vos réglages ne permettent de trouver aucune étape logique, la fonction Étapes peut placer un chiffre par force brute et poursuivre la résolution.",
       "sections": [
         {
           "heading": "Entrez votre grille",
@@ -860,25 +862,25 @@ const fr: LearnLocale = {
         {
           "heading": "Voyez tout le chemin de résolution",
           "paragraphs": [
-            "Étapes liste chaque étape d’une solution complète, la technique la plus facile d’abord, et marque l’étape la plus coûteuse comme étape clé. Cliquez sur une étape pour ramener la grille à la position juste avant elle."
+            "La fonction Étapes présente un chemin de résolution complet. À chaque position, le solveur joue le premier coup qu’il trouve avec vos réglages. Il signale comme étape clé celle qui vaut le plus de points dans sudokUI, sauf si la résolution se limite à des singletons. Sélectionnez une étape pour voir la grille juste avant ce coup."
           ]
         },
         {
           "heading": "Ou avancez étape par étape",
           "paragraphs": [
-            "Indice nomme d’abord la technique suivante, puis la montre sur la grille avec une explication, puis l’applique si vous le voulez. Analyser liste toutes les techniques qui fonctionnent dans la position actuelle, pas seulement la plus facile, et Vérifier signale les chiffres erronés."
+            "Indice nomme la technique et peut montrer le coup avant de le jouer. Analyser donne un exemple de chaque technique activée que le solveur repère dans cette position. Vérifier signale les chiffres incorrects."
           ]
         },
         {
-          "heading": `${COUNTS.implemented} techniques, vérifiées automatiquement`,
+          "heading": `Découvrez ${COUNTS.catalogued} techniques`,
           "paragraphs": [
-            `Le solveur connaît ${COUNTS.implemented} techniques, du singleton nu à l’Exocet et aux réseaux forcés. Chaque indice est vérifié par rapport à la vraie solution de la grille avant d’être affiché.`
+            `Le guide présente ${COUNTS.catalogued} techniques. Vous pouvez vous entraîner à en utiliser ${COUNTS.practice} sur de vraies grilles. Avant de proposer un indice, sudokUI compare les placements et les éliminations à la solution.`
           ]
         },
         {
-          "heading": "Privé et hors ligne",
+          "heading": "Résolution sur votre appareil",
           "paragraphs": [
-            "Tout se passe sur votre appareil. Pas de compte, pas de publicité, aucun envoi de données, et l’application continue de fonctionner sans connexion une fois chargée."
+            "Le solveur fonctionne sur votre appareil sans compte ni publicité. Une fois chargé, il marche aussi hors ligne. Par défaut, quand vous jouez en ligne, l’application signale le début et la fin des parties sans identifiant de joueur. Vous pouvez désactiver le comptage dans les Paramètres."
           ]
         }
       ],
@@ -1090,7 +1092,7 @@ const fr: LearnLocale = {
       "aka": [
         "notes Snyder"
       ],
-      "definition": "Une méthode de notation qui doit son nom à Thomas Snyder : dans chaque bloc, un chiffre n’est noté que s’il a exactement deux places possibles, bien que certains joueurs le notent aussi avec trois. Les notes sont partielles : une note absente ne signifie donc pas que le chiffre est éliminé."
+      "definition": "Avec cette méthode, du nom de Thomas Snyder, vous ne notez un chiffre dans un bloc que s’il y a exactement deux places possibles, parfois trois selon les joueurs. Un chiffre peut encore convenir même si vous ne l’avez pas noté. Quand sudokUI vous interroge sur vos notes, choisissez « Ce sont des notes partielles »."
     },
     "cell-name": {
       "term": "nom de case",
@@ -1163,14 +1165,14 @@ const fr: LearnLocale = {
       "aka": [
         "nue"
       ],
-      "definition": "Qualifie un motif trouvé dans les cases : N cases d’une unité ne contiennent que N candidats à elles toutes. Un singleton nu est une case avec un seul candidat ; une paire nue retire ses deux chiffres des autres cases de l’unité."
+      "definition": "Qualifie un motif trouvé dans les cases : N cases d’une unité ne contiennent que N chiffres candidats distincts à elles toutes. Un singleton nu est une case avec un seul candidat ; une paire nue retire ses deux chiffres des autres cases de l’unité."
     },
     "hidden": {
       "term": "caché",
       "aka": [
         "cachée"
       ],
-      "definition": "Qualifie un motif trouvé dans les chiffres : N chiffres d’une unité n’ont que N cases où aller. Un singleton caché est un chiffre qui n’a qu’une case possible ; une paire cachée retire tous les autres candidats de ses deux cases."
+      "definition": "Qualifie un motif trouvé dans les chiffres : N chiffres distincts d’une unité n’ont que N cases où aller. Un singleton caché est un chiffre qui n’a qu’une case possible ; une paire cachée retire tous les autres candidats de ses deux cases."
     },
     "subset": {
       "term": "sous-ensemble",
@@ -1179,14 +1181,14 @@ const fr: LearnLocale = {
         "triplet",
         "quadruplet"
       ],
-      "definition": "N cases d’une unité qui doivent contenir N chiffres à elles toutes, trouvées sous forme de motif nu ou caché. Les tailles deux, trois et quatre s’appellent paire, triplet et quadruplet."
+      "definition": "N cases d’une unité qui doivent contenir N chiffres distincts à elles toutes, trouvées sous forme de motif nu ou caché. Les tailles deux, trois et quatre s’appellent paire, triplet et quadruplet."
     },
     "locked-set": {
       "term": "ensemble verrouillé",
       "aka": [
         "sous-ensemble nu"
       ],
-      "definition": "N cases non résolues d’une unité qui contiennent exactement N candidats à elles toutes. Ces chiffres doivent remplir ces cases, ils sont donc retirés de toutes les autres cases de l’unité. La paire verrouillée et le triplet verrouillé de HoDoKu sont le cas particulier où l’ensemble se trouve aussi dans une seule intersection."
+      "definition": "N cases non résolues d’une unité qui contiennent exactement N chiffres candidats distincts à elles toutes. Ces chiffres doivent remplir ces cases, ils sont donc retirés de toutes les autres cases de l’unité. La paire verrouillée et le triplet verrouillé de HoDoKu sont le cas particulier où l’ensemble se trouve aussi dans une seule intersection."
     },
     "locked-candidates": {
       "term": "candidats verrouillés",
@@ -1230,7 +1232,7 @@ const fr: LearnLocale = {
     "link": {
       "term": "lien",
       "aka": [],
-      "definition": "Une relation logique entre deux candidats, ou entre des nœuds, qu’une chaîne peut utiliser. Les liens sont forts ou faibles, et un lien fort peut aussi servir de lien faible."
+      "definition": "Un lien fort signifie qu’au moins une des deux affirmations est vraie, un lien faible qu’au plus une est vraie. Une paire conjuguée et les deux candidats d’une case bivaluée donnent chacun les deux types de liens. Pour les autres nœuds, vérifiez chaque condition séparément."
     },
     "strong-link": {
       "term": "lien fort",
@@ -1317,7 +1319,7 @@ const fr: LearnLocale = {
       "aka": [
         "XY-Chain"
       ],
-      "definition": "Une AIC formée uniquement de cases bivaluées, reliées entre elles par des liens faibles sur un chiffre commun. Si les deux extrémités contiennent le chiffre Z, Z est retiré de toutes les cases qui voient les deux extrémités."
+      "definition": "Une AIC de cases bivaluées reliées par des chiffres communs. Entrez dans chaque case intermédiaire par un chiffre et sortez par l’autre, de façon à laisser le même candidat Z inutilisé aux deux extrémités. Au moins une extrémité vaut alors Z, donc retirez Z de toute case hors de la chaîne qui voit les deux extrémités."
     },
     "remote-pair": {
       "term": "paire distante",
@@ -1386,12 +1388,12 @@ const fr: LearnLocale = {
         "Whale",
         "Leviathan"
       ],
-      "definition": "Un motif sur un chiffre : N ensembles de base dont les candidats pour ce chiffre se trouvent tous dans N ensembles de couverture. Tout candidat du chiffre situé dans les ensembles de couverture mais hors des ensembles de base est éliminé. Les tailles 2 à 7 sont le X-Wing, le Swordfish, le Jellyfish, le Squirmbag, le Whale et le Leviathan."
+      "definition": "Un motif portant sur un seul chiffre. Dans un poisson sans aileron, N ensembles de base n’ont aucun candidat de ce chiffre en commun et N ensembles de couverture contiennent tous ces candidats, donc on retire le chiffre des couvertures hors des bases. Les tailles 2 à 7 se nomment X-Wing, Swordfish, Jellyfish, Squirmbag, Whale et Leviathan."
     },
     "x-wing": {
       "term": "X-Wing",
       "aka": [],
-      "definition": "Le plus petit poisson : dans deux lignes (ou colonnes), un chiffre n’a de places que dans les deux mêmes colonnes (ou lignes), il est donc retiré du reste de celles-ci. Malgré son nom, c’est un poisson, pas un wing."
+      "definition": "Le plus petit poisson de base de ce catalogue. Dans deux lignes, un chiffre a exactement deux places possibles par ligne, dans les deux mêmes colonnes, donc retirez-le du reste de ces colonnes. Lignes et colonnes peuvent échanger leurs rôles."
     },
     "swordfish": {
       "term": "Swordfish",
@@ -1413,7 +1415,7 @@ const fr: LearnLocale = {
         "unité de base",
         "secteur de base"
       ],
-      "definition": "L’une des N unités qui définissent un poisson. Aucun candidat du chiffre ne peut se trouver dans deux ensembles de base, même si les unités elles-mêmes peuvent se chevaucher ; un candidat qui s’y trouve quand même est traité comme un aileron interne. Chaque ensemble de base doit contenir le chiffre exactement une fois, ce qui fait N cases vraies en tout."
+      "definition": "L’une des N unités d’un poisson qui doivent chacune contenir le chiffre une fois. Les unités peuvent se chevaucher, mais une fois les ailerons écartés, aucun candidat restant de ce chiffre ne peut appartenir à plusieurs ensembles de base. Si tous les ailerons sont faux, les bases doivent donc placer le chiffre dans N cases différentes."
     },
     "cover-set": {
       "term": "ensemble de couverture",
@@ -1421,15 +1423,12 @@ const fr: LearnLocale = {
         "unité de couverture",
         "secteur de couverture"
       ],
-      "definition": "L’une des N unités qui, ensemble, contiennent tous les candidats des ensembles de base d’un poisson. Les ensembles de base exigent N cases vraies et chaque ensemble de couverture n’en prend qu’une, donc les candidats de couverture situés hors des ensembles de base perdent le chiffre."
+      "definition": "L’une des N unités qui couvrent ensemble tous les candidats de base d’un poisson, à l’exception éventuelle de ses ailerons. Si aucun aileron n’est vrai, les bases occupent N cases différentes, une par ensemble de couverture, sans laisser de place au chiffre ailleurs dans les couvertures."
     },
     "fin": {
       "term": "aileron",
-      "aka": [
-        "aileron externe",
-        "exo fin"
-      ],
-      "definition": "Un candidat de base d’un poisson qui se trouve hors de tout ensemble de couverture. Soit l’un des ailerons est vrai, soit le poisson simple tient, donc un poisson à aileron n’élimine, parmi les candidats de couverture hors des ensembles de base, que ceux qui voient aussi chaque aileron."
+      "aka": [],
+      "definition": "Un candidat de base qu’on met de côté pour tester un poisson. Un aileron externe se situe hors de tous les ensembles de couverture et un aileron interne appartient à plusieurs ensembles de base. Soit un aileron est vrai, soit le poisson simple tient, donc une élimination directe du poisson simple reste valable si la case visée voit tous les ailerons."
     },
     "finned-fish": {
       "term": "poisson à aileron",
@@ -1445,7 +1444,7 @@ const fr: LearnLocale = {
       "aka": [
         "endo fin"
       ],
-      "definition": "Un candidat de base qui se trouve dans deux ensembles de base, ce qui n’est possible que dans les poissons Franken et mutants. Il est traité comme un aileron, car s’il était vrai, les ensembles de base contiendraient moins de N cases vraies."
+      "definition": "Un candidat qui appartient à plusieurs ensembles de base d’un poisson Franken ou mutant. S’il est vrai, il fournit le chiffre à plusieurs bases à la fois, donc les bases ont besoin de moins de N cases différentes."
     },
     "cannibalism": {
       "term": "cannibalisme",
@@ -1508,7 +1507,7 @@ const fr: LearnLocale = {
         "Empty Rectangle",
         "ER"
       ],
-      "definition": "Un bloc dont les candidats d’un chiffre se trouvent tous dans une ligne et une colonne du bloc, combiné à une paire conjuguée hors du bloc. Ensemble, ils agissent comme une chaîne qui retire le chiffre d’une case."
+      "definition": "Un bloc où tous les candidats d’un chiffre se trouvent sur une croix formée par une ligne et une colonne. Si une colonne extérieure contient une paire conjuguée dont une case se trouve sur cette ligne, retirez le chiffre là où la ligne de l’autre case croise la colonne de la croix hors du bloc. Lignes et colonnes peuvent échanger leurs rôles."
     },
     "wing": {
       "term": "wing",
@@ -1559,7 +1558,7 @@ const fr: LearnLocale = {
         "ensemble presque verrouillé",
         "almost locked set"
       ],
-      "definition": "N cases non résolues d’une unité qui contiennent exactement N+1 candidats à elles toutes. Si l’un de ces chiffres est retiré de toutes ces cases, elles deviennent un ensemble verrouillé des N chiffres restants. Une case bivaluée est le plus petit ALS."
+      "definition": "N cases non résolues d’une même unité ayant à elles toutes exactement N+1 chiffres candidats distincts. Deux cases avec {1,2} et {2,3} comptent quatre annotations, mais seulement trois chiffres différents. Si un chiffre disparaît de tout l’ensemble, les N chiffres restants forment un ensemble verrouillé."
     },
     "restricted-common-candidate": {
       "term": "candidat commun restreint",
@@ -1587,7 +1586,7 @@ const fr: LearnLocale = {
     "sue-de-coq": {
       "term": "Sue de Coq",
       "aka": [],
-      "definition": "Deux ou trois cases d’une intersection dont les candidats se répartissent entre un ensemble dans le reste du bloc et un ensemble dans le reste de la rangée. Chaque partie est verrouillée, donc ses chiffres sont retirés du reste de son unité."
+      "definition": "Dans la forme de base, deux ou trois cases à l’intersection d’un bloc et d’une rangée ont deux chiffres candidats distincts de plus que de cases. Dans chaque unité, une autre case bivaluée a une paire de ces chiffres, et les deux paires n’ont aucun chiffre en commun. Chaque paire est verrouillée dans son unité et le cinquième chiffre éventuel dans les deux."
     },
     "template": {
       "term": "gabarit",
@@ -1605,14 +1604,14 @@ const fr: LearnLocale = {
         "Junior Exocet",
         "JE"
       ],
-      "definition": "Deux cases de base dans une intersection, avec trois ou quatre candidats à elles deux, et deux cases cibles dans les deux autres blocs de leur bande ou pile, qui ne les voient pas. Quand chaque chiffre de base est confiné à au plus deux rangées dans le reste de la bande ou pile, les cibles doivent prendre les deux mêmes chiffres que la base, donc les cibles perdent tout candidat que les cases de base n’ont pas."
+      "definition": "Deux cases de base du même bloc et de la même rangée ont à elles deux trois ou quatre candidats distincts. Choisissez une cible dans chacun des deux autres blocs de la bande ou pile, une sur chaque rangée restante. Avant de retirer des cibles les candidats absents de la base, prouvez pour chaque chiffre de base que le placer dans l’une ou l’autre case de base l’impose dans l’une de ces cibles."
     },
     "uniqueness": {
       "term": "unicité",
       "aka": [
         "technique d’unicité"
       ],
-      "definition": "Le fait qu’une grille valide ait exactement une solution, utilisé comme argument de résolution. Tout candidat qui laisserait un motif mortel, et donc deux solutions, est faux."
+      "definition": "Ne raisonnez par unicité que si vous savez ou supposez que la grille a une seule solution. Vous pouvez alors écarter tout candidat qui imposerait un motif mortel."
     },
     "unique-solution": {
       "term": "solution unique",
@@ -1622,7 +1621,7 @@ const fr: LearnLocale = {
     "deadly-pattern": {
       "term": "motif mortel",
       "aka": [],
-      "definition": "Un ensemble de cases sans chiffre donné, dont les chiffres pourraient être échangés entre eux sans enfreindre aucune règle. Cela signifierait deux solutions, donc la solution d’une grille valide ne contient jamais un tel motif."
+      "definition": "Un groupe de cases sans chiffre donné dont les chiffres pourraient être échangés dans la grille remplie sans enfreindre aucune règle. Cet échange donnerait au moins deux solutions et serait donc impossible dans une grille à solution unique."
     },
     "unique-rectangle": {
       "term": "rectangle unique",
@@ -1631,28 +1630,28 @@ const fr: LearnLocale = {
         "rectangle interdit",
         "test d’unicité"
       ],
-      "definition": "Quatre cases sans chiffre donné, sur deux lignes, deux colonnes et deux blocs, qui partagent les deux mêmes candidats. Avec seulement ces deux chiffres dans les quatre cases, ce serait un motif mortel, donc au moins un candidat supplémentaire du rectangle est vrai. Un coin qui a déjà perdu l’un des deux chiffres à une étape précédente compte quand même : une fois les chiffres échangés, la grille resterait une solution valide."
+      "definition": "Quatre cases sans chiffre donné forment un rectangle sur deux lignes, deux colonnes et deux blocs. Dans la forme classique, tous les coins ont la même paire de candidats, mais une étape antérieure a pu en éliminer un que les chiffres placés autorisent encore. Si la solution est unique, au moins un coin doit prendre un autre chiffre, sinon échanger les deux chiffres de la paire donnerait une autre solution."
     },
     "corner": {
       "term": "coin",
       "aka": [
         "coins"
       ],
-      "definition": "L’une des quatre cases d’un motif en rectangle, là où ses deux lignes et ses deux colonnes se croisent. Dans un rectangle unique, deux coins ne contiennent que la paire, le plancher, et deux contiennent autre chose en plus, le toit."
+      "definition": "L’une des quatre cases où se croisent les deux lignes et les deux colonnes d’un rectangle. Dans une forme courante du rectangle unique, deux coins contiennent seulement la paire et les deux autres ont des candidats supplémentaires. La répartition varie selon le type."
     },
     "floor": {
       "term": "plancher",
       "aka": [
         "cases du plancher"
       ],
-      "definition": "Les deux coins d’un rectangle unique qui ne contiennent que sa paire. Quoi qu’il arrive par ailleurs, ils ne pourront jamais valoir que ces deux chiffres, et c’est ce qui rend le rectangle dangereux ; les deux autres coins forment le toit."
+      "definition": "Les coins d’un rectangle unique qui ne contiennent que la paire. Le plancher compte souvent deux cases, mais il en compte trois pour le type 1 et une seule pour le type 5 de sudokUI."
     },
     "roof": {
       "term": "toit",
       "aka": [
         "cases du toit"
       ],
-      "definition": "Les deux coins d’un rectangle unique qui contiennent un candidat en plus de sa paire. Au moins l’un de ces candidats supplémentaires doit être vrai, sinon les quatre coins formeraient un motif mortel, et chaque test d’unicité est une façon d’exploiter ce fait."
+      "definition": "Les coins d’un rectangle unique qui ont des candidats en plus de la paire. Le toit compte une case pour le type 1, deux pour le type 2 et trois pour le type 5 de sudokUI."
     },
     "extra-candidate": {
       "term": "candidat supplémentaire",
@@ -1660,7 +1659,7 @@ const fr: LearnLocale = {
         "extras",
         "candidats supplémentaires"
       ],
-      "definition": "Dans un rectangle unique, un candidat d’un coin en plus de la paire du rectangle. Les candidats supplémentaires se trouvent dans le toit, et au moins l’un d’eux est vrai."
+      "definition": "Un candidat qui ne fait pas partie de la paire, dans n’importe quel coin d’un rectangle unique. Si la solution est unique, au moins un coin doit prendre un candidat supplémentaire pour éviter un motif mortel."
     },
     "hidden-rectangle": {
       "term": "rectangle caché",
@@ -1668,7 +1667,7 @@ const fr: LearnLocale = {
         "Hidden Rectangle",
         "HR"
       ],
-      "definition": "Un rectangle unique repéré grâce à des paires conjuguées sur ses deux chiffres plutôt que grâce à des cases bivaluées. Il retire l’un des deux chiffres du coin opposé aux paires conjuguées."
+      "definition": "Dans un rectangle couvrant exactement deux blocs avec X et Y à chaque coin, partez d’un coin qui ne contient que X et Y. Au coin diagonalement opposé, vérifiez que X est limité au rectangle dans la ligne et dans la colonne de ce coin. Si la grille a une solution unique, retirez Y là où les deux paires conjuguées de X se croisent."
     },
     "avoidable-rectangle": {
       "term": "rectangle évitable",
@@ -1676,7 +1675,7 @@ const fr: LearnLocale = {
         "Avoidable Rectangle",
         "AR"
       ],
-      "definition": "Un rectangle dont certaines cases sont déjà résolues par vous, sans être des chiffres donnés, et dont les autres pourraient compléter un motif mortel. Le candidat qui le compléterait est faux."
+      "definition": "Un rectangle dont certains coins contiennent des chiffres que vous avez placés et dont les autres pourraient compléter un motif mortel. Si la solution est unique, vous pouvez écarter un candidat qui compléterait ce motif."
     },
     "bug": {
       "term": "BUG",
@@ -1688,21 +1687,21 @@ const fr: LearnLocale = {
     "bug-plus-one": {
       "term": "BUG+1",
       "aka": [],
-      "definition": "Un BUG avec un candidat supplémentaire dans une case. Ce candidat, celui qui apparaît trois fois dans ses unités, doit être vrai."
+      "definition": "Un BUG avec un candidat supplémentaire dans une case. Si la solution est unique, ce candidat, celui qui apparaît trois fois dans chacune de ses unités, doit être vrai."
     },
     "technique": {
       "term": "technique",
       "aka": [
         "stratégie"
       ],
-      "definition": "Un schéma logique qui porte un nom et justifie un placement ou une élimination, comme un singleton caché ou un X-Wing. Chaque technique a des points qui comptent dans la difficulté HoDoKu."
+      "definition": "Un raisonnement qui porte un nom et justifie un placement ou une élimination, comme un singleton caché ou un X-Wing. Seules les techniques utilisées dans la résolution choisie par HoDoKu pour évaluer la grille comptent dans le score publié."
     },
     "technique-score": {
       "term": "points de technique",
       "aka": [
         "points d’étape"
       ],
-      "definition": "Le nombre fixe de points qu’une technique ajoute à chaque utilisation. sudokUI utilise les points par défaut de HoDoKu, de 4 pour un singleton nu jusqu’à 10 000 pour la force brute, et fixe les points des techniques absentes de HoDoKu à côté de ceux de leurs plus proches parentes."
+      "definition": "Le nombre de points attribués à chaque utilisation d’une technique. HoDoKu additionne les points de chaque étape de la résolution retenue pour le calcul du score, de 4 pour un singleton nu à 10 000 pour la force brute. Le guide indique aussi les valeurs propres à sudokUI, dont le solveur peut suivre une autre voie."
     },
     "solve-path": {
       "term": "chemin de résolution",
@@ -1774,7 +1773,7 @@ const fr: LearnLocale = {
       "unique": {
         "nav": "Une solution",
         "heading": "La promesse : une seule solution",
-        "intro": "Une branche à part, avec sa propre logique. Une grille correcte a exactement une solution, et cette promesse est elle-même une information exploitable."
+        "intro": "Ne raisonnez par unicité que si vous savez ou supposez que la grille a une seule solution."
       },
       "sets": {
         "nav": "En dessous",
@@ -1783,8 +1782,8 @@ const fr: LearnLocale = {
       },
       "names": {
         "nav": "Noms et histoire",
-        "heading": "Pourquoi les noms sont un fouillis",
-        "intro": "Beaucoup de ces noms viennent de forums internet des alentours de 2005, avant que quiconque ait réuni les techniques en une seule théorie. Ils sont restés parce qu’ils étaient faciles à retenir et très utilisés, pas parce qu’ils étaient systématiques."
+        "heading": "D’où viennent les noms",
+        "intro": "En 2005 déjà, les joueurs discutaient sur les forums du nom à donner aux techniques. Les dates qui suivent correspondent aux échanges documentés. Un motif pouvait être connu bien avant que quelqu’un écrive à son sujet."
       },
       "fast": {
         "nav": "Gagner en vitesse",
@@ -1797,7 +1796,7 @@ const fr: LearnLocale = {
         "heading": "Deux faits dans une règle",
         "paragraphs": [
           "Exactement une fois, ce sont deux promesses. Au moins une fois : si un chiffre n’a plus que deux places dans une unité, l’une d’elles est la bonne. Au plus une fois : deux candidats du même chiffre dans des cases qui se voient, parce qu’elles partagent une ligne, une colonne ou un bloc, ne peuvent pas être vrais tous les deux. Une case fait les deux mêmes promesses : elle contient au moins un chiffre, et au plus un.",
-          "Quand il reste exactement deux options, deux places pour un chiffre dans une unité ou deux candidats dans une case, les joueurs appellent le premier type de promesse un lien fort ; le second type est un lien faible. Presque toutes les techniques de ce site, du singleton caché au réseau forcé, combinent ces deux faits jusqu’à ce qu’un candidat soit exclu ou qu’un chiffre soit imposé. Seules les techniques d’unicité ajoutent un fait qui leur est propre, plus bas.",
+          "Un lien fort signifie qu’au moins une des deux affirmations est vraie. Un lien faible signifie qu’au plus une est vraie. Les deux conditions sont remplies pour les deux dernières places d’un chiffre dans une unité et pour les deux derniers candidats d’une case. Presque toutes les techniques de ce site, du singleton caché au réseau forcé, combinent ces deux faits jusqu’à ce qu’un candidat soit exclu ou qu’un chiffre soit imposé. Seules les techniques d’unicité ajoutent un fait qui leur est propre, plus bas.",
           "Il y a deux façons de poser la question. Demandez à une case quels chiffres elle peut encore contenir, ou demandez à un chiffre où il peut encore aller dans une unité. La première façon trouve les motifs nus, la seconde les motifs cachés, et les bons joueurs passent de l’une à l’autre sans y penser."
         ],
         "eli12": "Imaginez une ligne comme une équipe de neuf joueurs qui portent les maillots 1 à 9, et deux joueurs ne partagent jamais un maillot. Si seuls deux joueurs peuvent porter le maillot 7, l’un d’eux le porte. Et si un joueur porte le maillot 7, personne d’autre dans l’équipe ne peut le porter. C’est tout le jeu. Presque toutes les astuces sont ces deux pensées, enchaînées."
@@ -1830,7 +1829,7 @@ const fr: LearnLocale = {
         "heading": "Poissons : un chiffre, plusieurs lignes",
         "paragraphs": [
           "Suivez maintenant un chiffre dans toute la grille. Si dans deux lignes le chiffre ne peut aller que dans les deux mêmes colonnes, les deux lignes occuperont ces deux colonnes, une chacune, donc rien d’autre dans ces colonnes ne peut être ce chiffre : c’est un X-Wing. Trois lignes dans trois colonnes, c’est un Swordfish, quatre dans quatre un Jellyfish. Dans un Swordfish, une ligne peut avoir deux places ou trois ; ce qui compte, c’est qu’elles tombent toutes dans les trois mêmes colonnes.",
-          "Réduisez un X-Wing à une ligne et une colonne et vous obtenez un singleton caché : une ligne où le chiffre ne tient que dans une colonne. Un singleton caché est donc vraiment un poisson de taille 1, un X-Wing un poisson de taille 2 et un Swordfish un poisson de taille 3, et les lignes et les colonnes peuvent échanger leurs rôles. Le pointage et la réclamation sont aussi des poissons de taille 1, avec un bloc d’un côté. Un poisson de plus de quatre lignes n’est jamais nécessaire, car un poisson sur cinq lignes s’accompagne toujours d’un plus petit dans les colonnes, tout comme un quintuplet nu s’accompagne d’un sous-ensemble caché de quatre cases ou moins."
+          "Réduisez un X-Wing à une ligne et une colonne et vous obtenez un singleton caché. Au sens large, un singleton caché est un poisson de taille 1, un X-Wing de taille 2 et un Swordfish de taille 3. Le pointage et la réclamation sont aussi des poissons de taille 1, avec un bloc d’un côté. Pour les poissons simples sans aileron formés uniquement de lignes et de colonnes, la taille quatre suffit. Si cinq lignes n’utilisent que cinq colonnes, les quatre autres colonnes doivent placer le chiffre dans les quatre autres lignes, ce qui donne les mêmes éliminations."
         ],
         "eli12": "Deux lignes ont chacune besoin d’un 5. Dans les deux lignes, le 5 ne peut aller que dans la deuxième colonne ou dans la huitième. Quoi qu’il arrive, une ligne prend la deuxième colonne et l’autre la huitième, parce qu’une colonne ne peut pas avoir deux 5. Donc les deux colonnes reçoivent leur 5 de ces deux lignes, et toutes les autres cases de ces colonnes peuvent oublier le 5."
       },
@@ -1846,15 +1845,15 @@ const fr: LearnLocale = {
       "fins": {
         "heading": "Ailerons, et poissons avec des blocs",
         "paragraphs": [
-          "Un poisson à aileron est un poisson avec quelques candidats supplémentaires, l’aileron, regroupés dans un même bloc. Soit le poisson est réel, soit l’aileron contient le chiffre ; donc une case située dans les colonnes du poisson, hors de ses lignes, et qui voit toutes les cases de l’aileron perd le chiffre dans les deux cas. Un poisson sashimi est un poisson à aileron dont la ligne à aileron, sans son aileron, n’aurait plus qu’une seule place. Les poissons Franken laissent des blocs remplacer des lignes ou des colonnes.",
+          "Partez d’un poisson simple formé de lignes et de colonnes. Imaginez quelques candidats de plus pour le chiffre dans ses lignes, en dehors de ses colonnes. Ce sont les ailerons. Soit aucun n’est vrai et le poisson simple tient, soit l’un des ailerons contient le chiffre. Une case d’une colonne de couverture, hors des lignes de base, perd donc toujours le chiffre si elle voit tous les ailerons. Dans un poisson Sashimi, une ligne n’a plus qu’une place une fois les ailerons écartés. Les poissons Franken permettent aux blocs de remplacer des lignes ou des colonnes.",
           "« Soit ceci, soit cela », c’est ainsi que pensent les chaînes, et les chaînes viennent plus loin. Un poisson à aileron est le premier endroit de cette page où un ensemble verrouillé et une chaîne se rencontrent."
         ],
-        "eli12": "Un poisson à aileron est un X-Wing avec un coin en désordre : une ligne a une ou deux places en plus pour le 5, toutes dans le même bloc qu’un de ses coins. Soit le X-Wing bien rangé est réel, soit le 5 est dans ces places en plus. Une case ne perd vraiment son 5 que si elle le perd dans les deux histoires : elle est dans une des colonnes du X-Wing, hors de ses deux lignes, et elle voit toutes les places en plus."
+        "eli12": "Imaginez un X-Wing à ailerons. Sur l’une de ses lignes, le 5 a une ou deux places en plus dans le même bloc que l’un des coins. Soit le X-Wing habituel tient, soit le 5 occupe l’une de ces places. Vous pouvez barrer un 5 si vous l’écartez dans les deux cas. Sa case doit se trouver dans l’une des colonnes du X-Wing, hors des deux lignes, et voir toutes les places en plus."
       },
       "als": {
         "heading": "Ensembles presque verrouillés",
         "paragraphs": [
-          "Un ensemble presque verrouillé, ce sont N cases d’une même unité qui contiennent à elles toutes N+1 chiffres. Retirez n’importe lequel de ces chiffres et les cases se verrouillent sur les autres. Le plus petit est une simple case bivaluée : une case, deux candidats.",
+          "Un ensemble presque verrouillé, ce sont N cases d’une même unité qui contiennent à elles toutes N+1 chiffres candidats distincts. Retirez n’importe lequel de ces chiffres et les cases se verrouillent sur les autres. Le plus petit est une simple case bivaluée : une case, deux candidats.",
           "Cela fait de tout ensemble presque verrouillé un interrupteur. Si l’un de ses chiffres se révèle impossible, l’ensemble devient verrouillé et place tous les autres."
         ],
         "eli12": "Quatre amis assis ensemble choisissent chacun une friandise différente dans une liste de cinq. Si l’une des cinq vient à manquer, les quatre amis doivent prendre les quatre autres, une chacun, donc chacune de ces quatre friandises est choisie."
@@ -1913,7 +1912,8 @@ const fr: LearnLocale = {
       "pairs": {
         "heading": "Chaînes de paires",
         "paragraphs": [
-          "Une case bivaluée est un lien fort à l’intérieur d’une case : si ce n’est pas un chiffre, c’est l’autre. Sautez d’une case bivaluée à une autre case bivaluée qui la voit, par un chiffre qu’elles partagent, et quittez chaque case par son autre chiffre : c’est une chaîne XY. Sa version à trois cases est à nouveau le XY-Wing, ce qui explique comment un même motif peut être à la fois un wing, un sous-ensemble plié, une paire d’ensembles presque verrouillés et une chaîne. Une paire distante est une chaîne XY dont toutes les cases contiennent les deux mêmes chiffres."
+          "Dans une chaîne XY, reliez les cases bivaluées qui se voient par un chiffre qu’elles ont en commun. Entrez dans chaque case intermédiaire par un chiffre et sortez par l’autre. Vérifiez que le même candidat reste inutilisé aux deux extrémités. Si la première case prend le chiffre qui la relie à la suivante, la chaîne impose à la dernière case de prendre le candidat inutilisé. Dans les deux cas, vous pouvez retirer ce candidat de toute case hors de la chaîne qui voit les deux extrémités.",
+          "La version à trois cases est à nouveau le XY-Wing, ce qui explique comment un même motif peut être à la fois un wing, un sous-ensemble plié, une paire d’ensembles presque verrouillés et une chaîne. Une paire distante est une chaîne XY formée d’un nombre pair de cases qui contiennent toutes les deux mêmes chiffres."
         ],
         "eli12": "Dans une file de dominos, chacun porte deux chiffres et n’en montre qu’un. Chacun partage un chiffre avec le domino d’avant et son autre chiffre avec le domino d’après, et des voisins sont dans la même ligne, colonne ou bloc, donc ils ne peuvent pas montrer tous les deux le chiffre qu’ils partagent. Si le premier cache son chiffre extérieur, il montre le chiffre partagé, donc le deuxième montre son autre chiffre, et ainsi de suite le long de la file. Donc un chiffre extérieur est montré, et si les deux sont pareils, une case qui voit les deux bouts n’est pas ce chiffre."
       },
@@ -1928,11 +1928,11 @@ const fr: LearnLocale = {
       "deadly": {
         "heading": "Motifs mortels",
         "paragraphs": [
-          "Quatre cases dans deux lignes, deux colonnes et deux blocs, qui ne pourraient contenir que les deux mêmes chiffres, seraient un piège : les deux chiffres pourraient échanger leurs places et les deux versions conviendraient. Cela fait deux solutions, donc une grille à solution unique ne finit jamais ainsi. Si trois coins du rectangle ne contiennent que 1 et 2 et que le quatrième contient 1, 2 et 5, le quatrième doit être 5. C’est un rectangle unique. Le BUG+1 utilise la même promesse sur un piège qui couvre toute la grille, et les rectangles évitables sur des rectangles dont les coins comprennent des chiffres que vous avez placés vous-même.",
-          "Ces techniques ne sont valables que si la grille a vraiment une seule solution. sudokUI n’accepte que les grilles qui en ont une, donc ici elles sont toujours sûres."
+          "Imaginez un rectangle de quatre cases vides sur deux lignes, deux colonnes et exactement deux blocs. Si les deux mêmes chiffres occupaient les quatre coins, vous pourriez les échanger sans enfreindre aucune règle. Cela donnerait au moins deux solutions. Supposons que la solution soit unique. Si trois coins ne contiennent que 1 et 2 et le quatrième 1, 2 et 5, le quatrième doit être 5. C’est un rectangle unique.",
+          "Le BUG+1 utilise la même hypothèse sur toute la grille. Les rectangles évitables s’en servent quand certains coins contiennent des chiffres que vous avez placés. sudokUI vérifie l’unicité de la solution des grilles importées, mais vos placements et éliminations doivent aussi être corrects."
         ],
-        "eli12": "Quatre cases vides sont aux coins d’un rectangle, dans deux lignes, deux colonnes et seulement deux blocs. Trois d’entre elles ne peuvent être qu’un 1 ou un 2. Si la quatrième était aussi un 1 ou un 2, on pourrait échanger tous les 1 et les 2 entre les quatre coins et la grille marcherait encore : deux réponses. Une bonne grille n’en a qu’une, donc le quatrième coin n’est ni un 1 ni un 2.",
-        "caption": "Un rectangle unique. Trois coins bleus ne contiennent que 1 et 2. Si le quatrième coin était aussi 1 ou 2, les 1 et les 2 pourraient s’échanger et la grille aurait deux solutions. Ses 1 et 2 disparaissent donc, et c’est un 5."
+        "eli12": "Supposons que la grille n’ait qu’une seule réponse. Quatre cases vides forment un rectangle sur deux lignes, deux colonnes et seulement deux blocs. Trois coins ne peuvent être qu’un 1 ou un 2. Si le quatrième était aussi un 1 ou un 2, on pourrait échanger les 1 et les 2 dans ces coins et obtenir une autre réponse. Il faut donc un autre chiffre dans le quatrième coin.",
+        "caption": "Trois coins bleus ne contiennent que 1 et 2. Si le quatrième était aussi 1 ou 2, échanger les 1 et les 2 donnerait au moins deux solutions. Si la solution est unique, retirez le 1 et le 2 de ce coin, où il ne reste que le 5."
       },
       "truths": {
         "heading": "Vérités et liens",
@@ -1943,35 +1943,35 @@ const fr: LearnLocale = {
         "eli12": "Trois tâches ont chacune besoin d’exactement un bénévole, et seuls trois bénévoles peuvent faire l’une d’elles. Aucun bénévole ne peut prendre deux tâches. Donc les trois bénévoles finissent occupés par ces tâches, et aucun d’eux n’est libre pour quoi que ce soit d’autre sur sa liste."
       },
       "x-wing-first": {
-        "heading": "Le X-Wing est venu en premier",
+        "heading": "Pourquoi le X-Wing est un poisson",
         "paragraphs": [
-          "Dès juin 2005, un habitué d’un forum comptait déjà X-Wing et Swordfish parmi les rares noms sur lesquels la plupart des joueurs s’accordaient, et personne dans cette discussion ne savait dire qui les avait inventés. Le poisson à deux lignes était connu et nommé avant que les joueurs voient que trois ou quatre lignes fonctionnent aussi, alors la famille a été nommée autour de lui : Swordfish, Jellyfish, puis Squirmbag, Whale et Leviathan pour des tailles dont personne n’a besoin. C’est pourquoi le X-Wing est un poisson et non un wing.",
-          "Squirmbag était impopulaire, et dès la fin de 2005 des joueurs proposaient Starfish à la place. Le X désigne très probablement la forme en diagonale des quatre coins. Le chasseur de Star Wars et le biplan Fairey Swordfish sont des histoires populaires sans source connue, alors considérez-les comme du folklore."
+          "En juin 2005, un membre du forum du nom de scrose citait X-Wing et Swordfish parmi les noms que beaucoup de joueurs connaissaient déjà. Jellyfish et Squirmbag figuraient dans la même discussion. Leur point commun est la façon de compter les lignes et les colonnes. Le X-Wing est le plus petit de ces poissons, avec deux lignes et deux colonnes.",
+          "Fin 2005, certains joueurs proposaient Starfish à la place de Squirmbag. Pour retenir le X de X-Wing, tracez les deux diagonales possibles entre les quatre coins."
         ]
       },
       "letters": {
         "heading": "Des lettres qui comptent les chiffres",
         "paragraphs": [
-          "Dans les wings, les lettres comptent presque les chiffres. Le XYZ-Wing, le WXYZ-Wing et le VWXYZ-Wing utilisent trois, quatre et cinq chiffres, donc en tant que sous-ensembles pliés ce sont un triplet, un quadruplet et un quintuplet. Le XY-Wing utilise lui aussi trois chiffres, un triplet plié comme le XYZ-Wing, mais ses lettres ne nomment que les deux de son pivot. Le Y-Wing n’est pas une technique différente ni plus récente. Il est né en 2005 comme abréviation de XY-Wing sur un forum, et les deux noms sont encore utilisés. Les wings plus grands, à partir de VWXYZ, ont aussi des noms, mais on les trouve sous le nom ALS-XZ, la règle dont ils viennent, et certains guides n’utilisent plus que ce nom.",
+          "Le XYZ-Wing, le WXYZ-Wing et le VWXYZ-Wing utilisent trois, quatre et cinq chiffres. Le XY-Wing en utilise trois aussi, mais ses lettres désignent les deux candidats du pivot. Y-Wing est un autre nom du même motif. Dans sudokUI, les wings plus grands de cette forme figurent sous ALS-XZ.",
           "Le W-Wing casse la règle : c’est une chaîne, et son W ne compte rien."
         ]
       },
       "shape-names": {
         "heading": "Des noms qui enseignent",
         "paragraphs": [
-          "Le 26 décembre 2005, un utilisateur de forum appelé Havard a publié le Skyscraper (gratte-ciel) et le 2-String Kite (cerf-volant), tout en admettant que les deux étaient des Turbot Fish. Un autre habitué a demandé pourquoi une technique existante avait besoin de nouveaux noms, et a listé dix noms déjà utilisés pour la même famille. Havard a répondu que les noms aident à se souvenir du motif. Les noms de forme ont gagné, parce qu’ils enseignent mieux.",
-          "On dit généralement que le Sue de Coq doit son nom au pseudonyme de forum du joueur qui l’a publié le premier, sous le nom de Two-Sector Disjoint Subsets. Bob Hanson a lui-même nommé la Medusa 3D : une vue en trois dimensions lui a fait penser à Méduse et à sa chevelure."
+          "Le 26 décembre 2005, un membre du forum du nom de Havard a présenté le Skyscraper (gratte-ciel) et le 2-String Kite (cerf-volant) comme deux formes de Turbot Fish. Pourquoi leur donner des noms distincts ? Une image aide à retenir ce qu’il faut chercher.",
+          "Le Sue de Coq apparaît aussi sous le nom descriptif de Two-Sector Disjoint Subsets. Bob Hanson a utilisé le nom de Medusa 3D pour une technique de coloriage qui relie des candidats de chiffres différents."
         ]
       },
       "history": {
-        "heading": "Comment la résolution a changé",
+        "heading": "Petite histoire des techniques de résolution",
         "paragraphs": [
-          "Les techniques sont arrivées comme des astuces séparées aux noms séparés, et la théorie qui les relie est venue plus tard. C’est cet ordre qui explique pourquoi le catalogue ressemble à un zoo."
+          "Ces échanges montrent comment les joueurs comparaient des motifs semblables et cherchaient des règles capables d’en expliquer plusieurs à la fois."
         ],
         "points": [
           {
             "when": "Mi-2005",
-            "what": "X-Wing et Swordfish sont déjà des noms courants, et les poissons jusqu’à cinq lignes ont des noms sur un forum de programmeurs."
+            "what": "Une discussion sur un forum énumère les noms X-Wing, Swordfish, Jellyfish et Squirmbag pour des poissons de taille croissante."
           },
           {
             "when": "Automne 2005",
@@ -1983,11 +1983,11 @@ const fr: LearnLocale = {
           },
           {
             "when": "Décembre 2005",
-            "what": "Le Skyscraper (gratte-ciel) et le 2-String Kite (cerf-volant) reçoivent leurs noms. La Medusa 3D, le coloriage de Bob Hanson sur tous les chiffres, est déjà l’un des noms en usage."
+            "what": "Havard décrit le Skyscraper et le 2-String Kite. Les joueurs discutent aussi de Medusa 3D, une méthode de coloriage portant sur plusieurs chiffres."
           },
           {
-            "when": "Janvier 2006",
-            "what": "Un habitué d’un forum résume ce que les joueurs remarquaient : le XY-Wing n’est qu’une courte chaîne forcée, et le X-Wing et le Turbot Fish sont des X-Cycles."
+            "when": "Les motifs vus comme des chaînes",
+            "what": "Les joueurs ont rapproché le XY-Wing d’une courte chaîne forcée, le X-Wing d’une boucle à liens alternés et le Turbot Fish d’une courte chaîne X ouverte."
           },
           {
             "when": "Vers 2006 et 2007",
@@ -1995,16 +1995,16 @@ const fr: LearnLocale = {
           },
           {
             "when": "Depuis",
-            "what": "Les idées unificatrices prennent le dessus : les ensembles presque verrouillés montrent que les wings pliés sont une seule règle, la logique des ensembles montre que poissons, sous-ensembles et chaînes sont une seule idée de comptage, et l’échelle de difficulté d’un programme devient l’étalon commun de la difficulté."
+            "what": "Les joueurs expliquent plusieurs wings à l’aide d’ensembles presque verrouillés. La logique des ensembles relie les poissons, les sous-ensembles et les chaînes par le comptage."
           }
         ]
       },
       "see": {
-        "heading": "Difficile à voir ne veut pas dire difficile à comprendre",
+        "heading": "Est-il difficile de repérer un motif ?",
         "paragraphs": [
-          "Une échelle de difficulté très utilisée place la paire nue à 3,0, le X-Wing à 3,2 et la paire cachée à 3,4, alors que dans une ligne ou une colonne ces trois techniques sont un seul motif vu sous différents angles. Elle place le Turbot Fish à 6,6, alors que d’autres guides, dont HoDoKu, l’enseignent tôt. Ces échelles mesurent à quel point un motif est difficile à repérer, pas sa profondeur. Une fois l’idée connue, un nouveau motif n’est plus une chose à mémoriser, mais une chose familière à un nouvel endroit.",
+          "Le barème SE classique attribue 3,0 à la paire nue, 3,2 au X-Wing, 3,4 à la paire cachée et 6,6 au Turbot Fish. Ces décimales évaluent des techniques individuelles sur cette échelle. La difficulté HoDoKu affichée dans sudokUI est la somme des points entiers de chaque étape du parcours de HoDoKu. Votre expérience peut différer des deux barèmes.",
           "Alors balayez la grille par idée, pas par nom. Comptez d’abord : les singletons. Cherchez ensuite les verrous : paires et triplets dans une unité, un chiffre confiné au croisement d’un bloc et d’une rangée, un chiffre qui s’aligne dans les mêmes colonnes sur plusieurs lignes. Cherchez ensuite les presque-verrous : les cases bivaluées sont le plus petit ensemble presque verrouillé et le point de départ de tout wing et de toute chaîne XY. Suivez enfin les liens : un chiffre qui a deux places dans une unité est un lien fort qui n’attend que d’être enchaîné.",
-          "L’onglet Comment résoudre montre comment les meilleurs joueurs ordonnent tout cela en pratique, et le mode entraînement vous présente la plupart des techniques, une à la fois, comme le coup suivant."
+          "L’onglet Comment résoudre propose un ordre pour s’entraîner. Choisissez une technique à la fois. Par défaut, la grille s’ouvre à une étape où vous pouvez appliquer cette technique."
         ],
         "eli12": "Vous n’apprenez pas des dizaines d’astuces. Vous apprenez trois idées et une promesse : ce qui doit tenir, ce qui tient presque, « si ce n’est pas ceci, c’est cela », et la promesse d’une seule réponse. Tout le reste, c’est cela avec d’autres vêtements."
       }
@@ -2017,26 +2017,25 @@ const fr: LearnLocale = {
     "Technique families": "Familles de techniques",
     "No technique matches “{q}”.": "Aucune technique ne correspond à « {q} ».",
     "By family": "Par famille",
-    "Easiest first": "Les plus faciles d’abord",
-    "Most often needed": "Les plus souvent nécessaires",
-    "Most often needed first": "Les plus fréquentes d’abord",
+    "Catalogue order": "Ordre du catalogue",
+    "Most often used": "Les plus utilisées",
+    "Most often used first": "Les plus utilisées d’abord",
     "Most worth learning": "Les plus utiles à apprendre",
     "Most worth learning first": "Les plus utiles d’abord",
-    "In the order the solver tries them: a technique is only needed once everything above it has run dry.": "Dans l’ordre où le solveur les essaie : une technique n’est nécessaire qu’une fois que tout ce qui la précède ne donne plus rien.",
-    "The techniques that turn up in the most puzzles sudokUI generates, whatever their difficulty.": "Les techniques présentes dans le plus de grilles générées par sudokUI, quelle que soit leur difficulté.",
-    "How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.": "La fréquence à laquelle une technique est nécessaire, pondérée par ce qu’elle ajoute à la difficulté. Difficulté et fréquence sont deux choses différentes : une technique difficile qui revient souvent vaut l’effort de l’apprendre, et celles-là passent en premier.",
+    "The catalogue follows sudokUI’s full search order and also lists techniques outside that order.": "Le catalogue suit l’ordre de recherche complet de sudokUI et présente aussi les techniques qui n’en font pas partie.",
+    "In a sample of {sample} generated puzzles, we counted each technique once per puzzle where sudokUI’s full solver used it. Other solutions may use different techniques.": "Pour chacune des {sample} grilles générées, nous avons compté une fois chaque technique utilisée dans le parcours complet de sudokUI. D’autres résolutions peuvent faire appel à des techniques différentes.",
+    "For each technique, we measured the share of {sample} generated puzzles in which sudokUI’s full solver used it at least once. The ranking multiplies this share by the technique’s sudokUI point value.": "Pour chaque technique, nous avons calculé la part des {sample} grilles générées où sudokUI l’a utilisée au moins une fois dans son parcours complet. Pour établir le classement, nous multiplions cette part par sa valeur en points dans sudokUI.",
     "Learn next": "À apprendre ensuite",
     "Learn next first": "Les prochaines à apprendre d’abord",
     "The techniques most worth learning that you have used least on your own. Every move you make is credited with the easiest technique that justifies it, and a technique you have played unaided moves down the list. Your play stays on this device.": "Les techniques les plus utiles à apprendre que vous avez le moins utilisées par vous-même. Chaque coup que vous jouez est attribué à la technique la plus facile qui le justifie, et une technique que vous avez jouée sans aide descend dans la liste. Votre jeu reste sur cet appareil.",
     "Your play: {n} unaided, {h} from hints": "Votre jeu : {n} sans aide, {h} avec indices",
-    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Ajouté à la difficulté HoDoKu d’une grille chaque fois que le solveur a besoin de cette technique",
-    "Needed in {freq}": "Nécessaire dans {freq}",
-    "Never needed": "Jamais nécessaire",
     "Why it works": "Pourquoi ça marche",
     "How to spot it": "Comment la repérer",
-    "Needed in {freq} that sudokUI generates.": "Nécessaire dans {freq} que génère sudokUI.",
+    "With its full technique order, sudokUI used this technique in {count} of {sample} generated puzzles (about {freq}).": "En suivant son ordre de recherche complet, sudokUI a utilisé cette technique dans {count} des {sample} grilles générées (environ {freq}).",
+    "With its full technique order, sudokUI used this technique in {count} of {sample} generated puzzles.": "En suivant son ordre de recherche complet, sudokUI a utilisé cette technique dans {count} des {sample} grilles générées.",
+    "With its full technique order, sudokUI used this technique in all {sample} puzzles in the sample.": "En suivant son ordre de recherche complet, sudokUI a utilisé cette technique dans les {sample} grilles de l’échantillon.",
     "Also called {list}.": "Autres noms : {list}.",
-    "Practice this technique": "S’entraîner sur cette technique",
+    "Practise this technique": "S’entraîner à cette technique",
     "Scan the running game for this technique (counts as assistance)": "Chercher cette technique dans la partie en cours (compte comme une aide)",
     "Is it on my board?": "Est-elle sur ma grille ?",
     "Open as a page ↗": "Ouvrir comme page ↗",
@@ -2046,21 +2045,29 @@ const fr: LearnLocale = {
     "Show solution": "Voir la solution",
     "Hide solution": "Masquer la solution",
     "Candidates {digits}": "Candidats {digits}",
-    "{name} example on a sudoku board": "Exemple de {name} sur une grille de sudoku",
+    "{name} example on a sudoku board": "Exemple de la technique « {name} » sur une grille de sudoku",
     "Puzzle: {credit}.": "Grille : {credit}.",
     "a published example": "un exemple publié",
+    "Puzzle source": "Source de la grille (en anglais)",
+    "Timeline sources": "Sources de la chronologie (en anglais)",
+    "Rating reference": "Référence du barème (en anglais)",
     "In this puzzle the position comes after harder steps.": "Dans cette grille, la position vient après des étapes plus difficiles.",
     "Earlier steps already removed {list}.": "Des étapes précédentes ont déjà éliminé {list}.",
     "{d} from {cells}": "{d} de {cells}",
     "{digits} from {cells}": "{digits} de {cells}",
     "{list} and {last}": "{list} et {last}",
     "and {n} more": "et {n} de plus",
+    "How to follow this path": "Comment retrouver ces étapes",
+    "In {settings} → {engine}, select “{all}” and turn on “{unique}”. Open the puzzle below and choose {steps}. Expand grouped singles if needed. Viewing the solution excludes this time from your records.": "Dans {settings} → {engine}, choisissez « {all} » et activez « {unique} ». Ouvrez la grille ci-dessous et choisissez {steps}. Au besoin, dépliez les groupes de singletons. Si vous consultez la solution, ce temps ne compte pas pour vos records.",
     "Open this position on the board": "Ouvrir cette position sur la grille",
-    "The solver uses this on the hardest puzzles. It has no pattern to spot, so it is not offered in practice.": "Le solveur l’utilise sur les grilles les plus difficiles. Elle n’a aucun motif à repérer, donc elle n’est pas proposée à l’entraînement.",
-    "The solver uses this on the hardest puzzles. So few puzzles need it that it is not offered in practice.": "Le solveur l’utilise sur les grilles les plus difficiles. Si peu de grilles en ont besoin qu’elle n’est pas proposée à l’entraînement.",
-    "Implemented, but never needed: an easier technique always reaches the same result first.": "Implémentée, mais jamais nécessaire : une technique plus facile arrive toujours la première au même résultat.",
-    "Only ever needed in puzzles made by hand for it: none can be generated, so it is not offered in practice.": "Nécessaire uniquement dans des grilles faites à la main pour elle : aucune ne peut être générée, donc elle n’est pas proposée à l’entraînement.",
-    "Not implemented in sudokUI: the chain engines already find everything it can.": "Non implémentée dans sudokUI : les moteurs de chaînes trouvent déjà tout ce qu’elle peut trouver.",
+    "The solver can find this technique. We haven’t found suitable practice puzzles yet.": "Le solveur sait repérer cette technique. Nous n’avons pas encore trouvé de grilles adaptées à l’entraînement.",
+    "This technique is disabled by default in sudokUI and has no dedicated practice puzzles.": "Cette technique est désactivée par défaut dans sudokUI et ne dispose pas d’exercices dédiés.",
+    "The guide covers this technique. The solver has no separate search for it, and there are no practice puzzles for it.": "Le guide explique cette technique. Le solveur ne la recherche pas séparément et il n’y a pas d’exercices dédiés.",
+    "The solver distinguishes four variants (Digit, Nishio, Cell and Unit). They have no dedicated practice puzzles.": "Le solveur distingue quatre variantes (de chiffre, Nishio, de case et d’unité). Elles n’ont pas d’exercices dédiés.",
+    "This pattern appears too rarely in generated puzzles for regular practice. Try the worked example in the guide.": "Ce motif apparaît trop rarement dans les grilles générées pour un entraînement régulier. Essayez l’exemple du guide.",
+    "The solver compares complete placements of one digit. This technique has no dedicated practice puzzles.": "Le solveur compare les façons de placer un même chiffre dans toute la grille. Cette technique n’a pas d’exercices dédiés.",
+    "The solver tests assumptions and follows their consequences. This technique has no dedicated practice puzzles.": "Le solveur teste des hypothèses et en déduit les conséquences. Cette technique n’a pas d’exercices dédiés.",
+    "The solver uses this as a last resort when it finds no other step. It is unavailable in Scan and Practice.": "Le solveur utilise cette méthode en dernier recours quand il ne trouve aucune autre étape. Elle n’est disponible ni dans « Analyser » ni dans « Entraînement ».",
     "Glossary: {term}": "Glossaire : {term}",
     "The words sudoku solvers use, and that the hints in sudokUI use, each defined once.": "Les mots qu’emploient les joueurs de sudoku, et qu’emploient les indices de sudokUI, chacun défini une fois.",
     "See": "Voir",
@@ -2071,8 +2078,9 @@ const fr: LearnLocale = {
     "above {n}": "au-delà de {n}",
     "up to {n}": "jusqu’à {n}",
     "no limit": "sans limite",
-    "fewer than 1 in {n} puzzles": "moins de 1 grille sur {n}",
-    "every puzzle": "toutes les grilles",
+    "Not measured": "Non mesuré",
+    "{count} of {sample} puzzles": "{count} sur {sample}",
+    "all puzzles in this sample": "toutes les grilles de cet échantillon",
     "{p}% of puzzles": "{p} % des grilles",
     "1 in {n} puzzles": "1 grille sur {n}",
     "Where 5 can go": "Où peut aller le 5",
@@ -2100,22 +2108,22 @@ const fr: LearnLocale = {
     "Sudoku techniques": "Techniques de sudoku",
     "{name}: sudoku technique explained": "{name} : technique de sudoku expliquée",
     "{what} Why it works, how to spot it, and a puzzle to practise on.": "{what} Pourquoi ça marche, comment la repérer, et une grille pour s’entraîner.",
-    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "La technique {name} au sudoku : le motif, pourquoi il est valide et comment le repérer. Niveau {level}, {score} points.",
+    "Learn the {name} technique in sudoku. See how to spot the pattern and why it works.": "Découvrez la technique « {name} » au sudoku. Apprenez à repérer le motif et à comprendre pourquoi il fonctionne.",
     "{name} in sudoku": "{name} au sudoku",
-    "rating cost {score}": "coûte {score} points",
+    "sudokUI catalogue value {score}": "Valeur au catalogue de sudokUI {score}",
+    "HoDoKu score {score}": "Points HoDoKu {score}",
     "also called {list}": "autres noms : {list}",
     "how it fits": "sa place dans l’ensemble",
-    "Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.": "Étape {n} de la solution de cette grille, trouvée et vérifiée par le moteur de sudokUI. Les cases sont nommées par ligne et colonne : r2c3 est la case de la ligne 2, colonne 3.",
+    "Step {n} on sudokUI’s full path with uniqueness enabled. Your Steps list may differ. In the diagram, r2c3 means row 2, column 3.": "Étape {n} avec toutes les techniques de sudokUI et l’unicité activée. Votre liste d’étapes peut varier. Dans le schéma, r2c3 désigne la ligne 2, colonne 3.",
     "In this puzzle the position comes after steps harder than the technique itself.": "Dans cette grille, la position vient après des étapes plus difficiles que la technique elle-même.",
     "Play this puzzle from the start": "Jouer cette grille depuis le début",
     "Open the guide in sudokUI": "Ouvrir le guide dans sudokUI",
     "Practise it on a real puzzle.": "Entraînez-vous sur une vraie grille.",
-    "sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.": "sudokUI génère une grille qui demande la technique {name} et vous emmène directement à la position où elle s’applique. Les indices dessinent le motif sur la grille et expliquent l’étape.",
-    "Practice {name}": "S’entraîner : {name}",
+    "sudokUI opens a puzzle where you can use this technique. By default you start at that move. To play from the beginning, turn off “Jump to the technique” in Settings → Practice. Hints show the pattern and explain the step.": "sudokUI ouvre une grille où vous pouvez appliquer cette technique. Par défaut, vous commencez à ce coup. Pour jouer depuis le début, désactivez « Aller à la technique » dans Paramètres → Entraînement. Les indices montrent le motif et expliquent l’étape.",
+    "Practise {name}": "S’entraîner à la technique « {name} »",
     "Open in the app's guide": "Ouvrir dans le guide de l’application",
-    "In a puzzle's HoDoKu rating": "Dans la difficulté HoDoKu d’une grille",
-    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Chaque fois que le solveur a besoin de la technique {name}, la difficulté HoDoKu de la grille augmente de {score}. Son niveau est {level}.",
-    "It is needed in {freq} that sudokUI generates.": "Elle est nécessaire dans {freq} que génère sudokUI.",
+    "On HoDoKu’s rating path": "Dans le calcul du score de HoDoKu",
+    "HoDoKu awards {score} points each time it uses {name} on its rating path.": "HoDoKu attribue {score} points à chaque utilisation de la technique « {name} » dans la résolution qui détermine le score.",
     "How the HoDoKu rating works": "Comment fonctionne la difficulté HoDoKu",
     "More {family}": "Autres techniques : {family}",
     "Sudoku solving techniques: all {n} explained": "Techniques de sudoku : les {n} expliquées",
@@ -2125,8 +2133,7 @@ const fr: LearnLocale = {
     "Play sudokUI": "Jouer à sudokUI",
     "How they fit together": "Comment elles s’articulent",
     "Worth learning first": "À apprendre en priorité",
-    "How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.": "La fréquence à laquelle une technique est nécessaire, pondérée par ce qu’elle ajoute à la difficulté, sur les {sample} grilles que sudokUI a générées et évaluées. Difficulté et fréquence sont deux choses différentes : une technique difficile qui revient souvent vaut l’effort de l’apprendre.",
-    "{level}, needed in {freq}": "{level}, nécessaire dans {freq}",
+    "{level} · {freq}": "{level} · {freq}",
     "Sudoku glossary: every solving term explained": "Glossaire du sudoku : tous les termes expliqués",
     "Plain-English definitions of sudoku solving terms: candidates, strong and weak links, conjugate pairs, almost locked sets, fins, deadly patterns and more.": "Les termes du sudoku définis simplement : candidats, liens forts et faibles, paires conjuguées, ensembles presque verrouillés, ailerons, motifs mortels et plus.",
     "Sudoku glossary": "Glossaire du sudoku",
@@ -2165,18 +2172,17 @@ const fr: LearnLocale = {
     "Total score": "Difficulté HoDoKu",
     "Typical techniques": "Techniques typiques",
     "Score of every technique": "Points de chaque technique",
-    "HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.": "HoDoKu ajoute ces points à chaque utilisation d’une technique. Un tiret indique que HoDoKu exclut cette technique de son calcul de difficulté par défaut. Les fréquences proviennent des solutions trouvées par sudokUI pour {sample} grilles générées.",
+    "Only steps on HoDoKu’s rating path add to the published score. A dash marks a technique outside its default rating.": "Seules les étapes de la résolution choisie par HoDoKu pour évaluer la grille comptent dans le score publié. Un tiret signale une technique exclue du calcul par défaut.",
     "Technique": "Technique",
     "Class": "Niveau",
     "Score": "Points",
-    "Needed in": "Nécessaire dans",
+    "Used in sample": "Usage dans l’échantillon",
     "Every technique explained": "Toutes les techniques expliquées",
-    "sudokUI's own price for this technique: HoDoKu's rating does not use it": "Prix propre à sudokUI pour cette technique : la difficulté HoDoKu ne l’utilise pas",
-    "HoDoKu counts it as its {kind}, adding {score} to a puzzle's HoDoKu rating": "HoDoKu la compte comme son {kind} et ajoute {score} à la difficulté HoDoKu d’une grille",
-    "In sudokUI's engine": "Dans le moteur de sudokUI",
-    "HoDoKu counts {name} as its {kind}: each time the solver needs it, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "HoDoKu compte {name} comme son {kind} : chaque fois que le solveur en a besoin, la difficulté HoDoKu de la grille augmente de {score}. Son niveau est {level}.",
-    "{name} is one of sudokUI's own techniques: HoDoKu's rating does not use it. In sudokUI's engine it costs {score}, a price sudokUI chose. Its class is {level}.": "{name} est l’une des techniques propres à sudokUI : la difficulté HoDoKu ne l’utilise pas. Dans le moteur de sudokUI, elle coûte {score}, un prix choisi par sudokUI. Son niveau est {level}.",
-    "HoDoKu has it too, but leaves it out of its rating by default.": "HoDoKu l’a aussi, mais la laisse par défaut hors de sa difficulté."
+    "In sudokUI’s catalogue": "Dans le catalogue de sudokUI",
+    "HoDoKu groups this technique under “{kind}” and awards {score} points each time it occurs on its rating path.": "HoDoKu classe cette technique dans la catégorie « {kind} ». Chaque utilisation dans la résolution qui détermine le score vaut {score} points.",
+    "The same step is worth {score} points in sudokUI’s solver.": "La même étape vaut {score} points dans le solveur de sudokUI.",
+    "The sudokUI catalogue value is {score} points. This technique is outside HoDoKu’s default rating.": "Cette technique vaut {score} points dans le catalogue de sudokUI. Elle ne fait pas partie du calcul du score par défaut de HoDoKu.",
+    "HoDoKu also supports this technique as an option.": "HoDoKu propose aussi cette technique en option.",
   }
 };
 

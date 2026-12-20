@@ -22,10 +22,11 @@ import { KIN } from './kin';
 import { CATEGORY_NOTES, categoryLabel } from './categories';
 import { BAND_LEADS, BAND_NOTES, RATING_POINTS, RATING_SUMMARY } from './rating';
 import { GLOSSARY, GLOSSARY_GROUPS, GlossaryGroup, GlossaryText } from './glossary';
-import { INTUITION, INTUITION_LEAD } from './intuition';
+import { INTUITION, INTUITION_LEAD, LEARN_SOURCES } from './intuition';
 import { LANDING_PAGES } from './landing';
 import { LEARN_STRINGS, LearnString, fill } from './learnStrings';
-import { FREQUENCY, frequencyParts } from './frequency';
+import { FREQUENCY, frequencyLabel, frequencySummary } from './frequency';
+import { enginesOf, HODOKU_KIND, hodokuPrice } from '../engine/published';
 
 export interface TechDocText {
   what: string;
@@ -153,7 +154,15 @@ export const EN: LearnLocale = {
   strings: Object.fromEntries(LEARN_STRINGS.map((k) => [k, k])) as Record<LearnString, string>
 };
 
-const unique = (items: string[]) => [...new Set(items.filter(Boolean))];
+function unique(items: string[], omit: string[] = []): string[] {
+  const seen = new Set(omit.map((name) => name.toLowerCase()));
+  return items.filter((name) => {
+    const key = name.trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 /** everything the Learn section says, in one language */
 export interface LearnText {
@@ -171,10 +180,16 @@ export interface LearnText {
   categoryNote(c: Category): string;
   level(l: LevelPick): string;
   glossary(id: string): GlossaryText;
+  /** Local synonyms and the English translation are separate labels. */
+  glossaryLabels(id: string): string[];
   /** a landing page's copy, by its English address */
   landing(url: string): LandingText;
-  /** "34% of puzzles" and the like, or null when the solver never needs it */
-  frequency(t: Tech): string | null;
+  /** Short table label and full sentence for the sampled frequency. */
+  frequency(t: Tech): string;
+  frequencySummary(t: Tech): string;
+  sampleNote(): string;
+  rankingNote(): string;
+  ratingLine(t: Tech): string;
 }
 
 export function learnText(lang: Lang, loc: LearnLocale = EN): LearnText {
@@ -202,14 +217,34 @@ export function learnText(lang: Lang, loc: LearnLocale = EN): LearnText {
     categoryNote: (c) => L.categories[c]?.note ?? CATEGORY_NOTES[c],
     level: (l) => L.levels[l] ?? l,
     glossary: (id) => L.glossary[id] ?? EN.glossary[id],
+    glossaryLabels(id) {
+      const { term, aka } = text.glossary(id);
+      const english = EN.glossary[id].term;
+      const aliases = unique(aka, [term, english]);
+      const labels = aliases.length ? [s('also {list}', { list: aliases.join(', ') })] : [];
+      if (lang !== 'en' && english.toLowerCase() !== term.toLowerCase()) {
+        labels.push(s('In English: {term}', { term: english }));
+      }
+      return labels;
+    },
     landing: (url) => L.landings[url] ?? EN.landings[url],
-    frequency: (t) => {
-      const p = frequencyParts(t);
-      if (!p) return null;
-      if (p.kind === 'fewer') return s('fewer than 1 in {n} puzzles', { n: num(p.n) });
-      if (p.kind === 'every') return s('every puzzle');
-      if (p.kind === 'share') return s('{p}% of puzzles', { p: p.percent });
-      return s('1 in {n} puzzles', { n: num(p.n) });
+    frequency: (tech) => frequencyLabel(tech, FREQUENCY, s, num),
+    frequencySummary: (tech) => frequencySummary(tech, s, num),
+    sampleNote: () => s('In a sample of {sample} generated puzzles, we counted each technique once per puzzle where sudokUI’s full solver used it. Other solutions may use different techniques.', { sample: num(FREQUENCY.sample) }),
+    rankingNote: () => s('For each technique, we measured the share of {sample} generated puzzles in which sudokUI’s full solver used it at least once. The ranking multiplies this share by the technique’s sudokUI point value.', { sample: num(FREQUENCY.sample) }),
+    ratingLine: (tech) => {
+      const value = TECHS[tech].score;
+      const price = hodokuPrice(tech);
+      if (price === null) {
+        const own = s('The sudokUI catalogue value is {score} points. This technique is outside HoDoKu’s default rating.', { score: num(value) });
+        return enginesOf(tech) === 'off' ? `${own} ${s('HoDoKu also supports this technique as an option.')}` : own;
+      }
+      const kind = HODOKU_KIND[tech];
+      const rating = kind
+        ? s('HoDoKu groups this technique under “{kind}” and awards {score} points each time it occurs on its rating path.', { kind: text.techName(kind), score: num(price) })
+        : s('HoDoKu awards {score} points each time it uses {name} on its rating path.', { name: text.techName(tech), score: num(price) });
+      // Cell and Unit Forcing Chains are both rated as a Forcing Chain.
+      return price === value ? rating : `${rating} ${s('The same step is worth {score} points in sudokUI’s solver.', { score: num(value) })}`;
     }
   };
   return text;
@@ -221,6 +256,13 @@ export function learnText(lang: Lang, loc: LearnLocale = EN): LearnText {
  * puzzle site, so it says only that the puzzle is a published one
  */
 export const PUBLISHED_CREDIT = 'a published example';
+
+// Bind the note to its givens. A later example hunt can replace the grid
+// for this technique, in which case the old attribution must disappear.
+export const exampleSource = (example: Example) =>
+  example.puzzle === '1..2..3...4..1..2...2..5...6.4....7.....7.....7....8.2...9..5...6..4..8...1..3..9'
+    ? LEARN_SOURCES + '#exocet'
+    : undefined;
 
 /** a worked example's credit line, in the reader's language: "Puzzle: HoDoKu.", "Puzzle: a published example." */
 export const creditLine = (lt: LearnText, credit: string): string =>

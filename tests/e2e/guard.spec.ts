@@ -560,7 +560,7 @@ test.describe('links and Import, laptop', () => {
     // tab 2: a Learn page, its Practice link, three digits, then a reload
     const second = await context.newPage();
     await second.goto('/learn/x-wing/');
-    await second.locator('a.cta', { hasText: 'Practice X-Wing' }).first().click();
+    await second.locator('a.cta', { hasText: 'Practise X-Wing' }).first().click();
     await expect(second.locator('.practice-bar')).toBeVisible();
     await enter(second, false, 3);
     await expect.poll(async () => (await saved(second)).entries).toBeGreaterThanOrEqual(3);
@@ -582,7 +582,7 @@ test.describe('links and Import, laptop', () => {
   test('a practice set aside by a link in the same tab comes back with Back, and again after a reload', async ({ page }) => {
     await page.addInitScript(welcomed);
     await page.goto('/learn/x-wing/');
-    await page.locator('a.cta', { hasText: 'Practice X-Wing' }).first().click();
+    await page.locator('a.cta', { hasText: 'Practise X-Wing' }).first().click();
     await expect(page.locator('.practice-bar')).toBeVisible();
     await expect.poll(async () => (await saved(page)).puzzle).not.toBeNull();
     const start = await saved(page);
@@ -611,7 +611,7 @@ test.describe('links and Import, laptop', () => {
     await openDaily(page);
     await enter(page, false, 3);
     await page.goto('/learn/x-wing/');
-    await page.locator('a.cta', { hasText: 'Practice X-Wing' }).first().click();
+    await page.locator('a.cta', { hasText: 'Practise X-Wing' }).first().click();
     await expect(page.locator('.practice-bar')).toBeVisible();
     await expect.poll(() => saved(page)).toMatchObject({ aside: { dailyKey: localDateKey(), entries: 3 } });
     await expect(note(page)).toBeVisible();

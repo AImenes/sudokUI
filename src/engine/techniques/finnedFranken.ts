@@ -166,12 +166,12 @@ function finnedFrankenStep(f: FinnedFrankenFind, n: 2 | 3): Step {
         { text: one ? tr`The fin is ${finNames}.` : tr`The fins are ${finNames}.`, show: ['fins'] }
       ],
       lead: one
-        ? tr`If the fin is not ${d}, the base sets put their ${d}s in ${cover}, one in each: no other cell of those can be ${d}, nor a base cell lying in two of them. If the fin is ${d}, no cell that sees it can be ${d}. Either way, ${d} goes wherever it sees the fin: ${removed}.`
-        : tr`If no fin is ${d}, the base sets put their ${d}s in ${cover}, one in each: no other cell of those can be ${d}, nor a base cell lying in two of them. If a fin is ${d}, no cell that sees it can be ${d}. Either way, ${d} goes wherever it sees every fin: ${removed}.`
+        ? tr`If the fin is not ${d}, the bases place their ${d}s in ${cover}, one per cover. This rules out ${d} in cover cells outside the bases and in base cells in two covers. If the fin is ${d}, every cell seeing it loses ${d}. The plain fish excludes ${d} at ${removed}, and each target sees the fin.`
+        : tr`If no fin is ${d}, the bases place their ${d}s in ${cover}, one per cover. This rules out ${d} in cover cells outside the bases and in base cells in two covers. If a fin is ${d}, every cell seeing it loses ${d}. The plain fish excludes ${d} at ${removed}, and each target sees every fin.`
     },
     description: one
-      ? tr`${name} on ${d}: the ${d}s of ${base}, but for the fin ${finNames}, lie in ${cover}. If the fin is not ${d}, the base fills those with ${d}; if it is, every cell that sees it loses ${d}. So ${d} goes wherever it sees the fin: ${removed}.`
-      : tr`${name} on ${d}: the ${d}s of ${base}, but for the fins ${finNames}, lie in ${cover}. If no fin is ${d}, the base fills those with ${d}; if one is, every cell that sees it loses ${d}. So ${d} goes wherever it sees every fin: ${removed}.`
+      ? tr`${name} on ${d}. The ${d}s in the bases (${base}) lie in the covers (${cover}) apart from the fin (${finNames}). If the fin is not ${d}, the bases fill each cover with ${d}. If the fin is true, every cell seeing it loses ${d}. The plain fish excludes ${d} at ${removed}, and each target sees the fin.`
+      : tr`${name} on ${d}. The ${d}s in the bases (${base}) lie in the covers (${cover}) apart from the fins (${finNames}). If no fin is ${d}, the bases fill each cover with ${d}. If a fin is true, every cell seeing it loses ${d}. The plain fish excludes ${d} at ${removed}, and each target sees every fin.`
   };
 }
 

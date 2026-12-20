@@ -128,11 +128,10 @@ export function poolSize(key: string): number {
 
 // ---- worker plumbing ----
 
-// three workers, so a waiting player never queues behind a background
-// top-up (one full rating of a monster can take a second), and New game or
-// an aim never queues behind a rating (rate: a puzzle pasted into Import,
-// AI Escargot about 1.5 s, which a worker cannot stop once begun)
-type Slot = 'urgent' | 'background' | 'rate';
+// Start each worker only on first use. A pool top-up can take seconds
+// inside one rating. Neither a waiting player nor a practice find should
+// queue behind it. A pasted puzzle has its own queue for the same reason.
+type Slot = 'urgent' | 'background' | 'rate' | 'practice';
 const workers: { [slot in Slot]?: Worker } = {};
 let nextId = 1;
 
@@ -257,13 +256,13 @@ export function requestPuzzle(
 export function justifyMove(
   g: Grid,
   move: Move,
-  budget?: Budget,
+  practice?: { budget: Budget; fromStart?: Tech },
   /** the player does not use uniqueness (settings.useUniqueness): no credit from it */
   noUniqueness = false
 ): Promise<{ tech: Tech | null; direct: boolean; steps: number; did?: Pick<Step, 'placements' | 'eliminations'>[] } | null> {
   let w: Worker;
   try {
-    w = getWorker('background');
+    w = getWorker(practice ? 'practice' : 'background');
   } catch {
     return Promise.resolve(null);
   }
@@ -288,7 +287,7 @@ export function justifyMove(
       w.removeEventListener('message', listener);
       resolve(null);
     });
-    w.postMessage({ id, kind: 'justify', values, cands, move, budget, noUniqueness } satisfies WorkerRequest);
+    w.postMessage({ id, kind: 'justify', values, cands, move, noUniqueness, ...practice } satisfies WorkerRequest);
   });
 }
 
@@ -298,8 +297,8 @@ export function justifyMove(
  * puzzle can take seconds, and the page must not wait. Asked through the
  * page's cache (rateOff.ts) by Import's preview and by every load, a
  * player waiting on each: so by a worker of its own (`rate`), not the
- * background one, where a rating queued behind the credit checks of the
- * moves just played (a practice's, seconds on a busy machine), nor the
+ * background or practice ones, where a rating could queue behind the
+ * credit checks of the moves just played, nor the
  * urgent one, where New game and an aim would queue behind a preview
  * nobody waits for any more (a rating begun cannot be stopped). Null where Load would refuse the
  * puzzle; undefined where no worker answered (there is none, or it died;

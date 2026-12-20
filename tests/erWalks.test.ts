@@ -388,9 +388,9 @@ describe("Empty Rectangle's technique guide states a true rule", () => {
   });
 
   it('says so in English, Norwegian and Spanish', () => {
-    expect(TECH_DOCS.EMPTY_RECTANGLE.why).toContain('the cell outside the box where that column meets');
-    expect(learnNb.techDocs.EMPTY_RECTANGLE!.why).toContain('ruten utenfor boksen der den kolonnen krysser');
-    expect(learnEs.techDocs.EMPTY_RECTANGLE!.why).toContain('la casilla fuera de la caja donde esa columna cruza');
+    expect(TECH_DOCS.EMPTY_RECTANGLE.why).toContain("where that end's row crosses C outside the box");
+    expect(learnNb.techDocs.EMPTY_RECTANGLE!.why).toContain('raden til den andre ruten krysser C utenfor boksen');
+    expect(learnEs.techDocs.EMPTY_RECTANGLE!.why).toContain('la fila de ese otro extremo cruza C fuera de la caja');
   });
 
   it('removes no answer at any position along practice solve paths, and every finder removal is one of its own', () => {

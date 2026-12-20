@@ -241,7 +241,8 @@ describe('the advent calendar’s pages', () => {
       // each names its door, its day and its rating; no address, since a door's is the app's
       for (const [i, item] of list.itemListElement.entries()) {
         expect(item.name).toContain(String(doors[i].score));
-        expect(item.name).toMatch(new RegExp(`^\\D+ ${doors[i].door}, ${doors[i].door}\\.? `));
+        if (lang === 'fr' && doors[i].door === 1) expect(item.name).toMatch(/^Porte 1, 1er décembre/);
+        else expect(item.name).toMatch(new RegExp(`^\\D+ ${doors[i].door}, ${doors[i].door}\\.? `));
         expect(item.url).toBeUndefined();
       }
     }
@@ -278,7 +279,8 @@ describe('the advent calendar’s pages', () => {
         expect(m[2]).toContain(`<b>${d.door}</b>`);
         expect(m[2]).toContain(`<span class="sc">${d.score}</span>`);
         expect(m[2]).toContain(`<span class="state">${ADVENT_PAGE[lang].state.locked}</span>`);
-        expect(m[2]).toMatch(new RegExp(`<span class="day">${d.door}\\.? `));
+        if (lang === 'fr' && d.door === 1) expect(m[2]).toContain('<span class="day">1er déc.</span>');
+        else expect(m[2]).toMatch(new RegExp(`<span class="day">${d.door}\\.? `));
       }
       // no door is a link until the script opens it, and no puzzle is on the page
       expect(html).not.toContain('href="/advent/20');
@@ -392,11 +394,11 @@ describe('the advent calendar’s pages', () => {
     // across the month, if not at every door: each week's last door above the week before's
     for (const [a, b] of [[7, 14], [14, 21], [21, 24]]) expect(doors[b - 1].score, `door ${b}`).toBeGreaterThan(doors[a - 1].score);
     const climb: Record<Lang, RegExp[]> = {
-      en: [/rated about 100 on HoDoKu’s scale, behind door 24 one rated about 1,000, and the ratings climb across the month/, /Doors 1 to 18 are Easy: singles only\. Doors 19 to 24 also take locked candidates/],
-      nb: [/rundt 100, bak luke 24 en med rundt 1\s000, og vanskelighetsgraden stiger utover måneden/, /Luke 1 til 18 er Lett: bare singler\. Luke 19 til 24 trenger også låste kandidater/],
-      es: [/de unos 100, y en la casilla 24 uno de unos 1000; la dificultad sube a lo largo del mes/, /Las casillas 1 a 18 son de nivel Fácil: solo únicos\. Las casillas 19 a 24 piden además candidatos bloqueados/],
-      de: [/HoDoKu-Bewertung von etwa 100, hinter Türchen 24 eines mit etwa 1\.000, und die Bewertungen steigen im Lauf des Monats/, /Die Türchen 1 bis 18 haben die Stufe Leicht: nur Singles\. Bei den Türchen 19 bis 24 kommen Locked Candidates/],
-      fr: [/d’environ 100, derrière la porte 24 une grille d’environ 1\s000, et les difficultés montent au fil du mois/, /Les portes 1 à 18 sont de niveau Facile\s: uniquement des singletons\. Les portes 19 à 24 demandent aussi des candidats verrouillés/]
+      en: [/generally rise from about 100 at door 1 to about 1,000 at door 24/, /Doors 1 to 18 are Easy and can be solved with singles alone\. For doors 19 to 24, try locked candidates/],
+      nb: [/stiger stort sett fra rundt 100 bak luke 1 til rundt 1\s000 bak luke 24/, /Oppgavene bak luke 1 til 18 har nivået Lett\. De kan løses med singler alene\. Bak luke 19 til 24 kan du også prøve låste kandidater/],
+      es: [/suele subir desde unos 100 puntos en la casilla 1 hasta unos 1000 en la casilla 24/, /casillas 1 a 18 son de nivel Fácil y se pueden resolver solo con únicos\. En las casillas 19 a 24 prueba también con candidatos bloqueados, pares o tríos/],
+      de: [/steigt im Laufe des Monats von etwa 100 Punkten bei Türchen 1 auf etwa 1\.000 bei Türchen 24/, /Türchen 1 bis 18 haben die Stufe Leicht und lassen sich allein mit Singles lösen\. Probiere bei den Türchen 19 bis 24 auch Locked Candidates/],
+      fr: [/tend à augmenter au fil du mois\. Il est d’environ 100 points pour la porte 1 et de 1\s000 environ pour la porte 24/, /portes 1 à 18 sont de niveau Facile et se résolvent avec des singletons seuls\. Pour les portes 19 à 24, essayez aussi les candidats verrouillés/]
     };
     for (const lang of LEARN_LANGS) {
       const { html } = PAGE[lang];

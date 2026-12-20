@@ -2,6 +2,7 @@
 // jargon they use to its definition. Shared by the in-app Learn dialog
 // (buttons) and the static /learn/ pages (anchors), in every language.
 import { GLOSSARY, GlossaryText } from './glossary';
+import type { Tech } from '../engine/ratings';
 import type { Lang } from '../state/settings';
 import { escapeRe } from './escapeRe';
 
@@ -23,6 +24,7 @@ const UNLINKED = new Set(['chain', 'node', 'wing', 'fish', 'x-wing', 'swordfish'
 // (fin, also "to find"); Spanish "único" (single, also "only"), "pasos"
 // (Steps, also any steps), "revisar" (Check, also "to check")
 const UNLINKED_IN: Partial<Record<Lang, Set<string>>> = {
+  en: new Set(['steps', 'check']),
   nb: new Set(['sees', 'steps', 'check', 'fin']),
   es: new Set(['single', 'steps', 'check']),
   // German "sieht" (sees), "Schritte" (Steps, also any steps), "Prüfen" (Check, also to check)
@@ -97,6 +99,10 @@ function labelsFor(lang: Lang, texts?: Record<string, GlossaryText>): Label[] {
   return labels;
 }
 
+// The glossary defines the extra candidates of a Unique Rectangle only.
+// Fins and other patterns can use the same words for a different purpose.
+export const techniqueExclusion = (tech: Tech) => tech.startsWith('UNIQUENESS_') ? undefined : 'extra-candidate';
+
 const isWordChar = (ch: string | undefined) => !!ch && /[\p{L}\p{N}-]/u.test(ch);
 
 /**
@@ -114,6 +120,9 @@ export function linkGlossary(text: string, exclude?: string, lang: Lang = 'en', 
     while ((m = pattern.exec(text))) {
       const end = m.index + m[0].length;
       if (isWordChar(text[m.index - 1]) || isWordChar(text[end])) continue;
+      // "A single cell" is ordinary prose. Only the qualified noun and
+      // its unambiguous plural should send readers to the Singles entry.
+      if (lang === 'en' && id === 'single' && /^single$/i.test(m[0]) && !/\b(?:naked|hidden)\s+$/i.test(text.slice(0, m.index))) continue;
       found.push({ start: m.index, end, id });
     }
   }

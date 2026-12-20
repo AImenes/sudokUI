@@ -4,10 +4,13 @@
 
 ## Technique library
 
-The [catalogue](../src/engine/ratings.ts) lists 82 techniques. The engine
-implements 79 and uses 75 in the default solve order. The four marked ≈
-below are implemented and tested. Cheaper techniques already find their
-eliminations, so the default order skips them.
+The [catalogue](../src/engine/ratings.ts) lists 82 entries. Of the 79
+marked implemented, four are disabled by default (≈ below). The 75
+enabled entries include Brute Force, a fallback for a complete solve.
+With uniqueness enabled, [Scan](../src/engine/humanSolver.ts) can run
+74 finders and show one example per matching technique. Practice offers
+62 dedicated drills. The [guide](https://sudokui.app/learn/) explains
+the availability of each technique.
 
 | Family | Techniques |
 | --- | --- |

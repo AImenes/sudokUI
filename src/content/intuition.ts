@@ -8,6 +8,7 @@
 // letters standing for digits, no cell names, no notation of any kind
 // (tests/intuition.test.ts holds that line).
 import { ALL_TECHS, Tech } from '../engine/ratings';
+import type { LearnString } from './learnStrings';
 
 export type DiagramId = 'fish-sideways' | 'naked-hidden' | 'bent-triple' | 'kite' | 'deadly';
 
@@ -19,6 +20,8 @@ export interface IntuitionSection {
   /** the same idea with no notation at all */
   eli12?: string;
   diagram?: { id: DiagramId; caption: string };
+  /** Link to the source notes for this part of the guide. */
+  source?: { url: string; label: LearnString };
   /** dated milestones, for the history section */
   points?: { when: string; what: string }[];
   /** the catalogued techniques this idea covers */
@@ -35,6 +38,7 @@ export interface IntuitionPart {
 }
 
 export const INTUITION_URL = '/learn/intuition/';
+export const LEARN_SOURCES = 'https://github.com/AImenes/sudokUI/blob/main/docs/learn-sources.md';
 
 export const INTUITION_LEAD = `sudokUI's catalogue names ${ALL_TECHS.length} techniques. Underneath them are three ideas and one promise the puzzle makes. Learn the ideas and every name becomes a new shape of something you already know. Each idea is explained twice here: once properly, and once the way you would explain it to a 12-year-old.`;
 
@@ -50,7 +54,7 @@ export const INTUITION: IntuitionPart[] = [
         heading: 'Two facts in one rule',
         paragraphs: [
           'Exactly once is two promises. At least once: if a digit has only two places left in a unit, one of them is it. At most once: two candidates for the same digit in cells that see each other, by sharing a row, a column or a box, cannot both be true. A cell makes the same two promises: it holds at least one digit, and at most one.',
-          'When exactly two options are left, two places for a digit in a unit or two candidates in a cell, solvers call the first kind a strong link; the second kind is a weak link. Nearly every technique on this site, from the Hidden Single to the Forcing Net, combines these two facts until a candidate is ruled out or a digit is forced. Only the uniqueness techniques add a fact of their own, further down.',
+          'A strong link means at least one of two statements is true. A weak link means at most one is true. Both facts hold for the last two places for a digit in a unit and for the last two candidates in a cell. Nearly every technique on this site, from the Hidden Single to the Forcing Net, combines these two facts until a candidate is ruled out or a digit is forced. Only the uniqueness techniques add a fact of their own, further down.',
           'There are two ways to ask the question. Ask a cell which digits it can still hold, or ask a digit where it can still go in a unit. The first way finds the naked patterns, the second the hidden ones, and good solvers switch between them without thinking.'
         ],
         eli12:
@@ -106,7 +110,7 @@ export const INTUITION: IntuitionPart[] = [
         heading: 'Fish: one digit, many rows',
         paragraphs: [
           'Now follow one digit across the whole grid. If in two rows the digit can go only in the same two columns, the two rows will use those two columns up, one each, so nothing else in those columns can be that digit: an X-Wing. Three rows in three columns is a Swordfish, four in four a Jellyfish. In a Swordfish a row may have two spots or three; what matters is that all of them fall in the same three columns.',
-          'Shrink an X-Wing to one row and one column and you get a Hidden Single: a row where the digit fits in one column only. So a Hidden Single really is a 1-fish, an X-Wing a 2-fish and a Swordfish a 3-fish, and rows and columns can swap roles. Pointing and Claiming are 1-fish too, with a box on one side. A fish bigger than four is never needed, because a fish in five rows always comes with a smaller one in the columns, just as a naked five comes with a hidden subset of four or fewer.'
+          'Shrink an X-Wing to one row and one column and you get a Hidden Single. In this broader sense, a Hidden Single is a 1-fish, an X-Wing a 2-fish and a Swordfish a 3-fish. Pointing and Claiming are 1-fish too, with a box on one side. For ordinary fish using only rows and columns, without fins, you never need a fish bigger than four. If five rows use only five columns, the other four columns must put the digit in the other four rows, giving the same eliminations.'
         ],
         eli12:
           'Two rows each need a 5. In both rows the 5 can only go in the second column or the eighth. Whichever way it works out, one row takes the second column and the other takes the eighth, because a column cannot have two 5s. So both columns get their 5 from these two rows, and every other cell in them can forget about 5.',
@@ -132,11 +136,11 @@ export const INTUITION: IntuitionPart[] = [
         id: 'fins',
         heading: 'Fins, and fish with boxes',
         paragraphs: [
-          "A finned fish is a fish with a few extra candidates, the fin, crowded into one box. Either the fish is real or the fin holds the digit, so a cell in the fish's columns, outside its rows, that sees every fin cell loses the digit either way. A Sashimi fish is a finned fish whose finned row, without its fin, would have only one spot left. Franken fish let boxes stand in for rows or columns.",
+          'Start with a basic fish in rows and columns. Suppose a few more candidates for the digit appear in its rows, outside its columns. These are fins. Either none is true and the plain fish works, or one of the fins holds the digit. So a cell in a cover column outside the base rows still loses the digit if it sees every fin. A Sashimi fish has a row with just one spot left after setting aside the fins. Franken fish let boxes stand in for rows or columns.',
           'Either this or that is how chains think, and chains come later. A finned fish is the first place on this page where a locked set and a chain meet.'
         ],
         eli12:
-          "A finned fish is an X-Wing with one messy corner: one row has an extra spot or two for the 5, all in the same box as one of its corners. Either the neat X-Wing is real, or the 5 is in those extra spots. A cell loses its 5 for real only if it loses it in both stories: it sits in one of the X-Wing's columns, outside its two rows, and sees every extra spot.",
+          "Imagine a finned X-Wing. In one of its rows, the 5 has an extra spot or two in the same box as one corner. Either the usual X-Wing works or the 5 is in one of those extra spots. You can cross out a 5 if it loses in both cases. Its cell must be in one of the X-Wing's columns, outside the two rows, and see every extra spot.",
         techs: ['FINNED_X_WING', 'SASHIMI_X_WING', 'FINNED_SWORDFISH', 'FRANKEN_X_WING']
       }
     ]
@@ -151,7 +155,7 @@ export const INTUITION: IntuitionPart[] = [
         id: 'als',
         heading: 'Almost locked sets',
         paragraphs: [
-          'An almost locked set is N cells in one unit holding N+1 digits between them. Take any one of those digits away and the cells lock onto the rest. The smallest is a single bivalue cell: one cell, two candidates.',
+          'An almost locked set is N cells in one unit with N+1 distinct candidate digits between them. Take any one of those digits away and the cells lock onto the rest. The smallest is a single bivalue cell: one cell, two candidates.',
           'That makes every almost locked set a switch. If one of its digits turns out to be impossible, the set becomes locked and places all the others.'
         ],
         eli12:
@@ -164,7 +168,7 @@ export const INTUITION: IntuitionPart[] = [
         paragraphs: [
           'Put a naked triple in one row and it is locked. Bend it round a corner, so the three cells sit in two units, and it nearly still works. That is an XY-Wing or an XYZ-Wing: three cells, three digits, bent. Four cells and four digits make a WXYZ-Wing, a bent quad, and five make a VWXYZ-Wing, a bent quint.',
           'Why it works: in a bent subset, every digit but one has its candidates in cells that all see each other, so it can be used at most once. Only one digit, Z, might repeat, because its cells do not all see each other. Without Z, the cells would need as many different digits as there are cells, from one digit fewer. That is impossible, so Z is in the pattern, and any cell that sees every Z in it loses Z.',
-          'XY-Wing and XYZ-Wing differ only in whether the middle cell, the pivot, also holds Z. If it does, the removed cells must see the pivot as well.'
+          'XY-Wing and XYZ-Wing differ only in whether the middle cell, the pivot, also holds Z. If it does, the cells that lose Z must also see the pivot.'
         ],
         diagram: {
           id: 'bent-triple',
@@ -247,10 +251,11 @@ export const INTUITION: IntuitionPart[] = [
         id: 'pairs',
         heading: 'Chains of pairs',
         paragraphs: [
-          'A bivalue cell is a strong link inside a cell: if it is not one digit, it is the other. Hop from a bivalue cell to another bivalue cell that sees it, through a digit they share, and leave each cell by its other digit: that is an XY-Chain. Its three-cell version is the XY-Wing again, which is how one pattern can be a wing, a bent subset, a pair of almost locked sets and a chain at the same time. A Remote Pair is an XY-Chain whose cells all hold the same two digits.'
+          'In an XY-Chain, join bivalue cells that see each other using a digit they share. Enter each middle cell on one digit and leave on the other. Check that the unused candidate at each end is the same digit. If the first cell takes its joining digit, the chain forces the last cell to take that unused digit. Either way, a cell outside the chain that sees both ends can lose it.',
+          'The three-cell version is the XY-Wing again, which is how one pattern can be a wing, a bent subset, a pair of almost locked sets and a chain at the same time. A Remote Pair is an XY-Chain with an even number of cells that all hold the same two digits.'
         ],
         eli12:
-          'A line of dominoes each has two numbers and shows just one. Each shares one number with the domino before and its other with the domino after, and neighbours sit in the same row, column or box, so they cannot both show the number they share. If the first hides its outer number, it shows the shared one, so the second shows its other number, and so on down the line. So one outer number shows, and if both match, a cell seeing both ends is not that number.',
+          'Each domino in the line has two numbers and shows just one. Each middle domino shares one number with its left neighbour and the other with its right neighbour. Neighbours share a row, column or box, so they cannot both show their shared number. If the first domino hides its outer number, the second must show its other number, and so on. If the outer numbers match, at least one end shows that number, so you can cross it out in cells seeing both ends.',
         techs: ['XY_CHAIN', 'REMOTE_PAIR', 'XY_WING']
       },
       {
@@ -270,22 +275,22 @@ export const INTUITION: IntuitionPart[] = [
     id: 'unique',
     nav: 'One solution',
     heading: 'The promise: one solution',
-    intro: 'A side branch with its own logic. A proper puzzle has exactly one solution, and that promise is itself a clue.',
+    intro: 'Use uniqueness deductions only if you know or assume the puzzle has exactly one solution.',
     sections: [
       {
         id: 'deadly',
         heading: 'Deadly patterns',
         paragraphs: [
-          'Four cells in two rows, two columns and two boxes that could only hold the same two digits would be a trap: the two digits could swap places and both versions would fit. That is two solutions, so a puzzle with one solution never ends up like that. If three corners of the rectangle hold only 1 and 2 and the fourth holds 1, 2 and 5, the fourth must be 5. That is a Unique Rectangle. BUG+1 uses the same promise on a trap that covers the whole grid, and the Avoidable Rectangles on rectangles whose corners include digits you placed yourself.',
-          'These techniques are only valid when the puzzle really has one solution. sudokUI only accepts puzzles that do, so here they are always safe.'
+          'Imagine a rectangle of four empty cells spanning two rows, two columns and exactly two boxes. If the same two digits filled all four corners, you could swap them and still have a valid grid. That would give at least two solutions. Assuming a unique solution, if three corners hold only 1 and 2 and the fourth holds 1, 2 and 5, the fourth must be 5. That is a Unique Rectangle.',
+          'BUG+1 uses the same assumption across the whole grid. Avoidable Rectangles use it when some corners contain digits you placed yourself. sudokUI checks imported puzzles for a unique solution, but your own entries and eliminations still need to be correct.'
         ],
         diagram: {
           id: 'deadly',
           caption:
-            'A Unique Rectangle. Three blue corners hold only 1 and 2. If the fourth corner were 1 or 2 as well, the 1s and 2s could swap and the puzzle would have two solutions. So its 1 and 2 go, and it is 5.'
+            'Three blue corners hold only 1 and 2. If the fourth corner were 1 or 2 as well, swapping the 1s and 2s would give at least two solutions. Assuming a unique solution, remove 1 and 2 from that corner, leaving 5.'
         },
         eli12:
-          'Four empty cells sit at the corners of a rectangle, in two rows, two columns and only two boxes. Three of them can only be a 1 or a 2. If the fourth were a 1 or a 2 as well, you could swap every 1 and 2 among the four corners and the puzzle would still work: two answers. A good puzzle has only one, so the fourth corner is neither a 1 nor a 2.',
+          'Suppose the puzzle has just one answer. Four empty cells form a rectangle in two rows, two columns and only two boxes. Three corners can only be a 1 or a 2. If the fourth were a 1 or a 2 as well, you could swap the 1s and 2s in those corners and get another answer. So the fourth corner needs a different digit.',
         techs: ['UNIQUENESS_1', 'BUG_PLUS_1', 'AVOIDABLE_RECTANGLE_1']
       }
     ]
@@ -311,15 +316,15 @@ export const INTUITION: IntuitionPart[] = [
   {
     id: 'names',
     nav: 'Names and history',
-    heading: 'Why the names are a mess',
-    intro: 'Many of these names come from internet forums around 2005, before anyone had joined the techniques into one theory. They stuck because they were memorable and widely used, not because they were systematic.',
+    heading: 'Where the names came from',
+    intro: 'Players were already trading names for techniques on forums in 2005. The dates here mark discussions we can trace. A pattern may have been known long before anyone wrote about it.',
     sections: [
       {
         id: 'x-wing-first',
-        heading: 'X-Wing came first',
+        heading: 'Why X-Wing is a fish',
         paragraphs: [
-          'By June 2005 a forum regular already counted X-Wing and Swordfish among the few names most players agreed on, and nobody in that thread could say who had coined them. The two-row fish was known and named before players saw that three or four rows work too, so the family was named around it: Swordfish, Jellyfish, then Squirmbag, Whale and Leviathan for sizes nobody needs. That is why the X-Wing is a fish and not a wing.',
-          'Squirmbag was unpopular, and by late 2005 players were suggesting Starfish instead. The X most likely stands for the diagonal shape of the four corners. The Star Wars fighter and the Fairey Swordfish biplane are popular stories without a known source, so treat them as folklore.'
+          'In June 2005, a forum contributor called scrose mentioned X-Wing and Swordfish as names many players already recognised. The same discussion listed Jellyfish and Squirmbag. What joins them is a way of counting rows and columns. The X-Wing is the smallest of these fish, with two rows and two columns.',
+          'By late 2005 some players were suggesting Starfish instead of Squirmbag. One way to remember the X in X-Wing is to trace the two possible diagonals across its four corners.'
         ],
         techs: ['X_WING', 'SQUIRMBAG']
       },
@@ -327,7 +332,7 @@ export const INTUITION: IntuitionPart[] = [
         id: 'letters',
         heading: 'Letters that count digits',
         paragraphs: [
-          "In the wings the letters nearly count digits. The XYZ-Wing, WXYZ-Wing and VWXYZ-Wing use three, four and five digits, so as bent subsets they are a triple, a quad and a quint. The XY-Wing uses three digits too, a bent triple like the XYZ-Wing, but its letters name only the two in its pivot. Y-Wing is not a different or a newer technique. It began in 2005 as a forum shorthand for XY-Wing, and both names are still in use. Bigger wings, VWXYZ and up, have names too, but they are found as ALS-XZ, the rule they come from, and some guides now use only that name.",
+          'XYZ-Wing, WXYZ-Wing and VWXYZ-Wing use three, four and five digits. An XY-Wing uses three digits too, but its letters refer to the two candidates in its pivot. Y-Wing is another name for the same pattern. Larger wings of this shape appear under ALS-XZ in sudokUI.',
           'The W-Wing breaks the pattern: it is a chain, and its W does not count anything.'
         ],
         techs: ['XY_WING', 'XYZ_WING', 'WXYZ_WING', 'W_WING']
@@ -336,28 +341,29 @@ export const INTUITION: IntuitionPart[] = [
         id: 'shape-names',
         heading: 'Names that teach',
         paragraphs: [
-          'On 26 December 2005 a forum user called Havard posted the Skyscraper and the 2-String Kite, while admitting that both were Turbot Fish. Another regular asked why an existing technique needed new names, and listed ten names already in use for the same family. Havard answered that the names help people remember the pattern. The shape names won, because they teach better.',
-          'Sue de Coq is usually said to be named after the forum handle of the player who first posted it, as Two-Sector Disjoint Subsets. Bob Hanson named 3D Medusa himself: a three-dimensional view made him think of Medusa and her hair.'
+          'On 26 December 2005, a forum contributor using the name Havard described the Skyscraper and the 2-String Kite as two forms of Turbot Fish. Why give them separate names? A picture can help you remember what to look for.',
+          'Sue de Coq also appears under the descriptive name Two-Sector Disjoint Subsets. Bob Hanson used the name 3D Medusa for a colouring technique that connects candidates across digits.'
         ],
         techs: ['SKYSCRAPER', 'TWO_STRING_KITE', 'SUE_DE_COQ', 'MEDUSA_3D']
       },
       {
         id: 'history',
-        heading: 'How solving changed',
+        heading: 'A short history of solving techniques',
+        source: { url: LEARN_SOURCES + '#history', label: 'Timeline sources' },
         paragraphs: [
-          'The techniques arrived as separate tricks with separate names, and the theory that joins them came later. That order is the reason the catalogue reads like a zoo.'
+          'These discussions show how players compared similar patterns and looked for rules that would explain several at once.'
         ],
         points: [
-          { when: 'Mid-2005', what: 'X-Wing and Swordfish are already standard names, and fish of up to five rows have names on a programmers forum.' },
+          { when: 'Mid-2005', what: 'A forum discussion lists X-Wing, Swordfish, Jellyfish and Squirmbag as names for fish of increasing size.' },
           {
             when: 'Autumn 2005',
             what: 'Names are still unsettled: one player calls every fish of three or more rows a Swordfish, another says he found the X-Wing on his own and called it a rectangle. Sue de Coq is posted as Two-Sector Disjoint Subsets.'
           },
           { when: 'November 2005', what: 'The BUG principle: if every unsolved cell has two candidates and every candidate appears twice in each unit, the grid cannot have exactly one solution.' },
-          { when: 'December 2005', what: "The Skyscraper and the 2-String Kite get their names. 3D Medusa, Bob Hanson's colouring across all digits, is already one of the names in use." },
-          { when: 'January 2006', what: 'A forum regular sums up what players have been noticing: the XY-Wing is just a short forcing chain, and the X-Wing and the Turbot Fish are X-Cycles.' },
+          { when: 'December 2005', what: 'Havard describes the Skyscraper and the 2-String Kite. Players also discuss 3D Medusa, a colouring method that works across digits.' },
+          { when: 'Patterns as chains', what: 'Solvers related the XY-Wing to a short forcing chain, the X-Wing to an alternating loop and the Turbot Fish to a short X-Chain with open ends.' },
           { when: 'Around 2006 and 2007', what: 'A forum guide to fish covers boxes (Franken and Mutant fish) and Kraken fish, and the Empty Rectangle is in use.' },
-          { when: 'Since then', what: "Unifying ideas take over: almost locked sets show that the bent wings are one rule, set logic shows that fish, subsets and chains are one counting idea, and one program's rating scale becomes the common yardstick of difficulty." }
+          { when: 'Since then', what: 'Solvers use almost locked sets to explain several wings. Set logic connects fish, subsets and chains through counting.' }
         ]
       }
     ]
@@ -370,11 +376,12 @@ export const INTUITION: IntuitionPart[] = [
     sections: [
       {
         id: 'see',
-        heading: 'Hard to see is not hard to understand',
+        heading: 'How hard is a pattern to spot?',
+        source: { url: LEARN_SOURCES + '#decimal-ratings', label: 'Rating reference' },
         paragraphs: [
-          'One widely used rating scale puts the Naked Pair at 3.0, the X-Wing at 3.2 and the Hidden Pair at 3.4, though in a row or column all three are one pattern seen from different sides. It puts the Turbot Fish at 6.6, yet other guides, HoDoKu among them, teach it early. Ratings measure how hard a pattern is to spot, not how deep it is. Once you know the idea, a new pattern stops being a thing to memorise and becomes a familiar thing in a new place.',
+          'The classic SE rating table gives a Naked Pair 3.0, an X-Wing 3.2, a Hidden Pair 3.4 and a Turbot Fish 6.6. These decimals describe individual techniques on that scale. The HoDoKu rating shown in sudokUI adds up whole-number points for the steps along its solution path. Your own experience may differ from either scale.',
           'So scan by idea, not by name. Count first: singles. Then look for locks: pairs and triples in a unit, a digit confined to a box and line overlap, one digit lining up in the same columns across several rows. Then look for almost locks: bivalue cells are the smallest almost locked set and the start of every wing and XY-Chain. Then follow links: a digit with two spots in a unit is a strong link waiting to be chained.',
-          'The How to solve tab shows how the best solvers order this in practice, and practice mode puts most techniques, one at a time, in front of you as the very next move.'
+          'The How to solve tab suggests a practice order. Choose one technique to practise. By default, the puzzle opens at a move where you can use it.'
         ],
         eli12:
           'You do not learn dozens of tricks. You learn three ideas and one promise: things that must fit, things that almost fit, if not this then that, and the promise of only one answer. Everything else is those wearing different clothes.'

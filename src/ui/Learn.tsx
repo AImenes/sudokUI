@@ -5,46 +5,34 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { describe } from '../engine/hintFrames';
 import { engineLang } from '../engine/text';
+import { useSettings } from '../state/settings';
 import type { Step } from '../engine/steps';
 import { LearnModal, CurrentRating } from './Dialogs';
 import { BandTable } from './BandTable';
-import { TECHS, ALL_TECHS, SOLVE_ORDER, Tech } from '../engine/ratings';
+import { TECHS, ALL_TECHS, Tech } from '../engine/ratings';
+import { SCAN_TECHS } from '../engine/humanSolver';
 import { techStatus, techniquesByFamily } from '../content/categories';
 import { KIN } from '../content/kin';
 import { INTUITION, INTUITION_URL } from '../content/intuition';
 import { intuitionDiagram, DIAGRAM_IDS } from '../content/intuitionDiagrams';
 import { GLOSSARY, GLOSSARY_GROUPS } from '../content/glossary';
 import { techSlug, slugify } from '../content/slugs';
-import { linkGlossary } from '../content/glossaryLinks';
+import { linkGlossary, techniqueExclusion } from '../content/glossaryLinks';
 import { boardSvg, legendOf, swatchStyle, Example } from '../content/boardSvg';
 import { earlierLine } from '../content/earlier';
 import type { Piece } from '../content/earlier';
 import { share, worth } from '../content/frequency';
 import { useStats, learnNextScore } from '../state/stats';
-import { LearnText, langPrefix, exampleStep, creditLine } from '../content/learnLocale';
+import { LearnText, langPrefix, exampleStep, creditLine, exampleSource } from '../content/learnLocale';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
-import type { LearnString } from '../content/learnStrings';
 import { useT, msg } from '../content/i18n';
 import { HubTabs } from './HubTabs';
 import { useTabRow } from './tabRow';
 import { headingWords } from './headingWords';
 import { useLearnText } from './useLearnText';
 import { EngineChips } from './EngineChips';
-import { enginesOf, hodokuPrice, HODOKU_KIND } from '../engine/published';
-
-/**
- * What a technique's score in the list means (the owner, 19 December 2026):
- * what it adds to HoDoKu's rating, at HoDoKu's price where HoDoKu files it
- * under a kind of its own (a Cell Forcing Chain is its Forcing Chain, 500);
- * for one of sudokUI's own, sudokUI's price, which HoDoKu's rating does not
- * count
- */
-function scoreTitle(lt: LearnText, tech: Tech): string {
-  if (enginesOf(tech) !== 'both') return lt.s("sudokUI's own price for this technique: HoDoKu's rating does not use it");
-  const kind = HODOKU_KIND[tech];
-  if (kind && hodokuPrice(tech) !== TECHS[tech].score) return lt.s("HoDoKu counts it as its {kind}, adding {score} to a puzzle's HoDoKu rating", { kind: lt.techName(kind), score: hodokuPrice(tech)! });
-  return lt.s("Added to a puzzle's HoDoKu rating each time the solver needs this technique");
-}
+import { hodokuPrice } from '../engine/published';
+import { searchKey } from './techniqueSearch';
 
 type Examples = Partial<Record<Tech, Example>>;
 
@@ -91,6 +79,7 @@ function WorkedExample({
   onTech: (tech: Tech) => void;
   lt: LearnText;
 }) {
+  const jump = useSettings(s => s.practiceFastForward);
   const title = lt.s('{name} example on a sudoku board', { name: lt.techName(tech) });
   const src = useMemo(
     () => `data:image/svg+xml;utf8,${encodeURIComponent(boardSvg(example, title))}`,
@@ -98,6 +87,7 @@ function WorkedExample({
   );
   const step = localStep(tech, example);
   const text = describe(step);
+  const source = exampleSource(example);
   // the candidates its digits allow that earlier steps removed, which the
   // board draws faintly struck through (src/content/earlier.ts)
   const earlier = useMemo(() => earlierLine(example.earlier, lt), [example, lt]);
@@ -120,9 +110,11 @@ function WorkedExample({
       </a>
     );
   return (
-    <figure className="learn-example">
+    <figure className="learn-example" aria-label={lt.s('Worked example')}>
       <span className="learn-label">{lt.s('Worked example')}</span>
-      <img src={src} alt={`${title}. ${text}`} />
+      {/* The move is readable below. Keep it as the fallback when an
+          image fails, without making a screen reader repeat the full move. */}
+      <img src={src} alt={`${title}. ${text}`} aria-label={title} />
       <figcaption>
         <span className="learn-legend">
           {legendOf(step, example.values).map((l) => (
@@ -148,13 +140,15 @@ function WorkedExample({
           </div>
         )}
         <span>{text}</span>
-        {example.credit && <span className="learn-see"> {creditLine(lt, example.credit)}</span>}
+        {source ? (
+          <> <a className="learn-link" href={source} target="_blank" rel="noopener noreferrer">{lt.s('Puzzle source')}</a></>
+        ) : example.credit && <span className="learn-see"> {creditLine(lt, example.credit)}</span>}
         {example.afterHarder && (
           <span className="learn-see"> {lt.s('In this puzzle the position comes after harder steps.')}</span>
         )}
       </figcaption>
       <button className="learn-act" onClick={() => onOpen(tech)}>
-        {lt.s('Open this position on the board')}
+        {lt.s(jump ? 'Open this position on the board' : 'Play this puzzle from the start')}
       </button>
     </figure>
   );
@@ -426,23 +420,21 @@ const sortOptions = (lt: LearnText): { value: LearnSort; label: string; menu: st
   { value: 'family', label: lt.s('By family'), menu: lt.s('By family') },
   {
     value: 'easiest',
-    label: lt.s('Easiest first'),
-    menu: lt.s('Easiest first'),
-    note: lt.s('In the order the solver tries them: a technique is only needed once everything above it has run dry.')
+    label: lt.s('Catalogue order'),
+    menu: lt.s('Catalogue order'),
+    note: lt.s('The catalogue follows sudokUI’s full search order and also lists techniques outside that order.')
   },
   {
     value: 'common',
-    label: lt.s('Most often needed'),
-    menu: lt.s('Most often needed first'),
-    note: lt.s('The techniques that turn up in the most puzzles sudokUI generates, whatever their difficulty.')
+    label: lt.s('Most often used'),
+    menu: lt.s('Most often used first'),
+    note: lt.sampleNote()
   },
   {
     value: 'worth',
     label: lt.s('Most worth learning'),
     menu: lt.s('Most worth learning first'),
-    note: lt.s(
-      'How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.'
-    )
+    note: lt.rankingNote()
   },
   {
     value: 'next',
@@ -463,7 +455,6 @@ interface Group {
 
 function TechniqueList({
   focus,
-  restored,
   query,
   setQuery,
   sort,
@@ -478,8 +469,6 @@ function TechniqueList({
   lt
 }: {
   focus?: Tech;
-  /** the list was open before: keep its scroll position instead of jumping to `focus` */
-  restored: boolean;
   query: string;
   setQuery: (q: string) => void;
   sort: LearnSort;
@@ -516,8 +505,8 @@ function TechniqueList({
   const techs = useStats((s) => s.techs);
   const sorts = useMemo(() => sortOptions(lt), [lt]);
 
+  const q = searchKey(query);
   const groups = useMemo((): Group[] => {
-    const q = query.trim().toLowerCase();
     // a search matches the name, family, aliases and kin line in the
     // reader's language and in English
     const visible = ALL_TECHS.filter((tech) => {
@@ -532,7 +521,7 @@ function TechniqueList({
         ...lt.kin(tech),
         ...(KIN[tech] ?? [])
       ];
-      return words.some((w) => w.toLowerCase().includes(q));
+      return words.some((w) => searchKey(w).includes(q));
     });
     if (sort === 'family') {
       return techniquesByFamily(visible).map(([cat, techs]) => ({
@@ -553,13 +542,9 @@ function TechniqueList({
             : byIndex;
     const { label, note } = sorts.find((s) => s.value === sort)!;
     return [{ key: sort, title: label, note: note ?? '', techs: [...visible].sort(order) }];
-  }, [query, sort, lt, sorts, techs]);
+  }, [q, sort, lt, sorts, techs]);
   const matches = groups.reduce((n, g) => n + g.techs.length, 0);
-
-  useEffect(() => {
-    if (!focus || restored) return;
-    document.getElementById(`learn-${focus}`)?.scrollIntoView({ block: 'start' });
-  }, [focus, restored]);
+  const expandMatches = !!q && matches <= 3;
 
   const toggle = (tech: Tech, isOpen: boolean) =>
     setOpen((prev) => {
@@ -602,7 +587,7 @@ function TechniqueList({
           </select>
         </span>
       </div>
-      {!query && sort === 'family' && (
+      {!q && sort === 'family' && (
         <ChipRow label={lt.s('Technique families')}>
           {groups.map((g) => (
             <button
@@ -623,14 +608,15 @@ function TechniqueList({
             const info = TECHS[tech];
             const doc = lt.techDoc(tech);
             const status = techStatus(tech);
-            const needed = lt.frequency(tech);
+            const price = hodokuPrice(tech);
+            const rating = lt.ratingLine(tech);
             const aka = lt.techAka(tech);
             return (
               <details
                 key={tech}
                 id={`learn-${tech}`}
                 className={`learn-tech ${focus === tech ? 'focus' : ''}`}
-                open={open.has(tech) || (!!query && matches <= 3)}
+                open={open.has(tech) || expandMatches}
                 onToggle={(e) => toggle(tech, (e.target as HTMLDetailsElement).open)}
               >
                 <summary>
@@ -639,16 +625,16 @@ function TechniqueList({
                     {lt.techName(tech)}
                   </span>
                   <span className={`level-badge level-${info.level.toLowerCase()}`}>{lt.level(info.level)}</span>
-                  <span className="learn-score" title={scoreTitle(lt, tech)}>
-                    +{hodokuPrice(tech) ?? info.score}
+                  <span className="learn-score" title={rating}>
+                    {price === null ? lt.num(info.score) : `+${lt.num(price)}`}
                   </span>
                   <EngineChips tech={tech} />
                   <span className="learn-what">
-                    <Linked text={doc.what} onTerm={onTerm} lt={lt} />
+                    <Linked text={doc.what} exclude={techniqueExclusion(tech)} onTerm={onTerm} lt={lt} />
                   </span>
                   {lt.kinLine(tech) && <span className="learn-kin">{lt.kinLine(tech)}</span>}
                   {sort !== 'family' && (
-                    <span className="learn-freq">{needed ? lt.s('Needed in {freq}', { freq: needed }) : lt.s('Never needed')}</span>
+                    <span className="learn-freq">{lt.frequency(tech)}</span>
                   )}
                   {techs[tech] && (
                     <span className="learn-mastery">
@@ -659,26 +645,28 @@ function TechniqueList({
                 <div className="learn-body">
                   <p>
                     <span className="learn-label">{lt.s('Why it works')}</span>
-                    <Linked text={doc.why} onTerm={onTerm} lt={lt} />
+                    <Linked text={doc.why} exclude={techniqueExclusion(tech)} onTerm={onTerm} lt={lt} />
                   </p>
                   <p>
                     <span className="learn-label">{lt.s('How to spot it')}</span>
-                    <Linked text={doc.spot} onTerm={onTerm} lt={lt} />
+                    <Linked text={doc.spot} exclude={techniqueExclusion(tech)} onTerm={onTerm} lt={lt} />
                   </p>
-                  {examples[tech] && (open.has(tech) || (!!query && matches <= 3)) && (
+                  {price !== info.score && <p className="learn-aka">{rating}</p>}
+                  {examples[tech] && (open.has(tech) || expandMatches) && (
                     <WorkedExample tech={tech} example={examples[tech]!} onOpen={onExample} onTech={onTech} lt={lt} />
                   )}
-                  {needed && <p className="learn-aka">{lt.s('Needed in {freq} that sudokUI generates.', { freq: needed })}</p>}
+                  {price === info.score && <p className="learn-aka">{rating}</p>}
+                  <p className="learn-aka">{lt.frequencySummary(tech)}</p>
                   {aka.length > 0 && <p className="learn-aka">{lt.s('Also called {list}.', { list: aka.join(', ') })}</p>}
-                  {status && <p className="learn-aka">{lt.s(status.note as LearnString)}</p>}
+                  {status && <p className="learn-aka">{lt.s(status.note)}</p>}
                   {/* the card's acts, one row and one look */}
                   <div className="learn-acts">
                     {!status && (
                       <button className="learn-act" onClick={() => onPractice(tech)}>
-                        {lt.s('Practice this technique')}
+                        {lt.s('Practise this technique')}
                       </button>
                     )}
-                    {onScan && SOLVE_ORDER.includes(tech) && (
+                    {onScan && SCAN_TECHS.includes(tech) && (
                       <button className="learn-act" onClick={() => onScan(tech)} title={lt.s('Scan the running game for this technique (counts as assistance)')}>
                         {lt.s('Is it on my board?')}
                       </button>
@@ -727,12 +715,12 @@ function GlossaryList({
               const g = lt.glossary(e.id);
               // in another language, the English word too: it is what most
               // sources and the hints use
-              const aka = [...g.aka, ...(lt.lang !== 'en' && e.term.toLowerCase() !== g.term.toLowerCase() ? [lt.s('In English: {term}', { term: e.term })] : [])];
+              const labels = lt.glossaryLabels(e.id);
               return (
                 <div key={e.id} id={`term-${e.id}`} className={focus === e.id ? 'focus' : ''}>
                   <dt>
                     {g.term}
-                    {aka.length > 0 && <span className="learn-aka"> · {aka.join(', ')}</span>}
+                    {labels.length > 0 && <span className="learn-aka"> · {labels.join(' · ')}</span>}
                   </dt>
                   <dd>
                     <Linked text={g.definition} onTerm={onTerm} exclude={e.id} lt={lt} />
@@ -748,7 +736,7 @@ function GlossaryList({
   );
 }
 
-/** how the best solvers play: the same copy as the /how-the-best-solve/ page */
+/** The practice routine also published at /how-the-best-solve/. */
 function MethodGuide({ onTerm, lt }: { onTerm: (id: string) => void; lt: LearnText }) {
   const { method } = lt.loc;
   return (
@@ -824,6 +812,11 @@ function IntuitionGuide({ onTerm, onTech, lt }: { onTerm: (id: string) => void; 
                       </div>
                     ))}
                   </dl>
+                )}
+                {s.source && (
+                  <p className="intuition-techs">
+                    <a className="learn-link" href={s.source.url} target="_blank" rel="noopener noreferrer">{lt.s(s.source.label)}</a>
+                  </p>
                 )}
                 {s.diagram && (
                   <figure className="intuition-figure">
@@ -1038,6 +1031,16 @@ export function LearnDialog({
     if (saved !== undefined && el) el.scrollTop = saved;
   }, [tab]);
 
+  // Run after Modal has focused the dialog. A jump to a technique should
+  // put the next Tab inside that card. Returning to the list keeps its place.
+  const jumpTech = tab === 'techniques' && scrolls.current.techniques === undefined ? focusTech : undefined;
+  useEffect(() => {
+    if (!jumpTech) return;
+    const card = body.current?.querySelector(`#learn-${jumpTech}`);
+    card?.scrollIntoView({ block: 'start' });
+    card?.querySelector('summary')?.focus({ preventScroll: true });
+  }, [jumpTech]);
+
   // the term popover: one for the whole dialog, opened by whichever term the mouse rests on
   const [peek, setPeek] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const peekCardId = React.useId();
@@ -1125,7 +1128,6 @@ export function LearnDialog({
         {tab === 'techniques' && (
           <TechniqueList
             focus={focusTech}
-            restored={scrolls.current.techniques !== undefined}
             query={query}
             setQuery={setQuery}
             sort={sort}

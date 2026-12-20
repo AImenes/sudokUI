@@ -97,7 +97,7 @@ test.describe('the chart behind the ⓘ', () => {
 
     // its sentences: why the levels overlap, what the dial lights, how near the aim a puzzle found is, where the figures come from
     await expect(chart.locator('p.new-note')).toHaveText([
-      'A level is set by the hardest technique a puzzle needs, the rating by all the work in it, so the levels overlap: Hard puzzles may be rated lower than Medium ones',
+      'HoDoKu sets the level from the hardest technique it uses and the total score. A puzzle rated Hard can score less than one rated Medium.',
       'With a level chosen, the dial lights where that level’s puzzles are rated, short of the rare ends a search seldom reaches: the aim stays inside it',
       '"Find a puzzle" takes a puzzle rated within 10 of the aim; above 500, within 2% of it',
       'Measured on 100,000 puzzles from sudokUI’s own generator'

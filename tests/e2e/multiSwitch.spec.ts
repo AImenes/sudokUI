@@ -61,6 +61,7 @@ test.describe('phone, 390 x 844: the Multi switch', () => {
       await expect(multi).toHaveAttribute('aria-pressed', 'false');
       await expect(multi.locator('.multi-word')).toHaveText('Multi');
       await expect(page.locator('.multi-track')).toBeVisible();
+      expect(await page.locator('.multi-switch').evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
       expect(await look(multi)).toEqual({ fill: clear, edge: clear });
       // Regular draws a border around each mode. Smoothened gives them
       // one shared background and borders only the active mode.

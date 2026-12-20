@@ -18,9 +18,9 @@ import {
   useRatingHidden,
   type ContractAsker
 } from '../state/gameStore';
-import { findAllSteps } from '../engine/humanSolver';
+import { findAllSteps, SCAN_TECHS } from '../engine/humanSolver';
 import { Step } from '../engine/steps';
-import { Level, LevelPick, LEVELS, PICKS, pickLevel, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE, Tech, TECHS, SOLVE_ORDER, hintOrder } from '../engine/ratings';
+import { Level, LevelPick, LEVELS, PICKS, pickLevel, BEGINNER_MAX_SCORE, NIGHTMARE_MIN_SCORE, Tech, TECHS, ALL_TECHS, hintOrder } from '../engine/ratings';
 import { stepsOrder } from '../engine/hintOrders';
 import { hodokuTechs } from '../engine/published';
 import { requestPuzzle, takePoolEntry, levelKey, techKey, poolSize, filePoolEntries, practisable, GenerationHandle } from '../state/pools';
@@ -67,7 +67,7 @@ import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating } from '../state/playerRating';
-import { softHyphens } from '../content/softHyphens';
+import { headingHyphens, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
 import { useMedia } from './useMedia';
@@ -281,11 +281,10 @@ const CameraIcon = () =>
  * easier to read?"), in parts under small headings, read from top to
  * bottom:
  *
- * - Today: the game kept aside, when there is one, then the daily and, in
- *   its season, the advent calendar, two cards side by side, each its
- *   name and one short line over its own drawing with the day on it
- *   (TodayArt.tsx). Out of season the daily has the row to itself
- *   (src/content/season.ts, calendarOffer).
+ * - Today: the game kept aside, when there is one, then the daily and a second
+ *   card. The S collection sits beside the daily except in November and
+ *   December, when Advent takes its place and the collection moves below
+ *   the levels (src/content/season.ts, calendarOffer).
  * - Pick a level: HoDoKu's five levels in one list, Beginner and
  *   Nightmare, sudokUI's own ranges, under the levels they lie in, every
  *   row tagged with whose it is; Surprise me in the heading's row, whose
@@ -338,6 +337,23 @@ export function NewGameDialog({
   const offer = calendarOffer(today);
   const id = React.useId();
 
+  const adventTitle = t('Advent calendar');
+  // Prefer the compound boundary over a final two-letter fragment.
+  const adventHeading = adventTitle === 'Adventskalender' ? 'Advents\u00adkalender' : headingHyphens(adventTitle);
+  const adventLine = offer === 'open' ? t('A door a day until Christmas Eve') : t('Its doors open on 1 December');
+  const logos = (
+    <LogoPuzzles
+      card={!offer}
+      onPlay={(level, number) => {
+        if (!play.acts()) return;
+        const { info, solved, custom } = useGame.getState();
+        const entry = number ? numberedLogoPuzzle(level, number) : takeLogoPuzzle(level, info?.puzzle);
+        if (!solved && !custom && info?.puzzle === entry.puzzle && !info.fromPosition && !info.practiceTech) onClose();
+        else onFound(entry);
+      }}
+    />
+  );
+
   const row = (level: LevelPick, nested = false) => (
     <button className={`level-row${nested ? ' nested' : ''}`} data-level={level} onClick={() => onStart(level)}>
       <span className="level-dot" aria-hidden="true" />
@@ -383,7 +399,7 @@ export function NewGameDialog({
             <span>{t('Kept as you left it when another game opened over it')}</span>
           </button>
         )}
-        <div className={`today-cards${offer ? '' : ' alone'}`}>
+        <div className="today-cards">
           <button className="today-card daily" onClick={onDaily}>
             <DailyDrawing date={today} locale={t.locale} />
             <span className="today-text">
@@ -391,16 +407,16 @@ export function NewGameDialog({
               <span>{t('The same board for everyone today')}</span>
             </span>
           </button>
-          {offer && (
-            <button className="today-card advent" onClick={onAdvent}>
+          {offer ? (
+            <button className="today-card advent" onClick={onAdvent} aria-label={`${adventTitle} ${adventLine}`}>
               <AdventMotif date={today} />
               <AdventDoor date={today} locale={t.locale} />
               <span className="today-text">
-                <strong>{t('Advent calendar')}</strong>
-                <span>{offer === 'open' ? t('A door a day until Christmas Eve') : t('Its doors open on 1 December')}</span>
+                <strong>{adventHeading}</strong>
+                <span>{adventLine}</span>
               </span>
             </button>
-          )}
+          ) : logos}
         </div>
       </section>
 
@@ -454,15 +470,7 @@ export function NewGameDialog({
         </div>
       </section>
 
-      <LogoPuzzles
-        onPlay={(level, number) => {
-          if (!play.acts()) return;
-          const { info, solved, custom } = useGame.getState();
-          const entry = number ? numberedLogoPuzzle(level, number) : takeLogoPuzzle(level, info?.puzzle);
-          if (!solved && !custom && info?.puzzle === entry.puzzle && !info.fromPosition && !info.practiceTech) onClose();
-          else onFound(entry);
-        }}
-      />
+      {offer && logos}
 
       <AimSection onPlay={onFound} />
 
@@ -561,9 +569,9 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={t('Solution path')} onClose={onClose}>
       <p className="dialog-note">
-        {studying
-          ? t('Every step of one complete solution, easiest technique first. Click a step to set the board to the position just before it. The crux, the single most expensive step, is highlighted.')
-          : t('Every step of one complete solution, easiest technique first. Click a step to set the board to the position just before it. The crux, the single most expensive step, is highlighted. This solve is now untimed: its time is kept out of records and challenges.')}
+        {t('These steps follow sudokUI’s search order for this game. Click a step to see the position just before it. The crux, the single most expensive step, is highlighted.')}
+        {' '}{t('These are sudokUI step values. Only steps on HoDoKu’s rating path count towards the puzzle’s score.')}
+        {!studying && <> {t('This solve is now untimed. Its time is kept out of records and challenges.')}</>}
       </p>
       {!steps ? (
         <div className="spinner" />
@@ -592,7 +600,7 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
                 </button>
                 <span className="path-label">{t('{n} singles ▸', { n: row.steps.length })}</span>
                 <span className="path-score">
-                  +{row.steps.reduce((a, s) => a + TECHS[s.tech].score, 0)}
+                  +{t.num(row.steps.reduce((a, s) => a + TECHS[s.tech].score, 0))}
                 </span>
               </div>
             ) : (
@@ -611,7 +619,7 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
                   {t.tech(row.step.tech)}
                   {row.index === crux && <span className="crux-badge">{t('crux')}</span>}
                 </span>
-                <span className="path-score">+{TECHS[row.step.tech].score}</span>
+                <span className="path-score">+{t.num(TECHS[row.step.tech].score)}</span>
               </div>
             )
           )}
@@ -731,18 +739,20 @@ export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?
   const q = query.trim().toLowerCase();
   // a technique answers to its name in the player's language and in English
   const names = (tech: Tech) => [TECHS[tech].name.toLowerCase(), t.tech(tech).toLowerCase()];
-  const matching = SOLVE_ORDER.filter((tech) => names(tech).some((n) => n.includes(q)));
-  // the scan looks for the techniques the player uses: without uniqueness, if so set
   const useUniqueness = useSettings((s) => s.useUniqueness);
-  // the technique named exactly, when it does not fire: said in so many
-  // words even if its finned and franken cousins do
-  const exact = SOLVE_ORDER.find((tech) => names(tech).includes(q));
-  const missing =
-    exact && steps && !steps.some((st) => st.tech === exact)
-      ? !useUniqueness && TECHS[exact].category === 'Uniqueness'
-        ? t('{name} is a uniqueness technique, and uniqueness is off in Settings.', { name: t.tech(exact) })
-        : t('No {name} fires in this position with your candidates.', { name: t.tech(exact) })
+  const enabled = (tech: Tech) => useUniqueness || TECHS[tech].category !== 'Uniqueness';
+  const matching = SCAN_TECHS.filter((tech) => enabled(tech) && names(tech).some((n) => n.includes(q)));
+  // A guide entry may have no separate finder, or be disabled in Settings.
+  // Only suggest a missing elimination when the search actually ran.
+  const exact = ALL_TECHS.find((tech) => names(tech).includes(q));
+  const unavailable = exact && !SCAN_TECHS.includes(exact)
+    ? t('The guide covers {name}. Scan does not search for it separately.', { name: t.tech(exact) })
+    : exact && !enabled(exact)
+      ? t('{name} is a uniqueness technique, and uniqueness is off in Settings.', { name: t.tech(exact) })
       : null;
+  const missing = exact && steps && !steps.some((st) => st.tech === exact)
+    ? unavailable ?? t('No {name} fires in this position with your candidates.', { name: t.tech(exact) })
+    : null;
   const shown = steps?.filter((st) => !q || names(st.tech).some((n) => n.includes(q))) ?? null;
 
   // manual marks with no declared meaning: ask before scanning
@@ -784,8 +794,8 @@ export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?
         <>
           <p className="dialog-note">
             {won
-              ? t('Every technique the solver can apply right now, with your exact candidates, easiest first. Click one to see it highlighted on the board.')
-              : t('Every technique the solver can apply right now, with your exact candidates, easiest first. Click one to see it highlighted on the board. Counts as assistance.')}
+              ? t('One example per technique found with your current candidates. Choose one to see it on the board.')
+              : t('One example per technique found with your current candidates. Choose one to see it on the board. Counts as assistance.')}
           </p>
           <input
             className="learn-search"
@@ -814,19 +824,24 @@ export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?
                   {missing}{' '}
                   {shown.length > 0
                     ? t('Related techniques that do:')
-                    : t('The pattern may still be there without removing anything, which is why the solver passes it by.')}
+                    : !unavailable && t('The pattern may still be there without removing anything, which is why the solver passes it by.')}
                 </p>
               )}
               {shown.length === 0 && !missing && (
                 <p className="dialog-note">
                   {matching.length === 0
-                    ? t('No technique called “{q}” is in the catalogue.', { q: query.trim() })
+                    ? t('No technique in Scan matches “{q}”.', { q: query.trim() })
                     : t(
                         matching.length === 1
                           ? 'None of the {n} techniques matching “{q}” fires here.||one technique matches'
                           : 'None of the {n} techniques matching “{q}” fires here.',
                         { n: matching.length, q: query.trim() }
                       )}
+                </p>
+              )}
+              {shown.length > 0 && (
+                <p className="dialog-note">
+                  {t('These are sudokUI step values. Only steps on HoDoKu’s rating path count towards the puzzle’s score.')}
                 </p>
               )}
               {shown.length > 0 && (
@@ -847,7 +862,7 @@ export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?
                     onClose();
                   })}
                 >
-                  <span className="path-jump">+{TECHS[step.tech].score}</span>
+                  <span className="path-jump">+{t.num(TECHS[step.tech].score)}</span>
                   <span className="path-label">{t.tech(step.tech)}</span>
                   <span className="path-score">
                     {step.placements.length > 0 &&
@@ -1820,7 +1835,7 @@ const WAYS: { how: ShareHow; name: string; icon: () => React.ReactElement }[] = 
  *   to share (it is the solution): My position is there and cannot be
  *   chosen, and the line says why.
  * - How: three tiles, Link, Text and Picture, and under them what belongs
- *   to the one chosen and only that: with Link, "Say what it needs" (where
+ *   to the one chosen and only that: with Link, "Include techniques" (where
  *   the link can name techniques); with Text, what kind of text it is and,
  *   where the player's marks are partial notes, that the text leaves them
  *   out; with Picture, its preview and its ticks (ShareImage.tsx). Then
@@ -1869,7 +1884,7 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
     saidTimer.current = setTimeout(() => setSaid(''), 2000);
   };
   useEffect(() => () => clearTimeout(saidTimer.current), []);
-  // whether the link names the techniques the puzzle needs. Off every time
+  // whether the link names techniques on HoDoKu’s path. Off every time
   // the dialog opens and never remembered: the names tell the recipient
   // what to look for, which the app otherwise never does unasked, so the
   // sender ticks the box for this link on purpose (docs/online-goals.md)
@@ -2085,14 +2100,21 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
               <span className="share-half-face">{t('My position')}</span>
             </label>
           </div>
-          {/* both lines stand in one place, the other unseen, so the place is as high as the higher and nothing moves with the switch */}
+          {/* Reserve the tallest description so changing the selection never moves the controls. */}
           <p className="new-note share-line" id={`${id}line`}>
             <span className={position ? 'unseen' : undefined}>
               {canPosition
                 ? t('A fresh copy, from the start')
                 : t('A fresh copy, from the start. A solved board has no position to share: it would give the solution away')}
             </span>
-            {canPosition && <span className={position ? undefined : 'unseen'}>{t('As it stands: your entries, marks and colours')}</span>}
+            {canPosition && (
+              <>
+                <span className={position && how === 'link' ? undefined : 'unseen'}>
+                  {t('Anyone with the link sees your entries, marks, colours, excluded candidates and Auto candidates setting.')}
+                </span>
+                <span className={position && how !== 'link' ? undefined : 'unseen'}>{t('As it stands: your entries, marks and colours')}</span>
+              </>
+            )}
           </p>
         </section>
         <section className="new-section" aria-labelledby={`${id}how`}>
@@ -2116,8 +2138,8 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
               <label className="tick-row share-needs">
                 <input type="checkbox" checked={nameTechs} onChange={(e) => setNameTechs(e.target.checked)} />
                 <span className="setting-text">
-                  <span>{t('Say what it needs')}</span>
-                  <small>{t('Names the techniques the puzzle needs in the preview: a spoiler for the player who opens it')}</small>
+                  <span>{t('Include techniques')}</span>
+                  <small>{t('The preview may reveal techniques from HoDoKu’s solution. This can spoil the puzzle for the recipient.')}</small>
                 </span>
               </label>
             )}

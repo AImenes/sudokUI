@@ -230,7 +230,7 @@ describe("the finders' sets keep their rules", () => {
     const g = walkTo('4..1.27.......3..45.7.9...3..45..62..8.....4..25..43..7...4.9.12..3.......67.9..2', 10);
     const step = findStep('AIC_ALS', g)!;
     expect(step.tech).toBe('AIC_ALS');
-    expect(step.description).toMatch(/^AIC with ALS: 3@r1c2 → 3@r1c3 → 8@r1c3 → 8@r2c1/);
+    expect(step.description).toMatch(/^AIC with an ALS: 3@r1c2 → 3@r1c3 → 8@r1c3 → 8@r2c1/);
     // the cell r2c4, holding only 8 and 6: a strong link with no set at either end
     const inCell = step.links!.filter((l) => l.strong && l.from[0].cell === l.to[0].cell);
     expect(inCell).toEqual([{ from: [cd(2, 4, 8)], to: [cd(2, 4, 6)], strong: true }]);

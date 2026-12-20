@@ -99,6 +99,12 @@ describe('the panel leaves out the name its title repeats (L3)', () => {
     expect(withoutName('X-Wing on 7: in rows 3 and 8, the 7s lie only in columns 3 and 8.', ['X-Wing'])).toBe('In rows 3 and 8, the 7s lie only in columns 3 and 8.');
     expect(withoutName('X-Wing på 7: i radene 3 og 8 står 7-tallene bare i kolonnene 3 og 8.', ['X-Wing'])).toBe('I radene 3 og 8 står 7-tallene bare i kolonnene 3 og 8.');
     expect(withoutName('X-Wing en el 7: en las filas 3 y 8, los 7 solo están en las columnas 3 y 8.', ['X-Wing'])).toBe('En las filas 3 y 8, los 7 solo están en las columnas 3 y 8.');
+    for (const label of ['on', 'på', 'con el', 'für die', 'sur le']) {
+      const prefix = 'Finned Franken Swordfish ' + label + ' 5. ';
+      const name = ['Finned Franken Swordfish'];
+      expect(withoutName(prefix + 'The 5s lie here.', name)).toBe('The 5s lie here.');
+      expect(withoutName(prefix + 'Look at r5c5.', name)).toBe(prefix + 'Look at r5c5.');
+    }
     // a shorter form, ending where a word or a plural would follow
     expect(withoutName('Nishio: assuming r1c4 = 4 leads to a contradiction.', ['Nishio Forcing Chain'])).toBe('Assuming r1c4 = 4 leads to a contradiction.');
     expect(withoutName('Grouped X-Cycle on 2: a continuous loop of 2s.', ['Grouped X-Cycles'])).toBe('A continuous loop of 2s.');
@@ -127,13 +133,13 @@ describe('the panel leaves out the name its title repeats (L3)', () => {
           continue;
         }
         const cut = whole.length - shown.length;
-        expect(whole.slice(cut - 2, cut), at).toBe(': ');
+        expect(whole.slice(cut - 2, cut), at).toBe(tech === 'FINNED_FRANKEN_SWORDFISH' ? '. ' : ': ');
         expect(whole.slice(cut).toLowerCase(), at).toBe(shown.toLowerCase());
         expect(namedIn(shown), at).toBe(namedIn(whole.slice(cut)));
         // a capital, unless it opens with a cell's name
         expect(/^(r\dc\d|[\p{Lu}\d])/u.test(shown), at).toBe(true);
         // a digit the name carried is named again
-        const on = / (?:on|på|en el) (\d):/.exec(whole.slice(0, cut));
+        const on = / (?:on|på|en el|con el) (\d)[:.]/.exec(whole.slice(0, cut));
         if (on) expect(digitsIn(shown), at).toContain(Number(on[1]));
       }
     }

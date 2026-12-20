@@ -273,8 +273,8 @@ export interface ShareCopy {
   descriptionAdventLocked: string;
   /** what an open door's picture is, for someone who cannot see it: {door} */
   ogImageAltAdvent: string;
-  /** "needing X-Wing and Skyscraper", glued to the sentence before the full stop */
-  needing: string;
+  /** Optional sentence naming techniques on one solution path, before the final full stop. */
+  onPath: string;
   /** a sentence put before the description when a challenger's {time} is set */
   vs: string;
   /** between the last two names of a list */
@@ -312,7 +312,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'Door {door} of the advent calendar opens on {date} | sudokUI',
     descriptionAdventLocked:
       'Door {door} of the sudokUI advent calendar opens on {date}. A sudoku a day from 1 to 24 December, harder as the month goes on.',
-    needing: ', needing {list}',
+    onPath: '. One solution uses {list}',
     vs: 'Solved in {time} on sudokUI: can you beat it?',
     and: 'and',
     ogImageAltAdvent: 'The picture behind door {door} of the sudokUI advent calendar',
@@ -347,7 +347,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'Luke {door} i julekalenderen åpner {date} | sudokUI',
     descriptionAdventLocked:
       'Luke {door} i julekalenderen i sudokUI åpner {date}. En sudoku hver dag fra 1. til 24. desember, vanskeligere utover måneden.',
-    needing: ' som krever {list}',
+    onPath: '. Én løsning bruker {list}',
     vs: 'Løst på {time} i sudokUI: klarer du å slå det?',
     and: 'og',
     ogImageAltAdvent: 'Bildet bak luke {door} i julekalenderen i sudokUI',
@@ -382,7 +382,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'Calendario de adviento, casilla {door}: se abre el {date} | sudokUI',
     descriptionAdventLocked:
       'La casilla {door} del calendario de adviento se abre el {date}. Un sudoku al día del 1 al 24 de diciembre, más difícil a lo largo del mes.',
-    needing: ' que requiere {list}',
+    onPath: '. Una solución usa {list}',
     vs: 'Resuelto en {time} en sudokUI: ¿puedes superarlo?',
     and: 'y',
     ogImageAltAdvent: 'La imagen tras la casilla {door} del calendario de adviento de sudokUI',
@@ -417,7 +417,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'Adventskalender: Türchen {door} öffnet sich am {date} | sudokUI',
     descriptionAdventLocked:
       'Türchen {door} des sudokUI-Adventskalenders öffnet sich am {date}. Ein Sudoku pro Tag vom 1. bis 24. Dezember, im Lauf des Monats schwieriger.',
-    needing: ', Techniken: {list}',
+    onPath: '. Ein Weg nutzt {list}',
     vs: 'Lösungszeit auf sudokUI: {time}. Schaffst du es schneller?',
     and: 'und',
     ogImageAltAdvent: 'Das Bild hinter Türchen {door} des sudokUI-Adventskalenders',
@@ -433,8 +433,8 @@ export const SHARE: Record<Lang, ShareCopy> = {
     ogTitle: 'Saurez-vous résoudre cette grille de niveau {level} ?',
     ogTitleUnknown: 'Saurez-vous résoudre cette grille ?',
     ogTitleVs: 'Résolue en {time}. Ferez-vous mieux ?',
-    description: '{a} grille de niveau {level}, difficulté HoDoKu {score}{techs}. Jouez gratuitement sur sudokUI, avec des indices expliquant chaque étape.',
-    descriptionNoScore: '{a} grille de niveau {level}{techs}. Jouez gratuitement sur sudokUI, avec des indices expliquant chaque étape.',
+    description: '{a} grille de niveau {level}, difficulté HoDoKu {score}{techs}. Jouez gratuitement sur sudokUI avec des indices pas à pas.',
+    descriptionNoScore: '{a} grille de niveau {level}{techs}. Jouez gratuitement sur sudokUI avec des indices pas à pas.',
     descriptionUnknown: 'Une grille partagée depuis sudokUI{techs}. Jouez gratuitement, avec des indices expliquant chaque étape.',
     titleDaily: 'Grille du jour n° {no} : niveau {level}, difficulté HoDoKu {score} | sudokUI',
     ogTitleDaily: 'Grille du jour sudokUI n° {no}, {date} : saurez-vous la résoudre ?',
@@ -452,7 +452,7 @@ export const SHARE: Record<Lang, ShareCopy> = {
     titleAdventLocked: 'La porte {door} du calendrier de l’Avent s’ouvre le {date} | sudokUI',
     descriptionAdventLocked:
       'La porte {door} du calendrier de l’Avent de sudokUI s’ouvre le {date}. Une grille par jour du 1er au 24 décembre, plus difficile au fil du mois.',
-    needing: ', techniques : {list}',
+    onPath: '. Le solveur utilise {list}',
     vs: 'Résolue en {time} sur sudokUI : ferez-vous mieux ?',
     and: 'et',
     ogImageAltAdvent: 'L’image derrière la porte {door} du calendrier de l’Avent de sudokUI',
@@ -552,7 +552,7 @@ export function shareCopy(p: ShareParams) {
   const level = p.level ? levelName(p.level, p.lang) : '';
   const daily = !!p.daily && !!p.level;
   // a daily names no technique, whatever the address was built with
-  const techs = p.techs?.length && !daily ? fill(c.needing, { list: joinNames(p.techs.map((t) => techName(t, p.lang)), c.and) }) : '';
+  const techs = p.techs?.length && !daily ? fill(c.onPath, { list: joinNames(p.techs.map((t) => techName(t, p.lang)), c.and) }) : '';
   const vars = { a: ARTICLE[p.lang](level), level, score: p.score ?? '', techs, no: p.daily?.no ?? '', date: p.daily?.date ?? '' };
   const title = daily ? fill(c.titleDaily, vars) : p.level ? fill(p.score ? c.title : c.titleNoScore, vars) : c.titleUnknown;
   const description = daily

@@ -26,7 +26,7 @@ test('sudokUI puzzles work offline from the keyboard, with a separate draw at ea
   for (const level of levels) {
     await page.locator('.menu-row button').first().click();
     const folder = page.getByRole('button', { name: 'sudokUI puzzles', exact: true });
-    await expect(folder).toHaveAccessibleDescription('250 puzzles · 50 per level');
+    await expect(folder).toHaveAccessibleDescription(/^250 puzzles\s+50 per level$/);
     await expect(folder).toHaveAttribute('aria-expanded', 'false');
     await folder.press('Enter');
     await expect(folder).toHaveAttribute('aria-expanded', 'true');
@@ -77,7 +77,7 @@ for (const [width, height, lang, heading] of [
     const toggle = page.getByRole('button', { name: heading, exact: true });
     await toggle.click();
     await expect(page.locator('.logo-level')).toHaveCount(5);
-    const sizes = await page.locator('.logo-puzzles button').evaluateAll((buttons) => {
+    const sizes = await page.locator('.logo-toggle, .logo-puzzles button').evaluateAll((buttons) => {
       const dialog = document.querySelector('.new-dialog')!.getBoundingClientRect();
       return buttons.map((b) => {
         const r = b.getBoundingClientRect();

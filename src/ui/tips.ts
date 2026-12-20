@@ -36,16 +36,16 @@ export interface Tip {
 export const TIPS: Tip[] = [
   { text: msg("A hint here draws the technique on your own grid and says why it works"), gold: true },
   { text: msg("Every hint is checked against the true solution before you see it"), gold: true },
-  { text: msg("Hints follow your own pencil marks, so they continue from where you are"), gold: true },
-  { text: msg("Practice makes a puzzle that needs the technique you pick"), gold: true },
+  { text: msg("Hint and Scan use your pencil marks when you tell the app your lists are complete"), gold: true },
+  { text: msg("Practice opens a puzzle where you can use the technique you pick"), gold: true },
   { text: msg("Free, with no ads, no account and no paywall"), gold: true },
   { text: msg("Your games stay on your device: nothing here identifies you"), gold: true },
   { text: msg("sudokUI works offline: load it once and it plays anywhere, even on a flight"), gold: true },
   { text: msg("Every puzzle carries a HoDoKu rating: the higher the number, the harder"), gold: true },
-  { text: msg("sudokUI knows all the techniques human solvers use, from singles to chains"), gold: true },
+  { text: msg("Learn explains techniques from singles to chains"), gold: true },
   { text: msg("sudokUI is open source, and every message gets read: try Send feedback"), gold: true },
   { text: msg("Does a hint look wrong? Tap “Looks wrong?” under it and tell us"), gold: true },
-  { text: msg("Scan lists every technique available right now, not just the easiest"), gold: true },
+  { text: msg("Scan shows one example per technique it finds"), gold: true },
   { text: msg("Learn explains every technique, with a glossary and how the rating works"), gold: true },
   { text: msg("Hint works in three steps: it names the technique, shows it, then applies it") },
   { text: msg("Steps lists a complete solution path and points out its crux") },
@@ -88,7 +88,7 @@ export const TIPS: Tip[] = [
   { text: msg("Finish without anything from the Assist box for an unassisted solve") },
   { text: msg("Hold a placed digit and its pencil marks light up too") },
   { text: msg("Ctrl+A selects the board, and Fill rebuilds every mark"), needs: ['keys'] },
-  { text: msg("Hint reads your centre marks, so your eliminations carry over") }
+  { text: msg("If you only mark Snyder pairs, choose “They are partial notes” when asked") }
 ];
 
 /** what the device and the day offer, for choosing tips */

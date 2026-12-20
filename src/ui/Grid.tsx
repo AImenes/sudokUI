@@ -17,6 +17,7 @@ import { walkFrames, drawnLinks } from '../engine/hintFrames';
 import { tilesIn, pointsOf, SIZES } from '../content/hintGeometry';
 import type { ArrowShape, HintDrawing } from '../content/hintGeometry';
 import { SIZE, M, candX, candY, boardDrawing } from './boardLayout';
+import { HintOutline } from './HintLocator';
 import { pencilLayout, inRows, type CornerStyle, PERIMETER, GRID_SIZE, EDGE_SIZE, LINE_SIZE, LINE_Y, longLineSize, LONG_LINE_Y, KEPT_SIZE, keptSpot, rowSpot, markFrame, keptRingSide, KEPT_RING_DASH_OFFSET } from '../content/pencilLayout';
 import { MARK } from '../content/hintPalette';
 import { frameMarks, isShade } from '../content/hintMarks';
@@ -1838,6 +1839,7 @@ export function Grid({ cursor }: { cursor?: number }) {
           <ChainArrows layer="labels" drawing={drawing!} drawn={drawnSet} frameOf={walking ? (link) => frameOfLink[link] : undefined} />
         )}
 
+        <HintOutline />
       </svg>
       {/* paused, the card covers the board: the status says so, not what a
           cell holds, and says it again when the page is shown (a pause the

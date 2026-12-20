@@ -113,7 +113,7 @@ export function Controls({
     keyTaps.down(d);
     const hold = { digit: d, timer: 0 };
     const g = useGame.getState();
-    if ((g.tempMode ?? g.mode) === 'digit' && g.armedDigit === null && g.selection.length > 0)
+    if (!g.chain && (g.tempMode ?? g.mode) === 'digit' && g.armedDigit === null && g.selection.length > 0)
       hold.timer = window.setTimeout(() => {
         if (keyHold.current !== hold || keyTaps.pressing !== d) return;
         keyTaps.spend();
@@ -144,6 +144,7 @@ export function Controls({
   const toggleAutoCandidates = useGame((s) => s.toggleAutoCandidates);
   const fillCandidates = useGame((s) => s.fillCandidates);
   const convertMarks = useGame((s) => s.convertMarks);
+  const training = useGame(s => !!s.chain);
   const requestHint = useGame((s) => s.requestHint);
   const check = useGame((s) => s.check);
   const [autoOffPrompt, setAutoOffPrompt] = useState(false);
@@ -366,7 +367,12 @@ export function Controls({
     // The first ResizeObserver delivery already has the row's dimensions.
     // Reading scrollWidth here forces layout before App applies the fonts
     // and theme, making a cold start lay out the whole board twice.
-    const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    // Trying the translated labels can briefly add a scrollbar and
+    // resize the layout observed by Assist. Finish this delivery first.
+    let frame = 0;
+    const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); });
+    }) : null;
     if (seen) seen.observe(row);
     else measure();
     let live = true;
@@ -377,6 +383,7 @@ export function Controls({
       live = false;
       fonts?.removeEventListener?.('loadingdone', refit);
       seen?.disconnect();
+      cancelAnimationFrame(frame);
     };
   }, [t.lang]);
   return (
@@ -398,8 +405,7 @@ export function Controls({
             only): a tap adds a cell or takes it out, a drag paints, and the
             board keeps every touch so the drag goes any way (Grid.tsx). It
             is a switch, on or off beside whichever mode is in use, not a
-            fifth mode, and looks it: no box of its own, a line between it
-            and the four, a track with a knob under its word, and never
+            fifth mode, and looks it: no box of its own, a track with a knob under its word, and never
             filled as the mode in use is. On, it wears the board's dashed
             ring. The label is one short word: five places share a phone's
             width. On with cells selected, it says how many, with a ✕ that
@@ -444,7 +450,7 @@ export function Controls({
             aria-pressed={armedDigit === d}
             // a Colour key shows no digit: its name is its colour's
             aria-label={effectiveMode === 'color' ? colourName(t, d - 1) : allPlaced(d) ? t('{d}, all nine placed', { d }) : undefined}
-            title={t(
+            title={training && effectiveMode !== 'color' ? t('Select one cell with the arrow keys, then type one of its candidates.') : t(
               armedDigit === d
                 ? '{d} is armed: tap a cell to enter it. Tap {d} again to put it down, whatever is selected'
                 : armedDigit !== null
@@ -600,7 +606,7 @@ export function Controls({
           </span>
           {/* folded, the box keeps the assist used most */}
           {folded && (
-            <button className="zone-hint" onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
+            <button className="zone-hint" onClick={guarded('Hint', requestHint)} disabled={won || training} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
               <span className="btn-icon" aria-hidden="true" {...controlArt('💡')} />
               <span>{t('Hint')}</span>
             </button>
@@ -627,17 +633,18 @@ export function Controls({
               <span className="btn-icon" aria-hidden="true" {...controlArt('✓')} />
               <span>{t('Check')}</span>
             </button>
-            <button onClick={guarded('Hint', requestHint)} disabled={won} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
+            <button onClick={guarded('Hint', requestHint)} disabled={won || training} title={t('Hint (H): names the technique first, reveals it only if you ask')}>
               <span className="btn-icon" aria-hidden="true" {...controlArt('💡')} />
               <span>{t('Hint')}</span>
             </button>
             {onScan && (
               <button
                 onClick={guarded('Scan', onScan)}
+                disabled={training}
                 title={
-                  won
-                    ? t('List every technique available in this exact position, not just the easiest')
-                    : t('List every technique available in this exact position, not just the easiest. Counts as assistance')
+                  training ? t('Close the chain trainer to use {scan}', { scan: t('Scan') }) : won
+                    ? t('Show one example for each technique found here')
+                    : t('Show one example for each technique found here. Counts as assistance')
                 }
               >
                 <span className="btn-icon" aria-hidden="true" {...controlArt('🔎')} /><span>{t('Scan')}</span>

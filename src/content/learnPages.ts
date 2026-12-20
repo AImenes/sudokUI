@@ -24,7 +24,7 @@ import { GLOSSARY, GLOSSARY_GROUPS } from './glossary';
 import { techStatus, techniquesByFamily } from './categories';
 import { describe } from '../engine/hintFrames';
 import { techSlug, slugify } from './slugs';
-import { linkGlossary } from './glossaryLinks';
+import { linkGlossary, techniqueExclusion } from './glossaryLinks';
 import { readerControl, READER_SCRIPT, READER_STYLE } from './readerTheme';
 import { HODOKU_CREDIT, LANDING_PAGES, LandingPage, RATING_URL } from './landing';
 import { PRIVACY, PRIVACY_URL } from './privacy';
@@ -34,7 +34,7 @@ import { EXAMPLES } from './examples';
 import { boardSvg, legendOf, swatchCss, BOARD_SIZE } from './boardSvg';
 import { earlierLine } from './earlier';
 import type { Piece } from './earlier';
-import { FREQUENCY, byWorth } from './frequency';
+import { byWorth } from './frequency';
 import { ogCard, HOME } from './home';
 import { INTUITION, INTUITION_URL } from './intuition';
 import advent from './advent.json';
@@ -43,9 +43,8 @@ import type { AdventDoor } from './advent';
 import { ADVENT_PAGE, ADVENT_URLS, ADVENT_LOCALE, DOORS_ID, STATUS_ID, adventCardPath, doorScript, doorWords, fillAdvent } from './adventPage';
 import { seasonLine } from './adventLine';
 import { intuitionDiagram, intuitionDiagramUrl, DIAGRAM_IDS } from './intuitionDiagrams';
-import { learnText, LearnText, LandingText, langPrefix, exampleStep, METHOD_URL, creditLine } from './learnLocale';
+import { learnText, LearnText, LandingText, langPrefix, exampleStep, METHOD_URL, creditLine, exampleSource } from './learnLocale';
 import { softHyphens, softHyphensInHtml } from './softHyphens';
-import type { LearnString } from './learnStrings';
 import nb from './locales/nb';
 import es from './locales/es';
 import de from './locales/de';
@@ -65,7 +64,7 @@ import * as namesFr from './locales/names.fr';
 import { pageWords } from '../ratePage/words';
 import type { PageTables } from '../ratePage/words';
 import { msg } from './i18n';
-import { enginesOf, hodokuPrice, HODOKU_KIND } from '../engine/published';
+import { hodokuPrice } from '../engine/published';
 
 export const SITE = 'https://sudokui.app';
 
@@ -546,7 +545,7 @@ p{margin:0 0 14px}
 .lead{font-size:18px;color:var(--muted);line-height:1.55;text-wrap:pretty}
 .badge{display:inline-block;padding:1px 10px;border-radius:20px;font-size:13px;font-weight:700;background:var(--soft);color:var(--ink)}
 tr.pick td:first-child{padding-left:1.2em}
-.cta{display:inline-block;margin:6px 10px 6px 0;padding:11px 18px;border-radius:10px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:650}
+.cta{display:inline-block;margin:6px 10px 6px 0;padding:11px 18px;border-radius:10px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:650;text-align:center;text-wrap:balance}
 .cta.ghost{background:none;border:1px solid var(--line);color:var(--text)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
 .card p:last-child{margin-bottom:0}
@@ -576,7 +575,7 @@ footer a{color:var(--muted)}
 .rate textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
 .rate button{border:none;cursor:pointer;font:inherit;font-weight:600}
 #rate-error{color:var(--muted);min-height:1.6em;margin:0}
-figure{margin:18px 0}
+figure{max-width:520px;margin:18px auto}
 figure img{display:block;width:100%;max-width:520px;height:auto;border-radius:8px}
 figcaption{color:var(--muted);font-size:15px;margin-top:8px}
 .key{display:inline-block;max-width:100%;margin-right:14px;vertical-align:top}
@@ -584,6 +583,8 @@ figcaption{color:var(--muted);font-size:15px;margin-top:8px}
 .earlier{font-size:15px}
 details.earlier{margin:-8px 0 14px}
 details.earlier summary{cursor:pointer;color:var(--accent)}
+details.example-path summary{padding:10px 0;min-height:44px}
+details.example-path[open] p{margin:2px 0 16px;padding-left:14px;border-left:2px solid var(--rule)}
 details.earlier ul{margin:4px 0 0;padding-left:22px}
 h3{font-size:18px;line-height:1.35;margin:26px 0 6px}
 @media (max-width:359.98px){h3{font-size:clamp(17px,5.6vw,18px)}}
@@ -783,7 +784,7 @@ function checkerApp(lang: Lang, url: string, name: string, description: string):
 // No app, scripts or state changes. With the summary above both images,
 // the same square stays under the reader's eye on reveal and on retry.
 const TRIAL_STYLE = `
-.try-step{max-width:520px;margin:18px 0}
+.try-step{max-width:520px;margin:18px auto}
 .try-step>details>summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;list-style:none;cursor:pointer;min-height:44px;font-size:15px;font-weight:600;color:var(--muted)}
 .try-step>details>summary::-webkit-details-marker{display:none}
 .try-step>details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
@@ -836,6 +837,7 @@ ${answer}        </details>
 function workedExample(lt: LearnText, tech: Tech): string {
   const example = EXAMPLES[tech];
   if (!example) return '';
+  const source = exampleSource(example);
   const { text, keys } = inEngineLanguage(lt.lang, () => {
     const step = exampleStep(tech, example);
     return { text: describe(step), keys: legendOf(step, example.values) };
@@ -862,34 +864,25 @@ ${
       </figure>
 ${before}      <p>${esc(text)}</p>
 `;
+  const pathHelp = lt.s("In {settings} → {engine}, select “{all}” and turn on “{unique}”. Open the puzzle below and choose {steps}. Expand grouped singles if needed. Viewing the solution excludes this time from your records.", {
+    settings: appWord(lt.lang, 'Settings'),
+    engine: appWord(lt.lang, 'Engine and Hints'),
+    all: appWord(lt.lang, "All of sudokUI's techniques"),
+    unique: appWord(lt.lang, 'Use uniqueness in hints'),
+    steps: appWord(lt.lang, 'Steps')
+  });
   const trial = TRIALS.includes(tech);
   return `      <h2${trial ? ' id="try-it"' : ''}>${esc(lt.s('Worked example'))}</h2>
-${trial ? trialBoard(lt, tech, answer) : answer}      <p class="meta">${esc(lt.s("Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.", { n: example.stepIndex + 1 }))}${
-        example.credit ? ` ${esc(creditLine(lt, example.credit))}` : ''
+${trial ? trialBoard(lt, tech, answer) : answer}      <p class="meta">${esc(lt.s("Step {n} on sudokUI’s full path with uniqueness enabled. Your Steps list may differ. In the diagram, r2c3 means row 2, column 3.", { n: example.stepIndex + 1 }))}${
+        source ? ` <a href="${esc(source)}">${esc(lt.s('Puzzle source'))}</a>` : example.credit ? ` ${esc(creditLine(lt, example.credit))}` : ''
       }${
         example.afterHarder ? ` ${esc(lt.s('In this puzzle the position comes after steps harder than the technique itself.'))}` : ''
-      } <a href="${app(lt.lang, `#p=${example.puzzle}`)}">${esc(lt.s('Play this puzzle from the start'))}</a>.</p>
+      }</p>
+      <details class="earlier example-path"><summary>${esc(lt.s('How to follow this path'))}</summary><p>${esc(pathHelp)}</p></details>
+      <p class="meta"><a href="${app(lt.lang, `#p=${example.puzzle}`)}">${esc(lt.s('Play this puzzle from the start'))}</a></p>
 `;
 }
 
-
-/**
- * What a technique adds to the HoDoKu rating, in a sentence (the owner, 19
- * December 2026): HoDoKu's price where its rating takes the technique, by
- * the kind it files it under where sudokUI names it apart (a Cell Forcing
- * Chain is its Forcing Chain, 500); for one of sudokUI's own, that HoDoKu's
- * rating does not take it and that its cost is sudokUI's choice
- */
-function ratingLine(lt: LearnText, tech: Tech, name: string, level: string): string {
-  const info = TECHS[tech];
-  const kind = HODOKU_KIND[tech];
-  if (enginesOf(tech) !== 'both') {
-    const own = lt.s("{name} is one of sudokUI's own techniques: HoDoKu's rating does not use it. In sudokUI's engine it costs {score}, a price sudokUI chose. Its class is {level}.", { name, score: info.score, level });
-    return enginesOf(tech) === 'off' ? `${own} ${lt.s('HoDoKu has it too, but leaves it out of its rating by default.')}` : own;
-  }
-  if (kind) return lt.s("HoDoKu counts {name} as its {kind}: each time the solver needs it, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.", { name, kind: lt.techName(kind), score: hodokuPrice(tech)!, level });
-  return lt.s("Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.", { name, score: info.score, level });
-}
 
 function techniquePage(lang: Lang, tech: Tech, prev?: Tech, next?: Tech): Page {
   const lt = TEXT[lang];
@@ -901,45 +894,39 @@ function techniquePage(lang: Lang, tech: Tech, prev?: Tech, next?: Tech): Page {
   const url = techUrl(tech, lang);
   const level = lt.level(info.level);
   const price = hodokuPrice(tech);
-  const score = price ?? info.score;
-  const freq = lt.frequency(tech);
+  const score = lt.num(price ?? info.score);
   const siblings = ALL_TECHS.filter((t) => TECHS[t].category === info.category && t !== tech);
   const title = fitTitle(lt.s('{name}: sudoku technique explained', { name }), lt.s('{name} in sudoku', { name }), name);
   const description = fitDescription(
-    lt.s('{what} Why it works, how to spot it, and a puzzle to practise on.', { what: doc.what }),
+    status ? doc.what : lt.s('{what} Why it works, how to spot it, and a puzzle to practise on.', { what: doc.what }),
     doc.what,
-    lt.s('How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.', {
-      name,
-      level,
-      score
-    })
+    lt.s('Learn the {name} technique in sudoku. See how to spot the pattern and why it works.', { name })
   );
   const kin = lt.kinLine(tech);
 
   const body = `      <h1>${esc(lt.s('{name} in sudoku', { name }))}</h1>
-${kin ? `      <p class="kin">${esc(kin)} · <a href="${at(lang, INTUITION_URL)}">${esc(lt.s('how it fits'))}</a></p>\n` : ''}      <p class="meta"><span class="badge">${esc(level)}</span> · <a href="${price === null ? '#sudokui-score' : at(lang, RATING_URL) + '#scores'}">${price === null ? 'sudokUI · ' : ''}${esc(lt.s('rating cost {score}', { score }))}</a> · <a href="${categoryAnchor(info.category, lang)}">${esc(lt.category(info.category))}</a>${
+${kin ? `      <p class="kin">${esc(kin)} · <a href="${at(lang, INTUITION_URL)}">${esc(lt.s('how it fits'))}</a></p>\n` : ''}      <p class="meta"><span class="badge">${esc(level)}</span> · <a href="${price === null ? '#sudokui-score' : at(lang, RATING_URL) + '#scores'}">${esc(lt.s(price === null ? 'sudokUI catalogue value {score}' : 'HoDoKu score {score}', { score }))}</a> · <a href="${categoryAnchor(info.category, lang)}">${esc(lt.category(info.category))}</a>${
         aka.length ? ` · ${esc(lt.s('also called {list}', { list: aka.join(', ') }))}` : ''
       }</p>
-      <p class="lead">${linked(lt, doc.what)}</p>
+      <p class="lead">${linked(lt, doc.what, techniqueExclusion(tech))}</p>
       <h2>${esc(lt.s('Why it works'))}</h2>
-      <p>${linked(lt, doc.why)}</p>
+      <p>${linked(lt, doc.why, techniqueExclusion(tech))}</p>
       <h2>${esc(lt.s('How to spot it'))}</h2>
-      <p>${linked(lt, doc.spot)}</p>
+      <p>${linked(lt, doc.spot, techniqueExclusion(tech))}</p>
 ${workedExample(lt, tech)}      <div class="card">
         ${
           status
-            ? `<p>${esc(lt.s(status.note as LearnString))}</p>
+            ? `<p>${esc(lt.s(status.note))}</p>
         <p><a class="cta" href="${app(lang, `#learn=${tech}`)}">${esc(lt.s('Open the guide in sudokUI'))}</a></p>`
             : `<p><strong>${esc(lt.s('Practise it on a real puzzle.'))}</strong> ${esc(
-                lt.s('sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.', { name })
+                lt.s('sudokUI opens a puzzle where you can use this technique. By default you start at that move. To play from the beginning, turn off “Jump to the technique” in Settings → Practice. Hints show the pattern and explain the step.')
               )}</p>
-        <p><a class="cta" href="${app(lang, `#practice=${tech}`)}">${esc(lt.s('Practice {name}', { name }))}</a><a class="cta ghost" href="${app(lang, `#learn=${tech}`)}">${esc(lt.s("Open in the app's guide"))}</a></p>`
+        <p><a class="cta" href="${app(lang, `#practice=${tech}`)}">${esc(lt.s('Practise {name}', { name }))}</a><a class="cta ghost" href="${app(lang, `#learn=${tech}`)}">${esc(lt.s("Open in the app's guide"))}</a></p>`
         }
       </div>
-      <h2${price === null ? ' id="sudokui-score"' : ''}>${esc(lt.s(price === null ? "In sudokUI's engine" : "In a puzzle's HoDoKu rating"))}</h2>
-      <p>${esc(ratingLine(lt, tech, name, level))}${
-        freq ? ` ${esc(lt.s('It is needed in {freq} that sudokUI generates.', { freq }))}` : ''
-      } <a href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a>.</p>
+      <h2${price === null ? ' id="sudokui-score"' : ''}>${esc(lt.s(price === null ? 'In sudokUI’s catalogue' : 'On HoDoKu’s rating path'))}</h2>
+      <p>${esc(lt.ratingLine(tech))} <a href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a>.</p>
+      <p>${esc(lt.frequencySummary(tech))}</p>
 ${
   siblings.length
     ? `      <h2>${esc(lt.s('More {family}', { family: lt.lang === 'de' ? lt.category(info.category) : lt.category(info.category).toLowerCase() }))}</h2>
@@ -1015,13 +1002,13 @@ ${techs
       <p><a class="cta" href="${app(lang)}">${esc(lt.s('Play sudokUI'))}</a><a class="cta ghost" href="${at(lang, INTUITION_URL)}">${esc(lt.s('How they fit together'))}</a><a class="cta ghost" href="${glossaryUrl(lang)}">${esc(lt.s('Glossary'))}</a><a class="cta ghost" href="${at(lang, RATING_URL)}">${esc(lt.s('How the HoDoKu rating works'))}</a></p>
 ${seasonLine(lang, 'meta season').map((line) => `      ${line}`).join('\n')}
       <h2 id="worth-learning">${esc(lt.s('Worth learning first'))}</h2>
-      <p>${esc(lt.s('How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.', { sample: lt.num(FREQUENCY.sample) }))}</p>
+      <p>${esc(lt.rankingNote())}</p>
       <ol class="techs">
 ${byWorth(ALL_TECHS)
   .slice(0, 12)
   .map(
     (t) =>
-      `        <li><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a><span>${esc(lt.s('{level}, needed in {freq}', { level: lt.level(TECHS[t].level), freq: lt.frequency(t) ?? '' }))}</span></li>`
+      `        <li><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a><span>${esc(lt.s('{level} · {freq}', { level: lt.level(TECHS[t].level), freq: lt.frequency(t) }))}</span></li>`
   )
   .join('\n')}
       </ol>
@@ -1085,9 +1072,9 @@ ${GLOSSARY.filter((e) => e.group === group)
   .map((e) => {
     const g = lt.glossary(e.id);
     const see = e.see.filter((s) => known.has(s));
-    const aka = [...g.aka, ...(lang !== 'en' && e.term.toLowerCase() !== g.term.toLowerCase() ? [lt.s('In English: {term}', { term: e.term })] : [])];
+    const labels = lt.glossaryLabels(e.id);
     return `        <dt id="${e.id}">${esc(g.term)}${
-      aka.length ? ` <span class="aka">${esc(lt.s('also {list}', { list: aka.join(', ') }))}</span>` : ''
+      labels.length ? ` <span class="aka">· ${esc(labels.join(' · '))}</span>` : ''
     }</dt>
         <dd>${linked(lt, g.definition, e.id)}${
           see.length
@@ -1170,10 +1157,10 @@ function ratingPage(lang: Lang, rateScript: string): Page {
       ([cat, techs]) =>
         `        <tr><th colspan="4">${esc(lt.category(cat))}</th></tr>
 ${techs
-  .map(
-    (t) =>
-      `        <tr><td><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a></td><td>${esc(lt.level(TECHS[t].level))}</td><td class="n">${hodokuPrice(t) ?? '&mdash;'}</td><td>${esc(lt.frequency(t) ?? '')}</td></tr>`
-  )
+  .map((t) => {
+    const price = hodokuPrice(t);
+    return `        <tr><td><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a></td><td>${esc(lt.level(TECHS[t].level))}</td><td class="n">${price === null ? '&mdash;' : esc(lt.num(price))}</td><td>${esc(lt.frequency(t))}</td></tr>`;
+  })
   .join('\n')}`
     )
     .join('\n');
@@ -1197,10 +1184,10 @@ ${bands}
       </table>
       </div>
       <h2 id="scores">${esc(lt.s('Score of every technique'))}</h2>
-      <p>${esc(lt.s("HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.", { sample: lt.num(FREQUENCY.sample) }))}</p>
+      <p>${esc(lt.s('Only steps on HoDoKu’s rating path add to the published score. A dash marks a technique outside its default rating.'))} ${esc(lt.sampleNote())}</p>
       <div class="table-scroll" role="region" aria-label="${esc(lt.s('Score of every technique'))}">
       <table>
-        <tr><th>${esc(lt.s('Technique'))}</th><th>${esc(lt.s('Class'))}</th><th class="n">${esc(lt.s('Score'))}</th><th>${esc(lt.s('Needed in'))}</th></tr>
+        <tr><th>${esc(lt.s('Technique'))}</th><th>${esc(lt.s('Class'))}</th><th class="n">${esc(lt.s('Score'))}</th><th>${esc(lt.s('Used in sample'))}</th></tr>
 ${scores}
       </table>
       </div>
@@ -1315,6 +1302,7 @@ function intuitionPage(lang: Lang): Page {
           .join('\n')}\n      </dl>`
       );
     }
+    if (s.source) out.push(`      <p class="meta"><a href="${esc(s.source.url)}">${esc(lt.s(s.source.label))}</a></p>`);
     if (s.diagram) {
       const { w, h } = svgSize(intuitionDiagram(s.diagram.id, lt.s));
       out.push(`      <figure>

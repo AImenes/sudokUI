@@ -267,8 +267,8 @@ place of the row, on touch screens only, as wide as each mode
 
 - **Off**: its word (Multi, Flervalg, Multi) where the modes' words
   stand, and under it a track with its knob at the left, Settings'
-  switch in small (24 by 12 px, the knob 8). No box of its own, and a
-  thin line in the gap between it and the four modes.
+  switch in small (24 by 12 px, the knob 8). The track distinguishes
+  the switch from the four input modes.
 - **On**: the knob across, the track in the accent, and round the place
   the dashed ring the board wears while Multi is on, so the two are seen
   to go together, in a pattern and not only a colour. Never filled: the

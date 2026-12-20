@@ -329,3 +329,7 @@ export interface Step {
   sets?: ChainSet[];
   description: string;
 }
+
+/** Optional in practice. Continue past a different instance of the same
+ * technique when looking for a player's specific removal. */
+export type AcceptEliminations = (eliminations: CellDigit[]) => boolean;

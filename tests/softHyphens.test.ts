@@ -25,6 +25,7 @@ const shy = (s: string) => s.replace(/\u00AD/g, '~');
 describe('softHyphens', () => {
   it('breaks "vanskelighetsgrad" and the rating explanation’s and Load’s other long words at their syllables, in every form, and nothing else', () => {
     expect(shy(softHyphens('HoDoKu-vanskelighetsgrad'))).toBe('HoDoKu-vanske~lig~hets~grad');
+    expect(shy(softHyphens('Poengsummen og løsningen som bestemmer poengsummen.'))).toBe('Poeng~sum~men og løsningen som bestemmer poeng~sum~men.');
     expect(shy(softHyphens('Vanskelighetsgradene til lukene og vanskelighetsgraden'))).toBe('Vanske~lig~hets~gradene til lukene og vanske~lig~hets~graden');
     expect(shy(softHyphens('med entydighetsteknikker slått av; Entydighetsteknikk'))).toBe('med entydig~hets~teknikker slått av; Entydig~hets~teknikk');
     expect(shy(softHyphens('En mye brukt vurderingsskala, vurderingsskalaen'))).toBe('En mye brukt vurderings~skala, vurderings~skalaen');

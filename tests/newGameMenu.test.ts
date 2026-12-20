@@ -1,14 +1,14 @@
 /**
  * The New game menu (src/ui/Dialogs.tsx, NewGameDialog; the owner,
  * December 2026: "The New menu is not so pretty now. Just a random list.
- * Can this get a natural facelift that is easier to read?"): five parts
+ * Can this get a natural facelift that is easier to read?"): four parts, five in winter
  * under small headings, Today, Pick a level, sudokUI puzzles, Aim for a rating and Your
  * own puzzle, read from top to bottom.
  *
  * Here, the menu as it is drawn: its parts and their order; the season,
  * pinned through the menu on the days it turns (the calendar there from
  * 1 November to 31 December, its doors locked in November, gone on
- * 1 January, when the daily has the row to itself); the two buttons'
+ * 1 January, when the S collection moves beside the daily); the two buttons'
  * drawings, which the day chooses, so a day always looks the same; the
  * levels in one list, Beginner under Easy and Nightmare under Extreme,
  * each level wearing a tag that says whose it is, HoDoKu's or sudokUI's
@@ -59,6 +59,7 @@ const tables = async (lang: 'nb' | 'es') => {
 const plain = (html: string) =>
   html
     .replace(/<[^>]+>/g, ' ')
+    .replace(/\u00ad/g, '')
     .replace(/&amp;/g, '&')
     .replace(/&#x27;/g, "'")
     .replace(/&quot;/g, '"')
@@ -90,14 +91,13 @@ function menu(today: string, { kept = false, secret = false, settings = {} as Re
 function todayOf(html: string) {
   const part = html.slice(html.indexOf('<div class="today-cards'), html.indexOf('</section>'));
   return {
-    alone: /^<div class="today-cards alone">/.test(part),
-    buttons: [...part.matchAll(/<button class="today-card (\w+)">/g)].map((m) => m[1]),
+    buttons: [...part.matchAll(/<button class="today-card (\w+)[^"]*"/g)].map((m) => m[1]),
     dailyArt: /<svg class="today-art daily-art" data-art="(\w+)"/.exec(part)?.[1],
     month: /<text class="art-band"[^>]*>(.*?)<\/text>/.exec(part)?.[1],
     day: /<text class="art-day" x="50"[^>]*>(.*?)<\/text>/.exec(part)?.[1],
     motif: /<svg class="today-art advent-motif" data-art="(\w+)"/.exec(part)?.[1],
     door: /<svg class="today-art advent-door-art" data-door="(\w+)"/.exec(part)?.[1],
-    words: [...part.matchAll(/<span class="today-text"><strong>(.*?)<\/strong><span>(.*?)<\/span><\/span>/g)].map((m) => [plain(m[1]), plain(m[2])])
+    words: [...part.matchAll(/<span class="today-text"><strong[^>]*>(.*?)<\/strong><span[^>]*>(.*?)<\/span><\/span>/gs)].map((m) => [plain(m[1]), plain(m[2])])
   };
 }
 
@@ -149,26 +149,30 @@ describe('the menu’s parts', () => {
 describe('Today, through the season', () => {
   // a card says its name and one short line (the owner, December 2026: "you dont need all the text in the boxes either")
   const DAILY = ['Daily puzzle', 'The same board for everyone today'];
+  const COLLECTION = ['sudokUI puzzles', '250 puzzles 50 per level'];
   const SOON = ['Advent calendar', 'Its doors open on 1 December'];
   const OPEN = ['Advent calendar', 'A door a day until Christmas Eve'];
 
   it.each([
-    // the day before the season: the daily alone, across the row
-    ['2026-10-31', null, { alone: true, buttons: ['daily'], month: 'OCT', day: '31', door: undefined, words: [DAILY] }],
+    // the last day with the S card beside the daily
+    ['2026-10-31', null, { buttons: ['daily', 'collection'], month: 'OCT', day: '31', door: undefined, words: [DAILY, COLLECTION] }],
     // 1 November: the calendar is there, its first door locked, with the day it opens
-    ['2026-11-01', 'soon', { alone: false, buttons: ['daily', 'advent'], month: 'NOV', day: '1', door: 'soon', words: [DAILY, SOON] }],
-    ['2026-11-30', 'soon', { alone: false, buttons: ['daily', 'advent'], month: 'NOV', day: '30', door: 'soon', words: [DAILY, SOON] }],
+    ['2026-11-01', 'soon', { buttons: ['daily', 'advent'], month: 'NOV', day: '1', door: 'soon', words: [DAILY, SOON] }],
+    ['2026-11-30', 'soon', { buttons: ['daily', 'advent'], month: 'NOV', day: '30', door: 'soon', words: [DAILY, SOON] }],
     // 1 December: the doors open, and the button shows the day's
-    ['2026-12-01', 'open', { alone: false, buttons: ['daily', 'advent'], month: 'DEC', day: '1', door: '1', words: [DAILY, OPEN] }],
-    ['2026-12-24', 'open', { alone: false, buttons: ['daily', 'advent'], month: 'DEC', day: '24', door: '24', words: [DAILY, OPEN] }],
+    ['2026-12-01', 'open', { buttons: ['daily', 'advent'], month: 'DEC', day: '1', door: '1', words: [DAILY, OPEN] }],
+    ['2026-12-24', 'open', { buttons: ['daily', 'advent'], month: 'DEC', day: '24', door: '24', words: [DAILY, OPEN] }],
     // after the last door every door stays open to the year's end: no door is the day's
-    ['2026-12-31', 'open', { alone: false, buttons: ['daily', 'advent'], month: 'DEC', day: '31', door: 'all', words: [DAILY, OPEN] }],
-    // 1 January: gone, and the daily has the row to itself again
-    ['2027-01-01', null, { alone: true, buttons: ['daily'], month: 'JAN', day: '1', door: undefined, words: [DAILY] }]
+    ['2026-12-31', 'open', { buttons: ['daily', 'advent'], month: 'DEC', day: '31', door: 'all', words: [DAILY, OPEN] }],
+    // 1 January: the S card returns
+    ['2027-01-01', null, { buttons: ['daily', 'collection'], month: 'JAN', day: '1', door: undefined, words: [DAILY, COLLECTION] }]
   ] as const)('%s', (date, offer, shown) => {
     expect(calendarOffer(date)).toBe(offer);
-    const today = todayOf(menu(date));
-    expect({ alone: today.alone, buttons: today.buttons, month: today.month, day: today.day, door: today.door, words: today.words }).toEqual(shown);
+    const html = menu(date);
+    const today = todayOf(html);
+    expect(html.match(/\blogo-toggle\b/g)).toHaveLength(1);
+    expect(html.indexOf('logo-toggle') < html.indexOf('level-rows')).toBe(!offer);
+    expect({ buttons: today.buttons, month: today.month, day: today.day, door: today.door, words: today.words }).toEqual(shown);
     // the motif is the calendar's alone
     expect(today.motif === undefined).toBe(offer === null);
   });
@@ -296,8 +300,8 @@ describe('Pick a level', () => {
         name: 'Extreme',
         ...HODOKU,
         range: 'no limit',
-        line: 'Expert and long: long chains, colouring and nets',
-        under: [{ level: 'Nightmare', name: 'Nightmare', ...OWN, range: 'above 3000', line: 'The hardest there is: forcing nets and Exocets' }]
+        line: 'Expert and long: forcing chains, forcing nets or a total above 1,800',
+        under: [{ level: 'Nightmare', name: 'Nightmare', ...OWN, range: 'above 3000', line: 'The hardest there is: no specific technique required' }]
       }
     ]);
     // seven rows, seven tags, and no row without one
@@ -312,7 +316,7 @@ describe('Pick a level', () => {
     const read = (html: string, level: string) => plain(new RegExp(`<button class="level-row[^"]*" data-level="${level}">(.*?)</button>`).exec(html)![1].replace(/<span aria-hidden="true">.*?<\/span>/g, ''));
     const en = menu('2026-12-15');
     expect(read(en, 'Easy')).toBe('Easy HoDoKu’s level up to 800 Relaxed: singles only');
-    expect(read(en, 'Nightmare')).toBe('Nightmare sudokUI’s own range above 3000 The hardest there is: forcing nets and Exocets');
+    expect(read(en, 'Nightmare')).toBe('Nightmare sudokUI’s own range above 3000 The hardest there is: no specific technique required');
     await tables('nb');
     const nb = menu('2026-12-15', { settings: { lang: 'nb' } });
     expect(read(nb, 'Hard')).toContain('Vanskelig HoDoKus nivå opptil 1600');

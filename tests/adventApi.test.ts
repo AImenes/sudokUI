@@ -278,6 +278,15 @@ describe('a door’s address in the Worker', () => {
     expect(tags(es, 'og:image')).toEqual([`${SITE}/og/advent/door-12.png`]);
   });
 
+  it('keeps the door number separate from the French ordinal in open and locked previews', () => {
+    const url = new URL(`${SITE}/fr/advent/2026/1`);
+    for (const date of ['2026-11-30', '2026-12-01']) {
+      const copy = shareCopy(shareParamsOf(url, dailies as Daily[], DOORS, date)!);
+      expect(copy.title).toMatch(/porte 1\b/i);
+      expect(copy.description).toContain('1er décembre');
+    }
+  });
+
   it('gives every door of the calendar its own picture, and the calendar’s card until its day', () => {
     for (const lang of ['', '/nb', '/es'] as const) {
       const pictures = new Set<string>();

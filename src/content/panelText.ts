@@ -21,10 +21,10 @@ import { TECHS } from '../engine/ratings';
 import type { Step } from '../engine/steps';
 import { TECH_DOCS } from './techniqueDocs';
 
-/** a name and what follows it: up to the first colon, with no sentence ending before it */
-const NAMED = /^([^:.;!?]{1,60}): (\S[\s\S]*)$/;
-/** the digit a single-digit pattern's name carries, in the three languages */
-const ON_DIGIT = / (?:on|på|en el) (\d)$/;
+/** Only the first label, never punctuation inside the explanation. */
+const NAMED = /^([^:.;!?]{1,60})([:.]) (\S[\s\S]*)$/;
+/** the digit a single-digit pattern's name carries, in the five languages */
+const ON_DIGIT = / (?:on|på|en el|con el|für die|sur le) (\d)$/;
 const CELL = /r\dc\d/g;
 
 /** whether a sentence names the digit d, as a number of its own, outside a cell's name and a house's */
@@ -43,8 +43,11 @@ function namesDigit(text: string, d: number): boolean {
 export function withoutName(text: string, names: readonly string[]): string {
   const m = NAMED.exec(text);
   if (!m) return text;
-  const [, prefix, rest] = m;
+  const [, prefix, separator, rest] = m;
   const on = ON_DIGIT.exec(prefix);
+  // A full sentence is only a label when it names the pattern and digit.
+  // Check below that the explanation still names the digit on its own.
+  if (separator === '.' && !on) return text;
   const said = (on ? prefix.slice(0, on.index) : prefix).toLowerCase();
   const known = names.some((n) => {
     const full = n.toLowerCase();

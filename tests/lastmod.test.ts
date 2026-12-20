@@ -158,6 +158,12 @@ describe('the table of days', () => {
 });
 
 describe('what counts as a page’s content', () => {
+  it('gives each translated home page the same hash with CRLF and LF checkouts', async () => {
+    const lf = template.replace(/\r\n/g, '\n');
+    const windows = lf.replace(/\n/g, '\r\n');
+    expect(await contentHashes(homePages(windows))).toEqual(await contentHashes(homePages(lf)));
+  });
+
   const page = '<!doctype html><html><head><title>X-Wing</title><style>a{color:red}</style><script type="application/ld+json">{"name":"X-Wing"}</script></head><body><p>Two rows.</p><a href="/learn/">Learn</a><script>import("/assets/ratePage-AbC_9-xY.js")</script></body></html>';
   it('is the words, the links and the structured data', async () => {
     const h = await contentHash(page);

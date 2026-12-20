@@ -7,10 +7,9 @@
  *
  * - A placement that is a single in the position is credited directly, and
  *   its step is built for that very cell, so it can be shown as a hint.
- * - Otherwise the solver plays on from the position, cheapest technique
- *   first, until the move becomes a single (or the removal is made); the
- *   hardest technique on that short path is the credit, and the path is
- *   the proof.
+ * - Otherwise the solver follows the supplied search order until the move
+ *   becomes a single or the removal is made. The technique with the
+ *   highest catalogue index on that path gets the credit.
  * - Past the budget, the move is "beyond the catalogue": credited to no
  *   technique.
  */
@@ -63,7 +62,7 @@ export function singleAt(g: Grid, cell: number, digit: number): Step | null {
 const hardest = (steps: Step[]): Tech =>
   steps.reduce((best, s) => (TECHS[s.tech].index > TECHS[best].index ? s.tech : best), steps[0].tech);
 
-/** `order` is the techniques a justification may use, cheapest first (hintOrder in ratings.ts) */
+/** `order` gives the search priority for a justification (hintOrder in ratings.ts). */
 export function justify(g: Grid, move: Move, budget: Budget = DEFAULT_BUDGET, order: Tech[] = SOLVE_ORDER): Justification {
   const none: Justification = { tech: null, steps: [], direct: false };
   if (g.values[move.cell] !== 0) return none;

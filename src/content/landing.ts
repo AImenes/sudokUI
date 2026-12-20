@@ -53,13 +53,13 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: 'How it works',
         paragraphs: [
-          'A new puzzle opens at midnight in your time zone. If you solve it without help, you can send your time. The results show the number of times submitted for unassisted solves. A rounded typical time appears after 10 submissions and updates every 10 more.'
+          'A new puzzle opens at midnight in your time zone. Solve it without help and you can send your time on the puzzle date or up to 7 days later. The summary shows the number of unassisted results submitted. A rounded typical time appears after 10 submissions and updates every 10 more.'
         ]
       },
       {
         heading: 'How hard is it?',
         paragraphs: [
-          'The daily is usually Medium or Hard. Its difficulty level and HoDoKu rating are shown in the top bar, like for any other puzzle.'
+          'The daily is usually Medium or Hard. The top bar shows the level and HoDoKu score by default. To keep both hidden until you finish, turn on “Hide difficulty while playing” in Settings.'
         ]
       },
       {
@@ -81,9 +81,9 @@ export const LANDING_PAGES: LandingPage[] = [
     name: 'Sudoku solver',
     title: 'Sudoku solver that explains every step | sudokUI',
     description:
-      'Enter any sudoku and see it solved step by step: every technique named, drawn on the board and explained. Free, private, works offline.',
+      'Enter a sudoku with exactly one solution. Follow one solution path step by step, with moves explained on the board and brute force as a fallback.',
     h1: 'A sudoku solver that explains every step',
-    lead: 'Enter any sudoku and sudokUI solves it the way a person would: one named technique at a time, drawn on the board and explained in words.',
+    lead: 'Enter a valid sudoku with exactly one solution. sudokUI explains each move on the board. If it finds no logical step under your settings, Steps can place a digit by brute force and continue.',
     sections: [
       {
         heading: 'Enter your puzzle',
@@ -94,25 +94,25 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         heading: 'See the whole solution path',
         paragraphs: [
-          'Steps lists every step of one complete solution, easiest technique first, with the most expensive step marked as the crux. Click any step to set the board to the position just before it.'
+          'Steps shows one complete path. At each position it uses the first move it finds under your settings. It marks the step worth the most sudokUI points as the crux, unless the path consists entirely of singles. Select a step to see the board just before it.'
         ]
       },
       {
         heading: 'Or take one step at a time',
         paragraphs: [
-          'Hint first names the next technique, then shows it on the board with an explanation, then applies it if you want. Scan lists every technique that works in the current position, not only the easiest, and Check flags wrong digits.'
+          'Hint names the technique and can show you the move before you apply it. Scan shows one example for each enabled technique it finds in this position. Check flags wrong digits.'
         ]
       },
       {
-        heading: `${implemented} techniques, machine-verified`,
+        heading: `Explore ${ALL_TECHS.length} techniques`,
         paragraphs: [
-          `The solver knows ${implemented} techniques, from Naked Single to Exocet and Forcing Nets. Every hint is checked against the puzzle’s true solution before it is shown.`
+          `The guide explains ${ALL_TECHS.length} techniques. Practise ${PRACTICE_TECHS.length} of them on real puzzles. Before showing a hint, sudokUI checks its placements and eliminations against the solution.`
         ]
       },
       {
-        heading: 'Private and offline',
+        heading: 'Solving on your device',
         paragraphs: [
-          'Everything runs on your device. There is no account, no advertising and no upload, and the app keeps working without a connection once it has loaded.'
+          'The solver runs on your device without an account or ads. Once loaded, it works offline. By default, when you play online, the app reports game starts and completions without a player ID. You can turn these counts off in Settings.'
         ]
       }
     ],
@@ -170,54 +170,56 @@ export const LANDING_PAGES: LandingPage[] = [
   },
   {
     url: '/how-the-best-solve/',
-    name: 'How the best solve',
-    title: 'How the best sudoku solvers play | sudokUI',
+    name: 'Solving faster',
+    title: 'How to solve sudoku faster | sudokUI',
     description:
-      'Champion sudoku solvers never start with candidates. They scan for singles, mark only certain pairs and add harder techniques in a fixed order. How to train it.',
-    h1: 'How the best sudoku solvers play',
-    lead: 'The fastest solvers write almost nothing down. They scan, mark only what is certain, and reach for notation and harder techniques only when the puzzle forces them to. The order they work in is the order sudokUI teaches.',
+      'Practise solving sudoku faster. Scan for singles, try Snyder notation and learn when to add candidates, with a routine you can use on paper or in sudokUI.',
+    h1: 'How to solve sudoku faster',
+    lead: 'Try scanning the grid before you write down every candidate. Add notes when you need them. Here is a routine you can practise on paper or in sudokUI.',
     sections: [
       {
-        heading: 'Start with nothing written',
+        heading: 'Start with a scan',
         paragraphs: [
-          'A competition solver places the first ten digits before a beginner has finished writing candidates. They take one digit at a time and sweep the grid for it: wherever its rows and columns leave a single free cell in a box, that is a hidden single, and in it goes. Then the next digit. This cross-hatching finds most of an easy puzzle on its own, and it works on paper, on a phone, anywhere.',
-          'A full candidate grid is the opposite of this. It costs minutes to write, it hides the few marks that matter among dozens that do not, and every placement means erasing. The best solvers never start there.',
-          'A placement is not the end of a sweep but the start of a smaller one. Each digit placed changes its row, its column and its box, so the fast solver looks there first: is that digit now a single in a neighbouring box, and did the cell it filled leave a single somewhere in its lines? Only then does the sweep continue with the next digit. A full pass from 1 to 9 that places nothing is the signal that the singles are gone, and not before.'
+          'Pick a digit and find a box where it is missing. Look along each row and column that crosses the box. If the digit already appears there, it cannot go in any cell of the box on that line.',
+          'If just one empty cell in the box remains possible, put the digit there. You found a hidden single by cross-hatching. Try the same digit in the other boxes before you move to the next digit.',
+          'After scanning the boxes for digits 1 to 9, check every row and column for hidden singles. Does a missing digit have only one possible place? Then check each empty cell for a naked single. Does only one digit fit? Whenever you place a digit, recheck its row, column and box, then repeat the sweep.'
         ]
       },
       {
-        heading: 'Mark only pairs: Snyder notation',
+        heading: 'Snyder notation',
         paragraphs: [
-          'When a digit has exactly two places left in a box, and no more, they write it small in the corner of both cells. Nothing else gets a mark. These corner pairs, named after the champion Thomas Snyder who made the habit famous, are the raw material of the next stage: two corner marks in one row of a box are a pointing pair, two digits sharing the same two cells are a hidden pair, and two boxes whose pairs line up are the start of an X-Wing.',
-          'In sudokUI the corner mark mode is built for this: marks are bound to their digit, the pair stays visible when the cell is selected, and hints reason from your marks rather than from a candidate grid you never wrote.'
+          'In Snyder notation, named after Thomas Snyder, you mark a digit in a box only when it has exactly two possible places. Use Corner to mark both cells. If two digits are each confined to the same two cells, they form a hidden pair.',
+          'Suppose the only places for 6 in the middle-left box are r4c1 and r5c1. Both are in column 1, so you can rule out 6 everywhere else in that column. This is pointing.'
         ]
       },
       {
-        heading: 'The order the puzzle asks for',
+        heading: 'A practice order to try',
         paragraphs: [
-          'Singles first, until none remain. Then the box pairs: pointing and claiming, which cost nothing once the corner marks are there. Then naked and hidden pairs and triples in the lines. Only when all of that is exhausted do the best solvers fill in the remaining candidates, and they fill them for the whole grid at once, never cell by cell.',
-          'With candidates in, the search widens: X-Wings, Skyscrapers and kites on one digit, then XY-Wings and W-Wings on bivalue cells, then chains. This is the same order the sudokUI solver follows when it rates a puzzle, which is why the technique guide is sorted that way and why a hint names the easiest technique that works, never a harder one.',
-          'The order is a ladder climbed from the bottom every time, not a sequence walked once. After any success on a higher rung, a pointing pair, a hidden pair, an X-Wing, go straight back to singles: one elimination often frees a single, and that single frees three more. Nobody keeps hunting for X-Wings while a single is available. The solver works the same way, restarting from the easiest technique after every step.'
+          'After singles, look for pointing and claiming. For claiming, check the entire row or column. If every possible place for a missing digit lies in one box, rule it out in the rest of that box. Next, look for naked and hidden pairs and triples. Add full candidate lists as needed.',
+          'Try X-Wing, Skyscraper and 2-String Kite on a single digit, then XY-Wing and W-Wing on bivalue cells, then chains. The guide groups techniques by family. The rater uses HoDoKu’s fixed order and falls back to brute force if needed. Hint and Steps use the first move they find under your settings.',
+          'Check again for singles after each elimination. Removing one candidate can leave a digit with just one possible place, or a cell with just one possible digit.'
         ]
       },
       {
         heading: 'Expert puzzles: candidates, then links',
         paragraphs: [
-          'On the puzzles that expert websites publish, the opening is the same but short: the singles run out early. From there the strongest solvers think in links rather than in named patterns. A digit with two places in a unit is a strong link; a bivalue cell is a strong link between two digits. Chains of strong and weak links prove eliminations, and the named techniques from X-Wing up to the alternating inference chain are all special cases of one chain. Colouring is the same idea with paint instead of arrows.',
-          'Uniqueness patterns are the other expert shortcut: a published puzzle has one solution, so any arrangement that would allow two is forbidden, and the unique rectangle family turns that into eliminations in seconds.'
+          'When singles run out, look for a digit with only two places left in a unit or a cell with only two candidates. In either case exactly one of the two options is true. Try following the consequences of each choice. If both paths rule out the same candidate, you can remove it. Colouring helps you keep track of the two possibilities.',
+          'Use uniqueness deductions only if you know or assume the puzzle has exactly one solution. In a Unique Rectangle, filling all four corners with just the same two digits would let you swap those digits and get another solution. At least one corner must therefore take a different digit.'
         ]
       },
       {
-        heading: 'Speed is recognition',
+        heading: 'Practise one pattern at a time',
         paragraphs: [
-          'The fastest solver at a given difficulty is not the one who writes fastest but the one who sees the pattern first. Champions report seeing an X-Wing the way a reader sees a word, without spelling it out. That comes from repetition on the specific pattern, which is what practice mode is for: pick a technique, get a puzzle that needs it with nothing harder in the way, and meet the pattern as the very next move, again and again.',
-          'Two habits keep the time down. Do not undo good work by filling candidates too early, and do not search for a hard technique while an easy one is still available. The worth sort in the guide shows which techniques repay practice most: the ones that are needed often, weighted by how much they cost.'
+          'Choose a technique in Learn. By default, Practice opens a puzzle at a move where you can use it. To solve from the start, turn off “Jump to the technique” in Settings under Practice.',
+          'To plan your practice, choose “Most worth learning first” in the guide. The ranking uses a sample of puzzles generated by sudokUI. It multiplies each technique’s sudokUI point value by the share of puzzles where the full solver used it at least once.'
         ]
       },
       {
-        heading: 'How to train it here',
+        heading: 'How Hint and Scan read your marks',
         paragraphs: [
-          'New games start with automatic candidates off, as a champion would start; a practice puzzle that jumps straight to its technique is the exception. Use corner marks for Snyder pairs and leave the rest blank. When you are stuck, Scan shows every technique that works in the exact position with your own marks, so you learn what you missed rather than what a candidate grid would have shown. Scan counts as help, like everything else in the Assist box: finish without any of it and the result counts as an unassisted solve.'
+          'New games start with Auto candidates off. Practice turns them on when it skips ahead to the technique.',
+          'Snyder marks are partial. When asked, choose “They are partial notes”. Hint and Scan use the placed digits and any eliminations already applied. A missing mark alone rules nothing out.',
+          'Choose “They are my remaining candidates” only if every marked cell lists all its remaining candidates. Hint and Scan then read each cell’s corner and centre marks together. Both tools count as help.'
         ]
       }
     ],

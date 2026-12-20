@@ -34,7 +34,7 @@ const de: LearnLocale = {
     "LOCKED_TRIPLE": {
       "what": "Drei leere Felder in einem Block, die auch eine Zeile oder Spalte teilen, enthalten zusammen nur die Kandidaten X, Y und Z, auch wenn kein Feld alle drei braucht.",
       "why": "Drei Felder, die einander alle sehen, brauchen drei verschiedene Ziffern, und nur X, Y und Z sind verfügbar, also werden alle drei dort verbraucht. X, Y und Z werden aus allen anderen Feldern des Blocks und dieser Zeile oder Spalte gestrichen.",
-      "spot": "Prüfe die drei Felder, in denen ein Block eine Zeile oder Spalte kreuzt: Alle müssen leer sein und zusammen nur drei verschiedene Kandidaten haben."
+      "spot": "Prüfe die drei Felder, in denen ein Block eine Zeile oder Spalte kreuzt: Alle müssen leer sein und zusammen nur drei verschiedene Ziffern als Kandidaten haben."
     },
     "LOCKED_CANDIDATES_1": {
       "what": "Innerhalb eines Blocks liegen alle Kandidaten einer Ziffer X in derselben Zeile oder derselben Spalte, in zwei oder drei Feldern.",
@@ -119,7 +119,7 @@ const de: LearnLocale = {
     "BUG_PLUS_1": {
       "what": "Alle ungelösten Felder sind bivalent, bis auf eines mit drei Kandidaten, und jeder Kandidat kommt in einer Einheit genau zweimal vor, außer X, das in jeder Einheit dieses Felds dreimal vorkommt.",
       "why": "Ohne X in diesem Feld bestünde das Gitter nur aus bivalenten Feldern mit jedem Kandidaten zweimal pro Einheit, also hätte jede Lösung einen Zwilling, der in jedem Feld den anderen Kandidaten nimmt. Unter der Annahme, dass das Sudoku genau eine Lösung hat, wird X in dieses Feld gesetzt.",
-      "spot": "Wenn alle ungelösten Felder bis auf eines bivalent sind, finde das Feld mit drei Kandidaten: Der Kandidat, der in seiner Zeile dreimal vorkommt, ist X."
+      "spot": "Streiche X dort probeweise und prüfe, ob jedes ungelöste Feld zwei Kandidaten und jede fehlende Ziffer in jeder Zeile, jeder Spalte und jedem Block zwei Plätze hat."
     },
     "SKYSCRAPER": {
       "what": "Zwei Zeilen (oder Spalten) enthalten je ein Conjugate Pair für die Ziffer X; je ein Ende der beiden liegt in derselben Spalte (oder Zeile), und die anderen Enden sehen einander nicht.",
@@ -137,9 +137,9 @@ const de: LearnLocale = {
       "spot": "Skyscraper und 2-String Kite sind Sonderfälle; suche sonst nach Formen, bei denen mindestens eines der Conjugate Pairs in einem Block liegt."
     },
     "EMPTY_RECTANGLE": {
-      "what": "Alle Kandidaten X eines Blocks liegen in einer Zeile und einer Spalte; eine Spalte (oder Zeile) außerhalb des Blocks hat nur zwei Plätze für X, einen davon in dieser Zeile (oder Spalte).",
-      "why": "Einer der zwei Plätze ist X; ist es der in der Zeile des Blocks, liegt das X des Blocks in der Spalte des Blocks. So oder so sieht das Feld außerhalb des Blocks, wo diese Spalte die Zeile des anderen Platzes kreuzt, ein X und verliert es.",
-      "spot": "Suche einen Block, in dem vier Felder, die ein Rechteck bilden, keinen Kandidaten X haben, sodass X nur entlang einer Zeile und einer Spalte übrig bleibt."
+      "what": "Alle Kandidaten X in einem Block liegen in Zeile R oder Spalte C, und eine Spalte außerhalb enthält ein Conjugate Pair für X mit einem Ende in R.",
+      "why": "Setzt das Paar X in R, muss X im Block in C stehen. Andernfalls steht X am anderen Ende des Paars, also streichst du X in beiden Fällen dort, wo die Zeile dieses anderen Endes außerhalb des Blocks auf C trifft.",
+      "spot": "Suche X auf beiden Armen des Kreuzes und vertausche bei einem Conjugate Pair in einer Zeile durchgehend Zeilen und Spalten."
     },
     "W_WING": {
       "what": "Zwei bivalente Felder, beide mit den Kandidaten X und Z, sehen einander nicht; ein Conjugate Pair für X hat ein Ende, das das erste sieht, und eines, das das zweite sieht.",
@@ -159,7 +159,7 @@ const de: LearnLocale = {
     "WXYZ_WING": {
       "what": "Drei Felder einer Einheit haben zusammen genau die Kandidaten W, X, Y und Z; ein viertes, bivalentes Feld mit X und Z sieht jedes von ihnen, das X enthält.",
       "why": "Ist das bivalente Feld X, verlieren die drei Felder X und müssen sich W, Y und Z teilen, also ist eines von ihnen Z; andernfalls ist das bivalente Feld Z. Z wird aus jedem anderen Feld gestrichen, das alle Musterfelder mit dem Kandidaten Z sieht.",
-      "spot": "Suche drei Felder einer Einheit mit zusammen vier Kandidaten und dann ein viertes, bivalentes Feld in der Nähe aus zwei dieser Ziffern."
+      "spot": "Suche drei Felder einer Einheit mit zusammen vier verschiedenen Ziffern als Kandidaten und dann ein viertes, bivalentes Feld in der Nähe aus zwei dieser Ziffern."
     },
     "UNIQUENESS_1": {
       "what": "Vier Felder, die ein Rechteck in genau zwei Blöcken bilden; drei davon haben nur X und Y, das vierte hat X, Y und mindestens einen weiteren Kandidaten.",
@@ -169,7 +169,7 @@ const de: LearnLocale = {
     "UNIQUENESS_2": {
       "what": "Ein Rechteck in genau zwei Blöcken, bei dem zwei Ecken nur X und Y haben und die anderen zwei jeweils genau X, Y und Z.",
       "why": "Wäre keine der beiden Ecken Z, hätte das Rechteck nur X und Y, und durch Vertauschen ergäbe sich eine zweite Lösung. Unter der Annahme, dass das Sudoku genau eine Lösung hat, ist mindestens eine davon Z, also wird Z aus jedem anderen Feld gestrichen, das beide sieht.",
-      "spot": "Finde zwei bivalente Felder mit demselben Paar auf einem Rechteck und prüfe, ob beide übrigen Ecken denselben einzelnen Zusatzkandidaten haben."
+      "spot": "Suche genau zwei Ecken mit demselben einzigen Zusatzkandidaten, auch wenn sie sich diagonal gegenüberliegen, was HoDoKu als Typ 5 bezeichnet."
     },
     "UNIQUENESS_3": {
       "what": "Ein Rechteck in genau zwei Blöcken: Zwei Ecken haben nur X und Y, die anderen teilen eine Einheit, und ihre Zusatzkandidaten ergeben mit den Kandidaten von K anderen Feldern dort zusammen K+1 Ziffern.",
@@ -184,7 +184,7 @@ const de: LearnLocale = {
     "UNIQUENESS_5": {
       "what": "Ein Rechteck in genau zwei Blöcken, bei dem eine Ecke nur X und Y hat und die anderen drei jeweils genau X, Y und Z.",
       "why": "Wäre keine der drei Z, hätte das Rechteck nur X und Y, und durch Vertauschen ergäbe sich eine zweite Lösung. Unter der Annahme, dass das Sudoku genau eine Lösung hat, ist mindestens eine davon Z, also wird Z aus anderen Feldern gestrichen, die alle drei sehen.",
-      "spot": "Geh von einem bivalenten Feld aus und suche ein Rechteck, dessen andere drei Ecken jeweils dasselbe Paar plus einen gemeinsamen Zusatzkandidaten zeigen."
+      "spot": "Suche drei Ecken mit demselben einzigen Zusatzkandidaten. Den Fall mit zwei diagonal gegenüberliegenden Ecken mit diesem Zusatzkandidaten nennt sudokUI Typ 2."
     },
     "UNIQUENESS_6": {
       "what": "Ein Rechteck in genau zwei Blöcken: Zwei gegenüberliegende Ecken haben nur X und Y, die anderen auch Zusatzkandidaten, und seine zwei Zeilen oder zwei Spalten haben kein weiteres X.",
@@ -194,7 +194,7 @@ const de: LearnLocale = {
     "HIDDEN_RECTANGLE": {
       "what": "Ein Rechteck in genau zwei Blöcken mit X und Y in jeder Ecke, wobei eine Ecke nichts anderes hat und X in Zeile und Spalte der gegenüberliegenden Ecke auf Ecken des Rechtecks beschränkt ist.",
       "why": "Wäre die gegenüberliegende Ecke Y, müsste X in die zwei benachbarten Ecken und Y in das bivalente Feld, und X und Y ließen sich zu einer zweiten Lösung vertauschen. Unter der Annahme, dass das Sudoku genau eine Lösung hat, wird Y aus der gegenüberliegenden Ecke gestrichen.",
-      "spot": "Prüfe von einem bivalenten Feld aus die gegenüberliegende Ecke: Eine der beiden Ziffern muss sowohl in der Zeile als auch in der Spalte dieser Ecke ein Conjugate Pair bilden."
+      "spot": "Beginne an einer bivalenten Ecke und suche zwei Conjugate Pairs für dieselbe Ziffer, die an der diagonal gegenüberliegenden Ecke zusammentreffen."
     },
     "AVOIDABLE_RECTANGLE_1": {
       "what": "Ein Rechteck in genau zwei Blöcken mit drei gelösten Ecken, von denen keine eine Vorgabe ist: Die zwei, die die ungelöste Ecke sehen, sind beide Y, und die ihr gegenüberliegende ist X.",
@@ -208,8 +208,8 @@ const de: LearnLocale = {
     },
     "EXTENDED_RECTANGLE": {
       "what": "Sechs ungelöste Felder, wo zwei Zeilen drei Spalten kreuzen oder zwei Spalten drei Zeilen, in genau drei Blöcken, mit drei Ziffern plus entweder Zusatzkandidaten in einem Feld oder einer weiteren Ziffer.",
-      "why": "Ohne Zusatzkandidaten könnten die zwei Felder jedes Blocks ihre Werte tauschen, was eine zweite Lösung ergäbe. Unter der Annahme, dass das Sudoku genau eine Lösung hat, verliert das Feld mit Zusatzkandidaten die drei Ziffern, oder die zusätzliche Ziffer wird aus Feldern außerhalb gestrichen, die jedes Musterfeld mit dieser Ziffer sehen.",
-      "spot": "Suche drei Ziffern, die in zwei Zeilen oder Spalten wiederkehren, die durch dieselben drei Blöcke laufen, mit einem Paar Felder pro Block."
+      "why": "Ohne Zusatzkandidaten ergäbe das gleichzeitige Vertauschen aller drei Paare eine zweite Lösung, da jede Einheit ihre Ziffern behält. Bei eindeutiger Lösung streichst du das Trio aus dem einzigen Feld mit Zusatzkandidaten oder die gemeinsame Zusatzziffer aus allen äußeren Feldern, die sämtliche möglichen Stellen für diese Ziffer im Muster sehen.",
+      "spot": "Prüfe bei der Variante mit zwei Zeilen, ob beim Tausch die drei Ziffern jeder Zeile und die Paare der gewählten Spalten und Blöcke erhalten bleiben."
     },
     "FINNED_X_WING": {
       "what": "Zwei Zeilen (oder Spalten) haben den Kandidaten X an allen vier Ecken eines Rechtecks, und ihre einzigen anderen Kandidaten für X, die Flossen, liegen alle im Block einer Ecke.",
@@ -242,8 +242,8 @@ const de: LearnLocale = {
       "spot": "Finde vier Zeilen, die in vier Spalten passen, wobei eine Zeile nur einen Kandidaten hat, der keine Flosse ist, und ihre zusätzlichen in einem Block liegen, den eine andere Spalte kreuzt."
     },
     "SUE_DE_COQ": {
-      "what": "Zwei oder drei Felder eines Blocks in einer Zeile oder Spalte haben zwei Kandidaten mehr als Felder; zwei bivalente Felder, je eines an anderer Stelle in jeder der beiden Einheiten, teilen sich vier dieser Kandidaten.",
-      "why": "Mit gleich vielen Feldern wie Kandidaten setzt das Muster jeden Kandidaten einmal. Die Kandidaten des bivalenten Felds im Block werden aus dem Rest des Blocks gestrichen, die des anderen bivalenten Felds aus dem Rest der Zeile oder Spalte und jeder übrige Kandidat aus beiden.",
+      "what": "Zwei oder drei Felder im Schnitt von Block und Linie haben zusammen zwei verschiedene Kandidatenziffern mehr als Felder, darunter zwei disjunkte Paare in zwei bivalenten Feldern außerhalb, je eines pro Einheit.",
+      "why": "Die Felder im Schnitt sehen einander und beide äußeren Felder, deren Paare keine Ziffer gemeinsam haben, sodass jede Ziffer genau einmal vorkommt. Streiche jedes Paar aus dem Rest seiner Einheit und eine etwaige fünfte Ziffer aus dem Rest beider Einheiten.",
       "spot": "Suche Felder mit vielen Kandidaten, wo ein Block eine Zeile oder Spalte trifft; bivalente Felder oder größere Gruppen an anderer Stelle in jeder Einheit können die Zählung vervollständigen."
     },
     "SIMPLE_COLORS": {
@@ -273,7 +273,7 @@ const de: LearnLocale = {
     },
     "GROUPED_X_CYCLES": {
       "what": "Eine X-Cycle-Schleife, in der eine Gruppe aus zwei oder drei Kandidaten X in einem Block und einer Zeile oder Spalte wie ein Feld wirkt, wahr, wenn irgendein Mitglied X ist.",
-      "why": "Eine Gruppe zu sehen heißt, jedes Mitglied zu sehen. Eine durchgehend abwechselnde Schleife streicht X aus Feldern außerhalb, die beide Enden eines Weak Links sehen; ein Ende zwischen zwei Strong Links ist wahr, sodass Felder, die es sehen, X verlieren, und eines zwischen zwei Weak Links verliert X.",
+      "why": "Bei durchgehendem Wechsel streichst du X aus allen Feldern außerhalb, die sämtliche Felder an beiden Enden eines Weak Links sehen. Wo zwei Strong Links zusammentreffen, steht X in einem der Felder des Knotens. Wo zwei Weak Links zusammentreffen, streichst du X aus allen Feldern des Knotens.",
       "spot": "Suche eine Einheit, deren Kandidaten X alle in einer Gruppe plus einem weiteren Feld oder einer weiteren Gruppe liegen: Diese zwei Enden sind durch einen Strong Link verbunden."
     },
     "XY_CHAIN": {
@@ -282,23 +282,23 @@ const de: LearnLocale = {
       "spot": "Beginne bei einem bivalenten Feld, nimm an, es sei nicht Z, folge den erzwungenen Ziffern durch bivalente Felder und hör auf, wenn eines Z wird."
     },
     "TWINNED_XY_CHAIN": {
-      "what": "Sechs Felder, wo zwei Zeilen drei Spalten kreuzen oder umgekehrt, die zusammen genau sechs verschiedene Ziffern als Kandidaten haben, wobei die Musterfelder jeder Ziffer einander alle sehen.",
+      "what": "Sechs bivalente Felder am Schnitt von zwei Zeilen mit drei Spalten oder umgekehrt haben zusammen sechs verschiedene Kandidatenziffern, und für jede Ziffer sehen alle Musterfelder mit dieser Ziffer einander.",
       "why": "Jede Ziffer kann höchstens ein Musterfeld füllen, doch sechs Felder brauchen sechs Ziffern, also wird jede Ziffer genau einmal verwendet. Jede der sechs Ziffern, X, wird aus jedem Feld außerhalb des Musters gestrichen, das alle Musterfelder mit X sieht.",
       "spot": "Finde drei bivalente Felder in einer Zeile oder Spalte, die eine Ziffer teilen, und prüfe dann eine parallele Zeile oder Spalte auf die anderen drei Felder."
     },
     "NICE_LOOP": {
       "what": "Eine Schleife aus Kandidaten, deren Links zwischen stark und schwach abwechseln, entweder lückenlos rundherum oder überall außer an einem Kandidaten, wo zwei Strong Links oder zwei Weak Links aufeinandertreffen.",
-      "why": "Bei lückenlosem Wechsel ist ein Ende jedes Weak Links wahr: Teilen beide Enden ein Feld, fallen dessen andere Kandidaten weg, sonst verschwindet ihre Ziffer aus Feldern, die beide sehen. Ein Kandidat, an dem zwei Strong Links zusammentreffen, wird gesetzt, einer an zwei Weak Links gestrichen.",
+      "why": "Bei durchgehendem Wechsel ist genau ein Ende jedes Weak Links wahr, sodass alle Kandidaten entfallen, die mit beiden Enden unvereinbar sind. Setze den Kandidaten, an dem zwei Strong Links zusammentreffen. Streiche den Kandidaten, an dem zwei Weak Links zusammentreffen.",
       "spot": "Folge abwechselnden Links von einem bivalenten Feld oder Conjugate Pair aus und achte darauf, ob die Kette zurückkehrt und sich mit ihrem Startkandidaten verbindet."
     },
     "GROUPED_NICE_LOOP": {
       "what": "Eine Nice Loop mit mindestens einem Gruppenknoten: zwei oder drei Felder mit dem Kandidaten X in einem Block und einer Zeile oder Spalte, wahr, wenn eines davon X wird.",
-      "why": "Bei lückenlosem Wechsel ist ein Ende jedes Weak Links wahr, was jeden Kandidaten streicht, der mit beiden Enden durch einen Weak Link verbunden ist. Ein Knoten, an dem zwei Strong Links zusammentreffen, ist wahr: Ein Kandidat wird gesetzt, eine Gruppe streicht X aus Feldern außerhalb, die alle ihre Felder sehen.",
+      "why": "Bei durchgehendem Wechsel streichst du Kandidaten, die mit beiden Enden eines Weak Links unvereinbar sind. Wo zwei Strong Links zusammentreffen, ist der Knoten wahr, auch wenn das genaue Feld in der Gruppe offenbleibt. Wo zwei Weak Links zusammentreffen, streichst du den Kandidaten aus jedem Feld des Knotens.",
       "spot": "Wo die einzigen Plätze für X in einer Einheit eine Gruppe plus ein weiteres Feld oder eine weitere Gruppe sind, nutze diesen Strong Link, um eine Schleife zu verlängern."
     },
     "ALS_XZ": {
       "what": "Zwei ALS (fast gesperrte Mengen), jedes innerhalb einer Einheit und ohne gemeinsames Feld, enthalten beide zwei Ziffern X und Z, und jedes X im einen sieht jedes X im anderen.",
-      "why": "X kann nicht in beiden Mengen gesetzt werden, also bleibt mindestens eine Menge mit gleich vielen Kandidaten wie Feldern übrig und muss Z enthalten. Darum wird Z aus jedem Feld außerhalb beider Mengen gestrichen, das jedes Z in beiden Mengen sieht.",
+      "why": "X kann nicht in beiden Mengen gesetzt werden, also bleibt mindestens eine Menge mit gleich vielen verschiedenen Ziffern wie Feldern übrig und muss Z enthalten. Darum wird Z aus jedem Feld außerhalb beider Mengen gestrichen, das jedes Z in beiden Mengen sieht.",
       "spot": "Beginne mit kleinen Mengen wie bivalenten Feldern, finde zwei, die zwei Ziffern teilen, und prüfe dann, ob die Felder einer Ziffer einander alle sehen."
     },
     "ALS_XY_WING": {
@@ -322,9 +322,9 @@ const de: LearnLocale = {
       "spot": "Bleibt eine Kette an einer Einheit mit drei Plätzen für X stecken, prüfe, ob zwei davon eine Gruppe bilden, die wieder einen Strong Link ergibt."
     },
     "AIC_ALS": {
-      "what": "Eine Alternating Inference Chain, die ein ALS als Strong Link zwischen zwei seiner Ziffern nutzt: Ist X nirgends im ALS, muss Y irgendwo darin sein.",
-      "why": "Ohne X hat das ALS N Kandidaten für N Felder, also werden alle gesetzt, Y eingeschlossen. Mindestens ein Ende ist wahr, was Kandidaten streicht, die mit beiden durch einen Weak Link verbunden sind: Eine Ziffer des ALS hat einen Weak Link zu derselben Ziffer in Feldern außerhalb, die jedes ALS-Feld mit dieser Ziffer sehen.",
-      "spot": "Ein bivalentes Feld liefert schon einen Strong Link, also sieh dir als Nächstes zwei Felder einer Einheit an, die zusammen drei Kandidaten haben."
+      "what": "Eine Alternating Inference Chain kann einen Strong Link zwischen zwei Ziffern eines ALS nutzen, weil Y vorkommen muss, wenn X fehlt.",
+      "why": "Ohne X hat das ALS N verschiedene Ziffern für N Felder, also werden alle gesetzt, Y eingeschlossen. Mindestens ein Ende ist wahr, was Kandidaten streicht, die mit beiden durch einen Weak Link verbunden sind: Eine Ziffer des ALS hat einen Weak Link zu derselben Ziffer in Feldern außerhalb, die jedes ALS-Feld mit dieser Ziffer sehen.",
+      "spot": "Betrachte zwei Felder derselben Einheit mit den Kandidaten {1,2} und {2,3}, in denen mindestens eine der Ziffern 1 und 3 vorkommen muss und beide zugleich möglich sind."
     },
     "DEATH_BLOSSOM": {
       "what": "Jeder Kandidat eines Stielfelds hat ein eigenes Blütenblatt, ein ALS (fast gesperrte Menge), das diesen Kandidaten nur in Feldern hat, die den Stiel sehen; jedes Blütenblatt enthält Z, das dem Stiel fehlt.",
@@ -372,9 +372,9 @@ const de: LearnLocale = {
       "spot": "Wähle zwei Felder derselben Einheit mit wenigen Kandidaten und suche dann bivalente Felder oder kleine ALS, die von beiden gesehen werden."
     },
     "EXOCET": {
-      "what": "Entlang einer Zeile oder Spalte haben zwei Basisfelder in einem Block zusammen drei oder vier Kandidaten; ihre anderen zwei Blöcke haben je ein Zielfeld, das weder die Basis noch das andere Zielfeld sieht.",
-      "why": "Wenn jede Basisziffer, sobald sie in ein Basisfeld gesetzt ist, auch in ein Zielfeld gezwungen wird, enthalten die Zielfelder die zwei Ziffern der Basis. Zielfelder verlieren jeden Kandidaten, der keine Basisziffer ist, und Basisziffern, die in beiden Zielfeldern fehlen, verschwinden aus beiden Basisfeldern.",
-      "spot": "Geh von zwei Feldern in einem Block und einer Zeile oder Spalte mit drei oder vier Kandidaten aus und verfolge dann jede Ziffer einzeln von der Basis zu den Zielfeldern."
+      "what": "Zwei Felder im selben Block und auf derselben Linie bilden eine mögliche Exocet-Basis, wenn sie zusammen drei oder vier verschiedene Kandidaten haben.",
+      "why": "Prüfe für jede Basisziffer, ob jedes Template, das sie in eines der Basisfelder setzt, sie auch in ein Zielfeld setzt. Dann enthalten die Zielfelder dieselben zwei Ziffern wie die Basis, also streiche dort alle anderen Kandidaten und aus der Basis jede Ziffer, die in beiden Zielfeldern fehlt.",
+      "spot": "Wähle in jedem der beiden anderen Blöcke desselben Schachts ein Zielfeld, je eines auf jeder der beiden übrigen Linien."
     },
     "DOUBLE_EXOCET": {
       "what": "Zwei gültige Exocets, deren Basispaare in verschiedenen Blöcken derselben Zeile oder Spalte liegen, wobei jedes Paar in seinen zwei Feldern zusammen dieselben vier Kandidaten hat.",
@@ -771,7 +771,7 @@ const de: LearnLocale = {
     },
     "Uniqueness": {
       "label": categoryLabels["Uniqueness"],
-      "note": "Muster, die dem Sudoku zwei Lösungen geben würden und deshalb in einem Sudoku mit genau einer Lösung nicht vorkommen können. Manche Spieler lassen sie beiseite, weil sie darauf bauen, dass das Sudoku nur eine Lösung hat; eine Einstellung nimmt sie aus den Hinweisen heraus."
+      "note": "Nutze diese Techniken nur, wenn du weißt oder annimmst, dass das Sudoku genau eine Lösung hat. Sie schließen Muster aus, die mindestens zwei Lösungen zuließen. Für Hinweise kannst du sie in den Einstellungen abschalten."
     },
     "Chains and Loops": {
       "label": categoryLabels["Chains and Loops"],
@@ -791,7 +791,7 @@ const de: LearnLocale = {
     },
     "Last Resort": {
       "label": categoryLabels["Last Resort"],
-      "note": "Methoden durch Ausprobieren, für Positionen, in denen kein Muster mehr zu finden ist."
+      "note": "Dazu gehören seltene Muster, das Prüfen möglicher Platzierungen und die abschließende Suche nach einer Lösung."
     }
   },
   "levels": levels,
@@ -801,7 +801,7 @@ const de: LearnLocale = {
     "Medium": "Notizen helfen",
     "Hard": "Ein Trick oder mehrere",
     "Unfair": "Für Experten",
-    "Extreme": "Für Experten, und lang",
+    "Extreme": "Für Profis",
     "Nightmare": "Das Schwerste, was es gibt"
   },
   "bandNotes": {
@@ -810,23 +810,23 @@ const de: LearnLocale = {
     "Medium": "Locked Candidates und Untermengen",
     "Hard": "Fische, Wings, Kites und Unique Rectangles",
     "Unfair": "Ketten, ALS und Fische mit Flossen",
-    "Extreme": "lange Ketten, Färben und Netze",
-    "Nightmare": "Forcing Nets und Exocets"
+    "Extreme": "Forcing Chains, Forcing Nets oder über 1.800 Punkte",
+    "Nightmare": "keine bestimmte Technik erforderlich"
   },
   "rating": {
     "summary": "sudokUI addiert die Punkte für jeden Schritt der HoDoKu-Lösung. Die Punktzahl und die schwierigste Technik bestimmen die Stufe. Deine Hinweise können einem anderen Lösungsweg folgen.",
     "points": [
       {
-        "title": "Die leichteste Technik zuerst",
-        "text": "Die Techniken werden in der festen Reihenfolge von HoDoKu probiert, von den Singles bis zu den Forcing Nets, und die erste, die funktioniert, wird angewendet. Die Bewertung misst daher einen Weg aus den leichtesten verfügbaren Schritten, nicht den raffiniertesten."
+        "title": "Die Suchreihenfolge von HoDoKu",
+        "text": "Für die Bewertung prüft sudokUI die Techniken in der festen Reihenfolge von HoDoKu und wendet die erste passende an. Ein anderer Schritt könnte weniger Punkte kosten. Greift keine logische Technik, kommt Brute Force zum Einsatz."
       },
       {
         "title": "HoDoKus eigene Zahl",
         "text": "sudokUI bewertet mit dem Löser von HoDoKu 2.2. Ein Nackter Single kostet 4 Punkte, ein X-Wing 140 und ein Forcing Net 700. Bei allen 12.472 von sudokUI für den Test erzeugten Sudokus stimmten Stufe, genaue Punktzahl und jeder Lösungsschritt mit HoDoKu überein."
       },
       {
-        "title": "Nicht der Weg deiner Hinweise",
-        "text": "Standardmäßig nutzen Hinweise und Schritte zuerst die Techniken von HoDoKu und greifen nur dort, wo diese nichts finden, zu den Techniken, die der eigene Löser von sudokUI kennt und HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair und 3D Medusa. In den Einstellungen können sie stattdessen alle Techniken von sudokUI nutzen, wie es Üben und Analyse immer tun. Wo eine Technik an mehreren Stellen greift, kann ein Hinweis auch eine andere Stelle wählen als HoDoKu, deshalb ergeben die Schritte, die du siehst, nicht immer die Bewertung. Mit ausgeschalteter Eindeutigkeit in den Einstellungen meiden deine Hinweise die Eindeutigkeitstechniken; die Bewertung bleibt die von HoDoKu, für alle gleich."
+        "title": "Wie Hinweis und Schritte einen Zug auswählen",
+        "text": "Standardmäßig prüfen Hinweis und Schritte zuerst die Techniken von HoDoKu. Passt keine davon, prüfen sie die weiteren Techniken von sudokUI. Sie können dasselbe Muster an einer anderen Stelle finden. Deshalb kann dein Lösungsweg von dem der Bewertung abweichen. In den Einstellungen kannst du die vollständige Suchreihenfolge von sudokUI wählen, die Übung und Analyse bereits verwenden. Schaltest du die Eindeutigkeit aus, überspringen Hinweis und Schritte alle Techniken, die sie voraussetzen. Die Bewertung bleibt gleich."
       },
       {
         "title": "Später eine eigene Bewertung",
@@ -847,53 +847,55 @@ const de: LearnLocale = {
     ]
   },
   "method": {
-    "name": "So lösen die Besten",
-    "title": "Sudoku lösen wie die Besten | sudokUI",
-    "description": "Sudoku-Meister beginnen nie mit Kandidaten: Sie suchen Singles, notieren nur sichere Paare und nehmen schwerere Strategien der Reihe nach dazu. So übst du das.",
-    "h1": "Wie die besten Sudoku-Spieler vorgehen",
-    "lead": "Die schnellsten Spieler schreiben fast nichts auf. Sie suchen mit den Augen, notieren nur, was sicher ist, und greifen erst dann zu Notizen und schwereren Techniken, wenn das Sudoku sie dazu zwingt. Die Reihenfolge, in der sie arbeiten, ist die Reihenfolge, die sudokUI lehrt.",
+    "name": "Schneller lösen",
+    "title": "Sudoku schneller lösen | sudokUI",
+    "description": "Übe, Sudoku schneller zu lösen. Suche nach Singles, probiere die Snyder-Notation aus und lerne, wann sich Kandidatennotizen lohnen. Auf Papier oder in sudokUI.",
+    "h1": "So löst du Sudoku schneller",
+    "lead": "Verschaffe dir einen Überblick, bevor du alle Kandidaten einträgst. Mach dir Notizen, wenn sie dir helfen. Diesen Ablauf kannst du auf Papier oder in sudokUI üben.",
     "sections": [
       {
-        "heading": "Fang an, ohne etwas zu schreiben",
+        "heading": "Suche das Spielfeld ab",
         "paragraphs": [
-          "Ein Turnierspieler setzt die ersten zehn Ziffern, bevor ein Anfänger mit dem Eintragen der Kandidaten fertig ist. Er nimmt sich eine Ziffer nach der anderen vor und sucht das Spielfeld nach ihr ab: Wo immer die Zeilen und Spalten, in denen sie schon steht, in einem Block nur ein freies Feld übrig lassen, ist das ein Versteckter Single, und dort kommt sie hin. Dann die nächste Ziffer. Dieses Absuchen über Kreuz findet den Großteil eines leichten Sudokus ganz allein, und es funktioniert auf Papier, auf dem Handy, überall.",
-          "Ein Spielfeld voller Kandidaten ist das Gegenteil davon. Es kostet Minuten, sie alle einzutragen, es versteckt die wenigen Notizen, die zählen, zwischen Dutzenden, die nicht zählen, und jede Platzierung bedeutet Radieren. Die besten Spieler fangen nie dort an.",
-          "Eine Platzierung ist nicht das Ende einer Suche, sondern der Anfang einer kleineren. Jede gesetzte Ziffer verändert ihre Zeile, ihre Spalte und ihren Block, also schaut der schnelle Spieler zuerst dort: Ist diese Ziffer jetzt ein Single in einem Nachbarblock, und hat das gefüllte Feld irgendwo in seinen Linien einen Single hinterlassen? Erst dann geht die Suche mit der nächsten Ziffer weiter. Erst ein ganzer Durchgang von 1 bis 9, der nichts setzt, zeigt an, dass die Singles aufgebraucht sind."
+          "Wähle eine Ziffer und einen Block, in dem sie fehlt. Prüfe jede Zeile und Spalte, die durch den Block verläuft. Steht die Ziffer dort schon, kannst du alle Felder des Blocks in dieser Zeile oder Spalte ausschließen.",
+          "Bleibt im Block nur ein mögliches Feld, trage die Ziffer dort ein. Damit hast du durch Absuchen über Kreuz einen Versteckten Single gefunden. Suche in den anderen Blöcken weiter, bevor du zur nächsten Ziffer wechselst.",
+          "Wenn du die Blöcke nach den Ziffern 1 bis 9 abgesucht hast, suche in jeder Zeile und Spalte nach versteckten Singles. Hat eine fehlende Ziffer nur einen möglichen Platz? Prüfe dann jedes leere Feld auf einen nackten Single. Passt dort nur eine Ziffer? Prüfe nach jedem Eintrag die Zeile, die Spalte und den Block noch einmal. Wiederhole dann die Suche."
         ]
       },
       {
-        "heading": "Notiere nur Paare: die Snyder-Notation",
+        "heading": "Die Snyder-Notation",
         "paragraphs": [
-          "Hat eine Ziffer in einem Block genau zwei Plätze übrig, nicht mehr, schreiben die besten Spieler sie klein in die Ecke beider Felder. Sonst wird nichts notiert. Diese Eckpaare, benannt nach dem Meister Thomas Snyder, der die Gewohnheit bekannt gemacht hat, sind das Rohmaterial der nächsten Phase: Zwei Ecknotizen in derselben Zeile eines Blocks sind ein Pointing-Paar, zwei Ziffern, die sich dieselben zwei Felder teilen, sind ein Verstecktes Paar, und zwei Blöcke, deren Paare auf einer Linie liegen, sind der Anfang eines X-Wings.",
-          "In sudokUI ist der Modus Ecke genau dafür gebaut: Jede Notiz steht am festen Platz ihrer Ziffer, das Paar bleibt sichtbar, wenn das Feld ausgewählt ist, und Hinweise argumentieren mit deinen Notizen statt mit einem Spielfeld voller Kandidaten, die du nie geschrieben hast."
+          "Bei der nach Thomas Snyder benannten Snyder-Notation notierst du eine Ziffer in einem Block nur dann, wenn sie dort genau zwei mögliche Plätze hat. Markiere beide Felder im Modus Ecke. Können zwei Ziffern jeweils nur in denselben beiden Feldern stehen, bilden sie ein verstecktes Paar.",
+          "Angenommen, im mittleren Block links kommt die 6 nur in r4c1 und r5c1 infrage. Beide Felder liegen in Spalte 1. Du kannst die 6 also im Rest der Spalte streichen. Das ist Pointing."
         ]
       },
       {
-        "heading": "Die Reihenfolge, die das Sudoku verlangt",
+        "heading": "Eine mögliche Reihenfolge zum Üben",
         "paragraphs": [
-          "Zuerst Singles, bis keiner mehr übrig ist. Dann die Paare in den Blöcken: Pointing und Claiming, die nichts kosten, sobald die Ecknotizen stehen. Dann Nackte und Versteckte Paare und Dreier in den Linien. Erst wenn all das ausgeschöpft ist, tragen die besten Spieler die übrigen Kandidaten ein, und zwar für das ganze Spielfeld auf einmal, nie Feld für Feld.",
-          "Mit den Kandidaten wird die Suche breiter: X-Wings, Skyscraper und Kites auf einer Ziffer, dann XY-Wings und W-Wings auf bivalenten Feldern, dann Ketten. Das ist dieselbe Reihenfolge, der der Löser von sudokUI folgt, wenn er ein Sudoku bewertet; deshalb ist der Technik-Leitfaden so sortiert, und deshalb nennt ein Hinweis die leichteste Technik, die funktioniert, nie eine schwerere.",
-          "Die Reihenfolge ist eine Leiter, die man jedes Mal von unten hinaufsteigt, keine Abfolge, die man einmal abgeht. Nach jedem Erfolg auf einer höheren Sprosse, ob Pointing-Paar, Verstecktes Paar oder X-Wing, geh direkt zurück zu den Singles: Eine Eliminierung macht oft einen Single frei, und dieser Single macht drei weitere frei. Niemand sucht weiter nach X-Wings, solange ein Single zu haben ist. Der Löser arbeitet genauso und fängt nach jedem Schritt wieder bei der leichtesten Technik an."
+          "Wenn du keine Singles mehr findest, kommen Pointing und Claiming an die Reihe. Prüfe für Claiming die gesamte Zeile oder Spalte. Liegen alle möglichen Plätze einer fehlenden Ziffer in einem Block, kannst du die Ziffer im Rest des Blocks streichen. Suche danach nach nackten und versteckten Paaren und Dreiern. Ergänze bei Bedarf die Kandidatenlisten.",
+          "Probiere X-Wing, Skyscraper und 2-String Kite für eine einzelne Ziffer, dann XY-Wing und W-Wing für bivalente Felder und schließlich Ketten. Der Leitfaden gruppiert die Techniken nach Familien. Für die Bewertung nutzt sudokUI die feste Reihenfolge von HoDoKu und bei Bedarf Brute Force. Hinweis und Schritte nehmen den ersten Zug, den sie mit deinen Einstellungen finden.",
+          "Suche nach jeder Streichung erneut nach Singles. Wenn du einen Kandidaten streichst, bleibt für eine Ziffer vielleicht nur ein Feld übrig oder für ein Feld nur eine Ziffer."
         ]
       },
       {
         "heading": "Sudokus für Experten: erst Kandidaten, dann Links",
         "paragraphs": [
-          "Bei den Sudokus, die Expertenseiten veröffentlichen, ist die Eröffnung dieselbe, aber kurz: Die Singles gehen früh aus. Ab da denken die stärksten Spieler in Links statt in benannten Mustern. Eine Ziffer mit zwei Plätzen in einer Einheit ist ein Strong Link; ein bivalentes Feld ist ein Strong Link zwischen zwei Ziffern. Ketten aus Strong Links und Weak Links beweisen Eliminierungen, und die benannten Techniken vom X-Wing bis zur Alternating Inference Chain sind alle Sonderfälle einer einzigen Kette. Färben ist dieselbe Idee, mit Farbe statt Pfeilen.",
-          "Eindeutigkeitsmuster sind die andere Abkürzung der Experten: Ein veröffentlichtes Sudoku hat eine Lösung, also ist jede Anordnung verboten, die zwei zulassen würde, und die Familie der Unique Rectangles macht daraus in Sekunden Eliminierungen."
+          "Wenn du keine Singles mehr findest, suche eine Ziffer mit nur zwei möglichen Plätzen in einer Einheit oder ein Feld mit nur zwei Kandidaten. In beiden Fällen trifft genau eine der beiden Möglichkeiten zu. Verfolge, was sich aus jeder Wahl ergibt. Schließen beide Wege denselben Kandidaten aus, kannst du ihn streichen. Das Färben hilft dir, beide Möglichkeiten im Blick zu behalten.",
+          "Ziehe Schlüsse aus der Eindeutigkeit nur, wenn du weißt oder annimmst, dass das Sudoku genau eine Lösung hat. Stünden in allen vier Ecken eines Unique Rectangles dieselben zwei Ziffern, könntest du sie vertauschen und hättest eine weitere Lösung. In mindestens einer Ecke muss daher eine andere Ziffer stehen."
         ]
       },
       {
-        "heading": "Tempo ist Wiedererkennen",
+        "heading": "Übe ein Muster nach dem anderen",
         "paragraphs": [
-          "Der schnellste Spieler bei einer bestimmten Schwierigkeit ist nicht der, der am schnellsten schreibt, sondern der, der das Muster zuerst sieht. Meister berichten, dass sie einen X-Wing sehen wie ein Leser ein Wort, ohne ihn zu buchstabieren. Das kommt vom Wiederholen genau dieses Musters, und dafür ist der Übungsmodus da: Wähle eine Technik, und du bekommst ein Sudoku, das sie braucht, ohne dass etwas Schwereres im Weg steht; dort triffst du das Muster als allernächsten Zug, immer wieder.",
-          "Zwei Gewohnheiten halten die Zeit niedrig. Mach gute Arbeit nicht zunichte, indem du die Kandidaten zu früh einträgst, und such nicht nach einer schweren Technik, solange noch eine leichte zu haben ist. Die Sortierung „Am lohnendsten“ im Leitfaden zeigt, welche Techniken sich am meisten zu üben lohnen: die, die oft gebraucht werden, gewichtet danach, wie viel sie kosten."
+          "Wähle unter Lernen eine Technik aus. Standardmäßig öffnet sich die Übung an einer Stelle, an der du diese Technik anwenden kannst. Möchtest du von vorn beginnen, schalte in den Einstellungen unter „Üben“ die Option „Zur Technik springen“ aus.",
+          "Für Übungsideen wähle im Leitfaden „Lohnendste zuerst“. Die Rangfolge beruht auf einer Stichprobe aus Rätseln, die sudokUI erzeugt hat. Der sudokUI-Punktwert jeder Technik wird mit dem Anteil der Rätsel multipliziert, in denen der vollständige Löser sie mindestens einmal genutzt hat."
         ]
       },
       {
-        "heading": "So übst du es hier",
+        "heading": "Wie Hinweis und Analyse deine Notizen lesen",
         "paragraphs": [
-          "Neue Spiele beginnen mit ausgeschalteten Auto-Kandidaten, so wie ein Meister anfangen würde; die Ausnahme ist ein Übungssudoku, das direkt zu seiner Technik springt. Nutze Ecknotizen für die Snyder-Paare und lass den Rest leer. Wenn du feststeckst, zeigt Analyse jede Technik, die genau in dieser Position mit deinen eigenen Notizen funktioniert; so lernst du, was du übersehen hast, und nicht, was ein Spielfeld voller Kandidaten gezeigt hätte. Analyse zählt als Hilfe, wie alles andere im Bereich Hilfen: Kommst du ohne all das ans Ziel, zählt das Ergebnis als ohne Hilfe gelöst."
+          "Neue Spiele beginnen mit ausgeschalteten Auto-Kandidaten. Springst du beim Üben direkt zur Technik, sind sie eingeschaltet.",
+          "Snyder-Notizen sind unvollständig. Wähle auf Nachfrage „Das sind unvollständige Notizen“. Hinweis und Analyse berücksichtigen die eingetragenen Ziffern und die Kandidaten, die die App bereits gestrichen hat. Auch eine Ziffer, die du nicht notiert hast, kann noch passen.",
+          "Wähle „Das sind meine verbleibenden Kandidaten“ nur dann, wenn du in jedem Feld mit Notizen alle verbleibenden Kandidaten eingetragen hast. Hinweis und Analyse lesen dann die Eck- und Mittelnotizen jedes Felds als eine gemeinsame Liste. Beide Werkzeuge zählen als Hilfe."
         ]
       }
     ]
@@ -909,13 +911,13 @@ const de: LearnLocale = {
         {
           "heading": "So funktioniert es",
           "paragraphs": [
-            "Um Mitternacht deiner Ortszeit öffnet sich ein neues Sudoku. Löst du es ohne Hilfe, kannst du deine Zeit senden. Die Ergebnisse zeigen, wie viele Zeiten für Lösungen ohne Hilfe eingegangen sind. Ab 10 Einsendungen erscheint auch eine gerundete typische Zeit. Sie wird nach jeweils 10 weiteren Einsendungen aktualisiert."
+            "Um Mitternacht deiner Ortszeit öffnet sich ein neues Sudoku. Löst du es ohne Hilfe, kannst du deine Zeit am Tag der Veröffentlichung oder bis zu 7 Tage später senden. Die Ergebnisse zeigen, wie viele Lösungen ohne Hilfe eingegangen sind. Ab 10 Einsendungen erscheint eine gerundete typische Zeit. Sie wird nach jeweils 10 weiteren Einsendungen aktualisiert."
           ]
         },
         {
           "heading": "Wie schwer ist es?",
           "paragraphs": [
-            "Das Sudoku des Tages ist meist Mittel oder Schwer. Seine Schwierigkeitsstufe und seine HoDoKu-Bewertung stehen in der oberen Leiste, wie bei jedem anderen Sudoku."
+            "Das tägliche Sudoku hat meist die Stufe Mittel oder Schwer. Die obere Leiste zeigt standardmäßig die Stufe und die HoDoKu-Bewertung. Um beides bis zum Ende auszublenden, aktiviere in den Einstellungen „Schwierigkeit beim Spielen verbergen“."
           ]
         },
         {
@@ -935,9 +937,9 @@ const de: LearnLocale = {
     "/sudoku-solver/": {
       "name": "Sudoku-Löser",
       "title": "Sudoku-Löser, der jeden Schritt erklärt | sudokUI",
-      "description": "Gib ein Sudoku ein und sieh, wie es Schritt für Schritt gelöst wird: jede Technik benannt, auf dem Spielfeld gezeigt und erklärt. Kostenlos, privat, offline.",
+      "description": "Gib ein Sudoku mit genau einer Lösung ein. Verfolge einen Lösungsweg Schritt für Schritt mit Erklärungen auf dem Spielfeld und bei Bedarf mit Brute Force.",
       "h1": "Ein Sudoku-Löser, der jeden Schritt erklärt",
-      "lead": "Gib ein beliebiges Sudoku ein, und sudokUI löst es so, wie ein Mensch es tun würde: eine benannte Technik nach der anderen, auf dem Spielfeld gezeigt und in Worten erklärt.",
+      "lead": "Gib ein gültiges Sudoku mit genau einer Lösung ein. sudokUI erklärt jeden Zug auf dem Spielfeld. Ist mit deinen Einstellungen kein logischer Schritt zu finden, kann die Funktion „Schritte“ per Brute Force eine Ziffer setzen und fortfahren.",
       "sections": [
         {
           "heading": "Gib dein Sudoku ein",
@@ -948,25 +950,25 @@ const de: LearnLocale = {
         {
           "heading": "Sieh den ganzen Lösungsweg",
           "paragraphs": [
-            "Schritte listet jeden Schritt einer vollständigen Lösung auf, jeweils mit der leichtesten Technik zuerst, und markiert den teuersten Schritt als Knackpunkt. Klicke auf einen Schritt, um das Spielfeld auf die Position direkt davor zu setzen."
+            "„Schritte“ zeigt einen vollständigen Lösungsweg. In jeder Stellung wird der erste Zug gewählt, den der Löser mit deinen Einstellungen findet. Der Schritt mit den meisten sudokUI-Punkten gilt als Knackpunkt, außer wenn der Weg nur aus Singles besteht. Wähle einen Schritt aus, um das Spielfeld direkt davor zu sehen."
           ]
         },
         {
           "heading": "Oder geh Schritt für Schritt vor",
           "paragraphs": [
-            "Hinweis nennt zuerst die nächste Technik, zeigt sie dann mit einer Erklärung auf dem Spielfeld und wendet sie zuletzt an, wenn du willst. Analyse listet jede Technik auf, die in der aktuellen Position funktioniert, nicht nur die leichteste, und Prüfen markiert falsche Ziffern."
+            "Hinweis nennt die Technik und kann dir den Zug zeigen, bevor du ihn anwendest. Die Analyse zeigt für jede aktivierte Technik, die sie in dieser Stellung findet, ein Beispiel. Prüfen markiert falsche Zahlen."
           ]
         },
         {
-          "heading": `${COUNTS.implemented} Techniken, maschinell geprüft`,
+          "heading": `Entdecke ${COUNTS.catalogued} Techniken`,
           "paragraphs": [
-            `Der Löser kennt ${COUNTS.implemented} Techniken, vom Nackten Single bis zum Exocet und den Forcing Nets. Jeder Hinweis wird mit der echten Lösung des Sudokus abgeglichen, bevor er erscheint.`
+            `Der Leitfaden erklärt ${COUNTS.catalogued} Techniken. Du kannst ${COUNTS.practice} davon an echten Rätseln üben. Vor jedem Hinweis gleicht sudokUI alle vorgeschlagenen Einträge und Streichungen mit der Lösung ab.`
           ]
         },
         {
-          "heading": "Privat und offline",
+          "heading": "Auf deinem Gerät lösen",
           "paragraphs": [
-            "Alles läuft auf deinem Gerät. Es gibt kein Konto, keine Werbung und keinen Upload, und die App funktioniert nach dem Laden auch ohne Verbindung weiter."
+            "Der Löser läuft auf deinem Gerät ohne Konto oder Werbung. Einmal geladen, funktioniert er auch offline. Wenn du online spielst, meldet die App standardmäßig den Beginn und den Abschluss einer Partie ohne Spieler-ID. Du kannst die Zählung in den Einstellungen ausschalten."
           ]
         }
       ],
@@ -1180,7 +1182,7 @@ const de: LearnLocale = {
       "aka": [
         "Snyder-Markierung"
       ],
-      "definition": "Eine nach Thomas Snyder benannte Notizmethode: In jedem Block wird eine Ziffer nur notiert, wenn sie dort genau zwei mögliche Plätze hat, wobei manche Spieler auch bei drei Plätzen notieren. Die Notizen sind unvollständig, eine fehlende Notiz bedeutet also nicht, dass die Ziffer eliminiert ist."
+      "definition": "Bei dieser nach Thomas Snyder benannten Methode notierst du eine Ziffer in einem Block nur bei genau zwei möglichen Plätzen, manche Spieler auch bei drei. Eine Ziffer kann noch passen, auch wenn du sie nicht notiert hast. Wähle „Das sind unvollständige Notizen“, wenn sudokUI nach deinen Notizen fragt."
     },
     "cell-name": {
       "term": "Feldname",
@@ -1258,12 +1260,12 @@ const de: LearnLocale = {
     "naked": {
       "term": "nackt",
       "aka": [],
-      "definition": "Beschreibt ein Muster in den Feldern: N Felder einer Einheit enthalten zusammen nur N Kandidaten. Ein Nackter Single ist ein Feld mit einem Kandidaten; ein Nacktes Paar streicht seine beiden Ziffern aus den anderen Feldern der Einheit."
+      "definition": "Beschreibt ein Muster in den Feldern: N Felder einer Einheit enthalten zusammen nur N verschiedene Ziffern als Kandidaten. Ein Nackter Single ist ein Feld mit einem Kandidaten; ein Nacktes Paar streicht seine beiden Ziffern aus den anderen Feldern der Einheit."
     },
     "hidden": {
       "term": "versteckt",
       "aka": [],
-      "definition": "Beschreibt ein Muster in den Ziffern: N Ziffern einer Einheit haben nur N Felder, in die sie passen. Ein Versteckter Single ist eine Ziffer mit einem möglichen Feld; ein Verstecktes Paar streicht alle anderen Kandidaten aus seinen beiden Feldern."
+      "definition": "Beschreibt ein Muster in den Ziffern: N verschiedene Ziffern einer Einheit haben nur N Felder, in die sie passen. Ein Versteckter Single ist eine Ziffer mit einem möglichen Feld; ein Verstecktes Paar streicht alle anderen Kandidaten aus seinen beiden Feldern."
     },
     "subset": {
       "term": "Untermenge",
@@ -1273,14 +1275,14 @@ const de: LearnLocale = {
         "Dreier",
         "Vierer"
       ],
-      "definition": "N Felder einer Einheit, die zusammen N Ziffern enthalten müssen, gefunden als nacktes oder verstecktes Muster. Die Größen zwei, drei und vier heißen Paar, Dreier und Vierer."
+      "definition": "N Felder einer Einheit, die zusammen N verschiedene Ziffern enthalten müssen, gefunden als nacktes oder verstecktes Muster. Die Größen zwei, drei und vier heißen Paar, Dreier und Vierer."
     },
     "locked-set": {
       "term": "gesperrte Menge",
       "aka": [
         "nackte Untermenge"
       ],
-      "definition": "N ungelöste Felder in einer Einheit, die zusammen genau N Kandidaten enthalten. Diese Ziffern müssen diese Felder füllen und werden deshalb aus jedem anderen Feld der Einheit gestrichen. Gesperrtes Paar und Gesperrter Dreier aus HoDoKu sind der Sonderfall, der zugleich in einer Schnittmenge liegt."
+      "definition": "N ungelöste Felder in einer Einheit, die zusammen genau N verschiedene Ziffern als Kandidaten enthalten. Diese Ziffern müssen diese Felder füllen und werden deshalb aus jedem anderen Feld der Einheit gestrichen. Gesperrtes Paar und Gesperrter Dreier aus HoDoKu sind der Sonderfall, der zugleich in einer Schnittmenge liegt."
     },
     "locked-candidates": {
       "term": "Locked Candidates",
@@ -1334,7 +1336,7 @@ const de: LearnLocale = {
       "aka": [
         "Verbindung"
       ],
-      "definition": "Eine logische Beziehung zwischen zwei Kandidaten oder zwischen Knoten, die eine Kette nutzen kann. Links sind stark oder schwach, und ein Strong Link lässt sich auch als Weak Link verwenden."
+      "definition": "Ein Strong Link bedeutet, dass mindestens eine von zwei Aussagen wahr ist, ein Weak Link, dass höchstens eine wahr ist. Sowohl ein Conjugate Pair als auch die beiden Kandidaten eines bivalenten Feldes liefern beide Arten von Links. Prüfe bei anderen Knoten jede Bedingung für sich."
     },
     "strong-link": {
       "term": "Strong Link",
@@ -1430,7 +1432,7 @@ const de: LearnLocale = {
         "XY-Kette",
         "Zweierkette"
       ],
-      "definition": "Eine AIC nur aus bivalenten Feldern, mit Weak Links zwischen den Feldern über eine gemeinsame Ziffer. Haben beide Enden die Ziffer Z, wird Z aus jedem Feld gestrichen, das beide Enden sieht."
+      "definition": "Eine AIC aus bivalenten Feldern, die über gemeinsame Ziffern verbunden sind. Betritt jedes Zwischenfeld über die eine Ziffer und verlasse es über die andere, sodass an beiden Enden derselbe Kandidat Z ungenutzt bleibt. Dann muss mindestens ein Ende Z sein, also streiche Z aus jedem Feld außerhalb der Kette, das beide Enden sieht."
     },
     "remote-pair": {
       "term": "Remote Pair",
@@ -1496,14 +1498,14 @@ const de: LearnLocale = {
         "Whale",
         "Leviathan"
       ],
-      "definition": "Ein Muster auf einer Ziffer: N Basismengen, deren Kandidaten für die Ziffer alle in N Deckmengen liegen. Jeder Kandidat der Ziffer in den Deckmengen, der in keiner Basismenge liegt, wird eliminiert. Die Größen 2 bis 7 heißen X-Wing, Swordfish, Jellyfish, Squirmbag, Whale und Leviathan."
+      "definition": "Ein Muster für eine Ziffer. Bei einem Fisch ohne Flossen haben N Basismengen keine gemeinsamen Kandidaten dieser Ziffer, und N Deckmengen enthalten alle diese Kandidaten, sodass die Ziffer in den Deckmengen außerhalb der Basismengen gestrichen wird. Die Größen 2 bis 7 heißen X-Wing, Swordfish, Jellyfish, Squirmbag, Whale und Leviathan."
     },
     "x-wing": {
       "term": "X-Wing",
       "aka": [
         "Kreuzflügler"
       ],
-      "definition": "Der kleinste Fisch: In zwei Zeilen (oder Spalten) hat eine Ziffer nur Plätze in denselben zwei Spalten (oder Zeilen), also wird sie aus dem Rest dieser Spalten (oder Zeilen) gestrichen. Trotz des Namens ist er ein Fisch, kein Wing."
+      "definition": "Der kleinste Basisfisch in diesem Katalog. Eine Ziffer hat in zwei Zeilen jeweils genau zwei mögliche Plätze in denselben beiden Spalten, also streiche sie aus dem Rest dieser Spalten. Zeilen und Spalten können die Rollen tauschen."
     },
     "swordfish": {
       "term": "Swordfish",
@@ -1524,7 +1526,7 @@ const de: LearnLocale = {
       "aka": [
         "Basiseinheit"
       ],
-      "definition": "Eine der N Einheiten, die einen Fisch festlegen. Kein Kandidat der Ziffer darf in zwei Basismengen liegen, auch wenn sich die Einheiten selbst überschneiden dürfen; ein Kandidat, der es doch tut, wird als Endo-Flosse behandelt. Jede Basismenge muss die Ziffer genau einmal enthalten, das ergibt insgesamt N wahre Felder."
+      "definition": "Eine von N Einheiten eines Fisches, in denen die Ziffer je einmal vorkommen muss. Die Einheiten dürfen sich überschneiden, aber wenn man die Flossen beiseitelässt, darf kein verbleibender Kandidat der Ziffer zu mehreren Basismengen gehören. Sind alle Flossen falsch, muss die Ziffer in den Basismengen also N verschiedene Felder belegen."
     },
     "cover-set": {
       "term": "Deckmenge",
@@ -1532,14 +1534,12 @@ const de: LearnLocale = {
         "Deckeinheit",
         "Überdeckungsmenge"
       ],
-      "definition": "Eine der N Einheiten, die zusammen jeden Kandidaten der Basismengen eines Fisches enthalten. Die Basismengen brauchen N wahre Felder, und jede Deckmenge nimmt nur eines davon auf, also verlieren die Kandidaten der Deckmengen außerhalb der Basismengen die Ziffer."
+      "definition": "Eine der N Einheiten, die zusammen alle Basiskandidaten eines Fisches bis auf mögliche Flossen abdecken. Ist keine Flosse wahr, belegen die Basismengen N verschiedene Felder, eines pro Deckmenge, sodass für die Ziffer im Rest der Deckmengen kein Platz bleibt."
     },
     "fin": {
       "term": "Flosse",
-      "aka": [
-        "Exo-Flosse"
-      ],
-      "definition": "Ein Basiskandidat eines Fisches, der außerhalb jeder Deckmenge liegt. Entweder ist eine der Flossen wahr, oder der Fisch ohne Flossen gilt; also eliminiert ein Fisch mit Flossen nur die Kandidaten der Deckmengen außerhalb der Basismengen, die zusätzlich jede Flosse sehen."
+      "aka": [],
+      "definition": "Ein Basiskandidat, den man beim Prüfen eines Fisches beiseitelässt. Eine Exo-Flosse liegt außerhalb aller Deckmengen und eine Endo-Flosse gehört zu mehreren Basismengen. Entweder ist eine Flosse wahr oder der einfache Fisch gilt, also bleibt eine direkte Streichung des einfachen Fisches gültig, wenn das betreffende Feld jede Flosse sieht."
     },
     "finned-fish": {
       "term": "Fisch mit Flossen",
@@ -1553,7 +1553,7 @@ const de: LearnLocale = {
     "endo-fin": {
       "term": "Endo-Flosse",
       "aka": [],
-      "definition": "Ein Basiskandidat, der in zwei Basismengen liegt, möglich nur bei Franken- und Mutant-Fischen. Er wird als Flosse behandelt, denn wäre er wahr, enthielten die Basismengen weniger als N wahre Felder."
+      "definition": "Ein Kandidat, der bei einem Franken- oder Mutant-Fisch zu mehreren Basismengen gehört. Ist er wahr, liefert er die Ziffer gleichzeitig für mehrere Basismengen, sodass diese weniger als N verschiedene Felder benötigen."
     },
     "cannibalism": {
       "term": "Kannibalismus",
@@ -1612,7 +1612,7 @@ const de: LearnLocale = {
         "ER",
         "leeres Rechteck"
       ],
-      "definition": "Ein Block, dessen Kandidaten für eine Ziffer alle in einer Zeile und einer Spalte des Blocks liegen, kombiniert mit einem Conjugate Pair außerhalb des Blocks. Zusammen wirken sie wie eine Kette, die die Ziffer aus einem Feld streicht."
+      "definition": "Ein Block, in dem alle Kandidaten einer Ziffer auf einem Kreuz aus einer Zeile und einer Spalte liegen. Hat eine Spalte außerhalb ein Conjugate Pair mit einem Ende in dieser Zeile, streiche die Ziffer dort, wo die Zeile des anderen Endes außerhalb des Blocks auf die Spalte des Kreuzes trifft. Zeilen und Spalten können die Rollen tauschen."
     },
     "wing": {
       "term": "Wing",
@@ -1622,31 +1622,30 @@ const de: LearnLocale = {
       "definition": "Ein kleines Muster wie der XY-Wing, XYZ-Wing, WXYZ-Wing oder W-Wing, das beweist, dass eine Ziffer Z in einem von wenigen Feldern stehen muss. Z wird aus jedem Feld gestrichen, das alle diese Felder sieht. Der X-Wing ist ein Fisch, kein Wing."
     },
     "pivot": {
-      "term": "Pivot",
+      "term": "Pivotfeld",
       "aka": [
-        "Pivotfeld",
         "Angelpunkt"
       ],
-      "definition": "Das mittlere Feld eines XY-Wings oder XYZ-Wings, das beide Zangen sieht. Im XY-Wing enthält es XY; im XYZ-Wing enthält es XYZ, deshalb müssen Eliminierungen es dort ebenfalls sehen."
+      "definition": "Das mittlere Feld eines XY-Wings oder XYZ-Wings, das beide Zangen sieht. Beim XY-Wing enthält das Pivotfeld nur X und Y, beim XYZ-Wing zusätzlich Z. Beim XYZ-Wing muss jedes Feld, aus dem du Z streichst, auch das Pivotfeld sehen."
     },
     "pincer": {
       "term": "Zange",
       "aka": [
         "Zangenfeld"
       ],
-      "definition": "Eines der beiden äußeren Felder eines XY-Wings oder XYZ-Wings, von denen jedes den Pivot sieht. Die Zangen enthalten XZ und YZ."
+      "definition": "Eines der beiden äußeren Felder eines XY-Wings oder XYZ-Wings, von denen jedes das Pivotfeld sieht. Die Zangen enthalten XZ und YZ."
     },
     "xy-wing": {
       "term": "XY-Wing",
       "aka": [
         "Y-Wing"
       ],
-      "definition": "Ein bivalenter Pivot XY, der zwei bivalente Zangen XZ und YZ sieht. Was auch immer im Pivot steht, eine der Zangen ist Z, also wird Z aus jedem Feld gestrichen, das beide Zangen sieht."
+      "definition": "Ein bivalentes Pivotfeld mit X und Y, das zwei bivalente Zangen mit X und Z sowie Y und Z sieht. Was auch immer im Pivotfeld steht, eine der Zangen ist Z, also wird Z aus jedem Feld gestrichen, das beide Zangen sieht."
     },
     "xyz-wing": {
       "term": "XYZ-Wing",
       "aka": [],
-      "definition": "Ein XY-Wing, dessen Pivot zusätzlich Z enthält. Eines der drei Felder ist Z, also wird Z nur aus Feldern gestrichen, die den Pivot und beide Zangen sehen."
+      "definition": "Ein XY-Wing, dessen Pivotfeld zusätzlich Z enthält. Eines der drei Felder ist Z, also wird Z nur aus Feldern gestrichen, die das Pivotfeld und beide Zangen sehen."
     },
     "wxyz-wing": {
       "term": "WXYZ-Wing",
@@ -1666,7 +1665,7 @@ const de: LearnLocale = {
         "Almost Locked Set",
         "fast gesperrte Menge"
       ],
-      "definition": "N ungelöste Felder in einer Einheit, die zusammen genau N+1 Kandidaten enthalten. Wird eine dieser Ziffern aus allen Feldern entfernt, werden sie zu einer gesperrten Menge aus den N verbleibenden Ziffern. Ein bivalentes Feld ist das kleinste ALS."
+      "definition": "N ungelöste Felder einer Einheit mit zusammen genau N+1 verschiedenen Ziffern als Kandidaten. Zwei Felder mit {1,2} und {2,3} haben vier Notizen, aber nur drei verschiedene Ziffern. Fällt eine Ziffer in der ganzen Menge weg, bilden die N übrigen Ziffern eine gesperrte Menge."
     },
     "restricted-common-candidate": {
       "term": "eingeschränkter gemeinsamer Kandidat",
@@ -1696,7 +1695,7 @@ const de: LearnLocale = {
     "sue-de-coq": {
       "term": "Sue de Coq",
       "aka": [],
-      "definition": "Zwei oder drei Felder einer Schnittmenge, deren Kandidaten sich auf eine Menge im Rest des Blocks und eine Menge im Rest der Linie aufteilen. Jeder Teil ist gesperrt, also werden seine Ziffern aus dem Rest seiner Einheit gestrichen."
+      "definition": "In der Grundform haben zwei oder drei Felder im Schnitt von Block und Linie zwei verschiedene Kandidatenziffern mehr als Felder. In jeder Einheit hat ein weiteres bivalentes Feld ein Paar dieser Ziffern, wobei die Paare keine Ziffer gemeinsam haben. Jedes Paar ist in seiner Einheit gesperrt, eine etwaige fünfte Ziffer in beiden."
     },
     "template": {
       "term": "Template",
@@ -1713,14 +1712,14 @@ const de: LearnLocale = {
         "Junior Exocet",
         "JE"
       ],
-      "definition": "Zwei Basisfelder in einer Schnittmenge mit zusammen drei oder vier Kandidaten und zwei Zielfelder in den beiden anderen Blöcken ihres Schachts, die sie nicht sehen. Ist jede Basisziffer im Rest des Schachts auf höchstens zwei Linien beschränkt, müssen die Zielfelder dieselben zwei Ziffern annehmen wie die Basis, also verlieren die Zielfelder jeden Kandidaten, der den Basisfeldern fehlt."
+      "definition": "Zwei Basisfelder im selben Block und auf derselben Linie haben zusammen drei oder vier verschiedene Kandidaten. Wähle in jedem der beiden anderen Blöcke desselben Schachts ein Zielfeld, je eines auf jeder der beiden übrigen Linien. Bevor du andere Kandidaten aus den Zielfeldern streichst, musst du für jede Basisziffer beweisen, dass sie in einem der beiden Zielfelder stehen muss, wenn sie in einem der Basisfelder steht."
     },
     "uniqueness": {
       "term": "Eindeutigkeit",
       "aka": [
         "Eindeutigkeitstechnik"
       ],
-      "definition": "Die Tatsache, dass ein gültiges Sudoku genau eine Lösung hat, als Argument beim Lösen. Jeder Kandidat, der ein tödliches Muster und damit zwei Lösungen hinterlassen würde, ist falsch."
+      "definition": "Ziehe Schlüsse aus der Eindeutigkeit nur, wenn du weißt oder annimmst, dass das Sudoku genau eine Lösung hat. Dann kannst du jeden Kandidaten ausschließen, der ein tödliches Muster erzwingen würde."
     },
     "unique-solution": {
       "term": "eindeutige Lösung",
@@ -1730,7 +1729,7 @@ const de: LearnLocale = {
     "deadly-pattern": {
       "term": "tödliches Muster",
       "aka": [],
-      "definition": "Eine Menge von Feldern, keines davon eine Vorgabe, deren Ziffern untereinander vertauscht werden könnten, ohne eine Regel zu verletzen. Das hieße zwei Lösungen, also enthält die Lösung eines gültigen Sudokus nie ein solches Muster."
+      "definition": "Eine Gruppe von Feldern ohne Vorgaben, deren Ziffern sich im ausgefüllten Gitter vertauschen ließen, ohne eine Regel zu verletzen. Das ergäbe mindestens zwei Lösungen und ist daher bei einem eindeutig lösbaren Sudoku ausgeschlossen."
     },
     "unique-rectangle": {
       "term": "Unique Rectangle",
@@ -1739,28 +1738,28 @@ const de: LearnLocale = {
         "Eindeutigkeitstest",
         "Ausschluss-Rechteck"
       ],
-      "definition": "Vier Felder, keines davon eine Vorgabe, in zwei Zeilen, zwei Spalten und zwei Blöcken, mit denselben zwei Kandidaten. Stünden in allen vieren nur diese zwei Ziffern, wäre es ein tödliches Muster, also ist mindestens ein Zusatzkandidat im Rechteck wahr. Eine Ecke, die eine der beiden Ziffern schon in einem früheren Schritt verloren hat, zählt trotzdem: Mit vertauschten Ziffern wäre das Spielfeld immer noch eine gültige Lösung."
+      "definition": "Vier Felder ohne Vorgaben bilden ein Rechteck in zwei Zeilen, zwei Spalten und zwei Blöcken. In der Standardform enthalten alle Ecken dasselbe Kandidatenpaar, doch ein früherer Schritt kann einen Kandidaten gestrichen haben, den die gesetzten Ziffern noch zulassen. Bei eindeutiger Lösung muss mindestens eine Ecke eine andere Ziffer enthalten, da sich sonst die beiden Ziffern des Paars zu einer weiteren Lösung vertauschen ließen."
     },
     "corner": {
       "term": "Ecke",
       "aka": [
         "Ecken"
       ],
-      "definition": "Eines der vier Felder eines Rechteckmusters, dort, wo sich seine zwei Zeilen und zwei Spalten kreuzen. In einem Unique Rectangle enthalten zwei Ecken nur das Paar (der Boden) und zwei enthalten mehr (das Dach)."
+      "definition": "Eines der vier Felder, an denen sich die beiden Zeilen und die beiden Spalten eines Rechtecks kreuzen. Bei einer häufigen Form des Unique Rectangle enthalten zwei Ecken nur das Paar und zwei weitere auch Zusatzkandidaten. Bei anderen Typen ist die Verteilung anders."
     },
     "floor": {
       "term": "Boden",
       "aka": [
         "Bodenfelder"
       ],
-      "definition": "Die beiden Ecken eines Unique Rectangles, die nur sein Paar enthalten. Was auch immer sonst geschieht, sie können immer nur diese zwei Ziffern sein, und das macht das Rechteck gefährlich; die beiden anderen Ecken sind das Dach."
+      "definition": "Die Ecken eines Unique Rectangles, die nur das Paar enthalten. Oft besteht der Boden aus zwei Feldern, bei Typ 1 aus drei und bei Typ 5 in sudokUI nur aus einem."
     },
     "roof": {
       "term": "Dach",
       "aka": [
         "Dachfelder"
       ],
-      "definition": "Die beiden Ecken eines Unique Rectangles, die neben seinem Paar einen weiteren Kandidaten enthalten. Mindestens einer dieser Zusatzkandidaten muss wahr sein, sonst wären die vier Ecken ein tödliches Muster, und jeder Eindeutigkeitstest ist eine Art, das zu nutzen."
+      "definition": "Die Ecken eines Unique Rectangles, die neben dem Paar weitere Kandidaten enthalten. Bei Typ 1 besteht das Dach aus einem Feld, bei Typ 2 aus zwei und bei Typ 5 in sudokUI aus drei."
     },
     "extra-candidate": {
       "term": "Zusatzkandidat",
@@ -1768,7 +1767,7 @@ const de: LearnLocale = {
         "Extrakandidat",
         "Extras"
       ],
-      "definition": "In einem Unique Rectangle ein Kandidat in einer Ecke, der über das eigene Paar des Rechtecks hinausgeht. Die Zusatzkandidaten liegen im Dach, und mindestens einer von ihnen ist wahr."
+      "definition": "Ein Kandidat außerhalb des Paars an einer beliebigen Ecke eines Unique Rectangles. Bei eindeutiger Lösung muss mindestens eine Ecke einen Zusatzkandidaten annehmen, damit kein tödliches Muster entsteht."
     },
     "hidden-rectangle": {
       "term": "Hidden Rectangle",
@@ -1776,7 +1775,7 @@ const de: LearnLocale = {
         "HR",
         "verstecktes Rechteck"
       ],
-      "definition": "Ein Unique Rectangle, das über Conjugate Pairs auf seinen beiden Ziffern gefunden wird statt über bivalente Felder. Es streicht eine der beiden Ziffern aus der Ecke gegenüber den Conjugate Pairs."
+      "definition": "Beginne in einem Rechteck über genau zwei Blöcke mit X und Y in jeder Ecke an einer Ecke, die nur X und Y enthält. Prüfe an der diagonal gegenüberliegenden Ecke, ob X sowohl in ihrer Zeile als auch in ihrer Spalte auf das Rechteck beschränkt ist. Hat das Sudoku genau eine Lösung, streiche Y dort, wo die beiden Conjugate Pairs für X zusammentreffen."
     },
     "avoidable-rectangle": {
       "term": "Avoidable Rectangle",
@@ -1784,7 +1783,7 @@ const de: LearnLocale = {
         "AR",
         "vermeidbares Rechteck"
       ],
-      "definition": "Ein Rechteck, in dem einige Felder bereits von dir gelöst sind, nicht vorgegeben, und der Rest ein tödliches Muster vervollständigen könnte. Der Kandidat, der es vervollständigen würde, ist falsch."
+      "definition": "Ein Rechteck, in dem einige Ecken selbst gesetzte Ziffern enthalten und die übrigen ein tödliches Muster vervollständigen könnten. Bei eindeutiger Lösung kannst du einen Kandidaten ausschließen, der es vervollständigen würde."
     },
     "bug": {
       "term": "BUG",
@@ -1796,7 +1795,7 @@ const de: LearnLocale = {
     "bug-plus-one": {
       "term": "BUG+1",
       "aka": [],
-      "definition": "Ein BUG mit einem zusätzlichen Kandidaten in einem Feld. Dieser Kandidat, der in seinen Einheiten dreimal vorkommt, muss wahr sein."
+      "definition": "Ein BUG mit einem Zusatzkandidaten in einem Feld. Bei eindeutiger Lösung muss dieser Kandidat, der in jeder seiner Einheiten dreimal vorkommt, wahr sein."
     },
     "technique": {
       "term": "Technik",
@@ -1804,7 +1803,7 @@ const de: LearnLocale = {
         "Strategie",
         "Lösungsstrategie"
       ],
-      "definition": "Ein benanntes Logikmuster, das eine Platzierung oder eine Eliminierung begründet, etwa ein Versteckter Single oder ein X-Wing. Jede Technik hat Punkte, die in die Bewertung eingehen."
+      "definition": "Ein benanntes logisches Muster, das ein Eintragen oder Streichen begründet, etwa ein Versteckter Single oder ein X-Wing. Zur veröffentlichten Punktzahl tragen nur die Techniken bei, die HoDoKu für die Bewertung verwendet."
     },
     "technique-score": {
       "term": "Technikpunkte",
@@ -1812,7 +1811,7 @@ const de: LearnLocale = {
         "Schrittpunkte",
         "Punkte einer Technik"
       ],
-      "definition": "Die feste Zahl von Punkten, die eine Technik bei jeder Anwendung hinzufügt. sudokUI verwendet die Standardpunkte von HoDoKu, von 4 für einen Nackten Single bis 10.000 für Brute Force, und ordnet die Techniken, die HoDoKu fehlen, mit ihren Punkten neben ihren nächsten Verwandten ein."
+      "definition": "Der Punktwert einer einzelnen Anwendung einer Technik. HoDoKu addiert die Punkte der Schritte auf dem Lösungsweg für die Bewertung, von 4 für einen Nackten Single bis 10.000 für Brute Force. Der Leitfaden zeigt auch die eigenen Werte von sudokUI. Der Löser von sudokUI kann einen anderen Weg gehen."
     },
     "solve-path": {
       "term": "Lösungsweg",
@@ -1887,7 +1886,7 @@ const de: LearnLocale = {
       "unique": {
         "nav": "Eine Lösung",
         "heading": "Das Versprechen: eine Lösung",
-        "intro": "Ein Seitenzweig mit eigener Logik. Ein ordentliches Sudoku hat genau eine Lösung, und dieses Versprechen ist selbst ein Anhaltspunkt."
+        "intro": "Ziehe Schlüsse aus der Eindeutigkeit nur, wenn du weißt oder annimmst, dass das Sudoku genau eine Lösung hat."
       },
       "sets": {
         "nav": "Darunter",
@@ -1896,8 +1895,8 @@ const de: LearnLocale = {
       },
       "names": {
         "nav": "Namen und Geschichte",
-        "heading": "Warum die Namen ein Durcheinander sind",
-        "intro": "Viele dieser Namen stammen aus Internetforen um 2005, bevor jemand die Techniken zu einer Theorie verbunden hatte. Sie blieben, weil sie einprägsam und weit verbreitet waren, nicht weil sie systematisch waren."
+        "heading": "Woher die Namen kommen",
+        "intro": "Schon 2005 diskutierten Spieler in Foren über Namen für Techniken. Die folgenden Daten beziehen sich auf belegte Diskussionen. Ein Muster kann schon lange bekannt gewesen sein, bevor jemand darüber schrieb."
       },
       "fast": {
         "nav": "Schneller werden",
@@ -1910,7 +1909,7 @@ const de: LearnLocale = {
         "heading": "Zwei Tatsachen in einer Regel",
         "paragraphs": [
           "Genau einmal sind zwei Versprechen. Mindestens einmal: Hat eine Ziffer in einer Einheit nur noch zwei Plätze, steht sie auf einem davon. Höchstens einmal: Zwei Kandidaten derselben Ziffer in Feldern, die einander sehen, weil sie eine Zeile, eine Spalte oder einen Block teilen, können nicht beide wahr sein. Ein Feld gibt dieselben zwei Versprechen: Es enthält mindestens eine Ziffer und höchstens eine.",
-          "Wenn genau zwei Möglichkeiten übrig sind, zwei Plätze für eine Ziffer in einer Einheit oder zwei Kandidaten in einem Feld, nennen Spieler die erste Art einen Strong Link; die zweite Art ist ein Weak Link. Fast jede Technik auf dieser Seite, vom Versteckten Single bis zum Forcing Net, kombiniert diese beiden Tatsachen, bis ein Kandidat ausgeschlossen oder eine Ziffer erzwungen ist. Nur die Eindeutigkeitstechniken fügen eine eigene Tatsache hinzu, weiter unten.",
+          "Ein Strong Link bedeutet, dass mindestens eine von zwei Aussagen wahr ist. Bei einem Weak Link ist höchstens eine wahr. Beides gilt für die letzten zwei Plätze einer Ziffer in einer Einheit und für die letzten zwei Kandidaten in einem Feld. Fast jede Technik auf dieser Seite, vom Versteckten Single bis zum Forcing Net, kombiniert diese beiden Tatsachen, bis ein Kandidat ausgeschlossen oder eine Ziffer erzwungen ist. Nur die Eindeutigkeitstechniken fügen eine eigene Tatsache hinzu, weiter unten.",
           "Es gibt zwei Arten, die Frage zu stellen. Frag ein Feld, welche Ziffern es noch enthalten kann, oder frag eine Ziffer, wohin sie in einer Einheit noch kann. Die erste Art findet die nackten Muster, die zweite die versteckten, und gute Spieler wechseln ohne Nachdenken zwischen beiden."
         ],
         "eli12": "Stell dir eine Zeile als Mannschaft aus neun Spielern mit den Trikots 1 bis 9 vor, und keine zwei Spieler haben dasselbe Trikot. Wenn nur zwei Spieler überhaupt das Trikot 7 tragen können, trägt es einer von ihnen. Und wenn ein Spieler das Trikot 7 trägt, kann es niemand sonst in der Mannschaft tragen. Das ist das ganze Spiel. Fast jeder schlaue Trick besteht aus diesen beiden Gedanken, aneinandergereiht."
@@ -1943,7 +1942,7 @@ const de: LearnLocale = {
         "heading": "Fische: eine Ziffer, viele Zeilen",
         "paragraphs": [
           "Verfolge jetzt eine Ziffer über das ganze Spielfeld. Kann die Ziffer in zwei Zeilen nur in dieselben zwei Spalten, teilen sich die beiden Zeilen diese zwei Spalten, je eine, also kann sonst nichts in diesen Spalten diese Ziffer sein: ein X-Wing. Drei Zeilen in drei Spalten sind ein Swordfish, vier in vier ein Jellyfish. In einem Swordfish darf eine Zeile zwei Stellen haben oder drei; entscheidend ist, dass alle in dieselben drei Spalten fallen.",
-          "Schrumpfe einen X-Wing auf eine Zeile und eine Spalte, und du bekommst einen Versteckten Single: eine Zeile, in der die Ziffer nur in eine Spalte passt. Ein Versteckter Single ist also eigentlich ein Fisch der Größe 1, ein X-Wing ein Fisch der Größe 2 und ein Swordfish ein Fisch der Größe 3, und Zeilen und Spalten können die Rollen tauschen. Auch Pointing und Claiming sind Fische der Größe 1, mit einem Block auf einer Seite. Ein Fisch größer als vier wird nie gebraucht, denn ein Fisch in fünf Zeilen kommt immer mit einem kleineren in den Spalten, so wie ein nackter Fünfer mit einer versteckten Untermenge von vier oder weniger kommt."
+          "Verkleinere einen X-Wing auf eine Zeile und eine Spalte, und du erhältst einen Versteckten Single. In diesem weiteren Sinn ist ein Versteckter Single ein Fisch der Größe 1, ein X-Wing einer der Größe 2 und ein Swordfish einer der Größe 3. Auch Pointing und Claiming sind Fische der Größe 1, mit einem Block auf einer Seite. Bei einfachen Fischen ohne Flossen, die nur Zeilen und Spalten nutzen, reicht Größe vier. Nutzen fünf Zeilen nur fünf Spalten, muss die Ziffer in den übrigen vier Spalten in den übrigen vier Zeilen stehen. Das ergibt dieselben Streichungen."
         ],
         "eli12": "Zwei Zeilen brauchen je eine 5. In beiden Zeilen kann die 5 nur in die zweite oder die achte Spalte. Wie es auch ausgeht, eine Zeile nimmt die zweite Spalte und die andere die achte, denn eine Spalte kann nicht zweimal die 5 haben. Also bekommen beide Spalten ihre 5 aus diesen zwei Zeilen, und jedes andere Feld darin kann die 5 vergessen."
       },
@@ -1959,15 +1958,15 @@ const de: LearnLocale = {
       "fins": {
         "heading": "Flossen, und Fische mit Blöcken",
         "paragraphs": [
-          "Ein Fisch mit Flossen ist ein Fisch mit ein paar Zusatzkandidaten, der Flosse, die in einem Block zusammengedrängt sind. Entweder ist der Fisch echt, oder die Flosse enthält die Ziffer, also verliert ein Feld in den Spalten des Fisches, außerhalb seiner Zeilen, das jedes Feld der Flosse sieht, die Ziffer in jedem Fall. Ein Sashimi-Fisch ist ein Fisch mit Flossen, dessen Zeile mit der Flosse ohne die Flosse nur noch eine Stelle hätte. Franken-Fische lassen Blöcke für Zeilen oder Spalten einspringen.",
+          "Beginne mit einem einfachen Fisch aus Zeilen und Spalten. Stell dir vor, in seinen Zeilen kommen außerhalb seiner Spalten weitere Kandidaten für die Ziffer hinzu. Das sind die Flossen. Entweder ist keine davon wahr und der einfache Fisch gilt, oder eine der Flossen enthält die Ziffer. Ein Feld in einer Deckspalte außerhalb der Basiszeilen verliert die Ziffer also weiterhin, wenn es jede Flosse sieht. Bei einem Sashimi-Fisch bleibt in einer Zeile ohne die Flossen nur ein Platz übrig. Bei Franken-Fischen können Blöcke für Zeilen oder Spalten einspringen.",
           "Entweder dies oder das: So denken Ketten, und Ketten kommen später. Ein Fisch mit Flossen ist die erste Stelle auf dieser Seite, an der sich eine gesperrte Menge und eine Kette treffen."
         ],
-        "eli12": "Ein Fisch mit Flossen ist ein X-Wing mit einer unordentlichen Ecke: Eine Zeile hat eine oder zwei zusätzliche Stellen für die 5, alle im selben Block wie eine ihrer Ecken. Entweder ist der ordentliche X-Wing echt, oder die 5 steht auf diesen zusätzlichen Stellen. Ein Feld verliert seine 5 nur dann sicher, wenn es sie in beiden Geschichten verliert: Es liegt in einer der Spalten des X-Wings, außerhalb seiner zwei Zeilen, und sieht jede zusätzliche Stelle."
+        "eli12": "Stell dir einen X-Wing mit Flossen vor. In einer seiner Zeilen hat die 5 einen oder zwei zusätzliche Plätze im selben Block wie eine Ecke. Entweder gilt der normale X-Wing oder die 5 steht auf einem dieser zusätzlichen Plätze. Du kannst eine 5 streichen, wenn sie in beiden Fällen wegfällt. Ihr Feld muss in einer Spalte des X-Wings außerhalb der beiden Zeilen liegen und jeden zusätzlichen Platz sehen."
       },
       "als": {
         "heading": "Fast gesperrte Mengen",
         "paragraphs": [
-          "Eine fast gesperrte Menge (ALS) sind N Felder in einer Einheit, die zusammen N+1 Ziffern enthalten. Nimm irgendeine dieser Ziffern weg, und die Felder sperren sich auf die übrigen fest. Die kleinste ist ein einzelnes bivalentes Feld: ein Feld, zwei Kandidaten.",
+          "Eine fast gesperrte Menge (ALS) sind N Felder in einer Einheit, die zusammen N+1 verschiedene Ziffern als Kandidaten enthalten. Nimm irgendeine dieser Ziffern weg, und die Felder sperren sich auf die übrigen fest. Die kleinste ist ein einzelnes bivalentes Feld: ein Feld, zwei Kandidaten.",
           "Das macht jede fast gesperrte Menge zu einem Schalter. Stellt sich eine ihrer Ziffern als unmöglich heraus, wird die Menge gesperrt und setzt alle anderen."
         ],
         "eli12": "Vier Freunde sitzen zusammen, und jeder sucht sich einen anderen Snack von einer Liste mit fünf aus. Wenn einer der fünf ausgeht, müssen die vier Freunde die anderen vier nehmen, jeder einen, also wird jeder dieser vier Snacks genommen."
@@ -2026,7 +2025,8 @@ const de: LearnLocale = {
       "pairs": {
         "heading": "Ketten aus Paaren",
         "paragraphs": [
-          "Ein bivalentes Feld ist ein Strong Link innerhalb eines Feldes: Ist es nicht die eine Ziffer, ist es die andere. Spring von einem bivalenten Feld zu einem anderen bivalenten Feld, das es sieht, über eine Ziffer, die beide haben, und verlass jedes Feld über seine andere Ziffer: Das ist eine XY-Chain. Ihre Version mit drei Feldern ist wieder der XY-Wing, und so kann ein Muster zugleich ein Wing, eine gebogene Untermenge, ein Paar fast gesperrter Mengen und eine Kette sein. Ein Remote Pair ist eine XY-Chain, deren Felder alle dieselben zwei Ziffern enthalten."
+          "Verbinde für eine XY-Chain bivalente Felder, die einander sehen, über eine gemeinsame Ziffer. Betritt jedes Zwischenfeld über die eine Ziffer und verlasse es über die andere. Prüfe, ob an beiden Enden derselbe Kandidat ungenutzt bleibt. Nimmt das erste Feld die Ziffer an, die es mit dem nächsten verbindet, erzwingt die Kette im letzten Feld den ungenutzten Kandidaten. In beiden Fällen kannst du diesen Kandidaten aus jedem Feld außerhalb der Kette streichen, das beide Enden sieht.",
+          "Die Version mit drei Feldern ist wieder der XY-Wing, und so kann ein Muster zugleich ein Wing, eine gebogene Untermenge, ein Paar fast gesperrter Mengen und eine Kette sein. Ein Remote Pair ist eine XY-Chain aus einer geraden Anzahl von Feldern, die alle dieselben zwei Ziffern enthalten."
         ],
         "eli12": "Stell dir eine Reihe Dominosteine vor: Jeder hat zwei Ziffern und zeigt nur eine. Jeder teilt eine Ziffer mit dem Stein davor und seine andere mit dem Stein danach, und Nachbarn liegen in derselben Zeile, Spalte oder demselben Block, also können sie nicht beide die Ziffer zeigen, die sie teilen. Versteckt der erste seine äußere Ziffer, zeigt er die gemeinsame, also zeigt der zweite seine andere Ziffer, und so weiter die ganze Reihe entlang. Also ist eine der äußeren Ziffern zu sehen, und wenn beide gleich sind, ist ein Feld, das beide Enden sieht, nicht diese Ziffer."
       },
@@ -2041,11 +2041,11 @@ const de: LearnLocale = {
       "deadly": {
         "heading": "Tödliche Muster",
         "paragraphs": [
-          "Vier Felder in zwei Zeilen, zwei Spalten und zwei Blöcken, die nur dieselben zwei Ziffern enthalten könnten, wären eine Falle: Die beiden Ziffern könnten die Plätze tauschen, und beide Versionen würden passen. Das sind zwei Lösungen, also endet ein Sudoku mit einer Lösung nie so. Enthalten drei Ecken des Rechtecks nur 1 und 2 und die vierte 1, 2 und 5, muss die vierte 5 sein. Das ist ein Unique Rectangle. Das BUG+1 nutzt dasselbe Versprechen bei einer Falle, die das ganze Spielfeld umfasst, und die Avoidable Rectangles bei Rechtecken, deren Ecken Ziffern enthalten, die du selbst gesetzt hast.",
-          "Diese Techniken gelten nur, wenn das Sudoku wirklich eine einzige Lösung hat. sudokUI nimmt nur solche Sudokus an, also sind sie hier immer sicher."
+          "Stell dir ein Rechteck aus vier leeren Feldern in zwei Zeilen, zwei Spalten und genau zwei Blöcken vor. Stünden in allen vier Ecken dieselben zwei Ziffern, könntest du sie vertauschen, ohne eine Regel zu verletzen. Das ergäbe mindestens zwei Lösungen. Nimm an, die Lösung ist eindeutig. Wenn drei Ecken nur 1 und 2 enthalten und die vierte 1, 2 und 5, muss in der vierten Ecke die 5 stehen. Das ist ein Unique Rectangle.",
+          "BUG+1 nutzt dieselbe Annahme für das ganze Spielfeld. Bei Avoidable Rectangles stehen in manchen Ecken Ziffern, die du selbst gesetzt hast. sudokUI prüft importierte Sudokus auf eine eindeutige Lösung, aber deine eigenen Einträge und Streichungen müssen ebenfalls stimmen."
         ],
-        "eli12": "Vier leere Felder liegen an den Ecken eines Rechtecks, in zwei Zeilen, zwei Spalten und nur zwei Blöcken. Drei davon können nur eine 1 oder eine 2 sein. Falls auch das vierte eine 1 oder eine 2 wäre, könntest du jede 1 und 2 an den vier Ecken tauschen, und das Sudoku würde immer noch aufgehen: zwei Antworten. Ein gutes Sudoku hat nur eine, also ist die vierte Ecke weder eine 1 noch eine 2.",
-        "caption": "Ein Unique Rectangle. Drei blaue Ecken enthalten nur 1 und 2. Wäre auch die vierte Ecke 1 oder 2, könnten 1 und 2 die Plätze tauschen, und das Sudoku hätte zwei Lösungen. Also fallen ihre 1 und 2 weg, und sie ist 5."
+        "eli12": "Nimm an, das Sudoku hat nur eine Lösung. Vier leere Felder bilden ein Rechteck in zwei Zeilen, zwei Spalten und nur zwei Blöcken. In drei Ecken kann nur eine 1 oder eine 2 stehen. Wäre die vierte auch eine 1 oder eine 2, könntest du die 1 und die 2 in den vier Ecken vertauschen und hättest eine weitere Lösung. Die vierte Ecke braucht also eine andere Ziffer.",
+        "caption": "Drei blaue Ecken enthalten nur 1 und 2. Wäre die vierte Ecke ebenfalls 1 oder 2, ließen sich die 1 und die 2 vertauschen, was mindestens zwei Lösungen ergäbe. Bei eindeutiger Lösung kannst du dort 1 und 2 streichen, sodass nur 5 bleibt."
       },
       "truths": {
         "heading": "Wahrheiten und Links",
@@ -2056,35 +2056,35 @@ const de: LearnLocale = {
         "eli12": "Drei Aufgaben brauchen jeweils genau einen Helfer, und nur drei Helfer können überhaupt eine davon erledigen. Kein Helfer kann zwei Aufgaben übernehmen. Also sind am Ende alle drei Helfer mit diesen Aufgaben beschäftigt, und keiner von ihnen ist für irgendetwas anderes auf seiner Liste frei."
       },
       "x-wing-first": {
-        "heading": "Zuerst kam der X-Wing",
+        "heading": "Warum der X-Wing ein Fisch ist",
         "paragraphs": [
-          "Schon im Juni 2005 zählte ein Stammgast eines Forums X-Wing und Swordfish zu den wenigen Namen, auf die sich die meisten Spieler einigen konnten, und niemand in diesem Thread wusste, wer sie geprägt hatte. Der Fisch aus zwei Zeilen war bekannt und benannt, bevor Spieler sahen, dass es auch mit drei oder vier Zeilen geht, also wurde die Familie um ihn herum benannt: Swordfish, Jellyfish, dann Squirmbag, Whale und Leviathan für Größen, die niemand braucht. Deshalb ist der X-Wing ein Fisch und kein Wing.",
-          "Squirmbag war unbeliebt, und Ende 2005 schlugen Spieler stattdessen Starfish vor. Das X steht höchstwahrscheinlich für die diagonale Form der vier Ecken. Der Jäger aus Star Wars und der Doppeldecker Fairey Swordfish sind beliebte Geschichten ohne bekannte Quelle; betrachte sie also als Folklore."
+          "Im Juni 2005 nannte ein Forenmitglied namens scrose X-Wing und Swordfish als Namen, die viele Spieler bereits kannten. In derselben Diskussion tauchten auch Jellyfish und Squirmbag auf. Gemeinsam ist ihnen die Art, Zeilen und Spalten zu zählen. Mit zwei Zeilen und zwei Spalten ist der X-Wing der kleinste dieser Fische.",
+          "Ende 2005 schlugen einige Spieler Starfish anstelle von Squirmbag vor. Um dir das X in X-Wing zu merken, zeichne die beiden möglichen Diagonalen zwischen den vier Ecken ein."
         ]
       },
       "letters": {
         "heading": "Buchstaben, die Ziffern zählen",
         "paragraphs": [
-          "Bei den Wings zählen die Buchstaben fast die Ziffern. XYZ-Wing, WXYZ-Wing und VWXYZ-Wing nutzen drei, vier und fünf Ziffern, als gebogene Untermengen sind sie also ein Dreier, ein Vierer und ein Fünfer. Auch der XY-Wing nutzt drei Ziffern, ein gebogener Dreier wie der XYZ-Wing, aber seine Buchstaben nennen nur die zwei in seinem Pivotfeld. Y-Wing ist keine andere und keine neuere Technik. Der Name entstand 2005 als Kürzel in den Foren für XY-Wing, und beide Namen sind noch in Gebrauch. Größere Wings, ab VWXYZ, haben ebenfalls Namen, werden aber als ALS-XZ gefunden, die Regel, aus der sie stammen, und manche Leitfäden verwenden nur noch diesen Namen.",
+          "XYZ-Wing, WXYZ-Wing und VWXYZ-Wing verwenden drei, vier und fünf Ziffern. Ein XY-Wing verwendet ebenfalls drei, aber seine Buchstaben stehen für die beiden Kandidaten im Pivotfeld. Y-Wing ist ein anderer Name für dasselbe Muster. Größere Wings dieser Form findest du in sudokUI unter ALS-XZ.",
           "Der W-Wing fällt aus der Reihe: Er ist eine Kette, und sein W zählt gar nichts."
         ]
       },
       "shape-names": {
         "heading": "Namen, die lehren",
         "paragraphs": [
-          "Am 26. Dezember 2005 veröffentlichte ein Forennutzer namens Havard den Skyscraper und den 2-String Kite und räumte dabei ein, dass beide Turbot Fish waren. Ein anderer Stammgast fragte, warum eine bestehende Technik neue Namen brauche, und zählte zehn Namen auf, die für dieselbe Familie schon in Gebrauch waren. Havard antwortete, die Namen hälfen, sich das Muster zu merken. Die Namen, die Formen beschreiben, setzten sich durch, weil sie besser lehren.",
-          "Es heißt meist, Sue de Coq sei nach dem Forennamen des Spielers benannt, der die Technik zuerst veröffentlichte, als Two-Sector Disjoint Subsets. 3D Medusa hat Bob Hanson selbst benannt: Eine dreidimensionale Ansicht ließ ihn an Medusa und ihr Haar denken."
+          "Am 26. Dezember 2005 beschrieb ein Forenmitglied namens Havard den Skyscraper und den 2-String Kite als zwei Formen des Turbot Fish. Warum eigene Namen? Mit einem Bild lässt sich das Muster leichter merken.",
+          "Sue de Coq ist auch unter dem beschreibenden Namen Two-Sector Disjoint Subsets bekannt. Bob Hanson verwendete den Namen 3D Medusa für eine Färbetechnik, die Kandidaten verschiedener Ziffern miteinander verbindet."
         ]
       },
       "history": {
-        "heading": "Wie sich das Lösen verändert hat",
+        "heading": "Eine kurze Geschichte der Lösungstechniken",
         "paragraphs": [
-          "Die Techniken kamen als einzelne Tricks mit einzelnen Namen, und die Theorie, die sie verbindet, kam später. Diese Reihenfolge ist der Grund, warum der Katalog wie ein Zoo wirkt."
+          "Diese Diskussionen zeigen, wie Spieler ähnliche Muster verglichen und Regeln suchten, die mehrere davon zugleich erklären konnten."
         ],
         "points": [
           {
             "when": "Mitte 2005",
-            "what": "X-Wing und Swordfish sind schon übliche Namen, und in einem Programmiererforum haben Fische mit bis zu fünf Zeilen Namen."
+            "what": "Eine Forumsdiskussion nennt X-Wing, Swordfish, Jellyfish und Squirmbag als Namen für Fische zunehmender Größe."
           },
           {
             "when": "Herbst 2005",
@@ -2096,11 +2096,11 @@ const de: LearnLocale = {
           },
           {
             "when": "Dezember 2005",
-            "what": "Der Skyscraper und der 2-String Kite bekommen ihre Namen. 3D Medusa, das Färben von Bob Hanson über alle Ziffern, ist schon einer der gebräuchlichen Namen."
+            "what": "Havard beschreibt den Skyscraper und den 2-String Kite. Die Spieler diskutieren auch über 3D Medusa, eine Färbetechnik für mehrere Ziffern."
           },
           {
-            "when": "Januar 2006",
-            "what": "Ein Stammgast eines Forums fasst zusammen, was Spieler schon bemerkt haben: Der XY-Wing ist nur eine kurze Forcing Chain, und der X-Wing und der Turbot Fish sind X-Cycles."
+            "when": "Muster als Ketten",
+            "what": "Spieler erkannten im XY-Wing eine kurze Forcing Chain, im X-Wing eine Schleife mit abwechselnd starken und schwachen Links und im Turbot Fish eine kurze, offene X-Chain."
           },
           {
             "when": "Um 2006 und 2007",
@@ -2108,16 +2108,16 @@ const de: LearnLocale = {
           },
           {
             "when": "Seitdem",
-            "what": "Vereinheitlichende Ideen setzen sich durch: Fast gesperrte Mengen zeigen, dass die gebogenen Wings eine einzige Regel sind, die Mengenlogik zeigt, dass Fische, Untermengen und Ketten eine einzige Zählidee sind, und die Bewertungsskala eines Programms wird zum gemeinsamen Maßstab für Schwierigkeit."
+            "what": "Spieler erklären mehrere Wings mithilfe fast gesperrter Mengen. Die Mengenlogik verbindet Fische, Teilmengen und Ketten über das Zählen."
           }
         ]
       },
       "see": {
-        "heading": "Schwer zu sehen heißt nicht schwer zu verstehen",
+        "heading": "Wie schwierig ist es, ein Muster zu erkennen?",
         "paragraphs": [
-          "Eine weit verbreitete Bewertungsskala setzt das Nackte Paar auf 3,0, den X-Wing auf 3,2 und das Versteckte Paar auf 3,4, obwohl alle drei in einer Zeile oder Spalte ein einziges Muster sind, von verschiedenen Seiten gesehen. Den Turbot Fish setzt sie auf 6,6, doch andere Leitfäden, darunter HoDoKu, lehren ihn früh. Bewertungen messen, wie schwer ein Muster zu erkennen ist, nicht wie tief es ist. Sobald du die Idee kennst, ist ein neues Muster nichts mehr zum Auswendiglernen, sondern etwas Vertrautes an einem neuen Ort.",
+          "Auf der klassischen SE-Skala erhält das Nackte Paar 3,0, der X-Wing 3,2, das Versteckte Paar 3,4 und der Turbot Fish 6,6. Diese Dezimalwerte gelten für einzelne Techniken auf dieser Skala. Die HoDoKu-Bewertung in sudokUI summiert die ganzzahligen Punkte der Schritte auf dem Lösungsweg von HoDoKu. Deine eigene Erfahrung kann von beiden Skalen abweichen.",
           "Such also nach Ideen, nicht nach Namen. Zuerst zählen: Singles. Dann such nach Sperren: Paare und Dreier in einer Einheit, eine Ziffer, die auf die Schnittmenge von Block und Linie beschränkt ist, eine Ziffer, die sich über mehrere Zeilen in denselben Spalten aufreiht. Dann such nach Fast-Sperren: Bivalente Felder sind die kleinste fast gesperrte Menge und der Anfang jedes Wings und jeder XY-Chain. Dann folge den Links: Eine Ziffer mit zwei Stellen in einer Einheit ist ein Strong Link, der darauf wartet, verkettet zu werden.",
-          "Der Tab Anleitung zeigt, in welcher Reihenfolge die besten Spieler das in der Praxis angehen, und der Übungsmodus legt dir die meisten Techniken einzeln vor, jeweils als allernächsten Zug."
+          "Der Tab Anleitung schlägt eine Reihenfolge zum Üben vor. Wähle jeweils eine Technik aus. Standardmäßig öffnet sich das Sudoku an einer Stelle, an der du sie anwenden kannst."
         ],
         "eli12": "Du lernst nicht Dutzende Tricks. Du lernst drei Ideen und ein Versprechen: Dinge, die hineinpassen müssen, Dinge, die fast hineinpassen, „wenn nicht dies, dann das“ und das Versprechen, dass es nur eine Antwort gibt. Alles andere sind diese Ideen in anderen Kleidern."
       }
@@ -2130,26 +2130,25 @@ const de: LearnLocale = {
     "Technique families": "Technikfamilien",
     "No technique matches “{q}”.": "Keine Technik passt zu „{q}“.",
     "By family": "Nach Familie",
-    "Easiest first": "Leichteste zuerst",
-    "Most often needed": "Am häufigsten nötig",
-    "Most often needed first": "Häufigste zuerst",
+    "Catalogue order": "Katalogreihenfolge",
+    "Most often used": "Am häufigsten verwendet",
+    "Most often used first": "Häufigste zuerst",
     "Most worth learning": "Am lohnendsten",
     "Most worth learning first": "Lohnendste zuerst",
-    "In the order the solver tries them: a technique is only needed once everything above it has run dry.": "In der Reihenfolge, in der der Löser sie probiert: Eine Technik wird erst gebraucht, wenn alles darüber ausgeschöpft ist.",
-    "The techniques that turn up in the most puzzles sudokUI generates, whatever their difficulty.": "Die Techniken, die in den meisten Sudokus vorkommen, die sudokUI erzeugt, egal wie schwer sie sind.",
-    "How often a technique is needed, weighted by its rating cost. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it, and those come first.": "Wie oft eine Technik gebraucht wird, gewichtet nach ihren Technikpunkten. Schwierigkeit und Häufigkeit sind zweierlei: Eine schwere Technik, die oft vorkommt, lohnt die Mühe, sie zu lernen, und solche stehen vorn.",
+    "The catalogue follows sudokUI’s full search order and also lists techniques outside that order.": "Der Katalog folgt der vollständigen Suchreihenfolge von sudokUI und führt auch Techniken auf, die darin fehlen.",
+    "In a sample of {sample} generated puzzles, we counted each technique once per puzzle where sudokUI’s full solver used it. Other solutions may use different techniques.": "Bei jedem der {sample} erzeugten Sudokus zählten wir jede Technik einmal, die sudokUI auf seinem vollständigen Lösungsweg einsetzte. Andere Lösungswege können andere Techniken verwenden.",
+    "For each technique, we measured the share of {sample} generated puzzles in which sudokUI’s full solver used it at least once. The ranking multiplies this share by the technique’s sudokUI point value.": "Für jede Technik haben wir ermittelt, bei welchem Anteil von {sample} erzeugten Sudokus sie im vollständigen Lösungsweg von sudokUI mindestens einmal vorkam. Für die Rangfolge multiplizieren wir diesen Anteil mit dem Punktwert der Technik in sudokUI.",
     "Learn next": "Als Nächstes lernen",
     "Learn next first": "Nächste Lernziele zuerst",
     "The techniques most worth learning that you have used least on your own. Every move you make is credited with the easiest technique that justifies it, and a technique you have played unaided moves down the list. Your play stays on this device.": "Die lohnendsten Techniken, die du am wenigsten selbst angewendet hast. Jeder deiner Züge wird der leichtesten Technik gutgeschrieben, die ihn begründet, und eine Technik, die du ohne Hilfe gespielt hast, rückt in der Liste nach unten. Dein Spiel bleibt auf diesem Gerät.",
     "Your play: {n} unaided, {h} from hints": "Dein Spiel: {n} ohne Hilfe, {h} durch Hinweise",
-    "Added to a puzzle's HoDoKu rating each time the solver needs this technique": "Kommt jedes Mal zur HoDoKu-Bewertung eines Sudokus hinzu, wenn der Löser diese Technik braucht",
-    "Needed in {freq}": "Nötig in {freq}",
-    "Never needed": "Nie nötig",
     "Why it works": "Warum es funktioniert",
     "How to spot it": "So erkennst du es",
-    "Needed in {freq} that sudokUI generates.": "Nötig in {freq}, die sudokUI erzeugt.",
+    "With its full technique order, sudokUI used this technique in {count} of {sample} generated puzzles (about {freq}).": "Mit der vollständigen Suchreihenfolge verwendete sudokUI diese Technik in {count} von {sample} erzeugten Sudokus (etwa {freq}).",
+    "With its full technique order, sudokUI used this technique in {count} of {sample} generated puzzles.": "Mit der vollständigen Suchreihenfolge verwendete sudokUI diese Technik in {count} von {sample} erzeugten Sudokus.",
+    "With its full technique order, sudokUI used this technique in all {sample} puzzles in the sample.": "Mit der vollständigen Suchreihenfolge verwendete sudokUI diese Technik in allen {sample} Sudokus der Stichprobe.",
     "Also called {list}.": "Auch bekannt als {list}.",
-    "Practice this technique": "Diese Technik üben",
+    "Practise this technique": "Diese Technik üben",
     "Scan the running game for this technique (counts as assistance)": "Das laufende Spiel nach dieser Technik durchsuchen (zählt als Hilfe)",
     "Is it on my board?": "Ist sie auf meinem Spielfeld?",
     "Open as a page ↗": "Als Seite öffnen ↗",
@@ -2162,18 +2161,26 @@ const de: LearnLocale = {
     "{name} example on a sudoku board": "Beispiel für {name} auf einem Sudoku-Spielfeld",
     "Puzzle: {credit}.": "Sudoku: {credit}.",
     "a published example": "ein veröffentlichtes Beispiel",
+    "Puzzle source": "Quelle des Sudokus (Englisch)",
+    "Timeline sources": "Quellen zur Zeitleiste (Englisch)",
+    "Rating reference": "Quelle der Bewertungen (Englisch)",
     "In this puzzle the position comes after harder steps.": "In diesem Sudoku kommt die Position nach schwereren Schritten.",
     "Earlier steps already removed {list}.": "Schon durch frühere Schritte gestrichen: {list}.",
     "{d} from {cells}": "{d} aus {cells}",
     "{digits} from {cells}": "{digits} aus {cells}",
     "{list} and {last}": "{list} und {last}",
     "and {n} more": "und {n} weitere",
+    "How to follow this path": "So folgst du diesem Lösungsweg",
+    "In {settings} → {engine}, select “{all}” and turn on “{unique}”. Open the puzzle below and choose {steps}. Expand grouped singles if needed. Viewing the solution excludes this time from your records.": "Wähle unter {settings} → {engine} „{all}“ und aktiviere „{unique}“. Öffne das Rätsel unten und wähle {steps}. Klappe bei Bedarf die Gruppen von Singles auf. Wenn du die Lösung ansiehst, zählt die Zeit nicht für deine Rekorde.",
     "Open this position on the board": "Diese Position auf dem Spielfeld öffnen",
-    "The solver uses this on the hardest puzzles. It has no pattern to spot, so it is not offered in practice.": "Der Löser nutzt diese Technik bei den schwersten Sudokus. Sie hat kein Muster, das man erkennen könnte, deshalb gibt es sie nicht zum Üben.",
-    "The solver uses this on the hardest puzzles. So few puzzles need it that it is not offered in practice.": "Der Löser nutzt diese Technik bei den schwersten Sudokus. So wenige Sudokus brauchen sie, dass es sie nicht zum Üben gibt.",
-    "Implemented, but never needed: an easier technique always reaches the same result first.": "Eingebaut, aber nie nötig: Eine leichtere Technik kommt immer zuerst zum selben Ergebnis.",
-    "Only ever needed in puzzles made by hand for it: none can be generated, so it is not offered in practice.": "Nur in Sudokus nötig, die eigens dafür von Hand gebaut wurden: Keines lässt sich erzeugen, deshalb gibt es sie nicht zum Üben.",
-    "Not implemented in sudokUI: the chain engines already find everything it can.": "In sudokUI nicht eingebaut: Die Kettensuche findet schon alles, was diese Technik finden kann.",
+    "The solver can find this technique. We haven’t found suitable practice puzzles yet.": "Der Löser erkennt diese Technik. Bisher haben wir keine geeigneten Übungsaufgaben gefunden.",
+    "This technique is disabled by default in sudokUI and has no dedicated practice puzzles.": "Diese Technik ist in sudokUI standardmäßig deaktiviert. Für sie gibt es keine eigenen Übungsaufgaben.",
+    "The guide covers this technique. The solver has no separate search for it, and there are no practice puzzles for it.": "Der Leitfaden erklärt diese Technik. Der Löser sucht nicht gesondert danach und es gibt keine eigenen Übungsaufgaben dafür.",
+    "The solver distinguishes four variants (Digit, Nishio, Cell and Unit). They have no dedicated practice puzzles.": "Der Löser unterscheidet vier Varianten (Digit, Nishio, Cell und Unit). Für sie gibt es keine eigenen Übungsaufgaben.",
+    "This pattern appears too rarely in generated puzzles for regular practice. Try the worked example in the guide.": "Dieses Muster kommt in erzeugten Sudokus zu selten für regelmäßiges Üben vor. Probiere das Beispiel im Leitfaden aus.",
+    "The solver compares complete placements of one digit. This technique has no dedicated practice puzzles.": "Der Löser vergleicht alle Möglichkeiten, eine Ziffer im gesamten Gitter zu verteilen. Für diese Technik gibt es keine eigenen Übungsaufgaben.",
+    "The solver tests assumptions and follows their consequences. This technique has no dedicated practice puzzles.": "Der Löser prüft Annahmen und verfolgt ihre Folgen. Für diese Technik gibt es keine eigenen Übungsaufgaben.",
+    "The solver uses this as a last resort when it finds no other step. It is unavailable in Scan and Practice.": "Der Löser greift auf diese Methode zurück, wenn er keinen anderen Schritt findet. Sie ist weder in der Analyse noch unter „Übung“ verfügbar.",
     "Glossary: {term}": "Glossar: {term}",
     "The words sudoku solvers use, and that the hints in sudokUI use, each defined once.": "Die Wörter, die Sudoku-Spieler und die Hinweise in sudokUI verwenden, jedes einmal definiert.",
     "See": "Siehe",
@@ -2184,9 +2191,10 @@ const de: LearnLocale = {
     "above {n}": "über {n}",
     "up to {n}": "bis {n}",
     "no limit": "ohne Grenze",
-    "fewer than 1 in {n} puzzles": "weniger als 1 von {n} Sudokus",
-    "every puzzle": "allen Sudokus",
-    "{p}% of puzzles": "{p}\u00a0% der Sudokus",
+    "Not measured": "Nicht gemessen",
+    "{count} of {sample} puzzles": "{count} von {sample} Sudokus",
+    "all puzzles in this sample": "alle Sudokus dieser Stichprobe",
+    "{p}% of puzzles": "{p} % der Sudokus",
     "1 in {n} puzzles": "1 von {n} Sudokus",
     "Where 5 can go": "Wo die 5 stehen kann",
     "The same, by row": "Dasselbe, nach Zeilen",
@@ -2213,22 +2221,22 @@ const de: LearnLocale = {
     "Sudoku techniques": "Sudoku-Techniken",
     "{name}: sudoku technique explained": "{name}: Sudoku-Technik erklärt",
     "{what} Why it works, how to spot it, and a puzzle to practise on.": "{what} Warum es funktioniert, wie du es erkennst, und ein Sudoku zum Üben.",
-    "How the {name} works in sudoku: the pattern, why it is valid and how to spot it. {level} technique, rating score {score}.": "So funktioniert {name} im Sudoku: das Muster, warum es gilt und wie du es erkennst. Technik der Stufe {level}, {score} Technikpunkte.",
+    "Learn the {name} technique in sudoku. See how to spot the pattern and why it works.": "Lerne die Sudoku-Technik „{name}“ kennen. Erfahre, wie du das Muster erkennst und warum es funktioniert.",
     "{name} in sudoku": "{name} im Sudoku",
-    "rating cost {score}": "{score} Technikpunkte",
+    "sudokUI catalogue value {score}": "Katalogwert in sudokUI {score}",
+    "HoDoKu score {score}": "HoDoKu-Punkte {score}",
     "also called {list}": "auch bekannt als {list}",
     "how it fits": "wie es zusammenhängt",
-    "Step {n} of this puzzle's solution, found and verified by the sudokUI engine. Cells are named by row and column: r2c3 is row 2, column 3.": "Schritt {n} der Lösung dieses Sudokus, gefunden und geprüft vom Löser von sudokUI. Felder werden nach Zeile und Spalte benannt (englisch row und column): r2c3 ist Zeile 2, Spalte 3.",
+    "Step {n} on sudokUI’s full path with uniqueness enabled. Your Steps list may differ. In the diagram, r2c3 means row 2, column 3.": "Schritt {n} mit allen Techniken von sudokUI und aktivierter Eindeutigkeit. Deine Schrittfolge kann abweichen. Im Diagramm bedeutet r2c3 Zeile 2, Spalte 3.",
     "In this puzzle the position comes after steps harder than the technique itself.": "In diesem Sudoku kommt die Position nach Schritten, die schwerer sind als die Technik selbst.",
     "Play this puzzle from the start": "Dieses Sudoku von Anfang an spielen",
     "Open the guide in sudokUI": "Den Leitfaden in sudokUI öffnen",
     "Practise it on a real puzzle.": "Übe sie an einem echten Sudoku.",
-    "sudokUI generates a puzzle that needs {name} and takes you straight to the position where it applies. Hints draw the pattern on the board and explain the step.": "sudokUI erzeugt ein Sudoku, das {name} braucht, und bringt dich direkt zu der Position, in der die Technik greift. Hinweise zeichnen das Muster auf das Spielfeld und erklären den Schritt.",
-    "Practice {name}": "{name} üben",
+    "sudokUI opens a puzzle where you can use this technique. By default you start at that move. To play from the beginning, turn off “Jump to the technique” in Settings → Practice. Hints show the pattern and explain the step.": "sudokUI öffnet ein Sudoku, in dem du diese Technik anwenden kannst. Standardmäßig beginnst du bei diesem Zug. Wenn du von vorn spielen möchtest, schalte unter Einstellungen → Üben die Option „Zur Technik springen“ aus. Hinweise zeigen das Muster und erklären den Schritt.",
+    "Practise {name}": "„{name}“ üben",
     "Open in the app's guide": "Im Leitfaden der App öffnen",
-    "In a puzzle's HoDoKu rating": "In der HoDoKu-Bewertung eines Sudokus",
-    "Each time the solver needs {name}, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "Jedes Mal, wenn der Löser {name} braucht, steigt die HoDoKu-Bewertung des Sudokus um {score}. Die Technik gehört zur Stufe {level}.",
-    "It is needed in {freq} that sudokUI generates.": "Sie wird in {freq} gebraucht, die sudokUI erzeugt.",
+    "On HoDoKu’s rating path": "Auf dem Bewertungsweg von HoDoKu",
+    "HoDoKu awards {score} points each time it uses {name} on its rating path.": "Für die Technik „{name}“ vergibt HoDoKu jedes Mal {score} Punkte, wenn sie im Lösungsweg für die Bewertung vorkommt.",
     "How the HoDoKu rating works": "So funktioniert die HoDoKu-Bewertung",
     "More {family}": "Mehr aus der Familie {family}",
     "Sudoku solving techniques: all {n} explained": "Sudoku-Lösungsstrategien: alle {n} erklärt",
@@ -2238,8 +2246,7 @@ const de: LearnLocale = {
     "Play sudokUI": "sudokUI spielen",
     "How they fit together": "Wie sie zusammenhängen",
     "Worth learning first": "Was sich zuerst zu lernen lohnt",
-    "How often a technique is needed, weighted by its rating cost, over the {sample} puzzles sudokUI has generated and rated. Difficulty and frequency are different things: a hard technique that turns up often repays the effort of learning it.": "Wie oft eine Technik gebraucht wird, gewichtet nach ihren Technikpunkten, über die {sample} Sudokus, die sudokUI erzeugt und bewertet hat. Schwierigkeit und Häufigkeit sind zweierlei: Eine schwere Technik, die oft vorkommt, lohnt die Mühe, sie zu lernen.",
-    "{level}, needed in {freq}": "{level}, nötig in {freq}",
+    "{level} · {freq}": "{level} · {freq}",
     "Sudoku glossary: every solving term explained": "Sudoku-Glossar: alle Fachbegriffe erklärt",
     "Plain-English definitions of sudoku solving terms: candidates, strong and weak links, conjugate pairs, almost locked sets, fins, deadly patterns and more.": "Verständliche Definitionen der Sudoku-Fachbegriffe: Kandidaten, Strong Links und Weak Links, Conjugate Pairs, ALS, Flossen, tödliche Muster und mehr.",
     "Sudoku glossary": "Sudoku-Glossar",
@@ -2278,18 +2285,17 @@ const de: LearnLocale = {
     "Total score": "Bewertung",
     "Typical techniques": "Typische Techniken",
     "Score of every technique": "Punkte jeder Technik",
-    "HoDoKu adds these points each time it uses a technique. A dash means the technique is outside its default rating. Frequencies come from sudokUI’s own solution paths for {sample} generated puzzles.": "HoDoKu zählt diese Punkte bei jeder Anwendung einer Technik. Ein Strich bedeutet, dass HoDoKu die Technik bei der Bewertung standardmäßig auslässt. Die Häufigkeiten beruhen auf den Lösungswegen von sudokUI für {sample} erzeugte Sudokus.",
+    "Only steps on HoDoKu’s rating path add to the published score. A dash marks a technique outside its default rating.": "Nur die Schritte auf dem Lösungsweg, den HoDoKu für die Bewertung verwendet, zählen zur veröffentlichten Punktzahl. Ein Strich kennzeichnet Techniken außerhalb der Standardbewertung.",
     "Technique": "Technik",
     "Class": "Stufe",
     "Score": "Punkte",
-    "Needed in": "Nötig in",
+    "Used in sample": "In der Stichprobe verwendet",
     "Every technique explained": "Alle Techniken erklärt",
-    "sudokUI's own price for this technique: HoDoKu's rating does not use it": "Der eigene Preis von sudokUI für diese Technik: Die HoDoKu-Bewertung nutzt sie nicht",
-    "HoDoKu counts it as its {kind}, adding {score} to a puzzle's HoDoKu rating": "HoDoKu zählt sie als seine {kind} und rechnet {score} zur HoDoKu-Bewertung eines Sudokus",
-    "In sudokUI's engine": "In der Engine von sudokUI",
-    "HoDoKu counts {name} as its {kind}: each time the solver needs it, the puzzle's HoDoKu rating grows by {score}. Its class is {level}.": "HoDoKu zählt {name} als seine {kind}: Jedes Mal, wenn der Löser sie braucht, steigt die HoDoKu-Bewertung des Sudokus um {score}. Ihre Stufe ist {level}.",
-    "{name} is one of sudokUI's own techniques: HoDoKu's rating does not use it. In sudokUI's engine it costs {score}, a price sudokUI chose. Its class is {level}.": "{name} ist eine eigene Technik von sudokUI: Die HoDoKu-Bewertung nutzt sie nicht. In der Engine von sudokUI kostet sie {score}, ein Preis, den sudokUI gewählt hat. Ihre Stufe ist {level}.",
-    "HoDoKu has it too, but leaves it out of its rating by default.": "HoDoKu kennt sie auch, lässt sie aber standardmäßig aus seiner Bewertung heraus."
+    "In sudokUI’s catalogue": "Im Katalog von sudokUI",
+    "HoDoKu groups this technique under “{kind}” and awards {score} points each time it occurs on its rating path.": "HoDoKu ordnet diese Technik der Kategorie „{kind}“ zu und vergibt für jede Anwendung auf seinem Bewertungsweg {score} Punkte.",
+    "The same step is worth {score} points in sudokUI’s solver.": "Im Löser von sudokUI ist derselbe Schritt {score} Punkte wert.",
+    "The sudokUI catalogue value is {score} points. This technique is outside HoDoKu’s default rating.": "Der Katalogwert in sudokUI beträgt {score} Punkte. Diese Technik gehört nicht zur Standardbewertung von HoDoKu.",
+    "HoDoKu also supports this technique as an option.": "In HoDoKu kannst du diese Technik zusätzlich aktivieren.",
   }
 };
 

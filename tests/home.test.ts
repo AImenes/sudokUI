@@ -165,7 +165,7 @@ describe('the home page', () => {
 
   it('quotes the catalogue: the same numbers in every language', () => {
     const numbers = (s: string) => s.match(/\d+/g) ?? [];
-    const allowed = [String(COUNTS.implemented), String(COUNTS.practice)];
+    const allowed = [String(COUNTS.catalogued), String(COUNTS.practice)];
     const en = Object.fromEntries(texts(HOME.en));
     for (const n of Object.values(en).flatMap(numbers)) expect(allowed).toContain(n);
     expect(numbers(en.intro)).toEqual(allowed);

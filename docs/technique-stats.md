@@ -29,10 +29,11 @@ justifies it?
 2. A placement that is a full house, a naked single or a hidden single in
    that grid is credited directly, and the step is built for that very
    cell (`singleAt`), so it can be shown as a hint.
-3. Otherwise the player made eliminations in their head first. The solver
-   plays on from the grid, cheapest technique first, until the placement
-   becomes a single or the candidate is gone; the hardest technique on
-   that short path is the credit, and the path is the proof.
+3. Otherwise the solver tries techniques in its configured search order
+   until the placement becomes a single or the candidate is gone.
+   The technique with the highest catalogue index on that short path
+   gets the credit. The path supplies the proof. The index and a step's
+   score are separate quantities.
 4. Past the budget (60 steps or 300 ms), the move is "beyond the
    catalogue": credited to no technique, but counted. A practice game
    that has not found its technique yet gives the worker longer, 60 steps
@@ -91,7 +92,9 @@ into neither the game's tally nor the record.
   with;
 - the days the daily puzzle was solved, for the streak.
 
-Nothing leaves the device.
+The technique record and find counts stay on the device. Separately,
+the app reports first moves and completions by default when online.
+See [Privacy](https://sudokui.app/privacy/) for the fields and settings.
 
 ## Surfaces
 
@@ -116,32 +119,22 @@ Nothing leaves the device.
   by cost) divided by one plus the unaided uses, so a technique the
   player has shown they can do moves down the list.
 
-- **The practice list** (Learn → Practice; the Learn button in the menu
-  row opens it, `src/ui/Practice.tsx`, `src/content/practiceList.ts`):
-  every technique that can be practised (the 61 of `PRACTICE_TECHS`), by
-  level under the level's dot, name and lead, each level's techniques in
-  the order the solver needs them, drawn by the New game menu's hand
-  ([learn.md](learn.md)). A row is the technique's name (a link to its
-  Theory page), how often puzzles need it, the player's own record of it
-  as a tag ("2 unaided · 1 hinted", "2 · 1" on a phone; none for a
-  technique never met) and Practice; a green dot on Practice says a
-  puzzle is ready and starts at once; a screen reader hears "Practice
-  X-Wing", not 61 times "Practice". A technique fewer
-  than 1 puzzle in 100 needs carries a small "rare" label (`RARE_BELOW`):
-  said, never hidden. The label goes by the figure the row shows, so
-  "1 in 100 puzzles" (Unique Rectangle Type 4, 1 in 101 rounded to two
-  digits) has none and "1 in 110" has it. A quiet ✓ marks one used
-  unaided three times (`LEARNED_AT`): information, not a grade. The 19
-  the catalogue has but practice cannot serve sit in one closed fold at
-  the end, "Not practisable, and why", one line each with its reason.
-  Below it, the record: solves, unassisted solves, best and average time
-  per level, and the daily streak, the part that brings a player back,
-  under a heading of its own. It is 61 rows down, so a line under the
-  switch leads to it ("🔥 Daily streak: 5 days · Your record ↓", or just "Your
-  record ↓"; shown once there is a record), and the win screen's "Your
-  record" opens the list there. Back from a technique's Theory page by
-  the Practice tab, the list opens where it was left; from the menu, at
-  the top.
+- **The practice list** in [Learn](learn.md) groups the 62 entries in
+  `PRACTICE_TECHS` by level. Within each level it follows sudokUI's
+  full search order (`src/content/practiceList.ts`). Each row links
+  to Theory and shows how often the solver used the technique in
+  [the sample](frequency.md). A tag shows the player's record once
+  they have one. A green dot on the practice button means a puzzle
+  is ready. The button's accessible name includes the technique.
+  The “rare” label appears when the displayed frequency is below one
+  in 100 (`RARE_BELOW`). For instance, a rounded “1 in 100” gets no
+  label, while “1 in 110” does. A ✓ marks three or more unaided uses
+  (`LEARNED_AT`). An expandable list explains why the remaining 20
+  catalogue entries have no dedicated practice puzzles.
+  Below the list, the record shows solves, unassisted solves, best
+  and average times per level and the daily streak. “Your record”
+  jumps directly there from the top of the list or the win screen.
+  Returning from Theory restores the previous scroll position.
 
   It is not a course (the owner, 1 December 2026: "We are making the
   world's best app where people play at their own pace and practise what
@@ -170,7 +163,10 @@ Two things say it:
   prepared for (`practiceTarget`, the one Hint shows). A move that does
   what that step does (its placement, one of its removals, or a digit
   placed where its removals leave only it) is found with the move
-  (`matchesTarget`), with no worker asked.
+  (`matchesTarget`). This shortcut requires the prepared position. Its
+  placements must still stand and its removed candidates must stay out.
+  A single must still be that kind of single. The usual worker credit
+  for the move tally runs independently.
 - **Any other instance, by the move's credit.** Every correct move of
   the player's own is credited anyway with the easiest technique that
   justifies it (above). When that credit comes back and names the
@@ -179,8 +175,14 @@ Two things say it:
   the technique, whichever instance the player saw. A credit that names
   an easier technique (a naked single in a Hidden Single practice, a
   candidate Locked Candidates removes in an X-Wing practice), a harder
-  one, or none, finds nothing. The engine is not asked to list a
-  technique's instances; the finders still return one.
+  one, or none, finds nothing. When a move needs a check on the
+  current board, some finders can search for a matching instance
+  as described below.
+
+Practice starts a worker on its first move that needs a credit. It reuses
+that worker for later proofs, including rotated positions. This lets a
+find reach the screen even while the generator rates the next puzzle.
+Ordinary games still use the background worker for their move tally.
 
 **A single is found only as the board's own single.** The credit is the
 hardest technique on the solver's way to the move, so a digit placed six
@@ -195,14 +197,23 @@ single on the board as it stood (`justify`'s `direct`; `uses` in
 that is a naked single and a hidden single at once is the easier one's,
 as in the solver.
 
-Every other technique keeps the path. Its removals are never a single on
-the board, and a digit that follows from them needed the technique: in a
-Unique Rectangle practice the digit placed where the rectangle's
-removals leave one place for it is found. The credit is the easiest
-known justification, not the player's reasoning, here as in the record:
-a move the player made with the technique in mind does not count once
-something easier explains it (a candidate that Pointing removed a moment
-ago and a hidden single now removes too).
+**Starting from the givens.** With Jump off, the prepared target is a
+prediction. A proof can reach the right move dozens of steps before
+the pattern is available to the player. In that case the worker checks
+the step against the candidates on the board before granting a find.
+For subsets, intersections, basic and finned fish, common wings and
+single-digit patterns, the finder can keep looking past an unrelated
+instance until it finds the matching removals. Other finders return one
+step, so they can miss a second simultaneous instance. The same check
+applies after a rewind behind the prepared position. It changes neither
+the ordinary move tally nor a puzzle's rating.
+
+On a prepared board a placement can also demonstrate a technique. A
+player practising Unique Rectangles might place the digit left with only
+one possible cell after the rectangle's eliminations. The worker credits
+the easiest explanation it can establish. If a new Hidden Single now
+explains a move previously available through Pointing, the worker credits
+the single. The app cannot tell which argument the player saw.
 
 **Chains and almost locked sets: the board is asked turned as well.** A
 finder returns the instance it comes to first, and for most techniques
@@ -316,21 +327,42 @@ its kind and whether it was assisted (`recordWin`).
 Two questions are answered on the screen at every moment of a practice
 puzzle, without opening anything: what there is to do, and whether it is
 done (`PracticeState` and `usePracticeStanding` in `src/ui/App.tsx`,
-`.practice-bar` in `src/ui/styles.css`). The bar reads "Practicing" and
+`.practice-bar` in `src/ui/controls.css`). The bar reads "Practicing" and
 the technique's name, which opens its guide, then its state:
 
 | When | English | Norsk | Español | Next puzzle |
 | --- | --- | --- | --- | --- |
-| Not found | find any one | én er nok | basta con uno | quiet |
+| Placement | Place one digit | Sett inn ett tall | Coloca un dígito | quiet |
+| Elimination | Remove one candidate | Fjern én kandidat | Elimina un candidato | quiet |
 | A hint played the technique | a hint played it | et hint spilte den | lo jugó una pista | filled |
 | Solved without a find | not found | ikke funnet | no encontrado | filled |
 | Found | ✓ found | ✓ funnet | ✓ encontrado | filled |
 | Found more than once | ✓ found ×2 | ✓ funnet ×2 | ✓ encontrado ×2 | filled |
 
+With automatic candidates, a prepared elimination shows one input sequence,
+“Cell → Corner → digit”. Centre works too. A chain exercise offers a second
+route through the trainer. With manual candidates, remove the digit from
+the layer where it is written. The expandable instructions explain how to
+get a full list. Starting from scratch keeps the ordinary next-move hint
+until the player reaches the technique.
+
+The walkthrough arrows change the explanation. Next puzzle starts another
+exercise. The button keeps its full meaning on phones as well as desktops.
+
 One example is enough. The first find fills Next puzzle and replaces the
 goal with a check. The live region announces the first find. When the
 check is in view, the floating copy of that announcement stays hidden
 to leave the controls clear.
+
+If a pattern removes several candidates, the bar can show “1 of 3
+removed” and later “3 of 3 removed”. The first qualifying move already
+earned the find. Finishing the removals is optional. The count follows
+the pattern most recently worked on, even if two worker replies arrive
+out of order. Undo can take the count back while the find stands. If a
+placement or an applied hint removes a remaining candidate, the counter
+steps aside. Only the player's own strikes count. These marks live in
+the local game and its undo history. The server receives no find or
+removal events.
 
 - **Further finds** are counted beside the mark. No notice and no
   pop-up: the number changes, with one pulse of 0.45 s drawn over its
@@ -387,8 +419,22 @@ while the player scrolls. The N shortcut starts the next puzzle.
 Show me opens the prepared technique when the next logical step matches.
 The player still makes the move or chooses Apply step. Practice from the
 start offers Hint with the usual assistance prompt. The chain trainer
-keeps its separate Build it yourself action and reserves its space
-once the player has found the chain.
+offers Build it yourself when it can demonstrate a target removal.
+During training the candidate count and Done take the places of
+Show me and Build.
+
+The player can earn a chain find by removing a candidate or by building
+a chain that proves the target. Hint and H are unavailable during
+training. A board started from the givens leaves the chain's target
+hidden. A Nice Loop may either place or eliminate, so the prompt
+mentions both possibilities on these boards.
+
+The matching Practice hint and its controls share one card. Walking
+through a step keeps Back and Next above the changing explanation.
+Press a cell reference such as `r1c7` to outline that square for 3.5
+seconds. Press it again to clear the outline. The highlight is temporary
+and leaves selection, pencil marks, the timer and the move tally alone.
+Grouped notation such as `r1c78` stays plain text.
 
 Two settings of the credit matter here:
 

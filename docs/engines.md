@@ -48,21 +48,22 @@ sudokUI's full engine with it (the owner's rule).
 
 ### sudokUI's engine (`src/engine/`)
 
-- **What it is.** A catalogue of 82 techniques, 75 of them in the solver's
-  order, each with a finder that returns the step with what the hint needs: the cells and candidates to highlight, the
-  chain's links, the words of the explanation in five languages. It knows
+- **What it is.** The [catalogue](techniques-and-formats.md#technique-library)
+  has 82 entries. With uniqueness enabled the full solve order includes
+  74 finders and the Brute Force fallback. A finder returns the step,
+  the cells and candidates to highlight, any chain links and the text
+  for an explanation in five languages. The solver knows
   every technique HoDoKu rates with, and more: WXYZ-Wing, Chute Remote Pair,
   3D Medusa, AIC with ALSs, Death Blossom (which HoDoKu has but leaves off),
   Fireworks, Tridagon, Exocet, Pattern Overlay and others.
-- **What it does.** Hints and Steps; Scan; practice (finding and serving a
-  puzzle for a technique); Check's why-not proofs and the credit of a
-  player's own move (`justify`); the filters a generated puzzle must pass to
-  be served for its level (`fitForLevel`: its hardest step must come on a
-  board with room in it); Learn's worked examples and how often each
-  technique is needed.
+- **What it does.** It powers Hints, Steps, Scan and Practice. It also
+  explains mistakes, attributes moves (`justify`) and filters generated
+  puzzles (`fitForLevel`). Learn uses it for worked examples and to
+  measure how often each technique appears in [the sample](frequency.md).
 - **What it no longer does.** Since 19 December 2026 it does not give the
-  number in the header. Its own score (`ratePuzzle`) still exists, used only
-  inside the engine (generation, practice, frequencies).
+  main rating in the header. Its own score (`ratePuzzle`) is used in
+  generation, practice and frequency measurements. The optional
+  developer tools also show it for comparison.
 
 ## Where each is used
 
@@ -76,8 +77,8 @@ sudokUI's full engine with it (the owner's rule).
 | Hints | sudokUI's engine, HoDoKu's techniques first (the setting) | Explained and drawn; the same kind of step the rating counts |
 | Steps | sudokUI's engine, by the same setting | As hints |
 | "sudokUI also sees …" beside a hint | sudokUI's engine, its own techniques | Shows what sudokUI adds, without claiming it is easier |
-| Practice | sudokUI's engine, all techniques | A practice of 3D Medusa must reach a 3D Medusa |
-| Scan | sudokUI's engine, all techniques | Every pattern on the board |
+| Practice | sudokUI's engine, full order | A 3D Medusa drill must reach a 3D Medusa |
+| Scan | sudokUI's enabled finders, subject to the uniqueness setting | One example per matching technique in the current position |
 | Check's proofs, the credit of a move | sudokUI's engine, all techniques | A player's valid 3D Medusa counts as one |
 | Learn's examples and frequencies | sudokUI's engine | Its catalogue |
 | Engine labels in Learn and Practice | both | Says which engines have each technique |
@@ -104,10 +105,11 @@ In Settings, under **Engine and Hints**, beside "Use uniqueness in hints":
 - **HoDoKu's techniques first** (the default). The order the engine looks
   in puts HoDoKu's techniques first, each in the solver's order, and
   sudokUI's own after them, so they fire only where HoDoKu's find nothing
-  (`src/engine/hintOrders.ts`). The hint and Steps then take the same kind
-  of step HoDoKu's rating counts.
-- **All of sudokUI's techniques.** The full engine's order, as hints were
-  before: the cheapest technique first, sudokUI's own among them.
+  (`src/engine/hintOrders.ts`). The path and hardest step can still
+  differ from those used for the published rating.
+- **All of sudokUI's techniques.** The solver tries enabled techniques
+  in catalogue index order. An earlier technique can cost more points
+  than a later one.
 
 It works with the uniqueness setting (either combination), changes hints and
 Steps only, never the rating, and a practice game takes the full engine

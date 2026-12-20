@@ -1,13 +1,12 @@
 /**
- * The human-style solver: tries every enabled technique in SOLVE_ORDER
- * (cheapest first) to find the next step, applies steps, and rates whole
- * puzzles by summing per-technique scores along the solve path — the same
- * model HoDoKu uses. This is the single integration point for technique
- * finders; see `ratings.ts` for the catalogue and `techniques/` for finders.
+ * The human-style solver tries finders in the supplied search order
+ * (SOLVE_ORDER by default) and adds catalogue scores along its path.
+ * The published rating comes from a separate path in published.ts.
+ * See ratings.ts for the catalogue and techniques/ for finders.
  */
 import { Grid, cloneGrid, setValue, bit, isSolved, isBroken, cellName, parseGrid } from './board';
 import { solve } from './bruteForce';
-import { Step, withHouses } from './steps';
+import { Step, withHouses, type AcceptEliminations } from './steps';
 import { tr } from './text';
 import { Tech, TECHS, Level, LEVELS, LEVEL_MAX_SCORE, SOLVE_ORDER, maxLevel } from './ratings';
 import { findFullHouse, findNakedSingle, findHiddenSingle } from './techniques/singles';
@@ -48,34 +47,34 @@ import { findGroupedAic, findAlsAic, findGroupedNiceLoop } from './techniques/gr
 import { findFireworks } from './techniques/fireworks';
 import { findTridagon } from './techniques/tridagon';
 
-type Finder = (g: Grid) => Step | null;
+type Finder = (g: Grid, accept?: AcceptEliminations) => Step | null;
 
 const FINDERS: Partial<Record<Tech, Finder>> = {
   FULL_HOUSE: findFullHouse,
   NAKED_SINGLE: findNakedSingle,
   HIDDEN_SINGLE: findHiddenSingle,
-  LOCKED_PAIR: (g) => findNakedSubset(g, 2, true),
-  LOCKED_TRIPLE: (g) => findNakedSubset(g, 3, true),
+  LOCKED_PAIR: (g, accept) => findNakedSubset(g, 2, true, accept),
+  LOCKED_TRIPLE: (g, accept) => findNakedSubset(g, 3, true, accept),
   LOCKED_CANDIDATES_1: findLockedCandidates1,
   LOCKED_CANDIDATES_2: findLockedCandidates2,
-  NAKED_PAIR: (g) => findNakedSubset(g, 2, false),
-  NAKED_TRIPLE: (g) => findNakedSubset(g, 3, false),
-  HIDDEN_PAIR: (g) => findHiddenSubset(g, 2),
-  HIDDEN_TRIPLE: (g) => findHiddenSubset(g, 3),
-  NAKED_QUADRUPLE: (g) => findNakedSubset(g, 4, false),
-  HIDDEN_QUADRUPLE: (g) => findHiddenSubset(g, 4),
-  X_WING: (g) => findBasicFish(g, 2),
-  SWORDFISH: (g) => findBasicFish(g, 3),
-  JELLYFISH: (g) => findBasicFish(g, 4),
-  SQUIRMBAG: (g) => findBasicFish(g, 5),
-  WHALE: (g) => findBasicFish(g, 6),
-  LEVIATHAN: (g) => findBasicFish(g, 7),
+  NAKED_PAIR: (g, accept) => findNakedSubset(g, 2, false, accept),
+  NAKED_TRIPLE: (g, accept) => findNakedSubset(g, 3, false, accept),
+  HIDDEN_PAIR: (g, accept) => findHiddenSubset(g, 2, accept),
+  HIDDEN_TRIPLE: (g, accept) => findHiddenSubset(g, 3, accept),
+  NAKED_QUADRUPLE: (g, accept) => findNakedSubset(g, 4, false, accept),
+  HIDDEN_QUADRUPLE: (g, accept) => findHiddenSubset(g, 4, accept),
+  X_WING: (g, accept) => findBasicFish(g, 2, accept),
+  SWORDFISH: (g, accept) => findBasicFish(g, 3, accept),
+  JELLYFISH: (g, accept) => findBasicFish(g, 4, accept),
+  SQUIRMBAG: (g, accept) => findBasicFish(g, 5, accept),
+  WHALE: (g, accept) => findBasicFish(g, 6, accept),
+  LEVIATHAN: (g, accept) => findBasicFish(g, 7, accept),
   REMOTE_PAIR: findRemotePair,
   CHUTE_REMOTE_PAIR: findChuteRemotePair,
   BUG_PLUS_1: findBugPlus1,
-  SKYSCRAPER: (g) => findTurbotFamily(g, 'SKYSCRAPER'),
-  TWO_STRING_KITE: (g) => findTurbotFamily(g, 'TWO_STRING_KITE'),
-  TURBOT_FISH: (g) => findTurbotFamily(g, 'TURBOT_FISH'),
+  SKYSCRAPER: (g, accept) => findTurbotFamily(g, 'SKYSCRAPER', accept),
+  TWO_STRING_KITE: (g, accept) => findTurbotFamily(g, 'TWO_STRING_KITE', accept),
+  TURBOT_FISH: (g, accept) => findTurbotFamily(g, 'TURBOT_FISH', accept),
   EMPTY_RECTANGLE: findEmptyRectangle,
   W_WING: findWWing,
   XY_WING: findXYWing,
@@ -90,12 +89,12 @@ const FINDERS: Partial<Record<Tech, Finder>> = {
   HIDDEN_RECTANGLE: findHiddenRectangle,
   AVOIDABLE_RECTANGLE_1: (g) => findAvoidableRectangle(g, 1),
   AVOIDABLE_RECTANGLE_2: (g) => findAvoidableRectangle(g, 2),
-  FINNED_X_WING: (g) => findFinnedFish(g, 2, false),
-  SASHIMI_X_WING: (g) => findFinnedFish(g, 2, true),
-  FINNED_SWORDFISH: (g) => findFinnedFish(g, 3, false),
-  SASHIMI_SWORDFISH: (g) => findFinnedFish(g, 3, true),
-  FINNED_JELLYFISH: (g) => findFinnedFish(g, 4, false),
-  SASHIMI_JELLYFISH: (g) => findFinnedFish(g, 4, true),
+  FINNED_X_WING: (g, accept) => findFinnedFish(g, 2, false, accept),
+  SASHIMI_X_WING: (g, accept) => findFinnedFish(g, 2, true, accept),
+  FINNED_SWORDFISH: (g, accept) => findFinnedFish(g, 3, false, accept),
+  SASHIMI_SWORDFISH: (g, accept) => findFinnedFish(g, 3, true, accept),
+  FINNED_JELLYFISH: (g, accept) => findFinnedFish(g, 4, false, accept),
+  SASHIMI_JELLYFISH: (g, accept) => findFinnedFish(g, 4, true, accept),
   EXTENDED_RECTANGLE: findExtendedRectangle,
   SUE_DE_COQ: findSueDeCoq,
   SIMPLE_COLORS: findSimpleColors,
@@ -133,7 +132,10 @@ const FINDERS: Partial<Record<Tech, Finder>> = {
   UNIT_FORCING_CHAIN: findUnitForcing
 };
 
-/** Find the next step in HoDoKu order. Never returns BRUTE_FORCE. */
+/** The finders Scan can run. Brute Force is a solve-path fallback only. */
+export const SCAN_TECHS = SOLVE_ORDER.filter((tech) => FINDERS[tech]);
+
+/** Return the first step in the supplied order. Never returns BRUTE_FORCE. */
 export function findNextStep(g: Grid, order: Tech[] = SOLVE_ORDER): Step | null {
   for (const tech of order) {
     const finder = FINDERS[tech];
@@ -146,19 +148,19 @@ export function findNextStep(g: Grid, order: Tech[] = SOLVE_ORDER): Step | null 
 
 /**
  * The step the solver's finder for one technique returns in this position
- * (its first instance), or null.
+ * (its first instance), or null. For practice, finders that can
+ * cheaply check more instances can skip unrelated eliminations.
+ * Always check the result too, including for single-result finders.
  */
-export function findStep(tech: Tech, g: Grid): Step | null {
-  const finder = FINDERS[tech];
-  return finder ? withHouses(finder(g), g) : null;
+export function findStep(tech: Tech, g: Grid, accept?: AcceptEliminations): Step | null {
+  const step = FINDERS[tech]?.(g, accept);
+  return step && (!accept || accept(step.eliminations)) ? withHouses(step, g) : null;
 }
 
 /**
- * Every technique that fires in this exact position, cheapest first — one
- * step per technique. The solve path always takes the cheapest, but a human
- * may prefer the pattern they are better at spotting; this shows the whole
- * menu. Runs every enabled finder once, so expect ~100–400 ms on hard
- * positions.
+ * Scan runs each finder in the supplied order once. It can return one
+ * example per matching technique even when the board has several.
+ * Expect ~100–400 ms on hard positions.
  */
 export function findAllSteps(g: Grid, order: Tech[] = SOLVE_ORDER): Step[] {
   const out: Step[] = [];
@@ -216,9 +218,9 @@ export function levelOf(techLevel: Level, score: number): Level {
 }
 
 /**
- * Rate a puzzle HoDoKu-style: solve with the cheapest applicable technique
- * each step, sum the scores, and derive the difficulty level. With a
- * `limit`, returns null as soon as the puzzle is past it.
+ * Compute sudokUI's rating using the first applicable step in search
+ * order and summing the scores. With a `limit`, return null as soon
+ * as the puzzle is past it.
  */
 export function ratePuzzle(
   input: Grid | string,

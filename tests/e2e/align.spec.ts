@@ -207,11 +207,9 @@ test.describe('the controls beside the board', () => {
       await openHint(page);
       const hinted = await edges(page);
       expect(sameKey(hinted.key, before.key), `${JSON.stringify(before.key)} then ${JSON.stringify(hinted.key)}`).toBe(true);
-      // up to 1200 px tall the panel leads the column, beside the board's top; taller, it opens
-      // below the controls and moves nothing: the box still ends on the board's foot
+      // The explanation belongs beside the board, even on a tall monitor.
       const panel = (await page.locator('.side > .hint-panel').boundingBox())!;
-      if (height > 1200) expect(misaligned(hinted, 'with a hint')).toEqual([]);
-      else expect(Math.abs(panel.y - hinted.boardTop)).toBeLessThanOrEqual(1);
+      expect(Math.abs(panel.y - hinted.boardTop)).toBeLessThanOrEqual(1);
       await page.locator('.hint-panel').getByRole('button', { name: 'Close' }).click();
       await page.getByRole('button', { name: 'Pause game' }).click();
       await expect(page.locator('.pause-card')).toBeVisible();

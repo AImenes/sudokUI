@@ -240,7 +240,7 @@ test.describe('Hide marks, the key and a hint', () => {
     const eye = page.getByRole('button', { name: 'Hide marks', exact: true });
     const label = page.locator('.marks-hidden');
     const toast = page.locator('.toast');
-    const WHY = 'The chain trainer is open: a chain is built on the candidates, so they stay on the board until you press Done.';
+    const WHY = 'Candidates stay visible while you build a chain. Close the trainer to hide them.';
     // Fill, hidden, then Chain: every candidate is on the board to be tapped
     await page.getByRole('button', { name: /Fill/ }).first().click();
     await page.getByRole('button', { name: 'Use Fill once' }).click();
@@ -272,7 +272,7 @@ test.describe('Hide marks, the key and a hint', () => {
     await expect(page.locator('.hint-panel')).toContainText('4 in r1c1 starts the chain');
     expect((await marksDrawn(page)).length).toBe(candidates.length);
     // Done: the trainer closes, and the eye hides again
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.locator('.hint-panel')).toHaveCount(0);
     await eye.click();
     await expect(eye).toHaveAttribute('aria-pressed', 'true');

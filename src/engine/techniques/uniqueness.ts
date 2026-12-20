@@ -22,7 +22,7 @@ import { listAnd, tr, unitName } from '../text';
  * adds (the roof's extra digit, the key digit gold, G5); the conclusion
  * opening with why the pattern would be deadly: with only the pair in all
  * four corners, none of them a given, the corners could swap and the
- * puzzle would have two solutions. The roles, and so the drawing and the
+ * puzzle would have at least two solutions. The roles, and so the drawing and the
  * Copy step line, are as they were.
  */
 
@@ -239,8 +239,8 @@ function uniquenessAt(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6, rect: Rect): Step | 
             ],
             lead:
               elims.length === 1
-                ? tr`If ${cellName(target)} were ${elims[0].digit}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`
-                : tr`If ${cellName(target)} were ${x} or ${y}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`
+                ? tr`If ${cellName(target)} were ${elims[0].digit}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have at least two solutions.`
+                : tr`If ${cellName(target)} were ${x} or ${y}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have at least two solutions.`
           },
           description: tr`Unique Rectangle Type 1: ${cellNames(cells)} would form a deadly pattern on ${x}/${y}; ${cellName(target)} cannot be ${x} or ${y}.`
         };
@@ -281,7 +281,7 @@ function uniquenessAt(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6, rect: Rect): Step | 
               { text: floorAndRoof(x, y, exact, extra, rect.missing), show: ['primary'] },
               { text: tr`Each of ${named(extra)} holds just one other digit, the same one: ${z}.`, show: ['secondary'] }
             ],
-            lead: `${tr`If neither ${cellName(e1)} nor ${cellName(e2)} were ${z}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`} ${oneOfThemSees(z, extra, elims)}`
+            lead: `${tr`If neither ${cellName(e1)} nor ${cellName(e2)} were ${z}, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have at least two solutions.`} ${oneOfThemSees(z, extra, elims)}`
           },
           description: tr`Unique Rectangle Type 2: to avoid the deadly pattern on ${x}/${y}, one of ${cellName(e1)}/${cellName(e2)} must be ${z}, so ${z} is removed from cells seeing both.`
         };
@@ -332,7 +332,7 @@ function uniquenessAt(g: Grid, type: 1 | 2 | 3 | 4 | 5 | 6, rect: Rect): Step | 
                 { text: floorAndRoof(x, y, exact, extra, rect.missing), show: ['primary'] },
                 { text: tr`In ${unitName(confined)}, ${keep} is a candidate only in the roof, so ${cellName(e1)} or ${cellName(e2)} is ${keep}.`, show: ['secondary'] }
               ],
-              lead: tr`If ${cellName(e1)} or ${cellName(e2)} were ${kill}, the other would be ${keep}, and all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`
+              lead: tr`If ${cellName(e1)} or ${cellName(e2)} were ${kill}, the other would be ${keep}, and all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have at least two solutions.`
             },
             description: tr`Unique Rectangle Type 4: ${keep} is locked into ${cellName(e1)}/${cellName(e2)}; keeping ${kill} there would force the deadly pattern, so ${kill} is removed from ${cellName(e1)} and ${cellName(e2)}.`
           };
@@ -379,7 +379,7 @@ function uniqueness3(g: Grid, rect: Rect, pairMask: number, extra: number[]): St
         const deadly = cellNames(rect.cells);
         const [x, y] = [rect.x, rect.y];
         const floor = rect.cells.filter((c) => !extra.includes(c));
-        const why = tr`If neither roof cell took one of its extras, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`;
+        const why = tr`If neither roof cell took one of its extras, all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have at least two solutions.`;
         return {
           tech: 'UNIQUENESS_3',
           placements: [],
@@ -475,7 +475,7 @@ function uniqueness5(
         },
         { text: tr`Each of ${named(extra)} holds just one other digit, the same one: ${z}.`, show: ['secondary'] }
       ],
-      lead: `${tr`If none of ${named(extra)} were ${z}, all four corners would hold only ${rect.x} and ${rect.y}; they could swap, and the puzzle would have two solutions.`} ${oneOfThemSees(z, extra, elims)}`
+      lead: `${tr`If none of ${named(extra)} were ${z}, all four corners would hold only ${rect.x} and ${rect.y}; they could swap, and the puzzle would have at least two solutions.`} ${oneOfThemSees(z, extra, elims)}`
     },
     description: tr`Unique Rectangle Type 5: one of ${cellNames(extra)} must be ${z} to avoid the deadly pattern, so ${z} is removed from cells seeing all of them.`
   };
@@ -539,7 +539,7 @@ function uniqueness6(
             show: ['secondary']
           }
         ],
-        lead: tr`If ${cellName(extra[0])} or ${cellName(extra[1])} were ${d}, both would be, and ${named(exact)} would both be ${other}: all four corners would hold only ${rect.x} and ${rect.y}; they could swap, and the puzzle would have two solutions.`
+        lead: tr`If ${cellName(extra[0])} or ${cellName(extra[1])} were ${d}, both would be, and ${named(exact)} would both be ${other}: all four corners would hold only ${rect.x} and ${rect.y}; they could swap, and the puzzle would have at least two solutions.`
       },
       description: rowsStrong
         ? tr`Unique Rectangle Type 6: ${d} is confined to the rectangle in both rows; placing it in a roof corner would force the deadly pattern, so ${d} is removed from ${cellNames(extra)}.`
@@ -627,7 +627,7 @@ function hiddenRectangleAt(g: Grid, rect: Rect): Step | null {
                 show: ['secondary']
               }
             ],
-            lead: tr`If ${cellName(B)} were ${weak}, ${unitName(rowOf(B))} would have its ${strong} in ${cellName(rowMate)} and ${unitName(9 + colOf(B))} its ${strong} in ${cellName(colMate)}, so ${cellName(A)}, which sees both, would be ${weak}: all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have two solutions.`
+            lead: tr`If ${cellName(B)} were ${weak}, ${unitName(rowOf(B))} would have its ${strong} in ${cellName(rowMate)} and ${unitName(9 + colOf(B))} its ${strong} in ${cellName(colMate)}, so ${cellName(A)}, which sees both, would be ${weak}: all four corners would hold only ${x} and ${y}; they could swap, and the puzzle would have at least two solutions.`
           },
           description: tr`Hidden Rectangle: ${cellName(A)} holds only ${x}/${y}, and ${strong} is confined to the rectangle in ${cellName(B)}'s row and column; ${cellName(B)} cannot be ${weak} or the deadly pattern appears.`
         };
@@ -682,7 +682,7 @@ export function findAvoidableRectangle(g: Grid, type: 1 | 2): Step | null {
                   },
                   { text: tr`The fourth corner, ${cellName(U)}, still has ${a} as a candidate.`, show: ['secondary'] }
                 ],
-                lead: tr`If ${cellName(U)} were ${a}, all four corners would hold only ${Math.min(a, g.values[adj[0]])} and ${Math.max(a, g.values[adj[0]])}, none of them a given; they could swap, and the puzzle would have two solutions.`
+                lead: tr`If ${cellName(U)} were ${a}, all four corners would hold only ${Math.min(a, g.values[adj[0]])} and ${Math.max(a, g.values[adj[0]])}, none of them a given; they could swap, and the puzzle would have at least two solutions.`
               },
               description: tr`Avoidable Rectangle Type 1: setting ${cellName(U)} to ${a} would complete an interchangeable rectangle of solved (non-given) cells, contradicting the puzzle's unique solution.`
             };
@@ -736,7 +736,7 @@ export function findAvoidableRectangle(g: Grid, type: 1 | 2): Step | null {
                   },
                   { text: tr`Each of ${named([u1, u2])} holds just one other digit, the same one: ${cDigit}.`, show: ['secondary'] }
                 ],
-                lead: `${tr`If neither ${cellName(u1)} nor ${cellName(u2)} were ${cDigit}, they would be ${dv1} and ${dv2}, and all four corners would hold only ${Math.min(dv1, dv2)} and ${Math.max(dv1, dv2)}, none of them a given; they could swap, and the puzzle would have two solutions.`} ${oneOfThemSees(cDigit, [u1, u2], elims)}`
+                lead: `${tr`If neither ${cellName(u1)} nor ${cellName(u2)} were ${cDigit}, they would be ${dv1} and ${dv2}, and all four corners would hold only ${Math.min(dv1, dv2)} and ${Math.max(dv1, dv2)}, none of them a given; they could swap, and the puzzle would have at least two solutions.`} ${oneOfThemSees(cDigit, [u1, u2], elims)}`
               },
               description: tr`Avoidable Rectangle Type 2: to avoid an interchangeable rectangle with the solved cells ${cellNames(solved)}, one of ${cellName(u1)}/${cellName(u2)} must be ${cDigit}, so ${cDigit} is removed from cells seeing both.`
             };
@@ -751,7 +751,7 @@ export function findAvoidableRectangle(g: Grid, type: 1 | 2): Step | null {
 /**
  * BUG+1: if all cells were bivalue, each candidate twice in each of its
  * houses (a bivalue universal grave), every cell could take its other
- * candidate at once and the puzzle would have two solutions; the single
+ * candidate at once and the puzzle would have at least two solutions; the single
  * trivalue cell must take the digit occurring three times. Without that
  * digit the grid must be such a grave: a house where a digit is a
  * candidate once (a hidden single, which a solve path takes first, but
@@ -801,7 +801,7 @@ export function findBugPlus1(g: Grid): Step | null {
           { text: tr`Every unsolved cell but ${cell} holds exactly two candidates; ${cell} holds three.`, show: ['primary'] },
           { text: tr`In ${row}, ${col} and ${box}, which meet at ${cell}, ${d} is a candidate in three cells each.`, show: ['secondary'] }
         ],
-        lead: tr`Without the ${d} in ${cell}, every unsolved cell would hold two candidates, each found twice in its row, column and box. That is a deadly pattern: every cell could take its other candidate at once, and the puzzle would have two solutions.`
+        lead: tr`Without the ${d} in ${cell}, every unsolved cell would hold two candidates, each found twice in its row, column and box. That is a deadly pattern: every cell could take its other candidate at once, and the puzzle would have at least two solutions.`
       },
       // the BUG idea in plain words (docs/hint-readability-2026-11.md L2): a
       // grave has no solution or several, never exactly one

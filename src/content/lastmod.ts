@@ -59,7 +59,8 @@ const FINGERPRINT = /(\/assets\/[^"'\s?#]*?)-[A-Za-z0-9_-]{8}(\.[a-z0-9]+)/g;
 
 /** a page's content, as lastmod reads it: no style elements, no fingerprints */
 export function contentOf(html: string): string {
-  return html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '<style></style>').replace(FINGERPRINT, '$1$2');
+  // The same template checked out on Windows must keep its publication day.
+  return html.replace(/\r\n?/g, '\n').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '<style></style>').replace(FINGERPRINT, '$1$2');
 }
 
 /** the hash of a page's content: SHA-256, the first 16 hex digits */

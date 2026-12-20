@@ -99,7 +99,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     requirements: 'Requires JavaScript',
     features: [
       'A HoDoKu rating for any sudoku, with HoDoKu’s five difficulty levels',
-      '79 machine-verified solving techniques with step-by-step hints',
+      'Guide to 82 solving techniques',
       'Practice mode for 62 named techniques, X-Wing to Death Blossom',
       'A step-by-step solver that names and explains every step',
       'A shared daily puzzle, identical worldwide',
@@ -108,7 +108,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'A free, open-source sudoku app for playing, practising and rating puzzles. It rates the difficulty of any sudoku with HoDoKu-compatible scores, knows 79 solving techniques with hints that explain every step, and has a practice mode for 62 of them, from X-Wings to Death Blossoms. One shared daily puzzle, no ads, no account, works offline.',
+      'Play free sudoku, check a HoDoKu-compatible rating and learn at your own pace. Explore 82 techniques and practise 62 of them on real puzzles. Hints explain a move on your grid. Open source, with offline play, a daily puzzle, no ads and no account.',
     links: [
       'Sudoku solving techniques explained',
       'Sudoku difficulty checker: rate any puzzle',
@@ -133,7 +133,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     requirements: 'Krever JavaScript',
     features: [
       'HoDoKu-vanskelighetsgrad for enhver sudoku, med HoDoKus fem nivåer',
-      '79 maskinkontrollerte løsningsteknikker med hint steg for steg',
+      'Veiledning til 82 løsningsteknikker',
       'Øvingsmodus for 62 navngitte teknikker, fra X-Wing til Death Blossom',
       'En sudokuløser som går steg for steg og navngir og forklarer hvert steg',
       'Dagens sudoku, den samme for alle i hele verden',
@@ -142,7 +142,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'En gratis sudokuapp med åpen kildekode for å spille, øve og vurdere oppgaver. Den finner HoDoKu-vanskelighetsgraden til enhver sudoku, kan 79 løsningsteknikker med hint som forklarer hvert steg, og har øvingsmodus for 62 av dem, fra X-Wing til Death Blossom. Dagens sudoku er den samme for alle. Ingen reklame, ingen konto, og appen virker uten nett.',
+      'Spill sudoku gratis, sjekk HoDoKu-vurderingen og lær i ditt eget tempo. Utforsk 82 teknikker og øv på 62 av dem i ekte oppgaver. Hint forklarer et trekk på brettet ditt. Åpen kildekode, spill uten nett og en daglig oppgave. Ingen reklame eller konto.',
     links: [
       'Teknikker for å løse sudoku, forklart',
       'Sjekk vanskelighetsgraden til en sudoku',
@@ -167,7 +167,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     requirements: 'Requiere JavaScript',
     features: [
       'Dificultad HoDoKu de cualquier sudoku, con los cinco niveles de HoDoKu',
-      '79 técnicas de resolución verificadas automáticamente, con pistas paso a paso',
+      'Guía de 82 técnicas de resolución',
       'Modo de práctica para 62 técnicas con nombre propio, del X-Wing al Death Blossom',
       'Un resolvedor paso a paso que nombra y explica cada paso',
       'Un sudoku del día compartido, idéntico en todo el mundo',
@@ -176,7 +176,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'Una app de sudoku gratuita y de código abierto para jugar, practicar y evaluar sudokus. Mide la dificultad HoDoKu de cualquier sudoku, conoce 79 técnicas de resolución con pistas que explican cada paso y tiene un modo de práctica para 62 de ellas, del X-Wing al Death Blossom. Un único sudoku del día, igual para todos. Sin anuncios, sin cuenta y funciona sin conexión.',
+      'Juega al sudoku gratis, consulta la puntuación compatible con HoDoKu y aprende a tu ritmo. Explora 82 técnicas y practica 62 de ellas con sudokus reales. Las pistas explican una jugada en tu tablero. Código abierto, juego sin conexión y un sudoku diario, sin anuncios ni cuenta.',
     links: [
       'Técnicas para resolver sudokus, explicadas',
       'Calcula la dificultad de un sudoku',
@@ -201,7 +201,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     requirements: 'Erfordert JavaScript',
     features: [
       'Eine HoDoKu-Bewertung für jedes Sudoku, mit den fünf Schwierigkeitsstufen von HoDoKu',
-      '79 maschinell geprüfte Lösungstechniken mit Hinweisen Schritt für Schritt',
+      'Anleitungen für 82 Lösungstechniken',
       'Übungsmodus für 62 benannte Techniken, vom X-Wing bis zur Death Blossom',
       'Ein Löser, der Schritt für Schritt vorgeht und jeden Schritt benennt und erklärt',
       'Ein gemeinsames Sudoku des Tages, weltweit dasselbe',
@@ -210,7 +210,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'Eine kostenlose, quelloffene Sudoku-App zum Spielen, Üben und Bewerten von Sudokus. Sie bewertet die Schwierigkeit jedes Sudokus HoDoKu-kompatibel, kennt 79 Lösungstechniken mit Hinweisen, die jeden Schritt erklären, und hat einen Übungsmodus für 62 davon, vom X-Wing bis zur Death Blossom. Ein gemeinsames Sudoku des Tages für alle, keine Werbung, kein Konto, funktioniert auch ohne Internet.',
+      'Spiele kostenlos Sudoku, prüfe die HoDoKu-kompatible Bewertung und lerne in deinem Tempo. Entdecke 82 Techniken und übe 62 davon mit echten Rätseln. Hinweise erklären dir einen Zug auf deinem Spielfeld. Quelloffen, ohne Internet spielbar, mit täglichem Rätsel, ohne Werbung und ohne Konto.',
     links: [
       'Lösungsstrategien für Sudoku, erklärt',
       'Sudoku-Schwierigkeit prüfen: jedes Sudoku bewerten',
@@ -235,7 +235,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     requirements: 'Nécessite JavaScript',
     features: [
       'La difficulté HoDoKu de n’importe quelle grille, avec les cinq niveaux de difficulté de HoDoKu',
-      '79 techniques de résolution vérifiées par machine, avec des indices pas à pas',
+      '82 techniques de résolution expliquées',
       'Entraînement à 62 techniques nommées, du X-Wing au Death Blossom',
       'Un solveur pas à pas qui nomme et explique chaque étape',
       'Une grille du jour commune, identique dans le monde entier',
@@ -244,7 +244,7 @@ export const HOME: Record<Lang, HomeCopy> = {
     ],
     h1: 'sudokUI',
     intro:
-      'Une application de sudoku gratuite et libre pour jouer, vous exercer et évaluer des grilles. Elle mesure la difficulté HoDoKu de n’importe quelle grille, connaît 79 techniques de résolution avec des indices qui expliquent chaque étape, et propose un entraînement à 62 d’entre elles, du X-Wing au Death Blossom. Une seule grille du jour, la même pour tous, sans publicité, sans compte, et elle fonctionne hors ligne.',
+      'Jouez gratuitement au sudoku, consultez le score compatible avec HoDoKu et apprenez à votre rythme. Découvrez 82 techniques et exercez-vous à en utiliser 62 sur de vraies grilles. Les indices expliquent un coup sur votre grille. Logiciel libre, jeu hors ligne et grille quotidienne, sans publicité ni compte.',
     links: [
       'Techniques pour résoudre un sudoku, expliquées',
       'Difficulté d’un sudoku\u00a0: évaluez n’importe quelle grille',
