@@ -253,6 +253,19 @@
   box-shadow: inset 0 0 0 1px currentColor;
 }
 .pref-grid button[aria-pressed='true'] > span:last-child::after { content: '✓' / ''; font-size: 12px; }
+/* whose rating is shown: the two marks, large enough to be the choice itself (RatingChoice.tsx) */
+.pref-grid.rating-choice { width: 100%; max-width: 420px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.settings-dialog .pref-grid.rating-choice button { position: relative; align-content: start; padding: 16px 10px 11px; gap: 11px; }
+.settings-dialog .rating-choice .hodoku-mark,
+.rating-choice .split-s { display: block; width: 38px; height: 38px; justify-self: center; }
+.rating-choice .split-s { fill: currentColor; }
+.rating-choice button > span:last-child { display: block; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+/* (the tick in the corner, so the name and the mark stand still when it comes) */
+.rating-choice button[aria-pressed='true'] > span:last-child::after { position: absolute; top: 7px; inset-inline-end: 9px; }
+@media (forced-colors: active) {
+  .rating-choice .split-s { fill: ButtonText; }
+  .settings-dialog .rating-choice .hodoku-mark { stroke: ButtonText; }
+}
 /* Both previews use the same paper, digit and active-button colours.
    All samples are inert. The buttons' names are the visible captions. */
 [data-sample="charcoal"] { --paper: #303330; --ink: #e4e3dc; --selected: #e4e3dc; --digit: #222422; --entry: #f2c776; }

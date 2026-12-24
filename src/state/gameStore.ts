@@ -3895,6 +3895,12 @@ function rivals(s: GameStore, match?: Match): { held: 'behind' | 'slot' | 'behin
   return { held: null, board: leaving(s), slot: back };
 }
 
+/** a game opened now, one held nowhere, would cost the player one: the board's and the slot's are both under way. Back and Forward then open nothing (App.tsx, onPop) */
+export function noRoom(): boolean {
+  const { board, slot } = rivals(useGame.getState());
+  return !!board && !!slot;
+}
+
 /**
  * One slot: of the game going aside and the one already there, the one the
  * player chose (`keep`), or the one staying says. The one that stays has

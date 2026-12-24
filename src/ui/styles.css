@@ -7517,7 +7517,8 @@ kbd {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .topbar[data-brand='compact'] .score-btn { padding-inline: 2px; }
+  .topbar[data-brand='compact'] .score-btn { padding-inline: 1px; gap: 2px; }
+  .topbar[data-brand='compact'] .hodoku-mark { width: 13px; height: 13px; }
 }
 
 /* On iOS the Home Screen status bar fades into the first few lines of

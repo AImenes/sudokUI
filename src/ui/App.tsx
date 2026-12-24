@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf, noRoom } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -83,7 +83,7 @@ import { techFromParam } from '../content/slugs';
 import { sharePath, readAppLink } from '../content/share';
 import type { AppLink } from '../content/share';
 import { dailyPath, pastDailyOn, dayName } from '../content/dailies';
-import { playDaily, playDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, leaveAddress, markStarted, markEntry, entryState } from './links';
+import { playDaily, playDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, leaveAddress, markStarted, markEntry, wasHere, entryState } from './links';
 import { adventPath } from '../content/advent';
 import { AdventDialog } from './Advent';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
@@ -962,7 +962,7 @@ export default function App() {
   // board is again the game the address bar names. An address that names
   // no game held here (one let go, one never played on and replaced) opens
   // nothing over the board: the address goes back to the board's game. A
-  // hash link opens as any link does
+  // hash link opens as any link does, unless a game would go for it
   useEffect(() => {
     // the hash address a popstate has opened already: the hashchange that
     // follows it, where one does, is the same press
@@ -992,18 +992,23 @@ export default function App() {
       });
     };
     const onPop = () => {
+      opened = null;
       if (!play.acts()) return;
       // a hash link: followed here, as no hashchange comes when the entry
-      // left has another path (the board's own address, written since)
-      if (readAppLink({ pathname: '/', search: '', hash: window.location.hash })) {
+      // left has another path (the board's own address, written since). One
+      // that Back or Forward leads to, left before it opened, lets no game
+      // go: with one on the board and another kept, it opens nothing (below)
+      const hashLink = readAppLink({ pathname: '/', search: '', hash: window.location.hash });
+      if (hashLink) {
         opened = window.location.href;
-        return followHash(window.location.hash);
+        if (!wasHere() || !noRoom()) return followHash(window.location.hash);
       }
       // Back left the link before its puzzle or day's list arrived. Even
       // when the board stays put, the old request must no longer open. What
       // the player chose in the app (New, Import) is not the link's: it goes on.
       leaveAddress();
-      const link = readAppLink(window.location);
+      // (such a link's path names the game it was followed from, and that is not where the press leads)
+      const link = hashLink ? null : readAppLink(window.location);
       // a game this page holds comes back, never by letting one go
       // (backTo); a dialog asked about the game it swaps away (Restart?,
       // Steps, Share) goes with that game, as the store's questions do

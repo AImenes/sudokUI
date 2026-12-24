@@ -373,8 +373,10 @@ export async function startTodaysDoor(today = localDateKey()): Promise<boolean> 
   const was = useGame.getState().notice;
   // a game the player chose while the doors were loading stays, and one
   // still being made comes first: the door opens only if it was cancelled
-  await loadAdvent();
+  const doors = await loadAdvent();
   await chosenSettled();
+  // (not asked for again, which on a line that drops would be as long a wait once more)
+  if (!doors) return false;
   const opened = await startDoor(year, door, () => !useGame.getState().info && !useGame.getState().custom);
   if (opened === 'started' || opened === 'resumed') return true;
   if (opened !== 'dropped') useGame.setState({ notice: was });
@@ -705,6 +707,15 @@ export function markEntry() {
     window.history.replaceState(entryState(), '');
   } catch {
     /* an origin that allows no history state: Back and Forward then read as links */
+  }
+}
+
+/** the entry the tab is on now is one the app was on before: Back or Forward led here, no link newly followed (App.tsx, onPop) */
+export function wasHere(): boolean {
+  try {
+    return flagged(window.history.state, STARTED);
+  } catch {
+    return false;
   }
 }
 

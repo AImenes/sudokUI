@@ -73,7 +73,9 @@ touches and saved games alone. The optional rating gauge follows the score where
 is space and disappears along with a hidden rating.
 
 **Playing → Rating** picks whose number is shown: HoDoKu’s, the default, or
-the sudokUI rating, a preview (`ratingShown`). It changes the number in the
+the sudokUI rating, a preview (`ratingShown`). The two marks are the choice,
+sudokUI’s to the left, and the question mark beside the name says what the
+choice changes and what stays (`RatingChoice.tsx`). It changes the number in the
 header, the tab’s title, the win screen and Import. Levels, records, links,
 pictures, the S puzzles and dailies stay HoDoKu’s. With HoDoKu
 chosen, nothing of ours is shown or worked out. With sudokUI chosen, a tap on the

@@ -18,6 +18,8 @@ import { Presets, Preview, MarkChoice, ButtonChoice, HeaderSample } from './Appe
 import { ButtonHelp, Chevron, useUntilFound } from './buttonHelp';
 import type { LearnTarget } from './Learn';
 import { BandTable } from './BandTable';
+import { HelpQuestion } from './HelpQuestion';
+import { RatingChoice } from './RatingChoice';
 import { RATING_SUMMARY } from '../content/rating';
 import { useLearnLocale } from './useLearnLocale';
 import { PRIVACY_URL } from '../content/staticRoutes';
@@ -152,20 +154,6 @@ function Group({ title, children }: { section: Section; title: string; children:
 // Family names are the same in every language. Both controls share DM Sans.
 const DM_SANS = 'DM Sans';
 
-function HelpQuestion({ label, expanded, controls, onClick }: {
-  label: string; expanded: boolean; controls: string; onClick: () => void;
-}) {
-  return (
-    <button type="button" className="hint-order-help" aria-label={label}
-      aria-expanded={expanded} aria-controls={controls} onClick={onClick}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.3M12 16.5v.1" />
-      </svg>
-    </button>
-  );
-}
-
 function EraseHistory() {
   const t = useT();
   const [help, setHelp] = React.useState(false);
@@ -222,7 +210,6 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   // December, the dialog open): the focus goes to the theme now chosen,
   // inside the dialog, not to the page behind it
   const [showHintOrder, setShowHintOrder] = React.useState(false);
-  const [showRatings, setShowRatings] = React.useState(false);
   const ownNumber = useShowsOwnRating();
   const [advanced, setAdvanced] = React.useState(false);
   const choices = React.useRef<HTMLDivElement>(null);
@@ -402,43 +389,11 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           value={s.showTimer}
           onChange={(v) => s.set({ showTimer: v })}
         />
-        {/* whose number stands beside the level: the owner's choice of 24
-            December 2026, HoDoKu's by default and sudokUI's own a preview
-            (docs/sudokui-rating-app.md). The gauge is HoDoKu's dial, so its
-            switch waits, as it was, while the other number is shown */}
-        <div className="setting-row stack choice-row" role="group" aria-label={t('Rating||the setting: whose number is shown')}>
-          <div className="setting-text hint-order-heading">
-            <span>{softHyphens(t('Rating||the setting: whose number is shown'))}</span>
-            <HelpQuestion label={t('About the two ratings')} expanded={showRatings}
-              controls="rating-choice-note" onClick={() => setShowRatings(!showRatings)} />
-          </div>
-          <div className="segmented choices">
-            {(['hodoku', 'sudokui'] as const).map((choice) => (
-              <button
-                key={choice}
-                className={ownNumber === (choice === 'sudokui') ? 'active' : ''}
-                aria-pressed={ownNumber === (choice === 'sudokui')}
-                onClick={() => s.set({ ratingShown: choice })}
-              >
-                {choice === 'hodoku' ? 'HoDoKu' : t('sudokUI (preview)')}
-              </button>
-            ))}
-          </div>
-          <div id="rating-choice-note" className="hint-engine-note" hidden={!showRatings}>
-            <dl>
-              <dt>HoDoKu</dt>
-              <dd>{t('Adds up a price for every step of a solution. The levels come from this rating.')}</dd>
-              <dt>sudokUI</dt>
-              <dd>
-                {t(
-                  'Estimates the effort of solving a puzzle. A higher number means more work. Your speed plays no part. This preview still needs testing with new players.'
-                )}
-              </dd>
-            </dl>
-            <p>{t('The choice changes the number beside the level, in the browser tab, in Import and when you win. Levels, records, links and pictures stay HoDoKu’s.')}</p>
-            <p>{t('With sudokUI chosen, a tap on the number shows the SE rating and HoDoKu’s too.')}</p>
-          </div>
-        </div>
+        {/* whose number stands beside the level: HoDoKu's by default and
+            sudokUI's own a preview (docs/sudokui-rating-app.md). The gauge
+            is HoDoKu's dial, so its switch waits, as it was, while the
+            other number is shown */}
+        <RatingChoice />
         <Toggle
           label={t('Show rating gauge')}
           hint={ownNumber ? t('It shows HoDoKu’s rating, so it rests while the sudokUI rating is shown') : t('Appears after the rating when there is room')}

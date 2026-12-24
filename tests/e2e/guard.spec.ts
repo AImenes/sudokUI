@@ -21,6 +21,8 @@ import { gameOnBoard } from './ready';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a puzzle rated Hard 1348 when written, by sudokUI's engine; HoDoKu's Unfair 1398 since 19 December 2026 */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
+/** a third, where two games are under way already: rated Hard 1730 when written, by sudokUI's engine */
+const THIRD = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
 
 const welcomed = () => localStorage.setItem('sudokui-welcomed', '1');
 const note = (page: Page) => page.getByRole('note').filter({ hasText: 'Your game in progress is kept.' });
@@ -368,6 +370,36 @@ test.describe('Back while a hash link is loading', () => {
     await page.goForward();
     await gameOnBoard(page, HARD);
     expect(await saved(page)).toMatchObject({ puzzle: HARD });
+  });
+
+  test('Back to a link left before it opened lets no game go: with one on the board and one kept, both stay', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, false, 1);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), THIRD);
+    await gameOnBoard(page, THIRD);
+    await enter(page, false, 1);
+    const both = { puzzle: THIRD, entries: 1, aside: { puzzle: EASY, entries: 1 } };
+    await expect.poll(() => saved(page)).toMatchObject(both);
+    await page.goBack();
+    // (long enough for the link's puzzle to be rated and open, had it been followed)
+    await page.waitForTimeout(2500);
+    expect(await saved(page)).toMatchObject(both);
+    expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(`/p/${THIRD}`);
+    // a link newly followed still opens, over the older of the two
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await gameOnBoard(page, HARD);
+  });
+
+  test('a first visit in December whose doors cannot be had asks for them once, and opens an easy puzzle', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    let asked = 0;
+    await page.route(/\/assets\/advent-[^/]*\.js$/, (r) => (asked++, r.abort()));
+    await page.goto('/');
+    await gameOnBoard(page);
+    expect(asked).toBe(1);
   });
 
   test('a level chosen in New while the door loads comes, though its puzzle takes longer than the door', async ({ page }) => {

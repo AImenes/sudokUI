@@ -288,7 +288,7 @@ describe('a number to look at, and nothing else', () => {
   const having = (what: RegExp) => files.filter((f) => what.test(readFileSync(f, 'utf8'))).sort();
 
   it('only the choice’s own row, and the one hook that reads it, know the setting', () => {
-    expect(having(/\bratingShown\b/)).toEqual(['src/state/playerRating.ts', 'src/state/settings.ts', 'src/ui/SettingsInfo.tsx']);
+    expect(having(/\bratingShown\b/)).toEqual(['src/state/playerRating.ts', 'src/state/settings.ts', 'src/ui/RatingChoice.tsx']);
     expect(having(/\buseShowsOwnRating\b/)).toEqual([
       'src/state/playerRating.ts',
       'src/ui/AimForRating.tsx',
@@ -296,6 +296,7 @@ describe('a number to look at, and nothing else', () => {
       'src/ui/Appearance.tsx',
       'src/ui/Dialogs.tsx',
       'src/ui/Learn.tsx',
+      'src/ui/RatingChoice.tsx',
       'src/ui/SettingsInfo.tsx',
       'src/ui/buttonHelp.tsx'
     ]);

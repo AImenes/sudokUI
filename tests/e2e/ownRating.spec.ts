@@ -306,4 +306,39 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     await page.locator('.hint-order-help:visible').first().click();
     await expect(page.locator('#rating-choice-note')).toBeVisible();
     expect(await over('.settings-dialog')).toBeLessThanOrEqual(1);
+    for (const one of await page.locator('.rating-choice button').all()) expect(await one.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   });
+
+test('the setting is the two marks side by side, sudokUI’s to the left and HoDoKu’s chosen, and its question mark says what the choice does', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, WORKED);
+  await page.locator('.topbar .gear').click();
+  await page.locator('[data-section="playing"]').click();
+  const group = page.getByRole('group', { name: 'Rating', exact: true });
+  const ours = group.getByRole('button', { name: 'sudokUI (preview)', exact: true });
+  const hodoku = group.getByRole('button', { name: 'HoDoKu', exact: true });
+  await expect(hodoku).toHaveAttribute('aria-pressed', 'true');
+  await expect(ours).toHaveAttribute('aria-pressed', 'false');
+  const [left, right] = [(await ours.boundingBox())!, (await hodoku.boundingBox())!];
+  expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+  expect(left.y).toBe(right.y);
+  expect(left.height).toBeGreaterThanOrEqual(44);
+  for (const one of [ours, hodoku]) {
+    const mark = (await one.locator('svg').boundingBox())!;
+    expect(mark.width).toBeGreaterThan(30);
+    // clear of the button's edge, and standing still when the tick comes
+    expect(mark.y - left.y).toBeGreaterThanOrEqual(12);
+  }
+  const note = page.locator('#rating-choice-note');
+  await expect(note).toBeHidden();
+  await group.getByRole('button', { name: 'About the two ratings' }).click();
+  for (const words of ['What the choice changes', 'What stays the same', 'nothing is lost']) await expect(note).toContainText(words);
+  await ours.click();
+  await expect(ours).toHaveAttribute('aria-pressed', 'true');
+  await expect(hodoku).toHaveAttribute('aria-pressed', 'false');
+  expect(await ours.boundingBox()).toEqual(left);
+  // both marks in the system's colour under a contrast theme
+  await page.emulateMedia({ forcedColors: 'active' });
+  const colours = () => group.locator('.rating-choice').evaluate((e) => [getComputedStyle(e.querySelector('.split-s')!).fill, getComputedStyle(e.querySelector('.hodoku-mark')!).stroke, getComputedStyle(e.querySelector('button')!).color]);
+  await expect.poll(async () => new Set(await colours()).size).toBe(1);
+});

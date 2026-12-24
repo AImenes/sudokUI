@@ -780,7 +780,9 @@ out of it.
   `'both'`): the board stays, and the address goes back to it. Either
   press also ends what the address left was still waiting for, a link's
   puzzle being rated or the day's list, so a link left before it opened
-  never opens (`leaveAddress`); Forward to it asks again. What the player
+  never opens (`leaveAddress`); Back or Forward to it later asks again,
+  but not while a game is on the board and another kept, both under way,
+  as one would go for it (`wasHere`, `noRoom`). What the player
   chose in the app meanwhile (New's Daily, Import, Check & play) is not
   the address's, and goes on. With no game on the board at all, the
   address the press leads to opens. The same
