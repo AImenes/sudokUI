@@ -156,7 +156,7 @@ test.describe('a time that counts, or not', () => {
     await won.getByRole('button', { name: /Share puzzle/ }).click();
     await expect.poll(() => copied(page)).toHaveLength(1);
     const [line] = await copied(page);
-    expect(line).toMatch(/^sudokUI Daily #\d+ · \w+ \(\d+\) · https:\/\/sudokui\.app\/daily\/\d{4}-\d\d-\d\d$/);
+    expect(line).toMatch(/^sudokUI Daily #\d+ · \w+ \(HoDoKu \d+\) · https:\/\/sudokui\.app\/daily\/\d{4}-\d\d-\d\d$/);
     // a moment for anything the switch would send
     await page.waitForTimeout(1000);
     expect(requests.filter((r) => r.method() === 'POST' && /\/api\/daily\/\d+\/(?:send|result)/.test(r.url())).map((r) => r.url())).toEqual([]);

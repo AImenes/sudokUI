@@ -88,9 +88,11 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
           const found = doors ? findDoor(doors, year, door) : undefined;
           const solved = !!played[adventNo(year, door)];
           const state = solved ? t('solved||a door of the advent calendar') : inProgress.has(door) ? t('in progress||a door of the advent calendar') : '';
-          const rating = found ? t('{level} {score}||a door’s band and HoDoKu rating', { level: t.level(found.level), score: found.score }) : '';
-          // on the door, the level and the score on a line each, on every
-          // door alike, so no row is taller for a longer level's name
+          const rating = found ? t('{level} (HoDoKu {score})', { level: t.level(found.level), score: found.score }) : '';
+          // on the door, the level, HoDoKu's name and its number on a line
+          // each, on every door alike, so no row is taller for a longer
+          // level's name or a fourth digit. The number says whose it is:
+          // sudokUI has a rating of its own too, and the doors keep HoDoKu's
           return (
             <li key={door}>
               <button
@@ -108,7 +110,9 @@ export function AdventDialog({ today, onClose, onDoor }: { today: string; onClos
                 {found && (
                   <span className="advent-rating">
                     <span>{t.level(found.level)}</span>
-                    <span>{found.score}</span>
+                    <span>
+                      <small>HoDoKu</small> <b>{found.score}</b>
+                    </span>
                   </span>
                 )}
                 {!solved && state && <span className="advent-state">{state}</span>}

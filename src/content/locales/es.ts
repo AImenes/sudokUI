@@ -779,8 +779,8 @@ const es: LearnLocale = {
         "text": "Por defecto, Pista y Pasos prueban primero las técnicas de HoDoKu. Si ninguna funciona, prueban las demás técnicas de sudokUI. Pueden encontrar el mismo patrón en otra parte del tablero y seguir un camino distinto del que se usó para calcular la dificultad. En Ajustes puedes elegir el orden de búsqueda completo de sudokUI, que ya usan Práctica y Explorar. Si desactivas la unicidad, Pista y Pasos omiten las técnicas que dependen de ella. La puntuación se mantiene."
       },
       {
-        "title": "Más adelante, una dificultad propia",
-        "text": "sudokUI tendrá una dificultad propia, calculada a partir del tiempo que tardan los jugadores en resolver sus sudokus, con la dificultad HoDoKu como uno de sus datos. Hasta entonces, la dificultad HoDoKu es la referencia, y puedes comprobarla en el propio HoDoKu."
+        "title": "La dificultad propia de sudokUI, en versión preliminar",
+        "text": "sudokUI también tiene una dificultad propia. Estima cuánto tarda la gente en resolver un sudoku: 500 puntos más suponen más o menos el doble de trabajo. Se ajustó con tiempos de resolución de otros dos sitios web y seguirá en versión preliminar hasta que se haya probado con jugadores nuevos. Elígela en «Dificultad», dentro de Ajustes. La dificultad HoDoKu sigue siendo la predeterminada, y los niveles son siempre los de HoDoKu."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -954,7 +954,7 @@ const es: LearnLocale = {
           "paragraphs": [
             "sudokUI es un proyecto independiente y no tiene relación con HoDoKu.",
             "Para las pistas, los Pasos y la práctica, sudokUI usa un resolvedor propio. Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, y deja fuera algunas de HoDoKu, como los peces mutantes y los peces Kraken. Por eso la ruta de sus pistas puede diferir de la de HoDoKu, y los puntos de sus pasos no siempre suman la dificultad.",
-            "sudokUI tendrá una dificultad propia, calculada a partir del tiempo que tardan los jugadores en resolver sus sudokus, con la dificultad HoDoKu como uno de sus datos. La dificultad HoDoKu se queda: es la referencia que cualquiera puede comprobar en el propio HoDoKu.",
+            "sudokUI también tiene una dificultad propia, en versión preliminar, que puedes activar en Ajustes. Estima cuánto tarda la gente en resolver un sudoku y se ajustó con tiempos de resolución de otros dos sitios web. La dificultad HoDoKu sigue siendo la predeterminada: es la referencia que cualquiera puede comprobar en el propio HoDoKu.",
             "Nueva partida también ofrece dos opciones más acotadas que HoDoKu no tiene: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. El nivel de un sudoku siempre es uno de los cinco de HoDoKu."
           ]
         },
@@ -1747,7 +1747,7 @@ const es: LearnLocale = {
         "dificultad",
         "dificultad del sudoku"
       ],
-      "definition": "La dificultad de un sudoku expresada como número, llamada dificultad HoDoKu: la suma de las puntuaciones de técnica de cada paso de la ruta de resolución del propio HoDoKu, calculada con una copia fiel de su resolvedor, así que es el mismo número que da HoDoKu. Los Pasos de sudokUI siguen su propio resolvedor, que puede tomar otra ruta, así que sus puntuaciones no siempre suman la dificultad. sudokUI tendrá más adelante una dificultad propia."
+      "definition": "La dificultad de un sudoku expresada como número, llamada dificultad HoDoKu: la suma de las puntuaciones de técnica de cada paso de la ruta de resolución del propio HoDoKu, calculada con una copia fiel de su resolvedor, así que es el mismo número que da HoDoKu. Los Pasos de sudokUI siguen su propio resolvedor, que puede tomar otra ruta, así que sus puntuaciones no siempre suman la dificultad. La dificultad propia de sudokUI está en Ajustes, en versión preliminar."
     },
     "difficulty-band": {
       "term": "nivel de dificultad",

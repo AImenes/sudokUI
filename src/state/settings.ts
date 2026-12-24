@@ -216,8 +216,9 @@ interface Settings extends ThemeState, Appearance {
    * anything but sudokUI's name is HoDoKu's
    */
   ratingShown: 'hodoku' | 'sudokui';
-  /** Local diagnostics. The solver comparison also needs its own opt-in. */
+  /** Local diagnostics. The path cost also needs its own opt-in. */
   developerMode: boolean;
+  /** "Show path cost". The key keeps the name it was stored under, so a tester's choice stands. */
   showDevRating: boolean;
   /** The non-seasonal choices to restore after applying a seasonal preset. */
   beforeWinter: Appearance | null;

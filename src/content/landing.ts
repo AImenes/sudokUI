@@ -150,7 +150,7 @@ export const LANDING_PAGES: LandingPage[] = [
         paragraphs: [
           'sudokUI is an independent project and is not affiliated with HoDoKu.',
           'For hints, Steps and practice sudokUI uses a solver of its own. It adds techniques HoDoKu does not have, such as WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon and Exocet, and it leaves out a few of HoDoKu’s, such as Mutant and Kraken Fish. So the path its hints take can differ from HoDoKu’s, and the scores of its steps do not always add up to the rating.',
-          'sudokUI will add a rating of its own, worked out from how long players take to solve its puzzles, with HoDoKu’s score as one of its inputs. The HoDoKu rating stays: it is the standard anyone can check in HoDoKu itself.',
+          'sudokUI also has a rating of its own, a preview you can switch on in Settings. It estimates how long a puzzle takes people, and was tuned on solving times from two other sites. The HoDoKu rating stays the default: it is the standard anyone can check in HoDoKu itself.',
           'New game also offers two narrower picks HoDoKu does not have: Beginner, the Easy puzzles scoring 400 or less, and Nightmare, the Extreme puzzles scoring over 3000. A puzzle’s level is always one of HoDoKu’s five.'
         ]
       },

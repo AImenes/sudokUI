@@ -570,23 +570,24 @@
   border: 1px solid var(--edge, #80809052);
   border-radius: 12px;
   text-align: center;
-  padding: 16px 14px 0;
+  padding: 16px 14px 14px;
 }
+/* the two numbers on one line, also where a name takes two */
+.dev-comparison > div:not(.dev-none) { display: flex; flex-direction: column; justify-content: space-between; }
 .dev-comparison > div:nth-child(2) { border-left: 1px solid var(--edge, #80809052); }
 .dev-comparison strong { display: block; font-size: 27px; color: var(--text); margin-top: 4px; }
 .dev-dialog { font-variant-numeric: tabular-nums; }
 .dev-dialog dl { font-size: 14px; margin: 12px 0 0; }
-.dev-dialog dl > div, .dev-delta {
+.dev-dialog dl > div, .dev-none {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
   padding-block: 11px;
 }
-.dev-dialog dl > div + div, .dev-delta { border-top: 1px solid var(--edge, #80809052); }
+.dev-dialog dl > div + div, .dev-none { border-top: 1px solid var(--edge, #80809052); }
 .dev-dialog dt { color: var(--muted); }
 .dev-dialog dd { text-align: right; margin: 0; font-weight: 600; }
-.dev-delta { margin-top: 14px; grid-column: 1 / -1; }
-.dev-delta b { color: var(--accent-text, var(--text)); font-size: 16px; }
-[data-theme="charcoal"] .dev-delta b { color: #e9c582; }
+/* no figure to show: its line ends the box, whose own padding is room enough under it */
+.dev-none { margin-top: 14px; padding-bottom: 0; grid-column: 1 / -1; }
 .dev-dialog p { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 10px 0 0; }

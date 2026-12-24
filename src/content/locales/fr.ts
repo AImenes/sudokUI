@@ -741,8 +741,8 @@ const fr: LearnLocale = {
         "text": "Par défaut, Indice et Étapes essaient d’abord les techniques de HoDoKu. Si aucune ne convient, ils essaient les autres techniques de sudokUI. Ils peuvent repérer le même motif ailleurs sur la grille et suivre un chemin différent de celui de l’évaluation. Dans les Paramètres, vous pouvez choisir l’ordre de recherche complet de sudokUI, déjà utilisé par Entraînement et Analyser. Si vous désactivez l’unicité, Indice et Étapes écartent les techniques qui en dépendent. Le score reste le même."
       },
       {
-        "title": "Plus tard, une difficulté propre à sudokUI",
-        "text": "sudokUI aura sa propre difficulté, calculée à partir du temps que mettent les joueurs à résoudre ses grilles, avec le score de HoDoKu parmi ses données. D’ici là, la difficulté HoDoKu est la référence, et vous pouvez la vérifier dans HoDoKu lui-même."
+        "title": "La difficulté propre à sudokUI, en version préliminaire",
+        "text": "sudokUI a aussi sa propre difficulté. Elle estime le temps qu’il faut pour résoudre une grille : 500 points de plus représentent environ deux fois plus de travail. Elle a été réglée sur des temps de résolution venant de deux autres sites et reste en version préliminaire tant qu’elle n’a pas été testée auprès de nouveaux joueurs. Choisissez-la sous « Difficulté » dans les Paramètres. La difficulté HoDoKu reste celle affichée par défaut, et les niveaux sont toujours ceux de HoDoKu."
       },
       {
         "title": "Les cinq niveaux de HoDoKu",
@@ -916,7 +916,7 @@ const fr: LearnLocale = {
           "paragraphs": [
             "sudokUI est un projet indépendant, sans lien avec HoDoKu.",
             "Pour les indices, les Étapes et l’entraînement, sudokUI utilise son propre solveur. Il ajoute des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair, la Medusa 3D, Fireworks, Tridagon et l’Exocet, et laisse de côté quelques-unes de celles de HoDoKu, comme les poissons Mutant et Kraken. Le chemin de ses indices peut donc différer de celui de HoDoKu, et les points de ses étapes ne donnent pas toujours la difficulté affichée.",
-            "sudokUI aura sa propre difficulté, calculée à partir du temps que mettent les joueurs à résoudre ses grilles, avec le score de HoDoKu parmi ses données. La difficulté HoDoKu reste : c’est la référence que chacun peut vérifier dans HoDoKu lui-même.",
+            "sudokUI a aussi sa propre difficulté, en version préliminaire, que vous pouvez activer dans les Paramètres. Elle estime le temps qu’il faut pour résoudre une grille et a été réglée sur des temps de résolution venant de deux autres sites. La difficulté HoDoKu reste celle affichée par défaut : c’est la référence que chacun peut vérifier dans HoDoKu lui-même.",
             "Nouvelle partie propose aussi deux choix plus resserrés que HoDoKu n’a pas : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3 000. Le niveau d’une grille est toujours l’un des cinq de HoDoKu."
           ]
         },
@@ -1723,7 +1723,7 @@ const fr: LearnLocale = {
         "difficulté",
         "difficulté de la grille"
       ],
-      "definition": "La difficulté d’une grille exprimée par un nombre, appelée difficulté HoDoKu : la somme des points de technique de toutes les étapes du chemin de résolution de HoDoKu lui-même, calculée par une copie fidèle de son solveur, si bien que c’est le nombre que donne HoDoKu. Les Étapes de sudokUI suivent son propre solveur, qui peut prendre un autre chemin, si bien que leurs points ne font pas toujours la difficulté. Une difficulté propre à sudokUI viendra plus tard."
+      "definition": "La difficulté d’une grille exprimée par un nombre, appelée difficulté HoDoKu : la somme des points de technique de toutes les étapes du chemin de résolution de HoDoKu lui-même, calculée par une copie fidèle de son solveur, si bien que c’est le nombre que donne HoDoKu. Les Étapes de sudokUI suivent son propre solveur, qui peut prendre un autre chemin, si bien que leurs points ne font pas toujours la difficulté. La difficulté propre à sudokUI existe en version préliminaire, dans les Paramètres."
     },
     "difficulty-band": {
       "term": "niveau de difficulté",

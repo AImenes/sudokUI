@@ -406,7 +406,7 @@ describe('a daily and a door', () => {
     const kept = useDailyStats.getState().played[no];
     expect(kept).toMatchObject({ assisted: true, untimed: true });
     const line = dailyLine(t, no, kept, undefined, undefined);
-    expect(line).toBe(`sudokUI Daily #${no} · Easy (196) · https://sudokui.app/daily/2026-11-11`);
+    expect(line).toBe(`sudokUI Daily #${no} · Easy (HoDoKu 196) · https://sudokui.app/daily/2026-11-11`);
     expect(resultShare(t, { info: g().info!, secs: 9, assisted: true, untimed: true, kept }).puzzleOnly).toBe(true);
   });
 
@@ -443,7 +443,7 @@ describe('a daily and a door', () => {
     expect(doorLine(t, { year: 2026, door: 5 }, played, undefined, undefined)).toContain(' · assisted · ');
     const untimed = doorLine(t, { year: 2026, door: 5 }, { ...played, untimed: true }, undefined, undefined);
     expect(untimed).not.toMatch(/10:00|vs=/);
-    expect(untimed).toContain('I opened door 5 of the sudokUI advent calendar · Hard (1200)');
+    expect(untimed).toContain('I opened door 5 of the sudokUI advent calendar · Hard (HoDoKu 1200)');
   });
 });
 

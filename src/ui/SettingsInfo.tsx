@@ -726,8 +726,8 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
               {s.developerMode && (
                 <Toggle
                   sub
-                  label={t('Show sudokUI rating')}
-                  hint={t('The comparison uses the original givens. HoDoKu remains the official rating.')}
+                  label={t('Show path cost')}
+                  hint={t('Path cost adds up sudokUI’s own points for each step of its solution, from the original givens. HoDoKu’s rating is the app’s default.')}
                   value={s.showDevRating}
                   onChange={v => s.set({ showDevRating: v })}
                 />

@@ -3880,7 +3880,7 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-/* the level and the score, a line each */
+/* the level, and HoDoKu's rating under it */
 .advent-rating > span {
   display: block;
 }

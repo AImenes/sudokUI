@@ -328,7 +328,7 @@ when online" and the submission is retried on the next open.
 the solution:
 
 ```
-sudokUI Daily #142 · Hard (1420) · 9:12 · unassisted · faster than 71% · sudokui.app/daily/2026-10-06
+sudokUI Daily #142 · Hard (HoDoKu 1420) · 9:12 · unassisted · faster than 71% · sudokui.app/daily/2026-10-06
 ```
 
 An optional emoji row may show the techniques used unaided (a fish glyph

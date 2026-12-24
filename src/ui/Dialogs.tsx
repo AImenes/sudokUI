@@ -1997,15 +1997,18 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
     [cells, position, setTracker, setA, setB]
   );
   // the line under it names the site and, for a game it knows, the level
-  // and the rating, held together by a no-break space so a narrow dialog
-  // never parts them (the preview beside its tick and the PNG alike)
+  // and HoDoKu's rating: by its name, since sudokUI has a rating of its own
+  // too, and what is shared is HoDoKu's whatever the player has chosen to
+  // see. The name and the number are held together by a no-break space so a
+  // narrow dialog never parts them (the preview beside its tick and the PNG
+  // alike)
   const footer = !known || hideDifficulty
     ? 'sudokui.app'
     : daily
-      ? t('sudokui.app · Daily #{no} · {level} {score}', { no: daily.no, level: t.level(known.level), score: known.score })
+      ? t('sudokui.app · Daily #{no} · {level} · HoDoKu {score}', { no: daily.no, level: t.level(known.level), score: known.score })
       : door
-        ? t('sudokui.app · Advent door {door} · {level} {score}', { door: door.door, level: t.level(known.level), score: known.score })
-        : t('sudokui.app · {level} {score}', { level: t.level(known.level), score: known.score });
+        ? t('sudokui.app · Advent door {door} · {level} · HoDoKu {score}', { door: door.door, level: t.level(known.level), score: known.score })
+        : t('sudokui.app · {level} · HoDoKu {score}', { level: t.level(known.level), score: known.score });
   // the hint is drawn on the board it was given on, never on the puzzle from its start
   const drawn = position ? hint : null;
 

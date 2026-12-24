@@ -2721,7 +2721,7 @@ test.describe('the daily', () => {
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);
     const no = dailies.indexOf(daily) + 1;
-    expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (${daily.score}) · `)).toBe(true);
+    expect(text.startsWith(`sudokUI Daily #${no} · ${daily.level} (HoDoKu ${daily.score}) · `)).toBe(true);
     expect(text).toContain(' · unassisted · ');
     const [, time, link] = /· (\d+:\d\d) · unassisted · \d+ unassisted solves? so far(?:, typical time about \d+ min)? · (https:\S+)$/.exec(text) ?? [];
     expect(time).toMatch(/^\d+:\d\d$/);
@@ -3039,10 +3039,10 @@ test.describe('a picture of the board', () => {
     await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toHaveCount(0);
     await expect(dialog.getByRole('checkbox', { name: 'Footer' })).toHaveCount(0);
     await dialog.getByRole('radio', { name: 'Picture' }).check();
-    // the preview, with the line under it shown beside its tick, the level
-    // and the rating held together by a no-break space
+    // the preview, with the line under it shown beside its tick, HoDoKu's
+    // name and its rating held together by a no-break space
     await expect(dialog.getByRole('img', { name: 'The picture as it will be shared' })).toBeVisible();
-    await expect(dialog).toContainText(/sudokui\.app · (Easy|Medium|Hard|Unfair|Extreme)\u00a0\d+/);
+    await expect(dialog).toContainText(/sudokui\.app · (Easy|Medium|Hard|Unfair|Extreme) · HoDoKu\u00a0\d+/);
     const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Save image' }).click()]);
     expect(download.suggestedFilename()).toBe('sudokui-board.png');
     // 570 units wide at 2 pixels a unit, with 40 more for the footer

@@ -829,8 +829,8 @@ const de: LearnLocale = {
         "text": "Standardmäßig prüfen Hinweis und Schritte zuerst die Techniken von HoDoKu. Passt keine davon, prüfen sie die weiteren Techniken von sudokUI. Sie können dasselbe Muster an einer anderen Stelle finden. Deshalb kann dein Lösungsweg von dem der Bewertung abweichen. In den Einstellungen kannst du die vollständige Suchreihenfolge von sudokUI wählen, die Übung und Analyse bereits verwenden. Schaltest du die Eindeutigkeit aus, überspringen Hinweis und Schritte alle Techniken, die sie voraussetzen. Die Bewertung bleibt gleich."
       },
       {
-        "title": "Später eine eigene Bewertung",
-        "text": "sudokUI bekommt eine eigene Bewertung, berechnet aus der Zeit, die Spieler für seine Sudokus brauchen, mit der Punktzahl von HoDoKu als einer ihrer Größen. Bis dahin ist die HoDoKu-Bewertung der Maßstab, einer, den du in HoDoKu selbst prüfen kannst."
+        "title": "Die eigene Bewertung von sudokUI, eine Vorabversion",
+        "text": "sudokUI hat auch eine eigene Bewertung. Sie schätzt, wie lange Menschen für ein Sudoku brauchen: 500 Punkte mehr bedeuten etwa doppelt so viel Arbeit. Sie wurde an Lösungszeiten von zwei anderen Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Du wählst sie in den Einstellungen unter „Bewertung“. Die HoDoKu-Bewertung bleibt der Standard, und die Stufen sind immer die von HoDoKu."
       },
       {
         "title": "Die fünf Stufen von HoDoKu",
@@ -1004,7 +1004,7 @@ const de: LearnLocale = {
           "paragraphs": [
             "sudokUI ist ein unabhängiges Projekt und steht in keiner Verbindung zu HoDoKu.",
             "Für Hinweise, Schritte und Üben nutzt sudokUI einen eigenen Löser. Er ergänzt Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon und Exocet, und lässt einige Techniken von HoDoKu weg, etwa Mutant- und Kraken-Fische. Der Weg seiner Hinweise kann deshalb von dem von HoDoKu abweichen, und die Punkte seiner Schritte ergeben nicht immer die Bewertung.",
-            "sudokUI bekommt eine eigene Bewertung, berechnet aus der Zeit, die Spieler für seine Sudokus brauchen, mit der Punktzahl von HoDoKu als einer ihrer Größen. Die HoDoKu-Bewertung bleibt: Sie ist der Maßstab, den jeder in HoDoKu selbst prüfen kann.",
+            "sudokUI hat auch eine eigene Bewertung, eine Vorabversion, die du in den Einstellungen einschalten kannst. Sie schätzt, wie lange Menschen für ein Sudoku brauchen, und wurde an Lösungszeiten von zwei anderen Websites abgestimmt. Voreingestellt bleibt die HoDoKu-Bewertung: Sie ist der Maßstab, den jeder in HoDoKu selbst prüfen kann.",
             "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen, die HoDoKu nicht hat: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3.000. Die Stufe eines Sudokus ist immer eine der fünf von HoDoKu."
           ]
         },
@@ -1834,7 +1834,7 @@ const de: LearnLocale = {
         "HoDoKu-Bewertung",
         "Schwierigkeitsbewertung"
       ],
-      "definition": "Die Schwierigkeit eines Sudokus als Zahl, HoDoKu-Bewertung genannt: die Summe der Technikpunkte aller Schritte auf dem Lösungsweg von HoDoKu selbst, berechnet mit einer getreuen Kopie des Lösers von HoDoKu, also dieselbe Zahl, die HoDoKu angibt. Die Schritte in sudokUI folgen dem eigenen Löser von sudokUI, der einen anderen Weg nehmen kann, deshalb ergeben ihre Punkte nicht immer die Bewertung. Eine eigene Bewertung von sudokUI kommt später."
+      "definition": "Die Schwierigkeit eines Sudokus als Zahl, HoDoKu-Bewertung genannt: die Summe der Technikpunkte aller Schritte auf dem Lösungsweg von HoDoKu selbst, berechnet mit einer getreuen Kopie des Lösers von HoDoKu, also dieselbe Zahl, die HoDoKu angibt. Die Schritte in sudokUI folgen dem eigenen Löser von sudokUI, der einen anderen Weg nehmen kann, deshalb ergeben ihre Punkte nicht immer die Bewertung. Die eigene Bewertung von sudokUI gibt es als Vorabversion in den Einstellungen."
     },
     "difficulty-band": {
       "term": "Schwierigkeitsstufe",

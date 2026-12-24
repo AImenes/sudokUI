@@ -112,23 +112,26 @@ all its controls work throughout the animation.
 
 At the bottom of **Data and Privacy**, open **Advanced** and turn on
 **Developer mode**. A code button in the game header shows the original
-given count and any local timing for this puzzle. **Show sudokUI rating**
+given count and any local timing for this puzzle. **Show path cost**
 is a separate switch inside Developer mode. Both switches start off.
-Turning off Developer mode hides the tools and stops comparisons.
+Turning off Developer mode hides the tools and stops the calculation.
 Hidden difficulty, Surprise games and manual entry also hide the button.
 
-The experimental number comes from the full sudokUI solve of the original
-givens, independent of pencil marks, player entries and hint preferences.
-The difference is sudokUI minus HoDoKu. A dash means the worker could
-not return a complete logical solve. HoDoKu still determines difficulty,
-records, shares and exports. No diagnostic data is sent.
+Path cost adds up sudokUI's own points for each step of the full sudokUI
+solve of the original givens, independent of pencil marks, player entries
+and hint preferences. It is not sudokUI's rating, which is another number
+with its own scale, so the two never share a name. The puzzle details show
+it beside HoDoKu's rating and do not subtract one from the other. A dash
+means the worker could not return a complete logical solve. HoDoKu's rating
+is the app's default, and records, shares and exports use it. No diagnostic
+data is sent.
 
 Generation time covers the worker making and rating this one candidate.
 It excludes rejected attempts, waiting in the pool and drawing the board.
 A transformed seed has its own label. The local pool and saved game retain
 this timing when available. An import, a published puzzle or an older
-entry without a measurement shows **Not measured**. The separate sudokUI
-rating time measures a new comparison in its own worker.
+entry without a measurement shows **Not measured**. **Path cost time**
+measures the full solve on its own, in its own worker.
 
 ## Project links
 

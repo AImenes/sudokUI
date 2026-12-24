@@ -129,7 +129,7 @@ describe('the daily’s share line', () => {
 
   it('says the day’s count once that very time is in, the rounded typical time from ten, never a place, and nothing otherwise', () => {
     const link = `https://sudokui.app/daily/${today}?vs=${MINE}`;
-    const lead = { en: `sudokUI Daily #${no} · Hard (1100) · 10:05 · unassisted`, nb: `Dagens sudokUI #${no} · ${T.nb.level('Hard')} (1100) · 10:05 · uten hjelp`, es: `sudokUI diario n.º ${no} · ${T.es.level('Hard')} (1100) · 10:05 · sin ayuda`, de: `sudokUI · Sudoku des Tages #${no} · ${T.de.level('Hard')} (1100) · 10:05 · ohne Hilfe`, fr: `Grille du jour sudokUI n°\u00a0${no} · ${T.fr.level('Hard')} (1100) · 10:05 · sans aide` };
+    const lead = { en: `sudokUI Daily #${no} · Hard (HoDoKu 1100) · 10:05 · unassisted`, nb: `Dagens sudokUI #${no} · ${T.nb.level('Hard')} (HoDoKu 1100) · 10:05 · uten hjelp`, es: `sudokUI diario n.º ${no} · ${T.es.level('Hard')} (HoDoKu 1100) · 10:05 · sin ayuda`, de: `sudokUI · Sudoku des Tages #${no} · ${T.de.level('Hard')} (HoDoKu 1100) · 10:05 · ohne Hilfe`, fr: `Grille du jour sudokUI n°\u00a0${no} · ${T.fr.level('Hard')} (HoDoKu 1100) · 10:05 · sans aide` };
     const below = { en: '3 unassisted solves so far', nb: '3 løsninger uten hjelp så langt', es: '3 resoluciones sin ayuda hasta ahora', de: 'bisher 3 Lösungen ohne Hilfe', fr: '3 résolutions sans aide jusqu’ici' };
     const above = {
       en: '12 unassisted solves so far, typical time about 10 min',
@@ -147,11 +147,11 @@ describe('the daily’s share line', () => {
       expect(fieldPhrase(T[lang], field(0))).toBeNull();
     }
     // not sent: no count
-    expect(dailyLine(T.en, no, played, BELOW, undefined)).toBe(`sudokUI Daily #${no} · Hard (1100) · 10:05 · unassisted · ${link}`);
+    expect(dailyLine(T.en, no, played, BELOW, undefined)).toBe(`sudokUI Daily #${no} · Hard (HoDoKu 1100) · 10:05 · unassisted · ${link}`);
     // a later solve of the same day is not the time the server holds
-    expect(dailyLine(T.en, no, { ...played, seconds: MINE - 100 }, BELOW, MINE)).toBe(`sudokUI Daily #${no} · Hard (1100) · 8:25 · unassisted · https://sudokui.app/daily/${today}?vs=${MINE - 100}`);
+    expect(dailyLine(T.en, no, { ...played, seconds: MINE - 100 }, BELOW, MINE)).toBe(`sudokUI Daily #${no} · Hard (HoDoKu 1100) · 8:25 · unassisted · https://sudokui.app/daily/${today}?vs=${MINE - 100}`);
     // an assisted solve is in nobody's statistics, and says it had help
-    expect(dailyLine(T.en, no, { ...played, assisted: true }, BELOW, MINE)).toBe(`sudokUI Daily #${no} · Hard (1100) · 10:05 · assisted · ${link}`);
+    expect(dailyLine(T.en, no, { ...played, assisted: true }, BELOW, MINE)).toBe(`sudokUI Daily #${no} · Hard (HoDoKu 1100) · 10:05 · assisted · ${link}`);
   });
 });
 
@@ -162,29 +162,44 @@ describe('a door’s share line', () => {
 
   it('says, as the daily’s does, the door’s count once that very time is among the door’s, from ten the rounded typical time, in every language', () => {
     expect(doorLine(T.en, door, played, BELOW, MINE)).toBe(
-      `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · 3 unassisted solves so far · https://sudokui.app/advent/2026/5?vs=${MINE}`
+      `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (HoDoKu 258) · unassisted · 3 unassisted solves so far · https://sudokui.app/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.en, door, played, ABOVE, MINE)).toBe(
-      `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · 12 unassisted solves so far, typical time about 10 min · https://sudokui.app/advent/2026/5?vs=${MINE}`
+      `I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (HoDoKu 258) · unassisted · 12 unassisted solves so far, typical time about 10 min · https://sudokui.app/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.nb, door, played, BELOW, MINE)).toBe(
-      `Jeg åpnet luke 5 i julekalenderen i sudokUI på 10:05 · ${T.nb.level('Easy')} (258) · uten hjelp · 3 løsninger uten hjelp så langt · https://sudokui.app/nb/advent/2026/5?vs=${MINE}`
+      `Jeg åpnet luke 5 i julekalenderen i sudokUI på 10:05 · ${T.nb.level('Easy')} (HoDoKu 258) · uten hjelp · 3 løsninger uten hjelp så langt · https://sudokui.app/nb/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.es, door, played, ABOVE, MINE)).toBe(
-      `Abrí la casilla 5 del calendario de adviento de sudokUI en 10:05 · ${T.es.level('Easy')} (258) · sin ayuda · 12 resoluciones sin ayuda hasta ahora, tiempo típico de unos 10 min · https://sudokui.app/es/advent/2026/5?vs=${MINE}`
+      `Abrí la casilla 5 del calendario de adviento de sudokUI en 10:05 · ${T.es.level('Easy')} (HoDoKu 258) · sin ayuda · 12 resoluciones sin ayuda hasta ahora, tiempo típico de unos 10 min · https://sudokui.app/es/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.de, door, played, BELOW, MINE)).toBe(
-      `Ich habe Türchen 5 des sudokUI-Adventskalenders in 10:05 geöffnet · ${T.de.level('Easy')} (258) · ohne Hilfe · bisher 3 Lösungen ohne Hilfe · https://sudokui.app/de/advent/2026/5?vs=${MINE}`
+      `Ich habe Türchen 5 des sudokUI-Adventskalenders in 10:05 geöffnet · ${T.de.level('Easy')} (HoDoKu 258) · ohne Hilfe · bisher 3 Lösungen ohne Hilfe · https://sudokui.app/de/advent/2026/5?vs=${MINE}`
     );
     expect(doorLine(T.fr, door, played, ABOVE, MINE)).toBe(
-      `J’ai ouvert la porte 5 du calendrier de l’Avent de sudokUI en 10:05 · ${T.fr.level('Easy')} (258) · sans aide · 12 résolutions sans aide jusqu’ici, temps habituel d’environ 10 min · https://sudokui.app/fr/advent/2026/5?vs=${MINE}`
+      `J’ai ouvert la porte 5 du calendrier de l’Avent de sudokUI en 10:05 · ${T.fr.level('Easy')} (HoDoKu 258) · sans aide · 12 résolutions sans aide jusqu’ici, temps habituel d’environ 10 min · https://sudokui.app/fr/advent/2026/5?vs=${MINE}`
     );
     // not sent: no count
-    expect(doorLine(T.en, door, played, BELOW, undefined)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · unassisted · https://sudokui.app/advent/2026/5?vs=${MINE}`);
+    expect(doorLine(T.en, door, played, BELOW, undefined)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (HoDoKu 258) · unassisted · https://sudokui.app/advent/2026/5?vs=${MINE}`);
     // a later solve of the same door is not the time the server holds
     expect(doorLine(T.en, door, { ...played, seconds: MINE - 100 }, BELOW, MINE)).not.toContain('so far');
     // an assisted solve is in nobody's statistics, and says it had help
-    expect(doorLine(T.en, door, { ...played, assisted: true }, BELOW, MINE)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (258) · assisted · https://sudokui.app/advent/2026/5?vs=${MINE}`);
+    expect(doorLine(T.en, door, { ...played, assisted: true }, BELOW, MINE)).toBe(`I opened door 5 of the sudokUI advent calendar in 10:05 · Easy (HoDoKu 258) · assisted · https://sudokui.app/advent/2026/5?vs=${MINE}`);
+  });
+
+  it('names HoDoKu beside the rating in every form of both lines, in every language, and leaves the number and the address as they were', () => {
+    // sudokUI has a rating of its own too (24 December 2026): a bare number would not say whose it is
+    const no = dailyNumber(today)!;
+    for (const lang of LANGS)
+      for (const over of [{}, { assisted: true }, { untimed: true as const, assisted: true }])
+        for (const stats of [undefined, BELOW, ABOVE]) {
+          const solve = { ...played, level: 'Unfair' as const, score: 1348, ...over };
+          for (const line of [dailyLine(T[lang], no, solve, stats, MINE), doorLine(T[lang], door, solve, stats, MINE)]) {
+            expect(line, lang).toContain(` · ${T[lang].level('Unfair')} (HoDoKu 1348) · `);
+            expect(line.match(/1348/g), lang).toHaveLength(1);
+            expect(line.split(' ').at(-1), lang).toMatch(/^https:\/\/sudokui\.app\/((nb|es|de|fr)\/)?(daily\/\d{4}-\d\d-\d\d|advent\/2026\/5)(\?vs=605)?$/);
+          }
+        }
   });
 
   it('has the win screen’s count and median in every language, for a door as for a daily', () => {

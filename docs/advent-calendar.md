@@ -159,18 +159,19 @@ Worker still refuses a time for a door whose day has not come anywhere
   the player taps Send (the owner may change this; it is one line in
   `recordDaily`).
 - **Its share line.** "I opened door 5 of the sudokUI advent calendar in
-  4:12 · Easy (258) · unassisted · {link}" (`doorLine`,
+  4:12 · Easy (HoDoKu 258) · unassisted · {link}" (`doorLine`,
   src/content/dailyLine.ts), with where the time stands once it is in, and
   the door's address with the time to beat. The win screen's Challenge a
   friend shares it; the Share dialog gives the door's address as the
   puzzle link, a picture whose line names the door ("sudokui.app · Advent
-  door 5 · Easy 258"), and, once the door is solved on the device, "Your
-  result in door 5". A door's line is counted as a `door` share, with
-  its door, 1 to 24, in the seventh blob, as a door's play line has it;
-  a puzzle link, a position link or a picture shared from a door game
-  says its door too (`DOOR_SHARES`, worker/telemetry.ts; the owner's
-  asking of 25 November 2026). An app from before counted a door's line
-  as a `challenge` with no door, and its lines are still taken.
+  door 5 · Easy · HoDoKu 258"), and, once the door is solved on the
+  device, "Your result in door 5". A door's line is counted as a `door`
+  share, with its door, 1 to 24, in the seventh blob, as a door's play
+  line has it; a puzzle link, a position link or a picture shared from a
+  door game says its door too (`DOOR_SHARES`, worker/telemetry.ts; the
+  owner's asking of 25 November 2026). An app from before counted a
+  door's line as a `challenge` with no door, and its lines are still
+  taken.
 - **The calendar** (src/ui/Advent.tsx): New, then Advent calendar, from 1
   November to 31 December, every door locked in November. The 24 doors: an open one with its day and its band and
   rating, marked ✓ when it was solved on this device and "in progress" when
