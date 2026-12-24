@@ -90,6 +90,15 @@ const two = () => {
   game(EASY, 196, 'Easy', 5, 90);
   expect(g()).toMatchObject({ info: { puzzle: EASY }, setAside: { info: { puzzle: HARD } }, letGo: null });
 };
+/** Two puzzles being typed in, each over a different game in progress. Both have null info. */
+const twoEntries = () => {
+  game(HARD, 1348, 'Hard', 6, 600);
+  g().startCustomEntry();
+  typeIn(7, S1.puzzle);
+  game(EASY, 196, 'Easy', 5, 90);
+  g().startCustomEntry();
+  typeIn(8, S2.puzzle);
+};
 /** everything there is to lose, as it is: the board, the slot, the clock, what is said */
 const all = () => {
   const { info, cells, custom, customBackup, setAside, won, paused, notice, letGo, history } = g();
@@ -527,6 +536,18 @@ describe('the question', () => {
     expect(g().letGo).toContain('your Hard game is gone, your Easy game is kept');
   });
 
+  it('asks again when Back to it swaps two typed puzzles while the daily loads', async () => {
+    twoEntries();
+    const chosen = g().cells;
+    const going = playDaily(() => queueMicrotask(() => g().backToSetAside()));
+    g().answerKeep('board');
+    await vi.waitFor(() => expect(g().keepAsk?.slot.cells).toEqual(chosen));
+    g().answerKeep('slot');
+    expect(await going).toBe('started');
+    expect(g().setAside?.cells).toEqual(chosen);
+    expect(g().setAside?.customBackup?.info?.puzzle).toBe(EASY);
+  });
+
   it('leaves a paused game paused', async () => {
     two();
     g().togglePause();
@@ -599,6 +620,18 @@ describe('the question', () => {
 });
 
 describe('a puzzle still being made', () => {
+  it('drops the result when two typed puzzles swapped after the answer', async () => {
+    twoEntries();
+    const making = starter()({ kind: 'level', level: 'Medium' });
+    g().answerKeep('board');
+    await vi.waitFor(() => expect(made.waiting).toHaveLength(1));
+    g().backToSetAside();
+    const swapped = all();
+    made.waiting[0](entry());
+    expect(await making).toBe(false);
+    expect(all()).toEqual(swapped);
+  });
+
   it('is dropped when it arrives while the player is asked about another game', async () => {
     two();
     useGame.setState({ setAside: null });

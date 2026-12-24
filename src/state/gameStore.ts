@@ -37,7 +37,7 @@ import { useStats } from './stats';
 import type { GameTally } from './stats';
 import { useTelemetry, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
-import { useDailyStats, keepsHelp } from './dailyStats';
+import { useDailyStats, keepsHelp, helpedOnDevice } from './dailyStats';
 import type { DailyResult, PlayedDaily } from './dailyStats';
 import { dailyClosed, dailyLocked, localDateKey } from '../content/dailies';
 import { adventNo } from '../content/advent';
@@ -1459,16 +1459,20 @@ export function foundNotice(tech: Tech): string {
  *  game (startGame), and its solve counts again */
 function recordWin(s: GameStore) {
   if (!s.info || s.solved) return;
+  // Without Web Locks a second tab can have helped this daily while we
+  // played. Count it before recording the solve, even with sending off.
+  const counted = countedOf(s.info);
+  const assisted = s.assisted || (!!counted && helpedOnDevice(counted.no));
   const ms = s.elapsedMs();
-  useGame.setState({ solved: true, solvedMs: ms, solvedAssisted: s.assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
+  useGame.setState({ assisted, solved: true, solvedMs: ms, solvedAssisted: assisted, solvedAuto: s.autoCandidates, solvedUntimed: s.untimed });
   // timed under the puzzle's level, the one every player sees (shownRating);
   // a completion always, a timed one only when its time counts (timing.ts)
   if (!s.info.practiceTech) {
     const { level, dailyKey, adventDoor, puzzle } = s.info;
-    useStats.getState().recordSolve(level, ms, !s.assisted, dailyKey, isTimed(s.info, s.untimed), adventDoor ? undefined : puzzle);
+    useStats.getState().recordSolve(level, ms, !assisted, dailyKey, isTimed(s.info, s.untimed), adventDoor ? undefined : puzzle);
   }
-  useTelemetry.getState().track('completed', s.info.level, Math.floor(ms / 1000), kindOf(s.info), s.info.adventDoor, s.assisted);
-  recordDaily(s);
+  useTelemetry.getState().track('completed', s.info.level, Math.floor(ms / 1000), kindOf(s.info), s.info.adventDoor, assisted);
+  recordDaily(useGame.getState());
 }
 
 /**

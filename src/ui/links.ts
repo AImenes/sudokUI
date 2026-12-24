@@ -141,9 +141,11 @@ async function fromInside<R>(
   const landing = async () => {
     // the answer was about these two games. Back to it pressed while the
     // list came swaps them, and the player may have played on: what stays
-    // is then asked afresh, should there be anything to ask
+    // is then asked afresh, should there be anything to ask. Two puzzles
+    // being typed in both have null info. A swap always replaces the
+    // slot's cells, while hiding its note leaves them alone.
     const now = useGame.getState();
-    if (given && now.info === info && now.setAside?.info === setAside?.info) return given;
+    if (given && now.info === info && now.setAside?.cells === setAside?.cells) return given;
     const late = whichToKeep();
     const keep = late ? await late : undefined;
     return play.acts() ? keep : null;

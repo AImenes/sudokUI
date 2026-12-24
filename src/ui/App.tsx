@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, takeLoadTurn, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -757,6 +757,20 @@ export default function App() {
   const [practiceBack, setPracticeBack] = useState<PracticePosition>();
   // a technique the guide asked Scan to look for on the board
   const [scanFor, setScanFor] = useState<Tech | null>(null);
+  const scanFromGuide = (tech: Tech) => {
+    const g = useGame.getState();
+    setScanFor(tech);
+    // Ask the same question as the Scan button. Its answer opens Scan
+    // through Controls, with the technique still selected.
+    if (!g.assisted && !g.won && useSettings.getState().confirmAssist) {
+      setDialog('none');
+      g.askAssist('Scan');
+    } else setDialog('scan');
+  };
+  useEffect(() => {
+    // A cancelled question must not filter the next ordinary Scan.
+    if (pendingAssist !== 'Scan' && dialog !== 'scan') setScanFor(null);
+  }, [pendingAssist, dialog]);
   const openLearn = (target: LearnTarget = { tab: 'techniques' }) => {
     setLearnTarget(target);
     setDialog('learn');
@@ -946,6 +960,9 @@ export default function App() {
     const onPop = () => {
       if (!play.acts()) return;
       if (readAppLink({ pathname: '/', search: '', hash: window.location.hash })) return;
+      // Back left the link before its puzzle or day's list arrived. Even
+      // when the board stays put, the old request must no longer open.
+      takeLoadTurn();
       const link = readAppLink(window.location);
       // a game this page holds comes back, never by letting one go
       // (backTo); a dialog asked about the game it swaps away (Restart?,
@@ -1909,14 +1926,7 @@ export default function App() {
                   setDialog('practice');
                 }
               }}
-              onScan={
-                info && !custom && !chain
-                  ? (tech) => {
-                      setScanFor(tech);
-                      setDialog('scan');
-                    }
-                  : undefined
-              }
+              onScan={info && !custom && !chain && !resting ? scanFromGuide : undefined}
               onExample={async (tech) => {
                 // the example's own puzzle, started as practice of its technique:
                 // with "Jump to the technique" on, that is the pictured position
@@ -1935,15 +1945,9 @@ export default function App() {
         {dialog === 'io' && <ImportDialog pasted={importPasted} onClose={() => setDialog('none')} onCustom={typeItIn} />}
         {(dialog === 'share' || dialog === 'shareHint') && <ShareDialog onClose={() => setDialog('none')} withHint={dialog === 'shareHint'} />}
         {dialog === 'steps' && <SolutionPathDialog onClose={() => setDialog('none')} />}
-        {dialog === 'scan' && (
-          <ScanDialog
-            lookFor={scanFor ?? undefined}
-            onClose={() => {
-              setScanFor(null);
-              setDialog('none');
-            }}
-          />
-        )}
+        {/* Scan can still be waiting for the meaning of pencil marks
+            when the page goes away. It waits for play to resume too. */}
+        {dialog === 'scan' && playing && !resting && <ScanDialog lookFor={scanFor ?? undefined} onClose={closeDialog} />}
         {dialog === 'developer' && devInfo && (
           <DeveloperDialog info={devInfo} rating={devRating} compare={settings.showDevRating} onClose={() => setDialog('none')} />
         )}

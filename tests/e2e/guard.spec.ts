@@ -314,6 +314,44 @@ for (const [name, use] of [
   });
 }
 
+test.describe('Back while a hash link is loading', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('leaving #daily before the list arrives keeps both games', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(welcomed);
+    await page.goto(`/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, false, 6);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await gameOnBoard(page, HARD);
+    await enter(page, false, 5);
+    const both = { puzzle: HARD, entries: 5, aside: { puzzle: EASY, entries: 6 } };
+    await expect.poll(() => saved(page)).toMatchObject(both);
+
+    const list = /\/assets\/dailies-[^/]*\.js$/;
+    let release = () => {};
+    const held = new Promise<void>((done) => (release = done));
+    await page.route(list, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const requested = page.waitForRequest(list);
+    await page.evaluate(() => (location.hash = '#daily'));
+    const url = (await requested).url();
+    await page.goBack();
+    expect(new URL(page.url()).hash).toBe('');
+    release();
+    // Wait for the app's pending module and its continuations to finish.
+    await page.evaluate(async (url) => {
+      await import(url);
+      await new Promise<void>((done) => requestAnimationFrame(() => done()));
+    }, url);
+    expect(await saved(page)).toMatchObject(both);
+    await expect(page.locator('.toast', { hasText: 'is gone' })).toHaveCount(0);
+  });
+});
+
 test.describe('Back and Forward, phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

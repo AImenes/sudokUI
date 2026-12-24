@@ -80,6 +80,33 @@ function newest<T>(record: Record<string, T>): Record<string, T> {
 /** a daily keeps its help, and the player has been told so (`told`) or not yet (`used`) */
 export type Helped = 'used' | 'told';
 
+// An older tab rewrites the daily save without `helped`. Taking the play
+// back can reload this page, losing even its in-memory copy. Keep just
+// the same bounded notes separately, cleared with the rest of play history.
+export const DAILY_HELP_KEY = 'sudokui-daily-help-v1';
+const DAILY_KEY = 'sudokui-daily-v1';
+
+function savedHelp(): Record<string, Helped> {
+  try {
+    const raw = localStorage.getItem(DAILY_HELP_KEY);
+    if (!raw) return {};
+    // A history erase in an old build removed the daily save alone.
+    if (!localStorage.getItem(DAILY_KEY)) {
+      if (play.mayWrite()) localStorage.removeItem(DAILY_HELP_KEY);
+      return {};
+    }
+    const notes = JSON.parse(raw);
+    return Object.fromEntries(Object.entries(notes).filter((entry): entry is [string, Helped] =>
+      /^\d+$/.test(entry[0]) && (entry[1] === 'used' || entry[1] === 'told')
+    ));
+  } catch {
+    return {};
+  }
+}
+
+/** A second page may still play independently in a browser without Web Locks. */
+export const helpedOnDevice = (no: number): boolean => !!savedHelp()[no];
+
 interface DailyStatsState {
   /** the random value that stands for this device in a day's results, by number */
   tokens: Record<string, string>;
@@ -238,7 +265,7 @@ export function migrateKept(persisted: unknown, version: number): Kept {
  */
 export function mergeKept(persisted: unknown, current: DailyStatsState): DailyStatsState {
   const { stats: _old, summaries, helped, ...s } = (persisted ?? {}) as Partial<Kept> & { stats?: unknown };
-  return { ...current, ...s, stats: summaries ?? current.stats, helped: { ...current.helped, ...helped } };
+  return { ...current, ...s, stats: summaries ?? current.stats, helped: newest({ ...current.helped, ...helped, ...savedHelp() }) };
 }
 
 export const useDailyStats = create<DailyStatsState>()(
@@ -262,8 +289,15 @@ export const useDailyStats = create<DailyStatsState>()(
         const was = helped[no];
         if (was === 'told' || (was && !told)) return;
         if (!was && played[no] && !played[no].assisted) return;
-        const kept = newest<Helped>({ ...helped, [no]: told ? 'told' : 'used' });
-        if (kept[no]) set({ helped: kept });
+        const saved = savedHelp();
+        const kept = newest<Helped>({ ...helped, ...saved, [no]: told || saved[no] === 'told' ? 'told' : 'used' });
+        if (!kept[no]) return;
+        set({ helped: kept });
+        try {
+          play.storage().setItem(DAILY_HELP_KEY, JSON.stringify(kept));
+        } catch {
+          // Storage full or blocked: the normal save and memory still apply.
+        }
       },
 
       tellHelp: (no) => {
@@ -291,7 +325,7 @@ export const useDailyStats = create<DailyStatsState>()(
         // button and the switch never do (gameStore.ts, recordDaily), and
         // a time that waited (an older build in another tab let a restart
         // clear the help) goes from the queue unsent
-        if (keepsHelp(get(), result.no)) {
+        if (keepsHelp(get(), result.no) || helpedOnDevice(result.no)) {
           if (get().pending[key]) set((s) => ({ pending: without(s.pending, key) }));
           return 'refused';
         }
@@ -381,7 +415,7 @@ export const useDailyStats = create<DailyStatsState>()(
       }
     }),
     {
-      name: 'sudokui-daily-v1',
+      name: DAILY_KEY,
       version: 2,
       // written only by the page that holds the play (src/state/play.ts)
       storage: createJSONStorage(() => play.storage()),

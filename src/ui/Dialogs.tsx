@@ -243,7 +243,7 @@ export function useNewGame() {
     // a view opens nothing, as it writes nothing (src/state/play.ts). And
     // so is what arrives while the player is asked which game to keep for
     // another one they chose since
-    const asked = useGame.getState().info;
+    const { info: asked, setAside } = useGame.getState();
     const seeds = req.kind === 'level' ? await seedPuzzles(req.level) : await practiceSeeds(req.tech);
     const { promise, handle } = requestPuzzle(
       { ...req, seeds },
@@ -254,7 +254,10 @@ export function useNewGame() {
     const entry = await promise;
     clearTimeout(show);
     setGenState(null);
-    if (useGame.getState().info !== asked || !play.acts() || useGame.getState().keepAsk) {
+    // Swapping two puzzles being typed in leaves both info fields null,
+    // but the slot holds different cells (as in links.ts, fromInside).
+    const now = useGame.getState();
+    if (now.info !== asked || now.setAside?.cells !== setAside?.cells || !play.acts() || now.keepAsk) {
       cancelled.current = false;
       return false;
     }
@@ -861,6 +864,10 @@ export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?
   useEffect(() => {
     if (needsContract) return; // the choices below re-trigger this effect
     markAssisted();
+    // A pause between opening Scan and this effect can decline the mark.
+    // Never reveal a step of a live game before its help is recorded.
+    const game = useGame.getState();
+    if (!game.won && !game.assisted) return;
     // defer the finder sweep so the dialog paints first
     const timer = setTimeout(() => {
       // under the exhaustive contract a mark that lost its true digit means

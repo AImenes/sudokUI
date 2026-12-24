@@ -23,6 +23,7 @@ async function seed(page: Page) {
     localStorage.setItem('sudokui-welcomed', '1');
     localStorage.setItem('unrelated', 'keep');
     localStorage.setItem('sudokui-logo-v1-Hard', '[2,3,4]');
+    localStorage.setItem('sudokui-daily-help-v1', JSON.stringify({ 3: 'used' }));
     localStorage.setItem(settings, JSON.stringify({ version: 3, state: {
       theme: 'charcoal', themePicked: true, countPlays: true, autoSendDaily: false, lang: 'en'
     } }));
@@ -70,6 +71,7 @@ test('erasing requires confirmation, survives an offline reload, and never resen
   expect((await read(page, stats))?.state.bands ?? {}).toEqual({});
   expect((await read(page, daily))?.state.pending ?? {}).toEqual({});
   expect((await read(page, daily))?.state.tokens ?? {}).toEqual({});
+  expect(await read(page, 'sudokui-daily-help-v1')).toBeNull();
   expect(await read(page, 'sudokui-logo-v1-Hard')).toBeNull();
   expect(await read(page, queue)).toBeNull();
   expect((await read(page, settings)).state).toMatchObject({ theme: 'charcoal', autoSendDaily: false, countPlays: true });

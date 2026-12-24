@@ -33,7 +33,7 @@ let posts: any[] = [];
 };
 
 const { useGame, keepHelp, dailyResultOf } = await import('../src/state/gameStore');
-const { useDailyStats, keepsHelp, mergeKept, migrateKept } = await import('../src/state/dailyStats');
+const { useDailyStats, keepsHelp, mergeKept, migrateKept, DAILY_HELP_KEY } = await import('../src/state/dailyStats');
 const { useSettings } = await import('../src/state/settings');
 const { useStats, timedOf } = await import('../src/state/stats');
 const { useTelemetry } = await import('../src/state/telemetry');
@@ -55,6 +55,10 @@ const DAILY = 'sudokui-daily-v1';
 
 const g = () => useGame.getState();
 const d = () => useDailyStats.getState();
+const clearHelp = () => {
+  storage.delete(DAILY_HELP_KEY);
+  useDailyStats.setState({ helped: {} });
+};
 /** the player's digits on the board */
 const entries = () => g().cells.filter((c) => !c.given && c.value).length;
 /** the right digit in the first n empty cells, a second apart */
@@ -170,7 +174,7 @@ describe('a daily helped before it is solved', () => {
       ['Steps', () => g().viewSolution()]
     ];
     for (const [name, help] of helps) {
-      useDailyStats.setState({ helped: {} });
+      clearHelp();
       useGame.setState({ info: null, setAside: null });
       await startDaily();
       expect(keepsHelp(d(), NO), name).toBe(false);
@@ -181,7 +185,7 @@ describe('a daily helped before it is solved', () => {
       expect(g().assisted, name).toBe(true);
     }
     // a question answered no is no help
-    useDailyStats.setState({ helped: {} });
+    clearHelp();
     useGame.setState({ info: null, setAside: null });
     await startDaily();
     g().askAssist('Hint');
@@ -290,7 +294,7 @@ describe('a daily helped before it is solved', () => {
       }]
     ];
     for (const [name, way] of ways) {
-      useDailyStats.setState({ helped: {} });
+      clearHelp();
       useGame.setState({ info: null, setAside: null, custom: false, customBackup: null });
       await startDaily();
       g().requestHint();
@@ -306,7 +310,7 @@ describe('a daily helped before it is solved', () => {
 
   it('brought back by its own grid pasted into Import, says so once, on the board and from the slot', async () => {
     for (const from of ['board', 'slot']) {
-      useDailyStats.setState({ helped: {} });
+      clearHelp();
       useGame.setState({ info: null, setAside: null });
       await startDaily();
       const { puzzle } = g().info!;
@@ -561,6 +565,7 @@ describe('the note on the device', () => {
     expect(numbers.filter((no) => no > 100)).toHaveLength(48);
     expect(numbers).not.toContain(adventNo(2024, 24));
     expect(JSON.parse(storage.get(DAILY)!)).toMatchObject({ version: 2, state: { helped: { 100: 'used' } } });
+    expect(JSON.parse(storage.get(DAILY_HELP_KEY)!)).toEqual(d().helped);
     // a day too old to be kept writes nothing, however often it is asked (at every change of its game)
     let writes = 0;
     const stop = useDailyStats.subscribe(() => writes++);
@@ -626,6 +631,56 @@ describe('the note on the device', () => {
     expect(screen).not.toContain('Send my time');
   });
 
+  it('keeps help through a full reload into an older tab’s restart and queued time', async () => {
+    useSettings.setState({ autoSendDaily: true });
+    await startDaily();
+    g().requestHint();
+    const waiting = { no: NO, grid: g().info!.solution, seconds: 300, hints: 0, unassisted: true, auto: true };
+    // Taking the play back after a move reloads the page, losing the
+    // original in-memory note. The older build rewrote the daily save.
+    await reload(() => {
+      storage.delete(GAME);
+      rewrite(DAILY, (s) => {
+        delete s.helped;
+        s.played = { [NO]: { date: DAY, level: 'Easy', score: 1, seconds: 300, assisted: false } };
+        s.pending = { [NO]: waiting };
+      });
+    });
+    expect(keepsHelp(d(), NO)).toBe(true);
+    await d().flushPending();
+    expect(posts).toEqual([]);
+    expect(d().pending).toEqual({});
+    await startDaily();
+    expect(g().assisted).toBe(true);
+  });
+
+  it('checks help noted by another page without Web Locks, before a send and before recording a solve', async () => {
+    await startDaily();
+    storage.set(DAILY, JSON.stringify({ state: { helped: { [NO]: 'used' } }, version: 2 }));
+    storage.set(DAILY_HELP_KEY, JSON.stringify({ [NO]: 'used' }));
+    expect(d().helped).toEqual({});
+    expect(await d().submit({ no: NO, grid: g().info!.solution, seconds: 300, hints: 0, unassisted: true })).toBe('refused');
+    solveAll();
+    expect(g()).toMatchObject({ assisted: true, solvedAssisted: true });
+    expect(d().played[NO].assisted).toBe(true);
+    expect(winScreen()).not.toContain('Send my time');
+    expect(posts).toEqual([]);
+  });
+
+  it('does not restore help from an orphaned note after an old build erased play history', async () => {
+    await startDaily();
+    g().check();
+    await reload(() => {
+      storage.delete(GAME);
+      storage.delete(DAILY);
+    });
+    await startDaily();
+    expect(g().assisted).toBe(false);
+    solveAll();
+    expect(d().played[NO].assisted).toBe(false);
+    expect(storage.has(DAILY_HELP_KEY)).toBe(false);
+  });
+
   it('a save from before it, or none, reads as nothing helped', () => {
     const now = { ...d(), helped: {} };
     expect(mergeKept({ tokens: {}, submitted: {}, pending: {}, played: {} }, now).helped).toEqual({});
@@ -646,6 +701,7 @@ describe('what an earlier version left', () => {
     await reload(() => {
       rewrite(GAME, (s) => (s.assisted = false));
       rewrite(DAILY, (s) => delete s.helped);
+      storage.delete(DAILY_HELP_KEY);
     });
     expect(entries()).toBe(5);
     expect(g().assisted).toBe(true);
@@ -655,14 +711,17 @@ describe('what an earlier version left', () => {
     expect(d().played[NO]).toEqual(first);
     expect(winScreen()).not.toContain('Send my time');
     // opened anew it is told once, as its old win screen suggested a restart
-    useDailyStats.setState({ helped: {} });
+    clearHelp();
     newGame();
     await startDaily();
     expect(g().notice).toContain(TOLD);
   });
 
   it('a helped daily or door under way is noted as the update comes: on the board, in the slot, behind a puzzle being typed in, and behind one in the slot', async () => {
-    const forget = () => rewrite(DAILY, (s) => delete s.helped);
+    const forget = () => {
+      rewrite(DAILY, (s) => delete s.helped);
+      storage.delete(DAILY_HELP_KEY);
+    };
     const door = adventNo(2026, 10);
     // on the board, and in the slot
     await startDaily();

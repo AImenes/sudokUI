@@ -68,6 +68,38 @@ test.describe('a daily keeps its help', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   test.beforeAll(() => expect(daily, `a published daily for ${today}`).toBeTruthy());
 
+  test('the guide cannot scan a paused daily and asks before its first Scan', async ({ page }) => {
+    await open(page, `/daily/${today}`);
+    await onDaily(page);
+    const technique = page.locator('#learn-NAKED_SINGLE');
+    const find = technique.getByRole('button', { name: 'Is it on my board?' });
+    const openTechnique = async () => {
+      await page.locator('.topbar .score-btn').click();
+      await page.getByRole('tab', { name: 'Techniques' }).click();
+      await technique.locator('summary').press('Enter');
+      await expect(technique).toHaveAttribute('open', '');
+    };
+
+    await page.getByRole('button', { name: 'Pause game' }).click();
+    await openTechnique();
+    await expect(find).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.locator('.topbar').getByRole('button', { name: 'Resume game' }).click();
+
+    await openTechnique();
+    await find.click();
+    const question = page.getByRole('dialog', { name: 'Use Scan?' });
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    expect((await game(page)).assisted).toBe(false);
+    expect((await kept(page)).helped?.[no]).toBeUndefined();
+
+    // A cancelled search in Learn must not filter the regular Scan button.
+    await page.getByRole('button', { name: 'Scan', exact: true }).click();
+    await question.getByRole('button', { name: 'Use Scan' }).click();
+    await expect(page.getByRole('searchbox', { name: 'Technique to look for' })).toHaveValue('');
+    await expect.poll(async () => (await kept(page)).helped?.[no]).toBe('used');
+  });
+
   test('a hint, then Restart, then a clean solve: said before it starts again, sent by nothing, and explained at the end', async ({ page }) => {
     test.setTimeout(60_000);
     const sent = await open(page, `/daily/${today}`, { autoSendDaily: true });

@@ -114,6 +114,7 @@ test('Learn and Scan agree on which techniques can be searched for separately', 
   }
   await dialog.locator('#learn-PATTERN_OVERLAY summary').click();
   await dialog.locator('#learn-PATTERN_OVERLAY .learn-acts button[title]').click();
+  await page.getByRole('button', { name: 'Use Scan' }).click();
   const scan = page.getByRole('dialog', { name: "What's in this position?" });
   const query = scan.getByRole('searchbox');
   await expect(query).toHaveValue('Pattern Overlay');

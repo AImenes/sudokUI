@@ -422,7 +422,12 @@ Built, October 2026, with these decisions:
   it. Now the first help used on a published daily, or on a door of the
   advent calendar, before it is solved is noted on the device under its
   number (`helped` in `sudokui-daily-v1`, for the same 31 dailies and 48
-  doors as the solves; `noteHelp`, `src/state/dailyStats.ts`), and the
+  doors as the solves). The same bounded notes are also saved under
+  `sudokui-daily-help-v1` in case an older tab replaces the main save or
+  two tabs play without Web Locks. They contain only the puzzle number
+  and whether the help notice has been shown. Both copies are erased by
+  Erase play history. The new app checks these notes again before a send,
+  including a retry queued by an older tab (`src/state/dailyStats.ts`). The
   day has its help from then on, whatever starts it: Restart, a challenge
   link, New and then the daily again, the slot, a reload, the error
   screen's Clear (`keepHelp`, `src/state/gameStore.ts`). Its time is
