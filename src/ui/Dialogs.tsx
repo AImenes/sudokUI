@@ -5,6 +5,11 @@ import { controlArt } from './controlArt';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
   useGame,
+  whichToKeep,
+  whereLeft,
+  nameAmong,
+  workIn,
+  takeLoadTurn,
   solvePath,
   encodePosition,
   dailyResultOf,
@@ -16,7 +21,11 @@ import {
   markSlip,
   stepMatchesSolution,
   useRatingHidden,
-  type ContractAsker
+  type ContractAsker,
+  type GameInfo,
+  type Keep,
+  type KeepAsk,
+  type SetAside
 } from '../state/gameStore';
 import { findAllSteps, SCAN_TECHS } from '../engine/humanSolver';
 import { Step } from '../engine/steps';
@@ -111,10 +120,69 @@ export async function warmSeededPools() {
 
 type FoundPuzzle = Pick<PoolEntry, 'puzzle' | 'score' | 'level' | 'generation'>;
 
-/** An S puzzle or a rating search result starts like any ordinary game. */
-export function startFound({ puzzle, score, level, generation }: FoundPuzzle) {
-  if (!play.acts()) return;
-  useGame.getState().startGame(puzzle, score, level, null, undefined, generation);
+/**
+ * A practice puzzle is on the board: another practice takes its place, as
+ * Next puzzle always did, and the one slot is left alone. Practices come
+ * one after another, and a kept game is not to be pushed out by one.
+ */
+const practising = () => {
+  const { info, custom } = useGame.getState();
+  return !custom && !!info?.practiceTech;
+};
+
+/**
+ * An S puzzle or a rating search result starts like any ordinary game: a
+ * game under way goes aside first, and where one of two has to go the
+ * player is asked which (whichToKeep), before anything opens. The puzzle
+ * the board holds already, or one kept aside, goes on where it was left,
+ * never as a second copy, as the daily does; one the board has solved
+ * before starts again in its place, as Restart starts it. `found` may be a
+ * draw still to be made (Random S), so an answer of Cancel deals none.
+ * `chosen` runs once it is settled that a game opens (the menu closes).
+ * False when none did.
+ */
+export async function startFound(found: FoundPuzzle | (() => FoundPuzzle), chosen?: () => void): Promise<boolean> {
+  // (a search's hit that comes while the player is asked about another game: that one is the newer wish)
+  if (!play.acts() || useGame.getState().keepAsk) return false;
+  takeLoadTurn();
+  const same = (entry: FoundPuzzle, info: GameInfo) =>
+    info.puzzle === entry.puzzle && !info.practiceTech && !info.fromPosition && !info.dailyKey && !info.adventDoor;
+  const kept = (entry: FoundPuzzle) => (info: GameInfo, won: boolean) => same(entry, info) && !won;
+  const onBoard = (entry: FoundPuzzle) => {
+    const { custom, info } = useGame.getState();
+    return !custom && !!info && same(entry, info);
+  };
+  const fixed = typeof found === 'function' ? null : found;
+  const question = fixed && onBoard(fixed) ? undefined : whichToKeep(fixed ? kept(fixed) : undefined);
+  const keep = question ? await question : undefined;
+  if (keep === null || !play.acts()) return false;
+  chosen?.();
+  const entry = typeof found === 'function' ? found() : found;
+  const g = useGame.getState();
+  const go = () => g.startGame(entry.puzzle, entry.score, entry.level, null, undefined, entry.generation);
+  if (onBoard(entry)) {
+    if (g.solved) go();
+  } else if (g.resumeSetAside(kept(entry), keep)) useGame.setState({ notice: whereLeft() });
+  else g.openOver(() => (go(), true), keep);
+  return true;
+}
+
+/**
+ * A Learn page's worked example, started as practice of its technique: over
+ * a practice it takes its place; over any other game it opens as every game
+ * chosen in the app does (startFound).
+ */
+export async function startExample(puzzle: string, rating: { score: number; level: Level }, tech: Tech, chosen?: () => void): Promise<boolean> {
+  const swap = practising();
+  const question = swap ? undefined : whichToKeep();
+  const keep = question ? await question : undefined;
+  if (keep === null || !play.acts()) return false;
+  chosen?.();
+  const g = useGame.getState();
+  const go = () => g.startGame(puzzle, rating.score, rating.level, tech);
+  if (swap) go();
+  else g.openOver(() => (go(), true), keep);
+  return true;
 }
 
 export function useNewGame() {
@@ -123,29 +191,44 @@ export function useNewGame() {
   const cancelled = useRef(false);
 
   /**
-   * Starts a game of a level or a technique's practice. With `setAside`
-   * (a Learn page's Practice link, opened from outside) the game under
-   * way goes aside first, at the moment the new one lands, as for any
+   * Starts a game of a level or a technique's practice. The game under way
+   * goes aside first, at the moment the new one lands (openOver), unless
+   * one practice follows another, which takes its place (practising). When
+   * the board and the slot each hold a game with real work in it, the
+   * player is asked which to keep (whichToKeep), first of all: before a
+   * puzzle leaves its pool or one is made, so Cancel changes nothing, and
+   * nobody waits for a puzzle only to be asked. `chosen` runs once that is
+   * settled (the dialog the press was in closes). With `link` (a Learn
+   * page's Practice link, opened from outside) nothing is asked, as for any
    * link (src/ui/links.ts). With `secret` (Surprise me) the game keeps
    * its difficulty hidden by a mark of its own (gameStore.ts,
    * GameInfo.secret), and nothing said on the way names the level.
    */
-  const start = async (req: GenRequest, { setAside = false, secret = false } = {}) => {
+  const start = async (req: GenRequest, { link = false, secret = false, chosen }: { link?: boolean; secret?: boolean; chosen?: () => void } = {}) => {
+    if (!play.acts()) return false;
     const key = poolKeyOf(req);
     // named in the player's language where it is shown (GeneratingDialog)
     const label: GenRequest = req;
-    const begin = ({ puzzle, score, level, generation }: PoolEntry) => {
+    const swap = req.kind === 'tech' && !link && practising();
+    const ask = () => (link || swap ? undefined : whichToKeep());
+    const question = ask();
+    const answer = question ? await question : undefined;
+    if (answer === null || !play.acts()) return false;
+    chosen?.();
+    // the newest wish: the day's list still on its way for a daily asked for before opens nothing over this one
+    takeLoadTurn();
+    const begin = ({ puzzle, score, level, generation }: PoolEntry, keep: Keep | undefined) => {
       const go = () => {
         startGame(puzzle, score, level, req.kind === 'tech' ? req.tech : null, undefined, generation);
         if (secret) useGame.getState().keepSecret();
       };
-      if (setAside) useGame.getState().openOver(() => (go(), true));
-      else go();
+      if (swap) go();
+      else useGame.getState().openOver(() => (go(), true), keep);
     };
     // a pooled puzzle filed before the practice ceiling existed may be above it
     const pooled = takePoolEntry(key, (e) => req.kind !== 'tech' || practisable(e, req.tech));
     if (pooled) {
-      begin(pooled);
+      begin(pooled, answer);
       topUp(req);
       return true;
     }
@@ -157,7 +240,9 @@ export function useNewGame() {
     // visit's own game is still being made, a link) wins: what arrives
     // after it is dropped, never put over it. So is what arrives once the
     // play has gone to another page (the player switched tabs meanwhile):
-    // a view opens nothing, as it writes nothing (src/state/play.ts)
+    // a view opens nothing, as it writes nothing (src/state/play.ts). And
+    // so is what arrives while the player is asked which game to keep for
+    // another one they chose since
     const asked = useGame.getState().info;
     const seeds = req.kind === 'level' ? await seedPuzzles(req.level) : await practiceSeeds(req.tech);
     const { promise, handle } = requestPuzzle(
@@ -169,12 +254,21 @@ export function useNewGame() {
     const entry = await promise;
     clearTimeout(show);
     setGenState(null);
-    if (useGame.getState().info !== asked || !play.acts()) {
+    if (useGame.getState().info !== asked || !play.acts() || useGame.getState().keepAsk) {
       cancelled.current = false;
       return false;
     }
     if (entry) {
-      begin(entry);
+      // the board played on while the puzzle was made may hold real work
+      // by now: then it is asked here, and Cancel files the puzzle for the
+      // next time
+      const late = answer ? undefined : ask();
+      const keep = late ? await late : answer;
+      if (keep === null || !play.acts()) {
+        filePoolEntries([entry]);
+        return false;
+      }
+      begin(entry, keep);
       topUp(req);
       return true;
     }
@@ -331,7 +425,8 @@ export function NewGameDialog({
   onKept?: () => void;
   /** the Import dialog, by a way in */
   onImport: (via: ImportWay) => void;
-  onFound: (entry: FoundPuzzle) => void;
+  /** an S puzzle, or the draw of one, or a rating search's result (startFound): whether a game opened */
+  onFound: (found: FoundPuzzle | (() => FoundPuzzle)) => Promise<boolean>;
   /** the game on the board keeps its level secret by Surprise me's mark, and the player's own setting does not hide it: the menu says how to see it */
   secret?: boolean;
 }) {
@@ -349,10 +444,11 @@ export function NewGameDialog({
       card={!offer}
       onPlay={(level, number) => {
         if (!play.acts()) return;
-        const { info, solved, custom } = useGame.getState();
-        const entry = number ? numberedLogoPuzzle(level, number) : takeLogoPuzzle(level, info?.puzzle);
-        if (!solved && !custom && info?.puzzle === entry.puzzle && !info.fromPosition && !info.practiceTech) onClose();
-        else onFound(entry);
+        // a draw passes over the boards the player has already: on the
+        // board, kept aside, or behind a puzzle being typed in
+        const { info, customBackup, setAside } = useGame.getState();
+        const held = [info, customBackup?.info, setAside?.info, setAside?.customBackup?.info].map((i) => i?.puzzle);
+        void onFound(number ? numberedLogoPuzzle(level, number) : () => takeLogoPuzzle(level, ...held));
       }}
     />
   );
@@ -475,7 +571,8 @@ export function NewGameDialog({
 
       {offer && logos}
 
-      <AimSection onPlay={onFound} />
+      {/* (a puzzle found left the pools: one that did not open goes back, and the same search finds it at once) */}
+      <AimSection onPlay={(entry) => void onFound(entry).then((opened) => opened || filePoolEntries([entry]))} />
 
       <section className="new-section" aria-labelledby={`${id}own`}>
         <h4 className="new-heading" id={`${id}own`}>
@@ -2223,6 +2320,64 @@ export function ShareDialog({ onClose, withHint = false }: { onClose: () => void
       </Modal>
       {asking && <ContractDialog asked="text" onAnswer={answerText} onClose={dismissContractPrompt} />}
     </>
+  );
+}
+
+/**
+ * Which game to keep: a game chosen in the app would open over one under
+ * way while another waits in the one slot, and both hold real work
+ * (gameStore.ts, whichToKeep). Nothing has opened yet and nothing goes until
+ * the player has said which stays; Cancel, the ✕, Escape and a click beside
+ * the dialog leave both games, and the dialog under this one, as they were.
+ * Each game is named as the notes name it (a hidden level or rating is told
+ * nowhere here either), with where it is and how long it was played, which
+ * tells two of one name apart.
+ */
+export function KeepGameDialog({ ask, onAnswer }: { ask: KeepAsk; onAnswer: (keep: Keep | null) => void }) {
+  const t = useT();
+  const custom = useGame((s) => s.custom);
+  const both = [ask.board, ask.slot];
+  const facts = (g: SetAside, where: string) => {
+    const { seconds } = workIn(g);
+    const typed = g.custom ? g.cells.filter((c) => c.value).length : 0;
+    return [
+      where,
+      typed > 0 && t(typed === 1 ? '{n} digit typed in' : '{n} digits typed in', { n: typed }),
+      // (a puzzle being typed in has the playing time of the game behind it)
+      (!g.custom || seconds > 0) && t('{time} played', { time: clockOf(seconds) })
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
+  // the second half of a double click or a double tap on a level lands here,
+  // as the question comes up under the pointer: it answers nothing, since an
+  // answer lets a game go (send.ts, secondHalf)
+  const opened = useRef<Press>({ at: performance.now(), count: 1 });
+  const choice = (keep: Keep, g: SetAside, where: string) => (
+    <button
+      className="level-btn"
+      onClick={(e) => !secondHalf(opened.current, { timeStamp: e.nativeEvent.timeStamp, detail: e.detail }, e.detail === 0) && onAnswer(keep)}
+    >
+      <strong>{t('Keep {game}', { game: nameAmong(g, both) })}</strong>
+      <span>{facts(g, where)}</span>
+    </button>
+  );
+  return (
+    <Modal title={t('Which game do you want to keep?')} className="keep-dialog" onClose={() => onAnswer(null)}>
+      <p className="dialog-note">
+        {t('Only one game can wait while you play another. The one you do not keep is lost.')}
+      </p>
+      <div className="level-list">
+        {choice('board', ask.board, custom && !ask.board.custom ? t('Behind the puzzle you are typing in') : t('On the board now'))}
+        {choice('slot', ask.slot, t('Set aside earlier'))}
+      </div>
+      <p className="dialog-note">{t('{cancel} leaves both as they are.', { cancel: t('Cancel') })}</p>
+      <div className="hint-actions">
+        <button className="ghost" onClick={() => onAnswer(null)}>
+          {t('Cancel')}
+        </button>
+      </div>
+    </Modal>
   );
 }
 

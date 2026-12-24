@@ -308,9 +308,9 @@ board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
   changed otherwise (another page played on it, or opened another game),
   it reloads, at the home address, so it starts from the saves the way
   every page starts: the
-  board another page left, with what that page did (a link, Import or
-  the Daily button opened over this page's game keeps it in the slot,
-  with Back to it; New and a level keep nothing). A page come back from
+  board another page left, with what that page did (a game opened over
+  this page's game, by a link, Import or any way in the app, keeps it in
+  the slot, with Back to it). A page come back from
   the back-forward cache keeps its entry's address instead, and its start
   follows the rule of Back and Forward ("A game is never lost", below).
   The reload takes the play as a page shown again does, from no page or
@@ -699,13 +699,18 @@ as a position link packs a board): what it opened with is someone else's
 work, so a friend's position nobody touched is not under way, and holds
 none of the player's work.
 
-- **Links and Import set it aside.** A link of the app's own (a share or
+- **Every way in sets it aside.** Until December 2026 only what came from
+  outside did, and New, a level, a practice puzzle and Learn's examples
+  replaced the board without a word: an hour's game went with one tap on
+  Hard. A link of the app's own (a share or
   challenge link, a position link `#s=`, another day's daily), opened at
   start-up, in a new tab of the same browser (which takes the play and
   reads the saves first: "One page plays at a time", above) or in the same
   tab (a hash change), a Learn page's Practice link (`#practice=`, at start-up, where
-  the game under way cannot be seen), and anything Import opens, go
-  through `openOver`: the game under way is put into **one saved slot**,
+  the game under way cannot be seen), anything Import opens, and every
+  game chosen inside the app (a level, Surprise me, a sudokUI puzzle, a
+  rating aimed for, a practice, an example from Learn, the daily, a door)
+  go through `openOver`: the game under way is put into **one saved slot**,
   `setAside` (a `GameBackup` like a custom entry's, with its solved flag,
   practice target, the running game's tally and, for a puzzle being typed
   in, the game Cancel brings back), then the other game opens. The address
@@ -713,7 +718,16 @@ none of the player's work.
   opened one way, `openAppLink` (src/ui/links.ts); the same-tab path no
   longer refuses. Import reads only the app's own addresses that way
   (sudokui.app, or the host the app is served from); another site's
-  `/p/`, `/daily/` or `#s=` is not taken for one.
+  `/p/`, `/daily/` or `#s=` is not taken for one. `startGame` itself stays
+  raw: it puts a game on the board and keeps nothing, which is Restart's
+  need and the first visit's; a way in that calls it calls it inside
+  `openOver`.
+- **One practice takes another's place.** Next puzzle, and any practice
+  chosen while a practice puzzle is on the board (Practice, a Learn
+  example), replaces it as it always did and leaves the slot alone
+  (`practising`, src/ui/Dialogs.tsx): practices come one after another,
+  and a kept game is not pushed out by one. A practice over any other
+  game, and any other game over a practice under way, goes by the rule.
 - **The note brings it back.** While the slot holds a game, a quiet line
   beside the board in the past-daily note's place says "Your game in
   progress is kept" with **Back to it**, which swaps: the kept game
@@ -732,7 +746,9 @@ none of the player's work.
 - **Asking for it again brings it back.** A link to the puzzle on the board
   resumes it, as a reload does; a link to the puzzle in the slot, or Import
   of it, swaps it back where it was left (a challenger's time then goes on
-  its moves). So does a link to the game behind a puzzle being typed in,
+  its moves); so does its number among the sudokUI puzzles (`startFound`,
+  src/ui/Dialogs.tsx), whose random draw passes over the boards the player
+  already has. So does a link to the game behind a puzzle being typed in,
   on the board or in the slot: that game comes back as Cancel would bring
   it, and the typed puzzle, once it has a digit, goes into the slot.
   Practice is another game: Import of its puzzle plays the puzzle. But
@@ -753,7 +769,7 @@ none of the player's work.
   game behind a puzzle being typed in on the board stays behind it (it
   is the board's under the entry, and Cancel brings it), and a swap the
   one slot could not keep whole is not made (`backTo`, `resumeSetAside`'s
-  `keep`): the board stays, and the address goes back to it. The same
+  `'both'`): the board stays, and the address goes back to it. The same
   rule holds at start-up for a page of the app reached by Back or Forward
   from another document of the tab (`back_forward`, or a page come back
   from the back-forward cache and reloaded into the saves: `traversed`),
@@ -774,13 +790,38 @@ none of the player's work.
   `#p=`, `#daily`) leaves the address once it has opened, which goes to
   the board's game, so a reload, or Back then Forward, never opens it
   again over the game played on since.
-- **One slot, the most work kept, and never silently.** When the slot
-  already holds a game and another under way is replaced, the slot keeps
-  whichever of the two holds more of the player's own work, `workOf`: the
-  cells written in since each game opened, with those of the game a
-  typed-in puzzle was opened over; on a tie, the newer. A kept game whose
-  note was put away has it shown again when it stays over another. The
-  other game goes, never the one with more of the player's own work, and
+- **One slot, and the player says which stays.** When the slot already
+  holds a game and another under way is replaced, one of the two goes.
+  *Real work* (`realWork`, a pure function) is at least a minute of
+  playing time or at least five digits of the player's own (`REAL_WORK`):
+  not the givens, not what the board opened with, no mark and no candidate
+  fill; for a puzzle being typed in its typed digits count, and the game
+  behind it, whose playing time is the only one that does. If both games
+  hold real work and the new one was chosen inside the app, the app asks
+  **before anything opens** (`whichToKeep`, `KeepGameDialog`): "Which game
+  do you want to keep?", a button for each game, named as the notes name
+  it (a hidden level or rating is told nowhere) with where it is and how
+  long it was played, and Cancel, which leaves both, and the dialog the
+  new game was chosen in, exactly as they were. No puzzle has left its
+  pool, no S has been drawn, nothing has been generated.
+  While the question stands the clock stands still (`elapsedMs`), no key
+  of the game acts, and a puzzle still being made that arrives meanwhile
+  is dropped; when the board or the slot changes under it (a link followed
+  in the tab, the saves read again as the play comes back) the question
+  goes unanswered, and opens nothing. It is held in memory only (`keepAsk`,
+  never saved): a reload while it stands finds both games where they were.
+  A page that does not hold the play neither asks nor acts on an answer.
+- **Where nobody is asked,** `staying` says which one stays: the one that
+  holds real work when the other does not; of two alike, the one played
+  longer (in whole seconds, as the clock shows it), then the one with more
+  cells written in (`workOf`), then the one on the board, the newer. That
+  is so in the app when at most one of them holds real work, and always
+  for a link from outside, Import and a Learn page's Practice link, which
+  open what was asked for without a question. Until December 2026 the most
+  cells won, marks counted, so one tap on Fill once beat an hour's play. A
+  kept game whose note was put away has it shown again when it stays over
+  another.
+- **Never silently.** The other game goes, and
   at that moment the toast says which, naming both games as the notes do
   (`gameName`: today's daily, the daily for a date, your game on a shared
   puzzle, your X-Wing practice, your Hard game, the puzzle you were typing
@@ -792,8 +833,7 @@ none of the player's work.
   them, are told apart by their rating (`nameAmong`; a rating that tells
   nothing apart, two copies of one daily, is left out). It takes two
   games under way, one in the slot and one on the board, and a third
-  opened over them by a link (in the tab or in a new one), Import, the
-  Daily button, Check & play or a Learn page's Practice link. The line
+  opened over them, by any way in. The line
   rides with the notice the opening brings (`letGo`, in memory), each
   ended as a sentence of its own, so a screen reader reads two. A game
   that opens, and a puzzle to type in (New, then Custom), clears the
@@ -835,8 +875,11 @@ none of the player's work.
   where the first tab left it). A daily in none of those places starts
   fresh: one never started, and one that has
   gone, solved and then replaced by another game (a solved game is not
-  kept), or dropped by New and a level, which keeps nothing. Restart
-  starts the one on the board again (`startDaily`, src/ui/links.ts).
+  kept), or let go by the one slot. Restart
+  starts the one on the board again (`startDaily`, src/ui/links.ts). The
+  buttons for it in the app, and the calendar's doors, ask which game to
+  keep as every way in does (`playDaily`, `playDoor`); its address does
+  not.
   However it starts, a daily helped before it was solved here has that
   help from its first move, and so does a door of the advent calendar
   (`keepHelp`, src/state/gameStore.ts;
@@ -899,8 +942,10 @@ none of the player's work.
   jump) and its practice target, so wherever it comes back from (Cancel,
   a link asking for it, the slot, the error screen) it is still the same
   solve, recorded once. Check & play puts that game, if under way, into
-  the slot as a link would (`openOver`), by the one-slot rule and with
-  its toast when one must go, then starts the typed puzzle; the game's
+  the slot, by the one-slot rule, question and toast (Cancel there leaves
+  the typed digits as they stood), then starts the typed puzzle. An entry
+  board with no digit on it holds nothing itself, so when another game
+  opens over it, the game it was opened over goes into the slot alone. The game's
   own puzzle typed in again brings it back where it was left instead,
   and the puzzle of the game in the slot swaps it back as Back to it
   does, the game behind the entry taking the slot, so none goes; the

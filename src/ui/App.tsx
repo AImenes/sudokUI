@@ -35,6 +35,8 @@ import {
   warmSeededPools,
   NewGameDialog,
   startFound,
+  startExample,
+  KeepGameDialog,
   ImportDialog,
   type ImportWay,
   ShareDialog,
@@ -81,7 +83,7 @@ import { techFromParam } from '../content/slugs';
 import { sharePath, readAppLink } from '../content/share';
 import type { AppLink } from '../content/share';
 import { dailyPath, pastDailyOn, dayName } from '../content/dailies';
-import { startDaily, startDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, markStarted, markEntry, entryState } from './links';
+import { playDaily, playDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, markStarted, markEntry, entryState } from './links';
 import { adventPath } from '../content/advent';
 import { AdventDialog } from './Advent';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
@@ -285,7 +287,7 @@ const toBoard = (e: React.MouseEvent) => {
 };
 
 /**
- * A game under way that a link opened another over, kept (src/ui/links.ts):
+ * A game under way that another opened over, kept (gameStore.ts, openOver):
  * a quiet line beside the board, in the past-daily note's place and look,
  * whose Back to it swaps the two games, so neither is lost: the game it
  * leaves goes aside in turn, and the note then offers that one. It goes
@@ -628,6 +630,8 @@ export default function App() {
   const select = useGame((s) => s.select);
   const custom = useGame((s) => s.custom);
   const kept = useGame((s) => !!s.setAside);
+  const keepAsk = useGame((s) => s.keepAsk);
+  const answerKeep = useGame((s) => s.answerKeep);
   const contractPrompt = useGame((s) => s.contractPrompt);
   const pendingAssist = useGame((s) => s.pendingAssist);
   const contractFor = useGame((s) => s.contractFor);
@@ -713,6 +717,7 @@ export default function App() {
   useEffect(() => {
     if (dialog === 'developer' && !devInfo) setDialog('none');
   }, [dialog, devInfo]);
+  const closeDialog = () => setDialog('none');
   // the Import dialog, opened by a way in (Dialogs.tsx, ImportWay): New's
   // Paste tile says `paste`, and the clipboard is read here, on that very
   // press, since a browser hands it over only while it still counts the
@@ -768,7 +773,7 @@ export default function App() {
   // From 1 to 24 December it opens on today's door of the advent
   // calendar instead, whose toast says everyone gets the same board (the
   // owner's asking of 25 November 2026; links.ts, startTodaysDoor).
-  // The day's daily (startDaily) and the app's own links (openAppLink)
+  // The day's daily (playDaily) and the app's own links (openAppLink)
   // open through src/ui/links.ts, which never loses a game under way
 
   // the season's rules for the theme (src/state/settings.ts, applySeason):
@@ -829,8 +834,8 @@ export default function App() {
     const practice = techFromParam(params.get('practice') ?? '');
     if (practice && PRACTICE_TECHS.includes(practice) && !backForward) {
       // a Learn page's Practice link: from a page, the game under way
-      // cannot be seen, so it goes aside as for any link
-      start({ kind: 'tech', tech: practice }, { setAside: true });
+      // cannot be seen, so it goes aside as for any link, and nothing is asked
+      start({ kind: 'tech', tech: practice }, { link: true });
       return;
     }
     // with no game saved, a new player's first: from 1 to 24 December
@@ -1097,7 +1102,7 @@ export default function App() {
   // and it comes back after, as the update bar's line did. Said for its
   // time, it is done
   const dialogUp =
-    (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!(contractPrompt || pendingAssist) && !resting);
+    (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!(contractPrompt || pendingAssist) && !resting) || !!keepAsk;
   const offlineUp = useAppStatus((s) => s.offlineReady && !s.updateReady) && !gameToast && !away && !dialogUp;
   const offlineLine = t('sudokUI is ready to play offline.');
   const toast = gameToast || (offlineUp ? offlineLine : '');
@@ -1199,6 +1204,8 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       // a view acts on nothing: the cover's own button is the browser's (src/state/play.ts)
       if (!play.acts()) return;
+      // which game to keep is asked: no key opens another meanwhile, N among them
+      if (useGame.getState().keepAsk) return;
       // the shortcut a key names: a letter by its character, the rest by
       // its place (shortcutKeys.ts)
       const k = shortcutKey(e);
@@ -1602,7 +1609,7 @@ export default function App() {
               beside it (useResting) */}
           <aside className={`side${resting ? ' paused' : ''}`}>
             <SetAsideNote />
-            <PastDailyNote onToday={() => void startDaily()} />
+            <PastDailyNote onToday={() => void playDaily()} />
             {/* the menu row and the controls: beside the board, a block
                 that reaches down to the board's foot (styles.css,
                 .side-main); in one column no box at all */}
@@ -1841,19 +1848,13 @@ export default function App() {
         {dialog === 'new' && (
           <NewGameDialog
             onClose={() => setDialog('none')}
-            onStart={(level) => {
-              setDialog('none');
-              start({ kind: 'level', level });
-            }}
+            // each way in closes the menu once it is settled that a game
+            // opens: the question which of two to keep, when it is asked,
+            // stands over the menu, and Cancel leaves the player there
+            onStart={(level) => void start({ kind: 'level', level }, { chosen: closeDialog })}
             // Surprise me: the game keeps its level secret by a mark of its own (gameStore.ts, GameInfo.secret)
-            onSurprise={(level) => {
-              setDialog('none');
-              start({ kind: 'level', level }, { secret: true });
-            }}
-            onDaily={() => {
-              setDialog('none');
-              void startDaily();
-            }}
+            onSurprise={(level) => void start({ kind: 'level', level }, { secret: true, chosen: closeDialog })}
+            onDaily={() => void playDaily(closeDialog)}
             // what the calendar offers on the day is the menu's to ask (src/content/season.ts, calendarOffer)
             today={today}
             // a game Surprise me picked, its level still secret and not by the player's own setting: the menu says how to see it
@@ -1861,10 +1862,7 @@ export default function App() {
             onAdvent={() => setDialog('advent')}
             onImport={openImport}
             // An S puzzle or a rating search result starts an ordinary game.
-            onFound={(entry) => {
-              setDialog('none');
-              startFound(entry);
-            }}
+            onFound={(found) => startFound(found, closeDialog)}
             onCustom={typeItIn}
             onKept={
               kept
@@ -1881,10 +1879,7 @@ export default function App() {
           <AdventDialog
             today={today}
             onClose={() => setDialog('none')}
-            onDoor={(year, door) => {
-              setDialog('none');
-              void startDoor(year, door);
-            }}
+            onDoor={(year, door) => void playDoor(year, door, closeDialog)}
           />
         )}
         {(dialog === 'practice' || dialog === 'record') && (
@@ -1895,10 +1890,7 @@ export default function App() {
               practicePosition.current = position;
               openLearn(target);
             }}
-            onPractice={(tech) => {
-              setDialog('none');
-              start({ kind: 'tech', tech });
-            }}
+            onPractice={(tech) => void start({ kind: 'tech', tech }, { chosen: closeDialog })}
           />
         )}
         {dialog === 'learn' && (
@@ -1906,10 +1898,7 @@ export default function App() {
             <LearnDialog
               target={learnTarget}
               onClose={() => setDialog('none')}
-              onPractice={(tech) => {
-                setDialog('none');
-                start({ kind: 'tech', tech });
-              }}
+              onPractice={(tech) => void start({ kind: 'tech', tech }, { chosen: closeDialog })}
               hub={{
                 onPractice: () => {
                   setPracticeBack(practicePosition.current);
@@ -1934,8 +1923,7 @@ export default function App() {
                 const example = EXAMPLES?.[tech];
                 const rating = example && (await rateImport(example.puzzle));
                 if (!example || !rating || !asked()) return;
-                setDialog('none');
-                useGame.getState().startGame(example.puzzle, rating.score, rating.level, tech);
+                void startExample(example.puzzle, rating, tech, closeDialog);
               }}
             />
           </Suspense>
@@ -2026,7 +2014,7 @@ export default function App() {
             }}
             onDaily={() => {
               setVictoryDismissed(true);
-              void startDaily();
+              void playDaily();
             }}
             onAnother={
               info?.practiceTech
@@ -2059,8 +2047,12 @@ export default function App() {
         {contractPrompt && contractFor !== 'text' && !resting && (
           <ContractDialog onAnswer={answerContract} onClose={dismissContractPrompt} asked={contractFor} />
         )}
+        {/* which of two games to keep, before a third opens over them: over
+            the dialog the third was chosen in, which stays until then.
+            Behind the pause card too, where New is still in reach */}
+        {keepAsk && <KeepGameDialog ask={keepAsk} onAnswer={answerKeep} />}
         {/* once, for a player whose device speaks German or French and who plays in another language (src/ui/LangNews.tsx) */}
-        <LangNews blocked={dialog !== 'none' || !!genState || (won && !victoryDismissed) || !!contractPrompt} />
+        <LangNews blocked={dialog !== 'none' || !!genState || (won && !victoryDismissed) || !!contractPrompt || !!keepAsk} />
         <UpdateBar />
         {/* one live region, always there, so a screen reader hears each
             notice as its words come in; empty while the page is hidden, so

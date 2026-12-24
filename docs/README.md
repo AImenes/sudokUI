@@ -81,10 +81,10 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
 - [architecture.md](architecture.md): how the app is put together; the
   rule that one page of the app plays at a time (every other open tab or
   window is a view behind a cover with Play here, writing nothing); and
-  the rule that a game under way is never lost (links, Import, the daily,
-  Back and Forward, custom entry, the set-aside slot and the error
-  screen), with what happens when the one slot must let a game go: the
-  toast says which.
+  the rule that a game under way is never lost (New and practice, links,
+  Import, the daily, Back and Forward, custom entry, the set-aside slot
+  and the error screen), with what happens when the one slot must let a
+  game go: the player is asked, or the toast says which.
 - [candidates-2026-11.md](candidates-2026-11.md): auto candidates and the
   two mark layers: the owner's report and the hunt of November 2026, what
   was fixed (undo, strikes, erase, Check, the chain trainer), Gather and the
@@ -124,7 +124,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   device has a share sheet, what is counted, and where each line it
   dropped is still told.
 - [New game](new-game.md) covers the daily and seasonal doors, generated
-  levels, the numbered S collection, aiming for a rating and importing a puzzle.
+  levels, the numbered S collection, aiming for a rating, importing a
+  puzzle, and what becomes of the game you were in.
 - [app-hunt-2026-11.md](app-hunt-2026-11.md): the app-wide hunt of 11 and 12
   November 2026: games kept when a link, Import, the Daily button or custom
   entry opens another; the win screen and the clock; the keyboard and screen

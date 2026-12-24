@@ -125,8 +125,9 @@ Worker still refuses a time for a door whose day has not come anywhere
   julekalenderen", "la casilla 5 del calendario de adviento"), in
   `gameName`. Its kind for the counts is `advent` (`kindOf`).
 - **Never lost.** A door opens over a game under way through `openOver`
-  and the one slot, as links do ("A game is never lost",
-  [architecture.md](architecture.md)). Asked for again (the calendar, its
+  and the one slot, as every game does ("A game is never lost",
+  [architecture.md](architecture.md)); chosen in the calendar where two
+  games already hold real work, it asks first which to keep. Asked for again (the calendar, its
   address, a link to it), the door on the board, in the slot or behind a
   puzzle being typed in comes back where it was left, never a second copy,
   as New > Daily resumes today's daily; `holds` and `backTo` know a door by

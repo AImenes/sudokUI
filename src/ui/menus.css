@@ -1,7 +1,7 @@
 /* Give the common game dialogs the same heading and exit as Settings.
    The button's extra hit area fits in the padding around the title. */
 .modal { overscroll-behavior: contain; }
-.modal:is(.new-dialog,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.steps-warning,.advent-dialog) {
+.modal:is(.new-dialog,.import-dialog,.share-dialog,.learn-dialog,.info-dialog,.restart-dialog,.steps-warning,.keep-dialog,.advent-dialog) {
   --menu-rule: var(--edge, #88899e59);
   box-shadow: inset 0 0 0 1px var(--menu-rule), 0 14px 48px #0004;
 }
@@ -76,7 +76,7 @@
 @media (max-width: 279px) {
   .modal-head .close-btn { margin-right: -6px; }
 }
-:is(.restart-dialog, .steps-warning) { width: min(410px, calc(100vw - 24px)); }
+:is(.restart-dialog, .steps-warning, .keep-dialog) { width: min(410px, calc(100vw - 24px)); }
 :is(.restart-dialog, .steps-warning) .dialog-note { font-size: 15px; line-height: 1.5; margin-block: 18px; }
 :is(.restart-dialog, .steps-warning) .hint-actions { gap: 8px; }
 :is(.restart-dialog, .steps-warning) .hint-actions button {
@@ -98,6 +98,20 @@
 }
 .steps-warning .hint-actions button:first-child { color: var(--text); }
 .steps-warning .dialog-note + .dialog-note { color: var(--text); }
+/* Which of two games to keep: the two choices weigh the same, as neither
+   is the app's to recommend, and Cancel stands apart under them, a quiet
+   button of its own the width of the dialog. The dialog takes the height
+   it needs, so on a small phone Cancel is in sight with the two games. */
+.modal.keep-dialog { max-height: calc(100% - 32px); }
+.keep-dialog .dialog-note { font-size: 15px; margin-block: 14px; }
+.keep-dialog .level-btn {
+  min-height: 56px;
+  text-align: start;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.keep-dialog .level-btn span { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.keep-dialog .hint-actions button { min-height: 46px; flex: 1; font-size: 15px; font-weight: 600; }
 .pause-card::before { opacity: 1; backdrop-filter: none; }
 .pause-card h3 { letter-spacing: -.025em; }
 .pause-card .resume-btn { font-size: 17px; box-shadow: none; min-height: 48px; }
@@ -739,11 +753,11 @@
 /* A 320 px phone at 200% zoom. Keep the 44 px close target and let
    the title use the rest of the line in the confirmation dialogs. */
 @media (max-width: 259.98px) {
-  .modal:is(.restart-dialog, .steps-warning) {
+  .modal:is(.restart-dialog, .steps-warning, .keep-dialog) {
     width: calc(100vw - 8px);
     padding: 14px 8px;
   }
-  :is(.restart-dialog, .steps-warning) .modal-head .close-btn { margin-inline: 0 -8px; }
+  :is(.restart-dialog, .steps-warning, .keep-dialog) .modal-head .close-btn { margin-inline: 0 -8px; }
   .modal:is(.new-dialog, .import-dialog, .share-dialog, .learn-dialog, .info-dialog) .modal-head .close-btn { margin-inline: 0 -12px; }
   .dialog-symbol + h3 {
     font-size: clamp(14px, 8vw, 18px);
@@ -752,8 +766,9 @@
 }
 
 @media (max-width: 179.98px) {
-  :is(.restart-dialog, .steps-warning) .dialog-note { font-size: 14px; letter-spacing: -.025em; overflow-wrap: anywhere; }
-  :is(.restart-dialog, .steps-warning) .hint-actions button { font-size: 14px; padding-inline: 4px; }
+  :is(.restart-dialog, .steps-warning, .keep-dialog) .dialog-note { font-size: 14px; letter-spacing: -.025em; overflow-wrap: anywhere; }
+  :is(.restart-dialog, .steps-warning, .keep-dialog) .hint-actions button { font-size: 14px; padding-inline: 4px; }
+  .keep-dialog .level-btn { padding-inline: 8px; }
 }
 
 /* At high zoom the title has a row of its own. Keep language and Done

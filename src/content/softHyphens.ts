@@ -76,7 +76,7 @@ const HEADING_WORDS = `
   løse·tek·nik·ke·nes søke·rekke·følgen
   sudoku·løser sudoku·løserne sudoku·løsing tek·nik·kene utklipps·tavlen
 
-  auto·má·ti·ca·mente blo·quea·dos ca·len·da·rio can·di·da·tos com·pa·ti·bles com·pro·barlo di·fi·cul·tad
+  auto·má·ti·ca·mente blo·quea·dos ca·len·da·rio can·di·da·tos com·pa·ti·bles com·pro·barlo con·ser·var di·fi·cul·tad
   ins·ta·la·ción in·ter·sec·cio·nes na·ve·ga·dor porta·pa·peles prin·ci·piante rec·tán·gulo re·cla·mante
   reco·no·ci·miento re·sol·ve·dor sub·con·jun·tos
 

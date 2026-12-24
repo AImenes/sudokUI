@@ -78,7 +78,7 @@ function menu(today: string, { kept = false, secret = false, settings = {} as Re
       onAdvent: nothing,
       onKept: kept ? nothing : undefined,
       onImport: nothing,
-      onFound: nothing,
+      onFound: async () => true,
       secret
     })
   );

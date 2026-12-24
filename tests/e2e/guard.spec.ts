@@ -646,7 +646,8 @@ test.describe('links and Import, laptop', () => {
   test('with a game kept and another under way, a third opened by a link lets one go and the toast, read to a screen reader, says which', async ({ page }) => {
     await page.addInitScript(welcomed);
     await openDaily(page);
-    await enter(page, false, 3);
+    // (five digits are real work, one is not: which one stays hangs on no second played longer)
+    await enter(page, false, 5);
     await page.goto(`/p/${EASY}/`);
     await expect(note(page)).toBeVisible();
     await enter(page, false, 1);
@@ -658,7 +659,7 @@ test.describe('links and Import, laptop', () => {
     const told = 'Only one game in progress is kept at a time: your game on a shared puzzle (HoDoKu rating 196) is gone, today’s daily is kept';
     await expect(page.getByRole('status').filter({ hasText: told })).toBeVisible();
     await expect(page.locator('.toast')).toHaveText(told);
-    expect(await saved(page)).toMatchObject({ puzzle: HARD, aside: { dailyKey: localDateKey(), entries: 3 } });
+    expect(await saved(page)).toMatchObject({ puzzle: HARD, aside: { dailyKey: localDateKey(), entries: 5 } });
     await expect(note(page)).toBeVisible();
     // a puzzle typed in, opened right away: the toast does not stand over its empty board
     await page.locator('.menu-row button', { hasText: 'New' }).click();

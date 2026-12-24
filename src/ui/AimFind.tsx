@@ -35,15 +35,23 @@ function useAimSearch(aim: Aim, onPlay: (entry: PoolEntry) => void) {
     state,
     find: () => {
       reset();
-      run.current = searchAim(aim, { state: setState, hit: onPlay });
+      run.current = searchAim(aim, {
+        state: setState,
+        // the search is over, and the part back at its start: the menu
+        // stays when the player keeps the games they have (startFound)
+        hit: (entry) => {
+          setState(null);
+          onPlay(entry);
+        }
+      });
     },
     stop: () => run.current?.stop(),
     /** the closest so far, played: it leaves the pools it was filed in */
     playClosest: () => {
       const closest = state?.closest;
       if (!closest) return;
-      run.current?.cancel();
-      run.current = null;
+      // (stopped, not forgotten: it stays on offer when the player is asked which game to keep, and keeps things as they are)
+      run.current?.stop();
       dropPooled(closest.puzzle);
       onPlay(closest);
     }
