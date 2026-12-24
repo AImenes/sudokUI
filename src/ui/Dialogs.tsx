@@ -2351,19 +2351,23 @@ export function KeepGameDialog({ ask, onAnswer }: { ask: KeepAsk; onAnswer: (kee
   };
   // the second half of a double click or a double tap on a level lands here,
   // as the question comes up under the pointer: it answers nothing, since an
-  // answer lets a game go (send.ts, secondHalf)
+  // answer lets a game go (send.ts, secondHalf). Nor does it cancel, where
+  // it lands on Cancel, the ✕ or beside the dialog: the question would be
+  // gone before it was seen, and the level look dead. Escape brings no
+  // click, and always cancels
   const opened = useRef<Press>({ at: performance.now(), count: 1 });
+  const press = (keep: Keep | null) => (e?: React.MouseEvent) => {
+    if (e && secondHalf(opened.current, { timeStamp: e.nativeEvent.timeStamp, detail: e.detail }, e.detail === 0)) return;
+    onAnswer(keep);
+  };
   const choice = (keep: Keep, g: SetAside, where: string) => (
-    <button
-      className="level-btn"
-      onClick={(e) => !secondHalf(opened.current, { timeStamp: e.nativeEvent.timeStamp, detail: e.detail }, e.detail === 0) && onAnswer(keep)}
-    >
+    <button className="level-btn" onClick={press(keep)}>
       <strong>{t('Keep {game}', { game: nameAmong(g, both) })}</strong>
       <span>{facts(g, where)}</span>
     </button>
   );
   return (
-    <Modal title={t('Which game do you want to keep?')} className="keep-dialog" onClose={() => onAnswer(null)}>
+    <Modal title={t('Which game do you want to keep?')} className="keep-dialog" onClose={press(null)}>
       <p className="dialog-note">
         {t('Only one game can wait while you play another. The one you do not keep is lost.')}
       </p>
@@ -2373,7 +2377,7 @@ export function KeepGameDialog({ ask, onAnswer }: { ask: KeepAsk; onAnswer: (kee
       </div>
       <p className="dialog-note">{t('{cancel} leaves both as they are.', { cancel: t('Cancel') })}</p>
       <div className="hint-actions">
-        <button className="ghost" onClick={() => onAnswer(null)}>
+        <button className="ghost" onClick={press(null)}>
           {t('Cancel')}
         </button>
       </div>
@@ -2991,7 +2995,8 @@ export function Modal({
   suspended?: boolean;
   icon?: string;
   children: React.ReactNode;
-  onClose: () => void;
+  /** the ✕ and a press beside the dialog hand on their click; Escape has none */
+  onClose: (e?: React.MouseEvent) => void;
   /** return true when Escape was handled inside the dialog */
   onEscape?: () => boolean;
   /** reading-width dialog for long-form content (the Learn dialog) */

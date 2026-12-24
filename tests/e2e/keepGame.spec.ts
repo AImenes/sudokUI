@@ -113,7 +113,7 @@ test('a level chosen in New keeps the game under way; a third asks which to keep
   await page.waitForTimeout(1600);
   expect(await clock.textContent()).toBe(time);
   // Escape answers the question alone; then the same by Cancel and by the ✕
-  const ways = [() => page.keyboard.press('Escape'), () => dialog.getByRole('button', { name: 'Cancel', exact: true }).click(), () => dialog.locator('.close-btn').click()];
+  const ways = [() => page.keyboard.press('Escape'), () => answer(page, /^Cancel$/), () => answer(page, /^Close dialog$/)];
   for (const way of ways) {
     await expect(question(page)).toBeVisible();
     await way();
@@ -199,24 +199,34 @@ test('a rating aimed for: the puzzle found is asked about too, and Cancel puts i
   expect(await ready()).toBe(false);
 });
 
-test('the second half of a double click on a level answers nothing', async ({ page }) => {
+test('the second half of a double click on a level neither answers nor cancels, whatever comes up under it: a choice, Cancel, or the page beside the dialog', async ({ page }) => {
   await asked(page);
   await page.keyboard.press('Escape');
   const before = await saved(page);
-  // the menu scrolled until the level lies where a choice comes up
-  await level(page, 'Hard').click();
-  const choice = (await question(page).locator('.level-btn').first().boundingBox())!;
+  const row = level(page, 'Hard');
+  await row.click();
+  const middle = async (part: string) => {
+    const box = (await question(page).locator(part).first().boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const dialog = (await question(page).boundingBox())!;
+  const spots = { choice: await middle('.level-btn'), cancel: await middle('.hint-actions .ghost'), beside: { x: dialog.x + dialog.width / 2, y: dialog.y - 30 } };
   await page.keyboard.press('Escape');
-  const at = { x: choice.x + choice.width / 2, y: choice.y + choice.height / 2 };
-  await level(page, 'Hard').evaluate((row, y) => {
-    const box = row.getBoundingClientRect();
-    row.closest('.new-dialog')!.scrollTop += box.top + box.height / 2 - y;
-  }, at.y);
-  const under = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.level-row[data-level="Hard"]'), at);
-  expect(under).toBe(true);
-  await page.mouse.dblclick(at.x, at.y);
-  await expect(question(page)).toBeVisible();
-  expect(await saved(page)).toEqual(before);
+  for (const [where, at] of Object.entries(spots)) {
+    // the menu scrolled until the level lies where that part comes up
+    await row.evaluate((el, y) => {
+      const box = el.getBoundingClientRect();
+      el.closest('.new-dialog')!.scrollTop += box.top + box.height / 2 - y;
+    }, at.y);
+    const under = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.level-row[data-level="Hard"]'), at);
+    expect(under, where).toBe(true);
+    await page.mouse.dblclick(at.x, at.y);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await expect(question(page), where).toBeVisible();
+    expect(await saved(page), where).toEqual(before);
+    await page.keyboard.press('Escape');
+    await expect(question(page), where).toHaveCount(0);
+  }
 });
 
 // the question comes up over the dialog the game was chosen in, whichever that is: the calendar stands higher in the page than the others (season.css)
@@ -248,8 +258,7 @@ for (const [name, open, choose, under] of [
     await choose(page).click();
     await expect(question(page)).toBeVisible();
     // (a click lands only on what is in front)
-    await question(page).getByRole('button', { name: 'Cancel', exact: true }).click();
-    await expect(question(page)).toHaveCount(0);
+    await answer(page, /^Cancel$/);
     await expect(page.locator(under)).toBeVisible();
     await expect(choose(page)).toBeFocused();
     expect(await saved(page)).toEqual(before);

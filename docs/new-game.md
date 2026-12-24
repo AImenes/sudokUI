@@ -283,7 +283,9 @@ lost"; what the menu adds to it:
   me's game, no level and no rating, in its words or its toast. Two such
   games are told apart by the cells filled, where they are and the time.
 - **The second half of a double press** on a level lands on the question
-  as it comes up, and answers nothing.
+  as it comes up, and does nothing, wherever it lands: it answers nothing,
+  and beside the dialog or on Cancel it does not take the question away
+  before it was seen.
 
 Why a minute and five digits, and why not the marks: one tap on Fill once
 writes candidates in some fifty cells, and a game somebody opened, looked
