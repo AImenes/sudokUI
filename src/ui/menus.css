@@ -759,7 +759,8 @@
   }
   :is(.restart-dialog, .steps-warning, .keep-dialog) .modal-head .close-btn { margin-inline: 0 -8px; }
   .modal:is(.new-dialog, .import-dialog, .share-dialog, .learn-dialog, .info-dialog) .modal-head .close-btn { margin-inline: 0 -12px; }
-  .dialog-symbol + h3 {
+  .dialog-symbol + h3,
+  .keep-dialog .modal-head h3 {
     font-size: clamp(14px, 8vw, 18px);
     line-height: 1.3;
   }

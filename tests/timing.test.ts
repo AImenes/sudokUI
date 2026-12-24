@@ -432,7 +432,7 @@ describe('a daily and a door', () => {
     expect(useStats.getState().bands.Easy).toMatchObject({ solves: 2, unassisted: 0 });
     expect(timedOf(useStats.getState().bands.Easy)).toMatchObject({ solves: 1 });
     // the day's line is the first solve's: the day alone, no time
-    expect(dailyLine(t, no, useDailyStats.getState().played[no], undefined, undefined)).toBe(`sudokUI Daily #${no} · Easy (196) · https://sudokui.app/daily/2026-11-11`);
+    expect(dailyLine(t, no, useDailyStats.getState().played[no], undefined, undefined)).toBe(`sudokUI Daily #${no} · Easy (HoDoKu 196) · https://sudokui.app/daily/2026-11-11`);
   });
 
   it('an assisted daily with a time that counts says assisted, and still sends nothing', async () => {

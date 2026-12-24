@@ -100,7 +100,7 @@ export const FOOTER_SIZE = 40;
  * font is whatever the device has: in the widest of them (DejaVu Sans bold)
  * 58 characters at 15 take some 530 of the board's 570 units
  */
-const footerType = (text: string) => Math.min(15, 870 / text.length);
+const footerType = (text: string) => (text.length > 58 ? f(870 / text.length) : 15);
 
 /** what a board with no hint draws: nothing */
 const NO_MARKS: HintMarks = { cands: new Map(), inside: new Map(), values: new Map(), bands: [], refuted: false, lines: new Set(), sets: [] };
@@ -621,7 +621,7 @@ export function boardSvg(example: BoardPicture, title: string, opts: BoardOption
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOARD_SIZE} ${height}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
-<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}.giv{font-size:34px;font-weight:700;fill:#1b2233}.ent{font-size:34px;font-weight:600;fill:#2f6fd0}.cd{font-size:13px;fill:#5d6577}${pencil ? PENCIL_CSS : ''}${pencil && pencil.some((m) => inRows(pencilLayout(m.corner, m.center, example.cornerStyle))) ? KEPT_CSS : ''}.mk{font-size:12.5px;font-weight:700;fill:${P.onFill}}.rm{font-size:12.5px;font-weight:700;fill:${P.inRing}}.lab{font-size:12px;fill:#5d6577}${sets.tabs.some((t) => tints.has(t.set)) ? `.tab{font-size:${f(MARK.tabLetter * (MARK.tabLarge / MARK.tab) * S)}px;font-weight:700;fill:#ffffff}` : ''}.ko text{fill:#000!important;stroke:#000;stroke-width:max(.12em,2.4px);stroke-linejoin:round}${opts.footer ? `.ft{font-size:${f(footerType(opts.footer))}px;font-weight:600;fill:#5d6577}` : ''}</style>
+<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}.giv{font-size:34px;font-weight:700;fill:#1b2233}.ent{font-size:34px;font-weight:600;fill:#2f6fd0}.cd{font-size:13px;fill:#5d6577}${pencil ? PENCIL_CSS : ''}${pencil && pencil.some((m) => inRows(pencilLayout(m.corner, m.center, example.cornerStyle))) ? KEPT_CSS : ''}.mk{font-size:12.5px;font-weight:700;fill:${P.onFill}}.rm{font-size:12.5px;font-weight:700;fill:${P.inRing}}.lab{font-size:12px;fill:#5d6577}${sets.tabs.some((t) => tints.has(t.set)) ? `.tab{font-size:${f(MARK.tabLetter * (MARK.tabLarge / MARK.tab) * S)}px;font-weight:700;fill:#ffffff}` : ''}.ko text{fill:#000!important;stroke:#000;stroke-width:max(.12em,2.4px);stroke-linejoin:round}${opts.footer ? `.ft{font-size:${footerType(opts.footer)}px;font-weight:600;fill:#5d6577}` : ''}</style>
 <rect width="${BOARD_SIZE}" height="${height}" rx="8" fill="#f5f6fa"/>
 ${parts.join('\n')}
 </svg>

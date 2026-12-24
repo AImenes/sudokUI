@@ -300,7 +300,8 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
         cut: [...el.querySelectorAll<HTMLElement>('h3, p, button')].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent)
       }));
       expect(zoomed).toEqual({ sideways: 0, cut: [] });
-      await dialog.locator('.hint-actions .ghost').scrollIntoViewIfNeeded();
+      // (to its end, not to the button's own edge, which can stop a fraction of a pixel short)
+      await dialog.evaluate((el) => el.scrollTo(0, el.scrollHeight));
       await expect(dialog.locator('.hint-actions .ghost')).toBeInViewport({ ratio: 1 });
     });
   });
