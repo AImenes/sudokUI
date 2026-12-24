@@ -137,7 +137,7 @@ async function fromInside<R>(
   const given = question ? await question : undefined;
   if (given === null || !play.acts()) return 'dropped';
   chosen?.();
-  const { info, setAside } = useGame.getState();
+  const { info, customBackup, setAside } = useGame.getState();
   const landing = async () => {
     // the answer was about these two games. Back to it pressed while the
     // list came swaps them, and the player may have played on: what stays
@@ -145,7 +145,7 @@ async function fromInside<R>(
     // being typed in both have null info. A swap always replaces the
     // slot's cells, while hiding its note leaves them alone.
     const now = useGame.getState();
-    if (given && now.info === info && now.setAside?.cells === setAside?.cells) return given;
+    if (given && now.info === info && now.customBackup?.cells === customBackup?.cells && now.setAside?.cells === setAside?.cells) return given;
     const late = whichToKeep();
     const keep = late ? await late : undefined;
     return play.acts() ? keep : null;
@@ -371,7 +371,8 @@ export async function startTodaysDoor(today = localDateKey()): Promise<boolean> 
   const year = seasonYear(today);
   if (!door || !year) return false;
   const was = useGame.getState().notice;
-  const opened = await startDoor(year, door);
+  // (a game the player chose while the doors were loading stays)
+  const opened = await startDoor(year, door, () => !useGame.getState().info && !useGame.getState().custom);
   if (opened === 'started' || opened === 'resumed') return true;
   if (opened !== 'dropped') useGame.setState({ notice: was });
   return false;
@@ -384,6 +385,10 @@ function openPosition(payload: string, still: () => boolean): Promise<true | Pos
 
 /** the number of the latest address asked to open: one asked before it is no longer wanted */
 let linkAsked = 0;
+/** how many times Back or Forward left the address this tab was on */
+let addressLeft = 0;
+/** Back or Forward left the address (App.tsx, onPop): what it asked for and still waits on is no longer wanted */
+export const leaveAddress = () => void addressLeft++;
 
 /**
  * Where an address came from: the app's own start-up (a reload of the
@@ -414,11 +419,13 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
   const t = translator();
   const game = useGame.getState;
   // a puzzle is rated in the worker, which can take a second or two; an
-  // address asked for since (the player went on to another), or the
-  // caller's own word (Import's dialog closed, its box changed), drops it:
+  // address asked for since (the player went on to another), the address
+  // left with Back or Forward (Import's own ask is no address of the tab's),
+  // or the caller's own word (Import's dialog closed, its box changed), drops it:
   // nothing opens, and nothing is said
   const mine = ++linkAsked;
-  const wanted = () => mine === linkAsked && still();
+  const at = addressLeft;
+  const wanted = () => mine === linkAsked && (from === 'import' || at === addressLeft) && still();
   // and a load asked before it that still waits (Import's Load, Check &
   // play, a Learn example) is no longer wanted: the address is the newer
   // ask, whatever it opens, even the game already on the board

@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, takeLoadTurn, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -83,7 +83,7 @@ import { techFromParam } from '../content/slugs';
 import { sharePath, readAppLink } from '../content/share';
 import type { AppLink } from '../content/share';
 import { dailyPath, pastDailyOn, dayName } from '../content/dailies';
-import { playDaily, playDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, markStarted, markEntry, entryState } from './links';
+import { playDaily, playDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, leaveAddress, markStarted, markEntry, entryState } from './links';
 import { adventPath } from '../content/advent';
 import { AdventDialog } from './Advent';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
@@ -755,26 +755,51 @@ export default function App() {
   // menu's Learn opens it at the top, as always
   const practicePosition = useRef<PracticePosition>();
   const [practiceBack, setPracticeBack] = useState<PracticePosition>();
+  const openLearn = (target: LearnTarget = { tab: 'techniques' }) => {
+    setLearnTarget(target);
+    setDialog('learn');
+  };
   // a technique the guide asked Scan to look for on the board
   const [scanFor, setScanFor] = useState<Tech | null>(null);
+  // what its search held as the pause card came over it
+  const scanTyped = useRef<string | null>(null);
+  // Scan belongs to the game it was opened on, and waits behind the pause
+  // card while that game rests. Should another game take the board there
+  // (Back to it, Today's daily, a link), Scan goes: it would open on that
+  // game and count as help on it, which nobody asked for. Settled while
+  // drawing, as Scan notes its help in an effect of its own. Told by the
+  // puzzle: `info` is a new object when only a note on it is put away
+  const onBoard = info ? `${info.puzzle}/${info.practiceTech ?? ''}/${info.dailyNo ?? ''}` : '';
+  const [scanGame, setScanGame] = useState(onBoard);
+  if (scanGame !== onBoard) {
+    setScanGame(onBoard);
+    setScanFor(null);
+    if (dialog === 'scan') setDialog('none');
+  }
   const scanFromGuide = (tech: Tech) => {
     const g = useGame.getState();
     setScanFor(tech);
     // Ask the same question as the Scan button. Its answer opens Scan
-    // through Controls, with the technique still selected.
+    // through Controls, with the technique still selected. While the game
+    // rests, both wait behind its pause card
     if (!g.assisted && !g.won && useSettings.getState().confirmAssist) {
       setDialog('none');
       g.askAssist('Scan');
     } else setDialog('scan');
   };
+  const scanAsked = useRef(false);
   useEffect(() => {
-    // A cancelled question must not filter the next ordinary Scan.
-    if (pendingAssist !== 'Scan' && dialog !== 'scan') setScanFor(null);
-  }, [pendingAssist, dialog]);
-  const openLearn = (target: LearnTarget = { tab: 'techniques' }) => {
-    setLearnTarget(target);
-    setDialog('learn');
-  };
+    const answered = scanAsked.current && pendingAssist !== 'Scan';
+    scanAsked.current = pendingAssist === 'Scan';
+    if (!scanFor || pendingAssist === 'Scan' || dialog === 'scan') return;
+    // the technique must not filter the next ordinary Scan; and a question
+    // cancelled goes back to the card it was asked from
+    setScanFor(null);
+    if (answered && dialog === 'none') openLearn({ tab: 'techniques', tech: scanFor });
+  }, [pendingAssist, dialog, scanFor]);
+  useEffect(() => {
+    if (dialog !== 'scan') scanTyped.current = null;
+  }, [dialog]);
   useEffect(() => {
     if (dialog !== 'learn' && dialog !== 'practice' && dialog !== 'record') {
       practicePosition.current = undefined;
@@ -961,8 +986,9 @@ export default function App() {
       if (!play.acts()) return;
       if (readAppLink({ pathname: '/', search: '', hash: window.location.hash })) return;
       // Back left the link before its puzzle or day's list arrived. Even
-      // when the board stays put, the old request must no longer open.
-      takeLoadTurn();
+      // when the board stays put, the old request must no longer open. What
+      // the player chose in the app (New, Import) is not the link's: it goes on.
+      leaveAddress();
       const link = readAppLink(window.location);
       // a game this page holds comes back, never by letting one go
       // (backTo); a dialog asked about the game it swaps away (Restart?,
@@ -976,7 +1002,9 @@ export default function App() {
         return;
       }
       const back = boardAddress();
-      if (!back) return;
+      // no game at all, as the link left was to open the first: the address
+      // Back leads to opens, as at start-up
+      if (!back) return void (link && openHashLink(link));
       try {
         window.history.replaceState(entryState(), '', back);
       } catch {
@@ -1926,7 +1954,7 @@ export default function App() {
                   setDialog('practice');
                 }
               }}
-              onScan={info && !custom && !chain && !resting ? scanFromGuide : undefined}
+              onScan={info && !custom && !chain ? scanFromGuide : undefined}
               onExample={async (tech) => {
                 // the example's own puzzle, started as practice of its technique:
                 // with "Jump to the technique" on, that is the pictured position
@@ -1947,7 +1975,13 @@ export default function App() {
         {dialog === 'steps' && <SolutionPathDialog onClose={() => setDialog('none')} />}
         {/* Scan can still be waiting for the meaning of pencil marks
             when the page goes away. It waits for play to resume too. */}
-        {dialog === 'scan' && playing && !resting && <ScanDialog lookFor={scanFor ?? undefined} onClose={closeDialog} />}
+        {dialog === 'scan' && playing && !resting && (
+          <ScanDialog
+            lookFor={scanFor ?? undefined}
+            typed={scanTyped}
+            onClose={closeDialog}
+          />
+        )}
         {dialog === 'developer' && devInfo && (
           <DeveloperDialog info={devInfo} rating={devRating} compare={settings.showDevRating} onClose={() => setDialog('none')} />
         )}

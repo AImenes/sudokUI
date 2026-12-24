@@ -111,6 +111,23 @@ test('another tab cannot restore the old game or records after erasure', async (
   expect((await read(page, stats))?.state.logoRecords ?? {}).toEqual({});
 });
 
+test('an erase in a tab of an older build, which does not know the help notes, clears them here', async ({ page, context }) => {
+  await seed(page);
+  const older = await context.newPage();
+  await older.goto('/robots.txt');
+  const erase = (all: boolean) => older.evaluate(({ all, daily }) => {
+    localStorage.setItem('sudokui-erase-history', '1');
+    if (all) localStorage.removeItem(daily);
+    localStorage.removeItem('sudokui-erase-history');
+  }, { all, daily });
+  // a tab that hears of an erase late, with a day played since: its note stays
+  await Promise.all([page.waitForEvent('domcontentloaded'), erase(false)]);
+  await gameOnBoard(page);
+  expect(await read(page, 'sudokui-daily-help-v1')).toEqual({ 3: 'used' });
+  await Promise.all([page.waitForEvent('domcontentloaded'), erase(true)]);
+  await gameOnBoard(page);
+  expect(await read(page, 'sudokui-daily-help-v1')).toBeNull();
+});
 
 test('unavailable storage leaves the game in place and shows an error', async ({ page }) => {
   await page.goto('/#p=' + puzzle);

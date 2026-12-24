@@ -548,6 +548,24 @@ describe('the question', () => {
     expect(g().setAside?.customBackup?.info?.puzzle).toBe(EASY);
   });
 
+  it('asks again when another puzzle is typed in from the start while the daily loads', async () => {
+    twoEntries();
+    const slot = g().setAside!.cells;
+    const going = playDaily(() => queueMicrotask(() => {
+      g().cancelCustomEntry();
+      g().startCustomEntry();
+      typeIn(9, S1.puzzle);
+    }));
+    g().answerKeep('slot');
+    await vi.waitFor(() => expect(g().keepAsk).not.toBeNull());
+    expect(digits()).toBe(9);
+    g().answerKeep(null);
+    await going;
+    expect(g()).toMatchObject({ custom: true, letGo: null });
+    expect(digits()).toBe(9);
+    expect(g().setAside!.cells).toBe(slot);
+  });
+
   it('leaves a paused game paused', async () => {
     two();
     g().togglePause();
@@ -630,6 +648,20 @@ describe('a puzzle still being made', () => {
     made.waiting[0](entry());
     expect(await making).toBe(false);
     expect(all()).toEqual(swapped);
+  });
+
+  it('drops the result when another puzzle was typed in from the start after the answer', async () => {
+    twoEntries();
+    const making = starter()({ kind: 'level', level: 'Medium' });
+    g().answerKeep('slot');
+    await vi.waitFor(() => expect(made.waiting).toHaveLength(1));
+    g().cancelCustomEntry();
+    g().startCustomEntry();
+    typeIn(9, S1.puzzle);
+    const typed = all();
+    made.waiting[0](entry());
+    expect(await making).toBe(false);
+    expect(all()).toEqual(typed);
   });
 
   it('is dropped when it arrives while the player is asked about another game', async () => {

@@ -177,7 +177,10 @@ reaches the top bar, the board (whose keys act on nothing, above), the
 card's Resume, the notes and the menu row; their questions (Use Hint?,
 Keep your candidates?, and how hints should read the pencil marks) wait
 until the game resumes and then come back, so a hint the player asked for
-still goes on; and the store's actions behind them (the mode, Hint, Check,
+still goes on. Scan waits the same way, with what was typed in its search,
+and goes with its game: should another game take the board from behind the
+pause card (Back to it, Today's daily, a link), Scan closes rather than open
+on that game and count as help on it. And the store's actions behind them (the mode, Hint, Check,
 Auto and Fill candidates, the mark question's answer, the chain trainer,
 Steps and its jumps, Back to correct) change nothing while paused, as
 input and Undo do not. Resumed from the
@@ -773,7 +776,13 @@ out of it.
   game behind a puzzle being typed in on the board stays behind it (it
   is the board's under the entry, and Cancel brings it), and a swap the
   one slot could not keep whole is not made (`backTo`, `resumeSetAside`'s
-  `'both'`): the board stays, and the address goes back to it. The same
+  `'both'`): the board stays, and the address goes back to it. Either
+  press also ends what the address left was still waiting for, a link's
+  puzzle being rated or the day's list, so a link left before it opened
+  never opens (`leaveAddress`); Forward to it asks again. What the player
+  chose in the app meanwhile (New's Daily, Import, Check & play) is not
+  the address's, and goes on. With no game on the board at all, the
+  address the press leads to opens. The same
   rule holds at start-up for a page of the app reached by Back or Forward
   from another document of the tab (`back_forward`, or a page come back
   from the back-forward cache and reloaded into the saves: `traversed`),

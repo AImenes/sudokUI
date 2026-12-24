@@ -68,7 +68,104 @@ test.describe('a daily keeps its help', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   test.beforeAll(() => expect(daily, `a published daily for ${today}`).toBeTruthy());
 
-  test('the guide cannot scan a paused daily and asks before its first Scan', async ({ page }) => {
+  /** the page goes behind another window or tab, or comes back */
+  const shown = (page: Page, visible: boolean) =>
+    page.evaluate((v) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') });
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => !v });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, visible);
+  const scan = (page: Page) => page.getByRole('dialog', { name: "What's in this position?" });
+  /** a click on the first cell still empty; answers its digit. A game with an entry pauses as the page goes away */
+  const firstOpen = async (page: Page): Promise<string> => {
+    const { info, cells } = await game(page);
+    const cell = cells.findIndex((c: { value: number }) => !c.value);
+    const box = (await page.locator('svg.board').boundingBox())!;
+    await page.mouse.click(box.x + ((cell % 9) + 0.5) * (box.width / 9), box.y + (Math.floor(cell / 9) + 0.5) * (box.width / 9));
+    return info.solution[cell];
+  };
+
+  // Scan waits behind the pause card. A game that takes the board there
+  // must not get it, nor the help it counts as.
+  for (const way of ['Back to it', 'Today’s daily', 'a link'] as const) {
+    test(`Scan waiting behind the pause card goes with its game: ${way}`, async ({ page }) => {
+      const other = '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79';
+      if (way === 'Back to it') {
+        // the daily under way goes aside for a friend's puzzle
+        await open(page, `/daily/${today}`);
+        await onDaily(page);
+        await page.keyboard.press(`Digit${await firstOpen(page)}`);
+        await page.goto(`/p/${other}`);
+        await gameOnBoard(page, other);
+      } else await open(page, way === 'a link' ? `/#p=${other}` : `/daily/${dailies[no - 3].date}`);
+      await page.keyboard.press(`Digit${await firstOpen(page)}`);
+      await page.getByRole('button', { name: 'Scan', exact: true }).click();
+      await page.getByRole('button', { name: 'Use Scan' }).click();
+      await expect(scan(page).locator('.path-list')).toBeVisible();
+      await shown(page, false);
+      await shown(page, true);
+      await expect(page.locator('.pause-card')).toBeVisible();
+      await expect(scan(page)).toHaveCount(0);
+      if (way === 'a link') await page.evaluate((d) => (location.hash = `#daily=${d}`), today);
+      else if (way === 'Back to it') await page.getByRole('button', { name: way }).click();
+      else await page.locator('.past-daily a').click();
+      await onDaily(page);
+      // what Scan would do, it does within a frame or two
+      await page.waitForTimeout(300);
+      await expect(scan(page)).toHaveCount(0);
+      expect((await game(page)).assisted).toBe(false);
+      expect((await kept(page)).helped?.[no]).toBeUndefined();
+    });
+  }
+
+  test('putting the past daily’s note away behind the pause card keeps Scan, which is still of the same game', async ({ page }) => {
+    await open(page, `/daily/${dailies[no - 3].date}`);
+    await page.keyboard.press(`Digit${await firstOpen(page)}`);
+    await page.getByRole('button', { name: 'Scan', exact: true }).click();
+    await page.getByRole('button', { name: 'Use Scan' }).click();
+    await expect(scan(page).locator('.path-list')).toBeVisible();
+    await shown(page, false);
+    await shown(page, true);
+    await expect(scan(page)).toHaveCount(0);
+    await page.locator('.past-daily button').click();
+    await expect(page.locator('.past-daily')).toHaveCount(0);
+    await page.locator('.pause-card').getByRole('button', { name: /Resume/ }).click();
+    await expect(scan(page).locator('.path-list')).toBeVisible();
+  });
+
+  test('Scan comes back after a pause with what was typed in it, and asks about pencil marks only when play goes on', async ({ page }) => {
+    await open(page, `/daily/${today}`);
+    await onDaily(page);
+    // a mark of the player's own, so Scan must ask how to read them
+    await firstOpen(page);
+    await page.keyboard.press('KeyC');
+    await page.keyboard.press('Digit1');
+    await page.getByRole('button', { name: 'Scan', exact: true }).click();
+    await page.getByRole('button', { name: 'Use Scan' }).click();
+    const answers = scan(page).locator('.dialog-note');
+    await expect(answers).toContainText('only you know which');
+    await shown(page, false);
+    await shown(page, true);
+    await expect(scan(page)).toHaveCount(0);
+    expect((await game(page)).assisted).toBe(false);
+    await page.locator('.pause-card').getByRole('button', { name: /Resume/ }).click();
+    await expect(answers).toContainText('only you know which');
+    expect((await game(page)).assisted).toBe(false);
+    await scan(page).locator('button').filter({ hasText: 'They are partial notes' }).click();
+    const typed = page.getByRole('searchbox', { name: 'Technique to look for' });
+    await typed.fill('Single');
+    await expect.poll(async () => (await game(page)).assisted).toBe(true);
+    await shown(page, false);
+    await shown(page, true);
+    await expect(scan(page)).toHaveCount(0);
+    await page.locator('.pause-card').getByRole('button', { name: /Resume/ }).click();
+    await expect(typed).toHaveValue('Single');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Scan', exact: true }).click();
+    await expect(typed).toHaveValue('');
+  });
+
+  test('the guide’s Scan waits for a paused daily, asks first, and goes back to its card when cancelled', async ({ page }) => {
     await open(page, `/daily/${today}`);
     await onDaily(page);
     const technique = page.locator('#learn-NAKED_SINGLE');
@@ -80,18 +177,28 @@ test.describe('a daily keeps its help', () => {
       await expect(technique).toHaveAttribute('open', '');
     };
 
+    // on a paused game nothing is asked or shown until play goes on
     await page.getByRole('button', { name: 'Pause game' }).click();
-    await openTechnique();
-    await expect(find).toHaveCount(0);
-    await page.keyboard.press('Escape');
-    await page.locator('.topbar').getByRole('button', { name: 'Resume game' }).click();
-
     await openTechnique();
     await find.click();
     const question = page.getByRole('dialog', { name: 'Use Scan?' });
+    await expect(page.locator('.pause-card')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Learn' })).toHaveCount(0);
+    await expect(question).toHaveCount(0);
+    await expect(scan(page)).toHaveCount(0);
+    await page.locator('.topbar').getByRole('button', { name: 'Resume game' }).click();
     await question.getByRole('button', { name: 'Cancel' }).click();
+
+    // Cancel goes back to the card, still open
+    await expect(technique).toHaveAttribute('open', '');
+    await expect(technique.locator('summary')).toBeInViewport();
     expect((await game(page)).assisted).toBe(false);
     expect((await kept(page)).helped?.[no]).toBeUndefined();
+    await find.click();
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    await expect(technique).toHaveAttribute('open', '');
+    await page.keyboard.press('Escape');
+    await expect(technique).toHaveCount(0);
 
     // A cancelled search in Learn must not filter the regular Scan button.
     await page.getByRole('button', { name: 'Scan', exact: true }).click();
@@ -182,6 +289,7 @@ test.describe('a daily keeps its help', () => {
         };
         const save = { state: { tokens: {}, submitted: {}, pending: {}, summaries: {}, played }, version: 2 };
         set.call(localStorage, 'sudokui-daily-v1', JSON.stringify(save));
+        localStorage.removeItem('sudokui-daily-help-v1');
       }, solved);
       await other.close();
       if (looked) await page.bringToFront();

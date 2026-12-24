@@ -317,6 +317,60 @@ for (const [name, use] of [
 test.describe('Back while a hash link is loading', () => {
   test.use({ serviceWorkers: 'block' });
 
+  /** a file of the app's own held back until it is released */
+  async function hold(page: Page, file: RegExp) {
+    let release = () => {};
+    const held = new Promise<void>((done) => (release = done));
+    await page.route(file, async (route) => {
+      await held;
+      await route.continue();
+    });
+    return release;
+  }
+  const DAILIES = /\/assets\/dailies-[^/]*\.js$/;
+
+  test('a daily chosen in New goes on loading: only the address was left', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await gameOnBoard(page, HARD);
+    const release = await hold(page, DAILIES);
+    const requested = page.waitForRequest(DAILIES);
+    await page.locator('.menu-row button', { hasText: 'New' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Daily puzzle/ }).click();
+    await requested;
+    await page.goBack();
+    release();
+    await expect.poll(async () => (await saved(page)).dailyKey).toBe(localDateKey());
+  });
+
+  test('with no game on the board yet, the address Back leads to opens', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    const release = await hold(page, DAILIES);
+    const requested = page.waitForRequest(DAILIES);
+    await page.goto('/daily/2026-12-01');
+    await requested;
+    await page.evaluate(() => (location.hash = '#daily'));
+    await page.goBack();
+    release();
+    await gameOnBoard(page);
+    expect((await saved(page)).dailyKey).toBe('2026-12-01');
+  });
+
+  test('a game chosen while today’s door is loading stays, on a first visit in December', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    const release = await hold(page, /\/assets\/advent-[^/]*\.js$/);
+    const requested = page.waitForRequest(/\/assets\/advent-[^/]*\.js$/);
+    await page.goto('/');
+    await requested;
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await gameOnBoard(page, HARD);
+    release();
+    await page.waitForTimeout(500);
+    expect(await saved(page)).toMatchObject({ puzzle: HARD, aside: null });
+  });
+
   test('leaving #daily before the list arrives keeps both games', async ({ page }) => {
     test.setTimeout(60_000);
     await page.addInitScript(welcomed);
@@ -329,14 +383,8 @@ test.describe('Back while a hash link is loading', () => {
     const both = { puzzle: HARD, entries: 5, aside: { puzzle: EASY, entries: 6 } };
     await expect.poll(() => saved(page)).toMatchObject(both);
 
-    const list = /\/assets\/dailies-[^/]*\.js$/;
-    let release = () => {};
-    const held = new Promise<void>((done) => (release = done));
-    await page.route(list, async (route) => {
-      await held;
-      await route.continue();
-    });
-    const requested = page.waitForRequest(list);
+    const release = await hold(page, DAILIES);
+    const requested = page.waitForRequest(DAILIES);
     await page.evaluate(() => (location.hash = '#daily'));
     const url = (await requested).url();
     await page.goBack();

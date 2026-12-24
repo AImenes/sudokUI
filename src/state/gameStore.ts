@@ -4253,7 +4253,9 @@ export function keepHelp(s: GameStore = useGame.getState()) {
     if (counted) useDailyStats.getState().noteHelp(counted.no);
   }
   const counted = s.solved || s.assisted ? null : countedOf(s.info);
-  if (counted && keepsHelp(useDailyStats.getState(), counted.no)) useGame.setState({ assisted: true });
+  // (or another page of a browser without Web Locks noted it: taking the help
+  // back notes it here too, as the change is heard)
+  if (counted && (keepsHelp(useDailyStats.getState(), counted.no) || helpedOnDevice(counted.no))) useGame.setState({ assisted: true });
 }
 useGame.subscribe((s, prev) => {
   if (s.info !== prev.info || s.assisted !== prev.assisted || s.solved !== prev.solved || s.setAside !== prev.setAside) keepHelp(s);

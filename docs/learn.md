@@ -147,7 +147,9 @@ whole rows; it shows five.
   "Is it on my board?", "Open as a page ↗", and "Open this position on
   the board" under the example) in one look: the hand's box, 44 px high,
   the line's words. On a wide window they are one row; on a phone they
-  fill their rows from edge to edge.
+  fill their rows from edge to edge. "Is it on my board?" is help, and asks
+  the same question as the Scan button; Cancel comes back to the card, still
+  open. On a paused game the question, or Scan, waits behind the pause card.
 
 ## The reading pages
 

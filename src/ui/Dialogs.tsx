@@ -243,7 +243,7 @@ export function useNewGame() {
     // a view opens nothing, as it writes nothing (src/state/play.ts). And
     // so is what arrives while the player is asked which game to keep for
     // another one they chose since
-    const { info: asked, setAside } = useGame.getState();
+    const { info: asked, customBackup, setAside } = useGame.getState();
     const seeds = req.kind === 'level' ? await seedPuzzles(req.level) : await practiceSeeds(req.tech);
     const { promise, handle } = requestPuzzle(
       { ...req, seeds },
@@ -254,10 +254,11 @@ export function useNewGame() {
     const entry = await promise;
     clearTimeout(show);
     setGenState(null);
-    // Swapping two puzzles being typed in leaves both info fields null,
-    // but the slot holds different cells (as in links.ts, fromInside).
+    // Two puzzles being typed in both have null info: swapped, the slot
+    // holds different cells, and the one begun anew has a backup of its own
+    // (as in links.ts, fromInside).
     const now = useGame.getState();
-    if (now.info !== asked || now.setAside?.cells !== setAside?.cells || !play.acts() || now.keepAsk) {
+    if (now.info !== asked || now.customBackup?.cells !== customBackup?.cells || now.setAside?.cells !== setAside?.cells || !play.acts() || now.keepAsk) {
       cancelled.current = false;
       return false;
     }
@@ -824,7 +825,12 @@ export function ContractDialog({
   );
 }
 
-export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?: Tech }) {
+/**
+ * `typed` holds the search while the dialog is away behind the pause card
+ * (App.tsx), so it comes back as it was left. It starts with the technique
+ * the guide asked for, if any.
+ */
+export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; lookFor?: Tech; typed?: { current: string | null } }) {
   const cells = useGame((s) => s.cells);
   const auto = useGame((s) => s.autoCandidates);
   const solution = useGame((s) => s.info?.solution);
@@ -838,7 +844,10 @@ export function ScanDialog({ onClose, lookFor }: { onClose: () => void; lookFor?
   const [slip, setSlip] = useState(false);
   const t = useT();
   // "is there a Jellyfish here?": one technique by name, with a plain no
-  const [query, setQuery] = useState(lookFor ? t.tech(lookFor) : '');
+  const [query, setQuery] = useState(typed?.current ?? (lookFor ? t.tech(lookFor) : ''));
+  useEffect(() => {
+    if (typed) typed.current = query;
+  }, [typed, query]);
   const q = query.trim().toLowerCase();
   // a technique answers to its name in the player's language and in English
   const names = (tech: Tech) => [TECHS[tech].name.toLowerCase(), t.tech(tech).toLowerCase()];

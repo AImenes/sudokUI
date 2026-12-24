@@ -41,5 +41,8 @@ export function eraseHistory(): boolean {
 }
 
 export function historyErasedElsewhere(event: StorageEvent) {
-  if (event.key === signal && event.newValue === null && event.storageArea === localStorage) startFresh(true);
+  if (event.key !== signal || event.newValue !== null || event.storageArea !== localStorage) return;
+  // a tab of a build from before the help notes erased only the saves it knows
+  if (!localStorage.getItem('sudokui-daily-v1')) localStorage.removeItem(DAILY_HELP_KEY);
+  startFresh(true);
 }

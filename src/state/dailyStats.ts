@@ -104,8 +104,15 @@ function savedHelp(): Record<string, Helped> {
   }
 }
 
-/** A second page may still play independently in a browser without Web Locks. */
-export const helpedOnDevice = (no: number): boolean => !!savedHelp()[no];
+/**
+ * A second page may still play independently in a browser without Web Locks.
+ * A first solve this page made without help stands, as it does in noteHelp:
+ * help another page used after it takes nothing from it.
+ */
+export const helpedOnDevice = (no: number): boolean => {
+  const first = useDailyStats.getState().played[no];
+  return (!first || first.assisted) && !!savedHelp()[no];
+};
 
 interface DailyStatsState {
   /** the random value that stands for this device in a day's results, by number */

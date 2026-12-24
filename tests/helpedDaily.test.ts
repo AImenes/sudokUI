@@ -667,6 +667,35 @@ describe('the note on the device', () => {
     expect(posts).toEqual([]);
   });
 
+  it('a solve this page made without help stands, whatever help another page without Web Locks uses after it', async () => {
+    await startDaily();
+    solveAll();
+    // the other page, which still shows the daily unsolved, uses a hint
+    storage.set(DAILY_HELP_KEY, JSON.stringify({ [NO]: 'used' }));
+    expect(winScreen()).toContain('Send my time');
+    expect(await d().submit(dailyResultOf(g())!)).toBe('accepted');
+    expect(posts).toHaveLength(1);
+    // and a replay without help is recorded as one
+    g().restart();
+    expect(g().assisted).toBe(false);
+    solveAll();
+    expect(g()).toMatchObject({ assisted: false, solvedAssisted: false });
+  });
+
+  it('a daily another page without Web Locks helped says so as it opens here, once', async () => {
+    storage.set(DAILY, JSON.stringify({ state: { helped: { [NO]: 'used' } }, version: 2 }));
+    storage.set(DAILY_HELP_KEY, JSON.stringify({ [NO]: 'used' }));
+    expect(d().helped).toEqual({});
+    await startDaily();
+    expect(g().assisted).toBe(true);
+    expect(keepsHelp(d(), NO)).toBe(true);
+    expect(g().notice).toContain(TOLD);
+    newGame();
+    await startDaily();
+    expect(g().assisted).toBe(true);
+    expect(g().notice).not.toContain(TOLD);
+  });
+
   it('does not restore help from an orphaned note after an old build erased play history', async () => {
     await startDaily();
     g().check();
