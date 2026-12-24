@@ -710,14 +710,13 @@ export function markEntry() {
   }
 }
 
-/** the entry the tab is on now is one the app was on before: Back or Forward led here, no link newly followed (App.tsx, onPop) */
-export function wasHere(): boolean {
-  try {
-    return flagged(window.history.state, STARTED);
-  } catch {
-    return false;
-  }
-}
+/**
+ * The entry a popstate led to is one the app was on before: Back or
+ * Forward, no link newly followed (App.tsx, onPop). By the event's own
+ * state: a link clicked twice keeps its entry, and there history.state
+ * still holds the first click's mark while the event has none.
+ */
+export const wasHere = (e: PopStateEvent): boolean => flagged(e.state, STARTED);
 
 /**
  * What a page reloading itself left in its own history entry for its next

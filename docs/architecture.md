@@ -782,7 +782,8 @@ out of it.
   puzzle being rated or the day's list, so a link left before it opened
   never opens (`leaveAddress`); Back or Forward to it later asks again,
   but not while a game is on the board and another kept, both under way,
-  as one would go for it (`wasHere`, `noRoom`). What the player
+  as one would go for it (`wasHere`, `noRoom`): then it brings back the kept
+  game if it names that one, and else opens nothing. What the player
   chose in the app meanwhile (New's Daily, Import, Check & play) is not
   the address's, and goes on. With no game on the board at all, the
   address the press leads to opens. The same

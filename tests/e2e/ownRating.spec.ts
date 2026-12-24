@@ -337,6 +337,11 @@ test('the setting is the two marks side by side, sudokUI’s to the left and HoD
   await expect(ours).toHaveAttribute('aria-pressed', 'true');
   await expect(hodoku).toHaveAttribute('aria-pressed', 'false');
   expect(await ours.boundingBox()).toEqual(left);
+  // a phone at 200% zoom: one above the other, and no name broken in two
+  await page.setViewportSize({ width: 195, height: 600 });
+  await expect.poll(async () => (await hodoku.boundingBox())!.y).toBeGreaterThan((await ours.boundingBox())!.y + 40);
+  for (const one of [ours, hodoku]) expect(await one.locator('span').evaluate((e) => e.getClientRects().length && e.clientHeight / parseFloat(getComputedStyle(e).lineHeight || '20'))).toBeLessThan(2);
+  await page.setViewportSize({ width: 390, height: 844 });
   // both marks in the system's colour under a contrast theme
   await page.emulateMedia({ forcedColors: 'active' });
   const colours = () => group.locator('.rating-choice').evaluate((e) => [getComputedStyle(e.querySelector('.split-s')!).fill, getComputedStyle(e.querySelector('.hodoku-mark')!).stroke, getComputedStyle(e.querySelector('button')!).color]);

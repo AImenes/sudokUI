@@ -254,7 +254,8 @@
 }
 .pref-grid button[aria-pressed='true'] > span:last-child::after { content: '✓' / ''; font-size: 12px; }
 /* whose rating is shown: the two marks, large enough to be the choice itself (RatingChoice.tsx) */
-.pref-grid.rating-choice { width: 100%; max-width: 420px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* (one above the other where a name would break in two: a phone at 200% zoom) */
+.pref-grid.rating-choice { width: 100%; max-width: 420px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr)); }
 .settings-dialog .pref-grid.rating-choice button { position: relative; align-content: start; padding: 16px 10px 11px; gap: 11px; }
 .settings-dialog .rating-choice .hodoku-mark,
 .rating-choice .split-s { display: block; width: 38px; height: 38px; justify-self: center; }

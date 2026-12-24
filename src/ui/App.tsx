@@ -991,24 +991,25 @@ export default function App() {
         }
       });
     };
-    const onPop = () => {
+    const onPop = (e: PopStateEvent) => {
       opened = null;
       if (!play.acts()) return;
       // a hash link: followed here, as no hashchange comes when the entry
       // left has another path (the board's own address, written since). One
       // that Back or Forward leads to, left before it opened, lets no game
-      // go: with one on the board and another kept, it opens nothing (below)
+      // go: with one on the board and another kept, it brings back the kept
+      // one if it names that, and else opens nothing (below)
       const hashLink = readAppLink({ pathname: '/', search: '', hash: window.location.hash });
       if (hashLink) {
         opened = window.location.href;
-        if (!wasHere() || !noRoom()) return followHash(window.location.hash);
+        if (!wasHere(e) || !noRoom()) return followHash(window.location.hash);
       }
       // Back left the link before its puzzle or day's list arrived. Even
       // when the board stays put, the old request must no longer open. What
       // the player chose in the app (New, Import) is not the link's: it goes on.
       leaveAddress();
       // (such a link's path names the game it was followed from, and that is not where the press leads)
-      const link = hashLink ? null : readAppLink(window.location);
+      const link = !hashLink ? readAppLink(window.location) : holds(hashLink) ? hashLink : null;
       // a game this page holds comes back, never by letting one go
       // (backTo); a dialog asked about the game it swaps away (Restart?,
       // Steps, Share) goes with that game, as the store's questions do

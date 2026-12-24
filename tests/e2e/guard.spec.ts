@@ -393,6 +393,46 @@ test.describe('Back while a hash link is loading', () => {
     await gameOnBoard(page, HARD);
   });
 
+  test('a link pressed twice before it opens is still a link, with one game on the board and one kept', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, false, 1);
+    await page.evaluate((p) => (location.hash = `#p=${p}`), THIRD);
+    await gameOnBoard(page, THIRD);
+    await enter(page, false, 1);
+    await expect.poll(() => saved(page)).toMatchObject({ entries: 1, aside: { puzzle: EASY, entries: 1 } });
+    await page.evaluate((p) => {
+      const a = Object.assign(document.createElement('a'), { href: `#p=${p}`, textContent: 'a link' });
+      a.style.cssText = 'position:fixed;inset:0 auto auto 0;z-index:9999;background:#fff;padding:9px';
+      document.body.append(a);
+    }, HARD);
+    await page.getByRole('link', { name: 'a link', exact: true }).dblclick();
+    await gameOnBoard(page, HARD);
+  });
+
+  test('Forward to a link left before it opened brings back the kept game it names', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, false, 1);
+    const release = await hold(page, DAILIES);
+    const requested = page.waitForRequest(DAILIES);
+    await page.evaluate(() => (location.hash = '#daily'));
+    await requested;
+    await page.goBack();
+    release();
+    await page.locator('.menu-row button', { hasText: 'New' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Daily puzzle/ }).click();
+    await expect.poll(async () => (await saved(page)).dailyKey).toBe(localDateKey());
+    await enter(page, false, 1);
+    await page.getByRole('button', { name: 'Back to it' }).click();
+    const daily = { dailyKey: localDateKey(), entries: 1 };
+    await expect.poll(() => saved(page)).toMatchObject({ puzzle: EASY, entries: 1, aside: daily });
+    await page.goForward();
+    await expect.poll(() => saved(page)).toMatchObject({ ...daily, aside: { puzzle: EASY, entries: 1 } });
+  });
+
   test('a first visit in December whose doors cannot be had asks for them once, and opens an easy puzzle', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
     let asked = 0;
