@@ -4882,7 +4882,8 @@ textarea {
   text-align: center;
 }
 
-.new-note.aim-line {
+.new-note.aim-line,
+.new-note.aim-scale {
   margin: 0;
   text-align: center;
   text-wrap: balance;

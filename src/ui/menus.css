@@ -472,7 +472,7 @@
   .current-rating .import-save-row { gap: 0 8px; font-size: var(--size-label); }
   .learn-checker .import-figure { font-size: 13px; }
 }
-/* sudokUI's own rating in the same card, over the SE rating and HoDoKu's */
+/* sudokUI's own rating in the same card, and the other systems' under it */
 .own-rating {
   margin-block: 10px 0;
   padding-block: 12px 10px;
@@ -481,15 +481,17 @@
   line-height: 1.45;
 }
 .learn-label + .own-rating { border-top: 0; margin-top: 0; padding-top: 6px; }
-.own-rating + .sr-only + .import-stack { border-top: 1px solid var(--menu-rule); border-radius: 0; padding-top: 10px; }
-.own-rating + .learn-check { margin-top: 0; }
-.current-rating .own-rating p { margin: 0; }
+.current-rating .own-rating p, .current-rating .other-ratings p { margin: 0; }
 .current-rating .own-rating p + p { margin-top: 8px; }
+/* the other systems' numbers: smaller than ours, one under the other */
+.other-ratings { display: grid; gap: 8px; padding: 10px 0; border-top: 1px solid var(--menu-rule); font-size: var(--size-label); }
+.current-rating .other-ratings-title { color: var(--muted); font-weight: 600; }
+.other-rating { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); outline: none; }
 .own-rating-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; outline: none; }
 .own-rating-value { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
 .own-rating-preview { font-size: 12px; font-weight: 600; color: var(--muted); }
 .current-rating .own-rating-note { margin-top: 4px; color: var(--muted); }
-.own-rating .learn-link { min-height: 32px; text-align: start; }
+.own-rating .learn-link, .other-ratings .learn-link { min-height: 32px; text-align: start; }
 .own-rating-work { display: grid; gap: 6px; margin: 10px 0 0; }
 .own-rating-work div { display: grid; grid-template-columns: minmax(0, 14em) minmax(84px, 1fr); gap: 10px; align-items: center; }
 .own-rating-work dt { margin: 0; font-weight: 400; color: var(--text); }
@@ -501,10 +503,14 @@
 .own-rating-about summary::after { content: ''; width: 6px; height: 6px; flex: none; margin: 0 3px 0 auto; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .own-rating-about[open] summary::after { transform: rotate(225deg); }
 @media (pointer: coarse) {
-  .own-rating .learn-link, .own-rating-about summary { min-height: 44px; }
+  .own-rating .learn-link, .other-ratings .learn-link, .own-rating-about summary { min-height: 44px; }
 }
-@media (max-width: 300px) {
-  .own-rating-work div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+/* a phone: the bar under its name, as wide as the card, or it is too short to compare */
+@media (max-width: 480px) {
+  .own-rating-work div { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; }
+  .own-rating-work dd { display: contents; }
+  .own-rating-work dd > :last-child { grid-area: 1 / 2; }
+  .own-rating-bar { grid-area: 2 / 1 / auto / span 2; height: 6px; }
 }
 @media (max-width: 220px) {
   .learn-check svg, .learn-check::after { display: none; }

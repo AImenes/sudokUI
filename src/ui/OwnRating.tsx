@@ -1,11 +1,12 @@
 // sudokUI's own rating in the rating card at the top of Learn's last tab
 // (CurrentRating, Dialogs.tsx), for a player who has chosen it: the number,
 // what the work is made of, and what the number means and does not mean.
-// The SE rating and HoDoKu's stand under it by their own names, for those
-// who wonder. None of the three is worked out from another.
+// Under it, small, stand the same puzzle's numbers in two other systems, the
+// SE rating and HoDoKu's, for those who know them. None of the three is
+// worked out from another.
 import React, { useRef, useState } from 'react';
 import { useT } from '../content/i18n';
-import { VERSION } from '../sudokuiRating';
+import { VERSION } from '../sudokuiRating/parameters';
 import { retryOwnRating, useOwnRating } from '../state/ownRating';
 import { retrySeRating, useSeRating } from '../state/seRating';
 import { ESTIMATE_FROM, SHOWN_UP_TO, ownRatingText, workShares } from './ownRatingText';
@@ -89,7 +90,7 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
       )}
       <details className="own-rating-about">
         <summary>{t('About the sudokUI rating')}</summary>
-        <p>{t('It estimates how much work a puzzle is for a person. 500 points more means about twice the work.')}</p>
+        <p>{t('It estimates how much work a puzzle is for a person. 500 points more means about twice the work. Twice the work is not twice the time.')}</p>
         <p>
           {t(
             'It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. From about {n} there are few times to go by.',
@@ -103,8 +104,28 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
   );
 }
 
+/**
+ * The same puzzle in the other systems, for reference: a line each, with a
+ * word on what it measures. `hodoku` is its line as the card says it, level
+ * and figure.
+ */
+export function OtherRatings({ puzzle, hodoku }: { puzzle: string; hodoku: string }) {
+  const t = useT();
+  const id = React.useId();
+  return (
+    <div className="other-ratings" role="group" aria-labelledby={id}>
+      <p className="other-ratings-title" id={id}>{t('Other ratings, for reference')}</p>
+      <SeRatingLine puzzle={puzzle} />
+      <div className="hodoku-rating">
+        <p className="other-rating">{hodoku}</p>
+        <p className="own-rating-note">{t('Adds up a price for every step of a solution. The levels come from this rating.')}</p>
+      </div>
+    </div>
+  );
+}
+
 /** the SE rating, one line: the figure alone, never the step behind it */
-export function SeRatingLine({ puzzle }: { puzzle: string }) {
+function SeRatingLine({ puzzle }: { puzzle: string }) {
   const t = useT();
   const rating = useSeRating(puzzle);
   const line = useRef<HTMLParagraphElement>(null);
@@ -120,11 +141,9 @@ export function SeRatingLine({ puzzle }: { puzzle: string }) {
       ? '—'
       : t('Working it out…');
   return (
-    <div className="own-rating se-rating">
-      <p className="own-rating-line" ref={line} tabIndex={-1}>
-        <span className="own-rating-value" aria-live="polite">
-          {t('SE {score}', { score: value })}
-        </span>
+    <div className="se-rating">
+      <p className="other-rating" ref={line} tabIndex={-1}>
+        <span aria-live="polite">{t('SE {score}', { score: value })}</span>
       </p>
       <p className="own-rating-note">
         {rating?.state === 'failed' ? (

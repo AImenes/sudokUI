@@ -356,7 +356,9 @@ export function ButtonHelp({ t }: { t: Translator }) {
     return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   });
   const hidden = hideRating && !won;
-  const own = useOwnRating(useShowsOwnRating() && !hidden ? puzzle : undefined);
+  // the words follow the setting, also while there is no number to show
+  const ownNumber = useShowsOwnRating();
+  const own = useOwnRating(ownNumber && !hidden ? puzzle : undefined);
 
   const top: Drawn[] = [
     // no game, no level in the bar
@@ -379,7 +381,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
                 )}
               </span>
             ),
-            line: own ? msg('The puzzle’s level and its sudokUI rating, a preview.') : msg('The puzzle’s level and its HoDoKu rating.'),
+            line: ownNumber ? msg('The puzzle’s level and its sudokUI rating, a preview.') : msg('The puzzle’s level and its HoDoKu rating.'),
             // the badge is a button that opens New game (App.tsx, .level-chip), hidden or told
             more: [
               msg('Tap the level to open New game.'),

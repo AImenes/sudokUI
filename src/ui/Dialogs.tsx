@@ -69,7 +69,7 @@ import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
 import { ownRatingText } from './ownRatingText';
-import { OwnRatingCard, SeRatingLine } from './OwnRating';
+import { OwnRatingCard, OtherRatings } from './OwnRating';
 import { headingHyphens, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
@@ -1502,30 +1502,36 @@ export function CurrentRating() {
   const own = useShowsOwnRating();
   const puzzle = useGame((s) => s.info?.puzzle);
   const hidden = useRatingHidden();
+  // solved, the top bar tells what was hidden, and its button opens this
+  const won = useGame((s) => s.won);
   const custom = useGame((s) => s.custom);
   const t = useT();
   const focusWish = useRef<FocusWish>('none');
   const byKey = useRef(false);
   const revealPress = useRef<Press>({ at: -Infinity, count: 0 });
   const check = React.useContext(LearnChecker)?.check;
-  if (custom || !shown || hidden) return null;
+  if (custom || !shown || (hidden && !won)) return null;
   const { level, score } = shown;
   const line = t('{level} · HoDoKu {score}', { level: t.level(level), score });
   return (
     <section className="current-rating" aria-label={t('Current puzzle')}>
       <span className="learn-label">{t('Current puzzle')}</span>
-      {/* HoDoKu's alone, or sudokUI's own first with the SE rating and
-          HoDoKu's under it, each by its name (the owner, 24 December 2026) */}
-      {own && puzzle && (
+      {/* HoDoKu's alone, with its gauge; or sudokUI's own, with the other
+          systems' numbers small under it (the owner, 24 December 2026) */}
+      {own && puzzle ? (
         <React.Fragment key={puzzle}>
           <OwnRatingCard puzzle={puzzle} />
-          <SeRatingLine puzzle={puzzle} />
+          <OtherRatings puzzle={puzzle} hodoku={line} />
         </React.Fragment>
+      ) : (
+        <>
+          <span className="sr-only">{line}</span>
+          <RatingStack busy={false} figure={{ level, score, line }}
+            focusWish={focusWish} byKey={byKey} revealPress={revealPress} />
+        </>
       )}
-      <span className="sr-only">{line}</span>
-      <RatingStack busy={false} figure={{ level, score, line }}
-        focusWish={focusWish} byKey={byKey} revealPress={revealPress} />
-      {check && (
+      {/* (while the difficulty is hidden no other puzzle is rated either) */}
+      {check && !hidden && (
         <button className="learn-check" type="button" onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); check(); }}>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
             <path d="M3 18v-2a9 9 0 1 1 18 0v2M12 16l4-6M6.5 12l1 1M12 8v1" />
@@ -2316,6 +2322,8 @@ export function VictoryDialog({
   // the rating as the player saw it: their own without uniqueness when they do not use it
   const shown = useShownRating();
   const own = useOwnRating(useShowsOwnRating() ? info?.puzzle : undefined);
+  /** the dialog opened before sudokUI's own number was known: hidden until now, say */
+  const waited = useRef(own?.state === 'waiting');
   const [copied, setCopied] = useState(false);
   const t = useT();
   const ownText = own && ownRatingText(own, t);
@@ -2379,7 +2387,9 @@ export function VictoryDialog({
     ownText
       ? t('{level} · sudokUI rating {score} · {time}', { level: t.level(shown.level), score: time ? ownText.words : ownText.short, ...(time && { time }) })
       : t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, ...(time && { time }) });
-  const summaryLine = resultLine(`${mm}:${ss}`);
+  // a number still being worked out is left out of what is read as the dialog opens, and said when it comes (below)
+  const ownDue = own?.state === 'waiting';
+  const summaryLine = ownDue ? `${t.level(shown.level)} · ${mm}:${ss}` : resultLine(`${mm}:${ss}`);
   // whether this time counts (src/state/timing.ts): not for a practice
   // game or one opened part-way through, which compare with nothing, nor
   // for a solve the solution was handed over for. Every one is a finish
@@ -2541,6 +2551,11 @@ export function VictoryDialog({
         <span id={summaryId} hidden>
           {summaryLine}
         </span>
+        {ownText && (
+          <span className="sr-only" role="status">
+            {waited.current && !ownDue && t('sudokUI {score}', { score: ownText.words })}
+          </span>
+        )}
         <p className={assisted || why === 'partWay' ? 'solve-assisted' : 'solve-clean'}>
           {why === 'solution'
             ? // the finish reason: the solution was handed over during play

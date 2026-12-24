@@ -50,7 +50,9 @@ const { makeTranslator } = await import('../src/content/i18n');
 const { ownRatingText, workShares } = await import('../src/ui/ownRatingText');
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings } = await import('../src/state/settings');
-const { CurrentRating } = await import('../src/ui/Dialogs');
+const { CurrentRating, ShareDialog, VictoryDialog } = await import('../src/ui/Dialogs');
+const { ButtonHelp } = await import('../src/ui/buttonHelp');
+const { AimSection } = await import('../src/ui/AimForRating');
 const { HeaderSample } = await import('../src/ui/Appearance');
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
@@ -142,11 +144,14 @@ describe('the rating card', () => {
     expect([...asked, ...seAsked].filter(Boolean)).toEqual([]);
   });
 
-  it('with ours chosen, holds the SE rating and HoDoKu’s under it, each by its own name', () => {
+  it('with ours chosen, leads with it, and holds the SE rating and HoDoKu’s small under it for reference', () => {
     const html = drawn(CurrentRating, WORKED, OWN);
-    const places = ['sudokUI 1,730', 'SE 4.2', 'Hard · HoDoKu 862'].map((name) => html.indexOf(name));
+    const places = ['sudokUI 1,730', 'Other ratings, for reference', 'SE 4.2', 'Hard · HoDoKu 862'].map((name) => html.indexOf(name));
     expect(places.every((at) => at >= 0)).toBe(true);
     expect([...places].sort((a, b) => a - b)).toEqual(places);
+    // HoDoKu's gauge leads only where HoDoKu does
+    expect(html).not.toContain('import-stack');
+    expect(drawn(CurrentRating, WORKED)).toContain('import-stack');
   });
 
   it('calls our number a preview, and shows what the work is made of', () => {
@@ -209,6 +214,31 @@ describe('the rating card', () => {
     }
     expect([...asked, ...seAsked].filter(Boolean)).toEqual([]);
   });
+
+  it('is there again once the puzzle is solved, as the number in the top bar is', () => {
+    const solved = () => (useGame.setState({ won: true }), Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, { won: true }), decodeReactText(renderToStaticMarkup(createElement(CurrentRating))));
+    drawn(CurrentRating, WORKED, { ...OWN, hideRating: true });
+    expect(solved()).toContain('sudokUI 1,730');
+    drawn(CurrentRating, WORKED, { hideRating: true });
+    expect(solved()).toContain('Hard · HoDoKu 862');
+  });
+});
+
+describe('the help', () => {
+  const level = (html: string) => wordsOf(html).match(/Level and rating (The puzzle’s level and its [^.]*\.)/)?.[1];
+
+  it('names the number the player chose, also while the difficulty is hidden, and then works nothing out', () => {
+    expect(level(drawn(HELP, WORKED))).toBe('The puzzle’s level and its HoDoKu rating.');
+    expect(level(drawn(HELP, WORKED, { ratingShown: 'sudokui' }))).toBe('The puzzle’s level and its sudokUI rating, a preview.');
+    asked.length = 0;
+    for (const [settings, info] of [[{ hideRating: true }, {}], [{}, { secret: true }]] as const) {
+      const html = drawn(HELP, WORKED, { ratingShown: 'sudokui', ...settings }, info);
+      expect(level(html)).toBe('The puzzle’s level and its sudokUI rating, a preview.');
+      expect(html).not.toContain('1,730');
+    }
+    expect(asked.filter(Boolean)).toEqual([]);
+  });
+  const HELP = () => createElement(ButtonHelp, { t: en });
 });
 
 describe('the setting', () => {
@@ -246,6 +276,7 @@ describe('a number to look at, and nothing else', () => {
     expect(having(/\bratingShown\b/)).toEqual(['src/state/playerRating.ts', 'src/state/settings.ts', 'src/ui/SettingsInfo.tsx']);
     expect(having(/\buseShowsOwnRating\b/)).toEqual([
       'src/state/playerRating.ts',
+      'src/ui/AimForRating.tsx',
       'src/ui/App.tsx',
       'src/ui/Appearance.tsx',
       'src/ui/Dialogs.tsx',
@@ -253,6 +284,37 @@ describe('a number to look at, and nothing else', () => {
       'src/ui/SettingsInfo.tsx',
       'src/ui/buttonHelp.tsx'
     ]);
+  });
+
+  // (what the scan of files cannot see: the dialogs hold the number, the link, the picture's line and the records together)
+  it('Share, and all of the win screen but that number, are the same whichever is chosen', () => {
+    const share = () => createElement(ShareDialog, { onClose: () => {} });
+    const plain = drawn(share, WORKED);
+    expect(plain).toContain('Share this puzzle');
+    expect(drawn(share, WORKED, { ratingShown: 'sudokui' })).toBe(plain);
+    const win = () => createElement(VictoryDialog, { onNewGame: () => {}, onClose: () => {}, onRecord: () => {} });
+    const words = drawn(win, WORKED);
+    expect(words).toContain('Hard · HoDoKu rating 862');
+    const own = drawn(win, WORKED, { ratingShown: 'sudokui' });
+    expect(own).toContain('Hard · sudokUI rating 1,730');
+    const without = (html: string) => wordsOf(html).replace(/(HoDoKu rating 862|sudokUI rating 1,730)( · \d+:\d\d)?/g, '#');
+    expect(without(own)).toBe(without(words));
+  });
+
+  it('a number not yet known is left out of what the win screen says as it opens, and said when it comes', () => {
+    answers = () => ({ state: 'waiting' });
+    const html = drawn(() => createElement(VictoryDialog, { onNewGame: () => {}, onClose: () => {}, onRecord: () => {} }), WORKED, { ratingShown: 'sudokui' });
+    const id = html.match(/aria-describedby="([^"]+)"/)![1];
+    expect(html).toMatch(new RegExp(`id="${id}"[^>]*>Hard · \\d+:\\d\\d<`));
+    expect(html).toContain('<span class="sr-only" role="status"></span>');
+  });
+
+  it('an aim is on HoDoKu’s scale, and says so to a player whose top bar holds the other number', () => {
+    const aim = () => createElement(AimSection, { onPlay: () => {} });
+    expect(wordsOf(drawn(aim, WORKED))).not.toContain('HoDoKu');
+    const html = drawn(aim, WORKED, { ratingShown: 'sudokui' });
+    expect(wordsOf(html)).toContain('HoDoKu rating');
+    expect(html).toContain('aria-label="HoDoKu rating"');
   });
 
   it('the number reaches the app through one module, and never the game, its counts or a link', () => {

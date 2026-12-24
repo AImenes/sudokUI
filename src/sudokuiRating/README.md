@@ -1,6 +1,6 @@
 # The sudokUI rating engine
 
-One number for how long a sudoku takes people. Version 1.0, a preview.
+One number for how much work a sudoku is for a person. Version 1.0, a preview.
 
 This folder is the whole engine. It imports nothing from the rest of the app,
 needs no package, reads no clock and draws no random numbers. The same puzzle

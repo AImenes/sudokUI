@@ -3,7 +3,7 @@
 // ever shown. HoDoKu's level and score stay in GameInfo, where records,
 // links, shares and the counts read them (gameStore.ts, shownRating).
 //
-// - Nothing is loaded or worked out until somebody wants a rating.
+// - No rating is worked out and no worker is started until somebody wants one.
 // - A puzzle nobody wants any more, because another came on the board, stops
 //   being worked out: its worker is ended, so its answer cannot come late.
 // - An attempt that failed (no answer in time, a worker that died or could

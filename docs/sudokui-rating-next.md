@@ -139,7 +139,7 @@ A rating exactly as good as pencilmark would need about 500 pairs to pass 82 tim
 | May to September | The benchmark |
 | October | Open the results once, publish, decide |
 
-The hardest part is finding 40 to 60 strong solvers. If they aren't found, the rating stays an option. That is a fine outcome too.
+The hardest part is finding 100 strong solvers, or 40 for the test against HoDoKu alone. If they aren't found, the rating stays an option. That is a fine outcome too.
 
 ## 5. Getting stuck is a separate question
 
@@ -162,7 +162,7 @@ Neither challenger engine follows giving up any better. Two signs are worth test
 - **Tested on new hard puzzles.** When it says 40%, close to 40% must finish, and it must do better than the level name alone.
 - **Honest about people.** On a puzzle that half of all players finish, a fairly fast player may have a 73% chance and a fairly slow one 27% (simulated). One number for everyone would mislead both.
 
-Until then, the app shows the rating alone. The name of the hardest step is hidden in the info box until you ask for it, and during a game asking counts as help.
+Until then, the app shows the rating alone. The name of the hardest step is not built. It would be hidden in the card until you ask for it, and during a game asking would count as help.
 
 ## 6. What we can learn without asking players for anything new
 

@@ -5,7 +5,8 @@
 // During play nothing above 3,000 is told but that it is 3,000 or more: the
 // few puzzles up there have hardly any human times behind them. The figure
 // itself is given on request, in the card (OwnRating.tsx).
-import { ESTIMATE_FROM, SHOWN_UP_TO, type Parts } from '../sudokuiRating';
+import type { Parts } from '../sudokuiRating';
+import { ESTIMATE_FROM, SHOWN_UP_TO } from '../sudokuiRating/parameters';
 import type { OwnRating } from '../state/ownRating';
 import type { Translator } from '../content/i18n';
 

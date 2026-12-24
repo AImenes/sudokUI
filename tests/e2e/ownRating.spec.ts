@@ -112,13 +112,14 @@ test.describe('without a service worker', () => {
     expect(started.filter((url) => /seRating/.test(url))).toEqual([]);
     await button(page).click();
     const card = page.locator('.current-rating');
-    await expect(card.locator('.own-rating-value')).toHaveText(['sudokUI 1,730', /^SE \d\.\d$/]);
+    await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 1,730');
+    await expect(card.locator('.se-rating .other-rating')).toHaveText(/^SE \d\.\d$/);
     await expect(card).toContainText('Hard · HoDoKu 862');
     expect(started.filter((url) => /seRating/.test(url))).toHaveLength(1);
     // known by now: it is not worked out again
     await page.keyboard.press('Escape');
     await button(page).click();
-    await expect(card.locator('.se-rating .own-rating-value')).toHaveText(/^SE \d\.\d$/);
+    await expect(card.locator('.se-rating .other-rating')).toHaveText(/^SE \d\.\d$/);
     expect(started.filter((url) => /seRating/.test(url))).toHaveLength(1);
   });
 
@@ -130,7 +131,7 @@ test.describe('without a service worker', () => {
     await expect(button(page)).toHaveAccessibleName('sudokUI rating: no number. How the rating works');
     await expect(page).toHaveTitle('sudokUI');
     await button(page).click();
-    const card = page.locator('.own-rating:not(.se-rating)');
+    const card = page.locator('.own-rating');
     await expect(card).toContainText('Not worked out this time.');
     await expect(page.locator('.current-rating')).toContainText('Hard · HoDoKu 862');
     broken = false;
@@ -158,7 +159,13 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
   await expect(page.locator('.topbar .hidden-rating')).toBeVisible();
   await expect(page).toHaveTitle('sudokUI');
   expect(await page.evaluate(() => /sudokUI rating|~\d|\d,\d{3}/.test(document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '')))).toBe(false);
-  await page.keyboard.press('?');
+  // nor do the help, Learn's page on the rating or Import, where it stands otherwise
+  await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
+  await expect(page.locator('.info-dialog')).toContainText('its sudokUI rating, a preview');
+  await page.keyboard.press('Escape');
+  await page.locator('.menu-row').getByRole('button', { name: /^Learn/ }).click();
+  await page.getByRole('dialog').getByRole('tab').last().click();
+  await expect(page.locator('.current-rating')).toHaveCount(0);
   await page.keyboard.press('Escape');
   expect(started).toEqual([]);
 
@@ -183,7 +190,7 @@ test('from 3,000 up the figure waits in the card until it is asked for, and is n
   await expect(number(page)).toHaveText('3,000+');
   await expect(page).toHaveTitle('sudokUI | 3,000+');
   await button(page).click();
-  const card = page.locator('.own-rating:not(.se-rating)');
+  const card = page.locator('.own-rating');
   await expect(card).toContainText('Experimental score. Few puzzles this hard have human timing data.');
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
   await card.getByRole('button', { name: 'Show the experimental score' }).click();
