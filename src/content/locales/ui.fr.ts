@@ -220,7 +220,7 @@ const ui: Dictionary = {
   "{game} (HoDoKu rating {score})": "{game} (difficulté HoDoKu {score})",
   "Keep {game}": "Garder {game}",
   "Which game do you want to keep?": "Quelle partie voulez-vous garder ?",
-  "Only one game can wait while you play another. The one you do not keep is lost.": "Une seule partie peut attendre pendant que vous jouez. Celle que vous ne gardez pas est perdue.",
+  "Only one game can wait while you play another. The one you do not keep is lost.": "Une seule partie peut attendre pendant que vous en jouez une autre. Celle que vous ne gardez pas est perdue.",
   "{cancel} leaves both as they are.": "{cancel} laisse les deux comme elles sont.",
   "On the board now": "À l’écran",
   "Behind the puzzle you are typing in": "Derrière la grille que vous saisissez",
