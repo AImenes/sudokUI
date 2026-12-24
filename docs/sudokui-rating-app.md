@@ -1,12 +1,22 @@
 # The sudokUI rating in the app
 
-Version 2 of the design, 24 December 2026. A proposal: nothing here is in the app yet. The overview is [sudokui-rating.md](sudokui-rating.md).
+24 December 2026. The overview is [sudokui-rating.md](sudokui-rating.md).
 
-"Tested" below means that the app's own code was run in a lab copy, at commit `5e17c78`. No browser or phone was used.
+| Section | Status |
+|---|---|
+| 1. The setting and the card, and 2. The answers | **In the app,** except what section 1 lists as not built |
+| 3. Your best five | Agreed in outline. **Not built** |
+| 4. New game keeps the puzzle you are in | **In the app** |
+| 5. A copy of your history | **Not built.** The design has holes that must be closed first |
+| 6. What the app sends | **In the app.** The change to dailies is made |
+
+"In simulation" means made-up players. Nobody real has been rated yet.
 
 ## 1. The setting changes a number, and nothing else
 
-Settings gets one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*, which is marked as a preview, here and in the info box, until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in four spots, always under its own name: the header, the title of the browser tab, the line you see when you win, and the top of the info box.
+Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*. Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. In the header it carries the S of the logo where there is no room for the name. In Import it stands under HoDoKu's.
+
+**The card** is at the top of the last tab in Learn, where a tap on the header's number leads. It shows both ratings, whatever you chose, and the chosen one comes first.
 
 | Never changes with the setting |
 |---|
@@ -14,8 +24,8 @@ Settings gets one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*, which
 | New game's levels, Surprise me and Aim for a rating |
 | The numbers and the order of the S puzzles |
 | Best times and records per level, streaks, technique records |
-| Links, share texts, pictures, and what the app sends. They keep HoDoKu's number. Where it stands without a name today, under a shared picture, on the Advent doors and in the line you share for a daily or a door, HoDoKu's name is added |
-| Saved games. Import and the public rating page, which show both numbers with HoDoKu's first |
+| Links, share texts, pictures, and what the app sends. They keep HoDoKu's number. HoDoKu's name now stands beside it under a shared picture, on the Advent doors and in the line you share for a daily or a door |
+| Saved games, and the public page that rates any sudoku. That page shows only HoDoKu's rating until ours has passed its test |
 | Which steps Hints and Steps show |
 
 **Why the names stay.** If they followed our number, 99 of the 250 S puzzles and 239 of the 451 dailies would get another name, and sorting S by our number would move 242 of its 250 puzzles. A preference must not rearrange what someone has already played.
@@ -31,79 +41,90 @@ So the header can say "1,730 · Hard", and the two say different things: the lev
 | Extreme | 1,940 | 2,280 | 2,640 |
 
 - The small gauge in the header belongs to HoDoKu's score, so it is hidden while our number is shown.
-- "Hide difficulty while playing" hides all three ratings, the level, the "Harder than 38%" line, the breakdown and every mark such as "beyond this rating". It also hides the prices of hints and the "it still counts as" message in section 3, because they give the difficulty away. The app then only says that a hint costs points.
-- Developer mode shows an older sudokUI figure and subtracts HoDoKu's score from it. That figure is a sum of step prices, not this rating. It is renamed "path cost", and the subtraction goes.
+- "Hide difficulty while playing" hides both ratings and the level, and our rating isn't even worked out.
+- Developer mode used to show an older sudokUI figure and subtract HoDoKu's score from it. That figure is a sum of step prices, not this rating. It is now called "path cost", and the subtraction is gone.
 
-### What the header and the info box show
+### What the header and the card show
 
-| | Header | Info box |
+| | Header | Card |
 |---|---|---|
 | Ordinary puzzle | 1,730 | 1,730 |
-| Estimate below 3,000 | ~1,990 | about 1,990, Estimate |
-| 3,000 or more | 3,000+ | 3,000+, Estimate: 3,900 |
-| Beyond this rating | no number | Beyond this rating |
+| Estimate below 3,000 | ~1,990 | about 1,990 |
+| 3,000 or more | 3,000+ | 3,000+, and "Show the experimental score", which gives about 3,900 |
+| Beyond this rating | — | Beyond this rating, with the reason |
+| Being worked out | … | Working it out… |
+| Didn't finish in 20 seconds, or failed | — | Not worked out this time. Try again |
+
+Every estimate has this line under it: "Experimental score. Few puzzles this hard have human timing data."
 
 ```
-sudokUI rating   1,730           preview
-Harder than 38% of our puzzles
+sudokUI 1,730                    Preview
 
-Placing digits                 40%
-Working the grid               11%
-When pairs weren't enough      49%
+Placing digits                      40%
+Locked candidates and pairs         11%
+Harder steps                        49%
 
-HoDoKu             862, Hard    adds up a price for every step
-Sudoku Explainer   4.2          rates the hardest step
+About the sudokUI rating
 
-Hardest step   Show             counts as help while you play
+HoDoKu 862 · Hard
 ```
 
-- **None of these numbers goes into another.** They are shown side by side because they answer different questions.
-- **"Harder than 38%"** compares with a fixed set of 2,500 puzzles from New game, 500 at each of HoDoKu's five levels. The set gets a date and is published with the definition, so the line never drifts. Puzzles with the same rating count half. In our lab set of 12,472 generated puzzles, with each level counted equally, 1,000 is harder than 6%, 1,500 than 25%, 2,000 than 53% and 2,400 than 83%.
-- **The hardest step's name** comes from the app's own solution, never from the recipe. It is hidden until you ask. During a game, asking counts as help (section 3).
-- Sudoku Explainer's rating is worked out only when the box is open, in the background and with a time limit.
+- **None of these numbers goes into another.** They stand side by side because they answer different questions.
+- **The three shares** say what the work is made of. The first wall is among the harder steps. They stay hidden with the experimental score until you ask for it.
+- **The rating is worked out on the device,** in a background worker of its own, and only while something on the screen needs it. With HoDoKu chosen, nothing is loaded before you open the card.
+
+**Not built yet:**
+
+- **"Harder than 38% of our puzzles",** against a fixed set of 2,500 puzzles from New game, 500 at each of HoDoKu's five levels. Puzzles with the same rating count half. The line has to say that it is about our puzzles, not about people. The set must first be made, dated and published.
+- **Sudoku Explainer's rating.** It works in a lab copy, in the background and with a time limit. Two things come first: what its licence, the LGPL, asks of us, and whether the owner wants another program named in the app.
+- **The hardest step by name.** It would come from the app's own solution, never from the recipe. It would be hidden until you ask, and asking counts as help during a game.
 
 ## 2. Every answer the rating can give
 
 An answer has a status and a version number. Only "rated" carries a number.
 
-| Status | Meaning | What the player sees | Kept? |
+| Status | Meaning | What the player sees | Kept for this visit? |
 |---|---|---|---|
 | Rated | One solution, and the recipe finished | The number | Yes |
-| Already solved | The grid is full and correct | "Already solved" | Yes |
-| Not valid | Not 81 cells, a strange sign, or the same digit twice in a row, column or box | "Not a valid sudoku", and where the fault is | Yes |
-| No solution | Breaks no rule so far, but can't be finished | "No solution" | Yes |
-| Several solutions | More than one way to finish | "More than one solution" | Yes |
-| Beyond this rating | One solution, but the recipe can't finish it | "Beyond this rating", and HoDoKu's number under HoDoKu's name | Yes |
+| Already solved | The grid is full and correct | The app never asks: a board holds an unfinished puzzle, and Import says so itself | Yes |
+| Not valid | Not 81 cells, a strange sign, or the same digit twice in a row, column or box | The app never asks. Import says what is wrong | Yes |
+| No solution | Breaks no rule so far, but can't be finished | The app never asks. Import says so | Yes |
+| Several solutions | More than one way to finish | The app never asks. Import says so | Yes |
+| Beyond this rating | One solution, but the recipe can't finish it | "Beyond this rating" in the card, "—" in the header | Yes |
 | Cancelled | The player moved on | Nothing | No |
-| Timed out | The device didn't finish in time | "Not worked out. Try again" | No |
+| Timed out, or failed | The device didn't finish within 20 seconds | "Not worked out this time. Try again" | No |
 
 - The checks run in this order: signs, clashes, full grid, number of solutions, rating.
 - The last two say something about this attempt, not about the puzzle. A timeout must never turn into "beyond this rating".
 - The work runs in a background worker that can be cancelled. If the player opens another puzzle, only the newest request may answer.
 - While we wait, the header shows "…". HoDoKu's number is never shown under our name.
-- A puzzle without a number never enters a personal record. There is one exception: "Beyond this rating", solved without a hint, counts as 3,000 (section 3, rule 6).
+- An attempt that failed because the app was offline is tried again by itself when the net is back.
 
 This also rules out two faults in our older lab programs. They give a finished grid the rating 0 and the name Easy, and they call a grid with two equal digits in a row "no solution".
 
-## 3. Your rating
+## 3. Your best five
 
-**You get credit for the part of a puzzle you did yourself. Your rating is the average credit of your five best puzzles.**
+**Not built.** The owner decided on two lists, kept apart, and Astra's rule for credit is used.
 
 ```
-Your rating   1,916
-The average of your five best puzzles
+Best five without help     2,156
+3,000   2,400   2,030   1,720   1,630
 
-2,400    2,030    1,800*    1,720    1,630
-* with a hint. The puzzle is 1,840. The other four: no hints
-Any new puzzle that gives you more than 1,630 raises it.
-
-Your usual time, Hard: 20 to 25 minutes
-Half of your last 20 solves without hints took this long.
+Best five with help        1,990      estimated credit
+2,240*  2,230*  1,880*  1,800   1,800*
+* a hint was used
 ```
 
-It uses the same scale as the puzzles. There is no clock in it, and a new puzzle can never lower it. The app never sends it. It leaves the device only if you save a copy of your history yourself (section 5).
+- **Without help:** the average of your five hardest puzzles, solved with no help at all. No credit is worked out. It is the puzzle's own rating, or 3,000 if that is lower.
+- **With help:** the average of your five best credits, from puzzles where you had some help. You get credit for the part you did yourself, and it is called *estimated credit*.
+- **A puzzle stands in one list,** by how it was solved. Five different puzzles are needed. Before that, the list shows the ones it has and "3 of 5".
+- It is off until you turn it on. There is no clock in it, and a new puzzle can never lower either list. The app never sends them.
+- **What you did alone stays.** If you later solve the same puzzle with help, the earlier line without help is untouched.
+- **A puzzle whose solution was shown** can't give a line without help afterwards, also not after Restart.
 
 An example. The puzzle worked by hand in [the overview](sudokui-rating.md) is rated 1,730. Most of that is one hard step. You ask for a hint there and do the rest alone. The rest by itself would be a puzzle of 1,250, so that is your credit.
+
+**Whether you had help, and what it takes, are two questions.** A Check takes only 10 points, but it still puts the puzzle in the list with help. So does anything else in the table below that takes points.
 
 ### What help takes
 
@@ -112,13 +133,13 @@ Help isn't simply on or off. Colouring the cells that share a row is not the sam
 | What you use | What it takes from this puzzle |
 |---|---|
 | Highlights, colours, the ring round pairs, the set tracker, conflicts in red, your own marks and the app's tidying of them, undo, pause, Learn | Nothing |
-| Check, or a hint that only answers that something is wrong | 10 points |
+| Check, or a hint that only answers that something is wrong | 10 points. Showing the right digit is a reveal and costs like a hint, so the app must ask before it does |
 | A hint that gives a digit | That digit's share of the whole puzzle, about 10 to 15 points |
 | A hint on a simple step: locked candidates or a pair | One share of the simple steps |
 | A hint on a harder step | One share of the hard steps |
-| Only the technique's name, from a hint, a Scan or the hardest step in the info box | Half a share |
+| Only the technique's name, from a hint, a Scan or the hardest step in the card | Half a share. If you then ask to see the step, only the other half |
 | Auto candidates, Fill once, or the chain trainer, which switches them on | 100 points, once per puzzle |
-| Steps, a jump ahead, or the full solution | Everything. The puzzle doesn't count |
+| Steps, a jump ahead, or the full solution | Everything. The puzzle gives no line |
 
 **Where the shares come from.** A puzzle's work can be split into digits, simple steps and hard steps, with the first wall among the hard ones. The recipe also counts the rounds of each kind. One hint takes one round's share of its own kind. When a kind is used up, more hints of it cost nothing. A hint for every digit leaves exactly 0.
 
@@ -146,13 +167,13 @@ What that means in points on the 250 S puzzles: the middle value, and the range 
    - Asking for the same step or the same Check again while nothing on the board has changed is free, also if you asked for something else in between. Otherwise every hint counts, also one you have had before. A question you cancel, or a hint that finds nothing, costs nothing.
 4. **No hard part?** If nH = 0, add h to s. A part the puzzle doesn't have costs nothing.
 5. **What is left.** S' = floor(S x (2nS - min(s, 2nS)) / 2nS), and H' in the same way. A part without rounds is 0. W = floor((D + S' + H') x (nD - min(d, nD)) / nD).
-6. **Credit.** work = floor((W + 500) / 1000). Credit = 500 x log2(1 + work / 100) - 100m - 10c, rounded to the nearest 10, never below 0 or above 3,000. Without help this is the puzzle's own rating, or 3,000 if that is lower. "Beyond this rating" gives 3,000 if d = s = h = 0, also with Checks or Auto candidates, and nothing with a hint.
-7. **The help stays with the puzzle,** finished or not, through Restart, leaving, and playing it again later. So the app also keeps the counts of the last 200 puzzles you started that have no line. They stay on the device and are not in the history file. If Steps, a jump ahead or the full solution was used, that stays too, and the puzzle gives no new line. A line it already has stays.
-8. **A line** is one finished puzzle with credit above 0: its 81 characters in the definition's fixed form, the day, d, s, h, m and c. No points and no time. The day may be missing.
+6. **Credit (Astra's rule).** Let r(x) = 500 x log2(1 + x / 100). B is the work of the whole puzzle and W' = floor((W + 500) / 1000), both in seconds. If B is 0, the credit is 0. Otherwise credit = r(W') x min(1, 3000 / r(B)) - 100m - 10c, never below 0, rounded to the nearest 10. The middle factor brings a puzzle above 3,000 down to 3,000 *before* help is taken off. In my first rule the limit came last, and help on the hardest puzzles was free. Three examples: a 3,900 with Auto candidates and five Checks gives 2,850. The same puzzle with half its work left gives 2,620. A 1,730 with Auto candidates and five Checks gives 1,580. "Beyond this rating" gives no credit. It gets a mark for having been solved, with the help shown beside it.
+7. **The help stays with the puzzle,** finished or not, through Restart, leaving, and playing it again later. So the app also keeps the counts of the puzzles you started that have no line. My first text kept the last 200, but then the help on an older puzzle is forgotten. How long to keep them is open. They stay on the device and are not in the history file. If Steps, a jump ahead or the full solution was used, that stays too, and the puzzle gives no new line. A line it already has stays.
+8. **A line** is one finished puzzle, also one with credit 0, which stays in the list of finished puzzles and never among the five: its 81 characters in the definition's fixed form, the day, d, s, h, m and c. No points and no time. The day may be missing.
 9. **Order.** Higher credit first. Then the 81 characters, smallest text first, then less help (h, s, d, m, c in that order), then the earlier day. No day comes last.
 10. **Keeping and joining.** Put all lines in this order, keep the first line of each puzzle, then the first 50. Do this for each year, and once for lines without a day. The lifetime list is all of these, joined by the same rule.
-11. **Your rating** is the sum of the first five credits divided by 5. Before that, show "3 of 5". The one to beat is the fifth. Puzzles the player has removed are a set that only grows. They keep their place among the 50 and are skipped when the five are picked.
-12. **A new version of the scale.** In every file, work out each line again from its counts and the puzzle's new parts. Then join.
+11. **Each list's number** is the sum of its first five credits divided by 5. Before that, show "3 of 5". The one to beat is the fifth. Puzzles the player has removed are a set that only grows. They keep their place among the 50 and are skipped when the five are picked.
+12. **A new version of the scale** starts new lists. The old ones are kept as they were, with their version.
 
 More help never raises the credit, and the order of the help doesn't matter.
 
@@ -162,7 +183,7 @@ More help never raises the credit, and the order of the help doesn't matter.
 |---|---|
 | Finished, however slowly, over several evenings if you like | Counts |
 | Left, and finished another day | Counts then. Leaving never costs anything |
-| Opened from a link that holds only the puzzle | Counts |
+| Opened from a link that holds only the puzzle | Counts, once the app notes where a puzzle came from. It doesn't today |
 | Opened with digits or marks already on the board | Doesn't count |
 | Typed, pasted or scanned puzzle | Doesn't count for now. The app can't see what you did on paper |
 | Practice, or less than 0.4 seconds per empty cell | Doesn't count |
@@ -171,31 +192,33 @@ More help never raises the credit, and the order of the help doesn't matter.
 
 ### Worked examples, which are also the test cases
 
-| Game | Puzzle | What happened | Credit | Your rating | To beat |
+A star marks a line in the list with help.
+
+| Game | Puzzle | What happened | Line | Without help | With help |
 |---|---|---|---|---|---|
-| 1 | 1,050 | alone | 1,050 | 1 of 5 | |
+| 1 | 1,050 | alone | 1,050 | 1 of 5 | 0 of 5 |
 | 2 | 1,430 | alone | 1,430 | 2 of 5 | |
 | 3 | 1,210 | alone | 1,210 | 3 of 5 | |
-| 4 | 1,730 | a hint on a hard step (W-Wing) | 1,250 | 4 of 5 | |
-| 5 | 1,630 | alone | 1,630 | 1,314 | 1,050 |
-| 6 | 1,380 | alone | 1,380 | 1,380 | 1,210 |
-| 7 | 1,840 | a hint on a simple step (Naked Pair) | 1,800 | 1,498 | 1,250 |
-| 8 | 1,720 | alone | 1,720 | 1,592 | 1,380 |
-| 9 | 2,030 | alone | 2,030 | 1,722 | 1,430 |
-| 10 | 1,500 | alone, 40 minutes | 1,500 | 1,736 | 1,500 |
-| 11 | 2,400 | alone | 2,400 | 1,916 | 1,630 |
-| 12 | 1,200 | a hint for one digit | 1,190 | 1,916 | 1,630 |
-| 13 | 3,220 | alone, counts as 3,000 | 3,000 | 2,190 | 1,720 |
-| 14 | 2,030 | puzzle 9 again, turned and relabelled | 2,030 | 2,190 | 1,720 |
-| 15 | 1,900 | with Auto candidates | 1,800 | 2,206 | 1,800 |
-| 16 | 1,730 | puzzle 4 again, now without a hint | 1,250 | 2,206 | 1,800 |
-| 17 | 1,900 | two Checks, then left | none | 2,206 | 1,800 |
-| 18 | 1,900 | puzzle 17 again, started over and finished alone | 1,880 | 2,222 | 1,800 |
-| 19 | 2,600 | alone, typed in by the player | none | 2,222 | 1,800 |
-| 20 | 2,380 | a hint on one of its three hard steps | 2,240 | 2,310 | 1,880 |
-| 21 | 2,350 | a hard step named, not shown, asked twice on the same board | 2,230 | 2,380 | 2,030 |
-| 22 | 1,950 | a hint for every digit | none | 2,380 | 2,030 |
-| 23 | | the player removes puzzle 11 | | 2,276 | 1,880 |
+| 4 | 1,730 | a hint on a hard step (W-Wing) | 1,250* | | 1 of 5 |
+| 5 | 1,630 | alone | 1,630 | 4 of 5 | |
+| 6 | 1,380 | alone | 1,380 | 1,340 | |
+| 7 | 1,840 | a hint on a simple step (Naked Pair) | 1,800* | | 2 of 5 |
+| 8 | 1,720 | alone | 1,720 | 1,474 | |
+| 9 | 2,030 | alone | 2,030 | 1,638 | |
+| 10 | 1,500 | alone, 40 minutes | 1,500 | 1,662 | |
+| 11 | 2,400 | alone | 2,400 | 1,856 | |
+| 12 | 1,200 | a hint for one digit | 1,190* | | 3 of 5 |
+| 13 | 3,220 | alone, counts as 3,000 | 3,000 | 2,156 | |
+| 14 | 2,030 | puzzle 9 again, turned and relabelled | none new | 2,156 | |
+| 15 | 1,900 | with Auto candidates | 1,800* | | 4 of 5 |
+| 16 | 1,730 | puzzle 4 again, now without a hint | 1,250* as before | | 4 of 5 |
+| 17 | 1,900 | two Checks, then left | none | | |
+| 18 | 1,900 | puzzle 17 again, started over and finished alone | 1,880* | | 1,584 |
+| 19 | 2,600 | alone, typed in by the player | none | | |
+| 20 | 2,380 | a hint on one of its three hard steps | 2,240* | | 1,794 |
+| 21 | 2,350 | a hard step named, not shown, asked twice on the same board | 2,230* | | 1,990 |
+| 22 | 1,950 | a hint for every digit | 0, never among the five | | 1,990 |
+| 23 | | the player removes puzzle 11 | | 1,976 | 1,990 |
 
 The puzzles with hints have these parts. Number 4 is real. The others are made up.
 
@@ -209,9 +232,9 @@ The puzzles with hints have these parts. Number 4 is real. The others are made u
 
 ### This year, and your usual time
 
-**This year** is the same rule, counting only this calendar year. It appears from your second year, beside your rating. A lifetime best goes quiet: in simulation 19 of every 100 games raise it in games 11 to 50, 4 in games 51 to 200, one or two in games 201 to 500, and fewer than one after that.
+**This year** is the same rule for each list, counting only this calendar year. It appears from your second year, beside your rating. A lifetime best goes quiet: in simulation 19 of every 100 games raise it in games 11 to 50, 4 in games 51 to 200, one or two in games 201 to 500, and fewer than one after that.
 
-**Your usual time** is Astra's idea. One line for each of HoDoKu's levels, from your last 20 solves there without hints. Sort the times, drop a quarter of them from each end, rounded down, and show the shortest and longest of the rest to the nearest minute. Show it from 8 solves. Solves with Auto candidates have a line of their own. A puzzle you started over or had solved before is left out.
+**Your usual time** is Astra's idea. One line for each of HoDoKu's levels, from your last 20 solves there without hints. Sort the times, drop a quarter of them from each end, rounded down, and show the shortest and longest of the rest to the nearest minute. Show it from 8 solves. Solves with Auto candidates have a line of their own, for each level. A puzzle you started over or had solved before is left out.
 
 Example: 31, 18, 22, 25, 19, 24, 45, 17, 21, 23, 20, 28, 16, 22, 26, 19, 24, 33, 20 and 21 minutes give "20 to 25 minutes".
 
@@ -223,7 +246,7 @@ The minutes never become points, and the app never calls a change progress. In s
 
 **How the simulated players work.** There are five kinds, from "easy only" to expert. Each player has a level they can reach. The further a puzzle lies above it, the smaller the chance of solving it alone. Each puzzle can also be easier or harder for a player than its number says, typically by up to 180 points. How often they ask for help is made up. So these figures take our rating to be right apart from random error. They can compare rules. They can't show that a rule is good.
 
-**Is weighing help a good idea?** The owner asked, and I looked for a reason to say no. There is one:
+**Is weighing help a good idea?** The owner asked, and I looked for a reason to say no. There is one, and it is why there are two lists. These figures are for one number with both kinds of solve in it:
 
 | Simulated players, 200 games | A hint ends it | **One share per hint** |
 |---|---|---|
@@ -232,7 +255,7 @@ The minutes never become points, and the app never calls a change progress. In s
 | Someone who can do 300 points less, but asks, passes a stronger player who never asks | 6% | 43% |
 | How well the number orders players by what they can do alone, when some never ask and some ask often (1 is perfect) | 0.86 | 0.79 |
 
-So weighing help is kinder and gives a reason to finish, but it says less about who is stronger. **For a personal record that is the right trade. For a ranking it would be the wrong one, and no ranking or prize may ever rest on this number.** Astra wanted the first help to end it. Question 5 in [the review](sudokui-rating-review.md) asks whether these figures change that.
+So weighing help is kinder and gives a reason to finish, but it says less about who is stronger. Astra wanted the first help to end it, and I wanted one weighed number. Two lists give both: the list without help keeps its meaning, and help still counts for something in the other. **No ranking or prize may ever rest on either number.**
 
 What else was tried:
 
@@ -261,30 +284,43 @@ Ten is steadier. Five gives the first number in half the time and fits on one li
 - **How you solved it.** Guessing counts, and the app can't see it. A computer player that knows only the simple methods needs about four guesses for a puzzle rated 2,600 to 2,790.
 - **Exactly what a hint was worth.** A player who needs help with every hard step gets the rating of the rest, exactly, on 98.6% of 904 puzzles. One who can do triples and short chains, and asks only for the longer ones, usually gets about 245 points too little.
 - **What you had already found.** If you keep only partial notes, the app can't see what you have crossed out, and a hint may name a step you have done. It still counts. On 152 puzzles a player who had done the first hard step alone was typically named three old steps first, which costs 190 points.
-- **Anything proven on real players.** Every player figure here is simulated. Astra would keep a combined number in Developer mode until real players have tested it. I propose to show it, last in the order of work, because it only counts what a player has done.
+- **Anything proven on real players.** Every player figure here is simulated. Astra suggests a small study of its own on how far a hint reveals the rest of a puzzle, before the prices are called more than judgements.
 
 ### Keeping it, and moving it to another device
 
-The list is saved in the history file (section 5). If a puzzle is in both files, the better line counts. An example: a phone shows 1,530 and a laptop 1,586. One puzzle, rated 1,730, was solved on both: with a hint on the phone (1,250), with Auto candidates on the laptop (1,630). Together they show 1,736, whichever file comes first, and still 1,736 if one is brought in twice.
+The lists are saved in the history file (section 5), with one block for each device. If a puzzle is in both, the better line in each list counts.
 
-**Joining gives the same answer in any order.** A file drops a line for only two reasons: a better line for the same puzzle, or 50 better lines for other puzzles. Those better lines are in the file, so they come along, and the dropped line could never have come back. 8.4 million pairs of small files showed no difference either. When a file is brought in, a line is refused if its puzzle isn't 81 characters, its day isn't a date or empty, its counts aren't whole numbers from 0 up, or its m is above 1.
+**The lists have their own switch.** It is off until you press Start, and only games you begin after that count. Turning it off deletes the lists, and bringing in an old copy must not switch it on again. They always use sudokUI's scale and say so, whichever number the header shows. Your usual time belongs to the same switch.
 
-**Your rating has its own switch.** It is off until you press Start, and only games you begin after that count. Turning it off deletes its lists. It always uses sudokUI's scale and says so, whichever number the header shows. Your usual time belongs to the same switch. There is one exception: at the start the app can offer to count S puzzles and dailies it has noted as solved without help. A few of those may have had a hint before a restart (section 6).
+**What the app must change first**
 
-**What the app must change:** Restart clears the help today, and "everything in this box counts as help" is no longer true.
+| Today | Needed |
+|---|---|
+| Restart clears the help of any puzzle that isn't a daily or a door | The help stays, and so does the mark that the solution was shown |
+| Nothing says where a puzzle came from: New game, a link, typed, pasted or scanned | A note on the game, kept through Restart |
+| Check shows the wrong cells, and can go on to the right digit | Asking before the right digit is shown |
+| Scan names steps on hover with a mouse, on focus with a keyboard, and only on a tap with a finger | The same act shows the name, and costs the same, for everyone |
+| "Everything in this box counts as help" | What each thing in the box costs |
 
 ## 4. New game keeps the puzzle you are in
 
-Today New game, Surprise me, the S puzzles, Aim for a rating and Practice throw the current game away without a word. The app already has one place for a game set aside. Links, imports and the daily use it.
+**In the app.** New game, Surprise me, the S puzzles, Aim for a rating, Practice and the examples in Learn used to throw the current game away without a word. The app already had one place for a game set aside, for links, imports and the daily. Now every way to start a game uses it.
 
-1. Every way to start a game sets the current one aside.
-2. If a game already waits there, the one with more playing time stays. If the other has more than five minutes on the clock, the app asks which one to keep. (Five minutes is a guess.)
-
-The time rule matters. Today the app keeps the game with the most filled cells, and one tap on "Fill once" counts as about 50. In a test, a 45 minute game lost to a 20 second one.
+If a game already waits there, and both hold real work, the app asks which one to keep. Real work is a minute on the clock or five digits of your own. An untouched game is never asked about. The old rule kept the game with the most filled cells, so one tap on "Fill once" could push out a 45 minute game. The details are in [new-game.md](new-game.md).
 
 ## 5. A copy of your history
 
-Settings gets *Save a copy*, *Copy as text* and *Bring in a copy*. No account. We never hold the file.
+**Not built.** Settings would get *Save a copy*, *Copy as text* and *Bring in a copy*. No account. We never hold the file.
+
+**Why it has to wait.** The design below has a hole that Astra found. A phone is backed up and the copy is restored on a new phone. Both now write as the same device. Play one puzzle on each, starting from 40, and "the newest block wins" gives 41 where 42 is right. These rules close it, and they come before any code:
+
+1. **A restored copy gets a new name at once.** The old block stays as a common base that nobody writes to again.
+2. **Every block says which earlier version it grew from.** If two blocks grew from the same one, neither may replace the other. The app shows that there are two, and asks.
+3. **Separate lists** for each kind of record, each year and each version of the rating. An old version is frozen, not converted.
+4. **Everything read is checked:** real dates, whole numbers, legal puzzles with one solution, and their fixed form worked out again on the device.
+5. **One write replaces everything, or nothing changes.**
+
+The rest of this section is the design as it stood before that.
 
 | In the file | Never in the file |
 |---|---|
@@ -292,7 +328,7 @@ Settings gets *Save a copy*, *Copy as text* and *Bring in a copy*. No account. W
 | Technique counts. Finished practice rounds too, once the app counts them. It doesn't today | Anything waiting to be sent |
 | Results on the S puzzles | Consent, privacy choices and other settings |
 | Which days the daily was solved, and which Advent doors. Dates only, no times | The game on the board, or the one set aside |
-| Later: the personal rating's list | Names, e-mail, time of day, moves |
+| Later: the two lists of best five | Names, e-mail, time of day, moves |
 | The version, and the day the copy was made | |
 
 **How bringing in works.** Each device's history is one block in the file, under a random name that is never sent. A block that you bring in is kept beside your own history and never mixed into it. What you see is worked out from all the blocks: counts are added, the best time wins, days are joined.
@@ -325,17 +361,17 @@ When online, the app reports by default that a game was started and finished, wi
 
 The rating sends nothing new. A study that promises to send nothing must run on paper, or in a build of its own.
 
-**One thing to change, whatever happens with the rating:** a daily solved with a hint, then restarted and solved again, can be sent as a time without help. The app does this on purpose today. Its win screen suggests the restart, and the privacy page describes it. So both texts must change with it, in all five languages.
+**What has changed:** a daily solved with a hint, then started over and solved again, could be sent as a time without help. The app did this on purpose, and its win screen suggested it. Now a daily or an Advent door keeps its help on that device. The win screen and the privacy page say so in all five languages.
 
-## 7. Order of work, after the owner's go
+## 7. What comes next
 
-| Step | What | Useful without the rating? |
+| Step | What | Waits for |
 |---|---|---|
-| 1 | New game keeps your puzzle. A restarted daily keeps its help. The privacy page says what happens when the counts are turned on again | Yes |
-| 2 | Save and bring in a copy. The privacy page must describe the file first, because it says today that your solves leave the device only in the ways it describes | Yes |
-| 3 | The engine as a package of its own, with the definition, tests and a Python version | Yes, for others |
-| 4 | The setting, the eight statuses and the info box | |
-| 5 | Sudoku Explainer's rating as a module of its own, for the info box. It already works in a lab copy. Before it goes in, someone must check what its licence, the LGPL, asks of us | |
-| 6 | The personal rating, with the count of help | |
+| Done | New game keeps your puzzle. A daily keeps its help. The engine, with a Python version. The setting and the card | |
+| 1 | "Harder than 38% of our puzzles" | The fixed set of 2,500 puzzles |
+| 2 | Sudoku Explainer's rating in the card | The licence check, and the owner's word on naming it |
+| 3 | The bookkeeping of help: the table at the end of section 3 | |
+| 4 | Your best five, first as an option for those who want to try it | Step 3 |
+| 5 | A copy of your history | The five rules in section 5, worked out in full. The privacy page must describe the file first |
 
 HoDoKu stays the default until the owner is happy, and the gate in [sudokui-rating-next.md](sudokui-rating-next.md) is passed.

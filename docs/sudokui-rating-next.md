@@ -1,6 +1,6 @@
 # The sudokUI rating: how we find out whether it is right
 
-Version 2 of the design, 24 December 2026. A proposal: nobody has been asked anything yet. The overview is [sudokui-rating.md](sudokui-rating.md).
+24 December 2026. Nobody has been asked anything yet. Sections 2 to 4 follow what Astra and I agreed in the last review. The exact protocol is still to be written and locked. The overview is [sudokui-rating.md](sudokui-rating.md).
 
 The tests so far use old times from two websites, and both helped to build the rating. What is missing is new people on new puzzles, and people who give up. There are three steps: ask for results that already exist, run a small pilot on paper, then one benchmark that decides.
 
@@ -38,20 +38,21 @@ It has four limits. "Not sent" can mean out of time, skipped or stuck. The playe
 
 ## 2. The pilot, on paper
 
-Astra built a complete trial: ten people, twenty puzzles, ten printed booklets, a summary program and a private answer key. We checked it. All twenty puzzles have one solution, and all 100 printed grids match the key. Our rating, HoDoKu's and Sudoku Explainer's agree with our lab on every puzzle. We could not check pencilmark's. **We suggest running it in a changed form.** The table shows it.
+Astra built a complete trial: ten people, twenty puzzles, ten printed booklets, a summary program and a private answer key. We checked it. All twenty puzzles have one solution, and all 100 printed grids match the key. Our rating, HoDoKu's and Sudoku Explainer's agree with our lab on every puzzle. We could not check pencilmark's. **It will be run in a changed form.** The table shows it. The puzzles must be new, and somebody who takes no part has to hold the key: the owner wants to be one of the ten players.
 
 | | The plan |
 |---|---|
 | People | Ten strong solvers, ten puzzles each. The app isn't involved and sends nothing |
 | Puzzles | Ones that none of the ten people has seen, and one easy warm-up that doesn't count |
 | Pairs | 25 pairs, two people on each. The same person solves both puzzles of a pair, several puzzles apart |
+| What makes the pilot a success | At least 32 of the 40 answers on the 20 pairs can be used, they cover at least 16 of those pairs, and at least 8 of the 10 answers on the five control pairs can be used |
 | Which pairs | 20 where our rating and HoDoKu's score clearly disagree about which is harder. Five where all agree and the gap is large, to check that the method works |
 | Time limit | 30 minutes for each puzzle: 5 hours at most, 3 to 4 expected. Astra's trial had 45. In simulation the shorter limit costs one or two points of accuracy |
 | Written down | Solved, time ran out, used help, chose to stop, recognised the puzzle, or never started. The time. How hard it felt, from 1 to 5. If they wish, one letter for what took the most effort |
-| A wrong solution | Counts as not solved. Mistakes are part of what makes a puzzle hard |
+| A wrong solution | A time sheet can't show whether a grid is right, so someone checks the finished grids. A wrong one counts as not solved. Mistakes are part of what makes a puzzle hard |
 | Not on the sheet | Names, moves, notes, date or time of day. Names stand only on a separate list with the codes, which is deleted on a set date |
 
-**One rule decides each pair, and it is fixed before anyone starts.** The harder puzzle is the one that took the person longer. A puzzle they didn't finish counts as longer than one they did. Not finished means that time ran out, that they used help or chose to stop, or that the solution was wrong. If a puzzle was recognised or never started, its pair is left out for that person. Equal times or equal marks count half to each side. If they finished neither, the mark from 1 to 5 decides.
+**One rule decides each pair, and it is fixed before anyone starts.** The harder puzzle is the one that took the person longer. A puzzle they didn't finish counts as longer than one they did. Not finished means that time ran out, that they used help or chose to stop, or that the solution was wrong. If a puzzle was recognised or never started, its pair is left out for that person. Equal times or equal marks count half to each side. If they finished neither, the pair counts half to each side. The mark from 1 to 5 is reported beside it, but doesn't decide.
 
 The rule matters more than the number of people. With five people on a pair and a limit of 45 minutes, as in Astra's trial, this is how often the verdict would be right. With 30 minutes the first row rises to 53%, 62% and 70%, and the last row is 71%, 78% and 84%:
 
@@ -61,7 +62,7 @@ The rule matters more than the number of people. With five people on a pair and 
 | Who took longer, unfinished counts as longer | 70% | 77% | 83% |
 | The same, and the 1 to 5 mark when neither was finished | 72% | 79% | 85% |
 
-**What the pilot can't do.** It can't say which rating is best. If the UK result holds, the 20 pairs would point our way in 77%, 91% or 98% of cases, but they would be proof in only 6%, 20% or 44%. Its job is to show whether the method works, how many finish, and how large the real test must be. If fewer than 60 of the 100 results can be used, the method is changed before anything larger starts.
+**What the pilot can't do.** It can't say which rating is best. If the UK result holds, the 20 pairs would point our way in 77%, 91% or 98% of cases, but they would be proof in only 6%, 20% or 44%. Its job is to show whether the method works, how many finish, and how large the real test must be. If it falls short of the line in the table above, the method is changed before anything larger starts.
 
 **The notice each solver gets first**
 
@@ -96,7 +97,7 @@ If hard puzzles differ only a little, even 150 pairs may not be enough. The test
 3. The time among those who solved both.
 4. Why people stopped, and how hard it felt.
 
-**The size to plan for:** 100 pairs against HoDoKu and 50 against pencilmark, two people on each. That is 600 attempts, or 60 people with ten puzzles each. If 60 strong solvers can't be found, the test against HoDoKu comes first, with 40. Condition 2 in section 4 then has to wait, and HoDoKu stays the default until it is met.
+**The size to plan for:** 100 pairs against HoDoKu and 150 against pencilmark, two people on each. That is 1,000 attempts, or 100 people with ten puzzles each. The pilot settles the final size. If so many strong solvers can't be found, the test against HoDoKu comes first, with 40 people. Condition 2 in section 4 then has to wait, and HoDoKu stays the default until it is met.
 
 **One rival is left out on purpose.** The strongest we know is a research model fitted to the same UK times. Our lead over it on hard puzzles is 0.04, on a scale where 1 is a perfect order. Even 16,000 solves would show a lead that small in only 43%, 64% or 81% of cases. So we will not claim to beat it.
 
@@ -104,19 +105,31 @@ If hard puzzles differ only a little, even 150 pairs may not be enough. The test
 
 ## 4. When our rating may become the default
 
-HoDoKu stays the default until all five are met:
+HoDoKu stays the default until all seven are met:
 
 1. **It beats HoDoKu.** On pairs where the two clearly disagree, people side with ours more than half the time, and the whole 95% interval is above 50%.
-2. **It is not clearly behind the best public rival.** Against a named version of pencilmark, the interval stays above 45%. With 50 pairs the interval reaches about 10 points to each side, so about 55% of the answers must side with us. A rating exactly as good as pencilmark would pass only 13 times in 100. Passing doesn't allow the words "better than pencilmark". For those, the interval must be above 50%.
-3. **It doesn't mislead about finishing.** If the puzzles it calls harder are finished more often than their partners, and the whole 95% interval says so, it fails.
-4. **The data are public.** Puzzles, coded results and the analysis can be downloaded. Everyone in the benchmark agrees to this before they start.
-5. **The owner says yes.**
+2. **It is not clearly behind the best public rival.** Against a named version of pencilmark, the interval stays above 45%. That allows us to be a little behind: the limit accepts a true share close to 45%. So passing doesn't allow the words "better than pencilmark". For those, the interval must be above 50%.
+3. **It is not worse on ordinary puzzles.** A fair sample of Easy to Hard puzzles goes into the benchmark too. The limit is still to be set, and Astra suggests 2 percentage points.
+4. **It doesn't mislead about finishing.** The share who finish the puzzles it calls harder may not be clearly higher than the share who finish their partners: the upper end of the 95% interval stays below 5 points.
+5. **Somebody else gets the same answer,** with new puzzles and new solvers.
+6. **The data are public.** Puzzles, coded results and the analysis can be downloaded. Everyone in the benchmark agrees to this before they start.
+7. **The owner says yes.**
 
-If it fails, HoDoKu stays, our rating remains a choice in Settings, and the result is published all the same.
+If it fails, or if nothing can be concluded, HoDoKu stays, our rating remains a choice in Settings, and the result is published all the same.
 
-Astra's gate asked for more: chances of finishing that have been tested, no loss on easy puzzles, and the same result from a second source. The app shows no chance of finishing, so the first isn't needed. Nothing here tests easy puzzles or repeats the result. If someone repeats it later and gets another answer, the owner decides again.
+**How likely we are to pass condition 2** with about 150 pairs, two people on each (Astra's calculation):
 
-**Locked and published before the first solver starts:** the version of our rating and of each rival, with settings. A fingerprint of the puzzle list, and the list itself afterwards. How pairs are chosen and dealt out. The verdict rule, the time limit and what is left out. The number of attempts, the closing date and the program that counts. The five conditions above. The results are opened once. Puzzles and people are both redrawn for the interval, because the same people meet several pairs.
+| If people really side with us in | We pass |
+|---|---|
+| 50% of the answers: exactly as good as pencilmark | 34 times in 100 |
+| 55% | 88 |
+| 60% | 99.7 |
+
+A rating exactly as good as pencilmark would need about 500 pairs to pass 82 times in 100. That is the price of a strict limit, and we would rather pay it than loosen it.
+
+**Still to be settled before the lock:** how the interval is worked out when the same people meet several pairs, and the chance of meeting all the conditions at once.
+
+**Locked and published before the first solver starts:** the version of our rating and of each rival, with settings. A fingerprint of the puzzle list, and the list itself afterwards. How pairs are chosen and dealt out. The verdict rule, the time limit and what is left out. The number of attempts, the closing date and the program that counts. The seven conditions above. The results are opened once. Puzzles and people are both redrawn for the interval, because the same people meet several pairs.
 
 | When | What |
 |---|---|
@@ -158,9 +171,9 @@ Until then, the app shows the rating alone. The name of the hardest step is hidd
 | The pilot and the benchmark | The most by far | The app sends nothing. People take part because they said yes |
 | Results that already exist | Perhaps thousands of solves | Needs permission. Costs a few letters |
 | Daily times that players choose to send | Everyone gets the same puzzle and the calendar picks it, so nobody chooses an easy one | Only people who finished, and only one to two a day in November. A full year at that rate has a 17% to 54% chance of showing our lead over HoDoKu |
-| Games begun and finished at each level | Whether our players leave at the same step as the Chinese ones | These counts exist today and are kept for three months. Keeping or publishing more needs a change to the privacy page first |
+| Games begun and finished at each level | At which levels games are left. They can't show which step somebody gave up on | These counts exist today and are kept for three months. Keeping or publishing more needs a change to the privacy page first |
 
-Two things come before the daily times are used this way. The app must stop sending a daily as solved without help when it was restarted after a hint. And the privacy page must say that the times are also used to check the rating.
+One thing comes before the daily times are used this way: the privacy page must say that the times are also used to check the rating.
 
 **No study switch in the app in 2027.** Version 1 proposed one, off by default. On 17 December the project noted about 50 finished games a day. If 3 in 10 are hard puzzles and 1 in 10 players says yes, a switch would bring roughly 550 useful games a year. Both shares are guesses, and December has the Advent calendar. That is more than the 400 games that forty invited solvers can give us in one summer. But the solvers' puzzles are chosen to settle the question, everyone who gives up is counted, and the app doesn't have to ask anybody for anything. So I would still start with them, and look at a switch again after the benchmark. Times for puzzles that players picked themselves are not used as evidence either: strong players choose hard puzzles, and that hides how hard the puzzles are.
 

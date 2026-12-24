@@ -1,8 +1,8 @@
-# The sudokUI rating: design, version 2
+# The sudokUI rating
 
-24 December 2026. Status: **a proposal under review. Nothing in the app has changed.** HoDoKu's rating stays the default in the app until the owner decides otherwise.
+24 December 2026. Status: **version 1.0 is frozen and built. In the app it is a preview that a player can choose in Settings.** HoDoKu's rating is the default until the owner decides otherwise.
 
-Version 1 was reviewed by Astra, an AI from another company, which rebuilt the tests with its own code. This version answers that review. "I" is Claude, an AI, writing for the owner of the free app sudokUI. No human expert has checked this yet. It covers classic 9x9 sudoku only.
+The design was made in three rounds with Astra, an AI from another company, which rebuilt the tests with its own code. Then the owner asked for it to be built. "I" is Claude, an AI, writing for the owner of the free app sudokUI. No human expert has checked this yet. It covers classic 9x9 sudoku only.
 
 | Document | What it holds |
 |---|---|
@@ -11,7 +11,8 @@ Version 1 was reviewed by Astra, an AI from another company, which rebuilt the t
 | [sudokui-rating-evidence.md](sudokui-rating-evidence.md) | Every test, what failed, and what was dropped |
 | [sudokui-rating-app.md](sudokui-rating-app.md) | The setting, the info box, the personal rating, help, and saving your history |
 | [sudokui-rating-next.md](sudokui-rating-next.md) | How we find out whether it is right, and when it may become the default |
-| [sudokui-rating-review.md](sudokui-rating-review.md) | The talk between Astra and me, point by point: agreed, changed, still open |
+| [sudokui-rating-review.md](sudokui-rating-review.md) | What Astra and I agreed on, what was built, and what Astra is asked to check |
+| [src/sudokuiRating](../src/sudokuiRating/README.md) | The engine itself, with a Python version, for anyone who wants to use it |
 
 ## 1. The answer in short
 
@@ -29,7 +30,7 @@ Version 1 was reviewed by Astra, an AI from another company, which rebuilt the t
 | Sudoku Explainer's rating | 65% | 54% |
 | HoDoKu's score | 64% | 65% |
 
-A coin gets 50%. Ties in the times mean that nobody can get above 94% and 96%. **The second row is the one to look at.** The rating was built partly on puzzles from this same site, so it could have a home advantage. In that row its three fitted numbers come from the other site alone, and it still leads. Over all grades its lead over pencilmark is then about 2 points, which is likely but not certain. The form of the recipe was chosen with puzzles from both sites in view, and no test here can take that away.
+A coin gets 50%. Ties in the times mean that nobody can get above 94% and 96%. **The second row is the one to look at.** The rating was built partly on puzzles from this same site, so it could have a home advantage. In that row its three fitted numbers come from the other site alone, and it still leads. Over all grades its lead over pencilmark is then 2.3 points [0.5, 4.1], by Astra's count. The form of the recipe was chosen with puzzles from both sites in view, and no test here can take that away.
 
 **Read that with care.**
 
@@ -98,18 +99,18 @@ People have been timed on 6,609 of the puzzles we rated. Those puzzles stop some
 | A trial: suppose one mark is true and see if that breaks the grid | 7 | 1 | 2,980 |
 | A trial within a trial | 0 | 0 | none |
 
-> **A rating is an estimate if the recipe used a trial or anything deeper, or if the rating is 2,800 or more.**
+> **A rating is an estimate if the recipe used a trial or anything deeper, or if the rating is 2,700 or more.**
 
-Version 1 only warned above 3,000, and Astra found the hole. `.4.1.5...87.3.....2.1...4...82.....45...3...69.....28...9...1.8.....4.39...6.9.4.` gets a calm 1,990, but it needs a trial, and Sudoku Explainer calls it 8.3. The new rule catches it. The rule uses only what our own recipe already knows. As a check we took 565 puzzles that Sudoku Explainer rates above 7.5, and it marks every one. The limit of 2,800 is a choice: a puzzle from 2,700 to 2,790 is not marked unless it needs a trial, though only five timed puzzles stand there.
+Version 1 only warned above 3,000, and Astra found the hole. `.4.1.5...87.3.....2.1...4...82.....45...3...69.....28...9...1.8.....4.39...6.9.4.` gets a calm 1,990, but it needs a trial, and Sudoku Explainer calls it 8.3. The new rule catches it. The rule uses only what our own recipe already knows. As a check we took 565 puzzles that Sudoku Explainer rates above 7.5, and it marks every one. The limit was 2,800 at first. Only five timed puzzles stand from 2,700 to 2,790, so Astra asked for 2,700, and that is the rule now.
 
 | | Header | Info box |
 |---|---|---|
 | Ordinary puzzle | 1,730 | 1,730 |
-| Estimate below 3,000 | ~1,990 | about 1,990, Estimate |
-| 3,000 or more | 3,000+ | 3,000+, Estimate: 3,900 |
+| Estimate below 3,000 | ~1,990 | about 1,990, with the words "Experimental score" |
+| 3,000 or more | 3,000+ | 3,000+. The experimental score, such as 3,900, when you ask for it |
 | The recipe can't finish it | no number | Beyond this rating |
 
-Most players will seldom see an estimate: 0 of 451 dailies, 8 of 250 S puzzles and 1.8% of generated Unfair puzzles. Someone who plays generated Extreme puzzles will see it often, on 22% of them.
+With that limit most players will still seldom see an estimate: 2 of 451 dailies, 8 of 250 S puzzles and 2.8% of generated Unfair puzzles. Someone who plays generated Extreme puzzles will see it often, on 27% of them.
 
 **The scale still runs to 4,000 and beyond,** one tap away. The header stops at "3,000+" because that is the part we can stand behind. The price of a trial within a trial was set by hand, and no timed puzzle uses it. We tried four values for it on 18 monsters. All stayed above 3,000 every time, but a third of the pairs changed order. AI Escargot beats Golden Nugget at one value and loses at the other three. So the number says "monster". It doesn't rank the monsters.
 
@@ -117,34 +118,27 @@ Most players will seldom see an estimate: 0 of 451 dailies, 8 of 250 S puzzles a
 
 ## 5. In the app
 
-The full design is in [sudokui-rating-app.md](sudokui-rating-app.md). In short:
+[sudokui-rating-app.md](sudokui-rating-app.md) says exactly what is there. In short:
 
-- **A setting picks the number.** HoDoKu's score, or the sudokUI rating. HoDoKu is the default. Level names, S puzzles, records, streaks and links stay as they are, whatever you choose.
-- **The info box shows several ratings side by side:** sudokUI, HoDoKu and Sudoku Explainer. They answer different questions, so none of them is hidden behind another. The hardest step by name is there too, but hidden until you ask, because during a game it counts as help. A line the owner has asked for before is there as well: "Harder than 38% of our puzzles".
-- **Eight answers, one of them a number.** A grid with a mistake, a grid with several solutions and a puzzle beyond the recipe each get their own words.
-- **Your history can be saved to a file and brought back.** No account, and we never hold the file.
-- **New game stops throwing away the puzzle you are in.** Of all the ways we found to help people finish, this is the simplest, and it is useful without any rating.
-
-## 6. Your rating
-
-**You get credit for the part of a puzzle you did yourself. Your rating is the average credit of your five best puzzles.** No clock, no account, and a new puzzle can never lower it. It is off until you turn it on.
-
-| Help | What it takes from the puzzle |
+| In the app now | Not built yet |
 |---|---|
-| Highlights, colours, your own marks, undo, Learn | Nothing |
-| Check | 10 points |
-| A hint that gives a digit | About 10 to 15 points |
-| A hint on a step | One share of the simple steps, or of the hard steps. Its name alone takes half a share |
-| Automatic pencil marks | 100 points, once |
-| The full solution | The puzzle doesn't count |
+| **A setting picks the number:** HoDoKu's, or the sudokUI rating as a preview. Levels, S puzzles, records, streaks, links and pictures stay HoDoKu's | Sudoku Explainer's rating beside them |
+| **A card with both ratings,** what the work is made of, and what the number doesn't tell | "Harder than 38% of our puzzles", and the hardest step by name |
+| **New game keeps the puzzle you are in.** If two games both hold real work, the app asks | Your history as a file you can save and bring back |
+| **A daily keeps its help.** Starting it over no longer turns it into a solve without help | Your best five puzzles |
 
-One share is one round's part. If a puzzle has three hard rounds, a hint on a hard step takes a third of its hard work. The puzzle in section 2 has only one, so a hint there leaves 1,250 of its 1,730 points. Finishing still pays.
+The two on the last lines still have open questions, and neither is needed for the preview.
 
-**Weighing help was the owner's idea, and I tested whether it was a good one.** In simulation a finished game with a hint raises the number in 23 of 100 cases in games 11 to 50, and in 6 of 100 in games 51 to 200. With a yes-or-no rule it never does. The price is that the number says less about who is stronger: someone who can do 300 points less, but asks, passes a stronger player who never asks 43% of the time instead of 6%. For a personal record that is the right trade. For a ranking it would be wrong, so no ranking may ever rest on it.
+## 6. Your best five
 
-**Stopping every cheater** isn't worth a year's work. Solving a puzzle, starting over and typing it in fast gains nothing, because there is no clock and the help stays with the puzzle. Someone who solves it elsewhere fools only themselves.
+Not built yet. The owner decided on two lists, kept apart:
 
-Beside the number stands *your usual time*: the middle half of your last 20 solves at a level, in plain minutes.
+- **Best five without help.** Your five hardest puzzles, solved with no help at all.
+- **Best five with help.** Here you get credit for the part you did yourself. A hint takes one share of its own kind of step, a Check takes 10 points, and automatic pencil marks take 100.
+
+No clock, no account, and a new puzzle can never lower either list. It is off until you turn it on.
+
+**Why two lists, and not one number.** Weighing help was the owner's idea, and I tested whether it was a good one. In simulation it is kinder: a finished game with a hint still counts for something. But mixed into one number, someone who can do 300 points less, and asks, passes a stronger player who never asks 43% of the time instead of 6%. Kept apart, each list means one thing. No ranking may ever rest on either.
 
 All of this rests on simulated players. Nobody real has been rated yet.
 
@@ -158,22 +152,21 @@ Nobody should call this the best sudoku rating in the world yet, and we don't. O
 
 **Three rivals wait there:** HoDoKu, pencilmark, and a challenger built from part of what Astra asked for. It takes one find at a time, as people do. In December it didn't beat our engine, but on puzzles that need only simple eliminations it did better, in a split made after seeing the result ([the evidence](sudokui-rating-evidence.md), section 7).
 
-**Our rating may become the default only when five things are true.** Where the two clearly disagree, people side with it and not with HoDoKu. It is not clearly behind pencilmark. The puzzles it calls harder are not finished more often. The data are public. And the owner says yes.
+**Our rating may become the default only when seven things are true.** Where the two clearly disagree, people side with it and not with HoDoKu. It is not clearly behind pencilmark. It is not worse on ordinary puzzles. The puzzles it calls harder are not finished clearly more often. Somebody else repeats the test and gets the same answer. The data are public. And the owner says yes.
 
 If the benchmark goes against us, HoDoKu stays the default, and the result is published all the same.
 
-## 8. Decisions for the owner
+## 8. Decisions
 
-Nothing is built before Astra and I agree on the open questions in [the review](sudokui-rating-review.md) and the owner has said yes.
+Astra has answered every question in [the review](sudokui-rating-review.md), and the owner has said that building can start.
 
-| # | Question | My recommendation | Astra, on version 1 |
+| # | Question | Decided | By |
 |---|---|---|---|
-| 1 | Freeze this recipe as version 1.0? | Yes. No more tuning before new data | Freeze it, and keep 100 random solvers. I replaced them with fixed luck |
-| 2 | Show estimates as "~1,990" and "3,000+"? | Yes, with the exact estimate in the info box | Yes to "3,000+", and a warning at any trial. But the exact number only in developer tools, not in the info box |
-| 3 | The setting changes a number and nothing else? | Yes. HoDoKu stays the default | Yes |
-| 4 | The personal rating as in section 6? | Yes, with graded help | Two lines: your usual time, and your single hardest solve without any help. A combined number only in Developer mode until real players have tested it. I took the first line, propose five solves instead of one for the second, and would let everyone turn it on, not only in Developer mode |
-| 5 | The name "sudokUI rating" from the first day, never "Elo"? | Yes | "sudokUI effort" first, "sudokUI rating" later. Never "Elo" |
-| 6 | The engine under the MIT licence, while the app stays GPL-3? | Yes. A standard spreads when anyone may use it. The HoDoKu port and the Sudoku Explainer module keep their own licences. First a check of who wrote what, and of the rights to constants and test puzzles | Yes, for code we own, after that check |
-| 7 | "New game keeps your puzzle" and the history file first? | Yes. Both are useful even if the rating never becomes the default | Yes to both, but after the engine and the preview |
-| 8 | Write to the people who already have results, and then run the paper pilot? | Yes. The letters are yours to send | Yes to a pilot |
-| 9 | The five conditions before our rating may be the default? | Yes | Keep the conditions strict: data we have permission to use, fitting licences, a public protocol, and a repeat by others. My five leave out the repeat, and also two more of Astra's wishes: tested chances of finishing, and no loss on easy puzzles |
+| 1 | Freeze this recipe as version 1.0? | Yes. No more tuning before there are new data | Astra and I |
+| 2 | How are the hardest puzzles shown? | "3,000+" while you play. The experimental score is in the card, when you ask for it | The owner |
+| 3 | What does the setting change? | One number. HoDoKu stays the default | The owner |
+| 4 | The personal record | Two lists: the best five without help, and the best five with help | The owner |
+| 5 | The name | "sudokUI rating" from the first day, marked as a preview. Never "Elo" | Astra and I |
+| 6 | The engine's licence | **Open.** Both of us would choose MIT, after a check of who wrote what. Until the owner decides, it is GPL-3 like the rest of the repository | The owner |
+| 7 | Write to those who already have results, then run the paper pilot | Yes to both. The letters are the owner's to send | The owner |
+| 8 | When may our rating become the default? | When [the conditions](sudokui-rating-next.md) are met, and the owner says yes | The owner |

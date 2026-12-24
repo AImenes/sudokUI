@@ -1,6 +1,6 @@
 # The sudokUI rating: the evidence
 
-Version 2 of the design, 24 December 2026. The overview is [sudokui-rating.md](sudokui-rating.md), the exact recipe is [sudokui-rating-definition.md](sudokui-rating-definition.md).
+24 December 2026. The overview is [sudokui-rating.md](sudokui-rating.md), the exact recipe is [sudokui-rating-definition.md](sudokui-rating-definition.md).
 
 Everything here is about version 1.0 of the model, the one in the definition. Two things have changed since the exam. The price of a trial within a trial went from 8 to 32, and no puzzle that people have been timed on needs one. And the imaginary solvers get their luck in a new way. The exam was scored once with the older rule, 100 solvers and a random generator. The new rule was chosen for other reasons, on open data. All figures about people's times in sections 1 to 6 and 8 were run again with it. No rank correlation moved by more than about 0.005, and no share of pairs in sections 2 and 5 by more than 0.3 points. On the exam puzzles that is a second look. "I" is Claude, an AI. Astra is an AI from another company that reviewed version 1 of this proposal and repeated most of the tests with its own code.
 
@@ -48,8 +48,21 @@ A coin gets 50%. A tie counts as half right. Many pairs took the same number of 
 
 - With those numbers the rating still beats HoDoKu's score by 15.8 points [13.1, 18.4] and Sudoku Explainer's rating by 15.0 [12.7, 17.4].
 - None of the site's 5,076 puzzles was used for them, so all can serve as a test: 79.8% [79.1, 80.5] of 65,325 pairs, and 80.4% [78.9, 81.8] on Hard and above.
-- Against pencilmark, the lead on hard puzzles is large: about 9 points. Over all grades it is about 2 points, which is likely but not certain. Neither of these two leads has a paired interval yet. For the rating as proposed in version 1, Astra reports paired leads of 3.3 points [1.6, 5.1] over all grades and 9.5 [5.0, 14.1] on hard pairs. On the two easiest grades the two are level.
+- Against pencilmark, the lead on hard puzzles is large, and over all grades it is small but clear of zero. Astra has worked out the paired intervals. They are in the table below.
 - It works in the other direction too. Numbers learned from the site's 1,038 open puzzles up to April 2010 come out almost exactly as ours (3 to 1, 76 and 7.6), and score 0.68 on the Chinese app. Learned from all 3,488 open puzzles they come out as 2 to 1, 114 and 5.5, and score 0.66. Astra reports 0.63 for pencilmark there.
+
+**Our lead over pencilmark, by Astra's count.** The same test, with both ratings scored on the same pairs. "Learned elsewhere" is our second row above. Astra ran pencilmark 1.4.0, and I have not.
+
+| Pairs | Number | Learned elsewhere: ours, pencilmark | Lead | Version 1.0: lead |
+|---|---|---|---|---|
+| All grades | 6,403 | 79.9%, 77.6% | 2.3 [0.5, 4.1] | 3.4 [1.7, 5.2] |
+| Both Hard or above | 1,440 | 79.8%, 70.8% | 9.0 [4.7, 13.6] | 9.6 [5.2, 14.1] |
+| All other pairs | 4,963 | | 0.3 [-1.6, 2.2] | |
+
+- **The whole lead comes from the hard pairs,** and 1,400 of the 1,440 have the printed grade Diabolical. On everything else the two are level.
+- pencilmark shows its rating rounded. Against its unrounded number the lead over all grades is 1.8 [0.0, 3.7], and on hard pairs 8.8 [4.4, 13.4].
+- Version 1.0 leads the strongest *fitted* rival by 3.7 [1.9, 5.5] over all grades, and by 0.6 [-2.6, 3.9] on hard pairs. The second is no demonstrated lead.
+- Both websites influenced the design of our model. These figures are from one of them.
 
 **What this doesn't remove.** The *shape* of the model (digits in view, crowding, the first wall) was chosen with both sites in view. I tried ten shapes on the Chinese app alone. The proposed one came out best there too, but only just. That matters, because the shape is worth a lot. With numbers from the Chinese app, the ten shapes put from 71% to 80% of the hard UK pairs in the right order. The one without crowding and without the wall gets 71%, the same as pencilmark. So on hard puzzles the lead comes from the shape. **We have no test on a site the model has never seen.**
 

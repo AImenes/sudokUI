@@ -1,6 +1,8 @@
 # The sudokUI rating: the exact definition
 
-**Version 1.0, status: candidate.** 24 December 2026. It becomes final when Astra and the owner have agreed, and after that the numbers never change under the same version. The overview is [sudokui-rating.md](sudokui-rating.md).
+**Version 1.0, frozen 24 December 2026.** Astra and I have agreed on it. The numbers never change under this version. A change to the recipe gets a new version number. The overview is [sudokui-rating.md](sudokui-rating.md).
+
+**Programs.** [src/sudokuiRating](../src/sudokuiRating/README.md) in TypeScript, which is what the app runs, and one in plain Python beside it. `tests/fixtures/sudokui-rating-1.0.json` holds every figure for 104 puzzles, for anyone who writes a third.
 
 This is enough to rebuild the rating in any language. Everything is whole-number arithmetic until the last line, so any language gives the same answer if its whole numbers are exact up to 2^53. `floor` rounds down.
 
@@ -118,7 +120,7 @@ At the first round on rung 1 or higher, add **floor(7500 x C)** milliseconds, on
 - total = digits + rounds + wall, in milliseconds.
 - work = floor((total + 500) / 1000), in seconds.
 - **rating = 500 x log2(1 + work / 100), rounded to the nearest 10.** Ordinary double precision is enough, and an exact half can't occur.
-- **estimate** is true if the highest rung used is 3 or 4, or if the rounded rating is 2,800 or more. Almost nobody has been timed on such puzzles.
+- **estimate** is true if the highest rung used is 3 or 4, or if the rounded rating is 2,700 or more. Few people have been timed on such puzzles.
 - For programs that want a word, the level comes from the rounded rating: Easy under 1,200, Medium under 1,600, Hard under 2,000, Unfair under 2,400, Extreme from 2,400. sudokUI itself keeps HoDoKu's levels.
 - Show 3,000 or more as "3,000+". The exact number may be shown beside it when it is marked as an estimate.
 
@@ -133,13 +135,13 @@ At the first round on rung 1 or higher, add **floor(7500 x C)** milliseconds, on
 | Factors 1, 1, 2, 4, 32 | | **judgement**. The 282 UK puzzles with longer chains would rather have about 1 than 2 [0.35, 1.55], but in time that is only about 1%. The 7 UK puzzles that need a trial would rather have about 9 than 4 [3.7, 16], so 4 is still possible. No timed puzzle needs a trial within a trial |
 | Chains of up to 3 links count as short | 3 | convention; the score barely moves if it is changed |
 | 101 solvers, fixed luck | | convention. 101 is a prime number, and 100 can't be divided by 3. That is why the cubes give every remainder once, and every cell meets every number of the table once. The typical error is 3 points, as with 400 random solvers |
-| 500 and 100 in the last line | | chosen so that ordinary puzzles land between 800 and 2,800 |
+| 500 and 100 in the last line | | chosen so that most puzzles land between 800 and 2,800 |
 
 The row on the factors uses all 5,076 UK puzzles, the exam puzzles among them, as a second look. The other fits and intervals use 5,021 puzzles together: the 3,488 UK puzzles that were not set aside for the exam, and the 1,533 Chinese ones. Fitted on one site alone, the numbers move further ([the evidence](sudokui-rating-evidence.md), section 2). I chose neat values inside the intervals. With the older random luck, the score in section 6 of the evidence was the same with the exact fitted numbers (0.776, cross-validated) as with these (0.778).
 
 ## 10. The promise, and why it holds
 
-**If a puzzle can be solved by placing digits only, one more correct given never raises its rating.** Neither do ten more. There is one rare exception, named below.
+**Take a puzzle that needs only digits, and add correct givens, but not all of them. The rating cannot rise, as long as the fixed form of section 2 still lays the old givens inside the new ones.** If the solution has only one way to reach its smallest text, that is certain. Nearly all solutions have only one. What can happen otherwise is described below. (With every digit given the puzzle is `solved` and has no rating.)
 
 Follow one solver on both puzzles, side by side. They have the same solution, so each cell has the same number and needs the same looks. At the start, every cell that is filled in the first puzzle is also filled in the second. As long as that holds, a digit in view in the first puzzle is either already placed in the second or in view there too, at least as fast. An extra correct digit only takes wrong marks away. For the same reason a digit in view stays in view until it is placed, and its speed never falls. So nothing is found later in the second puzzle than in the first. The second puzzle never has more open cells at any moment, and open cells are what the solver pays for. Averages and rounding keep the order.
 
@@ -147,7 +149,7 @@ Follow one solver on both puzzles, side by side. They have the same solution, so
 
 The idea of the proof is Astra's, for the average over endlessly many random solvers. Tying the luck to the cells makes it hold for every single solver. An agent with a program of its own then tried to break it, with 60,890 pairs of puzzles, and could not.
 
-**The exception.** If the solution itself looks the same after a turn or a swap of lines, the two puzzles may get different cell numbers. Then 0.16% of 9,256 extra givens showed a higher rating, by 20 points at most. That was the case for 1 of 18,249 ordinary puzzles, but for every puzzle from a simple generator that only shuffles a pattern grid such as 123456789, 456789123, 789123456. Trying all tied versions would remove the exception, and take up to four seconds on such a grid. I didn't think it was worth that.
+**The exception.** If the solution itself looks the same after a turn or a swap of lines, the two puzzles may get different cell numbers. Then 0.16% of 9,256 extra givens showed a higher rating, by 20 points at most. Astra looked for a case on purpose and found one that goes from 1,150 to 1,170. A solution like that was behind 1 of 18,249 ordinary puzzles, but for every puzzle from a simple generator that only shuffles a pattern grid such as 123456789, 456789123, 789123456. Trying all tied versions would remove the exception, and take up to four seconds on such a grid. I didn't think it was worth that. Astra has tried a rule that shares the luck evenly between the tied versions. It is an idea for a later version, not a part of this one.
 
 **Puzzles that need more than placing digits are not covered.** There, 0.8% of 8,565 extra givens showed a higher rating. Half of the rises are 40 points or less, and one in four is 100 or more. The largest we found is 390, in a puzzle that needs a trial. Among puzzles that need a trial, 6% of the extra givens showed a higher rating. The usual reason: the extra given shows one lone digit that is slow to find, and the solver looks for it before the round that would have opened the grid.
 
