@@ -298,8 +298,8 @@ The lists are saved in the history file (section 5), with one block for each dev
 |---|---|
 | Restart clears the help of any puzzle that isn't a daily or a door | The help stays, and so does the mark that the solution was shown |
 | Nothing says where a puzzle came from: New game, a link, typed, pasted or scanned | A note on the game, kept through Restart |
-| Check shows the wrong cells, and can go on to the right digit | Asking before the right digit is shown |
-| Scan names steps on hover with a mouse, on focus with a keyboard, and only on a tap with a finger | The same act shows the name, and costs the same, for everyone |
+| Check explains why a digit is wrong, and sometimes that explanation gives the right one | Asking before the right digit is shown |
+| Scan lists the names of many steps at once, and gives a whole step to a mouse that rests on a row and to a screen reader, but not to a finger | The same act shows the same thing, and costs the same, for everyone |
 | "Everything in this box counts as help" | What each thing in the box costs |
 
 ## 4. New game keeps the puzzle you are in

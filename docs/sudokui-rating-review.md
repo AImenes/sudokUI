@@ -34,7 +34,7 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 
 **Help is a fact, and its price is another matter.** A step can turn out to cost 0 because its kind is used up. The puzzle was still solved with help, and it has to say so.
 
-**What the app tells, and what it charges for, are not the same today.** Check can go on to show the right digit. Scan shows a step's name to a mouse that passes over it, but not to a finger. This has to be put right before any price is charged.
+**What the app tells, and what it charges for, are not the same today.** Check explains why a digit is wrong, and sometimes that explanation gives the right one. Scan lists the names of the steps, and gives the whole step to a mouse that rests on a row and to a screen reader, but not to a finger. This has to be put right before any price is charged.
 
 **A copy of a phone is not another phone.** My rule for joining histories gives 41 solves where 42 is right, if one phone is restored onto another and both are used. The new rules are in [the app document](sudokui-rating-app.md), section 5. Nothing is built.
 
