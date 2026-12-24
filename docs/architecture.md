@@ -698,7 +698,10 @@ givens, a shared position, a practice puzzle the app fast-forwarded, a
 pasted pencil-mark grid, keeps how it opened (`GameInfo.opening`, packed
 as a position link packs a board): what it opened with is someone else's
 work, so a friend's position nobody touched is not under way, and holds
-none of the player's work.
+none of the player's work. Nor is a board on which only the chain trainer
+was opened: the auto candidates it switched on go off as it closes
+(`doneBoard`), so such a board neither takes the slot nor pushes a game
+out of it.
 
 - **Every way in sets it aside.** Until December 2026 only what came from
   outside did, and New, a level, a practice puzzle and Learn's examples

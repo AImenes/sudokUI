@@ -177,6 +177,20 @@ describe('real work', () => {
     expect(realWork(g())).toBe(false);
   });
 
+  it('counts no cells of a solved game behind a typed puzzle: one digit typed over it does not beat four that wait', async () => {
+    g().startCustomEntry();
+    typeIn(4);
+    await startFound(S1);
+    expect(g().setAside).toMatchObject({ custom: true });
+    enter(81);
+    expect(g().won).toBe(true);
+    g().startCustomEntry();
+    typeIn(1);
+    expect(workIn(g()).cells).toBe(1);
+    await startFound(S2);
+    expect(g().setAside!.cells.filter((c) => c.value)).toHaveLength(4);
+  });
+
   it('reads a clock that a save garbled as no time at all', () => {
     const bad = { info: null, cells: [cell()], elapsedBefore: Number.NaN };
     expect(realWork(bad)).toBe(false);
@@ -245,6 +259,22 @@ describe('a game chosen in the app', () => {
     expect(g().won).toBe(true);
     await startFound(S1);
     expect(g()).toMatchObject({ info: { puzzle: S1.puzzle }, setAside: { info: { puzzle: HARD } }, keepAsk: null, letGo: null });
+  });
+
+  it('keeps nothing of a board only the chain trainer was opened on, and lets no game go for it', async () => {
+    game(HARD, 1348, 'Hard', 4, 50);
+    game(EASY, 196, 'Easy', 0, 70);
+    // the auto candidates it switched on go off again as it closes: the player wrote nothing here
+    g().startChain();
+    expect(g()).toMatchObject({ autoCandidates: true, setAside: { info: { puzzle: HARD } } });
+    expect(g().chainHandover).not.toBeNull();
+    await startFound(S1);
+    expect(g()).toMatchObject({ info: { puzzle: S1.puzzle }, setAside: { info: { puzzle: HARD } }, letGo: null });
+    // nor does Back to it leave it in the slot
+    played(70);
+    g().startChain();
+    g().backToSetAside();
+    expect(g()).toMatchObject({ info: { puzzle: HARD }, setAside: null });
   });
 
   it('lets the lesser of two go without a question, and says which', async () => {
@@ -555,8 +585,16 @@ describe('the question', () => {
     expect(await going).toBe(false);
     expect(await startFound(S2)).toBe(false);
     expect(await starter()({ kind: 'level', level: 'Medium' })).toBe(false);
-    expect(g().keepAsk).toBeNull();
-    expect(all()).toEqual(before);
+    // no way in raises the question there either, the daily, a door and an example among them
+    vi.setSystemTime(new Date(2026, 11, 5, 12));
+    const ways: (() => Promise<unknown>)[] = [() => playDaily(), () => playDoor(2026, 3), () => startExample(S1.puzzle, S1, 'X_WING')];
+    for (const go of ways) {
+      const going = go();
+      expect(g().keepAsk).toBeNull();
+      expect([false, 'dropped']).toContain(await going);
+    }
+    vi.useRealTimers();
+    expect({ ...all(), ms: before.ms }).toEqual(before);
   });
 });
 

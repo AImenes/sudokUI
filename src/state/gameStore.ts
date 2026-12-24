@@ -3771,9 +3771,9 @@ export function underWay(s: { info: GameInfo | null; cells: CellState[]; autoCan
   return ownCells(opening, s.cells) > 0 || s.autoCandidates !== (opening?.autoCandidates ?? false);
 }
 
-/** how much of the player's own work a game holds: the cells written in since it opened (ownCells), with those of the game a puzzle being typed in was opened over */
+/** how much of the player's own work a game holds: the cells written in since it opened (ownCells), with those of the game a puzzle being typed in was opened over, when that one is under way (a solved one has nothing left to lose) */
 export function workOf(g: { info: GameInfo | null; cells: CellState[]; custom?: boolean; customBackup?: GameBackup | null }): number {
-  const behind = g.custom && g.customBackup ? ownCells(openingOf(g.customBackup.info), g.customBackup.cells) : 0;
+  const behind = g.custom && g.customBackup && underWay({ ...g.customBackup, custom: false }) ? ownCells(openingOf(g.customBackup.info), g.customBackup.cells) : 0;
   return ownCells(openingOf(g.info), g.cells) + behind;
 }
 
@@ -3854,10 +3854,13 @@ function ownCells(opening: { cells: CellState[] } | null, cells: CellState[]): n
  * The game that leaves the board when another opens over it, as the slot
  * would keep it: the one under way, or none. An entry board with no digit
  * on it holds nothing itself, so the game it was opened over goes alone,
- * and Back to it brings that game, not an empty board over it.
+ * and Back to it brings that game, not an empty board over it. A board
+ * whose only change is the chain trainer's own auto candidates, which
+ * Close takes off again (doneBoard), is not under way, as in setAway: put
+ * in the slot, it would push out a game the player has played on.
  */
 function leaving(s: GameStore): SetAside | null {
-  if (!underWay(s)) return null;
+  if (!underWay({ ...s, ...doneBoard(s) })) return null;
   if (s.custom && s.customBackup && !s.cells.some((c) => c.value)) return { ...s.customBackup, tally: useStats.getState().game };
   return asideOf(s);
 }
@@ -3918,9 +3921,9 @@ export function whichToKeep(match?: Match): Promise<Keep | null> | undefined {
   return askWhich(board, slot);
 }
 
-/** the question itself, of these two games, when both hold real work */
+/** the question itself, of these two games, when both hold real work. A page that does not hold the play asks nothing: it opens nothing either (src/state/play.ts) */
 function askWhich(board: SetAside | null, slot: SetAside | null): Promise<Keep | null> | undefined {
-  if (!board || !slot || !realWork(board) || !realWork(slot)) return undefined;
+  if (!board || !slot || !realWork(board) || !realWork(slot) || !play.acts()) return undefined;
   // one question at a time, and the newest way in is the one that asks: one
   // that stood is answered with nothing, and a load that still waits (the
   // day's list, a puzzle being rated) opens nothing over this one
