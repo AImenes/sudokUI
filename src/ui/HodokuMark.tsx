@@ -1,6 +1,6 @@
 // HoDoKu's mark: a hand-drawn H before a number that is HoDoKu's, where there
-// is no room for the words "HoDoKu rating". It stands where the Split S
-// stands before sudokUI's own number (OwnMark.tsx; styles.css, .own-mark).
+// is no room for the words "HoDoKu rating" (styles.css, .hodoku-mark).
+// sudokUI's own number has no mark: our logo is at the start of the bar.
 // Drawn here from scratch, after the brush lettering of HoDoKu's own logo.
 // For the eye alone: the name is in the words around it.
 import React from 'react';

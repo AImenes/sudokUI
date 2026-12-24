@@ -14,7 +14,7 @@
 
 ## 1. The setting changes a number, and nothing else
 
-Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*. Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. Where the header has no room for the name, the number carries a mark: the S of our logo before ours, and a hand-drawn H before HoDoKu's. The owner asked for the H on 24 December 2026. It is drawn from scratch after the lettering of HoDoKu's logo (`src/ui/HodokuMark.tsx`). Every rating is written as one number, without a comma, dot or space, in all languages. In Import it stands under HoDoKu's.
+Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*. Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. Where the header has no room for the name, HoDoKu's number carries a hand-drawn H and ours stands plain, as the header already begins with our logo. The owner chose both on 24 December 2026. The H is drawn from scratch after the lettering of HoDoKu's logo (`src/ui/HodokuMark.tsx`). Every rating is written as one number, without a comma, dot or space, in all languages. In Import it stands under HoDoKu's.
 
 **The card** is at the top of the last tab in Learn, where a tap on the header's number leads. With HoDoKu chosen it shows HoDoKu's rating alone, as it always has, and nothing of ours is worked out. With sudokUI chosen our number leads, with what it is made of, and the same puzzle's numbers in two other systems stand small under it: the SE rating and HoDoKu's. The owner decided this on 24 December 2026: only our number while you play, and the others for reference when you tap it, for players who know those scales. HoDoKu's dial and its picture to save are in the card only when HoDoKu is chosen.
 
@@ -393,3 +393,12 @@ The rating sends nothing new. A study that promises to send nothing must run on 
 | 4 | A copy of your history | The five rules in section 5, worked out in full. The privacy page must describe the file first |
 
 HoDoKu stays the default until the owner is happy, and the gate in [sudokui-rating-next.md](sudokui-rating-next.md) is passed.
+
+## 7. After the personal rating: the article and the checker
+
+**Not built.** The owner asked for both on 24 December 2026, and for the article to wait until the personal rating is in the app.
+
+- **An article, "Why the sudokUI rating?",** on the public pages. It says how the rating works, where the code is and how others can use it, and invites them to. It explains that a level's name and a number are two different things, and what HoDoKu's score is good at: it counts every step, so it says a lot about how long and tedious a puzzle is. The idea comes from chess and climbing.
+- **Every claim in it needs data behind it.** Before it is written, the claim about HoDoKu and tedious puzzles is checked against solving times as our own is.
+- **The personal rating** moves with many solves, somewhat like a moving average. One solved 2200 doesn't make anyone a 2200 player. Section 3's average of five is one way to do that, and the owner's wish is weighed there before anything is built.
+- **The public checker** shows our rating first, then the SE rating, then HoDoKu's, each with its own picture to save. Today it shows HoDoKu's alone. Ours keeps the word Preview there until it has passed its test.

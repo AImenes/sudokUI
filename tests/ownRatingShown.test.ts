@@ -267,10 +267,10 @@ describe('the setting', () => {
     expect(plain).toContain('234');
     expect(plain).toContain('rating-gauge');
     expect(plain).toContain('hodoku-mark');
-    expect(plain).not.toContain('own-mark');
     const own = drawn(sample, WORKED, { showGauge: true, ratingShown: 'sudokui' });
-    expect(own).toContain('own-mark');
+    // ours has no mark: one logo in the bar is enough
     expect(own).not.toContain('hodoku-mark');
+    expect(own.split('brand-mark')).toHaveLength(2);
     expect(own).toContain('960');
     expect(own).not.toContain('234');
     expect(own).not.toContain('rating-gauge');

@@ -60,7 +60,7 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 | 107 test puzzles, one of them beyond the rating, made by the program Astra reviewed and not by the app's engine | `tests/fixtures/sudokui-rating-1.0.json` |
 | The background workers and what is kept | `src/state/ratingRequests.ts`, `ownRating.ts`, `ownRatingWorker.ts`, `seRating.ts`, `seRatingWorker.ts` |
 | The SE rating, a port of Sudoku Explainer | `src/explainer/`, [se-rating.md](se-rating.md) |
-| The words, the card and the mark in the header | `src/ui/ownRatingText.ts`, `src/ui/OwnRating.tsx`, `src/ui/OwnMark.tsx`, and `src/ui/HodokuMark.tsx` for HoDoKu's |
+| The words, the card and the mark in the header | `src/ui/ownRatingText.ts`, `src/ui/OwnRating.tsx` and `src/ui/HodokuMark.tsx` for HoDoKu's H |
 | Which files may know about the setting at all | `tests/ownRatingShown.test.ts` |
 | New game keeps the puzzle you are in | [new-game.md](new-game.md) |
 | A daily keeps its help | `src/state/dailyStats.ts` |

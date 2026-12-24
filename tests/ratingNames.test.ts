@@ -135,11 +135,20 @@ describe('sudokUI’s two figures', () => {
       de: [learnDe.rating.points, /Vorabversion/, '„Bewertung“'],
       fr: [learnFr.rating.points, /version préliminaire/, '«\u202fDifficulté\u202f»']
     } as const;
+    const TUNED_ON = {
+      en: /solving times from two other sites/,
+      nb: /tider fra to andre nettsteder/,
+      es: /tiempos de resolución de otros dos sitios/,
+      de: /Lösungszeiten zweier anderer Websites/,
+      fr: /temps de résolution de deux autres sites/
+    };
     for (const [lang, [points, preview, setting]] of Object.entries(words)) {
       const p = points[at];
       expect(p.title, lang).toMatch(preview);
       expect(p.text, lang).toMatch(preview);
-      expect(p.text, lang).toContain('500 ');
+      // where its numbers come from, and no "500 points is twice the work"
+      expect(p.text, lang).toMatch(TUNED_ON[lang as keyof typeof TUNED_ON]);
+      expect(p.text, lang).not.toMatch(/500/);
       expect(p.text, lang).toContain(setting);
     }
   });

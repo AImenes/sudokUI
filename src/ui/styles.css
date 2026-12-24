@@ -579,15 +579,9 @@ button {
 .game-meta[data-fit='2'] .rating-word {
   display: none;
 }
-/* whose number it is, where the words have no room: the Split S before
-   sudokUI's own, a hand-drawn H before HoDoKu's (HodokuMark.tsx) */
-.brand-mark.own-mark {
-  display: none;
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--text);
-}
+/* whose number it is, where the words have no room: a hand-drawn H before
+   HoDoKu's (HodokuMark.tsx). sudokUI's own stands plain, as the bar begins
+   with our logo */
 .hodoku-mark {
   display: none;
   flex: none;
@@ -599,8 +593,8 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.game-meta[data-fit='2'] :is(.own-mark, .hodoku-mark) { display: block; }
-:is(.pref-header-sample, .copy-meta) :is(.own-mark, .hodoku-mark) { display: block; }
+.game-meta[data-fit='2'] .hodoku-mark,
+:is(.pref-header-sample, .copy-meta) .hodoku-mark { display: block; }
 .pref-header-sample strong { display: inline-flex; align-items: center; gap: 4px; }
 .gauge-arc {
   fill: none;
@@ -7564,7 +7558,7 @@ kbd {
     white-space: nowrap;
   }
 
-  .score-btn :is(.own-mark, .hodoku-mark) { display: block; }
+  .score-btn .hodoku-mark { display: block; }
 
   .timer {
     font-size: 14px;

@@ -14,7 +14,6 @@ import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
 import { ownRatingText } from './ownRatingText';
-import { OwnMark } from './OwnMark';
 import { HodokuMark } from './HodokuMark';
 import { useMedia } from './useMedia';
 
@@ -375,7 +374,7 @@ export function ButtonHelp({ t }: { t: Translator }) {
                   <>
                     <span className={`level-badge level-${rating.level.toLowerCase()}`}>{t.level(rating.level)}</span>
                     <span className="score-btn">
-                      {own ? <OwnMark /> : <HodokuMark />}
+                      {!own && <HodokuMark />}
                       <strong>{own ? ownRatingText(own, t).short : rating.score}</strong> <span className="mini-i">ⓘ</span>
                     </span>
                   </>

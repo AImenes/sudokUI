@@ -10,11 +10,19 @@
 import { test, expect, Page } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
 import { solve } from '../../src/engine/bruteForce';
+import { answer } from '../../src/sudokuiRating';
 import { gameOnBoard } from './ready';
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
 const SECOND = '..1....8..7...4..164......5.94.6.3.........5...2.3....52......8.....3.2....5.79..';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+
+/** the number that must not be told while it is hidden */
+const EASY_RATING = (() => {
+  const a = answer(EASY);
+  if (a.status !== 'rated') throw new Error('EASY is not rated');
+  return a.rating;
+})();
 
 const number = (page: Page) => page.locator('.topbar .score-btn strong');
 const button = (page: Page) => page.locator('.topbar .score-btn');
@@ -162,7 +170,7 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
   await open(page, EASY, { ratingShown: 'sudokui', hideRating: true });
   await expect(page.locator('.topbar .hidden-rating')).toBeVisible();
   await expect(page).toHaveTitle('sudokUI');
-  expect(await page.evaluate(() => /sudokUI rating|~\d|\d,\d{3}/.test(document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '')))).toBe(false);
+  expect(await page.evaluate((n) => new RegExp(`sudokUI rating|~\\d|\\b${n}\\b`).test(document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '')), EASY_RATING)).toBe(false);
   // nor do the help, Learn's page on the rating or Import, where it stands otherwise
   await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
   await expect(page.locator('.info-dialog')).toContainText('its sudokUI rating, a preview');
@@ -186,9 +194,9 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
     await page.keyboard.press(`Digit${solution[cell]}`);
   }
   const won = page.getByRole('dialog', { name: 'Solved' });
-  await expect(won.locator('.solve-result')).toHaveText(/^Easy · sudokUI rating (\d,)?\d{3} · \d+:\d\d$/);
+  await expect(won.locator('.solve-result')).toHaveText(new RegExp(`^Easy · sudokUI rating ${EASY_RATING} · \\d+:\\d\\d$`));
   const described = page.locator(`[id="${await won.getAttribute('aria-describedby')}"]`);
-  expect(await described.evaluate((e) => e.textContent)).toMatch(/^Easy · sudokUI rating (\d,)?\d{3} · \d+:\d\d$/);
+  expect(await described.evaluate((e) => e.textContent)).toMatch(new RegExp(`^Easy · sudokUI rating ${EASY_RATING} · \\d+:\\d\\d$`));
 });
 
 test('from 3000 up the figure waits in the card until it is asked for, and is not told of the next puzzle', async ({ page }) => {
@@ -255,7 +263,6 @@ test('HoDoKu’s number has its H before it on a phone, whole beside the longest
   await open(page, '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..', { lang: 'nb', langNewsSeen: true });
   await expect(number(page)).toHaveText(/^\d{5}$/, { timeout: 20_000 });
   await expect(page.locator('.topbar .hodoku-mark')).toBeVisible();
-  await expect(page.locator('.topbar .own-mark')).toHaveCount(0);
   await page.clock.fastForward(125 * 60_000);
   await expect(page.locator('.topbar .timer')).toHaveText(/^125:/);
   for (const width of [320, 344, 360, 375, 390, 412, 430]) {
@@ -276,8 +283,10 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
   test(`the top bar holds it on the narrowest phones, and the card and the setting keep inside the dialog (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, SECOND, { ratingShown: 'sudokui', lang, langNewsSeen: true });
-    await expect(number(page)).toHaveText('2710');
-    await expect(page.locator('.topbar .own-mark')).toBeVisible();
+    await expect(number(page)).toHaveText('~2710');
+    // plain, beside our logo, but told by name to a screen reader
+    await expect(button(page).locator('svg, .brand-mark')).toHaveCount(0);
+    await expect(button(page)).toHaveAccessibleName(/sudokUI/);
     const over = (selector: string) => page.locator(selector).first().evaluate((e) => e.scrollWidth - e.clientWidth);
     expect(await over('.topbar')).toBeLessThanOrEqual(0);
     expect(await over('.game-meta')).toBeLessThanOrEqual(0);

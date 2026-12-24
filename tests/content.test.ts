@@ -551,7 +551,7 @@ describe('static pages', () => {
       for (const tech of ALL_TECHS) {
         const url = `${home(lang)}learn/${techSlug(tech)}/`;
         const price = hodokuPrice(tech);
-        expect(rows.get(url), url).toBe(price === null ? '&mdash;' : app.num(price));
+        expect(rows.get(url), url).toBe(price === null ? '&mdash;' : String(price));
         const html = byUrl.get(url)!.html;
         const frequency = frequencyLabel(tech, FREQUENCY, app, app.num);
         const row = table.split(`<tr><td><a href="${url}">`)[1].split('</tr>')[0];
@@ -566,7 +566,7 @@ describe('static pages', () => {
         }
         const href = price === null ? '#sudokui-score' : `${rating}#scores`;
         const label = html.split(`<a href="${href}">`)[1]?.split('</a>')[0];
-        expect(label, url).toContain(app.num(price ?? TECHS[tech].score));
+        expect(label, url).toContain(String(price ?? TECHS[tech].score));
         expect(label, url).toContain(price === null ? 'sudokUI' : 'HoDoKu');
         if (price === null) {
           const description = html.match(/<meta name="description" content="([^"]*)"/)![1];

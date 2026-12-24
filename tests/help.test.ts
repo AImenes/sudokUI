@@ -241,8 +241,9 @@ describe('the help opens on the controls', () => {
       expect(html.length, name).toBeGreaterThan(0);
     }
     // the top bar: the level's own badge and the rating, the clock and pause, the theme's button, ⓘ and the gear
-    expect(copy['Level and rating']).toBe(
-      '<span class="copy-meta"><span class="level-badge level-hard">Hard</span><span class="score-btn"><strong>1348</strong> <span class="mini-i">ⓘ</span></span></span>'
+    // (HoDoKu's number with its H, as on a phone)
+    expect(copy['Level and rating'].replace(/<svg class="hodoku-mark"[^>]*aria-hidden="true"[^>]*><path [^>]*><\/path><\/svg>/, '[H]')).toBe(
+      '<span class="copy-meta"><span class="level-badge level-hard">Hard</span><span class="score-btn">[H]<strong>1348</strong> <span class="mini-i">ⓘ</span></span></span>'
     );
     expect(copy['Timer and pause']).toBe('<span class="timer">0:00</span><span class="icon-btn">⏸</span>');
     expect(copy.Presets).toBe('<span class="icon-btn">🎨</span>');
@@ -419,7 +420,7 @@ describe('the rest of the help is eight parts that open', () => {
       'Medium: up to 1000: locked candidates and subsets',
       'Hard: up to 1600: fish, wings, kites and unique rectangles',
       'Unfair: up to 1800: chains, ALS and finned fish',
-      'Extreme: no limit: forcing chains, forcing nets or a total above 1,800',
+      'Extreme: no limit: forcing chains, forcing nets or a total above 1800',
       'Nightmare: Extreme, above 3000: no specific technique required'
     ]);
     expect(points['Hints & practice']).toEqual([
