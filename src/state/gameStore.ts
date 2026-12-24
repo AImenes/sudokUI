@@ -1819,6 +1819,8 @@ export const useGame = create<GameStore>()(
           // anew the first time assistance meets manual marks
           markContract: 'unknown',
           contractPrompt: false,
+          // nor does a question about the game before wait over this one
+          pendingAssist: null,
           errors: [],
           // the chain trainer belongs to the puzzle it was opened on: its
           // goal and its taps mean nothing on another (or on this one
@@ -4405,6 +4407,26 @@ let loadTurn = 0;
 export function takeLoadTurn(): () => boolean {
   const mine = ++loadTurn;
   return () => mine === loadTurn;
+}
+
+/** the game the player chose last, while it is fetched or made */
+let beingMade: Promise<void> = Promise.resolve();
+
+/** New game's wait for a puzzle: what opens by itself waits for it (chosenSettled) */
+export function whileMaking<T>(work: Promise<T>): Promise<T> {
+  beingMade = work.then(
+    () => undefined,
+    () => undefined
+  );
+  return work;
+}
+
+/** Resolves once no chosen game is on its way: it is on the board, or was cancelled. */
+export async function chosenSettled(): Promise<void> {
+  for (let waited: Promise<void> | null = null; waited !== beingMade; ) {
+    waited = beingMade;
+    await waited;
+  }
 }
 
 /**

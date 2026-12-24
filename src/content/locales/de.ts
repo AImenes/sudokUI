@@ -830,7 +830,7 @@ const de: LearnLocale = {
       },
       {
         "title": "Die eigene Bewertung von sudokUI, eine Vorabversion",
-        "text": "Die sudokUI-Bewertung schätzt den Aufwand für ein Sudoku. Sie berücksichtigt das Finden von Ziffern und das Ausschließen von Kandidaten. Reichen die einfachen Schritte zum ersten Mal nicht aus, kommt der Aufwand hinzu, einen Weg weiter zu finden. Deine Zeit und deine Hinweise ändern die Bewertung nie. Sie wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Die Vorabversion findest du in den Einstellungen unter „Bewertung“. HoDoKu bleibt der Standard und bestimmt die Stufe."
+        "text": "Die sudokUI-Bewertung schätzt den Aufwand für ein Sudoku. Sie berücksichtigt das Finden von Ziffern und das Ausschließen von Kandidaten. Reichen die einfachen Schritte zum ersten Mal nicht aus, kommt der Aufwand hinzu, herauszufinden, wie es weitergeht. Deine Zeit und deine Hinweise ändern die Bewertung nie. Sie wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Die Vorabversion findest du in den Einstellungen unter „Bewertung“. HoDoKu bleibt der Standard und bestimmt die Stufe."
       },
       {
         "title": "Die fünf Stufen von HoDoKu",

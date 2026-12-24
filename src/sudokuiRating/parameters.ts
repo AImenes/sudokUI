@@ -37,5 +37,5 @@ export const STEP = 10;
  *  people have been timed on puzzles this hard */
 export const ESTIMATE_FROM = 2700;
 
-/** a rating from here up is shown as "3,000+" */
+/** a rating from here up is shown as "3000+" */
 export const SHOWN_UP_TO = 3000;

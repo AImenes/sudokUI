@@ -9,6 +9,7 @@
 | 4. New game keeps the puzzle you are in | **In the app** |
 | 5. A copy of your history | **Not built.** The design has holes that must be closed first |
 | 6. What the app sends | **In the app.** The change to dailies is made |
+| 8. An article, and all three ratings in the public checker | **Not built.** After the personal rating |
 
 "In simulation" means made-up players. Nobody real has been rated yet.
 
@@ -35,11 +36,11 @@ So the header can say "1730 · Hard", and the two say different things: the leve
 
 | HoDoKu's level (50 S puzzles each) | Our number: lowest | Middle | Highest |
 |---|---|---|---|
-| Easy | 730 | 960 | 1,660 |
-| Medium | 1,270 | 1,500 | 2,010 |
-| Hard | 1,520 | 1,850 | 2,420 |
-| Unfair | 1,510 | 2,030 | 2,660 |
-| Extreme | 1,940 | 2,280 | 2,640 |
+| Easy | 730 | 960 | 1660 |
+| Medium | 1270 | 1500 | 2010 |
+| Hard | 1520 | 1850 | 2420 |
+| Unfair | 1510 | 2030 | 2660 |
+| Extreme | 1940 | 2280 | 2640 |
 
 - The small gauge in the header belongs to HoDoKu's score, so it is hidden while our number is shown.
 - "Hide difficulty while playing" hides every rating and the level, and none of ours is even worked out. Once the puzzle is solved, the number and the card are there. The doors of the Advent calendar keep theirs to themselves too, until each is solved.
@@ -119,22 +120,22 @@ This also rules out two faults in our older lab programs. They give a finished g
 **Not built.** The owner decided on two lists, kept apart, and Astra's rule for credit is used.
 
 ```
-Best five without help     2,156
-3,000   2,400   2,030   1,720   1,630
+Best five without help     2156 
+3000    2400    2030    1720    1630 
 
 Best five with help        1990       estimated credit
-2,240*  2,230*  1,880   1,800*  1,800
+2240*   2230*   1880    1800*   1800 
 * a hint was used
 ```
 
-- **Without help:** the average of your five hardest puzzles, solved with no help at all. No credit is worked out. It is the puzzle's own rating, or 3,000 if that is lower.
+- **Without help:** the average of your five hardest puzzles, solved with no help at all. No credit is worked out. It is the puzzle's own rating, or 3000 if that is lower.
 - **With help:** the average of your five best credits, from puzzles where you had some help. You get credit for the part you did yourself, and it is called *estimated credit*.
 - **A puzzle stands in one list,** by how it was solved. Five different puzzles are needed. Before that, the list shows the ones it has and "3 of 5".
 - It is off until you turn it on. There is no clock in it, and a new puzzle can never lower either list. The app never sends them.
 - **What you did alone stays.** If you later solve the same puzzle with help, the earlier line without help is untouched.
 - **A puzzle whose solution was shown** can't give a line without help afterwards, also not after Restart.
 
-An example. The puzzle worked by hand in [the overview](sudokui-rating.md) is rated 1,730. Most of that is one hard step. You ask for a hint there and do the rest alone. The rest by itself would be a puzzle of 1,250, so that is your credit.
+An example. The puzzle worked by hand in [the overview](sudokui-rating.md) is rated 1730. Most of that is one hard step. You ask for a hint there and do the rest alone. The rest by itself would be a puzzle of 1,250, so that is your credit.
 
 **Whether you had help, and what it takes, are two questions.** A Check takes only 10 points, but it still puts the puzzle in the list with help. So does anything else in the table below that takes points.
 
@@ -160,14 +161,14 @@ What that means in points on the 250 S puzzles: the middle value, and the range 
 | Puzzles | Typical rating | A digit | A simple step | The first hard step |
 |---|---|---|---|---|
 | Digits only | 960 | 11 (9 to 12) | | |
-| Simple steps | 1,500 | 12 (12 to 13) | 126 (78 to 232) | |
-| One hard round | 1,860 | 13 (13 to 14) | 43 (0 to 68) | 448 (360 to 565) |
-| Two or three hard rounds | 2,180 | 14 (13 to 14) | 47 (29 to 64) | 196 (135 to 266) |
-| Four or more | 2,320 | 14 | 38 (31 to 48) | 100 (60 to 113) |
+| Simple steps | 1500 | 12 (12 to 13) | 126 (78 to 232) | |
+| One hard round | 1860 | 13 (13 to 14) | 43 (0 to 68) | 448 (360 to 565) |
+| Two or three hard rounds | 2180 | 14 (13 to 14) | 47 (29 to 64) | 196 (135 to 266) |
+| Four or more | 2320 | 14 | 38 (31 to 48) | 100 (60 to 113) |
 
 **The 100, the 10 and the half are judgements, not measurements.** Writing all the pencil marks of a new puzzle takes perhaps 3 to 6 minutes. 100 points stands for less than that, so it is at the gentle end.
 
-**The app tells you the price first.** Before the first hint: "On this puzzle a hint costs about 10 points for a digit, 40 for a simple step and 480 for a hard one. The name alone costs about half or less." It always shows all the prices, never which kind comes next, because that would be a hint in itself. After a hint: "Finish it and it still counts as 1,250."
+**The app tells you the price first.** Before the first hint: "On this puzzle a hint costs about 10 points for a digit, 40 for a simple step and 480 for a hard one. The name alone costs about half or less." It always shows all the prices, never which kind comes next, because that would be a hint in itself. After a hint: "Finish it and it still counts as 1250."
 
 ### The exact rule
 
@@ -179,7 +180,7 @@ What that means in points on the 250 S puzzles: the middle value, and the range 
    - Asking for the same step or the same Check again while nothing on the board has changed is free, also if you asked for something else in between. Otherwise every hint counts, also one you have had before. A question you cancel, or a hint that finds nothing, costs nothing.
 4. **No hard part?** If nH = 0, add h to s. A part the puzzle doesn't have costs nothing.
 5. **What is left.** S' = floor(S x (2nS - min(s, 2nS)) / 2nS), and H' in the same way. A part without rounds is 0. W = floor((D + S' + H') x (nD - min(d, nD)) / nD).
-6. **Credit (Astra's rule).** Let r(x) = 500 x log2(1 + x / 100). B is the work of the whole puzzle and W' = floor((W + 500) / 1000), both in seconds. If B is 0, the credit is 0. Otherwise credit = r(W') x min(1, 3000 / r(B)) - 100m - 10c, never below 0, rounded to the nearest 10. The middle factor brings a puzzle above 3,000 down to 3,000 *before* help is taken off. In my first rule the limit came last, and help on the hardest puzzles was free. Three examples: a 3,900 with Auto candidates and five Checks gives 2,850. The same puzzle with half its work left gives 2,620. A 1,730 with Auto candidates and five Checks gives 1,580. "Beyond this rating" gives no credit. It gets a mark for having been solved, with the help shown beside it.
+6. **Credit (Astra's rule).** Let r(x) = 500 x log2(1 + x / 100). B is the work of the whole puzzle and W' = floor((W + 500) / 1000), both in seconds. If B is 0, the credit is 0. Otherwise credit = r(W') x min(1, 3000 / r(B)) - 100m - 10c, never below 0, rounded to the nearest 10. The middle factor brings a puzzle above 3000 down to 3000 *before* help is taken off. In my first rule the limit came last, and help on the hardest puzzles was free. Three examples: a 3900 with Auto candidates and five Checks gives 2850. The same puzzle with half its work left gives 2620. A 1730 with Auto candidates and five Checks gives 1580. "Beyond this rating" gives no credit. It gets a mark for having been solved, with the help shown beside it.
 7. **The help stays with the puzzle,** finished or not, through Restart, leaving, and playing it again later. So the app also keeps the counts of the puzzles you started that have no line. My first text kept the last 200, but then the help on an older puzzle is forgotten. How long to keep them is open. They stay on the device and are not in the history file. If Steps, a jump ahead or the full solution was used, that stays too, and the puzzle gives no new line. A line it already has stays.
 8. **A line** is one finished puzzle, also one with credit 0, which stays in the list of finished puzzles and never among the five: its 81 characters in the definition's fixed form, the day, d, s, h, m and c. No points and no time. The day may be missing.
 9. **Order.** Higher credit first. Then the 81 characters, smallest text first, then less help (h, s, d, m, c in that order), then the earlier day. No day comes last.
@@ -213,29 +214,29 @@ A star marks a line in the list with help.
 
 | Game | Puzzle | What happened | Line | Without help | With help |
 |---|---|---|---|---|---|
-| 1 | 1,050 | alone | 1,050 | 1 of 5 | 0 of 5 |
-| 2 | 1,430 | alone | 1,430 | 2 of 5 | |
-| 3 | 1,210 | alone | 1,210 | 3 of 5 | |
-| 4 | 1,730 | a hint on a hard step (W-Wing) | 1,250* | | 1 of 5 |
-| 5 | 1,630 | alone | 1,630 | 4 of 5 | |
-| 6 | 1,380 | alone | 1,380 | 1,340 | |
-| 7 | 1,840 | a hint on a simple step (Naked Pair) | 1,800* | | 2 of 5 |
-| 8 | 1,720 | alone | 1,720 | 1,474 | |
-| 9 | 2,030 | alone | 2,030 | 1,638 | |
-| 10 | 1,500 | alone, 40 minutes | 1,500 | 1,662 | |
-| 11 | 2,400 | alone | 2,400 | 1,856 | |
-| 12 | 1,200 | a hint for one digit | 1,190* | | 3 of 5 |
-| 13 | 3,220 | alone, counts as 3,000 | 3,000 | 2,156 | |
-| 14 | 2,030 | puzzle 9 again, turned and relabelled | none new | 2,156 | |
-| 15 | 1,900 | with Auto candidates | 1,800* | | 4 of 5 |
-| 16 | 1,730 | puzzle 4 again, now without a hint | 1,250* as before | | 4 of 5 |
-| 17 | 1,900 | two Checks, then left | none | | |
-| 18 | 1,900 | puzzle 17 again, started over and finished alone | 1,880* | | 1,584 |
-| 19 | 2,600 | alone, typed in by the player | none | | |
-| 20 | 2,380 | a hint on one of its three hard steps | 2,240* | | 1,794 |
-| 21 | 2,350 | a hard step named, not shown, asked twice on the same board | 2,230* | | 1,990 |
-| 22 | 1,950 | a hint for every digit | 0, never among the five | | 1,990 |
-| 23 | | the player removes puzzle 11 | | 1,976 | 1,990 |
+| 1 | 1050 | alone | 1050 | 1 of 5 | 0 of 5 |
+| 2 | 1430 | alone | 1430 | 2 of 5 | |
+| 3 | 1210 | alone | 1210 | 3 of 5 | |
+| 4 | 1730 | a hint on a hard step (W-Wing) | 1250* | | 1 of 5 |
+| 5 | 1630 | alone | 1630 | 4 of 5 | |
+| 6 | 1380 | alone | 1380 | 1340 | |
+| 7 | 1840 | a hint on a simple step (Naked Pair) | 1800* | | 2 of 5 |
+| 8 | 1720 | alone | 1720 | 1474 | |
+| 9 | 2030 | alone | 2030 | 1638 | |
+| 10 | 1500 | alone, 40 minutes | 1500 | 1662 | |
+| 11 | 2400 | alone | 2400 | 1856 | |
+| 12 | 1200 | a hint for one digit | 1190* | | 3 of 5 |
+| 13 | 3220 | alone, counts as 3000 | 3000 | 2156 | |
+| 14 | 2030 | puzzle 9 again, turned and relabelled | none new | 2156 | |
+| 15 | 1900 | with Auto candidates | 1800* | | 4 of 5 |
+| 16 | 1730 | puzzle 4 again, now without a hint | 1250* as before | | 4 of 5 |
+| 17 | 1900 | two Checks, then left | none | | |
+| 18 | 1900 | puzzle 17 again, started over and finished alone | 1880* | | 1584 |
+| 19 | 2600 | alone, typed in by the player | none | | |
+| 20 | 2380 | a hint on one of its three hard steps | 2240* | | 1794 |
+| 21 | 2350 | a hard step named, not shown, asked twice on the same board | 2230* | | 1990 |
+| 22 | 1950 | a hint for every digit | 0, never among the five | | 1990 |
+| 23 | | the player removes puzzle 11 | | 1976 | 1990 |
 
 The puzzles with hints have these parts. Number 4 is real. The others are made up.
 
@@ -259,7 +260,7 @@ The minutes never become points, and the app never calls a change progress. In s
 
 ### Why this rule
 
-**Version 1 had two faults, and Astra found both.** One hard solve could move the number from 1,050 to 2,400, and a Check in the last second of twenty games cost 410 points. Now a new puzzle moves it by a fifth of the gap between that puzzle and the one it pushes out, and a Check costs 10 points on one puzzle.
+**Version 1 had two faults, and Astra found both.** One hard solve could move the number from 1050 to 2400, and a Check in the last second of twenty games cost 410 points. Now a new puzzle moves it by a fifth of the gap between that puzzle and the one it pushes out, and a Check costs 10 points on one puzzle.
 
 **How the simulated players work.** There are five kinds, from "easy only" to expert. Each player has a level they can reach. The further a puzzle lies above it, the smaller the chance of solving it alone. Each puzzle can also be easier or harder for a player than its number says, typically by up to 180 points. How often they ask for help is made up. So these figures take our rating to be right apart from random error. They can compare rules. They can't show that a rule is good.
 
@@ -298,7 +299,7 @@ Ten is steadier. Five gives the first number in half the time and fits on one li
 
 - **How good you are.** It says what you have done. In simulation a player who never changed gained 130 to 225 points between game 50 and game 200.
 - **What you usually manage.** It is a peak. In simulation, players get through a new puzzle at their own number alone only 10 to 50% of the time.
-- **How you solved it.** Guessing counts, and the app can't see it. A computer player that knows only the simple methods needs about four guesses for a puzzle rated 2,600 to 2,790.
+- **How you solved it.** Guessing counts, and the app can't see it. A computer player that knows only the simple methods needs about four guesses for a puzzle rated 2600 to 2790.
 - **Exactly what a hint was worth.** A player who needs help with every hard step gets the rating of the rest, exactly, on 98.6% of 904 puzzles. One who can do triples and short chains, and asks only for the longer ones, usually gets about 245 points too little.
 - **What you had already found.** If you keep only partial notes, the app can't see what you have crossed out, and a hint may name a step you have done. It still counts. On 152 puzzles a player who had done the first hard step alone was typically named three old steps first, which costs 190 points.
 - **Anything proven on real players.** Every player figure here is simulated. Astra suggests a small study of its own on how far a hint reveals the rest of a puzzle, before the prices are called more than judgements.
@@ -337,7 +338,7 @@ If a game already waits there, and both hold real work, the app asks which one t
 4. **Everything read is checked:** real dates, whole numbers, legal puzzles with one solution, and their fixed form worked out again on the device.
 5. **One write replaces everything, or nothing changes.**
 
-The first two rules are newer than the rest. Before, only a restored copy got a new name, and the app would have had to ask when two blocks had the same origin. Astra suggested giving every new revision an identity of its own and joining the revisions against their common ancestor. Rule 1 follows the first half of that, and then no ancestor is needed. We tried it on 4,000 made-up histories with solves, reloads, unnoticed restores and copies brought in. With one lasting name for each device, 3,630 of them showed a wrong count. With a new name for each opening, none did, in any order. Astra's own example comes out right too: 42 in all six orders, and 43 when a joined copy plays one more and both parents are brought in again. The cost is one small block for each opening of the app with a solve in it.
+The first two rules are newer than the rest. Before, only a restored copy got a new name, and the app would have had to ask when two blocks had the same origin. Astra suggested giving every new revision an identity of its own and joining the revisions against their common ancestor. Rule 1 follows the first half of that, and then no ancestor is needed. We tried it on 4,000 made-up histories with solves, reloads, unnoticed restores and copies brought in. With one lasting name for each device, 3630 of them showed a wrong count. With a new name for each opening, none did, in any order. Astra's own example comes out right too: 42 in all six orders, and 43 when a joined copy plays one more and both parents are brought in again. The cost is one small block for each opening of the app with a solve in it.
 
 The rest of this section is the design as it stood before that.
 
@@ -394,7 +395,7 @@ The rating sends nothing new. A study that promises to send nothing must run on 
 
 HoDoKu stays the default until the owner is happy, and the gate in [sudokui-rating-next.md](sudokui-rating-next.md) is passed.
 
-## 7. After the personal rating: the article and the checker
+## 8. After the personal rating: the article and the checker
 
 **Not built.** The owner asked for both on 24 December 2026, and for the article to wait until the personal rating is in the app.
 

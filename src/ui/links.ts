@@ -11,7 +11,7 @@
 // game makes one of two go, a daily or a door the player taps in the app
 // asks which to keep (playDaily, playDoor); an address opened from outside
 // never asks (staying, in the store, says which stays).
-import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition, whichToKeep, countedOf, helpLine, withHelp } from '../state/gameStore';
+import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, chosenSettled, whereLeft, readPosition, whichToKeep, countedOf, helpLine, withHelp } from '../state/gameStore';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
 import { rateOff } from '../state/rateOff';
 import type { PositionRefusal, GameInfo, Keep } from '../state/gameStore';
@@ -371,7 +371,10 @@ export async function startTodaysDoor(today = localDateKey()): Promise<boolean> 
   const year = seasonYear(today);
   if (!door || !year) return false;
   const was = useGame.getState().notice;
-  // (a game the player chose while the doors were loading stays)
+  // a game the player chose while the doors were loading stays, and one
+  // still being made comes first: the door opens only if it was cancelled
+  await loadAdvent();
+  await chosenSettled();
   const opened = await startDoor(year, door, () => !useGame.getState().info && !useGame.getState().custom);
   if (opened === 'started' || opened === 'resumed') return true;
   if (opened !== 'dropped') useGame.setState({ notice: was });

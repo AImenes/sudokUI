@@ -260,7 +260,7 @@ test('HoDoKu’s number has its H before it on a phone, whole beside the longest
   await page.clock.install();
   await page.setViewportSize({ width: 390, height: 640 });
   // AI Escargot: five digits in HoDoKu's rating
-  await open(page, '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..', { lang: 'nb', langNewsSeen: true });
+  await open(page, '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..', { lang: 'nb', langNewsSeen: true, theme: 'charcoal', themePicked: true });
   await expect(number(page)).toHaveText(/^\d{5}$/, { timeout: 20_000 });
   await expect(page.locator('.topbar .hodoku-mark')).toBeVisible();
   await page.clock.fastForward(125 * 60_000);
@@ -274,6 +274,11 @@ test('HoDoKu’s number has its H before it on a phone, whole beside the longest
       }), { message: `${width} px` })
       .toBeLessThanOrEqual(0.5);
   }
+  // under a contrast theme of the system's, in the colour of the number, whatever the app's own look is
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'light' });
+  const colours = () => page.evaluate(() => [getComputedStyle(document.querySelector('.topbar .hodoku-mark')!).stroke, getComputedStyle(document.querySelector('.topbar .score-btn strong')!).color]);
+  await expect.poll(async () => new Set(await colours()).size).toBe(1);
+  await page.emulateMedia({ forcedColors: null });
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator('.topbar .hodoku-mark')).toBeHidden();
   await expect(button(page)).toContainText('HoDoKu');

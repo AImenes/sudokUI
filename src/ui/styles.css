@@ -593,6 +593,10 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* a contrast theme of the system's recolours words, and no drawing */
+@media (forced-colors: active) {
+  .hodoku-mark { stroke: CanvasText; }
+}
 .game-meta[data-fit='2'] .hodoku-mark,
 :is(.pref-header-sample, .copy-meta) .hodoku-mark { display: block; }
 .pref-header-sample strong { display: inline-flex; align-items: center; gap: 4px; }
@@ -7472,7 +7476,9 @@ kbd {
 /* ---------- responsive ---------- */
 /* the narrowest phones: the longest level name (Urettferdig) and a
    four-figure rating fit beside the timer and the buttons; with a wider
-   font than the system's, the name gives way before the number does */
+   font than the system's, or HoDoKu's H at 320 px, the name gives way
+   before the number does. The H always stands: a number without it is
+   sudokUI's own */
 @media (max-width: 359.98px) {
   .topbar .game-meta {
     gap: 4px;
@@ -7494,7 +7500,8 @@ kbd {
   /* Give long timers and level names priority over decorative gaps. */
   .topbar[data-brand='compact'] .topbar-right { gap: 0; }
   .topbar[data-brand='compact'] .timer { font-size: 13px; }
-  .topbar[data-brand='compact'] .score-btn { font-size: 12px; }
+  .topbar[data-brand='compact'] .score-btn { padding-inline: 1px; gap: 2px; font-size: 12px; }
+  .topbar[data-brand='compact'] .hodoku-mark { width: 12px; height: 12px; }
   .topbar[data-brand='compact'] .game-meta .level-badge { padding-inline: 4px; }
 }
 
@@ -8914,7 +8921,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   line-height: 16px;
 }
 
-/* Room for a localised +10,000, with the level aligned across cards. */
+/* Room for +10000, with the level aligned across cards. */
 .learn-tech summary > .learn-score {
   grid-column: 4;
   grid-row: 1;

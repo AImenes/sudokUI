@@ -29,7 +29,7 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 
 ## 3. Where Astra changed my mind
 
-**The limit at 3,000 came in the wrong place.** In my rule the limit was applied after the help, so on a 3,900 puzzle automatic marks and five Checks cost nothing. Astra's rule scales the puzzle down first and takes the help off afterwards. I worked it out again with a program of my own, and it gives Astra's three figures exactly.
+**The limit at 3000 came in the wrong place.** In my rule the limit was applied after the help, so on a 3900 puzzle automatic marks and five Checks cost nothing. Astra's rule scales the puzzle down first and takes the help off afterwards. I worked it out again with a program of my own, and it gives Astra's three figures exactly.
 
 **One number for both kinds of solving.** I had shown that weighed help makes a number say less about who is stronger, and I proposed it anyway. Two lists are better than either of our first ideas.
 

@@ -767,9 +767,10 @@ export default function App() {
   // card while that game rests. Should another game take the board there
   // (Back to it, Today's daily, a link), Scan goes: it would open on that
   // game and count as help on it, which nobody asked for. Settled while
-  // drawing, as Scan notes its help in an effect of its own. Told by the
-  // puzzle: `info` is a new object when only a note on it is put away
-  const onBoard = info ? `${info.puzzle}/${info.practiceTech ?? ''}/${info.dailyNo ?? ''}` : '';
+  // drawing, as Scan notes its help in an effect of its own. Told by what
+  // makes it that game: `info` is a new object when only a note on it is
+  // put away, and a friend's position is another game than the same puzzle
+  const onBoard = info ? [info.puzzle, info.practiceTech, info.dailyNo, info.adventYear, info.adventDoor, info.fromPosition, info.opening].join('/') : '';
   const [scanGame, setScanGame] = useState(onBoard);
   if (scanGame !== onBoard) {
     setScanGame(onBoard);
@@ -961,10 +962,18 @@ export default function App() {
   // board is again the game the address bar names. An address that names
   // no game held here (one let go, one never played on and replaced) opens
   // nothing over the board: the address goes back to the board's game. A
-  // hash link is the hashchange listener's own
+  // hash link opens as any link does
   useEffect(() => {
+    // the hash address a popstate has opened already: the hashchange that
+    // follows it, where one does, is the same press
+    let opened: string | null = null;
     const onHash = (e: HashChangeEvent) => {
-      const hash = e.newURL ? new URL(e.newURL).hash : window.location.hash;
+      const done = opened;
+      opened = null;
+      if (done && done === e.newURL) return;
+      followHash(e.newURL ? new URL(e.newURL).hash : window.location.hash);
+    };
+    const followHash = (hash: string) => {
       const link = readAppLink({ pathname: '/', search: '', hash });
       // a view acts on nothing (src/state/play.ts): a link put into its
       // address bar waits for the play (below), or for the reload that
@@ -984,7 +993,12 @@ export default function App() {
     };
     const onPop = () => {
       if (!play.acts()) return;
-      if (readAppLink({ pathname: '/', search: '', hash: window.location.hash })) return;
+      // a hash link: followed here, as no hashchange comes when the entry
+      // left has another path (the board's own address, written since)
+      if (readAppLink({ pathname: '/', search: '', hash: window.location.hash })) {
+        opened = window.location.href;
+        return followHash(window.location.hash);
+      }
       // Back left the link before its puzzle or day's list arrived. Even
       // when the board stays put, the old request must no longer open. What
       // the player chose in the app (New, Import) is not the link's: it goes on.
@@ -2032,6 +2046,8 @@ export default function App() {
               <button
                 onClick={() => {
                   setDialog('none');
+                  // (the guide's question of the attempt that ends here goes with it, below)
+                  setScanFor(null);
                   // the dialog has said that a helped daily keeps its help: the notices need not (gameStore.ts, withHelp)
                   const counted = custom ? null : countedOf(info);
                   if (counted) useDailyStats.getState().tellHelp(counted.no);

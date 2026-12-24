@@ -179,8 +179,9 @@ Keep your candidates?, and how hints should read the pencil marks) wait
 until the game resumes and then come back, so a hint the player asked for
 still goes on. Scan waits the same way, with what was typed in its search,
 and goes with its game: should another game take the board from behind the
-pause card (Back to it, Today's daily, a link), Scan closes rather than open
-on that game and count as help on it. And the store's actions behind them (the mode, Hint, Check,
+pause card (Back to it, Today's daily, a link, a friend's position of the
+same puzzle), Scan closes rather than open on that game and count as help on
+it, and so does a question that waits, which Restart ends too. And the store's actions behind them (the mode, Hint, Check,
 Auto and Fill candidates, the mark question's answer, the chain trainer,
 Steps and its jumps, Back to correct) change nothing while paused, as
 input and Undo do not. Resumed from the

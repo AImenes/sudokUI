@@ -14,6 +14,7 @@ import { solve } from '../../src/engine/bruteForce';
 import { gameOnBoard } from './ready';
 import { readFileSync } from 'node:fs';
 import { localDateKey } from '../../src/content/dailies';
+import { encodePosition } from '../../src/state/positionCode';
 import type { Daily } from '../../src/content/dailies';
 
 const dailies: Daily[] = JSON.parse(new TextDecoder().decode(readFileSync('src/content/dailies.json')));
@@ -117,6 +118,55 @@ test.describe('a daily keeps its help', () => {
       expect((await kept(page)).helped?.[no]).toBeUndefined();
     });
   }
+
+  test('a friend’s position of the same puzzle is another game: Scan open on it does not come back over the player’s own', async ({ page }) => {
+    const puzzle = '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79';
+    await open(page, `/p/${puzzle}`);
+    await page.keyboard.press(`Digit${await firstOpen(page)}`);
+    await expect.poll(async () => (await game(page)).cells.filter((c: { value: number }) => c.value).length).toBe(31);
+    const own = await game(page);
+    // the friend is one digit further on
+    const cell = own.cells.findLastIndex((c: { value: number }) => !c.value);
+    const cells = own.cells.map((c: object, i: number) => (i === cell ? { ...c, value: Number(own.info.solution[cell]) } : c));
+    await page.evaluate((code) => (location.hash = `#s=${code}`), encodePosition(cells, false));
+    await expect.poll(async () => (await game(page)).info.fromPosition).toBe(true);
+    await page.keyboard.press(`Digit${await firstOpen(page)}`);
+    await page.getByRole('button', { name: 'Scan', exact: true }).click();
+    await page.getByRole('button', { name: 'Use Scan' }).click();
+    await expect(scan(page).locator('.path-list')).toBeVisible();
+    await shown(page, false);
+    await shown(page, true);
+    await page.getByRole('button', { name: 'Back to it' }).click();
+    await expect.poll(async () => (await game(page)).info.fromPosition ?? false).toBe(false);
+    await page.waitForTimeout(300);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect((await game(page)).assisted).toBe(false);
+  });
+
+  for (const way of ['Today’s daily', 'Restart'] as const)
+    test(`the guide’s question on a paused game goes with it: ${way}`, async ({ page }) => {
+      await open(page, `/daily/${dailies[no - 3].date}`);
+      await page.keyboard.press(`Digit${await firstOpen(page)}`);
+      await page.getByRole('button', { name: 'Pause game' }).click();
+      await page.locator('.topbar .score-btn').click();
+      await page.getByRole('tab', { name: 'Techniques' }).click();
+      const technique = page.locator('#learn-NAKED_SINGLE');
+      await technique.locator('summary').press('Enter');
+      await technique.getByRole('button', { name: 'Is it on my board?' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      if (way === 'Restart') {
+        await page.locator('.menu-row button', { hasText: 'Restart' }).click();
+        await page.locator('.restart-dialog').getByRole('button', { name: 'Restart', exact: true }).click();
+      } else {
+        await page.locator('.past-daily a').click();
+        await onDaily(page);
+      }
+      await expect(page.locator('.pause-card')).toHaveCount(0);
+      await page.waitForTimeout(300);
+      // neither the question nor, as after Cancel, Learn
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      expect((await game(page)).assisted).toBe(false);
+    });
 
   test('putting the past daily’s note away behind the pause card keeps Scan, which is still of the same game', async ({ page }) => {
     await open(page, `/daily/${dailies[no - 3].date}`);

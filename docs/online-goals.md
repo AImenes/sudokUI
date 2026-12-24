@@ -450,7 +450,8 @@ Built, October 2026, with these decisions:
   still open on a build from before this follows the old rule until it
   is reloaded. In a browser without Web Locks two tabs can play the same
   daily. Help noted in one is told as the daily opens in the other, and a
-  day this tab first solved without help keeps its right to be sent.
+  day this tab first solved without help keeps its right to be sent until
+  the page is loaded anew.
 - **The share line** is the one above, without the emoji row for now, with
   the place in place of the percentile below twenty times.
 - **The daily's preview names no technique** (2 November 2026), in line

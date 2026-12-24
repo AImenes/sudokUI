@@ -10,6 +10,7 @@ import {
   nameAmong,
   workIn,
   takeLoadTurn,
+  whileMaking,
   solvePath,
   encodePosition,
   dailyResultOf,
@@ -245,15 +246,21 @@ export function useNewGame() {
     // so is what arrives while the player is asked which game to keep for
     // another one they chose since
     const { info: asked, customBackup, setAside } = useGame.getState();
-    const seeds = req.kind === 'level' ? await seedPuzzles(req.level) : await practiceSeeds(req.tech);
-    const { promise, handle } = requestPuzzle(
-      { ...req, seeds },
-      { urgent: true, onProgress: (attempts) => setGenState((g) => (g ? { ...g, attempts } : g)) }
-    );
-    // the dialog only once the wait is noticeable: a seed answers in milliseconds
-    const show = setTimeout(() => setGenState({ label, attempts: 0, handle, secret }), 250);
-    const entry = await promise;
-    clearTimeout(show);
+    const make = async () => {
+      const seeds = req.kind === 'level' ? await seedPuzzles(req.level) : await practiceSeeds(req.tech);
+      const { promise, handle } = requestPuzzle(
+        { ...req, seeds },
+        { urgent: true, onProgress: (attempts) => setGenState((g) => (g ? { ...g, attempts } : g)) }
+      );
+      // the dialog only once the wait is noticeable: a seed answers in milliseconds
+      const show = setTimeout(() => setGenState({ label, attempts: 0, handle, secret }), 250);
+      try {
+        return await promise;
+      } finally {
+        clearTimeout(show);
+      }
+    };
+    const entry = await whileMaking(make());
     setGenState(null);
     // Two puzzles being typed in both have null info: swapped, the slot
     // holds different cells, and the one begun anew has a backup of its own

@@ -62,7 +62,7 @@ HoDoKu rates it Hard, 862. Sudoku Explainer rates it 4.2.
 
 **The first wall.** That second round is the first time the simplest methods weren't enough. It costs 7.5 seconds per pencil mark, once per puzzle: 7.5 x 65 = **487.5 seconds**.
 
-**The sum** is 404.2 + 57.8 + 52.8 + 487.5 = **1,002 seconds of work**, and the rating is 500 x log2(1 + work / 100) = **1,730**.
+**The sum** is 404.2 + 57.8 + 52.8 + 487.5 = **1,002 seconds of work**, and the rating is 500 x log2(1 + work / 100) = **1730**.
 
 "Work" is a count, not a clock. A person doesn't find all the short chains at once, and doesn't take this many seconds. The recipe gives a number that orders puzzles well. It is **not a description of how you should solve the puzzle.** Those are two different jobs, and the app's hints do the second one. Astra asked us to keep them apart, and we do: the app never shows the recipe's own name for a step.
 
@@ -101,7 +101,7 @@ People have been timed on 6,609 of the puzzles we rated. Those puzzles stop some
 
 > **A rating is an estimate if the recipe used a trial or anything deeper, or if the rating is 2,700 or more.**
 
-Version 1 only warned above 3,000, and Astra found the hole. `.4.1.5...87.3.....2.1...4...82.....45...3...69.....28...9...1.8.....4.39...6.9.4.` gets a calm 1,990, but it needs a trial, and Sudoku Explainer calls it 8.3. The new rule catches it. The rule uses only what our own recipe already knows. As a check we took 565 puzzles that Sudoku Explainer rates above 7.5, and it marks every one. The limit was 2,800 at first. Only five timed puzzles stand from 2,700 to 2,790, so Astra asked for 2,700, and that is the rule now.
+Version 1 only warned above 3000, and Astra found the hole. `.4.1.5...87.3.....2.1...4...82.....45...3...69.....28...9...1.8.....4.39...6.9.4.` gets a calm 1,990, but it needs a trial, and Sudoku Explainer calls it 8.3. The new rule catches it. The rule uses only what our own recipe already knows. As a check we took 565 puzzles that Sudoku Explainer rates above 7.5, and it marks every one. The limit was 2,800 at first. Only five timed puzzles stand from 2,700 to 2,790, so Astra asked for 2,700, and that is the rule now.
 
 | | Header | Info box |
 |---|---|---|
@@ -112,7 +112,7 @@ Version 1 only warned above 3,000, and Astra found the hole. `.4.1.5...87.3.....
 
 With that limit most players will still seldom see an estimate: 2 of 451 dailies, 8 of 250 S puzzles and 2.8% of generated Unfair puzzles. Someone who plays generated Extreme puzzles will see it often, on 27% of them.
 
-**The scale still runs to 4,000 and beyond,** one tap away. The header stops at "3000+" because that is the part we can stand behind. The price of a trial within a trial was set by hand, and no timed puzzle uses it. We tried four values for it on 18 monsters. All stayed above 3,000 every time, but a third of the pairs changed order. AI Escargot beats Golden Nugget at one value and loses at the other three. So the number says "monster". It doesn't rank the monsters.
+**The scale still runs to 4000 and beyond,** one tap away. The header stops at "3000+" because that is the part we can stand behind. The price of a trial within a trial was set by hand, and no timed puzzle uses it. We tried four values for it on 18 monsters. All stayed above 3,000 every time, but a third of the pairs changed order. AI Escargot beats Golden Nugget at one value and loses at the other three. So the number says "monster". It doesn't rank the monsters.
 
 **A trial is not advice to guess.** It is the recipe's stand-in for every pattern its short list doesn't know. At 560 of 572 places where it used one, the app's own solver found a named pattern. So the app never says that a puzzle "needs trial and error".
 

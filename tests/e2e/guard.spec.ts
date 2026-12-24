@@ -358,6 +358,38 @@ test.describe('Back while a hash link is loading', () => {
     expect((await saved(page)).dailyKey).toBe('2026-12-01');
   });
 
+  test('and Forward then opens the link that was left', async ({ page }) => {
+    await page.addInitScript(welcomed);
+    await page.goto(`/p/${EASY}`);
+    await expect(page.locator('svg.board')).toBeVisible();
+    await page.evaluate((p) => (location.hash = `#p=${p}`), HARD);
+    await page.goBack();
+    await gameOnBoard(page, EASY);
+    await page.goForward();
+    await gameOnBoard(page, HARD);
+    expect(await saved(page)).toMatchObject({ puzzle: HARD });
+  });
+
+  test('a level chosen in New while the door loads comes, though its puzzle takes longer than the door', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    const doors = await hold(page, /\/assets\/advent-[^/]*\.js$/);
+    const seeds = await hold(page, /\/assets\/seeds-[^/]*\.js$/);
+    const requested = page.waitForRequest(/\/assets\/advent-[^/]*\.js$/);
+    await page.goto('/');
+    await requested;
+    await page.locator('.menu-row button', { hasText: 'New' }).click();
+    const asked = page.waitForRequest(/\/assets\/seeds-[^/]*\.js$/);
+    await page.getByRole('dialog', { name: 'New game' }).locator('.level-row[data-level="Extreme"]').click();
+    await asked;
+    doors();
+    await page.waitForTimeout(500);
+    expect((await saved(page)).puzzle ?? null).toBeNull();
+    seeds();
+    await gameOnBoard(page);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info)).toMatchObject({ level: 'Extreme' });
+  });
+
   test('a game chosen while today’s door is loading stays, on a first visit in December', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
     const release = await hold(page, /\/assets\/advent-[^/]*\.js$/);
