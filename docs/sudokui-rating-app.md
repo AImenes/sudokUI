@@ -181,11 +181,16 @@ What that means in points on the 250 S puzzles: the middle value, and the range 
 7. **The help stays with the puzzle,** finished or not, through Restart, leaving, and playing it again later. So the app also keeps the counts of the puzzles you started that have no line. My first text kept the last 200, but then the help on an older puzzle is forgotten. How long to keep them is open. They stay on the device and are not in the history file. If Steps, a jump ahead or the full solution was used, that stays too, and the puzzle gives no new line. A line it already has stays.
 8. **A line** is one finished puzzle, also one with credit 0, which stays in the list of finished puzzles and never among the five: its 81 characters in the definition's fixed form, the day, d, s, h, m and c. No points and no time. The day may be missing.
 9. **Order.** Higher credit first. Then the 81 characters, smallest text first, then less help (h, s, d, m, c in that order), then the earlier day. No day comes last.
-10. **Keeping and joining.** Put all lines in this order, keep the first line of each puzzle, then the first 50. Do this for each year, and once for lines without a day. The lifetime list is all of these, joined by the same rule.
-11. **Each list's number** is the sum of its first five credits divided by 5. Before that, show "3 of 5". The one to beat is the fifth. Puzzles the player has removed are a set that only grows. They keep their place among the 50 and are skipped when the five are picked.
+10. **Keeping and joining.** Put all lines in this order and keep the first line of each puzzle. Do this for each year, and once for lines without a day. No line is dropped. An earlier text kept the first 50, and Astra asked what happens when a player removes puzzles. The answer: from the 46th removed puzzle on, the five were wrong or missing in 200 of 200 made-up lists. A line is about 100 bytes, so a thousand finished puzzles take about 100 kB. The lifetime list is all of these, joined by the same rule.
+11. **Each list's number** is the sum of its first five credits divided by 5. Before that, show "3 of 5". The one to beat is the fifth. Puzzles the player has removed are a set that only grows. They are skipped when the five are picked.
 12. **A new version of the scale** starts new lists. The old ones are kept as they were, with their version.
 
 More help never raises the credit, and the order of the help doesn't matter.
+
+**Two additions from Astra's third review, before any code:**
+
+- **Having had help is one thing, and its price is another.** Some help is free: the name of a digit step, or a kind that is already used up. The puzzle still had help. So a line also says yes or no to help, and that alone decides whether it may stand in the list without help. The counts only decide the price.
+- **What has been paid for is saved with the game.** Rule 3 says that asking for the same step again on an unchanged board is free. That has to hold after a reload too, or the same hint is paid for twice. So the saved game also keeps what was shown, and on which board.
 
 ### What counts
 
@@ -298,7 +303,7 @@ Ten is steadier. Five gives the first number in half the time and fits on one li
 
 ### Keeping it, and moving it to another device
 
-The lists are saved in the history file (section 5), with one block for each device. If a puzzle is in both, the better line in each list counts.
+The lists are saved in the history file (section 5). If a puzzle is in two copies, the better line in each list counts.
 
 **The lists have their own switch.** It is off until you press Start, and only games you begin after that count. Turning it off deletes the lists, and bringing in an old copy must not switch it on again. They always use sudokUI's scale and say so, whichever number the header shows. Your usual time belongs to the same switch.
 
@@ -324,11 +329,13 @@ If a game already waits there, and both hold real work, the app asks which one t
 
 **Why it has to wait.** The design below has a hole that Astra found. A phone is backed up and the copy is restored on a new phone. Both now write as the same device. Play one puzzle on each, starting from 40, and "the newest block wins" gives 41 where 42 is right. These rules close it, and they come before any code:
 
-1. **A restored copy gets a new name at once.** The old block stays as a common base that nobody writes to again.
-2. **Every block says which earlier version it grew from.** If two blocks grew from the same one, neither may replace the other. The app shows that there are two, and asks.
+1. **Every time the app is opened, its first solve starts a new block under a new random name.** A block only grows, and only the page that started it writes to it. If the same name comes from two places, the larger block wins. What you see is the sum of all the blocks.
+2. **So a restored backup needs no question.** The app can't know that it has been restored, but opening it gives it a new name anyway. The blocks it brought along stay a common base.
 3. **Separate lists** for each kind of record, each year and each version of the rating. An old version is frozen, not converted.
 4. **Everything read is checked:** real dates, whole numbers, legal puzzles with one solution, and their fixed form worked out again on the device.
 5. **One write replaces everything, or nothing changes.**
+
+The first two rules are newer than the rest. Before, only a restored copy got a new name, and the app would have had to ask when two blocks had the same origin. Astra suggested giving every new revision an identity of its own and joining the revisions against their common ancestor. Rule 1 follows the first half of that, and then no ancestor is needed. We tried it on 4,000 made-up histories with solves, reloads, unnoticed restores and copies brought in. With one lasting name for each device, 3,630 of them showed a wrong count. With a new name for each opening, none did, in any order. Astra's own example comes out right too: 42 in all six orders, and 43 when a joined copy plays one more and both parents are brought in again. The cost is one small block for each opening of the app with a solve in it.
 
 The rest of this section is the design as it stood before that.
 
@@ -341,10 +348,10 @@ The rest of this section is the design as it stood before that.
 | Later: the two lists of best five | Names, e-mail, time of day, moves |
 | The version, and the day the copy was made | |
 
-**How bringing in works.** Each device's history is one block in the file, under a random name that is never sent. A block that you bring in is kept beside your own history and never mixed into it. What you see is worked out from all the blocks: counts are added, the best time wins, days are joined.
+**How bringing in works.** The history in the file is a set of blocks, each under a random name that is never sent (rules 1 and 2). The blocks you bring in are kept beside your own and never mixed into them. What you see is worked out from all the blocks: counts are added, the best time wins, days are joined.
 
 - 40 solves on the phone and 25 on the laptop make 65.
-- The same file twice changes nothing. For each device the newest block wins.
+- The same file twice changes nothing. Of two blocks with one name, the larger wins.
 - The order doesn't matter. In 4,000 made-up histories on three devices, no order gave another answer and no solve was counted twice.
 - It is all or nothing: one write in one place. If storage is full, nothing changes.
 - You see a preview first and can cancel. A file that is damaged, over 1 MB or from a newer version is refused, with the reason.
