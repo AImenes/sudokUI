@@ -1989,7 +1989,7 @@ export default function App() {
               <button
                 onClick={() => {
                   setDialog('none');
-                  // the dialog has said that a helped daily keeps its help: the notices need not (links.ts, withHelp)
+                  // the dialog has said that a helped daily keeps its help: the notices need not (gameStore.ts, withHelp)
                   const counted = custom ? null : countedOf(info);
                   if (counted) useDailyStats.getState().tellHelp(counted.no);
                   restart();

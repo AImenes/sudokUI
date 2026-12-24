@@ -9,7 +9,7 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 1. **Two personal lists,** kept apart: *Best five without help* and *Best five with help*, with graded credit in the second.
 2. **"3,000+" while you play.** The experimental number is in the card, and only when you ask for it.
 3. **Building can start.** HoDoKu stays the default.
-4. **HoDoKu means HoDoKu alone.** With ours chosen, a tap on the number shows the SE rating and HoDoKu's beside it, for players who know those scales.
+4. **HoDoKu means HoDoKu alone.** With ours chosen, only our number is shown during play. A tap on it shows the SE rating and HoDoKu's small under ours, for players who know those scales.
 
 ## 2. The eleven questions
 
@@ -41,13 +41,15 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 
 **Two more conditions for becoming the default:** no loss on ordinary puzzles, and the same answer from somebody else. I had left both out because they are hard to get. That was no reason.
 
-## 4. Where I went another way
+## 4. What is left out, and what is new since the plan
 
-| Astra's advice | What I did | Why |
-|---|---|---|
-| Show the card's comparison, "higher than 38%", with its denominator | Left out for now | The set of 2,500 puzzles it compares with doesn't exist yet |
-| A beta of the two lists after the credit and disclosure tests | Not started | The bookkeeping of help comes first. It touches Check, Scan, hints, Restart and saved games, and I didn't want it in the same change as the preview |
-| Import and other places could show our number too | Import shows it only when sudokUI is chosen. The public rating page doesn't show it at all | The public page is read by people who never saw the word Preview |
+| What | Whose idea | What I did | Why |
+|---|---|---|---|
+| An optional beta of the two lists, once the counting of help is checked | Astra's | Not started | The bookkeeping of help comes first. It touches Check, Scan, hints, Restart and saved games, and I didn't want it in the same change as the preview |
+| "Harder than 38% of our puzzles" in the card | Ours, in version 2 | Left out for now | The set of 2,500 puzzles it compares with doesn't exist yet |
+| "≈1,990" for an estimate | Astra's | It says "~1,990" in the header and "about 1,990" in the card | The words are easier to read, and a screen reader says them |
+| Our number in Import | New | Only when sudokUI is chosen | It follows the setting like the header. The public page that rates any sudoku doesn't show it, as its readers never saw the word Preview |
+| The SE rating and HoDoKu's in the card | The owner's, 24 December | Small, under ours | Players who know another scale can compare. Astra's handoff asked that the SE rating be a separate comparison, worked out only when needed. That is how it is built: no number is worked out from another, and nothing of it is loaded while HoDoKu is chosen |
 
 ## 5. What was built
 
@@ -55,7 +57,7 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 |---|---|
 | The engine, version 1.0, and how to use it | [src/sudokuiRating](../src/sudokuiRating/README.md) |
 | The same in plain Python | `src/sudokuiRating/python/sudokui_rating.py` |
-| 104 test puzzles, made by the program Astra reviewed and not by the app's engine | `tests/fixtures/sudokui-rating-1.0.json` |
+| 107 test puzzles, one of them beyond the rating, made by the program Astra reviewed and not by the app's engine | `tests/fixtures/sudokui-rating-1.0.json` |
 | The background workers and what is kept | `src/state/ratingRequests.ts`, `ownRating.ts`, `ownRatingWorker.ts`, `seRating.ts`, `seRatingWorker.ts` |
 | The SE rating, a port of Sudoku Explainer | `src/explainer/`, [se-rating.md](se-rating.md) |
 | The words, the card and the mark in the header | `src/ui/ownRatingText.ts`, `src/ui/OwnRating.tsx`, `src/ui/OwnMark.tsx` |
@@ -80,3 +82,5 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 **R7. The history file.** Do the five rules in section 5 there close the hole? What about a phone restored twice?
 
 **R8. The words.** Does the card promise anything that [the evidence](sudokui-rating-evidence.md) doesn't carry?
+
+**R9. The SE rating.** Is it the number the program gives, on puzzles of your own? Does "at least" say the right thing when the time runs out? Can anybody take the three numbers for one scale?

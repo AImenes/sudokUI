@@ -56,7 +56,7 @@ const ui: Dictionary = {
   "Adds up a price for every step of a solution. The levels come from this rating.": "Legger sammen en pris for hvert steg i en løsning. Nivåene kommer fra denne vanskelighetsgraden.",
   "Estimates how much work a puzzle is for a person. 500 points more means about twice the work. Twice the work is not twice the time. A preview: it has not been tested on new players yet.": "Anslår hvor mye arbeid en oppgave er for et menneske. 500 poeng mer betyr omtrent dobbelt så mye arbeid. Dobbelt så mye arbeid betyr ikke dobbelt så lang tid. En forhåndsversjon: Den er ikke prøvd på nye spillere ennå.",
   "The choice changes the number beside the level, in the browser tab and when you win. Levels, records, links and pictures stay HoDoKu’s.": "Valget endrer tallet ved siden av nivået, i nettleserfanen og når du vinner. Nivåer, rekorder, lenker og bilder følger fortsatt HoDoKu.",
-  "With sudokUI chosen, a tap on the number shows the SE rating and HoDoKu’s beside it.": "Når sudokUI er valgt, viser et trykk på tallet også SE-vanskelighetsgraden og HoDoKus.",
+  "With sudokUI chosen, a tap on the number shows the SE rating and HoDoKu’s too.": "Når sudokUI er valgt, viser et trykk på tallet også SE-vanskelighetsgraden og HoDoKus.",
   "It shows HoDoKu’s rating, so it rests while the sudokUI rating is shown": "Den viser HoDoKu-vanskelighetsgraden, så den hviler mens sudokUI-vanskelighetsgraden vises",
   "Paste the puzzle itself to check its difficulty.": "Lim inn selve oppgaven for å se vanskelighetsgraden.",
   "Winter night": "Vinternatt",

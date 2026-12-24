@@ -742,7 +742,7 @@ const fr: LearnLocale = {
       },
       {
         "title": "La difficulté propre à sudokUI, en version préliminaire",
-        "text": "sudokUI a aussi sa propre difficulté. Elle estime le temps qu’il faut pour résoudre une grille : 500 points de plus représentent environ deux fois plus de travail. Elle a été réglée sur des temps de résolution venant de deux autres sites et reste en version préliminaire tant qu’elle n’a pas été testée auprès de nouveaux joueurs. Choisissez-la sous « Difficulté » dans les Paramètres. La difficulté HoDoKu reste celle affichée par défaut, et les niveaux sont toujours ceux de HoDoKu."
+        "text": "sudokUI a aussi sa propre difficulté. Elle estime la quantité de travail qu’une grille demande à une personne. 500 points de plus représentent environ deux fois plus de travail. Deux fois plus de travail ne veut pas dire deux fois plus de temps. Elle a été réglée sur des temps de résolution venant de deux autres sites et reste en version préliminaire tant qu’elle n’a pas été testée auprès de nouveaux joueurs. Choisissez-la sous « Difficulté » dans les Paramètres. La difficulté HoDoKu reste celle affichée par défaut, et les niveaux sont toujours ceux de HoDoKu."
       },
       {
         "title": "Les cinq niveaux de HoDoKu",
@@ -916,7 +916,7 @@ const fr: LearnLocale = {
           "paragraphs": [
             "sudokUI est un projet indépendant, sans lien avec HoDoKu.",
             "Pour les indices, les Étapes et l’entraînement, sudokUI utilise son propre solveur. Il ajoute des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair, la Medusa 3D, Fireworks, Tridagon et l’Exocet, et laisse de côté quelques-unes de celles de HoDoKu, comme les poissons Mutant et Kraken. Le chemin de ses indices peut donc différer de celui de HoDoKu, et les points de ses étapes ne donnent pas toujours la difficulté affichée.",
-            "sudokUI a aussi sa propre difficulté, en version préliminaire, que vous pouvez activer dans les Paramètres. Elle estime le temps qu’il faut pour résoudre une grille et a été réglée sur des temps de résolution venant de deux autres sites. La difficulté HoDoKu reste celle affichée par défaut : c’est la référence que chacun peut vérifier dans HoDoKu lui-même.",
+            "sudokUI a aussi sa propre difficulté, en version préliminaire, que vous pouvez activer dans les Paramètres. Elle estime la quantité de travail qu’une grille demande à une personne et a été réglée sur des temps de résolution venant de deux autres sites. La difficulté HoDoKu reste celle affichée par défaut : c’est la référence que chacun peut vérifier dans HoDoKu lui-même.",
             "Nouvelle partie propose aussi deux choix plus resserrés que HoDoKu n’a pas : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3 000. Le niveau d’une grille est toujours l’un des cinq de HoDoKu."
           ]
         },

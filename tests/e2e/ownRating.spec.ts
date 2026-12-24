@@ -167,7 +167,7 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
   await page.getByRole('button', { name: 'How to play, modes and shortcuts' }).click();
   await expect(page.locator('.info-dialog')).toContainText('its sudokUI rating, a preview');
   await page.keyboard.press('Escape');
-  await page.locator('.menu-row').getByRole('button', { name: /^Learn/ }).click();
+  await page.locator('.menu-row button').filter({ hasText: 'Learn' }).click();
   await page.getByRole('dialog').getByRole('tab').last().click();
   await expect(page.locator('.current-rating')).toHaveCount(0);
   await page.keyboard.press('Escape');

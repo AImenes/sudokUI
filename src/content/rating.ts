@@ -26,7 +26,7 @@ export const RATING_POINTS: { title: string; text: string }[] = [
   },
   {
     title: 'sudokUI’s own rating, a preview',
-    text: 'sudokUI also has a rating of its own. It estimates how long a puzzle takes people: 500 points more means about twice the work. It was tuned on solving times from two other sites and stays a preview until it has been tested on new players. Choose it under Rating in Settings. HoDoKu’s rating stays the default, and the levels are always HoDoKu’s.'
+    text: 'sudokUI also has a rating of its own. It estimates how much work a puzzle is for a person. 500 points more means about twice the work. Twice the work is not twice the time. It was tuned on solving times from two other sites and stays a preview until it has been tested on new players. Choose it under Rating in Settings. HoDoKu’s rating stays the default, and the levels are always HoDoKu’s.'
   },
   {
     title: 'HoDoKu’s five levels',

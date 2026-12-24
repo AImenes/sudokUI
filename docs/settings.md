@@ -77,7 +77,7 @@ the sudokUI rating, a preview (`ratingShown`). It changes the number in the
 header, the tab’s title, the win screen and Import. Levels, records, links,
 pictures, the S puzzles and dailies stay HoDoKu’s. With HoDoKu
 chosen, nothing of ours is shown or worked out. With sudokUI chosen, a tap on the
-number shows the SE rating and HoDoKu’s beside it. The gauge belongs to
+number shows the SE rating and HoDoKu’s too, small under ours. The gauge belongs to
 HoDoKu’s score, so its switch rests meanwhile. The
 whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 

@@ -728,7 +728,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "sudokUIs egen vanskelighetsgrad, en forhåndsversjon",
-        "text": "sudokUI har også en egen vanskelighetsgrad. Den anslår hvor lang tid folk bruker på en oppgave: 500 poeng mer betyr omtrent dobbelt så mye arbeid. Den er justert etter løsetider fra to andre nettsteder, og er en forhåndsversjon til den er prøvd på nye spillere. Du velger den under «Vanskelighetsgrad» i Innstillinger. HoDoKu-vanskelighetsgraden er fortsatt standard, og nivåene er alltid HoDoKus."
+        "text": "sudokUI har også en egen vanskelighetsgrad. Den anslår hvor mye arbeid en oppgave er for et menneske. 500 poeng mer betyr omtrent dobbelt så mye arbeid. Dobbelt så mye arbeid betyr ikke dobbelt så lang tid. Den er justert etter løsetider fra to andre nettsteder, og er en forhåndsversjon til den er prøvd på nye spillere. Du velger den under «Vanskelighetsgrad» i Innstillinger. HoDoKu-vanskelighetsgraden er fortsatt standard, og nivåene er alltid HoDoKus."
       },
       {
         "title": "HoDoKus fem nivåer",
@@ -902,7 +902,7 @@ const nb: LearnLocale = {
           "paragraphs": [
             "sudokUI er et uavhengig prosjekt og har ingen tilknytning til HoDoKu.",
             "Til hint, Steg og øving bruker sudokUI en løser av sin egen. Den legger til teknikker som HoDoKu ikke har, som WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon og Exocet, og den utelater noen av HoDoKus, som mutantfisk og Kraken-fisk. Stien hintene går, kan derfor avvike fra HoDoKus, og poengene for stegene summerer seg ikke alltid til vanskelighetsgraden.",
-            "sudokUI har også en egen vanskelighetsgrad, en forhåndsversjon du kan slå på i Innstillinger. Den anslår hvor lang tid folk bruker på en oppgave, og er justert etter løsetider fra to andre nettsteder. HoDoKu-vanskelighetsgraden er fortsatt standard: den er målestokken alle kan sjekke i HoDoKu selv.",
+            "sudokUI har også en egen vanskelighetsgrad, en forhåndsversjon du kan slå på i Innstillinger. Den anslår hvor mye arbeid en oppgave er for et menneske, og er justert etter løsetider fra to andre nettsteder. HoDoKu-vanskelighetsgraden er fortsatt standard: den er målestokken alle kan sjekke i HoDoKu selv.",
             "Nytt spill har også to smalere valg som HoDoKu ikke har: Nybegynner, oppgavene på Lett med vanskelighetsgrad 400 eller lavere, og Mareritt, oppgavene på Ekstrem med vanskelighetsgrad over 3000. En oppgaves nivå er alltid ett av HoDoKus fem."
           ]
         },

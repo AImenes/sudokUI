@@ -16,7 +16,7 @@
 
 Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*. Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. In the header it carries the S of the logo where there is no room for the name. In Import it stands under HoDoKu's.
 
-**The card** is at the top of the last tab in Learn, where a tap on the header's number leads. With HoDoKu chosen it shows HoDoKu's rating alone, as it always has, and nothing of ours is worked out. With sudokUI chosen it shows three, each under its own name: ours with what it is made of, the SE rating, and HoDoKu's. The owner decided this on 24 December 2026, for players who know the other scales.
+**The card** is at the top of the last tab in Learn, where a tap on the header's number leads. With HoDoKu chosen it shows HoDoKu's rating alone, as it always has, and nothing of ours is worked out. With sudokUI chosen our number leads, with what it is made of, and the same puzzle's numbers in two other systems stand small under it: the SE rating and HoDoKu's. The owner decided this on 24 December 2026: only our number while you play, and the others for reference when you tap it, for players who know those scales. HoDoKu's dial and its picture to save are in the card only when HoDoKu is chosen.
 
 | Never changes with the setting |
 |---|
@@ -41,7 +41,8 @@ So the header can say "1,730 · Hard", and the two say different things: the lev
 | Extreme | 1,940 | 2,280 | 2,640 |
 
 - The small gauge in the header belongs to HoDoKu's score, so it is hidden while our number is shown.
-- "Hide difficulty while playing" hides both ratings and the level, and our rating isn't even worked out.
+- "Hide difficulty while playing" hides every rating and the level, and none of ours is even worked out. Once the puzzle is solved, the number and the card are there.
+- "Aim for a rating" works on HoDoKu's scale whatever you choose. While our number is shown, it says so.
 - Developer mode used to show an older sudokUI figure and subtract HoDoKu's score from it. That figure is a sum of step prices, not this rating. It is now called "path cost", and the subtraction is gone.
 
 ### What the header and the card show
@@ -52,6 +53,7 @@ So the header can say "1,730 · Hard", and the two say different things: the lev
 | Estimate below 3,000 | ~1,990 | about 1,990 |
 | 3,000 or more | 3,000+ | 3,000+, and "Show the experimental score", which gives about 3,900 |
 | Beyond this rating | — | Beyond this rating, with the reason |
+| A full grid | — | Every cell is filled, so there is nothing to rate |
 | Being worked out | … | Working it out… |
 | Didn't finish in 20 seconds, or failed | — | Not worked out this time. Try again |
 
@@ -65,14 +67,18 @@ Locked candidates and pairs         11%
 Harder steps                        49%
 
 About the sudokUI rating
+----------------------------------------
+Other ratings, for reference
 
 SE 4.2
 Rates the hardest step alone, from 1.0 to about 12.
 
 Hard · HoDoKu 862
+Adds up a price for every step of a solution.
+The levels come from this rating.
 ```
 
-- **None of these numbers goes into another.** They stand side by side because they answer different questions.
+- **None of these numbers goes into another.** They answer different questions, and the card says in a line what each one measures.
 - **SE** is Sudoku Explainer's rating, which many players know from forums. It is worked out while the card is open, in a worker of its own. Most puzzles take a few milliseconds. The hardest known ones take most of a minute, so after 6 seconds it stops and says "at least 11.3". It says "SE" and not the program's full name, because of the owner's rule of 9 December that the app names no other service. The credits are in the repository's README. More in [se-rating.md](se-rating.md).
 - **The three shares** say what the work is made of. The first wall is among the harder steps. They stay hidden with the experimental score until you ask for it.
 - **The rating is worked out on the device,** in a background worker of its own, and only while something on the screen needs it. With HoDoKu chosen, no rating of ours is worked out and no worker is started.
@@ -89,7 +95,7 @@ An answer has a status and a version number. Only "rated" carries a number.
 | Status | Meaning | What the player sees | Kept for this visit? |
 |---|---|---|---|
 | Rated | One solution, and the recipe finished | The number | Yes |
-| Already solved | The grid is full and correct | "—" in the top bar, and the card says that there is nothing to rate | Yes |
+| Already solved | The grid is full and correct | "—" in the header. The card says that there is nothing to rate | Yes |
 | Not valid | Not 81 cells, a strange sign, or the same digit twice in a row, column or box | The app never asks. Import says what is wrong | Yes |
 | No solution | Breaks no rule so far, but can't be finished | The app never asks. Import says so | Yes |
 | Several solutions | More than one way to finish | The app never asks. Import says so | Yes |

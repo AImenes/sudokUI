@@ -2,7 +2,7 @@
 
 **Version 1.0, frozen 24 December 2026.** Astra and I have agreed on it. The numbers never change under this version. A change to the recipe gets a new version number. The overview is [sudokui-rating.md](sudokui-rating.md).
 
-**Programs.** [src/sudokuiRating](../src/sudokuiRating/README.md) in TypeScript, which is what the app runs, and one in plain Python beside it. `tests/fixtures/sudokui-rating-1.0.json` holds every figure for 104 puzzles, for anyone who writes a third.
+**Programs.** [src/sudokuiRating](../src/sudokuiRating/README.md) in TypeScript, which is what the app runs, and one in plain Python beside it. `tests/fixtures/sudokui-rating-1.0.json` holds every figure for 107 puzzles, one of them beyond the rating, for anyone who writes a third.
 
 This is enough to rebuild the rating in any language. Everything is whole-number arithmetic until the last line, so any language gives the same answer if its whole numbers are exact up to 2^53. `floor` rounds down.
 

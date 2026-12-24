@@ -1580,7 +1580,7 @@ function recordDaily(s: GameStore) {
   // the win screen says which solve stands by this (VictoryDialog)
   useGame.setState({ dailyKept: stands });
   // and, of a solve with help, that a daily keeps it: nothing needs to
-  // say so again when the day is next opened (links.ts, withHelp)
+  // say so again when the day is next opened (withHelp)
   if (s.assisted) daily.noteHelp(result.no, true);
   if (stands) daily.recordPlayed(result.no, { date: counted.date, level: s.info.level, score: s.info.score, seconds: result.seconds, assisted: s.assisted, ...(s.untimed ? { untimed: true } : {}) });
   // the switch is the player's word for daily times: a door's goes only
@@ -3444,12 +3444,12 @@ export const useGame = create<GameStore>()(
           const s = get();
           if (same(s.info) && !s.custom && !s.won) {
             const t = translator();
-            set({ notice: t('Your game on this puzzle, where you left it') });
+            set({ notice: withHelp(t('Your game on this puzzle, where you left it')) });
             return true;
           }
           // kept, it comes back, named as Back to it names it
           if (get().resumeSetAside((info, won) => same(info) && !won)) {
-            set({ notice: whereLeft() });
+            set({ notice: withHelp(whereLeft()) });
             return true;
           }
           return false;
@@ -3991,6 +3991,26 @@ export function whereLeft(): string {
   const t = translator();
   const g = useGame.getState();
   return t('Back to {game}, where you left it', { game: nameAmong(g, [g, ...(g.setAside ? [g.setAside] : [])]) });
+}
+
+/** that the daily or the door on the board keeps the help used on it (keepHelp), so nobody plays it through for a time that cannot go in */
+export const helpLine = () => {
+  const t = translator();
+  return countedOf(useGame.getState().info)?.door
+    ? t('You have used help on this door, so its time stays out of everyone’s times')
+    : t('You have used help on this daily, so its time stays out of everyone’s times');
+};
+
+/**
+ * The notice a game opens with; and, the first time a daily or a door that
+ * was helped opens again unsolved, that it keeps its help, as a sentence
+ * after it (helpLine). Once for each (dailyStats.ts, tellHelp): the
+ * Restart dialog and the win screen say it too, and count.
+ */
+export function withHelp(line: string): string {
+  const s = useGame.getState();
+  const counted = s.solved ? null : countedOf(s.info);
+  return counted && useDailyStats.getState().tellHelp(counted.no) ? `${line}. ${helpLine()}` : line;
 }
 
 /**

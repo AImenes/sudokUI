@@ -830,7 +830,7 @@ const de: LearnLocale = {
       },
       {
         "title": "Die eigene Bewertung von sudokUI, eine Vorabversion",
-        "text": "sudokUI hat auch eine eigene Bewertung. Sie schätzt, wie lange Menschen für ein Sudoku brauchen: 500 Punkte mehr bedeuten etwa doppelt so viel Arbeit. Sie wurde an Lösungszeiten von zwei anderen Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Du wählst sie in den Einstellungen unter „Bewertung“. Die HoDoKu-Bewertung bleibt der Standard, und die Stufen sind immer die von HoDoKu."
+        "text": "sudokUI hat auch eine eigene Bewertung. Sie schätzt, wie viel Arbeit ein Sudoku für einen Menschen ist. 500 Punkte mehr bedeuten etwa doppelt so viel Arbeit. Doppelt so viel Arbeit heißt nicht doppelt so lange. Sie wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Du wählst sie in den Einstellungen unter „Bewertung“. Die HoDoKu-Bewertung bleibt der Standard, und die Stufen sind immer die von HoDoKu."
       },
       {
         "title": "Die fünf Stufen von HoDoKu",
@@ -1004,7 +1004,7 @@ const de: LearnLocale = {
           "paragraphs": [
             "sudokUI ist ein unabhängiges Projekt und steht in keiner Verbindung zu HoDoKu.",
             "Für Hinweise, Schritte und Üben nutzt sudokUI einen eigenen Löser. Er ergänzt Techniken, die HoDoKu nicht hat, etwa WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon und Exocet, und lässt einige Techniken von HoDoKu weg, etwa Mutant- und Kraken-Fische. Der Weg seiner Hinweise kann deshalb von dem von HoDoKu abweichen, und die Punkte seiner Schritte ergeben nicht immer die Bewertung.",
-            "sudokUI hat auch eine eigene Bewertung, eine Vorabversion, die du in den Einstellungen einschalten kannst. Sie schätzt, wie lange Menschen für ein Sudoku brauchen, und wurde an Lösungszeiten von zwei anderen Websites abgestimmt. Voreingestellt bleibt die HoDoKu-Bewertung: Sie ist der Maßstab, den jeder in HoDoKu selbst prüfen kann.",
+            "sudokUI hat auch eine eigene Bewertung, eine Vorabversion, die du in den Einstellungen einschalten kannst. Sie schätzt, wie viel Arbeit ein Sudoku für einen Menschen ist, und wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt. Voreingestellt bleibt die HoDoKu-Bewertung: Sie ist der Maßstab, den jeder in HoDoKu selbst prüfen kann.",
             "Unter Neues Spiel gibt es außerdem zwei engere Untergruppen, die HoDoKu nicht hat: Anfänger, die Sudokus der Stufe Leicht mit einer Bewertung von 400 oder weniger, und Albtraum, die Sudokus der Stufe Extrem mit einer Bewertung über 3.000. Die Stufe eines Sudokus ist immer eine der fünf von HoDoKu."
           ]
         },

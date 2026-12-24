@@ -11,7 +11,7 @@
 // game makes one of two go, a daily or a door the player taps in the app
 // asks which to keep (playDaily, playDoor); an address opened from outside
 // never asks (staying, in the store, says which stays).
-import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition, whichToKeep, countedOf } from '../state/gameStore';
+import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition, whichToKeep, countedOf, helpLine, withHelp } from '../state/gameStore';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
 import { rateOff } from '../state/rateOff';
 import type { PositionRefusal, GameInfo, Keep } from '../state/gameStore';
@@ -25,33 +25,17 @@ import { loadAdvent, findDoor, calendarYears } from '../content/advent';
 import { calendarOpen, doorDate, doorOf, doorState, isDoor, seasonYear } from '../content/season';
 import { play } from '../state/play';
 
-/** that the daily or the door on the board keeps the help used on it (gameStore.ts, keepHelp), so nobody plays it through for a time that cannot go in */
-const helpLine = () => {
-  const t = translator();
-  return countedOf(useGame.getState().info)?.door
-    ? t('You have used help on this door, so its time stays out of everyone’s times')
-    : t('You have used help on this daily, so its time stays out of everyone’s times');
-};
+/** the notice now up says already that this daily or door keeps its help (gameStore.ts, withHelp) */
+const saidHelp = () => !!useGame.getState().notice?.endsWith(helpLine());
 
 /**
- * The notice a game opens with; and, the first time a daily or a door that
- * was helped opens again unsolved, that it keeps its help, as a sentence
- * after it (helpLine). Once for each (dailyStats.ts, tellHelp): the
- * Restart dialog and the win screen say it too, and count.
+ * The challenger's time becomes the one to beat, and the player is told.
+ * The daily that opened just before with this link may have said that it
+ * keeps its help (`said`): that stays, after the challenge's own line.
  */
-function withHelp(line: string): string {
-  const s = useGame.getState();
-  const counted = s.solved ? null : countedOf(s.info);
-  return counted && useDailyStats.getState().tellHelp(counted.no) ? `${line}. ${helpLine()}` : line;
-}
-
-/** the challenger's time becomes the one to beat, and the player is told */
-export function challenge(vs: number) {
+export function challenge(vs: number, said = saidHelp()) {
   const t = translator();
   const line = t('A challenge: solve it faster than {time}', { time: clockOf(vs) });
-  // the daily that opened just before with this link may have said that it
-  // keeps its help: that stays, after the challenge's own line
-  const said = !!useGame.getState().notice?.endsWith(helpLine());
   const notice = said ? `${line}. ${helpLine()}` : withHelp(line);
   useGame.setState((s) => ({ info: s.info && { ...s.info, challenge: vs }, notice }));
 }
@@ -73,12 +57,15 @@ const fromLink = () => useGame.setState((s) => ({ info: s.info && { ...s.info, f
 /** the challenger's time over the game already on the board */
 function challengeCurrent(vs: number) {
   // a finished game, or one not yet begun, starts over against that time,
-  // as the link's game; one under way keeps its moves and takes the time on
+  // as the link's game; one under way keeps its moves and takes the time on.
+  // (Restart's own notice goes over what the game came back with, so
+  // whether that said the daily keeps its help is asked before it)
+  const said = saidHelp();
   if (useGame.getState().won || untouched()) {
     useGame.getState().restart();
     fromLink();
   }
-  challenge(vs);
+  challenge(vs, said);
 }
 
 /** the board holds this day's daily, not a puzzle being typed in */
@@ -506,7 +493,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
     // unless it is solved, when Import plays it again, or its practice
     if (!g.custom && g.info?.puzzle === cells && (from !== 'import' || (!g.won && !g.info.practiceTech))) {
       if (vs) challengeCurrent(vs);
-      else if (from === 'import') useGame.setState({ notice: t('Your game on this puzzle, where you left it') });
+      else if (from === 'import') useGame.setState({ notice: withHelp(t('Your game on this puzzle, where you left it')) });
       positionRefused();
       return { opened: true };
     }

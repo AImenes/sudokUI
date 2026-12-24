@@ -127,7 +127,16 @@ GitHub helps other solvers find it.
 Thank you to **Bernhard Hobiger** for [HoDoKu](https://hodoku.sourceforge.net/),
 its techniques and its scoring system. [yoki123/hodoku](https://github.com/yoki123/hodoku)
 brought the source to GitHub and [PseudoFish/Hodoku](https://github.com/PseudoFish/Hodoku)
-continued that work. Some techniques follow definitions documented by
+continued that work.
+
+Thank you to **Nicolas Juillerat** for Sudoku Explainer and its difficulty rating,
+to gsf for `serate`, which prints that rating, and to the contributors of
+[SukakuExplainer](https://github.com/SudokuMonster/SukakuExplainer), who carried
+both on: dobrichev, 1to9only, SudokuMonster and sudokuwiki. Our
+[port of the rating](docs/se-rating.md) is made from their source, LGPL 2.1, and is
+under GPL-3.0 here, as the LGPL allows.
+
+Some techniques follow definitions documented by
 [SudokuWiki](https://www.sudokuwiki.org/). The link importer uses a
 [port of lz-string](src/content/lzString.ts) by pieroxy, © 2013, MIT licence.
 

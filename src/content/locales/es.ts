@@ -780,7 +780,7 @@ const es: LearnLocale = {
       },
       {
         "title": "La dificultad propia de sudokUI, en versión preliminar",
-        "text": "sudokUI también tiene una dificultad propia. Estima cuánto tarda la gente en resolver un sudoku: 500 puntos más suponen más o menos el doble de trabajo. Se ajustó con tiempos de resolución de otros dos sitios web y seguirá en versión preliminar hasta que se haya probado con jugadores nuevos. Elígela en «Dificultad», dentro de Ajustes. La dificultad HoDoKu sigue siendo la predeterminada, y los niveles son siempre los de HoDoKu."
+        "text": "sudokUI también tiene una dificultad propia. Estima cuánto trabajo le da un sudoku a una persona. 500 puntos más suponen más o menos el doble de trabajo. El doble de trabajo no es el doble de tiempo. Se ajustó con tiempos de resolución de otros dos sitios web y seguirá en versión preliminar hasta que se haya probado con jugadores nuevos. Elígela en «Dificultad», dentro de Ajustes. La dificultad HoDoKu sigue siendo la predeterminada, y los niveles son siempre los de HoDoKu."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -954,7 +954,7 @@ const es: LearnLocale = {
           "paragraphs": [
             "sudokUI es un proyecto independiente y no tiene relación con HoDoKu.",
             "Para las pistas, los Pasos y la práctica, sudokUI usa un resolvedor propio. Añade técnicas que HoDoKu no tiene, como WXYZ-Wing, Chute Remote Pair, 3D Medusa, Fireworks, Tridagon y Exocet, y deja fuera algunas de HoDoKu, como los peces mutantes y los peces Kraken. Por eso la ruta de sus pistas puede diferir de la de HoDoKu, y los puntos de sus pasos no siempre suman la dificultad.",
-            "sudokUI también tiene una dificultad propia, en versión preliminar, que puedes activar en Ajustes. Estima cuánto tarda la gente en resolver un sudoku y se ajustó con tiempos de resolución de otros dos sitios web. La dificultad HoDoKu sigue siendo la predeterminada: es la referencia que cualquiera puede comprobar en el propio HoDoKu.",
+            "sudokUI también tiene una dificultad propia, en versión preliminar, que puedes activar en Ajustes. Estima cuánto trabajo le da un sudoku a una persona y se ajustó con tiempos de resolución de otros dos sitios web. La dificultad HoDoKu sigue siendo la predeterminada: es la referencia que cualquiera puede comprobar en el propio HoDoKu.",
             "Nueva partida también ofrece dos opciones más acotadas que HoDoKu no tiene: Principiante, los sudokus de nivel Fácil con una dificultad de 400 o menos, y Pesadilla, los de nivel Extremo con una dificultad de más de 3000. El nivel de un sudoku siempre es uno de los cinco de HoDoKu."
           ]
         },

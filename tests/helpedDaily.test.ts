@@ -276,6 +276,57 @@ describe('a daily helped before it is solved', () => {
     expect(g().notice).toBe('Back to today’s daily, where you left it');
   });
 
+  it('brought back and started over by one challenge link, says so all the same: the restart does not take the line with it', async () => {
+    // pasted into Import over the daily itself, and followed with a puzzle
+    // being typed in over it: the daily comes back, helped and with nothing
+    // played on it, so the challenge starts it over at once
+    const ways: [string, () => Promise<unknown>][] = [
+      ['Import', () => open(`https://sudokui.app/daily/${DAY}?vs=300`, 'import')],
+      ['its address, over a puzzle being typed in', () => (g().startCustomEntry(), open(`https://sudokui.app/daily/${DAY}?vs=300`))],
+      ['its puzzle’s address, over a puzzle being typed in', () => {
+        const { puzzle } = g().info!;
+        g().startCustomEntry();
+        return open(`https://sudokui.app/p/${puzzle}/?vs=300`);
+      }]
+    ];
+    for (const [name, way] of ways) {
+      useDailyStats.setState({ helped: {} });
+      useGame.setState({ info: null, setAside: null, custom: false, customBackup: null });
+      await startDaily();
+      g().requestHint();
+      await way();
+      expect(g().info, name).toMatchObject({ dailyNo: NO, challenge: 300 });
+      expect(g().notice, name).toBe(`A challenge: solve it faster than 5:00. ${TOLD}`);
+      expect(d().helped, name).toEqual({ [NO]: 'told' });
+      // said once: the next challenge has its own line alone
+      await open(`https://sudokui.app/daily/${DAY}?vs=200`, 'import');
+      expect(g().notice, name).toBe('A challenge: solve it faster than 3:20');
+    }
+  });
+
+  it('brought back by its own grid pasted into Import, says so once, on the board and from the slot', async () => {
+    for (const from of ['board', 'slot']) {
+      useDailyStats.setState({ helped: {} });
+      useGame.setState({ info: null, setAside: null });
+      await startDaily();
+      const { puzzle } = g().info!;
+      play(3);
+      g().requestHint();
+      if (from === 'slot') await open(`https://sudokui.app/p/${EASY}/`);
+      const line = from === 'slot' ? 'Back to today’s daily, where you left it' : 'Your game on this puzzle, where you left it';
+      await g().importPuzzle(puzzle);
+      expect(g()).toMatchObject({ assisted: true });
+      expect(entries()).toBe(3);
+      expect(g().notice, from).toBe(`${line}. ${TOLD}`);
+      await g().importPuzzle(puzzle);
+      expect(g().notice, from).toBe('Your game on this puzzle, where you left it');
+      // and so does the address of its puzzle, pasted there
+      useDailyStats.setState({ helped: { [NO]: 'used' } });
+      await open(`https://sudokui.app/p/${puzzle}/`, 'import');
+      expect(g().notice, from).toBe(`Your game on this puzzle, where you left it. ${TOLD}`);
+    }
+  });
+
   it('after a reload, a reload that lost the game, and the error screen’s Clear, has its help', async () => {
     await startDaily();
     g().check();

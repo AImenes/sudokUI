@@ -39,8 +39,8 @@ describe('a rating says whose it is', () => {
       for (const [key, text] of Object.entries(table)) {
         if (!key.includes('{score}')) continue;
         held++;
-        // {system} is the name itself, HoDoKu or sudokUI (a step's price in the hint panel)
-        const named = (s: string) => /HoDoKu|sudokUI|\{system\}/.test(s.replace('sudokui.app', ''));
+        // {system} is the name itself, HoDoKu or sudokUI (a step's price in the hint panel); SE is the third scale, in the rating card alone
+        const named = (s: string) => /HoDoKu|sudokUI|\bSE\b|\{system\}/.test(s.replace('sudokui.app', ''));
         expect(named(key), key).toBe(true);
         expect(named(text), `${lang}: ${text}`).toBe(true);
       }
