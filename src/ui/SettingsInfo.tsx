@@ -436,6 +436,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
               </dd>
             </dl>
             <p>{t('The choice changes the number beside the level, in the browser tab and when you win. Levels, records, links and pictures stay HoDoKu’s.')}</p>
+            <p>{t('With sudokUI chosen, a tap on the number shows the SE rating and HoDoKu’s beside it.')}</p>
           </div>
         </div>
         <Toggle

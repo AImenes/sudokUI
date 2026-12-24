@@ -1,10 +1,11 @@
 /**
  * sudokUI's own rating as a player meets it (docs/sudokui-rating-app.md):
  * HoDoKu's number until it is chosen, then ours in the top bar, the tab, the
- * rating card and on the win screen, and nothing else changed by it: the
- * level, the address, the saved game and the order of the S puzzles stay as
- * they were. Nothing is loaded for a player who has not asked, and nothing
- * is told while the difficulty is hidden.
+ * rating card, with the SE rating and HoDoKu's beside it, and on the win
+ * screen, and nothing else changed by it: the level, the address, the saved
+ * game and the order of the S puzzles stay as they were. Nothing is loaded
+ * for a player who has not asked, and nothing is told while the difficulty
+ * is hidden.
  */
 import { test, expect, Page } from '@playwright/test';
 import { parseGrid, gridToString } from '../../src/engine/board';
@@ -31,7 +32,7 @@ async function open(page: Page, puzzle: string, settings: Record<string, unknown
 /** which of our workers the page has started */
 const own = (page: Page) => {
   const urls: string[] = [];
-  page.on('worker', (w) => /ownRating/.test(w.url()) && urls.push(w.url()));
+  page.on('worker', (w) => /ownRating|seRating/.test(w.url()) && urls.push(w.url()));
   return urls;
 };
 
@@ -56,6 +57,11 @@ test.describe('without a service worker', () => {
     await open(page, WORKED);
     await expect(number(page)).toHaveText('862');
     await expect(page).toHaveTitle('sudokUI | 862');
+    // the card holds HoDoKu's alone, as it always has
+    await button(page).click();
+    await expect(page.locator('.current-rating')).toContainText('Hard · HoDoKu 862');
+    await expect(page.locator('.own-rating')).toHaveCount(0);
+    await page.keyboard.press('Escape');
     expect(started).toEqual([]);
     const before = await saved(page);
 
@@ -99,6 +105,23 @@ test.describe('without a service worker', () => {
     expect(told.join()).not.toContain('1922');
   });
 
+  test('a tap on our number shows the SE rating and HoDoKu’s beside it, worked out only then', async ({ page }) => {
+    const started = own(page);
+    await open(page, WORKED, { ratingShown: 'sudokui' });
+    await expect(number(page)).toHaveText('1,730');
+    expect(started.filter((url) => /seRating/.test(url))).toEqual([]);
+    await button(page).click();
+    const card = page.locator('.current-rating');
+    await expect(card.locator('.own-rating-value')).toHaveText(['sudokUI 1,730', /^SE \d\.\d$/]);
+    await expect(card).toContainText('Hard · HoDoKu 862');
+    expect(started.filter((url) => /seRating/.test(url))).toHaveLength(1);
+    // known by now: it is not worked out again
+    await page.keyboard.press('Escape');
+    await button(page).click();
+    await expect(card.locator('.se-rating .own-rating-value')).toHaveText(/^SE \d\.\d$/);
+    expect(started.filter((url) => /seRating/.test(url))).toHaveLength(1);
+  });
+
   test('a worker that dies or never answers is told as such, and Try again works', async ({ page }) => {
     let broken = true;
     await page.route(/ownRating.*\.js/, (r) => (broken ? r.abort() : r.continue()));
@@ -107,7 +130,7 @@ test.describe('without a service worker', () => {
     await expect(button(page)).toHaveAccessibleName('sudokUI rating: no number. How the rating works');
     await expect(page).toHaveTitle('sudokUI');
     await button(page).click();
-    const card = page.locator('.own-rating');
+    const card = page.locator('.own-rating:not(.se-rating)');
     await expect(card).toContainText('Not worked out this time.');
     await expect(page.locator('.current-rating')).toContainText('Hard · HoDoKu 862');
     broken = false;
@@ -160,7 +183,7 @@ test('from 3,000 up the figure waits in the card until it is asked for, and is n
   await expect(number(page)).toHaveText('3,000+');
   await expect(page).toHaveTitle('sudokUI | 3,000+');
   await button(page).click();
-  const card = page.locator('.own-rating');
+  const card = page.locator('.own-rating:not(.se-rating)');
   await expect(card).toContainText('Experimental score. Few puzzles this hard have human timing data.');
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
   await card.getByRole('button', { name: 'Show the experimental score' }).click();

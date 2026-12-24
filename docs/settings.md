@@ -75,8 +75,10 @@ is space and disappears along with a hidden rating.
 **Playing → Rating** picks whose number is shown: HoDoKu’s, the default, or
 the sudokUI rating, a preview (`ratingShown`). It changes the number in the
 header, the tab’s title, the win screen and Import. Levels, records, links,
-pictures, the S puzzles and dailies stay HoDoKu’s. The gauge belongs to
-HoDoKu’s score, so its switch rests while the sudokUI rating is chosen. The
+pictures, the S puzzles and dailies stay HoDoKu’s. With HoDoKu
+chosen, nothing of ours is shown or loaded. With sudokUI chosen, a tap on the
+number shows the SE rating and HoDoKu’s beside it. The gauge belongs to
+HoDoKu’s score, so its switch rests meanwhile. The
 whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 
 The board and interface use separate `font` and `appFont` preferences.

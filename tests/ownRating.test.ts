@@ -5,17 +5,18 @@
  * without solving anything.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ownRatingKey, ownRatings, type OwnRating, type RatingWorker } from '../src/state/ownRating';
+import { ownRatings, type OwnRating } from '../src/state/ownRating';
+import { ratingKey, type RatingWorker } from '../src/state/ratingRequests';
 import type { OwnRatingAnswer } from '../src/state/ownRatingWorker';
 import { report } from '../src/sudokuiRating';
 
 const A = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
 const B = '.9..2.8...1....2..5..781.....86...2..2.574.3..3...26.....937..1..9....7...1.5..9.';
 
-class FakeWorker implements RatingWorker {
-  onmessage: RatingWorker['onmessage'] = null;
-  onerror: RatingWorker['onerror'] = null;
-  onmessageerror: RatingWorker['onmessageerror'] = null;
+class FakeWorker implements RatingWorker<OwnRatingAnswer> {
+  onmessage: RatingWorker<OwnRatingAnswer>['onmessage'] = null;
+  onerror: RatingWorker<OwnRatingAnswer>['onerror'] = null;
+  onmessageerror: RatingWorker<OwnRatingAnswer>['onmessageerror'] = null;
   asked: string[] = [];
   ended = false;
   postMessage(request: string) {
@@ -91,8 +92,8 @@ describe('asking for a rating', () => {
   });
 
   it('keeps answers by the version of the formula and the givens', () => {
-    expect(ownRatingKey(A)).toBe(`1.0:${A}`);
-    expect(ownRatingKey(A.replace(/\./g, '0'))).toBe(ownRatingKey(A));
+    expect(ratingKey('1.0', A)).toBe(`1.0:${A}`);
+    expect(ratingKey('1.0', A.replace(/\./g, '0'))).toBe(ratingKey('1.0', A));
   });
 });
 

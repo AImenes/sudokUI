@@ -67,6 +67,8 @@ export interface Translator {
   family(c: Category): string;
   /** a number written the language's way: 12,345 or 12 345 */
   num(n: number): string;
+  /** a number with one decimal, the language's way: 4.2 or 4,2 */
+  num1(n: number): string;
 }
 
 /** marks a string to be translated where it is shown; returns it unchanged */
@@ -97,6 +99,7 @@ export function makeTranslator(lang: Lang, loc?: AppLocale): Translator {
   t.level = (level) => L?.levels[level] ?? level;
   t.family = (c) => L?.categoryLabels[c] ?? categoryLabel(c);
   t.num = (n) => n.toLocaleString(t.locale);
+  t.num1 = (n) => n.toLocaleString(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return t;
 }
 

@@ -32,7 +32,19 @@ vi.mock('../src/state/ownRating', async (real) => ({
   }
 }));
 
+/** the SE rating the background work says, set by each test */
+let seAnswers: (puzzle: string) => SeRating;
+const seAsked: (string | undefined)[] = [];
+vi.mock('../src/state/seRating', async (real) => ({
+  ...(await real<typeof import('../src/state/seRating')>()),
+  useSeRating: (puzzle: string | undefined) => {
+    seAsked.push(puzzle);
+    return puzzle ? seAnswers(puzzle) : undefined;
+  }
+}));
+
 import type { OwnRating } from '../src/state/ownRating';
+import type { SeRating } from '../src/state/seRating';
 const { report, SHOWN_UP_TO } = await import('../src/sudokuiRating');
 const { makeTranslator } = await import('../src/content/i18n');
 const { ownRatingText, workShares } = await import('../src/ui/ownRatingText');
@@ -112,6 +124,8 @@ const wordsOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, 
 beforeEach(() => {
   answers = (puzzle) => done(puzzle!);
   asked.length = 0;
+  seAnswers = () => ({ state: 'answered', report: { rating: 4.2, atLeast: false } });
+  seAsked.length = 0;
 });
 afterEach(() => {
   useSettings.setState(DEFAULTS);
@@ -119,32 +133,56 @@ afterEach(() => {
 });
 
 describe('the rating card', () => {
-  it('holds both ratings, each under its own name, the chosen one first', () => {
+  const OWN = { ratingShown: 'sudokui' };
+
+  it('holds HoDoKu’s rating alone for a player who has not chosen ours, and works nothing else out', () => {
     const plain = drawn(CurrentRating, WORKED);
     expect(plain).toContain('Hard · HoDoKu 862');
-    expect(plain).toContain('sudokUI 1,730');
-    expect(plain.indexOf('HoDoKu 862')).toBeLessThan(plain.indexOf('sudokUI 1,730'));
-    const chosen = drawn(CurrentRating, WORKED, { ratingShown: 'sudokui' });
-    expect(chosen).toContain('Hard · HoDoKu 862');
-    expect(chosen.indexOf('sudokUI 1,730')).toBeLessThan(chosen.indexOf('HoDoKu 862'));
+    expect(wordsOf(plain)).not.toMatch(/sudokUI|SE \d|1,730/);
+    expect([...asked, ...seAsked].filter(Boolean)).toEqual([]);
   });
 
-  it('calls the number a preview wherever it stands, and shows what the work is made of', () => {
-    const words = wordsOf(drawn(CurrentRating, WORKED));
+  it('with ours chosen, holds the SE rating and HoDoKu’s under it, each by its own name', () => {
+    const html = drawn(CurrentRating, WORKED, OWN);
+    const places = ['sudokUI 1,730', 'SE 4.2', 'Hard · HoDoKu 862'].map((name) => html.indexOf(name));
+    expect(places.every((at) => at >= 0)).toBe(true);
+    expect([...places].sort((a, b) => a - b)).toEqual(places);
+  });
+
+  it('calls our number a preview, and shows what the work is made of', () => {
+    const words = wordsOf(drawn(CurrentRating, WORKED, OWN));
     expect(words).toMatch(/sudokUI 1,730 Preview/);
     expect(words).toMatch(/Placing digits \d+% Locked candidates and pairs \d+% Harder steps \d+%/);
     expect(words).not.toContain('Experimental');
   });
 
+  it('the SE rating has one decimal, written as each language writes it, and says when it is only a lower bound', () => {
+    const se = (report: { rating: number; atLeast: boolean } | null) => {
+      seAnswers = () => ({ state: 'answered', report });
+      return wordsOf(drawn(CurrentRating, WORKED, OWN));
+    };
+    expect(se({ rating: 7, atLeast: false })).toContain('SE 7.0');
+    expect(se({ rating: 11.3, atLeast: true })).toContain('SE at least 11.3');
+    expect(se(null)).toContain('SE no number');
+    seAnswers = () => ({ state: 'failed', why: 'timeout' });
+    const failed = drawn(CurrentRating, WORKED, OWN);
+    expect(failed).toContain('SE —');
+    expect(failed).toContain('Try again');
+    // the other two do not wait for it, or fail with it
+    expect(failed).toContain('sudokUI 1,730');
+    expect(failed).toContain('Hard · HoDoKu 862');
+    expect([['nb', nb], ['de', de]].map(([lang, ui]) => makeTranslator(lang as never, { ui } as never).num1(7))).toEqual(['7,0', '7,0']);
+  });
+
   it('says that an estimate is one', () => {
-    const words = wordsOf(drawn(CurrentRating, TRIAL));
+    const words = wordsOf(drawn(CurrentRating, TRIAL, OWN));
     expect(words).toContain(`sudokUI about ${points(TRIAL).toLocaleString('en-GB')}`);
     expect(words).toContain('Experimental score. Few puzzles this hard have human timing data.');
     expect(words).not.toContain('Show the experimental score');
   });
 
   it('keeps the figure over 3,000, and what it is made of, until it is asked for', () => {
-    const html = drawn(CurrentRating, NUGGET);
+    const html = drawn(CurrentRating, NUGGET, OWN);
     expect(wordsOf(html)).toContain('sudokUI 3,000+');
     expect(html).toContain('Show the experimental score');
     expect(html).not.toContain(points(NUGGET).toLocaleString('en-GB'));
@@ -153,12 +191,12 @@ describe('the rating card', () => {
 
   it('a failed attempt offers another, and is not called beyond the rating', () => {
     answers = () => ({ state: 'failed', why: 'timeout' });
-    const html = drawn(CurrentRating, WORKED);
+    const html = drawn(CurrentRating, WORKED, OWN);
     expect(html).toContain('Not worked out this time.');
     expect(html).toContain('Try again');
     expect(html).not.toContain('Beyond');
     answers = () => BEYOND;
-    const beyond = drawn(CurrentRating, WORKED);
+    const beyond = drawn(CurrentRating, WORKED, OWN);
     expect(beyond).toContain('Beyond this rating');
     expect(beyond).not.toContain('Try again');
     expect(beyond).not.toContain('Harder steps');
@@ -169,7 +207,7 @@ describe('the rating card', () => {
       expect(drawn(CurrentRating, WORKED, { ratingShown, hideRating: true })).toBe('');
       expect(drawn(CurrentRating, WORKED, { ratingShown }, { secret: true })).toBe('');
     }
-    expect(asked.filter(Boolean)).toEqual([]);
+    expect([...asked, ...seAsked].filter(Boolean)).toEqual([]);
   });
 });
 
@@ -220,7 +258,8 @@ describe('a number to look at, and nothing else', () => {
   it('the number reaches the app through one module, and never the game, its counts or a link', () => {
     expect(having(/from '[^']*sudokuiRating/)).toEqual(['src/state/ownRating.ts', 'src/state/ownRatingWorker.ts', 'src/ui/OwnRating.tsx', 'src/ui/ownRatingText.ts']);
     expect(having(/\buseOwnRating\b/)).toEqual(['src/state/ownRating.ts', 'src/ui/App.tsx', 'src/ui/Dialogs.tsx', 'src/ui/OwnRating.tsx', 'src/ui/buttonHelp.tsx']);
-    for (const f of readdirSync('worker')) if (/\.ts$/.test(f)) expect(readFileSync(`worker/${f}`, 'utf8'), f).not.toMatch(/sudokuiRating|ownRating/);
+    expect(having(/from '[^']*\/seRating(Worker)?'|\buseSeRating\b/)).toEqual(['src/state/seRating.ts', 'src/ui/OwnRating.tsx']);
+    for (const f of readdirSync('worker')) if (/\.ts$/.test(f)) expect(readFileSync(`worker/${f}`, 'utf8'), f).not.toMatch(/sudokuiRating|ownRating|seRating|explainer/);
   });
 });
 

@@ -9,6 +9,7 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 1. **Two personal lists,** kept apart: *Best five without help* and *Best five with help*, with graded credit in the second.
 2. **"3,000+" while you play.** The experimental number is in the card, and only when you ask for it.
 3. **Building can start.** HoDoKu stays the default.
+4. **HoDoKu means HoDoKu alone.** With ours chosen, a tap on the number shows the SE rating and HoDoKu's beside it, for players who know those scales.
 
 ## 2. The eleven questions
 
@@ -55,7 +56,8 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 | The engine, version 1.0, and how to use it | [src/sudokuiRating](../src/sudokuiRating/README.md) |
 | The same in plain Python | `src/sudokuiRating/python/sudokui_rating.py` |
 | 104 test puzzles, made by the program Astra reviewed and not by the app's engine | `tests/fixtures/sudokui-rating-1.0.json` |
-| The background worker and what it keeps | `src/state/ownRatingWorker.ts`, `src/state/ownRating.ts` |
+| The background workers and what is kept | `src/state/ratingRequests.ts`, `ownRating.ts`, `ownRatingWorker.ts`, `seRating.ts`, `seRatingWorker.ts` |
+| The SE rating, a port of Sudoku Explainer | `src/explainer/`, [se-rating.md](se-rating.md) |
 | The words, the card and the mark in the header | `src/ui/ownRatingText.ts`, `src/ui/OwnRating.tsx`, `src/ui/OwnMark.tsx` |
 | Which files may know about the setting at all | `tests/ownRatingShown.test.ts` |
 | New game keeps the puzzle you are in | [new-game.md](new-game.md) |

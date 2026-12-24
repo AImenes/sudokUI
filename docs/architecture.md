@@ -104,8 +104,10 @@ Our own rating of a puzzle, for how much work it is for a person: a folder
 that imports nothing from the rest of the app, defined in
 [sudokui-rating-definition.md](sudokui-rating-definition.md) and checked
 against tests/fixtures/sudokui-rating-1.0.json. It never decides a level.
-The app reaches it through one file, [ownRating.ts](../src/state/ownRating.ts):
-one short-lived worker ([ownRatingWorker.ts](../src/state/ownRatingWorker.ts))
+The app reaches it through one file, [ownRating.ts](../src/state/ownRating.ts),
+and the SE rating beside it in the card ([se-rating.md](se-rating.md))
+through [seRating.ts](../src/state/seRating.ts). Both ask in the same way
+([ratingRequests.ts](../src/state/ratingRequests.ts)): one short-lived worker
 for each puzzle something on screen wants rated, stopped when nothing wants
 it any more, or after 20 seconds. Answers are kept for the visit under the
 formula's version and the givens, so a late one can never be shown for

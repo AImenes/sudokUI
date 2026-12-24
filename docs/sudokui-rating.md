@@ -122,8 +122,8 @@ With that limit most players will still seldom see an estimate: 2 of 451 dailies
 
 | In the app now | Not built yet |
 |---|---|
-| **A setting picks the number:** HoDoKu's, or the sudokUI rating as a preview. Levels, S puzzles, records, streaks, links and pictures stay HoDoKu's | Sudoku Explainer's rating beside them |
-| **A card with both ratings,** what the work is made of, and what the number doesn't tell | "Harder than 38% of our puzzles", and the hardest step by name |
+| **A setting picks the number:** HoDoKu's, or the sudokUI rating as a preview. Levels, S puzzles, records, streaks, links and pictures stay HoDoKu's | "Harder than 38% of our puzzles" |
+| **A card with three ratings** when ours is chosen: sudokUI, SE and HoDoKu. It also says what the work is made of, and what the number doesn't tell. With HoDoKu chosen it holds HoDoKu's alone | The hardest step by name |
 | **New game keeps the puzzle you are in.** If two games both hold real work, the app asks | Your history as a file you can save and bring back |
 | **A daily keeps its help.** Starting it over no longer turns it into a solve without help | Your best five puzzles |
 

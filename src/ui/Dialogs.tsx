@@ -69,7 +69,7 @@ import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
 import { ownRatingText } from './ownRatingText';
-import { OwnRatingCard } from './OwnRating';
+import { OwnRatingCard, SeRatingLine } from './OwnRating';
 import { headingHyphens, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
@@ -1499,7 +1499,7 @@ function useRatingFooter(): FooterChoice {
  * puzzle, reading the clipboard or recording another rating check. */
 export function CurrentRating() {
   const shown = useShownRating();
-  const ownFirst = useShowsOwnRating();
+  const own = useShowsOwnRating();
   const puzzle = useGame((s) => s.info?.puzzle);
   const hidden = useRatingHidden();
   const custom = useGame((s) => s.custom);
@@ -1511,16 +1511,20 @@ export function CurrentRating() {
   if (custom || !shown || hidden) return null;
   const { level, score } = shown;
   const line = t('{level} · HoDoKu {score}', { level: t.level(level), score });
-  // both ratings, each under its own name; the one the top bar shows first
-  const ownCard = puzzle && <OwnRatingCard key={puzzle} puzzle={puzzle} />;
   return (
     <section className="current-rating" aria-label={t('Current puzzle')}>
       <span className="learn-label">{t('Current puzzle')}</span>
-      {ownFirst && ownCard}
+      {/* HoDoKu's alone, or sudokUI's own first with the SE rating and
+          HoDoKu's under it, each by its name (the owner, 24 December 2026) */}
+      {own && puzzle && (
+        <React.Fragment key={puzzle}>
+          <OwnRatingCard puzzle={puzzle} />
+          <SeRatingLine puzzle={puzzle} />
+        </React.Fragment>
+      )}
       <span className="sr-only">{line}</span>
       <RatingStack busy={false} figure={{ level, score, line }}
         focusWish={focusWish} byKey={byKey} revealPress={revealPress} />
-      {!ownFirst && ownCard}
       {check && (
         <button className="learn-check" type="button" onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); check(); }}>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">

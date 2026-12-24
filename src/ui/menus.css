@@ -472,7 +472,7 @@
   .current-rating .import-save-row { gap: 0 8px; font-size: var(--size-label); }
   .learn-checker .import-figure { font-size: 13px; }
 }
-/* sudokUI's own rating in the same card, under or over HoDoKu's */
+/* sudokUI's own rating in the same card, over the SE rating and HoDoKu's */
 .own-rating {
   margin-block: 10px 0;
   padding-block: 12px 10px;

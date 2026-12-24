@@ -16,7 +16,7 @@
 
 Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*. Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. In the header it carries the S of the logo where there is no room for the name. In Import it stands under HoDoKu's.
 
-**The card** is at the top of the last tab in Learn, where a tap on the header's number leads. It shows both ratings, whatever you chose, and the chosen one comes first.
+**The card** is at the top of the last tab in Learn, where a tap on the header's number leads. With HoDoKu chosen it shows HoDoKu's rating alone, as it always has, and nothing of ours is loaded or worked out. With sudokUI chosen it shows three, each under its own name: ours with what it is made of, the SE rating, and HoDoKu's. The owner decided this on 24 December 2026, for players who know the other scales.
 
 | Never changes with the setting |
 |---|
@@ -66,17 +66,20 @@ Harder steps                        49%
 
 About the sudokUI rating
 
-HoDoKu 862 · Hard
+SE 4.2
+Rates the hardest step alone, from 1.0 to about 12.
+
+Hard · HoDoKu 862
 ```
 
 - **None of these numbers goes into another.** They stand side by side because they answer different questions.
+- **SE** is Sudoku Explainer's rating, which many players know from forums. It is worked out while the card is open, in a worker of its own. Most puzzles take a few milliseconds. The hardest known ones take most of a minute, so after 6 seconds it stops and says "at least 11.3". It says "SE" and not the program's full name, because of the owner's rule of 9 December that the app names no other service. The credits are in the repository's README. More in [se-rating.md](se-rating.md).
 - **The three shares** say what the work is made of. The first wall is among the harder steps. They stay hidden with the experimental score until you ask for it.
-- **The rating is worked out on the device,** in a background worker of its own, and only while something on the screen needs it. With HoDoKu chosen, nothing is loaded before you open the card.
+- **The rating is worked out on the device,** in a background worker of its own, and only while something on the screen needs it. With HoDoKu chosen, nothing is loaded at all.
 
 **Not built yet:**
 
 - **"Harder than 38% of our puzzles",** against a fixed set of 2,500 puzzles from New game, 500 at each of HoDoKu's five levels. Puzzles with the same rating count half. The line has to say that it is about our puzzles, not about people. The set must first be made, dated and published.
-- **Sudoku Explainer's rating.** It works in a lab copy, in the background and with a time limit. Two things come first: what its licence, the LGPL, asks of us, and whether the owner wants another program named in the app.
 - **The hardest step by name.** It would come from the app's own solution, never from the recipe. It would be hidden until you ask, and asking counts as help during a game.
 
 ## 2. Every answer the rating can give
@@ -367,11 +370,10 @@ The rating sends nothing new. A study that promises to send nothing must run on 
 
 | Step | What | Waits for |
 |---|---|---|
-| Done | New game keeps your puzzle. A daily keeps its help. The engine, with a Python version. The setting and the card | |
+| Done | New game keeps your puzzle. A daily keeps its help. The engine, with a Python version. The setting and the card, with the SE rating | |
 | 1 | "Harder than 38% of our puzzles" | The fixed set of 2,500 puzzles |
-| 2 | Sudoku Explainer's rating in the card | The licence check, and the owner's word on naming it |
-| 3 | The bookkeeping of help: the table at the end of section 3 | |
-| 4 | Your best five, first as an option for those who want to try it | Step 3 |
-| 5 | A copy of your history | The five rules in section 5, worked out in full. The privacy page must describe the file first |
+| 2 | The bookkeeping of help: the table at the end of section 3 | |
+| 3 | Your best five, first as an option for those who want to try it | Step 2 |
+| 4 | A copy of your history | The five rules in section 5, worked out in full. The privacy page must describe the file first |
 
 HoDoKu stays the default until the owner is happy, and the gate in [sudokui-rating-next.md](sudokui-rating-next.md) is passed.

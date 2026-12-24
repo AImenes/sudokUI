@@ -1,12 +1,13 @@
 // sudokUI's own rating in the rating card at the top of Learn's last tab
-// (CurrentRating, Dialogs.tsx): the number, what the work is made of, and
-// what the number means and does not mean. HoDoKu's stands in the same card
-// under its own name, whichever of the two the top bar shows; neither is
-// worked out from the other.
+// (CurrentRating, Dialogs.tsx), for a player who has chosen it: the number,
+// what the work is made of, and what the number means and does not mean.
+// The SE rating and HoDoKu's stand under it by their own names, for those
+// who wonder. None of the three is worked out from another.
 import React, { useRef, useState } from 'react';
 import { useT } from '../content/i18n';
 import { VERSION } from '../sudokuiRating';
 import { retryOwnRating, useOwnRating } from '../state/ownRating';
+import { retrySeRating, useSeRating } from '../state/seRating';
 import { ESTIMATE_FROM, SHOWN_UP_TO, ownRatingText, workShares } from './ownRatingText';
 import { softHyphens } from '../content/softHyphens';
 
@@ -95,9 +96,51 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
             { n: t.num(ESTIMATE_FROM) }
           )}
         </p>
-        <p>{t('The level is always HoDoKu’s. The two numbers are on scales of their own, so do not compare one with the other.')}</p>
+        <p>{t('The level is always HoDoKu’s. Each number is on a scale of its own, so do not compare one with another.')}</p>
         <p>{t('Version {v}', { v: VERSION })}</p>
       </details>
+    </div>
+  );
+}
+
+/** the SE rating, one line: the figure alone, never the step behind it */
+export function SeRatingLine({ puzzle }: { puzzle: string }) {
+  const t = useT();
+  const rating = useSeRating(puzzle);
+  const line = useRef<HTMLParagraphElement>(null);
+  const found = rating?.state === 'answered' ? rating.report : null;
+  const value =
+    rating?.state === 'answered'
+      ? found
+        ? found.atLeast
+          ? t('at least {n}', { n: t.num1(found.rating) })
+          : t.num1(found.rating)
+        : t('no number')
+      : rating?.state === 'failed'
+      ? '—'
+      : t('Working it out…');
+  return (
+    <div className="own-rating se-rating">
+      <p className="own-rating-line" ref={line} tabIndex={-1}>
+        <span className="own-rating-value" aria-live="polite">
+          {t('SE {score}', { score: value })}
+        </span>
+      </p>
+      <p className="own-rating-note">
+        {rating?.state === 'failed' ? (
+          <>
+            {t('Not worked out this time.')}{' '}
+            <button type="button" className="learn-link" onClick={() => {
+              line.current?.focus({ preventScroll: true });
+              retrySeRating(puzzle);
+            }}>
+              {t('Try again')}
+            </button>
+          </>
+        ) : (
+          t('Rates the hardest step alone, from {low} to about {high}.', { low: t.num1(1), high: t.num(12) })
+        )}
+      </p>
     </div>
   );
 }
