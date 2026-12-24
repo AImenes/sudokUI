@@ -99,6 +99,21 @@ A puzzle to be rated (Import's preview and every load that needs a fresh
 rating: docs/import.md, Load and the worker) has a third worker, which
 does nothing else, so New game never waits behind a rating.
 
+**The sudokUI rating** ([src/sudokuiRating/](../src/sudokuiRating/README.md)).
+Our own rating of a puzzle, for how much work it is for a person: a folder
+that imports nothing from the rest of the app, defined in
+[sudokui-rating-definition.md](sudokui-rating-definition.md) and checked
+against tests/fixtures/sudokui-rating-1.0.json. It never decides a level.
+The app reaches it through one file, [ownRating.ts](../src/state/ownRating.ts):
+one short-lived worker ([ownRatingWorker.ts](../src/state/ownRatingWorker.ts))
+for each puzzle something on screen wants rated, stopped when nothing wants
+it any more, or after 20 seconds. Answers are kept for the visit under the
+formula's version and the givens, so a late one can never be shown for
+another puzzle. An attempt that failed is not an answer and is not kept.
+The setting that chooses it, `ratingShown`, changes the number in the
+header, the tab's title, the win line and Import, and nothing else:
+tests/ownRatingShown.test.ts lists the files that may know of it.
+
 ## State (`src/state/`) — zustand stores
 
 **Game store** ([gameStore.ts](../src/state/gameStore.ts)). The active game:

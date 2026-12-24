@@ -9,7 +9,7 @@ Done closes Settings from either place. Each choice takes effect immediately.
 | Section | What it controls |
 | --- | --- |
 | Appearance | Presets, theme, button style, board and app typefaces, logo, seasonal door theme, Nutella, celebrations |
-| Playing | Timer, rating gauge, hidden difficulty, scrolling over the board, tracking two sets of cells and their colours |
+| Playing | Timer, which rating is shown, rating gauge, hidden difficulty, scrolling over the board, tracking two sets of cells and their colours |
 | Highlights | Row, column and box, matching digits, pencil mark frames, cells with two candidates, digit tints and conflicts |
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
 | Engine and Hints | Technique order, uniqueness and confirmation before a first assist |
@@ -71,6 +71,13 @@ Advent doors respect either winter theme. The door switch lets players
 use any other theme too. These changes leave play preferences, personal
 touches and saved games alone. The optional rating gauge follows the score where there
 is space and disappears along with a hidden rating.
+
+**Playing → Rating** picks whose number is shown: HoDoKu’s, the default, or
+the sudokUI rating, a preview (`ratingShown`). It changes the number in the
+header, the tab’s title, the win screen and Import. Levels, records, links,
+pictures, the S puzzles and dailies stay HoDoKu’s. The gauge belongs to
+HoDoKu’s score, so its switch rests while the sudokUI rating is chosen. The
+whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 
 The board and interface use separate `font` and `appFont` preferences.
 [Local fonts](../src/ui/fonts/) work offline. Hand uses the device’s original

@@ -144,15 +144,18 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   two technique sets compared (HoDoKu's default Finned Franken X-Wing and
   Swordfish are missing here); what a true "HoDoKu mode" would take; and
   scripts/compare-hodoku.ts to run it again.
-- [sudokui-rating.md](sudokui-rating.md): our own rating, designed and
-  under review, not built (December 2026). One number for how much work a
-  puzzle is for a person. HoDoKu stays the default. Its parts:
+- [sudokui-rating.md](sudokui-rating.md): our own rating, version 1.0
+  (December 2026). One number for how much work a puzzle is for a person.
+  A preview that a player can choose in Settings. HoDoKu stays the default.
+  The engine is in [src/sudokuiRating](../src/sudokuiRating/README.md), for
+  others to use too. Its parts:
   [the exact recipe](sudokui-rating-definition.md),
   [the evidence](sudokui-rating-evidence.md),
-  [the app side](sudokui-rating-app.md) (setting, personal rating, help,
-  history file), [how it will be tested](sudokui-rating-next.md), and
-  [the review with Astra](sudokui-rating-review.md), where the open
-  questions stand.
+  [the app side](sudokui-rating-app.md) (what is built, and the best five
+  lists and history file that are not), [how it will be
+  tested](sudokui-rating-next.md), and
+  [the review with Astra](sudokui-rating-review.md), with the owner’s
+  decisions.
 - [advent-calendar.md](advent-calendar.md): the advent calendar of
   December 2026 (the owner's decisions of 12 and 15 November): 24 doors,
   door n opening on n December, a gentle climb from about 100 to about
