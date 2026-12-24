@@ -7493,6 +7493,21 @@ kbd {
   .topbar[data-brand='compact'] .game-meta .level-badge { padding-inline: 4px; }
 }
 
+/* a wider phone, with a long name, a long timer and sudokUI's own number:
+   the gaps give way first there too, then the name, never the number,
+   whose digits would be cut off without a sign of it */
+@media (min-width: 360px) and (max-width: 560px) {
+  .topbar[data-brand='compact'] .game-meta { gap: 4px; }
+  .topbar[data-brand='compact'] .game-meta .level-chip { flex: 0 1 auto; min-width: 0; }
+  .topbar[data-brand='compact'] .game-meta .level-badge {
+    padding-inline: 6px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar[data-brand='compact'] .score-btn { padding-inline: 2px; }
+}
+
 /* On iOS the Home Screen status bar fades into the first few lines of
    the viewport. Keep the mark and timer clear of it. Leave short screens
    with their full set of controls, and keep the board and tap sizes. */

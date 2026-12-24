@@ -37,8 +37,9 @@ on, say so in your own words. Never turn that into one of these six.
 characters for every turned or relabelled copy, so it works as the puzzle's
 name) and the work split into digits, simple rounds and hard rounds.
 
-A typical puzzle takes about 15 milliseconds on a server and the worst known
-ones a third of a second. Run it in a worker.
+A typical puzzle takes about 7 milliseconds on a server, and famous monsters
+60 to 350. A puzzle beyond the rating can take over a second, since everything
+is tried. Run it in a worker.
 
 ## Showing the number
 
@@ -68,8 +69,8 @@ Work from [the definition](../../docs/sudokui-rating-definition.md) alone. It
 has the recipe, the test puzzles and the first steps of one puzzle worked by
 hand. Then check your program against
 [`tests/fixtures/sudokui-rating-1.0.json`](../../tests/fixtures/sudokui-rating-1.0.json),
-which has every figure for more than a hundred puzzles. A single wrong
-millisecond means that something differs.
+which has every figure for more than a hundred puzzles, and one puzzle beyond
+the rating. A single wrong millisecond means that something differs.
 
 [`python/sudokui_rating.py`](python/sudokui_rating.py) is the same engine in
 plain Python, written to be read.

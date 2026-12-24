@@ -6,7 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ownRatings, type OwnRating } from '../src/state/ownRating';
-import { ratingKey, type RatingWorker } from '../src/state/ratingRequests';
+import { ratingKey, retryAsked, type RatingWorker } from '../src/state/ratingRequests';
 import type { OwnRatingAnswer } from '../src/state/ownRatingWorker';
 import { report } from '../src/sudokuiRating';
 
@@ -151,6 +151,38 @@ describe('an attempt that fails', () => {
     made[1].answers(report(A));
     vi.advanceTimersByTime(5000);
     expect(state(ratings.peek(A))).toBe('answered');
+  });
+
+  it('a page that stood frozen for an hour has used one tick of the time, not all of it', () => {
+    const ratings = build();
+    ratings.want(A);
+    vi.setSystemTime(Date.now() + 3_600_000);
+    vi.advanceTimersToNextTimer();
+    expect(state(ratings.peek(A))).toBe('waiting');
+    expect(made).toHaveLength(1);
+    made[0].answers(report(A));
+    expect(state(ratings.peek(A))).toBe('answered');
+  });
+
+  it('a second attempt that cannot load the worker, with a connection, says that a reload is what helps', () => {
+    let gone = 0;
+    const online = (is: boolean) => vi.stubGlobal('navigator', { onLine: is });
+    const ratings = build();
+    ratings.want(A);
+    made[0].onerror?.({} as ErrorEvent);
+    online(false);
+    retryAsked(ratings, A, () => gone++);
+    made[1].onerror?.({} as ErrorEvent);
+    expect(gone).toBe(0);
+    online(true);
+    retryAsked(ratings, A, () => gone++);
+    expect(gone).toBe(0);
+    made[2].onerror?.({} as ErrorEvent);
+    expect(gone).toBe(1);
+    retryAsked(ratings, A, () => gone++);
+    made[3].answers(report(A));
+    expect(gone).toBe(1);
+    vi.unstubAllGlobals();
   });
 
   it('is forgotten when the puzzle leaves the screen, so coming back tries again', () => {

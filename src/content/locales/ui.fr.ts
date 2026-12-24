@@ -24,6 +24,7 @@ const ui: Dictionary = {
   "Not worked out this time.": "Le calcul n’a pas abouti cette fois.",
   "Try again": "Réessayer",
   "Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.": "Hors de cette échelle : la grille a une seule solution, mais cette version ne sait pas dire comment une personne y arriverait.",
+  "Every cell is filled, so there is nothing to rate.": "Toutes les cases sont remplies : il n’y a rien à évaluer.",
   "Experimental score. Few puzzles this hard have human timing data.": "Nombre expérimental. Peu de grilles aussi difficiles ont des temps mesurés sur des personnes.",
   "Show the experimental score": "Afficher le nombre expérimental",
   "Placing digits": "Placer les chiffres",

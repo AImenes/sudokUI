@@ -24,6 +24,7 @@ const ui: Dictionary = {
   "Not worked out this time.": "Esta vez no se ha podido calcular.",
   "Try again": "Reintentar",
   "Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.": "Fuera de esta escala: el sudoku tiene una sola solución, pero esta versión no sabe cómo llegaría a ella una persona.",
+  "Every cell is filled, so there is nothing to rate.": "Todas las casillas están llenas, así que no hay nada que valorar.",
   "Experimental score. Few puzzles this hard have human timing data.": "Número experimental. Hay pocos tiempos de personas para sudokus tan difíciles.",
   "Show the experimental score": "Mostrar el número experimental",
   "Placing digits": "Colocar cifras",

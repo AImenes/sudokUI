@@ -173,7 +173,7 @@ The average result of both rules is almost the same by design (0.4 points apart 
 
 - **Two clean-room rebuilds.** Two agents wrote the engine from sections 1 to 8 and 12 of this text alone, one in C++ and one in plain Python. Both got every known answer on the first working run. Then they rated 293 puzzles they had no answers for. All 283 ratings match the reference program to the millisecond, in every part. (That program isn't published yet.) The other ten got the right status from both. Their questions are answered in the text above.
 - **Turned and relabelled copies** get the same number: 406 puzzles in four versions each, and 664 copies of 166 other puzzles, monsters among them. No difference in any part.
-- **Speed.** 7 milliseconds for a typical puzzle in Node on our server. The slowest of 12,472 generated puzzles takes about 26, and famous monsters 60 to 300. Counting what still hides each digit, instead of searching the grid again, is Astra's idea.
+- **Speed.** 7 milliseconds for a typical puzzle in Node on our server. The slowest of 12,472 generated puzzles takes about 26, and famous monsters 60 to 300. A puzzle beyond the rating is slower, since everything is tried: Loki takes about four times as long as the slowest rated ones. Counting what still hides each digit, instead of searching the grid again, is Astra's idea.
 - **Not checked:** phones, Safari, memory use, and any rebuild by a person.
 
 ## 12. Test puzzles

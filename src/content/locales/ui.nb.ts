@@ -27,6 +27,7 @@ const ui: Dictionary = {
   "Not worked out this time.": "Ble ikke regnet ut denne gangen.",
   "Try again": "Prøv igjen",
   "Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.": "Utenfor denne skalaen: Oppgaven har én løsning, men denne versjonen kan ikke si hvordan et menneske ville funnet den.",
+  "Every cell is filled, so there is nothing to rate.": "Alle rutene er fylt ut, så det er ingenting å vurdere.",
   "Experimental score. Few puzzles this hard have human timing data.": "Eksperimentelt tall. Få så vanskelige oppgaver har tider fra mennesker.",
   "Show the experimental score": "Vis det eksperimentelle tallet",
   "Placing digits": "Plassere sifre",

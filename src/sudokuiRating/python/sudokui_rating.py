@@ -346,8 +346,9 @@ def check(path, part=0, parts=1):
     wrong = 0
     for row in puzzles:
         got = answer(row["puzzle"])
-        want = {key: row[key] for key in got if key not in ("version", "status")}
-        if got != {"version": VERSION, "status": "rated", **want}:
+        want = {key: row.get(key) for key in got if key not in ("version", "status")}
+        # (a row without a status is a rated puzzle)
+        if got != {"version": VERSION, "status": row.get("status", "rated"), **want}:
             wrong += 1
             print("differs:", row["puzzle"], got)
     print(f"{len(puzzles)} puzzles, {wrong} differ")

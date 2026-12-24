@@ -4,13 +4,44 @@
 // Under it, small, stand the same puzzle's numbers in two other systems, the
 // SE rating and HoDoKu's, for those who know them. None of the three is
 // worked out from another.
-import React, { useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '../content/i18n';
 import { VERSION } from '../sudokuiRating/parameters';
 import { retryOwnRating, useOwnRating } from '../state/ownRating';
 import { retrySeRating, useSeRating } from '../state/seRating';
 import { ESTIMATE_FROM, SHOWN_UP_TO, ownRatingText, workShares } from './ownRatingText';
-import { softHyphens } from '../content/softHyphens';
+import { softHyphens, nameIfBroken } from '../content/softHyphens';
+
+/**
+ * A button that goes once it has done its work, pressed or not (a rating
+ * that failed offline is tried again by itself). It must not take the
+ * keyboard's place with it: focus goes to the line the button was about.
+ */
+function OnceButton({ line, onClick, children }: { line: React.RefObject<HTMLElement>; onClick: () => void; children: React.ReactNode }) {
+  const button = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const it = button.current;
+    return () => {
+      if (it && document.activeElement === it) line.current?.focus({ preventScroll: true });
+    };
+  }, [line]);
+  return (
+    <button ref={button} type="button" className="learn-link" onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+/** the line as written; a dash alone is nothing to the ear, so where there is no number a screen reader is told that */
+const Said = ({ dash, line, words }: { dash: boolean; line: string; words: string }) =>
+  dash ? (
+    <>
+      <span aria-hidden="true">{line}</span>
+      <span className="sr-only">{words}</span>
+    </>
+  ) : (
+    <>{line}</>
+  );
 
 /** key it by the puzzle: a figure asked for on one puzzle is not told of the next */
 export function OwnRatingCard({ puzzle }: { puzzle: string }) {
@@ -29,43 +60,34 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
       : text.number && !over
       ? text.words
       : text.short;
-  // a button that has done its work goes, so focus waits on the number it was about
   const line = useRef<HTMLParagraphElement>(null);
   const shares = report?.parts && (!over || asked) ? workShares(report.parts) : null;
   return (
     <div className="own-rating">
       <p className="own-rating-line" ref={line} tabIndex={-1}>
         <span className="own-rating-value" aria-live="polite">
-          {t('sudokUI {score}', { score: value })}
+          <Said dash={value === '—'} line={t('sudokUI {score}', { score: value })} words={t('sudokUI {score}', { score: text.words })} />
         </span>
         <span className="own-rating-preview">{t('Preview||the rating is still being tested')}</span>
       </p>
       {rating?.state === 'failed' && (
         <p className="own-rating-note">
           {t('Not worked out this time.')}{' '}
-          <button type="button" className="learn-link" onClick={() => {
-            line.current?.focus({ preventScroll: true });
-            retryOwnRating(puzzle);
-          }}>
-            {t('Try again')}
-          </button>
+          <OnceButton line={line} onClick={() => retryOwnRating(puzzle)}>{t('Try again')}</OnceButton>
         </p>
       )}
       {report && !answer && (
         <p className="own-rating-note">
-          {t('Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.')}
+          {report.answer.status === 'solved'
+            ? t('Every cell is filled, so there is nothing to rate.')
+            : t('Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.')}
         </p>
       )}
       {answer?.estimate && (
         <p className="own-rating-note">
           {t('Experimental score. Few puzzles this hard have human timing data.')}{' '}
           {over && !asked && (
-            <button type="button" className="learn-link" onClick={() => {
-              line.current?.focus({ preventScroll: true });
-              setAsked(true);
-            }}>
-              {t('Show the experimental score')}
-            </button>
+            <OnceButton line={line} onClick={() => setAsked(true)}>{t('Show the experimental score')}</OnceButton>
           )}
         </p>
       )}
@@ -89,7 +111,7 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
         </dl>
       )}
       <details className="own-rating-about">
-        <summary>{t('About the sudokUI rating')}</summary>
+        <summary aria-label={nameIfBroken(t('About the sudokUI rating'))}>{softHyphens(t('About the sudokUI rating'))}</summary>
         <p>{t('It estimates how much work a puzzle is for a person. 500 points more means about twice the work. Twice the work is not twice the time.')}</p>
         <p>
           {t(
@@ -143,18 +165,15 @@ function SeRatingLine({ puzzle }: { puzzle: string }) {
   return (
     <div className="se-rating">
       <p className="other-rating" ref={line} tabIndex={-1}>
-        <span aria-live="polite">{t('SE {score}', { score: value })}</span>
+        <span aria-live="polite">
+          <Said dash={value === '—'} line={t('SE {score}', { score: value })} words={t('SE {score}', { score: t('no number') })} />
+        </span>
       </p>
       <p className="own-rating-note">
         {rating?.state === 'failed' ? (
           <>
             {t('Not worked out this time.')}{' '}
-            <button type="button" className="learn-link" onClick={() => {
-              line.current?.focus({ preventScroll: true });
-              retrySeRating(puzzle);
-            }}>
-              {t('Try again')}
-            </button>
+            <OnceButton line={line} onClick={() => retrySeRating(puzzle)}>{t('Try again')}</OnceButton>
           </>
         ) : (
           t('Rates the hardest step alone, from {low} to about {high}.', { low: t.num1(1), high: t.num(12) })

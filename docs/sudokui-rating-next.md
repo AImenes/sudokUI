@@ -88,7 +88,7 @@ Picking such pairs is fair to both sides, because the choice uses only the ratin
 | 100 pairs with clear disagreement, two people each | 400 | 41%, 89%, 100% |
 | 150 such pairs | 600 | 56%, 98%, 100% |
 
-If hard puzzles differ only a little, even 150 pairs may not be enough. The test against pencilmark in section 4 is a second hurdle: with 50 pairs we would pass it in 54%, 84% or 98% of cases, if Astra's figures for pencilmark hold. That is why the pilot sets the final size.
+If hard puzzles differ only a little, even 150 pairs may not be enough. The test against pencilmark in section 4 is a second hurdle, with its own table there. That is why the pilot sets the final size.
 
 **Measured, in this order**
 
@@ -181,7 +181,7 @@ One thing comes before the daily times are used this way: the privacy page must 
 
 This is the engine that takes one find at a time (results in [the evidence](sudokui-rating-evidence.md), section 7). It is frozen here so that nobody can improve it after seeing new data. It is not used in the app.
 
-It replaces our engine only if, on new data, its order of the hard puzzles fits people's times better, with a 95% interval above 0, and its rank correlation over all the new puzzles is at least 0.01 higher. The benchmark in section 3 is too small to decide this. It has about 300 puzzles, and a true lead of 0.01 needs about 2,100 to show. Both engines are scored there and both results are published, but the decision waits for a larger set of times.
+It replaces our engine only if, on new data, its order of the hard puzzles fits people's times better, with a 95% interval above 0, and its rank correlation over all the new puzzles is at least 0.01 higher. The benchmark in section 3 is too small to decide this. It has up to 500 puzzles, and a true lead of 0.01 needs about 2,100 to show. Both engines are scored there and both results are published, but the decision waits for a larger set of times.
 
 **What it takes from the first proposal** ([section 8 at commit 30cfbba](https://github.com/AImenes/sudokUI/blob/30cfbba60f275eeb32dff966e712b5b668dec43c/docs/sudokui-rating.md#8-the-exact-definition)), repeated here so that this page is enough:
 

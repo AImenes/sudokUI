@@ -34,8 +34,9 @@ describe('the SE rating for the card', () => {
     expect(() => seRating(NUGGET, 0)).toThrow('out of time');
   });
 
-  it('a grid without one solution has no number', () => {
+  it('a grid without one solution, or without an open cell, has no number', () => {
     expect(seRating('.'.repeat(81))).toBeNull();
+    expect(seRating('296781453351496278874235961432817695569342817718659342123564789947128536685973124')).toBeNull();
   });
 
   it('the page waits longer than the work goes on', () => {

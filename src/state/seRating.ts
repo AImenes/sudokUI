@@ -2,7 +2,8 @@
 // scale (docs/se-rating.md): shown beside sudokUI's own rating, only when
 // the player has chosen it, and worked out only while the card is open
 // (ratingRequests.ts).
-import { ratingRequests, retryOnline, useRating, type Rating, type RatingWorker } from './ratingRequests';
+import { useAppStatus } from './appStatus';
+import { ratingRequests, retryAsked, retryOnline, useRating, type Rating, type RatingWorker } from './ratingRequests';
 import type { SeRatingAnswer } from './seRatingWorker';
 
 export type SeRating = Rating<SeRatingAnswer>;
@@ -17,7 +18,8 @@ const shared = ratingRequests<SeRatingAnswer>(
 );
 retryOnline(shared);
 
-export const retrySeRating = (puzzle: string) => shared.retry(puzzle);
+/** Try again, pressed; the update bar offers the reload where only that helps (appStatus.ts) */
+export const retrySeRating = (puzzle: string) => retryAsked(shared, puzzle, () => useAppStatus.getState().setUpdateReady('chunk'));
 
 /** undefined asks for nothing: pass it while the rating is not shown, or must not be told */
 export const useSeRating = (puzzle: string | undefined): SeRating | undefined => useRating(shared, puzzle);

@@ -21,7 +21,8 @@ const EASIEST = 1;
 /** the figure alone: the path behind it names steps, and those are hints */
 export function seRating(puzzle: string, budgetMs = SE_BUDGET_MS): SeRatingAnswer {
   const found = rateExplainer(puzzle, { budgetMs });
-  if (!found || found.er >= NO_WAY) return null;
+  // (a full grid has no step, and so no number)
+  if (!found || found.er >= NO_WAY || !found.er) return null;
   // stopped while it was looking for the easiest kind of step: that says nothing yet
   if (found.atLeast && found.er <= EASIEST) throw new Error('out of time');
   return { rating: found.er, atLeast: found.atLeast };

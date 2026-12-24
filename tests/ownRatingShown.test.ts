@@ -207,6 +207,16 @@ describe('the rating card', () => {
     expect(beyond).not.toContain('Harder steps');
   });
 
+  it('where there is no number it says so to the ear, and why to everybody', () => {
+    answers = () => BEYOND;
+    expect(drawn(CurrentRating, WORKED, OWN)).toContain('<span aria-hidden="true">sudokUI —</span><span class="sr-only">sudokUI no number</span>');
+    // a full grid opens as a game too, and is not beyond anything
+    answers = () => ({ state: 'answered', report: { answer: { version: '1.0', status: 'solved' }, fixedForm: null, parts: null } });
+    const full = drawn(CurrentRating, WORKED, OWN);
+    expect(full).toContain('Every cell is filled, so there is nothing to rate.');
+    expect(full).not.toContain('Beyond');
+  });
+
   it('is not there, and asks for nothing, while the difficulty is hidden', () => {
     for (const ratingShown of ['hodoku', 'sudokui']) {
       expect(drawn(CurrentRating, WORKED, { ratingShown, hideRating: true })).toBe('');

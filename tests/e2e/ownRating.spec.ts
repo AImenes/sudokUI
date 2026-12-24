@@ -147,9 +147,13 @@ test.describe('without a service worker', () => {
     await page.route(/ownRating.*\.js/, (r) => (broken ? r.abort() : r.continue()));
     await open(page, WORKED, { ratingShown: 'sudokui' });
     await expect(number(page)).toHaveText('—');
+    await button(page).click();
+    await page.locator('.own-rating').getByRole('button', { name: 'Try again' }).focus();
     broken = false;
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await expect(number(page)).toHaveText('1,730');
+    // the button that went by itself has not taken the keyboard's place with it
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.own-rating'))).toBe(true);
   });
 });
 
@@ -201,6 +205,29 @@ test('from 3,000 up the figure waits in the card until it is asked for, and is n
   await page.keyboard.press('Escape');
   await button(page).click();
   await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3,000+');
+});
+
+test('a long level name gives way to the number on every phone, and no digit of it is cut off', async ({ page }) => {
+  // Unfair, whose Norwegian name is the longest there is, with ~2,650 after it
+  const UNFAIR = '.61.3.8....56.1..323..9....3..1..79..5...9.2.....2...518...7.....6...98.....1....';
+  await page.clock.install();
+  await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, UNFAIR, { ratingShown: 'sudokui', lang: 'nb', langNewsSeen: true });
+  await expect(page.locator('.topbar .level-badge')).toHaveText('Urettferdig');
+  await expect(number(page)).toHaveText(/\d.?\d{3}/);
+  for (const [minutes, clock] of [[12, /^12:/], [113, /^125:/]] as const) {
+    await page.clock.fastForward(minutes * 60_000);
+    await expect(page.locator('.topbar .timer')).toHaveText(clock);
+    for (const width of [320, 344, 360, 375, 390, 412, 430]) {
+      await page.setViewportSize({ width, height: 640 });
+      await expect
+        .poll(() => page.evaluate(() => {
+          const [meta, digits] = ['.game-meta', '.score-btn strong'].map((s) => document.querySelector(`.topbar ${s}`)!.getBoundingClientRect());
+          return digits.right - meta.right;
+        }), { message: `${clock} at ${width} px` })
+        .toBeLessThanOrEqual(0.5);
+    }
+  }
 });
 
 for (const lang of ['en', 'nb', 'es', 'de', 'fr'])

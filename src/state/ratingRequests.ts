@@ -35,6 +35,9 @@ export interface RatingWorker<Answer> {
 
 const WAITING = { state: 'waiting' } as const;
 
+/** what an attempt's time is counted in */
+const TICKS = 20;
+
 export const ratingKey = (version: string, puzzle: string): string => `${version}:${puzzle.replace(/[^1-9]/g, '.')}`;
 
 export function ratingRequests<Answer>(makeWorker: () => RatingWorker<Answer>, version: string, limit: number, kept = RATINGS_KEPT) {
@@ -58,7 +61,7 @@ export function ratingRequests<Answer>(makeWorker: () => RatingWorker<Answer>, v
   const start = (key: string) => {
     let worker: RatingWorker<Answer> | undefined;
     const end = () => {
-      clearTimeout(timer);
+      clearInterval(timer);
       running.delete(key);
       worker?.terminate();
     };
@@ -68,7 +71,11 @@ export function ratingRequests<Answer>(makeWorker: () => RatingWorker<Answer>, v
       end();
       settle(key, rating);
     };
-    const timer = setTimeout(() => finish({ state: 'failed', why: 'timeout' }), limit);
+    // counted in ticks, so that a phone that froze the page for an hour has taken one of them, not all the time there was
+    let ticks = TICKS;
+    const timer = setInterval(() => {
+      if (!--ticks) finish({ state: 'failed', why: 'timeout' });
+    }, limit / TICKS);
     running.set(key, end);
     settle(key, WAITING);
     try {
@@ -124,6 +131,23 @@ export function ratingRequests<Answer>(makeWorker: () => RatingWorker<Answer>, v
 }
 
 export type RatingRequests<Answer> = ReturnType<typeof ratingRequests<Answer>>;
+
+/**
+ * Another attempt, asked for by the player. Where the worker cannot be
+ * loaded though there is a connection, a new version of the app has taken
+ * its file away: `gone` is then told, once, since only a reload helps.
+ */
+export function retryAsked<Answer>(requests: RatingRequests<Answer>, puzzle: string, gone: () => void): void {
+  requests.retry(puzzle);
+  const look = () => {
+    const now = requests.peek(puzzle);
+    if (now?.state === 'waiting') return;
+    stop();
+    if (now?.state === 'failed' && now.why === 'error' && navigator.onLine) gone();
+  };
+  const stop = requests.subscribe(look);
+  look(); // it may have failed at once
+}
 
 /** a page that could not load the worker while offline tries again when the connection returns */
 export function retryOnline<Answer>(requests: RatingRequests<Answer>): void {

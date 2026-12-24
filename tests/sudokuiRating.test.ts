@@ -31,9 +31,11 @@ interface Row {
   estimate: boolean;
   parts: Record<string, number>;
 }
-const fixture: { version: string; puzzles: Row[] } = JSON.parse(
+const file: { version: string; puzzles: (Row & { status?: string })[] } = JSON.parse(
   readFileSync('tests/fixtures/sudokui-rating-1.0.json', 'utf8')
 );
+/** its rated puzzles: a row with a status has no figures */
+const fixture: { version: string; puzzles: Row[] } = { ...file, puzzles: file.puzzles.filter((p) => !p.status) };
 
 /** a repeatable stream of numbers from 0 up to 1 */
 function numbers(seed: number) {
@@ -93,9 +95,12 @@ describe('the puzzles printed in the definition', () => {
 });
 
 describe('the conformance file', () => {
-  it('holds puzzles for every rung, in this version', () => {
+  it('holds puzzles for every rung, and one beyond the rating, in this version', () => {
     expect(fixture.version).toBe(VERSION);
-    expect(new Set(fixture.puzzles.map((p) => p.highestRung))).toEqual(new Set(['none', 0, 1, 2, 3]));
+    expect(new Set(fixture.puzzles.map((p) => p.highestRung))).toEqual(new Set(['none', 0, 1, 2, 3, 4]));
+    const unrated = file.puzzles.filter((p) => p.status);
+    expect(unrated.map((p) => p.status)).toEqual(['beyond']);
+    for (const { puzzle, status } of unrated) expect(answer(puzzle)).toEqual({ version: '1.0', status });
     expect(fixture.puzzles.length).toBeGreaterThan(100);
   });
 

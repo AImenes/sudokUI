@@ -1459,7 +1459,7 @@ export function ImportDialog({
         {!ratingHidden && (
           <span className="sr-only import-spoken" aria-live="polite" aria-busy={(revealed && ready?.state === 'rating') || undefined}>
             {spoken}
-            {ownText?.number && <span>, {t('sudokUI {score}', { score: ownText.words })}</span>}
+            {ownText && own?.state !== 'waiting' && <span>, {t('sudokUI {score}', { score: ownText.words })}</span>}
           </span>
         )}
         {checker ? (

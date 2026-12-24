@@ -89,7 +89,7 @@ An answer has a status and a version number. Only "rated" carries a number.
 | Status | Meaning | What the player sees | Kept for this visit? |
 |---|---|---|---|
 | Rated | One solution, and the recipe finished | The number | Yes |
-| Already solved | The grid is full and correct | The app never asks: a board holds an unfinished puzzle, and Import says so itself | Yes |
+| Already solved | The grid is full and correct | "—" in the top bar, and the card says that there is nothing to rate | Yes |
 | Not valid | Not 81 cells, a strange sign, or the same digit twice in a row, column or box | The app never asks. Import says what is wrong | Yes |
 | No solution | Breaks no rule so far, but can't be finished | The app never asks. Import says so | Yes |
 | Several solutions | More than one way to finish | The app never asks. Import says so | Yes |
