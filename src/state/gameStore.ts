@@ -37,7 +37,7 @@ import { useStats } from './stats';
 import type { GameTally } from './stats';
 import { useTelemetry, type PlayKind } from './telemetry';
 import { isTimed } from './timing';
-import { useDailyStats } from './dailyStats';
+import { useDailyStats, keepsHelp } from './dailyStats';
 import type { DailyResult, PlayedDaily } from './dailyStats';
 import { dailyClosed, dailyLocked, localDateKey } from '../content/dailies';
 import { adventNo } from '../content/advent';
@@ -1161,7 +1161,8 @@ interface GameStore {
   /** true once any assist was used this game — hint, check, steps, scan,
    *  revert, auto candidates or fill. A solve is "clean" only while this
    *  stays false; swapping corner↔centre marks never sets it. Reset by
-   *  restart/new. */
+   *  restart/new, except on a daily or a door of the advent calendar,
+   *  which keeps its help whatever starts it again (keepHelp). */
   assisted: boolean;
   /** true once the solution itself was handed over during play: the
    *  Steps dialog opened, a Steps jump, or a Check proof that played
@@ -1538,9 +1539,10 @@ export function keptResultOf(no: number, kept: PlayedDaily, solution: string): D
  * time is never sent, and its win screen says which solve stands
  * (VictoryDialog). If the first one's time never went in, the replay's
  * win screen offers to send it, and the switch sends it by itself after
- * an unassisted replay, as the button would (keptResultOf). Unless the
- * first had help and the replay none: a solve with help never went in,
- * and its win screen says to restart for an unassisted run.
+ * an unassisted replay, as the button would (keptResultOf). A first solve
+ * with help stands too, and nothing is ever sent for its day: a daily
+ * keeps its help (keepHelp, below the store), so a replay of it has help
+ * from its first move.
  */
 function recordDaily(s: GameStore) {
   const result = dailyResultOf(s);
@@ -1548,9 +1550,13 @@ function recordDaily(s: GameStore) {
   if (!result || !counted || !s.info) return;
   const daily = useDailyStats.getState();
   const kept = daily.played[result.no];
-  const stands = !kept || (kept.assisted && result.unassisted);
+  // the day's first solve on this device, whatever came after it
+  const stands = !kept;
   // the win screen says which solve stands by this (VictoryDialog)
   useGame.setState({ dailyKept: stands });
+  // and, of a solve with help, that a daily keeps it: nothing needs to
+  // say so again when the day is next opened (links.ts, withHelp)
+  if (s.assisted) daily.noteHelp(result.no, true);
   if (stands) daily.recordPlayed(result.no, { date: counted.date, level: s.info.level, score: s.info.score, seconds: result.seconds, assisted: s.assisted, ...(s.untimed ? { untimed: true } : {}) });
   // the switch is the player's word for daily times: a door's goes only
   // when the player taps Send on its win screen
@@ -1771,7 +1777,9 @@ export const useGame = create<GameStore>()(
           solvedUntimed: null,
           dailyKept: false,
           // fast-forwarded practice switches auto candidates on for you,
-          // which under the house rules already counts as assistance
+          // which under the house rules already counts as assistance. (A
+          // daily helped before has its help again as soon as its number
+          // is on it: keepHelp)
           assisted: !!fastForward,
           // a fresh game's time counts, whatever the last one's did
           untimed: false,
@@ -1825,9 +1833,9 @@ export const useGame = create<GameStore>()(
         get().startGame(s.info.puzzle, s.info.score, s.info.level, s.info.practiceTech, s.info.dailyKey, s.info.generation);
         const t = translator();
         // a challenger's time (a share link's ?vs=) is still the one to
-        // beat, a published daily is still that daily, and a puzzle from a
-        // shared link is still from it; the same game, so a note put away
-        // stays away
+        // beat, a published daily is still that daily (with the help it
+        // had: keepHelp), and a puzzle from a shared link is still from it;
+        // the same game, so a note put away stays away
         set((g) => ({
           info: g.info
             ? {
@@ -4038,6 +4046,49 @@ export function countFirstMove(s: GameStore, prev: GameStore) {
   countStart();
 }
 useGame.subscribe(countFirstMove);
+
+/** a game as keepHelp looks at it: the one on the board, in the slot, or behind a puzzle being typed in */
+type Helpable = { info: GameInfo | null; assisted?: boolean; won: boolean; solved?: boolean };
+
+/**
+ * A daily, or a door of the advent calendar, keeps its help (the owner's
+ * decision of 24 December 2026: before it, a hint, then Restart, then a
+ * solve without one could go into everyone's times as a time without
+ * help, and the win screen suggested it). The moment help is used on a
+ * counted game (countedOf) that is not solved, its number is noted on the
+ * device (dailyStats.ts, noteHelp); and a counted game that is not solved
+ * takes its help back from that note as soon as it is on the board,
+ * whatever put it there: Restart, a challenge link that restarts it, the
+ * day opened anew after New dropped it or the error screen cleared it, the
+ * slot, a reload. So `assisted` says of a daily whether it had help at any
+ * time before it was solved here, in the counts, the level's record and
+ * the share line too. `untimed` is not kept: a restart's time counts in
+ * the player's own record as an ordinary puzzle's does.
+ *
+ * A solved game is past this, whichever way: study after the solve is no
+ * help with it. So is a daily first solved without help: that solve
+ * stands, its time may still go in, and its replays are the player's own
+ * affair (noteHelp refuses them). A daily played as a plain puzzle (its
+ * string pasted, its position shared) is not counted, so nothing is noted.
+ *
+ * Asked at every change of the game, and once as the page takes the play
+ * or starts (src/main.tsx), when the saves may hold a game helped under a
+ * build from before the note. Only the page that plays writes it.
+ */
+export function keepHelp(s: GameStore = useGame.getState()) {
+  if (!play.acts()) return;
+  const held: (Helpable | null | undefined)[] = [s, s.customBackup, s.setAside, s.setAside?.customBackup];
+  for (const g of held) {
+    if (!g?.assisted || g.won || g.solved) continue;
+    const counted = countedOf(g.info);
+    if (counted) useDailyStats.getState().noteHelp(counted.no);
+  }
+  const counted = s.solved || s.assisted ? null : countedOf(s.info);
+  if (counted && keepsHelp(useDailyStats.getState(), counted.no)) useGame.setState({ assisted: true });
+}
+useGame.subscribe((s, prev) => {
+  if (s.info !== prev.info || s.assisted !== prev.assisted || s.solved !== prev.solved || s.setAside !== prev.setAside) keepHelp(s);
+});
 
 /**
  * The game rests behind the pause card (paused, and not won): the controls

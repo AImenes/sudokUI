@@ -412,11 +412,37 @@ Built, October 2026, with these decisions:
   keeps Send, which sends the first solve (`keptResultOf`), and the
   switch sends it by itself after an unassisted replay; so a replay
   never shuts out a time that was never sent. "Challenge a friend" on
-  the replay shares the first solve too, as the Share dialog does. The
-  one exception is a first solve with help followed by one without: the
-  assisted one never went in, and its win screen says to restart for an
-  unassisted run, so the unassisted one takes its place
-  (`src/state/gameStore.ts`, `recordDaily`). The privacy page says so.
+  the replay shares the first solve too, as the Share dialog does. A
+  first solve with help stands as any other does, and nothing is sent
+  for its day (the next point). The privacy page says so.
+- **A daily keeps its help** (the owner's decision of 24 December 2026).
+  Until then Restart cleared it, and an unassisted solve replaced a first
+  one with help, so a hint, then Restart, then a clean solve went into
+  everyone's times as a solve without help, and the win screen suggested
+  it. Now the first help used on a published daily, or on a door of the
+  advent calendar, before it is solved is noted on the device under its
+  number (`helped` in `sudokui-daily-v1`, for the same 31 dailies and 48
+  doors as the solves; `noteHelp`, `src/state/dailyStats.ts`), and the
+  day has its help from then on, whatever starts it: Restart, a challenge
+  link, New and then the daily again, the slot, a reload, the error
+  screen's Clear (`keepHelp`, `src/state/gameStore.ts`). Its time is
+  neither sent nor offered by any path, and the counts, the level's
+  record and the share line say it had help; the solve still counts for
+  the day, the streak and the calendar. A solve an earlier version kept
+  as one with help is evidence enough, and a helped daily under way when
+  the update comes is noted as it is read. Once the day is solved,
+  nothing changes it: study of the solved board is no help, and a day
+  first solved without help keeps that solve and its right to be sent,
+  whatever help a replay takes. The player is told once, in Restart's
+  question or by the notice as the day opens again, before playing it
+  through for a time that cannot go in, and by the win screen. A jump in
+  Steps still leaves a time out of the player's own record only until
+  Restart, and an ordinary puzzle's Restart clears its help as before.
+  This holds on one device: the server knows no player, so another
+  device, or erased play history, starts the day anew, and a daily's
+  string pasted into Import is a plain puzzle that sends nothing. A tab
+  still open on a build from before this follows the old rule until it
+  is reloaded.
 - **The share line** is the one above, without the emoji row for now, with
   the place in place of the percentile below twenty times.
 - **The daily's preview names no technique** (2 November 2026), in line
@@ -554,7 +580,9 @@ can be trusted:
   count it twice. Two gaps, since nothing about counting is saved: a
   game whose moves were all undone or erased before a reload counts
   again at its next move, and a game counted, then left out of the
-  counts across a reload, counts again when the switch goes off. Starting the
+  counts across a reload, counts again when the switch goes off (which,
+  in the middle of a game, reports it as started: the privacy page says
+  so). Starting the
   puzzle still on the board again (Restart; the Daily button and a link
   to it now bring it back as it was instead) before it was ever solved
   is the same game; a puzzle played

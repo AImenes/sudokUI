@@ -42,7 +42,7 @@ import { dailyNumber, localDateKey, dailyClosed, PUBLIC_FROM } from '../content/
 import { dailyLine, doorLine, fieldLine } from '../content/dailyLine';
 import { resultShare } from '../content/resultShare';
 import { adventNo } from '../content/advent';
-import { useDailyStats, SubmitOutcome } from '../state/dailyStats';
+import { useDailyStats, keepsHelp, SubmitOutcome } from '../state/dailyStats';
 import { play } from '../state/play';
 import { sendText, copyText, canShareText, readClipboard, sendFile, saveFile, secondHalf } from './send';
 import { ShareImage, Said, readChoice, keepFooter, canSharePicture } from './ShareImage';
@@ -2351,6 +2351,9 @@ export function VictoryDialog({
   const kept = useDailyStats((s) => (dailyNo ? s.played[dailyNo] : undefined));
   // whether this game's solve is that one (recordDaily)
   const dailyKept = useGame((s) => s.dailyKept);
+  // help was used on the day before it was solved here: it keeps it, and
+  // nothing of it goes in (gameStore.ts, keepHelp)
+  const helped = useDailyStats((s) => (dailyNo ? keepsHelp(s, dailyNo) : false));
   // today's daily, one tap from a win (the owner's asking of 25 November
   // 2026): after any other game but a practice one, while today's has not
   // been solved on this device
@@ -2460,7 +2463,7 @@ export function VictoryDialog({
   // solve undone and solved again is still the day's own; a save from
   // before the game said so tells it by its time
   const before = kept && !(dailyKept ?? (kept.seconds === secs && kept.assisted === assisted)) ? kept : null;
-  const keptResult = before && counted && !closed && submittedSecs === undefined ? keptResultOf(counted.no, before, info.solution) : null;
+  const keptResult = before && counted && !closed && !helped && submittedSecs === undefined ? keptResultOf(counted.no, before, info.solution) : null;
 
   // the player's time for the daily, sent when asked (src/state/dailyStats.ts):
   // the same result the switch sends by itself (gameStore.ts, dailyResultOf),
@@ -2560,9 +2563,14 @@ export function VictoryDialog({
           </span>
         )}
         <p className={assisted || why === 'partWay' ? 'solve-assisted' : 'solve-clean'}>
+          {/* a restart is suggested for a puzzle of the player's own alone: a
+              daily and a door keep their help (gameStore.ts, keepHelp), as
+              the lines on everyone's times below say */}
           {why === 'solution'
             ? // the finish reason: the solution was handed over during play
-              t('Untimed: the solution was shown during play, so this time is kept out of records and challenges. Restart the puzzle for a timed run')
+              counted
+              ? t('Untimed: the solution was shown during play, so this time is kept out of records and challenges')
+              : t('Untimed: the solution was shown during play, so this time is kept out of records and challenges. Restart the puzzle for a timed run')
             : why === 'partWay'
             ? t('You started partway through this puzzle. Your finish counts, but the time stays out of records and challenges.')
             : assisted
@@ -2570,6 +2578,8 @@ export function VictoryDialog({
               ? t("Solved with assistance: a practice puzzle that jumps to its technique counts as help. For an unassisted run, switch off '{setting}' in Settings", {
                   setting: t('Jump to the technique')
                 })
+              : counted
+              ? t('Solved with assistance')
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
             : t('Unassisted solve: no help, every mark your own')}
         </p>
@@ -2657,16 +2667,31 @@ export function VictoryDialog({
                 </p>
                 {sendTimeButton}
               </>
+            ) : before?.assisted ? (
+              // the first solve had help, and so has every replay of it, one
+              // without any of its own too: this says why
+              <p className="solve-assisted">
+                {door
+                  ? t('You solved this door before with help, in {time}. A door keeps the help used on it, so that solve stays your result.', { time: clockOf(before.seconds) })
+                  : t('You solved this daily before with help, in {time}. A daily keeps the help used on it, so that solve stays your result.', { time: clockOf(before.seconds) })}
+              </p>
             ) : before ? (
               <p className="solve-assisted">
                 {door
                   ? t('You solved this door before, in {time}. That solve stays your result.', { time: clockOf(before.seconds) })
                   : t('You solved this daily before, in {time}. That solve stays your result.', { time: clockOf(before.seconds) })}
               </p>
+            ) : assisted || helped ? (
+              // before the day's own window: open or closed, the help is why
+              // (helped alone: solved in a tab still on a build from before
+              // help was kept, over a restart that cleared it there)
+              <p className="solve-assisted">
+                {door
+                  ? t('A door keeps the help used on it, so this time stays out of everyone’s times. Your calendar still marks it as solved')
+                  : t('A daily keeps the help used on it, so this time stays out of everyone’s times. Your solve still counts for the day and your streak')}
+              </p>
             ) : when === 'closed' ? (
               <p className="solve-assisted">{door ? t('This door is closed for new times') : t('This daily is closed for new times')}</p>
-            ) : assisted ? (
-              <p className="solve-assisted">{t('Only unassisted solves are counted in everyone’s times')}</p>
             ) : when === 'soon' && counted ? (
               <p className="solve-assisted">{t('{opens}. Its time can be sent then.', { opens: lockedLine(counted.date, today, door?.door) })}</p>
             ) : sendTimeButton}

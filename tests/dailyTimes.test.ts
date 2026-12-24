@@ -238,7 +238,7 @@ describe('sending a daily time', () => {
     answerCount = 5;
     useSettings.setState({ autoSendDaily: false, dontCount: true });
     useTelemetry.setState({ track: () => {} } as never);
-    useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, inFlight: {} });
+    useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, helped: {}, inFlight: {} });
     useGame.setState({ info: null, counted: false, solved: false, won: false, history: [], future: [] });
   });
 

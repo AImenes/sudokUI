@@ -151,7 +151,7 @@ test.describe('a time that counts, or not', () => {
     for (const cell of await emptyNow(page)) await enter(page, cell, solution[cell]);
     const won = winScreen(page);
     await expect(won).toContainText('Untimed');
-    await expect(won).toContainText('Only unassisted solves are counted in everyone’s times');
+    await expect(won).toContainText('A daily keeps the help used on it, so this time stays out of everyone’s times');
     await expect(won.getByRole('button', { name: /Send my time/ })).toHaveCount(0);
     await won.getByRole('button', { name: /Share puzzle/ }).click();
     await expect.poll(() => copied(page)).toHaveLength(1);

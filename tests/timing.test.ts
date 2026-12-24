@@ -11,7 +11,8 @@
  * solution (Steps opened during play, a Steps jump, a Check proof that
  * plays steps) does not. The decision holds through Undo, Redo, a reload
  * and the set-aside slot; studying a solved board changes nothing of its
- * solve; Restart starts with a time that counts. The record from before
+ * solve; Restart starts with a time that counts (a daily keeps its help
+ * through it: tests/helpedDaily.test.ts). The record from before
  * timed solves were kept apart is read as it was, any number of times.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -111,7 +112,7 @@ beforeEach(() => {
   useSettings.setState({ autoSendDaily: false, dontCount: true, confirmAssist: true, celebrate: false });
   useTelemetry.setState({ track: (...a: unknown[]) => void tracked.push(a) } as never);
   useStats.setState({ bands: {}, dailyDays: [], logoRecords: {} });
-  useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, inFlight: {} });
+  useDailyStats.setState({ tokens: {}, submitted: {}, pending: {}, stats: {}, played: {}, helped: {}, inFlight: {} });
   useGame.setState({ info: null, counted: false, solved: false, won: false, untimed: false, solvedUntimed: null, paused: false, away: false, history: [], future: [] });
 });
 afterEach(() => {
@@ -410,21 +411,28 @@ describe('a daily and a door', () => {
     expect(resultShare(t, { info: g().info!, secs: 9, assisted: true, untimed: true, kept }).puzzleOnly).toBe(true);
   });
 
-  it('an assisted daily followed by a clean replay: the replay stands, and only it is sent', async () => {
+  it('an untimed daily followed by a clean replay: the first solve stands and nothing is sent, but the replay’s time counts in the player’s own record', async () => {
     startDaily();
     g().viewSolution();
     solveAll();
     await settle();
     expect(posts).toEqual([]);
+    const first = useDailyStats.getState().played[no];
+    expect(first).toMatchObject({ assisted: true, untimed: true });
+    expect(timedOf(useStats.getState().bands.Easy).solves).toBe(0);
     useSettings.setState({ autoSendDaily: true });
     g().restart();
+    // the help stays with the daily; the hand-over does not, as on any puzzle
+    expect(g().assisted).toBe(true);
+    expect(g().untimed).toBe(false);
     solveAll();
     await settle();
-    const kept = useDailyStats.getState().played[no];
-    expect(kept.assisted).toBe(false);
-    expect(kept.untimed).toBeUndefined();
-    expect(posts.map((p) => [p.seconds, p.unassisted])).toEqual([[kept.seconds, true]]);
-    expect(dailyLine(t, no, kept, undefined, undefined)).toContain(`unassisted · https://sudokui.app/daily/2026-11-11?vs=${kept.seconds}`);
+    expect(useDailyStats.getState().played[no]).toEqual(first);
+    expect(posts).toEqual([]);
+    expect(useStats.getState().bands.Easy).toMatchObject({ solves: 2, unassisted: 0 });
+    expect(timedOf(useStats.getState().bands.Easy)).toMatchObject({ solves: 1 });
+    // the day's line is the first solve's: the day alone, no time
+    expect(dailyLine(t, no, useDailyStats.getState().played[no], undefined, undefined)).toBe(`sudokUI Daily #${no} · Easy (196) · https://sudokui.app/daily/2026-11-11`);
   });
 
   it('an assisted daily with a time that counts says assisted, and still sends nothing', async () => {

@@ -4,7 +4,7 @@
 import { controlArt } from './controlArt';
 import React, { Suspense, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { landing, lifted, type Landing } from './emptySpace';
-import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow } from '../state/gameStore';
+import { useGame, practiceProgress, foundNotice, rateImport, stillAsked, Proof, listLayer, useResting, useRatingHidden, ratingHiddenNow, countedOf } from '../state/gameStore';
 import { play, usePlay, markActed } from '../state/play';
 import { cellName, PEERS } from '../engine/board';
 import { useSettings, applySeason, nextPreset } from '../state/settings';
@@ -84,7 +84,7 @@ import { dailyPath, pastDailyOn, dayName } from '../content/dailies';
 import { startDaily, startDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, markStarted, markEntry, entryState } from './links';
 import { adventPath } from '../content/advent';
 import { AdventDialog } from './Advent';
-import { useDailyStats } from '../state/dailyStats';
+import { useDailyStats, keepsHelp } from '../state/dailyStats';
 import { useTelemetry } from '../state/telemetry';
 import { BRAND } from './brand';
 import { shortcutKey, followKeyFocus } from './shortcutKeys';
@@ -556,6 +556,26 @@ function PracticeState({ standing, finds, className = 'practice-state' }: { stan
         {className === 'practice-state' && <PracticeProgress />}
       </span>
     </span>
+  );
+}
+
+/**
+ * In Restart?, of a daily or a door that was helped before it was solved:
+ * it keeps that help (gameStore.ts, keepHelp), so a restart brings no time
+ * that can go into everyone's. Said here, before the player plays it
+ * through for one.
+ */
+function RestartKeepsHelp() {
+  const counted = countedOf(useGame((s) => s.info));
+  const helped = useDailyStats((s) => !!counted && keepsHelp(s, counted.no));
+  const t = useT();
+  if (!helped) return null;
+  return (
+    <p className="dialog-note">
+      {counted?.door
+        ? t('You have used help on this door. It keeps that help after a restart, so its time stays out of everyone’s times.')
+        : t('You have used help on this daily. It keeps that help after a restart, so its time stays out of everyone’s times.')}
+    </p>
   );
 }
 
@@ -1976,10 +1996,14 @@ export default function App() {
                       : 'The board and timer reset to the beginning. Your progress on this puzzle is lost.'
                   )}
             </p>
+            {!custom && <RestartKeepsHelp />}
             <div className="hint-actions">
               <button
                 onClick={() => {
                   setDialog('none');
+                  // the dialog has said that a helped daily keeps its help: the notices need not (links.ts, withHelp)
+                  const counted = custom ? null : countedOf(info);
+                  if (counted) useDailyStats.getState().tellHelp(counted.no);
                   restart();
                 }}
               >

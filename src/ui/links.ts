@@ -8,7 +8,8 @@
 // Daily button that asks for the very game on the board, the one set
 // aside, or the one behind a puzzle being typed in, brings it back where
 // it was left. Only Restart starts a game under way again.
-import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition } from '../state/gameStore';
+import { useGame, playedOn, importedFrom, validatePuzzleOff, stillAsked, takeLoadTurn, whereLeft, readPosition, countedOf } from '../state/gameStore';
+import { useDailyStats, keepsHelp } from '../state/dailyStats';
 import { rateOff } from '../state/rateOff';
 import type { PositionRefusal, GameInfo } from '../state/gameStore';
 import { dailyPuzzle } from '../engine/daily';
@@ -21,20 +22,46 @@ import { loadAdvent, findDoor, calendarYears } from '../content/advent';
 import { calendarOpen, doorDate, doorOf, doorState, isDoor, seasonYear } from '../content/season';
 import { play } from '../state/play';
 
+/** that the daily or the door on the board keeps the help used on it (gameStore.ts, keepHelp), so nobody plays it through for a time that cannot go in */
+const helpLine = () => {
+  const t = translator();
+  return countedOf(useGame.getState().info)?.door
+    ? t('You have used help on this door, so its time stays out of everyone’s times')
+    : t('You have used help on this daily, so its time stays out of everyone’s times');
+};
+
+/**
+ * The notice a game opens with; and, the first time a daily or a door that
+ * was helped opens again unsolved, that it keeps its help, as a sentence
+ * after it (helpLine). Once for each (dailyStats.ts, tellHelp): the
+ * Restart dialog and the win screen say it too, and count.
+ */
+function withHelp(line: string): string {
+  const s = useGame.getState();
+  const counted = s.solved ? null : countedOf(s.info);
+  return counted && useDailyStats.getState().tellHelp(counted.no) ? `${line}. ${helpLine()}` : line;
+}
+
 /** the challenger's time becomes the one to beat, and the player is told */
 export function challenge(vs: number) {
   const t = translator();
-  useGame.setState((s) => ({
-    info: s.info && { ...s.info, challenge: vs },
-    notice: t('A challenge: solve it faster than {time}', { time: clockOf(vs) })
-  }));
+  const line = t('A challenge: solve it faster than {time}', { time: clockOf(vs) });
+  // the daily that opened just before with this link may have said that it
+  // keeps its help: that stays, after the challenge's own line
+  const said = !!useGame.getState().notice?.endsWith(helpLine());
+  const notice = said ? `${line}. ${helpLine()}` : withHelp(line);
+  useGame.setState((s) => ({ info: s.info && { ...s.info, challenge: vs }, notice }));
 }
 
 /** Auto candidates and strikes are work too. Even before a first
- * entry, checking the board or opening Steps must keep its help flag. */
+ * entry, checking the board or opening Steps must keep its help flag.
+ * (A daily or a door that keeps its help has it after a restart too, so
+ * there it is no reason to leave the clock running from before the
+ * challenge.) */
 const untouched = () => {
   const s = useGame.getState();
-  return !s.assisted && !s.untimed && !playedOn(s);
+  const counted = countedOf(s.info);
+  return (!s.assisted || (!!counted && keepsHelp(useDailyStats.getState(), counted.no))) && !s.untimed && !playedOn(s);
 };
 
 /** the game on the board is now the one a share link opened, for the counts (gameStore.ts, kindOf) */
@@ -101,7 +128,9 @@ export type DailyOpened = 'resumed' | 'started' | 'unavailable' | 'dropped' | 'l
  * aside, or behind a puzzle being typed in, is the one that opens, where
  * it was left, solved or not: only Restart starts it again. One in none
  * of those places (never started, or gone: solved and then replaced,
- * since a solved game is not kept, or dropped by New) starts fresh. Without the published list (offline
+ * since a solved game is not kept, or dropped by New) starts fresh, with
+ * the help it had, if any (gameStore.ts, keepHelp), which the player is
+ * told once (withHelp). Without the published list (offline
  * before the app could keep it, a network error) no other board is passed
  * off as the day's: the board stays as it is, and the player is told. A
  * day after the player's local today (dailyLocked) opens nothing at all,
@@ -120,7 +149,7 @@ export async function startDaily(date = localDateKey(), still: () => boolean = (
   // on the board, set aside, or behind a puzzle being typed in (on the
   // board or set aside): that daily, never a second copy of it
   if (dailyOnBoard(date) || useGame.getState().resumeSetAside((info) => info.dailyKey === date)) {
-    useGame.setState({ notice: useGame.getState().won ? t('You have solved this daily. Restart plays it again') : leftIt() });
+    useGame.setState({ notice: useGame.getState().won ? t('You have solved this daily. Restart plays it again') : withHelp(leftIt()) });
     return 'resumed';
   }
   const list = await loadDailies();
@@ -146,7 +175,7 @@ export async function startDaily(date = localDateKey(), still: () => boolean = (
     return true;
   });
   useGame.setState({
-    notice: today ? t('Daily puzzle for {date}. Everyone gets this same board today', { date }) : t('The daily for {date}', { date })
+    notice: withHelp(today ? t('Daily puzzle for {date}. Everyone gets this same board today', { date }) : t('The daily for {date}', { date }))
   });
   return 'started';
 }
@@ -236,7 +265,7 @@ export async function startDoor(year: number, door: number, still: () => boolean
     useGame.setState({
       notice: useGame.getState().won
         ? t('You have solved this door. Restart plays it again')
-        : t('Door {door} of the advent calendar, where you left it', { door })
+        : withHelp(t('Door {door} of the advent calendar, where you left it', { door }))
     });
     return 'resumed';
   }
@@ -260,7 +289,7 @@ export async function startDoor(year: number, door: number, still: () => boolean
     useGame.setState((s) => ({ info: s.info && { ...s.info, adventYear: year, adventDoor: door } }));
     return true;
   });
-  useGame.setState({ notice: t('Door {door} of the advent calendar. Everyone gets this same board', { door }) });
+  useGame.setState({ notice: withHelp(t('Door {door} of the advent calendar. Everyone gets this same board', { door })) });
   return 'started';
 }
 
@@ -422,7 +451,7 @@ export async function openAppLink(link: AppLink, from: LinkFrom, still: () => bo
       g.resumeSetAside((info, won) => info.puzzle === cells && !info.practiceTech && (from !== 'import' || !won)) ||
       (from !== 'import' && g.resumeSetAside((info, won) => info.puzzle === cells && !!info.practiceTech && !won))
     ) {
-      useGame.setState({ notice: whereLeft() });
+      useGame.setState({ notice: withHelp(whereLeft()) });
       if (vs) challengeCurrent(vs);
       positionRefused();
       return { opened: true };
@@ -535,7 +564,7 @@ export function backTo(link: AppLink): boolean {
     ? g.resumeSetAside((info) => named(info), true)
     : // a plain game of the puzzle first, a practice of it only when none is kept (as a link to it)
       g.resumeSetAside((info) => named(info) && !info.practiceTech, true) || g.resumeSetAside((info, won) => named(info) && !!info.practiceTech && !won, true);
-  if (back) useGame.setState({ notice: whereLeft() });
+  if (back) useGame.setState({ notice: withHelp(whereLeft()) });
   return back;
 }
 
@@ -660,5 +689,5 @@ export function traversed(): boolean {
  */
 export function backToKept() {
   useGame.getState().backToSetAside();
-  useGame.setState({ notice: whereLeft() });
+  useGame.setState({ notice: withHelp(whereLeft()) });
 }

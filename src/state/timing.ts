@@ -23,7 +23,10 @@
 // The decision is taken as the game is played and kept with it, through
 // Undo, Redo, a reload and the set-aside slot. Studying a board after its
 // solve (Steps, a jump, a proof) changes nothing of the solve recorded.
-// Restart, or any new game, starts with a time that counts.
+// Restart, or any new game, starts with a time that counts. That is the
+// player's own record: a daily or a door helped once is assisted from then
+// on, Restart or not (gameStore.ts, keepHelp), so its time never goes into
+// everyone's.
 
 import type { GameInfo } from './gameStore';
 

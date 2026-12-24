@@ -837,6 +837,10 @@ none of the player's work.
   gone, solved and then replaced by another game (a solved game is not
   kept), or dropped by New and a level, which keeps nothing. Restart
   starts the one on the board again (`startDaily`, src/ui/links.ts).
+  However it starts, a daily helped before it was solved here has that
+  help from its first move, and so does a door of the advent calendar
+  (`keepHelp`, src/state/gameStore.ts;
+  [online-goals.md](online-goals.md), "A daily keeps its help").
   Without the published list (`loadDailies` gives null: offline before
   the app could keep the file, a network error) a day the list should
   cover is not made up from the date: the board stays as it was and the

@@ -2847,7 +2847,7 @@ test.describe('the daily', () => {
     const dialog = page.getByRole('dialog', { name: 'Puzzle solved' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(/Solved unassisted by \d+ so far(?:, typical time about \d+ min)?|Nobody has sent in a time for this daily yet/);
-    await expect(dialog).toContainText('Only unassisted solves are counted in everyone’s times');
+    await expect(dialog).toContainText('A daily keeps the help used on it, so this time stays out of everyone’s times');
     await expect(dialog.getByRole('button', { name: /^Send my time$/ })).toHaveCount(0);
     await dialog.getByRole('button', { name: /Challenge a friend/ }).click();
     const text = await copied(page);

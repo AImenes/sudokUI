@@ -16,7 +16,7 @@ import './ui/controls.css';
 import './ui/season.css';
 import './ui/finish.css';
 import './ui/menus.css';
-import { useGame, asRead } from './state/gameStore';
+import { useGame, asRead, keepHelp } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
 import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
@@ -232,8 +232,13 @@ play.hooks = {
     // (and the error screen's Clear, which reloads by itself once it has
     // cleared the board in the save: src/ui/ErrorBoundary.tsx)
     if (!acted() || clearing()) {
-      // (the storage is read at once, so each save comes in within the call)
-      for (const key of play.changedSaves()) void STORES[key]?.persist.rehydrate();
+      // (the storage is read at once, so each save comes in within the
+      // call; the game's last: as it comes in, the help in it is noted in
+      // the dailies' save, which must be the one just read)
+      for (const key of play.changedSaves().reverse()) void STORES[key]?.persist.rehydrate();
+      // a daily helped under a build from before that was noted, under way
+      // in the saves as they stand: noted now, before anything can clear it
+      keepHelp();
       // come back by Back or Forward before it ever started: its start
       // follows the rule of Back and Forward (src/ui/App.tsx)
       if (back && !acted()) cameBack();
@@ -288,9 +293,12 @@ play.hooks = {
 rateAhead(readAppLink(window.location));
 const claimed = Promise.race([startPlay(!!reloadMark.again, !!reloadMark.here), new Promise<void>((done) => setTimeout(done, 4000))])
   .catch(() => {})
-  // (a page the browser refused a lock plays alone: its link's language now)
+  // (a page the browser refused a lock plays alone: its link's language
+  // now, and the help in its game noted, as a page given the play does)
   .then(() => {
-    if (play.role === 'solo') arrive();
+    if (play.role !== 'solo') return;
+    arrive();
+    keepHelp();
   });
 Promise.all([startLocales().catch(() => {}), claimed]).finally(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(

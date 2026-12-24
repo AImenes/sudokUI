@@ -118,7 +118,9 @@ Worker still refuses a time for a door whose day has not come anywhere
 ## A door as a game
 
 - **Its kind.** `GameInfo.adventYear` and `adventDoor` (as a daily has
-  `dailyKey` and `dailyNo`), set by `startDoor`; Restart keeps them. The
+  `dailyKey` and `dailyNo`), set by `startDoor`; Restart keeps them, and
+  the help used on the door, as it keeps a daily's (`keepHelp`,
+  `src/state/gameStore.ts`). The
   notes and toasts name it "door 5 of the advent calendar" ("luke 5 i
   julekalenderen", "la casilla 5 del calendario de adviento"), in
   `gameName`. Its kind for the counts is `advent` (`kindOf`).
