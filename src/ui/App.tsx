@@ -25,7 +25,11 @@ import { useKeysGive } from './keysGive';
 import { HintPanel, ChainPanel, ChainCount, EndChain } from './HintPanel';
 import { RatingGauge, useRatingFit } from './RatingGauge';
 import { DeveloperButton, DeveloperDialog, useDeveloperRating } from './DeveloperTools';
-import { useShownRating } from '../state/playerRating';
+import { useShownRating, useShowsOwnRating } from '../state/playerRating';
+import { useOwnRating } from '../state/ownRating';
+import { ownRatingText } from './ownRatingText';
+import { nameTab } from './tabTitle';
+import { OwnMark } from './OwnMark';
 import {
   useNewGame,
   warmSeededPools,
@@ -563,6 +567,7 @@ export default function App() {
   const won = useGame((s) => s.won);
   // the rating the top bar shows: the puzzle's, the same for every player (src/state/playerRating.ts)
   const rating = useShownRating();
+  const ownNumber = useShowsOwnRating();
   const paused = useGame((s) => s.paused);
   const resting = useResting();
   const togglePause = useGame((s) => s.togglePause);
@@ -624,6 +629,11 @@ export default function App() {
   // the player's own setting, apart from a game's own mark (Surprise me)
   const ownHideRating = useSettings((s) => s.hideRating);
   const t = useT();
+  // sudokUI's own number in the place of HoDoKu's, where the player has
+  // chosen it. Nothing is worked out while it is not shown, nor while the
+  // difficulty is kept from the player
+  const own = useOwnRating(ownNumber && !custom && (!hideRating || won) ? info?.puzzle : undefined);
+  const ownText = own && ownRatingText(own, t);
   const { start, genState, cancel } = useNewGame();
   // this page holds the play, or plays alone (src/state/play.ts): only then
   // does it act on the game; otherwise it is a view behind the cover
@@ -955,7 +965,8 @@ export default function App() {
     if (!booted || !playing) return;
     // Keep the static search title in the HTML and name an open tab
     // with the same information as the visible header.
-    document.title = !custom && rating && (!hideRating || won) ? `sudokUI | ${rating.score}` : 'sudokUI';
+    const told = !custom && rating && (!hideRating || won);
+    nameTab(told && !ownNumber ? `sudokUI | ${rating.score}` : told && ownText?.number ? `sudokUI | ${ownText.short}` : 'sudokUI');
     if (custom) {
       try {
         window.history.replaceState(entryState(), '', langRoot(lang));
@@ -975,7 +986,7 @@ export default function App() {
       // hash link still names the puzzle, and the app still reads it
       window.history.replaceState(entryState(), '', `#p=${info.puzzle}`);
     }
-  }, [booted, playing, custom, info?.puzzle, info?.level, info?.score, info?.dailyNo, info?.dailyKey, info?.adventYear, info?.adventDoor, lang, hideRating, rating?.score, won]);
+  }, [booted, playing, custom, info?.puzzle, info?.level, info?.score, info?.dailyNo, info?.dailyKey, info?.adventYear, info?.adventDoor, lang, hideRating, rating?.score, ownNumber, ownText?.short, won]);
 
   // a daily result that could not be sent goes on the next open, and when
   // the connection comes back (src/state/dailyStats.ts): from the page that
@@ -1143,7 +1154,7 @@ export default function App() {
   /** the top bar's rating group: how much of the rating it has room for (RatingGauge.tsx) */
   const metaRef = useRef<HTMLDivElement>(null);
   // (a practice's state stands in the bar too, and is longer or shorter as it changes)
-  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, info?.practiceTech, practiceStanding, practiceFinds, hideRating, showGauge, won, lang, !!devInfo]);
+  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, ownText?.short, info?.practiceTech, practiceStanding, practiceFinds, hideRating, showGauge, won, lang, !!devInfo]);
 
   /** where a pointer landed on the page's empty space, until it lifts (emptySpace.ts) */
   const pageTap = useRef<Landing | null>(null);
@@ -1465,12 +1476,23 @@ export default function App() {
                   <button
                     className="score-btn"
                     onClick={() => openLearn({ tab: 'rating' })}
-                    title={t('How this rating is calculated')}
-                    aria-label={t('HoDoKu rating {score}. How the rating is calculated', { score: rating.score })}
+                    title={ownText ? t('How the sudokUI rating works') : t('How this rating is calculated')}
+                    aria-label={
+                      ownText
+                        ? t('sudokUI rating: {score}. How the rating works', { score: ownText.words })
+                        : t('HoDoKu rating {score}. How the rating is calculated', { score: rating.score })
+                    }
                   >
-                    <span className="rating-word">{t("HoDoKu rating||the puzzle's score, before the number")}{NBSP}</span><strong>{rating.score}</strong> <span className="mini-i">ⓘ</span>
+                    <span className="rating-word">
+                      {ownText ? t("sudokUI rating||the puzzle's number, before it") : t("HoDoKu rating||the puzzle's score, before the number")}
+                      {NBSP}
+                    </span>
+                    {/* where the bar has no room for the words, the Split S says whose number it is */}
+                    {ownText && <OwnMark />}
+                    <strong>{ownText ? ownText.short : rating.score}</strong> <span className="mini-i">ⓘ</span>
                   </button>
-                  {showGauge && <RatingGauge level={rating.level} score={rating.score} puzzle={info.puzzle} />}
+                  {/* the gauge is HoDoKu's dial, so it does not stand beside another number */}
+                  {showGauge && !ownText && <RatingGauge level={rating.level} score={rating.score} puzzle={info.puzzle} />}
                 </>
               )}
               {info.practiceTech && (

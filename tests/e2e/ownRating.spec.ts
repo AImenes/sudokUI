@@ -1,0 +1,195 @@
+/**
+ * sudokUI's own rating as a player meets it (docs/sudokui-rating-app.md):
+ * HoDoKu's number until it is chosen, then ours in the top bar, the tab, the
+ * rating card and on the win screen, and nothing else changed by it: the
+ * level, the address, the saved game and the order of the S puzzles stay as
+ * they were. Nothing is loaded for a player who has not asked, and nothing
+ * is told while the difficulty is hidden.
+ */
+import { test, expect, Page } from '@playwright/test';
+import { parseGrid, gridToString } from '../../src/engine/board';
+import { solve } from '../../src/engine/bruteForce';
+import { gameOnBoard } from './ready';
+
+const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
+const SECOND = '..1....8..7...4..164......5.94.6.3.........5...2.3....52......8.....3.2....5.79..';
+const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+
+const number = (page: Page) => page.locator('.topbar .score-btn strong');
+const button = (page: Page) => page.locator('.topbar .score-btn');
+
+async function open(page: Page, puzzle: string, settings: Record<string, unknown> = {}) {
+  await page.route('**/api/**', (r) => r.fulfill({ status: 204 }));
+  await page.addInitScript((state) => {
+    localStorage.setItem('sudokui-welcomed', '1');
+    if (!localStorage.getItem('sudokui-settings-v1')) localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state, version: 3 }));
+  }, settings);
+  await page.goto(`/#p=${puzzle}`);
+  await gameOnBoard(page, puzzle);
+}
+
+/** which of our workers the page has started */
+const own = (page: Page) => {
+  const urls: string[] = [];
+  page.on('worker', (w) => /ownRating/.test(w.url()) && urls.push(w.url()));
+  return urls;
+};
+
+async function choose(page: Page, name: string) {
+  await page.locator('.topbar .gear').click();
+  await page.locator('[data-section="playing"]').click();
+  await page.getByRole('group', { name: 'Rating', exact: true }).getByRole('button', { name, exact: true }).click();
+  await page.locator('.pref-done').click();
+}
+
+const saved = (page: Page) =>
+  page.evaluate(() => {
+    const { info } = JSON.parse(localStorage.getItem('sudokui-game-v1')!).state;
+    return { score: info.score, level: info.level, keys: Object.keys(info).sort(), address: location.href };
+  });
+
+test.describe('without a service worker', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('HoDoKu’s number until ours is chosen, and choosing changes that number and nothing else', async ({ page }) => {
+    const started = own(page);
+    await open(page, WORKED);
+    await expect(number(page)).toHaveText('862');
+    await expect(page).toHaveTitle('sudokUI | 862');
+    expect(started).toEqual([]);
+    const before = await saved(page);
+
+    await choose(page, 'sudokUI (preview)');
+    await expect(number(page)).toHaveText('1,730');
+    await expect(button(page)).toHaveAccessibleName('sudokUI rating: 1,730. How the rating works');
+    await expect(page).toHaveTitle('sudokUI | 1,730');
+    await expect(page.locator('.topbar .level-badge')).toHaveText('Hard');
+    expect(started).toHaveLength(1);
+    expect(await saved(page)).toEqual(before);
+
+    await page.reload();
+    await expect(number(page)).toHaveText('1,730');
+    expect(await saved(page)).toEqual(before);
+
+    await choose(page, 'HoDoKu');
+    await expect(number(page)).toHaveText('862');
+    await expect(button(page)).toHaveAccessibleName('HoDoKu rating 862. How the rating is calculated');
+    await expect(page).toHaveTitle('sudokUI | 862');
+  });
+
+  test('another puzzle never wears the last one’s number', async ({ page }) => {
+    await open(page, WORKED, { ratingShown: 'sudokui' });
+    await expect(number(page)).toHaveText('1,730');
+    // everything the bar says from the moment the next puzzle is asked for
+    await page.evaluate(() => {
+      const w = window as unknown as { told: string[] };
+      w.told = [];
+      const bar = document.querySelector('.topbar')!;
+      const note = () => {
+        const puzzle = JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info?.puzzle;
+        w.told.push(`${puzzle?.slice(0, 5)} ${bar.querySelector('.level-badge')?.textContent} ${bar.querySelector('.score-btn strong')?.textContent}`);
+      };
+      new MutationObserver(note).observe(bar, { subtree: true, childList: true, characterData: true });
+    });
+    await page.evaluate((p) => { location.hash = `p=${p}`; }, SECOND);
+    await expect(number(page)).toHaveText('~2,710');
+    await expect(button(page)).toHaveAccessibleName('sudokUI rating: about 2,710. How the rating works');
+    const told = await page.evaluate(() => (window as unknown as { told: string[] }).told);
+    expect(told.filter((line) => line.includes('Extreme') && line.includes('1,730'))).toEqual([]);
+    expect(told.join()).not.toContain('1922');
+  });
+
+  test('a worker that dies or never answers is told as such, and Try again works', async ({ page }) => {
+    let broken = true;
+    await page.route(/ownRating.*\.js/, (r) => (broken ? r.abort() : r.continue()));
+    await open(page, WORKED, { ratingShown: 'sudokui' });
+    await expect(number(page)).toHaveText('—');
+    await expect(button(page)).toHaveAccessibleName('sudokUI rating: no number. How the rating works');
+    await expect(page).toHaveTitle('sudokUI');
+    await button(page).click();
+    const card = page.locator('.own-rating');
+    await expect(card).toContainText('Not worked out this time.');
+    await expect(page.locator('.current-rating')).toContainText('Hard · HoDoKu 862');
+    broken = false;
+    await card.getByRole('button', { name: 'Try again' }).click();
+    await expect(card).toContainText('sudokUI 1,730');
+    // the button that went has not taken the keyboard's place with it
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.own-rating'))).toBe(true);
+    await expect(number(page)).toHaveText('1,730');
+  });
+
+  test('a rating that failed offline is worked out when the connection returns', async ({ page }) => {
+    let broken = true;
+    await page.route(/ownRating.*\.js/, (r) => (broken ? r.abort() : r.continue()));
+    await open(page, WORKED, { ratingShown: 'sudokui' });
+    await expect(number(page)).toHaveText('—');
+    broken = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(number(page)).toHaveText('1,730');
+  });
+});
+
+test('hidden, nothing on the page tells it, and nothing is worked out; solved, the win screen does', async ({ page }) => {
+  const started = own(page);
+  await open(page, EASY, { ratingShown: 'sudokui', hideRating: true });
+  await expect(page.locator('.topbar .hidden-rating')).toBeVisible();
+  await expect(page).toHaveTitle('sudokUI');
+  expect(await page.evaluate(() => /sudokUI rating|~\d|\d,\d{3}/.test(document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, '')))).toBe(false);
+  await page.keyboard.press('?');
+  await page.keyboard.press('Escape');
+  expect(started).toEqual([]);
+
+  const solution = gridToString(solve(parseGrid(EASY)!)!);
+  const box = (await page.locator('svg.board').boundingBox())!;
+  const size = box.width / 9;
+  for (let cell = 0; cell < 81; cell++) {
+    if (EASY[cell] !== '.') continue;
+    await page.mouse.click(box.x + ((cell % 9) + 0.5) * size, box.y + (Math.floor(cell / 9) + 0.5) * size);
+    await page.keyboard.press(`Digit${solution[cell]}`);
+  }
+  const won = page.getByRole('dialog', { name: 'Solved' });
+  await expect(won.locator('.solve-result')).toHaveText(/^Easy · sudokUI rating (\d,)?\d{3} · \d+:\d\d$/);
+  const described = page.locator(`[id="${await won.getAttribute('aria-describedby')}"]`);
+  expect(await described.evaluate((e) => e.textContent)).toMatch(/^Easy · sudokUI rating (\d,)?\d{3} · \d+:\d\d$/);
+});
+
+test('from 3,000 up the figure waits in the card until it is asked for, and is not told of the next puzzle', async ({ page }) => {
+  // (Arto Inkala's of 2010: above 3,000, and HoDoKu rates it in about a second)
+  const HARDEST = '..53.....8......2..7..1.5..4....53...1..7...6..32...8..6.5....9..4....3......97..';
+  await open(page, HARDEST, { ratingShown: 'sudokui' });
+  await expect(number(page)).toHaveText('3,000+');
+  await expect(page).toHaveTitle('sudokUI | 3,000+');
+  await button(page).click();
+  const card = page.locator('.own-rating');
+  await expect(card).toContainText('Experimental score. Few puzzles this hard have human timing data.');
+  await expect(card.locator('.own-rating-work')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Show the experimental score' }).click();
+  await expect(card.locator('.own-rating-value')).toHaveText(/^sudokUI about [34],\d{3}$/);
+  await expect(card.locator('.own-rating-work div')).toHaveCount(3);
+  // the top bar keeps to what it says during play
+  await expect(number(page)).toHaveText('3,000+');
+  await page.keyboard.press('Escape');
+  await button(page).click();
+  await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3,000+');
+});
+
+for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
+  test(`the top bar holds it on the narrowest phones, and the card and the setting keep inside the dialog (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, SECOND, { ratingShown: 'sudokui', lang, langNewsSeen: true });
+    await expect(number(page)).toHaveText(/2.?710/);
+    await expect(page.locator('.topbar .own-mark')).toBeVisible();
+    const over = (selector: string) => page.locator(selector).first().evaluate((e) => e.scrollWidth - e.clientWidth);
+    expect(await over('.topbar')).toBeLessThanOrEqual(0);
+    expect(await over('.game-meta')).toBeLessThanOrEqual(0);
+    await button(page).click();
+    await page.locator('.own-rating-about summary').click();
+    expect(await over('.learn-dialog')).toBeLessThanOrEqual(1);
+    expect(await over('.current-rating')).toBeLessThanOrEqual(1);
+    await page.keyboard.press('Escape');
+    await page.locator('.topbar .gear').click();
+    await page.locator('[data-section="playing"]').click();
+    await page.locator('.hint-order-help:visible').first().click();
+    await expect(page.locator('#rating-choice-note')).toBeVisible();
+    expect(await over('.settings-dialog')).toBeLessThanOrEqual(1);
+  });

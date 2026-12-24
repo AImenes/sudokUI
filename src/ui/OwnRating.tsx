@@ -1,0 +1,103 @@
+// sudokUI's own rating in the rating card at the top of Learn's last tab
+// (CurrentRating, Dialogs.tsx): the number, what the work is made of, and
+// what the number means and does not mean. HoDoKu's stands in the same card
+// under its own name, whichever of the two the top bar shows; neither is
+// worked out from the other.
+import React, { useRef, useState } from 'react';
+import { useT } from '../content/i18n';
+import { VERSION } from '../sudokuiRating';
+import { retryOwnRating, useOwnRating } from '../state/ownRating';
+import { ESTIMATE_FROM, SHOWN_UP_TO, ownRatingText, workShares } from './ownRatingText';
+import { softHyphens } from '../content/softHyphens';
+
+/** key it by the puzzle: a figure asked for on one puzzle is not told of the next */
+export function OwnRatingCard({ puzzle }: { puzzle: string }) {
+  const t = useT();
+  const rating = useOwnRating(puzzle);
+  const [asked, setAsked] = useState(false);
+  const report = rating?.state === 'answered' ? rating.report : null;
+  const answer = report?.answer.status === 'rated' ? report.answer : null;
+  const over = !!answer && answer.rating >= SHOWN_UP_TO;
+  const text = ownRatingText(rating, t);
+  const value =
+    rating?.state !== 'answered' && rating?.state !== 'failed'
+      ? t('Working it out…')
+      : over && asked
+      ? t('about {n}', { n: t.num(answer.rating) })
+      : text.number && !over
+      ? text.words
+      : text.short;
+  // a button that has done its work goes, so focus waits on the number it was about
+  const line = useRef<HTMLParagraphElement>(null);
+  const shares = report?.parts && (!over || asked) ? workShares(report.parts) : null;
+  return (
+    <div className="own-rating">
+      <p className="own-rating-line" ref={line} tabIndex={-1}>
+        <span className="own-rating-value" aria-live="polite">
+          {t('sudokUI {score}', { score: value })}
+        </span>
+        <span className="own-rating-preview">{t('Preview||the rating is still being tested')}</span>
+      </p>
+      {rating?.state === 'failed' && (
+        <p className="own-rating-note">
+          {t('Not worked out this time.')}{' '}
+          <button type="button" className="learn-link" onClick={() => {
+            line.current?.focus({ preventScroll: true });
+            retryOwnRating(puzzle);
+          }}>
+            {t('Try again')}
+          </button>
+        </p>
+      )}
+      {report && !answer && (
+        <p className="own-rating-note">
+          {t('Beyond this rating: the puzzle has one solution, but this version cannot tell how a person would get there.')}
+        </p>
+      )}
+      {answer?.estimate && (
+        <p className="own-rating-note">
+          {t('Experimental score. Few puzzles this hard have human timing data.')}{' '}
+          {over && !asked && (
+            <button type="button" className="learn-link" onClick={() => {
+              line.current?.focus({ preventScroll: true });
+              setAsked(true);
+            }}>
+              {t('Show the experimental score')}
+            </button>
+          )}
+        </p>
+      )}
+      {shares && (
+        <dl className="own-rating-work">
+          {(
+            [
+              [t('Placing digits'), shares.digits],
+              [t('Locked candidates and pairs'), shares.simple],
+              [t('Harder steps'), shares.hard]
+            ] as [string, number][]
+          ).map(([name, share]) => (
+            <div key={name}>
+              <dt>{softHyphens(name)}</dt>
+              <dd>
+                <span className="own-rating-bar" aria-hidden="true" style={{ inlineSize: `${share}%` }} />
+                <span>{t('{p}%', { p: share })}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <details className="own-rating-about">
+        <summary>{t('About the sudokUI rating')}</summary>
+        <p>{t('It estimates how much work a puzzle is for a person. 500 points more means about twice the work.')}</p>
+        <p>
+          {t(
+            'It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. From about {n} there are few times to go by.',
+            { n: t.num(ESTIMATE_FROM) }
+          )}
+        </p>
+        <p>{t('The level is always HoDoKu’s. The two numbers are on scales of their own, so do not compare one with the other.')}</p>
+        <p>{t('Version {v}', { v: VERSION })}</p>
+      </details>
+    </div>
+  );
+}

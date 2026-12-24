@@ -1,0 +1,249 @@
+/**
+ * How sudokUI's own rating is told (src/ui/ownRatingText.ts, OwnRating.tsx,
+ * tabTitle.ts; docs/sudokui-rating-app.md, section 1): always under its own
+ * name, never with HoDoKu's number in its place, nothing exact from 3,000 up
+ * unless asked for, and not a word of it while the difficulty is hidden.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { readFileSync, readdirSync } from 'node:fs';
+import { decodeReactText } from './htmlText';
+import nb from '../src/content/locales/ui.nb';
+import es from '../src/content/locales/ui.es';
+import de from '../src/content/locales/ui.de';
+import fr from '../src/content/locales/ui.fr';
+
+const storage = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k)
+};
+
+/** what the background work says, set by each test: the real engine's answers, given at once */
+let answers: (puzzle: string | undefined) => OwnRating | undefined;
+const asked: (string | undefined)[] = [];
+vi.mock('../src/state/ownRating', async (real) => ({
+  ...(await real<typeof import('../src/state/ownRating')>()),
+  useOwnRating: (puzzle: string | undefined) => {
+    asked.push(puzzle);
+    return puzzle ? answers(puzzle) : undefined;
+  }
+}));
+
+import type { OwnRating } from '../src/state/ownRating';
+const { report, SHOWN_UP_TO } = await import('../src/sudokuiRating');
+const { makeTranslator } = await import('../src/content/i18n');
+const { ownRatingText, workShares } = await import('../src/ui/ownRatingText');
+const { useGame } = await import('../src/state/gameStore');
+const { useSettings } = await import('../src/state/settings');
+const { CurrentRating } = await import('../src/ui/Dialogs');
+const { HeaderSample } = await import('../src/ui/Appearance');
+
+const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
+/** a trial was needed: 2,710 */
+const TRIAL = '..1....8..7...4..164......5.94.6.3.........5...2.3....52......8.....3.2....5.79..';
+/** Golden Nugget: far above 3,000 */
+const NUGGET = '.......39.....1..5..3.5.8....8.9...6.7...2...1..4.......9.8..5..2....6..4..7.....';
+
+const done = (puzzle: string): OwnRating => ({ state: 'answered', report: report(puzzle) });
+const points = (puzzle: string): number => {
+  const { answer } = report(puzzle);
+  if (answer.status !== 'rated') throw new Error(answer.status);
+  return answer.rating;
+};
+const BEYOND: OwnRating = { state: 'answered', report: { answer: { version: '1.0', status: 'beyond' }, fixedForm: null, parts: null } };
+const en = makeTranslator('en');
+
+describe('the number, written', () => {
+  it('an ordinary puzzle has its number', () => {
+    expect(ownRatingText(done(WORKED), en)).toEqual({ short: '1,730', words: '1,730', number: true });
+  });
+
+  it('an estimate says so, for the eye and for the ear', () => {
+    const n = points(TRIAL);
+    expect(n).toBeLessThan(SHOWN_UP_TO);
+    expect(ownRatingText(done(TRIAL), en)).toEqual({ short: `~${n.toLocaleString('en-GB')}`, words: `about ${n.toLocaleString('en-GB')}`, number: true });
+  });
+
+  it('from 3,000 up it says no more than that', () => {
+    expect(points(NUGGET)).toBeGreaterThan(SHOWN_UP_TO);
+    expect(ownRatingText(done(NUGGET), en)).toEqual({ short: '3,000+', words: '3,000 or more', number: true });
+  });
+
+  it('waiting, failed and beyond hold no number, and are not taken for one another', () => {
+    for (const rating of [undefined, { state: 'waiting' }] as (OwnRating | undefined)[]) expect(ownRatingText(rating, en).short).toBe('…');
+    for (const rating of [{ state: 'failed', why: 'timeout' }, { state: 'failed', why: 'error' }, BEYOND] as OwnRating[])
+      expect(ownRatingText(rating, en)).toEqual({ short: '—', words: 'no number', number: false });
+  });
+
+  it('is grouped as each language groups it', () => {
+    const all = [['nb', nb], ['es', es], ['de', de], ['fr', fr]] as const;
+    const short = all.map(([lang, ui]) => ownRatingText(done(NUGGET), makeTranslator(lang, { ui } as never)).short.replace(/[\u00A0\u202F]/g, ' '));
+    expect(short).toEqual(['3 000+', '3000+', '3.000+', '3 000+']);
+  });
+});
+
+describe('what the work is made of', () => {
+  it('makes 100 whatever the parts are', () => {
+    const parts = (digits: number, simple: number, hard: number) => ({ open: 50, digits, simple, simpleRounds: 1, hard, hardRounds: 1 });
+    expect(workShares(parts(1, 1, 1))).toEqual({ digits: 34, simple: 33, hard: 33 });
+    expect(workShares(parts(5, 0, 0))).toEqual({ digits: 100, simple: 0, hard: 0 });
+    for (const p of [WORKED, TRIAL, NUGGET]) {
+      const { digits, simple, hard } = workShares(report(p).parts!);
+      expect(digits + simple + hard).toBe(100);
+    }
+  });
+});
+
+const NO_GAME = { ...useGame.getState() };
+const DEFAULTS = { ...useSettings.getState(), lang: 'en' as const };
+/** a component as drawn with this game and these settings (a server render reads the stores' initial state) */
+function drawn(component: React.FunctionComponent, puzzle: string, settings: Record<string, unknown> = {}, info: Record<string, unknown> = {}): string {
+  useSettings.setState({ ...DEFAULTS, ...settings });
+  useGame.setState({ ...NO_GAME, info: { puzzle, solution: '', score: 862, level: 'Hard', practiceTech: null, ...info } as never });
+  Object.assign(useSettings.getInitialState() as unknown as Record<string, unknown>, useSettings.getState());
+  Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, useGame.getState());
+  return decodeReactText(renderToStaticMarkup(createElement(component)));
+}
+const wordsOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+beforeEach(() => {
+  answers = (puzzle) => done(puzzle!);
+  asked.length = 0;
+});
+afterEach(() => {
+  useSettings.setState(DEFAULTS);
+  useGame.setState(NO_GAME);
+});
+
+describe('the rating card', () => {
+  it('holds both ratings, each under its own name, the chosen one first', () => {
+    const plain = drawn(CurrentRating, WORKED);
+    expect(plain).toContain('Hard · HoDoKu 862');
+    expect(plain).toContain('sudokUI 1,730');
+    expect(plain.indexOf('HoDoKu 862')).toBeLessThan(plain.indexOf('sudokUI 1,730'));
+    const chosen = drawn(CurrentRating, WORKED, { ratingShown: 'sudokui' });
+    expect(chosen).toContain('Hard · HoDoKu 862');
+    expect(chosen.indexOf('sudokUI 1,730')).toBeLessThan(chosen.indexOf('HoDoKu 862'));
+  });
+
+  it('calls the number a preview wherever it stands, and shows what the work is made of', () => {
+    const words = wordsOf(drawn(CurrentRating, WORKED));
+    expect(words).toMatch(/sudokUI 1,730 Preview/);
+    expect(words).toMatch(/Placing digits \d+% Locked candidates and pairs \d+% Harder steps \d+%/);
+    expect(words).not.toContain('Experimental');
+  });
+
+  it('says that an estimate is one', () => {
+    const words = wordsOf(drawn(CurrentRating, TRIAL));
+    expect(words).toContain(`sudokUI about ${points(TRIAL).toLocaleString('en-GB')}`);
+    expect(words).toContain('Experimental score. Few puzzles this hard have human timing data.');
+    expect(words).not.toContain('Show the experimental score');
+  });
+
+  it('keeps the figure over 3,000, and what it is made of, until it is asked for', () => {
+    const html = drawn(CurrentRating, NUGGET);
+    expect(wordsOf(html)).toContain('sudokUI 3,000+');
+    expect(html).toContain('Show the experimental score');
+    expect(html).not.toContain(points(NUGGET).toLocaleString('en-GB'));
+    expect(html).not.toContain('Harder steps');
+  });
+
+  it('a failed attempt offers another, and is not called beyond the rating', () => {
+    answers = () => ({ state: 'failed', why: 'timeout' });
+    const html = drawn(CurrentRating, WORKED);
+    expect(html).toContain('Not worked out this time.');
+    expect(html).toContain('Try again');
+    expect(html).not.toContain('Beyond');
+    answers = () => BEYOND;
+    const beyond = drawn(CurrentRating, WORKED);
+    expect(beyond).toContain('Beyond this rating');
+    expect(beyond).not.toContain('Try again');
+    expect(beyond).not.toContain('Harder steps');
+  });
+
+  it('is not there, and asks for nothing, while the difficulty is hidden', () => {
+    for (const ratingShown of ['hodoku', 'sudokui']) {
+      expect(drawn(CurrentRating, WORKED, { ratingShown, hideRating: true })).toBe('');
+      expect(drawn(CurrentRating, WORKED, { ratingShown }, { secret: true })).toBe('');
+    }
+    expect(asked.filter(Boolean)).toEqual([]);
+  });
+});
+
+describe('the setting', () => {
+  it('is HoDoKu until the player chooses, also for a player who saved settings before it was there', () => {
+    expect(DEFAULTS.ratingShown).toBe('hodoku');
+    const { merge } = useSettings.persist.getOptions();
+    const { ratingShown: _, ...older } = DEFAULTS;
+    expect((merge!(older, DEFAULTS) as typeof DEFAULTS).ratingShown).toBe('hodoku');
+  });
+
+  it('the sample of the top bar follows it, without HoDoKu’s gauge beside the other number', () => {
+    const sample = () => createElement(HeaderSample, { hidden: false });
+    const plain = drawn(sample, WORKED, { showGauge: true });
+    expect(plain).toContain('234');
+    expect(plain).toContain('rating-gauge');
+    const own = drawn(sample, WORKED, { showGauge: true, ratingShown: 'sudokui' });
+    expect(own).toContain('own-mark');
+    expect(own).toContain('960');
+    expect(own).not.toContain('234');
+    expect(own).not.toContain('rating-gauge');
+  });
+});
+
+describe('a number to look at, and nothing else', () => {
+  // Levels, the S puzzles, dailies, records, links, pictures and the counts
+  // are HoDoKu's whatever the player looks at (docs/sudokui-rating-app.md,
+  // section 1). They cannot follow the choice by accident while none of
+  // them can see it: these are the only files that may.
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .map((f) => `src/${f.replace(/\\/g, '/')}`)
+    .filter((f) => /\.tsx?$/.test(f) && !f.startsWith('src/sudokuiRating/') && !f.startsWith('src/content/locales/'));
+  const having = (what: RegExp) => files.filter((f) => what.test(readFileSync(f, 'utf8'))).sort();
+
+  it('only the choice’s own row, and the one hook that reads it, know the setting', () => {
+    expect(having(/\bratingShown\b/)).toEqual(['src/state/playerRating.ts', 'src/state/settings.ts', 'src/ui/SettingsInfo.tsx']);
+    expect(having(/\buseShowsOwnRating\b/)).toEqual([
+      'src/state/playerRating.ts',
+      'src/ui/App.tsx',
+      'src/ui/Appearance.tsx',
+      'src/ui/Dialogs.tsx',
+      'src/ui/Learn.tsx',
+      'src/ui/SettingsInfo.tsx',
+      'src/ui/buttonHelp.tsx'
+    ]);
+  });
+
+  it('the number reaches the app through one module, and never the game, its counts or a link', () => {
+    expect(having(/from '[^']*sudokuiRating/)).toEqual(['src/state/ownRating.ts', 'src/state/ownRatingWorker.ts', 'src/ui/OwnRating.tsx', 'src/ui/ownRatingText.ts']);
+    expect(having(/\buseOwnRating\b/)).toEqual(['src/state/ownRating.ts', 'src/ui/App.tsx', 'src/ui/Dialogs.tsx', 'src/ui/OwnRating.tsx', 'src/ui/buttonHelp.tsx']);
+    for (const f of readdirSync('worker')) if (/\.ts$/.test(f)) expect(readFileSync(`worker/${f}`, 'utf8'), f).not.toMatch(/sudokuiRating|ownRating/);
+  });
+});
+
+describe('the tab’s title', () => {
+  it('a technique being read keeps the tab though the board’s number arrives meanwhile', async () => {
+    const page = { title: 'sudokUI' };
+    vi.stubGlobal('document', page);
+    vi.resetModules();
+    const { nameTab, nameTopic } = await import('../src/ui/tabTitle');
+    nameTab('sudokUI');
+    const close = nameTopic('sudokUI | X-Wing');
+    nameTab('sudokUI | 1,730');
+    expect(page.title).toBe('sudokUI | X-Wing');
+    const closeNext = nameTopic('sudokUI | Skyscraper');
+    close();
+    expect(page.title).toBe('sudokUI | Skyscraper');
+    closeNext();
+    expect(page.title).toBe('sudokUI | 1,730');
+    // a language chosen meanwhile names the tab itself (i18n.ts)
+    const last = nameTopic('sudokUI | X-Wing');
+    page.title = 'Gratis sudoku';
+    last();
+    expect(page.title).toBe('Gratis sudoku');
+    vi.unstubAllGlobals();
+  });
+});

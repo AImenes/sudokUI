@@ -9,6 +9,7 @@ import type { HintTechniques } from '../engine/hintOrders';
 import { CORNER_STYLES, type CornerStyle } from '../content/pencilLayout';
 import { eraseHistory } from '../state/eraseHistory';
 import { useGame } from '../state/gameStore';
+import { useShowsOwnRating } from '../state/playerRating';
 import { LANGS, useT, langRoot, msg, rich, type Translator } from '../content/i18n';
 import { Modal } from './Dialogs';
 import { HomeScreenHelp } from './HomeScreenHelp';
@@ -221,6 +222,8 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
   // December, the dialog open): the focus goes to the theme now chosen,
   // inside the dialog, not to the page behind it
   const [showHintOrder, setShowHintOrder] = React.useState(false);
+  const [showRatings, setShowRatings] = React.useState(false);
+  const ownNumber = useShowsOwnRating();
   const [advanced, setAdvanced] = React.useState(false);
   const choices = React.useRef<HTMLDivElement>(null);
   const hadChristmas = React.useRef(christmas);
@@ -399,16 +402,53 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           value={s.showTimer}
           onChange={(v) => s.set({ showTimer: v })}
         />
+        {/* whose number stands beside the level: the owner's choice of 24
+            December 2026, HoDoKu's by default and sudokUI's own a preview
+            (docs/sudokui-rating-app.md). The gauge is HoDoKu's dial, so its
+            switch waits, as it was, while the other number is shown */}
+        <div className="setting-row stack choice-row" role="group" aria-label={t('Rating||the setting: whose number is shown')}>
+          <div className="setting-text hint-order-heading">
+            <span>{softHyphens(t('Rating||the setting: whose number is shown'))}</span>
+            <HelpQuestion label={t('About the two ratings')} expanded={showRatings}
+              controls="rating-choice-note" onClick={() => setShowRatings(!showRatings)} />
+          </div>
+          <div className="segmented choices">
+            {(['hodoku', 'sudokui'] as const).map((choice) => (
+              <button
+                key={choice}
+                className={ownNumber === (choice === 'sudokui') ? 'active' : ''}
+                aria-pressed={ownNumber === (choice === 'sudokui')}
+                onClick={() => s.set({ ratingShown: choice })}
+              >
+                {choice === 'hodoku' ? 'HoDoKu' : t('sudokUI (preview)')}
+              </button>
+            ))}
+          </div>
+          <div id="rating-choice-note" className="hint-engine-note" hidden={!showRatings}>
+            <dl>
+              <dt>HoDoKu</dt>
+              <dd>{t('Adds up a price for every step of a solution. The levels come from this rating.')}</dd>
+              <dt>sudokUI</dt>
+              <dd>
+                {t(
+                  'Estimates how much work a puzzle is for a person. 500 points more means about twice the work. A preview: it has not been tested on new players yet.'
+                )}
+              </dd>
+            </dl>
+            <p>{t('The choice changes the number beside the level, in the browser tab and when you win. Levels, records, links and pictures stay HoDoKu’s.')}</p>
+          </div>
+        </div>
         <Toggle
           label={t('Show rating gauge')}
-          hint={t('Appears after the rating when there is room')}
+          hint={ownNumber ? t('It shows HoDoKu’s rating, so it rests while the sudokUI rating is shown') : t('Appears after the rating when there is room')}
+          disabled={ownNumber}
           value={s.showGauge}
           onChange={(v) => s.set({ showGauge: v })}
         />
         <Toggle
           label={t('Hide difficulty while playing')}
           hint={t(
-            "No badge and no HoDoKu rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
+            "No level and no rating until you solve the puzzle. '{surprise}' in {newGame} hides them for that one game: switch this off to see them",
             { surprise: t('Surprise me'), newGame: t('New game') }
           )}
           // on for a game whose level Surprise me keeps secret too: off

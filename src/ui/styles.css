@@ -579,6 +579,18 @@ button {
 .game-meta[data-fit='2'] .rating-word {
   display: none;
 }
+/* the Split S before sudokUI's own number, where its words have no room:
+   HoDoKu's number, the default, is the one that stands without a name */
+.brand-mark.own-mark {
+  display: none;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text);
+}
+.game-meta[data-fit='2'] .own-mark { display: block; }
+.pref-header-sample .own-mark, .copy-meta .own-mark { display: block; }
+.pref-header-sample strong { display: inline-flex; align-items: center; gap: 4px; }
 .gauge-arc {
   fill: none;
   stroke: currentColor;
@@ -7524,6 +7536,8 @@ kbd {
   .score-btn {
     white-space: nowrap;
   }
+
+  .score-btn .own-mark { display: block; }
 
   .timer {
     font-size: 14px;

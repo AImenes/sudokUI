@@ -66,7 +66,10 @@ import { numberedLogoPuzzle } from '../content/logoPuzzles';
 import { takeLogoPuzzle } from '../state/logoPuzzles';
 import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
-import { useShownRating } from '../state/playerRating';
+import { useShownRating, useShowsOwnRating } from '../state/playerRating';
+import { useOwnRating } from '../state/ownRating';
+import { ownRatingText } from './ownRatingText';
+import { OwnRatingCard } from './OwnRating';
 import { headingHyphens, softHyphens } from '../content/softHyphens';
 import { headingWords } from './headingWords';
 import { Fireworks } from './Fireworks';
@@ -1203,6 +1206,7 @@ export function ImportDialog({
   // shown only once asked for (importRating.ts)
   const rating = useImportRating(text);
   const ratingHidden = useRatingHidden();
+  const ownNumber = useShowsOwnRating();
   // "Reveal rating" pressed: the rating shows, for this puzzle and for each
   // one pasted after it, until the dialog closes
   const [revealed, setRevealed] = useState(false);
@@ -1263,6 +1267,9 @@ export function ImportDialog({
   // what a screen reader hears once the rating shows: the figure, once per
   // puzzle, from a region that stays in place (the stack comes and goes)
   const spoken = revealed && ratedLine ? ratedLine : '';
+  // sudokUI's own number after HoDoKu's, for a player who has chosen it (Settings, Rating)
+  const own = useOwnRating(ownNumber && spoken ? ratedPuzzle : undefined);
+  const ownText = own && ownRatingText(own, t);
 
   // Load rates its puzzle in the worker (gameStore.ts, validatePuzzleOff),
   // which for the hardest takes a second or two: meanwhile the button is
@@ -1379,6 +1386,7 @@ export function ImportDialog({
       preview={ratedPuzzle}
       busy={ready.state === 'rating'}
       figure={figure && ratedLine ? { level: figure.level, score: figure.score, line: ratedLine } : null}
+      also={ownNumber ? (ownText ? t('sudokUI {score}', { score: ownText.short }) : '') : undefined}
       focusWish={focusWish}
       byKey={revealedByKey}
       revealPress={revealPress}
@@ -1451,6 +1459,7 @@ export function ImportDialog({
         {!ratingHidden && (
           <span className="sr-only import-spoken" aria-live="polite" aria-busy={(revealed && ready?.state === 'rating') || undefined}>
             {spoken}
+            {ownText?.number && <span>, {t('sudokUI {score}', { score: ownText.words })}</span>}
           </span>
         )}
         {checker ? (
@@ -1490,6 +1499,8 @@ function useRatingFooter(): FooterChoice {
  * puzzle, reading the clipboard or recording another rating check. */
 export function CurrentRating() {
   const shown = useShownRating();
+  const ownFirst = useShowsOwnRating();
+  const puzzle = useGame((s) => s.info?.puzzle);
   const hidden = useRatingHidden();
   const custom = useGame((s) => s.custom);
   const t = useT();
@@ -1500,12 +1511,16 @@ export function CurrentRating() {
   if (custom || !shown || hidden) return null;
   const { level, score } = shown;
   const line = t('{level} · HoDoKu {score}', { level: t.level(level), score });
+  // both ratings, each under its own name; the one the top bar shows first
+  const ownCard = puzzle && <OwnRatingCard key={puzzle} puzzle={puzzle} />;
   return (
     <section className="current-rating" aria-label={t('Current puzzle')}>
       <span className="learn-label">{t('Current puzzle')}</span>
+      {ownFirst && ownCard}
       <span className="sr-only">{line}</span>
       <RatingStack busy={false} figure={{ level, score, line }}
         focusWish={focusWish} byKey={byKey} revealPress={revealPress} />
+      {!ownFirst && ownCard}
       {check && (
         <button className="learn-check" type="button" onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); check(); }}>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -1567,6 +1582,7 @@ function RatingStack({
   preview,
   busy,
   figure,
+  also,
   focusWish,
   byKey,
   revealPress
@@ -1577,6 +1593,8 @@ function RatingStack({
   busy: boolean;
   /** the figure shown and its words; null while it is worked out */
   figure: { level: Level; score: number; line: string } | null;
+  /** another rating of the same puzzle, on a line of its own under the figure ('' keeps its room): never on the picture */
+  also?: string;
   focusWish: React.MutableRefObject<FocusWish>;
   /** Reveal was pressed by a key: the focus it moves is brought into view */
   byKey: React.MutableRefObject<boolean>;
@@ -1712,7 +1730,7 @@ function RatingStack({
   const ready = !!fileOf && fileOf.site === site;
   const words = done ? `✓ ${t('Saved')}` : sheet ? t('Share rating as PNG') : t('Save rating as PNG');
   return (
-    <div className="import-stack" ref={box} tabIndex={-1} onClickCapture={judge}>
+    <div className={also === undefined ? 'import-stack' : 'import-stack with-also'} ref={box} tabIndex={-1} onClickCapture={judge}>
       {/* The same instrument as the public checker. Only fixed paths and
           numbers from the local rater enter the SVG, never the paste. */}
       {preview && figure && (
@@ -1730,6 +1748,11 @@ function RatingStack({
           ' '
         )}
       </span>
+      {also !== undefined && (
+        <span className="import-also" aria-hidden="true">
+          {also}
+        </span>
+      )}
       {!failed && (
         // until a picture is made, the link and the tick keep their room, unseen
         <span ref={row} className={rowShown ? 'import-save-row' : 'import-save-row waiting'} aria-hidden={rowShown ? undefined : true}>
@@ -2288,8 +2311,10 @@ export function VictoryDialog({
   const dailyDays = useStats((s) => s.dailyDays);
   // the rating as the player saw it: their own without uniqueness when they do not use it
   const shown = useShownRating();
+  const own = useOwnRating(useShowsOwnRating() ? info?.puzzle : undefined);
   const [copied, setCopied] = useState(false);
   const t = useT();
+  const ownText = own && ownRatingText(own, t);
   // the player's local date, kept current: a day still to come opens Send at its midnight
   const today = useToday();
   // a published daily's global statistics (src/state/dailyStats.ts):
@@ -2345,7 +2370,12 @@ export function VictoryDialog({
   const secs = Math.floor(elapsedMs() / 1000);
   const mm = Math.floor(secs / 60);
   const ss = String(secs % 60).padStart(2, '0');
-  const summaryLine = t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, time: `${mm}:${ss}` });
+  // with sudokUI's own number where the player has chosen it (Settings, Rating); the level is HoDoKu's either way
+  const resultLine = (time?: string) =>
+    ownText
+      ? t('{level} · sudokUI rating {score} · {time}', { level: t.level(shown.level), score: time ? ownText.words : ownText.short, ...(time && { time }) })
+      : t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score, ...(time && { time }) });
+  const summaryLine = resultLine(`${mm}:${ss}`);
   // whether this time counts (src/state/timing.ts): not for a practice
   // game or one opened part-way through, which compare with nothing, nor
   // for a solve the solution was handed over for. Every one is a finish
@@ -2498,7 +2528,7 @@ export function VictoryDialog({
         )}
         <h3>{t('Solved!')}{celebrate && !smooth && ' 🎉'}</h3>
         <p className="solve-result" data-untimed={why || undefined}>
-          {rich(softHyphens(t('{level} · HoDoKu rating {score} · {time}', { level: t.level(shown.level), score: shown.score })), {
+          {rich(softHyphens(resultLine()), {
             time: <strong>{mm}:{ss}</strong>
           })}
         </p>
