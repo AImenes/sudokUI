@@ -708,7 +708,7 @@ const nb: LearnLocale = {
     "Medium": "låste kandidater og delmengder",
     "Hard": "fisk, wings, kites og unike rektangler",
     "Unfair": "kjeder, ALS og fisk med finner",
-    "Extreme": "forcing chains, forcing nets eller over 1 800 poeng",
+    "Extreme": "forcing chains, forcing nets eller over 1800 poeng",
     "Nightmare": "ingen bestemt teknikk kreves"
   },
   "rating": {
@@ -728,7 +728,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "sudokUIs egen vanskelighetsgrad, en forhåndsversjon",
-        "text": "sudokUI anslår hvor mye arbeid en oppgave krever. Både det å finne sifre og det å utelukke kandidater teller. Første gang et vanskeligere steg stanser fremdriften, legger modellen til ekstra arbeid for å finne veien videre. Tiden din og hintene du bruker, endrer aldri tallet. 500 poeng mer betyr ikke dobbelt så lang løsetid. Velg en forhåndsversjon under «Vanskelighetsgrad» i Innstillinger. HoDoKu er fortsatt standard og avgjør nivået."
+        "text": "sudokUI anslår hvor mye arbeid en oppgave krever. Både det å finne sifre og det å utelukke kandidater teller. Første gang de enkle stegene ikke er nok, legger modellen til ekstra arbeid for å finne veien videre. Tiden din og hintene du bruker, endrer aldri tallet. Modellen er stilt inn etter løsetider fra to andre nettsteder, og er en forhåndsversjon til den er prøvd på nye spillere. Velg forhåndsversjonen under «Vanskelighetsgrad» i Innstillinger. HoDoKu er fortsatt standard og avgjør nivået."
       },
       {
         "title": "HoDoKus fem nivåer",
@@ -1663,7 +1663,7 @@ const nb: LearnLocale = {
       "aka": [
         "stegpoeng"
       ],
-      "definition": "Poengverdien for én bruk av en teknikk. HoDoKu summerer poengene for stegene i løsningen det bruker til vurderingen, fra 4 for en naken singel til 10 000 for prøving og feiling. Guiden viser også sudokUIs egne verdier. Løseren i sudokUI kan velge en annen vei."
+      "definition": "Poengverdien for én bruk av en teknikk. HoDoKu summerer poengene for stegene i løsningen det bruker til vurderingen, fra 4 for en naken singel til 10000 for prøving og feiling. Guiden viser også sudokUIs egne verdier. Løseren i sudokUI kan velge en annen vei."
     },
     "solve-path": {
       "term": "løsningssti",
@@ -1701,7 +1701,7 @@ const nb: LearnLocale = {
         "backtracking",
         "gjetting"
       ],
-      "definition": "Å løse ved prøving og feiling: prøv et tall, fortsett, og gå tilbake når det oppstår en motsigelse. I sudokUI brukes metoden til å sjekke at en oppgave har entydig løsning, og den er løserens siste utvei, verdt 10 000 poeng."
+      "definition": "Å løse ved prøving og feiling: prøv et tall, fortsett, og gå tilbake når det oppstår en motsigelse. I sudokUI brukes metoden til å sjekke at en oppgave har entydig løsning, og den er løserens siste utvei, verdt 10000 poeng."
     },
     "hodoku": {
       "term": "HoDoKu",

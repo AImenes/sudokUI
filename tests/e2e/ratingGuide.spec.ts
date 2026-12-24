@@ -3,9 +3,9 @@ import { gameOnBoard } from './ready';
 import { RATING_EXAMPLES } from '../../src/content/ratingGuide';
 
 for (const [lang, width, height] of [
-  ['en', 390, 844], ['nb', 820, 1180], ['es', 1440, 900], ['fr', 375, 667], ['de', 320, 568]
+  ['en', 390, 844], ['nb', 820, 1180], ['es', 1440, 900], ['fr', 375, 667], ['de', 320, 568], ['nb', 160, 284]
 ] as const) {
-  test(`a reader can compare the two puzzles locally without changing their own input (${lang})`, async ({ page }) => {
+  test(`a reader can compare the two puzzles locally without changing their own input (${lang}, ${width} px)`, async ({ page }) => {
     const root = lang === 'en' ? '/' : `/${lang}/`;
     const workers: string[] = [];
     page.on('worker', w => workers.push(w.url()));
@@ -21,8 +21,12 @@ for (const [lang, width, height] of [
       const example = RATING_EXAMPLES[n];
       await expect(visible).toHaveCount(1);
       await expect(visible.getByRole('link')).toHaveAttribute('href', root + '#p=' + example.grid);
-      expect((await visible.locator('strong').innerText()).replace(/\D/g, '')).toBe(String(example.rating));
-      expect((await visible.locator('dd').allInnerTexts()).map(v => parseInt(v, 10))).toEqual([...example.shares]);
+      await expect(visible.locator('strong')).toHaveText('sudokUI ' + example.rating);
+      expect((await visible.locator('dd').allInnerTexts()).map(v => parseInt(v, 10))).toEqual([example.work, ...example.shares]);
+      // nine whole rows, whatever the width
+      expect(await visible.locator('.example-grid').evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+      const bars = await visible.locator('.example-work i').evaluateAll(b => b.map(i => Math.round((100 * i.getBoundingClientRect().width) / i.parentElement!.getBoundingClientRect().width)));
+      expect(bars).toEqual([example.work, ...example.shares]);
       expect(await visible.locator('.example-grid span').evaluateAll(cells => cells.map(c => c.textContent || '.').join(''))).toBe(example.grid);
       expect(await panel.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
@@ -50,7 +54,7 @@ for (const i of [0, 1] as const) {
     if (i) await page.locator('label[for=extra]').click();
     await page.locator('.example-state:visible a').click();
     await gameOnBoard(page, grid);
-    await expect(page.locator('.topbar .score-btn strong')).toHaveText(rating.toLocaleString('en-GB'));
+    await expect(page.locator('.topbar .score-btn strong')).toHaveText(String(rating));
     await page.locator('.topbar .score-btn').click();
     await expect(page.locator('.own-rating-work dd')).toHaveText(shares.map(n => n + '%'));
   });

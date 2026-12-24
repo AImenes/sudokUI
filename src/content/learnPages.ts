@@ -65,6 +65,7 @@ import * as namesFr from './locales/names.fr';
 import { pageWords } from '../ratePage/words';
 import type { PageTables } from '../ratePage/words';
 import { english, msg } from './i18n';
+import { points } from './points';
 import { hodokuPrice } from '../engine/published';
 
 export const SITE = 'https://sudokui.app';
@@ -386,7 +387,8 @@ const keepWhole = (html: string) => html.replace(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+
 const RATED_STYLE = `
 #sudokui{scroll-margin-top:20px}
 .rating-example{margin:24px 0 12px;min-width:0;padding:16px clamp(12px,3vw,24px);border:1px solid var(--line);border-radius:16px;background:var(--soft)}
-.rating-example legend{font-weight:700;line-height:1.3;padding:0 6px;color:var(--text);max-width:100%}
+.rating-example legend{float:left;width:100%;font-weight:700;line-height:1.3;padding:0;margin-bottom:14px;color:var(--text)}
+.rating-example legend+*{clear:both}
 .rating-example label{display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;border-radius:8px;min-height:44px;width:calc(50% - 4px);color:var(--muted);font-weight:600;cursor:pointer;font-size:15px;text-align:center}
 .rating-example input:checked+label{background:var(--panel);color:var(--accent);box-shadow:inset 0 0 0 1px currentColor}
 .rating-example input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
@@ -395,7 +397,7 @@ const RATED_STYLE = `
 .example-state p,.example-state>a{grid-column:1/-1;margin:0;font-size:16px;line-height:1.5}
 .example-state>a{justify-self:start;display:flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
 .example-state>a::after{content:"";height:7px;width:7px;margin-left:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
-.example-grid{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);aspect-ratio:1;line-height:1;border:2px solid var(--muted);background:var(--bg);border-radius:6px;overflow:hidden;font:600 clamp(12px,2.7vw,18px)/1 system-ui}
+.example-grid{display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));aspect-ratio:1;line-height:1;border:2px solid var(--muted);background:var(--bg);border-radius:6px;overflow:hidden;font:600 clamp(12px,2.7vw,18px)/1 system-ui}
 .example-grid span{display:grid;place-items:center;border:solid var(--line);border-width:0 1px 1px 0}
 .example-grid span:nth-child(3n){border-right:2px solid var(--muted)}
 .example-grid span:nth-child(9n){border-right:none}
@@ -404,12 +406,15 @@ const RATED_STYLE = `
 .example-grid span:first-child{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent);background:var(--panel)}
 .example-work strong{font-size:clamp(19px,3.6vw,25px);font-variant-numeric:tabular-nums}
 .example-work dl{margin:12px 0 0;display:grid;gap:12px;font-size:15px;line-height:1.3}
-.example-work dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center}
+.example-work dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;position:relative;padding-bottom:12px}
+.example-work dl .all{padding-bottom:16px;margin-bottom:4px}
 .example-work dt{margin:0;font-weight:500}
 .example-work dd{font-variant-numeric:tabular-nums;margin:0}
 .example-work dl span,.example-work i{display:block;height:6px;border-radius:6px}
-.example-work dl span{grid-column:1/-1;background:var(--line)}
-.example-work i{background:var(--accent)}
+.example-work dl span{position:absolute;inset:auto 0 0;background:var(--line);print-color-adjust:exact}
+.example-work i{background:var(--accent);print-color-adjust:exact}
+.example-work .all :is(span,i){height:10px}
+.example-work .all :is(dt,dd){font-weight:600}
 main .example-note{color:var(--muted);font-size:15px}
 .example-settings{font-weight:600;font-size:16px}
 @media(max-width:580px){
@@ -417,6 +422,16 @@ main .example-note{color:var(--muted);font-size:15px}
  .example-grid{width:min(100%,176px);margin:auto;font-size:13px}
  .example-work dl{gap:10px;font-size:14px}
  .rating-example label{font-size:14px}
+}
+@media(max-width:220px){
+ .example-grid{font-size:9px}
+ .rating-example label{width:100%}
+}
+@media(forced-colors:active){
+ .rating-example input:checked+label{outline:2px solid Highlight}
+ .example-work dl span{border:1px solid CanvasText;box-sizing:border-box}
+ .example-work i{forced-color-adjust:none;background:CanvasText}
+ .example-grid span:first-child{outline:2px solid Highlight;outline-offset:-2px}
 }
 main{padding-top:20px}
 h1{font-size:clamp(32px,5.5vw,44px)}
@@ -929,7 +944,7 @@ function techniquePage(lang: Lang, tech: Tech, prev?: Tech, next?: Tech): Page {
   const url = techUrl(tech, lang);
   const level = lt.level(info.level);
   const price = hodokuPrice(tech);
-  const score = lt.num(price ?? info.score);
+  const score = points(price ?? info.score);
   const siblings = ALL_TECHS.filter((t) => TECHS[t].category === info.category && t !== tech);
   const title = fitTitle(lt.s('{name}: sudoku technique explained', { name }), lt.s('{name} in sudoku', { name }), name);
   const description = fitDescription(
@@ -1175,15 +1190,15 @@ function workedRating(lt: LearnText): string {
   const copy = RATING_GUIDE[lang];
   const word = (s: string) => esc(appWord(lang, s));
   const tasks = ['Placing digits', 'Locked candidates and pairs', 'Harder steps'];
-  const examples = RATING_EXAMPLES.map(({ grid, rating, shares }, i) => {
+  const row = (name: string, share: number, all = false) =>
+    `<div${all ? ' class="all"' : ''}><dt>${name}</dt><dd>${word('{p}%').replace('{p}', String(share))}<span aria-hidden="true"><i style="width:${share}%"></i></span></dd></div>`;
+  const examples = RATING_EXAMPLES.map(({ grid, rating, work, shares }, i) => {
     const cells = [...grid].map((d) => `<span>${d === '.' ? '' : d}</span>`).join('');
-    const bars = tasks.map((task, j) =>
-      `<div><dt>${word(task)}</dt><dd>${word('{p}%').replace('{p}', String(shares[j]))}</dd><span aria-hidden="true"><i style="width:${shares[j]}%"></i></span></div>`
-    ).join('');
+    const bars = row(esc(copy.total), work, true) + tasks.map((task, j) => row(word(task), shares[j])).join('');
     return `<div class="example-state">
       <div class="example-grid" aria-hidden="true">${cells}</div>
       <div class="example-work">
-        <strong>sudokUI ${esc(lt.num(rating))}</strong>
+        <strong>sudokUI ${points(rating)}</strong>
         <dl aria-label="${word('Estimated work')}">${bars}</dl>
       </div>
       <p>${esc(copy.readings[i])}</p>
@@ -1230,7 +1245,7 @@ function ratingPage(lang: Lang, rateScript: string): Page {
 ${techs
   .map((t) => {
     const price = hodokuPrice(t);
-    return `        <tr><td><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a></td><td>${esc(lt.level(TECHS[t].level))}</td><td class="n">${price === null ? '&mdash;' : esc(lt.num(price))}</td><td>${esc(lt.frequency(t))}</td></tr>`;
+    return `        <tr><td><a href="${techUrl(t, lang)}">${esc(lt.techName(t))}</a></td><td>${esc(lt.level(TECHS[t].level))}</td><td class="n">${price === null ? '&mdash;' : points(price)}</td><td>${esc(lt.frequency(t))}</td></tr>`;
   })
   .join('\n')}`
     )
@@ -1665,7 +1680,7 @@ function adventCalendarPage(lang: Lang): Page {
   // the climb as the page says it, from the doors themselves: the rating
   // door 24 aims at, the last Easy door and the first Medium one
   const climb = {
-    top: lt.num(doorTarget(ADVENT_DOORS)),
+    top: points(doorTarget(ADVENT_DOORS)),
     easy: doors.filter((d) => d.level === 'Easy').length,
     medium: doors.findIndex((d) => d.level === 'Medium') + 1
   };

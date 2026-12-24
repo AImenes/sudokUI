@@ -34,7 +34,7 @@ const ui: Dictionary = {
   "Harder steps": "Étapes plus difficiles",
   "{p}%": "{p} %",
   "About the sudokUI rating": "À propos de la difficulté sudokUI",
-  "The bars show each part’s share of the estimated work. A single hard step can take more effort than placing many digits.": "Les barres indiquent la part de chaque tâche dans l’effort estimé. Un seul pas difficile peut demander plus d’effort que de placer de nombreux chiffres.",
+  "It estimates how much work a puzzle is for a person. The bars show each part’s share. A single hard step can take more effort than placing many digits.": "Elle estime l’effort qu’une grille demande à une personne. Les barres montrent comment il se répartit. Une seule étape difficile peut demander plus d’effort que placer de nombreux chiffres.",
   "It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. From about {n} there are few times to go by.": "Elle a été réglée sur des temps de résolution de deux autres sites et reste une version préliminaire tant qu’elle n’a pas été testée auprès de nouveaux joueurs. À partir d’environ {n}, les temps mesurés sont rares.",
   "The level is always HoDoKu’s. Each number is on a scale of its own, so do not compare one with another.": "Le niveau est toujours celui de HoDoKu. Chaque nombre a sa propre échelle : ne les comparez pas entre eux.",
   "SE {score}": "SE {score}",

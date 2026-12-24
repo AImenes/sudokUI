@@ -1,7 +1,7 @@
 /**
  * How sudokUI's own rating is told (src/ui/ownRatingText.ts, OwnRating.tsx,
  * tabTitle.ts; docs/sudokui-rating-app.md, section 1): always under its own
- * name, never with HoDoKu's number in its place, nothing exact from 3,000 up
+ * name, never with HoDoKu's number in its place, nothing exact from 3000 up
  * unless asked for, and not a word of it while the difficulty is hidden.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,9 +56,9 @@ const { AimSection } = await import('../src/ui/AimForRating');
 const { HeaderSample } = await import('../src/ui/Appearance');
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
-/** a trial was needed: 2,710 */
+/** a trial was needed: 2710 */
 const TRIAL = '..1....8..7...4..164......5.94.6.3.........5...2.3....52......8.....3.2....5.79..';
-/** Golden Nugget: far above 3,000 */
+/** Golden Nugget: far above 3000 */
 const NUGGET = '.......39.....1..5..3.5.8....8.9...6.7...2...1..4.......9.8..5..2....6..4..7.....';
 
 const done = (puzzle: string): OwnRating => ({ state: 'answered', report: report(puzzle) });
@@ -72,18 +72,18 @@ const en = makeTranslator('en');
 
 describe('the number, written', () => {
   it('an ordinary puzzle has its number', () => {
-    expect(ownRatingText(done(WORKED), en)).toEqual({ short: '1,730', words: '1,730', number: true });
+    expect(ownRatingText(done(WORKED), en)).toEqual({ short: '1730', words: '1730', number: true });
   });
 
   it('an estimate says so, for the eye and for the ear', () => {
     const n = points(TRIAL);
     expect(n).toBeLessThan(SHOWN_UP_TO);
-    expect(ownRatingText(done(TRIAL), en)).toEqual({ short: `~${n.toLocaleString('en-GB')}`, words: `about ${n.toLocaleString('en-GB')}`, number: true });
+    expect(ownRatingText(done(TRIAL), en)).toEqual({ short: `~${n}`, words: `about ${n}`, number: true });
   });
 
-  it('from 3,000 up it says no more than that', () => {
+  it('from 3000 up it says no more than that', () => {
     expect(points(NUGGET)).toBeGreaterThan(SHOWN_UP_TO);
-    expect(ownRatingText(done(NUGGET), en)).toEqual({ short: '3,000+', words: '3,000 or more', number: true });
+    expect(ownRatingText(done(NUGGET), en)).toEqual({ short: '3000+', words: '3000 or more', number: true });
   });
 
   it('waiting, failed and beyond hold no number, and are not taken for one another', () => {
@@ -92,10 +92,12 @@ describe('the number, written', () => {
       expect(ownRatingText(rating, en)).toEqual({ short: '—', words: 'no number', number: false });
   });
 
-  it('is grouped as each language groups it', () => {
+  it('is one number, the digits alone, in every language', () => {
     const all = [['nb', nb], ['es', es], ['de', de], ['fr', fr]] as const;
-    const short = all.map(([lang, ui]) => ownRatingText(done(NUGGET), makeTranslator(lang, { ui } as never)).short.replace(/[\u00A0\u202F]/g, ' '));
-    expect(short).toEqual(['3 000+', '3000+', '3.000+', '3 000+']);
+    for (const [lang, ui] of all) {
+      const t = makeTranslator(lang, { ui } as never);
+      expect([WORKED, NUGGET].map((p) => ownRatingText(done(p), t).short), lang).toEqual(['1730', '3000+']);
+    }
   });
 });
 
@@ -140,13 +142,13 @@ describe('the rating card', () => {
   it('holds HoDoKu’s rating alone for a player who has not chosen ours, and works nothing else out', () => {
     const plain = drawn(CurrentRating, WORKED);
     expect(plain).toContain('Hard · HoDoKu 862');
-    expect(wordsOf(plain)).not.toMatch(/sudokUI|SE \d|1,730/);
+    expect(wordsOf(plain)).not.toMatch(/sudokUI|SE \d|1730/);
     expect([...asked, ...seAsked].filter(Boolean)).toEqual([]);
   });
 
   it('with ours chosen, leads with it, and holds the SE rating and HoDoKu’s small under it for reference', () => {
     const html = drawn(CurrentRating, WORKED, OWN);
-    const places = ['sudokUI 1,730', 'Other ratings, for reference', 'SE 4.2', 'Hard · HoDoKu 862'].map((name) => html.indexOf(name));
+    const places = ['sudokUI 1730', 'Other ratings, for reference', 'SE 4.2', 'Hard · HoDoKu 862'].map((name) => html.indexOf(name));
     expect(places.every((at) => at >= 0)).toBe(true);
     expect([...places].sort((a, b) => a - b)).toEqual(places);
     // HoDoKu's gauge leads only where HoDoKu does
@@ -156,7 +158,7 @@ describe('the rating card', () => {
 
   it('calls our number a preview, and shows what the work is made of', () => {
     const words = wordsOf(drawn(CurrentRating, WORKED, OWN));
-    expect(words).toMatch(/sudokUI 1,730 Preview/);
+    expect(words).toMatch(/sudokUI 1730 Preview/);
     expect(words).toMatch(/Placing digits \d+% Locked candidates and pairs \d+% Harder steps \d+%/);
     expect(words).not.toContain('Experimental');
   });
@@ -174,23 +176,23 @@ describe('the rating card', () => {
     expect(failed).toContain('SE —');
     expect(failed).toContain('Try again');
     // the other two do not wait for it, or fail with it
-    expect(failed).toContain('sudokUI 1,730');
+    expect(failed).toContain('sudokUI 1730');
     expect(failed).toContain('Hard · HoDoKu 862');
     expect([['nb', nb], ['de', de]].map(([lang, ui]) => makeTranslator(lang as never, { ui } as never).num1(7))).toEqual(['7,0', '7,0']);
   });
 
   it('says that an estimate is one', () => {
     const words = wordsOf(drawn(CurrentRating, TRIAL, OWN));
-    expect(words).toContain(`sudokUI about ${points(TRIAL).toLocaleString('en-GB')}`);
+    expect(words).toContain(`sudokUI about ${points(TRIAL)}`);
     expect(words).toContain('Experimental score. Few puzzles this hard have human timing data.');
     expect(words).not.toContain('Show the experimental score');
   });
 
-  it('keeps the figure over 3,000, and what it is made of, until it is asked for', () => {
+  it('keeps the figure over 3000, and what it is made of, until it is asked for', () => {
     const html = drawn(CurrentRating, NUGGET, OWN);
-    expect(wordsOf(html)).toContain('sudokUI 3,000+');
+    expect(wordsOf(html)).toContain('sudokUI 3000+');
     expect(html).toContain('Show the experimental score');
-    expect(html).not.toContain(points(NUGGET).toLocaleString('en-GB'));
+    expect(html).not.toContain(String(points(NUGGET)));
     expect(html).not.toContain('Harder steps');
   });
 
@@ -228,7 +230,7 @@ describe('the rating card', () => {
   it('is there again once the puzzle is solved, as the number in the top bar is', () => {
     const solved = () => (useGame.setState({ won: true }), Object.assign(useGame.getInitialState() as unknown as Record<string, unknown>, { won: true }), decodeReactText(renderToStaticMarkup(createElement(CurrentRating))));
     drawn(CurrentRating, WORKED, { ...OWN, hideRating: true });
-    expect(solved()).toContain('sudokUI 1,730');
+    expect(solved()).toContain('sudokUI 1730');
     drawn(CurrentRating, WORKED, { hideRating: true });
     expect(solved()).toContain('Hard · HoDoKu 862');
   });
@@ -244,7 +246,7 @@ describe('the help', () => {
     for (const [settings, info] of [[{ hideRating: true }, {}], [{}, { secret: true }]] as const) {
       const html = drawn(HELP, WORKED, { ratingShown: 'sudokui', ...settings }, info);
       expect(level(html)).toBe('The puzzle’s level and its sudokUI rating, a preview.');
-      expect(html).not.toContain('1,730');
+      expect(html).not.toContain('1730');
     }
     expect(asked.filter(Boolean)).toEqual([]);
   });
@@ -264,8 +266,11 @@ describe('the setting', () => {
     const plain = drawn(sample, WORKED, { showGauge: true });
     expect(plain).toContain('234');
     expect(plain).toContain('rating-gauge');
+    expect(plain).toContain('hodoku-mark');
+    expect(plain).not.toContain('own-mark');
     const own = drawn(sample, WORKED, { showGauge: true, ratingShown: 'sudokui' });
     expect(own).toContain('own-mark');
+    expect(own).not.toContain('hodoku-mark');
     expect(own).toContain('960');
     expect(own).not.toContain('234');
     expect(own).not.toContain('rating-gauge');
@@ -306,8 +311,8 @@ describe('a number to look at, and nothing else', () => {
     const words = drawn(win, WORKED);
     expect(words).toContain('Hard · HoDoKu rating 862');
     const own = drawn(win, WORKED, { ratingShown: 'sudokui' });
-    expect(own).toContain('Hard · sudokUI rating 1,730');
-    const without = (html: string) => wordsOf(html).replace(/(HoDoKu rating 862|sudokUI rating 1,730)( · \d+:\d\d)?/g, '#');
+    expect(own).toContain('Hard · sudokUI rating 1730');
+    const without = (html: string) => wordsOf(html).replace(/(HoDoKu rating 862|sudokUI rating 1730)( · \d+:\d\d)?/g, '#');
     expect(without(own)).toBe(without(words));
   });
 
@@ -347,13 +352,13 @@ describe('the tab’s title', () => {
     const { nameTab, nameTopic } = await import('../src/ui/tabTitle');
     nameTab('sudokUI');
     const close = nameTopic('sudokUI | X-Wing');
-    nameTab('sudokUI | 1,730');
+    nameTab('sudokUI | 1730');
     expect(page.title).toBe('sudokUI | X-Wing');
     const closeNext = nameTopic('sudokUI | Skyscraper');
     close();
     expect(page.title).toBe('sudokUI | Skyscraper');
     closeNext();
-    expect(page.title).toBe('sudokUI | 1,730');
+    expect(page.title).toBe('sudokUI | 1730');
     // a language chosen meanwhile names the tab itself (i18n.ts)
     const last = nameTopic('sudokUI | X-Wing');
     page.title = 'Gratis sudoku';

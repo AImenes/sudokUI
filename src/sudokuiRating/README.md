@@ -44,7 +44,7 @@ is tried. Run it in a worker.
 ## Showing the number
 
 - Call it "sudokUI rating" and give the version somewhere.
-- Show 3,000 and up as "3,000+". If you show the exact figure, call it experimental.
+- Show 3000 and up as "3000+". If you show the exact figure, call it experimental.
 - When `estimate` is true, say that few people have been timed on puzzles like it.
 - Never show a number for a puzzle that isn't `rated`.
 

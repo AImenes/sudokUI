@@ -6,6 +6,7 @@
 // worked out from another.
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { langRoot, useT } from '../content/i18n';
+import { points } from '../content/points';
 import { RATING_URL } from '../content/staticRoutes';
 import { VERSION } from '../sudokuiRating/parameters';
 import { retryOwnRating, useOwnRating } from '../state/ownRating';
@@ -58,7 +59,7 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
     rating?.state !== 'answered' && rating?.state !== 'failed'
       ? t('Working it out…')
       : over && asked
-      ? t('about {n}', { n: t.num(answer.rating) })
+      ? t('about {n}', { n: points(answer.rating) })
       : text.number && !over
       ? text.words
       : text.short;
@@ -119,11 +120,11 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
       )}
       <details className="own-rating-about">
         <summary aria-label={nameIfBroken(t('About the sudokUI rating'))}>{softHyphens(t('About the sudokUI rating'))}</summary>
-        <p>{t('The bars show each part’s share of the estimated work. A single hard step can take more effort than placing many digits.')}</p>
+        <p>{t('It estimates how much work a puzzle is for a person. The bars show each part’s share. A single hard step can take more effort than placing many digits.')}</p>
         <p>
           {t(
             'It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. From about {n} there are few times to go by.',
-            { n: t.num(ESTIMATE_FROM) }
+            { n: points(ESTIMATE_FROM) }
           )}
         </p>
         <p>{t('The level is always HoDoKu’s. Each number is on a scale of its own, so do not compare one with another.')}</p>

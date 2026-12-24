@@ -2,6 +2,7 @@ import { controlArt } from './controlArt';
 import React, { useLayoutEffect } from 'react';
 import { useShowsOwnRating } from '../state/playerRating';
 import { OwnMark } from './OwnMark';
+import { HodokuMark } from './HodokuMark';
 import { useT } from '../content/i18n';
 import { availablePresets, presetName, useSettings, type Mark, type Theme, type ThemeChoice } from '../state/settings';
 import { tellDoorLook } from './theme';
@@ -139,7 +140,7 @@ export function HeaderSample({ hidden }: { hidden: boolean }) {
       <span className="brand-mark" />
       {hidden ? <span className="level-badge level-hidden">{t('hidden||the difficulty, until the puzzle is solved')}</span> : <>
         <span className="level-badge level-easy">{t.level('Easy')}</span>
-        {own ? <strong><OwnMark />{t.num(960)}</strong> : <strong>234</strong>}
+        {own ? <strong><OwnMark />960</strong> : <strong><HodokuMark />234</strong>}
         {s.showGauge && !own && <RatingGauge level="Easy" score={234} puzzle="preview" />}
       </>}
       {s.showTimer && <span className="timer">6:42</span>}

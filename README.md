@@ -73,12 +73,13 @@ browser. Get the level and HoDoKu score, save a transparent gauge for a video, o
 reveal the **crux**, the step worth the most points. You decide when to see it.
 
 **How much work will it take?** [Try the interactive example](https://sudokui.app/sudoku-difficulty-rating/#sudokui).
-Add one clue and watch an entire stage of the solve disappear. To try this on
+Add one given and the harder steps are no longer needed. To try this on
 your own puzzles, choose **Settings → Playing → Rating → sudokUI (preview)**.
-Open **Import**, paste your grid and choose **Reveal rating**. Tap the number
-above a puzzle to see the work behind it. HoDoKu still sets the level.
+Open **Import**, paste your grid and choose **Reveal rating**. Choose
+**Load puzzle**, then tap the number above the board to see the work behind it.
+HoDoKu still sets the level.
 
-The [open rating model](docs/sudokui-rating-definition.md) uses solving
+The [open rating model](docs/sudokui-rating-definition.md) was tuned on solving
 times from two sites. It still needs [testing with new players](docs/sudokui-rating-next.md).
 A high score reflects estimated effort. Your speed and use of hints do not
 affect it.

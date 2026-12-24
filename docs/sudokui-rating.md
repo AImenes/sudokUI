@@ -105,14 +105,14 @@ Version 1 only warned above 3,000, and Astra found the hole. `.4.1.5...87.3.....
 
 | | Header | Info box |
 |---|---|---|
-| Ordinary puzzle | 1,730 | 1,730 |
-| Estimate below 3,000 | ~1,990 | about 1,990, with the words "Experimental score" |
-| 3,000 or more | 3,000+ | 3,000+. The experimental score, such as 3,900, when you ask for it |
+| Ordinary puzzle | 1730 | 1730 |
+| Estimate below 3000 | ~1990 | about 1990, with the words "Experimental score" |
+| 3000 or more | 3000+ | 3000+. The experimental score, such as 3900, when you ask for it |
 | The recipe can't finish it | no number | Beyond this rating |
 
 With that limit most players will still seldom see an estimate: 2 of 451 dailies, 8 of 250 S puzzles and 2.8% of generated Unfair puzzles. Someone who plays generated Extreme puzzles will see it often, on 27% of them.
 
-**The scale still runs to 4,000 and beyond,** one tap away. The header stops at "3,000+" because that is the part we can stand behind. The price of a trial within a trial was set by hand, and no timed puzzle uses it. We tried four values for it on 18 monsters. All stayed above 3,000 every time, but a third of the pairs changed order. AI Escargot beats Golden Nugget at one value and loses at the other three. So the number says "monster". It doesn't rank the monsters.
+**The scale still runs to 4,000 and beyond,** one tap away. The header stops at "3000+" because that is the part we can stand behind. The price of a trial within a trial was set by hand, and no timed puzzle uses it. We tried four values for it on 18 monsters. All stayed above 3,000 every time, but a third of the pairs changed order. AI Escargot beats Golden Nugget at one value and loses at the other three. So the number says "monster". It doesn't rank the monsters.
 
 **A trial is not advice to guess.** It is the recipe's stand-in for every pattern its short list doesn't know. At 560 of 572 places where it used one, the app's own solver found a named pattern. So the app never says that a puzzle "needs trial and error".
 
@@ -163,7 +163,7 @@ Astra has answered every question in [the review](sudokui-rating-review.md), and
 | # | Question | Decided | By |
 |---|---|---|---|
 | 1 | Freeze this recipe as version 1.0? | Yes. No more tuning before there are new data | Astra and I |
-| 2 | How are the hardest puzzles shown? | "3,000+" while you play. The experimental score is in the card, when you ask for it | The owner |
+| 2 | How are the hardest puzzles shown? | "3000+" while you play. The experimental score is in the card, when you ask for it | The owner |
 | 3 | What does the setting change? | One number. HoDoKu stays the default | The owner |
 | 4 | The personal record | Two lists: the best five without help, and the best five with help | The owner |
 | 5 | The name | "sudokUI rating" from the first day, marked as a preview. Never "Elo" | Astra and I |

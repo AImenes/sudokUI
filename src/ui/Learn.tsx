@@ -28,6 +28,7 @@ import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { useShowsOwnRating } from '../state/playerRating';
 import { nameTopic } from './tabTitle';
 import { useT, msg } from '../content/i18n';
+import { points } from '../content/points';
 import { HubTabs } from './HubTabs';
 import { useTabRow } from './tabRow';
 import { headingWords } from './headingWords';
@@ -632,7 +633,7 @@ function TechniqueList({
                   </span>
                   <span className={`level-badge level-${info.level.toLowerCase()}`}>{lt.level(info.level)}</span>
                   <span className="learn-score" title={rating}>
-                    {price === null ? lt.num(info.score) : `+${lt.num(price)}`}
+                    {price === null ? points(info.score) : `+${points(price)}`}
                   </span>
                   <EngineChips tech={tech} />
                   <span className="learn-what">

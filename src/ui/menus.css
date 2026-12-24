@@ -508,7 +508,7 @@
 .own-rating-work dt { margin: 0; font-weight: 400; color: var(--text); }
 .own-rating-work dd { display: grid; grid-template-columns: minmax(0, 1fr) 48px; align-items: center; margin: 0; font-variant-numeric: tabular-nums; text-align: end; }
 .own-rating-track, .own-rating-bar { display: block; height: 6px; border-radius: 3px; }
-.own-rating-track { background: var(--menu-rule); }
+.own-rating-track { background: color-mix(in srgb, var(--text) 16%, transparent); }
 .own-rating-bar { background: var(--accent); }
 .own-rating-about { margin-top: 10px; color: var(--muted); }
 .own-rating-about summary { min-height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); cursor: pointer; list-style: none; }
@@ -534,6 +534,11 @@
   .learn-check svg, .learn-check::after { display: none; }
   .current-rating .import-site { white-space: normal; }
   .current-rating .import-site span { min-width: 0; }
+  .own-rating-value { font-size: 15px; }
+}
+@media (forced-colors: active) {
+  .own-rating-track { border: 1px solid CanvasText; box-sizing: border-box; }
+  .own-rating-bar { forced-color-adjust: none; height: 100%; background: CanvasText; }
 }
 
 /* Keep instructions distinct from a pasted puzzle. Formats are labels. */

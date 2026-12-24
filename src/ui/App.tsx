@@ -30,6 +30,7 @@ import { useOwnRating } from '../state/ownRating';
 import { ownRatingText } from './ownRatingText';
 import { nameTab } from './tabTitle';
 import { OwnMark } from './OwnMark';
+import { HodokuMark } from './HodokuMark';
 import {
   useNewGame,
   warmSeededPools,
@@ -1563,8 +1564,8 @@ export default function App() {
                       {ownText ? t("sudokUI rating||the puzzle's number, before it") : t("HoDoKu rating||the puzzle's score, before the number")}
                       {NBSP}
                     </span>
-                    {/* where the bar has no room for the words, the Split S says whose number it is */}
-                    {ownText && <OwnMark />}
+                    {/* where the bar has no room for the words, a mark says whose number it is */}
+                    {ownText ? <OwnMark /> : <HodokuMark />}
                     <strong>{ownText ? ownText.short : rating.score}</strong> <span className="mini-i">ⓘ</span>
                   </button>
                   {/* the gauge is HoDoKu's dial, so it does not stand beside another number */}

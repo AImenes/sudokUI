@@ -152,7 +152,7 @@ describe('the answer', () => {
 });
 
 describe('the estimate', () => {
-  it('stands for any trial, and for any rating from 2,700', () => {
+  it('stands for any trial, and for any rating from 2700', () => {
     for (const p of fixture.puzzles) {
       const trial = p.highestRung === 3 || p.highestRung === 4;
       expect(p.estimate).toBe(trial || p.rating >= 2700);

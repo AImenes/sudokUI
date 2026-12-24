@@ -928,7 +928,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'technique-score',
     term: 'technique score',
-    definition: 'The points assigned to one use of a technique. HoDoKu adds the points for each step on its rating path, from 4 for a naked single to 10,000 for brute force. The guide also lists sudokUI’s own values, and its solver can take a different path.',
+    definition: 'The points assigned to one use of a technique. HoDoKu adds the points for each step on its rating path, from 4 for a naked single to 10000 for brute force. The guide also lists sudokUI’s own values, and its solver can take a different path.',
     aka: ['step score'],
     see: ['technique', 'rating', 'hodoku'],
     group: 'Solving and rating'

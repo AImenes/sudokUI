@@ -366,7 +366,7 @@ das Unique Rectangle, das Empty Rectangle, das Full House, das BUG+1; die
 X-Chain, die AIC, die Nice Loop, die Forcing Chain, die Death Blossom.
 Compounds with an English name take hyphens (X-Wing-Muster), or rephrase
 ("das Muster des X-Wings"). Quotation marks „…“; decimal comma; thousands
-with a dot (1.600).
+with a dot (1.600), but not in a rating or points (below).
 
 **French**: address the player as "vous"; buttons in the infinitive
 ("Vérifier"); sentence case; a technique name is lower case in running
@@ -375,7 +375,13 @@ X-Wing", never "l’X-Wing"; English names are invariable in the plural).
 Typography of France: a narrow no-break space (U+202F) before ; ! ? and
 inside « », a no-break space (U+00A0) before : and between a number and
 its noun where a break would hurt; the apostrophe is ’. Decimal comma;
-thousands with a narrow no-break space (1 600).
+thousands with a narrow no-break space (1 600), but not in a rating or
+points.
+
+**Ratings and points**: the digits alone, in every language, English too:
+1730, 3000+, 10000 points. No comma, dot or space (the owner's decision of
+24 December 2026; `src/content/points.ts`). Counts, such as 12,472 puzzles,
+keep the language's own way.
 
 **Search**: German "Sudoku", "kostenlos", "online spielen", "Sudoku
 lösen", "Sudoku Löser", "Sudoku des Tages", "Schwierigkeit",

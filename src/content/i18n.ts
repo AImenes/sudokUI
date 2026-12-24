@@ -65,7 +65,7 @@ export interface Translator {
   level(l: LevelPick): string;
   /** a technique family */
   family(c: Category): string;
-  /** a number written the language's way: 12,345 or 12 345 */
+  /** a count written the language's way: 12,345 or 12 345. A rating is written by points.ts */
   num(n: number): string;
   /** a number with one decimal, the language's way: 4.2 or 4,2 */
   num1(n: number): string;

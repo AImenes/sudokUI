@@ -31,6 +31,7 @@ import type { RemovalWords } from '../content/earlier';
 import type { CellDigit } from '../engine/steps';
 import { bit } from '../engine/board';
 import { useT, rich, Translator } from '../content/i18n';
+import { points } from '../content/points';
 import { HintText } from './HintLocator';
 import { useLearnLocale } from './useLearnLocale';
 
@@ -420,7 +421,7 @@ export function HintPanel({
   const name = t.tech(hint.tech);
   const level = t.level(info.level);
   const price = hodokuPrice(hint.tech);
-  const score = t.num(price ?? info.score);
+  const score = points(price ?? info.score);
   const frames = walkFrames(hint);
   const walking = stage === 'walk';
   const frame = walking ? frames[Math.min(walkIndex, frames.length - 1)] : null;

@@ -14,7 +14,7 @@
 
 ## 1. The setting changes a number, and nothing else
 
-Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*. Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. In the header it carries the S of the logo where there is no room for the name. In Import it stands under HoDoKu's.
+Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokUI*. Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. Where the header has no room for the name, the number carries a mark: the S of our logo before ours, and a hand-drawn H before HoDoKu's. The owner asked for the H on 24 December 2026. It is drawn from scratch after the lettering of HoDoKu's logo (`src/ui/HodokuMark.tsx`). Every rating is written as one number, without a comma, dot or space, in all languages. In Import it stands under HoDoKu's.
 
 **The card** is at the top of the last tab in Learn, where a tap on the header's number leads. With HoDoKu chosen it shows HoDoKu's rating alone, as it always has, and nothing of ours is worked out. With sudokUI chosen our number leads, with what it is made of, and the same puzzle's numbers in two other systems stand small under it: the SE rating and HoDoKu's. The owner decided this on 24 December 2026: only our number while you play, and the others for reference when you tap it, for players who know those scales. HoDoKu's dial and its picture to save are in the card only when HoDoKu is chosen.
 
@@ -31,7 +31,7 @@ Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokU
 
 **Why the names stay.** If they followed our number, 99 of the 250 S puzzles and 239 of the 451 dailies would get another name, and sorting S by our number would move 242 of its 250 puzzles. A preference must not rearrange what someone has already played.
 
-So the header can say "1,730 · Hard", and the two say different things: the level says mostly what kind of steps the puzzle needs, and the number says how much work it is. They agree on the whole and differ on single puzzles:
+So the header can say "1730 · Hard", and the two say different things: the level says mostly what kind of steps the puzzle needs, and the number says how much work it is. They agree on the whole and differ on single puzzles:
 
 | HoDoKu's level (50 S puzzles each) | Our number: lowest | Middle | Highest |
 |---|---|---|---|
@@ -46,13 +46,15 @@ So the header can say "1,730 · Hard", and the two say different things: the lev
 - "Aim for a rating" works on HoDoKu's scale whatever you choose. While our number is shown, it says so.
 - Developer mode used to show an older sudokUI figure and subtract HoDoKu's score from it. That figure is a sum of step prices, not this rating. It is now called "path cost", and the subtraction is gone.
 
+**The worked example** on the public page shows two puzzles that differ by one given: 1730 with it missing, 780 with it there. Their numbers and shares are fixed text, held to the engine by `tests/ratingGuide.test.ts`. The first bar compares all the work of the two, and the others divide up the work of one. No text says any more that 500 points is twice the work. The formula is 500 x log2(1 + work / 100), so 500 points is about 2.5 times the work at 780, 2.1 times at 1730, and close to twice only near the top.
+
 ### What the header and the card show
 
 | | Header | Card |
 |---|---|---|
-| Ordinary puzzle | 1,730 | 1,730 |
-| Estimate below 3,000 | ~1,990 | about 1,990 |
-| 3,000 or more | 3,000+ | 3,000+, and "Show the experimental score", which gives about 3,900 |
+| Ordinary puzzle | 1730 | 1730 |
+| Estimate below 3000 | ~1990 | about 1990 |
+| 3000 or more | 3000+ | 3000+, and "Show the experimental score", which gives about 3900 |
 | Beyond this rating | — | Beyond this rating, with the reason |
 | A full grid | — | Every cell is filled, so there is nothing to rate |
 | Being worked out | … | Working it out… |
@@ -61,7 +63,7 @@ So the header can say "1,730 · Hard", and the two say different things: the lev
 Every estimate has this line under it: "Experimental score. Few puzzles this hard have human timing data."
 
 ```
-sudokUI 1,730                    Preview
+sudokUI 1730                     Preview
 
 Placing digits                      40%
 Locked candidates and pairs          6%
@@ -120,7 +122,7 @@ This also rules out two faults in our older lab programs. They give a finished g
 Best five without help     2,156
 3,000   2,400   2,030   1,720   1,630
 
-Best five with help        1,990      estimated credit
+Best five with help        1990       estimated credit
 2,240*  2,230*  1,880   1,800*  1,800
 * a hint was used
 ```

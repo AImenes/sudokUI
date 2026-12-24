@@ -37,7 +37,7 @@ const ui: Dictionary = {
   "Harder steps": "Vanskeligere steg",
   "{p}%": "{p} %",
   "About the sudokUI rating": "Om sudokUI-vanskelighetsgraden",
-  "The bars show each part’s share of the estimated work. A single hard step can take more effort than placing many digits.": "Søylene viser hvor stor del av det anslåtte arbeidet som går med til hver oppgave. Ett vanskelig steg kan kreve mer enn å plassere mange sifre.",
+  "It estimates how much work a puzzle is for a person. The bars show each part’s share. A single hard step can take more effort than placing many digits.": "Den anslår hvor mye arbeid en oppgave er for et menneske. Søylene viser hvordan arbeidet fordeler seg. Ett vanskelig steg kan kreve mer enn å plassere mange sifre.",
   "It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. From about {n} there are few times to go by.": "Den er stilt inn etter løsetider fra to andre nettsteder, og er en forhåndsversjon til den er prøvd på nye spillere. Fra omtrent {n} finnes det få tider å gå ut fra.",
   "The level is always HoDoKu’s. Each number is on a scale of its own, so do not compare one with another.": "Nivået er alltid HoDoKus. Hvert tall har sin egen skala, så de kan ikke sammenlignes med hverandre.",
   "SE {score}": "SE {score}",

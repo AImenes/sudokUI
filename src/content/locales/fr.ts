@@ -722,7 +722,7 @@ const fr: LearnLocale = {
     "Medium": "candidats verrouillés et sous-ensembles",
     "Hard": "poissons, wings, cerfs-volants et rectangles uniques",
     "Unfair": "chaînes, ALS et poissons à aileron",
-    "Extreme": "chaînes ou réseaux forcés ou plus de 1 800 points",
+    "Extreme": "chaînes ou réseaux forcés ou plus de 1800 points",
     "Nightmare": "aucune technique particulière requise"
   },
   "rating": {
@@ -742,15 +742,15 @@ const fr: LearnLocale = {
       },
       {
         "title": "La difficulté propre à sudokUI, en version préliminaire",
-        "text": "La difficulté sudokUI estime l’effort nécessaire pour résoudre une grille. Elle tient compte de la recherche des chiffres et de l’élimination des candidats. Au premier blocage qui exige un pas plus difficile, le modèle ajoute l’effort nécessaire pour trouver comment avancer. Votre temps et vos indices ne changent jamais le score. 500 points de plus ne signifient pas que vous mettrez deux fois plus de temps. Choisissez la version préliminaire sous « Difficulté » dans les paramètres. HoDoKu reste le choix par défaut et détermine le niveau."
+        "text": "La difficulté sudokUI estime l’effort nécessaire pour résoudre une grille. Elle tient compte de la recherche des chiffres et de l’élimination des candidats. Au premier blocage qui exige une étape plus difficile, le modèle ajoute l’effort nécessaire pour trouver comment avancer. Votre temps et vos indices ne changent jamais le score. Le modèle a été réglé sur des temps de résolution de deux autres sites et reste une version préliminaire tant qu’il n’a pas été testé auprès de nouveaux joueurs. Choisissez la version préliminaire sous « Difficulté » dans les paramètres. HoDoKu reste le choix par défaut et détermine le niveau."
       },
       {
         "title": "Les cinq niveaux de HoDoKu",
-        "text": "Le niveau est fixé comme le fait HoDoKu. Il part du niveau de la technique la plus difficile du chemin de résolution, puis monte d’un niveau à la fois tant que le total dépasse la limite du niveau : 800 pour Facile, 1 000 pour Moyen, 1 600 pour Difficile et 1 800 pour Diabolique. Extrême n’a pas de limite. Un chemin de résolution avec un X-Wing rend une grille au moins Difficile, et un total de plus de 1 800 la rend Extrême."
+        "text": "Le niveau est fixé comme le fait HoDoKu. Il part du niveau de la technique la plus difficile du chemin de résolution, puis monte d’un niveau à la fois tant que le total dépasse la limite du niveau : 800 pour Facile, 1000 pour Moyen, 1600 pour Difficile et 1800 pour Diabolique. Extrême n’a pas de limite. Un chemin de résolution avec un X-Wing rend une grille au moins Difficile, et un total de plus de 1800 la rend Extrême."
       },
       {
         "title": "Débutant et Cauchemar",
-        "text": "Nouvelle partie propose aussi deux choix plus resserrés : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3 000. Ils déterminent les grilles que vous recevez ; le niveau qu’affiche une grille reste l’un des cinq."
+        "text": "Nouvelle partie propose aussi deux choix plus resserrés : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3000. Ils déterminent les grilles que vous recevez ; le niveau qu’affiche une grille reste l’un des cinq."
       },
       {
         "title": "Évaluez n’importe quelle grille",
@@ -908,7 +908,7 @@ const fr: LearnLocale = {
           "heading": "Ce que sudokUI partage avec lui",
           "paragraphs": [
             "sudokUI suit l’ordre des techniques et le barème de HoDoKu 2.2. Sur les 12 472 grilles générées par sudokUI pour le test, sudokUI et HoDoKu ont donné le même niveau, le même score exact et les mêmes étapes de résolution.",
-            "Les cinq niveaux de difficulté sont aussi ceux de HoDoKu, avec les limites de HoDoKu : Facile (800), Moyen (1 000), Difficile (1 600), Diabolique (1 800) et Extrême, sans limite. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé tant que sa difficulté dépasse la limite, comme dans HoDoKu."
+            "Les cinq niveaux de difficulté sont aussi ceux de HoDoKu, avec les limites de HoDoKu : Facile (800), Moyen (1000), Difficile (1600), Diabolique (1800) et Extrême, sans limite. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé tant que sa difficulté dépasse la limite, comme dans HoDoKu."
           ]
         },
         {
@@ -917,7 +917,7 @@ const fr: LearnLocale = {
             "sudokUI est un projet indépendant, sans lien avec HoDoKu.",
             "Pour les indices, les Étapes et l’entraînement, sudokUI utilise son propre solveur. Il ajoute des techniques que HoDoKu n’a pas, comme le WXYZ-Wing, la Chute Remote Pair, la Medusa 3D, Fireworks, Tridagon et l’Exocet, et laisse de côté quelques-unes de celles de HoDoKu, comme les poissons Mutant et Kraken. Le chemin de ses indices peut donc différer de celui de HoDoKu, et les points de ses étapes ne donnent pas toujours la difficulté affichée.",
             "sudokUI a aussi sa propre difficulté, en version préliminaire, que vous pouvez activer dans les Paramètres. Elle estime la quantité de travail qu’une grille demande à une personne et a été réglée sur des temps de résolution venant de deux autres sites. La difficulté HoDoKu reste celle affichée par défaut : c’est la référence que chacun peut vérifier dans HoDoKu lui-même.",
-            "Nouvelle partie propose aussi deux choix plus resserrés que HoDoKu n’a pas : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3 000. Le niveau d’une grille est toujours l’un des cinq de HoDoKu."
+            "Nouvelle partie propose aussi deux choix plus resserrés que HoDoKu n’a pas : Débutant, les grilles de niveau Facile d’une difficulté de 400 ou moins, et Cauchemar, les grilles de niveau Extrême d’une difficulté de plus de 3000. Le niveau d’une grille est toujours l’un des cinq de HoDoKu."
           ]
         },
         {
@@ -1701,7 +1701,7 @@ const fr: LearnLocale = {
       "aka": [
         "points d’étape"
       ],
-      "definition": "Le nombre de points attribués à chaque utilisation d’une technique. HoDoKu additionne les points de chaque étape de la résolution retenue pour le calcul du score, de 4 pour un singleton nu à 10 000 pour la force brute. Le guide indique aussi les valeurs propres à sudokUI, dont le solveur peut suivre une autre voie."
+      "definition": "Le nombre de points attribués à chaque utilisation d’une technique. HoDoKu additionne les points de chaque étape de la résolution retenue pour le calcul du score, de 4 pour un singleton nu à 10000 pour la force brute. Le guide indique aussi les valeurs propres à sudokUI, dont le solveur peut suivre une autre voie."
     },
     "solve-path": {
       "term": "chemin de résolution",
@@ -1730,7 +1730,7 @@ const fr: LearnLocale = {
       "aka": [
         "niveau"
       ],
-      "definition": "L’un des cinq niveaux de HoDoKu : Facile, Moyen, Difficile, Diabolique et Extrême. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé d’un niveau à la fois tant que son total de points dépasse la limite du niveau : 800, 1 000, 1 600 et 1 800, comme dans HoDoKu. Nouvelle partie propose aussi Débutant, les grilles Facile à 400 points ou moins, et Cauchemar, les grilles Extrême au-delà de 3 000 points."
+      "definition": "L’un des cinq niveaux de HoDoKu : Facile, Moyen, Difficile, Diabolique et Extrême. Le niveau d’une grille est le plus haut niveau des techniques de son chemin de résolution, relevé d’un niveau à la fois tant que son total de points dépasse la limite du niveau : 800, 1000, 1600 et 1800, comme dans HoDoKu. Nouvelle partie propose aussi Débutant, les grilles Facile à 400 points ou moins, et Cauchemar, les grilles Extrême au-delà de 3000 points."
     },
     "brute-force": {
       "term": "force brute",
@@ -1739,7 +1739,7 @@ const fr: LearnLocale = {
         "retour sur trace",
         "backtracking"
       ],
-      "definition": "La résolution par essais et erreurs : essayer un chiffre, continuer, et revenir en arrière quand une contradiction apparaît. Dans sudokUI, elle vérifie qu’une grille a une solution unique, et c’est le dernier recours du solveur, à 10 000 points."
+      "definition": "La résolution par essais et erreurs : essayer un chiffre, continuer, et revenir en arrière quand une contradiction apparaît. Dans sudokUI, elle vérifie qu’une grille a une solution unique, et c’est le dernier recours du solveur, à 10000 points."
     },
     "hodoku": {
       "term": "HoDoKu",

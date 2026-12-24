@@ -122,7 +122,7 @@ At the first round on rung 1 or higher, add **floor(7500 x C)** milliseconds, on
 - **rating = 500 x log2(1 + work / 100), rounded to the nearest 10.** Ordinary double precision is enough, and an exact half can't occur.
 - **estimate** is true if the highest rung used is 3 or 4, or if the rounded rating is 2,700 or more. Few people have been timed on such puzzles.
 - For programs that want a word, the level comes from the rounded rating: Easy under 1,200, Medium under 1,600, Hard under 2,000, Unfair under 2,400, Extreme from 2,400. sudokUI itself keeps HoDoKu's levels.
-- Show 3,000 or more as "3,000+". The exact number may be shown beside it when it is marked as an estimate.
+- Show 3000 or more as "3000+". The exact number may be shown beside it when it is marked as an estimate.
 
 ## 9. Where the numbers come from
 
@@ -228,7 +228,7 @@ After the first stretch (53 to 27 open cells) all 101 solvers have used 35845026
 
 Cell r6c3 has number 48. 48^3 leaves 98 when divided by 101, L(98) = 90005, and its speed is 1, so the first T is 90005.
 
-**Famous puzzles** (grids and names from memory; estimates, all of them "3,000+")
+**Famous puzzles** (grids and names from memory; estimates, all of them "3000+")
 
 | Puzzle | SE | Rating |
 |---|---|---|

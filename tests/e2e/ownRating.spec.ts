@@ -66,15 +66,15 @@ test.describe('without a service worker', () => {
     const before = await saved(page);
 
     await choose(page, 'sudokUI (preview)');
-    await expect(number(page)).toHaveText('1,730');
-    await expect(button(page)).toHaveAccessibleName('sudokUI rating: 1,730. How the rating works');
-    await expect(page).toHaveTitle('sudokUI | 1,730');
+    await expect(number(page)).toHaveText('1730');
+    await expect(button(page)).toHaveAccessibleName('sudokUI rating: 1730. How the rating works');
+    await expect(page).toHaveTitle('sudokUI | 1730');
     await expect(page.locator('.topbar .level-badge')).toHaveText('Hard');
     expect(started).toHaveLength(1);
     expect(await saved(page)).toEqual(before);
 
     await page.reload();
-    await expect(number(page)).toHaveText('1,730');
+    await expect(number(page)).toHaveText('1730');
     expect(await saved(page)).toEqual(before);
 
     await choose(page, 'HoDoKu');
@@ -85,7 +85,7 @@ test.describe('without a service worker', () => {
 
   test('another puzzle never wears the last one’s number', async ({ page }) => {
     await open(page, WORKED, { ratingShown: 'sudokui' });
-    await expect(number(page)).toHaveText('1,730');
+    await expect(number(page)).toHaveText('1730');
     // everything the bar says from the moment the next puzzle is asked for
     await page.evaluate(() => {
       const w = window as unknown as { told: string[] };
@@ -98,21 +98,21 @@ test.describe('without a service worker', () => {
       new MutationObserver(note).observe(bar, { subtree: true, childList: true, characterData: true });
     });
     await page.evaluate((p) => { location.hash = `p=${p}`; }, SECOND);
-    await expect(number(page)).toHaveText('~2,710');
-    await expect(button(page)).toHaveAccessibleName('sudokUI rating: about 2,710. How the rating works');
+    await expect(number(page)).toHaveText('~2710');
+    await expect(button(page)).toHaveAccessibleName('sudokUI rating: about 2710. How the rating works');
     const told = await page.evaluate(() => (window as unknown as { told: string[] }).told);
-    expect(told.filter((line) => line.includes('Extreme') && line.includes('1,730'))).toEqual([]);
+    expect(told.filter((line) => line.includes('Extreme') && line.includes('1730'))).toEqual([]);
     expect(told.join()).not.toContain('1922');
   });
 
   test('a tap on our number shows the SE rating and HoDoKu’s beside it, worked out only then', async ({ page }) => {
     const started = own(page);
     await open(page, WORKED, { ratingShown: 'sudokui' });
-    await expect(number(page)).toHaveText('1,730');
+    await expect(number(page)).toHaveText('1730');
     expect(started.filter((url) => /seRating/.test(url))).toEqual([]);
     await button(page).click();
     const card = page.locator('.current-rating');
-    await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 1,730');
+    await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 1730');
     await expect(card.locator('.se-rating .other-rating')).toHaveText(/^SE \d\.\d$/);
     await expect(card).toContainText('Hard · HoDoKu 862');
     expect(started.filter((url) => /seRating/.test(url))).toHaveLength(1);
@@ -136,10 +136,10 @@ test.describe('without a service worker', () => {
     await expect(page.locator('.current-rating')).toContainText('Hard · HoDoKu 862');
     broken = false;
     await card.getByRole('button', { name: 'Try again' }).click();
-    await expect(card).toContainText('sudokUI 1,730');
+    await expect(card).toContainText('sudokUI 1730');
     // the button that went has not taken the keyboard's place with it
     expect(await page.evaluate(() => !!document.activeElement?.closest('.own-rating'))).toBe(true);
-    await expect(number(page)).toHaveText('1,730');
+    await expect(number(page)).toHaveText('1730');
   });
 
   test('a rating that failed offline is worked out when the connection returns', async ({ page }) => {
@@ -151,7 +151,7 @@ test.describe('without a service worker', () => {
     await page.locator('.own-rating').getByRole('button', { name: 'Try again' }).focus();
     broken = false;
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
-    await expect(number(page)).toHaveText('1,730');
+    await expect(number(page)).toHaveText('1730');
     // the button that went by itself has not taken the keyboard's place with it
     expect(await page.evaluate(() => !!document.activeElement?.closest('.own-rating'))).toBe(true);
   });
@@ -191,27 +191,27 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
   expect(await described.evaluate((e) => e.textContent)).toMatch(/^Easy · sudokUI rating (\d,)?\d{3} · \d+:\d\d$/);
 });
 
-test('from 3,000 up the figure waits in the card until it is asked for, and is not told of the next puzzle', async ({ page }) => {
-  // (Arto Inkala's of 2010: above 3,000, and HoDoKu rates it in about a second)
+test('from 3000 up the figure waits in the card until it is asked for, and is not told of the next puzzle', async ({ page }) => {
+  // (Arto Inkala's of 2010: above 3000, and HoDoKu rates it in about a second)
   const HARDEST = '..53.....8......2..7..1.5..4....53...1..7...6..32...8..6.5....9..4....3......97..';
-  // (another above 3,000: AI Escargot)
+  // (another above 3000: AI Escargot)
   const OTHER = '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..';
   await open(page, HARDEST, { ratingShown: 'sudokui' });
-  await expect(number(page)).toHaveText('3,000+');
-  await expect(page).toHaveTitle('sudokUI | 3,000+');
+  await expect(number(page)).toHaveText('3000+');
+  await expect(page).toHaveTitle('sudokUI | 3000+');
   await button(page).click();
   const card = page.locator('.own-rating');
   await expect(card).toContainText('Experimental score. Few puzzles this hard have human timing data.');
-  expect(await card.ariaSnapshot()).toContain('sudokUI 3,000 or more');
+  expect(await card.ariaSnapshot()).toContain('sudokUI 3000 or more');
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
   await card.getByRole('button', { name: 'Show the experimental score' }).click();
-  await expect(card.locator('.own-rating-value')).toHaveText(/^sudokUI about [34],\d{3}$/);
+  await expect(card.locator('.own-rating-value')).toHaveText(/^sudokUI about [34]\d{3}$/);
   await expect(card.locator('.own-rating-work div')).toHaveCount(3);
   // the top bar keeps to what it says during play
-  await expect(number(page)).toHaveText('3,000+');
+  await expect(number(page)).toHaveText('3000+');
   await page.keyboard.press('Escape');
   await button(page).click();
-  await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3,000+');
+  await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3000+');
   // nor of another puzzle that comes on the board with its card open
   await card.getByRole('button', { name: 'Show the experimental score' }).click();
   await expect(card.locator('.own-rating-work div')).toHaveCount(3);
@@ -221,18 +221,18 @@ test('from 3,000 up the figure waits in the card until it is asked for, and is n
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info?.puzzle), { timeout: 20_000 }).toBe(OTHER);
   await gameOnBoard(page, OTHER);
   await button(page).click();
-  await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3,000+');
+  await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3000+');
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
 });
 
 test('a long level name gives way to the number on every phone, and no digit of it is cut off', async ({ page }) => {
-  // Unfair, whose Norwegian name is the longest there is, with ~2,650 after it
+  // Unfair, whose Norwegian name is the longest there is, with ~2650 after it
   const UNFAIR = '.61.3.8....56.1..323..9....3..1..79..5...9.2.....2...518...7.....6...98.....1....';
   await page.clock.install();
   await page.setViewportSize({ width: 360, height: 640 });
   await open(page, UNFAIR, { ratingShown: 'sudokui', lang: 'nb', langNewsSeen: true });
   await expect(page.locator('.topbar .level-badge')).toHaveText('Urettferdig');
-  await expect(number(page)).toHaveText(/\d.?\d{3}/);
+  await expect(number(page)).toHaveText(/^~?\d{4}$/);
   for (const [minutes, clock] of [[12, /^12:/], [113, /^125:/]] as const) {
     await page.clock.fastForward(minutes * 60_000);
     await expect(page.locator('.topbar .timer')).toHaveText(clock);
@@ -248,11 +248,35 @@ test('a long level name gives way to the number on every phone, and no digit of 
   }
 });
 
+test('HoDoKu’s number has its H before it on a phone, whole beside the longest number and time, and its name on a wider screen', async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 390, height: 640 });
+  // AI Escargot: five digits in HoDoKu's rating
+  await open(page, '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..', { lang: 'nb', langNewsSeen: true });
+  await expect(number(page)).toHaveText(/^\d{5}$/, { timeout: 20_000 });
+  await expect(page.locator('.topbar .hodoku-mark')).toBeVisible();
+  await expect(page.locator('.topbar .own-mark')).toHaveCount(0);
+  await page.clock.fastForward(125 * 60_000);
+  await expect(page.locator('.topbar .timer')).toHaveText(/^125:/);
+  for (const width of [320, 344, 360, 375, 390, 412, 430]) {
+    await page.setViewportSize({ width, height: 640 });
+    await expect
+      .poll(() => page.evaluate(() => {
+        const [bar, meta, digits] = ['.topbar', '.game-meta', '.score-btn strong'].map((s) => document.querySelector(s === '.topbar' ? s : `.topbar ${s}`)!);
+        return Math.max(digits.getBoundingClientRect().right - meta.getBoundingClientRect().right, bar.scrollWidth - bar.clientWidth);
+      }), { message: `${width} px` })
+      .toBeLessThanOrEqual(0.5);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('.topbar .hodoku-mark')).toBeHidden();
+  await expect(button(page)).toContainText('HoDoKu');
+});
+
 for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
   test(`the top bar holds it on the narrowest phones, and the card and the setting keep inside the dialog (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, SECOND, { ratingShown: 'sudokui', lang, langNewsSeen: true });
-    await expect(number(page)).toHaveText(/2.?710/);
+    await expect(number(page)).toHaveText('2710');
     await expect(page.locator('.topbar .own-mark')).toBeVisible();
     const over = (selector: string) => page.locator(selector).first().evaluate((e) => e.scrollWidth - e.clientWidth);
     expect(await over('.topbar')).toBeLessThanOrEqual(0);

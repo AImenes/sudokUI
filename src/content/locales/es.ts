@@ -780,7 +780,7 @@ const es: LearnLocale = {
       },
       {
         "title": "La dificultad propia de sudokUI, en versión preliminar",
-        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar dígitos como descartar candidatos. La primera vez que un paso más difícil bloquea el avance, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas cambian la puntuación. Ganar 500 puntos de dificultad no implica tardar el doble. Elige la versión preliminar en «Dificultad», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
+        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar cifras como descartar candidatos. La primera vez que los pasos sencillos no bastan, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas que pidas cambian el número. El modelo se ajustó con tiempos de resolución de otros dos sitios y seguirá siendo una versión preliminar hasta que se pruebe con jugadores nuevos. Elige la versión preliminar en «Dificultad», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
       },
       {
         "title": "Los cinco niveles de HoDoKu",
@@ -1725,7 +1725,7 @@ const es: LearnLocale = {
       "aka": [
         "puntuación de paso"
       ],
-      "definition": "Los puntos que vale cada uso de una técnica. HoDoKu suma los puntos de cada paso de su ruta de evaluación, desde 4 por un único desnudo hasta 10.000 por fuerza bruta. La guía también muestra los valores propios de sudokUI. Su resolvedor puede seguir otra ruta."
+      "definition": "Los puntos que vale cada uso de una técnica. HoDoKu suma los puntos de cada paso de su ruta de evaluación, desde 4 por un único desnudo hasta 10000 por fuerza bruta. La guía también muestra los valores propios de sudokUI. Su resolvedor puede seguir otra ruta."
     },
     "solve-path": {
       "term": "ruta de resolución",

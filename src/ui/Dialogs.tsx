@@ -40,6 +40,7 @@ import { practiceSeeds } from '../content/practicePuzzles';
 import { seedPuzzles, SEEDED_LEVELS } from '../content/seeds';
 import { cruxIndex } from '../engine/generator';
 import { useT, translator, msg, rich, Translator } from '../content/i18n';
+import { points } from '../content/points';
 import { shareUrl, techsWorthNaming, clockOf } from '../content/share';
 import { SOURCE_NAMES, refusalText, unreadText, readRefusalText } from '../content/importWords';
 import { previewOf } from '../content/importRead';
@@ -704,7 +705,7 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
                 </button>
                 <span className="path-label">{t('{n} singles ▸', { n: row.steps.length })}</span>
                 <span className="path-score">
-                  +{t.num(row.steps.reduce((a, s) => a + TECHS[s.tech].score, 0))}
+                  +{points(row.steps.reduce((a, s) => a + TECHS[s.tech].score, 0))}
                 </span>
               </div>
             ) : (
@@ -723,7 +724,7 @@ export function SolutionPathDialog({ onClose }: { onClose: () => void }) {
                   {t.tech(row.step.tech)}
                   {row.index === crux && <span className="crux-badge">{t('crux')}</span>}
                 </span>
-                <span className="path-score">+{t.num(TECHS[row.step.tech].score)}</span>
+                <span className="path-score">+{points(TECHS[row.step.tech].score)}</span>
               </div>
             )
           )}
@@ -978,7 +979,7 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
                     onClose();
                   })}
                 >
-                  <span className="path-jump">+{t.num(TECHS[step.tech].score)}</span>
+                  <span className="path-jump">+{points(TECHS[step.tech].score)}</span>
                   <span className="path-label">{t.tech(step.tech)}</span>
                   <span className="path-score">
                     {step.placements.length > 0 &&

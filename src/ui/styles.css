@@ -579,8 +579,8 @@ button {
 .game-meta[data-fit='2'] .rating-word {
   display: none;
 }
-/* the Split S before sudokUI's own number, where its words have no room:
-   HoDoKu's number, the default, is the one that stands without a name */
+/* whose number it is, where the words have no room: the Split S before
+   sudokUI's own, a hand-drawn H before HoDoKu's (HodokuMark.tsx) */
 .brand-mark.own-mark {
   display: none;
   flex: none;
@@ -588,8 +588,19 @@ button {
   height: 14px;
   color: var(--text);
 }
-.game-meta[data-fit='2'] .own-mark { display: block; }
-.pref-header-sample .own-mark, .copy-meta .own-mark { display: block; }
+.hodoku-mark {
+  display: none;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.game-meta[data-fit='2'] :is(.own-mark, .hodoku-mark) { display: block; }
+:is(.pref-header-sample, .copy-meta) :is(.own-mark, .hodoku-mark) { display: block; }
 .pref-header-sample strong { display: inline-flex; align-items: center; gap: 4px; }
 .gauge-arc {
   fill: none;
@@ -7553,7 +7564,7 @@ kbd {
     white-space: nowrap;
   }
 
-  .score-btn .own-mark { display: block; }
+  .score-btn :is(.own-mark, .hodoku-mark) { display: block; }
 
   .timer {
     font-size: 14px;
