@@ -1,7 +1,8 @@
 # The Explainer-compatible rater
 
 `rateExplainer` in [rate.ts](rate.ts) gives a puzzle's ER, EP and ED, and the
-whole path behind them, as Sudoku Explainer 1.2.1 gives them. It is a port to
+whole path behind them. It targets Sudoku Explainer 1.2.1. We checked it
+against SukakuExplainer 1.18.1 in classic mode, as detailed below. It is a port to
 TypeScript of Sudoku Explainer's own rules, with their search order, their
 sorting and their oversights. The app reaches it through one file only,
 `src/state/seRatingWorker.ts`, and it is never used for hints. It is frozen: it

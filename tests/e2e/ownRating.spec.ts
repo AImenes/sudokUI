@@ -202,6 +202,7 @@ test('from 3,000 up the figure waits in the card until it is asked for, and is n
   await button(page).click();
   const card = page.locator('.own-rating');
   await expect(card).toContainText('Experimental score. Few puzzles this hard have human timing data.');
+  expect(await card.ariaSnapshot()).toContain('sudokUI 3,000 or more');
   await expect(card.locator('.own-rating-work')).toHaveCount(0);
   await card.getByRole('button', { name: 'Show the experimental score' }).click();
   await expect(card.locator('.own-rating-value')).toHaveText(/^sudokUI about [34],\d{3}$/);
@@ -258,6 +259,7 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     expect(await over('.game-meta')).toBeLessThanOrEqual(0);
     await button(page).click();
     await page.locator('.own-rating-about summary').click();
+    await expect(page.locator('.own-rating-source a')).toHaveAttribute('href', (lang === 'en' ? '/' : `/${lang}/`) + 'sudoku-difficulty-rating/#sudokui');
     expect(await over('.learn-dialog')).toBeLessThanOrEqual(1);
     expect(await over('.current-rating')).toBeLessThanOrEqual(1);
     await page.keyboard.press('Escape');

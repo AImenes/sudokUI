@@ -830,7 +830,7 @@ const de: LearnLocale = {
       },
       {
         "title": "Die eigene Bewertung von sudokUI, eine Vorabversion",
-        "text": "sudokUI hat auch eine eigene Bewertung. Sie schätzt, wie viel Arbeit ein Sudoku für einen Menschen ist. 500 Punkte mehr bedeuten etwa doppelt so viel Arbeit. Doppelt so viel Arbeit heißt nicht doppelt so lange. Sie wurde anhand von Lösungszeiten zweier anderer Websites abgestimmt und bleibt eine Vorabversion, bis sie mit neuen Spielern getestet ist. Du wählst sie in den Einstellungen unter „Bewertung“. Die HoDoKu-Bewertung bleibt der Standard, und die Stufen sind immer die von HoDoKu."
+        "text": "Die sudokUI-Bewertung schätzt den Aufwand für ein Sudoku. Sie berücksichtigt das Finden von Ziffern und das Ausschließen von Kandidaten. Beim ersten schwierigeren Schritt kommt der Aufwand hinzu, einen Ausweg zu finden. Deine Zeit und deine Hinweise ändern die Bewertung nie. 500 Punkte mehr bedeuten keine doppelte Lösungszeit. Die Vorabversion findest du in den Einstellungen unter „Bewertung“. HoDoKu bleibt der Standard und bestimmt die Stufe."
       },
       {
         "title": "Die fünf Stufen von HoDoKu",

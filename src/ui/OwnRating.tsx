@@ -5,7 +5,8 @@
 // SE rating and HoDoKu's, for those who know them. None of the three is
 // worked out from another.
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { useT } from '../content/i18n';
+import { langRoot, useT } from '../content/i18n';
+import { RATING_URL } from '../content/staticRoutes';
 import { VERSION } from '../sudokuiRating/parameters';
 import { retryOwnRating, useOwnRating } from '../state/ownRating';
 import { retrySeRating, useSeRating } from '../state/seRating';
@@ -51,6 +52,7 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
   const report = rating?.state === 'answered' ? rating.report : null;
   const answer = report?.answer.status === 'rated' ? report.answer : null;
   const over = !!answer && answer.rating >= SHOWN_UP_TO;
+  const capped = over && !asked;
   const text = ownRatingText(rating, t);
   const value =
     rating?.state !== 'answered' && rating?.state !== 'failed'
@@ -65,8 +67,11 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
   return (
     <div className="own-rating">
       <p className="own-rating-line" ref={line} tabIndex={-1}>
-        <span className="own-rating-value" aria-live="polite">
-          <Said dash={value === '—'} line={t('sudokUI {score}', { score: value })} words={t('sudokUI {score}', { score: text.words })} />
+        <span aria-live="polite" aria-atomic="true">
+          <span className="own-rating-value" aria-hidden={capped || undefined}>
+            <Said dash={value === '—'} line={t('sudokUI {score}', { score: value })} words={t('sudokUI {score}', { score: text.words })} />
+          </span>
+          {capped && <span className="sr-only">{t('sudokUI {score}', { score: text.words })}</span>}
         </span>
         <span className="own-rating-preview">{t('Preview||the rating is still being tested')}</span>
       </p>
@@ -86,13 +91,13 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
       {answer?.estimate && (
         <p className="own-rating-note">
           {t('Experimental score. Few puzzles this hard have human timing data.')}{' '}
-          {over && !asked && (
+          {capped && (
             <OnceButton line={line} onClick={() => setAsked(true)}>{t('Show the experimental score')}</OnceButton>
           )}
         </p>
       )}
       {shares && (
-        <dl className="own-rating-work">
+        <dl className="own-rating-work" aria-label={t('Estimated work')}>
           {(
             [
               [t('Placing digits'), shares.digits],
@@ -103,7 +108,9 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
             <div key={name}>
               <dt>{softHyphens(name)}</dt>
               <dd>
-                <span className="own-rating-bar" aria-hidden="true" style={{ inlineSize: `${share}%` }} />
+                <span className="own-rating-track" aria-hidden="true">
+                  <span className="own-rating-bar" style={{ inlineSize: `${share}%` }} />
+                </span>
                 <span>{t('{p}%', { p: share })}</span>
               </dd>
             </div>
@@ -112,7 +119,7 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
       )}
       <details className="own-rating-about">
         <summary aria-label={nameIfBroken(t('About the sudokUI rating'))}>{softHyphens(t('About the sudokUI rating'))}</summary>
-        <p>{t('It estimates how much work a puzzle is for a person. 500 points more means about twice the work. Twice the work is not twice the time.')}</p>
+        <p>{t('The bars show each part’s share of the estimated work. A single hard step can take more effort than placing many digits.')}</p>
         <p>
           {t(
             'It was tuned on solving times from two other sites, and stays a preview until it has been tested on new players. From about {n} there are few times to go by.',
@@ -120,7 +127,12 @@ export function OwnRatingCard({ puzzle }: { puzzle: string }) {
           )}
         </p>
         <p>{t('The level is always HoDoKu’s. Each number is on a scale of its own, so do not compare one with another.')}</p>
-        <p>{t('Version {v}', { v: VERSION })}</p>
+        <div className="own-rating-source">
+          <a href={`${langRoot(t.lang)}${RATING_URL.slice(1)}#sudokui`} target="_blank" rel="noreferrer">
+            {softHyphens(t('See a worked example'))}
+          </a>
+          <span>{t('Version {v}', { v: VERSION })}</span>
+        </div>
       </details>
     </div>
   );

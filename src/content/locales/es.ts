@@ -780,7 +780,7 @@ const es: LearnLocale = {
       },
       {
         "title": "La dificultad propia de sudokUI, en versión preliminar",
-        "text": "sudokUI también tiene una dificultad propia. Estima cuánto trabajo le da un sudoku a una persona. 500 puntos más suponen más o menos el doble de trabajo. El doble de trabajo no es el doble de tiempo. Se ajustó con tiempos de resolución de otros dos sitios web y seguirá en versión preliminar hasta que se haya probado con jugadores nuevos. Elígela en «Dificultad», dentro de Ajustes. La dificultad HoDoKu sigue siendo la predeterminada, y los niveles son siempre los de HoDoKu."
+        "text": "La dificultad sudokUI estima el esfuerzo que requiere un sudoku. Cuenta tanto encontrar dígitos como descartar candidatos. La primera vez que un paso más difícil bloquea el avance, el modelo añade el esfuerzo de encontrar cómo seguir. Ni el tiempo que tardes ni las pistas cambian la puntuación. Ganar 500 puntos de dificultad no implica tardar el doble. Elige la versión preliminar en «Dificultad», dentro de Ajustes. HoDoKu sigue siendo la opción predeterminada y establece el nivel."
       },
       {
         "title": "Los cinco niveles de HoDoKu",

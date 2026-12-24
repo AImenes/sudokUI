@@ -728,7 +728,7 @@ const nb: LearnLocale = {
       },
       {
         "title": "sudokUIs egen vanskelighetsgrad, en forhåndsversjon",
-        "text": "sudokUI har også en egen vanskelighetsgrad. Den anslår hvor mye arbeid en oppgave er for et menneske. 500 poeng mer betyr omtrent dobbelt så mye arbeid. Dobbelt så mye arbeid betyr ikke dobbelt så lang tid. Den er justert etter løsetider fra to andre nettsteder, og er en forhåndsversjon til den er prøvd på nye spillere. Du velger den under «Vanskelighetsgrad» i Innstillinger. HoDoKu-vanskelighetsgraden er fortsatt standard, og nivåene er alltid HoDoKus."
+        "text": "sudokUI anslår hvor mye arbeid en oppgave krever. Både det å finne sifre og det å utelukke kandidater teller. Første gang et vanskeligere steg stanser fremdriften, legger modellen til ekstra arbeid for å finne veien videre. Tiden din og hintene du bruker, endrer aldri tallet. 500 poeng mer betyr ikke dobbelt så lang løsetid. Velg en forhåndsversjon under «Vanskelighetsgrad» i Innstillinger. HoDoKu er fortsatt standard og avgjør nivået."
       },
       {
         "title": "HoDoKus fem nivåer",

@@ -25,7 +25,7 @@ Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokU
 | The numbers and the order of the S puzzles |
 | Best times and records per level, streaks, technique records |
 | Links, share texts, pictures, and what the app sends. They keep HoDoKu's number. HoDoKu's name now stands beside it under a shared picture, on the Advent doors and in the line you share for a daily or a door |
-| Saved games, and the public page that rates any sudoku. That page shows only HoDoKu's rating until ours has passed its test |
+| Saved games, and the public page that rates any sudoku. Its checker gives only HoDoKu's rating until ours has passed its test. The separate [illustration](https://sudokui.app/sudoku-difficulty-rating/#sudokui) below it uses two fixed examples and leaves the reader's input alone |
 | Which steps Hints and Steps show |
 | Notices, and the question which game to keep. Where they have to tell two games of one level apart, they do it by HoDoKu's number, under its name |
 

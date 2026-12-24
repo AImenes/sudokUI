@@ -2,8 +2,8 @@
 // turned, had its lines swapped or its digits renamed is still the same
 // puzzle and must get the same rating. So the rating works on one agreed
 // version of it: the one whose SOLUTION, with its first row renamed to
-// 123456789, reads as the smallest text. The solution decides, not the
-// givens, so that an extra given does not change how the cells are numbered.
+// 123456789, reads as the smallest text. The solution decides first. When several versions tie, the
+// givens break that tie and an extra given can change the numbering.
 //
 // There are 3,359,232 versions. This builds them row by row and keeps only
 // those that are still the smallest so far.

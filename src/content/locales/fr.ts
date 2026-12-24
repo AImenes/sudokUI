@@ -742,7 +742,7 @@ const fr: LearnLocale = {
       },
       {
         "title": "La difficulté propre à sudokUI, en version préliminaire",
-        "text": "sudokUI a aussi sa propre difficulté. Elle estime la quantité de travail qu’une grille demande à une personne. 500 points de plus représentent environ deux fois plus de travail. Deux fois plus de travail ne veut pas dire deux fois plus de temps. Elle a été réglée sur des temps de résolution venant de deux autres sites et reste en version préliminaire tant qu’elle n’a pas été testée auprès de nouveaux joueurs. Choisissez-la sous « Difficulté » dans les Paramètres. La difficulté HoDoKu reste celle affichée par défaut, et les niveaux sont toujours ceux de HoDoKu."
+        "text": "La difficulté sudokUI estime l’effort nécessaire pour résoudre une grille. Elle tient compte de la recherche des chiffres et de l’élimination des candidats. Au premier blocage qui exige un pas plus difficile, le modèle ajoute l’effort nécessaire pour trouver comment avancer. Votre temps et vos indices ne changent jamais le score. 500 points de plus ne signifient pas que vous mettrez deux fois plus de temps. Choisissez la version préliminaire sous « Difficulté » dans les paramètres. HoDoKu reste le choix par défaut et détermine le niveau."
       },
       {
         "title": "Les cinq niveaux de HoDoKu",

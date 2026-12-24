@@ -431,7 +431,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
               <dt>sudokUI</dt>
               <dd>
                 {t(
-                  'Estimates how much work a puzzle is for a person. 500 points more means about twice the work. Twice the work is not twice the time. A preview: it has not been tested on new players yet.'
+                  'Estimates the effort of solving a puzzle. A higher number means more work. Your speed plays no part. This preview still needs testing with new players.'
                 )}
               </dd>
             </dl>
