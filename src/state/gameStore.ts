@@ -1970,7 +1970,8 @@ export const useGame = create<GameStore>()(
           info: null,
           cells: Array.from({ length: 81 }, emptyCell),
           selection: [],
-          history: [],
+          // a photo read over digits already typed takes their place, and Undo brings them back
+          history: s.custom && s.cells.some((c) => c.value) ? [...s.history, snap(s)] : [],
           future: [],
           startedAt: Date.now(),
           elapsedBefore: 0,

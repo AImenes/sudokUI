@@ -728,9 +728,13 @@ export default function App() {
     setImportPasted(via === 'paste' ? readClipboard() : undefined);
     setDialog('io');
   };
-  // Type it in, from New game or from Import: the empty board to type a puzzle on
+  // Type it in, from New game or from Import: the empty board to type a
+  // puzzle on. A puzzle being typed in already goes on where it was
+  // (Restart empties that board, and asks first)
   const typeItIn = () => {
     setDialog('none');
+    const s = useGame.getState();
+    if (s.custom && s.cells.some((c) => c.value)) return;
     setCustomError(null);
     startCustomEntry();
   };

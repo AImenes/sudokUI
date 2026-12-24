@@ -6,16 +6,23 @@
 // none: its nested chains can take close to a minute on one puzzle, more on a
 // phone, and the app must be able to give up. The budget never changes what a
 // rule finds, only whether it finishes.
+//
+// A phone that is locked freezes the page. The time it was away is no work
+// done, so it is not taken from the budget.
+
+/** a gap between two looks at the time that no work explains: the slowest seen on a busy machine was 0.3 seconds */
+const AWAY_MS = 2000;
 
 /** thrown by Clock.check; rateExplainer catches it */
 export class OutOfTime extends Error {}
 
 export class Clock {
   private calls = 0;
-  private readonly end: number;
+  private end: number;
+  private looked = performance.now();
 
   constructor(budgetMs = Infinity) {
-    this.end = performance.now() + budgetMs;
+    this.end = this.looked + budgetMs;
   }
 
   /**
@@ -28,6 +35,9 @@ export class Clock {
   }
 
   checkNow(): void {
-    if (performance.now() > this.end) throw new OutOfTime('time budget spent');
+    const now = performance.now();
+    if (now - this.looked > AWAY_MS) this.end += now - this.looked;
+    this.looked = now;
+    if (now > this.end) throw new OutOfTime('time budget spent');
   }
 }

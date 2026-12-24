@@ -9,12 +9,12 @@
 // Ported to TypeScript and changed for sudokUI (github.com/AImenes/sudokUI) in
 // December 2026, from SukakuExplainer 1.18.1 (commit 362854e), classes Solver,
 // SingleHintAccumulator and SolvingTechnique: the list of rules in Solver's
-// constructor, and its getDifficulty, for a plain sudoku. The first notice
-// above is that of Solver, the second that of SingleHintAccumulator and
-// SolvingTechnique. The notices named the Lesser General Public License
-// (LGPL). Section 3 of the LGPL 2.1 allows the GNU General Public License,
-// version 3, in its place, and this copy is under that one: see LICENSE. No
-// warranty.
+// constructor, and its getSingleHint and getDifficulty, for a plain sudoku.
+// The first notice above is that of Solver, the second that of
+// SingleHintAccumulator and SolvingTechnique. The notices named the Lesser
+// General Public License (LGPL). Section 3 of the LGPL 2.1 allows the GNU
+// General Public License, version 3, in its place, and this copy is under that
+// one: see LICENSE. No warranty.
 //
 // The Explainer-compatible rater: a puzzle's ER, EP and ED as Sudoku Explainer
 // 1.2.1 gives them. The original 1.2.1 was not run: the port was checked
@@ -112,7 +112,7 @@ export interface ExplainerStep {
 }
 
 export interface ExplainerRating {
-  /** the rating as Explainer prints it: 7.2; 20 when Explainer's rules do not solve the puzzle */
+  /** the rating as Explainer prints it: 7.2; 20 when Explainer's rules do not solve the puzzle; 0 for a grid that is full already */
   er: number;
   /** 0 when no cell was filled before the end */
   ep: number;

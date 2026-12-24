@@ -9,7 +9,7 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 1. **Two personal lists,** kept apart: *Best five without help* and *Best five with help*, with graded credit in the second.
 2. **"3,000+" while you play.** The experimental number is in the card, and only when you ask for it.
 3. **Building can start.** HoDoKu stays the default.
-4. **HoDoKu means HoDoKu alone.** With ours chosen, only our number is shown during play. A tap on it shows the SE rating and HoDoKu's small under ours, for players who know those scales.
+4. **HoDoKu means HoDoKu alone.** With ours chosen, only our number stands in the header during play. A tap on it shows the SE rating and HoDoKu's small under ours, for players who know those scales.
 
 ## 2. The eleven questions
 
@@ -46,10 +46,10 @@ The earlier rounds are in the repository's history: [version 1](https://github.c
 | What | Whose idea | What I did | Why |
 |---|---|---|---|
 | An optional beta of the two lists, once the counting of help is checked | Astra's | Not started | The bookkeeping of help comes first. It touches Check, Scan, hints, Restart and saved games, and I didn't want it in the same change as the preview |
-| "Harder than 38% of our puzzles" in the card | Ours, in version 2 | Left out for now | The set of 2,500 puzzles it compares with doesn't exist yet |
+| "Harder than 38% of our puzzles" in the card | The owner's, 19 December. The fixed set of 2,500 puzzles is ours | Left out for now | The set of 2,500 puzzles it compares with doesn't exist yet |
 | "≈1,990" for an estimate | Astra's | It says "~1,990" in the header and "about 1,990" in the card | The words are easier to read, and a screen reader says them |
 | Our number in Import | New | Only when sudokUI is chosen | It follows the setting like the header. The public page that rates any sudoku doesn't show it, as its readers never saw the word Preview |
-| The SE rating and HoDoKu's in the card | The owner's, 24 December | Small, under ours | Players who know another scale can compare. Astra's handoff asked that the SE rating be a separate comparison, worked out only when needed. That is how it is built: no number is worked out from another, and nothing of it is loaded while HoDoKu is chosen |
+| The SE rating and HoDoKu's in the card | The owner's, 24 December | Small, under ours | Players who know another scale can compare. Astra's handoff asked that the SE rating be a separate comparison, worked out only when needed. That is how it is built: no number is worked out from another, and nothing of it runs while HoDoKu is chosen |
 
 ## 5. What was built
 

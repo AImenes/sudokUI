@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import ts from 'typescript';
 import { keyKind, keyRule } from '../scripts/explainerKey';
 import { SHARES, holdReplay, key, shareOf } from './explainerReplay';
 
@@ -41,10 +42,22 @@ const sources = (dir: string): string[] =>
 const FOLDER = join('src', 'explainer');
 
 describe('the rater stands apart', () => {
-  /** what a file imports, whichever way it does; the comments are left out first */
+  /** the paths a file imports, whichever way it does; of a path with `${}` in it, the part before */
   const imports = (file: string) => {
-    const code = readFileSync(file, 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*/g, '');
-    return [...code.matchAll(/\b(?:from|import|import\(|URL\()\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    const code = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+    const paths: string[] = [];
+    const walk = (node: ts.Node, inImport: boolean): void => {
+      if (inImport && (ts.isStringLiteralLike(node) || ts.isTemplateHead(node))) paths.push(node.text);
+      const isImport =
+        ts.isImportDeclaration(node) ||
+        ts.isExportDeclaration(node) ||
+        ts.isImportTypeNode(node) ||
+        ((ts.isCallExpression(node) || ts.isNewExpression(node)) &&
+          /^(import|import\.meta\.glob|URL)$/.test(node.expression.getText(code)));
+      ts.forEachChild(node, (child) => walk(child, inImport || isImport));
+    };
+    walk(code, false);
+    return paths;
   };
 
   it("uses nothing but its own files and the board tables, so a change to the engine's finders cannot change it", () => {
@@ -59,8 +72,11 @@ describe('the rater stands apart', () => {
     const worker = join('src', 'state', 'seRatingWorker.ts');
     const outside = [...sources('src'), ...sources('worker')].filter((f) => !f.startsWith(FOLDER));
     expect(outside.length).toBeGreaterThan(100);
-    for (const file of outside)
-      expect([file, imports(file).some((from) => /\bexplainer(\/|$)/.test(from))]).toEqual([file, file === worker]);
+    // parsing every file takes seconds, and one without the word cannot import it
+    const importers = outside
+      .filter((file) => readFileSync(file, 'utf8').includes('explainer'))
+      .filter((file) => imports(file).some((from) => /\bexplainer(\/|$)/.test(from)));
+    expect(importers).toEqual(existsSync(worker) ? [worker] : []);
   });
 
   // that engine may later come under other terms than the GPL, which both raters are under

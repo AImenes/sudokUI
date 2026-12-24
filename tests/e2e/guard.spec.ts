@@ -8,7 +8,7 @@
  * offers it. A friend's position nobody touched is no work of the
  * player's, so a second link keeps the daily. New, then Daily puzzle, with
  * today's daily under way goes on with it, from behind a puzzle being
- * typed in too. Type it in opened twice, then Cancel, brings back the
+ * typed in too. Type it in opened twice goes on with the digits typed, and Cancel brings back the
  * game from before the first; Share there says why there is no link yet,
  * and Restart clears the typed digits. Import of a Position link keeps its
  * entries and marks. After a crash, the error screen's Clear the board
@@ -267,7 +267,7 @@ for (const [name, use] of [
       await expect.poll(() => saved(page)).toMatchObject({ dailyKey: today, entries: 3, custom: false });
     });
 
-    test('custom entry opened twice, then Cancel, brings back the game from before the first', async ({ page }) => {
+    test('Type it in opened twice goes on with the digits typed, and Cancel brings back the game from before the first', async ({ page }) => {
       await page.goto(`/#p=${EASY}`);
       await gameOnBoard(page, EASY);
       await enter(page, phone, 3);
@@ -275,10 +275,11 @@ for (const [name, use] of [
         await press(phone, page.locator('.menu-row button', { hasText: 'New' }));
         await press(phone, page.getByRole('dialog', { name: 'New game' }).getByRole('button', { name: /^Type it in/ }));
         await expect(page.locator('.hint-panel', { hasText: 'Custom puzzle' })).toBeVisible();
-        const { x, y } = await cellPoint(page, 0);
+        const { x, y } = await cellPoint(page, k);
         if (phone) await page.touchscreen.tap(x, y);
         else await page.mouse.click(x, y);
-        await page.keyboard.press('Digit5');
+        await page.keyboard.press(`Digit${k + 5}`);
+        await expect.poll(async () => (await saved(page)).typed).toBe(k + 1);
       }
       await press(phone, page.locator('.hint-panel', { hasText: 'Custom puzzle' }).getByRole('button', { name: 'Cancel', exact: true }));
       await expect.poll(() => saved(page)).toMatchObject({ puzzle: EASY, entries: 3, custom: false });

@@ -6,8 +6,9 @@ a program by Nicolas Juillerat. We have ported its rating to TypeScript, in
 one is the short account.
 
 The owner asked for it on 24 December 2026: a player who has chosen the
-[sudokUI rating](sudokui-rating.md) can see HoDoKu's and SE beside it. A player
-who has chosen HoDoKu sees HoDoKu's only. HoDoKu stays the default.
+[sudokUI rating](sudokui-rating.md) sees SE and HoDoKu's small under it, in the
+card that a tap on the number opens. A player who has chosen HoDoKu sees
+HoDoKu's only. HoDoKu stays the default.
 
 The app says just "SE". It names no other puzzle program than HoDoKu (the
 owner's rule of 9 December 2026, held by `tests/ratePage.test.ts`). The full
@@ -68,9 +69,10 @@ On one core of a server at 2.1 GHz:
 | above 8.5 | 73 ms | 176 ms |
 
 A few monsters are far slower. Golden Nugget (11.9) took 39 to 55 seconds, and a
-phone is slower than a server. So the app must run it in a worker and with a
-time limit. When the limit is reached, the port says "at least" with the number
-it is sure of.
+phone is slower than a server. So the app runs it in a worker of its own
+(`src/state/seRatingWorker.ts`), only while the card is open, and gives it 6
+seconds. When they are up, the port says "at least" with the number it is sure
+of.
 
 ## The licence
 

@@ -52,7 +52,7 @@ const ui: Dictionary = {
   "sudokUI (preview)": "sudokUI (Vorabversion)",
   "Adds up a price for every step of a solution. The levels come from this rating.": "Zählt einen Preis für jeden Schritt einer Lösung zusammen. Die Stufen kommen von dieser Bewertung.",
   "Estimates how much work a puzzle is for a person. 500 points more means about twice the work. Twice the work is not twice the time. A preview: it has not been tested on new players yet.": "Schätzt, wie viel Arbeit ein Sudoku für einen Menschen ist. 500 Punkte mehr bedeuten etwa doppelt so viel Arbeit. Doppelt so viel Arbeit heißt nicht doppelt so lange. Eine Vorabversion: Sie ist noch nicht mit neuen Spielern getestet.",
-  "The choice changes the number beside the level, in the browser tab and when you win. Levels, records, links and pictures stay HoDoKu’s.": "Die Wahl ändert die Zahl neben der Stufe, im Browser-Tab und nach dem Lösen. Stufen, Rekorde, Links und Bilder bleiben bei HoDoKu.",
+  "The choice changes the number beside the level, in the browser tab, in Import and when you win. Levels, records, links and pictures stay HoDoKu’s.": "Die Wahl ändert die Zahl neben der Stufe, im Browser-Tab, beim Import und nach dem Lösen. Stufen, Rekorde, Links und Bilder bleiben bei HoDoKu.",
   "With sudokUI chosen, a tap on the number shows the SE rating and HoDoKu’s too.": "Ist sudokUI gewählt, zeigt ein Tippen auf die Zahl auch die SE-Bewertung und die von HoDoKu.",
   "It shows HoDoKu’s rating, so it rests while the sudokUI rating is shown": "Sie zeigt die HoDoKu-Bewertung und ruht deshalb, solange die sudokUI-Bewertung angezeigt wird",
   "Paste the puzzle itself to check its difficulty.": "Füge das Sudoku selbst ein, um die Schwierigkeit zu prüfen.",

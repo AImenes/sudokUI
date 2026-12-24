@@ -38,7 +38,7 @@ It has four limits. "Not sent" can mean out of time, skipped or stuck. The playe
 
 ## 2. The pilot, on paper
 
-Astra built a complete trial: ten people, twenty puzzles, ten printed booklets, a summary program and a private answer key. We checked it. All twenty puzzles have one solution, and all 100 printed grids match the key. Our rating, HoDoKu's and Sudoku Explainer's agree with our lab on every puzzle. We could not check pencilmark's. **It will be run in a changed form.** The table shows it. The puzzles must be new, and somebody who takes no part has to hold the key: the owner wants to be one of the ten players.
+Astra built a complete trial: ten people, twenty puzzles, ten printed booklets, a summary program and a private answer key. We checked it. All twenty puzzles have one solution, and all 100 printed grids match the key. Our rating, HoDoKu's and Sudoku Explainer's agree with our lab on every puzzle. We could not check pencilmark's. **It will be run in a changed form.** The table shows it. The puzzles must be new, and somebody who takes no part, and is not one of us, has to hold the key.
 
 | | The plan |
 |---|---|

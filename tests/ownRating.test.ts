@@ -91,9 +91,15 @@ describe('asking for a rating', () => {
     expect(state(ratings.peek(A))).toBe('answered');
   });
 
-  it('keeps answers by the version of the formula and the givens', () => {
+  it('knows a puzzle by its givens, however an open cell is written, and by the version of the formula', () => {
     expect(ratingKey('1.0', A)).toBe(`1.0:${A}`);
-    expect(ratingKey('1.0', A.replace(/\./g, '0'))).toBe(ratingKey('1.0', A));
+    expect(ratingKey('1.1', A)).not.toBe(ratingKey('1.0', A));
+    const ratings = build();
+    ratings.want(A);
+    made[0].answers(report(A));
+    ratings.want(A.replace(/\./g, '0'));
+    expect(made).toHaveLength(1);
+    expect(state(ratings.peek(A.replace(/\./g, '0')))).toBe('answered');
   });
 });
 
@@ -182,6 +188,20 @@ describe('an attempt that fails', () => {
     retryAsked(ratings, A, () => gone++);
     made[3].answers(report(A));
     expect(gone).toBe(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('a worker whose own time was up is no missing file: Try again asks for no reload', () => {
+    vi.stubGlobal('navigator', { onLine: true });
+    const ratings = build();
+    let gone = 0;
+    const late = (worker: FakeWorker) => worker.onmessage?.({ data: 'out of time' } as MessageEvent<'out of time'>);
+    ratings.want(A);
+    late(made[0]);
+    expect(ratings.peek(A)).toEqual({ state: 'failed', why: 'timeout' });
+    retryAsked(ratings, A, () => gone++);
+    late(made[1]);
+    expect([state(ratings.peek(A)), gone]).toEqual(['failed', 0]);
     vi.unstubAllGlobals();
   });
 

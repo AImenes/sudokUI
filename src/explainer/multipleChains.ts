@@ -5,13 +5,10 @@
 // Ported to TypeScript and changed for sudokUI (github.com/AImenes/sudokUI) in
 // December 2026, from SukakuExplainer 1.18.1 (commit 362854e), classes
 // Chaining, ChainingHint, BinaryChainingHint, CellChainingHint,
-// RegionChainingHint and SingleHintAccumulator: of Chaining getHints,
-// getMultipleChainsHintList, getMultipleChainsHintListForCell,
-// doBinaryChaining and doRegionChainings, and of ChainingHint equals and
-// getNestedComplexity. The notice named the Lesser General Public License
-// (LGPL). Section 3 of the LGPL 2.1 allows the GNU General Public License,
-// version 3, in its place, and this copy is under that one: see LICENSE. No
-// warranty.
+// RegionChainingHint and SingleHintAccumulator. The notice named the Lesser
+// General Public License (LGPL). Section 3 of the LGPL 2.1 allows the GNU
+// General Public License, version 3, in its place, and this copy is under that
+// one: see LICENSE. No warranty.
 //
 // Forcing chains of several strands, for the Explainer-compatible rater:
 // Nishio (7.5), cell and region forcing chains (8.0), dynamic ones with

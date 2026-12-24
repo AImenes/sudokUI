@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { FIRST_PUZZLE } from '../../src/content/firstPuzzle';
 import { gameOnBoard } from './ready';
 
-async function open(page: Page, prefs: Record<string, boolean> = {}) {
+async function open(page: Page, prefs: Record<string, boolean> = {}, puzzle: string = FIRST_PUZZLE.puzzle) {
   await page.addInitScript((settings) => {
     localStorage.setItem('sudokui-welcomed', '1');
     if (!localStorage.getItem('sudokui-settings-v1')) {
@@ -15,8 +15,8 @@ async function open(page: Page, prefs: Record<string, boolean> = {}) {
       return Reflect.apply(send, this, [data, ...args]);
     };
   }, prefs);
-  await page.goto('/#p=' + FIRST_PUZZLE.puzzle);
-  await gameOnBoard(page, FIRST_PUZZLE.puzzle);
+  await page.goto('/#p=' + puzzle);
+  await gameOnBoard(page, puzzle);
 }
 
 async function advanced(page: Page) {
@@ -154,4 +154,33 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     await page.keyboard.press('Escape');
     await advanced(page);
     expect(await over('.dev-tools')).toBeLessThanOrEqual(1);
+  });
+
+for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
+  test(`path cost’s number is in sight at 160 px, in the header and in the details, in ${lang}`, async ({ page }) => {
+    // a 320 px phone at 200%, where the longer names once pushed the number past the screen's edge
+    await page.setViewportSize({ width: 160, height: 568 });
+    await page.addInitScript((lang) => {
+      if (!localStorage.getItem('sudokui-settings-v1'))
+        localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { lang, dontCount: true, langNewsSeen: true, developerMode: true, showDevRating: true }, version: 3 }));
+    }, lang);
+    // four digits: HoDoKu rates it Hard 1018 (door 24 of the 2026 calendar)
+    await open(page, {}, '5.3.6...2......9...6...1.5.....82....18...7.....4........876...9.......54.2.5..68');
+    const dev = page.locator('.dev-button');
+    await expect(dev).toContainText('998');
+    const box = (await dev.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(160);
+    await dev.click();
+    await expect(page.locator('.dev-dialog dd')).toHaveCount(4);
+    await expect(page.locator('.dev-comparison strong')).toHaveText(['1018', '998']);
+    // each figure on one line, never a digit under a digit
+    const lines = await page.locator('.dev-comparison strong').evaluateAll((all) =>
+      all.map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      })
+    );
+    expect(lines).toEqual([1, 1]);
   });

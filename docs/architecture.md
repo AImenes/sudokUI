@@ -104,7 +104,7 @@ Our own rating of a puzzle, for how much work it is for a person: a folder
 that imports nothing from the rest of the app, defined in
 [sudokui-rating-definition.md](sudokui-rating-definition.md) and checked
 against tests/fixtures/sudokui-rating-1.0.json. It never decides a level.
-The app reaches it through one file, [ownRating.ts](../src/state/ownRating.ts),
+The app asks for it through one file, [ownRating.ts](../src/state/ownRating.ts),
 and the SE rating beside it in the card ([se-rating.md](se-rating.md))
 through [seRating.ts](../src/state/seRating.ts). Both ask in the same way
 ([ratingRequests.ts](../src/state/ratingRequests.ts)): one short-lived worker
@@ -113,7 +113,8 @@ it any more, or after 20 seconds. Answers are kept for the visit under the
 formula's version and the givens, so a late one can never be shown for
 another puzzle. An attempt that failed is not an answer and is not kept.
 The setting that chooses it, `ratingShown`, changes the number in the
-header, the tab's title, the win line and Import, and nothing else:
+header, the tab's title, the win line and Import, and what the rating card
+shows, and nothing else:
 tests/ownRatingShown.test.ts lists the files that may know of it.
 
 ## State (`src/state/`) — zustand stores
@@ -935,9 +936,10 @@ none of the player's work.
   and sent as the daily's, under its own number (`countedOf`,
   src/state/gameStore.ts), and only when the player taps Send, on its day
   and up to a week late (`doorCounts`), never from 1 January.
-- **Custom entry.** Opened again over a puzzle being typed in (New, then
-  Custom, or a scan from New), the backup stays the game the first entry
-  was opened over, so Cancel always brings that back. The backup keeps
+- **Custom entry.** Type it in, chosen again while digits are being typed,
+  goes on with them. A photo read over them takes their place, and Undo
+  brings them back. The backup stays the game the first entry was opened
+  over, so Cancel always brings that back. The backup keeps
   that game's solve (a solved game put back in play by Undo or a Steps
   jump) and its practice target, so wherever it comes back from (Cancel,
   a link asking for it, the slot, the error screen) it is still the same

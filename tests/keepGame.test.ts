@@ -652,7 +652,49 @@ describe('a puzzle being typed in', () => {
   });
 });
 
+describe('a puzzle being typed in', () => {
+  it('a photo read over digits already typed takes their place, and Undo brings them back', () => {
+    game(EASY, 196, 'Easy', 6, 90);
+    g().startCustomEntry();
+    typeIn(24, HARD);
+    const typed = g().cells.map((c) => c.value);
+    g().loadScan([5, ...Array<number>(80).fill(0)], [], '');
+    expect(g().cells.filter((c) => c.value)).toHaveLength(1);
+    g().undo();
+    expect(g()).toMatchObject({ custom: true, customBackup: { info: { puzzle: EASY } } });
+    expect(g().cells.map((c) => c.value)).toEqual(typed);
+    // and a board opened over a game starts with nothing to undo
+    g().cancelCustomEntry();
+    g().startCustomEntry();
+    expect(g().history).toEqual([]);
+  });
+});
+
 describe('from outside', () => {
+  it('a challenge link that starts the daily over still says which game the slot let go', async () => {
+    const cases = [
+      // the Hard game played longer stays, the typed digits go
+      { hard: [12, 20 * 60], won: false, told: 'the puzzle you were typing in is gone, your Hard game is kept' },
+      { hard: [12, 20 * 60], won: true, told: 'the puzzle you were typing in is gone, your Hard game is kept' },
+      // one hardly begun goes, and the typed digits stay
+      { hard: [4, 45], won: false, told: 'your Hard game is gone, the puzzle you were typing in is kept' }
+    ] as const;
+    for (const { hard, won, told } of cases)
+      for (const vs of ['', '?vs=300']) {
+        useGame.setState({ info: null, setAside: null, custom: false, customBackup: null, won: false });
+        game(HARD, 1348, 'Hard', hard[0], hard[1]);
+        await playDaily();
+        expect(g()).toMatchObject({ info: { dailyKey: TODAY }, setAside: { info: { puzzle: HARD } } });
+        if (won) enter(81);
+        expect(g().won).toBe(won);
+        g().startCustomEntry();
+        typeIn(20, S2.puzzle);
+        await open(`https://sudokui.app/daily/${TODAY}${vs}`, 'tab');
+        expect(g(), told + vs).toMatchObject({ custom: false, info: { dailyKey: TODAY } });
+        expect(g().letGo, told + vs).toBe(`Only one game in progress is kept at a time: ${told}`);
+      }
+  });
+
   it('a link, Import and a Learn page’s Practice link ask nothing: the game played longer stays', async () => {
     for (const from of ['boot', 'tab', 'import'] as const) {
       useGame.setState({ info: null, setAside: null });

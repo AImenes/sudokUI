@@ -22,7 +22,8 @@ describe('the SE rating for the card', () => {
 
   it('stops when its time is up, with what it has found so far as a lower bound', () => {
     const began = Date.now();
-    const found = seRating(NUGGET, 400)!;
+    const found = seRating(NUGGET, 400);
+    if (!found || found === 'out of time') throw new Error('no lower bound');
     expect(found.atLeast).toBe(true);
     expect(found.rating).toBeGreaterThan(1);
     expect(found.rating).toBeLessThanOrEqual(11.9);
@@ -31,7 +32,7 @@ describe('the SE rating for the card', () => {
   });
 
   it('time that ran out before anything was known is a failed attempt, not a rating', () => {
-    expect(() => seRating(NUGGET, 0)).toThrow('out of time');
+    expect(seRating(NUGGET, 0)).toBe('out of time');
   });
 
   it('a grid without one solution, or without an open cell, has no number', () => {

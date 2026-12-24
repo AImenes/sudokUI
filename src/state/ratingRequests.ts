@@ -21,12 +21,15 @@ export type Rating<Answer> =
 /** the givens of a puzzle: 81 characters, a dot for an open cell */
 export type RatingRequest = string;
 
+/** what a worker says when its own time was up before it had anything to tell */
+export type OutOfTime = 'out of time';
+
 /** how many answers are kept; the one asked for longest ago goes first */
 export const RATINGS_KEPT = 64;
 
 /** the part of a Worker this uses, so the tests can stand in for it */
 export interface RatingWorker<Answer> {
-  onmessage: ((event: MessageEvent<Answer>) => void) | null;
+  onmessage: ((event: MessageEvent<Answer | OutOfTime>) => void) | null;
   onerror: ((event: ErrorEvent) => void) | null;
   onmessageerror: ((event: MessageEvent) => void) | null;
   postMessage: (request: RatingRequest) => void;
@@ -80,7 +83,7 @@ export function ratingRequests<Answer>(makeWorker: () => RatingWorker<Answer>, v
     settle(key, WAITING);
     try {
       worker = makeWorker();
-      worker.onmessage = ({ data }) => finish({ state: 'answered', report: data });
+      worker.onmessage = ({ data }) => finish(data === 'out of time' ? { state: 'failed', why: 'timeout' } : { state: 'answered', report: data as Answer });
       worker.onerror = worker.onmessageerror = () => finish({ state: 'failed', why: 'error' });
       worker.postMessage(key.slice(version.length + 1));
     } catch {

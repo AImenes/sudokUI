@@ -638,7 +638,7 @@ name over a line of words, 115 to 150 px high on a phone (133 px at
 
 | Tile | What it does |
 | --- | --- |
-| Type it in | What "Custom" was: an empty board to type the digits on, checked for exactly one solution and rated before play |
+| Type it in | What "Custom" was: an empty board to type the digits on, checked for exactly one solution and rated before play. A puzzle being typed in already goes on where it was |
 | Paste | Opens the Import dialog and reads the clipboard into its box on that press ([import.md](import.md)): a puzzle string, a pencil-mark grid or a link |
 | Photo or file | The scan, from a file: the tile is the file box's button |
 | Camera | The scan, from the camera: its picture opens under the tiles, with Snap and Cancel |

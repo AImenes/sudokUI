@@ -17,6 +17,7 @@ rateExplainer('53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28...
   Explainer reads it: by position, anything but 1 to 9 an empty cell, what
   follows the 81st left out.
 - `null` means fewer than 81 cells, or not exactly one solution.
+- A grid that is full already has no step, and `er` is 0.
 - `limit` and `budgetMs` stop early. `atLeast` is then true and `er` a lower
   bound. The budget covers the check for one solution; when it runs out there,
   the answer is `er` 1.0 with no steps, and the puzzle may turn out invalid.
@@ -93,8 +94,9 @@ npx vitest run tests/explainer
 
 Sudoku Explainer is Copyright (C) 2006-2009 Nicolas Juillerat. `serate`, the
 command line that prints ER, EP and ED, is by gsf. SukakuExplainer is by the
-contributors its README names (dobrichev, 1to9only, SudokuMonster, sudokuwiki).
-Its licence file is the GNU Lesser General Public License, version 2.1.
+contributors its README names (dobrichev, 1to9only, SudokuMonster, sudokuwiki)
+and lkSudoku, whom its source credits. Its licence file is the GNU Lesser
+General Public License, version 2.1.
 
 Section 3 of that licence allows a copy to be put under the ordinary GNU General
 Public License instead, version 2 or a newer one. This port is under version 3,

@@ -5,11 +5,10 @@
 // Ported to TypeScript and changed for sudokUI (github.com/AImenes/sudokUI) in
 // December 2026, from SukakuExplainer 1.18.1 (commit 362854e), classes
 // Chaining, ChainingHint, CycleHint, ForcingChainHint and
-// SingleHintAccumulator: of Chaining getHints, getLoopHintList,
-// doUnaryChaining, doCycles and doForcingChains, and of ChainingHint equals.
-// The notice named the Lesser General Public License (LGPL). Section 3 of the
-// LGPL 2.1 allows the GNU General Public License, version 3, in its place, and
-// this copy is under that one: see LICENSE. No warranty.
+// SingleHintAccumulator. The notice named the Lesser General Public License
+// (LGPL). Section 3 of the LGPL 2.1 allows the GNU General Public License,
+// version 3, in its place, and this copy is under that one: see LICENSE. No
+// warranty.
 //
 // Bidirectional cycles and forcing chains of a single strand, for the
 // Explainer-compatible rater: ratings 6.5 to 7.x. Frozen: the module is meant

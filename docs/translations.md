@@ -163,6 +163,8 @@ emoji and button symbols.
 | rating (a puzzle's HoDoKu figure, such as 1348) | HoDoKu-vanskelighetsgrad, vanskelighetsgraden (never poengsum, which is a score: the owner, 9 December 2026) | dificultad HoDoKu, la dificultad (never puntuación or puntuar) |
 | a level and its rating in a shared line or a title: "Hard (HoDoKu 1148)", since sudokUI has a rating of its own too (24 December 2026) | Vanskelig (HoDoKu 1148) | Difícil (HoDoKu 1148) |
 | sudokUI's own rating | sudokUIs egen vanskelighetsgrad | la dificultad propia de sudokUI |
+| sudokUI rating (as a name, beside its number) | sudokUI-vanskelighetsgrad | dificultad sudokUI |
+| SE rating | SE-vanskelighetsgrad | dificultad SE |
 | preview (of sudokUI's own rating) | forhåndsversjon | versión preliminar |
 | path cost (the developer figure, never called a rating) | stikostnad | coste de la ruta |
 | score (a technique's or a step's) | poeng | puntos, puntuación |
@@ -313,6 +315,8 @@ reads as a complaint, not a level).
 | rating (a puzzle's HoDoKu figure, such as 1348) | HoDoKu-Bewertung, die Bewertung (never Schwierigkeitsgrad or Stufe beside the figure) | difficulté HoDoKu, la difficulté (never note alone: a note is a pencil mark) |
 | a level and its rating in a shared line or a title: "Hard (HoDoKu 1148)", since sudokUI has a rating of its own too (24 December 2026) | Schwer (HoDoKu 1148) | Difficile (HoDoKu 1148) |
 | sudokUI's own rating | die eigene Bewertung von sudokUI | la difficulté propre à sudokUI |
+| sudokUI rating (as a name, beside its number) | sudokUI-Bewertung | difficulté sudokUI |
+| SE rating | SE-Bewertung | difficulté SE |
 | preview (of sudokUI's own rating) | Vorabversion | version préliminaire |
 | path cost (the developer figure, never called a rating) | Wegkosten | coût du chemin |
 | score (a technique's or a step's) | Punkte | points |

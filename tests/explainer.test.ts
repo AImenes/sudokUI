@@ -6,7 +6,7 @@
  * sudokUI's own generator (hodoku-batch-2026-12-18-10k.txt). The larger key is
  * in explainerReplay.ts.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { keyRule, readKeyFile } from '../scripts/explainerKey';
 import { parseGrid } from '../src/engine/board';
 import { countSolutions as engineCount } from '../src/engine/bruteForce';
@@ -56,6 +56,22 @@ describe('the limit and the time budget', () => {
     const ours = rateExplainer(key[0].puzzle, { budgetMs: 0 })!;
     expect(ours.atLeast).toBe(true);
     expect(ours.er).toBeLessThanOrEqual(Number(key[0].er));
+  });
+
+  it('the time a phone was away is not taken from the budget, and work is', () => {
+    const now = vi.spyOn(performance, 'now');
+    try {
+      now.mockReturnValue(0);
+      const clock = new Clock(6000);
+      for (const at of [1500, 3000, 3_600_000, 3_601_500]) {
+        now.mockReturnValue(at);
+        expect(() => clock.checkNow()).not.toThrow();
+      }
+      now.mockReturnValue(3_603_100);
+      expect(() => clock.checkNow()).toThrow(OutOfTime);
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it('a budget covers the check for one solution too', () => {
@@ -128,6 +144,11 @@ describe("a puzzle's text", () => {
     expect(rateExplainer(rows.join('\r\n').replaceAll('.', '*'))).toEqual(rated);
     const drawn = rows.map((r) => `|${r.slice(0, 3)}|${r.slice(3, 6)}|${r.slice(6)}|`);
     expect(rateExplainer(drawn.join('\n+---+---+---+\n'))).toEqual(rated);
+  });
+
+  it('a full grid: nothing to rate', () => {
+    const full = '534678912672195348198342567859761423426853791713924856961537284287419635345286179';
+    expect(rateExplainer(full)).toEqual({ er: 0, ep: 0, ed: 0, steps: [], atLeast: false });
   });
 
   it('not a puzzle with one solution: no rating', () => {

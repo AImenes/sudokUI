@@ -138,6 +138,25 @@ test.describe('the advent calendar', () => {
     await expect.poll(() => path(page)).toBe('/advent/2026/24');
   });
 
+  test('with the difficulty hidden a door tells its level once it is solved, on its face and in its name', async ({ page }) => {
+    await page.addInitScript((no) => {
+      if (localStorage.getItem('sudokui-settings-v1')) return;
+      localStorage.setItem('sudokui-settings-v1', JSON.stringify({ state: { hideRating: true, dontCount: true, langNewsSeen: true }, version: 3 }));
+      localStorage.setItem('sudokui-daily-v1', JSON.stringify({ state: { tokens: {}, submitted: {}, pending: {}, summaries: {}, played: { [no]: { date: '2026-12-03', level: 'Easy', score: 176, seconds: 300, assisted: false } } }, version: 2 }));
+    }, String(adventNo(2026, 3)));
+    // door 24 is on the board, unsolved
+    await open(page, '2026-12-24', '/advent/2026/24');
+    await opened(page, door(24).puzzle);
+    await page.locator('.topbar .hidden-rating').click();
+    await page.locator('.new-dialog .today-card.advent').click();
+    const calendar = page.locator('.advent-dialog');
+    // the one solved says it, which also says that the doors have loaded
+    await expect(calendar.locator('.advent-rating')).toHaveText([`${door(3).level}HoDoKu ${door(3).score}`]);
+    await expect(calendar.getByRole('button', { name: `Door 3, 3 December, ${door(3).level} (HoDoKu ${door(3).score}), solved` })).toBeVisible();
+    await expect(calendar.getByRole('button', { name: 'Door 24, 24 December, in progress', exact: true })).toBeVisible();
+    expect(await calendar.locator('.advent-door:not(.solved)').evaluateAll((all) => all.filter((el) => /HoDoKu|Easy|Medium|Hard/.test(el.outerHTML)).length)).toBe(0);
+  });
+
   test('on 1 December door 1 is open and door 2 locked; door 1 opens on the board at its own address', async ({ page }) => {
     await open(page, '2026-12-01', `/#p=${EASY}`);
     const dialog = await newDialog(page);

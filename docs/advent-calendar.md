@@ -179,9 +179,11 @@ Worker still refuses a time for a door whose day has not come anywhere
   November to 31 December, every door locked in November. The 24 doors: an open one with its day and its band and
   rating, marked ✓ when it was solved on this device and "in progress" when
   it is on the board or in the slot; a locked one with its day and a lock.
-  Each door's level and score sit on a line each, on every door alike, and
-  every row is as tall as the tallest, so the doors line up. A locked door
-  is `aria-disabled`, not `disabled`: Tab reaches every door in its order
+  Each door's level, HoDoKu's name and its number sit on a line each, on
+  every door alike, and every row is as tall as the tallest, so the doors
+  line up. With "Hide difficulty while playing" on, a door shows its level
+  and number only once it is solved, to the eye and to a screen reader. A
+  locked door is `aria-disabled`, not `disabled`: Tab reaches every door in its order
   and a screen reader reads when it opens; pressing it does nothing.
   Today's door wears the daily's ring. A December whose doors this build
   does not have (`advent.json` holds only earlier years) says "The doors of

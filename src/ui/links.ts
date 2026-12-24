@@ -62,7 +62,10 @@ function challengeCurrent(vs: number) {
   // whether that said the daily keeps its help is asked before it)
   const said = saidHelp();
   if (useGame.getState().won || untouched()) {
+    // (nor is a game the one slot just let go forgotten with it)
+    const { letGo } = useGame.getState();
     useGame.getState().restart();
+    if (letGo) useGame.setState({ letGo });
     fromLink();
   }
   challenge(vs, said);

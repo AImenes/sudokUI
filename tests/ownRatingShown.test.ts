@@ -331,6 +331,10 @@ describe('a number to look at, and nothing else', () => {
     expect(having(/from '[^']*sudokuiRating/)).toEqual(['src/state/ownRating.ts', 'src/state/ownRatingWorker.ts', 'src/ui/OwnRating.tsx', 'src/ui/ownRatingText.ts']);
     expect(having(/\buseOwnRating\b/)).toEqual(['src/state/ownRating.ts', 'src/ui/App.tsx', 'src/ui/Dialogs.tsx', 'src/ui/OwnRating.tsx', 'src/ui/buttonHelp.tsx']);
     expect(having(/from '[^']*\/seRating(Worker)?'|\buseSeRating\b/)).toEqual(['src/state/seRating.ts', 'src/ui/OwnRating.tsx']);
+    // the page takes types alone from the files the workers run, or it would carry both engines itself
+    for (const f of files)
+      for (const [line] of readFileSync(f, 'utf8').matchAll(/^.*from '[^']*(?:own|se)RatingWorker'.*$/gm)) expect(line, f).toMatch(/^import type \{[^}]*\} from /);
+    expect(having(/import type \{[^}]*\} from '\.\/(own|se)RatingWorker'/)).toEqual(['src/state/ownRating.ts', 'src/state/seRating.ts']);
     for (const f of readdirSync('worker')) if (/\.ts$/.test(f)) expect(readFileSync(`worker/${f}`, 'utf8'), f).not.toMatch(/sudokuiRating|ownRating|seRating|explainer/);
   });
 });

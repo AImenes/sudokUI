@@ -132,7 +132,7 @@ continued that work.
 Thank you to **Nicolas Juillerat** for Sudoku Explainer and its difficulty rating,
 to gsf for `serate`, which prints that rating, and to the contributors of
 [SukakuExplainer](https://github.com/SudokuMonster/SukakuExplainer), who carried
-both on: dobrichev, 1to9only, SudokuMonster and sudokuwiki. Our
+both on, among them dobrichev, 1to9only, SudokuMonster, sudokuwiki and lkSudoku. Our
 [port of the rating](docs/se-rating.md) is made from their source, LGPL 2.1, and is
 under GPL-3.0 here, as the LGPL allows.
 

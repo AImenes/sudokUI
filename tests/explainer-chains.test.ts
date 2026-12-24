@@ -19,8 +19,9 @@
  * file lie on the paths of well-known puzzles (AI Escargot, Arto Inkala's of
  * 2010 and 2012, David Filmer's "Unsolveable" no. 28, Fata Morgana and Easter
  * Monster, some with a clue added) and, the last ones, of a generated one.
- * Those of the third are made up from puzzles of the full key and variants of
- * the well-known ones, turned and relabelled, some with more candidates gone.
+ * Those of the third are made from twelve positions of puzzles by sudokUI's
+ * own generator, turned, reordered and relabelled, some with more candidates
+ * gone.
  *
  * The full key is measured by scripts/explainer-compare.ts.
  */

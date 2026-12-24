@@ -3,8 +3,8 @@
  * HoDoKu's number until it is chosen, then ours in the top bar, the tab, the
  * rating card, with the SE rating and HoDoKu's beside it, and on the win
  * screen, and nothing else changed by it: the level, the address, the saved
- * game and the order of the S puzzles stay as they were. Nothing is loaded
- * for a player who has not asked, and nothing is told while the difficulty
+ * game and the order of the S puzzles stay as they were. No worker is
+ * started for a player who has not asked, and nothing is told while the difficulty
  * is hidden.
  */
 import { test, expect, Page } from '@playwright/test';
@@ -168,9 +168,13 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
   await expect(page.locator('.info-dialog')).toContainText('its sudokUI rating, a preview');
   await page.keyboard.press('Escape');
   await page.locator('.menu-row button').filter({ hasText: 'Learn' }).click();
-  await page.getByRole('dialog').getByRole('tab').last().click();
+  // (the page itself has to stand before what is not on it says anything)
+  await page.locator('.hub-tabs button').last().click();
+  await page.locator('.learn-tabs [role=tab]').last().click();
+  await expect(page.locator('.learn-panel .band-table')).toBeVisible();
   await expect(page.locator('.current-rating')).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(started).toEqual([]);
 
   const solution = gridToString(solve(parseGrid(EASY)!)!);
@@ -190,6 +194,8 @@ test('hidden, nothing on the page tells it, and nothing is worked out; solved, t
 test('from 3,000 up the figure waits in the card until it is asked for, and is not told of the next puzzle', async ({ page }) => {
   // (Arto Inkala's of 2010: above 3,000, and HoDoKu rates it in about a second)
   const HARDEST = '..53.....8......2..7..1.5..4....53...1..7...6..32...8..6.5....9..4....3......97..';
+  // (another above 3,000: AI Escargot)
+  const OTHER = '1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3..';
   await open(page, HARDEST, { ratingShown: 'sudokui' });
   await expect(number(page)).toHaveText('3,000+');
   await expect(page).toHaveTitle('sudokUI | 3,000+');
@@ -205,6 +211,17 @@ test('from 3,000 up the figure waits in the card until it is asked for, and is n
   await page.keyboard.press('Escape');
   await button(page).click();
   await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3,000+');
+  // nor of another puzzle that comes on the board with its card open
+  await card.getByRole('button', { name: 'Show the experimental score' }).click();
+  await expect(card.locator('.own-rating-work div')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  await page.evaluate((puzzle) => (location.hash = `p=${puzzle}`), OTHER);
+  // (HoDoKu's rater is a second or two over it, more on a busy machine)
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sudokui-game-v1')!).state.info?.puzzle), { timeout: 20_000 }).toBe(OTHER);
+  await gameOnBoard(page, OTHER);
+  await button(page).click();
+  await expect(card.locator('.own-rating-value')).toHaveText('sudokUI 3,000+');
+  await expect(card.locator('.own-rating-work')).toHaveCount(0);
 });
 
 test('a long level name gives way to the number on every phone, and no digit of it is cut off', async ({ page }) => {

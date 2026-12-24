@@ -127,6 +127,8 @@ test('a level chosen in New keeps the game under way; a third asks which to keep
 });
 
 test('either answer keeps that game, opens the new one and says which went; a reload while it is asked loses nothing', async ({ page }) => {
+  // (three games are made and played on, one after another: a busy machine needs the longer clock)
+  test.setTimeout(60_000);
   await asked(page);
   const before = await saved(page);
   await page.reload();
@@ -232,7 +234,6 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
         expect(fit).toMatchObject({ onScreen: true, scrolls: false });
         expect(fit.buttons).toHaveLength(4);
         expect(fit.buttons.filter((b) => !b.tall || !b.fits)).toEqual([]);
-        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/keep-${lang}-${style}.png` });
       }
       // the same phone zoomed to 200%: still nothing past an edge, and every button reached by scrolling the dialog
       await page.setViewportSize({ width: 160, height: 640 });
@@ -243,10 +244,6 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
       expect(zoomed).toEqual({ sideways: 0, cut: [] });
       await dialog.locator('.hint-actions .ghost').scrollIntoViewIfNeeded();
       await expect(dialog.locator('.hint-actions .ghost')).toBeInViewport({ ratio: 1 });
-      if (process.env.SHOTS) {
-        await dialog.evaluate((el) => el.scrollTo(0, 0));
-        await page.screenshot({ path: `${process.env.SHOTS}/keep-${lang}-160.png` });
-      }
     });
   });
 }

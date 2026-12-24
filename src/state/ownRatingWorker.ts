@@ -1,6 +1,7 @@
 // The worker sudokUI's own rating is worked out in (src/sudokuiRating/). A
-// file of its own, so that it holds nothing but the engine and is loaded
-// only when somebody asks for the rating (ownRating.ts).
+// file of its own, so that it holds nothing but the engine and runs only
+// when somebody asks for the rating (ownRating.ts). (The app's offline copy
+// holds the file, so a rating can be chosen without a connection.)
 import { report, type Report } from '../sudokuiRating';
 import type { RatingRequest } from './ratingRequests';
 

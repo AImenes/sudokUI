@@ -591,3 +591,14 @@
 /* no figure to show: its line ends the box, whose own padding is room enough under it */
 .dev-none { margin-top: 14px; padding-bottom: 0; grid-column: 1 / -1; }
 .dev-dialog p { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 10px 0 0; }
+/* a 320 px phone at 200%: the bar runs past the screen's edge there, so the
+   button keeps to the part in sight, its number with it; and in the details
+   the two figures stand one under the other, since half the box is too
+   narrow for four digits, and a little smaller, so that five fit in a wide
+   font */
+@media (max-width: 279px) {
+  .topbar .dev-button { justify-self: start; max-width: calc(100vw - 20px); }
+  .dev-comparison { grid-template-columns: minmax(0, 1fr); padding-inline: 6px; }
+  .dev-comparison strong { font-size: 22px; }
+  .dev-comparison > div:nth-child(2) { border-left: 0; border-top: 1px solid var(--edge, #80809052); margin-top: 12px; padding-top: 12px; }
+}

@@ -327,19 +327,20 @@ test.describe('one page plays at a time', () => {
     await shown(a, false);
     const b = await context.newPage();
     await open(b, `/p/${HARD}/`);
-    await enter(b, 2);
+    // five digits are real work, two are not (gameStore.ts, realWork): this one stays, whichever was played a second longer
+    await enter(b, 5);
     await b.evaluate(() => (location.hash = 'daily'));
     await expect.poll(async () => (await saved(b)).dailyKey).toBe(today);
     await enter(b, 2);
     const then = await saved(b);
-    expect(then).toMatchObject({ dailyKey: today, aside: { puzzle: HARD, entries: 2 } });
+    expect(then).toMatchObject({ dailyKey: today, aside: { puzzle: HARD, entries: 5 } });
     // a, the view, no longer names its old game
     expect(new URL(a.url()).pathname).toBe('/');
     await shown(b, false);
     await a.reload();
     await expect(a.locator('svg.board')).toBeVisible();
     await a.waitForTimeout(800);
-    expect(await saved(a)).toMatchObject({ dailyKey: today, entries: 2, aside: { puzzle: HARD, entries: 2 } });
+    expect(await saved(a)).toMatchObject({ dailyKey: today, entries: 2, aside: { puzzle: HARD, entries: 5 } });
     await expect(a.locator('.toast', { hasText: 'is gone' })).toHaveCount(0);
   });
 

@@ -27,6 +27,7 @@ Settings, Playing, has one choice, **Rating**: *HoDoKu* (the default) or *sudokU
 | Links, share texts, pictures, and what the app sends. They keep HoDoKu's number. HoDoKu's name now stands beside it under a shared picture, on the Advent doors and in the line you share for a daily or a door |
 | Saved games, and the public page that rates any sudoku. That page shows only HoDoKu's rating until ours has passed its test |
 | Which steps Hints and Steps show |
+| Notices, and the question which game to keep. Where they have to tell two games of one level apart, they do it by HoDoKu's number, under its name |
 
 **Why the names stay.** If they followed our number, 99 of the 250 S puzzles and 239 of the 451 dailies would get another name, and sorting S by our number would move 242 of its 250 puzzles. A preference must not rearrange what someone has already played.
 
@@ -41,7 +42,7 @@ So the header can say "1,730 · Hard", and the two say different things: the lev
 | Extreme | 1,940 | 2,280 | 2,640 |
 
 - The small gauge in the header belongs to HoDoKu's score, so it is hidden while our number is shown.
-- "Hide difficulty while playing" hides every rating and the level, and none of ours is even worked out. Once the puzzle is solved, the number and the card are there.
+- "Hide difficulty while playing" hides every rating and the level, and none of ours is even worked out. Once the puzzle is solved, the number and the card are there. The doors of the Advent calendar keep theirs to themselves too, until each is solved.
 - "Aim for a rating" works on HoDoKu's scale whatever you choose. While our number is shown, it says so.
 - Developer mode used to show an older sudokUI figure and subtract HoDoKu's score from it. That figure is a sum of step prices, not this rating. It is now called "path cost", and the subtraction is gone.
 
@@ -63,8 +64,8 @@ Every estimate has this line under it: "Experimental score. Few puzzles this har
 sudokUI 1,730                    Preview
 
 Placing digits                      40%
-Locked candidates and pairs         11%
-Harder steps                        49%
+Locked candidates and pairs          6%
+Harder steps                        54%
 
 About the sudokUI rating
 ----------------------------------------
@@ -120,7 +121,7 @@ Best five without help     2,156
 3,000   2,400   2,030   1,720   1,630
 
 Best five with help        1,990      estimated credit
-2,240*  2,230*  1,880*  1,800   1,800*
+2,240*  2,230*  1,880   1,800*  1,800
 * a hint was used
 ```
 
@@ -192,7 +193,7 @@ More help never raises the credit, and the order of the help doesn't matter.
 |---|---|
 | Finished, however slowly, over several evenings if you like | Counts |
 | Left, and finished another day | Counts then. Leaving never costs anything |
-| Opened from a link that holds only the puzzle | Counts, once the app notes where a puzzle came from. It doesn't today |
+| Opened from a link that holds only the puzzle | Counts. A shared link is marked as one today, a bare address with only the givens isn't yet |
 | Opened with digits or marks already on the board | Doesn't count |
 | Typed, pasted or scanned puzzle | Doesn't count for now. The app can't see what you did on paper |
 | Practice, or less than 0.4 seconds per empty cell | Doesn't count |
@@ -306,16 +307,16 @@ The lists are saved in the history file (section 5), with one block for each dev
 | Today | Needed |
 |---|---|
 | Restart clears the help of any puzzle that isn't a daily or a door | The help stays, and so does the mark that the solution was shown |
-| Nothing says where a puzzle came from: New game, a link, typed, pasted or scanned | A note on the game, kept through Restart |
+| A shared link, a position, a practice, a daily and a door are marked. New game, typed, pasted and scanned can't be told apart | A note on every game, kept through Restart |
 | Check explains why a digit is wrong, and sometimes that explanation gives the right one | Asking before the right digit is shown |
 | Scan lists the names of many steps at once, and gives a whole step to a mouse that rests on a row and to a screen reader, but not to a finger | The same act shows the same thing, and costs the same, for everyone |
 | "Everything in this box counts as help" | What each thing in the box costs |
 
 ## 4. New game keeps the puzzle you are in
 
-**In the app.** New game, Surprise me, the S puzzles, Aim for a rating, Practice and the examples in Learn used to throw the current game away without a word. The app already had one place for a game set aside, for links, imports and the daily. Now every way to start a game uses it.
+**In the app.** New game, Surprise me, the S puzzles, Aim for a rating, Practice and the examples in Learn used to throw the current game away without a word. The app already had one place for a game set aside, for links, imports and the daily. Now every game chosen in the app uses it, except that one practice still replaces another.
 
-If a game already waits there, and both hold real work, the app asks which one to keep. Real work is a minute on the clock or five digits of your own. An untouched game is never asked about. The old rule kept the game with the most filled cells, so one tap on "Fill once" could push out a 45 minute game. The details are in [new-game.md](new-game.md).
+If a game already waits there, and both hold real work, the app asks which one to keep. Real work is a minute on the clock or five digits of your own. An untouched game is never asked about. A link from outside, Import and a Learn page's Practice link never ask. They keep the game that holds real work, or of two alike the one played longer, and say which one went. The old rule kept the game with the most filled cells, so one tap on "Fill once" could push out a 45 minute game. The details are in [new-game.md](new-game.md).
 
 ## 5. A copy of your history
 
@@ -366,7 +367,7 @@ When online, the app reports by default that a game was started and finished, wi
 
 - The server can't see this setting, so it still counts a visit when a shared link, a daily's link, the home page or the calendar's page is opened from outside sudokui.app.
 - A daily time still goes if you tap Send, or if you turned on automatic sending.
-- Turning the counts on again in the middle of a game reports that game as started. The privacy page says the first two today. We didn't find the third there, and it should be added.
+- Turning the counts on again in the middle of a game reports that game as started. The privacy page says all three.
 
 The rating sends nothing new. A study that promises to send nothing must run on paper, or in a build of its own.
 
