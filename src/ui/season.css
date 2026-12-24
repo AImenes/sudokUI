@@ -96,8 +96,10 @@
   scroll-padding-block: calc(36px + 2 * var(--calendar-pad)) 12px;
 }
 /* A notice from the board fades behind the calendar. Keep the exit
-   available even when the last week is several screens down. */
-.modal-backdrop:has(> .advent-dialog) { z-index: 61; }
+   available even when the last week is several screens down. The question
+   which game to keep comes up over the calendar too, when a door is
+   chosen there: as high, and later in the page, it stands on top. */
+.modal-backdrop:has(> .advent-dialog, > .keep-dialog) { z-index: 61; }
 .advent-dialog .modal-head {
   position: sticky;
   top: 0;

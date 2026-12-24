@@ -20,6 +20,7 @@ import { field, level as chip } from './aimMenu';
 import { gameOnBoard } from './ready';
 
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
+const OTHER = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
 type Lang = 'en' | 'nb' | 'es' | 'de' | 'fr';
 const TITLE: Record<Lang, string> = {
   en: 'Which game do you want to keep?',
@@ -59,6 +60,11 @@ const menu = async (page: Page) => {
   await expect(page.locator('.new-dialog')).toBeVisible();
 };
 const level = (page: Page, name: string) => page.locator(`.new-dialog .level-row[data-level="${name}"]`);
+/** a technique's card in Learn, reached from the practice list */
+const technique = async (page: Page) => {
+  await page.locator('.menu-row button').nth(1).click();
+  await page.locator('.modal').getByRole('button', { name: /X-Wing/ }).first().click();
+};
 const question = (page: Page) => page.locator('.keep-dialog');
 /** an answer, pressed once the question has stood a moment: a press at once is the second half of a double one, and answers nothing */
 const answer = (page: Page, name: RegExp) =>
@@ -212,6 +218,49 @@ test('the second half of a double click on a level answers nothing', async ({ pa
   await expect(question(page)).toBeVisible();
   expect(await saved(page)).toEqual(before);
 });
+
+// the question comes up over the dialog the game was chosen in, whichever that is: the calendar stands higher in the page than the others (season.css)
+for (const [name, open, choose, under] of [
+  [
+    'a calendar door',
+    async (page: Page) => {
+      await menu(page);
+      await page.locator('.new-dialog').getByRole('button', { name: /^Advent calendar/ }).click();
+    },
+    (page: Page) => page.locator('.advent-dialog .advent-door').nth(6),
+    '.advent-dialog'
+  ],
+  ['a practice', (page: Page) => technique(page), (page: Page) => page.getByRole('button', { name: 'Practise this technique' }).first(), '.learn-dialog'],
+  ['a Learn example', (page: Page) => technique(page), (page: Page) => page.getByRole('button', { name: /^(Open this position on the board|Play this puzzle from the start)$/ }).first(), '.learn-dialog']
+] as const) {
+  test(`${name}: the question is in front of the dialog it was asked in, Cancel goes back there, and an answer opens the game`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-07T10:00:00'));
+    await page.addInitScript(() => localStorage.setItem('sudokui-welcomed', '1'));
+    await page.goto(`/#p=${EASY}`);
+    await gameOnBoard(page, EASY);
+    await enter(page, 6);
+    await page.evaluate((p) => (location.hash = `p=${p}`), OTHER);
+    await gameOnBoard(page, OTHER);
+    await enter(page, 5);
+    const before = await saved(page);
+    expect(before).toMatchObject({ board: { puzzle: OTHER, entries: 5 }, slot: { puzzle: EASY, entries: 6 } });
+    await open(page);
+    await choose(page).click();
+    await expect(question(page)).toBeVisible();
+    // (a click lands only on what is in front)
+    await question(page).getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(question(page)).toHaveCount(0);
+    await expect(page.locator(under)).toBeVisible();
+    await expect(choose(page)).toBeFocused();
+    expect(await saved(page)).toEqual(before);
+    await choose(page).click();
+    await answer(page, /Set aside earlier/);
+    await expect(page.locator('.modal:not(.generating)')).toHaveCount(0);
+    await expect.poll(async () => (await saved(page)).slot).toEqual(before.slot);
+    await expect.poll(async () => (await saved(page)).board?.puzzle).not.toBe(OTHER);
+    await expect(page.locator('.toast')).toContainText('your Unfair game is gone');
+  });
+}
 
 for (const lang of ['en', 'nb', 'es', 'de', 'fr'] as const) {
   test.describe(`on a phone 320 px wide, ${lang}`, () => {
