@@ -811,8 +811,10 @@ a Safari before 14.1 does not know.
   words, in five languages and with the difficulty hidden.
 - `tests/e2e/keepGame.spec.ts`: the same in the browser from the menu: the
   focus, the keys, Escape, Cancel and the ✕ back to the menu, the clock
-  standing still, the reload, both answers and their toast; 320 px in five
-  languages and both button styles, nothing cut off or out of sight.
+  standing still, the reload, both answers and their toast; the question
+  in front of whatever it was asked in, the calendar and Learn among them;
+  a double press doing nothing wherever it lands; 320 px in five languages
+  and both button styles, nothing cut off or out of sight.
 - `tests/ratingSpread.test.ts`: the measured file; the percentile
   stretches; what a minute's search reaches (the answers off the
   histogram, the chance, on made-up spreads and the measured one); the

@@ -34,7 +34,7 @@ export interface AimSearchState {
 export interface AimSearch {
   /** the player stops it: the closest stays on offer */
   stop: () => void;
-  /** it ends without a word: the dialog closed, or the closest is being played */
+  /** it ends without a word: the dialog closed, or another aim was set (the closest played stops it: AimFind.tsx) */
   cancel: () => void;
 }
 
