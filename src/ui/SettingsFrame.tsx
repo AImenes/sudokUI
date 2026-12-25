@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { LANGS, useT } from '../content/i18n';
 import { useSettings } from '../state/settings';
-import { headingWords } from './headingWords';
+import { openYou } from '../state/you';
+import { headingWords, nameIfHeadingBroken } from './headingWords';
 import { Modal } from './Dialogs';
 import { HomeScreenHelp } from './HomeScreenHelp';
 import { useMedia } from './useMedia';
@@ -17,10 +18,11 @@ const icons = {
   practice: 'M1 8 12 3 23 8 12 13ZM6 11v7q6 4 12 0v-7M22 9v7',
   data: 'M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 12l2 2 4-5',
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z',
+  you: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-7 8-7t8 7',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7'
 };
-export type Section = Exclude<keyof typeof icons, 'globe' | 'back' | 'next'>;
+export type Section = Exclude<keyof typeof icons, 'globe' | 'you' | 'back' | 'next'>;
 
 function Icon({ name }: { name: keyof typeof icons }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg>;
@@ -98,6 +100,14 @@ export function SettingsFrame({ onClose, links, children }: {
       <div className="pref-body">
         <aside className="pref-index" hidden={small && !!active}>
           <HomeScreenHelp />
+          <button type="button" className="pref-you" aria-label={nameIfHeadingBroken(`${t('You||the page with your own progress')} ${t('Progress, records and backups')}`)} onClick={() => openYou()}>
+            <Icon name="you" />
+            <span>
+              {t('You||the page with your own progress')}
+              <small>{headingWords(t('Progress, records and backups'))}</small>
+            </span>
+            <Icon name="next" />
+          </button>
           <nav className="pref-sections" aria-label={title} ref={list}>
             {items.map(({ props: { section, title: label } }) => (
               <button type="button" key={section} data-section={section} aria-current={active === section ? 'true' : undefined}

@@ -898,3 +898,11 @@ help never overrides a best. The same givens on a plain first visit or a
 full puzzle link count too. Walkthroughs, part-way starts, practice,
 Daily and Advent games do not earn collection progress. There is no
 backfill from random draws and no per-puzzle reporting to the server.
+
+A copy of the player's history from another device ([you.md](you.md))
+brings its results on these puzzles too. The grid shows the better of the
+two: a time without help beats a solve with help, and a faster time beats
+a slower one (`joinS` in `src/state/history.ts`). While **Show my
+progress** is off in You, a solved puzzle has a ✓ and nothing more. The
+times, the word Aided, the counts and the line under the grid are away.
+The numbers, Next unsolved and Random work as ever.

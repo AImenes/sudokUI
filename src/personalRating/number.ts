@@ -62,6 +62,12 @@ export function numberAfter(games: readonly Game[]): number | null {
   return numbers.length ? numbers[numbers.length - 1] : null;
 }
 
+/** which way the last finished puzzle moved the number; null when it did not, or while there was none before it */
+export function lastMove(games: readonly Game[]): 'up' | 'down' | null {
+  const [was, is] = numbersAfter(games).slice(-2);
+  return is === undefined || is === was ? null : is > was ? 'up' : 'down';
+}
+
 /** the number as it is told: "about 1850" */
 export const told = (number: number): number => Math.round(number / TOLD_TO) * TOLD_TO;
 

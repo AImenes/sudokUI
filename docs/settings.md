@@ -6,6 +6,11 @@ Appearance. On narrower screens the index opens first. Opening a section
 focuses it, and Back returns focus to the section's name in the index.
 Done closes Settings from either place. Each choice takes effect immediately.
 
+Above the sections stand two other ways on: **Install app**, and **You**,
+with the player's own progress and the copies of it. You is a page of its
+own ([you.md](you.md)). It opens over Settings, and closing it comes back
+here.
+
 | Section | What it controls |
 | --- | --- |
 | Appearance | Presets, theme, button style, board and app typefaces, logo, seasonal door theme, Nutella, celebrations |
@@ -14,23 +19,28 @@ Done closes Settings from either place. Each choice takes effect immediately.
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
 | Engine and Hints | Technique order, uniqueness and confirmation before a first assist |
 | Practice | Whether to jump to the target technique |
-| Data and Privacy | Daily time submission, anonymous play counts, excluding a device, erasing local history, advanced developer tools |
+| Data and Privacy | Daily time submission, anonymous play counts, excluding a device, the way to Back up and restore in You, erasing local history, advanced developer tools |
 
 ## Erase play history
 
 **Data and Privacy → Erase play history** asks for confirmation and focuses
 Cancel. Its question mark explains the scope. Confirming clears this
 browser’s current and saved games, technique and level records, streaks,
-S puzzle draws and personal bests, the player's own rating, Daily and
-Advent history and unsent results, including queued play counts. Settings, privacy choices and
-offline files remain. Clearing history does not retract requests already
-sent, remove server counts or change another browser’s data.
+S puzzle draws and personal bests, the player's own rating and title with
+the list of finished puzzles, everything that came in with a copy, Daily
+and Advent history and unsent results, including queued play counts.
+Settings, privacy choices and offline files remain. Clearing history does
+not retract requests already sent, remove server counts or change another
+browser’s data. A copy the player has saved is a file of their own, and
+stays.
 
 Only the tab holding the play can erase. It signals other open tabs using
 a temporary storage key, stops writes and reloads at the language home
 page. A direct puzzle link in the address bar would otherwise open that
 same board again. See `src/state/eraseHistory.ts` and
-`tests/e2e/eraseHistory.spec.ts`.
+`tests/e2e/eraseHistory.spec.ts`. An open tab with an older version of the
+app erases only what it knows. What becomes of the rest is in
+[architecture.md](architecture.md), under "One page plays at a time".
 
 ## Presets
 
@@ -78,16 +88,27 @@ sudokUI’s to the left, and the question mark beside the name says what the
 choice changes and what stays (`RatingChoice.tsx`). It changes the number in the
 header, the tab’s title, the win screen and Import. Levels, records, links,
 pictures, the S puzzles and dailies stay HoDoKu’s. With HoDoKu
-chosen, nothing of ours is shown or worked out. With sudokUI chosen, a tap on the
+chosen, no rating of ours is shown or worked out, but the finished puzzles
+are kept for the player's own rating. With sudokUI chosen, a tap on the
 number shows the SE rating and HoDoKu’s too, small under ours. The gauge belongs to
 HoDoKu’s score, so its switch rests meanwhile. The
 whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
 
-**Playing → Personal rating** keeps a rating of the player's own
-(`personalRating`). It is on by default, and it needs the sudokUI rating:
-with HoDoKu's chosen it is greyed out and nothing is kept (`keepsRating`).
-Turning it off hides the rating and adds nothing more to it. *Start over*
-under the rating deletes it, and so does Erase play history.
+**Playing → Personal rating** shows a rating of the player's own, with its
+titles (`personalRating`). It is on by default, and it needs the sudokUI
+rating: with HoDoKu's chosen it is greyed out. So it is while all progress
+is hidden, and then it says that You turns that on again. It only hides.
+The finished puzzles are kept all the same, whichever rating is chosen, so
+the number is there the day the player wants it. *Start over* on the
+rating's page in You deletes it, and so does Erase play history.
+
+**In You → What is shown** are two switches that belong to the player's
+progress and not to a section here. **Show my progress** (`showProgress`)
+hides titles, records and streaks all over the app, and stops nothing from
+being kept. **Show my title in the top bar** (`titleInBar`) is the
+shortcut to You on a wide screen. Both are on by default. What each one
+hides, and why, is in [you.md](you.md). Whether the player's number is
+shown is one function, `showsYourRating`.
 
 The board and interface use separate `font` and `appFont` preferences.
 [Local fonts](../src/ui/fonts/) work offline. Hand uses the device’s original
@@ -143,8 +164,8 @@ measures the full solve on its own, in its own worker.
 
 ## Project links
 
-**Install app** is the first item in Settings and also appears in
-**Help → Offline and install**.
+**Install app** is the first item in Settings, with **You** right under it.
+It also appears in **Help → Offline and install**.
 It starts closed. Open it for both the iPhone and iPad instructions in Safari
 and the Android instructions in Chrome. Android devices see Chrome first.
 On a computer it also explains installation from Chrome or Edge.
@@ -167,7 +188,9 @@ right. The Learn button and its keyboard shortcut still open the guides.
 ## Implementation and tests
 
 - [SettingsFrame](../src/ui/SettingsFrame.tsx) handles section navigation.
-  [SettingsInfo](../src/ui/SettingsInfo.tsx) owns the actual controls.
+  [SettingsInfo](../src/ui/SettingsInfo.tsx) owns the actual controls, but
+  for the two in [You](../src/ui/You.tsx). All of them draw a switch with
+  [Toggle](../src/ui/Toggle.tsx).
 - [Appearance](../src/ui/Appearance.tsx) defines the combinations.
   [The settings store](../src/state/settings.ts) supplies the defaults,
   migration and seasonal restoration.

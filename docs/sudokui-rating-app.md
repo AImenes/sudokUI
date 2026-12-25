@@ -1,13 +1,13 @@
 # The sudokUI rating in the app
 
-25 December 2026. The overview is [sudokui-rating.md](sudokui-rating.md).
+25 December 2026. The overview is [sudokui-rating.md](sudokui-rating.md). The place where the player meets their own rating is [You](you.md).
 
 | Section | Status |
 |---|---|
 | 1. The setting and the card, and 2. The answers | **In the app,** except what section 1 lists as not built |
 | 3. Your rating | **In the app** since 25 December 2026, except what the end of the section lists |
 | 4. New game keeps the puzzle you are in | **In the app** |
-| 5. A copy of your history | The rating's own copy is **in the app** (section 3). The rest is **not built** |
+| 5. A copy of your history | **In the app** since 25 December 2026: the whole history in one file |
 | 6. What the app sends | **In the app.** The change to dailies is made |
 | 8. An article, and all three ratings in the public checker | **Not built.** After the personal rating |
 
@@ -17,7 +17,7 @@
 
 Settings, Playing, has one choice, **Puzzle rating**: *HoDoKu* (the default) or *sudokUI*. The name says "puzzle", because the player's own rating is another thing (section 3). Ours is marked as a preview until the gate in [the testing plan](sudokui-rating-next.md), section 4, is passed. With sudokUI chosen, our number takes HoDoKu's place in the header, in the title of the browser tab and in the line you see when you win. Where the header has no room for the name, HoDoKu's number carries a hand-drawn H and ours stands plain, as the header already begins with our logo. The owner chose both on 24 December 2026. The H is drawn from scratch after the lettering of HoDoKu's logo (`src/ui/HodokuMark.tsx`). Every rating is written as one number, without a comma, dot or space, in all languages. In Import it stands under HoDoKu's.
 
-**The card** is at the top of the last tab in Learn, where a tap on the header's number leads. With HoDoKu chosen it shows HoDoKu's rating alone, as it always has, and nothing of ours is worked out. With sudokUI chosen our number leads, with what it is made of, and the same puzzle's numbers in two other systems stand small under it: the SE rating and HoDoKu's. The owner decided this on 24 December 2026: only our number while you play, and the others for reference when you tap it, for players who know those scales. HoDoKu's dial and its picture to save are in the card only when HoDoKu is chosen.
+**The card** is at the top of the last tab in Learn, where a tap on the header's number leads. With HoDoKu chosen it shows HoDoKu's rating alone, as it always has. No rating of ours is worked out then, but the puzzles you finish are kept (section 3). With sudokUI chosen our number leads, with what it is made of, and the same puzzle's numbers in two other systems stand small under it: the SE rating and HoDoKu's. The owner decided this on 24 December 2026: only our number while you play, and the others for reference when you tap it, for players who know those scales. HoDoKu's dial and its picture to save are in the card only when HoDoKu is chosen.
 
 | Never changes with the setting |
 |---|
@@ -85,7 +85,7 @@ The levels come from this rating.
 - **None of these numbers goes into another.** They answer different questions, and the card says in a line what each one measures.
 - **SE** is Sudoku Explainer's rating, which many players know from forums. It is worked out while the card is open, in a worker of its own. Most puzzles take a few milliseconds. The hardest known ones take most of a minute, so after 6 seconds it stops and says "at least 11.3". It says "SE" and not the program's full name, because of the owner's rule of 9 December that the app names no other service. The credits are in the repository's README. More in [se-rating.md](se-rating.md).
 - **The three shares** say what the work is made of. The first wall is among the harder steps. They stay hidden with the experimental score until you ask for it.
-- **The rating is worked out on the device,** in a background worker of its own, and only while something on the screen needs it. With HoDoKu chosen, no rating of ours is worked out and no worker is started.
+- **The rating is worked out on the device,** in a background worker of its own, and only while something on the screen needs it. With HoDoKu chosen, no rating of ours is worked out and no worker is started. The app still writes down which puzzles you finish, so that they count if you choose sudokUI's rating one day.
 
 **Not built yet:**
 
@@ -137,8 +137,8 @@ With help      3 of 5          1880 · 1800 · 1250
 ```
 
 - **One setting, Personal rating,** in Settings, Playing, right under Puzzle rating. It is on by default. With HoDoKu's rating chosen it rests, greyed out, because it is made of our numbers. The owner decided both on 25 December 2026: a player must also be free to do without it, if it starts to feel like a contest.
-- **Off means off.** Nothing is shown and nothing new is kept. What was kept before stays, and is there again when it is switched on. Only *Start over* and *Erase play history* delete it.
-- **It is shown in two places,** under the puzzle's card in Learn and at the top of Your record, and as one quiet line when you win: "It counts as 1730 for your rating." If that solve reached a title, the win screen says so too, once. It is never in the header, never beside another player's, and never with an arrow up or down.
+- **The switch only hides.** The puzzles you finish, and the help you had, are kept whichever rating is chosen and whether the number is shown or not. So the number is there the day you want to see it. *Show my progress* in [You](you.md) hides it too, with the rest of your progress. The engine rests while the number is hidden, and catches up when it is shown again. Only *Start over* and *Erase play history* delete what is kept, and *Start over* leaves the help on puzzles that are not finished, or one could ask for a hint, start over and have the puzzle count as solved alone. Until this version, off meant that nothing new was kept. That was the plan too, but someone who played for a year with HoDoKu's rating would then have started from nothing.
+- **Where it is shown.** In You it has a page with the titles and how it works, and your best five have one beside it. When you win, one quiet line says "It counts as 1730 for your rating", and a new title is told there once. On a wide screen your title and number stand in the top bar, as a way to You, when there is room and as long as you want them there. Under the puzzle's card in Learn there is one line, which opens the page. It is never beside another player's, and never with the points gained. Which way the last puzzle moved it is told on its page in You, and nowhere else.
 - **It is never sent.** There is no account, no ranking and no prize, and there may never be one that rests on it.
 
 ### The number
@@ -176,9 +176,9 @@ One for each digit. They were proposed and drawn by Astra, and the owner asked f
 - **You keep it.** If your rating goes down a little, the title stays, and the way to the next one is counted from where you stand.
 - **It is celebrated once,** on the win screen of the puzzle that reached it, with the highest title if there were two. The drawing draws itself. It is still with *Celebrate a solved puzzle* off, or when your device asks for less motion. A reload, or a copy brought in, celebrates nothing.
 - **It marks how far you have come in sudokUI,** and says nothing about anyone else. There is no list of who has which.
-- **It goes with the rating.** With *Personal rating* off, or with HoDoKu's rating chosen, there are no titles either.
+- **It goes with the rating.** With *Personal rating* off, with your progress hidden, or with HoDoKu's rating chosen, no title is shown either.
 
-It is worked out from the finished puzzles each time, so nothing more is stored and the copy has no title in it. Only joining a copy, or a new version of the scale, can take one away.
+It is worked out from the finished puzzles. But a copy from another device, or a new version of the scale, can lower the number, and then the puzzles alone would tell of a lower title. So just before either of them, the title reached so far is stored. The higher of the two is shown, and it is in the file as well (section 5). Only *Start over* and *Erase play history* take a title away.
 
 ### Your best five
 
@@ -220,11 +220,11 @@ What that means in points on the 250 S puzzles: the middle value, and the range 
 
 **The 100, the 10 and the half are judgements, not measurements.** Writing all the pencil marks of a new puzzle takes perhaps 3 to 6 minutes. Up to a rating of about 1900, 100 points stands for less than that. At 2400 it stands for about 6 minutes.
 
-**The prices are no secret.** *How your rating works* lists what the *next* help would take from the puzzle on the board, after the help it has had. A second hard step costs more points than the first, because points are not work: the less there is left, the more of it each share is. It always gives all of them at once, never which kind comes next, because that would be a hint in itself. While the difficulty is hidden they are not told, because they would give it away.
+**The prices are no secret.** *What help takes from this puzzle*, under the puzzle's card in Learn, lists what the *next* help would take from the puzzle on the board, after the help it has had. A second hard step costs more points than the first, because points are not work: the less there is left, the more of it each share is. It always gives all of them at once, never which kind comes next, because that would be a hint in itself. While the difficulty is hidden they are not told, because they would give it away.
 
 ### The exact rule
 
-The code is in `src/personalRating`, without anything of the app in it, and reads in this order: `credit.ts`, `help.ts`, `history.ts`, `number.ts`, `titles.ts`, `copy.ts`.
+The code is in `src/personalRating`, without anything of the app in it, and reads in this order: `credit.ts`, `help.ts`, `history.ts`, `number.ts`, `titles.ts`. What the app keeps of it is in `src/state/ratingHistory.ts`, and the file is written and read in `src/progress/copy.ts`.
 
 1. **Parts.** From [the definition](sudokui-rating-definition.md), sections 5 to 7, in milliseconds: D = digits. S = the rounds on rung 0. H = the rounds on rung 1 and up, plus the wall. nD = open cells at the start. nS and nH = the number of rounds in S and in H. The engine's `report` gives them with the rating.
 2. **Kinds,** by the app's name for the step. *Digit:* Full House, Naked Single, Hidden Single. *Simple:* Locked Candidates (Pointing and Claiming), Locked Pair, Naked Pair, Hidden Pair. *Hard:* everything else.
@@ -242,7 +242,7 @@ The code is in `src/personalRating`, without anything of the app in it, and read
 11. **What the steps took** in point 4 of the number is the credit with s and h left out, minus the credit.
 12. **A new version of the scale** works the parts of every line out again on the device, and the number with them. A line whose parts are not worked out yet waits, and the number stays as it was before the first line that waits.
 
-13. **The title** is the highest one the number has reached after any of the finished puzzles from the fifth on, each time rounded to the nearest 50, a half upwards. The code is in `titles.ts`.
+13. **The title** is the highest one the number has reached after any of the finished puzzles from the fifth on, each time rounded to the nearest 50, a half upwards. A title that was stored earlier (section 5) counts too, and the higher one stands. The code is in `titles.ts`.
 
 More help never raises the credit. The order of the counts doesn't matter either. What is free to see again can depend on what you saw first.
 
@@ -256,7 +256,7 @@ More help never raises the credit. The order of the counts doesn't matter either
 | Finished before, as it is or turned round | Doesn't count again, and the win screen says so. New game has 48 stored puzzles for each of the three hardest levels, and turns them before it deals them. It passes over those you have finished or had help with, as long as it has others |
 | Opened with more on the board than its givens, pencil marks included | Doesn't count |
 | Practice, or less than 0.4 seconds per empty cell | Doesn't count |
-| Help from a time when the rating was off | Doesn't count, as far as the app knows. Nothing is stored while it is off, so a reload can make it forget |
+| Help the app has no account of. It is from before this version while the rating was off, from before there was a rating at all, or from a tab that still runs an older version | Doesn't count. The app sees that there was help, but not how much |
 | Help that left nothing of the puzzle to you | Doesn't count |
 
 My first text left out typed, pasted and scanned puzzles, because the app can't see what you did on paper. But a player with a newspaper is just the one this is for, and nothing is won by cheating.
@@ -407,24 +407,7 @@ Ten is steadier. Five gives the first number in half the time and fits on one li
 
 ### A copy of it
 
-*Save a copy* writes the history to a file, `sudokui-rating-2026-12-25.json`, and *Bring in a copy* joins a file with what is here, by rule 10. The same file twice changes nothing, and the order doesn't matter, so a phone and a laptop can be kept alike by hand. The app says how many puzzles are new before anything is changed. A file that is damaged, from a newer version or something else is refused whole, with the reason.
-
-The file holds the lines, the help on unfinished puzzles, and the version of the scale. It has no name, no time of day, no moves and nothing about the device. For most puzzles it takes about 100 bytes, so a thousand finished ones take about 100 kB.
-
-The help on unfinished puzzles is joined by taking the larger of each count. It then costs too little if you asked for different hints on two devices. What exactly you were shown stays on the first device, so a step you ask to see again on the second is paid for again.
-
-**The file** is JSON with five fields: `kind` (always `sudokUI rating history`), `format` (1), `engine` (the version of the scale), `finished` and `helped`. `finished` is a list of lines. A line is text with one space between its fields:
-
-```
-k3v9x0q2m7ab 1b45a7d6d3b8b32b4a159b6d7e1a6a8b3c7c48b5f1b4c895a 2026-12-25 4 0.0.2.0.0.1 53.404216.57800.1.540312.1
-```
-
-- **A random name,** and the puzzle in its fixed form. A letter stands for a run of open cells: `a` is one, `b` is two, up to `z` for 26.
-- **The day,** and the place in the order.
-- **The help:** `alone`, or d, s, h, m, c and whether a step was shown (rule 3), with dots between them. The app writes `0.0.0.0.0.0` for help that cost nothing. `help` alone is read as the same.
-- **The parts:** nD, D, S, nS, H and nH (rule 1), with dots between them. Empty if they are not worked out yet, and `-` if the puzzle is beyond the rating.
-
-`helped` is a list too, one text for each unfinished puzzle that had help: its fixed form in 81 digits, the same six figures for the help, and 1 if it can no longer count, else 0, all with one space between them. The app always writes fixed forms. It doesn't work them out again for a file.
+The finished puzzles, the help on unfinished ones and the title are part of the file with your whole history (section 5). The first version of the rating had a file of its own, `sudokui-rating-2026-12-25.json`, with these alone. It was never in a release, and the app doesn't read it.
 
 ### Not built
 
@@ -432,7 +415,7 @@ k3v9x0q2m7ab 1b45a7d6d3b8b32b4a159b6d7e1a6a8b3c7c48b5f1b4c895a 2026-12-25 4 0.0.
 
 **Your usual time** is Astra's idea. One line for each of HoDoKu's levels, from your last 20 solves there without hints. Sort the times, drop a quarter of them from each end, rounded down, and show the shortest and longest of the rest to the nearest minute. Show it from 8 solves. Solves with Auto candidates have a line of their own, for each level. A puzzle you started over or had solved before is left out. Example: 31, 18, 22, 25, 19, 24, 45, 17, 21, 23, 20, 28, 16, 22, 26, 19, 24, 33, 20 and 21 minutes give "20 to 25 minutes". The minutes never become points.
 
-**The price before the first hint,** in the question the app asks before it helps: "On this puzzle a hint costs about 10 points for a digit, 40 for a simple step and 480 for a hard one." Today the prices are in *How your rating works*.
+**The price before the first hint,** in the question the app asks before it helps: "On this puzzle a hint costs about 10 points for a digit, 40 for a simple step and 480 for a hard one." Today the prices are under the puzzle's card in Learn.
 
 ## 4. New game keeps the puzzle you are in
 
@@ -442,48 +425,188 @@ If a game already waits there, and both hold real work, the app asks which one t
 
 ## 5. A copy of your history
 
-**Not built,** except for the rating, whose lines can be joined without any of this (section 3, *A copy of it*). For the rest of the history Settings would get *Save a copy*, *Copy as text* and *Bring in a copy*. No account. We never hold the file.
+**In the app** since 25 December 2026. [You](you.md) has *Back up and restore*: *Save a copy*, *Send a copy* on a phone or a tablet that can share a file, and *Bring in a copy*. There is no account and no sync, and we never hold the file. It is the player's own, to keep or to take to another device. The code is in `src/state/history.ts` (what the device keeps), `src/progress/counts.ts` (how figures are joined) and `src/progress/copy.ts` (the file).
 
-**Why it has to wait.** The design below has a hole that Astra found. A phone is backed up and the copy is restored on a new phone. Both now write as the same device. Play one puzzle on each, starting from 40, and "the newest block wins" gives 41 where 42 is right. These rules close it, and they come before any code:
+### How it works
 
-1. **Every time the app is opened, its first solve starts a new block under a new random name.** A block only grows, and only the page that started it writes to it. If the same name comes from two places, the larger block wins. What you see is the sum of all the blocks.
-2. **So a restored backup needs no question.** The app can't know that it has been restored, but opening it gives it a new name anyway. The blocks it brought along stay a common base.
-3. **Separate lists** for each kind of record, each year and each version of the rating. An old version is frozen, not converted.
-4. **Everything read is checked:** real dates, whole numbers, legal puzzles with one solution, and their fixed form worked out again on the device.
-5. **One write replaces everything, or nothing changes.**
-
-The first two rules are newer than the rest. Before, only a restored copy got a new name, and the app would have had to ask when two blocks had the same origin. Astra suggested giving every new revision an identity of its own and joining the revisions against their common ancestor. Rule 1 follows the first half of that, and then no ancestor is needed. We tried it on 4,000 made-up histories with solves, reloads, unnoticed restores and copies brought in. With one lasting name for each device, 3630 of them showed a wrong count. With a new name for each opening, none did, in any order. Astra's own example comes out right too: 42 in all six orders, and 43 when a joined copy plays one more and both parents are brought in again. The cost is one small block for each opening of the app with a solve in it.
-
-The rest of this section is the design as it stood before that.
-
-| In the file | Never in the file |
-|---|---|
-| Solves, solves without help, best and total time per level | Any code that has gone with a sent time, or the times sent |
-| Technique counts. Finished practice rounds too, once the app counts them. It doesn't today | Anything waiting to be sent |
-| Results on the S puzzles | Consent, privacy choices and other settings |
-| Which days the daily was solved, and which Advent doors. Dates only, no times | The game on the board, or the one set aside |
-| | Names, e-mail, time of day, moves |
-| The version, and the day the copy was made | |
-
-**How bringing in works.** The history in the file is a set of blocks, each under a random name that is never sent (rules 1 and 2). The blocks you bring in are kept beside your own and never mixed into them. What you see is worked out from all the blocks: counts are added, the best time wins, days are joined.
+**Every figure stands under a random name.** A device counts its solves and techniques under a name of 12 letters and digits, which says nothing about anyone. After a week it takes a new name, and the old one is closed: it never grows again. What you see is the sum over all the names. The figures of this device and those that came in with a copy are kept side by side and never mixed. The game also keeps its own running record. Where that has less than the names come to, because it was damaged or an old tab wrote over it, the names are believed.
 
 - 40 solves on the phone and 25 on the laptop make 65.
-- The same file twice changes nothing. Of two blocks with one name, the larger wins.
-- The order doesn't matter. In 4,000 made-up histories on three devices, no order gave another answer and no solve was counted twice.
-- It is all or nothing: one write in one place. If storage is full, nothing changes.
-- You see a preview first and can cancel. A file that is damaged, over 1 MB or from a newer version is refused, with the reason.
-- You can take a brought-in copy out again at any time. Your own history was never touched, so there is no undo that runs out. "Erase play history" must delete the brought-in copies too.
-- The preview reminds you that settings don't come along, "Leave this device out of the counts" among them.
+- The same file twice changes nothing. Where one name comes from two places, the larger figures win.
+- Your own file, brought in where it was made, changes nothing.
+- The order doesn't matter, with one small exception (*What it can't do*, below).
+- A shared start is counted once. Say that a phone with 40 solves gives its copy to a tablet. Then the phone goes on to 146 and the tablet to 65. The tablet's file makes the phone say 171: 146 and the 25 that are new.
+- You see what a file would do before anything changes, and can cancel. Once it is in, you can take it out again until you close You or solve something.
 
-Version 1 kept the last 200 rated games and said the order of merging didn't matter. **That was wrong, and Astra found it.** With 150 games on each of three devices, 299 of 300 random cases gave different answers in different orders.
+**Two devices restored from the same file, both played on in the same week.** This is the case Astra asked us to test, and nothing is lost in it. A name in a file never becomes the device's own, so each of the two counts under a new name of its own from the first solve. The phone the file came from keeps its name. Say that the file has 40 puzzles, and that 4, 11 and 8 more are solved on the three. Then all three end at 63, whatever order their files go round in, and the first file brought in again changes nothing (`tests/history.test.ts`).
+
+**A device copied whole is the harder case.** A phone moved by the system's own transfer, or a browser profile copied by hand, takes the storage with it, name and all. Until the name ends, both then count under it. When they are joined, the larger of the two lots is kept for each level and technique, and the smaller is not counted. So at the most, one of the devices loses what it solved in the rest of that week. The best times, the puzzles for the rating, the dailies, the doors and the S puzzles are never at stake, as they are not counted under a name. Nothing is ever counted twice.
+
+We looked at a new name each day, which would cut that week to a day. We kept the week. A name takes about 120 bytes, in the browser and in every file, so names for a day would fill about 44 kB a year against 6 kB, for a case that is rare and costs little. If it turns out to be common, it is one number to change (`NAME_DAYS`), and old names go on working.
+
+**Before this version the counts had no names.** The first time this version runs, everything counted until then gets one *base name*, worked out from the figures themselves. So two devices with the same old figures give them the same name, and they are counted once.
+
+### The rules, and what became of them
+
+This was a plan before it was built. Astra found the hole in the first design. A phone is backed up, and the copy is restored on a new phone. Both now write as the same device. Play one puzzle on each, starting from 40, and "the newest block wins" gives 41 where 42 is right. Five rules were written to close it. A block in them is what the text above calls the figures under a name. This is what was built:
+
+| The rule | As built | Why it differs |
+|---|---|---|
+| 1. Every time the app is opened, its first solve starts a new block under a new random name. A block only grows, and only the page that started it writes to it. If the same name comes from two places, the larger wins. What you see is the sum | A name lasts a week. It also ends on the next day if nothing was counted under it, and at once if a copy shows that another device has counted more under the same name. The rest is as planned | A name for each opening would be thousands of names after some years, in the browser and in every file. The gain is small. Only a phone or a browser profile copied whole can count under a name twice, and then only the rest of that week is at stake |
+| 2. So a restored backup needs no question | As planned. A name in a file never becomes the device's own. The app asks one thing the plan didn't have: it warns when both sides have figures from before this version that it can't tell apart | Figures from before the names can't be split into those shared and those not |
+| 3. Separate lists for each kind of record, each year and each version of the rating. An old version is frozen, not converted | Under each name there is one figure for each level and technique. There are no years. Only the rating has versions: the parts of its lines are worked out again, and the title is kept | Nothing in the app is told by the year except the dailies and the doors, which carry their own dates. A list frozen for each version would leave the player with several numbers |
+| 4. Everything read is checked: real dates, whole numbers, legal puzzles with one solution, and their fixed form worked out again on the device | All but the last two. A finished puzzle must have 17 givens or more, an open cell and no digit twice in a row, column or box. That it has one solution, and that it is in its fixed form, is not checked | The app writes only such puzzles. To check them again takes time for a long history, and a file changed by hand fools nobody but the player who changed it. Nothing rests on it: there is no ranking |
+| 5. One write replaces everything, or nothing changes | Three writes, always in this order: the history, the rating, and the help on dailies. If one fails, all three are put back. *Take it out again* works the same way | The three live in stores of their own. The first holds what stops a time from being sent, so a time can't go out even if the device dies between them. The same file brought in again does what was left |
+
+The figures behind the rules come from models, not from the app. With one lasting name for each device, 3630 of 4,000 made-up histories with unnoticed restores showed a wrong count. With a new name for each opening, none did, in any order. The rules as they were built were tried on 5,000 made-up histories of ordinary use, joined in every order, and all came out right.
+
+Version 1 of this design kept the last 200 rated games and said the order of merging didn't matter. **That was wrong, and Astra found it.** With 150 games on each of three devices, 299 of 300 random cases gave different answers in different orders. So the list of finished puzzles has no upper limit.
+
+**The rest of the plan:**
+
+| Planned | As built |
+|---|---|
+| Solves, solves without help, best and total time per level. Technique counts. Results on the S puzzles | The same, and how many of the solves were timed. What was kept before 2.0.0, when a time could include a walk through the solution, stands apart, as it does in the app |
+| Which days the daily was solved, and which Advent doors. Dates only, no times | The same. Note that times are added up for each level. If a name has a single timed solve at a level, its time can be read there |
+| Finished practice rounds, once the app counts them | It still doesn't. The techniques found in practice are in the technique counts |
+| | Also the finished puzzles for the rating, the title, the help on unfinished puzzles, and which dailies and doors have had help |
+| Never: codes of sent times or the times sent, anything waiting to be sent, privacy choices and other settings, the game on the board or the one set aside, names, e-mail, time of day, moves | The same |
+| A limit of 1 MB | 6 MB, a little more than a browser gives one site. A thousand finished puzzles take about 120 kB, so 1 MB would have stopped the player who has played for years |
+| *Copy as text* | Not built. A file does the same and can't be cut off on the way |
+| In Settings | In You, with a way there from *Data and Privacy* in Settings |
+| A copy can be taken out again at any time | Until You closes, or until something else changes: a solve, *Start over*, or a copy brought in from another window. The finished puzzles and the help are joined into one list, so later nobody can tell what came from where |
+| *Erase play history* deletes the brought-in copies too | It does. Files you have saved are yours, and no button in the app can reach them |
+| The preview reminds you that settings don't come along | It says "Your board and settings stay", and the page above it says that the file has no settings |
+
+### What the file holds
+
+The file is JSON with a line of text for each thing, so that it can be read by eye. Its name is `sudokui-history-2026-12-25.json`, with the day it was made. This is a small made-up one, written by the app's own code. It has two finished puzzles, one started and helped, and what was counted before and after the names began:
+
+```json
+{
+ "kind": "sudokUI history",
+ "format": 1,
+ "app": "https://sudokui.app",
+ "made": "2026-12-25",
+ "engine": "1.0",
+ "title": null,
+ "finished": [
+  "p0c4r7t1z8qe 12a45e571b6b6a8c1a5d67c8745d2c32k76569a4a2h5a8 2026-12-24 1 alone 51.191112.0.0.0.0",
+  "k3v9x0q2m7ab 1b45a7d6d3b8b32b4a159b6d7e1a6a8b3c7c48b5f1b4c895a 2026-12-25 2 0.0.2.0.0.1 53.404216.57800.1.540312.1"
+ ],
+ "helped": [
+  "020406009050089003080370001004000000706005004890607000060020510000000020000510306 0 2 0 0 0 1 0 | 2 LOCKED_PAIR -603 -609 -713 -719 -729"
+ ],
+ "counts": [
+  "9gflty1vh18ks Easy.alone=9 Easy.before=9000000 Easy.solved=12 Medium.ms=1260000 Medium.solved=1 Medium.timed=1 X_WING.own=2",
+  "q7w2e9r4t1y6 Easy.alone=1 Easy.ms=431000 Easy.solved=1 Easy.timed=1 Hard.ms=1519000 Hard.solved=1 Hard.timed=1 W_WING.hint=1"
+ ],
+ "bests": {
+  "Easy": [
+   431000,
+   402000
+  ],
+  "Medium": [
+   1260000,
+   0
+  ],
+  "Hard": [
+   1519000,
+   0
+  ]
+ },
+ "s": {
+  "s1-Medium-3": null,
+  "s1-Easy-9": 431000
+ },
+ "daily": [
+  "2026-12-20",
+  "2026-12-25"
+ ],
+ "doors": [
+  "2026-5"
+ ],
+ "helpedDaily": [
+  80
+ ]
+}
+```
+
+| Field | What it is |
+|---|---|
+| `kind` | Always `sudokUI history` |
+| `format` | 1. A larger number is from a newer version, and the file is refused with that reason |
+| `app`, `made` | Where it is from, and the day it was made where the player was. For people to read. The app doesn't use them |
+| `engine` | The version of the rating engine that the parts in `finished` are from |
+| `title` | The highest title reached: 0 for Novice up to 8 for Grandmaster, or `null` |
+| `finished` | One text for each finished puzzle that counts for the rating (below) |
+| `helped` | One text for each unfinished puzzle that had help (below) |
+| `counts` | One text for each name: the name, then its figures (below) |
+| `bests` | For each level the best timed solve, and the best from before 2.0.0. In milliseconds. 0 is none |
+| `s` | Each solved S puzzle: the best time without help in milliseconds, or `null` if it was solved with help alone. A solve whose time doesn't count is not here |
+| `daily` | The dates of the dailies solved |
+| `doors` | The doors of the Advent calendar solved: the year, a hyphen and the door, with no zero before it |
+| `helpedDaily` | The dailies and doors that have had help, solved or not, by number. Daily 1 is 7 October 2026. A door is 100000 + 100 times the year + the door, so 302605 is door 5 of 2026 |
+
+**A finished puzzle** is one text with a single space between its fields:
+
+```
+k3v9x0q2m7ab 1b45a7d6d3b8b32b4a159b6d7e1a6a8b3c7c48b5f1b4c895a 2026-12-25 4 0.0.2.0.0.1 53.404216.57800.1.540312.1
+```
+
+- **A random name,** and the puzzle in its fixed form. A letter stands for a run of open cells: `a` is one, `b` is two, up to `z` for 26.
+- **The day,** and the place in the order.
+- **The help:** `alone`, or d, s, h, m, c and whether a step was shown (section 3, rule 3), with dots between them. The app writes `0.0.0.0.0.0` for help that cost nothing. `help` alone is read as the same.
+- **The parts:** nD, D, S, nS, H and nH (rule 1), with dots between them. Empty if they are not worked out yet, and `-` if the puzzle is beyond the rating.
+
+**An unfinished puzzle that had help** has its fixed form in 81 digits, 0 for an open cell. Then come the same six figures for the help, and 1 if it can no longer count, else 0, with one space between them. After that comes ` | ` and one step for each that was shown or named: 2 for shown or 1 for named only, the technique, then what the step does. `+` places a digit and `-` removes a candidate. The number is ten times the cell, counted from 0 to 80 in reading order, plus the digit. So `-603` takes the 3 out of cell 60. The app keeps 500 of these puzzles, and what was shown for the last 20.
+
+**Figures.** A name has 12 or 13 small letters and digits. A name with 13 is a base name, for what was counted before the names began. After it come figures as `Level.figure=number` or `TECHNIQUE.figure=number`. A figure that is 0 is left out.
+
+| Figure | What it counts |
+|---|---|
+| `solved`, `alone` | Finished games at the level, and those of them without help |
+| `timed`, `ms` | The solves whose time counts, and their time added up, in milliseconds |
+| `before` | The time added up before 2.0.0, which never grows |
+| `own`, `hint` | How often the technique was used on one's own, and from a hint |
+
+The levels are Easy, Medium, Hard, Unfair and Extreme. The techniques have the names they have in `src/engine/ratings.ts`.
+
+### How two histories are joined
+
+Another program that follows these rules gets the same answer as the app:
+
+1. **Figures.** Put the names of both side by side. Where both have a name, take the larger of each figure. One exception: `ms` goes with the larger `timed` of the level, so that the average stays true. The total is the sum over all the names.
+2. **Bests.** The faster of the two, where 0 is none.
+3. **S puzzles.** A time beats `null`, and a faster time beats a slower one.
+4. **Dates and doors.** All that are in either.
+5. **Finished puzzles.** All lines in the order of section 3, rules 9 and 10. The first line of each puzzle stays.
+6. **Help on unfinished puzzles.** The larger of each figure, and every step shown in either. A puzzle that is among the finished ones drops out.
+7. **Title.** The higher one, where each side counts both the title it has stored and the one its lines come to.
+8. **Helped dailies.** All that are in either. On the device that takes the copy in, a daily it has not solved itself then has had help.
+
+**What is refused.** The file is taken whole or not at all. The app says that it isn't a copy, that it is from a newer version, or that it is damaged. One wrong date or figure makes it damaged. Three things are passed over instead: figures, levels and S puzzles that this version doesn't know, dates later than tomorrow among the dailies and doors, and the parts of another version of the rating engine, which are worked out again.
 
 ### A brought-in daily can stop a time from being sent. It can never start one
 
-Without this rule, an import could send old results. In a test we brought in a 300 second record and played the same daily again in 12 minutes, and the app would have sent 300 seconds by itself. With automatic sending off, it offered the old time on a button. This can happen on the day itself and for seven days after.
+Without this rule, a copy could send old results. A test on the first design brought in a 300 second record and played the same daily again in 12 minutes, and the app would have sent 300 seconds by itself. With automatic sending off, it offered the old time on a button. This can happen on the day itself and for seven days after.
 
-So a brought-in daily is a date and nothing more. If the date is there, this device neither sends nor offers a time for that daily. What was already waiting on this device goes out as before. Advent doors follow the same rule.
+So a daily in a copy is a date and nothing more. If it was not solved on this device before the copy came, this device neither sends nor offers a time for it. The app says so when the daily is opened and when it is solved, as long as a time could have gone in. The solve still counts in the player's own record. Advent doors follow the same rule. A daily that this device had solved itself keeps its result and the right to send it, and what was already waiting goes out as before. *Take it out again* lifts the stop.
 
-**Test before release:** bring in a copy, then replay, press every button, go offline and online, and reload. The number of times sent must be zero.
+If the daily had help on the other device, it has had help here as well (section 6).
+
+**Test before a release:** bring in a copy, then replay its dailies, press every button, go offline and online, and reload. No time may be sent for a daily or a door that is in the copy and was not solved on this device before. A time that was already waiting must go out exactly once.
+
+### What it can't do
+
+- **A phone or a browser profile copied whole.** Until the name changes, both count under the same one, and the larger figures win. So what the less used of the two did under that name is lost from the sum. That is a week of solves at most. The finished puzzles, the dates and the S results are never lost this way.
+- **Devices that were copied from each other before this version.** The app can't tell which of the old solves they share. If the records go back to before 2.0.0, both devices usually get the same base name, and what they did apart until this version is counted for one of them only. If they don't, the shared solves are counted twice. The preview warns of that: "If you set up one of these devices from the other, some solves may be counted twice."
+- **A copy knows nothing of what came after it.** If you save a copy, take a hint on today's daily and then bring the copy in on another device, that device doesn't know of the hint.
+- **A copy can lower your number.** The first ten puzzles set it, and then harder ones pull it up slowly. A copy with many easier puzzles, finished before yours, gives a lower start. The title never falls. The preview shows the number before and after.
+- **The order can matter for a title.** A title is kept once it is reached. With three devices, two of them put together may reach one that all three together don't. So in rare cases the title depends on which copy came first. The figures and the number never do.
+- **A tab with an older version of the app** knows nothing of this. It can still offer a time for a daily that came with a copy. Help that it gives is not on the account. A puzzle with no other help then doesn't count, and one that had help before counts as if that were all. It can also write its own, older record over the newer one. What is shown is then told from the names, so only solves since the last new name can be missing, a week of them at most. *Erase play history* there leaves the history and the rating behind. This version removes them when it hears of it, or the next time it starts. It knows by the save of the dailies: from the first puzzle on, that save is always there beside the history, also for a player who never plays a daily, so where it is gone it was erased. Only if the older version has noted a daily since does it go unseen.
+- **Room.** The list of finished puzzles has no upper limit, and shares the room the browser gives a site, about 5 million characters, with the saved game and everything else. A thousand puzzles take about 120,000. If there is no room for a new one, the game goes on, but the puzzle is lost from the rating when the page closes.
+- **It is not proof of anything.** The file is not signed, and anyone who has it can read it and change it.
 
 ## 6. What the app sends today, said plainly
 
@@ -501,10 +624,9 @@ The rating sends nothing new. A study that promises to send nothing must run on 
 
 | Step | What | Waits for |
 |---|---|---|
-| Done | New game keeps your puzzle. A daily keeps its help. The engine, with a Python version. The setting and the card, with the SE rating. Your rating, with a copy of it | |
+| Done | New game keeps your puzzle. A daily keeps its help. The engine, with a Python version. The setting and the card, with the SE rating. Your rating. [You](you.md), the page with your progress, and a copy of your whole history | |
 | 1 | "Harder than 38% of our puzzles" | The fixed set of 2,500 puzzles |
 | 2 | The price before the first hint | |
-| 3 | A copy of the rest of your history | The five rules in section 5, worked out in full. The privacy page must describe the file first |
 
 HoDoKu stays the default until the owner is happy, and the gate in [sudokui-rating-next.md](sudokui-rating-next.md) is passed.
 

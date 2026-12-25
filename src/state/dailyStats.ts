@@ -70,7 +70,7 @@ const DOORS_KEPT = 48;
  * are kept apart and never push a day out). A day still open for times is
  * among them always, as only the days after it are higher.
  */
-function newest<T>(record: Record<string, T>): Record<string, T> {
+export function newest<T>(record: Record<string, T>): Record<string, T> {
   const all = Object.entries(record).sort((a, b) => Number(b[0]) - Number(a[0]));
   const doors = all.filter(([k]) => Number(k) > ADVENT_BASE).slice(0, DOORS_KEPT);
   const days = all.filter(([k]) => Number(k) <= ADVENT_BASE).slice(0, PLAYED_KEPT);
@@ -114,6 +114,9 @@ export const helpedOnDevice = (no: number): boolean => {
   return (!first || first.assisted) && !!savedHelp()[no];
 };
 
+/** the help on dailies as this device has it, also what a second page wrote */
+export const helpHere = (): Record<string, Helped> => newest({ ...useDailyStats.getState().helped, ...savedHelp() });
+
 interface DailyStatsState {
   /** the random value that stands for this device in a day's results, by number */
   tokens: Record<string, string>;
@@ -140,6 +143,8 @@ interface DailyStatsState {
    * takes nothing from it.
    */
   noteHelp(no: number, told?: boolean): void;
+  /** the whole list of help as it is to be: a copy came in, or was taken out again (history.ts). Throws where the browser will not keep it */
+  setHelped(helped: Record<string, Helped>): void;
   /** whether the player is still to be told that this daily keeps its help, and marks it told: true once at most */
   tellHelp(no: number): boolean;
   /** the day's statistics, fresh from the server; null when they cannot be had right now */
@@ -305,6 +310,11 @@ export const useDailyStats = create<DailyStatsState>()(
         } catch {
           // Storage full or blocked: the normal save and memory still apply.
         }
+      },
+
+      setHelped: (helped) => {
+        set({ helped });
+        play.storage().setItem(DAILY_HELP_KEY, JSON.stringify(helped));
       },
 
       tellHelp: (no) => {

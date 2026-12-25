@@ -126,13 +126,14 @@ rating follows the solve path, and the path can change under an
 isomorphism because the solver takes the first instance of a technique it
 finds. Measured over 100 isomorphs per band: the band holds 99% of the
 time for Unfair, 82% for Extreme and 86% for Nightmare, and the worker
-takes the next seed when it does not. For a player who keeps a rating of
-their own, seeds they have finished or had help with come last
-(`unmetLast`, `src/state/ratingHistory.ts`), as a turned copy counts as
-the same puzzle there. Rating the isomorph costs 11 ms
-for Unfair and 32 ms for Extreme. A Nightmare isomorph is a Nightmare,
-and no cap can stop the rating of the top band, so it costs a full
-Nightmare rating, 0.3 to 0.7 s mean. That is why the seeded bands are
+takes the next seed when it does not. Among a level's seeds, those the
+player has finished or had help with come last (`unmetLast`,
+`src/state/ratingHistory.ts`). That holds for everyone, whichever rating
+is chosen and shown, because a turned copy counts as the same puzzle for
+the player's own rating, and the finished puzzles are always kept. Rating
+the isomorph costs 11 ms for Unfair and 32 ms for Extreme. A Nightmare
+isomorph is a Nightmare, and no cap can stop the rating of the top band,
+so it costs a full Nightmare rating, 0.3 to 0.7 s mean. That is why the seeded bands are
 also stocked ahead of time: a few seconds after start-up the app verifies
 one isomorph per seeded band in the background, and a top-up follows
 every game, so the urgent path is the exception, a cold start on a device

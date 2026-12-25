@@ -56,7 +56,8 @@ const SAVES: [string, string, () => Promise<{ persist: { hasHydrated: () => bool
   ['dailyStats', 'sudokui-daily-v1', async () => (await import('../src/state/dailyStats')).useDailyStats, { played: { 80: { date: '2026-12-24', level: 'Hard', score: 1, seconds: 500, assisted: false } }, helped: { 80: 'told' }, summaries: {} }, 0],
   ['settings', 'sudokui-settings-v1', async () => (await import('../src/state/settings')).useSettings, { theme: 'rose', keepCorners: true }, 0],
   ['game', 'sudokui-game-v1', async () => (await import('../src/state/gameStore')).useGame, { info: { puzzle: PUZZLE, solution: PUZZLE.replaceAll('.', '1'), level: 'Tricky', score: 900 }, setAside: { info: { puzzle: PUZZLE, solution: PUZZLE.replaceAll('.', '1'), level: 'Nightmare', score: 9000 }, cells: [] } }, 0],
-  ['ratingHistory', 'sudokui-rating-v1', async () => (await import('../src/state/ratingHistory')).useRatingHistory, { engine: '1.0', lines: [`abcdefghijkl ${PUZZLE.replaceAll('.', '0')} 2026-12-24 1 alone`], notes: { [PUZZLE.replaceAll('.', '0')]: {} }, title: 3 }, 1]
+  ['ratingHistory', 'sudokui-rating-v1', async () => (await import('../src/state/ratingHistory')).useRatingHistory, { engine: '1.0', lines: [`abcdefghijkl ${PUZZLE.replaceAll('.', '0')} 2026-12-24 1 alone`], notes: { [PUZZLE.replaceAll('.', '0')]: {} }, title: 3 }, 1],
+  ['history', 'sudokui-history-v1', async () => (await import('../src/state/history')).useHistory, { name: 'abcdefghijkl', since: '2026-12-20', start: 'Easy.solved=2', counted: true, own: { bcdefghijklm: 'Hard.solved=1' }, others: {}, bests: { Easy: [1, 2] }, s: {}, days: ['2026-12-24'], doors: ['2026-5'], stops: [80] }, 1]
 ];
 describe('a save that stands there before the module is loaded is read, whole', () => {
   it.each(SAVES)('%s', async (_, key, load, state, version) => {

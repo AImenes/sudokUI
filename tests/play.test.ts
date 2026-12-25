@@ -12,6 +12,7 @@
  * holder that does not answer has the play taken after the wait, and finds
  * out before its next write. Without Web Locks a page plays alone.
  */
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { Play, HOLDER_KEY, SAVES } from '../src/state/play';
 import type { Locks, Channel, Store } from '../src/state/play';
@@ -152,6 +153,39 @@ class Browser {
 }
 
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
+
+describe('the saves of the play', () => {
+  it('are the game, first, the record, the dailies, the player’s own rating and what copies brought in', () => {
+    expect(SAVES).toEqual(['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1', 'sudokui-rating-v1', 'sudokui-history-v1']);
+  });
+
+  it('each has a store that a page given the play reads again (src/main.tsx, STORES), and no other has', () => {
+    const [, stores] = /const STORES: .* = \{\n([^}]*)\};/.exec(readFileSync('src/main.tsx', 'utf8'))!;
+    expect([...stores.matchAll(/'([^']+)': use\w+/g)].map(([, key]) => key)).toEqual([...SAVES]);
+  });
+
+  it.each(SAVES)('%s is written by the page that plays alone, and the next page is told that it changed', async (key) => {
+    const b = new Browser();
+    const a = b.page('a');
+    await a.play.boot();
+    const c = b.page('c', { hidden: true });
+    expect(c.save.getItem(key)).toBeNull();
+    await c.play.boot();
+    c.save.setItem(key, 'c moved');
+    expect(b.data.has(key)).toBe(false);
+    a.save.setItem(key, 'a moved');
+    expect(b.data.get(key)).toBe('a moved');
+    expect(c.play.changedSaves()).toEqual([key]);
+    expect(c.save.getItem(key)).toBe('a moved');
+    expect(c.play.changedSaves()).toEqual([]);
+    c.state.hidden = false;
+    expect(await c.play.shown()).toBe('held');
+    c.save.setItem(key, 'c moved');
+    expect(b.data.get(key)).toBe('c moved');
+    a.save.removeItem(key);
+    expect(b.data.get(key)).toBe('c moved');
+  });
+});
 
 describe('one page plays at a time', () => {
   it('a page alone takes the play at start-up and writes', async () => {

@@ -23,7 +23,7 @@ import { localDateKey } from '../../src/content/dailies';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 /** a puzzle rated Hard 1348 when written, by sudokUI's engine; HoDoKu's Unfair 1398 since 19 December 2026 */
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
-const SAVES = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1', 'sudokui-rating-v1'];
+const SAVES = ['sudokui-game-v1', 'sudokui-stats-v1', 'sudokui-daily-v1', 'sudokui-rating-v1', 'sudokui-history-v1'];
 /** the cover's line, which names its dialog */
 const ELSEWHERE = 'sudokUI is open in another tab or window, and your game carries on there.';
 

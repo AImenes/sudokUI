@@ -10,16 +10,7 @@ import { useSettings } from '../state/settings';
 import { useShowsOwnRating } from '../state/playerRating';
 import { HodokuMark } from './HodokuMark';
 import { HelpQuestion } from './HelpQuestion';
-
-/** The Split S, as identity/mark.svg has it: drawn here, so that a contrast theme of the system's can colour it. */
-const SplitS = () => (
-  <svg className="split-s" viewBox="16 16 68 68" aria-hidden="true" focusable="false">
-    <path d="M60 16H36C9 16 9 58 36 58H39L55 42H36C29 42 29 32 36 32H60Z" />
-    <path transform="rotate(180 50 50)" d="M60 16H36C9 16 9 58 36 58H39L55 42H36C29 42 29 32 36 32H60Z" />
-    <rect x="68" y="16" width="16" height="16" rx="4" />
-    <rect x="16" y="68" width="16" height="16" rx="4" />
-  </svg>
-);
+import { SplitS } from './SplitS';
 
 export function RatingChoice() {
   const t = useT();
@@ -56,7 +47,7 @@ export function RatingChoice() {
             {t(
               'The number beside the level, in the browser tab and when you win. On a small screen H means HoDoKu, and sudokUI’s number has no H. The gauge at the top belongs to HoDoKu, so it shows only beside HoDoKu’s number. In Import, sudokUI’s number is added and HoDoKu’s stays.'
             )}{' '}
-            {t('Puzzles you finish while HoDoKu is chosen do not count for your personal rating.')}
+            {t('Your personal rating and its titles show with sudokUI’s number. Puzzles you finish with HoDoKu chosen count too.')}
           </dd>
           <dt>{t('What stays the same')}</dt>
           <dd>{t('Levels, records, links and pictures follow HoDoKu whatever you choose, and a hidden difficulty stays hidden while you play. You can switch back at any time, and nothing is lost.')}</dd>

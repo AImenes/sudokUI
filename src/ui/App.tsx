@@ -87,6 +87,10 @@ import { dailyPath, pastDailyOn, dayName } from '../content/dailies';
 import { playDaily, playDoor, startTodaysDoor, openAppLink, backToKept, holds, backTo, traversed, leaveAddress, markStarted, markEntry, wasHere, entryState } from './links';
 import { adventPath } from '../content/advent';
 import { AdventDialog } from './Advent';
+import { closeYou, openYou, useYou } from '../state/you';
+import { TitleIcon } from './titles';
+import { YouOpen } from './You';
+import { useYouChip } from './youChip';
 import { useDailyStats, keepsHelp } from '../state/dailyStats';
 import { useTelemetry } from '../state/telemetry';
 import { BRAND } from './brand';
@@ -721,9 +725,8 @@ export default function App() {
   }, [playing]);
 
   const [dialog, setDialog] = useState<
-    // Learn's two parts: the practice list ('practice', or 'record' to open
-    // it at the record) and the guide ('learn')
-    'none' | 'new' | 'advent' | 'practice' | 'record' | 'io' | 'share' | 'shareHint' | 'settings' | 'developer' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
+    // Learn's two parts: the practice list ('practice') and the guide ('learn')
+    'none' | 'new' | 'advent' | 'practice' | 'io' | 'share' | 'shareHint' | 'settings' | 'developer' | 'info' | 'why' | 'restart' | 'steps' | 'scan' | 'learn'
   >('none');
   // A settings change in another tab can disable a panel that is open here.
   useEffect(() => {
@@ -814,10 +817,14 @@ export default function App() {
     if (dialog !== 'scan') scanTyped.current = null;
   }, [dialog]);
   useEffect(() => {
-    if (dialog !== 'learn' && dialog !== 'practice' && dialog !== 'record') {
+    if (dialog !== 'learn' && dialog !== 'practice') {
       practicePosition.current = undefined;
     }
   }, [dialog]);
+  // the player's own progress, over all of these (You.tsx); another game on
+  // the board (a link, a daily kept on top) closes it
+  const youAt = useYou((s) => s.at);
+  useLayoutEffect(closeYou, [onBoard]);
   const restart = useGame((s) => s.restart);
   const [victoryDismissed, setVictoryDismissed] = useState(false);
   const [customError, setCustomError] = useState<string | null>(null);
@@ -1228,7 +1235,7 @@ export default function App() {
   // and it comes back after, as the update bar's line did. Said for its
   // time, it is done
   const dialogUp =
-    (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!(contractPrompt || pendingAssist) && !resting) || !!keepAsk;
+    !!youAt || (dialog !== 'none' && (dialog !== 'advent' || calendarOpen(today))) || !!genState || (won && !victoryDismissed) || (!!(contractPrompt || pendingAssist) && !resting) || !!keepAsk;
   // the board still empty after a wait anyone can notice (firstGame): said
   // for as long as it lasts, where nothing else is said or open
   const loadingUp = firstDue && !info && !custom && !gameToast && !away && !dialogUp;
@@ -1308,7 +1315,8 @@ export default function App() {
   /** the top bar's rating group: how much of the rating it has room for (RatingGauge.tsx) */
   const metaRef = useRef<HTMLDivElement>(null);
   // (a practice's state stands in the bar too, and is longer or shorter as it changes)
-  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, ownText?.short, info?.practiceTech, practiceStanding, practiceFinds, hideRating, showGauge, won, lang, !!devInfo]);
+  const chip = useYouChip();
+  useRatingFit(metaRef, [!!info, rating?.level, rating?.score, ownText?.short, info?.practiceTech, practiceStanding, practiceFinds, hideRating, showGauge, won, lang, !!devInfo, chip?.name, chip?.number]);
 
   /** where a pointer landed on the page's empty space, until it lifts (emptySpace.ts) */
   const pageTap = useRef<Landing | null>(null);
@@ -1339,8 +1347,9 @@ export default function App() {
       // its place (shortcutKeys.ts)
       const k = shortcutKey(e);
       // a dialog is open: its keys must not act on the board behind it
-      // (N stays live, for "next puzzle" from the victory dialog)
-      if (document.querySelector('.modal-backdrop') && k !== 'KeyN') return;
+      // (N stays live, for "next puzzle" from the victory dialog, but not
+      // from You over it)
+      if (document.querySelector('.modal-backdrop') && (k !== 'KeyN' || useYou.getState().at)) return;
       if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
       // Space presses a button the player reached with Tab, as anywhere
       // else; on the board, the page or a button the mouse pressed (focus
@@ -1667,6 +1676,14 @@ export default function App() {
             <DeveloperButton rating={devRating} compare={settings.showDevRating} onOpen={() => setDialog('developer')} />
           )}
           <div className="topbar-right">
+            {/* a wide screen's way to You, first to go when the bar is short of room (RatingGauge.tsx, useRatingFit) */}
+            {chip && (
+              <button className="you-chip" onClick={() => openYou()} title={chip.label} aria-label={chip.label}>
+                <TitleIcon title={chip.title} />
+                <span>{chip.name}</span>
+                <strong>{chip.number}</strong>
+              </button>
+            )}
             {showTimer && <Timer />}
             {/* a solved game's clock has stopped for good: nothing to pause or resume */}
             <button
@@ -1975,6 +1992,8 @@ export default function App() {
           </aside>
         </main>
 
+        {/* while You is open, whatever it was opened from stays as it is behind it: not to be seen, reached or read, and there again when You closes */}
+        <div style={{ display: 'contents', visibility: youAt ? 'hidden' : undefined }} {...(youAt ? { inert: '' } : {})}>
         {dialog === 'new' && (
           <NewGameDialog
             onClose={() => setDialog('none')}
@@ -2012,9 +2031,9 @@ export default function App() {
             onDoor={(year, door) => void playDoor(year, door, closeDialog)}
           />
         )}
-        {(dialog === 'practice' || dialog === 'record') && (
+        {dialog === 'practice' && (
           <PracticeDialog
-            at={dialog === 'record' ? 'record' : practiceBack}
+            at={practiceBack}
             onClose={() => setDialog('none')}
             onLearn={(target, position) => {
               practicePosition.current = position;
@@ -2157,16 +2176,16 @@ export default function App() {
               setVictoryDismissed(true);
               setDialog('settings');
             }}
-            onRecord={() => {
-              setVictoryDismissed(true);
-              setDialog('record');
-            }}
+            // (You opens over it, and closing You comes back to it)
+            onRecord={() => openYou('records')}
             onWhy={() => {
               setVictoryDismissed(true);
               setDialog('why');
             }}
           />
         )}
+        </div>
+        <YouOpen />
         {/* last among the dialogs, so it paints above the one that raised it
             (the Settings dialog's toggle asks it too); Position as text's is
             the Share dialog's own, whose answer copies the text. Behind the
@@ -2180,7 +2199,7 @@ export default function App() {
             Behind the pause card too, where New is still in reach */}
         {keepAsk && <KeepGameDialog ask={keepAsk} onAnswer={answerKeep} />}
         {/* once, for a player whose device speaks German or French and who plays in another language (src/ui/LangNews.tsx) */}
-        <LangNews blocked={dialog !== 'none' || !!genState || (won && !victoryDismissed) || !!contractPrompt || !!keepAsk} />
+        <LangNews blocked={!!youAt || dialog !== 'none' || !!genState || (won && !victoryDismissed) || !!contractPrompt || !!keepAsk} />
         <UpdateBar />
         {/* one live region, always there, so a screen reader hears each
             notice as its words come in; empty while the page is hidden, so

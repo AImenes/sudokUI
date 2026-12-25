@@ -3948,7 +3948,8 @@ textarea {
 .modal.new-dialog,
 .modal.import-dialog,
 .modal.share-dialog,
-.modal.learn-dialog {
+.modal.learn-dialog,
+.modal.you-dialog {
   --gap-1: 4px;
   --gap-2: 8px;
   --gap-3: 12px;
@@ -4361,47 +4362,47 @@ textarea {
 /* the levels' colours as the top bar's badges wear them, and in the light
    looks the gauge's mid tones (the badges' own inks are dark and alike there) */
 .new-dialog [data-level='Beginner'],
-.learn-dialog [data-level='Beginner'] { --dot: #6fd0cd; }
+:is(.learn-dialog, .you-dialog) [data-level='Beginner'] { --dot: #6fd0cd; }
 .new-dialog [data-level='Easy'],
-.learn-dialog [data-level='Easy'] { --dot: #7fd486; }
+:is(.learn-dialog, .you-dialog) [data-level='Easy'] { --dot: #7fd486; }
 .new-dialog [data-level='Medium'],
-.learn-dialog [data-level='Medium'] { --dot: #b5d47f; }
+:is(.learn-dialog, .you-dialog) [data-level='Medium'] { --dot: #b5d47f; }
 .new-dialog [data-level='Hard'],
-.learn-dialog [data-level='Hard'] { --dot: #e6c74c; }
+:is(.learn-dialog, .you-dialog) [data-level='Hard'] { --dot: #e6c74c; }
 .new-dialog [data-level='Unfair'],
-.learn-dialog [data-level='Unfair'] { --dot: #e8934a; }
+:is(.learn-dialog, .you-dialog) [data-level='Unfair'] { --dot: #e8934a; }
 .new-dialog [data-level='Extreme'],
-.learn-dialog [data-level='Extreme'] { --dot: #ef7783; }
+:is(.learn-dialog, .you-dialog) [data-level='Extreme'] { --dot: #ef7783; }
 .new-dialog [data-level='Nightmare'],
-.learn-dialog [data-level='Nightmare'] { --dot: #b78ae8; }
+:is(.learn-dialog, .you-dialog) [data-level='Nightmare'] { --dot: #b78ae8; }
 :root[data-theme='light'] .new-dialog [data-level='Beginner'],
 :root[data-theme='rose'] .new-dialog [data-level='Beginner'],
-:root[data-theme='light'] .learn-dialog [data-level='Beginner'],
-:root[data-theme='rose'] .learn-dialog [data-level='Beginner'] { --dot: #1f9d99; }
+:root[data-theme='light'] :is(.learn-dialog, .you-dialog) [data-level='Beginner'],
+:root[data-theme='rose'] :is(.learn-dialog, .you-dialog) [data-level='Beginner'] { --dot: #1f9d99; }
 :root[data-theme='light'] .new-dialog [data-level='Easy'],
 :root[data-theme='rose'] .new-dialog [data-level='Easy'],
-:root[data-theme='light'] .learn-dialog [data-level='Easy'],
-:root[data-theme='rose'] .learn-dialog [data-level='Easy'] { --dot: #3c9a46; }
+:root[data-theme='light'] :is(.learn-dialog, .you-dialog) [data-level='Easy'],
+:root[data-theme='rose'] :is(.learn-dialog, .you-dialog) [data-level='Easy'] { --dot: #3c9a46; }
 :root[data-theme='light'] .new-dialog [data-level='Medium'],
 :root[data-theme='rose'] .new-dialog [data-level='Medium'],
-:root[data-theme='light'] .learn-dialog [data-level='Medium'],
-:root[data-theme='rose'] .learn-dialog [data-level='Medium'] { --dot: #93a82e; }
+:root[data-theme='light'] :is(.learn-dialog, .you-dialog) [data-level='Medium'],
+:root[data-theme='rose'] :is(.learn-dialog, .you-dialog) [data-level='Medium'] { --dot: #93a82e; }
 :root[data-theme='light'] .new-dialog [data-level='Hard'],
 :root[data-theme='rose'] .new-dialog [data-level='Hard'],
-:root[data-theme='light'] .learn-dialog [data-level='Hard'],
-:root[data-theme='rose'] .learn-dialog [data-level='Hard'] { --dot: #d9a40c; }
+:root[data-theme='light'] :is(.learn-dialog, .you-dialog) [data-level='Hard'],
+:root[data-theme='rose'] :is(.learn-dialog, .you-dialog) [data-level='Hard'] { --dot: #d9a40c; }
 :root[data-theme='light'] .new-dialog [data-level='Unfair'],
 :root[data-theme='rose'] .new-dialog [data-level='Unfair'],
-:root[data-theme='light'] .learn-dialog [data-level='Unfair'],
-:root[data-theme='rose'] .learn-dialog [data-level='Unfair'] { --dot: #e2782a; }
+:root[data-theme='light'] :is(.learn-dialog, .you-dialog) [data-level='Unfair'],
+:root[data-theme='rose'] :is(.learn-dialog, .you-dialog) [data-level='Unfair'] { --dot: #e2782a; }
 :root[data-theme='light'] .new-dialog [data-level='Extreme'],
 :root[data-theme='rose'] .new-dialog [data-level='Extreme'],
-:root[data-theme='light'] .learn-dialog [data-level='Extreme'],
-:root[data-theme='rose'] .learn-dialog [data-level='Extreme'] { --dot: #cf3d4c; }
+:root[data-theme='light'] :is(.learn-dialog, .you-dialog) [data-level='Extreme'],
+:root[data-theme='rose'] :is(.learn-dialog, .you-dialog) [data-level='Extreme'] { --dot: #cf3d4c; }
 :root[data-theme='light'] .new-dialog [data-level='Nightmare'],
 :root[data-theme='rose'] .new-dialog [data-level='Nightmare'],
-:root[data-theme='light'] .learn-dialog [data-level='Nightmare'],
-:root[data-theme='rose'] .learn-dialog [data-level='Nightmare'] { --dot: #8a4fc7; }
+:root[data-theme='light'] :is(.learn-dialog, .you-dialog) [data-level='Nightmare'],
+:root[data-theme='rose'] :is(.learn-dialog, .you-dialog) [data-level='Nightmare'] { --dot: #8a4fc7; }
 
 .level-name {
   display: flex;
@@ -9407,8 +9408,7 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 
 .practice-section + .practice-section,
-.practice-unlisted,
-.practice-record-head {
+.practice-unlisted {
   margin-top: var(--gap-5);
 }
 
@@ -9680,20 +9680,11 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   font-weight: 600;
 }
 
-/* the record: a part of its own under the menu's heading, its table the
-   hand's box */
-.practice-record-head {
-  scroll-margin-top: 0;
-}
-
-.practice-record-head:focus {
-  outline: none;
-}
-
 .new-note.practice-none {
   margin-top: 0;
 }
 
+/* the record by level (Records.tsx, a page of You): its table the hand's box */
 .practice-record {
   width: 100%;
   overflow: hidden;
@@ -9710,6 +9701,8 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
   padding: 10px var(--gap-3);
   text-align: left;
   font-variant-numeric: tabular-nums;
+  /* a time or a word is never broken */
+  overflow-wrap: break-word;
 }
 
 .practice-record th {
@@ -10159,6 +10152,13 @@ html:not([lang='en']) .assist-zone:not(.folded) .zone-note {
 }
 :root[data-theme='christmas'] .switch.on {
   background: #2f9e6a;
+}
+/* with the system's own colours every ground is the page's: the track gets an edge, its knob the ink, and on it is filled */
+@media (forced-colors: active) {
+  :root .switch { border: 1px solid ButtonText; box-sizing: border-box; }
+  :root .switch .knob { top: 2px; left: 2px; forced-color-adjust: none; background: ButtonText; }
+  :root[data-theme] .switch.on, :root .switch.on { forced-color-adjust: none; background: Highlight; }
+  :root[data-theme] .switch.on .knob, :root .switch.on .knob { background: HighlightText; }
 }
 
 /* Multi's switch in the mode row (touch screens) is Settings' in small,

@@ -212,18 +212,26 @@ interface Settings extends ThemeState, Appearance {
    * whose number stands beside the level, in the tab and on the win screen
    * (the owner, 24 December 2026): HoDoKu's, the default, or sudokUI's own,
    * a preview (src/state/ownRating.ts, docs/sudokui-rating-app.md).
-   * It changes that number, and whether the player's own rating is kept
-   * (keepsRating), and nothing else. Read it with showsOwnRating:
+   * It changes that number, and whether the player's own rating is shown
+   * (showsYourRating), and nothing else. Read it with showsOwnRating:
    * anything but sudokUI's name is HoDoKu's
    */
   ratingShown: 'hodoku' | 'sudokui';
   /**
    * The player's own rating (docs/sudokui-rating-app.md, section 3): on
    * until switched off, and only beside sudokUI's rating of the puzzles
-   * (keepsRating, below). Off, nothing is written and nothing is shown;
-   * what was kept before stays, until the player deletes it
+   * (showsYourRating, below). Off, it is not shown, and neither are the
+   * titles; the puzzles are noted on the device all the same
    */
   personalRating: boolean;
+  /**
+   * You, Show my progress (docs/you.md): titles, records, streaks and
+   * everything else that compares with earlier play. Off, it is hidden
+   * everywhere, and results are still kept on the device
+   */
+  showProgress: boolean;
+  /** You, Show my title in the top bar: a way to You beside the timer, where there is room for it */
+  titleInBar: boolean;
   /** Local diagnostics. The path cost also needs its own opt-in. */
   developerMode: boolean;
   /** "Show path cost". The key keeps the name it was stored under, so a tester's choice stands. */
@@ -373,6 +381,8 @@ export const useSettings = create<Settings>()(
       showGauge: false,
       ratingShown: 'hodoku',
       personalRating: true,
+      showProgress: true,
+      titleInBar: true,
       developerMode: false,
       showDevRating: false,
       beforeWinter: null,
@@ -484,8 +494,12 @@ export const useSettings = create<Settings>()(
   )
 );
 
-/** the player's own rating is kept and shown: it is worked out from sudokUI's rating of the puzzles, so it rests while HoDoKu's is chosen */
-export const keepsRating = (s: Pick<Settings, 'ratingShown' | 'personalRating'>): boolean => s.ratingShown === 'sudokui' && s.personalRating;
+/**
+ * The player's own rating is shown, and the engine works it out: it builds on
+ * sudokUI's rating of the puzzles, so it rests while HoDoKu's is chosen, and
+ * it is hidden with the rest of their progress
+ */
+export const showsYourRating = (s: Pick<Settings, 'ratingShown' | 'personalRating' | 'showProgress'>): boolean => s.showProgress && s.personalRating && s.ratingShown === 'sudokui';
 
 /**
  * The season's rules applied to the stored theme on the player's local

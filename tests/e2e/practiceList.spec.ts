@@ -4,9 +4,9 @@
  * are not a structured course"). Every technique that can be practised, by
  * level and in solve order, a "rare" label below 1 puzzle in 100, no
  * counter and no "next", the ones that cannot be practised in one closed
- * fold with their reasons, and the player's record at the bottom with a
- * way down to it from the top; every old way in opens it, and back from
- * Theory it opens where it was left; in English, Norwegian and Spanish, at
+ * fold with their reasons, and one line at the top that opens the player's
+ * record in You (tests/e2e/you.spec.ts); every old way in opens the list, and
+ * back from Theory it opens where it was left; in English, Norwegian and Spanish, at
  * 320, 390 and 1280 px. How it is drawn (a level's heading over one box of
  * rows, the tag of the player's standing) is docs/learn.md and
  * tests/e2e/learnLook.spec.ts. Run with `npm run test:e2e` after
@@ -75,7 +75,7 @@ const LANGS = [
     practiceTech: (name: string) => `Practicar ${name}`,
     rare: 'poco frecuente',
     fold: 'Técnicas sin ejercicios propios',
-    record: 'Tu historial',
+    record: 'Tus resultados',
     notYet: 'aún no',
     gone: [/\d+ de \d+ aprendidas/, /siguiente: /, /Tu camino/]
   }
@@ -179,7 +179,7 @@ for (const lang of LANGS) {
         expected.map((t) => lang.practiceTech(nameOf(lang.names, t)))
       );
       await expect(go.first()).toHaveAccessibleName(lang.practiceTech(nameOf(lang.names, expected[0])));
-      // a new player has no record yet, so no way down to it
+      // a new player has no record yet, so no way to it
       await expect(dialog.locator('.practice-jump')).toHaveCount(0);
       // no course: no counter, no next prompt, no ▶ ○ ◐, no ✓ for a new player, no cost numbers
       const text = await dialog.innerText();
@@ -189,7 +189,7 @@ for (const lang of LANGS) {
       await expect(dialog.locator('.path-summary, .tech-score, .practice-btns, button[disabled]')).toHaveCount(0);
     });
 
-    test('folds the 20 that cannot be practised into one closed details, a reason each, and keeps the record at the bottom', async ({ page }) => {
+    test('folds the 20 that cannot be practised into one closed details, a reason each, and ends there', async ({ page }) => {
       await open(page, lang.path);
       const dialog = await openList(page, lang);
       const fold = dialog.locator('details.practice-unlisted');
@@ -216,20 +216,15 @@ for (const lang of LANGS) {
       });
       // in the page's language: none of the English reasons where another is chosen
       if (lang.path !== '/') for (const line of said) expect(line).not.toMatch(/the solver|we haven’t found|disabled by default|covered in the guide|a family of four|too rare|a last resort/i);
-      // the record last: after every row and after the fold, the last heading of the dialog
-      const head = dialog.locator('.practice-record-head');
-      await expect(head).toHaveText(lang.record);
-      await expect(dialog.locator('h4').last()).toHaveText(lang.record);
+      // the fold comes last, after every row: the record that stood under it is in You
       const order = await dialog.evaluate((d) => {
         const at = (el: Element | null) => (el ? [...d.querySelectorAll('*')].indexOf(el) : -1);
-        return {
-          lastRow: at([...d.querySelectorAll('.practice-row')].pop()!),
-          fold: at(d.querySelector('details.practice-unlisted')),
-          record: at(d.querySelector('.practice-record-head'))
-        };
+        const fold = d.querySelector('details.practice-unlisted')!;
+        return { lastRow: at([...d.querySelectorAll('.practice-row')].pop()!), fold: at(fold), after: !!fold.nextElementSibling };
       });
       expect(order.lastRow).toBeLessThan(order.fold);
-      expect(order.fold).toBeLessThan(order.record);
+      expect(order.after).toBe(false);
+      await expect(dialog.locator('table')).toHaveCount(0);
     });
 
     test('every way in opens the list: the menu, the Theory tab, a #learn= link, the win screen, and a row starts its practice', async ({ page }) => {
@@ -281,7 +276,7 @@ for (const lang of LANGS) {
       expect(await again.evaluate((d) => d.scrollTop)).toBe(0);
     });
 
-    test('the win screen opens the list at the record', async ({ page }) => {
+    test('the win screen and the list open the same record, over themselves', async ({ page }) => {
       test.setTimeout(90_000);
       await open(page, lang.path);
       const solution = gridToString(solve(parseGrid(EASY)!)!);
@@ -295,22 +290,26 @@ for (const lang of LANGS) {
       const win = page.locator('.modal.victory');
       await expect(win).toBeVisible();
       await win.locator('.win-toggle').click();
-      await win.getByRole('button', { name: lang.record }).click();
-      const dialog = page.getByRole('dialog', { name: lang.learn });
-      await selected(dialog, lang.tabs[0]);
-      await expect(dialog.locator('.practice-row')).toHaveCount(62);
-      // scrolled to the record, which holds the solve just made
-      await expect(dialog.locator('.practice-record-head')).toBeInViewport();
-      await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(1);
-      // and at the top, under the switch, the way down to it (no streak
+      const record = win.getByRole('button', { name: lang.record });
+      await record.click();
+      // the record, which holds the solve just made
+      const you = page.locator('.you-dialog');
+      await expect(you.locator('[data-page=records] .practice-record tbody tr')).toHaveCount(1);
+      await you.locator('.close-btn').click();
+      await expect(win).toBeVisible();
+      await expect(record).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      // and at the top of the list, under the switch, the way to it (no streak
       // yet: the solve was not a daily)
-      await dialog.evaluate((d) => (d.scrollTop = 0));
+      const dialog = await openList(page, lang);
       const jump = dialog.locator('.practice-jump');
-      await expect(jump).toHaveText(`${lang.record} ↓`);
-      await expect(dialog.locator('.practice-record-head')).not.toBeInViewport();
+      await expect(jump).toHaveText(`${lang.record} →`);
       await jump.getByRole('button', { name: lang.record }).click();
-      await expect(dialog.locator('.practice-record-head')).toBeInViewport();
-      await expect(dialog.locator('.practice-record-head')).toBeFocused();
+      await expect(you.locator('[data-page=records] .practice-record tbody tr')).toHaveCount(1);
+      await you.locator('.close-btn').click();
+      await expect(dialog.locator('.practice-row')).toHaveCount(62);
+      await expect(jump.getByRole('button')).toBeFocused();
     });
   });
 }
@@ -318,7 +317,7 @@ for (const lang of LANGS) {
 test.describe('the practice list with a record', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test('a quiet ✓ where a technique was used unaided 3 times, the player\'s own counts, the band records and the streak', async ({ page }) => {
+  test('a quiet ✓ where a technique was used unaided 3 times, the player\'s own counts, the streak and the way to the band records', async ({ page }) => {
     await page.addInitScript(() => {
       if (localStorage.getItem('sudokui-stats-v1')) return;
       const stat = (unaided: number, hinted: number) => ({ unaided, hinted, lastUsed: '2026-11-30' });
@@ -376,27 +375,26 @@ test.describe('the practice list with a record', () => {
       };
     });
     expect(placed).toEqual({ aligned: true, afterName: true, beforeEngines: 8, beforeAct: 12, lineUnder: true, wordsSeen: true, height: 58 });
-    // the record: a row per level played, and the daily line
-    await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(2);
-    await expect(dialog.locator('.practice-record tbody tr').first()).toContainText('3:21');
-    await expect(dialog).toContainText('Daily streak: 2 days · 2 daily puzzles solved');
-    await expect(dialog).toContainText('This record is kept only on this device.');
-    // a table to a screen reader at any width: its roles spelled out
-    await expect(dialog.getByRole('table')).toHaveCount(1);
-    await expect(dialog.getByRole('columnheader')).toHaveCount(5);
-    await expect(dialog.locator('.practice-record tbody tr[role="row"] td[role="cell"]')).toHaveCount(10);
-    // the way down from the top, with the streak, and a rule above the record
+    // the way to the record at the top, with the streak
     const jump = dialog.locator('.practice-jump');
-    await expect(jump).toHaveText('🔥 Daily streak: 2 days · Your record ↓');
+    await expect(jump).toHaveText('🔥 Daily streak: 2 days · Your record →');
     await expect(jump).toBeInViewport();
-    await expect(dialog.locator('.practice-record-head')).not.toBeInViewport();
-    await jump.getByRole('button', { name: 'Your record' }).click();
-    await expect(dialog.locator('.practice-record-head')).toBeInViewport();
-    // the record is a part of its own: the New game menu's heading, a part's distance from the fold over it
-    expect(await dialog.locator('.practice-record-head').evaluate((h) => [getComputedStyle(h).fontSize, getComputedStyle(h).textTransform, getComputedStyle(h).marginTop, h.getBoundingClientRect().height])).toEqual(['11px', 'uppercase', '24px', 32]);
     // nothing in the list is dimmed below its muted ink
     expect(await dialog.locator('.practice-row.untouched .practice-freq').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
     expect(await dialog.locator('.practice-row.untouched').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    // the record: a row per level played
+    await jump.getByRole('button', { name: 'Your record' }).click();
+    const record = page.locator('.you-dialog [data-page=records]');
+    await expect(record.locator('tbody tr')).toHaveCount(2);
+    await expect(record.locator('tbody tr').first()).toContainText('3:21');
+    // a table to a screen reader at any width: its roles spelled out
+    await expect(page.getByRole('table')).toHaveCount(1);
+    await expect(page.getByRole('columnheader')).toHaveCount(5);
+    await expect(record.locator('tbody tr[role="row"] td[role="cell"]')).toHaveCount(10);
+    // and the daily's own page: the streak and the days solved
+    await page.locator('.you-dialog .pref-back').click();
+    await page.locator('.you-row[data-to=daily]').click();
+    await expect(page.locator('.you-dialog [data-page=daily] .you-list').first()).toHaveText('Daily streak2 daysSolved2');
   });
 });
 
@@ -425,7 +423,7 @@ const misfits = (dialog: Locator) =>
         });
       });
     }
-    for (const el of modal.querySelectorAll<HTMLElement>('.practice-unlisted li, .practice-record, .hub-tabs, .practice-section h4, .dialog-note, .new-note, .practice-jump, .practice-record-head')) {
+    for (const el of modal.querySelectorAll<HTMLElement>('.practice-unlisted li, .hub-tabs, .practice-section h4, .dialog-note, .new-note, .practice-jump')) {
       const r = el.getBoundingClientRect();
       if (r.right > right + 0.5) out.push(`${el.className || el.tagName} sticks out by ${Math.round(r.right - right)} px`);
     }
@@ -437,7 +435,7 @@ for (const width of [320, 390, 1280]) {
     test.describe(`the practice list fits at ${width} px, ${lang.path}`, () => {
       test.use(width === 1280 ? { viewport: { width, height: 900 } } : { viewport: { width, height: 760 }, hasTouch: true, isMobile: true });
 
-      test('no overflow, no sideways scroll, every row whole, with the fold open and a record of every level', async ({ page }) => {
+      test('no overflow, no sideways scroll, every row whole, with the fold open and a record to open', async ({ page }) => {
         await page.addInitScript(() => {
           if (localStorage.getItem('sudokui-stats-v1')) return;
           const band = { solves: 128, unassisted: 100, bestMs: 3_599_000, totalMs: 128 * 3_599_000 };
@@ -458,7 +456,7 @@ for (const width of [320, 390, 1280]) {
         const dialog = await openList(page, lang);
         await dialog.locator('details.practice-unlisted summary').click();
         await expect(dialog.locator('details.practice-unlisted li').first()).toBeVisible();
-        await expect(dialog.locator('.practice-record tbody tr')).toHaveCount(5);
+        await expect(dialog.locator('.practice-jump')).toBeVisible();
         expect(await misfits(dialog)).toEqual([]);
       });
     });

@@ -177,8 +177,9 @@ Worker still refuses a time for a door whose day has not come anywhere
   taken.
 - **The calendar** (src/ui/Advent.tsx): New, then Advent calendar, from 1
   November to 31 December, every door locked in November. The 24 doors: an open one with its day and its band and
-  rating, marked ✓ when it was solved on this device and "in progress" when
-  it is on the board or in the slot; a locked one with its day and a lock.
+  rating, marked ✓ when it was solved, on this device or on one whose copy
+  the player brought in ([you.md](you.md)), and "in progress" when it is
+  on the board or in the slot; a locked one with its day and a lock.
   Each door's level, HoDoKu's name and its number sit on a line each, on
   every door alike, and every row is as tall as the tallest, so the doors
   line up. With "Hide difficulty while playing" on, a door shows its level
@@ -246,8 +247,12 @@ Worker still refuses a time for a door whose day has not come anywhere
   solves so the doors never push a day out; and, as for a daily, the
   random token of a door whose time was sent, and a time waiting to be
   sent. A door's time that waited past its window (offline over New Year)
-  is dropped unsent.
-- **The privacy page** says all of it in three languages: the kind of
+  is dropped unsent. Which doors were solved is also kept in the history
+  store (src/state/history.ts, `doors`), without a limit and without
+  times, together with the doors that came in with a copy. The calendar's
+  ticks and the page Daily puzzles in You read that. A door that came
+  with a copy, and was not solved on this device, sends no time from it.
+- **The privacy page** says all of it in every language: the kind of
   game with its door, the section "The advent calendar's doors".
 
 ## The preview

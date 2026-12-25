@@ -2,9 +2,11 @@
  * The player's own rating as the game keeps it (src/state/ratingHistory.ts;
  * docs/sudokui-rating-app.md, section 3): which finished puzzles count, what
  * help is put on a puzzle's account and what is free, that the account
- * follows the puzzle through Restart and other games, and that nothing at
- * all is written while HoDoKu's rating is shown or the setting is off.
+ * follows the puzzle through Restart and other games, that both are kept
+ * whichever rating is chosen and while the rating is hidden, with no work
+ * for the engine then, and that a title once reached stays.
  */
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const storage = new Map<string, string>();
@@ -20,24 +22,36 @@ let full = false;
 (globalThis as any).fetch = async () => new Response('{}', { status: 200 });
 
 const { report } = await import('../src/sudokuiRating');
-/** the engine's worker, answering at once, or not at all */
+/** the engine's worker, answering at once, or not at all; and what it was asked */
 let deaf = false;
+let asked: string[] = [];
 (globalThis as any).Worker = class {
   onmessage: ((e: MessageEvent) => void) | null = null;
   postMessage(puzzle: string) {
+    asked.push(puzzle);
     if (!deaf) queueMicrotask(() => this.onmessage?.({ data: report(puzzle) } as MessageEvent));
   }
   terminate() {}
 };
 
 const { useGame } = await import('../src/state/gameStore');
-const { useSettings, keepsRating } = await import('../src/state/settings');
-const { useRatingHistory, ratingFrom, freshCredit, eraseRating, helpOf, unmetLast, boardWord, bringIn, RATING_KEY } = await import('../src/state/ratingHistory');
+const { useSettings, showsYourRating } = await import('../src/state/settings');
+const { useRatingHistory, ratingFrom, freshCredit, eraseRating, startOver, helpOf, unmetLast, boardWord, highestOf, joinCopy, workOut, RATING_KEY } = await import('../src/state/ratingHistory');
 const { lineText } = await import('../src/personalRating/history');
+const { newAccount } = await import('../src/personalRating/help');
+const { VERSION } = await import('../src/sudokuiRating/parameters');
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
 const HARD = '...6..9.1..95....4....4985..241....5....3....9....546..7549....3....12..1.2..3...';
+/** puzzles whose parts are known, for what must be read back or be new to the engine (its answers are kept for the visit) */
+const RATED: { puzzle: string; fixedForm: string; rating: number; parts: object }[] = JSON.parse(readFileSync('tests/fixtures/sudokui-rating-1.0.json', 'utf8')).puzzles;
+let used = 0;
+const unseen = () => RATED[used++];
+/** puzzles as the engine is asked for them */
+const givens = (form: string) => form.replaceAll('0', '.');
+const SHOWN = { ratingShown: 'sudokui', personalRating: true, showProgress: true } as const;
+
 const g = useGame.getState;
 const kept = useRatingHistory.getState;
 const start = (puzzle = WORKED) => g().startGame(puzzle, 1000, 'Hard');
@@ -55,13 +69,16 @@ async function finish({ seconds = 600 } = {}) {
   await settle();
 }
 const notes = () => Object.values(kept().notes);
+const account = () => notes()[0];
+const inBrowser = () => JSON.parse(storage.get(RATING_KEY)!).state;
 
 beforeEach(async () => {
   full = deaf = false;
   await settle();
   eraseRating();
-  useSettings.getState().set({ ratingShown: 'sudokui', personalRating: true, useUniqueness: true });
+  useSettings.getState().set({ ...SHOWN, useUniqueness: true });
   start();
+  asked = [];
 });
 
 describe('what counts', () => {
@@ -82,33 +99,41 @@ describe('what counts', () => {
     expect(freshCredit(kept(), turned)).toBe('again');
   });
 
-  it('a player with HoDoKu’s rating has no trace of it in the browser', async () => {
-    useSettings.getState().set({ ratingShown: 'hodoku' });
-    storage.delete(RATING_KEY);
+  it.each([
+    ['HoDoKu’s rating is chosen', { ratingShown: 'hodoku' }],
+    ['Personal rating is off', { personalRating: false }],
+    ['the progress is hidden', { showProgress: false }]
+  ] as const)('while %s, a finished puzzle and the help on another are noted all the same, and the engine works nothing out', async (_, off) => {
+    const { puzzle, fixedForm, parts } = unseen();
+    useSettings.getState().set(off);
+    expect(showsYourRating(useSettings.getState())).toBe(false);
+    start(puzzle);
+    await finish();
     start(EASY);
     g().check();
-    await finish();
-    expect(storage.has(RATING_KEY)).toBe(false);
+    expect(kept().lines).toHaveLength(1);
+    expect(kept().lines[0]).toMatchObject({ puzzle: fixedForm, alone: true, no: 1 });
+    expect(kept().lines[0].parts).toBeUndefined();
+    expect(account()).toMatchObject({ checks: 1 });
+    // in the browser, and not on this page alone
+    expect(inBrowser()).toMatchObject({ lines: kept().lines.map(lineText), notes: kept().notes });
+    // nor when the page takes the play, or reads its saves again
+    workOut();
+    await useRatingHistory.persist.rehydrate();
+    await settle();
+    expect(asked).toEqual([]);
+    // shown, it is worked out by itself
+    useSettings.getState().set(SHOWN);
+    await settle();
+    expect(asked).toEqual([givens(fixedForm)]);
+    expect(kept().lines[0].parts).toEqual(parts);
+    expect(account()).toMatchObject({ checks: 1 });
   });
 
-  it('nothing is written while HoDoKu’s rating is shown, or with the setting off, and what was kept stays', async () => {
-    await finish();
-    const before = storage.get(RATING_KEY);
-    for (const off of [{ ratingShown: 'hodoku' as const }, { ratingShown: 'sudokui' as const, personalRating: false }]) {
-      useSettings.getState().set(off);
-      expect(keepsRating(useSettings.getState())).toBe(false);
-      start(EASY);
-      g().check();
-      await finish();
-      expect(kept().lines).toHaveLength(1);
-      expect(notes()).toHaveLength(0);
-    }
-    expect(JSON.parse(storage.get(RATING_KEY)!).state).toEqual(JSON.parse(before!).state);
-  });
-
-  it('on is the default, and HoDoKu’s rating still is', () => {
-    expect(useSettings.getInitialState()).toMatchObject({ personalRating: true, ratingShown: 'hodoku' });
-    expect(keepsRating(useSettings.getInitialState())).toBe(false);
+  it('is shown by default, but for HoDoKu’s rating, which still is the default', () => {
+    expect(useSettings.getInitialState()).toMatchObject({ personalRating: true, showProgress: true, ratingShown: 'hodoku' });
+    expect(showsYourRating(useSettings.getInitialState())).toBe(false);
+    expect(showsYourRating({ ...useSettings.getInitialState(), ratingShown: 'sudokui' })).toBe(true);
   });
 
   it('not practice, not a board that opened part-way, not one copied in faster than anyone can solve', async () => {
@@ -148,23 +173,30 @@ describe('what counts', () => {
     expect(kept().fresh).toBeNull();
   });
 
-  describe('help from a time when the rating was off: nobody knows what it was, so the puzzle leaves no line', () => {
+  describe('help while HoDoKu’s rating was chosen', () => {
     const off = (help: () => void) => {
       useSettings.getState().set({ ratingShown: 'hodoku' });
       help();
       useSettings.getState().set({ ratingShown: 'sudokui' });
     };
     it.each([
-      ['and none after it', () => off(() => g().check())],
-      ['and more after it', () => (off(() => g().check()), g().fillCandidates())],
-      ['between other help', () => (g().check(), off(() => g().requestHint()), g().fillCandidates())],
-      ['and Restart', () => (off(() => g().viewSolution()), g().restart())],
-      ['and Restart, and more', () => (off(() => g().viewSolution()), g().restart(), g().check())]
-    ])('%s', async (_, play) => {
+      ['and none after it', () => off(() => g().check()), 1720],
+      ['and more after it', () => (off(() => g().check()), g().fillCandidates()), 1620],
+      ['between other help', () => (g().check(), off(() => g().fillCandidates()), g().check()), 1610],
+      ['and Restart', () => (off(() => g().check()), g().restart()), 1720]
+    ])('is on the puzzle’s account like any other: %s', async (_, play, credit) => {
+      play();
+      await finish();
+      expect(freshCredit(kept(), WORKED)).toMatchObject({ credit, alone: false });
+    });
+
+    it.each([
+      ['Restart', () => (off(() => g().viewSolution()), g().restart())],
+      ['Restart, and more help', () => (off(() => g().viewSolution()), g().restart(), g().check())]
+    ])('the solution shown then leaves no line: %s', async (_, play) => {
       play();
       await finish();
       expect(kept().lines).toHaveLength(0);
-      // and the win screen says so
       expect(freshCredit(kept(), WORKED)).toBe('none');
     });
 
@@ -174,17 +206,30 @@ describe('what counts', () => {
       await finish();
       expect(freshCredit(kept(), WORKED)).toMatchObject({ credit: 1720 });
     });
+  });
 
-    it('a game that had help before the app kept an account of it', async () => {
-      useGame.setState({ assisted: true });
-      g().check();
+  describe('help nobody noted, from before the app did or in a tab of an older version: nobody knows what it was, so the puzzle leaves no line', () => {
+    /** the game remembers that there was help, and nothing else does */
+    const unnoted = (help: () => void) => {
+      const before = kept().notes;
+      help();
+      useRatingHistory.setState({ notes: before });
+      expect(g().assisted).toBe(true);
+    };
+    it.each([
+      ['and none after it', () => unnoted(() => g().check())],
+      ['and more after it', () => (unnoted(() => g().check()), g().fillCandidates())],
+      ['and more after it, then Restart', () => (unnoted(() => g().requestHint()), g().check(), g().restart())],
+      ['and more after it, then Restart and more', () => (unnoted(() => g().requestHint()), g().check(), g().restart(), g().check())]
+    ])('%s', async (_, play) => {
+      play();
       await finish();
       expect(kept().lines).toHaveLength(0);
+      // and the win screen says so
+      expect(freshCredit(kept(), WORKED)).toBe('none');
     });
   });
 });
-
-const account = () => notes()[0];
 
 describe('the account of the help', () => {
 
@@ -292,11 +337,12 @@ describe('the account of the help', () => {
     expect(now()).toMatchObject({ digits: 0 });
     g().check();
     expect(now()).toMatchObject({ checks: 1 });
+    // the solution shown, whichever rating was chosen then
     useSettings.getState().set({ ratingShown: 'hodoku' });
-    g().check();
-    g().requestHint();
+    g().viewSolution();
     useSettings.getState().set({ ratingShown: 'sudokui' });
     expect(now()).toBeNull();
+    // help nobody noted
     start(EASY);
     useGame.setState({ assisted: true });
     expect(now()).toBeNull();
@@ -311,8 +357,9 @@ describe('the account of the help', () => {
     const dealt = unmetLast(stored);
     expect(dealt.at(-1)).toBe(HARD);
     expect([...dealt].sort()).toEqual([...stored].sort());
+    // whichever rating is chosen
     useSettings.getState().set({ ratingShown: 'hodoku' });
-    expect(unmetLast(stored)).toBe(stored);
+    expect(unmetLast(stored)).toEqual(dealt);
   });
 
   it('a Check costs again when a digit has taken the place of its marks', () => {
@@ -385,18 +432,24 @@ describe('the account of the help', () => {
 
 describe('a title', () => {
   /** lines of other puzzles that count as these ratings, solved alone */
-  const had = (...ratings: number[]) =>
-    ratings.map((rating, i) => ({ id: `${i}`.repeat(8), puzzle: `${i + 11}`.padEnd(81, '0'), day: '2026-12-01', no: i + 1, alone: true, parts: { ...report(WORKED).parts!, digits: Math.round(100_000 * (2 ** (rating / 500) - 1)), simple: 0, hard: 0, simpleRounds: 0, hardRounds: 0 } }));
+  const had = (ratings: number[], { of = RATED.slice(10), day = '2026-12-01' } = {}) =>
+    ratings.map((rating, i) => {
+      const puzzle = of[i].fixedForm;
+      const parts = { open: puzzle.split('0').length - 1, digits: Math.round(100_000 * (2 ** (rating / 500) - 1)), simple: 0, simpleRounds: 0, hard: 0, hardRounds: 0 };
+      return { id: `${i}`.padEnd(3, 'x') + day.slice(5).replace('-', 'y'), puzzle, day, no: i + 1, alone: true, parts };
+    });
+  const times = (n: number, rating: number): number[] => Array(n).fill(rating);
+  const now = () => ratingFrom(kept().lines, kept().title);
 
   it('comes with the first number, and with the solve that reaches a higher one', async () => {
-    useRatingHistory.setState({ lines: had(1500, 1500, 1300, 1200) });
+    useRatingHistory.setState({ lines: had([1500, 1500, 1300, 1200]) });
     await finish();
     expect(freshCredit(kept(), WORKED)).toMatchObject({ first: 1500, title: 3 });
     eraseRating();
-    useRatingHistory.setState({ lines: had(...Array(10).fill(1390)) });
+    useRatingHistory.setState({ lines: had(times(10, 1390)) });
     expect(ratingFrom(kept().lines)).toMatchObject({ number: 1400, title: 3 });
     eraseRating();
-    useRatingHistory.setState({ lines: had(...Array(10).fill(1370)) });
+    useRatingHistory.setState({ lines: had(times(10, 1370)) });
     expect(ratingFrom(kept().lines)).toMatchObject({ number: 1350, title: 2 });
     start();
     await finish();
@@ -408,19 +461,156 @@ describe('a title', () => {
     expect(ratingFrom(kept().lines).title).toBe(3);
   });
 
+  it('goes with the number when the rating starts over; the help on the board’s puzzle does not', async () => {
+    useRatingHistory.setState({ lines: had(times(10, 1390)), title: 4 });
+    start();
+    g().check();
+    const help = account();
+    expect(help).toMatchObject({ checks: 1 });
+    expect(startOver()).toBe(true);
+    expect(now()).toMatchObject({ number: null, title: null, finished: 0, moved: null });
+    expect(account()).toEqual(help);
+    // restarted too, it is a puzzle solved with help, and it counts
+    g().restart();
+    await finish();
+    expect(kept().lines).toHaveLength(1);
+    expect(kept().lines[0]).toMatchObject({ alone: false, no: 1, help: { checks: 1 } });
+  });
+
+  it('tells which way the last puzzle moved the number, and nothing while one is worked out', () => {
+    const lines = had([...times(10, 1390), 1700]);
+    expect(ratingFrom(lines).moved).toBe('up');
+    expect(ratingFrom([...lines, ...had([900], { of: RATED.slice(40), day: '2026-12-02' })]).moved).toBeNull();
+    const { parts: _, ...waits } = lines[10];
+    expect(ratingFrom([...lines.slice(0, 10), waits]).moved).toBeNull();
+  });
+
   it('is not celebrated again after a reload, nor for a copy brought in', async () => {
-    useRatingHistory.setState({ lines: had(...Array(10).fill(1370)) });
+    useRatingHistory.setState({ lines: had(times(10, 1370)) });
     await finish();
     expect(freshCredit(kept(), WORKED)).toMatchObject({ title: 3 });
     const { lines, notes } = kept();
+    const copy = { engine: VERSION, title: highestOf(kept()), lines, notes };
     await useRatingHistory.persist.rehydrate();
-    useRatingHistory.setState({ fresh: null });
+    expect(now().title).toBe(3);
     expect(kept().fresh).toBeNull();
+    // on another device, whose last solve is still on its win screen
     eraseRating();
-    expect(bringIn({ engine: JSON.parse(storage.get(RATING_KEY)!).state.engine, lines, notes })).toBe(true);
+    start(EASY);
+    await finish();
+    useRatingHistory.setState(joinCopy(kept(), copy));
+    expect(now().title).toBe(3);
+    expect(freshCredit(kept(), EASY)).toMatchObject({ first: null, title: null });
+    expect(freshCredit(kept(), WORKED)).toBeNull();
+  });
+
+  it('that had been reached before is not told as new', async () => {
+    useRatingHistory.setState({ lines: had(times(10, 1370)), title: 3 });
+    await finish();
+    expect(now()).toMatchObject({ number: 1400, title: 3 });
+    expect(freshCredit(kept(), WORKED)).toMatchObject({ credit: 1730, title: null });
+  });
+
+  it('once reached stays through a new version of the engine that rates the puzzles lower', async () => {
+    // five puzzles this version rates under 1350, as an older one had them at 1800
+    useRatingHistory.setState({ lines: had(times(5, 1800), { of: RATED.slice(10).filter(({ rating }) => rating < 1350) }) });
+    expect(now()).toMatchObject({ number: 1800, title: 5 });
+    const stored = JSON.parse(storage.get(RATING_KEY)!);
+    storage.set(RATING_KEY, JSON.stringify({ ...stored, state: { ...stored.state, engine: '0.9' } }));
+    await useRatingHistory.persist.rehydrate();
+    expect(now()).toMatchObject({ number: null, title: 5, waiting: 5 });
     await settle();
-    expect(ratingFrom(kept().lines).title).toBe(3);
-    expect(kept().fresh).toBeNull();
+    expect(now()).toMatchObject({ title: 5, waiting: 0 });
+    expect(now().number).toBeLessThan(1400);
+    expect(ratingFrom(kept().lines).title).toBeLessThan(3);
+    // and it is written, for the version after this one
+    expect(inBrowser()).toMatchObject({ engine: VERSION, title: 5 });
+    await useRatingHistory.persist.rehydrate();
+    expect(now().title).toBe(5);
+  });
+
+  it('once reached stays through a copy brought in whose puzzles bring the number down, and the higher of two is kept', () => {
+    const [here, there] = [had(times(5, 1800)), had(times(10, 1000), { of: RATED.slice(40), day: '2026-11-01' })];
+    const copyOf = (lines: typeof here) => ({ engine: VERSION, title: highestOf({ lines, title: null }), lines, notes: {} });
+    const at = (lines: typeof here) => ({ ...kept(), lines, title: null });
+    const joined = joinCopy(at(here), copyOf(there));
+    expect(joined.lines).toHaveLength(15);
+    expect(ratingFrom(joined.lines)).toMatchObject({ number: 1250, title: 2 });
+    expect(ratingFrom(joined.lines, joined.title)).toMatchObject({ number: 1250, title: 5 });
+    // the same on the other device, and brought in twice
+    expect(joinCopy(at(there), copyOf(here))).toEqual(joined);
+    expect(joinCopy({ ...at(here), ...joined }, copyOf(there))).toEqual(joined);
+  });
+
+  it('goes when the rating starts over, from the browser too', async () => {
+    useRatingHistory.setState({ lines: had(times(5, 1800)), title: 6 });
+    g().check();
+    expect(now().title).toBe(6);
+    eraseRating();
+    for (const state of [kept(), inBrowser()]) expect(state).toMatchObject({ lines: [], notes: {}, title: null });
+    expect(now()).toMatchObject({ number: null, title: null, finished: 0, missing: 5 });
+    await useRatingHistory.persist.rehydrate();
+    expect(now().title).toBeNull();
+  });
+
+  it('that is none is not believed from the storage', async () => {
+    useRatingHistory.setState({ lines: had(times(5, 1500)) });
+    const stored = JSON.parse(storage.get(RATING_KEY)!);
+    for (const bad of [undefined, null, 'x', 9, -1, 2.5, {}]) {
+      storage.set(RATING_KEY, JSON.stringify({ ...stored, state: { ...stored.state, title: bad } }));
+      await useRatingHistory.persist.rehydrate();
+      expect(kept().title, String(bad)).toBeNull();
+      expect(now().title, String(bad)).toBe(3);
+    }
+  });
+
+  it('and number are not told while a long history is being worked out, so that nothing runs up through them', () => {
+    const waiting = (n: number) => had(times(n, 0), { of: RATED.slice(60), day: '2026-12-02' }).map(({ parts: _, ...line }) => line);
+    const lines = had(times(5, 1500));
+    // up to five that wait, it stands as it was before the first of them
+    expect(ratingFrom([...lines, ...waiting(5)])).toMatchObject({ number: 1500, title: 3, waiting: 5, finished: 5, missing: 0 });
+    expect(ratingFrom([...lines, ...waiting(6)])).toMatchObject({ number: null, title: null, waiting: 6, finished: 5, missing: 0 });
+    // but for a title reached before
+    expect(ratingFrom([...lines, ...waiting(6)], 4)).toMatchObject({ number: null, title: 4 });
+  });
+});
+
+describe('a copy put to the rating (its file: tests/progressCopy.test.ts; the whole of it: tests/history.test.ts)', () => {
+  const note = (more: object = {}) => ({ ...newAccount(), ...more });
+  const form = (n: number) => `${n + 1000}`.padEnd(81, '0');
+  const line = (n: number, day: string, more: object = {}) => ({ id: `${n}`.padEnd(8, 'x'), puzzle: RATED[n].fixedForm, day, no: 1, alone: true, ...more });
+  const here = (more: object) => ({ ...kept(), lines: [], notes: {}, title: null, ...more });
+
+  it('this device’s own notes come last, so they are the last to be forgotten, and a puzzle helped in both has the larger account', () => {
+    const [mine, both] = [form(900), form(901)];
+    const theirs = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [form(i), note({ digits: 1 })]));
+    const { notes } = joinCopy(here({ notes: { [mine]: note({ hard: 1 }), [both]: note({ digits: 2 }) } }), { engine: VERSION, title: null, lines: [], notes: { [both]: note({ checks: 3 }), ...theirs } });
+    expect(Object.keys(notes)).toHaveLength(500);
+    expect(Object.keys(notes).slice(-2)).toEqual([mine, both]);
+    // two of the copy's went for them, its oldest
+    expect(Object.keys(notes)[0]).toBe(form(2));
+    expect(notes[mine]).toEqual(note({ hard: 1 }));
+    expect(notes[both]).toEqual(note({ digits: 2, checks: 3 }));
+  });
+
+  it('help on a puzzle finished on either device is done with', () => {
+    const [a, b] = [line(90, '2026-12-01'), line(91, '2026-12-02')];
+    const { lines, notes } = joinCopy(here({ lines: [a], notes: { [b.puzzle]: note({ digits: 1 }), [form(1)]: note() } }), { engine: VERSION, title: null, lines: [b], notes: { [a.puzzle]: note({ hard: 2 }) } });
+    expect(lines).toEqual([a, b]);
+    expect(Object.keys(notes)).toEqual([form(1)]);
+  });
+
+  it('parts another version of the engine worked out are worked out afresh, and what is known here stands', () => {
+    const { parts } = RATED[92];
+    const theirs = { ...parts, digits: 1 };
+    const { lines } = joinCopy(here({ lines: [line(92, '2026-12-05', { parts })] }), {
+      engine: '0.9',
+      title: null,
+      lines: [line(92, '2026-12-01', { parts: theirs }), line(93, '2026-12-02', { parts: theirs })] as never,
+      notes: {}
+    });
+    // (the first time it was finished counts, whoever worked out its parts)
+    expect(lines).toEqual([line(92, '2026-12-01', { parts }), line(93, '2026-12-02')]);
   });
 });
 

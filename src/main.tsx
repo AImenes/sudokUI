@@ -16,11 +16,13 @@ import './ui/controls.css';
 import './ui/season.css';
 import './ui/finish.css';
 import './ui/menus.css';
+import './ui/you.css';
 import { useGame, asRead, keepHelp } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
 import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
-import { useRatingHistory } from './state/ratingHistory';
+import { useRatingHistory, workOut } from './state/ratingHistory';
+import { countHere, useHistory } from './state/history';
 import { historyErasedElsewhere } from './state/eraseHistory';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
@@ -151,7 +153,8 @@ const STORES: Record<string, { persist: { rehydrate: () => unknown } }> = {
   'sudokui-game-v1': useGame,
   'sudokui-stats-v1': useStats,
   'sudokui-daily-v1': useDailyStats,
-  'sudokui-rating-v1': useRatingHistory
+  'sudokui-rating-v1': useRatingHistory,
+  'sudokui-history-v1': useHistory
 };
 const GAME = SAVES[0];
 
@@ -222,6 +225,12 @@ function inPlace(): boolean {
   return true;
 }
 
+/** once the saves are read as they now stand: this device's counts under a name for today, and the engine's work left undone */
+const takeStock = () => {
+  countHere();
+  workOut();
+};
+
 play.hooks = {
   give: () => {
     useGame.getState().setAway(true);
@@ -241,12 +250,13 @@ play.hooks = {
       // a daily helped under a build from before that was noted, under way
       // in the saves as they stand: noted now, before anything can clear it
       keepHelp();
+      takeStock();
       // come back by Back or Forward before it ever started: its start
       // follows the rule of Back and Forward (src/ui/App.tsx)
       if (back && !acted()) cameBack();
       return;
     }
-    if (!changed || inPlace()) return;
+    if (!changed || inPlace()) return takeStock();
     play.leave();
     // into the saves as they are, the way every page starts. A page come
     // back by Back or Forward (from the back-forward cache) keeps its
@@ -303,6 +313,7 @@ const claimed = Promise.race([startPlay(!!reloadMark.again, !!reloadMark.here), 
     if (play.role !== 'solo') return;
     arrive();
     keepHelp();
+    takeStock();
   });
 Promise.all([startLocales().catch(() => {}), claimed]).finally(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(

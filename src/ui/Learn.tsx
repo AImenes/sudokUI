@@ -23,7 +23,8 @@ import { boardSvg, legendOf, swatchStyle, Example } from '../content/boardSvg';
 import { earlierLine } from '../content/earlier';
 import type { Piece } from '../content/earlier';
 import { share, worth } from '../content/frequency';
-import { useStats, learnNextScore } from '../state/stats';
+import { useProgress } from '../state/history';
+import { learnNextScore } from '../state/stats';
 import { LearnText, langPrefix, exampleStep, creditLine, exampleSource } from '../content/learnLocale';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { useShowsOwnRating } from '../state/playerRating';
@@ -466,7 +467,7 @@ function TechniqueList({
   focus,
   query,
   setQuery,
-  sort,
+  sort: chosen,
   setSort,
   open,
   setOpen,
@@ -510,9 +511,12 @@ function TechniqueList({
   }, []);
 
   // what the player has done with each technique, for the mastery line
-  // and the "learn next" order (src/state/stats.ts)
-  const techs = useStats((s) => s.techs);
-  const sorts = useMemo(() => sortOptions(lt), [lt]);
+  // and the "learn next" order (src/state/history.ts), where they want to
+  // see it (You, Show my progress)
+  const { techs } = useProgress();
+  const shows = useSettings((s) => s.showProgress);
+  const sorts = useMemo(() => sortOptions(lt).filter((s) => shows || s.value !== 'next'), [lt, shows]);
+  const sort = chosen === 'next' && !shows ? 'worth' : chosen;
 
   const q = searchKey(query);
   const groups = useMemo((): Group[] => {
@@ -645,7 +649,7 @@ function TechniqueList({
                   {sort !== 'family' && (
                     <span className="learn-freq">{lt.frequency(tech)}</span>
                   )}
-                  {techs[tech] && (
+                  {shows && techs[tech] && (
                     <span className="learn-mastery">
                       {lt.s('Your play: {n} unaided, {h} from hints', { n: techs[tech]!.unaided, h: techs[tech]!.hinted })}
                     </span>

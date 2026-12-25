@@ -58,7 +58,7 @@ button is found by its place:
 
 | Caption | Entries |
 | --- | --- |
-| At the top of the screen | Level and rating; Timer and pause; Theme; How to play (the ⓘ); Settings |
+| At the top of the screen | Level and rating; You (the player's title and number, where they have one); Timer and pause; Theme; How to play (the ⓘ); Settings |
 | Entry modes, over the number keys | Digit, Corner, Centre, Colour; Multi |
 | Number keys | Number keys: a key, and one with the all-placed dot |
 | Under the number keys | Undo, Redo, Erase, Swap, Hide marks |
@@ -74,6 +74,12 @@ media queries (`useMedia`):
 - The theme button is listed where the bar has one (wider than 560 px),
   Multi where there is a touch screen, the clock where "Show timer" is on
   (off, the entry is "Pause").
+- The way to [You](you.md) in the bar is listed on a screen wider than 860
+  px, as long as the player has a title to show there and has not turned it
+  off (`useYouChip`). It is drawn with their own title and number: "Your
+  title and your rating. Opens your records, your progress and backups."
+  The line under it says that it steps aside when the bar is short of room,
+  and that Settings has the same page.
 - While "Hide difficulty while playing" hides the level, or the game
   keeps its level secret by its own mark (Surprise me: new-game.md), the
   legend draws the 🎲 chip and tells no level or rating.

@@ -31,6 +31,9 @@ import { tellDoorLook } from './theme';
 import { lookAvailable } from '../content/season';
 import { softHyphens, nameIfBroken } from '../content/softHyphens';
 import { headingWords, nameIfHeadingBroken } from './headingWords';
+import { openYou } from '../state/you';
+import { Next } from './YourRating';
+import { Toggle } from './Toggle';
 import { useTabRow } from './tabRow';
 
 // The rating summary in the chosen language. English is at hand; a
@@ -40,45 +43,6 @@ import { useTabRow } from './tabRow';
 // reads in English.
 function useRatingSummary(): string {
   return useLearnLocale()?.rating.summary ?? RATING_SUMMARY;
-}
-
-function Toggle({
-  label,
-  hint,
-  value,
-  onChange,
-  disabled = false,
-  sub = false
-}: {
-  label: string;
-  hint?: string;
-  value: boolean;
-  onChange: (v: boolean) => void;
-  disabled?: boolean;
-  /** a part of the setting above it, drawn indented under it */
-  sub?: boolean;
-}) {
-  // a long word may break at its syllables on a narrow phone; the switch is
-  // still named by the plain words, as the label around it would name it
-  const broken = !!nameIfBroken(label) || (!!hint && !!nameIfBroken(hint));
-  return (
-    <label className={['setting-row', sub && 'sub', disabled && 'disabled'].filter(Boolean).join(' ')}>
-      <div className="setting-text">
-        <span>{softHyphens(label)}</span>
-        {hint && <small>{softHyphens(hint)}</small>}
-      </div>
-      <button
-        role="switch"
-        aria-label={broken ? [label, hint].filter(Boolean).join(' ') : undefined}
-        aria-checked={value}
-        disabled={disabled}
-        className={`switch ${value ? 'on' : ''}`}
-        onClick={() => onChange(!value)}
-      >
-        <span className="knob" />
-      </button>
-    </label>
-  );
 }
 
 /** the corner marks each choice's drawing shows: a few, a 5 among them, which 3×3 puts in the middle */
@@ -175,11 +139,11 @@ function EraseHistory() {
         <HelpQuestion label={t('What does erasing play history remove?')} expanded={help}
           controls="erase-note" onClick={() => setHelp(!help)} />
       </div>
-      <p id="erase-note" hidden={!help}>{t('Your games and personal records live in this browser. Erasing them keeps your settings, privacy choices and offline access. Other devices are unaffected.')}</p>
+      <p id="erase-note" hidden={!help}>{t('Your games and personal records live in this browser. Erasing them keeps your settings, privacy choices and offline access. Other devices, and copies you have saved, are unaffected.')}</p>
       {(help || ask) && <p id="erase-server">{t('Daily and Advent times already sent and anonymous counts stay on the server.')}</p>}
       <div id="erase-confirm" hidden={!ask}>
         <strong>{t('Erase play history in this browser?')}</strong>
-        <p id="erase-loss">{t('This permanently removes current and saved games, practice records, streaks, S puzzle progress, best times, your rating and unsent results. The app will reopen with a fresh puzzle.')}</p>
+        <p id="erase-loss">{t('This permanently removes current and saved games and everything under You: solves and times by level, streaks, dailies, Advent doors, S puzzles, techniques, your rating and title with the list of puzzles you have finished, and what came in with a copy. Unsent results go too. The app will reopen with a fresh puzzle.')}</p>
         {failed && <p role="alert">{t('Could not erase history. Check that this tab can play and use browser storage.')}</p>}
         <div className="erase-buttons">
           <button type="button" ref={cancel} onClick={() => { setAsk(false); trigger.current?.focus(); }}>{t('Cancel')}</button>
@@ -396,8 +360,14 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         <RatingChoice />
         <Toggle
           label={t('Personal rating')}
-          hint={ownNumber ? t('Roughly how hard a puzzle you can manage, with a title to go with it. Kept in this browser alone') : t('It builds on sudokUI’s rating, so it rests while HoDoKu’s is shown')}
-          disabled={!ownNumber}
+          hint={
+            !s.showProgress
+              ? t('Hidden together with your progress. Show your progress again under You')
+              : ownNumber
+              ? t('Roughly how hard a puzzle you can manage, with a title to go with it. Worked out on this device, and never sent')
+              : t('It builds on sudokUI’s rating, so it rests while HoDoKu’s is shown')
+          }
+          disabled={!ownNumber || !s.showProgress}
           sub
           value={s.personalRating}
           onChange={(v) => s.set({ personalRating: v })}
@@ -670,6 +640,13 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
           value={s.dontCount}
           onChange={(v) => s.set(v ? { dontCount: true, countPlays: false } : { dontCount: false })}
         />
+        <button type="button" className="pref-you" aria-label={nameIfHeadingBroken(`${t('Back up and restore')} ${t('Save your progress in a file, or bring one in')}`)} onClick={() => openYou('copy')}>
+          <span>
+            {headingWords(t('Back up and restore'))}
+            <small>{headingWords(t('Save your progress in a file, or bring one in'))}</small>
+          </span>
+          <Next />
+        </button>
         <EraseHistory />
         <p className="dialog-note">
           <a href={`${t.lang === 'en' ? '' : `/${t.lang}`}${PRIVACY_URL}`} target="_blank" rel="noreferrer">
