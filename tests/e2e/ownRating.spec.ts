@@ -347,3 +347,27 @@ test('the setting is the two marks side by side, sudokUI’s to the left and HoD
   const colours = () => group.locator('.rating-choice').evaluate((e) => [getComputedStyle(e.querySelector('.split-s')!).fill, getComputedStyle(e.querySelector('.hodoku-mark')!).stroke, getComputedStyle(e.querySelector('button')!).color]);
   await expect.poll(async () => new Set(await colours()).size).toBe(1);
 });
+
+for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
+  test(`New game says that its limits are HoDoKu’s points while ours is the number shown, and no range runs into a name (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, WORKED, { ratingShown: 'sudokui', lang, langNewsSeen: true });
+    await page.locator('.menu-row button').first().click();
+    const dialog = page.locator('.new-dialog');
+    await expect(dialog.locator('.level-scale')).toContainText('HoDoKu');
+    for (const level of ['Beginner', 'Nightmare']) await expect(dialog.locator(`[data-level="${level}"]`)).toHaveAccessibleName(/sudokUI.*HoDoKu/);
+    await expect(dialog.locator('.level-row')).toHaveCount(7);
+    for (const row of await dialog.locator('.level-row').all()) {
+      const [name, range] = [(await row.locator('.level-name strong').boundingBox())!, (await row.locator('.level-range').boundingBox())!];
+      expect(name.x + name.width).toBeLessThanOrEqual(range.x);
+      expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    }
+    expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+test('and with HoDoKu’s number New game is as it was', async ({ page }) => {
+  await open(page, WORKED);
+  await page.locator('.menu-row button').first().click();
+  await expect(page.locator('.new-dialog [data-level="Nightmare"] .level-range')).toHaveText('above 3000');
+  await expect(page.locator('.new-dialog .level-scale')).toHaveCount(0);
+});

@@ -102,8 +102,11 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. For the production build, offline cache
-and browser tests, run the following in the same checkout.
+Open the local address printed by Vite. To try it on a phone on the same network,
+run `npm run dev -- --host` and open the Network address it prints.
+
+For the production build, offline cache and browser tests, run the following
+in the same checkout.
 
 ```sh
 npm test

@@ -199,7 +199,15 @@ and the dot stay on the name's line (`align-self: start`), so a crowded
 row is a row with one line more and nothing in it moves sideways. A
 wider typeface than the phone's own can crowd Beginner's and Nightmare's
 rows at 360 px too (the test runner's is 10% wider): they fall back the
-same way.
+same way. Under 360 px the range breaks in two before it runs into the
+name.
+
+**With sudokUI's own rating in the top bar** (Settings, Playing, Rating)
+one quiet line, "HoDoKu rating", stands over the ranges, and a screen
+reader hears it in Beginner's and Nightmare's rows. The limits are
+HoDoKu's points there too, and the tag "sudokUI" beside "above 3000"
+would otherwise read as a promise about the other number: such a puzzle
+shows about 2500 of ours.
 
 ### Surprise me keeps the level secret
 

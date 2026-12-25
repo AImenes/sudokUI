@@ -44,7 +44,7 @@ So the header can say "1730 · Hard", and the two say different things: the leve
 
 - The small gauge in the header belongs to HoDoKu's score, so it is hidden while our number is shown.
 - "Hide difficulty while playing" hides every rating and the level, and none of ours is even worked out. Once the puzzle is solved, the number and the card are there. The doors of the Advent calendar keep theirs to themselves too, until each is solved.
-- "Aim for a rating" works on HoDoKu's scale whatever you choose. While our number is shown, it says so.
+- "Aim for a rating" works on HoDoKu's scale whatever you choose. While our number is shown, it says so. So does the list of levels in New game, where "Nightmare, above 3000" would otherwise seem to promise 3000 of ours.
 - Developer mode used to show an older sudokUI figure and subtract HoDoKu's score from it. That figure is a sum of step prices, not this rating. It is now called "path cost", and the subtraction is gone.
 
 **The worked example** on the public page shows two puzzles that differ by one given: 1730 with it missing, 780 with it there. Their numbers and shares are fixed text, held to the engine by `tests/ratingGuide.test.ts`. The first bar compares all the work of the two, and the others divide up the work of one. No text says any more that 500 points is twice the work. The formula is 500 x log2(1 + work / 100), so 500 points is about 2.5 times the work at 780, 2.1 times at 1730, and close to twice only near the top.

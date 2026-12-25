@@ -4423,6 +4423,13 @@ textarea {
   line-height: 20px;
   white-space: nowrap;
 }
+/* the narrowest phones in a wide typeface: the range breaks before it runs into the name ("Cauchemar", "au-delà de 3000") */
+@media (min-width: 280px) and (max-width: 359.98px) {
+  .level-row { grid-template-columns: 20px minmax(min-content, 1fr) auto; }
+  .level-range { white-space: normal; text-align: end; }
+}
+/* whose points the ranges are, over their column, while the top bar shows sudokUI's own number */
+.new-note.level-scale { margin: 0 var(--gap-3) 4px; text-align: end; }
 
 .level-line {
   grid-column: 2 / -1;
