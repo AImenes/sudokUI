@@ -286,6 +286,7 @@ player meets:
 | `src/ui/Toggle.tsx` | a switch, as Settings and You draw it |
 | `src/state/you.ts` | which page is open |
 | `src/state/history.ts` | the history itself: `useProgress`, `countHere`, `historyCopy`, `openCopy`, `bringIn`, `takeOut` |
+| `src/state/savesTogether.ts` | several saves written as one, or none of them |
 | `src/state/ratingHistory.ts` | the finished puzzles and the help on them, for the rating |
 | `src/progress/counts.ts` | the counts and their names, and how two are joined |
 | `src/progress/copy.ts` | the file: written, read and checked |

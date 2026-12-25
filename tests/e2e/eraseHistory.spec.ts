@@ -90,10 +90,11 @@ test('erasing requires confirmation, survives an offline reload, and never resen
   expect((await read(page, stats))?.state.techs ?? {}).toEqual({});
   expect((await read(page, stats))?.state.bands ?? {}).toEqual({});
   expect((await read(page, daily))?.state.pending ?? {}).toEqual({});
-  expect((await read(page, daily))?.state.tokens ?? {}).toEqual({});
+  // (a mark of its own, by which it knows of an erase in an older build: src/state/history.ts)
+  expect((await read(page, daily))?.state.tokens ?? {}).toEqual({ history: '1' });
   expect(await read(page, 'sudokui-daily-help-v1')).toBeNull();
   await newRecords(page);
-  expect(await read(page, 'sudokui-logo-v1-Hard')).toBeNull();
+  expect(await read(page, 'sudokui-logo-v1-Hard')).toEqual([]);
   expect(await read(page, queue)).toBeNull();
   expect((await read(page, settings)).state).toMatchObject({ theme: 'charcoal', autoSendDaily: false, countPlays: true });
   expect(await page.evaluate(() => localStorage.getItem('unrelated'))).toBe('keep');
@@ -153,6 +154,64 @@ test('an erase in a tab of an older build, which knows neither the help notes no
   expect(await read(page, 'sudokui-daily-help-v1')).toBeNull();
   await newRecords(page);
 });
+
+test('an older release, back for a day, erases and then plays a daily: what the player erased does not come back with this one', async ({ page }) => {
+  await seed(page);
+  // this version has been here: an hour, a minute, one start
+  await page.goto('/#p=' + puzzle);
+  await gameOnBoard(page, puzzle);
+  expect((await read(page, RATING)).state.lines).toEqual(LINES);
+  await page.goto('/robots.txt');
+  const before = await page.evaluate(({ known, daily }) => {
+    const kept = JSON.parse(localStorage.getItem(daily)!);
+    for (const key of [...known, ...['Easy', 'Medium', 'Hard', 'Unfair', 'Extreme'].map((level) => 'sudokui-logo-v1-' + level)]) localStorage.removeItem(key);
+    // and a daily played there, helped by nothing, with its time sent
+    localStorage.setItem(daily, JSON.stringify({ version: 2, state: {
+      tokens: { 125: 'new-token' }, submitted: { 125: 300 }, pending: {}, summaries: {}, played: { 125: { date: '2027-03-05', level: 'Hard', score: 700, seconds: 300, assisted: false } }
+    } }));
+    localStorage.setItem('sudokui-logo-v1-Extreme', '[7]');
+    return kept.state;
+  }, { known: [games, stats, daily, queue], daily });
+  expect(before.tokens['1']).toBe('local-token');
+  for (let visit = 0; visit < 2; visit++) {
+    await page.goto('/');
+    await gameOnBoard(page);
+    expect(await read(page, 'sudokui-daily-help-v1')).toBeNull();
+    await newRecords(page);
+    expect((await read(page, daily)).state).toMatchObject({ submitted: { 125: 300 }, helped: {} });
+    expect(Object.keys((await read(page, daily)).state.played)).toEqual(['125']);
+  }
+});
+
+for (const tab of ['closed', 'still open'] as const)
+  test(`and today’s daily, opened there anew without help, is not helped by what was used on it before the erase, with that release’s tab ${tab}`, async ({ page, context }) => {
+    await seed(page);
+    await page.goto('/#daily');
+    await expect(page.locator('.app').getByText(/Daily/).first()).toBeVisible();
+    await expect.poll(async () => (await read(page, games))?.state.info?.dailyNo ?? null).not.toBeNull();
+    const no: number = (await read(page, games)).state.info.dailyNo;
+    expect((await read(page, games)).state.assisted).toBe(false);
+    // what that release leaves after its erase, the daily opened and the day's numbers fetched: this one's
+    // records and its note of the help, no mark on any list, and a dailies' save that knows of neither
+    await page.evaluate(({ daily, stats, no, records }) => {
+      for (const [key, save] of Object.entries(records)) localStorage.setItem(key, JSON.stringify(save));
+      for (const level of ['Easy', 'Medium', 'Hard', 'Unfair', 'Extreme']) localStorage.removeItem('sudokui-logo-v1-' + level);
+      localStorage.removeItem(stats);
+      localStorage.setItem('sudokui-daily-help-v1', JSON.stringify({ [no]: 'told' }));
+      localStorage.setItem(daily, JSON.stringify({ version: 2, state: { tokens: {}, submitted: {}, pending: {}, summaries: {}, played: {} } }));
+    }, { daily, stats, no, records: { [RATING]: own, [HISTORY]: { ...brought, state: { ...brought.state, marked: true } } } });
+    const next = tab === 'closed' ? page : await context.newPage();
+    if (tab === 'closed') await page.goto('/robots.txt');
+    else await next.clock.setFixedTime(new Date('2027-03-05T12:01:00Z'));
+    await next.goto('/');
+    await gameOnBoard(next);
+    await expect.poll(async () => (await read(next, RATING))?.state.lines ?? []).toEqual([]);
+    await newRecords(next);
+    const { info, assisted } = (await read(next, games)).state;
+    expect({ no: info.dailyNo, assisted }).toEqual({ no, assisted: false });
+    expect(await read(next, 'sudokui-daily-help-v1')).toBeNull();
+    expect((await read(next, daily)).state.helped ?? {}).toEqual({});
+  });
 
 test('unavailable storage leaves the game in place and shows an error', async ({ page }) => {
   await page.goto('/#p=' + puzzle);

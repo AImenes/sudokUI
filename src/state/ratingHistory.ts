@@ -12,12 +12,13 @@ import { afterHelp, joinAccounts, newAccount, readAccount, type Account, type Ac
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../personalRating/history';
 import { bestFive, lastMove, numberAfter, told, TOLD_FROM, type Best, type Game } from '../personalRating/number';
 import { TITLE_FROM, titleAfter } from '../personalRating/titles';
-import { fixedForm } from '../sudokuiRating/fixedForm';
+import { fixedForm, inFixedForm, type InFixedForm } from '../sudokuiRating/fixedForm';
 import { VERSION } from '../sudokuiRating/parameters';
 import type { Parts } from '../sudokuiRating';
 import { localDateKey } from '../content/dailies';
 import { gridToString, parseGrid } from '../engine/board';
 import { solve } from '../engine/bruteForce';
+import type { Step } from '../engine/steps';
 import type { CellState, GameInfo } from './gameStore';
 import { ownRatingRequests } from './ownRating';
 import { play } from './play';
@@ -25,8 +26,8 @@ import { showsYourRating, useSettings } from './settings';
 
 /** a puzzle finished faster than this for each open cell was copied, not solved */
 const FASTEST_MS = 400;
-/** help is remembered for this many puzzles left unfinished, */
-const NOTES_KEPT = 500;
+/** help is remembered for this many puzzles left unfinished: about 350,000 characters of the browser's room at the most, */
+export const NOTES_KEPT = 2000;
 /** and what exactly was shown, so that it is free to see again, for this many */
 const SEEN_KEPT = 20;
 
@@ -103,11 +104,40 @@ function keep(change: (s: RatingHistory) => Partial<RatingHistory>): boolean {
 /** practice, and a board that opened with more than its givens (digits, or only pencil marks), are not counted */
 export const countsForRating = (info: GameInfo): boolean => !info.practiceTech && !info.fromPosition && !info.opening;
 
-// the fixed form of the puzzle on the board: worked out once, in a few milliseconds
-let formed: { puzzle: string; form: string } | null = null;
-function formOf({ puzzle, solution }: GameInfo): string {
-  if (formed?.puzzle !== puzzle) formed = { puzzle, form: fixedForm(puzzle, solution) };
-  return formed.form;
+// the fixed forms of the puzzles in hand, the board's and those kept beside it: each worked out once, in a few milliseconds
+const formed = new Map<string, InFixedForm>();
+const FORMED = 8;
+function placesOf({ puzzle, solution }: Pick<GameInfo, 'puzzle' | 'solution'>): InFixedForm {
+  let its = formed.get(puzzle);
+  if (!its) {
+    if (formed.size >= FORMED) formed.delete(formed.keys().next().value!);
+    formed.set(puzzle, (its = inFixedForm(puzzle, solution)));
+  }
+  return its;
+}
+const formOf = (info: GameInfo): string => placesOf(info).form;
+
+/**
+ * A step as it stands in the puzzle's fixed form. An account goes with the
+ * puzzle however it is turned or relabelled, and so must what has been
+ * shown of it: the same step on a turned copy is the same step.
+ */
+function onFixedForm(act: Act, info: GameInfo): Act {
+  if (!('step' in act)) return act;
+  const { cell, digit } = placesOf(info);
+  const moved = (all: Step['placements']) => all.map((one) => ({ cell: cell(one.cell), digit: digit(one.digit) }));
+  return { ...act, step: { ...act.step, placements: moved(act.step.placements), eliminations: moved(act.step.eliminations) } };
+}
+
+/** the games the player can go on with at once: on the board, set aside, and what either brings back (gameStore.ts tells) */
+let inHand: () => (GameInfo | null | undefined)[] = () => [];
+export const asksForGames = (games: typeof inHand): void => void (inHand = games);
+
+/** the accounts in the order they are forgotten in, the first first: those of the games in hand last of all */
+function toKeep(notes: [string, Account][]): [string, Account][] {
+  if (notes.length <= SEEN_KEPT) return notes;
+  const held = new Set(inHand().flatMap((info) => (info && countsForRating(info) ? [formOf(info)] : [])));
+  return [...notes.filter(([form]) => !held.has(form)), ...notes.filter(([form]) => held.has(form))].slice(-NOTES_KEPT);
 }
 
 /** a board in a word, which changes when anything on it does */
@@ -121,19 +151,20 @@ export function boardWord(cells: readonly CellState[]): string {
  * Help the player is having with the game on the board, which stands here
  * as it was before it (`assisted`: it had had help already). Nothing is said
  * of it here: the win screen says what the puzzle came to. A puzzle that
- * has been finished once is done with, and help on it is only study.
+ * has been finished once is done with, and help on it is only study. Several
+ * acts of one press are one write.
  */
-export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: boolean }, act: Act): void {
-  if (!info || !countsForRating(info)) return;
+export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: boolean }, ...acts: Act[]): void {
+  if (!info || !acts.length || !countsForRating(info)) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
   if (lines.some((line) => line.puzzle === form)) return;
   // (an account opened now cannot know the help from before it)
   const had = notes[form] ?? (assisted ? afterHelp(newAccount(), { act: 'gaveAway' }) : newAccount());
-  const now = afterHelp(had, act);
+  const now = acts.reduce((account, act) => afterHelp(account, onFixedForm(act, info)), had);
   if (now === notes[form]) return;
   const { [form]: _, ...others } = notes;
-  const all = [...Object.entries(others), [form, now] as const].slice(-NOTES_KEPT);
+  const all = toKeep([...Object.entries(others), [form, now]]);
   keep(() => ({ notes: Object.fromEntries(all.map(([key, note], i) => [key, i < all.length - SEEN_KEPT ? { ...note, seen: {} } : note])) }));
 }
 
@@ -190,16 +221,26 @@ export const highestOf = ({ lines, title }: Pick<RatingHistory, 'lines' | 'title
 export function joinCopy(here: Pick<RatingHistory, 'lines' | 'notes' | 'title'>, copy: { engine: string; title: number | null; lines: Line[]; notes: Record<string, Account> }): Pick<RatingHistory, 'lines' | 'notes' | 'title'> {
   const lines = joinLines(here.lines, ofThisEngine(copy.engine, copy.lines));
   const finished = new Set(lines.map((line) => line.puzzle));
-  // (this device's own last: they are the last to be forgotten)
-  const notes = [
+  // (this device's own last, and after them those of the games in hand, wherever they come from: they are the last to be forgotten)
+  const notes: [string, Account][] = [
     ...Object.entries(copy.notes).filter(([form]) => !here.notes[form]),
-    ...Object.entries(here.notes).map(([form, note]) => [form, copy.notes[form] ? joinAccounts(note, copy.notes[form]) : note] as const)
+    ...Object.entries(here.notes).map(([form, note]): [string, Account] => [form, copy.notes[form] ? joinAccounts(note, copy.notes[form]) : note])
   ];
   return {
     lines,
-    notes: Object.fromEntries(notes.filter(([form]) => !finished.has(form)).slice(-NOTES_KEPT)),
+    notes: Object.fromEntries(toKeep(notes.filter(([form]) => !finished.has(form)))),
     title: highest(highestOf(here), copy.title)
   };
+}
+
+/**
+ * How many unfinished puzzles, the copy's or this device's, have their help
+ * forgotten once the two are together: finished here, they would count as
+ * solved without any.
+ */
+export function leftOut(copy: Pick<RatingHistory, 'notes'>, here: Pick<RatingHistory, 'notes'>, { lines, notes }: Pick<RatingHistory, 'lines' | 'notes'>): number {
+  const finished = new Set(lines.map((line) => line.puzzle));
+  return Object.keys({ ...copy.notes, ...here.notes }).filter((form) => !notes[form] && !finished.has(form)).length;
 }
 
 // ---- the engine's work for lines that have none yet: a copy brought in, a

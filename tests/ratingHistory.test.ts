@@ -36,11 +36,14 @@ let asked: string[] = [];
 
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings, showsYourRating } = await import('../src/state/settings');
-const { useRatingHistory, ratingFrom, freshCredit, eraseRating, startOver, helpOf, unmetLast, boardWord, highestOf, joinCopy, workOut, RATING_KEY } = await import('../src/state/ratingHistory');
+const { useRatingHistory, ratingFrom, freshCredit, eraseRating, startOver, helpOf, unmetLast, boardWord, highestOf, joinCopy, leftOut, noteHelp, workOut, NOTES_KEPT, RATING_KEY } = await import('../src/state/ratingHistory');
 const { useTelemetry } = await import('../src/state/telemetry');
 const { lineText } = await import('../src/personalRating/history');
 const { newAccount } = await import('../src/personalRating/help');
 const { VERSION } = await import('../src/sudokuiRating/parameters');
+const { fixedForm } = await import('../src/sudokuiRating/fixedForm');
+const { gridToString, parseGrid } = await import('../src/engine/board');
+const { solve: solutionOf } = await import('../src/engine/bruteForce');
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
 const EASY = '..3.2.6..9..3.5..1..18.64....81.29..7.......8..67.82....26.95..8..2.3..9..5.1.3..';
@@ -417,17 +420,131 @@ describe('the account of the help', () => {
     expect(ratingFrom(kept().lines)).toMatchObject({ finished: 0, missing: 5, helped: { credits: [] } });
   });
 
-  it('is kept for 500 puzzles, and what exactly was shown for the last twenty', () => {
+  it('is kept for 2000 puzzles, and what exactly was shown for the last twenty', () => {
+    expect(NOTES_KEPT).toBe(2000);
     g().check();
     const [form, note] = Object.entries(kept().notes)[0];
-    useRatingHistory.setState({ notes: Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`${i + 1000}`.padEnd(81, '0'), note])) });
+    useRatingHistory.setState({ notes: Object.fromEntries(Array.from({ length: NOTES_KEPT }, (_, i) => [`${i + 1000}`.padEnd(81, '0'), note])) });
     start(EASY);
     g().check();
-    expect(notes()).toHaveLength(500);
+    expect(notes()).toHaveLength(NOTES_KEPT);
     expect(Object.keys(kept().notes)[0]).toBe('1001'.padEnd(81, '0'));
     expect(notes().filter((n) => Object.keys(n.seen).length)).toHaveLength(20);
     expect(notes()[0].checks).toBe(1);
     expect(form).toHaveLength(81);
+  });
+
+  it('is never forgotten for a game that can be gone on with, the one on the board or the one set aside, however many come after it', () => {
+    const note = { ...newAccount(), hard: 1, seen: { 'X_WING +1': 2 as const } };
+    const others = (from: number) => Object.fromEntries(Array.from({ length: NOTES_KEPT }, (_, i) => [`${i + from}`.padEnd(81, '0'), note]));
+    g().check();
+    const parked = { ...g(), info: g().info! };
+    const [form] = Object.keys(kept().notes);
+    start(EASY);
+    useGame.setState({ setAside: parked as never });
+    g().check();
+    const onBoard = Object.keys(kept().notes).find((one) => one !== form)!;
+    // a year of others here, and as many in a copy
+    useRatingHistory.setState((s) => ({ notes: { ...s.notes, ...others(1000) } }));
+    start(HARD);
+    useGame.setState({ setAside: parked as never });
+    g().check();
+    expect(Object.keys(kept().notes)).toHaveLength(NOTES_KEPT);
+    expect(kept().notes[form]).toMatchObject({ checks: 1 });
+    expect(Object.keys(kept().notes[form].seen)).toHaveLength(1);
+    expect(kept().notes[onBoard]).toBeUndefined();
+    const { notes } = joinCopy(kept(), { engine: VERSION, title: null, lines: [], notes: { ...others(5000), [form]: { ...newAccount(), digits: 7 } } });
+    expect(Object.keys(notes)).toHaveLength(NOTES_KEPT);
+    expect(notes[form]).toMatchObject({ checks: 1, digits: 7 });
+  });
+
+  it('nor when only a copy knows of it, as its very first: another of the copy’s goes for it, or one of this device’s own, and that is told', () => {
+    const note = { ...newAccount(), hard: 1 };
+    const others = (from: number, many = NOTES_KEPT) => Object.fromEntries(Array.from({ length: many }, (_, i) => [`${i + from}`.padEnd(81, '0'), note]));
+    g().check();
+    const [form] = Object.keys(kept().notes);
+    const copyOf = (notes: object) => ({ engine: VERSION, title: null, lines: [], notes: notes as Record<string, typeof note> });
+    for (const [mine, theirs] of [
+      [{}, { [form]: note, ...others(5000) }],
+      [others(1000), { [form]: note }],
+      [others(1000, 1500), { [form]: note, ...others(5000, 500) }]
+    ]) {
+      const here = { ...kept(), notes: mine as Record<string, typeof note> };
+      const after = joinCopy(here, copyOf(theirs));
+      expect(after.notes[form]).toEqual(note);
+      expect(Object.keys(after.notes)).toHaveLength(NOTES_KEPT);
+      expect(leftOut(copyOf(theirs), here, after)).toBe(1);
+    }
+  });
+
+  it('several acts of one press are one write, and come to what they would one by one', () => {
+    const step = (cell: number) => ({ act: 'shown', step: { tech: 'NAKED_SINGLE', placements: [{ cell, digit: 1 }], eliminations: [] } }) as never;
+    const game = { info: g().info, assisted: false };
+    const acts = [step(1), step(2), { act: 'marks' }] as never[];
+    let writes = 0;
+    const stop = useRatingHistory.subscribe(() => writes++);
+    noteHelp(game, ...acts);
+    expect(writes).toBe(1);
+    const at_once = kept().notes;
+    useRatingHistory.setState({ notes: {} });
+    for (const act of acts) noteHelp(game, act);
+    expect(kept().notes).toEqual(at_once);
+    writes = 0;
+    noteHelp(game);
+    expect(writes).toBe(0);
+    stop();
+  });
+
+  describe('goes with the puzzle however it is turned, mirrored, reordered or relabelled', () => {
+    const order = [4, 3, 5, 0, 2, 1, 8, 7, 6];
+    const names = [0, 7, 1, 9, 3, 2, 6, 5, 8, 4];
+    /** where a cell of the puzzle stands in its other shape, and what a digit is called there */
+    const shapes: [string, (cell: number) => number, (digit: number) => number][] = [
+      ['a quarter turn', (c) => (c % 9) * 9 + 8 - Math.floor(c / 9), (d) => d],
+      ['mirrored', (c) => Math.floor(c / 9) * 9 + 8 - (c % 9), (d) => d],
+      ['on its diagonal', (c) => (c % 9) * 9 + Math.floor(c / 9), (d) => d],
+      ['rows and bands in another order', (c) => order[Math.floor(c / 9)] * 9 + (c % 9), (d) => d],
+      ['columns and stacks in another order', (c) => Math.floor(c / 9) * 9 + order[c % 9], (d) => d],
+      ['two digits swapped', (c) => c, (d) => (d === 2 ? 5 : d === 5 ? 2 : d)],
+      ['all of it at once', (c) => order[c % 9] * 9 + 8 - order[Math.floor(c / 9)], (d) => names[d]]
+    ];
+    const infoOf = (puzzle: string) => ({ puzzle, solution: gridToString(solutionOf(parseGrid(puzzle)!)!), level: 'Hard', score: 1000 }) as never;
+    const step = (tech: string, placements: [number, number][], eliminations: [number, number][] = []) => {
+      const cells = (all: [number, number][]) => all.map(([cell, digit]) => ({ cell, digit }));
+      return { tech, placements: cells(placements), eliminations: cells(eliminations) } as never;
+    };
+
+    it.each(shapes)('%s: a step that was shown is free there, and another one is not', (_, cell, digit) => {
+      eraseRating();
+      const shape: string[] = [];
+      [...WORKED].forEach((given, c) => void (shape[cell(c)] = given === '.' ? '.' : `${digit(Number(given))}`));
+      const [here, there] = [infoOf(WORKED), infoOf(shape.join(''))];
+      const tell = (info: never, act: 'named' | 'shown', one: never) => noteHelp({ info, assisted: false }, { act, step: one });
+      const turned = (all: [number, number][]) => all.map(([c, d]): [number, number] => [cell(c), digit(d)]);
+      const [put, out]: [number, number][][] = [[[0, 1], [40, 2]], [[12, 5], [77, 9], [30, 2]]];
+      tell(here, 'shown', step('FULL_HOUSE', [put[0]]));
+      tell(here, 'shown', step('FULL_HOUSE', [put[1]]));
+      tell(here, 'shown', step('X_WING', [], out));
+      const [was] = Object.entries(kept().notes);
+      expect(was[1]).toMatchObject({ digits: 2, hard: 2 });
+      for (const act of ['named', 'shown'] as const) {
+        tell(there, act, step('FULL_HOUSE', turned([put[0]])));
+        tell(there, act, step('FULL_HOUSE', turned([put[1]])));
+        tell(there, act, step('X_WING', [], turned(out)));
+      }
+      expect(Object.entries(kept().notes)).toEqual([was]);
+      // the crosses under other cells or digits are another step
+      tell(there, 'shown', step('X_WING', [], turned([[13, 5], [77, 9], [30, 2]])));
+      expect(account()).toMatchObject({ digits: 2, hard: 4 });
+      tell(there, 'shown', step('FULL_HOUSE', turned([[0, 2]])));
+      expect(account()).toMatchObject({ digits: 3, hard: 4 });
+      // and back on the puzzle as it was, all of them have been shown
+      const now = account();
+      tell(here, 'shown', step('X_WING', [], [[13, 5], [77, 9], [30, 2]]));
+      tell(here, 'shown', step('FULL_HOUSE', [[0, 2]]));
+      expect(account()).toEqual(now);
+      expect(Object.keys(kept().notes)).toEqual([fixedForm(WORKED, (here as { solution: string }).solution)]);
+    });
   });
 });
 
@@ -584,12 +701,12 @@ describe('a copy put to the rating (its file: tests/progressCopy.test.ts; the wh
 
   it('this device’s own notes come last, so they are the last to be forgotten, and a puzzle helped in both has the larger account', () => {
     const [mine, both] = [form(900), form(901)];
-    const theirs = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [form(i), note({ digits: 1 })]));
+    const theirs = Object.fromEntries(Array.from({ length: NOTES_KEPT }, (_, i) => [form(i + 1000), note({ digits: 1 })]));
     const { notes } = joinCopy(here({ notes: { [mine]: note({ hard: 1 }), [both]: note({ digits: 2 }) } }), { engine: VERSION, title: null, lines: [], notes: { [both]: note({ checks: 3 }), ...theirs } });
-    expect(Object.keys(notes)).toHaveLength(500);
+    expect(Object.keys(notes)).toHaveLength(NOTES_KEPT);
     expect(Object.keys(notes).slice(-2)).toEqual([mine, both]);
     // two of the copy's went for them, its oldest
-    expect(Object.keys(notes)[0]).toBe(form(2));
+    expect(Object.keys(notes)[0]).toBe(form(1002));
     expect(notes[mine]).toEqual(note({ hard: 1 }));
     expect(notes[both]).toEqual(note({ digits: 2, checks: 3 }));
   });

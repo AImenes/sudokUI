@@ -12,6 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { answer, report, pointsFor, roundPoints, VERSION } from '../src/sudokuiRating';
+import { fixedForm, inFixedForm } from '../src/sudokuiRating/fixedForm';
 import { luck } from '../src/sudokuiRating/solvers';
 import { solutionsOf } from '../src/sudokuiRating/solutions';
 
@@ -174,6 +175,28 @@ describe('what the definition promises', () => {
     for (const puzzle of some) {
       const first = report(puzzle);
       for (let k = 0; k < 2; k++) expect(report(disguised(puzzle, next))).toEqual(first);
+    }
+  });
+
+  it('the way to a puzzle’s fixed form is told: every given stands where it says, under the digit it says', () => {
+    const next = numbers(3);
+    // (the last one is itself again after a half turn with its digits renamed: it has more than one way)
+    const halfTurn = '.......8.4...89..3..91..45....56..91..7...2..89..34....45..89..6..91...5.1.......';
+    expect([...halfTurn].reverse().map((sign) => ('.9'.includes(sign) ? sign : `${9 - Number(sign)}`)).join('')).toBe(halfTurn);
+    for (const { puzzle } of [...fixture.puzzles.filter((p, i) => i % 12 === 0 && p.fixedForm), { puzzle: WORKED }, { puzzle: halfTurn }]) {
+      for (const shape of [puzzle, disguised(puzzle, next)]) {
+        const solution = solutionsOf(shape)[0];
+        const { form, cell, digit } = inFixedForm(shape, solution);
+        expect(form).toBe(fixedForm(shape, solution));
+        const cells = Array.from({ length: 81 }, (_, c) => c);
+        expect(new Set(cells.map(cell)).size).toBe(81);
+        expect(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit)).size).toBe(9);
+        for (const c of cells) expect(form[cell(c)]).toBe(shape[c] === '.' ? '0' : `${digit(Number(shape[c]))}`);
+        // two cells that see each other do so there too
+        const house = (c: number) => [Math.floor(c / 9), c % 9, Math.floor(c / 27) * 3 + Math.floor((c % 9) / 3)];
+        const see = (a: number, b: number) => house(a).some((h, i) => h === house(b)[i]);
+        for (const a of cells) for (const b of [0, 13, 40, 77]) expect(see(cell(a), cell(b))).toBe(see(a, b));
+      }
     }
   });
 

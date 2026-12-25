@@ -51,7 +51,22 @@ function compare(a: number[], b: number[]): number {
 const turn = (grid: number[]) => grid.map((_, cell) => grid[(cell % 9) * 9 + Math.floor(cell / 9)]);
 
 /** the puzzle's givens in its fixed form, as 81 digits with 0 for an open cell */
-export function fixedForm(puzzle: string, solution: string): string {
+export const fixedForm = (puzzle: string, solution: string): string => inFixedForm(puzzle, solution).form;
+
+/** a puzzle's fixed form, and where its own cells (0 to 80, in reading order) and digits stand in it */
+export interface InFixedForm {
+  form: string;
+  cell: (cell: number) => number;
+  digit: (digit: number) => number;
+}
+
+/**
+ * The same, with the way there. A puzzle that is symmetric in itself, givens
+ * and all, has more than one way: then it is the first of them, so a cell and
+ * its mirror image are still two cells, and which is which may differ on a
+ * turned copy.
+ */
+export function inFixedForm(puzzle: string, solution: string): InFixedForm {
   const givens = Array.from(puzzle, (sign) => (sign >= '1' && sign <= '9' ? Number(sign) : 0));
   const upright = Array.from(solution, Number);
   const sideways = turn(upright);
@@ -62,12 +77,22 @@ export function fixedForm(puzzle: string, solution: string): string {
   // Several readings are left only when the solution is symmetric in itself
   // (about 1 in 10,000). Then the smallest text of the givens decides.
   const sidewaysGivens = turn(givens);
-  return readings
-    .map(({ turned, rows, columns, names }) => {
+  const { form, reading } = readings
+    .map((reading) => {
+      const { turned, rows, columns, names } = reading;
       const from = turned ? sidewaysGivens : givens;
-      return rows.map((row) => columns.map((column) => names[from[row * 9 + column]]).join('')).join('');
+      return { form: rows.map((row) => columns.map((column) => names[from[row * 9 + column]]).join('')).join(''), reading };
     })
-    .reduce((least, text) => (text < least ? text : least));
+    .reduce((least, one) => (one.form < least.form ? one : least));
+  return {
+    form,
+    cell: (cell) => {
+      const [row, column] = [Math.floor(cell / 9), cell % 9];
+      const [across, along] = reading.turned ? [column, row] : [row, column];
+      return reading.rows.indexOf(across) * 9 + reading.columns.indexOf(along);
+    },
+    digit: (digit) => reading.names[digit]
+  };
 }
 
 /** Row 1 always reads 123456789 after renaming, so row 2 is the first that

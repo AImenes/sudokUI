@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { dailyNumber } from '../../src/content/dailies';
 import { gameOnBoard } from './ready';
-import { band, cut, DAILY, enter, finished, GAME, HISTORY, RATING, save, SETTINGS, solveBoard, STATS, withPast, WORKED, type Past } from './progress';
+import { band, cut, DAILY, enter, enterFresh, finished, GAME, HISTORY, RATING, save, SETTINGS, solveBoard, STATS, withPast, WORKED, type Past } from './progress';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -678,6 +678,125 @@ test.describe('a copy', () => {
     await dialog.getByRole('button', { name: 'Bring it in' }).click();
     await expect(dialog.getByRole('status')).toHaveText('It is in, beside what was already here.');
     await second.close();
+  });
+
+  test('a page that dies half-way leaves nothing of the copy behind, and one that dies at the end leaves all of it', async ({ page, browser }) => {
+    test.setTimeout(60_000);
+    await open(page);
+    await openYou(page);
+    await row(page, 'copy').click();
+    const copy = await savedCopy(page);
+    const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    const other = await second.newPage();
+    await open(other, OTHER);
+    const dialog = await openYou(other);
+    const home = await dialog.locator('.you-panel').innerText();
+    await row(other, 'copy').click();
+    // what stands in the browser after each write
+    await other.evaluate(() => {
+      const film: Record<string, string>[] = [];
+      Object.assign(window, { film });
+      for (const how of ['setItem', 'removeItem'] as const) {
+        const write = Storage.prototype[how] as (...a: string[]) => void;
+        Storage.prototype[how] = function (this: Storage, ...a: string[]) {
+          write.apply(this, a);
+          if (this === localStorage) film.push({ ...localStorage });
+        };
+      }
+    });
+    await choose(other, copy);
+    await dialog.getByRole('button', { name: 'Bring it in' }).click();
+    await expect(dialog.getByRole('status')).toHaveText('It is in, beside what was already here.');
+    await dialog.getByRole('button', { name: 'Back up and restore' }).click();
+    await dialog.getByRole('button', { name: 'You', exact: true }).click();
+    const with_ = await dialog.locator('.you-panel').innerText();
+    expect(with_).not.toBe(home);
+    const film = await other.evaluate(() => (window as unknown as { film: Record<string, string>[] }).film);
+    const half = film.map((left, i) => ({ left, i })).filter(({ left }) => left['sudokui-undo-v1']);
+    expect(half.length).toBeGreaterThan(3);
+    // (it is written straight to the storage before the app of the next page starts)
+    await other.addInitScript(() => {
+      const left = sessionStorage.getItem('left');
+      if (!left) return;
+      sessionStorage.removeItem('left');
+      localStorage.clear();
+      for (const [key, value] of Object.entries(JSON.parse(left))) localStorage.setItem(key, value as string);
+    });
+    for (const { left, i } of [half[0], half[1], half[2], half.at(-2)!, half.at(-1)!]) {
+      const all = i === half.at(-1)!.i;
+      await other.evaluate((left) => sessionStorage.setItem('left', left), JSON.stringify(left));
+      await other.reload();
+      await gameOnBoard(other, WORKED);
+      await openYou(other);
+      expect(await dialog.locator('.you-panel').innerText(), `after write ${i}`).toBe(all ? with_ : home);
+      expect((await allSaves(other))['sudokui-undo-v1']).toBeUndefined();
+      await shut(other);
+    }
+    await second.close();
+  });
+
+  test('a browser set to save nothing for the site: the page says so before anything is asked, and the game goes on', async ({ page, browser }) => {
+    await open(page);
+    await openYou(page);
+    await row(page, 'copy').click();
+    const copy = await savedCopy(page);
+    const second = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    const other = await second.newPage();
+    const errors: string[] = [];
+    other.on('pageerror', (e) => errors.push(e.message));
+    await other.route('**/api/**', (r) => r.fulfill({ status: 204 }));
+    // as Chromium does it where the site's data is blocked: neither the storage nor the locks
+    await other.addInitScript(() => {
+      const denied = () => new DOMException('Access is denied for this document.', 'SecurityError');
+      Object.defineProperty(window, 'localStorage', {
+        get: () => {
+          throw denied();
+        }
+      });
+      navigator.locks.request = (() => Promise.reject(denied())) as never;
+    });
+    // (nothing of the game can be read back from the storage)
+    await other.goto(`/#p=${WORKED}`);
+    await gameOnBoard(other);
+    const dialog = await openYou(other);
+    const home = await dialog.locator('.you-panel').innerText();
+    await row(other, 'copy').click();
+    await choose(other, copy);
+    const line = 'This browser saves nothing for this site, so a copy can’t be brought in. Allow the site to save data, then try again.';
+    await expect(dialog).toContainText(line);
+    await expect(dialog.getByRole('button', { name: 'Bring it in' })).toHaveCount(0);
+    await expect(dialog).not.toContainText('It is in');
+    await dialog.getByRole('button', { name: 'Back up and restore' }).click();
+    await dialog.getByRole('button', { name: 'You', exact: true }).click();
+    expect(await dialog.locator('.you-panel').innerText()).toBe(home);
+    await shut(other);
+    // (You was opened from Settings, which is under it)
+    await other.locator('.settings-dialog .close-btn').click();
+    await expect(other.getByRole('dialog')).toHaveCount(0);
+    await enterFresh(other, WORKED, 81);
+    await expect(other.locator('.victory[role=dialog]')).toContainText('Solved');
+    expect(errors).toEqual([]);
+    await second.close();
+  });
+
+  test('a copy with help on more unfinished puzzles than the app remembers: it says how many are left out, also the second time', async ({ page }) => {
+    await open(page);
+    const dialog = await openYou(page);
+    await row(page, 'copy').click();
+    const copy = JSON.parse(await savedCopy(page));
+    copy.helped = Array.from({ length: 2003 }, (_, i) => `${String(i + 1).padStart(4, '0')}${'0'.repeat(77)} 1 0 0 0 0 1 0`);
+    const line = 'With this copy there is help on more unfinished puzzles than the app remembers. Left out, the oldest first: 3.';
+    await choose(page, JSON.stringify(copy));
+    await expect(dialog).toContainText(line);
+    await expect(dialog).toContainText('No new solves, but something else in the copy is not here yet');
+    await dialog.getByRole('button', { name: 'Bring it in' }).click();
+    await expect(dialog.getByRole('status')).toHaveText('It is in, beside what was already here.');
+    expect(Object.keys((await save(page, RATING)).notes)).toHaveLength(2000);
+    await dialog.getByRole('button', { name: 'Back up and restore' }).click();
+    await choose(page, JSON.stringify(copy));
+    await expect(dialog).toContainText(line);
+    await expect(dialog).toContainText('Everything else in this copy is already here.');
+    await expect(dialog.getByRole('button', { name: 'Bring it in' })).toHaveCount(0);
   });
 });
 
