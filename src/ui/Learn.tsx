@@ -8,6 +8,7 @@ import { engineLang } from '../engine/text';
 import { useSettings } from '../state/settings';
 import type { Step } from '../engine/steps';
 import { LearnModal, CurrentRating } from './Dialogs';
+import { YourRatingHere } from './YourRating';
 import { BandTable } from './BandTable';
 import { TECHS, ALL_TECHS, Tech } from '../engine/ratings';
 import { SCAN_TECHS } from '../engine/humanSolver';
@@ -397,6 +398,7 @@ export function RatingExplainer() {
   return (
     <>
       <CurrentRating />
+      <YourRatingHere />
       {/* under a tab named for sudokUI's own rating, what follows needs its name */}
       {own && <h4>{softHyphens(t('HoDoKu rating'))}</h4>}
       <p className="learn-lead">{softHyphens(rating.summary)}</p>

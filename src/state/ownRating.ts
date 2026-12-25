@@ -15,13 +15,14 @@ export const OWN_RATING_MS = 20_000;
 export const ownRatings = (makeWorker: () => RatingWorker<OwnRatingAnswer>, limit = OWN_RATING_MS, kept?: number) =>
   ratingRequests(makeWorker, VERSION, limit, kept);
 
-const shared = ownRatings(
+/** the ratings every part of the app shares */
+export const ownRatingRequests = ownRatings(
   () => new Worker(new URL('./ownRatingWorker.ts', import.meta.url), { type: 'module' }) as unknown as RatingWorker<OwnRatingAnswer>
 );
-retryOnline(shared);
+retryOnline(ownRatingRequests);
 
 /** Try again, pressed; the update bar offers the reload where only that helps (appStatus.ts) */
-export const retryOwnRating = (puzzle: string) => retryAsked(shared, puzzle, () => useAppStatus.getState().setUpdateReady('chunk'));
+export const retryOwnRating = (puzzle: string) => retryAsked(ownRatingRequests, puzzle, () => useAppStatus.getState().setUpdateReady('chunk'));
 
 /** undefined asks for nothing: pass it while the rating is not shown, or must not be told */
-export const useOwnRating = (puzzle: string | undefined): OwnRating | undefined => useRating(shared, puzzle);
+export const useOwnRating = (puzzle: string | undefined): OwnRating | undefined => useRating(ownRatingRequests, puzzle);

@@ -9,6 +9,7 @@ import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../stat
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
 import { stepsWarns } from '../state/timing';
+import { useStillCounts } from '../state/ratingHistory';
 import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
@@ -326,8 +327,12 @@ export function Controls({
   // recorded is studied, and a time that counts for nothing already is
   // asked about as any other help
   const stepsAt = useGame(stepsWarns);
-  const stepsGuarded = (run: () => void) => (stepsAt ? () => askAssist('Steps') : guarded('Steps', run));
-  const stepsQuestion = pending === 'Steps' && stepsAt;
+  // and so where only the puzzle's place in the player's own rating is at
+  // stake (src/state/ratingHistory.ts)
+  const unsolved = useGame((s) => (s.solved ? null : s.info));
+  const forRating = useStillCounts(unsolved && { info: unsolved, assisted });
+  const stepsGuarded = (run: () => void) => (stepsAt || forRating ? () => askAssist('Steps') : guarded('Steps', run));
+  const stepsQuestion = pending === 'Steps' && (stepsAt || forRating);
   // what each named assist runs once the question is answered; the keyboard
   // asks through the store (H for a hint), so the answer must find its action here
   const actions: Record<string, (() => void) | undefined> = {
@@ -714,7 +719,10 @@ export function Controls({
       {stepsQuestion && !resting && (
         <Modal className="steps-warning" icon="≡" title={t('View the solution?')} onClose={() => askAssist(null)}>
           <p className="dialog-note">{textOf(t, 'Steps')}</p>
-          <p className="dialog-note">{t('Viewing the solution will exclude this time from records and challenges.')}</p>
+          {stepsAt && <p className="dialog-note">{t('Viewing the solution will exclude this time from records and challenges.')}</p>}
+          {forRating && (
+            <p className="dialog-note">{stepsAt ? t('The puzzle will not count for your rating either.') : t('Then the puzzle will not count for your rating.')}</p>
+          )}
           <div className="hint-actions">
             <button onClick={() => use(false)}>{t('View steps')}</button>
             <button className="ghost" onClick={() => askAssist(null)}>

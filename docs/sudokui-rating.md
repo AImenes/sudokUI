@@ -124,19 +124,20 @@ With that limit most players will still seldom see an estimate: 2 of 451 dailies
 |---|---|
 | **A setting picks the number:** HoDoKu's, or the sudokUI rating as a preview. Levels, S puzzles, records, streaks, links and pictures stay HoDoKu's | "Harder than 38% of our puzzles" |
 | **A card with three ratings** when ours is chosen: sudokUI, SE and HoDoKu. It also says what the work is made of, and what the number doesn't tell. With HoDoKu chosen it holds HoDoKu's alone | The hardest step by name |
-| **New game keeps the puzzle you are in.** If two games both hold real work, the app asks | Your history as a file you can save and bring back |
-| **A daily keeps its help.** Starting it over no longer turns it into a solve without help | Your best five puzzles |
+| **New game keeps the puzzle you are in.** If two games both hold real work, the app asks | The rest of your history as a file you can save and bring back |
+| **A daily keeps its help.** Starting it over no longer turns it into a solve without help | |
+| **Your rating,** the player's own (section 6), with a copy you can save and bring in | |
 
-The two on the last lines still have open questions, and neither is needed for the preview.
+The last thing on the right still has open questions, and isn't needed for the preview.
 
-## 6. Your best five
+## 6. Your rating
 
-Not built yet. The owner decided on two lists, kept apart:
+**In the app** since 25 December 2026. It belongs to sudokUI's rating, and is on by default with it. A setting of its own, *Personal rating*, turns it off. It is inspired by chess and climbing, and has two parts:
 
-- **Best five without help.** Your five hardest puzzles, solved with no help at all.
-- **Best five with help.** Here you get credit for the part you did yourself. A hint takes one share of its own kind of step, a Check takes 10 points, and automatic pencil marks take 100.
+- **A number,** such as "about 1850". It works like a moving average. Your first ten puzzles set it. After that, a puzzle worth more pulls it up by a tenth of the gap, 50 points at most. One solved 2200 doesn't make you a 2200 player. It hardly ever falls, and a puzzle you leave costs nothing.
+- **Two lists,** kept apart: your *best five without help*, and your *best five with help*. With help a puzzle counts as the part you did yourself. A hint takes one share of its own kind of step, a Check takes 10 points, and automatic pencil marks take 100.
 
-No clock, no account, and a new puzzle can never lower either list. It is off until you turn it on.
+No clock, no account and no ranking. It is kept on the device and never sent. The exact rule, with worked examples, is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3.
 
 **Why two lists, and not one number.** Weighing help was the owner's idea, and I tested whether it was a good one. In simulation it is kinder: a finished game with a hint still counts for something. But mixed into one number, someone who can do 300 points less, and asks, passes a stronger player who never asks 43% of the time instead of 6%. Kept apart, each list means one thing. No ranking may ever rest on either.
 
@@ -164,8 +165,8 @@ Astra has answered every question in [the review](sudokui-rating-review.md), and
 |---|---|---|---|
 | 1 | Freeze this recipe as version 1.0? | Yes. No more tuning before there are new data | Astra and I |
 | 2 | How are the hardest puzzles shown? | "3000+" while you play. The experimental score is in the card, when you ask for it | The owner |
-| 3 | What does the setting change? | One number. HoDoKu stays the default | The owner |
-| 4 | The personal record | Two lists: the best five without help, and the best five with help | The owner |
+| 3 | What does the setting change? | The number you see, and with ours the player's own rating is kept. HoDoKu stays the default | The owner |
+| 4 | The personal rating | A number that moves like an average, and two lists: the best five without help, and the best five with help. On by default with our rating, and easy to turn off | The owner |
 | 5 | The name | "sudokUI rating" from the first day, marked as a preview. Never "Elo" | Astra and I |
 | 6 | The engine's licence | **Open.** Both of us would choose MIT, after a check of who wrote what. Until the owner decides, it is GPL-3 like the rest of the repository | The owner |
 | 7 | Write to those who already have results, then run the paper pilot | Yes to both. The letters are the owner's to send | The owner |

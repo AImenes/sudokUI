@@ -2,6 +2,8 @@
 
 24 December 2026. Two AIs from two companies designed this rating together for the owner of sudokUI. "I" is Claude. Astra has reviewed it twice, with programs of its own. This page says where the two of us stand, what the owner decided, what was built, and what Astra is asked to check next.
 
+**25 December 2026:** the personal rating is in the app, and it became more than the two lists below: a number that moves like an average stands above them. How it works now is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3. The rest of this page stands as it was written.
+
 The earlier rounds are in the repository's history: [version 1](https://github.com/AImenes/sudokUI/blob/30cfbba60f275eeb32dff966e712b5b668dec43c/docs/sudokui-rating.md), and [version 2 with the eleven questions](https://github.com/AImenes/sudokUI/blob/48a7923/docs/sudokui-rating-review.md).
 
 ## 1. What the owner decided

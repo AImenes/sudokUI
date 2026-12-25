@@ -27,6 +27,7 @@ import { RatingGauge, useRatingFit } from './RatingGauge';
 import { DeveloperButton, DeveloperDialog, useDeveloperRating } from './DeveloperTools';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
+import { useKeptHelp } from '../state/ratingHistory';
 import { ownRatingText } from './ownRatingText';
 import { nameTab } from './tabTitle';
 import { HodokuMark } from './HodokuMark';
@@ -572,16 +573,23 @@ function PracticeState({ standing, finds, className = 'practice-state' }: { stan
  * through for one.
  */
 function RestartKeepsHelp() {
-  const counted = countedOf(useGame((s) => s.info));
+  const info = useGame((s) => s.info);
+  const counted = countedOf(info);
   const helped = useDailyStats((s) => !!counted && keepsHelp(s, counted.no));
+  // and for the player's own rating it stays with any puzzle (src/state/ratingHistory.ts)
+  const kept = useKeptHelp(info);
   const t = useT();
-  if (!helped) return null;
   return (
-    <p className="dialog-note">
-      {counted?.door
-        ? t('You have used help on this door. It keeps that help after a restart, so its time stays out of everyone’s times.')
-        : t('You have used help on this daily. It keeps that help after a restart, so its time stays out of everyone’s times.')}
-    </p>
+    <>
+      {helped && (
+        <p className="dialog-note">
+          {counted?.door
+            ? t('You have used help on this door. It keeps that help after a restart, so its time stays out of everyone’s times.')
+            : t('You have used help on this daily. It keeps that help after a restart, so its time stays out of everyone’s times.')}
+        </p>
+      )}
+      {kept && <p className="dialog-note">{t('For your rating, the help you had stays with this puzzle.')}</p>}
+    </>
   );
 }
 
@@ -928,6 +936,10 @@ export default function App() {
     }
     const link = readAppLink(window.location);
     if (backForward) {
+      // (a hash link still on its way when the page was reloaded waits again,
+      // while there is room for it: as in the tab, below)
+      const waiting = readAppLink({ pathname: '/', search: '', hash: window.location.hash });
+      if (waiting && !holds(waiting) && !noRoom()) return void openHashLink(waiting, 'history').then(() => firstGame());
       if (link && holds(link)) backTo(link);
       return void firstGame();
     }
@@ -984,13 +996,12 @@ export default function App() {
     // a dialog asked about the game it swaps away (Restart?, Steps, Share)
     // goes with that game, as the store's questions do
     const was = useGame.getState().info;
-    if (link && holds(link) && backTo(link)) {
-      if (useGame.getState().info !== was) {
-        setDialog('none');
-        setReport(null);
-      }
-      return;
+    if (link && holds(link) && backTo(link) && useGame.getState().info !== was) {
+      setDialog('none');
+      setReport(null);
     }
+    // whichever game stands there now, the address is its own: the one Back
+    // led to may still hold a link's hash after another game's path
     const back = boardAddress();
     // no game at all, as the link left was to open the first: the address
     // Back leads to opens, as at start-up
@@ -1035,7 +1046,7 @@ export default function App() {
       // address bar waits for the play (below), or for the reload that
       // takes it, which keeps the hash (src/main.tsx)
       if (!play.acts()) return void (heldLink.current = link && { link, from });
-      markEntry();
+      markEntry(back);
       if (!link) return;
       // a dialog asked about the game the link puts aside (Restart?, Steps,
       // Share) goes with that game, as it does on Back and Forward below. A
@@ -1054,6 +1065,10 @@ export default function App() {
       if (!play.acts()) {
         followed = [];
         cameBack = back;
+        // the link of the entry left goes with it (the hashchange that comes
+        // where this one has a link of its own brings that one)
+        heldLink.current = null;
+        if (back) markEntry(true);
         return;
       }
       // a hash link: followed here, as no hashchange comes when the entry

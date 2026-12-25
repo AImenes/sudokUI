@@ -20,6 +20,7 @@ import { useGame, asRead, keepHelp } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
 import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
+import { useRatingHistory } from './state/ratingHistory';
 import { historyErasedElsewhere } from './state/eraseHistory';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
@@ -149,7 +150,8 @@ window.addEventListener('vite:preloadError', (event) => {
 const STORES: Record<string, { persist: { rehydrate: () => unknown } }> = {
   'sudokui-game-v1': useGame,
   'sudokui-stats-v1': useStats,
-  'sudokui-daily-v1': useDailyStats
+  'sudokui-daily-v1': useDailyStats,
+  'sudokui-rating-v1': useRatingHistory
 };
 const GAME = SAVES[0];
 
@@ -258,7 +260,9 @@ play.hooks = {
     // player is in (Play.boot); one Play here brought takes it as a page
     // that starts does, so a window beside it that took the play while it
     // reloaded gives it back
-    const mark = entryState({ sudokuiReload: { again: true, ...(back ? { back: true } : {}), ...(play.hereAsked ? { here: true } : {}) } });
+    // (a hash that Back or Forward led to while it was a view is no new link either)
+    const led = back || (!!window.location.hash && !!(window.history.state as { sudokuiReload?: { back?: boolean } } | null)?.sudokuiReload?.back);
+    const mark = entryState({ sudokuiReload: { again: true, ...(led ? { back: true } : {}), ...(play.hereAsked ? { here: true } : {}) } });
     try {
       if (back) window.history.replaceState(mark, '');
       else window.history.replaceState(mark, '', langRoot(useSettings.getState().lang) + window.location.hash);

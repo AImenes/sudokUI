@@ -737,11 +737,16 @@ export function markStarted() {
   markEntry();
 }
 
-/** a new entry of this page's (a hash put into the address bar), once its start-up has run: the app is on it, so it carries the mark */
-export function markEntry() {
+/**
+ * A new entry of this page's (a hash put into the address bar), once its
+ * start-up has run: the app is on it, so it carries the mark. `back`: Back
+ * or Forward led to it, and its link waits; a reload meanwhile must know it
+ * too, or the link would open as a new one and could let a game go
+ */
+export function markEntry(back = false) {
   if (!startedNow) return;
   try {
-    window.history.replaceState(entryState(), '');
+    window.history.replaceState(entryState(back ? { sudokuiReload: { back: true } } : undefined), '');
   } catch {
     /* an origin that allows no history state: Back and Forward then read as links */
   }

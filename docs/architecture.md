@@ -113,9 +113,22 @@ it any more, or after 20 seconds. Answers are kept for the visit under the
 formula's version and the givens, so a late one can never be shown for
 another puzzle. An attempt that failed is not an answer and is not kept.
 The setting that chooses it, `ratingShown`, changes the number in the
-header, the tab's title, the win line and Import, and what the rating card
-shows, and nothing else:
+header, the tab's title, the win line and Import, what the rating card
+shows, and whether the player's own rating below is kept. Nothing else:
 tests/ownRatingShown.test.ts lists the files that may know of it.
+
+**The player's own rating** ([src/personalRating/](../src/personalRating/)).
+The rule is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3,
+and the folder holds that rule alone: what help takes, the lines a rating is
+worked out from, how they are joined, the number, and the file of a copy. It
+takes only the scale and the steps' types from the rest of the app.
+[ratingHistory.ts](../src/state/ratingHistory.ts) keeps the lines
+(`sudokui-rating-v1`): the game store tells it of every act of help
+(`noteHelp`) and of a solve (`noteSolved`). While `keepsRating` (settings.ts)
+says no it stores nothing, and only remembers, until a reload, which puzzles
+had help. The number is never stored: `ratingFrom`
+works it out from the lines. [YourRating.tsx](../src/ui/YourRating.tsx) shows
+it.
 
 ## State (`src/state/`) — zustand stores
 
@@ -354,7 +367,8 @@ board ([tests/e2e/ready.ts](../tests/e2e/ready.ts)).
   reload of it, or the browser bringing back a discarded tab, starts from
   the saves as coming back does; one going into the back-forward cache
   keeps its own. A link put into a view's address bar (a hash) waits for
-  the play, and opens once the page holds it.
+  the play, and opens once the page holds it, unless Back or Forward has
+  left it by then.
 - **Limits.** Without Web Locks (an old browser) there is no cover and no
   hand-over: every page plays as one window does, and two of them write
   over each other's saves, the last write winning. Where the browser
@@ -811,7 +825,10 @@ out of it.
   come, the last thing before a game opens (`openLink`'s `wanted`): the
   board's game may have had its first move meanwhile, a digit or a pencil
   mark, and is then one to keep as well. The address goes back to the
-  board's game. (Two changes of the address in one go bring both their
+  board's game. The entry keeps in mind that Back or Forward led there
+  (`markEntry`), so the page loaded again while the link waits, or a view
+  taking the play after another window has played on, asks the same way
+  and never as a new link. (Two changes of the address in one go bring both their
   `popstate` events before either `hashchange`, so App keeps a list of the
   addresses it has followed, never only the last.) What the player
   chose in the app meanwhile (New's Daily, Import, Check & play) is not

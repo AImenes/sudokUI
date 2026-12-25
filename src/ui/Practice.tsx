@@ -8,6 +8,7 @@
 // its headings over one box of rows (docs/learn.md, "Practice").
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Modal } from './Dialogs';
+import { YourRating } from './YourRating';
 import { useStats, dailyStreak, timedOf, TIMED_SINCE } from '../state/stats';
 import { practiceSections, unpractisable, LEARNED_AT, Unpractisable } from '../content/practiceList';
 import { LEVELS, TECHS, Tech, Level } from '../engine/ratings';
@@ -267,6 +268,7 @@ export function PracticeDialog({
         <h4 className="new-heading practice-record-head" ref={record} tabIndex={-1}>
           {t('Your record')}
         </h4>
+        <YourRating />
         {played.length === 0 && !streak ? (
           <p className="new-note practice-none">{t('No finished games yet. Your solves by level, best times and the daily streak will show here.')}</p>
         ) : (

@@ -179,7 +179,7 @@ function EraseHistory() {
       {(help || ask) && <p id="erase-server">{t('Daily and Advent times already sent and anonymous counts stay on the server.')}</p>}
       <div id="erase-confirm" hidden={!ask}>
         <strong>{t('Erase play history in this browser?')}</strong>
-        <p id="erase-loss">{t('This permanently removes current and saved games, practice records, streaks, S puzzle progress, best times and unsent results. The app will reopen with a fresh puzzle.')}</p>
+        <p id="erase-loss">{t('This permanently removes current and saved games, practice records, streaks, S puzzle progress, best times, your rating and unsent results. The app will reopen with a fresh puzzle.')}</p>
         {failed && <p role="alert">{t('Could not erase history. Check that this tab can play and use browser storage.')}</p>}
         <div className="erase-buttons">
           <button type="button" ref={cancel} onClick={() => { setAsk(false); trigger.current?.focus(); }}>{t('Cancel')}</button>
@@ -394,6 +394,14 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
             is HoDoKu's dial, so its switch waits, as it was, while the
             other number is shown */}
         <RatingChoice />
+        <Toggle
+          label={t('Personal rating')}
+          hint={ownNumber ? t('Roughly how hard a puzzle you can manage. Kept in this browser alone') : t('It builds on sudokUI’s rating, so it rests while HoDoKu’s is shown')}
+          disabled={!ownNumber}
+          sub
+          value={s.personalRating}
+          onChange={(v) => s.set({ personalRating: v })}
+        />
         <Toggle
           label={t('Show rating gauge')}
           hint={ownNumber ? t('It shows HoDoKu’s rating, so it rests while the sudokUI rating is shown') : t('Appears after the rating when there is room')}

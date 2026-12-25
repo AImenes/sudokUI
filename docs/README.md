@@ -158,8 +158,8 @@ not from a chat. Where two disagree, the newer one wins, and should be fixed.
   others to use too. Its parts:
   [the exact recipe](sudokui-rating-definition.md),
   [the evidence](sudokui-rating-evidence.md),
-  [the app side](sudokui-rating-app.md) (what is built, and the best five
-  lists and history file that are not), [how it will be
+  [the app side](sudokui-rating-app.md) (what is built,
+  the player's own rating, and what is not built yet), [how it will be
   tested](sudokui-rating-next.md), and
   [the review with Astra](sudokui-rating-review.md), with the owner’s
   decisions.

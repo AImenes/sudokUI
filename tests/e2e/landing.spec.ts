@@ -144,6 +144,114 @@ test.describe('Forward to a link that was left lets no game go, though the board
     });
 });
 
+test.describe('nor does it when the page is loaded again on the way, or another window has played meanwhile', () => {
+  /** EASY with a move kept, HARD on the board, and an entry after it whose link was left before it could open */
+  async function leftBehind(page: Page, link: string) {
+    await page.goto(`/#p=${EASY}`);
+    await holds(page, [EASY, 0]);
+    await move(page);
+    await holds(page, [EASY, 1]);
+    await follow(page, `p=${HARD}`);
+    await holds(page, [HARD, 0], [EASY, 1]);
+    await follow(page, link);
+    await page.goBack();
+    await expect.poll(() => hash(page)).toBe('');
+  }
+
+  for (const moved of [true, false])
+    test(`a reload while #daily waits, ${moved ? 'then a first move: it opens nothing' : 'and no move: it opens after all'}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-10-12T10:00:00'));
+      const list = await hold(page, DAILIES);
+      await leftBehind(page, 'daily');
+      await page.goForward();
+      await expect(page).toHaveURL(/#daily$/);
+      await page.reload();
+      await page.locator('svg.board').waitFor();
+      if (moved) {
+        await move(page);
+        await holds(page, [HARD, 1], [EASY, 1]);
+      }
+      list.release();
+      if (moved) {
+        await page.waitForResponse(DAILIES).catch(() => {});
+        await page.waitForTimeout(300);
+        await holds(page, [HARD, 1], [EASY, 1]);
+        await expect(page).toHaveURL(new RegExp(`/p/${HARD.replace(/\./g, '\\.')}`));
+        expect(hash(page)).toBe('');
+      } else {
+        await expect(page).toHaveURL(/\/daily\/2026-10-12$/);
+        await expect.poll(async () => (await saved(page)).aside).toEqual([EASY, 1]);
+      }
+    });
+
+  test('Forward in the window behind the cover, the other window having played on: Play here opens nothing', async ({ page, context }) => {
+    const rating = await holdWork(page, THIRD);
+    await leftBehind(page, `p=${THIRD}`);
+    await rating.go();
+    await move(page);
+    await holds(page, [HARD, 1], [EASY, 1]);
+    const other = await context.newPage();
+    await other.route('**/api/**', (route) => route.fulfill({ status: 204 }));
+    await other.goto('/');
+    await page.getByRole('button', { name: 'Play here' }).waitFor();
+    // (as it opened in the other window, the game is paused there)
+    await other.getByRole('button', { name: 'Resume' }).first().click();
+    const second = [...HARD].findIndex((c, i) => c === '.' && i > HARD.indexOf('.'));
+    const box = (await other.locator('svg.board').boundingBox())!;
+    await other.mouse.click(box.x + ((second % 9) + 0.5) * (box.width / 9), box.y + (Math.floor(second / 9) + 0.5) * (box.width / 9));
+    await other.keyboard.press('Shift+Digit1');
+    await holds(other, [HARD, 2], [EASY, 1]);
+    await page.goForward();
+    await expect.poll(() => hash(page)).toBe(`#p=${THIRD}`);
+    await page.getByRole('button', { name: 'Play here' }).click();
+    await expect(page.getByRole('button', { name: 'Play here' })).toHaveCount(0);
+    await expect.poll(() => hash(page)).toBe('');
+    await holds(page, [HARD, 2], [EASY, 1]);
+  });
+
+  test('a link typed over the cover and left again by a jump of two: Play here opens nothing', async ({ page, context }) => {
+    await page.goto(`/#p=${EASY}`);
+    await holds(page, [EASY, 0]);
+    await move(page);
+    await follow(page, `p=${HARD}`);
+    await holds(page, [HARD, 0], [EASY, 1]);
+    await move(page);
+    await holds(page, [HARD, 1], [EASY, 1]);
+    const other = await context.newPage();
+    await other.route('**/api/**', (route) => route.fulfill({ status: 204 }));
+    await other.goto('/');
+    await page.getByRole('button', { name: 'Play here' }).waitFor();
+    await follow(page, `p=${THIRD}`);
+    await page.evaluate(() => history.go(-2));
+    await expect.poll(() => hash(page)).toBe('');
+    await page.getByRole('button', { name: 'Play here' }).click();
+    await expect(page).toHaveURL(new RegExp(`/p/${HARD.replace(/\./g, '\\.')}`));
+    await holds(page, [HARD, 1], [EASY, 1]);
+  });
+});
+
+test('Forward to a left link whose puzzle has come another way since: the address is the board’s, and a reload keeps the board', async ({ page }) => {
+  const rating = await holdWork(page, HARD);
+  await page.goto(`/#p=${EASY}`);
+  await holds(page, [EASY, 0]);
+  await move(page);
+  await follow(page, `p=${HARD}`);
+  await rating.asked();
+  await page.goBack();
+  await rating.go();
+  await page.locator('.menu-row button', { hasText: 'Import' }).click();
+  await page.locator('.import-dialog textarea').first().fill(HARD);
+  await page.locator('.import-load').click();
+  await holds(page, [HARD, 0], [EASY, 1]);
+  await move(page);
+  await holds(page, [HARD, 1], [EASY, 1]);
+  await page.goForward();
+  await expect.poll(() => new URL(page.url()).pathname + hash(page)).toBe(`/p/${HARD}`);
+  await page.reload();
+  await page.locator('svg.board').waitFor();
+  await holds(page, [HARD, 1], [EASY, 1]);
+});
+
 test.describe('two changes of the address in one go', () => {
   test('a puzzle’s link taken off again at once opens nothing', async ({ page }) => {
     await page.goto(`/#p=${EASY}`);
