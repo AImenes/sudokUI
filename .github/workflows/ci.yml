@@ -9,9 +9,9 @@ permissions:
 on:
   push:
     # Check release candidates first. A push to main deploys independently of CI.
-    branches: [main, 'claude/**', 'ux/release-*']
+    branches: [main, dev, 'claude/**', 'ux/release-*']
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 jobs:
   test-and-build:
