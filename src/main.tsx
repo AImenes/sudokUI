@@ -20,6 +20,7 @@ import { useGame, asRead, keepHelp } from './state/gameStore';
 import type { SavedGame, SetAside } from './state/gameStore';
 import { useStats } from './state/stats';
 import { useDailyStats, takePlayMarker, putPlayMarkerBack } from './state/dailyStats';
+import { useRatingHistory } from './state/ratingHistory';
 import { historyErasedElsewhere } from './state/eraseHistory';
 import { play, startPlay, acted, clearing, SAVES } from './state/play';
 import { useAppStatus, reloadIntoLatest } from './state/appStatus';
@@ -149,7 +150,8 @@ window.addEventListener('vite:preloadError', (event) => {
 const STORES: Record<string, { persist: { rehydrate: () => unknown } }> = {
   'sudokui-game-v1': useGame,
   'sudokui-stats-v1': useStats,
-  'sudokui-daily-v1': useDailyStats
+  'sudokui-daily-v1': useDailyStats,
+  'sudokui-rating-v1': useRatingHistory
 };
 const GAME = SAVES[0];
 

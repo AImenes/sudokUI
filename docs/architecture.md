@@ -117,6 +117,18 @@ header, the tab's title, the win line and Import, and what the rating card
 shows, and nothing else:
 tests/ownRatingShown.test.ts lists the files that may know of it.
 
+**The player's own rating** ([src/personalRating/](../src/personalRating/)).
+The rule is in [sudokui-rating-app.md](sudokui-rating-app.md), section 3,
+and the folder holds that rule alone: what help takes, the lines a rating is
+worked out from, how they are joined, the number, and the file of a copy. It
+takes only the scale and the steps' types from the rest of the app.
+[ratingHistory.ts](../src/state/ratingHistory.ts) keeps the lines
+(`sudokui-rating-v1`): the game store tells it of every act of help
+(`noteHelp`) and of a solve (`noteSolved`), and it does nothing while
+`keepsRating` (settings.ts) says no. The number is never stored: `ratingFrom`
+works it out from the lines. [YourRating.tsx](../src/ui/YourRating.tsx) shows
+it.
+
 ## State (`src/state/`) — zustand stores
 
 **Game store** ([gameStore.ts](../src/state/gameStore.ts)). The active game:

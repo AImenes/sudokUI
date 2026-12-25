@@ -1,0 +1,79 @@
+// A player's own number, and their best five without and with help
+// (docs/sudokui-rating-app.md, section 3). The number says about how hard a
+// puzzle the player has lately managed. It works like a moving average: one
+// hard puzzle pulls it up a little, and only many of them take it there.
+// The lists only ever grow. No clock, no opponent and no ranking anywhere.
+
+/** a finished puzzle, as far as the number and the lists look at it */
+export interface Game {
+  /** the puzzle's rating, 3000 at most */
+  rating: number;
+  /** what it is worth to the player who solved it (credit.ts) */
+  credit: number;
+  /** no help of any kind, not even help that cost nothing */
+  alone: boolean;
+  /** a simple or harder step was shown in full */
+  shown: boolean;
+  /** the points that went to such steps */
+  stepsTook: number;
+}
+
+/** the number is told from this many finished puzzles on */
+export const TOLD_FROM = 5;
+/** until this many it is found afresh each time, as the third best so far */
+export const FINDING = 10;
+/** after that it moves a tenth of the way, */
+export const SHARE = 10;
+/** at most this far up for one puzzle, */
+export const MOST_UP = 50;
+/** and at most this far down */
+export const MOST_DOWN = 20;
+/** a step shown on a puzzle this far under the number says nothing about it */
+export const FAR_UNDER = 300;
+/** the number is told to the nearest of these: it is no more exact than that */
+export const TOLD_TO = 50;
+
+/**
+ * The number after some finished puzzles, in the order they were finished.
+ * Null until TOLD_FROM of them. Not rounded (told).
+ *
+ * Up to the tenth it is the third best so far. After that a puzzle worth
+ * more than the number pulls it up by a tenth of the gap. A puzzle worth
+ * less does nothing, whatever it was and however long it took, with one
+ * exception: when a step had to be shown on a puzzle a little under the
+ * number, the number goes down by a tenth of what those steps took, and
+ * never past that puzzle's own rating.
+ */
+export function numberAfter(games: readonly Game[]): number | null {
+  if (games.length < TOLD_FROM) return null;
+  const first = games.slice(0, FINDING).map((g) => g.credit).sort((a, b) => b - a);
+  let number = first[2];
+  for (const { rating, credit, shown, stepsTook } of games.slice(FINDING)) {
+    if (credit > number) number += Math.min((credit - number) / SHARE, MOST_UP);
+    else if (shown && rating < number && rating > number - FAR_UNDER) number = Math.max(rating, number - Math.min(stepsTook / SHARE, MOST_DOWN));
+  }
+  return number;
+}
+
+/** the number as it is told: "about 1850" */
+export const told = (number: number): number => Math.round(number / TOLD_TO) * TOLD_TO;
+
+export const BEST = 5;
+
+export interface Best {
+  /** the best credits, highest first, five at most */
+  credits: number[];
+  /** their average, to the nearest whole point; null until there are five */
+  average: number | null;
+}
+
+const best = (games: readonly Game[]): Best => {
+  const credits = games.map((g) => g.credit).filter((c) => c > 0).sort((a, b) => b - a).slice(0, BEST);
+  return { credits, average: credits.length < BEST ? null : Math.round(credits.reduce((sum, c) => sum + c, 0) / BEST) };
+};
+
+/** a puzzle stands in one of the two lists, by how it was solved */
+export const bestFive = (games: readonly Game[]): { alone: Best; helped: Best } => ({
+  alone: best(games.filter((g) => g.alone)),
+  helped: best(games.filter((g) => !g.alone))
+});

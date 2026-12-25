@@ -296,7 +296,7 @@ for (const lang of ['en', 'nb', 'es', 'de', 'fr'])
     expect(await over('.topbar')).toBeLessThanOrEqual(0);
     expect(await over('.game-meta')).toBeLessThanOrEqual(0);
     await button(page).click();
-    await page.locator('.own-rating-about summary').click();
+    await page.locator('.own-rating .own-rating-about summary').click();
     await expect(page.locator('.own-rating-source a')).toHaveAttribute('href', (lang === 'en' ? '/' : `/${lang}/`) + 'sudoku-difficulty-rating/#sudokui');
     expect(await over('.learn-dialog')).toBeLessThanOrEqual(1);
     expect(await over('.current-rating')).toBeLessThanOrEqual(1);

@@ -334,8 +334,18 @@ describe('a number to look at, and nothing else', () => {
   });
 
   it('the number reaches the app through one module, and never the game, its counts or a link', () => {
-    expect(having(/from '[^']*sudokuiRating/)).toEqual(['src/state/ownRating.ts', 'src/state/ownRatingWorker.ts', 'src/ui/OwnRating.tsx', 'src/ui/ownRatingText.ts']);
-    expect(having(/\buseOwnRating\b/)).toEqual(['src/state/ownRating.ts', 'src/ui/App.tsx', 'src/ui/Dialogs.tsx', 'src/ui/OwnRating.tsx', 'src/ui/buttonHelp.tsx']);
+    // (the player's own rating is made of the numbers of the puzzles they have finished: src/personalRating, src/state/ratingHistory.ts)
+    expect(having(/from '[^']*sudokuiRating/)).toEqual([
+      'src/personalRating/credit.ts',
+      'src/personalRating/history.ts',
+      'src/state/ownRating.ts',
+      'src/state/ownRatingWorker.ts',
+      'src/state/ratingHistory.ts',
+      'src/ui/OwnRating.tsx',
+      'src/ui/YourRating.tsx',
+      'src/ui/ownRatingText.ts'
+    ]);
+    expect(having(/\buseOwnRating\b/)).toEqual(['src/state/ownRating.ts', 'src/ui/App.tsx', 'src/ui/Dialogs.tsx', 'src/ui/OwnRating.tsx', 'src/ui/YourRating.tsx', 'src/ui/buttonHelp.tsx']);
     expect(having(/from '[^']*\/seRating(Worker)?'|\buseSeRating\b/)).toEqual(['src/state/seRating.ts', 'src/ui/OwnRating.tsx']);
     // the page takes types alone from the files the workers run, or it would carry both engines itself
     for (const f of files)

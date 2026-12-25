@@ -35,7 +35,7 @@ const NO_GAME = { ...useGame.getState() };
 /** the parts in their order, each with its rows in theirs: every row the dialog can show */
 const PARTS: [heading: string, rows: string[]][] = [
   ['Appearance', ['Presets', 'Theme', 'Button style', 'Board typeface', 'App typeface', 'Doors wear the Christmas look', 'Nutella the poodle', 'Celebrate a solved puzzle']],
-  ['Playing', ['Show timer', 'Puzzle rating', 'Show rating gauge', 'Hide difficulty while playing', 'Scroll by swiping over the board', 'Track two sets of cells', 'The two colours']],
+  ['Playing', ['Show timer', 'Puzzle rating', 'Personal rating', 'Show rating gauge', 'Hide difficulty while playing', 'Scroll by swiping over the board', 'Track two sets of cells', 'The two colours']],
   [
     'Highlights',
     [
@@ -57,8 +57,8 @@ const PARTS: [heading: string, rows: string[]][] = [
   ['Data and Privacy', ['Send my daily times automatically', 'Help count plays, including offline ones', 'Leave this device out of the counts']]
 ];
 
-/** the rows added since main's dialog: the techniques hints and Steps take (19 December 2026), whose rating is shown (24 December 2026) */
-const ADDED = ['Puzzle rating', 'Hints and Steps use', 'App typeface', 'Show rating gauge', 'Button style', 'Presets'];
+/** the rows added since main's dialog: the techniques hints and Steps take (19 December 2026), whose rating is shown (24 December 2026), the player's own (25 December 2026) */
+const ADDED = ['Puzzle rating', 'Personal rating', 'Hints and Steps use', 'App typeface', 'Show rating gauge', 'Button style', 'Presets'];
 
 /**
  * Every row of the dialog on main before the sorting (c8e9513), in the

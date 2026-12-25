@@ -81,6 +81,7 @@ import { AimSection } from './AimForRating';
 import { useSettings } from '../state/settings';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
+import { freshCredit, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
 import { ownRatingText } from './ownRatingText';
 import { OwnRatingCard, OtherRatings } from './OwnRating';
 import { headingHyphens, softHyphens } from '../content/softHyphens';
@@ -881,6 +882,7 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
   const contract = useGame((s) => s.markContract);
   const setMarkContract = useGame((s) => s.setMarkContract);
   const markAssisted = useGame((s) => s.markAssisted);
+  const scanned = useGame((s) => s.scanned);
   // a solved board: looking is no help with its solve, recorded already
   const won = useGame((s) => s.won);
   const showStep = useGame((s) => s.showStep);
@@ -936,6 +938,7 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
         (st) => !solution || stepMatchesSolution(st, solution)
       );
       setSteps(all);
+      scanned(all[0]);
     }, 30);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2550,6 +2553,10 @@ export function VictoryDialog({
   const [copied, setCopied] = useState(false);
   const t = useT();
   const ownText = own && ownRatingText(own, t);
+  // what this solve came to for the player's own rating, where they keep one
+  const history = useRatingHistory();
+  const keeps = useKeepsRating();
+  const came = keeps && info ? freshCredit(history, info.puzzle) : null;
   // the player's local date, kept current: a day still to come opens Send at its midnight
   const today = useToday();
   // a published daily's global statistics (src/state/dailyStats.ts):
@@ -2803,6 +2810,12 @@ export function VictoryDialog({
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
             : t('Unassisted solve: no help, every mark your own')}
         </p>
+        {came && (
+          <p className="solve-record" role="status">
+            {t(came.alone ? 'It counts as {n} for your rating.' : 'With the help you had, it counts as {n} for your rating.', { n: points(came.credit) })}
+            {came.first !== null && ` ${t('Your rating is here: about {n}.', { n: points(came.first) })}`}
+          </p>
+        )}
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}
         {challengeLine && <p className={challengeBeaten ? 'solve-clean' : 'solve-assisted'}>{challengeLine}</p>}
         {(summary || creditsDue) && (

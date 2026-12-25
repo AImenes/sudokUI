@@ -216,6 +216,13 @@ interface Settings extends ThemeState, Appearance {
    * anything but sudokUI's name is HoDoKu's
    */
   ratingShown: 'hodoku' | 'sudokui';
+  /**
+   * The player's own rating (docs/sudokui-rating-app.md, section 3): on
+   * until switched off, and only beside sudokUI's rating of the puzzles
+   * (keepsRating, below). Off, nothing is written and nothing is shown;
+   * what was kept before stays, until the player deletes it
+   */
+  personalRating: boolean;
   /** Local diagnostics. The path cost also needs its own opt-in. */
   developerMode: boolean;
   /** "Show path cost". The key keeps the name it was stored under, so a tester's choice stands. */
@@ -364,6 +371,7 @@ export const useSettings = create<Settings>()(
       themeSeason: null,
       showGauge: false,
       ratingShown: 'hodoku',
+      personalRating: true,
       developerMode: false,
       showDevRating: false,
       beforeWinter: null,
@@ -474,6 +482,9 @@ export const useSettings = create<Settings>()(
     }
   )
 );
+
+/** the player's own rating is kept and shown: it is worked out from sudokUI's rating of the puzzles, so it rests while HoDoKu's is chosen */
+export const keepsRating = (s: Pick<Settings, 'ratingShown' | 'personalRating'>): boolean => s.ratingShown === 'sudokui' && s.personalRating;
 
 /**
  * The season's rules applied to the stored theme on the player's local
