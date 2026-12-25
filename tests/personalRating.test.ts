@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { report, type Parts } from '../src/sudokuiRating';
 import { creditFor, NO_HELP, prices, type Help } from '../src/personalRating/credit';
+import { copyText, readCopy } from '../src/personalRating/copy';
+import { afterHelp, newAccount, type Act } from '../src/personalRating/help';
+import type { Step } from '../src/engine/steps';
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../src/personalRating/history';
 import { bestFive, numberAfter, told, type Game } from '../src/personalRating/number';
 
@@ -58,8 +61,18 @@ describe('the credit for a finished puzzle (docs/sudokui-rating-app.md, section 
   });
 
   it('tells every price at once, and none for a kind the puzzle has not', () => {
-    expect(prices(report(WORKED).parts!)).toEqual({ digit: 10, simple: expect.any(Number), hard: 480 });
-    expect(prices(parts(428000, 0, 0, 51, 0, 0))).toEqual({ digit: 10, simple: null, hard: null });
+    expect(prices(report(WORKED).parts!)).toEqual({ digit: 10, simple: 40, hard: 480, marks: 100, check: 10 });
+    expect(prices(parts(428000, 0, 0, 51, 0, 0))).toEqual({ digit: 10, simple: null, hard: null, marks: 100, check: 10 });
+  });
+
+  it('the price of the next one is told after the help there was, and is what it then takes', () => {
+    const three = parts(640000, 480000, 1500000, 54, 3, 3);
+    const first = prices(three).hard!;
+    const had = help({ hard: 2, marks: true, shown: true });
+    expect(prices(three, had).hard).toBeGreaterThan(first);
+    expect(prices(three, had).hard).toBe(creditFor(three, had) - creditFor(three, { ...had, hard: 4 }));
+    expect(prices(three, had).marks).toBe(0);
+    expect(prices(three, help({ hard: 6 })).hard).toBe(0);
   });
 });
 
@@ -114,7 +127,7 @@ describe('the number (docs/sudokui-rating-app.md, section 3, "The number")', () 
   it('is told to the nearest 50', () => expect([1524, 1525, 1549.9, 3000].map(told)).toEqual([1500, 1550, 1550, 3000]));
 
   it('the two lists hold five each, by how the puzzle was solved', () => {
-    const { alone: a, helped } = bestFive([...TEN, shown(2000, 200), shown(500, 500)]);
+    const { alone: a, helped } = bestFive([...TEN, shown(2000, 200)]);
     expect(a).toEqual({ credits: [1700, 1600, 1500, 1500, 1500], average: 1560 });
     expect(helped).toEqual({ credits: [1800], average: null });
   });
@@ -142,7 +155,9 @@ describe('the lines a number is worked out from', () => {
     for (const bad of [
       null, 7, '', good.slice(0, 40), `${good} more`, good.replace('2026-12-25', '2026-02-30'), good.replace(' 1 ', ' 0 '), good.replace(' 1 ', ' -1 '),
       good.replace('a0000000', '<script>'), good.replace('alone', '1.2.3'), good.replace('alone', '1.2.3.4.5.6'), `${good}1.2.3.4.5.6`,
-      lineText(line('a', { puzzle: `11${'0'.repeat(79)}` })), lineText(line('a', { puzzle: `11${FORM.slice(2)}` }))
+      lineText(line('a', { puzzle: `11${'0'.repeat(79)}` })), lineText(line('a', { puzzle: `11${FORM.slice(2)}` })),
+      // a full grid has nothing left to solve
+      lineText(line('a', { puzzle: '123456789456789123789123456214365897365897214897214365531642978642978531978531642' }))
     ])
       expect(readLine(bad), String(bad)).toBeNull();
   });
@@ -166,6 +181,17 @@ describe('the lines a number is worked out from', () => {
     const lines = [line('a', { day: '2026-12-25', no: 7 }), line('b', { puzzle: other(1), day: '2027-01-02', no: 3 })];
     expect(nextPlace(lines, '2026-12-26')).toEqual({ day: '2027-01-02', no: 8 });
     expect(nextPlace([], '2026-12-26')).toEqual({ day: '2026-12-26', no: 1 });
+    // after the last place there is, a line can still be written and read
+    const last = line('c', { no: 999_999_999 });
+    const next = { ...line('d', { puzzle: other(2) }), ...nextPlace([last], '2026-12-26') };
+    expect(readLine(lineText(next))).toEqual(next);
+  });
+
+  it('three copies that know different things of one line agree in any order, an edited one too', () => {
+    const copies = [[line('a')], [line('a', { parts: null })], [line('a', { alone: false })]];
+    const all = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map((order) => joinLines(...order.map((i) => copies[i])));
+    for (const one of all) expect(one).toEqual(all[0]);
+    expect(all[0][0].parts).toBeNull();
   });
 
   it('a line is worth what its help left', () => {
@@ -175,9 +201,73 @@ describe('the lines a number is worked out from', () => {
     expect(gameOf(line('b', { parts, alone: false, help: had }))).toEqual({ rating: 1730, credit: 1240, alone: false, shown: true, stepsTook: 480 });
     expect(gameOf(line('c'))).toBeNull();
     expect(gameOf(line('d', { parts: null }))).toBeNull();
+    // help that left nothing was the solution, one digit at a time
+    expect(gameOf(line('e', { parts, alone: false, help: help({ digits: 53 }) }))).toBeNull();
   });
 
   it('the parts are the same for every turned and relabelled copy', () => expect(report(FORM).parts).toEqual(report(WORKED).parts));
+});
+
+describe('what help a puzzle has had', () => {
+  const step = (tech: Step['tech'], eliminations: [number, number][], placements: [number, number][] = []): Step =>
+    ({ tech, eliminations: eliminations.map(([cell, digit]) => ({ cell, digit })), placements: placements.map(([cell, digit]) => ({ cell, digit })) }) as Step;
+  const acts = (...list: Act[]) => list.reduce(afterHelp, newAccount());
+  const shown = (s: Step): Act => ({ act: 'shown', step: s });
+  const named = (s: Step): Act => ({ act: 'named', step: s });
+  const wing = step('X_WING', [[1, 2], [3, 2], [5, 2]]);
+  const part = step('X_WING', [[3, 2]]);
+
+  it('a step shown is free when a part of it has been done, and when Undo brings a part back', () => {
+    const once = acts(shown(wing));
+    expect(once).toMatchObject({ hard: 2, shown: true });
+    expect(afterHelp(afterHelp(once, named(part)), shown(part))).toBe(once);
+    const small = acts(shown(part));
+    expect(afterHelp(small, shown(wing))).toBe(small);
+  });
+
+  it('a name told is half, however much of the step is left when it is shown', () => {
+    expect(acts(named(wing), shown(part))).toMatchObject({ hard: 2 });
+    expect(acts(named(part), named(wing))).toMatchObject({ hard: 1, shown: false });
+  });
+
+  it('a step that tells nothing new is free under any name, and one that tells more is not', () => {
+    const once = acts(shown(wing));
+    expect(afterHelp(once, shown(step('SKYSCRAPER', [[1, 2], [5, 2]])))).toBe(once);
+    expect(afterHelp(once, shown(step('SKYSCRAPER', [[1, 2], [7, 2]])))).toMatchObject({ hard: 4 });
+    // its name alone gave none of it away
+    expect(acts(named(wing), shown(step('SKYSCRAPER', [[1, 2]])))).toMatchObject({ hard: 3 });
+  });
+
+  it('a digit given is one digit, whatever single it is called when it comes back', () => {
+    const once = acts(shown(step('HIDDEN_SINGLE', [], [[9, 4]])));
+    expect(once).toMatchObject({ digits: 1, simple: 0, hard: 0, shown: false });
+    expect(afterHelp(once, shown(step('FULL_HOUSE', [], [[9, 4]])))).toBe(once);
+    expect(afterHelp(once, shown(step('FULL_HOUSE', [], [[9, 5]])))).toMatchObject({ digits: 2 });
+  });
+
+  it('a Check’s board is never taken for a step', () => {
+    const once = acts({ act: 'check', board: 'X_WING' });
+    expect(afterHelp(once, shown(wing))).toMatchObject({ checks: 1, hard: 2 });
+  });
+});
+
+describe('the copy a player keeps', () => {
+  const line = readFileSync('docs/sudokui-rating-app.md', 'utf8').match(/^```\n(\w+ [\da-z]+ 2026-12-25 .*)\n```$/m)![1];
+  const copy = { engine: '1.0', lines: [readLine(line)!], notes: { [report(WORKED).fixedForm!]: { ...newAccount(), hard: 2, shown: true, noCredit: true as const } } };
+
+  it('is what the document says it is', () => {
+    expect(copy.lines[0]).toMatchObject({ puzzle: report(WORKED).fixedForm, parts: report(WORKED).parts, help: help({ hard: 2, shown: true }) });
+    expect(JSON.parse(copyText(copy))).toEqual({ kind: 'sudokUI rating history', format: 1, engine: '1.0', finished: [line], helped: [`${report(WORKED).fixedForm} 0 0 2 0 0 1 1`] });
+    expect(readCopy(copyText(copy))).toEqual(copy);
+  });
+
+  it('says why a file is not taken: cut off, newer, or something else', () => {
+    const text = copyText(copy);
+    expect(readCopy(text.slice(0, 150))).toBe('damaged');
+    expect(readCopy(text.replace('"format": 1', '"format": 2'))).toBe('newer');
+    expect(readCopy(text.replace('2026-12-25', '2026-13-25'))).toBe('damaged');
+    for (const other of ['', '{', '[]', 'null', '{"kind": "a shopping list"}']) expect(readCopy(other), other).toBe('other');
+  });
 });
 
 describe('the worked examples, game by game (docs/sudokui-rating-app.md, section 3)', () => {
@@ -193,12 +283,13 @@ describe('the worked examples, game by game (docs/sudokui-rating-app.md, section
     'puzzle 17 again, started over and finished alone': { checks: 2 },
     'a hint on one of its three hard steps': { hard: 2, shown: true },
     'a hard step named, not shown, asked twice': { hard: 1 },
-    'a hint for every digit': { digits: 51 }
+    'a hint for every digit': { digits: 51 },
+    'a hint on its one hard step': { hard: 2, shown: true }
   };
   const list = ({ credits, average }: { credits: number[]; average: number | null }) => (average === null ? `${credits.length} of 5` : `${average}`);
 
   it('are what the code answers', () => {
-    expect(rows).toHaveLength(22);
+    expect(rows).toHaveLength(24);
     const games: Game[] = [];
     for (const [no, puzzle, what, counts, number, alone, helped] of rows) {
       const work = Math.round((2 ** (+puzzle / 500) - 1) * 100) * 1000;

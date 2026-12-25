@@ -25,9 +25,14 @@ export interface Line {
   parts?: Parts | null;
 }
 
-/** the order the lines count in: the same on every device that holds the same lines */
-const before = (a: Line, b: Line): number =>
-  a.day !== b.day ? (a.day < b.day ? -1 : 1) : a.no !== b.no ? a.no - b.no : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * The order the lines count in: the same on every device that holds the same
+ * lines. (Two that share a name are one line, unless somebody has edited a
+ * file; then what they say decides, so that no order of joining matters.)
+ */
+const before = (a: Line, b: Line): number => byText(a.day, b.day) || a.no - b.no || byText(a.id, b.id) || byText(lineText(a), lineText(b));
 
 /** the lines of several copies as one: in order, each puzzle once, the first time it was finished */
 export function joinLines(...copies: readonly (readonly Line[])[]): Line[] {
@@ -37,12 +42,15 @@ export function joinLines(...copies: readonly (readonly Line[])[]): Line[] {
     if (!had) kept.set(line.puzzle, line);
     else {
       const first = before(had, line) <= 0 ? had : line;
-      const parts = first.parts ?? (first === had ? line : had).parts;
+      const parts = first.parts === undefined ? (first === had ? line : had).parts : first.parts;
       kept.set(line.puzzle, parts === first.parts ? first : { ...first, parts });
     }
   }
   return [...kept.values()].sort(before);
 }
+
+/** the last place there is: far more than anyone will finish */
+const LAST_PLACE = 999_999_999;
 
 /**
  * The day and the place for a new line: today, but never before the last
@@ -56,16 +64,22 @@ export function nextPlace(lines: readonly Line[], today: string): Pick<Line, 'da
     if (line.day > day) day = line.day;
     if (line.no > no) no = line.no;
   }
-  return { day, no: no + 1 };
+  return { day, no: Math.min(no + 1, LAST_PLACE) };
 }
 
-/** a line as the number and the lists see it; null while its parts are missing, or where there are none */
+/**
+ * A line as the number and the lists see it. Null while its parts are
+ * missing, where there are none, and where the help left nothing: that is a
+ * solution shown, one step at a time, and says nothing of the player.
+ */
 export function gameOf(line: Line): Game | null {
   if (!line.parts) return null;
   const help = line.help ?? NO_HELP;
+  const credit = creditFor(line.parts, help);
+  if (!credit) return null;
   return {
     rating: creditFor(line.parts, NO_HELP),
-    credit: creditFor(line.parts, help),
+    credit,
     alone: line.alone,
     shown: help.shown,
     stepsTook: stepsTook(line.parts, help)
@@ -93,7 +107,7 @@ const wholes = (text: string, many: number): number[] | null => {
 /** a real day, written as the calendar writes it */
 const isDay = (day: string): boolean => /^\d{4}-\d\d-\d\d$/.test(day) && new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
 
-/** no digit twice in a row, a column or a box, and enough givens for one solution */
+/** no digit twice in a row, a column or a box, enough givens for one solution, and something left to solve */
 function couldBePuzzle(puzzle: string): boolean {
   if (!/^\d{81}$/.test(puzzle)) return false;
   const seen = new Set<string>();
@@ -108,7 +122,7 @@ function couldBePuzzle(puzzle: string): boolean {
       seen.add(house + d);
     }
   }
-  return givens >= 17;
+  return givens >= 17 && givens < 81;
 }
 
 /** the line a text says, or null where it says none: nothing in a file or a save is taken on trust */

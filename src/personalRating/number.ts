@@ -1,8 +1,8 @@
 // A player's own number, and their best five without and with help
 // (docs/sudokui-rating-app.md, section 3). The number says about how hard a
-// puzzle the player has lately managed. It works like a moving average: one
+// puzzle the player manages. It works like a moving average: one
 // hard puzzle pulls it up a little, and only many of them take it there.
-// The lists only ever grow. No clock, no opponent and no ranking anywhere.
+// No finished puzzle can lower a list. No clock, no opponent and no ranking anywhere.
 
 /** a finished puzzle, as far as the number and the lists look at it */
 export interface Game {
@@ -68,7 +68,7 @@ export interface Best {
 }
 
 const best = (games: readonly Game[]): Best => {
-  const credits = games.map((g) => g.credit).filter((c) => c > 0).sort((a, b) => b - a).slice(0, BEST);
+  const credits = games.map((g) => g.credit).sort((a, b) => b - a).slice(0, BEST);
   return { credits, average: credits.length < BEST ? null : Math.round(credits.reduce((sum, c) => sum + c, 0) / BEST) };
 };
 

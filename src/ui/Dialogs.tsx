@@ -930,6 +930,7 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
       if (solution && !auto && contract === 'exhaustive' && markSlip(cells, solution) >= 0) {
         setSlip(true);
         setSteps([]);
+        scanned('slip');
         return;
       }
       // scan from the declared candidates; a step the marks faked (one that
@@ -938,7 +939,10 @@ export function ScanDialog({ onClose, lookFor, typed }: { onClose: () => void; l
         (st) => !solution || stepMatchesSolution(st, solution)
       );
       setSteps(all);
-      scanned(all[0]);
+      // the one Hint would name here, by the player's own order of techniques
+      const { hintTechniques } = useSettings.getState();
+      const hinted = stepsOrder(hintTechniques, useUniqueness, !!useGame.getState().info?.practiceTech).find((tech) => all.some((st) => st.tech === tech));
+      scanned(all.find((st) => st.tech === hinted) ?? all[0]);
     }, 30);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2557,6 +2561,21 @@ export function VictoryDialog({
   const history = useRatingHistory();
   const keeps = useKeepsRating();
   const came = keeps && info ? freshCredit(history, info.puzzle) : null;
+  const cameLine =
+    came === 'none'
+      ? t('It does not count for your rating, because of the help it had.')
+      : came &&
+        t(
+          came.alone
+            ? 'It counts as {n} for your rating.'
+            : assisted
+            ? 'With the help you had, it counts as {n} for your rating.'
+            : // the help was another time: the line above says this solve had none
+              'You had help with this puzzle earlier, so it counts as {n} for your rating.',
+          { n: points(came.credit) }
+        ) + (came.first === null ? '' : ` ${t('Your rating is here: about {n}.', { n: points(came.first) })}`);
+  /** known as the dialog opened: read out with it, else said when it comes */
+  const cameFirst = useRef(!!cameLine);
   // the player's local date, kept current: a day still to come opens Send at its midnight
   const today = useToday();
   // a published daily's global statistics (src/state/dailyStats.ts):
@@ -2762,7 +2781,7 @@ export function VictoryDialog({
         role="dialog"
         aria-modal="true"
         aria-label={t('Puzzle solved')}
-        aria-describedby={summaryId}
+        aria-describedby={cameFirst.current ? `${summaryId} ${summaryId}you` : summaryId}
         onKeyDown={onTab}
       >
         <button className="close-btn" type="button" onClick={onClose} aria-label={t('Close dialog')}>✕</button>
@@ -2784,9 +2803,10 @@ export function VictoryDialog({
         <span id={summaryId} hidden>
           {summaryLine}
         </span>
-        {ownText && (
+        {(ownText || keeps) && (
           <span className="sr-only" role="status">
-            {waited.current && !ownDue && t('sudokUI {score}', { score: ownText.words })}
+            {ownText && waited.current && !ownDue && t('sudokUI {score}', { score: ownText.words })}
+            {cameLine && !cameFirst.current && ` ${cameLine}`}
           </span>
         )}
         <p className={assisted || why === 'partWay' ? 'solve-assisted' : 'solve-clean'}>
@@ -2810,12 +2830,7 @@ export function VictoryDialog({
               : t('Solved with assistance. Restart the puzzle for an unassisted run')
             : t('Unassisted solve: no help, every mark your own')}
         </p>
-        {came && (
-          <p className="solve-record" role="status">
-            {t(came.alone ? 'It counts as {n} for your rating.' : 'With the help you had, it counts as {n} for your rating.', { n: points(came.credit) })}
-            {came.first !== null && ` ${t('Your rating is here: about {n}.', { n: points(came.first) })}`}
-          </p>
-        )}
+        {cameLine && <p className="solve-record" id={`${summaryId}you`}>{cameLine}</p>}
         {practiceLine && <p className={practiceFound ? 'solve-clean' : 'solve-assisted'}>{practiceLine}</p>}
         {challengeLine && <p className={challengeBeaten ? 'solve-clean' : 'solve-assisted'}>{challengeLine}</p>}
         {(summary || creditsDue) && (

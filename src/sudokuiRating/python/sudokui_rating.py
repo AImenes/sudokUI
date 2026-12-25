@@ -301,6 +301,8 @@ def answer(puzzle):
 
     board = Board(fixed_form(puzzle, found[0]))
     microseconds = rounds = wall = number_of_rounds = 0
+    # the same work by kind, for a player's own rating (docs/sudokui-rating-app.md, section 3)
+    parts = {"open": len(board.open_cells()), "digits": 0, "simple": 0, "simpleRounds": 0, "hard": 0, "hardRounds": 0}
     highest = "none"
     while board.open_cells():
         added, board = stretch(board)
@@ -315,7 +317,11 @@ def answer(puzzle):
         else:
             return only("beyond")
         number_of_rounds += 1
-        rounds += 1000 * marks * marks * factor // 80
+        cost = 1000 * marks * marks * factor // 80
+        rounds += cost
+        kind = "hard" if rung > 0 else "simple"
+        parts[kind] += cost
+        parts[kind + "Rounds"] += 1
         if rung > 0 and not wall:
             wall = 7500 * marks  # section 7
         highest = rung if highest == "none" else max(highest, rung)
@@ -324,6 +330,8 @@ def answer(puzzle):
 
     # section 8
     digits = microseconds // 101_000
+    parts["digits"] = digits
+    parts["hard"] += wall
     work = (digits + rounds + wall + 500) // 1000
     rating = 10 * round(50 * math.log2(1 + work / 100))
     return {
@@ -336,6 +344,7 @@ def answer(puzzle):
         "wall": wall,
         "numberOfRounds": number_of_rounds,
         "highestRung": highest,
+        "parts": parts,
     }
 
 

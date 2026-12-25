@@ -57,16 +57,20 @@ export function creditFor(parts: Parts, help: Help): number {
 export const stepsTook = (parts: Parts, help: Help): number => creditFor(parts, { ...help, simple: 0, hard: 0 }) - creditFor(parts, help);
 
 /**
- * What one piece of help would take from this puzzle's credit, in points:
- * the prices the app tells before the first hint. All of them are told
- * together, so that none says which kind of step comes next.
+ * What the next piece of help would take from this puzzle's credit, in
+ * points, after the help it has had. Points are not work: the less of a
+ * puzzle is left to do, the more points the next share of it is, so these
+ * change as help is used. All of them are told together, so that none says
+ * which kind of step comes next. Null: a kind of step the puzzle has not.
  */
-export function prices(parts: Parts): { digit: number; simple: number | null; hard: number | null } {
-  const alone = creditFor(parts, NO_HELP);
-  const takes = (help: Partial<Help>) => alone - creditFor(parts, { ...NO_HELP, ...help });
+export function prices(parts: Parts, had: Help = NO_HELP): { digit: number; simple: number | null; hard: number | null; marks: number; check: number } {
+  const now = creditFor(parts, had);
+  const takes = (more: Partial<Help>) => now - creditFor(parts, { ...had, ...more });
   return {
-    digit: takes({ digits: 1 }),
-    simple: parts.simpleRounds ? takes({ simple: 2 }) : null,
-    hard: parts.hardRounds ? takes({ hard: 2 }) : null
+    digit: takes({ digits: had.digits + 1 }),
+    simple: parts.simpleRounds ? takes({ simple: had.simple + 2 }) : null,
+    hard: parts.hardRounds ? takes({ hard: had.hard + 2 }) : null,
+    marks: takes({ marks: true }),
+    check: takes({ checks: had.checks + 1 })
   };
 }

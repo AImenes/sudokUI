@@ -110,7 +110,7 @@ Everything below is **collected, not shared, not processed ephemerally** (it is 
 - **The user agent:** read to leave robots out of the counts and never written, except in a report where the player ticks it (Diagnostics, above).
 - **Photos and videos:** Scan reads a picture or a camera frame on the phone and never sends it.
 - **Name, contacts, files, messages, audio, calendar, health, purchases, web browsing, crash logs, precise location:** none. The app sends no crash reports.
-- **Games, marks, statistics, technique record, streak, which dailies and advent doors help was used on, settings, the tab's name for itself:** kept on the phone only.
+- **Games, marks, statistics, technique record, the player's own rating, streak, which dailies and advent doors help was used on, settings, the tab's name for itself:** kept on the phone only.
 - **Each day's totals in the database** (`worker/gameDays.ts`): how many games were begun and solved that day, everyone's together. Totals of everyone are not any user's data.
 
 ### The Play marker

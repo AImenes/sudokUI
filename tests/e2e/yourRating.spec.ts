@@ -143,6 +143,75 @@ test.describe('without a service worker', () => {
     const won = await solveIt(page);
     await expect(won).toContainText('With the help you had, it counts as 1720 for your rating.');
     await expect(won).not.toContainText('Your rating is here');
+    // a screen reader hears it as the dialog opens, or in the line that was there to say it later
+    const heard = await won.evaluate((e) => [...(e.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)), ...e.querySelectorAll('[role=status]')].map((n) => n?.textContent).join(' '));
+    expect(heard.match(/counts as 1720/g)).toHaveLength(1);
+  });
+
+  test('help stays with the puzzle through Restart, which says so, and the win screen says which time it was', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui', confirmAssist: false });
+    const restart = page.locator('.menu-row').getByRole('button', { name: 'Restart' });
+    const stays = page.getByText('For your rating, the help you had stays with this puzzle.');
+    await page.getByRole('button', { name: 'Check', exact: true }).first().click();
+    await restart.click();
+    await expect(stays).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Restart' }).click();
+    await guide(page);
+    await mine(page).getByText('How your rating works').click();
+    await expect(mine(page).locator('.help-prices')).toContainText('A harder step480Candidates filled in for you100Check10');
+    await page.keyboard.press('Escape');
+    const won = await solveIt(page);
+    await expect(won).toContainText('You had help with this puzzle earlier, so it counts as 1720 for your rating.');
+  });
+
+  test('the prices are for the next help: pencil marks are paid for once', async ({ page }) => {
+    await open(page, { ratingShown: 'sudokui', confirmAssist: false, autoOffPromptDone: true });
+    await page.getByRole('button', { name: /Auto candidates/ }).first().click();
+    await guide(page);
+    await mine(page).getByText('How your rating works').click();
+    await expect(mine(page).locator('.help-prices')).toContainText('Candidates filled in for you0Check10');
+  });
+
+  test('the question before the solution says that it ends the puzzle for your rating, and then it does not count', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T10:00:00') });
+    await open(page, { ratingShown: 'sudokui' });
+    await page.getByRole('button', { name: 'Steps', exact: true }).first().click();
+    await expect(page.getByRole('dialog')).toContainText('The puzzle will not count for your rating either.');
+    await page.getByRole('button', { name: 'View steps' }).click();
+    await expect(page.getByRole('dialog', { name: 'View the solution?' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    const won = await solveIt(page);
+    await expect(won).toContainText('It does not count for your rating, because of the help it had.');
+    expect(await kept(page)).toBe(0);
+  });
+
+  test('each question takes the focus and gives it back', async ({ page }) => {
+    await open(page, { ratingShown: 'sudokui' }, finished([1500, 1600, 1550, 1200, 1400]));
+    await guide(page);
+    await mine(page).getByText('How your rating works').click();
+    const button = (name: string) => mine(page).getByRole('button', { name, exact: true });
+    const [download] = await Promise.all([page.waitForEvent('download'), button('Save a copy').click()]);
+    const copy = Buffer.from(readFileSync(await download.path(), 'utf8'));
+
+    await button('Start over').click();
+    await expect(button('Cancel')).toBeFocused();
+    await expect(button('Cancel')).toHaveAccessibleDescription(/^This removes your rating/);
+    await page.keyboard.press('Enter');
+    await expect(button('Start over')).toBeFocused();
+    await expect(button('Remove my rating')).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await button('Remove my rating').click();
+    await expect(button('Bring in a copy')).toBeFocused();
+
+    for (const answer of ['Cancel', 'Bring it in']) {
+      await mine(page).locator('input[type=file]').setInputFiles({ name: 'copy.json', mimeType: 'application/json', buffer: copy });
+      await expect(button('Cancel')).toBeFocused();
+      await expect(button('Cancel')).toHaveAccessibleDescription(/^Finished puzzles in the copy: 5/);
+      await button(answer).click();
+      await expect(button('Bring in a copy')).toBeFocused();
+    }
+    await expect(mine(page).locator('.own-rating-value')).toHaveText('about 1500');
   });
 
   test('a copy brings back what was removed; a file that is something else changes nothing', async ({ page }) => {

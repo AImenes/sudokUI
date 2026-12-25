@@ -828,7 +828,7 @@
 .rating-copy { margin-top: 12px; }
 .rating-copy-row { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .rating-copy-ask { border-top: 1px solid var(--menu-rule); padding-top: 10px; }
-.your-rating .rating-copy-said:empty { display: none; }
+.your-rating .rating-copy-said:empty { margin: 0; }
 @media (pointer: coarse) {
   .your-rating .learn-link { min-height: 44px; }
 }

@@ -1403,7 +1403,7 @@ interface GameStore {
   /** flag the game as assisted (e.g. the solution path was viewed) */
   markAssisted: () => void;
   /** Scan has listed the steps of this position, the first of them given: help to the player's own rating */
-  scanned: (step: Step | undefined) => void;
+  scanned: (answer: Step | 'slip' | undefined) => void;
   /** display an arbitrary step as the current full hint (used by Scan) */
   showStep: (step: Step) => void;
   /** show the step the hint offers beside it (hintAlso) in its place, in full */
@@ -2645,7 +2645,7 @@ export const useGame = create<GameStore>()(
           ...afterEdit(s, cells),
           notice
         });
-        noteHelp(s.info, { act: 'marks' });
+        noteHelp(s, { act: 'marks' });
       },
 
       /**
@@ -2711,7 +2711,7 @@ export const useGame = create<GameStore>()(
           ...(partial ? {} : { markContract: 'exhaustive' as MarkContract }),
           notice
         });
-        noteHelp(s.info, { act: 'marks' });
+        noteHelp(s, { act: 'marks' });
       },
 
       /**
@@ -2848,7 +2848,7 @@ export const useGame = create<GameStore>()(
         const t = translator();
         // what each answer is to the player's own rating (ratingHistory.ts):
         // that something is wrong is a Check's answer, and a name is help
-        const wrong = () => noteHelp(s.info, { act: 'check', board: boardWord(s.cells) });
+        const wrong = () => noteHelp(s, { act: 'check', board: boardWord(s.cells) });
         // a wrong digit on the board: no technique can reason from it, and
         // the player should hear that it is a digit, not their marks
         if (s.cells.some((c, i) => c.value && !c.given && c.value !== Number(sol[i]))) {
@@ -2908,7 +2908,7 @@ export const useGame = create<GameStore>()(
             hintStage: 'tech',
             assisted: true
           });
-          noteHelp(s.info, { act: 'named', step });
+          noteHelp(s, { act: 'named', step });
         } else if (step) {
           // a technique fired from the declared marks but contradicts the
           // solution — the marks misled it; never show an unsound hint
@@ -3009,15 +3009,15 @@ export const useGame = create<GameStore>()(
       },
 
       revealHint: () => {
-        const { hint, info } = get();
+        const s = get();
         set({ hintStage: 'full' });
-        if (hint) noteHelp(info, { act: 'shown', step: hint });
+        if (s.hint) noteHelp(s, { act: 'shown', step: s.hint });
       },
 
       walkHint: (delta) => {
         const s = get();
         if (!s.hint) return;
-        noteHelp(s.info, { act: 'shown', step: s.hint });
+        noteHelp(s, { act: 'shown', step: s.hint });
         const frames = walkFrames(s.hint).length;
         if (s.hintStage !== 'walk') {
           set({ hintStage: 'walk', walkIndex: 0 });
@@ -3032,7 +3032,7 @@ export const useGame = create<GameStore>()(
         const step = s.hint;
         if (!step || s.chain || resting(s)) return;
         // played for the player from its name alone: it is shown all the same
-        noteHelp(s.info, { act: 'shown', step });
+        noteHelp(s, { act: 'shown', step });
         const cells = cloneCells(s.cells);
         for (const { cell, digit } of step.eliminations) {
           cells[cell].excluded |= bit(digit);
@@ -3076,7 +3076,7 @@ export const useGame = create<GameStore>()(
         // recorded already, as it was played
         if (!s.won) {
           set({ assisted: true });
-          noteHelp(s.info, { act: 'check', board: boardWord(s.cells) });
+          noteHelp(s, { act: 'check', board: boardWord(s.cells) });
         }
         const errors: number[] = [];
         const eg = s.autoCandidates ? engineGrid(s.cells) : null;
@@ -3164,7 +3164,7 @@ export const useGame = create<GameStore>()(
         const notice = handover ? autoOn(cells, s.markContract) : null;
         // and seen: the trainer is played on them, so Hide marks goes off
         showMarks();
-        noteHelp(s.info, { act: 'marks' });
+        noteHelp(s, { act: 'marks' });
         // pressed again while the trainer is open, on the auto candidates
         // it switched on: the handover stands, and Close still switches them off
         set({
@@ -3362,8 +3362,8 @@ export const useGame = create<GameStore>()(
         const candidatesOn = autoCandidates && !s.autoCandidates;
         // to the player's own rating each step played or shown is a step shown
         if (!s.won) {
-          for (const step of proof.steps) noteHelp(s.info, { act: 'shown', step });
-          if (candidatesOn) noteHelp(s.info, { act: 'marks' });
+          for (const step of proof.steps) noteHelp(s, { act: 'shown', step });
+          if (candidatesOn) noteHelp(s, { act: 'marks' });
         }
         const vars = { n: path.length, name: t.tech(last.tech) };
         set({
@@ -3543,13 +3543,20 @@ export const useGame = create<GameStore>()(
       // Steps and Scan on a solved board study it: its solve is recorded
       // already, as it was played, and stays as it was
       markAssisted: () => {
-        if (!get().won && !resting(get())) set({ assisted: true });
+        const s = get();
+        if (s.won || resting(s)) return;
+        set({ assisted: true });
+        noteHelp(s, { act: 'asked' });
       },
 
-      // Scan lists a name for every technique that fires: to the player's
-      // own rating that is the name Hint would have told here, the first
-      scanned: (step) => {
-        if (!get().won && step) noteHelp(get().info, { act: 'named', step });
+      // what Scan answered, to the player's own rating: it lists a name for
+      // every technique that fires, which counts as one, the name Hint would
+      // tell here; that a pencil mark is wrong is a Check's answer, as it is
+      // from Hint
+      scanned: (answer) => {
+        const s = get();
+        if (s.won || !answer) return;
+        noteHelp(s, answer === 'slip' ? { act: 'check', board: boardWord(s.cells) } : { act: 'named', step: answer });
       },
 
       // the Steps dialog open during play shows the whole route: help, and
@@ -3560,21 +3567,22 @@ export const useGame = create<GameStore>()(
         const s = get();
         if (s.won || resting(s)) return;
         set({ assisted: true, ...(s.solved ? {} : { untimed: true }) });
-        noteHelp(s.info, { act: 'solution' });
+        noteHelp(s, { act: 'gaveAway' });
       },
 
       showStep: (step) => {
+        const s = get();
         // The trainer owns the drawing and its Apply action until closed.
-        if (get().chain || resting(get())) return;
+        if (s.chain || resting(s)) return;
         const { useUniqueness, hintTechniques } = useSettings.getState();
         set({
           hint: step,
           // Scan's: found by the full engine, whatever the hint setting
           hintWith: { useUniqueness, techniques: hintTechniques, source: 'scan', markContract: get().markContract },
           hintStage: 'full',
-          ...(get().won ? {} : { assisted: true })
+          ...(s.won ? {} : { assisted: true })
         });
-        if (!get().won) noteHelp(get().info, { act: 'shown', step });
+        if (!s.won) noteHelp(s, { act: 'shown', step });
       },
 
       showAlso: () => {
@@ -3582,7 +3590,7 @@ export const useGame = create<GameStore>()(
         if (resting(s) || !s.hintAlso || s.hintAlso.for !== s.hint || !s.hintWith) return;
         // the full engine's own step, in full, in the hint's place
         set({ hint: s.hintAlso.step, hintWith: { ...s.hintWith, source: 'offer' }, hintStage: 'full', walkIndex: 0 });
-        noteHelp(s.info, { act: 'shown', step: s.hintAlso.step });
+        noteHelp(s, { act: 'shown', step: s.hintAlso.step });
       },
 
       jumpToStep: (k) => {
@@ -3590,7 +3598,7 @@ export const useGame = create<GameStore>()(
         if (!s.info || resting(s)) return;
         // the path the Steps dialog listed, by the same order (stepsOrder)
         const { useUniqueness, hintTechniques } = useSettings.getState();
-        if (!s.solved) noteHelp(s.info, { act: 'solution' });
+        if (!s.solved) noteHelp(s, { act: 'gaveAway' });
         const steps = solvePath(s.info.puzzle, stepsOrder(hintTechniques, useUniqueness, !!s.info.practiceTech));
         const cells = Array.from({ length: 81 }, (_, i) => {
           const cell = emptyCell();

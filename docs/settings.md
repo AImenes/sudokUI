@@ -9,7 +9,7 @@ Done closes Settings from either place. Each choice takes effect immediately.
 | Section | What it controls |
 | --- | --- |
 | Appearance | Presets, theme, button style, board and app typefaces, logo, seasonal door theme, Nutella, celebrations |
-| Playing | Timer, which rating is shown, rating gauge, hidden difficulty, scrolling over the board, tracking two sets of cells and their colours |
+| Playing | Timer, whose puzzle rating is shown, the personal rating, rating gauge, hidden difficulty, scrolling over the board, tracking two sets of cells and their colours |
 | Highlights | Row, column and box, matching digits, pencil mark frames, cells with two candidates, digit tints and conflicts |
 | Pencil marks | Corner mark layout, where candidates go, whether to keep them when Auto is turned off |
 | Engine and Hints | Technique order, uniqueness and confirmation before a first assist |
@@ -21,8 +21,8 @@ Done closes Settings from either place. Each choice takes effect immediately.
 **Data and Privacy → Erase play history** asks for confirmation and focuses
 Cancel. Its question mark explains the scope. Confirming clears this
 browser’s current and saved games, technique and level records, streaks,
-S puzzle draws and personal bests, Daily and Advent history and unsent
-results, including queued play counts. Settings, privacy choices and
+S puzzle draws and personal bests, the player's own rating, Daily and
+Advent history and unsent results, including queued play counts. Settings, privacy choices and
 offline files remain. Clearing history does not retract requests already
 sent, remove server counts or change another browser’s data.
 
@@ -72,7 +72,7 @@ use any other theme too. These changes leave play preferences, personal
 touches and saved games alone. The optional rating gauge follows the score where there
 is space and disappears along with a hidden rating.
 
-**Playing → Rating** picks whose number is shown: HoDoKu’s, the default, or
+**Playing → Puzzle rating** picks whose number is shown: HoDoKu’s, the default, or
 the sudokUI rating, a preview (`ratingShown`). The two marks are the choice,
 sudokUI’s to the left, and the question mark beside the name says what the
 choice changes and what stays (`RatingChoice.tsx`). It changes the number in the
@@ -82,6 +82,12 @@ chosen, nothing of ours is shown or worked out. With sudokUI chosen, a tap on th
 number shows the SE rating and HoDoKu’s too, small under ours. The gauge belongs to
 HoDoKu’s score, so its switch rests meanwhile. The
 whole design is in [sudokui-rating-app.md](sudokui-rating-app.md).
+
+**Playing → Personal rating** keeps a rating of the player's own
+(`personalRating`). It is on by default, and it needs the sudokUI rating:
+with HoDoKu's chosen it is greyed out and nothing is kept (`keepsRating`).
+Turning it off hides the rating and adds nothing more to it. *Start over*
+under the rating deletes it, and so does Erase play history.
 
 The board and interface use separate `font` and `appFont` preferences.
 [Local fonts](../src/ui/fonts/) work offline. Hand uses the device’s original

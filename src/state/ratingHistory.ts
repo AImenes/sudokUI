@@ -7,15 +7,17 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { copyText, readCopy, type Copy, type CopyFault } from '../personalRating/copy';
-import { afterHelp, joinAccounts, newAccount, type Account, type Act } from '../personalRating/help';
+import { NO_HELP, type Help } from '../personalRating/credit';
+import { afterHelp, joinAccounts, newAccount, readAccount, type Account, type Act } from '../personalRating/help';
 import { gameOf, joinLines, lineText, nextPlace, readLine, type Line } from '../personalRating/history';
 import { bestFive, numberAfter, told, TOLD_FROM, type Best, type Game } from '../personalRating/number';
 import { fixedForm } from '../sudokuiRating/fixedForm';
 import { VERSION } from '../sudokuiRating/parameters';
+import type { Parts } from '../sudokuiRating';
 import { localDateKey } from '../content/dailies';
 import type { CellState, GameInfo } from './gameStore';
 import { ownRatingRequests } from './ownRating';
-import { play } from './play';
+import { play, usePlay } from './play';
 import { keepsRating, useSettings } from './settings';
 
 /** a puzzle finished faster than this for each open cell was copied, not solved */
@@ -30,8 +32,8 @@ export interface RatingHistory {
   lines: Line[];
   /** the help of puzzles that are not finished yet, by their fixed form; the latest last */
   notes: Record<string, Account>;
-  /** the line the last solve on this page wrote, for its win screen; not kept */
-  fresh: { puzzle: string; id: string } | null;
+  /** the line the last solve on this page wrote, for its win screen, or no `id` where help it had keeps the puzzle from counting; not kept */
+  fresh: { puzzle: string; id?: string } | null;
 }
 
 export const RATING_KEY = 'sudokui-rating-v1';
@@ -50,8 +52,13 @@ export const useRatingHistory = create<RatingHistory>()(
     storage: createJSONStorage<Kept>(() => play.storage()),
     partialize: ({ lines, notes }): Kept => ({ engine: VERSION, lines: lines.map(lineText), notes }),
     merge: (stored, current) => {
-      const { engine, lines = [], notes = {} } = (stored ?? {}) as Partial<Kept>;
-      return { ...current, lines: joinLines(ofThisEngine(engine, lines.map(readLine).filter((line) => !!line))), notes };
+      const { engine, lines, notes } = (stored ?? {}) as Partial<Kept>;
+      const read = (Array.isArray(lines) ? lines : []).map(readLine).filter((line) => !!line);
+      const accounts = Object.entries(notes ?? {}).flatMap(([form, value]) => {
+        const account = /^\d{81}$/.test(form) && readAccount(value);
+        return account ? [[form, account] as const] : [];
+      });
+      return { ...current, lines: joinLines(ofThisEngine(engine, read)), notes: Object.fromEntries(accounts) };
     },
     onRehydrateStorage: () => () => queueMicrotask(workOut)
   })
@@ -76,8 +83,8 @@ function keep(change: (s: RatingHistory) => Partial<RatingHistory>): void {
 
 const keeping = () => keepsRating(useSettings.getState());
 
-/** practice, and a board that opened with more than its givens, are not counted */
-const counts = (info: GameInfo) => !info.practiceTech && !info.fromPosition;
+/** practice, and a board that opened with more than its givens (digits, or only pencil marks), are not counted */
+export const countsForRating = (info: GameInfo): boolean => !info.practiceTech && !info.fromPosition && !info.opening;
 
 // the fixed form of the puzzle on the board: worked out once, in a few milliseconds
 let formed: { puzzle: string; form: string } | null = null;
@@ -94,18 +101,28 @@ export function boardWord(cells: readonly CellState[]): string {
 }
 
 /**
- * Help the player has just had with the game on the board. Nothing is said
+ * Puzzles helped on this page while the rating was off. Nothing is stored
+ * then, but a puzzle whose help is only half known must not count as if the
+ * noted half were all of it. In memory alone, so a reload forgets them.
+ */
+const unnoted = new Set<string>();
+
+/**
+ * Help the player is having with the game on the board, which stands here
+ * as it was before it (`assisted`: it had had help already). Nothing is said
  * of it here: the win screen says what the puzzle came to. A puzzle that
  * has been finished once is done with, and help on it is only study.
  */
-export function noteHelp(info: GameInfo | null, act: Act): void {
-  if (!info || !counts(info) || !keeping()) return;
+export function noteHelp({ info, assisted }: { info: GameInfo | null; assisted: boolean }, act: Act): void {
+  if (!info || !countsForRating(info)) return;
+  if (!keeping()) return void unnoted.add(info.puzzle);
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
   if (lines.some((line) => line.puzzle === form)) return;
-  const had = notes[form] ?? newAccount();
+  // (an account opened now cannot know the help from before it)
+  const had = notes[form] ?? (assisted ? afterHelp(newAccount(), { act: 'gaveAway' }) : newAccount());
   const now = afterHelp(had, act);
-  if (now === had) return;
+  if (now === notes[form]) return;
   const { [form]: _, ...others } = notes;
   const all = [...Object.entries(others), [form, now] as const].slice(-NOTES_KEPT);
   keep(() => ({ notes: Object.fromEntries(all.map(([key, note], i) => [key, i < all.length - SEEN_KEPT ? { ...note, seen: {} } : note])) }));
@@ -115,14 +132,14 @@ export function noteHelp(info: GameInfo | null, act: Act): void {
 export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameInfo; assisted: boolean; autoCandidates: boolean; ms: number }): void {
   // (told once; and not a word is stored for a player who keeps no rating)
   if (useRatingHistory.getState().fresh) keep(() => ({ fresh: null }));
-  if (!counts(info) || !keeping()) return;
+  if (!countsForRating(info) || !keeping()) return;
   if (ms < FASTEST_MS * info.puzzle.replace(/[1-9]/g, '').length) return;
   const form = formOf(info);
   const { lines, notes } = useRatingHistory.getState();
   if (lines.some((line) => line.puzzle === form)) return;
   let help = notes[form];
   // the solution was shown, or there was help nobody noted (the rating was off then): no line
-  if (help?.solution || (assisted && !help)) return;
+  if (help?.noCredit || (assisted && !help) || unnoted.has(info.puzzle)) return keep(() => ({ fresh: { puzzle: info.puzzle } }));
   if (help && autoCandidates) help = afterHelp(help, { act: 'marks' });
   const id = randomName();
   const { [form]: _, ...others } = notes;
@@ -141,7 +158,10 @@ export function noteSolved({ info, assisted, autoCandidates, ms }: { info: GameI
 const randomName = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => (n % 36).toString(36)).join('');
 
 /** the player's rating thrown away, on this device alone; the puzzles then count anew */
-export const eraseRating = () => keep(() => ({ lines: [], notes: {}, fresh: null }));
+export function eraseRating(): void {
+  unnoted.clear();
+  keep(() => ({ lines: [], notes: {}, fresh: null }));
+}
 
 // ---- a copy the player keeps (src/personalRating/copy.ts)
 
@@ -191,21 +211,34 @@ export function bringIn({ engine, lines, notes }: Copy): boolean {
 
 /** puzzles the worker had no answer for on this visit */
 const gaveUp = new Set<string>();
+/** what it has worked out and is not written yet: a long history is written now and then, not once for each line */
+const answers = new Map<string, Parts | null>();
+const WRITTEN_EVERY = 25;
 let working: string | null = null;
+
+function writeAnswers(): void {
+  if (!answers.size) return;
+  const got = new Map(answers);
+  answers.clear();
+  keep(({ lines }) => ({ lines: lines.map((line) => (line.parts === undefined && got.has(line.puzzle) ? { ...line, parts: got.get(line.puzzle) } : line)) }));
+}
 
 export function workOut(): void {
   if (working || !keeping() || !play.mayWrite()) return;
-  const next = useRatingHistory.getState().lines.find((line) => line.parts === undefined && !gaveUp.has(line.puzzle))?.puzzle;
-  if (!next) return;
+  const { lines, fresh } = useRatingHistory.getState();
+  const waits = (line: Line) => line.parts === undefined && !gaveUp.has(line.puzzle) && !answers.has(line.puzzle);
+  // the puzzle just solved first: its win screen is open
+  const first = lines.find((line) => line.id === fresh?.id && waits(line));
+  const next = (first ?? lines.find(waits))?.puzzle;
+  if (!next) return writeAnswers();
   working = next;
   const look = () => {
     const now = ownRatingRequests.peek(next);
     if (!now || now.state === 'waiting') return;
     stop();
-    if (now.state === 'answered') {
-      const { parts } = now.report;
-      keep(({ lines }) => ({ lines: lines.map((line) => (line.puzzle === next ? { ...line, parts } : line)) }));
-    } else gaveUp.add(next);
+    if (now.state === 'answered') answers.set(next, now.report.parts);
+    else gaveUp.add(next);
+    if (first || answers.size >= WRITTEN_EVERY) writeAnswers();
     done();
     working = null;
     queueMicrotask(workOut);
@@ -214,7 +247,11 @@ export function workOut(): void {
   const done = ownRatingRequests.want(next);
   look();
 }
-// switched on, or back to sudokUI's rating: what was left undone goes on
+// this page has the play (at its start too: the saves are read before it
+// comes), or the rating is switched on again: what was left undone goes on
+usePlay.subscribe((now, before) => {
+  if (now.role !== before.role) workOut();
+});
 useSettings.subscribe((now, before) => {
   if (keepsRating(now) && !keepsRating(before)) workOut();
 });
@@ -230,7 +267,7 @@ if (typeof window !== 'undefined')
 export interface YourRating {
   /** the number to the nearest 50, or null */
   number: number | null;
-  /** the puzzles behind it, and how many more it takes for a number */
+  /** the puzzles that count, and how many more it takes for a number */
   finished: number;
   missing: number;
   /** puzzles the engine is still to work out: the number is told as it stood before the first of them */
@@ -248,16 +285,37 @@ export function ratingFrom(lines: readonly Line[]): YourRating {
   return { number: number === null ? null : told(number), finished: games.length, missing: Math.max(0, TOLD_FROM - games.length - waiting), waiting, ...bestFive(games) };
 }
 
+/** the puzzle on the board can still count, so Steps' question says that its solution would end that */
+export function useStillCounts(info: GameInfo | null): boolean {
+  const on = useKeepsRating();
+  return useRatingHistory((s) => on && !!info && countsForRating(info) && !!helpOf(s, info));
+}
+
+/** the puzzle on the board has had help that stays with it, whatever is started over (Restart's question) */
+export function useKeptHelp(info: GameInfo | null): boolean {
+  const on = useKeepsRating();
+  return useRatingHistory((s) => on && !!info && countsForRating(info) && !!Object.keys(s.notes).length && !!s.notes[formOf(info)]);
+}
+
+/** the help the puzzle on the board has had until now; null where it counts no more, so more help takes nothing */
+export function helpOf({ lines, notes }: Pick<RatingHistory, 'lines' | 'notes'>, info: GameInfo): Help | null {
+  const form = formOf(info);
+  return notes[form]?.noCredit || lines.some((line) => line.puzzle === form) ? null : notes[form] ?? NO_HELP;
+}
+
 /**
  * What the last solve came to, for its win screen: the points it counts as,
  * and the number when this puzzle was the one that brought the first.
- * Null when it counted for nothing, or is still being worked out.
+ * 'none' when help it had keeps it from counting. Null when there is nothing
+ * to say of it, or it is still being worked out.
  */
-export function freshCredit({ lines, fresh }: Pick<RatingHistory, 'lines' | 'fresh'>, puzzle: string): { credit: number; alone: boolean; first: number | null } | null {
+export function freshCredit({ lines, fresh }: Pick<RatingHistory, 'lines' | 'fresh'>, puzzle: string): { credit: number; alone: boolean; first: number | null } | 'none' | null {
   if (fresh?.puzzle !== puzzle) return null;
+  if (!fresh.id) return 'none';
   const line = lines.find(({ id }) => id === fresh.id);
-  const game = line && gameOf(line);
-  if (!game) return null;
+  if (!line?.parts) return null;
+  const game = gameOf(line);
+  if (!game) return 'none';
   const { number, finished } = ratingFrom(lines);
   return { credit: game.credit, alone: game.alone, first: finished === TOLD_FROM ? number : null };
 }

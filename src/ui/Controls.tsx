@@ -9,6 +9,7 @@ import { useGame, EntryMode, NumberPress, useResting, digitsDone } from '../stat
 import { bit } from '../engine/board';
 import { useSettings, MarkLayer } from '../state/settings';
 import { stepsWarns } from '../state/timing';
+import { useStillCounts } from '../state/ratingHistory';
 import { Modal } from './Dialogs';
 import { PALETTE, colourName } from './Grid';
 import { TapGate } from './keyTap';
@@ -328,6 +329,7 @@ export function Controls({
   const stepsAt = useGame(stepsWarns);
   const stepsGuarded = (run: () => void) => (stepsAt ? () => askAssist('Steps') : guarded('Steps', run));
   const stepsQuestion = pending === 'Steps' && stepsAt;
+  const forRating = useStillCounts(useGame((s) => (stepsQuestion ? s.info : null)));
   // what each named assist runs once the question is answered; the keyboard
   // asks through the store (H for a hint), so the answer must find its action here
   const actions: Record<string, (() => void) | undefined> = {
@@ -715,6 +717,7 @@ export function Controls({
         <Modal className="steps-warning" icon="≡" title={t('View the solution?')} onClose={() => askAssist(null)}>
           <p className="dialog-note">{textOf(t, 'Steps')}</p>
           <p className="dialog-note">{t('Viewing the solution will exclude this time from records and challenges.')}</p>
+          {forRating && <p className="dialog-note">{t('The puzzle will not count for your rating either.')}</p>}
           <div className="hint-actions">
             <button onClick={() => use(false)}>{t('View steps')}</button>
             <button className="ghost" onClick={() => askAssist(null)}>

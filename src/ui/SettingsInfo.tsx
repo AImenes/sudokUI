@@ -396,7 +396,7 @@ export function SettingsDialog({ onClose, onWhy, onFeedback }: {
         <RatingChoice />
         <Toggle
           label={t('Personal rating')}
-          hint={ownNumber ? t('Roughly the difficulty you have been managing lately. Kept in this browser alone') : t('It builds on sudokUI’s rating, so it rests while HoDoKu’s is shown')}
+          hint={ownNumber ? t('Roughly how hard a puzzle you can manage. Kept in this browser alone') : t('It builds on sudokUI’s rating, so it rests while HoDoKu’s is shown')}
           disabled={!ownNumber}
           sub
           value={s.personalRating}

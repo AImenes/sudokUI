@@ -27,6 +27,7 @@ import { RatingGauge, useRatingFit } from './RatingGauge';
 import { DeveloperButton, DeveloperDialog, useDeveloperRating } from './DeveloperTools';
 import { useShownRating, useShowsOwnRating } from '../state/playerRating';
 import { useOwnRating } from '../state/ownRating';
+import { useKeptHelp } from '../state/ratingHistory';
 import { ownRatingText } from './ownRatingText';
 import { nameTab } from './tabTitle';
 import { HodokuMark } from './HodokuMark';
@@ -572,16 +573,23 @@ function PracticeState({ standing, finds, className = 'practice-state' }: { stan
  * through for one.
  */
 function RestartKeepsHelp() {
-  const counted = countedOf(useGame((s) => s.info));
+  const info = useGame((s) => s.info);
+  const counted = countedOf(info);
   const helped = useDailyStats((s) => !!counted && keepsHelp(s, counted.no));
+  // and for the player's own rating it stays with any puzzle (src/state/ratingHistory.ts)
+  const kept = useKeptHelp(info);
   const t = useT();
-  if (!helped) return null;
   return (
-    <p className="dialog-note">
-      {counted?.door
-        ? t('You have used help on this door. It keeps that help after a restart, so its time stays out of everyone’s times.')
-        : t('You have used help on this daily. It keeps that help after a restart, so its time stays out of everyone’s times.')}
-    </p>
+    <>
+      {helped && (
+        <p className="dialog-note">
+          {counted?.door
+            ? t('You have used help on this door. It keeps that help after a restart, so its time stays out of everyone’s times.')
+            : t('You have used help on this daily. It keeps that help after a restart, so its time stays out of everyone’s times.')}
+        </p>
+      )}
+      {kept && <p className="dialog-note">{t('For your rating, the help you had stays with this puzzle.')}</p>}
+    </>
   );
 }
 

@@ -113,8 +113,8 @@ it any more, or after 20 seconds. Answers are kept for the visit under the
 formula's version and the givens, so a late one can never be shown for
 another puzzle. An attempt that failed is not an answer and is not kept.
 The setting that chooses it, `ratingShown`, changes the number in the
-header, the tab's title, the win line and Import, and what the rating card
-shows, and nothing else:
+header, the tab's title, the win line and Import, what the rating card
+shows, and whether the player's own rating below is kept. Nothing else:
 tests/ownRatingShown.test.ts lists the files that may know of it.
 
 **The player's own rating** ([src/personalRating/](../src/personalRating/)).

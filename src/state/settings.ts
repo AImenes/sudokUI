@@ -212,7 +212,8 @@ interface Settings extends ThemeState, Appearance {
    * whose number stands beside the level, in the tab and on the win screen
    * (the owner, 24 December 2026): HoDoKu's, the default, or sudokUI's own,
    * a preview (src/state/ownRating.ts, docs/sudokui-rating-app.md).
-   * It changes that number and nothing else. Read it with showsOwnRating:
+   * It changes that number, and whether the player's own rating is kept
+   * (keepsRating), and nothing else. Read it with showsOwnRating:
    * anything but sudokUI's name is HoDoKu's
    */
   ratingShown: 'hodoku' | 'sudokui';

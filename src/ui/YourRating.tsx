@@ -3,22 +3,22 @@
 // board, and at the top of the player's record. It is told here and
 // nowhere else: not in the top bar, not beside other players, and never
 // with an arrow up or down.
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useT, type Translator } from '../content/i18n';
 import { localDateKey } from '../content/dailies';
 import { points } from '../content/points';
 import { softHyphens } from '../content/softHyphens';
 import { COPY_BYTES, type Copy, type CopyFault } from '../personalRating/copy';
-import { prices } from '../personalRating/credit';
+import { prices, type Help } from '../personalRating/credit';
 import type { Best } from '../personalRating/number';
 import type { Parts } from '../sudokuiRating';
-import { bringIn, eraseRating, openCopy, ratingCopy, ratingFrom, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
+import { bringIn, countsForRating, eraseRating, helpOf, openCopy, ratingCopy, ratingFrom, useKeepsRating, useRatingHistory } from '../state/ratingHistory';
 import { useGame, useRatingHidden } from '../state/gameStore';
 import { useOwnRating } from '../state/ownRating';
 import { sendFile } from './send';
 
-/** `parts`: of the puzzle on the board, where its rating is told: what help would take from it */
-export function YourRating({ parts }: { parts?: Parts | null }) {
+/** `here`: the puzzle on the board, where its rating is told and it can still count: what help would take from it */
+export function YourRating({ here }: { here?: { parts: Parts; had: Help } | null }) {
   const t = useT();
   const id = React.useId();
   const on = useKeepsRating();
@@ -41,7 +41,7 @@ export function YourRating({ parts }: { parts?: Parts | null }) {
         </p>
         <p className="own-rating-note">
           {number !== null
-            ? t('Roughly the difficulty you have been managing lately. It moves slowly, and a puzzle you leave costs nothing.')
+            ? t('Roughly how hard a puzzle you can manage. It moves slowly, it hardly ever falls, and a puzzle you leave costs nothing.')
             : waiting
             ? t('Puzzles still to be worked out: {n}', { n: waiting })
             : t('It appears once you have finished five puzzles, at any speed and with help if you like.')}
@@ -59,11 +59,12 @@ export function YourRating({ parts }: { parts?: Parts | null }) {
         )}
         <details className="own-rating-about">
           <summary>{softHyphens(t('How your rating works'))}</summary>
-          <p>{t('Every puzzle you finish counts once, the first time. Solved alone, it counts as its sudokUI rating. Practice does not count.')}</p>
-          <p>{t('Your first ten puzzles find the number. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
-          <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number.')}</p>
-          <Prices parts={parts} />
-          <p>{t('It is kept in this browser and never sent. There is no ranking.')}</p>
+          <p>{t('Every puzzle you finish counts once, the first time. Without help, it counts as its sudokUI rating. Practice does not count, and neither does a puzzle whose solution you opened with Steps.')}</p>
+          <p>{t('Your first ten puzzles set the number. After that, a puzzle worth more pulls it up a tenth of the way, 50 points at most. An easier one changes nothing.')}</p>
+          <p>{t('It can go down a little, 20 points at most, and only when you were shown a step on a puzzle a little under your number. It is shown to the nearest 50.')}</p>
+          <Prices here={here} />
+          <p>{t('Help stays with a puzzle until you finish it, also when you restart it.')}</p>
+          <p>{t('Your rating is kept in this browser and never sent. There is no ranking, and you can switch it off in Settings.')}</p>
           <History finished={lines.length} />
         </details>
       </div>
@@ -79,8 +80,11 @@ export function YourRatingHere() {
   // the prices tell which kinds of work a puzzle has: not while its difficulty is kept secret
   const secret = useRatingHidden() && !won;
   const on = useKeepsRating();
-  const rating = useOwnRating(on && info && !custom && !secret && !info.practiceTech && !info.fromPosition ? info.puzzle : undefined);
-  return <YourRating parts={rating?.state === 'answered' ? rating.report.parts : null} />;
+  const asked = on && info && !custom && !secret && countsForRating(info) ? info : null;
+  const rating = useOwnRating(asked?.puzzle);
+  const had = useRatingHistory((s) => asked && helpOf(s, asked));
+  const parts = rating?.state === 'answered' ? rating.report.parts : null;
+  return <YourRating here={parts && had && { parts, had }} />;
 }
 
 function BestFive({ name, best: { credits, average } }: { name: string; best: Best }) {
@@ -89,28 +93,28 @@ function BestFive({ name, best: { credits, average } }: { name: string; best: Be
     <div>
       <dt>{softHyphens(name)}</dt>
       <dd>
-        <strong>{average === null ? t('{n} of 5', { n: credits.length }) : points(average)}</strong>
-        {credits.length > 0 && <span>{credits.map(points).join(' · ')}</span>}
+        <strong>{average === null ? t('{n} of 5', { n: credits.length }) : `${t('Average')} ${points(average)}`}</strong>
+        {credits.length > 0 && <span>{credits.map(points).join('\u00a0· ')}</span>}
       </dd>
     </div>
   );
 }
 
 /** what help takes: from the puzzle on the board where it is known, else in words. Always all of it at once, so that nothing hints at the next step */
-function Prices({ parts }: { parts?: Parts | null }) {
+function Prices({ here }: { here?: { parts: Parts; had: Help } | null }) {
   const t = useT();
-  if (!parts) return <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')}</p>;
-  const { digit, simple, hard } = prices(parts);
+  if (!here) return <p>{t('Help takes the work it saved you off that one puzzle: a digit very little, a hard step the most.')}</p>;
+  const { digit, simple, hard, marks, check } = prices(here.parts, here.had);
   const rows: [string, number | null][] = [
     [t('A digit'), digit],
     [t('A locked candidate or pair'), simple],
     [t('A harder step'), hard],
-    [t('Candidates filled in for you'), 100],
-    [t('Check'), 10]
+    [t('Candidates filled in for you'), marks],
+    [t('Check'), check]
   ];
   return (
     <>
-      <p>{t('What help takes off this puzzle, in points. A step’s name alone takes half:')}</p>
+      <p>{t('What the next help would take off this puzzle, in points. The name of a step takes about half, and of a digit nothing:')}</p>
       <dl className="help-prices">
         {rows.map(([name, price]) => price !== null && (
           <div key={name}>
@@ -139,6 +143,22 @@ function History({ finished }: { finished: number }) {
   const [found, setFound] = useState<{ copy: Copy; finished: number; added: number } | null>(null);
   const [erase, setErase] = useState(false);
   const [said, setSaid] = useState('');
+  // each question takes the focus to its Cancel, whose description it is,
+  // and gives it back to the button that asked; where that one has gone
+  // with the history, to the one that always stands
+  const bring = useRef<HTMLButtonElement>(null);
+  const over = useRef<HTMLButtonElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const askId = React.useId();
+  const asking = !!found || erase;
+  useLayoutEffect(() => {
+    if (asking) cancel.current?.focus();
+  }, [asking, found]);
+  const close = (back: React.RefObject<HTMLButtonElement | null>) => {
+    back.current?.focus();
+    setFound(null);
+    setErase(false);
+  };
   const open = async (chosen: File | undefined) => {
     setFound(null);
     setErase(false);
@@ -158,11 +178,11 @@ function History({ finished }: { finished: number }) {
             {t('Save a copy')}
           </button>
         )}
-        <button type="button" className="learn-link" onClick={() => file.current?.click()}>
+        <button ref={bring} type="button" className="learn-link" onClick={() => file.current?.click()}>
           {t('Bring in a copy')}
         </button>
         {finished > 0 && (
-          <button type="button" className="learn-link" aria-expanded={erase} onClick={() => { setErase(!erase); setFound(null); setSaid(''); }}>
+          <button ref={over} type="button" className="learn-link" aria-expanded={erase} onClick={() => { setErase(!erase); setFound(null); setSaid(''); }}>
             {t('Start over')}
           </button>
         )}
@@ -181,26 +201,26 @@ function History({ finished }: { finished: number }) {
       </div>
       {found && (
         <div className="rating-copy-ask">
-          <p>{t('Finished puzzles in the copy: {n}. New here: {m}.', { n: found.finished, m: found.added })}</p>
+          <p id={askId}>{t('Finished puzzles in the copy: {n}. New here: {m}.', { n: found.finished, m: found.added })}</p>
           <div className="rating-copy-row">
             <button type="button" className="learn-link" onClick={() => {
               setSaid(bringIn(found.copy) ? t('Brought in.') : faultLine(t, 'full'));
-              setFound(null);
+              close(bring);
             }}>
               {t('Bring it in')}
             </button>
-            <button type="button" className="learn-link" onClick={() => setFound(null)}>{t('Cancel')}</button>
+            <button ref={cancel} type="button" className="learn-link" aria-describedby={askId} onClick={() => close(bring)}>{t('Cancel')}</button>
           </div>
         </div>
       )}
       {erase && (
         <div className="rating-copy-ask">
-          <p>{t('This removes your rating and both lists from this browser. Your other records stay.')}</p>
+          <p id={askId}>{t('This removes your rating and both lists from this browser. Your other records stay.')}</p>
           <div className="rating-copy-row">
-            <button type="button" className="learn-link" onClick={() => { eraseRating(); setErase(false); setSaid(t('Your rating starts over.')); }}>
+            <button type="button" className="learn-link" onClick={() => { close(bring); eraseRating(); setSaid(t('Your rating starts over.')); }}>
               {t('Remove my rating')}
             </button>
-            <button type="button" className="learn-link" onClick={() => setErase(false)}>{t('Cancel')}</button>
+            <button ref={cancel} type="button" className="learn-link" aria-describedby={askId} onClick={() => close(over)}>{t('Cancel')}</button>
           </div>
         </div>
       )}

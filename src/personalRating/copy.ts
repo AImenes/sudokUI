@@ -1,5 +1,5 @@
 // A copy of a player's rating history as a file they keep themselves
-// (docs/sudokui-rating-app.md, section 5): JSON, a line of text for each
+// (docs/sudokui-rating-app.md, section 3, "A copy of it"): JSON, a line of text for each
 // finished puzzle and a few figures for each unfinished one that has had
 // help. No name, no time of day, no moves, and nothing about the device.
 import type { Account } from './help';
@@ -26,7 +26,7 @@ export const copyText = ({ engine, lines, notes }: Copy): string =>
       format: FORMAT,
       engine,
       finished: lines.map(lineText),
-      helped: Object.entries(notes).map(([puzzle, n]) => [puzzle, n.digits, n.simple, n.hard, +n.marks, n.checks, +n.shown, +!!n.solution].join(' '))
+      helped: Object.entries(notes).map(([puzzle, n]) => [puzzle, n.digits, n.simple, n.hard, +n.marks, n.checks, +n.shown, +!!n.noCredit].join(' '))
     },
     null,
     1
@@ -35,9 +35,9 @@ export const copyText = ({ engine, lines, notes }: Copy): string =>
 function readNote(text: unknown): [string, Account] | null {
   if (typeof text !== 'string' || !/^\d{81}( \d{1,6}){7}$/.test(text)) return null;
   const [puzzle, ...rest] = text.split(' ');
-  const [digits, simple, hard, marks, checks, shown, solution] = rest.map(Number);
-  if (Math.max(marks, shown, solution) > 1) return null;
-  return [puzzle, { digits, simple, hard, marks: !!marks, checks, shown: !!shown, ...(solution ? { solution: true as const } : {}), seen: {} }];
+  const [digits, simple, hard, marks, checks, shown, noCredit] = rest.map(Number);
+  if (Math.max(marks, shown, noCredit) > 1) return null;
+  return [puzzle, { digits, simple, hard, marks: !!marks, checks, shown: !!shown, ...(noCredit ? { noCredit: true as const } : {}), seen: {} }];
 }
 
 /** what a file holds, or why it is not taken: whole or not at all */
@@ -46,7 +46,8 @@ export function readCopy(text: string): Copy | CopyFault {
   try {
     file = JSON.parse(text);
   } catch {
-    return 'other';
+    // (one cut off half-way is a copy all the same)
+    return text.includes(KIND) ? 'damaged' : 'other';
   }
   if (!file || typeof file !== 'object' || file.kind !== KIND) return 'other';
   if (typeof file.format === 'number' && file.format > FORMAT) return 'newer';

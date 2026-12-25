@@ -32,7 +32,7 @@ let deaf = false;
 
 const { useGame } = await import('../src/state/gameStore');
 const { useSettings, keepsRating } = await import('../src/state/settings');
-const { useRatingHistory, ratingFrom, freshCredit, eraseRating, workOut, RATING_KEY } = await import('../src/state/ratingHistory');
+const { useRatingHistory, ratingFrom, freshCredit, eraseRating, RATING_KEY } = await import('../src/state/ratingHistory');
 const { lineText } = await import('../src/personalRating/history');
 
 const WORKED = '..6.....3.5.4...7..7.2...61.3.81.6..5.......7..8.59.4.12...4.8..4...8.3.6.....1..';
@@ -136,17 +136,55 @@ describe('what counts', () => {
     expect(kept().lines).toHaveLength(1);
   });
 
-  it('help from a time when the rating was off leaves no line, as nobody knows what it was', async () => {
-    useSettings.getState().set({ personalRating: false });
-    g().check();
-    useSettings.getState().set({ personalRating: true });
+  it('not a pasted grid whose pencil marks came with it', async () => {
+    const values = [...WORKED].map(Number).map((v) => v || 0);
+    await g().importText({ values, given: values.map(Boolean), cands: values.map((v) => (v ? 0 : 0x1ff)) });
+    expect(g().info?.puzzle).toBe(WORKED);
+    expect(g().info?.fromPosition).toBeUndefined();
     await finish();
     expect(kept().lines).toHaveLength(0);
+    expect(freshCredit(kept(), WORKED)).toBeNull();
+  });
+
+  describe('help from a time when the rating was off: nobody knows what it was, so the puzzle leaves no line', () => {
+    const off = (help: () => void) => {
+      useSettings.getState().set({ ratingShown: 'hodoku' });
+      help();
+      useSettings.getState().set({ ratingShown: 'sudokui' });
+    };
+    it.each([
+      ['and none after it', () => off(() => g().check())],
+      ['and more after it', () => (off(() => g().check()), g().fillCandidates())],
+      ['between other help', () => (g().check(), off(() => g().requestHint()), g().fillCandidates())],
+      ['and Restart', () => (off(() => g().viewSolution()), g().restart())],
+      ['and Restart, and more', () => (off(() => g().viewSolution()), g().restart(), g().check())]
+    ])('%s', async (_, play) => {
+      play();
+      await finish();
+      expect(kept().lines).toHaveLength(0);
+      // and the win screen says so
+      expect(freshCredit(kept(), WORKED)).toBe('none');
+    });
+
+    it('a look at HoDoKu’s number without help costs nothing', async () => {
+      g().check();
+      off(() => {});
+      await finish();
+      expect(freshCredit(kept(), WORKED)).toMatchObject({ credit: 1720 });
+    });
+
+    it('a game that had help before the app kept an account of it', async () => {
+      useGame.setState({ assisted: true });
+      g().check();
+      await finish();
+      expect(kept().lines).toHaveLength(0);
+    });
   });
 });
 
+const account = () => notes()[0];
+
 describe('the account of the help', () => {
-  const [account] = [() => notes()[0]];
 
   it('a hint: its name is one half share, seeing it the other, and seeing it again is free', () => {
     // up to the first step that is no digit
@@ -244,25 +282,55 @@ describe('the account of the help', () => {
     expect(notes()).toHaveLength(0);
   });
 
-  it('what Scan lists is the name of its first step', () => {
-    g().requestHint();
+  it('what Scan lists is one name; that a mark is wrong is a Check; and nothing found costs nothing', async () => {
+    for (let i = 0; i < 60 && (!g().hint || g().hint!.placements.length); i++) {
+      if (g().hint) g().applyHint();
+      g().requestHint();
+    }
     const step = g().hint!;
     g().restart();
     useRatingHistory.setState({ notes: {} });
+    g().markAssisted();
     g().scanned(undefined);
-    expect(notes()).toHaveLength(0);
+    expect(account()).toMatchObject({ digits: 0, simple: 0, hard: 0, checks: 0 });
+    g().scanned('slip');
+    g().scanned('slip');
+    expect(account()).toMatchObject({ simple: 0, hard: 0, checks: 1 });
     g().scanned(step);
-    expect(notes()).toHaveLength(1);
+    expect(account().simple + account().hard).toBe(1);
+    await finish();
+    expect(kept().lines[0]).toMatchObject({ alone: false, help: { checks: 1, shown: false } });
+  });
+
+  it('a Scan that found nothing is still help: the puzzle counts whole, among those with help', async () => {
+    g().markAssisted();
+    g().scanned(undefined);
+    await finish();
+    expect(freshCredit(kept(), WORKED)).toEqual({ credit: 1730, alone: false, first: null });
+  });
+
+  it('the solution one digit at a time counts as nothing, and the win screen says so', async () => {
+    start(EASY);
+    useGame.setState({ startedAt: Date.now() - 600_000 });
+    for (let i = 0; i < 81 && !g().won; i++) {
+      g().requestHint();
+      g().applyHint();
+    }
+    expect(g().won).toBe(true);
+    await settle();
+    expect(kept().lines).toHaveLength(1);
+    expect(freshCredit(kept(), EASY)).toBe('none');
+    expect(ratingFrom(kept().lines)).toMatchObject({ finished: 0, missing: 5, helped: { credits: [] } });
   });
 
   it('is kept for 500 puzzles, and what exactly was shown for the last twenty', () => {
     g().check();
     const [form, note] = Object.entries(kept().notes)[0];
-    useRatingHistory.setState({ notes: Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`${i}`.padEnd(81, 'x'), note])) });
+    useRatingHistory.setState({ notes: Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`${i + 1000}`.padEnd(81, '0'), note])) });
     start(EASY);
     g().check();
     expect(notes()).toHaveLength(500);
-    expect(Object.keys(kept().notes)[0]).toBe('1'.padEnd(81, 'x'));
+    expect(Object.keys(kept().notes)[0]).toBe('1001'.padEnd(81, '0'));
     expect(notes().filter((n) => Object.keys(n.seen).length)).toHaveLength(20);
     expect(notes()[0].checks).toBe(1);
     expect(form).toHaveLength(81);
@@ -293,10 +361,26 @@ describe('storage and the engine’s work', () => {
     expect(kept().lines).toEqual([line]);
     storage.set(RATING_KEY, JSON.stringify({ ...stored, state: { ...stored.state, engine: '0.9', lines: [...stored.state.lines, 'rubbish', 7] } }));
     await useRatingHistory.persist.rehydrate();
-    expect(kept().lines).toHaveLength(1);
-    workOut();
+    // by itself: nobody has to win a game or press anything first
     await settle();
     expect(kept().lines).toEqual([line]);
+  });
+
+  it('what is damaged in the storage is left out, and help still works', async () => {
+    g().check();
+    const stored = JSON.parse(storage.get(RATING_KEY)!);
+    const [[form, note]] = Object.entries<any>(stored.state.notes);
+    const { seen: _, ...unseen } = note;
+    for (const bad of [null, 7, { [form]: null }, { [form]: 'x' }, { [form]: { ...note, hard: -1 } }, { short: note }]) {
+      storage.set(RATING_KEY, JSON.stringify({ ...stored, state: { ...stored.state, notes: bad } }));
+      await useRatingHistory.persist.rehydrate();
+      expect(kept().notes, JSON.stringify(bad)).toEqual({});
+    }
+    storage.set(RATING_KEY, JSON.stringify({ ...stored, state: { ...stored.state, notes: { [form]: unseen } } }));
+    await useRatingHistory.persist.rehydrate();
+    g().requestHint();
+    expect(g().hint).not.toBeNull();
+    expect(account()).toMatchObject({ checks: 1 });
   });
 
   it('a full storage never stops the game', async () => {
